@@ -5,7 +5,7 @@ import { bouton, choix, jauge, ligne, puce, type Bouton, type Element, type Enti
 import { CADRES } from './ecran';
 import { brancherLesElements, jeuDuClic, type DessinsDeLHote } from './elements';
 import { monterLeGabarit } from './gabarits';
-import { attenteDuTour, tourDeCombat } from './tour';
+import { tourDeCombat } from './tour';
 
 const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: (id, taille) => `<i data-portrait="${id}" data-taille="${taille ?? ''}"></i>`,
@@ -136,10 +136,12 @@ describe('la fenêtre de combat du kit', () => {
   });
 
   it('le pas adverse affiche le combattant et ses blessures sans aucun geste actif', () => {
-    const page = poser(attenteDuTour({ nom: 'Orc', portrait: dessins.portrait('orc'), pv: 3, max: 14, annonce: 'Tour adverse', fin: { texte: 'Fin du tour', dessin: dessins.icone('interface/attendre') } }));
-    expect(page.querySelector('[data-portrait="orc"]')).not.toBeNull();
-    expect(page.textContent).toContain('3 / 14');
-    expect(page.querySelector('[data-jeu], button:enabled')).toBeNull();
+    const orc: Entite = { type: 'entite', id: 'ordre/orc', ton: 'alerte', nom: 'Orc', elements: [{ type: 'portrait', id: 'portrait', combattant: 'orc' }, { type: 'jauge', id: 'blessures', ton: 'neutre', libelle: 'Blessures', courant: 3, max: 14, texte: '3 / 14' }] };
+    const fin = { ...geste, id: 'fin-de-tour', place: 'fin' as const, refus: 'Tour adverse : Orc' };
+    const page = poser(tourDeCombat({ 'combat.actif': [orc], 'combat.offres': [choix('deroule', 'Fin du tour', [fin])] }, dessins));
+    expect(page.querySelector('#actif-portrait [data-portrait="orc"]')).not.toBeNull();
+    expect(page.querySelector('#barre.adverse')?.textContent).toContain('3 / 14');
+    expect(page.querySelector('button:enabled')).toBeNull();
     expect(page.querySelector('#fin button:disabled')).not.toBeNull();
   });
 });
