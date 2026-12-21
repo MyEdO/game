@@ -67,7 +67,7 @@ describe('une possession suit la compagnie de son propriétaire (MyEdO/game#5474
     const s = banc.getState();
     const laMule = possession(banc, mule);
     expect(refusDAcces(s, possession(banc, cheval))).toBeNull();
-    expect(refusDAcces(s, laMule)).toEqual({ motif: 'ailleurs', chose: dataLabel(possessionLabel(laMule)) });
+    expect(refusDAcces(s, laMule)).toEqual({ motif: 'possessionAilleurs', chose: dataLabel(possessionLabel(laMule)) });
     const poney = s.possessions.find((p) => p.items.some((i) => i.uid === objetDuPoney.uid))!.uid;
     const cibles = gestesDeLObjet(s, poney, objetDuPoney.uid)!.donner!.choix.map(({ cible }) => (cible.kind === 'heros' ? cible.hero.id : cible.possession.uid));
     expect(cibles).toEqual(['g', cheval]);
@@ -89,7 +89,7 @@ describe('une possession suit la compagnie de son propriétaire (MyEdO/game#5474
     const laMule = possession(banc, mule);
     expect(laMule.ownerId).toBe('r');
     expect(porteurLocalise(s, { kind: 'possession', possession: laMule }).location).toBeNull();
-    expect(refusDAcces(s, laMule)).toEqual({ motif: 'ailleurs', chose: dataLabel(possessionLabel(laMule)) });
+    expect(refusDAcces(s, laMule)).toEqual({ motif: 'possessionAilleurs', chose: dataLabel(possessionLabel(laMule)) });
   });
 
   it('changer de compagnie emmène la mule sans réécrire les possessions', () => {

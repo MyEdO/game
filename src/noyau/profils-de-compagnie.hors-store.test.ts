@@ -72,7 +72,7 @@ const derniere = (s: Pick<EtatDeJeu, 'compagnies'>) => s.compagnies[s.compagnies
 const avec = (recrue: Partial<RecrueDuProfil>): ProfilDeCompagnie => ({ ...PROFIL, recrues: [{ ...RECRUE, ...recrue }] });
 /** Le refus du budget `px`, `or`, `argent`, `cuivre` de la recrue chasseur. */
 const budgetRefuse = (px: number, or: number, argent: number, cuivre: number) =>
-  `carrière « chasseur » : ${t('party.budgetInvalide', { px, or, argent, cuivre })}`;
+  `carrière « chasseur » : ${t('refus.budgetInvalide', { px, or, argent, cuivre })}`;
 
 describe('la frontière du profil de compagnie', () => {
   it('admet un profil dont recrues, période et récompense tiennent', () => {
@@ -188,11 +188,11 @@ describe('la frontière du profil de compagnie', () => {
   it('l’ouverture juge l’offre sous les règles de la partie', () => {
     const blaireau = avec({ carriere: 'chevaucheur-de-blaireau', espece: undefined, plan: undefined });
     ouvrirLeJeu(blaireau, { 'creation-chevaucheur-de-blaireau': true })().partie.fermer();
-    expect(ouvrirLeJeu(blaireau)).toThrow('profil de compagnie « errants » refusé : aucune espèce n\'offre la carrière « chevaucheur-de-blaireau »');
+    expect(ouvrirLeJeu(blaireau)).toThrow('profil de compagnie « errants » refusé : aucune espèce n\'offre la carrière « Chevaucheur de blaireau »');
   });
 
   it.each([
-    ['dont aucune espèce n’offre la carrière', { ...PROFIL, recrues: [{ ...RECRUE, carriere: CARRIERE_FERMEE, espece: undefined, plan: undefined }] }, `aucune espèce n'offre la carrière « ${CARRIERE_FERMEE} »`],
+    ['dont aucune espèce n’offre la carrière', { ...PROFIL, recrues: [{ ...RECRUE, carriere: CARRIERE_FERMEE, espece: undefined, plan: undefined }] }, 'aucune espèce n\'offre la carrière « Carrière fermée »'],
     ['dont l’espèce fixée n’offre pas la carrière', avec({ carriere: 'tueur', plan: undefined }), 'l\'espèce « humains-reiklander » n\'offre pas la carrière « tueur »'],
   ] as const)('l’ouverture de la partie refuse une recrue %s, sous la procédure de création de la partie', (_cas, profil, refus) => {
     expect(ouvrirLeJeu(profil)).toThrow(`profil de compagnie « errants » refusé : ${refus}`);
@@ -215,7 +215,7 @@ describe('le pilotage d’une compagnie', () => {
     const avant = banc.getState().compagnies;
     banc.getState().creerLaCompagnie('Bande', 'inconnu');
     const s = banc.getState();
-    expect([s.compagnies, s.refus?.texte]).toEqual([avant, t('compagnie.profilInconnu', { profil: 'inconnu' })]);
+    expect([s.compagnies, s.refus?.texte]).toEqual([avant, t('refus.profilInconnu')]);
   });
 
   it('la sauvegarde rouverte perd le pilotage d’un profil que le jeu ne déclare plus, le reste de la compagnie intact, et le nomme dans ses retraits', () => {
@@ -264,7 +264,7 @@ describe('la fiche d’un PNJ, engagée sous le cœur de la partie (CRB 116 l.7,
 
   it.each([
     ['une fiche de créature sans parcours s’engage sous le cœur 5e', { ref: BETE_DE_FIXTURE }, null],
-    ['une fiche inconnue est refusée comme telle', { ref: 'bete-absente' }, t('party.ficheInconnue', { id: 'bete-absente' })],
+    ['une fiche inconnue est refusée comme telle', { ref: 'bete-absente' }, t('refus.ficheInconnue', { id: 'bete-absente' })],
     ['une fiche à parcours de carrière s’engage sous le cœur 5e', { ref: BETE_DE_FIXTURE, parcours: { carrieres: { chasseur: 1 } } }, null],
   ] as const)('%s : même verdict au recrutement et à l’ouverture', (_cas, fiche, refus) => {
     expect([refusDeLaRecrueAuBanc(fiche), refusDuProfil(deLaFiche(fiche), CATALOGUE_5E, null)]).toEqual([refus, refus]);

@@ -11,7 +11,7 @@ import { jetsEnVue } from './jetsEnVue';
 import { extendedTestStep, evaluateTest, cibleDuTest, estJete } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import type { Combatant } from '../engine/types';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { nomDe } from '../engine/nom';
 import { buildAiInput } from './combatFlow';
 

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { humanizeRefus } from '../noyau/codex/humanize';
+import { humanizeRefus } from '../noyau/codex/refus';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
@@ -103,7 +103,7 @@ describe('l’intention d’un siège qui ne joue pas le héros se refuse au si�
       const avant = partie.etat();
       const appel = partie.envoyer({ type: 'equiperLObjet', args: [DAGUE.uid, true], siege } as unknown as Intention);
       expect([appel.issue, appel.refus, partie.etat().journal, partie.etat().lignesAuJournal])
-        .toEqual(['refusee', t('coop.intentRefused'), avant.journal, avant.lignesAuJournal]);
+        .toEqual(['refusee', t('refus.jetFerme.horsSiege'), avant.journal, avant.lignesAuJournal]);
     } finally {
       partie.fermer();
     }

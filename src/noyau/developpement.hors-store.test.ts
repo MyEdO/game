@@ -14,7 +14,7 @@ import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene } from './monde/scene';
 import { OFFRE_QUI_DEVELOPPE, placeServices, type WorldMap } from './worldMap';
 import { niveauDe, refusDeDevelopper } from './developpement';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { fixtureText } from '../i18n/fixtureText';
 import { refusDePrendreLOffre } from './lieuFlow';
 import { runFlow } from './combatEffects';

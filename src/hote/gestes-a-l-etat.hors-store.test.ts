@@ -154,10 +154,10 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
         psychologieDeCombat: { kind: 'peur', sourceId: 'e1', sourceName: fixtureText('Bête'), indice: 2, round: 1 },
       }] } } as never);
       const porteur = argumentDe(bande([rangee(h1.id), rangee(h2.id)]), 'depenserLaDetermination', 'combattantId');
-      expect(porteur.valeurs!.map((v) => [v.valeur, v.libelle, v.refus])).toEqual([[h1.id, h1.label, null], [h2.id, h2.label, t('agate.noResolve')]]);
+      expect(porteur.valeurs!.map((v) => [v.valeur, v.libelle, v.refus])).toEqual([[h1.id, h1.label, null], [h2.id, h2.label, t('refus.sansDetermination')]]);
       expect(argumentDe(bande([rangee(h1.id)]), 'depenserLaDetermination', 'option').valeurs!.map((v) => v.valeur)).toEqual(['immuniserALaPsychologie']);
       const jetee = fenetreADessiner(bande([rangee(h1.id, { roll: 30, target: 50, sl: 2, success: true })]))!.gestes.find((g) => g.verbe === 'depenserLaDetermination')!;
-      expect(jetee.arguments.find((x) => x.nom === 'combattantId')!.valeurs!.map((v) => v.refus), 'le jet tombé, la Peur a pesé').toEqual([t('jet.ferme.jetLance')]);
+      expect(jetee.arguments.find((x) => x.nom === 'combattantId')!.valeurs!.map((v) => v.refus), 'le jet tombé, la Peur a pesé').toEqual([t('refus.jetFerme.jetLance')]);
     });
   });
 
@@ -286,11 +286,11 @@ describe('un verbe de jet que son flux ferme ne se dessine pas, et dit pourquoi 
       partie.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });
       expect(geste(partie, 'jetLancer@attaque')).toEqual({ ouvert: true, raison: null });
       expect(geste(partie, 'jetRegler@attaque#localisation')).toEqual({ ouvert: true, raison: null });
-      expect(geste(partie, 'jetImposerLeResultat@attaque')).toEqual({ ouvert: false, raison: t('jet.ferme.jetNonLance') });
-      expect(geste(partie, 'jetValider@attaque')).toEqual({ ouvert: false, raison: t('jet.ferme.jetNonLance') });
+      expect(geste(partie, 'jetImposerLeResultat@attaque')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetNonLance') });
+      expect(geste(partie, 'jetValider@attaque')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetNonLance') });
       partie.envoyer({ type: 'jetLancer', args: ['attaque'] });
-      expect(geste(partie, 'jetLancer@attaque')).toEqual({ ouvert: false, raison: t('jet.ferme.jetLance') });
-      expect(geste(partie, 'jetAnnuler@attaque')).toEqual({ ouvert: false, raison: t('jet.ferme.jetLance') });
+      expect(geste(partie, 'jetLancer@attaque')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetLance') });
+      expect(geste(partie, 'jetAnnuler@attaque')).toEqual({ ouvert: false, raison: t('refus.jetFerme.jetLance') });
       expect(geste(partie, 'jetRegler@attaque#localisation').ouvert, 'la Localisation se vise avant le jet').toBe(false);
       expect(geste(partie, 'jetImposerLeResultat@attaque')).toEqual({ ouvert: true, raison: null });
       expect(geste(partie, 'jetValider@attaque')).toEqual({ ouvert: true, raison: null });

@@ -149,7 +149,7 @@ import {
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { hasCondition, poserLEtat } from '../engine/conditions';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 
 /** Une journée du récapitulatif de voyage (audit M4) : progression + ce qui s'y est passé. */
 export interface TravelRecapDay {

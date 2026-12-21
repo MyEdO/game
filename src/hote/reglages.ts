@@ -264,11 +264,11 @@ export function jouerUnReglage<R>(
   }
   if (geste.type !== 'regle' && geste.type !== 'retablir') return refuser('validation', 'type, `preference`, `pourcent`, `regle` ou `retablir`');
   const regle = OPTIONAL_RULES.find((r) => r.id === id);
-  if (!regle || args.length !== (geste.type === 'regle' ? 2 : 1)) return refuser('validation', t('houseRules.refus.inconnue', { id }));
+  if (!regle || args.length !== (geste.type === 'regle' ? 2 : 1)) return refuser('validation', t('refus.regleOptionnelleInconnue', { id }));
   const refus = refusDuReglage(regle, partie?.etat().catalogue ?? null);
   if (refus !== null) return refuser('validation', refus);
   const conforme = valeurConforme(regle, valeur);
-  if (geste.type === 'regle' && !conforme) return refuser('validation', t('houseRules.refus.valeur', { valeur: JSON.stringify(valeur), id: regle.id }));
+  if (geste.type === 'regle' && !conforme) return refuser('validation', t('refus.valeurNonConforme', { valeur: JSON.stringify(valeur), id: regle.id }));
   const reglees = geste.type === 'retablir'
     ? remettreUneRegleMaison(stockage, regles, partie, regle.id)
     : reglerUneRegleMaison(stockage, regles, partie, regle.id, valeur as RuleValue);

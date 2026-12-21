@@ -1,0 +1,153 @@
+/** Le rédacteur des refus (`RaisonDuRefus`) : le texte d'un refus est celui de la clé `refus.<motif>`, qu'une valeur du
+ *  motif précise au besoin (`cleDuRefus`), ses trous remplis par les champs du motif (`trousDuRefus`). #6853 */
+import type { FermetureDuJet, QuoiRefuse, RaisonDuRefus } from '../../engine/journal';
+import { estActeDuCorps } from '../../engine/healing';
+import { focusWindLabel } from '../../engine/magic';
+import { formatMoney } from '../../engine/money';
+import { CHAR_LABELS } from '../../engine/types';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { dataLabel } from '../../data/schemas/dataLabel';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { careerLabelFor, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
+import { libelleEffet } from '../../data/schemas/defs-scenes/effets';
+import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
+import { acteDeDeverrouillageSchema } from '../../data/schemas/grammaire/valeurs';
+import { deElide, t, type MsgKey, type Trous } from '../../i18n';
+import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';
+
+/** Le refus de chaque motif. */
+type RefusParMotif = { [R in RaisonDuRefus as R['motif']]: R };
+/** Le refus du motif `M`. */
+export type RefusDuMotif<M extends keyof RefusParMotif> = RefusParMotif[M];
+
+/** Les motifs que leur texte `refus.<motif>` dit seul : chaque champ est un nom ou un nombre, chaque trou du texte porte
+ *  le nom d'un champ. */
+type MotifEnClair = { [M in keyof RefusParMotif]:
+  `refus.${M}` extends infer K extends MsgKey
+    ? [RefusParMotif[M][Exclude<keyof RefusParMotif[M], 'motif'>]] extends [NomDeDonnee | number]
+      ? [Trous<K>] extends [keyof RefusParMotif[M]] ? M : never
+      : never
+    : never }[keyof RefusParMotif];
+
+/** Les motifs dont `trousDuRefus` rédige les trous par un `case` : une référence à résoudre, un montant, une raison
+ *  emboîtée, un identifiant adressé à l'auteur. */
+export type MotifRedige = Exclude<keyof RefusParMotif, MotifEnClair>;
+
+/** Les motifs `M` laissés sans `case`, tous les motifs en clair et eux seuls. */
+type SansCase<M extends MotifEnClair> = [MotifEnClair] extends [M] ? M : 'un motif en clair a un case';
+
+/** La clé du Talent de Prière que nomme un refus. LDB 10 l.109, l.625 */
+const CLE_DU_TALENT_DE_PRIERE = {
+  beni: 'cf.talentBeni',
+  invocation: 'cf.talentInvocation',
+} as const satisfies Record<RefusDuMotif<'talentDePriereManquant'>['talent'], MsgKey>;
+
+/** La clé de la réparation fluviale que personne ne peut tenter. */
+const CLE_DE_LA_REPARATION = {
+  greement: 'step.riverRepair',
+  breche: 'step.fleuveReparationDeBreche',
+} as const satisfies Record<RefusDuMotif<'reparationNonTentable'>['reparation'], MsgKey>;
+
+/** Ce que nomme un refus de tentative, sous le catalogue : le Test d'une Compétence ou d'une Caractéristique, ou une
+ *  action. */
+function quoiRefuse(quoi: QuoiRefuse, cat: Catalogue): PlayerText {
+  return 'action' in quoi ? t('refus.quoiAction', { action: quoi.action }) : t('refus.quoiTest', { de: deElide(testSkillLabel(quoi, cat)) });
+}
+
+/** Ce qu'une progression refusée visait, sous le catalogue : une Caractéristique, une Compétence ou un Talent. */
+function cibleDeProgression(quoi: RefusDuMotif<'progressionRefusee'>['quoi'], cat: Catalogue): string {
+  if ('talent' in quoi) return refLabel('talents', quoi.talent, undefined, cat);
+  return quoi.kind === 'caracteristique' ? CHAR_LABELS[quoi.char] : refLabel('skills', quoi.competence, undefined, cat);
+}
+
+/** Le Vent du sort que `r` empêche de focaliser, nommé ; absent d'un sort sans Vent. */
+function ventRefuse(r: RefusDuMotif<'noFocusSkill'>, cat: Catalogue) {
+  const sort = entreeDe('spells', r.sort.id, cat);
+  return sort && focusWindLabel(sort, cat);
+}
+
+/** La clé du texte d'un refus, seul endroit qui la compose : `refus.<motif>`, ou `refus.<motif>.<valeur>` quand une valeur
+ *  du motif choisit le texte. */
+function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
+  switch (r.motif) {
+    case 'nonTentable': return r.qui === null ? 'refus.nonTentable.personne' : 'refus.nonTentable';
+    case 'pose': return `refus.pose.${r.pose}`;
+    case 'jetFerme': return `refus.jetFerme.${r.fermeture}`;
+    case 'rienATraiter': return estActeDuCorps(r.acte) ? `refus.rienATraiter.${r.acte}` : 'refus.rienATraiter';
+    case 'pasAvecLeGroupe': return r.geste ? `refus.pasAvecLeGroupe.${r.geste}` : 'refus.pasAvecLeGroupe';
+    case 'noFocusSkill': return ventRefuse(r, cat) ? 'refus.noFocusSkill.vent' : 'refus.noFocusSkill';
+    default: return `refus.${r.motif}`;
+  }
+}
+
+/** Ce que les trous du texte d'un refus reçoivent. Un motif sans `case` donne ses champs tels quels (`MotifEnClair`). */
+function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1] {
+  switch (r.motif) {
+    case 'nonTentable': return { ...(r.qui !== null && { qui: r.qui }), quoi: quoiRefuse(r.quoi, cat) };
+    case 'reparationNonTentable': return { reparation: t(CLE_DE_LA_REPARATION[r.reparation]) };
+    case 'pose': return { navire: r.navire };
+    case 'jetFerme': case 'pasAvecLeGroupe': return {};
+    case 'bourseInsuffisante': return { cout: formatMoney(r.cout) };
+    case 'charNeedsMentor': return { qui: r.qui, quoi: cibleDeProgression(r.quoi, cat) };
+    case 'progressionRefusee': return { qui: r.qui, quoi: cibleDeProgression(r.quoi, cat), raison: humanizeRefus(r.raison, cat) };
+    case 'careerRefused': case 'designateRefused': return { qui: r.qui, raison: humanizeRefus(r.raison, cat) };
+    case 'repartitionDesPoints': return { raison: humanizeRefus(r.raison, cat) };
+    case 'advancedSkillOutOfCareer': case 'skillNotAcquirable': return { qui: r.qui, competence: refLabel('skills', r.competence, undefined, cat) };
+    case 'talentOutOfCareer': return { qui: r.qui, talent: refLabel('talents', r.talent, undefined, cat) };
+    case 'maxiAtteint': return { talent: refLabel('talents', r.talent, undefined, cat) };
+    case 'budgetInvalide': return { px: r.px, or: r.argent.gold, argent: r.argent.silver, cuivre: r.argent.brass };
+    case 'editionHorsCoeur': return { edition: r.edition, coeur: r.coeur };
+    case 'niveauHorsCarriere': return { carriere: careerLabelFor({ career: r.carriere.id }, cat), niveau: r.niveau };
+    case 'planHorsCarriere': return { plan: refLabel('plansDeCarriere', r.plan, undefined, cat), carriere: careerLabelFor({ career: r.carriere.id }, cat) };
+    case 'aucuneEspece': return { carriere: careerLabelFor({ career: r.carriere.id }, cat) };
+    case 'noFocusSkill': return { qui: r.qui, vent: ventRefuse(r, cat) ?? '' };
+    case 'offreAbsente': return { action: refLabel('actions', r.action, undefined, cat) };
+    case 'pointsManquants': return { car: CHAR_LABELS[r.car] };
+    case 'pointsSousLeMinimum': return { car: CHAR_LABELS[r.car], min: r.min };
+    case 'pointsAuDelaDuMaximum': return { car: CHAR_LABELS[r.car], max: r.max };
+    case 'stateLockFlee': return { qui: r.qui, etat: refLabel('etats', r.etat, undefined, cat) };
+    case 'componentArcaneOnly': case 'horsListes': case 'sansApprenti': case 'projectileSansCible': case 'sansLigneDeVue':
+      return { sort: refLabel('spells', r.sort, undefined, cat) };
+    case 'componentAlreadyBound': return { objet: r.objet, sort: refLabel('spells', r.sort, undefined, cat) };
+    case 'quota': return { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n };
+    case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': case 'spellUnknown':
+      return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
+    case 'sortHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: r.portee };
+    case 'enCombat': return { effet: libelleEffet(r.effet) };
+    case 'regleEteinte': return { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) };
+    case 'poseurAbsent': return { faction: refLabel('factions', r.faction, undefined, cat) };
+    case 'roleSansTitulaire': return { role: refLabel('crewRoles', r.role, undefined, cat) };
+    case 'maladieDejaPortee': return { qui: r.qui, maladie: refLabel('maladies', r.maladie, undefined, cat) };
+    case 'sansNiveau': return { sorte: refLabel('lieuxServices', r.sorte, undefined, cat) };
+    case 'talentDePriereManquant': return { qui: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]) };
+    case 'talentRetireParLePeche':
+      return { culte: refLabel('gods', r.culte, undefined, cat), qui: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]), peche: r.peche, seuil: r.seuil };
+    case 'rienATraiter': return estActeDuCorps(r.acte) ? {} : { acte: refLabel('etats', { id: r.acte }, undefined, cat) };
+    case 'verrouParActe': case 'verrouJusquALaFinDeLaRencontre': return { acte: libelleDeValeur(acteDeDeverrouillageSchema, r.acte) };
+    case 'verrouDeLEtat': {
+      const raison = entreeDe('etats', r.etat.id, cat)?.lockedReason;
+      return { raison: raison != null ? dataLabel(raison) : humanizeRefus({ motif: 'etatVerrouille' }, cat) };
+    }
+    case 'determinationSansFenetre':
+      return { etat: refLabel('etats', r.etat, undefined, cat), source: refLabel(r.source.category, { id: r.source.id }, undefined, cat) };
+    case 'prevDomain': return { domain: refLabel('domains', r.domain, undefined, cat), advances: r.advances, known: r.known };
+    case 'herosInconnu': case 'lanceurAbsent': case 'cibleAbsente': case 'sortAbsent': case 'medecinAbsent':
+    case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':
+    case 'lieuInconnu': case 'compagnieInconnue': case 'factionInconnue': case 'etablissementInconnu':
+    case 'rencontreInconnue': case 'adversaireAttendu': case 'adversaireSansEmplacement': case 'regleOptionnelleInconnue':
+    case 'ficheInconnue': case 'pretireInconnu':
+      return { id: r.id };
+    case 'valeurNonConforme': return { id: r.id, valeur: r.valeur };
+    case 'membreHorsReserve': return { id: r.id, compagnie: r.compagnie };
+    default: { r.motif satisfies SansCase<typeof r.motif>; return r; }
+  }
+}
+
+/** La phrase joueur d'un refus : la rédaction UNIQUE que lisent le journal de l'hôte et les chaînes du canal IHM. */
+export const humanizeRefus = (r: RaisonDuRefus, cat: Catalogue = catalogueDuProcessus()): PlayerText => t(cleDuRefus(r, cat), trousDuRefus(r, cat));
+
+/** Le refus `r` rédigé (`humanizeRefus`) ; `null` sans refus. */
+export const refusDit = (r: RaisonDuRefus | null, cat: Catalogue = catalogueDuProcessus()): PlayerText | null => r && humanizeRefus(r, cat);
+
+/** Ce qui ferme un verbe du cycle de jet (`FermetureDuJet`), en mots du joueur. */
+export const libelleDeLaFermeture = (fermeture: FermetureDuJet): PlayerText => humanizeRefus({ motif: 'jetFerme', fermeture });

@@ -9,13 +9,12 @@ import { garanti } from '../lib/garanti';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
-import { libelleDeLaFermeture } from './libelles';
+import { libelleDeLaFermeture, humanizeRefus } from './codex/refus';
 import { estFenetreQuiSeFerme, sortieDeLaFenetre, type FenetreQuiSeFerme, type GesteDeFenetreDeclare, type QuiValideLaFenetre } from './modalArbiter';
 import { decidingSeat, quorumAtteint, refusDeDecisionDeGroupe } from './netOwnership';
 import { worldSeat } from './sieges';
 import { refuserGesteDuSiege } from './refusVisible';
 import type { FermetureDuJet } from '../engine/journal';
-import { humanizeRefus } from './codex/humanize';
 
 /** Le verbe qui ferme une fenêtre (`ActionsDuNoyau.fenetreFermer`). */
 export const VERBE_DE_SORTIE = 'fenetreFermer' as const satisfies keyof Pick<ActionsDuNoyau, 'fenetreFermer'>;

@@ -163,7 +163,7 @@ describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () 
     const { x, preneur } = aLaTour({ butin: true, bande: false });
     try {
       const faction = entreeDe('factions', 'bande-du-sterk', x.partie.etat().catalogue)!.label;
-      expect(prendreLaChasse(x, preneur)).toBe(t('eff.poseurAbsent', { faction }));
+      expect(prendreLaChasse(x, preneur)).toBe(t('refus.poseurAbsent', { faction }));
       expect(contrats(x.partie.etat())).toEqual([]);
     } finally {
       x.partie.fermer();
@@ -274,7 +274,7 @@ describe('la garde du Stockade, offerte par la Dodvakt', () => {
     const { x, preneur } = auStockade({ butin: true, garnison: false });
     try {
       const faction = entreeDe('factions', 'dodvakt', x.partie.etat().catalogue)!.label;
-      expect(prendreLaGarde(x, preneur)).toBe(t('eff.poseurAbsent', { faction }));
+      expect(prendreLaGarde(x, preneur)).toBe(t('refus.poseurAbsent', { faction }));
       expect(contrats(x.partie.etat())).toEqual([]);
     } finally {
       x.partie.fermer();

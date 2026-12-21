@@ -3,7 +3,7 @@
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDeGeste } from '../engine/journal';
-import { humanizeRefus, refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/refus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import {
   actionsAuthorees,
@@ -131,7 +131,7 @@ function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: stri
     const refus = refusDeDecisionDeGroupe(s);
     if (refus) return humanizeRefus(refus, catalogueDu(s));
   }
-  if (!ent || !offre) return t('jouerAction.refus.offreAbsente', { action: actionId });
+  if (!ent || !offre) return t('refus.offreAbsente', { action: actionId });
   if (offre.origine !== 'assise' && !aPorteeDe(s.partyPos, ent)) return t('jouerAction.refus.horsDePortee', { action: offre.label });
   const action = offre.origine === 'authoree' ? ent.usable?.actions?.find((a) => a.id === actionId) : undefined;
   return action ? refusDeLOffre(s, action, flowRestant(ent.id, action, s.flags)) : null;

@@ -44,7 +44,7 @@ const offertes = (partie: typeof partie4e): string[] =>
     .flatMap((e) => (e.type === 'entite' ? e.elements : []))
     .flatMap((e) => (e.type === 'entite' && e.id.includes('/') ? [e.id.slice(e.id.indexOf('/') + 1)] : []));
 
-const REFUS_4E_SOUS_5E = t('party.editionHorsCoeur', { edition: '4e', coeur: '5e' });
+const REFUS_4E_SOUS_5E = t('refus.editionHorsCoeur', { edition: '4e', coeur: '5e' });
 const pretire: HerosEngage = { pretire: PRETIRE_DE_TEST.id };
 /** Un brouillon complet ouvert sous `cat`. */
 const brouillonSous = (cat: typeof cat4e) => brouillonAuxJets(newDraft(4242, cat), 'presentation', cat);

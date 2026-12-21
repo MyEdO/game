@@ -119,7 +119,7 @@ import { expositionDeLaNuit } from './combatFlow';
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 import { bus, EVT } from './bus';
 import type { Jeu } from './etat';
-import { refusDit } from './codex/humanize';
+import { refusDit } from './codex/refus';
 
 type SceneRestPlaces = z.output<typeof restPlacesSchema>;
 

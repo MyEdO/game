@@ -21,7 +21,7 @@ import { zonesDeLaPartie } from './groupe';
 import { gesteDuVerbe, jouerLAppel, SANS_PISTE } from './geste';
 import type { Appel, Bouton, Portrait, Puce } from './elements';
 import { combattantDeLEcran } from './projection';
-import { humanizeRefus } from '../noyau/codex/humanize';
+import { humanizeRefus } from '../noyau/codex/refus';
 
 const RICHE = 100_000;
 

@@ -89,7 +89,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { humanizeRefus, refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/refus';
 import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
 import { idDEtablissementSchema, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import type { OpDeDeplacement } from '../engine/ops';
@@ -209,7 +209,7 @@ export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): strin
   const c = compagnieParId(s, compagnie);
   const siege = siegeDeLaCompagnie(s, compagnie);
   return refusHorsDeLEcran(s)
-    ?? (s.tientUneReserve ? null : t('pf.sansReserve'))
+    ?? (s.tientUneReserve ? null : t('refus.sansReserve'))
     ?? refusDit(refusDeLaTenue(compagnieTenante(s, compagnie)))
     ?? (siege === worldSeat(s) ? null : t('pf.compagnieDUnSiege', { nom: c?.label ?? compagnie, siege: nomDuSiege(s.net, siege) }))
     ?? refusDit(refusDEntretienDu(s))
@@ -310,7 +310,7 @@ export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: s
   const preneur = compagnie === undefined ? undefined : porteursDeLaCotisation(s, { compagnie }).find((h) => !h.dead);
   const porteur = porteurDuFlow(s, preneur?.id);
   const tenue = s.objectives.some((o) => ids.has(o.id) && (offre?.exclusif || memeCleDObjectif(o, { id: o.id, ...(porteur ? { porteur } : {}) })));
-  if (!offre || tenue) return t('jouerAction.refus.offreAbsente', { action: offreId });
+  if (!offre || tenue) return t('refus.offreAbsente', { action: offreId });
   const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, svc.id, compagnie), pct);
   return refusDeLOffre(s, prise.offre, prise.flow, preneur);
 }
