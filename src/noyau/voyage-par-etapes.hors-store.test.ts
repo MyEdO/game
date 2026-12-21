@@ -49,10 +49,12 @@ import {
   ORIENTATION_DIFFICILE,
   ORIENTATION_INTERMEDIAIRE,
   TEST_AVANCE_AU_DEPART,
+  ORIENTATION_REFUSEE,
   CALENDRIER_DE_FIXTURE,
   saisonsDuCalendrierDeFixture,
 } from '../engine/profilsDeVoyageDeTest.testkit';
 import { applyOps } from '../engine/ops';
+import { entreeDeRefus } from '../engine/journal';
 import { itemLabel } from '../engine/items';
 import { evalCondition } from '../engine/flowCore';
 import { conditionCtxDe } from './bourseFlow';
@@ -375,6 +377,21 @@ describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC
     partir();
     for (let i = 0; i < 20 && get().pendingCascade && !get().pendingTest && !compte(jouees, 'etape-meteo'); i++) avanceEtapeCascade(get);
     expect([compte(jouees, 'etapeOrientation'), get().pendingTest, compte(jouees, 'etape-meteo'), get().travelPlan?.etapes]).toEqual([1, null, 1, 3]);
+  });
+
+  it('une orientation que son Effet refuse : l’étape dit le refus au journal, ne joue rien, et le trajet garde ses Étapes', () => {
+    poser(enEtapes(3), true, {}, ORIENTATION_REFUSEE);
+    const jeu = tablesDuJeu().appliers;
+    const appliques: unknown[] = [];
+    avecLesTables({ appliers: { ...jeu, etapeOrientation: (g, s, step, h, sctx) => {
+      const avant = g().journal.length;
+      const r = garanti(jeu.etapeOrientation, 'etapeOrientation', 'applier')(g, s, step, h, sctx);
+      appliques.push({ joue: g().journal.slice(avant), applique: r?.applique });
+      return r;
+    } } });
+    partir();
+    for (let i = 0; i < 20 && get().pendingCascade && !appliques.length; i++) avanceEtapeCascade(get);
+    expect([appliques, get().pendingTest, get().travelPlan?.etapes]).toEqual([[{ joue: [], applique: [entreeDeRefus({ motif: 'sansNavire' })] }], null, 3]);
   });
 
   it('un profil sans Test d’Orientation n’ouvre pas d’étape au départ', () => {

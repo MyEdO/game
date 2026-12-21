@@ -37,7 +37,7 @@ import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIs
 import { rollStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
-import { entreeDeGeste, ligneDeTexte } from '../engine/journal';
+import { entreeDeGeste, entreeDeRefus } from '../engine/journal';
 import { humanizeRefus } from './codex/humanize';
 import { jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { t } from '../i18n';
@@ -677,7 +677,7 @@ export const TABLES = {
       const flow = garanti(orientation, plan.routeId, 'Test au départ du profil de voyage');
       const refus = refusDOuvrirLeFlow(get(), flow);
       if (!refus) jouerFlowEntier(runFlow(get, set, flow, t('step.stageOrientation')));
-      return { applique: refus ? [ligneDeTexte(refus)] : [] };
+      return { applique: refus ? [entreeDeRefus(refus)] : [] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

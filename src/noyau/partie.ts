@@ -38,6 +38,7 @@ import { patchDeLEquipement } from './monde/carrier';
 import { detientLAutoriteDuJeu } from './netOwnership';
 import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
 import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './combatEffects';
+import { refusDit } from './codex/humanize';
 import { constaterLesMisesHorsDeCombat } from './combatFlow';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refusComposition, refusDEntretienDu, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
@@ -397,7 +398,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         else if (surfaceTientLaMain(s)) refus = t('jouerAction.refus.mainTenue');
         else if (s.battle || s.mode !== 'exploration') refus = t('jouerAction.refus.enCombat');
         else if (!s.scene || s.dialogue) refus = t('jouerAction.refus.offreAbsente', { action: label ?? t('eff.titreDeFlux') });
-        else refus = refusDOuvrirLeFlow(s, flow) ?? (prix ? refusDuPrix(s, prixHorsChoix(s, prix)) : null);
+        else refus = refusDit(refusDOuvrirLeFlow(s, flow), catalogueDu(s)) ?? (prix ? refusDuPrix(s, prixHorsChoix(s, prix)) : null);
         if (refus) return 'refusee';
 
         if (prix) payerLePrix(get, set, prixHorsChoix(s, prix), sourceDuLot({ label }));

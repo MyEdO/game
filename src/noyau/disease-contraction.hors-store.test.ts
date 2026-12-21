@@ -12,6 +12,7 @@ import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDeMaladie } from '../engine/journal.testkit';
 import { t } from '../i18n';
+import { nomDe } from '../engine/nom';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -273,7 +274,7 @@ describe('Effet d’éditeur inflictDisease (LDB 20)', () => {
     expect(get().party[1].diseases).toBeUndefined();
     expect(get().journal).toContainEqual(entreeDeMaladie('a', effet.disease, 'A'));
     expect(get().pendingCascade?.title).toBe(t('eff.titreDeMaladie', { disease: maladie }));
-    expect(refusDOuvrirLeFlow(get(), flow)).toBe(t('eff.maladieDejaPortee', { name: 'A', disease: maladie }));
+    expect(refusDOuvrirLeFlow(get(), flow)).toEqual({ motif: 'maladieDejaPortee', qui: nomDe(get().party[0]), maladie: { id: effet.disease } });
 
     applyEffects(get, banc.setState, [effet]);
     expect(get().party[0].diseases).toHaveLength(1);

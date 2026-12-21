@@ -59,7 +59,6 @@ import { refusDOpDuMonde } from './opsDuMonde';
 import { setCadence } from '../engine/cadence';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { t } from '../i18n';
-import { humanizeRefus } from './codex/humanize';
 import { nomDe } from '../engine/nom';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { buildWeatherResistanceSteps, buildStageSteps } from './travelPostes';
@@ -87,8 +86,9 @@ import { ligneAllureForcee } from '../engine/vehicle';
 import { DEFAULT_VOYAGE_ORDERS } from './voyageCadence';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { texteDe, jetDe, faitDEtat, donneeDe } from '../engine/journal.testkit';
-import { entreeDeJalon, entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeDonnee, entreeDeJalon, entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
 import { entreeDeFait, faitDePossession, faitsDe } from '../engine/faits';
+import { fixtureText } from '../i18n/fixtureText';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { bibliothequeDe, entreeDe, livreAugmente, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -2477,7 +2477,12 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
     jouerLeJour('pluie', [anna(), bert()], [], ['a', 'b']);
     expect(jouees.filter((j) => j.kind === 'volontaireDeFlux')).toEqual([]);
     expect(extenues()).toEqual([['a', 0], ['b', 0]]);
-    expect(get().journal.map((e) => texteDe(e))).toContain(humanizeRefus({ motif: 'sansBeteEnSelle' }));
+    const journal = get().journal;
+    const rangee = journal.findIndex((e) => e.sorte === 'donnee' && e.detail?.nature === 'rangeeCommune');
+    expect(journal.slice(rangee), 'la rangée tirée, puis le refus de sa conséquence').toEqual([
+      entreeDeDonnee({ category: 'effectTableRows', id: 'fuite-positive' }, { nature: 'rangeeCommune', jet: 5, libelle: fixtureText('La fuite') }),
+      entreeDeRefus({ motif: 'sansBeteEnSelle' }),
+    ]);
   });
 });
 

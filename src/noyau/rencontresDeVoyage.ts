@@ -7,7 +7,7 @@
  */
 import type { CodexTarget } from '../engine/ruleRefs';
 import type { CategorieDeRencontre } from '../engine/travelEncounter';
-import { entreeDeDonnee, ligneDeTexte, type RecapTone } from '../engine/journal';
+import { entreeDeDonnee, entreeDeRefus, type RecapTone } from '../engine/journal';
 import { deDeLaTableTiree, facesDuDe, type DeDeTable } from '../engine/tables';
 import { MODELES_DE_PROGRESSION, lieuDeLaRoute, modeleDe } from '../engine/modeleDeProgression';
 import { TRAVEL_DEFAULTS } from '../engine/travel';
@@ -182,7 +182,7 @@ export const TABLES = {
       const jouee = refus === null ? rangee : { ...rangee, consequence: undefined };
       // La rangée tirée se journalise avant sa conséquence, que `runFlow` journalise en la jouant.
       get().ecrireAuJournal(entreeDeDonnee({ category: 'effectTableRows', id: rangee.id }, { nature: 'rangeeCommune', jet: tiree.roll, libelle: dataLabel(label) }));
-      return { applique: [...(refus === null ? [] : [ligneDeTexte(refus)]), ...jouerLaRangee(get, set, jouee, heros, 'groupe')] };
+      return { applique: [...(refus === null ? [] : [entreeDeRefus(refus)]), ...jouerLaRangee(get, set, jouee, heros, 'groupe')] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDuDeDuJour],

@@ -3,7 +3,7 @@
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDeGeste } from '../engine/journal';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/humanize';
 import { dataLabel } from '../data/schemas/dataLabel';
 import {
   actionsAuthorees,
@@ -171,7 +171,7 @@ export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow,
   const cat = catalogueDu(s);
   return refusDAccesDuPreneur(s, offre, preneur)
     ?? (preneur ? refusDuPreneur(preneur, flow, cat) : null)
-    ?? refusDOuvrirLeFlow(s, flow, preneur?.id) ?? (offre.prix ? refusDuPrix(s, prixHorsChoix(s, offre.prix, preneur?.id)) : null);
+    ?? refusDit(refusDOuvrirLeFlow(s, flow, preneur?.id), cat) ?? (offre.prix ? refusDuPrix(s, prixHorsChoix(s, offre.prix, preneur?.id)) : null);
 }
 
 /** Le refus de l'accès réservé `acces` (`refusDAcces`) sur l'état `s`, jugé sur le `preneur` seul quand il est donné,

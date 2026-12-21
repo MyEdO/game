@@ -33,7 +33,6 @@ const RESTANT: Record<string, number> = {
   'src/noyau/navireOps.ts': 1,
   'src/noyau/portFlow.ts': 2,
   'src/noyau/pousseeDeCombat.ts': 1,
-  'src/noyau/rencontresDeVoyage.ts': 1,
   'src/noyau/restFlow.ts': 2,
   'src/noyau/riverVoyageFlow.ts': 6,
   'src/noyau/rollFlowFactory.ts': 2,
@@ -45,7 +44,6 @@ const RESTANT: Record<string, number> = {
   'src/noyau/tavernFlow.ts': 3,
   'src/noyau/testsDeScene.ts': 2,
   'src/noyau/travelFlow.ts': 13,
-  'src/noyau/travelPostes.ts': 1,
   'src/noyau/voyageCadence.ts': 1,
 };
 
