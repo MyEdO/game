@@ -49,7 +49,7 @@ export const vueDeLAccueil = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauv
 type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'repos' }
   | { type: 'accueil'; zones: Parameters<typeof monterLeGabarit<'accueil'>>[1] }
-  | { type: 'gestion'; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
+  | { type: 'gestion'; avis?: string | null; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
   | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: { objectif: string; aide: string }; retour?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
   | { type: 'panneau'; disposition?: string; zones: ZonesDuPanneau; etape?: { fond?: import('../../src/hote/domaines').DomaineEnVue; aide?: string } }
@@ -209,6 +209,12 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     const coin = menu ? rondDuMenu(menu.zones, dessins) : '';
     if (!pause.hidden) poserLaPause(true);
     if (!menu) options = undefined;
+    if (options && menu) {
+      poserLesOptions(vue, menu, options, dessins);
+      taille?.observe(vue.querySelector('.ecran-plein')!);
+      poserLaVue(vue, 720);
+      return repartirLesRegles(vue);
+    }
     // Un écran plein couvre la page : le menu de la partie se pose au coin bas-droit de sa scène, sous le journal s'il y est.
     const poserLEcranPlein = (): void => {
       const scene = vue.querySelector('.ecran-plein > .scene-fixe');
@@ -260,12 +266,6 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       poserLaVue(vue, 720);
       return tracerLaFrise(vue);
     }
-    if (options && menu) {
-      poserLesOptions(vue, menu, options, dessins);
-      taille?.observe(vue.querySelector('.ecran-plein')!);
-      poserLaVue(vue, 720);
-      return repartirLesRegles(vue);
-    }
     if (v.type !== 'onglets') {
       if (v.type === 'repos') { vue.replaceChildren(); return; }
       if (v.type === 'accueil') {
@@ -303,7 +303,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
         titre: v.titre, raccourci: 'Commencez avec un chef et ses hommes. Vous pourrez modifier la bande avant de partir.',
         aide: v.aide ?? 'Créez votre chef, puis engagez vos hommes de main dans le registre.',
       };
-      vue.innerHTML = coin + message
+      vue.innerHTML = coin + message + (v.avis ? glose({ texte: esc(v.avis), variante: 'avertissement' }) : '')
         + monterLeGabarit('gestion', { ...v.zones, 'salon.sieges': [] }, dessins, { compagnie, geste: v.geste, raccourcis: v.raccourcis });
       return poserLaVue(vue);
     }
