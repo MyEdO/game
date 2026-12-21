@@ -36,7 +36,7 @@ import { initialNet, type Jeu } from './etat';
 import { refusComposition, refusDeLancer, refusDeMettreEnReserve } from './partyFlow';
 import { refusDuBudget } from './creation/engagement';
 import { refusDeDecisionDeGroupe } from './netOwnership';
-import { refusDAttribuerLeHeros, refusDuSiegeMJ } from './sieges';
+import { nomDuSiege, refusDAttribuerLeHeros, refusDuSiegeMJ } from './sieges';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 
 let banc: Banc;
@@ -293,7 +293,7 @@ describe('la composition du groupe, la table et l’engagement rendent leur rais
       refusDeDecisionDeGroupe({ ...etat(), net: { ...net, mySeat: 1 } }),
       refusAttribution(net),
       refusDuSiegeMJ(net, 7),
-    ]).toEqual([{ motif: 'siege', siege: dataLabel('Hôte') }, { motif: 'herosAbsentDuGroupe' }, { motif: 'siegeHorsDeLaTable' }]);
+    ]).toEqual([{ motif: 'siege', siege: nomDuSiege(net, 0) }, { motif: 'herosAbsentDuGroupe' }, { motif: 'siegeHorsDeLaTable' }]);
   });
 
   it('`refusDuBudget` : un budget non entier ou négatif', () => {

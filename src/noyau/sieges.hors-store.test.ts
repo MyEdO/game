@@ -81,7 +81,7 @@ describe('attribuerLaCompagnie (MyEdO/game#5221)', () => {
     const cas: [EtatDeJeu, string, number | null, RaisonDuRefus][] = [
       [s, 'fantome', 1, { motif: 'compagnieHorsDeLaPartie' }],
       [s, s.compagnieDuGroupe, 1, { motif: 'compagnieDuGroupe' }],
-      [s, 'pilotee', 1, { motif: 'tenueParLIA', compagnie: dataLabel('Pilotée') }],
+      [s, 'pilotee', 1, { motif: 'tenueParLIA', compagnie: dataLabel(PILOTEE.label) }],
       [s, 'bande', 0, { motif: 'siegeDuMonde' }],
       [mj, 'bande', 2, { motif: 'siegeDuMonde' }],
       [s, 'bande', 5, SIEGE_INCONNU],
