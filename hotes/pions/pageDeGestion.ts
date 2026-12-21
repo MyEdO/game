@@ -214,7 +214,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       cadence.replaceChildren();
       if (v.type === 'repos') { vue.replaceChildren(); return; }
       if (v.type === 'sauvegardes') {
-        vue.innerHTML = `${message}<div role="status">${esc(v.confirmation)}</div>${monterLeGabarit('sauvegardes', v.zones, dessins)}`;
+        vue.innerHTML = monterLeGabarit('sauvegardes', v.zones, dessins, { avis: message + (v.confirmation ? `<span class="ombre" role="status">${esc(v.confirmation)}</span>` : '') });
         return poserLEcranPlein();
       }
       if (v.type === 'lieu') {

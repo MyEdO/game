@@ -114,8 +114,8 @@ export interface ZonesDeLaPartie {
    */
   'partie.gestes': Bouton[];
   /** le menu qui offre les gestes du groupe et de la partie (`groupe.gestes`, `partie.gestes`) : son nom, que dit son
-   *  infobulle, et son icône ; en `page`, l'instant de la partie en cours (`instantDeJeu` : sa scène, sa date, son
-   *  heure), absent hors d'une partie. */
+   *  infobulle, et son icône ; en `page`, l'instant de la partie (`instantDeJeu` : sa scène, sans nom hors d'une
+   *  scène, sa date, son heure), absent tant qu'aucune partie n'est en cours et que la compagnie n'a aucun membre. */
   'partie.menu': Entite[];
 }
 
@@ -158,7 +158,8 @@ export function zonesDeLaPartie(
   ];
   const menu: Entite[] = [{
     ...entite('menu', t('ecran.partie.menu'), [{ type: 'icone', id: 'icone', icone: 'interface/reglages' }]),
-    ...(partieEnCours(etat) ? { page: instantDeJeu('instant', nomDeLaScene(etat), etat.gameTime, catalogueDu(etat)) } : {}),
+    ...(partieEnCours(etat) || membresDeLaCompagnieDuGroupe(etat).length > 0
+      ? { page: instantDeJeu('instant', etat.scene ? nomDeLaScene(etat) : '', etat.gameTime, catalogueDu(etat)) } : {}),
   }];
   if (partieEnCours(etat)) return { 'groupe.titre': [], 'groupe.coeur': [], 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.avis': [], 'groupe.campagnes': [], 'partie.gestes': gestes, 'partie.menu': menu };
   const refus = refusDeLancer(etat);

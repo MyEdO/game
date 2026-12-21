@@ -272,7 +272,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (nom === 'parcours') return parcoursParEtapes(lues, CREATION, d, o);
   if (nom === 'compendium') return compendiumDuKit(lues, d, o);
   if (nom === 'carnet') return carnet(lues, d, o);
-  if (nom === 'sauvegardes') return sauvegardes(lues, d);
+  if (nom === 'sauvegardes') return sauvegardes(lues, d, o.avis);
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];
   const t = g.titre;
   const titre = t ? zone(t.zone).filter((e): e is Entite => e.type === 'entite') : [];

@@ -52,22 +52,22 @@ function feuillet(e: Entite, d: DessinsDeLHote): string {
   return cadre(`
     ${corps}
     <div class="gestes">${boutons.map((b) => bouton(b, d)).join('')}</div>
-  `, { fond: 'parchemin', ruban: esc(e.nom), classe: `feuillet${boutons.some((b) => b.focus) ? ' vise' : ''}${porte ? '' : ' vide'}`, attrs: designe('entite', e.id) });
+  `, { fond: 'parchemin', ruban: esc(e.nom), classe: `feuillet${boutons.some((b) => b.focus) ? ' vise' : ''}${porte ? '' : ' libre'}`, attrs: designe('entite', e.id) });
 }
 
 /** Les sauvegardes sur les zones `sauvegardes.*` : le cartouche, sous son titre l'instant de la partie ouverte quand le
- *  menu de la partie le porte ; un feuillet par emplacement (`feuillet`) ; l'avis des sauvegardes retirées ; la croix
- *  du geste qui ferme. */
-export function sauvegardes(z: Partial<ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>>, d: DessinsDeLHote): string {
+ *  menu de la partie le porte ; un feuillet par emplacement (`feuillet`) ; l'avis des sauvegardes retirées, puis ce que
+ *  l'hôte dit du dernier geste (`dit`, déjà en HTML : une confirmation, un refus) ; la croix du geste qui ferme. */
+export function sauvegardes(z: Partial<ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>>, d: DessinsDeLHote, dit = ''): string {
   const maintenant = z['partie.menu']?.[0]?.page;
   const avis = z['sauvegardes.avis'] ?? [];
   const fermer = z['sauvegardes.gestes']?.find((b) => b.id === 'fermer');
   const disque = d.icone(SAUVEGARDES.titre.icone);
   const cadres = [
-    cartoucheAuTitre({ icone: disque, nom: MOTS.titre, sous: maintenant ? [instant(maintenant).lieu, instant(maintenant).quand].join(separateur()) : '', cle: 'titre', attrs: 'id="titre" data-piece="cartouche"' }),
+    cartoucheAuTitre({ icone: disque, nom: MOTS.titre, sous: maintenant ? [instant(maintenant).lieu, instant(maintenant).quand].filter(Boolean).join(separateur()) : '', cle: 'titre', attrs: 'id="titre" data-piece="cartouche"' }),
     fermer ? croix(d.icone('interface/fermer'), `data-piece="fermer" ${gesteDuBouton(fermer)}`) : '',
-    `<div id="feuillets" data-piece="emplacements" ${place(CADRES.emplacements)}>${(z['sauvegardes.emplacements'] ?? []).map((e) => feuillet(e, d)).join('')}</div>`,
-    avis.length ? `<div id="avis" data-piece="avis" ${place(CADRES.avis)}>${sceau(disque)}<span class="ombre"${releve('avis')}>${avis.map((l) => esc(l.texte)).join(' ')}</span></div>` : '',
+    `<div data-piece="emplacements" ${place(CADRES.emplacements)}>${(z['sauvegardes.emplacements'] ?? []).map((e) => feuillet(e, d)).join('')}</div>`,
+    avis.length || dit ? `<div data-piece="avis" ${place(CADRES.avis)}>${sceau(disque)}${avis.length ? `<span class="ombre"${releve('avis')}>${avis.map((l) => esc(l.texte)).join(' ')}</span>` : ''}${dit}</div>` : '',
   ].join('');
   return ecran({ nom: MOTS.titre, cadres });
 }

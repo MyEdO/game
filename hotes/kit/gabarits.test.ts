@@ -465,7 +465,7 @@ describe('le gabarit des sauvegardes (#4411, #7160)', () => {
     expect([plein.querySelector('.titre')!.textContent, plein.querySelector('.date')!.textContent, plein.querySelector('.reel')!.textContent])
       .toEqual(['Steinbruck', '14 Pflugzeit 2512 CI · 18:05', 'Sauvegardée le 16/11/2026 21:48']);
     expect(jeuDuClic(plein.querySelector('[data-id="charger/auto"]')!)).toEqual({ charger: 'auto' });
-    expect(vide.className).toContain('vide');
+    expect(vide.className).toContain('libre');
     expect(vide.querySelector('.blanc em')!.textContent).toBe('— vide —');
     expect(vide.querySelector<HTMLButtonElement>('[data-id="sauvegarder/1"]')!.disabled).toBe(true);
   });
@@ -475,5 +475,12 @@ describe('le gabarit des sauvegardes (#4411, #7160)', () => {
     expect(page.querySelector('[data-piece="avis"]')!.textContent).toBe('Emplacement 3 : sauvegarde d’un autre format, retirée.');
     expect(jeuDuClic(page.querySelector('[data-piece="fermer"]')!)).toEqual({ sauvegardes: false });
     expect(monter({ ...SAUVEGARDES, 'sauvegardes.avis': [] }).querySelector('[data-piece="avis"]')).toBeNull();
+  });
+
+  it('ce que l’hôte dit du dernier geste se pose au rôle de l’avis ; un instant sans lieu ne dit que sa date et son heure', () => {
+    document.body.innerHTML = monterLeGabarit('sauvegardes', { ...SAUVEGARDES, 'sauvegardes.avis': [], 'partie.menu': [{ ...SAUVEGARDES['partie.menu'][0], page: { ...SAUVEGARDES['partie.menu'][0].page, nom: '' } }] },
+      DESSINS, { avis: '<span role="status">Partie sauvegardée.</span>' });
+    expect(document.querySelector('[data-piece="avis"] [role="status"]')!.textContent).toBe('Partie sauvegardée.');
+    expect(document.querySelector('[data-piece="cartouche"]')!.textContent).toBe('Sauvegardes14 Pflugzeit 2512 CI · 18:20');
   });
 });
