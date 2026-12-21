@@ -1889,6 +1889,7 @@ export const fr = {
   'saveload.title.load': 'Charger une partie',
   'saveload.slot.label': 'Emplacement {n}',
   'saveload.slot.empty': '— vide —',
+  'saveload.slot.le': 'Sauvegardée le {quand}',
   'saveload.slot.auto.nom': 'Emplacement automatique',
   'saveload.btn.save': 'Sauvegarder',
   'saveload.btn.load': 'Charger',

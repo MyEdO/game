@@ -99,6 +99,9 @@ const HORS_SAVE = {
 /** Le `data` d'une save : `EtatDeJeu` moins `HORS_SAVE`. */
 export type DonneesDeSave = Omit<EtatDeJeu, keyof typeof HORS_SAVE>;
 
+/** Le nom de la scène de `etat`, celui que sa sauvegarde garde (`SaveGame.sceneLabel`). */
+export const nomDeLaScene = (etat: Pick<EtatDeJeu, 'scene'>): string => etat.scene?.label ?? etat.scene?.id ?? 'Sans scène';
+
 /** L'instantané de `etat`, l'état de la partie branchée : ses clés de jeu (`etatInitialDuJeu`) hors `HORS_SAVE`, en copie
  *  JSON, les règles de son catalogue (`CatalogueDeLaPartie`, #5232) et l'état de son tirage (`battleRng`). */
 export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: string): SaveGame {
@@ -114,7 +117,7 @@ export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: str
   return {
     version: FORMAT_SAVE,
     savedAt,
-    sceneLabel: etat.scene?.label ?? etat.scene?.id ?? 'Sans scène',
+    sceneLabel: nomDeLaScene(etat),
     gameTime: etat.gameTime,
     data: copie,
     rules: { ...etat.catalogue.composition.regles },
