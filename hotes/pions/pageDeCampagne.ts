@@ -75,6 +75,7 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie }: Parti
   const modele = (): EcranDeLaCarte => {
     const p = projeterLaPartie(o);
     const domaines = domainesDeLaPartie(o.partie.etat());
+    const surLePlan = new Set(p.monde!.lieux.flatMap((l) => (l.sortie ? [] : [l.id])));
     const numero = o.partie.etat().tourDeCampagne!.numero;
     return {
       titre: { nom: titre, sous: quandDuMonde(o.partie.etat().gameTime), marque: `Tour ${numero}`, icone: dessinDeLIcone('expedition/cartographie') },
@@ -82,7 +83,7 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie }: Parti
       motifs: motifsDesPlans(),
       rencontres: rencontres.flatMap((r, i) => (r.numero === numero - 1 ? [rencontreDeLaCarte(o, r, i)] : [])),
       panneaux: [
-        { id: 'lieux', nom: 'Lieux et colonies', icone: dessinDeLIcone('scenario/port'), contenu: { domaines, entree: 'lieux' } },
+        { id: 'lieux', nom: 'Lieux et colonies', icone: dessinDeLIcone('scenario/port'), contenu: { domaines: domaines.filter((d) => surLePlan.has(d.id)), entree: 'lieux' }, aGauche: true },
         { id: 'etablissements', nom: 'Établissements et entreprises', icone: dessinDeLIcone('ressource/bourse'), contenu: { domaines, entree: 'etablissements' } },
         { id: 'chronique', nom: 'Chronique', icone: dessinDeLIcone('navigation/journal'), contenu: chronique(tours) },
         { id: 'rencontres', nom: 'Rencontres', icone: dessinDeLIcone('action/attaquer'), contenu: listeDesRencontres(o, rencontres) },
