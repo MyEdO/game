@@ -484,3 +484,49 @@ describe('le gabarit des sauvegardes (#4411, #7160)', () => {
     expect(document.querySelector('[data-piece="cartouche"]')!.textContent).toBe('Sauvegardes14 Pflugzeit 2512 CI · 18:20');
   });
 });
+
+/** Les zones du menu de la partie, à la forme que `zonesDeLaPartie` (`src/hote/groupe.ts`) et `zonesDeLaPause`
+ *  (`src/hote/sauvegardes.ts`) leur donnent. */
+const MENU = {
+  'partie.menu': [{ ...entite('menu', 'Menu de la partie', [{ type: 'icone', id: 'icone', icone: 'interface/reglages' }]), page: entite('instant', 'Steinbruck', [ligne('date', '14 Pflugzeit 2512 CI'), ligne('heure', '18:20')]) }],
+  'partie.gestes': [bouton('sauvegardes', 'Sauvegardes', { sauvegardes: true }), bouton('reglages', 'Options', { reglages: true }), bouton('quitter', 'Quitter la partie', { quitter: true })],
+  'partie.pause': [{ type: 'ligne', id: 'sur', ton: 'neutre', texte: 'Partie en pause', detail: null, touche: null }, { type: 'ligne', id: 'auto', ton: 'neutre', texte: 'Dernière sauvegarde automatique à 18:05.', detail: null, touche: null }],
+} satisfies Parameters<typeof monterLeGabarit<'menu'>>[1];
+
+describe('le gabarit du menu de la partie (#4411, #7160)', () => {
+  const REPRENDRE = { id: 'reprendre', libelle: 'Reprendre', refus: null };
+  const monter = (zones: Parameters<typeof monterLeGabarit<'menu'>>[1], o: Parameters<typeof monterLeGabarit<'menu'>>[3] = { geste: REPRENDRE }): HTMLElement => {
+    document.body.innerHTML = monterLeGabarit('menu', zones, DESSINS, o);
+    return document.body;
+  };
+  const places = (page: HTMLElement, piece: string) => [...page.querySelectorAll<HTMLElement>(`[data-piece="${piece}"] > [data-place]`)].map((e) => [e.dataset.place, e.textContent]);
+
+  it('le grand titre libre à son rôle : le sur-titre de la pause, le nom du menu, le filet, chacun à sa place', () => {
+    const page = monter(MENU);
+    expect(page.querySelector('[data-piece="titre-libre"]')!.getAttribute('data-rect')).toBe(CADRES['titre-libre'].join(' '));
+    expect(places(page, 'titre-libre')).toEqual([['titre-libre/sur', 'Partie en pause'], ['titre-libre/nom', 'Menu de la partie'], ['titre-libre/filet', '']]);
+    expect(page.querySelector('[role="dialog"]')!.className, 'posé sur le jeu, qu’il voile').toContain('sur-le-jeu');
+  });
+
+  it('la colonne des entrées : le geste local qui reprend, armé, l’instant de la partie sous lui, les gestes de la partie, ceux de la page, la sortie sous un trait, la dernière sauvegarde', () => {
+    const page = monter(MENU, { geste: REPRENDRE, raccourcis: [{ id: 'carte', libelle: 'Carte', refus: null }] });
+    expect(places(page, 'entrees').map(([place]) => place)).toEqual(['entrees/principale', 'entrees/reprise', 'entrees/autres']);
+    const principale = page.querySelector<HTMLElement>('[data-place="entrees/principale"] button')!;
+    expect([principale.dataset.geste, principale.className.includes('armee')]).toEqual(['reprendre', true]);
+    expect(page.querySelector('[data-place="entrees/reprise"]')!.textContent).toBe('Steinbruck · 14 Pflugzeit 2512 CI · 18:20');
+    const autres = page.querySelector('[data-place="entrees/autres"]')!;
+    expect([...autres.children].map((e) => (e instanceof HTMLButtonElement ? e.dataset.id ?? e.dataset.geste : e.className.split(' ')[0]))).toEqual(['sauvegardes', 'reglages', 'carte', 'filet', 'quitter', 'dernier']);
+    expect(jeuDuClic(autres.querySelector('[data-id="quitter"]')!)).toEqual({ quitter: true });
+    expect(autres.querySelector('.dernier')!.textContent).toBe('Dernière sauvegarde automatique à 18:05.');
+    expect([...autres.querySelectorAll('button')].some((b) => b.className.includes('armee')), 'seule la principale est armée').toBe(false);
+  });
+
+  it('au coin, le rond du menu, armé, joue le geste qui reprend ; sans geste local, ni rond ni principale ; sans sortie ni sauvegarde, ni trait ni dernière', () => {
+    const rond = monter(MENU).querySelector<HTMLElement>('[data-piece="coins"] button')!;
+    expect([rond.dataset.geste, rond.getAttribute('aria-label'), rond.getAttribute('data-rect') ?? rond.parentElement!.getAttribute('data-rect')]).toEqual(['reprendre', 'Menu de la partie', CADRES.coins.join(' ')]);
+    const nu = monter({ ...MENU, 'partie.gestes': MENU['partie.gestes'].slice(0, 1), 'partie.pause': MENU['partie.pause'].slice(0, 1), 'partie.menu': [entite('menu', 'Menu de la partie', [])] }, {});
+    expect(nu.querySelector('[data-piece="coins"]')).toBeNull();
+    expect(places(nu, 'entrees')).toEqual([['entrees/autres', 'Sauvegardes']]);
+    expect(monterLeGabarit('menu', { ...MENU, 'partie.menu': [] }, DESSINS), 'sans menu, rien').toBe('');
+  });
+});

@@ -11,7 +11,7 @@ import type { ZonesDeLEditeur } from '../../src/hote/editeur';
 import type { Bouton, Choix, Element, Entite } from '../../src/hote/elements';
 import type { ZonesDuRecit } from '../../src/hote/recit';
 import type { ZonesDuSalon } from '../../src/hote/salon';
-import type { ZonesDesSauvegardes } from '../../src/hote/sauvegardes';
+import type { ZonesDeLaPause, ZonesDesSauvegardes } from '../../src/hote/sauvegardes';
 import { barreDEdition } from './barreDEdition';
 import { voletsDEdition } from './voletsDEdition';
 import { inspecteurDEdition } from './inspecteurDEdition';
@@ -36,6 +36,7 @@ import { TOUR, tourDeCombat, FENETRE_DE_COMBAT, fenetreDeCombat } from './tour';
 import { dossier } from './dossier';
 import { CARNET, carnet } from './carnet';
 import { SAUVEGARDES, sauvegardes } from './sauvegardes';
+import { MENU, menuDeLaPartie } from './ouverture';
 import { CREATION } from './creation';
 import { parcoursParEtapes } from './parcours';
 import { FICHE, ficheDuHeros } from './fiche';
@@ -45,7 +46,7 @@ import { listeAChoisir } from './saisies';
 import { glose, releve, rubrique } from './textes';
 
 /** Les zones que les gabarits nomment, de chaque projection de l'hôte. */
-type Zones = ZonesDeLEcran & ZonesDeLaSuite & ZonesDuSalon & ZonesDuRecit & ZonesDeLEditeur & ZonesDesSauvegardes;
+type Zones = ZonesDeLEcran & ZonesDeLaSuite & ZonesDuSalon & ZonesDuRecit & ZonesDeLEditeur & ZonesDesSauvegardes & ZonesDeLaPause;
 /** Une zone que nomme un gabarit. */
 type Zone = keyof Zones;
 
@@ -62,11 +63,11 @@ export type CadreDuGabarit =
   | { role: keyof typeof CADRES; ruban: string; fond?: string; rangee?: true; zones: readonly Zone[] }
   | { role: keyof typeof CADRES; ruban: string; places: Readonly<Record<string, PlaceDuGabarit>>; zones?: readonly Zone[] };
 
-/** Un gabarit : le titre s'il en a un (l'id de son icône, la zone de l'entité qui le nomme, posé au cartouche ou,
- *  `au: 'issue'`, en bannière d'issue, la zone du choix posé au bout de son cartouche, `fin`), ses cadres, les zones de son socle dans leur ordre, la zone du geste qui le
+/** Un gabarit : le titre s'il en a un (l'id de son icône, la zone de l'entité qui le nomme, posé au cartouche,
+ *  `au: 'issue'`, en bannière d'issue, ou, `au: 'libre'`, en grand titre libre, la zone du choix posé au bout de son cartouche, `fin`), ses cadres, les zones de son socle dans leur ordre, la zone du geste qui le
  *  ferme (`geste`) ; `classe` : `lieu`, l'écran est la scène même, sans dialogue (`ecran`). */
 export interface Gabarit {
-  titre?: { icone: string; zone: Zone; au?: 'cartouche' | 'issue'; fin?: Zone };
+  titre?: { icone: string; zone: Zone; au?: 'cartouche' | 'issue' | 'libre'; fin?: Zone };
   cadres: readonly CadreDuGabarit[];
   socle: readonly Zone[];
   geste?: Zone;
@@ -79,7 +80,7 @@ export interface Gabarit {
  *  `recit` : la fin d'un combat (`fin-du-combat`), l'issue en bannière, ce que la victoire rend dans la fenêtre du bas.
  *  `compendium` : le Compendium (`compendiumDuKit`), sa barre, sa liste, sa fiche et son Index. `carnet` : le carnet
  *  d'enquête (`carnet`), ses affaires, ses documents remis et l'affaire ouverte. `sauvegardes` : les emplacements de
- *  sauvegarde (`sauvegardes`), un feuillet chacun.
+ *  sauvegarde (`sauvegardes`), un feuillet chacun. `menu` : le menu de la partie (`menuDeLaPartie`), la pause sur le jeu.
  *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
 const GABARITS_PAR_ZONES = {
   lieu: LIEU,
@@ -89,6 +90,7 @@ const GABARITS_PAR_ZONES = {
   compendium: COMPENDIUM,
   carnet: CARNET,
   sauvegardes: SAUVEGARDES,
+  menu: MENU,
   parcours: {
     cadres: [
       { role: 'etapes', ruban: '', zones: ['creation.titre', 'groupe.gestes'] },
@@ -273,6 +275,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (nom === 'compendium') return compendiumDuKit(lues, d, o);
   if (nom === 'carnet') return carnet(lues, d, o);
   if (nom === 'sauvegardes') return sauvegardes(lues, d, o.avis);
+  if (nom === 'menu') return menuDeLaPartie(lues, d, o);
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];
   const t = g.titre;
   const titre = t ? zone(t.zone).filter((e): e is Entite => e.type === 'entite') : [];

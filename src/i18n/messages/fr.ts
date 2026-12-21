@@ -1988,6 +1988,8 @@ export const fr = {
   'ecran.accueil.compendium': 'Compendium',
   'ecran.partie.quitter': 'Quitter la partie',
   'ecran.partie.menu': 'Menu de la partie',
+  'ecran.partie.pause': 'Partie en pause',
+  'ecran.partie.derniereAuto': 'Dernière sauvegarde automatique à {heure}.',
   'ecran.salon.mj': 'Pilotage du monde',
   'ecran.salon.ia': 'Automatique',
   'ecran.salon.code': 'Partie {code}',

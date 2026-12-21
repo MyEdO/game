@@ -1,0 +1,19 @@
+/* L'ouverture (`ouverture.ts`) : le grand titre libre en gothique dorée et ce qui le suit ; la colonne des entrées, la
+   principale en tête, ce qu'elle reprend dessous, la sortie sous un trait ; les outils. */
+[data-piece="titre-libre"],[data-piece="entrees"],[data-piece="outils"]{position:absolute}
+.titre-libre .place>*{margin:0}
+.titre-libre .sur{font-size:15.5px;letter-spacing:2.3px;color:var(--or)}
+.titre-libre .place>.nom{font-size:80px;line-height:124px;margin:-11px 0 -21px;letter-spacing:.5px}
+.titre-libre .nom{width:max-content;padding-right:8px;white-space:nowrap;background:linear-gradient(180deg,#fff4d4 12%,#f0d48a 52%,#b88a36 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 2px rgba(0,0,0,.85)) drop-shadow(0 0 22px rgba(0,0,0,.7))}
+.titre-libre .filet::before{flex:0 0 150px}
+.titre-libre p{margin:0 0 12px;font-style:italic;font-size:17px;line-height:25px;color:#efe4c8}
+.titre-libre .campagne{font-size:34px;line-height:42px;color:#efe2c0;font-weight:500;letter-spacing:.6px}
+[data-piece="entrees"] [data-place="entrees/autres"]{display:flex;flex-direction:column;gap:12px}
+[data-piece="entrees"] .plaque{flex:none;width:100%}
+[data-piece="entrees"] .plaque>div{justify-content:flex-start}
+[data-piece="entrees"] :is(.reprise,.dernier){font-style:italic;font-size:14px;line-height:18px;color:#e6dabd;white-space:nowrap}
+[data-piece="entrees"] .reprise .rubrique{font-style:normal;color:#f0e2c2}
+[data-piece="entrees"] .filet{margin:8px 0}
+[data-piece="entrees"] .dernier{margin:2px 0 0 4px;color:#cfc2a4}
+[data-piece="outils"]{display:flex;gap:6px}
+[data-piece="outils"] .outil{gap:6px;width:92px}

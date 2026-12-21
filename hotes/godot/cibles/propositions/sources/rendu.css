@@ -143,7 +143,6 @@
 /* 1. Ouverture : le grand titre à 84 du bord gauche, la colonne des entrées à 88 dessous ; à l'accueil les outils au coin
    bas-droit, au menu la pastille du système 30 / 23 du coin ; au chapitre le carton, la compagnie au bandeau, ou la fin de
    séance à 8 du bas tendue de la marge à l'action de coin, les gestes en action de coin */
-#blason,#pause,#carton,#entrees,#outils,#pastille{position:absolute}
 
 /* 2. Gestion, la nouvelle partie : recruter sous le cartouche, les campagnes au bord droit sous la croix jusqu'au-dessus
    du bandeau, les voyageurs entre les deux */

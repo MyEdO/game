@@ -15,8 +15,10 @@
 import {
   CAUSES_DE_REFUS_DE_SAVE,
   formatImperial,
+  heureImperiale,
   lireSave,
   refusDeSauvegarde,
+  toDate,
   type Jeu as Partie,
   type ObsoleteCause,
   type RefusDeSauvegarde,
@@ -27,7 +29,7 @@ import type { Livre } from '../data/schemas/catalogue/composition';
 import type { JeuOuvert } from './partie';
 import { composerLeJeu } from './catalogue';
 import { lireLeTexte, retirerLaCle, type Stockage } from '../lib/stockage';
-import { instantDeJeu, ligne, type Bouton, type Entite, type Ligne } from './elements';
+import { instantDeJeu, ligne, type Bouton, type Entite, type Ligne, type ZoneDuKit } from './elements';
 import { prendreLeTemoin, temoigner, type FormeDeTemoin } from './temoin';
 
 export type SaveSlot = 1 | 2 | 3;
@@ -165,5 +167,23 @@ export function zonesDesSauvegardes(stockage: Stockage | null, jeu: JeuQuiRelitS
     'sauvegardes.emplacements': emplacements,
     'sauvegardes.avis': prendreLesRetraitsDeSauvegardes(stockage, jeu).map((r) => ligne(`retrait/${r.slot}`, t(MESSAGE_DU_RETRAIT[r.cause], { emplacement: nomDEmplacement(r.slot) }), 'alerte')),
     'sauvegardes.gestes': [bouton('fermer', t('saveload.btn.close'), { sauvegardes: false })],
+  };
+}
+
+/** La zone de la pause, que le menu de la partie lit hors des zones de la partie (`zonesDeLaPartie`, sans stockage). */
+export interface ZonesDeLaPause {
+  /** ce que le menu de la partie dit hors de ses gestes : son sur-titre (`sur`) puis, quand l'emplacement automatique
+   *  porte une sauvegarde, l'heure de jeu de celle-ci (`auto`). */
+  'partie.pause': ZoneDuKit<Ligne[]>;
+}
+
+/** La zone de la pause du jeu `jeu` sur `stockage`. */
+export function zonesDeLaPause(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes): ZonesDeLaPause {
+  const auto = lireLaSauvegarde(stockage, jeu, AUTO_SLOT);
+  return {
+    'partie.pause': [
+      ligne('sur', t('ecran.partie.pause')),
+      ...(auto ? [ligne('auto', t('ecran.partie.derniereAuto', { heure: heureImperiale(toDate(auto.gameTime, composerLeJeu(jeu.composition))) }))] : []),
+    ],
   };
 }

@@ -8,7 +8,7 @@ import { sousLeBanc } from '../noyau/persistance/save.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   AUTO_SLOT, cleDEmplacement, ecrireLaSauvegarde, lireLaSauvegarde, prendreLesRetraitsDeSauvegardes,
-  retirerLaSauvegarde, zonesDesSauvegardes, type JeuQuiRelitSesSauvegardes,
+  retirerLaSauvegarde, zonesDeLaPause, zonesDesSauvegardes, type JeuQuiRelitSesSauvegardes,
 } from './sauvegardes';
 import { etatInitialDuJeu, heureImperiale, jourImperial, snapshotSave, toDate, type SaveGame } from '../noyau/index';
 import type { Stockage } from '../lib/stockage';
@@ -118,5 +118,16 @@ describe('les zones des sauvegardes (MyEdO/game#7160)', () => {
     const page = emplacements[2].page!;
     expect(page.nom).toBe(save().sceneLabel);
     expect(page.elements.map((x) => x.type === 'ligne' && [x.id, x.texte])).toEqual([['date', jourImperial(d)], ['heure', heureImperiale(d)], ['le', `Sauvegardée le ${le}`]]);
+  });
+});
+
+describe('la zone de la pause (MyEdO/game#7160)', () => {
+  it('dit le sur-titre du menu de la partie, puis l’heure de jeu de la sauvegarde automatique quand son emplacement en porte une', () => {
+    const s = stockageEnMemoire();
+    expect(zonesDeLaPause(s, JEU)['partie.pause'].map((l) => [l.id, l.texte])).toEqual([['sur', 'Partie en pause']]);
+    ecrireLaSauvegarde(s, JEU, 1, save());
+    expect(zonesDeLaPause(s, JEU)['partie.pause'].map((l) => l.id), 'une sauvegarde manuelle ne la dit pas').toEqual(['sur']);
+    ecrireLaSauvegarde(s, JEU, AUTO_SLOT, save());
+    expect(zonesDeLaPause(s, JEU)['partie.pause'].map((l) => [l.id, l.texte])).toEqual([['sur', 'Partie en pause'], ['auto', `Dernière sauvegarde automatique à ${heureImperiale(toDate(save().gameTime))}.`]]);
   });
 });

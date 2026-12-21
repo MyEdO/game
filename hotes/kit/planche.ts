@@ -63,6 +63,7 @@ import { cliquerAuClavier, flecheDeSortie, pointeDeFleche } from './elements';
 import { dialogue } from './dialogues';
 import { ecran, fenetreAuRole, fenetreDuBas, fondDeCarton, issueAuxPlaces, rondDeFin } from './ecran';
 import { encadreImprime } from './encadreImprime';
+import { entrees, titreLibre } from './ouverture';
 import { fiche, figure } from './fiche';
 import * as jet from './jet';
 import { etiquette, glose, ligne, nom, rubrique, sousTitre, titre } from './textes';
@@ -278,6 +279,11 @@ const ecrans = (D: Dessins) => feuille('Écrans', 'bois',
     cadres: issueAuxPlaces('Victoire', { suite: '20 PX pour chaque membre' })
       + fenetreDuBas('Butin', { 'pleine-gauche': ligneDeListe({ marque: puce(), nom: 'Berta' }), 'pleine-centre': ligneDeListe({ marque: puce(), nom: 'Orc ×1' }) }, [plaque('Dépecer', '', { taille: 'geste' })])
       + rondDeFin(D.suivant, 'Reprendre'),
+  })}</div></div>`, 640),
+  piece("ecran({ classe: 'sur-le-jeu', cadres: titreLibre(…) + entrees(…) })", `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
+    nom: 'Menu de la partie', classe: 'sur-le-jeu',
+    cadres: titreLibre({ sur: 'Partie en pause', nom: 'Menu de la partie', filet: true })
+      + entrees({ principale: plaque('Reprendre', '', { armee: true, icone: D.suivant, taille: 'appel' }), reprise: 'Steinbruck', autres: plaque('Sauvegardes', '', { icone: D.journal, taille: 'appel' }) }),
   })}</div></div>`, 640)),
   suite(piece('ecran({ nom, cadres: compendium({ barre, liste, fiche, index }) })', `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
     nom: 'Compendium',
