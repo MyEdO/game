@@ -244,9 +244,13 @@ export function traitAuras(traits: TraitList | undefined, cat: Catalogue = catal
   return out;
 }
 
-/** Immunité (Type) : ids des Types (`damage-types.json`) que nomment les Immunités portées. LDB 85 l.174 */
+/** Immunité (Type) : ids des Types (`damage-types.json`) que nomment les Immunités portées, par l'argument de l'instance ou
+ *  par la liste du Trait. LDB 85 l.174 ; CRB 040 l.23 */
 export function immunityTypes(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
-  return (traits ?? []).filter((t) => entreeDe('traits', t.id, cat)?.capabilities?.damageImmunity && t.arg).map((t) => t.arg!);
+  return (traits ?? []).flatMap((t) => {
+    const immunite = entreeDe('traits', t.id, cat)?.capabilities?.damageImmunity;
+    return immunite === true ? (t.arg ? [t.arg] : []) : (immunite ?? []);
+  });
 }
 
 /** Les Dégâts de l'État `etatId` (son `typeDeDegats`) sont-ils ignorés par une Immunité portée ? SOURCE

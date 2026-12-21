@@ -9,7 +9,11 @@ import { applyOps, opSansObjet, type GameOp } from './ops';
 import { endOfRound } from './conditions';
 import { runPureFlowLines } from '../noyau/combat/flowEval';
 import type { Combatant, ItemInstance, Weapon } from './types';
-import type { TriggeredEffect, Flow } from './flowCore';
+import { reecrireFlow, type FlowTest, type TriggeredEffect, type Flow } from './flowCore';
+import { resoudreFlowTest } from './decisionDuTest';
+import { easeDifficulty } from './tests';
+import { TAILLES_DOSEES } from './tailles.testkit';
+import { catalogueDeTest, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
@@ -158,5 +162,40 @@ describe('augmentWeapon — enchantement porté par l’arme, replié dans c.wea
     }
     endOfRound(c, desDuTest, idsDeTest); endOfRound(c, desDuTest, idsDeTest); endOfRound(c, desDuTest, idsDeTest); endOfRound(c, desDuTest, idsDeTest);
     expect(heldEnchants(c)).toBeUndefined(); // dissipé avec l'enchantement
+  });
+});
+
+describe('augmentWeapon — doses d’un même poison sur une lame (CRB 040 l.11)', () => {
+  const cat = catalogueDeTest({ coeur: '5e', 'sizes.json': TAILLES_DOSEES, 'trappings.json': [MAINS_NUES_DE_TEST] });
+  const resister: FlowTest = { characteristic: 'endurance', skill: { id: 'resistance' }, difficulty: 'intermediaire', menace: 'poison' };
+  const poison: GameOp = { op: 'augmentWeapon', onHitEffects: [{ trigger: 'onHit', on: 'victime', flow: {
+    kind: 'si', condition: { kind: 'woundsDealt', op: '>', value: 0 },
+    alors: { kind: 'test', test: resister, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
+  } }] };
+  const enduire = (c: Combatant, id: string) => applyOps(c, [poison], {
+    auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: id, source: { kind: 'objet', id }, defaultDurationRounds: 4, catalogue: cat,
+  });
+  const testsDe = (c: Combatant): FlowTest[] => (heldEnchants(c) ?? []).flatMap((x) => (x.onHitEffects ?? []).flatMap((e) => {
+    const tests: FlowTest[] = [];
+    reecrireFlow(e.flow, (n) => { if (n.kind === 'test') tests.push(n.test); return n; });
+    return tests;
+  }));
+
+  it('le même poison deux fois : un enchant, un Test, une dose de plus', () => {
+    const c = wielder(weaponItem('w', 'Épée'));
+    enduire(c, 'venin-de-test');
+    enduire(c, 'venin-de-test');
+    expect(heldEnchants(c)).toHaveLength(1);
+    const tests = testsDe(c);
+    expect(tests).toHaveLength(1);
+    expect(resoudreFlowTest(tests[0], { cc: { flags: {}, gameTime: 0 }, catalogue: cat, sujet: dummy() }).difficulty).toBe(easeDifficulty('intermediaire', -1));
+  });
+
+  it('deux poisons : deux enchants, chacun d’une dose', () => {
+    const c = wielder(weaponItem('w', 'Épée'));
+    enduire(c, 'venin-de-test');
+    enduire(c, 'autre-venin-de-test');
+    expect(heldEnchants(c)).toHaveLength(2);
+    expect(testsDe(c).map((t) => t.doses)).toEqual([undefined, undefined]);
   });
 });

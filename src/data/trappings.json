@@ -13051,17 +13051,6 @@
                       "onlyGroups": [
                         "mort-vivant"
                       ],
-                      "gate": {
-                        "kind": "not",
-                        "of": {
-                          "kind": "has",
-                          "who": "target",
-                          "what": "immunity",
-                          "ref": {
-                            "id": "poison"
-                          }
-                        }
-                      },
                       "menace": "poison"
                     },
                     "reussite": {

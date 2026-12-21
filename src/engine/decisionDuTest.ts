@@ -15,9 +15,10 @@ import type { JetDecidable, SujetDuJet } from '../data/schemas/grammaire/mecaniq
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from './catalogueDu';
 import { peutLancerLeTest } from './structures';
+import { dosageDe, dosesALaTaille } from './size';
 
-/** Ce que la décision lit d'un Test : le jet et sa décision, son soutien. */
-type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport'>;
+/** Ce que la décision lit d'un Test : le jet et sa décision, son soutien, sa menace et ses doses. */
+type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport' | 'menace' | 'doses'>;
 
 /** Ce que la décision lit hors du Test. */
 export interface ContexteDuTest {
@@ -73,15 +74,24 @@ function groupesOuvrent(ft: TestAResoudre, sujet: Combatant | undefined, cat: Ca
   return !ft.exceptGroups?.some((g) => groupMatch(g, siens, cat));
 }
 
-/** LDB 16 l.54 · LDB 12 l.166 · LDB 12 l.197 · LDB 23 l.197 */
+/** Les doses de sa menace que `ft` résiste sur le sujet, comptées au dosage de sa Taille quand le cœur dose cette menace,
+ *  une sinon. CRB 040 l.11, l.15-21 */
+function dosesResistees(ft: TestAResoudre, sujet: Combatant | undefined, cat: Catalogue): number {
+  const dosage = dosageDe(cat);
+  return dosage && ft.menace === dosage.menace ? dosesALaTaille(ft.doses ?? 1, sujet?.size, dosage, cat) : 1;
+}
+
+/** LDB 16 l.54 · LDB 12 l.166 · LDB 12 l.197 · LDB 23 l.197 · CRB 040 l.11 */
 export function resoudreFlowTest(ft: TestAResoudre, ctx: ContexteDuTest): DecisionDuTest {
   const cat = catalogueDu(ctx);
   const declaree = ft.difficulty ?? DIFFICULTE_PAR_DEFAUT;
   const ligne = ft.difficultyBy?.find((d) => evalCondition(d.cond, ctx.cc, cat));
-  const dynamique = !ligne ? declaree : 'crans' in ligne ? easeDifficulty(declaree, ligne.crans) : ligne.difficulty;
+  const doses = dosesResistees(ft, ctx.sujet, cat);
+  const parLigne = !ligne ? declaree : 'crans' in ligne ? easeDifficulty(declaree, ligne.crans) : ligne.difficulty;
+  const dynamique = doses > 1 ? easeDifficulty(parLigne, 1 - doses) : parLigne;
   const allegePar = causeDAllegement(ft, ctx, cat);
   return {
-    joue: (ft.gate == null || evalCondition(ft.gate, ctx.cc, cat)) && groupesOuvrent(ft, ctx.sujet, cat) && (!ctx.sujet || peutLancerLeTest(ctx.sujet, ft)),
+    joue: doses >= 1 && (ft.gate == null || evalCondition(ft.gate, ctx.cc, cat)) && groupesOuvrent(ft, ctx.sujet, cat) && (!ctx.sujet || peutLancerLeTest(ctx.sujet, ft)),
     difficulty: allegePar ? easeDifficulty(dynamique, ft.easierIf?.steps ?? 1) : dynamique,
     declaree,
     ...(allegePar ? { allegePar } : {}),

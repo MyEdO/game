@@ -5,7 +5,10 @@ import { buildActorView } from './actorView';
 import { easeDifficulty } from './tests';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from './types';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { TAILLES_DOSEES } from './tailles.testkit';
+import { immunityTypes } from './traits/dispatch';
+import type { SizeCategory } from './size';
 
 /** #1874 — la décision d'un `FlowTest` : table de vérité `gate × difficultyBy × easierIf × défaut`, puis la
  *  voie (subi / volontaire), les Groupes et la Difficulté déclarée d'un Test opposé. */
@@ -103,5 +106,58 @@ describe('resoudreFlowTest — Test opposé (LDB 12 l.166)', () => {
   it('le défenseur jette la Difficulté résolue, l’attaquant figé la déclarée', () => {
     const ft: FlowTest = { skill: PERCEPTION, difficulty: 'difficile', easierIf: PROJECTILES, opposed: { attacker: 'agilite', attackerSkill: 'discretion' } };
     expect(resoudreFlowTest(ft, { cc, catalogue, sujet: artificier })).toMatchObject({ difficulty: 'complexe', declaree: 'difficile' });
+  });
+});
+
+describe('resoudreFlowTest — doses d’un poison selon la Taille du sujet (CRB 040 l.11, l.15-21)', () => {
+  const sous = (coeur: '4e' | '5e') => catalogueDeTest({ coeur, 'sizes.json': TAILLES_DOSEES });
+  const poison = (doses?: number): FlowTest => ({ characteristic: 'endurance', skill: { id: 'resistance' }, difficulty: 'intermediaire', menace: 'poison', ...(doses ? { doses } : {}) });
+  const decider = (ft: FlowTest, size: SizeCategory, coeur: '4e' | '5e' = '5e') => resoudreFlowTest(ft, { cc, catalogue: sous(coeur), sujet: combattantDeTest({ size }) });
+  const cas: [string, FlowTest, SizeCategory, boolean, Difficulty][] = [
+    ['Moyenne, une dose : la Difficulté du poison', poison(), 'moyenne', true, 'intermediaire'],
+    ['Petite, une dose : quatre doses, trois crans plus dur (table l.17)', poison(), 'tresPetite', true, easeDifficulty('intermediaire', -3)],
+    ['Grande, une dose : moins d’une dose, aucun Test', poison(), 'grande', false, 'intermediaire'],
+    ['Grande, deux doses : une dose', poison(2), 'grande', true, 'intermediaire'],
+    ['Grande, trois doses : une dose entière', poison(3), 'grande', true, 'intermediaire'],
+    ['Grande, quatre doses : deux doses, un cran plus dur', poison(4), 'grande', true, easeDifficulty('intermediaire', -1)],
+    ['Monstrueuse, dix-neuf doses : aucun Test', poison(19), 'monstrueuse', false, 'intermediaire'],
+    ['Moyenne, sept doses : borné à la dernière Difficulté', poison(7), 'moyenne', true, 'impossible'],
+  ];
+  it.each(cas)('%s', (_cas, ft, size, joue, difficulty) => {
+    expect(decider(ft, size)).toMatchObject({ joue, difficulty, declaree: 'intermediaire' });
+  });
+
+  it('sous le cœur 4e, les doses ne comptent pas', () => {
+    expect(decider(poison(), 'tresPetite', '4e')).toMatchObject({ joue: true, difficulty: 'intermediaire' });
+    expect(decider(poison(4), 'moyenne', '4e')).toMatchObject({ joue: true, difficulty: 'intermediaire' });
+    expect(decider(poison(), 'grande', '4e').joue).toBe(true);
+  });
+
+  it('un Test sans la menace dosée ne compte aucune dose', () => {
+    const { menace: _menace, ...sansMenace } = poison(4);
+    expect(decider(sansMenace, 'tresPetite')).toMatchObject({ joue: true, difficulty: 'intermediaire' });
+  });
+});
+
+describe('Immunité d’un Trait au poison (CRB 040 l.23 ; LDB 85 l.174)', () => {
+  const MORT_VIVANT: NonNullable<LivreDeTest['traits.json']>[number] = {
+    id: 'mort-vivant-de-test', type: 'traits', label: 'Mort-vivant de test', desc: 'Trait de la fixture.', source, capabilities: { undead: true, grantGroups: ['mort-vivant'] },
+    variants: [{ when: { coeur: '5e' }, source, capabilities: { undead: true, grantGroups: ['mort-vivant'], damageImmunity: ['poison'] } }],
+  };
+  const sous = (coeur: '4e' | '5e') => catalogueDeTest({ coeur, 'sizes.json': TAILLES_DOSEES, 'traits.json': [MORT_VIVANT, { id: 'immunite', type: 'traits', label: 'Immunité de test', desc: 'Trait de la fixture.', source, capabilities: { damageImmunity: true } }] });
+  const mort = combattantDeTest({ traits: [{ id: MORT_VIVANT.id }] });
+  const GATE: Condition = { kind: 'not', of: { kind: 'has', who: 'target', what: 'immunity', ref: { id: 'poison' } } };
+
+  it('le Trait nomme ses Types au cœur de sa variante, l’argument de l’Immunité (Type) reste lu', () => {
+    expect(immunityTypes(mort.traits, sous('5e'))).toEqual(['poison']);
+    expect(immunityTypes(mort.traits, sous('4e'))).toEqual([]);
+    expect(immunityTypes([{ id: 'immunite', arg: 'feu' }, { id: MORT_VIVANT.id }], sous('5e'))).toEqual(['feu', 'poison']);
+  });
+
+  it('le poison gardé par l’Immunité épargne le Mort-vivant en 5e ; celui qui le vise, sans cette garde, le teste', () => {
+    const cat = sous('5e');
+    const contexte = { cc: { ...cc, target: buildActorView(mort, cat) }, catalogue: cat, sujet: mort };
+    expect(resoudreFlowTest({ skill: { id: 'resistance' }, difficulty: 'complexe', gate: GATE }, contexte).joue).toBe(false);
+    expect(resoudreFlowTest({ skill: { id: 'resistance' }, difficulty: 'complexe', onlyGroups: ['mort-vivant'] }, contexte).joue).toBe(true);
   });
 });

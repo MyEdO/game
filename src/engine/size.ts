@@ -86,6 +86,24 @@ const ARMURE_PAR_CRAN: Record<Coeur, (cat: Catalogue) => { enc: number; prix: nu
   '5e': (cat) => taillesDe(cat).versionDePossession?.armureParCran,
 };
 
+/** Le dosage d'une menace par Taille (`sizes.json`). CRB 040 l.11, l.15-21 */
+export type Dosage = NonNullable<ReturnType<typeof taillesDe>['dosage']>;
+
+/** Le dosage par Taille sous chaque cœur : aucun au `4e`, celui de `sizes.json` au `5e`. CRB 040 l.11, l.15-21 */
+const DOSAGE: Record<Coeur, (cat: Catalogue) => Dosage | undefined> = {
+  '4e': () => undefined,
+  '5e': (cat) => taillesDe(cat).dosage,
+};
+
+/** Le dosage par Taille au cœur de `cat`, ou rien. */
+export const dosageDe = (cat: Catalogue): Dosage | undefined => DOSAGE[coeurDeLaPartie(cat)](cat);
+
+/** Les doses que comptent `doses` doses du dosage `d` sur un être de Taille `s`, entières. CRB 040 l.11, l.15-21 */
+export function dosesALaTaille(doses: number, s: SizeCategory | undefined, d: Dosage, cat: Catalogue): number {
+  const { compte, pour } = d.parCran[cranDeTaille(s, cat)];
+  return Math.floor((doses * compte) / pour);
+}
+
 /** Ce qui situe une possession face aux versions de Taille : est-elle une armure, quelle est sa famille (`subType`), et pour
  *  quelle Taille son entrée est-elle faite. */
 export interface PossessionVersionnable { armure: boolean; famille: string | undefined; sizeFor?: SizeCategory }

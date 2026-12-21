@@ -62,7 +62,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   /** LDB 85 l.239 ; LDB 85 l.170 */
   undead: z.boolean().optional(),
   wardSave: z.boolean().optional(),
-  damageImmunity: z.boolean().optional(),
+  /** `true` : le Type que nomme l'argument de l'instance ; une liste : ces Types. LDB 85 l.174 ; CRB 040 l.23 */
+  damageImmunity: z.union([z.literal(true), refs('damageType')]).optional(),
   spellDomainImmunity: ref('domain').optional(),
   /** LDB 85 */
   counterOnDefenseWin: z.boolean().optional(),
@@ -190,7 +191,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
 /** Drapeaux de CAPACITÉ IRRÉDUCTIBLES d'un trait (LDB 85) — décisions d'IA/psychologie, règles de
  *  résolution de combat, capacités de construction/déplacement/vision : NI un modificateur (`passive`)
  *  NI un effet déclenché (`effects`), mais une règle que le moteur INTERROGE. Édité au Codex. Le
- *  seuil/type éventuel (Démoniaque 8+, Immunité (Poison)) vient de l'INDICE/arg de l'INSTANCE, pas d'ici. */
+ *  seuil/type éventuel (Démoniaque 8+, Immunité (Poison)) vient de l'INDICE/arg de l'INSTANCE, sauf les Types d'une
+ *  `damageImmunity` qui les nomme. */
 export type TraitCapabilities = z.infer<typeof traitCapabilitiesSchema>;
 
 /** Une capacité de `traitCapabilitiesSchema`, nommée par le libellé de son champ (`suppressesCapabilities`). */
