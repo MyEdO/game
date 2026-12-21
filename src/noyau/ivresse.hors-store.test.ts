@@ -153,19 +153,59 @@ describe('cœur 5e — la gueule de bois du Carousing (CRB 028 l.212-214)', () =
   });
 });
 
-describe('des États tenus par l’ivresse (CRB 031 l.89)', () => {
-  it('trois Sonnés durent autant que l’ivresse de trois heures, Rounds de combat compris', () => {
+describe('Ivre et Sonné pour –DR heures (CRB 031 l.89)', () => {
+  const heures = { times: { of: { sl: true }, factor: -1 } } as const;
+  const RACINE: GameOp[] = [
+    { op: 'intoxicate', ivre: true, durationHours: heures },
+    { op: 'condition', id: { id: 'sonne' }, value: 0, valuePerSL: { every: 1, amount: 1, onFailure: true }, carried: true, durationHours: heures },
+  ];
+  /** Un buveur de Bonus d'Endurance `be`, à huit heures. */
+  function attable(be: number): void {
     banc = ouvrirLeBanc({ catalogue: avecLeTableau(catalogueDuJeu5e()) });
-    const h = buveur(30);
-    banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [h], gameTime: 8 * 60, lastUpkeepDay: 0, lastNightDay: 0 });
-    applyOps(h, [{ op: 'intoxicate', ivre: true, durationHours: { times: { of: { sl: true }, factor: -1 } },
-      tantQuIvre: [{ op: 'condition', id: { id: 'sonne' }, value: 0, valuePerSL: { every: 1, amount: 1, onFailure: true }, carried: true }] }], ctxDe(deFixe(1), { sl: -3, now: g().gameTime }));
-    const etat = () => [isDrunk(g().party[0]), stacks(g().party[0], 'sonne', g().catalogue)];
+    banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [buveur(be * 10)], gameTime: 8 * 60, lastUpkeepDay: 0, lastNightDay: 0 });
+  }
+  const macher = (sl: number) => applyOps(g().party[0], RACINE, ctxDe(deFixe(1), { sl, now: g().gameTime }));
+  const verreRate = () => applyOps(g().party[0], [{ op: 'intoxicate' }], ctxDe(deFixe(1), { sl: -1, now: g().gameTime }));
+  const nb = (id: 'sonne' | 'inconscient') => stacks(g().party[0], id, g().catalogue);
+  const etat = () => [isDrunk(g().party[0]), nb('sonne')];
+
+  it('trois Sonnés et l’ivresse durent trois heures', () => {
+    attable(3);
+    macher(-3);
     expect(etat()).toEqual([true, 3]);
     g().avancerLeTemps(3 * 60 - 1);
     expect(etat()).toEqual([true, 3]);
     g().avancerLeTemps(1);
     expect(etat()).toEqual([false, 0]);
+  });
+
+  it('déjà Ivre de deux verres : le Sonné part au bout de son heure', () => {
+    attable(3);
+    verreRate();
+    verreRate();
+    macher(-1);
+    expect(etat()).toEqual([true, 1]);
+    g().avancerLeTemps(60);
+    expect(nb('sonne')).toBe(0);
+  });
+
+  it('un verre bu ensuite ne prolonge pas le Sonné', () => {
+    attable(3);
+    macher(-1);
+    g().avancerLeTemps(50);
+    verreRate();
+    expect(nb('sonne')).toBe(1);
+    g().avancerLeTemps(10);
+    expect(nb('sonne')).toBe(0);
+  });
+
+  it('plus de Sonnés que le Bonus d’Endurance : Inconscient (CRB 042 l.119)', () => {
+    attable(2);
+    macher(-2);
+    expect(nb('inconscient')).toBe(0);
+    attable(2);
+    macher(-3);
+    expect(nb('inconscient')).toBe(1);
   });
 });
 

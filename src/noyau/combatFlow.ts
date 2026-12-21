@@ -656,6 +656,8 @@ import {
 } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { combatStakeRef, derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
+import { tableDeLocalisation } from './tablesDeLocalisation';
 import {
   documentDesCritiquesDeStructure,
   porteLesIncidentsDeSalve,
@@ -3839,8 +3841,16 @@ export function subirUneBlessureCritique(
   get: Get, set: SetFn, porteur: Combatant, lieu: Extract<GameOp, { op: 'blessureCritique' }>['lieu'], log: EntreeDuJournal[],
 ): void {
   if (porteur.dead) return;
-  const loc = lieu === 'jambe' ? jambeAuHasard() : critWoundLocation(battleRng(), porteur.bodyShape, undefined, get().catalogue);
-  applyCritAndFinalize(get, set, porteur, loc, 0, 'imposee', log, {}, undefined, instantaneAvantLeCoup(porteur));
+  if (lieu === 'jambe') {
+    applyCritAndFinalize(get, set, porteur, jambeAuHasard(), 0, 'imposee', log, {}, undefined, instantaneAvantLeCoup(porteur));
+    return;
+  }
+  const cat = get().catalogue;
+  pushStep(set, (index) => tableStep({
+    id: `localisationDeCritique-${porteur.id}-${index}`, kind: 'localisationDeCritique', label: tr('step.localisation'), icon: 'journal/critique',
+    actorId: porteur.id, table: { tableId: tableDeLocalisation(porteur.bodyShape ?? 'humanoide', cat) },
+    stake: combatStakeRef('critique-localisation', undefined, cat),
+  }), revealPurpose('sequence', false));
 }
 
 /** Coup finalisé : Premier sang (#471), 0 PB → À Terre (LDB 18 l.15), puis levée des liens d'une cible hors
@@ -4198,7 +4208,7 @@ function appliquerLaTouche(
       for (const { porteur, echus } of retraits) log.push(...evLines(jouerLesFinsDEffet(get, set, porteur, echus), 'sort', porteur.id));
     }
     const objet = lancee && !lancee.conjured && !itemCapability(lancee, 'detruitAuLancer') ? lancee : undefined;
-    if (res.hit) { if (objet) lacherAuSol(get, set, objet, target.pos); } else if (!incident) {
+    if (res.hit) { if (objet) lacherAuSol(get, set, objet, target.pos); } else if (incident !== 'aTirer') {
       ouvrirLaDispersion(set, {
         depuis: attacker.pos, vers: target.pos, distance: DISTANCE_DE_DISPERSION, unite: 'm',
         plafondM: demiDistance(attacker.pos, target.pos, sceneMetresPerTile(get().scene)),
@@ -11528,7 +11538,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'localisationDeCritique', 'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -11857,6 +11867,15 @@ export const TABLES = {
     /** La distance de l'arme désarmée est choisie, ou sa saisie : saisie, elle va au vainqueur ; sinon, au palier de la
      *  direction, l'étape `directionDuDesarmer` la suit, et sans lui elle vole à cette distance dans une direction de la
      *  Dispersion. LDB 10 l.306 */
+    // CRB 037 l.45
+    localisationDeCritique: (get, set, step) => {
+      const porteur = porteurParId(get(), step.actorId ?? '');
+      if (!porteur || porteur.dead) return {};
+      const lieu = garanti(LOCALISATIONS_DE_COUP.find((l) => l === step.table?.result?.id), step.id, 'Localisation tirée');
+      const applique: Applique = [];
+      applyCritAndFinalize(get, set, porteur, lieu, 0, 'imposee', applique, {}, undefined, instantaneAvantLeCoup(porteur));
+      return { applique };
+    },
     issueDuDesarmer: (get, set, step) => {
       const dz = step.meta?.desarmement;
       if (!dz || step.chosen === undefined) return;

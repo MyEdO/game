@@ -1,6 +1,7 @@
 import type { DeDeTable } from '../../../engine/tables';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 import type * as tableauDesOups from '../defs/oups';
+import { datasetDe } from '../datasets';
 import { deDeTirageDe, type RangeeDe } from '../rangees';
 import { collectionDuCatalogue, type Catalogue } from './catalogue';
 
@@ -17,7 +18,7 @@ export const oupsMisfire = (cat: Catalogue) =>
   collectionDuCatalogue('oups', cat).find((e) => e.kind === 'misfire')!;
 
 /** Ce qui fait l'Incident de Tir du cœur. LDB 14 l.34 ; CRB 036 l.102 */
-export const incidentDeTirDuCoeur = (cat: Catalogue) => cat['oups.json'].incidentDeTir;
+export const incidentDeTirDuCoeur = (cat: Catalogue) => datasetDe<typeof tableauDesOups>(cat['oups.json']).incidentDeTir;
 
 /** La table de l'Incident de Tir du cœur ; absente quand le jet de la Maladresse le résout. CRB 036 l.108-113 */
 export const tableDIncidentDeTir = (cat: Catalogue) => incidentDeTirDuCoeur(cat).table;

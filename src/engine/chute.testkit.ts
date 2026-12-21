@@ -12,7 +12,7 @@ export const CHUTE_DE_TEST = {
       reussite: { kind: 'sequence', etapes: [] },
       echec: { kind: 'sequence', etapes: [
         { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [terre, { op: 'blessureCritique', lieu: 'jambe' }] } },
-        { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -6 },
+        { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -5 },
           alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'blessureCritique', lieu: 'aleatoire' }] } } },
       ] },
     } } },

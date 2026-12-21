@@ -73,7 +73,7 @@ it('le dépassement du corps puis le double à la tête gardent chacun leur lieu
 
 /** Tests et tirages de critique d'une chute de `metres` de `n` héros de Bonus d'Endurance 3 à `blessures` Blessures, joués
  *  dans l'ordre où ils s'ouvrent, chaque Test d'Endurance au résultat `jet`, puis l'état de chacun. */
-function tomber(lieu: 'combat' | 'exploration', metres: number, jet: number, { blessures = 20, n = 1 } = {}) {
+function tomber(lieu: 'combat' | 'exploration', metres: number, jet: number, { blessures = 20, n = 1, tirage = 5 } = {}) {
   const biblio = bibliothequeDe(catalogueDuJeu5e());
   const cat = composer({ ...biblio, ...remplacerLesEntrees(biblio, 'regles', [CHUTE_DE_TEST]), 'criticals.json': tables.map((t) => ({ ...t, entries: [{ ...t.entries[0], max: null }] })) }, { coeur: '5e', regles: {} });
   const banc = ouvrirLeBanc({ catalogue: cat, desFixes: true, cadence: 'manuel' });
@@ -90,7 +90,8 @@ function tomber(lieu: 'combat' | 'exploration', metres: number, jet: number, { b
   let tests = 0;
   for (let i = 0; i < 30 && (get().pendingTest || get().pendingCascade); i++) {
     const etape = get().pendingCascade?.participants[get().pendingCascade!.cursor];
-    if (etape?.kind !== 'critique') {
+    const localisation = etape?.kind === 'localisationDeCritique';
+    if (etape?.kind !== 'critique' && !localisation) {
       tests++;
       expect(get().flags.apres, 'la suite du Flow attend le Test').toBeUndefined();
     }
@@ -98,7 +99,7 @@ function tomber(lieu: 'combat' | 'exploration', metres: number, jet: number, { b
       get().jetLancer('test');
       get().jetImposerLeResultat('test', jet);
       get().jetValider('test');
-    } else avanceEtapeCascade(get, () => jet);
+    } else avanceEtapeCascade(get, () => (localisation ? tirage : jet));
   }
   expect(get().flags.apres).toBe(true);
   return { tests, tombants: (get().battle?.combatants ?? get().party).map((c) => ({
@@ -118,11 +119,11 @@ describe.each(['combat', 'exploration'] as const)('chute en %s', (lieu) => {
     expect(tomber(lieu, 3, 40)).toEqual({ tests: 1, tombants: [tombant] });
     expect(tomber(lieu, 3, 40, { n: 2 })).toEqual({ tests: 2, tombants: [tombant, tombant] });
   });
-  it('échec stupéfiant : une seconde Blessure critique, à une Localisation tirée', () => {
-    const { tests, tombants: [{ critiques, ...reste }] } = tomber(lieu, 3, 98);
-    expect({ tests, reste }).toEqual({ tests: 1, reste: { blessures: 14, aTerre: true } });
-    expect(critiques).toHaveLength(2);
-    expect(critiques[0]).toBe('jambe');
+  it('échec stupéfiant (−5 DR, CRB 024 l.108) : une seconde Blessure critique, à la Localisation que le dé désigne', () => {
+    const chute = (critiques: string[]) => ({ tests: 1, tombants: [{ blessures: 14, aTerre: true, critiques }] });
+    expect(tomber(lieu, 3, 79)).toEqual(chute(['jambe']));
+    expect(tomber(lieu, 3, 80)).toEqual(chute(['jambe', 'tete']));
+    expect(tomber(lieu, 3, 80, { tirage: 60 })).toEqual(chute(['jambe', 'corps']));
   });
   it('la perte au-delà de 0 Blessure ouvre aussi la sienne, au corps', () => {
     expect(tomber(lieu, 3, 10, { blessures: 2 })).toMatchObject({ tests: 1, tombants: [{ blessures: 0, critiques: ['corps'] }] });

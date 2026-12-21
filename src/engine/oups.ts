@@ -52,8 +52,9 @@ export function armeAPoudre(w: Weapon, cat: Catalogue = catalogueDuProcessus()):
 /** L'Incident de Tir que cause ce jet de Maladresse sous le cœur de `cat` : résolu par le jet même, ou `aTirer` sur sa
  *  table (`rollOups`) ; `null` hors incident. LDB 14 l.19, l.34 ; CRB 036 l.102 */
 export function incidentDeTir(arme: Weapon, jetDeMaladresse: number, cat: Catalogue = catalogueDuProcessus()): OupsResolved | 'aTirer' | null {
+  if (!armeAPoudre(arme, cat)) return null;
   const { jets } = incidentDeTirDuCoeur(cat);
-  if (!armeAPoudre(arme, cat) || !(jets === 'pairs' ? jetDeMaladresse % 2 === 0 : jets.includes(jetDeMaladresse))) return null;
+  if (!(jets === 'pairs' ? jetDeMaladresse % 2 === 0 : jets.includes(jetDeMaladresse))) return null;
   if (tableDIncidentDeTir(cat)) return 'aTirer';
   return { roll: jetDeMaladresse, kind: 'misfire', label: oupsMisfire(cat).label, explosion: { dr: jetDeMaladresse % 10 } };
 }
