@@ -4,7 +4,7 @@
  */
 import { choixSansDe, COMBATTANTS, DIT, fermer, RESERVES, TOUR_DE_BERTA, valeurDuChoix, valider } from './dome.ts';
 import { entite, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
-import type { Ecran, EtatDeLaFenetre } from './maquette.ts';
+import type { Ecran, EtatDeCombat } from './maquette.ts';
 
 const USAGES = [
   ['psychologie', 'Immunité Psychologie', 'jusqu’à la fin du prochain Round'],
@@ -22,11 +22,12 @@ const AU_SOL = {
 };
 
 /** L'état `nom`, la carte choisie au rang `choisie` ; l'État retiré se presse dans l'ordre du tour. */
-const depense = (nom: string, choisie: number): EtatDeLaFenetre => ({
+const depense = (nom: string, choisie: number): EtatDeCombat<'fenetreDeCombat'> => ({
   nom, gabarit: 'fenetreDeCombat', cour: { etat: nom }, combattants: AU_SOL,
-  combat: TOUR_DE_BERTA([DIT.gobelin, DIT.orc, 'Berta est À Terre.'], AU_SOL),
-  ...(choisie === 2 ? { pressee: 'etat/a-terre' } : {}),
+  kit: 'fenetreDeCombat',
+  ...(choisie === 2 ? { tenue: { pressee: 'etat/a-terre' } } : {}),
   zones: zonesDeLaFenetre({
+    ...TOUR_DE_BERTA([DIT.gobelin, DIT.orc, 'Berta est À Terre.'], AU_SOL),
     'fenetre.titre': [ligne('titre', 'Détermination')],
     'fenetre.corps': [entite('heros/berta', COMBATTANTS.berta.nom, [portrait('berta'), ligne('reserve', `${RESERVES.berta.determination} Point de Détermination`)])],
     'fenetre.reglages': [choixSansDe('determination', 'usage', '', USAGES.map(([id, usage, duree], k) => valeurDuChoix('determination', 'usage', id, usage, [duree], { presse: k === choisie })), entite('heros/berta', COMBATTANTS.berta.nom, BERTA))],

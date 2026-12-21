@@ -10,8 +10,9 @@ import type { Ecran } from './maquette.ts';
 export default {
   etats: [{
     nom: 'corruption-mutation', gabarit: 'fenetreDeCombat', cour: { etat: 'corruption-mutation' }, combattants: COMBATTANTS,
-    combat: TOUR_DE_BERTA(['Berta : +2 Points de Corruption (total 7).', 'Berta : la Corruption déborde son seuil.', 'Berta échoue à contenir sa Corruption.']),
+    kit: 'fenetreDeCombat',
     zones: zonesDeLaFenetre({
+      ...TOUR_DE_BERTA(['Berta : +2 Points de Corruption (total 7).', 'Berta : la Corruption déborde son seuil.', 'Berta échoue à contenir sa Corruption.']),
       'fenetre.titre': [ligne('titre', 'La mutation menace')],
       'fenetre.corps': [entite('heros/berta', COMBATTANTS.berta.nom, [portrait('berta'), ligne('corruption', 'Points de Corruption 7 / 6')], 'alerte')],
       'fenetre.reglages': [choixSansDe('renier', 'renier', '', [

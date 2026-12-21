@@ -6,7 +6,7 @@
  */
 import { apresLeDe, avantLeDe, boutonsDuJet, COMBATTANTS, consequence, jetTombe, regler, RESERVES, reservesDuJet, type Reserves } from './dome.ts';
 import { bouton, entite, jauge, jet, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
-import type { Cour, Ecran, EtatDeLaFenetre } from './maquette.ts';
+import type { Cour, Ecran, EtatDeCombat } from './maquette.ts';
 import type { Jet, Ton } from '../../../../../../src/hote/elements.ts';
 
 /** Ce qu'une exposition modérée décide (LDB 19 l.47-53). */
@@ -20,8 +20,8 @@ const CORRUPTION = { points: 2, seuil: 6 };
 const decideAuDe = (tombee: number, ton: Ton) => entite('enjeu', DECIDE.libelle, DECIDE.issues.map((i, k) => puce(`issue/${k}`, i.issue, i.effet, null, k === tombee ? ton : 'neutre')));
 /** Le jet tombé sous `test` (`de`), les Points gagnés, la phrase, la ligne tombée, les réserves de Berta ; la Résistance
  *  que le Talent ouvre ou non sur un échec (LDB 10 l.1016-1020), absente sans échec. */
-const tombe = (nom: string, de: Jet, gain: number, issue: string, tombee: number, resistance: boolean | null, r: Reserves): EtatDeLaFenetre => ({
-  nom, gabarit: 'fenetreDeCombat', cour: COUR, combattants: COMBATTANTS, combat: null,
+const tombe = (nom: string, de: Jet, gain: number, issue: string, tombee: number, resistance: boolean | null, r: Reserves): EtatDeCombat<'fenetreDeCombat'> => ({
+  nom, gabarit: 'fenetreDeCombat', cour: COUR, combattants: COMBATTANTS, kit: 'fenetreDeCombat',
   zones: zonesDeLaFenetre({
     'fenetre.titre': [ligne('titre', 'Corruption')],
     'fenetre.corps': [
@@ -41,7 +41,7 @@ const CEDE = 'Berta cède à l’Influence corruptrice : 4 Points de Corruption 
 export default {
   etats: [
     {
-      nom: 'test-de-corruption', gabarit: 'fenetreDeCombat', cour: COUR, combattants: COMBATTANTS, combat: null,
+      nom: 'test-de-corruption', gabarit: 'fenetreDeCombat', cour: COUR, combattants: COMBATTANTS, kit: 'fenetreDeCombat',
       zones: zonesDeLaFenetre({
         'fenetre.titre': [ligne('titre', 'Corruption')],
         'fenetre.corps': [

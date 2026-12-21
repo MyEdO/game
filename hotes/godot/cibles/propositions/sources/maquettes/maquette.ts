@@ -14,10 +14,10 @@ export interface Ecran {
   etats: [Etat, ...Etat[]];
 }
 
-export type Etat = EtatDeLaFenetre | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'> | DepenseDExperience | ChangementDeCarriere
+export type Etat = EtatDeCombat<'fenetreDeCombat'> | EtatDeCombat<'combat'> | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'> | DepenseDExperience | ChangementDeCarriere
   | Accueil | MenuDeLaPartie | Chapitre | FinDeSeance | Sauvegardes | NouvellePartie | Compendium | Coop | EtatDEdition | EtatDuKit<'lieu'>;
 
-/** Un état que le kit monte (`Kit.monterLeGabarit`, `poserAuKit` de `../rendu.js`) : son gabarit de maquette `G`, le
+/** Un état que le kit monte (`Kit.monterLeGabarit`, `monterAuKit` de `../rendu.js`) : son gabarit de maquette `G`, le
  *  gabarit du kit `kit` qui le monte sur les zones `zones` que l'hôte projette, sous la tenue de vue `tenue` (le contrôle
  *  `pressee`, l'`avis` que l'hôte dit, le `plan` d'une édition) ; `survol`, l'id de l'élément survolé, dont la raison de
  *  refus ou le détail se lit en bulle ouverte. */
@@ -48,13 +48,6 @@ export interface EtatPorte {
   nom: string;
   n: number;
 }
-
-/** Une ligne du journal : une phrase, ou la borne d'un round ; `commence`, celle du premier. */
-export type EntreeDuJournal = string | { round: number; commence?: true };
-
-/** Le chrome du combat sous une fenêtre ou un tour, en zones de l'hôte (`CHROME`, `hotes/kit/tour.ts`) : le round et le
- *  tour, l'ordre du tour, le journal, la fin du tour. */
-export type ChromeDuCombat = Pick<ZonesDuKit<'fenetreDeCombat'>, 'combat.tour' | 'combat.ordre' | 'journal.titre' | 'journal.lignes' | 'combat.offres'>;
 
 /** La cour du combat (`../combat/cour.js`), à l'état qu'elle dessine, et ce que la suite du combat y marque : la cible
  *  passée au Tireur gobelin, sa case cernée, le Dôme sur lui ; `videe`, sans ses adversaires ni le voile de fin. */
@@ -257,36 +250,15 @@ export interface Fenetre {
   reserves: Reserve[];
 }
 
-/** Un état sous la fenêtre de combat du kit, posée sur la cour et, en combat, sur le chrome du tour qui se joue
- *  (`combat`) : les zones de l'écran que l'hôte projette, que le kit monte (`GABARITS.fenetreDeCombat`,
- *  `hotes/kit/gabarits.ts`) ; `survol`, l'id du bouton dont la raison de refus se lit en bulle ouverte ; `pressee`, l'id
- *  du contrôle pressé (`monterLeGabarit`). */
-export interface EtatDeLaFenetre {
-  nom: string;
-  gabarit: 'fenetreDeCombat';
+/** Un état du combat que le kit monte sur son décor : le tour de l'actif (`GABARITS.combat`, `hotes/kit/gabarits.ts`)
+ *  ou la fenêtre qui tient la main (`GABARITS.fenetreDeCombat`), sur la cour ou la mer (`cour`), aux combattants que ses
+ *  portraits nomment, chacun son buste et son camp (`combattants`) ; `fiche`, la fiche ouverte au clic d'un rang
+ *  (`GABARITS.fiche`), posée sur le tour. */
+export type EtatDeCombat<N extends 'combat' | 'fenetreDeCombat'> = EtatDuKit<N> & {
   cour: Cour | MerDuCombat;
   combattants: Record<string, Combattant>;
-  combat: ChromeDuCombat | null;
-  zones: ZonesDuKit<'fenetreDeCombat'>;
-  survol?: string;
-  pressee?: string;
-}
-
-/** Le tour d'un combattant sur la cour, au gabarit du kit (`GABARITS.combat`, `hotes/kit/gabarits.ts`) : le chrome du
- *  combat (`combat`), les zones de l'écran que l'hôte projette (la barre de l'actif, ses offres, l'aperçu de la cible) ;
- *  `pressee`, l'id du contrôle pressé (un onglet `onglet/<place>`, une liste, le journal) ; `survol`, l'id de l'élément
- *  survolé ; `fiche`, la fiche ouverte au clic d'un rang (`GABARITS.fiche`), qui prend la place du tour. */
-export interface TourDeCombat {
-  nom: string;
-  gabarit: 'combat';
-  cour: Cour | MerDuCombat;
-  combattants: Record<string, Combattant>;
-  combat: ChromeDuCombat;
-  zones: Partial<ZonesDuKit<'fenetreDeCombat'>>;
-  pressee?: string;
-  survol?: string;
-  fiche?: ZonesDuKit<'fiche'>;
-}
+  fiche?: Pick<EtatDuKit<'fiche'>, 'kit' | 'zones' | 'tenue'>;
+};
 
 /** L'issue d'un combat, sur la cour : le récit que l'hôte projette (`recitDeLaFenetre`, `src/hote/recit.ts`), monté par
  *  le kit (`GABARITS.recit`). */
