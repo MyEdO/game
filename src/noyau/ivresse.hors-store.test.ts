@@ -169,9 +169,10 @@ describe('Ivre et Sonné pour –DR heures (CRB 031 l.89)', () => {
   const nb = (id: 'sonne' | 'inconscient') => stacks(g().party[0], id, g().catalogue);
   const etat = () => [isDrunk(g().party[0]), nb('sonne')];
 
-  it('trois Sonnés et l’ivresse durent trois heures', () => {
+  it('trois Sonnés et l’ivresse durent trois heures, que le journal dit', () => {
     attable(3);
-    macher(-3);
+    const poses = macher(-3).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'etat' ? [[e.fait.id, e.fait.valeur, e.fait.duree]] : []));
+    expect(poses).toContainEqual(['sonne', 3, { minutes: 3 * 60 }]);
     expect(etat()).toEqual([true, 3]);
     g().avancerLeTemps(3 * 60 - 1);
     expect(etat()).toEqual([true, 3]);

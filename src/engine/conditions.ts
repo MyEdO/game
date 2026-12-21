@@ -861,28 +861,36 @@ const reconciliationEnCours = new WeakSet<Combatant>();
  * la source qui l'a posé (#1695).
  *
  * IDEMPOTENTE : rejouée sans changement du fait source, elle n'écrit rien et rend un journal vide.
- * Mute `c`, renvoie le journal et ses faits.
+ * Mute `c`, renvoie le journal et ses faits. `maintenant` : l'heure de la pose, d'où le journal dit la durée d'horloge
+ * d'un porteur.
  */
-export function syncDerivedConditions(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Applique {
+export function syncDerivedConditions(c: Combatant, cat: Catalogue = catalogueDuProcessus(), maintenant?: number): Applique {
   if (reconciliationEnCours.has(c)) return [];
   reconciliationEnCours.add(c);
   try {
-    return reconcilierEtatsDerives(c, cat);
+    return reconcilierEtatsDerives(c, cat, maintenant);
   } finally {
     reconciliationEnCours.delete(c);
   }
 }
 
-function reconcilierEtatsDerives(c: Combatant, cat: Catalogue): Applique {
-  // `rounds` : le reste du porteur le plus long, `null` dès qu'un porteur ne dure pas en Rounds.
-  const cible = new Map<string, { stacks: number; src?: CodexTarget; rounds: number | null }>();
+/** Ce qui reste à l'effet porteur `d` : ses Rounds, ou ses minutes depuis `maintenant` ; `null` sinon. */
+function resteDuPorteur(d: Duration | undefined, maintenant: number | undefined): ResteDuPorteur | null {
+  if (d?.scale === 'rounds') return { unite: 'rounds', reste: d.left };
+  return d?.scale === 'clock' && maintenant != null ? { unite: 'minutes', reste: d.until - maintenant } : null;
+}
+type ResteDuPorteur = { unite: 'rounds' | 'minutes'; reste: number };
+
+function reconcilierEtatsDerives(c: Combatant, cat: Catalogue, maintenant: number | undefined): Applique {
+  // `reste` : celui du porteur le plus long, `null` dès que deux porteurs ne se comptent pas dans la même unité.
+  const cible = new Map<string, { stacks: number; src?: CodexTarget; reste: ResteDuPorteur | null }>();
   for (const m of passiveMods(c, cat)) {
     if (m.op.op !== 'condition') continue;
     const n = typeof m.op.value === 'number' ? m.op.value : 1;
-    const r = m.duration?.scale === 'rounds' ? m.duration.left : null;
+    const r = resteDuPorteur(m.duration, maintenant);
     const e = cible.get(m.op.id.id);
-    if (e) { e.stacks += n; e.rounds = e.rounds == null || r == null ? null : Math.max(e.rounds, r); }
-    else cible.set(m.op.id.id, { stacks: n, ...(m.src ? { src: m.src } : {}), rounds: r });
+    if (e) { e.stacks += n; e.reste = e.reste?.unite === r?.unite && e.reste && r ? { ...r, reste: Math.max(e.reste.reste, r.reste) } : null; }
+    else cible.set(m.op.id.id, { stacks: n, ...(m.src ? { src: m.src } : {}), reste: r });
   }
   const sortie: Applique = [];
   // `?? []` : un porteur FORGÉ (coque de navire, sonde de test) peut n'avoir aucune liste d'États — la
@@ -915,8 +923,8 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue): Applique {
       const suites: Applique = [];
       const perte = poserEtat(c, id, cibleN - porteN, null, { derivedFrom: { stacks: cibleN, ...(src ? { src } : {}) } }, undefined, cat, suites);
       // #4948
-      const r = voulu?.rounds;
-      sortie.push(entreeDeFait(c, { ...fait, valeur: cibleN - porteN, ...(r != null ? { duree: { rounds: r } } : {}) }));
+      const r = voulu?.reste;
+      sortie.push(entreeDeFait(c, { ...fait, valeur: cibleN - porteN, ...(r ? { duree: r.unite === 'rounds' ? { rounds: r.reste } : { minutes: r.reste } } : {}) }));
       if (perte) sortie.push(entreeDeFait(c, perte));
       sortie.push(...suites);
       continue;

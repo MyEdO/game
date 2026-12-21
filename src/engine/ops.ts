@@ -3022,7 +3022,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   // Toute op qui bouge un fait SOURCE d'État dérivé passe par ici (`aggravateSymptom`/`attenuateSymptom`/
   // `grantSymptom`/`contractDisease`/`suppressSymptom`…) : la réconciliation clôt l'application, une fois,
   // au lieu d'être recopiée sur chaque case. IDEMPOTENTE — les descentes imbriquées n'écrivent rien de plus.
-  absorber(syncDerivedConditions(target, cat));
+  absorber(syncDerivedConditions(target, cat, ctx.now));
   reconcilierLesBlessures(target, sortie, cat);
   return sortie;
 }
