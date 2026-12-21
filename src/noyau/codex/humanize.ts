@@ -1308,10 +1308,16 @@ const CLE_DU_MOTIF = {
   aucunNavire: 'pos.aucunNavire',
   calesPleines: 'pos.calesPleines',
   pasAvecLeGroupe: 'pos.pasAvecLeGroupe',
+  heroOfAnotherSeat: 'pf.heroOfAnotherSeat',
+  champFerme: 'pf.historique.champFerme',
+  personnage: 'pf.destinee.personnage',
+  attente: 'pf.destinee.attente',
+  proposee: 'pf.destinee.proposee',
+  figee: 'pf.destinee.figee',
 } as const satisfies Record<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown }
   | { porteur: unknown } | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown } | { sorte: unknown } | { texte: unknown } | { engages: unknown }
   | { acte: unknown } | { etat: unknown } | { fermeture: unknown } | { reparation: unknown } | { cap: unknown } | { domain: unknown }
-  | { car: unknown } | { objet: unknown } | { chose: unknown } | { enfant: unknown } | { used: unknown }>['motif'], MsgKey>;
+  | { car: unknown } | { objet: unknown } | { chose: unknown } | { enfant: unknown } | { used: unknown } | { max: unknown }>['motif'], MsgKey>;
 
 /** La clé de chaque motif de refus qui nomme son sujet (`qui`). */
 const CLE_DU_NOMME = {
@@ -1337,7 +1343,11 @@ const CLE_DU_NOMME = {
   acteNonPropose: 'medic.acteNonPropose',
   poserHorsDuTour: 'cs.poserHorsDuTour',
   mainsGantelees: 'pf.mainsGantelees',
-} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { qui: NomDeDonnee; sort?: never; maladie?: never; par?: never; talent?: never; source?: never; etat?: never; objet?: never }>['motif']>, MsgKey>;
+  unknownSlot: 'pf.unknownSlot',
+  mainSansEntrainement: 'pf.mainSansEntrainement',
+  seuilDeCorruption: 'pf.seuilDeCorruption',
+} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { qui: NomDeDonnee; sort?: never; maladie?: never; par?: never; talent?: never; source?: never; etat?: never; objet?: never
+  cout?: never; quoi?: never; competence?: never; raison?: never }>['motif']>, MsgKey>;
 
 /** La clé de chaque motif de refus qui nomme un objet porté (`objet`), hors `outOfTrade`, qui le dit `{label}`. */
 const CLE_DE_L_OBJET = {
@@ -1346,14 +1356,15 @@ const CLE_DE_L_OBJET = {
   poserConjure: 'pf.poserConjure',
   poserSansScene: 'pf.poserSansScene',
   ramasserHorsDePortee: 'pf.ramasserHorsDePortee',
-} as const satisfies Record<NonVide<Exclude<Extract<RaisonDuRefus, { objet: NomDeDonnee; qui?: never; porteur?: never }>, { motif: 'outOfTrade' }>['motif']>, MsgKey>;
+  componentNotAComponent: 'pf.componentNotAComponent',
+} as const satisfies Record<NonVide<Exclude<Extract<RaisonDuRefus, { objet: NomDeDonnee; qui?: never; porteur?: never; sort?: never }>, { motif: 'outOfTrade' }>['motif']>, MsgKey>;
 
 /** La clé de chaque motif de refus qui désigne une entrée par son id. */
 const CLE_DE_L_ID = {
   herosInconnu: 'eff.herosInconnu',
   lanceurAbsent: 'eff.lanceurAbsent',
   cibleAbsente: 'eff.cibleAbsente',
-  sortAbsent: 'eff.sortAbsent',
+  sortAbsent: 'pf.spellNotFound',
   medecinAbsent: 'eff.medecinSansPnj',
   documentInconnu: 'eff.documentInconnu',
   entiteAbsente: 'eff.entiteAbsente',
@@ -1382,13 +1393,14 @@ const CLE_DU_SORT_DU_NOMME = {
   sortDejaConnu: 'pf.spellAlreadyKnown',
   sortInapprenable: 'pf.spellCannotLearn',
   grimoireRefuse: 'cf.grimoireRefuse',
+  spellUnknown: 'pf.spellUnknown',
 } as const satisfies Record<NonVide<Extract<RaisonDuRefus, { qui: NomDeDonnee; sort: { id: string } }>['motif']>, MsgKey>;
 
 /** La clé du Talent de Prière que nomme un refus. LDB 10 l.109, l.625 */
 const CLE_DU_TALENT_DE_PRIERE = {
   beni: 'cf.talentBeni',
   invocation: 'cf.talentInvocation',
-} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { talent: unknown }>['talent']>, MsgKey>;
+} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { talent: string }>['talent']>, MsgKey>;
 
 /** La clé de la réparation fluviale que personne ne peut tenter. */
 const CLE_DE_LA_REPARATION = {
@@ -1400,6 +1412,12 @@ const CLE_DE_LA_REPARATION = {
  *  action. */
 function quoiRefuse(quoi: QuoiRefuse, cat: Catalogue): PlayerText {
   return 'action' in quoi ? t('refus.quoiAction', { action: quoi.action }) : t('refus.quoiTest', { de: deElide(testSkillLabel(quoi, cat)) });
+}
+
+/** Ce qu'une progression refusée visait, sous le catalogue : une Caractéristique, une Compétence ou un Talent. */
+function cibleDeProgression(quoi: Extract<RaisonDuRefus, { motif: 'progressionRefusee' }>['quoi'], cat: Catalogue): string {
+  if ('talent' in quoi) return refLabel('talents', quoi.talent, undefined, cat);
+  return quoi.kind === 'caracteristique' ? CHAR_LABELS[quoi.char] : refLabel('skills', quoi.competence, undefined, cat);
 }
 
 /** La phrase joueur d'un refus (`RaisonDuRefus`) : la table UNIQUE que lisent le journal de l'hôte et les chaînes du
@@ -1414,10 +1432,22 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'compagnieAilleurs': case 'meceneDejaPose': case 'etablissementVacant': case 'echoppeFermee': case 'sansCommerce':
     case 'etablissementAcheve': case 'compagnieEnDouble': case 'compagnieTenueParUnSiege': case 'compagnieSansMembre':
     case 'membreEnDouble': case 'membreMort': case 'rienASoigner': case 'soigneurSansActe': case 'acteNonPropose':
-    case 'poserHorsDuTour': case 'mainsGantelees':
+    case 'poserHorsDuTour': case 'mainsGantelees': case 'unknownSlot': case 'mainSansEntrainement': case 'seuilDeCorruption':
       return t(CLE_DU_NOMME[r.motif], { name: r.qui });
     case 'apparenceNonAdmise': case 'apparenceSansCatalogue': case 'poserConjure': case 'poserSansScene': case 'ramasserHorsDePortee':
+    case 'componentNotAComponent':
       return t(CLE_DE_L_OBJET[r.motif], { item: r.objet });
+    case 'texte': return t('pf.destinee.texte', { max: r.max });
+    case 'pxInsuffisantsDuHeros': return t('pf.notEnoughXp', { name: r.qui, cost: r.cout });
+    case 'charNeedsMentor': return t('pf.charNeedsMentor', { name: r.qui, what: cibleDeProgression(r.quoi, cat) });
+    case 'advancedSkillOutOfCareer': case 'skillNotAcquirable':
+      return t(r.motif === 'skillNotAcquirable' ? 'pf.skillNotAcquirable' : 'pf.advancedSkillOutOfCareer', { name: r.qui, what: refLabel('skills', r.competence, undefined, cat) });
+    case 'talentOutOfCareer': return t('pf.talentOutOfCareer', { name: r.qui, label: refLabel('talents', r.talent, undefined, cat) });
+    case 'progressionRefusee': return t('pf.refused', { name: r.qui, what: cibleDeProgression(r.quoi, cat), reason: humanizeRefus(r.raison, cat) });
+    case 'careerRefused': case 'designateRefused':
+      return t(r.motif === 'careerRefused' ? 'pf.careerRefused' : 'pf.designateRefused', { name: r.qui, reason: humanizeRefus(r.raison, cat) });
+    case 'componentArcaneOnly': return t('pf.componentArcaneOnly', { spell: refLabel('spells', r.sort, undefined, cat) });
+    case 'componentAlreadyBound': return t('pf.componentAlreadyBound', { item: r.objet, spell: refLabel('spells', r.sort, undefined, cat) });
     case 'stowTooBig': return t('pf.stowTooBig', { name: r.qui, item: r.objet });
     case 'giveSelf': case 'poserHorsDuGroupe': return t(r.motif === 'giveSelf' ? 'pf.giveSelf' : 'pf.poserHorsDuGroupe', { from: r.porteur, item: r.objet });
     case 'giveNotColocated': return t('pf.giveNotColocated', { from: r.porteur, to: r.destinataire, item: r.objet });
@@ -1440,7 +1470,7 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'horsListes': return t('sortsDuPnj.refus.horsListes', { sort: refLabel('spells', r.sort, undefined, cat) });
     case 'quota': return t('sortsDuPnj.refus.quota', { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n });
     case 'sansApprenti': return t('eff.sortSansApprenti', { spell: refLabel('spells', r.sort, undefined, cat) });
-    case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': return t(CLE_DU_SORT_DU_NOMME[r.motif], { name: r.qui, spell: refLabel('spells', r.sort, undefined, cat) });
+    case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': case 'spellUnknown': return t(CLE_DU_SORT_DU_NOMME[r.motif], { name: r.qui, spell: refLabel('spells', r.sort, undefined, cat) });
     case 'contenance': return t('lm.contenance', { porteur: r.porteur, libre: r.libre, capacite: r.capacite });
     case 'enCombat': return t('refus.enCombat', { effet: libelleEffet(r.effet) });
     case 'regleEteinte': return t('refus.regleEteinte', { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) });

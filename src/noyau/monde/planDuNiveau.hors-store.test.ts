@@ -35,6 +35,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { corruptionThreshold } from '../../engine/corruption';
 import { nomDe } from '../../engine/nom';
 import { t } from '../../i18n';
+import { humanizeRefus } from '../codex/humanize';
 import { simulerAchatsDeProgression, type GesteDAchatDeProgression } from '../partyFlow';
 
 /** Le plan de test d'une carrière de chasseur : un Talent offert au niveau 1 hors de l'ordre de la vue, un Talent par
@@ -535,7 +536,7 @@ describe('les sorts d’un plan de carrière (MyEdO/game#6002)', () => {
     brancherLeCatalogue(() => cat);
     const sain = lanceur('magie-du-chaos');
     const c = { ...sain, corruption: corruptionThreshold(sain, cat) };
-    expect(simulerAchatsDeProgression(etat(cat), c, [geste(c, CHAOS)]).refus).toBe(t('pf.seuilDeCorruption', { name: nomDe(c) }));
+    expect(simulerAchatsDeProgression(etat(cat), c, [geste(c, CHAOS)]).refus).toBe(humanizeRefus({ motif: 'seuilDeCorruption', qui: nomDe(c) }));
     expect(planDuNiveau(sain, undefined, cat).some((x) => x.genre === 'sort')).toBe(true);
     expect(planDuNiveau(c, undefined, cat).some((x) => x.genre === 'sort')).toBe(false);
   });

@@ -14,6 +14,7 @@ import { libelleDeLaFermeture } from './libelles';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { resolveMax } from '../engine/talentEffects';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import type { AxeDuGroupe, AxeDuHerosDeLaSeance } from '../engine/modeleDeProgression';
 
@@ -108,7 +109,7 @@ describe('fin de séance par le modèle de chaque héros (CRB 017 l.23-25, l.70 
     const a = heros5e('soldat');
     banc.setState({ party: [a] });
     banc.getState().ecrireLHistorique(a.id, { ambitionShort: 'Survivre' });
-    expect(dernierTexte()).toBe(t('pf.historique.champFerme'));
+    expect(dernierTexte()).toBe(humanizeRefus({ motif: 'champFerme' }));
     expect(banc.getState().party[0].details?.ambitionShort).toBeUndefined();
     banc.getState().ecrireLHistorique(a.id, { ambitionLong: 'Régner' });
     expect(banc.getState().party[0].details?.ambitionLong).toBe('Régner');

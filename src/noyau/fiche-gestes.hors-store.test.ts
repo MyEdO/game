@@ -11,7 +11,7 @@ import { testScene } from '../scenes/test-fixture';
 import { refusEmplacementDeMain, refusAchatDeComposant, refusDeSupprimerSet } from './partyFlow';
 import { itemCapability } from '../engine/capabilities';
 import { refusDInventaire, refusDuBackground, refusDeRompreUneFaveur } from './verrousDeFiche';
-import { buildAdvancementView } from './monde/advancement';
+import { buildAdvancementView, type TalentDesigne } from './monde/advancement';
 import { refusGestePossession, ciblesDEmbarquement } from './possessionsFlow';
 import { refusDeSoins } from './medicFlow';
 import { activeLoadout, itemFromTrappingById } from '../engine/items';
@@ -249,7 +249,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
       const vue = buildAdvancementView(partie.etat(), partie.etat().party[0]);
       const hors = vue.chars.find((c) => !c.inCareer)!;
       const dans = vue.chars.find((c) => c.inCareer)!;
-      expect(hors.refus, 'la vue offre un achat que le geste refuse').toBe(t('pf.charNeedsMentor', { name: nomDe(heros), what: hors.label }));
+      expect(hors.refus, 'la vue offre un achat que le geste refuse').toBe(humanizeRefus({ motif: 'charNeedsMentor', qui: nomDe(heros), quoi: { kind: 'caracteristique', char: hors.key } }));
       const refuse = partie.envoyer({ type: 'acheterLaCaracteristique', args: [heros.id, hors.key] });
       expect(partie.etat().party[0].xp, 'le geste a dépensé des PX que la vue refusait').toBe(5000);
       expect(ditParLAppel(partie, refuse)).toEqual({ journal: [], refus: hors.refus });
@@ -264,8 +264,9 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
     avecPartie({ ...etatInitialDuJeu(), party: [heros], flags: {} }, (partie) => {
       const vue = buildAdvancementView(partie.etat(), partie.etat().party[0]);
       const c = vue.chars.find((x) => x.inCareer)!;
-      expect(c.refus).toBe(t('pf.notEnoughXp', { name: nomDe(heros), cost: c.nextCost! }));
+      expect(c.refus).toBe(humanizeRefus({ motif: 'pxInsuffisantsDuHeros', qui: nomDe(heros), cout: c.nextCost! }));
       expect(vue.refusPx(0)).toBeNull();
+      expect(vue.refusPx(c.nextCost!), 'le refus de PX de la vue est la raison, rédigée par la table').toEqual({ motif: 'pxInsuffisantsDuHeros', qui: nomDe(heros), cout: c.nextCost });
       const appel = partie.envoyer({ type: 'acheterLaCaracteristique', args: [heros.id, c.key] });
       expect(partie.etat().party[0].charAdvances?.[c.key] ?? 0, 'le geste a acheté ce que la vue refusait').toBe(heros.charAdvances?.[c.key] ?? 0);
       expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: c.refus });
@@ -278,7 +279,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
       const v = buildAdvancementView(partie.etat(), partie.etat().party[0]);
       const c = v.chars.find((x) => x.inCareer)!;
       const sk = v.skills.find((x) => x.known && x.inCareer)!;
-      const ta = v.talents.find((x) => x.talentId && !x.maxReached)!;
+      const ta = v.talents.find((x): x is TalentDesigne => !!x.talentId && !x.maxReached)!;
       const tg = v.targets.find((x) => x.ok) ?? v.targets[0];
       const lignes: [string, string | null, () => ResultatDeLAppel][] = [
         ['Caractéristique', c.refus, () => partie.envoyer({ type: 'acheterLaCaracteristique', args: [heros.id, c.key] })],
@@ -455,11 +456,12 @@ describe('ouvrirLeMedecin — le verdict (`refusDeSoins`) est celui du geste', (
 describe('acheterLaComposante — le verdict (`refusAchatDeComposant`) est celui du geste', () => {
   it('un sort inconnu du héros : refusé, rien n’est payé', () => {
     const heros = heroDuDuel();
-    expect(refusAchatDeComposant(heros, 'projectile-magique-inexistant')).toBe(t('pf.componentSpellNotFound'));
+    const refus = humanizeRefus({ motif: 'sortAbsent', id: 'projectile-magique-inexistant' });
+    expect(refusAchatDeComposant(heros, 'projectile-magique-inexistant')).toBe(refus);
     avecPartie({ ...etatInitialDuJeu(), party: [heros] }, (partie) => {
       const appel = partie.envoyer({ type: 'acheterLaComposante', args: [heros.id, 'projectile-magique-inexistant'] });
       expect((partie.etat().party[0].items ?? []).filter((it) => itemCapability(it, 'isSpellComponent'))).toEqual([]);
-      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: t('pf.componentSpellNotFound') });
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus });
     });
   });
 });
