@@ -1503,8 +1503,9 @@ export const TABLES = {
       const exposes = new Set((get().pendingCascade?.participants ?? [])
         .filter((st) => st.kind === 'contagion' && maladies.includes(String(st.meta?.diseaseName)))
         .flatMap((st) => (st.participants ?? []).filter((r) => r.meta?.jour === jour).map((r) => r.id)));
+      const presents = (row.meta?.presents ?? []) as string[];
       const autres = porteursDeMaladies(get, set)
-        .filter((p) => 'characteristics' in p.porteur && p.id !== hero.id && p.id !== row.meta?.patientId)
+        .filter((p) => presents.includes(p.id) && p.id !== hero.id && p.id !== row.meta?.patientId)
         .sort((a, b) => Number(exposes.has(b.id)) - Number(exposes.has(a.id)));
       protegerDeLaMaladie(hero, maladies, jour);
       for (const p of autres.slice(0, aLaReussite + slBonus({ sl: row.result!.sl }, perSL) - 1)) {
@@ -1519,13 +1520,13 @@ export const TABLES = {
       const symptome = String(row.meta?.symptomId);
       const noeud = garanti(entreeDe('symptoms', symptome, catalogue)?.aLaFin, symptome, 'Test à la fin du symptôme');
       const jet = garanti(estJete(row.result) ? row.result : undefined, row.id, 'jet de fin du symptôme');
-      const lieu = jet.success ? undefined : hitLocationByShape(reverseRoll(jet.roll), hero.bodyShape, catalogue);
-      const branche = jet.success ? noeud.reussite : noeud.echec;
-      const ops = flattenFlow(branche, { ...condCtx(get), ...(lieu ? { location: lieu } : {}) }, catalogue).flatMap((e) => (e.type === 'ops' ? e.ops : []));
+      if (jet.success) return {};
+      const lieu = hitLocationByShape(reverseRoll(jet.roll), hero.bodyShape, catalogue);
+      const ops = flattenFlow(noeud.echec, { ...condCtx(get), location: lieu }, catalogue).flatMap((e) => (e.type === 'ops' ? e.ops : []));
       const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName) };
       return { applique: [
-        ...(lieu ? [entreeDeFait(hero, { genre: 'localisation', cible: hero.id, camp: campOf(hero), valeur: lieu }, { entite: source })] : []),
-        ...applyOps(hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, ...(lieu ? { location: lieu } : {}), source, catalogue }),
+        entreeDeFait(hero, { genre: 'localisation', cible: hero.id, camp: campOf(hero), valeur: lieu }, { entite: source }),
+        ...applyOps(hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, location: lieu, source, catalogue }),
       ] };
     }),
     contagion: appliquerContagion,

@@ -11,6 +11,7 @@ import { entreeDeMaladie } from '../engine/journal.testkit';
 import { applierDe, rollBatchParticipant } from './cascade';
 import { bandesDeContagion } from './contagion';
 import { calculerLePasDExposition } from './expositionAMaladie';
+import { dayIndex } from '../engine/clock';
 
 const maladie = 'verole-urticante';
 const symptome = 'demangeaisons';
@@ -52,7 +53,7 @@ it.each([
     { id: source.id, porteur: source }, { id: temoin.id, porteur: temoin },
   ]]);
   expect(pas).toEqual({ minutes: 60, tests: [
-    { porteurId: temoin.id, diseaseName: maladie, difficulty: cas.difficulty, nombre: 1 },
+    { porteurId: temoin.id, diseaseName: maladie, difficulty: cas.difficulty, nombre: 1, jour: dayIndex(get().gameTime) },
   ] });
 
   const bandes = bandesDeContagion(get, set, pas.tests);

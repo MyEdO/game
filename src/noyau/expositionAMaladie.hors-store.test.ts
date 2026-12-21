@@ -4,9 +4,13 @@ import { makeRNG } from '../engine/dice';
 import { ouvrirLeBanc } from './banc.testkit';
 import { calculerLePasDExposition, calculerLesTestsDExposition } from './expositionAMaladie';
 import { fixtureText } from '../i18n/fixtureText';
+import { dayIndex } from '../engine/clock';
+import type { ContagionSpec } from './contagion';
 
 const maladieId = 'verole-urticante';
 const rng = makeRNG(1);
+/** Les heures d'exposition des Tests `dus`, tous jours confondus. */
+const heures = (dus: readonly ContagionSpec[]) => dus.reduce((n, t) => n + t.nombre, 0);
 
 it.each([
   { debutIncubee: 15, nombre: 1 },
@@ -23,8 +27,9 @@ it.each([
   const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), kind: 'heros' as const, diseases: [declaree] } };
   const releve = { id: 'releve', porteur: { id: 'releve', label: fixtureText('Relève'), kind: 'heros' as const, diseases: [incubee] } };
   const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), kind: 'heros' as const } };
+  const jour = dayIndex(banc.getState().gameTime);
   expect(calculerLesTestsDExposition(banc.getState, banc.setState, 90, [[source, releve, temoin]])).toEqual([
-    { porteurId: temoin.id, diseaseName: maladieId, difficulty: 'accessible', nombre },
+    { porteurId: temoin.id, diseaseName: maladieId, difficulty: 'accessible', nombre, jour },
   ]);
 });
 
@@ -42,7 +47,7 @@ it.each([
   const nombres = segments.map((minutes) => {
     const dus = calculerLesTestsDExposition(banc.getState, banc.setState, minutes, [[source, temoin]]);
     banc.getState().avancerLHorloge(minutes);
-    return dus[0]?.nombre ?? 0;
+    return heures(dus);
   });
   expect(nombres).toEqual(attendus);
 });
@@ -60,7 +65,7 @@ it('ouvre une nouvelle heure après une séparation réelle malgré une phase in
   const nombres = parcours.map(({ minutes, groupes }) => {
     const dus = calculerLesTestsDExposition(banc.getState, banc.setState, minutes, groupes);
     banc.getState().avancerLHorloge(minutes);
-    return dus[0]?.nombre ?? 0;
+    return heures(dus);
   });
   expect(nombres).toEqual([1, 0, 1]);
 });
@@ -74,7 +79,7 @@ it.each([{ segments: [1550] }, { segments: [50, 1500] }, { segments: [50, 20, 14
     const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), kind: 'heros' as const } };
     let nombre = 0;
     for (const minutes of segments) {
-      nombre += calculerLesTestsDExposition(banc.getState, banc.setState, minutes, [[source, temoin]])[0]?.nombre ?? 0;
+      nombre += heures(calculerLesTestsDExposition(banc.getState, banc.setState, minutes, [[source, temoin]]));
       avancerLesMaladies(source.porteur, minutes, rng);
       banc.getState().avancerLHorloge(minutes);
     }
@@ -92,7 +97,7 @@ it('démarre la durée à l’arrivée pour une incubation différée (EDOC 09 l
   avancerLesMaladies(source.porteur, 100, rng);
   banc.getState().avancerLHorloge(100);
   const dus = calculerLesTestsDExposition(banc.getState, banc.setState, 1440, groupe);
-  expect(dus[0]?.nombre).toBe(24);
+  expect(heures(dus)).toBe(24);
 });
 
 it('part de la déclaration observée quand la phase bascule sans temps d’infection écoulé', () => {
@@ -105,7 +110,7 @@ it('part de la déclaration observée quand la phase bascule sans temps d’infe
   banc.getState().avancerLHorloge(100);
   declareDisease(source.porteur, maladie, rng);
   const dus = calculerLesTestsDExposition(banc.getState, banc.setState, 1440, groupe);
-  expect(dus[0]?.nombre).toBe(24);
+  expect(heures(dus)).toBe(24);
 });
 
 it('attend l’heure d’éclosion malgré la bascule anticipée par l’entretien calendaire (LDB 20 l.12, l.206)', () => {
@@ -126,6 +131,6 @@ it('attend l’heure d’éclosion malgré la bascule anticipée par l’entreti
   banc.getState().avancerLHorloge(360);
   expect(pas(120)).toEqual({
     minutes: 60,
-    tests: [{ porteurId: temoin.id, diseaseName: maladieId, difficulty: 'accessible', nombre: 1 }],
+    tests: [{ porteurId: temoin.id, diseaseName: maladieId, difficulty: 'accessible', nombre: 1, jour: dayIndex(banc.getState().gameTime) }],
   });
 });

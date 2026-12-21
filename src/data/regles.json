@@ -3853,7 +3853,7 @@
           "page": 123,
           "note": "LDB 09 l.265"
         },
-        "maison": "LDB 09 l.265 ne nomme pas de Difficulté et LDB 09 l.269 laisse les modificateurs au MJ : Intermédiaire (+0), la seule Difficulté que la règle nomme, sans modificateur du MJ. Le soignant est celui qui a la meilleure valeur de Guérison, à égalité le premier du groupe ; les autres protégés sont les personnages vivants du groupe puis de la réserve, hors soignant et patient, d'abord ceux exposés à la maladie ce jour, puis dans l'ordre du groupe. Révisable.",
+        "maison": "LDB 09 l.265 ne nomme pas de Difficulté et LDB 09 l.269 laisse les modificateurs au MJ : Intermédiaire (+0), la seule Difficulté que la règle nomme, sans modificateur du MJ. Le soignant est, parmi ceux qui veillent le patient, le personnage qui a la meilleure valeur de Guérison, à égalité le premier du groupe ; un veilleur de la scène réduit la Durée sans jeter ce Test. Les autres protégés sont les personnages vivants auprès du patient ce jour (sa compagnie, à son lieu), hors soignant et patient, d'abord ceux exposés à la maladie ce jour, puis dans l'ordre du groupe. Révisable.",
         "test": {
           "skill": {
             "id": "guerison"
@@ -3903,7 +3903,7 @@
               "page": 182,
               "note": "CRB 039 l.201"
             },
-            "maison": "CRB 039 l.203 laisse les modificateurs au MJ : aucun. Le soignant est celui qui a la meilleure valeur de Guérison, à égalité le premier du groupe ; les autres protégés sont les personnages vivants du groupe puis de la réserve, hors soignant et patient, d'abord ceux exposés à la maladie ce jour, puis dans l'ordre du groupe. Révisable.",
+            "maison": "CRB 039 l.203 laisse les modificateurs au MJ : aucun. Le soignant est, parmi ceux qui veillent le patient, le personnage qui a la meilleure valeur de Guérison, à égalité le premier du groupe ; un veilleur de la scène réduit la Durée sans jeter ce Test. Les autres protégés sont les personnages vivants auprès du patient ce jour (sa compagnie, à son lieu), hors soignant et patient, d'abord ceux exposés à la maladie ce jour, puis dans l'ordre du groupe. Révisable.",
             "test": {
               "skill": {
                 "id": "guerison"

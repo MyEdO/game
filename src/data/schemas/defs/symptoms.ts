@@ -4,7 +4,7 @@ import { nommerChamps } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { executeesDe, flowSchema, noeudTestFixe, passifsDe, triggeredEffectSchema } from '../grammaire/mecanique';
+import { executeesDe, flowSchema, noeudTestFixe, passifDuSymptome, triggeredEffectSchema } from '../grammaire/mecanique';
 import { difficultySchema, dureeEnJoursSchema, hitLocationSchema } from '../grammaire/valeurs';
 
 export const file = 'symptoms.json';
@@ -32,7 +32,7 @@ export const symptomCapabilitiesSchema = nommerChamps(z.strictObject({
 export type SymptomCapabilities = z.output<typeof symptomCapabilitiesSchema>;
 
 /** LDB 20 l.212 */
-const noeudDuCycle = noeudTestFixe(flowSchema, { echecSeulServi: true });
+const noeudDuCycle = noeudTestFixe(flowSchema, { echecSeulServi: 'plat' });
 
 /** MSRC 16 l.142 */
 const onTickSchema = nommerChamps(z
@@ -77,24 +77,24 @@ const doc = document(
   'symptoms',
   famille,
   {
-    passive: passifsDe().optional(),
+    passive: passifDuSymptome().optional(),
     /** LDB 20 l.157 */
     passiveBySeverity: nommerChamps(z
       .strictObject({
-        moderee: passifsDe().optional(),
-        grave: passifsDe().optional(),
+        moderee: passifDuSymptome().optional(),
+        grave: passifDuSymptome().optional(),
       }), { moderee: { label: 'Modérée' }, grave: { label: 'Grave' } })
       .optional(),
     /** MSRC 16 */
     effects: z.array(triggeredEffectSchema).optional(),
     onTick: onTickSchema.optional(),
     /** MSRC 16 l.140 */
-    visiblePassive: passifsDe().optional(),
+    visiblePassive: passifDuSymptome().optional(),
     /** Localisations VISIBLES (`maison`) qui activent `visiblePassive`. */
     visibleLocations: z.array(hitLocationSchema).optional(),
     capabilities: symptomCapabilitiesSchema.optional(),
     /** LDB 20 l.163 ; CRB 039 l.197 */
-    aLaFin: noeudTestFixe(flowSchema).optional(),
+    aLaFin: noeudTestFixe(flowSchema, { echecSeulServi: 'conditionnel' }).optional(),
   },
   {
     passive: { label: 'Effets passifs' },

@@ -594,11 +594,11 @@ export function marquerLaSurvie(p: PorteurDeMaladies, id: string, cat: Catalogue
   if (entreeDe('maladies', id, cat)?.apresGuerison && !survecue(p, id)) p.maladiesSurvecues = [...(p.maladiesSurvecues ?? []), id];
 }
 
-/** La guérison de `dz` par `p`, la survie qu'elle marque et les fins de symptôme qu'elle doit à un porteur à fiche
- *  comprises ; `source`, ce qui la cause. Mute `p`. LDB 20 l.13, l.127-129, l.163 ; CRB 039 l.197 */
+/** La guérison de `dz` par `p`, la survie qu'elle marque et les fins des symptômes déclarés qu'elle doit à un porteur à
+ *  fiche comprises ; `source`, ce qui la cause. Mute `p`. LDB 20 l.13, l.127-129, l.163 ; CRB 039 l.197 */
 export function guerison(p: PorteurDeMaladies, dz: Disease, cat: Catalogue, source?: SourceDuFait): EntreeDuJournal {
   marquerLaSurvie(p, dz.id, cat);
-  const fins = 'characteristics' in p ? dz.symptoms.filter((s) => entreeDe('symptoms', s.symptomId, cat)?.aLaFin) : [];
+  const fins = 'characteristics' in p && maladieDeclaree(dz) ? dz.symptoms.filter((s) => entreeDe('symptoms', s.symptomId, cat)?.aLaFin) : [];
   if (fins.length) p.finsDeSymptome = [...(p.finsDeSymptome ?? []), ...fins.map((s) => ({ maladie: dz.id, symptome: s.symptomId }))];
   return entreeDeMaladie(p, dz.id, { issue: 'guerie', valeur: -1 }, source);
 }

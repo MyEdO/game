@@ -1,6 +1,6 @@
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { expositionDue, diseaseHasCapability, maladieDeclaree, type Disease } from '../engine/disease';
-import { dayIndex } from '../engine/clock';
+import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import type { ContagionSpec } from './contagion';
 import type { Get, Set } from './flowTypes';
 import type { PorteurABord } from './shipCrew';
@@ -202,14 +202,23 @@ function preparerLePasDExposition(
   const tests: ContagionSpec[] = [];
   for (const contact of contacts) {
     const { porteurId, maladieId } = contact;
-    const bilan = compterLesHeures(contact, fin);
-    if (bilan.nombre > 0) tests.push({
-      porteurId,
-      diseaseName: maladieId,
-      difficulty: entreeDe('maladies', maladieId, catalogue)?.contractDifficulty ?? 'accessible',
-      nombre: bilan.nombre,
-      jour: dayIndex(debut),
-    });
+    // Les heures se comptent par jour : une protection ne couvre que le sien. CRB 039 l.29, l.201 ; LDB 09 l.265
+    let bilan = { nombre: 0, fin: contact.precedente?.fin ?? -Infinity, prochaineHeure: contact.precedente?.prochaineHeure ?? -Infinity };
+    for (let jour = dayIndex(debut); jour * MINUTES_PER_DAY < fin; jour++) {
+      const minuit = jour * MINUTES_PER_DAY;
+      bilan = compterLesHeures({
+        ...contact,
+        intervalles: contact.intervalles.filter((i) => i.fin > minuit).map((i) => ({ debut: Math.max(i.debut, minuit), fin: i.fin })),
+        precedente: { porteurId, maladieId, fin: bilan.fin, prochaineHeure: bilan.prochaineHeure },
+      }, Math.min(fin, minuit + MINUTES_PER_DAY));
+      if (bilan.nombre > 0) tests.push({
+        porteurId,
+        diseaseName: maladieId,
+        difficulty: entreeDe('maladies', maladieId, catalogue)?.contractDifficulty ?? 'accessible',
+        nombre: bilan.nombre,
+        jour,
+      });
+    }
     if (bilan.fin === fin) fenetres.push({ porteurId, maladieId, fin, prochaineHeure: bilan.prochaineHeure });
   }
   const sources = [...phases.values()];

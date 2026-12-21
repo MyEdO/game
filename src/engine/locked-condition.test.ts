@@ -2,7 +2,7 @@ import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant, ConditionLocks, ConditionUnlock, ItemInstance } from './types';
-import type { Condition } from './flowCore';
+import type { Condition, Flow } from './flowCore';
 import {
   hasCondition,
   stacks,
@@ -24,7 +24,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { conditionLockCtx } from './actorView';
-import { evalCondition } from './flowCore';
+import { evalCondition, flattenFlow } from './flowCore';
 import { itemFromTrappingById, weaponFromItem } from './items';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -436,5 +436,17 @@ describe('compare sur une Compétence et sur l’équipement du porteur', () => 
     expect(vaut(c, { who: 'target', field: 'joursSansManger' }, 0)).toBe(true);
     c.hunger = { days: 2, tests: 0, failures: 0 };
     expect(vaut(c, { who: 'target', field: 'joursSansManger' }, 2)).toBe(true);
+  });
+
+  it('la branche d’échec d’une Nausée de banc : Sonné et Souillé pour son porteur nourri, Sonné seul après un jour sans manger (CRB 039 l.191)', () => {
+    const etat = (id: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id } }] } });
+    const echec: Flow = { kind: 'sequence', etapes: [etat('sonne'), {
+      kind: 'si', condition: { kind: 'compare', subject: { who: 'caster', field: 'joursSansManger' }, op: '==', value: 0 }, alors: etat('besmirched'),
+    }] };
+    const etats = (c: Combatant) => flattenFlow(echec, conditionLockCtx(c, cat), cat).flatMap((e) => e.ops.flatMap((o) => (o.op === 'condition' ? [o.id.id] : [])));
+    const porteur = combattantDeTest({});
+    const nourri = etats(porteur);
+    porteur.hunger = { days: 1, tests: 0, failures: 0 };
+    expect([nourri, etats(porteur)]).toEqual([['sonne', 'besmirched'], ['sonne']]);
   });
 });

@@ -114,6 +114,7 @@ import {
   betesALEntretien,
   ecrireActeur,
   estReservisteHorsGroupe,
+  porteurParId,
   possessionsDesBetesTouchees,
 } from './monde/combatants';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
@@ -479,7 +480,7 @@ function journeeDuHeros(
 function maladiesEtConvalescence(
   c: Combatant, d: number, defer: UpkeepDeferTest, soin: boolean, peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
 ): EntreeDuJournal[] {
-  if (c.protectionsDeMaladie) c.protectionsDeMaladie = c.protectionsDeMaladie.filter((p) => p.jour >= d);
+  if (c.protectionsDeMaladie) c.protectionsDeMaladie = c.protectionsDeMaladie.filter((p) => p.jour >= d - 1);
   return [
     ...(regle('maladie-mode', cat) !== 'off' ? dailyDiseaseUpkeep(c, battleRng(), defer, soin, peutDeclarer, cat) : []),
     ...tickTraumaRecovery(c, 1, defer, cat),
@@ -655,31 +656,32 @@ export function runDailyUpkeep(
         .map(({ heros }) => heros);
       const membresAuLogement = (ref: RefDeLieu) => logesDepuisLaVeille((lieu) => cleDuNoeud(lieu.noeud) === cleDuNoeud(ref));
       const membresALaScene = (id: string) => logesDepuisLaVeille((lieu) => sceneDuLogement(lieu.noeud, etat) === id);
-      /** Le jour `d` veillé du `patient` au `lieu` (`dormeur` : il dort avec le groupe) : son soignant, celui qui a la
-       *  meilleure valeur de Guérison, à égalité le premier de l'ordre (`maison`, `traitement-des-maladies`), diffère le
-       *  Test qui le protège des maladies déclarées du patient ; rend si la Durée se réduit. LDB 09 l.265 ; CRB 039 l.201 */
-      const soigne = (patient: Combatant, lieu: Logement | null | 'groupe', dormeur: boolean): boolean => {
-        const saitVeiller = (h: Combatant) => h !== patient && !h.dead && peutTenter(h, { skill: { id: HEAL_SKILL } }, cat);
+      /** Le jour `d` veillé du `patient` au `lieu` (`auRepos` : il s'est reposé toute la journée), parmi ceux qui sont auprès de
+       *  lui ce jour (`presents`) : son soignant porteur de dé (`porteurParId`), celui qui a la meilleure valeur de Guérison,
+       *  à égalité le premier de l'ordre (`maison`, `traitement-des-maladies`), diffère le Test qui le protège, avec les
+       *  présents que ses DR désignent, des maladies déclarées du patient le jour veillé (`dayIndex(debut)`) ; rend si la
+       *  Durée se réduit, tout veilleur compris. LDB 09 l.265 ; CRB 039 l.201 */
+      const soigne = (patient: Combatant, lieu: Logement | null | 'groupe', auRepos: boolean): boolean => {
         const memeCompagnie = (h: Combatant) => compagnieParHeros.get(h.id) === compagnieParHeros.get(patient.id);
         const sceneDuLieu = lieu && lieu !== 'groupe' ? sceneDuLogement(lieu.noeud, etat) : undefined;
-        const candidats = lieu === 'groupe'
-          ? [...party.filter(saitVeiller), ...(scene && groupeAuLieu(scene.id)
-            ? [...veilleursDuGroupe.filter(saitVeiller), ...membresALaScene(scene.id).filter((h) => memeCompagnie(h) && saitVeiller(h))] : [])]
+        const presents = lieu === 'groupe'
+          ? [...party, ...(scene && groupeAuLieu(scene.id) ? [...veilleursDuGroupe, ...membresALaScene(scene.id).filter(memeCompagnie)] : [])]
           : !lieu || lieu.depuis > debut ? []
-            : [...veilleursDuLieu(sceneDuLieu).filter(saitVeiller), ...membresAuLogement(lieu.noeud).filter((h) => memeCompagnie(h) && saitVeiller(h)),
-              ...(groupeAuLieu(sceneDuLieu) ? party.filter((h) => memeCompagnie(h) && saitVeiller(h)) : [])];
+            : [...veilleursDuLieu(sceneDuLieu), ...membresAuLogement(lieu.noeud).filter(memeCompagnie),
+              ...(groupeAuLieu(sceneDuLieu) ? party.filter(memeCompagnie) : [])];
+        const candidats = presents.filter((h) => h !== patient && peutTenter(h, { skill: { id: HEAL_SKILL } }, cat));
         const valeur = (h: Combatant) => testValue(h, { skill: { id: HEAL_SKILL } }, undefined, cat);
-        const soignant = candidats.reduce<Combatant | undefined>((meilleur, h) => (!meilleur || valeur(h) > valeur(meilleur) ? h : meilleur), undefined);
-        if (!soignant) return false;
+        const soignant = candidats.filter((h) => porteurParId(get(), h.id)).reduce<Combatant | undefined>((meilleur, h) => (!meilleur || valeur(h) > valeur(meilleur) ? h : meilleur), undefined);
+        if (!candidats.length) return false;
         const maladies = (patient.diseases ?? []).filter(maladieDeclaree).map((dz) => dz.id);
-        if (maladies.length) {
+        if (soignant && maladies.length) {
           const protection = testDeRegle('traitement-des-maladies', 'protection-du-soignant', cat);
           differe(get, set, soignant, d, opts.onDeferTest, cat)({
             kind: 'protection-du-soignant', label: protection.label, test: { skill: protection.skill }, difficulty: protection.difficulty,
-            meta: { patientId: patient.id, maladies, jour: d },
+            meta: { patientId: patient.id, maladies, jour: dayIndex(debut), presents: presents.map((h) => h.id) },
           });
         }
-        return !traitement?.soinAuRepos || journeeDeRepos(d, dormeur);
+        return !traitement?.soinAuRepos || auRepos;
       };
       for (const membre of party) {
         const h = quotidien ? inBattleId(etat.battle, membre.id) ?? membre : membre;
@@ -692,7 +694,7 @@ export function runDailyUpkeep(
         const jour = journeeDuHeros(h, {
           gardeManger: assures ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : rationsDuSac(h, cat),
           hasWater,
-          soigne: soigne(h, 'groupe', true),
+          soigne: soigne(h, 'groupe', journeeDeRepos(d, true)),
           ...(incubation ? { peutDeclarer: (maladieId: string) => incubation(h.id, maladieId) } : {}),
         }, d, defer, cat);
         entretienDesPlaies(h, d, defer);
@@ -724,7 +726,7 @@ export function runDailyUpkeep(
         recuperer(b, d, defer, true);
         if (etat.battle) continue;
         const peutDeclarer = incubation ? (maladieId: string) => incubation(b.id, maladieId) : undefined;
-        const lignes = maladiesEtConvalescence(b, d, differe(get, set, b, d, opts.onDeferTest, cat), soigne(b, 'groupe', true) || soignees.has(b.id), peutDeclarer, cat);
+        const lignes = maladiesEtConvalescence(b, d, differe(get, set, b, d, opts.onDeferTest, cat), soigne(b, 'groupe', journeeDeRepos(d, true)) || soignees.has(b.id), peutDeclarer, cat);
         lines.push(...lignesDEntretien(lignes, b.id));
       }
       set({ possessions: possessionsDesBetesTouchees(get()) });
@@ -737,9 +739,9 @@ export function runDailyUpkeep(
         const lieu = borne && prise && !paieLaNote(entree, borne, prise, minuit) ? null : borne;
         if (lieu && prise) {
           lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
-          for (const c of contagionsDesCouchages(service!.nuit, prise, h, rng, d, cat)) contagion(c);
+          for (const c of contagionsDesCouchages(service!.nuit, prise, h, rng, dayIndex(debut), cat)) contagion(c);
         }
-        const jour = journeeDuHeros(h, { gardeManger: rationsDuSac(h, cat), hasWater: eauDuPays, soigne: soigne(h, lieu, false) }, d, defer, cat);
+        const jour = journeeDuHeros(h, { gardeManger: rationsDuSac(h, cat), hasWater: eauDuPays, soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)) }, d, defer, cat);
         entretienDesPlaies(h, d, defer);
         recuperer(h, d, defer, false);
         lines.push(...lignesDEntretien(jour.lignes, h.id));
@@ -760,7 +762,7 @@ export function runDailyUpkeep(
       const prise = service?.couchage ? { lodging: service.couchage, food: 'rien' } as const : null;
       const lieu = borne && prise && !paieLaNote(entree, borne, prise, aube) ? null : borne;
       if (!lieu && !idsAuMonde.has(heros.id)) continue;
-      if (lieu && prise) for (const c of contagionsDesCouchages(service!.nuit, prise, heros, rng, d, cat)) contagion(c);
+      if (lieu && prise) for (const c of contagionsDesCouchages(service!.nuit, prise, heros, rng, d - 1, cat)) contagion(c);
       lines.push(...lignesDEntretien(nuitDuDormeur(heros, differe(get, set, heros, d, opts.onDeferTest, cat), cat), heros.id));
       dormeurs.push(heros);
     }
