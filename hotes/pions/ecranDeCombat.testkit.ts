@@ -133,13 +133,37 @@ export const presserLaFenetre = (racine: HTMLElement) => {
   cliquer(plaque!);
 };
 
-// jsdom ne déclenche pas automatiquement beforetoggle sur le popover de partie.
+/** Ouvre le menu de la partie du combat par son rond, puis ses options ; rend la pause posée sur l'écran. */
 export function ouvrirLesOptions(racine: Element) {
-  cliquer(racine.querySelector('[popovertarget="menu-du-combat"]:not([popovertargetaction])')!);
-  const menu = racine.querySelector<HTMLElement>('#menu-du-combat')!;
-  if (!menu.querySelector('.mixage')) menu.dispatchEvent(Object.assign(new Event('beforetoggle'), { newState: 'open' }));
-  return menu;
+  cliquer(racine.querySelector('.combat-tete [data-geste="menu"]')!);
+  const pause = racine.querySelector<HTMLElement>('.pause')!;
+  cliquer(pause.querySelector('[data-piece="entrees"] [data-id="reglages"]')!);
+  return pause;
 }
 
-export const basculer = (racine: HTMLElement, cadence: Entete['cadence']) =>
+/** Referme par leur croix les options posées sur l'écran de combat. */
+export const fermerLesOptions = (racine: Element) => cliquer(racine.querySelector('.pause [data-piece="fermer"]')!);
+
+/** « Passer », au rond de la fin du tour tant que le combat se déroule : au chrome d'une issue figée, à la barre
+ *  d'attente d'une rencontre vivante. */
+export const PASSER = ':is(.chrome-du-combat, .attente-du-tour) #fin [data-jeu]';
+
+/** Presse « Passer » (`PASSER`) ; rend s'il y était. */
+export function passer(racine: Element): boolean {
+  const rond = racine.querySelector(PASSER);
+  if (rond) cliquer(rond);
+  return !!rond;
+}
+
+/** Règle la réglette du curseur `id` des options posées à la part `part` de sa largeur. */
+export function reglerLaReglette(racine: Element, id: string, part: number) {
+  const barre = racine.querySelector<HTMLElement>(`.pause [data-id="${id}"] .reglette`)!;
+  barre.getBoundingClientRect = () => ({ left: 0, width: 100 }) as DOMRect;
+  barre.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 100 * part }));
+}
+
+/** Règle la cadence de combat à `cadence` dans les options du combat, puis les referme. */
+export const basculer = (racine: HTMLElement, cadence: Entete['cadence']) => {
   cliquer(ouvrirLesOptions(racine).querySelector(`[data-id="preference/combat-cadence/${cadence}"]`)!);
+  fermerLesOptions(racine);
+};

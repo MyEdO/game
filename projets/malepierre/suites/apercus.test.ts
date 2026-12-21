@@ -12,6 +12,7 @@ import { ficheDuHeros } from '../../../hotes/kit/fiche';
 import { MONTREE } from '../../../hotes/kit/survols';
 import { ficheEnHtml } from '../../../hotes/pions/ficheDePnj';
 import { dessinsDeLaPage } from '../../../hotes/pions/page';
+import { quitterLAccueil } from '../../../hotes/pions/accueil.testkit';
 import { menerLaCreation } from '../../../hotes/pions/creation.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
@@ -44,6 +45,7 @@ describe('l’aperçu d’une chose du catalogue, sur chaque écran qui la nomme
     const racine = document.createElement('main');
     document.body.replaceChildren(racine);
     demarrer(racine, stockage, 1);
+    quitterLAccueil(racine);
     const $ = (sel: string) => racine.querySelector<HTMLElement>(sel);
     const cliquer = (cible: HTMLElement | null) => {
       expect(cible, 'élément rendu').toBeTruthy();

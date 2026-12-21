@@ -29,10 +29,9 @@ import {
   type CoteDuCamp,
   type Localisation,
 } from './jet';
-import { apercu, cadre, esc, jauge, moinsPlus, onglets as ongletsDuKit, outil, picto, plaque, rond, type DessinDIcone, type Reglage } from './kit';
+import { apercu, cadre, esc, jauge, moinsPlus, onglets as ongletsDuKit, outil, picto, plaque, rond, type Reglage } from './kit';
 import { carte, rang } from './figures';
 import { clouer, d10, disque, rangDePas, reserves, sceau } from './marques';
-import { mesureDesBlessures } from './fiche';
 import { segments } from './saisies';
 import { etiquette, glose, ligne as regle, nom, rubrique, sousTitre, titre as titreDuPanneau } from './textes';
 import { filet, ligneDeListe, mention, separateur } from './listes';
@@ -74,7 +73,8 @@ type ZonesDuChrome = Partial<Pick<ZonesDeLEcran & ZonesDeLaSuite, (typeof CHROME
 const finDesOffres = (z: ZonesDuChrome): Bouton | undefined => z['combat.offres']?.flatMap((c) => c.valeurs).find((b) => b.place === 'fin');
 
 /** Un rang de l'ordre du tour : `actif` (au pied de l'ordre, ses États en mentions), `lu` (sa fiche ouverte), `fantome`
- *  et `fantome loin` (le round suivant, sans Blessures ni États), ou aucune ; l'État pressé (`pressee`) choisi. */
+ *  et `fantome loin` (le round suivant, sans Blessures ni États), ou aucune ; l'État pressé (`pressee`) choisi. Il porte
+ *  les lettres du plus long mot de son nom (`--lettres`), à quoi sa feuille mesure le corps qui le tient entier. */
 function rangDuTour(e: Entite, classe: '' | 'actif' | 'lu' | 'fantome' | 'fantome loin', d: DessinsDeLHote, pressee: string | undefined): string {
   const visage = e.elements.find((x) => x.type === 'portrait');
   const pv = e.elements.find((x) => x.type === 'jauge');
@@ -85,7 +85,8 @@ function rangDuTour(e: Entite, classe: '' | 'actif' | 'lu' | 'fantome' | 'fantom
       : `<div class="etat-porte${p.id === pressee ? ' presse' : ''}">${p.icone ? sceau(d.icone(p.icone), 'menu') : ''}${n > 1 ? `<b>${n}</b>` : ''}</div>`;
   }).join('');
   const blessures = fantome || !pv ? '' : `<div class="ligne">${jauge(pv.courant / pv.max)}<span class="pv ombre">${pv.courant} / ${pv.max}</span></div>`;
-  return `<div ${designe('entite', e.id, e.ton)} data-entite>${rang({
+  const lettres = Math.max(...e.nom.split(/\s+/).map((mot) => mot.length));
+  return `<div ${designe('entite', e.id, e.ton)} data-entite style="--lettres:${lettres}">${rang({
     portrait: visage ? d.portrait(visage.combattant, actif ? 'grand' : fantome ? 'petit' : 'moyen', actif || classe === 'lu') : '',
     nom: esc(e.nom), cle: `rang ${esc(e.nom)}`, ennemi: e.ton === 'echec', classe, gothique: actif ? 'petit' : '',
     corps: `${blessures}${etats ? `<div class="etats">${etats}</div>` : ''}`,
@@ -94,7 +95,7 @@ function rangDuTour(e: Entite, classe: '' | 'actif' | 'lu' | 'fantome' | 'fantom
 
 /** Le chrome du combat (`CHROME`), chaque pièce posée quand sa zone la porte : le round et le tour (`Ligne.tour`),
  *  l'ordre du tour quand il a un rang, de haut en bas (le round suivant en fantômes au-delà de sa borne, sans borne sans
- *  eux, ceux qui restent à jouer, l'actif à sa place au pied), chaque rang désigné par son entité ; le journal (pressé, `pressee` vaut son id : il s'ouvre entier,
+ *  eux, ceux qui restent à jouer, l'actif à sa place au pied ; ceux que sa place ne tient pas y défilent, `defile`), chaque rang désigné par son entité ; le journal (pressé, `pressee` vaut son id : il s'ouvre entier,
  *  une rubrique par round, et son coin se vide ; `cede`, le rect du journal pris par ce qui s'y pose), la fin du tour,
  *  fermée de son refus. Rien hors combat. */
 export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, cede = false }: { pressee?: string; cede?: boolean } = {}): string {
@@ -125,7 +126,7 @@ export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, c
   const aide = fin?.refus ?? fin?.detail;
   return [
     tour ? cadre(`${titreDuPanneau({ texte: MOTS.round(tour.round) })}${rubrique({ texte: tour.tour === null ? MOTS.debut : MOTS.tour(tour.tour, tour.tours) })}`, { fond: 'bois', attrs: `id="round" data-piece="round" ${place(CADRES.round)}` }) : '',
-    rangs || actif ? `<div id="ordre" data-piece="ordre" ${place(CADRES.ordre)}>${rangs}${auxPlaces('ordre', { actif }, 'chromeDuCombat')}</div>` : '',
+    rangs || actif ? `<div id="ordre" data-piece="ordre" ${place(CADRES.ordre)}>${defile(`<div class="rangs">${rangs}</div>`, { classe: 'au-pied', liste: true })}${auxPlaces('ordre', { actif }, 'chromeDuCombat')}</div>` : '',
     journal,
     fin ? rondDeFin(d.icone(fin.icone ?? ''), esc(fin.libelle), { attrs: gesteDuBouton(fin) + (aide ? ` title="${esc(aide)}"` : ''), ferme: fin.refus !== null }) : '',
     entier,
@@ -262,7 +263,7 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
       classe: `${adverse ? 'adverse' : ''}${aLaPlaceDe('situation').length ? ' etendu' : ''}`, tete: `${onglets}<div id="tour-outils">${outils}</div>${clouer()}`, attrs: `id="barre" data-piece="socle" ${place(CADRES.socle)}`,
     }),
     `<div id="actif-portrait" data-mobile data-ancre="ancre">${visage?.type === 'portrait' ? d.portrait(visage.combattant, 'maitre') : ''}</div>`,
-    `<div id="actif-nom" data-mobile data-ancre="ancre">${nom({ texte: esc(actif.nom), cle: "nom de l'actif" })}<div class="a rubrique">${(actif.arme ?? []).map((p) => esc(p.valeur ?? '')).join(separateur())}</div></div>`,
+    `<div id="actif-nom" data-mobile data-ancre="ancre">${nom({ texte: esc(actif.nom), cle: "nom de l'actif" })}<div class="a rubrique" title="${(actif.arme ?? []).map((p) => esc(p.valeur ?? '')).join(', ')}">${(actif.arme ?? []).map((p) => esc(p.valeur ?? '')).join(separateur())}</div></div>`,
   ].join('') : '';
   const liste = offres.find((o): o is Choix => 'valeurs' in o && o.id === pressee);
   const candidat = liste?.valeurs.find((b) => b.id === survol);
@@ -768,12 +769,4 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: D
     droite: options,
   });
   return `<div class="barre-du-tour fenetre-du-tour">${chrome}${infos}${panneau}</div>`;
-}
-
-/** Le pas se joue sans main. Le personnage vient du pas courant, même si la partie a déjà avancé. */
-export function attenteDuTour(a: { nom: string; portrait: string; pv: number; max: number; annonce: string; fin: string; attente: DessinDIcone }): string {
-  const panneau = cadre(`<div class="etat-du-tour">${mesureDesBlessures(a.pv, a.max)}</div>
-    <div data-zone="combat.actif">${a.portrait}<b class="gothique">${esc(a.nom)}</b></div>
-    <div class="actions-du-tour">${esc(a.annonce)}</div>`, { classe: 'socle-du-tour' });
-  return `<div class="barre-du-tour"><div data-zone="combat.offres">${panneau}${rondDeFin(a.attente, esc(a.fin), { ferme: true })}</div></div>`;
 }

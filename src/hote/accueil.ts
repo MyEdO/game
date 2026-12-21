@@ -4,7 +4,8 @@
 import { t, type MsgKey } from '../i18n';
 import type { IconId } from '../noyau/index';
 import type { Stockage } from '../lib/stockage';
-import type { Bouton, EntreeDeLAccueil } from './elements';
+import { composerLeJeu } from './catalogue';
+import { bouton, entite, instantDeJeu, ligne, type Bouton, type Entite, type EntreeDeLAccueil, type ZoneDuKit } from './elements';
 import { AUTO_SLOT, SAVE_SLOTS, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from './sauvegardes';
 
 /**
@@ -16,8 +17,21 @@ export interface ZonesDeLAccueil {
    * « Jouer », « Reprendre », « Jouer en ligne », « Combat », « Atelier », « Éditeur » et « Compendium », dont le `jeu` `{ accueil }`
    * nomme l'entrée que l'hôte suit (`EntreeDeLAccueil`), puis « Options », dont le `jeu` `{ reglages: true }` ouvre le
    * panneau des réglages, chacun avec son dessin (`icone`). « Reprendre » est refusé quand aucun emplacement du stockage ne porte de sauvegarde.
+   * Les outils (« Combat », « Atelier », « Éditeur », « Compendium », « Options ») le disent par leur `place` `outils`.
    */
   'accueil.gestes': Bouton[];
+}
+
+/** Le titre d'un jeu à son écran titre : son sur-titre, son nom, sa campagne. */
+export interface TitreDuJeu { sur: string; nom: string; campagne: string }
+
+/** Les zones de l'écran titre, que le kit monte devant les entrées de l'accueil (`GABARITS.accueil`). */
+export interface ZonesDeLEcranTitre {
+  /** le jeu en entité, nommée de son nom : son sur-titre (`sur`) et sa campagne (`campagne`) en lignes. */
+  'accueil.titre': ZoneDuKit<Entite[]>;
+  /** « Continuer », quand un emplacement du stockage porte une sauvegarde : son `jeu` `{ charger }` porte l'emplacement
+   *  de la plus récente, sa `page` l'instant de jeu de celle-ci (`instantDeJeu`). */
+  'accueil.reprise': ZoneDuKit<Bouton[]>;
 }
 
 const LIBELLES = {
@@ -30,7 +44,7 @@ const LIBELLES = {
   compendium: 'ecran.accueil.compendium',
 } as const satisfies Record<EntreeDeLAccueil, MsgKey>;
 
-/** Le dessin de chaque entrée, et celui d'« Options » (`src/data/schemas/icons`). */
+/** Le dessin de chaque entrée, celui d'« Options » et celui de « Continuer » (`src/data/schemas/icons`). */
 const ICONES = {
   jouer: 'navigation/nouvelle-partie',
   reprendre: 'navigation/charger',
@@ -40,7 +54,24 @@ const ICONES = {
   editeur: 'navigation/editeur',
   compendium: 'navigation/compendium',
   reglages: 'interface/reglages',
-} as const satisfies Record<EntreeDeLAccueil | 'reglages', IconId>;
+  continuer: 'interface/jouer',
+} as const satisfies Record<EntreeDeLAccueil | 'reglages' | 'continuer', IconId>;
+
+/** Les entrées que l'accueil range parmi ses outils. */
+const OUTILS: ReadonlySet<EntreeDeLAccueil> = new Set(['combat', 'atelier', 'editeur', 'compendium']);
+
+/** Les zones de l'écran titre du jeu `jeu`, à son titre `titre`, sur les sauvegardes de `stockage`. */
+export function zonesDeLEcranTitre(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, titre: TitreDuJeu): ZonesDeLEcranTitre {
+  const [recente] = [AUTO_SLOT, ...SAVE_SLOTS].flatMap((slot) => { const save = lireLaSauvegarde(stockage, jeu, slot); return save ? [{ slot, save }] : []; })
+    .sort((a, b) => b.save.savedAt.localeCompare(a.save.savedAt));
+  return {
+    'accueil.titre': [entite('titre', titre.nom, [ligne('sur', titre.sur), ligne('campagne', titre.campagne)])],
+    'accueil.reprise': recente ? [{
+      ...bouton('continuer', t('ecran.accueil.continuer'), { charger: recente.slot }), icone: ICONES.continuer,
+      page: instantDeJeu('reprise', recente.save.sceneLabel, recente.save.gameTime, composerLeJeu(jeu.composition)),
+    }] : [],
+  };
+}
 
 /** La zone de l'accueil sur `stockage`, que « Reprendre » lit aux sauvegardes du jeu `jeu`. */
 export function zonesDeLAccueil(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes): ZonesDeLAccueil {
@@ -48,8 +79,8 @@ export function zonesDeLAccueil(stockage: Stockage | null, jeu: JeuQuiRelitSesSa
   const refus: Partial<Record<EntreeDeLAccueil, string>> = aReprendre ? {} : { reprendre: t('ecran.accueil.reprendre.aucune') };
   return {
     'accueil.gestes': [
-      ...(Object.keys(LIBELLES) as EntreeDeLAccueil[]).map((entree): Bouton => ({ type: 'bouton', id: entree, libelle: t(LIBELLES[entree]), jeu: { accueil: entree }, presse: false, focus: false, detail: null, touche: null, refus: refus[entree] ?? null, icone: ICONES[entree] })),
-      { type: 'bouton', id: 'reglages', libelle: t('ecran.partie.reglages'), jeu: { reglages: true }, presse: false, focus: false, detail: null, touche: null, refus: null, icone: ICONES.reglages },
+      ...(Object.keys(LIBELLES) as EntreeDeLAccueil[]).map((entree): Bouton => ({ type: 'bouton', id: entree, libelle: t(LIBELLES[entree]), jeu: { accueil: entree }, presse: false, focus: false, detail: null, touche: null, refus: refus[entree] ?? null, icone: ICONES[entree], ...(OUTILS.has(entree) ? { place: 'outils' as const } : {}) })),
+      { type: 'bouton', id: 'reglages', libelle: t('ecran.partie.reglages'), jeu: { reglages: true }, presse: false, focus: false, detail: null, touche: null, refus: null, icone: ICONES.reglages, place: 'outils' },
     ],
   };
 }

@@ -241,7 +241,8 @@ export interface Bouton {
   /** l'entrée du catalogue qu'il nomme, montrée au survol, son refus au pied (`Puce.apercu`). */
   apercu?: ChampDuKit<Apercu>;
   /** la place de la barre de l'actif où se dessine l'offre qu'il joue : l'un de ses trois onglets, ses outils, une
-   *  pastille posée sur le champ, un État de l'actif, la fin du tour. Le kit le rend, Godot non (`ChampDuKit`). */
+   *  pastille posée sur le champ, un État de l'actif, la fin du tour ; à l'accueil, `outils` range l'entrée parmi les
+   *  outils. Le kit le rend, Godot non (`ChampDuKit`). */
   place?: ChampDuKit<'action' | 'situation' | 'gestes' | 'outils' | 'champ' | 'etat' | 'fin'>;
   /** l'id de ce où s'ancre l'offre qu'il joue : l'entité du champ de sa pastille (`place` `champ`), l'État de l'actif
    *  (`place` `etat`). Le kit le rend, Godot non (`ChampDuKit`). */

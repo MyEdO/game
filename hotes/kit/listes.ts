@@ -53,6 +53,15 @@ export function defilerAuBesoin(racine: ParentNode): void {
   }
 }
 
+/** Montre de sa fin chaque défilé posé sous `racine` qui se lit depuis son pied (`au-pied`) : le journal à sa dernière
+ *  ligne, l'ordre du tour à qui joue ensuite ; en largeur aussi quand il y défile. */
+export function defilerAuPied(racine: ParentNode): void {
+  for (const d of racine.querySelectorAll<HTMLElement>('.defile.au-pied')) {
+    d.scrollTop = d.scrollHeight;
+    if (getComputedStyle(d).overflowX !== 'hidden') d.scrollLeft = d.scrollWidth;
+  }
+}
+
 /** Amène en vue, dans chaque liste défilante posée sous `racine` (`defile`, `data-defile="liste"`), sa première ligne
  *  cochée (`choisie`) ou l'étape ouverte (`aria-current`) : la liste défile au plus court pour la montrer entière, à
  *  l'échelle où la scène est posée. */

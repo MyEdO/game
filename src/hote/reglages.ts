@@ -135,8 +135,12 @@ function controle(verbe: 'preference' | 'regle', f: Forme, valeur: PrefValue, re
   }
 }
 
-/** La préférence `p` en éléments : son contrôle, puis son aide en ligne. */
-const preferenceEnElements = (p: Preference): Element[] => [controle('preference', p, p.get(), null), ...(p.hint ? [ligne(`preference/${p.id}/aide`, p.hint)] : [])];
+/** La préférence `p` en éléments : son contrôle, puis son aide en ligne, celle du choix tenu quand ses choix ont la
+ *  leur (`aides`). */
+function preferenceEnElements(p: Preference): Element[] {
+  const aide = p.aides?.[String(p.get())] ?? p.hint;
+  return [controle('preference', p, p.get(), null), ...(aide ? [ligne(`preference/${p.id}/aide`, aide)] : [])];
+}
 
 /** Les zones du kit de la page des réglages : son titre, les préférences par volet. */
 export const zonesDeLaPageDesReglages = (): ZonesDeLaPageDesReglages => ({

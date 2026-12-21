@@ -6,7 +6,7 @@ import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { teteDeLaFigurine } from './figures';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
-import { ouvrirLesOptions, cliquer, GESTE_DU_RECIT } from './ecranDeCombat.testkit';
+import { ouvrirLesOptions, cliquer, fermerLesOptions, GESTE_DU_RECIT, passer, reglerLaReglette } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
 import {
   combatOuvert,
@@ -376,7 +376,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ouvrir([coup()]);
     vi.advanceTimersByTime(20);
     expect(pion(b.id).classList.contains('cible'), 'la cible est marquée pendant le coup').toBe(true);
-    cliquer(ouvrirLesOptions(ecran).querySelector('[data-v="0"]')!);
+    expect(passer(ecran), '« Passer » au chrome').toBe(true);
     expect(ecran.querySelectorAll('.pion.cible')).toHaveLength(0);
   });
 
@@ -396,7 +396,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     expect(issue.pas.length).toBeGreaterThan(2);
     const poses = new MutationObserver(() => {});
     poses.observe(ecran.querySelector('.chrome-du-combat > .scene-fixe')!, { childList: true });
-    cliquer(ouvrirLesOptions(ecran).querySelector('[data-v="0"]')!);
+    expect(passer(ecran), '« Passer » au chrome').toBe(true);
     expect(poses.takeRecords().filter((m) => m.addedNodes.length)).toHaveLength(1);
     poses.disconnect();
     expect(journal()).toEqual(lu);
@@ -495,7 +495,7 @@ describe('l’écran de combat tient tous ses minuteurs et les annule ensemble (
     expect([JSON.parse(geste.dataset.jeu!), document.activeElement === geste], 'le geste en focus, qui finit le combat').toEqual([{ finDuCombat: true }, true]);
     cliquer(geste);
     expect([rendue.mock.calls.length, ecran.hidden, combatOuvert()]).toEqual([1, true, false]);
-    expect(ecran.querySelector('#menu-du-combat, [popovertarget="menu-du-combat"]')).toBeNull();
+    expect(ecran.querySelector('.coin-de-partie'), 'le rond du menu part avec l’écran').toBeNull();
   });
 
   it('rouvert par-dessus un écran de combat en vol, il ne garde que les minuteurs de l’écran neuf', () => {
@@ -547,6 +547,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
     vi.useFakeTimers();
     reglerUnePreference(null, 'son-coupe', false);
     reglerUnePreference(null, 'volume-effets', 1);
+    reglerUnePreference(null, 'combat-vitesse', '1');
     audio = audioEnregistre();
   });
   afterEach(() => {
@@ -579,7 +580,8 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
 
   it('un son joue `fois` fois à `ecartS` d’écart, au temps de l’écran de combat : deux fois plus serrés à ×2', () => {
     ouvrir([pasAvec([]), pasAvec([{ quoi: 'son', son: son('pas'), fois: 3, ecartS: 0.2 }]), pasAvec([])]);
-    cliquer(ouvrirLesOptions(ecran).querySelector('[data-v="2"]')!);
+    cliquer(ouvrirLesOptions(ecran).querySelector('[data-id="preference/combat-vitesse/2"]')!);
+    fermerLesOptions(ecran);
     const instants: number[] = [];
     for (let ms = 1; ms <= 1000; ms++) {
       vi.advanceTimersByTime(1);
@@ -606,7 +608,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
     ouvrir([pasAvec([{ quoi: 'son', son: son('pas'), fois: 3, ecartS: 0.2 }], enFeu), pasAvec([], enFeu), pasAvec([], enFeu)]);
     vi.advanceTimersByTime(1);
     expect(lus()).toEqual([['crepitement.ogg', true], ['pas.ogg', true]]);
-    cliquer(ouvrirLesOptions(ecran).querySelector('[data-v="0"]')!);
+    expect(passer(ecran), '« Passer » au chrome').toBe(true);
     vi.runAllTimers();
     expect(lus()).toEqual([['crepitement.ogg', false], ['pas.ogg', false]]);
     fermerLeCombat();
@@ -621,18 +623,17 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
     const marque = { id: { kind: 'etat' as const, id: 'en-feu' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
     const enFeu = { ...sansMarque, [b.id]: [marque] };
     ouvrir([pasAvec([], enFeu), pasAvec([{ quoi: 'son', son: son('pas'), fois: 1, ecartS: 0 }], enFeu), pasAvec([], enFeu)], stockage);
+    const valeur = () => ecran.querySelector('.pause [data-id="preference/volume-effets"] .val')!.textContent;
     ouvrirLesOptions(ecran);
-    const curseur = ecran.querySelector<HTMLInputElement>('.options-du-son [data-id="preference/volume-effets"] input')!;
-    expect([curseur.min, curseur.max, curseur.step, curseur.value]).toEqual(['0', '100', '5', '100']);
-    curseur.value = '40';
-    curseur.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(valeur()).toBe('100 %');
+    reglerLaReglette(ecran, 'preference/volume-effets', 0.4);
     expect(gainDuSon(son('pas'))).toBeCloseTo(0.2);
     expect(audio.lus[0].volume, 'la boucle qui joue baisse').toBeCloseTo(0.2);
-    vi.advanceTimersToNextTimer();
-    vi.advanceTimersByTime(1);
+    expect(valeur(), 'les options redessinées disent la valeur réglée').toBe('40 %');
+    fermerLesOptions(ecran);
+    vi.advanceTimersByTime(1000);
     expect(audio.lus.map((l) => l.src.split('/').pop())).toEqual(['crepitement.ogg', 'pas.ogg']);
     expect(audio.lus[1].volume, 'le son joué ensuite').toBeCloseTo(0.2);
-    expect(ecran.querySelector<HTMLInputElement>('.options-du-son [data-id="preference/volume-effets"] input')!.value).toBe('40');
     reglerUnePreference(null, 'volume-effets', 1);
     chargerLesPreferences(stockage);
     expect(gainDuSon(son('pas')), 'rechargée depuis le stockage').toBeCloseTo(0.2);
@@ -644,19 +645,18 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
     const enFeu = { ...sansMarque, [b.id]: [marque] };
     ouvrir([pasAvec([], enFeu), pasAvec([], enFeu)], stockage);
     expect(audio.lus.map((l) => [l.volume, l.joue])).toEqual([[0.5, true]]);
-    const options = ouvrirLesOptions(ecran);
-    expect(options.querySelectorAll('[data-coupure], [data-id="preference/son-coupe"]')).toHaveLength(1);
-    options.querySelector<HTMLElement>('[data-coupure]')!.click();
+    const coupure = (oui: boolean) => cliquer(ecran.querySelector(`.pause [data-id="preference/son-coupe/${oui}"]`)!);
+    ouvrirLesOptions(ecran);
+    coupure(true);
     expect(gainDuSon(son('pas'))).toBe(0);
     expect(audio.lus.map((l) => l.volume), 'la boucle se tait').toEqual([0]);
-    expect(ecran.querySelector('[data-coupure]')!.getAttribute('aria-pressed')).toBe('true');
     reglerUnePreference(null, 'son-coupe', false);
     chargerLesPreferences(stockage);
     expect(gainDuSon(son('pas')), 'rechargée depuis le stockage').toBe(0);
-    options.dispatchEvent(Object.assign(new Event('beforetoggle'), { newState: 'closed' }));
-    expect(options.querySelector('.mixage')).toBeNull();
-    ouvrirLesOptions(ecran).querySelector<HTMLElement>('[data-coupure]')!.click();
+    fermerLesOptions(ecran);
+    expect(ecran.querySelector<HTMLElement>('.pause')!.hidden, 'la croix referme les options').toBe(true);
+    ouvrirLesOptions(ecran);
+    coupure(false);
     expect([gainDuSon(son('pas')), audio.lus.map((l) => l.volume)]).toEqual([0.5, [0.5]]);
-    expect(ecran.querySelector('[data-coupure]')!.getAttribute('aria-pressed')).toBe('false');
   });
 });
