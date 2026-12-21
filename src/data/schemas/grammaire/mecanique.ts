@@ -2872,7 +2872,7 @@ const ajoutDuTestDeFlux = {
   bonusSL: z.number().optional(),
   /** Les doses de sa `menace` que le Test résiste, une seule sans lui, que `resoudreFlowTest` compte au dosage de la Taille du
    *  sujet (`dosageDe`, `engine/size.ts`). CRB 040 l.11 */
-  doses: z.number().int().min(2).optional(),
+  doses: z.number().int().min(1).optional(),
 };
 const metaDeLAjoutDuTestDeFlux: MetaDesChamps<typeof ajoutDuTestDeFlux> = { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), ...metaDeSituation, argDifficulty: { label: "difficulté de l’argument" }, bonusSL: { label: "bonus de DR" }, doses: { label: "doses" } };
 

@@ -61,6 +61,8 @@ Chaque dose au-delà de la première durcit le Test d'un cran. Les crans de Tail
 
 > « **Note:** Creatures with the following Creature Traits are usually immune to poison: *Construct*, *Daemonic*, *Ethereal*, and *Undead*. » — `CRB 040 l.23`
 
-« Usually » est laissé **[au MJ]**. Arbitrage révisable : sous le cœur 5e, ces quatre Traits sont toujours immunisés au poison, sauf contre un poison qui vise expressément l'un d'eux (la racine des tombes vise les Morts-vivants, `MSRC 04 l.225`). Les Traits : `CRB 115 l.70` (*Construct*), `l.86-88` (*Daemonic*), `l.100` (*Ethereal*), `l.358` (*Undead*). L'immunité suit l'Immunité (Type) : « All harm of that type, including from a Critical Wound, is ignored. » (`CRB 115 l.142`).
+« Usually » est laissé **[au MJ]**. Arbitrage révisable : sous le cœur 5e, ces quatre Traits sont toujours immunisés au poison, sauf contre un poison qui vise expressément l'un d'eux (la racine des tombes vise les Morts-vivants, `MSRC 04 l.225`). Les Traits : `CRB 115 l.70` (*Construct*), `l.86-88` (*Daemonic*), `l.100` (*Ethereal*), `l.358` (*Undead*). L'immunité suit celle du Trait Immunity (Type) :
+
+> « The creature is completely immune to a certain type of harm, such as poison, magic, or electricity. All harm of that type, including from a Critical Wound, is ignored. » — `CRB 115 l.142`
 
 **Implémente :** [État calculé](../implemente.generated.md#5emaladiestraits-immunises-au-poison)
