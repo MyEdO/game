@@ -182,6 +182,7 @@ import {
   type LigneDeModificateur,
   HitLocation,
   ItemInstance,
+  WeaponEnchant,
   Weapon,
   type BodyShape,
 } from './types';
@@ -1070,23 +1071,24 @@ function stampSource(effects: TriggeredEffect[], source?: EffectSource): Trigger
   return effects.map((e) => (e.source ? e : { ...e, source }));
 }
 
-/** L'effet qui temporise l'enchant que l'origine `origine` a posé sur l'arme `item` de `c`, quand un effet à la touche de
- *  cet enchant résiste à la menace que dose le cœur de `cat` : chacun de ces Tests y gagne une dose, et l'effet est rendu ;
- *  rien sinon. CRB 040 l.11 */
-function ajouterUneDose(c: Combatant, item: ItemInstance, origine: CodexTarget | undefined, cat: Catalogue): ActiveEffect | undefined {
+/** Ajoute une dose à l'enchant que l'origine `origine` a posé sur `item`, quand un effet à la touche de cet enchant résiste à
+ *  la menace que dose le cœur de `cat` : chacun de ces Tests y gagne une dose. Rend cet enchant, rien sinon.
+ *  CRB 040 l.11 */
+function ajouterUneDose(item: ItemInstance, origine: CodexTarget | undefined, cat: Catalogue): WeaponEnchant | undefined {
   const menace = dosageDe(cat)?.menace;
-  const pose = menace && origine ? (c.activeEffects ?? []).find((e) => e.enchantRef?.itemUid === item.uid && memeSource(effectRef(e), origine)) : undefined;
-  const enchant = pose && item.enchants?.find((x) => x.id === pose.enchantRef!.enchantId);
-  if (!enchant?.onHitEffects) return undefined;
-  let dose = false;
-  const onHitEffects = enchant.onHitEffects.map((e) => ({ ...e, flow: reecrireFlow(e.flow, (n) => {
-    if (n.kind !== 'test' || n.test.menace !== menace) return n;
-    dose = true;
-    return { ...n, test: { ...n.test, doses: (n.test.doses ?? 1) + 1 } };
-  }) }));
-  if (!dose) return undefined;
-  enchant.onHitEffects = onHitEffects;
-  return pose;
+  if (!menace || !origine) return undefined;
+  for (const enchant of item.enchants ?? []) {
+    let dose = false;
+    const onHitEffects = enchant.onHitEffects?.map((e) => (!memeSource(effectRef(e), origine) ? e : { ...e, flow: reecrireFlow(e.flow, (n) => {
+      if (n.kind !== 'test' || n.test.menace !== menace) return n;
+      dose = true;
+      return { ...n, test: { ...n.test, doses: (n.test.doses ?? 1) + 1 } };
+    }) }));
+    if (!dose) continue;
+    enchant.onHitEffects = onHitEffects;
+    return enchant;
+  }
+  return undefined;
 }
 
 /**
@@ -1940,9 +1942,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const dmg = o.damageBonus != null ? Math.max(0, formuleDuCtx(o.damageBonus, sujets, ctx)) : undefined;
         const item = armeAEnchanter(target, o, cat)!; // `opSansObjet` : une arme tenue l'admet
         const { damageBonus: _bonus, ...enchant } = o;
-        const dosee = ajouterUneDose(target, item, effectRef(ctx), cat);
+        const dosee = ajouterUneDose(item, effectRef(ctx), cat);
         if (dosee) {
-          appliquer({ ...enchant, ...(dmg ? { damageBonus: dmg } : {}) }, dosee.duration, objetTenu(item));
+          recomputeLoadout(target, cat);
+          const pose = target.activeEffects?.find((e) => e.enchantRef?.enchantId === dosee.id);
+          appliquer({ ...enchant, ...(dmg ? { damageBonus: dmg } : {}) }, pose?.duration, objetTenu(item));
           break;
         }
         const enchantId = ctx.idNeuf('it');

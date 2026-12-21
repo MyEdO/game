@@ -175,7 +175,8 @@ describe('augmentWeapon — doses d’un même poison sur une lame (CRB 040 l.11
   const enduire = (c: Combatant, id: string) => applyOps(c, [poison], {
     auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: id, source: { kind: 'objet', id }, defaultDurationRounds: 4, catalogue: cat,
   });
-  const testsDe = (c: Combatant): FlowTest[] => (heldEnchants(c) ?? []).flatMap((x) => (x.onHitEffects ?? []).flatMap((e) => {
+  /** Les Tests que l'arme qui frappe impose à la touche. */
+  const testsDe = (c: Combatant): FlowTest[] => c.weapons.flatMap((x) => (x.onHitEffects ?? []).flatMap((e) => {
     const tests: FlowTest[] = [];
     reecrireFlow(e.flow, (n) => { if (n.kind === 'test') tests.push(n.test); return n; });
     return tests;
@@ -189,6 +190,14 @@ describe('augmentWeapon — doses d’un même poison sur une lame (CRB 040 l.11
     const tests = testsDe(c);
     expect(tests).toHaveLength(1);
     expect(resoudreFlowTest(tests[0], { cc: { flags: {}, gameTime: 0 }, catalogue: cat, sujet: dummy() }).difficulty).toBe(easeDifficulty('intermediaire', -1));
+  });
+
+  it('la lame passée à un autre porteur garde ses doses : la suivante s’y ajoute', () => {
+    const lame = weaponItem('w', 'Épée');
+    enduire(wielder(lame), 'venin-de-test');
+    const autre = wielder(lame);
+    enduire(autre, 'venin-de-test');
+    expect(testsDe(autre).map((t) => t.doses)).toEqual([2]);
   });
 
   it('deux poisons : deux enchants, chacun d’une dose', () => {

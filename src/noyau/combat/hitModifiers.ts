@@ -36,8 +36,9 @@ import { sizeGap } from '../../engine/size';
 import { pousseeAuBouclierPayable } from './porteBouclier';
 import type { SeuilDeSauvegarde } from '../pendings';
 import { wardSaves, traitCapability } from '../../engine/traits/dispatch';
+import { attackHasKeyword } from '../../engine/ops';
 import { tablesPosees } from '../tablesPosees';
-import { canPushback } from '../../engine/qualities/dispatch';
+import { canPushback, isMagicWeapon } from '../../engine/qualities/dispatch';
 import { COND, isOutOfAction, loseWounds, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
 import type { Applique } from '../../engine/faits';
 import { bonus, effectiveChar } from '../../engine/characteristics';
@@ -122,6 +123,8 @@ export function seuilsDeSauvegarde(
   target: Combatant,
   attaque: TypeDAttaque,
   scene: Scene | null,
+  coupMagique: boolean,
+  cat: Catalogue,
 ): { thr: number; trait: TraitList[number]; dome: boolean }[] {
   const octroyes = attaque === 'melee' ? [] : domeWardTraits(combatants, attacker, target, scene);
   // CHOIX D'IMPLÉMENTATION non sourcé — le RAW (LDB 47 l.410) OCTROIE le Trait et reste MUET sur le
@@ -134,7 +137,7 @@ export function seuilsDeSauvegarde(
     ...(target.traits ?? []).map((t) => ({ t, dome: false })),
     ...octroyes.map((t) => ({ t, dome: true })),
   ]) {
-    const thr = wardSaves([t])[0];
+    const thr = wardSaves([t], cat, coupMagique)[0];
     if (thr == null) continue;
     const vu = meilleur.get(t.id);
     if (!vu) meilleur.set(t.id, { thr, trait: t, dome });
@@ -412,12 +415,14 @@ export const TABLES = {
       // par les modificateurs après une autre fenêtre (Déviation Critique).
       id: 'ward-saves',
       order: 10,
-      toucher: ({ etat, attacker, target, attaque, res }) => {
+      toucher: ({ etat, attacker, target, weapon, attaque, res }) => {
         if (!toucheAvecPrise(res)) return { res }; // LDB 85 l.98, l.278 : « après chaque coup reçu »
         // Sauvegarde déjà tombée : on APPLIQUE son issue. « le coup est ignoré, même s'il s'agit d'un
         // critique » (LDB 85 l.98) — la ligne du dé, elle, est écrite par la porte (`cascade.lireEnSeuil`).
         if (res.sauvegarde) return { res: res.sauvegarde.sauve ? toucheSauvee(res) : res };
-        const seuils = seuilsDeSauvegarde(etat.battle?.combatants ?? [], attacker, target, attaque, etat.scene)
+        const cat = catalogueDu(etat);
+        const coupMagique = attaque === 'magique' || isMagicWeapon(weapon, cat) || attackHasKeyword(attacker, 'magic', cat);
+        const seuils = seuilsDeSauvegarde(etat.battle?.combatants ?? [], attacker, target, attaque, etat.scene, coupMagique, cat)
           .map(({ thr, trait, dome }) => ({ indice: thr, source: { kind: 'trait' as const, id: trait.id }, dome }));
         // GRAPPE DÉPENDANTE : les seuils partent ENSEMBLE à la porte, qui n'en ouvre qu'UN à la fois — le
         // suivant n'existe que si le précédent a raté, aucun dé n'est minté d'avance.

@@ -53,6 +53,8 @@ Chaque dose au-delà de la première durcit le Test d'un cran. Les crans de Tail
 
 **Arrondi [lacune].** La table ne dit rien d'une fraction de dose (une dose contre un *Large*, trois doses contre un *Large*). Valeur `maison` (`sizes.json`, champ `maison`) : les doses comptées s'arrondissent à l'inférieur, et moins d'une dose ne force aucun Test, puisqu'une dose est ce qu'il faut pour en forcer un (`l.11`).
 
+**Sous *Very Hard* [lacune].** Chaque dose de plus aggrave la Difficulté d'un cran (`l.11`), et la table des Difficultés s'arrête à *Very Hard –3 SL* (`CRB 024 l.75`). Valeur `maison` (`sizes.json`, champ `maison`) : l'échelle continue à −1 DR par cran, jusqu'à −5 DR.
+
 **Doses sur une lame [lacune].** Le livre ne dit pas combien dure une lame enduite d'une dose de plus. Arbitrage révisable : la dose ajoutée rejoint l'enduit en place, dont la durée ne change pas.
 
 **Implémente :** [État calculé](../implemente.generated.md#5emaladiesdosage-selon-la-taille)

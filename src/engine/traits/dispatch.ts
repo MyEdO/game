@@ -222,9 +222,13 @@ export function formatWardSave(source: SourceDeSauvegarde, indice: number | stri
   return `${label} (${indice}+)`;
 }
 
-/** Sauvegardes « 1d10 ≥ Indice → coup ignoré » (Démoniaque 8+, Protection N). Liste des seuils. */
-export function wardSaves(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): number[] {
-  return (traits ?? []).filter((t) => entreeDe('traits', t.id, cat)?.capabilities?.wardSave && t.value != null).map((t) => t.value!);
+/** Les seuils des sauvegardes « 1d10 ≥ Indice → coup ignoré » de `traits` contre un coup, magique ou non.
+ *  LDB 85 l.98, l.278 ; CRB 115 l.88 */
+export function wardSaves(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus(), coupMagique = false): number[] {
+  return (traits ?? []).filter((t) => {
+    const c = entreeDe('traits', t.id, cat)?.capabilities;
+    return c?.wardSave && t.value != null && !(coupMagique && c.wardSaveUnlessKeyword === 'magic');
+  }).map((t) => t.value!);
 }
 
 // Défense du champion (LDB 85) : capacité GÉNÉRIQUE `counterOnDefenseWin` (traits ET talents), lue par

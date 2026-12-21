@@ -829,6 +829,7 @@
         },
         "capabilities": {
           "wardSave": true,
+          "wardSaveUnlessKeyword": "magic",
           "grantGroups": [
             "demon"
           ],
@@ -1146,6 +1147,17 @@
           "page": 358,
           "note": "CRB 115 l.100 ; CRB 040 l.23"
         },
+        "passive": [
+          {
+            "op": "mitigateIncoming",
+            "mode": "nullify",
+            "unlessKeyword": "magic"
+          },
+          {
+            "op": "attackKeyword",
+            "keyword": "magic"
+          }
+        ],
         "capabilities": {
           "damageImmunity": [
             "poison"

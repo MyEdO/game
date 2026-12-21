@@ -23,6 +23,7 @@ import {
   exigerLeRenduDuGeste,
   mecaniqueDe,
   metaDAura,
+  motCleDAttaqueSchema,
   passifsDe,
   porteLaCondition,
   psychParTailleSchema,
@@ -62,6 +63,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   /** LDB 85 l.239 ; LDB 85 l.170 */
   undead: z.boolean().optional(),
   wardSave: z.boolean().optional(),
+  /** Le mot-clé des coups que sa sauvegarde ne peut ignorer. CRB 115 l.88 */
+  wardSaveUnlessKeyword: motCleDAttaqueSchema.optional(),
   /** Le Type que nomme l'argument de l'instance. LDB 85 l.174 */
   damageImmunityByArg: z.boolean().optional(),
   /** Ces Types, quel que soit l'argument de l'instance. CRB 040 l.23 */
@@ -145,6 +148,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   castingKind: { label: 'Type d’incantation' },
   undead: { label: 'Mort-vivant' },
   wardSave: { label: 'Sauvegarde de protection' },
+  wardSaveUnlessKeyword: { label: 'Sauvegarde sauf contre un coup' },
   damageImmunityByArg: { label: 'Immunité au Type de l’argument' },
   damageImmunity: { label: 'Immunité aux Dégâts' },
   spellDomainImmunity: { label: 'Immunité aux domaines magiques' },

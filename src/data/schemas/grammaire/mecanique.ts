@@ -389,7 +389,7 @@ function declarerPayload<C extends FormeDePayload>(champs: C, meta: MetaDesChamp
   return new PayloadDeclare(champs, meta, affinage);
 }
 
-const motCleDAttaqueSchema = enumNomme({ magic: 'magique' });
+export const motCleDAttaqueSchema = enumNomme({ magic: 'magique' });
 
 
 /** Prose du retrait du jeu (`banish`) : LDB 85 l.98, l.199. */
