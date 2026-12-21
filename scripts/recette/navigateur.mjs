@@ -45,9 +45,9 @@ export async function lancerLeNavigateurEpingle(options = {}) {
 }
 
 /** Le navigateur épinglé d'une recette de page (`lancerLeNavigateurEpingle`), celui de sa référence d'images, sous les
- *  polices système et le rendu de texte de `polices.conf`, ceux de tout poste. */
-export const lancerSousLesPolices = () =>
-  lancerLeNavigateurEpingle({ env: { ...process.env, FONTCONFIG_FILE: fileURLToPath(new URL('./polices.conf', import.meta.url)) } })
+ *  polices système et le rendu de texte de `polices.conf`, ceux de tout poste ; `options` : celles du lancement. */
+export const lancerSousLesPolices = (options = {}) =>
+  lancerLeNavigateurEpingle({ ...options, env: { ...process.env, FONTCONFIG_FILE: fileURLToPath(new URL('./polices.conf', import.meta.url)) } })
 
 /** La page construite sous `sortie`, chargée sous l'origine `origine` dans un contexte neuf du `navigateur`, servie par
  *  l'interception de ses requêtes (`BrowserContext.route`), sans serveur ni port, à la vue `[largeur, hauteur]`, sur le
