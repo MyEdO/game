@@ -38,7 +38,7 @@ const doc = document(
   'drunkenness',
   famille,
   { gueuleDeBois: flowSchema },
-  { gueuleDeBois: { label: 'gueule de bois', hint: 'Jouée sur le porteur à la fin de son Ivresse d’alcool' } },
+  { gueuleDeBois: { label: 'Gueule de bois', hint: 'Jouée sur le porteur à la fin de son Ivresse d’alcool' } },
   {
     edit: { niche: { categories: { drunkenness: 'entries' } } },
   },

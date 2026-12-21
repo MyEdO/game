@@ -731,14 +731,13 @@ export function document<T extends string, F extends FamilleDocument, C extends 
   const chargeDeRangees: z.ZodRawShape = rangee
     ? { ...(deDeTirage ? { die: deParDiscriminant ? deDeTirageSchema.optional() : deDeTirageSchema } : {}), entries: rangeesDeCharge(z.array(rangeeChargee!), espaceDesRangees) }
     : {};
-  const republiable = nommerChamps(z.strictObject({ ...entree.shape, ...chargeDeRangees }), { ...nomsEntree, ...tableTotale(clesPosees, (k) => META_CHARGE[k]) });
   for (const k of declarees) {
-    if (!(k in republiable.shape)) {
+    if (!(k in entree.shape) && !(k in chargeDeRangees)) {
       throw new Error(`document('${type}') : « ${k} » est déclaré republiable par une variante, mais n'est pas un champ du document.`);
     }
   }
   const complet = declarees.length
-    ? marquerProduit(z.strictObject({ ...entree.shape, variants: z.array(variantOf(republiable, declarees, exigees, completes ? ['maison'] : [])).optional() }) as z.ZodObject<z.ZodRawShape>, 'document', 'variantes', champsDuDef)
+    ? marquerProduit(z.strictObject({ ...entree.shape, variants: z.array(variantOf(nommerChamps(z.strictObject({ ...entree.shape, ...chargeDeRangees }), { ...nomsEntree, ...tableTotale(rangee ? clesPosees : [], (k) => META_CHARGE[k]) }), declarees, exigees, completes ? ['maison'] : [])).optional() }) as z.ZodObject<z.ZodRawShape>, 'document', 'variantes', champsDuDef)
     : entree;
   // SCEAU : `.pipe` rend un `ZodPipe` — ni `.extend` ni `.shape` AU RUNTIME, `safeParse`/`z.infer` et le
   // refus `strict` intacts (sous zod, `.superRefine`/`.check`/`.refine`/`.brand` rendent,

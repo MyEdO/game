@@ -5,6 +5,7 @@ import { findTableEntry } from './tables';
 import type { GameOp } from './ops';
 import { poserLEtat } from './conditions';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees';
+import { datasetDe } from '../data/schemas/datasets';
 import type * as ivresse from '../data/schemas/defs/drunkenness';
 import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
@@ -30,9 +31,7 @@ const HEURES_APRES_BOIRE = 2;
 type DrunkEntry = RangeeDe<typeof ivresse>;
 
 /** Le Tableau d'Ivresse du cœur de `cat` (`drunkenness.json`, sa variante effective). */
-function tableauDIvresse(cat: Catalogue) {
-  return garanti(cat['drunkenness.json'], 'drunkenness.json', 'document drunkenness.json');
-}
+const tableauDIvresse = (cat: Catalogue) => datasetDe<typeof ivresse>(garanti(cat['drunkenness.json'], 'drunkenness.json', 'document drunkenness.json'));
 
 /** La rangée `id` du Tableau d'Ivresse au catalogue `cat`. */
 export function rangeeDIvresse(id: string, cat: Catalogue = catalogueDuProcessus()): DrunkEntry {

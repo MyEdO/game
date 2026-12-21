@@ -28,7 +28,6 @@ export const PILOTE_CASCADE_RATCHET = [
   { fichier: 'src/noyau/land-market.hors-store.test.ts', ref: 'fn:drainCascade', occurrence: 1 },
   { fichier: 'src/noyau/maladie-porte-valeur.hors-store.test.ts', ref: 'it:B2 — le HARNAIS de test et la NUIT réelle appliquent la MÊME guérison (Exténué collant compris)', occurrence: 1 },
   { fichier: 'src/noyau/miscast-step.hors-store.test.ts', ref: 'fn:joueEnRetenant', occurrence: 1 },
-  { fichier: 'src/noyau/night-bands.hors-store.test.ts', ref: 'it:deux jours de Dessoûlage → deux bandes de gueule de bois aux ids DISTINCTS', occurrence: 1 },
   { fichier: 'src/noyau/rest-flow.hors-store.test.ts', ref: 'fn:walkCascade', occurrence: 1 },
   { fichier: 'src/noyau/rest-flow.hors-store.test.ts', ref: 'fn:walkCascadeAbriFails', occurrence: 1 },
   { fichier: 'src/noyau/rest-flow.hors-store.test.ts', ref: 'fn:walkNightChain', occurrence: 1 },
