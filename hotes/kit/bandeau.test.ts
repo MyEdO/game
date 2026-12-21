@@ -38,4 +38,5 @@ it('au-delà de quatre héros, serre toutes les cases sur deux rangées, leurs p
   const page = poser(['a', 'b', 'c', 'd', 'e'].map((id) => heros(id, id, false)));
   expect(page.querySelectorAll('[data-place^="socle/case-"]')).toHaveLength(0);
   expect([...page.querySelectorAll('.cases-du-bandeau[data-defile] > .place > .case-du-heros > .buste')].map((b) => b.getAttribute('data-taille'))).toEqual(Array(5).fill('petit'));
+  expect([...page.querySelectorAll<HTMLElement>('.case-du-heros .qui')].map((q) => q.dataset.bulle), 'un nom coupé se lit au survol').toEqual(['a', 'b', 'c', 'd', 'e']);
 });

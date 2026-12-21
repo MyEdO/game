@@ -102,9 +102,9 @@ export function lireLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiRelitSesS
 }
 
 /** Ce qu'une partie neuve du jeu `jeu` annonce avant son premier geste : la sauvegarde automatique de `stockage` qu'il
- *  remplacera, `null` sans elle. */
-export const avisDeRemplacement = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes): string | null =>
-  lireLaSauvegarde(stockage, jeu, AUTO_SLOT) ? t('saveload.slot.auto.remplacee') : null;
+ *  remplacera (`texte`) et le geste qui l'accepte (`remplacer`), `null` sans elle. */
+export const avisDeRemplacement = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes) => (lireLaSauvegarde(stockage, jeu, AUTO_SLOT)
+  ? { texte: t('saveload.slot.auto.remplacee'), remplacer: t('saveload.slot.auto.remplacer') } : null);
 
 /** Vide l'emplacement `slot` du jeu `jeu` dans `stockage`. */
 export function retirerLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiSauvegarde, slot: AnySlot): void {

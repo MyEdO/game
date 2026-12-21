@@ -85,6 +85,8 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
   let accueil = true;
   // La partie ouverte a déjà pris l'emplacement automatique : une partie neuve ne le prend qu'au premier geste qui la change.
   let engagee = false;
+  // Tant qu'une partie automatique est gardée, une partie neuve attend que le joueur accepte de la remplacer.
+  let accepte = false;
   let panneau: PanneauDeLHote = null;
   let onglet = 'partie';
   let fonder = config.fondation(o.partie.etat());
@@ -111,10 +113,12 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
       const titres = z['groupe.titre'].map((e) => ({
         ...e, nom, elements: e.elements.map((x) => x.type === 'ligne' ? { ...x, texte: aide } : x),
       }));
+      const avis = engagee || accepte ? null : avisDeRemplacement(stockage, config.jeu);
       return afficher({
-        type: 'gestion', refus, avis: engagee ? null : avisDeRemplacement(stockage, config.jeu), menu, geste: geste(config.bataille), titre: t(config.onglets.bande),
-        raccourcis: bande.membres.length || etat.creation ? [] : [{ id: config.composer.id, libelle: t(config.composer.titre), refus: null }],
-        zones: { ...z, 'groupe.titre': titres },
+        type: 'gestion', refus, avis: avis?.texte, menu, geste: geste(config.bataille), titre: t(config.onglets.bande),
+        raccourcis: avis ? [{ id: 'remplacer', libelle: avis.remplacer, refus: null }, { id: 'annuler', libelle: t('verbe.annuler'), refus: null }]
+          : bande.membres.length || etat.creation ? [] : [{ id: config.composer.id, libelle: t(config.composer.titre), refus: null }],
+        zones: { ...z, 'groupe.titre': titres, ...(avis ? { 'groupe.gestes': [] } : {}) },
       });
     }
     const courante = vue();
@@ -196,7 +200,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     });
   };
   brancher((jeu) => {
-    if ('accueil' in jeu) return tenter(() => { accueil = false; }, false);
+    if ('accueil' in jeu) return tenter(() => { accueil = accepte = false; }, false);
     if ('sauvegardes' in jeu) return tenter(() => { sauvegardes = jeu.sauvegardes; }, false);
     if ('sauvegarder' in jeu) return tenter(() => {
       garder(jeu.sauvegarder);
@@ -231,6 +235,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
   ecouter({
     onglet: (id) => { onglet = id; rendre(); },
     geste: (id) => tenter(() => {
+      if (id === 'remplacer' || id === 'annuler') { accepte = id === 'remplacer'; accueil = !accepte; return; }
       if (id === config.bataille.id) return livrer();
       if (id === config.composer.id && fonder && !o.partie.etat().creation && !config.bande(o.partie.etat()).membres.length) {
         lignes.push(...config.composer.jouer(o));

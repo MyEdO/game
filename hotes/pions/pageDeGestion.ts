@@ -12,6 +12,7 @@ import type { TenueDuCompendium } from '../kit/compendium';
 import { annoncesDuService, offresDe } from '../kit/carnet';
 import { monterLeGabarit } from '../kit/gabarits';
 import { bulle, cadre, coins, esc, onglets, plaque } from '../kit/kit';
+import { defile } from '../kit/pages';
 import { lieuOuvert, type PagesDuLieu, type VoletDuLieu } from '../kit/lieuOuvert';
 import { sceau } from '../kit/marques';
 import { commerce, lieuDeCommerce, suiteDuCommerce, repriseDuMarche, type Commerce } from '../kit/commerce';
@@ -55,7 +56,7 @@ interface Consigne { objectif: string; aide: string }
 type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'repos' }
   | { type: 'accueil'; zones: Parameters<typeof monterLeGabarit<'accueil'>>[1] }
-  | { type: 'gestion'; avis?: string | null; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
+  | { type: 'gestion'; avis?: string; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
   | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; retour?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
   | { type: 'panneau'; disposition?: string; monde: MondeAMontrer | null; auLieu?: Omit<PagesDuLieu, 'volet'>; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
@@ -363,11 +364,11 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
         return poserLaVue(vue);
       }
       const compagnie = {
-        titre: v.titre, raccourci: 'Commencez avec un chef et ses hommes. Vous pourrez modifier la bande avant de partir.',
+        titre: v.titre, raccourci: v.avis ? null : 'Commencez avec un chef et ses hommes. Vous pourrez modifier la bande avant de partir.',
         aide: v.aide ?? 'Créez votre chef, puis engagez vos hommes de main dans le registre.',
       };
-      vue.innerHTML = coin + message + (v.avis ? glose({ texte: esc(v.avis), variante: 'avertissement' }) : '')
-        + monterLeGabarit('gestion', { ...v.zones, 'salon.sieges': [] }, dessins, { compagnie, geste: v.geste, raccourcis: v.raccourcis });
+      vue.innerHTML = coin + message
+        + monterLeGabarit('gestion', { ...v.zones, 'salon.sieges': [] }, dessins, { compagnie, geste: v.geste, raccourcis: v.raccourcis, avis: v.avis });
       return poserLaVue(vue);
     }
     const navigation = onglets(v.onglets.map(([id, titre]) => [id, esc(titre)]), v.onglet);
@@ -394,9 +395,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     const combatSuivant = cadre(`<div class="preparation">${formation}${aide}${bouton(v.bataille, dessins, 'appel')}</div>`,
       { fond: 'bois', ruban: 'Prochaine bataille' });
     const halte = cadre(`<div class="gestes">${v.gestes.map((g) => bouton(g, dessins, 'petite')).join('')}</div>`
-      + (z['exploration.gestes'].length ? rubrique({ texte: 'Sur place' }) + dessinerLesElements(z['exploration.gestes'], dessins) : ''),
+      + (z['exploration.gestes'].length ? rubrique({ texte: 'Sur place' }) + `<div class="gestes">${dessinerLesElements(z['exploration.gestes'], dessins)}</div>` : ''),
     { fond: 'parchemin', ruban: 'Halte' });
-    const journal = z['journal.lignes']?.length ? cadre(`<div data-zone="journal.lignes">${dessinerLesElements(z['journal.lignes'], dessins)}</div>`,
+    const journal = z['journal.lignes']?.length ? cadre(`<div data-zone="journal.lignes">${defile(dessinerLesElements(z['journal.lignes'], dessins), { classe: 'au-pied', liste: true })}</div>`,
       { ruban: t('ecran.journal'), fond: 'parchemin' }) : '';
     const plan = `<div class="compagnie">${equipe}<div class="etapes">${combatSuivant}${halte}</div></div>`;
     vue.innerHTML = coin + navigation + message + panneaux + plan + journal;

@@ -73,8 +73,8 @@ const compte = (texte: string, teinte: '' | 'or' | 'cire' | 'fer' = '') => etiqu
 const pastilleDe = (b: Bouton, variante: 'compte' | 'pastille') => etiquette({ texte: esc(b.libelle), variante, teinte: b.presse ? 'or' : b.refus !== null ? 'fer' : '', attrs: `${gesteDuBouton(b)}${b.refus === null ? '' : ` data-bulle="${esc(b.refus)}"`}` });
 /** La Caractéristique d'une Compétence, en mention : son abréviation, son aperçu. */
 const caracDe = (carac: Puce | undefined) => mention({ genre: 'caracteristique', nom: esc(carac?.libelle ?? ''), apercu: carac?.apercu });
-/** Ce qu'il reste à répartir d'une jauge, en compte. */
-const reste = (j: Jauge, teinte: 'or' | 'cire') => compte(`${esc(j.libelle)}${separateur()}${j.courant} / ${j.max}`, teinte);
+/** Ce qu'il reste à répartir d'une jauge, en compte ; rien quand rien n'est à répartir. */
+const reste = (j: Jauge, teinte: 'or' | 'cire') => (j.max ? compte(`${esc(j.libelle)}${separateur()}${j.courant} / ${j.max}`, teinte) : '');
 /** La tête d'une liste : sa rubrique à gauche, ce qui se règle à droite. */
 const teteDeListe = (gauche: string, droite: string) => `<div class="tete-l">${gauche}${droite}</div>`;
 /** Une ligne écrite : le formulaire `f` sous la rubrique `tete`, sa saisie de texte au champ du kit (`champ`), la
@@ -346,14 +346,14 @@ const GENRE_DE_LA_PART: Record<string, GenreDeChose> = { profil: 'caracteristiqu
 const noteDeLObjet = (o: Element, choisi: string) => (o.type === 'bouton' ? (o.presse ? choisi : '') : o.type === 'puce' ? esc(o.valeur ?? '') : '');
 
 /** Une case du profil (`caseDeCarac`) : l'abréviation, ce qui la porte (son origine, ses Points, son dé), sa valeur (celle
- *  de sa page, sinon la sienne), le réglage de ses Points, l'aperçu de sa valeur, sinon le sien ; `sePresse` : elle se
+ *  de sa page, sinon la sienne, « – » avant ses dés), le réglage de ses Points, l'aperçu de sa valeur, sinon le sien ; `sePresse` : elle se
  *  presse, la pressée cernée. */
 const caseDe = (e: Element, pressee: Element | undefined, d: DessinsDeLHote, sePresse = false) => {
   const els = pageDe(e)?.elements;
   const [origine, points, du] = ['origine', 'points', 'de'].map((id) => parId(els, 'puce', id));
   const porte = origine ? `<span class="pts"><span>${esc(origine.libelle)}</span></span>` : points ? `<span class="pts nb">${esc(texteDe(points))}</span>` : du ? `<span class="pts de">${desDe(texteDe(du))}</span>` : '';
   const valeur = parId(els, 'puce', 'valeur') ?? (e.type === 'puce' ? e : undefined);
-  return caseDeCarac({ abr: 'libelle' in e ? e.libelle : '', sur: porte, valeur: esc(valeur ? texteDe(valeur) : ''), sous: points ? moinsPlus('', reglageDe(valeursDe(e), d)) : '', marquee: e === pressee, apercu: valeur?.apercu ?? (e.type === 'puce' ? e.apercu : undefined), ...(sePresse ? { attrs: presse(e, e === pressee) } : {}) });
+  return caseDeCarac({ abr: 'libelle' in e ? e.libelle : '', sur: porte, valeur: esc(valeur?.valeur ?? '–'), sous: points ? moinsPlus('', reglageDe(valeursDe(e), d)) : '', marquee: e === pressee, apercu: valeur?.apercu ?? (e.type === 'puce' ? e.apercu : undefined), ...(sePresse ? { attrs: presse(e, e === pressee) } : {}) });
 };
 /** La prose d'une page du détail (`prose`), ses lignes `textes` au rôle `cle` : elle défile dans la hauteur que la page
  *  lui laisse, ses tables lues par l'hôte (`d.table`) ; `classe` : `pied`, au pied de la page. */

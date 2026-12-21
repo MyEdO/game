@@ -23,7 +23,7 @@ const CASES = 4;
 export const bandeauDuGroupe = (cases: readonly CaseDuBandeau[], { ruban: titre = '' } = {}): string => {
   const heros = cases.map((c) => `
   <div class="case-du-heros${c.choisi ? ' choisi' : ''}"${c.attrs ? ` ${c.attrs}` : ''} data-primitive="bandeauDuGroupe">${c.portrait}
-    <div class="qui">${nom({ texte: c.nom, cle: `héros ${c.nom}` })}
+    <div class="qui" data-bulle="${c.nom}">${nom({ texte: c.nom, cle: `héros ${c.nom}` })}
       <div class="l2">${sousTitre({ texte: c.sous })}${c.blessures ? `<span class="pv chiffres">${c.blessures.texte}</span>` : ''}</div>
       ${c.blessures ? jauge(c.blessures.part) : ''}${c.suite ?? ''}
     </div>

@@ -84,15 +84,12 @@ function doubleRate(etat: Partie): { libelle: string; resultat: string } | null 
   return jete ? { libelle: jete.label, resultat: String(jete.roll) } : null;
 }
 
-/** Un tirage sans seuil (une table, un dé) : qui tire et son dé à gauche, ce qu'il lit au centre ; une table au large, sous son
+/** Un tirage sans seuil : qui tire à gauche ; au large, son dé et ce qu'il lit, ou la table qu'il tire, sous son
  *  nom, son dé et ce que sa rangée fait, son porteur menacé, le double raté d'une Maladresse sous son nom. */
 function tirage(etat: Partie, e: Jet, table: boolean, dits: readonly string[]): Element[] {
   const lu = e.verdict ? capitale(e.verdict) : null;
   const porteur = (elements: Element[]) => entite(`heros/${e.combattant ?? e.id}`, e.qui ?? e.libelle, [...(e.combattant ? visage(etat, e.combattant) : []), ...elements], table ? 'alerte' : 'neutre');
-  if (!table) {
-    const dit = lu ?? e.resultat;
-    return [porteur([ligne('motif', e.libelle), puce('tirage', e.libelle, e.resultat)]), ...(dit ? [ligne('verdict', dit)] : [])];
-  }
+  if (!table) return [porteur([ligne('motif', e.libelle)]), entite('tirage', e.libelle, [puce('de', e.libelle, e.resultat), ...(lu && lu !== e.resultat ? [ligne('lu', lu)] : []), ...dits.map((dit, k) => ligne(`dit/${k}`, dit))])];
   const rate = doubleRate(etat);
   const cause = rate ? [ligne('motif', t('ecran.maladresse.cause', { jet: rate.resultat }))] : [];
   const issue = rate ? [ligne('issue/table', e.libelle, 'alerte')] : [];
@@ -170,10 +167,7 @@ function jets(etat: Partie, p: Projection, corps: readonly Element[]): Element[]
   if (premier.cible === null && !masque(premier)) {
     const faits = consequences(etat, p);
     const table = ligneDe(premier)?.genre === 'table';
-    return [
-      ...tirage(etat, premier, table, [...textes(annonces), ...textes(issues), ...(table ? faits.map((f) => [f.libelle, f.valeur].filter(Boolean).join(' ')) : [])]),
-      ...(table ? [] : [...annonces, ...issues].map((e, k) => ({ ...e, id: `consigne/${k}` }))),
-    ];
+    return tirage(etat, premier, table, [...textes(annonces), ...textes(issues), ...(table ? faits.map((f) => [f.libelle, f.valeur].filter(Boolean).join(' ')) : [])]);
   }
   const enjeux = premier.poste?.enjeux ?? [];
   const tombe = premier.resultat !== null && !masque(premier);
