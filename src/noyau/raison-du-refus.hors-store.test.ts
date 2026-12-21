@@ -3,29 +3,52 @@
  * `refus` et rédigée par la table unique `humanizeRefus`. LDB 09 l.30 ; #6719
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
-import { entreeDeRefus } from '../engine/journal';
+import { entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
 import { humanizeRefus } from './codex/humanize';
 import { redigerLEntree } from '../hote/journal';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
-import { fixtureText } from '../i18n/fixtureText';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { runCascadeImmediate, startCascade } from './cascade';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { bandStep, monoStep, rollStep } from './rollSeam';
 import { combatStakeRef } from '../data';
-import type { Combatant } from '../engine/types';
+import { CHAR_LABELS, type Combatant } from '../engine/types';
+import { applyEffects } from './combatEffects';
+import { amorcerLaBataille } from './massBattleFlow';
+import { startGroundPursuit } from './pursuitFlow';
+import { poser as poserLeCombat } from './combatDeTest.testkit';
+import { emptyScene } from './monde/scene';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { premierOffert } from '../data/schemas/catalogue/semences';
+import { refusDeLInterlude } from './interludeFlow';
+import { refusDuReposClos } from './restFlow';
+import { refusDeQuitterLaScene } from './entreeEnScene';
+import { refusDeLaDesignation } from './campagne';
+import { refusDuMarchand } from './merchantFlow';
+import { initialNet, type Jeu } from './etat';
+import { refusComposition, refusDeLancer, refusDeMettreEnReserve } from './partyFlow';
+import { refusDuBudget } from './creation/engagement';
+import { refusDeDecisionDeGroupe } from './netOwnership';
+import { nomDuSiege, refusDAttribuerLeHeros, refusDuSiegeMJ } from './sieges';
+import { ACTION_GATES, refusDeFocalisation } from './actionRegistry';
+import { focusWindLabel, isArcaneSpell } from '../engine/magic';
+import { garanti } from '../lib/garanti';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const INCONSCIENT = { conditions: [{ id: 'inconscient', value: 1 }] } satisfies Partial<Combatant>;
-const CALFATAGE = fixtureText('Calfatage d’urgence');
+/** Une action authorée de la donnée, nommée comme `engine/activities.ts` nomme la sienne (`dataLabel(def.label)`). */
+const ACTION_AUTHOREE = { label: 'Calfatage d’urgence' };
+const CALFATAGE = dataLabel(ACTION_AUTHOREE.label);
+const [HILDA, DAGUE, MULE, CHARRETTE] = [{ label: 'Hilda' }, { label: 'Dague' }, { label: 'Mule' }, { label: 'Charrette' }].map((e) => dataLabel(e.label));
 
 describe('le moteur rend la raison, la table la rédige', () => {
   it('`refusNePeutTenter` et `refusPersonneNePeutTenter` rendent la raison `nonTentable`, sans texte', () => {
@@ -41,9 +64,90 @@ describe('le moteur rend la raison, la table la rédige', () => {
     expect(humanizeRefus(refusPersonneNePeutTenter({ action: CALFATAGE }))).toBe('Personne dans le groupe ne peut tenter « Calfatage d’urgence ».');
   });
 
+  it('la table rédige les refus des gestes de l’objet et du bien : chaque nom à sa place, le geste choisit la clé de « pas avec le groupe »', () => {
+    const [qui, objet, porteur, destinataire] = [HILDA, DAGUE, MULE, CHARRETTE];
+    expect([
+      humanizeRefus({ motif: 'poserConjure', objet }),
+      humanizeRefus({ motif: 'stowTooBig', qui, objet }),
+      humanizeRefus({ motif: 'giveSelf', porteur, objet }),
+      humanizeRefus({ motif: 'poserHorsDuGroupe', porteur, objet }),
+      humanizeRefus({ motif: 'giveNotColocated', porteur, destinataire, objet }),
+      humanizeRefus({ motif: 'ailleurs', chose: porteur }),
+      humanizeRefus({ motif: 'pasAvecLeGroupe' }),
+      humanizeRefus({ motif: 'pasAvecLeGroupe', geste: 'embarquer' }),
+      humanizeRefus({ motif: 'embarquementNature', enfant: 'engin', hote: 'navire' }),
+      humanizeRefus({ motif: 'embarquementCapacite', used: 320, capacity: 300 }),
+    ]).toEqual([
+      t('pf.poserConjure', { item: objet }),
+      t('pf.stowTooBig', { name: qui, item: objet }),
+      t('pf.giveSelf', { from: porteur, item: objet }),
+      t('pf.poserHorsDuGroupe', { from: porteur, item: objet }),
+      t('pf.giveNotColocated', { from: porteur, to: destinataire, item: objet }),
+      t('pos.ailleurs', { chose: porteur }),
+      t('pos.pasAvecLeGroupe'),
+      t('pos.embarquerPasAvecLeGroupe'),
+      t('pos.embarkNatureRefused', { childNature: 'engin', hostNature: 'navire' }),
+      t('pos.embarkCapacityRefused', { used: 320, capacity: 300 }),
+    ]);
+  });
+
+  it('la table rédige les refus de la dépense de PX : cibles d’avancement, nombres, enveloppes, composants', () => {
+    const cat = banc.getState().catalogue;
+    const [qui, objet] = [HILDA, DAGUE];
+    const [savoir, lireEcrire, drain] = [refLabel('skills', { id: 'savoir' }, undefined, cat), refLabel('talents', { id: 'lire-ecrire' }, undefined, cat), refLabel('spells', { id: 'drain' }, undefined, cat)];
+    const competence = { id: 'savoir' };
+    expect([
+      humanizeRefus({ motif: 'figee' }),
+      humanizeRefus({ motif: 'texte', max: 200 }),
+      humanizeRefus({ motif: 'unknownSlot', qui }),
+      humanizeRefus({ motif: 'pxInsuffisantsDuHeros', qui, cout: 25 }),
+      humanizeRefus({ motif: 'charNeedsMentor', qui, quoi: { kind: 'caracteristique', char: 'capacite-de-combat' } }),
+      humanizeRefus({ motif: 'advancedSkillOutOfCareer', qui, competence }),
+      humanizeRefus({ motif: 'skillNotAcquirable', qui, competence }),
+      humanizeRefus({ motif: 'talentOutOfCareer', qui, talent: { id: 'lire-ecrire' } }),
+      humanizeRefus({ motif: 'progressionRefusee', qui, quoi: { talent: { id: 'lire-ecrire' } }, raison: { motif: 'talentMax' } }),
+      humanizeRefus({ motif: 'progressionRefusee', qui, quoi: { kind: 'competence', competence }, raison: { motif: 'pxInsuffisantsDuHeros', qui, cout: 10 } }),
+      humanizeRefus({ motif: 'careerRefused', qui, raison: { motif: 'talentMax' } }),
+      humanizeRefus({ motif: 'designateRefused', qui, raison: { motif: 'alreadyDesignated' } }),
+      humanizeRefus({ motif: 'sortAbsent', id: 'drain-inexistant' }),
+      humanizeRefus({ motif: 'spellUnknown', qui, sort: { id: 'drain' } }),
+      humanizeRefus({ motif: 'componentArcaneOnly', sort: { id: 'drain' } }),
+      humanizeRefus({ motif: 'componentNotAComponent', objet }),
+      humanizeRefus({ motif: 'componentAlreadyBound', objet, sort: { id: 'drain' } }),
+    ]).toEqual([
+      t('pf.destinee.figee'),
+      t('pf.destinee.texte', { max: 200 }),
+      t('pf.unknownSlot', { name: qui }),
+      t('pf.notEnoughXp', { name: qui, cost: 25 }),
+      t('pf.charNeedsMentor', { name: qui, what: CHAR_LABELS['capacite-de-combat'] }),
+      t('pf.advancedSkillOutOfCareer', { name: qui, what: savoir }),
+      t('pf.skillNotAcquirable', { name: qui, what: savoir }),
+      t('pf.talentOutOfCareer', { name: qui, label: lireEcrire }),
+      t('pf.refused', { name: qui, what: lireEcrire, reason: t('adv.talentMax') }),
+      t('pf.refused', { name: qui, what: savoir, reason: t('pf.notEnoughXp', { name: qui, cost: 10 }) }),
+      t('pf.careerRefused', { name: qui, reason: t('adv.talentMax') }),
+      t('pf.designateRefused', { name: qui, reason: humanizeRefus({ motif: 'alreadyDesignated' }) }),
+      t('pf.spellNotFound', { id: 'drain-inexistant' }),
+      t('pf.spellUnknown', { name: qui, spell: drain }),
+      t('pf.componentArcaneOnly', { spell: drain }),
+      t('pf.componentNotAComponent', { item: objet }),
+      t('pf.componentAlreadyBound', { item: objet, spell: drain }),
+    ]);
+  });
+
   it('le grappin retenu rédige sa raison de pose par la même table', () => {
-    const fait = { genre: 'retenue', coque: fixtureText('L’Aigle'), refus: 'echouage' } as const;
+    const fait = { genre: 'retenue', coque: nomDe(combattantDeTest({ id: 'aigle', label: 'L’Aigle' })), refus: 'echouage' } as const;
     expect(redigerLEntree({ sorte: 'grappin', fait })).toBe('L’Aigle reste en place au bout de ses lignes de grappin : L’Aigle ne passe pas : sa coque s’échouerait.');
+  });
+});
+
+describe('un champ de nom de la raison ne tient que le nom frappé par un minteur (`NomDeDonnee`, #6853)', () => {
+  it('une phrase composée par `t()` ne compile ni dans `qui` ni dans `texte`', () => {
+    // @ts-expect-error — une phrase composée n'est pas un nom de donnée
+    const r1: RaisonDuRefus = { motif: 'sansMise', qui: t('pf.refused', { name: 'X', what: 'Y', reason: 'Z' }) };
+    // @ts-expect-error — une phrase composée n'est pas un nom de donnée
+    const r2: RaisonDuRefus = { motif: 'accesReserve', texte: t('tour.refus.mainTenue') };
+    expect([r1.motif, r2.motif]).toEqual(['sansMise', 'accesReserve']);
   });
 });
 
@@ -84,5 +188,213 @@ describe('la cascade sans fenêtre trace le refus d’une ligne non tentable en 
     startCascade(banc.getState, banc.setState, { title: 'X', purpose: 'test', steps: [step] });
     banc.getState().jetValider('cascade');
     expect(journalApres(avant)).toEqual([entreeDeRefus(refus)]);
+  });
+});
+
+describe('un Effet ou un flux refusé écrit au journal sa raison typée, jamais une chaîne', () => {
+  const MIRA = combattantDeTest({ id: 'mira', label: 'Mira', kind: 'heros' });
+  const poserLeGroupe = () =>
+    banc.setState({ party: [MIRA], journal: [], battle: null, scene: emptyScene('vide', 6, 6, banc.getState().catalogue), pendingCascade: null });
+
+  it('`learnSpell` sur un héros absent du groupe : `herosInconnu`', () => {
+    poserLeGroupe();
+    const sort = premierOffert(collectionDuCatalogue('spells', banc.getState().catalogue), 'sort de l’apprentissage');
+    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: sort }, heroId: 'absent' }]);
+    expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'herosInconnu', id: 'absent' })]);
+  });
+
+  it('`castSpell` d’un lanceur absent : `lanceurAbsent`', () => {
+    poserLeGroupe();
+    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: 'absent', sort: { id: 'sort-absent' }, mode: 'jet' }]);
+    expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'lanceurAbsent', id: 'absent' })]);
+  });
+
+  it('`medicalAid` d’un médecin absent de la scène : `medecinAbsent`', () => {
+    poserLeGroupe();
+    applyEffects(banc.getState, banc.setState, [{ type: 'medicalAid', acts: [{ act: 'blessures' }], entityId: { id: 'absent' } }]);
+    expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'medecinAbsent', id: 'absent' })]);
+  });
+
+  it('bataille de masse amorcée en plein combat tactique : `enCombat` de l’effet `startMassBattle`', () => {
+    poserLeCombat(banc, [MIRA], MIRA.id);
+    banc.setState({ journal: [] });
+    amorcerLaBataille(banc.getState, banc.setState, { puissanceAlliee: 50, puissanceEnnemie: 50 });
+    expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'enCombat', effet: 'startMassBattle' })]);
+  });
+
+  it('interlude en plein combat : `enCombat` de l’effet `interlude`, seul refus que l’ouverture dit au journal', () => {
+    banc.recomposer(catalogueDuBanc({ 'interlude-actif': true }));
+    poserLeCombat(banc, [MIRA], MIRA.id);
+    banc.setState({ journal: [] });
+    applyEffects(banc.getState, banc.setState, [{ type: 'interlude', weeks: 1 }]);
+    expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'enCombat', effet: 'interlude' })]);
+
+    banc.recomposer(catalogueDuBanc({ 'interlude-actif': false }));
+    poserLeGroupe();
+    applyEffects(banc.getState, banc.setState, [{ type: 'interlude', weeks: 1 }]);
+    expect([banc.getState().journal, banc.getState().interlude]).toEqual([[], null]);
+  });
+
+  it('poursuite sans adversaire : `poursuiteSansParticipant`', () => {
+    poserLeGroupe();
+    startGroundPursuit(banc.getState, banc.setState, { foes: [], distance: 3, skill: 'athletisme' });
+    expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'poursuiteSansParticipant' })]);
+  });
+});
+
+describe('le verdict d’ouverture d’un Effet rend sa raison typée', () => {
+  const MORT = combattantDeTest({ id: 'mort', label: 'Otto', kind: 'heros', dead: true });
+  const etat = () => banc.getState();
+
+  it('`refusDeLInterlude` : règle éteinte, combat, interlude ouvert, aucun héros vivant', () => {
+    banc.recomposer(catalogueDuBanc({ 'interlude-actif': false }));
+    expect(refusDeLInterlude(etat())).toEqual({ motif: 'regleEteinte', regle: { id: 'interlude-actif' } });
+    banc.recomposer(catalogueDuBanc({ 'interlude-actif': true }));
+    expect([
+      refusDeLInterlude({ ...etat(), battle: {} as Jeu['battle'] }),
+      refusDeLInterlude({ ...etat(), interlude: {} as Jeu['interlude'] }),
+      refusDeLInterlude({ ...etat(), party: [MORT] }),
+    ]).toEqual([{ motif: 'enCombat', effet: 'interlude' }, { motif: 'interludeDejaOuvert' }, { motif: 'sansHerosVivant' }]);
+  });
+
+  it('`refusDuReposClos` : combat, nuit à régler', () => {
+    expect([
+      refusDuReposClos({ battle: {} as Jeu['battle'], pendingRest: null }),
+      refusDuReposClos({ battle: null, pendingRest: {} as Jeu['pendingRest'] }),
+      refusDuReposClos({ battle: null, pendingRest: null }),
+    ]).toEqual([{ motif: 'enCombat', effet: 'rest' }, { motif: 'nuitARegler' }, null]);
+  });
+
+  it('`refusDeQuitterLaScene`, `refusDeLaDesignation`, `refusDuMarchand` : scène, héros vivant, marchand', () => {
+    banc.setState({ scene: emptyScene('vide', 6, 6, etat().catalogue) });
+    expect([
+      refusDeQuitterLaScene('nulle-part'),
+      refusDeLaDesignation({ party: [MORT] }),
+      refusDuMarchand(etat(), 'absent'),
+    ]).toEqual([{ motif: 'sceneInconnue', id: 'nulle-part' }, { motif: 'sansHerosVivant' }, { motif: 'marchandAbsent', id: 'absent' }]);
+  });
+});
+
+describe('la composition du groupe, la table et l’engagement rendent leur raison typée', () => {
+  const etat = () => banc.getState();
+  const HEROS = combattantDeTest({ id: 'hilda', label: 'Hilda', kind: 'heros' });
+
+  it('`refusDeLancer` : invité, groupe vide ; `refusComposition` : combat ; `refusDeMettreEnReserve` : héros hors du groupe', () => {
+    expect([
+      refusDeLancer({ ...etat(), net: { ...initialNet(), mode: 'invite' } }),
+      refusDeLancer({ ...etat(), party: [] }),
+      refusComposition({ battle: {} as Jeu['battle'] }),
+      refusDeMettreEnReserve({ ...etat(), party: [HEROS], tientUneReserve: true }, 'absent'),
+    ]).toEqual([{ motif: 'waiting' }, { motif: 'empty' }, { motif: 'partyInCombat' }, { motif: 'herosInconnu', id: 'absent' }]);
+  });
+
+  it('`refusDeDecisionDeGroupe` nomme le siège qui décide ; `refusDAttribuerLeHeros`, `refusDuSiegeMJ` : héros absent, siège hors de la table', () => {
+    const net = { ...initialNet(), mode: 'hote' as const, seatNames: { 0: 'Hôte', 1: 'Invité' }, slots: [0, 0, 0, 1] };
+    banc.setState({ net });
+    expect([
+      refusDeDecisionDeGroupe({ ...etat(), net: { ...net, mySeat: 1 } }),
+      refusAttribution(net),
+      refusDuSiegeMJ(net, 7),
+    ]).toEqual([{ motif: 'siege', siege: nomDuSiege(net, 0) }, { motif: 'herosAbsentDuGroupe' }, { motif: 'siegeHorsDeLaTable' }]);
+  });
+
+  it('`refusDuBudget` : un budget non entier ou négatif', () => {
+    const argent = { gold: 0, silver: -1, brass: 0 };
+    expect(refusDuBudget({ px: 1.5, argent })).toEqual({ motif: 'budgetInvalide', px: 1.5, argent });
+  });
+
+  it('la table rédige les raisons de la composition, de la table et de l’engagement, chaque nom à sa place', () => {
+    const cat = etat().catalogue;
+    expect([
+      humanizeRefus({ motif: 'partyFull', max: 4 }),
+      humanizeRefus({ motif: 'partyDuplicate', qui: HILDA }),
+      humanizeRefus({ motif: 'prosthesisTrained', qui: HILDA, objet: DAGUE }),
+      humanizeRefus({ motif: 'tenueParLIA', compagnie: MULE }),
+      humanizeRefus({ motif: 'siege', siege: CHARRETTE }),
+      humanizeRefus({ motif: 'creationDejaOuverte', siege: CHARRETTE }),
+      humanizeRefus({ motif: 'budgetInvalide', px: 1.5, argent: { gold: 2, silver: 3, brass: 4 } }),
+      humanizeRefus({ motif: 'editionHorsCoeur', edition: '5e', coeur: '4e' }),
+      humanizeRefus({ motif: 'niveauHorsCarriere', carriere: { id: 'chasseur' }, niveau: 9 }, cat),
+      humanizeRefus({ motif: 'repartitionDesPoints', raison: { motif: 'partyInCombat' } }),
+      humanizeRefus({ motif: 'ficheInconnue', id: 'gobelin' }),
+    ]).toEqual([
+      t('pf.partyFull', { max: 4 }),
+      t('pf.partyDuplicate', { name: HILDA }),
+      t('pf.prosthesisTrained', { name: HILDA, item: DAGUE }),
+      t('compagnie.tenueParLIA', { compagnie: MULE }),
+      t('groupe.refus.siege', { siege: CHARRETTE }),
+      t('creation.refus.ouverte', { siege: CHARRETTE }),
+      t('party.budgetInvalide', { px: 1.5, or: 2, argent: 3, cuivre: 4 }),
+      t('party.editionHorsCoeur', { edition: '5e', coeur: '4e' }),
+      t('parcours.refus.niveau', { carriere: careerLabelFor({ career: 'chasseur' }, cat), niveau: 9 }),
+      t('crea.repartitionDesPoints', { raison: t('pf.partyInCombat') }),
+      t('party.ficheInconnue', { id: 'gobelin' }),
+    ]);
+  });
+});
+
+const refusAttribution = (net: Jeu['net']) => refusDAttribuerLeHeros(net, [], 'absent', 0);
+
+describe('les verdicts d’offre du registre rendent leur raison typée', () => {
+  const LANCEUR = { id: 'mage', label: 'Hilda', kind: 'heros' as const };
+  const FOCALISATION = { id: 'focalisation', advances: 10, characteristic: 'force-mentale' as const };
+
+  it('`refusDeFocalisation` : sort non focalisable, Focalisation non maîtrisée, Focalisation bloquée, sinon rien', () => {
+    const cat = banc.getState().catalogue;
+    const sorts = collectionDuCatalogue('spells', cat);
+    const mineur = garanti(sorts.find((s) => !isArcaneSpell(s)), 'mineur', 'sort hors Arcane');
+    const commun = garanti(sorts.find((s) => isArcaneSpell(s) && !focusWindLabel(s, cat)), 'commun', 'sort d’Arcane commun');
+    const profane = combattantDeTest(LANCEUR);
+    const mage = combattantDeTest({ ...LANCEUR, skills: [FOCALISATION] });
+    const vue = { label: 'Vue assombrie', skill: 'focalisation', blocked: true, roundsLeft: 3 };
+    const aveugle = combattantDeTest({ ...LANCEUR, skills: [FOCALISATION], castPenalties: [vue] });
+    expect([
+      refusDeFocalisation(mage, mineur, cat),
+      refusDeFocalisation(profane, commun, cat),
+      refusDeFocalisation(aveugle, commun, cat),
+      refusDeFocalisation(mage, commun, cat),
+    ]).toEqual([
+      { motif: 'spellNotFocusable' },
+      { motif: 'noFocusSkill', qui: nomDe(profane), sort: { id: commun.id } },
+      { motif: 'focusBlocked', par: dataLabel(vue.label) },
+      null,
+    ]);
+  });
+
+  it('la gate `navire-action` dit l’Action déjà dépensée', () => {
+    const navire = combattantDeTest({ id: 'navire', label: 'Charrette' });
+    poserLeCombat(banc, [navire], navire.id);
+    const battle = { ...banc.getState().battle!, acted: true };
+    expect(ACTION_GATES['navire-action']({ active: navire, battle, scene: null, gameTime: 0 }))
+      .toEqual({ ok: false, reason: humanizeRefus({ motif: 'actionSpent' }) });
+  });
+
+  it('la table rédige les raisons du registre, la clé de Focalisation choisie par le Vent du sort', () => {
+    const cat = banc.getState().catalogue;
+    const sorts = collectionDuCatalogue('spells', cat).filter((s) => isArcaneSpell(s));
+    const venteux = garanti(sorts.find((s) => focusWindLabel(s, cat)), 'venteux', 'sort d’Arcane à Vent');
+    const commun = garanti(sorts.find((s) => !focusWindLabel(s, cat)), 'commun', 'sort d’Arcane commun');
+    const action = garanti(collectionDuCatalogue('actions', cat)[0], 'action', 'action');
+    expect([
+      humanizeRefus({ motif: 'noFocusSkill', qui: HILDA, sort: { id: venteux.id } }, cat),
+      humanizeRefus({ motif: 'noFocusSkill', qui: HILDA, sort: { id: commun.id } }, cat),
+      humanizeRefus({ motif: 'focusBlocked', par: DAGUE }),
+      humanizeRefus({ motif: 'reserveDUnAutreVent', vent: MULE }),
+      humanizeRefus({ motif: 'offreAbsente', action: { id: action.id } }, cat),
+      humanizeRefus({ motif: 'actionSpent' }),
+      humanizeRefus({ motif: 'mouvementEpuise', qui: HILDA }),
+      humanizeRefus({ motif: 'mouvementEntrelace', qui: HILDA }),
+      humanizeRefus({ motif: 'noTrample' }),
+    ]).toEqual([
+      t('agate.noFocusSkillWind', { name: HILDA, wind: focusWindLabel(venteux, cat)! }),
+      t('agate.noFocusSkill', { name: HILDA }),
+      t('agate.focusBlocked', { reason: DAGUE }),
+      t('agate.reserveDUnAutreVent', { wind: MULE }),
+      t('jouerAction.refus.offreAbsente', { action: action.label }),
+      t('agate.actionSpent'),
+      t('geste.refus.mouvementEpuise', { name: HILDA }),
+      t('geste.refus.mouvementEntrelace', { name: HILDA }),
+      t('agate.noTrample'),
+    ]);
   });
 });

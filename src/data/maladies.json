@@ -79,7 +79,64 @@
       "book": "livre-de-base",
       "page": 186,
       "note": "Maladies communes, LDB 20 — section continue p.186-188, pas de folio Marker par entrée dans l'extraction."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "festering-wound",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "76e60932bd0e9d49"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 180,
+          "note": "CRB 039 l.59-69, l.173"
+        },
+        "contractDifficulty": "accessible",
+        "aggravationInfection": {
+          "id": "infection-du-sang"
+        },
+        "testDeContraction": null,
+        "incubation": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          },
+          "unit": "days"
+        },
+        "duration": "jusquAuTraitement",
+        "symptoms": [
+          {
+            "symptomId": "fievre"
+          },
+          {
+            "symptomId": "malaise"
+          }
+        ],
+        "apresGuerison": null,
+        "infectionPassive": null,
+        "contaminatesWaterBarrel": null,
+        "dailyTest": null,
+        "mutation": null,
+        "dureeAuFrais": null,
+        "reExposition": null,
+        "neToucheQue": null,
+        "suite": null,
+        "endTestDifficulty": null
+      }
+    ]
   },
   {
     "id": "infection-du-sang",
@@ -117,7 +174,72 @@
       "book": "livre-de-base",
       "page": 186,
       "note": "Maladies communes, LDB 20 — section continue p.186-188, pas de folio Marker par entrée dans l'extraction."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "blood-rot",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3e0191b437929f4f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 179,
+          "note": "CRB 039 l.37-47, l.147"
+        },
+        "contractDifficulty": "tresFacile",
+        "aggravationInfection": null,
+        "testDeContraction": null,
+        "incubation": {
+          "dice": {
+            "n": 0,
+            "sides": 0
+          },
+          "unit": "hours"
+        },
+        "duration": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          },
+          "unit": "days"
+        },
+        "symptoms": [
+          {
+            "symptomId": "toxine"
+          },
+          {
+            "symptomId": "fievre"
+          },
+          {
+            "symptomId": "malaise"
+          }
+        ],
+        "apresGuerison": null,
+        "infectionPassive": null,
+        "contaminatesWaterBarrel": null,
+        "dailyTest": null,
+        "mutation": null,
+        "dureeAuFrais": null,
+        "reExposition": null,
+        "neToucheQue": null,
+        "suite": null,
+        "endTestDifficulty": null,
+        "maison": "CRB 039 l.37-47 : le CRB ne donne pas de Test de contraction ; difficulté maison reprise du LDB 20 (Très facile), révisable."
+      }
+    ]
   },
   {
     "id": "courante-galopante",
@@ -159,7 +281,71 @@
       "book": "livre-de-base",
       "page": 186,
       "note": "Maladies communes, LDB 20 — section continue p.186-188, pas de folio Marker par entrée dans l'extraction."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "galloping-trots",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "9b2d6137b38b2932"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 180,
+          "note": "CRB 039 l.71-79"
+        },
+        "contractDifficulty": "facile",
+        "aggravationInfection": null,
+        "testDeContraction": null,
+        "incubation": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          },
+          "unit": "hours"
+        },
+        "duration": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          },
+          "unit": "days"
+        },
+        "symptoms": [
+          {
+            "symptomId": "intoxication"
+          },
+          {
+            "symptomId": "malaise"
+          },
+          {
+            "symptomId": "nausee"
+          }
+        ],
+        "apresGuerison": null,
+        "infectionPassive": null,
+        "contaminatesWaterBarrel": true,
+        "dailyTest": null,
+        "mutation": null,
+        "dureeAuFrais": null,
+        "reExposition": null,
+        "neToucheQue": null,
+        "suite": null,
+        "endTestDifficulty": null
+      }
+    ]
   },
   {
     "id": "fievre-du-rongeur",
@@ -208,7 +394,73 @@
       "book": "livre-de-base",
       "page": 186,
       "note": "Maladies communes, LDB 20 — section continue p.186-188, pas de folio Marker par entrée dans l'extraction."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "ratte-fever",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "018ace9fa8293768"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 180,
+          "note": "CRB 039 l.107-117"
+        },
+        "contractDifficulty": "accessible",
+        "aggravationInfection": null,
+        "testDeContraction": null,
+        "incubation": {
+          "dice": {
+            "n": 3,
+            "sides": 10,
+            "plus": 5
+          },
+          "unit": "days"
+        },
+        "duration": {
+          "dice": {
+            "n": 3,
+            "sides": 10,
+            "plus": 10
+          },
+          "unit": "days"
+        },
+        "symptoms": [
+          {
+            "symptomId": "fievre"
+          },
+          {
+            "symptomId": "malaise"
+          },
+          {
+            "symptomId": "demangeaisons"
+          }
+        ],
+        "apresGuerison": null,
+        "infectionPassive": null,
+        "contaminatesWaterBarrel": null,
+        "dailyTest": null,
+        "mutation": null,
+        "dureeAuFrais": null,
+        "reExposition": null,
+        "neToucheQue": null,
+        "suite": null,
+        "endTestDifficulty": null
+      }
+    ]
   },
   {
     "id": "flux-sanglant",
@@ -257,7 +509,71 @@
       "book": "livre-de-base",
       "page": 187,
       "note": "Maladies communes, LDB 20 — section continue p.186-188, pas de folio Marker par entrée dans l'extraction."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "bloody-flux",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "04627984eb35d635"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 180,
+          "note": "CRB 039 l.49-57"
+        },
+        "contractDifficulty": "facile",
+        "aggravationInfection": null,
+        "testDeContraction": null,
+        "incubation": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          },
+          "unit": "hours"
+        },
+        "duration": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          },
+          "unit": "days"
+        },
+        "symptoms": [
+          {
+            "symptomId": "fievre"
+          },
+          {
+            "symptomId": "intoxication"
+          },
+          {
+            "symptomId": "malaise"
+          }
+        ],
+        "apresGuerison": null,
+        "infectionPassive": null,
+        "contaminatesWaterBarrel": true,
+        "dailyTest": null,
+        "mutation": null,
+        "dureeAuFrais": null,
+        "reExposition": null,
+        "neToucheQue": null,
+        "suite": null,
+        "endTestDifficulty": null
+      }
+    ]
   },
   {
     "id": "peste-noire",
@@ -302,7 +618,71 @@
       "book": "livre-de-base",
       "page": 187,
       "note": "Maladies communes, LDB 20 — section continue p.186-188, pas de folio Marker par entrée dans l'extraction."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "black-plague",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "9707253c8b4a7c1f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 179,
+          "note": "CRB 039 l.23-35, l.147"
+        },
+        "contractDifficulty": "accessible",
+        "aggravationInfection": null,
+        "testDeContraction": null,
+        "incubation": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          },
+          "unit": "hours"
+        },
+        "duration": {
+          "dice": {
+            "n": 3,
+            "sides": 10
+          },
+          "unit": "days"
+        },
+        "symptoms": [
+          {
+            "symptomId": "toxine"
+          },
+          {
+            "symptomId": "bubons"
+          },
+          {
+            "symptomId": "fievre"
+          }
+        ],
+        "apresGuerison": "testQuotidienAvecAvantage",
+        "infectionPassive": null,
+        "contaminatesWaterBarrel": true,
+        "dailyTest": null,
+        "mutation": null,
+        "dureeAuFrais": null,
+        "reExposition": null,
+        "neToucheQue": null,
+        "suite": null,
+        "endTestDifficulty": null
+      }
+    ]
   },
   {
     "id": "verole-du-tanneur",
@@ -337,7 +717,68 @@
       "book": "livre-de-base",
       "page": 187,
       "note": "Maladies communes, LDB 20 — section continue p.186-188, pas de folio Marker par entrée dans l'extraction."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "packer-s-pox",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d7c143398e9d0584"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 180,
+          "note": "CRB 039 l.95-105"
+        },
+        "contractDifficulty": "facile",
+        "aggravationInfection": null,
+        "testDeContraction": null,
+        "incubation": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          },
+          "unit": "days"
+        },
+        "duration": {
+          "dice": {
+            "n": 5,
+            "sides": 10
+          },
+          "unit": "days"
+        },
+        "symptoms": [
+          {
+            "symptomId": "demangeaisons"
+          },
+          {
+            "symptomId": "blesse"
+          }
+        ],
+        "apresGuerison": null,
+        "infectionPassive": null,
+        "contaminatesWaterBarrel": null,
+        "dailyTest": null,
+        "mutation": null,
+        "dureeAuFrais": null,
+        "reExposition": null,
+        "neToucheQue": null,
+        "suite": null,
+        "endTestDifficulty": null
+      }
+    ]
   },
   {
     "id": "verole-urticante",
@@ -369,19 +810,308 @@
         "symptomId": "touxEternuements"
       }
     ],
-    "immuneAfterCure": true,
+    "apresGuerison": "immunite",
     "source": {
       "book": "livre-de-base",
       "page": 187,
       "note": "Maladies communes, LDB 20 — section continue p.186-188, pas de folio Marker par entrée dans l'extraction."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "itching-pox",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "34f034541a1369d9"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 180,
+          "note": "CRB 039 l.81-93"
+        },
+        "contractDifficulty": "accessible",
+        "aggravationInfection": null,
+        "testDeContraction": null,
+        "incubation": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          },
+          "unit": "days"
+        },
+        "duration": {
+          "dice": {
+            "n": 1,
+            "sides": 10,
+            "plus": 7
+          },
+          "unit": "days"
+        },
+        "symptoms": [
+          {
+            "symptomId": "demangeaisons"
+          }
+        ],
+        "apresGuerison": "immunite",
+        "infectionPassive": null,
+        "contaminatesWaterBarrel": true,
+        "dailyTest": null,
+        "mutation": null,
+        "dureeAuFrais": null,
+        "reExposition": null,
+        "neToucheQue": null,
+        "suite": null,
+        "endTestDifficulty": null
+      }
+    ]
+  },
+  {
+    "id": "toux-du-charancon",
+    "type": "maladies",
+    "label": "Toux du charançon",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "remuer-le-chaudron-de-nurgle",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "bcc2e7595127a48c"
+        }
+      ]
+    },
+    "contractDifficulty": "accessible",
+    "incubation": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "days"
+    },
+    "duration": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "days"
+    },
+    "symptoms": [
+      {
+        "symptomId": "touxEternuements"
+      },
+      {
+        "symptomId": "malaise"
+      }
+    ],
+    "source": {
+      "book": "livre-de-base",
+      "page": 188,
+      "note": "LDB 20 l.141"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "weevil-cough",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "38533ab9b10f8a42"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 181,
+          "note": "CRB 039 l.129-139"
+        },
+        "contractDifficulty": "accessible",
+        "aggravationInfection": null,
+        "testDeContraction": null,
+        "incubation": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          },
+          "unit": "days"
+        },
+        "duration": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          },
+          "unit": "days"
+        },
+        "symptoms": [
+          {
+            "symptomId": "touxEternuements"
+          },
+          {
+            "symptomId": "malaise"
+          }
+        ],
+        "apresGuerison": null,
+        "infectionPassive": null,
+        "contaminatesWaterBarrel": null,
+        "dailyTest": null,
+        "mutation": null,
+        "dureeAuFrais": null,
+        "reExposition": null,
+        "neToucheQue": null,
+        "suite": null,
+        "endTestDifficulty": null
+      }
+    ]
   },
   {
     "id": "mal-de-mer",
     "type": "maladies",
     "label": "Mal de mer",
-    "desc": "La plupart des gens ont le mal de mer la première fois qu'ils naviguent, mais tous ceux qui le font régulièrement en guérissent après un certain temps. Les elfes ont tendance à être immunisés contre ce mal, au grand agacement des marins nains. Contraction : les Personnages elfes sont immunisés au mal de mer. Pour les autres Personnages, éviter le mal de mer nécessite de réussir un Test de Résistance Complexe (-10) s'ils entreprennent pour la première fois un voyage en mer, ou un Test de Résistance Intermédiaire (+0) par mauvais temps (Vent violent ou plus). Durée : pour le mal de mer venant du manque d'expérience sur les vagues, effectuez un Test de Résistance Intermédiaire (+0) après chaque jour passé en mer. En cas de succès, le Personnage ne souffrira plus jamais de cette forme de mal de mer. Pour le mal de mer parce que l'océan est déchaîné ou à cause d'un autre effet temporaire, effectuez un Test de Résistance Intermédiaire (+0) par heure. Symptômes : malaise, nausée.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mal-de-mer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "24b1e0111a360296"
+        }
+      ]
+    },
     "contractDifficulty": "complexe",
+    "incubation": {
+      "dice": {
+        "n": 0,
+        "sides": 0
+      },
+      "unit": "hours"
+    },
+    "duration": {
+      "dice": {
+        "n": 0,
+        "sides": 0,
+        "plus": 1
+      },
+      "unit": "days"
+    },
+    "symptoms": [
+      {
+        "symptomId": "malaise"
+      },
+      {
+        "symptomId": "nausee"
+      }
+    ],
+    "endTestDifficulty": "intermediaire",
+    "apresGuerison": "immunite",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 125,
+      "note": "MDG 14 l.213-222"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sea-sickness",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "563b590bfa34a1fc"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 181,
+          "note": "CRB 039 l.119-127"
+        },
+        "contractDifficulty": "intermediaire",
+        "aggravationInfection": null,
+        "testDeContraction": null,
+        "incubation": {
+          "dice": {
+            "n": 0,
+            "sides": 0
+          },
+          "unit": "hours"
+        },
+        "duration": {
+          "dice": {
+            "n": 0,
+            "sides": 0,
+            "plus": 1
+          },
+          "unit": "days"
+        },
+        "symptoms": [
+          {
+            "symptomId": "nausee"
+          }
+        ],
+        "apresGuerison": "immunite",
+        "infectionPassive": null,
+        "contaminatesWaterBarrel": null,
+        "dailyTest": null,
+        "mutation": null,
+        "dureeAuFrais": null,
+        "reExposition": null,
+        "neToucheQue": null,
+        "suite": null,
+        "endTestDifficulty": "accessible"
+      }
+    ]
+  },
+  {
+    "id": "mal-de-mer-temporaire",
+    "type": "maladies",
+    "label": "Mal de mer (temporaire)",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mal-de-mer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "24b1e0111a360296"
+        }
+      ]
+    },
+    "contractDifficulty": "intermediaire",
     "incubation": {
       "dice": {
         "n": 0,
@@ -403,18 +1133,73 @@
       },
       {
         "symptomId": "nausee"
-      },
-      {
-        "symptomId": "persistant",
-        "difficulty": "intermediaire"
       }
     ],
-    "immuneAfterCure": true,
+    "endTestDifficulty": "intermediaire",
     "source": {
       "book": "mer-des-griffes",
       "page": 125,
-      "note": "MDG 14 (Navigation à bord de grands vaisseaux), maladies liées au voyage en mer."
-    }
+      "note": "MDG 14 l.213-222"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sea-sickness",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "563b590bfa34a1fc"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 181,
+          "note": "CRB 039 l.119-127"
+        },
+        "contractDifficulty": "accessible",
+        "aggravationInfection": null,
+        "testDeContraction": null,
+        "incubation": {
+          "dice": {
+            "n": 0,
+            "sides": 0
+          },
+          "unit": "hours"
+        },
+        "duration": {
+          "dice": {
+            "n": 0,
+            "sides": 0,
+            "plus": 1
+          },
+          "unit": "hours"
+        },
+        "symptoms": [
+          {
+            "symptomId": "nausee"
+          }
+        ],
+        "apresGuerison": null,
+        "infectionPassive": null,
+        "contaminatesWaterBarrel": null,
+        "dailyTest": null,
+        "mutation": null,
+        "dureeAuFrais": null,
+        "reExposition": null,
+        "neToucheQue": null,
+        "suite": null,
+        "endTestDifficulty": "accessible"
+      }
+    ]
   },
   {
     "id": "scorbut",
@@ -793,103 +1578,6 @@
     }
   },
   {
-    "id": "blessure-purulente-5e",
-    "type": "maladies",
-    "label": "Blessure Purulente (5e)",
-    "descRef": {
-      "book": "core-rulebook-5e",
-      "ch": "039",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "festering-wound",
-          "secOcc": 1,
-          "b0": 0,
-          "b1": 0,
-          "sum": "76e60932bd0e9d49"
-        }
-      ]
-    },
-    "contractDifficulty": "accessible",
-    "aggravationInfection": {
-      "id": "infection-du-sang"
-    },
-    "incubation": {
-      "dice": {
-        "n": 1,
-        "sides": 10
-      },
-      "unit": "days"
-    },
-    "duration": "jusquAuTraitement",
-    "symptoms": [
-      {
-        "symptomId": "fievre-5e"
-      },
-      {
-        "symptomId": "malaise-5e"
-      }
-    ],
-    "source": {
-      "book": "core-rulebook-5e",
-      "page": 180,
-      "note": "CRB 039 l.59-69"
-    }
-  },
-  {
-    "id": "flux-sanglant-5e",
-    "type": "maladies",
-    "label": "Flux sanglant (5e)",
-    "descRef": {
-      "book": "core-rulebook-5e",
-      "ch": "039",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "bloody-flux",
-          "secOcc": 1,
-          "b0": 0,
-          "b1": 0,
-          "sum": "04627984eb35d635"
-        }
-      ]
-    },
-    "contractDifficulty": "facile",
-    "testDeContraction": {
-      "characteristic": "endurance"
-    },
-    "incubation": {
-      "dice": {
-        "n": 1,
-        "sides": 10
-      },
-      "unit": "hours"
-    },
-    "duration": {
-      "dice": {
-        "n": 1,
-        "sides": 10
-      },
-      "unit": "days"
-    },
-    "symptoms": [
-      {
-        "symptomId": "fievre-5e"
-      },
-      {
-        "symptomId": "flux-5e"
-      },
-      {
-        "symptomId": "malaise-5e"
-      }
-    ],
-    "source": {
-      "book": "core-rulebook-5e",
-      "page": 180,
-      "note": "CRB 039 l.49-57"
-    }
-  },
-  {
     "id": "decomposoeil-sanglante",
     "type": "maladies",
     "label": "Décomposœil sanglante",
@@ -1097,7 +1785,7 @@
       },
       {
         "symptomId": "gangrene",
-        "spec": "Jambes"
+        "localisation": "jambe"
       },
       {
         "symptomId": "malaise"
@@ -1110,7 +1798,8 @@
       "book": "lustria",
       "page": 187,
       "note": "Lustria 79 l.97"
-    }
+    },
+    "maison": "Lustria 79 l.105 « Gangrene (affecting the Legs) » ne dit pas le côté : la Localisation imposée est la jambe droite, comme le membre d’une attaque sans côté (#6026)."
   },
   {
     "id": "fievre-des-marais",

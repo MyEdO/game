@@ -39,6 +39,9 @@ import { isArcaneSpell } from '../engine/magic';
 import { spells } from '../data/index';
 import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
+import type { RaisonDuRefus } from '../engine/journal';
+import { nomDe } from '../engine/nom';
+import { humanizeRefus } from './codex/humanize';
 import type { Get } from './flowTypes';
 import { composerLeJeu } from '../hote/catalogue';
 
@@ -100,6 +103,8 @@ const contexte = (j: Partie | Banc): ActionCtx => {
   return { scene: s.scene, active: activeCombatant(s.battle!)!, battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime };
 };
 const refusDit = (partie: Partie): string | undefined => partie.etat().refus?.texte;
+/** Le verrou du Brisé sur l'Action de `c` (LDB 16 l.52), dit au siège. */
+const verrouDuBrise = (c: Combatant): RaisonDuRefus => ({ motif: 'stateLockFlee', qui: nomDe(c), etat: { id: 'brise' } });
 
 /** La case de `reach` au coût le plus haut (hors `sauf`). */
 function laPlusLointaine(reach: Map<string, number>, sauf: Map<string, number> = new Map()): { x: number; y: number } {
@@ -245,7 +250,8 @@ describe('Clic d’attaque : les refus élémentaires du tour (`refusDuTour.ts`)
       poserLEtat(H, 'brise', 1, catalogueDuProcessus());
       envoyer(partie, 'cliquerLaCase', { ...E.pos! }, E.id, { confirm: true });
       expect(partie.etat().pendingAttack ?? null).toBeNull();
-      expect(refusDit(partie)).toBe(refusVerrouDAction(H, CAT));
+      expect(refusVerrouDAction(H, CAT)).toEqual(verrouDuBrise(H));
+      expect(refusDit(partie)).toBe(humanizeRefus(verrouDuBrise(H), CAT));
     } finally {
       partie.fermer();
     }
@@ -271,7 +277,7 @@ describe('Brisé en donnée (LDB 16 l.52, `restrictsAction`) : la Marche du verr
   });
 });
 
-/** Marche jusqu'au bout, puis l'Action : plus de Mouvement après l'Action (`canMove`). */
+/** Marche jusqu'au bout, puis l'Action : plus de Mouvement après l'Action (`refusDuMouvement`). */
 function actionEtMouvementDepenses(partie: Partie): void {
   envoyer(partie, 'cliquerLaCase', laPlusLointaine(computeMoveReach(lire(partie))), undefined, { confirm: true });
   envoyer(partie, 'prendreLaDefensive');
@@ -372,7 +378,7 @@ describe('Commits publics sous un État qui verrouille l’Action (LDB 16 l.52) 
         poserLEtat(H, 'brise', 1, catalogueDuProcessus());
         jouer(partie, partie.envoyer(commit(H, E)));
         expect(partie.etat().pendingCascade).toBeNull();
-        expect(refusDit(partie)).toBe(refusVerrouDAction(H, CAT));
+        expect(refusDit(partie)).toBe(humanizeRefus(verrouDuBrise(H), CAT));
       } finally {
         partie.fermer();
       }
@@ -384,6 +390,6 @@ describe('Commits publics sous un État qui verrouille l’Action (LDB 16 l.52) 
     poserLEtat(H, 'brise', 1, catalogueDuProcessus());
     banc.getState().ouvrirLaGuerison(H.id);
     expect(banc.getState().pendingHeal).toBeNull();
-    expect(banc.getState().refus?.texte).toBe(refusVerrouDAction(H, CAT));
+    expect(banc.getState().refus?.texte).toBe(humanizeRefus(verrouDuBrise(H), CAT));
   });
 });

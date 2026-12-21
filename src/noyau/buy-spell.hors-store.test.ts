@@ -11,14 +11,15 @@ import { applyEffects } from './combatEffects';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { createHero } from '../engine/character';
 import type { Combatant } from '../engine/types';
-import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { file as fichierDesSorts } from '../data/schemas/defs/spells';
 import { catalogueDu } from '../engine/catalogueDu';
 import { talentMaxById } from '../engine/careerSlots';
 import { nomDe } from '../engine/nom';
-import { donneeDe, texteDe } from '../engine/journal.testkit';
+import { donneeDe } from '../engine/journal.testkit';
+import { entreeDeRefus } from '../engine/journal';
 import { faitDAcquis } from '../engine/faits';
 
 let banc: Banc;
@@ -47,7 +48,7 @@ describe('acheterLeSort', () => {
     expect(after.xp).toBe(10);
     banc.getState().acheterLeSort(w.id, 'eblouissant'); // 3 connus → bande ×2 : 100 PX > 10 restants
     expect(banc.getState().party[0].spells).not.toContain('eblouissant');
-    expect(banc.getState().refus?.texte).toBe(t('pf.notEnoughXp', { name: nomDe(w), cost: 100 }));
+    expect(banc.getState().refus?.texte).toBe(humanizeRefus({ motif: 'pxInsuffisantsDuHeros', qui: nomDe(w), cout: 100 }));
   });
 
   it('Bénédictions du culte : 0 PX (incluses au Talent Béni)', () => {
@@ -100,7 +101,7 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
   // besoin du Talent Magie des Arcanes (Feu). » — #1702 : la garde vaut aussi pour un héros NOMMÉ.
   // `cauteriser` : Sort de Domaine du Feu (spells.json:4347 id / 4451 `domainId: "feu"`).
   const cauteriser = () => entreeDe('spells', 'cauteriser', banc.getState().catalogue)!;
-  const refus = (h: Combatant) => t('pf.spellCannotLearn', { name: nomDe(h), spell: cauteriser().label });
+  const refus = (h: Combatant) => entreeDeRefus({ motif: 'sortInapprenable', qui: nomDe(h), sort: { id: 'cauteriser' } });
   /** Un soldat NOMMÉ, grimoire vide, plus le Talent de lanceur qu'on veut lui donner (aucun par défaut). */
   const soldatNomme = (talent?: { talentId: string; spec?: string; times: number }) => {
     const s = herosDeScenario(idsDeTest, 'soldat');
@@ -114,7 +115,7 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
     const s = soldatNomme();
     applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: 'cauteriser' }, heroId: s.id }]);
     expect(banc.getState().party[0].spells).toEqual([]);
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(refus(s));
+    expect(banc.getState().journal).toEqual([refus(s)]);
   });
 
   it('héros NOMMÉ au Talent du Domaine : appris', () => {
@@ -152,7 +153,7 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
     const s = soldatNomme({ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }); // domains.json:815
     applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: 'cauteriser' }, heroId: s.id }]);
     expect(banc.getState().party[0].spells).toEqual([]);
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(refus(s));
+    expect(banc.getState().journal).toEqual([refus(s)]);
   });
 
   it('héros NOMMÉ qui connaît DÉJÀ le sort : aucun doublon, le journal dit « déjà connu », jamais « sans Talent » (#2312)', () => {
@@ -161,23 +162,21 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
     banc.setState({ party: [s] as Combatant[] });
     applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: 'cauteriser' }, heroId: s.id }]);
     expect(banc.getState().party[0].spells).toEqual(['cauteriser']);
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('pf.spellAlreadyKnown', { name: nomDe(s), spell: cauteriser().label }));
-    expect(banc.getState().journal.map((e) => texteDe(e))).not.toContain(refus(s));
+    expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'sortDejaConnu', qui: nomDe(s), sort: { id: 'cauteriser' } })]);
   });
 
   it('`heroId` authoré absent du groupe : le journal dit l’ID introuvable, pas le refus de GROUPE', () => {
     soldatNomme({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 });
     applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: 'cauteriser' }, heroId: 'heros-qui-nexiste-pas' }]);
     expect(banc.getState().party[0].spells).toEqual([]);
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('eff.herosInconnu', { id: 'heros-qui-nexiste-pas' }));
-    expect(banc.getState().journal.map((e) => texteDe(e))).not.toContain(t('eff.sortSansApprenti', { spell: cauteriser().label }));
+    expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'herosInconnu', id: 'heros-qui-nexiste-pas' })]);
   });
 
   it('sans héros désigné et personne d’éligible : rien d’appris, refus de GROUPE au journal', () => {
     soldatNomme();
     applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: 'cauteriser' } }]);
     expect(banc.getState().party[0].spells).toEqual([]);
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('eff.sortSansApprenti', { spell: cauteriser().label }));
+    expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'sansApprenti', sort: { id: 'cauteriser' } })]);
   });
 });
 

@@ -12,7 +12,7 @@ import { garanti } from '../lib/garanti';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { type FlowStakeId, type StakeRef, type SkillRef } from '../data';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import type { PlayerText } from '../i18n/playerText';
+import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import { cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { peutTenter, testValue, type SupportDetail } from '../engine/skills';
@@ -27,6 +27,7 @@ import {
   besoinDuMode,
   difficulteDuSoin,
   estUnAnimal,
+  HEAL_SKILL,
   hasSurgerySkill,
   IDS_DU_TEST_DE_SOIN,
   isHealable,
@@ -40,13 +41,11 @@ import {
 import { ecrireLeCorpsDeLaBete } from '../engine/possession';
 import { surgeryTraumas, recoverableTraumas } from '../engine/trauma';
 import type { Money } from '../engine/money';
-import { t } from '../i18n';
 import { refusDuMontant } from './bourseFlow';
-import { refusDit } from './codex/humanize';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import type { Jeu } from './etat';
 import type { PendingHeal, PendingSurgery } from './pendings';
-import { refusEnCombat } from './verrousDeFiche';
 import { placeDuHeros } from './compagnies';
 import { actorIn, betesHorsRencontre, ecrireActeur } from './monde/combatants';
 
@@ -54,7 +53,7 @@ import { actorIn, betesHorsRencontre, ecrireActeur } from './monde/combatants';
  *  une RÉFÉRENCE portant sa valeur de Test imprimée (`SkillRef`) — le PNJ n'a pas de fiche. */
 export interface MedicNpc {
   id: string;
-  label: PlayerText;
+  label: NomDeDonnee;
   skill: SkillRef;
   soinAnimal?: number;
   intBonus: number;
@@ -204,7 +203,7 @@ export function soinSansAcces(s: Jeu & { readonly catalogue?: Catalogue }, p: Pe
 /** Le patient `id` d'un soin, en combat comme à l'infirmerie (`patientDe`). */
 export const patientDuSoin = (s: Jeu, id: string): Combatant | undefined => actorIn(s, id) ?? patientDe(s, id);
 
-const plaiesDeLInfirmerieFermees = (s: Pick<Jeu, 'battle'>): boolean => refusEnCombat('medic.inCombat')(s) !== null;
+const plaiesDeLInfirmerieFermees = (s: Pick<Jeu, 'battle'>): boolean => !!s.battle;
 
 /** Les Blessures Critiques que le choix `infirmerie.plaie` ouvre, par l'`uid` que `jetValider('chirurgie')` lit : celles de
  *  l'opération armée avant sa première passe, sinon celles du brouillon d'une opération ; vide sinon. */
@@ -262,41 +261,40 @@ export function stabiliserLesPlaiesDuPatient(
 /** Pourquoi l'acte `act` est refusé sur le patient courant de l'infirmerie, `null` s'il s'offre. Pendant une opération
  *  armée, seuls les actes immédiats et la reprise de l'opération s'offrent ; la reprise garde son chirurgien et son
  *  tarif. Lu par `refusDuModeDuSoin` hors combat, par le brouillon et par le lancer. */
-export function refusDeLActeALInfirmerie(s: EtatDesPatients & Pick<Jeu, 'medic' | 'pendingSurgery'>, act: HealMode): string | null {
+export function refusDeLActeALInfirmerie(s: EtatDesPatients & Pick<Jeu, 'medic' | 'pendingSurgery'>, act: HealMode): RaisonDuRefus | null {
   const m = s.medic;
-  if (!m) return t('medic.fermee');
-  if (s.pendingSurgery) return t('medic.jetEnCours');
+  if (!m) return { motif: 'infirmerieFermee' };
+  if (s.pendingSurgery) return { motif: 'jetDeSoinEnCours' };
   const reprise = m.surgery?.kind === act;
-  if (m.surgery && !reprise && !estActeImmediat(act)) return t('medic.operationEnCours');
+  if (m.surgery && !reprise && !estActeImmediat(act)) return { motif: 'operationEnCours' };
   const patient = patientDe(s, m.patientId);
-  if (!patient) return t('medic.patientIntrouvable');
+  if (!patient) return { motif: 'patientIntrouvable' };
   const duPatient = raisonDeModeDeSoin(patient, act, catalogueDu(s));
   if (duPatient || reprise) return duPatient;
-  if (act === 'reeducation' && !recoverableTraumas(patient).length) return t('medic.aidRequired'); // LDB 18 l.120/179
+  if (act === 'reeducation' && !recoverableTraumas(patient).length) return { motif: 'aideMedicaleRequise' }; // LDB 18 l.120/179
   if (m.npc) {
     const offer = m.npc.acts.find((a) => a.act === act);
-    if (!offer || act === 'bandage') return t('medic.acteNonPropose', { pnj: m.npc.label });
-    const refus = testDuPraticien(patient, catalogueDu(s)) === 'soin-aux-animaux'
-      ? m.npc.soinAnimal == null ? t('heal.raisonSansSoinAuxAnimaux') : null
+    if (!offer || act === 'bandage') return { motif: 'acteNonPropose', qui: m.npc.label };
+    const refus: RaisonDuRefus | null = testDuPraticien(patient, catalogueDu(s)) === 'soin-aux-animaux'
+      ? m.npc.soinAnimal == null ? { motif: 'sansSoinAuxAnimaux' } : null
       : refusDuTestDeSoin(null, act, { test: 'guerison', bandages: false }, patient, catalogueDu(s));
-    if (refus) return refus;
-    return offer.montant ? refusDit(refusDuMontant(s, offer.montant, m.npc.portee)) : null;
+    return refus ?? (offer.montant ? refusDuMontant(s, offer.montant, m.npc.portee) : null);
   }
   const fournitures = refusDesFournitures(act, patient, s.party, catalogueDu(s));
   if (fournitures) return fournitures;
   if (bestHealerFor(s.party, act, patient, catalogueDu(s), m.soigneurId)) return null;
-  if (m.soigneurId !== undefined) return t('medic.soigneurSansActe', { name: nomOuAbsence(s.party.find((h) => h.id === m.soigneurId), 'heros', m.soigneurId) });
-  if (act === 'chirurgie') return t('medic.aucunChirurgien');
-  return estUnAnimal(patient, catalogueDu(s)) ? t('medic.aucunSoigneurDAnimal') : t('medic.aucunSoigneur');
+  if (m.soigneurId !== undefined) return { motif: 'soigneurSansActe', qui: nomOuAbsence(s.party.find((h) => h.id === m.soigneurId), 'heros', m.soigneurId) };
+  if (act === 'chirurgie') return { motif: 'aucunChirurgien' };
+  return estUnAnimal(patient, catalogueDu(s)) ? { motif: 'aucunSoigneurDAnimal' } : { motif: 'nonTentable', qui: null, quoi: { skill: { id: HEAL_SKILL } } };
 }
 
 /** Pourquoi l'infirmerie, tenue par `tenue` (le PNJ, le soigneur choisi), ne soigne pas le héros `heroId`, `null` si un acte
  *  s'offre sur lui : rien à soigner (`isHealable`), sinon le refus du premier acte qui traite ce qu'il porte
  *  (`besoinDuMode`, `refusDeLActeALInfirmerie`). Verdict UNIQUE de l'ouverture (`refusDeSoins`) et du choix du patient. */
-export function refusDuPatient(s: EtatDesPatients, patientId: string, tenue: Pick<MedicState, 'npc' | 'soigneurId'> = {}): string | null {
+export function refusDuPatient(s: EtatDesPatients, patientId: string, tenue: Pick<MedicState, 'npc' | 'soigneurId'> = {}): RaisonDuRefus | null {
   const patient = patientDe(s, patientId);
-  if (!patient) return t('medic.patientIntrouvable');
-  if (!isHealable(patient, catalogueDu(s))) return t('medic.rienASoigner', { name: nomDe(patient) });
+  if (!patient) return { motif: 'patientIntrouvable' };
+  if (!isHealable(patient, catalogueDu(s))) return { motif: 'rienASoigner', qui: nomDe(patient) };
   const infirmerie = { ...s, medic: { ...tenue, patientId }, pendingSurgery: null };
   const refus = actesDeSoin(catalogueDu(s)).filter((act) => besoinDuMode(patient, act, catalogueDu(s))).map((act) => refusDeLActeALInfirmerie(infirmerie, act));
   return refus.includes(null) ? null : refus[0];

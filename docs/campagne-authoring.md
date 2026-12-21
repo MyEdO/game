@@ -109,7 +109,8 @@ persistance — chaque combat spawn une coque fraîche.
   une route s'y rattachent par `region: { id }`, la plus interne ; le schéma refuse une région qui se contient.
 - La région où se tient le groupe se lit à sa position (`ouSeTient`, `regionDe`, `src/noyau/worldMap.ts`) : son lieu,
   ou la route de son trajet. Une sous-scène (zone, intérieur, épilogue) n'a pas de région propre : le groupe garde celle
-  de son lieu. `worldMap.depart` pose le lieu du groupe quand la scène d'entrée n'est la scène d'aucun lieu.
+  de son lieu. `worldMap.depart` pose le lieu du groupe à l'ouverture d'une partie sur la carte, et au lancement quand
+  la scène d'entrée n'est la scène d'aucun lieu ; les compagnies de départ s'y posent une fois (`poserLeDepart`).
 - Une portée régionale (un modificateur du marché tiré « dans la région », LDB 22 l.64) touche la région du tirage et
   ses sous-régions (`dansLaRegion`).
 - `decalageMeteo` (0, de +10 à +30 au nord, de −30 à −10 au sud, EDOC 08 l.62-66) décale le jet de météo d'étape des
@@ -333,14 +334,18 @@ Réponse à « je fais quoi maintenant ? » (#238) : une PILE d’objectifs (`Je
 `id`) (`memeCleDObjectif`). Le porteur est la compagnie du héros qui porte le Flow (`porteurDuFlow`) ; la compagnie du
 groupe, ou un Flow sans porteur, pose pour la partie. La vue de la partie est `objectifsDeLaPartie`.
 
-- `setObjective { id, desc, quand?, poseur?, montantAuSolde? } & ScheduleSpec` — pose OU met à jour (re-poser la même
-  clé remplace l’objectif et le remonte en fin de pile). `desc` = consigne joueur verbatim (`Prose`-safe : pas d'id de
+- `setObjective { id, titre, desc, quand?, poseur?, montantAuSolde?, auSolde?, pendantJours? } & ScheduleSpec` — pose OU met
+  à jour (re-poser la même clé remplace l’objectif et le remonte en fin de pile). `titre` = nom court de l’affaire, que
+  le rail du carnet affiche (`Objective.titre`) ; `desc` = consigne joueur verbatim, son récit (`Prose`-safe : pas d'id de
   code ni de réf RAW brute). `quand` : soldé, atteint, dès que vraie au contexte de son porteur. Une `ScheduleSpec`
   optionnelle (#668) pose `Objective.deadline` (minute absolue) : passée, l’objectif échoue. `poseur` (`{ faction }`,
   résolu quand l’Effet s’applique en la compagnie de cette faction qui se tient au lieu de la compagnie du porteur,
   `compagnieDeLaFactionAuLieu` ; sans elle, l’Effet se refuse et ne pose rien) et `montantAuSolde` (formule sans tirage,
   résolue au même moment) : ce que le porteur reçoit au solde atteint, débité du poseur à hauteur de ce qu’il a
-  (CRB 101 l.5, maison) ; sans poseur, crédité sans débit.
+  (CRB 101 l.5, maison) ; sans poseur, crédité sans débit. `pendantJours` (refusé sans `quand`) : `quand` doit être
+  vrai à chaque relecture depuis au moins ces jours avant le solde ; une relecture fausse, ou re-poser l’objectif,
+  remet la tenue à zéro (`Objective.tenue`). Une compagnie de l’IA dont l’objectif a pour `quand` une `position` y
+  marche et y reste (but `defendre`).
 - `clearObjective { id? }` — solde l’objectif `id` du porteur du Flow (`porteurDuFlow`, la partie pour le groupe), ou
   tous les siens si `id` absent ; ceux d’un autre porteur restent.
 

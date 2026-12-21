@@ -44,14 +44,15 @@ export const MONDE: MondeAMontrer = {
     { id: 'colonne', nom: 'La Colonne', faction: null, membres: [], ou: { marche: { route: 'bourg-gue', de: lieuDeTest('bourg'), vers: lieuDeTest('gue'), depart: 0, arrivee: 600, part: 0.25 } } },
   ],
   routes: [
-    { route: 'bourg-gue', de: 'bourg', vers: 'gue', depuisIci: false },
-    { route: 'gue-tour', de: 'gue', vers: 'tour', depuisIci: false },
+    { route: 'bourg-gue', de: 'bourg', vers: 'gue', trace: [{ x: 0.2, y: 0.3 }, { x: 0.5, y: 0.5 }], depuisIci: false },
+    { route: 'gue-tour', de: 'gue', vers: 'tour', trace: [{ x: 0.5, y: 0.5 }, { x: 0.8, y: 0.2 }], depuisIci: false },
   ],
   symbole: LARGEUR_DU_SYMBOLE,
   decor: {
     fragments: ['<path class="fixture-lac" d="M10 10L20 10L15 20Z"/>'],
     poses: [{ x: 0.3, y: 0.4, symbole: 'fixture/tour/1', echelle: 1, miroir: false }, { x: 0.6, y: 0.5, symbole: 'fixture/tour/1', echelle: 0.5, miroir: true }],
   },
+  ville: null,
   cadre: { w: 100, h: 64 },
   niveaux: [1, 2, 4],
   corps: 0.014,

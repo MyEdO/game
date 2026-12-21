@@ -6,7 +6,7 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { evaluateMissile, applyFullPower, overcastSL, castAfterCrit, defaultCritChoice, resolveCasting, type CastResult } from './magic';
-import { hasInstinctiveDiction } from './combatFeatures/dispatch';
+import { sourceDeLaCapacite } from './combatFeatures/dispatch';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
@@ -115,8 +115,8 @@ describe('Incantation Critique — « Puissance totale » (`VDM 02 l.55`, folio 
         max: null, test: null, combat: { castNoMiscastOnDouble: true },
       }],
     });
-    expect(hasInstinctiveDiction(mk({ talents: [{ talentId: 'diction-instinctive', times: 1 }] as Combatant['talents'] }), diction)).toBe(true);
-    expect(hasInstinctiveDiction(mk(), diction)).toBe(false);
+    expect(sourceDeLaCapacite(mk({ talents: [{ talentId: 'diction-instinctive', times: 1 }] as Combatant['talents'] }), 'castNoMiscastOnDouble', diction)).toEqual({ kind: 'talent', id: 'diction-instinctive' });
+    expect(sourceDeLaCapacite(mk(), 'castNoMiscastOnDouble', diction)).toBeUndefined();
   });
 });
 

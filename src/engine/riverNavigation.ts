@@ -37,7 +37,8 @@ export const driftPctOfSpeed = (cat: Catalogue): number => navigationFluviale(ca
 export const driftNavPenalty = (cat: Catalogue): number => navigationFluviale(cat).driftNavPenalty;
 
 /** MSRC 07 l.21-33 */
-export const riverForceLabel = (id: string, cat: Catalogue): string => navigationFluviale(cat).windForces.entries.find((f) => f.id === id)?.label ?? id;
+export const riverForceLabel = (id: string, cat: Catalogue): string =>
+  garanti(navigationFluviale(cat).windForces.entries.find((f) => f.id === id), id, 'force du vent fluvial').label;
 
 // ── Vent (l.21-41) ───────────────────────────────────────────────────────────────────────────────
 

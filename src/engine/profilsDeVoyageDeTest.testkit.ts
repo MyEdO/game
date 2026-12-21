@@ -9,6 +9,7 @@
  * - l'orientation intermédiaire et l'orientation difficile : sans modificateur, le Test d'Orientation au départ, qui retire
  *   une Étape à sa réussite, à la Difficulté d'EDOC 08 l.27 puis à celle de Lustria 83 l.17 ;
  * - le Test avancé au départ : le même Test sur une Compétence avancée, le Pistage, que nul ne tente sans l'avoir apprise ;
+ * - l'orientation refusée : au départ, des ops sur le navire de campagne, que leur refus d'ouverture ferme sans navire ;
  * - à part (`LIVRE_DES_DEUX_SAISONS`), les deux saisons : sans modificateur, la météo d'Étape tirée de deux saisons de
  *   fixture bornées au jour, la forme de Lustria 83 l.21, et ces saisons ;
  * - à part (`CALENDRIER_DE_FIXTURE`), les quatre saisons du calendrier, leurs débuts et leur froid déclarés ;
@@ -37,6 +38,7 @@ export const MOITIE_D_ABORD = profilDeTest('moitie-d-abord-de-fixture');
 export const ORIENTATION_INTERMEDIAIRE = profilDeTest('orientation-intermediaire-de-fixture');
 export const ORIENTATION_DIFFICILE = profilDeTest('orientation-difficile-de-fixture');
 export const TEST_AVANCE_AU_DEPART = profilDeTest('test-avance-au-depart-de-fixture');
+export const ORIENTATION_REFUSEE = profilDeTest('orientation-refusee-de-fixture');
 export const ORIENTATION_A_LA_CARTE = profilDeTest('orientation-a-la-carte-de-fixture');
 export const DEUX_SAISONS = profilDeTest('deux-saisons-de-fixture');
 /** Les deux saisons de fixture du profil `DEUX_SAISONS`. */
@@ -133,6 +135,7 @@ export const LIVRE_DES_PROFILS = {
     { type: 'profils-de-voyage', id: ORIENTATION_INTERMEDIAIRE, label: 'Orientation intermédiaire', source, saisons, modificateurs: [], orientation: orientation('intermediaire'), tablesDEtape },
     { type: 'profils-de-voyage', id: ORIENTATION_DIFFICILE, label: 'Orientation difficile', source, saisons, modificateurs: [], orientation: orientation('difficile'), tablesDEtape },
     { type: 'profils-de-voyage', id: TEST_AVANCE_AU_DEPART, label: 'Test avancé au départ', source, saisons, modificateurs: [], orientation: orientation('intermediaire', 'pistage'), tablesDEtape },
+    { type: 'profils-de-voyage', id: ORIENTATION_REFUSEE, label: 'Orientation refusée', source, saisons, modificateurs: [], orientation: { kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'wounds', amount: 1 }] } }, tablesDEtape },
   ],
 } satisfies LivreDeTest;
 

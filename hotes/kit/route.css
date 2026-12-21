@@ -57,8 +57,7 @@
 @media (max-width:899px) {
   .route-voyage .scene-fixe { display:flex; flex-direction:column; gap:4px; }
   .route-voyage .paysage-route { position:fixed; }
-  .route-voyage .jalons-route { position:relative; margin:0 22px 14px; width:auto!important; inset:auto!important; height:auto!important; }
-  .route-voyage .jalons-route { min-height:44px; }
+  .route-voyage .jalons-route { position:relative; margin:0 22px 14px; width:auto!important; inset:auto!important; height:auto!important; min-height:44px; }
   .route-voyage .place-cadre { min-width:0; }
   .route-voyage .place-cadre > .cadre.pan > .fond { max-height:60vh; }
   .route-voyage .place-cadre:has(.ordres-route) { order:1; }
@@ -132,9 +131,9 @@
   .route-voyage[data-tests-etape][data-voie="mer"] .paysage-route > svg { height:88%; mask-image:linear-gradient(black 74%,transparent); }
 }
 @media (max-width:899px) {
-  .route-voyage :is(.conduite-etape,.options-etape) { position:relative; inset:auto!important; height:auto!important; width:auto!important; margin:0 16px 10px; }
+  .route-voyage :is(.conduite-etape,.options-etape) { position:relative; margin:0 16px 10px; }
   .route-voyage .options-etape { order:1; }
-  .route-voyage .participants-etape { position:relative; inset:auto!important; height:auto!important; width:auto!important; margin:clamp(48px,12vh,110px) 10px 6px; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px; }
+  .route-voyage .participants-etape { position:relative; margin:clamp(48px,12vh,110px) 10px 6px; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px; }
   .route-voyage .participant-etape { padding:7px; background:#150c08cf; min-height:0; }
   .route-voyage .participant-etape.actif { background:#513417e8; }
   .route-voyage .fiche-etape { font-size:16px; }

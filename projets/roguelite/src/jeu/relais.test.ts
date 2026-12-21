@@ -452,7 +452,7 @@ describe('bâtir au hameau (le `prix` du palier, MyEdO/game#5468)', () => {
       poserLesTrophees(e, trophees);
       expect(ameliorer(e, 'relais')).toBeNull();
       expect([couronnes(e.roster), e.trophees, e.niveaux.relais, reposDuRelais(e)?.quality]).toEqual([0, 0, 2, 'grande']);
-      expect(ameliorer(e, 'relais')).toBe(t('eff.developper.acheve', { etablissement: SORTES_DU_HAMEAU.relais.label }));
+      expect(ameliorer(e, 'relais')).toBe(t('eff.developper.acheve', { name: SORTES_DU_HAMEAU.relais.label }));
     } finally { e.session.partie.fermer(); }
   });
 });

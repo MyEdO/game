@@ -41,9 +41,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
 import { collectionDuCatalogue, depenseOfferteDe, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
-import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { acteDeDeverrouillageSchema, type GatingDeStatut } from '../data/schemas/grammaire/valeurs';
-import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
+import type { GatingDeStatut, PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
 import { t } from '../i18n';
 import { type Applique, type DureeDuFait, type FaitDAvantage, type FaitDEtat, type MitigationDesBlessures, entreeDeFait, sourceDuLot } from './faits';
 import { campOf, estUnHeros } from './relations';
@@ -458,22 +456,22 @@ export function isConditionLocked(inst: ConditionInstance, c: Combatant, cat: Ca
  *  (`unlockBy`), le prédicat posé par le Critique (`lockedUntil` d'instance), puis celui du TYPE
  *  (`EtatData.lockedUntil`, dont la raison est la donnée `lockedReason`). `isConditionLocked` lit ce
  *  même verdict : une seule évaluation, jamais deux copies du OU. */
-export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | undefined {
   // CRB 042 l.55. L'ordre des deux poses n'importe pas et le verrou individuel reste intact.
-  if (inst.id === COND.inconscient && saignementRetientLeReveil(c, cat)) return t('cond.locked');
+  if (inst.id === COND.inconscient && saignementRetientLeReveil(c, cat)) return { motif: 'etatVerrouille' };
   const acte = acteQuiLeve(inst);
-  if (acte != null) return t(inst.unlockBy == null ? 'cond.lockedJusquALaFinDeLaRencontre' : 'cond.lockedByAct', { acte: libelleDeValeur(acteDeDeverrouillageSchema, acte) });
+  if (acte != null) return { motif: inst.unlockBy == null ? 'verrouJusquALaFinDeLaRencontre' : 'verrouParActe', acte };
   const type = entreeDe('etats', inst.id, cat);
-  if (inst.pionsLies && natifs(inst) > 0 && nombreProtege(inst, c, cat) >= natifs(inst)) return t('cond.locked');
+  if (inst.pionsLies && natifs(inst) > 0 && nombreProtege(inst, c, cat) >= natifs(inst)) return { motif: 'etatVerrouille' };
   if (!inst.lockedUntil && !type?.lockedUntil) return undefined; // aucun prédicat : rien à projeter
   const vue = conditionLockCtx(c, cat);
-  if (inst.lockedUntil && !evalCondition(inst.lockedUntil, vue, cat)) return t('cond.locked');
-  if (type?.lockedUntil && !evalCondition(type.lockedUntil, vue, cat)) return type.lockedReason ?? t('cond.locked');
+  if (inst.lockedUntil && !evalCondition(inst.lockedUntil, vue, cat)) return { motif: 'etatVerrouille' };
+  if (type?.lockedUntil && !evalCondition(type.lockedUntil, vue, cat)) return { motif: 'verrouDeLEtat', etat: { id: inst.id } };
   return undefined;
 }
 
 /** La raison du verrou qui tient l'État `name` de `c` (`raisonVerrouEtat`), `undefined` s'il est absent ou libre. */
-export function raisonVerrouDe(c: Combatant, name: string, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+export function raisonVerrouDe(c: Combatant, name: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | undefined {
   const inst = c.conditions.find((x) => x.id === name);
   return inst && raisonVerrouEtat(inst, c, cat);
 }
@@ -806,7 +804,7 @@ export function fenetreDetermination(c: Combatant, conditionId: string, now: num
  * (`raisonVerrouEtat`), sauf dépense `verrouCompris`, puis la fenêtre `'none'` du retrait (`fenetreDuRetrait`). LDB 17 l.61 ;
  * LDB 16 l.117 ; LDB 20 l.188 ; CRB 042 l.33, l.137
  */
-export function raisonRefusDetermination(c: Combatant, conditionId: string, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+export function raisonRefusDetermination(c: Combatant, conditionId: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | undefined {
   const inst = c.conditions.find((x) => x.id === conditionId);
   // La dépense REND d'abord les Blessures que l'État déclare (LDB 17 l.61) : le verrou s'évalue sur le
   // porteur TEL QU'IL SERA. Ce qui refuse encore refuserait aussi après le soin (LDB 18). CRB 042 l.33
@@ -818,15 +816,12 @@ export function raisonRefusDetermination(c: Combatant, conditionId: string, cat:
   }
   const src = inst?.derivedFrom?.src;
   if (!src || fenetreDuRetrait(c, conditionId, cat) !== 'none') return undefined;
-  return t('cond.refusDeterminationVerrou', {
-    cond: libelleDeRef('etats', { id: conditionId }, undefined, cat),
-    src: libelleDeRef(src.category, { id: src.id }, undefined, cat),
-  });
+  return { motif: 'determinationSansFenetre', etat: { id: conditionId }, source: src };
 }
 
 /** Verdict de RÉSERVE d'une dépense de Détermination (LDB 17 l.57) — `undefined` = au moins un point. */
-export function refusDeReserveDeDetermination(resolve: number): string | undefined {
-  return resolve > 0 ? undefined : t('agate.noResolve');
+export function refusDeReserveDeDetermination(resolve: number): RaisonDuRefus | undefined {
+  return resolve > 0 ? undefined : { motif: 'sansDetermination' };
 }
 
 /**
@@ -834,10 +829,10 @@ export function refusDeReserveDeDetermination(resolve: number): string | undefin
  * le geste `depenserLaDetermination` et par `DeterminationButton`. `conditionId` absent : seule la réserve compte ; l'offre
  * de la dépense se juge sur sa donnée (`depense-offerte`). LDB 17 l.59-61
  */
-export function refusDeDetermination(c: Combatant, conditionId: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+export function refusDeDetermination(c: Combatant, conditionId: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | undefined {
   const reserve = refusDeReserveDeDetermination(determinationDe(c));
   if (reserve || !conditionId) return reserve;
-  if (!c.conditions.some((x) => x.id === conditionId) || !entreeDe('etats', conditionId, cat)) return t('agate.stateNotCarried');
+  if (!c.conditions.some((x) => x.id === conditionId) || !entreeDe('etats', conditionId, cat)) return { motif: 'etatNonPorte' };
   return raisonRefusDetermination(c, conditionId, cat);
 }
 
@@ -940,6 +935,24 @@ export function isMagicallyAsleep(c: Combatant): boolean {
   return !!inc && (inc.roundsLeft != null || inc.untilTime != null) && c.wounds.current > 0;
 }
 
+/** Un `testMod` borné au contexte `contexte` et, sous le contexte `psych`, aux Traits Psychologiques `psych` porte-t-il
+ *  sur le Test `ctx` : PRÉDICAT UNIQUE de sa portée, qu'il soit passif ou effet actif. LDB 09 l.126 ; CRB 028 l.220 */
+function porteeDuTestMod(portee: { contexte?: ContexteDeTest; psych?: readonly string[] }, ctx: Pick<EtatTestCtx, 'contexte' | 'psych'>): boolean {
+  return (portee.contexte == null || portee.contexte === ctx.contexte)
+    && (portee.psych == null || (ctx.psych !== undefined && portee.psych.includes(ctx.psych)));
+}
+
+/** L'effet `e` porte-t-il sur le Test `ctx` (`porteeDuTestMod`). */
+const effetDuTest = (e: ActiveEffect, ctx: Pick<EtatTestCtx, 'contexte' | 'psych'>): boolean =>
+  porteeDuTestMod({ contexte: e.testModContexte, psych: e.testModPsych }, ctx);
+
+/** Les modificateurs de DR GLOBAUX d'effets actifs (`testModDR` sans Caractéristique ni main) au Test `ctx`, bornés comme
+ *  les `testMod` globaux (`effetDuTest`). CRB 024 l.58-63 ; CRB 028 l.220 ; CRB 031 l.98 */
+export function drDesEffets(c: Combatant, ctx: Pick<EtatTestCtx, 'contexte' | 'psych'>): LigneDeDR[] {
+  return (c.activeEffects ?? []).flatMap((e) => (e.testModDR && e.testModChar == null && e.testModHand == null && effetDuTest(e, ctx)
+    ? [{ label: e.label, dr: e.testModDR, famille: 'jet' as const, ref: effectRef(e) }] : []));
+}
+
 /** Le `testMod` GLOBAL porté par UN effet actif — CRITÈRE UNIQUE. EXCLUT les mods char-QUALIFIÉS
  *  (`testModChar` — Mystracine ±10 par Caractéristique), lus par `testValue` pour la seule carac visée. */
 function effectGlobalTestMod(e: ActiveEffect): number {
@@ -950,8 +963,8 @@ function effectGlobalTestMod(e: ActiveEffect): number {
  *  (`testModContexte`) qui doit être celui du Test (`ctx.contexte`) : les Sorts entre eux (LDB 46 l.119) et une même
  *  Prière (LDB 40 l.19) gardent meilleur bonus et pire pénalité (`retenirParPool`) ; le reste se somme (LDB 14 l.95).
  *  Hors du pool des États (LDB 16 l.13) et du gate `ignoreStatePenalties`. LDB 09 l.126 */
-function effectGlobalTestLines(c: Combatant, ctx: Pick<EtatTestCtx, 'contexte'>, cat: Catalogue): ModLine[] {
-  const lignes: (ModLine & { pool?: string })[] = (c.activeEffects ?? []).filter((e) => e.testModContexte == null || e.testModContexte === ctx.contexte)
+function effectGlobalTestLines(c: Combatant, ctx: Pick<EtatTestCtx, 'contexte' | 'psych'>, cat: Catalogue): ModLine[] {
+  const lignes: (ModLine & { pool?: string })[] = (c.activeEffects ?? []).filter((e) => effetDuTest(e, ctx))
     .map((e) => ({ label: e.label, value: effectGlobalTestMod(e), famille: 'jet', ref: effectRef(e), pool: effectPool(e, cat) }));
   return retenirParPool(lignes).map(({ pool: _pool, ...ligne }) => ligne);
 }
@@ -1036,6 +1049,17 @@ export function avantagesPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue)
     : []));
 }
 
+/** Les modificateurs de DR que les passifs de `c` hors du pool des États et des Sorts (`testMod { unite: 'dr' }` : objet
+ *  porté, mutation, séquelle, maladie) donnent au Test `ctx`, un par passif, au nom de ce qui l'octroie. Ils cumulent.
+ *  CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 */
+export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeDR[] {
+  return passiveMods(c, cat).flatMap((m) => {
+    if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || m.kind === 'magique' || !etatScopeApplies(m.op, ctx, cat)) return [];
+    const { label, ref } = passivePartLine(m, m.op.amount, cat);
+    return [{ label, dr: m.op.amount, famille: 'jet' as const, ref }];
+  });
+}
+
 /** Nom d'AFFICHAGE d'un candidat du POOL. RÈGLE GÉNÉRALE (#1153) : une composante se nomme par son
  *  OCTROYEUR, jamais par sa famille — tous les émetteurs d'État/symptôme posent leur `src`, ce chemin
  *  passe donc toujours par `refLabel`. Le repli `nature` ne subsiste que pour la SEULE famille sans
@@ -1052,7 +1076,7 @@ function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue):
 import { passivePartLine } from './trauma';
 import { nomDe } from './nom';
 import { determinationDe, effectiveTalents } from './talentEffects';
-import { campDuJet, type EntreeDuJournal, type SourceDuFait } from './journal';
+import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from './journal';
 export { passivePartLine };
 
 // `effectRef` (couture UNIQUE effet→fiche Codex) vit dans `types.ts`, à côté de la table
@@ -1105,7 +1129,7 @@ export function isMovementSkill(skill: string | undefined = undefined, cat: Cata
 /** CONTEXTE d'un Test lu par le pool d'États (LDB 16 l.13) : Compétence testée, sens sollicité,
  *  maladie à laquelle le Test résiste, déplacement déclaré, Caractéristique testée (absente : celle de la Compétence),
  *  portée de l'attaque quand le Test en est une. */
-export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'>; contexte?: ContexteDeTest }
+export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'>; contexte?: ContexteDeTest; psych?: string }
 
 /** Le Test implique-t-il un déplacement (LDB 16 l.35, l.64) ? Compétence classée `movement`, ou Test que
  *  l'appelant déclare tel (`movement` — l'Empoignade, LDB 16 l.64). */
@@ -1114,10 +1138,12 @@ function impliqueDeplacement(ctx: EtatTestCtx, cat: Catalogue): boolean {
 }
 
 /** Une pénalité d'État RESTREINTE pèse-t-elle sur ce Test ? Sens (LDB 16 l.29, l.45) : la Compétence
- *  l'implique (`SkillData.senses`) et le Test, s'il nomme son sens, nomme celui-là. Maladie
+ *  l'implique (`SkillData.senses`) et le Test, s'il nomme son sens, nomme celui-là. Contexte et Trait Psychologique
+ *  (`porteeDuTestMod`). Maladie
  *  (LDB 16 l.105) : le Test résiste à l'une des maladies visées. Compétences visées ou exclues (LDB 16 l.52 ;
  *  CRB 042 l.61), Caractéristique (CRB 042 l.47), Test d'attaque (CRB 036 l.169). */
 function etatScopeApplies(op: Extract<GameOp, { op: 'testMod' }>, ctx: EtatTestCtx, cat: Catalogue): boolean {
+  if (!porteeDuTestMod(op, ctx)) return false;
   if (op.sense && !(entreeDe('skills', ctx.skill, cat)?.senses?.includes(op.sense) && (ctx.sense == null || ctx.sense === op.sense))) return false;
   if (op.skills && !op.skills.some((r) => r.id === ctx.skill)) return false;
   if (op.exceptSkills?.some((r) => r.id === ctx.skill)) return false;
@@ -1271,10 +1297,9 @@ export function restrictingConditions(c: Combatant, cat: Catalogue): { id: strin
 
 /** Refus de l'État qui verrouille l'Action et le Mouvement du porteur (`restrictsAction`), nommé depuis la
  *  donnée ; `null` s'il est libre. Lu par le gate `hors-verrou-d-etat` et par le clic d'attaque. `LDB 16 l.52`. */
-export function refusVerrouDAction(c: Combatant, cat: Catalogue): string | null {
+export function refusVerrouDAction(c: Combatant, cat: Catalogue): RaisonDuRefus | null {
   const verrou = restrictingConditions(c, cat)[0];
-  if (!verrou) return null;
-  return t('cs.stateLockFlee', { name: nomDe(c), etat: entreeDe('etats', verrou.id, cat)?.label ?? verrou.id });
+  return verrou ? { motif: 'stateLockFlee', qui: nomDe(c), etat: { id: verrou.id } } : null;
 }
 
 /** Le combattant porte-t-il un État qui VERROUILLE son Action (`restrictsAction`) ? Une seule vérité de
@@ -1336,7 +1361,8 @@ export function effetActif(c: Pick<Combatant, 'activeEffects'>, effectId: string
 /** Retire d'un combattant les ActiveEffect satisfaisant `pred`, en RÉVERSANT proprement leurs octrois
  *  (traits/ressources/armes accordés, Traits psy suspendus) — EXACTEMENT comme l'expiration naturelle.
  *  SOURCE UNIQUE du retrait d'effets actifs : expiration en Rounds (`tickDurations`), horloge, et
- *  DISSIPATION (LDB 46 l.158-162, `engine/dispel`). Renvoie les effets retirés (pour le journal).
+ *  DISSIPATION (LDB 46 l.158-162, `engine/dispel`). Renvoie les effets retirés (pour le journal). La fin d'un symptôme
+ *  octroyé à Test de fin (`aLaFin`) va à `finsDeSymptome`, comme à la guérison d'une maladie.
  *  Un effet retiré emporte les États qu'il PORTAIT (`ActiveEffect.passive`, #1695, LDB 48 l.495) : la
  *  réconciliation clôt donc CE point unique, jamais chaque appelant. `recueil` reçoit ce qu'elle dit,
  *  lignes et faits, que l'appelant verse à son journal. */
@@ -1351,6 +1377,9 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   if (removed.some((e) => e.grantedMutation)) rapprocherDesMutations(c, () => dropExpiredGrantedMutations(c, removed), recueil, cat); // mutation TEMPORISÉE (op rollMutation) détachée
   restoreSuppressedPsych(c, removed); // Traits psy suspendus (Baume, LDB 43 l.70) restitués
   dropExpiredGrantedPsych(c, removed); // Traits psy accordés (op grantPsychTrait à durée) retirés APRÈS la restitution : un Trait échu pendant une suspension n'est pas rendu
+  // LDB 20 l.163 ; CRB 039 l.197
+  const fins = removed.flatMap(({ grantedSymptom: g, source }) => (g && entreeDe('symptoms', g.symptomId, cat)?.aLaFin ? [{ source: source ?? { kind: 'symptome' as const, id: g.symptomId }, symptome: g.symptomId }] : []));
+  if (fins.length) c.finsDeSymptome = [...(c.finsDeSymptome ?? []), ...fins];
   // États PORTÉS par l'effet (#1695) : ils partent au MÊME geste. IDEMPOTENTE. La réconciliation est
   // INCONDITIONNELLE — un `log?.push(...sync())` l'aurait court-circuitée chez tout appelant sans journal.
   const portes = syncDerivedConditions(c, cat);

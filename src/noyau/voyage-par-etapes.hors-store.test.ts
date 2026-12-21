@@ -27,7 +27,7 @@ import type { Possession } from '../engine/possession';
 import { currentSeason, type Weather } from '../engine/travelStages';
 import { devisDeTrajet, type TravelRecapDay } from './travelFlow';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
-import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, livreAugmente, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -49,10 +49,12 @@ import {
   ORIENTATION_DIFFICILE,
   ORIENTATION_INTERMEDIAIRE,
   TEST_AVANCE_AU_DEPART,
+  ORIENTATION_REFUSEE,
   CALENDRIER_DE_FIXTURE,
   saisonsDuCalendrierDeFixture,
 } from '../engine/profilsDeVoyageDeTest.testkit';
 import { applyOps } from '../engine/ops';
+import { entreeDeRefus } from '../engine/journal';
 import { itemLabel } from '../engine/items';
 import { evalCondition } from '../engine/flowCore';
 import { conditionCtxDe } from './bourseFlow';
@@ -92,9 +94,7 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
     'trappings.json': [...fond['trappings.json'], LIVRE_DE_LA_CARTE.carte],
     regles: { ...fond.composition.regles, 'voyage-etapes': voyageParEtapes, 'voyage-etapes-km-par-etape': 50, 'voyage-etapes-supplementaires': false, 'voyage-etapes-groupe-lent': 1, 'voyage-attraper-froid': true, 'voyage-allures': true, 'voyage-etapes-duree': variante.dureeDEtape ?? false },
     'books.json': [...fond['books.json'], { id: SOURCE.book, type: 'books', label: 'Le livre des Étapes', abbr: 'TEST', language: 'VF', folder: null }],
-    'creatures.json': [...fond['creatures.json'], ...LIVRE_DE_LA_BETE['creatures.json']!],
-    'montures.json': [...fond['montures.json'], ...LIVRE_DE_LA_BETE['montures.json']!.map((m) => ({ ...m, m: 8 }))],
-    'planDeBestiaire.json': [...fond['planDeBestiaire.json'], ...LIVRE_DE_LA_BETE['planDeBestiaire.json']!],
+    ...livreAugmente(fond, { ...LIVRE_DE_LA_BETE, 'montures.json': LIVRE_DE_LA_BETE['montures.json']!.map((m) => ({ ...m, m: 8 })) }),
     ...(variante.sansActivite ? { 'activities.json': fond['activities.json'].filter((a) => !a.contexts.includes('voyage')) } : {}),
     'vehicles.json': [...fond['vehicles.json'], { id: COCHE, type: 'vehicles', label: 'Coche de fixture', source: SOURCE, travel: { movement: 6, classes: [{ id: 'interieur', label: 'Intérieur', brassPerKm: 1 }] } }],
     'maladies.json': [...fond['maladies.json'], MALADIE_DE_TEST],
@@ -379,6 +379,21 @@ describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC
     expect([compte(jouees, 'etapeOrientation'), get().pendingTest, compte(jouees, 'etape-meteo'), get().travelPlan?.etapes]).toEqual([1, null, 1, 3]);
   });
 
+  it('une orientation que son Effet refuse : l’étape dit le refus au journal, ne joue rien, et le trajet garde ses Étapes', () => {
+    poser(enEtapes(3), true, {}, ORIENTATION_REFUSEE);
+    const jeu = tablesDuJeu().appliers;
+    const appliques: unknown[] = [];
+    avecLesTables({ appliers: { ...jeu, etapeOrientation: (g, s, step, h, sctx) => {
+      const avant = g().journal.length;
+      const r = garanti(jeu.etapeOrientation, 'etapeOrientation', 'applier')(g, s, step, h, sctx);
+      appliques.push({ joue: g().journal.slice(avant), applique: r?.applique });
+      return r;
+    } } });
+    partir();
+    for (let i = 0; i < 20 && get().pendingCascade && !appliques.length; i++) avanceEtapeCascade(get);
+    expect([appliques, get().pendingTest, get().travelPlan?.etapes]).toEqual([[{ joue: [], applique: [entreeDeRefus({ motif: 'sansNavire' })] }], null, 3]);
+  });
+
   it('un profil sans Test d’Orientation n’ouvre pas d’étape au départ', () => {
     poser(enEtapes(3));
     const jouees = relever();
@@ -639,7 +654,7 @@ describe('l’op `etapes` du trajet terrestre en cours ; EDOC 08 l.27', () => {
     for (let i = 0; i < 20 && get().pendingCascade && !get().travelPlan?.etapesOuvertes; i++) avanceEtapeCascade(get);
     expect(get().travelPlan?.etapesOuvertes, 'prémisse : la Météo a ouvert la première Étape').toBe(1);
     expect([sansTrajet, sansEtapes, auDepart, refusDOpDuMonde(get(), op)]).toEqual([
-      expect.any(String), expect.any(String), null, expect.any(String),
+      { motif: 'horsDuTrajetParEtapes' }, { motif: 'horsDuTrajetParEtapes' }, null, { motif: 'etapeDejaOuverte' },
     ]);
   });
 });

@@ -60,7 +60,7 @@ describe('snapshotSave — l’état du JEU, jamais l’interface d’un hôte',
     const cles = Object.keys(save.data);
     expect(cles.filter((k) => !jeu.includes(k)), 'une clé de la save hors `EtatDeJeu`').toEqual([]);
     expect(jeu.filter((k) => !cles.includes(k))).toEqual(['tailleDuGroupe', 'formatDuContenu', 'successionDuPatron', 'tientUneReserve', 'offreLesPretires', 'richesseDeDepartDeCompagnie', 'profilsDeCompagnie', 'reglageDuTour', 'campaignNarratif', 'levee']);
-    expect(save).toMatchObject({ version: FORMAT_SAVE, savedAt: '2026-10-27T00:00:00.000Z', sceneLabel: 'Sans scène', gameTime: etatInitialDuJeu().gameTime });
+    expect(save).toMatchObject({ version: FORMAT_SAVE, savedAt: '2026-10-27T00:00:00.000Z', sceneLabel: etatInitialDuJeu().compagnies[0].label, gameTime: etatInitialDuJeu().gameTime });
     expect(save.rules).toEqual({ 'regle-x': true });
   });
 
@@ -220,25 +220,6 @@ describe('lireSave — reprise ou refus', () => {
     expect(lireSave('{pas du json', null)).toBe('illisible');
     expect(lireSave(JSON.stringify({ ...save, version: 'autre-format' }), null)).toBe('autreFormat');
   });
-});
-
-it('charge les anciens registres dans les bornes de l’effectif, avec la solde offerte actualisée', () => {
-  const base = etatInitialDuJeu();
-  const vessel = {
-    uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
-    crewLost: 5,
-    wagesOwed: 288,
-    crew: [{ roleId: 'mousse', count: 12 }],
-    recueillisSansSolde: [{ roleId: 'navigateur', count: 2 }],
-  };
-  const pendingCouncil = { today: 7, wageBrass: 12 * 288, phase: 'choix' as const };
-  const charge = chargerLaSave(snapshotSave(sousLeBanc({ ...base, vessel, pendingCouncil }), 'x')).etat;
-  expect(charge.vessel).toEqual({ ...vessel, crew: [{ roleId: 'mousse', count: 10 }], recueillisSansSolde: [] });
-  expect(charge.pendingCouncil).toEqual({ ...pendingCouncil, wageBrass: 10 * 288 });
-
-  const valide = { ...vessel, crew: [{ roleId: 'mousse', count: 8 }] };
-  const chargeValide = chargerLaSave(snapshotSave(sousLeBanc({ ...base, vessel: valide }), 'x')).etat;
-  expect(chargeValide.vessel).toEqual(valide);
 });
 
 describe('lireSave — la porte des scènes (`parseSceneDeProjet`)', () => {

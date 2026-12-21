@@ -64,7 +64,8 @@ const carte = (): WorldMap => {
 
 /** Les sédentaires : les conquérants sans ordres, que l'IA tient à leur lieu. */
 const { ordres: _ordres, ...SEDENTAIRES } = CONQUERANTS;
-/** Les gardiens : un seul but, `defendre`, sans candidat sur la carte de l'oubli. */
+/** Les gardiens : un seul but, `defendre` ; la carte de l'oubli ne porte aucune place de la ligue
+ *  (`estUnePlaceDeLaCompagnie`) : la rivale n'y a aucun candidat. MyEdO/game#7129 */
 const GARDIENS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { defendre: 1 }, portee: 10 } };
 /** Le tour d'un jour, au délai d'oubli `oubli` s'il est donné. */
 const reglage = (oubli?: DureeEnJours): ReglageDuTour => ({ ...REGLAGE, duree: MINUTES_PER_DAY, ...(oubli === undefined ? {} : { oubli }) });
@@ -80,7 +81,7 @@ const jeuDuSite = (oubli: DureeEnJours): JeuOuvert => {
 /** L'Ambition de groupe à une étape qui ne se solde pas. */
 const AMBITION: Ambition = { id: 'tenir-bon', desc: 'Tenir bon.', groupe: 'ambitionLongue', etapes: [{ id: 'tenir-bon-1', desc: 'Tenir.', quand: { kind: 'flag', expr: 'jamais' } }] };
 /** Le contrat que pose la guilde au lieu du groupe, porté par la partie. */
-const CONTRAT = { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', desc: 'Livrer', quand: { kind: 'flag', expr: 'livre' }, poseur: { faction: { id: GUILDE } } } } as const;
+const CONTRAT = { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', titre: 'Livrer', desc: 'Livrer', quand: { kind: 'flag', expr: 'livre' }, poseur: { faction: { id: GUILDE } } } } as const;
 
 /** La partie lancée sur `carteDuTour` sous le jeu de l'oubli au délai `oubli`, son narratif portant les Ambitions
  *  `ambitions`, le Marché tenu par un PNJ (op `changerDeTenant`) : nulle compagnie ne le tient ni ne le prend. */
@@ -271,6 +272,14 @@ describe('l’oubli d’une compagnie de l’IA qui ne tient plus rien (MyEdO/ga
       o.partie.fermer();
     }
   });
+
+  it('le tenant passe avant une présence, quel que soit l’ordre des compagnies (MyEdO/game#7129)', () => {
+    const fort = { ...carte(), places: carte().places.map((p) => (p.id === FORT ? { ...p, presences: [LIGUE] } : p)) };
+    const compagnie = (id: string, faction: string) => ({ id, label: id, reserve: [], position: { lieu: FORT }, faction }) as never;
+    const [guilde, ligue] = [compagnie('guilde', GUILDE), compagnie('ligue', LIGUE)];
+    const tient = (compagnies: never[]) => compagnieQuiTientLeNoeud({ worldMap: fort, tenants: {}, party: [], compagnies, compagnieDuGroupe: 'groupe' as never }, { lieu: FORT });
+    expect([tient([guilde, ligue]), tient([ligue, guilde]), tient([ligue])]).toEqual(['guilde', 'guilde', 'ligue']);
+  });
 });
 
 describe('l’oubli d’une compagnie qui détient un grief (MyEdO/game#7022)', () => {
@@ -292,7 +301,7 @@ describe('l’oubli d’une compagnie qui détient un grief (MyEdO/game#7022)', 
 });
 
 describe('l’oubli d’une compagnie en expédition (MyEdO/game#7022)', () => {
-  poserLeBancDeLExpedition({}, false);
+  poserLeBancDeLExpedition({}, { gardes: false });
 
   it('en expédition au-delà du délai, elle n’est pas oubliée ; elle l’est à la clôture qui suit sa rentrée, sans fait d’expédition', () => {
     const loin = { ...carteAuSite({ rangee: RANGEES.profanee }), routes: carteAuSite({ rangee: RANGEES.profanee }).routes.map((x) => ({ ...x, km: 40 })) };

@@ -10,7 +10,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { castSpell, overcastTargetCandidates, castOutOfSightTargetIds } from './combatFlow';
+import { castSpell, castTargetBlock, overcastTargetCandidates, castOutOfSightTargetIds } from './combatFlow';
 import { ciblesHorsDeVue } from './targetingModes';
 import { herosDeScenario, tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
@@ -66,6 +66,8 @@ describe('castSpell — Ligne de Vue (LDB 46 l.121)', () => {
     castSpell(banc.getState, banc.setState, w, hidden, 'carreau');
     expect(banc.getState().pendingCast).toBeNull();
     expect(banc.getState().refus?.texte).toMatch(/pas de ligne de vue/i);
+    expect(castTargetBlock(banc.getState, w, entreeDe('spells', 'carreau', banc.getState().catalogue)!, hidden))
+      .toEqual({ reason: 'los', refus: { motif: 'sansLigneDeVue', sort: { id: 'carreau' } } });
   });
 
   it('ligne dégagée (brèche) → la modale s’ouvre', () => {

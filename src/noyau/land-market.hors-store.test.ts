@@ -365,7 +365,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
   it('rumeur commerciale (l.180) : le bien se vend au DOUBLE au Lieu DÉSIGNÉ par la rumeur du board (#99)', () => {
     const mkt = { taille: 4, richesse: 3, produits: ['vivres', 'commerce-terre'] };
     const lot: CargoLot = { uid: 'lot-5', cargoId: 'vivres', enc: 100, basePriceGold: 1 };
-    const rum: TradeRumour = { porteur: get().compagnieDuGroupe, placeId: lieuDeTest('A'), biens: ['vivres'], mult: 2, text: 'Forte demande de vivres.', heardDay: 0 };
+    const rum: TradeRumour = { porteur: get().compagnieDuGroupe, placeId: lieuDeTest('A'), biens: ['vivres'], mult: 2, rangee: 'rangee-de-test', heardDay: 0 };
     setCarrierCargo([lot]);
     banc.setState({ tradeRumours: [], landMarket: { placeId: 'A', label: 'X', market: mkt, offers: [] } } as never);
     seedBattleRng(2);
@@ -387,8 +387,8 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     const lot: CargoLot = { uid: 'lot-6', cargoId: 'metal', enc: 100, basePriceGold: 1 };
     const porteur = get().compagnieDuGroupe;
     const rums: TradeRumour[] = [
-      { porteur, placeId: lieuDeTest('A'), biens: ['vivres'], mult: 2, text: 'Forte demande de vivres.', heardDay: 0 },
-      { porteur, placeId: lieuDeTest('B'), biens: ['metal'], mult: 2, text: 'Le métal s’arrache à B.', heardDay: 0 },
+      { porteur, placeId: lieuDeTest('A'), biens: ['vivres'], mult: 2, rangee: 'rangee-de-test', heardDay: 0 },
+      { porteur, placeId: lieuDeTest('B'), biens: ['metal'], mult: 2, rangee: 'rangee-de-test', heardDay: 0 },
     ];
     setCarrierCargo([lot]);
     banc.setState({ tradeRumours: [], landMarket: { placeId: 'A', label: 'X', market: mkt, offers: [] } } as never);

@@ -8,9 +8,10 @@
  */
 import { ecu, poseDeLEmbleme, type DessinsDeLaCarte, type MondeAMontrer } from './carte';
 import { HERALDIQUE_DE_LA_CARTE, LARGEUR_DU_PION, piedsDesPions, pointDuLieuDuPlan, teintesDesFactions } from '../../src/hote/projection';
+import { pointeDeFleche } from '../kit/elements';
+import { apercuDe, esc, type Apercu } from '../kit/kit';
 
 const { pion: PION } = HERALDIQUE_DE_LA_CARTE;
-import { apercuDe, esc, type Apercu } from '../kit/kit';
 
 /** Une compagnie du plan. */
 export type CompagnieAMontrer = MondeAMontrer['compagnies'][number];
@@ -76,7 +77,7 @@ export function dessinerLesCompagnies(monde: MondeAMontrer, niveau: number, eche
     const long = Math.hypot(bx - a.x, by - a.y) || 1;
     const [ux, uy] = [(bx - a.x) / long, (by - a.y) / long];
     const f = cote * 0.16;
-    const pointe = `M${bx} ${by}L${bx - ux * f * 1.6 - uy * f} ${by - uy * f * 1.6 + ux * f}L${bx - ux * f * 1.6 + uy * f} ${by - uy * f * 1.6 - ux * f}Z`;
+    const pointe = pointeDeFleche(bx, by, ux, uy, f);
     const choisie = c.id === m.choisie ? ' choisie' : '';
     const trait = `x1="${a.x}" y1="${a.y}" x2="${bx}" y2="${by}"`;
     return [`<g class="trajet ${teinte(c.faction)}${choisie}" data-trajet="${esc(c.id)}"><line class="sous-trait" ${trait}/><line ${trait} stroke-dasharray="${cote * 0.11} ${cote * 0.07}"/><path d="${pointe}"/></g>`];

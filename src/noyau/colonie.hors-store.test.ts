@@ -37,7 +37,9 @@ import { lesDesA } from './battleRng.testkit';
 import { jetsEnVue } from './jetsEnVue';
 import { etapeCourante, marchander, poserLeDeDuMarchandeur, prixEnVue, trancher } from './cargaison.testkit';
 import { echoppesDInterlude } from './interludeFlow';
-import { texteDe } from '../engine/journal.testkit';
+import { entreeDeRefus } from '../engine/journal';
+import { refusPersonneNePeutTenter } from '../engine/skills';
+import { MARCHANDAGE } from '../engine/bargain';
 import { refusDuRepos } from './restFlow';
 import { refusDuMarche } from './landMarketFlow';
 import { autrePortAuHasard, currentPort, refusDuPort } from './portFlow';
@@ -56,6 +58,9 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 import type { MapPlace, PlaceService } from './worldMap';
 import { humanizeRefus } from './codex/humanize';
+import { fixtureText } from '../i18n/fixtureText';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { refusDeBatir } from './developpement';
 
 const source = { book: 'lustria', page: 212 };
 const BOIS = 'bois-de-fixture';
@@ -319,15 +324,21 @@ describe('une Activité de construction (Lustria 88 l.39-41)', () => {
   const restantes = (banc: Banc) => banc.getState().interlude!.perHero[HEROS].left;
   /** Les établissements du comptoir : leur sorte et leur niveau. */
   const batis = (banc: Banc) => (banc.getState().worldMap!.places.find((p) => p.id === ICI)!.services ?? []).map((sv) => [sv.kind.id, sv.niveau]);
-  const prerequis = (label: string) => t('eff.batir.prerequis', { sorte: label });
+  const prerequis = humanizeRefus({ motif: 'prerequisNonRempli' });
 
   it('offre une valeur par structure, chacune avec son refus : Bois insuffisant, prérequis faux, sorte sans niveau', () => {
     expect(offertes(chantier(etablissements(FERME, 1), 120))).toEqual([
       [FERME, null],
       [CONSOMMATRICE, t('eff.fretRefuse', { cargo: 'Bois de fixture', n: 150, stock: 120 })],
-      [SIEGE, prerequis('Siège de fixture')],
-      [REMISE, t('eff.batir.sansNiveau', { sorte: 'Remise de fixture' })],
+      [SIEGE, prerequis],
+      [REMISE, humanizeRefus({ motif: 'sansNiveau', sorte: { id: sorte(REMISE) } })],
     ]);
+  });
+
+  it('le refus de bâtir dit sa raison : prérequis faux, sorte sans niveau, groupe hors des lieux', () => {
+    const s = chantier(etablissements(FERME, 1), 120).getState();
+    expect([refusDeBatir(s, sorte(SIEGE)), refusDeBatir(s, sorte(REMISE)), refusDeBatir(monter({ ou: null }).getState(), sorte(FERME)), refusDeBatir(s, sorte(FERME))])
+      .toEqual([{ motif: 'prerequisNonRempli' }, { motif: 'sansNiveau', sorte: { id: sorte(REMISE) } }, { motif: 'horsDesLieux' }, null]);
   });
 
   it('refuse une consommatrice à ravitaillement 0, un Capitole sans réputation établie ou déjà bâti (Lustria 86 l.30, l.98)', () => {
@@ -338,7 +349,7 @@ describe('une Activité de construction (Lustria 88 l.39-41)', () => {
       refusDe(chantier([...ravitaille(), ...etablissements(CONSOMMATRICE, 2)], 1000), SIEGE),
       refusDe(chantier([...ravitaille(), ...etablissements(CONSOMMATRICE, 3)], 1000), SIEGE),
       refusDe(chantier([...ravitaille(), ...etablissements(CONSOMMATRICE, 3), ...etablissements(SIEGE, 1)], 1000), SIEGE),
-    ]).toEqual([prerequis('Halle de fixture'), prerequis('Siège de fixture'), null, prerequis('Siège de fixture')]);
+    ]).toEqual([prerequis, prerequis, null, prerequis]);
   });
 
   it('la prise paie le Bois, consomme l’Activité et bâtit la structure au niveau 1 au lieu du groupe', () => {
@@ -391,7 +402,7 @@ function prendre(banc: Banc, offreId: string): string | null {
   conclureLaPrise(banc.getState, banc.setState, { offre, flow: offre.flow, nom: svc.label, libelle: offreId, clotures: [] }, 0);
   return null;
 }
-const vacant = (label: string) => t('lieu.serviceVacant', { service: label });
+const vacant = (label: string) => ({ motif: 'etablissementVacant', qui: dataLabel(label) }) as const;
 
 describe('la vacance des structures que le ravitaillement ne soutient plus (Lustria 86 l.30)', () => {
   const ferme = etablissements(FERME, 1);
@@ -421,21 +432,22 @@ describe('la vacance des structures que le ravitaillement ne soutient plus (Lust
       refusDeLOffreDuService(lePort.getState(), portIci(lePort).id, 'importer-du-bois'),
       vraie(banc, { kind: 'etablissements', sortes, min: 1 }),
       vraie(banc, { kind: 'etablissements', sortes, min: 1, enFonction: true }),
-    ]).toEqual([vacant('Auberge de fixture'), vacant('Port de fixture'), true, false]);
+    ]).toEqual([vacant('Auberge de fixture'), humanizeRefus(vacant('Port de fixture')), true, false]);
   });
 });
 
 describe('le commerce extérieur, qu’ouvre un port en fonction (Lustria 86 l.74)', () => {
   const ferme = () => etablissements(FERME, 1);
   const commerce = (banc: Banc) => [currentPort(banc.getState) !== null, refusDuMarche(banc.getState())];
-  const sansCommerce = t('lieu.sansCommerce', { lieu: ICI });
+  const sansCommerce = { motif: 'sansCommerce', qui: fixtureText(ICI) };
 
-  it('sans port, ou le port vacant, ni port ni halle ; le port en fonction les ouvre', () => {
+  it('sans port, ou le port vacant, ni port ni halle ; le port en fonction les ouvre ; hors des lieux, aucun marché', () => {
     expect([
       commerce(monter({ services: ferme() })),
       commerce(monter({ services: [...ferme(), ...etablissements(CONSOMMATRICE, 1), ...etablissements(PORT, 1)] })),
       commerce(monter({ services: [...ferme(), ...etablissements(PORT, 1)] })),
-    ]).toEqual([[false, sansCommerce], [false, sansCommerce], [true, null]]);
+      commerce(monter({ ou: null })),
+    ]).toEqual([[false, sansCommerce], [false, sansCommerce], [true, null], [false, { motif: 'sansMarche' }]]);
   });
 });
 
@@ -444,7 +456,7 @@ describe('le Port vacant n’est pas un Port en mer (Lustria 86 l.30 ; MDG 15 l.
   const enFonction = () => monter({ services: [...etablissements(FERME, 1), ...etablissements(PORT, 1)] });
   const navire = (banc: Banc) => banc.setState({ vessel: { uid: 'navire-1', vehicleId: COQUE, escale: AILLEURS, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } });
   const ici = (banc: Banc) => banc.getState().worldMap!.places[0];
-  const evenementDePort = (banc: Banc) => banc.getState().journal.some((e) => texteDe(e).startsWith('Événement de port'));
+  const evenementDePort = (banc: Banc) => banc.getState().journal.some((e) => e.sorte === 'donnee' && e.cible.category === 'seaPortEvents');
   const aLArrivee = (banc: Banc) => {
     navire(banc);
     openPortAt(banc.getState, banc.setState, ici(banc));
@@ -462,7 +474,7 @@ describe('le Port vacant n’est pas un Port en mer (Lustria 86 l.30 ; MDG 15 l.
       const s = banc.getState();
       return [autrePortAuHasard(banc.getState, desEnSuite([0], { boucle: true, borne: true }))?.id ?? null, quaiDuGroupe(s, { vehicleId: COQUE }, conditionCtxDe(s), s.catalogue), refusDuPort(s)];
     };
-    expect([dePort(vacant()), dePort(enFonction())]).toEqual([[null, {}, t('lieu.sansPort')], [ICI, { escale: ICI }, humanizeRefus({ motif: 'sansNavire' })]]);
+    expect([dePort(vacant()), dePort(enFonction())]).toEqual([[null, {}, { motif: 'sansPort' }], [ICI, { escale: ICI }, { motif: 'sansNavire' }]]);
   });
 });
 
@@ -591,7 +603,6 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     banc.getState().jetValider('cascade');
     banc.reprendreLesEnAttente();
   }
-  const journal = (banc: Banc) => banc.getState().journal.map(texteDe);
 
   it('le marchandeur choisit : l’opposition du marchand est figée dès le choix, qui marchande par défaut, ou prend au prix écrit', () => {
     const achat = ouvrir(colonie(), 'importer-du-bois', 100);
@@ -604,12 +615,18 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     const [importe, exporte] = [colonie(), colonie()];
     const avant = [bourseDuColon(importe), bourseDuColon(exporte)];
     ouvrir(importe, 'importer-du-bois', 100);
+    const n = importe.getState().journal.length;
     trancher(importe.getState, 'acheter');
+    // C11 (#7079) — MUTATION : rétablir une entrée du prix tel quel (`negoceDeCargaison.ts`, `entreesDuPrixTelQuel`).
+    expect(importe.getState().journal.slice(n), 'au prix écrit, l’argent, le geste et le fret, rien d’autre').toEqual([
+      { sorte: 'fait', fait: { genre: 'argent', cible: 'colon', camp: 'groupe', valeur: -2400 }, nom: 'Colon', source: { libelle: 'Port de fixture' } },
+      { sorte: 'geste', acteur: null, geste: { verbe: 'accepterLOffre', offre: 'Importer', lieu: 'Port de fixture' } },
+      { sorte: 'donnee', cible: { category: 'cargoes', id: 'bois-de-fixture' }, detail: { nature: 'fretApporte', enc: 10 } },
+    ]);
     ouvrir(exporte, 'exporter-du-bois', 100);
     trancher(exporte.getState, 'conclure');
     expect([avant[0] - bourseDuColon(importe), boisIci(importe), bourseDuColon(exporte) - avant[1], boisIci(exporte), importe.getState().pendingCascade, exporte.getState().pendingCascade])
       .toEqual([2400, 40, 120, 20, null, null]);
-    expect([journal(importe), journal(exporte)]).toEqual([expect.arrayContaining([t('cargo.sansMarchanderPrixPlein')]), expect.arrayContaining([t('cargo.sansMarchanderPrixDOffre')])]);
   });
 
   it('un import marchandé gagné se paie moins, perdu plus, au prix écrit que la variation prévue module', () => {
@@ -667,7 +684,7 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     const avant = bourseDuColon(banc);
     banc.getState().prendreLOffre(portIci(banc).id, 'importer-du-bois');
     expect([banc.getState().pendingCascade, avant - bourseDuColon(banc), boisIci(banc)]).toEqual([null, 2400, 40]);
-    expect(journal(banc)).toContain(t('cargo.sansMarchandeurPrixPlein'));
+    expect(banc.getState().journal, 'personne ne peut marchander : le refus le dit').toContainEqual(entreeDeRefus(refusPersonneNePeutTenter(MARCHANDAGE)));
   });
 
   it('la prise se rejuge à la conclusion : l’excédent vendu entre le jet et la conclusion, la vente se refuse sans rien prendre', () => {
@@ -728,7 +745,7 @@ describe('le mécène d’une colonie (Lustria 86 l.38)', () => {
     pratiquer(banc.getState, 'colon', MECENAT);
     jouer(banc, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [COURTISER] } });
     expect([banc.getState().favors.length, faveur(banc)?.owedTo, refusDOpDuMonde(sans.getState(), COURTISER), refusDOpDuMonde(banc.getState(), COURTISER)])
-      .toEqual([faveurs, t('favor.mecene.owedTo', { lieu: ICI }), null, t('favor.mecene.deja', { lieu: ICI })]);
+      .toEqual([faveurs, t('favor.mecene.owedTo', { lieu: ICI }), null, { motif: 'meceneDejaPose', qui: ICI }]);
   });
 
   it('la Faveur acquittée par une Activité garde le mécène ; rompue, la colonie perd sa Réputation établie', () => {

@@ -33,12 +33,13 @@ import { porteursABord, porteursDesBetes } from './shipCrew';
 const LAND_PERIL_INTERRUPT = 'travel-land';
 import { ouvrirLeRepos, placesOfKind, sceneLieu, routeLieu } from './restFlow';
 import type { Jeu } from './etat';
-import type { IdDeClasseDePassage, IdDeCompagnie } from './designations';
+import type { IdDeClasseDePassage } from './designations';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { betesHorsRencontre } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import {
+  cadreDuGroupe,
   estBateauFluvial,
   lieuDuGroupe,
   modeDesservi,
@@ -51,14 +52,16 @@ import {
   type WorldMap,
   decalageMeteoDeLaRoute,
   profilDeVoyageDeLaRoute,
+  designeLeLieu,
+  nomDuLieu,
 } from './worldMap';
 import { billetApresDepart, offreDePassage, type OffreDePassage } from './billetFlow';
 import {
-  TravelMode, TRAVEL_DEFAULTS, travelModeLabels, travelSpeed, transportCost, classeRetenue, forcedMarchTest, applyTravelFatigue,
+  TravelMode, TRAVEL_DEFAULTS, distanceDeRoute, travelSpeed, transportCost, classeRetenue, forcedMarchTest, applyTravelFatigue,
   vehicleTravel, travelPlanCalc, type TravelPlanCalc,
 } from '../engine/travel';
 import {
-  type Allure, ALLURE_KMH_PER_M, allureLabel as allureName, mountProfileById, partyMounts, partyFullyMounted, resolveMountedDay,
+  type Allure, ALLURE_KMH_PER_M, mountProfileById, partyMounts, partyFullyMounted, resolveMountedDay,
   type MountInjury,
 } from '../engine/mountTravel';
 import { possessionLabel, type Possession } from '../engine/possession';
@@ -81,12 +84,12 @@ import { peutTenter, supportSplit, type TestDesigne } from '../engine/skills';
 import type { Applique } from '../engine/faits';
 import type { Money } from '../engine/money';
 import { condCtx, faitsDuMouvement, payFromGroup, refusDuMontant } from './bourseFlow';
-import { refusEnCombat, refuseSi } from './verrousDeFiche';
+import { refuseSi } from './verrousDeFiche';
 import { rollDice } from '../engine/dice';
 import { tableOuverte, type BandeOuverte } from '../engine/tables';
 import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import { saisonDuProfil, weatherDie, weatherFromRoll, weatherCondition, weatherRef, type SaisonDeMeteo, type Weather } from '../engine/travelStages';
-import { stageAssignmentFromRoles, type StagePosting } from '../engine/activities';
+import { type StagePosting } from '../engine/activities';
 import {
   buildExposureSteps, buildStageSteps, buildWeatherResistanceSteps, dispenseParLePleinAir, etapesDuTrajet, groupeAuxAguets,
   suffixeDEtape, type StageContext,
@@ -97,7 +100,17 @@ import { rollSansPilote, monoStep, displayStep, surfaceOf, tableStep, pousseSi, 
 import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import { t } from '../i18n';
 import { detruireLaPossession } from './possessionsFlow';
-import { effectifDeLaCompagnie, membresDebout, positionDuGroupe } from './compagnies';
+import { effectifDeLaCompagnie, effectifDesVoyageurs, positionDuGroupe, type VoyageursDuTrajet } from './compagnies';
+import {
+  ecrireLEtatDEtape,
+  etatInitialDEtape,
+  maladiesAuDepart,
+  marcheursDe,
+  metaDesVoyageurs,
+  trajetDEtape,
+  voyageursDuMeta,
+  type TrajetDEtape,
+} from './voyageursDuTrajet';
 import { WORLD_STEP_OWNER, type CascadeStep, type PendingCascade } from './pendings';
 import { type RecapLine, recapDe } from './recapLine';
 import { phaseOfKind } from './recapLine';
@@ -125,10 +138,12 @@ import { nomDe } from '../engine/nom';
 import {
   entreeDeDonnee,
   entreeDeGeste,
+  entreeDeJalon,
   entreeDeRefus,
   entreeDeSansObjet,
   ligneDeTexte,
   type EntreeDuJournal,
+  type RaisonDuRefus,
   campDuJet,
 } from '../engine/journal';
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
@@ -265,11 +280,9 @@ export interface TravelPlan {
   procesVerbal?: import('./restFlow').NightEntry[];
 }
 
-/** Entrées de la cascade `travelDay` : destination, héros en marche forcée et éventuelle interruption.
+/** Entrées de la cascade `travelDay` : héros en marche forcée et éventuelle interruption.
  *  Le récapitulatif du jour vit dans `plan.recap.days`. */
 export interface LandDayContext {
-  toLabel: string;
-  destLabel: string;
   marchHeroes: string[];
   /** La SUITE différée d'une péripétie qui interrompt (`travelPlan.interrupted`) : le combat ou l'embuscade qui attend le récit. */
   interrupt?: TravelThen;
@@ -417,18 +430,12 @@ export interface DevisDeTrajet {
   plan: TravelPlanCalc | null;
   /** Héros qui voyagent (vivants, dans la rencontre). */
   voyageurs: number;
+  /** Le nombre d'Étapes du trajet (`etapesDuTrajet`) sous la règle `voyage-etapes`. EDOC 08 l.23, l.25 */
+  etapes?: number;
   /** Passage payant (EDO 01 l.142 ; LDB 51 l.178) : l'offre (`null` : aucun tarif pour ce mode) et, hors
    *  billet en main, la classe, le prix du groupe et sa couverture par les bourses. `null` : pas de passage. */
   passage: { offre: OffreDePassage | null; classeId: string; cost: Money | null; abordable: boolean } | null;
 }
-
-/** Les voyageurs d'un trajet : le groupe, ou une compagnie du tour de campagne. */
-export type VoyageursDuTrajet = 'groupe' | { compagnie: IdDeCompagnie };
-
-/** Ceux qui marchent du trajet des `voyageurs` : le groupe (`party`), ou les membres debout d'une compagnie
- *  (`membresDebout`), qui portent ceux qui sont hors de combat (MyEdO/game#6081). */
-const marcheursDe = (s: Jeu, voyageurs: VoyageursDuTrajet): Combatant[] =>
-  voyageurs === 'groupe' ? s.party : membresDebout(s, voyageurs.compagnie);
 
 /** La part de place, en pour cent, que paie chaque passager de `passagers` d'un passage en `mode` : sur un bateau
  *  fluvial (fiche à `ship`, passage au milieu `fluvial`), sous la règle `passage-contre-travail`, la part
@@ -465,10 +472,9 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
     ? (opts.allure ?? 'pas')
     : opts.allure === 'galop' && regle('voyage-allures', cat) && vehicleTravel(mode, cat)?.draft ? 'galop' : undefined;
   const coqueFluviale = groupe ? coqueDeDescente(s, route, mode, cat) : null;
+  const etapes = regle('voyage-etapes', cat) ? etapesDuTrajet({ worldMap: map, possessions: s.possessions, catalogue: cat }, { routeId: route.id, km: route.km, mode }, marcheurs) : undefined;
   const kmh = coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale, cat)
-    : vitesseSurLaRoute(map, route, marcheurs, s.possessions, mode, allure, cat, regle('voyage-etapes', cat)
-      ? { nombre: etapesDuTrajet({ worldMap: map, possessions: s.possessions, catalogue: cat }, { routeId: route.id, km: route.km, mode }, marcheurs), heures: hours }
-      : undefined);
+    : vitesseSurLaRoute(map, route, marcheurs, s.possessions, mode, allure, cat, etapes === undefined ? undefined : { nombre: etapes, heures: hours });
   const premierJour = travelDayBudget(mode, hours, prior);
   const plan = travelPlanCalc(route.km, kmh, hours, premierJour);
   const passagers = (groupe ? s.party : effectifDeLaCompagnie(s, voyageurs.compagnie)).filter((h) => !h.dead && !h.outOfRencontre);
@@ -480,7 +486,7 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
   const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), achat.issue) : null;
   const cotisation = groupe ? undefined : { compagnie: voyageurs.compagnie };
   return {
-    hours, allure, kmh, coqueFluviale, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: passagers.length,
+    hours, allure, kmh, coqueFluviale, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: passagers.length, ...(etapes === undefined ? {} : { etapes }),
     passage: offre === undefined ? null : { offre, classeId, cost, abordable: !cost || refusDuMontant(s, cost, cotisation) === null },
   };
 }
@@ -545,7 +551,7 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
 export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: TravelMode, opts: OptionsDeDepart = {}): void {
   if (refuseSi(get, set, (s) => refusDeDepart(s, routeId, mode, opts))) return;
   const { from, route, to } = trajetDIci(get(), routeId) as Exclude<ReturnType<typeof trajetDIci>, string>;
-  const { party, catalogue } = get();
+  const { catalogue } = get();
   const devis = devisDeTrajet(get(), 'groupe', route, from.id, mode, opts);
 
   // Porte d'heure de départ (maison `voyage-heure-de-depart`, #340) : terre (pied/monture) et fleuve
@@ -584,7 +590,10 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     }
     const seaPlan = garanti(buildSeaPlan(get, routeId, from.id, to.id, route, seaOpts), routeId, 'plan de traversée (`refusDuDepartEnMer`)');
     set({ travelPlan: seaPlan, worldMapOpen: false, travelRecap: null, billetEnMain, ...quitterLeLieu(get()) });
-    log(get, set, [ligneDeTexte(t('tf.departEnMer', { ship: nomDe(seaPlan.vehicle!), to: to.label, km: route.km }))]);
+    log(get, set, [entreeDeJalon({
+      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, route.sea),
+      moyen: { navire: { id: seaPlan.vehicle!.id, nom: nomDe(seaPlan.vehicle!) }, eaux: 'maritime' },
+    })]);
     runSeaDay(get, set);
     return;
   }
@@ -605,7 +614,10 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       travelPlan: riverPlan, worldMapOpen: false, travelRecap: null,
       billetEnMain: billetApresDepart(billetEnMain, routeId, mode), ...quitterLeLieu(get()), ...appareillage,
     });
-    log(get, set, [ligneDeTexte(t('tf.departFluvial', { ship: nomDe(riverPlan.vehicle!), to: to.label, km: route.km }))]);
+    log(get, set, [entreeDeJalon({
+      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, route.sea),
+      moyen: { navire: { id: riverPlan.vehicle!.id, nom: nomDe(riverPlan.vehicle!) }, eaux: 'fluvial' },
+    })]);
     runRiverDays(get, set);
     return;
   }
@@ -641,15 +653,14 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     hoursPerDay: hours, km: route.km, kmDone: 0, interrupted: false,
     orders: { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence },
     ...(allure ? { allure } : {}),
-    // Postes initialisés depuis les rôles PERSISTANTS (`travelRole`) — réutilisés chaque Étape (EDOC 8).
-    postes: regle('voyage-etapes', catalogue) ? stageAssignmentFromRoles(party) : undefined,
-    // Le nombre d'Étapes, fixé au départ. EDOC 8 l.23, l.25
-    ...(regle('voyage-etapes', catalogue) ? { etapes: etapesDuTrajet(get(), { routeId, km: route.km, mode }, party), etapesOuvertes: 0 } : {}),
+    ...(devis.etapes === undefined ? {} : etatInitialDEtape(get(), 'groupe', devis.etapes)),
     ...(vehicle ? { vehicle } : {}),
   };
   set({ travelPlan: plan, worldMapOpen: false, travelRecap: null, billetEnMain: billet, ...quitterLeLieu(get()) });
-  const allureLabel = allure ? t('tf.fragmentDAllure', { allure: allureName(allure).toLowerCase() }) : '';
-  log(get, set, [ligneDeTexte(t('tf.depart', { to: to.label, km: route.km, mode: travelModeLabels(catalogue)[mode].toLowerCase(), allure: allureLabel }))]);
+  log(get, set, [entreeDeJalon({
+    flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, route.sea),
+    moyen: allure ? { mode, allure } : { mode },
+  })]);
   runTravelDays(get, set);
 }
 
@@ -675,7 +686,7 @@ export function reprendreLeVoyage(get: Get, set: Set): void {
   const interrompu = plan.recap?.days[plan.recap.days.length - 1];
   const logClos = interrompu ? { log: [...(plan.log ?? []), interrompu] } : {};
   set({ travelPlan: { ...plan, interrupted: false, recap: undefined, ...logClos, ...(vehicle ? { vehicle } : {}) }, worldMapOpen: false, travelRecap: null });
-  log(get, set, [ligneDeTexte(t('tf.reprise'))]);
+  log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'reprise' })]);
   // Mer (#275 Ronde 2 cran 3, Décision c) : `runSeaDay` ne ré-entre dans AUCUNE FSM — si une cascade de
   // voyage vit ENCORE (suspendue derrière le combat qui vient de finir), son garde de tête est un no-op
   // (l'arbitre la remontre) ; sinon elle enchaîne le jour suivant (`buildSeaDayCascade`).
@@ -705,7 +716,7 @@ function runTravelDays(get: Get, set: Set): void {
   const plan0 = get().travelPlan;
   // Empreinte des maladies DÉJÀ portées au départ — posée une seule fois par trajet (une reprise
   // après interruption retrouve celle du départ). Lue par la Phase d'arrivée (EDOC 09 l.21).
-  if (plan0 && !plan0.diseasesAtStart) set({ travelPlan: { ...plan0, diseasesAtStart: diseaseKeys([...get().party, ...betesHorsRencontre(get())]) } });
+  if (plan0 && !plan0.diseasesAtStart) set({ travelPlan: { ...plan0, diseasesAtStart: maladiesAuDepart(get(), 'groupe') } });
   // SEGMENT courant seulement — les journées passées ont été lues à leur halte du soir.
   const recap: TravelRecap | null = plan0 ? segmentDuVoyage(plan0, []) : null;
   let guard = 0;
@@ -745,7 +756,7 @@ function runTravelDays(get: Get, set: Set): void {
       const dureeMin = get().gameTime - garanti(plan.departAt, plan.routeId, 'départ du voyage'); // AVANT le null
       const atStart = plan.diseasesAtStart ?? [];
       set({ travelPlan: null });
-      log(get, set, [ligneDeTexte(t('tf.arrivee', { to: to.label })), ...travelArrivalCare(get, set), ...declareArrivalDiseases(get, set, atStart)]);
+      log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id) }), ...travelArrivalCare(get, set, 'groupe'), ...declareArrivalDiseases(get, set, 'groupe', atStart)]);
       finishRecap(get, set, recap, 'arrived', undefined, dureeMin);
       arriverAuLieu(get, set, to);
       return;
@@ -786,7 +797,7 @@ function runTravelDays(get: Get, set: Set): void {
       recap?.days.push(recapDay);
       if (recap) set({ travelPlan: { ...get().travelPlan!, recap } });
       // Les Étapes du jour s'ouvrent au bout de la chaîne de Conduite, qui connaît les km du jour (`finalizeForcedPace`).
-      const daySteps = buildTravelDayCascade(get, set, route, [], { toLabel: to.label, destLabel: to.label }, undefined);
+      const daySteps = buildTravelDayCascade(get, set, route, [], undefined);
       jouerLaJournee(get, set, [premierKm, ...daySteps], { title: t('tf.titreDuJourForce'), purpose: 'travelDay' }, traverseeCommandee(get()));
       return; // la clôture de la cascade (continueTravelDayAfterCascade) finalise le jour
     }
@@ -843,9 +854,7 @@ function runTravelDays(get: Get, set: Set): void {
     // Exposition de fin d'Étape, Survie/Perception des péripéties) sont des ÉTAPES d'une CASCADE influençable
     // (`purpose:'travelDay'`, Chance/Pacte/Résilience) — plus d'auto-résolution inline. Ordre RAW (l.10)
     // : Météo → activités → péripéties.
-    const daySteps = buildTravelDayCascade(get, set, route, marchHeroes, {
-      toLabel: to.label, destLabel: to.label,
-    }, kmDone, sante);
+    const daySteps = buildTravelDayCascade(get, set, route, marchHeroes, kmDone, sante);
     // Récap du SEGMENT posé sur le plan : la cascade suspend le `while`, donc son `recap`/`recapDay`
     // locaux ne survivent pas — `continueTravelDayAfterCascade` les relit depuis `plan.recap`.
     if (recap) set({ travelPlan: { ...get().travelPlan!, recap } });
@@ -909,66 +918,67 @@ const tablesDeMeteo = memoParIdentite((cat: Catalogue) => new Map<string, TableS
 
 /** La part du trajet `plan` après laquelle s'ouvre l'Étape de rang `index` : l'Étape k couvre les km de k·km/N à
  *  (k+1)·km/N. EDOC 08 l.9 */
-const seuilDEtape = (plan: TravelPlan, index: number): number => (index * plan.km) / garanti(plan.etapes, plan.routeId, 'Étapes du trajet');
+export const seuilDEtape = (plan: TrajetDEtape, index: number): number => (index * plan.km) / garanti(plan.etapes, plan.routeId, 'Étapes du trajet');
 
 /** L'Étape de rang `index + 1` du trajet `plan` s'ouvre-t-elle avant `kmFin` km parcourus ? EDOC 08 l.9 */
-const etapeSuivanteAtteinte = (plan: TravelPlan, index: number, kmFin: number): boolean =>
+const etapeSuivanteAtteinte = (plan: TrajetDEtape, index: number, kmFin: number): boolean =>
   index + 1 < garanti(plan.etapes, plan.routeId, 'Étapes du trajet') && seuilDEtape(plan, index + 1) < kmFin;
 
 /** L'Étape de rang `index` du trajet `plan` finit-elle avant `kmFin` km parcourus : la suivante s'ouvre, ou l'arrivée clôt
  *  la dernière ? EDOC 08 l.9, l.90 */
-const finDEtapeAtteinte = (plan: TravelPlan, index: number, kmFin: number): boolean =>
+const finDEtapeAtteinte = (plan: TrajetDEtape, index: number, kmFin: number): boolean =>
   etapeSuivanteAtteinte(plan, index, kmFin) || (index + 1 === plan.etapes && plan.km - kmFin < 1e-9);
 
-/** La Météo « au début de chaque étape » de rang `index` (EDOC 08 l.50), un jour qui finit à `kmFin` km. Construite quand
- *  l'Étape s'ouvre, elle sert le `mod` du prochain jet qu'un événement des Étapes passées a posé (EDOC 08 l.230). Son
- *  applier ouvre l'Étape et insère ce que son temps commande. */
-function etapeDeMeteo(get: Get, index: number, kmFin: number): BuiltCascadeStep[] {
+/** La Météo « au début de chaque étape » de rang `index` (EDOC 08 l.50) du trajet des `voyageurs`, un jour qui finit à
+ *  `kmFin` km. Construite quand l'Étape s'ouvre, elle sert le `mod` du prochain jet qu'un événement des Étapes passées a
+ *  posé (EDOC 08 l.230). Son applier ouvre l'Étape et insère ce que son temps commande. */
+function etapeDeMeteo(get: Get, voyageurs: VoyageursDuTrajet, index: number, kmFin: number): BuiltCascadeStep[] {
   const { catalogue, travelPlan, worldMap } = get();
-  const plan = garanti(travelPlan, 'etape-meteo', 'trajet en cours');
-  const saison = saisonDuProfil(get().gameTime, profilDeVoyageDeLaRoute(worldMap, plan.routeId, catalogue), catalogue);
+  const { routeId } = garanti(trajetDEtape(get(), voyageurs), 'etape-meteo', 'trajet en cours');
+  const saison = saisonDuProfil(get().gameTime, profilDeVoyageDeLaRoute(worldMap, routeId, catalogue), catalogue);
   const steps: BuiltCascadeStep[] = [];
   pousseSi(steps, tableStep({
     id: `${STAGE_WEATHER_STEP_ID}${suffixeDEtape(index)}`, kind: STAGE_WEATHER_KIND, worldOwner: true, icon: 'voyage/vague',
     label: t('step.stageWeather'),
-    table: { tableId: stageWeatherTableId(saison.id), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(worldMap, plan.routeId, catalogue) + (plan.prochaineMeteo?.mod ?? 0)) },
+    table: { tableId: stageWeatherTableId(saison.id), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(worldMap, routeId, catalogue) + (travelPlan?.prochaineMeteo?.mod ?? 0)) },
     stake: stakeRef('voyage', STAGE_WEATHER_KIND, undefined, catalogue),
-    meta: { etape: index, kmFin, saison: saison.id },
+    meta: { etape: index, kmFin, saison: saison.id, ...metaDesVoyageurs(voyageurs) },
   }));
   return steps;
 }
 
-/** Le Test au départ du trajet que porte le profil de voyage de sa route (`etapeOrientation`), aucun sans. EDOC 08 l.27 */
-function etapeDOrientation(get: Get): BuiltCascadeStep[] {
-  const { catalogue, worldMap, travelPlan } = get();
-  const plan = garanti(travelPlan, 'etapeOrientation', 'trajet en cours');
-  return profilDeVoyageDeLaRoute(worldMap, plan.routeId, catalogue).orientation
-    ? [displayStep({ id: 'etape-orientation', kind: 'etapeOrientation', icon: 'voyage/boussole', label: t('step.stageOrientation'), worldOwner: true })]
+/** Le Test au départ du trajet des `voyageurs` que porte le profil de voyage de sa route (`etapeOrientation`), aucun
+ *  sans. EDOC 08 l.27 */
+function etapeDOrientation(get: Get, voyageurs: VoyageursDuTrajet): BuiltCascadeStep[] {
+  const { catalogue, worldMap } = get();
+  const { routeId } = garanti(trajetDEtape(get(), voyageurs), 'etapeOrientation', 'trajet en cours');
+  return profilDeVoyageDeLaRoute(worldMap, routeId, catalogue).orientation
+    ? [displayStep({ id: 'etape-orientation', kind: 'etapeOrientation', icon: 'voyage/boussole', label: t('step.stageOrientation'), worldOwner: true, meta: metaDesVoyageurs(voyageurs) })]
     : [];
 }
 
-/** La fin de l'Étape de rang `index` (`etapeFinDEtape`), un jour qui finit à `kmFin` km : son applier insère les jets
- *  d'Exposition, puis l'ouverture de l'Étape suivante si le jour l'atteint. EDOC 08 l.90 */
-const etapeDeFinDEtape = (index: number, kmFin: number): BuiltCascadeStep =>
-  displayStep({ id: `stage-fin${suffixeDEtape(index)}`, kind: ETAPE_FIN_KIND, icon: 'repos/froid', label: t('step.stageFin'), worldOwner: true, meta: { etape: index, kmFin } });
+/** La fin de l'Étape de rang `index` du trajet des `voyageurs` (`etapeFinDEtape`), un jour qui finit à `kmFin` km : son
+ *  applier insère les jets d'Exposition, puis l'ouverture de l'Étape suivante si le jour l'atteint. EDOC 08 l.90 */
+const etapeDeFinDEtape = (voyageurs: VoyageursDuTrajet, index: number, kmFin: number): BuiltCascadeStep =>
+  displayStep({ id: `stage-fin${suffixeDEtape(index)}`, kind: ETAPE_FIN_KIND, icon: 'repos/froid', label: t('step.stageFin'), worldOwner: true, meta: { etape: index, kmFin, ...metaDesVoyageurs(voyageurs) } });
 
 /**
- * La première Étape EDOC que le jour terrestre, `kmFin` km parcourus à son soir, ouvre ou clôt (EDOC 08 l.9) : au départ,
- * le Test qui change le nombre d'Étapes (l.27) puis la Météo de la première (l.50), sinon la fin de l'Étape en cours si
- * la suivante s'ouvre ou si l'arrivée la clôt (l.90). La suite se chaîne pas à pas, chaque ouverture construite quand on
+ * La première Étape EDOC que le trajet des `voyageurs`, `kmFin` km parcourus, ouvre ou clôt (EDOC 08 l.9) : au départ, le
+ * Test qui change le nombre d'Étapes (l.27) puis la Météo de la première (l.50), sinon la fin de l'Étape en cours si la
+ * suivante s'ouvre ou si l'arrivée la clôt (l.90). La suite se chaîne pas à pas, chaque ouverture construite quand on
  * l'atteint : l'applier de la Météo de k insère la fin de k si elle est due, celui de la fin de k la Météo de k+1. Un
  * jour qui n'en ouvre aucune ne tire ni Météo, ni Activité, ni Rencontre : celle de l'Étape en cours tient
- * (`meteoQuiTient`). Rien sous la règle `voyage-etapes` éteinte.
+ * (`meteoQuiTient`). Rien sous la règle `voyage-etapes` éteinte. MyEdO/game#7127
  *
  * La Météo est un dé de MONDE sur la table de SA SAISON ; le siège qui possède l'environnement la POSE (« Dés fixés »)
  * ou la voit passer. Ce qui DÉPEND du résultat (Test de Résistance de traversée, postes d'Étape) vit dans son APPLIER.
  */
-function etapesDuJour(get: Get, kmFin: number): BuiltCascadeStep[] {
-  const { catalogue, travelPlan: plan } = get();
-  if (!plan || plan.etapes === undefined || !regle('voyage-etapes', catalogue)) return [];
+export function etapesDuJour(get: Get, voyageurs: VoyageursDuTrajet, kmFin: number): BuiltCascadeStep[] {
+  const plan = trajetDEtape(get(), voyageurs);
+  if (!plan || plan.etapes === undefined || !regle('voyage-etapes', get().catalogue)) return [];
   const ouvertes = plan.etapesOuvertes ?? 0;
-  if (ouvertes === 0) return [...etapeDOrientation(get), ...etapeDeMeteo(get, 0, kmFin)];
-  return finDEtapeAtteinte(plan, ouvertes - 1, kmFin) ? [etapeDeFinDEtape(ouvertes - 1, kmFin)] : [];
+  if (ouvertes === 0) return [...etapeDOrientation(get, voyageurs), ...etapeDeMeteo(get, voyageurs, 0, kmFin)];
+  return finDEtapeAtteinte(plan, ouvertes - 1, kmFin) ? [etapeDeFinDEtape(voyageurs, ouvertes - 1, kmFin)] : [];
 }
 
 /** La Météo de l'Étape en cours, qui tient le jour où aucune Étape ne s'ouvre : celle du dernier jour clos du trajet,
@@ -987,22 +997,19 @@ function meteoQuiTient(plan: TravelPlan): Pick<TravelRecapDay, 'weather'> {
  * s'il n'y a AUCUN jet : l'appelant finalise alors directement.
  */
 function buildTravelDayCascade(
-  get: Get, set: Set, route: MapRoute, marchHeroes: string[],
-  dest: { toLabel: string; destLabel: string }, kmFin: number | undefined, sante: BuiltCascadeStep[] = [],
+  get: Get, set: Set, route: MapRoute, marchHeroes: string[], kmFin: number | undefined, sante: BuiltCascadeStep[] = [],
 ): CascadeStep[] {
-  const steps = kmFin === undefined ? [] : ordreDuTrajet(get, etapesDuJour(get, kmFin), sante);
+  const steps = kmFin === undefined ? [] : ordreDuTrajet(get, etapesDuJour(get, 'groupe', kmFin), sante);
 
   // Les péripéties d'AUTEUR (une étape de MONDE par péril), puis le dé de la rencontre du jour (`deDeRencontreDuJour`) :
   // un dé de MONDE à table, que le siège qui possède l'environnement POSE ou voit passer. LDB 51 l.208 ; CRB 076 l.183
-  steps.push(...buildAuthorPerilSteps(route, dest.destLabel, LAND_PERIL_INTERRUPT, get().scene?.id));
+  steps.push(...buildAuthorPerilSteps(route, LAND_PERIL_INTERRUPT, get().scene?.id));
   pousseSi(steps, deDeRencontreDuJour(get, route, 'route-peripetie'));
 
   // Contexte du jour relu par la clôture (arrivée/halte, recalculée depuis `plan.kmDone` — posé avant
   // le build sur le chemin synchrone, ou par la chaîne `rythmeForceATerre` sur le chemin différé).
   // La suite différée d'une péripétie qui interrompt s'y posera (`markLandInterrupt`).
-  set({ travelPlan: { ...get().travelPlan!, land: {
-    toLabel: dest.toLabel, destLabel: dest.destLabel, marchHeroes: [...marchHeroes],
-  } } });
+  set({ travelPlan: { ...get().travelPlan!, land: { marchHeroes: [...marchHeroes] } } });
   return steps;
 }
 
@@ -1086,9 +1093,9 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
     const dureeMin = get().gameTime - garanti(plan.departAt, plan.routeId, 'départ du voyage');
     const atStart = get().travelPlan?.diseasesAtStart ?? [];
     set({ travelPlan: null });
-    const care = [...travelArrivalCare(get, set), ...declareArrivalDiseases(get, set, atStart)];
+    const care = [...travelArrivalCare(get, set, 'groupe'), ...declareArrivalDiseases(get, set, 'groupe', atStart)];
     if (recapDay) recapDay.lines.push(...recapDe(care));
-    log(get, set, [ligneDeTexte(t('tf.arrivee', { to: ctx.toLabel })), ...care]);
+    log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, plan.toPlaceId) }), ...care]);
     finishRecap(get, set, recap, 'arrived', undefined, dureeMin);
     arriverAuLieu(get, set, garanti(placeById(get().worldMap!, plan.toPlaceId), plan.toPlaceId, 'lieu d’arrivée'));
     return true;
@@ -1101,24 +1108,26 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
   return true;
 }
 
-/** Pose l'INTERRUPTION du jour sur le contexte terrestre (relue par `continueTravelDayAfterCascade`). */
-function markLandInterrupt(get: Get, set: Set, then: TravelThen, destLabel: string): EntreeDuJournal[] {
-  const plan = get().travelPlan;
-  if (plan?.land) {
+/** Pose l'INTERRUPTION du jour sur le contexte terrestre (relue par `continueTravelDayAfterCascade`), et son jalon. */
+function markLandInterrupt(get: Get, set: Set, then: TravelThen): EntreeDuJournal[] {
+  const plan = garanti(get().travelPlan, 'markLandInterrupt', 'trajet interrompu');
+  if (plan.land) {
     // EDOC 08 l.157.
     const interrupt: TravelThen = then.kind === 'ambush' && !then.noSurprise && groupeAuxAguets(plan.stage)
       ? { ...then, noSurprise: 'groupe' } : then;
     set({ travelPlan: { ...plan, interrupted: true, land: { ...plan.land, interrupt } } });
   }
-  return [ligneDeTexte(t('tf.voyageInterrompu', { to: destLabel }))];
+  return [entreeDeJalon({ flux: 'voyage', moment: 'interruption', vers: designeLeLieu(get().worldMap, plan.toPlaceId) })];
 }
 
 /** Le groupe tombe dans l'embuscade de la route `route`, `surpris` ou non : l'interruption du jour (`markLandInterrupt`),
  *  dont la garde du groupe relève la surprise ; une route sans embuscade configurée le dit. LDB 51 l.221 ; EDOC 08 l.227 */
-export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, destLabel: string, surpris: boolean): EntreeDuJournal[] {
+export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, surpris: boolean): EntreeDuJournal[] {
   const ambush = route.ambush;
-  if (!ambush?.scene.id || !ambush.encounter) return [entreeDeSansObjet(dataLabel(destLabel), { op: 'embuscadeDeRoute' })];
-  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris }, destLabel);
+  if (!ambush?.scene.id || !ambush.encounter) {
+    return [entreeDeSansObjet(nomDuLieu(get().worldMap, garanti(get().travelPlan, route.id, 'trajet de l’embuscade').toPlaceId), { op: 'embuscadeDeRoute' })];
+  }
+  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris });
 }
 
 /**
@@ -1419,27 +1428,23 @@ function finalizeForcedPace(get: Get, set: Set, result: NonNullable<LandDayConte
   const applique: Applique = lines;
   if (!plan || !land) return { applique };
   set({ travelPlan: { ...plan, land: { ...land, forcedPaceResult: result } } });
-  const etapes = etapesDuJour(get, Math.min(plan.km, plan.kmDone + result.km));
+  const etapes = etapesDuJour(get, 'groupe', Math.min(plan.km, plan.kmDone + result.km));
   const sante = avancerLeTrajet(get, set, Math.round(result.hours * 60));
   return { applique, insert: ordreDuTrajet(get, etapes, sante) };
 }
-
-/** Clés `<idPorteur>|<idMaladie>` des maladies portées par le groupe et ses bêtes — empreinte de départ d'un trajet. */
-const diseaseKeys = (porteurs: Combatant[]): string[] =>
-  porteurs.flatMap((h) => (h.diseases ?? []).map((d) => cleDeMaladieDeVoyage(h.id, d.id)));
 
 /**
  * PHASE D'ARRIVÉE, volet maladies — EDOC 09 l.21. Toute maladie encore en INCUBATION qui n'était pas
  * portée au départ (`plan.diseasesAtStart`) a été contractée sur la route : elle se déclare ici, par la
  * bascule unique `declareDisease`. Kind-agnostique — aucune maladie n'est nommée.
  */
-function declareArrivalDiseases(get: Get, set: Set, atStart: string[]): EntreeDuJournal[] {
+export function declareArrivalDiseases(get: Get, set: Set, voyageurs: VoyageursDuTrajet, atStart: readonly string[]): EntreeDuJournal[] {
   const avant = new Set(atStart);
   const lines: EntreeDuJournal[] = [];
-  for (const h of [...get().party, ...betesHorsRencontre(get())]) {
+  for (const h of [...effectifDesVoyageurs(get(), voyageurs), ...betesHorsRencontre(get(), voyageurs)]) {
     for (const dz of h.diseases ?? []) {
       if (dz.phase !== 'incubation' || avant.has(cleDeMaladieDeVoyage(h.id, dz.id))) continue;
-      lines.push(...declareDisease(h, dz, battleRng(), get().catalogue));
+      lines.push(...declareDisease(h, dz));
     }
   }
   if (lines.length) set(touchActors(get()));
@@ -1452,9 +1457,9 @@ function declareArrivalDiseases(get: Get, set: Set, atStart: string[]): EntreeDu
  * sur coût/durée, valeur maison : on les résout gratuitement à l'arrivée (Patte brisée, elle, a coûté
  * la bête en route).
  */
-function travelArrivalCare(get: Get, set: Set): EntreeDuJournal[] {
+export function travelArrivalCare(get: Get, set: Set, voyageurs: VoyageursDuTrajet): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
-  const heroById = new Map(get().party.map((h) => [h.id, h]));
+  const heroById = new Map(effectifDesVoyageurs(get(), voyageurs).map((h) => [h.id, h]));
   let touched = false;
   const possessions = get().possessions.map((p) => {
     const eff = p.nature === 'bete' ? mountIncidentEffects(p.mountInjury, get().catalogue) : undefined;
@@ -1477,14 +1482,19 @@ export function prendreUnJourDeRetard(get: Get, set: Set): EntreeDuJournal[] {
 
 /** Pourquoi la carte du monde ne s'ouvre pas : en combat, sans carte, ou le groupe ni à un lieu ni en route ; `null`
  *  sinon. Verdict de `ouvrirLaCarte`, de l'effet `openWorldMap` et du geste d'exploration (`gestesSansScene`). PUR. */
-export function refusDOuvrirLaCarte(s: Pick<Jeu, 'battle' | 'worldMap' | 'travelPlan' | 'compagnies' | 'compagnieDuGroupe'>): string | null {
-  return refusEnCombat('carte.refus.enCombat')(s)
-    ?? (!s.worldMap ? t('carte.refus.sansCarte') : positionDuGroupe(s) || s.travelPlan ? null : t('carte.refus.horsDesLieux'));
+export function refusDOuvrirLaCarte(s: Pick<Jeu, 'battle' | 'worldMap' | 'travelPlan' | 'compagnies' | 'compagnieDuGroupe'>): RaisonDuRefus | null {
+  if (s.battle) return { motif: 'enCombat', effet: 'openWorldMap' };
+  return !s.worldMap ? { motif: 'sansCarte' } : positionDuGroupe(s) || s.travelPlan ? null : { motif: 'niLieuNiRoute' };
 }
 
 export function creerActionsDuVoyage(get: Get, set: Set) {
   return {
     ouvrirLaCarte: () => { if (!refusDOuvrirLaCarte(get())) set({ worldMapOpen: true }); },
+    changerDeCadre: (cadre) => {
+      const s = get();
+      if (!s.worldMap || (cadre !== null && !s.worldMap.regions?.some((r) => r.id === cadre && r.plan))) return;
+      set({ cadreDeLaCarte: { cadre, duGroupe: cadreDuGroupe(s, s.worldMap) } });
+    },
     partirEnVoyage: (routeId, modeDeVoyage, opts) => partirEnVoyage(get, set, routeId, modeDeVoyage, opts),
     reprendreLeVoyage: () => reprendreLeVoyage(get, set),
     fixerLaCadence: (cadence) => { const p = get().travelPlan; if (p) set({ travelPlan: { ...p, orders: { ...(p.orders ?? DEFAULT_VOYAGE_ORDERS), cadence } } }); },
@@ -1553,9 +1563,14 @@ export const TABLES = {
       const kmFin = Number(garanti(step.meta?.kmFin, step.id, 'km parcourus au soir'));
       const w = tiree.id as Weather;
       const season = garanti(step.meta?.saison, step.id, 'saison d’Étape');
+      const voyageurs = voyageursDuMeta(step.meta);
       // La Météo tirée ouvre son Étape et sert le `mod` du prochain jet.
-      const { prochaineMeteo: _servie, ...reste } = garanti(get().travelPlan, step.id, 'trajet en cours');
-      set({ travelPlan: { ...reste, etapesOuvertes: index + 1 } });
+      ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, etapesOuvertes: index + 1 }));
+      const plan = get().travelPlan;
+      if (plan?.prochaineMeteo) {
+        const { prochaineMeteo: _servie, ...reste } = plan;
+        set({ travelPlan: reste });
+      }
       // CONTEXTE DU JOUR : il vit dans l'état (`plan.recap.days[dernier]`, poussé avant le build) — une
       // fenêtre de pose peut s'intercaler entre le dé et la suite, donc la pile ne peut pas le porter.
       const jours = get().travelPlan?.recap?.days ?? [];
@@ -1565,20 +1580,21 @@ export const TABLES = {
       return {
         applique: [entreeDeDonnee(weatherRef(w))],
         insert: [
-          ...buildWeatherResistanceSteps(get, w, index), ...buildStageSteps(get, set, w, season, index),
-          ...(finDEtapeAtteinte(garanti(get().travelPlan, step.id, 'trajet en cours'), index, kmFin) ? [etapeDeFinDEtape(index, kmFin)] : []),
+          ...buildWeatherResistanceSteps(get, voyageurs, w, index), ...buildStageSteps(get, set, voyageurs, w, season, index),
+          ...(finDEtapeAtteinte(garanti(trajetDEtape(get(), voyageurs), step.id, 'trajet en cours'), index, kmFin) ? [etapeDeFinDEtape(voyageurs, index, kmFin)] : []),
         ],
       };
     },
     /** EDOC 08 l.9, l.90, l.141 */
     [ETAPE_FIN_KIND]: (get, _set, step) => {
-      const plan = garanti(get().travelPlan, step.id, 'trajet en cours');
+      const voyageurs = voyageursDuMeta(step.meta);
+      const plan = garanti(trajetDEtape(get(), voyageurs), step.id, 'trajet en cours');
       const stage = garanti(plan.stage, step.id, 'Étape terrestre en cours');
       const kmFin = Number(garanti(step.meta?.kmFin, step.id, 'km parcourus au soir'));
-      const { bande, applique } = dispenseParLePleinAir(stage) ? { bande: [], applique: [] } : buildExposureSteps(get(), stage);
+      const { bande, applique } = dispenseParLePleinAir(stage) ? { bande: [], applique: [] } : buildExposureSteps(get(), voyageurs, stage);
       return { applique, insert: [
         ...bande,
-        ...(etapeSuivanteAtteinte(plan, stage.index, kmFin) ? etapeDeMeteo(get, stage.index + 1, kmFin) : []),
+        ...(etapeSuivanteAtteinte(plan, stage.index, kmFin) ? etapeDeMeteo(get, voyageurs, stage.index + 1, kmFin) : []),
       ] };
     },
     /** ÉTAPE-JET de Conduite d'attelage au km (#270) : succès → chaîne le km SUIVANT (`insert`, tant que le
@@ -1675,7 +1691,7 @@ export const TABLES = {
     // PROTOCOLE DE REPRISE TERRESTRE : les effets d'un péril interrompant ne s'appliquent PAS tout de
     // suite — ils sont DIFFÉRÉS dans `travelPlan.land.interrupt` (`TravelThen`), que la fin de journée
     // rejouera (`continueTravelDayAfterCascade`). Déclaré au flux, jamais deviné par le module partagé.
-    [LAND_PERIL_INTERRUPT]: (get, set, effects, destLabel) =>
-      markLandInterrupt(get, set, { kind: 'effects', effects }, destLabel),
+    [LAND_PERIL_INTERRUPT]: (get, set, effects) =>
+      markLandInterrupt(get, set, { kind: 'effects', effects }),
   } satisfies PartDeTable<'interruptionsDePeril', typeof INTERRUPTIONS_DE_PERIL>,
 } satisfies FragmentDeTables;

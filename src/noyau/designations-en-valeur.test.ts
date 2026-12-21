@@ -200,7 +200,7 @@ it('lit les scènes de la situation et les postes proposés dans le catalogue de
     ennemi: { label: 'Ennemis', combatant: combattantDeTest({ id: 'ennemis' }) },
     phase: 'round', plannedRounds: 1, round: 1, modificateurAllie: 0, firstRoundBonus: 0, planningBonus: 0,
     activitiesDone: [], pool: [id], situationSize: 1, situation: [id], imposed: [], activeThreats: [],
-    resolvedScenes: [], actedHeroes: [], assignment: {}, ralliedHeroes: [], sceneDeltas: [], sceneState: {},
+    resolvedScenes: [], actedHeroes: [], assignment: {}, ralliedHeroes: [], sceneState: {},
   };
   const heros = combattantDeTest({ id: 'heros-de-la-bataille', kind: 'heros' });
   const banc = ouvrirLeBanc({ etat: { party: [heros], screen: 'massBattle', massBattle } });

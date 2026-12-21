@@ -60,7 +60,7 @@ import { dotationsDuHeros, resolveTrappingChoices, type ChoixDeDotation } from '
 import { adresseDeCreation, type AdresseDeCreation } from './adresseDeCreation';
 import { appliquerAcquisitions, fortuneMax, resolveMax, careerSkillAdditions } from './talentEffects';
 import { applyStarOps, pettySpellQuotaFor } from './creation';
-import { sizeFromTalents } from './size';
+import { sizeFromTalents, type SizeCategory } from './size';
 import { cleDuTrait, facultatifsOfferts, traitsDuPorteur } from './statEntry';
 import { indiceSurLeProfil } from './formule';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
@@ -123,9 +123,9 @@ export function optionsDesTalentsDEspece(sp: SpeciesData, choix: ChoixDeCreation
   });
 }
 
-/** L'option d'une entrée « A ou B » des Talents d'espèce sans choix : tirée au dé sur le flux de son adresse. LDB 05 l.484 */
-function optionTiree(ref: AdvancementRef, adresse: AdresseDeCreation, seed: number): AdvancementRef {
-  return 'of' in ref ? tirerUn(ref.of, fluxDeCreation(seed, 'talents', adresse))! : ref;
+/** L'option d'une entrée « A ou B » `of` des Talents d'espèce sans choix : tirée au dé sur le flux de son adresse. LDB 05 l.484 */
+function optionTiree(of: readonly AdvancementRef[], adresse: AdresseDeCreation, seed: number): AdvancementRef {
+  return tirerUn(of, fluxDeCreation(seed, 'talents', adresse))!;
 }
 
 /**
@@ -136,12 +136,13 @@ export interface ChoixDeCreation {
   /** Graine RACINE de la création : chaque étape aléatoire en dérive son flux (`fluxDeCreation`). */
   seed: number;
   /** Talent de carrière ; peut être un talent d'espèce déjà possédé (LDB 05 l.535, LDB 10 l.9). Absent : tiré au dé
-   *  parmi ceux du Niveau 1 dont le Maxi n'est pas atteint (`talentTire`). */
+   *  parmi ceux du Niveau 1 dont le Maxi n'est pas atteint (`talentTire`), aucun sous `choixSeuls`. */
   careerTalent?: RefDesignee;
   /** Spécialisation choisie (id) par ADRESSE d'emplacement (`adresseDeCreation`). */
   specChoices?: Record<AdresseDeCreation, string>;
   /** Option retenue, une option de `of`, par adresse d'une entrée « A ou B » des Talents d'espèce ; comparée par
-   *  `cleDOption` ; absente : tirée au dé (`optionTiree`). */
+   *  `cleDOption` ; absente : l'entrée ne donne rien (`resolveSpeciesTalents`), `createHero` la tire au dé (`optionTiree`)
+   *  hors `choixSeuls`. */
   speciesTalentChoices?: Record<AdresseDeCreation, AdvancementRef>;
   /** Spécialisation (id) d'un Talent aléatoire tiré, par adresse de tirage (`adresseDeCreation.especeTirage`). */
   randomSpecPicks?: Record<AdresseDeCreation, string>;
@@ -341,9 +342,10 @@ function rollRandomTalent(table: ReturnType<typeof tableDeTalents>, rng: RNG, po
 
 /**
  * Résout les Talents d'espèce (LDB 05 l.484) : une entrée « A ou B » (`pick`) → l'option retenue
- * (`speciesTalentChoices`, par adresse ; absente : tirée au dé ; hors de ses options : refusée) ; un Talent fixe tel
+ * (`speciesTalentChoices`, par adresse ; absente : aucun Talent ; hors de ses options : refusée) ; un Talent fixe tel
  * quel ; `{pick, table}` → tirages sur la table désignée, y compris comme option d'un choix. Un joker prend la
- * spécialisation choisie (`specChoices`, par adresse), sinon une non possédée tirée au dé.
+ * spécialisation choisie (`specChoices`, par adresse), sinon une non possédée tirée au dé ; sous `choixSeuls`, il n'est
+ * pas acquis, ni un Talent tiré dont l'utilisation reste à choisir (`randomSpecPicks`).
  */
 export function resolveSpeciesTalents(sp: SpeciesData, opts: OptionsDeResolution, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
   return resolveSpeciesTalentsDetail(sp, opts, cat).map((t) => t.ref);
@@ -351,9 +353,9 @@ export function resolveSpeciesTalents(sp: SpeciesData, opts: OptionsDeResolution
 
 /** Les choix qui résolvent les Talents d'espèce. Chaque tirage prend son flux, `fluxDeCreation(seed,
  *  'talents', adresse, rang)` ; le rang `r` d'un tirage ne s'applique que si le rang `r - 1` est un doublon. */
-type OptionsDeResolution = Pick<ChoixDeCreation, 'seed' | 'speciesTalentChoices' | 'specChoices' | 'randomSpecPicks' | 'talentRerolls' | 'talentsRolled'>;
+type OptionsDeResolution = Pick<ChoixDeCreation, 'seed' | 'speciesTalentChoices' | 'specChoices' | 'randomSpecPicks' | 'talentRerolls' | 'talentsRolled'> & Pick<CreateHeroOptions, 'choixSeuls'>;
 
-/** Un Talent d'espèce résolu ; `tirage` pour un Talent tiré (LDB 05 l.484) : son adresse
+/** Un Talent d'espèce résolu : `tirage` pour un Talent tiré (LDB 05 l.484) : son adresse
  *  (`adresseDeCreation.especeTirage`), son rang de relance effectif, le dé de sa table et le jet qui l'a tiré,
  *  `doublon` au regard des Talents résolus avant lui, et les utilisations que le joueur choisit (vide quand la table
  *  fixe la spécialisation). */
@@ -374,22 +376,26 @@ export function resolveSpeciesTalentsDetail(sp: SpeciesData, opts: OptionsDeReso
     while (t.doublon && rang < relances) t = aRang(++rang);
     result.push({ ref: t.ref, tirage: { adresse, rang, de: table.die, jet: t.jet, doublon: t.doublon, utilisations: t.utilisations } });
   };
-  optionsDesTalentsDEspece(sp, opts.speciesTalentChoices).forEach((choisie, i) => {
+  optionsDesTalentsDEspece(sp, opts.speciesTalentChoices).forEach((option, i) => {
     const adresse = adresseDeCreation.especeTalent(i);
     const demandee = opts.speciesTalentChoices?.[adresse];
-    if (demandee != null && choisie == null) throw new Error(`Talent d'espèce « ${cleDOption(demandee)} » : hors des options de « ${cleDOption(sp.talents[i])} » (LDB 05 l.484).`);
-    const option = choisie ?? optionTiree(sp.talents[i], adresse, opts.seed);
+    if (demandee != null && option == null) throw new Error(`Talent d'espèce « ${cleDOption(demandee)} » : hors des options de « ${cleDOption(sp.talents[i])} » (LDB 05 l.484).`);
+    if (option == null) return;
     if ('table' in option) {
       const table = tableDeTalents(option.table, cat);
       for (let j = 0; j < option.pick; j++) tirer(table, adresseDeCreation.especeTirage(i, j));
     } else if ('id' in option) {
+      if (opts.choixSeuls && option.choix != null && !opts.specChoices?.[adresse]) return; // LDB 05 l.484 ; LDB 09 l.40 ; LDB 10 l.17
       result.push({ ref: designer('talent', option, opts.specChoices?.[adresse], (s) => !possedes().some((p) => p.id === option.id && p.spec === s), auDe(fluxDeCreation(opts.seed, 'specialisations', adresse)), cat) });
     }
   });
-  return opts.talentsRolled ?? true ? result : result.filter((t) => !t.tirage);
+  const acquis = opts.choixSeuls ? result.filter(({ tirage: x }) => !x?.utilisations.length || x.utilisations.includes(opts.randomSpecPicks?.[x.adresse] ?? '')) : result; // LDB 09 l.40 ; LDB 10 l.17
+  return opts.talentsRolled ?? true ? acquis : acquis.filter((t) => !t.tirage);
 }
 
 export interface CreateHeroOptions extends ChoixDeCreation {
+  /** Le héros des seuls choix posés : un choix absent reste vide, jamais complété au dé. #7158 */
+  choixSeuls?: true;
   /** La variante d'espèce du héros, déjà tirée (`poseDeLaVariante`). LDB 76 l.45 ; #6003 */
   variante?: ReferenceDeVariante;
   /** `id` STABLE de l'espèce (`SpeciesData.id`) — ≠ libellé. */
@@ -464,11 +470,13 @@ export function rollCharacteristics(sp: SpeciesData, rng: RNG, edition: CleDePro
 }
 
 /** Une Compétence d'espèce désignée sans spécialisation alors que son emplacement est un joker reçoit une
- *  spécialisation libre de cet emplacement tirée sur `rng`, les `autres` retenues exclues (`libreDEspece`). */
-function completerCompetenceDEspece(sp: SpeciesData, r: RefDesignee, autres: RefDesignee[], rng: RNG, cat: Catalogue): RefDesignee {
+ *  spécialisation libre de cet emplacement tirée sur `rng`, les `autres` retenues exclues (`libreDEspece`) ; sans `rng`,
+ *  `null`. */
+function completerCompetenceDEspece(sp: SpeciesData, r: RefDesignee, autres: RefDesignee[], rng: RNG | null, cat: Catalogue): RefDesignee | null {
   if (r.spec != null) return r;
   const slot = sp.skills.find((a): a is Extract<typeof a, { id: string }> => 'id' in a && a.id === r.id && a.choix != null);
-  return slot ? designer('skill', slot, undefined, libreDEspece(sp, slot, autres), auDe(rng), cat) : r;
+  if (!slot) return r;
+  return rng ? designer('skill', slot, undefined, libreDEspece(sp, slot, autres), auDe(rng), cat) : null;
 }
 
 /** Le flux du tirage `quoi` du Niveau `niveau` d'une recrue sans choix. */
@@ -561,14 +569,19 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   }
 
   // 4a) Talents : Talents d'espèce + 1 Talent de carrière (LDB 05 l.535, LDB 10 l.9, Maxi respecté).
-  const speciesTalents = resolveSpeciesTalents(sp, opts, cat);
+  const speciesTalentChoices = { ...opts.speciesTalentChoices };
+  if (!opts.choixSeuls) sp.talents.forEach((ref, i) => {
+    const adresse = adresseDeCreation.especeTalent(i);
+    if ('of' in ref) speciesTalentChoices[adresse] ??= optionTiree(ref.of, adresse, opts.seed);
+  });
+  const speciesTalents = resolveSpeciesTalents(sp, { ...opts, speciesTalentChoices }, cat);
   const acquis: PorteurDeTalents = { characteristics: chars, talents: [] };
   const addTalentRef = (ref: RefDesignee) => {
     acquerirTalent(acquis, ref, cat);
   };
   for (const t of speciesTalents) addTalentRef(t);
 
-  const chosenTalent = opts.careerTalent ?? talentTire(acquis, talentSlots(levels, 1, cat), [], fluxDuNiveau(opts.seed, 1, 'talent'), cat);
+  const chosenTalent = opts.careerTalent ?? (opts.choixSeuls ? undefined : talentTire(acquis, talentSlots(levels, 1, cat), [], fluxDuNiveau(opts.seed, 1, 'talent'), cat));
   if (chosenTalent) addTalentRef(chosenTalent);
 
   // Signe astral (ADE II 3) : effet appliqué AUX ATTRIBUTS DE DÉPART (±carac) + Talents octroyés,
@@ -576,6 +589,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   // d'acquisition des Talents.
   if (opts.starId) applyStarOps(opts.starId, chars, caracs, (ref, k) => {
     const adresse = adresseDeCreation.signe(k);
+    if (opts.choixSeuls && ref.choix != null && !specChoices[adresse]) return; // ADE II 03 l.53 ; LDB 09 l.40 ; LDB 10 l.17
     const prendre = auDe(fluxDeCreation(opts.seed, 'specialisations', adresse));
     addTalentRef(designer('talent', ref, specChoices[adresse], undefined, prendre, cat));
   }, cat);
@@ -593,6 +607,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   const repartition = opts.skillAdvances ?? repartitionDeCarriere(carriere);
   for (const c of carriere) {
     const adv = c.ajout ? 0 : repartition[c.cle] ?? 0;
+    if (!c.designee && opts.choixSeuls) continue;
     const designee = c.designee ?? designer('skill', c.ref, undefined, (s) => c.libre(s) && !parDefaut.has(refKey(c.ref.id, s)), auDe(fluxDeCreation(opts.seed, 'specialisations', c.adresse)), cat);
     if (!c.designee) parDefaut.add(refKey(designee.id, designee.spec));
     addSkill(designee, adv);
@@ -605,7 +620,8 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   const retenues = [...espece.plus5, ...espece.plus3];
   const tenues = new Set<string>();
   retenues.forEach((r, i) => {
-    const designee = completerCompetenceDEspece(sp, r, retenues.filter((_, j) => j !== i), fluxDeCreation(opts.seed, 'competences-espece', i), cat);
+    const designee = completerCompetenceDEspece(sp, r, retenues.filter((_, j) => j !== i), opts.choixSeuls ? null : fluxDeCreation(opts.seed, 'competences-espece', i), cat);
+    if (!designee) return;
     retenues[i] = designee;
     const cle = refKey(designee.id, designee.spec);
     if (tenues.has(cle)) throw new Error(`Compétence d'espèce « ${cle} » : déjà retenue par un autre emplacement de la liste de « ${sp.id} » (LDB 05 l.484).`);
@@ -614,12 +630,6 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   });
   for (const ref of opts.langues?.refs ?? []) addSkill(ref, opts.langues!.points);
 
-  // 5) Possessions de Classe et des Niveaux 1 à `niveau` (LDB 05 l.552, l.572), emplacements résolus par
-  //    `opts.trappingChoices` avant `doterLePorteur`.
-  const suivant = levels.find((l) => l.level === niveau + 1)?.trappings ?? [];
-  const enSus = (opts.dotationsDuNiveauSuivant ?? []).map((i) => garanti(suivant[i], i, `dotation du Niveau ${niveau + 1} de « ${opts.careerId} »`));
-  const rawTrappings = resolveTrappingChoices([...dotationsDuHeros(opts.careerId, niveau, cat), ...enSus], opts.trappingChoices ?? {}, cat);
-  const { items, mentions } = doterLePorteur(rawTrappings, fluxDeCreation(opts.seed, 'possessions'), opts.idNeuf, contexteDeNaissanceDObjet({ species: opts.speciesId, career: opts.careerId }, cat), undefined, cat);
   const id = opts.id ?? opts.idNeuf('hero');
 
   // Destin / Résilience
@@ -635,7 +645,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
     const slot = slotsDuNiveau[i];
     if (!slot?.needsChoice) continue;
     const designation = designateSlot(heroSoFar, opts.careerId, slot, designee.id, designee.spec, sSlots, cat);
-    if (!designation.ok) throw new Error(`Compétence de carrière « ${refKey(designee.id, designee.spec)} » : ${designation.reason} (LDB 05 l.535).`);
+    if (!designation.ok) throw new Error(`Compétence de carrière « ${refKey(designee.id, designee.spec)} » : ${designation.reason.motif} (LDB 05 l.535).`);
   }
   if (chosenTalent) designerLeTalentDeCarriere(heroSoFar, opts.careerId, levels, 1, chosenTalent, cat);
 
@@ -647,6 +657,15 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   const ouverts = magieMineureOuverte(heroSoFar, cat);
   const horsMagieMineure = (opts.pettySpells ?? []).filter((id) => !ouverts.includes(id));
   if (horsMagieMineure.length) throw new Error(`Sorts de Magie mineure « ${horsMagieMineure.join(', ')} » : hors des sorts mineurs ouverts au héros (LDB 10 l.714 ; LRCC 23 l.37).`);
+
+  // 5) Possessions de Classe et des Niveaux 1 à `niveau` (LDB 05 l.552, l.572), emplacements résolus par
+  //    `opts.trappingChoices` avant `doterLePorteur`, nées à la Taille du héros (ADE II 02 l.751 ; #4091).
+  const variante = opts.variante && garanti(poseDeLaVariante(garanti(opts.espece, opts.speciesId, 'espèce du modèle'), opts.variante, cat), opts.variante.facultatif, 'variante offerte');
+  const suivant = levels.find((l) => l.level === niveau + 1)?.trappings ?? [];
+  const enSus = (opts.dotationsDuNiveauSuivant ?? []).map((i) => garanti(suivant[i], i, `dotation du Niveau ${niveau + 1} de « ${opts.careerId} »`));
+  const rawTrappings = resolveTrappingChoices([...dotationsDuHeros(opts.careerId, niveau, cat), ...enSus], opts.trappingChoices ?? {}, cat);
+  const porteur = { species: opts.speciesId, career: opts.careerId, size: tailleDuHeros(heroSoFar.talents ?? [], variante, cat) };
+  const { items, mentions } = doterLePorteur(rawTrappings, fluxDeCreation(opts.seed, 'possessions'), opts.idNeuf, contexteDeNaissanceDObjet(porteur, cat), undefined, cat);
 
   const hero = assemblerLeHeros({
     espece: sp,
@@ -671,7 +690,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
     details: opts.details,
     motivation: opts.motivation,
     apparence: opts.apparence,
-    ...(opts.variante ? { variante: { pose: garanti(poseDeLaVariante(garanti(opts.espece, opts.speciesId, 'espèce du modèle'), opts.variante, cat), opts.variante.facultatif, 'variante offerte'), flux: fluxDeCreation(opts.seed, 'variante', 'mutation', 'pose') } } : {}),
+    ...(variante ? { variante: { pose: variante, flux: fluxDeCreation(opts.seed, 'variante', 'mutation', 'pose') } } : {}),
   }, cat);
   for (const i of opts.dotationsDuNiveauSuivant ?? []) cocherLaDotationDeRang(hero, i, cat);
   return hero;
@@ -710,12 +729,19 @@ export interface HerosResolu {
   variante?: { pose: TraitPose; flux: RNG };
 }
 
+/** La Taille d'un héros aux Talents `talents` et à la variante d'espèce `variante` : celle du premier Talent qui en porte une
+ *  (`sizeFromTalents`), le Talent de la variante compris (`talentDeLaTaille`), sinon Moyenne. SEULE lecture, pour la
+ *  dotation de la création comme pour l'assemblage. LDB 85 l.344-354 ; #572 ; #6003 */
+export function tailleDuHeros(talents: readonly { talentId: string }[], variante: TraitPose | undefined, cat: Catalogue): SizeCategory {
+  const deLaVariante = variante && talentDeLaTaille(variante, cat);
+  return sizeFromTalents([...talents.map((t) => t.talentId), ...(deLaVariante ? [deLaVariante] : [])], (id) => tailleDuTalent(id, cat)) ?? 'moyenne';
+}
+
 /** Le héros des valeurs résolues `r`, sans tirage hors la pose de la mutation d'une variante (`HerosResolu.variante`) : Traits d'espèce, Taille, Blessures, effets d'acquisition des
  *  Talents, Chance et Détermination, sorts, armures d'une pièce (`armuresRapides`), loadout. */
 export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const sp = r.espece;
-  // Trait RACIAL de l'espèce (#572) — Ogre `{id:'ogre'}` (encombrance/consommation ×2, ADE2 « Ogres
-  // et Mutations » l.708 « Un Lourd Fardeau ») : résolu et posé sur `Combatant.traits` (MÊME résolution
+  // Trait RACIAL de l'espèce (#572) — Ogre `{id:'ogre'}` (encombrance/consommation ×2, ADE II 02 l.751) : résolu et posé sur `Combatant.traits` (MÊME résolution
   // que le spawn de créature bestiaire, #513).
   const porteurDeTraits = { id: r.id, indice: indiceSurLeProfil((k) => r.characteristics[k], cat) };
   const speciesTraits = traitsDuPorteur(sp.traits ?? [], porteurDeTraits);
@@ -729,8 +755,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
   const talents = acquis.talents ?? [];
   const traits = [...speciesTraits, ...variante];
 
-  // Taille (LDB 85 l.344-354) — portée par `TalentData.size` (#572) : `sizeFromTalents` sur les talents, sinon Moyenne.
-  const size = sizeFromTalents(talents.map((tt) => tt.talentId), (id) => tailleDuTalent(id, cat)) ?? 'moyenne';
+  const size = tailleDuHeros(talents, undefined, cat);
 
   const { fate: _destin, ...horsDestin } = r.reserves;
   const sansBlessures: Omit<Combatant, 'wounds'> = {

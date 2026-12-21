@@ -11,6 +11,7 @@ import { nomDuMembre, nomEnVue } from './visionDuGroupe';
 import { effectifDeLaCompagnie, membreParId } from './compagnies';
 import { fateSaveOptions } from '../engine/fortune';
 import { refusDuPatient } from './acteDeSoin';
+import { refusDit, humanizeRefus } from './codex/humanize';
 import { porteursDuGroupe } from './monde/combatants';
 import { findMoraleFactor, payChoices } from '../engine/crewMorale';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
@@ -279,7 +280,7 @@ const TALENT = aCout({ lue: (d) => d.resolver === 'learnTalent', liste: (h: Comb
 /** LDB 23 l.132-136 */
 const ENTRAINEMENT = aCout({ lue: (d) => d.resolver === 'entrainement', liste: (h: Combatant, _activite, _s, _c, cat) => entrainementOptions(h, cat), valeur: cleDEntrainement, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
 /** LDB 23 l.74-78 */
-const OUVRAGE = aCout({ lue: aEngager, liste: (_h, _activite, _s, _c, cat) => craftCatalog(cat), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ prix: fromBrass(o.materialsBrass) }) });
+const OUVRAGE = aCout({ lue: aEngager, liste: (h, _activite, _s, _c, cat) => craftCatalog(cat, h.size), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ prix: fromBrass(o.materialsBrass) }) });
 /** Les inventions que planifie l'Activité, par la Trapping qu'elles produisent. CRB 048 l.163 */
 const INVENTION: CibleDeLaComposition<string> = {
   lue: aPlanifier, liste: (_h, def) => Object.keys(def.recettes ?? {}), valeur: (id) => id,
@@ -456,9 +457,9 @@ export const OUVERTS_DU_CHOIX = {
   },
   relacheATerre: { accorder: reglage('relacheATerre', 'accorder', ouiNon((s) => !!s.pendingShoreLeave)) },
   infirmerie: {
-    patient: reglage('infirmerie', 'patient', (s) => {
+    patient: reglage('infirmerie', 'patient', (s, _pid, cat) => {
       const verrou = soinEnCours(s) ? libelleDeLaFermeture('soinEnCours') : null;
-      return porteursDuGroupe(s).map((h) => ouverte(h.id, nomDuMembre(s, h), verrou ?? refusDuPatient(s, h.id, s.medic ?? {})));
+      return porteursDuGroupe(s).map((h) => ouverte(h.id, nomDuMembre(s, h), verrou ?? refusDit(refusDuPatient(s, h.id, s.medic ?? {}), cat)));
     }, (s) => s.medic?.patientId ?? null),
     abandon: reglage('infirmerie', 'abandon', (s) => {
       if (s.pendingSurgery?.roll != null && s.pendingSurgery.drCible == null) return [];
@@ -525,7 +526,7 @@ export const OUVERTS_DU_CHOIX = {
     refuser: aLEchoppe('refuser', (_s, m) => MODES_DE_MARCHE.map((mode) => duMarche(mode, refusDeRefusDuMarche(m, mode)))),
     marchander: aLEchoppe('marchander', (s, m, cat) => MODES_DE_MARCHE.map((mode) => duMarche(mode, refusDeMarchandage(s, m, mode, cat)))),
     chercher: aLEchoppe('chercher', (s, m, cat) => [ouverte(true, libelleDuChoix('marchand', 'chercher'), refusDeRecherche(s, m, cat))]),
-    reparer: aLEchoppe('reparer', (s, m, cat) => objetsAReparer(s, m, objetDuNarratif(s.campaignNarratif, cat)).map((o) => ouverte(o.item.uid, `${o.item.label} · ${nomDuMembre(s, o.hero)}`, o.refus))),
+    reparer: aLEchoppe('reparer', (s, m, cat) => objetsAReparer(s, m, objetDuNarratif(s.campaignNarratif, cat), cat).map((o) => ouverte(o.item.uid, `${o.item.label} · ${nomDuMembre(s, o.hero)}`, o.refus))),
     // LDB 59 l.64-76
     trocCeder: aLEchoppe('trocCeder', (s, m, cat) => optionsDeTroc(s, m, objetDuNarratif(s.campaignNarratif, cat), cat).map((o) => {
       const hero = garanti(membreParId(s, o.heroId), o.heroId, 'héros cédant');
@@ -668,7 +669,7 @@ export const OUVERTS_DU_CHOIX = {
     alea: reglage('batailleDeMasse', 'alea', (s, _pid, cat) => {
       const de = deDAleaDeBataille(cat);
       if (!s.massBattle || !de) return [];
-      const refus = refusDAlea(s);
+      const refus = refusDAlea(s, cat);
       return [
         ouverte(null, t('mbf.tirerAlea', { die: formatDice(de) }), refus),
         ...collectionDuCatalogue('massBattleHazards', cat).map((h) => ouverte(h.id, h.label, refus)),
@@ -689,7 +690,7 @@ export const OUVERTS_DU_CHOIX = {
       libelle: libelleDuChoix('creation', 'renommer'), courant: s.creation?.brouillon.label ?? null,
       valeurs: null, bornes: null, note: null, texteLibre: true,
     }),
-    jouer: reglage('creation', 'jouer', (s, _pid, cat) => (s.creation ? gestesOfferts(s.creation.brouillon, cat).map((g) => ouverte(g.cle, g.geste.geste, g.refus)) : [])),
+    jouer: reglage('creation', 'jouer', (s, _pid, cat) => (s.creation ? gestesOfferts(s.creation.brouillon, cat).map((g) => ouverte(g.cle, g.geste.geste, refusDit(g.refus, cat))) : [])),
   },
   // LDB 05 l.793-841, LDB 17 l.81, CRB 017 l.23-25, l.70 : chaque case que le modèle d'un héros porte se coche ou se
   // décoche jusqu'à la fin de la séance, par le siège du MJ (#5295).
@@ -783,7 +784,7 @@ export function refusDuChoixNomme(
   if (!garanti(fenetreDuRegistre(fenetre), fenetre, 'fenêtre à choix').ouverte(s)) return t('choix.refus.fermee');
   if ((pid !== undefined) !== (declaration.portee === 'rangee')) return t('choix.refus.rangee');
   const duMonde = declaration.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
-  if (duMonde) return duMonde;
+  if (duMonde) return humanizeRefus(duMonde, catalogueDu(s));
   if (declaration.portee === 'rangee' && declaration.qui === 'proprietaire' && !seatOwns(s, decidingSeat(s), pid as IdDeHeros)) return t('choix.refus.autreSiege');
   const lu = reglageDuChoixDeFenetre(s, fenetre, axe, pid, cat);
   if (lu.texteLibre) return typeof valeur === 'string' && valeur.trim() ? null : t('choix.refus.valeur');

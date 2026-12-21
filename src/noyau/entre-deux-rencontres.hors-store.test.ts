@@ -12,6 +12,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { fenetreDuSoin } from './soin';
+import { refusDeLActeALInfirmerie } from './acteDeSoin';
 import { draineCascade } from './cascade.testkit';
 import { poserInconscientDeSaignement, stacks } from '../engine/conditions';
 import { dayIndex } from '../engine/clock';
@@ -141,6 +142,8 @@ describe('le soigneur de l’infirmerie se choisit (réglage `soins.soigneur`)',
     g().jetRegler('soins', 'soigneur', 'p');
     expect(g().pendingHeal?.healerId).toBe('doc');
     expect(g().refus?.texte).toBe(t('medic.soigneurSansActe', { name: 'p' }));
+    const soin = g().pendingHeal!;
+    expect(refusDeLActeALInfirmerie({ ...g(), medic: { ...g().medic!, soigneurId: 'p' } }, soin.mode)).toEqual({ motif: 'soigneurSansActe', qui: nomDe(g().party.find((h) => h.id === 'p')!) });
     expect(fenetreDuSoin(g())?.soigneur?.options.map((o) => o.valeur)).toEqual(['doc']);
   });
 });

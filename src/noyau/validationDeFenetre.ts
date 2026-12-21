@@ -16,13 +16,14 @@ import type { Get, Set } from './flowTypes';
 import { libelleDeLaFermeture } from './libelles';
 import { estFenetreAValider, seanceDuChapitre, validationDeLaFenetre, type FenetreAValider } from './modalArbiter';
 import { refuserGesteDuSiege } from './refusVisible';
-import type { FermetureDuJet } from './rollFlowFactory';
+import type { FermetureDuJet } from '../engine/journal';
 import { fermetureDuQuorum, jouerOuMarquer } from './sortieDeFenetre';
 import { noteDAubergeCouverte } from './restFlow';
 import { semaineAReprendre } from './choixDeFenetre';
 import { activitesDuNavireEnResolution } from './seaActivities';
 import { interludeDrawPending, obligationDeRevenus } from './verdictsDInterlude';
 import { fermetureDuRoundSuivant } from './massBattleFlow';
+import { humanizeRefus } from './codex/humanize';
 
 /** Le verbe qui valide une fenêtre (`ActionsDuNoyau.fenetreValider`). */
 export const VERBE_DE_VALIDATION = 'fenetreValider' as const satisfies keyof Pick<ActionsDuNoyau, 'fenetreValider'>;
@@ -75,7 +76,7 @@ export function refusDeLaValidationNommee(s: JeuAValider, fenetre: FenetreAValid
   const validation = garanti(validationDeLaFenetre(fenetre), fenetre, 'validation déclarée');
   if (!validation.ouverte(s)) return t('validation.refus.fermee');
   const duMonde = validation.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
-  if (duMonde) return duMonde;
+  if (duMonde) return humanizeRefus(duMonde, catalogueDu(s));
   const fermee = fermetureDeLaValidation(s, fenetre);
   return fermee && libelleDeLaFermeture(fermee);
 }

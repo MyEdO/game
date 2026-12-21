@@ -525,7 +525,7 @@ function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readon
       return [...parcours, son(SONS_DE_LA_PARTIE.pas, Math.min(PAS_MAX, Math.max(1, Math.floor(e.payload.path.length / CASES_PAR_PAS))), ECART_DES_PAS_S)];
     }
     if (e.evt === 'move_blocked') return [son(SONS_DE_LA_PARTIE.heurt)];
-    if (e.evt === 'battle_over') return e.payload.victory ? [son(SONS_DE_LA_PARTIE.victoire)] : [];
+    if (e.evt === 'battle_over') return e.payload.issue === 'victoire' ? [son(SONS_DE_LA_PARTIE.victoire)] : [];
     if (e.evt === 'dice_roll') return [son(SONS_DE_LA_PARTIE.des)];
     if (e.evt === 'sfx') return sonDEffet(e.payload.id) ? [son(e.payload.id)] : [];
     return [];

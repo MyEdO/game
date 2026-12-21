@@ -59,8 +59,9 @@ function aurasSuivies(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
  * LE MAXIMUM DES BLESSURES SUIT SES PORTEURS (LDB 05 l.1001, LDB 48 l.23, LDB 48 l.27). Tout champ de
  * premier niveau que l'écriture a remplacé voit chaque combattant qu'il porte réconcilié par
  * `blessuresReconciliees`, à chaque chemin de `CHEMINS_DES_COMBATTANTS` — dérivé du type `EtatDeJeu`
- * (`scripts/gen-combattants-de-l-etat.mjs`), aucune collection nommée ici. Un acteur muté EN PLACE
- * garde son objet (`touchActors`) : c'est le champ remplacé qui dit qu'il a pu changer, jamais
+ * (`scripts/gen-combattants-de-l-etat.mjs`), aucune collection nommée ici —, hors ceux d'un élément de tableau
+ * intermédiaire identique à celui de `prev` : un élément gardé dit que rien sous lui n'a changé. Un acteur muté
+ * EN PLACE garde son objet (`touchActors`) : c'est le champ remplacé qui dit qu'il a pu changer, jamais
  * l'identité du combattant. Seul un combattant dont les Blessures bougent est copié, avec ses
  * conteneurs ; tout autre objet rendu est celui reçu, et une écriture déjà réconciliée ne rend rien
  * (réentrance structurelle).
@@ -69,7 +70,7 @@ function blessuresSuivies(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
   return combattantsReecrits(s, (c) => {
     const wounds = blessuresReconciliees(c);
     return wounds === c.wounds ? c : { ...c, wounds };
-  }, (champ) => s[champ] !== prev[champ]);
+  }, prev);
 }
 
 /**

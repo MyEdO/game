@@ -5,7 +5,7 @@ import type { Difficulty } from './types';
 import { MINUTES_PER_DAY } from './clock';
 import { contractDisease, symptomOnTick, tickDisease } from './disease';
 import { catalogueDu } from './catalogueDu';
-import { flowSchema, noeudTestFixe, type gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { flowSchema, mecaniqueDe, noeudTestFixe, passifsDe, type gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { schema as schemaDesSymptomes } from '../data/schemas/defs/symptoms';
 import { schema as schemaDesMaladies } from '../data/schemas/defs/maladies';
 import { combattantDeTest } from './combattantDeTest.testkit';
@@ -13,7 +13,7 @@ import { desEnSuite } from './dice.testkit';
 import { porteEntretien } from './upkeepPorte.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const vide = catalogueDeTest({});
 const ldb = { book: 'livre-de-base', page: 190 };
@@ -107,6 +107,31 @@ describe('schéma des nœuds de cycle de maladie', () => {
       }));
     }
   });
+  it('la suspension de Talents sans durée ne s’écrit qu’au passif d’un symptôme (CRB 039 l.187)', () => {
+    const flair = idDeFixtureSousCatalogue('talent', 'flair-du-banc', undefined, vide);
+    const avecTalent = catalogueDeTest({ ...livreDe(cat), 'talents.json': [{ id: flair, type: 'talents', label: 'Flair du banc', max: 1, test: null, desc: '', source: ldb }] });
+    const suspension = { op: 'suppressTalents', talents: [{ id: flair }] };
+    expect([
+      parserSousCatalogue(schemaDesSymptomes, [{ ...symptome, passive: [suspension] }], avecTalent).success,
+      parserSousCatalogue(passifsDe(), [suspension], avecTalent).success,
+      parserSousCatalogue(passifsDe(mecaniqueDe({ 'charMod.min': 'admis' }).gameOp), [suspension], avecTalent).success,
+    ]).toEqual([true, false, false]);
+  });
+  it('le Test à la fin d’un symptôme admet un `si` dans son échec, refuse la réussite peuplée et tout Test ou choix imbriqué (LDB 20 l.163)', () => {
+    const branche = effet({ op: 'kill' });
+    const aLaTete = { kind: 'si', condition: { kind: 'location', is: 'tete' }, alors: branche };
+    const fin = (n: object) => parserSousCatalogue(schemaDesSymptomes, [{ ...symptome, aLaFin: { ...symptome.onTick.test, ...n } }], cat);
+    expect(fin({ echec: aLaTete }).success).toBe(true);
+    for (const [n, chemin, attendu] of [
+      [{ reussite: branche }, 'reussite', 'ne serait jamais jouée'],
+      [{ echec: { ...aLaTete, alors: symptome.onTick.test } }, 'echec', 'nœud interactif (« test »)'],
+      [{ echec: { kind: 'sequence', etapes: [{ kind: 'choix', invite: 'Fixture.', oui: branche }] } }, 'echec', 'nœud interactif (« choix »)'],
+    ] as const) {
+      const refus = fin(n);
+      expect(refus.success).toBe(false);
+      expect(refus.error?.issues).toContainEqual(expect.objectContaining({ path: [0, 'aLaFin', chemin], message: expect.stringContaining(attendu) }));
+    }
+  });
 });
 
 describe('le moteur diffère l’épreuve écrite dans le nœud', () => {
@@ -127,7 +152,7 @@ describe('le moteur diffère l’épreuve écrite dans le nœud', () => {
     tickDisease(c, MINUTES_PER_DAY, desEnSuite([]), defer, undefined, undefined, cat);
     expect(specs).toMatchObject([{
       kind: 'maladie-test-quotidien', difficulty, test,
-      meta: { diseaseName: 'toxine-aigue-du-banc', symptomId: toxine, opsEchec },
+      meta: { source: { kind: 'maladie', id: 'toxine-aigue-du-banc' }, symptomId: toxine, opsEchec },
     }]);
   });
 
@@ -139,7 +164,7 @@ describe('le moteur diffère l’épreuve écrite dans le nœud', () => {
     tickDisease(c, MINUTES_PER_DAY, desEnSuite([]), defer, undefined, undefined, cat);
     expect(specs).toMatchObject([{
       kind: 'maladie-test-quotidien', difficulty: 'intermediaire', test,
-      meta: { diseaseName: maladieId, symptomId: fievre, opsEchec: [aggravation] },
+      meta: { source: { kind: 'maladie', id: maladieId }, symptomId: fievre, opsEchec: [aggravation] },
     }]);
   });
 });

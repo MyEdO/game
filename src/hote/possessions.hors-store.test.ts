@@ -110,6 +110,71 @@ it('renomme la bête du propriétaire et la débarque par le dossier du navire q
   expect(getState().possessions.find((x) => x.uid === bete)?.location.kind).toBe('avec-son-proprietaire');
 });
 
+it('le dossier dit ce que la maquette dessine : compteurs nommés, mesures, titre et signes du profil, pictos des traits, porteurs visés ouverts', () => {
+  const { getState, setState, actions } = ouvrirLeBanc();
+  lancerLeScenario(getState, setState, lancementDuScenario(scenario, idsDeTest, getState().catalogue));
+  const capitaine = getState().party[0];
+  const bien = { ownerId: capitaine.id, location: { kind: 'avec-son-proprietaire' } as const, items: [] };
+  const mule = actions.ajouterLaPossession({ ...bien, nature: 'bete', ref: { id: 'mule' } });
+  const diligence = actions.ajouterLaPossession({ ...bien, nature: 'vehicule', vehicleId: 'diligence' });
+  actions.ajouterLaPossession({ ...bien, nature: 'navire', vehicleId: 'cogue', label: 'La Sterne',
+    naval: { morale: { score: 60, lastMoraleWeek: 0, factors: [] } } });
+  setState({ vessel: { ...getState().vessel!, cargo: [{ uid: 'sel', cargoId: 'laine-mer', enc: 40, basePriceGold: 1 }] } });
+  const part = (objet: string, id: string) => {
+    const s = getState();
+    const p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
+    return zonesDeLEcran(s, p, fenetreADessiner(s), { fiche: { porteur: capitaine.id, objet } }, null, [])['fiche.objet'][0].elements
+      .find((e): e is Entite => e.type === 'entite' && e.id === id)!;
+  };
+  const cogue = `bien/${getState().vessel!.uid}`;
+  // Le scénario épingle ses quatre héros à un rôle d'équipage (`shipRole`).
+  expect(part(cogue, 'identite').compteurs).toEqual([
+    expect.objectContaining({ libelle: 'Équipage', valeur: '15' }), expect.objectContaining({ libelle: 'Aux voiles', valeur: '8' }),
+    expect.objectContaining({ libelle: 'Héros à un poste', valeur: '4' }),
+  ]);
+  expect(part(cogue, 'identite').elements).toEqual(expect.arrayContaining([
+    expect.objectContaining({ id: 'blessures', libelle: 'Coque' }), expect.objectContaining({ id: 'moral', texte: '75' }),
+    expect.objectContaining({ id: 'charge', libelle: 'Cale' }), expect.objectContaining({ id: 'longueur', libelle: '25 mètres', valeur: null }),
+  ]));
+  expect(part(cogue, 'profil')).toMatchObject({ nom: 'Profil du navire' });
+  expect(part(cogue, 'profil').elements).toContainEqual(expect.objectContaining({ libelle: 'Man', valeur: '−1' }));
+  expect(part(cogue, 'contenu').elements).toContainEqual(expect.objectContaining({ id: 'traits', elements: [
+    expect.objectContaining({ nom: 'Peu maniable', icone: 'action/tenir-la-barre' }), expect.objectContaining({ nom: 'Robuste', icone: 'nautique/coque' }),
+  ] }));
+  const vers = part(`${cogue}/charge`, 'contenu').elements.flatMap((e) => (e.type === 'entite' ? e.elements : []))
+    .find((e) => e.type === 'formulaire' && e.champs.some((c) => 'valeur' in c && c.valeur === diligence));
+  expect(vers).toMatchObject({ page: { nom: 'Diligence', elements: expect.arrayContaining([
+    expect.objectContaining({ type: 'icone', id: 'figure/vehicule', icone: 'voyage/diligence' }),
+    expect.objectContaining({ id: 'proprietaire', valeur: capitaine.label }),
+    expect.objectContaining({ id: 'charge', courant: 0, max: 80 }),
+  ]) } });
+
+  expect(part('bien/' + mule, 'identite').compteurs).toEqual([
+    expect.objectContaining({ libelle: 'Enc de charge' }), expect.objectContaining({ libelle: 'Enc de place à bord' }),
+    expect.objectContaining({ libelle: 'Mouvement', valeur: '4' }),
+  ]);
+  expect(part('bien/' + mule, 'identite').elements).toContainEqual(expect.objectContaining({ id: 'charge', libelle: 'Charge' }));
+  expect(part('bien/' + mule, 'profil')).toMatchObject({ nom: 'Profil de la bête' });
+  expect(part('bien/' + mule, 'contenu').elements).toContainEqual(expect.objectContaining({ id: 'traits', elements: expect.arrayContaining([
+    expect.objectContaining({ nom: 'Dressé (Trait)', icone: 'voyage/dresse' }), expect.objectContaining({ nom: 'Nerveux', icone: 'voyage/nerveux' }),
+  ]) }));
+  expect(part('bien/' + mule, 'gestes').elements).toContainEqual(expect.objectContaining({ id: 'embarquement', valeurs: [
+    expect.objectContaining({ libelle: 'La Sterne', page: expect.objectContaining({ elements: expect.arrayContaining([
+      expect.objectContaining({ type: 'icone', id: 'figure/navire' }), expect.objectContaining({ id: 'modele', valeur: 'Cogue' }),
+      expect.objectContaining({ id: 'charge', courant: 0, max: 300 }),
+    ]) }) }),
+  ] }));
+
+  expect(part('bien/' + diligence, 'identite').compteurs).toEqual([
+    expect.objectContaining({ libelle: 'Enc de chargement', valeur: '80' }), expect.objectContaining({ libelle: 'Enc du véhicule', valeur: '100' }),
+    expect.objectContaining({ libelle: 'Bêtes de trait', valeur: '2' }),
+  ]);
+  expect(part('bien/' + diligence, 'identite').elements).toContainEqual(expect.objectContaining({ id: 'charge', libelle: 'Chargement' }));
+  expect(part('bien/' + diligence, 'profil')).toMatchObject({ nom: 'Profil du véhicule' });
+  expect(part('bien/' + diligence, 'profil').elements).toContainEqual(expect.objectContaining({ id: 'profil/Att', detail: 'Attelage : 2 bêtes' }));
+  expect(part('bien/' + diligence, 'profil').elements).toContainEqual(expect.objectContaining({ id: 'profil/Ch', libelle: 'Ch', detail: 'Chargement' }));
+});
+
 it('à quai, Entrée reste sur la fermeture du port malgré les formulaires de recrutement et de vivres', () => {
   const { getState, setState, actions } = ouvrirLeBanc();
   lancerLeScenario(getState, setState, lancementDuScenario(scenario, idsDeTest, getState().catalogue));
@@ -124,4 +189,24 @@ it('à quai, Entrée reste sur la fermeture du port malgré les formulaires de r
     .toEqual(expect.arrayContaining(['recruterLEquipage', 'avitaillerLeNavire']));
   expect([...zones['fenetre.gestes'], ...services].filter((e) => 'focus' in e && e.focus).map((e) => e.id))
     .toEqual(['fenetreFermer@port']);
+});
+
+it.each([
+  { cas: 'quatre héros Moyens, leur cheval Grand et 11 inscrits', petits: 0, cheval: true, attendu: '18 sur 15' },
+  { cas: 'un héros Petit, trois Moyens et 11 inscrits, l’espace entamé compté entier', petits: 1, cheval: false, attendu: '15 sur 15' },
+])('la puce Équipage du navire compte les espaces occupés à bord : $cas (MDG 12 l.21-35)', ({ petits, cheval, attendu }) => {
+  const { getState, setState, actions } = ouvrirLeBanc();
+  lancerLeScenario(getState, setState, lancementDuScenario(scenario, idsDeTest, getState().catalogue));
+  const [capitaine] = getState().party;
+  setState({
+    party: getState().party.map((h, i) => (i < petits ? { ...h, size: 'petite' } : h)),
+    vessel: { ...getState().vessel!, crew: [{ roleId: 'mousse', count: 11 }] },
+  });
+  if (cheval) actions.ajouterLaPossession({ ownerId: capitaine.id, location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'bete',
+    ref: { custom: { type: 'statblock', label: 'Cheval', char: {}, traits: [{ id: 'taille', arg: 'Grande' }] } } } as never);
+  const s = getState();
+  const p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
+  const equipage = zonesDeLEcran(s, p, fenetreADessiner(s), { fiche: { porteur: capitaine.id, objet: `bien/${s.vessel!.uid}/equipage` } }, null, [])['fiche.objet'][0]
+    .elements.find((e): e is Entite => e.type === 'entite' && e.id === 'contenu')!.elements;
+  expect(equipage).toContainEqual(expect.objectContaining({ id: 'equipage', valeur: attendu }));
 });

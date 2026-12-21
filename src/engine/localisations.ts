@@ -1,3 +1,4 @@
+import type { CritTableKey } from '../data/schemas/catalogue/criticals';
 import type { Main } from './types';
 
 /** Localisations d'impact. LDB 13 l.140-145. */
@@ -26,4 +27,12 @@ export function membreDeLAttaque(attackKind: string | undefined, main: Main | un
   if (attackKind === 'pietinement') return 'jambeD';
   if (attackKind === undefined || attackKind === 'arme') return brasDeLaMain(main ?? 'main');
   return 'corps';
+}
+
+/** La Localisation d'une zone sans côté (`critTableSchema`) : le bras directeur (#153) ; maison (#6026) : la jambe droite.
+ *  Lustria 79 l.105 */
+export function localisationDeLaZone(zone: CritTableKey): HitLocation {
+  if (zone === 'bras') return brasDeLaMain('main');
+  if (zone === 'jambe') return 'jambeD';
+  return zone;
 }

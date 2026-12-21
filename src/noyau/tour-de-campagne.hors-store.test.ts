@@ -20,11 +20,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { ouvrirAuGroupe, ouvrirLeLancement, rouvrirLaSauvegarde, ErreurDeGeste, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from '../hote/partie';
 import { rouverteChangee } from '../hote/sauvegardes.testkit';
+import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
 import { jouerLeTourDeCampagne } from '../hote/tour';
-import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../hote/geste';
+import { auSiege } from '../hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { factionDeTest, GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { BELLIGERANTE, factionDeTest, FACTIONS_DES_CRANS, GUILDE, JALOUSE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { buildScene } from './mapSpec';
@@ -35,7 +36,8 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { lireSave, snapshotSave } from './persistance/save';
 import { jeuBranche } from './branchement';
-import { compagnieParId, effectifDeLaCompagnie, herosPlaces, reserveDuHeros } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, herosPlaces, positionDuGroupe, reserveDuHeros } from './compagnies';
+import { placesOffertes } from './creation/engagement';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { devisDeTrajet } from './travelFlow';
@@ -62,6 +64,7 @@ import type { GameOp } from '../engine/ops';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { skillCharacteristicById } from '../engine/character';
 import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
+import { faitsDe } from '../engine/faits';
 import type { CompagnieDeDepart, WorldMap } from './worldMap';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { Scene } from './monde/scene';
@@ -92,8 +95,11 @@ import {
   REGLAGE,
   RECRUTEURS,
   carte,
+  enVilleSur,
+  faitsDuTour,
   jeu,
   jouerLesOps,
+  ordonnerAuSiege,
   poser,
   poserSous,
   sceneDu,
@@ -101,6 +107,7 @@ import {
 import { fluxDerive } from '../engine/dice';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import { humanizeRefus } from './codex/humanize';
+import { dataLabel } from '../data/schemas/dataLabel';
 
 const VIDE = catalogueDeTest({});
 /** La chaîne de `carte`, ses compagnies de départ déclarées sous le profil `profil` : deux de la guilde en B, une de la
@@ -116,12 +123,19 @@ const ALLIEE = factionDeTest('alliee-de-fixture');
 const NEUTRE = factionDeTest('neutre-de-fixture');
 /** Une faction hostile à la guilde et à la ligue. MyEdO/game#6081 */
 const RIVALE = factionDeTest('rivale-de-fixture');
+/** Une faction alliée de la seule alliée, et une alliée de la ligue et de la rivale. MyEdO/game#7129 */
+const ARRIERE = factionDeTest('arriere-alliee-de-fixture');
+const AMBIGUE = factionDeTest('ambigue-de-fixture');
 const FACTIONS = [
   ...LIVRE_DES_FACTIONS['factions.json'],
   { type: 'factions', id: RIVALE, label: 'La rivale', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: GUILDE }, attitude: 'hostile' }, { faction: { id: LIGUE }, attitude: 'hostile' }] },
   { type: 'factions', id: ALLIEE, label: 'L’alliée', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: LIGUE }, attitude: 'allie' }] },
   { type: 'factions', id: NEUTRE, label: 'La neutre', source: { book: 'livre-de-base', page: 1 } },
+  { type: 'factions', id: ARRIERE, label: 'L’arrière-alliée', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: ALLIEE }, attitude: 'allie' }] },
+  { type: 'factions', id: AMBIGUE, label: 'L’ambiguë', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: LIGUE }, attitude: 'allie' }, { faction: { id: RIVALE }, attitude: 'allie' }] },
+  ...FACTIONS_DES_CRANS,
 ] as const;
+
 
 /** Les véhicules à passage de la fixture (MyEdO/game#5894) : le bateau fluvial, à voile (Spécialisation chaland) et à
  *  avirons, deux classes et une coque ; le coche et le carrosse, routiers au même Déplacement, le carrosse plus cher. */
@@ -174,14 +188,7 @@ function partieDuTour(graine: number = ENTREES.graine, party: Combatant[] = []) 
 }
 
 const ou = (o: PartieAuGroupe, id: string) => compagnieParId(o.partie.etat(), id)?.position?.lieu ?? null;
-const faitsDuTour = (o: PartieAuGroupe): FaitDuTour[] => o.partie.etat().journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
 const marche = (route: number, vers: string): OrdreDeCampagne => ({ verbe: 'deplacer', route: `route-${route}`, vers: { lieu: vers as never }, mode: 'pied' });
-/** Le siège de l'hôte (`net.mySeat`) joue le verbe `type` par la porte des gestes : son verbe contrôlé (`gesteDuVerbe`),
- *  son intention, son envoi (`envoyerLIntention`). */
-function auSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): void {
-  const etat = o.partie.etat();
-  envoyerLIntention(o.partie, intentionDuGeste(etat, gesteDuVerbe(etat, { type, args, siege: etat.net.mySeat }, SANS_PISTE)));
-}
 /** Le refus que le siège de l'hôte reçoit du verbe `type`, dit à l'écran (`refuserGeste`), le tour et le journal
  *  inchangés ; `null` : le verbe ne refuse rien. */
 function refusAuSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): string | null {
@@ -193,9 +200,6 @@ function refusAuSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): st
   expect(apres.lignesAuJournal, `${type} refusé écrit au journal`).toBe(avant.lignesAuJournal);
   return apres.refus!.texte;
 }
-/** Le siège de l'hôte (`net.mySeat`) ordonne `ordre` à la compagnie `id`, par la porte des intentions d'un siège. */
-const ordonnerAuSiege = (o: PartieAuGroupe, id: string, ordre: OrdreDeCampagne) =>
-  o.partie.envoyer({ type: 'ordonner', args: [id, ordre], siege: o.partie.etat().net.mySeat } as never);
 
 describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
   it('deux tours : l’IA ordonne, ses compagnies partent et arrivent, le siège de l’hôte ordonne la compagnie non pilotée ; la ligue seule prend E sans combat au premier, le second révèle sa rencontre avec la guilde en D, que nul ne prend', () => {
@@ -384,7 +388,7 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     }
   });
 
-  it('un membre Inconscient et Hémorragique, sans Destin, meurt au temps du tour ; le journal du tour dit sa mort, une fois (LDB 16 l.105 ; LDB 18 l.34)', () => {
+  it('un membre Inconscient et Hémorragique, sans Destin, meurt au temps du tour ; le journal du tour dit sa mort, une fois, à sa cause (LDB 16 l.105 ; LDB 18 l.34 ; MyEdO/game#7129)', () => {
     const { o: posee } = partieDuTour();
     const o = rouvertAvec(posee, (h) => (h.id === 'h1' ? { ...h, fate: 0, wounds: { ...h.wounds, current: 0 }, conditions: [{ id: 'inconscient', value: 1 }, { id: 'hemorragique', value: 3 }] as never } : h));
     try {
@@ -392,7 +396,7 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
       auSiege(o, 'resoudreLeTour');
       const h1 = membre(o, 'h1');
       expect(h1.dead, 'mort au temps du tour').toBe(true);
-      expect(faitsDuTour(o).filter((f) => f.genre === 'mort')).toEqual([{ genre: 'mort', numero: 1, compagnie: { id: errants.id, nom: 'Errants' }, heros: { id: 'h1', nom: nomDe(h1) } }]);
+      expect(faitsDuTour(o).filter((f) => f.genre === 'mort')).toEqual([{ genre: 'mort', numero: 1, compagnie: { id: errants.id, nom: 'Errants' }, heros: { id: 'h1', nom: nomDe(h1) }, cause: 'hemorragie' }]);
       auSiege(o, 'resoudreLeTour');
       expect(faitsDuTour(o).filter((f) => f.genre === 'mort'), 'un mort ne se redit pas au tour suivant').toHaveLength(1);
     } finally {
@@ -441,6 +445,34 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
       expect(rouverte.partie.etat().compagnies, 'la save rouverte garde ses compagnies, sans les recréer').toEqual(o.partie.etat().compagnies);
     } finally {
       for (const p of [o, autre, parLaCarte]) p.partie.fermer();
+      rouverte?.partie.fermer();
+    }
+  });
+
+  it('l’ouverture sur une carte qui déclare un départ y pose le groupe, et une recrue y reçoit les places de son lieu ; le lancement qui suit ne double aucune compagnie ; la sauvegarde rouverte ne re-pose rien (MyEdO/game#7148)', () => {
+    const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
+    const worldMap = { ...carteDeDepart('recruteurs'), depart: { id: B } };
+    const o = ouvrirAuGroupe(ENTREES, { ...JEU, tientUneReserve: true }, () => {}, 0, {
+      campaignDoc: { scenes, startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: { id: 'tour' } }, worldMap, screen: 'campaign',
+    });
+    let rouverte: ReturnType<typeof rouvrirLaSauvegarde> | null = null;
+    try {
+      const posees = o.partie.etat().compagnies.map((c) => c.id);
+      expect(positionDuGroupe(o.partie.etat()), 'le groupe ouvert au lieu de départ').toEqual({ lieu: B });
+      o.partie.etat().recruterLeHeros(engage('recrue'));
+      auSiege(o, 'mettreEnReserve', ['recrue']);
+      const aB = o.partie.etat().compagnies.filter((c) => c.id !== o.partie.etat().compagnieDuGroupe && c.position?.lieu === B).map((c) => c.id);
+      expect(placesOffertes(o.partie.etat()).map((p) => p.engagement.args), 'la recrue reçoit les places des compagnies du départ')
+        .toEqual(aB.map((c) => ['recrue', c, { aGages: true }]));
+      o.partie.lancer(lancementDuProjet({ scenes, worldMap, narratif: emptyNarratif() }, [], scenes[0].id, { id: 'tour' }));
+      expect(o.partie.etat().compagnies.map((c) => c.id), 'le lancement ne re-pose aucune compagnie').toEqual(posees);
+      expect(positionDuGroupe(o.partie.etat()), 'le lancement pose le groupe au lieu de sa scène d’entrée').toEqual({ lieu: A });
+      const save = lireSave(JSON.stringify(snapshotSave(o.partie.etat(), '2026-12-17T00:00:00.000Z')), null);
+      if (typeof save === 'string') throw new Error(`save refusée : ${save}`);
+      rouverte = rouvrirLaSauvegarde(save, JEU, () => {});
+      expect(rouverte.partie.etat().compagnies, 'la save rouverte garde ses compagnies et la position du groupe').toEqual(o.partie.etat().compagnies);
+    } finally {
+      o.partie.fermer();
       rouverte?.partie.fermer();
     }
   });
@@ -869,13 +901,13 @@ const suiteDesSequences = (o: PartieAuGroupe): string[] => {
   const s = o.partie.etat();
   return [...(s.pendingCascade ? [s.pendingCascade] : []), ...s.suspendedCascades].flatMap((c) => c.apresSequence ?? []).map((c) => c.verbe);
 };
-/** Un tour de 24 h d'un groupe vivant hors de la carte dont le `meneur` est ivre (`drunk`), cadence `manuel`, lancé sur
+/** Un tour de 24 h d'un groupe vivant hors de la carte dont le `meneur` a bu (`effetDIvresseDeTest`), cadence `manuel`, lancé sur
  *  la scène de route ; les conquérants `ma`, nourris, en X ; un Test de Force programmé à `minutes` (`delayedEffect`),
  *  sinon aucun. MyEdO/game#5904 */
 function tourDUnGroupeIvre(minutes: number | null): PartieAuGroupe {
   const carte = carteDeBase(40);
   const scenes = [...carte.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
-  const ivre = { ...heros('meneur', 40, []), drunk: { failedTests: 1 } };
+  const ivre = { ...heros('meneur', 40, []), activeEffects: [effetDIvresseDeTest(1)] };
   const o = ouvrirLeLancement({ ...ENTREES, cadence: 'manuel' }, JEU_D_UN_JOUR,
     () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [ivre], scenes[scenes.length - 1].id, null), () => {});
   poserSous(o, 'Conquérants', ['ma'], X, GUILDE, 'conquerants');
@@ -1147,7 +1179,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
       auSiege(o, 'resoudreLeTour');
       expect(o.partie.etat().pendingCascade?.purpose, 'le dessoûlage au slot').toBe('upkeep');
       expect(suiteDesSequences(o), 'la suite du pas confiée à la séquence').toEqual(['reprendreLeTour']);
-      expect(videEnTenantLeTour(o), 'le dessoûlage, puis la gueule de bois').toEqual(['dessoulage', 'dessoulage-gueule-de-bois']);
+      expect(videEnTenantLeTour(o), 'le dessoûlage').toEqual(['dessoulage']);
     } finally {
       o.partie.fermer();
     }
@@ -1157,7 +1189,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
     const o = tourDUnGroupeIvre(1300);
     try {
       auSiege(o, 'resoudreLeTour');
-      expect(videEnTenantLeTour(o)).toEqual(['jetDeTestDeScene', 'dessoulage', 'dessoulage-gueule-de-bois']);
+      expect(videEnTenantLeTour(o)).toEqual(['jetDeTestDeScene', 'dessoulage']);
       expect(issuesDuTest(o), 'le Test, joué une fois').toHaveLength(1);
     } finally {
       o.partie.fermer();
@@ -1168,7 +1200,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
     const o = tourDUnGroupeIvre(120);
     try {
       auSiege(o, 'resoudreLeTour');
-      expect(videEnTenantLeTour(o)).toEqual(['jetDeTestDeScene', 'dessoulage', 'dessoulage-gueule-de-bois']);
+      expect(videEnTenantLeTour(o)).toEqual(['jetDeTestDeScene', 'dessoulage']);
       expect(issuesDuTest(o), 'le Test, joué une fois').toHaveLength(1);
     } finally {
       o.partie.fermer();
@@ -1184,7 +1216,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
       if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
       rouverte = rouvrirLaSauvegarde(lue, JEU_D_UN_JOUR, () => {});
       expect(suiteDesSequences(rouverte), 'la suite du pas, sauvegardée avec sa séquence').toEqual(['reprendreLeTour']);
-      expect(videEnTenantLeTour(rouverte)).toEqual(['dessoulage', 'dessoulage-gueule-de-bois']);
+      expect(videEnTenantLeTour(rouverte)).toEqual(['dessoulage']);
     } finally {
       o.partie.fermer();
       rouverte?.partie.fermer();
@@ -1336,9 +1368,9 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
       expect(revenus, 'un Revenus de la semaine').toHaveLength(1);
       expect(revenus[0]).toBeGreaterThan(0);
       expect(logementDe(r, m).bourse, 'crédité à sa bourse').toBe(avant + revenus[0]);
-      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la semaine payée, sa paie gardée').toEqual({ semaine: S + 1, depuis: { [m]: S }, paie: { [m]: revenus[0] } });
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la semaine payée').toEqual({ semaine: S + 1, depuis: { [m]: S } });
       r = rouvertAvec(r, (h) => h, sansCible(JEU_D_UN_JOUR));
-      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la save rouverte au travail').toEqual({ semaine: S + 1, depuis: { [m]: S }, paie: { [m]: revenus[0] } });
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la save rouverte au travail').toEqual({ semaine: S + 1, depuis: { [m]: S } });
       const save = snapshotSave(r.partie.etat(), '2026-12-04T00:00:00.000Z');
       const compagnies = save.data.compagnies!.map((x) => (x.id === c ? { ...x, travail: { semaine: S + 2, depuis: { [m]: -1 } } } : x));
       expect(lireSave(JSON.stringify({ ...save, data: { ...save.data, compagnies } }), null), 'une semaine de travail de membre négative refusée').toBe('sceneInvalide');
@@ -1394,8 +1426,8 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
       expect(tours[depart].jour, 'elle part au premier jour de la semaine qui suit sa semaine travaillée').toBe((S + 1) * J);
       expect(tours.every((x) => x.travail), 'au travail jusqu’à son départ, retenue malgré sa cible').toBe(true);
       const revenus = revenusAuJournal(r, m);
-      expect(revenus, 'les Revenus de sa semaine travaillée').toHaveLength(1);
-      expect(revenus[0]).toBeGreaterThan(0);
+      expect(revenus, 'les seuls Revenus de sa semaine travaillée : son départ ne touche pas sa bourse (MyEdO/game#7129)').toEqual([expect.any(Number)]);
+      expect(revenus[0], 'un gain').toBeGreaterThan(0);
       expect(tours[depart].bourse, 'crédités à sa bourse').toBe(tours[depart - 1].bourse + revenus[0]);
       expect(faitsDuTour(r).find((f) => f.genre === 'depart'), 'partie conquérir Y au tour de la borne, le tour 1 joué fauchée').toMatchObject({ numero: depart + 2, vers: { id: Y } });
       expect(compagnieParId(r.partie.etat(), c)?.travail, 'partie, elle ne travaille plus').toBeUndefined();
@@ -1406,7 +1438,7 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
 
   it('quatre tours d’une semaine valent quatre fois `joursParSemaine` tours d’un jour : mêmes semaines payées, aucune nuit débitée (MyEdO/game#7009, LDB 08 l.105-112)', () => {
     /** Les tours de `jours` jours chacun joués jusqu'à quatre semaines : les semaines payées depuis la mise au travail, et
-     *  les sorties de bourse du membre hors la dépense de fin d'entre-deux. */
+     *  les sorties de bourse du membre. */
     const auTravail = (jours: (J: number) => number) => {
       const o = lancerSur(carteDuTravail(true), sansCible(JEU_D_UN_JOUR));
       const { c, m } = guildeDe(o);
@@ -1416,7 +1448,7 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
       try {
         const S = semaineCourante(r.partie.etat());
         for (let n = 0; n < (4 * J) / jours(J); n++) auSiege(r, 'resoudreLeTour');
-        const nuits = r.partie.etat().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' && e.fait.cible === m && e.fait.valeur < 0 && e.source?.libelle !== t('if.gaspillage') ? [e.fait.valeur] : []));
+        const nuits = r.partie.etat().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' && e.fait.cible === m && e.fait.valeur < 0 ? [e.fait.valeur] : []));
         return { semaines: garanti(compagnieParId(r.partie.etat(), c)?.travail, c, 'travail de la guilde').semaine - S, nuits };
       } finally {
         r.partie.fermer();
@@ -1510,6 +1542,46 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
     }
   });
 
+  it('en agglomération, un membre riche dont la bourse couvre la note de tous et un membre sans le sou : la compagnie se met au travail, chacun y est logé et nourri, personne ne meurt de faim (LDB 08 l.107 ; LDB 66 l.12-16 ; MyEdO/game#7129)', () => {
+    const o = lancerSur(carteDuTravail(false), sansCible(JEU_D_UN_JOUR));
+    const c = poserSous(o, 'Guilde', ['ga', 'gb'], X, GUILDE, 'conquerants');
+    const r = rouvertAvec(o, (h) => aSous(h.id === 'ga' ? 100 * NOTE_DU_JOUR : 0)(h), sansCible(JEU_D_UN_JOUR));
+    try {
+      const S = semaineCourante(r.partie.etat());
+      expect(sansLeSou(r.partie.etat(), c), 'un membre vivant ne couvre pas sa note').toBe(true);
+      for (let i = 0; i < 10; i++) auSiege(r, 'resoudreLeTour');
+      expect(compagnieParId(r.partie.etat(), c)?.travail?.depuis, 'au travail dès la semaine courante, chacun').toEqual({ ga: S, gb: S });
+      for (const m of ['ga', 'gb']) {
+        const { heros: h } = garanti(reserveDuHeros(r.partie.etat(), m), m, 'membre').membre;
+        expect({ vivant: !h.dead, faim: h.hunger?.days ?? 0, lieu: logementDe(r, m).lieu }, `${m} logé et nourri`).toEqual({ vivant: true, faim: 0, lieu: { lieu: X, etablissement: AUBERGE_PAYANTE } });
+      }
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('au travail, le membre à gages ne prend que ses gages, que lui paie le membre riche, jamais des Revenus (LDB 75 l.5 ; LDB 08 l.105-112 ; MyEdO/game#7129)', () => {
+    const o = lancerSur(carteDuTravail(false), sansCible(JEU_D_UN_JOUR));
+    const c = poserSous(o, 'Guilde', ['ga', 'gb'], X, GUILDE, 'conquerants');
+    const S = semaineCourante(o.partie.etat());
+    const J = joursParSemaine(o.partie.etat().catalogue);
+    const r = rouvertAvec(o, (h) => (h.id === 'ga' ? aSous(100_000)(h) : { ...aSous(0)(h), gages: { payeeJusqua: S } }), sansCible(JEU_D_UN_JOUR));
+    try {
+      const avant = r.partie.etat().journal.length;
+      for (let i = 0; i < 2 * J; i++) {
+        auSiege(r, 'resoudreLeTour');
+        draineCascade(() => r.partie.etat());
+      }
+      expect(compagnieParId(r.partie.etat(), c)?.travail?.depuis, 'prémisse : chacun au travail').toEqual({ ga: S, gb: S });
+      const faits = faitsDe(r.partie.etat().journal.slice(avant)).filter((f) => f.cible === 'gb' && (f.genre === 'gages' || f.genre === 'argent'));
+      const gages = faits.filter((f) => f.genre === 'gages').map((f) => f.valeur);
+      expect(gages.length, 'prémisse : ses gages payés chaque semaine').toBeGreaterThan(1);
+      expect(faits.filter((f) => f.genre === 'argent').map((f) => f.valeur), 'chaque somme reçue, ses gages seuls').toEqual(gages);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
   it('la recrue que le pilote engage à une compagnie posée loge aussitôt à l’hébergement de son lieu', () => {
     const { ordres: _ordres, ...sedentaires } = RECRUTEURS;
     const jeuDuRecrutement: JeuOuvert = { ...JEU_D_UN_JOUR, profilsDeCompagnie: { ...JEU_D_UN_JOUR.profilsDeCompagnie, recruteurs: { ...sedentaires, periode: MINUTES_PER_DAY } } };
@@ -1536,7 +1608,7 @@ const choixDeLIA = (o: PartieAuGroupe, id: string) => ordreDeLIA(o.partie.etat()
 const vise = (but: string, lieu: string) => ({ but, cible: { lieu } });
 
 describe('les buts pesés de l’IA (MyEdO/game#5956)', () => {
-  it('chaque but choisit sa cible : conquérir le lieu le plus proche que sa faction ne tient pas, chasser une compagnie hostile où elle se tient puis là où elle marche, défendre le lieu de sa faction vers lequel elle marche ; sans cible, tenir sans motif ; le fait `ordre` porte le but et la cible', () => {
+  it('chaque but choisit sa cible : conquérir le lieu le plus proche que sa faction ne tient pas, chasser une compagnie hostile où elle se tient puis là où elle marche, défendre le lieu de sa faction vers lequel elle marche ; sans menace, tenir à sa place au but `defendre` ; le fait `ordre` porte le but et la cible (MyEdO/game#7129)', () => {
     const PROFILS = { conquerir: auxButs({ conquerir: 1 }), defendre: auxButs({ defendre: 1 }), chasser: auxButs({ chasser: 1 }) };
     const longue: WorldMap = { ...carte(), routes: carte().routes.map((r) => (r.id === 'route-3' ? { ...r, km: 100 } : r)) };
     const o = lancerSur(longue, jeuAuxProfils(PROFILS));
@@ -1547,14 +1619,14 @@ describe('les buts pesés de l’IA (MyEdO/game#5956)', () => {
       const ligue = poser(o, 'Ligue', 'l1', E, LIGUE, false);
       expect([choixDeLIA(o, conquerant), choixDeLIA(o, defenseur), choixDeLIA(o, chasseur)], 'la ligue en E').toEqual([
         { ordre: marche(0, B), motif: vise('conquerir', E) },
-        { ordre: { verbe: 'tenir' } },
+        { ordre: { verbe: 'tenir' }, motif: vise('defendre', A) },
         { ordre: marche(0, B), motif: vise('chasser', E) },
       ]);
       expect(ordonnerAuSiege(o, ligue, marche(3, D)).issue).toBe('appliquee');
       auSiege(o, 'resoudreLeTour');
       expect(faitsDuTour(o).filter((f) => f.genre === 'ordre' && f.compagnie.id !== ligue), 'les ordres révélés et leurs motifs').toEqual([
         { genre: 'ordre', numero: 1, compagnie: { id: conquerant, nom: 'Conquérant' }, vers: { id: B, nom: 'Lieu 1' }, but: 'conquerir', cible: { id: E, nom: 'Lieu 4' } },
-        { genre: 'ordre', numero: 1, compagnie: { id: defenseur, nom: 'Défenseur' }, vers: null },
+        { genre: 'ordre', numero: 1, compagnie: { id: defenseur, nom: 'Défenseur' }, vers: null, but: 'defendre', cible: { id: A, nom: 'Lieu 0' } },
         { genre: 'ordre', numero: 1, compagnie: { id: chasseur, nom: 'Chasseur' }, vers: { id: B, nom: 'Lieu 1' }, but: 'chasser', cible: { id: E, nom: 'Lieu 4' } },
       ]);
       expect(o.partie.etat().tourDeCampagne?.trajets[ligue]?.vers, 'la ligue marche vers D').toEqual({ lieu: D });
@@ -1626,6 +1698,37 @@ describe('les buts pesés de l’IA (MyEdO/game#5956)', () => {
     }
   });
 
+  it('une compagnie alliée d’une force hostile pèse sur cette force à son lieu, jamais à un lieu sans force hostile (Lustria 18 l.13 ; MyEdO/game#7129)', () => {
+    const o = lancerSur(carte(), jeuAuxProfils({ chasse: auxButs({ chasser: 1 }) }));
+    try {
+      poserSous(o, 'Ligue de B', ['l1', 'l2'], B, LIGUE, undefined);
+      poser(o, 'Ligue de E', 'l3', E, LIGUE, false);
+      const chasseur = poserSous(o, 'Chasseur', ['rh'], C, RIVALE, 'chasse');
+      poser(o, 'Alliée seule', 'a1', D, ALLIEE, false);
+      expect(choixDeLIA(o, chasseur), 'E à 8 km (1/3) passe B à 4 km (1/2 ÷ 2 = 1/4) ; l’alliée seule en D n’y fait aucune force à chasser').toEqual({ ordre: marche(2, D), motif: vise('chasser', E) });
+      poserSous(o, 'Alliée de E', ['a2', 'a3'], E, ALLIEE, undefined);
+      expect(choixDeLIA(o, chasseur), 'E sous la ligue et son alliée (1/3 ÷ 3 = 1/9) cède à B (1/4)').toEqual({ ordre: marche(1, B), motif: vise('chasser', B) });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('la force hostile ne compte que l’alliée de la force hostile qui ne l’est pas du chasseur : ni l’alliée d’une alliée, ni l’alliée des deux, comme la rencontre (Lustria 18 l.17 ; MyEdO/game#7129)', () => {
+    for (const [faction, cas] of [[ARRIERE, 'l’alliée de l’alliée'], [AMBIGUE, 'l’alliée de la ligue et de la rivale']] as const) {
+      const o = lancerSur(carte(), jeuAuxProfils({ chasse: auxButs({ chasser: 1 }) }));
+      try {
+        poserSous(o, 'Ligue de B', ['l1', 'l2', 'l4', 'l5'], B, LIGUE, undefined);
+        poser(o, 'Ligue de E', 'l3', E, LIGUE, false);
+        poser(o, 'Alliée de E', 'a1', E, ALLIEE, false);
+        poser(o, 'Tierce de E', 't1', E, faction, false);
+        const chasseur = poserSous(o, 'Chasseur', ['rh'], C, RIVALE, 'chasse');
+        expect(choixDeLIA(o, chasseur), `E sous la ligue et son alliée, sans ${cas} (1/2 ÷ 3 = 1/6), passe B sous quatre ligueurs (1/4 ÷ 2 = 1/8)`).toEqual({ ordre: marche(2, D), motif: vise('chasser', E) });
+      } finally {
+        o.partie.fermer();
+      }
+    }
+  });
+
   it('à utilité égale, l’ordre des buts départage, puis l’id du lieu', () => {
     const PROFILS = { egaux: auxButs({ chasser: 1, conquerir: 1 }), chasse: auxButs({ chasser: 1 }) };
     const o = lancerSur(carte(), jeuAuxProfils(PROFILS));
@@ -1693,6 +1796,40 @@ describe('les buts pesés de l’IA (MyEdO/game#5956)', () => {
   });
 });
 
+describe('le but `defendre` lit les places de la compagnie (MyEdO/game#7129)', () => {
+  const jeuDesGardiens = jeuAuxProfils({ defendre: auxButs({ defendre: 1 }), gardien: auxButs({ defendre: 1, chasser: 0.8 }) });
+
+  it('sans motif de son profil, elle rentre à sa place : un établissement que tient sa faction, ou le lieu qui la déclare présente ; jamais le lieu d’une alliée', () => {
+    const sansTenant = carteDesRefuges().places.map(({ presences: _p, ...p }) => p);
+    const aLEtablissement: WorldMap = { ...carte(), places: sansTenant.map((p) => (p.id === D ? { ...p, services: [{ id: AUBERGE_PAYANTE, kind: { id: 'auberge' as never }, rest: { couchages: [couchageAPrix('commune', 8)] }, tenant: { faction: { id: LIGUE as never } } }] } : p)) } as never;
+    const allieeSeule: WorldMap = { ...carte(), places: sansTenant };
+    for (const [carteDuCas, attendu, cas] of [
+      [aLEtablissement, { ordre: marche(1, C), motif: vise('defendre', D) }, 'l’établissement que tient la ligue en D'],
+      [carteDesRefuges(), { ordre: marche(0, A), motif: vise('defendre', A) }, 'la présence déclarée en A, l’alliée en B passée'],
+      [allieeSeule, { ordre: { verbe: 'tenir' } }, 'l’alliée en B seule : aucune place'],
+    ] as const) {
+      const o = lancerSur(carteDuCas, jeuDesGardiens);
+      try {
+        const ligue = poserSous(o, 'Ligue', ['l1'], B, LIGUE, 'defendre');
+        expect(choixDeLIA(o, ligue), cas).toEqual(attendu);
+      } finally {
+        o.partie.fermer();
+      }
+    }
+  });
+
+  it('chez elle, un hostile dans sa portée, la compagnie qui défend et chasse chasse : sa place sans menace n’est qu’un dernier recours', () => {
+    const o = lancerSur(carte(), jeuDesGardiens);
+    try {
+      const gardien = poserSous(o, 'Gardien', ['gg'], A, GUILDE, 'gardien');
+      poser(o, 'Ligue', 'l1', E, LIGUE, false);
+      expect(choixDeLIA(o, gardien)).toEqual({ ordre: marche(0, B), motif: vise('chasser', E) });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+});
+
 /** La chaîne de `carte` sans tenant d'auteur, A déclarant la ligue présente et B tenu par l'alliée de la ligue. */
 const carteDesRefuges = (): WorldMap => ({
   ...carte(),
@@ -1725,10 +1862,10 @@ const carteDesVivres = (): WorldMap => {
 const affame = (h: Combatant): Combatant => ({ ...h, hunger: { days: 1, tests: 0, failures: 0 } });
 /** Le membre Inconscient à 0 Blessure. LDB 18 l.15 */
 const aTerre = (h: Combatant): Combatant => ({ ...h, wounds: { ...h.wounds, current: 0 }, conditions: [{ id: 'inconscient', value: 1 }] as never });
-/** La ligue des conquérants, `debout` et `tombe`, posée à `lieu` sur la carte des vivres, rouverte, `tombe` changé par
- *  `changer` et chaque membre à `brass` sous de cuivre (`aSous`). */
-function ligueAuxVivres(lieu: string, changer: (h: Combatant) => Combatant, brass = 0): { r: PartieAuGroupe; ligue: string } {
-  const o = lancerSur(carteDesVivres());
+/** La ligue des conquérants, `debout` et `tombe`, posée à `lieu` sur la carte `vivres` (la carte des vivres), rouverte,
+ *  `tombe` changé par `changer` et chaque membre à `brass` sous de cuivre (`aSous`). */
+function ligueAuxVivres(lieu: string, changer: (h: Combatant) => Combatant, brass = 0, vivres = carteDesVivres()): { r: PartieAuGroupe; ligue: string } {
+  const o = lancerSur(vivres);
   const ligue = poserSous(o, 'Ligue', ['debout', 'tombe'], lieu, LIGUE, 'conquerants');
   return { r: rouvertAvec(o, (h) => aSous(brass)(h.id === 'tombe' ? changer(h) : h)), ligue };
 }
@@ -1792,28 +1929,53 @@ describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEd
     }
   });
 
-  it('au-dessus de son seuil, la compagnie dont un membre hors de combat est privé tient sur l’agglomération où elle se tient, motif replier (MyEdO/game#6112)', () => {
+  it('dissoute la dernière compagnie de sa faction, le lieu que tient sa faction perd son tenant, sauf si une levée du réglage la nomme ; l’établissement garde le sien (MyEdO/game#7129)', () => {
+    const comptoir = { lieu: E, etablissement: AUBERGE_PAYANTE };
+    const aLaLigue: WorldMap = {
+      ...carte(),
+      places: carte().places.map((p) => (p.id === E ? { ...p, tenant: { faction: { id: LIGUE as never } }, services: [{ id: AUBERGE_PAYANTE, kind: { id: 'auberge' as never }, rest: { couchages: [couchageAPrix('commune', 8)] }, tenant: { faction: { id: LIGUE as never } } }] } : p)),
+    } as never;
+    for (const [jeuOuvert, tenantDuLieu, cas] of [
+      [JEU, null, 'sans levée : le lieu libéré'],
+      [jeuDeLevee(REGLAGE, 1_000, 10), { faction: { id: LIGUE } }, 'la ligue levée au réglage : le lieu gardé'],
+    ] as const) {
+      const o = lancerSur(aLaLigue, jeuOuvert);
+      poser(o, 'Ligue', 'l1', E, LIGUE);
+      const r = tues(o, ['l1'], jeuOuvert);
+      try {
+        auSiege(r, 'resoudreLeTour');
+        expect(r.partie.etat().compagnies.some((c) => c.faction === LIGUE), `${cas} : la ligue dissoute`).toBe(false);
+        expect([tenantDe(r.partie.etat(), { lieu: E }), tenantDe(r.partie.etat(), comptoir)], cas).toEqual([tenantDuLieu, { faction: { id: LIGUE } }]);
+      } finally {
+        r.partie.fermer();
+      }
+    }
+  });
+
+  it('au-dessus de son seuil, la compagnie sans le sou dont un membre hors de combat est privé travaille sur l’agglomération où elle se tient, motif replier (MyEdO/game#6112, MyEdO/game#7147)', () => {
     const { r, ligue } = ligueAuxVivres(N, (h) => affame(aTerre(h)));
     try {
-      expect(choixDeLIA(r, ligue)).toEqual({ ordre: { verbe: 'tenir' }, motif: vise('replier', N) });
+      expect(choixDeLIA(r, ligue)).toEqual({ ordre: { verbe: 'travailler' }, motif: vise('replier', N) });
     } finally {
       r.partie.fermer();
     }
   });
 
-  it('sur un lieu qui ne la nourrit pas, elle marche vers le plus proche lieu à l’abri qui la nourrit, et passe le lieu plus proche que tient un hostile (MyEdO/game#6112)', () => {
-    const { r, ligue } = ligueAuxVivres(S, (h) => affame(aTerre(h)));
-    try {
-      expect(choixDeLIA(r, ligue), 'H, à 4 km, tenu par la guilde : N, à 8 km').toEqual({ ordre: versParRoute('s-n', N), motif: vise('replier', N) });
-    } finally {
-      r.partie.fermer();
+  it('sur un lieu qui ne la nourrit pas, elle marche vers le plus proche lieu à l’abri qui la nourrit, et passe le lieu plus proche que tient un hostile, en ville comme hors de la ville (MyEdO/game#6112 ; MyEdO/game#7191)', () => {
+    for (const [vivres, cas] of [[carteDesVivres(), 'hors de la ville'], [enVilleSur(carteDesVivres()), 'en ville']] as const) {
+      const { r, ligue } = ligueAuxVivres(S, (h) => affame(aTerre(h)), 0, vivres);
+      try {
+        expect(choixDeLIA(r, ligue), `${cas}, H, à 4 km, tenu par la guilde : N, à 8 km`).toEqual({ ordre: versParRoute('s-n', N), motif: vise('replier', N) });
+      } finally {
+        r.partie.fermer();
+      }
     }
   });
 
-  it('nourri, le membre hors de combat ne la retient pas : elle reprend ses buts (MyEdO/game#6112)', () => {
+  it('nourri, le membre hors de combat ne la retient pas : elle reprend ses buts, et sans le sou travaille où elle se tient (MyEdO/game#6112, MyEdO/game#7147)', () => {
     const { r, ligue } = ligueAuxVivres(N, aTerre);
     try {
-      expect(choixDeLIA(r, ligue), 'elle conquiert N, libre, où elle se tient').toEqual({ ordre: { verbe: 'tenir' }, motif: vise('conquerir', N) });
+      expect(choixDeLIA(r, ligue), 'elle conquiert N, libre, où elle se tient').toEqual({ ordre: { verbe: 'travailler' }, motif: vise('conquerir', N) });
     } finally {
       r.partie.fermer();
     }
@@ -1983,6 +2145,67 @@ describe('les levées (MyEdO/game#5959)', () => {
 const inconscients = (o: PartieAuGroupe, tombes: readonly string[], jeuOuvert: JeuOuvert = JEU) => rouvertAvec(o, (h) => (tombes.includes(h.id)
   ? { ...h, wounds: { ...h.wounds, current: 0 }, conditions: [{ id: 'inconscient', value: 1 }] as never }
   : h), jeuOuvert);
+
+describe('les crans d’hostilité et la ville (DSLF 060 l.49-51 ; Lustria 18 l.11-17 ; Lustria 20 l.9 ; MyEdO/game#7191)', () => {
+  it('au lieu, la rivale ne se bat jamais ; l’hostile se bat hors de la ville, jamais en ville ; celle en guerre se bat partout', () => {
+    const rencontres = (c: WorldMap, autre: string, faction: string) => {
+      const o = lancerSur(c);
+      try {
+        const x = poser(o, 'X', 'x1', C, faction, false);
+        const y = poser(o, 'Y', 'y1', C, autre, false);
+        const rs = rencontresDuMonde(o.partie.etat());
+        return rs.length === 0 ? 'aucune' : JSON.stringify(rs) === JSON.stringify([{ lieu: { lieu: C }, camps: [[x], [y]] }]) ? 'combat' : rs;
+      } finally {
+        o.partie.fermer();
+      }
+    };
+    const releve = [carte(), enVilleSur(carte())].map((c) => [rencontres(c, GUILDE, JALOUSE), rencontres(c, LIGUE, RIVALE), rencontres(c, GUILDE, BELLIGERANTE)]);
+    expect(releve, '[hors de la ville, en ville] × [rivale, hostile, en guerre]').toEqual([['aucune', 'combat', 'combat'], ['aucune', 'aucune', 'combat']]);
+  });
+
+  it('sur une route de la cité entre deux lieux hors de la ville, l’hostile croise sans se battre et gagne son bout ; celle en guerre s’y bat au croisement', () => {
+    const croise = (faction: string) => {
+      const o = lancerSur(enVilleSur(carteDuChemin(8), [XY]));
+      const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
+      const b = poser(o, 'Autre', 'ob', Y, faction, false);
+      const r = avecLesMouvements(o, { ga: 4, ob: 4 });
+      try {
+        const { debut } = r.partie.etat().tourDeCampagne!;
+        expect(ordonnerAuSiege(r, a, parXY(Y)).issue).toBe('appliquee');
+        expect(ordonnerAuSiege(r, b, parXY(X)).issue).toBe('appliquee');
+        auSiege(r, 'resoudreLeTour');
+        return { rencontres: r.partie.etat().tourDeCampagne!.rencontres.map(({ fait: _f, ...x }) => x), lieux: [ou(r, a), ou(r, b)], debut, a, b };
+      } finally {
+        r.partie.fermer();
+      }
+    };
+    expect(croise(LIGUE), 'l’hostile').toMatchObject({ rencontres: [], lieux: [Y, X] });
+    const guerre = croise(BELLIGERANTE);
+    expect(guerre.rencontres, 'en guerre').toEqual([{ route: XY, minute: guerre.debut + 60, camps: [[guerre.a], [guerre.b]] }]);
+  });
+
+  it('en ville, le lieu que tient une faction hostile reste à prendre pour la conquête et la prise sans combat ; une compagnie de cette faction qui s’y tient, sans se battre, l’en garde', () => {
+    const cite = enVilleSur(carte());
+    const vise = lancerSur(cite);
+    try {
+      const conquerant = poser(vise, 'Conquérant', 'lc', D, LIGUE);
+      expect(choixDeLIA(vise, conquerant), 'D, que tient la guilde, où elle se tient').toEqual({ ordre: { verbe: 'tenir' }, motif: { but: 'conquerir', cible: { lieu: D } } });
+    } finally {
+      vise.partie.fermer();
+    }
+    const prend = lancerSur(cite);
+    try {
+      poser(prend, 'Ligue en A', 'la', A, LIGUE, false);
+      poser(prend, 'Ligue en B', 'lb', B, LIGUE, false);
+      poser(prend, 'Guilde en B', 'gb', B, GUILDE, false);
+      auSiege(prend, 'resoudreLeTour');
+      expect(prend.partie.etat().tourDeCampagne!.rencontres, 'aucune rencontre en ville').toEqual([]);
+      expect([A, B].map((lieu) => tenantDe(prend.partie.etat(), { lieu })), 'A passe à la ligue ; B, où se tient la guilde, lui reste').toEqual([{ faction: { id: LIGUE } }, { faction: { id: GUILDE } }]);
+    } finally {
+      prend.partie.fermer();
+    }
+  });
+});
 
 describe('la rencontre de lieu se dénoue (MyEdO/game#6081)', () => {
   it('une compagnie dont tous les membres sont hors de combat n’entre en aucune rencontre ; debout, elle y entre', () => {
@@ -2197,7 +2420,7 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       expect([auSiegeN(o, 1, 'ordonner', [h, { verbe: 'tenir' }]).issue, auSiegeN(o, 0, 'ordonner', [anna, { verbe: 'tenir' }]).issue]).toEqual(['refusee', 'refusee']);
       expect(auSiegeN(o, 1, 'ordonner', [anna, marche(1, B)]).issue).toBe('appliquee');
       const [{ compagnie, offre, ordre }] = ordresDuSiege(o.partie.etat(), 1);
-      expect([compagnie, ordre, offre.map((x) => (x.verbe === 'tenir' ? null : x.vers.lieu))]).toEqual([anna, marche(1, B), [null, B, D]]);
+      expect([compagnie, ordre, offre.map((x) => (x.verbe === 'deplacer' ? x.vers.lieu : null))]).toEqual([anna, marche(1, B), [null, B, D]]);
       expect(siegesEnAttente(o.partie.etat())).toEqual([]);
       expect(refusAuSiege(o, 'resoudreLeTour')).toBeNull();
       expect(ou(o, anna)).toBe(B);
@@ -2220,6 +2443,48 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
     }
   });
 
+  it('une compagnie présente que nul camp n’admet se rallie à la fin du camp dont sa faction tient une compagnie pour alliée ; une neutre reste hors des camps (Lustria 18 l.13 ; MyEdO/game#7129)', () => {
+    const { o } = partieDuTour();
+    try {
+      const alliee = poser(o, 'Alliée', 'a1', C, ALLIEE);
+      const ia = poser(o, 'Rivaux', 'r1', C, RIVALE);
+      poser(o, 'Neutres', 'n1', C, NEUTRE);
+      const ligue = poser(o, 'Ligue', 'l9', C, LIGUE);
+      expect(rencontresDuMonde(o.partie.etat())).toEqual([{ lieu: { lieu: C }, camps: [[ia], [ligue, alliee]] }]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('le ralliement se lit contre les camps du partage, quel que soit l’ordre des compagnies : l’alliée d’une ralliée et l’alliée des deux camps restent hors (Lustria 18 l.17 ; MyEdO/game#7129)', () => {
+    for (const [tierce, ordre] of [[ARRIERE, 'avant'], [ARRIERE, 'apres'], [AMBIGUE, 'avant'], [AMBIGUE, 'apres']] as const) {
+      const { o } = partieDuTour();
+      try {
+        const ia = poser(o, 'Rivaux', 'r1', C, RIVALE);
+        const ligue = poser(o, 'Ligue', 'l9', C, LIGUE);
+        const [alliee] = ordre === 'apres' ? [poser(o, 'Alliée', 'a1', C, ALLIEE), poser(o, 'Tierce', 't1', C, tierce)] : [poser(o, 'Tierce', 't1', C, tierce), poser(o, 'Alliée', 'a1', C, ALLIEE)].reverse();
+        expect(rencontresDuMonde(o.partie.etat()), `${tierce}, posée ${ordre} l’alliée`).toEqual([{ lieu: { lieu: C }, camps: [[ia], [ligue, alliee]] }]);
+      } finally {
+        o.partie.fermer();
+      }
+    }
+  });
+
+  it('une compagnie tenue par un siège ne se rallie jamais au camp de ses alliés (Lustria 18 l.17 ; MyEdO/game#7129)', () => {
+    const { o } = partieDuTour();
+    try {
+      const ia = poser(o, 'Rivaux', 'r1', C, RIVALE);
+      const ligue = poser(o, 'Ligue', 'l9', C, LIGUE);
+      const anna = poser(o, 'Bande d’Anna', 'a1', C, ALLIEE, false);
+      asseoir(o, null);
+      expect(rencontresDuMonde(o.partie.etat()), 'au monde, la bande d’Anna se rallie').toEqual([{ lieu: { lieu: C }, camps: [[ia], [ligue, anna]] }]);
+      o.partie.etat().affecterLaCompagnieAuSiege(anna, 1);
+      expect(rencontresDuMonde(o.partie.etat())).toEqual([{ lieu: { lieu: C }, camps: [[ia], [ligue]] }]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
   it('deux compagnies de sièges hostiles au même lieu n’ont aucune rencontre, la seconde attend ; `lancerLeCombat` refuse une compagnie de siège au camp adverse (lot B2, test 6)', () => {
     const { o } = partieDuTour();
     try {
@@ -2233,7 +2498,7 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       expect(rencontresDuMonde(o.partie.etat()), 'la bande de Bruno attend la rencontre d’Anna et de l’IA').toEqual([{ lieu: { lieu: C }, camps: [[anna], [ia]] }]);
       const avant = o.partie.etat();
       const combat = { rencontre: REGLAGE.rencontre, camps: { groupe: [{ compagnie: ia, membres: ['r1'] }], adverses: [{ compagnie: anna, membres: ['a1'] }] } };
-      expect(() => o.partie.entrer({ scene: sceneDu(C), combat })).toThrow(t('combat.refus.compagnieTenueParUnSiege', { nom: 'Bande d’Anna' }));
+      expect(() => o.partie.entrer({ scene: sceneDu(C), combat })).toThrow(humanizeRefus({ motif: 'compagnieTenueParUnSiege', qui: dataLabel(compagnieParId(avant, anna)!.label) }));
       expect(o.partie.etat()).toBe(avant);
     } finally {
       o.partie.fermer();
@@ -2599,14 +2864,15 @@ describe('les causes du tour (MyEdO/game#7008)', () => {
   });
 });
 
-/** La chaîne de `carte`, tenue par les tenants `tenants` s'ils sont donnés, la ligue de départ en E sous le profil `profil`,
- *  à l'Ambition `ambitionId`. MyEdO/game#7020 */
-const carteDeLAmbition = (ambitionId: string, profil = 'conquerants', tenants: Record<string, string> = {}): WorldMap => ({
+/** La chaîne de `carte`, tenue par les tenants `tenants` s'ils sont donnés, des sites aux lieux `sites`, la ligue de départ
+ *  en E sous le profil `profil`, à l'Ambition `ambitionId` si elle est donnée. MyEdO/game#7020 ; MyEdO/game#7113 */
+const carteDeLAmbition = (ambitionId: string | undefined, profil = 'conquerants', tenants: Record<string, string> = {}, sites: readonly string[] = []): WorldMap => ({
   ...carte(),
   places: carte().places.map((p) => ({
     ...p,
     ...(tenants[p.id] ? { tenant: { faction: { id: tenants[p.id] as never } } } : {}),
-    ...(p.id === E ? { compagnies: [{ label: 'Ligue 1', profil, faction: { id: LIGUE as never }, ambitionId }] } : {}),
+    ...(sites.includes(p.id) ? { site: {} } : {}),
+    ...(p.id === E ? { compagnies: [{ label: 'Ligue 1', profil, faction: { id: LIGUE as never }, ...(ambitionId ? { ambitionId } : {}) }] } : {}),
   })),
 });
 /** L'Ambition de groupe `id`, à long terme, à ses étapes `etapes`. */
@@ -2676,6 +2942,56 @@ describe('l’Ambition de groupe d’une compagnie de l’IA fixe son but (MyEdO
       } finally {
         o.partie.fermer();
       }
+    }
+  });
+});
+
+/** Les marchands, qui commercent d'abord et explorent ensuite. */
+const MARCHANDS = auxButs({ commercer: 1, explorer: 0.5 }, 10);
+/** La Condition d'un objet grevé au profit de la faction jalouse, détenu par la compagnie. */
+const GRIEF_DETENU = { kind: 'grief', lese: { id: JALOUSE as never }, detenu: true } as const;
+
+describe('un objectif en cours d’une compagnie de l’IA fixe son but (MyEdO/game#7113)', () => {
+  it('un objectif à sa pile sans conduite, d’un objet grevé détenu : explorer le site lointain que lèse la prise, pas le proche d’une autre faction', () => {
+    const o = lancerAuNarratif(carteDeLAmbition(undefined, 'marchands', { [A]: JALOUSE }, [A, C]), [], jeuAuxProfils({ marchands: MARCHANDS }));
+    try {
+      const ligue = laLigue(o);
+      const s = o.partie.etat();
+      expect(ordreDeLIA(s, ligue), 'sans objectif, son profil : explorer le site le plus proche').toEqual({ ordre: marche(3, D), motif: vise('explorer', C) });
+      const objectif = { id: 'reprendre', titre: 'L’idole', text: 'Reprendre l’idole.', porteur: { compagnie: ligue as never }, quand: GRIEF_DETENU };
+      expect(ordreDeLIA({ ...s, objectives: [...s.objectives, objectif] }, ligue), 'A, que lèse la prise, plutôt que C').toEqual({ ordre: marche(3, D), motif: vise('explorer', A) });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('une Ambition à deux étapes : l’étape en cours, à sa conduite, fixe le but ; la suivante, d’un objet grevé, ne pèse pas', () => {
+    const ambition = deGroupe('reprendre', [etape('e1', { but: 'conquerir', lieu: { id: A } }), { id: 'e2', desc: 'Étape e2.', quand: GRIEF_DETENU }]);
+    const o = lancerAuNarratif(carteDeLAmbition('reprendre', 'marchands', { [C]: JALOUSE }, [A, C]), [ambition], jeuAuxProfils({ marchands: MARCHANDS }));
+    try {
+      const ligue = laLigue(o);
+      expect(o.partie.etat().objectives.map(({ id }) => id).sort(), 'prémisse : les deux étapes à sa pile').toEqual(['e1', 'e2']);
+      expect(choixDeLIA(o, ligue), 'conquérir A, pas explorer C').toEqual({ ordre: marche(3, D), motif: vise('conquerir', A) });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+});
+
+describe('un objectif de position d’une compagnie de l’IA la fait tenir son lieu (MyEdO/game#7216)', () => {
+  it('sans conduite d’auteur, à un lieu sans place ni force : elle y marche pour le défendre, puis y reste', () => {
+    const o = lancerAuNarratif(carteDeLAmbition(undefined, 'marchands'), [], jeuAuxProfils({ marchands: MARCHANDS }));
+    try {
+      const ligue = laLigue(o);
+      const s = o.partie.etat();
+      expect(ordreDeLIA(s, ligue), 'sans objectif, rien à commercer ni explorer').toEqual({ ordre: { verbe: 'tenir' } });
+      const objectif = { id: 'tenir-c', titre: 'C', text: 'Tenir C.', porteur: { compagnie: ligue as never }, quand: { kind: 'position', lieu: { lieu: { id: C as never } } } } as const;
+      const avecLObjectif = { ...s, objectives: [...s.objectives, objectif] };
+      expect(ordreDeLIA(avecLObjectif, ligue), 'vers C').toEqual({ ordre: marche(3, D), motif: vise('defendre', C) });
+      const enC = { ...avecLObjectif, compagnies: avecLObjectif.compagnies.map((c) => (c.id === ligue ? { ...c, position: { lieu: C as never } } : c)) };
+      expect(ordreDeLIA(enC, ligue), 'en C, elle y reste').toEqual({ ordre: { verbe: 'tenir' }, motif: vise('defendre', C) });
+    } finally {
+      o.partie.fermer();
     }
   });
 });

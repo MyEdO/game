@@ -29,8 +29,8 @@ import { garanti } from '../lib/garanti';
 export interface PorteurEnVue { id: string; nom: string; libre: number; capacite: number }
 
 /** L'achat d'une offre : son geste en compose l'achat (`offre`) ; `compose` : l'achat en composition est le sien ;
- *  l'estimation avant Marchandage de son achat. */
-export interface AchatEnVue { geste: GesteDuNoyau; compose: boolean; enc: number; estimation: Money; refus: string | null }
+ *  l'estimation avant Marchandage de son achat ; `surcharge` : il fait entrer la cale en surcharge (MDG 12 l.70-75). */
+export interface AchatEnVue { geste: GesteDuNoyau; compose: boolean; enc: number; estimation: Money; surcharge: boolean; refus: string | null }
 
 /** Une offre du marché : son id de cargaison, son nom, son Enc disponible, son prix de base par Enc, la qualité révélée
  *  de son vin évalué (`LandOffer.vinEvalue` : son rang au barème du tirage et son nom ; `fiable` : le Test d'Évaluation
@@ -88,7 +88,7 @@ export function marcheEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): Ma
     const devis = devisDeLAchat(s, formule, achatDeLOffre(s, formule, id, cat), cat);
     return {
       geste: choix(cle, 'offre', id), compose: compose === id,
-      enc: devis.enc, estimation: enCo(devis.estimationGold), refus: devis.refus,
+      enc: devis.enc, estimation: enCo(devis.estimationGold), surcharge: devis.surcharge, refus: devis.refus,
     };
   };
   return {

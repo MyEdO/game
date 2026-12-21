@@ -22,20 +22,17 @@
 .carte-d-edition .rose-des-vents {
   position: absolute; width: 8.6%; right: max(62px, 5%); bottom: 7%; pointer-events: none;
 }
-.carte-d-edition svg > g > line[data-id], .carte-d-edition [data-esquisse] {
+.carte-d-edition svg > g > polyline[data-id], .carte-d-edition [data-esquisse] {
   fill: none; stroke: var(--sepia); stroke-width: .3; stroke-dasharray: .9 .6;
 }
-.carte-d-edition svg > g > line[data-ton="reussite"], .carte-d-edition [data-esquisse] {
+.carte-d-edition svg > g > polyline[data-ton="reussite"], .carte-d-edition [data-esquisse] {
   stroke: var(--cire); stroke-width: .45;
 }
 .carte-d-edition .cartouche-du-plan { fill: var(--parchemin-clair); stroke: var(--encre-2); stroke-width: .1; }
 .carte-d-edition .sceau-du-lieu { fill: var(--parchemin-clair); stroke: var(--sepia); stroke-width: .2; }
 .carte-d-edition .halo-du-lieu { fill: var(--ivoire); stroke: var(--or-sombre); stroke-width: .3; }
-.carte-d-edition svg > g > g[data-id] { fill: var(--sepia); }
-.carte-d-edition svg > g > g[data-id] > text {
-  text-anchor: middle; font: 1.55px "Fell SC", serif; letter-spacing: .06px;
-}
 .carte-d-edition .distance-du-plan > text { text-anchor: middle; font: 1.3px "DejaVu Sans", Arial, sans-serif; fill: var(--encre); }
 .carte-d-edition g[data-ton="alerte"] > .cartouche-du-plan { fill: var(--lie-sombre); stroke: var(--or); }
 .carte-d-edition g[data-ton="alerte"] > text { fill: var(--ivoire); }
+.carte-d-edition .sortie line { stroke: var(--sepia); stroke-width: .4; stroke-linecap: round; }
 .carte-d-edition .poteau-du-lieu { fill: none; stroke: var(--sepia); stroke-width: .25; }

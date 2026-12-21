@@ -81,6 +81,17 @@ export const REGLES_DE_GUERISON: NonNullable<LivreDeTest['regles.json']> = [
       momentDeLaRecuperation: 'finDuJour', soinDesAnimauxParSoinAuxAnimaux: true, maladresseDuSoin: true, plaiesOuvertes: true }] },
 ];
 
+/** Le Traitement des maladies que lit tout jour veillé par un soignant (`plancherDuSoin`, Test du soignant, protégés du
+ *  soin, repos exigé) : un livre dont la suite joue l'entretien d'un malade soigné la déclare. LDB 09 l.265 ; CRB 039 l.201 */
+export const REGLES_DU_TRAITEMENT: NonNullable<LivreDeTest['regles.json']> = [
+  { id: 'traitement-des-maladies', type: 'regles', label: 'Traitement des maladies', desc: 'Traitement de fixture.',
+    source: { book: 'livre-de-base', page: 123 }, plancherDuSoin: 1,
+    tests: [{ id: 'protection-du-soignant', label: 'Protection du soignant', source: { book: 'livre-de-base', page: 123 }, test: { skill: { id: 'guerison' }, difficulty: 'intermediaire' } }],
+    protegesDuSoin: { aLaReussite: 1, perSL: { every: 1, amount: 1 } },
+    variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 182 }, plancherDuSoin: 0,
+      protegesDuSoin: { aLaReussite: 1, perSL: { every: 1, amount: 1, apresLePremier: true } }, soinAuRepos: true }] },
+];
+
 /** La Faim et la Soif que tout entretien et tout Test de privation lisent (`penaliteDEchec`, `chuteSansCritique`, rangée
  *  `test-suivant`) : un livre dont la suite joue l'un de ces flux la déclare. LDB 18 l.336-342 ; CRB 037 l.61-67 */
 export const REGLES_DE_FAIM_ET_SOIF: NonNullable<LivreDeTest['regles.json']> = [

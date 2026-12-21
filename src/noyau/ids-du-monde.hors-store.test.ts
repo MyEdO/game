@@ -142,8 +142,8 @@ describe('un uid du monde n’a qu’un porteur (#2907)', () => {
     expect(fichiers.length).toBeGreaterThan(0);
     const doublons: string[] = [];
     for (const f of fichiers) {
-      const { entete, gestes } = lireLeFichier(CATALOGUE, readFileSync(join(dossier, f), 'utf8'));
-      const r = rejouer(CATALOGUE, contenuDuCommun, entete, gestes);
+      const { entete, gestes } = lireLeFichier(CATALOGUE, contenuDuCommun.campagnes, readFileSync(join(dossier, f), 'utf8'));
+      const r = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, entete, gestes);
       try {
         const etat = r.partie.etat();
         for (const [uid, porteurs] of porteursDesUids(etat)) if (porteurs.size > 1) doublons.push(`${f} ${uid} : ${[...porteurs].join(', ')}`);
@@ -175,8 +175,8 @@ describe('un geste refusé ne consomme aucun id (#2907)', () => {
   });
 
   it('l’hôte texte juge sans effet un recrutement refusé en combat, et n’en écrit rien', () => {
-    const { entete } = lireLeFichier(CATALOGUE, readFileSync(new URL('../../hotes/texte/combat-dome.jsonl', import.meta.url), 'utf8'));
-    const r = rejouer(CATALOGUE, contenuDuCommun, entete, []);
+    const { entete } = lireLeFichier(CATALOGUE, contenuDuCommun.campagnes, readFileSync(new URL('../../hotes/texte/combat-dome.jsonl', import.meta.url), 'utf8'));
+    const r = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, entete, []);
     try {
       expect(r.partie.etat().battle).not.toBeNull();
       const avant = r.partie.etat().prochainId;
@@ -191,11 +191,11 @@ describe('un geste refusé ne consomme aucun id (#2907)', () => {
 
 describe('deux rejeux d’un même fichier forgent les mêmes ids (#2907, `combat-dome.jsonl`)', () => {
   it('même empreinte', () => {
-    const { entete, gestes } = lireLeFichier(CATALOGUE, readFileSync(new URL('../../hotes/texte/combat-dome.jsonl', import.meta.url), 'utf8'));
-    const a = rejouer(CATALOGUE, contenuDuCommun, entete, gestes);
+    const { entete, gestes } = lireLeFichier(CATALOGUE, contenuDuCommun.campagnes, readFileSync(new URL('../../hotes/texte/combat-dome.jsonl', import.meta.url), 'utf8'));
+    const a = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, entete, gestes);
     const ea = empreinte(a.partie.etat());
     a.partie.fermer();
-    const b = rejouer(CATALOGUE, contenuDuCommun, entete, gestes);
+    const b = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, entete, gestes);
     const eb = empreinte(b.partie.etat());
     b.partie.fermer();
     expect(ea).toBe(eb);

@@ -6,6 +6,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { actionGate } from './actionRegistry';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { engage } from '../engine/engagement';
@@ -49,7 +50,7 @@ describe('Battement & Distraire — le verdict d’offre porte la condition de C
     const { H, E } = terrain();
     const refus = actionGate('battement', ctx(H));
     expect(refus.ok, 'aucun Engagement : le dispatcher n’ouvrirait rien').toBe(false);
-    expect(refus.reason).toBe(t('agate.noBattementTarget'));
+    expect(refus.reason).toBe(humanizeRefus({ motif: 'noBattementTarget' }));
     engage(H, E);
     expect(actionGate('battement', ctx(H)).ok, 'un adversaire armé et Engagé ouvre le geste').toBe(true);
   });
@@ -72,7 +73,7 @@ describe('Battement & Distraire — le verdict d’offre porte la condition de C
     banc.setState({ battle: { ...b2 } });
     const refus = actionGate('distraire', ctx(H));
     expect(refus.ok, 'plus aucun adversaire actif : le dispatcher n’aurait rien à traiter').toBe(false);
-    expect(refus.reason).toBe(t('agate.noDistraireTarget'));
+    expect(refus.reason).toBe(humanizeRefus({ motif: 'noDistraireTarget' }));
   });
 
   it('COMPOSITION : toutes les conditions passent, sinon la PREMIÈRE raison refusée est rendue', () => {

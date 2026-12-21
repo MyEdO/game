@@ -210,6 +210,8 @@ const NOMMES = [
   'fortune|fate|determination|perteDeResilience',
   // `momentDuDestinSchema` (#6166) : le moment où une dépense de Destin s'offre (`characteristics.options[].moments`).
   'hit|immediate|slow|avantLesDegats',
+  // `maladies.apresGuerison` (#7310) : ce que la guérison laisse au survivant. LDB 20 l.127-129 ; CRB 039 l.29
+  'immunite|testQuotidienAvecAvantage',
   'floor|ceil',
   'gable|stone-entry|sign|window-band|belfry|faitage',
   'flag|param|mode',
@@ -287,7 +289,8 @@ const NOMMES = [
   'weapon|ammo|armour|inventory',
   'arme|morsure|caudale|cornes|souffle|vomi|tentacules|etreinte|regard|langue|hurlement|pietinement',
   'allie|ennemi',
-  'allie|neutre|hostile',
+  // `attitudeSchema` (`grammaire/faction.ts`) : le cran d'une faction envers une autre, MyEdO/game#7191.
+  'allie|neutre|rival|hostile|guerre',
   // `rangeeSchema.engageeAvec` (`defs/regles.ts`) : les engagés de la cible qui font le tir dans la mêlée, LDB 14 l.116 ;
   // CRB 036 l.203.
   'allie|quiconque',
@@ -365,8 +368,8 @@ const NOMMES = [
   'soi|allie|adversaire|groupe|neutre|hostile',
   'target|caster',
   'weaponGroupsMelee|weaponGroupsRanged|winds|arcaneDomains|cultBlessings|cultMiracles|cultChaos|seaShanties|ciblesPsy|groupesDAppartenance|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|potions|lieuxDeLaCarte',
-  'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre',
-  'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onDayStart|onWake|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed',
+  'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre|joursSansManger',
+  'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onDayStart|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed',
   'soi|victime|engages|empoigne',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',
@@ -381,9 +384,9 @@ const NOMMES = [
   'disc|wall',
   // `idDeMotifPoseSchema`, `idDeMotifDeZoneSchema`, `idDeMotifDeTraceSchema` (#5628, #5630) : le motif d'un lieu de
   // carte ou d'une pose du décor, d'une zone, d'un tracé, nommés par `libellesDesMotifs`.
-  'eau/marais|habillage/rose-des-vents|lieu/hameau|lieu/village|lieu/ville|lieu/grande-ville|lieu/capitale|lieu/chateau|lieu/tour|lieu/monastere|lieu/ruine|lieu/forteresse-naine|lieu/auberge|lieu/port|lieu/tombe|lieu/cercle|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|ville/arbres|ville/tour|ville/porte',
-  'eau/marais|eau/lac|eau/mer|eau/fleuve|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|ville/bati|ville/place|ville/jardin|ville/arbres',
-  'eau/riviere|ville/rue|ville/rempart|ville/chemin-de-ronde|ville/pont',
+  'eau/marais|eau/recif|habillage/rose-des-vents|lieu/hameau|lieu/village|lieu/ville|lieu/grande-ville|lieu/capitale|lieu/chateau|lieu/tour|lieu/monastere|lieu/ruine|lieu/forteresse-naine|lieu/auberge|lieu/port|lieu/tombe|lieu/cercle|lieu/contree|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|ville/arbres|ville/champs|ville/tour|ville/porte',
+  'eau/marais|eau/recif|eau/lac|eau/mer|eau/fleuve|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|ville/bati|ville/bati-de-bois|ville/place|ville/jardin|ville/arbres|ville/champs',
+  'eau/riviere|ville/rue|ville/rempart|ville/chemin-de-ronde|ville/palissade|ville/pont|ville/quai',
   'eclair-de-bouche|canalisation|etincelles|poussiere|explosion|eclat-magique|halo|gerbe-de-flammes|nuage|onde|nappe-de-flammes|entaille|sillage|choc|foudre|eblouissement|poussiere-d-or|brume-rampante|griffes-d-ambre|ronces|suaires|bourbier|crocs-du-sol|dechirure|fureur|effroi|griffures|machoires|balayage|encorne|fouet|claquement|givre|petrification|secousse|dissipation',
   'poussiere-de-course|elan-de-charge|glissade',
   // `deitySkillPickSchema` (#1653) : les Compétences du dieu que frappe `deitySkillMod`, dialecte miscast compris.
@@ -483,6 +486,8 @@ const NOMMES = [
   'pointe|queueDAronde|effrangee',
   'complet|bas',
   'etude|accesGauche|accesDroit|etageNeuf|echafaudage',
+  // Capacité `penalitesDePort` d'une qualité (#6816) : l'artisanat qui module les pénalités de port, LDB 60 l.22, l.58 ; CRB 084 l.27, l.51.
+  'reduitesDUnNiveau|doublees',
 ].sort();
 
 /**
@@ -517,7 +522,7 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'dechirure|fracture',
   'dechirure|fracture|amputation',
   'declare|tirage',
-  'deduite-du-set|geste-d-etat|grille|gouttiere-arche|selecteur-de-sets|coin-de-tour|bandeau-de-phase|interlude|pastille-etat|pastille-entite|frise|geste-secondaire',
+  'action|situation|gestes|geste-d-etat|gouttiere-arche|selecteur-de-sets|coin-de-tour|bandeau-de-phase|interlude|pastille-etat|pastille-entite|frise|geste-secondaire',
   'defense|attaque|lesDeux',
   'dominant|nord|sud|ouest|est',
   'douleur|mobilite|structurel|sensoriel|maladie|faim|magique|etat|ivresse|intrinseque',

@@ -301,9 +301,9 @@ export const attackKindSchema = enumNomme({
 });
 
 /**
- * Alignement d'une source de Corruption (`ChaosAlign`, `src/engine/corruption.ts`) — UNE déclaration
- * pour les deux nœuds qui portent ce vocabulaire : la charge de l'op `corruption`
- * (`grammaire/mecanique.ts`) et l'effet de scène `corruption.align` (`defs-scenes/effets.ts`).
+ * Alignement d'une source de Corruption (`ChaosAlign`, `src/engine/corruption.ts`) — UNE déclaration pour les nœuds
+ * qui portent ce vocabulaire : la charge de l'op `corruption` (`grammaire/mecanique.ts`), les colonnes d'une mutation à
+ * l'entrée de Niveau (`grammaire/avancement.ts`) et l'`alignement` d'un Trait (`grammaire/reference.ts`).
  */
 export const chaosAlignSchema = enumNomme({
   toute: 'Toute Puissance',
@@ -894,18 +894,20 @@ export const variantWhenSchema = nommerChamps(z.strictObject({
  * l'ancre ; `folioIntegrity.mjs` les découvre à toute profondeur (#563).
  *
  * `exigees` : les champs qu'une variante COMPLÈTE déclare tous, `null` disant le champ absent de l'entrée effective ;
- * une variante qui en omet un ne se charge pas (#6165).
+ * une variante qui en omet un ne se charge pas (#6165). `nullables` : les champs qu'elle PEUT déclarer `null` sans les
+ * devoir (`maison` d'une variante complète : l'entrée exige sa redéclaration quand la base le porte, #7047).
  */
 export function variantOf<T extends z.ZodRawShape, K extends Extract<keyof T, string>>(
   entrySchema: z.ZodObject<T>,
   resolved: readonly K[],
   exigees: readonly K[] = [],
+  nullables: readonly K[] = [],
 ) {
   const mask = tableTotale(resolved, () => true);
   const noms = metaDesChamps(entrySchema, { exigees: true });
   const final = marquerProduit(
     (entrySchema.pick(mask as Parameters<typeof entrySchema.pick>[0]) as unknown as z.ZodObject<Pick<T, K>>).partial()
-      .extend(tableTotale(exigees, (cle) => {
+      .extend(tableTotale([...exigees, ...nullables], (cle) => {
         const champ = entrySchema.shape[cle] as unknown as z.ZodType;
         return (champ instanceof z.ZodOptional ? champ.unwrap() as z.ZodType : champ).nullable().optional();
       }))
@@ -1620,10 +1622,11 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
  *  (fidèle à `src/engine/ops.ts`), sans risque pour les datasets (vérifié au parse). */
 export const formulaSchema: z.ZodType<Formula> = z.lazy(() => z.union(optionsDeFormule(formulaSchema, 'tirage') as [z.ZodType<Formula>, ...z.ZodType<Formula>[]]));
 
-/** MDG 12 l.230, l.293 ; MSRC 16 l.88, l.142 */
+/** MDG 12 l.230, l.293 ; MSRC 16 l.88, l.142 ; MDG 15 l.204 */
 export const dureeEnJoursSchema = z.union([
   nommerNoeud(z.number(), { label: 'Jours' }),
   nommerChamps(z.strictObject({ semaines: z.number() }), { semaines: { label: 'Semaines' } }),
+  nommerChamps(z.strictObject({ ans: z.number() }), { ans: { label: 'Années' } }),
 ]);
 export type DureeEnJours = z.infer<typeof dureeEnJoursSchema>;
 

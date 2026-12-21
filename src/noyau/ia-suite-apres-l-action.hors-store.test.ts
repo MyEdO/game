@@ -1,6 +1,6 @@
 /**
  * La suite du tour de l'IA après un geste (#5179, #5185) : le geste qui prend l'Action laisse le Mouvement, que la
- * re-décision dépense par la porte du joueur (`canMove`, LDB 13 l.14) ; arrivée au contact après une Course, l'IA
+ * re-décision dépense par la porte du joueur (`refusDuMouvement`, LDB 13 l.14) ; arrivée au contact après une Course, l'IA
  * porte l'attaque gratuite que l'offre du joueur garde ouverte (`frappeDArmeJouable`, LDB 15 l.41 ; LDB 21 l.33).
  * Fixtures : le duel de `heroFaceAUnEnnemi`, une manœuvre sur soi qui prend l'Action et un État psychologique qui
  * accorde une attaque d'Arme gratuite, déclarés au seam des datasets.

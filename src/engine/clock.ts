@@ -12,9 +12,10 @@ export function joursParSemaine(cat: Catalogue = catalogueDuProcessus()): number
   return collectionDuCatalogue('calendarWeekdays', cat).length;
 }
 
-/** Convertit une durée déclarée en jours ou en semaines vers des jours. */
+/** Convertit une durée déclarée en jours, en semaines ou en années vers des jours. */
 export function dureeEnJours(duree: DureeEnJours, cat: Catalogue = catalogueDuProcessus()): number {
-  return typeof duree === 'number' ? duree : duree.semaines * joursParSemaine(cat);
+  if (typeof duree === 'number') return duree;
+  return 'semaines' in duree ? duree.semaines * joursParSemaine(cat) : duree.ans * daysPerYear(cat);
 }
 
 /** Nombre de semaines entières dans une durée en jours. */
@@ -135,10 +136,13 @@ export function periodeALaDate<P extends PeriodeDeLAnnee>(minutes: number, perio
 export const jourImperial = (d: ImperialDate): string =>
   (d.intercalaire ? `${d.intercalaire.nom} ${d.year} CI` : `${d.day} ${d.mois.nom} ${d.year} CI`);
 
+/** « 14:30 ». */
+export const heureImperiale = (d: ImperialDate): string => `${String(d.hour).padStart(2, '0')}:${String(d.minute).padStart(2, '0')}`;
+
 /** « 30 Jahrdrung 2512 CI · 14:30 » ou « Hexenstag 2512 CI · 08:00 » (intercalaire). */
 export function formatImperial(minutes: number, cat: Catalogue = catalogueDuProcessus()): string {
   const d = toDate(minutes, cat);
-  return `${jourImperial(d)} · ${String(d.hour).padStart(2, '0')}:${String(d.minute).padStart(2, '0')}`;
+  return `${jourImperial(d)} · ${heureImperiale(d)}`;
 }
 
 /** « Festag · 30 Jahrdrung 2512 CI », ou « Hexenstag 2512 CI » (un intercalaire est hors de la semaine). */

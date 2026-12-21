@@ -71,8 +71,8 @@ const catalogue = catalogueDeTest({
   'characteristics.json': [reserve('determination', [depense('immuniserALaPsychologie', '4e')]), reserve('chance', [depense('promouvoir', '4e')])],
   'trappings.json': [MAINS_NUES_DE_TEST, arme(EPEE, 'melee'), arme(DAGUE, 'melee'), arme(ARC, 'distance')],
   'actions.json': [
-    { id: IMMUNITE, type: 'actions', label: 'Immunité de la fixture', surface: 'grille', gate: 'toujours', run: 'immuniserALaPsychologie', coutAction: 'gratuit', rendu: null },
-    { id: 'defensive', type: 'actions', label: 'Défensive', surface: 'grille', gate: 'toujours', run: 'prendreLaDefensive', coutAction: 'action', rendu: null },
+    { id: IMMUNITE, type: 'actions', label: 'Immunité de la fixture', surface: 'situation', gate: 'toujours', run: 'immuniserALaPsychologie', coutAction: 'gratuit', rendu: null },
+    { id: 'defensive', type: 'actions', label: 'Défensive', surface: 'action', gate: 'toujours', run: 'prendreLaDefensive', coutAction: 'action', rendu: null },
   ] as never,
 });
 
@@ -286,6 +286,33 @@ describe('le Désengagement dit sa voie (C8, C8b ; LDB 15 l.43-49 ; LDB 85 l.373
     expect(tranche).toEqual([
       { kind: 'fuite', entree: { sorte: 'geste', acteur: A(m), geste: { verbe: 'seDesengager', voie: 'esquive', cible: A(f), reussi: false } }, actorId: 'm', targetId: 'f', entite: act('desengagement') },
       { kind: 'detail', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'f', camp: 'hostile', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Fritz' }, actorId: 'f' },
+    ]);
+  });
+});
+
+describe('une ligne versée sous un jet saisi porte `deFixe`, quelle que soit la forme de son écriture (#7071 ; #939)', () => {
+  it('la Course au dé posé ouverte : l’escalade versée sur la bataille, puis le coup versé dans son `set`', () => {
+    const lame: Weapon = { label: 'Lame', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], uid: 'lame' };
+    const h = combattant({ id: 'h', label: 'Hans', pos: { x: 2, y: 2 }, weapons: [lame] });
+    const f = combattant({ id: 'f', label: 'Fritz', kind: 'ennemi', pos: { x: 11, y: 11 }, weapons: [lame] });
+    poser(banc, [h, f], 'h');
+    const sc = g().scene!;
+    banc.setState({ scene: { ...sc, layers: [{ ...sc.layers[0], height: Array.from({ length: 144 }, (_, i) => (Math.floor(i / 12) <= 2 ? 4 : 0)) }], walls: [{ x: 5, y: 3, side: 'N', climb: { kind: 'surface' } }] } as never });
+    g().ouvrirLaCourse({ x: 7, y: 2 }, [3, 4, 5, 6, 7].map((x) => ({ x, y: 2 })));
+    const st = g().pendingCascade!.participants.find((e) => e.kind === 'course')!;
+    g().jetLancer('cascade', st.id);
+    g().jetImposerLeResultat('cascade', 10, st.id);
+    const n = g().battle!.log.length;
+    journaliserLEscalade(g, h, [{ x: 5, y: 3 }, { x: 5, y: 2 }]);
+    const jet = (roll: number, success: boolean, sl: number) => ({ label: 'Corps à corps', difficulty: 'intermediaire', base: 40, target: 40, roll, success: verdictFixe(success), sl: drFixe(sl), mods: [] });
+    applyAttackResult(g, banc.setState, f, h, lame, {
+      hit: false, attackerRoll: 64, defenderRoll: 22, netSL: -2, critical: false, advantageTo: 'defenseur', defenderDefeated: false,
+      issue: { id: 'manque', attaquant: 'Fritz', cible: 'Hans' }, attackerDetail: jet(64, false, -2), defenderDetail: { ...jet(22, true, 2), mode: 'esquive' },
+    } as unknown as AttackResult);
+    banc.abandonner();
+    expect(g().battle!.log.slice(n)).toEqual([
+      { kind: 'deplacement', entree: { sorte: 'geste', acteur: A(h), geste: { verbe: 'franchir', passage: 'escalade' }, deFixe: true }, actorId: 'h', targetId: undefined, entite: undefined },
+      { kind: 'attaque', entree: { sorte: 'coup', issue: { id: 'rateEtAvantage', attaquant: 'Fritz', cible: 'Hans', n: 1, unite: 'avantage' }, deFixe: true }, actorId: 'f', targetId: 'h' },
     ]);
   });
 });

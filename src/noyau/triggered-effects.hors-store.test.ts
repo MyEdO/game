@@ -649,7 +649,7 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
     banc.setState({
       party: [hero], battle: null,
       pendingCascade: cascadeDeTest([
-        { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'dt', kind: 'maladie-test-quotidien', actorId: hero.id, base: 0, target: 5, rollLabel: 'Endurance', result: null, meta: { diseaseName: 'x' } },
+        { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'dt', kind: 'maladie-test-quotidien', actorId: hero.id, base: 0, target: 5, rollLabel: 'Endurance', result: null, meta: { source: { kind: 'maladie', id: 'x' } } },
       ], { title: 'Entretien' }),
     });
     banc.getState().jetLancer('cascade');

@@ -37,34 +37,36 @@ describe('ajouterLieu', () => {
       ...livreDe(CAT),
       'semences-de-scene.json': { ...CAT['semences-de-scene.json'], lieu: 'Bourg sans nom' },
     });
-    const m = ajouterLieu(carte(), 'l1', { x: 50, y: 50 }, [{ id: 'scene-a' }, { id: 'scene-b' }], catalogue);
+    const m = ajouterLieu(carte(), 'l1', { x: 50, y: 50 }, [{ id: 'scene-a' }, { id: 'scene-b' }], null, catalogue);
     expect(m.places).toEqual([{ id: 'l1', label: 'Bourg sans nom', pos: { x: 50, y: 50 }, scene: { id: 'scene-a' } }]);
   });
 
   it('sans scène au projet, la scène liée est vide', () => {
-    expect(ajouterLieu(carte(), 'l1', { x: 50, y: 50 }, [], CAT).places[0].scene).toEqual({ id: '' });
+    expect(ajouterLieu(carte(), 'l1', { x: 50, y: 50 }, [], null, CAT).places[0].scene).toEqual({ id: '' });
   });
 
   it('plafonne la position aux bornes de la carte et l’arrondit', () => {
-    const m = ajouterLieu(carte(), 'l1', { x: -20, y: 140.4 }, [], CAT);
+    const m = ajouterLieu(carte(), 'l1', { x: -20, y: 140.4 }, [], null, CAT);
     expect(m.places[0].pos).toEqual({ x: BORNES_DE_CARTE.x.min, y: BORNES_DE_CARTE.y.max });
-    expect(ajouterLieu(carte(), 'l1', { x: 33.6, y: 41.2 }, [], CAT).places[0].pos).toEqual({ x: 34, y: 41 });
+    expect(ajouterLieu(carte(), 'l1', { x: 33.6, y: 41.2 }, [], null, CAT).places[0].pos).toEqual({ x: 34, y: 41 });
   });
 
   it('décale vers la droite un ajout qui chevauche un lieu', () => {
-    const m = ajouterLieu(carte([lieu('a', 50), lieu('b', 58)]), 'l1', { x: 50, y: 50 }, [], CAT);
+    const m = ajouterLieu(carte([lieu('a', 50), lieu('b', 58)]), 'l1', { x: 50, y: 50 }, [], null, CAT);
     expect(m.places[m.places.length - 1].pos).toEqual({ x: 66, y: 50 });
   });
 
-  it('un ajout sans place libre à droite s’arrête à la borne, il ne boucle pas', () => {
+  it('un ajout sans place libre à droite repart de la borne gauche ; sur une ligne pleine, il s’arrête après un tour, sans boucler', () => {
     let m = carte();
-    for (let i = 0; i < 9; i++) m = ajouterLieu(m, `l${i}`, { x: 50, y: 50 }, [], CAT);
-    expect(m.places.map((p) => p.pos.x)).toEqual([50, 58, 66, 74, 82, 90, 98, 98, 98]);
+    for (let i = 0; i < 9; i++) m = ajouterLieu(m, `l${i}`, { x: 50, y: 50 }, [], null, CAT);
+    expect(m.places.map((p) => p.pos.x)).toEqual([50, 58, 66, 74, 82, 90, 98, 2, 10]);
+    const pleine = carte(Array.from({ length: 25 }, (_, i) => lieu(`p${i}`, 2 + 4 * i)));
+    expect(ajouterLieu(pleine, 'l', { x: 50, y: 50 }, [], null, CAT).places.slice(-1)[0].pos).toEqual({ x: 50, y: 50 });
   });
 
   it('refuse un id déjà porté', () => {
     const m = carte([lieu('a', 10)]);
-    expect(ajouterLieu(m, 'a', { x: 50, y: 50 }, [], CAT)).toBe(m);
+    expect(ajouterLieu(m, 'a', { x: 50, y: 50 }, [], null, CAT)).toBe(m);
   });
 });
 
@@ -272,7 +274,7 @@ describe('couchages d’auberge d’une scène (#5149)', () => {
 
 describe('décor de la carte (#5630)', () => {
   it('une zone semée qui passe à un motif d’aplat perd sa densité et garde sa graine', () => {
-    const posee = ajouterZone(carte(), 'z', 'vegetation/sapin', [{ x: 10, y: 10 }, { x: 30, y: 10 }, { x: 20, y: 30 }]);
+    const posee = ajouterZone(carte(), 'z', 'vegetation/sapin', [{ x: 10, y: 10 }, { x: 30, y: 10 }, { x: 20, y: 30 }], null);
     const dense = majDuDecor(posee, 'zones', 'z', { densite: 3 });
     expect(dense.decor!.zones[0].densite).toBe(3);
     const lac = majDuDecor(dense, 'zones', 'z', { motif: 'eau/lac' }).decor!.zones[0];
@@ -293,14 +295,14 @@ describe('régions de la carte (MyEdO/game#5490)', () => {
 
   it('ajouterRegion déclare la région, son contour plafonné au plan ; refuse un id pris ou un contour de moins de trois sommets', () => {
     const contour = [{ x: -5, y: 10 }, { x: 50, y: 10 }, { x: 30, y: 40 }];
-    expect(ajouterRegion(carte(), 'r', 'R', contour).regions).toEqual([{ id: 'r', label: 'R', contour: [{ x: 0, y: 10 }, { x: 50, y: 10 }, { x: 30, y: 40 }] }]);
-    expect(ajouterRegion(carte(), 'r', 'R').regions).toEqual([{ id: 'r', label: 'R' }]);
-    expect(ajouterRegion(m, 'fief', 'Autre')).toBe(m);
-    expect(ajouterRegion(carte(), 'r', 'R', contour.slice(0, 2))).toEqual(carte());
+    expect(ajouterRegion(carte(), 'r', 'R', null, contour).regions).toEqual([{ id: 'r', label: 'R', contour: [{ x: 0, y: 10 }, { x: 50, y: 10 }, { x: 30, y: 40 }] }]);
+    expect(ajouterRegion(carte(), 'r', 'R', null).regions).toEqual([{ id: 'r', label: 'R' }]);
+    expect(ajouterRegion(m, 'fief', 'Autre', null)).toBe(m);
+    expect(ajouterRegion(carte(), 'r', 'R', null, contour.slice(0, 2))).toEqual(carte());
   });
 
   it('deplacerSommetDeRegion pose le sommet de son rang au point, les autres gardés', () => {
-    const r = ajouterRegion(carte(), 'r', 'R', [{ x: 10, y: 10 }, { x: 50, y: 10 }, { x: 30, y: 40 }]);
+    const r = ajouterRegion(carte(), 'r', 'R', null, [{ x: 10, y: 10 }, { x: 50, y: 10 }, { x: 30, y: 40 }]);
     expect(deplacerSommetDeRegion(r, 'r', 1, { x: 55, y: 15 }).regions![0].contour).toEqual([{ x: 10, y: 10 }, { x: 55, y: 15 }, { x: 30, y: 40 }]);
   });
 

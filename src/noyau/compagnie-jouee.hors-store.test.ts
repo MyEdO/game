@@ -194,7 +194,7 @@ describe('un héros passe d’une compagnie à une autre au même lieu seulement
   it('entre deux lieux : refusé, rien ne bouge', () => {
     const avant = g().compagnies;
     g().changerDeCompagnie('b1', C);
-    expect([g().compagnies, dernier()]).toEqual([avant, t('pf.autreLieu', { nom: 'Bande du hameau' })]);
+    expect([g().compagnies, dernier()]).toEqual([avant, t('pf.autreLieu', { name: 'Bande du hameau' })]);
   });
 
   it('au même lieu, un établissement du lieu compris : il passe', () => {
@@ -231,7 +231,7 @@ describe('un héros passe d’une compagnie à une autre au même lieu seulement
     g().installerLeMembre('a1', { lieu: X });
     const partie = creerPartie(g(), { ...ENTREES_DU_BANC, catalogue: CATALOGUE });
     try {
-      expect(partie.transfererLeReservisteSurPlace('a1', C)).toMatchObject({ issue: 'refusee', refus: t('pf.autreLieu', { nom: 'Bande du hameau' }) });
+      expect(partie.transfererLeReservisteSurPlace('a1', C)).toMatchObject({ issue: 'refusee', refus: t('pf.autreLieu', { name: 'Bande du hameau' }) });
       expect(partie.transfererLeReservisteSurPlace('a1', B).issue).toBe('appliquee');
       expect(reserveDuHeros(partie.etat(), 'a1')).toEqual({ compagnie: B, membre: { heros: expect.objectContaining({ id: 'a1' }), lieu: { noeud: { lieu: X }, depuis: expect.any(Number) } } });
     } finally {

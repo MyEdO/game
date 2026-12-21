@@ -37,10 +37,11 @@ import type { couchageDAubergeSchema, reposDAubergeSchema } from '../data/schema
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import type { TravelMode } from '../engine/travel';
-import type { Designe } from '../engine/journal';
-import type { regionSchema } from '../data/schemas/grammaire/region';
+import type { Designe, RaisonDuRefus } from '../engine/journal';
+import { ligneeDeRegion, villesDe, villesParentesDe, type regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
+import type { NomDeDonnee } from '../i18n/playerText';
 import { noeudDe } from '../engine/factions';
 import { compagnieParId } from './compagnies';
 import type { IdDeCompagnie } from './designations';
@@ -199,9 +200,6 @@ export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: Condition
     : null;
 }
 
-/** Le lieu de `ref` désigné au journal : son id, et son nom sur la carte de `s` (son id hors de la carte). */
-export const designeLeLieu = (s: Pick<EtatDeJeu, 'worldMap'>, ref: RefDeLieu): Designe => ({ id: ref.lieu, nom: (s.worldMap && placeById(s.worldMap, ref.lieu)?.label) ?? ref.lieu });
-
 /** La route `route` dessert-elle le mode `mode` : un de ses modes, ou la selle là où elle offre la marche. Source
  *  unique du verdict d'un trajet (`refusDuTrajet`) et de la save du tour. EDOC 07 l.140 ; PUR. */
 export const modeDesservi = (route: Pick<MapRoute, 'modes'>, mode: TravelMode): boolean =>
@@ -230,7 +228,8 @@ export interface WorldMap {
   places: MapPlace[];
   routes: MapRoute[];
   regions?: Region[];
-  /** Le lieu où se tient le groupe au lancement quand la scène d'entrée n'est la scène d'aucun lieu. MyEdO/game#5490 */
+  /** Le lieu où se tient le groupe à l'ouverture d'une partie sur la carte, et au lancement quand la scène d'entrée n'est la
+   *  scène d'aucun lieu (`poserLeDepart`). MyEdO/game#5490, MyEdO/game#7148 */
   depart?: { id: IdDeLieu };
   decor?: DecorDeCarte;
 }
@@ -360,8 +359,8 @@ export function carteAvecLeNoeud(carte: WorldMap, ref: RefDeLieu, ecrire: <N ext
 }
 
 /** Le refus d'un geste qui désigne le nœud `ref` : la carte de l'état ne le porte pas. */
-export const refusDuNoeud = (s: Pick<EtatDeJeu, 'worldMap'>, ref: RefDeLieu): string | null =>
-  (noeudDe(s.worldMap, ref) ? null : t('carte.refus.lieuInconnu', { lieu: ref.etablissement ?? ref.lieu }));
+export const refusDuNoeud = (s: Pick<EtatDeJeu, 'worldMap'>, ref: RefDeLieu): RaisonDuRefus | null =>
+  (noeudDe(s.worldMap, ref) ? null : { motif: 'lieuInconnu', id: ref.etablissement ?? ref.lieu });
 
 export function placeById(map: WorldMap, id: IdDeLieu): MapPlace | undefined {
   return map.places.find((p) => p.id === id);
@@ -372,6 +371,9 @@ export function nomDuLieu(map: WorldMap | null | undefined, id: IdDeLieu) {
   return libelleOuAbsence(map ? placeById(map, id) : undefined, 'lieu', id);
 }
 
+/** Le lieu `id` de la carte `map` désigné au journal, nommé par `nomDuLieu`. */
+export const designeLeLieu = (map: WorldMap | null | undefined, id: IdDeLieu): Designe => ({ id, nom: nomDuLieu(map, id) });
+
 /** Le nom de la route `route` de la carte `map` : « Départ – Arrivée », chaque bout nommé par `nomDuLieu`. */
 export function nomDeLaRoute(map: WorldMap | null | undefined, route: Pick<MapRouteTrace, 'a' | 'b'>) {
   return t('carte.route', { depart: nomDuLieu(map, route.a.id), arrivee: nomDuLieu(map, route.b.id) });
@@ -379,9 +381,10 @@ export function nomDeLaRoute(map: WorldMap | null | undefined, route: Pick<MapRo
 
 /** Le nom du lieu `id` de la carte `map` que désigne le sujet d'un objet (`SourceDeLieux`) : une route (`nomDeLaRoute`)
  *  ou une région (son libellé) ; `null` quand la carte ne le porte pas. EDOC 08 l.161, l.163 ; MDG 15 l.290 */
-export function nomDuSujetDeCarte(map: WorldMap | null | undefined, id: string) {
+export function nomDuSujetDeCarte(map: WorldMap | null | undefined, id: string): NomDeDonnee | null {
   const route = map?.routes.find((r) => r.id === id);
-  if (route) return nomDeLaRoute(map, route);
+  // eslint-disable-next-line murs/marques -- #6853 : minteur de `NomDeDonnee` (`NommeurDeLieu`) — le nom d'une route est celui de ses deux bouts.
+  if (route) return nomDeLaRoute(map, route) as NomDeDonnee;
   const region = map?.regions?.find((r) => r.id === id);
   return region ? dataLabel(region.label) : null;
 }
@@ -478,9 +481,59 @@ export function regionDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | 
 
 /** La région `region` puis ses régions parentes, de la plus interne à la plus large. */
 export function lignee(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): Region[] {
-  const parentDe = (r: Region) => (r.parent === undefined ? undefined : carte?.regions?.find((p) => p.id === r.parent?.id));
-  const parents = (r: Region | undefined): Region[] => (r ? [r, ...parents(parentDe(r))] : []);
-  return parents(region);
+  return ligneeDeRegion(carte?.regions ?? [], region);
+}
+
+/** Le cadre où se pose `ou` sur la carte `carte`, un lieu, une route ou le symbole d'une ville (`ville`) : l'id de la
+ *  plus proche ville commune aux villes de chacun de ses bouts, celles de la région d'un lieu (`villesDe`), des deux
+ *  lieux d'une route, ou les villes parentes d'une ville (`villesParentesDe`) ; `null` au monde. MyEdO/game#4277 */
+export function cadreDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | { ville: IdDeRegion } | undefined): IdDeRegion | null {
+  const regions = carte?.regions ?? [];
+  const deLieu = (lieu: IdDeLieu) => villesDe(regions, regionDe(carte, { lieu }));
+  const deRoute = (id: string) => {
+    const route = carte?.routes.find((r) => r.id === id);
+    return route ? [deLieu(route.a.id), deLieu(route.b.id)] : [];
+  };
+  const chaines = !ou ? []
+    : 'ville' in ou ? [villesParentesDe(regions, regions.find((r) => r.id === ou.ville))]
+    : 'lieu' in ou ? [deLieu(ou.lieu)]
+    : deRoute(ou.route);
+  return chaines[0]?.find((v) => chaines.every((c) => c.includes(v)))?.id ?? null;
+}
+
+/** Le cadre où se tient le groupe de `s` sur la carte `carte` : celui de son lieu ou de sa route (`cadreDe`). PUR.
+ *  MyEdO/game#4277 */
+export const cadreDuGroupe = (s: Parameters<typeof ouSeTient>[0], carte: WorldMap): IdDeRegion | null => cadreDe(carte, ouSeTient(s));
+
+/** Ce que montre le cadre `cadre` (`null` : le monde ; sinon l'id d'une ville) de chaque lieu et de chaque ville de la
+ *  carte `carte`, par leur id : le lieu lui-même quand sa ville est `cadre` (`cadreDe`), sinon le symbole de la ville de
+ *  sa lignée dont `cadre` est le cadre ; une ville, de même, par son symbole ; absent hors de `cadre`. Chaque nœud à sa
+ *  position dans `cadre` (`MapPlace.pos`, `Region.plan.pos`) et à sa région, celle du lieu ou la région parente de la
+ *  ville ; un symbole est un seul nœud pour tout ce qu'il montre. MyEdO/game#4277 PUR. */
+export function noeudsDuCadre(carte: WorldMap, cadre: IdDeRegion | null) {
+  type Noeud = { id: string; pos: { x: number; y: number }; region: MapPlace['region']; porteur: MapPlace | Region };
+  const symboles = new Map<string, Noeud>();
+  const symbole = (v: Region): Noeud => {
+    const n = symboles.get(v.id) ?? { id: v.id, pos: garanti(v.plan, v.id, 'plan de la ville').pos, region: v.parent, porteur: v };
+    symboles.set(v.id, n);
+    return n;
+  };
+  /** Le nœud de `porteur` au cadre, de chaîne de villes `chaine` (de la plus proche à la plus large) : lui-même quand
+   *  `cadre` est la première, le symbole de la ville de la chaîne qui précède `cadre`, `undefined` hors de `cadre`. */
+  const vu = (porteur: () => Noeud, chaine: readonly Region[]): Noeud | undefined => {
+    const k = cadre === null ? chaine.length : chaine.findIndex((r) => r.id === cadre);
+    return k < 0 ? undefined : k === 0 ? porteur() : symbole(chaine[k - 1]);
+  };
+  const noeuds = new Map<string, Noeud>();
+  for (const p of carte.places) {
+    const n = vu(() => ({ id: p.id, pos: p.pos, region: p.region, porteur: p }), villesDe(carte.regions ?? [], regionDe(carte, { lieu: p.id })));
+    if (n) noeuds.set(p.id, n);
+  }
+  for (const v of (carte.regions ?? []).filter((r) => r.plan !== undefined)) {
+    const n = vu(() => symbole(v), villesParentesDe(carte.regions ?? [], v));
+    if (n) noeuds.set(v.id, n);
+  }
+  return noeuds;
 }
 
 /** Une portée régionale tirée dans la région `portee` touche-t-elle la région `ici` : `ici` est `portee` ou l'une de ses
@@ -528,6 +581,13 @@ export function trouveDans(presents: readonly string[], demandes: readonly strin
   const englobes = (id: string | undefined): string[] => (id === undefined ? [] : [id, ...englobes(entreeDe('milieux', id, cat)?.parent?.id)]);
   const trouves = new Set(presents.flatMap((m) => englobes(m)));
   return demandes.some((m) => trouves.has(m));
+}
+
+/** `ou` est-il en ville sur la carte `carte` : les milieux de sa région (`regionDe`, `milieuxDe`) sont tous la ville ou
+ *  l'un de ses descendants (`trouveDans`), et il en a. MyEdO/game#7191 */
+export function enVille(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const milieux = milieuxDe(carte, regionDe(carte, ou));
+  return milieux.length > 0 && milieux.every((m) => trouveDans([m], ['ville'], cat));
 }
 
 /** MSRC 7 l.109-111 */
@@ -808,33 +868,38 @@ export function otherEnd(route: MapRoute, placeId: IdDeLieu): IdDeLieu {
   return route.a.id === placeId ? route.b.id : route.a.id;
 }
 
-/** Les distances depuis le lieu `depart` (Dijkstra sur les routes `routesDe(lieu)`, chacune au coût `cout(route)`,
- *  lieux égaux à distance pris par id) et la route du premier pas vers chaque lieu atteint, sans jamais entrer dans un
- *  lieu de `evites`. PUR. */
-export function distancesDepuis(
-  depart: IdDeLieu, routesDe: (lieu: IdDeLieu) => readonly MapRoute[], cout: (route: MapRoute) => number,
-  evites: ReadonlySet<IdDeLieu> = new Set(),
-): { distance: Map<IdDeLieu, number>; premierPas: Map<IdDeLieu, MapRoute> } {
-  const distance = new Map<IdDeLieu, number>([[depart, 0]]);
-  const premierPas = new Map<IdDeLieu, MapRoute>();
-  const atteints = new Set<IdDeLieu>();
+/** Les distances depuis le nœud `depart` (Dijkstra sur les arcs `voisins(noeud)`, chacun vers son nœud à son coût,
+ *  nœuds égaux à distance pris par id), l'arc d'entrée de chaque nœud atteint (`precedent`) et l'arc du premier pas vers
+ *  lui (`premierPas`), sans jamais entrer dans un nœud de `evites`. PUR. */
+export function distancesDepuis<N extends string, A>(
+  depart: N, voisins: (noeud: N) => Iterable<{ noeud: N; cout: number; arc: A }>, evites: ReadonlySet<N> = new Set(),
+): { distance: Map<N, number>; precedent: Map<N, A>; premierPas: Map<N, A> } {
+  const distance = new Map<N, number>([[depart, 0]]);
+  const precedent = new Map<N, A>();
+  const premierPas = new Map<N, A>();
+  const atteints = new Set<N>();
   for (;;) {
-    let ici: IdDeLieu | undefined;
-    for (const [lieu, d] of distance) {
-      if (atteints.has(lieu)) continue;
-      if (ici === undefined || d < distance.get(ici)! || (d === distance.get(ici)! && lieu < ici)) ici = lieu;
+    let ici: N | undefined;
+    for (const [noeud, d] of distance) {
+      if (atteints.has(noeud)) continue;
+      if (ici === undefined || d < distance.get(ici)! || (d === distance.get(ici)! && noeud < ici)) ici = noeud;
     }
-    if (ici === undefined) return { distance, premierPas };
+    if (ici === undefined) return { distance, precedent, premierPas };
     atteints.add(ici);
-    for (const r of routesDe(ici)) {
-      const la = otherEnd(r, ici);
-      const d = distance.get(ici)! + cout(r);
+    for (const { noeud: la, cout, arc } of voisins(ici)) {
+      const d = distance.get(ici)! + cout;
       if (evites.has(la) || atteints.has(la) || (distance.has(la) && distance.get(la)! <= d)) continue;
       distance.set(la, d);
-      premierPas.set(la, premierPas.get(ici) ?? r);
+      precedent.set(la, arc);
+      premierPas.set(la, premierPas.get(ici) ?? arc);
     }
   }
 }
+
+/** Les arcs des routes `routes` qui partent du lieu `lieu`, chacune vers son autre bout (`otherEnd`) au coût
+ *  `cout(route)` : les voisins d'un lieu pour `distancesDepuis`. PUR. */
+export const arcsDesRoutes = (routes: readonly MapRoute[], lieu: IdDeLieu, cout: (route: MapRoute) => number) =>
+  routes.map((r) => ({ noeud: otherEnd(r, lieu), cout: cout(r), arc: r }));
 
 // ── Cadre du plan de la carte ─────────────────────────────────────────────────────────────
 /** Le cadre de la carte, en unités du viewBox. */

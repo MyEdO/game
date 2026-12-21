@@ -39,8 +39,8 @@ export const PORTEURS_DU_CATALOGUE: readonly Porteur[] = [
   ['talent', 'talents', (c) => { c.talents = [{ talentId: ID_DE_PORTEUR, times: 1 }]; }],
 ];
 
-/** La liste `passive` qu'une entrée de catalogue déclare. */
-export type PassifDeCatalogue = NonNullable<NonNullable<LivreDeTest['traits.json']>[number]['passive']>;
+/** La liste `passive` que toute entrée de catalogue déclare : celle de la famille fermée (`etats.json`). */
+export type PassifDeCatalogue = NonNullable<NonNullable<LivreDeTest['etats.json']>[number]['passive']>;
 
 const source = { book: 'livre-de-base', page: 1 } as const;
 

@@ -1,7 +1,7 @@
 // Une expédition par les commandes du jeu publié. MyEdO/game#6497, #5236
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { CAPTURES, erreurs, lancer, page, polices } from './commun.mjs';
+import { CAPTURES, choisirSurLaCarte, entrer, erreurs, lancer, page, polices } from './commun.mjs';
 
 const navigateur = await lancer();
 try {
@@ -67,9 +67,7 @@ try {
     assert.fail(await vue());
   };
   const partir = async (lieu) => {
-    if (await p.locator('.itineraire:not([open]) summary:visible').count()) await clic('.itineraire summary');
-    if (!await p.locator('[data-lieu-cotier]:visible').count()) await clic('[data-colonie=carte]');
-    await clic(`[data-lieu-cotier="${lieu}"]`);
+    await choisirSurLaCarte(p, lieu);
     await commande('depart/');
   };
   const activites = '[data-service="activites"]:visible';
@@ -78,8 +76,9 @@ try {
     await clic('[data-colonie=fonder]');
   };
   const recommencer = async (graine) => {
-    await clic('[popovertarget="menu-de-partie"]');
-    await clic('#menu-de-partie [data-colonie=nouvelle]');
+    await clic('[data-geste="menu"]');
+    await clic('.pause [data-id="quitter"]');
+    await clic('[data-piece="entrees"] [data-id="jouer"]');
     await fonder(graine);
     await avancer(activites);
   };
@@ -98,12 +97,15 @@ try {
     await capture('semaine');
     await avancer();
     await capture('comptoir');
-    await clic('[popovertarget="menu-de-partie"]');
+    await clic('[data-geste="menu"]');
     await capture('pause');
     await p.keyboard.press('Escape');
     await clic('[data-colonie=carte]');
-    assert.equal(await p.locator('[data-lieu-cotier]').count(), 14);
+    assert.ok(await p.locator('.carte-de-la-partie + .gestes [data-jeu]:visible').count(), 'la carte s’ouvre sur le plan où se tient la compagnie, avec sa sortie');
     await capture('carte');
+    await clic('.carte-de-la-partie + .gestes [data-jeu]');
+    assert.ok(await p.locator('.carte-de-la-partie .lieux [data-jeu]').count(), 'la carte du monde montre le symbole d’un plan');
+    await capture('carte-du-monde');
     await partir('pyramides-des-lianes');
     await avancer();
     await commande('entrerAuSite');
@@ -112,6 +114,7 @@ try {
     const fouilles = await p.locator(actions).allTextContents();
     assert.ok(fouilles.length);
     await p.reload();
+    await entrer(p);
     await p.locator(actions).first().waitFor({ timeout: 30000 });
     assert.deepEqual(await p.locator(actions).allTextContents(), fouilles);
     await p.setViewportSize({ width: 390, height: 844 });
@@ -134,10 +137,9 @@ try {
     for (const nom of ['terre', 'nuit', 'recit', 'arrivee']) assert.ok(vues.has(nom), nom);
 
     // #6509. Depuis la fondation, sans modifier la sauvegarde, les ressources ou le résultat des dés.
-    // Deux fermes, un port. Les deux coupes de bois financent les constructions avec le stock de départ.
-    // La graine 227, sous le cœur par défaut : le premier héros réussit l'excavation (Lustria 84 l.45).
+    // La graine 21, sous le cœur par défaut : le premier héros réussit l'excavation (Lustria 84 l.45).
     await p.setViewportSize({ width: 1280, height: 800 });
-    await recommencer(227);
+    await recommencer(21);
     await travailler(0, 'Déforestation');
     await travailler(1, 'Courtiser un mécène');
     await avancer();
@@ -169,6 +171,13 @@ try {
     assert.equal(await couronnes(), avant + prix);
     assert.equal(await ornements.count(), 0);
     await clic('[data-id="fenetreFermer@marchand"]');
+
+    // La graine 227 : deux fermes, un port. Les deux coupes de bois financent les constructions avec le stock de départ.
+    await recommencer(227);
+    await travailler(0, 'Déforestation');
+    await travailler(1, 'Courtiser un mécène');
+    await avancer();
+    await partir('swamp-town');
     await avancer();
     await partir('colonie-de-lustrie');
     await avancer(activites);
@@ -181,6 +190,7 @@ try {
     await avancer();
     await capture('victoire');
     await p.reload();
+    await entrer(p);
     await p.locator('.tableau-colonie [data-colonie=carte]').first().waitFor();
     assert.equal(await objectif(), victoire);
     assert.match(await vue(), /Taille\s+2\s+Richesse\s+2/);
@@ -206,6 +216,7 @@ try {
     assert.equal(await objectif(), defaite);
     await capture('ruine');
     await p.reload();
+    await entrer(p);
     await p.locator(nouvelle).waitFor();
     assert.equal(await objectif(), defaite);
     assert.equal(await p.locator('[data-commande]').count(), 0);

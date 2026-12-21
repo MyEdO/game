@@ -28,7 +28,7 @@ const catalogue = catalogueDeTest({
   'maladies.json': [
     maladie('infection-mineure', 'Infection Mineure', { symptoms: [{ symptomId: malaise }] }),
     maladie('blessure-purulente', 'Blessure Purulente', { symptoms: [{ symptomId: malaise }] }),
-    maladie('verole-urticante', 'Vérole Urticante', { immuneAfterCure: true }),
+    maladie('verole-urticante', 'Vérole Urticante', { apresGuerison: 'immunite' }),
     maladie('verole-du-tanneur', 'Vérole du Tanneur'),
   ],
   'symptoms.json': [{
@@ -70,7 +70,7 @@ describe('cureDisease — Amère catharsis (LDB 42)', () => {
   it('immunité post-guérison préservée (Vérole Urticante)', () => {
     const c = dummy({ diseases: [sick('verole-urticante')] });
     cureDiseases(c, 1, undefined, undefined, catalogue);
-    expect(c.diseaseImmunities).toContain('verole-urticante');
+    expect(c.maladiesSurvecues).toContain('verole-urticante');
   });
 });
 

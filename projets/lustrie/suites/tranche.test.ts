@@ -1,11 +1,24 @@
 /** Le banc de la tranche (`mesure.ts`) : le relevé d'une graine sur la partie de Skeggi, et le jugement des lignes du critère
  *  sous des graines. */
 import { describe, expect, it } from 'vitest';
-import { BORNES, jugerLaTranche, mesurerLaTranche, type ReleveDeLaTranche } from '../mesure';
+import { idDeLieuSchema, objectifsDeLOffre, type FaitDuTour } from '../../../src/noyau';
+import {
+  BORNES,
+  combatsEtBrasDeFer,
+  contratsRemplisParLIA,
+  jugerLaTranche,
+  mesurerLaTranche,
+  puissancesEnPlace,
+  ventesDuTour,
+  type ReleveDeLaTranche,
+} from '../mesure';
+import { partie } from '../skeggi';
 
-/** Un relevé fabriqué de `pnj` PNJ à Skeggi, les autres lectures dans leurs bornes. */
-const releve = (pnj: number): ReleveDeLaTranche => ({
+/** Un relevé fabriqué de `pnj` PNJ à Skeggi et de `contrats` contrats remplis par l'IA, les autres lectures dans leurs
+ *  bornes. */
+const releve = (pnj: number, contrats = 1): ReleveDeLaTranche => ({
   graine: pnj, compagniesActives: [5], orTotal: [100, 150], pnjASkeggi: pnj, duree: 1, sauvegarde: 1, expeditionVersPahuax: 1, expeditionsParties: 3, expeditionsRentrees: 1, faitsSansCause: 0, griefsDeplaces: 0, reponsesLevees: 0,
+  puissancesEnPlace: 1, ventesAContrepartie: 1, combats: [], brasDeFer: 0, contratsRemplisParLIA: contrats,
 });
 
 describe('le banc de la tranche', () => {
@@ -21,14 +34,98 @@ describe('le banc de la tranche', () => {
     expect(r.sauvegarde).toBeGreaterThan(0);
   });
 
-  it('juge chaque ligne : tenue à sa part des graines, hors borne en deçà, non lue sans lecture ; refuse un nombre de graines hors pas de cinq', () => {
+  it('compte les puissances en place par faction : la compagnie relevée tient pour sa faction ; une faction sans compagnie n’y est pas (MyEdO/game#7129)', () => {
+    const o = partie.ouvrir(1);
+    try {
+      const debut = o.partie.etat();
+      const negociant = 'maisonnee-du-negociant';
+      const depart = puissancesEnPlace(debut, debut);
+      const relevee = { ...debut, compagnies: debut.compagnies.map((c) => (c.faction === negociant ? { ...c, id: `${c.id}-relevee` } : c)) };
+      expect(puissancesEnPlace(debut, relevee), 'sa compagnie de départ remplacée par sa levée, il tient pour sa faction').toBe(depart);
+      const eteinte = { ...debut, compagnies: debut.compagnies.filter((c) => c.faction !== negociant) };
+      expect(puissancesEnPlace(debut, eteinte), 'sans compagnie de sa faction, elle n’est plus en place').toBeLessThan(depart);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('compte la vente à l’étal d’une compagnie qui le tient avant le tour, même partie dans le tour : la vente précède tout départ (MyEdO/game#7129)', () => {
+    const o = partie.ouvrir(1);
+    try {
+      const debut = o.partie.etat();
+      const etal = debut.compagnies.find((c) => c.faction === 'maisonnee-du-negociant')!;
+      const vendeur = debut.compagnies.find((c) => c.faction === 'defricheurs-du-cap')!;
+      const objet = vendeur.reserve[0].heros.items![0];
+      const portant = (c: typeof etal, items: typeof objet[]) => ({ ...c, reserve: c.reserve.map((m, i) => (i === 0 ? { ...m, heros: { ...m.heros, items } } : m)) });
+      const apres = {
+        ...debut,
+        compagnies: debut.compagnies.map((c) =>
+          c.id === vendeur.id ? portant(c, c.reserve[0].heros.items!.slice(1))
+          : c.id === etal.id ? { ...portant(c, [...(c.reserve[0].heros.items ?? []), objet]), position: { lieu: idDeLieuSchema.parse('stockade') } }
+          : c),
+      };
+      expect(ventesDuTour(debut, apres), 'l’objet passé du Défricheur au négociant parti de la Playa').toBe(1);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('relève les combats par paire de factions, en ville et hors de la ville, et les bras de fer, sur des faits fabriqués (MyEdO/game#7191)', () => {
+    const o = partie.ouvrir(1);
+    try {
+      const debut = o.partie.etat();
+      const designe = (id: string) => ({ id, nom: id });
+      const route = debut.worldMap!.routes.find((r) => r.id === 'piste-playa-cast-away')!;
+      const faits: FaitDuTour[] = [
+        { genre: 'rencontre', numero: 1, lieu: designe('stockade'), camps: [[designe('b1'), designe('b2')], [designe('m1')]] },
+        { genre: 'rencontre', numero: 1, route: [designe(route.a.id), designe(route.b.id)], minute: 0, camps: [[designe('m1')], [designe('b1')]] },
+        { genre: 'rencontre', numero: 1, lieu: designe('stockade'), camps: [[designe('x1')], [designe('m1')]] },
+        { genre: 'bras-de-fer', numero: 1, lieu: designe('stockade'), camps: [[designe('b1')], [designe('m1')]], dr: [1, 0], vainqueurs: [designe('b1')] },
+      ];
+      const factions = new Map([['b1', 'bande'], ['b2', 'bande'], ['m1', 'maisonnee'], ['x1', undefined]]);
+      expect(combatsEtBrasDeFer({ ...debut, faitsDuTour: faits.map((fait, rang) => ({ rang, fait })) }, factions), 'Skeggi en ville, la piste de Cast-away hors de la ville').toEqual({
+        combats: [{ paire: ['bande', 'maisonnee'], enVille: 1, horsVille: 1 }, { paire: ['maisonnee', '—'], enVille: 1, horsVille: 0 }],
+        brasDeFer: 1,
+      });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('relève les contrats nés d’un besoin remplis par une compagnie de l’IA, sur des faits fabriqués : l’objectif que pose l’offre d’un contrat offert avant lui (MyEdO/game#7007)', () => {
+    const o = partie.ouvrir(1);
+    try {
+      const debut = o.partie.etat();
+      const designe = (id: string) => ({ id, nom: id });
+      const lieu = debut.worldMap!.places.find((p) => p.services?.some((e) => e.offres?.some((x) => objectifsDeLOffre(x).size > 0)))!;
+      const etablissement = lieu.services!.find((e) => e.offres?.some((x) => objectifsDeLOffre(x).size > 0))!;
+      const offre = etablissement.offres!.find((x) => objectifsDeLOffre(x).size > 0)!;
+      const [objectif] = objectifsDeLOffre(offre);
+      const rempli = (porteur: string, id = objectif): FaitDuTour => ({ genre: 'objectif-rempli', numero: 1, porteur: designe(porteur), objectif: designe(id), paye: 0, enEntier: true });
+      const faits: FaitDuTour[] = [
+        rempli('ia'),
+        { genre: 'contrat-offert', numero: 1, contrat: designe(offre.id), etablissement: designe(etablissement.id), lieu: designe(lieu.id) },
+        rempli('ia'),
+        rempli(debut.compagnieDuGroupe),
+        rempli('un-heros'),
+        rempli('ia', 'un-autre-objectif'),
+      ];
+      const etat = { ...debut, faitsDuTour: faits.map((fait, rang) => ({ rang, fait })) };
+      expect(contratsRemplisParLIA(etat, new Set(['ia', debut.compagnieDuGroupe])), 'le seul rempli par l’IA après l’offre, de l’objectif qu’elle pose').toBe(1);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('juge chaque ligne : tenue à sa part des graines, hors borne en deçà ; refuse un nombre de graines hors pas de cinq', () => {
     const pnj = BORNES.find((l) => l.libelle === 'PNJ à Skeggi')!;
     const aQuatreCinquiemes = [{ ...pnj, part: 4 / 5 }];
-    expect(jugerLaTranche([10, 10, 10, 10, 99].map(releve), aQuatreCinquiemes)[0]).toMatchObject({ etat: 'tenue', tenues: 4 });
-    expect(jugerLaTranche([10, 10, 10, 99, 99].map(releve), aQuatreCinquiemes)[0]).toMatchObject({ etat: 'hors-borne', tenues: 3 });
-    const jugement = jugerLaTranche([10, 10, 10, 10, 10].map(releve), BORNES);
-    expect(jugement.map((l) => l.etat)).toEqual(BORNES.map((l) => (l.lecture ? 'tenue' : 'non-lue')));
-    expect(jugement.filter((l) => l.etat === 'non-lue').map((l) => l.libelle)).toEqual(['Contrat né d’un besoin']);
-    expect(() => jugerLaTranche([10, 10, 10, 10].map(releve), BORNES)).toThrow('multiple de cinq');
+    expect(jugerLaTranche([10, 10, 10, 10, 99].map((pnj) => releve(pnj)), aQuatreCinquiemes)[0]).toMatchObject({ etat: 'tenue', tenues: 4 });
+    expect(jugerLaTranche([10, 10, 10, 99, 99].map((pnj) => releve(pnj)), aQuatreCinquiemes)[0]).toMatchObject({ etat: 'hors-borne', tenues: 3 });
+    expect(jugerLaTranche([10, 10, 10, 10, 10].map((pnj) => releve(pnj)), BORNES).map((l) => l.etat)).toEqual(BORNES.map(() => 'tenue'));
+    const contrat = [BORNES.find((l) => l.libelle === 'Contrat né d’un besoin')!];
+    expect(jugerLaTranche([1, 1, 1, 1, 0].map((n) => releve(10, n)), contrat)[0], 'un contrat rempli par l’IA sous quatre graines sur cinq (MyEdO/game#7007)').toMatchObject({ etat: 'tenue', tenues: 4 });
+    expect(jugerLaTranche([1, 1, 1, 0, 0].map((n) => releve(10, n)), contrat)[0], 'sous trois graines sur cinq').toMatchObject({ etat: 'hors-borne', tenues: 3 });
+    expect(() => jugerLaTranche([10, 10, 10, 10].map((pnj) => releve(pnj)), BORNES)).toThrow('multiple de cinq');
   });
 });

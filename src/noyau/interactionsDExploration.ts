@@ -2,8 +2,8 @@
  *  l'assise et la fouille de pièce (#1687). */
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDeGeste, ligneDeTexte } from '../engine/journal';
-import { humanizeRefus } from './codex/humanize';
+import { entreeDeGeste } from '../engine/journal';
+import { humanizeRefus, refusDit } from './codex/humanize';
 import { dataLabel } from '../data/schemas/dataLabel';
 import {
   actionsAuthorees,
@@ -23,7 +23,7 @@ import { placesJouables, RANG_MENEUR, seatPoseOf, releaseSeat, memeCase, type Se
 import { meneurDuMonde, poserCapDuGroupe } from './monde/combatants';
 import { referentDeScene } from './navireOps';
 import type { IdDeCompagnie, IdDeHeros } from './designations';
-import { fromBrass } from '../engine/money';
+import { fromBrassParCle } from '../engine/money';
 import { t } from '../i18n';
 import { bus, EVT } from './bus';
 import { ccDuHeros, cloturer, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow } from './combatEffects';
@@ -129,7 +129,7 @@ function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: stri
   if (s.battle || s.mode !== 'exploration') return t('jouerAction.refus.enCombat');
   if (achatDInterlude) {
     const refus = refusDeDecisionDeGroupe(s);
-    if (refus) return refus;
+    if (refus) return humanizeRefus(refus, catalogueDu(s));
   }
   if (!ent || !offre) return t('jouerAction.refus.offreAbsente', { action: actionId });
   if (offre.origine !== 'assise' && !aPorteeDe(s.partyPos, ent)) return t('jouerAction.refus.horsDePortee', { action: offre.label });
@@ -171,7 +171,7 @@ export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow,
   const cat = catalogueDu(s);
   return refusDAccesDuPreneur(s, offre, preneur)
     ?? (preneur ? refusDuPreneur(preneur, flow, cat) : null)
-    ?? refusDOuvrirLeFlow(s, flow, preneur?.id) ?? (offre.prix ? refusDuPrix(s, prixHorsChoix(s, offre.prix, preneur?.id)) : null);
+    ?? refusDit(refusDOuvrirLeFlow(s, flow, preneur?.id), cat) ?? (offre.prix ? refusDuPrix(s, prixHorsChoix(s, offre.prix, preneur?.id)) : null);
 }
 
 /** Le refus de l'accès réservé `acces` (`refusDAcces`) sur l'état `s`, jugé sur le `preneur` seul quand il est donné,
@@ -229,7 +229,7 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
   const acteur = preneur ? garanti(membreParId(get(), preneur.heroId), preneur.heroId, 'preneur de l’offre')
     : compagnie === undefined ? undefined : porteursDeLaCotisation(get(), { compagnie }).find((h) => !h.dead);
   const refus = prise.debits
-    ? (payWithAllocation(get, set, { debits: Object.fromEntries(Object.entries(prise.debits).map(([id, n]) => [id, fromBrass(n)])), motif: 'service' }) ? null : t('entreprise.apportsRefuses'))
+    ? (payWithAllocation(get, set, { debits: fromBrassParCle(prise.debits), motif: 'service' }) ? null : t('entreprise.apportsRefuses'))
     : offre.prix ? payerLePrix(get, set, prixHorsChoix(get(), offre.prix, acteur?.id), { libelle: dataLabel(nom ?? libelle) }) : null;
   if (refus) return void refuserGeste(get, set, refus);
   get().ecrireAuJournal(entreeDeGeste(acteur ? { id: acteur.id, nom: nomDe(acteur) } : null, {
@@ -295,9 +295,9 @@ export function offresDeCommerceDeScene(s: JeuDExploration): { id: string; libel
  * Ce que joue un clic d'EXPLORATION sur la case `tuile`, où l'hôte a résolu l'entité `entiteId` sous son pointeur
  * (`stage/geste.ts:entiteDuGeste`) : l'homologue hors combat d'`intentionDuClicDeCase` (`combatOrParty.ts`). Chaque
  * variante nomme les verbes que l'hôte joue : `interagir` → `interagirAvecLEntite` ; `jouer` → `jouerAction` ; `rejoindre`
- * → `poserLInteraction(pending)` puis la marche du `plan` ; `marcher` → la marche du `plan` ; `dire` → `ecrireAuJournal` ;
- * `injoignable` → le refus qui nomme la case qu'aucun chemin n'atteint, et son étage dans une scène à plusieurs couches
- * (`refuserGeste`) ; `annuler` (la case du groupe)
+ * → `poserLInteraction(pending)` puis la marche du `plan` ; `marcher` → la marche du `plan` ; `refus` → `refuserGeste` :
+ * le figurant qui n'a rien à dire, le décor sans usage, la case qu'aucun chemin n'atteint (et son étage dans une scène
+ * à plusieurs couches) ; `annuler` (la case du groupe)
  * → rien que l'abandon du pending. Toute variante hors `rejoindre` pose d'abord `poserLInteraction(null)`.
  * `null` : rien ne se joue (hors exploration, dialogue ouvert, N offres à portée que la pastille sert, entité
  * utilisable injoignable), le pending et le survol restent.
@@ -307,8 +307,7 @@ export type IntentionDExploration =
   | { kind: 'jouer'; id: string; actionId: string }
   | { kind: 'rejoindre'; plan: ExploreMovePlan; pending: PendingInteract }
   | { kind: 'marcher'; plan: ExploreMovePlan }
-  | { kind: 'dire'; message: string }
-  | { kind: 'injoignable'; message: string }
+  | { kind: 'refus'; message: string }
   | { kind: 'annuler' };
 
 export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entiteId: string | null): IntentionDExploration | null {
@@ -323,7 +322,7 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
   const marcherOu = (sinon: IntentionDExploration): IntentionDExploration => (plan ? { kind: 'marcher', plan } : sinon);
   const sansChemin: IntentionDExploration = memeCase(s.partyPos, tuile)
     ? { kind: 'annuler' }
-    : { kind: 'injoignable', message: sc.layers.length > 1 ? t('marche.aucunCheminALEtage', { x: tuile.x, y: tuile.y, z: tuile.z ?? 0 }) : t('marche.aucunChemin', { x: tuile.x, y: tuile.y }) };
+    : { kind: 'refus', message: sc.layers.length > 1 ? t('marche.aucunCheminALEtage', { x: tuile.x, y: tuile.y, z: tuile.z ?? 0 }) : t('marche.aucunChemin', { x: tuile.x, y: tuile.y }) };
   const presetDe = presetDuNarratif(s.campaignNarratif);
   // MEUBLE À PLACES : il AJOUTE l'assise sans retirer d'affordance ; sans place servable, la chaîne des offres reprend
   // (son offre d'assise, `actionsDe`, le garde utilisable).
@@ -342,13 +341,13 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
     return plan ? { kind: 'rejoindre', plan, pending: { id: ent.id, ...(seule ? { actionId: seule.id } : null), at: plan.dest } } : null;
   }
   if (ent?.kind === 'personnage') {
-    if (aPorteeDe(s.partyPos, ent)) return { kind: 'dire', message: t('exploration.figurantMuet', { who: nomDe(ficheExigeeDuPnjDeScene(s, ent)) }) };
+    if (aPorteeDe(s.partyPos, ent)) return { kind: 'refus', message: t('exploration.figurantMuet', { who: nomDe(ficheExigeeDuPnjDeScene(s, ent)) }) };
     return marcherOu(sansChemin);
   }
   // DÉCOR qui OCCUPE sa case (`entityBlockedAt`, la règle d'`isWalkable`) : on s'en approche, sinon on le dit. Un décor
   // PASSABLE se clique comme le sol.
   if (ent?.kind === 'prop' && entityBlockedAt(sc, ent.pos.x, ent.pos.y, ent.z ?? 0, cat)) {
-    return marcherOu({ kind: 'dire', message: t('store.propInerte', { what: nomDEntite(ent, presetDe, cat) ?? t('store.propInerteFallback') }) });
+    return marcherOu({ kind: 'refus', message: t('store.propInerte', { what: nomDEntite(ent, presetDe, cat) ?? t('store.propInerteFallback') }) });
   }
   return marcherOu(sansChemin);
 }
@@ -427,7 +426,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
     cliquerLaCase: (pt, entite, opts) => {
       if (get().battle) return void (entite ? get().cliquerLeCombattant(entite, opts) : get().cliquerLaCaseDuCombat(pt, opts));
       const refus = refusDeDecisionDeGroupe(get());
-      if (refus) return void refuserGeste(get, set, refus);
+      if (refus) return void refuserGeste(get, set, humanizeRefus(refus, catalogueDu(get())));
       const intention = intentionDuClicDExploration(get(), pt, entite ?? null);
       if (!intention) return;
       switch (intention.kind) {
@@ -435,8 +434,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
         case 'jouer': get().poserLInteraction(null); get().jouerAction(intention.id, intention.actionId); return;
         case 'rejoindre': get().poserLInteraction(intention.pending); marcherLeChemin(get, intention.plan.path); return;
         case 'marcher': get().poserLInteraction(null); marcherLeChemin(get, intention.plan.path); return;
-        case 'dire': get().poserLInteraction(null); get().ecrireAuJournal(ligneDeTexte(intention.message)); return;
-        case 'injoignable': get().poserLInteraction(null); refuserGeste(get, set, intention.message); return;
+        case 'refus': get().poserLInteraction(null); refuserGeste(get, set, intention.message); return;
         case 'annuler': get().poserLInteraction(null); return;
         default: return intention satisfies never;
       }

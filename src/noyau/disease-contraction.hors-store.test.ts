@@ -12,6 +12,7 @@ import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDeMaladie } from '../engine/journal.testkit';
 import { t } from '../i18n';
+import { nomDe } from '../engine/nom';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -273,7 +274,7 @@ describe('Effet d’éditeur inflictDisease (LDB 20)', () => {
     expect(get().party[1].diseases).toBeUndefined();
     expect(get().journal).toContainEqual(entreeDeMaladie('a', effet.disease, 'A'));
     expect(get().pendingCascade?.title).toBe(t('eff.titreDeMaladie', { disease: maladie }));
-    expect(refusDOuvrirLeFlow(get(), flow)).toBe(t('eff.maladieDejaPortee', { name: 'A', disease: maladie }));
+    expect(refusDOuvrirLeFlow(get(), flow)).toEqual({ motif: 'maladieDejaPortee', qui: nomDe(get().party[0]), maladie: { id: effet.disease } });
 
     applyEffects(get, banc.setState, [effet]);
     expect(get().party[0].diseases).toHaveLength(1);
@@ -286,11 +287,11 @@ describe('Effet d’éditeur inflictDisease (LDB 20)', () => {
         source: { book: 'livre-du-banc', page: 1 }, contractDifficulty: 'intermediaire',
         incubation: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'minutes' },
         duration: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'minutes' },
-        symptoms: [],
+        symptoms: [], apresGuerison: 'immunite',
       }],
     });
     const get: Banc['getState'] = () => ({ ...banc.getState(), catalogue });
-    banc.setState({ party: [hero({ id: 'a', diseaseImmunities: ['fievre-du-banc'] })] });
+    banc.setState({ party: [hero({ id: 'a', maladiesSurvecues: ['fievre-du-banc'] })] });
     applyEffects(get, banc.setState, [{ type: 'inflictDisease', disease: 'fievre-du-banc' }]);
     expect([get().party[0].diseases ?? [], get().journal, get().pendingCascade]).toEqual([[], [], null]);
   });

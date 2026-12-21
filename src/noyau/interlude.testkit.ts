@@ -20,9 +20,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { walkFlow } from '../engine/flowCore';
 import type { ActivityDef } from '../engine/activities';
 import type { GameOp } from '../engine/ops';
-import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, type ChoisitCle, type PoseDe } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSansEffet, poseSurDeNonTombe, type ChoisitCle } from './cascade.testkit';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
-import { tableDIntermede } from './verdictsDInterlude';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /** Ce que compose l'Activité : ses cibles, l'option d'Entraînement (`cleDEntrainement`), l'ouvrage à engager et ses
@@ -91,16 +90,6 @@ export function bancDeLInterlude(carriere = 'artisan') {
   tirerSansEffet(banc.getState);
   return { banc, id: h.id };
 }
-
-/** Le dé de la première rangée SANS EFFET (ni op ni conséquence) de la table d'intermède `tableId`, lue dans la donnée. */
-export function jetSansEffet(tableId: string): number {
-  const r = tableDIntermede(tableId).entries.find((e) => e.ops.length === 0 && !('consequence' in e && e.consequence));
-  if (!r) throw new Error(`${tableId} : aucune rangée sans effet`);
-  return r.min;
-}
-
-/** Pose, sur chaque dé de table d'intermède non tombé, la rangée sans effet de sa table (`jetSansEffet`). */
-export const poseSansEffet: PoseDe = (e) => (e.table && !e.table.result ? jetSansEffet(e.table.tableId) : undefined);
 
 /** Draine le tirage de l'interlude ouvert, chaque dé de table posé sur la rangée sans effet de sa table (`poseSansEffet`),
  *  l'option « Dés fixés » allumée le temps du tirage puis rendue à son état. */

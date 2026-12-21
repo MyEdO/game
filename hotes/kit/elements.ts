@@ -7,12 +7,13 @@
  */
 import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, Jeu, Plan, Puce, Saisie, Ton } from '../../src/hote/elements';
 import { carte, rang } from './figures';
-import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone } from './kit';
+import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone, type portrait as portraitDuKit } from './kit';
 import { mention, separateur, type GenreDeChose } from './listes';
 import { d10, sceau, type Reserve } from './marques';
 import { defile, type LecteurDeTable } from './pages';
 import { champ, segments } from './saisies';
 import { etiquette, glose, ligne, nom, rubrique } from './textes';
+import { sensDuJet } from './jet';
 
 /** Les dessins des symboles que le projet donne : le cadre de chaque dessin et chaque dessin par sa clé `<motif>/<n>`
  *  (`CADRE_DES_MOTIFS`, `DESSINS_DES_MOTIFS`). */
@@ -24,6 +25,16 @@ export const poseDuSymbole = (id: string, motifs: MotifsDuProjet, x: number, y: 
   const h = (l * motifs.hauteur) / motifs.largeur;
   return `<use class="symbole" href="#${esc(id)}" x="${x - l / 2}" y="${y - h / 2}" width="${l}" height="${h}"${miroir ? ` transform="matrix(-1 0 0 1 ${2 * x} 0)"` : ''}/>`;
 };
+
+/** La pointe d'une flèche qui finit en `x`, `y` dans le sens unitaire (`ux`, `uy`) : un triangle d'aile `f`, long de
+ *  1,6 aile. */
+export const pointeDeFleche = (x: number, y: number, ux: number, uy: number, f: number): string =>
+  `M${x} ${y}L${x - ux * f * 1.6 - uy * f} ${y - uy * f * 1.6 + ux * f}L${x - ux * f * 1.6 + uy * f} ${y - uy * f * 1.6 - ux * f}Z`;
+
+/** La sortie d'un plan large de `l`, sa pointe (`pointeDeFleche`) sur le point `x`, `y` du bord, son trait vers
+ *  l'intérieur, contre le sens unitaire `sens` (`LieuDuPlan.sortie`). MyEdO/game#7024 */
+export const flecheDeSortie = (x: number, y: number, sens: { dx: number; dy: number }, l: number): string =>
+  `<g class="sortie"><line x1="${x - sens.dx * l}" y1="${y - sens.dy * l}" x2="${x}" y2="${y}"/><path d="${pointeDeFleche(x, y, sens.dx, sens.dy, l / 4)}"/></g>`;
 
 /** L'id de chaque dessin que citent les clés `cles` (`<motif>/<n>`), posé une fois : `<prefixe>motif-<rang>`. */
 export const refDesMotifs = (cles: readonly string[], prefixe: string): ReadonlyMap<string, string> =>
@@ -47,13 +58,13 @@ export const elementsDeLaPlace = <Z extends string>(p: { zone: Z; ids?: readonly
 };
 
 /** Les dessins que l'hôte tient, par id : le tracé d'une icône (`picto`), le `<svg>` d'un fond, celui d'un paysage de
- *  ses couches, le portrait d'un combattant (à la taille `menu` dans une liste, `petit` en vignette, `affiche` en tête d'une fiche), les symboles des plans (`MotifsDuProjet`)
+ *  ses couches, le portrait d'un combattant (à la taille `menu` dans une liste, `petit` en vignette, `moyen` sur une carte de choix, `grand` au rang de l'actif, `maitre` en tête de la barre, `affiche` en tête d'une fiche, aux tailles de `portrait` ; `choisi`, celui qui a la main ou dont la fiche est lue), les symboles des plans (`MotifsDuProjet`)
  *  et le cadre de leur décor ; `table` : ce qui lit en table un bloc de la prose d'un livre. */
 export interface DessinsDeLHote {
   icone: (id: string) => DessinDIcone;
   fond: (id: string) => string;
   paysage: (couches: readonly string[]) => string;
-  portrait: (combattant: string, taille?: 'menu' | 'petit' | 'affiche') => string;
+  portrait: (combattant: string, taille?: NonNullable<Parameters<typeof portraitDuKit>[2]>['taille'], choisi?: boolean) => string;
   figurine?: (combattant: string) => string;
   pnj?: (role: RoleDuDecor, enPied?: boolean) => string;
   motifs: MotifsDuProjet;
@@ -69,7 +80,7 @@ export const designe = (type: string, id: string, ton: Ton | null = null, detail
   `data-element="${esc(type)}" data-id="${esc(id)}"${ton ? ` data-ton="${ton}"` : ''}${detail ? ` data-bulle="${esc(detail)}"` : ''}`;
 
 /** Les attributs d'un geste : son jeu en JSON. */
-const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
+export const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
 
 /** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id, son jeu (`jeuDuClic`) et son aperçu. */
 export const gesteDuBouton = (b: Bouton) => `${designe('bouton', b.id)} ${joue(b.jeu)}${apercuDe(b.apercu)}`;
@@ -91,12 +102,13 @@ export const genreDe = (id: string): GenreDeChose | undefined => (id.includes('/
 export const mentionDe = (p: Puce, genre: GenreDeChose) =>
   mention({ genre, nom: esc(p.libelle), rang: p.valeur === null ? null : esc(p.valeur), malus: p.ton === 'alerte' || p.ton === 'echec', choisie: p.ton === 'reussite', attrs: gesteDeLaPuce(p).trim() });
 
-/** Les jetons de réserve des puces `jetons` (`reserves` du kit) : chacun sa valeur, son pictogramme, son nom. */
+/** Les jetons de réserve des puces `jetons` (`reserves` du kit) : chacun sa valeur, son pictogramme, son nom, la puce
+ *  qu'il montre (`designe`). */
 export const jetonsDesReserves = (jetons: readonly Puce[], d: DessinsDeLHote): Reserve[] =>
-  jetons.map((p) => ({ valeur: Number(p.valeur), icone: p.icone ? picto(d.icone(p.icone), 20, '', 1.8) : '', nom: esc(p.libelle) }));
+  jetons.map((p) => ({ valeur: Number(p.valeur), icone: p.icone ? picto(d.icone(p.icone), 20, '', 1.8) : '', nom: esc(p.libelle), attrs: designe('puce', p.id) }));
 
 /** Le geste local à une page, sans commande du noyau à sérialiser. */
-export type GesteDePage = Pick<Bouton, 'id' | 'libelle' | 'refus'>;
+export type GesteDePage = Pick<Bouton, 'id' | 'libelle' | 'refus' | 'icone'>;
 
 /** Le bouton joue une commande de l'hôte ou signale un geste local à la page ; pressé (la valeur tenue d'un choix), il le
  *  dit (`aria-pressed`, la tenue armée de `plaques.css`). */
@@ -174,10 +186,11 @@ export const facesDuD100 = (resultat: string | null): string[] => {
 export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
   const de = j.resultat;
   const deNumerique = de !== null && /^(?:\d{1,2}|100)$/.test(de);
+  const sens = sensDuJet(j);
   const resultat = de === null && (j.cible !== null || j.id === 'defense')
     ? d10('') + d10('') + sceau('', 'moyen', { etat: 'vide' })
     : deNumerique && (j.cible !== null || marchand)
-    ? facesDuD100(de).map((f) => d10(f)).join('') + sceau(esc(de), 'moyen', { etat: j.ton === 'reussite' ? 'reussite' : '' })
+    ? facesDuD100(de).map((f) => d10(f)).join('') + sceau(esc(de), 'moyen', { etat: sens === 'echec' ? '' : sens })
     : deNumerique ? d10(de) : marchand ? '' : esc(de ?? '');
   const qui = j.qui ? nom({ texte: esc(j.qui), taille: 'petit' }) : '';
   return `<div class="camp-du-jet" data-element="jet" data-id="${esc(j.id)}" data-ton="${esc(j.ton)}"${j.detail ? ` data-bulle="${esc(j.detail)}"` : ''}>
@@ -188,24 +201,31 @@ export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
   </div>`;
 }
 
-/** Un plan : son décor, ses traits et ses points dans le cadre de son décor, l'esquisse et le surlignage de l'éditeur ;
- *  puis, sous le plan, les éléments de chaque point. */
+/** Le lieu que désigne le point `id` parmi `points` : celui où mène sa sortie (`LieuDuPlan.sortie`), sinon lui-même ;
+ *  deux sorties vers le même lieu, l'une par piste, l'autre par mer, le désignent toutes deux. Le pendant au kit de
+ *  `lieuDuNoeud` (`src/noyau/carteEnVue.ts`), que les `COUCHES` lui interdisent d'importer. MyEdO/game#7300 */
+export const lieuDesigne = (points: readonly { id: string; sortie?: { lieu: string } }[], id: string): string =>
+  points.find((p) => p.id === id)?.sortie?.lieu ?? id;
+
+/** Les sommets `points` d'une ligne brisée, en fractions d'un cadre large de `L` et haut de `H`, en attribut `points`
+ *  d'un `<polyline>`. MyEdO/game#7300 */
+export const pointsAuCadre = (points: readonly { x: number; y: number }[], L: number, H: number): string =>
+  points.map((q) => `${q.x * L},${q.y * H}`).join(' ');
+
+/** Un plan : son décor, ses traits (chacun en ligne brisée par sa `trace`) et ses points dans le cadre de son décor,
+ *  l'esquisse et le surlignage de l'éditeur ; puis, sous le plan, les éléments de chaque point. */
 function plan(p: Plan, d: DessinsDeLHote): string {
   const { largeur: L, hauteur: H } = d.decor;
   const { motifs } = d;
   const cote = p.symbole * L;
   const ref = refDesMotifs([...p.points.flatMap((x) => (x.symbole ? [x.symbole] : [])), ...p.decor.poses.map((x) => x.symbole)], `${p.id}/`);
   const point = new Map(p.points.map((x) => [x.id, [x.x * L, x.y * H] as const]));
-  const traits = p.traits.map((t) => {
-    const [x1, y1] = point.get(t.de)!;
-    const [x2, y2] = point.get(t.vers)!;
-    return `<line data-id="${esc(t.id)}" data-ton="${t.ton}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-  });
+  const traits = p.traits.map((t) => `<polyline data-id="${esc(t.id)}" data-ton="${t.ton}" fill="none" points="${pointsAuCadre(t.trace, L, H)}"/>`);
   const points = p.points.map((x) => {
     const [px, py] = point.get(x.id)!;
-    return `<g data-id="${esc(x.id)}" data-ton="${x.ton}"><title>${esc(x.nom)}</title>${x.symbole ? poseDuSymbole(ref.get(x.symbole)!, motifs, px, py, cote) : `<circle cx="${px}" cy="${py}" r="${cote / 4}"/>`}<text x="${px}" y="${py + cote}">${esc(x.nom)}</text></g>`;
+    return `<g data-id="${esc(x.id)}" data-ton="${x.ton}"><title>${esc(x.nom)}</title>${x.symbole ? poseDuSymbole(ref.get(x.symbole)!, motifs, px, py, cote) : x.sortie ? flecheDeSortie(px, py, x.sortie, cote) : `<circle cx="${px}" cy="${py}" r="${cote / 4}"/>`}<text x="${px}" y="${py + cote}">${esc(x.nom)}</text></g>`;
   });
-  const esquisse = p.esquisse ? `<polyline data-esquisse="${p.esquisse.outil}" points="${p.esquisse.points.map((e) => `${e.x * L},${e.y * H}`).join(' ')}"/>` : '';
+  const esquisse = p.esquisse ? `<polyline data-esquisse="${p.esquisse.outil}" points="${pointsAuCadre(p.esquisse.points, L, H)}"/>` : '';
   const svg = `<svg viewBox="0 0 ${L} ${H}" role="img">`
     + `<defs>${symbolesDesMotifs(ref, motifs)}</defs>${groupeDuDecor(p.decor, ref, motifs, L, H, cote)}`
     + `<g>${traits.join('')}</g><g>${points.join('')}</g>${esquisse}${p.surligne ?? ''}</svg>`;
@@ -227,7 +247,8 @@ export const ROSE = `<svg class="rose-des-vents" viewBox="-45 -66 90 112" aria-h
   </g><text y="-54" text-anchor="middle" font-family="Fell SC" font-size="14" fill="var(--sepia)">N</text>
 </svg>`;
 
-/** Les cartouches se placent dans le repère du décor, à l'écart des lieux et des noms déjà posés. */
+/** Les cartouches se placent dans le repère du décor, à l'écart des lieux et des noms déjà posés ; celui de la distance
+ *  d'une route, au milieu du tronçon médian de sa `trace`, fléché de son premier sommet vers son dernier. MyEdO/game#7300 */
 export function annoterLePlan(svg: SVGSVGElement, plan: Plan, routes: Legende['routes'], { largeur, hauteur }: DessinsDeLHote['decor']) {
   const lieux = plan.points.map((p) => ({ ...p, x: p.x * largeur, y: p.y * hauteur }));
   const pris = lieux.map(({ x, y }) => ({ x, y, l: 4, h: 4 }));
@@ -271,16 +292,15 @@ export function annoterLePlan(svg: SVGSVGElement, plan: Plan, routes: Legende['r
       texte.setAttribute('lengthAdjust', 'spacingAndGlyphs');
     }
   });
-  const point = new Map(lieux.map((p) => [p.id, p]));
   const distances = new Map(routes?.map((r) => [r.id, r]));
-  const lignes = svg.querySelectorAll<SVGLineElement>('line[data-id][data-ton]');
-  plan.traits.forEach(({ id, de, vers }, i) => {
+  const lignes = svg.querySelectorAll<SVGPolylineElement>('polyline[data-id][data-ton]');
+  plan.traits.forEach(({ id, de, trace }, i) => {
     const r = distances.get(id);
     if (!r) return;
-    const a = point.get(de)!;
-    const b = point.get(vers)!;
-    const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
-    const sens = r.from ? (r.from.id === de ? 1 : -1) : 0;
+    const [a, b] = [trace[0], trace[trace.length - 1]].map((q) => ({ x: q.x * largeur, y: q.y * hauteur }));
+    const m = Math.floor((trace.length - 1) / 2);
+    const x = ((trace[m].x + trace[m + 1].x) / 2) * largeur, y = ((trace[m].y + trace[m + 1].y) / 2) * hauteur;
+    const sens = r.from ? (r.from.id === lieuDesigne(plan.points, de) ? 1 : -1) : 0;
     const fleche = !sens ? '' : (b.x - a.x) * sens >= 0 ? ' →' : ' ←';
     const nom = `${r.km} ${r.sea ? 'milles' : 'km'}${fleche}`;
     const l = nom.length * .78 + 2;
@@ -427,23 +447,43 @@ export function appelDuFormulaire(form: HTMLElement): Appel {
   return { type: form.dataset.verbe!, args };
 }
 
+/** Ferme le bouton `b` (`ferme`) ou l'ouvre : sa matière passe du laiton au fer, sa `classe` de fermeture le suit
+ *  (`fermee` d'une plaque, `ferme` d'un rond). */
+function fermerLeBouton(b: HTMLButtonElement, ferme: boolean, classe: 'fermee' | 'ferme'): void {
+  b.disabled = ferme;
+  b.classList.toggle('fer', ferme);
+  b.classList.toggle(classe, ferme);
+  b.classList.toggle('laiton', !ferme);
+}
+
 /** La plaque du formulaire `form` qu'aucun refus ne ferme (`data-attente`), fermée comme `plaque` la ferme par l'attente
  *  de sa première saisie à choix requise sans valeur, ouverte quand chacune en a une. */
 function ouvrirSelonLesSaisies(form: HTMLElement): void {
   const b = form.querySelector<HTMLButtonElement>(':scope > [data-a="formulaire"][data-attente]');
   if (!b) return;
   const attente = [...form.querySelectorAll<HTMLElement>('[data-saisie="saisieChoix"][data-attente]')].find((p) => valeurDe(p) === undefined)?.dataset.attente;
-  b.disabled = attente !== undefined;
-  b.classList.toggle('fer', b.disabled);
-  b.classList.toggle('fermee', b.disabled);
-  b.classList.toggle('laiton', !b.disabled);
+  fermerLeBouton(b, attente !== undefined, 'fermee');
   if (attente === undefined) delete b.dataset.bulle;
   else b.dataset.bulle = attente;
 }
 
+/** La saisie de nombre que règle le rond `rond` (`data-pas`, le pas qu'il ajoute) : sa valeur avance d'un pas dans
+ *  ses bornes (son champ, `min` et `max`), son chiffre (`output`) la montre dans son unité (`data-unite`), et chacun de
+ *  ses ronds se ferme à sa borne. */
+function reglerLeNombre(rond: HTMLButtonElement): void {
+  const place = rond.closest<HTMLElement>('[data-saisie="saisieNombre"]')!;
+  const champ = place.querySelector('input')!;
+  const [min, max] = [Number(champ.min), Number(champ.max)];
+  const v = Math.min(max, Math.max(min, Number(champ.value) + Number(rond.dataset.pas)));
+  champ.value = String(v);
+  const chiffre = place.querySelector('output')!;
+  chiffre.value = [v, chiffre.dataset.unite].filter((x) => x !== undefined).join(' ');
+  place.querySelectorAll<HTMLButtonElement>('[data-pas]').forEach((b) => fermerLeBouton(b, Number(b.dataset.pas) < 0 ? v <= min : v >= max, 'ferme'));
+}
+
 /** Le jeu que joue un clic sur `cible` : celui de l'élément pressé, une case du plateau en SVG comprise, ou l'appel du
  *  formulaire dont la plaque est pressée ; `null` sur un élément fermé ou qui ne se joue pas. La valeur pressée d'une
- *  saisie à choix devient la valeur tenue. */
+ *  saisie à choix devient la valeur tenue, le rond d'une saisie de nombre la règle (`reglerLeNombre`). */
 export function jeuDuClic(cible: EventTarget | null): Jeu | null {
   if (!(cible instanceof Element)) return null;
   const presse = cible.closest<HTMLButtonElement>('button');
@@ -455,6 +495,10 @@ export function jeuDuClic(cible: EventTarget | null): Jeu | null {
     });
     const form = presse.closest<HTMLElement>('form[data-verbe]');
     if (form) ouvrirSelonLesSaisies(form);
+    return null;
+  }
+  if (presse?.dataset.pas) {
+    reglerLeNombre(presse);
     return null;
   }
   if (presse?.dataset.a === 'formulaire') return appelDuFormulaire(presse.closest<HTMLElement>('form')!);
@@ -470,7 +514,18 @@ export function jeuDuCurseur(champ: EventTarget | null): Jeu | null {
   return { type, args: [...args, Number((champ as HTMLInputElement).value)] };
 }
 
-/** Branche sur `racine` les clics et les réglages de ses éléments, chaque jeu remis à `jouer`. */
+/** Branche sur `racine` le clic au clavier d'une pièce dessinée de rôle bouton (une partie de la silhouette, un lieu de
+ *  la carte) : Entrée ou Espace la cliquent comme le pointeur, une fois sous des racines emboîtées. */
+export function cliquerAuClavier(racine: HTMLElement): void {
+  racine.addEventListener('keydown', (ev) => {
+    if (ev.defaultPrevented || (ev.key !== 'Enter' && ev.key !== ' ') || !(ev.target instanceof Element) || ev.target.getAttribute('role') !== 'button') return;
+    ev.preventDefault();
+    ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
+}
+
+/** Branche sur `racine` les clics, au clavier compris (`cliquerAuClavier`), et les réglages de ses éléments, chaque jeu
+ *  remis à `jouer`. */
 export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => void): void {
   racine.addEventListener('click', (ev) => {
     const jeu = jeuDuClic(ev.target);
@@ -479,15 +534,7 @@ export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => vo
       jouer(jeu);
     }
   });
-  // Une pièce dessinée de rôle bouton (une partie de la silhouette) se joue au clavier comme un bouton.
-  racine.addEventListener('keydown', (ev) => {
-    if ((ev.key !== 'Enter' && ev.key !== ' ') || !(ev.target instanceof Element) || ev.target.getAttribute('role') !== 'button') return;
-    const jeu = jeuDuClic(ev.target);
-    if (jeu) {
-      ev.preventDefault();
-      jouer(jeu);
-    }
-  });
+  cliquerAuClavier(racine);
   // Entrée dans une saisie unique soumet le formulaire HTML, sans cliquer la plaque du kit.
   racine.addEventListener('submit', (ev) => {
     const form = ev.target;

@@ -1,5 +1,6 @@
-/* L'écran de fiche d'un personnage du kit (`fiche.ts`, MyEdO/game#5805) : l'identité, la bande des Caractéristiques et
-   ses cases, les deux panneaux ; sur un écran étroit, la bande passe sur deux rangs. */
+/* L'écran de fiche d'un personnage du kit (`fiche.ts`, MyEdO/game#5805) : l'identité et la bande des Caractéristiques au
+   dessin de `pieces.css`, la bande en dix colonnes, ses cases, les deux panneaux ; sur un écran étroit, la bande passe
+   sur deux rangs. */
 .fiche-de-personnage { display: contents; }
 .place-cadre > .cadre.bande > .fond { display: grid; overflow: visible; flex-direction: row; }
 .place-cadre > .cadre.fiche-droite > .fond { padding-top: 34px; }
@@ -9,11 +10,10 @@
 .fiche-droite .rub { margin-top: 9px; }
 .fiche-droite .rub:first-child { margin-top: 0; }
 .ident > .fond { overflow-y: auto; gap: 6px; }
-.ident .tete { display: flex; gap: 14px; }
-.ident .tete > .q { flex: 1; min-width: 0; }
-.ident .l { font-family: "Fell SC"; font-size: 12.5px; line-height: 19px; letter-spacing: 1px; color: var(--rouille); white-space: nowrap; }
 .gestes-ident { margin-top: auto; padding-top: 8px; }
-.bande > .fond { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); padding: 0 6px; }
+/* ses Blessures (`mesureDesBlessures`) serrées sous la tête, sans l'écart de la mesure d'une identité (`pieces.css`) */
+.fiche-de-personnage .ident .libelle-valeur.mesure { margin-top: 0; }
+.fiche-de-personnage .bande > .fond { grid-template-columns: repeat(10, minmax(0, 1fr)); padding: 0 6px; }
 /* la case d'une Caractéristique : abréviation, valeur, ce qui se lit dessous ; marquée, cernée de laiton */
 .carac { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 10px; }
 .carac + .carac { border-left: 1px solid var(--filet-encre); }

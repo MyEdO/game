@@ -595,7 +595,7 @@ export function pousseSi(out: BuiltCascadeStep[], st: BuiltCascadeStep | undefin
 /** Ligne de jet ÉTALÉE en champs d'étape — la forme que rend `rollStep`, et la seule par laquelle une
  *  ligne déjà montée entre dans un mint (`MonoSpec.montee`). Type STRUCTUREL : il dit la FORME, pas la
  *  provenance — ce qu'elle vaut est tenu par le cliquet, cf. le JSDoc de `MonoSpec`. */
-export type LigneMontee = { base: number; mods?: ModLine[]; modsDR?: LigneDeDR[]; refus?: RefusNonTentable; result?: EchecSansJet } & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
+export type LigneMontee = { base: number; mods?: ModLine[]; modsDR?: LigneDeDR[]; refus?: RefusNonTentable; result?: EchecSansJet; contexte?: ContexteDeTest; psych?: string } & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
 /** Étale une ligne montée en CHAMPS d'étape (`CascadeStep`/`BatchParticipant`) : `mods` et `clamped`
  *  ne sont posés que s'ils existent — un monteur local ne réécrit jamais cet étalement à la main.
  *
@@ -612,6 +612,8 @@ export function rollStep(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
     ...(line.modsDR ? { modsDR: line.modsDR } : {}),
     ...cibleMesuree(line),
     ...(spec.refus != null ? ligneSansJet(spec.refus) : {}),
+    ...(spec.test?.contexte ? { contexte: spec.test.contexte } : {}),
+    ...(spec.test?.psych ? { psych: spec.test.psych } : {}),
   };
 }
 
@@ -1827,7 +1829,7 @@ export function worldStep(spec: WorldStepSpec): BuiltCascadeStep {
  */
 export interface DieStepSpec {
   id: string;
-  kind: GenreDEtape;
+  kind: GenreDeCascade;
   label: PlayerText;
   icon?: IconId;
   /** Les DÉS — REQUIS : un dé nu n'a aucune table où les prendre, et sans dés il serait une étape

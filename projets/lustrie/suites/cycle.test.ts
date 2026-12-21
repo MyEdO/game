@@ -1,10 +1,7 @@
 /** Le parcours passe par les mêmes boutons que l'hôte. MyEdO/game#6497, #6504, #6509. */
 import { expect, it } from 'vitest';
-import { zonesDeLEcran } from '../../../src/hote/ecran';
-import type { Bouton, Jeu } from '../../../src/hote/elements';
-import { fenetreADessiner } from '../../../src/hote/gestes';
-import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
-import { projeter, PROJECTION_SANS_BORNE } from '../../../src/hote/projection';
+import { jouerLeJeu } from '../../../src/hote/jouerLeJeu';
+import { reglerUneRegleMaison } from '../../../src/hote/reglesMaison';
 import {
   domainesEnVue,
   effetDArgentDuGroupe,
@@ -16,56 +13,42 @@ import {
   marchandEnVue,
   marcheEnVue,
   preferenceDef,
+  toBrass,
+  totalDesBourses,
   type ResultatDeLAppel,
 } from '../../../src/noyau';
 import { COLONIE, RELAIS_DU_COMPTOIR } from '../cote';
-import { apres, cycle } from '../cycle';
+import { cycle } from '../cycle';
+import { pilote } from '../pilote.testkit';
 import { ouvrir, ouvrirLInterlude } from '../partie';
 import { jouerLeCombat } from '../../../src/hote/combat';
 import { choisirSansJoueur } from '../../../src/hote/rencontre';
 
-function zones(o: PartieDeLHote) {
-  const s = o.partie.etat();
-  return zonesDeLEcran(s, projeter(s, 0, o.lignes, PROJECTION_SANS_BORNE), fenetreADessiner(s), null, null, []);
-}
-
-function pilote(o: PartieDeLHote) {
-  function agir(jeu: Jeu | ResultatDeLAppel) {
-    const avant = o.partie.etat();
-    const coup = 'issue' in jeu ? jouerLeResultat(o, jeu, null) : jouerLeJeu(o, jeu, null);
+it('sans « Argent à gaspiller », n’annonce aucune perte et la clôture ne retire des 30 CO du départ que les jours de repos payés, sans que personne ait faim (LDB 57 l.36 ; MyEdO/game#7129)', () => {
+  const o = ouvrir(7);
+  const { passer } = pilote(o);
+  const bourse = () => toBrass(totalDesBourses(o.partie.etat().party));
+  try {
+    expect(cycle(o).objectif).toBe('La première semaine');
+    passer(() => o.partie.etat().interlude?.phase === 'activities');
+    expect(interludeEnVue(o.partie.etat())!.gaspille).toBeNull();
+    const avant = bourse();
+    expect(avant).toBe(toBrass({ gold: 30, silver: 0, brass: 0 }));
+    const ecrites: ResultatDeLAppel['journal'] = [];
+    const coup = jouerLeJeu(o, { type: 'fenetreValider', args: ['interlude'] }, null, (r) => ecrites.push(...r.journal));
     expect(coup.resultats.find((r) => r.refus)?.refus).toBeFalsy();
-    const suite = apres(o, 'issue' in jeu ? undefined : jeu, avant);
-    expect(suite.refus).toBeFalsy();
-    return [...coup.journal, ...suite.journal];
-  }
-  function passer(arret = () => false) {
-    for (let i = 0; i < 100; i++) {
-      const s = o.partie.etat();
-      const fen = fenetreADessiner(s);
-      if (!fen || arret()) return;
-      const z = zones(o);
-      const gestes = [...z['fenetre.gestes'], ...z['groupe.heros'].flatMap((h) => h.elements)]
-        .filter((e): e is Bouton => e.type === 'bouton' && 'type' in e.jeu && !e.refus);
-      const b = gestes.find((x) => x.focus) ?? gestes[0];
-      if (!b) throw Error('Aucun geste pour ' + fenetreDuJeu(s)?.cle);
-      agir(b.jeu);
-    }
-    throw Error('Le voyage ne se termine pas.');
-  }
-  function choisir(id: string) {
-    passer();
-    const c = cycle(o).commandes.find((x) => !x.refus && (x.id.startsWith(id) || x.destination === id));
-    if (!c) throw Error('Choix absent ou refusé ' + id);
-    agir(c.jouer());
-  }
-  return { agir, passer, choisir };
-}
+    const mouvements = ecrites.flatMap((l) => (l.de === 'journal' && l.entree.sorte === 'fait' && l.entree.fait.genre === 'argent' ? [l.entree.fait.valeur] : []));
+    expect(mouvements.filter((v) => v < 0).length).toBeGreaterThan(0);
+    expect(bourse()).toBe(avant + mouvements.reduce((n, v) => n + v, 0));
+    expect(o.partie.etat().party.filter((h) => !h.dead && (h.hunger?.days ?? 0) > 0).map((h) => h.id)).toEqual([]);
+  } finally { o.partie.fermer(); }
+}, 60_000);
 
-it('annonce la perte réelle avant de clore la semaine et déduit la somme mise en planque', () => {
+it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte réelle avant de clore et déduit la somme mise en planque (LDB 23 l.15, l.166)', () => {
   const o = ouvrir(7);
   const { passer, agir } = pilote(o);
   try {
-    expect(cycle(o).objectif).toBe('La première semaine');
+    expect(reglerUneRegleMaison(null, {}, o.partie, 'argent-a-gaspiller', true)).not.toBeNull();
     passer(() => o.partie.etat().interlude?.phase === 'activities');
     const vue = interludeEnVue(o.partie.etat())!;
     expect(vue.gaspille).toEqual({ gold: 30, silver: 0, brass: 0 });
@@ -82,14 +65,11 @@ it('annonce la perte réelle avant de clore la semaine et déduit la somme mise 
   } finally { o.partie.fermer(); }
 }, 60_000);
 
-it('après la mise à l’abri des pièces, guide vers le relais puis propose une autre activité', () => {
+it('guide vers le relais puis propose une autre activité', () => {
   const o = ouvrir(7);
   const { passer, agir } = pilote(o);
   try {
     passer(() => o.partie.etat().interlude?.phase === 'activities');
-    const { depot } = interludeEnVue(o.partie.etat())!.heros.find((h) => h.depot.max > 0)!;
-    agir({ type: depot.geste.verbe, args: [...depot.geste.args, 'planque', depot.max] });
-    expect(interludeEnVue(o.partie.etat())!.gaspille).toBeNull();
     expect(cycle(o).aide).toContain('Bâtir un établissement');
     const { id } = interludeEnVue(o.partie.etat())!.heros.find((h) => h.restantes > 0)!;
     agir({ type: 'fenetreChoisir', args: ['interlude', 'activite', 'batir-au-comptoir', id] });
@@ -116,7 +96,7 @@ it('garde le choix de Déforestation au premier plan tant que le double quart re
 }, 60_000);
 
 it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se réveille', () => {
-  const o = ouvrir(48);
+  const o = ouvrir(70);
   const { passer, choisir } = pilote(o);
   try {
     choisir('terres-des-cendres');
@@ -138,7 +118,7 @@ it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se 
 }, 60_000);
 
 it('après l’épuisement du dernier marcheur sur la route, rapatrie la compagnie sans la recréer', () => {
-  const o = ouvrir(71);
+  const o = ouvrir(54);
   const { passer, choisir } = pilote(o);
   try {
     const ids = o.partie.etat().party.map((h) => h.id);
@@ -168,7 +148,7 @@ it('après l’épuisement du dernier marcheur sur la route, rapatrie la compagn
 
 it('part, fouille, passe au marché et ne rouvre la semaine qu’après le récit du retour', () => {
   const o = ouvrir(7);
-  const { passer, choisir } = pilote(o);
+  const { zones, passer, choisir } = pilote(o);
   const etat = o.partie.etat;
   try {
     expect(cycle(o).commandes).toEqual([]);
@@ -191,7 +171,7 @@ it('part, fouille, passe au marché et ne rouvre la semaine qu’après le réci
     choisir('ouvrirLeMarche');
     passer(() => fenetreDuJeu(etat())?.cle === 'marcheDeTerre');
     expect(fenetreDuJeu(etat())?.cle).toBe('marcheDeTerre');
-    const halle = zones(o)['fenetre.corps'];
+    const halle = zones()['fenetre.corps'];
     expect(halle.some((e) => e.id.startsWith('offre/'))).toBe(false);
     expect(halle.find((e) => e.id === 'marche/vide')?.type).toBe('ligne');
     expect(halle.find((e) => e.id === 'marche/production')).toMatchObject({ valeur: 'Bois, Produits de luxe' });
@@ -228,9 +208,13 @@ it('la ruine annoncée ne devient une défaite qu’au prochain interlude', () =
 }, 60_000);
 
 it('sous la 4e, vend à Skeggi le joyau des Bassins de Jade, au prix annoncé (Lustria 85 l.7, #6506)', () => {
-  const o = ouvrir(8, '4e');
+  const o = ouvrir(2, '4e');
   try {
-    const { choisir, agir } = pilote(o);
+    const { choisir, agir, passer } = pilote(o);
+    passer(() => o.partie.etat().interlude?.phase === 'activities');
+    const id = o.partie.etat().party[0].id;
+    agir({ type: 'fenetreChoisir', args: ['interlude', 'activite', 'rationnement', id] });
+    agir({ type: 'fenetreChoisir', args: ['interlude', 'pratiquer', true, id] });
     choisir('bassins-de-jade');
     choisir('entrerAuSite');
     choisir('fouille/eviter-la-patrouille');
@@ -290,7 +274,7 @@ it.each([
   ['terres-des-cendres', 'victoire'],
   ['bassins-de-jade', 'defaite'],
 ])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue) => {
-  const o = ouvrir(8);
+  const o = ouvrir(2);
   const etat = o.partie.etat;
   const cadence = preferenceDef('combat-cadence')!;
   const avant = cadence.get();
@@ -327,24 +311,18 @@ it.each([
 }, 60_000);
 
 it('achète une partie du bois de Swamp Town et charge le lot sur la cogue (#6506, MSRC 13)', () => {
-  const o = ouvrir(3);
-  const { passer, choisir, agir } = pilote(o);
+  const o = ouvrir(8);
+  const { zones, passer, choisir, agir, decider } = pilote(o);
   const etat = o.partie.etat;
   const marche = () => marcheEnVue(etat(), etat().catalogue)!;
-  const decision = (valeur: unknown) => {
-    const bouton = zones(o)['fenetre.reglages'].flatMap((e) => e.type === 'choix' ? e.valeurs : [])
-      .find((b) => !b.refus && 'type' in b.jeu && b.jeu.args[2] === valeur);
-    if (!bouton) throw Error('Décision du marché absente ' + valeur);
-    agir(bouton.jeu);
-  };
   try {
     for (const id of ['pyramides-des-lianes', 'entrerAuSite', 'fouille/', 'quitterLeSite', 'swamp-town']) choisir(id);
     passer();
-    // L'interlude initial a dilapidé la bourse. Le financement ici isole l'achat d'une vente préalable.
+    // Le financement ici isole l'achat d'une vente préalable.
     agir(o.partie.jouerLeFlowDeScene({ label: 'Avance du marchand', flow: flowFromEffects([effetDArgentDuGroupe({ gold: 100 })]) }));
     choisir('ouvrirLeMarche');
     passer(() => fenetreDuJeu(etat())?.cle === 'marcheDeTerre');
-    const offre = zones(o)['fenetre.corps'].find((e) => e.id === 'offre/bois-terre');
+    const offre = zones()['fenetre.corps'].find((e) => e.id === 'offre/bois-terre');
     const achat = offre?.type === 'entite' && offre.elements.find((e) => e.id === 'acheter');
     if (!achat || achat.type !== 'bouton') throw new Error('Bouton d’achat du bois absent.');
     const bois = () => marche().offres.find((e) => e.id === 'bois-terre')!;
@@ -353,12 +331,12 @@ it('achète une partie du bois de Swamp Town et charge le lot sur la cogue (#650
     agir(achat.jeu);
     agir({ type: 'fenetreChoisir', args: ['marcheDeTerre', 'encombrement', 20] });
     expect(bois().acheter.enc).toBe(20);
-    decision(true);
-    decision('acheter');
+    decider(true);
+    decider('acheter');
     passer(() => fenetreDuJeu(etat())?.cle === 'marcheDeTerre');
     expect(bois().dispo).toBe(stock - 20);
     expect(marche().porteurs[0].libre).toBe(libre - 20);
     expect(marche().cargaison[0].lots[0]).toMatchObject({ cargo: 'bois-terre', enc: 20 });
-    expect(zones(o)['fenetre.corps'].some((e) => e.id.startsWith('lot/'))).toBe(true);
+    expect(zones()['fenetre.corps'].some((e) => e.id.startsWith('lot/'))).toBe(true);
   } finally { o.partie.fermer(); }
 }, 60_000);

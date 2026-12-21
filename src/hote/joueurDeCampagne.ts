@@ -12,6 +12,7 @@ import {
   type Coeur,
   type FxDuLieu,
   type MeteoDuLieu,
+  refusDit,
 } from '../noyau/index';
 import type { PanneauDeLHote } from './elements';
 import { jouerLeResultat, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
@@ -44,7 +45,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
       } else if (ciel.instant.minute !== minute) ciel.instant = { ...ciel.instant, minute };
       return ciel.instant;
     },
-    refusDuDepart: () => refusDeLancer(etat()),
+    refusDuDepart: () => refusDit(refusDeLancer(etat()), etat().catalogue),
     sauvegardable: () => !refusDeSauvegarde(etat(), 0),
     commencer(poser: (coup: CoupJoue) => void) {
       const scene = etat().campaignDoc!.scenes.find((x) => x.id === origine.scene.id)!;

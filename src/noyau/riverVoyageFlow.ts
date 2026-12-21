@@ -28,7 +28,7 @@ import { battleRng } from './battleRng';
 import { minutesUntilNext, duskMinute, MINUTES_PER_DAY } from '../engine/clock';
 import { effectTargets, etapesDExpositionHydrique } from './combatEffects';
 import { ouvrirLeRepos, placesOfKind, routeLieu } from './restFlow';
-import { estBateauFluvial, placeById, type MapPlace, type MapRoute, type WorldMap } from './worldMap';
+import { designeLeLieu, estBateauFluvial, placeById, type MapPlace, type MapRoute, type WorldMap } from './worldMap';
 import { arriverAuLieu } from './lieuFlow';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import {
@@ -65,7 +65,7 @@ import {
   driftNavPenalty, driftPctOfSpeed, horsDeControleDe,
   riverControlKept, capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes, findRiverPeril,
   resolveRiverImpact, rollBarrage, rollBarrageClearing, echouageDamage, navBaseDifficulty, tackDifficulty,
-  chavirageDe, navigationFluviale, riverForceLabel, type RiverPerilDef,
+  chavirageDe, navigationFluviale, type RiverPerilDef,
 } from '../engine/riverNavigation';
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
 import { type Combatant, type ContexteDeTest, type Difficulty, type NavalTraitRef, type VehicleData } from '../engine/types';
@@ -89,7 +89,16 @@ import { stepDetail, stepPrecision } from './rollSeam';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import type { Jeu } from './etat';
 import { nomDe } from '../engine/nom';
-import { campDuJet, entreeDeGeste, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import {
+  campDuJet,
+  entreeDeDonnee,
+  entreeDeGeste,
+  entreeDeJalon,
+  entreeDeRefus,
+  ligneDeTexte,
+  type EntreeDuJournal,
+  type SourceDuFait,
+} from '../engine/journal';
 import { type Applique } from '../engine/faits';
 
 /** SPÉCIALISATIONS de Métier lues par la réparation de bateau (l.107-117) — ids STABLES de
@@ -249,7 +258,7 @@ function arriveRiver(get: Get, set: Set, to: MapPlace, jours: TravelRecapDay[]):
   const plan = garanti(travelPlan, to.id, 'descente qui accoste');
   const accoste = vessel && estBateauFluvial(vessel, catalogue) && estLeNavireDeCampagne(plan.vehicle, vessel);
   set({ travelPlan: null, ...(accoste ? { vessel: { ...vessel, escale: to.id } } : {}) });
-  log(get, set, [ligneDeTexte(t('fleuve.accostage', { to: to.label }))]);
+  log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id), eaux: 'fluvial' })]);
   finishRecap(get, set, segmentDuVoyage(plan, jours), 'arrived');
   arriverAuLieu(get, set, to);
 }
@@ -349,10 +358,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   const { catalogue } = get();
   const eff = riverWindEffect(river.windForce, river.windDir, catalogue);
   // MSRC 07 l.21-33
-  logs.push(ligneDeTexte(t('fleuve.ventDuJour', {
-    force: riverForceLabel(river.windForce, catalogue),
-    dir: t(river.windDir === 'arriere' ? 'fleuve.ventArriere' : river.windDir === 'cote' ? 'fleuve.ventDeCote' : 'fleuve.ventContraire'),
-  })));
+  logs.push(entreeDeDonnee({ category: 'riverNavigation', id: 'riverNavigation' }, { nature: 'ventDuFleuve', force: river.windForce, direction: river.windDir }));
 
   const baseKm = vitesseDeDescente(route, plan.mode, coque, catalogue) * baseHoursPerDay(worldMap);
   const competence = barreDuJour(get).test.skill;
@@ -377,7 +383,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
       stake: stakeRef('voyage', 'fleuve-reparation-greement', { values: { malusDeDerive: driftNavPenalty(catalogue), malusHorsDeControle: horsDeControleDe(catalogue).navPenalty } }, catalogue),
     }, catalogue);
     if (reparation) steps.push(reparation);
-    else { logs.push(entreeDeRefus(refusPersonneNePeutTenter({ action: t('step.riverRepair') }))); patchDay(get, set, { sansReparateur: true }); }
+    else { logs.push(entreeDeRefus({ motif: 'reparationNonTentable', reparation: 'greement' })); patchDay(get, set, { sansReparateur: true }); }
   }
 
   // MSRC 7 l.99 ; MDG 13 l.473
@@ -643,7 +649,7 @@ function holeBoat(get: Get, set: Set, tell: (l: EntreeDuJournal[]) => void, idPr
     stake: stakeRef('voyage', 'fleuve-calfatage', { values: { minutes } }, catalogue),
   }, catalogue);
   if (st) return [st];
-  tell([entreeDeRefus(refusPersonneNePeutTenter({ action: t('step.fleuveReparationDeBreche') })), ...sinkBoat(get, set, { libelle: t('fleuve.naufrageParVoieDEau') })]);
+  tell([entreeDeRefus({ motif: 'reparationNonTentable', reparation: 'breche' }), ...sinkBoat(get, set, { libelle: t('fleuve.naufrageParVoieDEau') })]);
   return [];
 }
 
@@ -741,7 +747,7 @@ function applyEchouageSteps(get: Get, set: Set, idPrefix: string, j: EntreeDuJou
 
 function cloreLeNaufrage(get: Get, set: Set): void {
   set({ travelPlan: null });
-  log(get, set, [ligneDeTexte(t('fleuve.naufrage'))]);
+  log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'naufrage' })]);
 }
 
 /** LDB 20 l.206 ; MDG 14 l.208 */

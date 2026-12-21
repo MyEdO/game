@@ -60,7 +60,59 @@
     "source": {
       "book": "livre-de-base",
       "page": 189
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fever",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "56d5d84522ea5ab0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 181,
+          "note": "CRB 039 l.163-165"
+        },
+        "passive": [
+          {
+            "op": "charDRBonus",
+            "characteristic": "agilite",
+            "bonus": -2
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "dexterite",
+            "bonus": -2
+          },
+          {
+            "op": "testMod",
+            "amount": -2,
+            "unite": "dr",
+            "contexte": "psych"
+          }
+        ],
+        "passiveBySeverity": null,
+        "effects": null,
+        "onTick": null,
+        "aLaFin": null,
+        "perteLocalisee": null,
+        "visiblePassive": null,
+        "visibleLocations": null,
+        "capabilities": null
+      }
+    ]
   },
   {
     "id": "bubons",
@@ -107,7 +159,79 @@
     "source": {
       "book": "livre-de-base",
       "page": 188
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "buboes",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "c628519bf3885066"
+            }
+          ]
+        },
+        "maison": "CRB 039 l.153 conditionne le -1 DR aux Tests de Sociabilité à « if the Buboes can be seen or smelled » ; aucune règle ne dit quand ils le sont, aucun champ ne le modélise : les Bubons sont tenus pour visibles ou sentis, le malus s’applique toujours.",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 181,
+          "note": "CRB 039 l.149-153"
+        },
+        "passive": [
+          {
+            "op": "charDRBonus",
+            "characteristic": "capacite-de-combat",
+            "bonus": -1
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "capacite-de-tir",
+            "bonus": -1
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "force",
+            "bonus": -1
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "endurance",
+            "bonus": -1
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "agilite",
+            "bonus": -1
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "dexterite",
+            "bonus": -1
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "sociabilite",
+            "bonus": -1
+          }
+        ],
+        "passiveBySeverity": null,
+        "effects": null,
+        "onTick": null,
+        "aLaFin": null,
+        "perteLocalisee": null,
+        "visiblePassive": null,
+        "visibleLocations": null,
+        "capabilities": null
+      }
+    ]
   },
   {
     "id": "convulsions",
@@ -184,13 +308,80 @@
     "source": {
       "book": "livre-de-base",
       "page": 188
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "convulsions",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a0bd7584c14628ef"
+            }
+          ]
+        },
+        "maison": null,
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 181,
+          "note": "CRB 039 l.155-157"
+        },
+        "passive": [
+          {
+            "op": "charDRBonus",
+            "characteristic": "capacite-de-combat",
+            "bonus": -1
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "capacite-de-tir",
+            "bonus": -1
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "force",
+            "bonus": -1
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "endurance",
+            "bonus": -1
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "agilite",
+            "bonus": -1
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "dexterite",
+            "bonus": -1
+          }
+        ],
+        "passiveBySeverity": null,
+        "effects": null,
+        "onTick": null,
+        "aLaFin": null,
+        "perteLocalisee": null,
+        "visiblePassive": null,
+        "visibleLocations": null,
+        "capabilities": null
+      }
+    ]
   },
   {
     "id": "demangeaisons",
     "type": "symptoms",
     "label": "Démangeaisons",
-    "desc": "Vous êtes recouvert de pustules, de gonflements, d'éruptions cutanées ou de boutons qui vous démangent, et c'est loin de vous rendre attirant. Les démangeaisons constituent surtout un problème esthétique, et impliquent une pénalité de -10 à tous les Tests de Sociabilité. De plus, n'oubliez pas d'interpréter ces démangeaisons en cours de jeu. Si vous voulez vous retenir un tant soi peu, réussissez un Test de **Calme Accessible (+20)**.",
+    "desc": "Vous êtes recouvert de pustules, de gonflements, d'éruptions cutanées ou de boutons qui vous démangent, et c'est loin de vous rendre attirant. Les démangeaisons constituent surtout un problème esthétique, et impliquent une pénalité de -10 à tous les Tests de Sociabilité. De plus, n'oubliez pas d'interpréter ces démangeaisons en cours de jeu. Si vous voulez vous retenir un tant soi peu, réussissez un Test de **Calme Accessible (+20)**. Lorsque les démangeaisons s'arrêtent, effectuez un Test de **Calme Accessible (+20)**. Sur un échec, intervertissez les deux chiffres du résultat et vous recevez une cicatrice permanente à la Localisation correspondante, montrant ainsi l'endroit où ces démangeaisons n'ont pas été correctement traitées. Si la Localisation est la Tête, perdez définitivement 1 Point de Sociabilité. Voir **Combat** pour en apprendre plus sur les Localisations.",
     "passive": [
       {
         "op": "testMod",
@@ -198,10 +389,154 @@
         "characteristic": "sociabilite"
       }
     ],
+    "aLaFin": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "calme"
+        },
+        "difficulty": "accessible"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "location",
+          "is": "tete"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "charDamage",
+                "characteristic": "sociabilite",
+                "amount": 1
+              }
+            ],
+            "on": "target"
+          }
+        }
+      }
+    },
     "source": {
       "book": "livre-de-base",
       "page": 188
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "pox",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "49cad032bb3cbef9"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 182,
+          "note": "CRB 039 l.193-197"
+        },
+        "maison": "CRB 039 l.195 : cadence maison : une fois par jour de jeu, révisable (le CRB laisse le moment au MJ, par séance) ; jusqu’à deux fois par séance au RAW ; l’Exténué dure les 1d10 Actions de grattage, une par Round.",
+        "passive": [
+          {
+            "op": "charDRBonus",
+            "characteristic": "sociabilite",
+            "bonus": -1
+          }
+        ],
+        "passiveBySeverity": null,
+        "effects": null,
+        "onTick": {
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "durationRounds": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    }
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        },
+        "aLaFin": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "location",
+              "is": "tete"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "charDamage",
+                    "characteristic": "sociabilite",
+                    "amount": 1
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        },
+        "perteLocalisee": null,
+        "visiblePassive": null,
+        "visibleLocations": null,
+        "capabilities": null
+      }
+    ]
   },
   {
     "id": "crampes-abdominales",
@@ -320,14 +655,299 @@
         "characteristic": "sociabilite"
       }
     ],
-    "capabilities": {
-      "blocksHealing": true,
-      "amputation": true
+    "perteLocalisee": {
+      "test": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        }
+      },
+      "aLaPerte": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "location",
+              "is": "tete"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "amputer",
+                    "sequels": [
+                      "nez-ampute"
+                    ]
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "location",
+                  "is": "brasG"
+                },
+                {
+                  "kind": "location",
+                  "is": "brasD"
+                }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "amputer",
+                    "sequels": [
+                      "main-bras-ampute"
+                    ],
+                    "partieDuBras": "main"
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "location",
+                  "is": "jambeG"
+                },
+                {
+                  "kind": "location",
+                  "is": "jambeD"
+                }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "amputer",
+                    "sequels": [
+                      "membre-inferieur-ampute"
+                    ],
+                    "partieDeJambe": "pied"
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        ]
+      },
+      "symptomesDeLaLocalisation": [
+        {
+          "symptomId": "blesse"
+        },
+        {
+          "symptomId": "toxine",
+          "jusquALaPerte": true
+        }
+      ]
     },
     "source": {
       "book": "livre-de-base",
       "page": 189
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "gangrene",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "27e5c2b71e807dca"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 182,
+          "note": "CRB 039 l.177-183"
+        },
+        "passive": [
+          {
+            "op": "charDRBonus",
+            "characteristic": "sociabilite",
+            "bonus": -1
+          }
+        ],
+        "passiveBySeverity": null,
+        "effects": null,
+        "onTick": null,
+        "aLaFin": null,
+        "perteLocalisee": {
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          },
+          "aLaLocalisation": {
+            "kind": "si",
+            "condition": {
+              "kind": "location",
+              "is": "corps"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "contractDisease",
+                    "disease": {
+                      "id": "blessure-purulente"
+                    }
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          },
+          "aLaPerte": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "location",
+                  "is": "tete"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "amputer",
+                        "sequels": [
+                          "nez-ampute"
+                        ]
+                      }
+                    ],
+                    "on": "target"
+                  }
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "location",
+                      "is": "brasG"
+                    },
+                    {
+                      "kind": "location",
+                      "is": "brasD"
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "amputer",
+                        "sequels": [
+                          "doigt-ampute"
+                        ]
+                      }
+                    ],
+                    "on": "target"
+                  }
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "location",
+                      "is": "jambeG"
+                    },
+                    {
+                      "kind": "location",
+                      "is": "jambeD"
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "amputer",
+                        "sequels": [
+                          "orteil-ampute"
+                        ]
+                      }
+                    ],
+                    "on": "target"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "visiblePassive": null,
+        "visibleLocations": null,
+        "capabilities": null
+      }
+    ]
   },
   {
     "id": "blesse",
@@ -370,7 +990,44 @@
     "source": {
       "book": "livre-de-base",
       "page": 188
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "infection",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "c896011f513ba614"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 182,
+          "note": "CRB 039 l.171-175"
+        },
+        "passive": null,
+        "passiveBySeverity": null,
+        "effects": null,
+        "onTick": null,
+        "aLaFin": null,
+        "perteLocalisee": null,
+        "visiblePassive": null,
+        "visibleLocations": null,
+        "capabilities": {
+          "infectionDePlaie": true
+        }
+      }
+    ]
   },
   {
     "id": "toxine",
@@ -411,7 +1068,87 @@
     "source": {
       "book": "livre-de-base",
       "page": 190
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "blight",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "69eb9000bf078a2f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 181,
+          "note": "CRB 039 l.145-147"
+        },
+        "passive": null,
+        "passiveBySeverity": {
+          "grave": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "inconscient"
+              },
+              "resolveWindow": "none"
+            }
+          ]
+        },
+        "effects": null,
+        "onTick": {
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "aggravateSymptom",
+                    "symptom": {
+                      "id": "toxine"
+                    },
+                    "severity": "grave",
+                    "otherwise": [
+                      {
+                        "op": "kill"
+                      }
+                    ]
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        },
+        "aLaFin": null,
+        "perteLocalisee": null,
+        "visiblePassive": null,
+        "visibleLocations": null,
+        "capabilities": null
+      }
+    ]
   },
   {
     "id": "persistant",
@@ -443,7 +1180,65 @@
     "source": {
       "book": "livre-de-base",
       "page": 189
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "malaise",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "65fbc48a997d66c3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 182,
+          "note": "CRB 039 l.185-187"
+        },
+        "passive": [
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "langue"
+            },
+            "bonus": -2
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "perception"
+            },
+            "bonus": -2
+          },
+          {
+            "op": "suppressTalents",
+            "talents": [
+              {
+                "id": "sens-aiguise"
+              }
+            ]
+          }
+        ],
+        "passiveBySeverity": null,
+        "effects": null,
+        "onTick": null,
+        "aLaFin": null,
+        "perteLocalisee": null,
+        "visiblePassive": null,
+        "visibleLocations": null,
+        "capabilities": null
+      }
+    ]
   },
   {
     "id": "nausee",
@@ -456,7 +1251,108 @@
     "source": {
       "book": "livre-de-base",
       "page": 189
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "nausea",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d92725f58de9bad2"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 182,
+          "note": "CRB 039 l.189-191"
+        },
+        "maison": "CRB 039 l.191 : lecture maison, révisable : tout Tour de combat compte pour une activité physique intense.",
+        "passive": null,
+        "passiveBySeverity": null,
+        "effects": [
+          {
+            "trigger": "onTurnEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "accessible"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "sonne"
+                          }
+                        }
+                      ],
+                      "on": "target"
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "caster",
+                        "field": "joursSansManger"
+                      },
+                      "op": "==",
+                      "value": 0
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "besmirched"
+                            }
+                          }
+                        ],
+                        "on": "target"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "onTick": null,
+        "aLaFin": null,
+        "perteLocalisee": null,
+        "visiblePassive": null,
+        "visibleLocations": null,
+        "capabilities": null
+      }
+    ]
   },
   {
     "id": "touxEternuements",
@@ -469,7 +1365,72 @@
     "source": {
       "book": "livre-de-base",
       "page": 189
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "coughs-and-sneezes",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "62fcf10c79d61717"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 181,
+          "note": "CRB 039 l.159-161"
+        },
+        "maison": "CRB 039 l.161 : cadence maison : une fois par jour de jeu, révisable (le CRB laisse le moment au MJ, par séance) ; jusqu’à 1d10 fois par séance au RAW.",
+        "passive": null,
+        "passiveBySeverity": null,
+        "effects": null,
+        "onTick": {
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "loseTurn",
+                    "what": "action"
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        },
+        "aLaFin": null,
+        "perteLocalisee": null,
+        "visiblePassive": null,
+        "visibleLocations": null,
+        "capabilities": {
+          "contagious": true
+        }
+      }
+    ]
   },
   {
     "id": "intoxication",
@@ -479,7 +1440,52 @@
     "source": {
       "book": "livre-de-base",
       "page": 189
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "039",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "flux",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f2ab4bffbe2e27d0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 181,
+          "note": "CRB 039 l.167-169"
+        },
+        "maison": "CRB 039 l.169 : cadence maison : une fois par jour de jeu, révisable (le CRB laisse le moment au MJ, par séance) ; le besoin presse au pire moment, sans lieu d’aisance à portée.",
+        "passive": null,
+        "passiveBySeverity": null,
+        "effects": null,
+        "onTick": {
+          "ops": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "besmirched"
+              }
+            }
+          ]
+        },
+        "aLaFin": null,
+        "perteLocalisee": null,
+        "visiblePassive": null,
+        "visibleLocations": null,
+        "capabilities": null
+      }
+    ]
   },
   {
     "id": "delire",
@@ -736,133 +1742,6 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 93
-    }
-  },
-  {
-    "id": "infection-5e",
-    "type": "symptoms",
-    "label": "Infection (5e)",
-    "descRef": {
-      "book": "core-rulebook-5e",
-      "ch": "039",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "infection",
-          "secOcc": 1,
-          "b0": 0,
-          "b1": 1,
-          "sum": "c896011f513ba614"
-        }
-      ]
-    },
-    "capabilities": {
-      "infectionDePlaie": true
-    },
-    "source": {
-      "book": "core-rulebook-5e",
-      "page": 182,
-      "note": "CRB 039 l.171-175"
-    }
-  },
-  {
-    "id": "fievre-5e",
-    "type": "symptoms",
-    "label": "Fièvre (5e)",
-    "descRef": {
-      "book": "core-rulebook-5e",
-      "ch": "039",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "fever",
-          "secOcc": 1,
-          "b0": 0,
-          "b1": 0,
-          "sum": "56d5d84522ea5ab0"
-        }
-      ]
-    },
-    "passive": [
-      {
-        "op": "charDRBonus",
-        "characteristic": "agilite",
-        "bonus": -2
-      },
-      {
-        "op": "charDRBonus",
-        "characteristic": "dexterite",
-        "bonus": -2
-      }
-    ],
-    "source": {
-      "book": "core-rulebook-5e",
-      "page": 181,
-      "note": "CRB 039 l.163-165"
-    }
-  },
-  {
-    "id": "flux-5e",
-    "type": "symptoms",
-    "label": "Flux",
-    "descRef": {
-      "book": "core-rulebook-5e",
-      "ch": "039",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "flux",
-          "secOcc": 1,
-          "b0": 0,
-          "b1": 0,
-          "sum": "f2ab4bffbe2e27d0"
-        }
-      ]
-    },
-    "source": {
-      "book": "core-rulebook-5e",
-      "page": 181,
-      "note": "CRB 039 l.167-169"
-    }
-  },
-  {
-    "id": "malaise-5e",
-    "type": "symptoms",
-    "label": "Malaise (5e)",
-    "descRef": {
-      "book": "core-rulebook-5e",
-      "ch": "039",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "malaise",
-          "secOcc": 1,
-          "b0": 0,
-          "b1": 0,
-          "sum": "65fbc48a997d66c3"
-        }
-      ]
-    },
-    "passive": [
-      {
-        "op": "skillDRBonus",
-        "skill": {
-          "id": "langue"
-        },
-        "bonus": -2
-      },
-      {
-        "op": "skillDRBonus",
-        "skill": {
-          "id": "perception"
-        },
-        "bonus": -2
-      }
-    ],
-    "source": {
-      "book": "core-rulebook-5e",
-      "page": 182,
-      "note": "CRB 039 l.185-187"
     }
   },
   {

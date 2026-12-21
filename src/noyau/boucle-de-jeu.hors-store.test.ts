@@ -47,6 +47,7 @@ import { findTrappingById, talentConcrete } from '../data';
 import { baseWithTalents } from '../engine/talentEffects';
 import { entityPickables, MAIN_RENDUE, applyEffects, applyEffectsLoot, runFlow } from './combatEffects';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { makeRNG } from '../engine/dice';
@@ -1503,7 +1504,7 @@ describe('Avancement par PX (store) — câblage moteur', () => {
     const heros = mkHero({ career: 'erudit', xp: 1000 });
     const option = { id: 'savoir', spec: 'histoire' };
     const verdict = designationDeCompetence(heros, 2, option);
-    if ('refus' in verdict) throw new Error(verdict.refus);
+    if ('refus' in verdict) throw new Error(humanizeRefus(verdict.refus));
 
     const choix = Object.entries(verdict.heros.careerSlotChoices?.erudit ?? {});
     expect(choix).toHaveLength(1);
@@ -1517,8 +1518,8 @@ describe('Avancement par PX (store) — câblage moteur', () => {
     set1(heros);
     banc.getState().designerLeCreneau(heros.id, creneau, option);
     expect(h0().careerSlotChoices?.erudit).toBeUndefined();
-    expect(designationDeCompetence(verdict.heros, 2, { id: 'savoir', spec: 'loi' })).toEqual({ refus: t('slot.alreadyDesignated') });
-    expect(designationDeCompetence(heros, 5, option)).toEqual({ refus: t('pf.unknownSlot', { name: nomDe(heros) }) });
+    expect(designationDeCompetence(verdict.heros, 2, { id: 'savoir', spec: 'loi' })).toEqual({ refus: { motif: 'alreadyDesignated' } });
+    expect(designationDeCompetence(heros, 5, option)).toEqual({ refus: { motif: 'unknownSlot', qui: nomDe(heros) } });
   });
 
   it('emplacement « (Au choix) » : désignation gratuite d\'un talent d\'espèce, puis montée ×2 à 200 PX', () => {
@@ -3127,7 +3128,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     H.weapons = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }];
     expect(offerte('visee'), 'sans arme à distance, Viser n’est pas offert').toBe(false);
     banc.getState().prendreLaVisee();
-    expect(banc.getState().refus?.texte).toBe(t('agate.noRangedWeapon'));
+    expect(banc.getState().refus?.texte).toBe(humanizeRefus({ motif: 'noRangedWeapon' }));
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.aiming).toBeFalsy();
     expect(banc.getState().battle!.acted, 'l’Action n’est pas dépensée').toBe(false);
   });
@@ -3136,7 +3137,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     const { H } = archer();
     expect(offerte('repousse'), 'arbalète seule : Repousser n’est pas offert').toBe(false);
     banc.getState().basculerLeModeDeTouche('repousse');
-    expect(banc.getState().refus?.texte).toBe(t('agate.noPushbackWeapon'));
+    expect(banc.getState().refus?.texte).toBe(humanizeRefus({ motif: 'noPushbackWeapon' }));
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.modeDeTouche).toBeFalsy();
   });
 
@@ -3639,12 +3640,12 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     expect(banc.getState().refus?.texte).toBe('Personne dans le groupe ne peut tenter le Test d’Évaluation.');
   });
 
-  it('l’Évaluation réussie : identified=true (révèle l’objet) (#2e)', () => {
+  it('l’Évaluation réussie identifie l’objet : le champ `identified` disparaît (LDB 59 l.41 ; #4880)', () => {
     banc.setState({ party: [appraiser()], scene: merchantScene() });
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().evaluerLObjet('m');
     jeterLEvaluation(10);
-    expect(banc.getState().party[0].items!.find((i) => i.uid === 'm')!.identified).toBe(true);
+    expect(banc.getState().party[0].items!.find((i) => i.uid === 'm')!).not.toHaveProperty('identified');
     expect(etapeDuGenre(banc.getState, 'marchand-evaluation')).toBeUndefined();
   });
 

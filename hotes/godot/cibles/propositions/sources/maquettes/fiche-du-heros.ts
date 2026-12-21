@@ -7,8 +7,8 @@
  * `entrainerLaProthese` (LDB 73 l.19, l.23), Faveur `src/noyau/favorFlow.ts` (LDB 23 l.141-151).
  */
 import type { Bouton, Element, Entite, Icone, Puce } from '../../../../../../src/hote/elements.ts';
-import { bouton, choix, entite, jauge, ligne, puce, type ZonesDeLaFiche } from './elements.ts';
-import type { Carac, Ecran, FicheDuHeros, HerosDuGroupe } from './maquette.ts';
+import { bouton, choix, entite, herosDuBandeau, jauge, ligne, puce, type ZonesDuKit } from './elements.ts';
+import type { Carac, Ecran, EtatDuKit } from './maquette.ts';
 
 const CARACS: Carac[] = ['M', 'CC', 'CT', 'F', 'E', 'I', 'Ag', 'Dex', 'Int', 'FM', 'Soc', 'B'];
 const profil = (valeurs: number[]) => valeurs.map((valeur, k) => ({ carac: CARACS[k], valeur }));
@@ -113,15 +113,13 @@ const vers = (id: string, libelle: string, valeur: string) => choix(id, libelle,
 const RANGER = vers('ranger', 'Ranger dans', 'Sac à dos');
 const POSER = geste('poser', 'Poser au sol');
 
-/** Les deux héros du groupe, celui dont la fiche est lue choisi. */
-const groupe = (lu: string): HerosDuGroupe[] => [
-  { id: 'ilyanwe', nom: 'Ilyanwe la Voilée', carriere: 'Sorcière', blessures: 17, max: 17, ...(lu === 'ilyanwe' ? { choisi: true } : {}) },
-  { id: 'berta', nom: 'Berta', carriere: 'Soldate', blessures: 12, max: 12, ...(lu === 'berta' ? { choisi: true } : {}) },
-];
-/** Les zones de la fiche : le porteur, son profil, ses sections, la possession ouverte, la croix. */
-const zones = (lu: Entite, valeurs: { carac: Carac; valeur: number }[] | Puce[], ouvertes: Entite[], objetOuvert: Entite | null): ZonesDeLaFiche => ({
+/** Les deux héros du groupe, celui dont la fiche est lue pressé. */
+const HEROS: [id: string, nom: string, carriere: string, blessures: number][] = [['ilyanwe', 'Ilyanwe la Voilée', 'Sorcière', 17], ['berta', 'Berta', 'Soldate', 12]];
+const groupe = (lu: string): Entite[] => HEROS.map(([id, nom, carriere, blessures]) => herosDuBandeau(id, nom, carriere, [blessures, blessures], id === lu));
+/** Les zones de la fiche : le porteur, son profil, ses sections, la possession ouverte, la croix, le groupe. */
+const zones = (lu: Entite, valeurs: { carac: Carac; valeur: number }[] | Puce[], ouvertes: Entite[], objetOuvert: Entite | null): ZonesDuKit<'fiche'> => ({
   'fiche.porteur': [lu], 'fiche.profil': valeurs.map((c) => ('carac' in c ? puce(`carac/${c.carac}`, c.carac, String(c.valeur)) : c)),
-  'fiche.sections': ouvertes, 'fiche.objet': objetOuvert ? [objetOuvert] : [], 'fiche.gestes': [geste('fermer', 'Fermer')], 'fiche.source': [], 'groupe.heros': [],
+  'fiche.sections': ouvertes, 'fiche.objet': objetOuvert ? [objetOuvert] : [], 'fiche.gestes': [geste('fermer', 'Fermer')], 'fiche.source': [], 'groupe.heros': groupe(lu.id),
 });
 
 /** Les possessions d'Ilyanwe, la ligne `pressee` de son vrac ouverte. */
@@ -154,14 +152,14 @@ const SECTIONS_D_ILYANWE = ['attaques', 'competences', 'talents', 'sorts', 'poss
 const SECTIONS_DE_BERTA = ['attaques', 'competences', 'talents', 'possessions'];
 
 /** La fiche d'Ilyanwe, la ligne `pressee` de son vrac ouverte. */
-const ilyanwe = (nom: string, pressee: 'dague' | 'composant', objetOuvert: Entite, survol?: string): FicheDuHeros => ({
-  nom, gabarit: 'fiche', kit: 'fiche', pressee: 'section/possessions', ...(survol ? { survol } : {}), groupe: groupe('ilyanwe'),
+const ilyanwe = (nom: string, pressee: 'dague' | 'composant', objetOuvert: Entite, survol?: string): EtatDuKit<'fiche'> => ({
+  nom, gabarit: 'fiche', kit: 'fiche', tenue: { pressee: 'section/possessions' }, ...(survol ? { survol } : {}),
   zones: zones(porteur('ilyanwe', 'Ilyanwe la Voilée', 'Hauts elfes', 'Sorcière', [17, 17], [4, 4, 3, 3]), PROFIL_D_ILYANWE, sections(SECTIONS_D_ILYANWE, possessionsDIlyanwe(pressee)), objetOuvert),
 });
 
 /** La fiche de Berta, sa `pressee` ouverte. */
-const berta = (nom: string, pressee: 'prothese' | 'faveur', objetOuvert: Entite, survol?: string): FicheDuHeros => ({
-  nom, gabarit: 'fiche', kit: 'fiche', pressee: 'section/possessions', ...(survol ? { survol } : {}), groupe: groupe('berta'),
+const berta = (nom: string, pressee: 'prothese' | 'faveur', objetOuvert: Entite, survol?: string): EtatDuKit<'fiche'> => ({
+  nom, gabarit: 'fiche', kit: 'fiche', tenue: { pressee: 'section/possessions' }, ...(survol ? { survol } : {}),
   zones: zones(porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [12, 12], [2, 2, 2, 2]), PROFIL_DE_BERTA, sections(SECTIONS_DE_BERTA, possessionsDeBerta(pressee)), objetOuvert),
 });
 
@@ -261,8 +259,8 @@ const COMPETENCES_5E_DE_BERTA: Competence[] = [
 const PX = (px: number) => puce('experience', 'PX', String(px));
 /** La fiche d'Ilyanwe aux Augmentations : son profil composé, ses PX, la section `pressee` et ses `contenus`, la
  *  `chose` ouverte au volet. */
-const augmentations = (nom: string, pressee: string, contenus: Record<string, Entite | Element[]>, objetOuvert: Entite | null = null, carac?: Carac): FicheDuHeros => ({
-  nom, gabarit: 'fiche', kit: 'fiche', pressee: `section/${pressee}`, groupe: groupe('ilyanwe'),
+const augmentations = (nom: string, pressee: string, contenus: Record<string, Entite | Element[]>, objetOuvert: Entite | null = null, carac?: Carac): EtatDuKit<'fiche'> => ({
+  nom, gabarit: 'fiche', kit: 'fiche', tenue: { pressee: `section/${pressee}` },
   zones: zones(porteur('ilyanwe', 'Ilyanwe la Voilée', 'Hauts elfes', 'Sorcière', [17, 17], [4, 4, 3, 3], [puce('bourse', 'Bourse', '12 CO 4/-'), PX(240)]), profilCompose(PROFIL_D_ILYANWE, AUGMENTATIONS_D_ILYANWE, carac),
     sections(SECTIONS_D_ILYANWE, possessionsDIlyanwe(), { ...CONTENUS_D_ILYANWE, ...contenus }), objetOuvert),
 });
@@ -278,6 +276,15 @@ const LONG_VRAC = ([
   ['uniforme', 'objet/cape', 'Uniforme', 'Dans : Sac à dos'], ['gamelle', 'objet/divers', 'Gamelle et couverts', 'Dans : Sac à dos'], ['pied-de-biche', 'objet/divers', 'Pied-de-biche', 'Dans : Sac à dos'],
   ['grappin', 'objet/divers', 'Grappin', 'Dans : Sac à dos'], ['bourse', 'objet/sac', 'Bourse', 'En vrac'], ['tente', 'objet/divers', 'Tente', 'En vrac'], ['pelle', 'objet/divers', 'Pelle', 'En vrac'],
 ] as [string, string, string, string, ('ou' | 'nombre')?][]).map(([id, dessin, nom, ou, fin]) => objet(id, dessin, nom, ou, false, fin));
+
+/** La fiche de Berta ouverte sur ses attaques au clic de son rang dans l'ordre du tour de combat (`tour-de-combat`,
+ *  `fiche-au-clic`), aux valeurs de cet état : indemne, sans État, l'épée et le bouclier en main. */
+export const BERTA_AU_TOUR: ZonesDuKit<'fiche'> = { ...zones(porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [12, 12], [2, 2, 1, 1]), profil([4, 41, 33, 38, 35, 31, 34, 28, 27, 35, 30, 12]), sections(SECTIONS_DE_BERTA, possessionsDeBerta(), {
+  attaques: attaques([
+    arme(0, 'objet/arme', 'Épée', 41, ['+BF+4', 7], ['allonge', 'Moyenne']),
+    arme(1, 'objet/bouclier', 'Bouclier', 41, ['+BF+2', 5], ['allonge', 'Très courte'], ['Bouclier 2', 'Défensive', 'Assommante']),
+  ]),
+}), null), 'groupe.heros': [] };
 
 export default {
   etats: [
@@ -302,31 +309,31 @@ export default {
       puce('rompre', 'Rompre : Niveau de carrière réduit de 1', null),
     ])),
     {
-      nom: 'fiche-attaques', gabarit: 'fiche', kit: 'fiche', pressee: 'section/attaques', groupe: groupe('berta'),
+      nom: 'fiche-attaques', gabarit: 'fiche', kit: 'fiche', tenue: { pressee: 'section/attaques' },
       zones: zones(porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [9, 12], [2, 2, 2, 2], SUITE_DE_BERTA), PROFIL_DE_BERTA, sections(SECTIONS_DE_BERTA, possessionsDeBerta(), { attaques: ARMES_DE_BERTA }), null),
     },
     {
-      nom: 'fiche-competences', gabarit: 'fiche', kit: 'fiche', pressee: 'section/competences', groupe: groupe('ilyanwe'),
+      nom: 'fiche-competences', gabarit: 'fiche', kit: 'fiche', tenue: { pressee: 'section/competences' },
       zones: zones(porteur('ilyanwe', 'Ilyanwe la Voilée', 'Hauts elfes', 'Sorcière', [17, 17], [4, 4, 3, 3], [puce('bourse', 'Bourse', '12 CO 4/-')]), PROFIL_D_ILYANWE, sections(SECTIONS_D_ILYANWE, possessionsDIlyanwe(), CONTENUS_D_ILYANWE), null),
     },
     {
-      nom: 'fiche-sept-onglets', gabarit: 'fiche', kit: 'fiche', pressee: 'section/talents', groupe: groupe('ilyanwe'),
+      nom: 'fiche-sept-onglets', gabarit: 'fiche', kit: 'fiche', tenue: { pressee: 'section/talents' },
       zones: zones(porteur('ilyanwe', 'Ilyanwe la Voilée', 'Hauts elfes', 'Sorcière', [17, 17], [4, 4], [puce('bourse', 'Bourse', '12 CO 4/-')]), PROFIL_D_ILYANWE,
         sections([...SECTIONS_D_ILYANWE, 'destinee', 'progression'], possessionsDIlyanwe(), {
           ...CONTENUS_D_ILYANWE, destinee: [puce('destinee/statut', 'Prédiction convenue', null)], progression: [puce('experience', 'PX', '240')],
         }), null),
     },
     {
-      nom: 'fiche-longue-liste', gabarit: 'fiche', kit: 'fiche', pressee: 'section/possessions', groupe: groupe('berta'),
+      nom: 'fiche-longue-liste', gabarit: 'fiche', kit: 'fiche', tenue: { pressee: 'section/possessions' },
       zones: zones(porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [12, 12], [2, 2, 2, 2], [puce('bourse', 'Bourse', '3 CO 12/4')]), PROFIL_DE_BERTA, sections(SECTIONS_DE_BERTA, possessionsDeBerta(undefined, LONG_VRAC)), null),
     },
     {
-      nom: 'fiche-armure', gabarit: 'fiche', kit: 'fiche', pressee: 'section/possessions', groupe: groupe('berta'),
+      nom: 'fiche-armure', gabarit: 'fiche', kit: 'fiche', tenue: { pressee: 'section/possessions' },
       zones: zones(porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [12, 12], [2, 2], [puce('bourse', 'Bourse', '3 CO 12/4')]), PROFIL_DE_BERTA,
         sections(SECTIONS_DE_BERTA, possessionsDeBerta(undefined, VRAC_DE_BERTA, ARMURE_DE_GUERRE, ['cape', 'Cape'])), null),
     },
     {
-      nom: 'fiche-armure-piece', gabarit: 'fiche', kit: 'fiche', pressee: 'section/possessions', groupe: groupe('berta'),
+      nom: 'fiche-armure-piece', gabarit: 'fiche', kit: 'fiche', tenue: { pressee: 'section/possessions' },
       zones: zones(porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [12, 12], [2, 2], [puce('bourse', 'Bourse', '3 CO 12/4')]), PROFIL_DE_BERTA,
         sections(SECTIONS_DE_BERTA, possessionsDeBerta('cotte', VRAC_DE_BERTA, ARMURE_DE_GUERRE, ['cape', 'Cape'])),
         ouverte('cotte', 'objet/armure', 'Cotte de mailles', 'Armure · Mailles · portée', [geste('oter', 'Ôter'), RANGER, vers('donner', 'Donner à', 'Ilyanwe'), POSER],
@@ -350,7 +357,7 @@ export default {
       'Vous concentrez la magie en un carreau destructeur. Carreau est un Projectile magique avec Dégât +4.',
       'Livre de base, p. 243')),
     {
-      nom: 'fiche-armure-vide-ouverte', gabarit: 'fiche', kit: 'fiche', pressee: 'section/possessions', groupe: groupe('berta'),
+      nom: 'fiche-armure-vide-ouverte', gabarit: 'fiche', kit: 'fiche', tenue: { pressee: 'section/possessions' },
       zones: zones(porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [12, 12], [2, 2], [puce('bourse', 'Bourse', '3 CO 12/4')]), PROFIL_DE_BERTA,
         sections(SECTIONS_DE_BERTA, possessionsDeBerta('localisation/tete/rigide')),
         ouverte('localisation/tete/rigide', 'objet/armure', 'Tête', 'Localisation · couche rigide vide', [AU_CODEX],
@@ -360,21 +367,21 @@ export default {
           ])])),
     },
     {
-      nom: 'fiche-carriere-ouverte', gabarit: 'fiche', kit: 'fiche', pressee: 'section/attaques', groupe: groupe('berta'),
+      nom: 'fiche-carriere-ouverte', gabarit: 'fiche', kit: 'fiche', tenue: { pressee: 'section/attaques' },
       zones: zones({ ...porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [9, 12], [2, 2, 2, 2], [...SUITE_DE_BERTA, PX(140)]) }, PROFIL_DE_BERTA, sections(SECTIONS_DE_BERTA, possessionsDeBerta(), { attaques: ARMES_DE_BERTA }),
         chose('carriere', 'melee/poing', 'Soldate', 'Guerriers · niveau 1 : Recrue', [['Statut', 'Argent 1'], ['Cases cochées', '6 / 8']],
           'Vous êtes payé pour vous entraîner, être discipliné et, quand c\'est nécessaire, partir en guerre.',
           'Livre de base, p. 110', [geste('niveau', 'Passer Soldat · 100 PX', 'Il reste 2 cases de carrière à cocher à ce niveau.'), vers('changer', 'Changer de carrière', 'Guerriers')])),
     },
     {
-      nom: 'fiche-etat-ouvert', gabarit: 'fiche', kit: 'fiche', pressee: 'section/attaques', groupe: groupe('berta'),
+      nom: 'fiche-etat-ouvert', gabarit: 'fiche', kit: 'fiche', tenue: { pressee: 'section/attaques' },
       zones: zones(porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [9, 12], [2, 2, 2, 2], SUITE_DE_BERTA.map((p) => (p.id === 'etat/hemorragique' ? ouvrable(p, p.id) : p))), PROFIL_DE_BERTA, sections(SECTIONS_DE_BERTA, possessionsDeBerta(), { attaques: ARMES_DE_BERTA }),
         chose('etat/hemorragique', 'medical/dechirure', 'Hémorragique', 'État · 2', [],
           'Vous saignez abondamment. Perdez 1 Blessure à la fin de chaque Round, en ignorant tous les modificateurs. De plus, vous subissez une pénalité de -10 lorsqu\'il s\'agit de faire un Test pour résister à une Blessure Purulente, Infection Mineure ou Infection du Sang (voir page 187). Si vous atteignez 0 Blessure, vous ne perdez plus de Points de Blessure supplémentaires et tombez immédiatement inconscient (et vous gagnez l\'État Inconscient) à cause de la perte de sang.',
           'Livre de base, p. 169')),
     },
     {
-      nom: 'fiche-competences-augmentations-5e', gabarit: 'fiche', kit: 'fiche', pressee: 'section/competences', groupe: groupe('berta'),
+      nom: 'fiche-competences-augmentations-5e', gabarit: 'fiche', kit: 'fiche', tenue: { pressee: 'section/competences' },
       zones: zones(porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [12, 12], [2, 2], [puce('bourse', 'Bourse', '3 CO 12/4'), PX(50)]), profilCompose(PROFIL_DE_BERTA, { CC: 5, E: 5 }),
         sections(SECTIONS_DE_BERTA, possessionsDeBerta(), { competences: competencesComposees(PROFIL_DE_BERTA, COMPETENCES_5E_DE_BERTA, (a) => `+${a}`, '+5') }), null),
     },

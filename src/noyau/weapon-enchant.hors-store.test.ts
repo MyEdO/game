@@ -4,7 +4,8 @@ import type { EntreeVivante } from '../data/schemas/datasets';
 import { setDataset } from '../data/overrides';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { ouvrirLeBanc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -98,7 +99,7 @@ describe('Invocation et forme d’arme fixée à la naissance', () => {
       expect(instance().enchants).toEqual(enchantements);
       expect(armeTenue()?.shape?.id).toBe(forme);
       expect(armeTenue()?.qualities.map((q) => q.id)).toEqual(qualites);
-      expect([getState().journal.map((e) => texteDe(e)).slice(debut), getState().refus?.texte]).toEqual([[], t('pf.apparenceNonAdmise', { item: ARME.label })]);
+      expect([getState().journal.map((e) => texteDe(e)).slice(debut), getState().refus?.texte]).toEqual([[], humanizeRefus({ motif: 'apparenceNonAdmise', objet: dataLabel(instance().label) })]);
     }
     if (forme === 'pertuisane_lance') {
       getState().poserLApparence(uid, 'pertuisane_lance_test');

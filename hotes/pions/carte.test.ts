@@ -1,8 +1,12 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ECHELLE_DU_LIEU_SANS_NOM, LARGEUR_DU_SYMBOLE } from '../../src/noyau';
-import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type VueDeLaCarte } from './carte';
+import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, VUE_D_ENSEMBLE, type VueDeLaCarte } from './carte';
 import { dessinerLesCompagnies } from './compagnies';
+import { lieuDeTest, regionDeTest } from '../../src/engine/lieuDeTest.testkit';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
 import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
 
@@ -18,7 +22,6 @@ function solA() {
   racine.innerHTML = dessinerLeSol(MONDE, MOTIFS);
   return racine;
 }
-const VUE_D_ENSEMBLE: VueDeLaCarte = { niveau: 0, centre: { x: 0.5, y: 0.5 } };
 /** Le nœud de la marque du lieu `id`, et celui de son nom. */
 const lieuDe = (racine: Element, id: string) => racine.querySelector<SVGGElement>(`.lieux > .lieu[data-lieu="${id}"]`)!;
 const nomDe = (racine: Element, id: string) => racine.querySelector<SVGGElement>(`.noms > .lieu[data-lieu="${id}"]`)!;
@@ -50,6 +53,16 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
   it('cadre son dessin sur la fenêtre de la vue et dit son niveau', () => {
     const svg = carteA({ niveau: 2, centre: { x: 0.5, y: 0.5 } }).querySelector('svg.carte-du-monde')!;
     expect([boite(svg.getAttribute('viewBox')!), svg.getAttribute('data-niveau')]).toEqual([proches([50 - 10, 32 - 6.4, 20, 12.8]), '2']);
+  });
+
+  it('se nomme du cadre qu’elle montre : le plan d’une ville par son nom, sinon la carte du monde (#7024)', () => {
+    const nom = (monde: typeof MONDE) => {
+      const racine = document.createElement('div');
+      racine.innerHTML = dessinerLaCarte(monde, MOTIFS, VUE_D_ENSEMBLE);
+      return racine.querySelector('svg.carte-du-monde')!.getAttribute('aria-label');
+    };
+    const ville = { id: regionDeTest('tour'), nom: 'La Tour', sortie: { verbe: 'changerDeCadre' as const, args: [null] } };
+    expect([nom(MONDE), nom({ ...MONDE, ville })]).toEqual(['Carte du monde', 'La Tour']);
   });
 
   it('dessine un nœud par lieu du plan, lisible au survol', () => {
@@ -113,6 +126,33 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     expect([lieuDe(racine, 'gue').querySelector('use'), nombres(lieuDe(racine, 'gue').querySelector('circle')!, ['cx', 'r'])]).toEqual([null, proches([50, cote / 4])]);
   });
 
+  it('le bout d’une route qui sort du plan y est sa flèche de sortie, large d’un symbole au niveau, sa pointe sur sa position, son trait vers l’intérieur, et son nom ; sans l’écu du tenant de sa destination (#7024)', () => {
+    const monde = { ...MONDE, lieux: MONDE.lieux.map((l) => (l.id === 'tour' ? (({ symbole: _s, bandeau: _b, ...bout }) => ({ ...bout, sortie: { dx: 0.6, dy: -0.8, lieu: lieuDeTest('tour') } }))(l) : l)) };
+    const racine = document.createElement('div');
+    racine.innerHTML = dessinerLaCarte(monde, MOTIFS, { niveau: 1, centre: { x: 0.5, y: 0.5 } });
+    const cote = (LARGEUR_DU_SYMBOLE * 100) / 2;
+    const sortie = lieuDe(racine, 'tour').querySelector('.sortie')!;
+    expect([
+      lieuDe(racine, 'tour').querySelector('use.symbole, circle:not(.prise)'),
+      nombres(sortie.querySelector('line')!, ['x1', 'y1', 'x2', 'y2']),
+      sortie.querySelector('path')!.getAttribute('d')!.startsWith('M80 12.8L'),
+      nomDe(racine, 'tour').textContent,
+      [monde.lieux[2].tenant !== null, lieuDe(racine, 'tour').querySelector('.tenant-du-lieu')],
+    ]).toEqual([null, proches([80 - 0.6 * cote, 12.8 + 0.8 * cote, 80, 12.8]), true, 'La Tour', [true, null]]);
+  });
+
+  it('chaque lieu choisissable du dessin commun porte la main au survol (`pions.css`), quelle que soit la page qui le pose, aperçu ou non (#7024)', () => {
+    const style = document.createElement('style');
+    style.textContent = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'pions.css'), 'utf8');
+    const racine = carteA(VUE_D_ENSEMBLE);
+    document.head.append(style);
+    document.body.append(racine);
+    const lieux = [...racine.querySelectorAll<SVGGElement>('.lieux > .lieu[role="button"]')];
+    expect([lieux.length, lieux.filter((g) => getComputedStyle(g).cursor !== 'pointer').map((g) => g.dataset.lieu)]).toEqual([MONDE.lieux.length, []]);
+    style.remove();
+    racine.remove();
+  });
+
   it('un lieu à symbole qui n’est pas nommé au niveau y est son symbole réduit, centré sur sa position ; entier à partir de son apparition (#5728)', () => {
     const symbole = (niveau: number) => lieuDe(carteA({ niveau, centre: { x: 0.5, y: 0.5 } }), 'fort');
     const reduit = ((LARGEUR_DU_SYMBOLE * 100) / 2) * ECHELLE_DU_LIEU_SANS_NOM;
@@ -153,6 +193,23 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     expect([...racine.querySelectorAll('.anneau-du-lieu')].map((c) => c.closest<SVGGElement>('.lieu')!.dataset.lieu)).toEqual(['gue']);
   });
 
+  it('au lieu où se tient le groupe, sous la feuille de l’hôte (`pions.css`), la prise cerne le symbole sans le couvrir ; un lieu sans symbole garde son disque plein (#7024)', () => {
+    const style = document.createElement('style');
+    const ici = dirname(fileURLToPath(import.meta.url));
+    style.textContent = ['../kit/jetons.css', 'pions.css'].map((f) => readFileSync(join(ici, f), 'utf8')).join('\n');
+    document.head.append(style);
+    const racine = document.createElement('div');
+    const groupe = new Set(['tour', 'gue']);
+    racine.innerHTML = dessinerLaCarte({ ...MONDE, lieux: MONDE.lieux.map((l) => ({ ...l, ici: groupe.has(l.id) })) }, MOTIFS, { niveau: 1, centre: { x: 0.5, y: 0.5 } });
+    document.body.append(racine);
+    const peinture = (el: Element) => { const c = getComputedStyle(el); return [c.fill, c.stroke]; };
+    const orEclat = 'rgb(243, 220, 147)';
+    expect(peinture(lieuDe(racine, 'tour').querySelector('.prise')!), 'la prise du lieu à symbole').toEqual(['rgba(0, 0, 0, 0)', orEclat]);
+    expect(peinture(lieuDe(racine, 'gue').querySelector('circle:not([class])')!)[0], 'le disque du lieu sans symbole').toBe(orEclat);
+    style.remove();
+    racine.remove();
+  });
+
   it('à l’échelle que l’écran donne, chaque nom se réduit autour de son ancre ; le symbole garde sa taille (#5858)', () => {
     const racine = document.createElement('div');
     racine.innerHTML = dessinerLaCarte(MONDE, MOTIFS, { niveau: 1, centre: { x: 0.5, y: 0.5 } }, { echelle: 0.5 });
@@ -184,12 +241,13 @@ describe('le sol de la carte du monde des pions, le même à tous les niveaux (#
     expect([...nombres(miroir, ['x', 'width']), miroir.getAttribute('transform')]).toEqual([...proches([60 - cote / 4, cote / 2]), 'matrix(-1 0 0 1 120 0)']);
   });
 
-  it('dessine un segment par route, d’un lieu à l’autre', () => {
-    const segments = [...solA().querySelectorAll<SVGLineElement>('line.route')];
-    expect(segments.map((l) => l.dataset.route)).toEqual(['bourg-gue', 'gue-tour']);
-    const cercle = (id: string) => lieuDe(carteA(VUE_D_ENSEMBLE), id).querySelector('circle')!;
-    expect(attributs(segments[0], ['x1', 'y1'])).toEqual(attributs(cercle('bourg'), ['cx', 'cy']));
-    expect(attributs(segments[0], ['x2', 'y2'])).toEqual(attributs(cercle('gue'), ['cx', 'cy']));
+  it('dessine chaque route en ligne brisée par chaque sommet de son tracé, au repère du cadre (#7300)', () => {
+    const racine = document.createElement('div');
+    const detour = [{ x: 0.2, y: 0.3 }, { x: 0.3, y: 0.6 }, { x: 0.5, y: 0.5 }];
+    racine.innerHTML = dessinerLeSol({ ...MONDE, routes: MONDE.routes.map((r) => (r.route === 'bourg-gue' ? { ...r, trace: detour } : r)) }, MOTIFS);
+    const lignes = [...racine.querySelectorAll<SVGPolylineElement>('polyline.route')];
+    expect(lignes.map((l) => [l.dataset.route, l.getAttribute('points')!.split(/[ ,]/).map(Number)]))
+      .toEqual([['bourg-gue', proches([20, 19.2, 30, 38.4, 50, 32])], ['gue-tour', proches([50, 32, 80, 12.8])]]);
   });
 });
 

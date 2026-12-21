@@ -27,7 +27,7 @@ const ligne = (id: string, texte: string): Element => ({ type: 'ligne', id, ton:
 const ZONES = {
   'groupe.titre': [entite('compagnie', 'La Compagnie', [
     { type: 'ligne', id: 'sous', ton: 'neutre', texte: 'Composer le groupe', detail: null, touche: null },
-    { type: 'jauge', id: 'places', ton: 'neutre', libelle: 'Places', courant: 3, max: 4, texte: '3 / 4' },
+    { type: 'jauge', id: 'places', ton: 'neutre', libelle: 'Places', courant: 3, max: 4, texte: '3 sur 4' },
     { type: 'puce', id: 'bourse', ton: 'neutre', libelle: 'Bourse', valeur: '7 CO', detail: null, jeu: null },
   ])],
   'groupe.candidats': [entite('candidat/kurt', 'Kurt', [
@@ -98,7 +98,7 @@ describe('le gabarit de la gestion', () => {
     const page = poser(ZONES);
     const titre = cadreAuRole(page, 'cartouche')!;
     expect(titre.querySelector('.cartouche .n')!.textContent).toBe('La Compagnie');
-    expect([...titre.querySelectorAll('.sous-titre')].map((s) => s.textContent)).toEqual(['Composer le groupe', 'Places 3 / 4 · Bourse 7 CO']);
+    expect([...titre.querySelectorAll('.sous-titre')].map((s) => s.textContent)).toEqual(['Composer le groupe', 'Places 3 sur 4 · Bourse 7 CO']);
     expect(titre.querySelector('[data-element="jauge"]')).toBeNull();
     expect(page.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe('La Compagnie');
   });
@@ -346,26 +346,232 @@ describe('le gabarit de l’édition', () => {
   });
 });
 
-describe('le socle du tour (#5209, #5742)', () => {
-  it('garde six places, le geste armé, le refus et la fin hors du menu', () => {
+describe('le tour de combat (#5209, #5742, #7160)', () => {
+  it('garde six emplacements rapides, l’armé pressé, le refus en bulle et la fin une seule fois, à sa place', () => {
     const sort = { ...bouton('rapide/0', 'Soin', { suite: [] }), icone: 'repos/chope', presse: true };
-    const fin = { ...bouton('fin-de-tour', 'Fin du tour', { suite: [] }), touche: 'fin_de_tour' as const };
+    const fin = { ...bouton('fin-de-tour', 'Fin du tour', { suite: [] }), place: 'fin' as const, touche: 'fin_de_tour' as const };
     const libre = { type: 'ligne', id: 'rapide/1', ton: 'neutre', texte: 'Libre', detail: null, touche: null } as const;
     document.body.innerHTML = monterLeGabarit('combat', {
       'combat.actif': [entite('mira', 'Mira', [])],
-      'combat.offres': [{ type: 'choix', id: 'economie/aucun', ton: 'neutre', libelle: 'Tour', focus: false, refus: null,
-        valeurs: [fin, bouton('pause', 'Pause', { suite: [] })] }],
+      'combat.offres': [{ type: 'choix', id: 'economie/aucun', ton: 'neutre', libelle: 'Tour', focus: false, refus: null, valeurs: [fin] }],
       'combat.rapides': [sort, libre, { ...sort, id: 'rapide/2', refus: 'Épuisé', presse: false },
         ...[3, 4, 5].map((n) => ({ ...libre, id: 'rapide/' + n }))],
-      'combat.avis': [], 'combat.apercu': [], 'combat.ordre': [],
+      'combat.avis': [], 'combat.apercu': [], 'combat.ordre': [], 'combat.tour': [], 'journal.titre': [], 'journal.lignes': [],
     }, DESSINS);
-    const barre = document.querySelector('.barre-du-tour')!;
-    expect(barre.querySelectorAll('.case-objet')).toHaveLength(6);
-    expect(barre.querySelector('[data-id="rapide/0"]')?.getAttribute('aria-pressed')).toBe('true');
-    expect(barre.querySelector('[data-id="rapide/2"]:disabled')?.getAttribute('data-bulle')).toBe('Épuisé');
-    expect(barre.querySelector('details [data-id="pause"]')).not.toBeNull();
-    expect(barre.querySelectorAll('[data-id="fin-de-tour"]')).toHaveLength(1);
-    expect(barre.querySelector('#fin [data-id="fin-de-tour"]')).not.toBeNull();
+    const barre = document.querySelector('#barre')!;
+    expect(barre.querySelectorAll('#rapides .case-r')).toHaveLength(6);
+    expect(barre.querySelector('[data-id="rapide/0"]')?.classList.contains('armee')).toBe(true);
+    expect(barre.querySelector('[data-id="rapide/2"]')?.getAttribute('data-bulle')).toBe('Épuisé');
+    expect(document.querySelectorAll('[data-id="fin-de-tour"]')).toHaveLength(1);
+    expect(document.querySelector('#fin [data-id="fin-de-tour"]')).not.toBeNull();
     document.body.replaceChildren();
+  });
+});
+
+/** Un indice du carnet, à la forme que `zonesDuCarnet` lui donne (`src/hote/ecran.ts`) : sa puce de genre, son bouton
+ *  qui l'épingle (`epingle`, pressé quand il l'est), puis ses lectures, la dernière en tête, chacune sa prose et le titre
+ *  du document qu'elle croise, qui le porte en `page`. */
+const indiceDuCarnet = (id: string, epingle: boolean, lectures: [stade: string, prose: string, document?: Entite][]) => entite(`indice/${id}`, id, [
+  { type: 'puce', id: 'genre', ton: 'neutre', libelle: 'Indice', valeur: null, detail: null, jeu: null },
+  { ...bouton('epingle', epingle ? 'Détacher' : 'Épingler', { type: 'epinglerLIndice', args: [id, !epingle] }), presse: epingle },
+  ...lectures.flatMap(([stade, prose, doc]) => [...(prose ? [ligne(`lecture/${stade}`, prose)] : []), ...(doc ? [{ ...ligne(`titre/${stade}`, doc.nom), page: doc } as Element] : [])]),
+]);
+const LETTRE = entite('document/lettre', 'La lettre', [ligne('texte', 'Premier paragraphe.\n\nSecond *paragraphe*.')]);
+const CARNET = {
+  'carnet.titre': [entite('carnet', 'Carnet d’enquête', [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }])],
+  'carnet.affaires': [
+    entite('affaire/heritage', 'Un héritage', [indiceDuCarnet('lettre', false, [['affidavit', 'On lit l’affidavit.'], ['lettre', '', LETTRE]])]),
+    entite('affaire/guilde', 'La guilde', [indiceDuCarnet('sceau', true, [['sceau', 'Un sceau brisé.']]), indiceDuCarnet('registre', false, [['registre', 'Le registre.']])]),
+  ],
+  'carnet.documents': [LETTRE],
+} satisfies Parameters<typeof monterLeGabarit<'carnet'>>[1];
+const carnet = (zones: Parameters<typeof monterLeGabarit<'carnet'>>[1], o?: Parameters<typeof monterLeGabarit<'carnet'>>[3]) => {
+  document.body.innerHTML = monterLeGabarit('carnet', zones, DESSINS, o);
+  return document.body;
+};
+/** Les lignes du rail : libellé et compte. */
+const railDuCarnet = (page: HTMLElement) => [...page.querySelectorAll<HTMLElement>('[data-piece="colonne-gestion"] .rubrique-du-rail .plaque')]
+  .map((p) => `${p.querySelector('span')!.textContent} ${p.querySelector('.prix')!.textContent}${p.classList.contains('armee') ? ' armée' : ''}`);
+
+describe('le gabarit du carnet (#4411, #7160)', () => {
+  it('le rail compte les indices épinglés de toutes les affaires, puis chaque affaire et ses indices, l’ouverte armée', () => {
+    expect(railDuCarnet(carnet(CARNET))).toEqual(['Épinglés 1', 'Un héritage 1 armée', 'La guilde 2']);
+    expect(document.querySelector('[data-piece="colonne-gestion"] .documents')!.textContent).toContain('La lettre');
+  });
+
+  it('l’affaire ouverte est celle que la tenue presse, la première sans elle', () => {
+    expect(carnet(CARNET).querySelector('#affaire .titre')!.textContent).toBe('Un héritage');
+    const page = carnet(CARNET, { pressee: 'affaire/guilde' });
+    expect(page.querySelector('#affaire .titre')!.textContent).toBe('La guilde');
+    expect(page.querySelector('#affaire .sous-titre')!.textContent).toBe('2 indices');
+    expect(railDuCarnet(page)).toEqual(['Épinglés 1', 'Un héritage 1', 'La guilde 2 armée']);
+    expect(page.querySelector('[data-id="affaire/guilde"]')!.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('les lectures se lisent la dernière en tête, les précédentes atténuées, le document en paragraphes sous son titre', () => {
+    const page = carnet(CARNET);
+    const [derniere, precedentes] = [...page.querySelectorAll('#affaire .lectures > div')];
+    expect(derniere.querySelector('.rub')!.textContent).toBe('Dernière lecture');
+    expect(derniere.querySelector('.lu:not(.attenue)')!.textContent).toBe('On lit l’affidavit.');
+    expect(precedentes.querySelector('.rub')!.textContent).toBe('Lectures précédentes');
+    const lettre = precedentes.querySelector('.lu.attenue')!;
+    expect(lettre.querySelector('.tete')!.textContent).toBe('La lettre');
+    expect([...lettre.querySelectorAll('p')].map((p) => p.innerHTML)).toEqual(['Premier paragraphe.', 'Second <i>paragraphe</i>.']);
+  });
+
+  it('chaque indice porte son bouton qui l’épingle, son jeu ; la croix ne se pose que si l’appelant a de quoi fermer', () => {
+    const page = carnet(CARNET);
+    expect(JSON.parse(page.querySelector<HTMLElement>('#affaire [data-id="epingle"]')!.dataset.jeu!)).toEqual({ type: 'epinglerLIndice', args: ['lettre', true] });
+    expect(page.querySelector('[data-a="fermer-panneau"]')).toBeNull();
+    expect(carnet(CARNET, { fermer: true }).querySelector('[data-piece="fermer"][data-a="fermer-panneau"]')).not.toBeNull();
+  });
+
+  it('sans affaire, rien ne se pose', () => {
+    expect(monterLeGabarit('carnet', { ...CARNET, 'carnet.titre': [], 'carnet.affaires': [] }, DESSINS)).toBe('');
+  });
+});
+
+/** Les zones des sauvegardes, à la forme que `zonesDesSauvegardes` leur donne (`src/hote/sauvegardes.ts`) : un
+ *  emplacement plein, sa sauvegarde en page, et un vide ; au menu de la partie, l'instant de la partie ouverte. */
+const SAUVEGARDES = {
+  'partie.menu': [{ ...entite('menu', 'Menu de la partie', []), page: entite('instant', 'Steinbruck', [ligne('date', '14 Pflugzeit 2512 CI'), ligne('heure', '18:20')]) }],
+  'sauvegardes.emplacements': [
+    {
+      ...entite('emplacement/auto', 'Emplacement automatique', [ligne('fiche', 'Steinbruck · 14 Pflugzeit 2512 CI · 18:05 · 16/11/2026 21:48'), { ...bouton('charger/auto', 'Charger', { charger: 'auto' }), focus: true }]),
+      page: entite('sauvegarde/auto', 'Steinbruck', [ligne('date', '14 Pflugzeit 2512 CI'), ligne('heure', '18:05'), ligne('le', 'Sauvegardée le 16/11/2026 21:48')]),
+    },
+    entite('emplacement/1', 'Emplacement 1', [ligne('fiche', '— vide —'), bouton('sauvegarder/1', 'Sauvegarder', { sauvegarder: 1 }, 'Impossible de sauvegarder en plein combat.')]),
+  ],
+  'sauvegardes.avis': [{ type: 'ligne', id: 'retrait/3', ton: 'alerte', texte: 'Emplacement 3 : sauvegarde d’un autre format, retirée.', detail: null, touche: null }],
+  'sauvegardes.gestes': [bouton('fermer', 'Fermer', { sauvegardes: false })],
+} satisfies Parameters<typeof monterLeGabarit<'sauvegardes'>>[1];
+
+describe('le gabarit des sauvegardes (#4411, #7160)', () => {
+  const monter = (zones: Parameters<typeof monterLeGabarit<'sauvegardes'>>[1]): HTMLElement => {
+    document.body.innerHTML = monterLeGabarit('sauvegardes', zones, DESSINS);
+    return document.body;
+  };
+
+  it('le cartouche dit l’instant de la partie ouverte, et le tait sans elle', () => {
+    expect(monter(SAUVEGARDES).querySelector('[data-piece="cartouche"]')!.textContent).toContain('Steinbruck · 14 Pflugzeit 2512 CI · 18:20');
+    expect(monter({ ...SAUVEGARDES, 'partie.menu': [] }).querySelector('[data-piece="cartouche"]')!.textContent).toBe('Sauvegardes');
+  });
+
+  it('un feuillet par emplacement aux rôles de la table : le plein dit sa sauvegarde, visé par le bouton que l’Entrée joue ; le vide sa ligne', () => {
+    const page = monter(SAUVEGARDES);
+    expect(page.querySelector('[data-piece="emplacements"]')!.getAttribute('data-rect')).toBe(CADRES.emplacements.join(' '));
+    const [plein, vide] = [...page.querySelectorAll('.feuillet')];
+    expect(plein.className).toContain('vise');
+    expect([plein.querySelector('.titre')!.textContent, plein.querySelector('.date')!.textContent, plein.querySelector('.reel')!.textContent])
+      .toEqual(['Steinbruck', '14 Pflugzeit 2512 CI · 18:05', 'Sauvegardée le 16/11/2026 21:48']);
+    expect(jeuDuClic(plein.querySelector('[data-id="charger/auto"]')!)).toEqual({ charger: 'auto' });
+    expect(vide.className).toContain('libre');
+    expect(vide.querySelector('.blanc em')!.textContent).toBe('— vide —');
+    expect(vide.querySelector<HTMLButtonElement>('[data-id="sauvegarder/1"]')!.disabled).toBe(true);
+  });
+
+  it('l’avis des sauvegardes retirées à son rôle, absent sans retrait ; la croix joue le geste qui ferme', () => {
+    const page = monter(SAUVEGARDES);
+    expect(page.querySelector('[data-piece="avis"]')!.textContent).toBe('Emplacement 3 : sauvegarde d’un autre format, retirée.');
+    expect(jeuDuClic(page.querySelector('[data-piece="fermer"]')!)).toEqual({ sauvegardes: false });
+    expect(monter({ ...SAUVEGARDES, 'sauvegardes.avis': [] }).querySelector('[data-piece="avis"]')).toBeNull();
+  });
+
+  it('ce que l’hôte dit du dernier geste se pose au rôle de l’avis ; un instant sans lieu ne dit que sa date et son heure', () => {
+    document.body.innerHTML = monterLeGabarit('sauvegardes', { ...SAUVEGARDES, 'sauvegardes.avis': [], 'partie.menu': [{ ...SAUVEGARDES['partie.menu'][0], page: { ...SAUVEGARDES['partie.menu'][0].page, nom: '' } }] },
+      DESSINS, { avis: '<span role="status">Partie sauvegardée.</span>' });
+    expect(document.querySelector('[data-piece="avis"] [role="status"]')!.textContent).toBe('Partie sauvegardée.');
+    expect(document.querySelector('[data-piece="cartouche"]')!.textContent).toBe('Sauvegardes14 Pflugzeit 2512 CI · 18:20');
+  });
+});
+
+/** Les zones du menu de la partie, à la forme que `zonesDeLaPartie` (`src/hote/groupe.ts`) et `zonesDeLaPause`
+ *  (`src/hote/sauvegardes.ts`) leur donnent. */
+const MENU = {
+  'partie.menu': [{ ...entite('menu', 'Menu de la partie', [{ type: 'icone', id: 'icone', icone: 'interface/reglages' }]), page: entite('instant', 'Steinbruck', [ligne('date', '14 Pflugzeit 2512 CI'), ligne('heure', '18:20')]) }],
+  'partie.gestes': [bouton('sauvegardes', 'Sauvegardes', { sauvegardes: true }), bouton('reglages', 'Options', { reglages: true }), bouton('quitter', 'Quitter la partie', { quitter: true })],
+  'partie.pause': [{ type: 'ligne', id: 'sur', ton: 'neutre', texte: 'Partie en pause', detail: null, touche: null }, { type: 'ligne', id: 'auto', ton: 'neutre', texte: 'Dernière sauvegarde automatique à 18:05.', detail: null, touche: null }],
+} satisfies Parameters<typeof monterLeGabarit<'menu'>>[1];
+
+describe('le gabarit de l’écran titre (#4411, #7160)', () => {
+  const outilDe = (id: string, libelle: string, jeu: Parameters<typeof bouton>[2]) => ({ ...bouton(id, libelle, jeu), icone: 'interface/reglages', place: 'outils' as const });
+  const ACCUEIL = {
+    'accueil.titre': [entite('titre', 'Warhammer Fantasy', [ligne('sur', 'Jeu de rôle dans le Vieux Monde'), ligne('campagne', 'L’Ennemi Intérieur')])],
+    'accueil.reprise': [{ ...bouton('continuer', 'Continuer', { charger: 'auto' }), page: entite('reprise', 'Steinbruck', [ligne('date', '14 Pflugzeit 2512 CI'), ligne('heure', '18:20')]) }],
+    'accueil.gestes': [
+      bouton('jouer', 'Jouer', { accueil: 'jouer' }), bouton('salon', 'Jouer en ligne', { accueil: 'salon' }, 'Aucun réseau'),
+      outilDe('combat', 'Combat', { accueil: 'combat' }), outilDe('reglages', 'Options', { reglages: true }),
+    ],
+    'partie.gestes': [bouton('sauvegardes', 'Sauvegardes', { sauvegardes: true })],
+  } satisfies Parameters<typeof monterLeGabarit<'accueil'>>[1];
+  const monter = (zones: Parameters<typeof monterLeGabarit<'accueil'>>[1]): HTMLElement => {
+    document.body.innerHTML = monterLeGabarit('accueil', zones, DESSINS);
+    return document.body;
+  };
+  const entrees = (page: HTMLElement) => [...page.querySelectorAll<HTMLButtonElement>('[data-piece="entrees"] button')].map((b) => [b.dataset.id, b.classList.contains('armee'), b.disabled]);
+
+  it('le grand titre libre : le sur-titre, le nom du jeu, le filet, la campagne, chacun à sa place', () => {
+    const page = monter(ACCUEIL);
+    expect(page.querySelector('[data-piece="titre-libre"]')!.getAttribute('data-rect')).toBe(CADRES['titre-libre'].join(' '));
+    expect([...page.querySelectorAll<HTMLElement>('[data-piece="titre-libre"] > [data-place]')].map((e) => [e.dataset.place, e.textContent]))
+      .toEqual([['titre-libre/sur', 'Jeu de rôle dans le Vieux Monde'], ['titre-libre/nom', 'Warhammer Fantasy'], ['titre-libre/filet', ''], ['titre-libre/suite', 'L’Ennemi Intérieur']]);
+    expect(monterLeGabarit('accueil', { ...ACCUEIL, 'accueil.titre': [] }, DESSINS), 'sans titre, rien').toBe('');
+  });
+
+  it('« Continuer » armé en tête, l’instant qu’il reprend dessous, puis les entrées de jeu, la refusée fermée, et les gestes de la partie ; sans reprise, la première entrée armée', () => {
+    const page = monter(ACCUEIL);
+    expect(entrees(page)).toEqual([['continuer', true, false], ['jouer', false, false], ['salon', false, true], ['sauvegardes', false, false]]);
+    expect(page.querySelector('[data-place="entrees/reprise"]')!.textContent).toBe('Steinbruck · 14 Pflugzeit 2512 CI · 18:20');
+    expect(jeuDuClic(page.querySelector('[data-id="continuer"]')!)).toEqual({ charger: 'auto' });
+    const nue = monter({ ...ACCUEIL, 'accueil.reprise': [] });
+    expect(entrees(nue)).toEqual([['jouer', true, false], ['salon', false, true], ['sauvegardes', false, false]]);
+    expect(nue.querySelector('[data-place="entrees/reprise"]'), 'rien à reprendre, rien sous l’entrée').toBeNull();
+  });
+
+  it('les outils à leur rôle, un rond et son libellé chacun, son jeu au clic ; sans outil, aucune rangée', () => {
+    const page = monter(ACCUEIL);
+    const rangee = page.querySelector('[data-piece="outils"]')!;
+    expect(rangee.getAttribute('data-rect')).toBe(CADRES.outils.join(' '));
+    expect([...rangee.querySelectorAll<HTMLElement>('.outil')].map((o) => [o.dataset.id, o.textContent])).toEqual([['combat', 'Combat'], ['reglages', 'Options']]);
+    expect(jeuDuClic(rangee.querySelector('[data-id="reglages"]')!)).toEqual({ reglages: true });
+    expect(monter({ ...ACCUEIL, 'accueil.gestes': ACCUEIL['accueil.gestes'].slice(0, 2) }).querySelector('[data-piece="outils"]')).toBeNull();
+  });
+});
+
+describe('le gabarit du menu de la partie (#4411, #7160)', () => {
+  const REPRENDRE = { id: 'reprendre', libelle: 'Reprendre', refus: null };
+  const monter = (zones: Parameters<typeof monterLeGabarit<'menu'>>[1], o: Parameters<typeof monterLeGabarit<'menu'>>[3] = { geste: REPRENDRE }): HTMLElement => {
+    document.body.innerHTML = monterLeGabarit('menu', zones, DESSINS, o);
+    return document.body;
+  };
+  const places = (page: HTMLElement, piece: string) => [...page.querySelectorAll<HTMLElement>(`[data-piece="${piece}"] > [data-place]`)].map((e) => [e.dataset.place, e.textContent]);
+
+  it('le grand titre libre à son rôle : le sur-titre de la pause, le nom du menu, le filet, chacun à sa place', () => {
+    const page = monter(MENU);
+    expect(page.querySelector('[data-piece="titre-libre"]')!.getAttribute('data-rect')).toBe(CADRES['titre-libre'].join(' '));
+    expect(places(page, 'titre-libre')).toEqual([['titre-libre/sur', 'Partie en pause'], ['titre-libre/nom', 'Menu de la partie'], ['titre-libre/filet', '']]);
+    expect(page.querySelector('[role="dialog"]')!.className, 'posé sur le jeu, qu’il voile').toContain('sur-le-jeu');
+  });
+
+  it('la colonne des entrées : le geste local qui reprend, armé, l’instant de la partie sous lui, les gestes de la partie, ceux de la page, la sortie sous un trait, la dernière sauvegarde', () => {
+    const page = monter(MENU, { geste: REPRENDRE, raccourcis: [{ id: 'carte', libelle: 'Carte', refus: null }] });
+    expect(places(page, 'entrees').map(([place]) => place)).toEqual(['entrees/principale', 'entrees/reprise', 'entrees/autres']);
+    const principale = page.querySelector<HTMLElement>('[data-place="entrees/principale"] button')!;
+    expect([principale.dataset.geste, principale.className.includes('armee')]).toEqual(['reprendre', true]);
+    expect(page.querySelector('[data-place="entrees/reprise"]')!.textContent).toBe('Steinbruck · 14 Pflugzeit 2512 CI · 18:20');
+    const autres = page.querySelector('[data-place="entrees/autres"]')!;
+    expect([...autres.children].map((e) => (e instanceof HTMLButtonElement ? e.dataset.id ?? e.dataset.geste : e.className.split(' ')[0]))).toEqual(['sauvegardes', 'reglages', 'carte', 'filet', 'quitter', 'dernier']);
+    expect(jeuDuClic(autres.querySelector('[data-id="quitter"]')!)).toEqual({ quitter: true });
+    expect(autres.querySelector('.dernier')!.textContent).toBe('Dernière sauvegarde automatique à 18:05.');
+    expect([...autres.querySelectorAll('button')].some((b) => b.className.includes('armee')), 'seule la principale est armée').toBe(false);
+  });
+
+  it('au coin, le rond du menu, armé, joue le geste qui reprend ; sans geste local, ni rond ni principale ; sans sortie ni sauvegarde, ni trait ni dernière', () => {
+    const rond = monter(MENU).querySelector<HTMLElement>('[data-piece="coins"] button')!;
+    expect([rond.dataset.geste, rond.getAttribute('aria-label'), rond.getAttribute('data-rect') ?? rond.parentElement!.getAttribute('data-rect')]).toEqual(['reprendre', 'Menu de la partie', CADRES.coins.join(' ')]);
+    const nu = monter({ ...MENU, 'partie.gestes': MENU['partie.gestes'].slice(0, 1), 'partie.pause': MENU['partie.pause'].slice(0, 1), 'partie.menu': [entite('menu', 'Menu de la partie', [])] }, {});
+    expect(nu.querySelector('[data-piece="coins"]')).toBeNull();
+    expect(places(nu, 'entrees')).toEqual([['entrees/autres', 'Sauvegardes']]);
+    expect(monterLeGabarit('menu', { ...MENU, 'partie.menu': [] }, DESSINS), 'sans menu, rien').toBe('');
   });
 });

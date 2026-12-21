@@ -5,7 +5,7 @@ import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from '../../src/hote/
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
   COND, devisDeTrajet, encumbrancePenalties, flowFromEffects, gesteDuRepos, hasCondition, refusDeSoins,
-  domainesEnVue, echoppesDuLieu, fenetreDuJeu, formatMoney, interludeEnVue, isOutOfAction, lieuDuGroupe, marchandEnVue, nomEnVue, poursuitesEnVue, refusDeLaBoutique, refusDuMarche, refusDuPort,
+  domainesEnVue, echoppesDuLieu, fenetreDuJeu, formatMoney, interludeEnVue, isOutOfAction, lieuDuGroupe, marchandEnVue, nomEnVue, poursuitesEnVue, refusDeLaBoutique, refusDuMarche, refusDuPort, refusDit,
   trajetsDepuis, vehiculeAuPas, type ResultatDeLAppel,
 } from '../../src/noyau';
 import { COLONIE, RELAIS_DU_COMPTOIR, SALLE_DU_COMPTOIR } from './cote';
@@ -49,7 +49,7 @@ function halte(s: Etat): Commande[] {
   const repos = gesteDuRepos(s);
   return [
     { id: repos.geste.verbe, titre: 'Faire halte pour la nuit', refus: repos.refus, jouer: () => ({ type: repos.geste.verbe, args: repos.geste.args }) },
-    { id: NOM_DE_VERBE.ouvrirLeMedecin, titre: 'Soigner les blessés', refus: refusDeSoins(s), jouer: () => ({ type: NOM_DE_VERBE.ouvrirLeMedecin, args: [] }) },
+    { id: NOM_DE_VERBE.ouvrirLeMedecin, titre: 'Soigner les blessés', refus: refusDit(refusDeSoins(s)), jouer: () => ({ type: NOM_DE_VERBE.ouvrirLeMedecin, args: [] }) },
     ...s.party.filter((h) => !h.dead).map((h) => ({
       id: 'inventaire/' + h.id, titre: 'Inventaire · ' + (nomEnVue(s, h.id) ?? h.id), refus: null,
       jouer: () => ({ fiche: { porteur: h.id } }),
@@ -87,11 +87,11 @@ function commandes(o: PartieDeLHote, s: Etat, comptoir?: ReturnType<typeof domai
   for (const e of echoppesDuLieu(s)) {
     offres.push({
       id: 'boutique/' + e.id, titre: ici.id === COLONIE ? e.label : 'Vendre le butin · ' + e.label,
-      refus: refusDeLaBoutique(s, e.id), jouer: () => ({ type: NOM_DE_VERBE.ouvrirLaBoutique, args: [e.id] }),
+      refus: refusDit(refusDeLaBoutique(s, e.id)), jouer: () => ({ type: NOM_DE_VERBE.ouvrirLaBoutique, args: [e.id] }),
     });
   }
-  if (ici.market) offres.push(appel(NOM_DE_VERBE.ouvrirLeMarche, 'Marché de terre', refusDuMarche(s)));
-  if (ici.port) offres.push(appel(NOM_DE_VERBE.ouvrirLePort, 'Marché du port', refusDuPort(s)));
+  if (ici.market) offres.push(appel(NOM_DE_VERBE.ouvrirLeMarche, 'Marché de terre', refusDit(refusDuMarche(s))));
+  if (ici.port) offres.push(appel(NOM_DE_VERBE.ouvrirLePort, 'Marché du port', refusDit(refusDuPort(s))));
   if (ici.services?.length) offres.push(appel(NOM_DE_VERBE.ouvrirLeLieu, 'Services du lieu'));
   for (const trajet of trajetsDepuis(s, s.worldMap, ici)) {
     for (const { geste, mode, jours, refus } of trajet.modes) {

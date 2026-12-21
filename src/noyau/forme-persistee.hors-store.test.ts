@@ -156,7 +156,13 @@ describe('forme persistée — ce que le chargement lit', () => {
     const save = snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), scene }), '2026-08-29T00:00:00.000Z');
     expect(save.sceneLabel).toBe('La Salle du Trône');
     expect(save.data.scene?.label).toBe('La Salle du Trône');
-    expect(snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), scene: null }), '2026').sceneLabel).toBe('Sans scène');
+  });
+  it('hors scène, la vignette porte le lieu de la carte où se tient le groupe, et hors carte le nom de sa compagnie', () => {
+    const base = etatInitialDuJeu();
+    expect(snapshotSave(sousLeBanc({ ...base, scene: null }), '2026').sceneLabel).toBe(base.compagnies[0].label);
+    const worldMap = { places: [{ id: 'port', label: 'Le Port' }] } as unknown as NonNullable<typeof base.worldMap>;
+    const compagnies = [{ ...base.compagnies[0], position: { lieu: 'port' } }] as typeof base.compagnies;
+    expect(snapshotSave(sousLeBanc({ ...base, scene: null, worldMap, compagnies }), '2026').sceneLabel).toBe('Le Port');
   });
   it('objet malformé / version absente → autre format', () => {
     expect(lireSave('null', null)).toBe('autreFormat');

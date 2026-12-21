@@ -60,6 +60,14 @@ export const CADRES = {
   /* l'outil d'édition */
   'barre-d-outils': [12, 10, 1256, 66], volets: [12, 92, 240, 616], plan: [264, 84, 692, 576], pied: [264, 672, 692, 36], inspecteur: [968, 84, 300, 624],
 } satisfies Record<string, Rect>;
+/** Les places d'un écran à surface (`.ecran-a-surface`), où une carte prend tout l'écran sous ses pièces : à côté du
+ *  cartouche et du socle de `CADRES`, les ronds qui ouvrent, le panneau à droite, l'appel au-dessus du coin du socle, la
+ *  mini-carte, son zoom, et la colonne de gauche ; `titre` et `appelLong`, le cartouche et l'appel au texte long. */
+export const PLACES_SUR_LA_SURFACE = {
+  ronds: [980, 18, 276, 56], panneau: [896, 98, 360, 380], appel: [1040, 492, 216, 56], miniCarte: [24, 396, 250, 154],
+  zoom: [282, 442, 48, 108], gauche: [24, 124, 306, 262],
+  titre: [24, 20, 640, 96], appelLong: [980, 492, 276, 56],
+} satisfies Record<string, Rect>;
 /** Les places du camp d'un testeur dans la place `gauche` de la fenêtre, en miroir dans `droite` : le portrait,
  *  l'identité, la rangée des dés à un y fixe, l'issue (le verdict et le DR, une ligne) du pied du portrait sur la largeur
  *  du camp, à 10 px au-dessus de la rangée des gestes (`camp`, `jet.ts`). */
@@ -132,6 +140,27 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   'choix/corps': [19, 15, 428, 424], 'choix/pied': [19, 447, 428, 53],
   'carton/choix': [184, 130, 734, 84], 'carton/paies': [184, 130, 354, 84], 'carton/parts': [552, 130, 366, 128], 'carton/geste': [211, 218, 300, 40],
   'carton/gestes': [20, 218, 902, 40],
+  /* la barre de l'actif (`tourDeCombat`) : ses onglets, une place par onglet, la rangée de l'onglet ouvert, ses plaques, trois
+     par rang, ou ses gestes, cinq par rang, l'un sous l'autre, ce qu'elle ne tient pas défilant (`tourDeCombat`) ; autant de places que la plus grande
+     surface d'`actions.json` en offre (`situation`, 27 ; `gestes`, 12) */
+  ...Object.fromEntries(Array.from({ length: 3 }, (_, k) => [`socle/onglet-${k + 1}`, [470 + 114 * k, -18, 108, 32] as Rect])),
+  'socle/gestes': [470, 24, 450, 104],
+  ...Object.fromEntries(Array.from({ length: 27 }, (_, k) => [`socle/plaque-${k + 1}`, [470 + 153 * (k % 3), 24 + 46 * Math.floor(k / 3), 144, 40] as Rect])),
+  ...Object.fromEntries(Array.from({ length: 15 }, (_, k) => [`socle/geste-${k + 1}`, [470 + 90 * (k % 5), 24 + 76 * Math.floor(k / 5), 90, 72] as Rect])),
+  /* l'actif au pied de l'ordre du tour, haut d'une ligne d'état qu'il porte ou non */
+  'ordre/actif': [0, 458, 134, 158],
+  /* le bandeau du groupe (`bandeauDuGroupe`, `bandeau.ts`) : quatre cases égales */
+  ...Object.fromEntries(Array.from({ length: 4 }, (_, k) => [`socle/case-${k + 1}`, [235.5 * k, 0, 235.5, 134] as Rect])),
+  /* l'identité d'une possession (`dossier`, `dossier.ts`) : sa tête, ses mesures, ses compteurs ; les cinq onglets de
+     ses sections, une section absente laissant le sien vide */
+  'identite/tete': [19, 15, 284, 168], 'identite/mesures': [19, 183, 284, 100], 'identite/reserves': [19, 283, 284, 221],
+  ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`sections/onglet-${k + 1}`, [8 + 128 * k, -18, 124, 32] as Rect])),
+  /* le grand titre libre de l'ouverture (`titreLibre`, `ouverture.ts`) : le sur-titre, le nom, le filet, ce qui le suit ;
+     sous le cadre, le chapitre sur sa toile et le corps */
+  'titre-libre/sur': [4, 0, 976, 20], 'titre-libre/nom': [0, 20, 980, 92], 'titre-libre/filet': [4, 118, 560, 7], 'titre-libre/suite': [4, 130, 760, 42],
+  'titre-libre/toile': [-6, 176, 612, 58], 'titre-libre/corps': [4, 242, 976, 240],
+  /* la colonne des entrées (`entrees`, `ouverture.ts`) : la principale, l'instant qu'elle reprend, les autres */
+  'entrees/principale': [0, 0, 330, 52], 'entrees/reprise': [4, 58, 326, 18], 'entrees/autres': [0, 88, 330, 372],
 };
 
 /** Ce qu'un cadre étiré gagne au plus en largeur sur son rectangle. */
@@ -145,8 +174,9 @@ export const place = (rect: readonly number[]) => `data-rect="${rect.join(' ')}"
 export const cadreA = (rect: Rect, contenu: string, o: { ruban?: string; fond?: string; classe?: string; tete?: string; etire?: boolean; attrs?: string } = {}) =>
   `<div class="place-cadre" ${place(rect)}${o.etire ? ' data-etire' : ''} data-primitive="cadreA">${cadre(contenu, { fond: o.fond ?? 'parchemin', ruban: o.ruban ?? '', classe: `pan ${o.classe ?? ''}`, tete: o.tete ?? '', attrs: o.attrs ?? '' })}</div>`;
 
-/** Le cartouche de titre de l'écran (`cartouche` du kit, `taille` `titre`), posé au rôle `cartouche` de la scène fixe. */
-export const cartoucheAuTitre = (o: { icone: DessinDIcone; nom: string; sous: string | string[]; cle?: string }) =>
+/** Le cartouche de titre de l'écran (`cartouche` du kit, `taille` `titre`), posé au rôle `cartouche` de la scène fixe ;
+ *  `attrs`, ceux du cadre, qui le nomment. */
+export const cartoucheAuTitre = (o: { icone: DessinDIcone; nom: string; sous: string | string[]; cle?: string; attrs?: string }) =>
   `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ ...o, taille: 'titre' })}</div>`;
 
 /** Ce qu'un cadre porte à ses places, par nom de place ; une place sans contenu n'est pas posée. */
@@ -244,8 +274,9 @@ function socleAuPied({ cartes, consigne, vide }: Socle): string {
 
 /** L'écran de gestion : son `nom` (celui du dialogue), ses `cadres` posés (`cadreA`), son socle s'il en a un et, si
  *  l'écran se ferme, la croix, dont `fermer` est le dessin (`interface/fermer`). `classe` : `lieu` est la scène même
- *  d'un lieu ou d'une surface vivante (`.ecran-a-surface`), posée sur ce qu'elle couvre, sans dialogue. */
-export function ecran(o: { nom: string; classe?: 'lieu'; cadres: string; socle?: Socle; fermer?: DessinDIcone }): string {
+ *  d'un lieu ou d'une surface vivante (`.ecran-a-surface`), posée sur ce qu'elle couvre, sans dialogue ; `sur-le-jeu` :
+ *  le dialogue voile le jeu qu'il laisse voir sous lui. */
+export function ecran(o: { nom: string; classe?: 'lieu' | 'sur-le-jeu'; cadres: string; socle?: Socle; fermer?: DessinDIcone }): string {
   const lieu = o.classe === 'lieu';
   return `<div class="ecran-plein ${o.classe ?? ''}"${lieu ? '' : ` role="dialog" aria-label="${esc(o.nom)}"`} data-primitive="ecran"><div class="scene-fixe">
     ${o.cadres}

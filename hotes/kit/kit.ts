@@ -49,7 +49,7 @@ export const ruban = (texte: string): string => `<div class="ruban gothique" dat
 
 /** Le cadre de chêne ferré du kit, son fond (`bois` sombre ou `parchemin`), sa tête (des onglets, des clous, posés sur le
  *  cadre) et son ruban de titre ; `attrs`, ceux de sa racine ; `ferre: false` : sans ses ferrures. Son fond est
- *  l'emplacement `contenu` du relevé `brut` des maquettes (`hotes/godot/cibles/propositions/sources/rendre.mjs`). */
+ *  l'emplacement `contenu` du relevé `brut` des maquettes (`scripts/maquettes/rendre.mjs`). */
 export const cadre = (contenu: string, { ruban: titre = '', fond = '', classe = '', tete = '', attrs = '', ferre = true } = {}): string =>
   `<section class="cadre bois ${classe}"${attrs ? ` ${attrs}` : ''} data-primitive="cadre"><div class="fond ${fond}" data-emplacement="contenu">${contenu}</div>${tete}${ferre ? FERRURES : ''}${titre ? ruban(titre) : ''}</section>`;
 

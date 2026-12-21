@@ -15,8 +15,14 @@ it('CRB 038 l.17 — une scène et un combat sans perte ne rendent pas le jet', 
   const h = compteursDeRencontreRemis(patient(), cat);
   const c = entreeEnRencontre(h, [], cat);
   loseWounds(c, 0, null, [], 'sans', cat);
-  expect(raisonDeModeDeSoin(c, 'blessures', cat)).not.toBeNull();
+  expect(raisonDeModeDeSoin(c, 'blessures', cat)).toEqual({ motif: 'soinIncidentUtilise' });
   expect(carryOverState(c, [], cat).soinRencontreUtilise).toBe(true);
+});
+
+it('un patient à ses Blessures pleines n’a rien à traiter par l’acte des Blessures', () => {
+  const c = patient();
+  c.wounds.current = c.wounds.max;
+  expect(raisonDeModeDeSoin(c, 'blessures', cat)).toEqual({ motif: 'rienATraiter', acte: 'blessures' });
 });
 
 it('CRB 038 l.17 — un seul jet pour tous les coups, un nouveau après une chute hors combat', () => {
@@ -24,7 +30,7 @@ it('CRB 038 l.17 — un seul jet pour tous les coups, un nouveau après une chut
   const c = entreeEnRencontre(h, [], cat);
   loseWounds(c, 1, null, [], 'sans', cat);
   expect(raisonDeModeDeSoin(c, 'blessures', cat)).toBeNull();
-  resolveWoundsHeal(c, 3, -1, false, aucunDe, { test: 'guerison', bandages: false, roll: 61 }, cat);
+  resolveWoundsHeal(c, 3, -1, false, aucunDe, 0, { test: 'guerison', bandages: false, roll: 61 }, cat);
   basculerHorsDeCombat(c, null, () => { c.wounds.current--; }, cat);
   expect(c.soinRencontreUtilise).toBe(true);
   const sorti = { ...h, ...carryOverState(c, [], cat) };

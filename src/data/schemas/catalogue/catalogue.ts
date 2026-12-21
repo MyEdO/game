@@ -253,14 +253,19 @@ const enCatalogue = (documents: Readonly<Record<string, unknown>>, composition: 
 
 type Champs = Readonly<Record<string, unknown>>;
 
-/** `bibliotheque` augmentée de `livre` : chaque document du livre s'ajoute, à la suite, à la liste de même fichier, ou
- *  la pose si la bibliothèque n'en porte aucune. */
+/** Les documents de `livre`, chacun à la suite de la liste de même fichier de `bibliotheque`, seul si elle n'en porte
+ *  aucune. MyEdO/game#7131 */
+export function livreAugmente<L extends Livre>(bibliotheque: { readonly [F in keyof L]?: unknown }, livre: L): L {
+  const augmente: Livre = Object.fromEntries(Object.entries(livre).map(([fichier, ajout]) =>
+    [fichier, [...((bibliotheque[fichier as keyof L] as readonly unknown[] | undefined) ?? []), ...ajout]]));
+  return augmente as L;
+}
+
+/** `bibliotheque` augmentée de `livre` (`livreAugmente`). */
 export const avecLeLivre = (
   bibliotheque: Readonly<Record<string, unknown>>, livre: Livre | undefined,
 ): Readonly<Record<string, unknown>> =>
-  livre
-    ? { ...bibliotheque, ...Object.fromEntries(Object.entries(livre).map(([fichier, ajout]) => [fichier, [...((bibliotheque[fichier] as readonly unknown[] | undefined) ?? []), ...ajout]])) }
-    : bibliotheque;
+  livre ? { ...bibliotheque, ...livreAugmente(bibliotheque, livre) } : bibliotheque;
 
 /** Les modifications de `modifications`, par fichier puis par id d'entrée. */
 const modificationsParFichier = (modifications: ModificationsJugees | undefined): ReadonlyMap<string, ReadonlyMap<string, Champs>> =>
@@ -272,7 +277,8 @@ const modificationsParFichier = (modifications: ModificationsJugees | undefined)
 /**
  * Le CATALOGUE de `composition` sur `bibliotheque` (fichier → racine) : une valeur neuve, dont l'identité tient lieu de
  * version. Les entrées du livre de la composition s'ajoutent à la bibliothèque (`avecLeLivre`) ; chaque entrée à
- * variantes d'une liste de racine y est EFFECTIVE (`entreeEffective`) sous les règles et le cœur de la composition, puis chaque
+ * variantes d'une liste de racine, et un document de racine à variantes, y est EFFECTIF (`entreeEffective`) sous les règles
+ * et le cœur de la composition, puis chaque
  * entrée modifiée reçoit sa modification (`remplacerLesChamps`) et perd ses `variants` ; aucune entrée n'est retirée.
  * `bibliothequeDe` rend `bibliotheque`, sans le livre.
  */
@@ -300,7 +306,9 @@ export function composer(bibliotheque: Readonly<Record<string, unknown>>, compos
       const modifications = modificationsDu.get(fichier);
       return [
         fichier,
-        Array.isArray(racine) && (modifications || racine.some(aDesVariantes)) ? racine.map((e) => projeter(e, modifications)) : racine,
+        Array.isArray(racine)
+          ? (modifications || racine.some(aDesVariantes) ? racine.map((e) => projeter(e, modifications)) : racine)
+          : aDesVariantes(racine) ? projeter(racine, undefined) : racine,
       ];
     }),
   );

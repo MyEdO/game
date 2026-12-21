@@ -136,25 +136,29 @@ const doc = document(
       effacementsParEcheance: z.number().optional(),
       test: testFixeSchema.optional(),
       ops: executeesDe().optional(),
+      opsSurReussite: executeesDe().optional(),
       markLoser: z.boolean().optional(),
       /** NADJ 16 l.88 */
       stopCondition: idDe('etat').optional(),
       tours: z.number().optional(),
-    }).superRefine(({ test, ops }, ctx) => {
-      if (ops === undefined || test !== undefined) return;
-      ctx.addIssue({ code: 'custom', path: ['ops'], message: 'Les opérations d’échec exigent un Test à échéance.' });
+    }).superRefine(({ test, ops, opsSurReussite }, ctx) => {
+      if (test !== undefined) return;
+      if (ops !== undefined) ctx.addIssue({ code: 'custom', path: ['ops'], message: 'Les opérations d’échec exigent un Test à échéance.' });
+      if (opsSurReussite !== undefined) ctx.addIssue({ code: 'custom', path: ['opsSurReussite'], message: 'Les opérations de réussite exigent un Test à échéance.' });
     }), {
       second: { label: 'Second Test' },
       echecsParEcheance: { label: 'Fréquence d’échec' },
       effacementsParEcheance: { label: 'Fréquence d’effacement' },
       test: { label: 'Test à échéance' },
       ops: { label: 'Opérations en cas d’échec' },
+      opsSurReussite: { label: 'Opérations en cas de réussite' },
       markLoser: { label: 'Marquer le perdant' },
       stopCondition: { label: 'Condition d’arrêt' },
       tours: { label: 'Tours' },
     }).optional(),
     /** SANCTION DU LANCEUR QUI MANQUE (famille 10 du socle) — Torchon l.111 : le Test que le raté
-     *  impose, ce que son échec coûte au camp (`points`) et applique au lanceur (`ops`), et le prix
+     *  impose, ce que son échec coûte au camp (`points`) et applique au lanceur (`ops`), ce que sa réussite lui applique
+     *  (`opsSurReussite`), et le prix
      *  du balayage final des trop sobres (`sobrietyPoints`). Consommée par
      *  `SequenceParams.throwerPenalty` (`src/noyau/sequenceCore.ts`). */
     throwerPenalty: nommerChamps(porteurDeTestFixe(z.strictObject({
@@ -162,27 +166,15 @@ const doc = document(
       label: z.string().optional(),
       points: z.number().optional(),
       ops: executeesDe().optional(),
+      opsSurReussite: executeesDe().optional(),
       sobrietyPoints: z.number().optional(),
-      /** RÉCIT de la sanction (gabarits `{who}`/`{points}`/`{s}`/`{mien}`… interpolés par le socle) —
-       *  sans eux, un second jeu à lanceurs raconterait la pinte du premier. */
-      lines: nommerChamps(z.strictObject({
-        manque: z.string().optional(),
-        reussite: z.string().optional(),
-        echec: z.string().optional(),
-        balayage: z.string().optional(),
-      }), {
-        manque: { label: 'Manque' },
-        reussite: { label: 'Réussite' },
-        echec: { label: 'Échec' },
-        balayage: { label: 'Balayage' },
-      }).optional(),
     }), 'difficulty'), {
       test: { label: 'Test' },
       label: { label: 'Libellé' },
       points: { label: 'Points' },
-      ops: { label: 'Opérations' },
+      ops: { label: 'Opérations en cas d’échec' },
+      opsSurReussite: { label: 'Opérations en cas de réussite' },
       sobrietyPoints: { label: 'Points de sobriété' },
-      lines: { label: 'Lignes' },
     }).optional(),
     /** Unité de ce que le jeu compte, au pluriel (affichage : « quilles », « points »…). */
     scoreUnit: z.string().optional(),

@@ -28,10 +28,9 @@ import { orDeLaPartie } from './bourseFlow';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { ouvrirLeLancement, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
-import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../hote/geste';
+import { resoudreLeTour } from '../bancDeLExpedition.testkit';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { draineCascade } from './cascade.testkit';
 import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, jeu, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { GameOp } from '../engine/ops';
@@ -40,6 +39,7 @@ import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
 import { lireSave, snapshotSave } from './persistance/save';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
+import { entreeDePiste } from '../engine/journal';
 import type { IdDeCompagnie } from './designations';
 import type { Objective } from './etat';
 import type { WorldMap } from './worldMap';
@@ -58,14 +58,14 @@ const BOURSE = 100;
 /** Ce que paie un contrat au solde atteint : `MONTANT`, payé par la compagnie de la guilde au lieu du porteur. */
 const PAIE = { poseur: { faction: { id: GUILDE } }, montantAuSolde: { brass: MONTANT } };
 /** L'objectif `livraison` du contrat, atteint au drapeau `livre`. */
-const LIVRAISON: Flow = { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', desc: 'Livrer', quand: { kind: 'flag', expr: 'livre' }, ...PAIE } };
+const LIVRAISON: Flow = { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', titre: 'Livrer', desc: 'Livrer', quand: { kind: 'flag', expr: 'livre' }, ...PAIE } };
 /** Le contrat ouvert : pose le drapeau `pris` et l'objectif `livraison`. */
 const CONTRAT: OffreDEtablissement = {
   id: 'contrat', label: 'Le contrat',
   flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'pris', value: true } }, LIVRAISON] },
 };
 /** L'objectif `livraison` payé `MONTANT` sans poseur, posé quelle que soit l'issue du Test qui le précède. */
-const LIVRAISON_SANS_POSEUR: Flow = { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', desc: 'Livrer', quand: { kind: 'flag', expr: 'livre' }, montantAuSolde: { brass: MONTANT } } };
+const LIVRAISON_SANS_POSEUR: Flow = { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', titre: 'Livrer', desc: 'Livrer', quand: { kind: 'flag', expr: 'livre' }, montantAuSolde: { brass: MONTANT } } };
 /** Le contrat dont le Flow joue un Test, jet différé, avant de poser son objectif. */
 const DIFFERE: OffreDEtablissement = {
   id: 'differe', label: 'Le contrat éprouvé',
@@ -74,21 +74,29 @@ const DIFFERE: OffreDEtablissement = {
 /** Le contrat exclusif : l'objectif `escorte`, à une heure d'échéance. */
 const EXCLUSIF: OffreDEtablissement = {
   id: 'exclusif', label: 'Le contrat exclusif', exclusif: true,
-  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'escorte', desc: 'Escorter', afterMinutes: 60, quand: { kind: 'flag', expr: 'escorte' }, ...PAIE } },
+  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'escorte', titre: 'Escorter', desc: 'Escorter', afterMinutes: 60, quand: { kind: 'flag', expr: 'escorte' }, ...PAIE } },
 };
 /** L'offre qui remplit le contrat : pose le drapeau `livre`. */
 const LIVRER: OffreDEtablissement = { id: 'livrer', label: 'Livrer', flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'livre', value: true } } };
 /** Le contrat ouvert au drapeau `besoin` : l'objectif `chasse`. */
 const BESOIN: OffreDEtablissement = {
   id: 'besoin', label: 'Le besoin', when: { kind: 'flag', expr: 'besoin' }, refus: { texte: 'Pas encore de besoin.' },
-  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'chasse', desc: 'Chasser', quand: { kind: 'flag', expr: 'chasse' }, ...PAIE } },
+  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'chasse', titre: 'Chasser', desc: 'Chasser', quand: { kind: 'flag', expr: 'chasse' }, ...PAIE } },
+};
+
+/** Le contrat `prime` : atteint au drapeau `livre`, échu en une heure ; son solde joue `auSolde`, qui pose le drapeau
+ *  `recompense` chez son porteur. MyEdO/game#7093 */
+const PRIME: OffreDEtablissement = {
+  id: 'prime', label: 'La prime',
+  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'prime', titre: 'Primer', desc: 'Primer', afterMinutes: 60, quand: { kind: 'flag', expr: 'livre' },
+    auSolde: { kind: 'effet', effet: { type: 'setFlag', flag: 'recompense', value: true } } } },
 };
 
 const CARTE: WorldMap = {
   id: 'carte', label: 'Carte', routes: [],
   places: [{
     id: BOURG, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'scene-bourg' },
-    services: [{ id: BUREAU, kind: { id: idDeFixtureSousCatalogue('serviceDeLieu', SORTE, undefined, CATALOGUE) }, label: 'Bureau', offres: [CONTRAT, DIFFERE, EXCLUSIF, LIVRER, BESOIN] }],
+    services: [{ id: BUREAU, kind: { id: idDeFixtureSousCatalogue('serviceDeLieu', SORTE, undefined, CATALOGUE) }, label: 'Bureau', offres: [CONTRAT, DIFFERE, EXCLUSIF, LIVRER, BESOIN, PRIME] }],
   }, { id: HAMEAU, label: 'Hameau', pos: { x: 10, y: 0 }, scene: { id: 'scene-bourg' } }],
 };
 
@@ -216,6 +224,41 @@ describe('le paiement au solde', () => {
   });
 });
 
+describe('le Flow `auSolde` d’un objectif (MyEdO/game#7093)', () => {
+  /** Le drapeau `recompense` de la compagnie `compagnie`, de la partie sans elle. */
+  const recompense = (banc: Banc, compagnie?: IdDeCompagnie) =>
+    (compagnie ? compagnieParId(banc.getState(), compagnie)?.flags : banc.getState().flags)?.recompense ?? false;
+
+  it('atteint par une compagnie : joué une fois, au contexte de son porteur, la partie intacte', () => {
+    const { banc, bande } = ouvrir();
+    prendre(banc, 'prime', bande);
+    prendre(banc, 'livrer', bande);
+    relire(banc);
+    expect(archive(banc)).toEqual([[bande, 'prime', 'atteint']]);
+    expect([recompense(banc, bande), recompense(banc)]).toEqual([true, false]);
+    banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === bande ? { ...c, flags: { ...c.flags, recompense: false } } : c)) }));
+    relire(banc);
+    expect(recompense(banc, bande), 'archivé, il ne se rejoue pas').toBe(false);
+  });
+
+  it('atteint par la partie : joué au contexte du groupe', () => {
+    const { banc } = ouvrir();
+    prendre(banc, 'prime');
+    prendre(banc, 'livrer');
+    relire(banc);
+    expect(recompense(banc)).toBe(true);
+  });
+
+  it('échoué à son échéance : jamais joué', () => {
+    const { banc, bande } = ouvrir();
+    prendre(banc, 'prime', bande);
+    banc.getState().avancerLeTemps(120);
+    relire(banc);
+    expect(archive(banc)).toEqual([[bande, 'prime', 'echoue']]);
+    expect(recompense(banc, bande)).toBe(false);
+  });
+});
+
 describe('le poseur, une faction résolue au lieu du porteur', () => {
   it('la guilde ailleurs que la bande : l’offre réduite à son objectif se refuse, celle qui le précède d’un drapeau ne le pose pas', () => {
     const { banc, bande } = ouvrir();
@@ -308,12 +351,13 @@ describe('le solde se dit au journal', () => {
     expect(typeof lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-16T00:00:00Z')), null, CATALOGUE), 'la save garde ces faits').not.toBe('string');
   });
 
-  it('sans tour ouvert : la ligne du solde, accompli ou manqué', () => {
+  it('sans tour ouvert : la piste du solde, accompli ou manqué', () => {
     const { banc, bande, autre } = ouvrir();
     const entrees = solder(banc, bande, autre);
     relire(banc);
-    expect(entrees.flatMap((e) => (e.sorte === 'ligne' ? [e.texte] : []))).toEqual([
-      t('eff.objectifAccompli', { text: 'Livrer' }), t('eff.objectifEchoue', { text: 'Escorter' }),
+    expect(entrees.filter((e) => e.sorte === 'piste')).toEqual([
+      entreeDePiste({ genre: 'objectif', issue: 'accompli', objectif: { id: 'livraison', nom: 'Livrer' }, porteur: { id: bande, nom: 'Bande' } }),
+      entreeDePiste({ genre: 'objectif', issue: 'echoue', objectif: { id: 'escorte', nom: 'Escorter' }, porteur: { id: autre, nom: 'Autre' } }),
     ]);
     expect(banc.getState().faitsDuTour).toEqual([]);
   });
@@ -399,7 +443,7 @@ describe('le but `servir` d’une compagnie de l’IA (MyEdO/game#7018)', () => 
    *  `mission`, atteint à `pris`, que la guilde paie `MONTANT` (`PAIE`). */
   const MISSION: OffreDEtablissement = {
     id: 'mission', label: 'La mission', when: { kind: 'not', of: { kind: 'flag', expr: 'clos' } }, refus: { texte: 'Close.' },
-    flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'pris', value: true } }, { kind: 'effet', effet: { type: 'setObjective', id: 'mission', desc: 'Mission', quand: { kind: 'flag', expr: 'pris' }, ...PAIE } }] },
+    flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'pris', value: true } }, { kind: 'effet', effet: { type: 'setObjective', id: 'mission', titre: 'Mission', desc: 'Mission', quand: { kind: 'flag', expr: 'pris' }, ...PAIE } }] },
   };
   const carteDuTour: WorldMap = {
     id: 'carte', label: 'Carte',
@@ -413,11 +457,6 @@ describe('le but `servir` d’une compagnie de l’IA (MyEdO/game#7018)', () => 
     const scenes = [BOURG, HAMEAU, 'route'].map((l) => sceneDu(l));
     return ouvrirLeLancement({ ...ENTREES } as typeof ENTREES, { ...jeu(REGLAGE), profilsDeCompagnie: { servants: SERVANTS } } as JeuOuvert,
       () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
-  }
-  function resoudreLeTour(o: PartieAuGroupe): void {
-    const etat = o.partie.etat();
-    envoyerLIntention(o.partie, intentionDuGeste(etat, gesteDuVerbe(etat, { type: 'resoudreLeTour', args: [], siege: etat.net.mySeat }, SANS_PISTE)));
-    draineCascade(() => o.partie.etat());
   }
   const leFait = (o: PartieAuGroupe, genre: string) => o.partie.etat().faitsDuTour.filter(({ fait }) => fait.genre === genre).map(({ fait }) => fait);
 

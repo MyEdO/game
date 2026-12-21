@@ -23,8 +23,9 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const pions = (c: Combatant, id: string): number => c.conditions.find((x) => x.id === id)?.value ?? 0;
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { entreeDEtapeDuSort, entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
 import { drFixe } from '../engine/tests.testkit';
+import { nomDe } from '../engine/nom';
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 
@@ -67,8 +68,17 @@ function setBattle(combatants: Combatant[]): void {
 const cr = (sl: number, niRequired?: number): CastResult =>
   ({ cast: true, roll: 44, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false, ...(niRequired != null ? { niRequired } : {}) });
 
-/** Feed de combat concaténé — les lignes `cf.resistanceALaMagie*` du lancement. */
-const feed = (): string => banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n');
+/** La Résistance à la Magie du lancement au journal du combat : ses étapes et ses Sorts retombés sous leur NI. */
+const resistances = (): EntreeDuJournal[] => banc.getState().battle!.log.map((e) => e.entree)
+  .filter((e) => e.sorte === 'etapeDuSort' || (e.sorte === 'sansObjet' && 'motif' in e.raison && e.raison.motif === 'sortSousLeNi'));
+/** L'étape de Résistance à la Magie de l'orc (Résistance 2), puis le Sort `sort` retombé à DR 2 sous son NI 4. */
+const orcSousLeNi = (sort: string): EntreeDuJournal[] => {
+  const orc = banc.getState().battle!.combatants.find((c) => c.id === 'orc')!;
+  return [
+    entreeDEtapeDuSort({ etape: 'resistanceALaMagie', cible: { id: orc.id, nom: nomDe(orc) }, reduction: 2 }),
+    entreeDeSansObjet(nomDe(orc), { motif: 'sortSousLeNi', sort, dr: 2, ni: 4 }),
+  ];
+};
 
 /** Lance le Projectile par le VRAI chemin (`applyCast`) ; `ni` = NI requis figé au jet (gate par cible). */
 function castMissile(caster: Combatant, target: Combatant, sl: number, extraTargets: Combatant[] = [], ni?: number): void {
@@ -163,14 +173,13 @@ describe('#1007 sous-point NI (arbitrage utilisateur 2026-07-31) — DR réduit 
     applyCast(banc.getState, banc.setState, w, [t, ...extraTargets], stateSpell(), cr(sl, ni), false);
   };
 
-  it('chemin Projectile : DR 4 − 2 = 2 < NI 4 → aucune Blessure, et le feed porte les deux lignes', () => {
+  it('chemin Projectile : DR 4 − 2 = 2 < NI 4 → aucune Blessure, et le journal dit la Résistance puis le NI manqué', () => {
     const w = mk('heros', 'mage');
     const t = mk('ennemi', 'orc', { traits: RM_TRAIT });
     setBattle([w, t]);
     castMissile(w, t, 4, [], 4);
     expect(t.wounds.current).toBe(30);
-    expect(feed()).toMatch(/résiste à la magie \(−2 DR de Sort\)/);
-    expect(feed()).toMatch(/n’atteint plus le NI sur orc : DR 2 < NI 4/);
+    expect(resistances()).toEqual(orcSousLeNi('dard-test'));
   });
 
   it('DIFFÉRENTIEL Projectile : la MÊME cible sans NI requis encaisse ses 10 Blessures', () => {
@@ -185,7 +194,7 @@ describe('#1007 sous-point NI (arbitrage utilisateur 2026-07-31) — DR réduit 
     const resistant = mk('ennemi', 'orc', { traits: RM_TRAIT });
     castState(resistant, 4, 4);
     expect(pions(resistant, 'aveugle')).toBe(0);
-    expect(feed()).toMatch(/n’atteint plus le NI sur orc : DR 2 < NI 4/);
+    expect(resistances()).toEqual(orcSousLeNi('ombre-test'));
     const temoin = mk('ennemi', 'gobelin');
     castState(temoin, 4, 4);
     expect(pions(temoin, 'aveugle')).toBe(3); // DR 4 → 1 + 2 pions

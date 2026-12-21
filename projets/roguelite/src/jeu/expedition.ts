@@ -19,6 +19,7 @@ import {
   isConditionLocked,
   isOutOfAction,
   refusDeDetermination,
+  refusDit,
   gesteDeDetermination,
   gesteDeDormir,
   gesteDeLaisserPasserLeTemps,
@@ -196,7 +197,7 @@ export function utiliserUneProvision(e: PartieDuRoguelite, id: string, uid: stri
 }
 
 /** Pourquoi le héros `h` ne peut pas se relever, ou `null` s'il le peut (`refusDeDetermination`). LDB 17 l.61 */
-export const refusDeSeRelever = (h: Heros): string | null => refusDeDetermination(h.c, 'a-terre') ?? null;
+export const refusDeSeRelever = (h: Heros): string | null => refusDit(refusDeDetermination(h.c, 'a-terre') ?? null);
 
 /** Entre deux salles, le héros `id` dépense un point de Détermination pour retirer son À Terre
  *  (`depenserLaDetermination`), ou dit pourquoi il ne le peut pas (`refusDeSeRelever`). LDB 17 l.61 */

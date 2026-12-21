@@ -24,14 +24,15 @@ import { corruptionTarget } from '../noyau/corruptionFlow';
 import { isOutOfAction } from '../engine/conditions';
 import { campOf } from '../engine/relations';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById, objetTenu } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { BOURSE_TRAPPING_ID } from '../engine/bourse';
-import { ouvrirLeBanc } from '../noyau/banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { poserLeCombat } from '../noyau/combatOrParty.testkit';
 import { checkBattleOver } from '../noyau/combatFlow';
-import { texteRedige } from './journal.testkit';
-import { t } from '../i18n';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { entreeDeFait, faitDeConnaissance } from '../engine/faits';
+import type { EntreeDuJournal } from '../engine/journal';
 import { fromBrass, toBrass } from '../engine/money';
 import type { LootGear } from '../noyau/pendings';
 import { tableTotale } from '../lib/tableTotale';
@@ -189,7 +190,7 @@ describe('#5204 — le butin des vaincus', () => {
   });
 
   it('une ligne de don dit l’aura par le prédicat de l’objet porté (`porteUneAura`) : magie connue, non identifié', () => {
-    const don = (over: { magicKnown?: boolean; identified?: boolean }) => ({ type: 'giveTrapping', objet: { id: 'dague' }, ...over }) as const;
+    const don = (over: { magicKnown?: boolean; identified?: false }) => ({ type: 'giveTrapping', objet: { id: 'dague' }, ...over }) as const;
     const { gear } = gearFromEffects([don({}), don({ magicKnown: true }), don({ identified: false })], () => undefined, idsDeTest);
     expect(gear.map((g) => g.magic)).toEqual([false, true, true]);
   });
@@ -262,32 +263,39 @@ describe('#5204 — le Soutien d’un Test de scène : le camp en bataille, le g
 });
 
 describe('#5204 — la Détection d’artefact d’une ligne de butin des vaincus', () => {
-  /** La victoire d'un banc dont l'adversaire tombé porte `objet`, que le premier héros sait détecter. */
+  const source = { book: 'livre-de-base', page: 1 } as const;
+  const DAGUE = 'dague-6859';
+  /** La base du banc, que lisent l'arène et l'adversaire de `poserLeCombat`, et la dague de fixture que l'adversaire porte. */
+  const base = livreDe(catalogueDuBanc());
+  const catalogue = catalogueDeTest({ ...base, 'trappings.json': [...base['trappings.json'] ?? [], {
+    id: DAGUE, type: 'trappings', label: 'Dague (fixture)', accord: 'feminin', categorie: 'melee', subType: null,
+    availability: null, qualities: [], price: null, source, damage: { plusBF: true, flat: 2 } }] });
+  /** La victoire d'un banc dont l'adversaire tombé porte `objet`, que le premier héros sait détecter ; et ce détecteur. */
   function victoire(objet: ItemInstance) {
-    const banc = ouvrirLeBanc({ desFixes: true });
+    const banc = ouvrirLeBanc({ desFixes: true, catalogue });
     const { hero, ally, enemy } = poserLeCombat(banc.setState, { butinDesVaincus: true });
     const detecteur = { ...hero, talents: [{ talentId: 'detection-d-artefact', times: 1 }] } as Combatant;
     banc.setState({ party: [detecteur, ally], battle: { ...banc.getState().battle!, combatants: [detecteur, ally, { ...enemy, dead: true, items: [objet] }] } });
     expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
-    return banc;
+    return { banc, detecteur };
   }
-  /** La ligne que la Détection réussie (d100 5) de l'objet `uid` écrit au journal du banc, celui du combat tant qu'il est ouvert. */
-  function detecter(banc: ReturnType<typeof ouvrirLeBanc>, uid: string): string {
+  /** La dernière entrée que la Détection réussie (d100 5) de l'objet `uid` écrit au journal du banc, celui du combat tant qu'il est ouvert. */
+  function detecter(banc: ReturnType<typeof ouvrirLeBanc>, uid: string): EntreeDuJournal {
     banc.getState().evaluerLObjet(uid, 'detection');
     lesDesA(1, 5, () => banc.getState().jetLancer('cascade'));
     banc.getState().jetValider('cascade');
     const { battle, journal } = banc.getState();
-    return texteRedige((battle ? battle.log.map((e) => e.entree) : journal).slice(-1)[0]);
+    return (battle ? battle.log.map((e) => e.entree) : journal).slice(-1)[0];
   }
 
-  it('un objet à la magie connue : la ligne du vaincu dit la même aura que l’objet porté', () => {
-    const dague: ItemInstance = { ...itemFromTrappingById('dague', idsDeTest)!, magicKnown: true };
-    const banc = victoire(dague);
+  it('un objet à la magie connue : la ligne du vaincu dit le même savoir que l’objet porté, identifié et magique (LDB 10 l.336)', () => {
+    const dague: ItemInstance = { ...itemFromTrappingById(DAGUE, idsDeTest, undefined, undefined, catalogue)!, magicKnown: true };
+    const { banc, detecteur } = victoire(dague);
     const ligne = banc.getState().pendingVictory!.gear!.find((g) => g.transfert?.lot[0].uid === dague.uid)!;
     const surLaLigne = detecter(banc, ligne.uid);
-    const temoin = victoire(dague);
+    const { banc: temoin } = victoire(dague);
     temoin.setState({ pendingVictory: null, battle: null, party: temoin.getState().party.map((h, i) => (i === 0 ? { ...h, items: [...(h.items ?? []), dague] } : h)) });
-    expect(surLaLigne).toBe(detecter(temoin, dague.uid));
-    expect(surLaLigne).not.toBe(t('mf.detectionSansAura', { actor: 'Héros', item: dague.label }));
+    expect(surLaLigne).toEqual(detecter(temoin, dague.uid));
+    expect(surLaLigne).toEqual(entreeDeFait(detecteur, faitDeConnaissance(detecteur, objetTenu(dague), { issue: 'identifiee', valeur: 1, magie: true })));
   });
 });

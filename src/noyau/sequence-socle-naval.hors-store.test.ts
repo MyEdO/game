@@ -28,7 +28,6 @@ import { SEQUENCE_MAX_ROUNDS, type SequenceRound, type SequenceState, type Seque
 import { avecLesTables, sequenceDeFixture, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { TESTE_DE_TEST } from './cascade.testkit';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -138,8 +137,8 @@ beforeEach(() => { avecLesTables({ sequences: { ...tablesDuJeu().sequences, [NAV
     const dr = mancheClose.participants[0]?.result?.sl ?? 0;
     // ACCUMULATEUR PAR CAMP du socle (aucun compteur local) + FORMULE DE SCORE en donnée.
     const { cumuls } = sequenceCumulsDeLaManche(seq, {
-      navire: { success: dr >= 0, sl: Math.abs(dr) + 1 },
-      poursuivant: { success: true, sl: 1 },
+      navire: { success: dr >= 0, sl: Math.abs(dr) + 1, isDouble: false },
+      poursuivant: { success: true, sl: 1, isDouble: false },
     });
     const avance = sequenceScoreOf(seq.parametres.score?.navire, [cumuls.navire, cumuls.poursuivant]);
     const chargeUtile: SeaCrisisPayload = { ...seq.chargeUtile, metres: seq.chargeUtile.metres + avance };
@@ -192,12 +191,12 @@ describe('Structure d’orchestrateur — instanciable par une crise NAVALE (2 m
       chargeUtile: { crise: 'poursuite-navale', vessel: { hullWounds: 0 }, metres: 0, manches: [] },
     };
     const { cumuls, atteints } = sequenceCumulsDeLaManche(seq, {
-      navire: { success: true, sl: 3 },
-      poursuivant: { success: false, sl: -2 },
+      navire: { success: true, sl: 3, isDouble: false },
+      poursuivant: { success: false, sl: -2, isDouble: false },
     });
     expect(cumuls).toEqual({ navire: 5, poursuivant: 3 });
     expect(atteints, 'aucun camp n’a atteint la cible de 6').toEqual([]);
-    const { atteints: atteint } = sequenceCumulsDeLaManche({ ...seq, cumuls: { navire: 5 } }, { navire: { success: true, sl: 1 } });
+    const { atteints: atteint } = sequenceCumulsDeLaManche({ ...seq, cumuls: { navire: 5 } }, { navire: { success: true, sl: 1, isDouble: false } });
     expect(atteint).toEqual(['navire']);
   });
 
@@ -209,6 +208,6 @@ describe('Structure d’orchestrateur — instanciable par une crise NAVALE (2 m
     expect(manches).toBe(SEQUENCE_MAX_ROUNDS);
     // La borne se COMPTE en manches ouvertes par le socle ; elle se DIT en tours, parce que la
     // manche n'a pas le même prix partout (un lancer de dés autour d'une table en est une aussi).
-    expect(banc.getState().journal.some((l) => texteDe(l).includes('borne de 50 tours'))).toBe(true);
+    expect(banc.getState().journal.filter((l) => l.sorte === 'jalon')).toEqual([{ sorte: 'jalon', jalon: { flux: 'sequence', moment: 'borne', tours: 50 } }]);
   });
 });

@@ -19,9 +19,10 @@ import { isOutOfAction } from '../../engine/conditions';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { canDisengageWithLessAdvantage, couvreLeDesengagement, retreatAdvantageCost } from '../../engine/combatFeatures/dispatch';
 import { spendableAdvantage } from './advantagePool';
-import { canMove } from '../mount';
+import { refusDuMouvement } from '../mount';
 import { combatValue, defenseTestOf, defenseValue } from '../../engine/combat';
 import { refusActionDepensee, refusDeLaMontureEmportee, refusDuBinome, refusHorsDEtatDAgir, refusPriereImposee } from '../refusDuTour';
+import { refusDit } from '../codex/humanize';
 import { adversairesEngages, estEncerclee } from './surnombre';
 import { t } from '../../i18n';
 
@@ -111,7 +112,7 @@ export const acrobatiesMeilleures = (mover: Combatant, cat: Catalogue): boolean 
  *  (`estEncerclee`), CRB 035 l.49. `null` = ouverte, sinon la raison. */
 export function refusDEsquiveDeDesengagement({ active, battle, scene }: CtxDeFuite, cat: Catalogue): string | null {
   return (estEncerclee(scene, battle.combatants, active, cat) ? t('agate.encercle') : null)
-    ?? refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, cat) ?? refusPriereImposee(active);
+    ?? refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, cat) ?? refusDit(refusPriereImposee(active), cat);
 }
 
 /** LDB 15 l.61 ; LDB 16 l.125 ; ZI 13 l.193 ; VDM 09 l.354 */
@@ -119,7 +120,7 @@ export function peutFuir(ctx: CtxDeFuite): boolean {
   const { active, battle, scene } = ctx;
   return !active.activeEffects?.some((effect) => effect.fleeForbidden)
     && adversairesEngages(ctx).length > 0
-    && canMove(battle, active, sceneMetresPerTile(scene))
+    && !refusDuMouvement(battle, active, sceneMetresPerTile(scene))
     && !refusDuBinome(scene, battle, active)
     && !refusDeLaMontureEmportee(battle, active);
 }

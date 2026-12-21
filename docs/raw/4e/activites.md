@@ -215,6 +215,8 @@ Lancer **1d100** par Personnage. Certains événements n'affectent que le Person
 
 L'argent non sécurisé (voir *Opérations Bancaires*) disparaît avant la prochaine aventure. Les Revenus sont crédités **après** le gaspillage (LDB 23 l.191 : « vous est seulement remis une fois que vous avez disposé de l'argent de votre dernière aventure »).
 
+Implémenté sous la règle optionnelle maison `argent-a-gaspiller`, désactivée par défaut (LDB 21 l.108-110 ; arbitrage du 2026-12-18, verbatim au champ `maison`, MyEdO/game#7129) : sans elle, la clôture de l'interlude paie les intérêts d'Entreprise (ADE3 07 l.19), et chaque jour de son repos la compagnie de chaque héros paie le coût d'un jour de son Statut tenu (LDB 57 l.36), ou le héros passe à l'entretien ordinaire. Le travail au tour de campagne n'est pas un entre-deux : il n'y a ni gaspillage ni clôture.
+
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesargent-a-gaspiller)
 
 ---
@@ -452,7 +454,7 @@ Un seul objet Exotique par Activité *Passer commande*.
 
 Gagner de l'argent entre aventures selon le Statut. Le Personnage décrit brièvement son activité (chasse les primes, patrouille, touche une rente…).
 
-Les Revenus ne sont crédités **qu'après** le gaspillage (LDB 23 l.191). Certains événements du Tableau peuvent directement modifier les Revenus (+/−%).
+Les Revenus ne sont crédités **qu'après** le gaspillage (LDB 23 l.191), sous la règle `argent-a-gaspiller` ; sans elle, ils s'ajoutent à la bourse gardée. Certains événements du Tableau peuvent directement modifier les Revenus (+/−%).
 
 **Revenus par Statut** (LDB 08 l.110-122) :
 
@@ -664,6 +666,31 @@ Requiert accès à un lieu de repos (hospice, monastère, temple). Contexte : su
 - Échec → se sent mieux quand même ; peut **inverser** un Test de **Calme** pour résister aux effets du Trait lors de la prochaine aventure.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesnouvelle-activite-convalescence-ade-ii-annexe-i)
+
+---
+
+## Identifier un artefact magique — ADE II 04
+
+**Source :** ADE II 04 l.39-52.
+
+> « Pour identifier un artefact magique, un Personnage doit effectuer un Test de **Savoir (Magie) Intermédiaire (+0)** et consulter le tableau suivant. » — `ADE II 04 l.41`
+
+Table des résultats (`ADE II 04 l.43-52`) :
+
+| DR | Résultat | Conséquences | Réf |
+|---|---|---|---|
+| +6 ou plus | Succès Stupéfiant | « Le Personnage est capable d'identifier parfaitement l'objet et de découvrir toutes ses Particularités. » | `ADE II 04 l.45` |
+| +4 à +5 | Succès Impressionnant | « Le Personnage est capable d'identifier l'objet et sait s'il a des Particularités. Cependant, le MJ peut choisir de ne pas divulguer les détails d'une Particularité. » | `ADE II 04 l.46` |
+| +2 à +3 | Succès | « Le Personnage est capable d'identifier l'objet. Même s'il a conscience des Particularités visibles, il ne voit pas celles qui sont cachées. » | `ADE II 04 l.47` |
+| 0 à +1 | Succès Minime | « Le Personnage est capable d'identifier l'objet et découvre une Particularité cachée. » | `ADE II 04 l.48` |
+| 0 à -1 | Échec Minime | « Le Personnage est incapable d'identifier l'objet, mais a conscience de son échec. Il ne se trompe pas sur la nature de l'artefact. Il reconnaît les Particularités évidentes. » | `ADE II 04 l.49` |
+| -2 à -3 | Échec | « Le Personnage confond l'artefact avec un type d'objet similaire. Il reconnaît les Particularités évidentes. » | `ADE II 04 l.50` |
+| -4 à -5 | Échec Impressionnant | « Le Personnage confond l'artefact avec un type d'objet similaire. Il reconnaît les Particularités évidentes, mais soupçonne également que l'objet possède une Particularité qu'il n'a pas réellement. » | `ADE II 04 l.51` |
+| -6 ou moins | Échec Stupéfiant | « Le Personnage confond l'artefact avec un type d'objet similaire. Il a conscience des Particularités évidentes, mais soupçonne également que l'objet possède au moins deux Particularités qu'il n'a pas réellement. » | `ADE II 04 l.52` |
+
+**Voir aussi** : [Tester des objets magiques (ACE)](#tester-des-objets-magiques-ace), [Détection d'artefact](talents.md).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesidentifier-un-artefact-magique-ade-ii-04)
 
 ---
 

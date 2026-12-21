@@ -18,8 +18,8 @@ import {
 } from './modalArbiter';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { porteurDeLObjet } from './monde/carrier';
-import { porteurDeLaCreation, nomDuSiege, seatOwns, jetSurfaced, siegeDeLaCompagnie, siegeDuHeros, worldSeat } from './sieges';
-import { t } from '../i18n';
+import { nomDuSiege, seatOwns, jetSurfaced, siegeDeLaCompagnie, siegeDuHeros, tenuParUnHumain, worldSeat } from './sieges';
+import type { RaisonDuRefus } from '../engine/journal';
 import { compagnieTenante, premiereCompagnieTenante, sujetsDuTransfert } from './compagnies';
 import { targetingHolder } from './targetingHolder';
 import { CADENCE_DEFAULT, cadence } from '../engine/cadence';
@@ -215,8 +215,8 @@ export function ownsGroupDecision(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'com
 
 /** Le refus d'une décision de groupe que ce siège ne tient pas (`ownsGroupDecision`), nommant le siège du monde qui la
  *  tient (`worldSeat`) ; `null` s'il la tient. #4530 */
-export function refusDeDecisionDeGroupe(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>): string | null {
-  return ownsGroupDecision(s) ? null : t('groupe.refus.siege', { siege: nomDuSiege(s.net, worldSeat(s)) });
+export function refusDeDecisionDeGroupe(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>): RaisonDuRefus | null {
+  return ownsGroupDecision(s) ? null : { motif: 'siege', siege: nomDuSiege(s.net, worldSeat(s)) };
 }
 
 /** Surfaçage de la DÉFENSE (#989) — nom de domaine des sites d'attaque (`maybeOpenDefense`,
@@ -366,15 +366,16 @@ export function humanControlled(s: Jeu, c: Combatant): boolean {
  *    sans ces verbes) et personne — hôte compris — ne dépense ses ressources ;
  *  - PNJ neutre → jamais ;
  *  - étape MONDE (`WORLD_STEP_OWNER`) ou jet sans acteur → `seatOwns` (le siège du monde, `worldSeat`).
- *  - porteur sans fiche (brouillon de création, #6048) → la création en cours le porte (`porteurDeLaCreation`) et ce siège le possède (`seatOwns`).
- * Un `ownerId` qui ne désigne aucun combattant connu ni le porteur de la création → faux (jamais d'affordance sur un jet inconnu).
+ *  - porteur sans fiche (brouillon de création, #6048 ; compagnie d'une étape de monde, MyEdO/game#7138) → un siège le tient
+ *    (`tenuParUnHumain`) et ce siège le possède (`seatOwns`).
+ * Un `ownerId` qui ne désigne aucun combattant connu, aucune compagnie tenue ni le porteur de la création → faux (jamais d'affordance sur un jet inconnu).
  * Solo (`mode:'local'`) : un seul siège, il tient tout ce qu'un humain pilote.
  */
 export function seatInfluences(s: Jeu, seat: number, ownerId: string | undefined): boolean {
   if (ownerId == null || ownerId === WORLD_STEP_OWNER) return seatOwns(s, seat, WORLD_STEP_OWNER);
   const c = porteurParId(s, ownerId);
   const solo = s.net.mode === 'local';
-  if (!c) return porteurDeLaCreation(s, ownerId) && (solo || seatOwns(s, seat, ownerId));
+  if (!c) return tenuParUnHumain(s, ownerId) && (solo || seatOwns(s, seat, ownerId));
   if (c.kind === 'heros') return jetSurfaced(s, c) && (solo || seatOwns(s, seat, c.id));
   if (c.kind === 'ennemi') return s.net.gmSeat != null && (solo || s.net.gmSeat === seat);
   return false;
@@ -670,6 +671,7 @@ const ROUTE_DU_CHOIX: Route = {
 /** Les sujets de chaque verbe de la classe `monde`. MyEdO/game#5214 */
 const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   ouvrirLaCarte: null,
+  changerDeCadre: null,
   ouvrirLeLieu: null,
   prendreLOffre: (_s, args) => [idArg(args[2])],
   partirEnVoyage: null,

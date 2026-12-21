@@ -1,0 +1,64 @@
+/** Le pilote de la partie de Lustrie au clic : il joue les gestes que l'hôte présente (`fenetre.gestes`, choix dépliés,
+ *  et ceux des héros), puis le relais du cycle (`apres`). Partagé par les suites, la recette et l'équilibrage
+ *  (`.claude/rules/tests.md`). MyEdO/game#6497, #2853 */
+import { zonesDeLEcran } from '../../src/hote/ecran';
+import type { Bouton, Jeu } from '../../src/hote/elements';
+import { fenetreADessiner } from '../../src/hote/gestes';
+import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { projeter, PROJECTION_SANS_BORNE } from '../../src/hote/projection';
+import { fenetreDuJeu, type ResultatDeLAppel } from '../../src/noyau';
+import { apres, cycle } from './cycle';
+
+/** Les gestes au plus qu'une passe joue avant de déclarer la partie bloquée. */
+const BORNE = 180;
+
+export function pilote(o: PartieDeLHote) {
+  const etat = o.partie.etat;
+  function zones() {
+    const s = etat();
+    return zonesDeLEcran(s, projeter(s, 0, o.lignes, PROJECTION_SANS_BORNE), fenetreADessiner(s), null, null, []);
+  }
+  /** Joue `jeu`, puis le relais du cycle ; lève le premier refus. */
+  function agir(jeu: Jeu | ResultatDeLAppel) {
+    const avant = etat();
+    const coup = 'issue' in jeu ? jouerLeResultat(o, jeu, null) : jouerLeJeu(o, jeu, null);
+    const suite = apres(o, 'issue' in jeu ? undefined : jeu, avant);
+    const refus = coup.resultats.find((r) => r.refus)?.refus ?? suite.refus;
+    if (refus) throw new Error(refus);
+    return [...coup.journal, ...suite.journal];
+  }
+  /** Clique le geste en `focus`, sinon le premier non refusé, sinon le premier réglage ni refusé ni pressé, tant qu'une
+   *  fenêtre est ouverte et que `arret` est faux. */
+  function passer(arret = () => false) {
+    for (let i = 0; i < BORNE; i++) {
+      if (!fenetreADessiner(etat()) || arret()) return;
+      const z = zones();
+      const gestes = [...z['fenetre.gestes'].flatMap((e) => (e.type === 'choix' ? e.valeurs : [e])), ...z['groupe.heros'].flatMap((h) => h.elements)]
+        .filter((e): e is Bouton => e.type === 'bouton' && 'type' in e.jeu && !e.refus);
+      const reglage = z['fenetre.reglages'].flatMap((e) => e.type === 'choix' || e.type === 'liste' ? e.valeurs : [])
+        .find((x) => !x.refus && !x.presse);
+      const b = gestes.find((x) => x.focus) ?? gestes[0] ?? reglage;
+      if (!b) throw new Error('Aucun geste pour ' + fenetreDuJeu(etat())?.cle);
+      agir(b.jeu);
+    }
+    throw new Error('Limite de ' + BORNE + ' gestes atteinte dans ' + fenetreDuJeu(etat())?.cle);
+  }
+  /** Le jeu de la première commande du cycle ouverte dont l'id commence par `id` ou qui mène à `id`. */
+  function commande(id: string) {
+    const c = cycle(o).commandes.find((x) => !x.refus && (x.id.startsWith(id) || x.destination === id));
+    if (!c) throw new Error('Commande indisponible ' + id + ' · ' + (cycle(o).commandes.find((x) => x.id === id)?.refus ?? cycle(o).objectif));
+    return c.jouer();
+  }
+  function choisir(id: string) {
+    passer();
+    agir(commande(id));
+  }
+  /** Joue la valeur `valeur` d'un choix des réglages de la fenêtre. */
+  function decider(valeur: unknown) {
+    const b = zones()['fenetre.reglages'].flatMap((e) => e.type === 'choix' ? e.valeurs : [])
+      .find((x) => !x.refus && 'type' in x.jeu && x.jeu.args[2] === valeur);
+    if (!b) throw new Error('Décision indisponible ' + String(valeur));
+    agir(b.jeu);
+  }
+  return { zones, agir, passer, commande, choisir, decider };
+}

@@ -7,7 +7,7 @@
 > Rédigé pour #6165 ; chaque citation est recopiée de `Source/`. Le champ **Implémente** est un lien manuscrit vers
 > le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
 
-Cette fiche couvre le chapitre **ENCUMBRANCE** du CRB (`CRB 085 l.1-51`, folio 299). Le reste de l'aire (catalogue des Trappings, armes, armures, prix, disponibilité) reste à extraire dans cette fiche (#1825).
+Cette fiche couvre les chapitres **ENCUMBRANCE** (`CRB 085 l.1-51`, folio 299), **CRAFTSMANSHIP** (`CRB 084 l.1-51`, folios 298-299) et les règles d'**ARMOUR** (`CRB 087 l.11-56`, l.83-95, folio 306-307) du CRB. Elle couvre aussi les tables de prix des possessions (`CRB 088` à `CRB 099`) et les règles d'objet que le catalogue porte (#6981).
 
 Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en remet au GM ou au bon sens est marqué **[au MJ]** ; aucun arbitrage de ces renvois n'est consigné dans cette fiche.
 
@@ -21,6 +21,13 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [Overburdened — paliers de pénalité](#overburdened--paliers-de-pénalité)
 - [Encumbrance and Attributes — retrait des pénalités](#encumbrance-and-attributes--retrait-des-pénalités)
 - [Encumbrance and Travel Fatigue — Fatigued de voyage et long repos](#encumbrance-and-travel-fatigue--fatigued-de-voyage-et-long-repos)
+- [CRAFTSMANSHIP — Item Qualities et Item Flaws](#craftsmanship--item-qualities-et-item-flaws)
+- [ARMOUR — pénalités de port](#armour--pénalités-de-port)
+- [Armour Qualities et Armour Flaws](#armour-qualities-et-armour-flaws)
+- [QUICK ARMOUR — trois bandes cumulées](#quick-armour--trois-bandes-cumulées)
+- [Armour and Size — Encumbrance et prix par cran de Taille](#armour-and-size--encumbrance-et-prix-par-cran-de-taille)
+- [TRAPPINGS — tables de prix des possessions](#trappings--tables-de-prix-des-possessions)
+- [Reading Lens, prothèses et objets magiques — règles d'objet](#reading-lens-prothèses-et-objets-magiques--règles-dobjet)
 
 ---
 
@@ -106,6 +113,11 @@ Silence RAW : le chapitre ne définit pas « Travel Fatigue » hors de son titre
 
 - [Encumbrance and Attributes — retrait des pénalités](#encumbrance-and-attributes--retrait-des-pénalités)
 - [Encumbrance and Travel Fatigue — Fatigued de voyage et long repos](#encumbrance-and-travel-fatigue--fatigued-de-voyage-et-long-repos)
+- [CRAFTSMANSHIP — Item Qualities et Item Flaws](#craftsmanship--item-qualities-et-item-flaws)
+- [ARMOUR — pénalités de port](#armour--pénalités-de-port)
+- [Armour Qualities et Armour Flaws](#armour-qualities-et-armour-flaws)
+- [QUICK ARMOUR — trois bandes cumulées](#quick-armour--trois-bandes-cumulées)
+- [Armour and Size — Encumbrance et prix par cran de Taille](#armour-and-size--encumbrance-et-prix-par-cran-de-taille)
 - aire [`tests`](tests.md) — Advantage et Disadvantage
 
 **Implémente :** [État calculé](../implemente.generated.md#5eequipementoverburdened-paliers-de-penalite)
@@ -142,3 +154,127 @@ Le chapitre des Conditions fait cesser les *Fatigued* « caused by being Overbur
 - aire [`etats`](etats.md) — *Fatigued*, `CRB 042 l.91-97`
 
 **Implémente :** [État calculé](../implemente.generated.md#5eequipementecart-raw-fatigued-d-encumbrance-long-repos-contre-fin-de-la-circonstance)
+
+---
+
+## CRAFTSMANSHIP — Item Qualities et Item Flaws
+
+Chaque Item Quality double le prix listé et baisse la Disponibilité d'un cran (`CRB 084 l.9`) ; chaque Item Flaw divise le prix par deux et l'améliore d'un cran, sauf pour un objet Exotic (`CRB 084 l.31-33`).
+
+| Qualité ou Défaut | Effet | Réf |
+|---|---|---|
+| *Durable* | encaisse +*Durable* Damage points avant toute pénalité ; jet de sauvegarde 9+ sur 1d10 contre la casse instantanée, amélioré de 1 par prise | `CRB 084 l.13` |
+| *Fine* | signe de statut, cumulable | `CRB 084 l.19` |
+| *Lightweight* | −1 Encumbrance | `CRB 084 l.23` |
+| *Practical* | +1 SL à un Test raté avec l'objet ; pénalités de port d'une armure réduites d'un niveau | `CRB 084 l.27` |
+| *Bulky* | +1 Encumbrance ; vêtement ou armure Bulky : Enc 1 même porté | `CRB 084 l.39` |
+| *Shoddy* | casse sur un Test raté à double ; armure : casse sur tout Critical Hit à la Localisation qu'elle protège | `CRB 084 l.43` |
+| *Ugly* | les Tests de Fellowship associés peuvent subir −1 SL | `CRB 084 l.47` |
+| *Unreliable* | −1 SL à un Test raté avec l'objet ; pénalités de port d'une armure doublées | `CRB 084 l.51` |
+
+> « Expertly crafted with utility in mind. A failed Test using this item receives +1 SL. If the item is a piece of armour, any penalties for wearing it are reduced by one level (for example from −3 SL to −2 SL). » — `CRB 084 l.27`
+
+> « An awkward design crafted clumsily. Increase Encumbrance by +1 (small trinkets cannot normally have this flaw). *Bulky* clothing and armour are Enc 1 even when worn. » — `CRB 084 l.39`
+
+> « Crafted without any aesthetic awareness whatsoever, *Ugly* items attract negative attention, and related Fellowship Tests might even suffer a –1 SL penalty. » — `CRB 084 l.47`
+
+> « Crafted without attention to functionality, a failed Test using this item receives –1 SL. Further, penalties for wearing *Unreliable* armour are doubled. » — `CRB 084 l.51`
+
+**[au MJ]** *Ugly* : « might even suffer » laisse la pénalité au MJ.
+
+**Implémente :** [État calculé](../implemente.generated.md#5eequipementcraftsmanship-item-qualities-et-item-flaws)
+
+---
+
+## ARMOUR — pénalités de port
+
+La colonne **Penalty** dit la pénalité propre à une pièce portée, en plus de celles de l'Encumbrance ; une pénalité peut aussi naître du seul port d'un type d'armure (`CRB 087 l.15`). Au tableau, seul le Helm en porte une, −2 SL en Perception (`CRB 087 l.79`) ; le port de Chainmail ou de Plate donne −1 SL aux Tests de Stealth par type porté (`CRB 087 l.85`) ; le cuir se porte sans pénalité sous toute autre armure (`CRB 087 l.83`).
+
+> « **Penalty:** Any penalty for wearing that specific piece of Armour in addition to those opposed by Encumbrance (page 299). **Note:** Some armour brings a penalty if you wear any of it, such as wearing any chain brings a penalty of –1 SL to Stealth Tests. » — `CRB 087 l.15`
+
+> « Wearing any Chainmail or Plate confers a penalty of –1 SL to Stealth Tests each. » — `CRB 087 l.85`
+
+Lecture consignée à #6986 : le mot *each* compte une fois chaque type porté (Chainmail, Plate), comme l’exemple de la note de `CRB 087 l.15` ; deux pièces de mailles ne donnent que −1 SL.
+
+**Implémente :** [État calculé](../implemente.generated.md#5eequipementarmour-penalites-de-port)
+
+---
+
+## Armour Qualities et Armour Flaws
+
+| Qualité ou Défaut | Effet | Réf |
+|---|---|---|
+| *Flexible* | se porte sous une couche non *Flexible*, avec le bénéfice des deux | `CRB 087 l.26` |
+| *Impenetrable* | tout Critical Hit causé par un nombre impair pour toucher est ignoré | `CRB 087 l.30` |
+| *Partial* | une frappe dont le numéro de Localisation est **pair** ignore ses AP | `CRB 087 l.48` |
+| *Weakpoints* | une arme *Impale* qui inflige un Critical Hit ignore ses AP | `CRB 087 l.52` |
+
+> « The armour does not cover the entire Hit Location. If a strike's Hit Location number is even (see page 164), it ignores the *Partial* armour's AP. » — `CRB 087 l.48`
+
+La qualité *Shield* (`CRB 087 l.32-40`) relève de #6163.
+
+**Implémente :** [État calculé](../implemente.generated.md#5eequipementarmour-qualities-et-armour-flaws)
+
+---
+
+## QUICK ARMOUR — trois bandes cumulées
+
+Option du livre : trois bandes d'armure, Light, Medium et Heavy, chacune portée à toutes les Localisations, AP 1, 3 et 5 (`CRB 087 l.89-95`). La phrase de tête dit chaque bande comme la précédente augmentée : Medium ajoute la maille au cuir, Heavy la plate à la maille.
+
+> « For those who want fast, simple rules for armour, use the following. Armour is split into three bands: Light (equivalent to a suit of leather), Medium (with added mail), and Heavy (with added plate). » — `CRB 087 l.89`
+
+Les chiffres de la table le confirment, sommés depuis les pièces du tableau **ARMOUR** (`CRB 087 l.67-81`) avec la réduction de 1 du port (`CRB 085 l.30`) :
+
+| Bande | Pièces | Price | Enc when worn | AP | Penalty |
+|---|---|---|---|---|---|
+| Light (`l.93`) | Leather Coif, Jack, Leggings | 2 + 3 + 3 = **8 GC** | 0 + 0 + 0 = **0** | **1** | aucune |
+| Medium (`l.94`) | Light, Mail Chausses, Coat, Coif | 8 + 10 + 20 + 6 = **44 GC** | 0 + 2 + 2 + 0 = **4** | 1 + 2 = **3** | −1 SL Stealth, la maille (`l.85`) |
+| Heavy (`l.95`) | Medium, Bracers, Breastplate, Helm, Plate Leggings | 44 + 12 + 15 + 5 + 12 = **88 GC** | 4 + 1 + 2 + 1 + 2 = **10** | 3 + 2 = **5** | −2 SL Perception, le Helm (`l.79`) ; −2 SL Stealth, maille et plate (`l.85`) |
+
+Lecture consignée à #6986, révisable : au cœur 5e, une bande remplace les types de toutes les bandes plus légères, une seule bande se porte à la fois, et la fonte des possessions va à la bande qui couvre le plus des types portés. Au cœur 4e, chaque armure d'une pièce ne remplace que son type et se superpose aux autres ([fiche 4e](../4e/combat.md#option--armure-règles-rapides-ldb-63-l95-103)). Une bande garde la matière de chaque strate : Medium compte 1 PA de cuir et 2 de maille, Heavy 1 de cuir et 4 de métal, pour les armes et les Vents qui lisent la matière (`CRB 070 l.143`). La colonne *Enc when worn* imprime l'Encombrement porté ; l'Encombrement transporté d'une bande, que le livre n'imprime pas, se déduit de `CRB 085 l.30` : 1, 5 et 11, valeur maison de l'entrée.
+
+**Implémente :** [État calculé](../implemente.generated.md#5eequipementquick-armour-trois-bandes-cumulees)
+
+---
+
+## Armour and Size — Encumbrance et prix par cran de Taille
+
+Une pièce d'armure faite pour une créature plus grande que Size (Average) gagne +1 Encumbrance et double de prix par cran ; plus petite, −1 Encumbrance et prix divisé par deux par cran (`CRB 087 l.56`).
+
+> « Armour gets heavier and more expensive the larger the creature it is made for. For each step above Size (Average), a piece of armour gains +1 Encumbrance and doubles in price. Conversely, for each step below Size (Average), subtract –1 Encumbrance and halve the price. » — `CRB 087 l.56`
+
+**Implémente :** [État calculé](../implemente.generated.md#5eequipementarmour-and-size-encumbrance-et-prix-par-cran-de-taille)
+
+## TRAPPINGS — tables de prix des possessions
+
+Les chapitres de possessions du CRB (086 à 100) donnent chaque objet en une ligne de table : coût, Encumbrance, Disponibilité, et pour les contenants et véhicules la contenance (« Carries »). Sous le cœur 5e, chaque ligne fait foi pour l'objet du catalogue qui en est le pendant ; un objet du LDB sans ligne au CRB n'est pas offert (Clément, 2026-09-18, #1816 ; #6981). Tables lues : **PACKS AND CONTAINERS** (`CRB 088 l.9-23`), **CLOTHING AND ACCESSORIES** (`CRB 089 l.9-33`), **TOOLS AND KITS** (`CRB 091 l.31-73`), **BOOKS AND DOCUMENTS** (`CRB 092 l.9-23`), **TRADE TOOLS AND WORKSHOPS** (`CRB 093 l.9-12`), **ANIMALS AND VEHICLES** (`CRB 094 l.9-29`), **POISONS** (`CRB 096 l.9-20`), **PROSTHETICS** (`CRB 098 l.9-16`), **MAGICAL ITEMS** (`CRB 099 l.13-18`).
+
+Poisons : la table du CRB 096 donne le prix, et renvoie l'effet au chapitre des règles, table **SELECTION OF POISONS** (`CRB 031 l.85-98`) ; chaque poison du catalogue cite ses deux lignes, et son consommable en porte l'effet : un symptôme qu'il octroie sans maladie vit le temps de sa durée (op `grantSymptom` sans `disease`). La racine-vipère et la mystracine posent Stinking Drunk pour la durée de leur ligne (op `intoxicate` à `ivre`, `CRB 031 l.89`, `l.98`) : la rangée tirée de la table **STINKING DRUNK** (`CRB 028 l.216-224`) vit sous cet effet et part avec lui.
+
+> « The effects of poisons are provided in **Chapter 5: Rules** (see page 155). » — `CRB 096 l.22`
+
+> « Trappings can be packed into backpacks, sacks, and pouches, making them easier to carry. » — `CRB 088 l.5`
+
+Outils et ateliers : un outil de métier (« Trade Tools ») coûte 3 GC, Enc 1, Scarce ; un atelier 80 GC, Rare (`CRB 093 l.11-12`).
+
+> « Trade Tools are needed if you wish to take a Trade Test to make or fix something, and the examples below are a sample of the many options available. Workshops are needed for larger projects, such as creating new trappings. » — `CRB 093 l.5`
+
+Montures et véhicules : le prix des animaux de monte du CRB (`CRB 094 l.15-24`) remplace celui du LDB sous le cœur 5e.
+
+> « Animals are used at all levels of society in the Empire. See **Chapter 12: Bestiary** for sample animal profiles. Like **Packs and Containers** (see page 308), all vehicles have an entry for the number of Encumbrance Points they can carry (Carries). » — `CRB 094 l.5`
+
+**Implémente :** [État calculé](../implemente.generated.md#5eequipementtrappings-tables-de-prix-des-possessions)
+
+## Reading Lens, prothèses et objets magiques — règles d'objet
+
+Les bésicles (« Reading Lens ») donnent +2 SL aux Tests de déchiffrage et aux Tests de Perception de détails fins (`CRB 091 l.21`).
+
+> « Glass lenses with handles provide a +2 SL bonus to any tests made to decipher tiny or unintelligible writing. Perception Tests to search for fine details such as secret doors or compartments also receive a +2 SL bonus. » — `CRB 091 l.21`
+
+La fausse jambe s'entraîne pour 50 PX (dernier point de *Movement*) puis 100 PX (*Dodge*) (`CRB 098 l.22`) ; le crochet rachète la pénalité à deux mains en SL (`CRB 098 l.26`), dont le rachat attend la perte de main du régime CRB (#7293).
+
+Le bâton enchanté compte comme un Quarterstaff non *Magical* (`CRB 099 l.20`) ; les robes de sorcier donnent +1, +2 ou +3 SL aux Tests de Channelling (`CRB 099 l.22`).
+
+> « Robes provide a bonus that can be added to any Channelling Tests. Practical Robes confer a bonus of +1 SL, Standard Robes a bonus of +2 SL, and Elaborate Robes a bonus of +3 SL. » — `CRB 099 l.22`
+
+**Implémente :** [État calculé](../implemente.generated.md#5eequipementreading-lens-protheses-et-objets-magiques-regles-d-objet)

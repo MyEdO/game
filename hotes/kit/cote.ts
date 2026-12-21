@@ -1,12 +1,8 @@
-/** La côte, ses mouillages et la vue du comptoir. Dessins à l'encre dans le cadre du kit.
- *  Le lieu choisi et la position du groupe restent distincts. MyEdO/game#6502, #6503, #6508 */
+/** La vue du comptoir, dessinée à l'encre dans le cadre du kit. MyEdO/game#6503, #6508 */
 import type { DomaineEnVue, EtablissementEnVue } from '../../src/hote/domaines';
-import type { Projection } from '../../src/hote/projection';
 import { esc } from './kit';
 import { hasard } from './peinture';
 
-type Monde = NonNullable<Projection['monde']>;
-type Plan = { lieux: readonly Pick<Monde['lieux'][number], 'id' | 'nom' | 'x' | 'y' | 'ici'>[]; routes: readonly Monde['routes'][number][] };
 const repeter = (n: number, motif: (i: number) => string) => Array.from({ length: n }, (_, i) => motif(i)).join('');
 const pose = (x: number, y: number, k: number, dessin: string) => `<g transform="translate(${x} ${y}) scale(${k})">${dessin}</g>`;
 const lavis = (d: string, ton: string, trait = 'none', epaisseur = 1) =>
@@ -131,71 +127,3 @@ export function panoramaDeLaColonie(colonie: DomaineEnVue, selection?: string, o
   return `<div class="vue-cotiere" data-primitive="panoramaDeLaColonie"><div class="comptoir-dessine" style="--hauteur:${hauteur}">${fondDuComptoir}${batis.join('')}${quais.map((e, i) => batiment(e, 784, 278 + i * 163)).join('')}</div></div>`;
 }
 
-/** Le compas, les terres, la forêt et les récifs. La côte passe par les comptoirs visibles de la carte. */
-function atlas(ports: { x: number; y: number }[]): string {
-  const r = hasard(6502);
-  const cote = [...ports].sort((a, b) => a.y - b.y);
-  const pointe = (x: number, y: number) => ({ x, y });
-  const haut = pointe(cote[0]?.x ?? 700, 0);
-  const bas = pointe(cote[cote.length - 1]?.x ?? 700, 540);
-  const points = [haut, ...cote, bas];
-  const bord = (y: number) => {
-    const i = points.findIndex((p) => p.y > y);
-    const a = points[i - 1], b = points[i];
-    return i <= 0 ? bas.x : a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y);
-  };
-  const relief = repeter(91, (i) => {
-    const y = i * 6;
-    return `${i ? 'L' : 'M'}${Math.round(bord(y) + 6 + 13 * Math.sin(i / 2) + r() * 15)} ${y}`;
-  });
-  const mer = lavis('M0 0H960V540H0Z', '#90b2ad')
-    + repeter(80, () => trait(`M${Math.floor(522 + r() * 438)} ${Math.floor(r() * 540)}q6 -5 12 0t12 0t12 0`, '#608887', 1.4))
-    + trait(relief, '#bdd0b1', 18) + trait(relief, '#e8d8ae', 10)
-    + lavis(`${relief}H0V0Z`, '#c9bd7a', '#634629', 2);
-  const rivieres = 'M0 459Q57 492 136 440T322 406C373 434 403 299 519 371T730 395M110 439Q228 367 145 236T49 0M519 371Q503 362 493 321T408 215T199 0';
-  const bosquet = lavis('M-16 0Q-16 -15 -10 -10Q0 -32 10 -11Q21 -14 15 0Z', '#89934e', '#495629')
-    + trait('M-14 -3Q-7 -1 0 -12Q6 -4 15 -7M-7 0v5M6 -2v7', '#495629', 1.6);
-  const interieur = repeter(220, () => {
-    const x = Math.floor(r() * 740), y = Math.floor(r() * 540);
-    return x < bord(y) - 24 ? pose(x, y, .7, bosquet) : '';
-  }) + trait(rivieres, '#737d61', 5) + trait(rivieres, '#a4bca7', 3)
-    + repeter(9, (i) => pose(24 + (i % 3) * 28, i * 60, .85,
-      lavis('M-35 2L-10 -54L4 -28L13 -35L35 2', '#b19b6d', '#745537', 2)
-      + lavis('M-10 -53L-4 -5L-28 -2ZM13 -35L13 -11L3 -8Z', '#7b6944')));
-  const compas = `<circle r="37" fill="#e1c892" stroke="#674522" stroke-width="2"/><circle r="31" fill="none" stroke="#674522"/>`
-    + repeter(8, (i) => `<g transform="rotate(${i * 45}) scale(${i % 2 ? .59 : 1})">`
-      + lavis('M-8 -8L0 -49L8 -8L0 0Z', '#eedcae', encre) + lavis('M0 0V-49L8 -8Z', i ? '#36281a' : '#9b3024') + '</g>')
-    + `<text text-anchor="middle" y="-54" font-size="21" font-family="serif" fill="${encre}">N</text>`;
-  return mer + interieur + pose(884, 100, 1, compas) + pose(861, 382, .8, voilier());
-}
-
-const balises = {
-  port: 'M12 8V21M8 12H16M3 13Q3 19 12 21Q21 19 21 13M1 15L3 12L6 15M18 15L21 12L23 15M9 5A3 3 0 1 1 15 5A3 3 0 1 1 9 5',
-  colonie: 'M3 21V5H6V9H10V5H14V9H18V5H21V21H15V16Q12 11 9 16V21Z',
-  site: 'M2 21H22V16H19V12H16V8H15V4H9V8H8V12H5V16H2ZM10 20L11 9H13L14 20',
-};
-
-/** Seules les routes vues du groupe sont tracées. La carte ne déclenche jamais le voyage sur le premier clic. */
-export function carteDeLaCote(plan: Plan, domaines: readonly DomaineEnVue[], selection?: string): string {
-  const lieux = plan.lieux.map((l) => {
-    const d = domaines.find((e) => e.id === l.id);
-    const genre = d?.colonie ? 'colonie' : d?.port ? 'port' : 'site';
-    return { id: l.id, nom: l.nom, ici: l.ici, genre, x: Math.round(l.x * 880 + 40), y: Math.round(l.y * 474 + 33) } as const;
-  });
-  const itineraire = plan.routes.map((route) => {
-    const de = lieux.find((l) => l.id === route.de), vers = lieux.find((l) => l.id === route.vers);
-    if (!de || !vers) return '';
-    const actif = route.depuisIci && (de.id === selection || vers.id === selection);
-    const d = `M${de.x} ${de.y}L${vers.x} ${vers.y}`;
-    return `<g opacity="${route.depuisIci ? 1 : .58}">${trait(d, '#ecd393', actif ? 9 : 6)}<path d="${d}" stroke="${actif ? '#9c2a1a' : '#5c4324'}" stroke-width="${actif ? 4 : 2}" stroke-dasharray="7 4"/></g>`;
-  }).join('');
-  const escales = lieux.map((l, i) => {
-    const balise = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${balises[l.genre]}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>`;
-    return `<button type="button" data-lieu-cotier="${esc(l.id)}" data-genre="${l.genre}" ${position(l.x, l.y)}
-        aria-pressed="${selection === l.id}" ${l.ici ? 'aria-current="location"' : ''}>
-      <span class="jalon">${balise}<b aria-hidden="true">${i + 1}</b></span>
-      <span class="escale"><b aria-hidden="true">${i + 1} · </b>${esc(l.nom)}</span>
-    </button>`;
-  }).join('');
-  return `<div class="vue-cotiere" data-primitive="carteDeLaCote"><div class="cote-dessinee parchemin">${scene(atlas(lieux.filter((l) => l.genre !== 'site')) + itineraire)}${escales}</div></div>`;
-}

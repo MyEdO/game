@@ -66,8 +66,11 @@
 .scene-fixe:has(#identite) .ouvert.sans{align-items:center;justify-content:center;text-align:center;border-style:dashed;border-color:var(--trait-encre);background:none;box-shadow:none}
 .scene-fixe:has(#identite) .ouvert>.livre{flex:1;min-height:40px;padding-right:6px}
 .scene-fixe:has(#identite) .ouvert>.livre>.glose{display:block;margin-top:6px}
-.scene-fixe:has(#identite) .gestes-o{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.scene-fixe:has(#identite) .gestes-o .plaque:has(.prix),.scene-fixe:has(#identite) .gestes-o .plaque:is(:first-child,:has(.prix)+*):is(:last-child,:has(+.plaque .prix)){grid-column:1 / -1}
+/* les gestes de la chose ouverte : deux par rang, à parts égales ; celui qui porte un prix, ou que son libellé ne laisse
+   pas tenir à côté d'un autre, seul sur son rang */
+.scene-fixe:has(#identite) .gestes-o{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px}
+.scene-fixe:has(#identite) .gestes-o>.plaque{flex:1 1 calc(50% - 3px);min-width:max-content}
+.scene-fixe:has(#identite) .gestes-o>.plaque:has(.prix){flex-basis:100%}
 .scene-fixe:has(#identite) .gestes-o .bulle-refus{left:auto;right:0;transform:none}
 .scene-fixe:has(#identite) .gestes-o .bulle-refus::before{left:auto;right:60px}
 .scene-fixe:has(#identite) .cout{margin-left:auto;font-family:"Chiffres";font-size:11.5px;font-weight:600;color:var(--encre-2)}
@@ -103,3 +106,22 @@
 .scene-fixe:has(#identite) .sections>.onglets:has([data-onglet="partage"]){left:17px;right:17px;gap:4px}
 .scene-fixe:has(#identite) .sections>.onglets [data-onglet="partage"]{flex:1 1 0;min-width:0;height:32px}
 .scene-fixe:has(#identite) .sections>.onglets [data-onglet="partage"] :is(.plaque,.ruban){min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap;overflow:hidden}
+/* sur un écran étroit : l'identité en une colonne, le portrait et ses réserves côte à côte en tête ; la page puis le
+   volet de la chose ouverte dessous, dans le flux ; un terme composé, ce qui le compose sous son nom, au bout du rang ; le
+   geste qui achète un terme, au bout d'un second rang quand la ligne ne le tient pas ; les mesures d'une attaque à la
+   ligne, ses atouts aussi */
+@media (max-width:899px){
+  .scene-fixe:has(#identite) .identite-du-heros>.fond{display:grid;grid-template-columns:136px minmax(0,1fr);gap:8px 12px;align-items:start}
+  .scene-fixe:has(#identite) .identite-du-heros>.fond>.place:not([data-place$="/portrait"],[data-place$="/reserves"]){grid-column:1 / -1}
+  .scene-fixe:has(#identite) .identite-du-heros>.fond>.place:is([data-place$="/portrait"],[data-place$="/reserves"]){height:168px !important}
+  .scene-fixe:has(#identite) .identite-du-heros .en-reserve{grid-template-columns:repeat(2,66px)}
+  .scene-fixe:has(#identite) .feuillet{grid-template-columns:minmax(0,1fr);gap:14px 0}
+  .scene-fixe:has(#identite) .termes.termes .ligne-de-liste.ligne-de-liste{flex-wrap:wrap;row-gap:2px;height:auto;min-height:28px;padding-block:3px}
+  .scene-fixe:has(#identite) .termes .ligne-de-liste>.n{flex:1 0 auto;max-width:100%}
+  .scene-fixe:has(#identite) .termes .ligne-de-liste>.plaque{margin-left:auto}
+  .scene-fixe:has(#identite) .termes.composes .ligne-de-liste>.n{flex-basis:100%}
+  .scene-fixe:has(#identite) .termes.composes .ligne-de-liste>.n+*{margin-left:auto}
+  .scene-fixe:has(#identite) .attaques .mesures{flex-wrap:wrap;row-gap:4px}
+  .scene-fixe:has(#identite) .attaques .atouts{flex-wrap:wrap;height:auto}
+  .scene-fixe:has(#identite) .ouvert .sous-titre{white-space:normal}
+}

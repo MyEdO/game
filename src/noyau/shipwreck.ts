@@ -5,7 +5,7 @@ import { nomDuNavire } from './carriers';
 import { garanti } from '../lib/garanti';
 import { checkPartyWiped } from './partyWipe';
 import { arriverAuLieu } from './lieuFlow';
-import { lieuDuGroupe, placeById, visiblePlaces, type WorldMap, type MapPlace } from './worldMap';
+import { designeLeLieu, lieuDuGroupe, placeById, visiblePlaces, type WorldMap, type MapPlace } from './worldMap';
 import { condCtx } from './bourseFlow';
 import { testValue, type TestDesigne } from '../engine/skills';
 import { hasCondition, isOutOfAction } from '../engine/conditions';
@@ -27,7 +27,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import type { Applique } from '../engine/faits';
 
 /** Libellé du Test de survie : la Compétence vient de `skills.json` (jamais bakée), sa difficulté de
@@ -143,7 +143,7 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
     && EMBARK_CHILD_NATURES.has(p.nature) && aBord.has(p.ownerId));
   opening.push(...coulees.flatMap((p) => detruireLaPossession(get, set, p.uid, source)));
   set({ party, travelPlan: null, travelRecap: null, worldMapOpen: false });
-  get().ecrireAuJournal([ligneDeTexte(t('wreck.banner')), ...opening, ...noyades]);
+  get().ecrireAuJournal([entreeDeJalon({ flux: 'naufrage', moment: 'ouverture' }), ...opening, ...noyades]);
 
   const naufrage: NaufrageEnCours = { navire, inconscients, rivage: shore };
   if (!swimmerIds.length) { emitShipwreckLines(get, finishShipwreck(get, set, naufrage, [], diff)); return; }
@@ -214,13 +214,11 @@ function finishShipwreck(get: Get, set: Set, naufrage: NaufrageEnCours, nages: N
     if (nage) return [{ id: h.id, nom: nomDe(h), issue: nage.success ? 'nage' : 'noye', test: { roll: nage.roll, target: nage.target, sl: nage.sl, difficulty } }];
     return naufrage.inconscients.includes(h.id) ? [{ id: h.id, nom: nomDe(h), issue: 'inconscient' }] : [];
   });
-  const survivors = heros.filter((h) => h.issue === 'nage').map((h) => h.nom);
+  const rescapes = heros.filter((h) => h.issue === 'nage').map(({ id, nom }) => ({ id, nom }));
   const lines: EntreeDuJournal[] = [];
-  if (shore) lines.push(ligneDeTexte(survivors.length
-    ? t('wreck.survivors', { names: survivors.join(', '), place: shore.label })
-    : t('wreck.noSurvivor')));
+  if (shore) lines.push(entreeDeJalon({ flux: 'naufrage', moment: 'cloture', rescapes, rivage: designeLeLieu(get().worldMap, shore.id) }));
   // #686
-  if (survivors.length && shore) arriverAuLieu(get, set, shore);
+  if (rescapes.length && shore) arriverAuLieu(get, set, shore);
   get().remettreLeDocument({
     genre: 'naufrage', navire: naufrage.navire, heros,
     rivage: shore ? { id: shore.id, nom: shore.label } : null,

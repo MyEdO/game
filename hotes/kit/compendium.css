@@ -82,3 +82,29 @@
 #barre-du-compendium .fil [data-a]:hover,:where(#liste-du-compendium) .rail b[data-a]:hover,:where(#index-du-compendium) .ligne-d-index[data-jeu]:hover{color:var(--or-eclat)}
 :where(#liste-du-compendium) .tete-de-liste[data-a]:hover{box-shadow:0 0 0 1px var(--filet-or-vif)}
 :where(#fiche-du-compendium) .onglets-comptes b[data-a]:hover:not(.la){background:var(--voile)}
+/* sur un écran étroit : une colonne, la barre en tête sans son médaillon (la recherche puis le fil sous ses gestes),
+   l'Index ou la fiche, puis la liste, qui défile dans sa hauteur ; la tête, le corps et les renvois de la fiche l'un sous
+   l'autre, les renvois défilant dans la leur ; l'Index, ses familles puis ses catégories sur une colonne */
+@media (max-width:899px){
+  .scene-fixe:has(>#barre-du-compendium){display:flex;flex-direction:column;gap:12px;padding:8px 12px 24px}
+  .scene-fixe>:is(#barre-du-compendium,#liste-du-compendium,#fiche-du-compendium,#index-du-compendium){position:relative;margin:0}
+  #barre-du-compendium{flex-wrap:wrap;gap:6px 10px;padding:6px 8px}
+  #barre-du-compendium>.medaillon{display:none}
+  #barre-du-compendium>.croix{margin-left:auto}
+  #barre-du-compendium>.fond{order:1;flex:1 1 100%;width:auto}
+  #barre-du-compendium .fil{order:2;flex:1 1 100%}
+  #fiche-du-compendium{order:1}
+  .scene-fixe>#liste-du-compendium{order:2;height:70vh !important}
+  #fiche-du-compendium>.fond>:is(.tete,.filet){position:static}
+  #fiche-du-compendium>.fond>.tete{flex-wrap:wrap;row-gap:4px;white-space:normal}
+  #fiche-du-compendium>.fond>.filet{margin:10px 0}
+  :where(#fiche-du-compendium) .corps-de-fiche>:is(.gauche,.renvois){position:static;width:auto}
+  :where(#fiche-du-compendium) .renvois>.defile{max-height:60vh}
+  :where(#fiche-du-compendium) .renvois{margin-top:12px;padding:12px 0 0;border-left:0;border-top:1px solid rgba(60,40,20,.3)}
+  :where(#fiche-du-compendium) .corps-de-fiche .puce{white-space:normal}
+  :where(#index-du-compendium) .tete-d-index,#index-du-compendium :is(.familles,.categories){position:static;width:auto}
+  :where(#index-du-compendium) .tete-d-index{flex-wrap:wrap;gap:8px 18px}
+  :where(#index-du-compendium) .tete-d-index .champ{width:100%}
+  #index-du-compendium .familles{margin:12px 0}
+  #index-du-compendium .categories{columns:1}
+}

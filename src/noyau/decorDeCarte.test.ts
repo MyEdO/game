@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DESSINS_DES_MOTIFS, SEMIS_DES_MOTIFS } from '../data/schemas/motifs';
-import { DECOR_DU_PLAN_VIDE, decorDuPlan, semerLaZone, type ZoneSemee } from './decorDeCarte';
+import { DECOR_DU_PLAN_VIDE, decorDuPlan, semerLaZone, traceDansLaMer, type ZoneSemee } from './decorDeCarte';
+import type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 import { CADRE } from './worldMap';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -76,6 +77,42 @@ describe('le décor sur le plan (`decorDuPlan`)', () => {
     expect(decorDuPlan({ places: [], decor: { poses: [], zones: [FORET], traces: [] } }, CAT).poses).toEqual([...semerLaZone(FORET)].sort((a, b) => a.y - b.y || a.x - b.x));
   });
 
+  it('trace la palissade au bois sombre et le quai au bois clair, à la largeur par défaut d’un tracé ; peint le bâti de bois au bois sombre, le fond des champs et du récif, et y sème les variantes de leur motif', () => {
+    const triangle = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }];
+    const points = [{ x: 0, y: 0 }, { x: 100, y: 100 }];
+    const decor = decorDuPlan({
+      places: [],
+      decor: {
+        poses: [],
+        zones: [{ id: 'champs', motif: 'ville/champs', contour: triangle, graine: 1 }, { id: 'recif', motif: 'eau/recif', contour: triangle, graine: 1 }, { id: 'maisons', motif: 'ville/bati-de-bois', contour: triangle, graine: 1 }],
+        traces: [{ id: 'palissade', motif: 'ville/palissade', points }, { id: 'quai', motif: 'ville/quai', points }],
+      },
+    }, CAT);
+    expect(decor.fragments).toEqual([
+      SOL,
+      `<path d="M5 3.2Q0 0 5 0Q10 0 10 3.2Q10 6.4 5 3.2Z" ${SEMIS_DES_MOTIFS['ville/champs'].fond}/>`,
+      `<path d="M5 3.2Q0 0 5 0Q10 0 10 3.2Q10 6.4 5 3.2Z" ${SEMIS_DES_MOTIFS['eau/recif'].fond}/>`,
+      expect.stringMatching(/^<path d="M5 3\.2Q0 0 5 0Q10 0 10 3\.2Q10 6\.4 5 3\.2Z" fill="var\(--carte-bois-sombre\)"/),
+      expect.stringMatching(/^<path d="M0 0L100 64" fill="none" stroke="var\(--carte-bois-sombre\)" .*stroke-width="0\.5"\/>$/),
+      expect.stringMatching(/^<path d="M0 0L100 64" fill="none" stroke="var\(--carte-bois-clair\)" .*stroke-width="0\.5"\/>$/),
+    ]);
+    for (const motif of ['ville/champs', 'eau/recif'] as const) {
+      const poses = semerLaZone({ ...FORET, motif });
+      expect(poses.length, motif).toBeGreaterThan(10);
+      for (const p of poses) expect(p.symbole in DESSINS_DES_MOTIFS && p.symbole.startsWith(`${motif}/`), p.symbole).toBe(true);
+    }
+  });
+
+  it('sème une jungle : le fond de son motif sous des poses aux variantes dessinées de `vegetation/jungle`, d’un autre dessin que le feuillu', () => {
+    const decor = decorDuPlan({ places: [], decor: { poses: [], zones: [{ ...FORET, id: 'jungle', motif: 'vegetation/jungle' }], traces: [] } }, CAT);
+    expect(decor.fragments).toEqual([SOL, expect.stringContaining(` ${SEMIS_DES_MOTIFS['vegetation/jungle'].fond}/>`)]);
+    expect(decor.poses.length).toBeGreaterThan(10);
+    for (const p of decor.poses) expect(p.symbole in DESSINS_DES_MOTIFS && p.symbole.startsWith('vegetation/jungle/'), p.symbole).toBe(true);
+    const dessins = (motif: string) => Object.entries(DESSINS_DES_MOTIFS).filter(([cle]) => cle.startsWith(`${motif}/`)).map(([, svg]) => svg);
+    expect(dessins('vegetation/jungle')).toHaveLength(4);
+    expect(new Set([...dessins('vegetation/jungle'), ...dessins('vegetation/feuillu')]).size).toBe(8);
+  });
+
   it('range ses poses du haut vers le bas du plan, posées et semées ensemble', () => {
     const { poses } = decorDuPlan({ places: [], decor: { poses: [{ id: 'p', motif: 'relief/colline', pos: { x: 30, y: 40 } }], zones: [FORET], traces: [] } }, CAT);
     expect(poses.map((p) => p.y)).toEqual(poses.map((p) => p.y).sort((a, b) => a - b));
@@ -85,5 +122,29 @@ describe('le décor sur le plan (`decorDuPlan`)', () => {
   it('une carte sans décor a son sol seul ; un plan qui n’est pas une carte, ni sol ni rien', () => {
     expect(decorDuPlan({ places: [] }, CAT)).toEqual({ fragments: [SOL], poses: [] });
     expect(DECOR_DU_PLAN_VIDE).toEqual({ fragments: [], poses: [] });
+  });
+});
+
+describe('la route de mer tracée dans la mer (`traceDansLaMer`)', () => {
+  /** Une mer à la côte découpée autour d'une île de sapins, en unités du plan, et trois bouts dans cette mer, au cadre. */
+  const MER: DecorDeCarte = {
+    poses: [], traces: [],
+    zones: [
+      {
+        id: 'mer', motif: 'eau/mer', graine: 1, contour: [
+          { x: 87, y: 50 }, { x: 78, y: 64 }, { x: 78, y: 84 }, { x: 58, y: 84 }, { x: 43, y: 82 }, { x: 25, y: 81 }, { x: 22, y: 64 },
+          { x: 27, y: 50 }, { x: 17, y: 34 }, { x: 29, y: 24 }, { x: 40, y: 7 }, { x: 56, y: 24 }, { x: 74, y: 20 }, { x: 85, y: 33 },
+        ],
+      },
+      { id: 'ile', motif: 'vegetation/sapin', graine: 2, contour: [{ x: 67, y: 50 }, { x: 60, y: 58 }, { x: 51, y: 58 }, { x: 45, y: 50 }, { x: 52, y: 45 }, { x: 59, y: 43 }] },
+    ],
+  };
+  const [A, B, C] = [{ x: 29, y: 27 }, { x: 66, y: 33 }, { x: 90, y: 7 }];
+
+  it('ne dépend que de ses bouts et du décor, pas des tracés calculés avant lui (MyEdO/game#7300)', () => {
+    const frais = traceDansLaMer(structuredClone(MER), A, B);
+    const apres = structuredClone(MER);
+    traceDansLaMer(apres, B, C);
+    expect(traceDansLaMer(apres, A, B)).toEqual(frais);
   });
 });

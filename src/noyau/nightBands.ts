@@ -52,12 +52,14 @@ import type { StakeRef } from '../data';
 import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { type Applique } from '../engine/faits';
 
-/** Discriminant d'ENTRÉE DE RÈGLE d'une étape de nuit, lu dans son `meta` : la maladie et son symptôme
- *  (`maladie-test-quotidien`/`maladie-gangrene`/`maladie-persistance`/`contagion` sont des entrées DIFFÉRENTES), le volet
+/** Discriminant d'ENTRÉE DE RÈGLE d'une étape de nuit, lu dans son `meta` : la maladie (ou l'origine `source` d'un symptôme
+ *  octroyé) et son symptôme
+ *  (`maladie-test-quotidien`/`maladie-perte-localisee`/`maladie-persistance`/`maladie-fin-de-duree`/`contagion` sont des entrées DIFFÉRENTES), le volet
  *  froid/chaleur de l'Exposition (LDB 18 l.330 vs l.334) et sa VAGUE. */
 function bandEntry(step: CascadeStep): string {
   const m = step.meta ?? {};
-  return [m.diseaseName, m.symptomId, m.kind, m.wave].map((v) => (v === undefined ? '' : String(v))).join('|');
+  const origine = m.source && `${m.source.kind}:${m.source.id}`;
+  return [m.diseaseName ?? origine, m.symptomId, m.kind, m.wave].map((v) => (v === undefined ? '' : String(v))).join('|');
 }
 
 /** CLÉ de bande d'une étape de nuit : (`kind`, entrée de règle, JOUR). */
@@ -83,7 +85,7 @@ function bandable(step: CascadeStep): boolean {
  * échéant ensemble, ouvrent une bande de PLUS), la place réservée et le mint (`bandStep`, qui pose la
  * POSSESSION : plusieurs dormeurs → `groupOwner`, un seul → SON `actorId`) sont ceux du socle. Le
  * `meta` COMMUN (l'entrée de règle mise en jeu, que porte la clé d'enjeu de l'étape) remonte par
- * `bandCommonMeta` ; ce qui DIVERGE d'un héros à l'autre (Bonus d'Endurance de la Gangrène, siège
+ * `bandCommonMeta` ; ce qui DIVERGE d'un héros à l'autre (Bonus d'Endurance d'une `perteLocalisee`, siège
  * d'une Convalescence) reste sur la rangée.
  *
  * ENTRE et SORT en étapes MINTÉES (#1262 V2) : ce qu'elle regroupe repasse par `bandStep`, ce qu'elle
@@ -96,9 +98,8 @@ const grouperLesJetsDeNuit = makeBandFactory<BuiltCascadeStep>({
   rangee: bandRowOfStep,
   situation: (step, { rang }) => ({
     // L'id de bande porte les DEUX discriminants de sa clé, dans des ESPACES DE NOMS SÉPARÉS (#1277) :
-    //  - le JOUR (préfixé `j`), car deux insertions issues du MÊME `step.id` à des jours différents —
-    //    la gueule de bois de deux Dessoûlages, `dessoulage-hangover-<héros>` — viennent de DEUX appels
-    //    distincts à la fabrique, qui ne peut pas les dédoublonner entre eux ;
+    //  - le JOUR (préfixé `j`), car deux insertions issues du MÊME `step.id` à des jours différents
+    //    viennent de DEUX appels distincts à la fabrique, qui ne peut pas les dédoublonner entre eux ;
     //  - le RANG de dédoublement, car deux bandes séparées sous la MÊME clé (deux Convalescences du
     //    même héros) sortiraient sinon avec le même id.
     // Le préfixe est ce qui les sépare : sans lui, un rang `2` et un jour `2` se confondent (une étape

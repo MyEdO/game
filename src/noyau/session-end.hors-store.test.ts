@@ -14,6 +14,7 @@ import { libelleDeLaFermeture } from './libelles';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { resolveMax } from '../engine/talentEffects';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import type { AxeDuGroupe, AxeDuHerosDeLaSeance } from '../engine/modeleDeProgression';
 
@@ -108,7 +109,7 @@ describe('fin de séance par le modèle de chaque héros (CRB 017 l.23-25, l.70 
     const a = heros5e('soldat');
     banc.setState({ party: [a] });
     banc.getState().ecrireLHistorique(a.id, { ambitionShort: 'Survivre' });
-    expect(dernierTexte()).toBe(t('pf.historique.champFerme'));
+    expect(dernierTexte()).toBe(humanizeRefus({ motif: 'champFerme' }));
     expect(banc.getState().party[0].details?.ambitionShort).toBeUndefined();
     banc.getState().ecrireLHistorique(a.id, { ambitionLong: 'Régner' });
     expect(banc.getState().party[0].details?.ambitionLong).toBe('Régner');
@@ -182,7 +183,7 @@ describe('les cases de la fin de séance : celles du groupe sans héros, celles 
 
   it('pendant le récap de chapitre, la fin de séance se joue par lui : sa validation et sa sortie sont fermées et le disent', () => {
     seance();
-    banc.setState({ pendingChapterRecap: { titre: 'C', px: 0, chronique: [], tombes: [], lieux: [] } });
+    banc.setState({ pendingChapterRecap: { titre: 'C', px: 0, objectifs: [], tombes: [], lieux: [] } });
     banc.getState().fenetreValider('finDeSeance');
     expect(dernierTexte()).toBe(libelleDeLaFermeture('seanceDuChapitre'));
     banc.getState().fenetreFermer('finDeSeance');

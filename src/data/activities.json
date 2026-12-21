@@ -4006,7 +4006,7 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "la foule est retournée contre la cible — la mobilisation promise pour la prochaine aventure n'a aucune Scène pour la porter au moteur."
+        "effet": "la foule est retournée contre la cible."
       },
       {
         "genre": "echec",
@@ -5475,7 +5475,7 @@
       {
         "genre": "echec",
         "titre": "Échec Stupéfiant (−6)",
-        "effet": "les ennuis. Après coup, être vu par ses pairs coûte 1 de Standing pour la prochaine aventure. Ce que vous glanez suit « Argent à gaspiller » : ce qui reste en bourse à la fin de l'interlude est perdu, sauf ce qui part en Opérations bancaires (LDB 23 l.166)."
+        "effet": "les ennuis. Après coup, être vu par ses pairs coûte 1 de Standing pour la prochaine aventure. Sous la règle optionnelle « Argent à gaspiller », ce que vous glanez suit son sort : ce qui reste en bourse à la fin de l'interlude est perdu, sauf ce qui part en Opérations bancaires (LDB 23 l.15, l.166)."
       }
     ],
     "stakeForm": "descripteur"
@@ -7578,7 +7578,7 @@
       "page": 209,
       "note": "Lustria 85 l.27-33"
     },
-    "maison": "Lustria 85 l.27-33 — Une seule patrouille suit les voleurs d’or et de gemmes jusqu’à la frontière du territoire. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 85 l.27-33 — Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
     "tests": [
       {
         "skill": {
@@ -7626,7 +7626,7 @@
       "page": 209,
       "note": "Lustria 85 l.39"
     },
-    "maison": "Lustria 85 l.39 — Une unité de chasse suit le porteur du bloc dès la sortie du site. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 85 l.39 — La poursuite commence dès la sortie du site. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
     "tests": [
       {
         "skill": {
@@ -7670,7 +7670,7 @@
       "page": 209,
       "note": "Lustria 85 l.45"
     },
-    "maison": "Lustria 85 l.45 — La rareté de la couvée justifie la traque à la prochaine expédition. Un crâne ordinaire ne la justifie pas. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 85 l.45 — La couvée déclenche la traque à la prochaine expédition, un crâne ordinaire ne la déclenche pas. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
     "tests": [
       {
         "skill": {
@@ -7715,7 +7715,7 @@
       "page": 209,
       "note": "Lustria 85 l.51"
     },
-    "maison": "Lustria 85 l.51 — L’armée assiège la première colonie rejointe. Un héros organise la défense et couvre au besoin la retraite des colons. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 85 l.51 — L’assaut tombe sur la première colonie rejointe. Un héros organise la défense et couvre au besoin la retraite des colons. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
     "tests": [
       {
         "skill": {
@@ -7763,7 +7763,7 @@
       "page": 209,
       "note": "Lustria 85 l.51"
     },
-    "maison": "Lustria 85 l.51 — Les poursuivants traversent même les océans. Ils retrouvent la compagnie au prochain site, sans limite de distance. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 85 l.51 — Les poursuivants retrouvent la compagnie au prochain site, sans limite de distance. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
     "tests": [
       {
         "skill": {
@@ -7809,7 +7809,7 @@
       "page": 208,
       "note": "Lustria 84 l.46"
     },
-    "maison": "Lustria 84 l.46 — La compagnie se dissimule parmi les ruines avant que les éclaireurs appellent des renforts. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 84 l.46 — Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
     "tests": [
       {
         "skill": {
@@ -7889,7 +7889,7 @@
       "page": 208,
       "note": "Lustria 84 l.47"
     },
-    "maison": "Lustria 84 l.47 — La compagnie affronte le nid de Skavens sous la direction du héros. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 84 l.47 — La garnison est un nid de Skavens, que la compagnie affronte sous la direction du héros. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
     "tests": [
       {
         "skill": {
@@ -7929,7 +7929,7 @@
       "page": 208,
       "note": "Lustria 84 l.48"
     },
-    "maison": "Lustria 84 l.48 — Les Saurus acceptent une aide pour retrouver la plaque. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 84 l.48 — Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
     "tests": [
       {
         "skill": {
@@ -8009,7 +8009,7 @@
       "page": 208,
       "note": "Lustria 84 l.49"
     },
-    "maison": "Lustria 84 l.49 — Une meute a investi le site. Le héros l’éloigne pour permettre la fouille. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 84 l.49 — Le site est le repaire d’une meute, que le héros éloigne pour permettre la fouille. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
     "tests": [
       {
         "skill": {

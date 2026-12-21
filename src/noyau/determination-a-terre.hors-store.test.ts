@@ -17,10 +17,7 @@ import { actionGate } from './actionRegistry';
 import { finalizeBattle } from './combatFlow';
 import { hasCondition, raisonRefusDetermination, projeterLesEtats } from '../engine/conditions';
 import { findConditionById } from '../data/index';
-import { t } from '../i18n';
 import type { Combatant, ConditionInstance } from '../engine/types';
-import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { acteDeDeverrouillageSchema } from '../data/schemas/grammaire/valeurs';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -88,8 +85,7 @@ describe('Détermination — « Retirez un État » relève d’À Terre à 0 Bl
 
   it('verrou de Critique (`unlockBy`) : la dépense est REFUSÉE — point NON débité, aucun soin rendu', () => {
     const { H } = setup(0, 1, { unlockBy: 'medicalAid' });
-    expect(raisonRefusDetermination(vivant(H.id), 'a-terre'))
-      .toBe(t('cond.lockedByAct', { acte: libelleDeValeur(acteDeDeverrouillageSchema, 'medicalAid') }));
+    expect(raisonRefusDetermination(vivant(H.id), 'a-terre')).toEqual({ motif: 'verrouParActe', acte: 'medicalAid' });
     banc.getState().depenserLaDetermination(H.id, 'retirerUnEtat', 'a-terre');
     const apres = vivant(H.id);
     expect(hasCondition(apres, 'a-terre')).toBe(true);
@@ -103,7 +99,7 @@ describe('Détermination — « Retirez un État » relève d’À Terre à 0 Bl
     // « Chaque flèche ou balle non retirée vous empêche de guérir 1 de vos Blessures » (LDB 62 l.250) :
     // assez de munitions logées pour que le plafond de soin rende 0 — le verrou tient donc.
     projeterLesEtats(h, [...h.conditions, { id: 'munition-logee', value: h.wounds.max } as ConditionInstance]);
-    expect(raisonRefusDetermination(h, 'a-terre'), 'le soin est nul : le verrou doit refuser').toBe(findConditionById('a-terre')!.lockedReason);
+    expect(raisonRefusDetermination(h, 'a-terre'), 'le soin est nul : le verrou doit refuser').toEqual({ motif: 'verrouDeLEtat', etat: { id: 'a-terre' } });
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'a-terre');
     const apres = vivant(H.id);
     expect(hasCondition(apres, 'a-terre')).toBe(true);

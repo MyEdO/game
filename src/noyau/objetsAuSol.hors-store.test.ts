@@ -17,7 +17,8 @@ import { resolveCritique } from '../engine/critical';
 import { desDuTest } from '../engine/dice.testkit';
 import { applyCriticalToTarget } from './combatFlow';
 import { objetSourceDeLArme } from '../engine/weaponLoad';
-import { estUneVraieArme } from '../engine/items';
+import { estUneVraieArme, itemLabel } from '../engine/items';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -118,10 +119,11 @@ describe('poser un objet au sol et le ramasser', () => {
   it('se refuse sans sol, en combat, et pour une arme conjurée', () => {
     const { a, sac } = partie();
     const s = banc.getState();
-    expect(refusDePoser({ ...s, scene: null }, sac.uid)).toBe(t('pf.poserSansScene', { item: sac.label }));
-    expect(refusDePoser({ ...s, battle: s.battle ?? ({} as NonNullable<typeof s.battle>) }, sac.uid)).toBe(t('pf.inventoryLocked'));
+    const objet = dataLabel(itemLabel(sac, s.catalogue));
+    expect(refusDePoser({ ...s, scene: null }, sac.uid)).toEqual({ motif: 'poserSansScene', objet });
+    expect(refusDePoser({ ...s, battle: s.battle ?? ({} as NonNullable<typeof s.battle>) }, sac.uid)).toEqual({ motif: 'inventoryLocked' });
     const conjure = { ...a, items: a.items!.map((i) => (i.uid === sac.uid ? { ...i, conjured: true } : i)) };
-    expect(refusDePoser({ ...s, party: [conjure, ...s.party.slice(1)] }, sac.uid)).toBe(t('pf.poserConjure', { item: sac.label }));
+    expect(refusDePoser({ ...s, party: [conjure, ...s.party.slice(1)] }, sac.uid)).toEqual({ motif: 'poserConjure', objet });
   });
 
   it('l’objet posé survit à l’aller-retour de scène et à une sauvegarde rechargée', () => {

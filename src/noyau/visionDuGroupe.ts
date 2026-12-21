@@ -13,7 +13,7 @@ import { hash32AuMillieme } from '../lib/hash';
 import { isInanimate, isStructure, structureFaceCells } from '../engine/structures';
 import { enBase64 } from '../lib/base64';
 import { t } from '../i18n';
-import type { PlayerText } from '../i18n/playerText';
+import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import type { EtatDeJeu, Jeu } from './etat';
 import { combatGeomOfList } from './mount';
 import { inBattleId, porteurParId } from './monde/combatants';
@@ -129,15 +129,16 @@ export function coquesEnVue(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaissance,
 }
 
 /** Le nom du porteur que le groupe voit. */
-export function nomObserve(c: Combatant): PlayerText {
-  // eslint-disable-next-line murs/marques -- #4017 : minteur de PlayerText pour un combattant que le groupe voit.
-  return c.label as PlayerText;
+export function nomObserve(c: Combatant): NomDeDonnee {
+  // eslint-disable-next-line murs/marques -- #4017 #6853 : minteur de `NomDeDonnee` pour un combattant que le groupe voit.
+  return c.label as NomDeDonnee;
 }
 
 /** Le nom du porteur `id` tel que le groupe le connaît : son `label` s'il est en vue (`porteurEnVue`), sinon le nom
  *  neutre `vision.horsDeVue` ; `null` sans porteur. */
-export function nomEnVue(etat: Jeu, id: string): PlayerText | null {
-  if (!porteurEnVue(etat, id)) return t('vision.horsDeVue');
+export function nomEnVue(etat: Jeu, id: string): NomDeDonnee | null {
+  // eslint-disable-next-line murs/marques -- #4017 #6853 : minteur de `NomDeDonnee` — le nom neutre de qui est hors de vue.
+  if (!porteurEnVue(etat, id)) return t('vision.horsDeVue') as NomDeDonnee;
   const c = porteurParId(etat, id);
   return c ? nomObserve(c) : null;
 }

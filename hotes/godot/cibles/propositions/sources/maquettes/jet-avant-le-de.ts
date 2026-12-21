@@ -4,9 +4,22 @@
  * localisation qu'elle choisit pour son Critique (LDB 17 l.68), sur la cour (`../../combat.md`, sections
  * `jet-avant-le-de`).
  */
-import { apresLeDe, avantLeDe, boutonsDuJet, COMBATTANTS, DIT, regler, RESERVES, reservesDuJet, TOUR_D_ILYANWE, TOUR_DE_BERTA, type Reserves } from './dome.ts';
+import {
+  apresLeDe,
+  avantLeDe,
+  boutonsDuJet,
+  COMBATTANTS,
+  DIT,
+  regler,
+  RESERVES,
+  reservesDuJet,
+  TOUR_D_ILYANWE,
+  TOUR_DE_BERTA,
+  type ChromeDuCombat,
+  type Reserves,
+} from './dome.ts';
 import { entite, jet, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
-import type { Ecran, EtatDeLaFenetre } from './maquette.ts';
+import type { Ecran, EtatDeCombat } from './maquette.ts';
 import type { Bouton, Choix, Element, Jet } from '../../../../../../src/hote/elements.ts';
 
 const PARTIES = [['Tête', 'tete'], ['Corps', 'corps'], ['Bras droit', 'brasD'], ['Bras gauche', 'brasG'], ['Jambe droite', 'jambeD'], ['Jambe gauche', 'jambeG']] as const;
@@ -27,9 +40,9 @@ const parade = (parties: Partial<Jet> = {}): Jet => jet('defense', { qui: COMBAT
 const porte = (arme: string): Element[] => [ligne('arme', arme), ligne('cible', 'Cible : Orc')];
 
 /** L'état `nom`, son corps et ses réglages, ses gestes. */
-const attaque = (nom: string, combat: EtatDeLaFenetre['combat'], corps: Element[], reglages: Choix[], gestes: Bouton[]): EtatDeLaFenetre => ({
-  nom, gabarit: 'fenetreDeCombat', cour: { etat: nom }, combattants: COMBATTANTS, combat,
-  zones: zonesDeLaFenetre({ 'fenetre.titre': [ligne('titre', 'Attaque')], 'fenetre.corps': corps, 'fenetre.reglages': reglages, 'fenetre.gestes': gestes }),
+const attaque = (nom: string, combat: ChromeDuCombat, corps: Element[], reglages: Choix[], gestes: Bouton[]): EtatDeCombat<'fenetreDeCombat'> => ({
+  nom, gabarit: 'fenetreDeCombat', cour: { etat: nom }, combattants: COMBATTANTS, kit: 'fenetreDeCombat',
+  zones: zonesDeLaFenetre({ ...combat, 'fenetre.titre': [ligne('titre', 'Attaque')], 'fenetre.corps': corps, 'fenetre.reglages': reglages, 'fenetre.gestes': gestes }),
 });
 const AU_TOUR_DE_BERTA = TOUR_DE_BERTA([DIT.gobelin, DIT.orc, 'Berta attaque Orc.']);
 /** Berta règle son attaque sur l'Orc avant le dé : son Test, ce qu'elle porte et règle, ce qu'elle vise. */

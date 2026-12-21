@@ -278,8 +278,8 @@ export type RangeBandId = RangeeDe<'portee-d-une-arme'>;
 
 /** Atout/Défaut d'arme ou d'armure PORTÉ par un objet/arme au runtime. Forme STRUCTURÉE (id stable du
  *  registre + Indice éventuel) — miroir runtime de `QualityRef` de la donnée, sans l'aplatissement en
- *  chaîne « id value » re-parsée par regex. `value` = Indice (Solide N, Recharge N, Protectrice N) OU
- *  magnitude d'une pénalité de port (`en-discretion` −10). Affichage dérivé par `qualityRefLabel`. */
+ *  chaîne « id value » re-parsée par regex. `value` = Indice (Solide N, Recharge N, Protectrice N).
+ *  Affichage dérivé par `qualityRefLabel`. */
 export type QualityInstance = {
   /** id STABLE du registre de qualités (`QualityData.id` / `QualityRef.id`) — jamais un libellé FR. */
   id: string;
@@ -592,7 +592,7 @@ export interface CastPenalty {
  *  catégorie du Codex (table `CATEGORY_BY_SOURCE_KIND` ci-dessous). */
 export type EffectSourceKind =
   | 'sort' | 'priere' | 'talent' | 'trait' | 'objet' | 'qualite' | 'maladie' | 'symptome'
-  | 'mutation' | 'etat' | 'psychologie' | 'manoeuvre' | 'creature' | 'activite' | 'regle'
+  | 'mutation' | 'etat' | 'psychologie' | 'manoeuvre' | 'creature' | 'activite' | 'regle' | 'regleOptionnelle'
   | 'jeuDeTaverne' | 'action' | 'domaine'
   // Une RANGÉE tirée d'un tableau d'Incantation Imparfaite / de Colère des dieux (`LDB 46`, `LDB 40`) :
   // l'entité source des effets d'un contrecoup est la LIGNE, dont la fiche Codex vit dans la catégorie
@@ -608,7 +608,7 @@ export const CATEGORY_BY_SOURCE_KIND = {
   sort: 'spells', priere: 'spells', talent: 'talents', trait: 'traits', objet: 'trappings',
   qualite: 'qualities', maladie: 'maladies', symptome: 'symptoms', mutation: 'mutations',
   etat: 'etats', psychologie: 'psychologies', manoeuvre: 'maneuvers', creature: 'creatures',
-  activite: 'activities', regle: 'regles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains',
+  activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains',
   imparfaiteMineure: 'imparfaiteMineure', imparfaiteMajeure: 'imparfaiteMajeure', imparfaiteMineureVdm: 'imparfaiteMineureVdm', imparfaiteMajeureVdm: 'imparfaiteMajeureVdm',
   colereDesDieux: 'colereDesDieux',
 } as const satisfies Record<EffectSourceKind, string>;
@@ -855,6 +855,10 @@ export interface ActiveEffect {
    *  échéance ne passe pas par ici — il est structurel (`engine/ops.ts`, op `grantTalent`). Rendu à
    *  l'affichage par `talentConcrete`. */
   grantedTalent?: { talentId: string; spec?: string };
+  /** Instance de symptôme OCTROYÉE sans maladie par cet effet (op `grantSymptom` sans `disease`), lue tant que l'effet
+   *  dure par la porte des symptômes actifs `activeSymptoms`, comme `grantedTalent` par `effectiveTalents`. CRB 040 l.7 ;
+   *  CRB 031 l.92-94 */
+  grantedSymptom?: import('../data/schemas/defs/maladies').DiseaseSymptom;
   /** DURÉE d'un enchantement d'arme (op `augmentWeapon`) : l'enchant vit sur l'OBJET
    *  (`ItemInstance.enchants`, replié dans l'arme par `recomputeLoadout`) ; cet effet ne porte que sa
    *  durée + la réf de l'enchant à retirer à l'expiration (`dropExpiredGrantedWeapons`). Calqué sur
@@ -938,6 +942,12 @@ export interface ActiveEffect {
   /** « Vous êtes mon meilleur ami ! » (Ivresse 3-4, LDB 09 l.480) : ignore Préjugés et Animosités
    *  existants tant que l'effet dure. */
   ignoreAnimosity?: boolean;
+  /** L'effet d'ivresse (`effectId` `ivresse`, op `intoxicate`) : les Tests d'alcool ratés (`echecs`, LDB 09 l.475) et la
+   *  rangée du Tableau d'Ivresse tirée (`rangee`), dont les ops vivent sous la même échéance. CRB 028 l.212-214 */
+  ivre?: { echecs: number; rangee?: string };
+  /** Le tour du porteur n'admet qu'un Mouvement ou une Action (op `mouvementOuAction`), lu par `resolveActGates`.
+   *  LDB 09 l.481 ; CRB 028 l.222 */
+  mouvementOuAction?: true;
   /** Modificateur GLOBAL à TOUS les Tests du porteur (Malédiction de malchance : −10 ; bénédictions
    *  futures : +N) — STACKE par-dessus la pénalité d'État (≠ État, donc non soumis au non-cumul ni à
    *  `ignoreStatePenalties`). Lu par `combatTestPenalty`/`testStatePenalty` (engine/conditions). */
@@ -961,6 +971,9 @@ export interface ActiveEffect {
   /** RESTREINT `testMod` aux Tests de ce contexte (op `testMod.contexte`), lu par `effectGlobalTestLines` contre le contexte
    *  du Test (`EtatTestCtx.contexte`). LDB 09 l.126 */
   testModContexte?: ContexteDeTest;
+  /** RESTREINT un `testModContexte:'psych'` aux Tests contre ces Traits Psychologiques (op `testMod.psych`), lu par
+   *  `effectGlobalTestLines` et `drDesEffets`. CRB 028 l.220 */
+  testModPsych?: readonly string[];
   /** Modif. d'ATTRIBUT SECONDAIRE posé par l'op `attrMod` exécutée (Bonnet de fou « +4 Blessures »,
    *  LDB 71 l.20) — résolu numérique à l'application. `wounds` lu par `effectiveMaxWounds` ;
    *  `fortune`/`resolve` par `fortuneMax`/`resolveMax` (talentEffects). */
@@ -1267,11 +1280,9 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   niReserve?: number;
   /** Id de matière du domaine objet. */
   teinte?: string;
-  /** Objet NON identifié (objet magique/légendaire trouvé) : ses qualités sont MASQUÉES à l'affichage
-   *  (elles restent ACTIVES mécaniquement) tant qu'une Évaluation ne l'a pas révélé. Absent/true = identifié. */
-  identified?: boolean;
-  /** Aura magique DÉTECTÉE (Talent Détection d'artefact, LDB 10 l.336 : « vous sentez que
-   *  l'objet est magique ») — s'affiche « magique » même tant que ses règles restent non identifiées. */
+  /** Présent : l'objet n'est pas identifié ; absent : identifié. ADE II 04 l.43-52 ; LDB 59 l.41 ; #4880 */
+  identified?: false;
+  /** Aura connue du groupe. LDB 10 l.336 ; ACE 12 l.29-42 */
   magicKnown?: boolean;
   /** Les héros qui ont tenté la Détection d'artefact sur cet objet. LDB 10 l.336 */
   detectTriedBy?: string[];
@@ -1281,10 +1292,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** Jour de campagne (`dayIndex`) où l'objet a pris son sujet de lieu (`spec`) à sa naissance (`sujetALaNaissance`) :
    *  la date du savoir qu'il porte. EDOC 08 l.163 ; MyEdO/game#7023 */
   jourDuSujet?: number;
-  /** FAUSSES Particularités soupçonnées (ADE II 4 : échec Impressionnant/Stupéfiant de
-   *  l'identification — « soupçonne que l'objet possède une Particularité qu'il n'a pas
-   *  réellement »). Affichées « soupçonné : … » tant que l'objet n'est pas identifié ; purgées
-   *  par une vraie révélation. AUCUN effet mécanique. */
+  /** Ids des Particularités (`qualities.json`) que le groupe soupçonne à tort. ADE II 04 l.51-52 */
   suspectedQualities?: string[];
   /** Prothèse ENTRAÎNÉE par dépense de PX (LDB 73) : une Fausse jambe « réapprise » (200 PX, second palier
    *  après `prosthesisMoveTrained`) annule AUSSI l'Esquive (sa séquelle passe de `'movement'` à `'all'`),
@@ -1814,13 +1822,17 @@ export interface Combatant {
   /** Soif (LDB 18 l.340) : jours sans eau, Tests tentés (−10 cumulatif), échecs (malus de caracs lus
    *  par `thirstCharPenalties`). Absent = désaltéré. Entretien quotidien : `dailyWaterUpkeep`. */
   thirst?: import('./provisions').ThirstState;
-  /** Ivresse (LDB 09 l.471-487) : échecs de Résistance à l'alcool (−10/échec aux CC/CT/Ag/Dex/Int, lus
-   *  par `drunkCharPenalties`) + seuil d'Ivresse + résultat du Tableau. Absent = sobre. */
-  drunk?: import('./drunkenness').DrunkState;
   /** Compte de la semaine du train de vie (règle `conserver-les-apparences`). Absent = aucun compte ouvert. LDB 08 l.93-101 */
   trainDeVie?: import('./trainDeVie').TrainDeVie;
-  /** Immunités acquises (Vérole Urticante guérie — LDB 20 l.127-129) : maladies inattrapables à nouveau. */
-  diseaseImmunities?: string[];
+  /** Maladies guéries qui déclarent ce qui suit leur guérison (`apresGuerison`) : immunité, ou Test une fois par jour
+   *  avec Avantage. LDB 20 l.127-129 ; CRB 039 l.27-29 */
+  maladiesSurvecues?: string[];
+  /** Maladies dont le porteur est protégé un jour donné (`jour` = `dayIndex`) : toute exposition de ce jour est sans
+   *  objet. CRB 039 l.29, l.201 ; LDB 09 l.265 */
+  protectionsDeMaladie?: { maladie: string; jour: number }[];
+  /** Symptômes dont la fin, à la guérison de leur maladie ou au retrait de l'effet qui les octroie, doit son Test (`aLaFin`) à
+   *  l'entretien suivant, au nom de `source`. LDB 20 l.163 ; CRB 039 l.197 */
+  finsDeSymptome?: { source: EffectSource; symptome: string }[];
   /** Pénalité RÉSIDUELLE (magnitude ≥ 0) aux Tests de Résistance-aux-maladies APRÈS la fin d'une maladie
    *  à `infectionPassive` (Vers du Reik : « Cette pénalité est réduite de 1 point par jour après la mort
    *  du ver », MSRC 16 l.138) — décroît de 1 par jour (`tickDisease`) jusqu'à 0. Lue par `activeDiseaseTestMod`. */
@@ -2051,7 +2063,7 @@ export function modificateurDeDifficulte(id: Difficulty, coeur: Coeur): number {
 }
 
 /** VOCABULAIRE FERMÉ des étapes qui se jettent en bande par la machinerie de nuit (`nightBands`, #1117) — la cascade
- *  de NUIT et les routes qui empruntent sa bande d'Exposition (mer, Étape) ; les 22 `kind` réellement émis : 11 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`, dont l'entretien des bêtes `animal-neglige` et
+ *  de NUIT et les routes qui empruntent sa bande d'Exposition (mer, Étape) ; les 26 `kind` réellement émis : 15 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`, dont le tirage `localisation-de-maladie` et l'entretien des bêtes `animal-neglige` et
  *  `soin-des-animaux`, `upkeep.ts`), 7 construits par le flux de nuit (l'abri de fortune, Test de groupe, n'en est pas :
  *  LDB 12 l.187-200),
  *  2 par le camp d'une compagnie au monde (`campement`, `campement-resistance`, `upkeep.ts`), 1 par l'entretien de MER (`merExposition` — MÊME règle d'Exposition, AUTRE route, donc autre kind :
@@ -2062,8 +2074,8 @@ export function modificateurDeDifficulte(id: Difficulty, coeur: Coeur): number {
 export const NIGHT_TEST_KINDS = [
   'faim', 'soif', 'recuperation', 'cauchemar', 'exposition-nocturne', 'merExposition', 'exposition-delestage',
   'plaie-ouverte', 'infection-plaie',
-  'marche-forcee', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-gangrene', 'maladie-persistance',
-  'contagion', 'dessoulage', 'dessoulage-gueule-de-bois', 'campement', 'campement-resistance', 'animal-neglige', 'soin-des-animaux',
+  'marche-forcee', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-perte-localisee', 'localisation-de-maladie', 'maladie-persistance',
+  'maladie-fin-de-duree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'dessoulage', 'campement', 'campement-resistance', 'animal-neglige', 'soin-des-animaux',
   'etapeExposition',
 ] as const;
 /** `kind` d'une étape qui se jette en bande de nuit — union FERMÉE dérivée de `NIGHT_TEST_KINDS`. */
@@ -2130,6 +2142,8 @@ export type TestIds =
 export type UpkeepDeferTest = (spec: {
   kind: NightStakeId & NightTestKind;
   label: string;
+  meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel par l'étape de cascade
+} & (({
   difficulty: Difficulty;
   /** Modificateurs NOMMÉS du Test : chacun voyage AVEC son étiquette et sa règle, depuis le producteur
    *  qui l'applique (`engine/provisions` pour la Faim/Soif, `engine/disease` pour les bonus d'effet
@@ -2137,7 +2151,8 @@ export type UpkeepDeferTest = (spec: {
    *  apporte SES règles ou n'affiche aucune chip. */
   mods?: ModLine[];
   modsDR?: LigneDeDR[];
-  meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel par l'étape de cascade
+  sources?: readonly LigneDeSource[];
+  tirage?: never;
 } & (
   /** Le producteur NOMME les ids de son Test : la valeur est celle de la PORTE (`rollLine` →
    *  `testValue` : États, Encombrement, séquelles, passifs), décomposée en Niveau de Compétence NU +
@@ -2146,6 +2161,10 @@ export type UpkeepDeferTest = (spec: {
   | { test: TestIds; base?: number }
   /** Aucun id : la valeur vient d'une autre formule, DÉCLARÉE étrangère (aucune composante à deviner). */
   | { base: number; test?: never }
+))
+  /** Aucun Test : un tirage sur la table de Localisation de la forme `forme`, que la porte jette. MSRC 16 l.140 ; LDB 20 l.176 ;
+   *  CRB 039 l.179 */
+  | { tirage: { forme: BodyShape }; difficulty?: never; test?: never; base?: never; mods?: never; modsDR?: never; sources?: never }
 )) => void;
 
 /** Le NOM de chaque Difficulté (`LDB 12 l.143-151`, `EDO App.2 l.156-165`). */

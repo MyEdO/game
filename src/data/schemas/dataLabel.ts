@@ -1,7 +1,7 @@
-import type { PlayerText } from '../../i18n/playerText';
+import type { NomDeDonnee } from '../../i18n/playerText';
 
 /**
- * MINTEUR (b) de `PlayerText` (#1318 V8a₁) — le PASSAGE des textes AUTHORÉS (le `label` d'une entité
+ * MINTEUR (b) de `PlayerText`, frappé `NomDeDonnee` (#1318 V8a₁, #6853) — le PASSAGE des textes AUTHORÉS (le `label` d'une entité
  * de catalogue, le `title` d'une entrée de table, l'`invite` d'un nœud de Flow, l'intitulé d'un péril
  * de scène) vers l'affichage. Ces textes ne sont PAS traduisibles par clé : ils vivent dans la donnée,
  * et une 2ᵉ langue les surcharge par fichier `id → label` (plan évacué → #320, Phase E).
@@ -12,7 +12,7 @@ import type { PlayerText } from '../../i18n/playerText';
  * `repli` : la dégradation quand la donnée ne porte pas de texte — un ID, ou un libellé DÉJÀ dérivé du
  * catalogue (`refLabel`, `CHAR_LABELS`). Jamais un littéral FR : même cliquet.
  */
-export function dataLabel(texte: string | undefined | null, repli?: string): PlayerText {
+export function dataLabel(texte: string | undefined | null, repli?: string): NomDeDonnee {
   // eslint-disable-next-line murs/marques -- #1318 V8a₁ : l'unique cast de ce minteur (b) — forger la marque EST son corps de métier (cf. JSDoc), et le cliquet `src/player-text-ratchet.test.ts` refuse qu'un littéral FR y entre.
-  return (texte ?? repli ?? '') as PlayerText;
+  return (texte ?? repli ?? '') as NomDeDonnee;
 }

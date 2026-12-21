@@ -9,6 +9,7 @@ import { pagesDuPort } from './port';
 import { pagesDeLEchoppe } from './echoppe';
 import { fenetreDeCombat } from './tour';
 import { marchandage } from './marchandage';
+import { de } from './textes';
 
 export const COMMERCE = {
   titre: 'cartouche', services: 'colonne-gauche', informations: 'note', offres: 'hotes', compte: 'page', sortie: 'retour',
@@ -26,7 +27,7 @@ export function lieuDeCommerce(type: Commerce, zones: ZonesDeLEcran, d: DessinsD
   const page = type === 'port' ? pagesDuPort : type === 'marchand' ? pagesDeLEchoppe : halle;
   const { titre, sous, rail, centre, detail, ruban } = page(z, d, selection);
   const titreDuLieu = cartoucheAuTitre({ icone: d.icone(type === 'port' ? 'scenario/port' : 'ressource/bourse'), nom: esc(titre), sous: esc(sous) });
-  const services = cadreA(CADRES[COMMERCE.services], rail, { ruban: type === 'marcheDeTerre' && sous ? 'Marché de ' + esc(sous) : 'Services', fond: 'bois', classe: 'services' });
+  const services = cadreA(CADRES[COMMERCE.services], rail, { ruban: type === 'marcheDeTerre' && sous ? 'Marché ' + de(esc(sous)) : 'Services', fond: 'bois', classe: 'services' });
   const info = zones['fenetre.corps'].filter((e) => e.id === 'marche/production' || e.id === 'marche/demande');
   const note = info.length ? cadreA(CADRES[COMMERCE.informations], info.map((e) => e.type === 'puce' ? `<div><strong>${esc(e.libelle)}</strong> ${esc(e.valeur ?? '')}</div>` : '').join(''), { classe: 'rumeur' }) : '';
   const hotes = type === 'marcheDeTerre' || (type === 'port' && (ruban === 'Le lot' || ruban === 'Le chargement'))

@@ -14,7 +14,7 @@
  *    Corruption ») → choix par modale (`pendingRenounce`), la mutation est suspendue.
  *  - Sombre Pacte (l.17) : +1 Point volontaire pour RELANCER un Test — branché dans les
  *    modales de jet (ChanceButtons).
- *  - Effets d'éditeur : `corruptionExposure` (Test différé par modale) ; gain direct
+ *  - Effets d'éditeur : `corruptionExposure` joue l'op `corruptionExposure` (`crochetsDeCorruption`) ; gain direct
  *    via l'Effet générique `ops` (op `corruption` + champ `align` optionnel).
  */
 import type { Jeu } from './etat';
@@ -56,7 +56,7 @@ import { touchActors } from './combatOrParty';
 import { actorIn, groupeEnJeu, inBattleId, porteurParId } from './monde/combatants';
 import type { ColonnesDeMutation, PendingCascade, PendingCorruption, PendingMutationStep } from './pendings';
 import { testValue } from '../engine/skills';
-import { ligneDExposition, type OpsCtx } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops';
 import { type Applique, type FaitDeCorruption, entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
@@ -68,14 +68,14 @@ import { gardeDeDeuxJets, plusHaut, tableStep, rollSansPilote, stepDetail, world
 import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
 import type { CareerData } from '../data';
 import { type BuiltCascadeStep } from './stepBrand';
-import { t, deElide } from '../i18n';
+import { t } from '../i18n';
 import { NATURES_D_INFLUENCE, type NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import type { CorpsDesReglages } from './reglagesDuJet';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import { perdreUnPointDeResilience, valeurDeLaReserve } from '../engine/talentEffects';
-import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 /** Le Test d'EXPOSITION de nature `nature` : la fiche `influences-corruptrices` (LDB 19 l.29), à la Difficulté
  *  `difficulty` quand la source en imprime une (ZI 13 l.197). SEULE construction du Test, pour tout producteur
@@ -85,16 +85,15 @@ export function testDExposition(nature: NatureDInfluence, difficulty: Difficulty
   return { nature, test: difficulty ? { ...test, difficulty } : test };
 }
 
-/** Le pending d'un Test d'EXPOSITION (effet de scène, Activité d'interlude) : nature imposée par la
+/** Le pending du Test d'EXPOSITION que pose le crochet (`crochetsDeCorruption`) : nature imposée par la
  *  source (`natureFixee`), ou indéterminée — le joueur tranche, la modale part de `NATURES_D_INFLUENCE[0]`. */
-export function expositionPending(heroId: string, level: PendingCorruption['level'], nature: NatureDInfluence | undefined, align: ChaosAlign | undefined = undefined, difficulty: Difficulty | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): PendingCorruption {
-  return { heroId, level, ...testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat), natureFixee: nature != null, difficulteFixee: difficulty, align, menace: 'corruption' };
+function expositionPending(heroId: string, level: PendingCorruption['level'], nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined, cat: Catalogue): PendingCorruption {
+  return { heroId, level, ...testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat), natureFixee: nature != null, difficulteFixee: difficulty, menace: 'corruption' };
 }
 
 /**
- * LA PORTE du slot `pendingCorruption` (#1282) — SOURCE UNIQUE de sa pose, quel que soit le
- * producteur : Test de SEUIL (`gainCorruption`), Test d'EXPOSITION d'un effet de scène
- * (`combatEffects.corruptionExposure`) ou d'une Activité d'interlude (`interludeFlow`).
+ * LA PORTE du slot `pendingCorruption` (#1282) — SOURCE UNIQUE de sa pose, pour ses deux producteurs : le Test
+ * de SEUIL (`gainCorruption`) et le Test d'EXPOSITION du crochet (`crochetsDeCorruption`).
  *
  * Le slot est UNIQUE, et deux fenêtres de Corruption peuvent se réclamer d'affilée (une bande de fin
  * de combat fait déborder N héros ; une Exposition s'ouvre pendant qu'un seuil est affiché) : la
@@ -104,7 +103,7 @@ export function expositionPending(heroId: string, level: PendingCorruption['leve
  * Un « Je te renie ! » en attente (`pendingRenounce`) tient le slot tout autant : sa décision est la
  * suite d'un Test déjà joué.
  */
-export function poseCorruptionPending(get: Get, set: Set, pending: PendingCorruption): void {
+function poseCorruptionPending(get: Get, set: Set, pending: PendingCorruption): void {
   if (get().pendingCorruption || get().pendingRenounce) set({ corruptionQueue: [...get().corruptionQueue, pending] });
   else set({ pendingCorruption: pending });
 }
@@ -125,8 +124,8 @@ export function crochetsDeCorruption(get: Get, set: Set): Required<Pick<OpsCtx, 
       const { catalogue: cat } = get();
       if (!recoitLaCorruption(cible, cat)) return [];
       if (tenuParUnHumain(get(), cible.id)) {
-        poseCorruptionPending(get, set, expositionPending(cible.id, level, nature, undefined, difficulty, cat));
-        return [ligneDeTexte(ligneDExposition(cible, level))];
+        poseCorruptionPending(get, set, expositionPending(cible.id, level, nature, difficulty, cat));
+        return [entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: cible.id, nom: nomDe(cible) }, test: 'exposition', niveau: level })];
       }
       const { test } = testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat);
       const tst = rollSansPilote(get, cible, { skill: test.skill }, testValue(cible, test, undefined, cat), test.difficulty, battleRng());
@@ -187,13 +186,14 @@ export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, a
   // `corrompu` ; succès = contenu « pour cette fois », échec = mutation.
   if (!corruptionThresholdExceeded(hero, cat)) return sortie;
   const test = testDeRegle('corrompu', 'contenir', cat);
+  const sujet = { teste: { skill: test.skill }, difficulte: test.difficulty, precision: { entite: { kind: 'regle', id: 'corrompu' } } } as const;
   // « Un jet = une modale » : dès qu'un siège humain TIENT le porteur (`tenuParUnHumain`, #1426 — la
   // SURFACE, pas l'affordance locale : le héros d'un AUTRE siège tient sa propre fenêtre), le Test du
   // seuil est un VRAI jet différé — modale de Corruption (kind 'seuil', cycle Lancer→Chance→Pacte),
   // résolu dans `resolveCorruptionPending` (succès = contenu ; échec = « Je te renie ! »/mutation —
   // les DEUX fenêtres partent de là).
   if (tenuParUnHumain(get(), hero.id)) {
-    lines.push(ligneDeTexte(t('cor.threshold', { name: nomDe(hero), de: deElide(refLabel('skills', test.skill, undefined, cat)) })));
+    lines.push(entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: hero.id, nom: nomDe(hero) }, test: 'seuil', sujet }));
     // `menace: 'mutation'` : l'échec du Test de seuil fait MUTER (LDB 19 l.70) → c'est le Test qui « résiste
     // à la Mutation » du talent Résistance (Menace), LDB 10 l.1016-1020.
     const seuil: PendingCorruption = { heroId: hero.id, kind: 'seuil', test, align, menace: 'mutation' };
@@ -204,7 +204,6 @@ export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, a
   // ci-dessus a déjà emporté tous les autres) : l'automate ne tient aucune modale, ni de seuil, ni de
   // renoncement. Le Test est donc jeté ici et la mutation appliquée d'office.
   const tst = rollSansPilote(get, hero, { skill: test.skill }, testValue(hero, test, undefined, cat), test.difficulty, rng);
-  const sujet = { teste: { skill: test.skill }, difficulte: test.difficulty, precision: { entite: { kind: 'regle', id: 'corrompu' } } } as const;
   lines.push({ sorte: 'jet', camp: campDuJet(nomDe(hero), sujet, tst), reussi: tst.success });
   if (tst.success) return sortie;
   lines.push(...applyMutation(get, set, hero, align));
@@ -434,7 +433,6 @@ function finishMutation(get: Get, set: Set, hero: Combatant, m: Mutation, cibles
   const { catalogue: cat } = get();
   const lines: Applique = [];
   attacherLaMutation(hero, m, rng, lines, cat, cibles);
-  if (m.note) lines.push(ligneDeTexte(t('cor.mutationNote', { label: m.label, note: m.note })));
 
   // Limites de Corruption (l.87) : plus de mutations physiques que BE ou mentales que
   // BFM → l'âme appartient aux Dieux Sombres. Hors-jeu définitif (traité comme mort).

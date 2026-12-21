@@ -184,6 +184,17 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect([...detail.querySelectorAll('.prose')].map((p) => p.textContent)).toEqual(['Créez.', 'Outils.']);
   });
 
+  it('les Compétences de carrière : la spécialisation à trancher s’ouvre avec sa Compétence pressée, chaque valeur en pastille qui se joue, hors de la liste', () => {
+    const musicien = compteur('competence/6', 5, 10, entite('competence/6', 'Musicien (Tambour ou Fifre)', [puce('carac', 'Dex', '26'), puce('test', 'Test', '31'), ligne('note', 'Recrue')]));
+    const trancher = { ...choix('specialite/6', [bouton('specialite/6/0', 'Tambour'), bouton('specialite/6/1', 'Fifre')]), libelle: 'Spécialisation de Musicien' };
+    const z = { ...zones('chars', [compteur('competence/0', 0, 10, entite('competence/0', 'Calme', [puce('carac', 'FM', '30'), puce('test', 'Test', '30')])), musicien, trancher]) };
+    z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('skills.career', 'Carrière', { presse: true })] }];
+    expect(place(poser(z, 'competence/0'), 'corps')!.querySelectorAll('[data-id^="specialite/"]').length, 'hors de la liste').toBe(0);
+    const detail = poser(z, 'competence/6').querySelector<HTMLElement>('#detail')!;
+    expect([...detail.querySelectorAll('[data-primitive="rubrique"]')].map((r) => r.textContent)).toContain('Spécialisation de Musicien');
+    expect([...detail.querySelectorAll<HTMLElement>('.pills .etiquette')].map((e) => [e.textContent, e.dataset.id])).toEqual([['Tambour', 'specialite/6/0'], ['Fifre', 'specialite/6/1']]);
+  });
+
   it('les Talents : les acquis cochés, le choix de la race, les tirés à leur jet (l’état, l’utilisation, la relance), le Talent de carrière ; au détail, le choisi et ses faits', () => {
     const talent = (nom: string, suite: Element[] = []) => entite('talent', nom, [ligne('note', 'Apprentie'), ...suite]);
     const tire = (i: number, nom: string, de: number, etat: string | null = null): Puce => ({ ...puce(`tire/${i}`, nom, etat), page: entite(`tire/${i}`, nom, [puce('de', 'd100', String(de))]) });
@@ -211,6 +222,14 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect([detail.querySelector('.prose')!.className, detail.querySelector('.filigrane') !== null]).toEqual(['prose', true]);
     expect(tires.map((t) => [t.getAttribute('data-a'), t.getAttribute('data-id'), t.getAttribute('aria-pressed'), t.querySelector('.etiquette')?.className.includes('cire') ?? null]), 'chaque tiré se presse, son utilisation à la cire tant qu’elle reste à préciser')
       .toEqual([['presse', 'tire/0', 'false', true], ['presse', 'tire/1', 'false', null]]);
+  });
+
+  it('les Talents sans Talent de carrière choisi ni rien de pressé : au détail, sous son ruban, ce que le joueur choisira (#7066)', () => {
+    const z = zones('skills.talents', [choix('talentDeCarriere', [bouton('talentDeCarriere/0', 'Infatigable', { page: entite('talent', 'Infatigable', []) })])]);
+    z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('skills.talents', 'Talents', { presse: true })] }];
+    const detail = poser(z).querySelector<HTMLElement>('#detail')!;
+    expect([detail.querySelector('.ruban')!.textContent, detail.querySelector('.glose')?.textContent, detail.querySelector('.titre'), detail.querySelector('.filigrane') !== null])
+      .toEqual(['Talent de carrière', 'Ce que vous choisirez se lit ici.', null, true]);
   });
 
   it('un Talent de carrière refusé dit son refus au survol : en bulle sans aperçu, au pied de son aperçu à la place de sa source (#7066)', () => {
@@ -250,6 +269,28 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect([autre.querySelector('.titre')!.textContent, autre.querySelector('.mineurs'), autre.querySelector('.filigrane') !== null], 'un tiré sans utilisation : sa page seule').toEqual(['Chanceux', null, true]);
     expect(poser(z, 'talentDeCarriere').querySelector('#detail .ruban')!.textContent).toBe('Talent de carrière');
   });
+
+  it('l’utilisation d’un Talent octroyé, qu’aucun tiré n’apparie, se dessine à la suite des tirés et joue son geste (#7158)', () => {
+    const tire = (i: number, nom: string): Puce => ({ ...puce(`tire/${i}`, nom), page: entite(`tire/${i}`, nom, [puce('de', 'd100', '15')]) });
+    const octroye = { ...choix('utilisation/9', [bouton('utilisation/9/0', 'Usage A'), bouton('utilisation/9/1', 'Usage B')]), libelle: 'Utilisation du Talent octroyé' };
+    const z = zones('skills.talents', [tire(0, 'Artiste'), choix('utilisation/0', [bouton('utilisation/0/0', 'Peinture')]), octroye,
+      choix('talentDeCarriere', [bouton('talentDeCarriere/0', 'Infatigable', { presse: true, page: entite('talent', 'Infatigable', []) })])]);
+    z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('skills.talents', 'Talents', { presse: true })] }];
+    const rangee = place(poser(z, 'talentDeCarriere'), 'rangee-3')!;
+    expect([...rangee.querySelectorAll<HTMLElement>('[data-jeu]')].map((e) => [e.dataset.id, JSON.parse(e.dataset.jeu!)]))
+      .toEqual([['utilisation/9/0', { type: 'utilisation/9/0', args: [] }], ['utilisation/9/1', { type: 'utilisation/9/1', args: [] }]]);
+  });
+
+  for (const [type, n] of [['choix', 2], ['liste', 12]] as const) {
+    it(`l’utilisation du Talent que le signe octroie, en ${type} de ${n} usages : chacun se dessine et joue son geste (#7158)`, () => {
+      const usages = Array.from({ length: n }, (_, k) => bouton(`utilisation/signe:1/${k}`, `Usage ${k}`));
+      const signes = { ...choix('signe', [bouton('signe/0', 'Les Deux Bœufs', { presse: true })]), type: 'liste' as const };
+      const ouvert: Puce = { ...puce('signeChoisi', 'Les Deux Bœufs'), page: entite('signe', 'Les Deux Bœufs', []) };
+      const page = poser(zones('star', [bouton('tirage', 'Tirer'), signes, ouvert, { ...choix('utilisation/signe:1', usages), type }], "Choisissez l'utilisation du Talent « Maître artisan »."));
+      expect([...page.querySelectorAll<HTMLElement>('[data-jeu]')].filter((e) => e.dataset.id!.startsWith('utilisation/')).map((e) => [e.dataset.id, JSON.parse(e.dataset.jeu!)]))
+        .toEqual(usages.map((u) => [u.id, { type: u.id, args: [] }]));
+    });
+  }
 
   it('les Talents d’une lanceuse : au détail, les sorts qu’inclut le Talent choisi, ce qu’il en reste, chacun en pastille qui joue son geste, la description au pied', () => {
     const sorts = { ...choix('sorts', ['Lumière', 'Drain'].map((n, k) => bouton(`sorts/${k}`, n, { presse: !k, refus: k ? 'Plus rien à répartir.' : null })), entite('sorts', 'Magie mineure (1 sort)', [jauge('reste', 'À répartir', 0, 1)])), libelle: 'Magie mineure (1 sort)' };

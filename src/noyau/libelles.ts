@@ -13,9 +13,10 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { verbeDeJetDe, type FlowKey } from './flowVerbs';
 import type { CleDeRegistre, GesteDuJeu } from './modalArbiter';
 import type { HostJet } from './slotsDeJet';
-import type { FermetureDuJet } from './rollFlowFactory';
+import type { FermetureDuJet } from '../engine/journal';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
+import type { PlayerText } from '../i18n/playerText';
 
 /** Le texte de la clé `cle`, `null` si le catalogue ne la porte pas. */
 const texte = (cle: string): string | null => (estUneCle(cle) ? t(cle) : null);
@@ -88,4 +89,4 @@ export const libelleDeLaFenetre = (cle: CleDeRegistre): string | null => texte(`
 export const libelleDuJet = (jet: HostJet): string => t(`jet.${jet}`);
 
 /** Ce qui ferme un verbe du cycle de jet (`FermetureDuJet`), en mots du joueur. */
-export const libelleDeLaFermeture = (f: FermetureDuJet): string => f === 'horsSiege' ? t('coop.intentRefused') : t(`jet.ferme.${f}`);
+export const libelleDeLaFermeture = (f: FermetureDuJet): PlayerText => f === 'horsSiege' ? t('coop.intentRefused') : t(`jet.ferme.${f}`);

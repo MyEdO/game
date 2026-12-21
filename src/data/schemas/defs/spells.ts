@@ -276,7 +276,7 @@ const doc = document(
         if (!opsRetenues(e.effects, (n) => n.op === 'effetsDeclenches').next().done) ctx.addIssue({ code: 'custom', path: ['effects'], message: 'op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment.' });
         // #1695
         for (const op of opsRetenues(e.effects, (n) => n.op === 'condition' && n.carried === true && n.durationRounds == null)) {
-          ctx.addIssue({ code: 'custom', path: ['effects'], message: messagePorteSansDuree(String((op.id as { id?: unknown }).id)) });
+          ctx.addIssue({ code: 'custom', path: ['effects'], message: messagePorteSansDuree('condition', String((op.id as { id?: unknown }).id)) });
         }
       }),
   },

@@ -9,6 +9,7 @@
  * `pilote-des-compagnies.hors-store.test.ts` (un plan, une recrue).
  */
 import { describe, expect, it } from 'vitest';
+import { refusDit } from './codex/humanize';
 import { ENTREES_DU_BANC, ouvrirLeBanc } from './banc.testkit';
 import { creerPartie, type Intention, type Partie } from './index';
 import { initialNet, type Jeu, type NetState } from './etat';
@@ -105,7 +106,7 @@ describe('#5214 — la tenue des compagnies de l’IA', () => {
     const partie = creerPartie({ ...g(), net: { ...initialNet(), ...(net as Partial<NetState>) } }, { ...ENTREES_DU_BANC, catalogue: CATALOGUE });
     try {
       for (const [type, args] of gestes(partie.etat(), membre.id, bande)) {
-        expect(refusDuSiege(partie.etat(), { type, args }), `${type} : l’offre`).toBe(REFUS);
+        expect(refusDit(refusDuSiege(partie.etat(), { type, args })), `${type} : l’offre`).toBe(REFUS);
         const avant = horsJournal(partie);
         partie.envoyer(intention(type, args));
         expect(partie.etat().refus?.texte, type).toBe(REFUS);

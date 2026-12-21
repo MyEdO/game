@@ -38,7 +38,7 @@ import { severiteDExposition } from '../engine/travelStages';
 import { isIndoor } from './monde/scene';
 import { meteoDuLieu } from './meteoDuLieu';
 import { battleRng } from './battleRng';
-import { porteursABord, tickCampaignVesselWeek } from './shipCrew';
+import { engagerLesRecueillis, porteursABord, tickCampaignVesselWeek } from './shipCrew';
 import { jugerLesTrainsDeVie } from './trainDeVie';
 import { reglerLesGages } from './gages';
 import { payerLeTravail } from './travailDesCompagnies';
@@ -46,6 +46,7 @@ import { WORLD_STEP_OWNER } from './pendings';
 import { estBateauFluvial } from './worldMap';
 import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
 import { avancerLesMaladies, infectionsActives, aggravationDeLInfection } from '../engine/disease';
+import { testDeRegle } from '../engine/reglesChiffrees';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY, semainesCompletes } from '../engine/clock';
 import {
   dailyFoodUpkeep,
@@ -76,12 +77,12 @@ import {
   syncDerivedConditions,
   finDEffet,
 } from '../engine/conditions';
-import { nomDe } from '../engine/nom';
-import { type CastPenalty, type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
+import { type CastPenalty, type Combatant, type ConditionInstance, type BodyShape, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
 import type { FicheDePnjGardee } from './etat';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { openSequence, rollStep } from './rollSeam';
+import { compteurDeSequence } from './cascade';
 import type { LigneDeDR, ModLine } from '../engine/types';
 import {
   applyRecoveryDay,
@@ -99,9 +100,9 @@ import { fireClockTriggers } from './clockHooks';
 import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { bus, EVT } from './bus';
-import { compagnieAuMonde, reserveDuGroupe, reserveSoumiseALEntretien } from './compagnies';
+import { compagnieAuMonde, compagnieParId, reserveDuGroupe, reserveSoumiseALEntretien } from './compagnies';
 import { lieuALaBorne, noteDuService, sceneDuLogement, sejourClos, sejourEnAttente, serviceDuLieu, type ServiceDuLieu } from './lieuDeLaReserve';
-import { payFromGroup, refusDuMontant } from './bourseFlow';
+import { cotisationDeLaCompagnie, faitsDuMouvement, payFromGroup, refusDuMontant, type Cotisation } from './bourseFlow';
 import { contagionsDesCouchages, deferredUpkeepSteps, etapesDuCamp, type PendingRest } from './restFlow';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nightBands } from './nightBands';
@@ -112,6 +113,7 @@ import {
   betesALEntretien,
   ecrireActeur,
   estReservisteHorsGroupe,
+  porteurParId,
   possessionsDesBetesTouchees,
 } from './monde/combatants';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
@@ -122,9 +124,11 @@ import { sceneDuRegistre } from './monde/registreDesScenes';
 
 import type { Get, Set } from './flowTypes';
 import { entreeDeFait, faitDeLogement, type Applique } from '../engine/faits';
-import { fromBrass, toBrass } from '../engine/money';
+import { fromBrass, fromBrassParCle, toBrass, type Money } from '../engine/money';
+import { compteOuvert, compterLaDepense, coutDUnJour, trainDeVieCompte } from '../engine/trainDeVie';
 import { garanti } from '../lib/garanti';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import { aDessouler } from '../engine/drunkenness';
 
 /** Un membre de la réserve soumis à l'entretien et ce que lui sert chacun de ses logements ; `membre` se relit après une
  *  note impayée (`sejourClos`). */
@@ -251,8 +255,16 @@ export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): voi
   dissipationsEnAttente(get).push(
     ...purgeClockEffects(get, set),
     ...lignesDEntretien(jeterLesVivresPourris(get, set)),
+    ...lignesDEntretien(engagerLesRecueillisEchus(get, set)),
     ...lignesDEntretien(avancerLEquipage(get, set, minutes)),
   );
+}
+
+/** MDG 15 l.204 */
+function engagerLesRecueillisEchus(get: Get, set: Set): EntreeDuJournal[] {
+  const lignes = engagerLesRecueillis(get, set, (jusqua) => jusqua !== undefined && jusqua <= get().gameTime);
+  get().ecrireAuJournal(lignes);
+  return lignes;
 }
 
 /** MDG 14 l.39, l.208, l.232 */
@@ -305,8 +317,21 @@ export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
   return expiredLog;
 }
 
-/** Un Test de Résistance d'entretien DIFFÉRÉ, prêt à devenir une étape de cascade de nuit. */
-export interface DeferredUpkeepTest {
+/** Le couvert d'un jour d'entretien du groupe : `offert` le nourrit, `paye` le nourrit si sa compagnie
+ *  (`cotisationDeLaCompagnie`) paie le coût d'un jour de son Statut tenu (`coutDUnJour`), à l'entretien ordinaire sinon. LDB 23 l.15-17 ; LDB 57 l.36 ; MyEdO/game#5225 ;
+ *  MyEdO/game#7129 */
+export type CouvertDuJour = 'offert' | 'paye';
+
+/** Les notes d'un entretien, par clé : la cotisation qui les paie, le dû cumulé et la part de chaque bénéficiaire, en sous
+ *  de cuivre. */
+type Carnet = Map<string, { cotisation: Cotisation | undefined; du: number; parts: Record<string, number> }>;
+
+/** Ce sous quoi le journal dit le couvert payé par la compagnie. LDB 57 l.36 */
+const SOURCE_DU_COUVERT = { entite: { kind: 'regle', id: 'statut' } } as const;
+
+/** Un Test de Résistance d'entretien DIFFÉRÉ, prêt à devenir une étape de cascade de nuit, ou un tirage de Localisation
+ *  (`tirage`, MSRC 16 l.140 ; LDB 20 l.176). */
+export type DeferredUpkeepTest = {
   heroId: string;
   /** L'id de l'enjeu de nuit du Test (#1117 point 5) — un kind inventé ne compile pas. */
   kind: Parameters<UpkeepDeferTest>[0]['kind'];
@@ -316,6 +341,8 @@ export interface DeferredUpkeepTest {
    *  entre dans la CLÉ de bande (`noyau/nightBands`) : sans lui, ces 3 jets seraient 3 rangées de
    *  même id dans une seule fenêtre — injoignables. */
   day: number;
+  meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel jusqu'à l'applier
+} & ({
   base: number;
   /** Ids du Test (`UpkeepDeferTest.test`) quand le producteur les porte — la base est alors le Niveau
    *  de Compétence NU et le libellé de compétence de l'étape s'en DÉRIVE (`testSkillLabel`). */
@@ -328,8 +355,11 @@ export interface DeferredUpkeepTest {
   target: number;
   /** Écrêtage RÉELLEMENT subi par la cible (`clampTarget`) — rendu « plafond 99 » sur la ligne. */
   clamped?: number;
-  meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel jusqu'à l'applier
-}
+  tirage?: never;
+} | {
+  tirage: { forme: BodyShape };
+  base?: never; test?: never; difficulty?: never; mods?: never; modsDR?: never; target?: never; clamped?: never;
+});
 
 /** Ce qu'une journée d'entretien sert à un héros (`journeeDuHeros`) : son garde-manger, l'eau, ses soins du jour. */
 interface ServiceDuJour {
@@ -343,28 +373,33 @@ interface ServiceDuJour {
  *  dû, remise à `onDeferTest` (cascade de nuit, pas d'horloge) au lieu d'être roulée ici (sinon témoin pré-résolu). Le Test
  *  d'un réserviste hors du groupe, que personne ne voit (`estReservisteHorsGroupe`), s'ouvre à son instant par la porte des
  *  jets (`openSequence`) : ses conséquences précèdent les actes qui le suivent dans la boucle. MyEdO/game#5803 */
-function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest: (t: DeferredUpkeepTest) => void, cat: Catalogue): UpkeepDeferTest {
+export function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest: (t: DeferredUpkeepTest) => void, cat: Catalogue): UpkeepDeferTest {
   return (spec) => {
-    // Les modificateurs du producteur passent TELS QUELS : ce site ne re-classe rien (famille) et ne perd rien
-    // (renvoi Codex) — il transporte.
-    const surLaCible = spec.mods ?? [];
-    // Le producteur DIT les ids de son Test (`spec.test`) → la valeur est celle de la PORTE (`testValue` : États,
-    // Encombrement, séquelles, passifs), décomposée en Niveau de Compétence nu + composantes NOMMÉES. Une `base` déjà
-    // calculée par le producteur (Faim/Soif/Dessoûlage) la remplace — `rollLine` vérifie qu'elle se reconstruit. Sans
-    // ids : valeur étrangère assumée.
-    const decl = !spec.test
-      ? { actor: h, valeur: spec.base, valeurEtrangere: true as const, difficulty: spec.difficulty, surLaCible }
-      : spec.base !== undefined
-        ? { actor: h, test: spec.test, valeur: spec.base, difficulty: spec.difficulty, surLaCible }
-        : { actor: h, test: spec.test, difficulty: spec.difficulty, surLaCible };
-    const test: DeferredUpkeepTest = {
-      heroId: h.id, kind: spec.kind, label: spec.label, difficulty: spec.difficulty, day: d,
-      ...(spec.test ? { test: spec.test } : {}),
-      ...rollStep({ ...decl, surLeDR: spec.modsDR }, cat),
-      meta: spec.meta,
-    };
+    let test: DeferredUpkeepTest;
+    // MSRC 16 l.140 ; LDB 20 l.176
+    if (spec.tirage) test = { heroId: h.id, kind: spec.kind, label: spec.label, day: d, tirage: spec.tirage, meta: spec.meta };
+    else {
+      // Les modificateurs du producteur passent TELS QUELS : ce site ne re-classe rien (famille) et ne perd rien
+      // (renvoi Codex) — il transporte.
+      const surLaCible = spec.mods ?? [];
+      // Le producteur DIT les ids de son Test (`spec.test`) → la valeur est celle de la PORTE (`testValue` : États,
+      // Encombrement, séquelles, passifs), décomposée en Niveau de Compétence nu + composantes NOMMÉES. Une `base` déjà
+      // calculée par le producteur (Faim/Soif/Dessoûlage) la remplace — `rollLine` vérifie qu'elle se reconstruit. Sans
+      // ids : valeur étrangère assumée.
+      const decl = !spec.test
+        ? { actor: h, valeur: spec.base, valeurEtrangere: true as const, difficulty: spec.difficulty, surLaCible }
+        : spec.base !== undefined
+          ? { actor: h, test: spec.test, valeur: spec.base, difficulty: spec.difficulty, surLaCible }
+          : { actor: h, test: spec.test, difficulty: spec.difficulty, surLaCible };
+      test = {
+        heroId: h.id, kind: spec.kind, label: spec.label, difficulty: spec.difficulty, day: d,
+        ...(spec.test ? { test: spec.test } : {}),
+        ...rollStep({ ...decl, surLeDR: spec.modsDR, ...(spec.sources?.length ? { sources: spec.sources } : {}) }, cat),
+        meta: spec.meta,
+      };
+    }
     if (!estReservisteHorsGroupe(get(), h.id)) return onDeferTest(test);
-    openSequence(get, set, { title: dataLabel(spec.label), purpose: 'upkeep', steps: nightBands(deferredUpkeepSteps(get(), [test], 0, cat)) });
+    openSequence(get, set, { title: dataLabel(spec.label), purpose: 'upkeep', steps: nightBands(deferredUpkeepSteps(get(), [test], compteurDeSequence(get(), 'upkeep'), cat)) });
   };
 }
 
@@ -430,7 +465,7 @@ function soinsDesBetes(get: Get, party: readonly Combatant[], cat: Catalogue): {
 /** UNE journée d'entretien du héros vivant `h` (#T3 — cascade RAW), Tests différés par `defer` : nourriture, eau,
  *  dessoûlage, maladies, convalescence. Rend ses lignes. */
 function journeeDuHeros(
-  h: Combatant, service: ServiceDuJour, defer: UpkeepDeferTest, cat: Catalogue,
+  h: Combatant, service: ServiceDuJour, d: number, defer: UpkeepDeferTest, cat: Catalogue,
 ): { lignes: EntreeDuJournal[] } {
   // LDB 18 l.337-343
   const r = dailyFoodUpkeep(
@@ -443,18 +478,20 @@ function journeeDuHeros(
   );
   lignes.push(...w.log);
   // LDB 09 l.485
-  if (h.drunk) {
+  if (aDessouler(h)) {
     const alcool = { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' } as const;
     defer({ kind: 'dessoulage', label: t('upkeep.sobering'), base: testValue(h, alcool, undefined, cat), test: alcool, difficulty: 'intermediaire' });
   }
-  lignes.push(...maladiesEtConvalescence(h, defer, service.soigne, service.peutDeclarer, cat));
+  lignes.push(...maladiesEtConvalescence(h, d, defer, service.soigne, service.peutDeclarer, cat));
   return { lignes };
 }
 
-/** LDB 20 l.10-14 ; LDB 18 */
+/** La journée `d` des maladies et de la convalescence de `c`, ses protections des jours passés levées. LDB 20 l.10-14 ;
+ *  LDB 18 ; CRB 039 l.29, l.201 */
 function maladiesEtConvalescence(
-  c: Combatant, defer: UpkeepDeferTest, soin: boolean, peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
+  c: Combatant, d: number, defer: UpkeepDeferTest, soin: boolean, peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
 ): EntreeDuJournal[] {
+  if (c.protectionsDeMaladie) c.protectionsDeMaladie = c.protectionsDeMaladie.filter((p) => p.jour >= d - 1);
   return [
     ...(regle('maladie-mode', cat) !== 'off' ? dailyDiseaseUpkeep(c, battleRng(), defer, soin, peutDeclarer, cat) : []),
     ...tickTraumaRecovery(c, 1, defer, cat),
@@ -468,14 +505,16 @@ function maladiesEtConvalescence(
  *  au logement où il se tient (`serviceDuLieu`) : repas, veille, nuit (MyEdO/game#5302), la note de chaque repas et de chaque
  *  nuit payée de sa bourse, sinon il quitte l'établissement (`sejourClos`, MyEdO/game#5906), hors des jours d'une semaine
  *  où il travaille (`Compagnie.travail`), puis les Revenus des semaines travaillées (`payerLeTravail`) ; un membre non logé d'une
- *  compagnie au monde (`compagnieAuMonde`) dort où elle se tient (MyEdO/game#5585) ; celui d'une compagnie autre que celle du
+ *  compagnie au monde (`compagnieAuMonde`) dort où elle se tient (MyEdO/game#5585), le groupe engagé compris sous un tour
+ *  de campagne, hors combat, sa dernière aube dormie posée en `lastNightDay` (MyEdO/game#7163) ; celui d'une compagnie autre que celle du
  *  groupe y campe, les Tests du camp joués d'office dans l'itération de l'aube, après sa nuit (`etapesDuCamp`, MyEdO/game#5803, MyEdO/game#6112). Les Tests vont à `onDeferTest`, les
  *  Contractions des couchages pris à `onContagion` ; ceux d'un réserviste hors du groupe s'ouvrent à leur instant (`differe`, `contracte`).
  *  RENVOIE les lignes du bilan : chaque appelant les AFFICHE (révélation témoin / bilan de nuit /
  *  recap de voyage) — le journal seul ne suffit pas (personne ne le lit). Celles d'un réserviste hors du groupe
  *  (`estReservisteHorsGroupe`) ne vont qu'au journal, comme ses Tests se jouent d'office (`jetSurfaced`). */
 export function runDailyUpkeep(
-  get: Get, set: Set, opts: { fedDaily?: boolean; reposDepuis?: number; onDeferTest: (t: DeferredUpkeepTest) => void; onContagion: (c: ContagionSpec) => void },
+  get: Get, set: Set,
+  opts: { fedDaily?: CouvertDuJour; nuitPayee?: Readonly<Record<string, Money>>; reposDepuis?: number; onDeferTest: (t: DeferredUpkeepTest) => void; onContagion: (c: ContagionSpec) => void },
 ): LigneDEntretien[] {
   // Dissipations d'effets d'horloge : au FRANCHISSEMENT de jour, elles font partie du rapport
   // visible (hors franchissement — rythme combat — le journal et les icônes d'État suffisent).
@@ -487,19 +526,28 @@ export function runDailyUpkeep(
   const { gameTime, lastUpkeepDay: last, derniereAubeDeLaReserve: derniereAube, party, catalogue: cat } = etat;
   const today = dayIndex(gameTime);
   const entretienDu = today > last;
+  // LDB 57 l.36 ; MyEdO/game#7129
+  const nuitPayee = opts.nuitPayee;
+  if (!entretienDu && nuitPayee) {
+    set((s) => ecrireActeur(s, Object.keys(nuitPayee), (h) => (h.dead || !trainDeVieCompte(h, cat) ? h
+      : { ...h, trainDeVie: compterLaDepense(compteOuvert(h, last, cat), toBrass(nuitPayee[h.id]!)) })));
+  }
   if (!entretienDu && today <= derniereAube) return [];
   // CRB 038 l.13, #6164 c.7655114408. La clôture est commune aux deux régimes de blessures.
   const quotidien = momentDeLaRecuperation(cat) === 'finDuJour';
   const recuperations = new Set<string>();
+  /** Le dormeur `dormeur` s'est-il reposé toute la journée `d` ? CRB 038 l.13 ; CRB 039 l.201 */
+  const journeeDeRepos = (d: number, dormeur: boolean): boolean =>
+    dormeur && opts.reposDepuis !== undefined && opts.reposDepuis <= (d - 1) * MINUTES_PER_DAY + dawnMinute(cat);
   const recuperer = (c: Combatant, d: number, defer: UpkeepDeferTest, dormeur: boolean): void => {
     const cle = `${d}:${c.id}`;
     if (!quotidien || recuperations.has(cle) || !needsRecoveryRoll(c, cat)) return;
     recuperations.add(cle);
-    const debut = (d - 1) * MINUTES_PER_DAY;
-    const journeeDeRepos = dormeur && opts.reposDepuis !== undefined && opts.reposDepuis <= debut + dawnMinute(cat);
     (c.recuperationsEnAttente ??= []).push({ jour: d, manque: c.wounds.max - c.wounds.current });
-    defer({ ...testDeRecuperation(), meta: { journeeDeRepos } });
+    defer({ ...testDeRecuperation(), meta: { journeeDeRepos: journeeDeRepos(d, dormeur) } });
   };
+  // LDB 09 l.265 ; CRB 039 l.201
+  const traitement = entreeDe('regles', 'traitement-des-maladies', cat);
   // CRB 038 l.31. Une chaîne par porteur et par avance, sur la copie vivante du combat.
   const plaiesVues = new Set<string>();
   const entretienDesPlaies = (h: Combatant, d: number, defer: UpkeepDeferTest): void => {
@@ -515,7 +563,12 @@ export function runDailyUpkeep(
     const services = new Map(lieux.map((lieu) => [lieu, serviceDuLieu(membre.heros, lieu.noeud, etat)] as const));
     return { membre, services };
   });
-  const aUneNuit = servicesDeLaReserve.some(({ membre, services }) => (!membre.heros.dead && idsAuMonde.has(membre.heros.id))
+  // Plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15 ; LDB 18 l.296 ; MyEdO/game#7163
+  const groupeDortAuMonde = !!etat.tourDeCampagne
+    && compagnieAuMonde(etat, garanti(compagnieParId(etat, etat.compagnieDuGroupe), etat.compagnieDuGroupe, 'compagnie du groupe'));
+  const nuitDuGroupe = etat.lastNightDay;
+  const aUneNuit = (groupeDortAuMonde && party.some((h) => !h.dead))
+    || servicesDeLaReserve.some(({ membre, services }) => (!membre.heros.dead && idsAuMonde.has(membre.heros.id))
     || [...services.values()].some((service) => service.couchage !== null));
   const minuteDAube = aUneNuit ? dawnMinute(cat) : null;
   const jourDeLaDerniereAube = minuteDAube === null ? today - 1 : dayIndex(gameTime - minuteDAube);
@@ -549,21 +602,49 @@ export function runDailyUpkeep(
   const rng = battleRng();
   const contagion = contracte(get, set, opts.onContagion);
   // LDB 66 l.12-16 ; MyEdO/game#5906
-  const notes = new Map<string, number>();
+  const notes: Carnet = new Map();
+  // LDB 57 l.36 ; MyEdO/game#7129
+  const couverts: Carnet = new Map();
+  /** La dépense de train de vie de chaque héros datée de son jour (`jugerLesTrainsDeVie`), en sous de cuivre. */
+  const depensesDatees = new Map<string, Map<number, number>>();
+  const dater = (id: string, jour: number, brass: number) => {
+    const parJour = depensesDatees.get(id) ?? new Map<number, number>();
+    depensesDatees.set(id, parJour.set(jour, (parJour.get(jour) ?? 0) + brass));
+  };
   const expulses = new Set<ServicesDuMembre>();
   // LDB 08 l.112 ; MyEdO/game#5906
   const travailDuMembre = new Map(etat.compagnies.flatMap((c) => Object.entries(c.travail?.depuis ?? {})));
+  /** Le membre `id` est-il nourri et logé par son travail le jour qui finit à la minute `borne` : il travaille depuis une
+   *  semaine que ce jour a atteinte (`Compagnie.travail.depuis`). Règle UNIQUE de la note et de la ration. */
+  const nourriParSonTravail = (id: string, borne: number): boolean => {
+    const depuis = travailDuMembre.get(id);
+    return depuis !== undefined && semainesCompletes(dayIndex(borne) - 1, cat) >= depuis;
+  };
+  /** Ajoute `prix` sous, au profit de `h`, à la note `cle` du carnet `carnet`, payée par la cotisation `cotisation`, si ses
+   *  porteurs couvrent la note cumulée ; rend le succès. Les notes se débitent après l'écriture du groupe. */
+  const noter = (carnet: Carnet, h: Combatant, prix: number, cle: string, cotisation: Cotisation | undefined): boolean => {
+    if (prix === 0) return true;
+    const note = carnet.get(cle) ?? { cotisation, du: 0, parts: {} };
+    if (refusDuMontant(get(), fromBrass(note.du + prix), cotisation)) return false;
+    carnet.set(cle, { cotisation, du: note.du + prix, parts: { ...note.parts, [h.id]: (note.parts[h.id] ?? 0) + prix } });
+    return true;
+  };
+  /** Le jour `jour` de `h` payé par sa compagnie (`cotisationDeLaCompagnie`), au coût d'un jour de son Statut tenu, daté de
+   *  ce jour. LDB 57 l.36 ; LDB 66 ; MyEdO/game#7129 */
+  const payeParSaCompagnie = (h: Combatant, jour: number): boolean => {
+    const compagnie = garanti(compagnieParHeros.get(h.id), h.id, 'compagnie du héros');
+    const cout = coutDUnJour(h, cat);
+    if (!noter(couverts, h, cout, compagnie, cotisationDeLaCompagnie(get(), compagnie))) return false;
+    dater(h.id, jour, cout);
+    return true;
+  };
   const paieLaNote = (entree: ServicesDuMembre, lieu: Logement, prise: PendingRest['perHero'][string], borne: number): boolean => {
     const h = entree.membre.heros;
-    const depuis = travailDuMembre.get(h.id);
-    if (depuis !== undefined && semainesCompletes(dayIndex(borne) - 1, cat) >= depuis) return true;
+    if (nourriParSonTravail(h.id, borne)) return true;
     const prix = toBrass(noteDuService(h, garanti(entree.services.get(lieu), h.id, 'service du logement').nuit, prise, cat));
     const quoi = prise.food === 'rien' ? 'couchage' : 'pitance';
-    if (prix === 0) return true;
-    const note = (notes.get(h.id) ?? 0) + prix;
-    if (!refusDuMontant(get(), fromBrass(note), { heros: h.id })) {
-      notes.set(h.id, note);
-      lines.push({ entree: entreeDeFait(h, faitDeLogement(h, quoi, -prix)), actorId: h.id });
+    if (noter(notes, h, prix, h.id, { heros: h.id })) {
+      if (prix > 0) lines.push({ entree: entreeDeFait(h, faitDeLogement(h, quoi, -prix)), actorId: h.id });
       return true;
     }
     entree.membre = sejourClos(entree.membre, lieu, borne - 1);
@@ -571,6 +652,8 @@ export function runDailyUpkeep(
     lines.push({ entree: entreeDeFait(h, faitDeLogement(h, quoi, 0, true)), actorId: h.id });
     return false;
   };
+  let nuitsManquees = 0;
+  let derniereNuitDuGroupe = nuitDuGroupe;
   for (let d = Math.min(last, derniereAube) + 1; d <= today; d++) {
     if (d > last) {
       const minuit = d * MINUTES_PER_DAY;
@@ -584,33 +667,47 @@ export function runDailyUpkeep(
         .map(({ heros }) => heros);
       const membresAuLogement = (ref: RefDeLieu) => logesDepuisLaVeille((lieu) => cleDuNoeud(lieu.noeud) === cleDuNoeud(ref));
       const membresALaScene = (id: string) => logesDepuisLaVeille((lieu) => sceneDuLogement(lieu.noeud, etat) === id);
-      // LDB 09 l.265
-      const soigne = (patient: Combatant, lieu: Logement | null | 'groupe') => {
-        const saitVeiller = (h: Combatant) => h !== patient && peutTenter(h, { skill: { id: HEAL_SKILL } }, cat);
+      /** Le jour `d` veillé du `patient` au `lieu` (`auRepos` : il s'est reposé toute la journée), parmi ceux qui sont auprès de
+       *  lui ce jour (`presents`) : son soignant porteur de dé (`porteurParId`), celui qui a la meilleure valeur de Guérison,
+       *  à égalité le premier de l'ordre (`maison`, `traitement-des-maladies`), diffère le Test qui le protège, avec les
+       *  présents que ses DR désignent, des maladies déclarées du patient le jour veillé (`dayIndex(debut)`) ; rend si la
+       *  Durée se réduit, tout veilleur compris. LDB 09 l.265 ; CRB 039 l.201 */
+      const soigne = (patient: Combatant, lieu: Logement | null | 'groupe', auRepos: boolean): boolean => {
         const memeCompagnie = (h: Combatant) => compagnieParHeros.get(h.id) === compagnieParHeros.get(patient.id);
-        if (lieu === 'groupe') {
-          return party.some(saitVeiller) || !!(scene && groupeAuLieu(scene.id)
-            && (veilleursDuGroupe.some(saitVeiller) || membresALaScene(scene.id).some((h) => memeCompagnie(h) && saitVeiller(h))));
+        const sceneDuLieu = lieu && lieu !== 'groupe' ? sceneDuLogement(lieu.noeud, etat) : undefined;
+        const presents = lieu === 'groupe'
+          ? [...party, ...(scene && groupeAuLieu(scene.id) ? [...veilleursDuGroupe, ...membresALaScene(scene.id).filter(memeCompagnie)] : [])]
+          : !lieu || lieu.depuis > debut ? []
+            : [...veilleursDuLieu(sceneDuLieu), ...membresAuLogement(lieu.noeud).filter(memeCompagnie),
+              ...(groupeAuLieu(sceneDuLieu) ? party.filter(memeCompagnie) : [])];
+        const candidats = presents.filter((h) => h !== patient && peutTenter(h, { skill: { id: HEAL_SKILL } }, cat));
+        const valeur = (h: Combatant) => testValue(h, { skill: { id: HEAL_SKILL } }, undefined, cat);
+        const soignant = candidats.filter((h) => porteurParId(get(), h.id)).reduce<Combatant | undefined>((meilleur, h) => (!meilleur || valeur(h) > valeur(meilleur) ? h : meilleur), undefined);
+        if (!candidats.length) return false;
+        const maladies = (patient.diseases ?? []).filter((dz) => dz.phase === 'active').map((dz) => dz.id);
+        if (soignant && maladies.length) {
+          const protection = testDeRegle('traitement-des-maladies', 'protection-du-soignant', cat);
+          differe(get, set, soignant, d, opts.onDeferTest, cat)({
+            kind: 'protection-du-soignant', label: protection.label, test: { skill: protection.skill }, difficulty: protection.difficulty,
+            meta: { patientId: patient.id, maladies, jour: dayIndex(debut), presents: presents.map((h) => h.id) },
+          });
         }
-        if (!lieu || lieu.depuis > debut) return false;
-        const sceneDuLieu = sceneDuLogement(lieu.noeud, etat);
-        return veilleursDuLieu(sceneDuLieu).some(saitVeiller)
-          || membresAuLogement(lieu.noeud).some((h) => memeCompagnie(h) && saitVeiller(h))
-          || (groupeAuLieu(sceneDuLieu) && party.some((h) => memeCompagnie(h) && saitVeiller(h)));
+        return !traitement?.soinAuRepos || auRepos;
       };
       for (const membre of party) {
         const h = quotidien ? inBattleId(etat.battle, membre.id) ?? membre : membre;
         if (h.dead) continue;
         const defer = differe(get, set, h, d, opts.onDeferTest, cat);
-        // Période NOURRIE (interlude « Entre deux aventures » : gîte et couvert payés par l'Argent
-        // à gaspiller, LDB 23) : chaque jour est un repas — la Faim ne s'installe jamais.
-        if (opts.fedDaily) lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
+        // LDB 23 l.17 ; LDB 57 l.36 ; règle `argent-a-gaspiller` ; MyEdO/game#7129
+        if (opts.fedDaily === 'offert' || nourriParSonTravail(h.id, minuit) || (opts.fedDaily === 'paye' && payeParSaCompagnie(h, d))) {
+          lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
+        }
         const jour = journeeDuHeros(h, {
           gardeManger: assures ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : rationsDuSac(h, cat),
           hasWater,
-          soigne: soigne(h, 'groupe'),
+          soigne: soigne(h, 'groupe', journeeDeRepos(d, true)),
           ...(incubation ? { peutDeclarer: (maladieId: string) => incubation(h.id, maladieId) } : {}),
-        }, defer, cat);
+        }, d, defer, cat);
         entretienDesPlaies(h, d, defer);
         recuperer(h, d, defer, true);
         lines.push(...lignesDEntretien(jour.lignes, h.id));
@@ -640,7 +737,7 @@ export function runDailyUpkeep(
         recuperer(b, d, defer, true);
         if (etat.battle) continue;
         const peutDeclarer = incubation ? (maladieId: string) => incubation(b.id, maladieId) : undefined;
-        const lignes = maladiesEtConvalescence(b, differe(get, set, b, d, opts.onDeferTest, cat), soigne(b, 'groupe') || soignees.has(b.id), peutDeclarer, cat);
+        const lignes = maladiesEtConvalescence(b, d, differe(get, set, b, d, opts.onDeferTest, cat), soigne(b, 'groupe', journeeDeRepos(d, true)) || soignees.has(b.id), peutDeclarer, cat);
         lines.push(...lignesDEntretien(lignes, b.id));
       }
       set({ possessions: possessionsDesBetesTouchees(get()) });
@@ -653,9 +750,9 @@ export function runDailyUpkeep(
         const lieu = borne && prise && !paieLaNote(entree, borne, prise, minuit) ? null : borne;
         if (lieu && prise) {
           lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
-          for (const c of contagionsDesCouchages(service!.nuit, prise, h, rng, cat)) contagion(c);
+          for (const c of contagionsDesCouchages(service!.nuit, prise, h, rng, dayIndex(debut), cat)) contagion(c);
         }
-        const jour = journeeDuHeros(h, { gardeManger: rationsDuSac(h, cat), hasWater: eauDuPays, soigne: soigne(h, lieu) }, defer, cat);
+        const jour = journeeDuHeros(h, { gardeManger: rationsDuSac(h, cat), hasWater: eauDuPays, soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)) }, d, defer, cat);
         entretienDesPlaies(h, d, defer);
         recuperer(h, d, defer, false);
         lines.push(...lignesDEntretien(jour.lignes, h.id));
@@ -676,9 +773,20 @@ export function runDailyUpkeep(
       const prise = service?.couchage ? { lodging: service.couchage, food: 'rien' } as const : null;
       const lieu = borne && prise && !paieLaNote(entree, borne, prise, aube) ? null : borne;
       if (!lieu && !idsAuMonde.has(heros.id)) continue;
-      if (lieu && prise) for (const c of contagionsDesCouchages(service!.nuit, prise, heros, rng, cat)) contagion(c);
+      if (lieu && prise) for (const c of contagionsDesCouchages(service!.nuit, prise, heros, rng, d - 1, cat)) contagion(c);
       lines.push(...lignesDEntretien(nuitDuDormeur(heros, differe(get, set, heros, d, opts.onDeferTest, cat), cat), heros.id));
       dormeurs.push(heros);
+    }
+    if (groupeDortAuMonde && d > nuitDuGroupe) {
+      if (party.some((membre) => inBattleId(etat.battle, membre.id))) nuitsManquees++;
+      else {
+        for (const h of party) {
+          if (h.dead) continue;
+          lines.push(...lignesDEntretien(nuitDuDormeur(h, differe(get, set, h, d, opts.onDeferTest, cat), cat), h.id));
+          dormeurs.push(h);
+        }
+        derniereNuitDuGroupe = d;
+      }
     }
     lines.push(...fireClockTriggers(get, 'onWake', { rng }, dormeurs));
     // LDB 09 l.554 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17
@@ -689,15 +797,15 @@ export function runDailyUpkeep(
     }
   }
   // LDB 16 l.92
-  if (regle('voyage-privation-de-sommeil', cat) === true) {
-    const missed = Math.max(0, today - Math.max(last, get().lastNightDay));
+  const privation = 'voyage-privation-de-sommeil';
+  if (regle(privation, cat) === true) {
+    const missed = groupeDortAuMonde ? nuitsManquees : Math.max(0, today - Math.max(last, get().lastNightDay));
     if (missed > 0) {
       for (const membre of party) {
         const h = quotidien ? inBattleId(etat.battle, membre.id) ?? membre : membre;
         if (h.dead) continue;
-        lines.push({ entree: ligneDeTexte(t('upkeep.sleepDeprived', { name: nomDe(h), n: missed, s: missed > 1 ? 's' : '' })), actorId: h.id });
         const applique = applyOps(h, [{ op: 'condition', id: { id: 'extenue' }, value: missed }], {
-          idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: cat,
+          idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: cat, source: { kind: 'regleOptionnelle', id: privation },
         });
         lines.push(...lignesDEntretien(applique, h.id));
       }
@@ -726,7 +834,7 @@ export function runDailyUpkeep(
         differe(get, set, porteur, d, opts.onDeferTest, cat)(spec);
       };
       if (horsBataille || quotidien) entretienDesPlaies(fiche, d, defer);
-      reposDesPnj.push(...maladiesEtConvalescence(fiche, defer, false, undefined, cat));
+      reposDesPnj.push(...maladiesEtConvalescence(fiche, d, defer, false, undefined, cat));
       if (quotidien) recuperer(fiche, d, defer, false);
       else if (horsBataille && needsRecoveryRoll(fiche, cat)) defer(testDeRecuperation());
       else applyRecoveryDay(fiche, null, reposDesPnj, cat);
@@ -747,6 +855,7 @@ export function runDailyUpkeep(
   set({
     ...(entretienDu ? { lastUpkeepDay: today, party: [...party] } : {}),
     derniereAubeDeLaReserve: aubeTraitee,
+    ...(derniereNuitDuGroupe > nuitDuGroupe ? { lastNightDay: derniereNuitDuGroupe } : {}),
     compagnies: compagnies.map((compagnie) => (compagnie.reserve.some((m) => m.sejoursPasses && servicesParMembre.has(m.heros.id)) ? {
       ...compagnie,
       reserve: compagnie.reserve.map((membre) => {
@@ -762,14 +871,23 @@ export function runDailyUpkeep(
     } : compagnie)),
   });
   // LDB 66 l.12-16 ; MyEdO/game#5906
-  for (const [id, note] of notes) garanti(payFromGroup(get, set, fromBrass(note), { motif: 'auberge' }, { heros: id }), id, 'note de logement couverte');
+  for (const [cle, { cotisation, du, parts }] of notes) {
+    garanti(payFromGroup(get, set, fromBrass(du), { motif: 'auberge', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'note de logement couverte');
+  }
+  // LDB 57 l.36 ; MyEdO/game#7129
+  for (const [cle, { cotisation, du, parts }] of couverts) {
+    const debits = garanti(payFromGroup(get, set, fromBrass(du), { motif: 'trainDeVie', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'couvert payé par la compagnie');
+    const payeurs = Object.keys(debits);
+    lines.push(...faitsDuMouvement(get(), debits, -1, SOURCE_DU_COUVERT).map((entree, i) => ({ entree, actorId: payeurs[i]! })));
+  }
   if (entretienDu) {
+    for (const [id, part] of Object.entries(nuitPayee ?? {})) dater(id, today, toBrass(part));
     garderSousLeursScenes(get, set, gardees);
     if (reposDesPnj.length) get().ecrireAuJournal(reposDesPnj);
     lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, battleRng())));
     lines.push(...lignesDEntretien(reglerLesGages(get, set, today)));
     payerLeTravail(get, set);
-    lines.push(...jugerLesTrainsDeVie(get, set, last, today, !!opts.fedDaily));
+    lines.push(...jugerLesTrainsDeVie(get, set, last, today, opts.fedDaily === 'offert', depensesDatees));
   }
   get().ecrireAuJournal(lines.map(({ entree }) => entree));
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);

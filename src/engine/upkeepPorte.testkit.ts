@@ -4,18 +4,18 @@
  * (1) collecter la spec — c'est ce que la porte reçoit — puis (2) INJECTER l'issue qu'il veut juger.
  *
  * `applique` est le miroir STRICT des appliers de nuit (`bandeDeNuit`, appliers `'maladie-test-quotidien' |
- * 'maladie-gangrene' | 'maladie-persistance')`, `src/noyau/restFlow.ts`) : mêmes trois routes, même lecture du
+ * 'maladie-perte-localisee' | 'maladie-persistance' | 'maladie-fin-de-duree')`, `src/noyau/restFlow.ts`) : mêmes trois routes, même lecture du
  * `meta`, et surtout LES MÊMES FONCTIONS — chaque route appelle l'unique foyer de sa conséquence
- * (`applyOps` ancré à la maladie, `applyDiseaseGangrene`, `applyDiseaseEnd` qui porte la guérison ET la
+ * (`applyOps` ancré à la maladie, `compterLaPerteLocalisee`, `applyDiseaseEnd` qui porte la guérison ET la
  * réconciliation des États portés par un passif). Le kit ne peut donc pas dériver de l'applier réel : il n'y a
  * qu'un exemplaire de chaque geste, et `maladie-porte-valeur.hors-store.test.ts` le mesure (cure kit === nuit).
  */
 import type { EntreeDuJournal } from './journal';
 import { idsDeTest } from './idsDeTest.testkit';
-import type { Combatant, UpkeepDeferTest } from './types';
+import type { Combatant, EffectSource, UpkeepDeferTest } from './types';
 import type { RNG } from './dice';
 import { applyOps, type GameOp } from './ops';
-import { applyDiseaseGangrene } from './disease';
+import { compterLaPerteLocalisee } from './disease';
 import { applyDiseaseEnd } from './rest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -39,10 +39,14 @@ export function applique(
 ): EntreeDuJournal[] {
   const sl = res.sl ?? 0;
   const meta = spec.meta ?? {};
-  if (spec.kind === 'maladie-persistance') return applyDiseaseEnd(c, String(meta.diseaseName ?? ''), res.success, sl, rng, catalogue);
-  if (spec.kind === 'maladie-gangrene') return applyDiseaseGangrene(c, String(meta.diseaseName ?? ''), res.success, Number(meta.be ?? 0));
-  if (res.success) return []; // `maladie-test-quotidien` : la réussite n'applique RIEN (branche `success` vide au schéma)
-  // MÊME ancrage que l'applier de nuit : la maladie est l'entité SOURCE de ce que son échec inflige.
+  if (spec.kind === 'maladie-persistance' || spec.kind === 'maladie-fin-de-duree') return applyDiseaseEnd(c, String(meta.diseaseName ?? ''), res.success, sl, rng, catalogue);
   const source = { kind: 'maladie' as const, id: String(meta.diseaseName ?? '') };
-  return applyOps(c, (meta.opsEchec ?? []) as GameOp[], { auteurId: null, idNeuf: idsDeTest, rng, sl, source, catalogue });
+  if (spec.kind === 'maladie-perte-localisee') {
+    const { applique: journal, perte } = compterLaPerteLocalisee(c, source.id, res.success, Number(meta.be ?? 0), catalogue);
+    return perte ? [...journal, ...applyOps(c, perte.ops, { auteurId: null, idNeuf: idsDeTest, rng, location: perte.localisation, source, catalogue })] : journal;
+  }
+  if (res.success) return []; // `maladie-test-quotidien` : la réussite n'applique RIEN (branche `success` vide au schéma)
+  // MÊME ancrage que l'applier de nuit : l'origine du symptôme est l'entité SOURCE de ce que son échec inflige.
+  const origine = meta.source as EffectSource | undefined;
+  return applyOps(c, (meta.opsEchec ?? []) as GameOp[], { auteurId: null, idNeuf: idsDeTest, rng, sl, ...(origine ? { source: origine } : {}), catalogue });
 }

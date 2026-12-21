@@ -6,6 +6,7 @@
  * sans établissement, il y a le gîte et le couvert au train de vie (`nuitDuLogement`, LDB 57 l.36, MyEdO/game#6083).
  */
 import type { Combatant } from '../engine/types';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import type { Jeu, Logement, MembreDeLaReserve, SejourDeLaReserve } from './etat';
 import type { PendingRest, RestFood, RestLodging } from './restFlow';
@@ -24,18 +25,19 @@ import { niveauxEffectifs, type EtatDesEntreprises } from './entreprises';
 import { refusDuService } from './lieuFlow';
 import { estUneAgglomeration } from '../engine/croissances';
 import { couchagesDeLaNuit, partsDuRepos, pitancesDuLieu, toitDuCouchage } from './restFlow';
-import { compagnieParId, effectifDeLaCompagnie, reserveDuHeros } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, reserveDuHeros, type EtatDesCompagnies } from './compagnies';
 import { refuserGeste } from './refusVisible';
+import { refusDuMontant } from './bourseFlow';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { garanti } from '../lib/garanti';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
+import { humanizeRefus } from './codex/humanize';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { t } from '../i18n';
 
 /** L'établissement que désigne le logement `ref` sur la carte de `s`, résolu sans la scène de son lieu, au niveau
  *  dont il a les avantages (`placeServices`, `niveauxEffectifs`) ; `undefined` : un lieu sans établissement, ou un nœud
@@ -86,6 +88,11 @@ export function noteDuJour(h: Combatant, ref: RefDeLieu, s: EtatDesEntreprises):
     + (pitance ? toBrass(noteDuService(h, nuit, { lodging: 'dehors', food: pitance }, cat)) : 0);
 }
 
+/** Le membre `h` de `s` paie-t-il de sa seule bourse sa note `note` (`refusDuMontant`, la cotisation du héros) ? Verdict
+ *  UNIQUE de la note d'un membre, lu par l'entretien (`runDailyUpkeep`) et par le sans-le-sou (`sansLeSou`). PUR.
+ *  LDB 66 l.12-16 ; MyEdO/game#5906 ; MyEdO/game#7129 */
+export const couvreSaNote = (s: EtatDesCompagnies, h: Combatant, note: Money): boolean => !refusDuMontant(s, note, { heros: h.id });
+
 const NUIT_SANS_SERVICE: ServiceDuLieu['nuit'] = { places: {}, quality: 'normale', couchages: [] };
 
 /** Le gîte et le couvert d'un lieu habité : le logis et sa table, au train de vie. LDB 57 l.36 ; MyEdO/game#6083 */
@@ -133,9 +140,9 @@ type PorteeDeLInstallation = 'groupe' | 'toutes';
 export function refusDInstallerLeReserviste(
   s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'worldMap'> & CatalogueDeLaPartie, membreId: string,
   logement: RefDeLieu | undefined, portee: PorteeDeLInstallation,
-): string | null {
+): RaisonDuRefus | null {
   const reserve = reserveDuHeros(s, membreId);
-  if (!reserve || (portee === 'groupe' && reserve.compagnie !== s.compagnieDuGroupe)) return t('pf.horsDeLaReserve');
+  if (!reserve || (portee === 'groupe' && reserve.compagnie !== s.compagnieDuGroupe)) return { motif: 'horsDeLaReserve' };
   return logement === undefined ? null : refusDuNoeud(s, logement);
 }
 
@@ -144,7 +151,7 @@ export function refusDInstallerLeReserviste(
  *  par `refusDInstallerLeReserviste`. */
 export function installerLeMembre(get: Get, set: Set, membreId: IdDeMembre, logement?: RefDeLieu): void {
   const refus = refusDInstallerLeReserviste(get(), membreId, logement, 'groupe');
-  if (refus) refuserGeste(get, set, refus);
+  if (refus) refuserGeste(get, set, humanizeRefus(refus, catalogueDu(get())));
   else installerLeReserviste(get, set, [membreId], logement, 'groupe');
 }
 
@@ -193,7 +200,7 @@ export function logerLaCompagnieASonLieu(get: Get, set: Set, id: IdDeCompagnie, 
 
 /** Le refus de changer ce que l'établissement `ref` sert à ses logés tant qu'une borne d'entretien d'un membre logé à ce
  *  nœud, ou qui l'a quitté, reste due ; `null` sinon. LDB 09 l.265 ; LDB 66 l.12-16 */
-export function refusDesSejoursDus(s: Jeu & Partial<CatalogueDeLaPartie>, ref: RefDeLieu): string | null {
+export function refusDesSejoursDus(s: Jeu & Partial<CatalogueDeLaPartie>, ref: RefDeLieu): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const cle = cleDuNoeud(ref);
   for (const { reserve } of s.compagnies) for (const { heros, lieu, sejoursPasses } of reserve) {
@@ -202,7 +209,7 @@ export function refusDesSejoursDus(s: Jeu & Partial<CatalogueDeLaPartie>, ref: R
     for (const sejour of sejours) {
       if (cleDuNoeud(sejour.noeud) !== cle) continue;
       const couchage = serviceDuLieu(heros, sejour.noeud, s).couchage !== null;
-      if (sejourEnAttente(sejour, s.lastUpkeepDay, s.derniereAubeDeLaReserve, couchage, cat)) return t('jet.ferme.etapesDues');
+      if (sejourEnAttente(sejour, s.lastUpkeepDay, s.derniereAubeDeLaReserve, couchage, cat)) return { motif: 'jetFerme', fermeture: 'etapesDues' };
     }
   }
   return null;

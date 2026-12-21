@@ -956,7 +956,7 @@ describe('garde de FACE D’AFFICHAGE (#1988 §7)', () => {
 
   it('les faces sont COLLECTÉES par leur type de retour, sur le corpus de la garde', () => {
     const faces = collectFacesDAffichage(corpusDeLaGarde());
-    for (const f of ['t', 'dataLabel', 'refLabel', 'trappingRefLabel', 'mutationTablePlayerLabel', 'specLabel', 'conditionLabel']) {
+    for (const f of ['t', 'dataLabel', 'refLabel', 'nomDe', 'trappingRefLabel', 'mutationTablePlayerLabel', 'specLabel', 'conditionLabel']) {
       expect(faces.has(f), `la face \`${f}\` doit être COLLECTÉE par son type de retour`).toBe(true);
     }
   });
@@ -974,6 +974,17 @@ describe('garde de FACE D’AFFICHAGE (#1988 §7)', () => {
       'm.set(trappingRefLabel(ref), 1);',
     ].join('\n');
     expect(identite(src)).toEqual([2, 3, 4, 5, 6, 7, 8, 9]);
+  });
+
+  it('(b) un test de PRÉSENCE (`=== undefined`, `!= null`) n’est pas une identité ; le texte comparé à un autre l’est', () => {
+    const src = [
+      'import { trappingRefLabel } from "../data";',
+      'const need = trappingRefLabel(ref);',
+      'export const a = need !== undefined;',
+      'export const b = null != trappingRefLabel(ref);',
+      'export const c = need === x;',
+    ].join('\n');
+    expect(identite(src)).toEqual([5]);
   });
 
   it('(b) ALIAS suivi, import RENOMMÉ suivi ; nom de face MASQUÉ par une liaison locale ignoré', () => {

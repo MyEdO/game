@@ -23,6 +23,7 @@ export { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu, type B
 export { etatInitialDuJeu, initialNet, objectifsDeLaPartie, type EtatDeJeu, type Jeu } from './etat';
 export {
   compagnieParId,
+  compagniesQuiTiennent,
   effectifDeLaCompagnie,
   membresDebout,
   herosPlaces,
@@ -41,7 +42,6 @@ export { argsAvecIntentionLocale, porteesDuTour } from './localIntent';
 export { previewAttack, activeCombatant, aAgiCeRound, ordreDuRoundSuivant } from './combatFlow';
 export {
   AVAILABILITIES,
-  CATEGORY_BY_SOURCE_KIND,
   CHAR_KEYS,
   DIFFICULTE_PAR_DEFAUT,
   DIFFICULTY_NAMES,
@@ -51,10 +51,12 @@ export {
   type Difficulty,
   type EffectSource,
 } from '../engine/types';
-export { elanDe, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
+export { elanDe, libelleDElan, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
 export { avecLeMontant, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
 export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
-export { activiteDeMecenat } from './verdictsDInterlude';
+export { uniteDeScore } from '../engine/tavernGame';
+export { texteDeLIssueDuPot } from './sequenceCore';
+export { activiteDeMecenat, libelleDeLEvenement } from './verdictsDInterlude';
 export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export {
@@ -70,12 +72,13 @@ export {
   type ChampDeReserve,
   type FaitDEtat,
   type FaitDObjet,
-  type ObjetTenu,
+  type IssueDObjet,
 } from '../engine/faits';
-export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeRefus, humanizeSansObjet, refusDit } from './codex/humanize';
+export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeRefus, humanizeSansObjet, libelleDeLEntite, refusDit } from './codex/humanize';
 export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export { idDeLaStructure } from '../engine/structures';
+export { noeudsDuLieu } from '../engine/factions';
 export { penaliteDIvresse, rangeeDIvresse } from '../engine/drunkenness';
 export {
   ligneDeTexte,
@@ -84,10 +87,15 @@ export {
   type Designe,
   type EntreeDuCoup,
   type EntreeDuJournal,
+  type EtapeDuSort,
   type EtenduAcheveParUnFait,
   type FaitDuGrappin,
   type FaitDuTour,
+  type CompteDeFlux,
+  type EffetDeBataille,
   type GesteJoue,
+  type JalonDeFlux,
+  type Piste,
   type RecapTone,
   type SourceDuFait,
   type SujetDuCamp,
@@ -97,7 +105,7 @@ export { findCritEntrySuffered, type CritiqueDuCombattant } from '../engine/crit
 export { shipLocationLabel, type CritiqueDuNavire } from '../engine/shipCritical';
 export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
-export type { IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
+export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';
 export { strandingPenalty } from '../engine/seaPerils';
 export { stepDetail, stepPrecision } from './rollSeam';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
@@ -109,6 +117,7 @@ export {
   dayPhase,
   formatImperial,
   formatJourImperial,
+  heureImperiale,
   jourImperial,
   MINUTES_PER_DAY,
   toDate,
@@ -116,9 +125,11 @@ export {
   type ImperialDate,
 } from '../engine/clock';
 export { libelleDeDistance, travelModeLabels } from '../engine/travel';
+export { allureLabel } from '../engine/mountTravel';
 export { clockLabel } from '../engine/duration';
 export { currentSeason } from '../engine/travelStages';
-export { dailyWaterLitres } from '../engine/seaWeather';
+export { dailyWaterLitres, seaWeatherLabel, type SeaWeather, type WindDirection } from '../engine/seaWeather';
+export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';
 export { makeRNG, type RNG } from '../engine/dice';
 export { COND, hasCondition, isConditionLocked, isOutOfAction, limiteDeCritiques, raisonVerrouEtat, refusDeDetermination } from '../engine/conditions';
@@ -127,6 +138,9 @@ export { casesDuNiveau } from '../engine/casesDeCarriere';
 export { spellCost, talentOuvre } from '../engine/grimoire';
 export { spellSupportOf } from '../engine/spellspec';
 export { castingKindOf } from '../engine/combatFeatures/dispatch';
+export { reloadProgressOf } from '../engine/weaponLoad';
+export { armeDeLaRecharge, rechargeDuTour, seuilDeRecharge } from './monde/shipPostes';
+export { armesDuCombattant } from './equipementDessine';
 export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
 export {
   cibleDuTest,
@@ -137,7 +151,7 @@ export {
 export { actesDuSoinPayant, previsualiserLeTest, voiesDuTestDeScene } from './combatEffects';
 export { TIME_COST } from '../engine/timeCost';
 export { encumbrancePenalties } from '../engine/encumbrance';
-export { qualityWearMods, wornArmourPenalty } from '../engine/wearPenalty';
+export { penalitesEnVigueur } from '../engine/wearPenalty';
 export { consommableDe, isConsumable } from '../engine/consumables';
 export { effectiveWeaponDamage } from '../engine/weaponDamage';
 export { ZONES_D_ARMURE } from '../engine/classementDeTrait';
@@ -158,7 +172,7 @@ export { arena, buildScene } from './mapSpec';
 export { avecRencontres, type AuthoredEnemy, type EnnemiSansPosition } from './monde/encounterAuthoring';
 export {
   advancementLabel,
-  bandeDe,
+  bandesDe,
   byId,
   careerLabelFor,
   characteristics,
@@ -668,7 +682,7 @@ export { musiqueDeLaPartie, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
 export { fxDuLieu, meteoDuRegard, meteoSurLesBandes, voilesDuLieu, type FxDuLieu, type MeteoDuRegard } from './monde/meteo';
 export { meteoDuLieu, type MeteoDuLieu } from './meteoDuLieu';
 export { sceneSun } from './monde/soleil';
-export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, type ConsequenceEnVue, type JetEnVue, type LigneDeJet } from './jetsEnVue';
+export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, referenceDuSujet, type ConsequenceEnVue, type JetEnVue, type LigneDeJet } from './jetsEnVue';
 export { tonDuFait } from './recapLine';
 export { fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
 export { fenetreDIncantation, type FenetreDIncantation, type IssueDuLancer } from './fenetreDIncantation';
@@ -680,6 +694,7 @@ export {
   estEquipee,
   ficheDuCombattant,
   ficheDuPorteur,
+  iconeDeLObjet,
   porteurDeLaFiche,
   renvoyable,
   type EntreeDeLaFiche,
@@ -740,10 +755,12 @@ export {
   boitesAuNiveau,
   carteEnVue,
   coupe,
-  lieuDuPlan,
+  lieuDuNoeud,
   mondeEnVue,
   montreAuNiveau,
+  planDuCadre,
   ECHELLE_DU_LIEU_SANS_NOM,
+  tenantDeLaMarque,
   tenueDuLieu,
   trajetsDepuis,
   type CarteEnVue,
@@ -753,19 +770,20 @@ export {
   type LieuMisEnPage,
   type PlanDeLaCarte,
   type PlanMisEnPage,
+  type RouteDuPlan,
   type TenantEnVue,
   type TrajetEnVue,
 } from './carteEnVue';
 export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDeLaRegion, surligneDuDecor, type DecorDuPlan } from './decorDeCarte';
 export type { DecorDeCarte } from '../data/schemas/grammaire/decor';
-export { accueilDeLArrivee, lieuEnVue } from './lieuEnVue';
+export { accueilDeLArrivee, lieuEnVue, type GesteDuService } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
 export { prixDAchat } from './merchantFlow';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, type MarcheEnVue } from './marcheEnVue';
 export { escaleEnVue } from './escaleEnVue';
 export { bordEnVue } from './bordEnVue';
-export { echoppesDuLieu } from './lieuFlow';
+export { echoppesDuLieu, objectifsDeLOffre } from './lieuFlow';
 export { refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
 export { refusDuMarche } from './landMarketFlow';
@@ -921,7 +939,7 @@ export {
   type PrefValue,
 } from './preferences';
 export {
-  snapshotSave, lireSave, exporterLaSauvegarde, chargerLaSave, refusDeSauvegarde, estUnPointDeReprise, pointDeRepriseAGarder, unpackHouseRules,
+  snapshotSave, nomDeLaScene, lireSave, exporterLaSauvegarde, chargerLaSave, refusDeSauvegarde, estUnPointDeReprise, pointDeRepriseAGarder, unpackHouseRules,
   type SaveGame, type ObsoleteCause, type RefusDeSauvegarde, CAUSES_DE_REFUS_DE_SAVE,
 } from './persistance/save';
 export { FORMAT_DES_CONTENUS_DE_PROJET } from './persistance/formats.generated';
@@ -938,6 +956,7 @@ export {
 export {
   CADRE,
   dansLaRegion,
+  enVille,
   LARGEUR_DU_SYMBOLE,
   ProjetRefuse,
   UNITES_DU_PLAN_DE_CARTE,

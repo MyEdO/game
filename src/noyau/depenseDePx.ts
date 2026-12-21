@@ -6,13 +6,13 @@ import { coutDeLAugmentation, mentorBlocks, validateCareerChange, type CareerCha
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
-import { refLabel } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { catalogueDu } from '../engine/catalogueDu';
 import { talentMaxReached, arcaneDomainGate } from '../engine/careerSlots';
 import { eligibleTalent, spellCost, verdictApprentissage } from '../engine/grimoire';
 import { modeleDe } from '../engine/modeleDeProgression';
-import { t } from '../i18n';
+import type { RaisonDuRefus } from '../engine/journal';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { refusDepensePx } from './verrousDeFiche';
@@ -35,28 +35,28 @@ function mentorRequis(s: Pick<Jeu, 'flags'>, hero: Combatant, inCareer: boolean,
   return mentorBlocks(inCareer, regleDeProgression(hero, 'progression-mentor', cat), !!s.flags['mentor']);
 }
 
-/** Refus d'augmenter par les PX la Compétence `skillId` hors carrière quand le modèle de `hero` ferme les Compétences
+/** Refus d'augmenter par les PX la Compétence `competence` hors carrière quand le modèle de `hero` ferme les Compétences
  *  avancées hors carrière, ou `null`. Lu par `refusDAugmentation`. CRB 018 l.69 */
-function refusDeCompetenceHorsCarriere(hero: Combatant, skillId: string, what: string, inCareer: boolean, cat: Catalogue): string | null {
-  const fermee = !inCareer && !modeleDe(hero).horsCarriere.competencesAvancees && entreeDe('skills', skillId, cat)?.acces === 'avancee';
-  return fermee ? t('pf.advancedSkillOutOfCareer', { name: nomDe(hero), what }) : null;
+function refusDeCompetenceHorsCarriere(hero: Combatant, competence: RefDesignee, inCareer: boolean, cat: Catalogue): RaisonDuRefus | null {
+  const fermee = !inCareer && !modeleDe(hero).horsCarriere.competencesAvancees && entreeDe('skills', competence.id, cat)?.acces === 'avancee';
+  return fermee ? { motif: 'advancedSkillOutOfCareer', qui: nomDe(hero), competence } : null;
 }
 
 /** Refus d'acquérir le Talent (id, spec) propre au Talent : Maxi atteint (LDB 10), puis Domaine
  *  arcanique refusé (`arcaneDomainGate`, LDB 46 l.177). Verdict UNIQUE d'`acheterLeTalent` et de la vue
  *  d'avancement ; le combat et les PX se refusent à part (`refusDepensePx`). */
-export function refusDAcquerirLeTalent(hero: Combatant, talentId: string, spec: string | undefined, cat: Catalogue = catalogueDuProcessus()): string | null {
-  const label = refLabel('talents', { id: talentId, spec }, undefined, cat);
-  if (talentMaxReached(hero, talentId, spec, cat)) return t('pf.talentMaxed', { name: nomDe(hero), label });
+export function refusDAcquerirLeTalent(hero: Combatant, talentId: string, spec: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+  const quoi = { talent: { id: talentId, spec } };
+  if (talentMaxReached(hero, talentId, spec, cat)) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: { motif: 'talentMax' } };
   if (spec == null || !entreeDe('talents', talentId, cat)?.grantsArcaneDomain) return null;
   const gate = arcaneDomainGate(hero, spec, cat);
-  return gate.ok ? null : t('pf.refused', { name: nomDe(hero), what: label, reason: gate.reason ?? '' });
+  return gate.ok ? null : { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: gate.reason };
 }
 
-/** Refus d'une dépense de `cost` PX que le héros n'a pas : la raison affichée, ou `null`. Verdict UNIQUE
- *  des achats de progression (en tête du geste, avant le moteur) et de la vue d'avancement. */
-export function refusDePx(hero: Combatant, cost: number): string | null {
-  return (hero.xp ?? 0) < cost ? t('pf.notEnoughXp', { name: nomDe(hero), cost }) : null;
+/** Refus d'une dépense de `cost` PX que le héros n'a pas, ou `null`. Verdict UNIQUE des achats de progression (en tête
+ *  du geste, avant le moteur) et de la vue d'avancement. */
+export function refusDePx(hero: Combatant, cost: number): RaisonDuRefus | null {
+  return (hero.xp ?? 0) < cost ? { motif: 'pxInsuffisantsDuHeros', qui: nomDe(hero), cout: cost } : null;
 }
 
 /** Le prochain DR que le héros peut racheter en mêlée. Le talent peut déjà
@@ -71,19 +71,19 @@ export function entrainementDeLaMain(heros: Combatant, cat: Catalogue) {
   return { perte, rang, cout, refus: refusDePx(heros, cout) };
 }
 
-/** Refus de la prochaine Augmentation de `cible` (`what` : son libellé) : combat (`refusDepensePx`), mentor absent
- *  (`mentorRequis`), Compétence avancée fermée hors carrière, chiffrage (`coutDeLAugmentation`, remise `remise`
- *  comprise), puis PX — ou `null`. Verdict UNIQUE d'`acheterLaCaracteristique`, d'`acheterLaCompetence` et de la vue
- *  d'avancement. LDB 07 l.89 ; CRB 018 l.69 */
+/** Refus de la prochaine Augmentation de `cible` : combat (`refusDepensePx`), mentor absent (`mentorRequis`), Compétence
+ *  avancée fermée hors carrière, chiffrage (`coutDeLAugmentation`, remise `remise` comprise), puis PX — ou `null`.
+ *  Verdict UNIQUE d'`acheterLaCaracteristique`, d'`acheterLaCompetence` et de la vue d'avancement. LDB 07 l.89 ;
+ *  CRB 018 l.69 */
 export function refusDAugmentation(
-  s: Pick<Jeu, 'battle' | 'flags'> & Partial<CatalogueDeLaPartie>, hero: Combatant, cible: CibleDAugmentation, inCareer: boolean, what: string, remise = 0,
-): string | null {
+  s: Pick<Jeu, 'battle' | 'flags'> & Partial<CatalogueDeLaPartie>, hero: Combatant, cible: CibleDAugmentation, inCareer: boolean, remise = 0,
+): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const c = coutDeLAugmentation(hero, cible, inCareer, remise, cat);
   return refusDepensePx(s)
-    ?? (mentorRequis(s, hero, inCareer, cat) ? t('pf.charNeedsMentor', { name: nomDe(hero), what }) : null)
-    ?? (cible.kind === 'competence' ? refusDeCompetenceHorsCarriere(hero, cible.competence.id, what, inCareer, cat) : null)
-    ?? (c.ok ? refusDePx(hero, c.cout) : t('pf.refused', { name: nomDe(hero), what, reason: c.raison }));
+    ?? (mentorRequis(s, hero, inCareer, cat) ? { motif: 'charNeedsMentor', qui: nomDe(hero), quoi: cible } : null)
+    ?? (cible.kind === 'competence' ? refusDeCompetenceHorsCarriere(hero, cible.competence, inCareer, cat) : null)
+    ?? (c.ok ? refusDePx(hero, c.cout) : { motif: 'progressionRefusee', qui: nomDe(hero), quoi: cible, raison: c.raison });
 }
 
 /** Le prix d'apprendre `sp` (`spellCost`, `full`) et le prix de CET achat (`cout`) sous la remise `discountXp`
@@ -97,15 +97,15 @@ export function prixDuSort(hero: Combatant, sp: EntreeDuDataset<'spells'>, opts:
 /** Refus d'apprendre le sort `spellId` : sort introuvable, déjà connu ou inapprenable, PX (remise `opts` comprise,
  *  `prixDuSort`), puis Maxi du Talent de Magie du Chaos qui le paie (LDB 10 l.704-708) — ou `null`. Verdict UNIQUE
  *  d'`acheterLeSort` et de son offre (`gesteDAchatDuSort`) ; le combat se refuse à part (`refusDepensePx`). */
-export function refusDAchatDuSort(hero: Combatant, spellId: string, opts: { discountXp?: number } = {}, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusDAchatDuSort(hero: Combatant, spellId: string, opts: { discountXp?: number } = {}, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const sp = entreeDe('spells', spellId, cat);
-  if (!sp) return t('pf.spellNotFound', { id: spellId });
+  if (!sp) return { motif: 'sortAbsent', id: spellId };
   const prix = prixDuSort(hero, sp, opts, cat);
-  if (!prix) return t(verdictApprentissage(hero, sp, cat) === 'dejaConnu' ? 'pf.spellAlreadyKnown' : 'pf.spellCannotLearn', { name: nomDe(hero), spell: sp.label });
+  if (!prix) return { motif: verdictApprentissage(hero, sp, cat) === 'dejaConnu' ? 'sortDejaConnu' : 'sortInapprenable', qui: nomDe(hero), sort: { id: sp.id } };
   const manque = refusDePx(hero, prix.cout);
   if (manque) return manque;
   const talent = eligibleTalent(hero, sp, cat)!;
-  return talent.kind === 'chaos' && prix.full > 0 && talentMaxReached(hero, talent.talentId, talent.spec, cat) ? t('adv.talentMax') : null;
+  return talent.kind === 'chaos' && prix.full > 0 && talentMaxReached(hero, talent.talentId, talent.spec, cat) ? { motif: 'talentMax' } : null;
 }
 
 /** La Carrière `careerId` est-elle fermée à l'Espèce de `hero` (`carriereOuverteA`) ? LDB 05 l.275, l.310 ; CRB 048 l.72 */
@@ -131,7 +131,7 @@ export function contexteDeChangement(hero: Combatant, newCareer: string, newLeve
  *  rend `changerDeCarriere`, ou `null`. Verdict UNIQUE du geste et de la vue d'avancement. */
 export function refusDeChangerDeCarriere(
   s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie>, hero: Combatant, newCareer: string, newLevel: number, completed: boolean,
-): string | null {
+): RaisonDuRefus | null {
   const v = validateCareerChange(hero, newCareer, newLevel, contexteDeChangement(hero, newCareer, newLevel, completed, catalogueDu(s)));
-  return refusDepensePx(s) ?? (v.ok ? refusDePx(hero, v.cost) : t('pf.careerRefused', { name: nomDe(hero), reason: v.reason ?? '' }));
+  return refusDepensePx(s) ?? (v.ok ? refusDePx(hero, v.cost) : { motif: 'careerRefused', qui: nomDe(hero), raison: v.reason });
 }

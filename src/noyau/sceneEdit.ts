@@ -75,16 +75,19 @@ import {
   refusDeRetirerLEtablissement,
   supprimerLieu,
   supprimerRoute,
+  decorDe,
   majDuDecor,
   retirerDuDecor,
   ajouterRegion,
   supprimerRegion,
+  reprojeter,
   type CollectionDuDecor,
   type PatchDeCarte,
   type PatchDeRoute,
 } from './worldMapEdit';
 import { t as tr, type MsgKey } from '../i18n';
 import { nextEntityId } from '../lib/entityId';
+import type { IdDeRegion } from '../lib/idDeLieu';
 import { idDEntiteNeuf, idsDesAutresScenes, type IdsDesAutresScenes } from './monde/idsDEntites';
 import { siegeEmplacementEntity } from './monde/siegeEmplacement';
 import { stairFlightCells, interiorCells } from './planDefects';
@@ -1336,7 +1339,7 @@ interface EcritureDeScene<D> {
  *  session (`SessionDEdition`, `entreesDeFiche`). #3606 */
 export interface EcritureDuPorteur<D> {
   ecrire: (projet: ProjetDEdition, sceneId: string, avant: D, apres: D, cat: Catalogue) => EcritureDeValeur<ProjetDEdition>;
-  creer?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, avec: string | undefined, entrees: readonly EntreeNommee[], cat: Catalogue) => { projet: ProjetDEdition; id: string } | undefined;
+  creer?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, avec: string | undefined, entrees: readonly EntreeNommee[], cat: Catalogue, cadre: IdDeRegion | null) => { projet: ProjetDEdition; id: string } | undefined;
   refusDeCreer?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, cat?: Catalogue) => string | undefined;
   avecs?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, entrees: readonly EntreeNommee[]) => readonly string[];
   renommer?: (projet: ProjetDEdition, sceneId: string, de: string, vers: string, entrees: readonly EntreeNommee[], cat: Catalogue) => ProjetDEdition;
@@ -1498,11 +1501,12 @@ function routeEcrite(projet: ProjetDEdition, _sceneId: string, avant: MapRoute, 
 const lieuDeLaSel = (projet: ProjetDEdition, depuis: Sel): MapPlace | undefined =>
   (depuis?.type === 'place' ? projet.worldMap?.places.find((p) => p.id === depuis.id) : undefined);
 
-/** La carte `carte` où un lieu neuf est posé à `pos` (`ajouterLieu`, borné et décalé), sous un identifiant qu'aucun de
- *  ses lieux ne porte (`nextEntityId`), lié à la première des scènes `scenes`. #3606 */
-export function lieuNeuf(carte: WorldMap, pos: MapPlace['pos'], scenes: readonly { id: string }[], cat: Catalogue): { carte: WorldMap; id: string } {
+/** La carte `carte` où un lieu neuf est posé à `pos` du cadre `cadre` (`ajouterLieu`, borné et décalé), sous un
+ *  identifiant qu'aucun de ses lieux ne porte (`nextEntityId`), lié à la première des scènes `scenes`. #3606
+ *  MyEdO/game#4277 */
+export function lieuNeuf(carte: WorldMap, pos: MapPlace['pos'], scenes: readonly { id: string }[], cadre: IdDeRegion | null, cat: Catalogue): { carte: WorldMap; id: string } {
   const id = nextEntityId('lieu', carte.places.map((p) => p.id));
-  return { carte: ajouterLieu(carte, id, pos, scenes, cat), id };
+  return { carte: ajouterLieu(carte, id, pos, scenes, cadre, cat), id };
 }
 
 /** La carte `carte` où un point d'intérêt neuf est posé au plan du lieu `lieu`, à `pos` (`ajouterPoi`, borné), sous un
@@ -1519,9 +1523,10 @@ export function poiNeuf(carte: WorldMap, lieu: string, pos: PlacePoi['pos'], sce
 const PREFIXES_DU_DECOR: { readonly [C in CollectionDuDecor]: string } = { poses: 'pose', zones: 'zone', traces: 'trace' };
 
 /** La carte `carte` où `poser` pose un élément neuf de la collection `collection` du décor, sous un identifiant
- *  qu'aucun élément de cette collection ne porte (`nextEntityId`) ; `undefined` s'il le refuse. #5630 */
+ *  qu'aucun élément de cette collection, dans aucun décor de la carte (`decorDe`), ne porte (`nextEntityId`) ;
+ *  `undefined` s'il le refuse. #5630 MyEdO/game#4277 */
 export function decorNeuf(carte: WorldMap, collection: CollectionDuDecor, poser: (carte: WorldMap, id: string) => WorldMap): { carte: WorldMap; id: string } | undefined {
-  const id = nextEntityId(PREFIXES_DU_DECOR[collection], (carte.decor?.[collection] ?? []).map((e) => e.id));
+  const id = nextEntityId(PREFIXES_DU_DECOR[collection], decorDe(carte)[collection].map((e) => e.id));
   const posee = poser(carte, id);
   return posee === carte ? undefined : { carte: posee, id };
 }
@@ -1533,12 +1538,12 @@ const ecritureDuDecor = <C extends CollectionDuDecor>(collection: C): EcritureDu
   retirer: (projet, _sceneId, id) => surLaCarte(projet, (carte) => retirerDuDecor(carte, collection, id)),
 });
 
-/** La carte `carte` où une région neuve est déclarée, de contour `contour` s'il en a un (`ajouterRegion`), sous un
- *  identifiant qu'aucune de ses régions ne porte (`nextEntityId`), libellée ; `undefined` si elle la refuse.
- *  MyEdO/game#5490 */
-export function regionNeuve(carte: WorldMap, contour?: readonly MapPlace['pos'][]): { carte: WorldMap; id: string } | undefined {
+/** La carte `carte` où une région neuve est déclarée, fille de la ville du cadre `cadre` (`null` : d'aucune région), de
+ *  contour `contour` s'il en a un (`ajouterRegion`), sous un identifiant qu'aucune de ses régions ne porte
+ *  (`nextEntityId`), libellée ; `undefined` si elle la refuse. MyEdO/game#5490 MyEdO/game#4277 */
+export function regionNeuve(carte: WorldMap, cadre: IdDeRegion | null, contour?: readonly MapPlace['pos'][]): { carte: WorldMap; id: string } | undefined {
   const id = nextEntityId('region', (carte.regions ?? []).map((r) => r.id));
-  const posee = ajouterRegion(carte, id, tr('ecran.editeur.region.neuve'), contour);
+  const posee = ajouterRegion(carte, id, tr('ecran.editeur.region.neuve'), cadre, contour);
   return posee === carte ? undefined : { carte: posee, id };
 }
 
@@ -1555,27 +1560,31 @@ function regionRenommee(projet: ProjetDEdition, de: string, vers: string, cat: C
   return DOCUMENTS.carte.ecrire(projet, '', { ...copie, regions: copie.regions!.map((r) => (r.id === de ? { ...r, id: idDeRegionSchema.parse(next) } : r)) });
 }
 
-/** L'écriture d'une région de la carte : son remplacement (`remplace`), sa création, sans contour (`regionNeuve`), son
- *  renommage propagé (`regionRenommee`) et son retrait en cascade (`supprimerRegion`). MyEdO/game#5490 */
+/** L'écriture d'une région de la carte : son remplacement (`remplace`), ce qui y change de cadre reprojeté (`reprojeter`) ;
+ *  sa création, sans contour, au cadre montré (`regionNeuve`), son renommage propagé (`regionRenommee`) et son retrait en
+ *  cascade (`supprimerRegion`), reprojeté de même. MyEdO/game#5490 MyEdO/game#4277 */
 const ECRITURE_DE_LA_REGION: EcritureDuPorteur<DonneeDuPorteur['region']> = {
-  ecrire: remplace('region'),
-  creer: (projet) => {
-    const neuve = projet.worldMap && regionNeuve(projet.worldMap);
+  ecrire: (projet, sceneId, avant, apres, cat) => {
+    const ecrite = remplace('region')(projet, sceneId, avant, apres, cat);
+    return ecrite.ok ? { ok: true, valeur: surLaCarte(ecrite.valeur, (carte) => reprojeter(projet.worldMap!, carte)) } : ecrite;
+  },
+  creer: (projet, _sceneId, _depuis, _avec, _entrees, _cat, cadre) => {
+    const neuve = projet.worldMap && regionNeuve(projet.worldMap, cadre);
     return neuve && { projet: DOCUMENTS.carte.ecrire(projet, '', neuve.carte), id: neuve.id };
   },
   renommer: (projet, _sceneId, de, vers, _entrees, cat) => regionRenommee(projet, de, vers, cat),
-  retirer: (projet, _sceneId, id) => surLaCarte(projet, (carte) => supprimerRegion(carte, id)),
+  retirer: (projet, _sceneId, id) => surLaCarte(projet, (carte) => reprojeter(carte, supprimerRegion(carte, id))),
 };
 
 /** Le centre des bornes de la carte (`BORNES_DE_CARTE`). */
-const CENTRE_DE_CARTE = { x: (BORNES_DE_CARTE.x.min + BORNES_DE_CARTE.x.max) / 2, y: (BORNES_DE_CARTE.y.min + BORNES_DE_CARTE.y.max) / 2 };
+export const CENTRE_DE_CARTE = { x: (BORNES_DE_CARTE.x.min + BORNES_DE_CARTE.x.max) / 2, y: (BORNES_DE_CARTE.y.min + BORNES_DE_CARTE.y.max) / 2 };
 
-/** Le projet `projet` où un lieu neuf est posé au centre des bornes de sa carte (`lieuNeuf`) ; `undefined` sans carte.
- *  Le pointeur, lui, le pose au point appuyé. #3606 */
-function lieuCree(projet: ProjetDEdition, cat: Catalogue): { projet: ProjetDEdition; id: string } | undefined {
+/** Le projet `projet` où un lieu neuf est posé au centre des bornes du cadre `cadre` de sa carte (`lieuNeuf`) ;
+ *  `undefined` sans carte. Le pointeur, lui, le pose au point appuyé. #3606 MyEdO/game#4277 */
+function lieuCree(projet: ProjetDEdition, cadre: IdDeRegion | null, cat: Catalogue): { projet: ProjetDEdition; id: string } | undefined {
   const carte = projet.worldMap;
   if (!carte) return undefined;
-  const pose = lieuNeuf(carte, CENTRE_DE_CARTE, projet.scenes, cat);
+  const pose = lieuNeuf(carte, CENTRE_DE_CARTE, projet.scenes, cadre, cat);
   return { projet: DOCUMENTS.carte.ecrire(projet, '', pose.carte), id: pose.id };
 }
 
@@ -1735,8 +1744,8 @@ export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureD
   },
   scene: { ...deLaScene({ renommerElement: elementDeLaSceneRenomme, retirerElement: empriseRetiree }), ecrire: remplace('scene') },
   lieu: {
-    ecrire: (projet, _sceneId, avant, apres) => ({ ok: true, valeur: surLaCarte(projet, (carte) => majLieu(carte, avant.id, patchEntre(avant, apres))) }),
-    creer: (projet, _sceneId, _depuis, _avec, _entrees, cat) => lieuCree(projet, cat),
+    ecrire: (projet, _sceneId, avant, apres) => ({ ok: true, valeur: surLaCarte(projet, (carte) => reprojeter(carte, majLieu(carte, avant.id, patchEntre(avant, apres)))) }),
+    creer: (projet, _sceneId, _depuis, _avec, _entrees, cat, cadre) => lieuCree(projet, cadre, cat),
     retirer: (projet, _sceneId, id) => surLaCarte(projet, (carte) => supprimerLieu(carte, id)),
     retirerElement: (projet, _sceneId, id, element) => surLaCarte(projet, (carte) => {
       const patch = etablissementRetire(carte.places.find((p) => p.id === id)!, element);

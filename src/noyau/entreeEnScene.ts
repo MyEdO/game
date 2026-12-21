@@ -8,12 +8,12 @@ import { poserCapDuGroupe } from './monde/combatants';
 import { etatInitialDuJeu, type Jeu } from './etat';
 import * as possessionsFlow from './possessionsFlow';
 import { bus, EVT } from './bus';
-import { entreeDeNarration } from '../engine/journal';
+import { entreeDeNarration, type RaisonDuRefus } from '../engine/journal';
+import { humanizeRefus } from './codex/humanize';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { openEncounterPsych } from './encounterPsychFlow';
 import { pushReveal } from './combatEffects';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { refuserGeste } from './refusVisible';
 import { suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences, resumeSuspendedCascade } from './cascade';
@@ -27,7 +27,7 @@ import { campaignStart, dayIndex, MINUTES_PER_DAY, minutesUntilNext } from '../e
 import { placeOfScene } from './worldMap';
 import { refusDesCompagniesDeDepart, refusDuReglageDuTour } from './tourDeCampagne';
 import { refusDuProfil } from './profilsDeCompagnie';
-import { avecLaPosition, herosPlaces } from './compagnies';
+import { avecLaCompagnie, avecLaPosition, herosPlaces } from './compagnies';
 import { poserLEntrepriseDeDepart, poserLesBiensDuHeros } from './tenueFlow';
 import type { Get, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -45,8 +45,13 @@ function compteursDeRencontreBornesALaScene(s: Pick<Jeu, 'party' | 'fichesDesPnj
 
 /** Pourquoi le groupe ne quitte pas la scène pour `sceneId` : elle n'est pas au registre ; `null` sinon. Verdict de
  *  `quitterLaScene` et de l'effet `transition`. PUR. */
-export const refusDeQuitterLaScene = (sceneId: string): string | null =>
-  (sceneDuRegistre(sceneId) ? null : t('store.sceneMissing', { scene: sceneId }));
+export const refusDeQuitterLaScene = (sceneId: string): RaisonDuRefus | null =>
+  (sceneDuRegistre(sceneId) ? null : { motif: 'sceneInconnue', id: sceneId });
+
+/** Le départ d'une carte est-il déjà posé dans la partie `s` : une compagnie pilotée (`Compagnie.pilotage`) s'y tient,
+ *  ce que seules la pose des compagnies de départ (`poserLesCompagniesDeDepart`) et les levées du tour qui la suit
+ *  font naître. PUR. MyEdO/game#7148 */
+const departPose = (s: Pick<Jeu, 'compagnies'>): boolean => s.compagnies.some((c) => c.pilotage !== undefined);
 
 export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
   return {
@@ -65,7 +70,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
         compagnieDuGroupe, dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts, suiteDesBrouillons, creation,
       } = s;
       const groupe = premierJeuDuGroupePourLaDestinee(s, s.party);
-      const { compagnies } = avecLaPosition(s, null);
+      const compagnies = avecLaCompagnie(avecLaPosition(s, null).compagnies, s.compagnieDuGroupe, ({ travail: _travail, ...c }) => c);
       const journal = scene.startMessage ? [entreeDeNarration(dataLabel(scene.startMessage.texte))] : [];
       const capEntrant = start?.facing ?? spawnFacing(pos, rectJouable(scene));
       const debut = campaignStart(s.catalogue);
@@ -94,8 +99,8 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // Semis des Possessions de dotation (#617/#618) — ICI, jamais `loadGame` (qui restaure
       // `data.possessions` de la save) : `lancerLaScene` est le SEUL seam qui repart d'un registre
       // `possessions` vidé (le reset ci-dessus), pour toute partie neuve (créateur → campagne,
-      // devtools scenario()/campaign()) — `quitterLaScene`/`chargerLeProjet` (scène suivante d'un même
-      // projet) n'y repassent pas, `party` déjà doté n'est jamais re-semé (garde de la fonction).
+      // devtools scenario()/campaign()) — `quitterLaScene` (scène suivante d'un même projet)
+      // n'y repasse pas, `party` déjà doté n'est jamais re-semé (garde de la fonction).
       possessionsFlow.seedStartingPossessions(get, set);
       bus.emit(EVT.SCENE_DIRTY);
       openEncounterPsych(get, set); // couture C : Peur/Terreur/trait ciblé à la rencontre des PNJ présents
@@ -123,13 +128,12 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       for (const s of scenes) registerScene(s, cat);
       get().lancerLaScene(entry, narratif);
       // La carte du PROJET remplace la carte vide de l'état de départ (remise par le reset de
-      // lancerLaScene) ; un projet sans carte n'offre pas de voyage. Le groupe se tient au lieu de la scène d'entrée, sinon
-      // au lieu de départ de la carte, les compagnies de départ de la carte aux leurs, chaque héros placé ses biens
+      // lancerLaScene) ; un projet sans carte n'offre pas de voyage. Le départ de la carte se pose à la scène d'entrée
+      // (`poserLeDepart`), chaque héros placé ses biens
       // (MyEdO/game#5484) et son Entreprise de départ (MyEdO/game#5481).
       if (worldMap !== undefined) {
-        const lieu = placeOfScene(worldMap, entry.id)?.id ?? worldMap?.depart?.id;
-        set({ worldMap, ...avecLaPosition(get(), lieu === undefined ? null : { lieu }) });
-        get().poserLesCompagniesDeDepart();
+        set({ worldMap });
+        get().poserLeDepart(entry.id);
         for (const heros of herosPlaces(get())) {
           poserLesBiensDuHeros(get, set, heros);
           poserLEntrepriseDeDepart(get, set, heros);
@@ -150,7 +154,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
      *  `pos` force la case d'arrivée (utilisé par `transitionBack`). */
     quitterLaScene: (sceneId, entry, pos) => {
       const refus = refusDeQuitterLaScene(sceneId);
-      if (refus) return void refuserGeste(get, set, refus);
+      if (refus) return void refuserGeste(get, set, humanizeRefus(refus, get().catalogue));
       const target = garanti(sceneDuRegistre(sceneId), sceneId, 'scène d’arrivée');
       const heroStart = target.entities.find((e) => e.kind === 'heroStart');
       const start = pos || (entry && target.entryPoints?.[entry]) || startOf(target) || findFreeTile(target);
@@ -224,6 +228,12 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // Teardown de la bataille close sans issue (couture UNIVERSELLE, noyau/cascade.ts), comme les sorties d'issue de
       // combat (`sortiesDIssueDeCombat`) : la pile parquée reprend, slot libre ; sinon à la clôture de ce qui le tient.
       if (close) resumeSuspendedCascade(get, set);
+    },
+    poserLeDepart: (entree) => {
+      const { worldMap } = get();
+      const lieu = placeOfScene(worldMap, entree)?.id ?? worldMap?.depart?.id;
+      set(avecLaPosition(get(), lieu === undefined ? null : { lieu }));
+      if (!departPose(get())) get().poserLesCompagniesDeDepart();
     },
     entrerDansLaScene: (scene, combat) => {
       registerScene(scene, get().catalogue);

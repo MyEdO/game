@@ -1,6 +1,7 @@
 // L'entrée du paquet du kit commun (`hotes/kit`) que `rendu.html` charge avant `gestes.js`, publié sous
 // `globalThis.Kit` (`construireLePaquetDuKit`, `scripts/web/construire-une-page.mjs`), le catalogue d'icônes dont les
 // maquettes tirent leurs pictogrammes (`ICON_DEFS`) et les dessins des symboles des plans (`DESSINS_DES_MOTIFS`). #5236
+export { bandeauDuGroupe } from '../../../../kit/bandeau';
 export * from '../../../../kit/bustes';
 export { compendium, filtreDeLivre, proseARenvois, pucesDeFiche, railDeLettres, renvoi, renvoisDeFiche } from '../../../../kit/compendium';
 export { CADRES, PLACES, fenetreDuBas, issueAuxPlaces, rondDeFin } from '../../../../kit/ecran';
@@ -13,6 +14,7 @@ export * from '../../../../kit/jet';
 export * from '../../../../kit/kit';
 export * from '../../../../kit/listes';
 export * from '../../../../kit/marques';
+export { entrees, titreLibre } from '../../../../kit/ouverture';
 export * from '../../../../kit/pages';
 export * from '../../../../kit/planche';
 export * from '../../../../kit/saisies';

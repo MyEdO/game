@@ -30,7 +30,6 @@ import type { GameOp } from '../engine/ops';
 import type { Condition } from '../data/schemas/grammaire/mecanique';
 import type { WorldMap } from './worldMap';
 import type { IdDeCompagnie } from './designations';
-import { t } from '../i18n';
 
 const BOURG = lieuDeTest('bourg');
 const INCONNUE = factionDeTest('inconnue');
@@ -80,7 +79,7 @@ describe('#5474 — `changerDeFaction`', () => {
   });
 
   it('refuse une faction inconnue du catalogue de la partie ; `null` se joue toujours', () => {
-    expect(refusDe(changerDeFaction(INCONNUE))).toBe(t('op.tenue.factionInconnue', { faction: INCONNUE }));
+    expect(refusDe(changerDeFaction(INCONNUE))).toEqual({ motif: 'factionInconnue', id: INCONNUE });
     expect(refusDe(changerDeFaction(LIGUE))).toBeNull();
     expect(refusDe(changerDeFaction(null))).toBeNull();
   });
@@ -105,8 +104,8 @@ describe('#5753 — `changerDeFaction` désigne une compagnie de la partie (`com
 
   it('refuse une compagnie que la partie n’a pas ; jouée quand même, elle laisse les compagnies intactes', () => {
     const op = changerLaFaction('fantome', LIGUE);
-    expect(refusDe(op)).toBe(t('op.compagnieInconnue', { compagnie: 'fantome' }));
-    expect(refusDe(changerLaFaction('fantome', null))).toBe(t('op.compagnieInconnue', { compagnie: 'fantome' }));
+    expect(refusDe(op)).toEqual({ motif: 'compagnieInconnue', id: 'fantome' });
+    expect(refusDe(changerLaFaction('fantome', null))).toEqual({ motif: 'compagnieInconnue', id: 'fantome' });
     const { compagnies } = g();
     jouer(op);
     expect(g().compagnies).toEqual(compagnies);

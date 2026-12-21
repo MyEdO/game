@@ -804,7 +804,7 @@
     "type": "reglesOptionnelles",
     "label": "Conserver les apparences",
     "ref": "LDB 08 l.93-101",
-    "maison": "LDB 57 l.30 laisse le coût de la vie à l’appréciation du MJ ; LDB 57 l.36 en donne la moitié du Standing par jour. Arbitrage utilisateur du 29 novembre 2026 (#5225) : « L'argent qui part dans le néant n'a pas de sens je trouve. Quaud on joue notre personnage on fait des achats, on loue des chambres, on achete de la biere » ; « il faudrait donner les moyens de se maintenir, donc au moins donner l'option en fin de semaine de dépenser ce qui manque » ; « Ca doit rester une régle a activer ». Les achats, réparations, Composants, auberges, soins et passages comptent ; la semaine compte 8 jours, l’interlude est neutre et « Tenir les comptes » tient chaque jour.",
+    "maison": "LDB 57 l.30 laisse le coût de la vie à l’appréciation du MJ ; LDB 57 l.36 en donne la moitié du Standing par jour. Arbitrage utilisateur du 29 novembre 2026 (#5225) : « L'argent qui part dans le néant n'a pas de sens je trouve. Quaud on joue notre personnage on fait des achats, on loue des chambres, on achete de la biere » ; « il faudrait donner les moyens de se maintenir, donc au moins donner l'option en fin de semaine de dépenser ce qui manque » ; « Ca doit rester une régle a activer ». Les achats, réparations, Composants, auberges, soins et passages comptent ; la semaine compte 8 jours, l’interlude est neutre sous la règle `argent-a-gaspiller` et « Tenir les comptes » tient chaque jour.",
     "group": "Social",
     "kind": "flag",
     "default": false,
@@ -1268,6 +1268,17 @@
     "hint": "Un personnage elfe perd 1 Activité (interlude ≥ 3 semaines) pour son devoir envers les siens. Désactiver lève cette restriction."
   },
   {
+    "id": "argent-a-gaspiller",
+    "type": "reglesOptionnelles",
+    "label": "Argent à gaspiller",
+    "ref": "LDB 23 l.15-17 / CRB 044 l.25",
+    "maison": "LDB 21 l.108-110 rend optionnelle chaque règle du chapitre Entre deux aventures ; CRB 044 n’a pas de telle clause, l’option vaut pour les deux éditions par décision utilisateur. Arbitrage utilisateur du 18 décembre 2026 (MyEdO/game#7129, commentaires 7824318825 et 7824363775) : « Enfin bon je n'ai jamais aimé cette régle qui fait jeter tout son argent a la poubelle si on ne passe pas une semaine a mettre son argent a la banque » ; carte de décision « Option, désactivée par défaut » ; et sur le travail au tour : « est on reellement enttre 2 aventures ? ». Sans la règle, la clôture de l’interlude ne dépense rien d’autre que les intérêts d’Entreprise (ADE3 07 l.19) et chaque jour de son repos, la compagnie de chaque héros paie de ses bourses le coût d’un jour du Statut tenu de ce héros (LDB 57 l.36, valeur maison de MyEdO/game#5225 : « on loue des chambres, on achete de la biere »), qui le nourrit, ou passe à l’entretien ordinaire s’il ne peut le payer ; le travail au tour de campagne n’ouvre jamais d’entre-deux.",
+    "group": "Activités",
+    "kind": "flag",
+    "default": false,
+    "hint": "À la clôture de l’interlude, tout l’argent restant aux héros est dépensé, hors dépôts ; les Revenus de l’interlude sont remis après, et le gîte et le couvert du repos de clôture sont payés. Désactivée, rien n’est gaspillé, et chaque jour de ce repos la compagnie de chaque héros paie le coût d’un jour de son Statut, ou il passe à l’entretien ordinaire."
+  },
+  {
     "id": "interlude-avancement-par-endeavour",
     "type": "reglesOptionnelles",
     "label": "Avancement et changement de carrière à l’intermède",
@@ -1291,20 +1302,6 @@
     "kind": "flag",
     "default": true,
     "hint": "Lors d’une Entreprise comme la Planification de bataille, le meneur et chaque personne qui participe au jet dépensent une de leurs trois Activités. Si cette option est désactivée, seul le meneur en dépense une."
-  },
-  {
-    "id": "entre-deux-a-poste-semaines",
-    "type": "reglesOptionnelles",
-    "label": "Entre-deux d’une compagnie à son poste (semaines)",
-    "ref": "LDB 23 l.5",
-    "maison": "LDB 23 l.5 vaut « quelle que soit la durée de la période entre deux aventures » sans fixer cette durée : valeur maison, quatre semaines par défaut.",
-    "group": "Activités",
-    "kind": "param",
-    "default": 4,
-    "min": 1,
-    "max": 52,
-    "step": 1,
-    "hint": "Nombre de semaines au bout desquelles une compagnie qui travaille à son poste clôt son entre-deux : sa paie de la période lui reste, le reste de son argent est dépensé. Par défaut : 4."
   },
   {
     "id": "auberge-recueillir-informations-minutes",
@@ -2350,6 +2347,17 @@
     "min": 1,
     "max": 6,
     "hint": "Par défaut, un Test d’Endurance par jour de survitesse applique les Dégâts les plus élevés de la bande de survitesse en cas d’échec. Augmentez le nombre de Tests pour accentuer le risque des bandes les plus sévères (M+7 et plus). Voir « Ça va lâcher, capitaine ! » (MDG 13 l.121-142)."
+  },
+  {
+    "id": "objet-laid-penalise",
+    "type": "reglesOptionnelles",
+    "label": "Objets Laids : pénalité de Sociabilité",
+    "ref": "LDB 60 l.54",
+    "group": "Possessions",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un objet Laid porté pénalise les Tests de Sociabilité de son porteur : −10, ou −1 DR au cœur 5e. Désactivée, l’objet Laid n’en impose aucune.",
+    "maison": "« peuvent même subir une pénalité de -10 » (LDB 60 l.54) et « might even suffer a –1 SL penalty » (CRB 084 l.47) laissent la pénalité au MJ ; par défaut, la règle l’applique à tout Test de Sociabilité du porteur d’un objet Laid équipé."
   },
   {
     "id": "possession-carac-aleatoires-a-l-acquisition",

@@ -36,15 +36,15 @@ const CATALOGUE = catalogueDeLaPartie([]);
 
 /** La partie du scénario, sa pause de Round confirmée, puis `gestes` ; fermée après `faire`. */
 function auPremierTour(scenario: string, faire: (r: PartieRejouee) => void, ...gestes: Geste[]) {
-  const r = rejouer(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, scenario, { graine: 7 }), [{ type: 'fenetreValider', args: ['debutDuRound'] }, ...gestes]);
+  const r = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, nouvelEntete(CATALOGUE, scenario, { graine: 7 }), [{ type: 'fenetreValider', args: ['debutDuRound'] }, ...gestes]);
   enPartie(r, faire);
 }
 
 /** La partie committée `nom`, rejouée jusqu'à sa ligne `lignes` (toutes par défaut) ; fermée après `faire`. */
 function aLaFixture(nom: string, faire: (r: PartieRejouee) => void, lignes?: number) {
   const texte = readFileSync(join(fileURLToPath(new URL('.', import.meta.url)), nom), 'utf8');
-  const { entete, gestes } = lireLeFichier(CATALOGUE, lignes === undefined ? texte : `${texte.split('\n').slice(0, lignes).join('\n')}\n`);
-  enPartie(rejouer(CATALOGUE, contenuDuCommun, entete, gestes), faire);
+  const { entete, gestes } = lireLeFichier(CATALOGUE, contenuDuCommun.campagnes, lignes === undefined ? texte : `${texte.split('\n').slice(0, lignes).join('\n')}\n`);
+  enPartie(rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, entete, gestes), faire);
 }
 
 function enPartie(r: PartieRejouee, faire: (r: PartieRejouee) => void) {
@@ -155,7 +155,7 @@ describe('le champ et l’exploration se lisent', () => {
     }, { type: 'armerLIntention', args: ['course'] });
   });
   it('`carte` en exploration liste les entités et les PNJ de la scène', { timeout: 120_000 }, () => {
-    const r = rejouer(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'fenetre-ecuries', { graine: 7 }), []);
+    const r = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, nouvelEntete(CATALOGUE, 'fenetre-ecuries', { graine: 7 }), []);
     enPartie(r, () => {
       const p = projeter(r.partie.etat(), 0, r.journal.length);
       expect(rendreLaCarte(r.partie.etat(), p).join('\n')).toMatch(/homme-de-main · personnage · Homme de main · \(6,1\)/);
@@ -167,9 +167,10 @@ describe('le champ et l’exploration se lisent', () => {
 describe('le journal', () => {
   it('la défaite ne recopie pas le journal du combat (`defaite-dome.jsonl`)', { timeout: 240_000 }, () => {
     aLaFixture('defaite-dome.jsonl', (r) => {
-      const textes = r.journal.flatMap((l) => (l.ligne.de === 'combat' && l.ligne.evenement.entree.sorte === 'ligne' ? [l.ligne.evenement.entree.texte] : []));
+      const ouvertures = r.journal.flatMap((l) => (l.ligne.de === 'combat' && l.ligne.evenement.entree.sorte === 'jalon' && l.ligne.evenement.entree.jalon.flux === 'combat'
+        && l.ligne.evenement.entree.jalon.moment === 'ouverture' ? [l.ligne.evenement] : []));
       expect(r.partie.etat().battle?.over, 'témoin : la partie va jusqu’à la défaite').toBe('defaite');
-      expect(textes.filter((t) => t.startsWith('Le combat commence')), 'le journal du combat est recopié après la défaite').toHaveLength(1);
+      expect(ouvertures, 'le journal du combat est recopié après la défaite').toEqual([{ kind: 'round', entree: { sorte: 'jalon', jalon: { flux: 'combat', moment: 'ouverture' } } }]);
       const log = r.partie.etat().battle!.log;
       expect(log.some((e) => e.entree.sorte === 'jet' && 'teste' in e.entree.camp.sujet && e.entree.camp.sujet.teste.skill?.id === 'resistance'), 'la défaite efface du journal du combat les Tests de fin de combat').toBe(true);
       expect(log, 'le journal du combat et ses entrées captées divergent').toHaveLength(r.journal.filter((l) => l.ligne.de === 'combat').length);

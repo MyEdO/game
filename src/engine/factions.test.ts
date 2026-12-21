@@ -3,7 +3,17 @@
  * `tenant`, `presente`, `attitude` et `position` (#5474) qui les lisent (`evalCondition`). Factions de fixture (`factionsDeTest.testkit.ts`).
  */
 import { describe, expect, it } from 'vitest';
-import { attitudeEnvers, factionsPresentes, lieuDeLaFaction, memeTenant, tenantDe, tenantDesigne, type CarteTenue, type MondeEnLecture } from './factions';
+import {
+  attitudeEnvers,
+  cranEntre,
+  factionsPresentes,
+  lieuDeLaFaction,
+  memeTenant,
+  tenantDe,
+  tenantDesigne,
+  type CarteTenue,
+  type MondeEnLecture,
+} from './factions';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { evalCondition, type ConditionCtx } from './flowCore';
 import type { Condition } from '../data/schemas/grammaire/mecanique';
@@ -123,6 +133,23 @@ describe('`attitudeEnvers` — l’attitude posée, sinon la relation du catalog
     const monde = { ...MONDE, attitudes: { [GUILDE]: { [LIGUE]: 'allie' as const } } };
     expect(attitudeEnvers(monde, GUILDE, LIGUE)).toBe('allie');
     expect(attitudeEnvers(monde, LIGUE, GUILDE)).toBe('neutre');
+  });
+});
+
+describe('`cranEntre` — le plus grave des deux sens, dans l’ordre des crans (MyEdO/game#7191)', () => {
+  it('le cran déclaré dans un seul sens vaut pour la paire, dans les deux ordres', () => {
+    expect([cranEntre(MONDE, GUILDE, LIGUE), cranEntre(MONDE, LIGUE, GUILDE)]).toEqual(['hostile', 'hostile']);
+  });
+
+  it('deux sens différents rendent le plus grave : allié et rival, rival ; hostile et en guerre, en guerre ; sans relation, neutre', () => {
+    const avec = (ab: 'allie' | 'neutre' | 'rival' | 'hostile' | 'guerre', ba: typeof ab) => ({ ...MONDE, attitudes: { [GUILDE]: { [LIGUE]: ab }, [LIGUE]: { [GUILDE]: ba } } });
+    expect([
+      cranEntre(avec('allie', 'rival'), GUILDE, LIGUE),
+      cranEntre(avec('guerre', 'hostile'), LIGUE, GUILDE),
+      cranEntre(avec('allie', 'allie'), GUILDE, LIGUE),
+      cranEntre(avec('rival', 'neutre'), LIGUE, GUILDE),
+      cranEntre(MONDE, GUILDE, CONFRERIE),
+    ]).toEqual(['rival', 'guerre', 'allie', 'rival', 'neutre']);
   });
 });
 

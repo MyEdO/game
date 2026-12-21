@@ -1,10 +1,10 @@
 /**
  * LE DÉCOR D'UNE CARTE (MyEdO/game#5630, plan de l'épique #5625 § Décor) : ce que l'auteur pose sur le plan de la carte
- * du monde hors de ses lieux et de ses routes. Une POSE est un motif posé seul ; une ZONE, un motif semé dans son contour
+ * du monde, ou sur le plan d'une ville (`Region.plan`, MyEdO/game#4277), hors de ses lieux et de ses routes. Une POSE est un motif posé seul ; une ZONE, un motif semé dans son contour
  * ou un aplat découpé par lui (lac, mer) ; un TRACÉ, un motif tracé le long de ses points (rivière). Points en unités du
  * plan (0..100 sur chaque axe), comme `MapPlace.pos`. `lieu` nomme ce que l'élément figure par le Codex.
  *
- * Structures du domaine (`structureDuDomaine`) : la carte du monde seule les compose. Décision utilisateur du
+ * Structures du domaine (`structureDuDomaine`) : la carte du monde seule les compose, en son décor et en celui de ses villes. Décision utilisateur du
  * 2026-12-02, MyEdO/game#5630 : « Admettre le décor en grammaire ».
  */
 import { z } from 'zod';
@@ -15,7 +15,7 @@ import { idDeMotifDeTraceSchema, idDeMotifDeZoneSchema, idDeMotifPoseSchema, poi
 import { structureDuDomaine } from './interne/domaine';
 import { contourSeCroise } from '../../../geometry/contour';
 
-const DU_DECOR = { raison: 'le décor de la carte du monde, que seule la carte compose', ticket: 5630 } as const;
+const DU_DECOR = { raison: 'le décor de la carte du monde et du plan de ses villes (`Region.plan`), que seule la carte compose', ticket: 5630 } as const;
 
 /** Un contour fermé du plan : au moins trois sommets, le dernier relié au premier. Celui d'une zone du décor, et d'une
  *  région (MyEdO/game#5490). */

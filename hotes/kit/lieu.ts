@@ -72,7 +72,7 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, a
   const intitule = membres.map(restantes).find(Boolean)?.libelle;
   const rythme = parmi(corps, 'ligne', 'repit/semaines')?.detail;
   const tete = (intitule ? titre({ texte: esc(intitule) }) : '') + (rythme ? sousTitre({ texte: esc(rythme) }) : '');
-  const suite = cadreA(CADRES[gauche.role], `${tete}<div class="rangs">${rangs}</div>`, { fond: 'bois', ruban: gauche.ruban, classe: 'habitants' });
+  const suite = membres.length ? cadreA(CADRES[gauche.role], `${tete}<div class="rangs">${rangs}</div>`, { fond: 'bois', ruban: gauche.ruban, classe: 'habitants' }) : '';
 
   // Les enseignes du plan : ce qu'on y fait, et qui y est envoyé.
   const gestes = actif?.elements.filter((x) => x.type !== 'puce' && x.type !== 'jauge' && x.id !== 'composee') ?? [];
@@ -121,5 +121,5 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, a
     ? retour(esc(b.libelle), d.icone('interface/attendre'), `${place(CADRES.retour)} ${gesteDuBouton(b)}${b.refus ? ' disabled title="' + esc(b.refus) + '"' : ''}`)
     : elements([b])).join('');
   const cadres = titreDuLieu + suite + ville + panneau + avisDuLieu + coin + `<div data-zone="${LIEU.geste}">${fin}</div>`;
-  return `<div class="interlude">${ecran({ nom: fenetre, classe: LIEU.classe, cadres, socle: { cartes } })}</div>`;
+  return `<div class="interlude">${ecran({ nom: fenetre, classe: LIEU.classe, cadres, socle: membres.length ? { cartes } : undefined })}</div>`;
 }

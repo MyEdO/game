@@ -49,7 +49,7 @@ export type CleDEnjeuSaisie = StakeKey & { dataset: Exclude<StakeDataset, 'etat'
 const CATEGORIES_NOMMEES_A_POOL = [
   'symptoms', 'seaShanties', 'maladies', 'psychologies', 'maneuvers', 'spells', 'mutations', 'mutationTables',
   'tavernGames', 'talents', 'traits', 'trappings', 'qualities', 'etats', 'creatures', 'especes', 'careers', 'stars', 'regles', 'activities', 'skills', 'effectTableRows', 'actions', 'domains',
-  'profilsDeVoyage',
+  'profilsDeVoyage', 'reglesOptionnelles',
 ] as const satisfies readonly CleCodex[];
 
 export type CategorieNommeeAPool = (typeof CATEGORIES_NOMMEES_A_POOL)[number];
@@ -83,7 +83,7 @@ export const categorieAPool = (categorie: string): boolean =>
   estCategorieNommeeAPool(categorie) || CATEGORIES_A_POOL_DES_TABLES_TIREES.has(categorie);
 
 /** Les `kind` de la famille MALADIE : chacun joue un SYMPTÔME nommé. */
-const KINDS_A_SYMPTOME: readonly string[] = ['maladie-test-quotidien', 'maladie-gangrene', 'maladie-persistance'];
+const KINDS_A_SYMPTOME: readonly string[] = ['maladie-test-quotidien', 'maladie-perte-localisee', 'maladie-persistance', 'maladie-fin-de-symptome'];
 
 /** Catégorie de l'ENTRÉE jouée d'une clé : celle que déclare l'enjeu `kind` de `stakes` (toutes cascades
  *  confondues), sinon celle de la famille maladie, sinon `key.entryCategory` s'il a un pool. */

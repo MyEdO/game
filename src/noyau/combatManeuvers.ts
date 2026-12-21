@@ -19,7 +19,7 @@ import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
-import { entiteDAction, evDuGeste, evLines } from './combatLog';
+import { entiteDAction, evDuGeste, journaliser } from './combatLog';
 import type { RNG } from '../engine/dice';
 import {
   combatValue,
@@ -55,7 +55,7 @@ import {
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { attackKindSchema } from '../data/schemas/grammaire/valeurs';
 import { entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { talentTestSLBonus, degatsDuProjectileContre, drDuSortContre, sortAtteint, type IncantationDuProjectile } from '../engine/magic';
+import { talentTestSLBonus, degatsDuProjectileContre, sousLeNiContre, type IncantationDuProjectile } from '../engine/magic';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -114,7 +114,8 @@ import { groupAdvantage } from '../engine/advantagePool';
 import { bus, EVT } from './bus';
 import { t } from '../i18n';
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
-import { campDuJet, entreeDeConsequencePerdue, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
+import { refusDit } from './codex/humanize';
 import type { TrappingResolver } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
@@ -147,10 +148,6 @@ function floatTag(tgt: Combatant, text: string): void {
  *  par `applyManeuverEffects` avec le nombre de pions *Empêtré* AVANT l'application des effets, pour que la
  *  voie SILENCIEUSE (non-héros/Surpris) ET la voie CASCADE (héros influençable) tirent à l'identique. */
 export type ManeuverPostHitHook = (get: Get, set: SetFn, attacker: Combatant, def: ManeuverDef, tgt: Combatant, hadEmpetre: number) => EntreeDuJournal[] | void;
-
-/** La ligne d'un Sort qui n'atteint plus son NI sur `cible` (`dr` < `ni`). LDB 46 l.24 ; LDB 85 l.302 */
-export const ligneDuSortSousLeNI = (cible: Combatant, sort: string, dr: number, ni: number): EntreeDuJournal =>
-  ligneDeTexte(t('cf.resistanceALaMagieNI', { name: nomDe(cible), spell: sort, dr, ni }));
 
 /**
  * Application des EFFETS d'une manœuvre à UNE cible qui a PERDU l'opposition (ou n'en avait pas) — la
@@ -263,7 +260,7 @@ export function gratuiteDeLaPrise(battle: BattleState, c: Combatant, foe: Combat
  *  Tentacule qui le tient (`gratuiteDeLaPrise`). LDB 14 l.161 ; LDB 40 l.74 ; LDB 85 l.405 */
 export function refusDuPrixDeLEmpoignade(battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): string | null {
   if (c.freeAttacksThisTurn?.[cleDeLaPriseResolue(foe)]) return t('agate.grappleResolved');
-  if (!membre) return refusActionIndisponible(battle, c, cat) ?? refusPriereImposee(c);
+  if (!membre) return refusActionIndisponible(battle, c, cat) ?? refusDit(refusPriereImposee(c), cat);
   return gratuiteDeLaPrise(battle, c, foe, cat)?.kind === membre ? refusHorsDEtatDAgir(c, cat) : t('offre.sansCandidatDuContexte');
 }
 
@@ -598,7 +595,7 @@ export function resolveManeuver(
   else campSpend(get, attacker, spent);
   const rng = battleRng();
   // Le geste s'écrit avant ses touches : sa ligne nomme la manœuvre, d'où naît sa vignette (`entiteDeLaLigne`).
-  set({ battle: { ...get().battle!, log: [...get().battle!.log, evDuGeste('attaque', { id: attacker.id, nom: nomDe(attacker) }, { verbe: 'joue', entite: { kind: 'manoeuvre', id: def.id } })] } });
+  journaliser(get, set, [], 'information', { extra: [evDuGeste('attaque', { id: attacker.id, nom: nomDe(attacker) }, { verbe: 'joue', entite: { kind: 'manoeuvre', id: def.id } })] });
   const lines: EntreeDuJournal[] = [];
   // Orientation du geste : l'attaquant vise le centre RÉELLEMENT résolu plus bas (la cible cliquée peut
   // être écartée — morte, hors portée — et le souffle recentré sur le plus proche). UNE écriture par
@@ -612,7 +609,7 @@ export function resolveManeuver(
     get().orienterVers(attacker.id, from, to);
   };
   const flushLog = () => {
-    set({ battle: { ...get().battle!, log: [...get().battle!.log, ...evLines(lines, 'attaque', attacker.id)] } });
+    journaliser(get, set, lines, 'attaque', { actorId: attacker.id });
     bus.emit(EVT.SCENE_DIRTY);
   };
 
@@ -674,8 +671,9 @@ export function resolveManeuver(
   for (const t of affected) if (!isInanimate(t)) markAttacked(attacker, t);
   // LDB 46 l.24 ; LDB 85 l.302. Une cible du lancement a sa ligne à l'Incantation (`applyCast`).
   const atteintes = projectile ? affected.filter((tgt) => {
-    if (sortAtteint(projectile, tgt, cat)) return true;
-    if (!projectile.cibles.includes(tgt.id)) lines.push(ligneDuSortSousLeNI(tgt, entreeDe('spells', projectile.sort.id, cat)!.label, drDuSortContre(projectile, tgt, cat), projectile.niRequired ?? 0));
+    const sous = sousLeNiContre(projectile, tgt, cat);
+    if (!sous) return true;
+    if (!projectile.cibles.includes(tgt.id)) lines.push(entreeDeSansObjet(nomDe(tgt), { motif: 'sortSousLeNi', sort: projectile.sort.id, ...sous }));
     return false;
   }) : affected;
 

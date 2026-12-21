@@ -1,6 +1,6 @@
 /* Les étapes d'un parcours du kit (`etapes.ts`) : la frise (`friseDesEtapes`), cochées, le ruban de l'ouverte, les clous
    à venir ; le registre (`registreDesEtapes`), la rubrique d'une étape et son gain à droite, sur la largeur qu'elle lui laisse, à
-   la ligne dans son étiquette quand il est long, ce qu'elle retient dessous,
+   la ligne dans son étiquette quand il est long, sous elle quand elle lui laisse moins de 13,5 em, ce qu'elle retient dessous,
    l'ouverte au liseré de laiton, celles à venir éteintes sur une ligne ; les gestes de pas (`gestesDePas`), en colonne
    au bas de ce qui les porte, leur bulle de refus tenue dans leur largeur. */
 .suite-d-etapes{position:relative;display:flex;justify-content:space-between}
@@ -18,8 +18,8 @@
 .tete-du-registre .libelle-valeur>.rub{color:var(--or-eclat)}
 .registre-d-etapes{display:flex;flex-direction:column;justify-content:space-between}
 .etape-du-registre{padding:1px 0 1px 9px;border-left:2px solid transparent}
-.etape-du-registre .rub{display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:15px}
-.etape-du-registre .rub>.etiquette{flex:0 1 auto;min-width:0;height:auto;min-height:21px;margin:-3px 0 -3px auto;padding-block:2px;white-space:normal;text-align:right}
+.etape-du-registre .rub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 8px;line-height:15px}
+.etape-du-registre .rub>.etiquette{flex:1 1 13.5em;min-width:0;max-width:max-content;height:auto;min-height:21px;margin:-3px 0 -3px auto;padding-block:2px;white-space:normal;text-align:right}
 .etape-du-registre>.libelle-valeur>.valeur{line-height:18px;white-space:nowrap}
 .etape-du-registre>.libelle-valeur>.valeur:empty{display:none}
 .etape-du-registre.ouverte{border-left-color:var(--laiton);background:linear-gradient(90deg,rgba(214,170,84,.16),transparent 70%)}
@@ -29,3 +29,15 @@
 .gestes-de-pas .plaque{flex:none}
 .gestes-de-pas .bulle-refus{left:auto;right:0;transform:none;max-width:236px}
 .gestes-de-pas .bulle-refus::before{left:auto;right:60px}
+/* sur un écran étroit : la frise en deux rangs, le ruban de l'ouverte au-dessus du rail, un clou de laiton à sa place,
+   les étapes sans leur nom ; les gestes de pas côte à côte */
+@media (max-width:899px){
+  .suite-d-etapes{padding-top:34px}
+  .suite-d-etapes .rail{top:61px}
+  .suite-d-etapes .etape>.rubrique{display:none}
+  .suite-d-etapes .etape.en-cours{position:static;padding-top:18px}
+  .suite-d-etapes .etape.en-cours::before{content:"";width:13px;height:13px;margin-top:3px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--or-eclat),var(--laiton) 60%,var(--or-sombre));box-shadow:0 0 0 1px var(--contour),0 1px 2px var(--ombre-forte)}
+  .suite-d-etapes .etape.en-cours>.ruban{position:absolute;left:0;top:0;max-width:100%;padding-inline:20px;font-size:16px}
+  .gestes-de-pas{flex-direction:row;align-items:flex-end}
+  .gestes-de-pas .plaque{flex:1 1 0;min-width:0}
+}

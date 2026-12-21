@@ -30,7 +30,7 @@ import { talentReverseFailed } from './combatFeatures/dispatch';
 import { isColdBlooded } from './traits/dispatch';
 import { estDistrait } from './effetsActifs';
 import { effectiveSkillCharKey } from './skills';
-import { avantagesPassifs, desavantageDesEtats, isMovementSkill, removeActiveEffects } from './conditions';
+import { avantagesPassifs, desavantageDesEtats, finDEffet, isMovementSkill, removeActiveEffects } from './conditions';
 import type { Applique } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanDe, regleDElanJoue } from './elan';
@@ -105,7 +105,11 @@ function jetonApplicable(c: Combatant, q: ReverseQuery, cat: Catalogue): ActiveE
 export function consumeReverseToken(c: Combatant, q: ReverseQuery, recueil: Applique, cat: Catalogue = catalogueDuProcessus()): boolean {
   const jeton = jetonApplicable(c, q, cat);
   if (!jeton) return false;
-  if (!jeton.reverseToken!.illimite) removeActiveEffects(c, (e) => e === jeton, recueil, cat);
+  if (!jeton.reverseToken!.illimite) {
+    const portes: Applique = [];
+    const echus = removeActiveEffects(c, (e) => e === jeton, portes, cat);
+    recueil.push(...echus.map((e) => finDEffet(c, e)), ...portes);
+  }
   return true;
 }
 

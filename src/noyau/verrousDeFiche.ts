@@ -1,38 +1,33 @@
 /**
  * Verdicts « EN COMBAT » des gestes de la FICHE, en module feuille : chaque famille de geste de la fiche
- * (inventaire, background, Faveur, dépense de PX, soins) est refusée pendant un combat par UN verdict, que le
+ * (inventaire, background, Faveur, dépense de PX) est refusée pendant un combat par UN verdict, que le
  * geste applique en tête (`refuseSi`) et que l'écran lit sans recalculer.
- * `refusEnCombat` est la SEULE source de la question « en combat ? » de ces verdicts.
  */
-import { t, type MsgKey } from '../i18n';
+import type { RaisonDuRefus } from '../engine/journal';
 import { refuserGeste } from './refusVisible';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 
 /** Un verdict de geste : la raison du refus dans cet état, ou `null`. */
-export type VerdictDeGeste = (s: Pick<Jeu, 'battle'>) => string | null;
-
-/** Le verdict « refusé en combat », dit par le message `cle`. */
-export const refusEnCombat = (cle: MsgKey): VerdictDeGeste => (s) => (s.battle ? t(cle) : null);
+export type VerdictDeGeste = (s: Pick<Jeu, 'battle'>) => RaisonDuRefus | null;
 
 /** Refus de toucher à un objet de la fiche (porter, ranger, donner, évaluer, utiliser, tenir une arme,
  *  gérer ses sets) : en combat, l'équipement se gère depuis la barre d'action. L'apparence d'un objet
  *  (`poserLApparence`), cosmétique et sans règle qui la ferme, ne l'est pas. */
-export const refusDInventaire: VerdictDeGeste = refusEnCombat('pf.inventoryLocked');
+export const refusDInventaire: VerdictDeGeste = (s) => (s.battle ? { motif: 'inventoryLocked' } : null);
 
 /** Refus d'éditer le background (Motivation, Ambitions) en combat : parité de l'écran d'avant (champs
  *  fermés en combat), sans appui au Source — le geste écrit pourtant les deux copies (`ecrireActeur`). */
-export const refusDuBackground: VerdictDeGeste = refusEnCombat('pf.backgroundInCombat');
+export const refusDuBackground: VerdictDeGeste = (s) => (s.battle ? { motif: 'backgroundInCombat' } : null);
 
 /** Refus d'une dépense de PX : la raison affichée, ou `null`. LDB 05 l.907 */
-export const refusDepensePx: VerdictDeGeste = refusEnCombat('pf.xpInCombat');
+export const refusDepensePx: VerdictDeGeste = (s) => (s.battle ? { motif: 'xpInCombat' } : null);
 
 /** Refus de rompre une Faveur due en plein combat : parité de l'écran d'avant, sans appui au Source. */
-export const refusDeRompreUneFaveur: VerdictDeGeste = refusEnCombat('favor.breakInCombat');
+export const refusDeRompreUneFaveur: VerdictDeGeste = (s) => (s.battle ? { motif: 'breakInCombat' } : null);
 
 /** Applique `verdict` en tête d'un geste : rend `true` (le geste s'arrête) quand il refuse, et le refus se
- *  DIT (`refuserGeste`) ; `false` sinon. Le verdict lit l'état entier : un `VerdictDeGeste` comme un verdict
- *  qui lit d'autres clés (`refusDActivite`, `noyau/verdictsDInterlude.ts`). */
+ *  DIT (`refuserGeste`) ; `false` sinon. Le verdict lit l'état entier (`refusDActivite`, `noyau/verdictsDInterlude.ts`). */
 export function refuseSi(get: Get, set: Set, verdict: (s: Jeu) => string | null): boolean {
   const refus = verdict(get());
   return refus ? refuserGeste(get, set, refus) : false;

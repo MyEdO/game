@@ -28,6 +28,7 @@ import { bonus, bonusDeForce, effectiveChar } from '../engine/characteristics';
 import { effectiveRange } from '../engine/weaponDamage';
 import { isOutOfAction, refusVerrouDAction } from '../engine/conditions';
 import { refusActionDepensee, refusHorsDEtatDAgir, refusPriereImposee } from './refusDuTour';
+import { humanizeRefus, refusDit } from './codex/humanize';
 import { cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
 import { acheterUneAttaque, avantageApresDepense, spendableAdvantage } from './combat/advantagePool';
 import { hasActiveFlag } from '../engine/activeFlags';
@@ -130,7 +131,7 @@ export type HoverTargeting =
    *  verrouille son Action (LDB 16 l.52) ; `frenesie-cible` = la Frénésie impose une autre cible
    *  (LDB 21 l.33) ; `cible-gratuite` = cible hors de ce que la gratuite armée admet ; `action-depensee` = l'approche
    *  d'une attaque qui coûte l'Action, l'Action dépensée. */
-  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'unloaded' | 'noammo' | 'arc' | 'sous-effectif' | 'portee-min' | 'armeBannie' | 'interdite' | 'entrave' | 'sans-specialisation' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' }
+  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'unloaded' | 'noammo' | 'arc' | 'sous-effectif' | 'portee-min' | 'armeBannie' | 'interdite' | 'entrave' | 'sans-specialisation' | 'hors-de-sa-taille' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' }
   /** Mode Soin armé : allié soignable à portée, mais aucun soin de combat ne s'offre (`modesDOuverture`). */
   | { kind: 'invalid'; reason: 'sans-soin-de-combat' }
   | {
@@ -411,7 +412,7 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   }
   // L'Empoignade juge l'état d'agir et la Prière imposée à son ouverture (`refusDEmpoignade`) : « Briser » n'est pas une
   // Action. LDB 14 l.161
-  const horsDAgir = option.targeting === 'grapple' ? refusVerrouDAction(active, cat) : refusHorsDEtatDAgir(active, cat) ?? refusVerrouDAction(active, cat) ?? (option.cost.action ? refusPriereImposee(active) : null);
+  const horsDAgir = option.targeting === 'grapple' ? refusDit(refusVerrouDAction(active, cat), cat) : refusHorsDEtatDAgir(active, cat) ?? refusDit(refusVerrouDAction(active, cat), cat) ?? (option.cost.action ? refusDit(refusPriereImposee(active), cat) : null);
   if (horsDAgir) return { reason: 'hors-d-etat', texte: horsDAgir };
   const ft = isFrenzied(active) ? frenzyTarget(get, active) : null;
   if (ft && ft.id !== target.id) return { reason: 'frenesie-cible', texte: t('cs.frenzyMustAttack', { name: nomDe(active), foe: nomDe(ft) }) };
@@ -785,7 +786,7 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
   // l'affordance déclarait déjà hors d'atteinte. MÊME mesure que le survol et que `castSpell`.
   const spell = entreeDe('spells', battle.selectedSpellId, cat);
   const horsAtteinte = spell ? castTargetBlock(get, active, spell, target) : null;
-  if (horsAtteinte) return void refuserGeste(get, set, horsAtteinte.detail);
+  if (horsAtteinte) return void refuserGeste(get, set, humanizeRefus(horsAtteinte.refus, cat));
   // Sort de ZONE : un token n'est pas une cible (la zone se pose après le jet) → modale.
   if (castZoneSpell(get, set, active, battle.selectedSpellId)) return;
   // L'incantation peut viser un allié, un ennemi ou soi-même.

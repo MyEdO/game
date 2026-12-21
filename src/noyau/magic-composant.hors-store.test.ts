@@ -26,10 +26,11 @@ import { prendUnComposant } from '../engine/magic';
 import { traitALaCapacite } from '../engine/traits/dispatch';
 import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
-import type { EntreeDuJournal } from '../engine/journal';
+import { entreeDEtapeDuSort, type EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { nomDe } from '../engine/nom';
-import { texteDe } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -70,7 +71,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
     expect(consumes.map((e) => (e.sorte === 'fait' && e.fait.genre === 'possession' ? [e.fait.cible, e.fait.valeur, e.source] : e.sorte)), 'le composant consumé se dit sous le Sort')
       .toEqual([[hero.id, -1, { entite: { kind: 'sort', id: SPELL } }]]);
     const out = applyMiscast(banc.getState, banc.setState, hero, 'majeure', { componentDowngrade: used });
-    expect(out.some((e) => /Majeure → Mineure/.test(texteDe(e)))).toBe(true);
+    expect(out).toEqual([entreeDEtapeDuSort({ etape: 'imparfaiteDegradee', lanceur: { id: hero.id, nom: nomDe(hero) } })]);
     expect(banc.getState().pendingCascade!.participants[0].table!.tableId).toBe('miscast-mineure');
     avanceEtapeCascade(banc.getState);
     expect(banc.getState().pendingCascade?.participants.find((s) => s.kind === 'incantationImparfaite')?.label).toBe('Imparfaite');
@@ -102,7 +103,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
     expect(used).toBe(false);
     expect(composants(hero).map((it) => it.sortLie)).toEqual(['un-autre-sort']);
     const out = applyMiscast(banc.getState, banc.setState, hero, 'mineure', { componentDowngrade: used });
-    expect(out.some((e) => /aucun effet/.test(texteDe(e)))).toBe(false);
+    expect({ out, table: banc.getState().pendingCascade!.participants[0].table!.tableId }, 'aucune absorption : la table Mineure s’ouvre').toEqual({ out: [], table: 'miscast-mineure' });
   });
 
   it('un composant à lier n’est jamais consumé', () => {
@@ -119,10 +120,11 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
     expect(composants(orc)).toEqual([]);
   });
 
-  it('la Colère des dieux n’est jamais dégradée', () => {
+  it('la Colère des dieux n’est jamais dégradée : sa table s’ouvre telle quelle (LDB 46 l.111 ; LDB 40 l.36)', () => {
     const hero = mageInBattle();
+    banc.setState({ pendingCascade: null });
     const out = applyMiscast(banc.getState, banc.setState, hero, 'colere', { componentDowngrade: true });
-    expect(out.some((e) => /Majeure → Mineure|aucun effet/.test(texteDe(e)))).toBe(false);
+    expect({ out, table: banc.getState().pendingCascade!.participants[0].table!.tableId }).toEqual({ out: [], table: 'miscast-colere' });
   });
 });
 
@@ -188,13 +190,26 @@ describe('liaison par le joueur (arbitrage #4132 « Choisi à l’acquisition »
     expect(composants(banc.getState().party[0]).find((it) => it.uid === uid)?.sortLie).toBe('envol');
   });
 
-  it('refus : Sort inconnu, Sort sans composant, objet déjà lié', () => {
+  it('refus : Sort introuvable, Sort inconnu, Sort sans composant, objet déjà lié', () => {
     const h = erina();
     const [a] = composants(h);
-    expect(refusDeDesignation(h, a.uid, SPELL)).toBe(t('pf.spellUnknown', { name: nomDe(h), spell: findSpellById(SPELL)!.label }));
-    expect(refusDeDesignation(h, a.uid, 'lumiere')).toBe(t('pf.componentArcaneOnly', { spell: findSpellById('lumiere')!.label }));
+    expect(refusDeDesignation(h, a.uid, 'sort-inexistant')).toEqual({ motif: 'sortAbsent', id: 'sort-inexistant' });
+    expect(refusDeDesignation(h, a.uid, SPELL)).toEqual({ motif: 'spellUnknown', qui: nomDe(h), sort: { id: SPELL } });
+    expect(refusDeDesignation(h, a.uid, 'lumiere')).toEqual({ motif: 'componentArcaneOnly', sort: { id: 'lumiere' } });
     a.sortLie = 'envol';
-    expect(refusDeDesignation(h, a.uid, 'chute')).toBe(t('pf.componentAlreadyBound', { item: a.label, spell: findSpellById('envol')!.label }));
+    expect(refusDeDesignation(h, a.uid, 'chute')).toEqual({ motif: 'componentAlreadyBound', objet: dataLabel(a.label), sort: { id: 'envol' } });
+    banc.setState({ party: [h] });
+    banc.getState().designerLeComposant(a.uid, 'chute');
+    expect(banc.getState().refus?.texte, 'le geste dit le refus de son verdict')
+      .toBe(t('pf.componentAlreadyBound', { item: a.label, spell: findSpellById('envol')!.label }));
+  });
+
+  it('acheter un composant pour un héros hors du groupe : refusé par son id, rien n’est payé', () => {
+    banc.setState({ party: [erina()] });
+    const avant = banc.getState().party;
+    banc.getState().acheterLaComposante('heros-absent', SPELL);
+    expect(banc.getState().party).toBe(avant);
+    expect(banc.getState().refus?.texte).toBe(humanizeRefus({ motif: 'herosInconnu', id: 'heros-absent' }));
   });
 });
 

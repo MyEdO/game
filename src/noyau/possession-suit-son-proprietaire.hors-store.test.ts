@@ -17,7 +17,7 @@ import { possessionLabel, type PossessionInput } from '../engine/possession';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { t } from '../i18n';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { testScene } from '../scenes/test-fixture';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 
@@ -67,19 +67,19 @@ describe('une possession suit la compagnie de son propriétaire (MyEdO/game#5474
     const s = banc.getState();
     const laMule = possession(banc, mule);
     expect(refusDAcces(s, possession(banc, cheval))).toBeNull();
-    expect(refusDAcces(s, laMule)).toBe(t('pos.ailleurs', { chose: possessionLabel(laMule) }));
+    expect(refusDAcces(s, laMule)).toEqual({ motif: 'ailleurs', chose: dataLabel(possessionLabel(laMule)) });
     const poney = s.possessions.find((p) => p.items.some((i) => i.uid === objetDuPoney.uid))!.uid;
     const cibles = gestesDeLObjet(s, poney, objetDuPoney.uid)!.donner!.choix.map(({ cible }) => (cible.kind === 'heros' ? cible.hero.id : cible.possession.uid));
     expect(cibles).toEqual(['g', cheval]);
     expect(betesHorsRencontre(s).map((c) => c.id).sort()).toEqual([cheval, poney].sort());
     const bagage = laMule.items[0];
-    expect(refusDePoser(s, bagage.uid)).toBe(t('pf.poserHorsDuGroupe', { from: possessionLabel(laMule), item: itemLabel(bagage, CAT) }));
+    expect(refusDePoser(s, bagage.uid)).toEqual({ motif: 'poserHorsDuGroupe', porteur: dataLabel(possessionLabel(laMule)), objet: dataLabel(itemLabel(bagage, CAT)) });
     expect(refusDePoser(s, objetDuPoney.uid)).toBeNull();
   });
 
   it('le cheval d’un engagé ne s’embarque pas sur le navire d’un réserviste d’une autre compagnie', () => {
     const { banc, cheval } = bancDeDeuxCompagnies();
-    expect(ciblesDEmbarquement(banc.getState(), cheval)).toEqual({ cibles: [], refus: t('pos.aucunNavire') });
+    expect(ciblesDEmbarquement(banc.getState(), cheval)).toEqual({ cibles: [], refus: { motif: 'aucunNavire' } });
   });
 
   it('renvoyer le dernier membre de « Candidats » laisse sa mule nulle part', () => {
@@ -89,7 +89,7 @@ describe('une possession suit la compagnie de son propriétaire (MyEdO/game#5474
     const laMule = possession(banc, mule);
     expect(laMule.ownerId).toBe('r');
     expect(porteurLocalise(s, { kind: 'possession', possession: laMule }).location).toBeNull();
-    expect(refusDAcces(s, laMule)).toBe(t('pos.ailleurs', { chose: possessionLabel(laMule) }));
+    expect(refusDAcces(s, laMule)).toEqual({ motif: 'ailleurs', chose: dataLabel(possessionLabel(laMule)) });
   });
 
   it('changer de compagnie emmène la mule sans réécrire les possessions', () => {

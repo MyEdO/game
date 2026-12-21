@@ -1211,7 +1211,7 @@ export function scanLabelResolverCalls(relPath, contenu, resolverNames, sourceFi
 
 // ── FACE D'AFFICHAGE en position d'IDENTITÉ (#1988 §7) ─────────────────────────────────────────────
 // Une « face d'affichage » est une fonction exportée de `src/` dont le retour DÉCLARÉ est `PlayerText`
-// (`src/i18n/playerText.ts`) : ce qu'elle rend est montré au joueur, et change avec la langue. Critère
+// ou sa marque `NomDeDonnee` (`src/i18n/playerText.ts`) : ce qu'elle rend est montré au joueur, et change avec la langue. Critère
 // de TYPE, jamais une liste de noms ni un fichier d'origine : `t()` (`i18n/index.ts`), les faces de
 // `data/**` et toute face N+1 déclarée ailleurs sont collectées par l'AST.
 //
@@ -1248,11 +1248,14 @@ export function scanLabelResolverCalls(relPath, contenu, resolverNames, sourceFi
 //  - pour (c), une fonction exportée par une clause séparée (`export { f }`) ou par `export default` :
 //    `fonctionsExportees` ne lit que le modificateur `export` posé sur la déclaration.
 
-/** Le type déclaré nomme-t-il `PlayerText` (nu ou dans une union) ? @param {ts.TypeNode=} t */
+/** Les types de texte montré au joueur : `PlayerText` et sa marque de nom `NomDeDonnee` (`src/i18n/playerText.ts`). */
+const TYPES_D_AFFICHAGE = new Set(['PlayerText', 'NomDeDonnee']);
+
+/** Le type déclaré nomme-t-il un type d'affichage (nu ou dans une union) ? @param {ts.TypeNode=} t */
 function declarePlayerText(t) {
   if (!t) return false;
   if (ts.isUnionTypeNode(t)) return t.types.some(declarePlayerText);
-  return ts.isTypeReferenceNode(t) && ts.isIdentifier(t.typeName) && t.typeName.text === 'PlayerText';
+  return ts.isTypeReferenceNode(t) && ts.isIdentifier(t.typeName) && TYPES_D_AFFICHAGE.has(t.typeName.text);
 }
 
 /** Le type déclaré est-il `string` (nu ou dans une union) ? @param {ts.TypeNode=} t */
@@ -1288,7 +1291,7 @@ const ligneDe = (sf, node) => sf.getLineAndCharacterOfPosition(node.getStart(sf)
  *  @param {FichierLu[]} fichiers @returns {Map<string, string>} */
 export function collectFacesDAffichage(fichiers) {
   const faces = new Map();
-  for (const { fichier: { rel }, sourceFile } of analyserCorpus(fichiers.filter(({ text }) => text.includes('PlayerText')))) {
+  for (const { fichier: { rel }, sourceFile } of analyserCorpus(fichiers.filter(({ text }) => /PlayerText|NomDeDonnee/.test(text)))) {
     for (const f of fonctionsExportees(sourceFile)) if (declarePlayerText(f.type) && !faces.has(f.nom)) faces.set(f.nom, rel);
   }
   return faces;
@@ -1303,6 +1306,13 @@ const GARDENT_LE_TEXTE = new Set(['toLowerCase', 'toUpperCase', 'toLocaleLowerCa
 const ALIAS_DE_FACE = 'alias-de-face:';
 const FACE_IMPORTEE = 'face:';
 const LOCAL = 'local';
+
+/** `f() === undefined`, `null != k` : un test de PRÉSENCE du texte, pas son texte en identité.
+ *  @param {ts.BinaryExpression} n */
+function testeLaPresence(n) {
+  const absent = (/** @type {ts.Expression} */ e) => e.kind === ts.SyntaxKind.NullKeyword || (ts.isIdentifier(e) && e.text === 'undefined');
+  return absent(unwrap(n.left)) || absent(unwrap(n.right));
+}
 
 /**
  * (b) Appels de face d'affichage en position d'identité dans un fichier. Portée suivie : un nom de face
@@ -1392,7 +1402,7 @@ export function scanFaceDAffichageIdentite(relPath, contenu, faces, sourceFile) 
     if (ts.isVariableDeclarationList(node)) declarer(node);
     if (ts.isComputedPropertyName(node)) { const f = faceTenue(node.expression); if (f) report(node, f); }
     if (ts.isElementAccessExpression(node)) { const f = faceTenue(node.argumentExpression); if (f) report(node, f); }
-    if (ts.isBinaryExpression(node) && EQUALITY_OPS.has(node.operatorToken.kind)) {
+    if (ts.isBinaryExpression(node) && EQUALITY_OPS.has(node.operatorToken.kind) && !testeLaPresence(node)) {
       const f = faceTenue(node.left) ?? faceTenue(node.right);
       if (f) report(node, f);
     }

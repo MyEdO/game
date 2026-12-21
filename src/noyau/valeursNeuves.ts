@@ -205,9 +205,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'reduceDiseaseDays': return { op: 'reduceDiseaseDays', days: 1 };
     case 'diseaseTestMod': return { op: 'diseaseTestMod', amount: 10 };
     case 'suppressSymptom': return { op: 'suppressSymptom', symptom: { id: '' } };
-    case 'aggravateSymptom': return { op: 'aggravateSymptom', disease: { id: '' }, symptom: { id: '' }, severity: 'grave' };
+    case 'aggravateSymptom': return { op: 'aggravateSymptom', symptom: { id: '' }, severity: 'grave' };
     case 'attenuateSymptom': return { op: 'attenuateSymptom', disease: { id: '' }, symptom: { id: '' } };
-    case 'grantSymptom': return { op: 'grantSymptom', disease: { id: '' }, symptom: { id: '' } };
+    case 'grantSymptom': return { op: 'grantSymptom', symptom: { id: '' } };
     case 'testDAgir': return { op: 'testDAgir', characteristic: 'force-mentale' };
     case 'delayed': return { op: 'delayed', afterHours: 1, ops: [] };
     case 'preventInfection': return { op: 'preventInfection' };
@@ -348,12 +348,16 @@ export function valeurNeuveDe(noeud: unknown, cat: Catalogue = catalogueDuProces
 }
 
 /** La valeur NEUVE de la variante `v` de l'union `u`, depuis la valeur `actuelle` : d'une op, celle de sa fabrique
- *  (`newOp`) ; d'une Condition, union dont une variante est le produit de la Condition de sa clé, celle de `recast`,
+ *  (`newOp`) réduite aux champs que déclare la variante (la forme passive d'une op en a moins que l'exécutée) ; d'une Condition, union dont une variante est le produit de la Condition de sa clé, celle de `recast`,
  *  qui enveloppe l'actuelle sous ET, OU, NON ; de toute autre branche, sa valeur neuve, ce qui désigne sa variante
  *  posé : son discriminant, sauf pour la variante qui ne le porte pas (clé vide), et, d'une union sans discriminant,
  *  le premier de ses champs déclarés qui la fait lire comme elle (`distinguee`). */
 function neuveDeLaVariante(u: UnionDuNoeud, v: VarianteDuNoeud, actuelle: unknown, cat: Catalogue): unknown {
-  if (declarationDEnfants(u.noeud)) return newOp(v.cle, cat);
+  if (declarationDEnfants(u.noeud)) {
+    const op = newOp(v.cle, cat);
+    const champs = champsDeclares(v.noeud)?.map(([cle]) => cle);
+    return champs ? Object.fromEntries(Object.entries(op).filter(([cle]) => champs.includes(cle))) : op;
+  }
   if (recastee(u)) return recastSousCatalogue((actuelle as Condition | undefined) ?? CONDITION_TOUJOURS, v.cle as Condition['kind'], cat);
   const neuve = valeurNeuveDe(v.noeud, cat);
   if (u.discriminant === '') return distinguee(u, v, neuve, cat);

@@ -81,7 +81,9 @@
 :where(button):is(.bouton-rond,.outil,.retour,.ouvrir){border:0;font:inherit}
 button:is(.outil,.retour,.ouvrir){padding:0;color:inherit;background:none}
 button.retour{text-align:left}
-/* le rond de la fin (`rondDeFin`, `ecran.ts`) : le rond maître sous son libellé, éteint quand il ne se presse pas */
-#fin{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px}
+/* le rond de la fin (`rondDeFin`, `ecran.ts`) : le rond maître sous son libellé, éteint quand il ne se presse pas ;
+   posé à son rect (`place`) sans le poids d'un id : sous 900 px, la règle du kit le remet dans le flux (`ecran.css`) */
+:where(#fin){position:absolute}
+#fin{display:flex;flex-direction:column;align-items:center;gap:6px}
 #fin span{font-size:14.5px;color:#f0e2c2;white-space:nowrap}
 #fin.ferme span{color:var(--eteint)}

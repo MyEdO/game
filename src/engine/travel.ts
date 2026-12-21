@@ -28,6 +28,7 @@ import { testValue } from './skills';
 import { poserLEtat } from './conditions';
 import type { Applique } from './faits';
 import { encumbrancePenalties } from './encumbrance';
+import { qualiteACapacite } from './qualities/dispatch';
 import { testDeRegle } from './reglesChiffrees';
 import { slowestMovement } from './movement';
 import { Money, fromBrass } from './money';
@@ -132,7 +133,7 @@ export function travelSpeed(
   }
   if (mode === 'monture') return movementOverride ?? mountedSpeedKmh(partyMounts(party, possessions, cat), allure ?? 'pas', cat);
   const t = vehicleTravel(mode, cat);
-  if (!t) return movementOverride ?? 0; // véhicule sans facette `travel` (barque de descente jouée, MSRC 7) : pas de km/h
+  if (!t) return movementOverride ?? 0; // véhicule sans facette `travel` (coque de descente jouée, MSRC 7) : pas de km/h
   if (allure === 'galop' && t.draft) {
     // Allure forcée d'un attelage (EDOC 07 l.229) : vitesse au pas de course = M de l'attelage × 3 (l.140).
     const p = mountProfileById(t.draft.montureId, cat);
@@ -253,10 +254,12 @@ export function forcedMarchTest(c: Combatant, rng: RNG, cat: Catalogue = catalog
 }
 
 /** Fatigue d'Encombrement d'une journée de voyage à pied (`travelFatigue`) : États Exténué selon le palier de
- *  surcharge. Mute `c`, rend la pose (`poserLEtat`). LDB 61 l.35-48 ; CRB 085 l.38-43, l.51 */
+ *  surcharge, doublés quand une pièce portée le dit (`fatigueDuVoyageDoublee`). Mute `c`, rend la pose (`poserLEtat`).
+ *  LDB 61 l.35-48 ; LDB 60 l.62 ; CRB 085 l.38-43, l.51 */
 export function applyTravelFatigue(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Applique {
   if (c.dead) return [];
-  const n = encumbrancePenalties(c, cat).travelFatigue;
+  const doublee = (c.items ?? []).some((i) => i.equipped && qualiteACapacite(i, 'fatigueDuVoyageDoublee', cat));
+  const n = encumbrancePenalties(c, cat).travelFatigue * (doublee ? 2 : 1);
   if (n <= 0) return [];
   return poserLEtat(c, 'extenue', n, cat, { pose: { deLaSurcharge: true } });
 }

@@ -32,7 +32,7 @@ import { hasCondition } from '../engine/conditions';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { installerLeReserviste, serviceDuLieu } from './lieuDeLaReserve';
+import { installerLeReserviste, refusDesSejoursDus, serviceDuLieu } from './lieuDeLaReserve';
 import { niveauDe } from './developpement';
 import { refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -46,10 +46,11 @@ import { poserBattleRng, seedBattleRng } from './battleRng';
 import { findMutationById } from '../data';
 import { datasetArray, setDataset } from '../data/overrides';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import { faitsDe } from '../engine/faits';
 import { runDailyUpkeep } from './upkeep';
 import { coutDUnJour } from '../engine/trainDeVie';
@@ -63,6 +64,20 @@ const HEBERGEMENT = 'hebergement-de-test';
 const ECHOPPE = 'echoppe-de-test';
 /** Un hébergement dont le niveau 1 sert une grande chambre. */
 const HEBERGEMENT_A_NIVEAUX = 'hebergement-a-niveaux-de-test';
+/** Une maladie de fixture sans incubation dont le Test quotidien de Résistance, à la Difficulté `difficulty`, est sans
+ *  conséquence. */
+function maladieATestQuotidien(id: string, difficulty: 'difficile' | 'tresDifficile'): NonNullable<LivreDeTest['maladies.json']>[number] {
+  return {
+    id, type: 'maladies', label: id, contractDifficulty: 'intermediaire',
+    incubation: { dice: { n: 0, sides: 0 }, unit: 'hours' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' },
+    symptoms: [{ symptomId: 'fievre' }],
+    dailyTest: {
+      symptomId: 'fievre',
+      test: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
+    },
+    source: SOURCE,
+  };
+}
 const CATALOGUE = catalogueAvec({
   'lieux-services.json': [
     { id: HEBERGEMENT, type: 'lieux-services', label: 'Hébergement de test', hebergement: true },
@@ -72,6 +87,7 @@ const CATALOGUE = catalogueAvec({
     },
     { id: ECHOPPE, type: 'lieux-services', label: 'Échoppe de test' },
   ],
+  'maladies.json': [maladieATestQuotidien('maladie-difficile-de-test', 'difficile'), maladieATestQuotidien('maladie-tres-difficile-de-test', 'tresDifficile')],
 });
 const ENTREES = { ...ENTREES_DU_BANC, catalogue: CATALOGUE };
 const sorte = (id: string) => ({ id: idDeFixtureSousCatalogue('serviceDeLieu', id, undefined, CATALOGUE) });
@@ -476,8 +492,8 @@ describe('le logement de la réserve', () => {
     const banc = bancALaReserve([hero('temoin')], [hero('membre')]);
     const refus: [string, RefDeLieu, string][] = [
       ['temoin', a('auberge-payante'), t('pf.horsDeLaReserve')],
-      ['membre', a('nulle-part'), t('carte.refus.lieuInconnu', { lieu: 'nulle-part' })],
-      ['membre', { lieu: lieuDeTest('ailleurs') }, t('carte.refus.lieuInconnu', { lieu: 'ailleurs' })],
+      ['membre', a('nulle-part'), humanizeRefus({ motif: 'lieuInconnu', id: 'nulle-part' })],
+      ['membre', { lieu: lieuDeTest('ailleurs') }, humanizeRefus({ motif: 'lieuInconnu', id: 'ailleurs' })],
     ];
     for (const [id, logement, message] of refus) {
       const avant = banc.getState().compagnies;
@@ -653,7 +669,9 @@ describe('le niveau qui change le repos d’un établissement de la carte de l�
     banc.getState().avancerLHorloge(aubeApresNuits(0, 1));
     banc.getState().installerLeMembre('blesse', a('village'));
     expect(membre(banc, 'blesse').sejoursPasses?.map((s) => s.noeud)).toEqual([a('grand-relais')]);
-    expect(refusDOuvrirLeFlow(banc.getState(), developper)).toBe(t('jet.ferme.etapesDues'));
+    const etapesDues = { motif: 'jetFerme', fermeture: 'etapesDues' };
+    expect(refusDOuvrirLeFlow(banc.getState(), developper)).toEqual(etapesDues);
+    expect([refusDesSejoursDus(banc.getState(), a('grand-relais')), refusDesSejoursDus(banc.getState(), a('village'))]).toEqual([etapesDues, null]);
     runFlow(banc.getState, banc.setState, developper);
     expect(niveauDe(banc.getState(), a('grand-relais'))).toBe(0);
   });
@@ -922,6 +940,19 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: (c) => recues.push(c) });
     expect(recues, 'aucune Contraction remise à l’appelant').toEqual([]);
     expect(herosDe(banc, 'dormeur').diseases?.map((m) => m.id), 'contractée dans l’appel').toEqual(['courante-galopante']);
+  });
+
+  it('les deux Tests quotidiens du même jour d’un héros du groupe détaché à deux maladies sont deux étapes, jouées chacune (MyEdO/game#7218)', () => {
+    const banc = bancAuLieu([hero('temoin')], []);
+    seedBattleRng(3);
+    const maladie = (id: string) => contractDisease(id, deFixe(1), { incubation: 0, duration: 6 }, CATALOGUE)!;
+    const gages = { payeeJusqua: 10 * MINUTES_PER_DAY, detacheDe: banc.getState().compagnieDuGroupe };
+    compagnieDeLIA(banc, [hero('malade', { gages, diseases: [maladie('maladie-difficile-de-test'), maladie('maladie-tres-difficile-de-test')] })]);
+    banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
+    const tests = banc.getState().pendingCascade?.participants.flatMap((st) =>
+      (st.kind === 'maladie-test-quotidien' ? st.participants?.map((r) => [r.id, r.difficulty]) ?? [] : [])) ?? [];
+    expect(tests).toEqual([['malade', 'difficile'], ['malade', 'tresDifficile']]);
+    expect(draineCascade(banc.getState).filter((k) => k === 'maladie-test-quotidien')).toHaveLength(2);
   });
 });
 

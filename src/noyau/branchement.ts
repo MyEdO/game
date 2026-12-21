@@ -13,7 +13,8 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { sequellesDuTest } from '../engine/sequellesDuTest';
 import { effectiveSkillCharKey } from '../engine/skills';
-import { setConditionGainedHook, drDesTestsBruts, activeDRDuBras, drDesEtats } from '../engine/conditions';
+import { setConditionGainedHook, drDesTestsBruts, activeDRDuBras, drDesEtats, drPassifs, finDEffet, removeActiveEffects } from '../engine/conditions';
+import type { Applique } from '../engine/faits';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
 import { nomDuSujetDeCarte } from './worldMap';
@@ -63,9 +64,10 @@ const activiteJetee = (s: Jeu, heroId: string): string | undefined =>
 /** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), lus sur l'état sous son catalogue : entre
  *  deux aventures tant qu'un intermède est ouvert, sur l'Activité que le porteur jette, et les sources que porte la
  *  cible, celles de sa monture comprises (`sourcesDeMonture`), seules comptées quand le porteur n'est pas résolu ; les
- *  jetons à usage unique qui ont servi lui sont retirés. Les sources de la monture restent sur le jet, même à solde nul.
- *  Les DR des États d'un Test hors attaque et parade (`drDesEtats`), que leur composition range sinon.
- *  CRB 024 l.50-54, l.140 ; CRB 037 l.13 ; CRB 032 l.55 ; CRB 042 l.13 */
+ *  jetons à usage unique qui ont servi lui sont retirés (`removeActiveEffects`), leur fin dite au journal. Les sources
+ *  de la monture restent sur le jet, même à solde nul.
+ *  Les DR des États et des passifs d'un Test hors attaque et parade (`drDesEtats`, `drPassifs`), que leur composition range
+ *  sinon. CRB 024 l.50-54, l.140 ; CRB 037 l.13 ; CRB 032 l.55 ; CRB 042 l.13 ; CRB 087 l.85 */
 function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible): ReturnType<ModulateurDesJets> {
   if ('puissance' in jet.teste) return undefined;
   const s = get();
@@ -80,13 +82,25 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
   const q: ReverseQuery = { ...jet.teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) };
   if (effets?.echec) return { roll, dr: 0, solde: 0, echec: true, ...sources };
   const bras = effets?.prise;
+  const ctxEtat = { skill: q.skill?.id, characteristic: carac, contexte: jet.contexte, psych: jet.psych };
   const dr = (c ? drDesTestsBruts(c, q) : 0) + (effets?.dr ?? 0)
     + (c && (bras?.weaponHand || bras?.deuxMains) ? activeDRDuBras(c, bras) : 0)
-    + (c && !cible.combat ? sommeDesModificateursDR(drDesEtats(c, { skill: q.skill?.id, characteristic: carac }, s.catalogue)) : 0);
+    + (c && !cible.combat ? sommeDesModificateursDR([...drDesEtats(c, ctxEtat, s.catalogue), ...drPassifs(c, ctxEtat, s.catalogue)]) : 0);
   const m = avantageDuTest(c, q, roll, cibleM, s.catalogue);
   if (!m) return cibleM === cible && !dr ? undefined : { roll, dr: 0, sequelles: dr, solde: 0, ...sources };
   const consommes = new Set(m.consommes.map((e) => (c?.activeEffects ?? []).indexOf(e)));
-  if (c && consommes.size) set(ecrireActeur(get(), c.id, (x) => ({ ...x, activeEffects: (x.activeEffects ?? []).filter((_, i) => !consommes.has(i)) })));
+  if (c && consommes.size) {
+    let dit: Applique = [];
+    set(ecrireActeur(get(), c.id, (x) => {
+      const porteur = structuredClone(x);
+      const effets = porteur.activeEffects ?? [];
+      const portes: Applique = [];
+      const echus = removeActiveEffects(porteur, (e) => consommes.has(effets.indexOf(e)), portes, s.catalogue);
+      dit = [...echus.map((e) => finDEffet(porteur, e)), ...portes];
+      return porteur;
+    }));
+    get().ecrireAuJournal(dit);
+  }
   return { roll: m.roll, dr: m.dr, sequelles: dr, solde: m.solde, ...sources };
 }
 

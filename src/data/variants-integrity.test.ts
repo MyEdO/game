@@ -19,6 +19,7 @@ import * as talentsDef from './schemas/defs/talents';
 import * as traitsDef from './schemas/defs/traits';
 import * as spellsDef from './schemas/defs/spells';
 import * as trappingsDef from './schemas/defs/trappings';
+import * as creaturesDef from './schemas/defs/creatures';
 import * as weaponGroupsDef from './schemas/defs/weaponGroups';
 import * as maneuversDef from './schemas/defs/maneuvers';
 import * as reglesDef from './schemas/defs/regles';
@@ -31,6 +32,9 @@ import * as encumbranceTiersDef from './schemas/defs/encumbranceTiers';
 import * as actionsDef from './schemas/defs/actions';
 import * as stakesDef from './schemas/defs/stakes';
 import * as characteristicsDef from './schemas/defs/characteristics';
+import * as maladiesDef from './schemas/defs/maladies';
+import * as symptomsDef from './schemas/defs/symptoms';
+import * as drunkennessDef from './schemas/defs/drunkenness';
 import { entreeEffective } from '../engine/variantes';
 import { characteristics, skills, traits, etats } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -63,6 +67,7 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [traitsDef.file, [...traitsDef.cles]],
   [spellsDef.file, [...spellsDef.cles]],
   [trappingsDef.file, [...trappingsDef.cles]],
+  [creaturesDef.file, [...creaturesDef.cles]],
   [weaponGroupsDef.file, [...weaponGroupsDef.cles]],
   [maneuversDef.file, [...maneuversDef.cles]],
   [reglesDef.file, [...reglesDef.cles]],
@@ -75,6 +80,9 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [actionsDef.file, [...actionsDef.cles]],
   [stakesDef.file, [...stakesDef.cles]],
   [characteristicsDef.file, [...characteristicsDef.cles]],
+  [maladiesDef.file, [...maladiesDef.cles]],
+  [symptomsDef.file, [...symptomsDef.cles]],
+  [drunkennessDef.file, [...drunkennessDef.cles]],
 ]);
 
 /** id de la Caractéristique nommée par une ligne « Maxi : Bonus d'Agilité » — DÉRIVÉ de
@@ -280,6 +288,7 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [traitsDef.file, traitsDef.VARIANT_RESOLVED_FIELDS],
   [spellsDef.file, spellsDef.VARIANT_RESOLVED_FIELDS],
   [trappingsDef.file, trappingsDef.VARIANT_RESOLVED_FIELDS],
+  [creaturesDef.file, creaturesDef.VARIANT_RESOLVED_FIELDS],
   [weaponGroupsDef.file, weaponGroupsDef.VARIANT_RESOLVED_FIELDS],
   [maneuversDef.file, maneuversDef.VARIANT_RESOLVED_FIELDS],
   [reglesDef.file, reglesDef.VARIANT_RESOLVED_FIELDS],
@@ -292,6 +301,9 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [actionsDef.file, actionsDef.VARIANT_RESOLVED_FIELDS],
   [stakesDef.file, stakesDef.VARIANT_RESOLVED_FIELDS],
   [characteristicsDef.file, characteristicsDef.VARIANT_RESOLVED_FIELDS],
+  [maladiesDef.file, maladiesDef.VARIANT_RESOLVED_FIELDS],
+  [symptomsDef.file, symptomsDef.VARIANT_RESOLVED_FIELDS],
+  [drunkennessDef.file, drunkennessDef.VARIANT_RESOLVED_FIELDS],
 ]);
 
 /** Chaque nœud `variants[]` rencontré à toute profondeur, avec les champs qu'il DÉCLARE (hors `when`). */
@@ -456,7 +468,7 @@ const A_TRAITER_880 = [
 
 describe('garde-fou « une desc republiée n’abandonne pas ses ops » (#880)', () => {
   it('les datasets à Flow mécanique sont ceux que les defs déclarent (aucune liste de fichiers à la main)', () => {
-    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, maneuversDef.file, qualitiesDef.file, etatsDef.file, psychologyDef.file]);
+    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, maneuversDef.file, qualitiesDef.file, etatsDef.file, psychologyDef.file, symptomsDef.file]);
   });
 
   it('aucune variante réelle hors du reste-à-traiter #880 ne laisse ses `effects` périmés', () => {

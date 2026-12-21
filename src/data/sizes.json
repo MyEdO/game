@@ -25,9 +25,27 @@
       "page": 360,
       "note": "CRB 115 l.246-252",
       "quote": "Larger creatures count as several creatures for the sake of working out if they are outnumbered in combat."
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "page": 31,
+      "note": "ADE II 02 l.751",
+      "quote": "La version ogre de la plupart des possessions vaut deux fois l'Encombrement classique et coûte deux fois plus cher."
+    },
+    {
+      "book": "core-rulebook-5e",
+      "page": 306,
+      "note": "CRB 087 l.56",
+      "quote": "For each step above Size (Average), a piece of armour gains +1 Encumbrance and doubles in price."
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "page": 31,
+      "note": "ADE II 02 l.753",
+      "quote": "Par exemple, un doigt d'ogre ne peut tout simplement pas presser la détente d'un pistolet à répétition humain."
     }
   ],
-  "maison": "côté d'empreinte (`footprintSide`) : LDB 15 l.12 dit seulement « 2, 4 ou même plus de cases » selon la Taille, sans barème — la barre par Taille est un arbitrage maison ; compte au Surnombre (`compteAuSurnombre`) des Tailles Minuscule et Très petite, absentes des cinq crans du CRB (CRB 115 l.206-216) : 1, comme la plus petite (CRB 115 l.248)",
+  "maison": "côté d'empreinte (`footprintSide`) : LDB 15 l.12 dit seulement « 2, 4 ou même plus de cases » selon la Taille, sans barème — la barre par Taille est un arbitrage maison ; compte au Surnombre (`compteAuSurnombre`) des Tailles Minuscule et Très petite, absentes des cinq crans du CRB (CRB 115 l.206-216) : 1, comme la plus petite (CRB 115 l.248) ; familles sans version de Taille (`versionDePossession.sauf`) : ADE II 02 l.751 dit « la plupart des possessions » et règle à part la nourriture (deux fois plus) et les doses de drogues et de poisons (deux fois la dose) ; les herbes et potions suivent les doses, et ne changent pas non plus le matériel fait à la taille de l'animal, les livres et documents ni les munitions de siège, qu'un engin tire ; objets impossibles hors de sa Taille (`versionDePossession.impossiblesHorsDeTaille`) : ADE II 02 l.753 laisse ouvertes « certaines choses impossibles à faire » et n'en nomme qu'un exemple, le pistolet à répétition, seul retenu",
   "cranCRB": {
     "minuscule": 0,
     "tresPetite": 0,
@@ -76,5 +94,28 @@
       "note": "ADE II 08 l.34-46"
     },
     "maison": "ADE II 08 l.34-46 en proportion, échelle recalée sur le banc de danger #6609"
+  },
+  "versionDePossession": {
+    "facteurs": {
+      "grande": {
+        "enc": 2,
+        "prix": 2
+      }
+    },
+    "sauf": [
+      "nourriture-boisson-et-hebergement",
+      "drogues-et-poisons",
+      "herbes-et-potions",
+      "animaux-et-vehicules",
+      "livres-et-documents",
+      "munition-de-siege"
+    ],
+    "armureParCran": {
+      "enc": 1,
+      "prix": 2
+    },
+    "impossiblesHorsDeTaille": [
+      "pistolet-a-repetition"
+    ]
   }
 }

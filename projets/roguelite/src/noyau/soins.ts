@@ -21,7 +21,6 @@ import {
   peutTenter,
   cibleDuTest,
   probabiliteDeReussite,
-  maladieDeclaree,
   MINUTES_PER_DAY,
   corruptionThreshold,
   HEAL_SKILL,
@@ -35,6 +34,7 @@ import {
   retraitParSoins,
   limiteDeCritiques,
   refusDeLActeALInfirmerie,
+  humanizeRefus,
 } from '../../../../src/noyau';
 import type { Visee } from './epreuve';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
@@ -47,10 +47,11 @@ export type { QualiteDeRepos };
 /** Le nom d'une maladie de `maladies.json`. */
 export const nomDeMaladie = (id: string): string => diseaseLabel(id);
 
-/** Les maladies portées : libellé, phase (incubation ou déclarée), jours restants dans la phase, symptômes. LDB 20 */
-export const maladies = (c: Combatant): { id: string; label: string; declaree: boolean; jours: number; symptomes: string[] }[] =>
+/** Les maladies portées : libellé, phase, jours restants dans la phase (aucun pour une séquelle, qui dure jusqu'à la perte de
+ *  sa Localisation), symptômes. LDB 20 ; LDB 20 l.176 */
+export const maladies = (c: Combatant): { id: string; label: string; phase: NonNullable<Combatant['diseases']>[number]['phase']; jours?: number; symptomes: string[] }[] =>
   (c.diseases ?? []).map((d) => ({
-    id: d.id, label: diseaseLabel(d.id), declaree: maladieDeclaree(d), jours: Math.ceil(d.minutesLeft / MINUTES_PER_DAY),
+    id: d.id, label: diseaseLabel(d.id), phase: d.phase, ...(d.phase === 'sequelle' ? {} : { jours: Math.ceil(d.minutesLeft / MINUTES_PER_DAY) }),
     symptomes: d.symptoms.map((s) => symptomLabel(s.symptomId)),
   }));
 
@@ -78,7 +79,7 @@ export type IssueDuSoin = { groupe: Combatant[]; journal: string[] } & VerdictDu
 /** Le verdict repose sur le même brouillon que la fenêtre de l'infirmerie, sans ouvrir de partie ni tirer de dé. */
 export function verdictDuSoin(soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>): VerdictDuSoin {
   const refus = refusDuPatient(monde, patient.id);
-  if (refus) return { refus };
+  if (refus) return { refus: humanizeRefus(refus) };
   const { pendingHeal: soin } = brouillonTenu({ ...monde, battle: null, medic: { patientId: patient.id }, pendingHeal: null, pendingSurgery: null });
   if (!soin) return { refus: `${patient.label} : rien à soigner.` };
   if (soin.healerId !== soigneur.id) {

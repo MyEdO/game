@@ -16,7 +16,7 @@
  * (pur) car il réconcilie les États DÉRIVÉS des passifs de maladie (`syncDerivedConditions`), ce qui
  * importe `conditions` — interdit dans `disease.ts` (cycle d'import via characteristics).
  */
-import { Combatant, UpkeepDeferTest, type Difficulty } from './types';
+import { CATEGORY_BY_SOURCE_KIND, Combatant, UpkeepDeferTest, type Difficulty } from './types';
 import { RNG } from './dice';
 import { rollTest, type TestResult } from './tests';
 import { effectiveChar, bonus } from './characteristics';
@@ -34,11 +34,15 @@ import {
 } from './conditions';
 import { type Applique, entreeDeFait } from './faits';
 import {
+  activeSymptoms,
+  contractDiseaseOnce,
+  cycleDuSymptome,
   tickDisease,
   diseaseBlesseCount,
   applyDiseasePersist,
   entreeDeDureeDeMaladie,
   guerison,
+  idsDuNoeud,
   maladieDeclaree,
   sansEcheance,
   type CycleDeFiche,
@@ -50,7 +54,8 @@ import { momentDeLaRecuperation, regimeDesBlessures } from './regimeDesBlessures
 import { applyHealWounds, cappedHealAmount, soinBloqueAZero } from './healing';
 import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { nomDe } from './nom';
@@ -91,25 +96,46 @@ function entreeSansRecuperation(c: Combatant, cat: Catalogue): EntreeDuJournal |
 /**
  * UNE journée de maladie (LDB 20) pour `c` — appelée par l'entretien quotidien (#T3) à CHAQUE
  * franchissement de jour (repos OU PAS) : fait avancer incubation/durée (`tickDisease`), applique les
- * soins d'un soignant (LDB 09 l.265) sur une Durée qui court ce jour-là (MDG 14 l.232), puis réconcilie
+ * soins d'un soignant (LDB 09 l.265 ; CRB 039 l.201) sur une Durée qui court ce jour-là (MDG 14 l.232), puis réconcilie
  * les États PORTÉS par les passifs des symptômes (Malaise → Exténué l.188, Fièvre (Grave) → Inconscient
- * l.170) — SOCLE `syncDerivedConditions`, jamais un delta de compte par symptôme.
+ * l.170) — SOCLE `syncDerivedConditions`, jamais un delta de compte par symptôme —, joue le cycle quotidien des symptômes
+ * octroyés sans maladie (`cycleDuSymptome`), et diffère le Test de chaque fin de symptôme due (`finsDeSymptome`,
+ * LDB 20 l.163 ; CRB 039 l.197).
  * Mute `c`, renvoie le journal.
  */
 export function dailyDiseaseUpkeep(
   c: Combatant, rng: RNG, defer: UpkeepDeferTest, caredFor = false,
   peutDeclarer: CycleDeFiche['peutDeclarer'] = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): EntreeDuJournal[] {
-  if (c.dead || !c.diseases?.length) return [];
-  const duree = new Map(c.diseases.filter(maladieDeclaree).map((dz) => [dz, dz.minutesLeft]));
-  const log = tickDisease(c, MINUTES_PER_DAY, rng, defer, bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat);
-  if (caredFor) {
-    for (const dz of c.diseases ?? []) {
-      // LDB 09 l.265 ; MDG 14 l.232
-      if (dz.minutesLeft < (duree.get(dz) ?? 0) && dz.minutesLeft > MINUTES_PER_DAY) dz.minutesLeft -= MINUTES_PER_DAY;
+  if (c.dead) return [];
+  const log: EntreeDuJournal[] = [];
+  if (c.diseases?.length) {
+    const duree = new Map(c.diseases.filter(maladieDeclaree).map((dz) => [dz, dz.minutesLeft]));
+    log.push(...tickDisease(c, MINUTES_PER_DAY, rng, defer, bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat));
+    if (caredFor) {
+      const plancher = garanti(entreeDe('regles', 'traitement-des-maladies', cat)?.plancherDuSoin, 'traitement-des-maladies', 'plancher du soin') * MINUTES_PER_DAY;
+      for (const dz of c.diseases ?? []) {
+        // LDB 09 l.265 ; CRB 039 l.201 ; MDG 14 l.232
+        if (dz.minutesLeft < (duree.get(dz) ?? 0) && dz.minutesLeft > plancher) dz.minutesLeft = Math.max(0, dz.minutesLeft - MINUTES_PER_DAY);
+      }
     }
+    log.push(...syncDerivedConditions(c, cat));
   }
-  log.push(...syncDerivedConditions(c, cat));
+  // CRB 040 l.7 ; CRB 039 l.195
+  const contracter = (maladie: string) => { log.push(...contractDiseaseOnce(c, maladie, rng, undefined, cat)); return true; };
+  for (const s of activeSymptoms(c)) if ('effet' in s.origine) cycleDuSymptome(c, s, contracter, log, defer, cat);
+  // LDB 20 l.163 ; CRB 039 l.197
+  for (const fin of c.finsDeSymptome ?? []) {
+    const noeud = garanti(entreeDe('symptoms', fin.symptome, cat)?.aLaFin, fin.symptome, 'Test à la fin du symptôme');
+    defer({
+      kind: 'maladie-fin-de-symptome',
+      label: t('step.sujetPrecision', { sujet: refLabel('symptoms', { id: fin.symptome }, undefined, cat), precision: refLabel(CATEGORY_BY_SOURCE_KIND[fin.source.kind], { id: fin.source.id }, undefined, cat) }),
+      test: idsDuNoeud(noeud),
+      difficulty: noeud.test.difficulty,
+      meta: { source: fin.source, symptomId: fin.symptome },
+    });
+  }
+  c.finsDeSymptome = undefined;
   return log;
 }
 
@@ -130,9 +156,10 @@ export function applyDiseaseEnd(
   return log;
 }
 
-/** Les maladies portées que guérirait `cureDiseases`, la seule `disease` quand elle est nommée. */
+/** Les maladies portées que guérirait `cureDiseases`, la seule `disease` quand elle est nommée ; une séquelle a déjà guéri.
+ *  LDB 20 l.176 */
 export const maladiesAGuerir = (c: Combatant, disease: string | undefined): Disease[] =>
-  (c.diseases ?? []).filter((d) => !disease || d.id === disease);
+  (c.diseases ?? []).filter((d) => d.phase !== 'sequelle' && (!disease || d.id === disease));
 
 /** Retire jusqu'à `n` maladies de `c`, la seule `disease` quand elle est nommée, actives d'abord, l'immunité après
  *  guérison et les États que portaient leurs symptômes compris. Mute `c`, renvoie le journal. LDB 43 l.54-60 ;
@@ -145,6 +172,7 @@ export function cureDiseases(
   const removed = new Set(order.slice(0, n));
   c.diseases = c.diseases.filter((d) => !removed.has(d));
   const log = [...removed].map((d) => guerison(c, d, cat, source));
+  c.diseases.push(...[...removed].filter((d) => d.phase === 'sequelle'));
   log.push(...syncDerivedConditions(c, cat));
   return log;
 }
@@ -154,7 +182,7 @@ export interface OptionsDeBenediction { disease?: string; once?: boolean }
 
 /** La maladie ACTIVE à Durée décomptée que raccourcirait `blessDiseaseDuration`, ou `undefined`. LDB 41 l.84 ; MSR 08 l.74 */
 export function maladieABenir(c: Combatant, opts: OptionsDeBenediction = {}, cat: Catalogue = catalogueDuProcessus()): Disease | undefined {
-  return (c.diseases ?? []).find((d) => maladieDeclaree(d) && !sansEcheance(d.id, cat)
+  return (c.diseases ?? []).find((d) => d.phase === 'active' && !sansEcheance(d.id, cat)
     && (!opts.disease || d.id === opts.disease)
     && (!opts.once || !d.convalescenceBlessed));
 }

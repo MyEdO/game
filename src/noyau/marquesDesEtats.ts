@@ -103,14 +103,17 @@ const modeDeTouche = (mode: ModeDeTouche | undefined, cat: Catalogue): EffectSou
 export const cleDeLaMarque = (m: MarqueDEtat): string => `${m.id.kind}:${m.id.id}:${m.perte ?? ''}`;
 
 /** Les marques durables que porte `c`, une par entité, ses postures de tir lues au combat `battle`, dans l'ordre : ses
- *  États, ses Psychologies actives, ses effets actifs nommés par leur source, ses postures et concentrations, puis les
+ *  États, ses Psychologies actives, ses effets actifs nommés par le symptôme qu'ils octroient ou par leur source, ses postures et concentrations, puis les
  *  pertes de son prochain tour ; mort, aucune. */
 export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'stances'> | null | undefined, cat: Catalogue = catalogueDuProcessus()): MarqueDEtat[] {
   if (c.dead) return [];
   const marques = [
     ...c.conditions.map((e) => marqueDeLEntite({ kind: 'etat', id: e.id }, cat, { valeur: e.value })),
     ...(c.psychState ?? []).filter((p) => isPsychAfflictionActive(p, cat)).map((p) => marqueDeLEntite({ kind: 'psychologie', id: p.type }, cat)),
-    ...(c.activeEffects ?? []).flatMap((e) => (e.source ? [marqueDeLEntite(e.source, cat)] : [])),
+    ...(c.activeEffects ?? []).flatMap((e) => {
+      const entite: EffectSource | undefined = e.grantedSymptom ? { kind: 'symptome', id: e.grantedSymptom.symptomId } : e.source;
+      return entite ? [marqueDeLEntite(entite, cat)] : [];
+    }),
     ...(c.aiming ? [marqueDeLEntite(actionJouee(cat, 'prendreLaVisee'), cat)] : []),
     ...(c.defensiveStance ? [marqueDeLEntite(actionJouee(cat, 'prendreLaDefensive'), cat)] : []),
     ...modeDeTouche(c.modeDeTouche, cat).map((id) => marqueDeLEntite(id, cat)),

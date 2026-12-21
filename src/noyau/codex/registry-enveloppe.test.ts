@@ -88,7 +88,7 @@ const CLES: Record<string, string> = {
   "weaponGroups": '15b1ab79bf407e8a',
   "qualities": '3f2728177225d7f2',
   "etats": '57a6bfb12a966af1',
-  "maladies": '8f583e09b7e35f6e',
+  "maladies": '5837eb6693a3d9e3',
   "symptoms": '57a6bfb12a966af1',
   "mutations": '72598e897c12cd55',
   "materials": '5e54bf1063ade837',
@@ -200,7 +200,7 @@ const CLES: Record<string, string> = {
   "crewMoraleFactors": 'd6999c398eb1da98',
   "crewMoraleBands": '97b338e5362dfa4e',
   "steamBreakdowns": '97b338e5362dfa4e',
-  "regles": 'fb9650833d1c7d2d',
+  "regles": '42c9d72bb5b0c7e0',
 };
 
 /** Union des clés PRÉSENTES par catégorie (diagnostic lisible — un item isolé qui gagne une clé que
@@ -247,7 +247,7 @@ const FORME: Record<string, string> = {
   "weaponGroups": 'id label sections source sub',
   "qualities": 'desc id label sections source sub',
   "etats": 'desc id label maison sections source',
-  "maladies": 'desc id label meta sections source sub',
+  "maladies": 'desc id label maison meta sections source sub',
   "symptoms": 'desc id label maison sections source',
   "mutations": 'desc group id label maison sections source sub',
   "materials": 'group id label meta sub',
@@ -409,6 +409,9 @@ const ORPHELINS: string[] = [
   // ce que le Codex expose, ce sont leurs RANGÉES, jamais le document porteur. Un document sans item
   // Codex propre n'est donc pas un manque, c'est la charge qui compte.
   "criticals.json#0",
+  // Les rangées du Tableau des rumeurs (#7082) : identifiées pour que la rumeur entendue désigne sa rangée, que le
+  // carnet relit ; une table nichée, même angle mort que celles de `sea-navigation.json`.
+  "land-cargo.json#0",
   "miscast.json#0",
   "reseau-routier.json#0",
   "river-navigation.json#1",

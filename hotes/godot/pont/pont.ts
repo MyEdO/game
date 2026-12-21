@@ -139,8 +139,8 @@ import {
   projetEdite,
   entreesDesFiches,
   paquetDisqueDuJeu,
-  ligneDeTexte,
   type Livre,
+  humanizeRefus,
 } from '../../../src/noyau/index';
 import {
   ErreurDeGeste,
@@ -187,7 +187,15 @@ import { composerSurLaBase, type CompositionSurLaBase } from './composition';
 import { estListeDeChaines } from '../asset/attache';
 import { SAISONS, type Saison } from '../asset/element';
 import type { TableDeClips } from '../asset/clips';
-import { resume, type Apercu, type Appel, type GesteDuRoster, type PanneauDeLHote } from '../../../src/hote/elements';
+import {
+  ligne,
+  type Appel,
+  type GesteDuRoster,
+  type Ligne,
+  type PanneauDeLHote,
+  resume,
+  type Apercu,
+} from '../../../src/hote/elements';
 import { boutonDeLaCreation } from '../../../src/hote/creation';
 import { lignesSuivantes, panneauApres, panneauDesEvenements, type HoteDuPanneau, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import {
@@ -243,7 +251,7 @@ import {
   type RosterMontre,
 } from '../../../src/hote/roster';
 import { garanti } from '../../../src/lib/garanti';
-import { libelleDeLEntite, texteDeLaMarque } from '../../../src/hote/journal';
+import { libelleDeLaSource, texteDeLaMarque } from '../../../src/hote/journal';
 import type { PlayerText } from '../../../src/i18n/playerText';
 import type { Stockage } from '../../../src/lib/stockage';
 import { t } from '../../../src/i18n';
@@ -649,12 +657,14 @@ export interface Suite {
   journal: LigneDuJournal[];
   /**
    * ce que la `Suite` ajoute à l'écran (`ZonesDeLaSuite`) : sous `journal.lignes`, les lignes du journal en éléments
-   * (`lignesDuJournal`, `src/hote/ecran.ts`), chacune son id (`journal/<n>`, numérotée à la suite de la partie) ; une
-   * ligne par événement, les sous-lignes d'un événement à son `detail`, montré au survol ; son ton dit ce qu'il pèse
-   * (le début d'un round en `alerte`, un Critique ou une mort en `echec` sur un héros, en `reussite` sur un
-   * adversaire) ; un événement sans texte n'en écrit aucune. Chaque jour de jeu s'ouvre sur sa date
+   * (`lignesDuJournal`, `src/hote/ecran.ts`), chacune son id (`journal/<n>`, numérotée à la suite de la partie, le début
+   * d'un round sous `journal/round/<n>`) ; une ligne par événement, les sous-lignes d'un événement à son `detail`,
+   * montré au survol ; son ton dit ce qu'il pèse (le début d'un round en `alerte`, un Critique ou une mort en `echec`
+   * sur un héros, en `reussite` sur un adversaire) ; un événement sans texte n'en écrit aucune. Chaque jour de jeu s'ouvre sur sa date
    * (`journal/jour/<jour>`, en `alerte` : « Festag · 30 Jahrdrung 2512 CI »), avant la première ligne écrite ce
-   * jour-là, le premier jour de la partie compris. Godot les ajoute à la zone de même source.
+   * jour-là, le premier jour de la partie compris. Les avis de l'hôte sur la partie suivent ces lignes, sans date :
+   * une sauvegarde élaguée au chargement, la session du salon (siège fermé, lien perdu, fin par le relais ou par l'hôte),
+   * chacun une ligne `avis/<n>` en ton neutre, `n` unique sur la vie du pont. Godot les ajoute à la zone de même source.
    */
   zones: ZonesDeLaSuite;
   /**
@@ -666,7 +676,7 @@ export interface Suite {
 
 /**
  * Un effet tel que le pont le sert : un `geste` y porte le nom de son entité (`libelle`), que le pont compose depuis la
- * donnée (`libelleDeLEntite`), le texte de son cartouche.
+ * donnée (`libelleDeLaSource`), le texte de son cartouche.
  * @contrat Effets
  */
 export type EffetServi =
@@ -697,7 +707,7 @@ export const bulleDeLApercu = (_cle: string, v: unknown): unknown => {
 };
 
 /** L'effet `e` tel que le pont le sert (`EffetServi`). */
-const servir = (e: Effet): EffetServi => (e.quoi === 'geste' ? { ...e, libelle: libelleDeLEntite(e.entite) } : e);
+const servir = (e: Effet): EffetServi => (e.quoi === 'geste' ? { ...e, libelle: libelleDeLaSource({ entite: e.entite }) } : e);
 
 /**
  * @contrat Monde
@@ -969,10 +979,13 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   /** Les règles maison du joueur, lues au stockage, écrites par les réglages : celles des parties qu'il ouvre ou
    *  rejoint. Sans stockage, elles restent pour la session. */
   let regles = reglesDuStockage(stockage);
-  /** Une partie que le pont tient (`tenir`) ; `miroir` : celle d'un invité assis, reflet de la partie de l'hôte. */
+  /** Une partie que le pont tient (`tenir`) ; `miroir` : celle d'un invité assis, reflet de la partie de l'hôte ;
+   *  `avis` : les avis de l'hôte sur elle (sauvegarde élaguée, session du salon), que sa prochaine `Suite` ou sa
+   *  clôture dit. */
   type Tenue = PartieDeLHote & {
     file: ResultatDeLAppel[];
     refusRecus: string[];
+    avis: string[];
     refusPrioritaire: boolean;
     aDire: boolean;
     miroir: boolean;
@@ -987,6 +1000,9 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   /** Les lignes des miroirs clos que `nouvelles` dira (`quittee`), le rang de la suivante et le jour dit
    *  (`lignesDuJournal`), `null` sans clôture à dire. */
   let quittee: { lignes: ZonesDeLaSuite['journal.lignes']; rang: number; jour: number | null } | null = null;
+  /** Le rang du prochain avis (`lignesDesAvis`), unique sur toutes les parties du pont et `quittee` : un avis n'est pas
+   *  une entrée du journal, il ne compte pas au rang des lignes du journal (`PartieDeLHote.lignes`, `quittee.rang`). */
+  let rangDesAvis = 0;
   /** Le roster du jeu du pont dans son stockage, `null` sans stockage (MyEdO/game#5218). */
   const rosterDuJeu: RosterDuJeu | null = stockage && { stockage, jeu: contenu };
   /** Le service `persisterLeHeros` du pont, celui de toutes ses parties : le héros déjà au roster du jeu y est mis à
@@ -1236,6 +1252,14 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     if (pointDeRepriseAGarder(etat, etat.net.mySeat)) sauver(o, AUTO_SLOT);
   };
 
+  /** Les avis de `o`, vidés, en lignes `avis/<n>` à la suite des précédentes. */
+  const lignesDesAvis = (o: Tenue): Ligne[] => o.avis.splice(0).map((texte) => ligne(`avis/${rangDesAvis++}`, texte));
+  /** Le rappel `aviser` du salon pour la partie `o` : l'avis attend la prochaine `Suite`. */
+  const aviserA = (o: Tenue) => (texte: string): void => {
+    o.avis.push(texte);
+    o.aDire = true;
+  };
+
   /** La suite de tout ce que la file de `o` tient, la partie relevée d'abord, qu'elle vide, le drapeau `aDire`
    *  baissé : ses jetons numérotés résultat par résultat, ses
    *  événements et son journal joints dans l'ordre de la file ; un héros neuf demandé (`demandeUnHeros`) ouvre la
@@ -1250,7 +1274,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     const evenements = resultats.flatMap((r) => r.evenements);
     const journal = resultats.flatMap((r) => r.journal);
     if (evenements.some(estUnPointDeReprise)) garderLePointDeReprise(o);
-    const zones = { 'journal.lignes': lignesSuivantes(o, journal) };
+    const zones = { 'journal.lignes': [...lignesSuivantes(o, journal), ...lignesDesAvis(o)] };
     const etat = o.partie.etat();
     const effetsParAppel = resultats.map((r) => effetsDeLAppel(etat, r.evenements));
     const appelDuDernierDeplacement = new Map<string, number>();
@@ -1280,14 +1304,15 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
 
   /** La clôture du miroir ou de la jonction `o`, son salon quitté : la partie fermée (`fermerLaPartie`), les réglages
    *  du joueur reposés ; dite (`dite`), la partie relevée d'abord, ce que sa file tenait en lignes du journal
-   *  (`lignesDuJournal`) s'ajoute à `quittee`, à la suite de ses lignes pendantes. Rien ne se sauvegarde. */
+   *  (`lignesDuJournal`) puis ses avis (`lignesDesAvis`) s'ajoutent à `quittee`, à la suite de ses lignes pendantes. Rien
+   *  ne se sauvegarde. */
   const clore = (o: Tenue, dite: boolean): void => {
     if (dite) {
       o.partie.relever();
       const journal = o.file.splice(0).flatMap((r) => r.journal);
       const avant = quittee ?? { lignes: [], rang: o.lignes, jour: o.jour };
       const { lignes, jour } = lignesDuJournal(o.partie.etat(), avant.rang, journal, avant.jour);
-      quittee = { lignes: [...avant.lignes, ...lignes], rang: avant.rang + journal.length, jour };
+      quittee = { lignes: [...avant.lignes, ...lignes, ...lignesDesAvis(o)], rang: avant.rang + journal.length, jour };
     }
     fermerLaPartie(o);
     reposerLesReglages();
@@ -1322,7 +1347,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     };
     const jetons = { ...o.jetons, reprendre: (id: number) => verser(o.jetons.reprendre(id)) };
     const tenue: Tenue = {
-      partie: enFile(o.partie, verser), jetons, file, refusRecus: [], refusPrioritaire: false, aDire: false, miroir: false,
+      partie: enFile(o.partie, verser), jetons, file, refusRecus: [], avis: [], refusPrioritaire: false, aDire: false, miroir: false,
       pas: 0, lignes: 0, jour: null, panneau: null, roster: ROSTER_VIDE, regard: 'tactique',
     };
     tenue.partie.abonner(() => { tenue.aDire = true; });
@@ -1418,7 +1443,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const etat = o.partie.etat();
       valider(!partieEnCours(etat), 'lancer : la partie est déjà en cours ; quitter, puis ouvrir, pour en lancer une autre');
       const refus = refusDeLancer(etat);
-      if (refus) throw new ErreurDeGeste('regle', refus);
+      if (refus) throw new ErreurDeGeste('regle', humanizeRefus(refus, etat.catalogue));
       const lancee = campagneDuJeu(campagne!);
       o.partie.lancer(lancementDuProjet(lancee, etat.party, lancee.startSceneId, lancee.projet));
       o.pas++;
@@ -1482,8 +1507,9 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      * `{ charger }` : un emplacement (`auto`, 1, 2 ou 3), le `jeu` d'un bouton de la zone `sauvegardes.emplacements`
      *
      * @returns une `Suite`, la partie ouverte sur la sauvegarde de l'emplacement (`chargerLaSave`, surface du
-     * noyau), son catalogue composé sous ses règles maison, ses dés repris où la sauvegarde les a laissés ; son
-     * `journal` dit ce que cette version du jeu ne connaît plus et que le chargement a retiré. Refusé (`validation`)
+     * noyau), son catalogue composé sous ses règles maison, ses dés repris où la sauvegarde les a laissés ; ce que
+     * cette version du jeu ne connaît plus et que le chargement a retiré se dit en avis, la ligne `avis/<n>` qui
+     * termine `zones['journal.lignes']`. Refusé (`validation`)
      * quand une partie est ouverte, sur un emplacement inconnu, vide, ou dont la sauvegarde est d'un autre format
      * ou illisible (retirée du stockage).
      */
@@ -1497,7 +1523,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       reposerLesReglages();
       const { retraits, ...rouverte } = rouvrirLaSauvegarde(save!, contenu, persisterLeHeros, premierJeton);
       const o = (ouverte = tenir(rouverte));
-      if (retraits) o.file.push({ issue: 'appliquee', evenements: [], journal: [{ de: 'journal', entree: ligneDeTexte(t('saveload.elague', { liste: nommerLesRetraits(retraits) })), heure: o.partie.etat().gameTime }] });
+      if (retraits) o.avis.push(t('saveload.elague', { liste: nommerLesRetraits(retraits) }));
       return suite(o);
     },
     /**
@@ -2022,7 +2048,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         const enCours: OuvertureDuSalon = { enCours: 'rejoindre' };
         poserLOuverture(enCours);
         void leSalon.rejoindre(
-          j.partie.etat, (data) => { j.partie.recevoir(data); }, geste.code, geste.nom, (texte) => { j.refusRecus.push(texte); },
+          j.partie.etat, (data) => { j.partie.recevoir(data); }, geste.code, geste.nom, aviserA(j), (texte) => { j.refusRecus.push(texte); },
         ).then((issue) => {
           if (ouverture !== enCours) return;
           poserLOuverture(null);
@@ -2033,7 +2059,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
             ouverte = j;
             return;
           }
-          j.partie.etat().ecrireAuJournal(ligneDeTexte(issue));
+          j.avis.push(issue);
           clore(j, true);
         });
         return { zones: zones() };
@@ -2056,6 +2082,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         poserLOuverture(enCours);
         void leSalon.heberger(
           o.partie.etat, (action, args, siege) => o.partie.envoyer({ type: action, args, siege } as Intention).refus, geste.nom,
+          aviserA(o),
         ).then((issue) => {
           if (ouverture === enCours) poserLOuverture(issue === null ? null : { echec: issue });
         });
@@ -2067,9 +2094,10 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      *
      * @returns `{ quittee: { lignes } }` d'abord, une fois, quand un miroir ou une jonction a fini depuis le
      * précédent `nouvelles` hors de `quitter` : les lignes du journal (section « Suite ») que chacun n'avait pas dites,
-     * dont la raison de sa fin, ajoutées dans l'ordre des fins ; sinon une `Suite` quand la partie ouverte a quelque
-     * chose à dire depuis la précédente : un résultat à sa file, ce que le réseau a écrit hors appel (relevé), une
-     * écriture de son état sans événement ni ligne (une présence), l'ouverture du salon posée. Un refus `regle`
+     * puis ses avis (`avis/<n>`), dont la raison de sa fin, ajoutées dans l'ordre des fins ; sinon une `Suite` quand
+     * la partie ouverte a quelque chose à dire depuis la précédente : un résultat à sa file, ce que le réseau a écrit
+     * hors appel (relevé), un avis du salon, une écriture de son état sans événement ni ligne (une présence),
+     * l'ouverture du salon posée. Un refus `regle`
      * adressé par l'hôte à cet invité se dit une fois et dans son ordre d'arrivée. Quand les deux attendent, une
      * `Suite` passe d'abord, puis le refus à la relève suivante, même si un nouvel instantané est arrivé.
      * Sinon `{ rien: true }`, comme sans partie ouverte. Godot l'appelle sur la minuterie du panneau du salon, tant que les

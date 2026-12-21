@@ -11,7 +11,7 @@ import { jetsEnVue } from './jetsEnVue';
 import { extendedTestStep, evaluateTest, cibleDuTest, estJete } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import type { Combatant } from '../engine/types';
-import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import { nomDe } from '../engine/nom';
 import { buildAiInput } from './combatFlow';
 
@@ -63,12 +63,12 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
     banc.getState().focaliserLeSort(mage.id, SORT);
     imposerLesD100(72);
     avanceEtapeCascade(banc.getState);
-    const apresEchec = extendedTestStep(0, { success: false, sl: echec.sl }, NI, getTestPolicy(CAT)).total;
+    const apresEchec = extendedTestStep(0, { success: false, sl: echec.sl, isDouble: echec.isDouble }, NI, getTestPolicy(CAT)).total;
     expect(focusDe(mage.id)).toMatchObject({ spell: SORT, dr: apresEchec });
     banc.getState().focaliserLeSort(mage.id, SORT);
     imposerLesD100(23);
     avanceEtapeCascade(banc.getState);
-    expect(focusDe(mage.id)?.dr).toBe(extendedTestStep(apresEchec, { success: true, sl: reussite.sl }, NI, getTestPolicy(CAT)).total);
+    expect(focusDe(mage.id)?.dr).toBe(extendedTestStep(apresEchec, { success: true, sl: reussite.sl, isDouble: reussite.isDouble }, NI, getTestPolicy(CAT)).total);
   });
 
   it('un jet forcé ne fait naître ni critique ni maladresse (LDB 17 l.68)', () => {
@@ -134,7 +134,7 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
     const profane = combattantDeTest({ id: 'profane', label: 'Profane', kind: 'heros', characteristics: { 'force-mentale': 40 } });
     banc.setState({ party: [profane], journal: [] });
     banc.getState().focaliserLeSort(profane.id, SORT);
-    expect([banc.getState().journal, banc.getState().refus?.texte]).toEqual([[], t('agate.noFocusSkill', { name: nomDe(profane) })]);
+    expect([banc.getState().journal, banc.getState().refus?.texte]).toEqual([[], humanizeRefus({ motif: 'noFocusSkill', qui: nomDe(profane), sort: { id: SORT } })]);
     expect(banc.getState().pendingCascade ?? null).toBeNull();
   });
 

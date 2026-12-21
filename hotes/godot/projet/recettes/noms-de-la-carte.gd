@@ -5,7 +5,7 @@
 ## points : chaque nom au coin que le noyau donne à ce niveau, et aucun rectangle de nom posé
 ## (`Plan.rectangles_des_noms`, son ruban ou son texte, mesurés sur la police rendue) n'en coupe un autre, ni la marque
 ## d'un lieu nommé (`Plan._marque`, son symbole ou son rond, et ses armes, `Plan._armes` ; le symbole réduit d'un lieu
-## sans nom passe sous les noms, #5728), ni le trait d'une route (`Plan.traits`), et aucun nom en cartouche ne dépasse son ruban (`Plan._noms_poses`,
+## sans nom passe sous les noms, #5728), ni un tronçon du tracé d'une route (`Plan.traits`, `Plan._trace`, #7300), et aucun nom en cartouche ne dépasse son ruban (`Plan._noms_poses`,
 ## le texte mesuré à son corps) ; la boîte que le plan porte (`ecran`) posée, elle est sa taille minimale.
 extends SceneTree
 
@@ -104,15 +104,15 @@ func _recetter_le_niveau(plan: Plan, element: Dictionary, taille: String) -> voi
 		if debut < pose.ruban.position.x or fin > pose.ruban.end.x:
 			hors_du_ruban += 1
 			_fautes.append("%s : « %s » (%.1f à %.1f) dépasse son ruban %s" % [taille, nom.texte, debut, fin, pose.ruban])
-	var places := {}
-	for p in element.points:
-		places[p.id] = plan._place(p)
 	var sur_une_route := 0
 	for t in element.traits:
+		var sommets: PackedVector2Array = plan._trace(t)
 		for rectangle in rectangles:
-			if _coupe_le_trait(rectangle, places[t.de], places[t.vers]):
-				sur_une_route += 1
-				_fautes.append("%s : un nom %s coupe la route %s" % [taille, rectangle, t.id])
+			for i in sommets.size() - 1:
+				if _coupe_le_trait(rectangle, sommets[i], sommets[i + 1]):
+					sur_une_route += 1
+					_fautes.append("%s : un nom %s coupe la route %s" % [taille, rectangle, t.id])
+					break
 	print("[noms-de-la-carte] %s : %d noms, %d paires qui se coupent, %d sur une marque, %d sur une route, %d hors de son ruban" % [taille, rectangles.size(), coupes, sur_une_marque, sur_une_route, hors_du_ruban])
 
 

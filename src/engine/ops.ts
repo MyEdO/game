@@ -45,6 +45,7 @@ import {
   aggravateDiseaseSymptom,
   attenuateDiseaseSymptom,
   grantDiseaseSymptom,
+  leverLesPertesLocalisees,
   suspendSymptom,
 } from './disease';
 import { groupMatch, groupesDe } from './groups';
@@ -53,7 +54,7 @@ import { applyFall } from './movement';
 import { ALL_MAGIC, type Difficulty, type Main } from './types';
 import type { TermeDeBareme } from './modeleDeProgression';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { effetDurableSchema, exposureLevelSchema, type MatiereDArmure, type NatureDInfluence } from '../data/schemas/grammaire/valeurs';
+import { effetDurableSchema, type MatiereDArmure, type NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import type {
   GameOp,
@@ -101,7 +102,7 @@ import {
 } from './grapple';
 import type { CodexTarget } from './ruleRefs'; // module FEUILLE (aucun import) : type de l'identité de source portée par PassiveMod
 import { cureDiseases, blessDiseaseDuration, maladieABenir, maladiesAGuerir } from './rest';
-import { applyAlcoholTest, EFFET_D_IVRESSE } from './drunkenness';
+import { boire, EFFET_D_IVRESSE } from './drunkenness';
 import {
   cureCriticalWounds,
   receiveMedicalAid,
@@ -118,6 +119,7 @@ import {
 import { infectionsDePlaie, panserLaPlaie, traiterUneInfectionDePlaie } from './plaiesOuvertes';
 import { applyHealWounds, cappedHealAmount, plaieAPanser, soinMagiqueOperant } from './healing';
 import {
+  causeDuDecesDe,
   fateSaveOrDie,
   constaterDeces,
 } from './fortune';
@@ -183,6 +185,7 @@ import {
 } from './types';
 import {
   entreeDeDonnee,
+  entreeDeJalon,
   ligneDeTexte,
   type Designe,
   type EntreeDuJournal,
@@ -753,7 +756,7 @@ export interface OpsCtx {
    *  `chooseForm`) — fixe Groupe/allonge/mains. Défaut (absent) : la 1ʳᵉ forme proposée. */
   conjureForm?: ConjureForm;
   /** EXPOSITION corruptrice (op `corruptionExposure`) de `cible`, au niveau déjà atténué — fourni par
-   *  `noyau/corruptionFlow.crochetsDeCorruption`. Sans hook (moteur pur/tests), l'op est journalisée inerte. */
+   *  `noyau/corruptionFlow.crochetsDeCorruption`. Sans crochet, l'op dit le Test dû (jalon `corruption`) sans le jouer. */
   onCorruptionExposure?: (cible: Combatant, level: ExposureLevel, nature?: NatureDInfluence, difficulty?: Difficulty) => EntreeDuJournal[];
   /** Libellé de la source (sort/table) — ActiveEffect.label + journal ; se LIT par `nomDeSource`. */
   label?: string;
@@ -1024,13 +1027,17 @@ export function messageRecurrenceHorloge(id: string): string {
   return t('op.err.recurrenceHorloge', { id });
 }
 
-/** Message UNIQUE du refus « État PORTÉ sans durée » (#1695) — rendu au PARSE du document de Sort
- *  (`data/schemas/defs/spells.ts`, quand l'op n'a pas de durée propre et que la Durée du sort est
- *  instantanée ou absente) et à l'application (`applyOps`, quand `durationFromOp` rend `permanent`),
- *  mot pour mot. Jumeau de ci-dessus. */
-export function messagePorteSansDuree(id: string): string {
-  return t('op.err.porteSansDuree', { id });
+const REFUS_SANS_DUREE = { condition: 'op.err.porteSansDuree', grantSymptom: 'op.err.octroiSansDuree', intoxicate: 'op.err.ivreSansDuree' } as const;
+
+/** Message du refus « porté sans durée » d'un État porté (#1695), d'un symptôme octroyé sans maladie ou d'un Ivre d'emblée — rendu au PARSE du
+ *  document de Sort (`data/schemas/defs/spells.ts`, quand l'op n'a pas de durée propre et que la Durée du sort est
+ *  instantanée ou absente) et à l'application (`ligneDeRefusSansDuree`), mot pour mot. Jumeau de ci-dessus. */
+export function messagePorteSansDuree(op: keyof typeof REFUS_SANS_DUREE, id: string): string {
+  return t(REFUS_SANS_DUREE[op], { id });
 }
+
+/** La ligne de journal du refus d'une op `op` portée sans durée (`durationFromOp` rend `permanent`) : aucun effet posé. */
+const ligneDeRefusSansDuree = (op: keyof typeof REFUS_SANS_DUREE, id: string): EntreeDuJournal => ligneDeTexte(messagePorteSansDuree(op, id));
 
 /** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`),
  *  Flow d'expiration (`flowAtExpiry`) ou effets déclenchés (`effects`). Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
@@ -1231,14 +1238,14 @@ export type RaisonSansObjet =
   | { op: 'deityBan' }
   /** Aucun lanceur pour recevoir les Dégâts. */
   | { op: 'martyr' }
-  /** La maladie `maladie` que la cible porte déjà, dont elle est immunisée, ou dont elle n'est pas la cible
-   *  (`neToucheQue`). LDB 20 l.10-14 */
-  | { op: 'contractDisease'; maladie: string; cause: 'porteur' | 'immunise' | 'horsDeSaCible' }
+  /** La maladie `maladie` que la cible porte déjà, dont elle est immunisée, dont elle n'est pas la cible
+   *  (`neToucheQue`), ou dont elle est protégée ce jour. LDB 20 l.10-14 ; CRB 039 l.29, l.201 */
+  | { op: 'contractDisease'; maladie: string; cause: 'porteur' | 'immunise' | 'horsDeSaCible' | 'protege' }
   /** Aucun autre port où porter la commission. */
   | { op: 'commission' }
   /** Le `suivi` du navire (vivres ou eau) n'est pas tenu. */
   | { op: 'provisions'; suivi: 'vivres' | 'eauDouce' }
-  /** L'équipage est déjà à l'effectif nominal ; `role`, celui de la recrue refusée quand elle en a un. */
+  /** Aucune recrue embarquable (`postesRecrutables`) ; `role`, celui de la recrue refusée quand elle en a un. MDG 12 l.21, l.72-75 */
   | { op: 'equipage'; role?: string }
   /** Le facteur de l'Humeur de Manann est déjà appliqué. */
   | { op: 'manann' }
@@ -1246,18 +1253,26 @@ export type RaisonSansObjet =
   | { op: 'embuscadeDeRoute' }
   /** Le péril `peril` évité par le modificateur du navire `evitePar` (sans id, `engine/seaVoyage.ts`). MDG 15 l.229 */
   | { op: 'perilDeMer'; peril: string; evitePar: PlayerText }
+  /** Le navire hostile ne juge pas le navire de campagne vulnérable, et passe son chemin. MDG 15 l.150-151, l.171-173 */
+  | { op: 'navireHostile' }
   /** Le repos ne rend aucune Blessure (`refusDeRecuperation`). LDB 16 l.74, l.105 ; LDB 18 l.338 */
   | { motif: 'sansRecuperation'; cause: MotifDeRefusDeRecuperation }
   /** La Blessure critique écartée : un véhicule routier n'en subit pas (EDOC 07 l.334), ou l'armure Impénétrable de la
    *  `localisation` l'ignore (`forme` absente : humanoïde). LDB 60 l.50 */
   | { motif: 'critiqueEcartee'; cause: 'vehiculeRoutier' }
   | { motif: 'critiqueEcartee'; cause: 'impenetrable'; localisation: HitLocation; forme?: BodyShape }
-  /** Le composant absorbe l'Incantation Imparfaite Mineure. LDB 46 l.111 */
-  | { motif: 'imparfaiteAbsorbee' }
+  /** Le composant (`par` absent, LDB 46 l.111) ou la capacité `par` (LDB 10 l.344, l.556) absorbe l'Incantation Imparfaite. */
+  | { motif: 'imparfaiteAbsorbee'; par?: EffectSource }
   /** Le Sort `sort` d'un Domaine auquel le porteur est immunisé. VDM 13 l.24, l.61 ; ZI 08 l.28 */
   | { motif: 'immuniteAuDomaine'; sort: string }
   /** La Prière `sort` interdite sur ce porteur. LDB 40 l.64 */
   | { motif: 'priereInterdite'; sort: string }
+  /** La cible qui remporte le Test opposé au Sort `sort`. LDB 12 l.160 */
+  | { motif: 'sortResiste'; sort: string }
+  /** Le Sort `sort` dont le DR `dr`, réduit par la Résistance à la Magie, n'atteint plus son NI `ni`. LDB 46 l.24 ; LDB 85 l.302 */
+  | { motif: 'sortSousLeNi'; sort: string; dr: number; ni: number }
+  /** Le Souffle dont le lanceur n'a pas de Type de Souffle (`DomainData.arcane`). LDB 47 l.509 */
+  | { motif: 'souffleSansType' }
   /** La Zone d'Effet du Sort ne touche personne. LDB 47 l.28 */
   | { motif: 'zoneSansCible' }
   /** Un héros garanti contre le temps du `volet` (froid ou chaleur) par une protection magique. */
@@ -1359,11 +1374,6 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'deitySkillMod': return deitySkills(ctx.divinite ?? priestCult(c, cat), cat).length ? null : { op: 'deitySkillMod' };
     default: return null;
   }
-}
-
-/** La ligne de journal d'un Test d'Exposition dû par `c`, niveau libellé. LDB 19 l.29 */
-export function ligneDExposition(c: Combatant, level: ExposureLevel): string {
-  return t('op.expositionALaCorruption', { name: nomDe(c), level: libelleDeValeur(exposureLevelSchema, level) });
 }
 
 /** La raison pour laquelle les ops de RÉUSSITE `ops` d'un geste délibéré (Activité, consommable) n'auraient
@@ -1587,7 +1597,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
             // « Porté » sans source DATÉE n'a aucun sens : le pion serait PERMANENT, anonyme et hors de
             // portée de la Détermination. REFUS journalisé, aucun effet posé : une donnée fautive se VOIT au
             // journal, elle ne tue pas l'incantation en cours.
-            lines.push(ligneDeTexte(messagePorteSansDuree(id)));
+            lines.push(ligneDeRefusSansDuree('condition', id));
             break;
           }
           target.activeEffects = [...(target.activeEffects ?? []), {
@@ -1801,7 +1811,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           break;
         }
         if (ctx.onCorruptionExposure) lines.push(...ctx.onCorruptionExposure(target, level, o.nature, o.difficulty));
-        else lines.push(ligneDeTexte(ligneDExposition(target, level)));
+        else lines.push(entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: target.id, nom: nomDe(target) }, test: 'exposition', niveau: level }));
         break;
       }
       case 'gainResource': {
@@ -1968,11 +1978,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'kill': {
-        const source = ctx.source;
-        const cause = source?.kind === 'maladie' && source.id
-          ? { genre: 'maladie' as const, maladieId: source.id }
-          : { genre: 'effet' as const, ...(source?.id ? { source } : {}) };
-        fateSaveOrDie(target, cause, auteur, ctx.round != null, sortie, cat);
+        fateSaveOrDie(target, causeDuDecesDe(ctx.source), auteur, ctx.round != null, sortie, cat);
         break;
       }
       case 'cureCriticalWound': {
@@ -1997,6 +2003,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         ];
         // Cumuls (LDB 18 l.247/251/273/277/281) : agrégation + escalade au seuil, au MÊME point que la pose.
         lines.push(...poserLesSequelles(target, poses, ctx.critiqueId), ...consolidateAmputations(target, cat));
+        for (const membre of o.deuxJambes ? LEG : [loc]) leverLesPertesLocalisees(target, membre, cat); // LDB 20 l.176
         break;
       }
       case 'grantTalent': {
@@ -2178,6 +2185,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.weaponHand ? { testModHand: o.weaponHand } : {}),
           ...(o.movementOnly ? { testModMovementOnly: true } : {}),
           ...(o.contexte ? { testModContexte: o.contexte } : {}),
+          ...(o.psych ? { testModPsych: o.psych } : {}),
         });
         const { durationRounds: _rounds, jusquALaFinDuProchainTour: _tour, ...charge } = o;
         appliquer(charge, duree);
@@ -2198,8 +2206,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'diseaseTestMod': {
         const duree = durationFromCtx(ctx);
-        // Bonus aux Tests liés à une maladie (Fleur de lune/Racine de terre/Tonique digestif) — sommé par
-        // `activeDiseaseTestMod` (engine/disease) aux Tests de contraction/cycle/fin.
+        // LDB 72 l.28 ; sommé par `diseaseTestModLines` (engine/disease).
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
@@ -2215,8 +2222,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           absorber(traiterUneInfectionDePlaie(target));
           break;
         }
-        // Suspension d'un symptôme par id (Racine de terre → bubons) — les canaux passive/onTick du
-        // symptôme sont ignorés tant que l'effet dure (`symptomSuppressed`), restitués à l'expiration.
+        // LDB 72 l.28 ; lu par `symptomSuppressed`, levé à l'expiration de l'effet.
         const duree = durationFromCtx(ctx);
         suspendSymptom(target, o.symptom.id, duree, nomDeSource(ctx));
         appliquer(o, duree);
@@ -2237,7 +2243,24 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'grantSymptom': {
-        absorber(grantDiseaseSymptom(target, o, sourceDuLot(ctx)));
+        if (o.disease) {
+          absorber(grantDiseaseSymptom(target, { ...o, disease: o.disease }, sourceDuLot(ctx)));
+          break;
+        }
+        // CRB 040 l.7 ; CRB 039 l.197
+        const duree = durationFromOp(o, ctx, sujets);
+        if (duree.scale === 'permanent') {
+          lines.push(ligneDeRefusSansDuree('grantSymptom', o.symptom.id));
+          break;
+        }
+        const origine = sourceDuCtx(ctx);
+        const memeOrigine = (e: ActiveEffect) => e.grantedSymptom?.symptomId === o.symptom.id && e.source?.kind === origine?.kind && e.source?.id === origine?.id;
+        if ((target.activeEffects ?? []).some(memeOrigine)) break;
+        target.activeEffects = [...(target.activeEffects ?? []), {
+          label: nomDeSource(ctx), bonus: 0, duration: duree,
+          grantedSymptom: { symptomId: o.symptom.id, ...(o.severity ? { severity: o.severity } : {}) },
+        }];
+        appliquer(sansDuree(o), duree);
         break;
       }
       case 'testDAgir': {
@@ -2938,6 +2961,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (o.amount == null && avant > 0) emettre(target, faitDElan(target, -avant, elanDe(target), cat));
         break;
       }
+      case 'mouvementOuAction': {
+        const duree = durationFromCtx(ctx);
+        (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, mouvementOuAction: true }); // LDB 09 l.481 ; CRB 028 l.222
+        appliquer(o, duree);
+        break;
+      }
       case 'ignoreAnimosity': {
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
@@ -2948,12 +2977,19 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'intoxicate': {
-        // LDB 09 l.475
-        const drunkOps = applyAlcoholTest(target, bonus(effectiveChar(target, 'endurance', cat)), rng, sortie, cat);
-        // Les ops de la rangée tirée et `tantQuIvre`, sous le ctx imbriqué : `EFFET_D_IVRESSE` marque les ActiveEffect que
-        // `soberUpDissipate` retire.
-        const sousIvresse = [...drunkOps, ...(o.tantQuIvre ?? [])];
-        if (sousIvresse.length) absorber(applyOps(target, sousIvresse, imbrique({ effectId: EFFET_D_IVRESSE })));
+        // LDB 09 l.475 ; CRB 028 l.212-214
+        const de = lecteurDe(iOp, desDeclaresDe(o, target, ctx));
+        const duree = o.ivre ? durationFromOp(o, ctx, sujets) : undefined;
+        if (duree?.scale === 'permanent') {
+          lines.push(ligneDeRefusSansDuree('intoxicate', EFFET_D_IVRESSE));
+          break;
+        }
+        const bu = boire(target, o, { sl: ctx.sl, now: ctx.now ?? 0, de: () => de('ivresse'), duree }, sortie, cat);
+        if (!bu) break;
+        // Les ops de la rangée tirée et `tantQuIvre`, sous l'échéance de l'effet d'ivresse et marquées comme lui.
+        const sousIvresse = [...bu.ops, ...(o.tantQuIvre ?? [])];
+        const echeance = bu.duree.scale === 'clock' ? { defaultUntilTime: bu.duree.until } : { defaultUntilTime: undefined };
+        if (sousIvresse.length) absorber(applyOps(target, sousIvresse, imbrique({ effectId: EFFET_D_IVRESSE, defaultDurationRounds: undefined, ...echeance })));
         break;
       }
       case 'narrative':

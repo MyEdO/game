@@ -7,7 +7,9 @@
  * `scripts/docs/build-hote-texte.mjs`). Chaque champ est une donnée, que chaque hôte met en forme à sa façon.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { heroDuPretire } from '../data/pregens';
+import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import type { DetailRecipe } from '../data/schemas/materials.types';
 import type { WallPart } from '../data/schemas/structureAppearance.types';
 import { coqueDesPonts } from '../data/schemas/grammaire/carte-ascii';
@@ -76,7 +78,7 @@ import {
   catalogueDu,
   conversationEnVue,
   toDate,
-  jourImperial,
+  formatImperial,
   dayPhase,
   toutesLesAretesDeLaScene,
   dessinsDesAretes,
@@ -118,6 +120,7 @@ import {
   type Etiquette,
   type LieuMisEnPage,
   montreAuNiveau,
+  tenantDeLaMarque,
   type Catalogue,
   marquesDuCombattant,
   type MarqueDEtat,
@@ -165,6 +168,7 @@ import {
   ID_D_APERCU,
   apercuDuHeros,
   creationDuSiege,
+  fabriqueLocale,
 } from '../noyau/index';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
@@ -181,23 +185,32 @@ const TEINTES = Array.from({ length: 12 }, (_, n) => `carte-teinte-${n}`);
 const SANS_FACTION = 'carte-sans-faction';
 export const JETONS_DES_FACTIONS: readonly string[] = [...TEINTES, SANS_FACTION];
 
-/** La teinte de chaque faction du plan `monde`, celles de ses compagnies et des tenants de ses lieux : le jeton
- *  `carte-teinte-<n>` de son rang parmi elles triées par id ; sans faction, `carte-sans-faction`. Le même pour tout hôte
+/** La teinte de chaque faction du plan `monde`, celles de ses compagnies et des tenants que portent ses marques
+ *  (`tenantDeLaMarque`) : le jeton `carte-teinte-<n>` de son rang parmi elles triées par id ; sans faction, `carte-sans-faction`. Le même pour tout hôte
  *  (`hotes/pions/carte.ts`, `planDeLaCarte`). MyEdO/game#5858, MyEdO/game#5989, MyEdO/game#5985 PUR. */
 export function teintesDesFactions(monde: Pick<PlanMisEnPage, 'compagnies' | 'lieux'>): (faction: { id: string } | null) => string {
   const ids = [...new Set([
     ...monde.compagnies.flatMap((c) => (c.faction ? [c.faction.id] : [])),
-    ...monde.lieux.flatMap((l) => (l.tenant?.genre === 'faction' ? [l.tenant.id] : [])),
+    ...monde.lieux.flatMap((l) => {
+      const t = tenantDeLaMarque(l);
+      return t?.genre === 'faction' ? [t.id] : [];
+    }),
   ])].sort();
   return (f) => (f ? TEINTES[ids.indexOf(f.id) % TEINTES.length] : SANS_FACTION);
 }
 
 /** La faction du tenant du lieu `l` du plan `monde` : la sienne, celle de la compagnie qui le tient ; `null` : aucune.
  *  PUR. */
-export function factionDuTenant(monde: Pick<PlanMisEnPage, 'compagnies'>, l: Pick<LieuMisEnPage, 'tenant'>): { id: string } | null {
+function factionDuTenant(monde: Pick<PlanMisEnPage, 'compagnies'>, l: Pick<LieuMisEnPage, 'tenant'>): { id: string } | null {
   const t = l.tenant;
   if (t?.genre === 'faction') return { id: t.id };
   return t?.genre === 'compagnie' ? monde.compagnies.find((c) => c.id === t.id)?.faction ?? null : null;
+}
+
+/** La teinte de l'écu que porte la marque du lieu `l` du plan `monde` (`tenantDeLaMarque`), celle de la faction de son
+ *  tenant (`teintesDesFactions`, `factionDuTenant`) ; `null` : aucun écu. Le même pour tout hôte. MyEdO/game#7024 PUR. */
+export function teinteDeLEcu(monde: Pick<PlanMisEnPage, 'compagnies' | 'lieux'>, l: Pick<LieuMisEnPage, 'tenant' | 'sortie'>): string | null {
+  return tenantDeLaMarque(l) ? teintesDesFactions(monde)(factionDuTenant(monde, l)) : null;
 }
 
 /** Le point du lieu `id` du plan `monde`, en fractions du plan. PUR. */
@@ -478,10 +491,11 @@ export interface OffreEnVue {
   candidats: CandidatEnVue[];
 }
 
-/** Un candidat d'une offre : son nom (`Offre.candidat`, sinon l'entité du champ qui le porte), son contexte, le geste
- *  qui le joue (`Offre.geste`), son refus, et s'il est armé (`offreArmee`). */
+/** Un candidat d'une offre : son nom (`Offre.candidat`, sinon l'entité du champ qui le porte), l'entité qui le porte
+ *  (`Offre.porteurId`), son contexte, le geste qui le joue (`Offre.geste`), son refus, et s'il est armé (`offreArmee`). */
 export interface CandidatEnVue {
   nom: string;
+  porteur?: string;
   ctx: Offre['args'];
   geste: GesteDuNoyau | null;
   refus: string | null;
@@ -521,10 +535,7 @@ export interface EtapeProjetee {
 }
 
 /** Le moment de jeu `minute` en texte : sa date impériale (`jourImperial`) et son heure, « 33 Jahrdrung 2512 CI · 08:00 ». */
-export function quandDuMonde(minute: number): string {
-  const d = toDate(minute);
-  return `${jourImperial(d)} · ${String(d.hour).padStart(2, '0')}:${String(d.minute).padStart(2, '0')}`;
-}
+export const quandDuMonde = (minute: number): string => formatImperial(minute);
 
 /** La projection : ce que la vue montre, et rien de plus. Les listes `cibles`, `offres`, `voisins`, `gestes` et
  *  `entites` sont bornées (`BornesDeLaProjection`), le reste compté ; `jets`, `exploration.heros`, `voyage`, `carte`,
@@ -633,12 +644,24 @@ export const proprietaireDeLaFenetre = (etat: Jeu, id: string | undefined | null
 /** `c` est hors du combat : mort, ou sorti de la rencontre. */
 export const horsCombat = (c: Combatant): boolean => !!c.dead || !!c.outOfRencontre;
 
+const pretiresRetenus = memoParIdentiteEtDeps<EntreeDuDataset<'pregens'>, Combatant>(memoByRef);
+
+/** Le héros du pré-tiré du catalogue `cat` à l'id de son héros `id` (`idDuPretire`), bâti une fois par entrée et par
+ *  catalogue, hors de l'état : ses objets tirent leurs uids d'une fabrique locale (`fabriqueLocale`) ; `undefined` à un
+ *  id qu'aucun pré-tiré ne porte. */
+const pretireDuCatalogue = (cat: Catalogue, id: string): Combatant | undefined => {
+  const d = collectionDuCatalogue('pregens', cat).find((p) => idDuPretire(p.id) === id);
+  return d && pretiresRetenus(d, [cat], () => heroDuPretire(d, fabriqueLocale(ID_D_APERCU), cat));
+};
+
 /** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), sinon un héros
  *  placé dans une réserve (`placeDuHeros`), un candidat (`candidatsOfferts`) compris, sinon, à l'id de son aperçu
- *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`). MyEdO/game#5236, MyEdO/game#6916 */
-export const combattantDeLEcran = (etat: Jeu, id: string): Combatant | undefined => {
+ *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon un pré-tiré du catalogue
+ *  de la partie (`pretireDuCatalogue`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
+export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
   const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
-  return porteurParId(etat, id) ?? placeDuHeros(etat, id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined);
+  return porteurParId(etat, id) ?? placeDuHeros(etat, id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
+    ?? pretireDuCatalogue(catalogueDu(etat), id);
 };
 
 /** Le document SVG de l'emblème que porte la portée `portee` (`dessinDeLEmbleme`), à peindre par l'hôte. MyEdO/game#6427 */
@@ -975,6 +998,16 @@ export const marquesEnVue = (etat: Jeu, combattants: readonly Pick<CombattantPro
 /** L'ordre du tour (`battle.order`) réduit aux combattants en vue (`porteurEnVue`). */
 export const ordreEnVue = (etat: Jeu): string[] => (etat.battle?.order ?? []).filter((id) => porteurEnVue(etat, id));
 
+/** Le tour du combat de `etat` : son round, le rang de l'actif en vue (`actifEnVue`) dans l'ordre du tour en vue
+ *  (`ordreEnVue`), `null` avant le premier tour ou quand l'actif n'est pas en vue, et le nombre de rangs de cet ordre ;
+ *  `null` hors combat. */
+export function tourEnVue(etat: Jeu): Pick<NonNullable<Projection['combat']>, 'round' | 'tour' | 'tours'> | null {
+  if (!etat.battle) return null;
+  const actif = actifEnVue(etat);
+  const ordre = ordreEnVue(etat);
+  return { round: etat.battle.round, tour: actif ? ordre.indexOf(actif.id) + 1 : null, tours: ordre.length };
+}
+
 /** Les gestes de la fenêtre que son jet ferme maintenant (`fermeturesDeLaFenetre`), par leur identité (`cleDuGeste`),
  *  chacun avec sa raison en mots du joueur. */
 const fermesDe = (etat: Jeu, f: NonNullable<ReturnType<typeof fenetreDuJeu>>): Record<string, string> =>
@@ -1003,7 +1036,7 @@ function offresEnVue(etat: Jeu, offres: readonly Offre[]): OffreEnVue[] {
     vue.armee ||= armee;
     if (Object.keys(o.args).length) {
       const nom = o.candidat ?? (o.porteurId === undefined ? undefined : nomEnVue(etat, o.porteurId));
-      vue.candidats.push({ nom: garanti(nom, o.actionId, 'nom du candidat de l’offre'), ctx: o.args, geste: o.geste, refus, armee });
+      vue.candidats.push({ nom: garanti(nom, o.actionId, 'nom du candidat de l’offre'), ...(o.porteurId === undefined ? {} : { porteur: o.porteurId }), ctx: o.args, geste: o.geste, refus, armee });
     } else vue.geste = o.geste;
     if (o.gate.ok) {
       vue.n++;
@@ -1113,7 +1146,7 @@ export function clicDuCombattant({ projection, champ, occupants }: Designation, 
 export function projeter(etat: EtatPourLaProjection, pas: number, journal: number, bornes: BornesDeLaProjection): Projection {
   const b = etat.battle;
   const actif = actifEnVue(etat);
-  const ordre = ordreEnVue(etat);
+  const tour = tourEnVue(etat);
   const fenetre = fenetreDuJeu(etat);
   const barre = etatDeLaBarre(etat);
   const offres = barre.forme === 'ouverte' ? offresDeLaBarreOuverte(etat, barre) : null;
@@ -1149,11 +1182,9 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
     conversation: conversationEnVue(etat),
     fenetre: fenetreProjetee ? { cle: fenetreProjetee.cle, proprietaire: proprietaireDeLaFenetre(etat, fenetreProjetee.proprietaire), gestes: fenetreProjetee.gestes, fermes: fermesDe(etat, fenetreProjetee), pid: fenetreProjetee.pid ?? null, ...etapeDe(etat, fenetreProjetee) } : null,
     jets,
-    combat: b
+    combat: b && tour
       ? {
-          round: b.round,
-          tour: b.turn < 0 || !actif ? null : ordre.indexOf(actif.id) + 1,
-          tours: ordre.length,
+          ...tour,
           fin: b.over,
           actif: actif && mvt ? { ...combattant(etat, actif, actif), action: b.acted ? 'prise' : 'libre', mouvement: [mvt.restant, mvt.total] } : null,
           apercu: apercuDe(etat),

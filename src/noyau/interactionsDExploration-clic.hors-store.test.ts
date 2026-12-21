@@ -1,6 +1,7 @@
 /**
  * Le clic d'EXPLORATION joué (`cliquerLaCase`, `interactionsDExploration.ts`) : contrat déclaré d'
- * `IntentionDExploration`. `rejoindre` pose le pending puis marche ; `dire` écrit au journal ; `annuler` (la case du
+ * `IntentionDExploration`. `rejoindre` pose le pending puis marche ; `refus` refuse le geste (`refuserGeste`), hors du
+ * journal ; `annuler` (la case du
  * groupe) abandonne le pending ; toute variante hors `rejoindre` pose d'abord `poserLInteraction(null)`.
  * Scènes FABRIQUÉES.
  */
@@ -13,7 +14,6 @@ import { cleActionJouee } from './monde/usable';
 import { ficheDEntite } from './monde/sceneNpc';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { nomDe } from '../engine/nom';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,12 +47,14 @@ describe('cliquerLaCase — intentions d’exploration jouées', () => {
     expect(banc.getState().flags[cleActionJouee('coffre', 'fouiller')]).toBe(true);
   });
 
-  it('dire : un figurant à portée ne parle pas, le journal le dit, le pending tombe', () => {
+  it('refus : un figurant à portée ne parle pas, le refus le dit hors du journal, le pending tombe', () => {
     poser([figurant]);
     banc.setState({ pendingInteract: { id: 'autre', at: { x: 0, y: 0 } } } as never);
+    const avant = banc.getState().journal;
     banc.getState().cliquerLaCase(figurant.pos, figurant.id);
     const who = nomDe(ficheDEntite(figurant, presetDuNarratif(banc.getState().campaignNarratif)));
-    expect(texteDe(banc.getState().journal[banc.getState().journal.length - 1])).toBe(t('exploration.figurantMuet', { who }));
+    expect(banc.getState().refus?.texte).toEqual(t('exploration.figurantMuet', { who }));
+    expect(banc.getState().journal).toEqual(avant);
     expect(banc.getState().pendingInteract).toBeNull();
   });
 

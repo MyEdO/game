@@ -3,7 +3,11 @@
  * (menu de la partie, sauvegardes, fin de séance, fin de chapitre). Motivations et Ambitions écrites : les exemples de
  * LDB 05 l.443, l.776-778, l.786-788 ; ce qu'octroie une Ambition accomplie : LDB 05 l.795-799, l.837-841.
  */
+import { entite, ligne } from './elements.ts';
 import type { HerosDeLaSeance, Instant, Seance } from './maquette.ts';
+
+/** L'instant `i` en entité `id`, nommée de son lieu : sa date impériale, son heure. */
+export const instantEnEntite = (id: string, i: Instant) => ({ ...entite(id, i.lieu, []), elements: [ligne('date', `${i.jour} ${i.mois} ${i.annee} CI`), ligne('heure', i.heure)] });
 
 /** L'instant de la partie en cours. */
 export const MAINTENANT: Instant = { lieu: 'Steinbruck', jour: 14, mois: 'Pflugzeit', annee: 2512, heure: '18:20' };

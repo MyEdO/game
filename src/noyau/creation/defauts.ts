@@ -19,12 +19,15 @@ import {
   withEvenCareerSkillAdvances,
   withSpeciesSkillDefaults,
   withDefaultCareerTalent,
+  specialisationAuDe,
   withEtatCivil,
   careerSkillEntries,
   careerAdvTotal,
   speciesTalentRandomCount,
   speciesTalentRandomDrawn,
   withRandomTalentSpec,
+  withGrantedTalentSpec,
+  utilisationsOctroyees,
   pettySpellQuota,
   speciesSkillRefs,
   speciesSkillPick,
@@ -45,7 +48,7 @@ import {
 import { hashSeed } from '../../engine/dice';
 import { garanti } from '../../lib/garanti';
 import { rubriquesDeLaPage, type GesteDuBrouillon } from './vueDeLaCreation';
-import { t } from '../../i18n';
+import type { RaisonDuRefus } from '../../engine/journal';
 import { procedureDe } from './procedure';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
@@ -53,6 +56,7 @@ import { magieMineureOuverte } from '../../engine/grimoire';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CharKey } from '../../engine/types';
 import { designer, libreDEspece } from '../../engine/character';
+import { deFamille } from '../../engine/adresseDeCreation';
 import {
   emplacementsDeDotation,
   emplacementTranche,
@@ -64,7 +68,7 @@ import {
 
 /** Un pas du remplissage : le brouillon rempli, et le tirage qu'il attend de la porte (`null` : aucun) ; ou le refus qui
  *  l'arrête. */
-export type PasDuRemplissage = { brouillon: CreatorDraft; tirage: GesteDuBrouillon | null } | { refus: string };
+export type PasDuRemplissage = { brouillon: CreatorDraft; tirage: GesteDuBrouillon | null } | { refus: RaisonDuRefus };
 type Remplisseur = (d: CreatorDraft, cat: Catalogue) => CreatorDraft | PasDuRemplissage;
 
 /** Le geste de tirage `nom` que la page `page` du brouillon `d` offre. */
@@ -76,7 +80,7 @@ function tirageOffert(d: CreatorDraft, page: 'species' | 'career' | 'chars' | 's
 /** L'espèce : le tirage accepté (LDB 04 l.91 ; CRB 006 l.5-17), refusé si aucune espèce n'offre la carrière choisie. */
 function fillSpecies(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
   if (draftSpecies(d, cat)) return d;
-  if (!rangeesDuTirageDEspece(d, cat).length) return { refus: t('profil.aucuneEspece', { carriere: d.careerId }) };
+  if (!rangeesDuTirageDEspece(d, cat).length) return { refus: { motif: 'aucuneEspece', carriere: { id: d.careerId } } };
   return { brouillon: d, tirage: garanti(tirageOffert(d, 'species', 'tirerLEspece', cat), d.seed, 'tirage de l’espèce offert') };
 }
 
@@ -115,9 +119,18 @@ function fillChars(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplis
   return cur;
 }
 
-/** Le signe : le tirage accepté (ADE II 03 l.36). */
+/** Le brouillon `d` à l'utilisation du Talent octroyé `ref` à `adresse` (`utilisationsOctroyees`) que `createHero` désigne
+ *  sans choix ; une utilisation déjà choisie reste. LDB 09 l.40 ; LDB 10 l.17 */
+function utilisationOctroyeeParDefaut(d: CreatorDraft, { adresse, ref }: ReturnType<typeof utilisationsOctroyees>[number], cat: Catalogue): CreatorDraft {
+  if (d.specChoices[adresse]) return d;
+  return withGrantedTalentSpec(d, adresse, designer('talent', ref, undefined, undefined, specialisationAuDe(d, adresse), cat).spec ?? '');
+}
+
+/** Le signe : le tirage accepté (ADE II 03 l.36), puis l'utilisation de chaque Talent qu'il octroie
+ *  (`utilisationOctroyeeParDefaut`). ADE II 03 l.53 */
 function fillStar(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
-  return d.star ? d : { brouillon: d, tirage: garanti(tirageOffert(d, 'star', 'tirerLeSigne', cat), d.seed, 'tirage du signe offert') };
+  if (!d.star) return { brouillon: d, tirage: garanti(tirageOffert(d, 'star', 'tirerLeSigne', cat), d.seed, 'tirage du signe offert') };
+  return utilisationsOctroyees(d, cat).reduce((cur, u) => (deFamille(u.adresse, 'signe') ? utilisationOctroyeeParDefaut(cur, u, cat) : cur), d);
 }
 
 function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft {
@@ -143,6 +156,7 @@ function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft {
   const speciesTalentChoices = { ...cur.speciesTalentChoices };
   for (const e of speciesTalentChoiceEntries(cur, cat)) speciesTalentChoices[e.adresse] ??= e.options[0];
   cur = { ...cur, speciesTalentChoices };
+  cur = utilisationsOctroyees(cur, cat).reduce((b, u) => (deFamille(u.adresse, 'espece') ? utilisationOctroyeeParDefaut(b, u, cat) : b), cur);
 
   if (speciesTalentRandomCount(cur, cat) > 0 && !cur.talentsRolled) cur = rollDraftTalents(cur);
   // Utilisation d'un Talent tiré : celle que `rollRandomTalent` désigne sans choix.

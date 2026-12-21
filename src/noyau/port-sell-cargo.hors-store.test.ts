@@ -15,6 +15,7 @@ import type { Combatant, SkillInstance } from '../engine/types';
 import { texteDe } from '../engine/journal.testkit';
 import { entreeDeRefus } from '../engine/journal';
 import { refusPersonneNePeutTenter } from '../engine/skills';
+import { MARCHANDAGE } from '../engine/bargain';
 import { humanizeRefus } from './codex/humanize';
 import { toMoney } from '../engine/money';
 import { faitsDe } from '../engine/faits';
@@ -95,7 +96,7 @@ describe('la vente de cargaison au port — cascade Ragot → acheteur → March
     expect(get().pendingCascade).toBeNull();
     expect(get().vessel!.cargo).toHaveLength(0); // lot ENTIER vendu
     expect(faitsDe(get().journal).some((f) => f.genre === 'argent' && f.valeur > 0)).toBe(true); // revenu conclu (> 0)
-    expect(get().journal.map((e) => texteDe(e)).some((l) => /Aucun marchandeur — prix d’offre pris tel quel/.test(l))).toBe(true);
+    expect(get().journal, 'personne ne peut marchander : le refus le dit').toContainEqual(entreeDeRefus(refusPersonneNePeutTenter(MARCHANDAGE)));
   });
 
   it('port SANS relation au bien, cible d’acheteur NULLE (Taille 0) → aucun marchand intéressé : cargaison intacte, la rangée seule le dit', async () => {

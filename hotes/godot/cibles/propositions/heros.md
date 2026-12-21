@@ -3,7 +3,7 @@
 Compte rendu des écrans dessinés à la suite des images proposées `creation-carriere` et `fiche-du-heros`
 (`../maquettes/`), depuis la cible écrite `../ecrites/heros.md`. Sources au dépôt : quatre écrans de
 `sources/maquettes/`, chacun la liste de ses états au format de `sources/maquettes/maquette.ts`, dessinés par
-`sources/rendu.html` au gabarit 3 « Fiche » de `dispositions.md` (`node sources/rendre.mjs <écran> <sortie.png>
+`sources/rendu.html` au gabarit 3 « Fiche » de `dispositions.md` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png>
 --format 16:9 [--etat <état>]`) :
 - `creation` : un écran à étapes, un état par étape et par variante (`creation-race`, `creation-race-tiree`,
   `creation-race-choisie`, `creation-race-premier-heros`, `creation-variante`, `creation-carriere`,
@@ -28,8 +28,11 @@ Compte rendu des écrans dessinés à la suite des images proposées `creation-c
 - `changement-de-carriere` : `progression-changement-de-carriere`, `progression-changement-de-carriere-saut`.
 
 Les dessins de la famille (figure du héros, fonds du signe et du bagage) vivent dans
-`sources/heros/heros.js`, ses pièces dans `sources/heros/heros.css`, sur le bandeau de `sources/lieux-et-nuit/` ; le
-filigrane au pied d'une page et la signature sont au kit (`FILIGRANE`, `SIGNATURE`, `hotes/kit/pieces.ts`).
+`sources/heros/heros.js`, ses pièces dans `sources/heros/heros.css` ; la tête de l'identité, le profil en bande et la
+niche de la figure sont au kit (`hotes/kit/pieces.css`) ; le groupe est au bandeau du kit
+(`bandeauDuGroupe`, `hotes/kit/bandeau.ts`), que la fiche pose depuis `groupe.heros` (`herosDuGroupe`,
+`src/hote/ecran.ts`) ; le filigrane au pied d'une page et la signature sont au kit (`FILIGRANE`, `SIGNATURE`,
+`hotes/kit/pieces.ts`).
 Premières maquettes : chaque « À valider » attend l'utilisateur.
 
 La création suit le découpage du code (`src/noyau/creation/vueDeLaCreation.ts:402-413`) : dix étapes, dont « Signe
@@ -256,8 +259,8 @@ ouvert à droite, sans que la page bouge. Elle change la disposition validée le
   le héros 340, le détail se tend entre eux.
 - Méthodes des Caractéristiques en lignes cochées avec leur gain, plus en plaques ; le dé de la création est le sceau du
   kit ; la variante du signe passe sous la liste des signes, ses pastilles en une rangée.
-- Fiche : la figure prend 180 de large ; le bandeau du groupe est posé comme le veut le gabarit 3, là où le dossier
-  d'une possession n'en a pas.
+- Fiche : la figure prend 180 de large ; le bandeau du groupe est posé comme le veut le gabarit 3, celui que pose aussi
+  le dossier d'une possession (`hotes/kit/dossier.ts`).
 - Pièces gardées dans `sources/heros/heros.css` plutôt qu'au kit : jeton, pastille de palier, clous d'Augmentation,
   station du chemin ; elles n'ont pas encore de seconde famille.
 - Libellés chiffrés (« 3 Talents au d100 », « Augmentations à +5 ») plutôt qu'en toutes lettres ; la bourse de création

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  ouvrirLesOptions,
+  passer,
   avancerJusquALaMain,
   basculer,
   jouerAuClic,
@@ -10,23 +10,26 @@ import {
   presserLaFenetre,
 } from '../../../hotes/pions/ecranDeCombat.testkit';
 import {
-  candidatsOfferts, effectifDeLaCompagnie, entreeDe, flowFromEffects, gesteDuRepos, marchandEnVue, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie,
+  candidatsOfferts, effectifDeLaCompagnie, entreeDe, flowFromEffects, gesteDuRepos, interludeEnVue, marchandEnVue, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie,
 } from '../../../src/noyau';
+import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
 import type { Stockage } from '../../../src/lib/stockage';
 import type { Jeu, Puce } from '../../../src/hote/elements';
 import { jouerLeJeu, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import {
-  refusDuJeu, garder, leverLaBande, leverLaBandeAdverse, leverLesCandidats, MEMBRES_POUR_LIVRER, optionsDuMembre, ouvrir, refusDeLivrer, reprendre, sauver,
+  JEU, refusDuJeu, garder, leverLaBande, leverLaBandeAdverse, leverLesCandidats, MEMBRES_POUR_LIVRER, optionsDuMembre, ouvrir, refusDeLivrer, reprendre, sauver,
 } from '../partie';
 import { livrerBataille } from '../bataille';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { bourg } from '../bourg';
 import { vueDeGestion } from '../../../hotes/pions/partieDeGestion';
 import { demarrer } from '../page';
+import { entreeDeLAccueil, quitterLAccueil } from '../../../hotes/pions/accueil.testkit';
 import { menerLaCreation } from '../../../hotes/pions/creation.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { t } from '../../../src/i18n';
+import { humanizeRefus } from '../../../src/noyau';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
@@ -44,6 +47,7 @@ function page(stockage: Stockage) {
   const racine = document.createElement('main');
   document.body.replaceChildren(racine);
   demarrer(racine, stockage, 1);
+  quitterLAccueil(racine);
   const $ = (sel: string) => racine.querySelector<HTMLElement>(sel);
   /** Clique `cible`, puis exige qu'aucun refus ne s'affiche. */
   const cliquer = (cible: HTMLElement | null) => {
@@ -88,7 +92,7 @@ function page(stockage: Stockage) {
     expect(combat.hidden, 'l’écran de combat posé').toBe(false);
     const adverses = [...combat.querySelectorAll<HTMLElement>('.camp-ennemi')].map((e) => e.dataset.bulle!);
     for (let n = 0; n < 10 && !combat.hidden; n++) {
-      cliquer(ouvrirLesOptions(combat).querySelector<HTMLElement>('[data-v="0"]'));
+      passer(combat);
       if (!combat.hidden) cliquer(combat.querySelector<HTMLElement>(PLAQUE_DE_LA_FENETRE));
     }
     expect(combat.hidden, 'l’écran de combat fermé').toBe(true);
@@ -124,6 +128,67 @@ function stockageDUneBande(graine: number, membres: number, avant: (o: PartieDeL
 describe('la page du projet malepierre jouée au clic (#5205)', () => {
   poserLEcranDeJsdom();
   sousLaCadence('auto');
+
+  it('la page s’ouvre sur l’écran titre : « Jouer » ouvre la fondation ; une bande gardée, « Continuer » la charge (MyEdO/game#7160)', () => {
+    const stockage = stockageEnMemoire();
+    let racine = document.createElement('main');
+    document.body.replaceChildren(racine);
+    demarrer(racine, stockage, 1);
+    const titre = racine.querySelector('[data-piece="titre-libre"]')!;
+    expect([titre.querySelector('.sur')!.textContent, titre.querySelector('.nom')!.textContent, titre.querySelector('.campagne')!.textContent]).toEqual(['Warhammer Fantasy', 'Malepierre', 'La bande']);
+    const entrees = () => [...racine.querySelectorAll<HTMLButtonElement>('[data-piece="entrees"] button')].map((b) => [b.dataset.id, b.disabled]);
+    expect(entrees(), 'sans sauvegarde, rien à continuer').toEqual([['jouer', false], ['sauvegardes', false]]);
+    expect(stockage.contenu(), 'le titre n’écrit aucune sauvegarde').toBe('[]');
+    entreeDeLAccueil(racine, 'jouer')!.click();
+    expect(racine.querySelector('.fondation'), '« Jouer » ouvre la fondation').not.toBeNull();
+    racine.querySelector<HTMLElement>('[data-geste="composer"]')!.click();
+    racine = document.createElement('main');
+    document.body.replaceChildren(racine);
+    demarrer(racine, stockage, 2);
+    expect(entrees(), 'la bande gardée s’offre à continuer').toEqual([['continuer', false], ['jouer', false], ['sauvegardes', false]]);
+    entreeDeLAccueil(racine, 'continuer')!.click();
+    expect(racine.querySelector('[data-piece="titre-libre"]'), 'le titre quitté').toBeNull();
+    expect(racine.querySelectorAll('[data-zone="groupe.heros"] > *').length, 'la bande composée, rechargée').toBeGreaterThan(0);
+  });
+
+  it('une bande gardée, un réglage à l’écran titre n’y touche pas ; « Jouer » avertit que la partie neuve la remplacera, le choix des règles l’épargne, et le premier geste la remplace (MyEdO/game#7160)', () => {
+    const stockage = stockageDUneBande(1, MEMBRES_POUR_LIVRER);
+    const gardee = () => stockage.getItem(cleDEmplacement(JEU, AUTO_SLOT));
+    const bande = gardee();
+    const racine = document.createElement('main');
+    document.body.replaceChildren(racine);
+    demarrer(racine, stockage, 2);
+    const presser = (sel: string) => racine.querySelector<HTMLElement>(sel)!.click();
+    entreeDeLAccueil(racine, 'reglages')!.click();
+    presser('.vue [data-id^="preference/"][aria-pressed="false"]:enabled');
+    presser('.vue [data-piece="fermer"]');
+    expect(gardee(), 'le réglage ne garde pas la partie que le titre couvre').toBe(bande);
+    entreeDeLAccueil(racine, 'jouer')!.click();
+    const avertie = () => racine.querySelector('.vue')!.textContent!.includes(t('saveload.slot.auto.remplacee'));
+    expect(avertie()).toBe(true);
+    presser('.vue [data-jeu*="coeur"][aria-pressed="false"]');
+    expect([gardee() === bande, avertie()], 'les règles choisies, rien n’est encore remplacé').toEqual([true, true]);
+    presser('[data-geste="composer"]');
+    expect([gardee() === bande, avertie()], 'la bande levée prend l’emplacement').toEqual([false, false]);
+  });
+
+  it('les options ouvertes depuis la fiche d’un membre ou la création la couvrent, et la rendent en se refermant (MyEdO/game#7160)', () => {
+    const p = page(stockageDUneBande(1, MEMBRES_POUR_LIVRER));
+    const options = () => p.$('.vue [data-piece="registre"]');
+    const depuisLeMenu = (dessous: string) => {
+      expect(p.$(dessous), 'l’écran d’où le menu s’ouvre').not.toBeNull();
+      p.cliquer(p.$('.vue [data-geste="menu"]'));
+      p.cliquer(p.$('.pause [data-id="reglages"]'));
+      expect([!!options(), !!p.$(dessous)], 'les options à la place de l’écran').toEqual([true, false]);
+      p.cliquer(p.$('.vue [data-piece="fermer"]'));
+      expect([!!options(), !!p.$(dessous)], 'l’écran revenu').toEqual([false, true]);
+    };
+    p.cliquer(p.jouant((jeu) => 'fiche' in jeu && jeu.fiche !== null)[0]);
+    depuisLeMenu('.vue [data-piece="sections-du-heros"]');
+    p.cliquer(p.jouant((jeu) => 'fiche' in jeu && jeu.fiche === null)[0]);
+    p.cliquer(p.$('.vue .renforts button'));
+    depuisLeMenu('.vue .parcours-par-etapes');
+  });
 
   it('le rang de chaque membre se prépare sans changer le meneur et se retire après rechargement (#4990)', () => {
     const stockage = stockageDUneBande(12, MEMBRES_POUR_LIVRER);
@@ -299,7 +364,8 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     p.cliquer(fin(p, 'Passer aux Activités'));
     expect(p.gardee().interlude?.phase).toBe('activities');
     expect(p.$('.vue [data-primitive="planDeVille"]')).not.toBeNull();
-    expect(p.$('.vue .perte')?.textContent).toContain('perdra');
+    expect(toBrass(totalDesBourses(p.gardee().party)), 'des pièces hors de la banque').toBeGreaterThan(0);
+    expect([interludeEnVue(p.gardee())?.gaspille, p.$('.vue .perte')], 'sans la règle `argent-a-gaspiller`, la clôture ne perd aucune bourse et le lieu ne l’annonce pas (MyEdO/game#7129)').toEqual([null, null]);
     const second = p.gardee().party[1]!.id;
     p.cliquer(p.$(`.vue .carte[data-membre-du-lieu="repit/${second}"]`));
     expect(revenus(p)).toBeUndefined();
@@ -384,7 +450,11 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(suite.every((c) => c.patron === chef!.id && !!c.gages)).toBe(true);
     expect(p.$('.vue [data-geste="composer"]')).toBeNull();
     expect(livrer(p)?.disabled).toBe(false);
-    p.cliquer(p.$('.vue #menu-de-partie [data-id="sauvegardes"]'));
+    expect(p.$('.pause [data-piece="entrees"]'), 'le menu de la partie reste fermé').toBeNull();
+    p.cliquer(p.$('.vue .coin-de-partie [data-geste="menu"]'));
+    expect([...p.racine.querySelectorAll('.pause [data-piece="entrees"] button')].map((b) => b.textContent), 'le menu de la partie voile la page : reprendre, puis ce que la page sert').toEqual([t('ecran.partie.reprendre'), t('ecran.partie.sauvegardes'), t('ecran.partie.reglages')]);
+    p.cliquer(p.$('.pause [data-id="sauvegardes"]'));
+    expect(p.$('.pause [data-piece="entrees"]'), 'un geste joué referme le menu').toBeNull();
     p.cliquer(p.$('.vue [data-id="sauvegarder/2"]'));
     expect(p.$('.vue [role="status"]')?.textContent).toBe(t('store.saveOk', { slot: 2 }));
     p.cliquer(p.$('.vue [data-id="fermer"]'));
@@ -392,7 +462,11 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(p.gardee().party).toHaveLength(MEMBRES_POUR_LIVRER - 1);
     const q = page(stockage);
     expect(livrer(q)?.disabled).toBe(true);
-    q.cliquer(q.$('.vue #menu-de-partie [data-id="sauvegardes"]'));
+    q.cliquer(q.$('.vue .coin-de-partie [data-geste="menu"]'));
+    q.cliquer(q.$('.pause [data-geste="reprendre"]'));
+    expect(q.$('.pause [data-piece="entrees"]'), '« Reprendre » referme le menu').toBeNull();
+    q.cliquer(q.$('.vue .coin-de-partie [data-geste="menu"]'));
+    q.cliquer(q.$('.pause [data-id="sauvegardes"]'));
     q.cliquer(q.$('.vue [data-id="charger/2"]'));
     expect(q.gardee().party.map((h) => h.id)).toEqual([chef!.id, ...suite.map((h) => h.id)]);
     expect(q.$('.preparation [data-geste="bataille"]')?.hasAttribute('disabled')).toBe(false);
@@ -542,7 +616,7 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     p.cliquer(creation());
     const { refus } = candidatsOfferts(p.gardee())[0]!;
     expect([p.gardee().creation, fermes([engager(), livrer(p)])], 'abandonnée, chacun au seul refus de sa règle : la bourse du candidat, l’effectif de la bande')
-      .toEqual([null, [[refus !== null, refus ?? ''], [true, t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER })]]]);
+      .toEqual([null, [[refus !== null, refus ? humanizeRefus(refus) : ''], [true, t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER })]]]);
   }, 60_000);
 
   it('le choix des règles au bout du cartouche : la 5e du jeu tenue, sa création en procédure 5e ; la 4e rouvre la partie neuve à sa graine sous la 4e, sa création en procédure 4e, puis la 5e sous la 5e ; un membre à la bande, chaque valeur fermée, la raison dite, et refusée au clic (#7000)', () => {
@@ -567,14 +641,14 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     const s4 = stockageEnMemoire();
     const p = page(s4);
     p.cliquer(valeur(p, '4e'));
-    expect([tenues(p), coeur(s4), p.gardee().suiteDesBrouillons.graine], 'rouverte sous la 4e, à la graine de la page').toEqual([[['4e', true], ['5e', false]], '4e', 1]);
+    expect(tenues(p), 'rouverte sous la 4e').toEqual([['4e', true], ['5e', false]]);
     expect(p.racine.querySelectorAll('.vue [data-entite][data-id^="candidat/"]').length, 'ses candidats levés').toBe(9);
-    expect(procedure(p)).toBe('4e');
+    expect([procedure(p), coeur(s4), p.gardee().suiteDesBrouillons.graine], 'à la graine de la page').toEqual(['4e', '4e', 1]);
     const s5 = stockageEnMemoire();
     const q = page(s5);
     q.cliquer(valeur(q, '4e'));
     q.cliquer(valeur(q, '5e'));
-    expect([tenues(q), coeur(s5), procedure(q)], 'rouverte sous la 5e').toEqual([[['4e', false], ['5e', true]], '5e', '5e']);
+    expect([tenues(q), procedure(q), coeur(s5)], 'rouverte sous la 5e').toEqual([[['4e', false], ['5e', true]], '5e', '5e']);
 
     const sb = stockageDUneBande(3, 1, (o) => leverLesCandidats(o, 2));
     const bande = page(sb);
@@ -637,7 +711,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
     solde(avant, p.gardee());
   }, 60_000);
 
-  it('basculée en auto en plein combat, la bataille pose ses pas un à un jusqu’à la fenêtre de fin, puis se solde ; la page offre le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre la main posée', () => {
+  it('basculée en auto en plein combat, la bataille pose ses pas un à un jusqu’à la fenêtre de fin, puis se solde ; les options de la page offrent le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre la main posée', () => {
     const { p, avant, combat, racine, remontes, stockage } = livree();
     vi.runAllTimers();
     jouerAuClic(combat, () => !!racine.querySelector('.pion.actif.camp-heros'));
@@ -649,10 +723,15 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
       vi.runAllTimers();
     }
     expect([combat.hidden, remontes()], 'la bataille finie, aucun clic remonté à la page').toEqual([true, 0]);
-    const choix = () => p.racine.querySelector<HTMLElement>('.choix-de-partie .cadence [data-id="preference/combat-cadence/manuel"]');
-    expect(choix()?.getAttribute('aria-pressed'), 'la page n’offre pas le choix de la cadence').toBe('false');
+    expect(p.$('.vue [data-id^="preference/"]'), 'la cadence ne se choisit qu’aux options').toBeNull();
+    p.cliquer(p.$('.vue .coin-de-partie [data-geste="menu"]'));
+    p.cliquer(p.$('.pause [data-id="reglages"]'));
+    const choix = () => p.racine.querySelector<HTMLElement>('.vue [data-piece="colonne-gestion"] [data-id="preference/combat-cadence/manuel"]');
+    expect(choix()?.getAttribute('aria-pressed'), 'les options n’offrent pas le choix de la cadence').toBe('false');
     p.cliquer(choix());
     expect(choix()?.getAttribute('aria-pressed'), 'manuel non tenu').toBe('true');
+    p.cliquer(p.$('.vue [data-piece="fermer"]'));
+    expect(p.$('.vue [data-piece="registre"]'), 'la croix referme les options').toBeNull();
     soignerLaBande(stockage);
     const suivante = page(stockage);
     suivante.geste('bataille');

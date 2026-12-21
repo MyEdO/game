@@ -31,6 +31,8 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import type { Ecrit } from './proprietaireDuJeu';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { donneeDe, texteDe } from '../engine/journal.testkit';
+import { entreeDeDonnee } from '../engine/journal';
+import { redigerLEntree } from '../hote/journal';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { PERIPETIE_ATTAQUE, avecLesTablesDuJour, rangeeDeFixture, type RangeeDEtape } from '../engine/profilsDeVoyageDeTest.testkit';
 
@@ -367,7 +369,8 @@ describe('#2533 (2) — durée RÉELLE du récapitulatif : arrivée moins dépar
 });
 
 describe('#2533 (5) — péripéties : le dé de seuil passe par la porte des jets (LDB 51 l.208)', () => {
-  it('jour sans événement : la rangée montre le dé POSÉ et « aucune péripétie »', () => {
+  /** MUTATION : `survenue: tiree.roll >= seuil` dans l'applier du dé du jour (`noyau/rencontresDeVoyage.ts`) — rouge au dé 9. */
+  it.each([3, 9])('jour sans événement (dé %i, seuil 8) : la rangée montre le dé POSÉ et « aucune péripétie », le récap désigne l’enjeu du jour', (de) => {
     setDesFixes(true);
     setup(map({ perilDie: 8 }));
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
@@ -375,13 +378,15 @@ describe('#2533 (5) — péripéties : le dé de seuil passe par la porte des je
     expect(seuil.worldOwner).toBe(true);
     expect(tableSpec(seuil.table!), 'le dé de seuil est la cadence du modèle du groupe (`ModeleDeProgression.voyage`)').toEqual(deDeLaTableTiree(MODELES_DE_PROGRESSION['4e'].voyage.cadence));
     expect(seuil.table!.result, 'le socle ne tire pas à la place du siège qui possède le monde').toBeUndefined();
-    get().jetImposerLeResultat('cascadeTirage', 3, seuil.id);
+    get().jetImposerLeResultat('cascadeTirage', de, seuil.id);
     const tire = get().pendingCascade!.participants.find((s) => s.id === seuil.id)!.table!.result!;
-    expect(tire.roll).toBe(3);
+    expect(tire.roll).toBe(de);
     expect(tire.lines).toEqual([t('tf.sansRencontre')]);
     draineCascade(get);
     expect(get().pendingRest?.travelHalt).toBe(true);
-    expect(get().travelPlan!.log![0].lines.some((l) => texteDe(l.entree) === t('tf.sansRencontre'))).toBe(true);
+    const duJour = get().travelPlan!.log![0].lines.map((l) => l.entree).filter((e) => e.sorte === 'donnee' && e.cible.category === 'stakes');
+    expect(duJour).toEqual([entreeDeDonnee({ category: 'stakes', id: 'route-peripetie' }, { nature: 'rencontreDuJour', survenue: false })]);
+    expect(redigerLEntree(duJour[0]!)).toBe(t('tf.sansRencontre'));
   });
 
   it('dé posé sur le seuil : la table des péripéties s’insère, son dé passe aussi par la porte', () => {

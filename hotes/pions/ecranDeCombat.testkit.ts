@@ -56,14 +56,14 @@ function prochainClic(racine: HTMLElement, m: Memoire): Element | null {
   const fenetre = jouables(main, `[data-zone^="fenetre."] .plaque.armee[data-jeu], ${GESTE_DU_RECIT}`)[0] ?? jouables(main, '[data-zone="fenetre.gestes"] [data-jeu]')[0]
     ?? jouables(main, '[data-zone="fenetre.reglages"] [data-jeu]:not([aria-pressed="true"])')[0];
   if (fenetre) return (m.compte.fenetre++, fenetre);
-  const fin = jouables(main, '[data-zone="combat.offres"] [data-id="fin-de-tour"]')[0];
+  const fin = jouables(main, '[data-id="fin-de-tour"]')[0];
   const actif = pions.querySelector<HTMLElement>('.pion.actif.camp-heros');
   if (!fin || !actif) return null;
   const cle = `${racine.querySelector('#round')?.textContent}/${actif.dataset.id}`;
   if (m.cle !== cle) Object.assign(m, { cle, etape: 0, vers: null, essais: 0 });
   const cible = jouables(pions, '.pion.ciblable:not(.camp-heros)[data-jeu]')[0];
   if (cible && m.essais < 4) return (m.essais++, m.compte.cible++, cible);
-  const attaque = jouables(main, '[data-zone="combat.offres"] [data-id="attaque"]')[0];
+  const attaque = jouables(main, '#gestes [data-id="attaque"]')[0];
   for (;;) {
     switch (m.etape++) {
       case 0: case 3:
@@ -108,7 +108,7 @@ export const mainPosee = (racine: HTMLElement) => !!racine.querySelector('.main'
 
 /** Ce que montre le pas posé : son round, son actif, son journal et la case de chaque pion. */
 const signature = (racine: HTMLElement) => [
-  racine.querySelector('#round')!.textContent, racine.querySelector('.pion.actif')?.getAttribute('data-id'), racine.querySelectorAll('.journal li').length,
+  racine.querySelector('#round')?.textContent, racine.querySelector('.pion.actif')?.getAttribute('data-id'), racine.querySelectorAll('.chrome-du-combat #journal p').length,
   ...[...racine.querySelectorAll<HTMLElement>('.pion')].map((p) => `${p.dataset.id}@${p.style.left},${p.style.top}`),
 ].join('|');
 
@@ -133,13 +133,37 @@ export const presserLaFenetre = (racine: HTMLElement) => {
   cliquer(plaque!);
 };
 
-// jsdom ne déclenche pas automatiquement beforetoggle sur le popover de partie.
+/** Ouvre le menu de la partie du combat par son rond, puis ses options ; rend la pause posée sur l'écran. */
 export function ouvrirLesOptions(racine: Element) {
-  cliquer(racine.querySelector('[popovertarget="menu-du-combat"]:not([popovertargetaction])')!);
-  const menu = racine.querySelector<HTMLElement>('#menu-du-combat')!;
-  if (!menu.querySelector('.mixage')) menu.dispatchEvent(Object.assign(new Event('beforetoggle'), { newState: 'open' }));
-  return menu;
+  cliquer(racine.querySelector('.combat-tete [data-geste="menu"]')!);
+  const pause = racine.querySelector<HTMLElement>('.pause')!;
+  cliquer(pause.querySelector('[data-piece="entrees"] [data-id="reglages"]')!);
+  return pause;
 }
 
-export const basculer = (racine: HTMLElement, cadence: Entete['cadence']) =>
+/** Referme par leur croix les options posées sur l'écran de combat. */
+export const fermerLesOptions = (racine: Element) => cliquer(racine.querySelector('.pause [data-piece="fermer"]')!);
+
+/** « Passer », au rond de la fin du tour tant que le combat se déroule : au chrome d'une issue figée, à la barre
+ *  d'attente d'une rencontre vivante. */
+export const PASSER = ':is(.chrome-du-combat, .attente-du-tour) #fin [data-jeu]';
+
+/** Presse « Passer » (`PASSER`) ; rend s'il y était. */
+export function passer(racine: Element): boolean {
+  const rond = racine.querySelector(PASSER);
+  if (rond) cliquer(rond);
+  return !!rond;
+}
+
+/** Règle la réglette du curseur `id` des options posées à la part `part` de sa largeur. */
+export function reglerLaReglette(racine: Element, id: string, part: number) {
+  const barre = racine.querySelector<HTMLElement>(`.pause [data-id="${id}"] .reglette`)!;
+  barre.getBoundingClientRect = () => ({ left: 0, width: 100 }) as DOMRect;
+  barre.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 100 * part }));
+}
+
+/** Règle la cadence de combat à `cadence` dans les options du combat, puis les referme. */
+export const basculer = (racine: HTMLElement, cadence: Entete['cadence']) => {
   cliquer(ouvrirLesOptions(racine).querySelector(`[data-id="preference/combat-cadence/${cadence}"]`)!);
+  fermerLesOptions(racine);
+};

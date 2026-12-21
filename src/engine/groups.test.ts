@@ -323,8 +323,9 @@ describe('Groupes d’un fait de fiche, lus par `groupesDe` (EDOC 12 l.170-197 ;
   });
 
   it('une maladie en incubation ne range dans aucun Groupe ; déclarée, dans `maladie`', () => {
-    expect(groupesDe({ diseases: [{ phase: 'incubation' }] }, cat)).toEqual([]);
-    expect(groupesDe({ diseases: [{ phase: 'active' }] }, cat)).toEqual(['maladie']);
+    const maladieDuBanc = { id: 'maladie-du-banc', symptoms: [], minutesLeft: 1, durationMinutes: 1 };
+    expect(groupesDe({ diseases: [{ ...maladieDuBanc, phase: 'incubation' }] }, cat)).toEqual([]);
+    expect(groupesDe({ diseases: [{ ...maladieDuBanc, phase: 'active' }] }, cat)).toEqual(['maladie']);
   });
 
   it('un État porté accorde ses Groupes ; retiré, plus rien', () => {

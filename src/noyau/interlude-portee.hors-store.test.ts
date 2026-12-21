@@ -7,16 +7,17 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, jetSansEffet } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { blocageDeRevenus, devisDeDepot, revenusDeLaPeriode } from './verdictsDInterlude';
 import type { BankDeposit } from './interludeFlow';
-import { clore, jetSansEffet, pratiquer } from './interlude.testkit';
+import { clore, pratiquer } from './interlude.testkit';
 import { fortuneMax } from '../engine/talentEffects';
-import { runCascadeImmediate } from './cascade';
+import { applierDe, runCascadeImmediate } from './cascade';
+import { tablesPosees } from './tablesPosees';
 import type { CascadeStep } from './pendings';
 import { t } from '../i18n';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -142,6 +143,19 @@ describe('Événements de GROUPE tirés par A : ils valent pour B', () => {
     }]);
     const [, b] = banc.getState().party.map((h) => h.id);
     expect(banc.getState().bank).toEqual(depot('', b));
+  });
+
+  /** C13 (#7079) — MUTATION : rétablir la ligne de faillite dans l'annonce de `bourseDInterlude` (`interludeFlow.ts`). */
+  it('Émeutes, dépôt investi : l’annonce de la bourse d’interlude est ce que son étape applique (LDB 22 l.111)', () => {
+    const depot = (_a: string, b: string): BankDeposit[] => [{ uid: 'depot-b', heroId: b, kind: 'investir', brass: 500, rate: 10 }];
+    const { banc, poser } = ouvrirLeTirage(DE.emeutes, 'artiste', DE.sansEffet, depot);
+    const courante = () => { const p = banc.getState().pendingCascade; return p?.participants[p.cursor]; };
+    for (let i = 0; i < 20 && courante() && courante()!.kind !== 'bourseDInterlude'; i++) avanceEtapeCascade(banc.getState, poser, () => 'non');
+    const etape = courante()!;
+    expect(etape.kind).toBe('bourseDInterlude');
+    const annonce = tablesPosees().annonces.bourseDInterlude!(banc.getState(), etape, banc.getState().catalogue);
+    const applique = applierDe('bourseDInterlude')!(banc.getState, banc.setState, etape, undefined, { steps: [], index: 0 })?.applique;
+    expect(annonce).toEqual(applique);
   });
 
   it('Suspect : A et B renoncent chacun à une Activité (LDB 22 l.123)', () => {

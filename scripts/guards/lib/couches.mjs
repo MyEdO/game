@@ -59,11 +59,14 @@ const OUVERTURES_DES_PROJETS = dictionnaireFige({
 const LIGNES_DE_PROJET = new WeakSet();
 
 /** Un projet déclare ses données et ses gestes à une famille de pages. Aucun rendu interne de l'hôte
- *  n'est importable, même via un autre chemin, une réexportation ou un import dynamique. MyEdO/game#5236 */
+ *  n'est importable, même via un autre chemin, une réexportation ou un import dynamique. Un projet d'affichage `godot`
+ *  écrit aussi ses propres maquettes (`projets/<projet>/cibles/maquettes/`, `ecransDesMaquettes`, #5022) sur les modules
+ *  de support du commun qu'elles importent : la compagnie et le format d'un état. MyEdO/game#5236 */
 const PORTES_D_AFFICHAGE = dictionnaireFige({
   pions: Object.freeze(['pageDeCampagne', 'partieDeGestion', 'pageDAtelier', 'pageDAtelierDeVille', 'pageDAventure', 'compositionDAventure']
     .map((nom) => `hotes/pions/${nom}.ts`)),
-  godot: Object.freeze(['hotes/godot/pont/entree.ts', 'hotes/godot/lot-de-recettes.mjs']),
+  godot: Object.freeze(['hotes/godot/pont/entree.ts', 'hotes/godot/lot-de-recettes.mjs',
+    ...['compagnie', 'maquette'].map((nom) => `hotes/godot/cibles/propositions/sources/maquettes/${nom}.ts`)]),
 });
 
 /** La ligne du projet de dossier `dossier` (#4903 H3) : les droits d'un projet, ses affichages et ses ouvertures
@@ -143,7 +146,6 @@ export const COUCHES = Object.freeze({
     outillage: {
       'hotes/godot/construire.mjs': ['scripts/entree-d-hote.mjs', 'scripts/web/options-de-vite.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/guards/lib/fileBornee.mjs', 'scripts/guards/lib/lister.mjs', 'scripts/guards/lib/pid.mjs', 'scripts/test/verrou.mjs'],
       'hotes/godot/avis.mjs': ['scripts/guards/lib/lister.mjs'],
-      'hotes/godot/cibles/propositions/sources/rendre.mjs': ['scripts/guards/lib/lister.mjs', 'scripts/recette/navigateur.mjs', 'scripts/web/construire-une-page.mjs'],
       'hotes/godot/asset/charger.mjs': ['scripts/entree-d-hote.mjs'],
       'hotes/godot/asset/evaluer.mjs': ['scripts/test/partition.mjs'],
       'hotes/godot/asset/importer.ts': ['scripts/guards/lib/ecritureJsonAtomique.mjs'],

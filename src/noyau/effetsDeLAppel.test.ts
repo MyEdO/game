@@ -53,8 +53,8 @@ const CATALOGUE = catalogueDeTest({
     { id: 'fureur', type: 'rendus', label: 'Fureur', couleur: '#c0392b', impactVisuel: 'fureur', impactSon: { id: 'impact' } },
   ],
   'actions.json': [
-    { id: 'course', type: 'actions', label: 'Course', icon: 'voyage/a-pied', surface: 'grille', gate: 'course-possible', run: 'armerLIntention', coutAction: 'action', rendu: { id: 'course' } },
-    { id: 'mouvement', type: 'actions', label: 'Mouvement', icon: 'journal/mouvement', surface: 'grille', gate: 'mouvement-restant-fantassin', run: 'armerLIntention', coutAction: 'mouvement', rendu: null },
+    { id: 'course', type: 'actions', label: 'Course', icon: 'voyage/a-pied', surface: 'action', gate: 'course-possible', run: 'armerLIntention', coutAction: 'action', rendu: { id: 'course' } },
+    { id: 'mouvement', type: 'actions', label: 'Mouvement', icon: 'journal/mouvement', surface: 'action', gate: 'mouvement-restant-fantassin', run: 'armerLIntention', coutAction: 'mouvement', rendu: null },
   ],
   'psychology.json': [{ id: 'frenesie', type: 'psychology', marqueCouleur: '#c0301e', label: 'Frénésie', source: SOURCE, rendu: { id: 'fureur' } }],
   'traits.json': [{ id: 'stupide', type: 'traits', label: 'Stupide', desc: 'Stupide.', source: SOURCE, effects: [], rendu: null }],
@@ -291,8 +291,8 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     expect(pas(6)).toMatchObject({ fois: 3 });
     expect(pas(20)).toMatchObject({ fois: 4 });
     expect(unSeul({ type: 'emis', evt: 'move_blocked', payload: {} })).toMatchObject({ son: { id: SONS_DE_LA_PARTIE.heurt }, fois: 1 });
-    expect(unSeul({ type: 'emis', evt: 'battle_over', payload: { victory: true } })).toMatchObject({ son: { id: SONS_DE_LA_PARTIE.victoire } });
-    expect(effetsDeLAppel(ETAT, [{ type: 'emis', evt: 'battle_over', payload: { victory: false } }])).toEqual([]);
+    expect(unSeul({ type: 'emis', evt: 'battle_over', payload: { issue: 'victoire' } })).toMatchObject({ son: { id: SONS_DE_LA_PARTIE.victoire } });
+    expect(effetsDeLAppel(ETAT, [{ type: 'emis', evt: 'battle_over', payload: { issue: 'defaite' } }])).toEqual([]);
     expect(unSeul({ type: 'emis', evt: 'dice_roll', payload: undefined })).toMatchObject({ son: { id: SONS_DE_LA_PARTIE.des } });
   });
 

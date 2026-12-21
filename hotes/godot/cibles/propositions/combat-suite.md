@@ -55,8 +55,8 @@ exemple.
   `jetValider('incantation')` ; `jetAjouterUnDR`, `jetPactiser` restent offerts. Le noyau ferme « Appliquer » tant
   qu'aucun effet n'est choisi (`jet.ferme.choixCritiqueDu`) et la carte « Incantation Critique » d'un Sort sans Dégâts
   (`src/noyau/fenetreDIncantation.ts:107-113`, `incantation.refus.sansDegats`).
-- À valider : sous-titres des cartes (le jeu n'a que `cf.surincantationPleinePuissance` et
-  `cf.surincantationIrresistible`, en phrases de journal) ; le jet sur le Tableau des Incantations Imparfaites
+- À valider : sous-titres des cartes (le jeu n'a que `incantation.puissanceTotale` et
+  `incantation.critique.ineluctable`, en phrases de journal) ; le jet sur le Tableau des Incantations Imparfaites
   Mineures qu'un Critique impose sans Diction instinctive (l.28) n'est pas annoncé sur l'image ; le compteur « Jets
   de table choisis » (`jetsDeTable`, EDOC 13 l.276) n'est pas dessiné.
 
@@ -350,7 +350,7 @@ exemple.
 - À valider : la frise de Distance à la place de la frise du trajet ; le repère « Départ · 50 » ; Bjorn en Mousse ;
   le billet montre le Test tombé, son lancer est `course-poursuite-en-mer-test` ; la décision qui ouvre la poursuite est
   `course-poursuite-en-mer-sommation` ; l'abordage à Distance 0 (MDG 13 l.420) renvoie au combat naval
-  (`voyage/combat-naval.jpg`) ; la pastille « Postes de bord » suit celle de `voyage/voyage-en-mer`.
+  (écran `combat-naval`) ; la pastille « Postes de bord » suit celle de l'écran `voyage-en-mer`.
 - À valider (#4585) : le panneau de la poursuite ne répète pas la Distance quand la frise la montre ; sinon, la Distance
   et sa jauge sur une ligne ; les issues en une rangée (« semés à 100 · collision et abordage à 0 »), la condition de
   chacune au survol. La sommation dit le navire hostile et ses forbans sur une ligne.

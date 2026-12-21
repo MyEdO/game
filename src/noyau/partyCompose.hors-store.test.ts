@@ -144,7 +144,7 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
     expect(s.party.map((h) => h.id)).toEqual(['g1']);
     expect(s.net.ownership['g1']).toBe(1);
     expect(dits).toEqual(Array(2).fill({ journal: [], refus: t('pf.heroOfAnotherSeat') }));
-    expect(refusDeComposerLeHeros(s, 'g1', 0)).toBe(t('pf.heroOfAnotherSeat'));
+    expect(refusDeComposerLeHeros(s, 'g1', 0)).toEqual({ motif: 'heroOfAnotherSeat' });
     expect(refusDeComposerLeHeros(s, 'g1', 1)).toBeNull();
   });
 
@@ -231,7 +231,7 @@ describe('lancer la partie : `refusDeLancer`, lu par `poserLaCampagne` (#3059 F1
       net: { ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Inv' }, slots: [0, 1, 0, 0] },
     });
     expect(emplacementsDuGroupe(banc.getState())[1].heroId, 'témoin : l’orphelin de l’hôte occupe l’emplacement de l’invité').toBe('b');
-    expect(refusDeLancer(banc.getState())).toBe(t('party.action.start.guestPending'));
+    expect(refusDeLancer(banc.getState())).toEqual({ motif: 'guestPending' });
     expect(poserLaCampagne(banc.getState, CAMPAGNE)).toBe(t('party.action.start.guestPending'));
     expect(banc.getState().scene).toBeNull();
   });
@@ -240,7 +240,7 @@ describe('lancer la partie : `refusDeLancer`, lu par `poserLaCampagne` (#3059 F1
     banc.setState({ party: ['a', 'b', 'c', 'd'].map(hero) });
     expect(refusDeLancer(banc.getState()), 'témoin : le groupe complet se lance en partie locale').toBeNull();
     banc.setState({ net: { ...initialNet(), mode: 'invite', mySeat: 1, roomCode: 'ABCDEF' } });
-    expect(refusDeLancer(banc.getState())).toBe(t('party.guest.waiting'));
+    expect(refusDeLancer(banc.getState())).toEqual({ motif: 'waiting' });
     expect(poserLaCampagne(banc.getState, CAMPAGNE)).toBe(t('party.guest.waiting'));
     expect(banc.getState().scene).toBeNull();
   });

@@ -1,6 +1,6 @@
 # Images cibles et propositions de maquettes (#3935)
 
-Images d'intention des écrans sans maquette validée, une par état, sous `propositions/<famille>/<état>.jpg`, le compte rendu détaillé de chaque famille dans `propositions/<famille>.md` (vue
+États d'intention des écrans sans maquette validée, chacun rendu de sa source par `scripts/maquettes/rendre.mjs` (aucune image figée sous `propositions/`), le compte rendu détaillé de chaque famille dans `propositions/<famille>.md` (vue
 `bureau`). Une proposition n'est pas une cible : elle le devient quand l'utilisateur la valide, son image entre alors
 dans `maquettes/` et `maquettes.json`. Les choix qu'aucune cible écrite ne tranchait sont listés avec l'état.
 Dessinées depuis les cibles écrites (`ecrites/`) et les images de `maquettes/`, jamais depuis un écran existant
@@ -143,7 +143,8 @@ recherche active, une table et son dé : liste complète des écrans au commenta
 ## Voyage (2026-11-17)
 
 Suite de `ecrites/voyage.md` (et de `ecrites/lieu.md` pour l'arrivée) ; la carte du monde reste celle de
-`exploration-et-recit`. Le combat naval et le dossier du navire prolongent l'écran de combat. Ce qui se joue vient
+`exploration-et-recit`. Le combat naval prolonge l'écran de combat ; le dossier du navire, celui de la fiche du héros
+(le dossier du kit, `hotes/kit/dossier.ts`). Ce qui se joue vient
 des livres : LDB 51 l.191-221, MSRC 7, MDG 12 à 15.
 
 | État | Intention | Choix à valider |
@@ -229,6 +230,7 @@ de design du 2026-11-16. Ce qui se joue vient des livres : MSRC 13, MDG 15 l.321
 | `port-achat` | l'achat d'un lot : Encombrement réglé, lot partiel, parts des bourses | parts par bourse que le noyau ne prend pas ; +1 DR annoncé avant le jet |
 | `port-chantier` | le constructeur et ses Améliorations, trois voies : réparer, caréner, poser | une voie à la fois ; durée de pose et Métier du constructeur en valeurs maison |
 | `port-recrutement` | les neuf rôles, leur solde à la semaine, embaucher et débarquer | sept soldes en correspondance maison ; rien débité à l'embauche |
+| `port-recrutement-surcharge` | la même page, la cale au-delà de sa Contenance : recrues réduites, alerte du palier de surcharge | palier et libellé du moteur (MDG 12 l.68-77) |
 | `port-avitaillement` | les vivres en réglettes, le devis, les parts des bourses | jours de vivres non montrés, sans lecteur |
 
 ## Hors partie et outils (2026-11-17)
@@ -250,17 +252,20 @@ Aucune cible écrite. Le contenu vient de `src/hote/salon.ts`, `src/hote/coop/sa
 
 ## Sources des propositions
 
-Chaque proposition a sa source HTML, CSS et JS sous `propositions/sources/<famille>/`, polices communes, celles du
-kit commun `hotes/kit/polices/` (OFL). Une image se refait depuis sa source, jamais à la main :
-`node propositions/sources/rendre.mjs <chemin absolu du .html> <sortie.png> [échelle]`, sous Playwright, dépendance de
+Chaque état est une donnée de son écran `propositions/sources/maquettes/<écran>.ts`, ou
+`projets/<projet>/cibles/maquettes/<écran>.ts` pour un écran propre à un projet (`ecransDesMaquettes`), dessinée par `sources/rendu.html`
+avec les feuilles et scripts de sa famille sous `propositions/sources/<famille>/`, polices communes, celles du
+kit commun `hotes/kit/polices/` (OFL). Une image se rend depuis sa source, jamais à la main ni figée au dépôt :
+`node scripts/maquettes/rendre.mjs <écran> <sortie.png> --format <format> [--etat <état>]` (toute la passe :
+`npm run godot:maquettes`), sous Playwright, dépendance de
 développement du dépôt, dans le Chromium épinglé des planches (`EPINGLE`, `lancerLeNavigateurEpingle` de `scripts/recette/navigateur.mjs`),
-que pose `npx playwright install chromium` (vue 1707 × 780, rapport des pièces qui débordent ou se chevauchent). Rien ne se copie d'une famille à l'autre : une page lie par chemin relatif le socle
-qu'elle prolonge, et une pièce neuve s'ajoute à ce socle plutôt que dans une page. Deux socles : le commun
+que pose `npx playwright install chromium` (vue du format choisi, `FORMATS` de `rendre.mjs`, rapport des pièces qui débordent ou se chevauchent). Rien ne se copie d'une famille à l'autre : `rendu.js` charge le socle
+que la famille d'un écran prolonge, et une pièce neuve s'ajoute à ce socle plutôt qu'à un écran. Deux socles : le commun
 (`lieux-et-nuit/commun.css`, `commun.js`, `bustes.js`), que lient `heros`, `exploration-et-recit`, `voyage`,
-`commerce` et les écrans hors champ de `combat-suite` ; celui du combat (`combat/combat.css`, `socle.js`), que lient
+`commerce`, `accueil-et-systeme` et les écrans hors champ de `combat-suite` ; celui du combat (`combat/combat.css`, `socle.js`), que lient
 `combat-suite` et le combat naval de `voyage`. `accueil-et-systeme`, que prolonge `outils`, garde sa propre feuille
 commune. Deux socles de gestes se posent sur les trois, et aucune famille n'en recopie une pièce. Le kit
-(`gestes.css`, `gestes.js`, que toute page charge avant son socle ; `gestes.css` importe la tête du kit commun,
+(`gestes.css`, `gestes.js`, que `rendu.html` charge avant tout socle ; `gestes.css` importe la tête du kit commun,
 `hotes/kit/jetons.css`) : la définition unique de chaque pièce d'interface,
 cotes et signatures dans `propositions/kit.md`, chacune posée à chaque taille et dans chaque état sur la planche
 (`sources/kit/planche-*.html`). Le jet

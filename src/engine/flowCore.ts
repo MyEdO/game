@@ -147,7 +147,7 @@ export type ActorRef = 'target' | 'caster';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'meilleureArme' | 'armesAPoudre';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'meilleureArme' | 'armesAPoudre' | 'joursSansManger';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
@@ -200,6 +200,8 @@ export interface ActorView {
   meilleureArme?: number;
   /** Nombre d'armes à poudre portées (`armeAPoudre`). LDB 14 l.34 */
   armesAPoudre?: number;
+  /** Jours consécutifs sans manger (`HungerState.days`), 0 nourri. CRB 039 l.191 */
+  joursSansManger?: number;
 }
 
 /** SÉLECTEUR de héros d'une Condition de groupe : un héros au moins (`any`), tout le groupe (`all`), ou
@@ -361,6 +363,24 @@ function objetsDuTrajet<I extends { spec?: string }>(porteurs: readonly { items?
   return trajet ? objetsQuiCouvrent(porteurs, { routes: [trajet.route], regions: trajet.regions }) : [];
 }
 
+/** Un côté d'une comparaison lu sur son acteur : valeur d'un État (par nom), Caractéristique (+Bonus), Compétence ou champ
+ *  fixe ; `undefined` sans l'acteur. */
+function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined {
+  const a = sel.who === 'caster' ? ctx.caster : ctx.target;
+  if (!a) return undefined;
+  if ('condition' in sel) return a.conditions[sel.condition] ?? 0;
+  if ('characteristic' in sel) { const v = a.chars[sel.characteristic]; return sel.bonus ? Math.floor(v / 10) : v; }
+  if ('skill' in sel) return a.competences?.[sel.skill.id];
+  return a[sel.field];
+}
+
+/** La valeur de droite d'une comparaison : un nombre, ou un sujet lu sur son acteur à son `factor`. */
+function valeurComparee(v: number | (CompareSubject & { factor?: number }), ctx: ConditionCtx): number | undefined {
+  if (typeof v === 'number') return v;
+  const lue = lireLeSujet(v, ctx);
+  return lue == null ? lue : lue * (v.factor ?? 1);
+}
+
 export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): boolean {
   switch (cond.kind) {
     case 'always': return true;
@@ -474,23 +494,16 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return v !== undefined && (cond.value === undefined || v === cond.value);
     }
     case 'compare': {
-      // Lecture d'un côté de la comparaison : valeur d'un État (par nom), Caractéristique (+Bonus), ou champ fixe.
-      const read = (sel: CompareSubject): number | undefined => {
-        const a = sel.who === 'caster' ? ctx.caster : ctx.target;
-        if (!a) return undefined;
-        if ('condition' in sel) return a.conditions[sel.condition] ?? 0;
-        if ('characteristic' in sel) { const v = a.chars[sel.characteristic]; return sel.bonus ? Math.floor(v / 10) : v; }
-        if ('skill' in sel) return a.competences?.[sel.skill.id];
-        return a[sel.field];
-      };
-      const lhs = read(cond.subject);
+      const lhs = lireLeSujet(cond.subject, ctx);
       if (typeof cond.value === 'object' && 'tire' in cond.value) return valeurNonLiee(cond.value);
-      const rhsRaw = typeof cond.value === 'number' ? cond.value : read(cond.value);
-      const rhs = typeof cond.value === 'number' || rhsRaw == null ? rhsRaw : rhsRaw * (cond.value.factor ?? 1);
+      const rhs = valeurComparee(cond.value, ctx);
       if (lhs == null || rhs == null) return false; // acteur absent → false
       return applyCompareOp(lhs, cond.op, rhs);
     }
-    case 'slThreshold': return applyCompareOp(ctx.sl ?? 0, cond.op, cond.value);
+    case 'slThreshold': {
+      const seuil = valeurComparee(cond.value, ctx);
+      return seuil != null && applyCompareOp(ctx.sl ?? 0, cond.op, seuil);
+    }
     case 'maladresse': return ctx.maladresse === true;
     case 'location': return ctx.location != null && ctx.location === cond.is;
     case 'attackKind': return ctx.attackKind != null && ctx.attackKind === cond.is;

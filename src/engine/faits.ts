@@ -228,20 +228,22 @@ export interface FaitDeChargement extends FaitSurUneCible {
 /** Pourquoi l'effectif de l'équipage, ou un de ses registres, varie. */
 export type RaisonDEquipage = 'perte' | 'mort' | 'desertion' | 'tribut' | 'recrue' | 'recueilli' | 'engage' | 'congedie' | 'ajustement';
 
-/** L'effectif de l'équipage d'un navire, ou un de ses registres, qui varie. MDG 12 l.85 ; MDG 14 l.293-302 */
+/** L'effectif de l'équipage d'un navire, ou un de ses registres, qui varie. MDG 12 l.21 ; MDG 14 l.293-302 */
 export interface FaitDEquipage extends FaitSurUneCible {
   genre: 'equipage';
   raison: RaisonDEquipage;
   /** Marins entrés (+) ou sortis (−) ; pour `engage`, les recueillis passés à la paie normale. */
   valeur: number;
-  /** Effectif présent après le fait. */
+  /** Espaces d'Équipage occupés à bord après le fait, héros compris, comptés contre `nominal`. MDG 12 l.21-35 */
   effectif: number;
-  /** Effectif nominal du navire. */
+  /** La Caractéristique Équipage du navire. */
   nominal: number;
   /** Le rôle, quand le fait en vise un. */
   role?: Designe;
   /** Solde hebdomadaire de l'équipage après le fait, sous de cuivre (embauche, congé). */
   solde?: number;
+  /** Minute de `gameTime` où des recueillis sans solde rejoignent l'équipage payé ; absente, le prochain port. MDG 15 l.204 */
+  jusqua?: number;
 }
 
 /** Une Amélioration navale (`navalTraits`) installée sur le navire. MDG 12 l.197 */
@@ -367,15 +369,30 @@ export interface ObjetTenu {
   nom: PlayerText;
 }
 
-/** Ce qu'un fait a fait d'une pièce d'armure à une Localisation, ou d'un objet tenu. LDB 63 l.19, l.21, l.64 ; LDB 62 l.135,
- *  l.280 ; LDB 60 l.30, l.50 */
+/** Ce qu'un héros apprend d'un objet. ADE II 04 l.43-52 ; ACE 12 l.29-42 ; LDB 10 l.336 ; LDB 59 l.41 */
+export type ConnaissanceDObjet =
+  /** Objet révélé ; `magie` : `magicKnown` posé avec lui. */
+  | { issue: 'identifiee'; valeur: 1; magie?: true }
+  /** Objet révélé par l'Évaluation ; `estimation` en sous de cuivre, absente pour un objet sans prix de catalogue. */
+  | { issue: 'evaluee'; valeur: 1; estimation?: { min: number; max: number } }
+  /** `magicKnown` posé, l'objet reste non identifié. */
+  | { issue: 'magique'; valeur: 1 }
+  | { issue: 'sansAura'; valeur: 0 }
+  /** `soupcons` : les Particularités (`qualities.json`) ajoutées à `suspectedQualities`. ADE II 04 l.50-52 */
+  | { issue: 'meprise'; valeur: 0; soupcons?: readonly [{ id: string }, ...{ id: string }[]] };
+
+/** Ce qu'un fait a fait d'une pièce d'armure à une Localisation, ou d'un objet tenu ; ou ce que sa cible en apprend.
+ *  LDB 63 l.19, l.21, l.64 ; LDB 62 l.135, l.280 ; LDB 60 l.30, l.50 ; ADE II 04 l.45-52 ; ACE 12 l.29-42 ; LDB 10 l.336 ;
+ *  LDB 59 l.41 */
 export type FaitDObjet = FaitSurUneCible & { genre: 'objet' } & (
   /** `forme` : la silhouette du porteur, qui nomme sa Localisation. `valeur` −1 : un point d'arme ou de PA perdu, ou
    *  l'objet brisé ou perdu ; 0 sinon. */
   | { objet: { armure: HitLocation }; forme?: BodyShape; issue: 'usee' | 'brisee'; valeur: -1 | 0 }
   | { objet: ObjetTenu; issue: IssueDObjet; valeur: -1 | 0 }
   /** L'objet remis en état chez un artisan. */
-  | { objet: ObjetTenu; issue: 'reparee'; valeur: 1 });
+  | { objet: ObjetTenu; issue: 'reparee'; valeur: 1 }
+  /** Ce que la cible apprend de l'objet. */
+  | ({ objet: ObjetTenu } & ConnaissanceDObjet));
 
 /** Le fait d'objet `f` porte-t-il sur une pièce d'armure ? */
 export const surUnePieceDArmure = (f: FaitDObjet): f is Extract<FaitDObjet, { objet: { armure: HitLocation } }> => 'armure' in f.objet;
@@ -452,8 +469,8 @@ export type IssueDeMaladie =
   | { issue: 'contractee'; valeur: 1 }
   /** LDB 20 l.12-14 */
   | { issue: 'declaree'; valeur: 1 }
-  /** LDB 20 l.172-178 */
-  | { issue: 'gangrene'; valeur: 1; echecs: number; perdue?: true }
+  /** LDB 20 l.176 ; CRB 039 l.181 */
+  | { issue: 'perteLocalisee'; valeur: 1; echecs: number; localisation: HitLocation; perdue?: true }
   /** LDB 20 l.13 */
   | { issue: 'guerie'; valeur: -1 }
   /** LDB 20 l.200 ; EDOC 08 l.122 */
@@ -499,7 +516,8 @@ export interface FaitDAideMedicale extends FaitSurUneCible {
   valeur: 1;
 }
 
-/** Un Test de Résistance à l'alcool raté (+1), ou l'ivresse dissipée au dessoûlage (−1). LDB 09 l.475, l.485 */
+/** Un Test de Résistance à l'alcool raté au cœur 4e (+1), un Ivre sans échec compté (0), ou le dessoûlage (−1), l'ivresse
+ *  dissipée au bout de `duree`. LDB 09 l.475, l.485 ; CRB 028 l.212 ; CRB 031 l.89, l.98 */
 export type FaitDIvresse = FaitSurUneCible & { genre: 'ivresse' } & (
   | {
     valeur: 1;
@@ -508,7 +526,12 @@ export type FaitDIvresse = FaitSurUneCible & { genre: 'ivresse' } & (
     /** Id de la rangée du Tableau d'Ivresse tirée au seuil (`drunkenness.json`). */
     ivre?: string;
   }
-  | { valeur: -1 });
+  | {
+    valeur: 0;
+    /** Id de la rangée du Tableau d'Ivresse tirée (`drunkenness.json`). */
+    ivre: string;
+  }
+  | { valeur: -1; duree: { minutes: number } });
 
 /** Une chute de `valeur` mètres, lue sur la table de hauteur `table` quand elle en vient. LDB 15 l.80 ; MDG 13 l.684 */
 export interface FaitDeChute extends FaitSurUneCible {
@@ -529,11 +552,17 @@ export type FaitDOuvrage = FaitSurUneCible & { genre: 'ouvrage'; ouvrage: { id: 
 export type FaitDeDepot = FaitSurUneCible & { genre: 'depot'; montant: number; valeur: 1 | 0 | -1 }
   & ({ depot: 'investir'; indice: number } | { depot: Exclude<GenreDeDepot, 'investir'> });
 
+/** Le budget d'Activités de la période changé de `valeur`, signée. LDB 22 l.52 ; LDB 23 l.54-56 ; CRB 048 l.35 */
+export interface FaitDActivites extends FaitSurUneCible {
+  genre: 'activites';
+  valeur: number;
+}
+
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeNiveauDeCarriere
   | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDOuvrage | FaitDeDepot | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
-  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute | FaitDAcquis;
+  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute | FaitDAcquis | FaitDActivites;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 
@@ -549,6 +578,10 @@ export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, 
   const valeur = issue === 'reparee' ? 1 : issue === 'usee' || issue === 'brisee' || issue === 'perdue' ? -1 : 0;
   return { genre: 'objet', cible: cible.id, camp: campOf(cible), objet, ...forme, valeur, issue } as FaitDObjet;
 }
+
+/** Le fait d'objet de ce que `cible` apprend de `objet`. */
+export const faitDeConnaissance = (cible: Pick<Combatant, 'id' | 'kind'>, objet: ObjetTenu, appris: ConnaissanceDObjet): FaitDObjet =>
+  ({ genre: 'objet', cible: cible.id, camp: campOf(cible), objet, ...appris });
 
 /** Le fait de prix de `valeur` points de pourcentage (signée) dans le sens `sens`, marchandé par `cible`, du `prix`
  *  avant Marchandage au prix conclu s'il en porte un. */
@@ -589,8 +622,8 @@ export const faitDeJauge = (cible: Pick<Combatant, 'id' | 'kind'>, jauge: FaitDe
   ({ genre: 'jauge', cible: cible.id, camp: campOf(cible), jauge, valeur, total, ...detail });
 
 /** Le fait d'équipage de `cible` (la coque) pour la `raison` : `valeur` marins entrés (+) ou sortis (−), l'`effectif`
- *  présent et `nominal` après le fait, le `role` visé et la `solde` hebdomadaire quand le fait les dit. */
-export const faitDEquipage = (cible: Pick<Combatant, 'id' | 'kind'>, raison: RaisonDEquipage, valeur: number, effectif: number, nominal: number, detail: Pick<FaitDEquipage, 'role' | 'solde'> = {}): FaitDEquipage =>
+ *  à bord et `nominal` après le fait, le `role` visé et la `solde` hebdomadaire quand le fait les dit. */
+export const faitDEquipage = (cible: Pick<Combatant, 'id' | 'kind'>, raison: RaisonDEquipage, valeur: number, effectif: number, nominal: number, detail: Pick<FaitDEquipage, 'role' | 'solde' | 'jusqua'> = {}): FaitDEquipage =>
   ({ genre: 'equipage', cible: cible.id, camp: campOf(cible), raison, valeur, effectif, nominal, ...detail });
 
 /** Le fait de chargement `contenu` de `cible` : `valeur` (signée, jamais 0) jusqu'à `total`, sur la cargaison `objet` et

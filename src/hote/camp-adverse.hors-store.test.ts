@@ -6,7 +6,8 @@
  * refus du verdict (`refusDeLancerLeCombat`) n'écrit rien. Un membre reste un Personnage (arbitrage du 2026-11-29 au
  * ticket) : il dépense son Destin et passe ses Tests de fin de combat.
  */
-import type { EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import { refusDeLancerLeCombat } from '../noyau/combatEffects';
 import { stepPrecision } from '../noyau/rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { describe, it, expect } from 'vitest';
@@ -26,6 +27,7 @@ import { actorIn } from '../noyau/monde/combatants';
 import { engage } from '../noyau/creation/engagement.testkit';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
+import { humanizeRefus } from '../noyau/codex/humanize';
 import { SPEC_SOURCES } from '../data';
 import { limiteDeCritiques } from '../engine/conditions';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -159,24 +161,27 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
   it('chaque refus du verdict lève avant toute écriture', () => {
     const o = composee();
     const { partie } = o;
-    const refuse = (combat: NonNullable<EntreeEnScene['combat']>, message: string) => {
+    const refuse = (combat: NonNullable<EntreeEnScene['combat']>, raison: RaisonDuRefus) => {
       const avant = partie.etat();
-      expect(() => partie.entrer({ scene: lisiere(), combat }), message).toThrow(message);
-      expect(partie.etat(), `« ${message} » a écrit`).toBe(avant);
+      expect(refusDeLancerLeCombat({ ...avant, scene: lisiere() }, combat.rencontre, combat.camps), raison.motif).toEqual(raison);
+      expect(() => partie.entrer({ scene: lisiere(), combat }), raison.motif).toThrow(humanizeRefus(raison));
+      expect(partie.etat(), `« ${raison.motif} » a écrit`).toBe(avant);
     };
     try {
       const nom = (id: string) => nomDe(effectifDeLaCompagnie(partie.etat(), o.candidats).find((h) => h.id === id)!);
-      refuse({ rencontre: 'bataille' }, t('combat.refus.adversaireAttendu', { id: 'bataille' }));
-      refuse({ rencontre: 'gobelins', camps: { adverses: [{ compagnie: o.candidats, membres: ['c1'] }] } }, t('combat.refus.adversaireSansEmplacement', { id: 'gobelins' }));
-      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: 'inconnue', membres: ['c1'] }] } }, t('combat.refus.compagnieInconnue', { id: 'inconnue' }));
-      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.bande, membres: ['b1'] }] } }, t('combat.refus.compagnieTenueParUnSiege', { nom: t('compagnie.duGroupe') }));
-      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: [] }] } }, t('combat.refus.compagnieSansMembre', { nom: 'Candidats' }));
-      refuse({ rencontre: 'bataille', camps: { adverses: [] } }, t('combat.refus.campSansCompagnie'));
-      refuse({ rencontre: 'bataille', camps: { groupe: [{ compagnie: o.candidats, membres: ['c1'] }], adverses: [{ compagnie: o.candidats, membres: ['c2'] }] } }, t('combat.refus.groupeEngage'));
-      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: ['c1'] }, { compagnie: o.candidats, membres: ['c2'] }] } }, t('combat.refus.compagnieEnDouble', { nom: 'Candidats' }));
-      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: [...ids(TAILLE, 'c'), 'b1'] }] } }, t('combat.refus.adversaireTropNombreux', { n: TAILLE + 1, max: TAILLE }));
-      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: ['b1'] }] } }, t('combat.refus.membreHorsReserve', { id: 'b1', compagnie: o.candidats }));
-      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: ['c1', 'c1'] }] } }, t('combat.refus.membreEnDouble', { name: nom('c1') }));
+      const nomDeLaCompagnie = (id: string) => dataLabel(compagnieParId(partie.etat(), id)!.label);
+      refuse({ rencontre: 'absente' }, { motif: 'rencontreInconnue', id: 'absente' });
+      refuse({ rencontre: 'bataille' }, { motif: 'adversaireAttendu', id: 'bataille' });
+      refuse({ rencontre: 'gobelins', camps: { adverses: [{ compagnie: o.candidats, membres: ['c1'] }] } }, { motif: 'adversaireSansEmplacement', id: 'gobelins' });
+      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: 'inconnue', membres: ['c1'] }] } }, { motif: 'compagnieInconnue', id: 'inconnue' });
+      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.bande, membres: ['b1'] }] } }, { motif: 'compagnieTenueParUnSiege', qui: nomDeLaCompagnie(o.bande) });
+      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: [] }] } }, { motif: 'compagnieSansMembre', qui: nomDeLaCompagnie(o.candidats) });
+      refuse({ rencontre: 'bataille', camps: { adverses: [] } }, { motif: 'campSansCompagnie' });
+      refuse({ rencontre: 'bataille', camps: { groupe: [{ compagnie: o.candidats, membres: ['c1'] }], adverses: [{ compagnie: o.candidats, membres: ['c2'] }] } }, { motif: 'groupeEngage' });
+      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: ['c1'] }, { compagnie: o.candidats, membres: ['c2'] }] } }, { motif: 'compagnieEnDouble', qui: nomDeLaCompagnie(o.candidats) });
+      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: [...ids(TAILLE, 'c'), 'b1'] }] } }, { motif: 'adversaireTropNombreux', engages: TAILLE + 1, max: TAILLE });
+      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: ['b1'] }] } }, { motif: 'membreHorsReserve', id: 'b1', compagnie: o.candidats });
+      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: ['c1', 'c1'] }] } }, { motif: 'membreEnDouble', qui: nom('c1') });
     } finally {
       partie.fermer();
     }
@@ -194,8 +199,10 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
     const { partie } = rouvrirParLeJeu(JEU, { ...save, data: mort }, ENTREES);
     try {
       const avant = partie.etat();
-      const message = t('combat.refus.membreMort', { name: nomDe(effectifDeLaCompagnie(avant, o.candidats).find((h) => h.id === 'c1')!) });
-      expect(() => partie.entrer({ scene: lisiere(), combat: { rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: ['c1', 'c2'] }] } } })).toThrow(message);
+      const combat = { rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: ['c1', 'c2'] }] } };
+      const raison: RaisonDuRefus = { motif: 'membreMort', qui: nomDe(effectifDeLaCompagnie(avant, o.candidats).find((h) => h.id === 'c1')!) };
+      expect(refusDeLancerLeCombat({ ...avant, scene: lisiere() }, combat.rencontre, combat.camps)).toEqual(raison);
+      expect(() => partie.entrer({ scene: lisiere(), combat })).toThrow(humanizeRefus(raison));
       expect(partie.etat()).toBe(avant);
     } finally {
       partie.fermer();
@@ -247,16 +254,18 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       const fort = creer('Forts', ids(2, 'f'), ICI);
       const faible = creer('Faibles', ids(1, 'x'), ICI);
       const loin = creer('Lointains', ids(1, 'l'), AILLEURS);
-      const refuse = (camps: NonNullable<EntreeEnScene['combat']>['camps'], message: string) => {
+      const refuse = (camps: NonNullable<EntreeEnScene['combat']>['camps'], raison: RaisonDuRefus) => {
         const avant = partie.etat();
-        expect(() => partie.entrer({ scene: lisiere(), combat: { rencontre: 'bataille', camps } }), message).toThrow(message);
-        expect(partie.etat(), `« ${message} » a écrit`).toBe(avant);
+        expect(refusDeLancerLeCombat({ ...avant, scene: lisiere() }, 'bataille', camps), raison.motif).toEqual(raison);
+        expect(() => partie.entrer({ scene: lisiere(), combat: { rencontre: 'bataille', camps } }), raison.motif).toThrow(humanizeRefus(raison));
+        expect(partie.etat(), `« ${raison.motif} » a écrit`).toBe(avant);
       };
-      refuse({ groupe: [fort], adverses: [loin] }, t('pf.autreLieu', { nom: 'Lointains' }));
-      refuse({ groupe: [loin], adverses: [fort] }, t('pf.autreLieu', { nom: 'Forts' }));
-      refuse({ groupe: [{ compagnie: fort.compagnie, membres: ['f1'] }], adverses: [{ compagnie: fort.compagnie, membres: ['f2'] }] }, t('combat.refus.compagnieEnDouble', { nom: 'Forts' }));
+      const nomDeLaCompagnie = (id: string) => dataLabel(compagnieParId(partie.etat(), id)!.label);
+      refuse({ groupe: [fort], adverses: [loin] }, { motif: 'compagnieAilleurs', qui: nomDeLaCompagnie(loin.compagnie) });
+      refuse({ groupe: [loin], adverses: [fort] }, { motif: 'compagnieAilleurs', qui: nomDeLaCompagnie(fort.compagnie) });
+      refuse({ groupe: [{ compagnie: fort.compagnie, membres: ['f1'] }], adverses: [{ compagnie: fort.compagnie, membres: ['f2'] }] }, { motif: 'compagnieEnDouble', qui: nomDeLaCompagnie(fort.compagnie) });
       const groupe = partie.etat().compagnieDuGroupe;
-      refuse({ groupe: [fort], adverses: [{ compagnie: groupe, membres: [] }] }, t('combat.refus.compagnieTenueParUnSiege', { nom: compagnieParId(partie.etat(), groupe)!.label }));
+      refuse({ groupe: [fort], adverses: [{ compagnie: groupe, membres: [] }] }, { motif: 'compagnieTenueParUnSiege', qui: nomDeLaCompagnie(groupe) });
       partie.entrer({ scene: lisiere(), combat: { rencontre: 'bataille', camps: { groupe: [fort], adverses: [faible] } } });
       const { battle, partyPos } = partie.etat();
       const ancre = scene.entryPoints!.adverse;

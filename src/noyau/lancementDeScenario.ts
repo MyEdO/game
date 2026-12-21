@@ -20,6 +20,7 @@ import { conditionCtxDe, creditBourse } from './bourseFlow';
 import { dayIndex, semainesCompletes } from '../engine/clock';
 import { exigerUnProjetJouable } from './validateScene';
 import { refusDeLancerLeCombat } from './combatEffects';
+import { refusDit, humanizeRefus } from './codex/humanize';
 import { refusDeLEdition } from './creation/engagement';
 import { cleDeProgression } from '../engine/modeleDeProgression';
 import type { CampsDeLaRencontre } from './compagnies';
@@ -73,7 +74,7 @@ export function lancementDuProjet(projet: Pick<CampaignDoc, 'scenes' | 'worldMap
  *  les compagnies de la partie de `get` (`refusDeLancerLeCombat`) : la porte du combat direct d'un lancement et d'une
  *  entrée. */
 function exigerLeCombatDirect(get: Get, scene: Scene, rencontre: string | undefined, camps?: CampsDeLaRencontre): void {
-  const refus = rencontre === undefined ? null : refusDeLancerLeCombat({ ...get(), scene }, rencontre, camps);
+  const refus = rencontre === undefined ? null : refusDit(refusDeLancerLeCombat({ ...get(), scene }, rencontre, camps), get().catalogue);
   if (refus) throw new Error(refus);
 }
 
@@ -85,7 +86,7 @@ export function poserLeLancement(get: Get, l: LancementDeScenario): void {
   const { catalogue } = get();
   for (const membre of l.party) {
     const refus = refusDeLEdition(cleDeProgression(membre), catalogue);
-    if (refus) throw new Error(refus);
+    if (refus) throw new Error(humanizeRefus(refus, catalogue));
   }
   exigerUnProjetJouable(scenes, l.worldMap, l.narratif, catalogue);
   exigerLeCombatDirect(get, l.scene, l.combatDirect);

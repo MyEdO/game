@@ -32,9 +32,9 @@ describe('départ en voyage depuis la carte de l’hôte texte', () => {
     expect(reponse.erreur, reponse.texte).toBeNull();
     expect(reponse.texte).toContain('En route vers Steinbruck (30 km, à pied)');
 
-    const { entete, gestes: enregistres } = lireLeFichier(CATALOGUE, hote.fichier());
+    const { entete, gestes: enregistres } = lireLeFichier(CATALOGUE, contenuDuCommun.campagnes, hote.fichier());
     fermerLaTable();
-    const { partie } = rejouer(CATALOGUE, contenuDuCommun, entete, enregistres);
+    const { partie } = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, entete, enregistres);
     try {
       expect(partie.etat().travelPlan).toMatchObject({ routeId: 'r-grandroute', orders: { cadence } });
     } finally {
@@ -67,9 +67,9 @@ describe('départ en voyage depuis la carte de l’hôte texte', () => {
   it('réserve l’offre de cadence aux parties locales', () => {
     const hote = table();
     expect(hote.nouvelle('voyage', { graine: 7 }).erreur).toBeNull();
-    const { entete, gestes } = lireLeFichier(CATALOGUE, hote.fichier());
+    const { entete, gestes } = lireLeFichier(CATALOGUE, contenuDuCommun.campagnes, hote.fichier());
     fermerLaTable();
-    const { partie } = rejouer(CATALOGUE, contenuDuCommun, entete, gestes);
+    const { partie } = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, entete, gestes);
     try {
       const etat = partie.etat();
       const enCoop = { ...etat, net: { ...etat.net, mode: 'hote' as const } };

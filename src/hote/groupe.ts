@@ -16,17 +16,37 @@ import {
   formatMoney,
   herosDuRosterOfferts,
   membresDeLaCompagnieDuGroupe,
+  memoByRef,
+  nomDeLaScene,
+  paquetDuJeu,
   partieEnCours,
   pretiresOfferts,
   refusDeLancer,
+  type BuiltinCampaign,
   type Catalogue,
-  type Jeu as Partie,
+  type Jeu as Partie, refusDit,
 } from '../noyau/index';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
+import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { coeurSchema } from '../data/schemas/grammaire/valeurs';
-import { avecCout, bouton, choix, jauge, ligne, puce, type Bouton, type Choix, type Entite, type Ligne, type Portrait, type Puce } from './elements';
+import {
+  avecCout,
+  bouton,
+  choix,
+  entite,
+  instantDeJeu,
+  jauge,
+  ligne,
+  puce,
+  type Bouton,
+  type Choix,
+  type Entite,
+  type Ligne,
+  type Portrait,
+  type Puce,
+} from './elements';
 import type { ContenuDUnJeu } from './contenu';
 import type { RosterMontre } from './roster';
 import { valider } from './partie';
@@ -39,7 +59,7 @@ import { valider } from './partie';
 export interface ZonesDeLaPartie {
   /**
    * la compagnie du groupe en entité (`compagnieDuGroupe`) : son nom, ce que l'écran fait (« Composer le groupe »),
-   * ses places tenues sur la taille du groupe (`party`, `tailleDuGroupe`) en jauge, et sa bourse
+   * ses places tenues sur la taille du groupe (`party`, `tailleDuGroupe`) en jauge dite « 3 sur 4 », et sa bourse
    * (`bourseDeLaCompagnie`, ce que portent ses membres) en puce.
    */
   'groupe.titre': Entite[];
@@ -60,7 +80,8 @@ export interface ZonesDeLaPartie {
   /**
    * chaque pré-tiré de la donnée en entité (`pretiresOfferts`, surface du noyau) : son nom, son espèce et sa carrière,
    * et « Recruter », dont le `jeu` est l'intention du noyau qui le recrute, refusé avec sa raison (groupe plein, héros
-   * déjà au groupe).
+   * déjà au groupe) ; en `page`, son héros `heros/<id>` (`idDuPretire`) : son portrait (`Portrait`, le combattant que
+   * `combattantDeLEcran` résout) et sa carrière seule.
    */
   'groupe.pretires': Entite[];
   /**
@@ -79,20 +100,22 @@ export interface ZonesDeLaPartie {
    */
   'groupe.avis': Ligne[];
   /**
-   * chaque campagne du jeu en entité : son nom, sa description, et « Lancer », dont le `jeu` `{ lancer }` porte l'id
+   * chaque campagne du jeu en entité : son nom, son icône, sa description, et « Lancer », dont le `jeu` `{ lancer }` porte l'id
    * que la méthode `lancer` reçoit, refusé avec la raison du noyau (`refusDeLancer` : chez un invité, groupe vide,
-   * siège invité à pourvoir).
+   * siège invité à pourvoir) ; en `page`, quand son paquet porte une ouverture (`OuvertureBlock`), son affiche
+   * `affiche/<id>` : le titre de l'ouverture en nom, son sur-titre et son chapitre en lignes.
    */
   'groupe.campagnes': Entite[];
   /**
    * « Sauvegardes », dont le `jeu` `{ sauvegardes: true }` ouvre le panneau des sauvegardes (méthode `sauvegardes`),
    * « Options », dont le `jeu` `{ reglages: true }` ouvre le panneau des réglages (méthode `reglages`),
    * « Jouer en ligne », dont le `jeu` `{ salon: true }` ouvre le panneau du salon (méthode `salon`), puis
-   * « Quitter la partie », dont le `jeu` `{ quitter: true }` appelle la méthode `quitter`.
+   * « Quitter la partie », dont le `jeu` `{ quitter: true }` appelle la méthode `quitter` ; chacun avec son dessin (`icone`).
    */
   'partie.gestes': Bouton[];
   /** le menu qui offre les gestes du groupe et de la partie (`groupe.gestes`, `partie.gestes`) : son nom, que dit son
-   *  infobulle, et son icône. */
+   *  infobulle, et son icône ; en `page`, l'instant de la partie (`instantDeJeu` : sa scène, sans nom hors d'une
+   *  scène, sa date, son heure), absent tant qu'aucune partie n'est en cours et que la compagnie n'a aucun membre. */
   'partie.menu': Entite[];
 }
 
@@ -102,24 +125,47 @@ const carte = (id: string, h: { nom: string; espece: string | null; carriere: st
   type: 'entite', id, ton: 'neutre', nom: h.nom, elements: [ligne('fiche', [h.espece, h.carriere].filter((x) => x !== null).join(t('ecran.separateur'))), ...elements],
 });
 
+/** Le héros du pré-tiré offert `p`, ouvert : son portrait et sa carrière. */
+const herosDuPretire = (p: { id: string; nom: string; carriere: string }): Entite => {
+  const id = idDuPretire(p.id);
+  return { type: 'entite', id: `heros/${id}`, ton: 'neutre', nom: p.nom, elements: [{ type: 'portrait', id: 'portrait', combattant: id }, ligne('carriere', p.carriere)] };
+};
+
+/** L'affiche de la campagne `c` : l'ouverture de son paquet (`paquetDuJeu`), son titre en nom, son sur-titre et son
+ *  chapitre en lignes ; `undefined` sans ouverture. */
+const afficheDeLaCampagne = memoByRef((c: BuiltinCampaign): Entite | undefined => {
+  const o = paquetDuJeu(c).narratif.ouverture;
+  return o && {
+    type: 'entite', id: `affiche/${c.id}`, ton: 'neutre', nom: o.titre,
+    elements: [...(o.surtitre ? [ligne('sur', o.surtitre)] : []), ...(o.chapitre ? [ligne('chapitre', o.chapitre)] : [])],
+  };
+});
+
+/** Le menu de la partie et ses gestes, sans partie à lire : l'entité qui le nomme, à son dessin, `instant`, celui de la
+ *  partie qu'il reprend, en `page`, absent quand rien ne se reprend (un combat rejoué hors de toute partie). */
+export const zonesDuMenuDeLaPartie = (instant?: Entite): Pick<ZonesDeLaPartie, 'partie.gestes' | 'partie.menu'> => ({
+  'partie.gestes': [
+    { ...bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true }), icone: 'fichier/enregistrer' },
+    { ...bouton('reglages', t('ecran.partie.reglages'), { reglages: true }), icone: 'interface/reglages' },
+    { ...bouton('salon', t('coop.title.local'), { salon: true }), icone: 'navigation/en-ligne' },
+    { ...bouton('quitter', t('ecran.partie.quitter'), { quitter: true }), icone: 'interface/sortir' },
+  ],
+  'partie.menu': [{ ...entite('menu', t('ecran.partie.menu'), [{ type: 'icone', id: 'icone', icone: 'interface/reglages' }]), ...(instant ? { page: instant } : {}) }],
+});
+
 /** Les zones de la partie `etat` hors de sa scène : le geste qui ouvre ses sauvegardes, celui qui la quitte, et,
  *  avant son lancement, son groupe à composer, des candidats à gages, des pré-tirés si le jeu les offre
  *  (`offreLesPretires`) et du roster `roster` de l'hôte, `null` pour un jeu sans roster, et la campagne à lancer,
  *  parmi les campagnes `campagnes` du jeu. */
 export function zonesDeLaPartie(
-  etat: Parameters<typeof herosDuRosterOfferts>[0] & Parameters<typeof candidatsOfferts>[0] & Pick<Partie, 'scene' | 'pendingCampaign' | 'offreLesPretires'> & { readonly catalogue?: Catalogue },
+  etat: Parameters<typeof herosDuRosterOfferts>[0] & Parameters<typeof candidatsOfferts>[0] & Pick<Partie, 'scene' | 'pendingCampaign' | 'offreLesPretires' | 'gameTime'> & { readonly catalogue?: Catalogue },
   roster: RosterMontre | null,
   campagnes: ContenuDUnJeu['campagnes'],
 ): ZonesDeLaPartie {
-  const gestes: Bouton[] = [
-    bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true }),
-    bouton('reglages', t('ecran.partie.reglages'), { reglages: true }),
-    bouton('salon', t('coop.title.local'), { salon: true }),
-    bouton('quitter', t('ecran.partie.quitter'), { quitter: true }),
-  ];
-  const menu: Entite[] = [{ type: 'entite', id: 'menu', ton: 'neutre', nom: t('ecran.partie.menu'), elements: [{ type: 'icone', id: 'icone', icone: 'interface/reglages' }] }];
+  const { 'partie.gestes': gestes, 'partie.menu': menu } = zonesDuMenuDeLaPartie(
+    partieEnCours(etat) || membresDeLaCompagnieDuGroupe(etat).length > 0 ? instantDeJeu('instant', nomDeLaScene(etat) ?? '', etat.gameTime, catalogueDu(etat)) : undefined);
   if (partieEnCours(etat)) return { 'groupe.titre': [], 'groupe.coeur': [], 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.avis': [], 'groupe.campagnes': [], 'partie.gestes': gestes, 'partie.menu': menu };
-  const refus = refusDeLancer(etat);
+  const refus = refusDit(refusDeLancer(etat), catalogueDu(etat));
   const coeur = coeurDeLaPartie(catalogueDu(etat));
   const refusDuCoeur = etat.net.mode !== 'local' ? t('ecran.groupe.coeur.refus.salon')
     : membresDeLaCompagnieDuGroupe(etat).length > 0 ? t('ecran.groupe.coeur.refus.groupe') : null;
@@ -128,16 +174,16 @@ export function zonesDeLaPartie(
     'partie.menu': menu,
     'groupe.titre': [{
       type: 'entite', id: 'compagnie', ton: 'neutre', nom: garanti(compagnieParId(etat, etat.compagnieDuGroupe), etat.compagnieDuGroupe, 'compagnie du groupe').label,
-      elements: [ligne('sous', t('ecran.groupe.composer')), jauge('places', t('ecran.groupe.places'), [etat.party.length, etat.tailleDuGroupe]),
+      elements: [ligne('sous', t('ecran.groupe.composer')), jauge('places', t('ecran.groupe.places'), [etat.party.length, etat.tailleDuGroupe], t('ecran.groupe.places.texte', { courant: etat.party.length, max: etat.tailleDuGroupe })),
         puce('bourse', t('ecran.bourse'), formatMoney(bourseDeLaCompagnie(etat, etat.compagnieDuGroupe)))],
     }],
     'groupe.coeur': [choix('coeur', t('ecran.groupe.coeur'), coeurSchema.options.map((c) => bouton(`coeur/${c}`, c, { coeur: c }, c === coeur, refusDuCoeur)))],
     'groupe.candidats': candidatsOfferts(etat).map((c) => carte(`candidat/${c.id}`, c, [
       { type: 'portrait', id: 'portrait', combattant: c.id },
       puce('gages', t('ecran.groupe.gages'), formatMoney(c.gages)),
-      bouton(`engager/${c.id}`, avecCout(t('ecran.groupe.engager'), { prix: c.gages }), c.engagement, false, c.refus),
+      bouton(`engager/${c.id}`, avecCout(t('ecran.groupe.engager'), { prix: c.gages }), c.engagement, false, refusDit(c.refus, catalogueDu(etat))),
     ])),
-    'groupe.pretires': (etat.offreLesPretires ? pretiresOfferts(etat) : []).map((p) => carte(`pretire/${p.id}`, p, [bouton(`recruter/${p.id}`, t('ecran.groupe.recruter'), p.recrutement, false, p.refus)])),
+    'groupe.pretires': (etat.offreLesPretires ? pretiresOfferts(etat) : []).map((p) => ({ ...carte(`pretire/${p.id}`, p, [bouton(`recruter/${p.id}`, t('ecran.groupe.recruter'), p.recrutement, false, p.refus)]), page: herosDuPretire(p) })),
     'groupe.roster': (roster ? herosDuRosterOfferts(etat, roster.heros) : []).map((h) => carte(`roster/${h.id}`, h, [
       bouton(`recruter/${h.id}`, t('ecran.groupe.recruter'), { roster: { recruter: h.id } }, false, h.refus),
       bouton(`retirer/${h.id}`, t('picker.hero.delete'), { roster: { retirer: h.id } }),
@@ -145,9 +191,13 @@ export function zonesDeLaPartie(
     ])),
     'groupe.import': roster ? [bouton('importer', t('picker.import.btn'), { roster: { importer: true } })] : [],
     'groupe.avis': roster?.avis == null ? [] : [ligne('roster', roster.avis, 'alerte')],
-    'groupe.campagnes': campagnes.map((c): Entite => ({
-      type: 'entite', id: `campagne/${c.id}`, ton: 'neutre', nom: c.label, elements: [...(c.desc ? [ligne('desc', c.desc)] : []), bouton(`lancer/${c.id}`, t('ecran.groupe.lancer'), { lancer: c.id }, false, refus)],
-    })),
+    'groupe.campagnes': campagnes.map((c): Entite => {
+      const page = afficheDeLaCampagne(c);
+      return {
+        type: 'entite', id: `campagne/${c.id}`, ton: 'neutre', nom: c.label, icone: c.icon, elements: [...(c.desc ? [ligne('desc', c.desc)] : []), bouton(`lancer/${c.id}`, t('ecran.groupe.lancer'), { lancer: c.id }, false, refus)],
+        ...(page ? { page } : {}),
+      };
+    }),
   };
 }
 

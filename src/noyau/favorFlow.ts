@@ -3,7 +3,7 @@
  * Faveur due au mécène d'une colonie se pose par l'op `faveurAcquise` à `mecene` (`courtiserUnMecene`), et la rompre
  * efface le mécène. LDB 23 l.120, l.139-151 ; LDB 22 l.10-12 ; Lustria 86 l.38
  */
-import type { EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -13,6 +13,7 @@ import { favorRequiredActivities, NIVEAUX_DE_FAVEUR, type Favor, type FavorLevel
 import { t } from '../i18n';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { refusDeRompreUneFaveur, refuseSi } from './verrousDeFiche';
+import { refusDit } from './codex/humanize';
 import { activiteDuVerbe, refusDAcquitterUneFaveur } from './verdictsDInterlude';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { actorStatus } from '../engine/social';
@@ -109,7 +110,7 @@ export function resetInterruptedFavorProgress(get: Get, set: Set): void {
  *  règle maison `faveur-rumeur-se-repand` (#509) [entériné 2026-08-03]. Rend au journal la rupture, puis le Niveau de
  *  carrière perdu. LDB 23 l.141 ; CRB 048 l.206 */
 export function breakFavor(get: Get, set: Set, heroId: string, favorId: string): void {
-  if (refuseSi(get, set, refusDeRompreUneFaveur)) return;
+  if (refuseSi(get, set, (s) => refusDit(refusDeRompreUneFaveur(s)))) return;
   const favor = (get().favors ?? []).find((f) => f.id === favorId && f.heroId === heroId && f.sens === 'due');
   const h = get().party.find((x) => x.id === heroId);
   if (!favor || !h) return;
@@ -132,10 +133,10 @@ export function breakFavor(get: Get, set: Set, heroId: string, favorId: string):
 
 /** Le refus de la Faveur due au mécène du lieu où se tient le groupe (op `faveurAcquise` à `mecene`) : il ne se tient en
  *  aucun lieu, ou le lieu a déjà son mécène ; `null` : elle se pose. Lustria 86 l.38 */
-export function refusDeCourtiserUnMecene(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'worldMap' | 'mecenes'>): string | null {
+export function refusDeCourtiserUnMecene(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'worldMap' | 'mecenes'>): RaisonDuRefus | null {
   const ici = lieuDuGroupe(s);
-  if (!ici) return t('favor.mecene.sansLieu');
-  return s.mecenes[ici.id] ? t('favor.mecene.deja', { lieu: nomDuLieu(s.worldMap, ici.id) }) : null;
+  if (!ici) return { motif: 'horsDesLieux' };
+  return s.mecenes[ici.id] ? { motif: 'meceneDejaPose', qui: nomDuLieu(s.worldMap, ici.id) } : null;
 }
 
 /** Le héros `heroId` doit au mécène du lieu où se tient le groupe une Faveur de niveau `level` (`grantFavor`), que l'état

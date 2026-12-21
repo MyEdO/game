@@ -43,11 +43,31 @@ export function plierLesLignes(racine: ParentNode): void {
   }
 }
 
+/** Fait défiler chaque liste posée sous `racine` qui ne défile qu'au besoin (`defile-au-besoin`) et dépasse sa hauteur :
+ *  elle devient une liste défilante (`defile`, `data-defile="liste"`), que `montrerLesCochees` amène à sa ligne cochée. */
+export function defilerAuBesoin(racine: ParentNode): void {
+  for (const liste of racine.querySelectorAll<HTMLElement>('.defile-au-besoin')) {
+    if (liste.scrollHeight <= liste.clientHeight) continue;
+    liste.classList.add('defile');
+    liste.dataset.defile = 'liste';
+  }
+}
+
+/** Montre de sa fin chaque défilé posé sous `racine` qui se lit depuis son pied (`au-pied`) : le journal à sa dernière
+ *  ligne, l'ordre du tour à qui joue ensuite ; en largeur aussi quand il y défile. */
+export function defilerAuPied(racine: ParentNode): void {
+  for (const d of racine.querySelectorAll<HTMLElement>('.defile.au-pied')) {
+    d.scrollTop = d.scrollHeight;
+    if (getComputedStyle(d).overflowX !== 'hidden') d.scrollLeft = d.scrollWidth;
+  }
+}
+
 /** Amène en vue, dans chaque liste défilante posée sous `racine` (`defile`, `data-defile="liste"`), sa première ligne
- *  cochée (`choisie`) : la liste défile au plus court pour la montrer entière, à l'échelle où la scène est posée. */
+ *  cochée (`choisie`) ou l'étape ouverte (`aria-current`) : la liste défile au plus court pour la montrer entière, à
+ *  l'échelle où la scène est posée. */
 export function montrerLesCochees(racine: ParentNode): void {
   for (const liste of racine.querySelectorAll<HTMLElement>('[data-defile="liste"]')) {
-    const cochee = liste.querySelector<HTMLElement>('.ligne-de-liste.choisie');
+    const cochee = liste.querySelector<HTMLElement>('.ligne-de-liste.choisie, [aria-current="step"]');
     if (!cochee) continue;
     const cadre = liste.getBoundingClientRect();
     const echelle = cadre.height / liste.offsetHeight || 1;
@@ -61,6 +81,8 @@ export function montrerLesCochees(racine: ParentNode): void {
 
 /** Entre deux textes d'une même ligne : le point médian entre deux espaces, où la ligne peut se couper. */
 export const separateur = () => '<span class="separateur median" data-primitive="separateur"> · </span>';
+/** Le texte `texte` de l'hôte, ses points médians en séparateurs (`separateur`). */
+export const auxSeparateurs = (texte: string) => esc(texte).split(' · ').join(separateur());
 
 /** Le filet : `fondu` s'éteint vers les bords, `losange` au milieu, `or` sur un fond sombre. */
 export const filet = ({ fondu = false, losange = false, or = false } = {}) =>

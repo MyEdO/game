@@ -18,12 +18,13 @@ const DATA = __dirname;
 /** Le champ porteur → sa racine. L'ordre compte : le plus spécifique d'abord. */
 const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fichier?: string }[] = [
   { racine: 'critiqueDeCoque', champ: /\.crewHit\.test[.[]/ },
-  { racine: 'maladie', champ: /\.(onTick|dailyTest)\.test[.[]/ },
+  { racine: 'maladie', champ: /\.((onTick|dailyTest)\.test|aLaFin|perteLocalisee\.(aLaPerte|aLaLocalisation))[.[]/ },
   { racine: 'consommable', champ: /^(\.variants\[\d+\])?\.consumable[.[]/ },
   { racine: 'sort', champ: /^(\.variants\[\d+\])?\.effects[.[]/, fichier: 'spells.json' },
   { racine: 'critique', champ: /^\.entries\[\d+\]\.(test|amputation\.flow|escalation\.(onNextCritWhileCondition\.test|perRound\.testAuCumul))[.[]/, fichier: 'criticals.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.(effects|onHitEffects)\[\d+\]\.flow[.[]/ },
   { racine: 'declenche', champ: /^\.effets[.[]/, fichier: 'breath-types.json' },
+  { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.(gueuleDeBois|entries\[\d+\]\.ops\[\d+\]\.flow)[.[]/, fichier: 'drunkenness.json' },
   { racine: 'consequenceDeRangee', champ: /^\.(boardEvents|portEvents|fastVoyage)\.entries\[\d+\]\.consequence[.[]/, fichier: 'sea-events.json' },
   { racine: 'consequenceDeRangee', champ: /^\.entries\[\d+\]\.consequence[.[]/, fichier: 'tables.json' },
   { racine: 'consequenceDeRangee', champ: /^\.evenements\[\d+\]\.consequence[.[]/, fichier: 'lieux-services.json' },
@@ -69,8 +70,9 @@ const horsTable = (fs: Feuille[]): string[] =>
  *  feuille. Tout autre que `sequence`/`effet` est rendu, nommé : `spellOps` (`engine/flowCore.ts`) l'aplatit. */
 const blocsAplatis = (fs: Feuille[]): string[] =>
   fs.filter((f) => f.racine === 'maladie').flatMap((f) => {
+    // Le Test à la fin d'un symptôme (`aLaFin`) lit son échec par `flattenFlow`, qui évalue ses `si`.
     const porteur = f.blocs.findIndex((b) => /\.(onTick|dailyTest)\.test$/.test(b.chemin));
-    return f.blocs.slice(porteur + 1).filter((b) => b.kind !== 'sequence' && b.kind !== 'effet')
+    return porteur < 0 ? [] : f.blocs.slice(porteur + 1).filter((b) => b.kind !== 'sequence' && b.kind !== 'effet')
       .map((b) => `${f.site} — bloc \`${b.kind}\` à ${b.chemin} : \`spellOps\` (\`engine/flowCore.ts\`) l’aplatit`);
   });
 

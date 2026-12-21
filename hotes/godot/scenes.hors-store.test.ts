@@ -8,22 +8,18 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { listerArbre } from '../../scripts/guards/lib/lister.mjs';
+import { cheminDuNoeud, noeudsDeLaScene } from './scenes.testkit';
 
 const PROJET = new URL('./projet/', import.meta.url);
 
 /** Les noeuds posés sous un noeud interne d'une instance non éditable de la scène `texte`, chacun `parent/nom`. */
 function noeudsPerdusALExport(texte: string): string[] {
-  const noeuds = [...texte.matchAll(/^\[node ([^\]]*)\]/gm)].map(([, attributs]) => ({
-    nom: /\bname="([^"]*)"/.exec(attributs)?.[1] ?? '',
-    parent: /\bparent="([^"]*)"/.exec(attributs)?.[1],
-    instance: /\binstance=/.test(attributs),
-  }));
-  const chemin = (n: { nom: string; parent?: string }) => (n.parent === undefined ? '' : n.parent === '.' ? n.nom : `${n.parent}/${n.nom}`);
-  const instances = noeuds.filter((n) => n.instance && n.parent !== undefined).map(chemin);
+  const noeuds = noeudsDeLaScene(texte);
+  const instances = noeuds.filter((n) => n.instance && n.parent !== undefined).map(cheminDuNoeud);
   const editables = new Set([...texte.matchAll(/^\[editable path="([^"]*)"\]/gm)].map(([, p]) => p));
   return noeuds
     .filter((n) => n.parent !== undefined && instances.some((i) => n.parent!.startsWith(`${i}/`) && !editables.has(i)))
-    .map(chemin);
+    .map(cheminDuNoeud);
 }
 
 describe('les scènes de l’hôte Godot survivent à l’export', () => {

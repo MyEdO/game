@@ -11,7 +11,7 @@ const HAUSSE_EN_PERTE: ReadonlySet<FaitApplique['genre']> = new Set(['etat', 'co
 
 /** Le sens du fait pour sa cible : gain ou perte selon le signe de sa variation, inversé pour un genre dont la hausse
  *  est une perte (`HAUSSE_EN_PERTE`), pour les Salissures d'un navire et pour un prix d'achat ; perte pour la Localisation qu'une Blessure critique
- *  frappe et pour l'objet entamé, brisé, perdu ou lâché ; gain pour l'objet réparé et pour la Corruption écartée ; `null` pour un fait sans
+ *  frappe et pour l'objet entamé, brisé, perdu ou lâché ; gain pour l'objet réparé, pour ce qu'un héros apprend d'un objet et pour la Corruption écartée ; `null` pour un fait sans
  *  variation, une op posée ou une affliction psychologique. */
 function sensPourLaCible(f: FaitApplique): 'gain' | 'perte' | null {
   if (f.genre === 'localisation') return 'perte';
@@ -48,8 +48,6 @@ export interface RecapLine {
   /** Phase du jour (clé de `DAY_PHASE_CATALOG`) — posée quand la ligne provient d'une étape de
    *  cascade (`kind` connu) ; absente pour les notes hors-cascade (météo, entretien, soins d'arrivée). */
   phase?: string;
-  /** Le texte est une prose de PAQUET : nommé par les identités en vigueur. */
-  paquet?: true;
 }
 
 /** Les lignes de récap des entrées `entrees` (#349, #4574) : une par entrée, l'entrée `ligne` vide écartée ; l'hôte

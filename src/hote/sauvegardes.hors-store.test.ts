@@ -8,9 +8,9 @@ import { sousLeBanc } from '../noyau/persistance/save.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   AUTO_SLOT, cleDEmplacement, ecrireLaSauvegarde, lireLaSauvegarde, prendreLesRetraitsDeSauvegardes,
-  retirerLaSauvegarde, type JeuQuiRelitSesSauvegardes,
+  retirerLaSauvegarde, zonesDeLaPause, zonesDesSauvegardes, type JeuQuiRelitSesSauvegardes,
 } from './sauvegardes';
-import { etatInitialDuJeu, snapshotSave, type SaveGame } from '../noyau/index';
+import { etatInitialDuJeu, heureImperiale, jourImperial, snapshotSave, toDate, type SaveGame } from '../noyau/index';
 import type { Stockage } from '../lib/stockage';
 import { stockageEnMemoire, stockageQuiLeve } from '../lib/stockage.testkit';
 
@@ -104,5 +104,40 @@ describe('deux jeux sur un même stockage (MyEdO/game#5306)', () => {
     expect(prendreLesRetraitsDeSauvegardes(s, ROLE)).toEqual([]);
     expect(prendreLesRetraitsDeSauvegardes(s, BANDE)).toEqual([{ slot: AUTO_SLOT, cause: 'autreContenu' }]);
     expect(lireLaSauvegarde(s, ROLE, AUTO_SLOT)).toEqual(save());
+  });
+});
+
+describe('les zones des sauvegardes (MyEdO/game#7160)', () => {
+  it('un emplacement plein porte sa sauvegarde en page : sa scène, sa date et son heure de jeu, le moment réel ; un vide n’en porte pas', () => {
+    const s = stockageEnMemoire();
+    ecrireLaSauvegarde(s, JEU, 2, save());
+    const emplacements = zonesDesSauvegardes(s, JEU, null)['sauvegardes.emplacements'];
+    const d = toDate(save().gameTime);
+    const le = new Date(save().savedAt).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+    expect(emplacements.map((e) => [e.id, e.page?.id])).toEqual([['emplacement/auto', undefined], ['emplacement/1', undefined], ['emplacement/2', 'sauvegarde/2'], ['emplacement/3', undefined]]);
+    const page = emplacements[2].page!;
+    expect(page.nom).toBe(save().sceneLabel);
+    expect(page.elements.map((x) => x.type === 'ligne' && [x.id, x.texte])).toEqual([['date', jourImperial(d)], ['heure', heureImperiale(d)], ['le', `Sauvegardée le ${le}`]]);
+  });
+});
+
+describe('le focus des sauvegardes (MyEdO/game#7160)', () => {
+  it('« Charger » de la sauvegarde la plus récente porte le focus, les autres non', () => {
+    const s = stockageEnMemoire();
+    ecrireLaSauvegarde(s, JEU, AUTO_SLOT, { ...save(), savedAt: '2026-10-27T10:00:00.000Z' });
+    ecrireLaSauvegarde(s, JEU, 2, { ...save(), savedAt: '2026-10-28T10:00:00.000Z' });
+    const focus = zonesDesSauvegardes(s, JEU, null)['sauvegardes.emplacements'].flatMap((e) => e.elements.flatMap((x) => (x.type === 'bouton' ? [[x.id, x.focus]] : [])));
+    expect(focus).toEqual([['charger/auto', false], ['charger/2', true]]);
+  });
+});
+
+describe('la zone de la pause (MyEdO/game#7160)', () => {
+  it('dit le sur-titre du menu de la partie, puis l’heure de jeu de la sauvegarde automatique quand son emplacement en porte une', () => {
+    const s = stockageEnMemoire();
+    expect(zonesDeLaPause(s, JEU)['partie.pause'].map((l) => [l.id, l.texte])).toEqual([['sur', 'Partie en pause']]);
+    ecrireLaSauvegarde(s, JEU, 1, save());
+    expect(zonesDeLaPause(s, JEU)['partie.pause'].map((l) => l.id), 'une sauvegarde manuelle ne la dit pas').toEqual(['sur']);
+    ecrireLaSauvegarde(s, JEU, AUTO_SLOT, save());
+    expect(zonesDeLaPause(s, JEU)['partie.pause'].map((l) => [l.id, l.texte])).toEqual([['sur', 'Partie en pause'], ['auto', `Dernière sauvegarde automatique à ${heureImperiale(toDate(save().gameTime))}.`]]);
   });
 });

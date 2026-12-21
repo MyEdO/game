@@ -17,7 +17,7 @@ import { fenetreADessiner } from './gestes';
 import { catalogueDeLaPartie } from './contenu';
 import type { Puce } from './elements';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.testkit';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyOps, type OpsCtx } from '../engine/ops';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -128,8 +128,17 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
     expect(redigerLEntree(fait({ genre: 'localisation', ...sur, valeur: 'tete' }))).toBeNull();
   });
 
-  // LDB 63 l.19, l.21 ; LDB 62 l.280 ; LDB 60 l.30
-  it('un fait d’objet se rédige par son changement, la pièce par sa Localisation, l’objet tenu par son nom de naissance ; intact ou imperdable, il le dit ; sauvé par son dé, aucune ligne', () => {
+  // LDB 63 l.19, l.21 ; LDB 62 l.280 ; LDB 60 l.30 ; ADE II 04 l.45-52 ; ACE 12 l.29-42 ; LDB 10 l.336 ; LDB 59 l.41
+  it('un fait d’objet se rédige par son changement, la pièce par sa Localisation, l’objet tenu par son nom de naissance ; intact ou imperdable, il le dit ; sauvé par son dé, aucune ligne ; ce que le héros apprend de l’objet, il le dit', () => {
+    const banc = ouvrirLeBanc();
+    const source = { book: 'livre-de-base', page: 1 } as const;
+    banc.recomposer(catalogueDeTest({
+      ...livreDe(banc.getState().catalogue),
+      'qualities.json': [
+        { id: 'q1-6859', type: 'qualities', label: 'Q1 (fixture)', polarite: 'atout', subType: 'arme', source },
+        { id: 'q2-6859', type: 'qualities', label: 'Q2 (fixture)', polarite: 'atout', subType: 'arme', source },
+      ],
+    }));
     const epee = { id: 'epee', nom: fixtureText('Épée') };
     const matrice: [FaitApplique, string | null][] = [
       [{ genre: 'objet', ...sur, objet: { armure: 'corps' }, valeur: -1, issue: 'usee' }, 'Cobaye : son armure perd 1 PA (Corps).'],
@@ -142,6 +151,16 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
       [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'intacte' }, 'Cobaye : Épée ne subit aucun dommage.'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'sauvee' }, null],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'imperdable' }, 'Cobaye : Épée résiste, sa Sauvegarde ne peut pas échouer.'],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: 1, issue: 'identifiee' }, 'Cobaye identifie Épée.'],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: 1, issue: 'identifiee', magie: true }, 'Cobaye identifie Épée et en connaît la magie.'],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: 1, issue: 'evaluee', estimation: { min: 216, max: 264 } }, 'Cobaye évalue et identifie Épée : valeur estimée 18/– – 1 CO 2/–.'],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: 1, issue: 'evaluee', estimation: { min: 240, max: 240 } }, 'Cobaye évalue et identifie Épée : valeur estimée 1 CO.'],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: 1, issue: 'evaluee' }, 'Cobaye évalue et identifie Épée : pièce unique, sans prix de catalogue.'],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: 1, issue: 'magique' }, 'Cobaye : Épée est magique.'],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'sansAura' }, "Cobaye : Épée n'a aucune aura magique."],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'meprise' }, "Cobaye confond Épée avec un objet d'un type similaire."],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'meprise', soupcons: [{ id: 'q1-6859' }, { id: 'q2-6859' }] },
+        "Cobaye confond Épée avec un objet d'un type similaire et le croit doté de « Q1 (fixture) » et « Q2 (fixture) »."],
     ];
     expect(matrice.map(([f]) => redigerLEntree(fait(f)))).toEqual(matrice.map(([, phrase]) => phrase));
   });
@@ -195,12 +214,17 @@ describe('le ton d’une conséquence de maladie, de soin, d’alcool, de chute 
     ['Durée raccourcie', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: -1 }, 'reussite'],
     ['Durée inchangée', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 0 }, 'neutre'],
     ['échec à l’alcool', { genre: 'ivresse', ...sur, valeur: 1, total: 1 }, 'echec'],
-    ['ivresse dissipée', { genre: 'ivresse', ...sur, valeur: -1 }, 'reussite'],
+    ['ivresse dissipée', { genre: 'ivresse', ...sur, valeur: -1, duree: { minutes: 420 } }, 'reussite'],
     ['séquelle posée', sequelle(1), 'echec'],
     ['séquelle guérie', sequelle(-1), 'reussite'],
     ['Aide Médicale reçue', { genre: 'aideMedicale', ...sur, valeur: 1 }, 'reussite'],
     ['chute', { genre: 'chute', ...sur, valeur: 4 }, 'echec'],
     ['objet réparé', { genre: 'objet', ...sur, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'reparee', valeur: 1 }, 'reussite'],
+    ['objet identifié', { genre: 'objet', ...sur, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'identifiee', valeur: 1 }, 'reussite'],
+    ['objet évalué', { genre: 'objet', ...sur, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'evaluee', valeur: 1 }, 'reussite'],
+    ['objet su magique', { genre: 'objet', ...sur, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'magique', valeur: 1 }, 'reussite'],
+    ['objet sans aura', { genre: 'objet', ...sur, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'sansAura', valeur: 0 }, 'neutre'],
+    ['objet mépris', { genre: 'objet', ...sur, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'meprise', valeur: 0 }, 'neutre'],
   ];
   it.each(MATRICE)('%s → %s', (_nom, f, ton) => {
     expect(tonDeLEntree(fait(f))).toBe(ton);
@@ -234,7 +258,7 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
       { genre: 'dureeDeMaladie', ...lui, id: 'rhume-commun', valeur: -2 },
       { genre: 'aideMedicale', ...lui, valeur: 1 },
       { genre: 'ivresse', ...lui, valeur: 1, total: 4 },
-      { genre: 'ivresse', ...lui, valeur: -1 },
+      { genre: 'ivresse', ...lui, valeur: -1, duree: { minutes: 420 } },
       { genre: 'sequelle', ...lui, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', forme: 'humanoide', valeur: -1 },
       { genre: 'privation', ...lui, besoin: 'froid', valeur: 1, aggrave: true },
       { genre: 'privation', ...lui, besoin: 'air', valeur: 0, souffle: 10 },
@@ -260,7 +284,7 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
       [rhume, '−2 j', null, 'reussite'],
       ['Aide Médicale', null, null, 'reussite'],
       ['Ivresse', '−30', null, 'echec'],
-      ['Ivresse', 'dissipée', null, 'reussite'],
+      ['Ivresse', 'dissipée dans 7 heures', null, 'reussite'],
       ['Déchirure musculaire (Mineure)', 'Bras gauche', null, 'reussite'],
       ['Exposition (froid)', '+1', null, 'echec'],
       ['Suffocation', '10 s d’air', null, 'neutre'],
@@ -280,6 +304,25 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
       ['Main secondaire', '+1', null, 'reussite'],
       ['Carrière du banc', 'Niveau 2', null, 'reussite'],
       ['Crochet du banc', 'Palier du banc', null, 'reussite'],
+    ]);
+  });
+});
+
+/** La puce de ce qu'un héros apprend d'un objet : son badge, son estimation ou ses soupçons en détail. ADE II 04 l.45-52 ;
+ *  LDB 59 l.41 */
+describe('la puce de ce qu’un héros apprend d’un objet (#6859)', () => {
+  /** MUTATION : détail `null` sur `evaluee` ou sur `meprise` (`ecran.ts`) — rouge. */
+  it('identifié et magique, évalué et estimé, méprise et ses soupçons : leur libellé, leur badge, leur détail, leur ton', () => {
+    const [q1, q2] = collectionDuCatalogue('qualities', catalogueDuBanc());
+    const epee = { id: 'epee', nom: fixtureText('Épée') };
+    expect(pucesDesFaits((lui) => [
+      { genre: 'objet', ...lui, objet: epee, issue: 'identifiee', valeur: 1, magie: true },
+      { genre: 'objet', ...lui, objet: epee, issue: 'evaluee', valeur: 1, estimation: { min: 216, max: 264 } },
+      { genre: 'objet', ...lui, objet: epee, issue: 'meprise', valeur: 0, soupcons: [{ id: q1.id }, { id: q2.id }] },
+    ])).toEqual([
+      ['Épée', 'identifié, magique', null, 'reussite'],
+      ['Épée', 'évalué, identifié', '18/– – 1 CO 2/–', 'reussite'],
+      ['Épée', 'méprise', `« ${q1.label} » et « ${q2.label} »`, 'neutre'],
     ]);
   });
 });

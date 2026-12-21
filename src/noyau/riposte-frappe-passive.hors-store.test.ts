@@ -216,7 +216,7 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
 
   it('C3 — trait Arme +8, Esquive gagnée à DR égal : Dégâts = l’Indice (LDB 85 l.35)', () => {
     const traits = [{ id: 'arme', value: 8 }];
-    monte({ pbAttaquant: 30, champion: true, armes: weaponsFromTraits(traits), traitsDefenseur: traits });
+    monte({ pbAttaquant: 30, champion: true, armes: weaponsFromTraits(traits, undefined), traitsDefenseur: traits });
     coup(esquiveGagnee(12, 0)); draine();
     expect(30 - cur('a').wounds.current).toBe(8 - 2);
   });

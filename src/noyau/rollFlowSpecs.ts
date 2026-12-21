@@ -58,6 +58,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { drDuSoin } from './drDuSoin';
 import { bandageSeul, HEAL_SKILL, IDS_DU_TEST_DE_SOIN, type TestDeSoin } from '../engine/healing';
+import type { FermetureDuJet } from '../engine/journal';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, fluxAccepte, rangeeFacultative, viseUneRangee, type FlowKey, type FluxDuVerbe, type RollVerb } from './flowVerbs';
 import { refuserGeste } from './refusVisible';
@@ -65,7 +66,6 @@ import {
   deDuJet,
   FERMETURES_DITES,
   makeRollFlow,
-  type FermetureDuJet,
   type ForcedPick,
   type RollFlowSpec,
   type RollFlowHandlers,
@@ -214,6 +214,7 @@ import {
   castTestOf,
   castTestTarget,
   castInfoIsPrayer,
+  incantationCritique,
   malepierreDR,
   malepierreReserveOf,
   castingNumberOf,
@@ -229,8 +230,9 @@ import { crewRoleValue } from '../engine/crewMorale';
 import { cibleDeLaRangee, porteurDeLaRangee } from './progresEtendu';
 import { nomOuAbsence } from '../engine/nom';
 import { entreeDeFait } from '../engine/faits';
-import { ev } from './combatLog';
+import { ev, prolonger } from './combatLog';
 import type { IssueDuDe } from '../engine/reverseToken';
+import { refusDit } from './codex/humanize';
 
 /** Re-dérive une attaque FIGÉE avec un jet d'attaquant modifié (Chance +1 DR / Résilience / dé
  *  choisi) : Test opposé si un défenseur a joué, attaque passive sinon — partagé attaque/force.
@@ -1000,7 +1002,7 @@ export const FLOWS = paresseux({
         if (attacker) { attacker.gainedAdvThisRound = u.gainedAdvBefore; attacker.chargedThisTurn = u.chargedBefore; attacker.chargeAvecAvantage = u.avecAvantageBefore; }
         const rendu = attacker && u.advGained ? campSpend(get, attacker, u.advGained) : null; // rend le +1 Avantage de la charge
         clearApproachMoves(attacker); // la charge est DÉFAITE (position d'avant restaurée) : aucune approche due (LDB 21 l.27)
-        const log = attacker && rendu ? [...battle.log, ev('detail', entreeDeFait(attacker, rendu), attacker.id)] : battle.log;
+        const log = attacker && rendu ? prolonger(get(), battle.log, [ev('detail', entreeDeFait(attacker, rendu), attacker.id)]) : battle.log;
         set({ facing: { ...u.facing }, battle: { ...battle, log, movementUsed: u.movementUsed, movedPreAction: u.movedPreAction, action: null, reachable: new Map(), preview: null } });
         fermer();
         bus.emit(EVT.SCENE_DIRTY);
@@ -1107,7 +1109,7 @@ export const FLOWS = paresseux({
     // L'Incantation Critique d'un Sort attend son `critChoice`, LDB 46 l.28-32
     cloture: (p, s) => {
       const spell = effectiveSpellOf(p, catalogueDu(s));
-      return p.result?.isCritical && !p.critChoice && spell && !castInfoIsPrayer(spell) ? 'choixCritiqueDu' : null;
+      return p.result && !p.critChoice && spell && incantationCritique(p.result, spell) ? 'choixCritiqueDu' : null;
     },
     // Le Contre-sort joué fige le jet du lanceur : son influence précède l'opposition. LDB 46 l.156 ; fiche
     // `user-doctrine-declaration-avant-jets` ; décision #6586 du 2026-12-10
@@ -2000,7 +2002,7 @@ function refusDuReglage(s: Jeu, flux: unknown, reglage: unknown, pid: unknown): 
   const declaration = declarationDuReglage(flux, reglage);
   if (!declaration) return t('jet.refus.reglageAbsent');
   if (typeof pid === 'string' ? declaration.portee !== 'rangee' : declaration.portee === 'rangee') return t('jet.refus.rangee');
-  return declaration.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
+  return declaration.qui === 'monde' ? refusDit(refusDeDecisionDeGroupe(s)) : null;
 }
 
 /** Ce qui ferme maintenant le réglage `reglage` du flux `flux`, sur la rangée `pid` d'un réglage de rangée : sa phase

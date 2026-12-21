@@ -23,6 +23,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { catalogueDuBanc } from './banc.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
+import { castInfoIsPrayer } from '../engine/magic';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -127,7 +128,7 @@ const ETAPES_HOTES: Record<HostJet, Fixture> = {
   enfoncerLaPorte: {
     patch: {
       pendingCascade: cascade(etapeHote('enfoncerLaPorte', { groupOwner: true })),
-      pendingForceDoor: { label: 'Porte', doorBE: 3, doorB: 10, doorBmax: 10, participants: [{ id: H.id, result: { roll: 21, target: 45, sl: drFixe(2), damage: 4 } }] },
+      pendingForceDoor: { label: 'Porte', doorBE: 3, doorB: 10, participants: [{ id: H.id, result: { roll: 21, target: 45, sl: drFixe(2), damage: 4 } }] },
     },
     flux: ['enfoncerLaPorte'],
   },
@@ -255,6 +256,27 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
     const [vue] = jetsEnVue({ ...BASE, pendingCascade: cascade(etape) });
     expect(vue).toMatchObject({ sorte: 'oppose', oppose: null });
     expect(vue.lignes[1]).toMatchObject({ etat: 'revele', jet: { verdict: 'reussite', forcee: true } });
+  });
+
+  it('le jet critique : la seule Incantation Critique d’un Sort et la Focalisation critique non forcée, jamais un autre flux', () => {
+    const critiqueDe = (l: LigneDeJet) => (l.genre === 'test' ? l.jet?.critique : undefined);
+    const sorts = collectionDuCatalogue('spells', CATALOGUE);
+    const sort = sorts.find((x) => !castInfoIsPrayer(x))!;
+    const priere = sorts.find((x) => castInfoIsPrayer(x))!;
+    const incantation = (spellId: string, isCritical: boolean) => {
+      const s = { ...BASE, ...ETAPES_HOTES.incantation.patch } as Jeu;
+      const pc = { ...s.pendingCast!, spellId, result: { ...s.pendingCast!.result!, roll: 22, isCritical } };
+      return critiqueDe(jetsEnVue({ ...s, pendingCast: pc }).find((v) => v.flux === 'incantation')!.lignes[0]);
+    };
+    const etape = (kind: CascadeStep['kind'], forcee?: true): CascadeStep => ({
+      id: 'f', kind, actorId: H.id, rollLabel: 'Focalisation', difficulty: 'intermediaire', teste: { skill: { id: 'focalisation' } },
+      target: 45, base: 45, result: jet(22, 45), meta: { sort: sort.id }, ...(forcee ? { forcee } : {}),
+    });
+    const cascadeJetee = (step: CascadeStep) => critiqueDe(jetsEnVue({ ...BASE, pendingCascade: cascade(step) })[0].lignes[0]);
+    expect({
+      sortCritique: incantation(sort.id, true), sortNonCritique: incantation(sort.id, false), priereAuDouble: incantation(priere.id, true),
+      focalisation: cascadeJetee(etape('focalisation')), focalisationForcee: cascadeJetee(etape('focalisation', true)), autreEtape: cascadeJetee(etape('testDeclenche')),
+    }).toEqual({ sortCritique: true, sortNonCritique: undefined, priereAuDouble: undefined, focalisation: true, focalisationForcee: undefined, autreEtape: undefined });
   });
 
   it('le jet figé d’un Test opposé reste à lancer, sans gagnante ni DR net, tant que la réponse n’est pas jetée', () => {

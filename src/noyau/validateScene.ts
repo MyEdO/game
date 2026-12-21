@@ -46,6 +46,7 @@ import { nomDEntite, sceneNpc } from './monde/sceneNpc';
 import { possesses } from '../engine/skills';
 import { HEAL_SKILL } from '../engine/healing';
 import { refusDesSortsChoisis } from '../engine/sortsDuPnj';
+import { humanizeRefus } from './codex/humanize';
 import { tailleEcrite } from '../engine/croissances';
 import { objetInstanciableDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import {
@@ -156,7 +157,8 @@ function sousLesPorteesDuProjet(schema: z.ZodType, avecObjets: boolean): z.ZodTy
 }
 
 /** PORTÉE d'une faute pour l'éditeur (clic → sélection), par la suite des LISTES à clé que son lieu
- *  traverse depuis la racine ; les clés rencontrées nomment la sélection. Choix d'ÉCRAN : une façade
+ *  traverse depuis la racine, chacune au chemin pointé des champs qui y mènent depuis la précédente
+ *  (`decor.poses`, `regions › plan.decor.poses`) ; les clés rencontrées nomment la sélection. Choix d'ÉCRAN : une façade
  *  et son ornement se sélectionnent par la façade, une masse par sa section de toiture. */
 type Portee = { scope: Warning['scope']; architectureRef?: ArchitectureWarningRef };
 const PORTEE_DU_LIEU: Readonly<Record<string, (cles: readonly string[]) => Portee>> = {
@@ -174,6 +176,13 @@ const PORTEE_DU_LIEU: Readonly<Record<string, (cles: readonly string[]) => Porte
   places: () => ({ scope: 'worldMap' }),
   'places › poi': () => ({ scope: 'worldMap' }),
   routes: () => ({ scope: 'worldMap' }),
+  regions: () => ({ scope: 'worldMap' }),
+  'decor.poses': () => ({ scope: 'worldMap' }),
+  'decor.zones': () => ({ scope: 'worldMap' }),
+  'decor.traces': () => ({ scope: 'worldMap' }),
+  'regions › plan.decor.poses': () => ({ scope: 'worldMap' }),
+  'regions › plan.decor.zones': () => ({ scope: 'worldMap' }),
+  'regions › plan.decor.traces': () => ({ scope: 'worldMap' }),
   affaires: () => ({ scope: 'narratif' }),
   indices: () => ({ scope: 'narratif' }),
   presetsPnj: () => ({ scope: 'narratif' }),
@@ -189,9 +198,15 @@ function fautifDe(lieu: readonly SegmentDeLieu[], portees: 'scene' | 'worldMap' 
   const listes: string[] = [];
   const cles: string[] = [];
   let trouve: (Portee & { element: ElementDeLieu; reste: readonly SegmentDeLieu[] }) | undefined;
+  let champs = '';
   for (const [k, segment] of lieu.entries()) {
+    if (segment.genre === 'champ') {
+      champs += `${segment.cle}.`;
+      continue;
+    }
     if (segment.genre !== 'element') break;
-    listes.push(segment.liste);
+    listes.push(champs + segment.liste);
+    champs = '';
     cles.push(segment.cle);
     const portee = PORTEE_DU_LIEU[listes.join(' › ')];
     if (!portee) break;
@@ -397,7 +412,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
       if (appui) add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} ${DIT_DE_L_APPUI[appui.faute](appui.support)} — repose-le au glissé`);
       const npc = e.combat?.spells?.length ? sceneNpc(s, e.id, presetDe, resolveTrapping, cat) : undefined;
       const refusDesSorts = npc && refusDesSortsChoisis(npc, e.combat?.spells ?? [], cat, e.combat?.gabarits);
-      if (refusDesSorts) add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} → ${refusDesSorts}`);
+      if (refusDesSorts) add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} → ${humanizeRefus(refusDesSorts, cat)}`);
       // LDB 09 l.265 ; un veilleur sans fiche a déjà la faute de tout personnage sans fiche (#1882)
       const veilleur = e.kind === 'personnage' && e.veilleLesMalades ? sceneNpc(s, e.id, presetDe, resolveTrapping, cat) : undefined;
       if (veilleur && !possesses(veilleur, { id: HEAL_SKILL }, cat)) add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} veille les malades sans la Compétence Guérison sur sa fiche.`);

@@ -19,7 +19,6 @@ import type { Condition } from '../data/schemas/grammaire/mecanique';
 import type { WorldMap } from './worldMap';
 import { tenantDe } from '../engine/factions';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
-import { t } from '../i18n';
 import { avecLaPosition } from './compagnies';
 
 const BOURG = lieuDeTest('bourg');
@@ -90,16 +89,16 @@ describe('#5473 — `changerDeTenant`', () => {
   });
 
   it('refuse un lieu absent de la carte, une faction inconnue du catalogue, un tenant que l’état ne désigne pas', () => {
-    expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: lieuDeTest('ailleurs') } }, tenant: null })).toBe(t('carte.refus.lieuInconnu', { lieu: 'ailleurs' }));
-    expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { faction: { id: CONFRERIE } } })).toBe(t('op.tenue.factionInconnue', { faction: 'confrerie' }));
-    expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { heros: { etat: 'absent' } } })).toBe(t('op.tenue.tenantIndesigne'));
+    expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: lieuDeTest('ailleurs') } }, tenant: null })).toEqual({ motif: 'lieuInconnu', id: 'ailleurs' });
+    expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { faction: { id: CONFRERIE } } })).toEqual({ motif: 'factionInconnue', id: 'confrerie' });
+    expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { heros: { etat: 'absent' } } })).toEqual({ motif: 'tenantIndesigne' });
     expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { faction: { id: LIGUE } } })).toBeNull();
   });
 
   it('se joue sans référent : un groupe sans héros vivant la joue, et son refus passe avant le référent', () => {
     banc.setState({ party: [] });
     expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { faction: { id: LIGUE } } })).toBeNull();
-    expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { faction: { id: CONFRERIE } } })).toBe(t('op.tenue.factionInconnue', { faction: 'confrerie' }));
+    expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { faction: { id: CONFRERIE } } })).toEqual({ motif: 'factionInconnue', id: 'confrerie' });
     runFlow(g, banc.setState, { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { faction: { id: LIGUE } } }] } });
     expect(tenantDuBourg()).toEqual({ faction: { id: LIGUE } });
   });
@@ -115,9 +114,9 @@ describe('#5473 — `presenceDeFaction`', () => {
 
   it('refuse un établissement absent du lieu et une faction inconnue', () => {
     expect(refusDe({ op: 'presenceDeFaction', lieu: { lieu: { id: BOURG }, etablissement: { id: etablissementDeTest('forge') } }, faction: { id: LIGUE }, presente: true }))
-      .toBe(t('carte.refus.lieuInconnu', { lieu: 'forge' }));
+      .toEqual({ motif: 'lieuInconnu', id: 'forge' });
     expect(refusDe({ op: 'presenceDeFaction', lieu: { lieu: { id: BOURG } }, faction: { id: CONFRERIE }, presente: true }))
-      .toBe(t('op.tenue.factionInconnue', { faction: 'confrerie' }));
+      .toEqual({ motif: 'factionInconnue', id: 'confrerie' });
   });
 });
 
@@ -128,8 +127,8 @@ describe('#5473 — `poserAttitude`', () => {
   });
 
   it('refuse une faction inconnue, de part ou d’autre', () => {
-    expect(refusDe({ op: 'poserAttitude', faction: { id: CONFRERIE }, relation: { faction: { id: GUILDE }, attitude: 'allie' } })).toBe(t('op.tenue.factionInconnue', { faction: 'confrerie' }));
-    expect(refusDe({ op: 'poserAttitude', faction: { id: GUILDE }, relation: { faction: { id: CONFRERIE }, attitude: 'allie' } })).toBe(t('op.tenue.factionInconnue', { faction: 'confrerie' }));
+    expect(refusDe({ op: 'poserAttitude', faction: { id: CONFRERIE }, relation: { faction: { id: GUILDE }, attitude: 'allie' } })).toEqual({ motif: 'factionInconnue', id: 'confrerie' });
+    expect(refusDe({ op: 'poserAttitude', faction: { id: GUILDE }, relation: { faction: { id: CONFRERIE }, attitude: 'allie' } })).toEqual({ motif: 'factionInconnue', id: 'confrerie' });
   });
 });
 

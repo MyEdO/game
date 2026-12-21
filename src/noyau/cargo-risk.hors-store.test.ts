@@ -174,7 +174,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     seedBattleRng(5);
     banc.setState({
       party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 })],
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [lot('vin', 30), lot('sel', 20)] } as never,
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [lot('vin', 30), lot('sel', 20)], crew: [{ roleId: 'mousse', count: 15 }] } as never,
       worldMap: null, scene: null, battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       travelPlan: { interrupted: true, vehicle: coque('cogue'), sea: { lines: [], weather: { visibilite: 'degage' } } },
     } as never);
@@ -195,10 +195,10 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     ]);
     const p = get().pendingCascade;
     expect(p?.participants.some((s) => s.kind === 'merPiratesTribut')).toBe(true);
-    // Livrer un marin : crewLost incrémenté (perte réelle).
+    // Livrer un marin : un inscrit de moins.
     get().jetRegler('cascade', 'choix', 'livrer', 'merPiratesTribut');
     get().jetValider('cascade');
-    expect((get().vessel!.crewLost ?? 0)).toBeGreaterThan(0);
+    expect(get().vessel!.crew).toEqual([{ roleId: 'mousse', count: 14 }]);
   });
 
   /** MUTATION : rétablir la ligne de texte de la soumission (`merPiratesSommation`, `seaVoyageFlow.ts`) — l'entrée typée manque. */
@@ -223,10 +223,10 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'soumettre', 'merPiratesSommation');
     get().jetValider('cascade');
-    const crewBefore = get().vessel!.crewLost ?? 0;
+    const crewBefore = get().vessel!.crew;
     get().jetRegler('cascade', 'choix', 'refuser', 'merPiratesTribut');
     get().jetValider('cascade');
-    expect(get().vessel!.crewLost ?? 0).toBe(crewBefore); // refuser ne sacrifie aucun marin
+    expect(get().vessel!.crew).toEqual(crewBefore); // refuser ne sacrifie aucun marin
     const battle = get().battle!;
     expect(battle).toBeTruthy();
     expect(battle.combatants.some((c) => c.kind === 'ennemi' && c.wounds.current > 0)).toBe(true);

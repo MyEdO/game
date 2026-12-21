@@ -8,12 +8,17 @@ import {
   emptyNarratif,
   mondeEnVue,
   ouvrirLEdition,
+  planDuCadre,
+  type GesteDEdition,
   type LieuDuPlan,
+  type PlanDeLaCarte,
   type WorldMap,
 } from '../noyau/index';
 import { emptyScene } from '../noyau/monde/scene';
-import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { planDeLEdition } from './editeur';
+import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
+import { carteEcrite, emptyWorldMap } from '../noyau/worldMap';
+import { planDeLEdition, zonesDeLEditeur } from './editeur';
+import type { Bouton, Plan } from './elements';
 
 /** Une carte dont chaque lieu tient son symbole d'une source : sa Taille (un village, une ville), le sien (une capitale,
  *  un motif à variantes), aucune ; son décor : une pose, une forêt semée, un lac, une rivière. */
@@ -69,5 +74,139 @@ describe('le lieu du plan (`lieuDuPlan`) : la partie et l’éditeur le composen
     const { jeu, edition, catalogue } = plans();
     expect(jeu.decor.poses.length).toBeGreaterThan(1);
     expect([jeu.decor, edition.decor]).toEqual([decorDuPlan(CARTE, catalogue), decorDuPlan(CARTE, catalogue)]);
+  });
+});
+
+/** Une carte à une ville à plan, Altdorf, et un bourg hors d'elle : le palais et les docks d'Altdorf reliés par une rue,
+ *  une colline à son décor ; une route du bourg aux docks. */
+const CARTE_A_VILLE = carteEcrite({
+  id: 'carte', label: 'Carte',
+  regions: [
+    { id: 'reikland', label: 'Reikland' },
+    { id: 'altdorf', label: 'Altdorf', parent: { id: 'reikland' }, plan: { pos: { x: 30, y: 40 }, decor: { poses: [{ id: 'colline', motif: 'relief/colline', pos: { x: 60, y: 30 } }], zones: [], traces: [] } } },
+  ],
+  places: [
+    { id: 'bourg', label: 'Le Bourg', pos: { x: 10, y: 10 }, scene: { id: 'bourg' }, region: { id: 'reikland' } },
+    { id: 'palais', label: 'Le Palais', pos: { x: 20, y: 20 }, scene: { id: 'palais' }, region: { id: 'altdorf' } },
+    { id: 'docks', label: 'Les Docks', pos: { x: 80, y: 80 }, scene: { id: 'docks' }, region: { id: 'altdorf' } },
+  ],
+  routes: [
+    { id: 'rue', a: { id: 'palais' }, b: { id: 'docks' }, km: 1, modes: ['pied'] },
+    { id: 'bourg-docks', a: { id: 'bourg' }, b: { id: 'docks' }, km: 20, modes: ['pied'] },
+  ],
+  decor: { poses: [{ id: 'chene', motif: 'vegetation/feuillu', pos: { x: 50, y: 50 } }], zones: [], traces: [] },
+});
+
+/** Les lieux, les routes et le décor d'un plan. */
+const projection = (plan: Omit<PlanDeLaCarte, 'routes'> & { routes: readonly Pick<PlanDeLaCarte['routes'][number], 'route' | 'de' | 'vers'>[] }) => ({ lieux: entrees(plan.lieux), routes: plan.routes.map((r) => [r.route, r.de, r.vers]), decor: plan.decor });
+
+describe('un cadre de la carte (`planDuCadre`) : la partie et l’éditeur le projettent une fois (MyEdO/game#4277)', () => {
+  function plans() {
+    const banc = ouvrirLeBanc();
+    banc.setState({ worldMap: CARTE_A_VILLE });
+    const monde = mondeEnVue(banc.getState())!;
+    banc.getState().changerDeCadre(regionDeTest('altdorf'));
+    const ville = mondeEnVue(banc.getState())!;
+    const session = editer(ouvrirLEdition({ scenes: [emptyScene('bourg')], narratif: emptyNarratif(), worldMap: CARTE_A_VILLE } as Parameters<typeof ouvrirLEdition>[0], { duDepot: false }), { geste: 'document', document: 'carte' });
+    return { monde, ville, edition: planDeLEdition(session), villeALEdition: planDeLEdition(editer(session, { geste: 'cadreMontre', cadre: regionDeTest('altdorf') })) };
+  }
+
+  it('au cadre du monde, la ville en un symbole d’où part sa route, sa rue retirée : les mêmes lieux, routes et décor', () => {
+    const { monde, edition } = plans();
+    expect(projection(edition)).toEqual(projection(monde));
+    expect(projection(monde).routes).toEqual([['bourg-docks', 'bourg', 'altdorf']]);
+    expect(projection(monde).lieux.map((l) => l.id)).toEqual(['bourg', 'altdorf']);
+  });
+
+  it('au cadre de la ville, que la session de l’éditeur montre (`cadreMontre`), ses lieux, sa rue, le bout dehors posé au bord et son décor : les mêmes', () => {
+    const { ville, villeALEdition } = plans();
+    expect(projection(villeALEdition)).toEqual(projection(ville));
+    expect(projection(ville).routes).toEqual([['rue', 'palais', 'docks'], ['bourg-docks', 'bourg', 'docks']]);
+    expect(projection(ville).lieux.map(({ id, y }) => [id, y])).toEqual([['palais', 0.2], ['docks', 0.8], ['bourg', 0]]);
+    expect(ville.decor.poses.length).toBeGreaterThan(0);
+  });
+});
+
+describe('le symbole d’une région à plan dit ce qu’elle est : le motif de son plan, sinon celui d’une ville (MyEdO/game#7024)', () => {
+  it('au cadre du monde, la ville sans motif a le symbole et le cartouche d’une ville, la côte à motif de contrée le sien sans cartouche, en partie et à l’éditeur', () => {
+    const carte = carteEcrite({
+      id: 'carte', label: 'Carte', routes: [],
+      places: [{ id: 'palais', label: 'Le Palais', pos: { x: 50, y: 50 }, scene: { id: 'bourg' }, region: { id: 'altdorf' } }, { id: 'colonie', label: 'La Colonie', pos: { x: 50, y: 50 }, scene: { id: 'bourg' }, region: { id: 'cote' } }],
+      regions: [{ id: 'altdorf', label: 'Altdorf', plan: { pos: { x: 30, y: 40 } } }, { id: 'cote', label: 'La Côte', plan: { pos: { x: 70, y: 20 }, motif: 'lieu/contree' } }],
+    });
+    const banc = ouvrirLeBanc();
+    banc.setState({ worldMap: carte });
+    const session = editer(ouvrirLEdition({ scenes: [emptyScene('bourg')], narratif: emptyNarratif(), worldMap: carte } as Parameters<typeof ouvrirLEdition>[0], { duDepot: false }), { geste: 'document', document: 'carte' });
+    const [jeu, edition] = [entrees(mondeEnVue(banc.getState())!.lieux), entrees(planDeLEdition(session).lieux)];
+    expect(edition).toEqual(jeu);
+    expect(jeu).toEqual([
+      { id: 'altdorf', x: 0.3, y: 0.4, symbole: expect.stringMatching(/^lieu\/ville\/\d+$/), bandeau: 'ville' },
+      { id: 'cote', x: 0.7, y: 0.2, symbole: expect.stringMatching(/^lieu\/contree\/\d+$/), bandeau: undefined },
+    ]);
+    expect(jeu.every((l) => l.symbole! in DESSINS_DES_MOTIFS), 'chaque symbole a son dessin').toBe(true);
+  });
+});
+
+describe('le surlignage de l’élément du décor sélectionné, quel que soit le décor qui le porte (MyEdO/game#4277)', () => {
+  it('la colline du décor d’Altdorf sélectionnée se surligne, comme le chêne du décor du monde', () => {
+    const session = editer(ouvrirLEdition({ scenes: [emptyScene('bourg')], narratif: emptyNarratif(), worldMap: CARTE_A_VILLE } as Parameters<typeof ouvrirLEdition>[0], { duDepot: false }), { geste: 'document', document: 'carte' });
+    const surligne = (id: string) => (zonesDeLEditeur(editer(session, { geste: 'selectionner', porteur: { sorte: 'pose', id } }))['editeur.carte'][0] as Plan).surligne;
+    const [colline, chene] = [surligne('colline'), surligne('chene')];
+    expect(colline).toMatch(/^<path d="M[^"]+" fill="none" stroke="var\(--or-eclat\)"/);
+    expect(chene).toMatch(/^<path d="M[^"]+" fill="none" stroke="var\(--or-eclat\)"/);
+    expect(colline).not.toBe(chene);
+  });
+});
+
+describe('le surlignage du lieu sélectionné sur chaque nœud qui le désigne (MyEdO/game#7300)', () => {
+  it('au plan d’Altdorf, un clic sur la sortie de mer du bourg allume ses deux sorties, la piste et la mer', () => {
+    const altdorf = regionDeTest('altdorf');
+    const carte: WorldMap = {
+      ...emptyWorldMap('monde'),
+      regions: [{ id: altdorf, label: 'Altdorf', plan: { pos: { x: 50, y: 50 } } }],
+      places: [
+        { id: lieuDeTest('bourg'), label: 'Bourg', pos: { x: 10, y: 10 }, scene: { id: 'atelier' } },
+        { id: lieuDeTest('docks'), label: 'Docks', pos: { x: 80, y: 80 }, scene: { id: 'atelier' }, region: { id: altdorf } },
+      ],
+      routes: [
+        { id: 'chemin', a: { id: lieuDeTest('bourg') }, b: { id: lieuDeTest('docks') }, km: 20, modes: ['pied'] },
+        { id: 'mer', a: { id: lieuDeTest('docks') }, b: { id: lieuDeTest('bourg') }, km: 30, modes: ['navire'], sea: true },
+      ],
+    };
+    const enVille = ([{ geste: 'document', document: 'carte' }, { geste: 'cadreMontre', cadre: altdorf }, { geste: 'outil', outil: { mode: 'selection' } }] as GesteDEdition[])
+      .reduce(editer, ouvrirLEdition({ scenes: [emptyScene('atelier', 8, 8)], narratif: emptyNarratif(), worldMap: carte } as Parameters<typeof ouvrirLEdition>[0], { duDepot: false }));
+    const { pos } = planDuCadre(carte, altdorf, carte, () => undefined, enVille.catalogue).noeuds.find((n) => n.id === 'bourg/mer')!;
+    const point = { case: { x: Math.floor(pos.x), y: Math.floor(pos.y) }, f: pos };
+    const clic = ([{ geste: 'appui', point }, { geste: 'relache', point }] as GesteDEdition[]).reduce(editer, enVille);
+    const plan = zonesDeLEditeur(clic)['editeur.carte'][0] as Plan;
+    expect(clic.sel).toEqual({ type: 'place', id: 'bourg' });
+    expect(plan.points.filter((p) => p.id.startsWith('bourg')).map((p) => [p.id, p.ton])).toEqual([['bourg', 'alerte'], ['bourg/mer', 'alerte']]);
+  });
+});
+
+describe('la bascule de cadre à l’inspecteur d’une ville (MyEdO/game#4277)', () => {
+  it('« Ouvrir le plan » montre la ville ; son plan montré, « Revenir à » son cadre parent, pressé, montre le monde', () => {
+    const session = editer(ouvrirLEdition({ scenes: [emptyScene('bourg')], narratif: emptyNarratif(), worldMap: CARTE_A_VILLE } as Parameters<typeof ouvrirLEdition>[0], { duDepot: false }), { geste: 'document', document: 'carte' });
+    const bascule = (s: typeof session) => zonesDeLEditeur(s)['editeur.inspecteur'].find((e) => e.id === 'region/plan') as Bouton | undefined;
+    const choisie = editer(session, { geste: 'selectionner', porteur: { sorte: 'region', id: 'altdorf' } });
+    expect([bascule(choisie)?.libelle, bascule(choisie)?.presse, bascule(choisie)?.jeu]).toEqual(['Ouvrir le plan', false, { edition: { geste: 'cadreMontre', cadre: 'altdorf' } }]);
+    const ouverte = editer(choisie, { geste: 'cadreMontre', cadre: regionDeTest('altdorf') });
+    expect([ouverte.cadreMontre, bascule(ouverte)?.libelle, bascule(ouverte)?.presse, bascule(ouverte)?.jeu]).toEqual(['altdorf', 'Revenir à Carte', true, { edition: { geste: 'cadreMontre', cadre: null } }]);
+    expect(bascule(editer(session, { geste: 'selectionner', porteur: { sorte: 'region', id: 'reikland' } })), 'une région sans plan n’en offre pas').toBeUndefined();
+  });
+});
+
+describe('donner et retirer le plan d’une région à son inspecteur (MyEdO/game#4277)', () => {
+  it('une région sans plan offre « Donner un plan », qui le lui donne ; une ville, « Retirer le plan », qui dit jeter son décor, et le retire', () => {
+    const session = editer(ouvrirLEdition({ scenes: [emptyScene('bourg')], narratif: emptyNarratif(), worldMap: CARTE_A_VILLE } as Parameters<typeof ouvrirLEdition>[0], { duDepot: false }), { geste: 'document', document: 'carte' });
+    const bouton = (s: typeof session, id: string) => zonesDeLEditeur(s)['editeur.inspecteur'].find((e) => e.id === id) as Bouton | undefined;
+    const presser = (s: typeof session, id: string) => editer(s, (bouton(s, id)!.jeu as { edition: Parameters<typeof editer>[1] }).edition);
+    const region = (s: typeof session, id: string) => s.historique.present.projet.worldMap!.regions!.find((r) => r.id === id)!;
+    const reikland = editer(session, { geste: 'selectionner', porteur: { sorte: 'region', id: 'reikland' } });
+    const altdorf = editer(session, { geste: 'selectionner', porteur: { sorte: 'region', id: 'altdorf' } });
+    expect([bouton(reikland, 'region/plan/donner')?.libelle, bouton(reikland, 'region/plan/retirer'), bouton(altdorf, 'region/plan/retirer')?.libelle, bouton(altdorf, 'region/plan/donner')])
+      .toEqual(['Donner un plan', undefined, 'Retirer le plan (son décor est jeté)', undefined]);
+    expect(region(presser(reikland, 'region/plan/donner'), 'reikland').plan).toBeDefined();
+    expect(region(presser(altdorf, 'region/plan/retirer'), 'altdorf').plan).toBeUndefined();
   });
 });

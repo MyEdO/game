@@ -37,7 +37,6 @@ main[data-theme="gestion"] :is(.vue, .navigation-colonie):has(> .coin-de-partie)
 .renforts { display: flex; justify-content: end; }
 .vue :is(.effectif, .recrutement) .rang { flex-wrap: wrap; row-gap: 6px; margin-block: 10px; padding-block: 6px; border-bottom: 1px solid var(--trait-encre); }
 .vue :is(.effectif, .recrutement) .rang > .qui { flex: 1 1 160px; }
-.vue :is(.effectif, .recrutement) .rang :is(.nom-propre, .sous-titre) { white-space: normal; }
 .vue :is(.compagnie, .fondation) .plaque:not(.carte, .petite) { max-width: 100%; height: auto; }
 .vue :is(.compagnie, .fondation) .plaque:not(.carte, .petite) > div { min-height: inherit; white-space: normal; }
 .vue .etapes .gestes { margin-block: 6px 12px; }
@@ -57,7 +56,6 @@ main[data-theme="gestion"] :is(.vue, .navigation-colonie):has(> .coin-de-partie)
   main[data-theme="gestion"] .vue > .cadre > .fond { min-width: 0; overflow-wrap: anywhere; }
   main[data-theme="gestion"] .vue > .cadre .rang { flex-wrap: wrap; row-gap: 4px; margin-block: 8px; }
   main[data-theme="gestion"] .vue > .cadre .rang > .qui { flex: 1 1 170px; }
-  main[data-theme="gestion"] .vue > .cadre .rang :is(.nom-propre, .sous-titre) { white-space: normal; }
   main[data-theme="gestion"] .vue > .cadre :is(.plaque, input, select) { max-width: 100%; }
   main[data-theme="gestion"] .vue > .cadre .plaque { height: auto; }
   main[data-theme="gestion"] .vue > .cadre .plaque > div { min-height: inherit; white-space: normal; }

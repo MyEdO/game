@@ -4,7 +4,7 @@
  * (`compagnieDuGroupe`). Un héros n'a qu'une place : `party` ou une réserve (`placeDuHeros`).
  */
 import type { Combatant } from '../engine/types';
-import type { Designe } from '../engine/journal';
+import type { Designe, RaisonDuRefus } from '../engine/journal';
 import type { Possession } from '../engine/possession';
 import type { Compagnie, Jeu, MembreDeLaReserve, PorteurDObjectif } from './etat';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
@@ -12,13 +12,14 @@ import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { lieuDeLaFaction, tenantDe } from '../engine/factions';
+import { lieuDeLaFaction, noeudDe, tenantDe } from '../engine/factions';
+import type { Tenant } from '../data/schemas/grammaire/faction';
 import { isOutOfAction } from '../engine/conditions';
 import { refusDeRecuperation } from '../engine/rest';
 import { catalogueDu } from '../engine/catalogueDu';
 import { actorIn } from './monde/combatants';
 import { caracDuCombattant, nombreDeMisHorsDeCombat, type Referent } from '../engine/formule';
-import { t } from '../i18n';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 
 /** L'id de la compagnie du groupe, née avec l'état (`etatInitialDuJeu`) ; hors de la forme des ids forgés
@@ -59,6 +60,23 @@ export function effectifDeLaCompagnie(s: EtatDesCompagnies, id: IdDeCompagnie): 
   return id === s.compagnieDuGroupe ? [...s.party, ...reserve] : reserve;
 }
 
+/** Les voyageurs d'un trajet : le groupe, ou une compagnie du tour de campagne. */
+export type VoyageursDuTrajet = 'groupe' | { compagnie: IdDeCompagnie };
+
+/** Les membres logés de `c` (`MembreDeLaReserve.lieu`) qui le restent quand elle part : aucun pour une compagnie pilotée,
+ *  dont le départ clôt chaque logement (`quitterLeLogement`, `tourDeCampagne.ts`). MyEdO/game#5906, MyEdO/game#7127 */
+export const logesQuiRestent = (c: Compagnie): ReadonlySet<string> =>
+  new Set(c.pilotage ? [] : c.reserve.flatMap((m) => (m.lieu ? [m.heros.id] : [])));
+
+/** L'effectif des `voyageurs` : le groupe (`party`), ou l'effectif de la compagnie (`effectifDeLaCompagnie`) sans ses
+ *  membres logés qui restent à leur lieu (`logesQuiRestent`). MyEdO/game#7127 */
+export function effectifDesVoyageurs(s: EtatDesCompagnies, voyageurs: VoyageursDuTrajet): Combatant[] {
+  if (voyageurs === 'groupe') return s.party;
+  const c = compagnieParId(s, voyageurs.compagnie);
+  const loges = c ? logesQuiRestent(c) : new Set<string>();
+  return effectifDeLaCompagnie(s, voyageurs.compagnie).filter((h) => !loges.has(h.id));
+}
+
 /** Les membres debout de la compagnie `id` : son effectif (`effectifDeLaCompagnie`) sans ceux qui sont hors de combat
  *  (`isOutOfAction`), morts compris, sous le catalogue de `s`. Ceux par qui la compagnie agit sur la carte : rencontres,
  *  menaces, prise et seuil de repli du tour de campagne, et les combattants qu'elle y engage. MyEdO/game#6081 */
@@ -89,13 +107,13 @@ export const positionDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'
 
 /** Le refus d'un geste sur la position ou la composition de la compagnie du groupe tant qu'elle est en route
  *  (`travelPlan`), ou `null`. MyEdO/game#5474 */
-export const refusEnRoute = (s: Pick<Jeu, 'travelPlan'>): string | null => (s.travelPlan ? t('carte.refus.enRoute') : null);
+export const refusEnRoute = (s: Pick<Jeu, 'travelPlan'>): RaisonDuRefus | null => (s.travelPlan ? { motif: 'enRoute' } : null);
 
 /** Le refus d'un geste entre la compagnie `de` et la compagnie `vers` qui ne se tiennent pas au même lieu de la carte
  *  (`position.lieu` ; deux compagnies hors de la carte se tiennent ensemble), ou `null`. MyEdO/game#5474 */
-export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, vers: IdDeCompagnie): string | null {
+export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, vers: IdDeCompagnie): RaisonDuRefus | null {
   const lieuDe = (id: IdDeCompagnie) => compagnieParId(s, id)?.position?.lieu ?? null;
-  return lieuDe(de) === lieuDe(vers) ? null : t('pf.autreLieu', { nom: compagnieParId(s, vers)?.label ?? vers });
+  return lieuDe(de) === lieuDe(vers) ? null : { motif: 'compagnieAilleurs', qui: dataLabel(compagnieParId(s, vers)?.label, vers) };
 }
 
 /** Les compagnies de `compagnies`, celle d'id `id` passée par `changer`, les autres intactes. MyEdO/game#5474 */
@@ -106,11 +124,11 @@ export const avecLaCompagnie = (compagnies: readonly Compagnie[], id: IdDeCompag
 export const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (reserve: readonly MembreDeLaReserve[]) => readonly MembreDeLaReserve[]): Compagnie[] =>
   avecLaCompagnie(compagnies, id, (c) => ({ ...c, reserve: changer(c.reserve) }));
 
-/** Le patch qui pose `position` à la compagnie `compagnie`, par défaut celle du groupe, seule changée, son travail
- *  (`Compagnie.travail`) et sa défaite (`Compagnie.vaincue`) retirés : l'écriture unique de la position d'une compagnie. MyEdO/game#5474 ; MyEdO/game#5753 ;
- *  MyEdO/game#5906 */
+/** Le patch qui pose `position` à la compagnie `compagnie`, par défaut celle du groupe, seule changée, sa défaite
+ *  (`Compagnie.vaincue`) retirée : l'écriture unique de la position d'une compagnie ; son travail se quitte avant
+ *  (`quitterLeTravail`). MyEdO/game#5474 ; MyEdO/game#5753 ; MyEdO/game#5906 ; MyEdO/game#7147 */
 export const avecLaPosition = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, position: RefDeLieu | null, compagnie: IdDeCompagnie = s.compagnieDuGroupe): Pick<Jeu, 'compagnies'> =>
-  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, ({ travail: _travail, vaincue: _vaincue, ...c }) => ({ ...c, position })) });
+  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, ({ vaincue: _vaincue, ...c }) => ({ ...c, position })) });
 
 /** La compagnie que désigne une op du monde (`deplacerCompagnie`, `changerDeFaction`) : la sienne, ou celle du groupe.
  *  MyEdO/game#5753 */
@@ -118,8 +136,8 @@ export const compagnieDeLOp = (o: { compagnie?: { id: IdDeCompagnie } }, s: Pick
   o.compagnie?.id ?? s.compagnieDuGroupe;
 
 /** Le refus d'une op du monde qui désigne la compagnie `id`, que la partie n'a pas ; `null` : elle l'a. MyEdO/game#5753 */
-export const refusDeLaCompagnieDeLOp = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): string | null =>
-  (compagnieParId(s, id) ? null : t('op.compagnieInconnue', { compagnie: id }));
+export const refusDeLaCompagnieDeLOp = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): RaisonDuRefus | null =>
+  (compagnieParId(s, id) ? null : { motif: 'compagnieInconnue', id });
 
 /** MyEdO/game#5251 */
 export function reserveDuHeros(s: Pick<Jeu, 'compagnies'>, id: string): { compagnie: IdDeCompagnie; membre: MembreDeLaReserve } | undefined {
@@ -193,8 +211,8 @@ export const compagnieDeTenue = (s: Pick<Jeu, 'compagnieDuGroupe'>, place: Place
   place.heros.gages?.detacheDe ?? compagnieDeLaPlace(s, place);
 
 /** Le porteur d'une donnée qu'écrit un Flow porté par le héros `porteurId` : la compagnie de sa place, absent (la partie)
- *  pour la compagnie du groupe, sans porteur ou pour un héros sans place. Lu par les Effets `setFlag` et `setObjective`
- *  et par la prise d'une offre. MyEdO/game#7012 ; MyEdO/game#7017 */
+ *  pour la compagnie du groupe, sans porteur ou pour un héros sans place. Lu par les Effets `setFlag`, `setObjective` et
+ *  `sessionEnd` et par la prise d'une offre. MyEdO/game#7012 ; MyEdO/game#7017 ; MyEdO/game#7093 */
 export function porteurDuFlow(s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>, porteurId: string | undefined): Extract<PorteurDObjectif, { compagnie: IdDeCompagnie }> | undefined {
   const place = porteurId === undefined ? undefined : placeDuHeros(s, porteurId);
   const compagnie = place && compagnieDeLaPlace(s, place);
@@ -208,17 +226,19 @@ export function compagnieDeLaPossession(s: Pick<Jeu, 'party' | 'compagnies' | 'c
   return place && compagnieDeLaPlace(s, place);
 }
 
-/** La possession `p`, intacte, est-elle là où est le groupe ? Avec la compagnie du groupe (`compagnieDeLaPossession`), au
- *  lieu courant (`positionDuGroupe`), ou embarquée sur un hôte qui l'est lui-même. Verdict UNIQUE de la présence d'une
- *  possession auprès du groupe : gestes de possession (`refusDAcces`) et bêtes hors rencontre (`betesHorsRencontre`).
- *  #6144 */
-export function possessionLaOuEstLeGroupe(s: Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, p: Possession, vus: ReadonlySet<string> = new Set()): boolean {
+/** La possession `p`, intacte, est-elle là où est la compagnie `compagnie`, par défaut celle du groupe ? Avec elle
+ *  (`compagnieDeLaPossession`), à sa position, ou embarquée sur un hôte qui l'est lui-même. Verdict UNIQUE de la présence
+ *  d'une possession auprès d'une compagnie : gestes de possession (`refusDAcces`) et bêtes hors rencontre
+ *  (`betesHorsRencontre`). #6144 ; MyEdO/game#7127 */
+export function possessionLaOuEstLeGroupe(
+  s: Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, p: Possession, compagnie: IdDeCompagnie = s.compagnieDuGroupe, vus: ReadonlySet<string> = new Set(),
+): boolean {
   if (p.destroyed || vus.has(p.uid)) return false;
   const l = p.location;
-  if (l.kind === 'avec-son-proprietaire') return compagnieDeLaPossession(s, p) === s.compagnieDuGroupe;
-  if (l.kind === 'au-lieu') return l.ref.lieu === positionDuGroupe(s)?.lieu;
+  if (l.kind === 'avec-son-proprietaire') return compagnieDeLaPossession(s, p) === compagnie;
+  if (l.kind === 'au-lieu') return l.ref.lieu === compagnieParId(s, compagnie)?.position?.lieu;
   const hote = s.possessions.find((h) => h.uid === l.hostUid);
-  return !!hote && possessionLaOuEstLeGroupe(s, hote, new Set([...vus, p.uid]));
+  return !!hote && possessionLaOuEstLeGroupe(s, hote, compagnie, new Set([...vus, p.uid]));
 }
 
 /** La faction dont `c` est membre : celle de la compagnie de sa place pour un héros placé (`placeDuHeros`), sinon la
@@ -229,28 +249,54 @@ export function factionDuMembre(s: EtatDesCompagnies, c: { id?: string; faction?
 }
 
 /** La compagnie de la faction `faction` qui se tient au lieu `lieu` : la première dans l'ordre des compagnies ; `undefined`
- *  sans elle. Lue par la compagnie qui tient un nœud (`compagnieQuiTientLeNoeud`) et le poseur d'un objectif (`setObjective`). PUR.
- *  MyEdO/game#7016 ; MyEdO/game#7115 */
+ *  sans elle. Lue par le poseur d'un objectif (`setObjective`). PUR. MyEdO/game#7016 ; MyEdO/game#7115 */
 export const compagnieDeLaFactionAuLieu = (s: Pick<Jeu, 'compagnies'>, faction: Id<'faction'>, lieu: IdDeLieu): IdDeCompagnie | undefined =>
   s.compagnies.find((c) => c.faction === faction && c.position?.lieu === lieu)?.id;
 
-/** La compagnie qui tient le nœud `ref`, lieu ou établissement : celle que nomme son tenant (`tenantDe`) ; d'un héros, celle
- *  de sa place (`compagnieDeLaPlace`) ; d'une faction, sa compagnie qui se tient au lieu du nœud
- *  (`compagnieDeLaFactionAuLieu`) ; `undefined` d'un PNJ, d'un héros sans place ou sans tenant. Lue par la contrepartie
- *  d'un étal (`contrepartieDeLEtal`) et la tenue d'une compagnie de l'IA (`tientAuMonde`). PUR. MyEdO/game#7016 ;
- *  MyEdO/game#7022 */
-export function compagnieQuiTientLeNoeud(s: Pick<Jeu, 'worldMap' | 'tenants' | 'party' | 'compagnies' | 'compagnieDuGroupe'>, ref: RefDeLieu): IdDeCompagnie | undefined {
-  const tenant = tenantDe(s, ref);
-  if (tenant === null) return undefined;
-  if ('compagnie' in tenant) return tenant.compagnie.id;
-  if ('faction' in tenant) return compagnieDeLaFactionAuLieu(s, tenant.faction.id, ref.lieu);
+/** Le tenant `tenant` désigne-t-il la compagnie `c` : elle (`{compagnie}`), sa faction (`{faction}`), ou un héros de sa
+ *  place (`placeDuHeros`, `compagnieDeLaPlace`) ; jamais une alliée. Lu par la place d'une compagnie
+ *  (`estUnePlaceDeLaCompagnie`) et la libération des lieux à la dissolution (`dissoudreLesCompagnies`). PUR. MyEdO/game#7129 */
+export function tenantDeLaCompagnie(s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>, tenant: Tenant | null, c: Pick<Compagnie, 'id' | 'faction'>): boolean {
+  if (tenant === null) return false;
+  if ('compagnie' in tenant) return tenant.compagnie.id === c.id;
+  if ('faction' in tenant) return tenant.faction.id === c.faction;
   const place = 'heros' in tenant ? placeDuHeros(s, tenant.heros.id) : undefined;
-  return place && compagnieDeLaPlace(s, place);
+  return !!place && compagnieDeLaPlace(s, place) === c.id;
 }
 
-/** Le lieu `lieu` est-il un lieu de la faction de la compagnie `c` (`lieuDeLaFaction`) ; sans faction, aucun ne l'est. Lu
- *  par le but `replier` (`CANDIDATS`, `tourDeCampagne.ts`) et le recrutement du pilote (`piloteDesCompagnies.ts`).
- *  MyEdO/game#5959 */
+/** Le nœud `ref`, lieu ou établissement, est-il une place de la compagnie `c` : son tenant (`tenantDe`) la désigne
+ *  (`tenantDeLaCompagnie`), ou, lieu, il déclare sa faction présente (`presences`). Seule lecture de la place d'une
+ *  compagnie : le but `defendre` (`CANDIDATS`, `tourDeCampagne.ts`) et la compagnie qui tient un nœud
+ *  (`compagnieQuiTientLeNoeud`). PUR. MyEdO/game#7129 */
+export function estUnePlaceDeLaCompagnie(s: Pick<Jeu, 'worldMap' | 'tenants' | 'party' | 'compagnies' | 'compagnieDuGroupe'>, c: Pick<Compagnie, 'id' | 'faction'>, ref: RefDeLieu): boolean {
+  return tenantDeLaCompagnie(s, tenantDe(s, ref), c)
+    || (ref.etablissement === undefined && c.faction !== undefined && (noeudDe(s.worldMap, ref)?.presences ?? []).includes(c.faction));
+}
+
+/** La compagnie qui tient le nœud `ref`, lieu ou établissement : celle que nomme son tenant (`tenantDe`), présente ou non ;
+ *  sinon la première que désigne son tenant (`tenantDeLaCompagnie`), puis la première dont il est une place
+ *  (`estUnePlaceDeLaCompagnie`), d'un héros présente ou non, autrement qui se tient au lieu du nœud : l'ordre des
+ *  compagnies ne passe jamais une présence avant le tenant ; `undefined` sans elle. Lue par la contrepartie d'un étal
+ *  (`contrepartieDeLEtal`), sa fermeture (`refusDuService`) et les compagnies qui tiennent un nœud
+ *  (`compagniesQuiTiennent`). PUR. MyEdO/game#7016 ; MyEdO/game#7022 ; MyEdO/game#7129 */
+export function compagnieQuiTientLeNoeud(s: Pick<Jeu, 'worldMap' | 'tenants' | 'party' | 'compagnies' | 'compagnieDuGroupe'>, ref: RefDeLieu): IdDeCompagnie | undefined {
+  const tenant = tenantDe(s, ref);
+  if (tenant !== null && 'compagnie' in tenant) return tenant.compagnie.id;
+  const sansPresence = tenant !== null && 'heros' in tenant;
+  const seTient = (c: Compagnie) => sansPresence || c.position?.lieu === ref.lieu;
+  return (s.compagnies.find((c) => tenantDeLaCompagnie(s, tenant, c) && seTient(c))
+    ?? s.compagnies.find((c) => estUnePlaceDeLaCompagnie(s, c, ref) && seTient(c)))?.id;
+}
+
+/** Les compagnies de `s` qui tiennent l'un des nœuds `noeuds` (`compagnieQuiTientLeNoeud`). Lu par la tenue d'une
+ *  compagnie de l'IA (`tientAuMonde`) et par le banc de la tranche de Lustrie. PUR. MyEdO/game#7129 */
+export const compagniesQuiTiennent = (s: Parameters<typeof compagnieQuiTientLeNoeud>[0], noeuds: readonly RefDeLieu[]): ReadonlySet<IdDeCompagnie> =>
+  new Set(noeuds.flatMap((ref) => compagnieQuiTientLeNoeud(s, ref) ?? []));
+
+/** Le lieu `lieu` est-il un lieu de la faction de la compagnie `c` (`lieuDeLaFaction`, alliées comprises) : où elle se
+ *  replie et recrute, non sa place (`estUnePlaceDeLaCompagnie`) ; sans faction, aucun ne l'est. Lu par le but `replier`
+ *  (`CANDIDATS`, `tourDeCampagne.ts`) et le recrutement du pilote (`piloteDesCompagnies.ts`). MyEdO/game#5959 ;
+ *  MyEdO/game#7129 */
 export const estUnLieuDeSaFaction = (s: Pick<Jeu, 'worldMap' | 'tenants' | 'attitudes'> & { readonly catalogue?: Catalogue }, c: Pick<Compagnie, 'faction'>, lieu: IdDeLieu): boolean =>
   c.faction !== undefined && lieuDeLaFaction({ worldMap: s.worldMap, tenants: s.tenants, attitudes: s.attitudes, cat: catalogueDu(s) }, c.faction, lieu);
 
@@ -289,8 +335,8 @@ export function sujetsDuTransfert(
 }
 
 /** Le refus d'un geste humain sur ce que tient la compagnie `tenante` de l'IA ; `null` sans elle. MyEdO/game#5214 */
-export const refusDeLaTenue = (tenante: Compagnie | undefined): string | null =>
-  (tenante ? t('compagnie.tenueParLIA', { compagnie: tenante.label }) : null);
+export const refusDeLaTenue = (tenante: Compagnie | undefined): RaisonDuRefus | null =>
+  (tenante ? { motif: 'tenueParLIA', compagnie: dataLabel(tenante.label) } : null);
 
 /** Le héros `id` d'un verbe hors scène : sa copie en jeu (`actorIn`), sinon sa place (`placeDuHeros`). */
 export const membreParId = (s: Jeu, id: string): Combatant | undefined => actorIn(s, id) ?? placeDuHeros(s, id)?.heros;

@@ -3,7 +3,7 @@
 // par `.mcp.json`. Le module runner de Vite charge, dans UN graphe de modules, l'entrée d'hôte (`entreeDHote`,
 // `scripts/entree-d-hote.mjs` : le gel du catalogue puis l'hôte, `hotes/texte/serveur.ts`, avec le greffon
 // `proseSource()`), et `import.meta.env.DEV` vrai. Les outils, leur description et leur schéma viennent de
-// `hotes/texte/outils.ts` ; les scénarios, les cadences et les cœurs de règles, du graphe chargé, les scénarios du jeu du contenu que nomme
+// `hotes/texte/outils.ts` ; les scénarios, les campagnes, les cadences et les cœurs de règles, du graphe chargé, les scénarios et les campagnes du jeu du contenu que nomme
 // `--contenu <module>` (#4936), un module du dépôt, son chemin relatif à la racine, qui exporte `contenu` (`ContenuDUnJeu`), le contenu de test du
 // commun sans lui (`CONTENU_COMMUN`). Le lanceur prête le disque à l'hôte et
 // garde stdout au protocole : toute écriture de console part sur stderr. Une partie est un fichier de `.hote-texte/`, tenu par
@@ -76,8 +76,8 @@ function rendre(nom) {
 process.on('exit', () => [...tenues].forEach(rendre))
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(0))
 
-/** Les scénarios de test du contenu que le jeu remet à l'hôte (`ContenuDUnJeu`, `src/hote/contenu.ts`). */
-const { scenarios } = module.contenu
+/** Les scénarios de test et les campagnes du contenu que le jeu remet à l'hôte (`ContenuDUnJeu`, `src/hote/contenu.ts`). */
+const { scenarios, campagnes } = module.contenu
 const hote = module.creerHote({
   lire: (nom) => (existsSync(fichier(nom)) ? readFileSync(fichier(nom), 'utf8') : null),
   ecrire: (nom, texte) => writeFileSync(fichier(nom), texte),
@@ -87,7 +87,7 @@ const hote = module.creerHote({
 }, module.contenu)
 
 const serveur = new McpServer({ name: 'hote-texte', version: '1.0.0' }, { instructions: INSTRUCTIONS })
-const definitions = outils({ scenarios: module.catalogueDeLaPartie(scenarios).map((sc) => sc.id), cadences: [...module.preferenceDef('combat-cadence').options], coeurs: module.coeurSchema.options })
+const definitions = outils({ scenarios: module.catalogueDeLaPartie(scenarios).map((sc) => sc.id), campagnes: campagnes.map((c) => c.id), cadences: [...module.preferenceDef('combat-cadence').options], coeurs: module.coeurSchema.options })
 for (const [nom, { description, schema }] of Object.entries(definitions)) {
   serveur.registerTool(nom, { description, inputSchema: z.strictObject(schema) }, (entrees) => {
     const { texte, erreur } = hote[nom](entrees)

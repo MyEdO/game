@@ -27,8 +27,8 @@ const fixture = (nom: string): string => readFileSync(join(DOSSIER, nom), 'utf8'
 
 /** L'état de la partie que ce texte rejoue, lu par `lire`. */
 function lireLeTexte<T>(texte: string, lire: (etat: Jeu) => T): T {
-  const { entete, gestes } = lireLeFichier(CATALOGUE, texte);
-  const r = rejouer(CATALOGUE, contenuDuCommun, entete, gestes);
+  const { entete, gestes } = lireLeFichier(CATALOGUE, contenuDuCommun.campagnes, texte);
+  const r = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, entete, gestes);
   try {
     return lire(r.partie.etat());
   } finally {
@@ -90,7 +90,7 @@ describe('chaque geste d’exploration que la vue donne se joue tel qu’écrit'
 describe('le groupe en exploration', () => {
   it('un accès ouvert ne s’actionne pas : le refus dit qu’il se franchit en marchant, et la vue le donne en marche', () => {
     const texte = fixture('porte-ouverte.jsonl');
-    const { entete, gestes } = lireLeFichier(CATALOGUE, texte);
+    const { entete, gestes } = lireLeFichier(CATALOGUE, contenuDuCommun.campagnes, texte);
     const [id] = gestes.flatMap((g) => ('type' in g && g.type === 'actionnerLaPorte' ? g.args : []));
     if (typeof id !== 'string') throw new Error('la partie n’ouvre aucune porte');
     expect(gestesDuTexte(texte).map((g) => g.gestes.length)).toContain(1);
@@ -100,7 +100,7 @@ describe('le groupe en exploration', () => {
     expect(r.erreur, r.texte).toBe('regle');
     expect(r.texte.split('\n  ').join(' ')).toMatch(/le groupe le franchit en marchant/);
     expect(t.fichier()).toBe(avant);
-    expect(entete.scenario).toBe('porte-close');
+    expect(entete).toMatchObject({ scenario: 'porte-close' });
   });
 
   it('un geste qui part d’ailleurs à l’étage se donne avec le clic de la case qui mène le groupe jusqu’à lui (`cliquerLaCase`)', () => {

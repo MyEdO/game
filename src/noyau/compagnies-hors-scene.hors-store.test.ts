@@ -30,6 +30,7 @@ import { actesDuSoinPayant, messageOpHorsDeSaCible } from './combatEffects';
 import { gestesDExploration } from './gestesDExploration';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { humanizeRefus } from './codex/humanize';
+import { dataLabel } from '../data/schemas/dataLabel';
 
 /** Un banc à deux engagés et deux compagnies ; `r` passe à la réserve de la compagnie du groupe. */
 function unMembreEnReserve() {
@@ -362,7 +363,7 @@ describe('les verbes hors scène d’un membre en réserve', () => {
     expect(gestesDeLObjet(banc.getState(), 'g', donne.uid)?.poser.refus, 'l’engagé, en scène, pose son objet').toBeNull();
     banc.getState().transmettreLObjet(donne.uid, 'r');
     expect(enReserve().items!.some((i) => i.uid === donne.uid), 'l’objet passe à la réserve').toBe(true);
-    expect(gestesDeLObjet(banc.getState(), 'r', donne.uid)?.poser.refus).toBe(t('pf.poserHorsDuGroupe', { from: nomDe(enReserve()), item: itemLabel(donne) }));
+    expect(gestesDeLObjet(banc.getState(), 'r', donne.uid)?.poser.refus).toBe(humanizeRefus({ motif: 'poserHorsDuGroupe', porteur: nomDe(enReserve()), objet: dataLabel(itemLabel(donne)) }));
     banc.getState().poserLObjet(donne.uid);
     expect(enReserve().items!.some((i) => i.uid === donne.uid), 'il le garde').toBe(true);
   });

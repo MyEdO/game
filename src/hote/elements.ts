@@ -6,7 +6,18 @@
  */
 import type { IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { IdDeMotif } from '../data/schemas/motifs';
-import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, formatMoney, gardeRobe, memoByRef, type Coeur } from '../noyau/index';
+import {
+  CADRE_DES_MOTIFS,
+  DESSINS_DES_MOTIFS,
+  formatMoney,
+  gardeRobe,
+  heureImperiale,
+  jourImperial,
+  memoByRef,
+  toDate,
+  type Catalogue,
+  type Coeur,
+} from '../noyau/index';
 import type {
   CoutDeLaValeur,
   DecorDuPlan,
@@ -20,6 +31,7 @@ import type {
   LieuDuPlan,
   PageDeCreation,
   PlanMisEnPage,
+  RouteDuPlan,
   SessionDuCompendium,
 } from '../noyau/index';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
@@ -48,6 +60,11 @@ export interface Ligne {
   prix?: { de: string; vers: string };
   /** Le libellé qui accompagne le prix, notamment la classe du billet. */
   libellePrix?: string;
+  /** Le round, le rang de l'actif dans l'ordre du tour (`null` : avant le premier tour, ou l'actif hors de vue) et le
+   *  nombre de tours de l'ordre, que le texte dit ensemble. Le kit les rend, Godot non (`ChampDuKit`). */
+  tour?: ChampDuKit<{ round: number; tour: number | null; tours: number }>;
+  /** ce qu'elle désigne, ouvert (`Bouton.page`). */
+  page?: Entite;
 }
 
 /** Les touches des emplacements rapides, rang par rang : des actions d'entrée de l'hôte. */
@@ -113,6 +130,8 @@ export interface Jet {
   dr: string | null;
   /** la réussite ou l'échec, Succès ou Échec Stupéfiant à son palier, ou ce que la table ou le dé lit. */
   verdict: string | null;
+  /** le Test tombé est critique (`DeDuTest.critique`) ; absent sinon. Le kit le rend, Godot non (`ChampDuKit`). */
+  critique?: ChampDuKit<true>;
   /** les modificateurs de la cible ou des DR, une puce par part. */
   modificateurs: Puce[];
   /** la composition de la cible (base, Difficulté et ses paliers, écrêtage) et ce que le dé deviendrait, une ligne par part. */
@@ -126,8 +145,23 @@ export interface Jet {
   apercu?: ChampDuKit<Apercu>;
 }
 
-/** Une entité de jeu et ce qui la décrit ; `page` : ce qu'elle désigne, ouvert (`Bouton.page`). */
-export interface Entite { type: 'entite'; id: string; ton: Ton; nom: string; elements: Element[]; page?: Entite }
+/** Une entité de jeu et ce qui la décrit ; `page` : ce qu'elle désigne, ouvert (`Bouton.page`). Le kit rend ses autres
+ *  champs, Godot non (`ChampDuKit`). */
+export interface Entite {
+  type: 'entite'; id: string; ton: Ton; nom: string; elements: Element[]; page?: Entite;
+  /** les armes qu'il tient, une puce par main ; absent : il n'en tient aucune. */
+  arme?: ChampDuKit<Puce[]>;
+  /** les réserves qu'il peut dépenser sur un Test (`Jet.reserves`). */
+  reserves?: ChampDuKit<Puce[]>;
+  /** ses États, une puce chacun ; absent : ils se lisent à ses éléments. */
+  etats?: ChampDuKit<Puce[]>;
+  /** le rechargement de l'arme que son tour recharge, son cumul sur son seuil ; absent : rien à recharger. */
+  charge?: ChampDuKit<Jauge>;
+  /** les contenances nommées d'une chose : ce qu'elle compte, avec son nom ; absent : elle n'en a pas. */
+  compteurs?: ChampDuKit<Puce[]>;
+  /** l'id de son dessin au registre des icônes (`src/data/schemas/icons`), absent sans dessin. */
+  icone?: ChampDuKit<string>;
+}
 
 /** Un verbe de la partie et ses arguments. */
 export interface Appel { type: string; args: unknown[] }
@@ -206,6 +240,13 @@ export interface Bouton {
   page?: Entite;
   /** l'entrée du catalogue qu'il nomme, montrée au survol, son refus au pied (`Puce.apercu`). */
   apercu?: ChampDuKit<Apercu>;
+  /** la place de la barre de l'actif où se dessine l'offre qu'il joue : l'un de ses trois onglets, ses outils, une
+   *  pastille posée sur le champ, un État de l'actif, la fin du tour ; à l'accueil, `outils` range l'entrée parmi les
+   *  outils. Le kit le rend, Godot non (`ChampDuKit`). */
+  place?: ChampDuKit<'action' | 'situation' | 'gestes' | 'outils' | 'champ' | 'etat' | 'fin'>;
+  /** l'id de ce où s'ancre l'offre qu'il joue : l'entité du champ de sa pastille (`place` `champ`), l'État de l'actif
+   *  (`place` `etat`). Le kit le rend, Godot non (`ChampDuKit`). */
+  sur?: ChampDuKit<string>;
 }
 
 /**
@@ -231,6 +272,10 @@ export interface Choix {
   icone?: string;
   /** ce qu'il règle, ouvert (`Bouton.page`). */
   page?: Entite;
+  /** l'entrée du catalogue qu'il règle, montrée au survol (`Puce.apercu`) ; absent : il n'en règle aucune. */
+  apercu?: ChampDuKit<Apercu>;
+  /** la place de la barre de l'actif où se dessine l'offre qu'il choisit (`Bouton.place`). */
+  place?: ChampDuKit<NonNullable<Bouton['place']>>;
 }
 
 /** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, si elle est la valeur courante, pourquoi elle
@@ -250,7 +295,11 @@ export type Saisie =
 
 /** Un formulaire : ses saisies dans l'ordre des arguments du verbe, puis son bouton ; `refus` : pourquoi il ne se joue
  *  pas. Un formulaire `principal` se distingue dans sa section sans prendre le `focus` clavier de la fenêtre. */
-export interface Formulaire { type: 'formulaire'; id: string; libelle: string; verbe: string; focus: boolean; principal?: boolean; refus: string | null; champs: Saisie[] }
+export interface Formulaire {
+  type: 'formulaire'; id: string; libelle: string; verbe: string; focus: boolean; principal?: boolean; refus: string | null; champs: Saisie[];
+  /** ce qu'il vise, ouvert (`Bouton.page`). */
+  page?: Entite;
+}
 
 /**
  * @contrat Vue
@@ -295,9 +344,12 @@ export interface PointDuPlan {
   /** L'id de l'emblème du lieu (`LieuDuPlan.embleme`, une entrée `embleme` de la garde-robe), en pastille au coin de sa
    *  marque ; absent : aucun. MyEdO/game#5638 */
   embleme?: string;
-  /** La teinte de la faction de son tenant (`teintesDesFactions`, `factionDuTenant`), un jeton `carte-*` du kit, sur
-   *  l'écu au coin de sa marque ; absente : le lieu n'est pas tenu. MyEdO/game#5985 */
+  /** La teinte de l'écu de sa marque (`teinteDeLEcu`), un jeton `carte-*` du kit, au coin de sa marque ; absente :
+   *  aucun écu. MyEdO/game#5985, MyEdO/game#7024 */
   tenant?: string;
+  /** La direction unitaire où sort le bout d'une route posé au bord du plan (`LieuDuPlan.sortie`), en flèche à la
+   *  place d'un symbole ; absente : un lieu. MyEdO/game#7024 */
+  sortie?: LieuDuPlan['sortie'];
 }
 
 /** Ce qu'un point du plan montre à un niveau de zoom : l'échelle de son symbole, en largeurs de `Plan.symbole`
@@ -316,8 +368,9 @@ export interface PionDuPlan {
   vers: { x: number; y: number } | null;
 }
 
-/** Un trait du plan, d'un point à l'autre (leurs ids), à son ton. */
-export interface TraitDuPlan { id: string; de: string; vers: string; ton: Ton }
+/** Un trait du plan, d'un point à l'autre (leurs ids), tracé par la ligne brisée `trace`, ses sommets de `de` à `vers`
+ *  en fractions du plan comme un point (`RouteDuPlan.trace`), à son ton. MyEdO/game#7300 */
+export interface TraitDuPlan { id: string; de: string; vers: string; trace: RouteDuPlan['trace']; ton: Ton }
 
 /** Un plan : des points nommés posés dans un cadre, et les traits qui les relient ; `unites`, ce que vaut le côté du
  *  cadre au pointeur qui joue sur lui, absent quand aucun n'y joue ; `symbole`, la largeur d'un symbole en fraction de
@@ -424,6 +477,13 @@ export const entite = (id: string, nom: string, elements: Element[], ton: Ton = 
 /** Une ligne. */
 export const ligne = (id: string, texte: string, ton: Ton = 'neutre', detail: string | null = null): Ligne => ({ type: 'ligne', id, ton, texte, detail, touche: null });
 
+/** L'instant de jeu `minutes` au lieu `lieu`, en entité `id` nommée de ce lieu : sa date impériale (`date`), son heure
+ *  (`heure`). */
+export function instantDeJeu(id: string, lieu: string, minutes: number, cat: Catalogue): Entite {
+  const d = toDate(minutes, cat);
+  return entite(id, lieu, [ligne('date', jourImperial(d)), ligne('heure', heureImperiale(d))]);
+}
+
 /** Une puce : son libellé, sa valeur, ce qu'elle tait. */
 export const puce = (id: string, libelle: string, valeur: string | null, detail: string | null = null, ton: Ton = 'neutre'): Puce => ({ type: 'puce', id, ton, libelle, valeur, detail, jeu: null });
 
@@ -431,8 +491,9 @@ export const puce = (id: string, libelle: string, valeur: string | null, detail:
 export const avecCout = (nom: string, cout: CoutDeLaValeur | null): string =>
   (cout === null ? nom : t('ecran.aCout', { nom, prix: 'px' in cout ? t('ecran.px', { px: cout.px }) : formatMoney(cout.prix) }));
 
-/** Une jauge de `courant` sur `max`. */
-export const jauge = (id: string, libelle: string, [courant, max]: readonly [number, number]): Jauge => ({ type: 'jauge', id, ton: 'neutre', libelle, courant, max, texte: t('ecran.jauge', { courant, max }) });
+/** Une jauge de `courant` sur `max`, dite `texte` (« courant / max » à défaut). */
+export const jauge = (id: string, libelle: string, [courant, max]: readonly [number, number], texte = t('ecran.jauge', { courant, max })): Jauge =>
+  ({ type: 'jauge', id, ton: 'neutre', libelle, courant, max, texte });
 
 /** Les arguments du geste `g`, l'argument `nom` valant `valeur` : chaque argument posé par la fenêtre, puis la valeur
  *  courante de chaque argument requis ; un argument optionnel sans valeur clôt la liste. */

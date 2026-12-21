@@ -254,7 +254,7 @@ type EntreeSansCharge<T extends string, C extends Record<string, z.ZodType>, O e
  *  discriminant de son espace (une entrée de liste). */
 type EntreeBrute<T extends string, F extends FamilleDocument, C extends Record<string, z.ZodType>, O extends OptionsDocument> = F extends 'entite'
   ? ChargeDiscriminee<EntreeSansCharge<T, C, O> & VariantesDuDocument<EntreeSansCharge<T, C, O>, C, O> & ChargeDuDocument<F, O>, EspaceDe<O>>
-  : EntreeSansCharge<T, C, O> & VariantesDuDocument<EntreeSansCharge<T, C, O>, C, O> & ChargeDuDocument<F, O>;
+  : EntreeSansCharge<T, C, O> & VariantesDuDocument<EntreeSansCharge<T, C, O> & ChargeDuDocument<F, O>, C, O> & ChargeDuDocument<F, O>;
 
 /** L'ENTRÉE d'un document au type : son entrée brute, et ce que son affinage garantit. */
 type EntreeDuDocument<T extends string, F extends FamilleDocument, C extends Record<string, z.ZodType>, O extends OptionsDocument> = EntreeBrute<T, F, C, O> &
@@ -323,7 +323,8 @@ export type DeclarationExposition =
  * signature positionnelle courte (`type, famille, champs, meta, declaration, options?`).
  */
 export interface OptionsDocument {
-  /** Champs qu'une variante réglée republie (`variantOf`, #563/#564) ; `'completes'` : chacun hors affichage neutre,
+  /** Champs qu'une variante réglée republie (`variantOf`, #563/#564), la charge d'un document à rangées comprise
+   *  (`entries`, `die`) ; `'completes'` : chacun hors affichage neutre,
    *  chaque champ du def déclaré par toute variante (#6165). */
   readonly variantes?: readonly string[] | 'completes';
   /** Schéma d'une VALEUR du record — exigé par la famille `record`, refusé partout ailleurs. */
@@ -725,13 +726,18 @@ export function document<T extends string, F extends FamilleDocument, C extends 
   const neutre = (k: string) => (CLES_NEUTRES_D_UNE_VARIANTE as readonly string[]).includes(k);
   const declarees = completes ? Object.keys(entree.shape).filter((k) => !neutre(k)) : [...(variantes ?? [])];
   const exigees = completes ? cles.filter((k) => !neutre(k)) : [];
+  // La CHARGE d'un document à rangées (`entries`, `die`) : posée ci-dessous sur le corps, et republiable par une variante
+  // nommée, quand le livre d'un autre cœur republie la table entière.
+  const chargeDeRangees: z.ZodRawShape = rangee
+    ? { ...(deDeTirage ? { die: deParDiscriminant ? deDeTirageSchema.optional() : deDeTirageSchema } : {}), entries: rangeesDeCharge(z.array(rangeeChargee!), espaceDesRangees) }
+    : {};
   for (const k of declarees) {
-    if (!(k in entree.shape)) {
+    if (!(k in entree.shape) && !(k in chargeDeRangees)) {
       throw new Error(`document('${type}') : « ${k} » est déclaré republiable par une variante, mais n'est pas un champ du document.`);
     }
   }
   const complet = declarees.length
-    ? marquerProduit(z.strictObject({ ...entree.shape, variants: z.array(variantOf(entree, declarees, exigees)).optional() }) as z.ZodObject<z.ZodRawShape>, 'document', 'variantes', champsDuDef)
+    ? marquerProduit(z.strictObject({ ...entree.shape, variants: z.array(variantOf(nommerChamps(z.strictObject({ ...entree.shape, ...chargeDeRangees }), { ...nomsEntree, ...tableTotale(rangee ? clesPosees : [], (k) => META_CHARGE[k]) }), declarees, exigees, completes ? ['maison'] : [])).optional() }) as z.ZodObject<z.ZodRawShape>, 'document', 'variantes', champsDuDef)
     : entree;
   // SCEAU : `.pipe` rend un `ZodPipe` — ni `.extend` ni `.shape` AU RUNTIME, `safeParse`/`z.infer` et le
   // refus `strict` intacts (sous zod, `.superRefine`/`.check`/`.refine`/`.brand` rendent,
@@ -746,11 +752,7 @@ export function document<T extends string, F extends FamilleDocument, C extends 
           entries: z.record(z.string().min(1), valeurRecord!),
         }) as z.ZodObject<z.ZodRawShape>, 'document', 'corps.record', champsDuDef)
       : rangee
-        ? marquerProduit(z.strictObject({
-            ...complet.shape,
-            ...(deDeTirage ? { die: deParDiscriminant ? deDeTirageSchema.optional() : deDeTirageSchema } : {}),
-            entries: rangeesDeCharge(z.array(rangeeChargee!), espaceDesRangees),
-          }) as z.ZodObject<z.ZodRawShape>, 'document', 'corps.rangees', champsDuDef)
+        ? marquerProduit(z.strictObject({ ...complet.shape, ...chargeDeRangees }) as z.ZodObject<z.ZodRawShape>, 'document', 'corps.rangees', champsDuDef)
         : complet;
   const noms = { ...nomsEntree, ...tableTotale(clesPosees, k => META_CHARGE[k]), ...(declarees.length ? { variants: { label: LIBELLES_ENVELOPPE.variants } } : {}) };
   // PROSE de la partielle : les verrous de `avecProse` ci-dessous, sans obligation (#2206). Une
@@ -773,9 +775,19 @@ export function document<T extends string, F extends FamilleDocument, C extends 
   const avecProvenance = !provenanceExclusive && exigeSource(type)
     ? corps.superRefine((v, ctx) => refuserSansProvenance(v, ctx, 'de l’entrée'))
     : corps;
+  // Variante COMPLÈTE : la variante seule ne voit pas la base, le refus d'un `maison` hérité vit donc à l'entrée. #7047
+  const avecMaison = completes
+    ? avecProvenance.superRefine((v, ctx) => {
+      const { maison, variants } = v as { maison?: unknown; variants?: readonly object[] };
+      if (maison === undefined) return;
+      (variants ?? []).forEach((variante, i) => {
+        if (!('maison' in variante)) ctx.addIssue({ code: 'custom', path: ['variants', i, 'maison'], message: 'variante complète d’une entrée à `maison` : déclare `maison` (sa valeur, ou `null` : absent de l’entrée effective)' });
+      });
+    })
+    : avecProvenance;
   // PROSE : les verrous du texte et de son adresse (`grammaire/prose.ts`, V1-V5), au même stade et
   // pour la même raison que le refine de provenance ci-dessus — PRÉ-sceau, sur l'entrée entière.
-  const avecProse = avecProvenance.check(
+  const avecProse = avecMaison.check(
     refineProse({ type, exigeProse: exiges.includes('desc'), porteurs: porteursDeProse }),
   ) as z.ZodObject<z.ZodRawShape>;
   // CHARGE par discriminant (`espace.chargeParDiscriminant`) : bornée au parse de l'entrée d'une liste,

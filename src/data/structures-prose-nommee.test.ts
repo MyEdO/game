@@ -21,7 +21,7 @@ describe('le scan suit les déclarations de prose du schéma de tout document, p
       parts: [{ kind: 'blocs', sec: 'le-proprietaire', secOcc: 2, b0: 0, b1: 0, sum: '38e48aee36c04e9f' }],
     };
     const journal = { type: 'journal', desc: 'Journal.' };
-    const objectif = { type: 'setObjective', id: 'objectif-sonde', desc: 'Objectif.' };
+    const objectif = { type: 'setObjective', id: 'objectif-sonde', titre: 'Objectif.', desc: 'Objectif.' };
     const faveur = { type: 'grantFavor', level: 'mineure', owedTo: 'Créancier', desc: 'Faveur.' };
     const narration = { op: 'narrative', text: 'Narration.' };
     const sansSuite = { kind: 'sequence', etapes: [] };

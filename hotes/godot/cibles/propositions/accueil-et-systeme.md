@@ -1,12 +1,13 @@
 # Propositions : accueil et système (2026-11-16, #3935)
 
 Compte rendu des huit écrans, sans cible écrite. Contenu lu au code, pas le design. Sources au dépôt : huit écrans de
-`sources/maquettes/`, chacun la liste de ses états au format de `sources/maquettes/maquette.ts`, dessinés par
-`sources/rendu.html` (`node sources/rendre.mjs <écran> <sortie.png> --format 16:9 [--etat <état>]`) : `accueil`,
+`sources/maquettes/`, sauf `nouvelle-partie`, propre au jeu de rôle (`projets/jeu-de-role/cibles/maquettes/`), chacun la liste de ses états au format de `sources/maquettes/maquette.ts`, dessinés par
+`sources/rendu.html` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png> --format 16:9 [--etat <état>]`) : `accueil`,
 `nouvelle-partie` (`pretires`, `roster`, `coop`), `sauvegardes` (`sauvegardes`, `combat`), `menu-de-la-partie`,
 `options` (`options`, `chance`, `verrou`), `chapitre` (`ouverture`, `fin`) et `fin-de-seance` ; `maquettes/systeme.ts`
 porte l'instant et la séance qu'ils partagent. Les décors (la crête au couchant, la salle commune, l'auberge-relais,
-Altdorf au matin, le jeu assombri) et les feuilles de la famille vivent dans `sources/accueil-et-systeme/`.
+Altdorf au matin, le jeu assombri) et les feuilles de la famille vivent dans `sources/accueil-et-systeme/` ; le grand
+titre libre et la colonne des entrées sont des pièces du kit (`hotes/kit/ouverture.ts`, `ouverture.css`).
 Premières maquettes : chaque « À valider » attend l'utilisateur.
 - À valider (#4585) : le grand titre libre a une taille (80) et une grille pour l'accueil, le menu de la partie et le
   chapitre (sur-titre, nom, filet, suite ; au chapitre la toile et le corps), monté de 20 ; la fin de chapitre porte le
@@ -20,8 +21,11 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 ## accueil
 - La compagnie de dos sur une crête, Altdorf au couchant, la comète à deux queues ; titre gothique doré ; trois
   entrées de jeu en plaques ; les outils en pastilles libellées en bas à droite.
-- Entrées : Continuer (l'entrée `reprendre`), Jouer, Jouer en ligne, Combat, Atelier, Éditeur, Compendium (`src/hote/accueil.ts:22-30`),
-  Options (`:39`) ; titre `fr.ts:1234`.
+- Entrées : Continuer (l'entrée `reprendre`), Jouer, Jouer en ligne, Combat, Atelier, Éditeur, Compendium (`src/hote/accueil.ts:37-45`),
+  Options (`:83`) ; titre `fr.ts:1234`.
+- Au kit (`GABARITS.accueil`, `hotes/kit/ouverture.ts`) : le titre et « Continuer » sur la sauvegarde la plus récente
+  viennent des zones `accueil.titre` et `accueil.reprise` (`zonesDeLEcranTitre`, `src/hote/accueil.ts:64`), les outils
+  de la `place` `outils` des entrées.
 - « Continuer » charge la dernière sauvegarde, dite sous la plaque ; « Reprendre » reste la fin d'un arrêt de jeu.
 - À valider : sur-titre et sous-titre ajoutés ; « Continuer » en premier et armé (le code liste « Jouer » d'abord) ;
   l'entrée `reprendre` ouvre aujourd'hui le panneau des sauvegardes (`src/hote/elements.ts:93-95`) : l'hôte doit
@@ -52,6 +56,10 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   gothique, date impériale, heure réelle : `src/noyau/persistance/save.ts:26-34`) ; avis de retrait scellé.
 - Entrées : emplacements (`src/hote/sauvegardes.ts:32-34`, `:139`), Charger si plein (`:146`), Sauvegarder sur les
   manuels (`:147`), avis de retrait (`:153`).
+- Monté par le gabarit `sauvegardes` du kit (`hotes/kit/sauvegardes.ts`) sur les zones `sauvegardes.*` de l'hôte
+  (`zonesDesSauvegardes`, `src/hote/sauvegardes.ts`) : chaque emplacement plein porte sa sauvegarde en `page` ; le
+  cartouche lit l'instant de la partie ouverte à la `page` du menu de la partie (`partie.menu`, `src/hote/groupe.ts`) ;
+  la page web des jeux de gestion le monte de même (`hotes/pions/pageDeGestion.ts`) (#7160).
 - État `combat` : chaque « Sauvegarder » fermé, « Impossible de sauvegarder en plein combat. »
   au survol (`MESSAGE_DU_REFUS`, `src/hote/sauvegardes.ts`) ; chez l'invité, « Seul l’hôte de la partie sauvegarde. ».
 - À valider : état sans partie non dessiné.
@@ -59,10 +67,17 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 ## menu-de-la-partie
 - Le jeu flouté et assombri ; la colonne de l'accueil : Sauvegardes, Options, Jouer en ligne, Quitter la partie
   (`src/hote/groupe.ts:72-75`). Aucune plaque de fin de séance : le scénario l'ouvre (#5295).
+- Monté par le gabarit `menu` du kit (`hotes/kit/ouverture.ts`) : le nom du menu et l'instant de la partie (`partie.menu`),
+  ses gestes à leur dessin (`partie.gestes`, `zonesDeLaPartie`, `src/hote/groupe.ts`), le sur-titre et l'heure de la
+  dernière sauvegarde automatique (`partie.pause`, `zonesDeLaPause`, `src/hote/sauvegardes.ts`, zone du kit que Godot ne
+  lit pas) ; « Reprendre » et le rond du coin sont le geste local de la page qui referme le menu (#7160).
 - À valider : geste « Reprendre » absent du jeu ; sur-titre « Partie en pause » ; colonne à gauche plutôt qu'au
   centre.
 
 ## options
+- Le gabarit `options` du kit (`hotes/kit/options.ts`, dessiné par `hotes/kit/options.css`) monte l'écran sur les zones
+  des réglages de l'hôte (`zonesDesReglages` et `zonesDeLaPageDesReglages`, `src/hote/reglages.ts`) ; la page web le
+  monte par le même gabarit.
 - Préférences sur un volet de bois toujours visible (son, volumes, cadence de combat, dés fixés :
   `src/noyau/preferences.ts:36-83`) ; règles maison dans un registre relié, quinze signets (un domaine chacun, avec
   son compte), douze règles par feuillet ; l'aide se déplie sur la règle pointée ; une règle modifiée passe au rouge
@@ -83,7 +98,7 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 ## ouverture-de-chapitre
 - État `ouverture` de l'écran `chapitre`.
 - Carton plein écran : l'auberge-relais, les deux lunes, la diligence ; sur-titre, titre, tome, chapitre sur toile
-  rouge, texte du chapitre (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json:3755-3775`) ; la compagnie au bandeau ;
+  rouge, texte du chapitre (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json:4360-4372`) ; la compagnie au bandeau ;
   « Commencer ».
 - À valider : la compagnie affichée (le bloc d'ouverture ne la porte pas) ; la page source non mentionnée ; texte posé
   sur l'image plutôt que sur parchemin.
@@ -112,7 +127,7 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 
 ## fin-de-chapitre
 - État `fin` de l'écran `chapitre`, pendant de l'ouverture : Altdorf au petit matin, le titre de clôture sur toile rouge et son sous-titre
-  (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json:3775-3789`), « Ce que la route retiendra » (les objectifs soldés et les
+  (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json:4385-4387`), « Ce que la route retiendra » (les objectifs soldés et les
   PX du chapitre), « Lieux révélés », « Tombés en chemin » (`src/noyau/chapitreRecap.ts:34-68`, `chap.*`) ; dessous, la
   fin de séance que le récap ouvre : une colonne par héros et celle du groupe, les mêmes cases que `fin-de-seance` ;
   « Clore le chapitre » et « Plus tard ».

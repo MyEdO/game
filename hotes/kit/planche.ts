@@ -8,7 +8,7 @@
  * construit, le site des pages la publie sous `kit/` (#5971).
  */
 import { accesDuJoueur, filtrerLesDomaines, registreDesDomaines, type Registre } from './domaines';
-import { carteDeLaCote, panoramaDeLaColonie } from './cote';
+import { panoramaDeLaColonie } from './cote';
 import { planDeVille } from './ville';
 import {
   actionDeCoin,
@@ -53,15 +53,18 @@ import {
 import { MARQUES, poserLesMarques, type MarqueAPeindre, type NomDeMarque } from './etats';
 import { lecteurDeSons, varianteDuSon, type Son } from './sons';
 import { BUSTES } from './bustes';
+import { bandeauDuGroupe } from './bandeau';
 import { bourse, carte, carteIllustree, cartouche, choixDesRegles, rang, rangeeDeBourses } from './figures';
 import { filet, ligneDeListe, mention, puce, separateur } from './listes';
 import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './marques';
 import { colonne, defile, issue, prose } from './pages';
 import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments } from './saisies';
 import { installerLesSurvols } from './survols';
+import { cliquerAuClavier, flecheDeSortie, pointeDeFleche } from './elements';
 import { dialogue } from './dialogues';
 import { ecran, fenetreAuRole, fenetreDuBas, fondDeCarton, issueAuxPlaces, rondDeFin } from './ecran';
 import { encadreImprime } from './encadreImprime';
+import { entrees, titreLibre } from './ouverture';
 import { fiche, figure } from './fiche';
 import * as jet from './jet';
 import { etiquette, glose, ligne, nom, rubrique, sousTitre, titre } from './textes';
@@ -110,23 +113,23 @@ const cote = () => {
     { id: 'moulin', nom: 'Ferme', sorte: 'Ferme', icone: 'marchand/grain' as const, entreprise: false, faits: [] },
     { id: 'tour', nom: 'Fortification', sorte: 'Fortification', icone: 'scenario/siege' as const, vacant: true, entreprise: false, faits: [] },
   ] };
-  const plan = {
-    lieux: [
-      { id: camp.id, nom: camp.nom, ici: true, x: .6, y: .52 },
-      { id: 'site', nom: 'Pyramides des Lianes', ici: false, x: .32, y: .25 },
-      { id: 'escale', nom: 'Santa Magritta', ici: false, x: .68, y: .76 },
-    ],
-    routes: ['site', 'escale'].map((vers) => ({ route: vers, de: camp.id, vers, depuisIci: true })),
-  };
-  return feuille('Côte et colonie', 'bois',
-    suite(piece('panoramaDeLaColonie(colonie)', large(556, panoramaDeLaColonie(colonie))),
-      piece('carteDeLaCote(plan, domaines, selection)', large(556, carteDeLaCote(plan, [camp, { ...camp, id: 'escale', ici: false, colonie: false, port: true }], 'site')))));
+  return feuille('Colonie', 'bois', suite(piece('panoramaDeLaColonie(colonie)', large(556, panoramaDeLaColonie(colonie)))));
 };
 
 const registre = () => feuille('Registre des domaines', 'parchemin',
   suite(piece('registreDesDomaines(registre, choix, filtre)', large(430,
     `<div data-comptoir>${registreDesDomaines(comptoir)}</div>`)),
   piece('accesDuJoueur(lieu)', `<div data-primitive="accesDuJoueur">${accesDuJoueur(comptoir.domaines[0])}</div>`)));
+
+/** Un plan carré de la planche, bordé, son trait et son fond à la teinte du texte. */
+const planCarre = (corps: string) =>
+  `<svg width="120" height="120" viewBox="0 0 120 120" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="currentColor"><rect x="1" y="1" width="118" height="118" fill="none" stroke-width="1"/>${corps}</svg>`;
+/** La sortie de chaque sens à son bord, la pointe seule, et une sortie en bouton qui se choisit au clavier
+ *  (`cliquerAuClavier`, que `monterLaPlanche` branche). */
+const sorties = () => suite(
+  piece('flecheDeSortie(x, y, sens, l), à chaque bord', `<div data-primitive="flecheDeSortie">${planCarre(([[119, 60, 1, 0], [60, 119, 0, 1], [1, 60, -1, 0], [60, 1, 0, -1]] as const).map(([x, y, dx, dy]) => flecheDeSortie(x, y, { dx, dy }, 40)).join(''))}</div>`),
+  piece('pointeDeFleche(x, y, ux, uy, f)', `<div data-primitive="pointeDeFleche">${planCarre(`<path d="${pointeDeFleche(90, 60, 1, 0, 14)}"/>`)}</div>`),
+  piece('cliquerAuClavier(racine) · role="button"', `<div data-primitive="cliquerAuClavier">${planCarre(`<g role="button" tabindex="0" aria-label="Vers Skeggi">${flecheDeSortie(119, 60, { dx: 1, dy: 0 }, 40)}</g>`)}</div>`));
 
 const boutons = (D: Dessins) => feuille('Boutons', 'bois',
   suite(...TAILLES.map((t) => piece(`rond(arme, …, '${t}')`, rond(D.arme, 'Attaquer', '', t))),
@@ -139,6 +142,7 @@ const boutons = (D: Dessins) => feuille('Boutons', 'bois',
   suite(...(['grand', 'moyen', 'petit'] as const).map((t) => piece(`medaillon(carte, { taille: '${t}' })`, medaillon(D.carte, { taille: t }))),
     piece('{ vise }', medaillon(D.carte, { taille: 'grand', vise: true })), piece('{ ferme }', medaillon(D.carte, { taille: 'grand', ferme: true })), piece('{ inerte }', medaillon(D.carte, { taille: 'grand', inerte: true }))),
   suite(piece('planDeVille()', scene(286, planDeVille(), 422))),
+  sorties(),
   suite(piece('croix(fermer, attrs) · coins(ronds) · retour(…) · ouvrir(…)', scene(300, croix(D.fermer, 'data-a="fermer"')
     + coins(rond(D.journal, 'Journal', 'data-a="journal"') + rond(D.reglages, 'Réglages', 'data-a="reglages"'))
     + retour('Quitter la planche', D.revenir, 'data-a="retour"') + `<div style="position:absolute;top:84px;right:0;left:0">${ouvrir('La carte', D.carte, 'data-a="carte"')}</div>`, 1180))));
@@ -184,6 +188,10 @@ const portraits = (D: Dessins) => feuille('Portraits et figures', 'bois',
   suite(piece("'heros', { taille: 'grand' }", portrait(BUSTES.mira, 'heros', { taille: 'grand' })), piece('{ choisi }', portrait(BUSTES.mira, 'heros', { taille: 'grand', choisi: true })), piece("'pnj'", portrait(BUSTES.hote, 'pnj', { taille: 'grand' })),
     piece("'pnj', { choisi }", portrait(BUSTES.hote, 'pnj', { taille: 'grand', choisi: true })), piece("'ennemi'", portrait(BUSTES.orc, 'ennemi', { taille: 'grand' })), piece("'ennemi', { choisi }", portrait(BUSTES.orc, 'ennemi', { taille: 'grand', choisi: true })),
     piece("'esquisse'", portrait(BUSTES.esquisse, 'esquisse', { taille: 'grand' })), piece("portrait(picto(ajouter), 'libre')", portrait(picto(D.ajouter, 26), 'libre', { taille: 'grand' }))),
+  suite(piece('bandeauDuGroupe(cases, { ruban })', scene(152, `<div style="position:relative;left:-160px;top:-560px">${bandeauDuGroupe([
+    { portrait: portrait(BUSTES.bjorn, 'heros', { taille: 'grand', choisi: true }), nom: 'Bjorn', sous: 'Chasseur', choisi: true, blessures: { texte: '16 / 16', part: 1 } },
+    { portrait: portrait(BUSTES.mira, 'heros', { taille: 'grand' }), nom: 'Mira', sous: 'Éclaireuse', blessures: { texte: '6 / 11', part: 6 / 11 } },
+  ], { ruban: 'Le groupe' })}</div>`, 960))),
   suite(piece('rang({ portrait, nom, sous })', large(220, rang({ portrait: portrait(BUSTES.mira, 'heros', { taille: 'moyen' }), nom: 'Mira', sous: 'Éclaireuse' }))),
     piece("{ gothique: 'moyen', ennemi }", large(220, rang({ portrait: portrait(BUSTES.orc, 'ennemi', { taille: 'grand' }), nom: 'Orc', gothique: 'moyen', ennemi: true, sous: 'Cible' }))),
     piece("{ gothique: 'petit', corps, classe: 'hors' }", large(220, rang({ portrait: portrait(BUSTES.bjorn, 'heros', { taille: 'petit' }), nom: 'Thurrikz Faziksdottir', gothique: 'petit', classe: 'hors', corps: mesure('Blessures', '0 / 13', 0) })))),
@@ -272,6 +280,11 @@ const ecrans = (D: Dessins) => feuille('Écrans', 'bois',
     cadres: issueAuxPlaces('Victoire', { suite: '20 PX pour chaque membre' })
       + fenetreDuBas('Butin', { 'pleine-gauche': ligneDeListe({ marque: puce(), nom: 'Berta' }), 'pleine-centre': ligneDeListe({ marque: puce(), nom: 'Orc ×1' }) }, [plaque('Dépecer', '', { taille: 'geste' })])
       + rondDeFin(D.suivant, 'Reprendre'),
+  })}</div></div>`, 640),
+  piece("ecran({ classe: 'sur-le-jeu', cadres: titreLibre(…) + entrees(…) })", `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
+    nom: 'Menu de la partie', classe: 'sur-le-jeu',
+    cadres: titreLibre({ sur: 'Partie en pause', nom: 'Menu de la partie', filet: true })
+      + entrees({ principale: plaque('Reprendre', '', { armee: true, icone: D.suivant, taille: 'appel' }), reprise: 'Steinbruck', autres: plaque('Sauvegardes', '', { icone: D.journal, taille: 'appel' }) }),
   })}</div></div>`, 640)),
   suite(piece('ecran({ nom, cadres: compendium({ barre, liste, fiche, index }) })', `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
     nom: 'Compendium',
@@ -311,7 +324,7 @@ const jets = (D: Dessins) => {
       ...jet.verdict({ sous: 'Corps à corps', mot: 'Réussite', sens: 'reussite', consequences: jet.consequences(touches), dr: 'DR net +5', phrase: 'Bjorn touche Kurt.' }),
     }, [plaque('Appliquer', '', { taille: 'geste', armee: true })])), 640),
     piece("…reglage({ figure: silhouette(86, …), lignes: [options(…), bascule(…)] }) · camp({ cote: 'droite', rangee: silhouette(50, …) }) · testeurs(…)", reduite('Avant le dé', fenetreDuBas('Jet d’attaque', {
-      gauche: jet.campDuTesteur({ portrait: heros, nom: 'Bjorn', ligne: 'Corps à corps', seuil: '≤ 45', reglage: reglage(D) }),
+      gauche: jet.campDuTesteur({ portrait: heros, nom: 'Bjorn', ligne: 'Corps à corps', seuil: '≤ 45', reglages: [reglage(D), reglage(D)] }),
       droite: jet.camp({ cote: 'droite', classe: 'touche', portrait: heros, nom: 'Kurt', ligne: 'Touché', rangee: `<div class="des">${jet.silhouette(50, { brasG: 'touchee' })}</div>` }),
       ...jet.reglage({ sous: 'Épée', mot: 'Test opposé', figure: jet.silhouette(86, { tete: 'choisie' }),
         lignes: [jet.options([plaque('Prudente', '', { taille: 'petite', armee: true }), plaque('Normale', '', { taille: 'petite' })]), jet.bascule('Charge', true)], phrase: 'Bjorn vise la tête.' }),
@@ -445,12 +458,13 @@ export function jouerLesEffets(racine: HTMLElement): void {
 }
 
 /** Monte la planche dans `racine`, aux dessins du catalogue d'icônes que `icone` donne par id : ses textures, ses effets
- *  rejoués, ses listes à choisir, ses survols et ses sons au clic. */
+ *  rejoués, ses listes à choisir, ses boutons au clavier, ses survols et ses sons au clic. */
 export function monterLaPlanche(racine: HTMLElement, icone: (id: string) => DessinDIcone): void {
   poserLesTextures();
   racine.innerHTML = planche(icone);
   jouerLesEffets(racine);
   installerLesListesAChoisir();
+  cliquerAuClavier(racine);
   installerLesSurvols((texte) => { const p = document.createElement('p'); p.textContent = texte; return [p]; });
   const panneau = racine.querySelector<HTMLElement>('[data-comptoir]')!;
   let filtre = '';

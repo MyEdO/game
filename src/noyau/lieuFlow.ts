@@ -16,6 +16,7 @@ import {
   avecLaPosition,
   compagnieDeLOp,
   compagnieParId,
+  compagnieQuiTientLeNoeud,
   compagnieTenante,
   porteurDuFlow,
   positionDuGroupe,
@@ -24,6 +25,8 @@ import {
   refusEnRoute,
 } from './compagnies';
 import type { IdDeCompagnie } from './designations';
+import type { RaisonDuRefus } from '../engine/journal';
+import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import {
   lieuDuGroupe,
@@ -41,6 +44,7 @@ import {
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { conditionCtxDe, porteursDeLaCotisation } from './bourseFlow';
 import { enFonction } from '../engine/croissances';
+import { tenantDe } from '../engine/factions';
 import { refuserGeste } from './refusVisible';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { fenetreDuJeu } from './combatAuto';
@@ -66,7 +70,7 @@ import {
   etapeDeConclusion,
   etapeDeMarchandage,
   issueDuNegoce,
-  ligneDuPrixTelQuel,
+  entreesDuPrixTelQuel,
   oppositionDuMarchand,
   porteurDuChoix,
   refusDuNegoce,
@@ -84,6 +88,8 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { humanizeRefus, refusDit } from './codex/humanize';
 import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
 import { idDEtablissementSchema, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import type { OpDeDeplacement } from '../engine/ops';
@@ -103,7 +109,7 @@ type EtatDuDeplacement = Pick<Jeu, 'travelPlan' | 'worldMap' | 'compagnies' | 'c
 
 /** Le refus pur de l'op `o` sur l'état `s` : une compagnie que la partie n'a pas, la compagnie du groupe en route (son
  *  trajet, `travelPlan`), ou un nœud absent de la carte de l'état ; `null` : elle se joue. */
-export function refusDuDeplacement(o: OpDeDeplacement, s: Omit<EtatDuDeplacement, 'lieuOuvert' | 'enSceneDepuis'>): string | null {
+export function refusDuDeplacement(o: OpDeDeplacement, s: Omit<EtatDuDeplacement, 'lieuOuvert' | 'enSceneDepuis'>): RaisonDuRefus | null {
   const compagnie = compagnieDeLOp(o, s);
   return refusDeLaCompagnieDeLOp(s, compagnie)
     ?? (compagnie === s.compagnieDuGroupe ? refusEnRoute(s) : null)
@@ -127,6 +133,7 @@ function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu,
 
 /** Joue l'op `o` sur l'état de la partie. */
 export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
+  if (refusDuDeplacement(o, get()) === null) quitterLeTravail(get, set, compagnieDeLOp(o, get()));
   set(apresLeDeplacement(o, get()));
   return [];
 }
@@ -139,19 +146,26 @@ export function servicesDuLieu(s: EtatDuLieuDuGroupe & Partial<Pick<Jeu, 'entrep
 }
 
 /** La raison de la fermeture du service `svc` du lieu à la compagnie `compagnie`, par défaut celle du groupe : établissement
- *  vacant (`enFonction`), puis son accès réservé (`refusDAcces`), sous la `conditionCtxDe` de la compagnie ; `null` : il
- *  lui est ouvert. MyEdO/game#5214 ; Lustria 86 l.30 */
-export function refusDuService(s: Jeu, svc: ResolvedPlaceService, compagnie?: IdDeCompagnie): string | null {
+ *  vacant (`enFonction`), échoppe (`merchantArchetype`) tenue par une faction (`tenantDe`) sans compagnie qui la tienne
+ *  au lieu (`compagnieQuiTientLeNoeud`), puis son accès réservé (`refusDAcces`), sous la `conditionCtxDe` de la
+ *  compagnie ; `null` : il lui est ouvert. MyEdO/game#5214 ; Lustria 86 l.30 ; MyEdO/game#7129 */
+export function refusDuService(s: Jeu, svc: ResolvedPlaceService, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
   const ctx = conditionCtxDe(s, compagnie);
   const ici = lieuDuGroupe(s, compagnie);
   const etablissement = ici?.services?.find((e) => e.id === svc.id);
-  if (ici && etablissement && ctx.monde && !enFonction(ici, etablissement, ctx.monde)) return t('lieu.serviceVacant', { service: svc.label });
-  return svc.acces ? refusDAcces(svc.acces, ctx) : null;
+  if (ici && etablissement && ctx.monde && !enFonction(ici, etablissement, ctx.monde)) return { motif: 'etablissementVacant', qui: dataLabel(svc.label) };
+  const noeud = ici && etablissement && { lieu: ici.id, etablissement: etablissement.id };
+  const tenant = noeud ? tenantDe(s, noeud) : null;
+  if (noeud && svc.merchantArchetype !== undefined && tenant !== null && 'faction' in tenant && compagnieQuiTientLeNoeud(s, noeud) === undefined) {
+    return { motif: 'echoppeFermee', qui: dataLabel(svc.label) };
+  }
+  const acces = svc.acces ? refusDAcces(svc.acces, ctx) : null;
+  return acces === null ? null : { motif: 'accesReserve', texte: dataLabel(acces) };
 }
 
 /** La raison de la fermeture du service `id` du lieu (`refusDuService`), ou `null`. Un id qu'aucun service du lieu ne
  *  porte est laissé au geste, qui le refuse à sa façon. PUR. */
-export function refusDuServiceFerme(s: Jeu, id: string | undefined): string | null {
+export function refusDuServiceFerme(s: Jeu, id: string | undefined): RaisonDuRefus | null {
   const svc = servicesDuLieu(s).find((x) => x.id === id);
   return svc ? refusDuService(s, svc) : null;
 }
@@ -196,9 +210,9 @@ export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): strin
   const siege = siegeDeLaCompagnie(s, compagnie);
   return refusHorsDeLEcran(s)
     ?? (s.tientUneReserve ? null : t('pf.sansReserve'))
-    ?? refusDeLaTenue(compagnieTenante(s, compagnie))
+    ?? refusDit(refusDeLaTenue(compagnieTenante(s, compagnie)))
     ?? (siege === worldSeat(s) ? null : t('pf.compagnieDUnSiege', { nom: c?.label ?? compagnie, siege: nomDuSiege(s.net, siege) }))
-    ?? refusDEntretienDu(s)
+    ?? refusDit(refusDEntretienDu(s))
     ?? (c?.position ? null : t('pf.compagnieHorsDesLieux', { nom: c?.label ?? compagnie }));
 }
 
@@ -278,25 +292,30 @@ export function contratsOuverts(s: Jeu, lieu: IdDeLieu, compagnie?: IdDeCompagni
     .map((offre) => ({ lieu, etablissement, offre })));
 }
 
+/** L'offre `offre` est-elle tenue : un objectif que pose son Flow (`objectifsDeLOffre`) est dans la pile, à tout porteur
+ *  pour l'offre `exclusif`, sinon au porteur de la prise par `preneur` (`porteurDuFlow`), par défaut le groupe. PUR.
+ *  MyEdO/game#7017 ; MyEdO/game#7025 */
+export function offreTenue(s: Jeu, offre: OffreDEtablissement, preneur?: Combatant): boolean {
+  const ids = objectifsDeLOffre(offre);
+  const porteur = porteurDuFlow(s, preneur?.id);
+  return s.objectives.some((o) => ids.has(o.id) && (offre.exclusif || memeCleDObjectif(o, { id: o.id, ...(porteur ? { porteur } : {}) })));
+}
+
 /** Pourquoi l'offre `offreId` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie` (par défaut
  *  celle du groupe) ne se prend pas, quelle que soit la fenêtre, à la variation `pct` de son Marchandage
  *  (`offreAuNegoce`), dans l'ordre : l'établissement absent du lieu (`servicesDuLieu`) ou fermé (`refusDuService`),
- *  l'offre absente de ses offres ou tenue : un objectif que pose son Flow dans la pile, à tout porteur pour l'offre
- *  `exclusif`, sinon au porteur de la prise (`porteurDuFlow` de son premier membre vivant, le référent de
+ *  l'offre absente de ses offres ou tenue (`offreTenue`, prise par son premier membre vivant, le référent de
  *  `conclureLaPrise`), puis le refus de l'offre (`refusDeLOffre`) ; `null` : elle se prend. MyEdO/game#7017. Le refus de
  *  l'offre que le verbe (`refusDePrendreLOffre`), les achats d'interlude, la délégation et la conclusion de son
  *  Marchandage lisent, chacun sous sa fenêtre. PUR. #5477 */
 export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie, pct = 0): string | null {
   const svc = servicesDuLieu(s, compagnie).find((x) => x.id === etablissement);
-  if (!svc) return t('lieu.serviceInconnu', { service: etablissement });
-  const ferme = refusDuService(s, svc, compagnie);
+  if (!svc) return humanizeRefus({ motif: 'etablissementInconnu', id: etablissement });
+  const ferme = refusDit(refusDuService(s, svc, compagnie));
   if (ferme) return ferme;
   const offre = svc.offres.find((o) => o.id === offreId);
-  const ids: ReadonlySet<string> = offre ? objectifsDeLOffre(offre) : new Set();
   const preneur = compagnie === undefined ? undefined : porteursDeLaCotisation(s, { compagnie }).find((h) => !h.dead);
-  const porteur = porteurDuFlow(s, preneur?.id);
-  const tenue = s.objectives.some((o) => ids.has(o.id) && (offre?.exclusif || memeCleDObjectif(o, { id: o.id, ...(porteur ? { porteur } : {}) })));
-  if (!offre || tenue) return t('jouerAction.refus.offreAbsente', { action: offreId });
+  if (!offre || offreTenue(s, offre, preneur)) return t('jouerAction.refus.offreAbsente', { action: offreId });
   const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, svc.id, compagnie), pct);
   return refusDeLOffre(s, prise.offre, prise.flow, preneur);
 }
@@ -319,7 +338,7 @@ export function refusDePrendreLOffre(s: Jeu, etablissement: string, offreId: str
   const achatDInterlude = estUnAchatDInterlude(s, etablissement, offreId);
   if (fenetre && fenetre.cle !== 'ecranDuLieu' && !achatDInterlude) return t('jouerAction.refus.mainTenue');
   if (s.battle || s.mode !== 'exploration') return t('jouerAction.refus.enCombat');
-  return (achatDInterlude ? refusDeDecisionDeGroupe(s) : null) ?? refusDeLOffreDuService(s, etablissement, offreId, compagnie);
+  return (achatDInterlude ? refusDit(refusDeDecisionDeGroupe(s)) : null) ?? refusDeLOffreDuService(s, etablissement, offreId, compagnie);
 }
 
 /** L'identité de la prise d'une offre d'établissement, que l'étape de son Marchandage porte et que sa conclusion
@@ -344,9 +363,6 @@ const OFFRE_VENTE_CHOIX = 'offre-vente-choix';
 const OFFRE_VENTE_MARCHANDAGE = 'offre-vente-marchandage';
 /** Le genre de l'étape de Marchandage d'une offre, par sens. */
 const GENRE_DU_MARCHANDAGE = { achat: OFFRE_ACHAT_MARCHANDAGE, vente: OFFRE_VENTE_MARCHANDAGE } as const satisfies Record<SensDuPrix, string>;
-/** La ligne du prix écrit pris sans marchander, et sans marchandeur, par sens. */
-const SANS_MARCHANDER = { achat: 'cargo.sansMarchanderPrixPlein', vente: 'cargo.sansMarchanderPrixDOffre' } as const satisfies Record<SensDuPrix, string>;
-const SANS_MARCHANDEUR = { achat: 'cargo.sansMarchandeurPrixPlein', vente: 'port.noBargainerSell' } as const satisfies Record<SensDuPrix, string>;
 
 /** L'identité de la prise que porte le `meta` d'une étape de choix ou de Marchandage. */
 const identiteDuMeta = (meta: CascadeStepMeta | undefined): IdentiteDeLaPrise => ({
@@ -372,23 +388,23 @@ const prixDeLaPrise = (prise: Pick<PriseDOffre, 'offre' | 'flow'>): PrixAu => (p
 const issueDeLOffre = (s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, sens: SensDuPrix) => issueDuNegoce(s, step, sens, !!step.meta?.merchantNegotiator, catalogueDu(s));
 
 /** L'issue du prix écrit que le marchandeur de l'étape de choix `step` prend sans marchander, dans le sens `sens`. */
-const sansMarchanderAuChoix = (s: Jeu, step: CascadeStep, sens: SensDuPrix) => sansMarchander(porteurDuChoix(s, step), t(SANS_MARCHANDER[sens]));
+const sansMarchanderAuChoix = (s: Jeu, step: CascadeStep) => sansMarchander(porteurDuChoix(s, step));
 
 /** Le dénouement d'une prise : refusé, avec le motif que dit `refuserGeste` ; sinon la prise et son prix. */
 type DecisionDeLaPrise = { applique: Applique } & ({ refus: true; motif: string } | { refus: false; prise: PriseDOffre; prix: Money });
 
 /** Le dénouement de la prise `id` dans le sens `sens` à l'issue `issue` de son Marchandage, lu sur l'état `s` : la prise
  *  résolue de nouveau (`priseDuService`) et son refus rejugé à la variation de l'issue (`refusDeLOffreDuService`), son
- *  prix, la ligne du prix tel quel et le fait de prix (`entreesDuNegoce`). SOURCE UNIQUE du choix, de l'annonce de
+ *  prix, le refus du prix tel quel faute de marchandeur et le fait de prix (`entreesDuNegoce`). SOURCE UNIQUE du choix, de l'annonce de
  *  l'étape de Marchandage, de leurs appliers et du chemin sans marchandeur. PUR. Lustria 86 l.40 ; LDB 59 l.43 */
 function decisionDeLaPrise(
   s: Jeu & Partial<CatalogueDeLaPartie>, id: IdentiteDeLaPrise, sens: SensDuPrix, issue: IssueDuNegoce,
 ): DecisionDeLaPrise {
   const motif = refusDeLOffreDuService(s, id.etablissement, id.offre, id.compagnie, issue.pct);
-  if (motif) return { ...refusDuNegoce(ligneDuPrixTelQuel(issue)), motif };
+  if (motif) return { ...refusDuNegoce(entreesDuPrixTelQuel(issue)), motif };
   const prise = priseDuService(s, id);
   const prixAu = prixDeLaPrise(prise);
-  return { refus: false, prise, prix: prixAu(issue.pct), applique: [...ligneDuPrixTelQuel(issue), ...entreesDuNegoce(issue, sens, prixAu)] };
+  return { refus: false, prise, prix: prixAu(issue.pct), applique: [...entreesDuPrixTelQuel(issue), ...entreesDuNegoce(issue, sens, prixAu)] };
 }
 
 /** Conclut la prise `id` que `decisionDeLaPrise` laisse passer à l'issue `issue`, à sa variation (`conclureLaPrise`) ;
@@ -410,7 +426,7 @@ function marchandageDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, sens: SensDu
   const cat = catalogueDu(s);
   const genre = GENRE_DU_MARCHANDAGE[sens];
   const id = identiteDuMeta(meta);
-  const issue = sansMarchander(porteur, t(SANS_MARCHANDER[sens]));
+  const issue = sansMarchander(porteur);
   const decision = decisionDeLaPrise(s, id, sens, issue);
   const annulable = sens === 'achat' ? {} : { remplacement: [etapeDeConclusion(s, OFFRE_VENTE_CHOIX, { ...id }, issue, garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit'))] };
   return etapeDeMarchandage(s, marchandeursDe(s, id), genre, priseDuService(s, id).libelle, combatStakeRef(genre, undefined, cat), meta, annulable, cat);
@@ -437,12 +453,12 @@ function prendreLOffreDuService(get: Get, set: Set, id: IdentiteDeLaPrise): void
   // Tiré même sans marchandeur : l'ordre des tirages du RNG à graine ne dépend pas du groupe.
   const marchand = rollMerchantSkill(false, battleRng(), cat);
   if (!best) {
-    const applique = conclureAuNegoce(get, set, id, sens, sansMarchandeur(t(SANS_MARCHANDEUR[sens])));
+    const applique = conclureAuNegoce(get, set, id, sens, sansMarchandeur());
     if (applique.length) get().ecrireAuJournal(applique);
     return;
   }
   const opposition = { merchantNegotiator: marchand.negotiator, opposed: oppositionDuMarchand(rollMerchantOpposition(marchand.value, battleRng()), t(sens === 'achat' ? 'cargo.leMarchand' : 'cargo.lAcheteur')) };
-  const issue = sansMarchander(best.actor, t(SANS_MARCHANDER[sens]));
+  const issue = sansMarchander(best.actor);
   const decision = decisionDeLaPrise(get(), id, sens, issue);
   const plein = garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit');
   ouvrirLEtape(get, set, sens === 'achat'
@@ -469,7 +485,7 @@ export const GENRES_D_ETAPE = [OFFRE_ACHAT_CHOIX, OFFRE_ACHAT_MARCHANDAGE, OFFRE
 /** L'application du choix de négoce `step` dans le sens `sens` : l'option `cle` prend au prix écrit, « Marchander »
  *  insère l'étape de Marchandage (`appliqueDuChoixDeNegoce`). */
 const appliqueDuChoix = (get: Get, set: Set, step: CascadeStep, sens: SensDuPrix, cle: 'acheter' | 'conclure') => appliqueDuChoixDeNegoce(step, cle,
-  () => conclureAuNegoce(get, set, identiteDuMeta(step.meta), sens, sansMarchanderAuChoix(get(), step, sens)),
+  () => conclureAuNegoce(get, set, identiteDuMeta(step.meta), sens, sansMarchanderAuChoix(get(), step)),
   (meta) => marchandageDeLOffre(get(), sens, meta, porteurDuChoix(get(), step)));
 
 /** L'application de l'étape de Marchandage jetée `step` dans le sens `sens` : la prise conclue à son issue, sauf le

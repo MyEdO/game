@@ -3,10 +3,10 @@
 Compte rendu des dix états dessinés pour la halle, le Marchandage et le port, des écrans sans image d'intention.
 Contenu lu au code (`src/hote/`, `src/noyau/`, `src/i18n/messages/fr.ts`), jamais le design d'un écran existant.
 Sources au dépôt : trois écrans de `sources/maquettes/`, chacun la liste de ses états au format de
-`sources/maquettes/maquette.ts`, dessinés par `sources/rendu.html` (`node sources/rendre.mjs <écran> <sortie.png>
+`sources/maquettes/maquette.ts`, dessinés par `sources/rendu.html` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png>
 --format 16:9 [--etat <état>]`) : `halle` (`halle-achat`, `halle-vente`, et `la-main`, la halle vue d'un invité, au compte rendu de `outils.md`), `marchandage` (`marchandage-avant-le-de`,
 `marchandage`) et `port` (`port`, `port-negoce`, `port-achat`, `port-chantier`, `port-recrutement`,
-`port-avitaillement`). Les décors de la halle et du quai et la carte du port vivent dans `sources/commerce/commerce.js` ;
+`port-recrutement-surcharge`, `port-avitaillement`). Les décors de la halle et du quai et la carte du port vivent dans `sources/commerce/commerce.js` ;
 le Marchandage prend le jet opposé des pièces du jet du kit (`hotes/kit/jet.ts`, `jet.css`).
 Premières maquettes : chaque « choix à valider » attend l'utilisateur.
 - À valider (#4585) : la page d'un service garde au pied de son corps une place fixe (`page/pied`, 50 de haut),
@@ -156,6 +156,12 @@ bandeau de jet opposé est celui du combat.
   à bord ; « Mousse » choisi, « Mousses à embaucher » réglé à 2, « Solde ajoutée 2 CO 8/– », « Solde de l'équipage
   18 CO », plaques « Embaucher » et « Débarquer ». Aucun bloc de bourses : l'embauche ne débite rien
   (`recruterLEquipage`, `src/noyau/portFlow.ts`), la solde tombe à la semaine.
+- La cogue (#2853) : recrues embarquables (82), recrues sans surcharge (57), solde par semaine de l'équipage à bord
+  (15 CO 12/–), aux libellés de l'escale (`ecran.escale.places`, `ecran.escale.sansSurcharge`, `ecran.escale.solde`,
+  `src/hote/escale.ts`) ; au pied de la page, l'alerte « Aucun Capitaine à bord. ».
+- `port-recrutement-surcharge` (#2853) : la même page sous une cale au-delà de sa Contenance, 27 recrues embarquables,
+  7 sans surcharge, et l'alerte du palier de `port.overloaded` (110 %, « Surchargé », –1 M, –1 DR Manœuvre ;
+  MDG 12 l.68-77).
 - Verbes : `recruterLEquipage(roleId, count?)`, `renvoyerLEquipage(roleId, count?)`.
 - RAW : soldes MDG 14 l.293-302. Code : `src/noyau/portFlow.ts` (`rolesRecrutables`, `recruterLEquipage`, `renvoyerLEquipage`).
 - À valider : seuls Mousse et Chirurgien sont des lignes du livre, les sept autres soldes sont une correspondance

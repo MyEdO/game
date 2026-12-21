@@ -31,6 +31,7 @@ import {
   rollDraftTalents,
   rollDraftWealth,
   speciesSkillRefs,
+  speciesTalentChoiceEntries,
   speciesTalentFixedEntries,
   speciesTalentRandomDrawn,
   especesQuiOffrent,
@@ -40,6 +41,7 @@ import {
   withCareerTalent,
   withCoastalSwap,
   withSpecies,
+  withSpeciesTalentChoice,
   type CreatorDraft,
 } from './brouillon';
 import { avecLesFaces, brouillonAuxJets } from './remplir.testkit';
@@ -314,6 +316,10 @@ describe('la race puis la lignée : les espèces se groupent par race (`refChar`
     expect(options(rubrique(page, 'famille')).map(nomDe).filter((l) => l === 'Groupe renommé')).toEqual(['Groupe renommé']);
     expect(options(rubrique(page, 'lignee')).map(nomDe)).toEqual(species.filter((s) => s.refChar === 'nain').map((s) => s.variant ?? s.label));
   });
+  it('la lignée de l’espèce choisie est cochée (#7066)', () => {
+    const page = rubriquesDeLaPage(withSpecies(newDraft(1), 'nains'), 'species', undefined, catDeBase);
+    expect(options(rubrique(page, 'lignee')).filter((o) => o.choisie).map((o) => o.geste.args[0])).toEqual(['nains']);
+  });
 });
 
 describe('les carrières offertes au choix : celles de la table de l’espèce et celles que leurs `races` lui ouvrent (LDB 05 l.208, l.310-312 ; MDG 09 l.9)', () => {
@@ -549,13 +555,22 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     const { carriere } = donnee(rubriquesDeLaPage(d, 'career', undefined, cat), 'carriereChoisie') as Extract<ReturnType<typeof donnee>, { genre: 'carriere' }>;
     const [classe, niveau] = dotationsParSource(d, cat);
     expect(page.filter((r) => r.id.startsWith('dotations/')).map((r) => [r.id, r.genre === 'valeur' && r.donnee])).toEqual([
-      ['dotations/0', { genre: 'dotations', source: carriere.classe, objets: classe.refs.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null })) }],
-      ['dotations/1', { genre: 'dotations', source: carriere.niveau, objets: niveau.refs.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null })) }],
+      ['dotations/0', { genre: 'dotations', source: carriere.classe, objets: classe.refs.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null, icone: expect.any(String) })) }],
+      ['dotations/1', { genre: 'dotations', source: carriere.niveau, objets: niveau.refs.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null, icone: expect.any(String) })) }],
     ]);
     const { possessions } = ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat)!;
     expect(possessions.length, 'témoin : le bagage ne compte pas les dotations une à une').not.toBe(classe.refs.length + niveau.refs.length);
     expect(donnee(page, 'bagage')).toEqual({ genre: 'bagage', objets: possessions });
     expect(acquisDuBrouillon(d, 'trappings', cat).find((a) => a.page === 'trappings')!.retenu).toEqual({ genre: 'possessions', n: possessions.length, bourse: null });
+  });
+
+  it('les Talents : le registre ne compte pas acquise une entrée « A ou B » que le joueur n’a pas tranchée (LDB 05 l.484 ; #7066)', () => {
+    const d = withSpecies(newDraft(7, cat), 'nains');
+    const entree = speciesTalentChoiceEntries(d, cat).find((e) => e.options.every((o) => 'id' in o))!;
+    const acquis = (x: CreatorDraft) => acquisDuBrouillon(x, 'skills.talents', cat).find((a) => a.page === 'skills.talents')!.retenu;
+    const avant = acquis(d);
+    const n = avant?.genre === 'talents' ? avant.n : 0;
+    expect(acquis(withSpeciesTalentChoice(d, entree.adresse, entree.options[0]))).toEqual({ genre: 'talents', n: n + 1 });
   });
 
   it('la carrière choisie : sa classe, son Niveau 1, son Statut, ses dotations, Augmentations, Compétences et Talents (LDB 05 l.204-212, l.535)', () => {
@@ -635,6 +650,29 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     expect(du(page, `relance/${double.adresse}`, 'geste').donnees).toEqual({ genre: 'relanceDeTalent', talent });
   });
 
+  it('une entrée « A ou B » non tranchée n’est pas possédée : le Talent tiré égal à l’une de ses options n’est pas en double, sans relance (LDB 05 l.484)', () => {
+    for (const graine of [8, 11]) {
+      const d = rollDraftTalents(withCareer(withSpecies(newDraft(graine, cat), 'humains-reiklander'), 'erudit'));
+      const { adresse, options } = speciesTalentChoiceEntries(d, cat)[0];
+      const tires = speciesTalentRandomDrawn(d, cat);
+      const option = tires.find((t) => options.some((o) => 'id' in o && o.id === t.ref.id));
+      if (!option) throw new Error(`la graine ${graine} doit tirer une option de l’entrée « A ou B »`);
+      expect(speciesTalentRandomDrawn(withSpeciesTalentChoice(d, adresse, option.ref), cat).find((t) => t.adresse === option.adresse)!.doublon, `témoin : tranchée sur ${option.ref.id}, la graine ${graine} le tire en double`).toBe(true);
+      expect([graine, option.doublon, rubriquesDeLaPage(d, 'skills.talents', undefined, cat).filter((r) => r.id.startsWith('relance/')).map((r) => r.id)]).toEqual([graine, false, []]);
+    }
+  });
+
+  it('une entrée « A ou B » non tranchée dont une option est une table ne montre aucun tirage (LDB 05 l.484)', () => {
+    // Humains du Middenland : « Destinée ou 1 Talent aléatoire » (entrée 1).
+    const d = rollDraftTalents(withCareer(withSpecies(newDraft(1, cat), 'humains-middenland'), 'erudit'));
+    const { adresse, options } = speciesTalentChoiceEntries(d, cat).find((e) => e.adresse === adresseDeCreation.especeTalent(1))!;
+    const table = options.find((o) => 'table' in o);
+    if (!table) throw new Error('l’entrée 1 du Middenland doit offrir un Talent aléatoire');
+    const tires = (x: CreatorDraft) => rubriquesDeLaPage(x, 'skills.talents', undefined, cat).map((r) => r.id).filter((id) => id.startsWith(`tire/${adresse}:`));
+    expect(tires(withSpeciesTalentChoice(d, adresse, table)), 'témoin : tranchée sur la table, l’entrée montre son tirage').toEqual([`tire/${adresseDeCreation.especeTirage(1, 0)}`]);
+    expect(tires(d)).toEqual([]);
+  });
+
   it('le Talent de carrière : chaque option identifiée par son geste, sa spécialisation comprise', () => {
     const d = withCareer(withSpecies(newDraft(7, cat), 'humains-reiklander'), 'artisan');
     const talents = (x: CreatorDraft) => du(rubriquesDeLaPage(x, 'skills.talents', undefined, cat), 'talentDeCarriere', 'choix').options;
@@ -700,7 +738,7 @@ describe('la procédure 5e publie ses gains, ses dotations, ses langues et ses p
     const rangees = rangeesDuTirageDEspece(ratier, cat);
     const total = rangees[rangees.length - 1].max;
     for (const jet of [1, total]) expect(offrent).toContain(avecLeJetDEspece(ratier, jet, cat).speciesId);
-    expect(remplirJusquAuTirage(recrue('carriere-inexistante'), 'species', cat)).toMatchObject({ refus: expect.any(String) });
+    expect(remplirJusquAuTirage(recrue('carriere-inexistante'), 'species', cat)).toMatchObject({ refus: { motif: 'aucuneEspece', carriere: { id: 'carriere-inexistante' } } });
   });
 
   it('la carrière : la relance pour une dotation, le choix des dotations du niveau 2 et son quota, le gain en dotations', () => {

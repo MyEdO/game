@@ -92,7 +92,7 @@ describe('Augmentations au barème du CRB (CRB 045 l.15-52)', () => {
     banc.getState().acheterLaCaracteristique(lu().id, 'agilite');
     expect(lu().charAdvances?.agilite).toBe(75);
     expect(lu().xp).toBe(xp);
-    expect(coutDeLAugmentation(lu(), { kind: 'caracteristique', char: 'agilite' }).ok).toBe(false);
+    expect(coutDeLAugmentation(lu(), { kind: 'caracteristique', char: 'agilite' })).toEqual({ ok: false, raison: { motif: 'tableEpuisee' } });
     expect(buildAdvancementView(banc.getState(), lu()).chars.find((c) => c.key === 'agilite')!.nextCost).toBeNull();
   });
 });

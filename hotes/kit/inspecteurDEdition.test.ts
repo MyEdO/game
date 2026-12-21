@@ -2,7 +2,9 @@
 /** Le panneau droit lit les zones réelles du projet. MyEdO/game#6789 */
 import { expect, it } from 'vitest';
 import { zonesDeLEditeur, type ZonesDeLEditeur } from '../../src/hote/editeur';
-import { emptyNarratif, emptyScene, ouvrirLEdition } from '../../src/noyau/index';
+import { editer, emptyNarratif, emptyScene, ouvrirLEdition, planDuCadre, type GesteDEdition } from '../../src/noyau/index';
+import { emptyWorldMap, type WorldMap } from '../../src/noyau/worldMap';
+import { lieuDeTest, regionDeTest } from '../../src/engine/lieuDeTest.testkit';
 import type { ProjetDEdition } from '../../src/noyau/sceneEditLecture';
 import { jeuDuClic } from './elements';
 import { inspecteurDEdition } from './inspecteurDEdition';
@@ -67,4 +69,33 @@ it('le personnage garde son inventaire au premier niveau et la suppression hors 
   expect(el.querySelector('.titre')?.textContent).toBe('Personnage');
   expect(el.querySelector('[data-id="inventaire/ajouter"]')?.closest('details')).toBeNull();
   expect(el.querySelector('[data-place="pied"] [data-id="entite/supprimer"]')?.textContent).toContain('Supprimer');
+});
+
+it('au plan d’une ville, un clic sur la sortie de mer du lieu du dehors le sélectionne, et il compte les routes de ses deux sorties, sa piste et sa route de mer (#7300)', () => {
+  const altdorf = regionDeTest('altdorf');
+  const worldMap: WorldMap = {
+    ...emptyWorldMap('monde'),
+    regions: [{ id: altdorf, label: 'Altdorf', plan: { pos: { x: 50, y: 50 } } }],
+    places: [
+      { id: lieuDeTest('bourg'), label: 'Bourg', pos: { x: 10, y: 10 }, scene: { id: 'atelier' } },
+      { id: lieuDeTest('docks'), label: 'Docks', pos: { x: 80, y: 80 }, scene: { id: 'atelier' }, region: { id: altdorf } },
+    ],
+    routes: [
+      { id: 'chemin', a: { id: lieuDeTest('bourg') }, b: { id: lieuDeTest('docks') }, km: 20, modes: ['pied'] },
+      { id: 'mer', a: { id: lieuDeTest('docks') }, b: { id: lieuDeTest('bourg') }, km: 30, modes: ['navire'], sea: true },
+    ],
+  };
+  const ouverte = ouvrirLEdition({ scenes: [emptyScene('atelier', 8, 8)], narratif: emptyNarratif(), worldMap } as ProjetDEdition, { duDepot: false });
+  const enVille = [{ geste: 'document', document: 'carte' }, { geste: 'cadreMontre', cadre: altdorf }, { geste: 'outil', outil: { mode: 'selection' } }]
+    .reduce((x, g) => editer(x, g as GesteDEdition), ouverte);
+  const { pos } = planDuCadre(worldMap, altdorf, worldMap, () => undefined, enVille.catalogue).noeuds.find((n) => n.id === 'bourg/mer')!;
+  const point = { case: { x: Math.floor(pos.x), y: Math.floor(pos.y) }, f: pos };
+  const s = [{ geste: 'appui', point }, { geste: 'relache', point }].reduce((x, g) => editer(x, g as GesteDEdition), enVille);
+  const el = document.createElement('div');
+  el.innerHTML = inspecteurDEdition(zonesDeLEditeur(s), {
+    icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: () => '',
+    motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 },
+  });
+  expect([s.sel, s.cadreMontre, [...el.querySelectorAll('[data-primitive="rubrique"]')].map((r) => r.textContent).filter((t) => t?.startsWith('Routes'))])
+    .toEqual([{ type: 'place', id: 'bourg' }, altdorf, ['Routes (2)']]);
 });

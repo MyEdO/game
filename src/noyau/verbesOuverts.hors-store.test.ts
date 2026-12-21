@@ -37,7 +37,7 @@ import type {
   PendingTest,
 } from './pendings';
 import type { HostJet } from './slotsDeJet';
-import type { FermetureDuJet } from './rollFlowFactory';
+import type { FermetureDuJet } from '../engine/journal';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { fixtureText } from '../i18n/fixtureText';
 import { tableTotale } from '../lib/tableTotale';

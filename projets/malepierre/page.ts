@@ -18,6 +18,7 @@ const sansMembre = (etat: Jeu) => (membresDeLaCompagnieDuGroupe(etat).some((h) =
 
 const gestion: GestionDeCompagnie = {
   ouvrir, reprendre, garder, jeu: JEU, refusDuJeu,
+  accueil: { sur: 'Warhammer Fantasy', nom: 'Malepierre', campagne: 'La bande' },
   titre: () => ({ nom: t('malepierre.fonder.titre'), aide: t('malepierre.fonder.aide', { n: MEMBRES_POUR_LIVRER - 1 }) }),
   candidats: (o) => leverLesCandidats(o, CANDIDATS),
   fondation: (etat) => !partieEnCours(etat) && (sansMembre(etat) !== null

@@ -205,6 +205,11 @@ export function rollTradeRumour(rng: RNG, cat: Catalogue = catalogueDuProcessus(
   return structuredClone(findTableEntry(table.entries, rollDice(deDeLaTableTiree(table), rng))); // #2097
 }
 
+/** La rangée `id` du Tableau des rumeurs de `cat`, sinon `undefined`. MSRC 13 l.283 */
+export function rangeeDeRumeur(id: string, cat: Catalogue = catalogueDuProcessus()): RumourRow | undefined {
+  return cat['land-cargo.json'].rumeurs.entries.find((r) => r.id === id);
+}
+
 /** La cargaison `cargoId` correspond-elle à une rumeur (l.180 : « ils peuvent en vendre autant qu'ils le
  *  souhaitent pour le double du prix de base ») → le prix double. PUR. */
 export function rumourMatches(rumour: RumourRow, cargoId: string): boolean {
@@ -220,8 +225,9 @@ export interface TradeRumour {
   placeId: IdDeLieu;
   biens: string[];
   mult: number;
-  /** Libellé de la rumeur (Tableau des rumeurs) — affichage. */
-  text: string;
+  /** L'id de la rangée tirée du Tableau des rumeurs (`land-cargo.json › rumeurs`), dont le carnet relit la prose
+   *  (`rangeeDeRumeur`). MSRC 13 l.283 */
+  rangee: string;
   /** Jour de campagne (`dayIndex`) où la rumeur a été entendue, relu au carnet (`carnetEnVue`). */
   heardDay: number;
 }

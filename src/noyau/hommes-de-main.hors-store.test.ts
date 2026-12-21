@@ -21,7 +21,6 @@ import { t } from '../i18n';
 import { applyEffects, effectTargets, messageOpHorsDeSaCible, refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { corruptionTarget } from './corruptionFlow';
 import { refusPersonneNePeutTenter } from '../engine/skills';
-import { humanizeRefus } from './codex/humanize';
 import { checkBattleOver } from './combatFlow';
 import { membreParId } from './compagnies';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
@@ -71,7 +70,7 @@ describe('les Hommes de main', () => {
     expect(siegeDe(s, 'b')).toBe(1);
     expect(emplacementsDuGroupe(s).find((e) => e.heroId === 'b')?.proprietaire).toBe(1);
     expect(siegesOfferts(s).map((o) => o.id)).not.toContain('heros/b');
-    expect(refusDAttribuerLeHeros(s.net, s.party, 'b', 2)).toBe(t('coop.assign.hommeDeMain'));
+    expect(refusDAttribuerLeHeros(s.net, s.party, 'b', 2)).toEqual({ motif: 'hommeDeMainSuitSonPatron' });
 
     banc.getState().affecterLeHerosAuSiege('a', 2);
     const apres = banc.getState();
@@ -167,7 +166,7 @@ describe('les Hommes de main', () => {
     banc.getState().affecterAuPatron('b', 'a');
     banc.setState({ battle: { over: false, combatants: [] } as never });
     for (const [heros, patron] of [['c', 'a'], ['b', null], ['x', 'a']] as const) {
-      expect(refusDAffecterAuPatron(banc.getState(), heros, patron), `${heros} → ${patron}`).toBe(t('pf.partyInCombat'));
+      expect(refusDAffecterAuPatron(banc.getState(), heros, patron), `${heros} → ${patron}`).toEqual({ motif: 'partyInCombat' });
     }
     banc.getState().affecterAuPatron('b', null);
     expect(patronDe(banc, 'b')).toBe('a');
@@ -371,7 +370,7 @@ describe('la moitié des PX du patron (lot C)', () => {
       }
       for (const on of [undefined, 'groupe', 'heros', 'participants'] as const) expect(messageOpHorsDeSaCible({ on, ops: o }), String(on)).toBeUndefined();
     }
-    expect(refusDOuvrirLeFlow(banc.getState(), { kind: 'effet', effet: pxA(25, { on: 'heros', heroId: 'absent' }) } as never)).toBe(t('eff.aucuneCible'));
+    expect(refusDOuvrirLeFlow(banc.getState(), { kind: 'effet', effet: pxA(25, { on: 'heros', heroId: 'absent' }) } as never)).toEqual({ motif: 'aucuneCible' });
   });
 });
 
@@ -406,7 +405,7 @@ describe('#5649 — après le report, un Effet de scène vise le groupe engagé,
     const s = banc.getState();
     expect([effectTargets(s, 'groupe'), effectTargets(s, 'heros'), corruptionTarget(s)]).toEqual([[], [], undefined]);
     const etendu = { type: 'extendedTest', skill: { id: 'charme' }, difficulty: 'intermediaire', label: 'Convaincre', drCible: 5, flag: '' } as Effect;
-    expect(refusDOuvrirLeFlow(s, { kind: 'effet', effet: etendu } as never)).toBe(humanizeRefus(refusPersonneNePeutTenter({ skill: { id: 'charme' } })));
+    expect(refusDOuvrirLeFlow(s, { kind: 'effet', effet: etendu } as never)).toEqual(refusPersonneNePeutTenter({ skill: { id: 'charme' } }));
   });
 });
 

@@ -43,6 +43,7 @@ import { CARTE_DE_FIXTURE, LIVRE_DE_LA_CARTE } from '../engine/profilsDeVoyageDe
 import { cleDuCritiqueDeNavire } from '../engine/shipCritical';
 import type { CascadeStep } from './pendings';
 import { fixtureText } from '../i18n/fixtureText';
+import { t } from '../i18n';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -407,21 +408,32 @@ const DEBRIS = {
   entanglePenalties: [{ minSize: 'moyenne', maxSize: 'grande', manDR: -1, mMod: 0 }],
 } as const;
 
-/** Un banc en mer sous `coeur`, les périls de fixture posés au catalogue, la coque du trajet et la mer `sea`. */
+/** Le type de Test d'équipage de fixture de l'Extermination, à `1d1+3` heures par Test (MDG 14 l.100). */
+const EXTERMINATION_DE_TEST = 'extermination-de-test';
+
+/** Un banc en mer sous `coeur`, les périls et le type d'Extermination de fixture posés au catalogue, la coque du trajet et la mer `sea`. */
 function enMer(sea: object, coeur?: '5e'): void {
   const base = coeur ? catalogueDuJeu5e() : catalogueDuBanc();
   const bib = bibliothequeDe(base);
   const perils = base['sea-perils.json'];
-  const cat = composer({ ...bib, 'sea-perils.json': { ...perils, hazards: [...perils.hazards, DEBRIS], tourbillons: [...perils.tourbillons, TOURBILLON] } }, base.composition);
+  const types = base['crew-test-types.json'];
+  const cat = composer({
+    ...bib,
+    'sea-perils.json': { ...perils, hazards: [...perils.hazards, DEBRIS], tourbillons: [...perils.tourbillons, TOURBILLON] },
+    'crew-test-types.json': { ...types, types: [...types.types, { ...types.types[0], id: EXTERMINATION_DE_TEST, label: 'Extermination de test', heuresParTest: { dice: { n: 1, sides: 1, plus: 3 } } }] },
+  }, base.composition);
   banc = ouvrirLeBanc({ catalogue: cat });
   banc.setState({ travelPlan: { vehicle: combattantDeTest({ id: 'coque' }), sea: { lines: [], ...sea } } } as never);
 }
 
-/** L'étape `kind` de Test d'équipage vers `cible`, jetée à `dr` DR, appliquée par son applier ; rend ce qu'elle applique. */
-function manche(kind: string, dr: number, cible?: number): EntreeDuJournal[] {
+/** L'étape `kind` de Test d'équipage vers `cible`, jetée à `dr` DR, appliquée par son applier ; rend ce que l'applier rend. */
+function appliquer(kind: string, dr: number, cible?: number) {
   const step = { id: kind, kind, label: kind, extendedDrTarget: cible, result: { roll: 0, target: 0, sl: drFixe(dr), success: verdictFixe(dr >= 1) } };
-  return applierDe(kind)!(g, banc.setState, step as never, undefined, { steps: [], index: 0 })?.applique ?? [];
+  return applierDe(kind)!(g, banc.setState, step as never, undefined, { steps: [], index: 0 });
 }
+
+/** Ce qu'applique l'étape `kind` de Test d'équipage vers `cible`, jetée à `dr` DR. */
+const manche = (kind: string, dr: number, cible?: number): EntreeDuJournal[] => appliquer(kind, dr, cible)?.applique ?? [];
 
 describe('C3-a — chaque manche d’évasion dit son cumul avant ses Dégâts, sans plancher (LDB 12 l.174 ; MDG 13 l.528, l.533-537)', () => {
   const crise = (progress: number) => ({ crisis: { kind: 'tourbillon', whirlpoolId: TOURBILLON.id, need: 10, progress, label: TOURBILLON.label } });
@@ -452,17 +464,23 @@ describe('C3-b — chaque Round d’Extermination dit son cumul ou sa rupture (M
   /** Un navire infesté, la purge entamée à `progres`. */
   const infeste = (progres: number, coeur?: '5e') => {
     enMer({}, coeur);
-    banc.setState({ vessel: { infestation: { label: 'Rats de test', progres, drCible: 10 } } as never });
+    banc.setState({ vessel: { infestation: { label: 'Rats de test', crewTestType: EXTERMINATION_DE_TEST, progres, drCible: 10 } } as never });
   };
 
-  it('`need` 10, `progres` 4, Round à DR 3 : le cumul, puis la durée', () => {
+  it('`need` 10, `progres` 4, Round à DR 3 : le cumul, et la durée en dé de monde aux heures par Test du type (C8)', () => {
     infeste(4);
-    expect(manche('equipage-extermination', 3, 10)).toEqual([{ ...extermination, cumul: 7 }, expect.objectContaining({ sorte: 'ligne' })]);
+    expect(appliquer('equipage-extermination', 3, 10)).toEqual({
+      applique: [{ ...extermination, cumul: 7 }],
+      insert: [{
+        id: 'equipage-extermination-duree', kind: 'equipage-extermination-duree', label: t('sv.exterminationDuree'), worldOwner: true,
+        de: { spec: { n: 1, sides: 1, plus: 3 }, unite: 'h' },
+      }],
+    });
   });
 
   it('cœur 5e, cumul 1, Round à −2 : la rupture, cumul 0', () => {
     infeste(1, '5e');
-    expect(manche('equipage-extermination', -2, 10)).toEqual([{ ...extermination, cumul: 0, echoue: true }, expect.objectContaining({ sorte: 'ligne' })]);
+    expect(manche('equipage-extermination', -2, 10)).toEqual([{ ...extermination, cumul: 0, echoue: true }]);
     expect(g().vessel!.infestation!.progres).toBe(0);
   });
 });
@@ -517,7 +535,7 @@ describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand u
   }
   /** Joue une Étape, chaque cartographe à DR 1 ; rend ce que son bilan applique. */
   function etape(): EntreeDuJournal[] {
-    const steps = buildStageSteps(g, banc.setState, 'beau', 'ete', 0);
+    const steps = buildStageSteps(g, banc.setState, 'groupe', 'beau', 'ete', 0);
     const batch = garanti(steps.find((s) => s.kind === 'etapePosteEnBande'), 'etapePosteEnBande', 'bande des postes');
     for (const part of batch.participants ?? []) part.result = { roll: 30, target: part.target, sl: drFixe(1), success: verdictFixe(true) };
     applierDe('etapePosteEnBande')!(g, banc.setState, batch, undefined, { steps: [batch], index: 0 });
@@ -535,7 +553,7 @@ describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand u
     cartographes(false);
     etape();
     expect(etape()).toEqual([{ ...activite, cumul: 4 }]);
-    const fini = buildStageSteps(g, banc.setState, 'beau', 'ete', 0).filter((s) => s.kind === 'etapePosteFini');
+    const fini = buildStageSteps(g, banc.setState, 'groupe', 'beau', 'ete', 0).filter((s) => s.kind === 'etapePosteFini');
     expect(fini.map((s) => s.outcome?.map((l) => l.entree))).toEqual([[{ ...activite, cumul: 4 }], [{ ...activite, cumul: 4 }]]);
   });
 });

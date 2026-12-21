@@ -4,7 +4,8 @@ import { nommerChamps } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { executeesDe, flowSchema, noeudTestFixe, passifsDe, triggeredEffectSchema } from '../grammaire/mecanique';
+import { executeesDe, flowSchema, noeudTestFixe, passifDuSymptome, perteLocaliseeSchema, triggeredEffectSchema } from '../grammaire/mecanique';
+import { estOpDuCycleCertain } from '../../../engine/opsDuCycleCertain';
 import { difficultySchema, dureeEnJoursSchema, hitLocationSchema } from '../grammaire/valeurs';
 
 export const file = 'symptoms.json';
@@ -14,7 +15,6 @@ export const famille = 'entite';
 export const symptomCapabilitiesSchema = nommerChamps(z.strictObject({
   blocksHealing: z.boolean().optional(),
   infectionDePlaie: z.boolean().optional(),
-  amputation: z.boolean().optional(),
   contagious: z.boolean().optional(),
   nausea: z.boolean().optional(),
   endTest: z.boolean().optional(),
@@ -22,7 +22,6 @@ export const symptomCapabilitiesSchema = nommerChamps(z.strictObject({
 }), {
   blocksHealing: { label: 'Soins bloqués' },
   infectionDePlaie: { label: 'Infection (5e)' },
-  amputation: { label: 'Amputation' },
   contagious: { label: 'Contagieux' },
   nausea: { label: 'Nausée' },
   endTest: { label: 'Test de fin' },
@@ -32,7 +31,7 @@ export const symptomCapabilitiesSchema = nommerChamps(z.strictObject({
 export type SymptomCapabilities = z.output<typeof symptomCapabilitiesSchema>;
 
 /** LDB 20 l.212 */
-const noeudDuCycle = noeudTestFixe(flowSchema, { echecSeulServi: true });
+const noeudDuCycle = noeudTestFixe(flowSchema, { echecSeulServi: 'plat' });
 
 /** MSRC 16 l.142 */
 const onTickSchema = nommerChamps(z
@@ -58,6 +57,13 @@ const onTickSchema = nommerChamps(z
         message: 'un cycle porte SOIT une épreuve (`test`) SOIT une conséquence certaine (`ops`) — jamais les deux, jamais aucune.',
       });
     }
+    if (v.ops && !v.ops.every(estOpDuCycleCertain)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['ops'],
+        message: 'une conséquence certaine n’applique que `aggravateSymptom`, `grantSymptom` à sa maladie, `contractDisease`, `kill`, `wounds` et `condition` à valeur littérale : une op riche (table, dégâts de caractéristique, formule, octroi à durée) passe par une épreuve (`test`, voie différée).',
+      });
+    }
     if (v.difficultyBySeverity && !v.test) {
       ctx.addIssue({
         code: 'custom',
@@ -77,22 +83,25 @@ const doc = document(
   'symptoms',
   famille,
   {
-    passive: passifsDe().optional(),
+    passive: passifDuSymptome().optional(),
     /** LDB 20 l.157 */
     passiveBySeverity: nommerChamps(z
       .strictObject({
-        moderee: passifsDe().optional(),
-        grave: passifsDe().optional(),
+        moderee: passifDuSymptome().optional(),
+        grave: passifDuSymptome().optional(),
       }), { moderee: { label: 'Modérée' }, grave: { label: 'Grave' } })
       .optional(),
     /** MSRC 16 */
     effects: z.array(triggeredEffectSchema).optional(),
     onTick: onTickSchema.optional(),
     /** MSRC 16 l.140 */
-    visiblePassive: passifsDe().optional(),
+    visiblePassive: passifDuSymptome().optional(),
     /** Localisations VISIBLES (`maison`) qui activent `visiblePassive`. */
     visibleLocations: z.array(hitLocationSchema).optional(),
     capabilities: symptomCapabilitiesSchema.optional(),
+    /** LDB 20 l.163 ; CRB 039 l.197 */
+    aLaFin: noeudTestFixe(flowSchema, { echecSeulServi: 'conditionnel' }).optional(),
+    perteLocalisee: perteLocaliseeSchema.optional(),
   },
   {
     passive: { label: 'Effets passifs' },
@@ -108,15 +117,20 @@ const doc = document(
     },
     visibleLocations: { label: 'Localisations visibles' },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
+    aLaFin: { label: 'Test à la fin du symptôme', hint: 'Joué à l’entretien qui suit la guérison de la maladie qui le porte, ou le retrait de l’effet qui l’octroie ; la branche d’échec reçoit la Localisation des dés inversés' },
+    perteLocalisee: { label: 'Perte d’une Localisation', hint: 'Une Localisation tirée (ou imposée par la maladie), un Test par jour, perdue au-delà du Bonus d’Endurance en échecs' },
   },
   {
     codex: { keys: ['symptoms'] },
     edit: { dataset: 'symptoms' },
   },
-  { exiges: ['desc'] },
+  { exiges: ['desc'], variantes: 'completes' },
 );
 
 export const schema = doc.schema;
 export const meta = doc.meta;
+/** #1816 ; #6165 */
+export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
+export const cles = doc.cles;

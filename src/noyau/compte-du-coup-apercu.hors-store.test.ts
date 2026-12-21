@@ -275,14 +275,15 @@ describe("aperçu au jet = application : la touche déviée se compte sur celui 
   beforeEach(() => { reglerLaPartie('combat-deviation-critique', false); });
 
   it.each([
-    { cas: 'tas', genre: 'degats', attendu: { blessures: 9, perdues: 9, critiques: 0 } },
-    { cas: 'melee', genre: 'critique', attendu: { blessures: 6, perdues: 7, critiques: 1 } },
-  ] as const)('$cas : la victime encaisse, la cible visée reste intacte', ({ cas, genre, attendu }) => {
+    { cas: 'tas', genre: 'degats', attendu: { blessures: 9, perdues: 9, critiques: 0 }, deFixe: undefined },
+    { cas: 'melee', genre: 'critique', attendu: { blessures: 6, perdues: 7, critiques: 1 }, deFixe: true },
+  ] as const)('$cas : la victime encaisse, la cible visée reste intacte', ({ cas, genre, attendu, deFixe }) => {
     const { apercu, ligneAppliquee, applique, surLaCibleVisee, res } = devieePuisApplication(cas);
     expect(res).toMatchObject({ attackerRoll: 44, critical: true });
     expect(applique).toEqual(attendu);
     expect(surLaCibleVisee).toEqual({ blessures: 0, critiques: 0 });
     expect(ligneAppliquee).toBeTruthy();
-    expect({ genre: apercu?.genre, ligne: apercu && redigerLEntree(apercu.coup) }).toEqual({ genre, ligne: ligneAppliquee });
+    // La ligne appliquée est celle de l'aperçu, avec la provenance du dé du Critique que la cascade a posé (#939 ; #7071).
+    expect({ genre: apercu?.genre, ligne: apercu && redigerLEntree({ ...apercu.coup, ...(deFixe ? { deFixe } : {}) }) }).toEqual({ genre, ligne: ligneAppliquee });
   });
 });

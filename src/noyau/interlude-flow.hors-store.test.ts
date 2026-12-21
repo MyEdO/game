@@ -22,7 +22,9 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { species } from '../data';
 import { setDataset, resetData } from '../data/overrides';
-import { texteDe } from '../engine/journal.testkit';
+import { entreeDeDonnee } from '../engine/journal';
+import { nomDe } from '../engine/nom';
+import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -55,14 +57,15 @@ describe('Interlude — flux start/end', () => {
     expect(banc.getState().screen).toBe('interlude');
     const states = Object.values(itl.perHero);
     expect(states).toHaveLength(2);
-    for (const st of states) {
+    for (const [heroId, st] of Object.entries(itl.perHero)) {
       expect(st.evenement?.roll).toBeGreaterThanOrEqual(1);
       expect(st.evenement?.roll).toBeLessThanOrEqual(100);
       const ev = eventOf(st);
       // Activités : 2 semaines → 2, moins l'éventuelle perte d'événement (cohérence roll↔ops).
       expect(st.left).toBe(Math.max(0, 2 - perteDe(ev)));
-      // Le journal porte l'événement (verbatim).
-      expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toContain(ev.label);
+      // Le journal désigne la rangée tirée pour le héros.
+      const nom = nomDe(banc.getState().party.find((h) => h.id === heroId)!);
+      expect(banc.getState().journal).toContainEqual(entreeDeDonnee({ category: 'effectTableRows', id: ev.id }, { nature: 'evenementDuHeros', nom }));
     }
   });
 
@@ -75,7 +78,8 @@ describe('Interlude — flux start/end', () => {
     }
   });
 
-  it('la validation de l’interlude : Argent à gaspiller (bourse → Revenus seuls), retour campagne, le temps passe', () => {
+  it('la validation de l’interlude : Argent à gaspiller (bourse → Revenus seuls) sous sa règle, retour campagne, le temps passe', () => {
+    reglerLaPartie('argent-a-gaspiller', true);
     banc.getState().ouvrirLInterlude(1);
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
     const itl = banc.getState().interlude!;
@@ -87,6 +91,7 @@ describe('Interlude — flux start/end', () => {
     expect(banc.getState().screen).toBe('campaign');
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(120); // tout le reste a été gaspillé, seuls les Revenus perso subsistent
     expect(banc.getState().gameTime).toBeGreaterThan(t0); // 7 jours de repos écoulés
+    retablirLaPartie('argent-a-gaspiller');
   });
 
   // #897 : `ouvrirLInterlude` reconstruit `perHero` À NEUF (`InterludeState.perHero`, doc ci-dessus) —
@@ -109,7 +114,8 @@ describe('Interlude — flux start/end', () => {
     expect(banc.getState().party[0].ritual?.drDone).toBe(7);
   });
 
-  it('la clôture NOURRIT le groupe (vie en ville payée par le gaspillage) — pas de famine sur 3 semaines', () => {
+  it('sous la règle `argent-a-gaspiller`, la clôture NOURRIT le groupe (LDB 23 l.17) — pas de famine sur 3 semaines', () => {
+    reglerLaPartie('argent-a-gaspiller', true);
     banc.getState().ouvrirLInterlude(3);
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
     const before = banc.getState().party.map((h) => h.wounds.current);
@@ -118,6 +124,7 @@ describe('Interlude — flux start/end', () => {
     party.forEach((h, i) => expect(h.wounds.current, h.label).toBeGreaterThanOrEqual(before[i]));
     expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'privation'), 'aucune privation').toEqual([]);
     expect(banc.getState().journal.filter((e) => e.sorte === 'jet' && e.contexte?.id === 'faim'), 'aucun Test de Faim').toEqual([]);
+    retablirLaPartie('argent-a-gaspiller');
   });
 
   it('« Avec le pouvoir » : Niveau 3 sans Revenus → retombe au Niveau 2 (LDB 23 l.33)', () => {
@@ -226,7 +233,7 @@ describe('Intermède — toutes les Blessures rendues à l’ouverture en 5e (CR
     expect(reserve().find((h) => h.id === main.id)?.gages, 'les gages de la semaine réglés dès l’ouverture').toEqual({ payeeJusqua: main.gages.payeeJusqua + 1 });
 
     draineCascade(banc.getState);
-    const devis = devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!);
+    const devis = devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! });
     expect(devis.jours, 'une semaine d’interlude, huit jours (CRB 038 l.214)').toBe(8);
     banc.getState().fenetreValider('interlude');
     draineCascade(banc.getState);
@@ -255,12 +262,13 @@ describe('Intermède — les gages des semaines de l’interlude réglés à son
     return { semaine, gages: () => faitsDe(banc.getState().journal).slice(faits).filter((f) => f.genre === 'gages') };
   }
 
-  it('le chef a l’argent : la semaine payée à l’ouverture, une fois ; le gaspillage du devis lu avant la validation est celui appliqué', () => {
+  it('le chef a l’argent : la semaine payée à l’ouverture, une fois ; sous la règle `argent-a-gaspiller`, le gaspillage du devis lu avant la validation est celui appliqué', () => {
+    reglerLaPartie('argent-a-gaspiller', true);
     const { semaine, gages } = interludeAvecUnHommeDeMain(10_000);
     const hebdo = toBrass(gagesHebdo(placeDuHeros(banc.getState(), 'm')!.heros));
     expect(placeDuHeros(banc.getState(), 'm')?.heros.gages, 'réglé dès l’ouverture jusqu’à la semaine de la reprise').toEqual({ payeeJusqua: semaine + 1 });
     expect(gages(), 'la paie à l’ouverture').toEqual([expect.objectContaining({ cible: 'm', valeur: hebdo })]);
-    const devis = devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!);
+    const devis = devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! });
     banc.getState().fenetreValider('interlude');
     draineCascade(banc.getState);
     const s = banc.getState();
@@ -270,6 +278,7 @@ describe('Intermède — les gages des semaines de l’interlude réglés à son
     expect(gages(), 'une seule paie').toHaveLength(1);
     expect(s.journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' && e.source?.libelle === t('if.gaspillage') ? [[e.fait.cible, e.fait.valeur]] : [])), 'le gaspillage annoncé est le gaspillage appliqué').toEqual(devis.gaspillages.map((g) => [g.heroId, -g.brass]));
     expect(s.party.reduce((n, h) => n + toBrass(bourseOf(h)), 0), 'les bourses brûlées').toBe(0);
+    retablirLaPartie('argent-a-gaspiller');
   });
 
   it('le chef n’a plus rien après l’embauche : l’homme de main part impayé dès l’ouverture', () => {

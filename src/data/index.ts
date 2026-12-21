@@ -3,7 +3,7 @@
  * écran 'dataEditor'). Les *.json de ce dossier sont la SOURCE CANONIQUE app-owned, curée à la main :
  * aucune migration ne les régénère.
  */
-import type { PlayerText } from '../i18n/playerText';
+import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import { dataLabel } from './schemas/dataLabel';
 import type { TrappingData } from './schemas/trappings.types';
 import type { CreatureData } from './schemas/creatures.types';
@@ -68,6 +68,7 @@ import mutationTablesJson from './mutationTables.json';
 import structureCriticalsJson from './structure-criticals.json';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from './schemas/rangees';
 import { deDeLaTableTiree, type DeDeTable } from '../engine/tables';
+import { OPTIONAL_RULES } from '../engine/policy';
 import {
   ouvertParSaRegle as ouvertSousLeCatalogue,
   offertASonEdition as offertSousLeCatalogue,
@@ -443,6 +444,8 @@ const STAKE_ENTRY_POOLS = {
   effectTableRows: (id) => rangeesNommees().some((r) => r.rangee.id === id),
   // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
+  // La règle optionnelle qui inflige l'effet (source `regleOptionnelle`) : sa fiche porte la règle.
+  reglesOptionnelles: (id) => OPTIONAL_RULES.some((r) => r.id === id),
 } satisfies Record<CategorieNommeeAPool, PoolDEntrees>;
 
 /** Le pool de la catégorie `categorie`, `undefined` quand elle n'en a pas (`categorieAPool`). */
@@ -723,14 +726,13 @@ export const disponibilite = datasetDe<typeof disponibiliteDef>(disponibiliteJso
 /** Maladie (LDB 20), son id fermé sur l'union générée (`Id<'maladie'>`) ; le cycle vit dans `engine/disease`. */
 export type DiseaseDef = EntreeDe<typeof maladiesDef>;
 export const maladies = datasetDe<typeof maladiesDef>(maladiesJson);
-const maladieParId = indexParId('maladies', maladies);
-/** Résout une Maladie par son `id` STABLE. */
+/** La Maladie `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`), comme `findTraitById`. */
 export function findDiseaseById(id: string): DiseaseDef | undefined {
-  return maladieParId(id);
+  return entreeDe('maladies', id, catalogueDuProcessus());
 }
 /** Libellé d'affichage d'une Maladie par son id (repli sur l'id). */
 export function diseaseLabel(id: string): PlayerText {
-  return dataLabel(maladieParId(id)?.label, id);
+  return dataLabel(findDiseaseById(id)?.label, id);
 }
 // Traits app-owned — TOUT dans `traits.json` ; chaque entrée garde sa vraie `source`.
 export const traits = datasetDe<typeof traitsDef>(traitsJson);
@@ -750,10 +752,10 @@ export const TAVERN_GAMES = datasetDe<typeof tavernGamesDef>(tavernGamesJson);
 export const fabricationAtouts = (): QualityData['id'][] => objetsSousCatalogue.fabricationAtouts(catalogueDuProcessus());
 /** Symptômes de maladie (LDB 20) — entités de DONNÉE éditables au Codex (passive/onTick/capabilities). */
 export const symptoms = datasetDe<typeof symptomsDef>(symptomsJson);
-const symptomeParId = indexParId('symptoms', symptoms);
-export const findSymptomById: (id: string) => SymptomData | undefined = symptomeParId;
+/** Le symptôme `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`). */
+export const findSymptomById = (id: string): SymptomData | undefined => entreeDe('symptoms', id, catalogueDuProcessus());
 /** Libellé FR d'un symptôme par son id (repli sur l'id si inconnu). */
-export const symptomLabel = (id: string): PlayerText => dataLabel(symptomeParId(id)?.label, id);
+export const symptomLabel = (id: string): PlayerText => dataLabel(findSymptomById(id)?.label, id);
 /** Les paliers de SÉVÉRITÉ d'une instance de symptôme, dans l'ordre CROISSANT (LDB 20 l.157 « (Modéré) »,
  *  l.170 « (Grave) ») — SOURCE UNIQUE de l'énumération (canaux `passiveBySeverity`/`difficultyBySeverity`,
  *  atelier du Codex). La LOGIQUE reste keyée par ces ids ; leur AFFICHAGE vit sur le nœud
@@ -787,8 +789,8 @@ export const trappingsInstanciables = (): TrappingData[] => trappingsInstanciabl
 export const ouvertParSaRegle = (e: CareerData | SpeciesData | TrappingData): boolean => ouvertSousLeCatalogue(e, catalogueDuProcessus());
 /** `offertASonEdition` du catalogue sur `catalogueDuProcessus()`. */
 export const offertASonEdition = (e: { readonly source: { readonly book: string } }, edition: string): boolean => offertSousLeCatalogue(e, edition, catalogueDuProcessus());
-export function bandeDe(trappingId: string): TrappingData | undefined {
-  return objetsSousCatalogue.bandeDe(trappingId, catalogueDuProcessus());
+export function bandesDe(trappingId: string): readonly TrappingData[] {
+  return objetsSousCatalogue.bandesDe(trappingId, catalogueDuProcessus());
 }
 
 export const trappingsEnVente = (): TrappingData[] => objetsSousCatalogue.trappingsEnVente(catalogueDuProcessus());
@@ -1372,10 +1374,10 @@ const typeDegatsParId = indexParId('damageTypes', damageTypes);
 export function findDamageTypeById(id: string | null | undefined): DamageTypeData | undefined {
   return typeDegatsParId(id);
 }
-const creatureParId = indexParId('creatures', creatures);
-/** Résout une créature par son `id` STABLE — référence runtime/données (scènes, encounters). */
+/** Résout une créature par son `id` STABLE, sous sa forme EFFECTIVE (`composer`), comme `findSpellById` — référence
+ *  runtime/données (scènes, encounters). */
 export function findCreatureById(id: string | undefined): CreatureData | undefined {
-  return creatureParId(id);
+  return entreeDe('creatures', id, catalogueDuProcessus());
 }
 export { isNamed } from './schemas/catalogue/porteurs';
 export { groupeDeLArme } from './schemas/catalogue/objets';
@@ -1565,7 +1567,7 @@ export { libelleOuAbsence, specEntryLabel, type AdvancementRef } from './schemas
 /** Libellé d'affichage d'une `RefDesignee` : « Magie des Arcanes (Ghur) » — base (repli sur l'id) + spec —,
  *  ou d'un emplacement `choix` par `choixLabel`. Aucun site ne s'en sert de clé : une identité de
  *  référence est `refKey(id, spec)`. */
-export function refLabel(category: string, ref: RefASpecialisation, repli = ref.id): PlayerText {
+export function refLabel(category: string, ref: RefASpecialisation, repli = ref.id): NomDeDonnee {
   return refLabelSousCatalogue(category, ref, repli, catalogueDuProcessus());
 }
 export { qualityInstance } from './schemas/catalogue/objets';

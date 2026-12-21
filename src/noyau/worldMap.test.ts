@@ -19,10 +19,12 @@ import {
   quaiDuGroupe,
   carteEcrite,
   dansLaRegion,
+  arcsDesRoutes,
   distancesDepuis,
   ouSeTient,
   regionDe,
   type MapPlace,
+  type MapRoute,
 } from './worldMap';
 import { findCargoEntryById } from '../engine/cargo';
 import { conditionCtx } from '../engine/flowCore';
@@ -33,7 +35,7 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE, avecLaPosition } from './compagnies';
 import { etatInitialDuJeu } from './etat';
-import type { IdDeRegion } from '../lib/idDeLieu';
+import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { LIVRE_DE_SCENE, terrainDeTest } from './monde/sceneCatalogue.testkit';
 import { LIVRE_DES_SERVICES_DE_CARTE } from './worldMapCatalogue.testkit';
@@ -176,6 +178,59 @@ describe('parseProject — validation du format projet', () => {
       { id: 'empire', label: 'Empire', parent: { id: 'reikland' } },
       { id: 'reikland', label: 'Reikland', parent: { id: 'empire' } },
     ]))).toThrow(/la région « empire » se contient elle-même par ses régions parentes/);
+  });
+
+  it('refuse une ville dont un lieu ou le contour sort du cadre de son plan, 0 à 100 sur chaque axe (#4277)', () => {
+    const lire = (carte: Record<string, unknown>) => () => parseProject(projet([scene('s1'), scene('s2')], { worldMap: carte }), CAT);
+    const ville = (contour: { x: number; y: number }[]) => [{ id: 'empire', label: 'Empire' }, { id: 'reikland', label: 'Reikland', parent: { id: 'empire' }, plan: { pos: { x: 300, y: 50 } }, contour }];
+    const dedans = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }];
+    const enVille = (pos: { x: number; y: number }) => ({ ...carteARegions(ville(dedans)), places: [{ ...place('s1'), pos, region: { id: 'reikland' } }, { ...place('s2'), pos: { x: -5, y: 140 } }] });
+    expect(lire(enVille({ x: 100, y: 0 }))).not.toThrow();
+    expect(lire(enVille({ x: 101, y: 50 }))).toThrow(/le lieu « s1 » sort du cadre du plan de la ville « reikland »/);
+    expect(lire(carteARegions(ville([...dedans, { x: 50, y: -1 }])))).toThrow(/le contour de la région « reikland » sort du cadre du plan de la ville « reikland »/);
+  });
+
+  it('refuse tout point dont le cadre est une ville hors de son plan : contour d’une sous-région, symbole d’une ville imbriquée, décor (#4277)', () => {
+    const lire = (carte: Record<string, unknown>) => () => parseProject(projet([scene('s1'), scene('s2')], { worldMap: carte }), CAT);
+    const sous = (patch: Record<string, unknown>) => carteARegions([
+      { id: 'empire', label: 'Empire' },
+      { id: 'reikland', label: 'Reikland', parent: { id: 'empire' }, plan: { pos: { x: 300, y: 50 } } },
+      { id: 'quartier', label: 'Quartier', parent: { id: 'reikland' }, ...patch },
+    ]);
+    const contour = (y: number) => [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 50, y }];
+    expect(lire(sous({ contour: contour(100) }))).not.toThrow();
+    expect(lire(sous({ contour: contour(101) }))).toThrow(/le contour de la région « quartier » sort du cadre du plan de la ville « reikland »/);
+    expect(lire(sous({ plan: { pos: { x: 0, y: 100 } } }))).not.toThrow();
+    expect(lire(sous({ plan: { pos: { x: -1, y: 50 } } }))).toThrow(/le symbole de la ville « quartier » sort du cadre du plan de la ville « reikland »/);
+    const decor = (pos: { x: number; y: number }) => ({ plan: { pos: { x: 10, y: 10 }, decor: {
+      poses: [{ id: 'colline', motif: 'relief/colline', pos }],
+      zones: [{ id: 'bois', motif: 'vegetation/sapin', contour: [{ x: 0, y: 0 }, { x: 10, y: 0 }, pos], graine: 1 }],
+      traces: [{ id: 'riviere', motif: 'eau/riviere', points: [{ x: 0, y: 0 }, pos] }],
+    } } });
+    expect(lire(sous(decor({ x: 100, y: 100 })))).not.toThrow();
+    for (const quoi of ['la pose « colline »', 'la zone « bois »', 'le tracé « riviere »'])
+      expect(lire(sous(decor({ x: 100, y: 120 })))).toThrow(`${quoi} du décor sort du cadre du plan de la ville « quartier »`);
+  });
+
+  it('refuse un lieu ou une ville au point même du symbole d’une ville sœur, sur le même cadre (#4277)', () => {
+    const lire = (carte: Record<string, unknown>) => () => parseProject(projet([scene('s1'), scene('s2')], { worldMap: carte }), CAT);
+    const deuxVilles = (pos: { x: number; y: number }, ville2: { x: number; y: number }) => ({
+      ...carteARegions([
+        { id: 'empire', label: 'Empire' },
+        { id: 'reikland', label: 'Reikland', parent: { id: 'empire' }, plan: { pos: { x: 30, y: 40 } } },
+        { id: 'talabecland', label: 'Talabecland', parent: { id: 'empire' }, plan: { pos: ville2 } },
+      ]),
+      places: [{ ...place('s1'), pos: { x: 30, y: 40 }, region: { id: 'reikland' } }, { ...place('s2'), pos, region: { id: 'empire' } }],
+    });
+    expect(lire(deuxVilles({ x: 31, y: 40 }, { x: 70, y: 60 })), 'le lieu s1 au même point, mais au cadre de la ville').not.toThrow();
+    expect(lire(deuxVilles({ x: 30, y: 40 }, { x: 70, y: 60 }))).toThrow(/le lieu « s2 » se pose au point même du symbole de la ville « reikland », sur le même cadre/);
+    expect(lire(deuxVilles({ x: 31, y: 40 }, { x: 30, y: 40 }))).toThrow(/la ville « talabecland » se pose au point même du symbole de la ville « reikland », sur le même cadre/);
+  });
+
+  it('refuse une ville dont l’id est celui d’un lieu : son symbole sur le cadre parent porterait l’id du lieu (#4277)', () => {
+    const lire = (id: string) => () => parseProject(projet([scene('s1'), scene('s2')], { worldMap: carteARegions([{ id: 'empire', label: 'Empire' }, { id: 'reikland', label: 'Reikland', parent: { id: 'empire' } }, { id, label: 'Ville', parent: { id: 'empire' }, plan: { pos: { x: 50, y: 50 } } }]) }), CAT);
+    expect(lire('ville')).not.toThrow();
+    expect(lire('s2')).toThrow(/la ville « s2 » porte l'id d'un lieu de la carte/);
   });
 
   it.each([5, 31, -40])('refuse le décalage de météo %s, hors de 0 et de ±10 à ±30', (decalageMeteo) => {
@@ -568,19 +623,19 @@ describe('distancesDepuis — distances depuis un lieu sur un ensemble de routes
       { id: 'cd', a: { id: 'c' }, b: { id: 'd' }, km: 2, modes: ['pied'] },
     ],
   });
-  const depuis = (lieu: string) => carte.routes.filter((r) => r.a.id === lieu || r.b.id === lieu);
+  const depuis = (cout: (r: MapRoute) => number) => (lieu: IdDeLieu) => arcsDesRoutes(carte.routes.filter((r) => r.a.id === lieu || r.b.id === lieu), lieu, cout);
   const km = (r: { km: number }) => r.km;
 
   it('le plus court chemin de chaque lieu, au coût de la route, et la route du premier pas', () => {
-    const { distance, premierPas } = distancesDepuis(lieuDeTest('a'), depuis, km);
+    const { distance, premierPas } = distancesDepuis(lieuDeTest('a'), depuis(km));
     expect(Object.fromEntries(distance)).toEqual({ a: 0, b: 4, c: 5, d: 7 });
     expect(Object.fromEntries([...premierPas].map(([l, r]) => [l, r.id]))).toEqual({ b: 'ab', c: 'ab', d: 'ab' });
   });
 
   it('le coût est celui que l’appelant donne, et un lieu évité n’est jamais traversé', () => {
-    const enHeures = distancesDepuis(lieuDeTest('a'), depuis, (r) => (r.id === 'bc' ? 10 : r.km / 2));
+    const enHeures = distancesDepuis(lieuDeTest('a'), depuis((r) => (r.id === 'bc' ? 10 : r.km / 2)));
     expect(Object.fromEntries(enHeures.distance)).toEqual({ a: 0, b: 2, c: 4.5, d: 5.5 });
-    const sansB = distancesDepuis(lieuDeTest('a'), depuis, km, new Set([lieuDeTest('b')]));
+    const sansB = distancesDepuis(lieuDeTest('a'), depuis(km), new Set([lieuDeTest('b')]));
     expect(Object.fromEntries(sansB.distance)).toEqual({ a: 0, c: 9, d: 11 });
   });
 });

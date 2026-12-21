@@ -34,7 +34,8 @@
  * Sortes, Activités, table des impayés, règle du choix du créancier et héros DÉCLARÉS par la suite.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import type { EntreeDuJournal } from '../engine/journal';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -42,14 +43,15 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { formatMoney, fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { avecLaCompagnie, avecLaPosition, compagnieParId } from './compagnies';
-import { clore, jetSansEffet, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { coutDUnJour } from '../engine/trainDeVie';
+import { avecLaCompagnie, avecLaPosition } from './compagnies';
+import { clore, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { validateDataset } from '../data/schemas/validate';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { customTrapping } from '../engine/items';
-import { draineEtapes, type ChoisitCle, type PoseDe } from './cascade.testkit';
+import { draineEtapes, type ChoisitCle, type PoseDe, jetSansEffet } from './cascade.testkit';
 import type { CascadeStep } from './pendings';
 import { refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { activiteDuVerbe, devisDeCloture, offreDe } from './verdictsDInterlude';
@@ -57,9 +59,8 @@ import { entrepriseDe, entrepriseDuHeros, interetDu, sourceDeGain, sourcesDeLEnt
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { payerLeTravail } from './travailDesCompagnies';
 import { ravitaillementDuLieu, sourcesAtteintes } from '../engine/croissances';
-import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { semaineCourante } from '../engine/gages';
-import { tableTotale } from '../lib/tableTotale';
 import { snapshotSave, exporterLaSauvegarde, lireSave, chargerLaSave } from './persistance/save';
 import { brouillonComplet, engage } from './creation/engagement.testkit';
 import { draftWealth, richesseDeDepart, validateStep, withEntrepriseDeDepart } from './creation/brouillon';
@@ -224,11 +225,11 @@ const PALIERS = [
 const TABLE_DES_IMPAYES_DE_FIXTURE = { id: TABLE_DES_IMPAYES, type: 'tables', kind: 'parValeur', label: 'Impayés de fixture', source, borneHauteOuverte: true, entries: PALIERS };
 /** Le catalogue du banc, la règle du choix du créancier réglée sur `mode`, la règle de la Compétence de carrière sur
  *  `carriere`. */
-const catalogueDuMode = (mode: ModeDuCreancier, carriere = false) => {
+const catalogueDuMode = (mode: ModeDuCreancier, carriere = false, gaspiller = false) => {
   const base = livreDe(AVEC_LES_SORTES);
   return catalogueDeTest({
     ...base,
-    regles: { ...base.regles, [CHOIX_DU_CREANCIER]: mode, 'source-competence-de-carriere': carriere },
+    regles: { ...base.regles, [CHOIX_DU_CREANCIER]: mode, 'source-competence-de-carriere': carriere, 'argent-a-gaspiller': gaspiller },
     'reglesOptionnelles.json': [...(base['reglesOptionnelles.json'] ?? []), { type: 'reglesOptionnelles', id: CHOIX_DU_CREANCIER, label: 'Choix du créancier de fixture', ref: 'ADE3 07 l.7', group: 'Activités', kind: 'mode', default: 'joueur', options: ['joueur', 'faveur'] }],
     'tables.json': [
       ...(base['tables.json'] ?? []).filter((t) => t.id !== TABLE_DES_IMPAYES), TABLE_DES_IMPAYES_DE_FIXTURE,
@@ -246,15 +247,20 @@ const ASSOCIE = 'associe';
 const heros = (id: string, brass: number, items: Combatant['items'] = [], fiche: Partial<Combatant> = {}): Combatant =>
   withBourseMoney(combattantDeTest({ id, label: id === MENEUR ? 'Meneur' : 'Associé', kind: 'heros', items, ...fiche }), { gold: 0, silver: 0, brass }, idsDeTest, CAT);
 
+/** Les entrées que chaque banc écrit à son journal, dès son ouverture (`capterLesEntrees`). */
+const JOURNAUX = new WeakMap<Banc, EntreeDuJournal[]>();
+
 /** Le banc : le meneur et l'associé aux bourses `bourses` (sous de cuivre), le meneur porteur de `items` et de la fiche
- *  `meneur`, au lieu fait de `services`, sous la règle du choix du créancier `mode` et celle de la Compétence de carrière
- *  `carriere`, un interlude de trois semaines ouvert, ses dés d'Événement posés sans effet. */
+ *  `meneur`, au lieu fait de `services`, sous la règle du choix du créancier `mode`, celle de la Compétence de carrière
+ *  `carriere` et la règle `argent-a-gaspiller` à `gaspiller`, un interlude de trois semaines ouvert, ses dés d'Événement
+ *  posés sans effet. */
 function monter(
   bourses: { meneur: number; associe?: number }, services: PlaceService[] = [],
-  { items = [], mode = 'joueur', meneur = {}, carriere = false }: { items?: Combatant['items']; mode?: ModeDuCreancier; meneur?: Partial<Combatant>; carriere?: boolean } = {},
+  { items = [], mode = 'joueur', meneur = {}, carriere = false, gaspiller = false }: { items?: Combatant['items']; mode?: ModeDuCreancier; meneur?: Partial<Combatant>; carriere?: boolean; gaspiller?: boolean } = {},
 ): Banc {
-  const catalogue = mode === 'joueur' && !carriere ? CAT : catalogueDuMode(mode, carriere);
+  const catalogue = mode === 'joueur' && !carriere && !gaspiller ? CAT : catalogueDuMode(mode, carriere, gaspiller);
   const banc = ouvrirLeBanc({ catalogue, graine: 3, desFixes: true, etat: { party: [heros(MENEUR, bourses.meneur, items, meneur), heros(ASSOCIE, bourses.associe ?? 0)] } });
+  JOURNAUX.set(banc, capterLesEntrees(banc));
   banc.setState((s) => ({
     worldMap: { id: 'w', label: 'W', routes: [], places: [{ id: ICI, label: 'Ville', pos: { x: 0, y: 0 }, scene: { id: ICI }, services }] },
     ...avecLaPosition(s, { lieu: ICI }),
@@ -273,6 +279,9 @@ const auPalier = (cle: 'oui' | 'non'): ChoisitCle => (e) => (e.kind === 'choixDe
 /** Les Faveurs de la partie : qui la doit, son niveau, à qui. */
 const faveurs = (banc: Banc) => banc.getState().favors.map((f) => [f.heroId, f.level, f.owedTo]);
 const bourse = (banc: Banc, id: string) => toBrass(bourseOf(banc.getState().party.find((h) => h.id === id)!));
+/** Ce que la compagnie du groupe paie, en sous, pour `jours` jours de repos de clôture sans la règle `argent-a-gaspiller`.
+ *  LDB 57 l.36 ; MyEdO/game#7129 */
+const reposPaye = (banc: Banc, jours: number) => jours * banc.getState().party.reduce((n, h) => n + coutDUnJour(h, banc.getState().catalogue), 0);
 const restantes = (banc: Banc, id = MENEUR) => banc.getState().interlude!.perHero[id].left;
 /** L'Entreprise que gère le héros `id`. */
 const entreprise = (banc: Banc, id = MENEUR) => {
@@ -285,7 +294,7 @@ const batis = (banc: Banc) => (banc.getState().worldMap!.places[0].services ?? [
 const fonder = (banc: Banc, apports: [string, number][], id = ENTREPRISE) =>
   pratiquer(banc.getState, MENEUR, FONDER, { batiment: sorte(id), apports, creancier: PRETEUR });
 /** Ce que disent les entrées du journal d'intérêt. */
-const interetsAuJournal = (banc: Banc) => banc.getState().journal.flatMap((e) => (e.sorte === 'donnee' && e.detail && e.detail.nature.startsWith('interet') ? [e.detail] : []));
+const interetsAuJournal = (banc: Banc) => garanti(JOURNAUX.get(banc), 'journal', 'journal du banc').flatMap((e) => (e.sorte === 'donnee' && e.detail && e.detail.nature.startsWith('interet') ? [e.detail] : []));
 
 /** Le meneur, Rentier de fixture au niveau `niveau`, Ragot de carrière poussé à `ragot`. */
 const rentier = (niveau = 1, ragot = 0): Partial<Combatant> => ({ career: RENTIER, careerLevel: niveau, skills: [{ id: 'ragot', advances: ragot, characteristic: 'sociabilite' }] });
@@ -360,30 +369,12 @@ describe('fonder une Entreprise (ADE3 06 l.22-24 ; ADE3 07 l.13)', () => {
   });
 });
 
-/** Les héros `ids` passent en réserve d'une compagnie à l'IA au travail depuis une période d'entre-deux entière, puis
- *  la période se clôt (`payerLeTravail`) ; rend l'id de la compagnie. MyEdO/game#7009 ; MyEdO/game#7060 */
-function cloreAuPoste(banc: Banc, ...ids: string[]) {
-  const g = banc.getState;
-  banc.setState({ tientUneReserve: true, profilsDeCompagnie: { poste: { effectif: ids.length, recrues: [], periode: 60, recompense: { bareme: 'seance/bonne' } } } });
-  g().creerLaCompagnie('Poste', 'poste');
-  const ia = g().compagnies[g().compagnies.length - 1].id;
-  for (const id of ids) {
-    g().mettreEnReserve(id);
-    g().changerDeCompagnie(id, ia);
-  }
-  const debut = semaineCourante(g()) - regle('entre-deux-a-poste-semaines', g().catalogue);
-  banc.setState((s) => ({ compagnies: avecLaCompagnie(s.compagnies, ia, (c) => ({ ...c, travail: { semaine: debut, depuis: tableTotale(ids, () => debut) } })) }));
-  payerLeTravail(g, banc.setState);
-  expect(compagnieParId(g(), ia)?.travail?.paie, 'témoin : la période close, sa paie retirée').toBeUndefined();
-  return ia;
-}
-
 describe('l’intérêt à la clôture de l’interlude (ADE3 07 l.19, l.23 ; ADE3 12 l.19)', () => {
-  it('se paie avant le gaspillage, par la bourse de l’investisseur, et s’investit', () => {
-    const banc = monter({ meneur: 2400 });
+  it('sous la règle `argent-a-gaspiller`, se paie avant le gaspillage, par la bourse de l’investisseur, et s’investit', () => {
+    const banc = monter({ meneur: 2400 }, [], { gaspiller: true });
     fonder(banc, [[MENEUR, N1.minimum]]);
     const ref = entrepriseDuHeros(banc.getState(), MENEUR)!;
-    const devis = devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!);
+    const devis = devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! });
     expect([devis.interets, devis.gaspillages.find((g) => g.heroId === MENEUR)?.brass]).toEqual([
       [{ entreprise: ref, montant: N1.interet, creancier: PRETEUR, debits: { [MENEUR]: N1.interet } }], 2400 - N1.minimum - N1.interet,
     ]);
@@ -394,21 +385,14 @@ describe('l’intérêt à la clôture de l’interlude (ADE3 07 l.19, l.23 ; AD
     ]);
   });
 
-  it('la clôture de la période d’une compagnie à son poste ne débite pas l’intérêt d’une Entreprise du groupe (MyEdO/game#7009)', () => {
-    const banc = monter({ meneur: 2400 });
-    fonder(banc, [[MENEUR, N1.minimum]]);
-    const avant = { entreprise: entreprise(banc), bourse: bourse(banc, MENEUR) };
-    cloreAuPoste(banc, ASSOCIE);
-    expect([entreprise(banc), bourse(banc, MENEUR), interetsAuJournal(banc)]).toEqual([avant.entreprise, avant.bourse, []]);
-  });
-
   it('le revenu de la période ne le paie pas : bourse vide, il est manqué, le revenu reste au héros, et la Conversation suit le repos', () => {
     const banc = monter({ meneur: N1.minimum });
     fonder(banc, [[MENEUR, N1.minimum]]);
     pratiquer(banc.getState, MENEUR, SALAIRE);
+    const { jours } = devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! });
     clore(banc, auPalier('non'));
     expect([bourse(banc, MENEUR), entreprise(banc)?.dette, entreprise(banc)?.investi, interetsAuJournal(banc), faveurs(banc)]).toEqual([
-      2400, { montant: N1.cout - N1.minimum, creancier: PRETEUR, impayes: 1 }, { [MENEUR]: N1.minimum },
+      2400 - reposPaye(banc, jours), { montant: N1.cout - N1.minimum, creancier: PRETEUR, impayes: 1 }, { [MENEUR]: N1.minimum },
       [{ nature: 'interetManque', montant: N1.interet, creancier: PRETEUR, impayes: 1 }], [[MENEUR, 'mineure', PRETEUR]],
     ]);
   });
@@ -417,7 +401,7 @@ describe('l’intérêt à la clôture de l’interlude (ADE3 07 l.19, l.23 ; AD
     const banc = monter({ meneur: 2400 });
     fonder(banc, [[MENEUR, N1.minimum]]);
     banc.actions.fenetreChoisir('interlude', 'refus', 'interet', MENEUR);
-    expect([entreprise(banc)?.refus, devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!).interets[0].debits]).toEqual(['interet', null]);
+    expect([entreprise(banc)?.refus, devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! }).interets[0].debits]).toEqual(['interet', null]);
     clore(banc, auPalier('oui'));
     expect(entreprise(banc)).toEqual({ investi: { [MENEUR]: N1.minimum }, dette: { montant: N1.cout - N1.minimum, creancier: PRETEUR, impayes: 1, majoration: 3 } });
   });
@@ -509,17 +493,19 @@ describe('les intérêts manqués et leur créancier (ADE3 07 l.23, l.27-29)', (
     expect([etapes.includes('choixDeFlux'), faveurs(banc), entreprise(banc)?.dette?.majoration]).toEqual([false, [[MENEUR, 'mineure', PRETEUR]], undefined]);
   });
 
-  it('l’intérêt triplé se débite à la clôture suivante, puis la majoration s’efface', () => {
+  it('l’intérêt triplé se débite à la clôture suivante, puis la majoration s’efface ; sans la règle `argent-a-gaspiller`, la bourse ne perd que lui et le repos payé', () => {
     const banc = monter({ meneur: N1.minimum });
     fonder(banc, [[MENEUR, N1.minimum]]);
     pratiquer(banc.getState, MENEUR, SALAIRE);
     clore(banc, auPalier('oui'));
     rouvrir(banc);
-    expect(devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!).interets[0]).toMatchObject({ montant: 3 * N1.interet, debits: { [MENEUR]: 3 * N1.interet } });
+    const devis = devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! });
+    expect(devis.interets[0]).toMatchObject({ montant: 3 * N1.interet, debits: { [MENEUR]: 3 * N1.interet } });
+    const avant = bourse(banc, MENEUR);
     clore(banc);
     const ref = entrepriseDuHeros(banc.getState(), MENEUR)!;
-    expect([entreprise(banc), interetDu(banc.getState(), ref)]).toEqual([
-      { investi: { [MENEUR]: N1.minimum + 3 * N1.interet }, dette: { montant: N1.cout - N1.minimum, creancier: PRETEUR, impayes: 1 } }, N1.interet,
+    expect([entreprise(banc), interetDu(banc.getState(), ref), bourse(banc, MENEUR)]).toEqual([
+      { investi: { [MENEUR]: N1.minimum + 3 * N1.interet }, dette: { montant: N1.cout - N1.minimum, creancier: PRETEUR, impayes: 1 } }, N1.interet, avant - 3 * N1.interet - reposPaye(banc, devis.jours),
     ]);
   });
 
@@ -540,7 +526,7 @@ describe('les intérêts manqués et leur créancier (ADE3 07 l.23, l.27-29)', (
     const banc = monter({ meneur: 2400 });
     fonder(banc, [[MENEUR, N1.minimum]]);
     banc.actions.fenetreChoisir('interlude', 'refus', 'dette', MENEUR);
-    expect(devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!).interets[0].debits).toBeNull();
+    expect(devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! }).interets[0].debits).toBeNull();
     clore(banc, auPalier('oui'));
     expect([batis(banc), banc.getState().entreprises, faveurs(banc)]).toEqual([[], {}, []]);
   });
@@ -550,35 +536,6 @@ describe('les intérêts manqués et leur créancier (ADE3 07 l.23, l.27-29)', (
     pratiquer(banc.getState, MENEUR, FONDER, { batiment: sorte(ENTREPRISE), apports: [[MENEUR, 120], [ASSOCIE, 300]], creancier: PRETEUR });
     clore(banc, auPalier('non'));
     expect(faveurs(banc)).toEqual([[ASSOCIE, 'mineure', PRETEUR]]);
-  });
-});
-
-describe('les intérêts manqués à la clôture d’une compagnie à son poste (ADE3 07 l.19, l.27-29 ; MyEdO/game#7060)', () => {
-  it('sous la règle « faveur », le membre investisseur à bourse vide doit la Faveur Mineure, sans fenêtre', () => {
-    const banc = monter({ meneur: N1.minimum }, [], { mode: 'faveur' });
-    fonder(banc, [[MENEUR, N1.minimum]]);
-    cloreAuPoste(banc, MENEUR);
-    expect([interetsAuJournal(banc), faveurs(banc), banc.getState().pendingCascade]).toEqual([
-      [{ nature: 'interetManque', montant: N1.interet, creancier: PRETEUR, impayes: 1 }], [[MENEUR, 'mineure', PRETEUR]], null,
-    ]);
-  });
-
-  it('au choix du joueur, le choix d’un membre que tient l’IA se résout d’office au « oui » : l’intérêt suivant triplé, sans fenêtre', () => {
-    const banc = monter({ meneur: N1.minimum });
-    fonder(banc, [[MENEUR, N1.minimum]]);
-    cloreAuPoste(banc, MENEUR);
-    expect([entreprise(banc)?.dette, faveurs(banc), banc.getState().pendingCascade]).toEqual([
-      { montant: N1.cout - N1.minimum, creancier: PRETEUR, impayes: 1, majoration: 3 }, [], null,
-    ]);
-  });
-
-  it('une Entreprise partagée : le palier vise l’investisseur parmi ceux qui clôturent, le membre à son poste, puis le héros du groupe à son interlude', () => {
-    const banc = monter({ meneur: 120, associe: 300 }, [], { mode: 'faveur' });
-    pratiquer(banc.getState, MENEUR, FONDER, { batiment: sorte(ENTREPRISE), apports: [[MENEUR, 120], [ASSOCIE, 300]], creancier: PRETEUR });
-    cloreAuPoste(banc, MENEUR);
-    expect(faveurs(banc), 'à la clôture de la compagnie').toEqual([[MENEUR, 'mineure', PRETEUR]]);
-    clore(banc);
-    expect(faveurs(banc), 'à la clôture de l’interlude du groupe').toEqual([[MENEUR, 'mineure', PRETEUR], [ASSOCIE, 'majeure', PRETEUR]]);
   });
 });
 

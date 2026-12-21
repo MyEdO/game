@@ -83,8 +83,8 @@ afterEach(fermerLaTable);
 
 /** L'état que rejoue le texte `texte` d'un fichier de partie du contenu `contenu`. */
 function etatDuFichier(texte: string, contenu: ContenuDUnJeu = CONTENU) {
-  const { entete, gestes } = lireLeFichier(CATALOGUE, texte);
-  const r = rejouer(CATALOGUE, contenu, entete, gestes);
+  const { entete, gestes } = lireLeFichier(CATALOGUE, contenu.campagnes, texte);
+  const r = rejouer(CATALOGUE, contenu.campagnes, contenu, entete, gestes);
   try {
     const { compagnies, tourDeCampagne, net, gameTime } = r.partie.etat();
     return structuredClone({ compagnies, tourDeCampagne, mySeat: net.mySeat, gameTime });

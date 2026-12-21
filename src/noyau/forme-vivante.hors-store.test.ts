@@ -54,7 +54,7 @@ describe('parseProject — forme vivante', () => {
     const sc = scene({ desc: 'Réplique maison.' });
     sc.startMessage = { texte: 'Introduction dynamique : ' + sc.id, adapteDe: ADAPTE };
     sc.triggers[0].flow = { kind: 'sequence', etapes: [
-      { kind: 'effet', effet: { type: 'setObjective', id: 'objectif', ...MATERIALISE } },
+      { kind: 'effet', effet: { type: 'setObjective', id: 'objectif', titre: 'Objectif', ...MATERIALISE } },
       { kind: 'effet', effet: { type: 'grantFavor', level: 'mineure', owedTo: 'Créancier', ...MATERIALISE } },
       { kind: 'test', test: { skill: { id: 'escalade' }, difficulty: 'intermediaire', stake: { authored: 'Enjeu.', adapteDe: ADAPTE } }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
       { kind: 'choix', invite: 'Entrer ?', adapteDe: ADAPTE, oui: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'narrative', text: 'Narration.', adapteDe: ADAPTE }] } } },
@@ -66,7 +66,7 @@ describe('parseProject — forme vivante', () => {
     expect(disque.narratif).toEqual(recu.narratif);
     expect(disque.worldMap.routes[0].refus).toEqual(recu.worldMap.routes[0].refus);
     expect(disque.scenes[0].triggers[0].flow.etapes.slice(0, 2).map((n: { effet: Record<string, unknown> }) => n.effet)).toEqual([
-      { type: 'setObjective', id: 'objectif', descRef: DESC_REF },
+      { type: 'setObjective', id: 'objectif', titre: 'Objectif', descRef: DESC_REF },
       { type: 'grantFavor', level: 'mineure', owedTo: 'Créancier', descRef: DESC_REF },
     ]);
     const materialise = structuredClone(disque);

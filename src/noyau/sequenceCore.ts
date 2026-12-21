@@ -23,7 +23,7 @@
  * (`findTableEntry`, `engine/tables.ts`) et les effets par manche (`applyOps`, `engine/ops.ts`). Elles
  * s'ajoutent à `SequenceParams` avec le système qui les exerce — le socle ne porte que du vocabulaire vivant.
  */
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { openSequence } from './rollSeam';
@@ -99,10 +99,13 @@ export interface SequenceTieSide {
 }
 export type SequenceTieBreak = (a: SequenceTieSide, b: SequenceTieSide) => 'a' | 'b' | 'egalite';
 
-/** Le récit du départage DÉCLARÉ (ce qu'il a lu de chaque camp) — `undefined` s'il n'en tient pas. */
-export function recitDuDepartage(departage: string | undefined, a: SequenceTieSide, b: SequenceTieSide): string | undefined {
-  const recit = departage ? tablesPosees().departages[departage]?.recit : undefined;
-  return recit ? recit(a, b) : undefined;
+/** Le chiffre des unités du d100 d'un camp, son « dé d'unités » : 100 → 0. NADJ 16 l.105 */
+const chiffreDesUnites = (c: SequenceTieSide): number => c.roll % 10;
+
+/** Ce que le départage DÉCLARÉ a lu de chaque camp, `mien` pour `a`, `sien` pour `b` — `undefined` s'il ne lit rien. */
+export function departageLu(departage: string | undefined, a: SequenceTieSide, b: SequenceTieSide): { mien: number; sien: number } | undefined {
+  const lu = departage ? tablesPosees().departages[departage]?.lu : undefined;
+  return lu ? { mien: lu(a), sien: lu(b) } : undefined;
 }
 
 /** Départage une égalité selon le nom DÉCLARÉ. Aucun (ou inconnu) : l'égalité reste. */
@@ -142,10 +145,10 @@ export function resolveSequencePotTurn(
  * L'ISSUE d'un tour, en une phrase — ce que le lancer vient de PRODUIRE, pas la plage où il tombe.
  * La distinction est nécessaire : une même plage peut porter deux issues (atteindre la cible, ou la
  * passer au suivant), et une fenêtre qui n'annonce que la plage laisse le joueur découvrir sa
- * victoire à l'écran d'après. Rendue par le SOCLE (l'issue appartient à la famille), affichée par
- * qui veut ; `undefined` = aucune conséquence nommable, l'appelant garde le libellé de sa plage.
+ * victoire à l'écran d'après. La seule rédaction de l'issue, lue par l'encart du lancer et par le journal
+ * (`texteDuCompte`) ; `undefined` = aucune conséquence nommable, l'appelant garde le libellé de sa plage.
  */
-export function sequencePotIssue(outcome: SequencePotOutcome): string | undefined {
+export function texteDeLIssueDuPot(outcome: SequencePotOutcome): string | undefined {
   if (outcome.wins) return t('seqPot.issueRafle');
   if (outcome.out) return t('seqPot.issueSort');
   if (outcome.takes) return t('seqPot.issueReprend');
@@ -210,7 +213,7 @@ export function sequenceVolleyRounds(rules: SequenceVolleyRules, lanceurs: numbe
 export function sequenceCumulDuCamp<P>(
   seq: SequenceState<P>,
   camp: string,
-  r: { success: boolean; sl: number },
+  r: { success: boolean; sl: number; isDouble: boolean },
 ): { total: number; done: boolean; echoue: boolean } {
   return extendedTestStep(seq.cumuls[camp] ?? 0, r, seq.parametres.target ?? Number.POSITIVE_INFINITY, getTestPolicy());
 }
@@ -218,7 +221,7 @@ export function sequenceCumulDuCamp<P>(
 /** Les cumuls de TOUS les camps après leur manche — un seul appel, un Record neuf. */
 export function sequenceCumulsDeLaManche<P>(
   seq: SequenceState<P>,
-  rounds: Record<string, { success: boolean; sl: number }>,
+  rounds: Record<string, { success: boolean; sl: number; isDouble: boolean }>,
 ): { cumuls: Record<string, number>; atteints: string[]; perdants: string[] } {
   const cumuls: Record<string, number> = { ...seq.cumuls };
   const atteints: string[] = [];
@@ -486,7 +489,7 @@ export function closeSequenceRound(get: Get, set: Set, mancheClose: MancheClose)
     openSequenceRound(get, set);
     return;
   }
-  if (outcome === SEQUENCE_BORNE) get().ecrireAuJournal(ligneDeTexte(t('seq.borne', { max: borneOf(apres.parametres) })));
+  if (outcome === SEQUENCE_BORNE) get().ecrireAuJournal(entreeDeJalon({ flux: 'sequence', moment: 'borne', tours: borneOf(apres.parametres) }));
   clearSequence(set);
   def.denouer?.(get, set, apres, outcome);
 }
@@ -571,13 +574,12 @@ export const TABLES = {
   departages: {
     /** L'égalité reste une égalité. */
     nul: { departage: () => 'egalite' },
-    /** « les joueurs comparent le résultat de leur dé d'unités pour ce Test. Celui qui a le nombre le
-     *  plus bas gagne » (NADJ 16 l.105). Le chiffre des unités d'un d100 : 100 → 0. */
-    'units-lowest': { departage: (a, b) => {
-      const ua = a.roll % 10;
-      const ub = b.roll % 10;
+    /** NADJ 16 l.105 */
+    'units-lowest': { lu: chiffreDesUnites, departage: (a, b) => {
+      const ua = chiffreDesUnites(a);
+      const ub = chiffreDesUnites(b);
       return ua < ub ? 'a' : ub < ua ? 'b' : 'egalite';
-    }, recit: (a, b) => t('sequence.departageUnites', { mien: a.roll % 10, sien: b.roll % 10 }) },
+    } },
   } satisfies PartDeTable<'departages', typeof DEPARTAGES>,
   effetsDePot: {
     /** Le joueur RAFLE le pot et remporte la manche (`NADJ 16 l.17`). */

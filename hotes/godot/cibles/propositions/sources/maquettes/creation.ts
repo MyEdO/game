@@ -7,8 +7,8 @@
  * `src/data/carrieres-aleatoires.json`) ouvrent la création.
  */
 import type { Bouton, Element, Entite, Formulaire, Puce } from '../../../../../../src/hote/elements.ts';
-import { bouton, choix, entite, jauge, jet, ligne, portrait, puce } from './elements.ts';
-import type { Carac, CreationDuHeros, Ecran } from './maquette.ts';
+import { bouton, choix, entite, jauge, jet, ligne, portrait, puce, type ZonesDuKit } from './elements.ts';
+import type { Carac, Ecran, EtatDuKit } from './maquette.ts';
 
 const ETAPES = ['Race', 'Carrière', 'Caractéristiques', 'Signe astral', 'Compétences de race', 'Compétences de carrière', 'Talents', 'Possessions', 'Identité', 'Présentation'];
 
@@ -127,10 +127,10 @@ const acquisALaPage = (page: string, a: Acquis) => entite(`acquis/${page}`, a.ru
  *  refus que l'hôte dit ; `fenetre`, les zones de la fenêtre qui tient la main. */
 const pageDeLaCreation = (nom: string, page: string, corps: Element[], acquis: Acquis[], pressee: string,
   { refus, survol = refus && 'suivante', pages = PAGES, etapes = ETAPES, compagnie = COMPAGNIE, heros = entite('heros', 'Nouveau héros', []), avance = geste('suivante', 'Suivant', refus ?? null), avis, fenetre = {} }:
-  { refus?: string; survol?: string; pages?: string[]; etapes?: string[]; compagnie?: Entite[]; heros?: Entite; avance?: Bouton; avis?: string; fenetre?: Partial<CreationDuHeros['zones']> } = {}): CreationDuHeros => {
+  { refus?: string; survol?: string; pages?: string[]; etapes?: string[]; compagnie?: Entite[]; heros?: Entite; avance?: Bouton; avis?: string; fenetre?: Partial<ZonesDuKit<'parcours'>> } = {}): EtatDuKit<'parcours', 'fiche'> => {
   const rang = pages.indexOf(page);
   return {
-    nom, gabarit: 'fiche', kit: 'parcours', pressee, ...(survol ? { survol } : {}), ...(avis ? { avis } : {}),
+    nom, gabarit: 'fiche', kit: 'parcours', tenue: { pressee, ...(avis ? { avis } : {}) }, ...(survol ? { survol } : {}),
     zones: {
       'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [], 'fenetre.gestes': [], ...fenetre,
       'creation.titre': [{ ...ligne('page', `${etapes[rang]} (${rang + 1}/${pages.length})`), etapes: pages.map((p, k) => geste(p, etapes[k], null, p === page)) }],
@@ -145,7 +145,7 @@ const pageDeLaCreation = (nom: string, page: string, corps: Element[], acquis: A
 
 /** L'état `nom` de la page des Caractéristiques à la méthode `methode` : chaque Caractéristique porte `porte`, la page
  *  retient `retenu` ; `refus`, celui de la suivante, lu au survol ; `pressee`, la Caractéristique ouverte. */
-const pageDesCaracteristiques = (nom: string, methode: Methode, porte: number[], retenu: Acquis, refus?: string, pressee = 'carac/Dex'): CreationDuHeros =>
+const pageDesCaracteristiques = (nom: string, methode: Methode, porte: number[], retenu: Acquis, refus?: string, pressee = 'carac/Dex'): EtatDuKit<'parcours', 'fiche'> =>
   pageDeLaCreation(nom, 'chars', caracteristiques(methode, porte), [...ACQUIS.slice(0, 2), retenu], pressee, { refus });
 
 /* ───────── le signe astral, aux zones de la création du kit ───────── */
@@ -277,7 +277,7 @@ const talents = (deuxieme: Tire, sorciere: boolean, premier = ARTISTE_PEINTRE): 
 /** L'état `nom` de la page des Talents, `deuxieme` tiré au milieu ; d'une Sorcière, `sorciere`. La raison de refus
  *  lue au survol : Vivacité au Maxi, ou le dernier sort que le quota ferme ; `ouvert`, le premier tiré, pressé et ouvert au
  *  détail, et le refus de la suivante. */
-const pageDesTalents = (nom: string, deuxieme: Tire, sorciere: boolean, ouvert?: { premier: Tire; pressee: string; refus: string }): CreationDuHeros => pageDeLaCreation(nom, 'skills.talents', talents(deuxieme, sorciere, ouvert?.premier),
+const pageDesTalents = (nom: string, deuxieme: Tire, sorciere: boolean, ouvert?: { premier: Tire; pressee: string; refus: string }): EtatDuKit<'parcours', 'fiche'> => pageDeLaCreation(nom, 'skills.talents', talents(deuxieme, sorciere, ouvert?.premier),
   [...(sorciere ? [ACQUIS[0], { rubrique: 'Carrière · Lettrés', valeur: 'Sorcière', px: 50 }, ...ACQUIS.slice(2)] : ACQUIS), ...COMPETENCES_PAR_PAGE, TALENTS], ouvert?.pressee ?? 'talentDeCarriere',
   ouvert ? { refus: ouvert.refus } : { survol: sorciere ? `sorts/${MINEURS.length - 1}` : 'talentDeCarriere/3' });
 
@@ -359,7 +359,7 @@ const race = (tirage: Element, choisie?: 'Humains' | 'Nains', gardee = false): E
 ];
 
 /** La fenêtre du d100 de la race, avant le dé : son titre, le jet à lancer et ce qu'il décide, le geste qui le lance. */
-const DE_DE_LA_RACE: Partial<CreationDuHeros['zones']> = {
+const DE_DE_LA_RACE: Partial<ZonesDuKit<'parcours'>> = {
   'fenetre.titre': [ligne('titre', 'Race')],
   'fenetre.corps': [jet('jets/0/0', { libelle: 'Tableau des Races aléatoires' }), ligne('enjeu', 'Un d100 sur le Tableau des Races aléatoires : la rangée atteinte est la race du personnage, et la garder telle quelle rapporte le gain du tirage accepté.', 'alerte')],
   'fenetre.gestes': [{ ...geste('lancer', 'Lancer le dé'), focus: true }],
@@ -469,7 +469,7 @@ export default {
     pageDesCaracteristiques('creation-caracteristiques-reassigner', 'reassigner', [9, 8, 7, 13, 14, 10, 16, 12, 11, 15], { rubrique: 'Caractéristiques', valeur: 'Jets réassignés', px: 25 }),
     pageDesCaracteristiques('creation-caracteristiques-points', 'points', [9, 8, 7, 13, 14, 10, 16, 10, 4, 5], { rubrique: 'Caractéristiques', valeur: 'Cent points répartis' }, 'Répartition des 100 Points : total 96/100 Points.'),
     pageDeLaCreation('creation-signe-astral', 'star', signe(), ACQUIS, 'signeChoisi'),
-    pageDeLaCreation('creation-competences-de-race', 'skills.race', competencesDeRace(), [...ACQUIS, { rubrique: 'Compétences de race', valeur: '5 sur 6' }], 'palier/0', { refus: 'Encore une Compétence de race à +3.' }),
+    pageDeLaCreation('creation-competences-de-race', 'skills.race', competencesDeRace(), [...ACQUIS, { rubrique: 'Compétences de race', valeur: '5 sur 6' }], '', { refus: 'Encore une Compétence de race à +3.' }),
     pageDeLaCreation('creation-competences-de-carriere', 'skills.career', competencesDeCarriere(),
       [...ACQUIS, { rubrique: 'Compétences de race', valeur: 'Six augmentées' }, { rubrique: 'Compétences de carrière', valeur: '34 sur 40' }], 'competence/0', { refus: 'Six Augmentations restent à répartir.' }),
     pageDesTalents('creation-talents', { de: 24, nom: 'Chanceux' }, false),

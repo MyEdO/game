@@ -29,7 +29,7 @@ import {
 import { avecSigne } from '../lib/avecSigne';
 import { t } from '../i18n';
 import type { Stockage } from '../lib/stockage';
-import { ligne, type Bouton, type Element, type Entite, type Ligne, type Ton } from './elements';
+import { entite, ligne, type Bouton, type Element, type Entite, type Ligne, type Ton, type ZoneDuKit } from './elements';
 import { reglerUnePreference } from './preferences';
 import { ErreurDeGeste } from './partie';
 import { prendreLeTemoinDesReglesMaison, reglerUneRegleMaison, remettreUneRegleMaison, type PartieReglee } from './reglesMaison';
@@ -57,6 +57,15 @@ export interface ZonesDesReglages {
   'reglages.avis': Ligne[];
   /** « Fermer », dont le `jeu` `{ reglages: false }` ferme le panneau que `{ reglages: true }` ouvre. */
   'reglages.gestes': Bouton[];
+}
+
+/** Les zones que la page des réglages ajoute pour le kit. */
+export interface ZonesDeLaPageDesReglages {
+  /** l'entité qui nomme l'écran, ce qu'il règle en ligne (`sous`). */
+  'reglages.titre': ZoneDuKit<Entite[]>;
+  /** chaque volet des préférences en entité (`volet/<volet>`), dans l'ordre de la table : ses préférences, chacune
+   *  son contrôle puis son aide, comme `reglages.preferences`. */
+  'reglages.volets': ZoneDuKit<Entite[]>;
 }
 
 /**
@@ -125,6 +134,19 @@ function controle(verbe: 'preference' | 'regle', f: Forme, valeur: PrefValue, re
         : { type: 'curseur', id, ton: 'neutre', libelle: f.label, valeur: valeur as number, min: f.min, max: f.max, pas: f.step ?? 1, verbe, arguments: [f.id], refus };
   }
 }
+
+/** La préférence `p` en éléments : son contrôle, puis son aide en ligne, celle du choix tenu quand ses choix ont la
+ *  leur (`aides`). */
+function preferenceEnElements(p: Preference): Element[] {
+  const aide = p.aides?.[String(p.get())] ?? p.hint;
+  return [controle('preference', p, p.get(), null), ...(aide ? [ligne(`preference/${p.id}/aide`, aide)] : [])];
+}
+
+/** Les zones du kit de la page des réglages : son titre, les préférences par volet. */
+export const zonesDeLaPageDesReglages = (): ZonesDeLaPageDesReglages => ({
+  'reglages.titre': [entite('titre', t('ecran.reglages.titre'), [ligne('sous', t('ecran.reglages.sousTitre'))])],
+  'reglages.volets': [...new Set(PREFERENCES.map((p) => p.volet))].map((volet) => entite(`volet/${volet}`, volet, PREFERENCES.filter((p) => p.volet === volet).flatMap(preferenceEnElements))),
+});
 
 /** Le pluriel d'un compte `n`, pour les patrons à `{s}`. */
 const pluriel = (n: number) => ({ n, s: n > 1 ? 's' : '' });
@@ -204,7 +226,7 @@ export function zonesDesReglages(stockage: Stockage | null, regles: Readonly<Rec
   const groupes = [...new Set(offertes.map((r) => r.group))];
   const retraits = prendreLeTemoinDesReglesMaison(stockage);
   return {
-    'reglages.preferences': PREFERENCES.flatMap((p) => [controle('preference', p, p.get(), null), ...(p.hint ? [ligne(`preference/${p.id}/aide`, p.hint)] : [])]),
+    'reglages.preferences': PREFERENCES.flatMap(preferenceEnElements),
     'reglages.regles': groupes.map((groupe) => domaineEnEntite(groupe, offertes, surcharges, refus, etat === null)),
     'reglages.avis': retraits ? [ligne('retraits', t('houseRules.retirees', { liste: nommerLesRetraits(retraits) }), 'alerte')] : [],
     'reglages.gestes': [{ type: 'bouton', id: 'fermer', libelle: t('ecran.reglages.fermer'), jeu: { reglages: false }, presse: false, focus: false, detail: null, touche: null, refus: null, icone: 'interface/fermer' }],

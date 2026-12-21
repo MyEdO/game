@@ -9,7 +9,16 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { synchroniserArmesDuProfil } from './creatureEquip';
 import { recomputeLoadout } from './items';
-import { isConditionLocked, isOutOfAction, pionsRetirables, purgerLesEtats, removeActiveEffects, retirerLEtat, sansReactionAuxEtats } from './conditions';
+import {
+  finDEffet,
+  isConditionLocked,
+  isOutOfAction,
+  pionsRetirables,
+  purgerLesEtats,
+  removeActiveEffects,
+  retirerLEtat,
+  sansReactionAuxEtats,
+} from './conditions';
 import type { Applique } from './faits';
 
 /** Cet État suit-il le porteur hors du combat ? Drapeau DÉCLARÉ sur l'entrée d'`etats.json`
@@ -91,7 +100,7 @@ export const REPORT_DE_COMBATTANT = {
   attenteExposee: rencontre('Une rencontre interrompt la série d’attentes sous le même péril'), // CRB 037 l.55
   recuperationsEnAttente: PERSISTE, // CRB 038 l.13, Tests reportés (#253)
   plaieOuverte: PERSISTE, infectionsDePlaie: PERSISTE, // CRB 038 l.31, CRB 039 l.175
-  diseases: PERSISTE, hunger: PERSISTE, thirst: PERSISTE, drunk: PERSISTE, trainDeVie: PERSISTE, diseaseImmunities: PERSISTE, residualDiseaseTestMod: PERSISTE, regimeDeBord: PERSISTE,
+  diseases: PERSISTE, hunger: PERSISTE, thirst: PERSISTE, trainDeVie: PERSISTE, maladiesSurvecues: PERSISTE, protectionsDeMaladie: PERSISTE, finsDeSymptome: PERSISTE, residualDiseaseTestMod: PERSISTE, regimeDeBord: PERSISTE,
   diseaseExposure: rencontre(REGLE), // LDB 20 l.25
   nextActionPenalty: rencontre(REGLE), // LDB 14 l.26
   loseNextAction: rencontre(REGLE), // LDB 14 l.28
@@ -155,7 +164,9 @@ function purgerEtatsDeRencontre(c: Combatant, a: Applique, cat: Catalogue): void
 export function carryOverState(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): Partial<Combatant> {
   const copie: Combatant = { ...c, advantage: ELAN_NUL, conditions: structuredClone(c.conditions) };
   sansReactionAuxEtats(() => purgerEtatsDeRencontre(copie, a, cat));
-  removeActiveEffects(copie, (e) => !!e.finDeRencontre || e.duration.scale === 'tours', a, cat);
+  const portes: Applique = [];
+  const echus = removeActiveEffects(copie, (e) => !!e.finDeRencontre || e.duration.scale === 'tours', portes, cat);
+  a.push(...echus.map((e) => finDEffet(copie, e)), ...portes);
   return champsQuiSortent(copie);
 }
 

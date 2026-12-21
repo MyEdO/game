@@ -70,14 +70,14 @@ export const CREATION: Parcours<PageDeCreation> = {
         corps: { zone: CORPS, piece: 'paliers', rubrique: 'Compétences de race' },
         pied: { zone: CORPS, ids: ['palier/'], rang: 0, piece: 'comptes', lit: true },
       },
-      detail: { ruban: { ligne: 'note' }, ids: ['palier/'], piece: 'paliers', titre: 'Compétences de race' },
+      detail: { ruban: { ligne: 'note' }, ids: ['palier/'], piece: 'paliers', presse: 'competence', titre: 'Compétences de race' },
     },
     'skills.career': {
       choix: {
         corps: { zone: CORPS, piece: 'competences', rubrique: 'Compétences de carrière' },
         pied: { zone: CORPS, ids: ['competence/'], piece: 'bareme', lit: true },
       },
-      detail: { ruban: { ligne: 'note' }, ids: ['competence/'], piece: 'competence' },
+      detail: { ruban: { ligne: 'note' }, ids: ['competence/'], piece: 'competence', avec: { 'competence/': 'specialite/' } },
     },
     'skills.talents': {
       choix: {

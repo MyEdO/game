@@ -66,7 +66,7 @@ import {
   type VerdictDuJet,
 } from '../engine/tests';
 import type { TestJete } from './bus';
-import { castInfo, castInfoIsPrayer, castTestOf } from '../engine/magic';
+import { castInfo, castInfoIsPrayer, castTestOf, incantationCritique } from '../engine/magic';
 import { formatDice } from '../engine/dice';
 import { formatWardSave } from '../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -79,6 +79,7 @@ import { attackWeaponOf, contreSortAttendu, faitsPrevusDeLaRangee, faitsPrevusDe
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FENETRE_DU_JET, fenetreDuJeu } from './combatAuto';
 import { faitsAnnonces, maladresseCourante, resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, tableStepDef } from './cascade';
+import { tablesPosees } from './tablesPosees';
 import { opposedAttackerLabel, stepPrecision } from './rollSeam';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { ligneDuTestNomme, parryWeaponOf } from './rollFlowSpecs';
@@ -88,6 +89,7 @@ import { tonDuFait } from './recapLine';
 import type { Designe, RecapTone, SourceDuFait } from '../engine/journal';
 import {
   type ChampDeReserve,
+  type ConnaissanceDObjet,
   type DureeDuFait,
   type FaitApplique,
   type FaitDeChargement,
@@ -122,6 +124,9 @@ export interface DeDuTest {
   /** Le palier Stupéfiant du Tableau des Résultats (`palierDuJet`), publié avec le DR d'un Test. LDB 12 l.104-114, l.127 */
   stupefiant?: true;
   forcee?: true;
+  /** Le jet est critique : une Incantation Critique (`incantationCritique`) ou une Focalisation critique
+   *  (`TablesDuJeu.critiques`). LDB 46 l.26-32, l.136 */
+  critique?: true;
 }
 
 export type ReferenceDeJet =
@@ -254,8 +259,14 @@ export interface DetailDObjet {
   forme?: BodyShape;
   /** Ce que la conséquence en fait : `usee`, `brisee`, `lachee`, `perdue` (pièce montée passée par-dessus bord), `intacte` (Incassable), `sauvee`
    *  (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée sans dé) ou `reparee` (objet tenu remis en état chez un
-   *  artisan). */
-  issue: IssueDObjet | 'reparee';
+   *  artisan) ; ou ce que la cible en apprend (`ConnaissanceDObjet`). */
+  issue: IssueDObjet | 'reparee' | ConnaissanceDObjet['issue'];
+  /** `identifiee` : la magie de l'objet connue avec lui. */
+  magie?: true;
+  /** `evaluee` : l'estimation en sous de cuivre, absente pour un objet sans prix de catalogue. LDB 59 l.41 */
+  estimation?: { min: number; max: number };
+  /** `meprise` : les Particularités soupçonnées à tort. ADE II 04 l.51-52 */
+  soupcons?: readonly { id: string }[];
 }
 
 /**
@@ -406,14 +417,16 @@ export interface DetailDeMonture {
 
 /**
  * @contrat Vue
- * Le détail d'une conséquence de genre `ivresse` : un Test de Résistance à l'alcool raté. L'ivresse dissipée au
- * dessoûlage n'en porte aucun. LDB 09 l.475
+ * Le détail d'une conséquence de genre `ivresse` : un Test de Résistance à l'alcool raté (`total`), la rangée du Tableau
+ * d'Ivresse tirée (`ivre`), ou le délai du dessoûlage (`duree`). LDB 09 l.475, l.485 ; CRB 028 l.212
  */
 export interface DetailDIvresse {
   /** Les Tests de Résistance à l'alcool ratés après le fait. */
-  total: number;
-  /** L'id de la rangée du Tableau d'Ivresse tirée au seuil (`drunkenness.json`). */
+  total?: number;
+  /** L'id de la rangée du Tableau d'Ivresse tirée (`drunkenness.json`). */
   ivre?: string;
+  /** Le délai au bout duquel l'ivresse se dissipe. */
+  duree?: { minutes: number };
 }
 
 /**
@@ -498,7 +511,7 @@ export interface DetailDAcquis {
 
 /**
  * @contrat Vue
- * Le détail d'une conséquence de genre `equipage`. MDG 12 l.85 ; MDG 14 l.293-302
+ * Le détail d'une conséquence de genre `equipage`. MDG 12 l.21 ; MDG 14 l.293-302
  */
 export interface DetailDEquipage {
   /** Pourquoi l'effectif varie : `perte`, `mort`, `desertion`, `tribut`, `recrue`, `recueilli`, `engage`, `congedie` ou
@@ -506,7 +519,7 @@ export interface DetailDEquipage {
   raison: RaisonDEquipage;
   /** Effectif présent après le fait. */
   effectif: number;
-  /** Effectif nominal du navire. */
+  /** La Caractéristique Équipage du navire. */
   nominal: number;
   /** Le rôle visé : son id et son libellé à la naissance du fait. */
   role?: Designe;
@@ -803,6 +816,7 @@ type ReglagesDeLigne = {
   modsDR?: LigneDeDR[];
   sources?: readonly LigneDeSource[];
   forcee?: boolean;
+  critique?: boolean;
 };
 
 const referenceDeCompetence = (ref: RefDesignee): ReferenceDeJet => ({ genre: 'competence', ...ref });
@@ -817,7 +831,7 @@ export function referenceDuSujet(sujet: CeQueTeste | { skill?: RefDesignee; char
 /** La ligne du Test `test` de `qui` : ses sources sont celles du jet posé `r`, la porte des jets comprise (`jeterLeDe`),
  *  à défaut celles qu'annonce `options` avant le jet. CRB 024 l.50-54 */
 function ligne(qui: string | null | undefined, test: string, r: JetLu, cible: number | null | undefined, options: ReglagesDeLigne = {}, cat: Catalogue): LigneLue {
-  const { id, reference, sort, masque, composition, seuil, mods, modsDR, forcee } = options;
+  const { id, reference, sort, masque, composition, seuil, mods, modsDR, forcee, critique } = options;
   const sources = r?.sources ?? options.sources;
   const c = r?.target ?? cible ?? null;
   const reussi = r?.success ?? (r != null && c != null && evaluateTest(r.roll, cibleBrute({ ...r, target: c }), undefined, getTestPolicy(cat)).success);
@@ -829,6 +843,7 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, cible: nu
       d100: r.roll, dr, reussi, verdict: reussi ? 'reussite' : 'echec',
       ...(dr !== null && !seuil && palierDuJet(dr, r.roll, cat) === 'stupefiant' ? { stupefiant: true } : {}),
       ...(forcee ? { forcee: true } : {}),
+      ...(critique ? { critique: true } : {}),
     } : null,
     ...(r && masque === 'roll' ? { masque: true, ...(reference ? { jete: { porteur: qui ?? null, reference, issue: { roll: r.roll, cible: c, dr: r.sl ?? 0, reussi }, ...(forcee ? { forcee: true as const } : {}) } } : {}) } : {}),
     ...(!masque && composition ? { composition } : {}),
@@ -980,8 +995,10 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const r = pc.result;
     const revele = jetFigeRevele(s, JET_FIGE.incantation(s, pc, contreSortAttendu(s, pc)));
     const annonce = !r || revele ? fenetreDIncantation(s)?.ligne : undefined;
+    const sort = entreeDe('spells', pc.spellId, cat);
     return vue('incantation', [ligne(pc.casterId, libelleDIncantation(pc.spellId, cat), r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce?.target, {
       masque: revele ? undefined : 'roll',
+      critique: !!r && !!sort && incantationCritique(r, sort),
       ...referencesDIncantation(pc.spellId, cat),
       mods: annonce?.mods,
       composition: annonce && compositionDuJet(annonce),
@@ -1204,7 +1221,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
   if (step.target != null) {
     const r = jete(step.result);
     const poste = step.actorId && porteurEnVue(s, step.actorId) ? posteDeLEtape(step.stake, cat) : undefined;
-    const reponse = [{ ...(poste ? { poste } : {}), ...ligne(step.actorId, step.rollLabel, jetPropre(r, !!step.meta?.opposed, step.forcee, cat), step.target, { reference: referenceDuSujet(step.teste), mods: step.mods, modsDR: step.modsDR, sources: cibleMesuree(step).sources, forcee: step.forcee }, cat), ...faitsPublies(s, step, faitsDeLEtape(s, step)) },
+    const reponse = [{ ...(poste ? { poste } : {}), ...ligne(step.actorId, step.rollLabel, jetPropre(r, !!step.meta?.opposed, step.forcee, cat), step.target, { reference: referenceDuSujet(step.teste), mods: step.mods, modsDR: step.modsDR, sources: cibleMesuree(step).sources, forcee: step.forcee, critique: !!r && tablesPosees().critiques[step.kind]?.(s, step, cat) }, cat), ...faitsPublies(s, step, faitsDeLEtape(s, step)) },
       ...(step.second ? [ligne(step.actorId, step.second.label, secondReadOf(step.second, r) ?? null, step.second.target, { reference: referenceDuSujet(step.second.teste), forcee: step.forcee }, cat)] : [])];
     return [courante || step.meta?.opposed ? opposeDEtape(s, step, reponse, r, step.base, cat) : vue('cascade', reponse, null, undefined, estEtendue(step) ? 'etendu' : undefined)];
   }

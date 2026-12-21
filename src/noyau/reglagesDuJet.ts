@@ -14,7 +14,7 @@ import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import type { TestDeSoin } from '../engine/healing';
 import type { DefenseMode } from '../engine/combat';
 import type { OvercastAxis } from '../engine/overcast';
-import type { FermetureDuJet } from './rollFlowFactory';
+import type { FermetureDuJet } from '../engine/journal';
 import type { FlowKey } from './flowVerbs';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';

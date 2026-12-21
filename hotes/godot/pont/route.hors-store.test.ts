@@ -87,7 +87,7 @@ describe('la journée de route par le pont', () => {
     const lieu = (id: string) => carte.points.find((p) => p.id === id)!;
     const [de, ici, vers] = [lieu('lieu/p-village'), lieu('ici'), lieu('lieu/p-bourg')];
     expect([ici.x, ici.y], 'le groupe sur sa route, à sa part du trajet').toEqual([de.x + (vers.x - de.x) * 0.8, de.y + (vers.y - de.y) * 0.8]);
-    expect(carte.traits.filter((x) => x.ton === 'alerte'), 'la part faite de la route du trajet').toEqual([{ id: 'fait', de: 'lieu/p-village', vers: 'ici', ton: 'alerte' }]);
+    expect(carte.traits.filter((x) => x.ton === 'alerte'), 'la part faite de la route du trajet').toEqual([{ id: 'fait', de: 'lieu/p-village', vers: 'ici', ton: 'alerte', trace: [{ x: de.x, y: de.y }, { x: ici.x, y: ici.y }] }]);
     expect(carte.points.filter((p) => p.nom).map((p) => [p.id, p.nom]), 'le départ et l’arrivée nommés, seuls').toEqual([['lieu/p-village', 'Weiler'], ['lieu/p-bourg', 'Steinbruck']]);
     expect(carte.points.map((p) => p.id).sort(), 'la carte du voyage ne montre que le groupe et les deux bouts du trajet, la capitale comprise hors du trajet (#5644)').toEqual(['ici', 'lieu/p-bourg', 'lieu/p-village']);
     expect(carte.points.filter((p) => p.bandeau).map((p) => [p.id, p.bandeau]), 'le cartouche habille un nom : Steinbruck, ville nommée, a celui de ville').toEqual([['lieu/p-bourg', 'ville']]);

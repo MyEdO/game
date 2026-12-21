@@ -17,7 +17,7 @@ const CAT = catalogueDeTest({
   'trappings.json': [OBJET_DE_L_ATELIER],
   'classes.json': [CLASSE_DE_L_ATELIER],
   'actions.json': [{
-    id: 'desarmer', type: 'actions', label: 'Action du banc', icon: 'melee/au-contact', surface: 'grille', gate: ['desarmer-connu', 'action-libre-hors-frenesie', 'adversaire-a-desarmer'],
+    id: 'desarmer', type: 'actions', label: 'Action du banc', icon: 'melee/au-contact', surface: 'situation', gate: ['desarmer-connu', 'action-libre-hors-frenesie', 'adversaire-a-desarmer'],
     run: 'tenterDeDesarmer', coutAction: 'action', source, rendu: null,
   }],
   'factions.json': [{

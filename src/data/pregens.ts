@@ -3,7 +3,7 @@ import type { Combatant } from '../engine/types';
 import type { Money } from '../engine/money';
 import type { RNG } from '../engine/dice';
 import { sommeTiree } from '../engine/possessionGrants';
-import { buildInventory } from '../engine/items';
+import { buildInventory, contexteDeNaissanceDObjet } from '../engine/items';
 import type { ItemInstance } from '../engine/types';
 import { heroDeFiche } from '../engine/heroDeFiche';
 import type { FabriqueDId } from '../engine/fabriqueDId';
@@ -27,7 +27,8 @@ const identiteDuPretire = (d: EntreeDuDataset<'pregens'>): IdentiteDeLaFiche => 
   apparence: { sex: d.sex },
 });
 
-const heroDuPretire = (d: EntreeDuDataset<'pregens'>, idNeuf: FabriqueDId, cat: Catalogue): Combatant => heroDeLaFiche(d, identiteDuPretire(d), idNeuf, cat);
+/** Le héros du prétiré `d` du catalogue `cat`. */
+export const heroDuPretire = (d: EntreeDuDataset<'pregens'>, idNeuf: FabriqueDId, cat: Catalogue): Combatant => heroDeLaFiche(d, identiteDuPretire(d), idNeuf, cat);
 
 /** Le héros du prétiré `id` ; lève si `pregens.json` ne le porte pas. */
 export function pretire(idNeuf: FabriqueDId, id: string, cat: Catalogue = catalogueDuProcessus()): Combatant {
@@ -41,9 +42,10 @@ export function pretires(idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProces
   return collectionDuCatalogue('pregens', cat).map((d) => heroDuPretire(d, idNeuf, cat));
 }
 
-/** Les possessions du prétiré `d` imprimées à quantité aux dés, tirées sur `rng` (`buildInventory`). */
-export function possessionsTireesDuPretire(d: EntreeDuDataset<'pregens'>, rng: RNG, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
-  return buildInventory(possessionsAuxDes(d), rng, idNeuf, undefined, undefined, cat);
+/** Les possessions du prétiré `d` imprimées à quantité aux dés, tirées sur `rng` (`buildInventory`), nées pour son héros
+ *  `porteur`. */
+export function possessionsTireesDuPretire(d: EntreeDuDataset<'pregens'>, porteur: Pick<Combatant, 'species' | 'career' | 'size'>, rng: RNG, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
+  return buildInventory(possessionsAuxDes(d), rng, idNeuf, contexteDeNaissanceDObjet(porteur, cat), undefined, cat);
 }
 
 /** La Richesse de départ imprimée du prétiré `d`, tirée sur `rng`. */

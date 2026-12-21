@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte } from './ecranDeLaCarte';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
 import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
+import { lieuDeTest, regionDeTest } from '../../src/engine/lieuDeTest.testkit';
 
 /** Le modèle de fixture, la ligne du cartouche à `sous`. */
 const modele = (sous: string): EcranDeLaCarte => ({
@@ -68,6 +69,16 @@ describe('l’écran de la carte du monde des pions (#5858)', () => {
     expect($('.panneau-de-la-carte .nom-propre')!.textContent).toBe('La Colonne');
   });
 
+  it('chaque lieu se choisit au clavier comme au clic : Tab l’atteint sous son nom, Entrée ou Espace le choisit', () => {
+    const lieux = [...racine.querySelectorAll<SVGGElement>('svg.carte-du-monde .lieux .lieu')];
+    expect(lieux.map((g) => [g.getAttribute('role'), g.getAttribute('tabindex'), g.getAttribute('aria-label')])).toEqual(MONDE.lieux.map((l) => ['button', '0', l.nom]));
+    const touche = (id: string, key: string) => $(`.lieux .lieu[data-lieu="${id}"]`)!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    touche('gue', 'Enter');
+    expect(panneau()).toBe('Le Gué');
+    touche('bourg', ' ');
+    expect(panneau()).toBe('Le Bourg');
+  });
+
   it('l’aperçu d’un lieu au survol nomme son tenant et ses établissements ; celui d’un lieu sans établissement n’en dit rien (#5906, #5989)', () => {
     const apercu = (id: string) => JSON.parse($(`.lieux .lieu[data-lieu="${id}"]`)!.dataset.apercu!);
     expect([apercu('bourg').nature, apercu('gue').nature]).toEqual(['Tenu par La Guilde du Sel', undefined]);
@@ -113,6 +124,21 @@ describe('l’écran de la carte du monde des pions (#5858)', () => {
   });
 });
 
+/** Le monde de fixture et le port hors du plan, en deux sorties : `port` au bout de la piste depuis le gué, `port/mer` au
+ *  bout de la route de mer depuis le fort, tracée en trois sommets ; une compagnie marche vers chacune. MyEdO/game#7300 */
+const MONDE_A_SORTIES = (() => {
+  const sortie = (id: string, x: number) => ({ id, nom: 'Le Port', x, y: 0.5, ici: false, etiquette: null, apparition: null, tenant: null, etablissements: [], sortie: { dx: 1, dy: 0, lieu: lieuDeTest('port') } });
+  return {
+    ...MONDE, lieux: [...MONDE.lieux, sortie('port', 1), sortie('port/mer', 0.95)],
+    routes: [...MONDE.routes,
+      { route: 'gue-port', de: 'gue', vers: 'port', trace: [{ x: 0.5, y: 0.5 }, { x: 1, y: 0.5 }], depuisIci: false },
+      { route: 'fort-port', de: 'fort', vers: 'port/mer', trace: [{ x: 0.7, y: 0.6 }, { x: 0.9, y: 0.7 }, { x: 0.95, y: 0.5 }], depuisIci: false }],
+    compagnies: [...MONDE.compagnies,
+      { id: 'caravane', nom: 'La Caravane', faction: null, membres: [], ou: { marche: { route: 'gue-port', de: 'gue', vers: 'port', depart: 0, arrivee: 600, part: 0.5 } } },
+      { id: 'flotte', nom: 'La Flotte', faction: null, membres: [], ou: { marche: { route: 'fort-port', de: 'fort', vers: 'port/mer', depart: 0, arrivee: 600, part: 0.5 } } }],
+  };
+})();
+
 describe('les emblèmes sur l’écran de la carte (#5638)', () => {
   it('seules les deux couches de la carte prennent la vue ; un emblème de lieu ou de pion garde son propre cadre, à chaque cran', () => {
     const autre = document.createElement('main');
@@ -126,6 +152,116 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
     autre.querySelector('[data-zoom="1"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     const cadres = [...autre.querySelectorAll('.carte-du-monde symbol > svg, .pion-de-compagnie svg.embleme > svg')].map((e) => e.getAttribute('viewBox'));
     expect([autre.querySelectorAll('.plan-de-la-carte > svg').length, cadres]).toEqual([2, ['0 0 10 10', '0 0 10 10']]);
+    autre.remove();
+  });
+
+  it('le symbole d’une ville porte le geste qui y entre, sans ouvrir de panneau ; le plan d’une ville porte celui qui en sort (#4277)', () => {
+    const autre = document.createElement('main');
+    document.body.append(autre);
+    const entrer = { verbe: 'changerDeCadre' as const, args: ['cite'] };
+    const sortir = { verbe: 'changerDeCadre' as const, args: [null] };
+    const monde = { ...MONDE, ville: { id: regionDeTest('tour'), nom: 'La Tour', sortie: sortir }, lieux: MONDE.lieux.map((l) => (l.id === 'cite' ? { ...l, ville: entrer } : l)) };
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde }));
+    autre.querySelector('.lieux .lieu[data-lieu="cite"] .prise')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const entrees = [...autre.querySelectorAll<SVGGElement>('.lieux .lieu[data-jeu]')].map((g) => [g.dataset.lieu, JSON.parse(g.dataset.jeu!)]);
+    const sortie = autre.querySelector<HTMLElement>('.gestes [data-jeu]')!;
+    expect([entrees, autre.querySelector('.panneau-de-la-carte'), JSON.parse(sortie.dataset.jeu!), sortie.textContent])
+      .toEqual([[['cite', { type: 'changerDeCadre', args: ['cite'] }]], null, { type: 'changerDeCadre', args: [null] }, 'Sortir de La Tour']);
+    autre.remove();
+  });
+
+  it('une sortie se choisit au lieu où elle mène : sa sortie de mer comme celle de sa piste ouvre son panneau, qui compte les routes des deux (#7300)', () => {
+    const autre = document.createElement('main');
+    document.body.append(autre);
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde: MONDE_A_SORTIES }));
+    autre.querySelector('.lieux .lieu[data-lieu="port/mer"] .prise')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect([
+      [...autre.querySelectorAll<SVGGElement>('.lieux .lieu.choisi')].map((g) => g.dataset.lieu),
+      [...autre.querySelectorAll<HTMLElement>('.panneau-de-la-carte [data-choisir-lieu]')].map((b) => b.dataset.choisirLieu).sort(),
+    ]).toEqual([['port', 'port/mer'], ['fort', 'gue']]);
+    autre.remove();
+  });
+
+  it('le survol d’une sortie dit les compagnies du lieu où elle mène, comme la fiche que son clic ouvre (#7300)', () => {
+    const autre = document.createElement('main');
+    document.body.append(autre);
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde: MONDE_A_SORTIES }));
+    const apercu = (id: string) => JSON.parse(autre.querySelector<SVGGElement>(`.lieux .lieu[data-lieu="${id}"]`)!.getAttribute('data-apercu')!).texte;
+    const survols = [apercu('port'), apercu('port/mer')];
+    autre.querySelector('.lieux .lieu[data-lieu="port/mer"] .prise')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const fiche = [...autre.querySelectorAll<HTMLElement>('.panneau-de-la-carte [data-choisir-compagnie]')].map((b) => b.dataset.choisirCompagnie);
+    expect([survols, fiche]).toEqual([['En route vers lui : La Caravane, La Flotte.', 'En route vers lui : La Caravane, La Flotte.'], ['caravane', 'flotte']]);
+    autre.remove();
+  });
+
+  it('la mini-carte dessine chaque route par sa trace, ses sommets du milieu compris (#7300)', () => {
+    const autre = document.createElement('main');
+    document.body.append(autre);
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde: MONDE_A_SORTIES }));
+    const routes = [...autre.querySelectorAll('svg.mini-carte-du-monde .routes polyline')].map((p) => p.getAttribute('points'));
+    expect(routes).toContain('70,38.4 90,44.8 95,32');
+    autre.remove();
+  });
+
+  it('le panneau qui se tient à gauche s’ouvre à l’arrivée, sa recherche ne filtre que lui, et un lieu qu’on y ouvre s’affiche à droite (#7320)', () => {
+    const autre = document.createElement('main');
+    document.body.append(autre);
+    const domaines = [['bourg', 'Le Bourg'], ['gue', 'Le Gué']].map(([id, nom]) => ({
+      id, nom, colonie: false, ici: false, faits: [],
+      etablissements: [{ id: `${id}-auberge`, nom: `L'auberge de ${nom}`, sorte: 'Auberge', entreprise: false, faits: [] }],
+    }));
+    const panneaux = [
+      { id: 'lieux', nom: 'Lieux', icone: { trace: '' }, contenu: { domaines, entree: 'lieux' as const }, aGauche: true as const },
+      { id: 'etablissements', nom: 'Établissements', icone: { trace: '' }, contenu: { domaines, entree: 'etablissements' as const } },
+    ];
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), panneaux }));
+    const q = (sel: string) => autre.querySelector<HTMLElement>(sel);
+    const clic = (sel: string) => q(sel)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const visibles = (sel: string) => [...autre.querySelectorAll<HTMLElement>(`${sel} [data-resultats] > :not([hidden]) [data-domaine]`)].map((b) => b.dataset.domaine);
+    const chercher = (sel: string, texte: string) => {
+      const champ = q(`${sel} [data-recherche-domaine]`) as HTMLInputElement;
+      champ.value = texte;
+      champ.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    expect([visibles('.panneau-a-gauche'), q('.ronds-de-la-carte [data-panneau="lieux"]')!.getAttribute('aria-pressed'), q('.panneau-de-la-carte')]).toEqual([['bourg', 'gue'], 'true', null]);
+    clic('[data-panneau="etablissements"]');
+    chercher('.panneau-a-gauche', 'gue');
+    expect([visibles('.panneau-a-gauche'), visibles('.panneau-de-la-carte')], 'chaque recherche filtre son registre').toEqual([['gue'], ['bourg', 'gue']]);
+    clic('.panneau-a-gauche [data-domaine="gue"]');
+    expect([q('.panneau-de-la-carte [data-fiche-domaine] .rub')!.textContent, visibles('.panneau-a-gauche')], 'la fiche à droite, la liste à gauche').toEqual([expect.stringContaining('Le Gué'), ['gue']]);
+    expect(document.activeElement, 'le clavier suit à droite').toBe(q('.panneau-de-la-carte [data-registre]'));
+    clic('.panneau-de-la-carte [data-registre]');
+    expect([q('.panneau-de-la-carte'), visibles('.panneau-a-gauche')], 'la liste reste à gauche').toEqual([null, ['gue']]);
+    clic('.panneau-a-gauche [data-domaine="gue"]');
+    clic('[data-panneau="lieux"]');
+    expect([q('.panneau-a-gauche'), q('.ronds-de-la-carte [data-panneau="lieux"]')!.getAttribute('aria-pressed')]).toEqual([null, 'false']);
+    clic('.panneau-de-la-carte [data-registre]');
+    expect([q('.panneau-de-la-carte'), visibles('.panneau-a-gauche')], '« Liste » rouvre la liste refermée').toEqual([null, ['gue']]);
+    autre.remove();
+  });
+
+  it('la liste de gauche tait les sorties du plan ; un lieu qu’elles atteignent garde ses gestes, et celui d’un autre plan n’offre pas d’y centrer la carte (#7320)', () => {
+    const autre = document.createElement('main');
+    document.body.append(autre);
+    const domaines = ['bourg', 'port', 'ailleurs'].map((id) => ({ id, nom: id, colonie: false, ici: false, faits: [], etablissements: [{ id: `${id}-quai`, nom: `Quai ${id}`, sorte: 'Quai', entreprise: false, faits: [] }] }));
+    const panneaux = [
+      { id: 'lieux', nom: 'Lieux', icone: { trace: '' }, contenu: { domaines, entree: 'lieux' as const, joueur: true }, aGauche: true as const },
+      { id: 'etablissements', nom: 'Établissements', icone: { trace: '' }, contenu: { domaines, entree: 'etablissements' as const } },
+    ];
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde: MONDE_A_SORTIES, panneaux }));
+    const q = (sel: string) => autre.querySelector<HTMLElement>(sel);
+    const clic = (sel: string) => q(sel)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect([...autre.querySelectorAll<HTMLElement>('.panneau-a-gauche [data-domaine]')].map((b) => b.dataset.domaine)).toEqual(['bourg']);
+    clic('.lieux .lieu[data-lieu="port"] .prise');
+    expect(['[data-jouer-ici="port"]', '[data-ouvrir-registre]'].map((sel) => !!q(`.panneau-de-la-carte ${sel}`))).toEqual([true, true]);
+    clic('[data-panneau="etablissements"]');
+    const surLaCarte = (id: string) => {
+      clic(`.panneau-de-la-carte [data-domaine="${id}"]`);
+      const offre = !!q('.panneau-de-la-carte [data-choisir-lieu]');
+      clic('.panneau-de-la-carte [data-registre]');
+      return offre;
+    };
+    expect([surLaCarte('port'), surLaCarte('ailleurs')]).toEqual([true, false]);
     autre.remove();
   });
 });

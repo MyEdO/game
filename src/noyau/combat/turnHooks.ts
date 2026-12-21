@@ -8,11 +8,11 @@ import { nomDe } from '../../engine/nom';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { idDansLaSequence, rollSansPilote, surfaceOf, choiceStep, pushMono, monoStep, openSequence } from '../rollSeam';
+import { idDansLaSequence, rollSansPilote, surfaceOf, choiceStep, pushChoice, pushMono, monoStep, openSequence } from '../rollSeam';
 import type { PendingCascade } from '../pendings';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { battleRng } from '../battleRng';
-import { ev } from '../combatLog';
+import { ev, prolonger } from '../combatLog';
 import {
   isOutOfAction, combatTestPenalty, COND, poserInconscientDeSaignement, sourceDeLEtat,
 } from '../../engine/conditions';
@@ -76,7 +76,8 @@ function rompreLaFocalisationEnFinDeTour(get: Get, set: SetFn, c: Combatant): vo
   if (!battle || isOutOfAction(c, cat) || !focalisationRompueParLeTour(c, battle.acted, battle.reserveTenue, cat)) return;
   checkFocusInterruption(get, set, c);
   const extra = drainPendingLog(get, set);
-  get().battle?.log.push(...extra);
+  const b = get().battle;
+  if (b) b.log = prolonger(get(), b.log, extra);
 }
 
 /** `c`, en action, est-il au contact (`distanceDeContact` de sa géométrie de combat, `combatGeomOf`) d'un cadavre récent
@@ -107,7 +108,8 @@ function fireTurnEdgeTriggers(get: Get, set: SetFn, c: Combatant | undefined, tr
   const onOpposingAdvantage = trigger === 'onTurnStart' ? (n: number) => creditOpposingAdvantage(get, c, n) : undefined;
   const entrees = fireTriggers(get, c, trigger, { rng: battleRng(), set, onOpposingAdvantage });
   const suite = drainPendingLog(get, set);
-  get().battle?.log.push(...entrees.map((entree) => ev('detail', entree, c.id)), ...suite);
+  const b = get().battle;
+  if (b) b.log = prolonger(get(), b.log, [...entrees.map((entree) => ev('detail', entree, c.id)), ...suite]);
 }
 
 const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
@@ -146,7 +148,8 @@ function ouvrirLesTestsDePerteDeSang(
     const test = testDePerteDeSang(get, c, reprise ? 'crb' : 'aa');
     if (!test) continue;
     if (!Array.isArray(test)) { steps.push(test); continue; }
-    for (const entree of test) get().battle?.log.push(ev(entree.sorte === 'jet' ? 'detail' : 'etat', entree, c.id));
+    const b = get().battle;
+    if (b) b.log = prolonger(get(), b.log, test.map((entree) => ev(entree.sorte === 'jet' ? 'detail' : 'etat', entree, c.id)));
     if (reprise && c.kind === 'heros') reprise.lignes.push(...test);
   }
   if (!steps.length) return false;
@@ -184,13 +187,31 @@ function appliquerLeTestDePerteDeSang(c: Combatant, success: boolean, a: Appliqu
 
 export interface ActGateOutcome { loseMovement: boolean; lines: EntreeDuJournal[] }
 
+/** L'étape de choix entre l'Action et le Mouvement du tour de `actorId`. LDB 71 l.35 ; LDB 09 l.481 ; CRB 028 l.222 */
+const choixDAgir = (actorId: string) => ({
+  id: `choixDAgir-${actorId}`, kind: 'choixDAgir', actorId, icon: 'objet/consommable',
+  label: t('turn.choixDAgir'),
+  options: [
+    { key: 'action', label: t('turn.testDAgirOptionAction') },
+    { key: 'mouvement', label: t('turn.testDAgirOptionMouvement') },
+  ],
+  defaultChoice: 'action',
+} as const);
+
 /** Résout les gates d'action du combattant qui DEVIENT actif. UN Test par Caractéristique gatée et par
- *  Round (LDB 71 l.35 ; VDM 08 l.344). */
+ *  Round (LDB 71 l.35 ; VDM 08 l.344) ; un effet `mouvementOuAction` ouvre le choix sans Test, et s'il porte aussi un gate
+ *  à Test, le choix l'emporte (LDB 09 l.481 ; CRB 028 l.222). */
 export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutcome {
   const out: ActGateOutcome = { loseMovement: false, lines: [] };
   const etat = get();
   const cat = catalogueDu(etat);
   if (isOutOfAction(c, cat) || !etat.battle) return out;
+  if (c.activeEffects?.some((e) => e.mouvementOuAction)) {
+    const choix = surfaceOf(get, c.id) && choixDAgir(c.id);
+    if (choix) pushChoice(set, choix);
+    else out.loseMovement = true;
+    return out;
+  }
   const gates = (c.activeEffects ?? []).filter((e) => e.testDAgir);
   const chars = [...new Set(gates.map((e) => e.testDAgir!.characteristic))];
   for (const char of chars) {
@@ -239,15 +260,7 @@ export const TABLES = {
     testDAgir: (_get, _set, step, hero) => {
       if (!hero || !step.result) return;
       if (step.result.success) return {};
-      const choix = choiceStep({
-        id: `choixDAgir-${hero.id}`, kind: 'choixDAgir', actorId: hero.id, icon: 'objet/consommable',
-        label: t('turn.choixDAgir'),
-        options: [
-          { key: 'action', label: t('turn.testDAgirOptionAction') },
-          { key: 'mouvement', label: t('turn.testDAgirOptionMouvement') },
-        ],
-        defaultChoice: 'action',
-      });
+      const choix = choiceStep(choixDAgir(hero.id));
       // LDB 71 l.35 ; VDM 08 l.344
       return choix ? { insert: [choix] } : {};
     },

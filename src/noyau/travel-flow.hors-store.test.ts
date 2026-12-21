@@ -86,10 +86,11 @@ import { ligneAllureForcee } from '../engine/vehicle';
 import { DEFAULT_VOYAGE_ORDERS } from './voyageCadence';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { texteDe, jetDe, faitDEtat, donneeDe } from '../engine/journal.testkit';
-import { entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeDonnee, entreeDeJalon, entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
 import { entreeDeFait, faitDePossession, faitsDe } from '../engine/faits';
+import { fixtureText } from '../i18n/fixtureText';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
-import { bibliothequeDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, entreeDe, livreAugmente, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -455,7 +456,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
       routeId: 'r1', fromPlaceId: lieuDeTest('pa'), toPlaceId: lieuDeTest('pb'), mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, etapes: 1,
       postes: { [h.id]: { activityId: 'plein-air' } },
     } });
-    const steps = buildStageSteps(get, set, 'beau', 'ete', 0);
+    const steps = buildStageSteps(get, set, 'groupe', 'beau', 'ete', 0);
     const plan = garanti(get().travelPlan, 'r1', 'trajet');
     const stage = garanti(plan.stage, plan.routeId, 'étape');
     set({ travelPlan: { ...plan, stage: { ...stage, results: [{
@@ -743,7 +744,7 @@ describe('#341 — Résistance de traversée Neige/Blizzard (pas BATCH au démar
     const h1 = hero({ id: 'h1' });
     const h2 = hero({ id: 'h2' });
     set({ party: [h1, h2] });
-    const steps = buildWeatherResistanceSteps(get, 'neige', 0);
+    const steps = buildWeatherResistanceSteps(get, 'groupe', 'neige', 0);
     expect(steps.length).toBe(1);
     const step = steps[0];
     expect(step.kind).toBe('resistanceALaMeteo');
@@ -760,15 +761,15 @@ describe('#341 — Résistance de traversée Neige/Blizzard (pas BATCH au démar
 
   it('Blizzard sans Test de traversée pour beau temps : aucune météo clémente ne produit de pas', () => {
     set({ party: [hero({ id: 'h1' })] });
-    expect(buildWeatherResistanceSteps(get, 'blizzard', 0).length).toBe(1); // Intermédiaire (+0)
-    expect(buildWeatherResistanceSteps(get, 'beau', 0).length).toBe(0);
-    expect(buildWeatherResistanceSteps(get, 'pluie', 0).length).toBe(0);
+    expect(buildWeatherResistanceSteps(get, 'groupe', 'blizzard', 0).length).toBe(1); // Intermédiaire (+0)
+    expect(buildWeatherResistanceSteps(get, 'groupe', 'beau', 0).length).toBe(0);
+    expect(buildWeatherResistanceSteps(get, 'groupe', 'pluie', 0).length).toBe(0);
   });
 
   it('échec du Test de Résistance (Neige) → Exténué APPLIQUÉ, ligne DÉRIVÉE (op condition) sur la rangée', () => {
     const h = hero({ id: 'h' });
     set({ party: [h], pendingCascade: null, journal: [] });
-    const steps = buildWeatherResistanceSteps(get, 'neige', 0);
+    const steps = buildWeatherResistanceSteps(get, 'groupe', 'neige', 0);
     // Jet FORCÉ en échec (déterministe) : la rangée est prête → jetValider('cascade') commit → applier.
     steps[0].participants![0].result = { roll: 99, target: steps[0].participants![0].target, sl: drFixe(-4), success: verdictFixe(false) };
     set({ pendingCascade: cascadeDeTest(steps, { title: 'Traversée', icon: 'repos/froid' }) });
@@ -788,7 +789,7 @@ describe('#341 — breakdown de mods sur les rangées BATCH d’activité (sourc
       routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, etapes: 1,
       postes: { hOut: { activityId: 'plein-air' }, hCarto: { activityId: 'etablir-cartes' } },
     } as never });
-    const steps = buildStageSteps(get, set, 'pluie-diluvienne', 'ete', 0);
+    const steps = buildStageSteps(get, set, 'groupe', 'pluie-diluvienne', 'ete', 0);
     const batch = steps.find((s) => s.kind === 'etapePosteEnBande')!;
     const outPart = batch.participants!.find((p) => p.id === 'hOut')!;
     const cartoPart = batch.participants!.find((p) => p.id === 'hCarto')!;
@@ -807,7 +808,7 @@ describe('#341 — breakdown de mods sur les rangées BATCH d’activité (sourc
       routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, etapes: 1,
       postes: { hOut: { activityId: 'plein-air' }, hCarto: { activityId: 'etablir-cartes' } },
     } as never });
-    const batch = buildStageSteps(get, set, 'pluie-diluvienne', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
+    const batch = buildStageSteps(get, set, 'groupe', 'pluie-diluvienne', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
     expect(batch.participants!.length).toBeGreaterThan(1);
     for (const part of batch.participants!) {
       const st = { base: part.base, target: part.target, mods: part.mods, difficulty: part.difficulty, clamped: part.clamped } as never;
@@ -1053,7 +1054,9 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
     ] }), [h]);
     get().partirEnVoyage('r1', 'pied');
   };
-  const lignes = (texte: string) => get().journal.filter((l) => texteDe(l).startsWith(texte)).length;
+  /** Les traces du dé du péril `libelle` au verdict `verdict` (`unwitnessedTraceLines`). */
+  const traces = (libelle: string, verdict: string) => get().journal
+    .filter((l) => l.sorte === 'jet' && l.contexte?.id === 'seuil' && l.contexte.verdict === verdict && 'libelle' in l.camp.sujet && l.camp.sujet.libelle === libelle).length;
   const exaucee = () => get().journal.filter((l) => l.sorte === 'jet' && l.contexte?.id === 'petitePriere' && l.reussi).length;
   const jours = () => get().travelPlan?.log?.length ?? 0;
 
@@ -1064,7 +1067,7 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
     expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor]), `le jour en vol est parqué derrière son péril, sous le nœud (${noeud})`).toEqual([['travelDay', 1]]);
 
     expect(get().suspendedCascades[0]!.participants[1]!.committed, `la suite du jour attend le nœud (${noeud})`).toBeFalsy();
-    expect(lignes(t('tf.perilEvite', { label: 'Rien' })), `le péril suivant n’est pas joué par-dessus (${noeud})`).toBe(0);
+    expect(traces('Rien', t('seuil.evite')), `le péril suivant n’est pas joué par-dessus (${noeud})`).toBe(0);
     expect(jours(), `aucune journée comptée sous le nœud (${noeud})`).toBe(0);
     expect(get().pendingRest, `aucune halte sous le nœud (${noeud})`).toBeNull();
     for (let i = 0; i < 20 && (get().pendingTest || get().pendingCascade); i++) {
@@ -1075,8 +1078,8 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
 
     expect(get().pendingCascade, `le jour repris va au bout (${noeud})`).toBeNull();
     expect(get().suspendedCascades, `la pile est vide (${noeud})`).toEqual([]);
-    expect(lignes(t('tf.perilEvite', { label: 'Rien' })), `la suite du jour jouée une fois, après le nœud (${noeud})`).toBe(1);
-    expect(lignes(t('tf.perilDAuteur', { label: 'Sanctuaire' })), `le péril ouvrant n’est pas rejoué (${noeud})`).toBe(1);
+    expect(traces('Rien', t('seuil.evite')), `la suite du jour jouée une fois, après le nœud (${noeud})`).toBe(1);
+    expect(traces('Sanctuaire', t('seuil.survient')), `le péril ouvrant n’est pas rejoué (${noeud})`).toBe(1);
     expect(exaucee(), `son effet n’est pas rejoué (${noeud})`).toBe(1);
     expect(jours(), `une journée comptée (${noeud})`).toBe(1);
     expect(get().pendingRest, `la halte de nuit s’ouvre après la clôture (${noeud})`).toBeTruthy();
@@ -1369,8 +1372,8 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
   });
 
   /** Le dénouement « arrivée », que le témoin sans nœud fixe : plan clos au lieu d'arrivée, sans halte. */
-  const arrivee = () => [get().travelPlan, positionDuGroupe(get())?.lieu, get().pendingRest, get().scene?.id, get().journal.map((e) => texteDe(e)).slice(-1)[0]];
-  const ARRIVEE = [null, 'pb', null, 'lieu-a-scene', t('tf.arrivee', { to: 'B' })];
+  const arrivee = () => [get().travelPlan, positionDuGroupe(get())?.lieu, get().pendingRest, get().scene?.id, get().journal.slice(-1)[0]];
+  const ARRIVEE = [null, 'pb', null, 'lieu-a-scene', entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: { id: lieuDeTest('pb'), nom: 'B' } })];
   it('témoin sans nœud, 12 km : le jour de la Rencontre finit sur l’arrivée', () => {
     const passages = rencontreQuiOuvre(null);
     partir(12, 7);
@@ -1636,7 +1639,7 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
     banc.recomposer(livreDeLOrage());
     setup(map({ km: 200, perilDie: 0 }), groupe());
     const op = { op: 'meteoDuProchainJet', mod: 40 } as const;
-    expect(refusDOpDuMonde(get(), op), 'au lieu, sans trajet').toBe(t('eff.meteoHorsDuTrajet'));
+    expect(refusDOpDuMonde(get(), op), 'au lieu, sans trajet').toEqual({ motif: 'horsDuTrajet' });
     jouerFlowEntier(runFlow(get, set, orage, 'L’orage'));
     expect(get().travelPlan, 'aucun trajet n’est créé').toBeNull();
     get().partirEnVoyage('r1', 'pied');
@@ -2298,7 +2301,7 @@ describe('Rencontre « Territoire hostile » : traverser ou contourner (#4005)',
   });
 
   it('hors d’une journée de voyage terrestre, l’embuscade de la route est refusée', () => {
-    expect(refusDOpDuMonde(get(), { op: 'embuscadeDeRoute', surpris: true })).toBe(t('eff.embuscadeHorsDuTrajet'));
+    expect(refusDOpDuMonde(get(), { op: 'embuscadeDeRoute', surpris: true })).toEqual({ motif: 'horsDeLaJournee' });
   });
 });
 
@@ -2323,9 +2326,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
     return catalogueDeTest({
       ...bibliothequeDe(fond), regles: fond.composition.regles,
       'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Le livre de la fuite', abbr: 'TEST', language: 'VF', folder: null }],
-      'creatures.json': [...fond['creatures.json'], ...LIVRE_DE_LA_BETE['creatures.json']!],
-      'montures.json': [...fond['montures.json'], ...LIVRE_DE_LA_BETE['montures.json']!],
-      'planDeBestiaire.json': [...fond['planDeBestiaire.json'], ...LIVRE_DE_LA_BETE['planDeBestiaire.json']!],
+      ...livreAugmente(fond, LIVRE_DE_LA_BETE),
       'maladies.json': [...fond['maladies.json'], MALADIE_DE_TEST],
       'weather.json': {
         ...fond['weather.json'],
@@ -2476,7 +2477,12 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
     jouerLeJour('pluie', [anna(), bert()], [], ['a', 'b']);
     expect(jouees.filter((j) => j.kind === 'volontaireDeFlux')).toEqual([]);
     expect(extenues()).toEqual([['a', 0], ['b', 0]]);
-    expect(get().journal.map((e) => texteDe(e))).toContain(t('eff.montureSansBete'));
+    const journal = get().journal;
+    const rangee = journal.findIndex((e) => e.sorte === 'donnee' && e.detail?.nature === 'rangeeCommune');
+    expect(journal.slice(rangee), 'la rangée tirée, puis le refus de sa conséquence').toEqual([
+      entreeDeDonnee({ category: 'effectTableRows', id: 'fuite-positive' }, { nature: 'rangeeCommune', jet: 5, libelle: fixtureText('La fuite') }),
+      entreeDeRefus({ motif: 'sansBeteEnSelle' }),
+    ]);
   });
 });
 

@@ -12,7 +12,6 @@ import { deDeLaTableTiree, facesDuDe } from '../engine/tables';
 import { autoExposureMods, drawWaterDisease, isWounded, sourceExposureMod, waterExposureDe } from '../engine/waterExposure';
 import { t } from '../i18n';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { entreeDeMaladie } from '../engine/journal.testkit';
 import { applierDe } from './cascade';
 import { applyEffects, etapesDExpositionHydrique, type WaterExposureKind } from './combatEffects';
 import { worldStep } from './rollSeam';
@@ -39,7 +38,7 @@ function catalogueHydrique(version: 'A' | 'B', avecEnjeu = true) {
     }],
     'maladies.json': [maladieBasse, maladieHaute].map((id) => ({
       id, type: 'maladies', label: `Maladie du banc ${id}`, desc: 'Maladie du banc',
-      contractDifficulty: 'intermediaire', incubation: heures(a ? 2 : 5), duration: heures(a ? 7 : 11), symptoms: [], source: provenance,
+      contractDifficulty: 'intermediaire', incubation: heures(a ? 2 : 5), duration: heures(a ? 7 : 11), symptoms: [], source: provenance, apresGuerison: 'immunite',
     })),
     'stakes.json': avecEnjeu ? [{
       id: 'exposition-a-l-eau', type: 'stakes', cascade: 'combat', label: 'Enjeu du banc',
@@ -182,29 +181,26 @@ describe('exposition hydrique', () => {
       ]);
       const hero = banc.getState().party[0];
       const id = `maladie-haute-${version.toLowerCase()}`;
-      const libelle = `Maladie du banc ${id}`;
       expect(entreeDe('maladies', id, banc.getState().catalogue)).toBeUndefined();
       const out = applierDe(kind)!(get, banc.setState, { ...steps[0], result: echec }, hero, contexte);
       expect(banc.getState().party[0].diseases).toMatchObject([
         { id, phase: 'incubation', minutesLeft: incubation, durationMinutes: duree },
       ]);
       expect(out?.applique).toEqual([
-        { sorte: 'ligne', texte: expect.stringContaining(libelle) },
-        entreeDeMaladie(hero.id, id, nomDe(hero)),
+        { sorte: 'fait', fait: { genre: 'maladie', cible: hero.id, camp: 'groupe', id, valeur: 1, issue: 'contractee' }, nom: nomDe(hero) },
       ]);
     }
   });
 
   /** MUTATION : faire rendre `'porteur'` en dur par `contractionSansObjet` (`engine/disease.ts`) — la cause ment. */
   it('un immunisé tire sa maladie et ne la contracte pas : l’exposition le dit, sa cause nommée ; la réussite ne dit rien', () => {
-    const immunise = { ...groupe()[0], diseaseImmunities: ['maladie-basse-a', 'maladie-haute-a'] };
+    const immunise = { ...groupe()[0], maladiesSurvecues: ['maladie-basse-a', 'maladie-haute-a'] };
     banc.setState({ party: [immunise] });
     const get = sousCatalogue(catA);
     const [step] = etapes('expositionHydrique', get);
     const out = applierDe('expositionHydrique')!(get, banc.setState, { ...step, result: echec }, immunise, contexte);
     expect(banc.getState().party[0].diseases ?? []).toEqual([]);
     expect(out?.applique).toEqual([
-      { sorte: 'ligne', texte: expect.stringContaining('Maladie du banc maladie-haute-a') },
       { sorte: 'sansObjet', nom: nomDe(immunise), raison: { op: 'contractDisease', maladie: 'maladie-haute-a', cause: 'immunise' } },
     ]);
     expect(applierDe('expositionHydrique')!(get, banc.setState, { ...step, result: reussite }, immunise, contexte)?.applique).toEqual([]);

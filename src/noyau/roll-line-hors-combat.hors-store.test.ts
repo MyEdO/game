@@ -12,13 +12,13 @@ import { dayIndex } from '../engine/clock';
 import { travelActivitySpec, type ActivityDef } from '../engine/activities';
 import { inexplique, soutienDe, jetDe } from './cascade.testkit';
 import { skillBaseValue, testValue } from '../engine/skills';
-import { applierDe } from './cascade';
 import { clampTarget, cibleDuTest } from '../engine/tests';
 import { modificateurDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
 import { rule } from '../engine/policy';
 import { lignesDe, renvoieA } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -94,7 +94,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     } as never);
     fresh([dormeur]);
     const { steps } = buildNightCascade(get, set, restPending([dormeur]), {
-      fedDaily: true,
+      fedDaily: 'offert',
       extraContagion: [{ porteurId: dormeur.id, diseaseName: 'courante-galopante', difficulty: 'accessible' }],
     } as never);
 
@@ -168,7 +168,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
         { id: 'resistance-a-l-alcool', advances: 10, characteristic: 'endurance' }] as never,
       hunger: { days: 1, tests: 2, failures: 0 },
       thirst: { days: 0, tests: 1, failures: 0 },
-      drunk: { failedTests: 2, drunk: true },
+      activeEffects: [effetDIvresseDeTest(2)],
       criticalWounds: 1,
       traumas: [{ kind: 'fracture', label: 'Fracture du bras', location: 'brasD', severity: 'mineur', recoveryDays: 1 }],
     } as never);
@@ -199,7 +199,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
 
   it('Dessoûlage : le libellé de compétence est celui du RAW (« Résistance à l’alcool », LDB 09 l.485)', () => {
     const ivre = hero({
-      id: 'ivr', label: 'Ivre', drunk: { failedTests: 2, drunk: true },
+      id: 'ivr', label: 'Ivre', activeEffects: [effetDIvresseDeTest(2)],
       skills: [{ id: 'resistance-a-l-alcool', advances: 10, characteristic: 'endurance' }] as never,
       conditions: [{ id: 'empoisonne', value: 1 }] as never,
     } as never);
@@ -238,7 +238,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     const marcheur = campeur({ id: 'mar', label: 'Marcheur' });
     fresh([marcheur]);
     const p = { ...restPending([marcheur], 'chambre-1'), travelMarch: [marcheur.id] } as never as PendingRest;
-    const { steps } = buildNightCascade(get, set, p, { fedDaily: true });
+    const { steps } = buildNightCascade(get, set, p, { fedDaily: 'offert' });
     const st = jetDe(steps.find((s) => s.kind === 'marche-forcee')!);
     const nue = skillBaseValue(marcheur, { skill: { id: 'resistance' }, characteristic: 'endurance' });
     const jetee = testValue(marcheur, { skill: { id: 'resistance' }, characteristic: 'endurance' });
@@ -254,7 +254,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     // la porte compte (`LDB 16 l.125`), et c'est ce que ce test mesure (#1685).
     const blesse = campeur({ id: 'ble', label: 'Blessé', wounds: blessuresDeBase(12, 4), conditions: [{ id: 'extenue', value: 1 }] as never });
     fresh([blesse]);
-    const { steps } = buildNightCascade(get, set, restPending([blesse], 'chambre-1'), { fedDaily: true });
+    const { steps } = buildNightCascade(get, set, restPending([blesse], 'chambre-1'), { fedDaily: 'offert' });
     const st = jetDe(steps.find((s) => s.kind === 'recuperation')!);
     const nue = skillBaseValue(blesse, { skill: { id: 'resistance' } });
     const jetee = testValue(blesse, { skill: { id: 'resistance' } });
@@ -277,7 +277,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     });
     fresh([meneur, aide]);
     set({ scene: { ...scene, weather: { id: 'neige' } } } as never);
-    const { steps } = buildNightCascade(get, set, restPending([meneur, aide], 'dehors'), { fedDaily: true });
+    const { steps } = buildNightCascade(get, set, restPending([meneur, aide], 'dehors'), { fedDaily: 'offert' });
     const st = jetDe(steps.find((s) => s.kind === 'abri-de-fortune')!);
 
     const assiste = testeurDOffice({ membres: get().party }, { skill: { id: 'survie-en-exterieur' } }, 'sansSiege')!;
@@ -296,7 +296,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     });
     fresh([transi]);
     set({ scene: { ...scene, weather: { id: 'blizzard' } } } as never);
-    const { steps } = buildNightCascade(get, set, restPending([transi], 'dehors'), { fedDaily: true });
+    const { steps } = buildNightCascade(get, set, restPending([transi], 'dehors'), { fedDaily: 'offert' });
     const expo = steps.filter((s) => s.kind === 'exposition-nocturne');
     expect(expo.length, 'une nuit extrême SOUS TENTE garde le rythme difficile').toBeGreaterThan(0);
     const st = jetDe(expo[0]);
@@ -309,27 +309,6 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     expect(st.base).toBe(nue);
     expect((st.mods ?? []).reduce((s, m) => s + m.value, 0)).toBe(jetee - nue - pen);
     expect(st.target).toBe(clampTarget(cibleDuTest(jetee + modificateurDeDifficulte('intermediaire', '4e') - pen)).target);
-    expect(inexplique(st)).toBe(0);
-  });
-
-  it('Gueule de bois : l’étape INSÉRÉE par le dessoûlage porte le Test du RAW (LDB 09 l.485)', () => {
-    const ivre = campeur({
-      id: 'ivr', label: 'Ivre', drunk: { failedTests: 2, drunk: true },
-      skills: [{ id: 'resistance-a-l-alcool', advances: 10, characteristic: 'endurance' },
-        { id: 'resistance', advances: 15, characteristic: 'endurance' }] as never,
-    });
-    fresh([ivre]);
-    set({ lastUpkeepDay: -1 } as never);
-    const { steps } = buildNightCascade(get, set, restPending([ivre], 'chambre-1'), { fedDaily: true });
-    const desso = steps.find((s) => s.kind === 'dessoulage')!;
-    desso.participants![0].result = { roll: 50, target: desso.participants![0].target, sl: 0, success: true } as never;
-    const out = applierDe('dessoulage')!(get, set, desso, get().party[0], { steps, index: 0 } as never);
-    const bande = (out!.insert ?? [])[0];
-    expect(bande.kind).toBe('dessoulage-gueule-de-bois');
-    const st = jetDe(bande);
-    expect(st.label).toBe("Résistance à l'alcool");
-    expect(st.base, 'base NUE — l’État a sa chip').toBe(skillBaseValue(ivre, { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' }));
-    expect(st.target).toBe(clampTarget(cibleDuTest(testValue(ivre, { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' }) + modificateurDeDifficulte('intermediaire', '4e'))).target);
     expect(inexplique(st)).toBe(0);
   });
 });

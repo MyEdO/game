@@ -14,7 +14,7 @@ import { emptyScene } from './monde/scene';
 import { cleActionJouee } from './monde/usable';
 import { creerPartie, type Partie, type ResultatDeLAppel } from './partie';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
-import { t } from '../i18n';
+import { entreeDePiste, type EntreeDuJournal } from '../engine/journal';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import type { EtatDeJeu } from './etat';
@@ -31,7 +31,7 @@ const LEVIER = 'levier';
 const TIRER = 'tirer';
 const TEXTE = 'Ouvrir la herse';
 const drapeau = (expr: string): ConditionCondCtx => ({ kind: 'flag', expr });
-const objectif = (quand: ConditionCondCtx): Effect => ({ type: 'setObjective', id: 'herse', desc: TEXTE, quand });
+const objectif = (quand: ConditionCondCtx): Effect => ({ type: 'setObjective', id: 'herse', titre: TEXTE, desc: TEXTE, quand });
 const poser = (flag: string): Effect => ({ type: 'setFlag', flag, value: true });
 
 /** L'état d'un héros en salle, devant un levier qu'on ne tire qu'une fois (`unique`) si `levier` ; la sauvegarde
@@ -63,9 +63,9 @@ function jouer(partie: Partie, ...effets: Effect[]): ResultatDeLAppel {
   return resultat;
 }
 
-const textes = (resultat: ResultatDeLAppel): string[] =>
-  resultat.journal.flatMap((l) => (l.de === 'journal' && l.entree.sorte === 'ligne' ? [l.entree.texte] : []));
-const ACCOMPLI = t('eff.objectifAccompli', { text: TEXTE });
+const pistes = (resultat: ResultatDeLAppel): EntreeDuJournal[] =>
+  resultat.journal.flatMap((l) => (l.de === 'journal' && l.entree.sorte === 'piste' ? [l.entree] : []));
+const ACCOMPLI = entreeDePiste({ genre: 'objectif', issue: 'accompli', objectif: { id: 'herse', nom: TEXTE } });
 
 describe('un objectif à Condition se solde à la fin du verbe qui la rend vraie (#5213)', () => {
   it('drapeau posé par un Effet : soldé, archivé, dit au journal', () => {
@@ -74,8 +74,8 @@ describe('un objectif à Condition se solde à la fin du verbe qui la rend vraie
     expect(partie.etat().objectives.map((o) => o.id)).toEqual(['herse']);
     const resultat = jouer(partie, poser('herse-levee'));
     expect(partie.etat().objectives).toEqual([]);
-    expect(partie.etat().objectifsSoldes).toEqual([{ id: 'herse', text: TEXTE, quand: drapeau('herse-levee') }]);
-    expect(textes(resultat)).toContain(ACCOMPLI);
+    expect(partie.etat().objectifsSoldes).toEqual([{ id: 'herse', titre: TEXTE, text: TEXTE, quand: drapeau('herse-levee') }]);
+    expect(pistes(resultat)).toContainEqual(ACCOMPLI);
   });
 
   it('drapeau posé hors Effet, par la clôture du verbe (`marquerActionJouee`) : soldé à la fin du verbe', () => {
@@ -92,7 +92,7 @@ describe('un objectif à Condition se solde à la fin du verbe qui la rend vraie
     jouer(partie, poser('herse-levee'));
     const resultat = jouer(partie, objectif(drapeau('herse-levee')));
     expect(partie.etat().objectives).toEqual([]);
-    expect(textes(resultat)).toContain(ACCOMPLI);
+    expect(pistes(resultat)).toContainEqual(ACCOMPLI);
   });
 
   it('faux : l’objectif reste dans la pile', () => {
@@ -111,13 +111,75 @@ describe('un objectif à Condition se solde à la fin du verbe qui la rend vraie
     const lue = lireSave(JSON.stringify(snapshotSave(avant.etat(), '2026-12-01T00:00:00Z')), null, cat);
     if (typeof lue === 'string') throw new Error(lue);
     const apres = ouvrir(chargerLaSave(lue, cat).etat);
-    expect(apres.etat().objectives).toEqual([{ id: 'herse', text: TEXTE, quand: drapeau('herse-levee') }]);
+    expect(apres.etat().objectives).toEqual([{ id: 'herse', titre: TEXTE, text: TEXTE, quand: drapeau('herse-levee') }]);
     jouer(apres, poser('herse-levee'));
     expect(apres.etat().objectives).toEqual([]);
   });
 
   it('`clearObjective` d’un id absent de la pile : rien ne s’écrit', () => {
     const partie = ouvrir(enSalle(false));
-    expect(textes(jouer(partie, { type: 'clearObjective', id: 'absent' }))).toEqual([]);
+    expect(pistes(jouer(partie, { type: 'clearObjective', id: 'absent' }))).toEqual([]);
+  });
+});
+
+const JOUR = 24 * 60;
+/** La tenue de la herse : un huitième de jour, que l'horloge parcourt sans passer minuit, donc sans entretien quotidien. */
+const TENUE = JOUR / 8;
+/** L'objectif de la herse, à tenir `TENUE`. */
+const aTenir = (): Effect => ({ type: 'setObjective', id: 'herse', titre: TEXTE, desc: TEXTE, quand: drapeau('herse-tenue'), pendantJours: TENUE / JOUR });
+/** Avance l'horloge de `minutes` par l'Effet `setTime`, en un verbe, sans passer minuit. */
+function avancer(partie: Partie, minutes: number): void {
+  const vise = (partie.etat().gameTime % JOUR) + minutes;
+  expect(vise, 'prémisse : la même journée').toBeLessThan(JOUR);
+  jouer(partie, { type: 'setTime', hour: Math.floor(vise / 60), minute: vise % 60 });
+}
+const pile = (partie: Partie) => partie.etat().objectives.map(({ id, tenue }) => [id, tenue]);
+
+describe('un objectif à tenue se solde vrai à chaque relecture depuis sa durée (MyEdO/game#7216)', () => {
+  it('vrai depuis moins que sa tenue : en pile, daté de sa première relecture vraie ; vrai depuis sa tenue : soldé', () => {
+    const partie = ouvrir(enSalle(false));
+    const debut = partie.etat().gameTime;
+    jouer(partie, aTenir(), poser('herse-tenue'));
+    avancer(partie, TENUE / 2);
+    expect(pile(partie)).toEqual([['herse', { minutes: TENUE, depuis: debut }]]);
+    avancer(partie, TENUE / 2);
+    expect(partie.etat().objectives).toEqual([]);
+    expect(partie.etat().objectifsSoldes.map(({ id, issue }) => [id, issue ?? 'atteint'])).toEqual([['herse', 'atteint']]);
+  });
+
+  it('une relecture fausse au milieu efface sa date : vraie de nouveau, la tenue recommence', () => {
+    const partie = ouvrir(enSalle(false));
+    jouer(partie, aTenir(), poser('herse-tenue'));
+    avancer(partie, TENUE / 2);
+    jouer(partie, { type: 'setFlag', flag: 'herse-tenue', value: false });
+    expect(pile(partie), 'fausse : sa date effacée').toEqual([['herse', { minutes: TENUE }]]);
+    jouer(partie, poser('herse-tenue'));
+    const reprise = partie.etat().gameTime;
+    avancer(partie, TENUE / 2);
+    expect(pile(partie), 'sa tenue après la première date, sa moitié après la reprise').toEqual([['herse', { minutes: TENUE, depuis: reprise }]]);
+    avancer(partie, TENUE / 2);
+    expect(partie.etat().objectives).toEqual([]);
+  });
+
+  it('re-posé : sa tenue repart de zéro', () => {
+    const partie = ouvrir(enSalle(false));
+    jouer(partie, aTenir(), poser('herse-tenue'));
+    avancer(partie, TENUE / 2);
+    jouer(partie, aTenir());
+    const repose = partie.etat().gameTime;
+    avancer(partie, TENUE / 2);
+    expect(pile(partie)).toEqual([['herse', { minutes: TENUE, depuis: repose }]]);
+  });
+
+  it('sauvé puis rechargé : sa date survit ; la sauvegarde refuse une date à venir', () => {
+    const avant = ouvrir(enSalle(false));
+    const debut = avant.etat().gameTime;
+    jouer(avant, aTenir(), poser('herse-tenue'));
+    const save = snapshotSave(avant.etat(), '2026-12-01T00:00:00Z');
+    const lue = lireSave(JSON.stringify(save), null, cat);
+    if (typeof lue === 'string') throw new Error(lue);
+    expect(pile(ouvrir(chargerLaSave(lue, cat).etat))).toEqual([['herse', { minutes: TENUE, depuis: debut }]]);
+    const aVenir = { ...save, data: { ...save.data, objectives: save.data.objectives.map((o) => ({ ...o, tenue: { minutes: TENUE, depuis: debut + 1 } })) } };
+    expect(typeof lireSave(JSON.stringify(aVenir), null, cat)).toBe('string');
   });
 });

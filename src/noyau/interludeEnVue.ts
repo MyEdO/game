@@ -31,6 +31,7 @@ import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { t } from '../i18n';
 import { nomEnVue } from './visionDuGroupe';
 import type { PlayerText } from '../i18n/playerText';
+import { refusDit } from './codex/humanize';
 
 /** Un geste d'interlude : son nom, ce qu'il coûte (`null` : rien), le verbe qui le joue, et pourquoi il ne se joue pas
  *  maintenant (`null` s'il se joue). */
@@ -114,7 +115,8 @@ function activitesDuHeros(s: Etat, h: Combatant): ActiviteEnVue[] {
   const favors = (s.favors ?? []).filter((f) => f.heroId === h.id && f.sens === 'due');
   const invention = inventionPlanifiee(h, cat)?.resultat;
   const inventee = invention ? garanti(entreeDe('trappings', invention, cat), invention, 'invention planifiée') : undefined;
-  const aCommander = [...(inventee ? [{ id: inventee.id, label: inventee.label, priceBrass: prixDeLaCommande(h, inventee, cat) }] : []), ...orderCatalog(cat).filter((o) => o.id !== invention)];
+  const aCommander = [...(inventee ? [inventee] : []), ...orderCatalog(cat).filter((o) => o.id !== invention).map((o) => garanti(entreeDe('trappings', o.id, cat), o.id, 'objet à commander'))]
+    .map((o) => ({ id: o.id, label: o.label, priceBrass: prixDeLaCommande(h, o, cat) }));
   return [
     parCible('order', t('interlude.commande'), aCommander.map((o) => ({
       libelle: o.label, cout: { prix: fromBrass(o.priceBrass) }, geste: { verbe: 'commanderLObjet', args: [h.id, o.id] }, refus: refusDeCommande(s, h.id, o.id),
@@ -184,13 +186,13 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
   const itl = s.interlude;
   if (!itl || fenetreDuJeu(s)?.cle !== 'interlude') return null;
   const cat = catalogueDu(s);
-  const gaspille = itl.phase === 'activities' ? devisDeCloture(s, s.party, itl).gaspille : null;
+  const gaspille = itl.phase === 'activities' ? devisDeCloture({ ...s, interlude: itl }).gaspille : null;
   return {
     semaines: itl.weeks,
     gaspille: gaspille ? fromBrass(gaspille) : null,
     regional: itl.regional?.roll == null ? null : evenementDe(itl.regional.tableId, itl.regional.roll, cat),
     achats: itl.phase === 'achats' ? echoppesDInterlude(s).map((echoppe) => ({
-      ...echoppe, cout: null, refus: refusDeDecisionDeGroupe(s) ?? echoppe.refus,
+      ...echoppe, cout: null, refus: refusDit(refusDeDecisionDeGroupe(s), cat) ?? echoppe.refus,
     })) : null,
     heros: s.party.filter((h) => !h.dead && itl.perHero[h.id]).map((h) => {
       const st = itl.perHero[h.id];

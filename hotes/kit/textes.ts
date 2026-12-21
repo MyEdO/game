@@ -3,9 +3,11 @@
  * étiquette ; et « de » élidé devant un nom. Chaînes HTML que dessinent `titres.css` et `lignes.css`.
  */
 
-/** Le rôle d'un texte au relevé des maquettes (`data-texte`, `hotes/godot/cibles/propositions/sources/rendre.mjs`). */
+/** Le rôle d'un texte au relevé des maquettes (`data-texte`, `scripts/maquettes/rendre.mjs`). */
 export const releve = (cle: string) => (cle ? ` data-texte="${cle}"` : '');
 
+/** `n` suivi de `mot`, au pluriel au-delà d'un. */
+export const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 /** « de » devant un nom, élidé devant une voyelle (« Bourse d’Ilyanwe », « Test d’Intuition »). */
 export const de = (n: string) => (/^[aeiouàâäéèêëîïôöùûüœæ]/i.test(n) ? `d’${n}` : `de ${n}`);
 

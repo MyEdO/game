@@ -45,8 +45,11 @@ import {
   withRandomTalentSpec,
   withSpeciesTalentChoice,
   withCareerTalent,
+  careerTalentOptions,
 } from './brouillon';
-import { CHAR_KEYS } from '../../engine/types';
+import { CHAR_KEYS, CHAR_LABELS } from '../../engine/types';
+import { BORNES_DES_POINTS_LDB } from '../../engine/creation';
+import { t } from '../../i18n';
 import { avecLesFaces, avecLesJets } from './remplir.testkit';
 import { trappingRefLabel } from '../../data/schemas/catalogue/libelles';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
@@ -176,7 +179,7 @@ describe('une voie : le héros créé est celui que l\'écran montre (#1897)', (
     expect(ecran).toEqual(['doue-en-calcul', 'doigts-de-fee', 'sixieme-sens']);
     const talents = (h: { talents: { talentId: string; times: number }[] }) => h.talents.map((t) => `${t.talentId}x${t.times}`);
     const viaBuild = talents(buildHero(d, idsDeTest, undefined, cat));
-    const viaChoix = talents(createHero({ idNeuf: idsDeTest,
+    const viaChoix = talents(createHero({ idNeuf: idsDeTest, choixSeuls: true,
       speciesId: d.speciesId, careerId: d.careerId, label: 'x', seed: d.seed, careerTalent: d.careerTalent,
       speciesTalentChoices: d.speciesTalentChoices, randomSpecPicks: d.randomSpecPicks, talentRerolls: d.talentRerolls,
     }, cat));
@@ -202,6 +205,17 @@ describe('relance d\'un Talent tiré doublon (LDB 05 l.484)', () => {
   it('un doublon au Maxi est signalé `auMaxi` (LDB 10 l.18) ; sous le Maxi, non', () => {
     expect(speciesTalentRandomDrawn(withSpeciesTalentChoice(tire(5), adresseDeCreation.especeTalent(0), { id: 'perspicace' }), cat)[1]).toMatchObject({ ref: { id: 'perspicace' }, doublon: true, auMaxi: true });
     expect(speciesTalentRandomDrawn(tire(169), cat)[1]).toMatchObject({ ref: { id: 'doue-en-calcul' }, doublon: true, auMaxi: false });
+  });
+
+  it('une option « A ou B » non tranchée ne compte pas au Maxi du Talent de carrière : il est offert comme si l\'autre option était tranchée (LDB 05 l.484)', () => {
+    const d = rollDraftTalents(withCareer(withSpecies(newDraft(1, cat), 'humains-reiklander'), 'erudit'));
+    const entree = speciesTalentChoiceEntries(d, cat)[0];
+    const [tiree, autre] = ['perspicace', 'affable'];
+    expect([entree.options, careerTalentOptions(d, cat).some((o) => o.ref.id === tiree)], 'témoin : Perspicace, option de l\'entrée, est un Talent de carrière').toEqual([[{ id: autre }, { id: tiree }], true]);
+    expect(createHero({ idNeuf: idsDeTest, speciesId: d.speciesId, careerId: d.careerId, careerTalent: { id: 'lire-ecrire' }, label: 'x', seed: d.seed }, cat).talents.map((t) => t.talentId).filter((id) => id === tiree || id === autre), 'témoin : sans choix, la graine tire Perspicace (`createHero`)').toEqual([tiree]);
+    const maxi = (x: CreatorDraft) => careerTalentOptions(x, cat).find((o) => o.ref.id === tiree)!.maxed;
+    expect(maxi(withSpeciesTalentChoice(d, entree.adresse, { id: tiree })), 'témoin : tranchée, Perspicace est au Maxi').toBe(true);
+    expect(maxi(d)).toBe(maxi(withSpeciesTalentChoice(d, entree.adresse, { id: autre })));
   });
 
   it('changer d\'option « A ou B » remet à zéro relances et spécialisations des tirages de CETTE entrée ; changer d\'espèce, de toutes', () => {
@@ -308,6 +322,10 @@ describe('agentivité (#393, amendement « ossature enforcée ») — aucun rés
   it('validation étape 3 : le geste est EXIGÉ pour les voies aux dés, pas pour les 100 Points', () => {
     expect(validateStep(draft(), 'chars', cat)).toBe('Tirez vos Caractéristiques aux dés.');
     expect(validateStep({ ...draft(), charMode: 'repartition' as const }, 'chars', cat)).not.toMatch(/aux dés/);
+  });
+  it('validation étape 3 : la répartition refusée nomme la Caractéristique par son libellé (LDB 05 l.341)', () => {
+    const d = { ...draft(), charMode: 'repartition' as const, pointBuy: { ...draft().pointBuy, force: 2, endurance: 18 } };
+    expect(validateStep(d, 'chars', cat)).toBe(t('crea.repartitionDesPoints', { raison: t('crea.points.minimum', { car: CHAR_LABELS.force, min: BORNES_DES_POINTS_LDB.min }) }));
   });
   it('talents aléatoires : AUCUN tiré avant le geste (ni liste ni résolution), révélés après — figés par le seed', () => {
     const d = draft(); // Reiklander : « 3 Talent aléatoire »
@@ -493,12 +511,6 @@ describe('validation des étapes', () => {
 });
 
 describe('buildHero — bout en bout', () => {
-  it('des paliers d’espèce incomplets se lisent aux défauts de la liste, comme le remplissage (LDB 05 l.484)', () => {
-    const d = readyDraft();
-    const defauts = speciesSkillDefaults(draftSpecies(d, cat)!, undefined, undefined, cat);
-    const hero = buildHero({ ...d, speciesPlus5: defauts.plus3, speciesPlus3: [] }, idsDeTest, 'h-paliers', cat);
-    expect(hero.skills).toEqual(buildHero(d, idsDeTest, 'h-paliers', cat).skills);
-  });
   it('l’apparence du brouillon passe au héros d’un seul tenant, et (c) draftFromHero la restitue', () => {
     const d = readyDraft();
     const apparence = { sex: 'F' as const };

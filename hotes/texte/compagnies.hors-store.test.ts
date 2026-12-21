@@ -35,8 +35,8 @@ function partie() {
     return r.texte;
   };
   const etat = () => {
-    const { entete, gestes } = lireLeFichier(CATALOGUE, t.fichier());
-    const r = rejouer(CATALOGUE, { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } }, entete, gestes);
+    const { entete, gestes } = lireLeFichier(CATALOGUE, [], t.fichier());
+    const r = rejouer(CATALOGUE, [], { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } }, entete, gestes);
     try {
       return r.partie.etat();
     } finally {
@@ -146,7 +146,7 @@ describe('les compagnies à l’hôte texte', () => {
     expect(refus(verbe('changerDeCompagnie', 'c1', candidats))).toContain('Ce héros est déjà dans cette compagnie.');
     expect(refus(verbe('changerDeCompagnie', 'c1', 'compagnie-inconnue'))).toContain('compagnie-inconnue');
     const enCombat = { ...etat(), battle: {} } as unknown as Jeu;
-    expect(refusDeChangerDeCompagnie(enCombat, 'c1', bande)).toBe('La composition du groupe ne change pas en combat.');
+    expect(refusDeChangerDeCompagnie(enCombat, 'c1', bande)).toEqual({ motif: 'partyInCombat' });
     expect(effectifDeLaCompagnie(etat(), candidats).map((h) => h.id)).toEqual(['c1']);
   });
 });

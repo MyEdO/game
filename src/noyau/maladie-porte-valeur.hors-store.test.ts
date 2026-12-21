@@ -23,7 +23,9 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { remplacerLesEntrees } from '../data/catalogueAvec.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { battleRng } from './battleRng';
 import { contractDisease, tickDisease } from '../engine/disease';
@@ -147,8 +149,11 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
   });
 
   it('sommeil MULTI-JOURS : chaque Test résolu d’office LAISSE SA LIGNE — dé, cible et issue', () => {
-    // Hans reste valide si la Fièvre met Hilda à terre (`checkPartyWiped`).
-    banc.setState((s) => ({ party: [...s.party, hero({ id: 'h2', label: 'Hans', diseaseImmunities: ['pneumonie'] })] }));
+    // Hans reste valide si la Fièvre met Hilda à terre (`checkPartyWiped`) : survivant d'une pneumonie qui immunise.
+    const livre = livreDe(catalogueDuBanc());
+    const pneumonie = { ...(livre['maladies.json'] ?? []).find((m) => m.id === 'pneumonie')!, apresGuerison: 'immunite' as const };
+    banc.recomposer(catalogueDeTest({ ...livre, ...remplacerLesEntrees(livre, 'maladies', [pneumonie]) }));
+    banc.setState((s) => ({ party: [...s.party, hero({ id: 'h2', label: 'Hans', maladiesSurvecues: ['pneumonie'] })] }));
     rendMalade('h1', 'pneumonie', 0);
     const journal = capterLesEntrees(banc);
 
@@ -193,7 +198,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     const de = vi.spyOn(rng, 'int').mockImplementation((min, max) => min === 1 && max === 100 ? jet : int(min, max));
 
     try {
-      sleepParty(banc.getState, banc.setState, 1, { fedDaily: true });
+      sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' });
     } finally {
       de.mockRestore();
     }

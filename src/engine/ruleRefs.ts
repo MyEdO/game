@@ -105,7 +105,9 @@ export type RuleId =
   /** Métier (Charpentier) au lieu de Métier (Constructeur de navires) pour réparer un navire (`MDG 13 l.641`). */
   | 'reparer-les-navires'
   /** MSRC 7 l.109-111 */
-  | 'reparer-des-bateaux';
+  | 'reparer-des-bateaux'
+  /** LDB 22 l.5 */
+  | 'evenements-d-intermede';
 
 /**
  * Les règles CHIFFRÉES et les rangées que le moteur lit de leur fiche (`regles.json`, champ `rangees`) :
@@ -177,6 +179,8 @@ export const TESTS_DE_REGLE = {
   'influences-corruptrices': ['physique', 'spirituelle'],
   corrompu: ['contenir'],
   'temps-de-voyage': ['marche-forcee'],
+  'bras-de-fer-en-ville': ['initier', 'tenir-tete'],
+  'traitement-des-maladies': ['protection-du-soignant'],
 } as const satisfies Partial<Record<IdsParEspace['regles.json'], readonly string[]>>;
 
 export type RegleATest = keyof typeof TESTS_DE_REGLE;
@@ -211,4 +215,5 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   'navigation-echouage': { category: 'regles', id: 'navigation-echouage' },
   'reparer-les-navires': { category: 'regles', id: 'reparer-les-navires' },
   'reparer-des-bateaux': { category: 'regles', id: 'reparer-des-bateaux' },
+  'evenements-d-intermede': { category: 'regles', id: 'evenements-d-intermede' },
 } satisfies Record<Exclude<RuleId, RegleChiffree>, RenvoiCodex | RenvoiCodexSansEspace>); // #2097

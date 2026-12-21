@@ -6,10 +6,12 @@ import type { Disease } from './disease';
 import type { GameOp, OpPassive, PassiveMod } from './ops';
 import type { CodexTarget } from './ruleRefs';
 import { sourceSuspended } from './suspension';
-import type { Combatant } from './types';
+import type { ActiveEffect } from './types';
 
-/** LDB 20 l.12-13 */
-export const maladieDeclaree = (d: Pick<Disease, 'phase'>): boolean => d.phase === 'active';
+type PorteurDEffets = { readonly activeEffects?: readonly ActiveEffect[] };
+
+/** LDB 20 l.12-13, l.176 */
+export const maladieDeclaree = (d: Pick<Disease, 'phase'>): boolean => d.phase !== 'incubation';
 
 /** LDB 20 l.157 */
 function symptomPassive(symptome: EntreeDuDataset<'symptoms'>, severity: DiseaseSymptom['severity']): OpPassive[] {
@@ -37,7 +39,7 @@ export const srcSymptome = (symptomId: string): CodexTarget => ({ category: 'sym
 /** Le symptôme `symptomId` est-il SUSPENDU chez `c` ? SPÉCIALISATION mince de `sourceSuspended`
  *  (`engine/suspension.ts`) : ses canaux `passive`/`onTick` sont ignorés tant que l'effet dure ;
  *  restitués d'office à l'expiration (l'effet quitte la liste). */
-export function symptomSuppressed(c: Combatant, symptomId: string): boolean {
+export function symptomSuppressed(c: PorteurDEffets, symptomId: string): boolean {
   return sourceSuspended(c, srcSymptome(symptomId));
 }
 
@@ -45,31 +47,50 @@ const ECHELON_INFERIEUR: Record<'moderee' | 'grave', 'moderee' | undefined> = { 
 
 /** Nombre d'ÉCHELONS d'atténuation ACTIFS sur l'instance `symptomId` de `diseaseId` — un par effet
  *  `attenuatedSymptom` en cours (op `attenuateSymptom`, dose UNIQUE : 0 ou 1). Miroir de `symptomSuppressed`. */
-export function attenuationEchelons(c: Combatant, diseaseId: string, symptomId: string): number {
+export function attenuationEchelons(c: PorteurDEffets, diseaseId: string, symptomId: string): number {
   return (c.activeEffects ?? []).filter((e) => !!e.attenuatedSymptom && e.attenuatedSymptom.disease === diseaseId && e.attenuatedSymptom.symptomId === symptomId).length;
 }
 
 /** LDB 20 l.159 */
-export function severiteEffective(c: Combatant, diseaseId: string, inst: DiseaseSymptom): 'moderee' | 'grave' | undefined {
+export function severiteEffective(c: PorteurDEffets, diseaseId: string, inst: DiseaseSymptom): 'moderee' | 'grave' | undefined {
   let sev = inst.severity;
   for (let n = attenuationEchelons(c, diseaseId, inst.symptomId); n > 0 && sev; n--) sev = ECHELON_INFERIEUR[sev];
   return sev;
 }
 
+/** Ce qui porte une instance de symptôme : la maladie déclarée qui la compte, ou l'effet actif qui l'octroie sans maladie
+ *  (`ActiveEffect.grantedSymptom`). */
+export type OrigineDeSymptome = { maladie: Disease } | { effet: ActiveEffect };
+
+/** Une instance de symptôme active et son origine. */
+export interface SymptomeActif { inst: DiseaseSymptom; origine: OrigineDeSymptome }
+
+type PorteurDeSymptomes = PorteurDEffets & { readonly diseases?: readonly Disease[] };
+
+/** Instances de symptôme ACTIVES et NON suspendues du porteur, de toute origine : PORTE UNIQUE de leur lecture (passifs,
+ *  capacités, effets déclenchés, cycle quotidien, `blocksHealing`). LDB 20 l.12-14 ; LDB 72 l.28 ; CRB 040 l.7 */
+export function activeSymptoms(c: PorteurDeSymptomes): SymptomeActif[] {
+  const deMaladies = (c.diseases ?? []).filter(maladieDeclaree).flatMap((maladie) => maladie.symptoms.map((inst) => ({ inst, origine: { maladie } })));
+  const dEffets = (c.activeEffects ?? []).flatMap((effet) => (effet.grantedSymptom ? [{ inst: effet.grantedSymptom, origine: { effet } }] : []));
+  return [...deMaladies, ...dEffets].filter((s) => !symptomSuppressed(c, s.inst.symptomId));
+}
+
+/** La sévérité que joue l'instance `s`, l'atténuation de sa maladie comprise. LDB 20 l.159 */
+export function severiteDuSymptome(c: PorteurDEffets, s: SymptomeActif): DiseaseSymptom['severity'] {
+  return 'maladie' in s.origine ? severiteEffective(c, s.origine.maladie.id, s.inst) : s.inst.severity;
+}
+
 /** LDB 20 l.12-14, l.157-159 ; LDB 72 l.28 ; MSRC 16 l.140 */
-export function diseasePassiveOps(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
+export function diseasePassiveOps(c: PorteurDeSymptomes, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   const out: PassiveMod[] = [];
-  for (const dz of (c.diseases ?? []).filter(maladieDeclaree)) {
-    for (const inst of dz.symptoms) {
-      if (symptomSuppressed(c, inst.symptomId)) continue;
-      const sd = entreeDe('symptoms', inst.symptomId, cat);
-      if (!sd) continue;
-      const src = srcSymptome(inst.symptomId);
-      const severity = severiteEffective(c, dz.id, inst);
-      for (const op of symptomPassive(sd, severity)) out.push({ op, kind: 'maladie', src });
-      if (sd.visiblePassive?.length && dz.blisterLocation && (sd.visibleLocations ?? []).includes(dz.blisterLocation)) {
-        for (const op of sd.visiblePassive) out.push({ op, kind: 'maladie', src, visible: true });
-      }
+  for (const s of activeSymptoms(c)) {
+    const sd = entreeDe('symptoms', s.inst.symptomId, cat);
+    if (!sd) continue;
+    const src = srcSymptome(s.inst.symptomId);
+    for (const op of symptomPassive(sd, severiteDuSymptome(c, s))) out.push({ op, kind: 'maladie', src });
+    const lesion = 'maladie' in s.origine ? s.origine.maladie.localisation : undefined;
+    if (sd.visiblePassive?.length && lesion && (sd.visibleLocations ?? []).includes(lesion)) {
+      for (const op of sd.visiblePassive) out.push({ op, kind: 'maladie', src, visible: true });
     }
   }
   return out;

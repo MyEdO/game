@@ -84,7 +84,8 @@ const champs = {
   rumeurs: tableTiree(
     nommerChamps(z.strictObject({
       ...plageSchema.shape,
-      biens: refs('cargo', { sousListe: 'terre' }),
+      id: z.string(),
+      biens: refs('cargo', { min: 1, sousListe: 'terre' }),
       /** Prose de la rumeur — `desc`, la cible du rôle prose de l'enveloppe. Ces rangées n'ont pas de
        *  `label` : elles sortent du DÉNOMINATEUR du détecteur de structures, qui ne mesure que les
        *  entrées de racine. Une graphie divergente ne survit pas parce qu'elle est hors mesure — c'est
@@ -93,6 +94,7 @@ const champs = {
       source: sourceRefSchema,
     }), {
       ...metaDesChamps(plageSchema, { exigees: true }),
+      id: { label: 'Identifiant' },
       biens: { label: 'Biens' },
       desc: { label: 'Texte' },
       source: { label: 'Source' },

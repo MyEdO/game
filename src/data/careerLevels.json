@@ -14041,7 +14041,8 @@
         "spec": "Gaffe"
       },
       {
-        "id": "gants-en-cuir"
+        "id": "gants",
+        "spec": "en cuir"
       }
     ],
     "characteristics": [
@@ -14859,7 +14860,8 @@
         "id": "grand-sac"
       },
       {
-        "id": "gants-en-cuir"
+        "id": "gants",
+        "spec": "en cuir"
       }
     ],
     "characteristics": [
@@ -25746,7 +25748,8 @@
         "id": "grand-sac"
       },
       {
-        "id": "gants-en-cuir"
+        "id": "gants",
+        "spec": "en cuir"
       }
     ],
     "characteristics": [
@@ -27135,7 +27138,8 @@
         "id": "arme-simple"
       },
       {
-        "id": "gants-en-cuir"
+        "id": "gants",
+        "spec": "en cuir"
       },
       {
         "id": "grand-sac"
@@ -38135,8 +38139,7 @@
         "id": "heaume"
       },
       {
-        "id": "arme-simple",
-        "spec": "Épée"
+        "id": "epee"
       }
     ],
     "characteristics": [
@@ -39806,8 +39809,7 @@
         ]
       },
       {
-        "id": "cape",
-        "spec": "en velours"
+        "id": "cape-de-velours"
       },
       {
         "id": "bijoux",
@@ -42435,10 +42437,34 @@
         "pick": 1,
         "of": [
           {
-            "id": "brise-coeur"
+            "id": "racine-vipere"
+          },
+          {
+            "id": "lotus-noir-en-feuilles"
           },
           {
             "id": "lotus-noir"
+          },
+          {
+            "id": "dent-de-demon"
+          },
+          {
+            "id": "bile-de-nain"
+          },
+          {
+            "id": "juck"
+          },
+          {
+            "id": "poison-a-rats"
+          },
+          {
+            "id": "schlafenkraut"
+          },
+          {
+            "id": "crachat-d-araignee"
+          },
+          {
+            "id": "mystracine"
           },
           {
             "id": "baiser-de-la-vouivre"
@@ -45819,8 +45845,7 @@
             "id": "lance"
           },
           {
-            "id": "arme-simple",
-            "spec": "Épée"
+            "id": "epee"
           }
         ]
       }
@@ -46398,7 +46423,8 @@
         "id": "gaffe-2"
       },
       {
-        "id": "gants-en-cuir"
+        "id": "gants",
+        "spec": "en cuir"
       }
     ],
     "characteristics": [
@@ -48848,8 +48874,7 @@
         "id": "corde"
       },
       {
-        "id": "arme-simple",
-        "spec": "Épée"
+        "id": "epee"
       }
     ],
     "characteristics": [
@@ -49358,7 +49383,8 @@
         "id": "grand-sac"
       },
       {
-        "id": "gants-en-cuir"
+        "id": "gants",
+        "spec": "en cuir"
       }
     ],
     "characteristics": [

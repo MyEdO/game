@@ -58,7 +58,7 @@
     "jeu-de-role:recette": "node projets/jeu-de-role/recettes/lot.mjs",
     "jeu-de-role:docs": "node scripts/docs/build-dossiers-de-chapitre.mjs && node scripts/docs/build-test-scenarios.mjs",
     "godot:valider": "node hotes/godot/asset/valider.mjs",
-    "godot:maquettes": "node hotes/godot/cibles/propositions/sources/passe.mjs",
+    "godot:maquettes": "node scripts/maquettes/passe.mjs",
     "godot:maquettes:reference": "node scripts/maquettes/pixels.mjs --reference",
     "godot:maquettes:comparer": "node scripts/maquettes/pixels.mjs --comparer",
     "godot:maquettes:page": "node scripts/maquettes/page.mjs",

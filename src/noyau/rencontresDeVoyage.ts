@@ -7,7 +7,7 @@
  */
 import type { CodexTarget } from '../engine/ruleRefs';
 import type { CategorieDeRencontre } from '../engine/travelEncounter';
-import { entreeDeDonnee, ligneDeTexte, type RecapTone } from '../engine/journal';
+import { entreeDeDonnee, entreeDeRefus, type RecapTone } from '../engine/journal';
 import { deDeLaTableTiree, facesDuDe, type DeDeTable } from '../engine/tables';
 import { MODELES_DE_PROGRESSION, lieuDeLaRoute, modeleDe } from '../engine/modeleDeProgression';
 import { TRAVEL_DEFAULTS } from '../engine/travel';
@@ -27,6 +27,10 @@ import { choiceStep, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { trouveDans, type MapRoute } from './worldMap';
+import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
+import { jetSurfaced } from './sieges';
+import { metaDesVoyageurs, voyageursDuMeta } from './voyageursDuTrajet';
+import type { Combatant } from '../engine/types';
 
 /** Une table de rencontre de voyage. */
 type TableDeRencontre = EntreeDuDataset<'effectTables'>;
@@ -49,28 +53,39 @@ export function tablesDEtape(ids: readonly string[], lieu: string, categorie: Ca
   return tablesAuLieu(ids, lieu, cat).filter((table) => table.categorie === undefined || table.categorie === categorie);
 }
 
-/** Le tirage de la table `table`, étape du monde d'id `id`. */
-function tirageDeLaTable(table: TableDeRencontre, id: string): BuiltCascadeStep | undefined {
+/** Le tirage de la table `table` pour les `voyageurs`, étape du monde d'id `id`. */
+function tirageDeLaTable(table: TableDeRencontre, voyageurs: VoyageursDuTrajet, id: string): BuiltCascadeStep | undefined {
   return tableStep({
     id, kind: RENCONTRE, worldOwner: true, icon: 'interface/attention', label: dataLabel(table.label),
     table: { tableId: table.id },
     // #2097. Le tirage en attente possède l’enjeu et sa clé, même quand un choix de camp le précède.
     stake: structuredClone(garanti(table.enjeu, table.id, 'enjeu de la table de rencontre')),
+    meta: metaDesVoyageurs(voyageurs),
   });
 }
 
-/** L'étape qui tire une rencontre parmi les `tables` : le tirage de la seule, ou le choix de la table au héros référent
- *  quand plusieurs valent ; aucune sans table. Lustria 83 l.131 */
-export function etapeDeRencontre(get: Get, tables: readonly TableDeRencontre[], id: string): BuiltCascadeStep | undefined {
-  if (tables.length <= 1) return tables[0] && tirageDeLaTable(tables[0], id);
-  const referent = garanti(get().party.find((h) => !h.dead), id, 'héros référent du groupe');
+/** Le référent des `voyageurs` : le premier vivant de leur effectif (`effectifDesVoyageurs`) dont les jets remontent à un
+ *  siège (`jetSurfaced`), sinon le premier vivant. Lustria 83 l.131 ; MyEdO/game#7127 */
+function referentDesVoyageurs(s: Jeu, voyageurs: VoyageursDuTrajet): Combatant | undefined {
+  const vivants = effectifDesVoyageurs(s, voyageurs).filter((h) => !h.dead);
+  return vivants.find((h) => jetSurfaced(s, h)) ?? vivants[0];
+}
+
+/** L'étape qui tire une rencontre des `voyageurs` parmi les `tables` : le tirage de la seule, ou le choix de la table à
+ *  leur référent (`referentDesVoyageurs`) quand plusieurs valent ; aucune sans table. Lustria 83 l.131 */
+export function etapeDeRencontre(get: Get, voyageurs: VoyageursDuTrajet, tables: readonly TableDeRencontre[], id: string): BuiltCascadeStep | undefined {
+  if (tables.length <= 1) return tables[0] && tirageDeLaTable(tables[0], voyageurs, id);
+  const referent = garanti(referentDesVoyageurs(get(), voyageurs), id, 'héros référent des voyageurs');
   return choiceStep({
     id: `${id}-choix`, kind: AU_CHOIX, actorId: referent.id, icon: 'interface/attention', label: t('step.rencontreAuChoix'),
     options: tables.map((table) => ({ key: table.id, label: dataLabel(table.label) })),
     defaultChoice: tables[0].id,
-    meta: { tirageDeRencontre: id },
+    meta: { tirageDeRencontre: id, ...metaDesVoyageurs(voyageurs) },
   });
 }
+
+/** L'enjeu du dé de rencontre du jour. LDB 51 l.208 */
+const ENJEU_DU_JOUR = 'route-peripetie';
 
 /** L'id de la table du dé du jour au dé `de` pour la face `face`. */
 const tableDuDeDuJour = (de: DeDeTable, face: number) => `rencontre-du-jour-d${facesDuDe(de)}-${face}`;
@@ -91,7 +106,7 @@ export function deDeRencontreDuJour(get: Get, route: MapRoute, id: string): Buil
   return tableStep({
     id, kind: DU_JOUR, worldOwner: true, icon: 'interface/attention', label: t('step.rencontreDuJour'),
     table: { tableId: tableDuDeDuJour(de, face) },
-    stake: stakeRef('voyage', 'route-peripetie', { values: { seuil: face } }, catalogue),
+    stake: stakeRef('voyage', ENJEU_DU_JOUR, { values: { seuil: face } }, catalogue),
     meta: { seuil: face, tablesDuJour: tables.map((table) => table.id), tirageDeRencontre: `${id}-table` },
   });
 }
@@ -139,17 +154,18 @@ export const TABLES = {
     [DU_JOUR]: (get, _set, step) => {
       const tiree = step.table?.result;
       if (!tiree) return {};
-      const applique = tiree.lines.map((x) => ligneDeTexte(x));
-      if (tiree.roll !== step.meta?.seuil) return { applique };
+      const survenue = tiree.roll === step.meta?.seuil;
+      const applique = [entreeDeDonnee({ category: 'stakes', id: ENJEU_DU_JOUR }, { nature: 'rencontreDuJour', survenue })];
+      if (!survenue) return { applique };
       const ids = garanti(step.meta?.tablesDuJour, step.id, 'tables du jour') as string[];
-      const suite = etapeDeRencontre(get, ids.map((id) => garanti(entreeDe('effectTables', id, get().catalogue), id, 'table du jour')), String(step.meta?.tirageDeRencontre));
+      const suite = etapeDeRencontre(get, voyageursDuMeta(step.meta), ids.map((id) => garanti(entreeDe('effectTables', id, get().catalogue), id, 'table du jour')), String(step.meta?.tirageDeRencontre));
       return { applique, insert: suite ? [suite] : [] };
     },
     /** Lustria 83 l.131 */
     [AU_CHOIX]: (get, _set, step) => {
       if (!step.chosen) return;
       const table = garanti(entreeDe('effectTables', step.chosen, get().catalogue), step.chosen, 'table de rencontre choisie');
-      const suite = tirageDeLaTable(table, String(step.meta?.tirageDeRencontre));
+      const suite = tirageDeLaTable(table, voyageursDuMeta(step.meta), String(step.meta?.tirageDeRencontre));
       return { insert: suite ? [suite] : [] };
     },
     /** EDOC 08 l.182-233 ; LDB 51 l.210-221 ; CRB 076 l.158-198 ; Lustria 83 l.110-147 */
@@ -160,12 +176,13 @@ export const TABLES = {
       if (!tiree || !table || !rangee?.id) return;
       const label = garanti(rangee.label, rangee.id, 'libellé de rangée');
       noteEvent(get, set, { source: { table: table.id, id: rangee.id }, title: label, jet: { naturel: tiree.roll, effectif: tiree.die }, tone: table.categorie ? TON_DE_LA_CATEGORIE[table.categorie] : 'neutre' });
-      const heros = get().party.filter((h) => !h.dead);
-      const refus = rangee.consequence ? refusDOuvrirLeFlow(get(), rangee.consequence) : null;
+      const voyageurs = voyageursDuMeta(step.meta);
+      const heros = effectifDesVoyageurs(get(), voyageurs).filter((h) => !h.dead);
+      const refus = rangee.consequence ? refusDOuvrirLeFlow(get(), rangee.consequence, referentDesVoyageurs(get(), voyageurs)?.id) : null;
       const jouee = refus === null ? rangee : { ...rangee, consequence: undefined };
       // La rangée tirée se journalise avant sa conséquence, que `runFlow` journalise en la jouant.
       get().ecrireAuJournal(entreeDeDonnee({ category: 'effectTableRows', id: rangee.id }, { nature: 'rangeeCommune', jet: tiree.roll, libelle: dataLabel(label) }));
-      return { applique: [...(refus === null ? [] : [ligneDeTexte(refus)]), ...jouerLaRangee(get, set, jouee, heros, 'groupe')] };
+      return { applique: [...(refus === null ? [] : [entreeDeRefus(refus)]), ...jouerLaRangee(get, set, jouee, heros, 'groupe')] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDuDeDuJour],

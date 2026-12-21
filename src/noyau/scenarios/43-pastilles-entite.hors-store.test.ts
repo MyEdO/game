@@ -9,6 +9,8 @@ import type { Jeu } from '../etat';
 import { chebyshev } from '../../engine/grid';
 import { capterLesEntrees } from '../banc.testkit';
 import { nomDe } from '../../engine/nom';
+import { zonesDeLEtat } from '../../hote/ecran.testkit';
+import { ACTIONS } from '../../data/index';
 
 const CAT = catalogueDuBanc();
 
@@ -92,6 +94,20 @@ describe('Scénario « Pastilles d’entité » — le banc de recette de la zon
     const coffre = entityGestes(st).find((p) => p.porteurId === 'coffre-de-cour')!;
     expect(coffre.offres.length, 'deux objets à ramasser, donc deux candidats').toBe(2);
     expect(new Set(coffre.offres.map((o) => o.candidat)).size, 'et ils se distinguent par leur nom').toBe(2);
+  });
+
+  it('à l’écran, chaque candidat d’une pastille du champ s’ancre à l’entité qui le porte (`sur`, #7160)', () => {
+    const st = ouvrir();
+    const porteurs = entityGestes(st).flatMap((p) => p.offres.filter((o) => Object.keys(o.args).length).map((o) => [`${actionDe(o)}/${Object.values(o.args).join('/')}`, p.porteurId]));
+    const ancres = zonesDeLEtat(st)['combat.offres'].filter((c) => c.place === 'champ').flatMap((c) => c.valeurs.map((b) => [b.id, b.sur]));
+    expect(ancres.length, 'témoin : des candidats sur le champ').toBeGreaterThan(1);
+    expect(Object.fromEntries(ancres), 'chacun à l’entité qui le porte').toEqual(Object.fromEntries(porteurs));
+  });
+
+  it('à l’écran, la liste des candidats d’une offre porte le nom de son action en titre (`Choix.page`, #7160)', () => {
+    const titres = zonesDeLEtat(ouvrir())['combat.offres'].filter((c) => c.id.startsWith('offre/')).map((c) => [c.id, c.page?.nom]);
+    expect(titres.length, 'témoin : des offres par candidat').toBeGreaterThan(1);
+    expect(titres, 'chacune au nom de son action').toEqual(titres.map(([id]) => [id, ACTIONS.find((a) => `offre/${a.id}` === id)?.label]));
   });
 
   it('« Pousser » est OFFERT (Équipe complète) — et son coût est dit sur la pastille', () => {

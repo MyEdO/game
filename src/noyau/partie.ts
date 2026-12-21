@@ -38,6 +38,7 @@ import { patchDeLEquipement } from './monde/carrier';
 import { detientLAutoriteDuJeu } from './netOwnership';
 import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
 import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './combatEffects';
+import { humanizeRefus, refusDit } from './codex/humanize';
 import { constaterLesMisesHorsDeCombat } from './combatFlow';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refusComposition, refusDEntretienDu, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
@@ -55,7 +56,7 @@ import type { GesteDuBrouillon } from './creation/vueDeLaCreation';
 function refusDeGererUnLieuDeReserve(s: Jeu): string | null {
   if (!detientLAutoriteDuJeu(s)) return t('coop.intentRefused');
   if (surfaceTientLaMain(s)) return t('jouerAction.refus.mainTenue');
-  return refusComposition(s) ?? refusDEntretienDu(s);
+  return refusDit(refusComposition(s) ?? refusDEntretienDu(s));
 }
 
 /** Une intention : l'appel d'une action du noyau, au nom du siège `siege` s'il est posé. */
@@ -202,9 +203,9 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
   });
   const { get, set } = proprietaire;
   // Le journal de la partie se capte à ses écrivains (`EVT.LIGNE_AU_JOURNAL`) ; celui du combat, dont chaque
-  // entrée est un objet neuf et qui se pousse aussi en place (`battle.log.push`), par comparaison à une copie,
-  // après chaque écriture, avant chaque événement émis et après chaque appel : une ligne poussée en place avant un
-  // événement le précède. Chaque ligne qui nomme son entité y pousse son geste, à son rang parmi les événements émis.
+  // entrée est un objet neuf et qu'un flux prolonge aussi sur la bataille qu'il publie plus tard (`battle.log =
+  // prolonger(…)`), par comparaison à une copie, après chaque écriture, avant chaque événement émis et après chaque
+  // appel : une ligne versée avant un événement le précède. Chaque ligne qui nomme son entité y pousse son geste, à son rang parmi les événements émis.
   let vuAuCombat = [...(etatInitial.battle?.log ?? [])];
   /** Les comptes du dernier instantané reçu (`recevoir`). */
   let dernierRecu: { lignesAuJournal: number; combatsOuverts: number; longueurDuCombat: number } | null = null;
@@ -369,7 +370,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       const resultat = appeler('envoyer', () => {
         const refus = refusDeLIntention(get(), intention);
         if (refus) {
-          refuserGeste(get, set, refus);
+          refuserGeste(get, set, humanizeRefus(refus, catalogueDu(get())));
           return 'appliquee';
         }
         if (LANCERS_DU_JOUEUR.has(verbeDeJetDe(intention.type))) bus.emit(EVT.DICE_ROLL);
@@ -397,7 +398,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         else if (surfaceTientLaMain(s)) refus = t('jouerAction.refus.mainTenue');
         else if (s.battle || s.mode !== 'exploration') refus = t('jouerAction.refus.enCombat');
         else if (!s.scene || s.dialogue) refus = t('jouerAction.refus.offreAbsente', { action: label ?? t('eff.titreDeFlux') });
-        else refus = refusDOuvrirLeFlow(s, flow) ?? (prix ? refusDuPrix(s, prixHorsChoix(s, prix)) : null);
+        else refus = refusDit(refusDOuvrirLeFlow(s, flow), catalogueDu(s)) ?? (prix ? refusDuPrix(s, prixHorsChoix(s, prix)) : null);
         if (refus) return 'refusee';
 
         if (prix) payerLePrix(get, set, prixHorsChoix(s, prix), sourceDuLot({ label }));
@@ -412,15 +413,15 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       (s) => {
         const refus = refusDeLaTenue(premiereCompagnieTenante(s, [id])) ?? refusDInstallerLeReserviste(get(), id, logement, 'toutes');
         if (refus === null) installerLeReserviste(get, set, [id], logement, 'toutes');
-        return refus;
+        return refusDit(refus);
       }),
     transfererLeReservisteSurPlace: (id, compagnie) => agirSurUnLieuDeReserve('transfererLeReservisteSurPlace',
-      (s) => refusDeLaTenue(premiereCompagnieTenante(s, sujetsDuTransfert(s, id, compagnie, {}))) ?? transfererLeReserviste(get, set, id, compagnie, true)),
+      (s) => refusDit(refusDeLaTenue(premiereCompagnieTenante(s, sujetsDuTransfert(s, id, compagnie, {}))) ?? transfererLeReserviste(get, set, id, compagnie, true))),
     renvoyerLesHeros: (ids, portee) => {
       let refus: string | null = null;
       const resultat = appeler('renvoyerLesHeros', () => {
         refus = detientLAutoriteDuJeu(get())
-          ? refusDeLaTenue(premiereCompagnieTenante(get(), ids)) ?? renvoyerLesHeros(get, set, ids, portee)
+          ? refusDit(refusDeLaTenue(premiereCompagnieTenante(get(), ids)), catalogueDu(get())) ?? renvoyerLesHeros(get, set, ids, portee)
           : t('coop.intentRefused');
         return refus ? 'refusee' : 'appliquee';
       });
@@ -440,7 +441,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         const s = get();
         if (!detientLAutoriteDuJeu(s)) refus = t('coop.intentRefused');
         else if (surfaceTientLaMain(s)) refus = t('jouerAction.refus.mainTenue');
-        else refus = refusComposition(s) ?? (!s.scene || s.mode !== 'exploration' ? t('coop.intentRefused') : null);
+        else refus = refusDit(refusComposition(s), catalogueDu(s)) ?? (!s.scene || s.mode !== 'exploration' ? t('coop.intentRefused') : null);
         if (refus) return 'refusee';
 
         const destinataires = new Map(membresDeLaCompagnieDuGroupe(s).filter((h) => !h.dead).map((h) => [h.id, h]));
@@ -448,7 +449,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         for (const [id, dotations] of Object.entries(remises)) {
           const heros = destinataires.get(id);
           if (!heros) {
-            refus = t('eff.herosInconnu', { id });
+            refus = humanizeRefus({ motif: 'herosInconnu', id }, s.catalogue);
             return 'refusee';
           }
           const catalogue: DotationResolue[] = [];

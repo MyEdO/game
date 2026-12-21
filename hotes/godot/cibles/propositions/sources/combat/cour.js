@@ -86,6 +86,15 @@ const HEROS = BERTA_JOUE ? [12, 7] : ETAT === 'tour' || VAR === 'incantation' ||
 const BERTA = VAR === 'mortelle' ? [11, 9] : [10, 9];
 const ORC = VAR === 'mortelle' ? [11, 10] : VAR === 'harpon' ? [13, 9] : BERTA_JOUE && !AU_LOIN ? [9, 9] : ADVERSE ? [11, 7] : [14, 6];
 const MONTURE = [9, 9], PIECE = [11, 9];
+/* ce que le kit pose sur une entité du champ (`data-sur`, la pastille d'une offre, `hotes/kit/tour.ts`) : sa case, sa
+   hauteur au-dessus */
+const SUR_LE_CHAMP = { monture: [[9, 9], 138], piece: [[11.5, 8.5], 86] };
+const poserSurLeChamp = () => document.querySelectorAll('#ui [data-sur]').forEach((e) => {
+  const [[i, j], haut] = SUR_LE_CHAMP[e.dataset.sur], [x, y] = P(i, j);
+  Object.assign(e.style, { left: `${x / 12.8}%`, top: `${y - haut}px` });
+});
+// Partagé avec la page de rendu, chargée avant ce script.
+Object.assign(globalThis, { poserSurLeChamp });
 const GOBELIN = VAR === 'seconde' ? [11, 9] : VAR === 'montee' ? MONTURE : [12, -1];
 /* AA 10 l.169, l.171 : la case que le curseur survole, centre de l'aire du tir indirect */
 const IMPACT = [14, 6];

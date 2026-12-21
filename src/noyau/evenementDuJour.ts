@@ -9,13 +9,10 @@ import type { Get, Set } from './flowTypes';
 import type { RecapEvent } from './recapLine';
 import type { TravelRecapDay } from './travelFlow';
 
-/** POSE un événement au jour en cours du trajet et REND la ligne qui le nomme au lieu de l'écrire : depuis
- *  un applier de cascade, cette ligne est la CONSÉQUENCE de l'étape (`commitStep` la journalise et la garde
- *  dans `outcome`) ; hors cascade, l'appelant la passe à `ecrireAuJournal`. */
-export function noteEvent(get: Get, set: Set, event: RecapEvent): string {
+/** POSE un événement au jour en cours du trajet. */
+export function noteEvent(get: Get, set: Set, event: RecapEvent): void {
   const plan = get().travelPlan;
   if (plan) set({ travelPlan: { ...plan, evenements: [...(plan.evenements ?? []), event] } });
-  return event.text === undefined ? event.title : `${event.title} — ${event.text}`;
 }
 
 /** Une SORTIE de jour : recopie les événements du trajet dans le jour clos `jour`, puis les vide. */

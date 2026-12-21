@@ -1,27 +1,11 @@
 /* La page de rendu des maquettes (#4411) : chaque bloc d'un gabarit ancré dans la vue logique (`../dispositions.md`,
    § « Vue de référence et ancrages »), par-dessus les feuilles des pièces qu'elle charge. Se lie en dernier. */
-/* 2. Gestion : le cartouche 24 / 20, la croix 22 / 18, le panneau de commande à gauche sous le cartouche, jusqu'à 24
-   du bas puis il défile ; le registre tendu jusqu'aux signets, au bord droit, et à 24 du bas (80 sous une action de
-   coin), ses lignes défilent */
-#preferences .fond{overflow-y:auto;scrollbar-width:none}
-/* une préférence dont la valeur ne tient pas à côté de son nom passe dessous */
-.pref .l{flex-wrap:wrap;row-gap:6px}
-.pref .l>:last-child{margin-left:auto}
-#registre .feuille{min-width:0;overflow-y:auto;scrollbar-width:none}
-#registre .regle{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-height:0;padding-top:6px;padding-bottom:6px}
-#registre .regle .t{flex:1 1 190px;min-width:0}
-#registre .regle .c{margin-left:auto}
-#registre .regle .glose,#registre .regle .action{flex:1 0 100%;margin-top:0}
-#registre .feuille .tete{gap:0 12px;height:auto;flex-wrap:wrap}
-#registre .regle .action .plaque{width:100%}
-#registre .feuille .tete .rubrique{font-size:13px;color:#5a2a12;white-space:nowrap}
-#registre .feuille .pied .rubrique{font-size:12.5px;color:#5a4530;white-space:nowrap}
-#registre .feuille .pied .marque .rubrique{color:#6b1c10}
-
+/* 2. Gestion : le volet des préférences des options déborde de 5 px sous sa dernière aide ; sa barre de défilement
+   ne se montre pas */
+.preferences>.fond{scrollbar-width:none}
 /* 4. Lieu : le cartouche 24 / 20, le récit 20 dessous, le panneau d'activité au coin haut-droit 24 / 20, le bandeau
    centré à 8 du bas */
 .paysage{width:100%;height:100%}
-#bandeau .heros{gap:9px;padding:11px 10px 0}
 .choix-h{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;margin-top:4px;font-size:12.5px;color:#eadfc4}
 .choix-h .rubrique{flex:0 0 100%;font-size:9.5px;letter-spacing:0;color:var(--creme-2)}
 .choix-h b{font-weight:400}
@@ -106,75 +90,19 @@
 #lieu .activite i{font-size:11.5px;line-height:15px}
 /* les activités défilent entre la tête du lieu et l'envoi, au pied */
 
-/* 5. Combat : la borne du round 22 / 16, l'ordre du tour au bord gauche dans la marge de 160 sous la borne, l'actif en
-   bas et le haut replié ; la fin du tour 49 / 48 */
-#ordre{flex-direction:column;justify-content:flex-end;overflow:hidden;padding-bottom:166px}
-#ordre .rang{flex:none}
-#ordre .rang .nom{white-space:normal;line-height:normal}
-#ordre .rang .nom-propre{white-space:normal}
-#ordre .rang .jauge,#ordre .rang.actif .jauge{flex:none;width:38px}
-#ordre .rang.actif{flex-direction:column;align-items:flex-start;gap:4px;height:100%}
-#ordre .rang.actif .jauge{width:74px}
 
 
-/* 5. Combat, le tour : la barre de l'actif au rect `socle` ; les valeurs à gauche, le portrait au
-   centre, les actions à droite, une famille par onglet au-dessus de sa rangée ; les outils du tour à cheval sur le bord
-   haut, au-dessus du Mouvement qu'ils annulent */
-#barre>#tour-outils{left:22px;top:-17px;flex-direction:row;gap:9px;z-index:1}
-#ecran #barre #etat{left:13px;top:10px;width:282px;grid-template-columns:150px 114px;column-gap:18px;row-gap:5px}
-#etat .pas{margin-top:5px}
-#etat .jeton{margin-top:0}
-#etat .jeton .v{font-size:13px;white-space:nowrap}
-#etat .tiers{grid-column:1 / 3;display:flex;align-items:center;gap:16px;height:34px}
-#etat .en-reserve{color:#f0e2c2}
-#etat .portes{gap:7px;height:auto}
-#ecran #barre #gestes{left:470px;top:24px;width:450px}
-#barre .place>.plaque{width:100%}
-#ecran #barre .outil{width:100%;flex-direction:column;gap:3px}
-#ecran #barre .outil .bouton-rond{width:34px;height:34px}
-/* avec les emplacements rapides (#6296) : l'Action, l'Avantage et la Détermination, puis le Mouvement et les États, sur
-   deux lignes ; les six emplacements au pied, sur toute la largeur de la partie gauche */
-#ecran #barre #etat.avec-rapides{display:flex;flex-direction:column;row-gap:4px;width:310px}
-#etat.avec-rapides .tiers{height:auto;gap:12px}
-#etat.avec-rapides .libelle-valeur{flex:none;gap:8px}
-#etat.avec-rapides .pas{margin-top:0}
-#ecran #barre #rapides{position:absolute;left:12px;top:76px;width:306px;display:flex}
-#rapides .case-r{width:51px}
-#actif-portrait{left:calc(50% - 480px + 343px);top:auto;bottom:82px}
-#actif-nom{left:calc(50% - 480px + 311px);top:auto;bottom:34px;width:160px}
-#liste{left:calc(50% - 480px + 460px);bottom:160px;width:300px}
-#apercu-sort.rapide .apercu{left:calc(50% - 480px + 13px);bottom:204px;--pointe:23px}
-#apercu-sort.liste .apercu{left:calc(50% - 480px + 148px);bottom:212px;--pointe:150px}
-#apercu-sort td:last-child,#billet-du-bord td:last-child,#apercu-scene td:last-child{white-space:normal}
-#apercu-cible .apercu{left:62.5%;top:190px;--pointe:136px}
-#journal-entier .fond{position:relative;display:flex;flex-direction:column;padding:28px 20px 12px}
-#journal-entier p{white-space:normal}
-/* la fiche d'un combattant : réduite et décalée, entre la borne du round et la croix, au-dessus du journal */
-#fiche-lue #f-identite{left:246px;top:16px;width:230px;height:420px}
-#fiche-lue #f-identite .fond{padding:16px 15px 0}
-#fiche-lue #f-identite .libelle-valeur.mesure{margin-top:14px}
-#fiche-lue #f-identite .filet{margin:12px 8px}
-#fiche-lue #f-identite .en-reserve{flex-wrap:wrap;justify-content:center;gap:12px 24px}
-#fiche-lue #f-profil{left:486px;top:16px;width:714px;height:80px}
-#fiche-lue #f-profil .fond{padding-top:20px}
-#fiche-lue #f-figure{left:486px;top:106px;width:200px;height:330px}
-#fiche-lue #f-figure .niche svg{width:150px;height:212px}
-#fiche-lue #f-sections{left:696px;top:106px;width:504px;height:330px}
-#fiche-lue #f-sections .fond{padding:30px 16px 0}
-#fiche-lue #f-sections .vignette{width:90px;height:90px}
+#billet-du-bord td:last-child,#apercu-scene td:last-child{white-space:normal}
+/* la fiche d'un combattant, ouverte au clic de son rang : au gabarit de la fiche, à ses rects, posée sur le tour */
+#fiche-lue .ecran-plein{background:none}
+#fiche-lue #mur{display:none}
+:has(> #fiche-lue) > #journal{visibility:hidden}
 
 /* 4. Lieu, le bord : les postes autour du mât, l'état du bord ou la semaine en colonne de 360 au coin haut-droit, la
    pastille du dossier dessous, puis la station du héros choisi */
 
 /* 4. Lieu, l'arrivée : le service entre le cartouche et la carte du trajet, en colonne de 360 au coin haut-droit avec
    les départs dessous */
-
-/* 3. Fiche, le dossier d'une possession : l'identité, le profil et la figure sont ceux de la fiche du héros
-   (`heros/heros.css`) ; les sections dessous */
-#f-sections.dossier .fond{display:flex;flex-direction:column}
-#f-sections.dossier .arme{padding:8px;margin-bottom:8px}
-#f-sections.dossier .vignette{width:64px;height:64px}
-#f-sections.dossier .ou .l{margin-bottom:12px}
 
 /* 3. Fiche, le héros sur le mur : tout s'arrête à la ligne basse, 164 du bas, au-dessus du bandeau réduit, centré à 8
    du bas, une case de 240 par héros. La création : la frise en haut, la croix dedans ; le choix à gauche, le héros en
@@ -192,23 +120,14 @@
    sous la croix */
 #affaire>.fond{height:100%;box-sizing:border-box}
 
-/* 2. Gestion, les sauvegardes : un feuillet par emplacement, tendus en rangée d'une marge à l'autre sous le cartouche,
-   l'avis dessous */
-#feuillets{position:absolute;gap:18px}
-.feuillet{flex:1 1 0;width:auto;min-width:0}
-.feuillet .date{font-size:13px}
-.feuillet .filet{margin:10px 30px}
-.feuillet .gestes .plaque{flex:1 1 0;min-width:0}
-.feuillet .blanc{padding:0 30px}
-
 /* 2. Gestion, la fin de séance : un feuillet par héros tendu sous le cartouche, le groupe au bas jusqu'à l'action de
    coin */
+#feuillets{position:absolute}
 #feuillets:has(>.seance-heros){gap:12px}
 
 /* 1. Ouverture : le grand titre à 84 du bord gauche, la colonne des entrées à 88 dessous ; à l'accueil les outils au coin
    bas-droit, au menu la pastille du système 30 / 23 du coin ; au chapitre le carton, la compagnie au bandeau, ou la fin de
    séance à 8 du bas tendue de la marge à l'action de coin, les gestes en action de coin */
-#blason,#pause,#carton,#entrees,#outils,#pastille{position:absolute}
 
 /* 2. Gestion, la nouvelle partie : recruter sous le cartouche, les campagnes au bord droit sous la croix jusqu'au-dessus
    du bandeau, les voyageurs entre les deux */

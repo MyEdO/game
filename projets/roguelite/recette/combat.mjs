@@ -1,7 +1,7 @@
 // Une mêlée nombreuse (peaux-vertes, Animosité, un chamane) jouée en entier dans l'écran vivant à ×4, en cadence `auto` :
-// aucune erreur de page, l'ordre garde les héros à terre, la rencontre close rend la main à la page, que la salle soldée
+// aucune erreur de page, la rencontre close rend la main à la page, que la salle soldée
 // raconte au carton ; « Échap » pendant le combat ne quitte pas la rencontre ouverte. Captures en cours de combat, un
-// héros à terre si possible, à 1280 × 720 et 1920 × 1080.
+// héros à terre si possible, à 1280 × 720 et 1920 × 1080 ; à 390 × 844, rien ne déborde en largeur.
 // Usage : node projets/roguelite/recette/combat.mjs <dossier-des-captures> <partie-fixe.json>
 import { automatiser, CAPTURES, erreurs, fenetreDuCombat, jouerLeCombat, lancer, page, recharger, surLaPartieFixe, contenu } from './commun.mjs';
 
@@ -22,7 +22,7 @@ for (const [l, h] of [[1280, 720], [1920, 1080]]) {
   await automatiser(p, 4);
   let capture = false;
   for (let t = 0; t < 600 && await p.isVisible('#combat'); t++) {
-    if (!capture && await p.$('.ordre li.hors')) { capture = true; await p.screenshot({ path: `${CAPTURES}/combat-a-terre-${l}.png` }); }
+    if (!capture && await p.$('.pion.gisant.camp-heros')) { capture = true; await p.screenshot({ path: `${CAPTURES}/combat-a-terre-${l}.png` }); }
     const fenetre = await fenetreDuCombat(p);
     if (fenetre) await fenetre.click();
     await p.waitForTimeout(250);
@@ -36,12 +36,53 @@ for (const [l, h] of [[1280, 720], [1920, 1080]]) {
 const p = await page(b, [1366, 768], fixe);
 for (const a of ['ouvrir-depart', 'preparer', 'partir', 'avancer']) await p.evaluate((x) => document.querySelector(`[data-a="${x}"]`).click(), a);
 if (await p.isVisible('#combat')) {
-  await p.click('#combat [popovertarget="menu-du-combat"]:not([popovertargetaction])');
+  await p.click('#combat .combat-tete [data-geste="menu"]');
+  constater(await p.isVisible('#combat .pause [data-piece="entrees"]'), 'le rond du combat ouvre le menu de la partie');
   await p.keyboard.press('Escape');
-  constater(await p.isHidden('#menu-du-combat') && await p.isVisible('#combat'), 'Échap referme le menu du combat');
+  constater(await p.isHidden('#combat .pause') && await p.isVisible('#combat'), 'Échap referme le menu du combat');
   await p.keyboard.press('Escape');
   constater(await p.isVisible('#combat'), 'Échap pendant le combat ne quitte pas la rencontre ouverte');
   constater(await jouerLeCombat(p), 'la rencontre jouée ensuite rend la main à la page');
+}
+// À 390 × 844 (#7166) : le chrome du combat et le tour de l'actif passent dans le flux de leur scène (la règle des scènes fixes du
+// kit, `ecran.css`), rien ne déborde en largeur, ni la page, ni l'écran du combat, ni l'une de ses deux scènes ; chaque duel de
+// la fenêtre tient sur une colonne (`pions.css`) ; les ronds du zoom restent en vue, hors du chrome et du tour.
+{
+  const [l, h] = [390, 844];
+  let m = await page(b, [l, h], fixe);
+  for (const a of ['ouvrir-depart', 'preparer', 'partir']) await m.evaluate((x) => document.querySelector(`[data-a="${x}"]`).click(), a);
+  m = await recharger(m, (e) => { contenu(e).expedition.salles[contenu(e).expedition.index].type = 'combat'; }, '[data-a="avancer"]');
+  await m.click('[data-a="avancer"]');
+  await m.waitForSelector('#combat .chrome-du-combat [data-piece]');
+  const larges = () => m.evaluate((largeur) => [document.documentElement, document.querySelector('#combat'), ...document.querySelectorAll('#combat :is(.chrome-du-combat, .main)')]
+    .filter((el) => el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > largeur + 1)
+    .map((el) => `${el.id || el.className} ${el.scrollWidth}/${el.clientWidth}`), l);
+  const fenetre = await m.waitForSelector('#combat .main [data-zone^="fenetre."]', { timeout: 30_000 }).then(() => larges(), () => null);
+  // Chaque fenêtre pressée jusqu'au tour d'un héros ; chaque duel posé en compte ses colonnes.
+  const colonnes = [];
+  for (let n = 0; n < 150 && !(await m.$('#combat .main > .scene-fixe #barre')); n++) {
+    const duel = await m.evaluate(() => {
+      const e = document.querySelector('#combat .fenetre-du-tour #jet > .duel');
+      return e && getComputedStyle(e).gridTemplateColumns.split(' ').length;
+    });
+    if (duel) colonnes.push(duel);
+    const presse = (await fenetreDuCombat(m)) ?? (await m.$('#combat .main [data-zone^="fenetre."] [data-jeu]:not([disabled])'));
+    if (presse) await presse.click();
+    await m.waitForTimeout(400);
+  }
+  const tour = (await m.$('#combat .main > .scene-fixe #barre')) ? await larges() : null;
+  const zoom = await m.evaluate(() => {
+    const r = document.querySelector('#combat .ronds-du-zoom').getBoundingClientRect();
+    const couvre = [...document.querySelectorAll('#combat :is(.chrome-du-combat, .main)')].map((e) => e.getBoundingClientRect())
+      .some((c) => r.left < c.right && c.left < r.right && r.top < c.bottom && c.top < r.bottom);
+    return r.width > 0 && r.top >= 0 && r.right <= innerWidth && !couvre;
+  });
+  await m.screenshot({ path: `${CAPTURES}/combat-${l}x${h}.png` });
+  constater(fenetre?.length === 0, `${l} × ${h} : la fenêtre du combat posée, rien ne déborde en largeur${fenetre?.length ? ` → ${fenetre.join(', ')}` : ''}`);
+  constater(colonnes.length > 0 && colonnes.every((n) => n === 1), `${l} × ${h} : chaque duel de la fenêtre sur une seule colonne (${colonnes.join(', ') || 'aucun duel'})`);
+  constater(zoom, `${l} × ${h} : les ronds du zoom en vue, hors du chrome et du tour`);
+  constater(tour?.length === 0, `${l} × ${h} : le tour d'un héros posé, rien ne déborde en largeur${tour?.length ? ` → ${tour.join(', ')}` : ''}`);
+  await m.context().close();
 }
 await b.close();
 console.log(echecs.length ? `${echecs.length} échec(s)` : 'combat complet', '· erreurs de page :', erreurs.length ? erreurs : 'aucune');
