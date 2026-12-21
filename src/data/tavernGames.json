@@ -267,6 +267,12 @@
         {
           "op": "intoxicate"
         }
+      ],
+      "opsSurReussite": [
+        {
+          "op": "intoxicate",
+          "reussi": true
+        }
       ]
     },
     "scoreUnit": "chouettes",
@@ -371,6 +377,12 @@
       "ops": [
         {
           "op": "intoxicate"
+        }
+      ],
+      "opsSurReussite": [
+        {
+          "op": "intoxicate",
+          "reussi": true
         }
       ],
       "sobrietyPoints": 1

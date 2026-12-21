@@ -102,7 +102,7 @@ import {
 } from './grapple';
 import type { CodexTarget } from './ruleRefs'; // module FEUILLE (aucun import) : type de l'identité de source portée par PassiveMod
 import { cureDiseases, blessDiseaseDuration, maladieABenir, maladiesAGuerir } from './rest';
-import { applyAlcoholTest, EFFET_D_IVRESSE } from './drunkenness';
+import { boire, EFFET_D_IVRESSE } from './drunkenness';
 import {
   cureCriticalWounds,
   receiveMedicalAid,
@@ -1027,15 +1027,17 @@ export function messageRecurrenceHorloge(id: string): string {
   return t('op.err.recurrenceHorloge', { id });
 }
 
-/** Message du refus « porté sans durée » d'un État porté (#1695) ou d'un symptôme octroyé sans maladie — rendu au PARSE du
+const REFUS_SANS_DUREE = { condition: 'op.err.porteSansDuree', grantSymptom: 'op.err.octroiSansDuree', intoxicate: 'op.err.ivreSansDuree' } as const;
+
+/** Message du refus « porté sans durée » d'un État porté (#1695), d'un symptôme octroyé sans maladie ou d'un Ivre d'emblée — rendu au PARSE du
  *  document de Sort (`data/schemas/defs/spells.ts`, quand l'op n'a pas de durée propre et que la Durée du sort est
  *  instantanée ou absente) et à l'application (`ligneDeRefusSansDuree`), mot pour mot. Jumeau de ci-dessus. */
-export function messagePorteSansDuree(op: 'condition' | 'grantSymptom', id: string): string {
-  return t(op === 'condition' ? 'op.err.porteSansDuree' : 'op.err.octroiSansDuree', { id });
+export function messagePorteSansDuree(op: keyof typeof REFUS_SANS_DUREE, id: string): string {
+  return t(REFUS_SANS_DUREE[op], { id });
 }
 
 /** La ligne de journal du refus d'une op `op` portée sans durée (`durationFromOp` rend `permanent`) : aucun effet posé. */
-const ligneDeRefusSansDuree = (op: 'condition' | 'grantSymptom', id: string): EntreeDuJournal => ligneDeTexte(messagePorteSansDuree(op, id));
+const ligneDeRefusSansDuree = (op: keyof typeof REFUS_SANS_DUREE, id: string): EntreeDuJournal => ligneDeTexte(messagePorteSansDuree(op, id));
 
 /** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`),
  *  Flow d'expiration (`flowAtExpiry`) ou effets déclenchés (`effects`). Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
@@ -2183,6 +2185,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.weaponHand ? { testModHand: o.weaponHand } : {}),
           ...(o.movementOnly ? { testModMovementOnly: true } : {}),
           ...(o.contexte ? { testModContexte: o.contexte } : {}),
+          ...(o.psych ? { testModPsych: o.psych } : {}),
         });
         const { durationRounds: _rounds, jusquALaFinDuProchainTour: _tour, ...charge } = o;
         appliquer(charge, duree);
@@ -2958,6 +2961,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (o.amount == null && avant > 0) emettre(target, faitDElan(target, -avant, elanDe(target), cat));
         break;
       }
+      case 'mouvementOuAction': {
+        const duree = durationFromCtx(ctx);
+        (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, mouvementOuAction: true }); // LDB 09 l.481 ; CRB 028 l.222
+        appliquer(o, duree);
+        break;
+      }
       case 'ignoreAnimosity': {
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
@@ -2968,12 +2977,19 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'intoxicate': {
-        // LDB 09 l.475
-        const drunkOps = applyAlcoholTest(target, bonus(effectiveChar(target, 'endurance', cat)), rng, sortie, cat);
-        // Les ops de la rangée tirée et `tantQuIvre`, sous le ctx imbriqué : `EFFET_D_IVRESSE` marque les ActiveEffect que
-        // `soberUpDissipate` retire.
-        const sousIvresse = [...drunkOps, ...(o.tantQuIvre ?? [])];
-        if (sousIvresse.length) absorber(applyOps(target, sousIvresse, imbrique({ effectId: EFFET_D_IVRESSE })));
+        // LDB 09 l.475 ; CRB 028 l.212-214
+        const de = lecteurDe(iOp, desDeclaresDe(o, target, ctx));
+        const duree = o.ivre ? durationFromOp(o, ctx, sujets) : undefined;
+        if (duree?.scale === 'permanent') {
+          lines.push(ligneDeRefusSansDuree('intoxicate', EFFET_D_IVRESSE));
+          break;
+        }
+        const bu = boire(target, o, { sl: ctx.sl, now: ctx.now ?? 0, de: () => de('ivresse'), duree }, sortie, cat);
+        if (!bu) break;
+        // Les ops de la rangée tirée et `tantQuIvre`, sous l'échéance de l'effet d'ivresse et marquées comme lui.
+        const sousIvresse = [...bu.ops, ...(o.tantQuIvre ?? [])];
+        const echeance = bu.duree.scale === 'clock' ? { defaultUntilTime: bu.duree.until } : { defaultUntilTime: undefined };
+        if (sousIvresse.length) absorber(applyOps(target, sousIvresse, imbrique({ effectId: EFFET_D_IVRESSE, defaultDurationRounds: undefined, ...echeance })));
         break;
       }
       case 'narrative':

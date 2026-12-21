@@ -935,6 +935,24 @@ export function isMagicallyAsleep(c: Combatant): boolean {
   return !!inc && (inc.roundsLeft != null || inc.untilTime != null) && c.wounds.current > 0;
 }
 
+/** Un `testMod` borné au contexte `contexte` et, sous le contexte `psych`, aux Traits Psychologiques `psych` porte-t-il
+ *  sur le Test `ctx` : PRÉDICAT UNIQUE de sa portée, qu'il soit passif ou effet actif. LDB 09 l.126 ; CRB 028 l.220 */
+function porteeDuTestMod(portee: { contexte?: ContexteDeTest; psych?: readonly string[] }, ctx: Pick<EtatTestCtx, 'contexte' | 'psych'>): boolean {
+  return (portee.contexte == null || portee.contexte === ctx.contexte)
+    && (portee.psych == null || (ctx.psych !== undefined && portee.psych.includes(ctx.psych)));
+}
+
+/** L'effet `e` porte-t-il sur le Test `ctx` (`porteeDuTestMod`). */
+const effetDuTest = (e: ActiveEffect, ctx: Pick<EtatTestCtx, 'contexte' | 'psych'>): boolean =>
+  porteeDuTestMod({ contexte: e.testModContexte, psych: e.testModPsych }, ctx);
+
+/** Les modificateurs de DR GLOBAUX d'effets actifs (`testModDR` sans Caractéristique ni main) au Test `ctx`, bornés comme
+ *  les `testMod` globaux (`effetDuTest`). CRB 024 l.58-63 ; CRB 028 l.220 ; CRB 031 l.98 */
+export function drDesEffets(c: Combatant, ctx: Pick<EtatTestCtx, 'contexte' | 'psych'>): LigneDeDR[] {
+  return (c.activeEffects ?? []).flatMap((e) => (e.testModDR && e.testModChar == null && e.testModHand == null && effetDuTest(e, ctx)
+    ? [{ label: e.label, dr: e.testModDR, famille: 'jet' as const, ref: effectRef(e) }] : []));
+}
+
 /** Le `testMod` GLOBAL porté par UN effet actif — CRITÈRE UNIQUE. EXCLUT les mods char-QUALIFIÉS
  *  (`testModChar` — Mystracine ±10 par Caractéristique), lus par `testValue` pour la seule carac visée. */
 function effectGlobalTestMod(e: ActiveEffect): number {
@@ -945,8 +963,8 @@ function effectGlobalTestMod(e: ActiveEffect): number {
  *  (`testModContexte`) qui doit être celui du Test (`ctx.contexte`) : les Sorts entre eux (LDB 46 l.119) et une même
  *  Prière (LDB 40 l.19) gardent meilleur bonus et pire pénalité (`retenirParPool`) ; le reste se somme (LDB 14 l.95).
  *  Hors du pool des États (LDB 16 l.13) et du gate `ignoreStatePenalties`. LDB 09 l.126 */
-function effectGlobalTestLines(c: Combatant, ctx: Pick<EtatTestCtx, 'contexte'>, cat: Catalogue): ModLine[] {
-  const lignes: (ModLine & { pool?: string })[] = (c.activeEffects ?? []).filter((e) => e.testModContexte == null || e.testModContexte === ctx.contexte)
+function effectGlobalTestLines(c: Combatant, ctx: Pick<EtatTestCtx, 'contexte' | 'psych'>, cat: Catalogue): ModLine[] {
+  const lignes: (ModLine & { pool?: string })[] = (c.activeEffects ?? []).filter((e) => effetDuTest(e, ctx))
     .map((e) => ({ label: e.label, value: effectGlobalTestMod(e), famille: 'jet', ref: effectRef(e), pool: effectPool(e, cat) }));
   return retenirParPool(lignes).map(({ pool: _pool, ...ligne }) => ligne);
 }
@@ -1111,7 +1129,7 @@ export function isMovementSkill(skill: string | undefined = undefined, cat: Cata
 /** CONTEXTE d'un Test lu par le pool d'États (LDB 16 l.13) : Compétence testée, sens sollicité,
  *  maladie à laquelle le Test résiste, déplacement déclaré, Caractéristique testée (absente : celle de la Compétence),
  *  portée de l'attaque quand le Test en est une. */
-export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'>; contexte?: ContexteDeTest }
+export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'>; contexte?: ContexteDeTest; psych?: string }
 
 /** Le Test implique-t-il un déplacement (LDB 16 l.35, l.64) ? Compétence classée `movement`, ou Test que
  *  l'appelant déclare tel (`movement` — l'Empoignade, LDB 16 l.64). */
@@ -1120,10 +1138,12 @@ function impliqueDeplacement(ctx: EtatTestCtx, cat: Catalogue): boolean {
 }
 
 /** Une pénalité d'État RESTREINTE pèse-t-elle sur ce Test ? Sens (LDB 16 l.29, l.45) : la Compétence
- *  l'implique (`SkillData.senses`) et le Test, s'il nomme son sens, nomme celui-là. Maladie
+ *  l'implique (`SkillData.senses`) et le Test, s'il nomme son sens, nomme celui-là. Contexte et Trait Psychologique
+ *  (`porteeDuTestMod`). Maladie
  *  (LDB 16 l.105) : le Test résiste à l'une des maladies visées. Compétences visées ou exclues (LDB 16 l.52 ;
  *  CRB 042 l.61), Caractéristique (CRB 042 l.47), Test d'attaque (CRB 036 l.169). */
 function etatScopeApplies(op: Extract<GameOp, { op: 'testMod' }>, ctx: EtatTestCtx, cat: Catalogue): boolean {
+  if (!porteeDuTestMod(op, ctx)) return false;
   if (op.sense && !(entreeDe('skills', ctx.skill, cat)?.senses?.includes(op.sense) && (ctx.sense == null || ctx.sense === op.sense))) return false;
   if (op.skills && !op.skills.some((r) => r.id === ctx.skill)) return false;
   if (op.exceptSkills?.some((r) => r.id === ctx.skill)) return false;

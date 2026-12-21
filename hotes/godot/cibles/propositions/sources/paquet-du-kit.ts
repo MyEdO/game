@@ -14,6 +14,7 @@ export * from '../../../../kit/jet';
 export * from '../../../../kit/kit';
 export * from '../../../../kit/listes';
 export * from '../../../../kit/marques';
+export { entrees, titreLibre } from '../../../../kit/ouverture';
 export * from '../../../../kit/pages';
 export * from '../../../../kit/planche';
 export * from '../../../../kit/saisies';

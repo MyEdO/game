@@ -82,7 +82,7 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
   const q: ReverseQuery = { ...jet.teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) };
   if (effets?.echec) return { roll, dr: 0, solde: 0, echec: true, ...sources };
   const bras = effets?.prise;
-  const ctxEtat = { skill: q.skill?.id, characteristic: carac };
+  const ctxEtat = { skill: q.skill?.id, characteristic: carac, contexte: jet.contexte, psych: jet.psych };
   const dr = (c ? drDesTestsBruts(c, q) : 0) + (effets?.dr ?? 0)
     + (c && (bras?.weaponHand || bras?.deuxMains) ? activeDRDuBras(c, bras) : 0)
     + (c && !cible.combat ? sommeDesModificateursDR([...drDesEtats(c, ctxEtat, s.catalogue), ...drPassifs(c, ctxEtat, s.catalogue)]) : 0);

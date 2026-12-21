@@ -93,6 +93,17 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
   // passe tel quel à `conclureLaPrise`.
   'activities.json': () => ACTIVITIES.flatMap((a) => (a.flow ? noeudsTestDe(flowDeLActivite({ ...a, flow: a.flow }, undefined)).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : [])),
+  // Tests du Tableau d'Ivresse, au cœur 4e comme à sa variante 5e : le réveil d'une rangée renvoie à la Compétence dont la
+  // fiche porte le tableau, la gueule de bois au dessoûlage ; l'effet d'ivresse les joue à son échéance
+  // (`jouerLesFinsDEffet`), l'enjeu authoré tel quel. LDB 09 l.483-485 ; CRB 028 l.224
+  'drunkenness.json': () => {
+    const doc = JSON.parse(readFileSync(fileURLToPath(new URL('../data/drunkenness.json', import.meta.url)), 'utf8')) as TableauDIvresseLu;
+    return [doc, ...doc.variants].flatMap((t) => [
+      ...noeudsTestDe(t.gueuleDeBois).map((n) => ({ entryId: 'resistance-a-l-alcool-dessoulage', stake: n.test.stake })),
+      ...t.entries.flatMap((r) => (r.ops ?? []).flatMap((o) => (o.op === 'atExpiry' ? noeudsTestDe(o.flow) : [])))
+        .map((n) => ({ entryId: 'resistance-a-l-alcool', stake: n.test.stake })),
+    ]);
+  },
   // `effets` d'un Type de Souffle (LDB 51 l.17 ; ZI 03 l.27) : `souffleDuType` les compose dans la manœuvre qui prend le
   // Type pour argument, dont la fiche est le foyer ; la porte dérive l'enjeu de la manœuvre, source de ses effets.
   'breath-types.json': () => {
@@ -102,6 +113,13 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
       .map((n) => ({ entryId: souffle.id, stake: withDerivedStake(n.test, { kind: 'manoeuvre', id: souffle.id }).stake })));
   },
 };
+
+/** Le Tableau d'Ivresse tel que son fichier l'écrit : sa gueule de bois et ses rangées, à l'ancre et à chaque variante. */
+interface TableauDIvresseLu {
+  gueuleDeBois?: Flow;
+  entries: { ops?: { op: string; flow?: Flow }[] }[];
+  variants: Omit<TableauDIvresseLu, 'variants'>[];
+}
 
 /** Les nœuds `test` d'un Flow, dans l'ordre. */
 function noeudsTestDe(f: Flow | undefined): Extract<Flow, { kind: 'test' }>[] {

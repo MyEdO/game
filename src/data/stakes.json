@@ -470,6 +470,35 @@
     }
   },
   {
+    "id": "ivresse-reveil",
+    "type": "stakes",
+    "label": "Comment je suis arrivé là ?",
+    "cascade": "flux",
+    "template": "Raté : un État Empoisonné.",
+    "form": "descripteur",
+    "source": {
+      "book": "livre-de-base",
+      "page": 129,
+      "note": "LDB 09 l.483"
+    },
+    "rule": {
+      "id": "resistance-a-l-alcool",
+      "type": "skill"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 145,
+          "note": "CRB 028 l.224"
+        }
+      }
+    ]
+  },
+  {
     "id": "animal-neglige",
     "type": "stakes",
     "label": "Bête négligée",
