@@ -1266,7 +1266,9 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *  - `scene` : handler `ops` (`EFFECT_HANDLERS.ops`, `effectTargets`) ;
  *  - `sort` : `runCastFlow` sur `spellFlowFor(…, 'target' | 'caster')` (`combatFlow.ts`) ;
  *  - `declenche` : `runPureFlowLines(cible, porteur, …)` (`triggeredEffects.ts`) ; un Flow à `test` passe
- *    par la porte `routeTriggeredTest` (voie routée) ou par `resolveInlineFlowTest` (entretien hors combat) ;
+ *    par la porte `routeTriggeredTest` (voie routée) ou par `resolveInlineFlowTest` (entretien hors combat) ; et le Flow
+ *    d'expiration d'un effet (`jouerLesFinsDEffet`, `runCombatFlow` sur son porteur), dont le réveil et la gueule de bois
+ *    du Tableau d'Ivresse (`drunkenness.json`) ;
  *  - `critique` : `routeTriggeredTest(victime, victime, …)`, depuis `applyCriticalToTarget`,
  *    `applyHullCriticalToTarget` et `openCombatEndCascade` (`combatFlow.ts`) ;
  *  - `maladie` : `spellOps(node.fail, 'target')` (`engine/disease.ts`, `opsDeLEchec`), et `flattenFlow` de la branche

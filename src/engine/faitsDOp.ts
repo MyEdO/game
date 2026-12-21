@@ -11,6 +11,7 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from './catalogueDu';
+import { deDuTableauDIvresse, tireLeTableau } from './drunkenness';
 
 /** Les ops de NAVIRE : résolues sur la seule cible `navire` d'une feuille de scène (`noyau/navireOps.ts`), inertes
  *  partout ailleurs ; seule une famille mécanique au régime `opsDuNavire` les admet (`data/schemas/grammaire/mecanique.ts`).
@@ -255,6 +256,7 @@ interface ChampsDOp {
   scheduleRespawn: 'delai' | 'nombre';
   rollTable: `tirage${number}`;
   rollThreshold: 'jet';
+  intoxicate: 'ivresse';
 }
 
 /** UN dé DÉCLARÉ par une op, avant que son rang ne lui donne sa clé — la forme AUTEUR de `DemandeDe`. */
@@ -325,7 +327,7 @@ export const champDuTirage = (i: number): ChampsDOp['rollTable'] => `tirage${i}`
  * Une op ABSENTE d'ici tire encore ses dés sous `applyOps` : c'est la DETTE inventoriée par
  * `DES_HORS_PORTE_STOCK`, pas une classe de dé exemptée (doctrine utilisateur du 2026-09-04).
  */
-const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, target: Combatant, ctx: OpsCtx) => DeDeclare<ChampsDOp[K]>[] } = {
+const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, target: Combatant, ctx: OpsCtx, avant: readonly GameOp[]) => DeDeclare<ChampsDOp[K]>[] } = {
   fall: (o, target, ctx): DeDeclare<ChampsDOp['fall']>[] => {
     const { hauteur, table } = hauteurDeChute(o, target, ctx);
     return [
@@ -346,6 +348,12 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     ...(typeof o.count === 'object' && 'dice' in o.count ? [{ champ: 'nombre' as const, spec: o.count.dice, libelle: t('op.reconstitution.deNombre'), posee: true as const }] : []),
   ],
   rollThreshold: (o): DeDeclare<ChampsDOp['rollThreshold']>[] => [{ champ: 'jet', spec: { n: 1, sides: o.sides }, libelle: t('op.rollThreshold.de', { faces: o.sides }) }],
+  // LDB 09 l.475 ; CRB 028 l.212
+  intoxicate: (o, target, ctx, avant): DeDeclare<ChampsDOp['intoxicate']>[] => {
+    const cat = catalogueDu(ctx);
+    const verres = avant.filter((v) => v.op === 'intoxicate');
+    return tireLeTableau(target, o, ctx.sl, cat, verres) ? [{ champ: 'ivresse' as const, spec: deDuTableauDIvresse(cat), libelle: t('op.ivresse.de') }] : [];
+  },
   rollTable: (o, _target, ctx) => {
     const cat = catalogueDu(ctx);
     const table = tableAvecIssue(o, cat);
@@ -395,17 +403,19 @@ export function opDemandeUnDe(op: GameOp, cat: Catalogue = catalogueDuProcessus(
   return op.op === 'rollTable' ? tableAvecIssue(op, cat) !== undefined : op.op in DES_DUNE_OP || op.op in DES_DUNE_OP_DU_MONDE;
 }
 
-/** Les dés déclarés, typés par les champs de l’op consommée. */
-export function desDeclaresDe<O extends GameOp>(o: O, target: Combatant, ctx: OpsCtx): DeDeclare<ChampsDOp[Extract<O['op'], keyof ChampsDOp>]>[];
-export function desDeclaresDe(o: GameOp, target: Combatant, ctx: OpsCtx): DeDeclare[] {
-  const decl = (DES_DUNE_OP as Partial<Record<GameOp['op'], (op: GameOp, t: Combatant, c: OpsCtx) => DeDeclare[]>>)[o.op];
-  return decl ? decl(o, target, ctx) : [];
+/** Les dés déclarés, typés par les champs de l’op consommée, jugée sur `target` après les ops `avant` de la même liste
+ *  (aucune quand `target` les a déjà reçues). */
+export function desDeclaresDe<O extends GameOp>(o: O, target: Combatant, ctx: OpsCtx, avant?: readonly GameOp[]): DeDeclare<ChampsDOp[Extract<O['op'], keyof ChampsDOp>]>[];
+export function desDeclaresDe(o: GameOp, target: Combatant, ctx: OpsCtx, avant: readonly GameOp[] = []): DeDeclare[] {
+  const decl = (DES_DUNE_OP as Partial<Record<GameOp['op'], (op: GameOp, t: Combatant, c: OpsCtx, a: readonly GameOp[]) => DeDeclare[]>>)[o.op];
+  return decl ? decl(o, target, ctx, avant) : [];
 }
 
 /**
  * DÉS QUE CES OPS DEMANDENT À LA PORTE (#1508) — ÉNUMÉRATION PURE, ni tirage ni mutation : ce que
  * l'applier doit OUVRIR en étapes de dé avant d'appeler `applyOps`, et ce qu'il lui reversera dans
- * `ctx.des`. Le canal op → applier tient dans ce couple : le moteur FABRIQUE, `noyau` OUVRE (patron
+ * `ctx.des`. Chaque op se juge après celles qui la précèdent dans la liste (`avant`) : le dé que fait
+ * naître une op plus tôt appliquée est annoncé. Le canal op → applier tient dans ce couple : le moteur FABRIQUE, `noyau` OUVRE (patron
  * `shipCritical.applyCrewHit`, qui REND son `testFlow` au lieu de le jouer).
  *
  * LÈVE sur donnée malformée (table de chute inconnue, coque absente…) AVANT qu'aucune op de la feuille
@@ -420,6 +430,6 @@ export function desDeclaresDe(o: GameOp, target: Combatant, ctx: OpsCtx): DeDecl
  * couvrirait pas : elle annoncerait des dés que la branche non prise ne tire jamais.
  */
 export function demandesDeDes(ops: readonly GameOp[], target: Combatant, ctx: OpsCtx): DemandeDe[] {
-  return ops.flatMap((o, rang) => desDeclaresDe(o, target, ctx)
+  return ops.flatMap((o, rang) => desDeclaresDe(o, target, ctx, ops.slice(0, rang))
     .map((d) => ({ cle: cleDeDe(rang, d.champ), spec: d.spec, libelle: d.libelle, ...(d.unite ? { unite: d.unite } : {}), ...(d.table ? { table: d.table } : {}), ...(d.posee ? { posee: d.posee } : {}) })));
 }

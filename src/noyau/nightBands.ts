@@ -98,9 +98,8 @@ const grouperLesJetsDeNuit = makeBandFactory<BuiltCascadeStep>({
   rangee: bandRowOfStep,
   situation: (step, { rang }) => ({
     // L'id de bande porte les DEUX discriminants de sa clé, dans des ESPACES DE NOMS SÉPARÉS (#1277) :
-    //  - le JOUR (préfixé `j`), car deux insertions issues du MÊME `step.id` à des jours différents —
-    //    la gueule de bois de deux Dessoûlages, `dessoulage-hangover-<héros>` — viennent de DEUX appels
-    //    distincts à la fabrique, qui ne peut pas les dédoublonner entre eux ;
+    //  - le JOUR (préfixé `j`), car deux insertions issues du MÊME `step.id` à des jours différents
+    //    viennent de DEUX appels distincts à la fabrique, qui ne peut pas les dédoublonner entre eux ;
     //  - le RANG de dédoublement, car deux bandes séparées sous la MÊME clé (deux Convalescences du
     //    même héros) sortiraient sinon avec le même id.
     // Le préfixe est ce qui les sépare : sans lui, un rang `2` et un jour `2` se confondent (une étape

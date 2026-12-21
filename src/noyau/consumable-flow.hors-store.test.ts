@@ -13,11 +13,12 @@ import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items';
 import { seedBattleRng } from './battleRng';
-import { hasCondition } from '../engine/conditions';
-import { alcoholFailures, soberUpDissipate } from '../engine/drunkenness';
+import { echoirLesEffets, echuAHorloge, hasCondition } from '../engine/conditions';
+import { alcoholFailures, dessouler, porteurDIvresse } from '../engine/drunkenness';
 import { testValue } from '../engine/skills';
 import { hasTrait } from '../engine/traits/dispatch';
 import { applierDe } from './cascade';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { enregistrerEntree } from '../data/atelierDuCodex';
 import { entreesDeLaCategorie } from '../data/schemas/catalogue/atelier';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
@@ -236,23 +237,26 @@ describe('rhum tord-boyaux (MDG 16 l.411) — un Test, l’échec vaut deux verr
     expect(banc.getState().pendingTest).toMatchObject({ roll, success });
     banc.getState().jetValider('test');
     expect(banc.getState().pendingTest).toBeNull();
+    // Le second verre atteint le Bonus d'Endurance : la porte annonce le dé du Tableau d'Ivresse (LDB 09 l.475).
+    if (!success) avanceEtapeCascade(banc.getState, () => 3);
     expect(banc.getState().pendingCascade).toBeNull();
     return banc.getState().party.find((c) => c.id === h.id)!;
   }
 
   const charme = (c: Combatant): number => testValue(c, { skill: { id: 'charme' } });
 
-  it('Test raté : deux crans, résultat Ivre, −20 en Charme et Trait Perturbant jusqu’au dessoûlage', () => {
+  it('Test raté : deux crans, résultat Ivre, −20 en Charme et Trait Perturbant jusqu’à l’échéance du dessoûlage', () => {
     const sobre = charme(buveur('h1'));
     const h = boire(4, 93, false);
     expect(alcoholFailures(h)).toBe(2);
-    expect(h.drunk).toMatchObject({ drunk: true, result: 'meilleur-ami' });
+    expect(porteurDIvresse(h)?.ivre).toEqual({ echecs: 2, rangee: 'meilleur-ami' });
     expect(h.activeEffects?.some((effet) => effet.ignoreAnimosity)).toBe(true);
     expect(charme(h)).toBe(sobre - 20);
     expect(hasTrait(h.traits, 'perturbant')).toBe(true);
 
-    soberUpDissipate(h, []);
-    expect(h.drunk).toBeUndefined();
+    dessouler(h, 0, 10);
+    echoirLesEffets(h, echuAHorloge(0), []);
+    expect(porteurDIvresse(h)).toBeUndefined();
     expect(h.activeEffects?.some((effet) => effet.ignoreAnimosity)).toBe(false);
     expect(charme(h)).toBe(sobre);
     expect(hasTrait(h.traits, 'perturbant')).toBe(false);

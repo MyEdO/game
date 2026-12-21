@@ -128,6 +128,7 @@ import { fromBrass, fromBrassParCle, toBrass, type Money } from '../engine/money
 import { compteOuvert, compterLaDepense, coutDUnJour, trainDeVieCompte } from '../engine/trainDeVie';
 import { garanti } from '../lib/garanti';
 import type { EntreeDuJournal } from '../engine/journal';
+import { aDessouler } from '../engine/drunkenness';
 
 /** Un membre de la réserve soumis à l'entretien et ce que lui sert chacun de ses logements ; `membre` se relit après une
  *  note impayée (`sejourClos`). */
@@ -477,7 +478,7 @@ function journeeDuHeros(
   );
   lignes.push(...w.log);
   // LDB 09 l.485
-  if (h.drunk) {
+  if (aDessouler(h)) {
     const alcool = { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' } as const;
     defer({ kind: 'dessoulage', label: t('upkeep.sobering'), base: testValue(h, alcool, undefined, cat), test: alcool, difficulty: 'intermediaire' });
   }
