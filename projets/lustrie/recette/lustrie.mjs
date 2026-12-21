@@ -135,10 +135,9 @@ try {
     for (const nom of ['terre', 'nuit', 'recit', 'arrivee']) assert.ok(vues.has(nom), nom);
 
     // #6509. Depuis la fondation, sans modifier la sauvegarde, les ressources ou le résultat des dés.
-    // Deux fermes, un port. Les deux coupes de bois financent les constructions avec le stock de départ.
-    // La graine 227, sous le cœur par défaut : le premier héros réussit l'excavation (Lustria 84 l.45).
+    // La graine 21, sous le cœur par défaut : le premier héros réussit l'excavation (Lustria 84 l.45).
     await p.setViewportSize({ width: 1280, height: 800 });
-    await recommencer(227);
+    await recommencer(21);
     await travailler(0, 'Déforestation');
     await travailler(1, 'Courtiser un mécène');
     await avancer();
@@ -170,6 +169,13 @@ try {
     assert.equal(await couronnes(), avant + prix);
     assert.equal(await ornements.count(), 0);
     await clic('[data-id="fenetreFermer@marchand"]');
+
+    // La graine 227 : deux fermes, un port. Les deux coupes de bois financent les constructions avec le stock de départ.
+    await recommencer(227);
+    await travailler(0, 'Déforestation');
+    await travailler(1, 'Courtiser un mécène');
+    await avancer();
+    await partir('swamp-town');
     await avancer();
     await partir('colonie-de-lustrie');
     await avancer(activites);
