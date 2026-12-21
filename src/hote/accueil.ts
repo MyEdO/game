@@ -2,7 +2,7 @@
  * L'ACCUEIL d'un hôte (#3009) : ses entrées en zone, avant toute partie.
  */
 import { t, type MsgKey } from '../i18n';
-import type { IconId } from '../noyau/index';
+import type { IconId, IdDeCouche } from '../noyau/index';
 import type { Stockage } from '../lib/stockage';
 import { composerLeJeu } from './catalogue';
 import { bouton, entite, instantDeJeu, ligne, type Bouton, type Entite, type EntreeDeLAccueil, type ZoneDuKit } from './elements';
@@ -22,12 +22,12 @@ export interface ZonesDeLAccueil {
   'accueil.gestes': Bouton[];
 }
 
-/** Le titre d'un jeu à son écran titre : son sur-titre, son nom, sa campagne. */
-export interface TitreDuJeu { sur: string; nom: string; campagne: string }
+/** Le titre d'un jeu à son écran titre : son sur-titre, son nom, sa campagne, les couches du paysage de son décor (le bois du kit sans elles). */
+export interface TitreDuJeu { sur: string; nom: string; campagne: string; decor?: IdDeCouche[] }
 
 /** Les zones de l'écran titre, que le kit monte devant les entrées de l'accueil (`GABARITS.accueil`). */
 export interface ZonesDeLEcranTitre {
-  /** le jeu en entité, nommée de son nom : son sur-titre (`sur`) et sa campagne (`campagne`) en lignes. */
+  /** le jeu en entité, nommée de son nom : son sur-titre (`sur`) et sa campagne (`campagne`) en lignes, son `decor` en paysage. */
   'accueil.titre': ZoneDuKit<Entite[]>;
   /** « Continuer », quand un emplacement du stockage porte une sauvegarde : son `jeu` `{ charger }` porte l'emplacement
    *  de la plus récente, sa `page` l'instant de jeu de celle-ci (`instantDeJeu`). */
@@ -65,7 +65,7 @@ export function zonesDeLEcranTitre(stockage: Stockage | null, jeu: JeuQuiRelitSe
   const [recente] = [AUTO_SLOT, ...SAVE_SLOTS].flatMap((slot) => { const save = lireLaSauvegarde(stockage, jeu, slot); return save ? [{ slot, save }] : []; })
     .sort((a, b) => b.save.savedAt.localeCompare(a.save.savedAt));
   return {
-    'accueil.titre': [entite('titre', titre.nom, [ligne('sur', titre.sur), ligne('campagne', titre.campagne)])],
+    'accueil.titre': [entite('titre', titre.nom, [ligne('sur', titre.sur), ligne('campagne', titre.campagne), ...(titre.decor ? [{ type: 'paysage' as const, id: 'decor', paysage: titre.decor }] : [])])],
     'accueil.reprise': recente ? [{
       ...bouton('continuer', t('ecran.accueil.continuer'), { charger: recente.slot }), icone: ICONES.continuer,
       page: instantDeJeu('reprise', recente.save.sceneLabel, recente.save.gameTime, composerLeJeu(jeu.composition)),

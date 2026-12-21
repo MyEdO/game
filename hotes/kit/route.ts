@@ -6,15 +6,13 @@ import { arrivee } from './arrivee';
 import { CADRES, cadreA, ecran, fenetreAuRole, place } from './ecran';
 import { gesteDuBouton, carteDeLEntite, dansLaCarte, dessinerLesElements, type DessinsDeLHote } from './elements';
 import { esc, plaque } from './kit';
+import { calque } from './paysage';
 import { nom, rubrique, sousTitre } from './textes';
 import { fenetreDeCombat } from './tour';
 
 type ZonesDuTrajet = Pick<ZonesDeLEcran,
   'fenetre.titre' | 'fenetre.etape' | 'fenetre.corps' | 'fenetre.reglages' | 'fenetre.gestes' |
   'groupe.heros' | 'groupe.gestes' | 'exploration.gestes'> & Partial<ZonesDeLaSuite>;
-
-const calque = (dessin: string) =>
-  `<svg aria-hidden="true" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">${dessin}</svg>`;
 
 /** Cadrage sur les extrémités de l’étape, même pour les deux lieux voisins d'une grande carte. */
 export function vignette(plan: Plan, d: DessinsDeLHote) {
