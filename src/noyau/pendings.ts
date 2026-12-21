@@ -2358,6 +2358,8 @@ export type SequenceDuPilote = PendingCascade & { piloteImmediat: ReprisePilote 
  * d'étape (conséquence par `kind` au lieu d'un cumul de DR) change. */
 export interface PendingCascade extends MultiPending<CascadeStep> {
   title: string;
+  /** Séquence née d'une étape poussée (`pushStep`) : `title` est le nom de cette étape, la séquence n'en a pas à elle. */
+  nommeeParSonOuvrante?: true;
   icon?: IconId;
   /** Index de l'étape courante dans `participants`. */
   cursor: number;

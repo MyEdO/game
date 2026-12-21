@@ -38,6 +38,9 @@ type Partie = Jeu & { readonly catalogue?: Catalogue };
 const ICONE_DU_FAIT: Partial<Record<string, string>> = { localisation: 'action/viser', avantage: 'action/tester' };
 
 const capitale = (texte: string): string => texte.charAt(0).toLocaleUpperCase('fr') + texte.slice(1);
+/** Les éléments (ou les rangées) d'une zone, chacun à sa place : son id, unique dans sa zone. */
+const places = <E extends { id: string }>(zone: readonly E[]): ReadonlyMap<string, E> => new Map(zone.map((e) => [e.id, e]));
+const jetsDe = (corps: readonly Element[]): Jet[] => corps.filter((e): e is Jet => e.type === 'jet');
 const sous = (prefixe: string) => (e: Element): boolean => e.id === prefixe || e.id.startsWith(`${prefixe}/`);
 
 /** Le portrait de `id`, aucun hors de la vue du groupe ou sans corps à l'écran. */
@@ -52,7 +55,7 @@ function dessinee(etat: Partie, fait: FaitVisible, x: Puce): Puce {
 
 /** Les conséquences des jets tombés, en puces. */
 const consequences = (etat: Partie, p: Projection): Puce[] =>
-  p.jets.flatMap((j) => faitsDuJet(etat, 'consequence', j).map(({ fait, puce: x }) => dessinee(etat, fait, x.id === 'consequence/localisation' ? { ...x, id: `${x.id}/${fait.cible}` } : x)));
+  p.jets.flatMap((j) => faitsDuJet(etat, 'consequence', j).map(({ fait, puce: x }) => dessinee(etat, fait, fait.genre === 'localisation' ? { ...x, id: `${x.id}/${fait.cible}` } : x)));
 
 /** L'opposition tranchée du jet `j`, vue de sa rangée `rang` : le DR net, au signe de qui l'emporte ; et l'issue du Test
  *  opposé quand le jet de la rangée, seul, dirait le contraire. */
@@ -111,19 +114,20 @@ function defense(etat: Partie, p: Projection, corps: readonly Element[]): Elemen
   const d = fenetreDeDefense(etat);
   if (!d) return [];
   const vu = p.jets.find((j) => j.flux === 'defense');
-  const lignes = vu?.lignes ?? [];
-  const masque = lignes.find((l) => l.id !== 'defenseur')?.etat === 'masque';
-  const jets = corps.filter((e): e is Jet => e.type === 'jet');
-  const tenu = jets.find((e) => e.id === 'defense/jet' || e.id === 'jets/0/1');
+  const rangees = places(vu?.lignes ?? []);
+  const repond = rangees.get('defenseur');
+  const jets = jetsDe(corps);
+  const tenu = places(jets).get('defense/jet') ?? places(jets).get('jets/0/1');
   const coup = jets.find((e) => e !== tenu);
+  const issue = places(corps).get('defense/issue');
   return [
     ligne('arme', d.arme), ligne('cible', t('ecran.attaque.cible', { cible: nomEnVue(etat, d.defenseurId) ?? '' })),
     ...(d.jete ? [] : [ligne('sorte', t('ecran.sorte.oppose'))]),
     ...(d.reaction?.choisie === 'social' ? [puce('sociale', t('ecran.defense.sociale'), t('ecran.defense.peur', { attaquant: nomEnVue(etat, d.attaquantId) ?? '', defenseur: nomEnVue(etat, d.defenseurId) ?? '' }))] : []),
-    ...(tenu ? [jetSous(tenu, 'defense/jet', false)] : []), ...(coup ? [jetSous(coup, 'attaque', masque)] : []),
+    ...(tenu ? [jetSous(tenu, 'defense/jet', false)] : []), ...(coup ? [jetSous(coup, 'attaque', rangees.get('attaquant')?.etat === 'masque')] : []),
     ...consequences(etat, p),
-    ...opposition(vu, vu?.lignes.findIndex((l) => l.id === 'defenseur') ?? 1, tenu?.ton === 'reussite'),
-    ...corps.flatMap((e): Element[] => (e.id === 'defense/issue' ? [{ ...e, id: 'issue' }] : [])),
+    ...opposition(vu, repond ? vu!.lignes.indexOf(repond) : 1, tenu?.ton === 'reussite'),
+    ...(issue ? [{ ...issue, id: 'issue' }] : []),
   ];
 }
 
@@ -159,12 +163,13 @@ function critique(etat: Partie, p: Projection, corps: readonly Element[], espace
 /** Les jets d'une étape : le premier à gauche, celui qui lui répond ou les autres de la bande à droite ; ce que l'étape
  *  annonce en phrase avant le dé, son issue après lui. */
 function jets(etat: Partie, p: Projection, corps: readonly Element[]): Element[] {
-  const [premier, ...autres] = corps.filter((e): e is Jet => e.type === 'jet');
+  const [premier, ...autres] = jetsDe(corps);
   const lues: LigneDeJet[] = p.jets.flatMap((j) => j.lignes);
-  const duel = premier.id === 'jets/0/reponse' || premier.id === 'jets/0/fige';
+  const duel = places([premier]).has('jets/0/reponse') || places([premier]).has('jets/0/fige');
+  const fige = places(jetsDe(corps)).get('jets/0/fige');
   const ligneDe = (e: Jet) => lues.find((l) => l.qui !== null && l.qui === e.combattant) ?? lues[Number(e.id.split('/')[2])];
-  const masque = (e: Jet) => (duel ? lues[e.id === 'jets/0/fige' ? 0 : 1] : ligneDe(e))?.etat === 'masque';
-  const issues = corps.filter((e) => e.type === 'ligne' && (sous('issue')(e) || e.id === 'jets/0/issue' || sous('revelation')(e)));
+  const masque = (e: Jet) => (duel ? lues[e === fige ? 0 : 1] : ligneDe(e))?.etat === 'masque';
+  const issues = corps.filter((e) => e.type === 'ligne' && (sous('issue')(e) || sous('jets/0/issue')(e) || sous('revelation')(e)));
   const annonces = corps.filter((e) => e.type === 'ligne' && e.id.endsWith('/enjeu'));
   const textes = (els: readonly Element[]) => els.flatMap((e) => (e.type === 'ligne' ? [e.texte] : []));
   if (premier.cible === null && !masque(premier)) {
@@ -185,7 +190,7 @@ function jets(etat: Partie, p: Projection, corps: readonly Element[]): Element[]
     ...corps.filter((e) => e.type === 'puce' && e.id.startsWith('jets/')).map((e, k) => ({ ...e, id: `modificateur/${k}` })),
     ...(enjeux.length ? [entite('enjeu', premier.poste!.nom, enjeux.map(({ genre, titre, effet }, k) => puce(`enjeu/${k}`, titre || t(`ecran.jet.${genre === 'reussite' ? 'reussite' : 'echec'}`), effet)))] : []),
     ...consequences(etat, p),
-    ...opposition(p.jets[0], premier.id === 'jets/0/fige' ? 0 : 1, premier.ton === 'reussite'),
+    ...opposition(p.jets[0], premier === fige ? 0 : 1, premier.ton === 'reussite'),
     ...(tombe ? issues.map((e) => ({ ...e, id: 'issue' })) : []),
     ...annonces.filter(() => !tombe).map((e) => ({ ...e, id: 'phrase' })),
   ];
@@ -196,8 +201,8 @@ function destin(etat: Partie, corps: readonly Element[], choix: Choix): { corps:
   const menace = etat.pendingFateSave;
   if (!menace) return null;
   const heros = [entite(`heros/${menace.heroId}`, nomEnVue(etat, menace.heroId) ?? '', visage(etat, menace.heroId))];
-  const enjeu = corps.find((e) => e.id === 'destin/enjeu');
-  const points = corps.find((e): e is Puce => e.type === 'puce' && e.id === 'destin/points');
+  const enjeu = places(corps).get('destin/enjeu');
+  const points = places(corps).get('destin/points');
   const issues: Record<string, { nom?: string; suite: string }> = {
     eviter: { nom: t('ecran.destin.eviter'), suite: t('ecran.destin.issue.eviter') },
     survivre: { nom: t('ecran.destin.survivre'), suite: t('ecran.destin.issue.survivre') },
@@ -210,7 +215,7 @@ function destin(etat: Partie, corps: readonly Element[], choix: Choix): { corps:
   });
   return {
     corps: heros.map((h) => ({ ...h, ton: 'alerte', elements: [...h.elements, ...(enjeu?.type === 'ligne' ? [ligne('menace', enjeu.texte)] : [])] })),
-    reglages: [{ ...choix, libelle: '', valeurs, page: { ...heros[0], elements: [...heros[0].elements, ...(points ? [{ ...points, id: 'reserve/fate', icone: 'ressource/destin' }] : [])] } }],
+    reglages: [{ ...choix, libelle: '', valeurs, page: { ...heros[0], elements: [...heros[0].elements, ...(points?.type === 'puce' ? [{ ...points, id: 'reserve/fate', icone: 'ressource/destin' }] : [])] } }],
   };
 }
 
@@ -227,7 +232,8 @@ function duDebutDuRound(etat: Partie, choix: Choix): Choix {
     const c = typeof id === 'string' ? porteurParId(etat, id) : undefined;
     if (!c) return b;
     const paie = premier && !freeActFirst(c);
-    if (paie) reserves.push(...reservesDuPorteur(c, 'test').filter((r) => r.id === 'reserve/fortune').map((r) => ({ ...r, detail: t('ecran.debut.reserve', { reserve: r.libelle, nom: b.libelle }) })));
+    const fortune = paie && places(reservesDuPorteur(c, 'test')).get('reserve/fortune');
+    if (fortune) reserves.push({ ...fortune, detail: t('ecran.debut.reserve', { reserve: fortune.libelle, nom: b.libelle }) });
     const sousLeNom = premier ? enTeteDuPorteur(etat, c.id)?.carriere?.libelle : armesDuCombattant(c, catalogueDu(etat)).tenues.map(({ arme }) => arme.label).join(', ');
     return { ...b, page: entite(c.id, b.libelle, [
       ...visage(etat, c.id), ...(sousLeNom ? [ligne('sous', sousLeNom)] : []),
@@ -264,7 +270,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
   const pc = etat.pendingCascade;
   const etape = pc?.participants[pc.cursor];
   const [ouvrante] = pc?.participants ?? [];
-  const nommeeParSonOuverture = etape !== ouvrante && !!(ouvrante?.jet || ouvrante?.label === pc?.title);
+  const nommeeParSonOuverture = etape !== ouvrante && !!(ouvrante?.jet || pc?.nommeeParSonOuvrante);
   const propre = !!fenetre.etape && !!(etape?.jet || etape?.reveal || nommeeParSonOuverture);
   const titre = propre ? fenetre.etape! : fenetre.titre;
   const corps = z['fenetre.corps'];
@@ -274,12 +280,15 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
     'fenetre.corps': c, 'fenetre.reglages': r, 'fenetre.gestes': g,
   });
   if (etape?.jet === 'defense' && fenetreDeDefense(etat)) return rendre(defense(etat, p, corps));
-  const testeur = corps.find((e): e is Jet => e.type === 'jet' && e.id === 'jet');
+  const testeur = places(jetsDe(corps)).get('jet');
   if (testeur) {
-    const repond = corps.some((e) => e.id === 'defense');
+    const repond = places(corps).has('defense');
+    const masquees = places(p.jets.flatMap((j) => j.lignes.filter((l) => l.etat === 'masque')));
+    const net = places(corps).get('drNet');
+    const zone = places(corps).get('zone');
     return rendre([
       ...(testeur.resultat === null && etape?.jet === 'attaque' ? [ligne('sorte', t(`ecran.sorte.${repond ? 'oppose' : 'simple'}`))] : []),
-      ...corps.filter((e) => e.id !== 'drNet').map((e) => (e.type === 'jet' ? jetSous(e, e.id, p.jets.some((j) => j.lignes.some((l) => l.etat === 'masque' && l.id === (e.id === 'jet' ? 'attaquant' : 'defenseur')))) : e.id === 'zone' ? { ...e, id: 'modificateur/zone' } : e)),
+      ...corps.filter((e) => e !== net).map((e) => (e.type === 'jet' ? jetSous(e, e.id, masquees.has(e === testeur ? 'attaquant' : 'defenseur')) : e === zone ? { ...e, id: 'modificateur/zone' } : e)),
       ...opposition(p.jets.find((j) => j.oppose), 0, testeur.ton === 'reussite'),
       ...consequences(etat, p),
     ]);
