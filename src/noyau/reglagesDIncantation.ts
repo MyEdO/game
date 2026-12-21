@@ -6,7 +6,7 @@
  */
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { FermetureDuJet } from './rollFlowFactory';
+import type { FermetureDuJet } from '../engine/journal';
 import type { ReglageDu } from './reglagesDuJet';
 import { actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';

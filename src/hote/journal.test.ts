@@ -48,6 +48,7 @@ import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structur
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { nomDe } from '../engine/nom';
 import { careers, regles, refLabel, species } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
@@ -773,7 +774,7 @@ describe('le journal rédige la pose et la dissipation d’une zone de bataille 
 describe('le journal rédige les lignes de grappin (MSRC 14 l.159-161 ; EDO 11 l.95)', () => {
   it('chaque fait se dit sur les noms gelés de l’entrée, la coque retenue avec la raison de son refus', () => {
     const grappin = (fait: Extract<EntreeDuJournal, { sorte: 'grappin' }>['fait']): EntreeDuJournal => ({ sorte: 'grappin', fait });
-    const barge = fixtureText('La Mouette');
+    const barge = nomDe(combattantDeTest({ id: 'mouette', label: 'La Mouette' }));
     const entrees = [
       grappin({ genre: 'tient', nom: fixtureText('Pirate') }),
       grappin({ genre: 'halage', coque: barge, rangees: 2 }),

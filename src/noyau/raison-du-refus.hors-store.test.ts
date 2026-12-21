@@ -5,14 +5,14 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
-import { entreeDeRefus } from '../engine/journal';
+import { entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
 import { humanizeRefus } from './codex/humanize';
 import { redigerLEntree } from '../hote/journal';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
-import { fixtureText } from '../i18n/fixtureText';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { runCascadeImmediate, startCascade } from './cascade';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
@@ -38,7 +38,9 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const INCONSCIENT = { conditions: [{ id: 'inconscient', value: 1 }] } satisfies Partial<Combatant>;
-const CALFATAGE = fixtureText('Calfatage d’urgence');
+/** Une action authorée de la donnée, nommée comme `engine/activities.ts` nomme la sienne (`dataLabel(def.label)`). */
+const ACTION_AUTHOREE = { label: 'Calfatage d’urgence' };
+const CALFATAGE = dataLabel(ACTION_AUTHOREE.label);
 
 describe('le moteur rend la raison, la table la rédige', () => {
   it('`refusNePeutTenter` et `refusPersonneNePeutTenter` rendent la raison `nonTentable`, sans texte', () => {
@@ -55,8 +57,18 @@ describe('le moteur rend la raison, la table la rédige', () => {
   });
 
   it('le grappin retenu rédige sa raison de pose par la même table', () => {
-    const fait = { genre: 'retenue', coque: fixtureText('L’Aigle'), refus: 'echouage' } as const;
+    const fait = { genre: 'retenue', coque: nomDe(combattantDeTest({ id: 'aigle', label: 'L’Aigle' })), refus: 'echouage' } as const;
     expect(redigerLEntree({ sorte: 'grappin', fait })).toBe('L’Aigle reste en place au bout de ses lignes de grappin : L’Aigle ne passe pas : sa coque s’échouerait.');
+  });
+});
+
+describe('un champ de nom de la raison ne tient que le nom frappé par un minteur (`NomDeDonnee`, #6853)', () => {
+  it('une phrase composée par `t()` ne compile ni dans `qui` ni dans `texte`', () => {
+    // @ts-expect-error — une phrase composée n'est pas un nom de donnée
+    const r1: RaisonDuRefus = { motif: 'sansMise', qui: t('pf.refused', { name: 'X', what: 'Y', reason: 'Z' }) };
+    // @ts-expect-error — une phrase composée n'est pas un nom de donnée
+    const r2: RaisonDuRefus = { motif: 'accesReserve', texte: t('tour.refus.mainTenue') };
+    expect([r1.motif, r2.motif]).toEqual(['sansMise', 'accesReserve']);
   });
 });
 

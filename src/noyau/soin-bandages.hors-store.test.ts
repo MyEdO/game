@@ -7,6 +7,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { FLOWS } from './rollFlowSpecs';
@@ -95,7 +96,7 @@ describe('Hémorragie et Bandage en régime CRB (038 l.23 et 042 l.57, 100 l.44)
   it('un soin professionnel est fourni en matériel même si tout le groupe est démuni', () => {
     const al = hero({ id: 'al' });
     banc.setState({ mode: 'exploration', battle: null, party: [al], pendingHeal: null,
-      medic: { patientId: 'al', npc: { id: 'barbier', label: fixtureText('Barbier'),
+      medic: { patientId: 'al', npc: { id: 'barbier', label: nomDe({ id: 'barbier', label: 'Barbier' }),
         skill: { id: 'guerison', value: 50 }, intBonus: 3, acts: [{ act: 'blessures' }] } } });
     const g = banc.getState;
     expect(g().pendingHeal?.healerId).toBe('barbier');
@@ -400,7 +401,7 @@ describe('Coop : seul le siège du porteur engage ses Bandages (`user-arbitrage-
     const al = hero({ id: 'al', label: 'Al', items: [bandage('b1')], conditions: [{ id: 'hemorragique', value: 2 }] });
     banc.setState({
       party: [al], net: net({ al: 2 }) as never, pendingHeal: ph('pnj-soigneur'),
-      medic: { patientId: 'al', npc: { id: 'medecin', label: fixtureText('Médecin'), skill: { id: 'guerison', value: 50 }, intBonus: 4, acts: [{ act: 'hemorragique' }] } },
+      medic: { patientId: 'al', npc: { id: 'medecin', label: nomDe({ id: 'medecin', label: 'Médecin' }), skill: { id: 'guerison', value: 50 }, intBonus: 4, acts: [{ act: 'hemorragique' }] } },
     });
     expect([intentAllowedFor(banc.getState(), 2, 'jetRegler', ['soins', 'bandages', 'al']), intentAllowedFor(banc.getState(), 0, 'jetRegler', ['soins', 'bandages', 'al'])]).toEqual([true, false]);
   });

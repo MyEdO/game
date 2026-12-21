@@ -5,7 +5,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { issue } from '../engine/tests.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
-import { fixtureText } from '../i18n/fixtureText';
+import { nomDe } from '../engine/nom';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { jetsEnVue } from './jetsEnVue';
@@ -16,7 +16,7 @@ import { ouvrirLeMedecin } from './medicFlow';
 
 const tarif = 5;
 const medecin: MedicNpc = {
-  id: 'chirurgien-du-banc', label: fixtureText('Chirurgien du banc'),
+  id: 'chirurgien-du-banc', label: nomDe({ id: 'chirurgien-du-banc', label: 'Chirurgien du banc' }),
   skill: { id: 'guerison', value: 50 }, intBonus: 4, acts: [{ act: 'chirurgie', montant: fromBrass(tarif) }],
 };
 
