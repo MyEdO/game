@@ -2,9 +2,11 @@
 /** L'accueil de la colonie de Lustrie : le choix des règles avant la fondation. MyEdO/game#7000 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { entreeDeLAccueil, quitterLAccueil } from '../../../hotes/pions/accueil.testkit';
+import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
+import { t } from '../../../src/i18n';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { demarrer } from '../page';
-import { reprendre } from '../partie';
+import { JEU, reprendre } from '../partie';
 
 const regles = () => [...document.querySelectorAll<HTMLElement>('[data-colonie="coeur"]')].map((b) => [b.dataset.coeur, b.classList.contains('armee')]);
 const presser = (selecteur: string) => document.querySelector<HTMLElement>(selecteur)!.click();
@@ -50,6 +52,20 @@ describe('l’écran titre de Lustrie (MyEdO/game#7160)', () => {
     entreeDeLAccueil(document, 'continuer')!.click();
     expect(document.querySelector('[data-piece="titre-libre"]'), 'la colonie chargée quitte le titre').toBeNull();
     expect(document.querySelector('.navigation-colonie .de-titre .sous-titre')!.textContent).not.toBe('Fondation de la colonie');
+  });
+
+  it('une colonie gardée, « Jouer » avertit que la fondation la remplacera ; « Annuler » rend le titre, la sauvegarde intacte', () => {
+    const stockage = ouvrir();
+    quitterLAccueil(document);
+    presser('[data-colonie="fonder"]');
+    const gardee = () => stockage.getItem(cleDEmplacement(JEU, AUTO_SLOT));
+    const colonie = gardee();
+    ouvrir(stockage);
+    entreeDeLAccueil(document, 'jouer')!.click();
+    expect(document.querySelector('.tableau-colonie .but-colonie')!.textContent).toContain(t('saveload.slot.auto.remplacee'));
+    presser('.tableau-colonie [data-colonie="jeu"]');
+    expect(entreeDeLAccueil(document, 'continuer'), 'le titre revenu').not.toBeNull();
+    expect(gardee()).toBe(colonie);
   });
 });
 
