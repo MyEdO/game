@@ -264,7 +264,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
   const pc = etat.pendingCascade;
   const etape = pc?.participants[pc.cursor];
   const [ouvrante] = pc?.participants ?? [];
-  const nommeeParSonOuverture = etape !== ouvrante && !!(ouvrante?.jet || pc?.nommeeParSonOuvrante);
+  const nommeeParSonOuverture = etape !== ouvrante && !!(ouvrante?.jet || ouvrante?.reveal);
   const propre = !!fenetre.etape && !!(etape?.jet || etape?.reveal || nommeeParSonOuverture);
   const titre = propre ? fenetre.etape! : fenetre.titre;
   const corps = z['fenetre.corps'];
