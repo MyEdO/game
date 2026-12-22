@@ -25,8 +25,6 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.volets-d-edition .glose { color: var(--creme-2); }
-.volets-d-edition .glose.avertissement { color: var(--or); }
 
 /* La palette d'outils de la scène, et celle de la carte. */
 .palette-d-edition { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }

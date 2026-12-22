@@ -90,7 +90,7 @@ export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: Des
   const restes = places.some(([, x]) => !x.ids) ? [] : zone('corps').filter((e) => !placees.includes(e) && !duDetail.includes(e) && !p.gains.includes(e.id));
   const contenus = Object.fromEntries(places.map(([nom, x], k) => {
     const els = x.ids ? elementsDe(x) : zone('corps').filter((e) => !placees.includes(e) && !ouvertsAvec.includes(e));
-    const piece = els.length ? `${x.filet ? filet({ fondu: true, losange: true }) : ''}${PIECES[x.piece](els, x, d, pressee?.id, ouvrir?.page)}` : '';
+    const piece = els.length ? `${x.filet ? filet({ fondu: true, losange: true }) : ''}${PIECES[x.piece](els, { ...x, ouvre: els.some((e) => ouverts.includes(e)) }, d, pressee?.id, ouvrir?.page)}` : '';
     return [nom, k === places.length - 1 && restes.length ? `${piece}<div class="restes">${dessinerLesElements(restes, d)}</div>` : piece];
   }));
   const [prefixe, suite] = selon(detail.avec, pressee?.id) ?? [];

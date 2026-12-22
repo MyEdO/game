@@ -1,19 +1,5 @@
 /* La scène de trajet. Les couches de dessin partagent le même cadre et les mêmes jetons
    quelle que soit la voie. MyEdO/game#5236, #6504. */
-.route-voyage {
-  --ciel-aube-haut:#253041; --ciel-aube-horizon:#c8a07b; --ciel-aube-bas:#766877;
-  --ciel-jour-haut:#334d63; --ciel-jour-horizon:#dec999; --ciel-jour-bas:#a39878;
-  --ciel-soir-haut:#261d35; --ciel-soir-horizon:#b47051; --ciel-soir-bas:#744148;
-  --ciel-nuit-haut:#060819; --ciel-nuit-horizon:#434d80; --ciel-nuit-bas:#212039;
-  --brume-aube:#ebc5ad; --brume-jour:#b0bbbe; --brume-soir:#b07772; --brume-nuit:#636898;
-  --astre:#fff0c1; --astre-halo:#ffce81; --lune:#f5edd6; --nuage:#807585; --nuage-jour:#d0d4c9;
-  --colline:#1d1928; --colline-jour:#5b6449; --colline-loin:#454451; --crete:#211b23;
-  --montagne:#272439; --montagne-jour:#777875; --lisiere:#141829; --route:#ab8664;
-  --sous-bois:#131616; --feuillu:#1f352a; --sapin:#0e1618; --talus:#241e21; --herbe:#47422d;
-  --eau:#48666c; --accent:#8e2719; --bg:#09090d; --ink:#191219; --shadow-ink:#09070b;
-  --gold2:var(--or-eclat); --laiton-clair:var(--or-moyen); --laiton-sombre:var(--laiton-ombre);
-  --parchment:var(--parchemin); --lueur-de-table:#e49846;
-}
 .route-voyage .paysage-route { position:absolute; inset:0; pointer-events:none; }
 .route-voyage .paysage-route > svg { display:block; width:100%; height:100%; }
 .route-voyage .place-cadre > .cadre.pan > .fond { overflow-wrap:anywhere; gap:6px; }

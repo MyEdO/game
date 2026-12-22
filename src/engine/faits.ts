@@ -473,6 +473,10 @@ export type IssueDeMaladie =
   | { issue: 'perteLocalisee'; valeur: 1; echecs: number; localisation: HitLocation; perdue?: true }
   /** LDB 20 l.13 */
   | { issue: 'guerie'; valeur: -1 }
+  /** CRB 039 l.67 */
+  | { issue: 'resiste'; valeur: 1 }
+  /** CRB 039 l.153 */
+  | { issue: 'incisee'; valeur: -1; symptome: string }
   /** LDB 20 l.200 ; EDOC 08 l.122 */
   | { issue: 'aggravee' | 'muee'; valeur: 1; vers: string };
 

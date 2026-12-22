@@ -19,6 +19,7 @@ export function verifierLaPartieJoueur(demarrer: ReturnType<typeof pageDeCampagn
       const stockage = stockageEnMemoire();
       const cle = 'wfrp4.save.' + projet + '-joueur.auto';
       demarrer(page, stockage);
+      clic('[data-id=jouer]');
       clic('[data-panneau=lieux]');
       const lignes = Array.from(page.querySelectorAll<HTMLElement>('[data-resultats] .ligne-de-liste'));
       lignes.find((e) => e.textContent?.includes(lieu))!.querySelector('button')!.click();
@@ -71,6 +72,7 @@ export function verifierLaPartieJoueur(demarrer: ReturnType<typeof pageDeCampagn
         expect($('.joueur-de-campagne .refus')?.textContent ?? null, 'un refus s’affiche').toBeNull();
       };
       demarrer(page, stockageEnMemoire());
+      clic('[data-id=jouer]');
       clic('[data-panneau=lieux]');
       Array.from(page.querySelectorAll<HTMLElement>('[data-resultats] .ligne-de-liste')).find((e) => e.textContent?.includes(lieu))!.querySelector('button')!.click();
       clic('[data-jouer-ici]');

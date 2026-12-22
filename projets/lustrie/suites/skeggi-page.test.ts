@@ -18,64 +18,107 @@ import { leGroupeALaTour, sauver } from './skeggi.testkit';
 const PAQUET = paquetDuJeu(contenu.campagnes[0]);
 const OFFRES = PAQUET.worldMap!.places.find((p) => p.id === 'tour-d-eriksson')!.services!.find((s) => s.id === 'tableau-de-la-place')!.offres!;
 
+/** Joue `jouer` sur la page de Skeggi où la partie joueur reprend à la tour d'Eriksson, l'écran du lieu ouvert, à son
+ *  instant et sous son catalogue. */
+function aLaTour(jouer: (o: { page: HTMLElement; $: (sel: string) => HTMLElement | null; clic: (sel: string) => void } & Pick<ReturnType<ReturnType<typeof leGroupeALaTour>['partie']['etat']>, 'catalogue' | 'gameTime'>) => void): void {
+  const page = document.createElement('main');
+  page.dataset.theme = 'campagne';
+  document.body.append(page);
+  const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
+  const clic = (sel: string) => {
+    expect($(sel), sel).not.toBeNull();
+    $(sel)!.click();
+    expect($('.joueur-de-campagne .refus')?.textContent ?? null, `refus après ${sel}`).toBeNull();
+  };
+  try {
+    const stockage = stockageEnMemoire();
+    const x = leGroupeALaTour();
+    const { catalogue, gameTime } = x.partie.etat();
+    ecrireLaSauvegarde(stockage, { ...contenu, id: contenu.id + '-joueur' }, AUTO_SLOT, sauver(x));
+    x.partie.fermer();
+    demarrer(page, stockage);
+    clic('[data-id="jouer"]');
+    clic('[data-panneau=lieux]');
+    [...page.querySelectorAll<HTMLElement>('[data-resultats] .ligne-de-liste')].find((e) => e.textContent?.includes('Eriksson'))!.querySelector('button')!.click();
+    clic('[data-jouer-ici]');
+    clic('[data-reprendre]');
+    clic('.joueur-de-campagne [data-jeu*="ouvrirLeLieu"]');
+    jouer({ page, $, clic, catalogue, gameTime });
+  } finally {
+    page.remove();
+  }
+}
+
 describe('la page de Skeggi, à la tour d’Eriksson', () => {
   poserLEcranDeJsdom();
 
-  it('l’annonce s’ouvre depuis le lieu, la chasse (poseur, montant, délai) ; la croix la referme ; prise par « Prendre », le lieu revient et dit l’objectif inscrit au carnet, que « Lire » ouvre à sa page ; la pastille rouvre le carnet hors du lieu', () => {
-    const page = document.createElement('main');
-    page.dataset.theme = 'campagne';
-    document.body.append(page);
-    const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
-    const clic = (sel: string) => {
-      expect($(sel), sel).not.toBeNull();
-      $(sel)!.click();
-      expect($('.joueur-de-campagne .refus')?.textContent ?? null, `refus après ${sel}`).toBeNull();
-    };
-    try {
-      const stockage = stockageEnMemoire();
-      const x = leGroupeALaTour();
-      const { catalogue: cat, gameTime } = x.partie.etat();
-      ecrireLaSauvegarde(stockage, { ...contenu, id: contenu.id + '-joueur' }, AUTO_SLOT, sauver(x));
-      x.partie.fermer();
-
-      demarrer(page, stockage);
-      clic('[data-panneau=lieux]');
-      [...page.querySelectorAll<HTMLElement>('[data-resultats] .ligne-de-liste')].find((e) => e.textContent?.includes('Eriksson'))!.querySelector('button')!.click();
-      clic('[data-jouer-ici]');
-      clic('[data-reprendre]');
-      clic('.joueur-de-campagne [data-jeu*="ouvrirLeLieu"]');
-
-      expect($('.lieu-ouvert [data-observer]'), 'le retour à la carte, à l’écran du lieu').not.toBeNull();
-      clic('[data-annonce="offre/chasse"]');
-      expect($('.joueur-de-campagne [data-piece="cartouche"]')?.textContent, 'le tableau en page du carnet').toContain(PAQUET.worldMap!.places.find((p) => p.id === 'tour-d-eriksson')!.label);
-      const chasse = OFFRES.find((o) => o.id === 'chasse')!;
-      expect($('#rail [data-id="offre/chasse"]')?.textContent).toBe(chasse.label);
-      const annonce = $('#affaire')!;
-      for (const texte of [entreeDe('factions', 'bande-du-sterk', cat)!.label, t('op.frag.jours', { n: 64, s: 's' }), formatMoney(fromBrass(5 * PA_PER_CO))]) {
-        expect(annonce.textContent).toContain(texte);
-      }
-      expect(annonce.querySelector('[data-jeu*="prendreLOffre"]')!.textContent).toBe(t('lieu.prendre'));
-      clic('[data-a="fermer-panneau"]');
-      clic('[data-annonce="offre/chasse"]');
-      clic('#affaire [data-jeu*="prendreLOffre"]');
-      expect($('[data-annonce="offre/chasse"]'), 'l’annonce prise quitte le lieu').toBeNull();
-      expect($('.lieu-ouvert .avis')?.textContent, 'le lieu dit ce qui est inscrit').toContain('Inscrit au carnet');
-      clic('.lieu-ouvert .avis [data-a="carnet"]');
-      expect($('[data-id="objectif/chasse-au-butin"]')?.getAttribute('aria-pressed'), 'ouvert à sa page').toBe('true');
-      clic('[data-a="fermer-panneau"]');
-      clic('[data-id="fenetreFermer@ecranDuLieu"]');
-      clic('.joueur-de-campagne [data-a="carnet"]');
-      expect($('.joueur-de-campagne [data-piece="cartouche"]')?.textContent).toContain(t('pont.carnet'));
-      expect($('[data-id="objectif/chasse-au-butin"]'), 'l’objectif au rail').not.toBeNull();
-      clic('[data-id="objectif/chasse-au-butin"]');
-      const carnet = $('.joueur-de-campagne .vue')!;
-      expect(carnet.textContent).toContain(formatJourImperial((Math.floor(gameTime / MINUTES_PER_DAY) + 64) * MINUTES_PER_DAY, cat));
-      expect(carnet.textContent).toContain(t('carnet.etat.en-cours'));
-      clic('[data-a="fermer-panneau"]');
-      expect($('.joueur-de-campagne [data-piece="cartouche"]'), 'la croix referme le carnet').toBeNull();
-      clic('[data-observer]');
-    } finally {
-      page.remove();
+  it('l’annonce s’ouvre depuis le lieu, la chasse (poseur, montant, délai) ; la croix la referme ; prise par « Prendre », le lieu revient et dit l’objectif inscrit au carnet, que « Lire » ouvre à sa page ; la pastille rouvre le carnet hors du lieu', () => aLaTour(({ $, clic, catalogue: cat, gameTime }) => {
+    expect($('.lieu-ouvert [data-observer]'), 'le retour à la carte, à l’écran du lieu').not.toBeNull();
+    clic('[data-annonce="offre/chasse"]');
+    expect($('.joueur-de-campagne [data-piece="cartouche"]')?.textContent, 'le tableau en page du carnet').toContain(PAQUET.worldMap!.places.find((p) => p.id === 'tour-d-eriksson')!.label);
+    const chasse = OFFRES.find((o) => o.id === 'chasse')!;
+    expect($('#rail [data-id="offre/chasse"]')?.textContent).toBe(chasse.label);
+    const annonce = $('#affaire')!;
+    for (const texte of [entreeDe('factions', 'bande-du-sterk', cat)!.label, t('op.frag.jours', { n: 64, s: 's' }), formatMoney(fromBrass(5 * PA_PER_CO))]) {
+      expect(annonce.textContent).toContain(texte);
     }
-  }, 120000);
+    expect(annonce.querySelector('[data-jeu*="prendreLOffre"]')!.textContent).toBe(t('lieu.prendre'));
+    clic('[data-a="fermer-panneau"]');
+    clic('[data-annonce="offre/chasse"]');
+    clic('#affaire [data-jeu*="prendreLOffre"]');
+    expect($('[data-annonce="offre/chasse"]'), 'l’annonce prise quitte le lieu').toBeNull();
+    expect($('.lieu-ouvert .avis')?.textContent, 'le lieu dit ce qui est inscrit').toContain('Inscrit au carnet');
+    clic('.lieu-ouvert .avis [data-a="carnet"]');
+    expect($('[data-id="objectif/chasse-au-butin"]')?.getAttribute('aria-pressed'), 'ouvert à sa page').toBe('true');
+    clic('[data-a="fermer-panneau"]');
+    clic('[data-id="fenetreFermer@ecranDuLieu"]');
+    clic('.joueur-de-campagne [data-a="carnet"]');
+    expect($('.joueur-de-campagne [data-piece="cartouche"]')?.textContent).toContain(t('pont.carnet'));
+    expect($('[data-id="objectif/chasse-au-butin"]'), 'l’objectif au rail').not.toBeNull();
+    clic('[data-id="objectif/chasse-au-butin"]');
+    const carnet = $('.joueur-de-campagne .vue')!;
+    expect(carnet.textContent).toContain(formatJourImperial((Math.floor(gameTime / MINUTES_PER_DAY) + 64) * MINUTES_PER_DAY, cat));
+    expect(carnet.textContent).toContain(t('carnet.etat.en-cours'));
+    clic('[data-a="fermer-panneau"]');
+    expect($('.joueur-de-campagne [data-piece="cartouche"]'), 'la croix referme le carnet').toBeNull();
+    clic('[data-observer]');
+  }), 120000);
+
+  it('les rues du village se marchent sur-le-champ ; la sortie ordonnée, « Tour suivant » joue la route sur la carte du monde, chaque fenêtre au clic, jusqu’au lieu ouvert à l’arrivée (MyEdO/game#7024)', () => aLaTour(({ page, $, clic }) => {
+    const lieuDit = () => $('.lieu-ouvert .de-titre')!.textContent;
+    const depart = (vers: string) => {
+      const rang = [...page.querySelectorAll<HTMLElement>('.lieu-ouvert [data-id^="trajet/"]')].find((e) => e.textContent!.includes(vers));
+      expect(rang, vers).toBeDefined();
+      return rang!.querySelector<HTMLButtonElement>('button:enabled')!;
+    };
+    const repondre = () => {
+      const geste = ['jetValider', 'jetLancer', 'fenetreValider', 'fenetreFermer'].map((v) => `.joueur-de-campagne .vue [data-jeu*="${v}"]:enabled`).find((sel) => $(sel));
+      expect(geste, 'chaque fenêtre offre son geste').toBeDefined();
+      clic(geste!);
+    };
+    const nomDuLieu = (id: string) => PAQUET.worldMap!.places.find((p) => p.id === id)!.label;
+    for (const rue of ['stockade', 'playa']) {
+      depart(nomDuLieu(rue)).click();
+      expect(lieuDit(), 'arrivé sans prendre le tour').toContain(nomDuLieu(rue));
+    }
+    depart(nomDuLieu('cast-away')).click();
+    expect(lieuDit(), 'l’ordre attend le tour').toContain(nomDuLieu('playa'));
+    clic('.joueur-de-campagne [data-tour]');
+    expect($('.carte-du-tour')!.hidden).toBe(false);
+    expect($('.carte-du-tour .cartouche .etiquette')!.textContent).toBe('Tour 1');
+    for (let i = 0; i < 80 && !$('.carte-du-tour')!.hidden; i++) {
+      expect($('.carte-du-tour [data-tour]:enabled'), 'le tour suivant fermé tant qu’une fenêtre tient la main').toBeNull();
+      repondre();
+    }
+    expect(lieuDit()).toContain(nomDuLieu('cast-away'));
+    [...page.querySelectorAll<HTMLButtonElement>('.lieu-ouvert [data-id^="service/"] button:enabled')].find((b) => b.textContent!.includes('Recueillir des informations'))!.click();
+    expect($('.joueur-de-campagne .vue [data-jeu*="jetLancer"]'), 'un jet au lieu').not.toBeNull();
+    expect($('.carte-du-tour')!.hidden, 'hors du tour, sans la carte').toBe(true);
+    for (let i = 0; i < 9 && !$('.lieu-ouvert'); i++) repondre();
+    $('.joueur-de-campagne [data-jeu*="changerDeCadre"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    depart(nomDuLieu('playa')).click();
+    clic('.joueur-de-campagne [data-tour]');
+    expect($('.carte-du-tour')!.hidden, 'le tour se joue, le groupe hors du plan montré').toBe(false);
+    expect($('.carte-du-tour .de-titre')!.textContent).toContain('En route');
+  }), 120000);
 });

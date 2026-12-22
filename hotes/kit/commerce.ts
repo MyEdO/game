@@ -1,8 +1,9 @@
 /** La halle, le port et l'échoppe sur la scène commune de lieu. MyEdO/game#4411, #5236, #6506 */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import { bandeauDesHeros } from './bandeau';
 import { halle } from './halle';
 import { CADRES, cadreA, cartoucheAuTitre, ecran, fenetreAuRole, place } from './ecran';
-import { carteDeLEntite, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
+import { dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
 import { cadre, esc, retour } from './kit';
 import { decorDuMarche } from './decorDuMarche';
 import { pagesDuPort } from './port';
@@ -38,9 +39,8 @@ export function lieuDeCommerce(type: Commerce, zones: ZonesDeLEcran, d: DessinsD
     `${place(CADRES[COMMERCE.sortie])} ${gesteDuBouton(quitter)}${quitter.refus ? ' disabled' : ''}`) : '';
   const decor = `<div class="decor-du-marche">${decorDuMarche(type === 'port')}</div>`;
   const cadres = decor + titreDuLieu + services + hotes + registre + note
-    + `<div data-zone="fenetre.gestes">${sortie}</div>` + bas;
-  const cartes = zones['groupe.heros'].map((h) => carteDeLEntite(h, d));
-  return `<div class="commerce" data-commerce="${type}">${ecran({ nom: titre, cadres, socle: bas ? undefined : { cartes } })}</div>`;
+    + `<div data-zone="fenetre.gestes">${sortie}</div>` + (bas || bandeauDesHeros(zones['groupe.heros'], d));
+  return `<div class="commerce" data-commerce="${type}">${ecran({ nom: titre, cadres })}</div>`;
 }
 
 export function suiteDuCommerce(z: ZonesDeLEcran, d: DessinsDeLHote, disposition: string | undefined, precedente?: ZonesDeLEcran, choix = '') {

@@ -59,7 +59,7 @@ import { casesConstatees, herosDeLaSeance } from './partyFlow';
 import { modeleDe, type AxeDuGroupe, type AxeDuHerosDeLaSeance } from '../engine/modeleDeProgression';
 import { recompenseDeLaSeance } from '../engine/session';
 import {
-  BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, catalogEntryOf, contexteDAchat, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer,
+  BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, catalogEntryOf, ficheDeLArticle, contexteDAchat, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer,
   articlesAuRabaisDIntermede, lignesDAchat, optionsDeTroc, titulairesDuRabaisDIntermede, refusDeMarchandage, refusDuPayeur, refusDeRecherche, refusDeRefusDuMarche, refusDuBienDeTroc, sellRefusal, type MerchantState, type ModeDeMarche,
 } from './merchantFlow';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -531,14 +531,14 @@ export const OUVERTS_DU_CHOIX = {
     // LDB 59 l.64-76
     trocCeder: aLEchoppe('trocCeder', (s, m, cat) => optionsDeTroc(s, m, objetDuNarratif(s.campaignNarratif, cat), cat).map((o) => {
       const hero = garanti(membreParId(s, o.heroId), o.heroId, 'héros cédant');
-      return ouverte(exemplaireCede(hero, o.trappingId), `${o.label} ×${o.count} (${nomDuMembre(s, hero)})`, o.refus);
+      return ouverte(exemplaireCede(hero, o.article), `${o.label} ×${o.count} (${nomDuMembre(s, hero)})`, o.refus);
     }), (s) => {
       const cede = s.merchant?.troc?.cede;
       const hero = cede && membreParId(s, cede.heroId);
-      return hero && cede ? exemplaireCede(hero, cede.trappingId) : null;
+      return hero && cede ? exemplaireCede(hero, cede.article) : null;
     }),
     trocRecevoir: aLEchoppe('trocRecevoir', (s, m, cat) => m.stock.filter((l) => l.qty > 0)
-      .map((l) => ({ ...article(l.id, cat), refus: refusDuBienDeTroc(entreeDe('trappings', l.id, cat), { s, m }, cat) })), (s) => s.merchant?.troc?.recu ?? null),
+      .map((l) => ({ ...article(l.id, cat), refus: refusDuBienDeTroc(ficheDeLArticle(l.id, cat), { s, m }, cat) })), (s) => s.merchant?.troc?.recu ?? null),
     // Les exemplaires acquis : de 1 au stock de l'article choisi.
     trocQuantite: (s): Reglage => {
       const base = { geste: { verbe: VERBE_DE_CHOIX, fenetre: 'marchand' as const, axe: 'trocQuantite' as const }, libelle: libelleDuChoix('marchand', 'trocQuantite'), note: null };

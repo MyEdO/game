@@ -1,5 +1,5 @@
 /**
- * Emplacements de DOTATION (`{pick, of}`, `{wildcard}`, `{id, qualityChoice}` des `TrappingRef`, et les Atouts au choix
+ * Emplacements de DOTATION (`{pick, of}`, `{wildcard}`, `{id, qualityChoice}`, `{id, choix}` des `TrappingRef`, et les Atouts au choix
  * d'un `{wildcard, qualityChoice}`) d'une liste de dotations (`dotationsDuHeros`, `dotationsDuPnj`) : leur énumération
  * canonique, `emplacementsDeDotation`, et leur résolveur, `resolveTrappingChoices`. Un lot (`{lot}`, option d'un
  * `{pick, of}`) n'est pas un emplacement. Chaque emplacement a une adresse `adresseDeCreation.dotation(chemin)` ; les
@@ -8,7 +8,8 @@
  */
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { trappingRefLabel } from '../data/schemas/catalogue/libelles';
+import { refLabel, trappingRefLabel } from '../data/schemas/catalogue/libelles';
+import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import {
   armesChoisissables,
   DEFAULT_FABRICATION_ATOUT,
@@ -29,7 +30,7 @@ import type { Combatant } from './types';
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
 
-/** Choix de dotation : index de branche d'un `{pick, of}`, id d'objet d'un `{wildcard}`, clé de combinaison d'Atouts
+/** Choix de dotation : index de branche d'un `{pick, of}`, id d'objet d'un `{wildcard}`, spécialisation d'un `{id, choix}`, clé de combinaison d'Atouts
  *  d'un `{id, qualityChoice}` ou d'un `{wildcard, qualityChoice}` (`valeursDeLEmplacement`). */
 export type ChoixDeDotation = Record<AdresseDeCreation, number | string>;
 
@@ -39,6 +40,7 @@ type EmplacementPorte = Situe<
   | { sorte: 'branches'; ref: Extract<TrappingRef, { pick: 1 }> }
   | { sorte: 'joker'; ref: JokerDArme }
   | { sorte: 'atout'; ref: Extract<TrappingRef, { id: string; type?: never }> }
+  | { sorte: 'specialisation'; ref: Extract<TrappingRef, { id: string; type?: never }> }
 >;
 /** Un emplacement de dotation, à son adresse. `chemin` : cf. `adresseDeCreation.dotation`. L'emplacement `atout` porte
  *  la dotation à `qualityChoice` qui le demande : un objet du catalogue, ou un joker (son sous-emplacement). */
@@ -46,6 +48,7 @@ export type EmplacementDeDotation = EmplacementPorte | Situe<{ sorte: 'atout'; r
 type EmplacementABranches = Extract<EmplacementDeDotation, { sorte: 'branches' }>;
 type EmplacementJoker = Extract<EmplacementDeDotation, { sorte: 'joker' }>;
 type EmplacementAtout = Extract<EmplacementDeDotation, { sorte: 'atout' }>;
+type EmplacementDeSpecialisation = Extract<EmplacementDeDotation, { sorte: 'specialisation' }>;
 
 /** Les dotations de la classe de la carrière `careerId`. LDB 05 l.552 */
 export function dotationsDeLaClasse(careerId: string, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
@@ -67,6 +70,7 @@ function emplacement(ref: BrancheDeDotation, chemin: readonly number[]): Emplace
   if ('pick' in ref) return { adresse, chemin, sorte: 'branches', ref };
   if ('wildcard' in ref) return { adresse, chemin, sorte: 'joker', ref };
   if ('qualityChoice' in ref && ref.qualityChoice) return { adresse, chemin, sorte: 'atout', ref };
+  if ('choix' in ref && ref.choix) return { adresse, chemin, sorte: 'specialisation', ref };
   return undefined;
 }
 
@@ -138,17 +142,17 @@ export function brancheChoisie(e: EmplacementABranches, choices: ChoixDeDotation
   return typeof j === 'number' && j >= 0 && j < e.ref.of.length ? j : undefined;
 }
 
-/** L'objet choisi d'un `{wildcard}` : la chaîne posée à son adresse. */
+/** L'objet choisi d'un `{wildcard}`, ou la spécialisation choisie d'un `{id, choix}` : la chaîne posée à son adresse. */
 export function idChoisi(e: EmplacementDeDotation, choices: ChoixDeDotation): string | undefined {
   const v = choices[e.adresse];
   return typeof v === 'string' && v ? v : undefined;
 }
 
-/** Le joueur a-t-il tranché l'emplacement ? Un `{pick, of}` exige sa branche, un `{wildcard}` un objet ; un `atout`
- *  l'est toujours (`valeurParDefaut`). L'emplacement qui suit (`sousEmplacementActif`) doit l'être
- *  aussi. */
+/** Le joueur a-t-il tranché l'emplacement ? Un `{pick, of}` exige sa branche, un `{wildcard}` un objet, un `{id, choix}`
+ *  sa spécialisation ; un `atout` l'est toujours (`valeurParDefaut`). L'emplacement qui suit (`sousEmplacementActif`)
+ *  doit l'être aussi. */
 export function emplacementTranche(e: EmplacementDeDotation, choices: ChoixDeDotation): boolean {
-  const tranche = e.sorte === 'branches' ? brancheChoisie(e, choices) !== undefined : e.sorte === 'joker' ? idChoisi(e, choices) !== undefined : true;
+  const tranche = e.sorte === 'branches' ? brancheChoisie(e, choices) !== undefined : e.sorte === 'atout' ? true : idChoisi(e, choices) !== undefined;
   const sous = tranche ? sousEmplacementActif(e, choices) : undefined;
   return tranche && (!sous || emplacementTranche(sous, choices));
 }
@@ -219,16 +223,20 @@ const offerteAuPorteur = (a: ReturnType<typeof armesChoisissables>[number], p: P
 /** Les valeurs qu'un choix peut poser sur l'emplacement `e` du porteur `porteur` : l'index de chaque branche
  *  d'un `{pick, of}`, chaque arme choisissable d'un `{wildcard}` (`armesChoisissables`) offerte au porteur
  *  (`offerteAuPorteur`), du seul Groupe `groupe` s'il en nomme un, la clé de chaque combinaison d'Atouts de
- *  Fabrication d'un `atout` (LDB 60 l.7-32). */
+ *  Fabrication d'un `atout` (LDB 60 l.7-32), chaque spécialisation du pool d'un `{id, choix}` (`poolDeSpecs`,
+ *  CRB 018 l.1385). */
 export function valeursDeLEmplacement(e: EmplacementDeDotation, porteur: PorteurDArme, cat: Catalogue = catalogueDuProcessus()): (number | string)[] {
   if (e.sorte === 'branches') return e.ref.of.map((_, j) => j);
   if (e.sorte === 'atout') return combinaisonsDAtouts(e, cat).map((c) => c.cle);
+  if (e.sorte === 'specialisation') return poolDeSpecs(entreeDe('trappings', e.ref.id, cat) ?? {}, cat);
   const groupe = e.ref.groupe?.id;
   return armesChoisissables(cat).filter((a) => (groupe === undefined || a.groupe === groupe) && offerteAuPorteur(a, porteur, cat)).map((a) => a.id);
 }
 
-/** Le nom de la valeur `v` de l'emplacement à branches ou joker `e` (`valeursDeLEmplacement`) : sa branche ou son arme. */
-export function nomDeLaValeur(e: EmplacementABranches | EmplacementJoker, v: number | string, cat: Catalogue = catalogueDuProcessus()): PlayerText {
+/** Le nom de la valeur `v` de l'emplacement à branches, joker ou spécialisation `e` (`valeursDeLEmplacement`) : sa
+ *  branche, son arme, ou l'objet à cette spécialisation. */
+export function nomDeLaValeur(e: EmplacementABranches | EmplacementJoker | EmplacementDeSpecialisation, v: number | string, cat: Catalogue = catalogueDuProcessus()): PlayerText {
+  if (e.sorte === 'specialisation') return refLabel('trappings', { id: e.ref.id, spec: String(v) }, undefined, cat);
   return e.sorte === 'branches' ? trappingRefLabel(e.ref.of[Number(v)], cat) : dataLabel(entreeDe('trappings', String(v), cat)!.label);
 }
 
@@ -259,6 +267,11 @@ function resoudre(ref: BrancheDeDotation, chemin: readonly number[], choices: Ch
   if (e.sorte === 'branches') {
     const j = brancheChoisie(e, choices);
     return j === undefined ? [ref] : resoudre(e.ref.of[j], [...chemin, j], choices, cat);
+  }
+  if (e.sorte === 'specialisation') {
+    const spec = idChoisi(e, choices);
+    const { choix: _choix, ...objet } = e.ref;
+    return [spec ? { ...objet, spec } : ref];
   }
   if (e.sorte === 'joker') {
     const id = idDObjet(idChoisi(e, choices), cat);

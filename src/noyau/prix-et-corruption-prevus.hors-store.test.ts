@@ -137,7 +137,7 @@ describe('la fenêtre du Marchandage prévoit le prix que sa validation fige (LD
     const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
     sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as never);
     const h = negociateur();
-    const objet = { uid: 'piece-pre-valuee', label: 'Pièce pré-valuée', price: { gold: 1, silver: 0, brass: 0 } } as ItemInstance;
+    const objet = { uid: 'piece-pre-valuee', label: 'Pièce pré-valuée', valeurDeMarche: { gold: 1, silver: 0, brass: 0 } } as ItemInstance;
     h.items = [...(h.items ?? []), objet];
     set({ party: [h], scene: sc, merchant: null, merchantStocks: {}, journal: [], pendingCascade: null } as never);
     get().ouvrirLeMarchand('pnj');
