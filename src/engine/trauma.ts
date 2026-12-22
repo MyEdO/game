@@ -1290,20 +1290,15 @@ export function passiveTestMod(c: Combatant, charKey: CharKey, cat: Catalogue = 
 
 /** Les `testMod` GLOBAUX (sans `characteristic`) portés par les MALADIES actives (kind `maladie`), UN PAR
  *  symptôme émetteur — pénalité « −N à TOUS les Tests » (Crampes abdominales −20, MSRC 16 l.152) —, et par le corps ou
- *  l'équipement (kind `intrinseque` : pièce portée hors de sa Taille, ADE II 02 l.753). NON
+ *  l'équipement (kind `intrinseque` : pièce portée hors de sa Taille, ADE II 02 l.753), leur portée au Test restant à
+ *  juger (`etatScopeApplies`, conditions.ts). NON
  *  exprimable en `charMod` (qui fausserait les stats DÉRIVÉES — SB/BE/Mouvement/PB max). Additive et
  *  CUMULATIVE avec les États (LDB 16 l.13).
- *  SOURCE UNIQUE de la Σ (`passiveGlobalTestMod`) ET des lignes NOMMÉES du détail de jet
- *  (`combatTestPenaltyParts`, conditions.ts) : le `src` de chaque `PassiveMod` porte le symptôme. */
+ *  Lue par les lignes NOMMÉES du détail de jet (`globalTestLines`, conditions.ts) : le `src` de chaque `PassiveMod`
+ *  porte le symptôme. */
 export function passiveGlobalTestParts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   return passiveMods(c, cat)
     .filter((m) => (m.kind === 'maladie' || m.kind === 'intrinseque') && m.op.op === 'testMod' && !m.op.unite && m.op.characteristic == null);
-}
-
-/** Σ de `passiveGlobalTestParts`. Consommée par `testStatePenalty`/`combatTestPenalty` (conditions.ts),
- *  à côté des `testMod` GLOBAUX des effets actifs (modificateur de Sort). */
-export function passiveGlobalTestMod(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return passiveGlobalTestParts(c, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'testMod' }>).amount, 0);
 }
 
 /**

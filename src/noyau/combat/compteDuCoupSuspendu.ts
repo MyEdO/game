@@ -3,7 +3,14 @@
  * l'application (`combatFlow`) et par la décision de l'automate (`combatAuto`, module feuille qui n'importe rien de
  * `combatFlow`).
  */
-import { apresDeviations, compteDuCoup, localisationRelanceeDe, sansLeCoupCritiqueIgnore, type CompteDuCoup } from '../../engine/combat';
+import {
+  apresDeviations,
+  blessuresApresAbsorption,
+  compteDuCoup,
+  localisationRelanceeDe,
+  sansLeCoupCritiqueIgnore,
+  type CompteDuCoup,
+} from '../../engine/combat';
 import { critiquesDuCoup, estUnCoupCritique, jeuDeCritique, type CauseCoupCritique } from '../../engine/critical';
 import { evaluateMissile } from '../../engine/magic';
 import type { Combatant } from '../../engine/types';
@@ -28,6 +35,7 @@ function compterLesCritiquesDuProjectile(touche: ToucheDeProjectile, caster: Com
     const recalculees = evaluateMissile(caster, devie, spell, mres, loc, overcastDamageSteps, cat).woundsLost ?? 0;
     blessures += Math.max(0, recalculees - aPleinesPA());
   }
+  blessures = blessuresApresAbsorption(blessures, touche);
   const compte = critiquesDuCoup(cible, {
     coupCritique: causeDuProjectile(touche), prise: true, current: cible.wounds.current, touche: true, relance, blessures,
   }, undefined, cat);

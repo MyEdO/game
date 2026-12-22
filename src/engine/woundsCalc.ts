@@ -2,7 +2,7 @@
  * Résolveur de Blessures d'un COUP D'ARME — `woundsFromHit`. Module FEUILLE, hors du cycle de
  * `combat.ts` (pour être réutilisable SANS cycle par `ops.ts` : `op:'wounds'` en « mode coup d'arme » y délègue, et
  * `combat.ts` le ré-exporte pour ses importeurs). N'importe QUE des modules feuilles (characteristics,
- * combatFeatures, qualities, armourBypass) — aucune dépendance vers `ops`/`combat`.
+ * mitigation, qualities, armourBypass) — aucune dépendance vers `ops`/`combat`.
  */
 import type { Weapon, Combatant, HitLocation } from './types';
 import { bonus, bonusDeForce, effectiveChar, effectiveArmourAt, forceDuPorteur } from './characteristics';
@@ -10,7 +10,7 @@ import { effectiveWeaponDamage } from './weaponDamage';
 import { bypassedAP } from './armourBypass';
 import { qualitySum, qualityArmourBypasses, weaponPassiveOps } from './qualities/dispatch';
 import type { GameOp } from './ops';
-import { talentDamageReduction } from './combatFeatures/dispatch';
+import { reductionDesDegats } from './mitigation';
 import { isStructure, structureImmune, siegeMultiplier, structureEnduranceMult } from './structures';
 import type { SizeCategory } from './size';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -46,8 +46,7 @@ export function woundsFromHit(
   // LDB 62 l.327 ; CRB 086 l.304
   const dommages = weaponPassiveOps(weapon, cat).filter((op): op is Extract<GameOp, { op: 'weaponDamageMod' }> => op.op === 'weaponDamageMod');
   if (dommages.some((op) => op.sansMinimumDeBlessure)) minWounds = 0;
-  // Robuste (LDB 10) : « Vous réduisez tous les Dégâts subis de 1 par niveau […] toujours un minimum de 1 Blessure ».
-  totalDamage -= talentDamageReduction(target, cat);
+  totalDamage -= reductionDesDegats(target, cat);
   // `AA 10 l.98` — le BE d'une Structure se compte une fois de plus par catégorie de Taille au-dessus de
   // l'attaquant (Atout Siège exempté) ; hors Structure le multiplicateur vaut 1.
   const tb = bonus(effectiveChar(target, 'endurance', cat)) * structureEnduranceMult(weapon, target, attackerSize, cat);

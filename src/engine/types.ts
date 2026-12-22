@@ -1887,9 +1887,11 @@ export interface Combatant {
   /** Objets (clé de Dose, `cleDeDose`) à Dose de période `rencontre` déjà pris (`prendreLaDose`), vidé à l'entrée en combat
    *  comme `soinRencontreUtilise`. LDB 72 l.24, l.30 */
   dosesDeRencontre?: string[];
-  /** États (id) dont le premier gain de la rencontre a déjà compté un pion de moins (`premierGainReduit`), vidé à l'entrée
-   *  en combat comme `dosesDeRencontre`. CRB 021 l.624 */
-  premiersGainsDeRencontre?: string[];
+  /** Ce dont le premier de la rencontre a déjà été évité (`eviterLePremier`), vidé à l'entrée en combat comme
+   *  `dosesDeRencontre`. CRB 021 l.624 */
+  premiersDeRencontre?: string[];
+  /** Ce dont le premier du jour a déjà été évité (`eviterLePremier`), vidé au changement de jour. ADE II 04 l.485, l.503 */
+  premiersDuJour?: string[];
   /** Par objet (clé de Dose, `cleDeDose`) à Dose datée, la marque de la période où sa dernière dose fut prise : jour de jeu,
    *  ou compte des Blessures Critiques subies (`prendreLaDose`). LDB 72 l.22, l.28 */
   marquesDeDose?: Record<string, number>;
@@ -2100,8 +2102,9 @@ export function isNightTestKind(k: string): k is NightTestKind {
 export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
 
 /** CONTEXTE de Test que vise une source d'inversion (LDB 12 l.42) : `psych` ADE II 09 l.33, LDB 21 l.9 ;
- *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; amateurs ACE 12 l.60-62. */
-export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | Amateur;
+ *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; amateurs ACE 12 l.60-62 ; `dissipation` ADE II 04 l.479 ;
+ *  `poison` ADE II 04 l.483. */
+export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'dissipation' | 'poison' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

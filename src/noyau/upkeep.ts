@@ -257,12 +257,23 @@ function dissipationsEnAttente(get: Get): LigneDEntretien[] {
  *  mer, chantier naval) dissipe ce qui est échu, y compris ceux qui n'appellent PAS `runDailyUpkeep` (le voyage terrestre et la journée de
  *  mer diffèrent l'entretien à la cascade de nuit). Les lignes attendent le prochain bilan. */
 export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): void {
+  rouvrirLesPremiersDuJour(get, set, minutes);
   dissipationsEnAttente(get).push(
     ...purgeClockEffects(get, set),
     ...lignesDEntretien(jeterLesVivresPourris(get, set)),
     ...lignesDEntretien(engagerLesRecueillisEchus(get, set)),
     ...lignesDEntretien(avancerLEquipage(get, set, minutes)),
   );
+}
+
+/** Au changement de jour, le premier État ou la première Blessure Critique du jour s'évite de nouveau (`eviterLePremier`).
+ *  ADE II 04 l.485, l.503 */
+function rouvrirLesPremiersDuJour(get: Get, set: Set, minutes: number): void {
+  const { gameTime: now } = get();
+  const porteurs = herosPlaces(get()).filter((h) => h.premiersDuJour);
+  if (dayIndex(now) === dayIndex(now - minutes) || !porteurs.length) return;
+  for (const h of porteurs) delete h.premiersDuJour;
+  set(touchActors(get()));
 }
 
 /** MDG 15 l.204 */

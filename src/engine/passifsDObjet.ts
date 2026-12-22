@@ -24,7 +24,7 @@ export const objetAgissant = (c: PorteurDObjets, it: Pick<ItemInstance, 'uid' | 
 /** Les ops passives d'une source d'un objet : `objet` est l'objet donneur, `src` sa fiche ou sa Qualité. */
 export interface PassifsDObjet {
   objet: ItemInstance;
-  src: EffectSource;
+  src: EffectSource & { kind: 'objet' | 'qualite' };
   ops: readonly OpPassive[];
 }
 

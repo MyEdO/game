@@ -12,6 +12,8 @@ import { isOptionalNote, type TraitList, type TraitsDesignes, type OptionalEntry
 import { ARG_JOKER, type TraitPose } from '../../data/schemas/grammaire/reference';
 import { actorHasSkill } from '../skills';
 import { formaterIndiceRelatif, formaterParLocalisation } from '../classementDeTrait';
+import type { DiceSpec } from '../dice';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
@@ -210,19 +212,38 @@ export function markMutationsAtSpawn(traits: TraitList | undefined, cat: Catalog
 }
 
 // ── Mathématique de combat ────────────────────────────────────────────────────────────────────────
-/** CE QUI OFFRE une sauvegarde « 1d10 ≥ Indice » — un TRAIT du porteur (Démoniaque `LDB 85 l.98`,
- *  Protection `LDB 85 l.278`, celui qu'un Dôme octroie `LDB 47 l.410`) ou une QUALITÉ de l'objet
- *  (Solide `LDB 60 l.30`, contre la cassure instantanée). Id STABLE + son dataset : la LOGIQUE ne
- *  connaît que ces deux-là, la graphie se rend ici. JSON-sérialisable (il voyage sur l'étape). */
+/** CE QUI OFFRE une sauvegarde — un TRAIT du porteur (Démoniaque `LDB 85 l.98`,
+ *  Protection `LDB 85 l.278`, celui qu'un Dôme octroie `LDB 47 l.410`), une QUALITÉ de l'objet
+ *  (Solide `LDB 60 l.30`, contre la cassure instantanée) ou un OBJET porté (ADE II 04 l.479). Id STABLE + son dataset : la
+ *  LOGIQUE ne connaît que ceux-là, la graphie se rend ici. JSON-sérialisable (il voyage sur l'étape). */
 export interface SourceDeSauvegarde {
-  kind: 'trait' | 'qualite';
+  kind: 'trait' | 'qualite' | 'objet';
   id: string;
 }
 
-/** LDB 47 l.410 ; LDB 60 l.30-32 */
-export function formatWardSave(source: SourceDeSauvegarde, indice: number | string, cat: Catalogue = catalogueDuProcessus()): string {
-  const label = source.kind === 'trait' ? traitLabelById(source.id, cat) : (entreeDe('qualities', source.id, cat)?.label ?? source.id);
-  return `${label} (${indice}+)`;
+/** La lecture d'un dé de sauvegarde : 1d10 qui atteint `indice`, ou, à `chance`, 1d100 qui ne le dépasse pas.
+ *  LDB 85 l.98 ; ADE II 04 l.479 */
+export interface LectureDeSauvegarde {
+  indice: number;
+  chance?: true;
+}
+
+/** Le dé que jette la sauvegarde. */
+export const deDeSauvegarde = ({ chance }: Pick<LectureDeSauvegarde, 'chance'>): DiceSpec => ({ n: 1, sides: chance ? 100 : 10 });
+
+/** Le total `total` sauve-t-il ? */
+export const seuilAtteint = ({ indice, chance }: LectureDeSauvegarde, total: number): boolean => (chance ? total <= indice : total >= indice);
+
+/** Le signe qui range le total devant le seuil. */
+export const signeDuSeuil = (s: LectureDeSauvegarde, total: number): string => (s.chance ? (seuilAtteint(s, total) ? '≤' : '>') : seuilAtteint(s, total) ? '≥' : '<');
+
+/** LDB 47 l.410 ; LDB 60 l.30-32 ; ADE II 04 l.479 */
+export function formatWardSave(
+  { source, indice, chance }: { source: SourceDeSauvegarde; indice: number | string; chance?: true }, cat: Catalogue = catalogueDuProcessus(),
+): string {
+  const label = source.kind === 'trait' ? traitLabelById(source.id, cat)
+    : dataLabel(entreeDe(source.kind === 'objet' ? 'trappings' : 'qualities', source.id, cat)?.label ?? source.id);
+  return `${label} (${chance ? `${indice} %` : `${indice}+`})`;
 }
 
 /** Les seuils des sauvegardes « 1d10 ≥ Indice → coup ignoré » de `traits` contre un coup, magique ou non.

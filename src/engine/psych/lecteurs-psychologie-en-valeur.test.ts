@@ -49,8 +49,8 @@ it('lit le Trait posé, son argument et chaque source de sauvegarde dans le cata
     expect(optionalLabels([trait, { note: 'all-traits', label: 'Option de copie' }], cat))
       .toEqual([`Trait ${lettre} (Groupe ${lettre})`, 'Option de copie']);
     expect(traitLabelById(TRAIT, cat)).toBe(`Trait ${lettre}`);
-    expect(formatWardSave({ kind: 'trait', id: SAUVEGARDE }, 7, cat)).toBe(`Protection ${lettre} (7+)`);
-    expect(formatWardSave({ kind: 'qualite', id: SAUVEGARDE }, 7, cat)).toBe(`Qualité ${lettre} (7+)`);
+    expect(formatWardSave({ source: { kind: 'trait', id: SAUVEGARDE }, indice: 7 }, cat)).toBe(`Protection ${lettre} (7+)`);
+    expect(formatWardSave({ source: { kind: 'qualite', id: SAUVEGARDE }, indice: 7 }, cat)).toBe(`Qualité ${lettre} (7+)`);
   }
 });
 

@@ -54,9 +54,10 @@ export function shiftAvailability(
   return AVAILABILITIES[Math.max(0, Math.min(AVAILABILITIES.length - 1, idx))];
 }
 
-/** Le genre d'artefact (`artefacts.json`) dont relève l'objet `t` quand on l'enchante ; `undefined` : aucun de l'armement.
- *  ADE II 04 l.25-36 */
-export function genreDArtefactDe(t: Pick<TrappingData, 'categorie' | 'shield'>): Id<'artefact'> | undefined {
+/** Le genre d'artefact (`artefacts.json`) dont relève l'objet `t` : le sien, ou celui qu'il devient quand on l'enchante ;
+ *  `undefined` : aucun. ADE II 04 l.25-36 */
+export function genreDArtefactDe(t: Pick<TrappingData, 'categorie' | 'shield' | 'artefact'>): Id<'artefact'> | undefined {
+  if (t.artefact) return t.artefact.id;
   if (t.shield) return 'bouclier';
   switch (t.categorie) {
     case 'melee':

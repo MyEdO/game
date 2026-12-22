@@ -27251,5 +27251,519 @@
         }
       ]
     }
+  },
+  {
+    "id": "pierre-d-obsidienne",
+    "type": "trappings",
+    "label": "Pierre d’obsidienne",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "echecDuSortHostile",
+        "chance": 30
+      },
+      {
+        "op": "testMod",
+        "amount": 3,
+        "unite": "dr",
+        "contexte": "dissipation"
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.479) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.479"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-talismans",
+          "secOcc": 1,
+          "row": "01–30",
+          "col": "Capacité",
+          "sum": "697f213388f2e91e"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pierre-de-l-aube",
+    "type": "trappings",
+    "label": "Pierre de l’aube",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "briseALaPlaceDeLArmure"
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.480) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9). Portée, elle protège la première pièce d’armure du porteur que l’on endommagerait.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.480"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-talismans",
+          "secOcc": 1,
+          "row": "31–45",
+          "col": "Capacité",
+          "sum": "c4168d06fe7a847f"
+        }
+      ]
+    }
+  },
+  {
+    "id": "amulette-d-opale",
+    "type": "trappings",
+    "label": "Amulette d’opale",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "mitigateIncoming",
+        "mode": "blessures",
+        "dice": {
+          "n": 1,
+          "sides": 10
+        }
+      }
+    ],
+    "recharge": {
+      "heures": 24
+    },
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.481) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.481"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-talismans",
+          "secOcc": 1,
+          "row": "46–58",
+          "col": "Capacité",
+          "sum": "3fa05584d8966707"
+        }
+      ]
+    }
+  },
+  {
+    "id": "graine-de-renaissance",
+    "type": "trappings",
+    "label": "Graine de renaissance",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "regeneration"
+        }
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.482) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.482"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-talismans",
+          "secOcc": 1,
+          "row": "59–65",
+          "col": "Capacité",
+          "sum": "b3924e97d9956dfc"
+        }
+      ]
+    }
+  },
+  {
+    "id": "amulette-de-cuivre-trois-fois-beni",
+    "type": "trappings",
+    "label": "Amulette de cuivre trois-fois-béni",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "mitigateIncoming",
+        "mode": "degats",
+        "amount": 1
+      },
+      {
+        "op": "testMod",
+        "amount": 30,
+        "skills": [
+          {
+            "id": "resistance"
+          }
+        ],
+        "contexte": "poison"
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.483) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.483"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-talismans",
+          "secOcc": 1,
+          "row": "66–73",
+          "col": "Capacité",
+          "sum": "917f74309ebe1ce5"
+        }
+      ]
+    }
+  },
+  {
+    "id": "amulette-d-argent-vertueux",
+    "type": "trappings",
+    "label": "Amulette d’argent vertueux",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "immunitePsy",
+        "psych": [
+          "peur"
+        ]
+      },
+      {
+        "op": "testMod",
+        "amount": 2,
+        "unite": "dr",
+        "contexte": "psych",
+        "psych": [
+          "terreur"
+        ]
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.484) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.484"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-talismans",
+          "secOcc": 1,
+          "row": "74–82",
+          "col": "Capacité",
+          "sum": "a16721a20f4884c3"
+        }
+      ]
+    }
+  },
+  {
+    "id": "charme-du-voyageur",
+    "type": "trappings",
+    "label": "Charme du voyageur",
+    "accord": "masculin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "premierEvite",
+        "quoi": "etat",
+        "etat": {
+          "id": "extenue"
+        },
+        "periode": "jour"
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.485) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.485"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-talismans",
+          "secOcc": 1,
+          "row": "83–00",
+          "col": "Capacité",
+          "sum": "45a0548e63f12cc5"
+        }
+      ]
+    }
+  },
+  {
+    "id": "anneau-de-coups",
+    "type": "trappings",
+    "label": "Anneau de coups",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "anneau"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "roundDeCombat"
+      },
+      "alors": {
+        "kind": "choix",
+        "invite": "Conférer Coup puissant jusqu’à la fin du Tour ?",
+        "oui": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "grantTalent",
+                "talent": {
+                  "id": "coup-puissant"
+                },
+                "jusquALaFinDuTourDuPorteur": true
+              }
+            ]
+          }
+        },
+        "non": {
+          "kind": "choix",
+          "invite": "Conférer Frappe assommante jusqu’à la fin du Tour ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "frappe-assommante"
+                  },
+                  "jusquALaFinDuTourDuPorteur": true
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "frappe-blessante"
+                  },
+                  "jusquALaFinDuTourDuPorteur": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "recharge": {
+      "heures": 24
+    },
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.466) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27). Un seul des trois pouvoirs sert par période de 24 heures.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.466"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-anneaux",
+          "secOcc": 1,
+          "row": "38–64",
+          "col": "Capacité",
+          "sum": "e3cde414ed7578eb"
+        }
+      ]
+    }
   }
 ]

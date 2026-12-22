@@ -41,7 +41,7 @@ import type { PairedSense } from '../engine/ops';
 import type {
   CascadeStep, CascadeStepMeta, BatchParticipant, CascadeAggregate, CascadeSecondRead, PendingCascade, CascadeTableDecl, CascadeTableResult, RevealEntry,
   PendingDeviation, PendingBladeTrap, PendingCritSeverity, PendingMiscastStep, PendingMutationStep,
-  SeuilVerdict, SeuilDeSauvegarde, PendingWardSave, PendingCasseDArme, PendingDeuxJets, CascadeDeResult, OpposedFreeze, CandidatDuTest, JetDuGroupe, LigneDuCran,
+  SeuilVerdict, SeuilDeSauvegarde, PendingWardSave, PendingAbsorption, PendingCasseDArme, PendingDeuxJets, CascadeDeResult, OpposedFreeze, CandidatDuTest, JetDuGroupe, LigneDuCran,
 } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
@@ -414,7 +414,7 @@ export interface BandSpec {
    *  résolue. */
   psychologieDeCombat?: CascadeStep['psychologieDeCombat'];
   psychologieDeRencontre?: CascadeStep['psychologieDeRencontre'];
-  /** Contexte du Test des rangées (`CascadeStepCore.contexte`). */
+  /** Contexte du Test des rangées (`CascadeStepCore.contexte`), porté par chacune qui n'en dit pas un autre. */
   contexte?: ContexteDeTest;
   /** Le DR exigé du Test des rangées (`CascadeStepCore.requireSL`). */
   requireSL?: number;
@@ -448,7 +448,7 @@ export function bandStep(spec: BandSpec, rows: readonly BatchParticipant[]): Bui
     ...(spec.icon ? { icon: spec.icon } : {}),
     ...(porteurs.size > 1 ? { groupOwner: true } : { actorId: rows[0].id }),
     aggregate: spec.aggregate ?? 'none',
-    participants: rows.map(temoinSiSansJet),
+    participants: rows.map((r) => temoinSiSansJet(spec.contexte && !r.contexte ? { ...r, contexte: spec.contexte } : r)),
     ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.menace ? { menace: spec.menace } : {}),
     ...(spec.psychologieDeCombat ? { psychologieDeCombat: spec.psychologieDeCombat } : {}),
@@ -1862,6 +1862,8 @@ export interface DieStepSpec {
   /** CHARGE de l'étape de sauvegarde (#1508) : les seuils restants + la suite du coup suspendu, que
    *  l'applier ré-entre (patron de la charge `maladresse` d'une étape hôte — la donnée vit SUR l'étape). */
   wardSave?: PendingWardSave;
+  /** CHARGE de l'étape d'absorption : l'objet qui retranche le dé, et la suite du coup suspendu. ADE II 04 l.481 */
+  absorption?: PendingAbsorption;
   /** CHARGE d'une étape de la grappe de dés d'une CASSE D'ARME (#1508 T3b-4) : les dés déjà tombés +
    *  le point d'application qui les consommera (`applyOups`/`applyBladeTrap`). */
   casse?: PendingCasseDArme;
@@ -1899,6 +1901,7 @@ export function dieStep(spec: DieStepSpec): BuiltCascadeStep | undefined {
       ...(spec.seuil ? { seuil: spec.seuil } : {}),
     },
     ...(spec.wardSave ? { wardSave: spec.wardSave } : {}),
+    ...(spec.absorption ? { absorption: spec.absorption } : {}),
     ...(spec.casse ? { casse: spec.casse } : {}),
     ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
