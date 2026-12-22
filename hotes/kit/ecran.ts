@@ -52,7 +52,7 @@ export const CADRES = {
   etapes: [26, 12, 1228, 74], choix: [26, 96, 484, 532], detail: [527, 96, 370, 532], 'registre-des-etapes': [914, 96, 340, 472],
   'groupe-en-bande': [26, 640, 871, 68], 'pas-du-parcours': [914, 580, 272, 128],
   /* la gestion et l'ouverture */
-  fermer: [1214, 18, 44, 44], 'colonne-gestion': [24, 136, 372, 560], registre: [420, 60, 674, 636], signets: [1096, 66, 176, 626],
+  fermer: [1214, 18, 44, 44], 'colonne-gestion': [24, 136, 372, 560], registre: [420, 60, 674, 636], 'avis-du-registre': [420, 12, 674, 42], signets: [1096, 66, 176, 626],
   affaire: [420, 76, 836, 620], emplacements: [24, 196, 1232, 286], avis: [28, 520, 371, 28],
   'feuillets-de-seance': [24, 136, 1232, 348], 'groupe-de-seance': [24, 604, 1072, 92], campagnes: [956, 76, 300, 468],
   tablee: [412, 136, 428, 560], 'volet-droit': [856, 76, 400, 620],
