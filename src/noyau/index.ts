@@ -152,6 +152,7 @@ export {
 export { actesDuSoinPayant, previsualiserLeTest, voiesDuTestDeScene } from './combatEffects';
 export { TIME_COST } from '../engine/timeCost';
 export { encumbrancePenalties } from '../engine/encumbrance';
+export { vivresAssuresParmi } from '../engine/provisions';
 export { penalitesEnVigueur } from '../engine/wearPenalty';
 export { consommableDe, isConsumable } from '../engine/consumables';
 export { effectiveWeaponDamage } from '../engine/weaponDamage';
@@ -751,6 +752,7 @@ export { echoppesDuLieu, objectifsDeLOffre } from './lieuFlow';
 export { refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
 export { refusDuMarche } from './landMarketFlow';
+export { compagnieTenante, employeurDuGroupe, herosDuGroupeEmployes } from './compagnies';
 export { poursuitesEnVue, siteEnVue, siteDuLieuEnVue, type SiteEnVue } from './sites';
 export { voyageEnVue, type VoyageEnVue } from './voyageEnVue';
 export { CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet } from './voyageCadence';

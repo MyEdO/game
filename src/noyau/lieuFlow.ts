@@ -28,6 +28,7 @@ import type { IdDeCompagnie } from './designations';
 import type { RaisonDuRefus } from '../engine/journal';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
+import { quitterLaCompagnie, rejoindreLaCompagnie } from './compagnieRejointe';
 import {
   lieuDuGroupe,
   refusDuNoeud,
@@ -546,7 +547,8 @@ export const TABLES = {
 } satisfies FragmentDeTables;
 
 /** Entre au point d'intérêt du lieu : l'écran se ferme sur la scène où il mène ; ou joue une autre compagnie
- *  (`jouerLaCompagnie`), l'écran ouvert sur son lieu. */
+ *  (`jouerLaCompagnie`), l'écran ouvert sur son lieu ; ou part avec une compagnie du lieu, et la quitte
+ *  (`compagnieRejointe.ts`). */
 export function choixDuLieu(get: Get, set: Set) {
   return {
     ecranDuLieu: {
@@ -556,6 +558,8 @@ export function choixDuLieu(get: Get, set: Set) {
         get().quitterLaScene(p.sceneId.id);
       },
       jouer: (compagnie) => jouerLaCompagnie(get, set, compagnie),
+      rejoindre: (compagnie) => rejoindreLaCompagnie(get, set, compagnie),
+      quitter: (compagnie) => quitterLaCompagnie(get, set, compagnie),
     },
   } satisfies Partial<CorpsDesChoix>;
 }

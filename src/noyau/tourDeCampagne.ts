@@ -47,6 +47,7 @@ import {
   avecLaReserve,
   compagnieParId,
   compagniesQuiTiennent,
+  detachesDeLaCompagnie,
   estUnePlaceDeLaCompagnie,
   tenantDeLaCompagnie,
   compagnieTenante,
@@ -60,7 +61,7 @@ import {
   type EtatDesCompagnies,
   membresARefaire,
 } from './compagnies';
-import { detachesDeLaCompagnie, estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, siegesDeLaRencontre, tenuParUnHumain, worldSeat } from './sieges';
+import { estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, siegesDeLaRencontre, tenuParUnHumain, worldSeat } from './sieges';
 import {
   arcsDesRoutes,
   cadreDe,

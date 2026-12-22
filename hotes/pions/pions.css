@@ -252,9 +252,10 @@
 .fenetre-du-tour .duel #suites .plaque.armee { min-width:118px; }
 @media (min-width:1120px) {
   /* hors du rôle `fenetre` (`fenetreAuRole`), où elle garde la hauteur de son rôle */
-  .fenetre-du-tour:not(.fenetre-au-role, .fenetre-au-role *) #jet:has(> .simple) { height:180px!important; margin-top:32px; }
+  .fenetre-du-tour:not(.fenetre-au-role, .fenetre-au-role *) #jet:has(> .simple) { height:auto!important; margin-top:32px; }
+  .fenetre-du-tour:not(.fenetre-au-role, .fenetre-au-role *) #jet > .simple { min-height:162px; }
   .fenetre-du-tour #jet > .simple {
-    display:grid; grid-template-columns:30fr 26fr 44fr; grid-template-rows:minmax(0,1fr) 42px;
+    display:grid; grid-template-columns:30fr 26fr 44fr; grid-template-rows:minmax(max-content,1fr) 42px;
     padding:17px 18px 10px; gap:6px 12px;
   }
   .fenetre-du-tour #jet > .simple > :is(.place,#suites) { position:static!important; width:auto!important; height:auto!important; min-width:0; }

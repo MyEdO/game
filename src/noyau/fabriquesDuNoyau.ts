@@ -150,7 +150,7 @@ type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'aider' | 'annuler
   | 'incanter' | 'installer' | 'intimider' | 'jouer' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'manoeuvrer' | 'marchander' | 'marquer'
   | 'mener' | 'mettre' | 'monter' | 'ordonner' | 'ouvrir' | 'partir' | 'pivoter' | 'poser' | 'pousser'
   | 'prendre' | 'quitter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
-  | 'relever' | 'remettre' | 'remiser' | 'remplacer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
+  | 'rejoindre' | 'relever' | 'remettre' | 'remiser' | 'remplacer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
   | 'resoudre' | 'restaurer' | 'retirer' | 'rompre' | 'servir' | 'solder' | 'suivre' | 'supprimer' | 'tenter' | 'terminer'
   | 'transmettre' | 'utiliser';
 /** Les actions des verbes de fenêtre, `fenetre<Action>` (`VerbeDeChoix`, `fenetreValider`, `fenetreFermer`). */

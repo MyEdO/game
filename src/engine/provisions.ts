@@ -256,6 +256,19 @@ export function rationsDuSac(c: Combatant, cat: Catalogue = catalogueDuProcessus
   };
 }
 
+/** Les vivres sont-ils assurés à tous ceux de `membres` par l'un d'eux, vivant (`vivresAssures`) ? Lustria 88 l.68 */
+export const vivresAssuresParmi = (membres: readonly Combatant[]): boolean => membres.some((h) => !h.dead && hasActiveFlag(h, 'vivresAssures'));
+
+/** Les jours que le sac de `c` nourrit (`dailyFoodUpkeep`), sa journée déjà couverte comprise ; `Infinity` : il ne connaît
+ *  pas la faim. LDB 10 l.139 ; LDB 48 l.762 ; ADE II 02 l.751 */
+export function joursDeVivres(c: Combatant, cat: Catalogue): number {
+  if (hasActiveFlag(c, 'noHunger')) return Infinity;
+  return Math.floor(rationCount(c) / traitConsumptionFactor(c, cat)) * (subsisteAvecPeu(c, cat) ? 2 : 1) + (c.hunger?.coveredDay ? 1 : 0);
+}
+
+/** LDB 10 l.139 */
+const subsisteAvecPeu = (c: Combatant, cat: Catalogue): boolean => passiveMods(c, cat).some((m) => m.op.op === 'subsisterAvecPeu');
+
 /** LDB 10 l.139 ; LDB 18 l.338, l.342 ; LDB 48 l.762 ; ADE II 02 l.751 */
 export function dailyFoodUpkeep(
   c: Combatant,
@@ -275,7 +288,7 @@ export function dailyFoodUpkeep(
     noterLeRepas(c, undefined, cat);
     return res;
   }
-  const avecPeu = passiveMods(c, cat).some((m) => m.op.op === 'subsisterAvecPeu'); // LDB 10 l.139
+  const avecPeu = subsisteAvecPeu(c, cat);
   const h: HungerState = c.hunger ?? { days: 0, tests: 0, failures: 0 };
 
   // LDB 10 l.139 ; ADE II 02 l.751

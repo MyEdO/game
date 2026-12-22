@@ -38,7 +38,7 @@ import type { GesteFermable } from './actionsDuNoyau';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { recapDe } from './recapLine';
 import { refuserGeste } from './refusVisible';
-import { composeRollLabel, monoStep, openSequence, tableStep } from './rollSeam';
+import { composeRollLabel, libelleDuTeste, monoStep, openSequence, tableStep } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 /** Le site où se tient le groupe : sa rangée de la table des sites, la piste d'une autre expédition déclarée à l'entrée
@@ -311,7 +311,7 @@ function tenterLaFouille(get: Get, set: Set, hero: Combatant, def: ActivityDef, 
   }
   const etape = monoStep({
     id: `${ETAPE_DE_FOUILLE}-${hero.id}-${def.id}`, kind: ETAPE_DE_FOUILLE, actor: hero,
-    label: composeRollLabel(hero, def.label, spec.test), difficulty: spec.difficulty, rollLabel: def.label,
+    label: composeRollLabel(hero, def.label, spec.test), difficulty: spec.difficulty, rollLabel: libelleDuTeste(spec.test, get().catalogue),
     stake: activityStakeRef(def.id),
     ligne: { test: spec.test, surLaCible: spec.mods },
     meta: { activityId: def.id, differeLaSuite: true, ...(visite ? { visite: { closes: visite.closes, vague: visite.vague, voieLibre: visite.voieLibre, jour: visite.jour } } : {}) },

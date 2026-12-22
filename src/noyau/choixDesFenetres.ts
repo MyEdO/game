@@ -211,6 +211,10 @@ export interface ChoixDesFenetres {
     entrer: IdDePointDInteret;
     /** La compagnie à jouer : elle devient la compagnie du groupe (`jouerLaCompagnie`). */
     jouer: IdDeCompagnie;
+    /** La compagnie avec laquelle le groupe part (`rejoindreLaCompagnie`). */
+    rejoindre: IdDeCompagnie;
+    /** La compagnie que le groupe quitte (`quitterLaCompagnie`). */
+    quitter: IdDeCompagnie;
   };
   creation: {
     /** Un geste offert du brouillon en cours (`gestesOfferts`). #6048 */
@@ -323,7 +327,7 @@ export const CHOIX_DES_FENETRES = {
   // La bourse, la cale et les porteurs du groupe sont au siège du monde.
   port: marche,
   marcheDeTerre: marche,
-  ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde },
+  ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde, rejoindre: reprenableParLeMonde, quitter: reprenableParLeMonde },
   creation: { jouer: reprenable, renommer: reprenable },
   finDeSeance: { ambitionCourte: reprenableParLeMonde, ambitionLongue: reprenableParLeMonde, ambitionPersonnelleCourte: duHerosParLeMonde, ambitionPersonnelleProgres: duHerosParLeMonde, ambitionPersonnelleLongue: duHerosParLeMonde, motivation: duHerosParLeMonde },
 } as const satisfies { [F in FenetreAChoix]: { [A in AxeDe<F>]: DeclarationDuChoix } };

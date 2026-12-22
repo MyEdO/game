@@ -8,7 +8,7 @@
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { nomDuMembre, nomEnVue } from './visionDuGroupe';
-import { effectifDeLaCompagnie, membreParId } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, membreParId } from './compagnies';
 import { fateSaveOptions } from '../engine/fortune';
 import { refusDuPatient } from './acteDeSoin';
 import { refusDit, humanizeRefus, libelleDeLaFermeture } from './codex/refus';
@@ -79,6 +79,7 @@ import { creaturesDeLaRecolte, refusDeDepecer } from './combatEffects';
 import { FORMULES_DES_MARCHES, devisDeLAchat, type FenetreDuMarche } from './cargaison';
 import { bulkCarriers } from './carriers';
 import { carrierFreeEnc, findCargoById } from '../engine/cargo';
+import { gestesAupresDesCompagnies, type GesteAupresDUneCompagnie } from './compagnieRejointe';
 import { entreesDuLieu, refusDEntrerAuPoint, refusDeJouerLaCompagnie } from './lieuFlow';
 import { valeurDeLaReserve } from '../engine/talentEffects';
 import { gestesOfferts } from './creation/vueDeLaCreation';
@@ -382,6 +383,9 @@ const qualitesDeLOuvrage = (axe: 'ajouterLaQualite' | 'retirerLaQualite', retenu
     const { atouts, defauts } = qualitesDArtisanat(cat);
     return lu ? [...atouts, ...defauts].filter((q) => retenue(lu.c, q)).map((id) => qualite(id, cat)) : [];
   });
+/** Les compagnies du lieu où le groupe joue `axe`, partir avec elle ou la quitter (`gestesAupresDesCompagnies`). MyEdO/game#7024 */
+const aupresDUneCompagnie = (axe: GesteAupresDUneCompagnie['axe']) => reglage('ecranDuLieu', axe, (s, _pid, cat) =>
+  gestesAupresDesCompagnies(s).flatMap((g) => (g.axe === axe ? [ouverte(g.compagnie, compagnieParId(s, g.compagnie)?.label ?? g.compagnie, refusDit(g.refus, cat))] : [])));
 const visee = (c: CompositionDActivite, q: string): boolean => c.atouts.includes(q) || c.defauts.includes(q);
 /** Les choix du marché de cargaison `fenetre` ouvert : chaque offre, et sur l'achat en composition (`cargaison.ts`) chaque
  *  porteur du groupe fermé par la raison du marché, l'Enc borné par le devis, la conclusion fermée par sa raison ; chaque
@@ -682,6 +686,8 @@ export const OUVERTS_DU_CHOIX = {
   ecranDuLieu: {
     entrer: reglage('ecranDuLieu', 'entrer', (s) => entreesDuLieu(s).map((p) => ouverte(p.id, p.label, refusDEntrerAuPoint(s, p)))),
     jouer: reglage('ecranDuLieu', 'jouer', (s) => s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe).map((c) => ouverte(c.id, c.label, refusDeJouerLaCompagnie(s, c.id)))),
+    rejoindre: aupresDUneCompagnie('rejoindre'),
+    quitter: aupresDUneCompagnie('quitter'),
   },
   // Les gestes offerts du brouillon en cours, chacun fermé par sa raison (#6048).
   creation: {

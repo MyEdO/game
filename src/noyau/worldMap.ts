@@ -43,7 +43,7 @@ import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { noeudDe } from '../engine/factions';
-import { compagnieParId } from './compagnies';
+import { compagnieParId, employeurDuGroupe } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu, IdDEtablissement, IdDeRegion } from '../lib/idDeLieu';
 import { idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -501,9 +501,10 @@ export function cadreDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | {
   return chaines[0]?.find((v) => chaines.every((c) => c.includes(v)))?.id ?? null;
 }
 
-/** Le cadre où se tient le groupe de `s` sur la carte `carte` : celui de son lieu ou de sa route (`cadreDe`). PUR.
- *  MyEdO/game#4277 */
-export const cadreDuGroupe = (s: Parameters<typeof ouSeTient>[0], carte: WorldMap): IdDeRegion | null => cadreDe(carte, ouSeTient(s));
+/** Le cadre où se tient le groupe de `s` sur la carte `carte`, ou la compagnie qui l'emploie (`employeurDuGroupe`) : celui
+ *  de son lieu ou de sa route (`cadreDe`). PUR. MyEdO/game#4277 ; MyEdO/game#7024 */
+export const cadreDuGroupe = (s: Parameters<typeof ouSeTient>[0] & Parameters<typeof employeurDuGroupe>[0], carte: WorldMap): IdDeRegion | null =>
+  cadreDe(carte, ouSeTient(s, employeurDuGroupe(s)?.id));
 
 /** Ce que montre le cadre `cadre` (`null` : le monde ; sinon l'id d'une ville) de chaque lieu et de chaque ville de la
  *  carte `carte`, par leur id : le lieu lui-même quand sa ville est `cadre` (`cadreDe`), sinon le symbole de la ville de

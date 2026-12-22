@@ -4,6 +4,7 @@ import type { Bouton, Choix, Curseur, Element, Entite, Jauge, Jet, Ligne, Puce }
 import { aLaPlace, auxPlaces, CADRES, fenetreDuBas, place, PLACES, rondDeFin, type AuxPlaces } from './ecran';
 import {
   campDuJet,
+  seuilDuJet,
   bouton,
   designe,
   dessinerLesElements,
@@ -385,7 +386,7 @@ const testeur = (j: Jet, d: DessinsDeLHote, cote: CoteDuCamp = ''): string => {
   const impose = j.page?.elements.find((e) => e.type === 'curseur');
   return campDuTesteur({
     cote, portrait: j.combattant ? d.portrait(j.combattant, 'grand') : '', nom: esc(j.qui ?? ''),
-    ligne: [j.poste?.nom, j.libelle].flatMap((t) => (t ? [esc(t)] : [])).join(separateur()), seuil: esc(j.cible ?? ''),
+    ligne: [j.poste?.nom, j.libelle].flatMap((t) => (t ? [esc(t)] : [])).join(separateur()), seuil: seuilDuJet(j),
     des: cote ? des.reverse() : des, reglages: impose?.type === 'curseur' ? reglagesDuD100(impose, d) : undefined, total: j.verdict === null ? null : esc(j.resultat ?? ''),
     sens: sensDuJet(j), mot: esc(j.verdict ?? ''), dr: esc(j.dr ?? ''), attrs: designe('jet', j.id, null, j.detail),
   });

@@ -405,17 +405,17 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
     try {
       const { numero } = etat().tourDeCampagne!;
       if (!etat().lieuOuvert) etat().ouvrirLeLieu();
-      expect(joueur.rencontre(null), 'aucune avant le tour').toBeNull();
+      expect(joueur.affaire(null), 'aucune avant le tour').toBeNull();
       joueur.tourSuivant(null);
-      const r = joueur.rencontre(null);
-      if (!r || 'coup' in r) throw new Error('le groupe tenu par son siège se bat à l’écran');
+      const r = joueur.affaire(null);
+      if (!r || 'coup' in r || r.visite !== null) throw new Error('le groupe tenu par son siège se bat à l’écran');
       expect(etat().tourDeCampagne!.numero, 'le tour attend l’issue').toBe(numero);
       expect(() => joueur.tourSuivant(null)).toThrow(t('tour.refus.revele'));
       const { issue } = jouerLeCombat(r.derivee, r.recus);
       if (issue === 'impasse') throw new Error('le combat finit');
       expect(r.rendre(issue, null).resultats.map((x) => x.issue)).not.toContain('refusee');
       draineCascade(etat);
-      expect([joueur.rencontre(null), etat().tourDeCampagne!.numero]).toEqual([null, numero + 1]);
+      expect([joueur.affaire(null), etat().tourDeCampagne!.numero]).toEqual([null, numero + 1]);
     } finally {
       joueur.o.partie.fermer();
     }

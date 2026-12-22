@@ -4,6 +4,7 @@
  * perte du Momentum à la pose, le refus d'un État hors de l'édition et la cible sans défense.
  * CRB 042 l.7-137 ; CRB 036 l.159-170, l.183-187 ; CRB 086 l.234 ; LDB 16 l.13-137 ; LDB 62 l.250
  */
+import { dataLabel } from '../../data/schemas/dataLabel';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
 import { sourceDuCoeur } from '../../data/catalogueAvec.testkit';
@@ -39,8 +40,11 @@ import type { Combatant, Weapon } from '../../engine/types';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { TIME_COST } from '../../engine/timeCost';
 import { emptyScene } from '../monde/scene';
+import { jetsEnVue } from '../jetsEnVue';
 import { FLOWS } from '../rollFlowSpecs';
+import { monoStep, openSequence } from '../rollSeam';
 import type { FermetureDuJet } from '../../engine/journal';
+import { flowStakeRef } from '../../data';
 import { applyTriggeredEffects, faitsDeLArmeAdverse, fireConditionEffects, sourcesDEtats } from '../triggeredEffects';
 
 const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];
@@ -170,6 +174,18 @@ describe('testMod en DR : le pire entre Conditions, une portée d’exception (C
   it('exceptSkills épargne les Compétences nommées', () => {
     const c = porteur(CRB, [['brise', 1]]);
     expect([dr(c, { skill: 'calme' }), dr(c, { skill: 'athletisme' }), dr(c, { skill: 'discretion' })]).toEqual([-1, 0, 0]);
+  });
+  it('la ligne du jet nomme sa Difficulté et l’État en DR, comme la porte des jets les compte (CRB 024 l.58-63 ; MyEdO/game#7024)', () => {
+    const banc = ouvrirLeBanc({ catalogue: CRB });
+    const c = porteur(CRB, [['extenue', 2]]);
+    banc.setState({ party: [c] });
+    const etape = monoStep({
+      id: 'guet', kind: 'fouilleDuSite', actor: c, label: dataLabel('Guet'), rollLabel: dataLabel('Guet'), difficulty: 'complexe', stake: flowStakeRef('site-decouverte'),
+      ligne: { test: { skill: { id: 'perception' } } },
+    }, CRB);
+    openSequence(banc.getState, banc.setState, { title: dataLabel('Guet'), purpose: 'test', steps: [etape!] });
+    const ligne = () => { const l = jetsEnVue(banc.getState())[0].lignes[0]; return l.genre === 'test' ? { parts: l.modsDR?.map((m) => m.dr), dr: l.jet?.dr } : null; };
+    expect(ligne()).toEqual({ parts: [-1, -2], dr: undefined });
   });
   it('témoin 4e : la forme de base joue −10 par pion (LDB 16 l.90)', () => {
     expect(testStatePenalty(porteur(LDB, [['extenue', 2]]), 'perception', {}, LDB)).toBe(-20);

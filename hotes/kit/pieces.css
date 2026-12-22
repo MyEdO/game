@@ -19,6 +19,7 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .panneau-de-pieces .deux{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
 .panneau-de-pieces .trois{display:grid;grid-template-columns:repeat(3,1fr);column-gap:12px}
 .panneau-de-pieces .trois.auto{grid-template-columns:repeat(3,auto)}
+.panneau-de-pieces [data-place="choix/rangee-2"]:has(.trois.auto>:nth-child(4))~[data-place="choix/rangee-3"]{margin-top:28px}
 .panneau-de-pieces :is(.rub+.lignes,.rub+.deux,.rub+.trois){margin-top:3px}
 .panneau-de-pieces :is(.lignes+.rub,.deux+.rub,.trois+.rub,.tire+.rub){margin-top:10px}
 .panneau-de-pieces .tete-l>.plaque{flex:none}

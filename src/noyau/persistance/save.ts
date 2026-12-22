@@ -35,7 +35,7 @@ import {
   type EtatDuLieuDuGroupe,
   type Region,
 } from '../worldMap';
-import { allureRefusee } from '../tourDeCampagne';
+import { allureRefusee, type OrdreDeCampagne } from '../tourDeCampagne';
 import { z } from 'zod';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
@@ -515,15 +515,19 @@ function etatsDEtapeRefuses(data: DonneesDeSave): boolean {
   return Object.entries(data.tourDeCampagne?.trajets ?? {}).some(([compagnie, tr]) => tr !== undefined && etatDEtapeIncoherent(tr, effectif(compagnie)));
 }
 
+/** Un ordre du tour (`OrdreDeCampagne`) à la frontière de la save, un schéma par verbe. MyEdO/game#5753 */
+const ORDRES_DU_TOUR = {
+  tenir: z.strictObject({ verbe: z.literal('tenir') }),
+  travailler: z.strictObject({ verbe: z.literal('travailler') }),
+  deplacer: z.strictObject({ verbe: z.literal('deplacer'), route: z.string(), vers: refDeLieuEtatSchema, mode: z.string(), heuresParJour: z.int().positive().optional() }),
+} satisfies { [V in OrdreDeCampagne['verbe']]: z.ZodType<{ verbe: V }> };
+
 /** Le tour de campagne (`EtatDeJeu.tourDeCampagne`) à la frontière de la save. MyEdO/game#5753 */
 const tourDeCampagneSchema = z.strictObject({
   numero: z.int().positive(),
   debut: z.number(),
   graine: z.int().nonnegative(),
-  ordres: z.record(z.string(), z.union([
-    z.strictObject({ verbe: z.literal('tenir') }),
-    z.strictObject({ verbe: z.literal('deplacer'), route: z.string(), vers: refDeLieuEtatSchema, mode: z.string(), heuresParJour: z.int().positive().optional() }),
-  ])),
+  ordres: z.record(z.string(), z.discriminatedUnion('verbe', [ORDRES_DU_TOUR.tenir, ORDRES_DU_TOUR.travailler, ORDRES_DU_TOUR.deplacer])),
   trajets: z.record(z.string(), z.strictObject({
     route: z.string(), mode: z.string(), depuis: refDeLieuEtatSchema, vers: refDeLieuEtatSchema, depart: z.number(), heures: z.number().positive(), H: z.number().positive(), arrivee: z.number(),
     aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(), faitDuDepart: z.int().nonnegative(), ...champsDeLEtatDEtape,

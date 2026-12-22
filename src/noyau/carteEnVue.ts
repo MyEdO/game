@@ -65,9 +65,10 @@ export function modeEnVue(mode: TravelMode): ModeEnVue {
 
 /** Un mode de voyage d'un trajet : son id et son nom, le verbe qui part (`geste`, sans cadence : la traversée prend les ordres
  *  par défaut et se règle en route, `fixerLaCadence`), pourquoi il ne part pas maintenant (`refus`, `null` s'il part),
- *  les jours de route que son devis prévoit (`null` : aucun plan, en mer, ou un pas dans la ville au tour de campagne), et,
+ *  les jours de route que son devis prévoit (`null` : aucun plan, en mer, ou un pas dans la ville au tour de campagne),
+ *  les jours de vivres du voyageur le moins pourvu quand ils ne les couvrent pas (`vivres`, `null` : ils suffisent), et,
  *  au tour de campagne, le prix du passage pour tous les voyageurs (`prix`, `null` : aucun) et l'ordre déjà reçu (`donne`). */
-export interface ModeDuTrajet { mode: ModeEnVue; geste: GesteDuNoyau; refus: string | null; jours: number | null; prix: Money | null; donne: boolean }
+export interface ModeDuTrajet { mode: ModeEnVue; geste: GesteDuNoyau; refus: string | null; jours: number | null; vivres: number | null; prix: Money | null; donne: boolean }
 
 /** Un trajet depuis le lieu du groupe : sa route, sa destination (`destination`, son id ; `vers`, son nom), sa
  *  longueur (`distanceDeRoute`), et chacun de ses modes. */
@@ -250,12 +251,14 @@ export function trajetsDepuis(s: Jeu, map: WorldMap, ici: MapPlace): TrajetEnVue
     distance: distanceDeRoute(route.km, route.sea),
     modes: modesDuTrajet(route.modes, groupeMonte).map((mode) => {
       const ordre = s.tourDeCampagne && gesteDeMarcher(s, s.compagnieDuGroupe, route, ici.id, mode);
-      const { plan, passage } = devisDeTrajet(s, ordre ? { compagnie: s.compagnieDuGroupe } : 'groupe', route, ici.id, mode);
+      const { plan, passage, vivres } = devisDeTrajet(s, ordre ? { compagnie: s.compagnieDuGroupe } : 'groupe', route, ici.id, mode);
+      const jours = ordre?.surLeChamp ? null : plan?.days ?? null;
       return {
         mode: modeEnVue(mode),
         geste: ordre ? ordre.geste : { verbe: 'partirEnVoyage', args: [route.id, mode] },
         refus: ordre ? ordre.refus : refusDeDepart(s, route.id, mode),
-        jours: ordre?.surLeChamp ? null : plan?.days ?? null,
+        jours,
+        vivres: jours !== null && vivres !== null && vivres < jours ? vivres : null,
         prix: (ordre && passage?.cost) || null,
         donne: ordre?.donne ?? false,
       };

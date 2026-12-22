@@ -70,6 +70,7 @@ import {
   type ForcedPaceAnimal, type ForcedPaceAnimalOutcome,
 } from '../engine/vehicle';
 import { bonus } from '../engine/characteristics';
+import { joursDeVivres, vivresAssuresParmi } from '../engine/provisions';
 import { rollVehicleProblem, mountIncidentEffects, vehicleProblemDie } from '../engine/travelTables';
 import { applyOps } from '../engine/ops';
 import { ouvrirChute, jouerFlowEntier, applyEffectsLoot } from './combatEffects';
@@ -430,6 +431,9 @@ export interface DevisDeTrajet {
   plan: TravelPlanCalc | null;
   /** Héros qui voyagent (vivants, dans la rencontre). */
   voyageurs: number;
+  /** Les jours que tient le voyageur le moins pourvu en vivres (`joursDeVivres`) ; `null` : la route a ses auberges, les
+   *  vivres sont assurés (`vivresAssuresParmi`), ou personne n'a faim. LDB 18 l.338 ; LDB 51 l.195 ; Lustria 88 l.68 */
+  vivres: number | null;
   /** Le nombre d'Étapes du trajet (`etapesDuTrajet`) sous la règle `voyage-etapes`. EDOC 08 l.23, l.25 */
   etapes?: number;
   /** Passage payant (EDO 01 l.142 ; LDB 51 l.178) : l'offre (`null` : aucun tarif pour ce mode) et, hors
@@ -484,9 +488,10 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
   const achat = offre && !offre.couvert ? offre : null;
   const classeId = achat ? classeRetenue(achat.tarif, opts.classeId ?? '') : '';
   const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), achat.issue) : null;
+  const vivres = route.inns || vivresAssuresParmi(passagers) ? Infinity : Math.min(...passagers.map((h) => joursDeVivres(h, cat)));
   const cotisation = groupe ? undefined : { compagnie: voyageurs.compagnie };
   return {
-    hours, allure, kmh, coqueFluviale, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: passagers.length, ...(etapes === undefined ? {} : { etapes }),
+    hours, allure, kmh, coqueFluviale, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: passagers.length, vivres: Number.isFinite(vivres) ? vivres : null, ...(etapes === undefined ? {} : { etapes }),
     passage: offre === undefined ? null : { offre, classeId, cost, abordable: !cost || refusDuMontant(s, cost, cotisation) === null },
   };
 }

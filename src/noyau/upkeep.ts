@@ -58,11 +58,11 @@ import {
   rationsDeCale,
   rationsDeLaCale,
   rationsDuSac,
+  vivresAssuresParmi,
   vivresDuGroupe,
   type GardeManger,
 } from '../engine/provisions';
 import { faitsDesVivres, navireVise } from './navireOps';
-import { hasActiveFlag } from '../engine/activeFlags';
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
 import { effectiveChar, bonus } from '../engine/characteristics';
@@ -594,7 +594,7 @@ export function runDailyUpkeep(
   const waterLitres = aBord ? get().vessel?.waterLitres : undefined;
   const eauDuPays = regle('penurie-d-eau', cat) !== true;
   // Lustria 88 l.68
-  const assures = party.some((h) => !h.dead && hasActiveFlag(h, 'vivresAssures'));
+  const assures = vivresAssuresParmi(party);
   const hasWater = assures || (waterLitres != null ? waterLitres > 0 : eauDuPays);
   const provisions = aBord ? get().vessel?.provisions : undefined;
   const cale = provisions && { lots: provisions };

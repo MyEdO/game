@@ -10,7 +10,7 @@ import { fenetreDuJeu, type FenetreDuJeu } from './combatAuto';
 import type { Get, Set } from './flowTypes';
 import { memeCleDObjectif, objectifsDeLaPartie, type Jeu, type Objective, type PorteurDObjectif } from './etat';
 import { ambitionsDuPorteur } from './partyFlow';
-import { designeLaCompagnie, membresDeLaCompagnieDuGroupe } from './compagnies';
+import { compagnieTenante, designeLaCompagnie, membresDeLaCompagnieDuGroupe } from './compagnies';
 import { refusDuBackground, refuseSi } from './verrousDeFiche';
 import { refusDit } from './codex/refus';
 import { dayIndex } from '../engine/clock';
@@ -57,8 +57,8 @@ interface EmplacementDAmbition {
   offertes: Ambition[];
 }
 
-/** Les emplacements d'Ambition de la compagnie du groupe : un par héros vivant, réserve comprise, hors Homme de main, et
- *  un du groupe par case de l'édition de la partie. Chacun offre les Ambitions de son genre qu'il n'a ni portées ni
+/** Les emplacements d'Ambition de la compagnie du groupe : un par héros vivant, réserve comprise, hors Homme de main et
+ *  hors membre que tient l'IA (`compagnieTenante`), et, si le siège mène la compagnie, un du groupe par case de l'édition de la partie. Chacun offre les Ambitions de son genre qu'il n'a ni portées ni
  *  accomplies, qu'un indice révélé fait connaître si un indice les révèle (`indiceSchema.ambitionId`), et dont aucune étape
  *  à franchir n'est déjà vraie à son porteur (`contexteDuPorteur`). PUR.
  *  CRB 017 l.13, l.23, l.68 ; CRB 101 l.17 ; MyEdO/game#7312 ; MyEdO/game#7315 */
@@ -83,9 +83,9 @@ export function emplacementsDAmbition(s: Jeu & Partial<CatalogueDeLaPartie>): Em
   };
   const { caseDuTermeDeGroupe } = MODELES_DE_PROGRESSION[coeurDeLaPartie(cat)];
   return [
-    ...membresDeLaCompagnieDuGroupe(s).filter((h) => h.kind === 'heros' && !h.dead && h.patron === undefined)
+    ...membresDeLaCompagnieDuGroupe(s).filter((h) => h.kind === 'heros' && !h.dead && h.patron === undefined && !compagnieTenante(s, h.id))
       .map((h) => emplacement(h.id, { heros: h.id }, (a) => a.groupe === undefined, h)),
-    ...[...new Set(Object.values(caseDuTermeDeGroupe))].map((axe) => emplacement(axe, undefined, (a) => a.groupe !== undefined && caseDuTermeDeGroupe[a.groupe] === axe)),
+    ...(compagnieTenante(s, s.compagnieDuGroupe) ? [] : [...new Set(Object.values(caseDuTermeDeGroupe))]).map((axe) => emplacement(axe, undefined, (a) => a.groupe !== undefined && caseDuTermeDeGroupe[a.groupe] === axe)),
   ];
 }
 

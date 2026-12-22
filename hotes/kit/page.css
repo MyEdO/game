@@ -39,7 +39,7 @@ button.boite-objet:hover:not(:disabled) { box-shadow: 0 0 0 1px var(--contour), 
 .boite-objet em { position: absolute; right: -6px; bottom: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; font-style: normal; font-size: 11px; line-height: 18px; color: var(--ivoire); background: #5a1a10; box-shadow: 0 0 0 1px var(--contour); }
 .nom-objet { max-width: 100%; font: 11px "Fell SC", serif; letter-spacing: .5px; color: var(--encre-2); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .case-objet.grande .nom-objet { font-size: 12px; white-space: normal; line-height: 14px; }
-.bulle-du-jeu { position: fixed; z-index: 50; transform: none; bottom: auto; pointer-events: none; }
+.bulle-du-jeu { position: fixed; z-index: 50; transform: none; bottom: auto; pointer-events: none; white-space: pre-line; }
 .bulle-du-jeu[hidden] { display: none; }
 .apercu-du-jeu { position: fixed; z-index: 50; pointer-events: none; }
 .apercu-du-jeu[hidden] { display: none; }
