@@ -106,7 +106,7 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
     banc.setState({ catalogue: catalogueDeCorruption({ 'skills.json': COMPETENCES_DE_CORRUPTION }) });
     const { onCorruptionExposure } = crochetsDeCorruption(banc.getState, banc.setState);
 
-    const lignes = onCorruptionExposure(npc, 'mineure', { niveau: 'mineure', auteurId: null }, 'spirituelle');
+    const lignes = onCorruptionExposure(npc, { niveau: 'mineure', auteurId: null }, 'spirituelle');
     expect(lignes[0]).toMatchObject({ sorte: 'jet', camp: { cible: 70 } });
     expect(banc.getState().pendingCorruption).toBeNull();
   });
@@ -166,7 +166,7 @@ describe('le Test de Corruption dû s’annonce par le jalon `corruption` (#7074
   it('le crochet, porteur tenu : la fenêtre s’ouvre et le jalon `exposition` l’annonce', () => {
     const { a, party } = party2();
     banc.setState({ party });
-    expect(crochetsDeCorruption(banc.getState, banc.setState).onCorruptionExposure(a, 'mineure', { niveau: 'mineure', auteurId: null }, 'physique')).toEqual([jalonDExposition(a, 'mineure')]);
+    expect(crochetsDeCorruption(banc.getState, banc.setState).onCorruptionExposure(a, { niveau: 'mineure', auteurId: null }, 'physique')).toEqual([jalonDExposition(a, 'mineure')]);
     expect(banc.getState().pendingCorruption).toMatchObject({ heroId: a.id, level: 'mineure' });
   });
 
@@ -230,7 +230,7 @@ describe('le Test de Corruption dû s’annonce par le jalon `corruption` (#7074
       jumeau.setState({ catalogue: banc.getState().catalogue, party: [], journal: [], pendingCorruption: null, pendingTest: null, pendingRenounce: null, corruptionQueue: [] });
       const e = ennemi();
       surLaBataille(jumeau, e);
-      expect(tranche).toEqual(crochetsDeCorruption(jumeau.getState, jumeau.setState).onCorruptionExposure(e, 'mineure', { niveau: 'mineure', auteurId: null }, 'physique'));
+      expect(tranche).toEqual(crochetsDeCorruption(jumeau.getState, jumeau.setState).onCorruptionExposure(e, { niveau: 'mineure', auteurId: null }, 'physique'));
       expect(actorIn(banc.getState(), 'e')!.corruption ?? 0).toEqual(actorIn(jumeau.getState(), 'e')!.corruption ?? 0);
     });
   });

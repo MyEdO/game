@@ -10,7 +10,9 @@ import { createHero } from '../engine/character';
 import { corruptionThreshold, recoitLaCorruption, tablesDeCiblesDe } from '../engine/corruption';
 import { desDuTest } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { faitsDe } from '../engine/faits';
 import { attacherLaMutation } from '../engine/items';
+import type { EntreeDuJournal } from '../engine/journal';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import type { SourceDExposition } from '../engine/ops';
@@ -126,6 +128,21 @@ describe('l’Exposition se partage, dans les deux sens (ADE3 70 l.47)', () => {
     poser(familier('pos-a', maitre.id));
     exposer(maitre.id, { level: 'majeure' });
     expect(Object.fromEntries(fenetres().map((p) => [p.heroId, p.level]))).toEqual({ [maitre.id]: 'moderee', 'pos-a': 'majeure' });
+  });
+
+  describe.each(['maitre', 'bete'] as const)('l’abri total de l’exposé (%s) ne couvre que lui', (qui) => {
+    it.each([['mineure', 1], ['moderee', 2], ['majeure', 3]] as const)('source %s, abri de %i cran(s) : le lié teste au niveau de la source, une fois', (level, crans) => {
+      const nee = familier('pos-a', maitre.id);
+      const abri = { activeEffects: [{ label: 'Abri', bonus: 0, duration: { scale: 'permanent' as const }, corruptionEase: crans }] };
+      if (qui === 'maitre') Object.assign(maitre, abri);
+      poser(qui === 'maitre' ? nee : { ...nee, corps: { ...nee.corps, ...abri } });
+      const [expose, lie] = qui === 'maitre' ? [maitre.id, 'pos-a'] : ['pos-a', maitre.id];
+      const protections = faitsDe(exposer(expose, { level }) as EntreeDuJournal[]);
+      expect(protections).toEqual([expect.objectContaining({ genre: 'corruption', cible: expose, valeur: 0, contre: 'protection' })]);
+      expect(fenetres().map((p) => [p.heroId, p.level])).toEqual([[lie, level]]);
+      exposer(lie, { level });
+      expect(tests(), 'la même source ne redemande rien').toEqual([lie]);
+    });
   });
 
   it('une bête laissée à un lieu est exposée avec son maître, et garde ses Points', () => {

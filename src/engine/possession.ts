@@ -19,6 +19,8 @@ import { tableTotale } from '../lib/tableTotale';
 import { sizeShipboardEnc, type SizeCategory } from './size';
 import type { TraitsDesignes } from './statEntry';
 import { traitCapability } from './traits/dispatch';
+import { contributionPsy, sansLeTraitPsy } from './grantedTraits';
+import type { PsychTrait } from './psychology';
 import type { RaisonDuRefus } from './journal';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -163,10 +165,11 @@ const CHAMPS_DU_CORPS_DE_LA_BETE = ['conditions', 'criticalWounds', 'critEntries
   'plaieOuverte', 'infectionsDePlaie', 'recuperationsEnAttente', 'roundsAvantMortParCritiques', 'hemorragieFatale'] as const satisfies readonly (keyof Combatant)[];
 
 /** Les champs que garde de plus une bête née en Personnage (`naitreEnPersonnage`) : espèce, Taille, Augmentations,
- *  Compétences, Talents, carrière, PX, Résilience, Corruption, Mutations et sorts. Une bête sans espèce de Personnage
+ *  Compétences, Talents, carrière, PX, Résilience, Corruption, Mutations, sorts, Terreurs subies et Traits psychologiques
+ *  acquis (`traitsPsyAcquis`). Une bête sans espèce de Personnage
  *  (`estNeeEnPersonnage`) n'en écrit aucun : son profil reste celui du bestiaire. ADE3 68 ; ADE3 72 ; #7465 */
 const CHAMPS_DU_PERSONNAGE_DE_LA_BETE = ['species', 'size', 'progression', 'followsCharacterRules', 'charAdvances', 'skills', 'talents', 'career', 'careerLevel', 'careerHistory', 'careerSlotChoices',
-  'casesDeCarriere', 'xp', 'resilience', 'resolve', 'corruption', 'mutations', 'spells'] as const satisfies readonly (keyof Combatant)[];
+  'casesDeCarriere', 'xp', 'resilience', 'resolve', 'corruption', 'mutations', 'spells', 'terreursSubies', 'psychTraits'] as const satisfies readonly (keyof Combatant)[];
 
 type CorpsDeLaBete = Partial<Pick<Combatant, (typeof CHAMPS_DU_CORPS_DE_LA_BETE)[number] | (typeof CHAMPS_DU_PERSONNAGE_DE_LA_BETE)[number]>>;
 
@@ -175,15 +178,24 @@ export const estNeeEnPersonnage = (p: Possession & { nature: 'bete' }): boolean 
 
 const porteUneValeur = (v: unknown): boolean => v !== undefined && v !== 0 && v !== false && !(Array.isArray(v) && v.length === 0);
 
+/** Les Traits psychologiques que `c` a acquis (Phobie, Trauma) : ceux de sa fiche hors de ce que sa projection repose, ses
+ *  mutations, ses Traits (`contributionPsy`) et ses effets actifs. ADE II 09 l.9-21 ; LDB 21 l.93 ; #7465 */
+function traitsPsyAcquis(c: Pick<Combatant, 'traits' | 'psychTraits' | 'activeEffects'>, cat: Catalogue): PsychTrait[] {
+  const reposes = [...(c.traits ?? []).flatMap((t) => contributionPsy(t, cat)), ...(c.activeEffects ?? []).flatMap((e) => e.grantedPsychTrait ?? [])];
+  return reposes.reduce<PsychTrait[]>((reste, pt) => sansLeTraitPsy(reste, pt) ?? reste, (c.psychTraits ?? []).filter((x) => x.src?.kind !== 'mutation'));
+}
+
 /** La bête `p` sous l'état de corps de `c`, sa projection (`projeterLaBete`) : morte, détruite ; sinon ses Blessures
  *  courantes, absentes au maximum du profil, et son corps (`CHAMPS_DU_CORPS_DE_LA_BETE`), réduit aux champs qui portent
  *  une valeur ; née en Personnage, ses champs de Personnage aussi (`CHAMPS_DU_PERSONNAGE_DE_LA_BETE`), tels quels. Seul écrivain de la bête depuis sa projection. Rend `p` inchangée quand rien ne bouge. #4804 #6143 */
-export function ecrireLeCorpsDeLaBete(p: Possession & { nature: 'bete' }, c: Pick<Combatant, 'wounds' | 'dead'> & CorpsDeLaBete): Possession & { nature: 'bete' } {
+export function ecrireLeCorpsDeLaBete(p: Possession & { nature: 'bete' }, c: Pick<Combatant, 'wounds' | 'dead' | 'traits'> & CorpsDeLaBete, cat: Catalogue = catalogueDuProcessus()): Possession & { nature: 'bete' } {
   if (c.dead) return p.destroyed ? p : { ...p, destroyed: true };
+  const acquis = estNeeEnPersonnage(p) ? traitsPsyAcquis(c, cat) : [];
+  const porte: CorpsDeLaBete = { ...c, psychTraits: acquis.length ? acquis : undefined };
   const corps = tableTotale([
-    ...CHAMPS_DU_CORPS_DE_LA_BETE.filter((k) => k === 'roundsAvantMortParCritiques' ? c[k] != null : porteUneValeur(c[k])),
-    ...(estNeeEnPersonnage(p) ? CHAMPS_DU_PERSONNAGE_DE_LA_BETE.filter((k) => c[k] !== undefined) : []),
-  ], (k) => structuredClone(c[k])) as CorpsDeLaBete;
+    ...CHAMPS_DU_CORPS_DE_LA_BETE.filter((k) => k === 'roundsAvantMortParCritiques' ? porte[k] != null : porteUneValeur(porte[k])),
+    ...(estNeeEnPersonnage(p) ? CHAMPS_DU_PERSONNAGE_DE_LA_BETE.filter((k) => porte[k] !== undefined) : []),
+  ], (k) => structuredClone(porte[k])) as CorpsDeLaBete;
   const blessures = c.wounds.current < c.wounds.max ? c.wounds.current : undefined;
   const { blessures: _b, corps: _c, ...reste } = p;
   const suivante: Possession & { nature: 'bete' } = {
