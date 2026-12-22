@@ -296,7 +296,7 @@ export const ECRIT_LU = {
   'test:corpus-isole': {
     ecrit: [],
     lit: LIT_DES_AUDITS,
-    raison: 'Les audits du dépôt réel joués sans concurrence lisent leurs corpus ; leurs mémos et copies restent sous un `mkdtempSync` d’os.tmpdir(), retiré en finally, et leurs stocks se lisent sans réécriture.',
+    raison: 'Les audits du dépôt réel joués sans concurrence lisent leurs corpus ; les mémos du périmètre (node_modules/.cache/perimetre) se lisent sans s’écrire, la dérivation pose son entrée et sa sortie sous un `mkdtempSync` d’os.tmpdir(), retiré en finally, et leurs stocks se lisent sans réécriture.',
   },
   'test:ops': {
     ecrit: [],
