@@ -61,7 +61,7 @@ const estUnPrefixeDeDe = (texte, n) => {
 /**
  * Sites d'un fichier : `{ ligne, texte }` de chaque bande recomposée en ligne.
  * @param {Pick<import('./sourceCorpus.mjs').CorpusFile, 'rel' | 'text'>} f
- * @param {import('typescript/unstable/ast').SourceFile} [sourceFile]
+ * @param {import('typescript/ast').SourceFile} [sourceFile]
  * @returns {{ ligne: number, texte: string }[]}
  */
 export function sitesBandeEnLigne(f, sourceFile) {

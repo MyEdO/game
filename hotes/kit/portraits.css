@@ -41,3 +41,4 @@
 .bande-du-groupe{display:flex;align-items:center;gap:22px;height:100%}
 .bande-du-groupe>.rub{flex:none}
 .bande-du-groupe .rang{gap:8px}
+.bande-du-groupe>[data-bulle]{flex:none}

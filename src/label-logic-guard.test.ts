@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 import {
   scanLabelLogic, collectIdParamFunctions, scanLabelAsIdArg,
   scanLabelLiteralCompare, ecartsAuxDettesDeLibelle, DETTES_DE_LIBELLE, cleDeDette, fichierDeDette,
@@ -19,6 +19,8 @@ import { couvertureDuBalayage } from '../scripts/guards/lib/stock.mjs';
 import { detenteur } from './lib/detenteur.testkit';
 import { skillRefLabel, talentRefLabel, talents, qualities, qualityRefLabel } from './data';
 import { catalogueDeTest, type LivreDeTest } from './data/schemas/catalogue/catalogueDeTest.testkit';
+import { bibliothequeDe, composer, entreeDeLEdition } from './data/schemas/catalogue/catalogue';
+import { talentRefLabel as talentRefLabelSous } from './data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from './data/catalogueDuProcessus';
 import { parseSkillRef, parseTalentRef, parseTraitInstance, parseQuality, parseQualityInstance } from './data/refFormatLivre';
 import { formatTrait } from './engine/traits/dispatch';
@@ -241,9 +243,14 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
         { id: 'maitrise-du-combat', times: 3 },
         { id: 'savoir-vivre', spec: 'mercenaires' },
       ]) expect(parseTalentRef(talentRefLabel(ref), cat)).toEqual(ref);
-      const faux = talents.filter(({ id }) => JSON.stringify(parseTalentRef(talentRefLabel({ id }), cat)) !== JSON.stringify({ id }))
-        .map(({ id }) => `${id} → ${JSON.stringify(parseTalentRef(talentRefLabel({ id }), cat))}`);
       expect(talents.length).toBeGreaterThan(0);
+      const faux = (['4e', '5e'] as const).flatMap((coeur) => {
+        const sous = composer(bibliothequeDe(cat), { ...cat.composition, coeur });
+        return talents.filter((t) => entreeDeLEdition(t, talents, coeur, sous)).flatMap(({ id }) => {
+          const lu = JSON.stringify(parseTalentRef(talentRefLabelSous({ id }, sous), sous));
+          return lu === JSON.stringify({ id }) ? [] : [`${coeur} ${id} → ${lu}`];
+        });
+      });
       expect(faux, faux.join('\n')).toEqual([]);
     },
     parseTraitInstance: () => {

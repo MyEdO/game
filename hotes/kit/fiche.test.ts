@@ -123,8 +123,8 @@ describe('les possessions de la fiche du héros (#6916)', () => {
 
   it('la liste tient ce qui est porté d’autre et le vrac ; le volet tient sa place à droite, ouvert comme fermé', () => {
     expect([...afficher().querySelectorAll('.inventaire > .liste [data-groupe]')].map((g) => (g as HTMLElement).dataset.groupe)).toEqual(['porte', 'vrac']);
-    expect(afficher().querySelector('.feuillet > .colonne-du-volet > .ouvert')?.classList.contains('sans')).toBe(true);
-    const ouvert = afficher({ ...entite('dague', 'Dague', []), page: entite('dague', 'Dague', []) }).querySelector('.feuillet > .colonne-du-volet > .ouvert');
+    expect(afficher().querySelector('.page-a-volet > .colonne-du-volet > .chose-ouverte')?.classList.contains('sans')).toBe(true);
+    const ouvert = afficher({ ...entite('dague', 'Dague', []), page: entite('dague', 'Dague', []) }).querySelector('.page-a-volet > .colonne-du-volet > .chose-ouverte');
     expect([ouvert?.classList.contains('sans'), ouvert?.textContent]).toEqual([false, expect.stringContaining('Dague')]);
   });
 });
@@ -176,7 +176,7 @@ describe('les Augmentations et le volet de la fiche du héros (#7066)', () => {
   it('le volet dit toute chose ouverte : ses faits, le texte du livre et sa source, le renvoi au Codex en dernier geste', () => {
     const calme = { ...entite('competence/0', 'Calme', [bouton('renvoi', 'Ouvrir au Codex', null), bouton('augmenter', 'Augmenter · 15 PX', null)]),
       page: entite('competence/0', 'Calme', [puce('fait/0', 'FM', '34'), { type: 'ligne' as const, id: 'texte', ton: 'neutre' as const, texte: 'Premier.\n\nSecond.', detail: null, touche: null }, { type: 'ligne' as const, id: 'source', ton: 'neutre' as const, texte: 'Livre de base, p. 119', detail: null, touche: null }]) };
-    const volet = fiche({ 'fiche.sections': [entite('section/talents', 'Talents', [puce('talent/0', 'Sang-froid', null)])], 'fiche.objet': [calme] }).querySelector('.feuillet > .colonne-du-volet > .ouvert')!;
+    const volet = fiche({ 'fiche.sections': [entite('section/talents', 'Talents', [puce('talent/0', 'Sang-froid', null)])], 'fiche.objet': [calme] }).querySelector('.page-a-volet > .colonne-du-volet > .chose-ouverte')!;
     expect([...volet.querySelectorAll('.livre .prose')].map((p) => p.textContent)).toEqual(['Premier.', 'Second.']);
     expect(volet.querySelector('.livre .glose')?.textContent).toBe('Livre de base, p. 119');
     expect([...volet.querySelectorAll('.gestes-o .plaque')].map((p) => p.textContent)).toEqual(['Augmenter · 15 PX', 'Ouvrir au Codex']);

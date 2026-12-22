@@ -28,7 +28,7 @@
 .camp .sous-titre{margin-top:1px}
 .camp .des{display:flex;align-items:center;gap:10px;margin-top:5px}
 .camp.droite .des{flex-direction:row-reverse}
-.camp .seuil{font-family:"Grenze Gotisch";font-weight:600;font-size:30px;line-height:34px;color:#2a1d12;white-space:nowrap;position:relative}
+.camp .seuil{font-family:"Grenze Gotisch";font-weight:600;font-size:30px;line-height:34px;color:var(--encre);white-space:nowrap;position:relative}
 /* le camp d'un testeur (`campDuTesteur`) : chaque part dans sa place, la rangée des dés tenue à gauche, en miroir à droite */
 .camp>.place>.des{height:100%;margin:0}
 /* le seuil dans une case de largeur fixe : les dés et le sceau ne glissent pas d'un seuil à l'autre */
@@ -36,7 +36,7 @@
 .camp.droite>.place>.des .seuil{text-align:left}
 /* l'issue d'un camp, de la couleur du verdict : le verdict en petites capitales, le DR à sa suite, du pied du portrait ;
    le critique, vert, son verdict sur une marque d'or */
-.camp>.place>.issue{white-space:nowrap;font-size:14px;line-height:16px;color:#2a1d12;font-weight:600}
+.camp>.place>.issue{white-space:nowrap;font-size:14px;line-height:16px;color:var(--encre);font-weight:600}
 .camp.droite>.place>.issue{text-align:right}
 .camp>.place>.issue b{font-family:"Fell SC";font-weight:400;font-size:15px;letter-spacing:1px;margin-right:4px}
 .camp>.place>.issue.reussite{color:#3d5a26}
@@ -45,45 +45,47 @@
 .camp>.place>.issue .etiquette{margin-right:4px}
 /* l'issue posée dans la rangée des dés (le tirage d'une table, les Blessures perdues) : deux lignes, le mot en rouge sang */
 .camp .des .issue b{display:block;font-family:"Fell SC";font-weight:400;font-size:15px;letter-spacing:1px;color:var(--sang)}
-.camp .des .issue span{font-size:14px;color:#2a1d12;font-weight:600}
+.camp .des .issue span{font-size:14px;color:var(--encre);font-weight:600}
 .camp>.place>.sous-titre{max-height:28px;overflow:hidden}
 #verdict{text-align:center;padding:2px 4px 0;border-left:1px solid rgba(60,40,20,.4);border-right:1px solid rgba(60,40,20,.4);height:104px}
-#verdict .dr{font-size:30px;line-height:normal;color:#3a1a10;margin:0}
-#verdict p{margin:2px 0 0;font-style:italic;font-size:14px;line-height:18px;color:#2a1d12}
+#verdict .dr{font-size:30px;line-height:normal;color:var(--sepia);margin:0}
+#verdict p{margin:2px 0 0;font-style:italic;font-size:14px;line-height:18px;color:var(--encre)}
 #verdict>p{font-size:13px;line-height:17px}
 #verdict .sous-titre{display:flex;justify-content:center;align-items:center;gap:7px}
 /* le verdict d'un jet tombé (`verdict`) : le cadre du centre, vide ; chaque rang dans sa place fixe, le mot générique
    de la couleur de l'issue, les conséquences en pièces, le DR en petit, la phrase sur deux lignes au plus */
 #verdict.grille{height:112px}
-#jet :is([data-place="fenetre/issue-sous"],[data-place="fenetre/reglage-sous"])>.sous-titre{height:14px;white-space:nowrap;text-align:center}
-#jet .mot-du-jet{height:38px;line-height:38px;text-align:center;font-size:27px;white-space:nowrap;color:#3a1a10}
+#jet :is([data-place="fenetre/issue-sous"],[data-place="fenetre/reglage-sous"])>.sous-titre{height:14px;white-space:nowrap;overflow-x:clip;text-overflow:ellipsis;text-align:center}
+#jet .mot-du-jet{height:38px;line-height:38px;text-align:center;font-size:27px;white-space:nowrap;color:var(--sepia)}
 #jet .mot-du-jet.reussite{color:#3d5a26}
 #jet .mot-du-jet.echec{color:var(--sang)}
 #jet .mot-du-jet.critique{color:#3d5a26}
 #jet .mot-du-jet.critique span{padding:0 8px;border-radius:2px;color:var(--encre);background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen));box-shadow:inset 0 0 0 1px var(--or-sombre)}
-#jet .consequences{height:22px;display:flex;justify-content:center;align-items:center;gap:14px;color:#2a1d12}
+#jet .consequences{height:22px;display:flex;justify-content:center;align-items:center;gap:14px;color:var(--encre)}
 #jet .consequence{position:relative;display:flex;align-items:center;gap:4px;font-size:15px;line-height:22px;white-space:nowrap}
 #jet .consequence b{font-family:"Fell SC";font-weight:400}
 #jet .consequence.gain{color:#3d5a26}
 #jet .consequence.perte{color:var(--sang)}
 #jet .consequence[data-sans-icone] .nom{font-family:"Fell SC";font-size:14px;padding:0 4px;border:1px dashed currentColor;border-radius:2px;line-height:18px}
-#jet .dr-du-jet{height:14px;line-height:14px;font-size:12px;letter-spacing:.6px;color:#4a3420;display:flex;justify-content:center;align-items:center;gap:8px;white-space:nowrap}
-#jet .dr-du-jet b{font-weight:400;font-size:12px;color:#2a1d12}
+#jet .dr-du-jet{height:14px;line-height:14px;font-size:12px;letter-spacing:.6px;color:var(--encre-3);display:flex;justify-content:center;align-items:center;gap:8px;white-space:nowrap}
+#jet .dr-du-jet b{font-weight:400;font-size:12px;color:var(--encre)}
 #jet :is([data-place="fenetre/issue-phrase"],[data-place="fenetre/reglage-phrase"])>.glose{padding:0 6px;text-align:center}
 
 
 /* avant le dé, chaque nature à sa place (`PLACES_DU_REGLAGE`, `ecran.ts`) : la sorte du Test en grande ligne, une
    carte à la hauteur de sa bande, son nom à gauche, sa valeur à droite */
+#jet [data-place="fenetre/reglage-mot"]>.notes{display:flex;align-items:center;justify-content:center;gap:8px;height:100%}
+#jet [data-place="fenetre/reglage-mot"]>.notes>:is(p,.nom-propre){margin:0;white-space:nowrap;overflow-x:clip;text-overflow:ellipsis}
 #jet [data-place="fenetre/reglage-mot"]>.nom-propre{text-align:center;white-space:nowrap}
 #jet .place>.plaque.carte.courte{width:100%;max-width:none;min-width:0}
 #jet .place>.glose .etiquette{margin:0 3px}
 /* avant le dé : le testeur, désigné aux suites, les réglages */
-.testeurs{height:100%;display:flex;align-items:center;justify-content:flex-end;gap:7px;font-size:11.5px;color:#4a3420}
+.testeurs{height:100%;display:flex;align-items:center;justify-content:flex-end;gap:7px;font-size:11.5px;color:var(--encre-3)}
 .testeurs .t{opacity:.6}
 .testeurs .t.choisi{opacity:1}
-.bascule{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#2a1d12;white-space:nowrap}
-.bascule i{flex:none;width:36px;height:18px;padding:2px;border-radius:9px;box-shadow:0 0 0 1px #000,inset 0 1px 3px #000}
-.bascule b{display:block;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1px #150d04,0 1px 2px rgba(0,0,0,.8)}
+.bascule{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--encre);white-space:nowrap}
+.bascule i{flex:none;width:36px;height:18px;padding:2px;border-radius:9px;box-shadow:0 0 0 1px var(--noir),inset 0 1px 3px var(--noir)}
+.bascule b{display:block;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1px var(--contour),0 1px 2px var(--ombre-forte)}
 .bascule:not(.allumee) b{filter:grayscale(1) brightness(.6)}
 .bascule.allumee b{margin-left:18px}
 /* les deux dés qui se règlent : − et + sous chacun */
@@ -93,7 +95,7 @@
 .silhouette{flex:none;display:block}
 .silhouette .zone{fill:rgba(74,52,32,.3);stroke:#3a2815;stroke-width:1.3;stroke-linejoin:round}
 .silhouette .zone.choisie{fill:#dcb85c;stroke:#2a1a08;stroke-width:1.5}
-.silhouette .zone.touchee{fill:#9c2a1a;stroke:#4a0f08;stroke-width:1.5}
+.silhouette .zone.touchee{fill:var(--cire);stroke:#4a0f08;stroke-width:1.5}
 /* une partie qui se joue, au clavier comme au clic */
 .silhouette .zone[role="button"]{outline:none}
 .silhouette .zone[data-jeu]:is(:hover,:focus-visible){stroke:var(--sang);stroke-width:3}
@@ -101,9 +103,9 @@
 /* la surincantation : le sort, les pas à répartir par axe, les cibles désignées */
 #verdict.surinc{display:grid;grid-template-columns:minmax(0,1fr) 192px;column-gap:12px;height:auto;padding:0 6px 0 10px;text-align:left}
 .surinc .sort .sous-titre{margin-bottom:4px}
-.axes .t{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:#4a3420;padding-bottom:0;border-bottom:1px solid rgba(60,40,20,.4);margin-bottom:3px}
+.axes .t{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--encre-3);padding-bottom:0;border-bottom:1px solid rgba(60,40,20,.4);margin-bottom:3px}
 .axes .t .nom-propre{white-space:nowrap}
-.axe{display:grid;grid-template-columns:52px 40px 1fr 40px;align-items:center;height:20px;font-size:12.5px;color:#2a1d12}
+.axe{display:grid;grid-template-columns:52px 40px 1fr 40px;align-items:center;height:20px;font-size:12.5px;color:var(--encre)}
 .axe em{grid-column:2/5;font-size:12.5px;color:#8a7a5c}
 .axe b{font-family:"Fell SC";font-weight:400;font-size:14px;text-align:right;padding-right:10px}
 .axe.ferme{color:#8a7a5c}
@@ -145,7 +147,7 @@
 #jet div.libelle-valeur .options .plaque>div{padding:0 6px}
 #jet div.libelle-valeur>.valeur{display:flex;align-items:center;justify-content:flex-end;gap:8px}
 #jet div.libelle-valeur.empilee>.valeur{justify-content:flex-start}
-#jet .place>p[data-texte="note"]{margin:0;font-style:italic;font-size:12.5px;line-height:16px;color:#2a1d12;text-align:left}
+#jet .place p[data-texte="note"]{margin:0;font-style:italic;font-size:12.5px;line-height:16px;color:var(--encre);text-align:left}
 /* les bascules d'un jet avant le dé, côte à côte ; entre les deux camps, une bascule passe à la ligne */
 .bascules{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 #jet .bascules{flex-wrap:nowrap;height:100%}
@@ -153,9 +155,9 @@
 #jet .place .bascules .bascule{white-space:normal}
 /* le Critique et la table tirée au centre ; ce que le jet vise, sa vie en jauge ; la consigne d'une suite de frappe */
 #critique{height:104px;padding:0 0 0 28px;border-left:1px solid rgba(60,40,20,.4)}
-#critique p{margin:5px 0 0;max-width:640px;font-size:15.5px;line-height:21px;color:#2a1d12}
-#critique p.note{font-style:italic;font-size:14px;line-height:19px;color:#4a3420;margin-top:3px}
-#jet .tirage{display:flex;align-items:center;gap:10px;font-size:12px;line-height:15px;color:#5a2a12}
+#critique p{margin:5px 0 0;max-width:640px;font-size:15.5px;line-height:21px;color:var(--encre)}
+#critique p.note{font-style:italic;font-size:14px;line-height:19px;color:var(--encre-3);margin-top:3px}
+#jet .tirage{display:flex;align-items:center;gap:10px;font-size:12px;line-height:15px;color:var(--rouille)}
 #verdict.sort .dr{font-size:32px}
 #jet .visee .pv{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:2px;height:100%}
 #jet .visee .pv b{font-weight:400;font-size:13.5px;white-space:nowrap}
@@ -165,13 +167,9 @@
 .fenetre-du-tour #jet .glose.consigne{margin:14px 0 0;height:70px}
 :where(#jet) .pas.petit{margin-left:4px}
 /* la manœuvre en Test d'équipage : le virage au centre, une rangée par héros en rôle */
-#jet .reglages .l{font-size:12px;color:#4a3420;margin:5px 0 4px}
+#jet .reglages .l{font-size:12px;color:var(--encre-3);margin:5px 0 4px}
 #jet .reglages .enjeux{display:flex;justify-content:center;gap:7px;margin-top:3px}
 #jet .rangees .rub{white-space:normal;margin-bottom:0}
-#jet .rangee{display:flex;align-items:center;gap:9px;height:31px}
-#jet .rangee .q{flex:1;min-width:0;display:flex;flex-direction:column;white-space:nowrap}
-#jet .rangee .q span{font-size:10.5px;line-height:12px;color:#4a3420}
-#jet .rangee .seuil{flex:none;font-family:"Grenze Gotisch";font-weight:600;font-size:19px;color:#2a1d12}
 
 /* sous 900 px, la fenêtre du bas passe dans le flux de sa scène fixe : ses deux camps côte à côte, ce qui les départage
    dessous sur toute la largeur, les cartes d'un choix à la ligne, puis la réserve et ses plaques, la rangée collée au pied de

@@ -522,7 +522,7 @@
   {
     "id": "revenus-5e",
     "type": "activities",
-    "label": "Revenus (5e)",
+    "label": "Revenus",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -608,7 +608,7 @@
   {
     "id": "craft-5e",
     "type": "activities",
-    "label": "Artisanat (5e)",
+    "label": "Artisanat",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -690,7 +690,7 @@
   {
     "id": "learn-5e",
     "type": "activities",
-    "label": "Apprentissage particulier (5e)",
+    "label": "Apprentissage particulier",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -734,7 +734,7 @@
   {
     "id": "entrainement-5e",
     "type": "activities",
-    "label": "Entraînement (5e)",
+    "label": "Entraînement",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -2633,7 +2633,7 @@
   {
     "id": "dernieres-nouvelles-5e",
     "type": "activities",
-    "label": "Dernières nouvelles (5e)",
+    "label": "Dernières nouvelles",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -2765,7 +2765,7 @@
   {
     "id": "entrainement-au-combat-5e",
     "type": "activities",
-    "label": "Entraînement au Combat (5e)",
+    "label": "Entraînement au Combat",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -2813,7 +2813,7 @@
   {
     "id": "avancement-de-carriere-5e",
     "type": "activities",
-    "label": "Avancement au sein d'une Carrière (5e)",
+    "label": "Avancement au sein d'une Carrière",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -2842,7 +2842,7 @@
   {
     "id": "changement-de-carriere-5e",
     "type": "activities",
-    "label": "Changement de Carrière (5e)",
+    "label": "Changement de Carrière",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -3000,7 +3000,7 @@
   {
     "id": "consulter-un-expert-5e",
     "type": "activities",
-    "label": "Consulter un expert (5e)",
+    "label": "Consulter un expert",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -3163,7 +3163,7 @@
   {
     "id": "passer-commande-5e",
     "type": "activities",
-    "label": "Passer commande (5e)",
+    "label": "Passer commande",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -3193,7 +3193,7 @@
   {
     "id": "equipement-sur-mesure-5e",
     "type": "activities",
-    "label": "Équipement sur mesure (5e)",
+    "label": "Équipement sur mesure",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -3293,7 +3293,7 @@
   {
     "id": "invention-5e",
     "type": "activities",
-    "label": "Invention ! (5e)",
+    "label": "Invention !",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -3354,7 +3354,7 @@
   {
     "id": "dressage-5e",
     "type": "activities",
-    "label": "Dressage (5e)",
+    "label": "Dressage",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -3399,7 +3399,7 @@
   {
     "id": "faites-moi-une-faveur-5e",
     "type": "activities",
-    "label": "Faites-moi une faveur ! (5e)",
+    "label": "Faites-moi une faveur !",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -3428,7 +3428,7 @@
   {
     "id": "laver-son-nom-5e",
     "type": "activities",
-    "label": "Laver son nom (5e)",
+    "label": "Laver son nom",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "047",
@@ -3590,7 +3590,7 @@
   {
     "id": "observer-une-cible-5e",
     "type": "activities",
-    "label": "Observer une cible (5e)",
+    "label": "Observer une cible",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -3713,7 +3713,7 @@
   {
     "id": "recherche-de-savoir-5e",
     "type": "activities",
-    "label": "Recherche de savoir (5e)",
+    "label": "Recherche de savoir",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -3838,7 +3838,7 @@
   {
     "id": "reputation-5e",
     "type": "activities",
-    "label": "Réputation (5e)",
+    "label": "Réputation",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -3910,7 +3910,7 @@
   {
     "id": "semer-dissension-5e",
     "type": "activities",
-    "label": "Semer la dissension — Repérage (5e)",
+    "label": "Semer la dissension — Repérage",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -4019,7 +4019,7 @@
   {
     "id": "semer-dissension-emeute-5e",
     "type": "activities",
-    "label": "Semer la dissension — Émeute (5e)",
+    "label": "Semer la dissension — Émeute",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",

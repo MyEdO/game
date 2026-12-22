@@ -8,7 +8,7 @@ import { ast } from './dialecte.mjs';
 // couche. Ce scanner détecte, par AST réelle (compilateur TypeScript), toute fonction EXPORTÉE de
 // `sceneEdit.ts` qui pousse dans une collection z-portante sans déclarer de paramètre nommé `z`.
 // Module ESM pur — consommé par `src/noyau/scene-edit-z-write-guard.test.ts`.
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 
 /** Collections dont l'ÉLÉMENT porte un `z` au modèle (`scene.ts`) — `roofs` (FU-2) et `architecture`
  *  (masses/façades, déjà z-obligatoires en signature) restent HORS de ce périmètre : ce garde ne
@@ -16,7 +16,7 @@ import * as ts from 'typescript/unstable/ast';
 export const Z_BEARING_PROPS = new Set(['entities', 'triggers', 'restZones', 'effectZones']);
 
 /** Déroule les enrobages transparents (parenthèses, `!`, `as …`) et le membre GAUCHE d'un `??`/`||`
- *  (`scene.effectZones ?? []` → `scene.effectZones`). @returns {import('typescript/unstable/ast').Expression} */
+ *  (`scene.effectZones ?? []` → `scene.effectZones`). @returns {import('typescript/ast').Expression} */
 function unwrapToRoot(expr) {
   let e = expr;
   for (;;) {

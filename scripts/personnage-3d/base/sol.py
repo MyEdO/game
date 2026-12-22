@@ -99,7 +99,7 @@ centile 1 0,9954, médiane 0,9998, aucune sous 0,95. Sous ce plancher, fléchir 
 plan."""
 FUSION_BLENDER = 0.01
 """Écart, en images, jusqu'auquel `FCurve.update()` peut fusionner deux clés voisines, selon l'arrondi float32 de
-l'image : sonde bpy 5.2.2 du 2026-10-28 par `ecrire`, écarts de 0,005 à 0,0101 image aux images 0, 3,33…, 5,65625, 100
+l'image : sonde bpy 5.3.1 du 2026-12-22 par `ecrire`, écarts de 0,005 à 0,0101 image aux images 0, 3,33…, 5,65625, 100
 et 1000, des fusions jusqu'à 0,01 tout juste selon l'image, aucune à 0,01001. Un intervalle dont les moitiés passent
 sous cet écart, plus `CLES_CONFONDUES`, ne se coupe pas."""
 FLECHE_MAX_M = SOL_TOLERANCE_M / 2

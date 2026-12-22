@@ -48,6 +48,14 @@ describe('la fenêtre de combat du kit', () => {
     expect(jeuDuClic(avec.querySelector('#rapides [data-id="confirmer"]')!)).toEqual(geste.jeu);
   });
 
+  it('la fin du tour armée par un premier geste le dit en bulle à son rond, et rien d’autre de l’avis', () => {
+    const fin = { ...geste, id: 'fin-de-tour', libelle: 'Fin de tour', place: 'fin' as const };
+    const avis = [ligne('raison', 'une fenêtre tient la main', 'alerte'), ligne('finDeTourArmee', 'Finir quand même ?', 'alerte')];
+    const page = (lignes: typeof avis) => poser(tourDeCombat({ 'combat.offres': [choix('fin', 'Fin', [fin])], 'combat.avis': lignes }, dessins));
+    expect([...page(avis).querySelectorAll('.bulle-refus')].map((b) => [b.closest('#fin') !== null, b.textContent])).toEqual([[true, 'Finir quand même ?']]);
+    expect(page(avis.slice(0, 1)).querySelector('.bulle-refus')).toBeNull();
+  });
+
   it('chaque offre de l’onglet ouvert a sa place dans la rangée de la barre, trois par rang, l’un sous l’autre, sans défiler quand elle les tient', () => {
     const offres = Array.from({ length: 5 }, (_, k) => ({ ...geste, id: `offre-${k}`, focus: false, place: 'action' as const }));
     const page = poser(tourDeCombat({ 'combat.actif': [{ type: 'entite', id: 'mira', nom: 'Mira', ton: 'neutre', elements: [] }], 'combat.offres': [choix('economie/action', 'Action', offres)] }, dessins));
