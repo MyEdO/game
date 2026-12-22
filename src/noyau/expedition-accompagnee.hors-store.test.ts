@@ -334,6 +334,26 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     }
   }, 120_000);
 
+  it('la garde se combat sur la scène du lieu, même quand le groupe n’y est pas entré (MyEdO/game#7442)', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.ensevelie }), JEU, {}, { scenes: [ruinesATenir()] });
+    try {
+      defricheurs(o);
+      resoudreLeTour(o);
+      const { derivee } = enScene(o, (d) => {
+        const entree = envoyerAuSiege(d, 'entrerAuSite');
+        d.partie.etat().quitterLaScene(`scene-${COMPTOIR}`);
+        expect(d.partie.etat().scene?.id).toBe(`scene-${COMPTOIR}`);
+        expect(combattre(d, FOUILLES.defense, [entree]).issue).toBe('victoire');
+        const e = d.partie.etat();
+        expect([e.scene?.id, e.site?.voieLibre, e.site?.lieu]).toEqual([`scene-${RUINES}`, true, RUINES]);
+        return null;
+      });
+      derivee.partie.fermer();
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
   it('battu par la garde, le groupe revient à la scène du lieu, la garde toujours devant lui (MyEdO/game#7442)', () => {
     betes = 30;
     const o = lancer(carteAuSite({ rangee: RANGEES.ensevelie }), JEU, {}, { scenes: [ruinesATenir()] });
