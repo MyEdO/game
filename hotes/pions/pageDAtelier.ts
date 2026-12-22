@@ -108,7 +108,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   let optionsOuvertes = false;
   const reserves = new Set<string>();
   let dialogueOuvert: (() => DialogueDAtelier) | undefined;
-  racine.innerHTML = '<div class="vue atelier"></div><div class="composition atelier" hidden><div class="plateaux-a-choisir"></div><div class="editeur-de-la-rencontre"></div></div><div class="creation" hidden></div><div class="combat" hidden></div><div class="impression atelier parchemin"></div><div class="dialogues atelier"></div>';
+  racine.innerHTML = '<div class="vue atelier"></div><div class="composition atelier" hidden><div class="plateaux-a-choisir"></div><div class="editeur-de-la-rencontre"></div></div><div class="combat" hidden></div><div class="creation" hidden></div><div class="impression atelier parchemin"></div><div class="dialogues atelier"></div>';
   const poserLaVue = installerLaPage();
   const vue = racine.querySelector<HTMLElement>('.vue')!;
   const combat = racine.querySelector<HTMLElement>('.combat')!;

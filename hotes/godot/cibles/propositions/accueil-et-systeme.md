@@ -88,7 +88,7 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   montre les ids) ; volumes en pourcentage ; « hors du livre » marque une valeur que le livre laisse au MJ et que le jeu
   fixe (le tag `maison` de la donnée).
 - État `verrou` : en combat, chaque contrôle de règle est fermé ; la raison du noyau au survol
-  (`houseRules.lockedInBattle`, `src/hote/reglages.ts:81-82`) ; chez l'invité, « L’hôte règle les règles maison. ».
+  (`refus.reglesVerrouilleesEnCombat`, `src/hote/reglages.ts:224-225`) ; chez l'invité, « L’hôte règle les règles maison. ».
   Les préférences restent ouvertes.
 - État `chance` : signet « Destin & Résistance », règle `chance-en-cours-de-session` sur `manual`
   (`src/data/reglesOptionnelles.json:128-147` ; LDB 17 l.47) et sa plaque « Regagner la Chance maintenant »

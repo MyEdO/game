@@ -37,6 +37,7 @@ import {
   documentDeProjet,
   emptyNarratif,
   entreeDe,
+  entreeOuverte,
   estSpecialisable,
   especesOffertes,
   facultatifsOfferts,
@@ -99,7 +100,7 @@ import {
   type TraitPose,
   BOURSE_TRAPPING_ID,
   type Money,
-  type ObjetDAuteur, refusDit,
+  type ObjetDAuteur, humanizeRefus,
 } from '../../src/noyau';
 
 export {
@@ -223,7 +224,7 @@ export function leve(depart: CreatorDraft, jusqua: StepId): CreatorDraft {
   const o = ouvrirAuGroupe({ graine: depart.seed, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }, JEU_DE_L_ATELIER, () => {});
   try {
     const leve = o.partie.leverLeBrouillon(depart, jusqua);
-    if ('refus' in leve) throw new Error(refusDit(leve.refus, o.partie.etat().catalogue));
+    if ('refus' in leve) throw new Error(humanizeRefus(leve.refus, o.partie.etat().catalogue));
     return leve;
   } finally {
     o.partie.fermer();
@@ -851,10 +852,14 @@ export const sansLaCompetence = (ent: SceneEntity, ref: { id: string; spec?: str
 /** La Compétence ou le Talent `x` est-il celui que désigne `ref` ? */
 const memeRef = (x: { id: string; spec?: string }, ref: { id: string; spec?: string }) => x.id === ref.id && x.spec === ref.spec;
 
+const TYPE_DE_LA_SORTE = { skills: 'skill', talents: 'talent' } as const;
+/** La Compétence (`skills`) ou le Talent (`talents`) `id` prend-il une spécialisation hors de sa liste ? LDB 09 l.40 */
+export const specialisationLibre = (sorte: 'skills' | 'talents', id: string): boolean => entreeOuverte(TYPE_DE_LA_SORTE[sorte], id, catalogue());
+
 /** Les spécialisations connues de la Compétence (`skills`) ou du Talent (`talents`) `id`, `undefined` s'il n'en prend
  *  aucune. MyEdO/game#5815 */
 export function specialisationsDe(sorte: 'skills' | 'talents', id: string): Choix[] | undefined {
-  const type = sorte === 'skills' ? 'skill' : 'talent';
+  const type = TYPE_DE_LA_SORTE[sorte];
   return estSpecialisable(type, id, catalogue()) ? choixDeLaSpec({ type, id }, catalogue()) : undefined;
 }
 

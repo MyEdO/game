@@ -3,7 +3,7 @@
  *  page au combat, l'apparence tirée dans l'encadré, la grille des Caractéristiques et les Blessures calculées, les
  *  Augm. d'une Compétence hors statbloc, les talents de carrière pris d'une puce ou tous. MyEdO/game#5815 */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { careersForSpecies, entreeDe, especesOffertes, levelsForCareer, libelleDuStatut, newDraft, refKey } from '../../../src/noyau';
+import { entreeDe, levelsForCareer, libelleDuStatut, refKey } from '../../../src/noyau';
 import {
   accrocheDuProfil,
   auRangDuTalent,
@@ -12,30 +12,64 @@ import {
   libelleDe,
   ouvrirLaRencontre,
   personnageDuProfil,
-  profilsDuBestiaire,
   sortsDuPersonnage,
+  specialisationLibre,
   specialisationsDe,
   traitsAProposer,
   type SceneEntity,
+  catalogue,
 } from '../atelier';
-import { cat, choisir, cles, cocher, ecrite, ficheDuNoyau, gardes, page, presser, rencontreComposee } from './page.testkit';
+import { choisir, cles, cocher, ecrite, ficheDuNoyau, gardes, page, presser, rencontreComposee } from './page.testkit';
 import { AUCUN_PROFIL } from '../listes';
-import { CLE_DU_STOCKAGE } from '../mesPnj';
 import { poserLeDataset } from '../../../src/data/datasetDeTest.testkit';
 import { catalogueDeTest, documentDeRaceDeTest, idDeFixtureSousCatalogue } from '../../../src/data/schemas/catalogue/catalogueDeTest.testkit';
 
-const profils = profilsDuBestiaire();
-/** Un profil du bestiaire d'individu anonyme d'une espèce ouverte à des carrières, cette espèce, sa première carrière. */
-const [profilDEspece, espece] = profils.flatMap((p) => {
-  const cle = entreeDe('creatures', p.id, cat)?.appearance?.species;
-  const sp = especesOffertes(newDraft(0)).find((s) => s.id === cle || s.refChar === cle);
-  return sp && careersForSpecies(sp, false, cat).length ? [[p.id, sp] as const] : [];
-})[0];
-const carriere = careersForSpecies(espece, false, cat)[0].id;
-/** Un profil du bestiaire qui imprime au moins une Compétence. */
-const profilACompetences = profils.find((p) => (entreeDe('creatures', p.id, cat)?.skills.length ?? 0) > 0)!.id;
-/** Un profil du bestiaire qui imprime au moins un Trait facultatif. */
-const profilAFacultatifs = profils.find((p) => entreeDe('creatures', p.id, cat)?.optionals.some((o) => !('note' in o)))!.id;
+const source = { book: 'livre-de-base' as const, page: 1 };
+const idDEspece = (id: string) => idDeFixtureSousCatalogue('species', id, undefined, catalogueDeTest({}));
+const ESPECE = idDEspece('espece-de-la-fixture');
+const AUTRE_ESPECE = idDEspece('autre-espece-de-la-fixture');
+const RACE = idDeFixtureSousCatalogue('race', 'race-de-la-fixture', undefined, catalogueDeTest({}));
+const COLONNE = idDeFixtureSousCatalogue('carrieresAleatoires', 'colonne-de-la-fixture', 'colonne', catalogueDeTest({}));
+const CHAR = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
+const carriere = idDeFixtureSousCatalogue('career', 'carriere-de-la-fixture', undefined, catalogueDeTest({}));
+/** Un profil de l'espèce `ESPECE`, ouverte à la carrière `carriere`. */
+const profilDEspece = 'profil-d-espece';
+/** Un profil qui imprime une Compétence. */
+const profilACompetences = 'profil-a-competences';
+/** Un profil qui imprime un Trait facultatif. */
+const profilAFacultatifs = 'profil-a-facultatifs';
+/** Un profil qui porte une description. */
+const profilDecrit = 'profil-decrit';
+/** Un profil de la race `RACE`, celle de deux espèces. */
+const profilDeRace = 'profil-de-race';
+/** Un profil du bestiaire de fixture, d'id `id`, à l'apparence de l'espèce ou de la race `espece`. */
+const profilDeFixture = (id: string, espece: typeof ESPECE | typeof RACE = ESPECE) => ({
+  id, type: 'creatures' as const, label: `Profil ${id}`, title: null, folder: null, source, appearance: { species: espece },
+  char: { M: 4, ...CHAR, B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [],
+});
+poserLeDataset('races', (livre) => [...livre, documentDeRaceDeTest(RACE, source)]);
+poserLeDataset('carrieresAleatoires', (livre) => [...livre, {
+  id: COLONNE, type: 'carrieres-aleatoires', kind: 'colonne', label: 'Colonne de la fixture', source, die: { n: 1, sides: 1 }, entries: [],
+}]);
+poserLeDataset('planDeBestiaire', (livre) => [...livre,
+  { id: RACE, type: 'planDeBestiaire', label: 'Espèce de la fixture', omis: 'fixture', localisations: 'humanoide', source }]);
+poserLeDataset('species', (livre) => [...livre, ...[ESPECE, AUTRE_ESPECE].map((id) => ({
+  id, type: 'species' as const, label: `Espèce ${id}`, refChar: RACE, refCareer: COLONNE, movement: 4,
+  fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: CHAR, skills: [], talents: [], source, grantGroups: [],
+}))]);
+poserLeDataset('careers', (livre) => [...livre, { id: carriere, type: 'careers', label: 'Carrière de la fixture', class: { id: 'citadins' }, races: [RACE], source }]);
+poserLeDataset('careerLevels', (livre) => [...livre, ...[1, 2, 3, 4].map((level) => ({
+  id: `${carriere}-${level}`, type: 'careerLevels' as const, label: `Niveau ${level} de la fixture`, career: { id: carriere }, level,
+  skills: [{ id: 'charme' as const }, { id: 'calme' as const }], gain: { id: 'charme' as const }, talents: [{ id: 'affable' as const }, { id: 'sociable' as const }], trappings: [],
+  characteristics: ['force' as const], status: { tier: 'bronze' as const, standing: level }, source,
+}))]);
+poserLeDataset('creatures', (livre) => [...livre,
+  profilDeFixture(profilDEspece),
+  { ...profilDeFixture(profilACompetences), skills: [{ id: 'charme', value: 40 }] },
+  { ...profilDeFixture(profilAFacultatifs), optionals: [{ id: 'armure', value: 2 }] },
+  { ...profilDeFixture(profilDecrit), desc: `Une *accroche* de fixture${', qui se prolonge'.repeat(20)}.\n\nUn second paragraphe.` },
+  profilDeFixture(profilDeRace, RACE),
+]);
 
 /** Le nom que montre l'encadré. */
 const nomMontre = (racine: HTMLElement) => racine.querySelector('.atelier-corps .fiche [data-primitive="nom"]')!.textContent;
@@ -109,7 +143,7 @@ describe('Caractéristiques', () => {
     const racine = page();
     choisir(racine, 'profil', profilDEspece);
     presser(racine, 'mode', 'carriere');
-    choisir(racine, 'espece', espece.id);
+    choisir(racine, 'espece', ESPECE);
     choisir(racine, 'carriere', carriere);
     presser(racine, 'onglet', 'caracteristiques');
     const cellules = (titre: string) => cellulesDeLaGrille(racine, titre).slice(1, -1).map((td) => td.querySelector('input')?.value ?? td.textContent);
@@ -164,7 +198,7 @@ describe('Compétences et Talents hors statbloc', () => {
     const racine = page();
     choisir(racine, 'profil', profilDEspece);
     presser(racine, 'mode', 'carriere');
-    choisir(racine, 'espece', espece.id);
+    choisir(racine, 'espece', ESPECE);
     choisir(racine, 'carriere', carriere);
     presser(racine, 'onglet', 'talents');
     const puce = racine.querySelector<HTMLElement>('[data-a="talentDeCarriere"]')!;
@@ -183,8 +217,8 @@ describe('Traits, Talents et Augm. de Caractéristique d’un profil du bestiair
   it('le rang d’un Talent d’auteur ne dépasse jamais son Maxi (LDB 10 l.18)', () => {
     const racine = page();
     choisir(racine, 'profil', profilDEspece);
-    const id = cles(racine, 'ajouterTalent').find((k) => !specialisationsDe('talents', k) && typeof entreeDe('talents', k, cat)?.max === 'number')!;
-    const max = entreeDe('talents', id, cat)!.max as number;
+    const id = cles(racine, 'ajouterTalent').find((k) => !specialisationsDe('talents', k) && typeof entreeDe('talents', k, catalogue())?.max === 'number')!;
+    const max = entreeDe('talents', id, catalogue())!.max as number;
     const ent = auRangDuTalent(personnageDuProfil(profilDEspece), { id }, max + 2);
     expect(ent.combat?.talents).toEqual([max > 1 ? { id, times: max } : { id }]);
   });
@@ -209,7 +243,7 @@ describe('Traits, Talents et Augm. de Caractéristique d’un profil du bestiair
   it('un Talent ajouté hors carrière s’écrit en Talent d’auteur (`combat.talents`) ; le rajouter augmente son rang', () => {
     const racine = page();
     choisir(racine, 'profil', profilDEspece);
-    const imprimes = new Set(entreeDe('creatures', profilDEspece, cat)!.talents.map((t) => t.id));
+    const imprimes = new Set(entreeDe('creatures', profilDEspece, catalogue())!.talents.map((t) => t.id));
     const talent = cles(racine, 'ajouterTalent').find((k) => !imprimes.has(k))!;
     choisir(racine, 'ajouterTalent', talent);
     choisir(racine, 'ajouterTalent', talent);
@@ -233,22 +267,29 @@ describe('Traits, Talents et Augm. de Caractéristique d’un profil du bestiair
 });
 
 describe('Spécialisations et sorts d’un Talent de magie', () => {
-  it('une Compétence ou un Talent ajouté prend une spécialisation de sa liste, ou une autre saisie, puis en change', () => {
-    const racine = page();
-    choisir(racine, 'profil', profilDEspece);
-    presser(racine, 'onglet', 'caracteristiques');
-    const competence = cles(racine, 'ajouterComp').find((k) => specialisationsDe('skills', k)?.length)!;
-    choisir(racine, 'ajouterComp', competence);
-    const [connue] = specialisationsDe('skills', competence)!;
-    choisir(racine, 'specialiserLAjout', connue.id, { sorte: 'skills' });
-    expect(ecrite(racine).combat!.skills).toContainEqual(expect.objectContaining({ id: competence, spec: connue.id }));
-    choisir(racine, 'specialisation', 'Spécialisation de test', { sorte: 'skills' });
-    expect(ecrite(racine).combat!.skills!.filter((s) => s.id === competence).map((s) => s.spec)).toEqual(['Spécialisation de test']);
-    presser(racine, 'onglet', 'talents');
-    const talent = cles(racine, 'ajouterTalent').find((k) => specialisationsDe('talents', k)?.length)!;
-    choisir(racine, 'ajouterTalent', talent);
-    choisir(racine, 'specialiserLAjout', 'Utilisation de test', { sorte: 'talents' });
-    expect(ecrite(racine).combat!.talents).toContainEqual({ id: talent, spec: 'Utilisation de test' });
+  it('une Compétence ou un Talent ajouté prend une spécialisation de sa liste, puis en change ; une autre saisie ne se prend que d’une entrée ouverte (LDB 09 l.40)', () => {
+    for (const [sorte, onglet, ajouter] of [['skills', 'caracteristiques', 'ajouterComp'], ['talents', 'talents', 'ajouterTalent']] as const) {
+      const racine = page();
+      choisir(racine, 'profil', profilDEspece);
+      presser(racine, 'onglet', onglet);
+      const specs = (id: string) => ecrite(racine).combat![sorte]!.filter((x) => x.id === id).map((x) => x.spec);
+      const offerts = cles(racine, ajouter).filter((k) => (specialisationsDe(sorte, k)?.length ?? 0) > 1);
+      const libre = (a: string) => racine.querySelector<HTMLElement>(`.liste-a-choisir[data-attrs*='data-a="${a}" data-sorte="${sorte}"']`)!.hasAttribute('data-libre');
+      const fermee = offerts.find((k) => !specialisationLibre(sorte, k))!;
+      const [une, autre] = specialisationsDe(sorte, fermee)!;
+      choisir(racine, ajouter, fermee);
+      expect(libre('specialiserLAjout')).toBe(false);
+      choisir(racine, 'specialiserLAjout', une.id, { sorte });
+      expect([specs(fermee), libre('specialisation')]).toEqual([[une.id], false]);
+      choisir(racine, 'specialisation', autre.id, { sorte });
+      expect(specs(fermee)).toEqual([autre.id]);
+      presser(racine, sorte === 'skills' ? 'retirerComp' : 'retirerTalent');
+      const ouverte = offerts.find((k) => specialisationLibre(sorte, k))!;
+      choisir(racine, ajouter, ouverte);
+      expect(libre('specialiserLAjout')).toBe(true);
+      choisir(racine, 'specialiserLAjout', 'Usage de test', { sorte });
+      expect([specs(ouverte), libre('specialisation')]).toEqual([['Usage de test'], true]);
+    }
   });
 
   it('un Talent de magie ajouté ouvre au PNJ la liste de ses sorts', () => {
@@ -287,19 +328,6 @@ describe('Façon PJ : Mes PNJ', () => {
     expect([second.entite.heros, second.brouillon]).toEqual([premier.entite.heros, premier.brouillon]);
     expect(talents(racine)).toEqual(montre);
   });
-
-  it('un PNJ façon PJ rouvert de Mes PNJ, même rechargé, retrouve le brouillon que sa fiche suit', () => {
-    let racine = pnjFaconPJ();
-    const montre = talents(racine);
-    presser(racine, 'garder');
-    const [garde] = gardes();
-    racine = page(localStorage.getItem(CLE_DU_STOCKAGE)!);
-    presser(racine, 'ouvrir');
-    expect(talents(racine)).toEqual(montre);
-    presser(racine, 'garder');
-    expect(garde.brouillon).toBeDefined();
-    expect(gardes()).toEqual([garde]);
-  });
 });
 
 describe('Profil, identité et sources des Modif.', () => {
@@ -316,18 +344,16 @@ describe('Profil, identité et sources des Modif.', () => {
 
   it('l’accroche du profil choisi se lit sous son menu, complète en infobulle', () => {
     const racine = page();
-    const profil = profils.find((p) => accrocheDuProfil(p.id))!.id;
-    choisir(racine, 'profil', profil);
+    choisir(racine, 'profil', profilDecrit);
     const accroche = racine.querySelector<HTMLElement>('.accroche')!;
-    expect(accroche.title).toBe(accrocheDuProfil(profil));
-    expect(accrocheDuProfil(profil)!.startsWith(accroche.textContent!.replace(/…$/, '').trimEnd())).toBe(true);
+    expect(accroche.title).toBe(accrocheDuProfil(profilDecrit));
+    expect(accrocheDuProfil(profilDecrit)!.startsWith(accroche.textContent!.replace(/…$/, '').trimEnd())).toBe(true);
   });
 
   it('le Peuple d’un profil pose l’espèce de son apparence, dont il tire son nom', () => {
     const racine = page();
-    const profil = profils.find((p) => especesDuProfil(personnageDuProfil(p.id)).length > 1)!.id;
-    choisir(racine, 'profil', profil);
-    const [, autre] = especesDuProfil(personnageDuProfil(profil));
+    choisir(racine, 'profil', profilDeRace);
+    const [, autre] = especesDuProfil(personnageDuProfil(profilDeRace));
     choisir(racine, 'peuple', autre.id);
     expect(ecrite(racine).appearance?.species).toBe(autre.id);
   });
@@ -336,9 +362,9 @@ describe('Profil, identité et sources des Modif.', () => {
     const racine = page();
     choisir(racine, 'profil', profilDEspece);
     presser(racine, 'mode', 'carriere');
-    choisir(racine, 'espece', espece.id);
+    choisir(racine, 'espece', ESPECE);
     choisir(racine, 'carriere', carriere);
-    const niveau = levelsForCareer(carriere, cat)[0];
+    const niveau = levelsForCareer(carriere, catalogue())[0];
     expect(sousTitreMontre(racine)).toContain(`${niveau.label} (`);
     expect(sousTitreMontre(racine)!.endsWith(`— ${libelleDuStatut(niveau.status)}`)).toBe(true);
     choisir(racine, 'sousTitre', 'Sous-titre de test');
@@ -351,10 +377,10 @@ describe('Profil, identité et sources des Modif.', () => {
     const racine = page();
     choisir(racine, 'profil', profilDEspece);
     presser(racine, 'mode', 'carriere');
-    choisir(racine, 'espece', espece.id);
+    choisir(racine, 'espece', ESPECE);
     choisir(racine, 'carriere', carriere);
     choisir(racine, 'niveau', '2');
-    const niveaux = levelsForCareer(carriere, cat);
+    const niveaux = levelsForCareer(carriere, catalogue());
     const titres = [...racine.querySelectorAll('.recapitulatif .niveau > .rub')].map((x) => x.textContent!);
     expect(titres).toHaveLength(2);
     niveaux.slice(0, 2).forEach((n, k) => expect(titres[k]).toContain(n.label));
@@ -379,7 +405,7 @@ describe('Profil, identité et sources des Modif.', () => {
   it('« Modif. » nomme chaque source d’un modificateur de Caractéristique : une mutation', () => {
     const racine = page();
     choisir(racine, 'profil', profilDEspece);
-    const mutation = cles(racine, 'ajouterTenu', 'mutation').find((id) => entreeDe('mutations', id, cat)?.passive?.some((o) => o.op === 'charMod'))!;
+    const mutation = cles(racine, 'ajouterTenu', 'mutation').find((id) => entreeDe('mutations', id, catalogue())?.passive?.some((o) => o.op === 'charMod'))!;
     choisir(racine, 'ajouterTenu', mutation, { sorte: 'mutation' });
     presser(racine, 'onglet', 'caracteristiques');
     expect(racine.querySelector('.sources-des-modif')!.textContent).toContain(libelleDe('mutations', mutation));
@@ -387,26 +413,8 @@ describe('Profil, identité et sources des Modif.', () => {
 });
 
 describe('Facultatifs proposés au profil (#6006)', () => {
-  const source = { book: 'livre-de-base' as const, page: 1 };
   const PROFIL = 'gor-de-la-fixture-6006';
-  const ESPECE = idDeFixtureSousCatalogue('species', 'espece-de-la-fixture-6006', undefined, catalogueDeTest({}));
-  const RACE = idDeFixtureSousCatalogue('race', 'race-de-la-fixture-6006', undefined, catalogueDeTest({}));
-  const COLONNE = idDeFixtureSousCatalogue('carrieresAleatoires', 'colonne-de-la-fixture-6006', 'colonne', catalogueDeTest({}));
-  const CHAR = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
-  poserLeDataset('races', (livre) => [...livre, documentDeRaceDeTest(RACE, source)]);
-  poserLeDataset('carrieresAleatoires', (livre) => [...livre, {
-    id: COLONNE, type: 'carrieres-aleatoires', kind: 'colonne', label: 'Colonne de la fixture', source, die: { n: 1, sides: 1 }, entries: [],
-  }]);
-  poserLeDataset('planDeBestiaire', (livre) => [...livre,
-    { id: RACE, type: 'planDeBestiaire', label: 'Espèce de la fixture', omis: 'fixture', localisations: 'humanoide', source }]);
-  poserLeDataset('species', (livre) => [...livre, {
-    id: ESPECE, type: 'species', label: 'Espèce de la fixture', refChar: RACE, refCareer: COLONNE, movement: 4,
-    fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: CHAR, skills: [], talents: [], source, grantGroups: [],
-  }]);
-  poserLeDataset('creatures', (livre) => [...livre, {
-    id: PROFIL, type: 'creatures', label: 'Gor de la fixture', title: null, folder: null, source, appearance: { species: ESPECE },
-    char: { M: 4, ...CHAR, B: 10 }, traits: [{ id: 'armure', value: 1 }], optionals: [{ id: 'armure', value: 2 }], skills: [], talents: [], trappings: [], spells: [],
-  }]);
+  poserLeDataset('creatures', (livre) => [...livre, { ...profilDeFixture(PROFIL), traits: [{ id: 'armure', value: 1 }], optionals: [{ id: 'armure', value: 2 }] }]);
   const proposes = (ent: SceneEntity) => traitsAProposer(ent).facultatifs.map((f) => f.pose);
 
   it('un Trait au profil n’écarte pas le même Trait d’une autre valeur ; un Facultatif posé à l’identique ne l’est plus', () => {

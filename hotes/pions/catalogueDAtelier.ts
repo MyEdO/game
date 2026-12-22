@@ -44,10 +44,10 @@ export function grille(colonnes: Colonne[], sources: { source: string; abrege: s
   return section('grille', 'Caractéristiques', grilles + note + blessures, ' data-rafraichir="grille"');
 }
 
-interface Ajout { offerts: ListeDAtelier; attendu?: { id: string; options: ListeDAtelier } }
+interface Ajout { offerts: ListeDAtelier; attendu?: { id: string; options: ListeDAtelier; libre: boolean } }
 interface Entree {
   cle: string; libelle: string; deLAuteur: boolean;
-  specialisation?: { nom: string; options: ListeDAtelier; valeur: string };
+  specialisation?: { nom: string; options: ListeDAtelier; valeur: string; libre: boolean };
 }
 type Sorte = 'skills' | 'talents';
 
@@ -55,13 +55,13 @@ function ajout(sorte: Sorte, { offerts, attendu }: Ajout): string {
   const liste = sorte === 'skills'
     ? choix('', 'data-a="ajouterComp" data-codex="skills"', offerts, attendu?.id, 'Ajouter : compétences')
     : choix('', 'data-a="ajouterTalent" data-codex="talents"', offerts, attendu?.id, 'Ajouter : talents');
-  return liste + (attendu ? listeAChoisir(attendu.options, '', `data-a="specialiserLAjout" data-sorte="${sorte}"`, { coche: COCHE, attente: 'Spécialisation', libre: true }) : '');
+  return liste + (attendu ? listeAChoisir(attendu.options, '', `data-a="specialiserLAjout" data-sorte="${sorte}"`, { coche: COCHE, attente: 'Spécialisation', libre: attendu.libre }) : '');
 }
 
 /** Le nom d'une entrée et, à sa suite sur la ligne, le choix de sa spécialisation. */
 function nomEtSpecialisation(sorte: Sorte, x: Entree): [string, string] {
   const s = x.specialisation;
-  return s ? [esc(s.nom), listeAChoisir(s.options, s.valeur, `data-a="specialisation" data-sorte="${sorte}" data-ref="${esc(x.cle)}"`, { coche: COCHE, attente: 'À préciser', libre: true })] : [esc(x.libelle), ''];
+  return s ? [esc(s.nom), listeAChoisir(s.options, s.valeur, `data-a="specialisation" data-sorte="${sorte}" data-ref="${esc(x.cle)}"`, { coche: COCHE, attente: 'À préciser', libre: s.libre })] : [esc(x.libelle), ''];
 }
 /** La tête des colonnes que tiennent les bouts des lignes d'une liste. */
 const tete = (...colonnes: string[]) => `<div class="tete-de-lignes">${colonnes.map((c) => rubrique({ texte: c })).join('')}</div>`;

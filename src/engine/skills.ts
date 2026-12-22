@@ -10,6 +10,7 @@ import {
   estCharKey,
   montantAffiche,
   verser,
+  type Difficulty,
   type LigneDeModificateur,
   type LigneDeSource,
   type ModificateursDuTest,
@@ -126,11 +127,12 @@ export function testValue(
 }
 
 /** Les modificateurs de situation que le Test déclare (`modificateurs`, `flowTestSchema`) retenus pour le jeteur `c` : chaque
- *  `when` se juge sur lui seul, chaque `mod` se lit sans tirage. LDB 12 l.137 */
+ *  `when` se juge sur lui seul, sous le monde du Test (`monde`), chaque `mod` se lit sans tirage. LDB 12 l.137 ;
+ *  Lustria 83 l.17 */
 function modificateursDeSituation(c: Combatant, sujet: SujetContextualise, cat: Catalogue): ModLine[] {
   if (!sujet.modificateurs?.length) return [];
   const vue = buildActorView(c, cat);
-  const cc: ConditionCtx = { flags: {}, gameTime: 0, target: vue, caster: vue, party: [c] };
+  const cc: ConditionCtx = { flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], monde: sujet.monde };
   return sujet.modificateurs
     .filter((m) => m.when === undefined || evalCondition(m.when, cc))
     .map((m) => ({ label: m.label, value: valeurSansTirage(m.mod, c, cat), famille: 'jet' as const, ref: regleDuModificateur(m.mod) }));
@@ -152,7 +154,7 @@ export const cleDuTeste = (teste: TestDesigne): string => (teste.skill ? refKey(
 /** La voie de Test que désigne la clé `cle` (`cleDuTeste`). */
 export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { characteristic: cle } : { skill: parseRefKey(cle) });
 
-export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'groupes'> & Pick<FlowTest, 'modificateurs'>;
+export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'groupes'> & Pick<FlowTest, 'modificateurs'> & Pick<ConditionCtx, 'monde'>;
 
 /** Le membre de `membres` à la plus faible, ou à la meilleure valeur de Test au `sujet` (`testValue`), selon `sens`, le
  *  premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.273 */
@@ -350,11 +352,11 @@ function caracteristiqueDuSujet({ skill, characteristic }: SujetDuJet, cat: Cata
   return characteristic ?? (skill ? skillCharKeyById(skill.id, cat) : undefined);
 }
 
-/** Vrai quand un effet actif interdit à `c` la Chance aux Tests de la Caractéristique de `sujet`
- *  (`ActiveEffect.chanceInterdite`). CRB 047 l.77 */
-export function chanceInterdite(c: Combatant, sujet: SujetDuJet, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const car = caracteristiqueDuSujet(sujet, cat);
-  return car !== undefined && (c.activeEffects ?? []).some((e) => e.chanceInterdite === car);
+/** Vrai quand un effet actif interdit à `c` toute Chance, ou celle des Tests de la Caractéristique de `sujet`
+ *  (`ActiveEffect.chanceInterdite`) ; sans `sujet`, la dépense n'est pas celle d'un Test. Lustria 83 l.126 ; CRB 047 l.77 */
+export function chanceInterdite(c: Combatant, sujet: SujetDuJet | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const car = sujet && caracteristiqueDuSujet(sujet, cat);
+  return (c.activeEffects ?? []).some((e) => e.chanceInterdite === 'toute' || (car !== undefined && e.chanceInterdite === car));
 }
 
 /** Le Test au choix où `actor` a la plus forte valeur, parmi ceux qu'il peut tenter (`peutTenter`), et cette valeur ;
@@ -526,9 +528,11 @@ export interface OptionsDuGroupe {
   tenter?: (c: Combatant) => boolean;
 }
 
-/** Une voie d'un Test au choix : le Test, et les modificateurs qu'il pose sur la cible. */
+/** Une voie d'un Test au choix : le Test, la Difficulté qui lui est propre pour chaque jeteur (sans elle, celle de tout le
+ *  Test), et les modificateurs qu'il pose sur la cible. CRB 040 l.5 */
 export interface VoieDuTest {
   test: SujetDuJet;
+  difficulty?: (actor: Combatant) => Difficulty;
   surLaCible?: readonly ModLine[];
 }
 

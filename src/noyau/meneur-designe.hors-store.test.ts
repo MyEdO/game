@@ -102,15 +102,15 @@ describe('le meneur désigné mène le groupe', () => {
     banc.setState({ battle: { combatants: banc.getState().party } as never });
     banc.getState().designerLeMeneur(B);
     expect(banc.getState().meneurChoisi).toBeNull();
-    expect(banc.getState().refus?.raison).toBe(t('meneur.refus.enCombat'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'meneurEnCombat' });
   });
 
   it('refus dits : un héros hors du groupe, un héros qui n’est pas debout', () => {
     banc.getState().designerLeMeneur('inconnu');
-    expect(banc.getState().refus?.raison).toBe(t('meneur.refus.horsDuGroupe', { id: 'inconnu' }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'herosAbsentDuGroupe' });
     blesser(B, 0);
     banc.getState().designerLeMeneur(B);
-    expect(banc.getState().refus?.raison).toBe(t('meneur.refus.aTerre', { heros: B.toUpperCase() }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'meneurPasDebout', qui: B.toUpperCase() });
     expect(banc.getState().meneurChoisi).toBeNull();
   });
 
@@ -161,7 +161,7 @@ describe('le siège du monde désigne le meneur — intention routée', () => {
     poser([hero(A), hero(B)], HOTE);
     banc.setState({ battle: { combatants: banc.getState().party } as never });
     expect(intention(0, B)).toBe('appliquee');
-    expect(banc.getState().refus?.raison).toBe(t('meneur.refus.enCombat'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'meneurEnCombat' });
     expect(banc.getState().meneurChoisi).toBeNull();
   });
 
@@ -169,7 +169,7 @@ describe('le siège du monde désigne le meneur — intention routée', () => {
     poser([hero(A), hero(B, 0)], HOTE);
     expect(intention(0, B)).toBe('appliquee');
     expect(banc.getState().meneurChoisi).toBeNull();
-    expect(banc.getState().refus?.raison).toBe(t('meneur.refus.aTerre', { heros: B.toUpperCase() }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'meneurPasDebout', qui: B.toUpperCase() });
   });
 
   it('l’écran porte le refus quand ce siège ne tient pas la décision : la désignation et la marche (#5298)', () => {

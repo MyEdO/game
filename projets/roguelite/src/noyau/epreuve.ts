@@ -14,7 +14,8 @@ import {
   type Combatant,
   type SujetDuJet,
   testSkillLabel,
-  voiesDuTestDeScene, refusDit,
+  humanizeRefus,
+  voiesDuTestDeFlux,
 } from '../../../../src/noyau';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
 import { lignesDuJournal, piloterLaPartie, type PartieEnAuto, type Resultat } from './partie';
@@ -35,7 +36,7 @@ export type IssueDEpreuve = { groupe: Combatant[]; journal: string[] }
 const DUREE = TIME_COST.combatRound;
 
 /** Le Test de l'épreuve jeté par le seul `testeur`, sans Soutien ; sur la `voie` choisie parmi celles du Test
- *  (`voiesDuTestDeScene`), sinon sur la meilleure qu'il peut tenter. EDOC 08 l.27 ; LDB 12 l.195 */
+ *  (`voiesDuTestDeFlux`), sinon sur la meilleure qu'il peut tenter. EDOC 08 l.27 ; LDB 12 l.195 */
 export function jouerLEpreuveDans(o: PartieAuGroupe, testeur: string, epreuve: Epreuve, voie?: SujetDuJet): IssueDEpreuve {
   const test = voie ? { ...epreuve.flux.test, ...voie, ou: undefined } : epreuve.flux.test;
   const jouee: Epreuve = { ...epreuve, flux: { ...epreuve.flux, test: { ...test, testeur, noSupport: true } } };
@@ -50,7 +51,7 @@ export function conduireLEpreuve(
 ): IssueDEpreuve {
   const journal: string[] = [];
   let resolu: { jet: TestJete; voie: SujetDuJet } | null = null;
-  const voies = voiesDuTestDeScene(epreuve.flux.test, []);
+  const voies = voiesDuTestDeFlux(epreuve.flux.test, []);
   let refus: string | undefined;
   const pilote = ouvrir((r) => {
       journal.push(...lignesDuJournal(r));
@@ -61,7 +62,7 @@ export function conduireLEpreuve(
         const voie = reference.genre === 'competence' ? voies.find((v) => v.skill?.id === reference.id) : undefined;
         if (voie) resolu = { jet, voie };
       }
-      if (r.refus) { refus = refusDit(r.refus); journal.push(refus); }
+      if (r.refus) { refus = humanizeRefus(r.refus); journal.push(refus); }
   });
   const { partie, pomper } = pilote;
   pomper();
@@ -85,14 +86,14 @@ export function conduireLEpreuve(
 export function partiesDuTest(flux: FluxDEpreuve, cat: Catalogue): { competence: string; voies: string[]; difficulte: string } {
   const { difficulty } = flux.test;
   return {
-    competence: testSkillLabel(flux.test) ?? '', voies: voiesDuTestDeScene(flux.test, []).map((v) => testSkillLabel(v) ?? ''),
+    competence: testSkillLabel(flux.test) ?? '', voies: voiesDuTestDeFlux(flux.test, []).map((v) => testSkillLabel(v) ?? ''),
     difficulte: difficulty ? libelleDeDifficulte(difficulty, coeurDeLaPartie(cat)) : '',
   };
 }
 
-/** Les voies du Test de l'épreuve (`voiesDuTestDeScene`) que `heros` peut tenter. LDB 09 l.30 ; EDOC 08 l.27 */
+/** Les voies du Test de l'épreuve (`voiesDuTestDeFlux`) que `heros` peut tenter. LDB 09 l.30 ; EDOC 08 l.27 */
 export const voiesTentables = (heros: Combatant, flux: FluxDEpreuve): SujetDuJet[] =>
-  voiesDuTestDeScene(flux.test, []).filter((v) => peutTenter(heros, v));
+  voiesDuTestDeFlux(flux.test, []).filter((v) => peutTenter(heros, v));
 
 /** Ce qu'un héros vise à un Test : la Compétence testée, la cible du jet, ses chances en pour cent. */
 export interface Visee { competence: string; cible: number; chances: number }

@@ -10,7 +10,7 @@ import { areneDuCombat, RENCONTRE_DE_L_ARENE } from '../../src/hote/combat';
 import { brouillonALaForme } from '../../src/hote/brouillonEcrit';
 import { stockageWeb } from '../../src/hote/stockageWeb';
 import { lireLeTexte, retirerLaCle } from '../../src/lib/stockage';
-import { etatCivilDuBrouillon, refusDeLEdition, refusDit, refusDuBrouillon, toBrass } from '../../src/noyau';
+import { etatCivilDuBrouillon, refusDeLEdition, humanizeRefus, refusDuBrouillon, toBrass } from '../../src/noyau';
 import {
   aLaBourse,
   auNomFixe,
@@ -91,7 +91,7 @@ function lireLeSuivi(ent: SceneEntity, brut: unknown, divinite: string | undefin
   if (!ent.heros) return { raison: 'ce PNJ n’est pas créé façon PJ' };
   const lu = brouillonALaForme(brut, catalogue());
   if ('ecart' in lu) return { raison: lu.refus };
-  const refus = refusDit(refusDeLEdition(lu.brouillon.procedure, catalogue()) ?? refusDuBrouillon(lu.brouillon, catalogue()), catalogue());
+  const refus = humanizeRefus(refusDeLEdition(lu.brouillon.procedure, catalogue()) ?? refusDuBrouillon(lu.brouillon, catalogue()), catalogue());
   if (refus !== null) return { raison: refus };
   const { species, carrieres } = ent.heros;
   if (lu.brouillon.speciesId !== species.id) return { raison: 'son brouillon est d’une autre espèce que sa fiche' };
@@ -99,7 +99,7 @@ function lireLeSuivi(ent: SceneEntity, brut: unknown, divinite: string | undefin
   if (lu.brouillon.careerId !== premiere) return { raison: 'son brouillon est d’une autre carrière que sa fiche' };
   const ouvertes = carrieresOuvertes(species.id, false);
   const fermee = suivantes.find((id) => !ouvertes.some((c) => c.id === id));
-  if (fermee !== undefined) return { raison: `${libelleDe('careers', fermee)} : ${refusDit({ motif: 'especeFermee' }, catalogue())}` };
+  if (fermee !== undefined) return { raison: `${libelleDe('careers', fermee)} : ${humanizeRefus({ motif: 'especeFermee' }, catalogue())}` };
   return suiviALaDivinite(lu.brouillon, divinite);
 }
 

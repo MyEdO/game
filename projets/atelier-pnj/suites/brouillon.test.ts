@@ -20,7 +20,7 @@ import {
 } from '../atelier';
 import { chargerLePnjEnCours, CLE_DU_STOCKAGE, ecrireLeDocument, identiteDuBrouillon, lireLeDocument, type PnjGarde } from '../mesPnj';
 import { projetDeLAtelier } from '../page';
-import { cat, choisir, garderEnTroupe, gardes, page, POS, presser } from './page.testkit';
+import { cat, choisir, garderEnTroupe, gardes, page, POS, presser, recharger } from './page.testkit';
 
 const ESPECES = especesOffertes(newDraft(0), cat).filter((sp) => careersForSpecies(sp, false, cat).length);
 const COUPLES = ESPECES.flatMap((sp) => careersForSpecies(sp, false, cat).map((c) => [sp.id, c.id] as const));
@@ -257,6 +257,15 @@ describe('la page et le brouillon tenu', () => {
     return tous[tous.length - 1];
   };
   const ORDINAIRE = brouillonDuPJ(ESPECE, CARRIERE, GRAINE_TENUE, {});
+
+  it('un PNJ façon PJ gardé, rechargé puis rouvert de Mes PNJ, retrouve le brouillon que sa fiche suit', () => {
+    presser(page(), 'mode', 'heros');
+    presser(document.querySelector('main')!, 'garder');
+    const [garde] = gardes();
+    const racine = recharger();
+    presser(racine, 'ouvrir');
+    expect([garde.brouillon === undefined, dernier(racine), gardes().length]).toEqual([false, garde, 1]);
+  });
 
   it('monter de Niveau garde le brouillon et refait la fiche', () => {
     const racine = rouverte(ORDINAIRE);

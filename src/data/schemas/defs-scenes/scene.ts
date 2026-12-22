@@ -61,6 +61,7 @@ import { affinerAvecCatalogues, idDActeur, idDe, recordDIds, ref, refOuSpec, ref
 import { porteLeMarqueur } from '../catalogue/marqueurs';
 import { champsDeChoix } from '../grammaire/choixDeCreation';
 import { parcoursDe, refusDuParcours, type ParcoursDeCarriere } from '../../../engine/pnjDeCarriere';
+import { texteDeLaFaute } from '../../../engine/fauteDeDonnee';
 import { refusDeLaFiche } from '../../../engine/heroDeFiche';
 import { ficheDeHerosSchema, partDeLaFiche, type FicheDeHerosEcrite } from '../grammaire/ficheDeHeros';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID } from '../grammaire/sousListes';
@@ -231,7 +232,8 @@ export function refusDuPnjDeCarriere(ent: PnjAJuger, cat: Catalogue): string | u
   if (ent.heros) return 'un PNJ créé façon PJ porte son parcours dans sa fiche (« heros.carrieres »)';
   if (ent.statblock || ent.presetId || !ent.creature) return 'un PNJ de carrière part d’un profil du Bestiaire (« creature »), sans statbloc ni preset';
   if (ent.appearance?.tenue) return 'un PNJ de carrière porte la tenue de sa carrière actuelle, sans tenue d’auteur';
-  return refusDuParcours(parcours, porteurDuProfil(entreeDe('creatures', ent.creature.id, cat) ?? {}, cat), cat);
+  const faute = refusDuParcours(parcours, porteurDuProfil(entreeDe('creatures', ent.creature.id, cat) ?? {}, cat), cat);
+  return faute && texteDeLaFaute(faute);
 }
 
 /** Un élément de `combat.optionals` d'une entité de scène (`LDB 76 l.45`) : un Trait posé, ou une note « swap » du
@@ -344,7 +346,7 @@ export function refusDeLEntite(ent: EntiteAJuger, cat: Catalogue): FauteDEntite[
       const autres = ([...CLES_DU_CORPS, 'statblock', 'presetId'] as const).filter((k) => ent[k] !== undefined);
       if (autres.length) fautes.push({ chemin: ['heros'], message: `fiche de héros EXCLUSIVE — ${autres.map((k) => `« ${k} »`).join(', ')} : un PNJ créé façon PJ n'a ni corps, ni statbloc, ni preset` });
       const fiche = refusDeLaFiche(partDeLaFiche(ent.heros), cat);
-      if (fiche) fautes.push({ chemin: ['heros'], message: fiche });
+      if (fiche) fautes.push({ chemin: ['heros'], message: texteDeLaFaute(fiche) });
       for (const k of HORS_DE_LA_FICHE_DE_HEROS) {
         if (ent.combat?.[k] !== undefined) fautes.push({ chemin: ['combat', k], message: `« combat.${k} » sans effet sur un PNJ créé façon PJ : sa fiche de héros (« heros ») porte son profil entier` });
       }

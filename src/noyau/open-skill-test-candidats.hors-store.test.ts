@@ -2,9 +2,8 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { previsualiserLeTest, runFlow } from './combatEffects';
-import { testFlow } from './monde/flow';
+import { flowFromEffects, testFlow } from './monde/flow';
 import { fenetreDesParticipants } from './cascade';
-import { testValue } from '../engine/skills';
 import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
@@ -79,7 +78,7 @@ describe('Test « de X ou de Y » imposé à son porteur — seules ses voies te
     const savant = porteur('savant', [{ id: 'savoir', spec: 'reikland', advances: 40 }]);
     banc.setState({ battle: null, pendingTest: null, pendingCascade: null, travelPlan: null, scene: null, flags: {}, party: [guide, savant] });
     const test = { ...premiere, ou, difficulty: 'intermediaire' as const, requireSL: 0 };
-    runFlow(banc.getState, banc.setState, testFlow(test, EMPTY_FLOW, EMPTY_FLOW), 'imposé', undefined, { heroId: guide.id });
+    runFlow(banc.getState, banc.setState, testFlow(test, EMPTY_FLOW, flowFromEffects([{ type: 'setFlag', flag: 'echoue', value: true }])), 'imposé', undefined, { heroId: guide.id });
   };
   const options = () => fenetreDesParticipants(banc.getState())?.voie?.options.map((o) => o.valeur);
 
@@ -97,12 +96,8 @@ describe('Test « de X ou de Y » imposé à son porteur — seules ses voies te
     expect(options()?.sort()).toEqual(['orientation', 'savoir|reikland']);
   });
 
-  it('le porteur qui ne peut tenter aucune des voies subit le Test sur celle de sa plus forte chance, sans voie offerte', () => {
-    const guide = porteur('guide', []);
-    const charpentier = { skill: { id: 'metier', spec: 'charpentier' } };
-    ouvrir(guide, [SAVOIR, charpentier]);
-    const forte = testValue(guide, charpentier, undefined, cat) > testValue(guide, SAVOIR, undefined, cat) ? charpentier : SAVOIR;
-    const pt = banc.getState().pendingTest!;
-    expect([pt.actorId, pt.sujet, options()]).toEqual(['guide', forte, undefined]);
+  it('le porteur qui ne peut tenter aucune des voies échoue sans jeter ; LDB 09 l.30 ; CRB 020 l.17', () => {
+    ouvrir(porteur('guide', []), [SAVOIR, { skill: { id: 'metier', spec: 'charpentier' } }]);
+    expect([banc.getState().pendingTest, banc.getState().flags]).toEqual([null, { echoue: true }]);
   });
 });

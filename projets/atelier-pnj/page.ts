@@ -7,7 +7,7 @@ import {
   type OngletDAtelier, type SaisieDAtelier, type SourceDeListe,
 } from '../../hotes/pions/pageDAtelier';
 import { t } from '../../src/i18n';
-import { newDraft, parseRefKey, refKey, refusDit, type CreatorDraft } from '../../src/noyau';
+import { newDraft, parseRefKey, refKey, humanizeRefus, type CreatorDraft } from '../../src/noyau';
 import { memeJsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import type { Aide } from './aides';
 import {
@@ -84,6 +84,7 @@ import {
   grilleDuPersonnage,
   libelleDe,
   mutationsDuCatalogue,
+  specialisationLibre,
   specialisationsDe,
   niveauxDeLaCarriere,
   nomme,
@@ -388,7 +389,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       } catch {
         const [, ...suivantes] = Object.keys(parcours);
         const fermee = suivantes.find((id) => !carrieresOuvertes(sp, false).some((c) => c.id === id));
-        e.message = `Fiche refusée : ${fermee === undefined ? 'ces choix ne font pas un personnage complet' : `${libelleDe('careers', fermee)}, ${refusDit({ motif: 'especeFermee' }, catalogue())}`}.`;
+        e.message = `Fiche refusée : ${fermee === undefined ? 'ces choix ne font pas un personnage complet' : `${libelleDe('careers', fermee)}, ${humanizeRefus({ motif: 'especeFermee' }, catalogue())}`}.`;
       }
     } else {
       e.ent = auProfil(espece ? dEspece(e.ent, espece) : e.ent, e.ent.creature?.id ?? e.profil, e.mode === 'carriere' ? p : undefined);
@@ -601,14 +602,14 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
   /** Les choix spécialisés d'un Talent ou d'une Compétence à ajouter ou à modifier. MyEdO/game#5815 */
   function ajout(sorte: 'skills' | 'talents', offerts: readonly Choix[]) {
     const id = e.aSpecialiser?.sorte === sorte ? e.aSpecialiser.id : undefined;
-    return { offerts: arbre(offerts), ...(id === undefined ? {} : { attendu: { id, options: arbre(specialisationsDe(sorte, id)!) } }) };
+    return { offerts: arbre(offerts), ...(id === undefined ? {} : { attendu: { id, options: arbre(specialisationsDe(sorte, id)!), libre: specialisationLibre(sorte, id) } }) };
   }
 
   function designation(sorte: 'skills' | 'talents', x: { id: string; spec?: string; deLAuteur: boolean }) {
     const specs = x.deLAuteur ? specialisationsDe(sorte, x.id) : undefined;
     return {
       cle: refKey(x.id, x.spec),
-      ...(specs ? { specialisation: { nom: libelleDe(sorte, x.id), options: arbre(specs), valeur: x.spec ?? '' } } : {}),
+      ...(specs ? { specialisation: { nom: libelleDe(sorte, x.id), options: arbre(specs), valeur: x.spec ?? '', libre: specialisationLibre(sorte, x.id) } } : {}),
     };
   }
 
@@ -886,7 +887,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     const [, ...suivantes] = Object.keys(avant ? e.ent.heros!.carrieres : {});
     const dits = [
       ...(neuves.length ? [`Sa fiche est refaite pour ${neuves.join(' et ')}.`] : []),
-      ...suivantes.filter((id) => !(id in ent.heros!.carrieres)).map((id) => `${libelleDe('careers', id)} retirée : ${refusDit({ motif: 'especeFermee' }, catalogue())}.`),
+      ...suivantes.filter((id) => !(id in ent.heros!.carrieres)).map((id) => `${libelleDe('careers', id)} retirée : ${humanizeRefus({ motif: 'especeFermee' }, catalogue())}.`),
     ];
     if (!avant) nouveau();
     const { entite: { id }, brouillon: _b, divinite: _d, ...enveloppe } = courant();

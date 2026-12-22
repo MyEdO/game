@@ -19,8 +19,8 @@ import type { Combatant } from '../../engine/types';
 import { initialNet, type NetState } from '../../noyau/etat';
 import { t } from '../../i18n';
 import { composerLeJeu } from '../catalogue';
-import type { RefusDuCanal } from '../../engine/journal';
-import { refusDit } from '../../noyau/codex/refus';
+import type { RaisonDuRefus } from '../../engine/journal';
+import { humanizeRefus } from '../../noyau/codex/refus';
 
 /** Un héros riche, à PX, qui doit une Faveur Mineure. */
 function heros(label: string, seed: number): Combatant {
@@ -52,9 +52,9 @@ function table() {
   const host = new HostSession({
     build: 'test',
     applyIntent: (action, args, seat) => {
-      let refus: RefusDuCanal | undefined;
+      let refus: RaisonDuRefus | undefined;
       appliquerLIntentionDUnSiege(banc.getState, seat, action, args, (raison) => { refus = raison; });
-      return refus && refusDit(refus);
+      return refus && humanizeRefus(refus);
     },
     getSnapshot: () => ({}),
   });

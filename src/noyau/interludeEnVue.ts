@@ -7,7 +7,7 @@
  * banque et leur retrait. Lecteur PUR de données : coûts, bourses et montants en nombres et en `Money`, que l'hôte
  * compose (`Projection.interlude`).
  */
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -38,29 +38,29 @@ import type { PlayerText } from '../i18n/playerText';
 
 /** Un geste d'interlude : son nom, ce qu'il coûte (`null` : rien), le verbe qui le joue, et pourquoi il ne se joue pas
  *  maintenant (`null` s'il se joue). */
-export interface GesteDInterlude { libelle: string; cout: CoutDeLaValeur | null; geste: GesteDuNoyau; refus: RefusDuCanal | null }
+export interface GesteDInterlude { libelle: string; cout: CoutDeLaValeur | null; geste: GesteDuNoyau; refus: RaisonDuRefus | null }
 
 /** Une Activité jouée par son verbe : son nom, ce qui la ferme toute (`refus`), et ses gestes, un seul sans cible, un par
  *  cible sinon (`cible` : elle en vise une). */
-export interface ActiviteEnVue { id: string; libelle: string; refus: RefusDuCanal | null; cible: boolean; gestes: GesteDInterlude[] }
+export interface ActiviteEnVue { id: string; libelle: string; refus: RaisonDuRefus | null; cible: boolean; gestes: GesteDInterlude[] }
 
 /** Un choix de l'Activité que compose un héros : son axe, son nom, puis chaque valeur qu'il ouvre, ce qu'elle coûte
  *  (`null` : rien), le geste qui la prend, ce qui la ferme, et si c'est la sienne. */
 export interface ChoixDInterlude {
   axe: AxeDe<'interlude'>; libelle: string;
   quantite?: { valeur: number; min: number; max: number; pas: number };
-  valeurs: { libelle: string; cout: CoutDeLaValeur | null; geste: GesteDuNoyau; refus: RefusDuCanal | null; choisie: boolean }[];
+  valeurs: { libelle: string; cout: CoutDeLaValeur | null; geste: GesteDuNoyau; refus: RaisonDuRefus | null; choisie: boolean }[];
 }
 
 /** Un dépôt en banque à faire : son verbe et le héros qu'il pose, ce qui le ferme, chaque genre de dépôt fermé par sa
  *  raison, et le montant que la bourse couvre au plus, en sous de cuivre, par pas d'une pistole. */
-export interface DepotAFaire { geste: GesteDuNoyau; refus: RefusDuCanal | null; genres: { valeur: GenreDeDepot; refus: RefusDuCanal | null }[]; max: number; pas: number }
+export interface DepotAFaire { geste: GesteDuNoyau; refus: RaisonDuRefus | null; genres: { valeur: GenreDeDepot; refus: RaisonDuRefus | null }[]; max: number; pas: number }
 
 /** Un dépôt en banque : son héros, son genre, son montant, ce que rend un investissement et à quel Indice (`null` hors
  *  d'un investissement), le verbe qui le retire et ce qui ferme ce retrait. */
 export interface DepotEnVue {
   uid: string; heros: { id: string; nom: PlayerText }; genre: GenreDeDepot; montant: Money;
-  investissement: { indice: number; rendu: Money } | null; geste: GesteDuNoyau; refus: RefusDuCanal | null;
+  investissement: { indice: number; rendu: Money } | null; geste: GesteDuNoyau; refus: RaisonDuRefus | null;
 }
 
 /** Un héros de l'interlude : ses Activités restantes sur celles qu'il a reçues, ses PX et sa bourse, l'Événement de sa
@@ -117,7 +117,7 @@ function compositionDuHeros(s: Jeu, h: Combatant): Pick<HerosDInterlude, 'compos
 function activitesDuHeros(s: Etat, h: Combatant): ActiviteEnVue[] {
   const cat = catalogueDu(s);
   const ferme = refusDActivite(s, h.id);
-  const parCible = (id: string, libelle: string, gestes: GesteDInterlude[]): ActiviteEnVue => ({ id, libelle, refus: gestes.length ? ferme : ferme ?? t('interlude.sansCible'), cible: true, gestes });
+  const parCible = (id: string, libelle: string, gestes: GesteDInterlude[]): ActiviteEnVue => ({ id, libelle, refus: gestes.length ? ferme : ferme ?? { motif: 'activiteSansCible' }, cible: true, gestes });
   const favors = (s.favors ?? []).filter((f) => f.heroId === h.id && f.sens === 'due');
   const invention = inventionPlanifiee(h, cat)?.resultat;
   const inventee = invention ? garanti(entreeDe('trappings', invention, cat), invention, 'invention planifiée') : undefined;

@@ -3,7 +3,7 @@
  *  refus, sa partie fermée, sans rien montrer ni rendre. MyEdO/game#7427 */
 import { expect, it, vi } from 'vitest';
 import { ouvrirAuGroupe, type JeuOuvert } from '../../src/hote/partie';
-import { newDraft, refusDeLEdition, refusDit } from '../../src/noyau';
+import { newDraft, refusDeLEdition, humanizeRefus } from '../../src/noyau';
 import { creationDAtelier } from './creationDAtelier';
 
 const JEU: JeuOuvert = {
@@ -15,7 +15,7 @@ it('un brouillon d’une autre édition ne s’ouvre pas : son refus rendu, sa p
   const o = { ...ouvrirAuGroupe({ graine: 1, regles: {}, coeur: '5e', cadence: 'auto', desFixes: false }, JEU, () => {}), lignes: 0, jour: null };
   const { catalogue } = o.partie.etat();
   const brouillon = { ...newDraft(1, catalogue), procedure: '4e' as const };
-  const refus = refusDit(refusDeLEdition(brouillon.procedure, catalogue), catalogue);
+  const refus = humanizeRefus(refusDeLEdition(brouillon.procedure, catalogue), catalogue);
   expect(refus).not.toBeNull();
   const conteneur = document.createElement('div');
   conteneur.hidden = true;

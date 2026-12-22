@@ -7,7 +7,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { RefusDuCanal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/journal';
 import { newDraft } from './brouillon';
 import { refusDeLEntreeDeLEngagement } from './engagement';
 import { brouillonComplet, engage } from './engagement.testkit';
@@ -81,7 +81,7 @@ describe('la création hors du groupe (#7426)', () => {
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, gmSeat: undefined, slots: [0, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
     banc.getState().ouvrirLaCreation(HORS_GROUPE, brouillonComplet());
     const avant = horsDeLaSuite(banc);
-    const refus: RefusDuCanal[] = [];
+    const refus: RaisonDuRefus[] = [];
     const envoyer = (action: string, args: unknown[]) => appliquerLIntentionDUnSiege(banc.getState, 1, action, args, (r) => refus.push(r));
     envoyer('ouvrirLaCreation', [HORS_GROUPE, brouillonComplet('Usurpé')]);
     expect(refus).toEqual([{ motif: 'creationDejaOuverte', siege: 'Hôte' }]);

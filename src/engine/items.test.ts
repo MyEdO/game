@@ -31,6 +31,8 @@ import {
   lacherLArme,
   tientUneArme,
   porteeDeTir,
+  prisesEntieres,
+  retirerLesUnites,
 } from './items';
 import { LOCALISATIONS_DE_COUP, type Combatant, type ItemInstance, type Weapon } from './types';
 import type { FaitDObjet } from './faits';
@@ -774,5 +776,21 @@ describe('porteeDeTir — la Portée de l’arme aux mains de SON tireur', () =>
 
   it('arme de jet {bf: 3}, Force 40 (BF 4) → 12 m', () => {
     expect(porteeDeTir(resoudreObjet, tireur([]), arme({ bf: 3 }), CAT)).toBe(12);
+  });
+});
+
+describe('un contenant quitte le sac (LDB 64 l.5)', () => {
+  const garni = (): Combatant => ({ id: 'h', weapons: [], armour: emptyArmour(), items: [item({ uid: 'malle', enc: 4 }), item({ uid: 'corde', enc: 1, inside: 'malle' }), item({ uid: 'gourde', enc: 1 })] }) as unknown as Combatant;
+
+  it('seul, son contenu reste, sorti et pesant', () => {
+    const c = garni();
+    retirerLesUnites(c, { malle: 1 }, [], undefined, CAT);
+    expect([c.items!.map((i) => [i.uid, i.inside]), totalEncumbrance(c, CAT)]).toEqual([[['corde', undefined], ['gourde', undefined]], 2]);
+  });
+
+  it('entier, il emporte son contenu', () => {
+    const c = garni();
+    retirerLesUnites(c, prisesEntieres(c, [c.items![0]]), [], undefined, CAT);
+    expect(c.items!.map((i) => i.uid)).toEqual(['gourde']);
   });
 });

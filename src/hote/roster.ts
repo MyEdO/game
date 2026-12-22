@@ -8,7 +8,7 @@
  * l'écriture ne se fait pas.
  */
 import {
-  refusDit,
+  humanizeRefus,
   cumulerLesRetraits, ecrireLeRoster, engagement, idDeRosterDuHeros, lireLesRetraits, lireLeRoster,
   nommerLesRetraits, refusDEngagement, rosterAvecLeHeros, rosterExport, rosterImport, type Combatant, type CreatorDraft,
   FORMAT_EXPORT_HEROS, type EntreeDeLEngagement, type FabriqueDuRoster, type RetraitsDElagage, type RosterEntry,
@@ -115,7 +115,7 @@ export function engagerLeHeros(
   heroId?: string,
 ): { refus: string } | { entree: Extract<EntreeDeLEngagement, { idDeLEntree: unknown }> } {
   const refus = refusDEngagement(etat, d, { heroId });
-  if (refus) return { refus: refusDit(refus, etat.catalogue) };
+  if (refus) return { refus: humanizeRefus(refus, etat.catalogue) };
   const edite = heroId === undefined ? undefined : etat.party.find((h) => h.id === heroId);
   const entree = engagement(d, idDuRoster, (edite && idDeRosterDuHeros(chargerLeRoster(r, etat.catalogue), edite, etat.catalogue)) ?? idDeLEntree, etat.catalogue);
   ajouterAuRoster(r, etat.catalogue, entree);
@@ -153,10 +153,10 @@ export function importerAuRoster(r: RosterDuJeu | null, cat: Catalogue, texte: s
   }
   if (estObjet(doc) && doc.version === FORMAT_EXPORT_HEROS && doc.draft) {
     const porte = brouillonALaForme(doc.draft, cat);
-    if ('ecart' in porte) return { refus: porte.refus ?? t('picker.import.error') };
+    if ('ecart' in porte) return { refus: porte.refus ?? humanizeRefus({ motif: 'personnageIllisible' }, cat) };
   }
   const lu = rosterImport(texte, cat);
-  if (!lu.entry) return { refus: refusDit(lu.error, cat) };
+  if (!lu.entry) return { refus: humanizeRefus(lu.error, cat) };
   ajouterAuRoster(r, cat, lu.entry);
   return { avis: lu.retraits ? t('picker.import.elague', { liste: nommerLesRetraits(lu.retraits) }) : null };
 }

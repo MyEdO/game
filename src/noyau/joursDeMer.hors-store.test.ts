@@ -87,6 +87,6 @@ describe('#3059 — jours de mer : une seule durée pour la carte et le noyau', 
       expect(dureeDeTraversee(KM, mDeCroisiere(navire))).toBe(joursDeLaTraverseeRapide(navire));
     }
     expect(refusDAppareiller(CORACLE_IMMOBILE, 0)).toEqual({ motif: 'immobile' });
-    expect(refusDAppareiller(COGUE_SURCHARGEE, cargoTotalEnc(COGUE_SURCHARGEE.cargo ?? []))).toEqual({ motif: 'cale', ratioPct: 200 });
+    expect(refusDAppareiller(COGUE_SURCHARGEE, cargoTotalEnc(COGUE_SURCHARGEE.cargo ?? []))).toEqual({ motif: 'caleSurchargee', pct: 200 });
   });
 });

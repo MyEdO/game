@@ -205,7 +205,7 @@ function choisirLe(liste: HTMLElement, bouton: HTMLElement): void {
 }
 
 /** Choisit au clavier la ligne tenue : une entrée, ou un groupe qu'elle ouvre ; sans ligne tenue, la saisie d'une liste
- *  `libre`, ou le premier résultat du filtre. */
+ *  `libre` (l'entrée qu'elle nomme, sinon son texte), ou le premier résultat du filtre. */
 function valider(d: Deroulee): void {
   const l = lignes(d, d.colonne)[d.rang];
   if (l && 'groupe' in l) return entrer(d);
@@ -213,8 +213,9 @@ function valider(d: Deroulee): void {
   if (l) return void panneau.querySelector<HTMLElement>(`.entree[data-col="${d.colonne}"][data-ligne="${d.rang}"]`)!.click();
   const texte = champDe(d.liste).value.trim();
   if (d.liste.hasAttribute('data-libre') && texte) {
-    panneau.insertAdjacentHTML('beforeend', `<button type="button" hidden data-libre ${d.liste.dataset.attrs} data-k="${esc(texte)}"></button>`);
-    return void panneau.querySelector<HTMLElement>('[data-libre]')!.click();
+    const nommee = aPlat(d.arbre, []).find((x) => pourLeFiltre(x.entree.nom) === pourLeFiltre(texte))?.entree;
+    panneau.insertAdjacentHTML('beforeend', `<button type="button" hidden ${nommee ? nommee.attrs ?? '' : 'data-libre'} ${d.liste.dataset.attrs} data-k="${esc(nommee?.cle ?? texte)}"></button>`);
+    return void (panneau.lastElementChild as HTMLElement).click();
   }
   if (d.filtre && lignes(d, 0).length) {
     tenir(d, 0, 0, false);
