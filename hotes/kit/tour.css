@@ -50,7 +50,7 @@
 /* le journal : trois lignes dans un coin */
 #journal{text-align:right}
 #journal>.rub{height:34px;display:flex;justify-content:flex-end;align-items:center;gap:9px;margin-bottom:7px}
-#journal .defile{height:115px;margin:-12px -24px;padding:12px 24px}
+#journal .defile{height:115px;margin:-12px -24px;padding:12px 24px;clip-path:inset(9px 0 0)}
 #journal p{margin:0 0 5px;font-style:italic;font-size:14.5px;line-height:19px;color:#e6dabd}
 #journal p.vieux{color:#bdb096}
 #journal p.borne-j{font-family:"Fell SC";font-style:normal;font-size:12.5px;letter-spacing:1px;color:var(--creme-2)}
@@ -70,7 +70,7 @@
 #rapides .case-r{width:51px;display:flex;flex-direction:column;align-items:center;gap:3px}
 #rapides .case-r .plaque{flex:none;width:44px}
 #rapides .case-r .numero{position:absolute;left:-7px;top:-7px}
-#rapides .case-r span{font-size:11px;color:var(--creme-2);white-space:nowrap;letter-spacing:.6px}
+#rapides .case-r span{font-size:11px;color:var(--creme-2);max-width:49px;overflow:clip;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.6px}
 
 /* l'adversaire agit : l'ordre et le meuble passent au fer, tout ce qui se presse se ferme */
 #ordre .rang.actif:has(>.portrait.ennemi) .nom-propre{color:#f6b9a6}

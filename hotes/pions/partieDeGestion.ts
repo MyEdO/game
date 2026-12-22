@@ -103,7 +103,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     const etat = o.partie.etat();
     if (sauvegardes) return afficher({ ...vueDesSauvegardes(stockage, config.jeu, accueil ? null : etat), confirmation, refus });
     if (accueil) return afficher({ ...vueDeLAccueil(stockage, config.jeu, config.accueil), refus });
-    const menu = menuDeLaPage(stockage, config.jeu, etat, (jeu) => 'sauvegardes' in jeu);
+    const menu = menuDeLaPage(stockage, config.jeu, etat, (jeu) => 'sauvegardes' in jeu || 'quitter' in jeu);
     const vue = () => {
       const { lieu, zones, disposition, monde } = vueDeGestion(o, panneau, config.refusDuJeu);
       return { disposition, monde, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
@@ -135,11 +135,8 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     const formation = etat.creation ? [] : zones['groupe.heros'].flatMap((h) => {
       const heros = etat.party.find((c) => h.id === 'heros/' + c.id && !c.dead);
       if (!heros) return [];
-      const rangs = (['devant', 'derriere'] as const).map((rang) => {
-        const presse = heros.rangDeCombat === rang;
-        return bouton(`rang/${heros.id}/${rang}`, t(`formation.${rang}`),
-          { type: NOM_DE_VERBE.affecterAuRang, args: [heros.id, presse ? null : rang] }, presse);
-      });
+      const rangs = (['devant', 'derriere'] as const).map((rang) => bouton(`rang/${heros.id}/${rang}`, t(`formation.${rang}`),
+        { type: NOM_DE_VERBE.affecterAuRang, args: [heros.id, rang] }, rang === (heros.rangDeCombat ?? 'devant')));
       return [{ nom: h.nom, rang: choix(`rang/${heros.id}`, t('formation.rang'), rangs) }];
     });
     zones['groupe.heros'] = zones['groupe.heros'].map((h) => {
@@ -205,6 +202,12 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
   };
   brancher((jeu) => {
     if ('accueil' in jeu) return tenter(() => { accueil = accepte = false; }, false);
+    if ('quitter' in jeu) return tenter(() => {
+      const neuve = config.ouvrir(graineDEntropie());
+      remplacer(neuve, config.candidats(neuve));
+      accueil = true;
+      engagee = accepte = false;
+    }, false);
     if ('sauvegardes' in jeu) return tenter(() => { sauvegardes = jeu.sauvegardes; }, false);
     if ('sauvegarder' in jeu) return tenter(() => {
       garder(jeu.sauvegarder);

@@ -98,7 +98,8 @@
 .pion.esquive .figurine { animation: esquive .4s ease-out; }
 @keyframes esquive { 40% { transform: translate(calc(var(--ux) * var(--reaction)), calc(var(--uy) * var(--reaction) + 2px)) scale(1, .96); } }
 .flottant { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 100; white-space: nowrap; pointer-events: none; animation: monte 1.4s ease-out forwards;
-  font: 700 22px "Chiffres", sans-serif; text-shadow: 0 2px 2px #000, 0 0 8px #000; }
+  font: 600 22px "Grenze Gotisch", serif; text-shadow: 0 2px 2px #000, 0 0 8px #000; }
+.flottant.chiffres { font: 700 22px "Chiffres", sans-serif; }
 .flottant.critique { font-size: 28px; }
 .flottant.sur-allie { top: -2%; font: 600 20px "Grenze Gotisch", serif; color: #ff9a3a; }
 .flottant.etat { top: 34%; font: italic 16px "Spectral", serif; color: var(--or-eclat); }
