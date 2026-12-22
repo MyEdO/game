@@ -231,8 +231,6 @@ export interface BattleState {
   balayagesDuTour?: string[];
   /** L'Action de ce Tour ne rompt pas la Focalisation de l'actif : un Test de Focalisation, ou l'Action perdue. VDM 02 l.139 */
   reserveTenue?: import('../engine/magic').TenueDeLaReserve;
-  /** Les combattants dont la Focalisation a déjà été éprouvée par la touche en cours (`eprouverLaTouche`). CRB 070 l.65 */
-  focalisationsEprouvees?: string[];
   /** Le TOUR EN COURS de la clé `round:turn:id` (#1852, #3058, #3059) : la décision de l'IA s'il l'a décidé
    *  (`decide`, posé par `runEnemyAI` seul) et le geste différé de ce tour, de l'IA ou du joueur. Une clé différente de
    *  celle du tour courant = un enregistrement périmé. `armerLaSuite` est le seul armeur de sa suite, `jouerLaSuite`

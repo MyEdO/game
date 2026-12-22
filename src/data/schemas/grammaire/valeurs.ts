@@ -350,7 +350,7 @@ export const availabilitySchema = enumNomme(LIBELLES_DE_DISPONIBILITE);
 export const dispoPctAvailabilitySchema = enumNomme({ limitee: LIBELLES_DE_DISPONIBILITE.limitee, rare: LIBELLES_DE_DISPONIBILITE.rare } satisfies Record<TestedAvailability, string>);
 /** Les effets DURABLES qu'une op pose (`effetDurable`, `ActiveEffect.effectId`) et que la Condition `effetDurable` lit.
  *  CRB 047 l.89 ; DSLF 059 l.29 */
-export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', battue: 'Battu', distrait: 'Distrait', 'cecite-divine': 'Frappé de cécité', 'gros-bras': 'Gros bras à appeler' });
+export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', battue: 'Battu', distrait: 'Distrait', 'cecite-divine': 'Frappé de cécité', 'devotion-a-prouver': 'Dévotion à prouver', 'gros-bras': 'Gros bras à appeler' });
 /** Niveau d'une Faveur (`FavorLevel`, `src/engine/favor.ts`). LDB 23 l.145-151 */
 export const favorLevelSchema = enumNomme({
   mineure: 'Faveur Mineure',

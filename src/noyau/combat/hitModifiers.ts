@@ -272,9 +272,6 @@ export interface HitModifierCtx {
   /** LA PORTE du choix du Destin avant les Dégâts (CRB 025 l.25) : l'appelant ouvre la fenêtre de Destin de la cible sur
    *  la touche `res` et SUSPEND sa résolution avant toute mutation. Canal REQUIS, comme `ouvrirSauvegarde`. #6166 */
   ouvrirLeDestin: (res: AttackResult) => void;
-  /** Un TIERS a encaissé à la place de la cible (Martyr) — l'appelant en tire ce qui ne relève pas des
-   *  modificateurs (l'interruption de Focalisation vit dans `combatFlow`, que ce module n'importe pas). */
-  encaisse?: (c: Combatant, pb: number) => void;
 }
 
 /** Les natures d'attaque qu'une sauvegarde peut distinguer — union FERMÉE : le corps à corps, le tir,
@@ -359,7 +356,6 @@ export function runHitModifiers(ctx: HitModifierCtx): ToucheApresModifiers {
   const consequences: EntreeDuJournal[] = [];
   const fin = enchainer(ctx.get, ctx, (issue) => {
     consequences.push(...(issue.ecrire?.(ctx) ?? []));
-    if (issue.encaisse) ctx.encaisse?.(issue.encaisse.porteur, issue.encaisse.pb);
     return issue.res;
   });
   if (fin.seuils) ctx.ouvrirSauvegarde(fin.seuils, fin.res);

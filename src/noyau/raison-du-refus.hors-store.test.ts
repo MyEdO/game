@@ -214,6 +214,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   maladieDejaPortee: [{ qui: HILDA, maladie: { id: 'blessure-purulente' } }],
   sansNiveau: [{ sorte: { id: 'auberge' } }],
   talentDePriereManquant: [{ qui: HILDA, talent: 'beni' }, { qui: HILDA, talent: 'invocation' }],
+  talentSuspendu: [{ qui: HILDA, talent: { id: 'beni' } }],
   talentRetireParLePeche: [{ qui: HILDA, talent: 'beni', culte: { id: 'asuryan' }, peche: 5, seuil: 4 }],
   rienATraiter: [
     { acte: 'blessures' }, { acte: 'traumatisme' }, { acte: 'chirurgie' }, { acte: 'reeducation' }, { acte: 'infection' }, { acte: 'bandage' },

@@ -2833,6 +2833,7 @@
             }
           ]
         },
+        "maison": "Le livre tire le membre au hasard sans dé : 1d4, bras gauche, bras droit, jambe gauche, jambe droite (CRB 070 l.198).",
         "source": {
           "book": "core-rulebook-5e",
           "page": 239,
@@ -2994,6 +2995,7 @@
             }
           ]
         },
+        "maison": "Le livre laisse la créature au choix du MJ : une nuée de Rats géants (CRB 070 l.202).",
         "source": {
           "book": "core-rulebook-5e",
           "page": 239,
@@ -3382,9 +3384,88 @@
             "id": {
               "id": "a-terre"
             },
-            "value": 1
+            "value": 1,
+            "unlockBy": "priere"
+          },
+          {
+            "op": "effetsDeclenches",
+            "effet": "devotion-a-prouver",
+            "effects": [
+              {
+                "trigger": "onRoundEnd",
+                "on": "soi",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "priere"
+                    },
+                    "difficulty": "accessible"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "removeCondition",
+                              "id": {
+                                "id": "a-terre"
+                              },
+                              "value": 1,
+                              "verrouCompris": true
+                            },
+                            {
+                              "op": "leverLEffetDurable",
+                              "effet": "devotion-a-prouver"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "compare",
+                          "subject": {
+                            "who": "target",
+                            "field": "woundsCurrent"
+                          },
+                          "op": "<",
+                          "value": 1
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "a-terre"
+                                },
+                                "value": 1
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
+              }
+            ]
           }
         ],
+        "maison": "Le livre ne dit pas quand prier : un Test de Prière à la fin de chaque Round, en combat comme hors de lui (LDB 40 l.59).",
         "source": {
           "book": "livre-de-base",
           "page": 218,
@@ -3442,6 +3523,7 @@
             }
           }
         ],
+        "maison": "Le livre laisse au MJ les Compétences associées à la divinité : celles de sa fiche (LDB 40 l.61).",
         "source": {
           "book": "livre-de-base",
           "page": 218,
@@ -3666,6 +3748,7 @@
             }
           }
         ],
+        "maison": "Le livre laisse au MJ la Compétence associée à la divinité : une de sa fiche, au hasard (LDB 40 l.70).",
         "source": {
           "book": "livre-de-base",
           "page": 218,
@@ -3724,9 +3807,85 @@
                   "sinPoints": true
                 }
               ]
-            }
+            },
+            "unlockBy": "priere"
+          },
+          {
+            "op": "effetsDeclenches",
+            "effet": "cecite-divine",
+            "effects": [
+              {
+                "trigger": "onRoundEnd",
+                "on": "soi",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "priere"
+                    },
+                    "difficulty": "intermediaire"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "removeCondition",
+                              "id": {
+                                "id": "aveugle"
+                              },
+                              "value": 1,
+                              "valuePerSL": {
+                                "every": 1,
+                                "amount": 1
+                              },
+                              "verrouCompris": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "compare",
+                          "subject": {
+                            "who": "target",
+                            "condition": "aveugle"
+                          },
+                          "op": "==",
+                          "value": 0
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "effet": "cecite-divine"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
+              }
+            ]
           }
         ],
+        "maison": "Le livre ne dit pas quand prier : un Test de Prière à la fin de chaque Round, en combat comme hors de lui (LDB 40 l.72).",
         "source": {
           "book": "livre-de-base",
           "page": 218,
@@ -4257,13 +4416,73 @@
                 "id": {
                   "id": "a-terre"
                 },
-                "value": 1
+                "value": 1,
+                "unlockBy": "priere"
+              },
+              {
+                "op": "effetsDeclenches",
+                "effet": "devotion-a-prouver",
+                "effects": [
+                  {
+                    "trigger": "onRoundEnd",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "priere"
+                        },
+                        "difficulty": "accessible"
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "removeCondition",
+                              "id": {
+                                "id": "a-terre"
+                              },
+                              "value": 1,
+                              "verrouCompris": true
+                            },
+                            {
+                              "op": "leverLEffetDurable",
+                              "effet": "devotion-a-prouver"
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": []
+                      }
+                    }
+                  }
+                ]
               }
             ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "16–20",
+                  "col": "Result",
+                  "sum": "ae6b49ee600edef7"
+                }
+              ]
+            },
+            "maison": "Le livre ne dit pas quand prier : un Test de Prière à la fin de chaque Round, en combat comme hors de lui (CRB 065 l.46).",
             "source": {
-              "book": "livre-de-base",
+              "book": "core-rulebook-5e",
               "page": 218,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.59"
+              "note": "CRB 065 l.46"
             }
           },
           {
@@ -4332,6 +4551,7 @@
                 }
               ]
             },
+            "maison": "Le livre laisse au MJ les Compétences associées à la divinité : celles de sa fiche (CRB 065 l.48).",
             "source": {
               "book": "core-rulebook-5e",
               "page": 218,
@@ -4571,6 +4791,7 @@
                 }
               ]
             },
+            "maison": "Le livre laisse au MJ la Compétence associée à la divinité : une de sa fiche, au hasard (CRB 065 l.54).",
             "source": {
               "book": "core-rulebook-5e",
               "page": 218,
@@ -4623,7 +4844,6 @@
                   "id": "aveugle"
                 },
                 "value": 3,
-                "finDeRencontre": true,
                 "unlockBy": "priere"
               },
               {
@@ -4631,7 +4851,7 @@
                 "effet": "cecite-divine",
                 "effects": [
                   {
-                    "trigger": "onTurnEnd",
+                    "trigger": "onRoundEnd",
                     "on": "soi",
                     "flow": {
                       "kind": "test",
@@ -4697,23 +4917,6 @@
                         "etapes": []
                       }
                     }
-                  },
-                  {
-                    "trigger": "onCombatEnd",
-                    "on": "soi",
-                    "flow": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "leverLEffetDurable",
-                            "effet": "cecite-divine"
-                          }
-                        ]
-                      }
-                    }
                   }
                 ]
               }
@@ -4732,6 +4935,7 @@
                 }
               ]
             },
+            "maison": "Le livre ne dit pas quand prier : un Test de Prière à la fin de chaque Round, en combat comme hors de lui (CRB 065 l.56).",
             "source": {
               "book": "core-rulebook-5e",
               "page": 218,

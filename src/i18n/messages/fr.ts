@@ -2719,6 +2719,7 @@ export const fr = {
   'refus.sortHorsDePortee': '{sort} : cible hors de portée ({portee} cases).',
   'refus.incantationBloquee': '{qui} ne peut pas incanter : {par}.',
   'refus.priereBloquee': '{qui} ne peut pas prier : {par}.',
+  'refus.talentSuspendu': '{qui} est privé du Talent {talent} : le Sort est refusé.',
   'refus.talentDePriereManquant': '{qui} ne possède pas le Talent {talent} : la Prière est refusée.',
   'refus.talentRetireParLePeche': '{culte} retire à {qui} l’usage du Talent {talent} ({peche} Points de Péché ≥ {seuil}).',
   'refus.priereImposee': '{qui} doit effectuer un Test de Prière pour son Action ({source}).',

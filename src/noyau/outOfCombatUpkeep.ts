@@ -31,7 +31,7 @@ import { battleRng } from './battleRng';
 import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
-import { applyTriggeredEffects, sourcesDEtats } from './triggeredEffects';
+import { applyTriggeredEffects, sourcesDEtats, sourcesDesEffetsActifs } from './triggeredEffects';
 import { betesHorsRencontre, porteurParId } from './monde/combatants';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { jouerLEscaladeDesTraumas, offrirLesProlongations } from './combat/roundHooks';
@@ -80,8 +80,9 @@ export interface RepriseEntretienDesRounds {
   entretien?: EntretienDuPorteur;
 }
 
+/** Les effets de fin de Round des États de `c` et de ses effets actifs. */
 function effetsDEtatEnFinDeRound(c: Combatant, cat: Catalogue): EffetDEtatEnFinDeRound[] {
-  return sourcesDEtats(c, cat).flatMap(({ effects, stacks, condition }) =>
+  return [...sourcesDEtats(c, cat), ...sourcesDesEffetsActifs(c)].flatMap(({ effects, stacks, condition }) =>
     effects.filter((effet) => effet.trigger === 'onRoundEnd').map((effet) => ({ effet, stacks: stacks ?? 1, ...(condition ? { condition } : {}) })));
 }
 

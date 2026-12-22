@@ -14,6 +14,7 @@ import { dispelOwnSpellDR, focalisationPour, type FocusResult, type SpellLike } 
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { getTestPolicy } from '../engine/testPolicy';
+import { politiqueDIncantation } from '../engine/politiqueDIncantation';
 import type { Combatant, Weapon } from '../engine/types';
 
 /** Les rangées du Round `n` d'un Test étendu : le meneur, puis chacun de ses aidants. CRB 076 l.115 */
@@ -76,9 +77,14 @@ export function progresDActivite(pa: PendingActivity, cat: Catalogue = catalogue
 }
 
 /** Progrès d'une Focalisation de `sort` par `lanceur` après son jet `res`, depuis la réserve du lanceur qui sert CE Sort
- *  (`focalisationPour`), vers son NI `ni` : une réussite cumule son `dr`, un échec son DR brut. Lu par l'applier de la
- *  Focalisation (`combatFlow.ts`). LDB 46 l.130 ; VDM 02 l.131 ; LDB 12 l.170-185 */
+ *  (`focalisationPour`), vers son NI `ni` : une réussite cumule son `dr`, un échec son DR brut ; une réserve ajoutée au DR
+ *  du Test (`parVentAuDr`) n'est pas un Test étendu, l'échec la laisse. Lu par l'applier de la Focalisation (`combatFlow.ts`).
+ *  LDB 46 l.130 ; VDM 02 l.131 ; LDB 12 l.170-185 ; CRB 070 l.59, l.63 */
 export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 'success' | 'dr' | 'sl' | 'roll'>, lanceur: Combatant, ni: number, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof extendedTestStep> {
   const prev = lanceur.focus && focalisationPour(lanceur, sort, cat) ? lanceur.focus.dr : 0;
+  if (politiqueDIncantation('reserve', cat) === 'parVentAuDr') {
+    const sl = res.success ? res.dr : 0;
+    return { total: prev + sl, done: prev + sl >= ni, repart: false, echoue: false, sl };
+  }
   return extendedTestStep(prev, { success: res.success, sl: res.success ? res.dr : res.sl ?? 0, isDouble: isDoubleRoll(res.roll) }, ni, getTestPolicy(cat));
 }

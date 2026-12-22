@@ -130,6 +130,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'maladieDejaPortee': return { qui: r.qui, maladie: refLabel('maladies', r.maladie, undefined, cat) };
     case 'sansNiveau': return { sorte: refLabel('lieuxServices', r.sorte, undefined, cat) };
     case 'talentDePriereManquant': return { qui: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]) };
+    case 'talentSuspendu': return { qui: r.qui, talent: refLabel('talents', r.talent, undefined, cat) };
     case 'talentRetireParLePeche':
       return { culte: refLabel('gods', r.culte, undefined, cat), qui: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]), peche: r.peche, seuil: r.seuil };
     case 'rienATraiter': return estActeDuCorps(r.acte) ? {} : { acte: refLabel('etats', { id: r.acte }, undefined, cat) };

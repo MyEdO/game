@@ -79,6 +79,7 @@ import {
   applyTriggeredTestBranch,
   brancheDuWalkerDeCombat,
   entreeDuTestDeclenche,
+  dansUnEvenement,
   routeTriggeredTest,
   runCombatFlow,
   surLeDRDuJeteur,
@@ -149,11 +150,15 @@ export function effectSourcesOf(
   // `mutations.json`) n'a donc pas d'effets déclenchés. Insérées entre symptômes et États — source
   // NON-statut (sans `stacks`), comme un Trait du corps. Ordre STABLE (ordre de `c.mutations`).
   for (const m of actor.mutations ?? []) { const d = entreeDe('mutations', m.id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'mutation', id: m.id }), cap: 1, key: `mutation:${m.id}`, label: d.label ?? m.id }); }
-  // Effets actifs qu'une op `effetsDeclenches` a posés pour la durée d'un sort, leur provenance tamponnée à la pose. LRCC 23 l.245
-  for (const [i, e] of (actor.activeEffects ?? []).entries()) if (e.effects?.length) out.push({ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label });
+  out.push(...sourcesDesEffetsActifs(actor));
   out.push(...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
   return out;
 }
+
+/** Les sources des effets actifs qu'une op `effetsDeclenches` a posés sur `actor`, leur provenance tamponnée à la pose.
+ *  LRCC 23 l.245 ; CRB 065 l.56 */
+export const sourcesDesEffetsActifs = (actor: Combatant): TriggerSource[] =>
+  (actor.activeEffects ?? []).flatMap((e, i) => (e.effects?.length ? [{ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label }] : []));
 
 /** Les sources d'effet déclenché des Traits `traits`, portés ou conférés par une attaque : les effets de chaque
  *  Trait paramétrés par son instance (`withArg`) et tamponnés de leur provenance (`withSource`). SOURCE UNIQUE de
@@ -593,7 +598,7 @@ export function applyTriggeredEffects(
         runCombatFlow({ get, set: ctx.set, target: t, caster: actor, label: nomDeSource(flowCtx), opsCtx: flowCtx }, eff.flow);
         continue;
       }
-      lines.push(...runPureFlowLines(t, actor, eff.flow, flowCtx, () => conditionCtxDe(etat).monde));
+      lines.push(...dansUnEvenement(() => runPureFlowLines(t, actor, eff.flow, flowCtx, () => conditionCtxDe(etat).monde)));
     }
   }
   return lines;
@@ -663,13 +668,11 @@ function fireStatusEffects(
   get: Get, c: Combatant, trigger: EffectTrigger, ctx: TriggerCtx,
   statuses: { effects?: TriggeredEffect[]; stacks: number; affliction?: PsychAffliction; condition?: true }[],
 ): EntreeDuJournal[] {
-  const lines: EntreeDuJournal[] = [];
   const pertes = trigger === 'onRoundEnd' ? { subie: 0 } : undefined; // CRB 042 l.11, l.13
-  for (const s of statuses) {
-    if (!s.effects?.length) continue;
-    lines.push(...applyTriggeredEffects(get, c, s.effects, trigger, { ...ctx, stacks: s.stacks, ...(s.affliction ? { affliction: s.affliction } : {}), ...(s.condition && pertes ? { pertesDeFinDeRound: pertes } : {}) }));
-  }
-  return lines;
+  const jouer = (): EntreeDuJournal[] => statuses.flatMap((s) => (s.effects?.length
+    ? applyTriggeredEffects(get, c, s.effects, trigger, { ...ctx, stacks: s.stacks, ...(s.affliction ? { affliction: s.affliction } : {}), ...(s.condition && pertes ? { pertesDeFinDeRound: pertes } : {}) }) : []));
+  // Les États qui partagent une perte de fin de Round n'en font qu'une. CRB 042 l.11, l.13
+  return pertes && statuses.some((s) => s.condition) ? dansUnEvenement(jouer) : jouer();
 }
 
 /**

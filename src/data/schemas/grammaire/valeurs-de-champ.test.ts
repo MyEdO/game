@@ -98,7 +98,7 @@ const NOMMES = [
   'S|N',
   'aRejoindre|enDette',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'accuse-de-sorcellerie|battue|distrait|cecite-divine|gros-bras',
+  'accuse-de-sorcellerie|battue|distrait|cecite-divine|devotion-a-prouver|gros-bras',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'achat|vente',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.

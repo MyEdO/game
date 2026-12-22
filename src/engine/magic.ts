@@ -235,6 +235,12 @@ export function castBlockedBy(c: Combatant, skill: 'priere' | 'langue' | 'focali
   return allCastPenalties(c, cat).find((p) => penaltyMatches(p, skill) && p.blocked)?.label ?? null;
 }
 
+/** Une interdiction qui nomme la Compétence `skill` ferme-t-elle ses Tests à `c`, hors incantation ? Une Compétence à
+ *  spécialité y échappe : la pénalité ne garde que l'id. LDB 40 l.60, l.62, l.65 ; CRB 065 l.47, l.49, l.52 */
+export function testInterdit(c: Combatant, skill: RefDesignee | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !!skill && !skill.spec && allCastPenalties(c, cat).some((p) => p.blocked && p.skill === skill.id);
+}
+
 /** « Pensez à vos actes » (Colère, LDB 40) : tout Test de Prière réussi plafonné à 0 DR. */
 export function prayerMaxZeroDR(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return allCastPenalties(c, cat).some((p) => penaltyMatches(p, 'priere') && p.maxZeroDR);

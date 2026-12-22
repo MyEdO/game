@@ -5,7 +5,7 @@ import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe } from '../grammaire/couverture-table';
 import { suiteDesEntrees } from '../grammaire/cle-d-espace';
 import { META_PROSE, proseAdressable } from '../grammaire/prose';
-import { plageOuverteSchema, sourceRefSchema } from '../grammaire/valeurs';
+import { maisonSchema, plageOuverteSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { cleDeTableDuDomaineSchema } from './domains';
 import {
   autourDuLanceurSchema,
@@ -47,6 +47,8 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   reroll: z.enum(['majeure', 'mineure-x2']).optional(),
   /** VDM 02 l.238. */
   domainTable: cleDeTableDuDomaineSchema.optional(),
+  /** La raison de ce que la rangée fixe là où le livre laisse la main au MJ (AGENTS.md règle 7). */
+  maison: maisonSchema.optional(),
   source: sourceRefSchema.optional(),
 }), { type: 'miscast', exigeProse: false, porteurs: ['descRef'] }), {
   ...metaDesChamps(plageOuverteSchema, { exigees: true }),
@@ -60,6 +62,7 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   autour: { label: 'autour du lanceur' },
   reroll: { label: 'relance' },
   domainTable: { label: 'table du domaine' },
+  maison: { label: 'Arbitrage maison' },
   source: { label: 'source' },
 });
 

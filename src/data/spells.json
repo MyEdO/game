@@ -7354,7 +7354,7 @@
                       "condition": {
                         "kind": "slThreshold",
                         "op": "<=",
-                        "value": -6
+                        "value": -5
                       },
                       "alors": {
                         "kind": "effet",
@@ -14227,7 +14227,9 @@
               "alors": {
                 "kind": "test",
                 "test": {
-                  "characteristic": "force-mentale",
+                  "skill": {
+                    "id": "calme"
+                  },
                   "difficulty": "intermediaire",
                   "menace": "magie"
                 },

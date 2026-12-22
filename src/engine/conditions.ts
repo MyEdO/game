@@ -208,13 +208,24 @@ export function setConditionGainedHook(fn: ReactionALEtat | undefined): Reaction
   return precedent;
 }
 
-/** Joue `fn` sans le hook `onConditionGained` : une prévision sur une copie ne déclenche aucune réaction. */
+/** Le pendant de `onConditionGained` pour les Blessures que `c` perd par `loseWounds`. LDB 46 l.144 ; CRB 070 l.65 */
+let onWoundsLost: ((c: Combatant) => void) | undefined;
+/** Pose le hook `onWoundsLost` et REND le précédent (patron `setConditionGainedHook`). */
+export function setWoundsLostHook(fn: typeof onWoundsLost): typeof onWoundsLost {
+  const precedent = onWoundsLost;
+  onWoundsLost = fn;
+  return precedent;
+}
+
+/** Joue `fn` sans les hooks `onConditionGained` et `onWoundsLost` : une prévision sur une copie ne déclenche aucune réaction. */
 export function sansReactionAuxEtats<T>(fn: () => T): T {
   const precedent = setConditionGainedHook(undefined);
+  const precedentDesPertes = setWoundsLostHook(undefined);
   try {
     return fn();
   } finally {
     setConditionGainedHook(precedent);
+    setWoundsLostHook(precedentDesPertes);
   }
 }
 
@@ -1846,6 +1857,7 @@ export function loseWounds(
   const perte = elanDe(c) !== 0 && !groupAdvantage(cat) ? perdreLElan(c, 'tout', 'degats', cat) : null; // LDB 14 l.219 ; CRB 037 l.17
   if (perte) a.push(entreeDeFait(c, perte));
   if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, auteur, a, cat);
+  onWoundsLost?.(c);
   return perdues;
 }
 

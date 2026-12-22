@@ -9,7 +9,7 @@
  * qui garantit la pose, ici.
  */
 import type { Get, Set } from './flowTypes';
-import { setConditionGainedHook, finDEffet, removeActiveEffects } from '../engine/conditions';
+import { setConditionGainedHook, setWoundsLostHook, finDEffet, removeActiveEffects } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
@@ -25,6 +25,7 @@ import { factionDuMembre } from './compagnies';
 import { setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
 import { handleConditionGained } from './combat/triggeredTest';
+import { interrompreParUnePerte } from './combatFlow';
 import { apportsDuPorteur, porteurDuJet } from './soldeDuJet';
 import { poserLesTables, retirerLesTables, type TablesDuJeu } from './tablesPosees';
 
@@ -44,6 +45,7 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   const { get, set } = b;
   poserLesTables(tables);
   setConditionGainedHook((c, name, faits) => handleConditionGained(get, set, c, name, faits));
+  setWoundsLostHook((c) => interrompreParUnePerte(get, set, c));
   poserLeNommeur((id) => nomEnVue(get(), id));
   poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));
   poserLeLecteurDeFaction((c) => factionDuMembre(get(), c));
@@ -87,6 +89,7 @@ export function debrancherLeJeu(): void {
   branche = null;
   retirerLesTables();
   setConditionGainedHook(undefined);
+  setWoundsLostHook(undefined);
   poserLeNommeur(undefined);
   poserLeNommeurDeLieu(undefined);
   poserLeLecteurDeFaction(undefined);

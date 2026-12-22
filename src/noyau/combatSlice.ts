@@ -356,7 +356,7 @@ import { aPorteeDe } from './monde/exploreNav';
 import { aiDriven, controlsCombatant, decidingSeat } from './netOwnership';
 import { batteryBlock, currentTargetingMode, type BattleClickOpts, type OptionsDuClic } from './targetingModes';
 import { resolveRecoverTest } from './combat/recover';
-import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
+import { dansUnEvenement, rollFrozenOpposedAttacker } from './combat/triggeredTest';
 import { conditionsTenues } from './soldeDuJet';
 import { fireRoundStartTriggers } from './combat/roundHooks';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
@@ -3321,7 +3321,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // (Critique, Imparfaite, Colère) suit l'hôte dans sa séquence.
       const ocDur = overcastDurationParts(overcastSourceOf(spell), pc.overcast?.duration ?? 0, get().catalogue);
       sortirDeLHote(get, set, { pendingCast: null }, () => {
-        applyCast(get, set, caster, [target, ...extras], spell, lance, pc.missile, pc.critChoice, {
+        dansUnEvenement(() => applyCast(get, set, caster, [target, ...extras], spell, lance, pc.missile, pc.critChoice, {
           durationMult: ocDur.mult,
           durationBonusRounds: ocDur.bonusRounds,
           overcastDurationSteps: pc.overcast?.duration ?? 0,
@@ -3331,7 +3331,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
           chosenTableRolls: pc.chosenTableRolls,
           conjureForm: pc.conjureForm,
           opposedOutcome: pc.opposedOutcome,
-        });
+        }), true);
       });
     },
     opposition: () => {

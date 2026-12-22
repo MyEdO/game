@@ -1,13 +1,13 @@
 /**
- * La Focalisation perdue, gardée et relevée au cœur 5e, sur des tables et des règles de fixture : CRB 070 l.59, l.63,
- * l.65, l.127-129, l.184.
+ * La Focalisation gagnée, perdue, gardée et relevée au cœur 5e, sur des tables et des règles de fixture : CRB 070 l.43,
+ * l.59, l.63, l.65, l.127-129, l.184, l.193.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyMiscast, castSpell, checkFocusInterruption } from './combatFlow';
+import { applyMiscast, buildAiInput, castSpell, checkFocusInterruption, refusDuLancer } from './combatFlow';
 import { runCombatFlow } from './combat/triggeredTest';
 import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testkit';
-import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
+import { deDeCombat, franchirLeRound, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { catalogueDeTest, livreDe, REGLES_DE_MAGIE, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDesVents, DOMAINE_A, SORT_A, SORT_COMMUN } from '../engine/ventsDeTest.testkit';
@@ -17,6 +17,10 @@ import { emptyScene } from './monde/scene';
 import type { BattleState } from './etat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
+import type { GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { ouvrirChute } from './combatEffects';
 import type { CascadeStep } from './pendings';
 
 const DU_CRB = { book: 'core-rulebook-5e', page: 236 } as const;
@@ -41,6 +45,8 @@ const REGLES: Regle[] = [
     tests: [testDe('maintenir', 'calme', 'difficile', DU_LDB)], variants: [{ when: { coeur: '5e' }, source: DU_CRB, etatInterrompt: true }] },
   { id: 'garde-de-la-focalisation', type: 'regles', label: 'Garde', desc: 'Garde de fixture.', source: DU_CRB, tests: [testDe('garder', 'resistance', 'accessible', DU_CRB)] },
 ];
+/** Le Talent de Magie des Arcanes qui ouvre le Sort du mage. */
+const TALENT_ARCANE = { id: 'arcane-de-test', type: 'talents', label: 'Arcane de test', source: DU_CRB, max: null, test: null, combat: { castingKind: 'arcane' } } as unknown as NonNullable<LivreDeTest['talents.json']>[number];
 type SortDeTest = NonNullable<LivreDeTest['spells.json']>[number];
 /** Une touche qui inflige des Dégâts et un État. */
 const SORT_QUI_FRAPPE: SortDeTest = { ...SORT_COMMUN, id: 'sort-qui-frappe-de-test', label: 'Sort qui frappe', cn: 0, missile: true,
@@ -54,6 +60,7 @@ function catalogue(fond: Catalogue, coeur: '4e' | '5e'): Catalogue {
     'miscast.json': [table('miscast-mineure', 'mineure', true), table('miscast-majeure', 'majeure', false), table('miscast-mineure-crb', 'mineure', true), table('miscast-majeure-crb', 'majeure', false)],
     'regles.json': [...(livre['regles.json'] ?? []).filter((r) => !refaites.has(r.id)), ...REGLES],
     'spells.json': [...(livre['spells.json'] ?? []), SORT_QUI_FRAPPE],
+    'talents.json': [...(livre['talents.json'] ?? []), TALENT_ARCANE],
   });
 }
 
@@ -260,5 +267,119 @@ describe('l’Influence corruptrice relève la mineure à la majeure (CRB 070 l.
   it('sous le cœur 4e, la gravité reste', () => {
     banc.recomposer(catalogue(fond, '4e'));
     expect(gravite(influencer)).toBe('mineure');
+  });
+});
+
+describe('l’ingrédient abaisse d’un cran la table due, relevée une seule fois (CRB 070 l.43, l.127)', () => {
+  it.each([
+    { influence: true, due: 'mineure', table: 'mineure' }, { influence: true, due: 'majeure', table: 'mineure' },
+    { influence: false, due: 'mineure', table: undefined }, { influence: false, due: 'majeure', table: 'mineure' },
+  ] as const)('influence $influence, $due due : $table', ({ influence, due, table: attendue }) => {
+    auCombat(3);
+    if (influence) vivant('e').traits = [{ id: 'corruption', arg: 'mineure' }] as never;
+    applyMiscast(banc.getState, banc.setState, vivant('w'), due, { sort: SORT_A.id, componentDowngrade: true });
+    expect(imparfaites(etapes())[0]?.incantationImparfaite?.severity).toBe(attendue);
+  });
+});
+
+describe('la réserve n’est pas un Test étendu (CRB 070 l.59, l.63)', () => {
+  /** La réserve du mage après une Focalisation au d100 `de`, sa perte à 4 si le dé s'en ouvre. */
+  const focaliser = (reserve: number, de: number): number | undefined => {
+    auCombat(reserve);
+    g().focaliserLeSort('w', SORT_A.id);
+    imposerLesD100(de);
+    avanceEtapeCascade(banc.getState);
+    if (etapes().some((e) => e.kind === 'perteDeFocalisation')) avanceEtapeCascade(banc.getState, () => 4);
+    return vivant('w').focus?.dr;
+  };
+
+  it.each([{ reserve: 5, de: 86 }, { reserve: 1, de: 95 }])('échec simple à $de : la réserve de $reserve reste', ({ reserve, de }) => {
+    expect(focaliser(reserve, de)).toBe(reserve);
+  });
+
+  it('réussite : la réserve gagne les DR', () => {
+    expect(focaliser(5, 21)).toBe(7);
+  });
+
+  it.each([{ reserve: 6, reste: 2 }, { reserve: 2, reste: undefined }])('échec double : $reserve perd 4, reste $reste', ({ reserve, reste }) => {
+    expect(focaliser(reserve, 99)).toBe(reste);
+  });
+
+  it('sous le cœur 4e, l’échec retire ses DR (LDB 46 l.130)', () => {
+    banc.recomposer(catalogue(fond, '4e'));
+    expect(focaliser(5, 86)).toBeLessThan(5);
+  });
+});
+
+describe('le Talent suspendu n’incante plus (CRB 070 l.193)', () => {
+  const suspendre = (c: Combatant) => {
+    c.talents = [{ talentId: TALENT_ARCANE.id, spec: DOMAINE_A.id, times: 1 }] as never;
+    applyOps(c, [{ op: 'suppressTalents', talentDuSort: true, durationDays: 1 }], { idNeuf: g().forgerUnId, rng: { int: (a: number) => a } as never, auteurId: null, catalogue: g().catalogue, now: 0, sortDuContrecoup: SORT_A.id });
+  };
+  const refusDe = (lanceur: Combatant, cible: Combatant) => refusDuLancer(g(), lanceur, cible, entreeDe('spells', SORT_A.id, g().catalogue)!, false);
+
+  it('le refus nomme le Talent, et le geste n’ouvre rien', () => {
+    const { W, E } = auCombat(0);
+    W.talents = [{ talentId: TALENT_ARCANE.id, spec: DOMAINE_A.id, times: 1 }] as never;
+    expect(refusDe(W, E)).toBeNull();
+    suspendre(W);
+    expect(refusDe(W, E)).toMatchObject({ motif: 'talentSuspendu', talent: { id: TALENT_ARCANE.id } });
+    castSpell(banc.getState, banc.setState, W, E, SORT_A.id);
+    expect(g().pendingCast).toBeNull();
+  });
+
+  it('l’IA n’a plus le Sort', () => {
+    const { E } = auCombat(0);
+    E.spells = [SORT_A.id];
+    E.talents = [{ talentId: TALENT_ARCANE.id, spec: DOMAINE_A.id, times: 1 }] as never;
+    expect(buildAiInput(E, banc.getState).spells.map((x) => x.id)).toContain(SORT_A.id);
+    suspendre(E);
+    expect(buildAiInput(E, banc.getState).spells.map((x) => x.id)).not.toContain(SORT_A.id);
+  });
+
+  it('un lanceur sans Talent de lanceur garde ses Sorts', () => {
+    const { W, E } = auCombat(0);
+    expect(refusDe(W, E)).toBeNull();
+  });
+});
+
+describe('toute perte de Blessures éprouve la Focalisation, une fois par événement (LDB 46 l.144 ; CRB 070 l.65)', () => {
+  const subir = (ops: GameOp[]) => {
+    const W = vivant('w');
+    runCombatFlow({ get: banc.getState, set: banc.setState, target: W, caster: W, label: 'Mal' as never }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
+  };
+  const BLESSURES: GameOp = { op: 'wounds', amount: 6, ignoreTB: true, ignoreAP: true };
+
+  it.each(['4e', '5e'] as const)('op de Blessures sous le cœur %s, deux fois dans le même Tour : deux Tests', (coeur) => {
+    banc.recomposer(catalogue(fond, coeur));
+    auCombat(4);
+    subir([BLESSURES]);
+    expect(testsDuMage(etapes())).toHaveLength(1);
+    subir([BLESSURES]);
+    expect(testsDuMage(etapes())).toHaveLength(2);
+  });
+
+  it('Blessures et État d’un même effet : un seul Test', () => {
+    auCombat(4);
+    subir([BLESSURES, { op: 'condition', id: { id: 'assourdi' }, value: 1 }]);
+    expect(testsDuMage(etapes())).toHaveLength(1);
+  });
+
+  it('l’Hémorragique de fin de Round', () => {
+    auCombat(4);
+    deDeCombat(1);
+    Object.assign(vivant('w'), { conditions: [{ id: 'hemorragique', value: 2 }] });
+    franchirLeRound(banc, ['e', 'w']);
+    const vues = draineEtapes(banc.getState);
+    expect(vivant('w').wounds.current).toBeLessThan(300);
+    expect(testsDuMage(vues).filter((e) => e.teste?.skill?.id === 'calme')).toHaveLength(1);
+  });
+
+  it('une chute', () => {
+    auCombat(4);
+    ouvrirChute(banc.getState, banc.setState, vivant('w'), 6);
+    const vues = draineEtapes(banc.getState);
+    expect(vivant('w').wounds.current).toBeLessThan(300);
+    expect(testsDuMage(vues).map((e) => e.teste?.skill?.id)).toContain('calme');
   });
 });

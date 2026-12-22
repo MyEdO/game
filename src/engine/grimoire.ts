@@ -26,7 +26,7 @@ import { effectiveTalents } from './talentEffects';
 import type { CastingKind } from './combatFeatures/types';
 import { itemCapability } from './capabilities';
 import { groupesDe, groupMatch } from './groups';
-import { sortsDisponibles } from './sortsDuPnj';
+import { sortsDisponibles, sortsOuverts } from './sortsDuPnj';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -170,6 +170,14 @@ function sortsDesPrises(c: Combatant, cat: Catalogue): number {
 export function eligibleTalent(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): CasterTalent | undefined {
   if (!ouvertAuxGroupes(groupesDe(c, cat), spell, cat)) return undefined;
   return casterTalents(c, cat).find((t) => talentOuvre(t, spell, cat));
+}
+
+/** Le Talent suspendu (`suppressTalents`) sans lequel rien n'ouvre `spell` à `c`, sinon `null` ; un effet `sortOuvert` en
+ *  tient lieu. CRB 070 l.193 */
+export function talentSuspenduDuSort(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): string | null {
+  if (eligibleTalent(c, spell, cat) || sortsOuverts(c).some((o) => o.spell === spell.id)) return null;
+  const sansSuspension = { ...c, activeEffects: c.activeEffects?.filter((e) => !e.suppressedSource) };
+  return eligibleTalent(sansSuspension, spell, cat)?.talentId ?? null;
 }
 
 /** Valeur réduite d'un Rituel (`SpellData['ritual']['reduced']`) et la clause qui l'ouvre. */
