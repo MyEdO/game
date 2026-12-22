@@ -27,12 +27,18 @@ import { monterLeGabarit } from '../kit/gabarits';
 import { esc } from '../kit/kit';
 import { glose } from '../kit/textes';
 
-/** Pose sur le plateau `plateau` et dans la zone `main` de l'écran de combat la main du joueur sur la rencontre ouverte de `o`, sous le panneau `panneau` :
+/** Les rangs de l'ordre du tour qui jouent encore ce round (`combat.ordre`). */
+export const RANGS_A_JOUER = '[data-entite][data-id^="ordre/"]';
+/** Le combattant du rang `el` (`RANGS_A_JOUER`). */
+export const idDuRang = (el: HTMLElement): string => el.dataset.id!.slice('ordre/'.length);
+
+/** Pose sur le plateau `plateau`, dans le `chrome` et dans la zone `main` de l'écran de combat la main du joueur sur la rencontre ouverte de `o`, sous le panneau `panneau` :
  *  chaque case atteignable (`jouable`) et chaque combattant désigné portant son jeu (`data-jeu`), les cibles marquées (`ciblable`),
+ *  au plateau comme à leur rang de l'ordre du tour ; un héros qui n'est pas une cible laisse armée l'action qui en vise d'autres ;
  *  dans `.main` le récit de la fenêtre de fin du combat qui tient la main (`recitDeLaFenetre`), monté au gabarit du kit, ou
  *  sinon les zones de la main, dessinés par `dessins`, `refus` dit au-dessus, la valeur de clé `retenue` armée. Rend les
  *  identifiants visibles des participants au jet et les clés des valeurs à retenir avant de les jouer (`clesARetenir`). */
-export function poserLaMain(plateau: HTMLElement, main: HTMLElement, o: PartieDeLHote, panneau: PanneauDeLHote, refus: string | null, dessins: DessinsDeLHote, retenue: string | null): { jeteurs: string[]; aRetenir: ReadonlySet<string> } {
+export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTMLElement, o: PartieDeLHote, panneau: PanneauDeLHote, refus: string | null, dessins: DessinsDeLHote, retenue: string | null): { jeteurs: string[]; aRetenir: ReadonlySet<string> } {
   const etat = o.partie.etat();
   const projection = projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE);
   const champ = champDuClic(etat, projection);
@@ -45,9 +51,17 @@ export function poserLaMain(plateau: HTMLElement, main: HTMLElement, o: PartieDe
     if (c) el.dataset.jeu = JSON.stringify({ type: champ, args: [c] });
     else delete el.dataset.jeu;
   }
+  const viseur = Object.keys(cibles).length > 0;
   for (const el of plateau.querySelectorAll<HTMLElement>('.pion')) {
-    const jeu = clicDuCombattant(designation, el.dataset.id!);
-    el.classList.toggle('ciblable', el.dataset.id! in cibles);
+    const vise = el.dataset.id! in cibles;
+    const jeu = viseur && !vise && el.classList.contains('camp-heros') ? null : clicDuCombattant(designation, el.dataset.id!);
+    el.classList.toggle('ciblable', vise);
+    if (jeu) el.dataset.jeu = JSON.stringify(jeu);
+    else delete el.dataset.jeu;
+  }
+  for (const el of chrome.querySelectorAll<HTMLElement>(RANGS_A_JOUER)) {
+    const id = idDuRang(el);
+    const jeu = id in cibles ? clicDuCombattant(designation, id) : null;
     if (jeu) el.dataset.jeu = JSON.stringify(jeu);
     else delete el.dataset.jeu;
   }
@@ -65,10 +79,10 @@ export function poserLaMain(plateau: HTMLElement, main: HTMLElement, o: PartieDe
   return { jeteurs: zones['fenetre.corps'].flatMap((e) => e.type === 'jet' && e.combattant ? [e.combattant] : []), aRetenir: fenetre ? clesARetenir(zones) : new Set() };
 }
 
-/** Retire du plateau `plateau` et de la zone `main` la main du joueur : aucun jeu sur le plateau, aucune cible marquée, les
+/** Retire du plateau `plateau`, du `chrome` et de la zone `main` la main du joueur : aucun jeu sur le plateau ni dans l'ordre du tour, aucune cible marquée, les
  *  zones vidées. */
-export function retirerLaMain(plateau: HTMLElement, main: HTMLElement): void {
-  for (const el of plateau.querySelectorAll<HTMLElement | SVGElement>('[data-jeu]')) delete el.dataset.jeu;
+export function retirerLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTMLElement): void {
+  for (const el of [...plateau.querySelectorAll<HTMLElement | SVGElement>('[data-jeu]'), ...chrome.querySelectorAll<HTMLElement>(RANGS_A_JOUER)]) delete el.dataset.jeu;
   for (const el of plateau.querySelectorAll('.jouable, .ciblable')) el.classList.remove('jouable', 'ciblable');
   main.innerHTML = '';
 }

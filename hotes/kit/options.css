@@ -10,7 +10,7 @@
 :is(.preferences,.registre-des-regles) .curseur{display:inline-flex;align-items:center;gap:12px}
 :is(.preferences,.registre-des-regles) .curseur .val{width:44px;text-align:right;font-size:19px;line-height:20px;color:#3a1a10;white-space:nowrap}
 .preferences .curseur .val{color:#f3e6c6;width:54px;font-size:18px}
-:is(.preferences,.registre-des-regles) :is(.reglette,.pas svg,.etiquette[data-jeu]){cursor:pointer}
+:is(.preferences,.registre-des-regles) :is(.pas,.etiquette[data-jeu]){cursor:pointer}
 
 /* le registre : reliure de cuir, deux pages */
 .registre-des-regles{position:absolute;padding:11px 13px 15px;border-radius:7px;display:flex;
@@ -41,7 +41,8 @@
 .registre-des-regles .regle.modifiee::before{content:"";position:absolute;left:-13px;top:50%;width:13px;height:13px;margin-top:-7px;border-radius:48% 52% 55% 45%/52% 46% 54% 48%;background:radial-gradient(circle at 38% 30%,#d2553a,#9c2a1a 50%,#5a130b);box-shadow:0 1px 2px rgba(0,0,0,.6)}
 .registre-des-regles .regle .action .plaque{width:100%}
 .registre-des-regles .pas-a-pas{display:inline-flex;align-items:center;gap:6px;padding:2px 5px 3px;border-radius:3px;box-shadow:0 0 0 1px rgba(60,40,20,.7);background:linear-gradient(180deg,#f3dc93,#c39c44 60%,#9a7830)}
-.registre-des-regles .pas-a-pas .pas{display:contents}
+.registre-des-regles .pas-a-pas .pas{display:flex;margin:0;padding:0;border:0;background:none}
+.registre-des-regles .pas-a-pas .pas:disabled{cursor:default}
 .registre-des-regles .pas-a-pas b{font-weight:400;font-size:13px;color:#2a1a08;white-space:nowrap;min-width:92px;text-align:center}
 .registre-des-regles .pas-a-pas svg{stroke:#2a1a08}
 .registre-des-regles .feuille .pied{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:14px;height:40px}

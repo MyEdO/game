@@ -1855,6 +1855,7 @@ export const fr = {
   'saveload.slot.le': 'Sauvegardée le {quand}',
   'saveload.slot.auto.nom': 'Emplacement automatique',
   'saveload.slot.auto.remplacee': 'La sauvegarde automatique sera remplacée. Les sauvegardes manuelles sont conservées.',
+  'saveload.slot.auto.remplacer': 'Remplacer la partie automatique',
   'saveload.btn.save': 'Sauvegarder',
   'saveload.btn.load': 'Charger',
   'saveload.btn.export': 'Exporter',

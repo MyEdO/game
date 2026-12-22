@@ -124,6 +124,13 @@
 #critique .tete-c .tirage{min-width:0}
 /* les rangées d'un Test d'équipage tiennent au-dessus des suites : leur intitulé sur une ligne, une rangée à la hauteur de son portrait */
 #jet .rangees{padding-left:16px;max-width:272px;height:calc(100% + 4px);margin-top:-4px}
+/* un dé nu : lui et ce qu'il lit, au milieu de la place large */
+#jet .de-seul{height:100%;display:flex;align-items:center;justify-content:center;gap:16px}
+/* des jets qui ne se répondent pas : une ligne chacun, en colonnes */
+#jet [data-zone]:has(>.jets-en-liste){height:100%}
+.jets-en-liste{height:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(276px,1fr));gap:0 14px;align-content:start}
+.jets-en-liste .seuil{flex:none;font-family:"Grenze Gotisch";font-weight:600;font-size:19px}
+.jets-en-liste .ligne-de-liste>[data-primitive="d10"]{width:23px;height:26px}
 /* les deux natures d'une Corruption tiennent dans leur colonne : les cartes s'y partagent la largeur, leur ligne passe à la ligne */
 #jet .nature .carte{min-width:0}
 #jet .nature .carte .qui{white-space:normal}

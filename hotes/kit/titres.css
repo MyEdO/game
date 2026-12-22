@@ -24,3 +24,4 @@
 .bois .rub{color:var(--creme-2);text-shadow:none}
 .parchemin .rub{color:var(--rouille);text-shadow:none}
 .rub .glose{display:inline}
+.rub:has(>.plaque){display:flex;justify-content:space-between;align-items:center;gap:8px}

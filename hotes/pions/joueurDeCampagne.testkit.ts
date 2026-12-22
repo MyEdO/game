@@ -19,6 +19,7 @@ function partieJoueurA(demarrer: Demarrer, lieu: string, stockage = stockageEnMe
     expect($('.joueur-de-campagne .refus')?.textContent ?? null, `refus après ${sel}`).toBeNull();
   };
   demarrer(page, stockage);
+  clic('[data-id=jouer]');
   clic('[data-panneau=lieux]');
   Array.from(page.querySelectorAll<HTMLElement>('[data-resultats] .ligne-de-liste')).find((e) => e.textContent?.includes(lieu))!.querySelector('button')!.click();
   clic('[data-jouer-ici]');

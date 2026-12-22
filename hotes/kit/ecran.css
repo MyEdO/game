@@ -41,7 +41,10 @@
 .socle-compagnie .rang-heros.serre .carte .portrait { width: 56px; height: 70px; }
 .socle-compagnie .rang-heros.serre .carte .c { font-size: 11px; }
 .socle-compagnie .rang-heros.serre .carte.a-corps .n { display: -webkit-box; white-space: normal; font-size: 15px; line-height: 17px; }
-.socle-compagnie .rang-heros.serre .carte:not(.retrait) .libelle-valeur.mesure > .rub { visibility: hidden; }
+.socle-compagnie .rang-heros.serre .carte:not(.retrait) .libelle-valeur.mesure > .rub { display: none; }
+/* un état sur une carte serrée : une ligne, que l'ellipse finit, à la place de la carrière */
+.socle-compagnie .rang-heros.serre .carte:has(.etiquette) .c { display: none; }
+.socle-compagnie .rang-heros.serre .carte .etiquette { display: block; max-width: 100%; height: auto; min-height: 0; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; line-height: 15px; letter-spacing: 0; }
 @media (max-width: 899px) {
   .ecran-plein { overflow-y: auto; }
   .scene-fixe { position: static; width: auto; height: auto; transform: none !important; padding: 12px 0 24px; }
@@ -76,8 +79,8 @@
 .edition:not(.edition-complete) .edition-barre-d-outils .plaque > div { font-size: 13px; letter-spacing: .3px; padding: 0 7px; }
 .edition .place-cadre > .edition-pied { padding-block: 4px; }
 .edition .place-cadre > .edition-pied > .fond { padding: 2px 9px; }
-.edition .edition-pied .glose { color: var(--parchemin); margin: 0; line-height: 21px; }
-.edition .edition-pied .glose.avertissement { color: var(--or); }
+.edition .edition-pied .glose { margin: 0; line-height: 21px; }
+.edition .edition-pied .glose:not(.avertissement) { color: var(--parchemin); }
 .edition .edition-pied .gestes { gap: 0 10px; }
 .edition .edition-volets [data-element="choix"], .edition .edition-inspecteur [data-element="choix"] { margin-bottom: 10px; }
 .edition:not(.edition-complete) :is(.edition-volets, .edition-inspecteur) button.plaque { max-width: 100%; margin-bottom: 3px; height: auto; }
@@ -121,8 +124,8 @@
 }
 .pied-du-plan > div { display: flex; align-items: center; gap: 10px; overflow-x: auto; overflow-y: hidden; }
 .pied-du-plan > span { margin-left: auto; color: var(--creme-2); }
-.pied-du-plan .glose { color: inherit; margin: 0; font-size: inherit; }
-.pied-du-plan .glose.avertissement { color: var(--or); }
+.pied-du-plan .glose { margin: 0; font-size: inherit; }
+.pied-du-plan .glose:not(.avertissement) { color: inherit; }
 @media (max-width: 899px) {
   .edition-complete .tour-du-plan.cadre { position: static; border: 0; box-shadow: none; }
   .edition-complete .tour-du-plan > :is(.fond, .ferrure) { display: none; }
