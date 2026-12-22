@@ -16,7 +16,7 @@ import { groupeDeLArme } from '../../data/schemas/catalogue/objets';
 import type { CombatFeature, CombatFeatureCtx, CastingKind, GenreDeDeuxJets } from './types';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
 import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs';
-import { effectiveTalents } from '../talentEffects';
+import { effectiveTalents, type PorteurDeTalents } from '../talentsPossedes';
 import { featuresOf, levelSum } from './talents';
 
 export { featuresOf } from './talents';
@@ -30,7 +30,7 @@ export function castingKindOf(talentId: string, cat: Catalogue = catalogueDuProc
 /** Domaine d'Arcane du lanceur (LDB 46) : la spécialisation du talent à `castingKind:'arcane'` (Magie des
  *  Arcanes — Métal, Bêtes…), ou undefined. Source DONNÉE (`combat.castingKind`), consommée pour les
  *  exemptions d'armure, le domaine d'incantation, le Souffle de breathType. */
-export function arcaneDomainOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+export function arcaneDomainOf(c: PorteurDeTalents, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   for (const t of effectiveTalents(c, cat)) if (castingKindOf(t.talentId, cat) === 'arcane') return t.spec;
   return undefined;
 }

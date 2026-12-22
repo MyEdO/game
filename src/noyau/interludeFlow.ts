@@ -109,6 +109,7 @@ import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
 import { sansRabaisDIntermede } from './merchantFlow';
 import { refuseSi } from './verrousDeFiche';
 import { progresDActivite } from './progresEtendu';
+import { ouvrirLeRituel } from './rituelFlow';
 import {
   activiteDeMecenat,
   activiteDuVerbe,
@@ -177,8 +178,6 @@ import { actorStatus } from '../engine/social';
 import { campOf } from '../engine/relations';
 import { applyOps, entreeSansObjet, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtx, type OpsCtxGele } from '../engine/ops';
 import { isFumble } from '../engine/oups';
-import { ritualReduction } from '../engine/grimoire';
-import { focusSkillFor, consumeMalepierre } from '../engine/magic';
 import { crochetsDeCorruption } from './corruptionFlow';
 import { fireOwnTestFailed } from './triggeredEffects';
 import { applyMiscast } from './combatFlow';
@@ -299,8 +298,8 @@ export interface InterludeState {
   /** Le temps de l'interlude, des Événements aux Activités en passant par les échoppes du lieu. LDB 23 l.15 ; CRB 044 l.23 */
   phase: 'tirage' | 'achats' | 'activities';
   /** Reconstruit à neuf à chaque ouverture d'interlude (`ouvrirLInterlude`) : aucun état de progression
-   *  LONGUE (Artisanat/Rituel en cours) n'y vit — celle-ci est portée par `Combatant.craft`/`Combatant.ritual`
-   *  (`engine/types.ts`), qui survit à la clôture. */
+   *  LONGUE (Artisanat en cours) n'y vit — celle-ci est portée par `Combatant.craft` (`engine/types.ts`), qui survit à la
+   *  clôture. */
   perHero: Record<string, InterludeHeroState>;
   /** Modificateurs de la période valant pour tout le groupe, posés par les ops d'intermède (`opsDIntermede.ts`). */
   modificateurs?: ModificateurDIntermede[];
@@ -766,15 +765,9 @@ export interface PendingActivity extends PendingBase, CibleMesuree, MetaDuPrix {
   success: Verdict;
   /** DR que les modificateurs de la période ajoutent au Test (`modificateursDeLActivite`). CRB 046 l.29 */
   dr?: number;
-  /** Test étendu (Artisanat/Rituel) : progression (avant ce jet) et cible. */
+  /** Test étendu (Artisanat) : progression (avant ce jet) et cible. */
   drBefore?: number;
   drTarget?: number;
-  /** Rituel (`VDM 02 l.377-393`) : id du Sort focalisé CE Round — branche `resolve` de `FLOWS.activite`
-   *  (`noyau/rollFlowSpecs.ts`) vers `resolveFocus` (`engine/magic.ts`) au lieu du Test simple générique. */
-  ritualSpell?: string;
-  /** DR bonus consommé par la malepierre CE Round (`FocusResult.malepierreConsumed`) — écrit à la
-   *  résolution (`consumeMalepierre`), comme le chemin de combat (`combatFlow.ts` `applyCast`). */
-  malepierreConsumed?: number;
   /** Apprentissage particulier (LDB 23 l.66-72) : `id` STABLE du talent visé + coûts (débités MÊME sur échec), le prix
    *  du tuteur porté en `MetaDuPrix`. */
   talent?: string;
@@ -891,33 +884,6 @@ export function interludeCatalog(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'
   return [...base, ...battlePrepEntries(s.massBattle, cat).map((e) => e.def)];
 }
 
-/** Round de Focalisation d'un Rituel engagé/à engager (Activité « Accomplir un Rituel »,
- *  `VDM 02 l.777`) — résolveur `ritualFocus` à part d'`openCatalogActivity`, pour tenir sa
- *  complexité cognitive. `h.ritual` persiste entre Activités comme l'Artisanat (`h.craft`) ;
- *  le sort visé vient d'`opts.spellId` au 1er Round, puis du Rituel déjà engagé. NI formule
- *  (`cn: null`, `ritual.cnFrom`) = volet 2 (#879), non engageable ici. `undefined` = refus (dit par
- *  `refuserGeste`) — le Test étendu de Focalisation lui-même (`VDM 02 l.129-141`) est orchestré par
- *  `resolveFocus` (`engine/magic.ts`), branché dans `FLOWS.activite` (rollFlowSpecs.ts). */
-export function openRitualFocus(
-  get: Get, set: Set, h: Combatant, spellId: string | undefined,
-): (Partial<PendingActivity> & { label: string }) | undefined {
-  const cat = get().catalogue;
-  const id = spellId ?? h.ritual?.spellId;
-  const sp = entreeDe('spells', id, cat);
-  if (!sp?.isRitual || !(h.spells ?? []).includes(sp.id)) { refuserGeste(get, set, id ? { motif: 'rituelNonAppris', sort: { id } } : { motif: 'rituelNoSelection', qui: nomDe(h) }); return undefined; }
-  if (sp.cn == null) { refuserGeste(get, set, { motif: 'rituelNoFormula', sort: { id: sp.id } }); return undefined; }
-  if (h.ritual && h.ritual.spellId !== sp.id) { refuserGeste(get, set, { motif: 'rituelAlreadyStarted', qui: nomDe(h), sort: { id: h.ritual.spellId } }); return undefined; }
-  if (!focusSkillFor(h, sp)) { refuserGeste(get, set, { motif: 'noFocusSkill', qui: nomDe(h), sort: { id: sp.id } }); return undefined; }
-  if (!h.ritual) {
-    const ni = ritualReduction(h, sp, cat)?.cn ?? sp.cn;
-    const drTarget = Math.ceil(ni / 2); // NI réduit de moitié en Activité (desc `accomplir-un-rituel`)
-    h.ritual = { spellId: sp.id, drDone: 0, drTarget };
-    set({ party: [...get().party] });
-  }
-  const ritualNow = h.ritual!;
-  return { drBefore: ritualNow.drDone, drTarget: ritualNow.drTarget, ritualSpell: sp.id, label: sp.label };
-}
-
 /** Une Activité que `refusDOuvertureDActivite` a ouverte porte sa cible et sa compétence : leur absence ici
  *  est une faute du verdict, jamais un refus à taire. */
 function ouverteSansCible(def: ActivityDef): never {
@@ -928,7 +894,7 @@ function ouverteSansCible(def: ActivityDef): never {
  *  `refusDOuvertureDActivite` ouvre : le choix `pratiquer` et le retrait de Mécénat le jugent.
  *  Le Test (voie, valeur, Difficulté, modificateurs) est le PRÉ-JET de l'Activité (`preJetDActivite`),
  *  celui qu'affiche son volet ; le résolveur n'annexe que ses champs propres : Test étendu en cours
- *  (`craftExtended`, `ritualFocus`), Talent et prix lié du tuteur `tuteur` (`learnTalent`), coût (`reputation`), objet
+ *  (`craftExtended`), Talent et prix lié du tuteur `tuteur` (`learnTalent`), coût (`reputation`), objet
  *  étudié (`identify`). Cibles éventuelles : objet (`itemUid`), sort (`spellId` — achat immédiat), dépôt
  *  (`depotId`), Talent (`talentId`). */
 function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDef, opts: CiblesChoisies, tuteur?: PrixResolu): void {
@@ -946,11 +912,6 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
     extra.drBefore = h.craft.drDone;
     extra.drTarget = h.craft.drTarget;
     extra.label = stepDetail(dataLabel(def.label), dataLabel(trappingLabelOf(h.craft.trappingId, cat)));
-  } else if (def.resolver === 'ritualFocus') {
-    const r = openRitualFocus(get, set, h, opts.spellId);
-    if (!r) return;
-    // eslint-disable-next-line murs/conteneur -- La cible est `Partial<PendingActivity>` (le pending d'activité), PAS une étape de cascade : ce `label` n'est pas le champ marqué #1318.
-    Object.assign(extra, r, { label: stepDetail(dataLabel(def.label), dataLabel(r.label)) });
   } else if (def.resolver === 'dressageAnimal') {
     const { animalUid, disciplineId } = opts;
     if (animalUid === undefined || disciplineId === undefined) return ouverteSansCible(def);
@@ -1143,23 +1104,6 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       h.craft = { ...h.craft, drDone };
       return { lines: [{ ...ouvrage, cumul: drDone }] };
     }
-    case 'ritualFocus': {
-      // VDM 02 l.777 ; LDB 12 l.174 ; #897
-      if (!h.ritual) return { lines: [] };
-      if (pa.malepierreConsumed) consumeMalepierre(h, pa.malepierreConsumed, cat);
-      const { total: drDone, done, echoue } = garanti(progresDActivite(pa, cat), h.id, 'cible de Rituel');
-      const rituel = { sorte: 'etendu', test: 'rituel', porteur: nomDe(h), objet: refLabel('spells', { id: h.ritual.spellId }, undefined, cat), cible: h.ritual.drTarget } as const;
-      if (done) {
-        h.ritual = undefined;
-        return { lines: [{ ...rituel, cumul: drDone }] };
-      }
-      if (echoue) { // CRB 076 l.113
-        h.ritual = { ...h.ritual, drDone: 0 };
-        return { lines: [{ ...rituel, cumul: 0, echoue: true }] };
-      }
-      h.ritual = { ...h.ritual, drDone };
-      return { lines: [{ ...rituel, cumul: drDone }] };
-    }
     case 'learnTalent': {
       // Apprentissage particulier (LDB 23 l.66-72) : « Sur un succès, vous avez appris le Talent. Sinon,
       // vous avez échoué […] et gagnez un modificateur de +10 pour chaque tentative ratée » ; « dépensant
@@ -1320,7 +1264,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
     // Résolveurs d'interlude SANS branche ici : leur issue est produite en amont (`entrainement` par
     // `entrainementStart`, `mecenat` par `bankDeposit`/`bankWithdraw` ; `knowledgeResearch` est gaté à
     // l'ouverture, son issue vient de ses bandes `outcomes` ; les Activités que joue un verbe hors du catalogue :
-    // `changerDeCarriere`, `commanderLObjet`, `solderLaFaveur`). Cas ÉNUMÉRÉS, jamais un `default` qui avale.
+    // `changerDeCarriere`, `commanderLObjet`, `solderLaFaveur`, `ouvrirLeRituel`). Cas ÉNUMÉRÉS, jamais un `default` qui avale.
     case 'entrainement':
     case 'mecenat':
     case 'knowledgeResearch':
@@ -1328,6 +1272,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
     case 'changementDeCarriere':
     case 'commande':
     case 'rachatDeFaveur':
+    case 'ritualFocus':
       return { lines: [] };
     default: {
       const jamais: never = resolver;
@@ -1850,7 +1795,7 @@ export function creerActionsDInterlude(get: Get, set: Set) {
 }
 
 /** Pratique l'Activité `c` que compose le héros `heroId`, que le choix `pratiquer` a jugée (`refusDeLaComposition`) :
- *  engage l'ouvrage d'Artisanat qu'il n'a pas en cours, suit l'Entraînement, sinon ouvre l'Activité sur ses cibles.
+ *  engage l'ouvrage d'Artisanat qu'il n'a pas en cours, suit l'Entraînement, accomplit le Rituel (VDM 02 l.777), sinon ouvre l'Activité sur ses cibles.
  *  LDB 23 l.5 */
 function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite): void {
   const def = activiteALaPeriode(get(), heroId, garanti(activityById(c.activite, get().catalogue), c.activite, 'Activité composée'));
@@ -1900,6 +1845,9 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     prendreLeTuteur(get, set, heroId, def, { talent: garanti(c.cibles.talentId, heroId, 'Talent composé') });
   } else if (def.resolver === 'reputation' && !activityRolls(def)) {
     reputationSansTest(get, set, heroId, def);
+  } else if (def.resolver === 'ritualFocus') {
+    depenserDesActivites(get, set, heroId, def);
+    ouvrirLeRituel(get, set, heros, garanti(entreeDe('spells', c.cibles.spellId, get().catalogue), heroId, 'Rituel composé'), { entreDeuxAventures: true });
   } else {
     openCatalogActivity(get, set, heroId, def, c.cibles);
   }

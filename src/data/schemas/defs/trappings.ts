@@ -27,6 +27,7 @@ import {
   saisonSchema,
   sizeCategorySchema,
   specsSourceDObjetSchema,
+  castingNumberModSchema,
   weaponDamageSpecSchema,
   weaponRangeSpecSchema,
 } from '../grammaire/valeurs';
@@ -321,6 +322,8 @@ const doc = document(
     difficulteDesIngredients: z.int().multipleOf(10).optional(),
     /** VDM 12 l.364 */
     specsSource: specsSourceDObjetSchema.optional(),
+    /** VDM 12 l.48 ; CRB 099 l.20 */
+    niMods: z.array(castingNumberModSchema).min(1).optional(),
   },
   {
     ...metaDesChamps(profilDArmeDeCatalogueSchema, { exigees: true }),
@@ -425,6 +428,7 @@ const doc = document(
     saisons: { label: 'Saisons', hint: 'Les saisons où l’herbe se récolte ; hors saison, sa Disponibilité baisse d’un cran' },
     difficulteDesIngredients: { label: 'Difficulté des ingrédients', hint: 'Le modificateur du Test de Savoir (Herbes) qui réunit les ingrédients d’une cuvée' },
     specsSource: { label: 'Registre de spécialisations', hint: 'Les entrées que désigne la spécialisation de l’objet' },
+    niMods: { label: 'Modificateurs du NI', hint: 'Tant que l’objet est porté ; borné au Domaine de l’objet quand sa spécialisation en désigne un' },
     remplace: {
       label: 'Types d’armure remplacés',
       hint: 'Quand sa règle est active, cette armure remplace en vente les pièces de ces types',

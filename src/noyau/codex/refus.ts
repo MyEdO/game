@@ -12,6 +12,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { careerLabelFor, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { libelleEffet } from '../../data/schemas/defs-scenes/effets';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
+import { reserveVarieeSchema } from '../../data/schemas/grammaire/mecanique';
 import { acteDeDeverrouillageSchema, availabilitySchema } from '../../data/schemas/grammaire/valeurs';
 import { deElide, pluriel, t, type MsgKey, type Trous } from '../../i18n';
 import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';
@@ -122,6 +123,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'mecenatMin': return { min: formatMoney(r.min) };
     case 'craftBusy': return { qui: r.qui, ouvrage: refLabel('trappings', r.ouvrage, undefined, cat) };
     case 'equipementInconnu': case 'inventionSansRecette': case 'ouvrageHorsDuRegistre': return { objet: refLabel('trappings', r.objet, undefined, cat) };
+    case 'reserveInsuffisante': return { qui: r.qui, reserve: libelleDeValeur(reserveVarieeSchema, r.reserve), n: r.n, stock: r.stock };
     case 'orderInShops': return { objet: r.objet, disponibilite: libelleDeValeur(availabilitySchema, r.disponibilite) };
     case 'rituelNoFormula': return { sort: refLabel('spells', r.sort, undefined, cat), formule: entreeDe('spells', r.sort.id, cat)?.ritual?.cnFrom ?? '?' };
     case 'composantTropCher': return { sort: refLabel('spells', r.sort, undefined, cat), cout: formatMoney(r.cout) };
@@ -156,11 +158,11 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'pointsSousLeMinimum': return { car: CHAR_LABELS[r.car], min: r.min };
     case 'pointsAuDelaDuMaximum': return { car: CHAR_LABELS[r.car], max: r.max };
     case 'stateLockFlee': return { qui: r.qui, etat: refLabel('etats', r.etat, undefined, cat) };
-    case 'componentArcaneOnly': case 'horsListes': case 'horsImprimes': case 'sansApprenti': case 'projectileSansCible': case 'sansLigneDeVue': case 'rituelNonAppris':
+    case 'componentArcaneOnly': case 'horsListes': case 'horsImprimes': case 'sansApprenti': case 'projectileSansCible': case 'sansLigneDeVue': case 'rituelNonAppris': case 'rituelNonJouable': case 'rituelEnCombat':
       return { sort: refLabel('spells', r.sort, undefined, cat) };
     case 'componentAlreadyBound': return { objet: r.objet, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'quota': return { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n };
-    case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': case 'spellUnknown': case 'sortIndisponible': case 'rituelAlreadyStarted':
+    case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': case 'spellUnknown': case 'sortIndisponible':
       return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'sortHorsDePortee': case 'zoneHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: r.portee };
     case 'enCombat': return { effet: libelleEffet(r.effet) };

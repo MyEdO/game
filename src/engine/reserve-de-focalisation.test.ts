@@ -7,7 +7,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import type { Combatant } from './types';
 import { resetRule, setRule } from './policy';
 import {
-  castingNumberOf, niSansFocalisation, reserveDeFocalisation, focalisationAboutie, evaluateCasting,
+  castingNumberOf, niRestantAFocaliser, niSansFocalisation, reserveDeFocalisation, focalisationAboutie, evaluateCasting,
   castOvercastBudget, incantationFocaliseeEchouee, rederiveCastSL, castLandProbability, type CastResult,
   critiqueEtMaladresseDeFocalisation, tableDeMaladresseDeFocalisation, reserveDUnAutreVent, reserveAEvacuer,
   focalisationRompueParLeTour,
@@ -20,6 +20,14 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 import type { TestResult } from './tests';
 import type { CastingNumberMod } from './castingNumber';
 import { drFixe, verdictFixe } from './tests.testkit';
+import { applyOps } from './ops';
+import { createHero } from './character';
+import { loadoutSetSlot, recomputeLoadout } from './items';
+import { arcaneDomainOf } from './combatFeatures/dispatch';
+import { composer } from '../data/schemas/catalogue/catalogue';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { idsDeTest } from './idsDeTest.testkit';
+import { desDuTest } from './dice.testkit';
 
 const RULE = 'magie-vdm-incantation';
 const LU_AU_GRIMOIRE: CastingNumberMod[] = [{ multiply: 2, source: { book: 'VDM', page: 162 }, desc: 'grimoire' }];
@@ -55,8 +63,9 @@ describe('option désactivée — LDB 46 l.132, inchangé', () => {
     expect(castingNumberOf(CAUTERISER, {}, [], wiz({ spell: 'cauteriser', dr: 3 }))).toBe(4);
   });
 
-  it('NI 0 même quand un modificateur porté le relève (grimoire ×2)', () => {
-    expect(castingNumberOf(CAUTERISER, {}, LU_AU_GRIMOIRE, wiz({ spell: 'cauteriser', dr: 4 }))).toBe(0);
+  it('un modificateur du lancement relève aussi le NI à atteindre (grimoire ×2)', () => {
+    expect(castingNumberOf(CAUTERISER, {}, LU_AU_GRIMOIRE, wiz({ spell: 'cauteriser', dr: 4 }))).toBe(8);
+    expect(castingNumberOf(CAUTERISER, {}, LU_AU_GRIMOIRE, wiz({ spell: 'cauteriser', dr: 8 }))).toBe(0);
   });
 
   it('échec du jet → perte ; réussite sous un DR abaissé → pas de perte', () => {
@@ -194,5 +203,80 @@ describe('une réserve, un Vent, rompue par une autre Action (VDM 02 l.131, l.13
     expect(focalisationRompueParLeTour(c, false, undefined, cat)).toBe(false);
     expect(focalisationRompueParLeTour(lanceur(0), true, undefined, cat)).toBe(false);
     expect(focalisationRompueParLeTour(wiz(), true, undefined, cat)).toBe(false);
+  });
+});
+
+describe('NI d’un Rituel : grimoire ×4, puis moitié en Activité (VDM 02 l.369, l.777), aux deux régimes', () => {
+  const ACTIVITE: CastingNumberMod[] = [{ divide: 2, round: 'superieur', source: { book: 'vents-de-la-magie', page: 34 }, desc: 'Activité' }];
+  const BATON = sort('impregner-un-baton'); // NI 35
+  const MALEDICTION = sort('art-de-la-malediction'); // NI 50 (25)
+  const mage = (domaine: string, focus?: Combatant['focus'], plus: Partial<Combatant> = {}): Combatant =>
+    ({ ...wiz(focus, {}), talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }], spells: ['impregner-un-baton', 'art-de-la-malediction'], ...plus });
+  const auGrimoire = { spells: [], items: [{ uid: 'g', label: 'Grimoire', kind: 'item', capabilities: { isGrimoire: true } }] } as unknown as Partial<Combatant>;
+
+  it('la moitié s’arrondit au supérieur, sur la valeur réduite du Domaine', () => {
+    expect(niSansFocalisation(BATON, mage('feu'), undefined, ACTIVITE)).toBe(18);
+    expect(niSansFocalisation(MALEDICTION, mage('necromancie'), undefined, ACTIVITE)).toBe(13);
+    expect(niSansFocalisation(MALEDICTION, mage('feu'), undefined, ACTIVITE)).toBe(25);
+  });
+
+  it('lu au grimoire : quatre fois, puis la moitié', () => {
+    expect(niSansFocalisation(BATON, mage('feu', undefined, auGrimoire))).toBe(140);
+    expect(niSansFocalisation(BATON, mage('feu', undefined, auGrimoire), undefined, ACTIVITE)).toBe(70);
+    expect(niSansFocalisation(MALEDICTION, mage('necromancie', undefined, auGrimoire), undefined, ACTIVITE)).toBe(50);
+  });
+
+  it('règle éteinte : la réserve, aboutie au NI de l’Activité, sert en tout ou rien', () => {
+    const c = (dr: number) => mage('feu', { spell: BATON.id!, dr });
+    expect(castingNumberOf(BATON, {}, ACTIVITE, c(17))).toBe(18);
+    expect(castingNumberOf(BATON, {}, ACTIVITE, c(18))).toBe(0);
+    expect(castingNumberOf(BATON, {}, [], c(18))).toBe(35);
+    expect(niRestantAFocaliser(c(17), BATON, undefined, ACTIVITE)).toBe(1);
+  });
+
+  it('règle allumée : la réserve se retranche du NI de l’Activité', () => {
+    setRule(RULE, true);
+    expect(castingNumberOf(BATON, {}, ACTIVITE, mage('feu', { spell: BATON.id!, dr: 7 }))).toBe(11);
+    expect(niRestantAFocaliser(mage('feu', { spell: BATON.id!, dr: 7 }), BATON, undefined, ACTIVITE)).toBe(11);
+  });
+});
+
+describe('bâton enchanté porté : −1 au NI (VDM 12 l.48)', () => {
+  const tenu = (spec?: string, equipped = true) => {
+    const c = wiz();
+    c.talents = [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }];
+    c.items = [{ uid: 'b', trappingId: 'baton-enchante', label: 'Bâton', equipped, ...(spec ? { spec } : {}) }] as unknown as Combatant['items'];
+    return c;
+  };
+  it('les Sorts de son Domaine et les Sorts d’Arcane communs, aucun autre, tant qu’il est porté', () => {
+    expect(castingNumberOf(COEURS, {}, [], tenu('feu'))).toBe(7);
+    expect(castingNumberOf(ARME, {}, [], tenu('feu'))).toBe(1);
+    expect(castingNumberOf(ILLUSION, {}, [], tenu('feu'))).toBe(8);
+    expect(castingNumberOf(COEURS, {}, [], tenu('feu', false))).toBe(8);
+  });
+  it('minimum 0, et la cible de la Focalisation le lit', () => {
+    expect(castingNumberOf({ ...ARME, cn: 0 }, {}, [], tenu('feu'))).toBe(0);
+    expect(niSansFocalisation(COEURS, tenu('feu'))).toBe(7);
+  });
+  it('au cœur 5e, un Sort d’Arcane commun ne le lit que du Domaine que pratique le lanceur (CRB 070 l.397 ; CRB 099 l.10)', () => {
+    const cat = composer(BIBLIOTHEQUE, { coeur: '5e', regles: {} });
+    const ni = (spec: string, catalogue = catalogueDuProcessus()) => castingNumberOf(ARME, {}, [], tenu(spec), catalogue);
+    expect([ni('feu'), ni('ombres')], 'cœur 4e : n’importe quel Sort d’Arcane').toEqual([1, 1]);
+    expect([ni('feu', cat), ni('ombres', cat)], 'cœur 5e').toEqual([1, 2]);
+  });
+  it('né avec un héros créé, il est lié au Domaine de son Talent', () => {
+    const c = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier-5e', careerLevel: 3, label: 'x', seed: 17 });
+    const [baton, ...autres] = c.items!.filter((i) => i.trappingId === 'baton-enchante');
+    expect([autres.length, baton.spec, arcaneDomainOf(c)]).toEqual([0, 'feu', 'feu']);
+    expect(castingNumberOf(CAUTERISER, {}, [], c), 'au sac').toBe(4);
+    loadoutSetSlot(c, c.loadouts![0].id, 'main', baton.uid);
+    recomputeLoadout(c);
+    expect(castingNumberOf(CAUTERISER, {}, [], c), 'en main').toBe(3);
+  });
+  it('donné à un lanceur, il naît lié au Domaine qu’il pratique', () => {
+    const c = tenu();
+    c.items = [];
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'baton-enchante' } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    expect(c.items?.map((i) => [i.trappingId, i.spec])).toEqual([['baton-enchante', 'feu']]);
   });
 });

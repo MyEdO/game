@@ -9,7 +9,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { enumNomme, formulaSchema, formuleSansTirageSchema, maisonSchema } from '../grammaire/valeurs';
-import { conditionSchema, mecaniqueDe, sujetDuJetSchema } from '../grammaire/mecanique';
+import { conditionSchema, mecaniqueDe, objetsDuPrixSchema, REGIMES_DES_EFFETS_DECLENCHES, sujetDuJetSchema } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
 import { messagePorteSansDuree } from '../../../engine/ops';
 import { isEffectOp, isFlowNode, walkFlow, type Flow } from '../../../engine/flowCore';
@@ -84,6 +84,9 @@ const spellDurationSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('special'), text: z.string() }), { kind: { label: 'Type' }, text: { label: 'Texte' } }, { label: 'Spéciale' }),
 ]);
 
+/** Le Flow d'un temps du Rituel, joué sur son lanceur par le walker de combat, en combat comme hors combat. */
+const flowDuRituel = mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow;
+
 /** VDM 02 l.377-393 */
 const ritualSchema = nommerChamps(z.strictObject({
   /** VDM 02 l.381 */
@@ -115,6 +118,14 @@ const ritualSchema = nommerChamps(z.strictObject({
   sacrifices: z.string(),
   /** Rubrique **Conséquences** (`l.391`) VERBATIM. */
   consequences: z.string(),
+  /** VDM 02 l.385 */
+  composants: objetsDuPrixSchema.optional(),
+  /** VDM 02 l.389 */
+  sacrifice: flowDuRituel.optional(),
+  /** Joué avant chaque Test de Focalisation du Rituel. VDM 02 l.418 */
+  chaqueRound: flowDuRituel.optional(),
+  /** VDM 02 l.391 */
+  echec: flowDuRituel.optional(),
 }), {
   type: { label: 'Type' },
   domains: { label: 'Domaines' },
@@ -125,6 +136,10 @@ const ritualSchema = nommerChamps(z.strictObject({
   conditions: { label: 'Conditions' },
   sacrifices: { label: 'Sacrifices' },
   consequences: { label: 'Conséquences' },
+  composants: { label: 'Composants consommés' },
+  sacrifice: { label: 'Sacrifice au début' },
+  chaqueRound: { label: 'Épreuve de chaque Round' },
+  echec: { label: 'Effets des conséquences' },
 });
 
 /** La zone d'un sort est posée par `placeSpellZone`, et son rebond déclaré par `applyCast` (`noyau/combatFlow.ts`), qui

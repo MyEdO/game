@@ -54,7 +54,7 @@ describe('Incantation — Résilience AVANT le jet (LDB 17 l.68)', () => {
     const naturel = banc.getState().pendingCast!.result!.target;
 
     const w2 = sorcier();
-    banc.setState({ pendingCast: null });
+    banc = ouvrirLeBanc();
     openCast(w2);
     banc.getState().jetForcerLaReussite('incantation');
     expect(banc.getState().pendingCast!.result!.target).toBe(naturel);

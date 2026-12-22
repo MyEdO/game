@@ -9450,7 +9450,8 @@
       "etapes": [
         {
           "kind": "choix",
-          "invite": "Tête : la cible gagne 1 État Sonné, et doit réussir un Test Accessible (+20) de Résistance ou subir un État Inconscient qui dure le temps de la durée du Sort (sinon : Corps, Bras ou Jambe)",
+          "invite": "Choisissez quel endroit vous poignardez",
+          "alternative": true,
           "oui": {
             "kind": "sequence",
             "etapes": [
@@ -9504,7 +9505,8 @@
           },
           "non": {
             "kind": "choix",
-            "invite": "Corps : la cible souffre d'agonie, subit +1 État Exténué, et doit réussir un Test Difficile (-20) de Résistance ou subir l'État À Terre (sinon : Bras ou Jambe)",
+            "invite": "Choisissez quel endroit vous poignardez",
+            "alternative": true,
             "oui": {
               "kind": "sequence",
               "etapes": [
@@ -9555,7 +9557,8 @@
             },
             "non": {
               "kind": "choix",
-              "invite": "Bras : le bras devient inutilisable, comme s'il avait été amputé (voir page 180). Si la cible tenait quelque chose à la main, elle le lâche automatiquement (sinon : Jambe)",
+              "invite": "Choisissez quel endroit vous poignardez",
+              "alternative": true,
               "oui": {
                 "kind": "effet",
                 "effet": {
@@ -9781,7 +9784,8 @@
         },
         {
           "kind": "choix",
-          "invite": "Une nuée de rats géants (sinon : araignées géantes ou serpents)",
+          "invite": "Une nuée de rats géants, d’araignées géantes ou de serpents",
+          "alternative": true,
           "oui": {
             "kind": "effet",
             "effet": {
@@ -9806,7 +9810,8 @@
           },
           "non": {
             "kind": "choix",
-            "invite": "Une nuée d'araignées géantes (sinon : serpents)",
+            "invite": "Une nuée de rats géants, d’araignées géantes ou de serpents",
+            "alternative": true,
             "oui": {
               "kind": "effet",
               "effet": {
@@ -9941,27 +9946,11 @@
               },
               {
                 "kind": "choix",
-                "invite": "Augmenter votre Force Mentale de +10 (sinon : Capacité de Combat, Capacité de Tir, Force, Endurance, Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
+                "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
                 "oui": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "charMod",
-                        "characteristic": "force-mentale",
-                        "mod": 10,
-                        "durationRounds": {
-                          "bonusOf": "force-mentale"
-                        }
-                      }
-                    ]
-                  }
-                },
-                "non": {
                   "kind": "choix",
-                  "invite": "Augmenter votre Capacité de Combat de +10 (sinon : Capacité de Tir, Force, Endurance, Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
+                  "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                  "alternative": true,
                   "oui": {
                     "kind": "effet",
                     "effet": {
@@ -9970,7 +9959,7 @@
                       "ops": [
                         {
                           "op": "charMod",
-                          "characteristic": "capacite-de-combat",
+                          "characteristic": "force-mentale",
                           "mod": 10,
                           "durationRounds": {
                             "bonusOf": "force-mentale"
@@ -9981,7 +9970,8 @@
                   },
                   "non": {
                     "kind": "choix",
-                    "invite": "Augmenter votre Capacité de Tir de +10 (sinon : Force, Endurance, Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
+                    "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                    "alternative": true,
                     "oui": {
                       "kind": "effet",
                       "effet": {
@@ -9990,7 +9980,7 @@
                         "ops": [
                           {
                             "op": "charMod",
-                            "characteristic": "capacite-de-tir",
+                            "characteristic": "capacite-de-combat",
                             "mod": 10,
                             "durationRounds": {
                               "bonusOf": "force-mentale"
@@ -10001,7 +9991,8 @@
                     },
                     "non": {
                       "kind": "choix",
-                      "invite": "Augmenter votre Force de +10 (sinon : Endurance, Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
+                      "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                      "alternative": true,
                       "oui": {
                         "kind": "effet",
                         "effet": {
@@ -10010,7 +10001,7 @@
                           "ops": [
                             {
                               "op": "charMod",
-                              "characteristic": "force",
+                              "characteristic": "capacite-de-tir",
                               "mod": 10,
                               "durationRounds": {
                                 "bonusOf": "force-mentale"
@@ -10021,7 +10012,8 @@
                       },
                       "non": {
                         "kind": "choix",
-                        "invite": "Augmenter votre Endurance de +10 (sinon : Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
+                        "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                        "alternative": true,
                         "oui": {
                           "kind": "effet",
                           "effet": {
@@ -10030,7 +10022,7 @@
                             "ops": [
                               {
                                 "op": "charMod",
-                                "characteristic": "endurance",
+                                "characteristic": "force",
                                 "mod": 10,
                                 "durationRounds": {
                                   "bonusOf": "force-mentale"
@@ -10041,7 +10033,8 @@
                         },
                         "non": {
                           "kind": "choix",
-                          "invite": "Augmenter votre Initiative de +10 (sinon : Agilité, Dextérité, Intelligence ou Sociabilité)",
+                          "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                          "alternative": true,
                           "oui": {
                             "kind": "effet",
                             "effet": {
@@ -10050,7 +10043,7 @@
                               "ops": [
                                 {
                                   "op": "charMod",
-                                  "characteristic": "initiative",
+                                  "characteristic": "endurance",
                                   "mod": 10,
                                   "durationRounds": {
                                     "bonusOf": "force-mentale"
@@ -10061,7 +10054,8 @@
                           },
                           "non": {
                             "kind": "choix",
-                            "invite": "Augmenter votre Agilité de +10 (sinon : Dextérité, Intelligence ou Sociabilité)",
+                            "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                            "alternative": true,
                             "oui": {
                               "kind": "effet",
                               "effet": {
@@ -10070,7 +10064,7 @@
                                 "ops": [
                                   {
                                     "op": "charMod",
-                                    "characteristic": "agilite",
+                                    "characteristic": "initiative",
                                     "mod": 10,
                                     "durationRounds": {
                                       "bonusOf": "force-mentale"
@@ -10081,7 +10075,8 @@
                             },
                             "non": {
                               "kind": "choix",
-                              "invite": "Augmenter votre Dextérité de +10 (sinon : Intelligence ou Sociabilité)",
+                              "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                              "alternative": true,
                               "oui": {
                                 "kind": "effet",
                                 "effet": {
@@ -10090,7 +10085,7 @@
                                   "ops": [
                                     {
                                       "op": "charMod",
-                                      "characteristic": "dexterite",
+                                      "characteristic": "agilite",
                                       "mod": 10,
                                       "durationRounds": {
                                         "bonusOf": "force-mentale"
@@ -10101,7 +10096,8 @@
                               },
                               "non": {
                                 "kind": "choix",
-                                "invite": "Augmenter votre Intelligence de +10 (sinon : Sociabilité)",
+                                "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                                "alternative": true,
                                 "oui": {
                                   "kind": "effet",
                                   "effet": {
@@ -10110,7 +10106,7 @@
                                     "ops": [
                                       {
                                         "op": "charMod",
-                                        "characteristic": "intelligence",
+                                        "characteristic": "dexterite",
                                         "mod": 10,
                                         "durationRounds": {
                                           "bonusOf": "force-mentale"
@@ -10120,20 +10116,42 @@
                                   }
                                 },
                                 "non": {
-                                  "kind": "effet",
-                                  "effet": {
-                                    "type": "ops",
-                                    "on": "caster",
-                                    "ops": [
-                                      {
-                                        "op": "charMod",
-                                        "characteristic": "sociabilite",
-                                        "mod": 10,
-                                        "durationRounds": {
-                                          "bonusOf": "force-mentale"
+                                  "kind": "choix",
+                                  "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                                  "alternative": true,
+                                  "oui": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "caster",
+                                      "ops": [
+                                        {
+                                          "op": "charMod",
+                                          "characteristic": "intelligence",
+                                          "mod": 10,
+                                          "durationRounds": {
+                                            "bonusOf": "force-mentale"
+                                          }
                                         }
-                                      }
-                                    ]
+                                      ]
+                                    }
+                                  },
+                                  "non": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "caster",
+                                      "ops": [
+                                        {
+                                          "op": "charMod",
+                                          "characteristic": "sociabilite",
+                                          "mod": 10,
+                                          "durationRounds": {
+                                            "bonusOf": "force-mentale"
+                                          }
+                                        }
+                                      ]
+                                    }
                                   }
                                 }
                               }
@@ -21702,7 +21720,8 @@
       "etapes": [
         {
           "kind": "choix",
-          "invite": "Connaître le moment le plus opportun pour une action future (sinon : localiser un objet ou modifier un prochain lancer de dés)",
+          "invite": "Choisissez l’un des 3 effets suivants",
+          "alternative": true,
           "oui": {
             "kind": "effet",
             "effet": {
@@ -21718,7 +21737,8 @@
           },
           "non": {
             "kind": "choix",
-            "invite": "Localiser un objet perdu ou volé (sinon : modifier un prochain lancer de dés de + ou − 10)",
+            "invite": "Choisissez l’un des 3 effets suivants",
+            "alternative": true,
             "oui": {
               "kind": "effet",
               "effet": {
@@ -22350,7 +22370,8 @@
       "etapes": [
         {
           "kind": "choix",
-          "invite": "Aucun son ne s'échappe de la Zone d'Effet (sinon : aucun son n'entre dans la zone, ou aucun son n'y est produit)",
+          "invite": "Le Sort prend trois formes, choisissez-en une au moment de l’incantation",
+          "alternative": true,
           "oui": {
             "kind": "effet",
             "effet": {
@@ -22366,7 +22387,8 @@
           },
           "non": {
             "kind": "choix",
-            "invite": "Aucun son n'entre dans la Zone d'Effet (sinon : aucun son n'est produit à l'intérieur)",
+            "invite": "Le Sort prend trois formes, choisissez-en une au moment de l’incantation",
+            "alternative": true,
             "oui": {
               "kind": "effet",
               "effet": {
@@ -28843,8 +28865,54 @@
       "components": "Aucun, mais vous avez besoin d'un bâton de combat ou d'une baguette en métal d'une longueur équivalente, ainsi qu'un attirail et des décorations en rapport avec votre Domaine de Magie.",
       "conditions": "Aucune.",
       "sacrifices": "1 Point de Chance ou de Détermination (qui peut être regagné ultérieurement comme d'habitude).",
-      "consequences": "Le Rituel échoue et les composants sont détruits."
-    }
+      "consequences": "Le Rituel échoue et les composants sont détruits.",
+      "composants": [
+        {
+          "objet": {
+            "id": "baton-de-combat"
+          },
+          "count": 1
+        }
+      ],
+      "sacrifice": {
+        "kind": "choix",
+        "invite": "Sacrifice du Rituel",
+        "alternative": true,
+        "oui": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "gainResource",
+                "resource": "fortune",
+                "amount": -1
+              }
+            ]
+          }
+        },
+        "non": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "gainResource",
+                "resource": "determination",
+                "amount": -1
+              }
+            ]
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "maison": "Valeur maison : le bâton de combat, consommé dès le début du Rituel, est le seul objet exigé ; l’attirail et les décorations du Domaine (VDM 02 l.608), sans prix au livre, sont compris. Aucun composant d’incantation, donc aucune protection contre l’Incantation Imparfaite. La baguette en métal équivalente n’est pas offerte. #6925"
   },
   {
     "id": "invocation-de-demon",

@@ -1073,6 +1073,11 @@ describe('op `gainResource` — EXACTEMENT le fait `reserve` de la variation ré
     expect(entreesDe(c, [{ op: 'gainResource', resource: 'fortune', amount: -1 }])).toEqual([]);
     expect([c.fortune, c.fate]).toEqual([0, 1]);
   });
+  it('la Détermination et la Résilience varient sur leur champ (VDM 02 l.505, l.612)', () => {
+    const c = hero({ resolve: 1, resilience: 2 });
+    applyOps(c, [{ op: 'gainResource', resource: 'determination', amount: -1 }, { op: 'gainResource', resource: 'perteDeResilience', amount: -1 }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
+    expect([c.resolve, c.resilience]).toEqual([0, 1]);
+  });
   it('un octroi temporaire porte sa durée, en Rounds ou à l’horloge, et pose l’effet qui le rendra', () => {
     const c = hero({ fortune: 0, fate: 1 });
     expect(entreesDe(c, [{ op: 'gainResource', resource: 'fortune', amount: 1, temporary: true }], { defaultDurationRounds: 3, label: 'Le Premier Signe' }))

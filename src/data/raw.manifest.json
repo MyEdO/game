@@ -80,6 +80,20 @@
     "ticket": "#2669"
   },
   {
+    "id": "4e/magie#sorts-de-contact-baton-enchante-ajout-vdm",
+    "type": "raw.manifest",
+    "label": "Sorts de Contact — bâton enchanté (ajout VDM)",
+    "ticket": "#6925",
+    "bloque": "Le bâton qui attire Dhar donne son −1 au NI sans son coût, l’Exposition Mineure à la Corruption et son Test quotidien tant qu’il est porté (VDM 12 l.50) : un effet déclenché d’objet (`effects`, `onDayStart`) ne lit pas la spécialisation de l’objet porté, la Condition `hasItem` comparant l’objet par son seul id."
+  },
+  {
+    "id": "4e/magie#rituels-liste-vdm",
+    "type": "raw.manifest",
+    "label": "Rituels — liste (VDM)",
+    "ticket": "#6925",
+    "bloque": "Seul « Imprégner un bâton » se joue. En dette, leurs sacrifices, épreuves de chaque Round, conditions de lieu, conséquences ou effets n’étant pas joués : Art de la malédiction, Corrompre une pierre gardienne, Créer un Fabriqué, Créer un familier, Créer une pierre de pouvoir, Créer une propriété de pierre gardienne, Les Faux croisées, Graver une pierre d’ogham, Invocation de démon, Invocation de l’élémentaire incarné de la Mort, Invocation de Jack des Cendres, Invocation du Prédateur sanglant, Lever une malédiction, Lier une bête monstrueuse, Lier un esprit à une pierre de pouvoir, Matérialiser le marais-vivant. Les invocations n’ont aucune créature durable hors combat ; un Rituel ne se joue pas en combat (VDM 02 l.361-764)."
+  },
+  {
     "id": "4e/combat#tableau-des-incidents-de-tir-d-artillerie-par-salve",
     "type": "raw.manifest",
     "label": "Tableau des Incidents de Tir d'Artillerie par Salve",

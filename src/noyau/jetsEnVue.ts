@@ -67,7 +67,7 @@ import {
   type VerdictDuJet,
 } from '../engine/tests';
 import type { TestJete } from './bus';
-import { castInfo, castInfoIsPrayer, castTestOf, incantationCritique } from '../engine/magic';
+import { castInfo, castTestOf, incantationCritique } from '../engine/magic';
 import { formatDice } from '../engine/dice';
 import { formatWardSave } from '../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -752,13 +752,6 @@ function referencesDIncantation(spellId: string, cat: Catalogue): { reference: R
   return { reference: spell ? referenceDeCompetence(castInfo(spell).skill) : null, sort: { genre: 'sort', id: spellId } };
 }
 
-/** Le libellé de ligne d'une incantation : la Prière, ou l'Incantation et son NI. */
-export function libelleDIncantation(spellId: string, cat: Catalogue = catalogueDuProcessus()): string {
-  const spell = entreeDe('spells', spellId, cat);
-  if (!spell) return '';
-  return castInfoIsPrayer(spell) ? 'Prière' : `Incantation / NI ${spell.cn ?? 0}`;
-}
-
 /** Le libellé de ligne d'une opposition de cible à une incantation. */
 export const libelleDOppositionDeSort = (pcs: Pick<PendingCastOpposition, 'test'>, cat: Catalogue = catalogueDuProcessus()): string => testSkillLabel(pcs.test, cat);
 
@@ -1016,9 +1009,10 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     if (!pc) return null;
     const r = pc.result;
     const revele = jetFigeRevele(s, JET_FIGE.incantation(s, pc, contreSortAttendu(s, pc)));
-    const annonce = !r || revele ? fenetreDIncantation(s)?.ligne : undefined;
+    const enVue = fenetreDIncantation(s)?.ligne;
+    const annonce = !r || revele ? enVue : undefined;
     const sort = entreeDe('spells', pc.spellId, cat);
-    return vue('incantation', [ligne(pc.casterId, libelleDIncantation(pc.spellId, cat), r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce?.target, {
+    return vue('incantation', [ligne(pc.casterId, enVue?.label ?? '', r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce?.target, {
       masque: revele ? undefined : 'roll',
       critique: !!r && !!sort && incantationCritique(r, sort),
       ...referencesDIncantation(pc.spellId, cat),

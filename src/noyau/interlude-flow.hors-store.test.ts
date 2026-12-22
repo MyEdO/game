@@ -95,23 +95,20 @@ describe('Interlude — flux start/end', () => {
   });
 
   // #897 : `ouvrirLInterlude` reconstruit `perHero` À NEUF (`InterludeState.perHero`, doc ci-dessus) —
-  // un Artisanat/Rituel en cours doit donc vivre AILLEURS pour survivre à la clôture. Sonde chiffrée :
-  // entamer (mutation directe, comme `craftStart`/`openRitualFocus`), clôturer, rouvrir, constater la
-  // reprise au MÊME point (`Combatant.craft`/`Combatant.ritual`, `engine/types.ts`).
-  it('#897 : un Artisanat/Rituel en cours SURVIT à la clôture ET à la réouverture d’un interlude', () => {
+  // un Artisanat en cours doit donc vivre AILLEURS pour survivre à la clôture. Sonde chiffrée :
+  // entamer (mutation directe, comme `craftStart`), clôturer, rouvrir, constater la
+  // reprise au MÊME point (`Combatant.craft`, `engine/types.ts`).
+  it('#897 : un Artisanat en cours SURVIT à la clôture ET à la réouverture d’un interlude', () => {
     banc.getState().ouvrirLInterlude(1);
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
     const h = banc.getState().party[0];
     h.craft = { trappingId: 'dague', tier: 'bronze', avail: 'commune', atouts: [], defauts: [], drDone: 3, drTarget: 5, difficulty: 'accessible' };
-    h.ritual = { spellId: 'graver-une-pierre-d-ogham', drDone: 7, drTarget: 25 };
     banc.getState().fenetreValider('interlude');
     expect(banc.getState().interlude).toBeNull(); // clôture EFFECTIVE (`interlude` reconstruit à neuf au prochain `ouvrirLInterlude`)
     expect(banc.getState().party[0].craft).toEqual({ trappingId: 'dague', tier: 'bronze', avail: 'commune', atouts: [], defauts: [], drDone: 3, drTarget: 5, difficulty: 'accessible' });
-    expect(banc.getState().party[0].ritual).toEqual({ spellId: 'graver-une-pierre-d-ogham', drDone: 7, drTarget: 25 });
-    banc.getState().ouvrirLInterlude(1); // réouverture : `perHero` neuf, `craft`/`ritual` restent au héros
+    banc.getState().ouvrirLInterlude(1); // réouverture : `perHero` neuf, `craft` reste au héros
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
     expect(banc.getState().party[0].craft?.drDone).toBe(3);
-    expect(banc.getState().party[0].ritual?.drDone).toBe(7);
   });
 
   it('sous la règle `argent-a-gaspiller`, la clôture NOURRIT le groupe (LDB 23 l.17) — pas de famine sur 3 semaines', () => {

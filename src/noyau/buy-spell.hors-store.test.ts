@@ -7,6 +7,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { effectiveSpellOf } from './combatFlow';
+import { castingNumberOf } from '../engine/magic';
 import { applyEffects } from './combatEffects';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { createHero } from '../engine/character';
@@ -185,6 +186,13 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     const base = effectiveSpellOf({ spellId: 'arme-aethyrique' }, cat);
     const doubled = effectiveSpellOf({ spellId: 'arme-aethyrique', grimoire: true }, cat);
     expect(doubled!.cn).toBe((base!.cn ?? 0) * 2);
+  });
+
+  it('un Rituel quadruple aussi sa valeur réduite, que lit son lanceur (VDM 02 l.369, l.398)', () => {
+    const cat = banc.getState().catalogue;
+    const necromancien = { ...herosDeScenario(idsDeTest, 'sorcier'), talents: [{ talentId: 'magie-des-arcanes', spec: 'necromancie', times: 1 }] };
+    const lu = effectiveSpellOf({ spellId: 'art-de-la-malediction', grimoire: true }, cat)!;
+    expect(castingNumberOf(lu, {}, [], necromancien, cat)).toBe(100);
   });
 
   it('incanterLeSort(fromGrimoire) refuse sans grimoire porté', () => {
