@@ -20,6 +20,12 @@ function rang(nom: string, precision: string, cible: string) {
     fin: plaque('Ouvrir', `${cible} aria-label="Ouvrir ${esc(nom)} · ${esc(precision)}"`, { taille: 'petite' }) });
 }
 
+/** Le nom de la fiche qu'ouvre `choix` au registre : l'établissement, sinon le lieu ; `undefined` sans fiche ouverte. */
+export const nomDeLaFiche = ({ domaines }: Pick<Registre, 'domaines'>, choix?: Consultation): string | undefined => {
+  const d = domaines.find((x) => x.id === choix?.lieu);
+  return d?.etablissements.find((e) => e.id === choix?.etablissement)?.nom ?? d?.nom;
+};
+
 /** L'accès à la partie distincte est le même depuis le plan et depuis le registre. */
 export const accesDuJoueur = (lieu: Pick<DomaineEnVue, 'nom' | 'id'>) =>
   plaque('Partie joueur', `data-jouer-ici="${esc(lieu.id)}" data-nom-depart="${esc(lieu.nom)}"`, { taille: 'petite' });
@@ -38,9 +44,9 @@ export function registreDesDomaines({ domaines, entree, joueur, lieuxAExplorer, 
     const explorer = accesALaVisite(e ? `${d.id}/${e.id}` : d.id, lieuxAExplorer);
     const jouer = joueur ? accesDuJoueur(d) : '';
     const detail = e
-      ? rubrique({ texte: esc(e.nom), note: esc(e.entreprise ? 'Entreprise · ' + e.sorte : e.sorte) })
+      ? rubrique({ texte: esc(e.entreprise ? 'Entreprise · ' + e.sorte : e.sorte) })
         + faits(e.faits) + rang(d.nom, d.colonie ? 'Colonie' : 'Lieu', ouvrir(d.id))
-      : rubrique({ texte: esc(d.nom), note: d.colonie ? 'Colonie' : '' }) + faits(d.faits)
+      : rubrique({ texte: d.colonie ? 'Colonie' : 'Lieu' }) + faits(d.faits)
         + (d.colonie ? panoramaDeLaColonie(d, undefined, ouvrir) : '')
         + rubrique({ texte: 'Établissements', note: String(d.etablissements.length) })
         + d.etablissements.map((x) => service(d, x)).join('');
