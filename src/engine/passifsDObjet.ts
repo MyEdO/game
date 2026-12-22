@@ -1,0 +1,44 @@
+/**
+ * Les ops PASSIVES des objets portés ou tenus d'un porteur, par la fiche de l'objet ou par ses Qualités : SEULE lecture,
+ * que partagent les collecteurs de modificateurs (`passiveMods`), de Talents (`talentsOctroyes`) et de Traits
+ * (`synchroniserLesTraitsDesObjets`). ADE II 04 l.216-228
+ */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { OpPassive } from './ops';
+import { resolveQualities } from './qualities/dispatch';
+import type { EffectSource, ItemInstance } from './types';
+import { isHeld } from './weaponLoad';
+
+/** Ce que porte un porteur : ses objets, et les armes de son set actif, qui disent lesquels il tient (`isHeld`). */
+export interface PorteurDObjets {
+  items?: readonly ItemInstance[];
+  weapons?: readonly { uid?: string }[];
+}
+
+/** Les ops passives d'une source d'un objet : `objet` est l'objet donneur, `src` sa fiche ou sa Qualité. */
+export interface PassifsDObjet {
+  objet: ItemInstance;
+  src: EffectSource;
+  ops: readonly OpPassive[];
+}
+
+/** Les passifs de fiche des objets portés ou tenus de `c`, un par objet du catalogue. */
+export const passifsDeFicheDesObjets = (c: PorteurDObjets): PassifsDObjet[] =>
+  (c.items ?? []).flatMap((objet) => (objet.trappingId && objet.passive?.length && isHeld(c, objet)
+    ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.passive }] : []));
+
+/** Les passifs des Qualités des objets portés ou tenus de `c`, chaque Qualité une fois. LDB 60 l.54 ; CRB 084 l.47 ;
+ *  ADE II 04 l.216 */
+export function passifsDesQualitesPortees(c: PorteurDObjets, cat: Catalogue = catalogueDuProcessus()): PassifsDObjet[] {
+  const vues = new Set<string>();
+  return (c.items ?? []).filter((it) => isHeld(c, it)).flatMap((objet) => resolveQualities(objet, cat).flatMap((q) => {
+    if (vues.has(q.id)) return [];
+    vues.add(q.id);
+    return q.data?.passive?.length ? [{ objet, src: { kind: 'qualite' as const, id: q.id }, ops: q.data.passive }] : [];
+  }));
+}
+
+/** Les passifs de fiche et de Qualité des objets portés ou tenus de `c`. */
+export const passifsDesObjetsPortes = (c: PorteurDObjets, cat: Catalogue = catalogueDuProcessus()): PassifsDObjet[] =>
+  [...passifsDeFicheDesObjets(c), ...passifsDesQualitesPortees(c, cat)];

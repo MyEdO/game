@@ -1259,6 +1259,9 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   apparence?: string;
   /** Composant d'incantation (`isSpellComponent`) : id du Sort qu'il favorise ; absent, le composant reste à lier. LDB 46 l.113 */
   sortLie?: string;
+  /** Les heures de jeu d'où court la recharge de chaque pouvoir usé de CET exemplaire (`decharger`, `engine/recharge.ts`).
+   *  ADE II 04 l.465-468, l.481 */
+  usagesDePouvoir?: Record<string, number[]>;
   /** Le grief que porte CET objet pris à un site (`GriefDeLObjet`) : posé à la fouille (`resoudreLaFouille`), effacé par le
    *  transfert qui le rend à sa puissance lésée (`patchDuTransfert`). Lustria 85 l.23-51 ; MyEdO/game#6501 */
   grief?: GriefDeLObjet;

@@ -55,13 +55,12 @@ import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './pass
 import { drunkCharPenalties } from './passifsDIvresse';
 import { hasActiveFlag } from './activeFlags';
 import { qualityWearMods, horsDeSaTailleMods } from './wearPenalty';
-import { resolveQualities } from './qualities/dispatch';
 import type { GameOp, OpPassive, PairedSense, PassiveKind, PassiveMod } from './ops';
 import { resolveFormula, valeurSansTirage, type LectureDeCarac, type Referent } from './formule';
 import type { EntreeDe } from '../data/schemas/datasets';
 import type * as traumasDef from '../data/schemas/defs/traumas';
 import { t as tr } from '../i18n'; // alias : `t` est un identifiant local très fréquent ici (la séquelle courante)
-import { isHeld } from './weaponLoad';
+import { passifsDeFicheDesObjets, passifsDesQualitesPortees } from './passifsDObjet';
 import { nomDe } from './nom';
 import { ligneDeTexte, type EntreeDuJournal } from './journal';
 import { entreeDeFait, type Applique, type FaitDeSequelle, type FicheDeSequelle } from './faits';
@@ -1110,10 +1109,9 @@ const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'w
 /** Les ops de PORTEUR des Qualités des objets portés ou tenus (`isHeld`), chaque Qualité une fois. LDB 60 l.54 ;
  *  CRB 084 l.47 ; ADE II 04 l.216 */
 function qualitesPorteesMods(c: Combatant, cat: Catalogue): PassiveMod[] {
-  const portees = new Map((c.items ?? []).filter((it) => isHeld(c, it)).flatMap((it) => resolveQualities(it, cat).map((q) => [q.id, q.data] as const)));
-  return [...portees].flatMap(([id, data]) => (data?.passive ?? [])
+  return passifsDesQualitesPortees(c, cat).flatMap(({ src, ops }) => ops
     .filter((op) => !OPS_DE_L_ARME.has(op.op))
-    .map((op): PassiveMod => ({ op, kind: 'intrinseque', src: { category: 'qualities', id } })));
+    .map((op): PassiveMod => ({ op, kind: 'intrinseque', src: { category: 'qualities', id: src.id } })));
 }
 
 /**
@@ -1175,13 +1173,11 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // Objets PORTÉS (equipped) ou TENUS (arme du loadout actif `c.weapons`) : leur `passive: OpPassive[]`
   // (skillMod des Bésicles…) émis kind 'intrinseque' — comme les mutations. Les objets RANGÉS (inside) ne
   // comptent pas (ni equipped ni tenus). Lu par `passiveSkillSum` → `testValue`.
-  for (const it of c.items ?? []) {
-    if (!isHeld(c, it) || !it.trappingId) continue;
-    if (!it.passive?.length) continue;
-    const instance = argumentDeLObjet(it, entreeDe('trappings', it.trappingId, cat), cat, c);
-    for (const gabarit of it.passive) {
+  for (const { objet, src, ops } of passifsDeFicheDesObjets(c)) {
+    const instance = argumentDeLObjet(objet, entreeDe('trappings', src.id, cat), cat, c);
+    for (const gabarit of ops) {
       const op = opAvecLArgument(gabarit, instance);
-      if (op) out.push({ op, kind: 'intrinseque', src: { category: 'trappings', id: it.trappingId }, label: it.label });
+      if (op) out.push({ op, kind: 'intrinseque', src: { category: 'trappings', id: src.id }, label: objet.label });
     }
   }
   // Traits à modificateur de PROFIL appliqués en DIRECT (LDB 85 : Élite/Coriace/Brutal/Rapide… facultatifs,

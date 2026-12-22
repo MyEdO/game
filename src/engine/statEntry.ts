@@ -156,6 +156,8 @@ export interface TraitInstance extends SansFourchette {
    *  porté nativement ou accordé par un tiers (Haine d'une prière, LDB 226) n'est pas touché.
    *  Absent = instance NATIVE (statbloc/authoring). */
   src?: EffectSource;
+  /** L'objet porté ou tenu qui confère le Trait (`ItemInstance.uid`, `synchroniserLesTraitsDesObjets`). ADE II 04 l.482 */
+  objet?: string;
   /** Identité de l'instance qui porte un état d'équipement. #3693 */
   uid?: string;
   /** État du Trait qui tient lieu d'arme. LDB 62 l.135, l.280, l.335 */
