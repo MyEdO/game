@@ -64,6 +64,7 @@ interface Consigne { objectif: string; aide: string }
 
 type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'repos' }
+  | { type: 'recit'; zones: Parameters<typeof monterLeGabarit<'recit'>>[1] }
   | { type: 'accueil'; zones: Parameters<typeof monterLeGabarit<'accueil'>>[1] }
   | { type: 'gestion'; avis?: string; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
@@ -338,6 +339,10 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
         vue.innerHTML = message + monterLeGabarit('accueil', v.zones, dessins);
         taille?.observe(vue.querySelector('.ecran-plein')!);
         return poserLaVue(vue, 720);
+      }
+      if (v.type === 'recit') {
+        vue.innerHTML = message + monterLeGabarit('recit', v.zones, dessins);
+        return poserLEcranPlein();
       }
       if (v.type === 'sauvegardes') {
         vue.innerHTML = monterLeGabarit('sauvegardes', v.zones, dessins, { avis: message + (v.confirmation ? `<span class="ombre" role="status">${esc(v.confirmation)}</span>` : '') });

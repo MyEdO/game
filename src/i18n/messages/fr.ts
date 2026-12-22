@@ -3619,6 +3619,7 @@ export const fr = {
   // ── #1318 V8c₂ — STORE (`store.*`) : les lignes de journal des actions du jeu et du store
   // (sauvegarde, transition, fouille, dialogue, Test étendu, porte). ──
   'store.saveInBattle': 'Impossible de sauvegarder en plein combat.',
+  'store.saveAneanti': 'Impossible de sauvegarder : le groupe a péri.',
   'store.saveInvite': 'Seul l’hôte de la partie sauvegarde.',
   'store.saveOk': 'Partie sauvegardée (emplacement {slot}).',
   'store.saveKo': 'Sauvegarde impossible (stockage indisponible ou plein).',
