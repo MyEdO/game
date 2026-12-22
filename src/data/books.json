@@ -266,7 +266,8 @@
     "type": "books",
     "label": "Empire en Ruine – Compagnon",
     "abbr": "EERC",
-    "language": "VO",
+    "language": "VF",
+    "niveauDeSection": 3,
     "folder": "Cadre de campagne"
   },
   {
@@ -429,7 +430,8 @@
     "type": "books",
     "label": "Empire en Ruine",
     "abbr": "EER",
-    "language": "VO",
+    "language": "VF",
+    "teneur": "scenario",
     "folder": "Scénario"
   },
   {

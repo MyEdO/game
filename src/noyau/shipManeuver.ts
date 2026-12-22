@@ -436,7 +436,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
         }
       } else {
         if (porteParLaScene(hull)) {
-          refuserGeste(get, set, t('cs.refusCorpsImmobile', { name: nomDe(hull) }));
+          refuserGeste(get, set, { motif: 'corpsImmobile', qui: nomDe(hull) });
           return 0;
         }
         // Autres NAVIRES percutables (≠ self, pos connue) : une tuile occupée par un navire arrête l'avance ADJACENT

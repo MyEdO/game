@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { lireLeFichier, ligneDuFichier, rejouer } from './partieTexte';
 import { nouvelEntete } from '../../src/hote/partieDeTest';
 import { fermerLaTable, table, verbe } from './hote.testkit';
-import { gestesDExploration, refusDit } from '../../src/noyau/index';
+import { gestesDExploration, humanizeRefus } from '../../src/noyau/index';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
 import type { Jeu } from '../../src/noyau/etat';
@@ -63,7 +63,7 @@ describe('chaque geste d’exploration que la vue donne se joue tel qu’écrit'
       const t = table(texte);
       const r = t.jouer(...g.gestes.map((x) => verbe(x.verbe, ...x.args)));
       if (!g.refus) expect(r.erreur, `${g.libelle} : ${r.texte}`).toBeNull();
-      else expect([r.erreur, r.texte.includes(refusDit(g.refus))], `${g.libelle} : le refus de l’offre est celui du verbe : ${r.texte}`).toEqual(['regle', true]);
+      else expect([r.erreur, r.texte.includes(humanizeRefus(g.refus))], `${g.libelle} : le refus de l’offre est celui du verbe : ${r.texte}`).toEqual(['regle', true]);
     }
   });
 
@@ -140,7 +140,7 @@ describe('le groupe en exploration', () => {
   it('la fenêtre qui tient la main se lit hors combat, avec ses verbes', () => {
     const r = table(fixture('croisee-ecuries.jsonl')).lire('vue');
     expect(r.erreur, r.texte).toBeNull();
-    expect(r.texte.split('\n  ').join(' '), 'une offre refusée se lit fermée, avec son refus').toContain(`(fermé : ${message('jouerAction.refus.mainTenue')})`);
+    expect(r.texte.split('\n  ').join(' '), 'une offre refusée se lit fermée, avec son refus').toContain(`(fermé : ${message('refus.mainTenue')})`);
     expect(r.texte).toMatch(/^fenêtre \S+ \(à /m);
     expect(r.texte).toMatch(/^verbes/m);
   });

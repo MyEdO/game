@@ -50,6 +50,17 @@ test('(b) sous le BANDEAU d’un profil (son nom en rangée d’en-tête), la ra
   assert.deepEqual(sitesDeMobilier(t, { O: new Set(['I']), folios: [0, 0] }).map((s) => s.ligne), [4])
 })
 
+test('(b) l’en-tête d’un PROFIL rendu en texte plat (jeton entre deux abréviations de Caractéristique) est exclu ; un onglet de la même ligne ou de la prose, non', () => {
+  const entete = 'M CC CT F E I Ag Dex Int FM Soc B'
+  const O = new Set(['I', 'V'])
+  const lire = (t) => sitesDeMobilier(t, { O, folios: [0, 0] }).map((s) => [s.ligne, s.jeton, s.debut])
+  assert.deepEqual(lire([entete, `#### ${entete}`, `GARDE FICTIF (ARGENT 1) ${entete} 4 31 34 32 32 50 33 51 54 53 51 14`].join('\n')), [])
+  const suivi = `${entete} 4 31 34 32 32 50 33 51 54 53 51 14 **Traits :** Arme I`
+  assert.deepEqual(lire([suivi, `I ${entete}`, 'Le garde I dort', 'E I dort', 'dort I Ag', 'F E V Ag'].join('\n')), [
+    [1, 'I', suivi.length - 1], [2, 'I', 0], [3, 'I', 9], [4, 'I', 2], [5, 'I', 5], [6, 'V', 4],
+  ])
+})
+
 test('(b) le numéro qui suit le mot CHAPITRE (casse indifférente, gras admis) est la numérotation imprimée ; ailleurs, un site', () => {
   const t = ['## <span id="page-8-0"></span>CHAPITRE I HISTOIRE', '# **Chapitre** I', 'voir chapitre I', 'Le chapitreI I', 'TITRE I CHAPITRE'].join('\n')
   assert.deepEqual(sitesDeMobilier(t, { O: new Set(['I']), folios: [0, 0] }).map((s) => [s.ligne, s.debut]), [[4, 13], [5, 6]])

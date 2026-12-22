@@ -77,10 +77,10 @@ describe('deplacerLaCargaison — transfert entre porteurs co-localisés', () =>
 
   it('REFUSE (moved 0) si le porteur cible est plein — plafond dur', () => {
     setup([vin('lot-1', 10)], [{ uid: 'lot-2', cargoId: 'sel', enc: 25, basePriceGold: 1 }]); // charrette pleine (25/25)
-    const refus = t('cg.ciblePleine', { porteur: carrierById(get(), 'cart')!.label });
+    const refus = { motif: 'ciblePleine', porteur: carrierById(get(), 'cart')!.label };
     get().deplacerLaCargaison('lot-1', 'cart', 6);
     expect(carrierById(get(), 'mule')!.cargo).toEqual([vin('lot-1', 10)]); // inchangé
-    expect(get().refus?.raison, 'la cible pleine est nommée').toBe(refus);
+    expect(get().refus?.raison, 'la cible pleine est nommée').toEqual(refus);
   });
 
   it('porteur inconnu = no-op', () => {

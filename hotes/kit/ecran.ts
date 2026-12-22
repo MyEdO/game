@@ -113,8 +113,8 @@ const PLAQUES_PAR_RANG = 6;
  *  L'identité d'un héros (`ficheDuHeros`, `fiche.ts`) : son portrait, ses réserves à côté de lui, son nom et ce qu'il
  *  est, ses mesures, sa bourse et ses États, son profil ; les cinq onglets de ses sections, une section absente laissant
  *  le sien vide.
- *  Le choix d'un parcours par étapes (`parcoursParEtapes`, `parcours.ts`) : quatre rangées, les deux dernières sous un filet, la
- *  rangée haute des deuxième et troisième, ou ses deux colonnes ; le corps, la liste et son pied ; une place en couvre
+ *  Le choix d'un parcours par étapes (`parcoursParEtapes`, `parcours.ts`) : quatre rangées, les deux dernières sous un filet, les
+ *  bascules au pied de la troisième, la rangée haute des deuxième et troisième, ou ses deux colonnes ; le corps, la liste et son pied ; une place en couvre
  *  d'autres seulement quand aucune page ne les porte ensemble.
  *  L'issue (`issueAuxPlaces`) : sous la bannière, ce que l'issue laisse, sur sa largeur ; la sortie.
  *  Le carton d'un arrêt : la vignette, le titre, le texte jusqu'au geste (de toute la largeur du titre sans sceau à
@@ -142,7 +142,7 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`sections-du-heros/onglet-${k + 1}`, [8 + 164 * k, -18, 160, 32] as Rect])),
   'choix/rangee-1': [19, 15, 428, 104], 'choix/rangee-2': [19, 119, 428, 56], 'choix/rangee-3': [19, 175, 428, 201], 'choix/rangee-4': [19, 376, 428, 124],
   'choix/rangees-2-3': [19, 119, 428, 257], 'choix/colonne-1': [19, 119, 170, 257], 'choix/colonne-2': [201, 119, 246, 257],
-  'choix/corps': [19, 15, 428, 424], 'choix/pied': [19, 447, 428, 53],
+  'choix/bascules': [19, 344, 428, 32], 'choix/corps': [19, 15, 428, 424], 'choix/pied': [19, 447, 428, 53],
   'carton/choix': [184, 130, 734, 84], 'carton/paies': [184, 130, 354, 84], 'carton/parts': [552, 130, 366, 128], 'carton/geste': [211, 218, 300, 40],
   'carton/gestes': [20, 218, 902, 40],
   /* le geste qui commet un feuillet de la gestion, au pied fixe de son cadre */

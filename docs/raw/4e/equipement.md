@@ -207,6 +207,24 @@ Sève d'une plante des jungles des Terres du Sud. Utilisée pour enduire les lam
   enduite reçoit immédiatement **2 États *Empoisonné***.
 - Antidote : Test de **Résistance Complexe (−10)**.
 
+#### Poisons du Zoo impérial (`ZI 13 l.470-515`)
+
+Vendus déjà préparés (`ZI 13 l.721-728`) : leur emploi n'exige pas la Compétence de préparation. L'onguent n'est pas un cataplasme (`ZI 13 l.451`) ; il enduit une arme.
+
+| Poison | Coût | Disponibilité | Forme | Effet | Réf |
+|---|---|---|---|---|---|
+| Baiser de la vouivre | 12 CO | Exotique | Onguent | sur Blessure : Résistance ou 5 Blessures qui ignorent Endurance et Armure ; l'arme s'emploie dans les 2+1d10 Rounds | `l.476` |
+| Boursoufleur | 3 CO | Rare | Potion | Résistance Difficile (–20) ou Blessure Critique au torse | `l.488` |
+| Boursoufleur | 3 CO | Rare | Onguent | sur Blessure : 1d10 Blessures de plus ; l'arme s'emploie dans l'heure | `l.486-488` |
+| Long sommeil | 3 CO | Rare | Potion | Résistance Difficile (–20), puis, endormi, une seconde ou la mort | `l.496`, `l.505` |
+| Sibilance | 1 CO 10/– | Rare | Potion | six heures : toute tâche physique inflige *Exténué* ; Résistance Intermédiaire (+0) à la fin de chaque heure pour y mettre fin | `l.513-515` |
+
+**[au MJ]**, valeurs maison révisables portées par chaque entrée : la Difficulté du Test du baiser de la vouivre (Intermédiaire), l'heure où s'endort la victime du long sommeil (8 heures après la prise), le compte d'*Exténué* de la sibilance (un par heure).
+
+Non modélisés : le Test de Corps à corps Intermédiaire (+0) pour enduire une lame en combat (`ZI 13 l.455`), la pénalité de détection (`l.496`), le doublement des *Exténué* d'autres causes sous sibilance (`l.513`).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eequipementpoisons-du-zoo-imperial-zi-13-l-470-515)
+
 ### État Empoisonné — mécanique (rappel, LDB 16)
 
 > Voir [`etats.md`](etats.md) § Empoisonné pour la mécanique complète.

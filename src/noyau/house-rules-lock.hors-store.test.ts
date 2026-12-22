@@ -22,7 +22,6 @@ import { itemFromTrappingById, itemFromTrappingRef, loadedAmmo, loadWeapon, reco
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc, partieDuBanc } from './banc.testkit';
-import { t } from '../i18n';
 
 let banc: Banc;
 beforeEach(() => {
@@ -60,7 +59,7 @@ describe('Règles optionnelles — verrouillées tant qu’un combat est en cour
 
   it('en combat, le verrou DIT sa raison', () => {
     startFixtureCombat();
-    expect(verrou()).toEqual({ mutable: false, reason: t('houseRules.lockedInBattle') });
+    expect(verrou()).toEqual({ mutable: false, reason: { motif: 'reglesVerrouilleesEnCombat' } });
   });
 
   it('combat ouvert le combat fini : la porte se rouvre', () => {

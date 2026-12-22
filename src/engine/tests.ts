@@ -18,6 +18,7 @@ import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue
 import type { ModLine } from './combat';
 import type { TestDesigne } from './skills';
 import type { ContexteDeTest } from './types';
+import type { MenaceId } from './menace';
 
 /** Chiffre des dizaines d'un d100 (00 = 100 → 10). SOURCE UNIQUE du calcul de DR. */
 export const tens = (n: number): number => Math.floor(n / 10);
@@ -173,8 +174,15 @@ export function refusSansJet<R>(ligne: { result?: object | null; refus?: R }): R
 export type CeQueTeste = TestDesigne | { readonly puissance: true; readonly skill?: undefined; readonly characteristic?: undefined };
 
 /** Un jet de Test (#4848) : qui le jette (`null` : un porteur sans fiche), ce qu'il teste, son contexte et, sous le
- *  contexte `psych`, le Trait Psychologique résisté. LDB 09 l.126 ; CRB 028 l.220 */
-export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste; readonly contexte?: ContexteDeTest; readonly psych?: string }
+ *  contexte `psych`, le Trait Psychologique résisté, et la menace à laquelle il résiste. LDB 09 l.126 ; CRB 028 l.220 ;
+ *  CRB 021 l.105 */
+export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste; readonly contexte?: ContexteDeTest; readonly psych?: string; readonly menace?: MenaceId }
+
+/** Le contexte, le Trait Psychologique résisté et la menace que porte `p` (étape, rangée, Test de donnée, pending), pour
+ *  son jet. */
+export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'menace'>): Pick<JetDeTest, 'contexte' | 'psych' | 'menace'> {
+  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.menace ? { menace: p.menace } : {}) };
+}
 
 /** Comment l'issue d'un jet est née : relancée (Chance, Pacte), ou forcée (Résilience, Résistance). */
 export interface OrigineDuJet { readonly relance?: true; readonly forcee?: true }
@@ -251,6 +259,10 @@ export function jeterLeDe(
   return observer(jet, { ...r, ...(m.dr ? { drDAvantage: enDR(m.dr) } : {}),
     ...(m.sequelles ? { drDeSequelle: enDR(m.sequelles) } : {}), ...prise });
 }
+
+/** Le solde des sources `sources`, Avantage et Désavantage s'annulant source pour source. CRB 024 l.54 */
+const soldeDesSources = (sources: readonly LigneDeSource[]): number =>
+  sources.reduce((n, s) => n + (s.sens === 'avantage' ? 1 : -1), 0);
 
 /** Rang d'une issue : la réussite d'abord, puis le DR. */
 const rangDeLIssue = (r: { success: boolean; sl: number }): number => (r.success ? 1000 : 0) + r.sl;
@@ -406,12 +418,23 @@ function issueAuCoeur5e(r: number, target: number, cible: Cible, policy: TestPol
   return { success, sl: success ? Math.max(policy.paliers.stupefiant, issue) : Math.min(-policy.paliers.stupefiant, issue) };
 }
 
+/** Ce qu'un jet neuf reçoit de son porteur, hors de sa cible : le solde net de ses sources d'Avantage et de Désavantage,
+ *  et ses modificateurs de DR. CRB 024 l.50-54 */
+export interface ModulationDuJet { readonly solde: number; readonly dr: number }
+
 /** La probabilité de réussir un Test de cible `cible` (avant bornage) : la part des cent jets que `evaluateTest`
- *  réussit, bandes automatiques comprises (LDB 12 l.28). */
-export function probabiliteDeReussite(cible: Cible, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+ *  réussit, bandes automatiques comprises (LDB 12 l.28), chacun modulé comme `jeterLeDe` le module (`moduleParLeSolde`) :
+ *  par `modulation`, ou par les seules sources de la cible. CRB 024 l.50-54 */
+export function probabiliteDeReussite(
+  cible: Cible, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+  modulation: ModulationDuJet = { solde: soldeDesSources(cible.sources), dr: 0 },
+): number {
   const p = policy ?? getTestPolicy(cat);
   let reussis = 0;
-  for (let r = 1; r <= 100; r++) if (evaluateTest(r, cible, undefined, p, cat).success) reussis++;
+  for (let r = 1; r <= 100; r++) {
+    const m = moduleParLeSolde(r, cible, modulation.solde, p);
+    if (evaluateTest(m.roll, fabriquerCible(cible.valeur, cible.dr + m.dr + modulation.dr, cible.combat, cible.sources), undefined, p, cat).success) reussis++;
+  }
   return reussis / 100;
 }
 

@@ -1,0 +1,131 @@
+{
+  "homme.glb": {
+    "sha256": "50b65f7cab3d8398dbf05257465cfc2537897e3785d0638c8724491d298c7d85",
+    "source": "assets/pourpoint.bin",
+    "licence": "modèle créé par Codex pour l'utilisateur, repris à sa demande (verbatim du 2026-12-20 : « habitant a été créé de toute piece par codex » ; publication, verbatim du 2026-12-21 : « biensur qu il faut publier notre modèle de personnage créée main ») (#7142)",
+    "origine": "sculptures originales de Codex pour l'utilisateur dans l'atelier du prototype d'Ubersreik (Blender, sans modèle importé) : corps du pourpoint, du débardeur, de la garde et des tresses (debardeur.py), mains de série 4 (recette mains-cordelia.py exportée par debardeur.py), coiffure et parures de Cordélia (cordelia.py, modelée d’après son portrait d’Aventures à Ubersreik I, p. imprimée 99) ; costumes, visages, armature et gestes générés par Codex pour l'utilisateur",
+    "sources": [
+      {
+        "path": "assets/pourpoint.bin",
+        "sha256": "5f7f42db8ad57afd70c4d03107741d61acffe10d281f1282e940bebf2e7de311"
+      },
+      {
+        "path": "assets/mains.bin",
+        "sha256": "03d33e350519593c1dcab65d21a6779dfd6bf6453f9ca4beca6f17b32706f8af"
+      },
+      {
+        "path": "assets/debardeur.bin",
+        "sha256": "74c29a1a6cd88c99e2b388f4f16126e4e11d6ec1da6d2f9998bed769b57bb6c8"
+      },
+      {
+        "path": "assets/garde.bin",
+        "sha256": "300563c3730ff28a68165eaba6ef770e207f0855cfb2abd8b058bb246ef21820"
+      },
+      {
+        "path": "assets/tresses.bin",
+        "sha256": "b2ad4221d4dab4b7c79b8046f3805e425261982c719961c2f78c4bdec22ad4bb"
+      },
+      {
+        "path": "assets/cordelia.bin",
+        "sha256": "859a718c270c1d30b869fe1ef993261f9e2e129ee5979ea7a764afa804dcefcc",
+        "surfaces": [
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "usage": "Coiffure et parures de série 4"
+      },
+      {
+        "path": "waistcoat.glb",
+        "sha256": "308abb6afd762e4771891be21ffc4801bd5cd4879f0db59f88e6ec02f8cface4",
+        "usage": "Corps, mains, armature et animations"
+      },
+      {
+        "path": "porter.glb",
+        "sha256": "07af14b21515f9b5966dde54333396c359b32ca8be1ffad8e23cad27f60b17a5",
+        "usage": "Pièces de garde-robe"
+      },
+      {
+        "path": "guard.glb",
+        "sha256": "f983202793f1a78c1e3c15538f78a212f256eeca5fa42c20c1274b51290139a1",
+        "usage": "Pièces de garde-robe"
+      },
+      {
+        "path": "robe-lacee.glb",
+        "sha256": "73a10c49300ac72989ec600be0680806d32db5713f70d092b8679b1413635eeb",
+        "usage": "Pièces de garde-robe"
+      }
+    ]
+  },
+  "femme.glb": {
+    "sha256": "24fd9fbd75795caa5578ceb1d9575fadbce70f6e5e9dd79b64aed62d373a015f",
+    "source": "assets/tresses.bin",
+    "licence": "modèle créé par Codex pour l'utilisateur, repris à sa demande (verbatim du 2026-12-20 : « habitant a été créé de toute piece par codex » ; publication, verbatim du 2026-12-21 : « biensur qu il faut publier notre modèle de personnage créée main ») (#7142)",
+    "origine": "sculptures originales de Codex pour l'utilisateur dans l'atelier du prototype d'Ubersreik (Blender, sans modèle importé) : corps des tresses, du débardeur, de la garde et du pourpoint (debardeur.py), mains de série 4 (recette mains-cordelia.py exportée par debardeur.py), coiffure et parures de Cordélia (cordelia.py, modelée d’après son portrait d’Aventures à Ubersreik I, p. imprimée 99), chevelure bouclée de Pfeffer (sculpture.py de la finition de Pfeffer) ; costumes, visages, armature et gestes générés par Codex pour l'utilisateur",
+    "sources": [
+      {
+        "path": "assets/tresses.bin",
+        "sha256": "b2ad4221d4dab4b7c79b8046f3805e425261982c719961c2f78c4bdec22ad4bb"
+      },
+      {
+        "path": "assets/mains.bin",
+        "sha256": "03d33e350519593c1dcab65d21a6779dfd6bf6453f9ca4beca6f17b32706f8af"
+      },
+      {
+        "path": "assets/cordelia.bin",
+        "sha256": "859a718c270c1d30b869fe1ef993261f9e2e129ee5979ea7a764afa804dcefcc",
+        "surfaces": [
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "usage": "Coiffure et parures de série 4"
+      },
+      {
+        "path": "assets/debardeur.bin",
+        "sha256": "74c29a1a6cd88c99e2b388f4f16126e4e11d6ec1da6d2f9998bed769b57bb6c8"
+      },
+      {
+        "path": "assets/garde.bin",
+        "sha256": "300563c3730ff28a68165eaba6ef770e207f0855cfb2abd8b058bb246ef21820"
+      },
+      {
+        "path": "assets/pourpoint.bin",
+        "sha256": "5f7f42db8ad57afd70c4d03107741d61acffe10d281f1282e940bebf2e7de311"
+      },
+      {
+        "path": "robe-lacee.glb",
+        "sha256": "73a10c49300ac72989ec600be0680806d32db5713f70d092b8679b1413635eeb",
+        "usage": "Corps, mains, armature et animations"
+      },
+      {
+        "path": "porter.glb",
+        "sha256": "07af14b21515f9b5966dde54333396c359b32ca8be1ffad8e23cad27f60b17a5",
+        "usage": "Pièces de garde-robe"
+      },
+      {
+        "path": "guard.glb",
+        "sha256": "f983202793f1a78c1e3c15538f78a212f256eeca5fa42c20c1274b51290139a1",
+        "usage": "Pièces de garde-robe"
+      },
+      {
+        "path": "waistcoat.glb",
+        "sha256": "308abb6afd762e4771891be21ffc4801bd5cd4879f0db59f88e6ec02f8cface4",
+        "usage": "Pièces de garde-robe"
+      },
+      {
+        "path": "assets/pfeffer.bin",
+        "sha256": "efb2bc225db7c3f5ebe1ba7eee625cb37d29771551d4f02f4e17fc8382b6083e",
+        "surfaces": [
+          36,
+          37
+        ],
+        "usage": "Chevelure bouclée"
+      }
+    ]
+  }
+}

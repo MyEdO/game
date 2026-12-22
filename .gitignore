@@ -40,6 +40,14 @@ scripts/data/.out/
 # compagnon visuel brainstorm
 .superpowers/
 
+# Journaux de l’outil Empirica, à tout niveau
+.empirica/
+.empirica_reflex_logs/
+.breadcrumbs.yaml
+
+# Les GLB des habitants se tirent de la Release des modèles (`hotes/godot/asset/epingles.ts`)
+/projets/ubersreik/releve/habitants/*.glb
+
 # Environnement local : IDE, réglages Claude Code PERSONNELS, installeurs, logs de scripts
 # (.claude/settings.json + credo.md sont VERSIONNÉS : hooks anti-dérive + credo injecté par session)
 .idea/
@@ -63,6 +71,7 @@ scripts/data/.out/
 # Worktrees d'agents posés d'un niveau sous la racine (`.wt-<ticket>/`) : arbres de travail, jamais du
 # contenu du dépôt. Ceux de `.claude/worktrees/` sont déjà couverts par `.claude/*` ci-dessus. #1679 L1c
 /.wt-*/
+/.scratchpad/7142-*
 
 *.exe
 *.log

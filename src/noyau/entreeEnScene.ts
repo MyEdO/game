@@ -22,7 +22,7 @@ import { premierJeuDuGroupePourLaDestinee } from './successionDeDestinee';
 import { mutationDeLaScene, sceneDeLaMutation } from './monde/sceneInstance';
 import { resetFields } from './stateFields';
 import { TIME_COST } from '../engine/timeCost';
-import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
+import { campaignStart, dayIndex, MINUTES_PER_DAY, minutesUntilNext } from '../engine/clock';
 import { placeOfScene } from './worldMap';
 import { refusDesCompagniesDeDepart, refusDuReglageDuTour } from './tourDeCampagne';
 import { refusDuProfil } from './profilsDeCompagnie';
@@ -54,7 +54,7 @@ const departPose = (s: Pick<Jeu, 'compagnies'>): boolean => s.compagnies.some((c
 
 export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
   return {
-    lancerLaScene: (authored, narratif) => {
+    lancerLaScene: (authored, narratif, heure) => {
       const s = get();
       const scene = registerScene(authored, s.catalogue);
       const start = scene.entities.find((e) => e.kind === 'heroStart');
@@ -72,7 +72,8 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       const compagnies = avecLaCompagnie(avecLaPosition(s, null).compagnies, s.compagnieDuGroupe, ({ travail: _travail, ...c }) => c);
       const journal = scene.startMessage ? [entreeDeNarration(dataLabel(scene.startMessage.texte))] : [];
       const capEntrant = start?.facing ?? spawnFacing(pos, rectJouable(scene));
-      const neuf = etatInitialDuJeu(campaignStart(s.catalogue));
+      const debut = campaignStart(s.catalogue);
+      const neuf = etatInitialDuJeu(heure === undefined ? debut : debut + minutesUntilNext(debut, heure));
       set({
         ...neuf,
         enSceneDepuis: dayIndex(neuf.gameTime) * MINUTES_PER_DAY,
@@ -106,7 +107,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // skippable ; le Journal garde l'archive consultable. Poussée APRÈS `openEncounterPsych` et en
       // séquence PROPRE (`own`) : la carte passe DEVANT les Tests de Sang-froid de la rencontre, qui
       // sont parqués par la doctrine du slot et repris à la clôture de la carte — jamais perdus.
-      if (scene.startMessage) pushReveal(set, { kind: 'entreeEnScene', title: scene.label, lines: [entreeDeNarration(dataLabel(scene.startMessage.texte))], sceneId: scene.id }, { own: true });
+      if (scene.startMessage) pushReveal(get, set, { kind: 'entreeEnScene', title: scene.label, lines: [entreeDeNarration(dataLabel(scene.startMessage.texte))], sceneId: scene.id }, { own: true });
     },
     chargerLeProjet: ({ scenes, entryId, worldMap, narratif, projet }) => {
       // Enregistre toutes les scènes du projet (pour que les portes reveal:'door'
@@ -222,7 +223,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // N1 : entrée de zone (transition) en MODALE — étape d'AFFICHAGE skippable (Journal = archive),
       // poussée APRÈS `openEncounterPsych` et en séquence PROPRE (`own`), pour la même raison qu'à
       // `lancerLaScene` : la carte passe devant, les Tests de rencontre sont parqués puis repris.
-      if (target.startMessage) pushReveal(set, { kind: 'entreeEnScene', title: target.label, lines: [entreeDeNarration(dataLabel(target.startMessage.texte))], sceneId: target.id }, { own: true });
+      if (target.startMessage) pushReveal(get, set, { kind: 'entreeEnScene', title: target.label, lines: [entreeDeNarration(dataLabel(target.startMessage.texte))], sceneId: target.id }, { own: true });
       // Teardown de la bataille close sans issue (couture UNIVERSELLE, noyau/cascade.ts), comme les sorties d'issue de
       // combat (`sortiesDIssueDeCombat`) : la pile parquée reprend, slot libre ; sinon à la clôture de ce qui le tient.
       if (close) resumeSuspendedCascade(get, set);

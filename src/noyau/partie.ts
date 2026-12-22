@@ -13,12 +13,13 @@ import type { Prix } from '../data/schemas/grammaire/mecanique';
 import { payerLePrix, prixHorsChoix, refusDuPrix } from './bourseFlow';
 import { objetDeCatalogueSchema } from '../data/schemas/grammaire/reference';
 import { t } from '../i18n';
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { Combatant, EffectSource } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cleDeLaMarque, marquesDuCombattant, type PerteDuTour } from './marquesDesEtats';
 import { garanti } from '../lib/garanti';
 import { entiteDeLaLigne, type CombatEvent } from './combatLog';
-import type { EntreeDuJournal, RefusDuCanal } from '../engine/journal';
+import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { sourceDuLot } from '../engine/faits';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { Get } from './flowTypes';
@@ -52,9 +53,9 @@ import { rendreLaRencontre, type RapportDeRencontre } from './tourDeCampagne';
 import type { CreatorDraft, StepId } from './creation/brouillon';
 import type { GesteDuBrouillon } from './creation/vueDeLaCreation';
 
-function refusDeGererUnLieuDeReserve(s: Jeu): RefusDuCanal | null {
+function refusDeGererUnLieuDeReserve(s: Jeu): RaisonDuRefus | null {
   if (!detientLAutoriteDuJeu(s)) return { motif: 'jetFerme', fermeture: 'horsSiege' };
-  if (surfaceTientLaMain(s)) return t('jouerAction.refus.mainTenue');
+  if (surfaceTientLaMain(s)) return { motif: 'mainTenue' };
   return refusComposition(s) ?? refusDEntretienDu(s);
 }
 
@@ -109,7 +110,7 @@ export interface ResultatDeLAppel {
   evenements: Evenement[];
   journal: LigneDuJournal[];
   /** Motif d'un refus adressé à l'appelant. */
-  refus?: RefusDuCanal;
+  refus?: RaisonDuRefus;
 }
 
 type DemandeDeDotation = Omit<DotationResolue, 'ref'> & {
@@ -125,7 +126,7 @@ export interface Partie {
   tirerUnBrouillon: () => CreatorDraft;
   /** Le brouillon `depart` levé dans la partie jusqu'à l'étape `jusqua` (`MachinerieDuNoyau.leverLeBrouillon`), ou le
    *  refus d'une étape. #6118 */
-  leverLeBrouillon: (depart: CreatorDraft, jusqua: StepId) => CreatorDraft | { refus: RefusDuCanal };
+  leverLeBrouillon: (depart: CreatorDraft, jusqua: StepId) => CreatorDraft | { refus: RaisonDuRefus };
   /** Le brouillon `depart` après le seul tirage `tirage` levé dans la partie (`MachinerieDuNoyau.leverLeTirage`). #6121 */
   leverLeTirage: (depart: CreatorDraft, tirage: GesteDuBrouillon) => CreatorDraft;
   /** Remplace le catalogue de la partie par `catalogue` (#5069). */
@@ -274,8 +275,8 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     retenus = encore;
     return vus;
   };
-  const agirSurUnLieuDeReserve = (geste: string, agir: (s: Jeu) => RefusDuCanal | null): ResultatDeLAppel => {
-    let refus: RefusDuCanal | null = null;
+  const agirSurUnLieuDeReserve = (geste: string, agir: (s: Jeu) => RaisonDuRefus | null): ResultatDeLAppel => {
+    let refus: RaisonDuRefus | null = null;
     const resultat = appeler(geste, () => {
       const s = get();
       refus = refusDeGererUnLieuDeReserve(s) ?? agir(s);
@@ -365,8 +366,9 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       return 'appliquee';
     }),
     envoyer: (intention) => {
-      let refusDuSiege: RefusDuCanal | undefined;
+      let refusDuSiege: RaisonDuRefus | undefined;
       const resultat = appeler('envoyer', () => {
+        if (get().recapAjourne) set({ recapAjourne: false });
         const refus = refusDeLIntention(get(), intention);
         if (refus) {
           refuserGeste(get, set, refus);
@@ -390,13 +392,13 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       return 'appliquee';
     }),
     jouerLeFlowDeScene: ({ flow, label, minutes, prix }) => {
-      let refus: RefusDuCanal | null = null;
+      let refus: RaisonDuRefus | null = null;
       const resultat = appeler('jouerLeFlowDeScene', () => {
         const s = get();
         if (!detientLAutoriteDuJeu(s)) refus = { motif: 'jetFerme', fermeture: 'horsSiege' };
-        else if (surfaceTientLaMain(s)) refus = t('jouerAction.refus.mainTenue');
-        else if (s.battle || s.mode !== 'exploration') refus = t('jouerAction.refus.enCombat');
-        else if (!s.scene || s.dialogue) refus = t('refus.offreAbsente', { action: label ?? t('eff.titreDeFlux') });
+        else if (surfaceTientLaMain(s)) refus = { motif: 'mainTenue' };
+        else if (s.battle || s.mode !== 'exploration') refus = { motif: 'actionDExploration' };
+        else if (!s.scene || s.dialogue) refus = { motif: 'offreAbsente', action: dataLabel(label, t('eff.titreDeFlux')) };
         else refus = refusDOuvrirLeFlow(s, flow) ?? (prix ? refusDuPrix(s, prixHorsChoix(s, prix)) : null);
         if (refus) return 'refusee';
 
@@ -417,7 +419,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     transfererLeReservisteSurPlace: (id, compagnie) => agirSurUnLieuDeReserve('transfererLeReservisteSurPlace',
       (s) => refusDeLaTenue(premiereCompagnieTenante(s, sujetsDuTransfert(s, id, compagnie, {}))) ?? transfererLeReserviste(get, set, id, compagnie, true)),
     renvoyerLesHeros: (ids, portee) => {
-      let refus: RefusDuCanal | null = null;
+      let refus: RaisonDuRefus | null = null;
       const resultat = appeler('renvoyerLesHeros', () => {
         refus = detientLAutoriteDuJeu(get())
           ? refusDeLaTenue(premiereCompagnieTenante(get(), ids)) ?? renvoyerLesHeros(get, set, ids, portee)
@@ -427,7 +429,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       return resultat.issue === 'refusee' ? { ...resultat, refus: refus ?? undefined } : resultat;
     },
     rendreLaRencontre: (rapport) => {
-      let refus: RefusDuCanal | null = null;
+      let refus: RaisonDuRefus | null = null;
       const resultat = appeler('rendreLaRencontre', () => {
         refus = detientLAutoriteDuJeu(get()) ? rendreLaRencontre(get, set, rapport) : { motif: 'jetFerme', fermeture: 'horsSiege' };
         return refus ? 'refusee' : 'appliquee';
@@ -435,11 +437,11 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       return resultat.issue === 'refusee' ? { ...resultat, refus: refus ?? undefined } : resultat;
     },
     remettreLesDotations: (remises) => {
-      let refus: RefusDuCanal | null = null;
+      let refus: RaisonDuRefus | null = null;
       const resultat = appeler('remettreLesDotations', () => {
         const s = get();
         if (!detientLAutoriteDuJeu(s)) refus = { motif: 'jetFerme', fermeture: 'horsSiege' };
-        else if (surfaceTientLaMain(s)) refus = t('jouerAction.refus.mainTenue');
+        else if (surfaceTientLaMain(s)) refus = { motif: 'mainTenue' };
         else refus = refusComposition(s) ?? (!s.scene || s.mode !== 'exploration' ? { motif: 'jetFerme', fermeture: 'horsSiege' } : null);
         if (refus) return 'refusee';
 

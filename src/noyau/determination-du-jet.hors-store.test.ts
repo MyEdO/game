@@ -19,7 +19,6 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { isPsychImmune } from '../engine/psychology';
 import type { Combatant } from '../engine/types';
 import type { BatchParticipant, CascadeStep } from './pendings';
-import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 import { cleDeFixture } from './noyau.testkit';
 import { TESTE_DE_TEST } from './cascade.testkit';
@@ -112,7 +111,7 @@ describe('`fenetreDeDetermination` : la bande offre l’immunité à chacun de s
   it('une bande sans Psychologie : chaque porteur fermé, rien à écarter, et le verbe ne dépense rien', () => {
     const etape: CascadeStep = { id: 'bande-nue', kind: cleDeFixture('bande-nue'), label: fixtureText('Bande'), aggregate: 'none', participants: [row('h2'), row('h3')], result: null, groupOwner: true };
     startCascade(banc.getState, banc.setState, { title: 'Bande', purpose: 'test', steps: [etape] });
-    expect(fenetreDeDetermination(banc.getState())!.porteur.options.map((o) => o.refus)).toEqual([t('cs.determinationSansMalusPsy'), t('cs.determinationSansMalusPsy')]);
+    expect(fenetreDeDetermination(banc.getState())!.porteur.options.map((o) => o.refus)).toEqual([{ motif: 'determinationSansMalusPsy' }, { motif: 'determinationSansMalusPsy' }]);
     banc.getState().depenserLaDetermination('h2', 'immuniserALaPsychologie');
     expect(combattant('h2').resolve).toBe(2);
   });

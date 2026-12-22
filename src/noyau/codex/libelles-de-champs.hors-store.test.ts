@@ -25,6 +25,7 @@ import { metaPourFichier, DEFS_DE_DOCUMENT, noeudDeLEntree, noeudObjet, schemaFo
 import { enumNomme } from '../../data/schemas/grammaire/valeurs';
 import { refOuSpec } from '../../data/schemas/grammaire/ref';
 import { projetDoc } from '../../data/schemas/defs-scenes/projet';
+import { villeDoc } from '../../data/schemas/defs-scenes/ville';
 import { enfantsDe } from '../../data/schemas/grammaire/descente';
 import { stripComments } from '../../../scripts/guards/lib/hardcode.mjs';
 import { lireExports } from '../../../scripts/gen-registry.mjs';
@@ -177,12 +178,13 @@ describe('canal registre → atelier (`metaPourFichier`)', () => {
     expect(sansMeta, `document(s) registré(s) sans méta — le canal atelier y retombe sur la clé technique :\n${sansMeta.join('\n')}`).toEqual([]);
   });
 
-  it('chaque projet registré tient sa méta du HANDLE partagé (`defs-scenes/projet.ts`)', () => {
-    // Un projet est UN document déclaré une seule fois : chaque def de `defs-scenes/` nomme son
+  it('chaque projet et chaque ville registrés tiennent leur méta du HANDLE partagé (`defs-scenes/projet.ts`, `defs-scenes/ville.ts`)', () => {
+    // Un projet, une ville est UN document déclaré une seule fois : chaque def de `defs-scenes/` nomme son
     // fichier et ré-exporte la méta du même handle. Le canal rend donc LA table du handle pour tous.
-    const projets = DEFS_DE_DOCUMENT.filter((d) => d.root === 'src/scenes');
-    expect(projets.length).toBeGreaterThan(0);
-    for (const d of projets) expect(metaPourFichier(d.file), `${d.file} : méta du handle absente`).toBe(projetDoc.meta);
+    const deVille = (file: string) => file.startsWith('villes/');
+    const scenes = DEFS_DE_DOCUMENT.filter((d) => d.root === 'src/scenes');
+    expect(scenes.some((d) => deVille(d.file)) && scenes.some((d) => !deVille(d.file))).toBe(true);
+    for (const d of scenes) expect(metaPourFichier(d.file), `${d.file} : méta du handle absente`).toBe(deVille(d.file) ? villeDoc.meta : projetDoc.meta);
   });
 
   it('`oups.json`, document mono-table : le canal nomme sa racine, le nœud de sa rangée en nomme les champs', () => {

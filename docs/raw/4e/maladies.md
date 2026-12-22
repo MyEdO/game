@@ -653,6 +653,23 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 > Le chapitre 2 décrit les herbes de l'Empire telles que compilées par Hortensia Flaquepeton dans *La Concordance générale des herbes communes selon les régions*. Seul le volet « maladies » est extrait ici ; l'aspect Guérison des blessures renvoie à `competences.md § Guérison`.
 
+### Préparations — cru, infusion, cataplasme, potion (`MSRC 04 l.73-93`)
+
+Une herbe a une ou plusieurs préparations, chacune avec ses effets. La Compétence de préparation est exigée du groupe, pas de celui qui prend la dose :
+
+| Préparation | Compétence | Réf |
+|---|---|---|
+| Cru | aucune | `MSRC 04 l.93` |
+| Infusion | Métier (Herboriste) | `MSRC 04 l.85` |
+| Cataplasme | Métier (Herboriste) | `MSRC 04 l.81` |
+| Potion | Métier (Apothicaire) | `MSRC 04 l.89` |
+
+> « Des traitements ou des poisons à base de plantes préparés correctement peuvent être administrés par quasiment n'importe qui, et nécessitent rarement des Compétences spéciales. » — `MSRC 04 l.23`
+
+Non modélisés : la voie Métier (Empoisonneur) des préparations nocives (`MSRC 04 l.77`), la conservation des préparations, les outils professionnels.
+
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiespreparations-cru-infusion-cataplasme-potion-msrc-04-l-73-93)
+
 ### Table récapitulative — Herbes à usage médical
 
 | Herbe | Préparation | Maladie/symptôme ciblé | Effet | Disponibilité | Saison | Coût |
@@ -661,6 +678,7 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 | Racine des Tombes | Cataplasme | Blessure Purulente (créature mort-vivante) | +20 à tous les Tests de résistance à la blessure pendant 1 journée | Rare | Automne, Hiver | 5 CO |
 | Rouille Mouchetée | Cru (dose/jour) | Vérole du Tanneur | +10 à tous les Tests liés à la maladie | Rare | Printemps | 2 CO |
 | Rouille Mouchetée | Potion | Vérole du Tanneur | −1d10 jours de durée par dose ; >1 dose/jour → Nausée 1d10 h | Rare | Printemps | 2 CO |
+| Juck | Cataplasme | Blessures d'Exposition au froid | 1d10 Points de Blessure regagnés, 1 fois/jour | Limitée | Printemps | 1 CO |
 
 ---
 
@@ -680,7 +698,7 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 ### Racine des Tombes (`MSRC 04 l.204-229`)
 
-**Préparation :** Cataplasme (volet maladies uniquement ; la plante a d'autres usages combat/anti-mortvivant).
+**Préparation :** Cru (sève sur une arme, poison des Mort-vivants : Résistance Complexe (–10) ou *Empoisonné*, `MSRC 04 l.223`), Cataplasme, Potion (pâleur cadavérique 1d10+2 heures, sans effet de règle, `l.227` : elle n'est pas offerte).
 
 **Maladie ciblée :** Blessure Purulente causée par une créature **Mort-vivante** portant le Trait Infecté.
 
@@ -702,11 +720,40 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 >
 > **Forme potion :** « [Elle] peut être utilisée pour la traiter une fois qu'elle est là. Chaque dose réduit la durée de la maladie de 1d10 jours. Prendre plus d'une dose par jour provoque des Nausées (WFJDR, p. 189) pendant les 1d10 heures suivantes. »
 
-*Note :* la potion ne prévient pas la maladie ; elle la traite uniquement après contraction.
+*Note :* la potion ne prévient pas la maladie ; elle la traite uniquement après contraction. Les *Nausées* de la surdose ne sont pas jouées.
 
 **Disponibilité** : Rare. **Saison** : Printemps. **Emplacement** : Collines. **Coût** : 2 CO.
 
 **Implémente :** [État calculé](../implemente.generated.md#4emaladiesrouille-mouchetee-msrc-04-l-241-252)
+
+---
+
+### Juck (`MSRC 04 l.207-213`)
+
+**Préparation :** Cru (démangeaison : –20 à tous les Tests pendant 2d10+40 minutes, `l.211`) ou Cataplasme.
+
+> **Cataplasme :** « Une dose soigne 1d10 Points de blessure perdus lors d'une Exposition à de basses températures (WFJDR, p. 181). Ce traitement peut être appliqué une fois par jour. »
+
+Seules les Blessures que l'Exposition au froid a coûtées se regagnent, dans la limite de celles qui manquent encore.
+
+**Disponibilité** : Limitée. **Saison** : Printemps. **Emplacement** : Forêts. **Coût** : 1 CO.
+
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiesjuck-msrc-04-l-207-213)
+
+---
+
+### Schlafenkraut (`MSRC 04 l.254-262`)
+
+**Préparation :** Infusion ou Potion.
+
+- Infusion : sommeil 2d10+10 minutes après la prise ; réveillé pendant les quatre premières heures, Résistance Intermédiaire (+0) ou trois États *Exténué*.
+- Potion : sommeil 1d10 minutes après la prise, réveil difficile deux heures.
+
+> « Un Personnage peut résister aux effets de la potion en faisant un Test de Calme Intermédiaire (+0). Même s'il est réussi, un Test de Résistance est nécessaire pour échapper à l'État Exténué. Le Trait Immunité (Poison) annule complètement les effets de la schlafenkraut. »
+
+**[au MJ]** : ni le moment du Test de Calme, ni le nombre d'États *Exténué* de qui résiste. Valeur maison révisable : à la prise, et trois États comme l'infusion.
+
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiesschlafenkraut-msrc-04-l-254-262)
 
 ---
 

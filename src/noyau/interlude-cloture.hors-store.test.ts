@@ -24,7 +24,7 @@ import { texteDe } from '../engine/journal.testkit';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { garanti } from '../lib/garanti';
-import { isRation } from '../engine/provisions';
+import { isRation } from '../engine/items';
 import { itemFromTrappingById } from '../engine/items';
 import { composerLeJeu } from '../hote/catalogue';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';

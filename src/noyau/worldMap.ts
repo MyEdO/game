@@ -44,7 +44,7 @@ import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { noeudDe } from '../engine/factions';
-import { compagnieParId } from './compagnies';
+import { compagnieParId, employeurDuGroupe } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu, IdDEtablissement, IdDeRegion } from '../lib/idDeLieu';
 import { idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -144,6 +144,8 @@ export interface MapPlace extends ChampsDAmarrage {
   croissance?: { id: Id<'croissance'> };
   /** Site à fouiller, connu ou à découvrir. Lustria 84 l.9-11, l.44 */
   site?: z.output<typeof mapPlaceSchema>['site'];
+  /** Ce que le lieu rapporte à la bande qui le tient, à chaque clôture du tour (`rapporterLeLieu`). MyEdO/game#7431 */
+  rapporte?: z.output<typeof mapPlaceSchema>['rapporte'];
 }
 
 /** Une région de la carte (`regionSchema`). MyEdO/game#5490 */
@@ -195,9 +197,9 @@ export type MapRoute = MapRouteTrace & Acces;
 
 /** La raison de la fermeture de l'accès `acces` sous `ctx`, ou `null` : il est ouvert. Source unique du verdict d'un
  *  accès réservé (`Acces`), route, établissement et offre ; `when` posé exige `refus` (`refuserLAccesMuet`). PUR. */
-export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: ConditionCtx): string | null {
+export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: ConditionCtx): RaisonDuRefus | null {
   return acces.when !== undefined && !evalCondition(acces.when, ctx, catalogueDu({ catalogue: ctx.monde?.cat }))
-    ? garanti(acces.refus, 'refus', 'accès réservé').texte
+    ? { motif: 'accesReserve', texte: dataLabel(garanti(acces.refus, 'refus', 'accès réservé').texte) }
     : null;
 }
 
@@ -502,9 +504,10 @@ export function cadreDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | {
   return chaines[0]?.find((v) => chaines.every((c) => c.includes(v)))?.id ?? null;
 }
 
-/** Le cadre où se tient le groupe de `s` sur la carte `carte` : celui de son lieu ou de sa route (`cadreDe`). PUR.
- *  MyEdO/game#4277 */
-export const cadreDuGroupe = (s: Parameters<typeof ouSeTient>[0], carte: WorldMap): IdDeRegion | null => cadreDe(carte, ouSeTient(s));
+/** Le cadre où se tient le groupe de `s` sur la carte `carte`, ou la compagnie qui l'emploie (`employeurDuGroupe`) : celui
+ *  de son lieu ou de sa route (`cadreDe`). PUR. MyEdO/game#4277 ; MyEdO/game#7024 */
+export const cadreDuGroupe = (s: Parameters<typeof ouSeTient>[0] & Parameters<typeof employeurDuGroupe>[0], carte: WorldMap): IdDeRegion | null =>
+  cadreDe(carte, ouSeTient(s, employeurDuGroupe(s)?.id));
 
 /** Ce que montre le cadre `cadre` (`null` : le monde ; sinon l'id d'une ville) de chaque lieu et de chaque ville de la
  *  carte `carte`, par leur id : le lieu lui-même quand sa ville est `cadre` (`cadreDe`), sinon le symbole de la ville de

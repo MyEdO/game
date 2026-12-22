@@ -3,7 +3,7 @@
  * tire, par son lieu (`lieu`) et, à l'Étape, par la catégorie que tirent ses Activités (`categorie`), et le joueur unique
  * de la rangée tirée aux trois sites qui en tirent : l'Étape (`travelPostes.ts`), le jour à terre (`travelFlow.ts`) et
  * le jour sur la rivière (`riverVoyageFlow.ts`). La rangée se joue par `jouerLaRangee`, sa conséquence portée par le
- * groupe. EDOC 08 l.182-233 ; LDB 51 l.208-221 ; CRB 076 l.183 ; Lustria 83 l.108, l.131
+ * référent des voyageurs pour eux tous. EDOC 08 l.182-233 ; LDB 51 l.208-221 ; CRB 076 l.183 ; Lustria 83 l.108, l.131
  */
 import type { CodexTarget } from '../engine/ruleRefs';
 import type { CategorieDeRencontre } from '../engine/travelEncounter';
@@ -66,7 +66,7 @@ function tirageDeLaTable(table: TableDeRencontre, voyageurs: VoyageursDuTrajet, 
 
 /** Le référent des `voyageurs` : le premier vivant de leur effectif (`effectifDesVoyageurs`) dont les jets remontent à un
  *  siège (`jetSurfaced`), sinon le premier vivant. Lustria 83 l.131 ; MyEdO/game#7127 */
-function referentDesVoyageurs(s: Jeu, voyageurs: VoyageursDuTrajet): Combatant | undefined {
+export function referentDesVoyageurs(s: Jeu, voyageurs: VoyageursDuTrajet): Combatant | undefined {
   const vivants = effectifDesVoyageurs(s, voyageurs).filter((h) => !h.dead);
   return vivants.find((h) => jetSurfaced(s, h)) ?? vivants[0];
 }
@@ -178,11 +178,13 @@ export const TABLES = {
       noteEvent(get, set, { source: { table: table.id, id: rangee.id }, title: label, jet: { naturel: tiree.roll, effectif: tiree.die }, tone: table.categorie ? TON_DE_LA_CATEGORIE[table.categorie] : 'neutre' });
       const voyageurs = voyageursDuMeta(step.meta);
       const heros = effectifDesVoyageurs(get(), voyageurs).filter((h) => !h.dead);
-      const refus = rangee.consequence ? refusDOuvrirLeFlow(get(), rangee.consequence, referentDesVoyageurs(get(), voyageurs)?.id) : null;
+      const referent = referentDesVoyageurs(get(), voyageurs)?.id;
+      if (referent === undefined) return;
+      const refus = rangee.consequence ? refusDOuvrirLeFlow(get(), rangee.consequence, referent) : null;
       const jouee = refus === null ? rangee : { ...rangee, consequence: undefined };
       // La rangée tirée se journalise avant sa conséquence, que `runFlow` journalise en la jouant.
       get().ecrireAuJournal(entreeDeDonnee({ category: 'effectTableRows', id: rangee.id }, { nature: 'rangeeCommune', jet: tiree.roll, libelle: dataLabel(label) }));
-      return { applique: [...(refus === null ? [] : [entreeDeRefus(refus)]), ...jouerLaRangee(get, set, jouee, heros, 'groupe')] };
+      return { applique: [...(refus === null ? [] : [entreeDeRefus(refus)]), ...jouerLaRangee(get, set, jouee, heros, { referent })] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDuDeDuJour],

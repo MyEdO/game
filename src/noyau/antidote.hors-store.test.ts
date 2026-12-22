@@ -8,7 +8,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { attendUnPoison, consommableDe, estUnPoison } from '../engine/consumables';
+import { attendUnPoison, estUnPoison } from '../engine/consumables';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, itemFromTrappingRef } from '../engine/items';
 import { applyOps, opSansObjet, type GameOp } from '../engine/ops';
@@ -20,7 +20,6 @@ import { testScene } from '../scenes/test-fixture';
 import { catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { t } from '../i18n';
 import { runConsumable } from './consumableFlow';
 import { imposerLesD100 } from './battleRng.testkit';
 import { touchActors } from './combatOrParty';
@@ -135,12 +134,17 @@ describe('verserLaDose (ZI 13 l.548)', () => {
   it('le solvant nu ne se boit pas : sans poison versé, il ne lève rien', () => {
     const banc = bancDe(heros(porte(SOLVANT, 's')));
     banc.actions.utiliserLObjet('s');
-    expect(banc.getState().refus?.raison).toEqual(t('cs.consommableSansEffet', { item: SOLVANT, name: 'H' }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'consommableSansEffet', qui: 'H', objet: SOLVANT });
     expect(h(banc).items).toHaveLength(1);
   });
 });
 
 describe('l’antidote hors combat', () => {
+  /** Le refus de prendre l'antidote du poison `origine`, dont le héros ne porte rien. */
+  const rienALever = (banc: ReturnType<typeof bancDe>, origine: string) => ({
+    motif: 'consommableSansObjet', qui: 'H', objet: h(banc).items!.find((i) => i.uid === 'antidote')!.label, sansObjet: { op: 'leverLEffetDurable', origine },
+  });
+
   it('lève l’effet de son poison à la réussite, et lui seul', () => {
     const banc = bancDe(heros(porte(POISON, 'p'), porte(AUTRE, 'a'), antidoteDe(POISON)));
     empoisonner(banc, 'p');
@@ -165,7 +169,7 @@ describe('l’antidote hors combat', () => {
     const banc = bancDe(heros(porte(FATIGUE, 'p'), antidoteDe(FATIGUE)));
     empoisonner(banc, 'p');
     const { journal, refus } = ditParLeGeste(banc, () => banc.actions.utiliserLObjet('antidote'));
-    expect([journal, refus]).toEqual([[], expect.stringContaining(`H : rien à lever de « ${FATIGUE} »`)]);
+    expect([journal, refus]).toEqual([[], rienALever(banc, FATIGUE)]);
     expect([pions(h(banc), 'extenue'), h(banc).items!.length]).toEqual([2, 1]);
   });
 
@@ -183,7 +187,7 @@ describe('l’antidote hors combat', () => {
     empoisonner(banc, 'p');
     const { journal, refus } = ditParLeGeste(banc, () => banc.actions.utiliserLObjet('antidote'));
     expect(journal).toEqual([]);
-    expect(refus).toContain(`H : rien à lever de « ${AUTRE} »`);
+    expect(refus).toEqual(rienALever(banc, AUTRE));
     expect(h(banc).items).toHaveLength(1);
   });
 
@@ -225,7 +229,7 @@ describe('les voies du Test de l’antidote, chacune à sa Difficulté (CRB 040 
     applyOps(c, [MALUS], { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, label: POISON, source: { kind: 'objet', id: POISON }, defaultUntilTime: 99_999, now: 0, catalogue: CAT });
     banc.setState(touchActors(banc.getState()));
     if (de !== undefined) imposerLesD100(de);
-    runConsumable(banc.getState, banc.setState, c, antidoteDe(POISON), consommableDe(antidoteDe(POISON), resoudre, CAT));
+    runConsumable(banc.getState, banc.setState, c, antidoteDe(POISON));
     return c;
   }
   const enCombat = (banc: Banc, c: Combatant) => banc.getState().battle!.combatants.find((x) => x.id === c.id)!;

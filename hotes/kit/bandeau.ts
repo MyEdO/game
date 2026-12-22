@@ -54,6 +54,6 @@ const caseDuHeros = (e: Entite, d: DessinsDeLHote, taille: 'grand' | 'petit'): C
   };
 };
 
-/** Le bandeau des `heros` du groupe (`caseDuHeros`), leurs portraits petits quand les cases se serrent. */
-export const bandeauDesHeros = (heros: readonly Entite[], d: DessinsDeLHote): string =>
-  bandeauDuGroupe(heros.map((e) => caseDuHeros(e, d, heros.length > CASES ? 'petit' : 'grand')));
+/** Le bandeau des `heros` du groupe (`caseDuHeros`) sous son `ruban`, leurs portraits petits quand les cases se serrent. */
+export const bandeauDesHeros = (heros: readonly Entite[], d: DessinsDeLHote, ruban = ''): string =>
+  bandeauDuGroupe(heros.map((e) => caseDuHeros(e, d, heros.length > CASES ? 'petit' : 'grand')), { ruban });

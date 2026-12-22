@@ -1,13 +1,23 @@
 import { metaDesChamps, nommerChamps, nommerNoeud } from '../grammaire/meta';
 /** LDB 05 l.484 */
 import { z } from 'zod';
-import { combatFeatureSchema, sizeCategorySchema, specsSchema, specsSourceSchema, termeBonusDe, maxiSortsDuDomaine } from '../grammaire/valeurs';
+import {
+  combatFeatureSchema,
+  sizeCategorySchema,
+  specsSchema,
+  specsSourceSchema,
+  termeBonusDe,
+  contexteDeTestSchema,
+  maxiParSpecialisation,
+  maxiSortsDuDomaine,
+} from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import {
   chefDeGuerreSchema,
   conditionSchema,
   exigerLeRenduDuGeste,
   mecaniqueDe,
+  menaceSchema,
   passifsDe,
   porteLaCondition,
   REGIMES_DES_EFFETS_DECLENCHES,
@@ -31,8 +41,17 @@ const testMatchSchema = nommerChamps(z.strictObject({
   sauf: z.literal(true).optional(),
   when: conditionSchema.optional(),
   manual: z.boolean().optional(),
+  /** CRB 021 l.612 */
+  contexte: contexteDeTestSchema.optional(),
+  /** CRB 021 l.105, l.366 */
+  menace: menaceSchema.optional(),
+  /** CRB 024 l.50-54 ; absent : LDB 10 l.19 */
+  donne: z.literal('avantage').optional(),
 }).superRefine((v, ctx) => {
   const skill = v.skill;
+  if (skill === undefined && v.characteristic === undefined && v.menace === undefined) {
+    ctx.addIssue({ code: 'custom', path: [], message: 'Nommer le Test : sa Compétence, sa Caractéristique ou sa menace.' });
+  }
   if (v.sauf && skill?.spec === undefined) {
     ctx.addIssue({
       code: 'custom',
@@ -54,10 +73,13 @@ const testMatchSchema = nommerChamps(z.strictObject({
   sauf: { label: 'Exclure la spécialisation' },
   when: { label: 'Condition' },
   manual: { label: 'Manuel' },
+  contexte: { label: 'Contexte' },
+  menace: { label: 'Menace' },
+  donne: { label: 'Donne', hint: 'Absent : +1 DR par Niveau sur un Test réussi' },
 });
 
 const talentTestSchema = nommerChamps(z.strictObject({
-  raw: z.string(),
+  raw: z.string().optional(),
   matches: z.array(testMatchSchema),
 }), { raw: { label: 'Texte source' }, matches: { label: 'Correspondances' } });
 
@@ -72,7 +94,7 @@ const doc = document(
   'talents',
   famille,
   {
-    max: z.union([nommerNoeud(z.number(), { label: 'nombre' }), termeBonusDe, maxiSortsDuDomaine]).nullable(),
+    max: z.union([nommerNoeud(z.number(), { label: 'nombre' }), termeBonusDe, maxiParSpecialisation, maxiSortsDuDomaine]).nullable(),
     test: talentTestSchema.nullable(),
     editionExclusive: z.literal(true).optional(),
     specs: specsSchema.optional(),

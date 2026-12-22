@@ -1,0 +1,197 @@
+import earcut from 'earcut';
+import { aireOrientee, carreDeLaDistanceAuSegment, normalesDeCoupe } from '../../../geometry/contour';
+import type { Scene } from '../scene';
+import { emprisesDuBati, EPS, type Emprise3 } from './angles';
+import { poserArchesFluviales } from './archesFluviales';
+import type { AtelierDeBati, PointDeBati } from './atelier';
+import { toursDeRive } from './enceinte';
+import type { PlanDeRonde } from './ronde';
+import type { MaisonMarchande } from './maison';
+
+type Point = { x: number; y: number };
+type Ponton = NonNullable<MaisonMarchande['ponton']>;
+type Coupe = [Point, Point];
+/** Le contour d'un ouvrage praticable et la hauteur de son sol au-dessus de la rue. */
+type SolFluvial = { contour: Point[]; hauteur: number };
+
+const bois = [0x926340, 0x805233, 0x9b6b46, 0x865939, 0x95623c];
+const distance = (p: Point, q: Point) => Math.hypot(q.x - p.x, q.y - p.y);
+const entre = (p: Point, q: Point, t: number) => ({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t });
+
+function parement(a: AtelierDeBati, p: Point, q: Point, hauteur: number) {
+  const l = distance(p, q);
+  a.base(p.x, p.y, Math.atan2(q.y - p.y, q.x - p.x));
+  a.face('fieldstone', 0x908777, [[l, -4, 0], [0, -4, 0], [0, hauteur, 0], [l, hauteur, 0]], l / 2.4, (4 + hauteur) / 2.4);
+  return l;
+}
+
+function fondations(a: AtelierDeBati, tour: Emprise3) {
+  const contour = tour.anneau.map(([x, y]) => ({ x, y }));
+  if (tour.sens < 0) contour.reverse();
+  const o = contour[0];
+  a.base(o.x, o.y);
+  a.face('stone', 0xafa596, contour.slice().reverse().map((p) => [p.x - o.x, 0, p.y - o.y]),
+    1, 1, 0, 0, contour.slice().reverse().map((p) => [(p.x - o.x) / 2, (p.y - o.y) / 2]));
+  contour.forEach((p, i) => {
+    const l = parement(a, p, contour[(i + 1) % contour.length], 0);
+    for (const y of [-2.4, -0.32]) a.box(l / 2, y, 0, l + 0.08, 0.22, 0.24, 'stone', 0xbeb3a1);
+  });
+  return contour;
+}
+
+function quaiDePierre(a: AtelierDeBati, quai: NonNullable<Scene['quais']>[number]) {
+  const contour = quai.bord.concat([...quai.arriere].reverse()).map(({ x, z }) => ({ x, y: z }));
+  const direct = aireOrientee(contour) > 0;
+  const sol = -0.015, pierres = [0xbdb3a3, 0xb5ab9b, 0xc3b9a9, 0xb9ae9d];
+  a.rattacher(quai.id, null, 'masse');
+  const o = contour[0];
+  a.base(o.x, o.y);
+  const indices = earcut(contour.flatMap(({ x, y }) => [x, y]));
+  for (let i = 0; i < indices.length; i += 3) {
+    const triangle = indices.slice(i, i + 3).reverse().map((j) => contour[j]);
+    a.face('stone', 0xafa596, triangle.map((p) => [p.x - o.x, sol, p.y - o.y]),
+      1, 1, 0, 0, triangle.map((p) => [(p.x - o.x) / 2, (p.y - o.y) / 2]));
+  }
+  const face = (p: Point, q: Point) => direct ? parement(a, p, q, sol) : parement(a, q, p, sol);
+  const dernier = quai.bord.length - 1;
+  face(contour[contour.length - 1], contour[0]);
+  face(contour[dernier], contour[dernier + 1]);
+  for (let i = 0; i < dernier; i++) {
+    const l = face(contour[i], contour[i + 1]);
+    if (l < 0.1) continue;
+    const blocs = Math.max(1, Math.round(l / 1.15)), pas = l / blocs;
+    const couronnement = sol + (i % 2 ? 0.005 : 0.009);
+    for (let j = 0; j < blocs; j++) {
+      a.box((j + 0.5) * pas, couronnement - 0.15, 0.13, pas - 0.014, 0.3, 0.44, 'stone', pierres[(i + j) % pierres.length]);
+    }
+    if (l < 3) continue;
+    const renforts = Math.ceil(l / 4.5);
+    for (let j = 0; j < renforts; j++) {
+      const x = (j + 0.5) * l / renforts;
+      a.box(x, -2.135, -0.105, 0.24, 3.73, 0.26, 'oak', 0x614329);
+      for (const y of [-0.46, -1.52]) a.box(x, y, -0.105, 0.266, 0.095, 0.286, 'iron', 0x504b42);
+    }
+  }
+  return contour;
+}
+
+/** Les rives du platelage se rencontrent sur la bissectrice à chaque coude. */
+function coupesDuPonton(t: Ponton, tour?: Point[]) {
+  const axe = t.passerelle.map(({ x, z }) => ({ x, y: z }));
+  const coupe = normalesDeCoupe(axe);
+  if ('erreur' in coupe) {
+    if (coupe.erreur === 'demi-tour') throw new Error('La passerelle fait demi-tour sur elle-même.');
+    throw new Error('La passerelle doit relier deux points distincts.');
+  }
+  const { normales, depart, arrivee: u } = coupe;
+  const coupes = axe.map((p, i): Coupe => {
+    const bord = (d: number) => {
+      const x = p.x + d * normales[i].x, y = p.y + d * normales[i].y;
+      if (i === 0) return { x: x - depart.x * 0.8, y: y - depart.y * 0.8 };
+      return { x, y };
+    };
+    return [bord(t.largeurM / 2), bord(-t.largeurM / 2)];
+  });
+  if (!tour) return { coupes, cote: -1 };
+  const seuil = axe[axe.length - 1];
+  const ecarts = tour.map((p, i) => carreDeLaDistanceAuSegment(seuil, p, tour[(i + 1) % tour.length]));
+  const cote = ecarts.indexOf(Math.min(...ecarts));
+  const gauche = tour[cote], droite = tour[(cote + 1) % tour.length];
+  const dx = droite.x - gauche.x, dy = droite.y - gauche.y;
+  const produit = dx * u.y - dy * u.x;
+  if (produit <= EPS) throw new Error('La passerelle doit arriver face au seuil.');
+  for (const p of coupes[coupes.length - 1]) {
+    const avance = (dx * (gauche.y - p.y) - dy * (gauche.x - p.x)) / produit;
+    p.x += avance * u.x;
+    p.y += avance * u.y;
+  }
+  return { coupes, cote };
+}
+
+/** `tablier` : hauteur du dessus des planches au-dessus de la rue, que tout le platelage suit. Une passerelle surélevée
+ *  présente ses deux bouts en tranche ; seul un ponton au ras de la rue porte des amarres à son bout libre. */
+function travee(a: AtelierDeBati, [g, d]: Coupe, [G, D]: Coupe, largeur: number, depart: boolean, boutLibre: boolean, tablier: number) {
+  const milieu = entre(g, d, 0.5), longueur = distance(milieu, entre(G, D, 0.5));
+  a.base(milieu.x, milieu.y);
+  const local = (p: Point, h: number): PointDeBati => [p.x - milieu.x, tablier + h, p.y - milieu.y];
+  const amarres = boutLibre && !tablier;
+  const rive = (t: number, cote: number) => entre(entre(g, G, t), entre(d, D, t), cote);
+  const n = Math.max(1, Math.round(longueur / 0.26));
+  const dessus = (t: number) => depart ? -0.012 * Math.max(0, Math.min(1, (1.5 - t * longueur) / 0.5)) : 0;
+  for (let i = 0; i < n; i++) {
+    const u = i / n, v = (i + 1) / n;
+    const points = [rive(u, 0), rive(v, 0), rive(v, 1), rive(u, 1)];
+    const planche = points.map((p, j) => local(p, dessus(j === 0 || j === 3 ? u : v)));
+    a.face('worn', bois[i % bois.length], planche, longueur / n / 2, largeur / 2);
+    for (const k of [0, 2]) {
+      const p = points[k], q = points[k + 1];
+      a.face('oak', 0x70472e, [planche[k + 1], planche[k], local(p, -0.115), local(q, -0.115)], distance(p, q), 0.115);
+    }
+  }
+  for (const cote of [0.09, 0.91]) a.rod(local(rive(0, cote), -0.22), local(rive(1, cote), -0.22), 0.24, 0.22, 0x593720, 'oak');
+  const appuis = Math.max(1, Math.ceil(longueur / 3.2));
+  for (let j = 0; j < appuis + (boutLibre ? 1 : 0); j++) {
+    const dernier = j === appuis;
+    const t = j / appuis;
+    a.rod(local(rive(t, 0), -0.41), local(rive(t, 1), -0.41), 0.21, 0.26, 0x704729, 'oak');
+    for (const cote of [0.09, 0.91]) {
+      const [x, y, z] = local(rive(t, cote), 0);
+      a.cyl(x, y - 4, z, 0.18, dernier && amarres ? 4.37 : 3.64, 'oak', 0x55371f, 0.15, 8);
+      a.cyl(x, y - 0.66, z, 0.163, 0.095, 'iron', 0x49443b, 0.163, 8);
+      a.rod([x, y - 1.32, z], local(rive((j + (dernier ? -0.36 : 0.36)) / appuis, cote), -0.29), 0.14, 0.14, 0x654128, 'oak');
+      if (dernier && amarres) {
+        a.cyl(x, y + 0.22, z, 0.16, 0.06, 'iron', 0x49443b, 0.16, 8);
+        a.cyl(x, y + 0.34, z, 0.177, 0.07, 'oak', 0x825431, 0.165, 8);
+      }
+    }
+  }
+  const tranche = (p: Point, q: Point, h: number) => {
+    const bout = entre(p, q, 0.5), r = largeur / 2;
+    a.base(bout.x, bout.y, Math.atan2(q.y - p.y, q.x - p.x));
+    a.face('oak', 0x70472e, [[r, tablier + h, 0], [-r, tablier + h, 0], [-r, tablier - 0.115, 0], [r, tablier - 0.115, 0]], largeur, 0.115);
+    a.box(0, tablier + h - 0.17, 0.025, largeur + 0.014, 0.33, 0.07, 'oak', 0x795032);
+  };
+  if (depart && tablier) tranche(d, g, dessus(0));
+  if (!boutLibre) return;
+  tranche(G, D, dessus(1));
+  if (!amarres) return;
+  for (const sens of [-1, 1]) {
+    const place = sens < 0 ? distance(g, G) : distance(d, D);
+    if (place < 1.1) continue;
+    const recul = Math.min(1.45, place * 0.59);
+    const x = sens * (largeur / 2 - Math.min(0.13, largeur * 0.09));
+    a.box(x, 0.045, -recul, 0.085, 0.115, 0.145, 'oak', 0x55371f);
+    a.box(x, 0.119, -recul, 0.1, 0.055, 0.36, 'worn', 0x88603e);
+  }
+}
+
+function platelage(a: AtelierDeBati, t: Ponton, tablier: number, tour?: Point[]): SolFluvial {
+  const { coupes, cote } = coupesDuPonton(t, tour);
+  for (let i = 1; i < coupes.length; i++) {
+    travee(a, coupes[i - 1], coupes[i], t.largeurM, i === 1, !tour && i === coupes.length - 1, tablier);
+  }
+  const contour = [...coupes.map(([p]) => p).reverse(), ...coupes.map(([, q]) => q)];
+  if (!tour) return { contour, hauteur: tablier };
+  tour.splice(cote + 1, 0, ...contour);
+  return { contour: tour, hauteur: tablier };
+}
+
+export function poserOuvragesFluviaux(atelier: AtelierDeBati, scene: Scene, ronde: PlanDeRonde) {
+  const sols: SolFluvial[] = [];
+  const rives = toursDeRive(scene);
+  const tours = (scene.emprises ?? []).filter((e) => e.batisseur?.type === 'maisonMarchande'
+    && (e.batisseur.tourDeTreuil || e.batisseur.ponton || rives.has(e.id)));
+  const plans = emprisesDuBati({ ...scene, emprises: tours });
+  for (const e of tours) {
+    atelier.rattacher(e.id, null, 'masse');
+    const tour = fondations(atelier, plans.get(e.id)!);
+    const t = e.batisseur?.type === 'maisonMarchande' && e.batisseur.ponton;
+    sols.push(t ? platelage(atelier, t, 0, tour) : { contour: tour, hauteur: 0 });
+  }
+  for (const ponton of scene.pontons ?? []) {
+    atelier.rattacher(ponton.id, null, 'masse');
+    sols.push(platelage(atelier, ponton, ponton.hauteurM ?? 0));
+  }
+  for (const quai of scene.quais ?? []) sols.push({ contour: quaiDePierre(atelier, quai), hauteur: 0 });
+  return { solsFluviaux: sols, courtines: poserArchesFluviales(atelier, ronde) };
+}
