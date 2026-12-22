@@ -268,6 +268,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'ranger': return g.dans
       ? t('journal.geste.ranger.dans', { name, objet: g.objet.nom, dans: g.dans.nom })
       : t('journal.geste.ranger', { name, objet: g.objet.nom });
+    case 'verser': return t('journal.geste.verser', { name, objet: g.objet.nom, dans: g.dans.nom });
     case 'sortir': return t('journal.geste.sortir', { name, objet: g.objet.nom });
     case 'transmettre': return t('journal.geste.transmettre', { name, objet: g.objet.nom, a: g.a.nom });
     case 'presenterLeBillet': return t('journal.geste.presenterLeBillet', { name, mode: travelModeLabels(catalogueDu({}))[g.mode].toLowerCase() });
@@ -932,10 +933,10 @@ function phraseDeTouche(touche: ToucheDuCoup, chiffres: Extract<EntreeDuCoup, { 
   if (sansPrise === 'ethere') return t('touche.ethere', { attaquant: touche.attaquant, cible: touche.cible });
   if (sansPrise === 'bouclier-anti-fleches') return t('cf.bouclierAntiFlechesDesagrege', { name: touche.cible });
   const tete = touche.surSoi ? t('touche.teteSurSoi', { attaquant: touche.attaquant }) : touche.sort ? t('touche.teteDuSort', { attaquant: touche.attaquant, sort: refLabel('spells', touche.sort), cible: touche.cible }) : t('touche.tete', { attaquant: touche.attaquant, cible: touche.cible });
-  if (sansPrise === 'sauvegarde') return t('touche.sauvegarde', { tete });
   if (touche.coque) return t('touche.sansEffetCoque', { tete, raison: t(touche.coque === 'petites-armes' ? 'touche.coquePetitesArmes' : 'touche.coqueTropPetit') });
   const nomme = chiffres.lieu ? locationLabel(chiffres.lieu, touche.forme) : '';
   const localisee = nomme ? t('touche.localisee', { tete, lieu: chiffres.relance ? t('touche.nouvelleLocalisation', { lieu: nomme }) : nomme }) : tete;
+  if (sansPrise === 'sauvegarde') return t('touche.sauvegarde', { tete: localisee });
   const damage = chiffres.degats * (touche.siege ?? 1);
   const degats = touche.siege ? t('touche.degatsDoubles', { degats: chiffres.degats, total: damage }) : damage;
   const phrase = sansPrise || transferee ? localisee : t('touche.chiffree', { tete: localisee, degats, absorbes: damage - chiffres.blessures, mitigation: libelleDeMitigation(touche), blessures: chiffres.blessures });
@@ -995,7 +996,11 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'interetMultiplie': return t('entreprise.interetMultiplie', { entreprise: libelle(), facteur: detail.facteur, creancier: detail.creancier });
     case 'niveauPerdu': return t(detail.suspendu ? 'entreprise.niveauSuspendu' : 'entreprise.niveauPerdu', { entreprise: libelle() });
     case 'detteReduite': return t(detail.reste > 0 ? 'entreprise.detteReduite' : 'entreprise.detteEffacee', { entreprise: libelle(), montant: formatMoney(fromBrass(detail.montant)), reste: formatMoney(fromBrass(detail.reste)) });
-    case 'entrepriseRachetee': return t('entreprise.rachetee', { entreprise: libelle(), montant: formatMoney(fromBrass(detail.montant)) });
+    case 'entrepriseRachetee': return t(detail.nom === undefined ? 'entreprise.rachetee' : 'etablissement.rachete', { entreprise: libelle(), nom: detail.nom ?? '', montant: formatMoney(fromBrass(detail.montant)) });
+    case 'marquePosee': return t(detail.compte === undefined ? 'marque.posee' : 'marque.comptee', { sorte: libelle(), marque: detail.marque, compte: detail.compte ?? '' });
+    case 'marqueLevee': return t('marque.levee', { sorte: libelle(), marque: detail.marque });
+    case 'adhesion': return t(`adhesion.${detail.fait}`, { nom: detail.nom, sorte: libelle(), lieu: detail.lieu });
+    case 'quota': return t(detail.paye ? 'adhesion.quotaPaye' : 'adhesion.quotaDu', { nom: detail.nom, sorte: libelle(), montant: formatMoney(fromBrass(detail.montant)) });
     case 'creancierChange': return t('entreprise.creancierChange', { entreprise: libelle(), ancien: detail.ancien, creancier: detail.creancier });
     case 'statutDeSource': return t(detail.source === undefined ? 'entreprise.statutDesSources' : 'entreprise.statutDeSource', { entreprise: libelle(), source: detail.source ?? '', standing: avecSigne(detail.standing) });
     case 'sourceInventee': return t('entreprise.sourceInventee', { entreprise: libelle(), source: detail.source });

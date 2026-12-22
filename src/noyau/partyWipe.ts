@@ -6,7 +6,7 @@
  * ne constatait la non-viabilité du groupe : un groupe entier mort de faim en mer laissait le voyage
  * continuer. `checkPartyWiped` est le pendant hors-combat, appelé aux carrefours de mort hors combat
  * (`avancerLeTemps` après l'entretien, la clôture de toute séquence hors combat — modale ou pilote
- * immédiat, `piloteInterrompu` —, la damnation) — il présente le
+ * immédiat, `piloteInterrompu` —, la damnation, la clôture du tour de campagne sans engagé vivant) — il présente le
  * MÊME écran de défaite (drapeau `partyWiped`, lu par `CampaignView`) et purge les flux SUSPENDUS.
  *
  * Prédicat IDENTIQUE à la victoire de combat : « aucun héros hors d'action » (`isOutOfAction` couvre
@@ -14,7 +14,7 @@
  * mort ou inconscient de faim.
  */
 import { isOutOfAction } from '../engine/conditions';
-import type { Combatant } from '../engine/types';
+import { employeurDuGroupe, herosDeLaReserve } from './compagnies';
 import type { Get, Set } from './flowTypes';
 import { rencontreEngagee } from './monde/combatants';
 import { emporterLesDamnes } from './partyFlow';
@@ -28,7 +28,7 @@ export function checkPartyWiped(get: Get, set: Set): boolean {
   // En combat, `checkBattleOver` gère la défaite ; pendant une série d'attaques subies, sa fermeture (`fermerLaSerieSubie`).
   if (rencontreEngagee(get())) return false;
   if (get().partyWiped) return true;
-  if (!groupeNonViable(get().party)) { // au moins un héros ENCORE EN ACTION (même prédicat que la fin de bataille)
+  if (!groupeNonViable(get)) { // au moins un héros ENCORE EN ACTION (même prédicat que la fin de bataille)
     laisserPartirLesDamnes(get, set);
     return false;
   }
@@ -55,12 +55,15 @@ export function checkPartyWiped(get: Get, set: Set): boolean {
 /** Hors rencontre, au slot libre, les damnés d'un groupe viable le quittent (`emporterLesDamnes`). Joué au constat du groupe
  *  (`checkPartyWiped`) et au teardown du combat (`resumeSuspendedCascade`), son écran d'issue fermé. LDB 19 l.89 */
 export function laisserPartirLesDamnes(get: Get, set: Set): void {
-  if (!rencontreEngagee(get()) && !get().pendingCascade && !groupeNonViable(get().party)) emporterLesDamnes(get, set);
+  if (!rencontreEngagee(get()) && !get().pendingCascade && !groupeNonViable(get)) emporterLesDamnes(get, set);
 }
 
-/** Prédicat de non-viabilité, SANS constat : « aucun héros encore en action » ; un damné n'est plus du groupe. */
-function groupeNonViable(party: readonly Combatant[]): boolean {
-  return party.length > 0 && !party.some((h) => !h.damned && !isOutOfAction(h));
+/** Prédicat de non-viabilité, SANS constat : aucun héros engagé encore en action, un damné n'étant plus du groupe, et aucune compagnie n'emploie un vivant
+ *  des siens (`employeurDuGroupe`). MyEdO/game#7024 */
+function groupeNonViable(get: Get): boolean {
+  const s = get();
+  const siens = s.party.length > 0 || s.compagnies.some((c) => herosDeLaReserve(c).some((h) => h.gages?.detacheDe === s.compagnieDuGroupe));
+  return siens && s.party.every((h) => h.damned || isOutOfAction(h)) && !employeurDuGroupe(s);
 }
 
 /**
@@ -76,6 +79,6 @@ function groupeNonViable(party: readonly Combatant[]): boolean {
 export function piloteInterrompu(get: Get, set: Set, slotALEntree: PendingCascade | null): boolean {
   const slot = get().pendingCascade;
   if (slot && slot !== slotALEntree) return true;
-  if (slot) return groupeNonViable(get().party);
+  if (slot) return groupeNonViable(get);
   return checkPartyWiped(get, set);
 }

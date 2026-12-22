@@ -27,8 +27,11 @@ const mkEnemy = (id: string): Combatant =>
     weapons: [], armour: {}, advantage: elanFixe(0), traits: [], bodyShape: 'humanoide',
   })) as unknown as Combatant;
 
+/** Le combat où tombent ces Critiques : `pushReveal` n'en lit que la présence. */
+const COMBAT = { combatants: [], order: [], turn: 0, round: 1, log: [], over: null } as never;
+
 describe('routage des révélations (spec coop §4bis)', () => {
-  beforeEach(() => { seedBattleRng(7); });
+  beforeEach(() => { seedBattleRng(7); banc.setState({ battle: COMBAT }); });
 
   it('Critique ennemi↔ennemi → AUCUNE modale (journal seul)', () => {
     const log: EntreeDuJournal[] = [];

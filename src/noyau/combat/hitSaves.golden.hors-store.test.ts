@@ -94,7 +94,7 @@ describe('GOLDEN — sauvegardes post-touche (applyAttackResult)', () => {
         ],
         "lues": [
           "Démon — Sauvegarde : dé 8, soit 8 ≥ Démoniaque (8+).",
-          "Hardi touche le Démon, mais la sauvegarde ignore le coup.",
+          "Hardi touche le Démon (Corps), mais la sauvegarde ignore le coup.",
         ],
         "rngProbe": 33,
         "suspended": true,
@@ -127,7 +127,7 @@ describe('GOLDEN — sauvegardes post-touche (applyAttackResult)', () => {
           "tir:coup",
         ],
         "lues": [
-          "Hardi touche le Démon, mais la sauvegarde ignore le coup.",
+          "Hardi touche le Démon (Corps), mais la sauvegarde ignore le coup.",
         ],
         "rngProbe": 1,
         "suspended": true,

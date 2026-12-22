@@ -9,7 +9,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { nomDuMembre, nomEnVue } from './visionDuGroupe';
-import { effectifDeLaCompagnie, membreParId } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, membreParId } from './compagnies';
 import { fateSaveOptions } from '../engine/fortune';
 import { refusDuPatient } from './acteDeSoin';
 import { porteursDuGroupe } from './monde/combatants';
@@ -46,7 +46,7 @@ import { bourseOf } from '../engine/bourse';
 import { entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
 import { interludeCatalog } from './interludeFlow';
 import {
-  activiteDuVerbe, brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, divinitesABatir, etablissementsBenis, laisseLaBenedictionALEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon,
+  activiteDuVerbe, brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, divinitesABatir, etablissementsAViser, viseUnEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon, type EtablissementVise,
   type CompositionDActivite,
 } from './verdictsDInterlude';
 import {
@@ -73,12 +73,13 @@ import { actFirstIds } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { LootGear } from './pendings';
-import type { PlaceService } from './worldMap';
+import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { litLaBenediction } from '../engine/croissances';
 import { creaturesDeLaRecolte, refusDeDepecer } from './combatEffects';
 import { FORMULES_DES_MARCHES, devisDeLAchat, type FenetreDuMarche } from './cargaison';
 import { bulkCarriers } from './carriers';
 import { carrierFreeEnc, findCargoById } from '../engine/cargo';
+import { gestesAupresDesCompagnies, type GesteAupresDUneCompagnie } from './compagnieRejointe';
 import { entreesDuLieu, refusDEntrerAuPoint, refusDeJouerLaCompagnie } from './lieuFlow';
 import { valeurDeLaReserve } from '../engine/talentEffects';
 import { gestesOfferts } from './creation/vueDeLaCreation';
@@ -309,11 +310,12 @@ const BENEDICTION: CibleDeLaComposition<string> = {
   liste: (_h, _activite, _s, c, cat) => (c.batiment !== undefined && litLaBenediction(c.batiment, cat) ? benedictionsABatir(cat, c.dieu) : []),
   valeur: (id) => id, libelle: (id, cat) => garanti(entreeDe('spells', id, cat), id, 'Bénédiction').label,
 };
-/** Les établissements dont l'Activité vise la Bénédiction (`etablissementsBenis`). Lustria 88 l.27 */
-const ETABLISSEMENT: CibleDeLaComposition<PlaceService> = {
-  lue: laisseLaBenedictionALEtablissement,
-  liste: (_h, _activite, s, _c, cat) => etablissementsBenis({ ...s, catalogue: cat }),
-  valeur: (sv) => sv.id, libelle: (sv, cat) => sv.label ?? garanti(entreeDe('lieuxServices', sv.kind.id, cat), sv.kind.id, 'établissement').label,
+/** Les établissements que l'Activité peut viser (`etablissementsAViser`). Lustria 88 l.27 ; DSLF 061 l.11 */
+const ETABLISSEMENT: CibleDeLaComposition<EtablissementVise> = {
+  lue: viseUnEtablissement,
+  liste: (h, activite, s, _c, cat) => etablissementsAViser({ ...s, catalogue: cat }, h.id, activite),
+  valeur: ({ ref }) => cleDuNoeud(ref),
+  libelle: ({ service }, cat) => service.label ?? garanti(entreeDe('lieuxServices', service.kind.id, cat), service.kind.id, 'établissement').label,
 };
 /** Les bateaux que construit l'Activité (`navireAConstruire`). Lustria 88 l.33 */
 const VEHICULE: CibleDeLaComposition<string> = {
@@ -382,6 +384,9 @@ const qualitesDeLOuvrage = (axe: 'ajouterLaQualite' | 'retirerLaQualite', retenu
     const { atouts, defauts } = qualitesDArtisanat(cat);
     return lu ? [...atouts, ...defauts].filter((q) => retenue(lu.c, q)).map((id) => qualite(id, cat)) : [];
   });
+/** Les compagnies du lieu où le groupe joue `axe`, partir avec elle ou la quitter (`gestesAupresDesCompagnies`). MyEdO/game#7024 */
+const aupresDUneCompagnie = (axe: GesteAupresDUneCompagnie['axe']) => reglage('ecranDuLieu', axe, (s) =>
+  gestesAupresDesCompagnies(s).flatMap((g) => (g.axe === axe ? [ouverte(g.compagnie, compagnieParId(s, g.compagnie)?.label ?? g.compagnie, g.refus)] : [])));
 const visee = (c: CompositionDActivite, q: string): boolean => c.atouts.includes(q) || c.defauts.includes(q);
 /** Les choix du marché de cargaison `fenetre` ouvert : chaque offre, et sur l'achat en composition (`cargaison.ts`) chaque
  *  porteur du groupe fermé par la raison du marché, l'Enc borné par le devis, la conclusion fermée par sa raison ; chaque
@@ -682,6 +687,8 @@ export const OUVERTS_DU_CHOIX = {
   ecranDuLieu: {
     entrer: reglage('ecranDuLieu', 'entrer', (s) => entreesDuLieu(s).map((p) => ouverte(p.id, p.label, refusDEntrerAuPoint(s, p)))),
     jouer: reglage('ecranDuLieu', 'jouer', (s) => s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe).map((c) => ouverte(c.id, c.label, refusDeJouerLaCompagnie(s, c.id)))),
+    rejoindre: aupresDUneCompagnie('rejoindre'),
+    quitter: aupresDUneCompagnie('quitter'),
   },
   // Les gestes offerts du brouillon en cours, chacun fermé par sa raison (#6048).
   creation: {

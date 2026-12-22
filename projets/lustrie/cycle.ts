@@ -1,17 +1,44 @@
 /** La campagne du comptoir (MyEdO/game#6497, #6504, #6506, #6509). Les choix du trajet,
  * du marché et de la fouille restent ceux de la partie. Aucune progression parallèle à la sauvegarde. */
+import { libelleDuMode } from '../../src/hote/ecran';
 import type { Jeu, Ligne } from '../../src/hote/elements';
 import { jouerLeJeu, jouerLeResultat, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
-  COND, devisDeTrajet, encumbrancePenalties, flowFromEffects, gesteDuRepos, hasCondition, refusDeSoins,
-  domainesEnVue, echoppesDuLieu, fenetreDuJeu, formatMoney, interludeEnVue, isOutOfAction, lieuDuGroupe, marchandEnVue, nomEnVue, poursuitesEnVue, refusDeLaBoutique, refusDuMarche, refusDuPort, humanizeRefus,
-  trajetsDepuis, vehiculeAuPas, type ResultatDeLAppel,
+  COND,
+  devisDeTrajet,
+  encumbrancePenalties,
+  flowFromEffects,
+  gesteDuRepos,
+  hasCondition,
+  refusDeSoins,
+  domainesEnVue,
+  echoppesDuLieu,
+  fenetreDuJeu,
+  formatMoney,
+  interludeEnVue,
+  isOutOfAction,
+  lieuDuGroupe,
+  marchandEnVue,
+  nomEnVue,
+  poursuitesEnVue,
+  refusDeLaBoutique,
+  refusDuMarche,
+  refusDuPort,
+  trajetsDepuis,
+  vehiculeAuPas,
+  vivresAssuresParmi,
+  type ResultatDeLAppel,
+  humanizeRefus,
 } from '../../src/noyau';
 import { COLONIE, RELAIS_DU_COMPTOIR, SALLE_DU_COMPTOIR } from './cote';
 import { recrues } from './colons';
 import { ouvrirLInterlude, RUINE } from './partie';
 import { DEFI_DU_MAITRE, pillage } from './pillage';
+
+/** Ce qui nourrit la compagnie en route, tant que rien ne l'assure. Lustria 88 l.62-68 */
+const conseilDeVivres = (s: Etat): string => (vivresAssuresParmi(s.party) ? ''
+  : ' Avant une expédition, l’activité « Rationnement » nourrit toute la compagnie en route. Sinon, achetez des rations au Relais.');
 
 const enConvalescence = (s: Etat) => s.party.every((h) => isOutOfAction(h, s.catalogue));
 
@@ -94,12 +121,11 @@ function commandes(o: PartieDeLHote, s: Etat, comptoir?: ReturnType<typeof domai
   if (ici.port) offres.push(appel(NOM_DE_VERBE.ouvrirLePort, 'Marché du port', humanizeRefus(refusDuPort(s))));
   if (ici.services?.length) offres.push(appel(NOM_DE_VERBE.ouvrirLeLieu, 'Services du lieu'));
   for (const trajet of trajetsDepuis(s, s.worldMap, ici)) {
-    for (const { geste, mode, jours, refus } of trajet.modes) {
-      const duree = jours === null ? '' : ' · ' + jours + (jours > 1 ? ' jours' : ' jour');
+    for (const m of trajet.modes) {
       offres.push({
-        id: 'depart/' + trajet.route + '/' + mode.id, destination: trajet.destination,
-        titre: trajet.vers + ' · ' + mode.nom + duree,
-        refus: humanizeRefus(refus, s.catalogue), jouer: () => ({ type: geste.verbe, args: geste.args }),
+        id: 'depart/' + trajet.route + '/' + m.mode.id, destination: trajet.destination,
+        titre: trajet.vers + ' · ' + libelleDuMode(m),
+        refus: humanizeRefus(m.refus, s.catalogue), jouer: () => ({ type: m.geste.verbe, args: m.geste.args }),
       });
     }
   }
@@ -143,7 +169,7 @@ function queteDeSemaine(s: Etat): [string, string] {
     v.geste.args[2] === 'batir-au-comptoir' && !v.refus);
   const conseil = retour || bati || !construire ? 'Utilisez Construction pour agrandir la colonie ou Déforestation pour refaire le stock de bois.'
     : 'Bâtissez un relais avec « Bâtir un établissement » pour recruter et acheter des rations.';
-  return ['Développer la colonie', 'Choisissez une activité pour ' + prochain.nom + '. ' + conseil + perte];
+  return ['Développer la colonie', 'Choisissez une activité pour ' + prochain.nom + '. ' + conseil + conseilDeVivres(s) + perte];
 }
 
 /** Lustria 86 l.64, 87 l.15. Les paliers appliqués viennent de la croissance du lieu, y compris le mécénat.
@@ -214,7 +240,7 @@ export function cycle(o: PartieDeLHote): Cycle {
   }
   if (etablie) return etape('Poursuivre les expéditions', 'Taille 2 et Richesse 2 atteintes. Ouvrez la carte pour poursuivre les expéditions avec cette compagnie.');
   const site = s.worldMap?.places.find((p) => p.site && actions.some((a) => a.destination === p.id && !a.refus));
-  if (site && !Object.keys(s.sitesVisites).length) return etape('Partir en expédition', 'Ouvrez la carte et choisissez un site, par exemple ' + site.label + '. Sélectionnez un trajet pour partir.');
+  if (site && !Object.keys(s.sitesVisites).length) return etape('Partir en expédition', 'Ouvrez la carte et choisissez un site, par exemple ' + site.label + '. Sélectionnez un trajet pour partir.' + conseilDeVivres(s));
   const taille = (comptoir?.taille ?? 0) < 2 ? ' Il faut cinq structures au total pour atteindre Taille 2.' : '';
   const richesse = (comptoir?.richesse ?? 0) < 2
     ? ' Pour atteindre Richesse 2, comptez trois ports, monuments ou lieux de divertissement au total, ou deux avec un mécène.' : '';

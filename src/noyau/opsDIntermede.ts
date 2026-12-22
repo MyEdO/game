@@ -7,12 +7,12 @@ import type { Jeu } from './etat';
 import { estOpDePeriodeDeLEntreprise, gelerOpsCtx, type GameOp, type OpDIntermede, type OpsCtx } from '../engine/ops';
 import type { ActivityDef } from '../engine/activities';
 import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
-import { activitesNettes, coutDeLActivite, offreDe } from './verdictsDInterlude';
+import { activitesNettes, coutDeLActivite, modificateursDeLActivite, offreDe } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { entreeDeFait, faitDArgent, nomDeSource, sourceDuLot } from '../engine/faits';
 import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { rangeesNommees } from '../data/effectTables';
-import { objetLePlusPrecieux, retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { objetLePlusPrecieux, prisesEntieres, retirerLesUnites } from '../engine/items';
 import { actorStatus } from '../engine/social';
 import { fromBrass, toBrass, toMoney } from '../engine/money';
 import { campOf } from '../engine/relations';
@@ -30,6 +30,7 @@ import {
 } from './entreprises';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { IdDeRegion } from '../lib/idDeLieu';
+import { leverLesMarques } from './marques';
 import { t } from '../i18n';
 
 /** Les ops d'intermède qui MODULENT la période (toutes, sauf celles jouées sur-le-champ : la planque pillée, les
@@ -172,7 +173,7 @@ function poserLeModificateurDuMarche(get: Get, set: Set, o: OpDuMarcheDIntermede
   const region = o.aLaRegionDuTirage ? regionOuSeTientLeGroupe(s)?.id : undefined;
   if (o.aLaRegionDuTirage && region === undefined) {
     const entree = entreeDeDonnee({ category: 'effectTableRows', id: source }, { nature: 'recolteSansRegion' });
-    pushReveal(set, { kind: 'effet', title: t('if.drawTitle'), lines: [entree] }, { purpose: 'interlude' });
+    pushReveal(get, set, { kind: 'effet', title: t('if.drawTitle'), lines: [entree] }, { purpose: 'interlude' });
     return [entree];
   }
   const { prixDesAlimentsPct, disponibiliteNonExotique } = o;
@@ -226,7 +227,7 @@ function pillerLesPlanques(get: Get, set: Set, heroIds: readonly string[], objet
     if (h && objet) {
       const vole = structuredClone(h);
       const faits: EntreeDuJournal[] = [];
-      retirerLesUnites(vole, { [objet.uid]: unitesDeLObjet(objet) }, faits, source, catalogue);
+      retirerLesUnites(vole, prisesEntieres(vole, [objet]), faits, source, catalogue);
       set(ecrireLesPorteurs(get(), { [id]: () => structuredClone(vole.items ?? []) }, catalogue));
       lignes.push(...faits);
     }
@@ -274,7 +275,8 @@ function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly st
 
 /** Dépense ce que coûte au héros `heroId` l'Activité `cout` (`coutDeLActivite`), prise par la Source `sourceId` de son
  *  Entreprise s'il y a lieu, ou `cout` Activités, `patch` fusionné dans la même écriture : POINT UNIQUE d'écriture du
- *  budget de downtime et des Activités prises (`activitesPrises`). L'Activité que la période lui offre consomme l'offre (`offreDe`) au lieu du budget. Un budget
+ *  budget de downtime et des Activités prises (`activitesPrises`). L'Activité que la période lui offre consomme l'offre (`offreDe`) au lieu du budget ; elle
+ *  use les modificateurs `uneFois` qui la touchent, et lève les marques qu'elle lève (`leverLesMarques`). Un budget
  *  insuffisant est refusé en amont par le verdict du geste (`refusDActivite`) ; arrivé ici, il crie. LDB 23 l.5 ;
  *  ADE II 8 l.65 ; CRB 047 l.45, l.49, l.57 ; ADE3 09 l.119 */
 export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: number | Pick<ActivityDef, 'id' | 'endeavours' | 'consultationLibre'> = 1, patch: Partial<InterludeHeroState> = {}, sourceId?: IdDeSource): void {
@@ -284,11 +286,13 @@ export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: n
   const disponible = activitesNettes({ interlude: itl }, heroId);
   if (!itl || !st || disponible < n) throw new Error(`budget d'Activités insuffisant pour ${heroId} : ${disponible} < ${n}`);
   const offre = typeof cout === 'number' ? -1 : offreDe(get(), heroId, cout.id, sourceId);
-  const modificateurs = offre >= 0 ? (st.modificateurs ?? []).filter((_, i) => i !== offre) : st.modificateurs;
+  const uses = typeof cout === 'number' ? [] : modificateursDeLActivite(get(), heroId, cout.id).filter((m) => m.uneFois);
+  const modificateurs = st.modificateurs?.filter((m, i) => i !== offre && !uses.some((x) => x === m));
   set({ interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: {
     ...st, ...patch, left: st.left - n, ...(modificateurs ? { modificateurs } : {}),
     ...(typeof cout === 'number' ? {} : { activitesPrises: [...(st.activitesPrises ?? []), cout.id] }),
   } } } });
+  if (typeof cout !== 'number') leverLesMarques(get, set, heroId, cout.id);
 }
 
 /** L'op `o` n'agit-elle que pendant la prochaine aventure (`pourLaProchaineAventure` `pendant`) ? LDB 22 l.48 */

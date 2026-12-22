@@ -192,7 +192,7 @@ const LIVRE = {
   }, {
     id: MECENE, type: 'tables', kind: 'tiree', label: 'Mécène de fixture', source, die: { n: 1, sides: 10 },
     entries: [
-      { id: 'mecene-perdu-de-fixture', min: 1, max: 2, label: 'Perdu', ops: [{ op: 'suiteLevee' }] },
+      { id: 'mecene-perdu-de-fixture', min: 1, max: 2, label: 'Perdu', ops: [{ op: 'suiteLevee', rangee: 'mecene-suite-de-fixture' }] },
       { id: 'mecene-attentif-de-fixture', min: 3, max: 7, label: 'Attentif', ops: [] },
       { id: 'mecene-genereux-de-fixture', min: 8, max: 10, label: 'Généreux', ops: [{ op: 'revenusDIntermede', pct: 100, parLEntreprise: true, investisseurs: true, pourLaProchaineAventure: 'jusquALaFin' }, { op: 'faveurAcquise', level: 'mineure', sens: 'due' }] },
     ],

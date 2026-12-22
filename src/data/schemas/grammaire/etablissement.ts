@@ -14,10 +14,12 @@ import {
   sourceNeuveSchema,
 } from './mecanique';
 import { conditionCondCtxSchema } from './campagne';
-import { maisonSchema, qualiteDeReposSchema, sourceRefSchema, statutSchema } from './valeurs';
+import { enumNomme, maisonSchema, qualiteDeReposSchema, sourceRefSchema, statutSchema } from './valeurs';
 import { listeCle } from './collection-cle';
 import { refuserSansProvenance } from './document';
 import { structureDuDomaine } from './interne/domaine';
+import { affinerAvecCatalogues, ref, refs } from './ref';
+import { collectionDuCatalogue } from '../catalogue/catalogue';
 
 /** L'admission des nœuds des niveaux : `lieux-services.json` seul les compose. */
 const ADMISSION = { raison: 'les niveaux d’une sorte d’établissement : seul le catalogue des sortes (`lieux-services.json`) les déclare', ticket: 5479 };
@@ -64,13 +66,15 @@ const creditDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }), { minimum: { label: 'apport minimal' }, interet: { label: 'intérêt' } }), ADMISSION);
 
 /** Un niveau d'une sorte d'établissement : son coût, payé par l'offre qui développe, le prérequis qui l'ouvre, ce qu'il
- *  fixe sur l'établissement (`placeServices`), son crédit et sa provenance, `source` ou `maison`. Un crédit exige un coût
- *  littéral qu'il ne dépasse pas. `docs/plans/2026-12-01-lieu-unique.md` § 3.3 ; ADE3 06 l.24 */
+ *  fixe sur l'établissement (`placeServices`), son crédit, la valeur des biens que son receleur écoule par mois pour chacun
+ *  des siens (`src/noyau/adhesions.ts`), et sa provenance, `source` ou `maison`. Un crédit exige un coût littéral qu'il ne
+ *  dépasse pas. `docs/plans/2026-12-01-lieu-unique.md` § 3.3 ; ADE3 06 l.24 ; DSLF 066 l.31-35 */
 const niveauDEtablissementSchema = structureDuDomaine(nommerChamps(z.strictObject({
   cout: prixSchema,
   prerequis: conditionCondCtxSchema.optional(),
   apporte: apportDuNiveauSchema.optional(),
   credit: creditDuNiveauSchema.optional(),
+  recel: z.number().int().min(1).optional(),
   source: sourceRefSchema.optional(),
   maison: maisonSchema.optional(),
 }).superRefine((niveau, ctx) => {
@@ -79,7 +83,7 @@ const niveauDEtablissementSchema = structureDuDomaine(nommerChamps(z.strictObjec
   if (niveau.credit && (typeof cout !== 'number' || niveau.credit.minimum > cout)) {
     ctx.addIssue({ code: 'custom', path: ['credit', 'minimum'], message: 'crédit : l’apport minimal exige un coût littéral qu’il ne dépasse pas' });
   }
-}), { cout: { label: 'coût' }, prerequis: { label: 'prérequis' }, apporte: { label: 'apporte' }, credit: { label: 'crédit' }, source: { label: 'source' }, maison: { label: 'maison', texte: { regime: 'technique' } } }), ADMISSION);
+}), { cout: { label: 'coût' }, prerequis: { label: 'prérequis' }, apporte: { label: 'apporte' }, credit: { label: 'crédit' }, recel: { label: 'recel par mois (sous de cuivre)' }, source: { label: 'source' }, maison: { label: 'maison', texte: { regime: 'technique' } } }), ADMISSION);
 export type NiveauDEtablissement = z.output<typeof niveauDEtablissementSchema>;
 
 /** Les niveaux d'une sorte d'établissement, du premier au dernier : une Source neuve ne reprend pas l'`id` d'un niveau
@@ -96,6 +100,39 @@ export const niveauxDEtablissementSchema = z.array(niveauDEtablissementSchema).m
     for (const source of niveau.apporte?.sources ?? []) ouvertes.add(source.id);
   });
 });
+
+/** Une marque d'une sorte d'établissement : l'état durable qu'un Événement pose sur un établissement (op `marquer`).
+ *  `duree` : les clôtures d'interlude, ou les aventures, qu'elle dure, sans elle jusqu'à sa levée ; `desLInterludeSuivant` :
+ *  elle n'agit et ne s'use qu'à partir de lui ; `niveau` : l'écart au niveau de l'établissement, pour les seules Activités
+ *  `pour` quand elle les nomme, jamais sous 1 ; `interdit` : les Activités que son héros ne peut prendre dans sa ville,
+ *  `leveePar` : celles qui la lèvent ; `suite` : la rangée de table jouée à chaque interlude, à la place du tirage
+ *  (`evenementDInterlude`), tant qu'elle dure. DSLF 060 */
+const marqueSchema = structureDuDomaine(nommerChamps(affinerAvecCatalogues(z.strictObject({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  duree: structureDuDomaine(nommerChamps(z.strictObject({ borne: enumNomme({ cloture: 'clôtures d’interlude', aventure: 'aventures' }), n: z.number().int().min(1) }), { borne: { label: 'borne' }, n: { label: 'nombre' } }), ADMISSION).optional(),
+  desLInterludeSuivant: z.literal(true).optional(),
+  niveau: structureDuDomaine(nommerChamps(z.strictObject({ ecart: z.number().int().refine((n) => n !== 0, { message: 'un écart nul ne change rien.' }), pour: refs('activity', { min: 1 }).optional() }), { ecart: { label: 'écart' }, pour: { label: 'pour les Activités', texte: { regime: 'technique' } } }), ADMISSION).optional(),
+  interdit: refs('activity', { min: 1 }).optional(),
+  leveePar: refs('activity', { min: 1 }).optional(),
+  suite: z.string().min(1).optional(),
+}), (lire) => {
+  const cat = lire.catalogueLu('table');
+  return ({ suite }, ctx) => {
+    if (suite !== undefined && !collectionDuCatalogue('effectTables', cat()).some((table) => table.entries.some((r) => r.id === suite)))
+      ctx.addIssue({ code: 'custom', path: ['suite'], message: `« ${suite} » n’est la rangée d’aucune table.` });
+  };
+}), {
+  id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, duree: { label: 'durée' }, desLInterludeSuivant: { label: 'dès l’interlude suivant' }, niveau: { label: 'écart de niveau' },
+  interdit: { label: 'Activités interdites', texte: { regime: 'technique' } }, leveePar: { label: 'levée par les Activités', texte: { regime: 'technique' } }, suite: { label: 'rangée rejouée', texte: { regime: 'technique' } },
+}), ADMISSION);
+export type MarqueDeSorte = z.output<typeof marqueSchema>;
+
+/** La table que le héros d'un établissement tire à chaque interlude pour lui. DSLF 060 l.5 */
+export const evenementDInterludeSchema = structureDuDomaine(nommerChamps(z.strictObject({ table: ref('table', undefined, 'tiree') }), { table: { label: 'table', texte: { regime: 'technique' } } }), ADMISSION);
+
+/** Les marques d'une sorte d'établissement, une par `id`. DSLF 060 */
+export const marquesSchema = listeCle(marqueSchema, 'id', { min: { taille: 1, message: 'une sorte qui déclare des marques en déclare au moins une.' } });
 
 /** Le siège d'une sorte d'établissement : qui le tient dirige le lieu (Condition `dirigeant`) tant que `tenueSi` y est
  *  vraie. Lustria 86 l.98, l.100 ; Lustria 87 l.139 */

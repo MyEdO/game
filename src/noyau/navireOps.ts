@@ -26,7 +26,7 @@ import {
 import { entreeDeFait, faitDeChargement, faitDeJauge, faitDePossession, nomDeSource, sourceDuLot, type FaitDEffet, type OpAppliquee } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { faitsDeCargaison, nomDuNavire } from './carriers';
-import { retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { membreParId } from './compagnies';
 import { reecrireLesOps, tiragesDuFlow, type EffectOp } from '../engine/flowCore';
@@ -45,7 +45,7 @@ import {
   type ModificateurDuNavire,
 } from '../engine/seaVoyage';
 import { currentSeason } from '../engine/travelStages';
-import { embarquerDesVivres, isRation, LITRES_PAR_TONNEAU, rationsDuVivre, retirerDuVivre, type LotDeVivres } from '../engine/provisions';
+import { embarquerDesVivres, LITRES_PAR_TONNEAU, rationsDuVivre, retirerDuVivre, type LotDeVivres } from '../engine/provisions';
 import { idDe, type Id } from '../data/schemas/grammaire/ref';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -434,7 +434,7 @@ export function appliquerAuNavire(get: Get, set: Set, e: EffectOp, base: OpsCtx)
   while (file.length) {
     const o = file.shift()!;
     if (estTableDuNavire(o)) { file.unshift(...[...tirerLaTable(o, ctx, ctx.rng)].flatMap((r) => r.ops)); continue; }
-    if (o.op === 'delayed') { scheduleDelayedOps(get, set, coque, o, { now: get().gameTime, label: nomDeSource(ctx) }, { on: 'navire' }); continue; }
+    if (o.op === 'delayed') { scheduleDelayedOps(get, set, coque, o, { now: get().gameTime, label: nomDeSource(ctx), source: ctx.source }, { on: 'navire' }); continue; }
     if (!estOpDuNavire(o)) { pures.push(o); continue; }
     viderLesPures();
     lignes.push(...appliquerOpDuNavire(get, set, coque, o, ctx));

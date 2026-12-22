@@ -48,7 +48,7 @@ export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number)
   if (!get().battle && minutes >= TIME_COST.combatRound) releaseSeatsOfDowned(get, set);
   const deferred: DeferredUpkeepTest[] = [];
   const contagion: ContagionSpec[] = [];
-  const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c) }).map(({ entree }) => entree);
+  const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c) }).flatMap(({ entree, repas }) => repas ? [] : [entree]);
   const s = get();
   return { steps: [...nightBands(restFlow.deferredUpkeepSteps(s, deferred, 0, s.catalogue), get), ...bandesDeContagion(get, set, contagion)], log };
 }
@@ -92,12 +92,12 @@ function terminerLePasDHorloge(get: Get, set: Set, minutes: number): void {
   const { steps, log } = preparerLEntretienQuotidien(get, set, minutes);
   if (get().battle) {
     // #253
-    if (log.length) pushReveal(set, { kind: 'round', title: 'Entretien quotidien', lines: log });
+    if (log.length) pushReveal(get, set, { kind: 'round', title: 'Entretien quotidien', lines: log });
     if (steps.length) set({ deferredUpkeepQueue: [...get().deferredUpkeepQueue, ...steps] });
   } else {
     if (steps.length) openSequence(get, set, { title: 'Entretien quotidien', icon: 'temps/nuit', purpose: 'upkeep', steps: [...steps, ...etapesDuTrainDeVie(get)] });
     else {
-      if (log.length) pushReveal(set, { kind: 'round', title: 'Entretien quotidien', lines: log }, { purpose: 'upkeep' });
+      if (log.length) pushReveal(get, set, { kind: 'round', title: 'Entretien quotidien', lines: log }, { purpose: 'upkeep' });
       offrirLeTrainDeVie(get, set);
     }
   }

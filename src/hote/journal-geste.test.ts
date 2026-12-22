@@ -31,7 +31,7 @@ const GESTES: readonly GesteJoue[] = [
   { verbe: 'virerDeBord', cap: 'NE' }, { verbe: 'avancer', cases: 2, cap: 'S' },
   { verbe: 'accepterLOffre', offre: fixtureText('Offre') }, { verbe: 'accepterLOffre', offre: fixtureText('Offre'), lieu: fixtureText('Échoppe') },
   ...(['sAsseoir', 'seLever', 'fouiller', 'monterLaTente', 'continuerAPied', 'refuserLeTribut', 'abandonnerLaManche'] as const).map((verbe) => ({ verbe })),
-  { verbe: 'troquer', objet: O, contre: [P] }, { verbe: 'ranger', objet: O }, { verbe: 'ranger', objet: O, dans: P },
+  { verbe: 'troquer', objet: O, contre: [P] }, { verbe: 'ranger', objet: O }, { verbe: 'ranger', objet: O, dans: P }, { verbe: 'verser', objet: O, dans: P },
   { verbe: 'sortir', objet: O }, { verbe: 'transmettre', objet: O, a: F },
   { verbe: 'presenterLeBillet', mode: 'mer' },
   { verbe: 'accorderLaRelache', accordee: true }, { verbe: 'accorderLaRelache', accordee: false },

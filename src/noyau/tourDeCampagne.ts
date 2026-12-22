@@ -55,6 +55,7 @@ import {
   avecLaReserve,
   compagnieParId,
   compagniesQuiTiennent,
+  detachesDeLaCompagnie,
   estUnePlaceDeLaCompagnie,
   tenantDeLaCompagnie,
   compagnieTenante,
@@ -68,7 +69,8 @@ import {
   type EtatDesCompagnies,
   membresARefaire,
 } from './compagnies';
-import { detachesDeLaCompagnie, estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, siegesDeLaRencontre, tenuParUnHumain, worldSeat } from './sieges';
+import { checkPartyWiped } from './partyWipe';
+import { estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, siegesDeLaRencontre, tenuParUnHumain, worldSeat } from './sieges';
 import {
   arcsDesRoutes,
   cadreDe,
@@ -97,7 +99,7 @@ import {
   travelArrivalCare,
   type DevisDeTrajet,
 } from './travelFlow';
-import { etatInitialDEtape, marcheursDe, trajetDEtape, type EtatDEtape } from './voyageursDuTrajet';
+import { etatInitialDEtape, marcheursDe, minuteDeMarche, trajetDEtape, type EtatDEtape } from './voyageursDuTrajet';
 import { applyTravelFatigue, travelModeLabels, type TravelMode } from '../engine/travel';
 import { toBrass, type Money } from '../engine/money';
 import { libelleDuTeste, monoStep, openSequence } from './rollSeam';
@@ -853,13 +855,6 @@ function brasDeFerDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): { lieu: IdDeLi
 const heuresMarchees = (tau: number, H: number): number =>
   Math.floor(tau / MINUTES_PER_DAY) * H + Math.min(tau % MINUTES_PER_DAY, 60 * H) / 60;
 
-/** La minute, comptée du départ, où les heures marchées (`heuresMarchees`) à `H` heures par jour atteignent `heures` :
- *  l'arrivée d'un départ et celle du vaincu qui rebrousse chemin. PUR. */
-function minuteDeMarche(heures: number, H: number): number {
-  const jours = Math.max(0, Math.ceil(heures / H - 1e-9) - 1);
-  return jours * MINUTES_PER_DAY + Math.round((heures - jours * H) * 60);
-}
-
 /** La part de sa route que le trajet `tr` a faite depuis `depuis` à la minute `t`. PUR. */
 const partFaite = (tr: TrajetDuTour, t: number): number =>
   1 - (heuresMarchees(tr.arrivee - tr.depart, tr.H) - heuresMarchees(t - tr.depart, tr.H)) / tr.heures;
@@ -1079,11 +1074,12 @@ function journaliserLOrdre(get: Get, id: IdDeCompagnie, ordre: OrdreDeCampagne):
 }
 
 /** La compagnie `id` fait sur-le-champ sa marche `marche` dans sa ville (`marcheSurLeChamp`), sans prendre le tour : elle
- *  quitte son travail et son logement, paie son passage, sort de son lieu, le groupe de sa scène et de la carte, et entre
+ *  vend ses prises (`vendreSesPrises`), quitte son travail et son logement, paie son passage, sort de son lieu, le groupe de sa scène et de la carte, et entre
  *  au lieu où mène `ordre` (`entrerAuLieu`), l'ordre qu'elle avait reçu retiré ; l'ordre se dit au journal avec le motif
- *  gardé de sa compagnie (`Compagnie.pilotage.motif`). MyEdO/game#7024 */
+ *  gardé de sa compagnie (`Compagnie.pilotage.motif`). MyEdO/game#7024, MyEdO/game#7402 */
 function traverserLaVille(get: Get, set: Set, id: IdDeCompagnie, ordre: Extract<OrdreDeCampagne, { verbe: 'deplacer' }>, marche: NonNullable<ReturnType<typeof marcheOrdonnee>>): void {
   const { cost } = marche.devis.passage ?? {};
+  vendreSesPrises(get, id);
   quitterLeTravail(get, set, id);
   if (cost) payerLePassage(get, set, id, cost);
   quitterLeLogement(get, set, id);
@@ -1134,12 +1130,14 @@ function payerLePassage(get: Get, set: Set, id: IdDeCompagnie, cout: Money): voi
   get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('tour.journal.passage') }));
 }
 
-/** La compagnie `id` vend à l'étal de son lieu qui en prend (`acheteurDesPrises`) les prises qu'il prend, sous un seul
- *  geste de l'IA (`jouerPourLIA`) et par les verbes du joueur : elle ouvre l'étal, y met chacune en vente, vend et ferme
- *  l'étal ; sans étal qui en prenne, rien. MyEdO/game#7016 ; MyEdO/game#7129 */
+/** La compagnie `id`, pilotée et en lice (`enLice`), dont le profil pèse `commercer` (`ordres.buts`), vend à l'étal de son
+ *  lieu qui en prend (`acheteurDesPrises`) les prises qu'il prend, quel que soit le motif de son ordre, sous un seul geste de l'IA (`jouerPourLIA`) et par les verbes du joueur : elle ouvre l'étal, y met chacune en vente, vend et ferme
+ *  l'étal ; sans étal qui en prenne, rien. MyEdO/game#7016 ; MyEdO/game#7129 ; MyEdO/game#7346 */
 function vendreSesPrises(get: Get, id: IdDeCompagnie): void {
-  const lieu = compagnieParId(get(), id)?.position?.lieu;
-  const vente = lieu === undefined ? undefined : acheteurDesPrises(get(), id, lieu);
+  const s = get();
+  const compagnie = compagnieParId(s, id);
+  if (!compagnie?.pilotage || !compagnie.position || !enLice(s, compagnie) || !((s.profilsDeCompagnie[compagnie.pilotage.profil]?.ordres?.buts.commercer ?? 0) > 0)) return;
+  const vente = acheteurDesPrises(s, id, compagnie.position.lieu);
   if (!vente) return;
   jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => {
     actions.ouvrirLaBoutique(vente.etal.id, id);
@@ -1162,8 +1160,7 @@ function prendreUneOffre(get: Get, id: IdDeCompagnie): void {
 }
 
 /** Étape 2 : chaque ordre révélé s'écrit au journal, avec le motif gardé de sa compagnie (`Compagnie.pilotage.motif`) ;
- *  chaque compagnie en lice (`enLice`) dont le profil pèse `commercer` (`ordres.buts`) vend ses prises à l'étal de son lieu
- *  (`vendreSesPrises`), avant tout départ et quel que soit son motif ; chaque compagnie qui tient ou travaille au lieu de
+ *  chaque compagnie vend ses prises à l'étal de son lieu (`vendreSesPrises`), avant tout départ ; chaque compagnie qui tient ou travaille au lieu de
  *  son motif `servir` y prend une offre (`prendreUneOffre`), au lieu de son motif `explorer` sans expédition en cours y
  *  part en expédition (`partirEnExpedition`, à l'origine de son ordre) et visite son site (`visiterOuAttendre`, au rang
  *  de son fait `expedition-partie`) ; à l'ordre `travailler`, elle se met au travail
@@ -1185,7 +1182,7 @@ function revelerEtPartir(get: Get, set: Set): void {
     const pilotage = compagnie?.pilotage;
     const motif = pilotage?.motif;
     const faitDeLOrdre = journaliserLOrdre(get, id, ordre);
-    if (pilotage && compagnie && enLice(s, compagnie) && (s.profilsDeCompagnie[pilotage.profil]?.ordres?.buts.commercer ?? 0) > 0) vendreSesPrises(get, id);
+    vendreSesPrises(get, id);
     if (ordre.verbe !== 'deplacer') {
       const auLieuDuMotif = motif?.cible.lieu === compagnieParId(s, id)?.position?.lieu;
       if (auLieuDuMotif && motif?.but === 'servir') prendreUneOffre(get, id);
@@ -1543,11 +1540,13 @@ function leverLesReponses(get: Get, set: Set): void {
   }
 }
 
-/** Étape 6, la clôture du tour : les compagnies libres datées (`daterLesCompagniesLibres`), celles que la mort a vidées,
+/** Étape 6, la clôture du tour : le groupe jugé anéanti s'il n'a plus un engagé vivant (`checkPartyWiped`, avant que ses
+ *  morts ne se dissolvent), les compagnies libres datées (`daterLesCompagniesLibres`), celles que la mort a vidées,
  *  les réponses rentrées et celles que le jeu oublie dissoutes (`dissoudreLesCompagnies`), puis les levées échues (`leverLesCompagnies`) et les
  *  réponses aux griefs (`leverLesReponses`), numéro suivant, début à `gameTime`, ordres vidés, graine de reprise du
  *  tirage. */
 function cloreLeTour(get: Get, set: Set): void {
+  if (get().party.every((h) => h.dead)) checkPartyWiped(get, set);
   daterLesCompagniesLibres(get, set);
   dissoudreLesCompagnies(get, set);
   leverLesCompagnies(get, set);

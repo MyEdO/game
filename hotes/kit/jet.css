@@ -79,6 +79,11 @@
 #jet [data-place="fenetre/reglage-mot"]>.nom-propre{text-align:center;white-space:nowrap}
 #jet .place>.plaque.carte.courte{width:100%;max-width:none;min-width:0}
 #jet .place>.glose .etiquette{margin:0 3px}
+/* le formulaire d'un geste au bout de la rangée (`fenetre/saisie`) : sa saisie sans libellé, puis sa plaque, qui la nomme */
+#suites [data-place="fenetre/saisie"]>form{height:100%;display:flex;align-items:center;justify-content:flex-end;gap:7px}
+#suites [data-place="fenetre/saisie"] .champ>.rubrique{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#suites [data-place="fenetre/saisie"] .champ>input{width:84px}
+#suites [data-place="fenetre/saisie"] .plaque{flex:none}
 /* avant le dé : le testeur, désigné aux suites, les réglages */
 .testeurs{height:100%;display:flex;align-items:center;justify-content:flex-end;gap:7px;font-size:11.5px;color:var(--encre-3)}
 .testeurs .t{opacity:.6}
@@ -103,6 +108,7 @@
 /* la surincantation : le sort, les pas à répartir par axe, les cibles désignées */
 #verdict.surinc{display:grid;grid-template-columns:minmax(0,1fr) 192px;column-gap:12px;height:auto;padding:0 6px 0 10px;text-align:left}
 .surinc .sort .sous-titre{margin-bottom:4px}
+.surinc .sort .titre{line-height:30px;margin:-2px 0 0;white-space:normal;overflow-wrap:anywhere}
 .axes .t{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--encre-3);padding-bottom:0;border-bottom:1px solid rgba(60,40,20,.4);margin-bottom:3px}
 .axes .t .nom-propre{white-space:nowrap}
 .axe{display:grid;grid-template-columns:52px 40px 1fr 40px;align-items:center;height:20px;font-size:12.5px;color:var(--encre)}
@@ -122,6 +128,7 @@
 #jet .place>:is(#critique,#verdict.tests){height:100%;display:flex;flex-direction:column}
 #jet .place>#critique>.defile{flex:1}
 #jet #critique .defile p{margin-top:3px}
+#jet #critique .defile p[data-texte="texte du critique"]{margin-top:5px}
 #critique .tete-c{display:flex;align-items:center;gap:18px}
 #critique .tete-c .tirage{min-width:0}
 /* les rangées d'un Test d'équipage tiennent au-dessus des suites : leur intitulé sur une ligne, une rangée à la hauteur de son portrait */
@@ -142,10 +149,10 @@
 #jet div.libelle-valeur+div.libelle-valeur{margin-top:4px}
 #jet .place>div.libelle-valeur{height:100%;align-content:center}
 #jet div.libelle-valeur>.rub{white-space:normal;line-height:13px}
-#jet div.libelle-valeur .options{gap:4px}
-#jet div.libelle-valeur .options .plaque{min-width:0}
-#jet div.libelle-valeur .options .plaque>div{padding:0 6px}
-#jet div.libelle-valeur>.valeur{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+#jet div.libelle-valeur .options{gap:4px;min-width:0}
+#jet div.libelle-valeur .options .plaque{flex:0 1 auto;min-width:0}
+#jet div.libelle-valeur .options .plaque>div{display:block;padding:0 6px;line-height:24px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#jet div.libelle-valeur>.valeur{min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:8px}
 #jet div.libelle-valeur.empilee>.valeur{justify-content:flex-start}
 #jet .place p[data-texte="note"]{margin:0;font-style:italic;font-size:12.5px;line-height:16px;color:var(--encre);text-align:left}
 /* les bascules d'un jet avant le dé, côte à côte ; entre les deux camps, une bascule passe à la ligne */
@@ -184,6 +191,7 @@
   .scene-fixe>#jet>.fond>[data-place="fenetre/droite"]{grid-column:2}
   .scene-fixe>#jet :is(#suites,.place){position:static !important;width:auto !important;height:auto !important}
   .scene-fixe>#jet .place:has(>.grille){display:none}
+  #jet #verdict.surinc{grid-template-columns:minmax(0,1fr);row-gap:8px}
   .scene-fixe>#jet .camp:has(>.place){display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;align-items:start}
   .scene-fixe>#jet .camp:is(.droite,.cible):has(>.place){grid-template-columns:minmax(0,1fr) auto}
   .scene-fixe>#jet .camp:is(.droite,.cible)>[data-place$="-portrait"]{order:1}

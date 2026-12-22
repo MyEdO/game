@@ -317,7 +317,7 @@ const equipe = (id: string, items: never[]): Combatant => ({ ...heros(id), items
 
 /** L'Étape de rang `index` sous le temps `temps`, à la saison `season`, que tiennent les héros du groupe. */
 const etapeSous = (temps: Weather, index = 0, season: StageContext['season'] = 'ete'): StageContext =>
-  ({ index, weather: temps, season, livingIds: get().party.map((h) => h.id), results: [], relevesDuCamp: [] });
+  ({ index, weather: temps, season, livingIds: get().party.map((h) => h.id), results: [], relevesDuCamp: [], ravitailles: {} });
 
 /** La fin de l'Étape `stage` : le Test d'Exposition qu'elle monte, joué dans une séquence, chaque rangée au d100 `d100`.
  *  Rend la bande montée. EDOC 08 l.90 */

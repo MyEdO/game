@@ -18,6 +18,7 @@ import {
   compagnieParId,
   compagnieQuiTientLeNoeud,
   compagnieTenante,
+  employeurDuGroupe,
   porteurDuFlow,
   positionDuGroupe,
   refusDeLaCompagnieDeLOp,
@@ -28,6 +29,7 @@ import type { IdDeCompagnie } from './designations';
 import type { RaisonDuRefus } from '../engine/journal';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
+import { quitterLaCompagnie, rejoindreLaCompagnie } from './compagnieRejointe';
 import {
   lieuDuGroupe,
   refusDuNoeud,
@@ -104,7 +106,7 @@ export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
  *  des lieux (`apresLeDeplacement`). */
 export const quitterLeLieu = (s: EtatDuDeplacement) => apresLeDeplacement({ op: 'deplacerCompagnie', vers: null }, s);
 
-type EtatDuDeplacement = Pick<Jeu, 'travelPlan' | 'worldMap' | 'compagnies' | 'compagnieDuGroupe' | 'lieuOuvert' | 'enSceneDepuis'>;
+type EtatDuDeplacement = Pick<Jeu, 'party' | 'travelPlan' | 'worldMap' | 'compagnies' | 'compagnieDuGroupe' | 'lieuOuvert' | 'enSceneDepuis'>;
 
 /** Le refus pur de l'op `o` sur l'état `s` : une compagnie que la partie n'a pas, la compagnie du groupe en route (son
  *  trajet, `travelPlan`), ou un nœud absent de la carte de l'état ; `null` : elle se joue. */
@@ -117,7 +119,8 @@ export function refusDuDeplacement(o: OpDeDeplacement, s: Omit<EtatDuDeplacement
 
 /** L'état où l'op `o` s'est jouée, seul état après d'un déplacement : la position de la compagnie qu'elle désigne
  *  (`avecLaPosition`) ; pour la compagnie du groupe, sa sortie des lieux ferme l'écran du lieu et la sort de sa scène
- *  (`enSceneDepuis`), son arrivée d'une route (`positionDuGroupe` nulle) ouvre l'écran du lieu ; une op refusée
+ *  (`enSceneDepuis`), son arrivée d'une route (`positionDuGroupe` nulle) ouvre l'écran du lieu ; celle qui l'emploie
+ *  (`employeurDuGroupe`) l'emmène où elle va ; une op refusée
  *  (`refusDuDeplacement`) le laisse tel quel. PUR. MyEdO/game#5221, plan du lot B § « Rencontre du groupe (G3) » */
 function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu, 'compagnies' | 'lieuOuvert' | 'enSceneDepuis'> {
   const { compagnies, lieuOuvert, enSceneDepuis } = s;
@@ -125,7 +128,9 @@ function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu,
   const compagnie = compagnieDeLOp(o, s);
   const vers = o.vers === null ? null : refDeLieuDe(o.vers);
   const apres = avecLaPosition(s, vers, compagnie);
-  if (compagnie !== s.compagnieDuGroupe) return { ...apres, lieuOuvert, enSceneDepuis };
+  if (compagnie !== s.compagnieDuGroupe) {
+    return employeurDuGroupe(s)?.id === compagnie ? apresLeDeplacement({ op: o.op, vers: o.vers }, { ...s, ...apres }) : { ...apres, lieuOuvert, enSceneDepuis };
+  }
   if (vers === null) return { ...apres, lieuOuvert: false, enSceneDepuis: null };
   return { ...apres, lieuOuvert: positionDuGroupe(s) === null || lieuOuvert, enSceneDepuis };
 }
@@ -544,7 +549,8 @@ export const TABLES = {
 } satisfies FragmentDeTables;
 
 /** Entre au point d'intérêt du lieu : l'écran se ferme sur la scène où il mène ; ou joue une autre compagnie
- *  (`jouerLaCompagnie`), l'écran ouvert sur son lieu. */
+ *  (`jouerLaCompagnie`), l'écran ouvert sur son lieu ; ou part avec une compagnie du lieu, et la quitte
+ *  (`compagnieRejointe.ts`). */
 export function choixDuLieu(get: Get, set: Set) {
   return {
     ecranDuLieu: {
@@ -554,6 +560,8 @@ export function choixDuLieu(get: Get, set: Set) {
         get().quitterLaScene(p.sceneId.id);
       },
       jouer: (compagnie) => jouerLaCompagnie(get, set, compagnie),
+      rejoindre: (compagnie) => rejoindreLaCompagnie(get, set, compagnie),
+      quitter: (compagnie) => quitterLaCompagnie(get, set, compagnie),
     },
   } satisfies Partial<CorpsDesChoix>;
 }

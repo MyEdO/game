@@ -129,7 +129,7 @@ describe('jouer une autre compagnie depuis l’écran du lieu', () => {
   });
 
   it('refuse tant que l’entretien quotidien attend, l’écran du lieu tenant la main', () => {
-    pushReveal(banc.setState, { kind: 'round', title: 'Entretien quotidien', lines: [] }, { purpose: 'upkeep' });
+    pushReveal(banc.getState, banc.setState, { kind: 'round', title: 'Entretien quotidien', lines: [] }, { purpose: 'upkeep' });
     suspendActiveCascade(g, banc.setState);
     expect([fenetreDuJeu(g())?.cle, refusDuChoix(g(), 'ecranDuLieu', 'jouer', C)]).toEqual(['ecranDuLieu', { motif: 'jetFerme', fermeture: 'etapesDues' }]);
   });

@@ -441,7 +441,7 @@ function finishMutation(get: Get, set: Set, hero: Combatant, m: Mutation, cibles
     sortirDeLaRencontre(hero, 'damnation', null, lines, cat);
   }
   if (tenuParUnHumain(get(), hero.id))
-    pushReveal(set, { kind: 'mutation', title: t('cor.revealTitle', { label: m.label }), dice: m.roll, lines: [...lines], subjectId: hero.id });
+    pushReveal(get, set, { kind: 'mutation', title: t('cor.revealTitle', { label: m.label }), dice: m.roll, lines: [...lines], subjectId: hero.id });
   checkPartyWiped(get, set); // damnation du dernier héros hors combat → défaite (no-op en combat)
   return lines;
 }
@@ -458,7 +458,7 @@ export function resolveRenounce(get: Get, set: Set, renounce: boolean): void {
   if (renounce) {
     const fait = perdreUnPointDeResilience(hero);
     if (fait) lines.push(entreeDeFait(hero, fait, { libelle: t('cor.renounceTitle') }));
-    pushReveal(set, { kind: 'mutation', title: t('cor.renounceTitle'), lines: [], subjectId: hero.id }, { faits: fait ? [fait] : [] });
+    pushReveal(get, set, { kind: 'mutation', title: t('cor.renounceTitle'), lines: [], subjectId: hero.id }, { faits: fait ? [fait] : [] });
   } else {
     lines.push(...applyMutation(get, set, hero, pr.align));
   }

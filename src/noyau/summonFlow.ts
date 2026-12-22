@@ -12,6 +12,7 @@
  * minions morts-vivants liés au sorcier).
  */
 import type { Combatant } from '../engine/types';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { BattleState } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
@@ -101,7 +102,9 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   const porteur: PorteurDeFiche = 'porteur' in summon ? summon.porteur : { ref: summon.creature.id };
   const rng = opts.rng;
   const { battle, scene, catalogue: cat } = get();
-  const count = Math.max(1, resolveFormula(summon.count, caster, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) + slBonus(opts, summon.countPerSL));
+  const invoque = 'porteur' in summon ? nomDe(caster) : refLabel('creatures', summon.creature, undefined, cat);
+  const count = Math.max(0, resolveFormula(summon.count, caster, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) + slBonus(opts, summon.countPerSL));
+  if (count === 0) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque })];
   const hostile = summon.allyOfCaster === false;
   if (!battle || !scene || !caster.pos) {
     return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];

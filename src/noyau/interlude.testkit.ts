@@ -8,8 +8,7 @@
 import type { Jeu } from './etat';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
-import type { IdDeCreancier, IdDeDieu, IdDeHeros, IdDeSort, IdDeSorteDEtablissement, IdDeVehicule } from './designations';
-import type { IdDEtablissement } from '../lib/idDeLieu';
+import type { CleDEtablissement, IdDeCreancier, IdDeDieu, IdDeHeros, IdDeSort, IdDeSorteDEtablissement, IdDeVehicule } from './designations';
 import { refusDuChoix } from './choixDeFenetre';
 import type { CiblesChoisies } from './verdictsDInterlude';
 import type { InterludeState } from './interludeFlow';
@@ -29,7 +28,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
  *  chaque associé à l'Entreprise financée (héros, sous de cuivre), son créancier et sa Source de revenu ; `tuteur`, la valeur posée sur chaque
  *  dé du prix de son tuteur qui s'ouvre à la porte. */
 export type Composee = Omit<CiblesChoisies, 'depotId'> & {
-  entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; dieu?: IdDeDieu; benediction?: IdDeSort; etablissement?: IdDEtablissement; vehicule?: IdDeVehicule; montant?: number;
+  entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; dieu?: IdDeDieu; benediction?: IdDeSort; etablissement?: CleDEtablissement; vehicule?: IdDeVehicule; montant?: number;
   apports?: readonly (readonly [IdDeHeros, number])[]; creancier?: IdDeCreancier; qualites?: readonly string[]; tuteur?: number;
 };
 

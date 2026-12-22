@@ -15,6 +15,10 @@ import {
   choisirApparenceDObjet,
   contexteDeNaissanceDObjet,
   itemFromTrappingById,
+  itemFromTrappingRef,
+  type TrappingResolver,
+  retirerLesUnites,
+  ficheDObjetPorte,
   porteurALEquipementEffectif,
   recomputeLoadout,
   loadoutCreate,
@@ -33,6 +37,7 @@ import {
   objetTenu,
   unitesDeLObjet,
 } from '../engine/items';
+import { attendUnPoison, estUnPoison } from '../engine/consumables';
 import { bouclierSangle, maniementAvecSangle, peutSeSangler } from '../engine/qualities/dispatch';
 import type { Possession } from '../engine/possession';
 import { possessionLabel } from '../engine/possession';
@@ -114,6 +119,7 @@ import { talentAcquisitions } from '../engine/acquisitionTalents';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { idDObjet } from '../data/schemas/catalogue/objets';
 import { t } from '../i18n';
 import { decidingSeat, refusDeDecisionDeGroupe, seatSlotsRemaining } from './netOwnership';
 import { rangDAjout, rangsDuGroupe, seatOwns, siegeDuHeros } from './sieges';
@@ -829,6 +835,41 @@ export function designerLeComposant(get: Get, set: Set, uid: string, spellId: st
   });
   const it = hero.items!.find((i) => i.uid === uid)!;
   get().ecrireAuJournal(entreeDeFait(hero, { genre: 'designation', cible: hero.id, camp: campOf(hero), valeur: 0, designe: { quoi: 'composant', objet: objetTenu(it), sort: { id: spellId } } }));
+}
+
+/** Les doses de poison que porte `hero` et que son objet `solvant` peut recevoir. ZI 13 l.548 */
+export const dosesAVerser = (hero: Combatant, solvant: ItemInstance, resolveTrapping: TrappingResolver): ItemInstance[] =>
+  (hero.items ?? []).filter((i) => i.uid !== solvant.uid && !i.destroyed && estUnPoison(ficheDObjetPorte(i, resolveTrapping)));
+
+/** Pourquoi `hero` ne peut pas verser une dose dans son objet `solvant`, ou, `doseUid` nommée, pourquoi pas celle-là.
+ *  ZI 13 l.548-550 */
+export function refusDeVerser(hero: Combatant, solvant: ItemInstance, doseUid: string | undefined, resolveTrapping: TrappingResolver): RaisonDuRefus | null {
+  const objet = dataLabel(solvant.label);
+  if (!attendUnPoison(solvant, resolveTrapping)) return { motif: 'versementSansSolvant', objet };
+  const doses = dosesAVerser(hero, solvant, resolveTrapping);
+  return doses.some((d) => doseUid === undefined || d.uid === doseUid) ? null : { motif: 'versementSansDose', objet };
+}
+
+/** Le héros qui porte le solvant `uid` y verse une dose de son poison `doseUid` : le solvant devient l'antidote de ce
+ *  poison (`ItemInstance.spec`), la dose et le solvant nu partent. ZI 13 l.548 */
+export function verserLaDose(get: Get, set: Set, uid: string, doseUid: string): void {
+  if (refuseSi(get, set, refusDInventaire)) return;
+  const heroId = herosPorteur(get, set, uid);
+  if (!heroId) return;
+  const etat = get();
+  const cat = etat.catalogue;
+  const hero = membreParId(etat, heroId)!;
+  const resoudre = objetDuNarratif(etat.campaignNarratif, cat);
+  const solvant = hero.items!.find((i) => i.uid === uid)!;
+  if (refuseSi(get, set, () => refusDeVerser(hero, solvant, doseUid, resoudre))) return;
+  const dose = hero.items!.find((i) => i.uid === doseUid)!;
+  const spec = garanti(dose.trappingId, doseUid, 'poison du catalogue');
+  const antidote = garanti(itemFromTrappingRef({ id: garanti(idDObjet(solvant.trappingId, cat), uid, 'solvant du catalogue'), spec }, etat.forgerUnId, resoudre, contexteDeNaissanceDObjet(hero, cat), cat), uid, 'antidote');
+  mutLoadout(set, heroId, (c) => {
+    retirerLesUnites(c, { [uid]: 1, [doseUid]: 1 }, [], undefined, cat);
+    c.items!.push({ ...antidote, ...(solvant.inside !== undefined ? { inside: solvant.inside } : {}) });
+  });
+  get().ecrireAuJournal(entreeDeGeste({ id: hero.id, nom: nomDe(hero) }, { verbe: 'verser', objet: objetTenu(dose), dans: objetTenu(solvant) }));
 }
 
 const LONGUEUR_DE_LA_DESTINEE = 300;
@@ -1555,7 +1596,7 @@ export function mettreEnReserve(get: Get, set: Set, heroId: string): void {
 
 /** Le patch qui passe les héros engagés `ids` à la réserve de la compagnie du groupe, sans logement, leurs rangs
  *  (`net.rangs`) libérés. MyEdO/game#5251 ; MyEdO/game#5474 */
-function patchDeLaMiseEnReserve(s: Jeu, ids: readonly string[]): Pick<Jeu, 'party' | 'compagnies' | 'net'> {
+export function patchDeLaMiseEnReserve(s: Jeu, ids: readonly string[]): Pick<Jeu, 'party' | 'compagnies' | 'net'> {
   const sortants = s.party.filter((h) => ids.includes(h.id));
   const rangs = rangsDuGroupe(s);
   for (const id of ids) delete rangs[id];
@@ -1790,6 +1831,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     remplacerLeHeros: (heroId, heros) => remplacerLeHeros(get, set, heroId, heros),
     equiperLObjet: (uid, porte) => equiperLObjet(get, set, uid, porte),
     rangerLObjet: (uid, containerUid) => rangerLObjet(get, set, uid, containerUid),
+    verserLaDose: (uid, doseUid) => verserLaDose(get, set, uid, doseUid),
     creerLaPanoplie: (heroId) => creerLaPanoplie(get, set, heroId),
     supprimerLaPanoplie: (heroId, id) => supprimerLaPanoplie(get, set, heroId, id),
     garnirLaPanoplie: (heroId, id, slot, uid) => garnirLaPanoplie(get, set, heroId, id, slot, uid),

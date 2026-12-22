@@ -724,7 +724,7 @@ export function forceBatchParticipant(p: BatchParticipant): CascadeRoll {
 
 /** Agrège les jets d'une étape À PARTICIPANTS PRÊTE en un `CascadeRoll` scalaire — GÉNÉRIQUE (aucun
  *  concept de domaine) : `best` = le meilleur DR l'emporte ; `tous` = réussi si chaque participant réussit, au
- *  pire DR ; `summed-dr` (défaut) = Σ des DR (les
+ *  pire DR ; `unSuffit` = réussi si l'un d'eux réussit, au meilleur DR ; `summed-dr` (défaut) = Σ des DR (les
  *  participants `essential` comptent DOUBLE, MDG 14 l.19) + `flatDR` (modificateur plat versé par le
  *  flux), plafonné à `capTo` s'il est fourni (plafond CHIFFRÉ par le flux — Manque de bras l.55) ;
  *  `opposed` = ce total net d'`opposeSl`. Le SEUIL de succès du total sommé est `successOf`, injecté par
@@ -746,6 +746,10 @@ export function aggregateBatchRolls(
   if (aggregate === 'tous') {
     const sl = parts.reduce((m, p) => Math.min(m, p.result?.sl ?? 0), Infinity);
     return { sl, success: parts.every((p) => p.result?.success === true) };
+  }
+  if (aggregate === 'unSuffit') {
+    const sl = parts.reduce((m, p) => Math.max(m, p.result?.sl ?? 0), -Infinity);
+    return { sl, success: parts.some((p) => p.result?.success === true) };
   }
   let total = opts.flatDR ?? 0;
   for (const p of parts) if (p.result) total += p.essential ? p.result.sl * 2 : p.result.sl;
@@ -1708,6 +1712,17 @@ export function reprendreLePilote(get: Get, set: Set, p: SequenceDuPilote): void
   if (done) clotureDeCascade(done);
 }
 
+/** La séquence que l'applier d'un pilote immédiat laisse au slot, ou qu'une révélation ouvre hors combat (`pushReveal`),
+ *  qu’aucun siège ne tient jusqu’à son terme (`surfaceDesEtapes`), se joue par ce même pilote, sous la loi de son
+ *  ouverture (`rollSeam.openSequence`) ; tenue, elle garde le slot. MyEdO/game#6612 */
+export function conduireLaSequenceSansSiege(get: Get, set: Set): void {
+  const p = get().pendingCascade;
+  const restantes = p?.participants.slice(p.cursor) ?? [];
+  if (!p || !restantes.length || surfaceDesEtapes(get, restantes) !== 'I') return;
+  set({ pendingCascade: null });
+  reprendreLePilote(get, set, { ...p, piloteImmediat: { arret: 'tenues' } });
+}
+
 /** LA REPRISE PARTAGÉE de la pile (#942 L1, #4006) : hors combat et slot libre, la tête de `suspendedCascades`
  *  revient (`resumeSuspendedCascade`), puis les PNJ hébergés que plus rien ne porte sortent (`libererLesPnjsHeberges`). Une
  *  séquence parquée par `lancerLeCombat` reste au teardown du combat (`sortiesDIssueDeCombat`). Lue par la clôture de
@@ -2531,6 +2546,7 @@ function piloteImmediat(
     // lui rend le slot s'il est libre ; à sa clôture, le pilote reprend au curseur qu'il a parqué.
     if (ctx && !combatALEntree && r.aOuvertOuEtendu) {
       parquerAuRang(r.rangDeParcage, parquee(i + 1, ctx.title));
+      conduireLaSequenceSansSiege(get, set);
       reprendreLaPile(get, set);
       return undefined;
     }

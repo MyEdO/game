@@ -184,6 +184,14 @@ describe.each(COEURS)('le groupe prend ses Revenus au tour par l’ordre `travai
     expect(bourse(banc, HEROS)).toBe(500 + total(vus.get(HEROS)));
   });
 
+  it('un ordre de travail en cours de tour survit à la sauvegarde', () => {
+    const { banc, ia, groupe } = auTour(c);
+    banc.actions.ordonner(groupe, TRAVAILLER);
+    banc.actions.ordonner(ia, TENIR);
+    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-22T00:00:00Z')), null, banc.getState().catalogue);
+    expect(typeof lue === 'string' ? lue : lue.data.tourDeCampagne?.ordres).toEqual({ [groupe]: TRAVAILLER, [ia]: TENIR });
+  });
+
   it('au départ, la marche se juge sur la bourse entière : la route que la bourse ne paie pas est refusée, celle qu’elle paie part, sa bourse moins le passage', () => {
     const { banc, ia, groupe } = auTour(c);
     const vus = suivreLesGains(banc);

@@ -182,8 +182,8 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
     expect(deciseurs, 'seul le porteur solvable décide').toEqual(['Q']);
     expect(toBrass(bourseOf(h('Q')))).toBe(toBrass({ gold: 10, silver: 0, brass: 0 }) - prix);
     // Le modificateur posé par la branche du choix porte SA rangée (dédoublonnage, origine affichée).
-    expect(modificateursDeLActivite(s(), 'Q', bonus.activites[0])).toEqual([expect.objectContaining({ mod: bonus.mod, source: r.id })]);
-    expect(modificateursDeLActivite(s(), 'P', bonus.activites[0])).toEqual([]);
+    expect(modificateursDeLActivite(s(), 'Q', bonus.activites![0])).toEqual([expect.objectContaining({ mod: bonus.mod, source: r.id })]);
+    expect(modificateursDeLActivite(s(), 'P', bonus.activites![0])).toEqual([]);
   });
 
   it('choix refusé : la branche « non » joue (objet saisi perdu, CRB 047 l.69)', () => {
@@ -196,13 +196,13 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
     expect(toBrass(bourseOf(h('A'))), 'la Bourse n’est pas une possession saisie').toBe(bourse0);
   });
 
-  it('défense d’un allié sans Licence : trois Activités du groupe, le porteur d’abord (CRB 047 l.85)', () => {
+  it.each([3, 2])('défense d’un allié sans Licence, %i Activités par héros : trois du groupe, le porteur d’abord (CRB 047 l.85)', (budget) => {
     const r = rangee(PERSONNAGE, (x) => licenceDe(x) !== undefined);
-    const { s } = intermede([heros('A', '5e'), heros('B', '5e')], { [REG]: calme(REGIONAUX), [ev('A')]: jetDe(r), [ev('B')]: calme(PERSONNAGE) }, () => 'oui');
+    const { s } = intermede([heros('A', '5e'), heros('B', '5e')], { [REG]: calme(REGIONAUX), [ev('A')]: jetDe(r), [ev('B')]: calme(PERSONNAGE) }, () => 'oui', budget);
     const n = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'activitesDuGroupe' }> => o.op === 'activitesDuGroupe')!.n;
-    expect([s().interlude!.perHero.A.left, s().interlude!.perHero.B.left]).toEqual([Math.max(0, 3 - n), 3 - Math.max(0, n - 3)]);
+    expect([s().interlude!.perHero.A.left, s().interlude!.perHero.B.left]).toEqual([Math.max(0, budget - n), budget - Math.max(0, n - budget)]);
     expect(faitsDe(s().journal).filter((f) => f.genre === 'activites'), 'une dépense par héros qui paie').toEqual(
-      [['A', Math.min(3, n)], ['B', Math.max(0, n - 3)]].flatMap(([cible, k]) => (k ? [{ genre: 'activites', cible, camp: 'groupe', valeur: -Number(k) }] : [])),
+      [['A', Math.min(budget, n)], ['B', Math.max(0, n - budget)]].flatMap(([cible, k]) => (k ? [{ genre: 'activites', cible, camp: 'groupe', valeur: -Number(k) }] : [])),
     );
   });
 
@@ -228,16 +228,18 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
     }
   });
 
-  it('allié défendu par sa Licence : la Faveur suit la réussite du Test, rien sur l’échec (CRB 047 l.85)', () => {
+  it('allié défendu par sa Licence : la Faveur suit la réussite du Test, rien sur l’échec ni sans la Compétence (CRB 047 l.85 ; CRB 020 l.17)', () => {
     const r = rangee(PERSONNAGE, (x) => licenceDe(x) !== undefined);
     const licence = licenceDe(r)!;
-    const avecLicence = (): Combatant => {
+    const { skill } = noeuds(r.consequence).find((n) => n.kind === 'test')!.test;
+    const avecLicence = (competent: boolean): Combatant => {
       const h = heros('A', '5e');
+      if (competent) h.skills = [...h.skills, { ...skill!, characteristic: 'intelligence', advances: 5 }];
       applyOps(h, [{ op: 'giveTrapping', objet: { id: licence.objet.id } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Licence' });
       return h;
     };
-    const faveurs = (d100: number) => {
-      const banc = ouvrirLeBanc({ graine: 11, desFixes: true, etat: { party: [avecLicence()], screen: 'interlude', bank: [] } });
+    const faveurs = (d100: number, competent = true) => {
+      const banc = ouvrirLeBanc({ graine: 11, desFixes: true, etat: { party: [avecLicence(competent)], screen: 'interlude', bank: [] } });
       banc.actions.ouvrirLInterlude(3);
       const des: Record<string, number> = { [REG]: calme(REGIONAUX), [ev('A')]: jetDe(r) };
       let teste = false;
@@ -250,12 +252,13 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
           banc.actions.jetValider('test');
         } else avanceEtapeCascade(banc.getState, (e) => (e.table && !e.table.result ? des[e.id] : undefined), () => 'oui');
       }
-      expect(teste, 'le Test de défense passe par la séquence').toBe(true);
+      expect(teste, 'le Test de défense passe par la séquence').toBe(competent);
       const favors = banc.getState().favors ?? [];
       return favors.map((f) => f.sens);
     };
     expect(faveurs(1)).toEqual(['acquise']);
     expect(faveurs(100)).toEqual([]);
+    expect(faveurs(1, false)).toEqual([]);
   });
 });
 
@@ -276,7 +279,7 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
   it('coût d’une Activité modifié (CRB 046 l.53, l.65)', () => {
     const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'coutDActivite' && o.delta < 0));
     const o = opDe(r, 'coutDActivite')!;
-    const def = activityById(o.activites[0])!;
+    const def = activityById(o.activites![0])!;
     const { s } = unHeros5e(r);
     expect(coutDeLActivite(s(), 'A', def)).toBe(Math.max(0, (def.endeavours ?? 1) + o.delta));
   });
@@ -300,25 +303,25 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     const { banc, s } = intermede([heros('A', '5e')], { [REG]: calme(REGIONAUX), [ev('A')]: calme(PERSONNAGE) });
     applyEffects(banc.getState, banc.setState, [{ type: 'fall', target: 'groupe', metres: 4 }, { type: 'ops', on: 'heros', heroId: 'A', ops: [o] }], undefined, 'Lot', { heroId: 'A', source: 'rangee-sonde' });
     expect(banc.getState().pendingCascade, 'la chute rend la main').toBeTruthy();
-    expect(modificateursDeLActivite(s(), 'A', o.activites[0]), 'le reste du lot attend le dé').toEqual([]);
+    expect(modificateursDeLActivite(s(), 'A', o.activites![0]), 'le reste du lot attend le dé').toEqual([]);
     draineEtapes(banc.getState, 20, poseSurDeNonTombe(1));
-    expect(modificateursDeLActivite(s(), 'A', o.activites[0])).toEqual([expect.objectContaining({ source: 'rangee-sonde' })]);
+    expect(modificateursDeLActivite(s(), 'A', o.activites![0])).toEqual([expect.objectContaining({ source: 'rangee-sonde' })]);
   });
 
   it('modificateur d’Activité : +DR à l’Artisanat (CRB 046 l.29)', () => {
     const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'modificateurDActivite' && o.dr !== undefined));
     const o = opDe(r, 'modificateurDActivite')!;
     const { s } = unHeros5e(r);
-    expect(modificateursDeLActivite(s(), 'A', o.activites[0]).map((m) => m.dr)).toEqual([o.dr]);
+    expect(modificateursDeLActivite(s(), 'A', o.activites![0]).map((m) => m.dr)).toEqual([o.dr]);
   });
 
   it('prix du tuteur des Compétences martiales réduit, les autres au prix (CRB 046 l.13)', () => {
     const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'modificateurDActivite' && o.pctDuTuteur !== undefined));
     const o = opDe(r, 'modificateurDActivite')!;
     const { s } = unHeros5e(r);
-    expect(pctDuTuteur(s(), 'A', o.activites[0], { skill: o.competences![0] })).toBe(o.pctDuTuteur);
-    expect(pctDuTuteur(s(), 'A', o.activites[0], { skill: 'charme' })).toBe(0);
-    expect(pctDuTuteur(s(), 'A', o.activites[0], { talent: o.talents![0] })).toBe(o.pctDuTuteur);
+    expect(pctDuTuteur(s(), 'A', o.activites![0], { skill: o.competences![0] })).toBe(o.pctDuTuteur);
+    expect(pctDuTuteur(s(), 'A', o.activites![0], { skill: 'charme' })).toBe(0);
+    expect(pctDuTuteur(s(), 'A', o.activites![0], { talent: o.talents![0] })).toBe(o.pctDuTuteur);
   });
 
   it('Revenus comptés à un Standing plus haut (CRB 047 l.25)', () => {
