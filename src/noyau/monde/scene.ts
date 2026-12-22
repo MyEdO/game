@@ -405,6 +405,8 @@ export interface Scene {
   emprises?: Emprise[];
   /** Bâtiments habités : ce qui réunit des emprises et dit leur dedans, en mètres du relevé (`origineDuReleve`). */
   batiments?: Batiment[];
+  /** Le lit du fleuve, au plan relevé (`origineDuReleve`). */
+  fleuve?: z.output<typeof sceneSchema.shape.fleuve>;
   /** Quais et pontons libres du fleuve, au plan relevé (`origineDuReleve`). */
   quais?: z.output<typeof sceneSchema.shape.quais>;
   pontons?: z.output<typeof sceneSchema.shape.pontons>;
