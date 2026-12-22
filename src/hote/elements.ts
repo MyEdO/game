@@ -275,8 +275,9 @@ export interface Bouton {
   lieu?: ChampDuKit<LieuDuGeste>;
   /** le dessin de l'Activité ou de l'acte de soin qu'il joue. */
   dessin?: ChampDuKit<string>;
-  /** le Test ou le Talent que l'acte de soin exige, et son prix chez un praticien payé. */
+  /** le Test ou le Talent que demande l'acte ou la voie qu'il choisit. */
   exige?: ChampDuKit<string>;
+  /** le prix de ce qu'il choisit. */
   prix?: ChampDuKit<string>;
 }
 
