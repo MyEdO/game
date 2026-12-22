@@ -1,4 +1,5 @@
-"""Lecture et écriture d'un conteneur glTF binaire (GLB 2.0) sans Blender : la seule implémentation de la chaîne."""
+"""Lecture et écriture d'un conteneur glTF binaire (GLB 2.0) sans Blender : la seule implémentation de la chaîne ; et
+`exporter_glb`, la seule porte de la production vers l'exporteur de Blender."""
 import json
 import struct
 from pathlib import Path
@@ -7,6 +8,9 @@ MAGIE_GLB = 0x46546C67
 CHUNK_JSON = 0x4E4F534A
 CHUNK_BIN = 0x004E4942
 COMPOSANTES = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT2': 4, 'MAT3': 9, 'MAT4': 16}
+GENERATEUR = 'Khronos glTF Blender I/O v5.2.40'
+"""Le `asset.generator` de tout GLB publié : l'empreinte d'un modèle suit son contenu, pas la version de Blender qui
+l'exporte."""
 LISSE_DEG = 0.5
 """Écart de normales de base sous lequel deux sommets de même position sont une même surface lisse
 (`souder_les_normales_des_cibles`) : `anatomie.scinder` pose la normale d'avant la découpe, à l'arrondi du flottant
@@ -47,6 +51,15 @@ def ecrire_glb(path, document, binary):
     total = 12 + 8 + len(texte) + 8 + len(binary)
     Path(path).write_bytes(struct.pack('<III', MAGIE_GLB, 2, total) + struct.pack('<II', len(texte), CHUNK_JSON) + texte
                            + struct.pack('<II', len(binary), CHUNK_BIN) + binary)
+
+
+def exporter_glb(path, **options):
+    """Exporte la scène Blender en GLB `path` sous les `options` d'`export_scene.gltf`, estampillé `GENERATEUR`."""
+    import bpy
+    bpy.ops.export_scene.gltf(filepath=str(path), export_format='GLB', **options)
+    document, binary = lire_glb(path)
+    document['asset']['generator'] = GENERATEUR
+    ecrire_glb(path, document, binary)
 
 
 def souder_les_normales_des_cibles(path):
