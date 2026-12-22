@@ -32,7 +32,7 @@ import { applyHealWounds, cappedHealAmount } from '../engine/healing';
 import { bonusDe } from '../engine/characteristics';
 import { COND, pionsRetirables, retirerLEtat, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import { extendedTestSteps, isDoubleRoll, type EchecSansJet } from '../engine/tests';
+import { extendedTestSteps, isDoubleRoll, type EchecSansJet, type JetPose } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIssue';
 import { rollStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';
@@ -386,7 +386,7 @@ function bandeSupplementaire(get: Get, voyageurs: VoyageursDuTrajet, heros: read
  *  (`etapePoste`, sans Test) et le pas BATCH (`etapePosteEnBande`, avec Test). */
 function applyPoste(
   get: Get, set: Set, voyageurs: VoyageursDuTrajet, hero: Combatant, def: ActivityDef, freeSkill: RefDesignee | undefined,
-  roll: { roll: number; target: number; sl: number; success: boolean } | EchecSansJet | null,
+  roll: JetPose | EchecSansJet | null,
 ): Applique {
   const plan = trajetDEtape(get(), voyageurs);
   const spec = travelActivitySpec(hero, def, { freeSkill, stages: plan ? etapesDuPlan(plan) : undefined });
@@ -522,7 +522,7 @@ function appliquerLAchevement(get: Get, acheveur: JetDEtendu): Applique {
   const def = garanti(activityById(acheveur.activityId, get().catalogue), acheveur.activityId, 'Activité du Test étendu');
   const ops = def.extended?.acheve;
   const auteur = porteurParId(get(), acheveur.actorId);
-  return ops && auteur ? appliquerLesOpsDeLActivite(get, auteur, def, ops) : [];
+  return ops && auteur ? appliquerLesOpsDeLActivite(get, auteur, def, ops, undefined) : [];
 }
 
 /** Solde le bilan `bilanDeLEtape(depuis)` des `voyageurs` : les rations, la progression des cartes, et la chaîne de camp

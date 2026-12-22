@@ -175,8 +175,7 @@ import {
 import { actorStatus } from '../engine/social';
 import { campOf } from '../engine/relations';
 import { applyOps, entreeSansObjet, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtx, type OpsCtxGele } from '../engine/ops';
-import { isFumble } from '../engine/oups';
-import { issueDeMarge } from '../engine/issueDeTest';
+import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { ritualReduction } from '../engine/grimoire';
 import { focusSkillFor, consumeMalepierre } from '../engine/magic';
 import { crochetsDeCorruption } from './corruptionFlow';
@@ -1051,7 +1050,7 @@ function prendreLesRevenus(get: Get, set: Set, h: Combatant, st: InterludeHeroSt
   // Les Activités que la période fait valoir aux Revenus : leur réussite est acquise. CRB 046 l.49
   for (const id of parEvenement.effets.flatMap((m) => m.activitesComptees ?? [])) {
     const comptee = garanti(activityById(id, get().catalogue), id, 'Activité comptée aux Revenus');
-    lines.push(...jouerLesOpsDIssue(get, set, h, opsDeReussite(comptee) ?? [], comptee, 0));
+    lines.push(...jouerLesOpsDIssue(get, set, h, opsDeReussite(comptee) ?? [], comptee, issueDeMarge(0)));
   }
   return { lines, patch: { ...gain.patch, didRevenus: true } };
 }
@@ -1476,13 +1475,12 @@ function reprendreAvecLeTuteur(get: Get, set: Set, c: Extract<Cloture, { verbe: 
   else apprentissageSansTest(get, set, c.heroId, def, c.cible.talent, tuteur);
 }
 
-/** Joue sur `h` les ops d'issue `ops` de l'Activité `def` au DR `sl` : une issue sans objet se DIT (`applyOps` la tait),
+/** Joue sur `h` les ops d'issue `ops` de l'Activité `def` sous l'issue `issue` : une issue sans objet se DIT (`applyOps` la tait),
  *  celles « pendant la prochaine aventure » partent à la clôture (`reporterALaProchaineAventure`), le reste s'applique
  *  tout de suite. Rend les lignes du journal. ACE 12 l.15 */
-function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def: ActivityDef, sl: number): EntreeDuJournal[] {
+function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def: ActivityDef, issue: IssueDeTest): EntreeDuJournal[] {
   const source: EffectSource = { kind: 'activite', id: def.id };
   const lines: EntreeDuJournal[] = [];
-  const issue = issueDeMarge(sl);
   const sansObjet = reussiteSansObjet(h, ops, { issue, source });
   if (sansObjet) lines.push(entreeSansObjet(h, sansObjet));
   const ctx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, rng: battleRng(), label: def.label, now: get().gameTime, source, issue, catalogue: get().catalogue, ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set) };
@@ -1511,7 +1509,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   const source: EffectSource = { kind: 'activite', id: def.id };
   // La Maladresse choisit les bandes `on:'maladresse'` (`matchOutcomes`). LDB 12 l.127 ; ACE 12 l.15
   const roll = garanti(pa.roll, pa.heroId, 'jet de l’Activité');
-  const fumble = isFumble(roll, pa.success);
+  const issue = issueDeTest({ ...pa, roll }, { requis: 0 }, get().catalogue);
   // Sans bandes propres, l'Activité à résolveur lit celles de l'Activité du verbe (`activiteDuVerbe`). Lustria 88 l.49
   const outcomes = def.outcomes?.length || !def.resolver || !ownedByInterlude(def.resolver) ? def.outcomes : activiteDuVerbe(h, def.resolver, get().catalogue)?.outcomes;
   // Résolveur DIRECT (pas de table d'issues) : Revenus/Artisanat/Apprentissage/Identification —
@@ -1523,11 +1521,11 @@ function appliquerLActivite(get: Get, set: Set): void {
     if (r.patch) patch = { ...patch, ...r.patch };
   } else {
     // Défs à TABLE d'issues (bandes de DR).
-    const bands = matchOutcomes({ ...def, outcomes }, { success: pa.success, sl: pa.sl, roll, fumble });
-    if (fumble && outcomes?.some((b) => b.on === 'maladresse')) lines.push(ligneDeTexte(msg('if.fumble', { name: nomDe(h), roll: String(roll) })));
+    const bands = matchOutcomes({ ...def, outcomes }, { issue, roll }, get().catalogue);
+    if (issue.maladresse && outcomes?.some((b) => b.on === 'maladresse')) lines.push(ligneDeTexte(msg('if.fumble', { name: nomDe(h), roll: String(roll) })));
     for (const band of bands) {
       if (band.note) lines.push(entreeDeNarration(dataLabel(band.note)));
-      lines.push(...jouerLesOpsDIssue(get, set, h, band.ops ?? [], def, pa.sl));
+      lines.push(...jouerLesOpsDIssue(get, set, h, band.ops ?? [], def, issue));
       if (band.payoutPct != null && pa.depotId) lines.push(...mecenatPayout(get, set, h, pa.depotId, band.payoutPct, { entite: source }));
       if (band.resolver) {
         const r = runActivityResolver(get, set, band.resolver, pa, h, st, band);
@@ -1548,7 +1546,7 @@ function appliquerLActivite(get: Get, set: Set): void {
     lines.push(...drainPendingLog(get, set).map((e) => e.entree));
   }
   // Écriture UNIQUE : diffère les issues de clôture, consomme l'Activité, fusionne le patch des résolveurs.
-  differerALaCloture(get, set, pa.heroId, { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source, issue: issueDeMarge(pa.sl) }) });
+  differerALaCloture(get, set, pa.heroId, { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source, issue }) });
   depenserDesActivites(get, set, pa.heroId, def, patch, pa.sourceId);
   set({ party: [...get().party] });
   for (const l of lines) get().ecrireAuJournal(l);

@@ -48,6 +48,8 @@ import { skillInstanceLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 import { desEnSuite } from './dice.testkit';
+import { issueDeTest } from './issueDeTest';
+import { issue } from './tests.testkit';
 
 const source = { book: 'livre-de-test', page: 1 };
 type ObjetDeTest = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -336,6 +338,10 @@ describe('activitiesFor — les Activités d’un contexte', () => {
 
 // ── Bandes d'issue (ACE Annexe I) + gate géographique ─────────────
 
+/** Le Test simple jeté à `roll`, d'issue `reussi` au DR `sl`, tel que `matchOutcomes` le lit. */
+const de = (roll: number, reussi: boolean, sl: number) =>
+  ({ roll, issue: issueDeTest({ roll, target: 50, ...issue(sl, reussi) }, { requis: 0 }, cat) });
+
 describe('matchOutcomes — bandes d’issue par DR (ACE Annexe I)', () => {
   const avec = (outcomes: NonNullable<ActivityDef['outcomes']>) => ({ outcomes }) as ActivityDef;
   const notes = (def: ActivityDef, res: Parameters<typeof matchOutcomes>[1]) => matchOutcomes(def, res, cat).map((b) => b.note);
@@ -347,24 +353,24 @@ describe('matchOutcomes — bandes d’issue par DR (ACE Annexe I)', () => {
   ]);
 
   it('les bornes `minSL`/`maxSL` d’une réussite départagent ses bandes', () => {
-    expect(notes(paliers, { roll: 42, success: true, sl: 2 })).toEqual(['petit']);
-    expect(notes(paliers, { roll: 42, success: true, sl: 4 })).toEqual(['grand']);
+    expect(notes(paliers, de(42, true, 2))).toEqual(['petit']);
+    expect(notes(paliers, de(42, true, 4))).toEqual(['grand']);
   });
 
   it('une Maladresse prend sa bande « à la place » de celle de l’échec', () => {
-    expect(notes(paliers, { roll: 42, success: false, sl: -1 })).toEqual(['echec']);
-    expect(notes(paliers, { roll: 42, success: false, sl: -1, fumble: true })).toEqual(['maladresse']);
+    expect(notes(paliers, de(42, false, -1))).toEqual(['echec']);
+    expect(notes(paliers, de(44, false, -1))).toEqual(['maladresse']);
   });
 
   it('bandes ±0 : « +0 à +1 » réussit, « −0 à −1 » échoue — distinguées par `on`', () => {
     const zero = avec([{ on: 'reussite', minSL: 0, maxSL: 1, note: 'ok' }, { on: 'echec', minSL: -1, maxSL: 0, note: 'ko' }]);
-    expect(notes(zero, { roll: 42, success: true, sl: 0 })).toEqual(['ok']);
-    expect(notes(zero, { roll: 42, success: false, sl: 0 })).toEqual(['ko']);
+    expect(notes(zero, de(42, true, 0))).toEqual(['ok']);
+    expect(notes(zero, de(42, false, 0))).toEqual(['ko']);
   });
 
   it('Maladresse SANS bande fumble déclarée = échec ordinaire', () => {
     const sansMaladresse = avec([{ on: 'echec', note: 'echec' }]);
-    expect(notes(sansMaladresse, { roll: 42, success: false, sl: -1, fumble: true })).toEqual(['echec']);
+    expect(notes(sansMaladresse, de(44, false, -1))).toEqual(['echec']);
   });
 });
 
@@ -374,27 +380,27 @@ describe('matchOutcomes — bandes `palier` et `jet`', () => {
 
   it('une bande `palier: impressionnant` matche à DR +4 et +5, ni à +3 ni à +6', () => {
     const def = avec([{ palier: 'impressionnant', note: 'impressionnant' }]);
-    expect([3, 4, 5, 6].map((sl) => notes(def, { roll: 42, success: true, sl }))).toEqual([[], ['impressionnant'], ['impressionnant'], []]);
+    expect([3, 4, 5, 6].map((sl) => notes(def, de(42, true, sl)))).toEqual([[], ['impressionnant'], ['impressionnant'], []]);
   });
 
   it('une bande `palier: minime` d’échec matche à DR −0 et −1', () => {
     const def = avec([{ on: 'echec', palier: 'minime', note: 'echec-minime' }]);
-    expect([0, -1, -2].map((sl) => notes(def, { roll: 42, success: false, sl }))).toEqual([['echec-minime'], ['echec-minime'], []]);
-    expect(notes(def, { roll: 42, success: true, sl: 0 })).toEqual([]);
+    expect([0, -1, -2].map((sl) => notes(def, de(42, false, sl)))).toEqual([['echec-minime'], ['echec-minime'], []]);
+    expect(notes(def, de(42, true, 0))).toEqual([]);
   });
 
   it('une bande `jet: 1` ne matche qu’au d100 de 1', () => {
     const def = avec([{ jet: 1, note: 'jet-1' }]);
-    expect([1, 2, 11, 100].map((roll) => notes(def, { roll, success: true, sl: 3 }))).toEqual([['jet-1'], [], [], []]);
-    expect(notes(def, { roll: null, success: true, sl: 3 })).toEqual([]);
+    expect([1, 2, 11, 100].map((roll) => notes(def, de(roll, true, 3)))).toEqual([['jet-1'], [], [], []]);
+    expect(notes(def, { ...de(1, true, 3), roll: null })).toEqual([]);
   });
 
   it('sous `test-critiques-doubles`, un double réussi à DR +2 est Stupéfiant (LDB 12 l.127)', () => {
     const def = avec([{ palier: 'stupefiant', note: 'stupefiant' }, { palier: 'normal', note: 'normal' }]);
-    const jet = { roll: 22, success: true, sl: 2 };
+    const jet = de(22, true, 2);
     const doubles = catalogueDeTest({ ...livreDe(cat), regles: { 'test-critiques-doubles': true } });
     expect([cat, doubles, cat].map((catalogue) => notes(def, jet, catalogue))).toEqual([['normal'], ['stupefiant'], ['normal']]);
-    expect(notes(def, { ...jet, roll: 23 }, doubles)).toEqual(['normal']);
+    expect(notes(def, de(23, true, 2), doubles)).toEqual(['normal']);
     const bataille = { ...jet, hits: 0, kills: 0, generalDown: false, intervention: false, combat: false };
     expect(matchBattleOutcomes(def, bataille, doubles).map((b) => b.note)).toEqual(['stupefiant']);
   });

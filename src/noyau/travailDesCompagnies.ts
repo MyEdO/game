@@ -7,6 +7,7 @@
  * complète lui est due ou qu'aucune ne lui a été payée (`retenueAuTravail`). Aucun entre-deux ne s'y ouvre ni ne s'y clôt.
  * LDB 08 l.107-118 ; CRB 021 l.236, l.736 ; CRB 048 l.143-153 ; Lustria 83 l.100 ; MyEdO/game#7009 ; MyEdO/game#7129
  */
+import { issueDeTest } from '../engine/issueDeTest';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -139,8 +140,7 @@ export const TABLES = {
       if (!hero || !step.result) return {};
       const cat = get().catalogue;
       const def = garanti(activityById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Activité de Revenus');
-      const { success, sl, roll } = step.result;
-      const bande = garanti(matchOutcomes(def, { success, sl, roll: roll ?? null }).find((b) => b.payoutPct != null), def.id, 'bande d’issue des Revenus');
+      const bande = garanti(matchOutcomes(def, { issue: issueDeTest(step.result, { requis: 0 }, cat), roll: step.result.roll ?? null }, cat).find((b) => b.payoutPct != null), def.id, 'bande d’issue des Revenus');
       const source = sourceDuHeros(get(), hero.id, step.meta?.sourceDeRevenu === undefined ? undefined : String(step.meta.sourceDeRevenu));
       const { brass: gain } = gainDesRevenus(get(), hero, garanti(bande.payoutPct, def.id, 'part des Revenus'), battleRng(), source?.statut, source?.id);
       if (gain === 0) return {};

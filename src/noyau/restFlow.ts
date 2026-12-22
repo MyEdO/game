@@ -65,7 +65,7 @@ import {
   issueDeLInfection,
 } from '../engine/disease';
 import { applyOps, type OpsCtx } from '../engine/ops';
-import { issueDeMarge } from '../engine/issueDeTest';
+import { issueDeTest } from '../engine/issueDeTest';
 import { flattenFlow } from '../engine/flowCore';
 import { applyFractureEnd, passiveMods } from '../engine/trauma';
 import type { CouvertDuJour, DeferredUpkeepTest } from './upkeep';
@@ -463,6 +463,7 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
   if (!genuineExposureFail(hero, kind, row.result)) {
     return { applique: row.result!.success ? [] : [ligneDeTexte(t('exp.sealskinHeld', { name: nomDe(hero) }))] };
   }
+  const issue = issueDeTest(row.result!, { requis: 0 }, get().catalogue);
   // LDB 18 l.332
   const heavy = kind === 'chaleur' && entreeOfferteDe('stakes', 'exposition-delestage', get().catalogue) ? heaviestPossession(hero, get().catalogue) : undefined;
   const drop = heavy ? choiceStep({
@@ -470,7 +471,7 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
     label: t('step.possessionLourde'),
     options: [{ key: 'jeter', label: t('opt.jeter', { quoi: heavy.label }) }, { key: 'garder', label: t('opt.garderPaquetage') }],
     defaultChoice: 'garder', // consommé par `runCascadeImmediate` (repos multi-jours)
-    ...(band.meta?.temperature ? { meta: { temperature: band.meta.temperature } } : {}),
+    meta: { issue, ...(band.meta?.temperature ? { temperature: band.meta.temperature } : {}) },
   }) : undefined;
   if (heavy && drop) {
     return { applique: [], insert: [drop] };
@@ -479,7 +480,7 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
   const vagues = Number(band.meta?.waves ?? 1);
   const restantes = vagues - Number(band.meta?.wave ?? 0) - 1;
   const ecoulees = band.kind === 'exposition-nocturne' && vagues > 1 ? Math.round(8 * 60 * restantes / vagues) : 0;
-  return appliquerLEchecDExposition(get, set, hero, kind, band.meta?.temperature, [], ecoulees);
+  return appliquerLEchecDExposition(get, set, hero, kind, band.meta?.temperature, issue, [], ecoulees);
 }, (get, _set, band, _ctx, drops) => {
   // La vague suivante se construit après les délestages : le dernier la déclenche (`meta.nextWaveOf`).
   if (!drops.length) return nextExposureWave(get, band);
@@ -1388,7 +1389,7 @@ export const TABLES = {
       const band = ctx.steps.find((s) => s.id === step.meta?.nextWaveOf);
       const applique: Applique = [];
       if (step.chosen === 'jeter') dropHeaviestPossession(hero, applique, { libelle: t('step.possessionLourde') }, get().catalogue); // LDB 18 l.332
-      const sortie = step.chosen === 'jeter' ? { applique } : appliquerLEchecDExposition(get, set, hero, 'chaleur', step.meta?.temperature);
+      const sortie = step.chosen === 'jeter' ? { applique } : appliquerLEchecDExposition(get, set, hero, 'chaleur', step.meta?.temperature, step.meta?.issue);
       return { ...sortie, insert: band ? nextExposureWave(get, band) : [] };
     },
     // LDB 09 l.554 ; MyEdO/game#6112
@@ -1497,17 +1498,18 @@ export const TABLES = {
       // pneumonie, EDOC 08 l.104-108). Donnée-driven : aucun id n'est nommé ici.
       if (row.result!.success) return {};
       const opsEchec = row.meta?.opsEchec ?? [];
-      // `sl` (DR négatif de l'échec) → alimente `rollTable{addNegativeSL}` (Vers de carie : « ajoutez le
+      // L'issue du Test (DR négatif de l'échec) → alimente `rollTable{addNegativeSL}` (Vers de carie : « ajoutez le
       // nombre de DR négatifs », MSRC 16 l.90) et les échelles `perSL` de ces ops.
       // L'ORIGINE du symptôme (sa maladie, ou l'objet qui l'octroie) est l'entité SOURCE de ce qu'il inflige : tout effet
       // actif posé par ces ops (Trait octroyé, État durable) porte son ancrage de règle, donc sa fiche à l'écran.
-      return { applique: opsDeLaSource(get, set, hero, opsEchec, row.meta?.source, { issue: issueDeMarge(row.result!.sl) }) };
+      return { applique: opsDeLaSource(get, set, hero, opsEchec, row.meta?.source, { issue: issueDeTest(row.result!, { requis: 0 }, get().catalogue) }) };
     }),
     // LDB 20 l.176 ; CRB 039 l.181
     'maladie-perte-localisee': bandeDeNuit((get, set, _band, row, hero) => {
       const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName ?? '') };
-      const { applique, perte } = compterLaPerteLocalisee(hero, source.id, row.result!.success, Number(row.meta?.be ?? 0), get().catalogue);
-      return { applique: perte ? [...applique, ...opsDeLaSource(get, set, hero, perte.ops, source, { location: perte.localisation })] : applique };
+      const issue = issueDeTest(row.result!, { requis: 0 }, get().catalogue);
+      const { applique, perte } = compterLaPerteLocalisee(hero, source.id, issue, Number(row.meta?.be ?? 0), get().catalogue);
+      return { applique: perte ? [...applique, ...opsDeLaSource(get, set, hero, perte.ops, source, { location: perte.localisation, issue })] : applique };
     }),
     // MSRC 16 l.140 ; LDB 20 l.176 ; CRB 039 l.179
     'localisation-de-maladie': (get, set, step, hero) => {
@@ -1538,7 +1540,7 @@ export const TABLES = {
         .filter((p) => presents.includes(p.id) && p.id !== hero.id && p.id !== row.meta?.patientId)
         .sort((a, b) => Number(exposes.has(b.id)) - Number(exposes.has(a.id)));
       protegerDeLaMaladie(hero, maladies, jour);
-      for (const p of autres.slice(0, aLaReussite + slBonus({ issue: issueDeMarge(row.result!.sl) }, perSL) - 1)) {
+      for (const p of autres.slice(0, aLaReussite + slBonus({ issue: issueDeTest(row.result!, { requis: 0 }, cat) }, perSL) - 1)) {
         protegerDeLaMaladie(p.porteur, maladies, jour);
         p.ecrire();
       }
@@ -1551,12 +1553,13 @@ export const TABLES = {
       const noeud = garanti(entreeDe('symptoms', symptome, catalogue)?.aLaFin, symptome, 'Test à la fin du symptôme');
       const jet = garanti(estJete(row.result) ? row.result : undefined, row.id, 'jet de fin du symptôme');
       if (jet.success) return {};
+      const issue = issueDeTest(jet, { requis: 0 }, catalogue);
       const lieu = hitLocationByShape(reverseRoll(jet.roll), hero.bodyShape, catalogue);
-      const ops = flattenFlow(noeud.echec, { ...condCtx(get), location: lieu }, catalogue).flatMap((e) => (e.type === 'ops' ? e.ops : []));
+      const ops = flattenFlow(noeud.echec, { ...condCtx(get), location: lieu, issue }, catalogue).flatMap((e) => (e.type === 'ops' ? e.ops : []));
       const source = garanti(row.meta?.source, symptome, 'origine de la fin du symptôme');
       return { applique: [
         entreeDeFait(hero, { genre: 'localisation', cible: hero.id, camp: campOf(hero), valeur: lieu }, { entite: source }),
-        ...opsDeLaSource(get, set, hero, ops, source, { location: lieu }),
+        ...opsDeLaSource(get, set, hero, ops, source, { location: lieu, issue }),
       ] };
     }),
     contagion: appliquerContagion,

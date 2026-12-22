@@ -55,6 +55,7 @@ import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catal
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
+import { issueDeTest } from '../engine/issueDeTest';
 import { jeterLeDe, cibleDuTest, isAstoundingSuccess, estJete, cibleMesuree } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
@@ -650,11 +651,11 @@ function applyBattleOutcome(mb: MassBattleState, o: BattleOutcome, amount: numbe
 }
 
 /** ADE II 08 l.208, l.217 */
-function testResolution(success: boolean, sl: number, roll: number, def: Pick<ActivityDef, 'generalDownOn'>, cat: Catalogue): BattleResolution {
+function testResolution(issue: BattleResolution['issue'], roll: number, def: Pick<ActivityDef, 'generalDownOn'>, cat: Catalogue): BattleResolution {
   const generalDown = def.generalDownOn === 'stupefying'
-    ? isAstoundingSuccess(success, sl, getTestPolicy(cat).paliers)
-    : success && def.generalDownOn === 'success';
-  return { success, sl, roll, hits: 0, kills: 0, generalDown, intervention: false, combat: false };
+    ? isAstoundingSuccess(issue.reussi, issue.sl, getTestPolicy(cat).paliers)
+    : issue.reussi && def.generalDownOn === 'success';
+  return { issue, roll, hits: 0, kills: 0, generalDown, intervention: false, combat: false };
 }
 
 /** Applique les bandes d'issue de bataille d'une résolution (deltas `battle` + enchaînements `chains`),
@@ -679,7 +680,7 @@ function applyBattleBands(
   const ref = { category: 'activities', id: def.id } as const;
   const lines: EntreeDuJournal[] = [entreeDeCompte({
     flux: 'batailleDeMasse', quoi: 'resolution', ...(isScene ? { scene: ref } : { activite: ref }),
-    ...(effets.length ? { effets: [effets[0], ...effets.slice(1)] as const } : { effets: [] as const, reussie: res.success }),
+    ...(effets.length ? { effets: [effets[0], ...effets.slice(1)] as const } : { effets: [] as const, reussie: res.issue.reussi }),
     enchaine: uniq(chains).map((id) => ({ category: 'activities', id })),
   })];
   next = {
@@ -689,7 +690,7 @@ function applyBattleBands(
       actedHeroes: uniq([...next.actedHeroes, ...heroes]),
       imposed: uniq([...next.imposed, ...chains]),
       // ADE II 08 l.219-221
-      activeThreats: def.sceneKind === 'threat' && res.success ? next.activeThreats.filter((id) => id !== def.id) : next.activeThreats,
+      activeThreats: def.sceneKind === 'threat' && res.issue.reussi ? next.activeThreats.filter((id) => id !== def.id) : next.activeThreats,
     } : {}),
   };
   return { mb: next, lines };
@@ -707,7 +708,7 @@ function applyHoldResolution(
   let next: MassBattleState = { ...mb, sceneState: { ...mb.sceneState, [scene.id]: r.next } };
   if (r.held) {
     // ADE II 08 l.163
-    const tenue = testResolution(true, jet.sl, jet.roll, scene, cat);
+    const tenue = testResolution({ reussi: true, sl: jet.sl }, jet.roll, scene, cat);
     const effets: EffetDeBataille[] = [];
     for (const b of matchBattleOutcomes(scene, tenue, cat)) {
       for (const o of (b.battle ?? [])) {
@@ -742,9 +743,9 @@ function appliquerLaPreparation(get: Get, set: Set, step: CascadeStep & { result
   const cat = get().catalogue;
   const mb = garanti(get().massBattle, step.id, 'bataille de la préparation');
   const def = garanti(battleActivityById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Activité de préparation');
-  const { success, sl } = issueEntiere(step); // ADE II 08 l.75, l.102
-  const applied = applyBattleBands(mb, def, testResolution(success, sl, step.result.roll, def, cat), [], false, get().forgerUnId, cat);
-  const next = success && def.grantsFlag ? { ...applied.mb, [def.grantsFlag]: true } as MassBattleState : applied.mb;
+  const issue = issueDeTest(issueEntiere(step), { requis: 0 }, cat); // ADE II 08 l.75, l.102
+  const applied = applyBattleBands(mb, def, testResolution(issue, step.result.roll, def, cat), [], false, get().forgerUnId, cat);
+  const next = issue.reussi && def.grantsFlag ? { ...applied.mb, [def.grantsFlag]: true } as MassBattleState : applied.mb;
   set({ massBattle: { ...next, activitiesDone: uniq([...next.activitiesDone, def.id]) } });
   const meneur = String(step.meta?.heroId);
   depenserDesActivites(get, set, meneur);
@@ -760,7 +761,7 @@ function appliquerLaScene(get: Get, set: Set, step: CascadeStep & { result: Casc
   const cat = get().catalogue;
   const scene = garanti(battleSceneById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Scène de bataille');
   const r = issueEntiere(step);
-  const applied = applyBattleBands(garanti(get().massBattle, step.id, 'bataille de la Scène'), scene, testResolution(r.success, r.sl, r.roll, scene, cat), participantsDuJet(step), true, get().forgerUnId, cat);
+  const applied = applyBattleBands(garanti(get().massBattle, step.id, 'bataille de la Scène'), scene, testResolution(issueDeTest(r, { requis: 0 }, cat), r.roll, scene, cat), participantsDuJet(step), true, get().forgerUnId, cat);
   set({ massBattle: applied.mb });
   return applied.lines;
 }
@@ -838,8 +839,8 @@ export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcom
   if (scene) {
     const res: BattleResolution = outcome === 'victoire'
       // Victoire : le général (la rencontre) est neutralisé ; intervention si > 1 frappeur (Duel l.225).
-      ? { success: true, sl: 0, roll: null, hits: cs.hits, kills, generalDown: true, intervention: cs.hitters.length > 1, combat: true }
-      : { success: false, sl: 0, roll: null, hits: cs.hits, kills: 0, generalDown: false, intervention: cs.hitters.length > 1, combat: true };
+      ? { issue: { reussi: true, sl: 0 }, roll: null, hits: cs.hits, kills, generalDown: true, intervention: cs.hitters.length > 1, combat: true }
+      : { issue: { reussi: false, sl: 0 }, roll: null, hits: cs.hits, kills: 0, generalDown: false, intervention: cs.hitters.length > 1, combat: true };
     const applied = applyBattleBands(next, scene, res, cs.hitters, true, get().forgerUnId, cat);
     next = applied.mb;
     lines.push(entreeDeJalon({

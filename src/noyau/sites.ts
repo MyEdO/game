@@ -14,7 +14,7 @@ import { estUnGain, faitsDe, type Applique } from '../engine/faits';
 import { entreeDeDonnee, type RefusDuCanal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { findTableEntry, tableOuverte } from '../engine/tables';
-import { estJete, type EchecSansJet } from '../engine/tests';
+import { estJete, type EchecSansJet, type JetPose } from '../engine/tests';
 import type { Combatant, GriefDeLObjet } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -259,7 +259,7 @@ function apresLeJour(etat: EtatDuSite, rangee: RangeeDeSite, def: ActivityDef, r
  *  journée qu'elle ouvre (`dejaDites`, `cascade.ts`). */
 function resoudreLaFouille(
   get: Get, set: Set, hero: Combatant, def: ActivityDef, spec: TravelActivitySpec,
-  roll: { roll: number; target: number; sl: number; success: boolean } | EchecSansJet | null,
+  roll: JetPose | EchecSansJet | null,
   visite?: CascadeStepMeta['visite'],
 ): { applique: Applique; dejaDites?: true } {
   const avant = new Set((hero.items ?? []).map((i) => i.uid));
