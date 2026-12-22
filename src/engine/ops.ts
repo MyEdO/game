@@ -20,7 +20,8 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { RNG, type DiceSpec, rollDice, totalDuDe } from './dice';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
-import { hitLocationByShape, LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
+import { hitLocationByShape } from './localisationDuCoup';
+import { LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
 import {
   type PoseDEtat,
   lierMainAuSaignement,

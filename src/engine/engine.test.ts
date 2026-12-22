@@ -1,4 +1,4 @@
-import { hitLocationByShape } from './localisations';
+import { hitLocationByShape } from './localisationDuCoup';
 import { elanFixe } from './elan.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from './idsDeTest.testkit';

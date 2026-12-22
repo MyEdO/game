@@ -1,4 +1,4 @@
-import { hitLocationByShape } from '../engine/localisations';
+import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { type EntreeDuJournal } from '../engine/journal';

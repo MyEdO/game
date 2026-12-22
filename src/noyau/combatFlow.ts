@@ -63,7 +63,8 @@ import {
   type ModificateursDuTest,
   avecDR,
 } from '../engine/types';
-import { hitLocationByShape, brasDeLaMain } from '../engine/localisations';
+import { hitLocationByShape } from '../engine/localisationDuCoup';
+import { brasDeLaMain } from '../engine/localisations';
 import { battleRng } from './battleRng';
 import {
   entiteDAction,

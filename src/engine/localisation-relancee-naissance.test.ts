@@ -1,4 +1,4 @@
-import { hitLocationByShape } from './localisations';
+import { hitLocationByShape } from './localisationDuCoup';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { resolveMelee } from './combat';
