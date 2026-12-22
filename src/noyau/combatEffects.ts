@@ -34,7 +34,7 @@ import type {
   CandidatDuTest,
   JetDuGroupe,
 } from './pendings';
-import { WORLD_STEP_OWNER, type PorteurDuFlow } from './pendings';
+import { WORLD_STEP_OWNER, type ObjetEnJeu, type PorteurDuFlow } from './pendings';
 import { ouvrirDialogue } from './dialogue';
 import { revealToStep } from './revealStep';
 import { Combatant, type Difficulty, type DiseaseExposure, type EffectSource, type LigneDeSource, type ModLine } from '../engine/types';
@@ -1323,7 +1323,8 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *    (`resolveBoardEvent`, `resolvePortArrival`, `finalizeFastVoyage`, `seaVoyageFlow.ts`), `tables.json` et les
  *    Événements d'une sorte d'Entreprise de `lieux-services.json` (`jouerLaRangee`, `rangeesDeTable.ts`), et le Test au
  *    départ d'un profil de `profils-de-voyage.json` (`etapeOrientation`, `travelPostes.ts`), et la suite d'un échec
- *    d'Exposition d'une température de `weather.json` (`appliquerLEchecDExposition`, `echecDExposition.ts`) — le
+ *    d'Exposition d'une température de `weather.json` (`appliquerLEchecDExposition`, `echecDExposition.ts`), et celle
+ *    d'une bande d'issue de `activities.json` (`appliquerLeProduitFini`, `interludeFlow.ts`) — le
  *    marcheur de scène, donc sa table, sans les participants : sa grammaire (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer,
  *    au départ du voyage et aux tables `nature: rencontre`, `mecaniqueDe(REGIMES_DU_MONDE).flow` aux autres tables et aux
  *    Événements d'Entreprise, `mecaniqueDe(REGIMES_DES_HEROS_VISES).flow` à la température) n'en prouve pas le placement ;
@@ -2021,7 +2022,7 @@ export interface EffectEnv {
    *  LDB 22 l.5 */
   porteurId?: string;
   /** L'objet en jeu de ce lot (`PorteurDuFlow.objet`). */
-  objet?: string;
+  objet?: ObjetEnJeu;
   /** Cibles d'un effet `party`/`hero` (héros vivants concernés, bon ensemble) — `effectTargets`. */
   targets(on: 'groupe' | 'heros', heroId?: string): Combatant[];
   /**
@@ -2799,7 +2800,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (horsCible) throw new Error(horsCible);
       // Refusée AVANT tout `set` (aucune op de la feuille, aucun dé posé) : la série s'ouvre hors bataille, une à la fois.
       if (feuilleAuthoree.ops.some(estOpDAttaquesSubies) && rencontreEngagee(env.get())) throw new Error(t('eff.attaquesSubiesSerieEngagee'));
-      const base = { rng: battleRng(), sl: env.sl, auteurId: null, ...(env.objet !== undefined ? { objet: env.objet } : {}) };
+      const base = { rng: battleRng(), sl: env.sl, auteurId: null, ...(env.objet !== undefined ? { objet: env.objet.uid } : {}) };
       const e = resoudreLesOpsDuMonde(env, feuilleAuthoree, base.rng);
       if (!e) return;
       if (on === 'navire') { appliquerAuNavire(env.get, env.set, e, { idNeuf: env.get().forgerUnId, ...base, label: e.label ?? env.label }).forEach((l) => env.get().ecrireAuJournal(l)); return; }

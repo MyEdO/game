@@ -172,10 +172,18 @@ export type DialogueTransition = EtatDialogue | 'close';
 /** Le héros qui porte un Flow (`runFlow`) ; la rangée de table qui l'a tiré (`source`, id stable), sous laquelle les ops du
  *  monde de ses branches s'écrivent (`jouerLesOpsDuMonde`) ; l'Activité d'interlude qu'il pratique (`activite`), que ses
  *  Tests jettent (`modulerLeJet`) ; `pourSaCompagnie` : le Flow est celui de toute la compagnie du héros, qui en est le
- *  référent : ses Conditions se jugent sur elle, ses Tests se proposent à chacun de ses membres ; `objet` : l'uid de l'objet
- *  en jeu, parmi ceux du héros, que lisent ses ops (`OpsCtx.objet`). LDB 22 l.5 ; LDB 23 l.197 ; CRB 024 l.50-54 ;
+ *  référent : ses Conditions se jugent sur elle, ses Tests se proposent à chacun de ses membres ; `objet` : l'objet
+ *  en jeu, parmi ceux du héros, que lisent ses ops. LDB 22 l.5 ; LDB 23 l.197 ; CRB 024 l.50-54 ;
  *  CRB 046 l.5 ; CRB 047 l.5 ; Lustria 83 l.108 ; ADE II 04 l.104-115 */
-export interface PorteurDuFlow { heroId: string; source?: string; activite?: IdDActivite; pourSaCompagnie?: true; objet?: string }
+export interface PorteurDuFlow { heroId: string; source?: string; activite?: IdDActivite; pourSaCompagnie?: true; objet?: ObjetEnJeu }
+
+/** L'objet en jeu d'un Flow, par son uid, et les termes de la commande qui l'a fait naître (op `commanderUnOuvrage`), s'il
+ *  en vient. ADE II 04 l.104-115 */
+export interface ObjetEnJeu { uid: string; commande?: CommandeDOuvrage }
+
+/** Les termes d'un artefact commandé : ses semaines de travail, et les artisans qui en jettent le produit fini.
+ *  ADE II 04 l.58, l.83 */
+export interface CommandeDOuvrage extends Pick<Extract<GameOp, { op: 'commanderUnOuvrage' }>, 'artisans'> { semaines: number }
 
 /** La ligne d'un candidat à un cran de Soutien (`cranDuSoutien`) : sa valeur soutenue, sa ligne montée, et le Soutien
  *  qui l'a montée. #6561 */
@@ -1714,6 +1722,9 @@ export interface CascadeStepMeta {
   lieu?: IdDeLieu;
   /** Le héros dont l'étape avance ou achève l'artefact (`Combatant.craft`). ADE II 04 l.94-104 */
   ouvrageDe?: string;
+  /** L'uid de l'artefact commandé dont l'étape jette le produit fini (`EtatDeJeu.pendingOrders`) ; absent, celui que le
+   *  héros fabrique. ADE II 04 l.102 */
+  objetCommande?: string;
   /** L'établissement d'un héros dont l'étape tire l'Événement (`evenementDInterlude`), et la rangée d'une autre table
    *  jouée à la suite de la tirée. DSLF 060 l.5, l.51 */
   bien?: import('../data/schemas/grammaire/lieu').RefDeLieu;

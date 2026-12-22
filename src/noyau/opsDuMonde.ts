@@ -81,7 +81,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { jouerLaRangee } from './rangeesDeTable';
 import { choiceStep } from './rollSeam';
 import { pushStep } from './cascade';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep, ObjetEnJeu } from './pendings';
 import { tableDuHeros, voiesDeGain } from './verdictsDInterlude';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { statusMeets } from '../engine/social';
@@ -236,7 +236,7 @@ export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp, porteurId?: string): 
 /** Ce que l'appelant sait de la liste qui porte les ops : son libellé, son dé, le référent de ses quantités, les héros
  *  qu'elle vise, la cotisation du porteur du Flow qui la joue (`porteurDuFlow`), qui paie et encaisse ses ops du groupe à
  *  la place de leur portée, la rangée de table qui l'a tirée (`source`, id stable), s'il en est une, la bête liée de
- *  l'étape qui la joue (`bete`, UID de possession) que lisent les ops de la bête, l'objet en jeu (`objet`, son uid)
+ *  l'étape qui la joue (`bete`, UID de possession) que lisent les ops de la bête, l'objet en jeu (`objet`)
  *  que lisent celles de l'ouvrage, et les dés déjà tombés à la porte pour
  *  ses ops (`des`, par `cleDeDe`), et le DR du Test dont elle est la branche (`sl`). MyEdO/game#7105 ; DSLF 060 l.51 */
 export interface ContexteDuMonde {
@@ -247,7 +247,7 @@ export interface ContexteDuMonde {
   cotisation?: Cotisation;
   source?: string;
   bete?: string;
-  objet?: string;
+  objet?: ObjetEnJeu;
   des?: ReadonlyMap<string, number>;
   groupe?: string;
   sl?: number;

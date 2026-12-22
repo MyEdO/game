@@ -675,6 +675,8 @@ const metaDesChampsDuPrix = { montant: { label: 'montant' }, objets: { label: 'o
  *  prend, et qui le paie. MyEdO/game#5468 */
 export const prixSchema = nommerChamps(z.strictObject({ montant: montantSansTirageSchema, objets: objetsDuPrixSchema.optional(), payeur: payeurSchema }), metaDesChampsDuPrix);
 export type PrixSansTirage = z.output<typeof prixSchema>;
+/** L'artisan d'une commande (op `commanderUnOuvrage`) : son profil du Bestiaire, sa carrière, le Niveau qu'il y a atteint. */
+const artisanDeCommandeSchema = nommerChamps(z.strictObject({ profil: ref('creature'), carriere: ref('career'), niveau: z.number().int().min(1).max(4) }), { profil: { label: 'profil' }, carriere: { label: 'carrière' }, niveau: { label: 'niveau' } });
 /** Le montant d'un prix lu sur l'Entreprise du héros qui le paie, ou sur l'établissement de la sorte `sorte` qu'il tient
  *  (`bienDuHeros`) : `pct` pour cent de son coût de référence (`cout`), de l'intérêt de son niveau (`interet`), ou du
  *  dernier coût payé pour l'établissement (`dernierCout`). ADE3 09 l.39 ; ADE3 10 l.31 ; ADE3 17 l.33 ; DSLF 060 l.11, l.15 */
@@ -1279,10 +1281,12 @@ const DECLARATIONS_D_OPS = {
   failliteBancaire: nommerChamps(z.strictObject({ op: z.literal('failliteBancaire') }), { op: { label: "opération" } }),
   /** Une Faveur de niveau `level` que sa rangée vaut au héros visé : due AU héros, ou PAR lui (`sens: 'due'`), au lieu
    *  où se tient le groupe ; `mecene` : due par lui au mécène de ce lieu, qu'elle lui donne (`EtatDeJeu.mecenes`), sans
-   *  rien poser hors d'un lieu ou au lieu qui en a déjà un. LDB 22 l.12 ; CRB 047 l.85 ; Lustria 86 l.38 ; Lustria 87 l.31 */
-  faveurAcquise: nommerChamps(z.strictObject({ op: z.literal('faveurAcquise'), level: favorLevelSchema, sens: z.literal('due').optional(), mecene: z.literal(true).optional() })
-    .refine((o) => !o.mecene || o.sens === 'due', { message: 'faveurAcquise : la Faveur du mécène est due par le héros (`sens: due`).' }),
-  { op: { label: "opération" }, level: { label: "niveau de la Faveur" }, sens: { label: "due par le héros" }, mecene: { label: "au mécène du lieu" } }),
+   *  rien poser hors d'un lieu ou au lieu qui en a déjà un ; `envers` : due par lui à un membre de cette carrière. LDB 22 l.12 ;
+   *  LDB 23 l.100 ; CRB 047 l.85 ; CRB 048 l.123 ; Lustria 86 l.38 ; Lustria 87 l.31 */
+  faveurAcquise: nommerChamps(z.strictObject({ op: z.literal('faveurAcquise'), level: favorLevelSchema, sens: z.literal('due').optional(), mecene: z.literal(true).optional(), envers: ref('career').optional() })
+    .refine((o) => !o.mecene || o.sens === 'due', { message: 'faveurAcquise : la Faveur du mécène est due par le héros (`sens: due`).' })
+    .refine((o) => !o.envers || (o.sens === 'due' && !o.mecene), { message: 'faveurAcquise : la Faveur envers une carrière est due par le héros (`sens: due`), jamais au mécène.' }),
+  { op: { label: "opération" }, level: { label: "niveau de la Faveur" }, sens: { label: "due par le héros" }, mecene: { label: "au mécène du lieu" }, envers: { label: "à un membre de la carrière" } }),
   /** La Faveur due par le héros visé que son créancier rappelle, acquittée (`acquitterLaFaveur`) : la plus haute des
    *  `niveaux`, ex aequo la plus ancienne, sous `continent` contractée sur le continent du lieu (`faveursDuesDe`) ; sans
    *  telle Faveur, rien. Lustria 87 l.83 */
@@ -1306,8 +1310,22 @@ const DECLARATIONS_D_OPS = {
   /** L'objet en jeu (`PorteurDuFlow.objet`) est repris au héros visé et attend (`EtatDeJeu.pendingOrders`) `pct` pour cent
    *  du temps de création de son genre (`artefacts.json`, `semaines`), en semaines entières. ADE II 04 l.111 */
   retarderLOuvrage: nommerChamps(z.strictObject({ op: z.literal('retarderLOuvrage'), pct: z.number().int().min(1) }), { op: { label: "opération" }, pct: { label: "retard (%)" } }),
-  /** L'objet en jeu (`PorteurDuFlow.objet`) est perdu pour le héros visé. ADE II 04 l.114-115 */
-  recommencerLOuvrage: nommerChamps(z.strictObject({ op: z.literal('recommencerLOuvrage') }), { op: { label: "opération" } }),
+  /** L'objet en jeu (`PorteurDuFlow.objet`) est perdu pour le héros visé ; sous `auxFraisDeLArtisan`, l'ouvrage qu'il a
+   *  commandé (`commanderUnOuvrage`) se remet au travail : même délai, mêmes artisans. ADE II 04 l.114-115 */
+  recommencerLOuvrage: nommerChamps(z.strictObject({ op: z.literal('recommencerLOuvrage'), auxFraisDeLArtisan: z.literal(true).optional() }), { op: { label: "opération" }, auxFraisDeLArtisan: { label: "l’artisan recommence une commande à ses frais" } }),
+  /** Le héros visé commande un artefact, en attente (`EtatDeJeu.pendingOrders`) `facteurDeDelai` fois le temps de création
+   *  de son genre (`artefacts.json`, `semaines`) : les `artisans` y tiennent les Tests du produit fini, chacun le `profil`
+   *  du Bestiaire porté au `niveau` de sa `carriere` (`porterAuParcours`). `qualites` : celles que la commande ajoute aux
+   *  capacités choisies ; `ouvrage` : la Possession et toutes ses Qualités, que pose la composition de l'Activité
+   *  (`flowDeLActivite`). ADE II 04 l.58, l.79, l.83 */
+  commanderUnOuvrage: nommerChamps(z.strictObject({
+    op: z.literal('commanderUnOuvrage'),
+    facteurDeDelai: z.number().int().min(1),
+    artisans: nommerChamps(z.strictObject({ savant: artisanDeCommandeSchema, artisan: artisanDeCommandeSchema }), { savant: { label: "qui tient le Savoir (Magie)" }, artisan: { label: "qui tient le Métier" } }),
+    qualites: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
+    ouvrage: nommerChamps(z.strictObject({ id: idDe('trapping'), qualites: listeSansCle(z.array(qualityRefSchema).min(1)) }), { id: { label: "Possession", texte: { regime: "technique" } }, qualites: { label: "Qualités" } }).optional(),
+  }).refine((o) => (o.qualites === undefined) !== (o.ouvrage === undefined), { message: 'commanderUnOuvrage : exactement l’une de `qualites` (en donnée) ou `ouvrage` (posé par la composition).' }),
+  { op: { label: "opération" }, facteurDeDelai: { label: "multiple du temps de création" }, artisans: { label: "artisans" }, qualites: { label: "Qualités ajoutées aux capacités" }, ouvrage: { label: "ouvrage commandé" } }),
   /** Le héros visé rembourse `montant` sous de cuivre de la dette de son Entreprise, que la composition de l'Activité pose
    *  (`flowDeLActivite`) et que sa prise a payé : la dette diminuée, effacée soldée, le remboursement investi
    *  (`entrepriseRemboursee`). ADE3 07 l.15 ; ADE3 12 l.19 */
@@ -3546,6 +3564,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   financerUneExpedition: 'Expédition financée (intermède)',
   retarderLOuvrage: 'Ouvrage achevé en retard (intermède)',
   recommencerLOuvrage: 'Ouvrage perdu (intermède)',
+  commanderUnOuvrage: 'Artefact commandé (intermède)',
   rembourser: 'Dette d’Entreprise remboursée (intermède)',
   interetMajore: 'Intérêt suivant de l’Entreprise majoré',
   entrepriseSaisie: 'Entreprise saisie par son créancier',

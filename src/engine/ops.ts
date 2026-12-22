@@ -2730,6 +2730,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'financerUneExpedition':
       case 'retarderLOuvrage':
       case 'recommencerLOuvrage':
+      case 'commanderUnOuvrage':
       case 'rembourser':
       case 'interetMajore':
       case 'entrepriseSaisie':
