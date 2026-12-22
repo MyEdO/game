@@ -2,7 +2,8 @@
 et reproduit ses éléments publiés sans lire hors de ses entrées (`reconstruction.DUneFamille`). Chaque famille `kit`
 d'une apparence de `src/data/structureAppearance.json` a son modèle. Son GLB porte un nœud racine à mesh pour chaque
 pièce (`PIECES_D_ARETE`, `src/data/schemas/piecesDArete.ts`), à l'origine de l'arête, dans son repère
-(`arete/geometrie.py`) : X le long d'elle, centrée, d'un bout à l'autre de sa longueur ; Y de son pied à sa hauteur ;
+(`arete/geometrie.py`) : X le long d'elle, centrée, d'un bout à l'autre de sa longueur, celle d'un pan
+(`LONGUEUR_DE_PAN_M`, même module) ; Y de son pied à sa hauteur ;
 Z son épaisseur, centrée pour le mur ; l'échelle seule se dresse contre le plan de l'arête, du pied à la hauteur du kit,
 sans tenir sa longueur ni son épaisseur. Chaque nœud tient dans son budget de triangles et n'est fait que de coques
 closes aux faces vers le dehors (`banc_des_kits.py`, commun aux kits d'escalier). Une pièce pleine (`PLEINES`) ne laisse passer aucun jour à
@@ -22,7 +23,9 @@ FAMILLE = 'arete'
 sys.path.insert(0, str(ICI / FAMILLE))
 from geometrie import DROITE, GAUCHE, MILIEU  # noqa: E402
 from menuiserie import VITRE  # noqa: E402
-PIECES = set(json.loads(lancer(ICI / FAMILLE / 'pieces.mjs', [], '')))
+DU_NOYAU = json.loads(lancer(ICI / FAMILLE / 'pieces.mjs', [], ''))
+PIECES = set(DU_NOYAU['pieces'])
+LONGUEUR_DE_PAN_M = DU_NOYAU['longueurDePanM']
 POSITIONS = (GAUCHE, MILIEU, DROITE)
 PLEINES = ('mur', 'fenetre-close')
 ECHELLE = 'echelle'
@@ -53,6 +56,11 @@ class Construction(DesKits, unittest.TestCase):
         donnee = ICI.parents[1] / 'src' / 'data' / 'structureAppearance.json'
         apparences = json.loads(donnee.read_text(encoding='utf-8'))
         self.assertEqual(sorted({a['kit'] for a in apparences} - set(self.bati)), [])
+
+    def test_chaque_kit_court_la_longueur_d_un_pan(self):
+        for modele, bati in sorted(self.bati.items()):
+            with self.subTest(modele=modele):
+                self.assertEqual(bati['D']['LONGUEUR'], LONGUEUR_DE_PAN_M)
 
     def test_chaque_noeud_racine_est_une_piece_ou_sa_position_dans_une_ouverture(self):
         for _, _, glb in self.chaque():

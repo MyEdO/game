@@ -17,6 +17,7 @@ import {
   rouverte,
 } from '../bancDeLExpedition.testkit';
 import { BELLIGERANTE, FACTIONS_DES_CRANS, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
+import type { ClotureBlock } from '../data/schemas/defs-scenes/narratif';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { GameOp } from '../engine/ops';
 import { auSiege } from '../hote/geste.testkit';
@@ -81,6 +82,12 @@ function gagner(o: PartieAuGroupe, id: string): void {
   if (!r || 'visite' in r) throw new Error('une rencontre attend');
   rendreLIssue(o, r.camps[0].includes(id) ? 'victoire' : 'defaite');
 }
+
+/** La fin de campagne du drapeau `fini`, et le geste qui le lève. MyEdO/game#7432 */
+const FIN: ClotureBlock = { id: 'fini', when: { kind: 'flag', expr: 'fini' }, titre: 'Fin' };
+const finir = (o: PartieAuGroupe) =>
+  expect(o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'setFlag', flag: FIN.id, value: true } } }).refus).toBeUndefined();
+const recap = (o: PartieAuGroupe) => etat(o).pendingChapterRecap?.titre ?? null;
 
 /** La compagnie du groupe et son héros `h1`, de la guilde, à `lieu`. */
 function leGroupe(o: PartieAuGroupe, lieu: string): string {
@@ -238,6 +245,26 @@ describe('la compagnie de l’IA fouille après sa victoire (MyEdO/game#5274)', 
     });
   }, 120_000);
 
+  it('une fin de campagne due pendant que la visite du vainqueur attend le siège se pose une fois la visite rendue (MyEdO/game#7432)', () => {
+    const jeuATenir = jeuAccompagne(APRES_VICTOIRE);
+    const o = lancer(carteAuSite(PROFANEE), jeuATenir, {}, { clotures: [FIN] });
+    avec(o, () => {
+      const c = defricheurs(o);
+      deplacer(o, c, RUINES);
+      poserSous(o, 'Ligue', ['l1'], RUINES, LIGUE, 'explorateurs');
+      resoudreLeTour(o);
+      gagner(o, c);
+      expect(affaires(o).map((r) => 'visite' in r && r.visite), 'prémisse : la visite attend').toEqual([c]);
+      finir(o);
+      expect(recap(o), 'la visite attend').toBeNull();
+      const { numero } = etat(o).tourDeCampagne!;
+      const derivee = ouvrirLaRencontre(o, jeuATenir);
+      expect([geste(derivee, 'entrerAuSite'), geste(derivee, 'fouillerLeSite', ['r1', FOUILLES.sansTest])]).toEqual([null, null]);
+      rendreLaRencontreJouee(o, derivee);
+      expect([or(o, c), affaires(o), etat(o).tourDeCampagne!.numero, recap(o)]).toEqual([1, [], numero + 1, 'Fin']);
+    });
+  }, 120_000);
+
   it('la compagnie du groupe que l’IA mène fouille comme une autre', () => {
     const o = lancer(carteAuSite(PROFANEE), garnison());
     const g = leGroupe(o, RUINES);
@@ -292,8 +319,8 @@ describe('la compagnie de l’IA fouille après sa victoire (MyEdO/game#5274)', 
 
 describe('la compagnie du groupe fouille après sa victoire (MyEdO/game#5274)', () => {
   /** Le groupe aux ruines face à la Ligue, toutes deux tenues par le siège. */
-  const face = (reglage: ReglageDuTour = APRES_VICTOIRE) => {
-    const o = lancer(carteAuSite(PROFANEE), jeuDeLExpedition(reglage));
+  const face = (reglage: ReglageDuTour = APRES_VICTOIRE, clotures: readonly ClotureBlock[] = []) => {
+    const o = lancer(carteAuSite(PROFANEE), jeuDeLExpedition(reglage), {}, { clotures });
     const g = leGroupe(o, RUINES);
     const l = poserSous(o, 'Ligue', ['l1'], RUINES, LIGUE, undefined);
     return { o, g, l };
@@ -348,6 +375,26 @@ describe('la compagnie du groupe fouille après sa victoire (MyEdO/game#5274)', 
       expect(refusDEntrer(relue), 'un tour sans bataille referme le site').toEqual({ motif: 'siteSansVictoire' });
       return relue;
     });
+  }, 120_000);
+
+  it('une fin de campagne due pendant sa fouille : le récap se pose, le tour se refuse par la fin, et il quitte le site, le récap ajourné comme validé (MyEdO/game#7432)', () => {
+    for (const sortie of ['fenetreFermer', 'fenetreValider']) {
+      const { o, g, l } = face(APRES_VICTOIRE, [FIN]);
+      avec(o, () => {
+        tourTenu(o, g, l);
+        gagner(o, g);
+        expect([geste(o, 'entrerAuSite'), geste(o, 'fouillerLeSite', [etat(o).party[0].id, FOUILLES.sansTest])]).toEqual([null, null]);
+        draineCascade(() => etat(o));
+        expect([etat(o).site?.lieu, recap(o)], 'prémisse : au site, sans fin due').toEqual([RUINES, null]);
+        etat(o).fenetreFermer('ecranDuLieu');
+        finir(o);
+        expect([etat(o).site?.lieu, recap(o), geste(o, 'resoudreLeTour')], sortie).toEqual([RUINES, 'Fin', { motif: 'campagneFinie' }]);
+        expect(geste(o, sortie, ['finDeChapitre'])).toBeNull();
+        expect([geste(o, 'quitterLeSite'), etat(o).site, etat(o).sitesVisites[RUINES]?.closes], sortie).toEqual([null, null, [FOUILLES.sansTest]]);
+        expect([recap(o), etat(o).clotureConsommee], sortie).toEqual(sortie === 'fenetreFermer' ? ['Fin', false] : [null, true]);
+        expect(geste(o, 'resoudreLeTour')).toEqual({ motif: 'campagneFinie' });
+      });
+    }
   }, 120_000);
 
   it('refusée après l’impasse, après la victoire d’un autre au même lieu, et après la sienne ailleurs', () => {

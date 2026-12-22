@@ -351,6 +351,15 @@ export interface Objective {
   tenue?: { minutes: number; depuis?: number };
 }
 
+/** Une Condition relue `vraie` ou fausse à la minute `maintenant`, à tenir `minutes`, vraie depuis `depuis` à la relecture
+ *  d'avant : la minute de sa première relecture vraie, absente à une fausse, et si elle a tenu (`atteinte`). Règle UNIQUE
+ *  des objectifs (`Objective.tenue`) et des fins de campagne (`Jeu.finsTenues`). PUR. MyEdO/game#7216 ; MyEdO/game#7432 */
+export function relireLaTenue(vraie: boolean, { minutes, depuis }: NonNullable<Objective['tenue']>, maintenant: number): { depuis?: number; atteinte: boolean } {
+  if (!vraie) return { atteinte: false };
+  const debut = depuis ?? maintenant;
+  return { depuis: debut, atteinte: maintenant - debut >= minutes };
+}
+
 /** Les objectifs `a` et `b` ont-ils la même clé : même porteur, de la même branche, même `id`. Égalité UNIQUE de la pile
  *  et de son archive. MyEdO/game#7017 ; MyEdO/game#7019 */
 export const memeCleDObjectif = (a: Pick<Objective, 'id' | 'porteur'>, b: Pick<Objective, 'id' | 'porteur'>): boolean =>
@@ -723,17 +732,26 @@ export interface EtatDeJeu {
    *  (`fenetreValider('ouverture')`), re-posée à la clôture (`fenetreValider('finDeChapitre')`) ; null = aucun chapitre borné. */
   chapitreDepuis: ChapitreDepuis | null;
   /** La clôture authorée du paquet courant a été CONSOMMÉE (#717) — posé par `fenetreValider('finDeChapitre')`, lu par
-   *  `armChapterRecapIfDue`. La clôture est une Condition, et une Condition vraie le RESTE (un drapeau
-   *  ne se retire pas) : sans ce fait, le verbe suivant ré-armerait un récap vide, à l'infini.
-   *  Un seul booléen suffit : un paquet porte UNE `narratif.cloture`, et le fait meurt avec la partie
+   *  `armChapterRecapIfDue`. Une fin atteinte le RESTE (`finAtteinte`) : sans ce fait, le verbe suivant ré-armerait un récap vide, à l'infini.
+   *  Un seul booléen suffit : la première fin atteinte de `narratif.clotures` ferme le paquet, plus aucun tour de campagne
+   *  ne s'y résout (`refusDeResoudreLeTour`), et le fait meurt avec la partie
    *  (`lancerLaScene` remet l'état à l'init, `chargerLeProjet` y repasse pour tout paquet chargé). */
   clotureConsommee: boolean;
+  /** La minute de la première relecture vraie de chaque fin de `narratif.clotures` vraie à la dernière, par son id
+   *  (`relireLaTenue`) ; seul écrivain, `armChapterRecapIfDue`. Vidée en nouvelle partie. MyEdO/game#7432 */
+  finsTenues: Record<string, number>;
+  /** L'id de la fin de `narratif.clotures` dont le récap s'est armé, `null` avant elle : elle reste due, sa Condition
+   *  retombée (`clotureDue`) ; seul écrivain, `armChapterRecapIfDue`. Vidée en nouvelle partie. MyEdO/game#7432 */
+  finAtteinte: string | null;
   /** Ouverture cérémonielle EN ATTENTE (#717) — posée par `chargerLeProjet` APRÈS `lancerLaScene` (qui remet
    *  l'état à l'init), tenue par la fenêtre `ouverture` (`modalArbiter.ts`). */
   pendingOuverture: OuvertureBlock | null;
   /** Récap de fin de chapitre EN ATTENTE (#717) — armé par `armChapterRecapIfDue` quand la CLÔTURE
    *  authorée devient vraie, tenu par la fenêtre `finDeChapitre` (`modalArbiter.ts`). */
   pendingChapterRecap: ChapterRecap | null;
+  /** Le récap ajourné par sa sortie (`sortiesDuChapitre`) : `armChapterRecapIfDue` ne le repose pas avant la prochaine
+   *  intention, que `Partie.envoyer` ouvre en l'effaçant. MyEdO/game#7432 */
+  recapAjourne: boolean;
   /** État runtime du carnet d'enquête (#670, mécanique MAISON) — keyé par id d'`Indice`
    *  (`indiceDuNarratif`), absent = indice CACHÉ. CAMPAGNE-scopée : survit aux transitions
    *  de scène (une enquête traverse plusieurs scènes), vidée en nouvelle partie (`lancerLaScene`). */
@@ -1161,6 +1179,9 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     contratsOffertsAuGroupe: [],
     chapitreDepuis: null,
     clotureConsommee: false,
+    finsTenues: {},
+    finAtteinte: null,
+    recapAjourne: false,
     clues: {},
     explored: {},
     personnesVues: {},

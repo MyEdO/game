@@ -26,7 +26,7 @@ import type { IdDeCompagnie } from './designations';
 import { dansSaPortee, griefsDuMonde } from './griefs';
 import { engage } from './creation/engagement.testkit';
 import { COMPTOIR, OBJETS, RANGEES, RUINES, TABLE_DES_RUINES, carteAuSite } from './sites.testkit';
-import { siteEnVue } from './sites';
+import { poursuitesEnVue, siteEnVue } from './sites';
 import { CONQUERANTS, REGLAGE, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 
 poserLeBancDeLExpedition();
@@ -147,6 +147,22 @@ describe('la table de sites du livre d’un jeu (MyEdO/game#5274)', () => {
       sousLaBase(() => fouillerLeSite(heros.id, POURSUITE_DU_PROJET));
       const etape = s().pendingCascade?.participants[0];
       expect([String(etape?.label), etape?.rollLabel, etape?.base]).toEqual([expect.stringContaining('Flair des gravats'), 'Flair des gravats', effectiveChar(heros, 'initiative', s().catalogue)]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('les poursuivants d’une poursuite du livre se franchissent (MyEdO/game#7442)', () => {
+    const o = auxRuines(jeuDuProjet(livreDePoursuite(false)), TABLE_DU_PROJET);
+    const s = () => o.partie.etat();
+    try {
+      s().entrerAuSite();
+      draineCascade(s);
+      s().fouillerLeSite(s().party[0].id, FOUILLE_DU_PROJET);
+      expect(poursuitesEnVue(s()).map((p) => p.activite), 'prémisse').toEqual([POURSUITE_DU_PROJET]);
+      const { franchirLaGarde } = s();
+      sousLaBase(() => franchirLaGarde(POURSUITE_DU_PROJET));
+      expect(poursuitesEnVue(s())).toEqual([]);
     } finally {
       o.partie.fermer();
     }

@@ -5,7 +5,12 @@ import { z } from 'zod';
 import { entreeDe } from '../catalogue/catalogue';
 import { rangeeDeSite } from '../catalogue/sites';
 import { structureDuDomaine } from './interne/domaine';
-import { metaDesChamps, nommerChamps } from './meta';
+import { listeSansCle } from './liste-sans-cle';
+import {
+  metaDesChamps,
+  nommerChamps,
+  nommerNoeud,
+} from './meta';
 import { META_PROSE, proseAdressable, type ContexteProse } from './prose';
 import { affinerAvecCatalogues, ref, refs } from './ref';
 import { LIEUX_DE_LA_CARTE } from './route';
@@ -68,6 +73,13 @@ export const siteDuLieuSchema = structureDuDomaine(nommerChamps(affinerAvecCatal
   raison: 'Seule la carte pose un site sur un lieu et désigne son repli dans la portée des lieux de cette carte.',
   ticket: 6500,
 });
+
+/** Les créatures qui tiennent un site ou poursuivent la compagnie, et leur nombre. Lustria 84 l.44-51, 85 l.27-51 ;
+ *  MyEdO/game#7442 */
+export const adversairesDuSiteSchema = structureDuDomaine(
+  listeSansCle(z.array(ref('creature', { nombre: nommerNoeud(z.number().int().min(1), { nom: 'effectif' }) })).min(1)),
+  { raison: 'Seules la garde et la poursuite d’un site se tiennent par un effectif fixe de créatures.', ticket: 7442 },
+);
 
 /** Les prises qui déclenchent une activité de poursuite, sa portée et sa relève. Lustria 84 l.44-51, 85 l.27-51 ;
  *  MyEdO/game#6501 */

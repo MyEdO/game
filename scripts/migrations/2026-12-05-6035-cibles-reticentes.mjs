@@ -45,7 +45,7 @@ const APRES = {
     effects: { kind: 'sequence', etapes: [{
       kind: 'si', condition: ADVERSAIRE,
       alors: {
-        kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'intermediaire' },
+        kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'intermediaire', menace: 'magie' },
         reussite: opsSur('target', [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }]),
         echec: opsSur('target', [{ op: 'grantTrait', trait: { id: 'frenesie' } }]),
       },
@@ -92,7 +92,7 @@ const APRES = {
       {
         kind: 'si', condition: ADVERSAIRE,
         alors: {
-          kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'facile' },
+          kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'facile', menace: 'magie' },
           reussite: { kind: 'sequence', etapes: [] },
           echec: opsSur('target', teleportAiles),
         },

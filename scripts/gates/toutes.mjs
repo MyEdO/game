@@ -637,7 +637,7 @@ export const ECRIT_LU = {
         'la page du roguelite et ses feuilles sous la sortie ignorée par git ; sa seule gate lectrice, ' +
         '`roguelite:recette`, le suit dans le job `roguelite-recette` de ci.yml, une SÉRIE',
     },
-    ...lectureDesZones(['roguelite'], ['tsconfig.json', 'package.json', 'scripts/web/']),
+    ...lectureDesZones(['roguelite', 'godot'], ['tsconfig.json', 'package.json', 'scripts/web/']),
     raison:
       'vite (scripts/web/construire-une-page.mjs, lu par projets/roguelite/construire.mjs, #4929, #5010, #5582) empaquette la façade du noyau du roguelite et son interface, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/roguelite/ (`ecritFerme`)',
@@ -664,7 +664,7 @@ export const ECRIT_LU = {
         'la page de Lustrie et ses feuilles sous la sortie ignorée par git ; sa seule gate lectrice, ' +
         '`lustrie:recette`, le suit dans le job `lustrie-recette` de ci.yml, une SÉRIE',
     },
-    ...lectureDesZones(['lustrie'], ['tsconfig.json', 'package.json', 'scripts/web/']),
+    ...lectureDesZones(['lustrie', 'godot'], ['tsconfig.json', 'package.json', 'scripts/web/']),
     raison:
       'vite (scripts/web/construire-une-page.mjs, lu par projets/lustrie/construire.mjs, #5582, #7006) empaquette la façade du noyau de Lustrie (`partie.ts`) et sa page, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/lustrie/ (`ecritFerme`)',
@@ -699,7 +699,7 @@ export const ECRIT_LU = {
       'dist/chroniques/':
         'la page d’observation du projet chroniques et ses feuilles sous la sortie ignorée par git, qu’aucune gate ne lit',
     },
-    ...lectureDesZones(['chroniques'], ['tsconfig.json', 'package.json', 'scripts/web/']),
+    ...lectureDesZones(['chroniques', 'godot'], ['tsconfig.json', 'package.json', 'scripts/web/']),
     raison:
       'vite (scripts/web/construire-une-page.mjs, lu par projets/chroniques/construire.mjs, #5582, #5584) empaquette la façade du noyau du projet chroniques (`partie.ts`) et sa page, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/chroniques/ (`ecritFerme`)',
@@ -711,7 +711,7 @@ export const ECRIT_LU = {
         'la page du projet malepierre et ses feuilles sous la sortie ignorée par git ; sa seule gate lectrice, ' +
         '`malepierre:recette`, le suit dans le job `roguelite-recette` de ci.yml, une SÉRIE',
     },
-    ...lectureDesZones(['malepierre'], ['tsconfig.json', 'package.json', 'scripts/web/']),
+    ...lectureDesZones(['malepierre', 'godot'], ['tsconfig.json', 'package.json', 'scripts/web/']),
     raison:
       'vite (scripts/web/construire-une-page.mjs, lu par projets/malepierre/construire.mjs, #5582, #5205) empaquette la façade du noyau du projet malepierre (`partie.ts`) et sa page, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/malepierre/ (`ecritFerme`)',
@@ -733,7 +733,7 @@ export const ECRIT_LU = {
       'dist/atelier-pnj/':
         'la page de l’Atelier des PNJ, ses feuilles et `paquets.json` sous la sortie ignorée par git, qu’aucune gate ne lit',
     },
-    ...lectureDesZones(['atelier-pnj'], ['projets/', 'scripts/', 'Source/', 'tsconfig.json', 'package.json']),
+    ...lectureDesZones(['atelier-pnj', 'godot'], ['projets/', 'scripts/', 'Source/', 'tsconfig.json', 'package.json']),
     raison: RETRAIT_WORKTREE_FERME +
       'vite (scripts/web/construire-une-page.mjs, lu par projets/atelier-pnj/construire.mjs, #5582, #5705) empaquette la façade du noyau de l’Atelier des PNJ (`atelier.ts`) et sa page, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/atelier-pnj/ (`ecritFerme`) ; ' +
@@ -748,12 +748,47 @@ export const ECRIT_LU = {
     ecrit: [],
     ecritFerme: {
       'dist/ubersreik/':
-        'la page du projet ubersreik et ses feuilles sous la sortie ignorée par git, qu’aucune gate ne lit',
+        'la page du projet ubersreik, ses feuilles, sa ville, ses textures et ses modèles sous la sortie ignorée par git, qu’aucune gate ne lit',
+      'projets/ubersreik/releve/habitants/':
+        'les mêmes corps épinglés que `atelier-des-villes:construire`',
+      'hotes/godot/projet/textures/':
+        'les mêmes copies de textures épinglées que `atelier-des-villes:construire` (`recupererEpingles`), qui la précède ' +
+        'dans le job `roguelite-recette` et joue chaque fois qu’elle joue (son `lit` contient le sien)',
     },
-    ...lectureDesZones(['ubersreik'], ['tsconfig.json', 'package.json', 'scripts/web/']),
+    ...lectureDesZones(['ubersreik', 'godot'], ['scripts/', 'Source/', 'tsconfig.json', 'package.json']),
     raison:
       'vite (scripts/web/construire-une-page.mjs, lu par projets/ubersreik/construire.mjs, #5582, #5994) empaquette la façade du noyau du projet ubersreik (`partie.ts`) et sa page, ' +
-      'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/ubersreik/ (`ecritFerme`)',
+      'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/ubersreik/ (`ecritFerme`) ; ' +
+      '`deposerLesRessourcesDImmersion` y dépose sa ville (`villesDImmersion` du seul projet : son `arrivees-quartiers.json`, ' +
+      'son relevé et son document de src/scenes/villes/), les textures épinglées de hotes/godot/projet/textures/ ' +
+      '(`deposerLesTextures`) et les GLB validés par `listage` (hotes/godot/listage.mjs), comme `atelier-des-villes:construire`. ' +
+      'Le greffon de prose (scripts/source/) LIT Source/. ' +
+      'Sonde strace 2026-12-21, textures épinglées présentes : aucune écriture hors de dist/ubersreik/ et du cache',
+  },
+  'atelier-des-villes:construire': {
+    ecrit: [],
+    ecritFerme: {
+      'dist/atelier-des-villes/':
+        'la page de l’Atelier des villes, ses feuilles, ses villes, ses textures et ses modèles sous la sortie ignorée par git, qu’aucune gate ne lit',
+      'projets/ubersreik/releve/habitants/':
+        '`preparerLesHabitants` (scripts/web/construire-une-page.mjs) y tire un corps épinglé du cache ou de la Release, ' +
+        'seulement s’il y manque ; les GLB y sont gitignorés, `provenance.json` n’y est jamais écrite',
+      'hotes/godot/projet/textures/':
+        '`recupererEpingles` (hotes/godot/asset/epingles.ts, lu par `deposerLesTextures`) y copie une texture épinglée, ' +
+        'tirée du cache `~/.cache/wfrp-modeles-3d/` (hors de l’arbre) ou de la Release, seulement si elle y manque ou n’a ' +
+        'pas la somme de sa provenance commitée ; ses images sont gitignorées (hotes/godot/projet/.gitignore), sa ' +
+        '`provenance.json` n’est jamais écrite',
+    },
+    ...lectureDesZones(['atelier-des-villes', 'godot'], ['projets/', 'scripts/', 'Source/', 'tsconfig.json', 'package.json']),
+    raison:
+      'vite (scripts/web/construire-une-page.mjs, lu par projets/atelier-des-villes/construire.mjs, #5582, #7142) empaquette la façade du noyau de l’Atelier des villes (`atelier.ts`) et sa page, ' +
+      'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/atelier-des-villes/ (`ecritFerme`) ; ' +
+      '`deposerLesRessourcesDImmersion` y dépose les villes : `villesDImmersion` liste projets/ entier, lit chaque ' +
+      '`arrivees-quartiers.json` et le relevé du projet qui le porte, et chaque document de src/scenes/villes/ ; les textures ' +
+      'épinglées de hotes/godot/projet/textures/ (`deposerLesTextures`), et les GLB des kits d’arête, des décors et des ' +
+      'véhicules rigides de hotes/godot/projet/modeles/, validés par `listage` (hotes/godot/listage.mjs), dont le cache des ' +
+      'vérifications vit hors de l’arbre (`~/.cache/wfrp-modeles-3d/`). Le greffon de prose (scripts/source/) LIT Source/. ' +
+      'Sonde strace 2026-12-21, textures épinglées présentes : aucune écriture hors de dist/atelier-des-villes/ et du cache',
   },
   'personnage-3d:tests': {
     ecrit: [],
@@ -780,7 +815,7 @@ export const ECRIT_LU = {
       '`decor/polygones.mjs`), `test_arete.py` les arêtes d’`arete/`, d’après la forme des apparences de ' +
       '`src/data/structureAppearance.json` et la hauteur d’un niveau (`METRES_PER_LEVEL` de ' +
       '`src/noyau/monde/relief.ts`, que lance `arete/niveau.mjs`) et les pièces d’une arête (`PIECES_D_ARETE` de ' +
-      '`src/data/schemas/piecesDArete.ts`, que lance `arete/pieces.mjs`) et leurs places dans une suite ' +
+      '`src/data/schemas/piecesDArete.ts`, que lance `arete/pieces.mjs`, avec la longueur d’un pan, `LONGUEUR_DE_PAN_M`) et leurs places dans une suite ' +
       '(`POSITIONS_DANS_L_OUVERTURE` du même module, que lance `arete/positions.mjs`), `test_escalier.py` les escaliers d’`escalier/` ' +
       'et les pièces d’un côté de marches (`PIECES_D_ESCALIER` du même module, que lance `escalier/pieces.mjs`), ' +
       'chaque famille de kit d’escalier qu’un terrain nomme (`kitDEscalier` de `src/data/terrains.json`) ayant son modèle, ' +
