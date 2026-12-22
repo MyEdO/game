@@ -191,27 +191,27 @@
   },
   "course-poursuite-en-mer-course-poursuite-en-mer-sommation": {
     "date": "2026-12-22",
-    "empreinte": "3dd32baf40b4a5d406da9e9a5866e453d01dde312e256c565da99116e5247372",
+    "empreinte": "e1e616958e79dcc6bb9f713ccad412e4b2f579c7be74122e43ba294d1ef81716",
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
   },
   "course-poursuite-en-mer-course-poursuite-en-mer-test-tombe": {
     "date": "2026-12-22",
-    "empreinte": "ebaed39eed1d74aa5d63aed97b9fad8e0042f84758a28dc750cbee9afb2a098c",
+    "empreinte": "5fa264aa1ef61d7e5b2a83d292858a35891aca0b9d32dea930e4f1f0f6ee883c",
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
   },
   "course-poursuite-en-mer-course-poursuite-en-mer-test": {
     "date": "2026-12-22",
-    "empreinte": "d74537c8ed9979dffc7b0be9d5cfb49a6fc0a48997139bd0b069799aa71680ea",
+    "empreinte": "cfb1daaf4ebaca727abdd07a736d8e3117cd7b7cd5fd5991869d86c3f04b1a64",
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
   },
   "course-poursuite-en-mer-course-poursuite-en-mer-tribut": {
     "date": "2026-12-22",
-    "empreinte": "24f81fe977de13c593d65125fb80a97a18060e7e042163809f9be0a4e74fbff9",
+    "empreinte": "6994b50434952e55d4afd6f756ee7f25c945e96988c46ad0dfcced8bfd66aede",
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
   },
   "course-poursuite-en-mer-course-poursuite-en-mer": {
     "date": "2026-12-22",
-    "empreinte": "ee55b3025f74615b4b5f86602d166e8283ed425918a0ddad8dec1749711b29db",
+    "empreinte": "da8db4dc5c57cd36b630b0db562d7e519ce3afb9c5b943ba77e06c7aa91e9ed7",
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
   },
   "creation-creation-race": {
@@ -456,7 +456,7 @@
   },
   "evenement-de-route-evenement-de-route-issue": {
     "date": "2026-12-22",
-    "empreinte": "7b2cd03dea4dadfca4774344af7d42257db41fe07128d33ca13c3e7aff528657",
+    "empreinte": "fe96522687fe4c38c7f1f3a035862550372aa649bbfadabc775b93aabe8d049c",
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
   },
   "evenement-de-route-evenement-de-route": {
@@ -836,12 +836,12 @@
   },
   "poursuite-terrestre-poursuite-terrestre-rattrapes": {
     "date": "2026-12-22",
-    "empreinte": "c2396312038152f75555a72a402edb7c6616a55b2b0693bd95ec6d8409c0dc85",
+    "empreinte": "798a1d51ef0dc14f35fd836bb5b4b054a95b4e82a9eee4640d8d5fc7b5062cb0",
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
   },
   "poursuite-terrestre-poursuite-terrestre": {
     "date": "2026-12-22",
-    "empreinte": "43665f615161d09e8440a0e78496bd3268f0ad4d21d82e47e173e55c349fe073",
+    "empreinte": "948b3d51fcaea7bbaa8900fa1d6d1f3e63eeec3b2a177410d227c9a47e7705a1",
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
   },
   "sauvegardes-combat": {
@@ -961,7 +961,7 @@
   },
   "voyage-en-mer-voyage-en-mer": {
     "date": "2026-12-22",
-    "empreinte": "7c6f985444a9bb09d423e60c364427783f719aa9d57a49f15e6895fcbc4aa016",
+    "empreinte": "02c664ec4e7460ee015ae8c71d551d59e5f78088bfc541b279c545ff94cf245e",
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
   },
   "voyage-fluvial-voyage-fluvial-peril": {
@@ -971,7 +971,7 @@
   },
   "voyage-fluvial-voyage-fluvial": {
     "date": "2026-12-22",
-    "empreinte": "18a39b213be28280c7f755bca353add53a527ae071c6294f5050b9f86e6db29f",
+    "empreinte": "05fbb5f6d15316ec0176001565ee8e0db9dae3dd5b7f78aed8f015c34c13a8eb",
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
   },
   "creation-creation-carriere-dotations": {
