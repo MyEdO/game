@@ -51,7 +51,7 @@ describe('Tableaux des Incantations Imparfaites — `VDM 02 l.218-263`', () => {
     // Dé posé sur 88 : la rangée « Marqué par la Magie » n'applique rien et prescrit le lancer Majeur.
     const relance = {
       tirage: { gravite: 'mineure', jet: 88, rangee: { category: 'imparfaiteMineureVdm', id: 'mineure-vdm-marque-par-la-magie' } },
-      ops: [], targetOps: [], reroll: 'majeure',
+      ops: [], targetOps: [], relance: { gravite: 'majeure' },
     };
     expect(tirerAuDe('mineure', 88, cat, { domaine: 'feu' })).toEqual(relance);
     expect(tirerAuDe('mineure', 88, cat)).toEqual(relance);
@@ -62,9 +62,9 @@ describe('Tableaux des Incantations Imparfaites — `VDM 02 l.218-263`', () => {
     const sansMarque = collectionDuCatalogue('domains', cat).filter((d) => !d.tables?.arcaneMark);
     expect(sansMarque.length).toBeGreaterThan(0);
     for (const d of sansMarque) {
-      const { tirage, reroll } = tirerAuDe('mineure', 88, cat, { domaine: d.id });
+      const { tirage, relance } = tirerAuDe('mineure', 88, cat, { domaine: d.id });
       expect(tirage.rangee.id, d.id).toBe('mineure-vdm-marque-par-la-magie');
-      expect(reroll, d.id).toBe('majeure');
+      expect(relance, d.id).toEqual({ gravite: 'majeure' });
     }
   });
 });

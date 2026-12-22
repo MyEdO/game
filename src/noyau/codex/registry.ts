@@ -9,6 +9,7 @@
  * entrée dans `CODEX_SPECS`**, que `satisfies Record<CleCodex, …>` exige ; enrichir = ajouter des
  * sections (data), pas un composant.
  */
+import { LIBELLE_DE_GRAVITE, type MiscastSeverity } from '../../engine/miscast';
 import { avecSigne } from '../../lib/avecSigne';
 import { composeRollLabel } from '../rollSeam';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -1153,11 +1154,14 @@ function miscastTestSection(t: NonNullable<MiscastRowEntry['test']>, cat: Catalo
 }
 
 /** Item Codex d'une entrée de table miscast (Incantation Imparfaite / Colère des dieux) — plage d100 →
- *  nom, effet immédiat (`ops`, dialecte) + Test imbriqué éventuel + relance (cascade/multiplication). */
-function miscastRowItem(e: MiscastRowEntry, de: DeDeTable, cat: Catalogue): CodexItem {
+ *  nom, effet immédiat (`ops`, dialecte) + Test imbriqué éventuel + relance : ses jets sur la table de sa gravité, celle
+ *  de la table à défaut (`gravite`) ; celle d'une rangée à table du Domaine ne se joue qu'à défaut de cette table. */
+function miscastRowItem(e: MiscastRowEntry, de: DeDeTable, gravite: MiscastSeverity | undefined, cat: Catalogue): CodexItem {
+  const relance = e.domainTable ? undefined : e.relance;
+  const visee = relance?.gravite ?? gravite;
   return depuisEnveloppe(e, {
     sub: bandeAuDe(de, e.min, e.max),
-    meta: facts(e.reroll ? fact(tr('codex.fiche.relance'), e.reroll === 'majeure' ? tr('codex.fiche.cascadeTableauMajeur') : tr('codex.fiche.multiplication2TiragesMineurs')) : null),
+    meta: facts(relance ? fact(tr('codex.fiche.relance'), `${relance.fois ?? 1} × ${tr(visee ? LIBELLE_DE_GRAVITE[visee] : 'step.incantationImparfaite')}`) : null),
     sections: sections(
       e.ops?.length ? { title: tr('codex.fiche.effetImmediat'), layout: 'list', rows: e.ops.map((op) => miscastOpRow(op, cat)) } : null,
       e.targetOps?.length ? { title: tr('codex.fiche.effetSurLesCibles'), layout: 'list', rows: e.targetOps.map((op) => miscastOpRow(op, cat)) } : null,
@@ -1175,7 +1179,8 @@ function fichesDeTableMiscast(
   const rangees = collectionDuCatalogue(cle, cat);
   if (!rangees.length) return [];
   const de = deDeTirageDe<typeof miscastDef>(racine, tableId);
-  return rangees.map((e) => miscastRowItem(e, de, cat));
+  const gravite = racine.find((table) => table.id === tableId)?.gravite;
+  return rangees.map((e) => miscastRowItem(e, de, gravite, cat));
 }
 
 /** Portée d'un modificateur de Test/NI environnemental (Domaines/Vent dominant/Magie du Chaos/Sorts

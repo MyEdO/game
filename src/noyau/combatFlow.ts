@@ -6311,7 +6311,7 @@ function faimALIncantation(get: Get, caster: Combatant, spell: SpellData, compon
  *  (LDB 40 l.89) : aucun plafond à borner, et son plancher est 01 (`clamp` inutile, `mod` positif). */
 export function miscastTableDecl(ctx: PendingMiscastStep, cat: Catalogue): CascadeTableDecl {
   return {
-    tableId: miscastTableId(ctx.severity, cat),
+    tableId: miscastTableId(ctx.severity, cat, ctx.sansRemplacement),
     ...(ctx.severity === 'colere' ? { modPerActor: { counter: 'sinPoints' as const, factor: 10 } } : {}),
   };
 }
@@ -11966,11 +11966,9 @@ export const TABLES = {
     },
     /**
      * La LIGNE tirée (`result.id` via le dé posé, jamais un re-lookup local) résout le contrecoup. Une
-     * ligne à RELANCE n'applique RIEN : elle INSÈRE l'étape du lancer suivant, pilotable à son tour —
-     * « Chaos en cascade : effectuez un nouveau lancer sur le Tableau des Incantations Imparfaites
-     * Majeures » (LDB 46 l.55) ; « Multiplication d'infortune : effectuez deux lancers sur cette table,
-     * en relançant tous les résultats entre 91-00 » (l.54, d'où les deux étapes filles `rerollHigh`, chez
-     * qui un dé effectif ≥ 91 insère une étape de plus sur la même table).
+     * ligne à RELANCE n'applique RIEN : elle INSÈRE les étapes des lancers suivants (`relance`), pilotables à leur
+     * tour, chez qui un dé effectif d'au moins `relancerDes` insère une étape de plus sur la même table ; la table qui
+     * relance `sansRemplacement` n'en remplace plus aucune pour toute la descendance. LDB 46 l.54-55 ; EERC p.19
      */
     tableDIncantationImparfaite: (get, set, step, caster) => {
       const ctx = step.incantationImparfaite;
@@ -11985,20 +11983,24 @@ export const TABLES = {
       if (m.tirage.rangee.id !== rolled.id) {
         throw new Error(`Imparfaite : la ligne appliquée (« ${m.tirage.rangee.id} ») n'est pas celle affichée (« ${rolled.id} », dé ${rolled.roll}→${rolled.die}) — le modificateur a bougé entre le jet et sa validation.`);
       }
-      if (m.reroll) {
+      const aRelancer = ctx.relancerDes !== undefined && rolled.die >= ctx.relancerDes;
+      if (aRelancer || m.relance) {
         // Le JET de cette étape compte pour la Corruption de Sorcellerie même s'il ne fait que relancer
         // (LDB 49 l.5, verbatim au site de `finishMiscast`) : par JET, pas par Imparfaite résolue.
         const corruption = sorceryCorruption(get, set, caster, ctx);
-        // Les lancers d'une relance ne portent PAS le +10 de Péché (la Colère ne relance jamais).
         const relance = (over: Partial<PendingMiscastStep>, suffixe: string) =>
           tableStep(miscastTableSpec(caster, { ...ctx, ...over }, `${step.id}-${suffixe}`, catalogue));
         // Un mint qui REFUSE n'insère rien (politique de la porte : DEV throw, PROD dégradé) — le canal
         // `insert` ne porte donc que les étapes réellement montées.
         const sortie = (insert: readonly (BuiltCascadeStep | undefined)[]) =>
           ({ insert: insert.filter((s): s is BuiltCascadeStep => !!s), ...(corruption.length ? { applique: corruption } : {}) });
-        if (ctx.rerollHigh && rolled.die >= 91) return sortie([relance({}, 'relance')]);
-        if (m.reroll === 'mineure-x2') return sortie([relance({ rerollHigh: true }, 'x2-0'), relance({ rerollHigh: true }, 'x2-1')]);
-        return sortie([relance({ severity: 'majeure', rerollHigh: false }, 'majeure')]);
+        if (aRelancer || !m.relance) return sortie([relance({}, 'relance')]);
+        const { gravite = ctx.severity, fois = 1, relancerDes, sansRemplacement } = m.relance;
+        const over: Partial<PendingMiscastStep> = {
+          severity: gravite, relancerDes,
+          ...(sansRemplacement ? { sansRemplacement: [...(ctx.sansRemplacement ?? []), table.tableId] } : {}),
+        };
+        return sortie(Array.from({ length: fois }, (_, k) => relance(over, fois === 1 ? gravite : `${gravite}-${k}`)));
       }
       const fin = finishMiscast(get, set, caster, ctx, table.tableId, m, catalogue);
       // Le dénouement est au journal (`finishMiscast`) ; l'étape de révélation le montre quand elle est poussée.

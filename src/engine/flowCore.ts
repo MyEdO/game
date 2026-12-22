@@ -591,6 +591,17 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
   }
 }
 
+/** La table de `tables` qui se joue à la place de `tableId`, `undefined` si aucune : la remplaçante dont la Condition est
+ *  vraie sous `ctx` (`remplace`), puis celle qui la remplace, jusqu'à épuisement, chacune une fois. Les tables `levees` ne remplacent rien.
+ *  Lustria 87 l.7 ; Lustria 86 l.5 ; VDM 02 l.218, l.243 */
+export function tableQuiRemplace(
+  tables: readonly { readonly id: string; readonly remplace?: { readonly tables: readonly string[]; readonly quand: Condition } }[],
+  tableId: string, ctx: ConditionCtx, cat: Catalogue, levees: readonly string[] = [],
+): string | undefined {
+  const remplacante = tables.find(({ id, remplace }) => !levees.includes(id) && remplace?.tables.includes(tableId) && evalCondition(remplace.quand, ctx, cat));
+  return remplacante && (tableQuiRemplace(tables, remplacante.id, ctx, cat, [...levees, remplacante.id]) ?? remplacante.id);
+}
+
 /** Construit le contexte d'évaluation depuis l'état de jeu (drapeaux/horloge/groupe/bourse) — source
  *  UNIQUE pour que tous les sites (triggers, `si`, choix de dialogue) lisent le MÊME état. */
 export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: number; party?: ConditionCtx['party']; money?: Purse; etats?: Record<string, string>; activites?: Readonly<Record<string, number>>; devoirs?: Readonly<Record<string, true>> }): ConditionCtx {

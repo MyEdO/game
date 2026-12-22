@@ -1050,16 +1050,17 @@ export interface PendingMutationStep {
  *  (#942 L6, LDB 46 / LDB 40) : la sévérité DÉCIDE la table (`miscastTableId`). AUCUN compteur n'y est
  *  recopié — le +10 par Point de Péché est déclaré en modificateur VIVANT sur la table
  *  (`CascadeTableDecl.modPerActor`, lu à l'instant du jet) et l'expiation de l.53 décrémente la valeur
- *  VIVANTE au dénouement. `rerollHigh` marque les étapes NÉES d'une relance bornée (« Multiplication
- *  d'infortune : […] en relançant tous les résultats entre 91-00 », LDB 46 l.54) : chez elles, un
- *  91-00 se relance sur la même table. */
+ *  VIVANTE au dénouement. */
 export interface PendingMiscastStep {
   casterId: string;
   severity: import('../engine/miscast').MiscastSeverity;
   domainId?: string;
   sorceryCorruption?: boolean;
   suppressReveal?: boolean;
-  rerollHigh?: boolean;
+  /** Le dé effectif à partir duquel l'étape, née d'une relance bornée, se relance sur la même table (`relance.relancerDes`). LDB 46 l.54 */
+  relancerDes?: number;
+  /** Les tables dont une relance de la lignée a levé le remplacement (`relance.sansRemplacement`), par id. EERC p.19 */
+  sansRemplacement?: readonly string[];
   /** CIBLES de l'incantation qui a déclenché le tirage : elles reçoivent les `targetOps` de la ligne
    *  (« vos cibles », LDB 40 l.64). Absent : tirage sans incantation ciblée. */
   targetIds?: string[];

@@ -470,6 +470,8 @@ const NOMMES = [
   // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie, et l'axe de groupe d'une Ambition.
   'conquerir|defendre|chasser|explorer|commercer|servir',
   'ambitionCourte|ambitionLongue',
+  // La gravité d'une table d'Incantations Imparfaites et d'une relance : LDB 46 l.34, l.58 ; LDB 40 l.54.
+  'mineure|majeure|colere',
   // Capacité `penalitesDePort` d'une qualité (#6816) : l'artisanat qui module les pénalités de port, LDB 60 l.22, l.58 ; CRB 084 l.27, l.51.
   'reduitesDUnNiveau|doublees',
 ].sort();
@@ -530,7 +532,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'ladder|surface',
   'le-plus-lent|aucun',
   'localisation|porteur',
-  'majeure|mineure-x2',
   'mineure|arcane|invocation|beni|chaos',
   'mineur|majeur',
   'minutes|hours|days',

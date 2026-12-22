@@ -5,7 +5,7 @@
  * p.221, LDB 40 l.52-89).
  *
  * Conception : table-driven et FIDÈLE. Le moteur lit la rangée du dé posé sur sa table (+10 par Point
- * de Péché pour la Colère), rend la relance qu'elle prescrit (« cascade », « multiplication ») à
+ * de Péché pour la Colère), rend la relance qu'elle prescrit (`relance`) à
  * l'appelant, qui la pose en étape, puis émet des `GameOp` (engine/ops) — États nommés, Blessures ignorant BE+PA,
  * Points de Corruption, pénalités/blocages d'incantation temporisés, réduction à 0
  * PB + Inconscient — et, pour les entrées « Résistance ou Sonné », un nœud de Flow
@@ -18,7 +18,7 @@
  * chargement + résolution. Ajouter/régler une entrée = éditer le JSON, jamais ce fichier.
  */
 import { findTableEntry, tableOuverte, type DeDeTable } from './tables';
-import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { categorieDeLaNiche } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
@@ -26,8 +26,9 @@ import type { GameOp } from './ops';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { CATEGORY_BY_SOURCE_KIND, type EffectSource, type EffectSourceKind } from './types';
-import { poserEnjeu, type Flow } from './flowCore';
+import { conditionCtx, poserEnjeu, tableQuiRemplace, type Flow } from './flowCore';
 import { deDeTirageDe, type RangeeDe } from '../data/schemas/rangees';
+import type { EntreeDe } from '../data/schemas/datasets';
 import type * as miscastDef from '../data/schemas/defs/miscast';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -61,11 +62,8 @@ export interface MiscastResult {
    *  par `applyMiscast`→`runCombatFlow` APRÈS les `ops` immédiats. Absent si l'entrée n'a pas de Test. */
   testFlow?: Flow;
   /** RELANCE prescrite par la ligne tirée : le tirage s'ARRÊTE avant de relancer (`ops` vide, rien
-   *  d'appliqué), et l'appelant pilote la relance niveau par niveau. `'majeure'` : « Chaos en cascade : effectuez un nouveau lancer sur le Tableau
-   *  des Incantations Imparfaites Majeures » (LDB 46 l.55), et rangée à `domainTable` non déclarée par
-   *  la tradition (VDM 02 l.238). `'mineure-x2'` : « Multiplication d'infortune : effectuez deux lancers
-   *  sur cette table, en relançant tous les résultats entre 91-00 » (LDB 46 l.54). */
-  reroll?: 'majeure' | 'mineure-x2';
+   *  d'appliqué), et l'appelant pilote la relance niveau par niveau. LDB 46 l.54-55 ; VDM 02 l.238-240 */
+  relance?: JsonRow['relance'];
 }
 
 /** Une rangée de table telle que la donnée la porte. */
@@ -101,9 +99,6 @@ function lierLesOps(ops: readonly OpAuPeche[], sin: number, cat: Catalogue): Gam
 const FICHIER_DES_MISCAST: typeof miscastDef.file = 'miscast.json';
 export const miscastTables = (cat: Catalogue) => cat[FICHIER_DES_MISCAST] ?? [];
 
-const TABLE_IDS_LDB = { mineure: 'miscast-mineure', majeure: 'miscast-majeure' } as const;
-const TABLE_IDS_VDM = { mineure: 'miscast-mineure-vdm', majeure: 'miscast-majeure-vdm' } as const;
-
 /** Catégorie Codex des LIGNES d'une table déclarée : celle de la niche `[id].entries` de son document
  *  (`categorieDeLaNiche`, dérivée de l'exposition) ; `undefined` pour une table que le Codex n'expose pas. */
 export const categorieDesLignesDeLaTable = (tableId: string): string | undefined =>
@@ -113,10 +108,12 @@ export const categorieDesLignesDeLaTable = (tableId: string): string | undefined
 const rangeeDe = (tableId: string, rowId: string): CodexTarget =>
   ({ category: garanti(categorieDesLignesDeLaTable(tableId), tableId, 'catégorie Codex des lignes de la table'), id: rowId });
 
-/** LDB 46 l.34-80 · LDB 40 l.52-89 · VDM 02 l.218-263 */
-export function miscastTableId(severity: MiscastSeverity, cat: Catalogue): string {
-  if (severity === 'colere') return 'miscast-colere';
-  return (regle('magie-vdm-incantation', cat) ? TABLE_IDS_VDM : TABLE_IDS_LDB)[severity];
+/** La table que tire la gravité `severity` : celle qui la déclare (`gravite`) sans en remplacer aucune, ou la table qui la
+ *  remplace (`tableQuiRemplace`), les tables `levees` n'en remplaçant aucune. LDB 46 l.34-80 · LDB 40 l.52-89 · VDM 02 l.218-263 */
+export function miscastTableId(severity: MiscastSeverity, cat: Catalogue, levees?: readonly string[]): string {
+  const tables: EntreeDe<typeof miscastDef>[] = cat['miscast.json'] ?? [];
+  const { id } = garanti(tables.find((table) => table.gravite === severity && !table.remplace), severity, 'table de la gravité');
+  return tableQuiRemplace(tables, id, conditionCtx({ flags: {}, gameTime: 0 }), cat, levees) ?? id;
 }
 
 /** Le dé de tirage d'une table déclarée — le `die` VIVANT de son document. */
@@ -204,13 +201,11 @@ export function componentDowngrade(severity: MiscastSeverity): MiscastSeverity |
 
 /**
  * Table que le DOMAINE du lanceur déclare sous la clé de rôle de la rangée (`domains.json` →
- * `tables`). `undefined` : la rangée n'en demande aucune. `null` : la rangée en demande une que la
- * tradition du lanceur ne déclare pas → relance sur le Tableau Majeur (`VDM 02 l.238`). Aucune
- * table n'est nommée ici.
+ * `tables`). `undefined` : la rangée n'en demande aucune, ou la tradition du lanceur ne la déclare pas,
+ * et la `relance` de la rangée se joue. VDM 02 l.238
  */
 function domainRowTable(row: Row, domainId: string | undefined, cat: Catalogue) {
-  if (!row.domainTable) return undefined;
-  return entreeDe('domains', domainId, cat)?.tables?.[row.domainTable] ?? null;
+  return row.domainTable && entreeDe('domains', domainId, cat)?.tables?.[row.domainTable];
 }
 
 /** Ops d'une rangée : ses ops IMMÉDIATS, puis — quand le Domaine du lanceur déclare la table de la
@@ -224,7 +219,7 @@ function rowOps(row: Row, sin: number, tableId: ReturnType<typeof domainRowTable
  * Lit le dé POSÉ `pose.roll` sur la table `pose.tableId` d'Incantation Imparfaite / Colère des dieux et
  * renvoie les ops mécaniques et le tirage. `sinPoints` ajoute +10 par point au jet de Colère
  * (LDB 40 l.46). `domainId` = Domaine du Sort/de la Focalisation à l'origine du contrecoup, qui résout les
- * rangées à `domainTable`. Une rangée à RELANCE n'applique rien : elle rend `reroll`, et l'appelant
+ * rangées à `domainTable`. Une rangée à RELANCE n'applique rien : elle rend `relance`, et l'appelant
  * insère l'étape suivante, chaque niveau pilotable.
  */
 export function rollMiscast(
@@ -237,11 +232,8 @@ export function rollMiscast(
   const tirage: TirageDeFiasco = { gravite: severity, jet: roll, rangee: rangeeDe(tableId, row.id) };
   const tableDuDomaine = domainRowTable(row, domainId, cat);
 
-  // Cascade : 96-00 Mineure → relance sur la table Majeure. Même relance quand la rangée réclame une
-  // table que la tradition du lanceur ne déclare pas (`VDM 02 l.238`).
-  if (row.reroll === 'majeure' || tableDuDomaine === null) return { tirage, ops: [], targetOps: [], reroll: 'majeure' };
-  // Multiplication : 91-95 Mineure → deux lancers (en relançant les 91-00).
-  if (row.reroll === 'mineure-x2') return { tirage, ops: [], targetOps: [], reroll: 'mineure-x2' };
+  // La table de Marques du Domaine prime sur la relance de sa rangée. VDM 02 l.238
+  if (row.relance && !tableDuDomaine) return { tirage, ops: [], targetOps: [], relance: row.relance };
 
   const ops = rowOps(row, sinPoints, tableDuDomaine, cat);
   const targetOps = lierLesOps(row.targetOps ?? [], sinPoints, cat);

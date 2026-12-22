@@ -84,7 +84,7 @@ import {
   type RefusDeLaDette,
 } from './entreprises';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
-import { evalCondition, lierLesTirages } from '../engine/flowCore';
+import { evalCondition, lierLesTirages, tableQuiRemplace } from '../engine/flowCore';
 import { apportAtteint, avecLaBenediction, etablissementsBatis, marqueDeLaSorte, marquesActives, niveauEnVue, structuresVacantes } from '../engine/croissances';
 import {
   contexteDeNaissanceDObjet,
@@ -154,7 +154,6 @@ import {
   tableDIntermede,
   tablesOffertes,
   inversionOfferte,
-  tableQuiRemplace,
   libelleDuModificateur,
   entreeDuModificateur,
   tablesDIntermedeDe,
@@ -445,9 +444,10 @@ function regionalStep(tableId: string, cat: Catalogue): CascadeStep {
 /** L'événement régional à tirer pour les héros vivants `party` dans l'état `s` : la table régionale du premier modèle qui
  *  en porte une, et les héros dont le modèle la porte ; `undefined` si aucun n'en porte, ou si une table la remplace
  *  (`tableQuiRemplace`), tirée une fois par héros. CRB 046 l.5 ; Lustria 86 l.5 ; Lustria 87 l.7 */
-function regionalDe(party: readonly Combatant[], s: Jeu): { tableId: string; heros: string[] } | undefined {
+function regionalDe(party: readonly Combatant[], s: Jeu & Partial<CatalogueDeLaPartie>): { tableId: string; heros: string[] } | undefined {
   const tableId = party.map((h) => modeleDe(h).intermede.tableRegionale).find((x) => x !== undefined);
-  if (!tableId || tableQuiRemplace(s, tableId)) return undefined;
+  const cat = catalogueDu(s);
+  if (!tableId || tableQuiRemplace(collectionDuCatalogue('effectTables', cat), tableId, conditionCtxDe(s), cat)) return undefined;
   return { tableId, heros: party.filter((h) => modeleDe(h).intermede.tableRegionale === tableId).map((h) => h.id) };
 }
 
