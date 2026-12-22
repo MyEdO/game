@@ -27,7 +27,7 @@ import { chromeDuCombat, tourDeCombat } from '../kit/tour';
 import { defilerAuPied } from '../kit/listes';
 import { installerLesListesAChoisir } from '../kit/saisies';
 import { combatAutomatique } from './cadence';
-import { poserLaMain, retirerLaMain } from './mainDuJoueur';
+import { idDuRang, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/projection';
@@ -496,7 +496,7 @@ function jouerDansLaPartie(coup: () => CoupJoue | null) {
     v.refus = e instanceof Error ? e.message : String(e);
   }
   v.close = v.clore(v.partie.partie.etat());
-  retirerLaMain($('.plateau'), $('.main'));
+  retirerLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'));
   ajusterLeRecit();
   const p = r.pas[r.i];
   if (p && (p['journal.lignes'].length > r.vus.journal || p.coups.length > r.vus.coups || p.effets.length > r.vus.effets)) poserDeLaFile();
@@ -588,11 +588,11 @@ function rattraper() {
   if (!v) return terminerLeCombat();
   if (!v.close) {
     $('.attente-du-tour').replaceChildren();
-    const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue);
+    const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue);
     v.aRetenir = aRetenir;
     // Lors d'une réaction, le héros qui se défend n'est pas le personnage qui joue son tour.
-    for (const rang of $('.chrome-du-combat').querySelectorAll<HTMLElement>('[data-entite][data-id^="ordre/"]')) {
-      rang.classList.toggle('au-jet', jeteurs.includes(rang.dataset.id!.slice('ordre/'.length)));
+    for (const rang of $('.chrome-du-combat').querySelectorAll<HTMLElement>(RANGS_A_JOUER)) {
+      rang.classList.toggle('au-jet', jeteurs.includes(idDuRang(rang)));
     }
     ajusterLaScene(HAUTEUR_DE_LA_SCENE);
     garderLActifEnVue();

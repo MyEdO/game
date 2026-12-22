@@ -88,6 +88,21 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     });
   }
 
+  it('une cible se vise à son rang de l’ordre du tour comme à son pion ; un héros qui n’en est pas une ne désarme rien (#7160)', () => {
+    const t = ouvrir('manuel');
+    const cibles = () => [...t.racine.querySelectorAll<HTMLElement>('.pion.ciblable')];
+    try {
+      jouerAuClic(t.ecran, () => !!t.close() || cibles().some((c) => t.racine.querySelector(`#ordre [data-id="ordre/${c.dataset.id}"]`)));
+      const rangs = cibles().flatMap((c) => { const r = t.racine.querySelector<HTMLElement>(`#ordre [data-id="ordre/${c.dataset.id}"]`); return r ? [[r.dataset.jeu, c.dataset.jeu]] : []; });
+      expect(rangs.length, 'une cible au moins attend son tour').toBeGreaterThan(0);
+      for (const [rang, pion] of rangs) expect(rang).toBe(pion);
+      expect(t.racine.querySelectorAll('.pion.camp-heros[data-jeu]:not(.ciblable)')).toHaveLength(0);
+      expect(t.racine.querySelectorAll('#ordre [data-jeu]')).toHaveLength(rangs.length);
+    } finally {
+      t.fermer();
+    }
+  });
+
   it('basculée de manuel à auto au premier tour d’un héros, la rencontre pose ses pas un à un, la main absente, jusqu’à la fenêtre de fin, puis rend son issue', () => {
     const t = ouvrir('manuel');
     try {
