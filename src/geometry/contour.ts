@@ -166,6 +166,10 @@ export function seCoupent(a: Sommet, b: Sommet, c: Sommet, d: Sommet): boolean {
     || (s3 === 0 && surLeSegment(c, d, a)) || (s4 === 0 && surLeSegment(c, d, b));
 }
 
+/** Le carré de l'écart de deux segments, nul s'ils se coupent. */
+export const carreDeLEcart = (s: { a: Sommet; b: Sommet }, t: { a: Sommet; b: Sommet }): number => seCoupent(s.a, s.b, t.a, t.b) ? 0 : Math.min(
+  carreDeLaDistanceAuSegment(s.a, t.a, t.b), carreDeLaDistanceAuSegment(s.b, t.a, t.b), carreDeLaDistanceAuSegment(t.a, s.a, s.b), carreDeLaDistanceAuSegment(t.b, s.a, s.b));
+
 /** Le contour fermé `contour` se croise-t-il : deux de ses côtés NON ADJACENTS ont un point commun (le côté du
  *  dernier sommet au premier compris). Un triangle ne se croise jamais. PUR. */
 export function contourSeCroise(contour: readonly Sommet[]): boolean {

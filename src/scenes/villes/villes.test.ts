@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { listerDossier } from '../../../scripts/guards/lib/lister.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { atelierDuMonde, decorsDuBati } from '../../noyau/monde/bati/atelierDuMonde';
+import { battantsOuverts } from '../../noyau/monde/bati/charniere';
 import { maisonsVoisines, signalementsDuBatiment } from '../../noyau/monde/batiment/verifications';
 import { EYE_H } from '../../noyau/monde/iso';
 import type { Scene } from '../../noyau/monde/scene';
@@ -26,7 +27,7 @@ beforeEach(() => {
 afterEach(() => { Array.prototype.push = push; });
 
 describe.each(fichiers)('%s', (fichier) => {
-  it('dessert chaque étage de chaque maison, et toutes les pièces de ses bâtiments entre leurs meubles et les maisons voisines, et relie chaque foyer au toit', () => {
+  it('dessert chaque étage de chaque maison, et toutes les pièces de ses bâtiments entre leurs portes ouvertes, leurs meubles et les maisons voisines, et relie chaque foyer au toit', () => {
     const ville = lireVille(JSON.parse(readFileSync(`${import.meta.dirname}/${fichier}`, 'utf8')), cat);
     const defauts = ville.secteurs.flatMap(({ id }) => {
       let n = 0;
@@ -34,11 +35,11 @@ describe.each(fichiers)('%s', (fichier) => {
       const maisons = (scene.emprises ?? []).filter((e) => etagesDe(e) > 1);
       if (!maisons.length && !scene.batiments?.length) return [];
       const decors = decorsDuBati(scene, cat);
-      const { escaliers, batiments, plans, sansAcces, conduits } = atelierDuMonde(scene, decors);
+      const { escaliers, batiments, plans, sansAcces, conduits, portes } = atelierDuMonde(scene, decors);
       const froids = decors.foyers.filter(({ sommetM }) => !conduits.some((c) => Math.abs(c.bas - sommetM) < 1e-6));
       const desservies = new Set([...escaliers.map((s) => s.emprise), ...batiments.flatMap((b) => b.emprises)]);
       const isoles = maisons.filter((e) => !desservies.has(e.id) || sansAcces.some((s) => s.emprise === e.id && s.niveaux.some((n) => n < etagesDe(e))));
-      const pleins = [...conduits, ...obstaclesDesDecors(scene, cat, EYE_H)];
+      const pleins = [...battantsOuverts(portes), ...conduits, ...obstaclesDesDecors(scene, cat, EYE_H)];
       return [...batiments.flatMap((b, i) => signalementsDuBatiment(b, plans[i], [...pleins, ...maisonsVoisines(scene, b)])), ...isoles.map((e) => e.id), ...froids.map(() => `${id} : un foyer sans conduit`)];
     });
     expect(defauts).toEqual([]);

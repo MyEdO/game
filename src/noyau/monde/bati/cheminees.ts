@@ -8,6 +8,7 @@ import { atelierDeBati, type AtelierDeBati, type PieceDeBati, type PointDeBati }
 import { combleHabitable } from './combleHabitable';
 import type { EscalierDuBati } from './escaliersDuBati';
 import { boutsDeVolee, type PlanDuBatiment } from '../batiment/plan';
+import { accesAuxVolees } from '../batiment/volees';
 import { contourDuFoyer, type DedansDeMaison, dimensionsDeGaine, implantationCheminee, passageDuConduit, type FoyerDuBati } from './implantationCheminee';
 import type { PorteDuBati } from './portesDuBati';
 import type { Plan } from './lot';
@@ -224,7 +225,8 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
   for (const [indice, initiale] of souches.entries()) {
     const id = initiale.emprise, plan = plans.get(id)!, vis = parMaison.get(id), interieur = planDe.get(id);
     const dedans: DedansDeMaison = { vis, plan: interieur, tourelles: escaliers.filter((e) => e.emprise === id && e.baseM !== undefined) };
-    const rez = planAuNiveau(plan, 0), mur = rez.anneau.map(([x, y]) => ({ x, y })), libre = passageDuConduit(plan, dedans);
+    const rez = planAuNiveau(plan, 0), mur = rez.anneau.map(([x, y]) => ({ x, y })), degage = passageDuConduit(plan, dedans), acces = interieur && accesAuxVolees(interieur, portes);
+    const libre: typeof degage = (conduits) => degage(conduits) && (acces?.(conduits) ?? true);
     const comble = (vis?.comble ?? interieur?.volees.some((v) => v.haut === plan.h)) ? combleHabitable(emprises.get(id)!, scene) : undefined;
     const proche = interieur?.volees.map((v) => boutsDeVolee(v).pied)[0], aFuir = vis ? { x: vis.x, y: vis.z } : proche;
     let assemblage: ReturnType<Souche['dessiner']> | undefined;

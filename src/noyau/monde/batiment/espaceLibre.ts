@@ -133,15 +133,20 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
     return cote;
   }
 
-  /** Le pas de `de` à `vers` tenté depuis la cote `y`, ramené vers l'axe de la volée où l'on est quand un mur l'arrête. */
+  /** Le pas de `de` à `vers` tenté depuis la cote `y`, ramené vers l'axe de la volée où l'on est quand un mur l'arrête ; contre
+   *  un garde-corps, le corps regagne d'abord cet axe sans monter. */
   function avancer(de: Point, vers: Point, y: number): { p: Point; y: number } | null {
     const h = aller(de, vers, y);
     if (h !== null) return { p: vers, y: h };
     const t = autour(de).flatMap((l) => l.troncons).find((v) => dansLeContour(de, v.contour) && Math.abs(pente(v, de) - y) <= ENJAMBEE_M);
     if (!t) return null;
-    const axe = entrePoints(t.a, t.b, abscisseSurLeSegment(vers, t.a, t.b)), ecart = Math.hypot(axe.x - vers.x, axe.y - vers.y);
-    const p = ecart ? entrePoints(vers, axe, Math.min(1, Math.hypot(vers.x - de.x, vers.y - de.y) / ecart)) : vers, cote = aller(de, p, y);
-    return cote === null ? null : { p, y: cote };
+    const pas = Math.hypot(vers.x - de.x, vers.y - de.y);
+    for (const q of [vers, de]) {
+      const axe = entrePoints(t.a, t.b, abscisseSurLeSegment(q, t.a, t.b)), ecart = Math.hypot(axe.x - q.x, axe.y - q.y);
+      const p = ecart ? entrePoints(q, axe, Math.min(1, pas / ecart)) : q, cote = aller(de, p, y);
+      if (cote !== null) return { p, y: cote };
+    }
+    return null;
   }
 
   /** Le bâtiment et la pièce où se tient un pied à la cote `y`. */
