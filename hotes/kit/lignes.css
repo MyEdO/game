@@ -78,6 +78,10 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .ligne-de-liste:has(>.plaque):not(.a-precision,.a-deux-lignes){height:34px}
 /* une ligne dont l'image distingue (un médaillon, un portrait) : 44, plaque ou non */
 .ligne-de-liste:has(>:is(.medaillon,.portrait,.champ,.liste-a-choisir)):not(.a-precision,.a-deux-lignes){height:44px}
+/* une ligne dont le bout se saisit : le champ étroit, la liste à choisir à côté du nom ; un chiffre au-delà de son maximum, au sang */
+.ligne-de-liste>.champ{flex:none;width:64px}
+.ligne-de-liste>.liste-a-choisir{flex:0 1 220px;min-width:0}
+.ligne-de-liste:has(>.liste-a-choisir)>.n{flex:1 0 auto}
 .ligne-de-liste.a-deux-lignes>.n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:19px}
 .ligne-de-liste>.n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ligne-de-liste.a-precision>.n{display:flex;flex-direction:column;line-height:19px}
@@ -88,9 +92,11 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .ligne-de-liste>.losange{margin:0 4px}
 .ligne-de-liste>svg{flex:none}
 .ligne-de-liste>em.chiffres{flex:none;font-style:normal;font-size:11.5px;color:var(--encre-2)}
+.ligne-de-liste:has(>.champ)>em.chiffres{font-size:14px}
 :where(.bois) .ligne-de-liste>em.chiffres{color:var(--creme-2)}
 :where(.bois .parchemin) .ligne-de-liste>em.chiffres{color:var(--encre-2)}
 .ligne-de-liste.choisie>em.chiffres{color:var(--encre-2)}
+.ligne-de-liste>em.chiffres.depasse{color:var(--sang)}
 .ligne-de-liste.choisie{border:2px solid var(--laiton);border-radius:3px;background:var(--choisi);box-shadow:0 0 0 1px var(--contour),0 2px 5px var(--brou);color:var(--encre)}
 .ligne-de-liste.choisie>.n small{color:var(--encre-2)}
 /* une ligne ou une étiquette qui se presse s'éclaire au survol */
