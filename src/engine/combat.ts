@@ -75,6 +75,7 @@ import {
 } from './types';
 import { weatherTestMods } from './weatherTestMod';
 import { precipitationTestMods } from './seaWeather';
+import { hitLocationByShape } from './localisationDuCoup';
 import { findTableEntry } from './tables';
 import { maxBy } from './pick';
 import {
@@ -216,16 +217,6 @@ const isShipLocTableId = (id: string): id is ShipLocTableId => id in TABLES_NAVA
 /** Tableau de Localisation humanoïde (LDB 13 l.137-145) — un dé déjà INVERSÉ (1..100). */
 export function hitLocation(reversed: number, cat: Catalogue = catalogueDuProcessus()): HitLocation {
   return hitLocationByShape(reversed, 'humanoide', cat);
-}
-
-/**
- * Localisation selon la FORME du corps (LDB « Point d'Impact des Créatures » p.312), data-driven.
- * Humanoïde / quadrupède / oiseau partagent la table humanoïde (seule l'étiquette change, p.312) ;
- * serpent (01-19 Tête / 20-00 Corps) et araignée (01-09 / 10-79 Pattes / 80-00 Abdomen) ont la leur.
- */
-export function hitLocationByShape(reversed: number, shape: BodyShape = 'humanoide', cat: Catalogue = catalogueDuProcessus()): HitLocation {
-  const { shapes } = garanti(cat['localisation.json']?.personnage, 'personnage', 'table de localisation');
-  return findTableEntry(shapes[shape] ?? shapes.humanoide, reversed).loc;
 }
 
 /** Localisation d'un coup (d100) sur un BATEAU du gréement donné — `ShipLocation`. `tableId` choisit la

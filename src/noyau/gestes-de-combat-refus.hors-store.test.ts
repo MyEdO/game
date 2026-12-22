@@ -11,7 +11,6 @@ import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { COND } from '../engine/conditions';
 import { initialNet } from './etat';
-import { t } from '../i18n';
 import { nomEnVue } from './visionDuGroupe';
 
 let banc: Banc;
@@ -126,7 +125,7 @@ describe('le geste d’un autre que l’actif est refusé et dit', () => {
     enBataille();
     const avant = empreinte();
     geste();
-    expect([refus(), empreinte()]).toEqual([t('cs.horsDuTour', { name: 'B' }), avant]);
+    expect([refus(), empreinte()]).toEqual([{ motif: 'horsDuTour', qui: 'B' }, avant]);
   });
 });
 
@@ -167,7 +166,7 @@ describe('les refus propres à chaque geste sont dits', () => {
   it('dissiperLeSort : sans Langue (Magick)', () => {
     enBataille({}, { skills: [] });
     g().dissiperLeSort('a', 'malefice', 'sorcier');
-    expect([refus(), etapeDuGenre(g, 'dissipation') ?? null]).toEqual([t('cs.cannotDispel'), null]);
+    expect([refus(), etapeDuGenre(g, 'dissipation') ?? null]).toEqual([{ motif: 'cannotDispel' }, null]);
   });
 
   it('dissiperLeSort : un Sort que le porteur ne porte pas', () => {

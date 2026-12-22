@@ -19,12 +19,12 @@
  * `starRollValue` absent, `ascendant` absent, `talentsRolled`, `wealthRoll`) ; le geste découvre un résultat déjà déterminé (zéro savescum), ou
  * le siège le pose sous « Dés fixés », et la validation d'étape EXIGE le geste.
  */
-import type { RefusDuCanal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/journal';
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
 import { tableTotale } from '../../lib/tableTotale';
 import { CharKey, CHAR_KEYS, Characteristics, Combatant, type EntrepriseDeDepart, type HeroDetails, type ReferenceDeCouleur } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
-import { formatMoney, fromBrass, toBrass, type Money, type Status } from '../../engine/money';
+import { fromBrass, toBrass, type Money, type Status } from '../../engine/money';
 import { refusDeLEntrepriseDeDepart } from '../entreprises';
 import {
   rangeesAdmissibles,
@@ -45,7 +45,6 @@ import {
   pettySpellQuotaFor,
   applyStarOps,
 } from '../../engine/creation';
-import { listeEt, pluriel, t } from '../../i18n';
 import {
   createHero,
   resolveSpeciesTalents,
@@ -109,6 +108,7 @@ import {
 import { champDHistoriqueOuvert } from '../../engine/session';
 import { procedureDe, type CharMode, type Gain, type MethodeTenue } from './procedure';
 import { type RefDesignee, type RefASpecialisation, memeSpecialisation } from '../../data/schemas/grammaire/ref';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import { advancementLabel, refLabel, trappingRefLabel, type AdvancementRef } from '../../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
@@ -933,16 +933,15 @@ export function withPettySpellToggled(d: CreatorDraft, id: string, cat: Catalogu
 /** Refus du Talent de carrière du brouillon, ou `null` : même lecture des emplacements du Niveau 1
  *  que `createHero` (`statutOuRefus`), puis le Maxi. Un brouillon restauré passe par ici avant
  *  toute construction. */
-export function careerTalentMessage(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
-  if (!d.careerTalent) return t('crea.choisirTalentCarriere');
+export function refusDuTalentDeCarriere(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+  if (!d.careerTalent) return { motif: 'creationInachevee', reste: 'talentDeCarriere' };
   const { id, spec } = d.careerTalent;
-  const nom = refLabel('talents', d.careerTalent, undefined, cat);
   const levels = levelsForCareer(d.careerId, cat);
   const tSlots = talentSlots(levels, 1, cat);
   switch (statutOuRefus(tSlots, {}, id, spec, [...skillSlots(levels, 1, cat), ...tSlots], cat)) {
-    case 'absent': return t('crea.talentCarriereAbsent', { nom });
-    case 'sansSpec': return t('crea.talentCarriereSansSpec', { nom });
-    case 'nonCouvert': return t('crea.talentCarriereNonCouvert', { nom });
+    case 'absent': return { motif: 'talentCarriereAbsent', talent: d.careerTalent };
+    case 'sansSpec': return { motif: 'talentCarriereSansSpec', talent: d.careerTalent };
+    case 'nonCouvert': return { motif: 'talentCarriereNonCouvert', talent: d.careerTalent };
   }
   if (talentMaxReached(probeHero(d, false, undefined, cat), id, spec, cat)) return { motif: 'maxiAtteint', talent: d.careerTalent };
   return null;
@@ -1034,9 +1033,9 @@ export function richesseDeDepart(d: CreatorDraft, niveau = 1, cat: Catalogue = c
 
 /** Refus de l'Entreprise de départ `e` du brouillon `d` : un apport que sa bourse tirée ne couvre pas, puis le refus de
  *  l'Entreprise (`refusDeLEntrepriseDeDepart`). ADE3 06 l.20, l.24 */
-function refusDeLEntrepriseDuBrouillon(d: CreatorDraft, e: EntrepriseDeDepart, cat: Catalogue): RefusDuCanal | null {
+function refusDeLEntrepriseDuBrouillon(d: CreatorDraft, e: EntrepriseDeDepart, cat: Catalogue): RaisonDuRefus | null {
   return e.apport > toBrass(draftWealth(d, 1, cat).montant)
-    ? t('entreprise.apportHorsRichesse', { cost: formatMoney(fromBrass(e.apport)) })
+    ? { motif: 'apportHorsRichesse', cout: fromBrass(e.apport) }
     : refusDeLEntrepriseDeDepart(e, cat);
 }
 
@@ -1160,67 +1159,67 @@ interface StepCtx { d: CreatorDraft; sp: ReturnType<typeof draftSpecies>; level:
  * Validateurs PAR étape — table TOTALE `Record<StepId, …>` : ajouter une étape à `StepId` force
  * son entrée ICI à la compilation. `star` et `presentation` n'imposent aucune saisie (`null`).
  */
-const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => RefusDuCanal | null> = {
-  species: ({ sp }) => (sp ? null : t('crea.choisirRace')),
+const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => RaisonDuRefus | null> = {
+  species: ({ sp }) => (sp ? null : { motif: 'creationInachevee', reste: 'race' }),
   variante: ({ d, sp, cat }) => {
-    if (d.variante === undefined) return t('crea.trancherLaVariante');
-    return d.variante && sp && !poseDeLaVariante(sp, d.variante, cat) ? t('crea.tirerLaMutation') : null;
+    if (d.variante === undefined) return { motif: 'creationInachevee', reste: 'variante' };
+    return d.variante && sp && !poseDeLaVariante(sp, d.variante, cat) ? { motif: 'creationInachevee', reste: 'mutation' } : null;
   },
   career: ({ d, sp, level, cat }) => {
-    if (!d.careerId) return t('crea.choisirCarriere');
+    if (!d.careerId) return { motif: 'creationInachevee', reste: 'carriere' };
     // La carrière reste offerte au brouillon (`carrieresOffertes`) : changer d'espèce ou rétablir le filtre ne laisse pas
     // passer une carrière hors liste.
-    if (sp && !carrieresOffertes(d, cat).some((c) => c.id === d.careerId)) return t('crea.carriereHorsEspece');
-    if (!level) return t('crea.carriereSansNiveau1');
+    if (sp && !carrieresOffertes(d, cat).some((c) => c.id === d.careerId)) return { motif: 'carriereHorsEspece' };
+    if (!level) return { motif: 'carriereSansNiveau1' };
     const quota = gainDeCarriere(d, cat).dotations ?? 0;
-    if (d.dotationsDuNiveauSuivant.length > quota) return t('crea.dotationsDuNiveauSuivant', { n: quota, s: pluriel(quota), actuel: d.dotationsDuNiveauSuivant.length });
+    if (d.dotationsDuNiveauSuivant.length > quota) return { motif: 'dotationsDuNiveauSuivant', n: quota, actuel: d.dotationsDuNiveauSuivant.length };
     return null;
   },
   chars: ({ d, sp, cat }) => {
-    if (!sp) return t('crea.choisirRace');
-    if (d.charMode !== 'repartition' && !caracteristiquesTirees(d)) return t('crea.tirerCaracteristiques');
+    if (!sp) return { motif: 'creationInachevee', reste: 'race' };
+    if (d.charMode !== 'repartition' && !caracteristiquesTirees(d)) return { motif: 'creationInachevee', reste: 'caracteristiques' };
     if (d.charMode === 'repartition') {
       const v = validatePointBuy(d.pointBuy as Record<CharKey, number>, procedureDe(d).caracteristiques.points, pointsARepartir(d, cat));
       if (!v.ok) return { motif: 'repartitionDesPoints', raison: v.reason };
     }
     if (d.charMode === 'reassigne') {
       const idx = CHAR_KEYS.map((k) => d.assignment[k]);
-      if (new Set(idx).size !== 10) return t('crea.reassignationUnique');
+      if (new Set(idx).size !== 10) return { motif: 'reassignationUnique' };
     }
     const augmentations = repartition(d, 'augmentation', cat);
     if (procedureDe(d).caracteristiques.quotaExact ? augmentations.total !== augmentations.quota : augmentations.total > augmentations.quota)
-      return t(procedureDe(d).caracteristiques.quotaExact ? 'crea.augmentationsDeCaracteristiques' : 'crea.bonusDeCaracteristiques', { n: augmentations.quota, actuel: augmentations.total });
+      return { motif: procedureDe(d).caracteristiques.quotaExact ? 'augmentationsDeCaracteristiques' : 'bonusDeCaracteristiques', n: augmentations.quota, actuel: augmentations.total };
     const destin = repartition(d, 'destin', cat);
-    if (destin.total !== destin.quota) return t('crea.destinEtResilience', { n: destin.quota, actuel: destin.total });
+    if (destin.total !== destin.quota) return { motif: 'destinEtResilience', n: destin.quota, actuel: destin.total };
     return null;
   },
   star: ({ d, cat }) => {
     const sansUtilisation = utilisationsOctroyees(d, cat).find((u) => deFamille(u.adresse, 'signe') && !d.specChoices[u.adresse]); // ADE II 03 l.53 ; LDB 09 l.40 ; LDB 10 l.17
-    return sansUtilisation ? t('crea.utilisationDuTalent', { nom: refLabel('talents', { id: sansUtilisation.ref.id }, undefined, cat) }) : null;
+    return sansUtilisation ? { motif: 'utilisationDuTalent', talent: { id: sansUtilisation.ref.id } } : null;
   },
   skills: ({ d, sp, cat }) => {
-    if (!sp) return t('crea.choisirRace');
-    return messageDesCompetencesDeRace(d, cat) ?? messageDesTalentsDeRace(d, cat) ?? messageDesCompetencesDeCarriere(d, cat) ?? careerTalentMessage(d, cat) ?? messageDeMagieMineure(d, cat);
+    if (!sp) return { motif: 'creationInachevee', reste: 'race' };
+    return refusDesCompetencesDeRace(d, cat) ?? refusDesTalentsDeRace(d, cat) ?? refusDesCompetencesDeCarriere(d, cat) ?? refusDuTalentDeCarriere(d, cat) ?? refusDeMagieMineure(d, cat);
   },
   trappings: ({ d, cat }) => {
-    if (!d.wealthRoll) return t('crea.tirerBourse');
+    if (!d.wealthRoll) return { motif: 'creationInachevee', reste: 'bourse' };
     const unresolved = unresolvedTrappingSlots(d, cat);
-    if (unresolved.length) return t('crea.choisirOption', { option: unresolved[0] });
+    if (unresolved.length) return { motif: 'optionAChoisir', option: dataLabel(unresolved[0]!) };
     return d.entrepriseDeDepart ? refusDeLEntrepriseDuBrouillon(d, d.entrepriseDeDepart, cat) : null;
   },
   details: ({ d }) => {
-    if (!d.label.trim()) return t('crea.nommerPersonnage');
+    if (!d.label.trim()) return { motif: 'creationInachevee', reste: 'nom' };
     return null;
   },
   presentation: () => null,
 };
 
-export function validateStep(d: CreatorDraft, id: StepId, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
+export function validateStep(d: CreatorDraft, id: StepId, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   return STEP_VALIDATORS[id]({ d, sp: draftSpecies(d, cat), level: draftLevel(d, 1, cat), cat });
 }
 
 /** La première étape invalide du brouillon `d` sous le catalogue `cat` (`validateStep`) ; `null` s'il est complet. */
-export const refusDuBrouillon = (d: CreatorDraft, cat: Catalogue): RefusDuCanal | null =>
+export const refusDuBrouillon = (d: CreatorDraft, cat: Catalogue): RaisonDuRefus | null =>
   stepIds(d, cat).map((id) => validateStep(d, id, cat)).find((e) => e !== null) ?? null;
 
 // ── Construction finale ──
@@ -1374,97 +1373,63 @@ export function withCompteur(d: CreatorDraft, c: Compteur, v: number, cat: Catal
   }
 }
 
-// ── Étape 5 « Compétences & Talents » — complétion PAR SOUS-ÉCRAN (5a/5b/5c, charte Atelier) : la
-// fiche vivante et les onglets de sous-étape en dérivent — SOURCE UNIQUE, jamais un `ahead('skills')`
-// tout-ou-rien pour ce qui se joue À L'INTÉRIEUR de l'étape.
+// ── Étape 5 « Compétences & Talents » — refus PAR SOUS-ÉCRAN (5a/5b/5c, charte Atelier), SOURCE UNIQUE. ──
 /** 5a — Compétences de race : quotas de la procédure posés, sans doublon, Spécialisations choisies (LDB 05 l.484). */
-function messageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): string | null {
+function refusDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | null {
   const { plus5, plus3 } = quotasDEspece(d, cat);
   if (d.speciesPlus5.length !== plus5 || d.speciesPlus3.length !== plus3)
-    return t(plus3 ? 'crea.competencesDEspece' : 'crea.competencesDEspeceA5', { plus5, plus3 });
+    return { motif: 'competencesDEspece', plus5, plus3 };
   const cles = [...d.speciesPlus5, ...d.speciesPlus3].map((r) => refKey(r.id, r.spec));
-  if (new Set(cles).size !== cles.length) return t('crea.competenceDEspeceDouble');
+  if (new Set(cles).size !== cles.length) return { motif: 'competenceDEspeceDouble' };
   const sansSpec = [...d.speciesPlus5, ...d.speciesPlus3].find((r) => attendSaSpec(r, cat));
-  if (sansSpec) return t('crea.choisirSpecialisation', { nom: refLabel('skills', sansSpec, undefined, cat) });
+  if (sansSpec) return { motif: 'specialisationAChoisir', competence: refLabel('skills', sansSpec, undefined, cat) };
   return null;
 }
 /** Entrées d'espèce « A ou B » : un choix requis quand il y en a ; puis l'utilisation de chaque Talent d'espèce octroyé
  *  qui la laisse au choix (`utilisationsOctroyees`). LDB 05 l.484 ; LDB 09 l.40 ; LDB 10 l.17 */
-function messageDesTalentsDeRace(d: CreatorDraft, cat: Catalogue): string | null {
+function refusDesTalentsDeRace(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | null {
   const ouvert = speciesTalentChoiceEntries(d, cat).find((e) => d.speciesTalentChoices[e.adresse] == null);
-  if (ouvert) return t('crea.choisirOption', { option: advancementLabel('talents', ouvert.ref, cat) });
+  if (ouvert) return { motif: 'optionAChoisir', option: dataLabel(advancementLabel('talents', ouvert.ref, cat)) };
   const sansUtilisationOctroyee = utilisationsOctroyees(d, cat).find((u) => deFamille(u.adresse, 'espece') && !d.specChoices[u.adresse]);
-  if (sansUtilisationOctroyee) return t('crea.utilisationDuTalent', { nom: refLabel('talents', { id: sansUtilisationOctroyee.ref.id }, undefined, cat) });
-  if (speciesTalentRandomCount(d, cat) > 0 && !d.talentsRolled) return t('crea.tirerTalents');
+  if (sansUtilisationOctroyee) return { motif: 'utilisationDuTalent', talent: { id: sansUtilisationOctroyee.ref.id } };
+  if (speciesTalentRandomCount(d, cat) > 0 && !d.talentsRolled) return { motif: 'creationInachevee', reste: 'talents' };
   const [sansUtilisation] = tiragesSansUtilisation(d, cat);
-  if (sansUtilisation) return t('crea.utilisationDuTalentTire', { nom: refLabel('talents', { id: sansUtilisation.ref.id }, undefined, cat) });
+  if (sansUtilisation) return { motif: 'utilisationDuTalentTire', talent: { id: sansUtilisation.ref.id } };
   return null;
 }
 /** 5b — les Augmentations de carrière réparties, à leur pas, au plus `plafondDeLaCompetence`, Spécialisations choisies.
  *  LDB 05 l.535 ; CRB 015 l.12, l.29 */
-function messageDesCompetencesDeCarriere(d: CreatorDraft, cat: Catalogue): string | null {
+function refusDesCompetencesDeCarriere(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | null {
   const prise = careerSkillEntries(d, cat).find((c) => c.ref.choix != null && c.designee?.spec != null && !c.libre(c.designee.spec));
-  if (prise?.designee) return t('crea.competencePrise', { nom: refLabel('skills', prise.designee, undefined, cat), raison: t('refus.takenByOther') });
+  if (prise?.designee) return { motif: 'competencePrise', competence: prise.designee, raison: { motif: 'takenByOther' } };
   const { total, quota } = repartition(d, 'competence', cat);
   const { plafond, pas } = procedureDe(d).competencesDeCarriere;
-  if (total !== quota) return t('crea.augmentationsDeCarriere', { n: quota / pas, actuel: total / pas });
+  if (total !== quota) return { motif: 'augmentationsDeCarriere', n: quota / pas, actuel: total / pas };
   for (const c of careerSkillEntries(d, cat)) {
     const adv = d.skillAdvances[c.cle] ?? 0;
-    const nom = c.designee ? refLabel('skills', c.designee, undefined, cat) : advancementLabel('skills', c.ref, cat);
-    if (adv < 0 || adv > plafondDeLaCompetence(d, c.cle)) return t('crea.maxAugmentationsParCompetence', { max: plafond / pas, nom });
-    if (adv % pas !== 0) return t('crea.augmentationsParPas', { pas, nom });
-    if (adv > 0 && !c.designee) return t('crea.choisirSpecialisation', { nom });
+    const competence = c.designee ? refLabel('skills', c.designee, undefined, cat) : dataLabel(advancementLabel('skills', c.ref, cat));
+    if (adv < 0 || adv > plafondDeLaCompetence(d, c.cle)) return { motif: 'maxAugmentationsParCompetence', max: plafond / pas, competence };
+    if (adv % pas !== 0) return { motif: 'augmentationsParPas', pas, competence };
+    if (adv > 0 && !c.designee) return { motif: 'specialisationAChoisir', competence };
   }
   return null;
 }
 /** Sorts de Magie mineure : exactement le quota (LDB 10 l.714). */
-function messageDeMagieMineure(d: CreatorDraft, cat: Catalogue): string | null {
+function refusDeMagieMineure(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | null {
   const quota = pettySpellQuota(d, cat);
-  return quota && d.pettySpells.length !== quota ? t('crea.sortsDeMagieMineure', { n: quota, actuel: d.pettySpells.length }) : null;
-}
-
-export function speciesSkillsDone(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return messageDesCompetencesDeRace(d, cat) === null;
-}
-export function careerSkillsDone(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return messageDesCompetencesDeCarriere(d, cat) === null;
-}
-/** 5c — Talents : aléatoires TIRÉS + choix « A ou B » d'espèce tranché + Talent de carrière choisi
- *  + Magie mineure. */
-export function talentsDone(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const sp = draftSpecies(d, cat);
-  return !!sp && messageDesTalentsDeRace(d, cat) === null && careerTalentMessage(d, cat) === null && messageDeMagieMineure(d, cat) === null;
+  return quota && d.pettySpells.length !== quota ? { motif: 'sortsDeMagieMineure', n: quota, actuel: d.pettySpells.length } : null;
 }
 
 /** Trois sous-écrans de l'étape 5 (charte Atelier, dock d'onglets « a/b/c »). */
 export type SkillsSub = 'race' | 'career' | 'talents';
 
-const SOUS_ECRAN_SOLDE: Record<SkillsSub, (d: CreatorDraft, cat: Catalogue) => boolean> = { race: speciesSkillsDone, career: careerSkillsDone, talents: talentsDone };
-/** Le sous-écran `sub` de l'étape 5 est-il soldé ? */
-export const skillsSubDone = (d: CreatorDraft, sub: SkillsSub, cat: Catalogue = catalogueDuProcessus()): boolean => SOUS_ECRAN_SOLDE[sub](d, cat);
-
-/** Bandeau de pied PAR SOUS-ONGLET (5a/5b/5c) — chaque volet reflète SA propre complétion au lieu
- *  du premier blocage toutes-branches de `validateStep('skills')` (agent-œil, LOT de clôture). */
-export function skillsSubMessage(d: CreatorDraft, sub: SkillsSub, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal {
-  const sp = draftSpecies(d, cat);
-  if (!sp) return t('crea.choisirRace');
+/** Le refus du sous-écran `sub` de l'étape 5 : le sien, et non le premier blocage de `validateStep('skills')` ; `null`
+ *  quand il est soldé. */
+export function refusDuSousEcran(d: CreatorDraft, sub: SkillsSub, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+  if (!draftSpecies(d, cat)) return { motif: 'creationInachevee', reste: 'race' };
   switch (sub) {
-    case 'race': {
-      const { plus5, plus3 } = quotasDEspece(d, cat);
-      return messageDesCompetencesDeRace(d, cat) ?? t(plus3 ? 'crea.competencesDeRacePosees' : 'crea.competencesDeRacePoseesA5', { plus5, plus3 });
-    }
-    case 'career':
-      return messageDesCompetencesDeCarriere(d, cat) ?? t('crea.competencesDeCarrierePosees', { n: procedureDe(d).competencesDeCarriere.quota / procedureDe(d).competencesDeCarriere.pas });
-    case 'talents': {
-      const refus = messageDesTalentsDeRace(d, cat) ?? careerTalentMessage(d, cat) ?? messageDeMagieMineure(d, cat);
-      if (refus) return refus;
-      // Ce qui a été réglé pour CETTE carrière (#1607).
-      const regles = [
-        ...(speciesTalentChoiceEntries(d, cat).length || speciesTalentRandomCount(d, cat) ? [t('crea.regleRace')] : []),
-        t('crea.regleCarriere'),
-        ...(pettySpellQuota(d, cat) ? [t('crea.regleMagieMineure')] : []),
-      ];
-      return t('crea.talentsTranches', { liste: listeEt(regles) });
-    }
+    case 'race': return refusDesCompetencesDeRace(d, cat);
+    case 'career': return refusDesCompetencesDeCarriere(d, cat);
+    case 'talents': return refusDesTalentsDeRace(d, cat) ?? refusDuTalentDeCarriere(d, cat) ?? refusDeMagieMineure(d, cat);
   }
 }

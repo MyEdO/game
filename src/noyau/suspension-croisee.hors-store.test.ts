@@ -227,20 +227,20 @@ describe('combat : l’allège et la hauteur descendue en se suspendant se paien
   it('Mouvement restant qui ne couvre pas la suspension → les voies suspendues refusées NOMMÉMENT, rien ne bouge', () => {
     const { H } = setup(1); // Marche 4 − 1 = 3 < 4
     g().franchirLArete(rue, 'chute');
-    const refus = t('fall.suspension.mouvementInsuffisant', { name: nomDe(H), cout: 4 });
+    const refus = { motif: 'mouvementInsuffisant', qui: nomDe(H), cout: 4, geste: 'seSuspendre' };
     expect(courante().options!.filter((o) => o.refus).map((o) => [o.key, o.refus])).toEqual([['suspendreTenter', refus], ['suspendreSauter', refus]]);
     g().jetRegler('cascade', 'choix', 'suspendreSauter', courante().id);
-    expect(g().refus?.raison).toBe(refus);
+    expect(g().refus?.raison).toEqual(refus);
     expect(courante()).toMatchObject({ kind: 'declaration-de-chute', actorId: H.id });
     expect(courante().chosen).toBeUndefined();
     expect(g().battle!.movementUsed).toBe(1);
   });
 
   it('Mouvement restant qui ne couvre pas l’allège → refus NOMMÉ au geste, aucune modale', () => {
-    setup(3); // Marche 4 − 3 = 1 < 2
+    const { H } = setup(3); // Marche 4 − 3 = 1 < 2
     g().franchirLArete(rue, 'chute');
     expect(g().pendingCascade).toBeNull();
-    expect(g().refus?.raison).toMatch(/plus assez de Mouvement pour sauter par la fenêtre \(2 cases\)/);
+    expect(g().refus?.raison).toEqual({ motif: 'mouvementInsuffisant', qui: nomDe(H), cout: 2, geste: 'sauter' });
   });
 
   it('mode `libre` : la suspension ne coûte rien de plus que le pas et l’allège', () => {

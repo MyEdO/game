@@ -10,7 +10,7 @@ import {
   maniement,
   progression,
   suivreLePlan,
-  toBrass, refusDit,
+  toBrass, humanizeRefus,
 } from '../noyau';
 import { createHero } from '../../../../src/engine/character';
 import { casesDuNiveau, testValue } from '../../../../src/noyau';
@@ -120,7 +120,7 @@ describe('un seul écran de progression', () => {
       h.c.xp = xp;
       const bouton = boutonDuTalent();
       expect(bouton).toContain(' disabled');
-      expect(bouton).toContain(refusEnBulle(refusDit(talent.refus)));
+      expect(bouton).toContain(refusEnBulle(humanizeRefus(talent.refus)));
     }
   });
 

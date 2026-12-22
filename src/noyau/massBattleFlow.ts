@@ -29,7 +29,6 @@ import {
   type FermetureDuJet,
   type RaisonDuRefus,
   entreeDeDonnee,
-  type RefusDuCanal,
 } from '../engine/journal';
 import type { IssueDuGroupe } from '../engine/combat';
 import type { FabriqueDId } from '../engine/fabriqueDId';
@@ -427,14 +426,8 @@ export interface BattlePrepEntry {
   def: ActivityDef;
   done: boolean;
   /** Raison d'indisponibilité (prérequis manquant) — `null` si praticable. */
-  blocked: string | null;
+  blocked: RaisonDuRefus | null;
 }
-
-/** Libellé du prérequis manquant d'une Activité de préparation (l.73/104). */
-const REQUIRES_LABEL = (): Record<string, string> => ({
-  planned: t('mbf.requiresPlanned'),
-  scouted: t('mbf.requiresScouted'),
-});
 
 /** Toutes les Activités de PRÉPARATION (Discours + `activitiesFor('bataille')`) avec leur état pour le menu
  *  d'interlude : déjà réalisées (anti-répétition, l.67) ou verrouillées par un prérequis (Infiltration ⇐
@@ -445,7 +438,7 @@ export function battlePrepEntries(mb: MassBattleState, cat: Catalogue = catalogu
   return defs.map((def) => {
     const done = mb.activitiesDone.includes(def.id);
     const missing = (def.requires ?? []).find((f) => !flags.has(f));
-    return { def, done, blocked: missing ? (REQUIRES_LABEL()[missing] ?? t('mbf.requiresMissing', { flag: missing })) : null };
+    return { def, done, blocked: missing ? { motif: 'preparationRequise', prerequis: missing } : null };
   });
 }
 
@@ -453,9 +446,9 @@ export function battlePrepEntries(mb: MassBattleState, cat: Catalogue = catalogu
  *  (`battlePrepEntries`, l.73/104), puis un meneur qui ne peut pas tenter le Test (`peutTenterAction`).
  *  Verdict UNIQUE d'`openMassBattleActivity` et du volet ; l'Activité restante se juge à part
  *  (`refusDActivite`). ADE II 8 l.65-67, LDB 09 l.30 */
-export function refusDePrepaDeBataille(mb: MassBattleState, hero: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
+export function refusDePrepaDeBataille(mb: MassBattleState, hero: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const entry = battlePrepEntries(mb, cat).find((e) => e.def.id === def.id);
-  if (entry?.done) return t('mbf.prepDone');
+  if (entry?.done) return { motif: 'prepDone' };
   return entry?.blocked ?? (peutTenterAction(hero, def, cat) ? null : refusTenterAction([hero], def));
 }
 
@@ -501,14 +494,14 @@ export function peutTenterAction(c: Combatant, def: ActivityDef, cat: Catalogue 
 
 /** Refus NOMMÉ d'une action de bataille que ses postés `posted` ne peuvent tenter (`peutTenterAction`).
  *  ADE II 8 l.65, l.116 ; LDB 09 l.30. */
-export function refusTenterAction(posted: Combatant[], def: ActivityDef): RefusDuCanal {
-  return t('mbf.postedCannot', { names: posted.map(nomDe).join(', '), action: def.label });
+export function refusTenterAction(posted: Combatant[], def: ActivityDef): RaisonDuRefus {
+  return { motif: 'postedCannot', qui: posted.map(nomDe), action: dataLabel(def.label) };
 }
 
 /** Refus NOMMÉ de l'action sans PJ posté, ou que ses postés ne peuvent tenter ; `null` sinon. ADE II 08 l.118 */
-function battleActionRefus(mb: MassBattleState, party: Combatant[], def: ActivityDef, cat: Catalogue): RefusDuCanal | null {
+function battleActionRefus(mb: MassBattleState, party: Combatant[], def: ActivityDef, cat: Catalogue): RaisonDuRefus | null {
   const posted = assignedHeroesFor(mb, party, def.id);
-  if (!posted.length) return t('mbf.aucunPoste', { action: def.label });
+  if (!posted.length) return { motif: 'aucunPoste', action: dataLabel(def.label) };
   return posted.some((c) => peutTenterAction(c, def, cat)) ? null : refusTenterAction(posted, def);
 }
 
@@ -559,16 +552,16 @@ export const herosLibres = (mb: MassBattleState, party: readonly Combatant[]): C
  *  de ce qu'un hôte montre : une Scène de la situation du Round, ni déjà résolue, ni après le Test spectaculaire ; une
  *  Scène de combat engage tout le groupe ; une autre attend un PJ libre qui puisse la tenter, et une position
  *  rompue ne se tient plus. ADE II 8 l.116-118, l.161 */
-export function refusDeSceneDeBataille(s: Pick<Jeu, 'massBattle' | 'party'>, sceneId: string, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
+export function refusDeSceneDeBataille(s: Pick<Jeu, 'massBattle' | 'party'>, sceneId: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const mb = s.massBattle;
   const scene = battleSceneById(sceneId, cat);
-  if (!mb || mb.phase !== 'round' || !scene || !mb.situation.includes(sceneId)) return t('mbf.sceneHorsSituation');
-  if (mb.awaitingNext) return t('mbf.roundJoue');
-  if (mb.resolvedScenes.includes(sceneId)) return t('mbf.sceneResolue');
+  if (!mb || mb.phase !== 'round' || !scene || !mb.situation.includes(sceneId)) return { motif: 'sceneHorsSituation' };
+  if (mb.awaitingNext) return { motif: 'roundJoue' };
+  if (mb.resolvedScenes.includes(sceneId)) return { motif: 'sceneResolue' };
   if (isCombatScene(scene)) return null;
-  if (scene.sceneKind === 'hold' && mb.sceneState[sceneId]?.broken) return t('mbf.holdAlreadyBroken', { scene: scene.label });
+  if (scene.sceneKind === 'hold' && mb.sceneState[sceneId]?.broken) return { motif: 'positionDejaRompue', scene: dataLabel(scene.label) };
   const libres = herosLibres(mb, s.party);
-  return libres.length ? battleActionRefus(mb, libres, scene, cat) : t('mbf.allActed');
+  return libres.length ? battleActionRefus(mb, libres, scene, cat) : { motif: 'allActed' };
 }
 
 /** Le jet de l'armée ennemie contre la position que tiennent les PJ dans la Scène « Tenez votre position » `scene`,
@@ -607,10 +600,10 @@ function heroDuRassemblement(mb: MassBattleState, party: readonly Combatant[]): 
 
 /** Raison du refus du Rassemblement (entre les Rounds, un PJ qui ne l'a pas tenté), ou `null` — verdict
  *  UNIQUE du choix `batailleDeMasse.rallier`. ADE II 08 l.122 */
-export function refusDeRassemblement(s: Pick<Jeu, 'massBattle' | 'party'>): RefusDuCanal | null {
+export function refusDeRassemblement(s: Pick<Jeu, 'massBattle' | 'party'>): RaisonDuRefus | null {
   const mb = s.massBattle;
-  if (!mb || mb.phase !== 'round' || !mb.awaitingNext) return t('mbf.rallyHorsPhase');
-  return heroDuRassemblement(mb, s.party) ? null : t('mbf.rallyNobody');
+  if (!mb || mb.phase !== 'round' || !mb.awaitingNext) return { motif: 'rallyHorsPhase' };
+  return heroDuRassemblement(mb, s.party) ? null : { motif: 'rallyNobody' };
 }
 
 /** Ouvre le Rassemblement (`activities.json › rassemblement`) que `refusDeRassemblement` admet, pour le prochain PJ
@@ -855,11 +848,11 @@ export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcom
 // ── Aléa, Test spectaculaire, Rounds, issue (l.120-124/309) ──────────────────────────────────────
 
 /** Refus de poser le facteur environnemental du Round, tiré ou choisi : la raison, ou `null`. ADE II 08 l.309 */
-export function refusDAlea(s: Pick<Jeu, 'massBattle'>, cat: Catalogue): RefusDuCanal | null {
+export function refusDAlea(s: Pick<Jeu, 'massBattle'>, cat: Catalogue): RaisonDuRefus | null {
   const mb = s.massBattle;
-  if (!mb || mb.phase !== 'round') return t('mbf.aleaHorsRound');
-  if (mb.awaitingNext) return t('mbf.roundJoue');
-  return mb.hazard ? t('mbf.aleaDejaPose', { label: garanti(entreeDe('massBattleHazards', mb.hazard, cat), mb.hazard, 'aléa de bataille').label }) : null;
+  if (!mb || mb.phase !== 'round') return { motif: 'aleaHorsRound' };
+  if (mb.awaitingNext) return { motif: 'roundJoue' };
+  return mb.hazard ? { motif: 'aleaDejaPose', alea: dataLabel(garanti(entreeDe('massBattleHazards', mb.hazard, cat), mb.hazard, 'aléa de bataille').label) } : null;
 }
 
 /** Pose le facteur environnemental `h` du Round, que `refusDAlea` admet. */
@@ -877,8 +870,8 @@ function tirerLAlea(get: Get, set: Set): void {
 }
 
 /** Refus du Test spectaculaire de Puissance du Round : déjà joué, le Round suivant attend. ADE II 08 l.120-124 */
-export function refusDeMelee(s: Pick<Jeu, 'massBattle'>): RefusDuCanal | null {
-  return s.massBattle?.awaitingNext ? t('mbf.roundJoue') : null;
+export function refusDeMelee(s: Pick<Jeu, 'massBattle'>): RaisonDuRefus | null {
+  return s.massBattle?.awaitingNext ? { motif: 'roundJoue' } : null;
 }
 
 /** Les choix de la bataille, chacun admis par `refusDuChoix` : la Scène engagée (ADE II 08 l.116-118), le Test

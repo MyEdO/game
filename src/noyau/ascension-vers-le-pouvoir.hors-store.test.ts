@@ -18,9 +18,8 @@ import { nomDe } from '../engine/nom';
 import { engage } from './creation/engagement.testkit';
 import { newDraft, withCareer, withSpecies } from './creation/brouillon';
 import { brouillonAuxJets } from './creation/remplir.testkit';
-import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 
 const ELU = 'carriere-d-ascension-de-fixture';
 const AUTRE = 'carriere-sans-ascension-de-fixture';
@@ -63,14 +62,14 @@ function bancDu(party: Combatant[], catalogue: Catalogue = CATALOGUE): Banc {
 }
 
 const membre = (banc: Banc, id: string): Combatant => banc.getState().party.find((h) => h.id === id)!;
-const refusDit = (banc: Banc): RefusDuCanal | undefined => banc.getState().refus?.raison;
-const refusDOffrande = (h: Combatant): string => t('refus.careerRefused', { qui: nomDe(h), raison: t('adv.offrandeExigee') });
+const refusPose = (banc: Banc): RaisonDuRefus | undefined => banc.getState().refus?.raison;
+const refusDOffrande = (h: Combatant): RaisonDuRefus => ({ motif: 'careerRefused', qui: nomDe(h), raison: { motif: 'offrandeExigee' } });
 
 describe('l’Ascension vers le pouvoir (MSRC 17 l.303)', () => {
   it('sans offrande, la montée au niveau suivant d’une carrière d’ascension est refusée', () => {
     const banc = bancDu([porteur('elu')]);
     banc.getState().changerDeCarriere('elu', ELU, 2);
-    expect([membre(banc, 'elu').careerLevel, refusDit(banc)]).toEqual([1, refusDOffrande(membre(banc, 'elu'))]);
+    expect([membre(banc, 'elu').careerLevel, refusPose(banc)]).toEqual([1, refusDOffrande(membre(banc, 'elu'))]);
   });
 
   it('un recrutement dans sa compagnie vaut l’offrande de chaque porteur vivant, la recrue exclue ; la montée passe et l’efface', () => {
@@ -87,7 +86,7 @@ describe('l’Ascension vers le pouvoir (MSRC 17 l.303)', () => {
   it('un saut de niveau est soumis à l’offrande', () => {
     const banc = bancDu([porteur('elu')], sousLesRegles({ 'progression-saut-de-niveau': true }));
     banc.getState().changerDeCarriere('elu', ELU, 3);
-    expect([membre(banc, 'elu').careerLevel, refusDit(banc)]).toEqual([1, refusDOffrande(membre(banc, 'elu'))]);
+    expect([membre(banc, 'elu').careerLevel, refusPose(banc)]).toEqual([1, refusDOffrande(membre(banc, 'elu'))]);
     banc.getState().recruterLeHeros(engage('recrue'));
     banc.getState().changerDeCarriere('elu', ELU, 3);
     expect(membre(banc, 'elu').careerLevel).toBe(3);
@@ -112,6 +111,6 @@ describe('l’Ascension vers le pouvoir (MSRC 17 l.303)', () => {
     const banc = bancDu([]);
     const brouillon = brouillonAuxJets(withCareer(withSpecies(newDraft(1, CATALOGUE), HUMAIN), ELU), 'presentation', CATALOGUE);
     banc.getState().recruterLeHeros({ brouillon, id: 'ne', niveau: 2 });
-    expect(membre(banc, 'ne')?.careerLevel, JSON.stringify(refusDit(banc))).toBe(2);
+    expect(membre(banc, 'ne')?.careerLevel, JSON.stringify(refusPose(banc))).toBe(2);
   });
 });

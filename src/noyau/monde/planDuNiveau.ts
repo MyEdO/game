@@ -5,7 +5,7 @@
  * leur exécuteur dans une partie (`suivreLePlan`). LDB 07 l.118-131 ; CRB 018 l.21-25 ; CRB 048 l.45 ;
  * MyEdO/game#5303 ; MyEdO/game#5600 ; MyEdO/game#5601
  */
-import type { RaisonDuRefus, RefusDuCanal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/journal';
 import { CAREER_SKILLS_ADVANCED, careerCompletionAdvances } from '../../engine/advancement';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { bourseOf, withBourseMoney } from '../../engine/bourse';
@@ -84,7 +84,7 @@ export interface OffreDeTalent extends OffreDAchat<NonNullable<VueDAvancement['t
   cout: number;
   auMaxi: boolean;
   duNiveau: boolean;
-  refus: RefusDuCanal | null;
+  refus: RaisonDuRefus | null;
 }
 
 function distinctesParRef<T>(rangees: readonly T[], refDe: (rangee: T) => RefDesignee): T[] {
@@ -581,10 +581,10 @@ export function porterParLeBudget(
 }
 
 /** Le canal d'achat d'un exécuteur de plan : l'état de la partie, et l'achat que le jeu valide comme un geste du joueur
- *  (son refus, `null` s'il est fait). */
-export interface CanalDAchat {
+ *  (son refus `R`, `null` s'il est fait). */
+export interface CanalDAchat<R = RaisonDuRefus> {
   etat: Get<Jeu & Partial<CatalogueDeLaPartie>>;
-  acheter: (achat: AchatAuNoyau) => RefusDuCanal | null;
+  acheter: (achat: AchatAuNoyau) => R | null;
 }
 
 /** L'achat de `canal` qui joue l'étape `etape` du plan d'un héros au niveau `niveau`. */
@@ -604,9 +604,9 @@ function achatDeLEtape(etape: EtapeDeProgression, niveau: number): AchatAuNoyau 
  *  continuent. Rend les étapes prises, objets compris (la dernière peut l'être en partie, à ses PX et points réels), les
  *  PX débités, le refus de PX qui l'a arrêté (sans niveau passé au dernier tour, le refus du niveau suivant) et celui de
  *  l'objet refusé. MyEdO/game#5600 ; MyEdO/game#5601 */
-export function suivreLePlan(
-  canal: CanalDAchat, heroId: string, selection?: SelectionDuJeu,
-): { achats: EtapeDuPlan[]; cout: number; refus: RefusDuCanal | null; refusDObjet: RefusDuCanal | null } {
+export function suivreLePlan<R>(
+  canal: CanalDAchat<R>, heroId: string, selection?: SelectionDuJeu,
+): { achats: EtapeDuPlan[]; cout: number; refus: R | RaisonDuRefus | null; refusDObjet: R | null } {
   const membre = (): Combatant => {
     const c = membreParId(canal.etat(), heroId);
     if (!c) throw new Error(`suivreLePlan : héros ${heroId} absent de la partie`);
@@ -614,8 +614,8 @@ export function suivreLePlan(
   };
   const achats: EtapeDuPlan[] = [];
   const total = () => achats.reduce((s, x) => s + x.cout, 0);
-  let refusDObjet: RefusDuCanal | null = null;
-  const fin = (refus: RefusDuCanal | null) => ({ achats, cout: total(), refus, refusDObjet });
+  let refusDObjet: R | null = null;
+  const fin = (refus: R | RaisonDuRefus | null) => ({ achats, cout: total(), refus, refusDObjet });
   for (;;) {
     const depart = membre();
     const cat = catalogueDu(canal.etat());
@@ -632,7 +632,7 @@ export function suivreLePlan(
       const avant = membre();
       const points = etape.genre === 'carac' || etape.genre === 'competence' ? pointsDe(avant, etape) : 0;
       let fois = 0;
-      let refus: RefusDuCanal | null = null;
+      let refus: R | null = null;
       while (fois < etape.fois && !(refus = canal.acheter(achat))) fois++;
       const apres = membre();
       if (fois) {
