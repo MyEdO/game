@@ -8,7 +8,7 @@
 import type { Jeu } from './etat';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
-import type { CleDEtablissement, IdDeCreancier, IdDeDieu, IdDeHeros, IdDeSort, IdDeSorteDEtablissement, IdDeVehicule } from './designations';
+import type { CleDEtablissement, IdDObjet, IdDeCreancier, IdDeDieu, IdDeHeros, IdDeSort, IdDeSorteDEtablissement, IdDeVehicule } from './designations';
 import { refusDuChoix } from './choixDeFenetre';
 import type { CiblesChoisies } from './verdictsDInterlude';
 import type { InterludeState } from './interludeFlow';
@@ -24,12 +24,12 @@ import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /** Ce que compose l'Activité : ses cibles, l'option d'Entraînement (`cleDEntrainement`), l'ouvrage à engager et ses
- *  Atouts, Défauts et capacités magiques, l'associé de l'artefact (`associe`), la structure à bâtir et sa Bénédiction, l'établissement visé, le bateau et le montant, l'apport de
+ *  Atouts, Défauts et capacités magiques, l'associé de l'artefact (`associe`) et l'ingrédient de sa séance (`ingredient`), la structure à bâtir et sa Bénédiction, l'établissement visé, le bateau et le montant, l'apport de
  *  chaque associé à l'Entreprise financée (héros, sous de cuivre), son créancier et sa Source de revenu ; `tuteur`, la valeur posée sur chaque
  *  dé du prix de son tuteur qui s'ouvre à la porte. */
 export type Composee = Omit<CiblesChoisies, 'depotId'> & {
   entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; dieu?: IdDeDieu; benediction?: IdDeSort; etablissement?: CleDEtablissement; vehicule?: IdDeVehicule; montant?: number;
-  apports?: readonly (readonly [IdDeHeros, number])[]; creancier?: IdDeCreancier; qualites?: readonly string[]; associe?: IdDeHeros; tuteur?: number;
+  apports?: readonly (readonly [IdDeHeros, number])[]; creancier?: IdDeCreancier; qualites?: readonly string[]; associe?: IdDeHeros; ingredient?: IdDObjet; tuteur?: number;
 };
 
 export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'>, heroId: string, activite: string, c: Composee = {}): void {
@@ -54,6 +54,7 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ...(c.sourceId === undefined ? [] : [['interlude', 'source', c.sourceId, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.qualites ?? []).map((q): ArgumentsDuChoix => ['interlude', 'ajouterLaQualite', q, heroId]),
     ...(c.associe === undefined ? [] : [['interlude', 'associe', c.associe, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.ingredient === undefined ? [] : [['interlude', 'ingredient', c.ingredient, heroId]] satisfies ArgumentsDuChoix[]),
     ['interlude', 'pratiquer', true, heroId],
   ];
   for (const args of choix) {

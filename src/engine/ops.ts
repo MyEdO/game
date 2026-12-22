@@ -3040,7 +3040,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         } else {
           const saisisseur = o.saisie ? garanti(ctx.caster, 'disarm', 'auteur qui saisit l’arme') : undefined;
           const recoit = saisisseur
-            ? (_c: Combatant, objet: ItemInstance) => { recevoirEnMainLibre(saisisseur, objet, cat); emettre(saisisseur, faitDePossession(saisisseur, objetPossede(objet), unitesDeLObjet(objet))); }
+            ? (_c: Combatant, objet: ItemInstance) => { recevoirEnMainLibre(saisisseur, objet, cat); emettre(saisisseur, faitDePossession(saisisseur, objetPossede(objet, cat), unitesDeLObjet(objet))); }
             : ctx.onLacher;
           if (!ganteletRetient(target, tenue, sortie, cat)) {
             const chute: Applique = [];

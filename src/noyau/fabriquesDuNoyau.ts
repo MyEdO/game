@@ -221,7 +221,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'fuite' | 'fumee' | 'g' | 'gagne' | 'gain' | 'galop' | 'gatees' | 'gates' | 'gauche' | 'generique' | 'gomme' | 'gratuite'
   | 'greement' | 'groupe' | 'guerison' | 'gueule' | 'halle' | 'hasard' | 'haut' | 'hauteur' | 'hemorragie' | 'heros' | 'hors' | 'hostile' | 'hote'
   | 'hurlement' | 'hydrique' | 'ignoree' | 'ignorees' | 'ignorer' | 'illimite' | 'immobile' | 'immuniser' | 'imparfaite' | 'importe' | 'imposee'
-  | 'incantation' | 'incident' | 'incision' | 'inconscient' | 'ineluctable' | 'infection' | 'infestation' | 'infirmerie' | 'information' | 'initiative'
+  | 'incantation' | 'incident' | 'incision' | 'inconscient' | 'ineluctable' | 'infection' | 'infestation' | 'infirmerie' | 'information' | 'ingredient' | 'initiative'
   | 'inspecter' | 'instance' | 'intention' | 'interet' | 'interaction' | 'interdit' | 'interdite' | 'interdits' | 'interlude' | 'intermede' | 'interrompue' | 'intimidation' | 'inverse'
   | 'inventee' | 'inversion' | 'investir' | 'investisseurs' | 'invite' | 'invocation' | 'iso' | 'issue' | 'ivre' | 'ivresse' | 'jambe' | 'jet' | 'jeter'
   | 'jeton' | 'jets' | 'jeu' | 'jeux' | 'joueur' | 'jour' | 'journal' | 'jungle' | 'jours' | 'jusqu' | 'jusqua' | 'l' | 'la' | 'lame' | 'lanceur'

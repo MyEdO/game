@@ -163,17 +163,17 @@ export function patchDuTransfert(
     const receveur = proprietaire(apres, vers);
     for (const h of [proprietaire(s, de), proprietaire(s, vers)]) if (h && !touches.has(h.id)) touches.set(h.id, h);
     if (donneur && receveur && donneur.id === receveur.id) continue;
-    if (donneur) faits.push(entreeDeFait(donneur, faitDePossession(donneur, objetPossede(tete), -unitesDeLObjet(tete)), source));
+    if (donneur) faits.push(entreeDeFait(donneur, faitDePossession(donneur, objetPossede(tete, cat), -unitesDeLObjet(tete)), source));
     if (!receveur || vers === undefined) continue;
     if (tete.trappingId === BOURSE_TRAPPING_ID) {
       const montee = bourseMontee.get(vers) ?? bourses(apres, vers) - bourses(s, vers);
       bourseMontee.set(vers, montee - 1);
       if (montee <= 0) {
-        for (const i of contenu) faits.push(entreeDeFait(receveur, faitDePossession(receveur, objetPossede(i), unitesDeLObjet(i)), source));
+        for (const i of contenu) faits.push(entreeDeFait(receveur, faitDePossession(receveur, objetPossede(i, cat), unitesDeLObjet(i)), source));
         continue;
       }
     }
-    faits.push(entreeDeFait(receveur, faitDePossession(receveur, objetPossede(tete), unitesDeLObjet(tete)), source));
+    faits.push(entreeDeFait(receveur, faitDePossession(receveur, objetPossede(tete, cat), unitesDeLObjet(tete)), source));
   }
   for (const [id, avant] of touches) {
     const h = proprietaire(apres, id) ?? avant;

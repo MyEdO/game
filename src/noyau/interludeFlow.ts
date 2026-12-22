@@ -28,6 +28,7 @@ import {
   isAstoundingSuccess,
   extendedTestStep,
   isAstoundingFailure,
+  easeDifficulty,
   isDoubleRoll,
   ISSUE_AVANT_LE_JET,
   type CibleMesuree,
@@ -97,6 +98,7 @@ import {
   itemFromTrappingById,
   objetTenu,
   recevoirLObjet,
+  retirerLesUnites,
   revelerLObjet,
   unitesDeLObjet,
 } from '../engine/items';
@@ -579,7 +581,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     if (hero && it) {
       recevoirLObjet(hero, it, cat);
       const commande = activiteDuVerbe(hero, 'commande', cat);
-      lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it), unitesDeLObjet(it)), commande ? { entite: { kind: 'activite', id: commande.id } } : { libelle: msg('interlude.commande') }));
+      lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it, cat), unitesDeLObjet(it)), commande ? { entite: { kind: 'activite', id: commande.id } } : { libelle: msg('interlude.commande') }));
     }
   }
   const perHero: Record<string, InterludeHeroState> = {};
@@ -903,7 +905,7 @@ function construireLInvention(get: Get, set: Set, heroId: string, def: ActivityD
 /** Le héros `h` reçoit l'ouvrage `objet`, sous l'Activité `activite` ; rend la ligne qui le dit. */
 function recevoirLOuvrage(h: Combatant, objet: ItemInstance, activite: EffectSource | undefined, cat: Catalogue): EntreeDuJournal {
   recevoirLObjet(h, objet, cat);
-  return entreeDeFait(h, faitDePossession(h, objetPossede(objet), unitesDeLObjet(objet)), activite ? { entite: activite } : undefined);
+  return entreeDeFait(h, faitDePossession(h, objetPossede(objet, cat), unitesDeLObjet(objet)), activite ? { entite: activite } : undefined);
 }
 
 /** L'artefact `uid` que `h` a commandé quitte l'attente (`pendingOrders`) et lui est remis, sous l'Activité `activite` ; rend
@@ -938,8 +940,27 @@ function avancerLOuvrage(h: Combatant, drDone: number, echoue: boolean, cat: Cat
   return { sorte: 'etendu', test: 'ouvrage', porteur: nomDe(h), objet: dataLabel(trappingLabelOf(craft.trappingId, cat)), cible: craft.drTarget, cumul, ...(echoue ? { echoue: true } : {}) };
 }
 
-/** Une séance de l'artefact en cours de `h`, seul ou avec l'associé de `c` : chacun y dépense son Activité, puis le Savoir
- *  et le Métier se jettent, chacun par qui le tient (`rolesDeLArtefact`), en une séquence. ADE II 04 l.94-98 */
+/** Verse l'ingrédient exotique `ingredient` (uid) à la séance d'artefact de `h` : ses unités le quittent, sous
+ *  l'Activité `def`, et sa composition ne le garde pas. ADE II 04 l.98 */
+function verserLIngredient(get: Get, set: Set, h: Combatant, c: CompositionDActivite, ingredient: string, def: ActivityDef): void {
+  const cat = get().catalogue;
+  const faits: Applique = [];
+  const verse = structuredClone(garanti(get().party.find((x) => x.id === h.id), h.id, 'héros de la séance'));
+  retirerLesUnites(verse, { [ingredient]: creationDArtefact(cat).ingredient.parSeance }, faits, { entite: { kind: 'activite', id: def.id } }, cat);
+  set((s) => {
+    const itl = garanti(s.interlude, h.id, 'interlude ouvert');
+    const { ingredient: _, ...sansIngredient } = c;
+    return {
+      ...ecrireActeur(s, h.id, () => verse),
+      interlude: { ...itl, perHero: { ...itl.perHero, [h.id]: { ...garanti(itl.perHero[h.id], h.id, 'héros de l’interlude'), composition: sansIngredient } } },
+    };
+  });
+  get().ecrireAuJournal(faits);
+}
+
+/** Une séance de l'artefact en cours de `h`, seul ou avec l'associé de `c` : chacun y dépense son Activité, l'ingrédient
+ *  exotique choisi se verse (`verserLIngredient`) et allège le Savoir, puis le Savoir et le Métier se jettent, chacun par
+ *  qui le tient (`rolesDeLArtefact`), en une séquence. ADE II 04 l.94-98 */
 function ouvrirLaSeance(get: Get, set: Set, h: Combatant, def: ActivityDef, c: CompositionDActivite): void {
   const cat = get().catalogue;
   const roles = rolesDeLArtefact(h, get().party.find((x) => x.id === c.associe), def, cat);
@@ -960,10 +981,12 @@ function ouvrirLaSeance(get: Get, set: Set, h: Combatant, def: ActivityDef, c: C
   };
   const enchanter = testDeRegle('creation-d-artefact', 'enchanter', cat);
   const steps = [
-    etape('savant', enchanter.label, competenceTenue(garanti(savoirDeLaMagie(roles.savant, cat), roles.savant.id, 'Savoir du créateur')), enchanter.difficulty),
+    etape('savant', enchanter.label, competenceTenue(garanti(savoirDeLaMagie(roles.savant, cat), roles.savant.id, 'Savoir du créateur')),
+      c.ingredient === undefined ? enchanter.difficulty : easeDifficulty(enchanter.difficulty, creationDArtefact(cat).ingredient.crans)),
     etape('artisan', def.label, competenceTenue(garanti(metierOf(roles.artisan, def), roles.artisan.id, 'Métier du créateur')), difficulty),
   ].flatMap((x) => (x ? [x] : []));
   for (const x of c.associe === undefined || c.associe === h.id ? [h] : [h, roles.savant.id === h.id ? roles.artisan : roles.savant]) depenserDesActivites(get, set, x.id, activiteDe(x));
+  if (c.ingredient !== undefined) verserLIngredient(get, set, h, c, c.ingredient, def);
   openSequence(get, set, { title: titre(def.label), icon: def.icon, purpose: INTERLUDE_PURPOSE, steps });
 }
 
@@ -2125,6 +2148,11 @@ export function choixDInterlude(get: Get, set: Set) {
       vehicule: poser('vehicule'),
       montant: (montant, pid) => composer(pid, { ...composee(pid), montant }),
       associe: poser('associe'),
+      ingredient: (ingredient, pid) => {
+        const c = composee(pid);
+        const { ingredient: _, ...sansIngredient } = c;
+        composer(pid, ingredient === null ? sansIngredient : poserDansLeBrouillon(c, 'ingredient', ingredient, get().catalogue));
+      },
       apport: (apport, pid) => {
         const c = composee(pid);
         composer(pid, { ...c, apports: { ...c.apports, [c.associe ?? pid]: apport } });

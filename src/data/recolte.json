@@ -1,0 +1,89 @@
+{
+  "id": "recolte",
+  "type": "recolte",
+  "label": "Récolte des créatures",
+  "source": {
+    "book": "zoo-imperial",
+    "page": 99,
+    "note": "ZI 13 l.276-316, l.388-405"
+  },
+  "piece": {
+    "id": "pieces-de-creature"
+  },
+  "valeurParRarete": {
+    "commune": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 80
+    },
+    "limitee": {
+      "gold": 0,
+      "silver": 10,
+      "brass": 0
+    },
+    "rare": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "exotique": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "unique": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    }
+  },
+  "facteurParDangerosite": {
+    "inoffensive": 0.5,
+    "inquietante": 1,
+    "menacante": 2,
+    "mortelle": 3
+  },
+  "quantiteParTaille": {
+    "inf-moyenne": 1,
+    "moyenne": 2,
+    "grande": 4,
+    "enorme": 8,
+    "monstrueuse": 16
+  },
+  "facteurParConservation": {
+    "frais": 2,
+    "conserve": 1,
+    "faisande": 0.5,
+    "pourri": 0.125
+  },
+  "raretesVendables": {
+    "pourri": [
+      "exotique",
+      "unique"
+    ]
+  },
+  "tests": [
+    {
+      "id": "savoir",
+      "spec": "betes-sauvages"
+    },
+    {
+      "id": "savoir",
+      "spec": "remedes"
+    },
+    {
+      "id": "metier",
+      "spec": "empoisonneur",
+      "trait": {
+        "id": "venin"
+      }
+    },
+    {
+      "id": "savoir",
+      "spec": "magie",
+      "trait": {
+        "id": "magique"
+      }
+    }
+  ]
+}

@@ -36,12 +36,15 @@ import type { FoyerDeRegle, SourceRef, SpecsSource } from '../../data/schemas/gr
 import {
   availabilitySchema,
   capaciteDObjetSchema,
+  conservationSchema,
   harvestDangerSchema,
   harvestRaritySchema,
+  harvestSizeSchema,
   saisonSchema,
   symptomSeveritySchema,
 } from '../../data/schemas/grammaire/valeurs';
 import { file as fichierDisponibilite } from '../../data/schemas/defs/disponibilite';
+import { file as fichierRecolte } from '../../data/schemas/defs/recolte';
 import { file as fichierTailles } from '../../data/schemas/defs/sizes';
 import { file as fichierNavigationFluviale } from '../../data/schemas/defs/river-navigation';
 import { file as fichierEmpoignade } from '../../data/schemas/defs/grapple';
@@ -1381,6 +1384,26 @@ const CODEX_SPECS = {
       }];
     },
   },
+  recolte: {
+    label: 'codex.fiche.recolteDesCreatures', group: 'tables', sourceRef: 'ZI 13',
+    build: (_bibliotheque, cat) => {
+      const r = cat[fichierRecolte];
+      if (!r) return [];
+      const table = (title: string, rows: CodexRow[]): CodexSection => ({ title, layout: 'list', rows });
+      return [depuisEnveloppe(r, {
+        sections: sections(
+          table(tr('codex.fiche.recolteCoutParRarete'), harvestRaritySchema.options.map((x) => ({ t: 'kv', k: libelleDeValeur(harvestRaritySchema, x), v: formatMoney(r.valeurParRarete[x]) }))),
+          table(tr('codex.fiche.recolteDangerosite'), harvestDangerSchema.options.map((x) => ({ t: 'kv', k: libelleDeValeur(harvestDangerSchema, x), v: tr('codex.fiche.facteur', { n: r.facteurParDangerosite[x] }) }))),
+          table(tr('codex.fiche.recolteQuantite'), harvestSizeSchema.options.map((x) => ({ t: 'kv', k: libelleDeValeur(harvestSizeSchema, x), v: tr('codex.fiche.enc', { n: r.quantiteParTaille[x] }) }))),
+          table(tr('codex.fiche.recolteConservation'), conservationSchema.options.map((x) => ({
+            t: 'kv', k: libelleDeValeur(conservationSchema, x),
+            v: [tr('codex.fiche.facteur', { n: r.facteurParConservation[x] }), ...(r.raretesVendables[x] ? [r.raretesVendables[x].map((y) => libelleDeValeur(harvestRaritySchema, y)).join(', ')] : [])].join(' · '),
+          }))),
+          chips(tr('codex.fiche.recolteTests'), r.tests.map((x) => idRefRow('skills', x.id, x.spec, skillInstanceLabel(x, cat), cat))),
+        ),
+      }, cat)];
+    },
+  },
   drivingMishap: {
     ordre: 'livre', label: 'codex.fiche.accidentsDeConduiteDAttelage', group: 'tables', cluster: 'codex.fiche.voyageTerrestre', sourceRef: 'LDB 09',
     build: (_bibliotheque, cat) => {
@@ -1990,7 +2013,7 @@ const CODEX_SPECS = {
       meta: facts(
         // pastille d'en-tête TOUJOURS visible : marque l'individu nommé (lu via `isNamed`, jamais via `title`).
         isNamed(c) ? fact(tr('codex.fiche.type'), tr('codex.fiche.individuNomme')) : null,
-        c.harvest ? fact(tr('codex.fiche.recolte1Enc'), formatMoney(costPerEnc(c.harvest))) : null,
+        c.harvest ? fact(tr('codex.fiche.recolte1Enc'), formatMoney(costPerEnc(c.harvest, cat))) : null,
       ),
       sections: sections(
         chips(tr('codex.fiche.traitsOptionnels'), (c.optionals ?? []).map((e) => (isOptionalNote(e) ? { t: 'chip', label: e.label } as CodexRow : idRefRow('traits', e.id, undefined, traitLisible(e, undefined, cat), cat)))),
@@ -2005,7 +2028,7 @@ const CODEX_SPECS = {
               rows: [
                 { t: 'kv', k: tr('codex.fiche.rarete'), v: libelleDeValeur(harvestRaritySchema, c.harvest.rarity) },
                 { t: 'kv', k: tr('codex.fiche.dangerosite'), v: libelleDeValeur(harvestDangerSchema, c.harvest.danger) },
-                { t: 'kv', k: tr('codex.fiche.valeur1EncConserve'), v: formatMoney(costPerEnc(c.harvest)) },
+                { t: 'kv', k: tr('codex.fiche.valeur1EncConserve'), v: formatMoney(costPerEnc(c.harvest, cat)) },
                 { t: 'text', text: c.harvest.uses, porteur: { chemin: 'harvest.uses' } },
               ],
             }

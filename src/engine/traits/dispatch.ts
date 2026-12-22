@@ -111,6 +111,7 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
   remedes: 'specSrc.symptome',
   poisons: 'specSrc.poison',
   lieuxDeLaCarte: 'specSrc.lieu',
+  creatures: 'specSrc.creature',
 };
 
 /** Le nom de ce que désigne la source de spécialisations `src` (« Potion »). */

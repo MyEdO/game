@@ -46,7 +46,7 @@ import { bourseOf } from '../engine/bourse';
 import { entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
 import { interludeCatalog } from './interludeFlow';
 import {
-  activiteDuVerbe, brouillonDe, capacitesDeLOuvrage, ciblesDActivite, commandeDOuvrage, prixDeLArtefactCommande, estUnArtefact, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, divinitesABatir, etablissementsAViser, viseUnEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon, type EtablissementVise,
+  activiteDuVerbe, brouillonDe, capacitesDeLOuvrage, ciblesDActivite, commandeDOuvrage, prixDeLArtefactCommande, estUnArtefact, ingredientsDeLaSeance, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, divinitesABatir, etablissementsAViser, viseUnEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon, type EtablissementVise,
   type CompositionDActivite,
 } from './verdictsDInterlude';
 import {
@@ -64,7 +64,7 @@ import {
 } from './merchantFlow';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { couchagesDeLaNuit, dormeurDuRepos, foodOptions, nourrituresDeTroupe } from './restFlow';
-import { itemLabel, type TrappingResolver } from '../engine/items';
+import { itemLabel, unitesDeLObjet, type TrappingResolver } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { battleSceneById, herosQuiSePostent, postesDeBataille, refusDAlea, refusDeMelee, refusDeRassemblement, refusDeSceneDeBataille } from './massBattleFlow';
 import { formatDice } from '../engine/dice';
@@ -249,6 +249,8 @@ const aEngager: LueDeLaComposition = (d, h) => d.resolver === 'craftExtended' &&
 const aCommander: LueDeLaComposition = (d) => commandeDOuvrage(d) !== undefined;
 /** L'artefact que compose ou poursuit l'Artisanat du héros (`estUnArtefact`). ADE II 04 l.98 */
 const creeUnArtefact: LueDeLaComposition = (d, h, cat, c) => d.resolver === 'craftExtended' && !h.craft?.etape && estUnArtefact(h.craft?.atouts ?? c.atouts, cat);
+/** L'artefact en cours du héros, à qui l'Artisanat donne une séance. ADE II 04 l.98 */
+const poursuitUnArtefact: LueDeLaComposition = (d, h, cat, c) => !!h.craft && creeUnArtefact(d, h, cat, c);
 /** L'invention à planifier, le héros n'ayant pas d'Artisanat en cours. CRB 048 l.163 */
 const aPlanifier: LueDeLaComposition = (d, h) => d.resolver === 'invention' && !h.craft;
 /** L'objet que donne le Flow de l'Activité, à spécialiser (`objetASpecialiser`). VDM 12 l.364 */
@@ -651,6 +653,18 @@ export const OUVERTS_DU_CHOIX = {
       const etat = { ...s, catalogue: cat };
       return lu ? s.party.filter((h) => !h.dead && s.interlude?.perHero[h.id]).map((h) => ouverte(h.id, nomDuPorteur(s, h.id), refusDeLaValeur(etat, lu.h.id, lu.c, 'associe', h.id))) : [];
     }, (s, pid, cat) => { const lu = financee(s, pid, cat) ?? composee(s, pid, creeUnArtefact, cat); return lu && pid !== undefined ? associeDe(lu.c, pid) : null; }),
+    // ADE II 04 l.98 ; ZI 13
+    ingredient: reglage('interlude', 'ingredient', (s, pid, cat) => {
+      const lu = composee(s, pid, poursuitUnArtefact, cat);
+      if (!lu) return [];
+      const etat = { ...s, catalogue: cat };
+      const { ingredient: _, ...sansIngredient } = lu.c;
+      const offerts = ingredientsDeLaSeance(lu.h, cat);
+      return offerts.length || lu.c.ingredient !== undefined ? [
+        ouverte(null, t('valeur.ingredient.aucun'), refusDeLaComposition(etat, lu.h.id, sansIngredient, false)),
+        ...offerts.map((piece) => ouverte(piece.uid, t('valeur.ingredient', { piece: itemLabel(piece, cat), unites: unitesDeLObjet(piece) }), refusDeLaValeur(etat, lu.h.id, lu.c, 'ingredient', piece.uid))),
+      ] : [];
+    }, (s, pid, cat) => composee(s, pid, poursuitUnArtefact, cat)?.c.ingredient ?? null),
     apport: quantite('interlude', 'apport', bornesDeLApport, (s, pid, cat) => { const lu = financee(s, pid, cat); return lu?.c.apports?.[associeDe(lu.c, pid)] ?? 0; }),
     creancier: reglage('interlude', 'creancier', (s, pid, cat) => {
       const lu = financee(s, pid, cat);

@@ -27003,5 +27003,29 @@
         }
       ]
     }
+  },
+  {
+    "id": "pieces-de-creature",
+    "type": "trappings",
+    "label": "Pièces de créature",
+    "accord": "femininPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": null,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "zoo-imperial",
+      "page": 99,
+      "note": "ZI 13 l.276-316"
+    },
+    "specsSource": "creatures"
   }
 ]
