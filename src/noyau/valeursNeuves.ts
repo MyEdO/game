@@ -176,6 +176,10 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'financerUneExpedition': return { op: 'financerUneExpedition', table: { id: '' }, bornes: { min: 1, max: 20 } };
     case 'retarderLOuvrage': return { op: 'retarderLOuvrage', pct: 50 };
     case 'recommencerLOuvrage': return { op: 'recommencerLOuvrage' };
+    case 'commanderUnOuvrage': return {
+      op: 'commanderUnOuvrage', facteurDeDelai: 1, qualites: [{ id: '' }],
+      artisans: { savant: { profil: { id: '' }, carriere: { id: '' }, niveau: 1 }, artisan: { profil: { id: '' }, carriere: { id: '' }, niveau: 1 } },
+    };
     case 'tirageCommun': return { op: 'tirageCommun', table: { id: collectionDuCatalogue('effectTables', cat)[0]?.id ?? '' } };
     case 'poserDesQualites': return { op: 'poserDesQualites', qualites: [{ id: '' }] };
     case 'taillerLObjet': return { op: 'taillerLObjet', pour: 'moyenne' };
