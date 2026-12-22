@@ -185,7 +185,7 @@ describe('Réserve de Focalisation (LDB 46 l.128-136 ; VDM 02 l.131-145 ; CRB 07
   });
 });
 
-describe('Dissipation, Influences, composants (LDB 46 l.89, l.113, l.156 ; VDM 02 l.157-186 ; CRB 070 l.45, l.149, l.155)', () => {
+describe('Dissipation, Influences, composants (LDB 46 l.89, l.113, l.156 ; VDM 02 l.157-186 ; CRB 070 l.45, l.127, l.149, l.155)', () => {
   it('Contre-sort perdu : le DR net du Test opposé, ou au CRB celui du Test d’Incantation', () => {
     const contre = jet(90, -5, false);
     expect(sous((cat) => counterspellOutcomeFrom(mage(), contre, { ...jet(40, 1), base: 50 }, cat).drDuSort)).toEqual([6, 6, 1]);
@@ -201,8 +201,8 @@ describe('Dissipation, Influences, composants (LDB 46 l.89, l.113, l.156 ; VDM 0
     expect(sous((cat) => prendUnComposant(ARCANE, cat))).toEqual([true, true, true]);
   });
 
-  it('Influence malfaisante : les unités à 8, ou sous VDM le Test raté', () => {
-    expect(sous((cat) => malevolentInfluenceSeverity(38, true, true, false, cat))).toEqual(['mineure', null, 'mineure']);
+  it('Influence malfaisante : les unités à 8, sous VDM le Test raté ; au CRB elle relève la table et n’en déclenche aucune', () => {
+    expect(sous((cat) => malevolentInfluenceSeverity(38, true, true, false, cat))).toEqual(['mineure', null, null]);
   });
 
   it('le Vent du Domaine pèse sur l’incantation et la Focalisation, sauf où la variante le retire (VDM 04 l.48-56 ; CRB 071)', () => {

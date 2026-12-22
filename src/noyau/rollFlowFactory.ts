@@ -37,7 +37,7 @@ import { consommerLaRelance, freeRerollOf } from '../engine/activeFlags';
 import { touchActors } from './combatOrParty';
 import { journaliser } from './combatLog';
 import { surfaceOf } from './rollSeam';
-import { gainCorruption } from './corruptionFlow';
+import { corrompreParLaChance, gainCorruption } from './corruptionFlow';
 import { recoitLaCorruption } from '../engine/corruption';
 import { estUnHeros } from '../engine/relations';
 
@@ -598,6 +598,7 @@ function depenserLaChance(actor: Combatant, get: Get, set: Set, commettre: (depe
   let fait: FaitDeReserve | null = null;
   commettre(() => { fait = varierLaReserve(actor, 'fortune', -1); });
   if (fait) journaliser(get, set, [entreeDeFait(actor, fait)], 'information', { actorId: actor.id });
+  corrompreParLaChance(get, set, actor, fait);
 }
 
 /** Chance « +1 DR » (LDB 17 l.24). */
@@ -623,6 +624,7 @@ function opForceSuccess<P extends PendingBase>(
   let fait: FaitDeReserve | null = null;
   const commis = commit(patch, { forced: true, touch: true, depense: () => { fait = varierLaReserve(actor, reserve, -1); } });
   if (fait) journaliser(get, set, [entreeDeFait(actor, fait)], 'information', { actorId: actor.id });
+  corrompreParLaChance(get, set, actor, fait);
   return commis;
 }
 

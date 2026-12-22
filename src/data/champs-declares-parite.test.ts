@@ -155,7 +155,7 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     const tables = catalogueDuProcessus()['miscast.json'];
     expect(Object.fromEntries(tables.map((t) => [t.id, categorieDeLaNiche('miscast.json', suiteDesEntrees(t.id))]))).toMatchObject({
       'miscast-mineure': 'imparfaiteMineure', 'miscast-majeure': 'imparfaiteMajeure',
-      'miscast-mineure-vdm': 'imparfaiteMineureVdm', 'miscast-majeure-vdm': 'imparfaiteMajeureVdm', 'miscast-colere': 'colereDesDieux',
+      'miscast-mineure-vdm': 'imparfaiteMineureVdm', 'miscast-majeure-vdm': 'imparfaiteMajeureVdm', 'miscast-mineure-crb': 'imparfaiteMineureCrb', 'miscast-majeure-crb': 'imparfaiteMajeureCrb', 'miscast-colere': 'colereDesDieux',
     });
   });
 

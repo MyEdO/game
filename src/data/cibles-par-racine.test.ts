@@ -26,6 +26,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.(effects|onHitEffects)\[\d+\]\.flow[.[]/ },
   { racine: 'declenche', champ: /^\.effets[.[]/, fichier: 'breath-types.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.(gueuleDeBois|entries\[\d+\]\.ops\[\d+\]\.flow)[.[]/, fichier: 'drunkenness.json' },
+  { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.entries\[\d+\]\.ops\[\d+\]\.flow[.[]/, fichier: 'miscast.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.degatsDeChute\.auDelaDuBE\.test[.[]/, fichier: 'regles.json' },
   { racine: 'consequenceDeRangee', champ: /^\.(boardEvents|portEvents|fastVoyage)\.entries\[\d+\]\.consequence[.[]/, fichier: 'sea-events.json' },
   { racine: 'consequenceDeRangee', champ: /^\.entries\[\d+\]\.consequence[.[]/, fichier: 'tables.json' },

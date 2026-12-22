@@ -245,6 +245,9 @@ export const loseTurnWhatSchema = enumNomme({ action: 'son Action', movement: 's
 /** Ce que devient l'Action que l'op `loseTurn` retire : prise pour un autre geste, ou perdue (absent). VDM 02 l.139 */
 export const loseTurnCauseSchema = enumNomme({ prise: 'Action prise', perdue: 'Action perdue' });
 
+/** Unité d'un modificateur donné en DR ; absente, il est en pourcentage. CRB 065 l.48 */
+const uniteDeDRSchema = enumNomme({ dr: 'en DR' });
+
 /** Compétences du dieu que frappe l'op `deitySkillMod`. LDB 40 l.61, l.70 */
 const deitySkillPickSchema = enumNomme({ all: 'toutes', random: 'une au hasard' });
 
@@ -552,11 +555,19 @@ const metaDeLaSuspensionDeTalents = { op: { label: "opération" }, talents: { la
 /** Passif (symptôme) : la suspension dure tant que la source émet, sans durée. CRB 039 l.187 */
 const suspensionDeTalentsPassiveSchema = structureDuDomaine(nommerChamps(z.strictObject({ op: z.literal('suppressTalents'), talents: listeSansCle(z.array(ref('talent')).min(1)) }), metaDeLaSuspensionDeTalents),
   { raison: 'seul le passif d’un symptôme suspend des Talents sans durée (régime `suspensionsPassives`) : `passiveMods` lit `effectiveTalents`, aucun lecteur général ne peut la lire', ticket: 7310 });
-/** Exécuté : la suspension se pose pour une durée en jours. */
-const suspensionDeTalentsExecuteeSchema = nommerChamps(
-  z.strictObject({ op: z.literal('suppressTalents'), talents: listeSansCle(z.array(ref('talent')).min(1)), durationDays: formulaSchema }),
-  { ...metaDeLaSuspensionDeTalents, durationDays: { label: 'durée en jours', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } },
-);
+const metaDesJoursDeSuspension = { durationDays: { label: 'durée en jours', hint: 'Absente : la durée de l’effet', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } } as const;
+/** Exécuté : la suspension des Talents nommés, ou de celui qui a servi à lancer le Sort (`OpsCtx.sortDuContrecoup`), pour des
+ *  jours ou la durée du contexte. LDB 40 l.80 ; CRB 070 l.193 */
+const suspensionDeTalentsExecuteeSchema = z.union([
+  nommerChamps(
+    z.strictObject({ op: z.literal('suppressTalents'), talents: listeSansCle(z.array(ref('talent')).min(1)), durationDays: formulaSchema.optional() }),
+    { ...metaDeLaSuspensionDeTalents, ...metaDesJoursDeSuspension },
+  ),
+  nommerChamps(
+    z.strictObject({ op: z.literal('suppressTalents'), talentDuSort: z.literal(true), durationDays: formulaSchema.optional() }),
+    { op: { label: 'opération' }, talentDuSort: { label: 'Talent du Sort lancé' }, ...metaDesJoursDeSuspension },
+  ),
+]);
 /** Exécuté (sort) : formule et échelle par DR, résolues en nombre à la pose (`applyOps`). LRCC 23 l.467 */
 const modDeMouvementExecuteSchema = nommerChamps(
   z.strictObject({ op: z.literal('moveMod'), mod: formuleSansTirageSchema, perSL: perSLSchema.optional() }),
@@ -758,7 +769,7 @@ const DECLARATIONS_D_OPS = {
   freeReroll: nommerChamps(z.strictObject({ op: z.literal('freeReroll'), competences: refs('skill', { min: 1 }).optional(), surEchecSeulement: z.literal(true).optional(), ...champsDuModExecute }), { op: { label: "opération" }, competences: { label: "Compétences relancées", texte: { regime: "technique" } }, surEchecSeulement: { label: 'après un échec seulement' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   handGate: nommerChamps(z.strictObject({ op: z.literal('handGate'), dernierSaignement: z.literal(true).optional() }), { op: { label: "opération" }, dernierSaignement: { label: 'lié au dernier pion Hémorragique' } }),
   ignoreAnimosity: nommerChamps(z.strictObject({ op: z.literal('ignoreAnimosity') }), { op: { label: "opération" } }),
-  interruptFocus: nommerChamps(z.strictObject({ op: z.literal('interruptFocus') }), { op: { label: "opération" } }),
+  interruptFocus: nommerChamps(z.strictObject({ op: z.literal('interruptFocus'), sansContrecoup: z.literal(true).optional() }), { op: { label: "opération" }, sansContrecoup: { label: 'sans Incantation Imparfaite' } }),
   martyr: nommerChamps(z.strictObject({ op: z.literal('martyr') }), { op: { label: "opération" } }),
   reduceToZero: nommerChamps(z.strictObject({ op: z.literal('reduceToZero') }), { op: { label: "opération" } }),
   /** La première des `familles` que la coque porte, tirée parmi ses postes. MDG 13 l.765 */
@@ -945,9 +956,11 @@ const DECLARATIONS_D_OPS = {
     loc: hitLocationSchema.optional(),
     unites: formulaSchema.optional(),
     unitesPerSL: perSLSchema.optional(),
+    /** Les séquelles seules, sans plaie, pour la durée du contexte. CRB 070 l.198 */
+    temporary: z.literal(true).optional(),
   }).refine((o) => !o.deuxJambes || o.partieDeJambe === 'jambe', {
     path: ['deuxJambes'], message: 'La perte bilatérale porte sur les jambes.',
-  }), { op: { label: "opération" }, partieDeJambe: { label: 'partie perdue' }, deuxJambes: { label: 'les deux jambes' }, partieDuBras: { label: "partie du membre perdue" }, sequels: { label: "séquelles" , texte: { regime: "technique"} }, loc: { label: "localisation"  }, unites: { label: "unités" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, unitesPerSL: { label: "unités par DR" } }),
+  }), { op: { label: "opération" }, partieDeJambe: { label: 'partie perdue' }, deuxJambes: { label: 'les deux jambes' }, partieDuBras: { label: "partie du membre perdue" }, sequels: { label: "séquelles" , texte: { regime: "technique"} }, loc: { label: "localisation"  }, unites: { label: "unités" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, unitesPerSL: { label: "unités par DR" }, temporary: { label: "le temps de l’effet" } }),
   /** MDG 13 l.684 ; LRCC 23 l.197 */
   fall: nommerChamps(z.strictObject({
     op: z.literal('fall'),
@@ -1067,7 +1080,9 @@ const DECLARATIONS_D_OPS = {
     value: formulaSchema.optional(),
     valuePerSL: perSLSchema.optional(),
     all: z.boolean().optional(),
-  }), { op: { label: "opération"  }, id: { label: "État" }, value: { label: "pions" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, valuePerSL: { label: "pions par DR" }, all: { label: "tous les pions" } }),
+    /** Retire aussi les pions sous verrou : l'acte que nomme le verrou est ce Test. CRB 065 l.56 */
+    verrouCompris: z.literal(true).optional(),
+  }), { op: { label: "opération"  }, id: { label: "État" }, value: { label: "pions" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, valuePerSL: { label: "pions par DR" }, all: { label: "tous les pions" }, verrouCompris: { label: "verrou compris" } }),
   rollMutation: nommerChamps(z.strictObject({ op: z.literal('rollMutation'), table: ref('mutationTable'), duration: z.literal('permanent').optional() }), { op: { label: "opération"  }, table: { label: "table de Corruption" , texte: { regime: "technique"} }, duration: { label: "permanente" } }),
   /** `money` — mouvement de la bourse PERSONNELLE de la cible. La charge porte son NOM (`montant`),
    *  comme toute autre action du vocabulaire (`px.amount`, `givePossession.ref`) : elle n'est jamais
@@ -1648,8 +1663,8 @@ const DECLARATIONS_D_OPS = {
   skillMod: nommerChamps(z.strictObject({ op: z.literal('skillMod'), skill: refOuSpec('skill'), mod: z.number(), sense: senseSchema.optional(), ...champsDuModExecute }), { op: { label: "opération"  }, skill: { label: "Compétence" }, mod: { label: "modificateur" }, sense: { label: "sens"  }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Durée EXCLUSIVE, en heures OU en jours (`engine/ops.ts`, union `deitySkillMod`). */
   deitySkillMod: z.union([
-    nommerChamps(z.strictObject({ ...nomDOpDeitySkillMod, pick: deitySkillPickSchema, mod: z.number(), durationHours: formulaSchema }), { op: { label: "opération" }, pick: { label: "Compétences frappées" }, mod: { label: "modificateur" }, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
-    nommerChamps(z.strictObject({ ...nomDOpDeitySkillMod, pick: deitySkillPickSchema, mod: z.number(), durationDays: formulaSchema }), { op: { label: "opération" }, pick: { label: "Compétences frappées" }, mod: { label: "modificateur" }, durationDays: { label: 'durée en jours', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
+    nommerChamps(z.strictObject({ ...nomDOpDeitySkillMod, pick: deitySkillPickSchema, mod: z.number(), unite: uniteDeDRSchema.optional(), durationHours: formulaSchema }), { op: { label: "opération" }, pick: { label: "Compétences frappées" }, mod: { label: "modificateur" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
+    nommerChamps(z.strictObject({ ...nomDOpDeitySkillMod, pick: deitySkillPickSchema, mod: z.number(), unite: uniteDeDRSchema.optional(), durationDays: formulaSchema }), { op: { label: "opération" }, pick: { label: "Compétences frappées" }, mod: { label: "modificateur" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, durationDays: { label: 'durée en jours', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   ], { error: () => MESSAGE_DUREE_DE_DIVINITE }),
   /** Cible EXCLUSIVE, `skill` OU `testType` (`engine/ops.ts`, union `skillDRBonus`). */
   skillDRBonus: z.union([
@@ -1667,6 +1682,8 @@ const DECLARATIONS_D_OPS = {
   charDRBonus: nommerChamps(z.strictObject({
     op: z.literal('charDRBonus'), characteristic: charKeySchema, bonus: formuleSansTirageSchema,
     durationRounds: formulaSchema.optional(), durationDays: formulaSchema.optional(), testBrut: z.literal(true).optional(),
+    /** Prend fin hors de l'aire qui l'a posé (`OpsCtx.aire`). CRB 070 l.173 */
+    dansLAire: z.literal(true).optional(),
     ...champsDuModExecute,
   }).refine((o) => o.durationDays == null || (o.durationRounds == null && !o.pourLaProchaineAventure), {
     path: ['durationDays'], message: 'Une seule durée pour le modificateur de DR.',
@@ -1674,6 +1691,7 @@ const DECLARATIONS_D_OPS = {
     op: { label: 'opération' }, characteristic: { label: 'caractéristique' },
     bonus: { label: 'bonus', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     durationRounds: META_D_ECHEANCE.durationRounds,
+    dansLAire: { label: 'tant que la cible reste dans l’aire' },
     durationDays: { label: 'durée en jours', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     testBrut: { label: 'Test de Caractéristique seule, même en cas d’échec' },
     pourLaProchaineAventure: { label: 'pour la prochaine aventure' },
@@ -1715,6 +1733,16 @@ const DECLARATIONS_D_OPS = {
       return (v.effet === undefined) === (v.origine === undefined) ? 'La levée vise un effet durable (« effet ») OU tout effet d’un objet (« origine ») — exactement un des deux.' : undefined;
     },
   }),
+  /** Le champ Chance du porteur ne remonte pas au-dessus de `plafond`, jusqu'à l'événement `jusqua`. CRB 070 l.206 ; CRB 065 l.67 */
+  regainDeFortune: nommerChamps(z.strictObject({
+    op: z.literal('regainDeFortune'),
+    plafond: z.number().int().min(0),
+    jusqua: enumNomme({ intermedeOuTrahison: 'au prochain intermède, ou à l’attaque d’un allié', prochainRegain: 'au prochain regain' }),
+  }), { op: { label: "opération" }, plafond: { label: "points regagnés au plus" }, jusqua: { label: "jusqu’à" } }),
+  /** Chaque point de Chance dépensé par le porteur lui donne 1 Point de Corruption, jusqu'à la fin de la séance. CRB 070 l.203 */
+  fortuneCorruptrice: nommerChamps(z.strictObject({ op: z.literal('fortuneCorruptrice') }), { op: { label: "opération" } }),
+  /** Le porteur oublie le Sort lancé (`OpsCtx.sortDuContrecoup`), s'il le connaît. CRB 070 l.208 */
+  oublierLeSort: nommerChamps(z.strictObject({ op: z.literal('oublierLeSort') }), { op: { label: "opération" } }),
   /** La première Maladresse que le porteur subirait est ignorée, puis l'effet tombe. CRB 047 l.21 */
   maladresseIgnoree: nommerChamps(z.strictObject({ op: z.literal('maladresseIgnoree'), ...champsDuModExecute }), { op: { label: "opération" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Une ligne de Statut négative d'un Test du porteur tombe à 0 (`ligneStatut`, `noyau/combatEffects.ts`). ADE3 17 l.33 */
@@ -3403,6 +3431,9 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   retraitParDetermination: 'Tous les pions d’un État retirés par la Détermination',
   vivresAssures: 'Vivres et eau assurés au groupe',
   maladresseIgnoree: 'Première Maladresse ignorée',
+  regainDeFortune: 'Plafonner le regain de Chance',
+  fortuneCorruptrice: 'Chance dépensée corruptrice',
+  oublierLeSort: 'Oublier le Sort lancé',
   penalitesDeStatutIgnorees: 'Pénalités de Statut ignorées',
   rabaisDIntermede: 'Un achat d’intermède à moitié prix',
   modificateurDuMarche: 'Modifier les achats pour la prochaine aventure',
@@ -3529,7 +3560,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   grantPsychTrait: 'Accorder un Trait psychologique',
   removePsychTrait: 'Retirer un Trait psychologique',
   grantTalent: 'Accorder un Talent',
-  suppressTalents: 'Suspendre des Talents (jours)',
+  suppressTalents: 'Suspendre des Talents',
   deitySkillMod: 'Modifier les Compétences du dieu',
   deityBan: 'Bannir des Prières du dieu (jours)',
   prayerForAction: 'Imposer la Prière pour l’Action (Rounds)',
@@ -4169,9 +4200,35 @@ type FeuilleAuPeche<T> = [Exclude<T, undefined>] extends [Formula]
 /** Une op `O` au régime `formule: 'peche'` : chacun de ses champs de premier niveau passe par `FeuilleAuPeche`. */
 type AuPeche<O> = O extends unknown ? { [K in keyof O]: FeuilleAuPeche<O[K]> } : never;
 
-/** Liste d'ops EXÉCUTÉE au dialecte du Péché (régime `formule: 'peche'`), portée par une rangée de `miscast.json` : le
- *  moteur la lit par `gameOpSchema` après avoir lié le Péché (`engine/miscast.ts`). LDB 40 l.46 */
-export const opsAuPecheSchema = executeesDe(mecaniqueDe({ formule: 'peche' }).gameOp);
+/** Les régimes d'une rangée de contrecoup : le dénouement joue l'invocation et la poussée (`finishMiscast`,
+ *  `noyau/combatFlow.ts`). CRB 070 l.192, l.202 */
+const REGIMES_DU_CONTRECOUP = { opsDuWalkerDeCombat: 'admis', poussees: 'admis' } as const satisfies Regimes;
+/** Liste d'ops EXÉCUTÉE au dialecte du Péché (régime `formule: 'peche'`), portée par une rangée de `miscast.json`. LDB 40 l.46 */
+export const opsAuPecheSchema = executeesDe(mecaniqueDe({ formule: 'peche', ...REGIMES_DU_CONTRECOUP }).gameOp);
+/** Une op de rangée de contrecoup, le Péché lié (`lierLesOps`, `engine/miscast.ts`). */
+export const opDeContrecoupSchema = mecaniqueDe(REGIMES_DU_CONTRECOUP).gameOp;
+
+/** Durée commune des effets d'une rangée, tirée une fois à l'application (`dureeDuCtx`, `engine/ops.ts`). CRB 070 l.177 */
+export const dureeDeRangeeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  durationRounds: formulaSinSchema.optional(),
+  durationMinutes: formulaSinSchema.optional(),
+  durationHours: formulaSinSchema.optional(),
+}).refine((d) => Object.values(d).filter((v) => v !== undefined).length === 1, { message: 'une durée, dans une seule unité' }), {
+  durationRounds: { label: 'en Rounds', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+  durationMinutes: { label: 'en minutes', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+  durationHours: { label: 'en heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+}), { raison: 'la durée d’une rangée de contrecoup : seul le def des tables d’Incantation Imparfaite la compose', ticket: 7377 });
+
+/** L'aire autour du lanceur où jouent les opérations et le Test de la rangée. CRB 070 l.173, l.196, l.207, l.209 */
+export const autourDuLanceurSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  radiusMeters: formulaSinSchema,
+  centreCompris: z.literal(true).optional(),
+  siPersonne: executeesDe(gameOpSchema).optional(),
+}), {
+  radiusMeters: { label: 'rayon en mètres', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+  centreCompris: { label: 'lanceur compris' },
+  siPersonne: { label: 'opérations sur le lanceur si personne n’est à portée' },
+}), { raison: 'l’aire d’une rangée de contrecoup : seul le def des tables d’Incantation Imparfaite la compose', ticket: 7377 });
 export const flowSchema: z.ZodType<FlowAuteur> = FERMEE.flow;
 /** La perte d'une Localisation par une maladie : Test quotidien, conséquences à la Localisation et à la perte, symptômes de la
  *  Localisation. LDB 20 l.176 ; CRB 039 l.179-181 */

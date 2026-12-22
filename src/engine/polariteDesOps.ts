@@ -76,6 +76,7 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'suffocate': case 'exposeDisease': case 'contractDisease':
     case 'blessureCritique': case 'damageArmour': case 'damageWornGear': case 'deityBan': case 'prayerForAction': case 'push':
     case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'armourPierce': case 'suppressTalents':
+    case 'regainDeFortune': case 'fortuneCorruptrice': case 'oublierLeSort':
       return true;
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) < 0;
     case 'charMod': return op.mod < 0;

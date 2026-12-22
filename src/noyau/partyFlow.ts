@@ -125,6 +125,9 @@ import { t } from '../i18n';
 import { decidingSeat, refusDeDecisionDeGroupe, seatSlotsRemaining } from './netOwnership';
 import { rangDAjout, rangsDuGroupe, seatOwns, siegeDuHeros } from './sieges';
 import { ecrireActeur } from './monde/combatants';
+import { finDEffet, removeActiveEffects } from '../engine/conditions';
+import type { Applique } from '../engine/faits';
+import { journaliser } from './combatLog';
 import { releaseSeat } from './monde/seating';
 import type { Scene } from './monde/scene';
 import { persisterLeHeros } from './plateforme';
@@ -1129,6 +1132,15 @@ export function terminerLaSeance(get: Get, set: Set): void {
   const consommes = [undefined, ...ids.map((id) => ({ heros: id }))].flatMap((porteur) =>
     ambitionsDuPorteur(get(), porteur).flatMap(({ soldees }) => soldees.map(({ id }) => ({ id, porteur }))));
   set((s) => ({ finDeSeance: null, objectifsSoldes: s.objectifsSoldes.filter((o) => !(o.issue === undefined && consommes.some((c) => memeCleDObjectif(o, c)))) }));
+  // CRB 070 l.203
+  const leves: Applique = [];
+  set((s) => ecrireActeur(s, ids, (h) => {
+    if (!h.activeEffects?.some((e) => e.fortuneCorruptrice)) return h;
+    const heros = structuredClone(h);
+    leves.push(...removeActiveEffects(heros, (e) => !!e.fortuneCorruptrice, leves, get().catalogue).map((e) => finDEffet(heros, e)));
+    return heros;
+  }));
+  if (leves.length) journaliser(get, set, leves, 'information');
   get().restaurerLaFortune();
 }
 

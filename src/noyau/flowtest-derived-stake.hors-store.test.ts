@@ -46,6 +46,7 @@ import { scanFlowTestEngineRoll, siteLabel } from '../../scripts/guards/lib/flow
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { jeuDesCritiquesFluviales, jeuDesCritiquesMaritimes, type ShipCritSet, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
 import { resolveCritique } from '../engine/critical';
+import { miscastRowSource } from '../engine/miscast';
 import { rollShipCritical } from '../engine/shipCritical';
 import { makeRNG } from '../engine/dice';
 import { applyOps } from '../engine/ops';
@@ -112,7 +113,19 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
       .filter((n) => noeudsTestDe(ty.effets as Flow).some((m) => m.test === n.test))
       .map((n) => ({ entryId: souffle.id, stake: withDerivedStake(n.test, { kind: 'manoeuvre', id: souffle.id }).stake })));
   },
+  // Effets déclenchés posés par une rangée de contrecoup (`effetsDeclenches`) : le document est la TABLE, la source des
+  // effets est la RANGÉE tirée (`miscastRowSource`), dont la porte dérive l'enjeu. CRB 065 l.56
+  'miscast.json': () => (JSON.parse(readFileSync(fileURLToPath(new URL('../data/miscast.json', import.meta.url)), 'utf8')) as TableDeContrecoupLue[]).flatMap((t) =>
+    [t, ...(t.variants ?? [])].flatMap((v) => (v.entries ?? []).flatMap((r) => (r.ops ?? []).flatMap((o) => (o.op === 'effetsDeclenches' ? o.effects!.flatMap((e) => noeudsTestDe(e.flow)) : []))
+      .map((n) => ({ entryId: r.id, stake: withDerivedStake(n.test, miscastRowSource(t.id, r.id)).stake }))))),
 };
+
+/** Une table de contrecoup telle que son fichier l'écrit : ses rangées, à l'ancre et à chaque variante. */
+interface TableDeContrecoupLue {
+  id: string;
+  entries?: { id: string; ops?: { op: string; effects?: { flow: Flow }[] }[] }[];
+  variants?: Omit<TableDeContrecoupLue, 'variants' | 'id'>[];
+}
 
 /** Le Tableau d'Ivresse tel que son fichier l'écrit : sa gueule de bois et ses rangées, à l'ancre et à chaque variante. */
 interface TableauDIvresseLu {

@@ -169,6 +169,7 @@ import {
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
+import { corrompreParLaChance } from './corruptionFlow';
 import { type CombatEvent, entiteDAction, ev, evDAction, evDuGeste, evLines, journaliser, prolonger } from './combatLog';
 import { auteurDeLaCause, constaterDeces, survivreParLeDestin, type FateSaveSource } from '../engine/fortune';
 import { appliquerLaPasse, ouvrirLaMaladresseDeSoin, reprendreLOperationApresLeDestin } from './medicFlow';
@@ -1939,6 +1940,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const jet = option === 'immuniserALaPsychologie' ? jetImmunise(get(), porteur) : null;
       set({ ...jet?.patch, ...touchActors(get()) });
       journaliser(get, set, lignes, 'information', { actorId: porteur.id, entite: entiteDAction(actionDuVerbe(s.catalogue, option)) });
+      for (const l of lignes) if (l.sorte === 'fait' && l.fait.genre === 'reserve') corrompreParLaChance(get, set, porteur, l.fait);
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -2582,6 +2584,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         const order = [heroId, ...battle.order.filter((id) => id !== heroId)];
         const ordre = evDuGeste('information', { id: hero.id, nom: nomDe(hero) }, { verbe: 'agirEnPremier', ...(free ? { rapide: true as const } : {}) });
         set({ battle: { ...battle, order, log: prolonger(get(), battle.log, [ordre, ...(depense ? [ev('information', entreeDeFait(hero, depense), hero.id)] : [])]) } });
+        corrompreParLaChance(get, set, hero, depense);
         bus.emit(EVT.SCENE_DIRTY);
       },
       // LDB 11 l.97-103 : le tir part au clic du combattant visé (`declencherLeTirPreventif`).

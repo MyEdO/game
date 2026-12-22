@@ -2,7 +2,7 @@
  *  LDB 46 l.34-113 ; VDM 02 l.198-263 ; CRB 070 l.45-91 */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { palierSchema } from './valeurs';
+import { diceSpecSchema, palierSchema } from './valeurs';
 import { ref } from './ref';
 import { structureDuDomaine } from './interne/domaine';
 
@@ -25,6 +25,12 @@ export const tablesDImparfaiteSchema = structureDuDomaine(nommerChamps(z.strictO
 }), {
   raison: 'les deux tables d’une Incantation Imparfaite, que seule sa fiche compose', ticket: 7377,
 });
+
+/** Les DR qu'une Focalisation perd, bornés à sa réserve, et ce que chaque DR perdu ajoute au jet d'Incantation Imparfaite. CRB 070 l.63 */
+export const perteDeFocalisationSchema = structureDuDomaine(nommerChamps(z.strictObject({ de: diceSpecSchema, modParDR: z.number().int() }), {
+  de: { label: 'dé de la perte' },
+  modParDR: { label: 'ajout au jet par DR perdu' },
+}), { raison: 'la perte de Focalisation : seul le def des règles la compose', ticket: 7377 });
 
 /** Un palier (`palierSchema`) : `seuil` = DR dépensés sur UNE colonne. */
 export const rangeeDeSurincantationSchema = structureDuDomaine(nommerChamps(z.strictObject({

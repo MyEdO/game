@@ -13,7 +13,7 @@ import { z } from 'zod';
 import { nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
 import { degatsDeChuteSchema } from '../grammaire/chute';
-import { composantSchema, tablesDImparfaiteSchema } from '../grammaire/incantation';
+import { composantSchema, perteDeFocalisationSchema, tablesDImparfaiteSchema } from '../grammaire/incantation';
 import {
   castingNumberModSchema,
   difficultySchema,
@@ -116,7 +116,7 @@ export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
   'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos',
   'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'armureDuChaosExempte', 'drApresContreSort',
-  'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'table', 'plafond', 'reserve', 'tables', 'drDeSonPropreSort'] as const;
+  'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'tables', 'drDeSonPropreSort'] as const;
 
 const doc = document(
   'regles',
@@ -178,8 +178,8 @@ const doc = document(
     niDuGrimoire: z.array(castingNumberModSchema).optional(),
     /** CRB 070 l.123 */
     grimoireSurincante: z.boolean().optional(),
-    /** LDB 46 l.89 ; VDM 02 l.157 */
-    influenceCorruptrice: enumNomme({ unitesA8: 'Le dé des unités à 8', testRate: 'Tout Test raté' }).optional(),
+    /** LDB 46 l.89 ; VDM 02 l.157 ; CRB 070 l.127-129 */
+    influenceCorruptrice: enumNomme({ unitesA8: 'Le dé des unités à 8', testRate: 'Tout Test raté', tableRelevee: 'La table mineure relevée à la majeure' }).optional(),
     /** VDM 02 l.205-215 ; CRB 070 l.81-91 */
     table: ref('tableDeSurincantation').optional(),
     /** CRB 070 l.75 */
@@ -190,7 +190,11 @@ const doc = document(
       parVentAuNi: 'D’un Vent, retranchée du NI',
       parVentAuDr: 'D’un Vent, ajoutée au DR du lancer',
     }).optional(),
-    /** LDB 46 l.34-80 ; VDM 02 l.218-263 */
+    /** CRB 070 l.63, l.65 */
+    perteDeFocalisation: perteDeFocalisationSchema.optional(),
+    /** LDB 46 l.144 ; CRB 070 l.65 */
+    etatInterrompt: z.boolean().optional(),
+    /** LDB 46 l.34-80 ; VDM 02 l.218-263 ; CRB 070 l.161-209 */
     tables: tablesDImparfaiteSchema.optional(),
     /** VDM 02 l.186 ; CRB 070 l.155 */
     drDeSonPropreSort: z.number().int().nonnegative().optional(),
@@ -227,10 +231,12 @@ const doc = document(
     drApresContreSort: { label: 'DR après un Contre-sort perdu', hint: 'Le DR que garde le Sort que le Contre-sort n’a pas dissipé' },
     niDuGrimoire: { label: 'NI au grimoire', hint: 'Les modificateurs du NI d’un Sort lu au grimoire' },
     grimoireSurincante: { label: 'Surincantation au grimoire', hint: 'Vrai : un Sort lu au grimoire se surincante' },
-    influenceCorruptrice: { label: 'Influence corruptrice', hint: 'Ce qui déclenche une Incantation Imparfaite près d’une Influence corruptrice' },
+    influenceCorruptrice: { label: 'Influence corruptrice', hint: 'Ce que fait la proximité d’une Influence corruptrice : ce qui déclenche une Incantation Imparfaite, ou la table où elle se lit' },
     table: { label: 'Table de Surincantation', hint: 'La table où se dépense le surplus d’un Sort, colonne Dégâts comprise ; absente : un pas par +2 DR, et le DR s’ajoute aux Dégâts d’un Projectile magique' },
     plafond: { label: 'Plafond de Surincantation', hint: 'Le plus grand nombre de DR dépensés en Surincantation ; absent : sans plafond' },
     reserve: { label: 'Réserve de Focalisation', hint: 'Ce que sert la réserve de Focalisation, et comment' },
+    perteDeFocalisation: { label: 'Perte de Focalisation', hint: 'Ce que la Maladresse ou l’interruption retire de la réserve ; absente : l’interruption la vide, la Maladresse la laisse' },
+    etatInterrompt: { label: 'Interruption par un État', hint: 'Vrai : subir un État interrompt la Focalisation comme subir des Dégâts' },
     tables: { label: 'Tables d’Incantation Imparfaite', hint: 'Les tables mineure et majeure en vigueur' },
     drDeSonPropreSort: { label: 'DR contre son propre Sort', hint: 'Le DR ajouté au Test de qui dissipe son propre Sort' },
   },

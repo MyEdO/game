@@ -233,7 +233,8 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
     expect(positions, 'les positions qui composent `plageOuverteSchema` ont changé : chacune se nomme ici.').toEqual(POSITIONS_OUVERTES);
     const positionsAdmises = new Set(positions);
     expect(
-      [...new Set(M.bandesOuvertes.map((s) => `${s.doc}::${s.chemin}`))].filter((site) => !positionsAdmises.has(site)),
+      // Une variante republie les champs de tête de son entrée : sa bande est à la position de l'entrée.
+      [...new Set(M.bandesOuvertes.map((s) => `${s.doc}::${s.chemin.replace('[].variants[]', '[]')}`))].filter((site) => !positionsAdmises.has(site)),
       'une bande OUVERTE est portée à une position qui ne compose pas `plageOuverteSchema`.',
     ).toEqual([]);
   });

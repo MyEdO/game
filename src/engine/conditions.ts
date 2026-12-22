@@ -1434,6 +1434,8 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   dropExpiredGrantedWeapons(c, removed, cat); // armes invoquées/naturelles accordées : loadout recomposé
   if (removed.some((e) => e.grantedMutation)) rapprocherDesMutations(c, () => dropExpiredGrantedMutations(c, removed), recueil, cat); // mutation TEMPORISÉE (op rollMutation) détachée
   restoreSuppressedPsych(c, removed); // Traits psy suspendus (Baume, LDB 43 l.70) restitués
+  const sequelles = new Set(removed.flatMap((e) => e.sequelles ?? []));
+  if (sequelles.size) c.traumas = c.traumas?.filter((x) => !sequelles.has(x.uid)); // CRB 070 l.198
   dropExpiredGrantedPsych(c, removed); // Traits psy accordés (op grantPsychTrait à durée) retirés APRÈS la restitution : un Trait échu pendant une suspension n'est pas rendu
   // LDB 20 l.163 ; CRB 039 l.197
   const fins = removed.flatMap(({ grantedSymptom: g, source }) => (g && entreeDe('symptoms', g.symptomId, cat)?.aLaFin ? [{ source: source ?? { kind: 'symptome' as const, id: g.symptomId }, symptome: g.symptomId }] : []));

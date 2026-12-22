@@ -164,7 +164,7 @@ import { costPerEnc } from '../../engine/harvest';
 import { formatMoney, fromBrass, libelleDuStatut, memeStatut, priceToMoney, type Money } from '../../engine/money';
 import { passiveSection, effectsSection, careerGrantSection, spellFlowSection } from './describe';
 import { facesDeLaTable, opRows, tableRows } from './opRows';
-import { humanizeCastBonus, humanizeCondition, humanizeFormula, effetDeContrecoup } from './humanize';
+import { humanizeCastBonus, humanizeCondition, humanizeFormula, humanizeOp, effetDeContrecoup } from './humanize';
 import type { NiveauDEtablissement } from '../../data/schemas/grammaire/etablissement';
 import { qualiteDeReposSchema } from '../../data/schemas/grammaire/valeurs';
 import { temperatureSchema } from '../../data/schemas/grammaire/temperature';
@@ -1091,6 +1091,9 @@ function miscastAmountLabel(a: unknown): string {
   return String(a);
 }
 
+/** Le texte général d'une op de rangée que `miscastOpRow` ne met pas en forme elle-même. */
+const texteDeLOp = humanizeOp as (o: Record<string, unknown>, cat: Catalogue) => string;
+
 function miscastOpRow(o: Record<string, unknown>, cat: Catalogue): CodexRow {
   switch (o.op) {
     case 'condition': {
@@ -1125,18 +1128,19 @@ function miscastOpRow(o: Record<string, unknown>, cat: Catalogue): CodexRow {
         : { t: 'kv', k: tr('codex.fiche.magie'), v: `${eff}${dur ? ` (${dur})` : ''}` };
     }
     case 'suppressTalents':
+      if (!o.talents || o.durationDays == null) return { t: 'text', text: texteDeLOp(o, cat) };
       return { t: 'kv', k: tr('codex.fiche.talentsSuspendus'), v: tr('codex.fiche.jourS2', { v: (o.talents as { id: string }[]).map((x) => refLabelAuCatalogue('talents', x, undefined, cat)).join(', '), v2: miscastAmountLabel(o.durationDays) }) };
     case 'deitySkillMod': {
       const dur = o.durationHours != null ? tr('codex.fiche.heureS', { v: miscastAmountLabel(o.durationHours) }) : tr('codex.fiche.jourS', { v: miscastAmountLabel(o.durationDays) });
       const qui = o.pick === 'all' ? tr('codex.fiche.toutes') : tr('codex.fiche.uneTireeAuHasard');
-      return { t: 'kv', k: tr('codex.fiche.competencesAssocieesAuDieu'), v: `${o.mod as number} (${qui} ; ${dur})` };
+      return { t: 'kv', k: tr('codex.fiche.competencesAssocieesAuDieu'), v: `${o.unite === 'dr' ? montantAffiche({ dr: o.mod as number }) : (o.mod as number)} (${qui} ; ${dur})` };
     }
     case 'deityBan':
       return { t: 'kv', k: tr('codex.fiche.benedictionsEtMiraclesDuDieu'), v: tr('codex.fiche.echouentJourS', { v: miscastAmountLabel(o.durationDays) }) };
     case 'prayerForAction':
       return { t: 'kv', k: tr('codex.fiche.action'), v: tr('codex.fiche.testDePriereImposeRoundS', { v: miscastAmountLabel(o.durationRounds) }) };
     default:
-      return { t: 'text', text: String(o.op) };
+      return { t: 'text', text: texteDeLOp(o, cat) };
   }
 }
 
@@ -1153,6 +1157,13 @@ function miscastTestSection(t: NonNullable<MiscastRowEntry['test']>, cat: Catalo
   return { title: tr('codex.fiche.testImbrique'), layout: 'list', rows };
 }
 
+/** La durée commune des effets d'une rangée, dans son unité. CRB 070 l.177 */
+function dureeDeRangee(d: NonNullable<MiscastRowEntry['duree']>): string {
+  if (d.durationRounds != null) return tr('codex.fiche.roundS', { v: miscastAmountLabel(d.durationRounds) });
+  if (d.durationMinutes != null) return tr('codex.fiche.minuteS', { v: miscastAmountLabel(d.durationMinutes) });
+  return tr('codex.fiche.heureS', { v: miscastAmountLabel(d.durationHours) });
+}
+
 /** Item Codex d'une entrée de table miscast (Incantation Imparfaite / Colère des dieux) — plage d100 →
  *  nom, effet immédiat (`ops`, dialecte) + Test imbriqué éventuel + relance (cascade/multiplication). */
 function miscastRowItem(e: MiscastRowEntry, de: DeDeTable, cat: Catalogue): CodexItem {
@@ -1160,6 +1171,11 @@ function miscastRowItem(e: MiscastRowEntry, de: DeDeTable, cat: Catalogue): Code
     sub: bandeAuDe(de, e.min, e.max),
     meta: facts(e.reroll ? fact(tr('codex.fiche.relance'), e.reroll === 'majeure' ? tr('codex.fiche.cascadeTableauMajeur') : tr('codex.fiche.multiplication2TiragesMineurs')) : null),
     sections: sections(
+      e.autour ? { title: tr('codex.fiche.autourDuLanceur'), layout: 'list', rows: [
+        { t: 'text', text: tr(e.autour.centreCompris ? 'codex.fiche.rayonAutourCompris' : 'codex.fiche.rayonAutour', { m: humanizeFormula(e.autour.radiusMeters as Formula, cat) }) },
+        ...(e.autour.siPersonne?.length ? [{ t: 'sub', label: tr('codex.fiche.siPersonneAPortee') } as CodexRow, ...e.autour.siPersonne.map((op) => miscastOpRow(op, cat))] : []),
+      ] } : null,
+      e.duree ? { title: tr('codex.fiche.dureeDesEffets'), layout: 'list', rows: [{ t: 'text', text: dureeDeRangee(e.duree) }] } : null,
       e.ops?.length ? { title: tr('codex.fiche.effetImmediat'), layout: 'list', rows: e.ops.map((op) => miscastOpRow(op, cat)) } : null,
       e.targetOps?.length ? { title: tr('codex.fiche.effetSurLesCibles'), layout: 'list', rows: e.targetOps.map((op) => miscastOpRow(op, cat)) } : null,
       e.test ? miscastTestSection(e.test, cat) : null,
@@ -1168,7 +1184,7 @@ function miscastRowItem(e: MiscastRowEntry, de: DeDeTable, cat: Catalogue): Code
 }
 
 function fichesDeTableMiscast(
-  cle: 'imparfaiteMineure' | 'imparfaiteMajeure' | 'imparfaiteMineureVdm' | 'imparfaiteMajeureVdm' | 'colereDesDieux',
+  cle: 'imparfaiteMineure' | 'imparfaiteMajeure' | 'imparfaiteMineureVdm' | 'imparfaiteMajeureVdm' | 'imparfaiteMineureCrb' | 'imparfaiteMajeureCrb' | 'colereDesDieux',
   tableId: string, cat: Catalogue,
 ): CodexItem[] {
   const racine = cat[miscastDef.file];
@@ -1565,6 +1581,14 @@ const CODEX_SPECS = {
   imparfaiteMajeureVdm: {
     ordre: 'livre', label: 'codex.fiche.incantationsImparfaitesMajeuresVdm', group: 'magie', sourceRef: 'VDM 02',
     build: (_bibliotheque, cat) => fichesDeTableMiscast('imparfaiteMajeureVdm', 'miscast-majeure-vdm', cat),
+  },
+  imparfaiteMineureCrb: {
+    ordre: 'livre', label: 'codex.fiche.incantationsImparfaitesMineuresCrb', group: 'magie', sourceRef: 'CRB 070',
+    build: (_bibliotheque, cat) => fichesDeTableMiscast('imparfaiteMineureCrb', 'miscast-mineure-crb', cat),
+  },
+  imparfaiteMajeureCrb: {
+    ordre: 'livre', label: 'codex.fiche.incantationsImparfaitesMajeuresCrb', group: 'magie', sourceRef: 'CRB 070',
+    build: (_bibliotheque, cat) => fichesDeTableMiscast('imparfaiteMajeureCrb', 'miscast-majeure-crb', cat),
   },
   colereDesDieux: {
     ordre: 'livre', label: 'codex.fiche.colereDesDieux', group: 'magie', sourceRef: 'LDB 40',

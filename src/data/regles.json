@@ -710,9 +710,9 @@
         },
         "source": {
           "book": "livre-de-base",
-          "page": 238
-        },
-        "desc": "Si vous n'avez pas encore mémorisé un Sort, vous pouvez utiliser le Grimoire pour le lancer en utilisant vos deux mains. Cela double le NI du Sort et expose votre Grimoire à des dégâts potentiels ou au vol."
+          "page": 238,
+          "note": "LDB 47 l.21"
+        }
       },
       {
         "multiply": 4,
@@ -723,9 +723,9 @@
         },
         "source": {
           "book": "vents-de-la-magie",
-          "page": 27
-        },
-        "desc": "Le NI du Rituel est alors quatre fois ce qu'il serait en temps normal."
+          "page": 27,
+          "note": "VDM 02 l.369"
+        }
       }
     ],
     "grimoireSurincante": true,
@@ -794,7 +794,8 @@
         "armureDuChaosExempte": true,
         "drApresContreSort": "incantation",
         "niDuGrimoire": [],
-        "grimoireSurincante": false
+        "grimoireSurincante": false,
+        "influenceCorruptrice": "tableRelevee"
       }
     ]
   },
@@ -964,7 +965,14 @@
           "page": 236,
           "note": "CRB 070 « Channelling »"
         },
-        "reserve": "parVentAuDr"
+        "reserve": "parVentAuDr",
+        "perteDeFocalisation": {
+          "de": {
+            "n": 1,
+            "sides": 10
+          },
+          "modParDR": 10
+        }
       }
     ]
   },
@@ -5132,6 +5140,38 @@
             "id": "miscast-majeure-vdm"
           }
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fumbled-casting",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "67a9863b58261bae"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 235,
+          "note": "CRB 070 l.23, l.161-209"
+        },
+        "tables": {
+          "mineure": {
+            "id": "miscast-mineure-crb"
+          },
+          "majeure": {
+            "id": "miscast-majeure-crb"
+          }
+        }
       }
     ]
   },
@@ -5172,6 +5212,92 @@
             "id": "calme"
           },
           "difficulty": "difficile"
+        }
+      }
+    ],
+    "etatInterrompt": false,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "critical-and-fumbled-channelling",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "1e1c7ac4bf125671"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 236,
+          "note": "CRB 070 l.65"
+        },
+        "etatInterrompt": true,
+        "tests": [
+          {
+            "id": "maintenir",
+            "label": "Focalisation interrompue",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 236,
+              "note": "CRB 070 l.65"
+            },
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "difficile"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "garde-de-la-focalisation",
+    "type": "regles",
+    "label": "Focalisation suspendue",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "070",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "channelling",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "9970bf19f19fde06"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 236,
+      "note": "CRB 070 l.59"
+    },
+    "tests": [
+      {
+        "id": "garder",
+        "label": "Garder la réserve",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 236,
+          "note": "CRB 070 l.59"
+        },
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
         }
       }
     ]

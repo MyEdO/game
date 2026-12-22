@@ -256,7 +256,7 @@ type EntreeSansCharge<T extends string, C extends Record<string, z.ZodType>, O e
 /** L'entrée d'un document avant son affinage : enveloppe, champs du def, variantes, charge, sous la charge par
  *  discriminant de son espace (une entrée de liste). */
 type EntreeBrute<T extends string, F extends FamilleDocument, C extends Record<string, z.ZodType>, O extends OptionsDocument> = F extends 'entite'
-  ? ChargeDiscriminee<EntreeSansCharge<T, C, O> & VariantesDuDocument<EntreeSansCharge<T, C, O>, C, O> & ChargeDuDocument<F, O>, EspaceDe<O>>
+  ? ChargeDiscriminee<EntreeSansCharge<T, C, O> & VariantesDuDocument<EntreeSansCharge<T, C, O> & ChargeDuDocument<F, O>, C, O> & ChargeDuDocument<F, O>, EspaceDe<O>>
   : EntreeSansCharge<T, C, O> & VariantesDuDocument<EntreeSansCharge<T, C, O> & ChargeDuDocument<F, O>, C, O> & ChargeDuDocument<F, O>;
 
 /** L'ENTRÉE d'un document au type : son entrée brute, et ce que son affinage garantit. */

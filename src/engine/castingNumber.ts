@@ -66,8 +66,8 @@ export interface CastingNumberMod {
    *  RAW n'imprime pas se pose ici, jamais en silence. */
   maison?: string;
   source: SourceRef;
-  /** Passage RAW VERBATIM qui porte le modificateur (règle stricte 5). */
-  desc: string;
+  /** Passage RAW VERBATIM qui porte le modificateur, quand son porteur n'adresse pas déjà le sien (règle stricte 5). */
+  desc?: string;
 }
 
 /** Le NI dont on calcule la valeur effective : sa nature, son Domaine, son id. */

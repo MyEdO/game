@@ -130,7 +130,7 @@ export const REGLES_DE_MAGIE: NonNullable<LivreDeTest['regles.json']> = [
     variants: [
       { when: SOUS_VDM, source: DE_VDM, puissanceTotale: 'lanceEtDizaines', forceIneluctableExigeLeNi: false, malepierreEpuisable: true, armureDuChaosExempte: true, influenceCorruptrice: 'testRate' },
       { when: { coeur: '5e' }, source: DU_CRB, puissanceTotale: 'lanceEtDizaines', forceIneluctableExigeLeNi: false, magieMineureSimple: true, composant: { prixSansNi: 10, partDuNi: 0.5 },
-        malepierreEpuisable: true, armureDuChaosExempte: true, drApresContreSort: 'incantation', niDuGrimoire: [], grimoireSurincante: false },
+        malepierreEpuisable: true, armureDuChaosExempte: true, drApresContreSort: 'incantation', niDuGrimoire: [], grimoireSurincante: false, influenceCorruptrice: 'tableRelevee' },
     ] },
   { id: 'surincantation', type: 'regles', label: 'Surincantation', desc: 'Surincantation de fixture.', source: { book: 'livre-de-base', page: 238 },
     variants: [
@@ -138,10 +138,10 @@ export const REGLES_DE_MAGIE: NonNullable<LivreDeTest['regles.json']> = [
       { when: { coeur: '5e' }, source: DU_CRB, table: { id: 'surincantation-crb' }, plafond: { sum: [{ bonusOf: 'intelligence' }, { bonusOf: 'force-mentale' }] } },
     ] },
   { id: 'focalisation-etendue', type: 'regles', label: 'Focalisation', desc: 'Focalisation de fixture.', source: { book: 'livre-de-base', page: 237 }, reserve: 'parSort',
-    variants: [{ when: SOUS_VDM, source: DE_VDM, reserve: 'parVentAuNi' }, { when: { coeur: '5e' }, source: DU_CRB, reserve: 'parVentAuDr' }] },
+    variants: [{ when: SOUS_VDM, source: DE_VDM, reserve: 'parVentAuNi' }, { when: { coeur: '5e' }, source: DU_CRB, reserve: 'parVentAuDr', perteDeFocalisation: { de: { n: 1, sides: 10 }, modParDR: 10 } }] },
   { id: 'incantation-imparfaite', type: 'regles', label: 'Incantation Imparfaite', desc: 'Imparfaite de fixture.', source: { book: 'livre-de-base', page: 236 },
     tables: { mineure: { id: 'miscast-mineure' }, majeure: { id: 'miscast-majeure' } },
-    variants: [{ when: SOUS_VDM, source: DE_VDM, tables: { mineure: { id: 'miscast-mineure-vdm' }, majeure: { id: 'miscast-majeure-vdm' } } }] },
+    variants: [{ when: SOUS_VDM, source: DE_VDM, tables: { mineure: { id: 'miscast-mineure-vdm' }, majeure: { id: 'miscast-majeure-vdm' } } }, { when: { coeur: '5e' }, source: DU_CRB, tables: { mineure: { id: 'miscast-mineure-crb' }, majeure: { id: 'miscast-majeure-crb' } } }] },
   { id: 'dissipation', type: 'regles', label: 'Dissipation', desc: 'Dissipation de fixture.', source: { book: 'livre-de-base', page: 237 }, drDeSonPropreSort: 0,
     variants: [{ when: SOUS_VDM, source: DE_VDM, drDeSonPropreSort: 1 }, { when: { coeur: '5e' }, source: DU_CRB, drDeSonPropreSort: 1 }] },
 ];

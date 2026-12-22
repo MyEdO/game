@@ -19,6 +19,7 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
   fuite: { 'touche-en-fuyant': ['intuition', 'tresDifficile'] },
   'calme-d-approche': { 'se-rapprocher': ['commandement', 'difficile'], 'source-se-rapproche': ['intimidation', 'complexe'] },
   'interruption-de-focalisation': { maintenir: ['charme', 'complexe'] },
+  'garde-de-la-focalisation': { garder: ['commandement', 'difficile'] },
   'influences-corruptrices': { physique: ['survie-en-exterieur', 'tresDifficile'], spirituelle: ['ragot', 'difficile'] },
   corrompu: { contenir: ['esquive', 'complexe'] },
   'temps-de-voyage': { 'marche-forcee': ['athletisme', 'difficile'] },

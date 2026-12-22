@@ -176,6 +176,7 @@ export const TESTS_DE_REGLE = {
   fuite: ['touche-en-fuyant'],
   'calme-d-approche': ['se-rapprocher', 'source-se-rapproche'],
   'interruption-de-focalisation': ['maintenir'],
+  'garde-de-la-focalisation': ['garder'],
   'influences-corruptrices': ['physique', 'spirituelle'],
   corrompu: ['contenir'],
   'temps-de-voyage': ['marche-forcee'],

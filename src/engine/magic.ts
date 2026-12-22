@@ -50,7 +50,7 @@ import { valeurSansTirage } from './formule';
 import type { SpellRange, SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
 import { type OvercastSource, effectiveRangeMetres, missileOvercastDamageBonus, multiplicateurDeZone, overcastSourceOf, overcastBudget } from './overcast';
-import { politiqueDIncantation } from './politiqueDIncantation';
+import { politiqueDIncantation, reserveGardeeParTest } from './politiqueDIncantation';
 import { arcaneDomainIdOf, featuresOf, chaosDomainOf } from './combatFeatures/dispatch';
 import { isPrayerFamily } from './combatFeatures/types';
 import {
@@ -427,9 +427,17 @@ export function reserveAEvacuer(c: Combatant, cat: Catalogue = catalogueDuProces
   return politiqueDIncantation('reserve', cat) === 'parVentAuNi' && (c.focus?.dr ?? 0) > 0;
 }
 
+/** Ce qui tient la réserve d'un Tour : l'Action de focaliser, ou l'Action perdue. VDM 02 l.139 */
+export type TenueDeLaReserve = 'focalisation' | 'actionPerdue';
+
+/** La réserve de `c` exige-t-elle, à la fin de ce Tour, le Test qui la garde : il en a une et n'a pas focalisé, quelle
+ *  qu'en soit la raison ? CRB 070 l.59 */
+export const reserveAGarder = (c: Combatant, reserveTenue: TenueDeLaReserve | undefined, cat: Catalogue): boolean =>
+  reserveGardeeParTest(cat) && (c.focus?.dr ?? 0) > 0 && reserveTenue !== 'focalisation';
+
 /** L'Action dépensée de ce Tour (`actionDepensee`, lue à sa fin) rompt-elle la réserve
  *  de `c`, faute d'avoir été tenue (`reserveTenue` : Focalisation, ou Action perdue) ? VDM 02 l.139 */
-export function focalisationRompueParLeTour(c: Combatant, actionDepensee: boolean, reserveTenue: boolean | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function focalisationRompueParLeTour(c: Combatant, actionDepensee: boolean, reserveTenue: TenueDeLaReserve | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return reserveAEvacuer(c, cat) && actionDepensee && !reserveTenue;
 }
 
@@ -674,12 +682,14 @@ export function durationClockMinutes(duration: SpellDuration | null | undefined,
  * Influences malfaisantes/malveillantes — POINT DE LECTURE UNIQUE du déclencheur : le dé des unités à 8
  * (LDB 46 l.89), ou le Test RATÉ (`testSucceeded === false`, `VDM 02 l.157-159`) ; l'escalade Mineure→Majeure quand une
  * Imparfaite Mineure est déjà due au même Test est commune aux deux versions. Renvoie la sévérité de
- * la Maladresse déclenchée, ou `null` (pas de déclencheur, ou pas à proximité d'une Corruption).
+ * la Maladresse déclenchée, ou `null` (pas de déclencheur, ou pas à proximité d'une Corruption, ou influence qui relève la
+ * table au lieu de déclencher : `tableEnVigueur`, CRB 070 l.127).
  * `alreadyMinor` = une Imparfaite Mineure a DÉJÀ été obtenue au Test pour une autre raison.
  */
 export function malevolentInfluenceSeverity(roll: number, testSucceeded: boolean, nearCorruption: boolean, alreadyMinor: boolean, cat: Catalogue = catalogueDuProcessus()): 'mineure' | 'majeure' | null {
   if (!nearCorruption) return null;
-  const triggered = politiqueDIncantation('influenceCorruptrice', cat) === 'testRate' ? !testSucceeded : roll % 10 === 8;
+  const influence = politiqueDIncantation('influenceCorruptrice', cat);
+  const triggered = influence === 'testRate' ? !testSucceeded : influence === 'unitesA8' && roll % 10 === 8;
   if (!triggered) return null;
   return alreadyMinor ? 'majeure' : 'mineure';
 }

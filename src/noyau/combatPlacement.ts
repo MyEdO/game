@@ -14,13 +14,14 @@ import { actorIn, corpsDuCouple } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
-import { isOutOfAction } from '../engine/conditions';
+import { finDEffet, isOutOfAction, removeActiveEffects } from '../engine/conditions';
+import type { Applique } from '../engine/faits';
 import { crossZones, zoneCovers, zoneSansEffetSur } from './monde/zones';
 import { battleRng } from './battleRng';
 import { ev, prolonger } from './combatLog';
 import { bus, EVT } from './bus';
 import { pruneSeatAssignments } from './monde/seating';
-import { occupied, premiereCaseEnAnneaux } from './monde/combatGeometry';
+import { combatantsWithinRadius, occupied, premiereCaseEnAnneaux } from './monde/combatGeometry';
 import type { Flow as CoreFlow, EffectOp } from '../engine/flowCore';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { testerLaTraverseeDeZone } from './combat/triggeredTest';
@@ -181,6 +182,13 @@ export function removeEntity(get: Get, set: SetFn, id: string) {
 }
 
 
+/** Lève de `mover`, à sa case d'arrivée, les effets dont il a quitté l'aire (`ActiveEffect.aire`). CRB 070 l.173 */
+function quitterLesAires(get: Get, battle: BattleState, mover: Combatant): void {
+  const portes: Applique = [];
+  const leves = removeActiveEffects(mover, (e) => !!e.aire && !combatantsWithinRadius(e.aire, e.aire.rayon, [mover]).length, portes, get().catalogue);
+  if (leves.length) battle.log = prolonger(get(), battle.log, [...leves.map((e) => finDEffet(mover, e)), ...portes].map((l) => ev('etat', l, mover.id)));
+}
+
 /** Traversée de zones persistantes (Mur de feu, LDB 47 — L11) au terme d'un déplacement :
  *  applique l'`onCross` des zones SANS `crossTest` et journalise (comportement inchangé) ; pour les
  *  zones GATÉES (Forêt d'épines, LDB 48 l.749 : « doit réussir un Test… sans posséder le Talent… »),
@@ -196,6 +204,7 @@ export function removeEntity(get: Get, set: SetFn, id: string) {
  *  le threading identique côté cascade héros — même fallback, même réf). */
 export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path: Pt[]): void {
   const battle = get().battle;
+  if (battle) quitterLesAires(get, battle, mover);
   if (!battle?.zones?.length || !path.length) return;
   const resolveCaster = (id?: string) => (id ? actorIn(get(), id) : undefined);
   const { forgerUnId, campaignNarratif, catalogue } = get();

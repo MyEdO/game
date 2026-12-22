@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { schema } from './miscast';
 import miscastJson from '../../miscast.json';
+import { versDisque } from '../grammaire/prose';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
@@ -32,7 +33,7 @@ const refus = (data: unknown): string => {
 
 describe('miscast.json — `days` formulaire et État RÉCURRENT à durée intrinsèque', () => {
   it('TÉMOIN : le dataset RÉEL est accepté', () => {
-    expect(parserSousCatalogue(schema, miscastJson, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, versDisque(miscastJson), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('`days` : la formule « 1d10 + (Points de Péché) » est ACCEPTÉE', () => {

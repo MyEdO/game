@@ -4,7 +4,7 @@ import { facesDuDe } from '../../../engine/tables';
 import { deDuParse, ecartsDeCouverture } from './valeurs';
 
 type Rangee = { id?: string; min: number | null; max: number | null };
-export type TableTiree = { id: string; die: DiceSpec; entries: readonly Rangee[] };
+export type TableTiree = { id: string; die: DiceSpec; entries: readonly Rangee[]; variants?: readonly { entries?: readonly Rangee[] }[] };
 
 function ecartsDeBorneHaute(
   rangees: readonly Rangee[],
@@ -43,6 +43,7 @@ export function ecartsDeCouvertureDeclaree<R extends Rangee>(
     : ecartsDeBorneHaute(table.entries, jusqua, (r) => nom(r as R));
 }
 
+/** Le contrôle de couverture d'une table et de chaque variante qui republie ses rangées. */
 export function couvertureDeclareeDuDe<T extends TableTiree>(
   fichier: string,
   borneHaute: (table: T) => 'ouverte' | 'fermee',
@@ -52,14 +53,18 @@ export function couvertureDeclareeDuDe<T extends TableTiree>(
     const table = valeur as T;
     const de = deDuParse(table);
     if (!de) return;
-    const nom = (r: Rangee) => r.id === undefined ? `la rangée n° ${table.entries.indexOf(r) + 1}` : `la rangée « ${r.id} »`;
-    const ecarts = ecartsDeCouvertureDeclaree(table, borneHaute(table), nom, portee);
-    if (ecarts.length) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['entries'],
-        message: `${fichier} › ${table.id} : les rangées ne couvrent pas le ${formatDice(de)} d'un seul tenant — ${ecarts.join(' ; ')}.`,
-      });
-    }
+    const juger = (entries: readonly Rangee[], path: PropertyKey[]) => {
+      const nom = (r: Rangee) => r.id === undefined ? `la rangée n° ${entries.indexOf(r) + 1}` : `la rangée « ${r.id} »`;
+      const ecarts = ecartsDeCouvertureDeclaree({ die: table.die, entries }, borneHaute(table), nom, portee);
+      if (ecarts.length) {
+        ctx.addIssue({
+          code: 'custom',
+          path,
+          message: `${fichier} › ${table.id} : les rangées ne couvrent pas le ${formatDice(de)} d'un seul tenant — ${ecarts.join(' ; ')}.`,
+        });
+      }
+    };
+    juger(table.entries, ['entries']);
+    table.variants?.forEach((v, i) => { if (v.entries) juger(v.entries, ['variants', i, 'entries']); });
   });
 }

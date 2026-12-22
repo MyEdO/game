@@ -1061,7 +1061,13 @@ export interface PendingMutationStep {
 export interface PendingMiscastStep {
   casterId: string;
   severity: import('../engine/miscast').MiscastSeverity;
-  domainId?: string;
+  /** Le Sort incanté ou focalisé : son Domaine résout les rangées à `domainTable`, ses ops le nomment
+   *  (`OpsCtx.sortDuContrecoup`). VDM 02 l.238 ; CRB 070 l.193, l.208 */
+  sort?: string;
+  /** Modificateur du jet, sauf des relances. CRB 070 l.63, l.184 */
+  mod?: number;
+  /** Le naturel imposé : l'excès au-delà de 100 d'une mineure reporté sur la majeure. CRB 070 l.184 */
+  jetImpose?: number;
   sorceryCorruption?: boolean;
   suppressReveal?: boolean;
   rerollHigh?: boolean;
