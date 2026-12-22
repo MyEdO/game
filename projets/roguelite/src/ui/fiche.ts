@@ -23,7 +23,7 @@ import {
   type CharKey,
   type EtapeDuPlan,
   type Exigence,
-  type IconId,
+  type IconId, humanizeRefus,
 } from '../noyau';
 import {
   achatEnPX, ficheDAventure, progressionDAventure,
@@ -118,7 +118,7 @@ function planConseille(e: J.PartieDuRoguelite, h: J.Heros) {
   const argent = fromBrass(objets.reduce((s, o) => s + toBrass(o.prix), 0));
   const xp = h.c.xp ?? 0;
   const ligne = (x: EtapeDuPlan) => `${x.genre === 'carac' ? libelleDeCarac(x.id).abr : x.label}${x.genre === 'carac' || x.genre === 'competence' ? ` +${x.points}` : ''} · ${x.cout} PX`;
-  const refusDesEtapes = etapes[0] && xp < etapes[0].cout ? t('plan.refus.premiereEtape', { px: etapes[0].cout }) : '';
+  const refusDesEtapes = etapes[0] && xp < etapes[0].cout ? t('refus.pxDeLaPremiereEtape', { px: etapes[0].cout }) : '';
   const refus = !objets[0] || objets[0].refus ? (etapes[0] ? refusDesEtapes : objets[0].refus) : '';
   const nature = [
     objets.length ? t('plan.objets', { n: objets.length, s: objets.length > 1 ? 's' : '', prix: ditLePrix(argent) }) : '',
@@ -158,7 +158,7 @@ const competences = (e: J.PartieDuRoguelite, h: J.Heros, o: Offres, achats: bool
 function achatDuTalent(e: J.PartieDuRoguelite, h: J.Heros, t: Offres['talents'][number], i: number): Piece {
   const lignes = lignesDeLEffet(e, h, { genre: 'talent', ref: t.ref });
   return achatEnPX(achat, h.c.id, {
-    verbe: t.possede ? 'Renforcer' : 'Apprendre', prix: t.cout, avoir: h.c.xp ?? 0, refus: t.refus,
+    verbe: t.possede ? 'Renforcer' : 'Apprendre', prix: t.cout, avoir: h.c.xp ?? 0, refus: humanizeRefus(t.refus, e.etat.catalogue),
     geste: { action: 'talent', indice: i },
     apercu: lignes?.length ? { nom: t.label, nature: `Talent · ${t.cout} PX`, texte: lignes.join('\n') } : undefined,
   });

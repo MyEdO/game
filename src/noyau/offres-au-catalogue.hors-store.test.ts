@@ -7,7 +7,6 @@ import { engage } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import type { Combatant, EntreeBarre } from '../engine/types';
-import { t } from '../i18n';
 import { ACTION_CANDIDATES, offresDeLActif, refusDuGeste } from './actionRegistry';
 import { ouvrirLeBanc } from './banc.testkit';
 import { CLE_D_OBJET, CLE_DE_SORT, poserDansBarre } from './dispositionConsole';
@@ -151,14 +150,14 @@ function projeterLesCases() {
 it('garde à son rang le sort dont le catalogue donne le libellé et dont l’offre est fermée', () => {
   const cases = projeterLesCases().map((rangs) => rangs[0]);
   for (const [caseDeSort, lettre] of cases.map((r, i) => [r, ['A', 'B', 'A'][i]] as const)) {
-    expect(caseDeSort).toMatchObject({ entree: SORT_MEMORISE, label: `Sort ${lettre}`, sort: SORT, geste: { verbe: 'incanterLeSort', args: ['actif', SORT] }, refus: expect.any(String) });
+    expect(caseDeSort).toMatchObject({ entree: SORT_MEMORISE, label: `Sort ${lettre}`, sort: SORT, geste: { verbe: 'incanterLeSort', args: ['actif', SORT] }, refus: { motif: 'actionSpent' } });
   }
 });
 
 it('garde à son rang le consommable dont le catalogue donne le libellé même sans offre', () => {
   const cases = projeterLesCases().map((rangs) => rangs[2]);
   for (const [caseDObjet, lettre] of cases.map((r, i) => [r, ['A', 'B', 'A'][i]] as const)) {
-    expect(caseDObjet).toMatchObject({ entree: OBJET_MEMORISE, label: `Remède ${lettre}`, sort: null, geste: null, refus: t('rapides.plusEnMain'), armee: false });
+    expect(caseDObjet).toMatchObject({ entree: OBJET_MEMORISE, label: `Remède ${lettre}`, sort: null, geste: null, refus: { motif: 'plusEnMain' }, armee: false });
   }
 });
 
@@ -167,7 +166,7 @@ it('lit l’icône de l’action et distingue les rangs vides de l’action disp
   expect([sousA[0]?.icon, sousB[0]?.icon, retourA[0]?.icon]).toEqual(['action/incanter', 'drapeau/focalisation', 'action/incanter']);
   expect(retourA[3]).toEqual(sousA[3]);
   expect(sousA[3]).toMatchObject({ entree: ACTION_MEMORISEE, label: 'Défensive du témoin', icon: 'drapeau/posture-defensive' });
-  expect(sousB[3]).toEqual({ entree: ACTION_MEMORISEE, label: 'defensive', sort: null, icon: 'interface/interdit', geste: null, refus: t('rapides.plusEnMain'), armee: false });
+  expect(sousB[3]).toEqual({ entree: ACTION_MEMORISEE, label: 'defensive', sort: null, icon: 'interface/interdit', geste: null, refus: { motif: 'plusEnMain' }, armee: false });
   for (const cases of [sousA, sousB, retourA]) {
     expect(cases).toHaveLength(6);
     expect([cases[1], cases[4], cases[5]]).toEqual([null, null, null]);

@@ -31,7 +31,6 @@ import { intentAllowedFor } from './netOwnership';
 import { refusDAjoutAuGroupe } from './partyFlow';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { engage } from './creation/engagement.testkit';
-import { t } from '../i18n';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -121,7 +120,7 @@ describe('appliquerLIntentionDUnSiege — allowlist, possession, siège du trans
     banc.setState({ journal: [] });
     const refus = vi.fn();
     expect(appliquerLIntentionDUnSiege(banc.getState, 2, 'faireUnBattement', [], refus)).toBe('refusee');
-    expect(refus.mock.calls).toEqual([[t('refus.jetFerme.horsSiege')]]);
+    expect(refus.mock.calls).toEqual([[{ motif: 'jetFerme', fermeture: 'horsSiege' }]]);
     expect(banc.getState().journal).toEqual([]);
   });
 
@@ -237,7 +236,7 @@ describe('#2903 — Annuler un jet par intention : seul le siège du porteur ref
     expect(apres.pendingDisengage, 'le Désengagement engagé reste ouvert').toBe(avant.pendingDisengage);
     expect(apres.pendingCascade, 'sa cascade-hôte aussi').toBe(avant.pendingCascade);
     expect(apres.battle!.combatants.find((c) => c.id === enemy.id)!.advantage).toBe(avantageDuFoe);
-    expect(refus.mock.calls).toEqual([[t('jet.refus.renoncerEngage', { name: 'h2' })]]);
+    expect(refus.mock.calls).toEqual([[{ motif: 'renoncementEngage', qui: 'h2' }]]);
     expect(apres.refus).toBeNull();
   });
 

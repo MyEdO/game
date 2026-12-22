@@ -25,11 +25,10 @@ import {
 } from './seaVoyageFlow';
 import { resolvePortRef } from './worldMap';
 import { refusAQuai, rolesRecrutables } from './portFlow';
-import { humanizeRefus, refusDit } from './codex/refus';
 import { plafondDePlanque } from './seaActivities';
 import { installCost, piecesDeLaReparation } from '../engine/shipBuild';
 import { encDeLaCapacite, itemFromTrappingById } from '../engine/items';
-import { findCargoById, type CargoLot } from '../engine/cargo';
+import { type CargoLot } from '../engine/cargo';
 import { garanti } from '../lib/garanti';
 import { nomDe } from '../engine/nom';
 import {
@@ -110,8 +109,8 @@ describe('#3059 — chantier naval : un seul devis pour l’écran et le geste',
       const devis = devisDeChantier(partie.etat().vessel!, null, partie.etat().party, partie.etat().catalogue);
       // MDG 13 l.643 : 1 CO par Blessure → 4 CO. MDG 13 l.152-159 : Salissures niveau 2 → 10 % du coût de base
       // de la cogue (300 CO) → 30 CO.
-      expect(devis.refusReparation).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 4 }) }));
-      expect(devis.refusCarenage).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 30 }) }));
+      expect(devis.refusReparation).toEqual({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 4 }) });
+      expect(devis.refusCarenage).toEqual({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 30 }) });
       expect(ditParLAppel(partie, partie.envoyer({ type: 'reparerLeNavire', args: [] }))).toEqual({ journal: [], refus: devis.refusReparation });
       expect(ditParLAppel(partie, partie.envoyer({ type: 'carenerLeNavire', args: [] }))).toEqual({ journal: [], refus: devis.refusCarenage });
       expect(partie.etat().vessel!.wounds!.current).toBe(B - 4);
@@ -164,9 +163,9 @@ describe('#3059 — Amélioration et entrée au port : le geste applique le verd
     const partie = aQuai(navire(), vide);
     try {
       const refus = devisDAmelioration(partie.etat().vessel, trait.id, 1, partie.etat().party, null, undefined, partie.etat().catalogue).refus;
-      expect(refus).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ gold: gold }) }));
+      expect(refus).toEqual({ motif: 'bourseInsuffisante', cout: toMoney({ gold }) });
       partie.envoyer({ type: 'installerLAmelioration', args: [trait.id, 1] });
-      expect(partie.etat().refus?.texte).toBe(refus);
+      expect(partie.etat().refus?.raison).toEqual(refus);
       expect(partie.etat().vessel!.upgrades ?? []).toEqual([]);
     } finally {
       partie.fermer();
@@ -187,7 +186,7 @@ describe('#3059 — Amélioration et entrée au port : le geste applique le verd
       expect(refusAQuai(partie.etat())).toEqual({ motif: 'sansNavire' });
       partie.envoyer({ type: 'ouvrirLePort', args: [] });
       expect(partie.etat().port).toBeNull();
-      expect(partie.etat().refus?.texte).toBe(humanizeRefus({ motif: 'sansNavire' }));
+      expect(partie.etat().refus?.raison).toEqual({ motif: 'sansNavire' });
     } finally {
       partie.fermer();
     }
@@ -214,7 +213,7 @@ describe('#3059 — siège invité : les dépenses du chantier sont au siège du
       expect(v.crew ?? []).toEqual([]);
       const refus = refusAuSiegeDuMonde(partie.etat());
       expect(dits).toEqual(Array(4).fill({ journal: [], refus }));
-      expect(refusDit(refusDeDecisionDeGroupe(partie.etat())), 'le refus que lit l’écran').toBe(refus);
+      expect(refusDeDecisionDeGroupe(partie.etat()), 'le refus que lit l’écran').toEqual(refus);
     } finally {
       partie.fermer();
     }
@@ -259,7 +258,7 @@ describe('#3059 — bradage au port : refusé sans « commerce » ni Demande pou
       partie.envoyer({ type: 'fenetreChoisir', args: ['port', 'jeter', 'lot-3'] });
       expect(partie.etat().vessel!.cargo).toEqual([lot]);
       expect(bourseDuGroupe(partie)).toBe(avant);
-      expect(partie.etat().refus?.texte).toBe(t('port.dumpRefused', { label: garanti(findCargoById('bois-mer', catalogueDuChantier), 'bois-mer', 'cargaison').label }));
+      expect(partie.etat().refus?.raison).toEqual({ motif: 'dumpRefused', cargaison: { id: 'bois-mer' } });
     } finally {
       partie.fermer();
     }
@@ -267,12 +266,12 @@ describe('#3059 — bradage au port : refusé sans « commerce » ni Demande pou
 });
 
 describe('#3059 — escale : embauche et débarquement jugés au noyau', () => {
-  it('débarquer un rôle absent : refus nommé « Aucun Timonier à bord. », rien ne bouge', () => {
+  it('débarquer un rôle absent : refus nommé, rien ne bouge', () => {
     const partie = aQuai(navire(), { gold: 0, silver: 0, brass: 0 });
     try {
       partie.envoyer({ type: 'renvoyerLEquipage', args: ['timonier', 1] });
       expect(partie.etat().vessel!.crew ?? []).toEqual([]);
-      expect(partie.etat().refus?.texte).toBe(t('port.aucunABord', { role: garanti(entreeDe('crewRoles', 'timonier', catalogueDuChantier), 'timonier', 'rôle').label }));
+      expect(partie.etat().refus?.raison).toEqual({ motif: 'aucunABord', role: { id: 'timonier' } });
     } finally {
       partie.fermer();
     }
@@ -283,7 +282,7 @@ describe('#3059 — escale : embauche et débarquement jugés au noyau', () => {
     try {
       partie.envoyer({ type: 'recruterLEquipage', args: ['role-inexistant', 1] });
       expect(partie.etat().vessel!.crew ?? []).toEqual([]);
-      expect(partie.etat().refus?.texte).toBe('role-inexistant : aucun barème de solde, rôle non recrutable.');
+      expect(partie.etat().refus?.raison).toEqual({ motif: 'roleSansSolde', role: { id: 'role-inexistant' } });
     } finally {
       partie.fermer();
     }
@@ -310,7 +309,7 @@ describe('#3059 — Activités en mer : valider la semaine est une décision du 
       expect(fenetres()).toEqual(avant);
       expect(s.pendingSeaActivities?.opportunityQueue, 'aucune Activité résolue').toBeUndefined();
       expect(s.party.map((h) => toBrass(bourseOf(h)))).toEqual([24000, 24000]); // 100 CO × 240 sous
-      expect(s.refus?.texte).toBe(refusAuSiegeDuMonde(s));
+      expect(s.refus?.raison).toEqual(refusAuSiegeDuMonde(s));
     } finally {
       partie.fermer();
     }
@@ -361,13 +360,13 @@ describe('#4052 — le Blindage ne s’installe que sur un chantier naval spéci
   const auChantier = (portRef: string, traitId: string) => ameliorationsAuChantier(navire(), [withBourseMoney(tousLesHerosDeScenario(idsDeTest)[0], riche, idsDeTest)], null, portRef, catalogueDuBanc()).find((d) => d.traitId === traitId);
 
   it.each(['blindage-fer', 'blindage-bronze'])('%s : refusé avec sa cause dans un port sans chantier, le geste le dit, rien de posé ni débité', (traitId) => {
-    const refus = t('sv.upgradeNeedsShipyard', { label: entreeDe('navalTraits', traitId, catalogueDuChantier)!.label });
-    expect(auChantier(SANS, traitId)?.refus).toBe(refus);
+    const refus = { motif: 'upgradeNeedsShipyard', amelioration: { id: traitId } };
+    expect(auChantier(SANS, traitId)?.refus).toEqual(refus);
     const partie = aQuai(navire(), riche, 'local', auPort(SANS));
     try {
       const avant = bourseDuGroupe(partie);
       partie.envoyer({ type: 'installerLAmelioration', args: [traitId, 1] });
-      expect(partie.etat().refus?.texte).toBe(refus);
+      expect(partie.etat().refus?.raison).toEqual(refus);
       expect(partie.etat().vessel!.upgrades ?? []).toEqual([]);
       expect(bourseDuGroupe(partie)).toBe(avant);
     } finally {
@@ -415,7 +414,7 @@ describe('#4214 — un geste à quai porte sur le navire à quai au lieu du grou
     try {
       const avant = { bourse: bourseDuGroupe(partie), vessel: partie.etat().vessel };
       partie.envoyer({ type, args: [...args] } as never);
-      expect(partie.etat().refus?.texte).toBe(humanizeRefus({ motif: 'pasAQuai' }));
+      expect(partie.etat().refus?.raison).toEqual({ motif: 'pasAQuai' });
       expect(bourseDuGroupe(partie)).toBe(avant.bourse);
       expect(partie.etat().vessel).toEqual(avant.vessel);
       expect(partie.etat().port).toBeNull();
@@ -523,16 +522,32 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
 
   it('personne ne sait réparer : refus nommé, aucun jet', () => {
     const { getState: get } = bancDe([reparateur({}, 10)]);
-    expect(refus(get)).toBe(t('sv.sansReparateur'));
+    expect(refus(get)).toEqual({ motif: 'sansReparateurEnMer' });
     get().reparerParLeGroupe();
     expect(get().pendingCascade).toBeNull();
-    expect(get().refus?.texte).toBe(t('sv.sansReparateur'));
+    expect(get().refus?.raison).toEqual({ motif: 'sansReparateurEnMer' });
+  });
+
+  it('sans navire de campagne, réparer (au constructeur, par le groupe) et caréner : le même refus', () => {
+    const banc = bancDe([reparateur({ [CONSTRUCTEUR]: 10 }, 10)], navire(), { vessel: null });
+    const { getState: get } = banc;
+    for (const geste of [get().reparerLeNavire, get().reparerParLeGroupe, get().carenerLeNavire]) {
+      banc.setState({ refus: null });
+      geste();
+      expect(get().refus?.raison).toEqual({ motif: 'sansNavire' });
+    }
+  });
+
+  it('bateau fluvial à quai : le carénage, geste maritime, se refuse', () => {
+    const { getState: get } = bancDe([reparateur({}, 0)], navire({ vehicleId: 'barge-fluviale' }));
+    get().carenerLeNavire();
+    expect(get().refus?.raison).toEqual({ motif: 'gesteMaritimeIndisponible' });
   });
 
   it('hors quai : refus du quai', () => {
     const h = reparateur({ [CONSTRUCTEUR]: 10 }, 10);
     const { getState: get } = bancDe([h], navire({ escale: lieuDeTest('B'), wounds: { current: B - 8, max: B } }));
-    expect(devisDeChantier(get().vessel!, refusDit(refusAQuai(get())), get().party, get().catalogue).refusReparationParLeGroupe).toBe(humanizeRefus({ motif: 'pasAQuai' }));
+    expect(devisDeChantier(get().vessel!, refusAQuai(get()), get().party, get().catalogue).refusReparationParLeGroupe).toEqual({ motif: 'pasAQuai' });
     get().reparerParLeGroupe();
     expect(get().pendingCascade).toBeNull();
   });
@@ -540,12 +555,12 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
   it('coque pleine portant un Critique : le constructeur passe, le refus du groupe ne dit pas la coque intacte', () => {
     const d = devisDeChantier(navire({ wounds: { current: B, max: B }, criticals: [ANCIENNE_NOTE] }), null, [reparateur({ [CONSTRUCTEUR]: 10 }, 10)], catalogueDuBanc());
     expect(d.refusReparation).toBeNull();
-    expect(d.refusReparationParLeGroupe).toBe(humanizeRefus({ motif: 'aucuneBlessureARestaurer' }));
+    expect(d.refusReparationParLeGroupe).toEqual({ motif: 'aucuneBlessureARestaurer' });
   });
 
   it('sans pièces détachées, ni en cale ni sur les héros : refus nommé, aucun jet', () => {
     const { getState: get } = bancDe([reparateur({ [CONSTRUCTEUR]: 10 }, 0)], { ...ENDOMMAGE, cargo: [lot(PIECES, 1)] });
-    expect(refus(get)).toBe(t('sv.sansPiecesDetachees', { enc: piecesDeLaReparation(1, false, get().catalogue) }));
+    expect(refus(get)).toEqual({ motif: 'sansPiecesDetachees', enc: piecesDeLaReparation(1, false, get().catalogue) });
     get().reparerParLeGroupe();
     expect(get().pendingCascade).toBeNull();
   });

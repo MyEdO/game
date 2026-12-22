@@ -31,7 +31,6 @@ import { garanti } from '../lib/garanti';
 import { availabilitySearchBonus } from '../engine/disponibilite';
 import { contexteDAchat, devisDeVente, lignesDAchat, selectionDuLieu } from './merchantFlow';
 import { refusDeLOffreDuService } from './lieuFlow';
-import { humanizeRefus } from './codex/refus';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { porteurDeLObjet } from './monde/carrier';
 import { itemFromTrappingById } from '../engine/items';
@@ -42,7 +41,6 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
 import { marchandEnVue } from './marchandEnVue';
 import { jouerPourLIA } from './cascade';
-import { t } from '../i18n';
 
 const ARCHETYPE = 'marchand-de-test';
 const SORTE = 'echoppe-de-test';
@@ -334,7 +332,7 @@ describe('pendant la visite d’une compagnie hors du groupe, l’étal lit le m
 
   it('la recherche active est refusée à la compagnie qui visite', () => {
     g().ouvrirLaBoutique(ECHOPPE, B);
-    expect(reglageDuChoixDeFenetre(g(), 'marchand', 'chercher').valeurs?.map((v) => v.refus)).toEqual([t('mf.rechercheHorsDuGroupe')]);
+    expect(reglageDuChoixDeFenetre(g(), 'marchand', 'chercher').valeurs?.map((v) => v.refus)).toEqual([{ motif: 'rechercheHorsDuGroupe' }]);
   });
 
   it('le rabais d’intermède se propose aux seuls membres de la compagnie qui visite', () => {
@@ -380,7 +378,7 @@ describe('un Flow porté par une compagnie hors du groupe paie, encaisse et se j
     banc.setState((s) => ecrireActeur(s, 'a1', (h) => withBourseMoney(h, fromBrass(0), idsDeTest)));
     expect(refusDeLOffreDuService(g(), GUICHET, 'a-prix-groupe', B), 'groupe fauché, compagnie solvable').toBeNull();
     banc.setState((s) => ecrireActeur(s, ['a1', 'b1'], (h) => withBourseMoney(h, fromBrass(h.id === 'a1' ? 100_000 : 0), idsDeTest)));
-    expect(refusDeLOffreDuService(g(), GUICHET, 'a-prix-groupe', B), 'compagnie fauchée, groupe solvable').toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: fromBrass(2400) }));
+    expect(refusDeLOffreDuService(g(), GUICHET, 'a-prix-groupe', B), 'compagnie fauchée, groupe solvable').toEqual({ motif: 'bourseInsuffisante', cout: fromBrass(2400) });
   });
 
   it('le prix d’un nœud `choix` du Flow de la compagnie se paie de sa bourse', () => {
@@ -423,7 +421,7 @@ describe('un Flow porté par une compagnie hors du groupe paie, encaisse et se j
     cleChez(B, 'B');
     expect(refusDeLOffreDuService(g(), GUICHET, 'reservee', B), 'clé chez la compagnie').toBeNull();
     cleChez(B, 'groupe');
-    expect(refusDeLOffreDuService(g(), GUICHET, 'reservee', B), 'clé chez le groupe').toBe('Réservée aux porteurs de la clé.');
+    expect(refusDeLOffreDuService(g(), GUICHET, 'reservee', B), 'clé chez le groupe').toEqual({ motif: 'accesReserve', texte: 'Réservée aux porteurs de la clé.' });
   });
 
   it('la `gate` d’un Test du Flow de la compagnie se juge sur son porteur, et le Test se joue chez elle', () => {

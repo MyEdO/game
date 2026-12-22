@@ -12,7 +12,6 @@ import {
   fenetreDuJeu,
   fermeturesDeLaFenetre,
   cleDuGeste,
-  libelleDeLaFermeture,
   marchandEnVue,
   VERBE_DE_CHOIX,
   VERBE_DE_SORTIE,
@@ -33,7 +32,7 @@ import {
   type RefDeLieu,
   type ReposDAuberge,
   type WorldMap,
-  type PrixSansTirage,
+  type PrixSansTirage, humanizeRefus,
 } from '../../../../src/noyau';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
 import { entrerEnAuto, lignesDuJournal, piloterLaPartie, type PartieEnAuto, type Resultat } from './partie';
@@ -98,7 +97,7 @@ const gesteDeLEchoppe = (choisi: (v: NonNullable<ReturnType<typeof marchandEnVue
 const gesteDeSortie = (fenetre: GesteDuJeu['fenetre']): Geste => (s) => {
   const g = fenetreDuJeu(s as never)?.gestes.find((x) => x.verbe === VERBE_DE_SORTIE && x.fenetre === fenetre);
   const ferme = g && fermeturesDeLaFenetre(s, fenetreDuJeu(s as never)).get(cleDuGeste(g));
-  return g && { geste: { verbe: VERBE_DE_SORTIE, args: [fenetre] }, refus: ferme ? libelleDeLaFermeture(ferme) : null };
+  return g && { geste: { verbe: VERBE_DE_SORTIE, args: [fenetre] }, refus: ferme ? { motif: 'jetFerme', fermeture: ferme } : null };
 };
 /** L'achat de l'objet `id` à l'échoppe `echoppe` posée dans le lieu, sans marchandage ni disponibilité : l'ouvrir
  *  (`commercer`), mettre l'objet au panier, le payer par la cotisation du groupe, puis la quitter, ce qui range l'achat
@@ -247,12 +246,13 @@ export function agirAuComptoir(o: PartieAuGroupe, flow: FlowDeScene, label?: str
   pomper();
   const resultat = partie.jouerLeFlowDeScene({ flow, label, prix });
   recevoir(resultat);
-  if (resultat.refus) journal.push(resultat.refus);
+  const refus = humanizeRefus(resultat.refus ?? null, partie.etat().catalogue);
+  if (refus) journal.push(refus);
   else {
     pomper();
     fermerLesFenetresCachees(partie.etat, jouerDansLaFenetre, pomper);
   }
-  return { groupe: partie.etat().party.map((c) => structuredClone(c)), journal, ...(resultat.refus ? { refus: resultat.refus } : {}) };
+  return { groupe: partie.etat().party.map((c) => structuredClone(c)), journal, ...(refus ? { refus } : {}) };
 }
 
 export const releverLeHameau = (journal: string[]) => (r: Resultat): void => { journal.push(...lignesDuJournal(r)); };
@@ -261,7 +261,7 @@ export function jouerAuHameau({ partie, envoyer, pomper, jouerDansLaFenetre }: P
   pomper();
   for (const g of gestes) {
     const offre = g(partie.etat());
-    if (offre?.refus) journal.push(offre.refus);
+    if (offre?.refus) journal.push(humanizeRefus(offre.refus, partie.etat().catalogue));
     else if (offre) envoyer(offre.geste.verbe, offre.geste.args);
     pomper();
     fermerLesFenetresCachees(partie.etat, jouerDansLaFenetre, pomper);

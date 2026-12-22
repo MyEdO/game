@@ -12,7 +12,6 @@ import { participantsDuJet } from './rollSeam';
 import { ACTION_CANDIDATES } from './actionRegistry';
 import type { DispellableSpell } from '../engine/dispel';
 import { garanti } from '../lib/garanti';
-import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { jetsEnVue } from './jetsEnVue';
@@ -154,7 +153,7 @@ describe('C6 — Dissipation permanente, un Test de groupe (LDB 46 l.158-162)', 
     dissiper();
     expect(etape().support).toBeUndefined();
     retenir('A', 'B');
-    expect(banc.getState().refus?.texte).toBe(t('jet.refus.participants.pasAidant', { name: nomDe(vivant('B')), jeteur: nomDe(vivant('A')) }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'pasAidant', qui: nomDe(vivant('B')), jeteur: nomDe(vivant('A')) });
   });
 
   it('le porteur du seul Trait Lanceur de Sorts dissipe, sur sa seule Intelligence (LDB 46 l.160 ; LDB 85 l.205-207)', () => {

@@ -16,7 +16,6 @@ import { texteDe } from '../engine/journal.testkit';
 import { entreeDeRefus } from '../engine/journal';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { MARCHANDAGE } from '../engine/bargain';
-import { humanizeRefus } from './codex/refus';
 import { toMoney } from '../engine/money';
 import { faitsDe } from '../engine/faits';
 
@@ -180,7 +179,7 @@ describe('l’achat de cargaison au port — Marchandage d’achat SURFACÉ par 
     acheterAuMarche(get, 'port', 'navire-1', 'bois-mer', 10);
     expect(get().pendingCascade).toBeNull(); // aucun Test de Marchandage ouvert
     expect(get().vessel!.cargo).toHaveLength(0);
-    expect(get().refus?.texte).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 100 }) }));
+    expect(get().refus?.raison).toEqual({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 100 }) });
   });
 
   it('marchandeur présent → le Marchandage OUVRE une cascade (jet SURFACÉ, jamais silencieux)', () => {

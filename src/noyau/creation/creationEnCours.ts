@@ -57,7 +57,6 @@ import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
 import { entreeDeDonnee, type RaisonDuRefus } from '../../engine/journal';
-import { humanizeRefus } from '../codex/refus';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { mutationOfRow, mutationSubTableFor } from '../../data/schemas/catalogue/mutations';
 import { cleDuTrait } from '../../engine/statEntry';
@@ -118,7 +117,7 @@ export function creerActionsDeLaCreation(get: Get, set: Set) {
     ouvrirLaCreation: (entree: EntreeDeLEngagement) => {
       const refus = refusDOuvrirLaCreation(get(), entree);
       if (refus) {
-        refuserGeste(get, set, humanizeRefus(refus, get().catalogue));
+        refuserGeste(get, set, refus);
         return;
       }
       poserLaCreation(get, set, { creation: { ...get().tirerUnBrouillon(), entree }, siege: decidingSeat(get()) });
@@ -393,7 +392,7 @@ export function creerLaLevee(get: Get, set: Set) {
     leverLeBrouillon: (depart, jusqua) => sousLaLevee(set, depart, () => {
       for (;;) {
         const pas = remplirJusquAuTirage(menee(get, 'levee').brouillon, jusqua, get().catalogue);
-        if ('refus' in pas) return { refus: humanizeRefus(pas.refus, get().catalogue) };
+        if ('refus' in pas) return { refus: pas.refus };
         ecrire(get, set, 'levee', pas.brouillon);
         if (!pas.tirage) return pas.brouillon;
         leverUnTirage(get, set, pas.tirage);

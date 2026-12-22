@@ -3,7 +3,6 @@ import { expect, it } from 'vitest';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { t } from '../i18n';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { avecLaPosition } from './compagnies';
@@ -26,11 +25,11 @@ it('franchit la garde, règle la poursuite locale, puis doit protéger la coloni
   expect(siteEnVue(b.getState())?.fouilles.map((f) => f.activite)).toEqual([FOUILLES.defense, FOUILLES.sansTest]);
   jouer(FOUILLES.defense, 99);
   expect(b.getState().party[0].conditions).toContainEqual({ id: 'extenue', value: 1 });
-  expect(refusDeFouillerLeSite(b.getState(), h.id, FOUILLES.sansTest)).toBe(t('site.refus.defense'));
+  expect(refusDeFouillerLeSite(b.getState(), h.id, FOUILLES.sansTest)).toEqual({ motif: 'defensesAFranchir' });
   jouer(FOUILLES.defense);
   jouer(FOUILLES.sansTest);
   expect(poursuites()).toEqual([FOUILLES.poursuite]);
-  expect(siteDuLieuEnVue(b.getState())?.refus).toBe(t('site.refus.poursuite'));
+  expect(siteDuLieuEnVue(b.getState())?.refus).toEqual({ motif: 'poursuivantsASemer' });
   b.actions.quitterLeSite();
   expect(b.getState().site).not.toBeNull();
   const sauvegarde = snapshotSave(b.getState(), 'maintenant');
@@ -50,7 +49,7 @@ it('franchit la garde, règle la poursuite locale, puis doit protéger la coloni
     ...avecLaPosition(s, { lieu: ici }),
   }));
   expect(poursuites()).toEqual([FOUILLES.assaut]);
-  expect(refusDeDepart(b.getState(), 'route', 'pied')).toBe(t('site.refus.poursuite'));
+  expect(refusDeDepart(b.getState(), 'route', 'pied')).toEqual({ motif: 'poursuivantsASemer' });
   jouer(FOUILLES.assaut);
   b.actions.entrerAuSite(RANGEES.ensevelie);
   expect(poursuites()).toEqual([FOUILLES.expedition]);

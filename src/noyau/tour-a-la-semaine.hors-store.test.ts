@@ -41,8 +41,6 @@ import { registerScene } from './monde/registreDesScenes';
 import { startOf } from './monde/scene';
 import { testScene } from '../scenes/test-fixture';
 import { tomberLesRuines } from './developpement';
-import { humanizeRefus } from './codex/refus';
-import { t } from '../i18n';
 
 /** Les semaines de travail d'affilée du premier test : plus que le plafond d'Activités d'un interlude (CRB 048 l.5). */
 const SEMAINES = 5;
@@ -201,7 +199,7 @@ describe.each(COEURS)('le groupe prend ses Revenus au tour par l’ordre `travai
     const [gain] = vus.get(HEROS) ?? [];
     expect([gain > 0, bourse(banc, HEROS) < 200], 'témoin : un gain, la bourse sous le prix de la route chère').toEqual([true, true]);
     const chere: OrdreDeCampagne = { verbe: 'deplacer', route: CHERE, vers: { lieu: HAMEAU }, mode: COCHE };
-    expect(ditParLeGeste(banc, () => banc.actions.ordonner(groupe, chere)).refus).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: fromBrass(200) }));
+    expect(ditParLeGeste(banc, () => banc.actions.ordonner(groupe, chere)).refus).toEqual({ motif: 'bourseInsuffisante', cout: fromBrass(200) });
     unTour(banc, { [groupe]: { verbe: 'deplacer', route: DOUCE, vers: { lieu: HAMEAU }, mode: COCHE }, [ia]: TRAVAILLER });
     expect([bourse(banc, HEROS), travailDe(banc, groupe)]).toEqual([gain - 1, undefined]);
   });
@@ -272,7 +270,7 @@ describe.each(COEURS)('le groupe prend ses Revenus au tour par l’ordre `travai
   it('Lustria 83 l.100 : `travailler` est refusé hors d’une agglomération', () => {
     const { banc, groupe } = auTour(c, { lieu: HAMEAU });
     const label = garanti(compagnieParId(banc.getState(), groupe), groupe, 'compagnie du groupe').label;
-    expect(ditParLeGeste(banc, () => banc.actions.ordonner(groupe, TRAVAILLER)).refus).toBe(t('tour.refus.horsAgglomeration', { compagnie: label }));
+    expect(ditParLeGeste(banc, () => banc.actions.ordonner(groupe, TRAVAILLER)).refus).toEqual({ motif: 'horsAgglomeration', compagnie: label });
     expect(banc.getState().tourDeCampagne?.ordres[groupe]).toBeUndefined();
   });
 

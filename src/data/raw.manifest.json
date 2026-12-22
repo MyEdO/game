@@ -227,12 +227,6 @@
     "ticket": "#5358"
   },
   {
-    "id": "4e/crime-organise",
-    "type": "raw.manifest",
-    "label": "Atlas RAW — Crime organisé (Deft Steps, Light Fingers)",
-    "ticket": "#5361"
-  },
-  {
     "id": "5e/bestiaire#gabarits-de-troll",
     "type": "raw.manifest",
     "label": "Gabarits de Troll",
@@ -251,13 +245,6 @@
     "label": "CITY LIFE — table d10",
     "ticket": "#6597",
     "bloque": "Aucun consommateur : aucun flux ne traverse une ville (CRB 076 l.183) ; la table `vie-urbaine` (lieu `ville`) n’est tirée par aucun jour."
-  },
-  {
-    "id": "5e/maladies#identification-et-antidote",
-    "type": "raw.manifest",
-    "label": "Identification et antidote",
-    "ticket": "#7336",
-    "bloque": "Non joués : l’identification du poison par un Test de Heal ou de Trade (Poisoner) et l’antidote qui le soigne (CRB 040 l.5)."
   },
   {
     "id": "4e/lustrie#expedition-dans-la-jungle-etapes",

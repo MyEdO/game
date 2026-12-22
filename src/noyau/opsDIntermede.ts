@@ -7,10 +7,10 @@ import type { Jeu } from './etat';
 import { estOpDePeriodeDeLEntreprise, gelerOpsCtx, type GameOp, type OpDIntermede, type OpsCtx } from '../engine/ops';
 import type { ActivityDef } from '../engine/activities';
 import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
-import { activitesNettes, coutDeLActivite, offreDe } from './verdictsDInterlude';
+import { activitesNettes, coutDeLActivite, modificateursDeLActivite, offreDe } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { nomDeSource, sourceDuLot } from '../engine/faits';
-import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { rangeesNommees } from '../data/effectTables';
 import { objetLePlusPrecieux, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import { actorStatus } from '../engine/social';
@@ -29,6 +29,7 @@ import {
 } from './entreprises';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { IdDeRegion } from '../lib/idDeLieu';
+import { leverLesMarques } from './marques';
 import { t } from '../i18n';
 
 /** Les ops d'intermède qui MODULENT la période (toutes, sauf celles jouées sur-le-champ : la planque pillée, les
@@ -190,17 +191,17 @@ export function modificateursDuMarche(s: Jeu, position?: PositionDuMarche): Modi
   return s.modificateursDuMarcheDIntermede.filter((effet) => effet.region === undefined || dansLaRegion(s.worldMap, effet.region, region));
 }
 
-export function motifDuRefusDuPrixDesAliments(s: Jeu, position?: PositionDuMarche): { raison: string; entree: EntreeDuJournal } | null {
+export function motifDuRefusDuPrixDesAliments(s: Jeu, position?: PositionDuMarche): { raison: RaisonDuRefus; entree: EntreeDuJournal } | null {
   const region = position ? position.region : regionOuSeTientLeGroupe(s);
   if (region !== undefined) return null;
   const hausseRegionale = s.modificateursDuMarcheDIntermede.find((m) => m.region !== undefined && (m.prixDesAlimentsPct ?? 0) > 0);
   return hausseRegionale ? {
-    raison: t('if.prixDesAlimentsRegionInconnue'),
+    raison: { motif: 'prixDesAlimentsRegionInconnue' },
     entree: entreeDeDonnee({ category: 'effectTableRows', id: hausseRegionale.source }, { nature: 'prixDesAlimentsSansRegion' }),
   } : null;
 }
 
-export function refusDuPrixDesAliments(s: Jeu, position?: PositionDuMarche): string | null {
+export function refusDuPrixDesAliments(s: Jeu, position?: PositionDuMarche): RaisonDuRefus | null {
   return motifDuRefusDuPrixDesAliments(s, position)?.raison ?? null;
 }
 
@@ -254,11 +255,11 @@ function verserSelonLEchelon(get: Get, set: Set, heroId: string, o: Extract<OpDI
 
 /** Dépense `n` Activités du groupe sur les budgets nets (`activitesNettes`), celles des héros `heroIds` d'abord, puis
  *  celles des autres participants dans leur ordre ; refusée, et dite, quand le groupe n'en a pas autant. CRB 047 l.85 */
-function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly string[]): string[] {
+function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly string[]): (string | EntreeDuJournal)[] {
   const perHero = get().interlude?.perHero ?? {};
   const ordre = [...heroIds.filter((id) => perHero[id]), ...Object.keys(perHero).filter((id) => !heroIds.includes(id))];
   const total = ordre.reduce((k, id) => k + activitesNettes(get(), id), 0);
-  if (total < n) return [t('if.activitesDuGroupeManquent', { n, total })];
+  if (total < n) return [entreeDeRefus({ motif: 'activitesDuGroupeManquantes', total, n })];
   let reste = n;
   for (const id of ordre) {
     const k = Math.min(reste, activitesNettes(get(), id));
@@ -270,7 +271,8 @@ function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly st
 
 /** Dépense ce que coûte au héros `heroId` l'Activité `cout` (`coutDeLActivite`), prise par la Source `sourceId` de son
  *  Entreprise s'il y a lieu, ou `cout` Activités, `patch` fusionné dans la même écriture : POINT UNIQUE d'écriture du
- *  budget de downtime et des Activités prises (`activitesPrises`). L'Activité que la période lui offre consomme l'offre (`offreDe`) au lieu du budget. Un budget
+ *  budget de downtime et des Activités prises (`activitesPrises`). L'Activité que la période lui offre consomme l'offre (`offreDe`) au lieu du budget ; elle
+ *  use les modificateurs `uneFois` qui la touchent, et lève les marques qu'elle lève (`leverLesMarques`). Un budget
  *  insuffisant est refusé en amont par le verdict du geste (`refusDActivite`) ; arrivé ici, il crie. LDB 23 l.5 ;
  *  ADE II 8 l.65 ; CRB 047 l.45, l.49, l.57 ; ADE3 09 l.119 */
 export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: number | Pick<ActivityDef, 'id' | 'endeavours' | 'consultationLibre'> = 1, patch: Partial<InterludeHeroState> = {}, sourceId?: IdDeSource): void {
@@ -280,11 +282,13 @@ export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: n
   const disponible = activitesNettes({ interlude: itl }, heroId);
   if (!itl || !st || disponible < n) throw new Error(`budget d'Activités insuffisant pour ${heroId} : ${disponible} < ${n}`);
   const offre = typeof cout === 'number' ? -1 : offreDe(get(), heroId, cout.id, sourceId);
-  const modificateurs = offre >= 0 ? (st.modificateurs ?? []).filter((_, i) => i !== offre) : st.modificateurs;
+  const uses = typeof cout === 'number' ? [] : modificateursDeLActivite(get(), heroId, cout.id).filter((m) => m.uneFois);
+  const modificateurs = st.modificateurs?.filter((m, i) => i !== offre && !uses.some((x) => x === m));
   set({ interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: {
     ...st, ...patch, left: st.left - n, ...(modificateurs ? { modificateurs } : {}),
     ...(typeof cout === 'number' ? {} : { activitesPrises: [...(st.activitesPrises ?? []), cout.id] }),
   } } } });
+  if (typeof cout !== 'number') leverLesMarques(get, set, heroId, cout.id);
 }
 
 /** L'op `o` n'agit-elle que pendant la prochaine aventure (`pourLaProchaineAventure` `pendant`) ? LDB 22 l.48 */

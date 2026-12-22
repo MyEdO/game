@@ -9,7 +9,6 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { barterQuote, sellGain, sellRefusal, type MerchantState } from './merchantFlow';
 import { partyMoneyTotal } from './bourseFlow';
 import { troquer } from './marchand.testkit';
-import { t } from '../i18n';
 import { itemFromTrappingById } from '../engine/items';
 import { toBrass } from '../engine/money';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -56,7 +55,7 @@ describe('marchand.troquer', () => {
     banc.setState({ party: [hero], merchant: merchant([{ id: 'hallebarde', qty: 5 }]) });
     troquer(banc.getState, { giveHeroId: hero.id, giveArticle: 'dague', getStockId: 'hallebarde', getCount: 1 });
     expect((banc.getState().party[0].items ?? []).some((i) => i.trappingId === 'hallebarde')).toBe(false);
-    expect(banc.getState().refus?.texte).toMatch(/il faut \d+ × Dague à céder \(1 disponible/);
+    expect(banc.getState().refus?.raison).toMatchObject({ motif: 'trocExige', objet: 'Dague', dispo: 1 });
   });
 
   it('le troc conclu vide son brouillon ; sans bien cédé, l’échange ne s’offre pas', () => {
@@ -64,7 +63,7 @@ describe('marchand.troquer', () => {
     hero.items = [itemFromTrappingById('hallebarde', idsDeTest)!];
     banc.setState({ party: [hero], merchant: merchant([{ id: 'dague', qty: 5 }]) });
     banc.getState().fenetreChoisir('marchand', 'troquer', true);
-    expect(banc.getState().refus?.texte).toBe(t('choix.refus.valeur'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'choixFerme' });
     troquer(banc.getState, { giveHeroId: hero.id, giveArticle: 'hallebarde', getStockId: 'dague', getCount: 1 });
     expect(banc.getState().merchant!.troc).toBeNull();
   });
@@ -89,8 +88,8 @@ describe('Baisse des prix à la vente (LDB 59 l.60)', () => {
  */
 describe('hors commerce — VENTE et TROC refusés, avec leur raison', () => {
   it('VENTE : `sellRefusal` refuse l’objet sans Disponibilité, accepte l’objet ordinaire', () => {
-    expect(sellRefusal(itemFromTrappingById('licence-de-guilde', idsDeTest)!, findTrappingById)).toContain('Licence de Guilde');
-    expect(sellRefusal(itemFromTrappingById('arme-improvisee', idsDeTest)!, findTrappingById)).toContain('Arme improvisée');
+    expect(sellRefusal(itemFromTrappingById('licence-de-guilde', idsDeTest)!, findTrappingById)).toEqual({ motif: 'outOfTrade', objet: 'Licence de Guilde' });
+    expect(sellRefusal(itemFromTrappingById('arme-improvisee', idsDeTest)!, findTrappingById)).toEqual({ motif: 'outOfTrade', objet: 'Arme improvisée' });
     expect(sellRefusal(itemFromTrappingById('hallebarde', idsDeTest)!, findTrappingById)).toBeNull(); // contre-épreuve
   });
 
@@ -121,7 +120,7 @@ describe('hors commerce — VENTE et TROC refusés, avec leur raison', () => {
     banc.setState({ party: [hero], merchant: merchant([]) });
     banc.getState().fenetreChoisir('marchand', 'ajouterALaVente', hero.items[0].uid);
     expect(banc.getState().merchant!.sellCart ?? []).toHaveLength(0);
-    expect(banc.getState().refus?.texte).toMatch(/Vente refusée.*Licence de Guilde/);
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'sellRefused', raison: { motif: 'outOfTrade', objet: 'Licence de Guilde' } });
   });
 
   it('VENTE : contre-épreuve — un objet ordinaire entre bien au panier', () => {
@@ -144,6 +143,6 @@ describe('hors commerce — VENTE et TROC refusés, avec leur raison', () => {
     banc.setState({ party: [hero], merchant: merchant([{ id: 'dague', qty: 5 }]) });
     banc.getState().fenetreChoisir('marchand', 'trocCeder', hero.items[0].uid);
     expect((banc.getState().party[0].items ?? []).some((i) => i.trappingId === 'dague')).toBe(false);
-    expect(banc.getState().refus?.texte).toMatch(/Troc impossible.*Licence de Guilde/);
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'barterRefused', raison: { motif: 'outOfTrade', objet: 'Licence de Guilde' } });
   });
 });

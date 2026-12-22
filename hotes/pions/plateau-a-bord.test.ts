@@ -19,7 +19,7 @@ import type { DessinsDeLHote } from '../kit/elements';
 import { ouvrirLeCombat, poserLePas } from './ecranDeCombat';
 import { avancerJusquALaMain, presserLaFenetre } from './ecranDeCombat.testkit';
 import { partieDuScenario } from './partie.testkit';
-import { dessinerLePlateau, placeDuPion } from './plateau';
+import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from './plateau';
 import { pasDe, terrainDeTest } from './plateau.testkit';
 
 /** Le pion d'un corps que le plateau dessine lui-même : son jeton, un halo sans figure. MyEdO/game#6522 */
@@ -116,7 +116,7 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
     }
   });
 
-  it('pose chaque ligne de grappin en vue à sa case du pont, son pion nommé', () => {
+  it('pose chaque ligne de grappin en vue à sa case du pont, son pion nommé, son grappin dessiné, sa corde tendue jusqu’à son lanceur en vue tant qu’il la tient (MyEdO/game#7418)', () => {
     const o = partieDuScenario('embuscade-fluviale', 3, 'auto');
     try {
       const etat = o.partie.etat();
@@ -129,7 +129,19 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
         expect(pion?.dataset.bulle, c.id).toBe(c.nom);
         const [x, y, z] = c.pos!;
         expect(Number(pion!.dataset.py), `${c.id} : à sa case du pont`).toBeCloseTo(plateau.centre(x, y, c.empreinte, z)[1], 3);
+        expect(c.forme?.corps?.id, `${c.id} : son dessin à la garde-robe`).toBe('grappin');
       }
+      const tendues = () => cordes.flatMap((c) => (conteneur.querySelector(`.pion[data-id="${c.id}"] > .corde`) ? [c.id] : []));
+      const enVue = new Set(plateauEnVue(etat).map((c) => c.id));
+      const tenues = etat.battle!.amarrages!.flatMap((a) => a.cordes.filter((l) => enVue.has(l.corde) && enVue.has(l.lanceur)));
+      expect(tenues.length, 'un lanceur en vue du groupe').toBeGreaterThan(0);
+      expect(tendues()).toEqual(tenues.map((l) => l.corde));
+      const { corde, lanceur } = tenues[0];
+      const bout = (id: string, champ: 'px' | 'py') => Number(conteneur.querySelector<HTMLElement>(`.pion[data-id="${id}"]`)!.dataset[champ]);
+      const trace = conteneur.querySelector(`.pion[data-id="${corde}"] > .corde path`)!.getAttribute('d')!;
+      expect(Number(trace.split(' ')[2]!.split(',')[0]) * ECHELLE_DES_FIGURINES, 'la corde finit au lanceur').toBeCloseTo(bout(lanceur, 'px') - bout(corde, 'px'), 3);
+      poserLePas(conteneur, pasDe({ ...etat, battle: { ...etat.battle!, amarrages: etat.battle!.amarrages!.map((a) => ({ ...a, reunies: true })) } }));
+      expect(tendues(), 'les coques réunies, plus personne ne tient sa ligne').toEqual([]);
     } finally {
       o.partie.fermer();
     }

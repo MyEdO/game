@@ -6,6 +6,7 @@
  * dit aussi ce qu'un hôte en lit : les porteurs qui chargent un achat, le devis d'une offre, ce qui ferme la vente et le
  * bradage d'un lot (`marcheEnVue`).
  */
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison } from './designations';
@@ -16,7 +17,6 @@ import {
   devisDAchatDeCargaison,
   devisDeVenteALaHalle,
   jeterALaHalle,
-  raisonDuRefusDAchatDeCargaison,
   refusDeBradageALaHalle,
   refusDeVenteALaHalle,
   vendreALaHalle,
@@ -28,11 +28,10 @@ import type { Money } from '../engine/money';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { t } from '../i18n';
 
 /** Le devis d'achat d'une offre, avant Marchandage : l'Enc retenu et sa borne, l'estimation en CO, l'entrée en surcharge
  *  (MDG 12 l.70-75), le refus. */
-export interface DevisDeCargaison { enc: number; max: number; estimationGold: number; surcharge: boolean; refus: string | null }
+export interface DevisDeCargaison { enc: number; max: number; estimationGold: number; surcharge: boolean; refus: RaisonDuRefus | null }
 
 /** L'achat en composition au marché ouvert : l'offre, le porteur qui la charge, l'Enc acheté. */
 export interface BrouillonDAchat { offre: IdDOffreDeCargaison; porteur: IdDePorteurDeCargaison; enc: number }
@@ -49,9 +48,9 @@ export interface FormuleDeMarche {
   devis: (s: Jeu, porteurId: IdDePorteurDeCargaison, cargoId: IdDOffreDeCargaison, enc: number | undefined, cat: Catalogue) => DevisDeCargaison;
   /** Pourquoi le porteur `porteurId` ne charge pas d'achat ici, et pourquoi ses lots ne s'y vendent ni ne s'y bradent
    *  (`null` : il charge et vend). */
-  refusDuPorteur: (s: Jeu, porteurId: string) => string | null;
-  refusDeVente: (s: Jeu, cargoId: string, cat: Catalogue) => string | null;
-  refusDeBradage: (s: Jeu, cargoId: string, cat: Catalogue) => string | null;
+  refusDuPorteur: (s: Jeu, porteurId: string) => RaisonDuRefus | null;
+  refusDeVente: (s: Jeu, cargoId: string, cat: Catalogue) => RaisonDuRefus | null;
+  refusDeBradage: (s: Jeu, cargoId: string, cat: Catalogue) => RaisonDuRefus | null;
   /** L'achat en composition ; `undefined` : aucun. */
   brouillon: (s: Pick<Jeu, 'port' | 'landMarket'>) => BrouillonDAchat | undefined;
   /** Pose (ou retire, `undefined`) l'achat en composition. */
@@ -72,7 +71,7 @@ const PORT: FormuleDeMarche = {
   offres: (s) => s.port?.offers ?? [],
   porteurs: (s, cat) => bulkCarriers(s, cat).filter((c) => c.id === s.vessel?.uid),
   devis: (s, porteurId, cargoId, enc) => devisDAchatEnPort(s, porteurId, cargoId, enc),
-  refusDuPorteur: (s, porteurId) => (porteurId === s.vessel?.uid ? null : t('port.horsDuNavire')),
+  refusDuPorteur: (s, porteurId) => (porteurId === s.vessel?.uid ? null : { motif: 'horsDuNavire' }),
   devisDeVente: devisDeVenteAuPort,
   refusDeVente: refusDeVenteAuPort,
   refusDeBradage: refusDeBradageEnPort,
@@ -85,7 +84,7 @@ const HALLE: FormuleDeMarche = {
   porteurs: bulkCarriers,
   devis: (s, porteurId, cargoId, enc, cat) => {
     const d = devisDAchatDeCargaison(s, porteurId, cargoId, enc, cat);
-    return { enc: d.enc, max: d.offre?.enc ?? 0, estimationGold: d.estimationGold, surcharge: false, refus: d.refus && raisonDuRefusDAchatDeCargaison(d.refus) };
+    return { enc: d.enc, max: d.offre?.enc ?? 0, estimationGold: d.estimationGold, surcharge: false, refus: d.refus };
   },
   refusDuPorteur: () => null,
   devisDeVente: devisDeVenteALaHalle,

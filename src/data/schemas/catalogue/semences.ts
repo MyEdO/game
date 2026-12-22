@@ -15,13 +15,18 @@ export const actionSemee = (cat: Catalogue) => collectionDuCatalogue('actions', 
 export const factionSemee = (cat: Catalogue) => collectionDuCatalogue('factions', cat)[0]?.id;
 /** La sorte d'établissement d'une Condition `etablissements` neuve. */
 export const sorteSemee = (cat: Catalogue) => collectionDuCatalogue('lieuxServices', cat)[0]?.id;
+/** La marque d'une op `marquer` ou `demarquer` neuve, et la sorte qui la déclare. */
+export const marqueSemee = (cat: Catalogue) =>
+  collectionDuCatalogue('lieuxServices', cat).flatMap((s) => (s.marques ?? []).map((m) => ({ sorte: s.id, marque: m.id })))[0];
+/** La sorte d'une op `adherer` ou `quotaAcquitte` neuve : la première qui fixe un quota. */
+export const sorteAQuotaSemee = (cat: Catalogue) => collectionDuCatalogue('lieuxServices', cat).find((s) => s.quotaParNiveau)?.id;
 /** La croissance d'une Condition `croissance` neuve. */
 export const croissanceSemee = (cat: Catalogue) => collectionDuCatalogue('croissances', cat)[0]?.id;
 /** La règle optionnelle d'une Condition `regle` neuve. */
 export const regleSemee = (cat: Catalogue) => collectionDuCatalogue('reglesOptionnelles', cat)[0];
 /** La marchandise d'une op `apporterDuFret` neuve. */
 export const marchandiseSemee = (cat: Catalogue) => collectionDuCatalogue('cargoes', cat)[0]?.id;
-/** La rangée d'une op `suiteDEvenement` neuve. */
+/** La rangée d'une op `suiteDEvenement` ou `suiteLevee` neuve. */
 export const rangeeSemee = (cat: Catalogue) => rangeesNommees(cat)[0]?.rangee.id;
 /** La Classe de carrière d'une Condition `classeDeCarriere` neuve. */
 export const classeSemee = (cat: Catalogue) => collectionDuCatalogue('classes', cat)[0]?.id;

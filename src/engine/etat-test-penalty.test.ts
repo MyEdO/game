@@ -261,6 +261,11 @@ describe('pools distincts, sommés entre eux (LDB 14 l.95)', () => {
     const c = mk(); c.activeEffects = [effet('o', 'objet', -10), effet('s', 'sort', -10)] as never;
     expect(combatTestPenalty(c, {}, cat)).toBe(-20);
   });
+  it('testMod borné à des Groupes : seulement face à l’un d’eux (DSLF 060 l.49)', () => {
+    const c = mk(); c.activeEffects = [{ ...effet('g', 'objet', 10), testModGroupes: ['groupe-de-fixture'] }] as never;
+    const face = (groupes?: string[]) => testStatePenalty(c, 'charme', { groupes }, cat);
+    expect([face(['groupe-de-fixture', 'autre']), face(['autre']), face()]).toEqual([10, 0, 0]);
+  });
   it('aura : son propre pool (« une seule fois », LDB 85 l.262), sommé avec le pool des États (LDB 16 l.13)', () => {
     const c = mk(); ajouter(c, COND.sonne);
     c.auraMods = [{ op: { op: 'testMod', amount: -20 } }, { op: { op: 'testMod', amount: -20 } }] as never;

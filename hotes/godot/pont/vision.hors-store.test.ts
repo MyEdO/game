@@ -155,7 +155,7 @@ describe('melee-dans-le-noir — les gobelins au contact, hors de la vue du grou
     expect(vue().zones['combat.tour'].map((l) => l.texte), 'le round seul').toEqual([t('ecran.round', { round: combat.round })]);
     expect(vue().zones['combat.ordre'].filter((p) => p.ton === 'alerte'), 'l’ordre ne met personne en avant').toEqual([]);
     expect((corpsDe(vue(), 'defense/qui') as Ligne).texte, 'la Défense ne nomme pas l’attaquant (`ecran.defense.qui`)').toMatch(new RegExp(`^${INCONNU} `));
-    expect(combat.barre.raison, 'la barre ne nomme pas l’actif (`barre.nonPilote`)').toBe(t('barre.nonPilote', { name: INCONNU }));
+    expect(combat.barre.raison, 'la barre ne nomme pas l’actif (`barre.nonPilote`)').toEqual({ motif: 'nonPilote', qui: INCONNU });
   });
 });
 

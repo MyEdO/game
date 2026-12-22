@@ -13,7 +13,6 @@ import { OPTIONAL_RULES, type OptionalRule } from '../engine/policy';
 import { initialNet, reglesMaisonMutables, type Jeu, type JeuDuNoyau } from '../noyau/index';
 import { ouvrirLeBanc, partieDuBanc } from '../noyau/banc.testkit';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { t } from '../i18n';
 import { stockageEnMemoire, stockageQuiLeve } from '../lib/stockage.testkit';
 
 const CLE = 'wfrp4.house-rules';
@@ -172,7 +171,7 @@ describe('le réglage d’une règle maison sous le verrou de la partie ouverte'
   });
 
   it('chez un invité : le verrou rend sa raison ; le réglage et la remise au défaut sont REFUSÉS, son stockage intact', () => {
-    expect(reglesMaisonMutables(CHEZ_L_INVITE)).toEqual({ mutable: false, reason: t('houseRules.lockedForGuest') });
+    expect(reglesMaisonMutables(CHEZ_L_INVITE)).toEqual({ mutable: false, reason: { motif: 'reglesALHote' } });
     const s = stockageEnMemoire();
     const reglees = reglerUneRegleMaison(s, {}, null, FLAG.id, !FLAG.default)!;
     const partie = partieAuVerrou(CHEZ_L_INVITE);
@@ -182,11 +181,11 @@ describe('le réglage d’une règle maison sous le verrou de la partie ouverte'
   });
 
   it('hors d’un invité, les verdicts du verrou sont ceux du combat : partie locale, hôte d’une session, combat en cours', () => {
-    expect(reglesMaisonMutables(HORS_COMBAT)).toEqual({ mutable: true, reason: '' });
-    expect(reglesMaisonMutables(CHEZ_L_HOTE)).toEqual({ mutable: true, reason: '' });
-    expect(reglesMaisonMutables(COMBAT_FINI)).toEqual({ mutable: true, reason: '' });
-    expect(reglesMaisonMutables(EN_COMBAT)).toEqual({ mutable: false, reason: t('houseRules.lockedInBattle') });
-    expect(reglesMaisonMutables({ ...CHEZ_L_HOTE, battle: EN_COMBAT.battle })).toEqual({ mutable: false, reason: t('houseRules.lockedInBattle') });
+    expect(reglesMaisonMutables(HORS_COMBAT)).toEqual({ mutable: true });
+    expect(reglesMaisonMutables(CHEZ_L_HOTE)).toEqual({ mutable: true });
+    expect(reglesMaisonMutables(COMBAT_FINI)).toEqual({ mutable: true });
+    expect(reglesMaisonMutables(EN_COMBAT)).toEqual({ mutable: false, reason: { motif: 'reglesVerrouilleesEnCombat' } });
+    expect(reglesMaisonMutables({ ...CHEZ_L_HOTE, battle: EN_COMBAT.battle })).toEqual({ mutable: false, reason: { motif: 'reglesVerrouilleesEnCombat' } });
   });
 
   it('sans stockage, ou un stockage qui lève : la règle reste celle de l’hôte pour la session', () => {

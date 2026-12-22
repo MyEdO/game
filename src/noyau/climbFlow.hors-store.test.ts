@@ -9,9 +9,6 @@ import { placeCombatant } from './monde/spawn';
 import { memeCase } from './monde/seating';
 import { testScene } from '../scenes/test-fixture';
 import { draineCascade } from './cascade.testkit';
-import { t } from '../i18n';
-import { planFranchissement } from './fallMove';
-import { REFUS_FRANCHISSEMENT } from './gesteDArete';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -47,7 +44,7 @@ describe('franchirLArete, escalade — aucun grimpeur (#1906)', () => {
     for (const climb of [{ kind: 'surface', requiresGrimpeur: true }, { kind: 'ladder' }] as WallClimb[]) {
       banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: foot, scene: cliffScene(climb), journal: [] });
       expect(() => banc.getState().franchirLArete(top, 'escalade')).not.toThrow();
-      expect(banc.getState().refus?.texte).toBe(t('geste.refus.personne'));
+      expect(banc.getState().refus?.raison).toEqual({ motif: 'personneNePeutAgir' });
       expect(banc.getState().partyPos).toEqual(foot);
     }
   });
@@ -105,9 +102,7 @@ describe('franchirLArete, escalade — exploration', () => {
     banc.setState({ scene: s, partyPos: foot, journal: [] });
     banc.getState().franchirLArete(top, 'escalade');
     expect(banc.getState().partyPos).toEqual(foot);
-    const plan = planFranchissement(s, foot, top);
-    if (plan.kind !== 'none') throw new Error('le sens ascendant doit être un plan `none`');
-    expect(banc.getState().refus?.texte).toBe(t(REFUS_FRANCHISSEMENT[plan.raison]));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'sansReceptionDuSaut' });
   });
 });
 

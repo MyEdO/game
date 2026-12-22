@@ -124,7 +124,7 @@ describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
     banc.setState({ pendingCast: { ...pc, result: okCast(4) as never } });
     banc.getState().jetRegler('incantation', 'carte', 'zone');
     banc.getState().cliquerLaCase({ x: 12, y: 12 }); // 10 cases > 4 → refus
-    expect(banc.getState().refus?.texte).toMatch(/hors de portée/);
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'zoneHorsDePortee', sort: { id: 'boule-de-zone' }, portee: 4 });
     expect(banc.getState().pendingCast?.zone?.placing).toBe(true); // toujours en pose
     banc.getState().cliquerLaCase({ x: 4, y: 4 }); // dans la portée, PERSONNE dans le rayon
     expect(banc.getState().pendingCast).toBeNull();
@@ -158,6 +158,6 @@ describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
     expect(mode.affordance!(banc.getState, w, e3), 'invalide = le survol n’affiche rien').toMatchObject({ kind: 'invalid' });
     expect(jouerLeClicDeCase(banc.getState, e3.pos!, true), 'le clic de la cible se joue').toBe(true);
     expect(banc.getState().pendingCast, 'une zone ne s’ouvre PAS sur une cible hors d’atteinte').toBeNull();
-    expect(banc.getState().refus?.texte, 'le refus se dit au point du geste').toBeTruthy();
+    expect(banc.getState().refus?.raison, 'le refus se dit au point du geste').toBeTruthy();
   });
 });

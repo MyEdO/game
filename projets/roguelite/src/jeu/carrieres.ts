@@ -19,7 +19,7 @@ import {
   type Money,
   type OffreDeCompetence,
   type Progression,
-  type SelectionDuJeu,
+  type SelectionDuJeu, humanizeRefus,
 } from '../noyau';
 
 import { estUtile, TALENTS_HORS_DU_COMBAT, voieDe } from './valeurs';
@@ -117,7 +117,7 @@ export function acheter(e: PartieDuRoguelite, id: string, a: Achat): string | nu
   const lu: { offre?: ReturnType<typeof offreDAchat> } = {};
   auNoyau(e, h, [(s) => (lu.offre = offreDAchat(s, h.c.id, achat))]);
   if (!lu.offre) return 'Sa carrière ne l’offre pas.';
-  if (lu.offre.refus) return lu.offre.refus;
+  if (lu.offre.refus) return humanizeRefus(lu.offre.refus, e.etat.catalogue);
   if (a.genre === 'talent') prendreSesArmes(e, heros(e, id)!);
   return null;
 }
@@ -177,7 +177,7 @@ export function competencesMontrees(e: PartieDuRoguelite, h: Heros): (ReturnType
 /** Le canal d'achat du héros `heroId` que suit l'exécuteur du plan du noyau (`suivreLePlan`) : l'état de la partie, et
  *  l'achat du roguelite, qui garde ses refus propres : l'objet aux échoppes du hameau (`acheterUnObjet`), le reste à la
  *  salle d'armes (`acheter`). */
-export const canalDAchat = (e: PartieDuRoguelite, heroId: string): CanalDAchat => ({
+export const canalDAchat = (e: PartieDuRoguelite, heroId: string): CanalDAchat<string> => ({
   etat: () => e.etat,
   acheter: (a) => (a.genre === 'objet' ? acheterUnObjet(e, heroId, a.ref.id) : acheter(e, heroId, a)),
 });

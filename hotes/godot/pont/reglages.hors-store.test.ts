@@ -228,7 +228,7 @@ describe('les réglages par le pont', () => {
     const { pont, appel } = table();
     ouvert = pont;
     drainer(appel, appel('demarrer', { scenario: 'dome', graine: 7 }));
-    const verrou = t('houseRules.lockedInBattle');
+    const verrou = t('refus.reglesVerrouilleesEnCombat.avantage');
     expect(curseur(regle(zones(appel), PLAFOND.id)).refus).toBe(verrou);
     const malus = entiteDe(zones(appel), 'combat-plafond-malus-difficulte').elements.find((e) => e.id === 'valeur') as Ligne;
     expect(malus.ton, 'la valeur lue d’un contrôle refusé, fermée avec lui').toBe('ferme');

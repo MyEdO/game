@@ -12,7 +12,6 @@ import { memeCleDObjectif, objectifsDeLaPartie, type Jeu, type Objective, type P
 import { ambitionsDuPorteur } from './partyFlow';
 import { compagnieTenante, designeLaCompagnie, membresDeLaCompagnieDuGroupe } from './compagnies';
 import { refusDuBackground, refuseSi } from './verrousDeFiche';
-import { refusDit } from './codex/refus';
 import { dayIndex } from '../engine/clock';
 import { evalCondition } from '../engine/flowCore';
 import { MODELES_DE_PROGRESSION, modeleDe, pxDuBareme, type AxeDuGroupe, type RecompenseDeSeance } from '../engine/modeleDeProgression';
@@ -25,7 +24,6 @@ import type { CorpsDesChoix } from './choixDesFenetres';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { garanti } from '../lib/garanti';
 import { refuserGesteDuSiege } from './refusVisible';
-import { t } from '../i18n';
 import type { SourceRef } from '../data/schemas/grammaire/valeurs';
 import type { DocumentDeNaufrage } from './shipwreck';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
@@ -121,7 +119,7 @@ function recompensesDeLAmbition(h: Pick<Combatant, 'progression'>, groupe: AxeDu
 export function creerActionsDeCampagne(get: Get, set: Set) {
   return {
     epinglerLIndice: (indiceId, epingle) => {
-      if (!get().clues[indiceId]) { refuserGesteDuSiege(get, set, t('carnet.refus.indiceInconnu', { id: indiceId })); return; }
+      if (!get().clues[indiceId]) { refuserGesteDuSiege(get, set, { motif: 'indiceInconnu', id: indiceId }); return; }
       set((s) => ({ clues: poserLEpingle(s.clues, indiceId, epingle) }));
     },
     /** NOUVEAUTÉ VUE, MARQUÉE PAR SON SIÈGE : le siège vient de `decidingSeat` (le siège agissant quand
@@ -140,7 +138,7 @@ export function creerActionsDeCampagne(get: Get, set: Set) {
     },
     fixerLAmbition: (ambitionId, heroId) => {
       const avant = get();
-      if (refuseSi(get, set, () => refusDit(refusDuBackground(avant) ?? refusDeChoisirLAmbition(avant, ambitionId, heroId), catalogueDu(avant)))) return;
+      if (refuseSi(get, set, () => refusDuBackground(avant) ?? refusDeChoisirLAmbition(avant, ambitionId, heroId))) return;
       const { porteur, tenues } = garanti(emplacementDe(avant, ambitionId, heroId), ambitionId, 'emplacement de l’Ambition choisie');
       const quittees = tenues.flatMap(({ enPile }) => enPile.map((e) => ({ id: e.id, porteur })));
       set((s) => ({ objectives: s.objectives.filter((o) => !quittees.some((q) => memeCleDObjectif(o, q))) }));
@@ -250,7 +248,7 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
     id,
     ...(heros ? { heros: { id: heros.id, nom: nomDe(heros) } satisfies Designe } : {}),
     tenue: tenues[0]?.ambition.id ?? null,
-    refus: entamee ? refusDit({ motif: 'ambitionEntamee' }, cat) : null,
+    refus: entamee ? { motif: 'ambitionEntamee' } satisfies RaisonDuRefus : null,
     recompenses: recompensesDeLAmbition(heros ?? duGroupe, heros ? undefined : id as AxeDuGroupe),
     offertes: offertes.map((a) => ({
       ambition: { id: a.id, nom: a.titre } satisfies Designe,

@@ -28,7 +28,7 @@ import type { IdDeCompagnie } from './designations';
 import { avecLaPosition, compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
-import { formatMoney, fromBrass, toBrass } from '../engine/money';
+import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
@@ -49,7 +49,6 @@ import type { GameOp } from '../engine/ops';
 import type { Tenant } from '../data/schemas/grammaire/faction';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import type { ItemInstance } from '../engine/types';
-import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 
 const ARCHETYPE = 'marchand-de-test';
@@ -171,7 +170,7 @@ describe('la vente à l’étal tenu en contrepartie (MyEdO/game#7016)', () => {
     g().ouvrirLaBoutique(ECHOPPE, B);
     g().fenetreChoisir('marchand', 'ajouterALaVente', 'butin');
     expect(devisDeVente(g().merchant!, g(), objetDuNarratif(g().campaignNarratif, CATALOGUE), CATALOGUE).refus)
-      .toBe(t('mf.contrepartieInsolvable', { compagnie: 'Maisonnée', montant: formatMoney(fromBrass(240)) }));
+      .toEqual({ motif: 'contrepartieInsolvable', compagnie: 'Maisonnée', montant: fromBrass(240) });
     g().fenetreFermer('marchand');
     const avant = releve('b1', 'c1');
     vendre(B, 'butin');

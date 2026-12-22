@@ -7,7 +7,16 @@
  * virtuelle du noyau (`horlogeVirtuelle`), jusqu'à ce qu'il n'en reste aucun. Un geste en erreur (validation, permission,
  * règle) n'est pas écrit. Plusieurs parties s'ouvrent dans un contexte JS, une seule branchée (`proprietaireDuJeu.ts`).
  */
-import { horlogeVirtuelle, type BuiltinCampaign, type Jeu, type LigneDuJournal, type Livre, type Partie, type ResultatDeLAppel } from '../../src/noyau/index';
+import {
+  horlogeVirtuelle,
+  type BuiltinCampaign,
+  type Jeu,
+  type LigneDuJournal,
+  type Livre,
+  type Partie,
+  type ResultatDeLAppel,
+  humanizeRefus,
+} from '../../src/noyau/index';
 import {
   ErreurDeGeste,
   nouvellesEntrees,
@@ -187,7 +196,7 @@ const empreinteDesFaits = (etat: Jeu): string => fnv1a({ ...etat, catalogue: nul
 /** Ce que le jeu a dit d'un geste sans effet : le refus neuf, sinon les lignes du journal de la partie, sinon les événements
  *  informatifs émis (`move_blocked`). */
 function ceQueDitLeJeu(refusAvant: Jeu['refus'], apres: Jeu, resultat: ResultatDeLAppel): string {
-  if (apres.refus && apres.refus !== refusAvant) return ` : ${apres.refus.texte}`;
+  if (apres.refus && apres.refus !== refusAvant) return ` : ${humanizeRefus(apres.refus.raison)}`;
   const dites = resultat.journal.flatMap((l) => { const texte = l.de === 'journal' ? redigerLEntree(l.entree) : null; return texte === null ? [] : [texte]; });
   if (dites.length) return ` : ${dites.join(' ')}`;
   const emis = resultat.evenements.flatMap((e) => (e.type === 'emis' ? [e.evt] : []));

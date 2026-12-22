@@ -14,7 +14,7 @@ import {
   paquetDuJeu,
   toBrass,
   totalDesBourses,
-  type SaveGame,
+  type SaveGame, type RaisonDuRefus,
 } from '../../../src/noyau';
 import { dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { t } from '../../../src/i18n';
@@ -121,9 +121,9 @@ function aLaTour({ butin, bande = true }: { butin: boolean; bande?: boolean }) {
 }
 
 /** Le preneur `compagnie` prend la chasse au tableau, par le verbe ; le refus qu'il reçoit, `null` quand il la prend. */
-function prendreLaChasse(x: typeof o, compagnie: string): string | null {
+function prendreLaChasse(x: typeof o, compagnie: string): RaisonDuRefus | null {
   x.partie.envoyer({ type: 'prendreLOffre', args: [TABLEAU, CHASSE, compagnie] } as never);
-  return x.partie.etat().refus?.texte ?? null;
+  return x.partie.etat().refus?.raison ?? null;
 }
 
 /** L'offre de la chasse au paquet. */
@@ -141,7 +141,7 @@ describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () 
   it('fermée sans grief : son refus', () => {
     const { x, preneur } = aLaTour({ butin: false });
     try {
-      expect(prendreLaChasse(x, preneur)).toBe(OFFRE.refus!.texte);
+      expect(prendreLaChasse(x, preneur)).toEqual({ motif: 'accesReserve', texte: OFFRE.refus!.texte });
       expect(contrats(x.partie.etat())).toEqual([]);
     } finally {
       x.partie.fermer();
@@ -165,8 +165,7 @@ describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () 
   it('sans compagnie de la Bande à la tour : refusée, rien de posé', () => {
     const { x, preneur } = aLaTour({ butin: true, bande: false });
     try {
-      const faction = entreeDe('factions', 'bande-du-sterk', x.partie.etat().catalogue)!.label;
-      expect(prendreLaChasse(x, preneur)).toBe(t('refus.poseurAbsent', { faction }));
+      expect(prendreLaChasse(x, preneur)).toEqual({ motif: 'poseurAbsent', faction: { id: 'bande-du-sterk' } });
       expect(contrats(x.partie.etat())).toEqual([]);
     } finally {
       x.partie.fermer();
@@ -177,7 +176,7 @@ describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () 
     const { x, preneur } = aLaTour({ butin: true });
     const y = rechargerAvec(x, (data) => avecLaCompagnieSauvee(data, preneur, (c) => greverLePremierObjet(c, data.gameTime)));
     try {
-      expect(prendreLaChasse(y, preneur)).toBe(OFFRE.refus!.texte);
+      expect(prendreLaChasse(y, preneur)).toEqual({ motif: 'accesReserve', texte: OFFRE.refus!.texte });
     } finally {
       y.partie.fermer();
     }
@@ -237,9 +236,9 @@ function auStockade({ butin, garnison = true, ia = false }: { butin: boolean; ga
 }
 
 /** La compagnie `compagnie` prend la garde au Stockade, par le verbe ; le refus qu'elle reçoit, `null` quand elle la prend. */
-function prendreLaGarde(x: typeof o, compagnie: string): string | null {
+function prendreLaGarde(x: typeof o, compagnie: string): RaisonDuRefus | null {
   x.partie.envoyer({ type: 'prendreLOffre', args: [STOCKADE, GARDE, compagnie] } as never);
-  return x.partie.etat().refus?.texte ?? null;
+  return x.partie.etat().refus?.raison ?? null;
 }
 
 /** L'offre de la garde au paquet. */
@@ -252,7 +251,7 @@ describe('la garde du Stockade, offerte par la Dodvakt', () => {
   it('fermée sans pillage connu : son refus', () => {
     const { x, preneur } = auStockade({ butin: false });
     try {
-      expect(prendreLaGarde(x, preneur)).toBe(OFFRE_DE_GARDE.refus!.texte);
+      expect(prendreLaGarde(x, preneur)).toEqual({ motif: 'accesReserve', texte: OFFRE_DE_GARDE.refus!.texte });
       expect(contrats(x.partie.etat())).toEqual([]);
     } finally {
       x.partie.fermer();
@@ -276,8 +275,7 @@ describe('la garde du Stockade, offerte par la Dodvakt', () => {
   it('sans la garnison au Stockade : refusée, rien de posé', () => {
     const { x, preneur } = auStockade({ butin: true, garnison: false });
     try {
-      const faction = entreeDe('factions', 'dodvakt', x.partie.etat().catalogue)!.label;
-      expect(prendreLaGarde(x, preneur)).toBe(t('refus.poseurAbsent', { faction }));
+      expect(prendreLaGarde(x, preneur)).toEqual({ motif: 'poseurAbsent', faction: { id: 'dodvakt' } });
       expect(contrats(x.partie.etat())).toEqual([]);
     } finally {
       x.partie.fermer();

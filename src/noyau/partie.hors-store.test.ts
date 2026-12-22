@@ -22,7 +22,6 @@ import { testScene } from '../scenes/test-fixture';
 import { CLASSE_DES_ACTIONS_DU_NOYAU } from './classesDesActions';
 import { portesDuMobile } from './marcheDuGroupe';
 import { emptyScene } from './monde/scene';
-import { t } from '../i18n';
 import { ligneDeTexte } from '../engine/journal';
 import { bus, EVT } from './bus';
 import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
@@ -118,11 +117,11 @@ describe('creerPartie — une attaque jouée par la seule surface du noyau', () 
       const loin = { x: H.pos!.x - 6, y: H.pos!.y };
       const horsPossession = partie.envoyer({ type: 'cliquerLaCase', args: [loin, undefined, { confirm: true }], siege: 2 });
       expect(horsPossession.issue, 'un siège qui ne possède pas l’acteur a passé la possession').toBe('refusee');
-      expect(horsPossession.refus).toBe(t('refus.jetFerme.horsSiege'));
+      expect(horsPossession.refus).toEqual({ motif: 'jetFerme', fermeture: 'horsSiege' });
       expect(horsPossession.journal).toEqual([]);
       const sansArmement = partie.envoyer({ type: 'cliquerLaCase', args: [loin, undefined, { confirm: true }], siege: 1 });
       expect(sansArmement.issue).toBe('appliquee');
-      expect(sansArmement.refus).toBe(t('cs.refusCourseNonArmee'));
+      expect(sansArmement.refus).toEqual({ motif: 'courseNonArmee' });
       expect(sansArmement.journal).toEqual([]);
       expect(partie.etat().refus).toBeNull();
       expect(partie.etat().localIntent, 'le clic du siège a dissous l’intention du propriétaire').toEqual({ actionId: 'course' });
@@ -186,7 +185,7 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
         const avant = horsJournal(partie);
         const appel = partie.envoyer(sansArgument(verbe));
         expect(appel.issue, verbe).toBe('appliquee');
-        expect(ditParLAppel(partie, appel), verbe).toEqual({ journal: [], refus: t('refus.hoteSeul') });
+        expect(ditParLAppel(partie, appel), verbe).toEqual({ journal: [], refus: { motif: 'hoteSeul' } });
         expect(horsJournal(partie), `${verbe} s’est joué dans la copie de l’invité`).toBe(avant);
       }
       expect(envoi, 'un verbe `hôte` est parti à l’hôte').not.toHaveBeenCalled();
@@ -205,7 +204,7 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
         const refusPrecedent = partie.etat().refus;
         partie.envoyer(sansArgument(verbe));
         expect(partie.etat().refus, `${verbe} n’a pas posé de refus neuf`).not.toBe(refusPrecedent);
-        expect(partie.etat().refus?.texte, verbe).toBe(t('refus.hoteSeul'));
+        expect(partie.etat().refus?.raison, verbe).toEqual({ motif: 'hoteSeul' });
       }
     } finally {
       partie.fermer();
@@ -220,7 +219,7 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
       const avant = horsJournal(attable);
       const appel = attable.envoyer({ type: 'renvoyerLeHeros', args: [BRUNA.id], siege: 1 });
       expect(appel.issue).toBe('appliquee');
-      expect(ditParLAppel(attable, appel)).toEqual({ journal: [], refus: t('refus.siegeHoteSeul') });
+      expect(ditParLAppel(attable, appel)).toEqual({ journal: [], refus: { motif: 'siegeHoteSeul' } });
       expect(horsJournal(attable), 'l’intention du siège s’est jouée dans la copie de l’invité').toBe(avant);
       expect(envoi, 'l’intention du siège est partie à l’hôte').not.toHaveBeenCalled();
     } finally {
@@ -236,7 +235,7 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
       const avant = horsJournal(partie);
       const appel = partie.envoyer({ type: 'jetLancer', args: ['attaque'], siege: 1 });
       expect(appel.evenements, 'le refus a émis').toEqual([]);
-      expect(partie.etat().refus?.texte).toBe(t('refus.siegeHoteSeul'));
+      expect(partie.etat().refus?.raison).toEqual({ motif: 'siegeHoteSeul' });
       expect(JSON.stringify({ ...partie.etat(), refus: undefined, journal: undefined, lignesAuJournal: undefined, faitsDuTour: undefined }), 'l’intention du siège s’est jouée').toBe(JSON.stringify({ ...JSON.parse(avant), refus: undefined }));
       expect(envoi).not.toHaveBeenCalled();
     } finally {

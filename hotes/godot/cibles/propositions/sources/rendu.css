@@ -135,10 +135,6 @@
 #salle .poste .et{width:148px}
 #campagnes .fond{height:100%;box-sizing:border-box;padding:22px 12px 0}
 
-/* 2. Gestion, la coop : la tablée tendue entre le panneau de gauche (rejoindre, l'invitation) et celui de droite
-   (héberger, l'attribution), jusqu'à 24 du bas */
-#tablee{position:absolute}
-
 /* 8. Outil d'édition : l'illustration du document ouvert au rect du plan, sous le plan de travail du kit ; l'esquisse de
    la scène le remplit ; la carte se dessine dans la surface de l'éditeur, à 9 du rect sous le bois du cadre, son plan
    centré à l'échelle de son cadre à 28 de ses bords (`placerLePlan`, `hotes/pions/carteDEdition.ts`) ; les ronds du zoom
