@@ -48794,6 +48794,23 @@
  "worldMap": {
   "id": "carte-edo-ch1",
   "label": "La route d’Altdorf",
+  "regions": [
+   {
+    "id": "reikland",
+    "label": "Reikland",
+    "milieux": [
+     "foret-temperee",
+     "prairie-temperee"
+    ],
+    "provenanceDesMilieux": {
+     "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 14,
+      "note": "ADE I 01 l.301"
+     }
+    }
+   }
+  ],
   "places": [
    {
     "id": "la-diligence",
@@ -48811,6 +48828,9 @@
      "book": "ennemi-dans-l-ombre",
      "page": 13,
      "note": "EDO 01 l.81 · l.27"
+    },
+    "region": {
+     "id": "reikland"
     }
    },
    {
@@ -48828,6 +48848,9 @@
      "book": "ennemi-dans-l-ombre",
      "page": 20,
      "note": "EDO 01 l.340 · EDO 02 l.13 · l.27"
+    },
+    "region": {
+     "id": "reikland"
     }
    },
    {
@@ -48850,6 +48873,9 @@
     "when": {
      "kind": "flag",
      "expr": "edo-ch1-depart"
+    },
+    "region": {
+     "id": "reikland"
     }
    },
    {
@@ -48872,6 +48898,9 @@
     "when": {
      "kind": "flag",
      "expr": "edo-ch1-depart"
+    },
+    "region": {
+     "id": "reikland"
     }
    }
   ],
@@ -48958,6 +48987,9 @@
       "page": 17,
       "note": "EDO 01 l.255"
      }
+    },
+    "region": {
+     "id": "reikland"
     }
    },
    {
@@ -49007,6 +49039,9 @@
       "page": 26,
       "note": "EDO 02 l.89"
      }
+    },
+    "region": {
+     "id": "reikland"
     }
    },
    {
@@ -49044,7 +49079,10 @@
       "maison": "180 − (75 − 10) km (EDO 01 l.340)"
      }
     },
-    "inns": true
+    "inns": true,
+    "region": {
+     "id": "reikland"
+    }
    }
   ]
  }
