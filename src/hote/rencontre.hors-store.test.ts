@@ -112,6 +112,19 @@ describe('jouerLaRencontre (#4829)', () => {
     expect(apres.battle?.over, 'témoin : le combat dure').toBeNull();
   });
 
+  it('une rencontre où plus rien n’avance s’arrête en impasse au bout de vingt rounds : un mur sépare les camps (MyEdO/game#6676)', () => {
+    const o = ouvrirLeLancement({ graine: 1, regles: {}, cadence: 'auto', desFixes: false }, JEU_DE_TEST, () => ({
+      party: [heros('h1', 60, ['epee-batarde'])], projet: null, combatDirect: 'rencontre',
+      scene: buildScene({
+        id: 'arene', label: 'Arène', size: [14, 8], terrain: 'herbe', heroStart: [2, 4], ambientLight: 'jour', encounters: [rencontre('rencontre', ['jeune-gobelin'])],
+        walls: Array.from({ length: 8 }, (_, y) => ({ x: 6, y, side: 'E' as const })),
+      }),
+    }), () => {});
+    const { issue, apres } = jouer(o);
+    expect(issue).toEqual({ issue: 'impasse', fenetre: null });
+    expect([apres.battle?.round, apres.battle?.over]).toEqual([21, null]);
+  });
+
   it('sans rencontre ouverte, l’appel se refuse en `validation`', () => {
     const o = ouvrirLeLancement({ graine: 1, regles: {}, cadence: 'auto', desFixes: false }, JEU_DE_TEST, () => ({ party: [heros('h1', 30, [])], projet: null, scene: buildScene({ id: 'arene', label: 'Arène', size: [6, 6], heroStart: [2, 2] }) }), () => {});
     try {
