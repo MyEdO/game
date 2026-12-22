@@ -62,11 +62,14 @@ export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export {
   nomDeSource,
+  faitsDe,
+  gainsSommes,
   surUnePieceDArmure,
   type DureeDuFait,
   type FaitApplique,
   type ObjetPossede,
   type FaitDeBlessures,
+  type EtapeDeConvalescence,
   type FaitDeSequelle,
   type FaitDeDureeDeMaladie,
   type FaitDIvresse,
@@ -83,7 +86,7 @@ export { idDeLaStructure } from '../engine/structures';
 export { noeudsDuLieu } from '../engine/factions';
 export { penaliteDIvresse, rangeeDIvresse } from '../engine/drunkenness';
 export {
-  ligneDeTexte,
+  entreeDeNarration,
   type CampDuJet,
   type ContexteDuJet,
   type Designe,
@@ -155,11 +158,12 @@ export { armeDeLaRecharge, rechargeDuTour, seuilDeRecharge } from './monde/shipP
 export { armesDuCombattant } from './equipementDessine';
 export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
 export {
+  cibleDuJetDeCombat,
   cibleDuTest,
   libellesDesDifficultes,
-  probabiliteDeReussite,
   type VerdictDuJet,
 } from '../engine/tests';
+export { chancesDuJet } from './soldeDuJet';
 export { actesDuSoinPayant, previsualiserLeTest, voiesDuTestDeFlux } from './combatEffects';
 export { TIME_COST } from '../engine/timeCost';
 export { encumbrancePenalties } from '../engine/encumbrance';
@@ -176,8 +180,8 @@ export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 export type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 export { champsDeChoix } from '../data/schemas/grammaire/choixDeCreation';
+export { quantiteImprimee } from '../data/schemas/grammaire/ficheDeHeros';
 export { parserSousCatalogue } from '../data/schemas/catalogue/references';
-export type { ChoixDeCreation } from '../engine/character';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';
@@ -698,11 +702,20 @@ export { musiqueDeLaPartie, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
 export { fxDuLieu, meteoDuRegard, meteoSurLesBandes, voilesDuLieu, type FxDuLieu, type MeteoDuRegard } from './monde/meteo';
 export { meteoDuLieu, type MeteoDuLieu } from './meteoDuLieu';
 export { sceneSun } from './monde/soleil';
-export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, referenceDuSujet, type ConsequenceEnVue, type JetEnVue, type LigneDeJet } from './jetsEnVue';
+export {
+  consequencesDeLEtape,
+  faitsDeLEtape,
+  jetsEnVue,
+  lectureDuTotal,
+  referenceDuSujet,
+  type ConsequenceEnVue,
+  type JetEnVue,
+  type LigneDeJet,
+} from './jetsEnVue';
 export { tonDuFait } from './recapLine';
 export { fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
 export { fenetreDIncantation, type FenetreDIncantation, type IssueDuLancer } from './fenetreDIncantation';
-export { fenetreDuSoin, fenetreDuDRDuSoin } from './soin';
+export { fenetreDuSoin } from './soin';
 export { difficultyText } from './difficultyText';
 export { fenetreDeDefense } from './fenetreDeDefense';
 export {
@@ -720,7 +733,7 @@ export {
 } from './ficheDuPorteur';
 export { noteDesConditionnels, rangeSpecLabel, weaponStatParts } from '../engine/weaponStats';
 export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeLObjet';
-export { gesteDeSoins, refusDeSoins } from './medicFlow';
+export { fenetreDesSoinsDuRound, gesteDeSoins, refusDeSoins, REGLAGES_DES_SOINS_DU_ROUND } from './medicFlow';
 export { devisDeTrajet, vehiculeAuPas } from './travelFlow';
 export { gesteDeDetermination, gesteDIncantation } from './combatSlice';
 export { autresCarrieres, buildAdvancementView, offresDeSort, type TalentDesigne } from './monde/advancement';
@@ -819,7 +832,7 @@ export { TITRE_DE_LA_NUIT, gesteDuRepos } from './restFlow';
 export { gesteDeLaisserPasserLeTemps } from './horloge';
 export { fenetreDuButin, REGLAGES_DU_BUTIN } from './fenetreDuButin';
 export { fenetreDeDetermination } from './determinationDuJet';
-export { bandeCourante } from './rollFlowSpecs';
+export { bandeCourante, chancesDuSoin } from './rollFlowSpecs';
 export {
   libelleDuGeste,
   libelleDuReglage,
@@ -864,6 +877,7 @@ export {
   intentionDeCreationDeCompagnie,
   intentionDeRenvoi,
   pretiresOfferts,
+  refusDeLEdition,
   refusDEngagement,
   type EntreeDeLEngagement,
 } from './creation/engagement';
@@ -881,6 +895,7 @@ export {
 } from './partyFlow';
 export {
   apercuDuHeros,
+  refusDuBrouillon,
   ID_D_APERCU,
   buildHero,
   especesOffertes,
@@ -959,7 +974,7 @@ export {
   snapshotSave, nomDeLaScene, lireSave, exporterLaSauvegarde, chargerLaSave, refusDeSauvegarde, estUnPointDeReprise, pointDeRepriseAGarder, unpackHouseRules,
   type SaveGame, type ObsoleteCause, type RefusDeSauvegarde, CAUSES_DE_REFUS_DE_SAVE,
 } from './persistance/save';
-export { FORMAT_DES_CONTENUS_DE_PROJET } from './persistance/formats.generated';
+export { FORMAT_DES_CONTENUS_DE_PROJET, FORMAT_EXPORT_HEROS } from './persistance/formats.generated';
 export {
   aEcrire,
   campagneDUneEntree,
@@ -1003,6 +1018,7 @@ export { blessuresAuxArmesOffertes, regimeDesBlessures } from '../engine/regimeD
 export { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 export { libelleDeCouleur } from '../data/schemas/catalogue/creation';
 export { choixDeLaSpec } from '../data/schemas/catalogue/choix';
+export { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
 export { estSpecialisable } from '../data/schemas/catalogue/ids';
 export type { TraitPose } from '../data/schemas/grammaire/reference';
 export { facultatifsOfferts } from '../engine/statEntry';

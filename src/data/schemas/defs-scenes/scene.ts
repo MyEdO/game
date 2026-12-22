@@ -364,7 +364,8 @@ export function refusDeLEntite(ent: EntiteAJuger, cat: Catalogue): FauteDEntite[
       }
     }
     ((ent.combat?.talents ?? []) as readonly { id: string; times?: number }[]).forEach((t, rang) => {
-      const max = entreeDe('talents', t.id, cat)?.max;
+      const maxi = entreeDe('talents', t.id, cat)?.max;
+      const max = maxi !== null && typeof maxi === 'object' && 'parSpecialisation' in maxi ? maxi.parSpecialisation : maxi;
       if (typeof max === 'number' && (t.times ?? 1) > max) fautes.push({ chemin: ['combat', 'talents', rang, 'times'], message: `Talent « ${t.id} » ×${t.times} au-delà de son Maxi ${max} (LDB 10 l.18)` });
     });
     for (const message of refusDesGabarits((ent.combat?.gabarits ?? []) as readonly GabaritApplique[], ent.creature?.id, cat)) fautes.push({ chemin: ['combat', 'gabarits'], message });
@@ -410,7 +411,7 @@ const avecSesFautes = <S extends z.ZodType<EntiteAJuger>>(branche: S): S =>
  *  (`CLES_DU_CORPS`, #1882, #2968). Le raffinement d'une branche dit ses fautes CROSS-CHAMP (`refusDeLEntite`). */
 export const sceneEntitySchema = z.discriminatedUnion('kind', [
   brancheDEntite('heroStart', {}, {}),
-  avecSesFautes(brancheDEntite('personnage', { creature: ref('creature').optional(), vehicule: ref('vehicle').optional(), engin: ref('engin').optional(), heros: ficheDeHerosSchema.optional(), mutations: refs('mutation').optional(), veilleLesMalades: z.literal(true).optional(), faction: ref('faction').optional() }, { creature: { label: "créature", texte: { regime: 'technique' } }, vehicule: { label: "coque", texte: { regime: 'technique' } }, engin: { label: "engin de siège", texte: { regime: 'technique' } }, heros: { label: "fiche de héros", hint: "Un PNJ créé façon PJ : sa fiche entière, sans corps, statbloc ni preset" }, mutations: { label: "mutations", texte: { regime: 'technique' } }, veilleLesMalades: { label: "veille les malades" }, faction: { label: "faction", texte: { regime: 'technique' } } })),
+  avecSesFautes(brancheDEntite('personnage', { creature: ref('creature').optional(), vehicule: ref('vehicle').optional(), engin: ref('engin').optional(), heros: ficheDeHerosSchema.optional(), mutations: refs('mutation').optional(), veilleLesMalades: z.literal(true).optional(), faction: ref('faction').optional(), important: z.literal(true).optional() }, { creature: { label: "créature", texte: { regime: 'technique' } }, vehicule: { label: "coque", texte: { regime: 'technique' } }, engin: { label: "engin de siège", texte: { regime: 'technique' } }, heros: { label: "fiche de héros", hint: "Un PNJ créé façon PJ : sa fiche entière, sans corps, statbloc ni preset" }, mutations: { label: "mutations", texte: { regime: 'technique' } }, veilleLesMalades: { label: "veille les malades" }, faction: { label: "faction", texte: { regime: 'technique' } }, important: { label: "PNJ important", hint: "Échappe à la Mort subite des figurants ; sans effet sous la règle d’Aux Armes, où le Talent Chanceux en décide" } })),
   avecSesFautes(brancheDuDecor),
 ]);
 

@@ -7,7 +7,7 @@ import { type CascadeApplier } from './cascade';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { openRoll, openSequence, monoStep, rollTitle, composeRollLabel, effectiveTarget, type RollRequest } from './rollSeam';
 import type { Applique } from '../engine/faits';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
 import { recapDe } from './recapLine';
 import { fixtureText } from '../i18n/fixtureText';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -56,7 +56,7 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
     banc.setState({ battle: null, party: [], pendingCascade: null, journal: [], travelPlan: null } as never);
     poserLeMJ(null);
     const sonde = spyApplier(applied, (step) => ({ kind: step.kind, success: !!step.result?.success, sl: step.result?.sl ?? 0 }),
-      (step) => ({ applique: [ligneDeTexte(`${step.label} → ${step.result?.success ? 'réussi' : 'raté'}`)] }));
+      (step) => ({ applique: [entreeDeNarration(fixtureText(`${step.label} → ${step.result?.success ? 'réussi' : 'raté'}`))] }));
     avecLesTables({ appliers: {
       ...tablesDuJeu().appliers,
       ...tableTotale(['seam-hero', 'seam-enemy', 'seam-subi', 'seam-batch'], () => sonde),
@@ -249,10 +249,10 @@ describe('les lignes d’une conséquence appliquée (`recapDe`) — #295 Lot 0,
     expect(recapDe([])).toEqual([]);
   });
 
-  it('une entrée vide ne fait pas de ligne ; le ton authoré voyage avec son entrée, un fait garde sa donnée', () => {
+  it('chaque entrée fait une ligne, qui garde sa donnée', () => {
     const fait: EntreeDuJournal = { sorte: 'fait', fait: { genre: 'corruption', cible: 'h', camp: 'groupe', valeur: 0, contre: 'protection' }, nom: fixtureText('Hilda') };
-    const gain: Applique = [ligneDeTexte('Hilda — Chasse (effectué).', { ton: 'echec', icone: 'voyage/a-pied' }), ligneDeTexte(''), fait];
-    expect(recapDe(gain)).toEqual([{ entree: { sorte: 'ligne', texte: 'Hilda — Chasse (effectué).', ton: 'echec', icone: 'voyage/a-pied' } }, { entree: fait }]);
+    const gain: Applique = [entreeDeNarration(fixtureText('Hilda chasse.')), fait];
+    expect(recapDe(gain)).toEqual([{ entree: { sorte: 'narration', texte: 'Hilda chasse.' } }, { entree: fait }]);
   });
 
   it('type : une Applique ne prend PAS roll/target/sl/won — la duplication d\'outcome est INEXPRIMABLE', () => {

@@ -21,6 +21,7 @@ import {
   dessinerLesCompagnies, ecuDeLaCompagnie, emblemeDeLaCompagnie, pointDeLaRencontre,
   type CompagnieAMontrer, type RencontreAMarquer,
 } from './compagnies';
+import { contracter } from '../../src/i18n';
 import { ajusterLaScene, cadreA, CADRES, ecran, place, PLACES_SUR_LA_SURFACE } from '../kit/ecran';
 import { accesALaVisite, accesDuJoueur, filtrerLesDomaines, registreDesDomaines, type Consultation, type Registre } from '../kit/domaines';
 import { cliquerAuClavier, joue, lieuDesigne, pointsAuCadre } from '../kit/elements';
@@ -87,7 +88,7 @@ const nomDuLieu = (monde: MondeAMontrer, id: string) => monde.lieux.find((l) => 
 
 /** Où se tient la compagnie `c`, en une ligne. */
 const ouEst = (monde: MondeAMontrer, c: CompagnieAMontrer): string => ('lieu' in c.ou
-  ? `À ${nomDuLieu(monde, c.ou.lieu)}`
+  ? contracter('À', nomDuLieu(monde, c.ou.lieu))
   : `En marche vers ${nomDuLieu(monde, c.ou.marche.vers)}, arrivée le ${quandDuMonde(c.ou.marche.arrivee)}`);
 
 /** L'aperçu de la compagnie `c` au survol. */
@@ -300,7 +301,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const ouvert = choix && 'panneau' in choix ? choix.panneau : null;
     const arme = (p: PanneauDeLaCarte) => (p.aGauche ? gauche.ouvert : p.id === ouvert);
     const cartes = m.socle ?? m.monde.compagnies.map((c) => carte({
-      nom: esc(c.nom), sous: esc('lieu' in c.ou ? `À ${nomDuLieu(m.monde, c.ou.lieu)}` : `Vers ${nomDuLieu(m.monde, c.ou.marche.vers)}`),
+      nom: esc(c.nom), sous: esc('lieu' in c.ou ? ouEst(m.monde, c) : `Vers ${nomDuLieu(m.monde, c.ou.marche.vers)}`),
       attrs: `data-choisir-compagnie="${esc(c.id)}"`, apercu: apercuDeLaCompagnie(m.monde, c),
       portrait: `<div class="portrait-de-compagnie">${ecuDeLaCompagnie(t(c.faction), c.membres.length, 44, emblemeDeLaCompagnie(c, m.motifs.emblemes))}</div>`,
       choisie: c.id === compagnieChoisie(),

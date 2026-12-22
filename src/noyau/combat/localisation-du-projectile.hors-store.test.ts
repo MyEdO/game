@@ -9,7 +9,7 @@ import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import type { BattleState } from '../etat';
 import { applyCast } from '../combatFlow';
 import { evaluateMissile, type CastResult } from '../../engine/magic';
-import { draineEtLit } from '../cascade.testkit';
+import { draineCascade } from '../cascade.testkit';
 import { emptyScene } from '../monde/scene';
 import { hasCondition } from '../../engine/conditions';
 import type { Combatant, HitLocation } from '../../engine/types';
@@ -54,7 +54,7 @@ const cr: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(4), isCrit
 function lancer(mage: Combatant, cible: Combatant, lieu: HitLocation): void {
   const spell = projectileDuBras();
   applyCast(banc.getState, banc.setState, mage, [cible], spell, evaluateMissile(mage, cible, spell, cr, lieu), true, undefined, undefined);
-  draineEtLit(banc.getState);
+  draineCascade(banc.getState);
 }
 
 describe('ISS 15 l.39 — la Condition `location` du Flow de cible lit la Localisation de la touche', () => {

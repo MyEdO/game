@@ -4,7 +4,7 @@
  */
 import type { Reserves } from './dome.ts';
 import type { Entite } from '../../../../../../src/hote/elements.ts';
-import { herosDuBandeau } from './elements.ts';
+import { herosDuBandeau, ligne } from './elements.ts';
 import type { Combattant, Dit, HerosDuGroupe, Sous } from './maquette.ts';
 
 export type Id = 'bjorn' | 'mira' | 'aldric' | 'greta';
@@ -35,5 +35,9 @@ export const groupe = (dits: Partial<Record<Id, Dit>> = {}, choisi: Id | null = 
   ...(dits[id] ? { dit: dits[id] } : {}), ...(id === choisi ? { choisi: true } : {}),
 }));
 
-/** Le groupe au bandeau du kit (`herosDuBandeau`), aucune fiche ouverte ; `indemne`, sans aucune Blessure perdue. */
-export const groupeAuBandeau = (indemne = false): Entite[] => IDS.map((id) => herosDuBandeau(id, HEROS[id].nom, HEROS[id].carriere, [indemne ? HEROS[id].max : HEROS[id].blessures, HEROS[id].max]));
+/** Le groupe au bandeau du kit (`herosDuBandeau`), aucune fiche ouverte ; `indemne`, sans aucune Blessure perdue ; le rôle
+ *  qu'un héros y tient (`roles`), qui le choisit. */
+export const groupeAuBandeau = (indemne = false, roles: Partial<Record<Id, string>> = {}): Entite[] => IDS.map((id) => {
+  const e = herosDuBandeau(id, HEROS[id].nom, HEROS[id].carriere, [indemne ? HEROS[id].max : HEROS[id].blessures, HEROS[id].max], id in roles);
+  return roles[id] ? { ...e, elements: [...e.elements, ligne('role', roles[id])] } : e;
+});

@@ -78,3 +78,14 @@ test('cycle : un niveau 2 juste après un schéma, ou en tête de fichier, rougi
   assert.deepEqual(ruptures(N2), ['l.1 niveau 2 où le cycle attend le niveau 1'])
   assert.deepEqual(ruptures(SCHEMA, '#### **Pamphlétaire – Bronze 1**', N2), ['l.4 sans glyphe de niveau'])
 })
+
+test('cycle : cinq niveaux, ou une Carrière ouverte au niveau 3 — le schéma pose le premier et le dernier attendu', () => {
+  const schema = (rangee) => [...SCHEMA.slice(0, 2), rangee]
+  const CINQ = schema('| ③  |    |   |   | ⑤ | ④  | ②   | h   | h  | h   |')
+  const DE_TROIS = schema('| ③  |    |   |   | ④ | ⑤  | ③   | ③   | ③  | ③   |')
+  const N5 = '#### ⑤ **Tribun – Or 6**'
+  assert.deepEqual(ruptures(CINQ, N1, N2, N3, N4, N5, DE_TROIS, N3, N4, N5), [])
+  assert.deepEqual(ruptures(CINQ, N1, N2, N3, N4, N1), ['l.8 niveau 1 où le cycle attend le niveau 5'])
+  assert.deepEqual(ruptures(DE_TROIS, N1), ['l.4 niveau 1 où le cycle attend le niveau 3'])
+  assert.deepEqual(ruptures(SCHEMA, N1, N2, N3, N4, N5), ['l.8 niveau 5 où le cycle attend le niveau 1'])
+})

@@ -9,6 +9,7 @@ import { aucunDe } from './dice.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps, gelerOpsCtx } from './ops';
 import { carryOverState } from './persistence';
+import { faitsDe } from './faits';
 import { cloreLeCritique, ouvrirLeCritique, solderLesCritiques } from './suiviDesCritiques';
 import { cureCriticalWounds, poserLesSequelles, recoverDisabledLimb, removeSurgicalTrauma, tickTraumaRecovery } from './trauma';
 
@@ -82,7 +83,7 @@ describe('Guérison par occurrence de Blessure critique', () => {
     ], critiqueId);
     poserLEtat(c, 'cumulable', 1, cat, { pose: { critiqueId } });
     cloreLeCritique(c, critiqueId, cat);
-    removeSurgicalTrauma(c, c.traumas?.[0].uid, cat);
+    removeSurgicalTrauma(c, c.traumas![0].uid, cat);
     tickTraumaRecovery(c, 1, () => { throw new Error('Test inattendu'); }, cat);
     expect(c.criticalWounds).toBe(5);
     retirerLEtat(c, 'cumulable', 1, cat);
@@ -98,7 +99,7 @@ describe('Guérison par occurrence de Blessure critique', () => {
     const id = ouvrirLeCritique(c, 'rang', jeu);
     poserLesSequelles(c, [{ label: 'Bras', location: 'brasG', drCible: 2, recoveryPenalty: [{ op: 'testMod', amount: -10 }] }], id);
     cloreLeCritique(c, id, cat);
-    const { critiqueId, penalty } = recoverDisabledLimb(c);
+    const { critiqueId, penalty } = recoverDisabledLimb(c, c.traumas![0].uid);
     applyOps(c, penalty, { ...ctx, critiqueId, defaultDurationRounds: 2 });
     solderLesCritiques(c, cat);
     expect(c.criticalWounds).toBe(5);
@@ -117,7 +118,8 @@ describe('Guérison par occurrence de Blessure critique', () => {
       cloreLeCritique(c, id, cat);
     }
     poserLEtat(c, 'cumulable', 1, cat);
-    retirerLEtat(c, 'cumulable', 2, cat);
+    const dits = faitsDe(retirerLEtat(c, 'cumulable', 2, cat)).filter((f) => f.genre === 'sequelle');
+    expect(dits, 'la cicatrice laissée se dit, une fois').toEqual([expect.objectContaining({ fiches: [{ fiche: 'cicatrice-temoin', unites: 1 }], localisation: 'tete', valeur: 1 })]);
     expect(c.conditions[0].value).toBe(1);
     expect(c.criticalWounds).toBe(4);
     expect(c.traumas?.map((t) => t.traumaId)).toEqual(['cicatrice-temoin']);

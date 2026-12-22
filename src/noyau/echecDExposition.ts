@@ -7,27 +7,56 @@ import type { Combatant } from '../engine/types';
 import type { Applique } from '../engine/faits';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { applyExposureFailure, exposureFailureRank, type ExposureKind } from '../engine/exposure';
+import { deDExposition } from '../engine/passifsDePrivation';
 import { temperatureDef } from '../engine/travelStages';
 import { ouvertParSaRegle } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { battleRng } from './battleRng';
 import { journaliser } from './combatLog';
 import { jouerFlowEntier, runFlow } from './combatEffects';
+import { dieStep, idDansLaSequence } from './rollSeam';
+import type { BuiltCascadeStep } from './stepBrand';
+import type { CascadeStep } from './pendings';
+import { garanti } from '../lib/garanti';
+import { t } from '../i18n';
 
 /**
- * L'échec d'Exposition de volet `kind` de `hero` : l'escalade (`applyExposureFailure`), puis la suite de la
- * `temperature` qui imposait le Test (`consequence`), jouée sous lui quand sa porte (`gatedByRule`) est ouverte. Le
- * journal dit l'échec, précédé de sa `cause`, avant ce que la suite en fait (`dejaDites`, `cascade.ts`) ; l'applier rend
- * ce qu'elle renvoie. LDB 18 l.330-334 ; EDOC 08 l.92, l.122
+ * L'échec d'Exposition de volet `kind` de `hero`, au Test imposé par la `temperature` : l'escalade et sa suite
+ * (`jouerLEchec`), ou, quand cette défaillance demande un dé (`deDExposition`), l'étape qui l'ouvre à la porte et la joue
+ * au résultat. LDB 18 l.330-334 ; EDOC 08 l.92, l.122
  */
 export function appliquerLEchecDExposition(
-  get: Get, set: Set, hero: Combatant, kind: ExposureKind, temperature: Id<'temperature'> | undefined, cause: Applique = [], minutesDejaEcoulees = 0,
-): { applique: Applique; dejaDites?: true } {
+  get: Get, set: Set, hero: Combatant, kind: ExposureKind, temperature: Id<'temperature'> | undefined, minutesDejaEcoulees = 0,
+): SortieDEchec {
+  const de = deDExposition(exposureFailureRank(hero, kind));
+  if (!de) return jouerLEchec(get, set, hero, kind, temperature, null, minutesDejaEcoulees);
+  const etape = dieStep({
+    id: idDansLaSequence(get, `expositionDe-${kind}-${hero.id}`), kind: 'expositionDe', label: t(kind === 'froid' ? 'exp.labelFroid' : 'exp.labelChaleur'),
+    icon: 'journal/chute', spec: de, actorId: hero.id,
+    meta: { volet: kind, minutesEcoulees: minutesDejaEcoulees, ...(temperature === undefined ? {} : { temperature }) },
+  });
+  return { applique: [], insert: etape ? [etape] : [] };
+}
+
+/** Ce que rend un échec d'Exposition à l'applier qui le joue. */
+interface SortieDEchec { applique: Applique; dejaDites?: true; insert?: BuiltCascadeStep[] }
+
+/** L'escalade (`applyExposureFailure`) avec le dé `jet` qu'elle demande, puis la suite de la `temperature` qui imposait le
+ *  Test (`consequence`), jouée sous `hero` quand sa porte (`gatedByRule`) est ouverte. Le journal dit l'échec avant ce que
+ *  la suite en fait (`dejaDites`, `cascade.ts`) ; l'applier rend ce qu'elle renvoie. LDB 18 l.330-334 ; EDOC 08 l.92, l.122 */
+function jouerLEchec(
+  get: Get, set: Set, hero: Combatant, kind: ExposureKind, temperature: Id<'temperature'> | undefined, jet: number | null, minutesDejaEcoulees: number,
+): SortieDEchec {
   const { catalogue, gameTime } = get();
-  const applique = [...cause, ...applyExposureFailure(hero, exposureFailureRank(hero, kind), battleRng(), kind, gameTime, catalogue, minutesDejaEcoulees).log];
+  const applique = applyExposureFailure(hero, exposureFailureRank(hero, kind), jet, kind, gameTime, catalogue, minutesDejaEcoulees).log;
   const def = temperature === undefined ? undefined : temperatureDef(temperature, catalogue);
   if (!def?.consequence || !ouvertParSaRegle(def, catalogue)) return { applique };
   journaliser(get, set, applique, 'information', { actorId: hero.id });
   jouerFlowEntier(runFlow(get, set, def.consequence, dataLabel(def.label), undefined, { heroId: hero.id }));
   return applique.length ? { applique, dejaDites: true } : { applique };
+}
+
+/** L'applier de l'étape `expositionDe` : l'échec d'Exposition au résultat de son dé. LDB 18 l.330, l.334 */
+export function appliquerLeDeDExposition(get: Get, set: Set, step: CascadeStep, hero: Combatant): SortieDEchec {
+  const volet = garanti(step.meta?.volet, step.id, 'volet de l’échec d’Exposition');
+  return jouerLEchec(get, set, hero, volet, step.meta?.temperature, garanti(step.de?.result, step.id, 'dé de l’Exposition').total, step.meta?.minutesEcoulees ?? 0);
 }

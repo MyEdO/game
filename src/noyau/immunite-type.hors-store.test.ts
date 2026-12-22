@@ -15,7 +15,7 @@ import { applyCast } from './combatFlow';
 import { applyZoneCrossings } from './combatPlacement';
 import { crossZones, zonesRoundTick, type BattleZone } from './monde/zones';
 import type { Pt } from './monde/path';
-import { avanceEtapeCascade, draineEtLit } from './cascade.testkit';
+import { draineCascade, avanceEtapeCascade, draineEtLit } from './cascade.testkit';
 import { ev, prolonger } from './combatLog';
 import { createHero } from '../engine/character';
 import { hasCondition, COND, poserLEtat } from '../engine/conditions';
@@ -31,6 +31,7 @@ import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { drFixe } from '../engine/tests.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 
 type Sort = EntreeDuDataset<'spells'>;
 const SOURCE = { book: 'livre-de-test', page: 1 };
@@ -108,7 +109,7 @@ const lance: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isC
 /** Le Projectile `spell` par le chemin du jeu (`applyCast` en Projectile), ses étapes de dé jouées. */
 function projeter(H: Combatant, E: Combatant, spell: Sort): string[] {
   applyCast(banc.getState, banc.setState, H, [E], spell, evaluateMissile(H, E, spell, lance), true);
-  return draineEtLit(banc.getState);
+  return draineEtLit(banc.getState, texteRedige);
 }
 
 describe('Immunité (Type) — Dégâts typés ignorés (LDB 85 l.174)', () => {
@@ -230,7 +231,7 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
     banc.getState().battle!.zones = [{ ...zoneDuSort(MUR_DU_FEU, [case_]), crossTest: { characteristic: 'agilite', difficulty: 'difficile', label: MUR_DU_FEU.label } }];
     const avant = E.wounds.current;
     applyZoneCrossings(banc.getState, banc.setState, vivant(E.id), [case_]);
-    draineEtLit(banc.getState);
+    draineCascade(banc.getState);
     expect(vivant(E.id).wounds.current).toBe(avant);
     expect(hasCondition(vivant(E.id), COND.enFlammes)).toBe(false);
   });
@@ -242,7 +243,7 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
     const case_ = { x: 12, y: 10 };
     banc.getState().battle!.zones = [{ ...zoneDuSort(MUR_DU_FEU, [case_]), crossTest: { characteristic: 'agilite', difficulty: 'difficile', label: MUR_DU_FEU.label } }];
     applyZoneCrossings(banc.getState, banc.setState, vivant(E.id), [case_]);
-    draineEtLit(banc.getState);
+    draineCascade(banc.getState);
     expect(hasCondition(vivant(E.id), COND.enFlammes)).toBe(true);
   });
 });

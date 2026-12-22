@@ -57,11 +57,10 @@ describe('op removeShipPoste — Canon perdu (MDG 13 l.765)', () => {
     expect(chef.weapons.find((w) => w.uid === 'p1')).toBeUndefined(); // l'arme du poste disparaît du loadout
   });
 
-  it('la pièce perdue se dit par EXACTEMENT un fait d’objet `perdue` sur la coque, sans ligne', () => {
+  it('la pièce perdue se dit par EXACTEMENT un fait d’objet `perdue` sur la coque', () => {
     const { hull, chef } = setup();
     const a = applyOps(hull, [{ op: 'removeShipPoste', familles: ['canon', 'pierrier'] }], { auteurId: null, idNeuf: idsDeTest, crew: [chef], rng: rng0, catalogue: cat });
     expect(faitsDe(a)).toEqual([{ genre: 'objet', cible: 'hull', camp: campOf(hull), objet: { id: 'pierrier-de-fixture', nom: 'Pierrier' }, valeur: -1, issue: 'perdue' }]);
-    expect(a.filter((e) => e.sorte === 'ligne')).toEqual([]);
   });
 
   // `LDB 62 l.28` : le chef qui ne tenait que la pièce frappe aux Mains nues (`items.lacherLArme`).

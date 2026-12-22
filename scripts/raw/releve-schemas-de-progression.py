@@ -3,24 +3,24 @@
 # Il n'écrit aucune donnée : il rend, par livre,
 #   - `bandes` : chaque rangée de valeurs d'un schéma (page PDF, folio imprimé, titre imprimé au-dessus,
 #     `colonnes` = les 10 en-têtes `CC…Soc`, valeur = marqueur imprimé : `"h"`/`"H"` tel que le glyphe
-#     `crossbatstfb` l'imprime, niveau 2/3/4, ou `null`) ;
-#   - `titresDeNiveau` : chaque ligne de titre précédée d'une icône de niveau (2/3/4), ou d'un `h` (1),
-#     avec `glyphe` = le `h`/`H` imprimé au Niveau 1 (`null` aux autres) ;
+#     `crossbatstfb` l'imprime, `"h"` pour l'icône vectorielle du Niveau 1, niveau 2/3/4/5, ou `null`) ;
+#   - `titresDeNiveau` : chaque ligne de titre précédée d'une icône de niveau (1 à 5) ou d'un `h` (1),
+#     avec `glyphe` = le `h`/`H` du Niveau 1 (`null` aux autres) ;
 #   - `prose` : chaque icône de niveau et chaque `h`/`H` hors aplat, hors titre et hors bande, avec les
 #     mots imprimés juste avant et juste après, sur toute page qui porte une bande ou une icône classée,
 #     et `glyphe` comme aux titres ;
 #   - `echecs` : toute lecture refusée, nommée (page, folio, y, motif, candidats) — jamais un saut ;
-#     dont tout titre de niveau hors du CYCLE : une bande ramène l'attendu au niveau 1, sinon l'attendu
-#     est le successeur du titre précédent (`scripts/raw/lib/titres-de-niveau.mjs#rupturesDeCycle`,
-#     la même règle au `.md`).
+#     dont tout titre de niveau hors du CYCLE : une bande ramène l'attendu à son premier niveau (1, ou 3 :
+#     `COMPOSITIONS`) et le borne à son dernier, sinon l'attendu est le successeur du titre précédent
+#     (`scripts/raw/lib/titres-de-niveau.mjs#rupturesDeCycle`, la même règle au `.md`).
 #
 # Technique de lecture (mesurée, pas devinée) :
 #   - le folio IMPRIMÉ se lit SUR la page (`printed_folio`, dans la police que la liste de découpe du livre
 #     déclare, `policeFolio`, sinon `POLICE_FOLIO`) : jamais un offset folio<->page PDF, qui n'est pas constant ;
 #   - le titre de Carrière est la ligne en `CaslonAntique` >= 17 pt la plus proche au-dessus de la bande ;
-#   - niveau 1 = glyphe de la police `crossbatstfb` ; niveaux 2/3/4 = `LTRect` PLEINS classés par leur
-#     fond (`SWATCHES`) et, second témoin, par la forme vectorielle pleine qu'ils contiennent (`FORMES`) ;
-#     hors aplat (titres, prose), la forme seule classe ;
+#   - niveau 1 = glyphe de la police `crossbatstfb`, ou forme vectorielle hors aplat ; niveaux 2 à 5 =
+#     `LTRect` PLEINS classés par la forme vectorielle pleine qu'ils contiennent (`FORMES`) et, second témoin,
+#     par leur fond (`SWATCHES`) quand sa teinte est connue ; hors aplat (titres, prose), la forme seule classe ;
 #   - les 10 colonnes sont AUTO-CALIBRÉES sur la ligne d'en-tête trouvée au-dessus de chaque bande ;
 #   - un aplat est imprimé si le RENDU COMPOSITÉ de la page (MuPDF) montre sa teinte sur son cadre
 #     (`pdf_geometrie.rendu_composite`) : ce qu'un objet peint après lui recouvre ne l'est pas, quel que soit cet objet ;
@@ -39,7 +39,7 @@ import sys
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ICI, "lib"))
-from pdf_geometrie import POLICE_FOLIO, lire_pages, pdfs_de, police_de, printed_folio, rendu_composite  # noqa: E402
+from pdf_geometrie import POLICE_FOLIO, dans_la_page, lire_pages, pdfs_de, police_de, printed_folio, rendu_composite  # noqa: E402
 
 # Ordre des colonnes du schéma imprimé == ordre de `CHAR_KEYS` (`src/engine/types.ts:41`).
 COLS = ["CC", "CT", "F", "E", "I", "Ag", "Dex", "Int", "FM", "Soc"]
@@ -47,12 +47,10 @@ COLS = ["CC", "CT", "F", "E", "I", "Ag", "Dex", "Int", "FM", "Soc"]
 # En-têtes imprimés de la ligne des 10 colonnes, en CAPITALES et sans blanc, dans l'ordre de `COLS`.
 EN_TETES = ("CCCTFEIAGDEXINTFMSOC", "WSBSSTIAGDEXINTWPFEL", "WSBSSTIAGIDEXINTWPFEL")
 
-DECOUPES = os.path.join(ICI, "decoupes")
-
 
 def police_folio_de(book_id):
     """Police du folio imprimé d'un livre : `policeFolio` de sa liste de découpe, sinon `POLICE_FOLIO`."""
-    chemin = os.path.join(DECOUPES, f"{book_id}.json")
+    [chemin] = pdfs_de(["--decoupe", book_id])  # la CLI de la couture rend aussi le chemin de cette liste
     if not os.path.exists(chemin):
         return POLICE_FOLIO
     with io.open(chemin, "r", encoding="utf-8") as f:
@@ -61,9 +59,10 @@ def police_folio_de(book_id):
 
 # Nuanciers MESURÉS des marques de niveau, par livre — un `LTRect` est une marque s'il tombe à moins
 # de `SWATCH_MAX` d'un de ces échantillons. Deux familles cohabitent : les livres qui impriment les
-# trois marques en GRIS (LDB/VDM/ADE/Middenheim) et ceux qui les impriment en COULEUR (Aux Armes).
+# marques en GRIS (LDB/VDM/ADE/Middenheim) et ceux qui les impriment en COULEUR (Aux Armes).
 # Le seuil serré est ce qui écarte les fonds de rangée des tableaux (gris 0.917 LDB, page 121, 0.928 MDG,
-# page 63) : une borne large les prenait pour de l'argent.
+# page 63) : une borne large les prenait pour de l'argent. Un fond gris du même ordre qui porte une icône
+# (0.938, guide des Hauts Elfes folio 64, niveau 2) reste donc hors du nuancier : sa forme seule le classe.
 SWATCHES = [
     (2, (0.357, 0.357, 0.357), "cuivre gris (LDB folio 76, VDM folio 38)"),
     (2, (0.346, 0.346, 0.346), "cuivre gris (ADE I folio 88)"),
@@ -75,21 +74,43 @@ SWATCHES = [
     (4, (0.0, 0.0, 0.0), "or noir (LDB folio 76)"),
     (4, (1.0, 0.889, 0.0), "or couleur (Aux Armes folio 10)"),
     (4, (0.964, 0.84, 0.216), "or (CRB folio 45)"),
+    (2, (0.0, 0.681, 0.938), "bleu (guide des Hauts Elfes folio 90)"),
+    (4, (1.0, 0.949, 0.0), "jaune (guide des Hauts Elfes folio 90)"),
+    (5, (0.254, 0.679, 0.286), "vert (guide des Hauts Elfes folio 90)"),
 ]
 SWATCH_MAX = 0.06
 
-# Icônes de niveau MESURÉES (LDB folio 53, Aux Armes folio 11) : `LTCurve` pleine et noire, signée par
-# son nombre de points et sa taille (pt). Le niveau 3 porte en plus trois petits rectangles (< 3 pt),
+# Icônes de niveau MESURÉES (LDB folio 53, Aux Armes folio 11 ; guide des Hauts Elfes folios 64 à 108) :
+# `LTCurve` pleine et noire, signée par son nombre de points, sa taille (pt) et la plus petite échelle où
+# elle s'imprime, à proportions constantes : la seconde famille, à cinq niveaux, change de taille d'une page
+# à l'autre et entre la bande et les titres. Le niveau 3 de la première porte en plus trois petits
+# rectangles (< 3 pt),
 # que la fenêtre `FORME_MIN`-`FORME_MAX` écarte. `FORME_ECART` couvre la variante 7,5×9,4 du niveau 3
 # (CRB folios 43 et 191).
 FORMES = [
-    (2, 57, (9.1, 8.4)),
-    (3, 29, (7.5, 8.9)),
-    (4, 9, (8.6, 8.5)),
+    (2, 57, (9.1, 8.4), 1),
+    (3, 29, (7.5, 8.9), 1),
+    (4, 9, (8.6, 8.5), 1),
+    (1, 40, (6.5, 9.0), 0.8),
+    (2, 54, (9.7, 9.8), 0.8),
+    (3, 46, (6.4, 10.2), 0.8),
+    (4, 61, (9.4, 10.7), 0.8),
+    (5, 78, (11.0, 10.2), 0.8),
 ]
 FORME_ECART = 0.6
 FORME_MIN, FORME_MAX = 6, 12
 NOIR_MAX = 0.05
+# Une forme à la signature d'une icône reste une icône imprimée en noir enrichi (0,126, Salzenmund folio 141).
+NOIR_ICONE_MAX = 0.15
+
+# Les marqueurs que porte une bande, par niveau croissant : quatre niveaux (LDB 07 l.41), cinq (guide des
+# Hauts Elfes folio 90), ou une Carrière ouverte au niveau 3 (folio 100). La même règle au `.md` :
+# `scripts/raw/lib/schema-de-progression.mjs#COMPOSITIONS`.
+COMPOSITIONS = [
+    [1, 1, 1, 2, 3, 4],
+    [1, 1, 1, 2, 3, 4, 5],
+    [3, 3, 3, 3, 3, 4, 5],
+]
 
 # Écart horizontal (pt) qui clôt la ligne de titre à droite de son icône ; un changement de police la clôt
 # aussi (CRB folio 43 : le numéro d'appel `6` à 7,2 pt de « Brass 5 »).
@@ -110,7 +131,7 @@ def teinte(nsc):
 
 
 def mark_level(nsc):
-    """Niveau (2/3/4) d'un aplat, par sa couleur de remplissage ; None si l'aplat n'est pas une marque."""
+    """Niveau (2 à 5) d'un aplat, par sa couleur de remplissage ; None si sa teinte n'est pas au nuancier."""
     r, g, b = _rgb(nsc)
     best, level = SWATCH_MAX, None
     for lv, (sr, sg, sb), _ in SWATCHES:
@@ -121,13 +142,15 @@ def mark_level(nsc):
 
 
 def est_forme(o):
-    """Une forme vectorielle candidate au marqueur : pleine, noire, dans la fenêtre de taille des icônes."""
+    """Une forme vectorielle candidate au marqueur : pleine, noire, dans la fenêtre de taille des icônes ou
+    à la signature de l'une d'elles (5,6 pt de large au plus petit, guide des Hauts Elfes folio 90)."""
     return (
         o.fill
         and o.non_stroking_color is not None
-        and FORME_MIN < o.width < FORME_MAX
-        and FORME_MIN < o.height < FORME_MAX
-        and max(_rgb(o.non_stroking_color)) < NOIR_MAX
+        and (
+            (max(_rgb(o.non_stroking_color)) < NOIR_MAX and FORME_MIN < o.width < FORME_MAX and FORME_MIN < o.height < FORME_MAX)
+            or (max(_rgb(o.non_stroking_color)) < NOIR_ICONE_MAX and forme_level(o) is not None)
+        )
     )
 
 
@@ -136,10 +159,11 @@ def signature(o):
 
 
 def forme_level(o):
-    """Niveau (2/3/4) d'une forme candidate, par sa signature ; None si elle n'en a aucune."""
+    """Niveau (1 à 5) d'une forme candidate, par sa signature ; None si elle n'en a aucune."""
     n = len(o.pts or [])
-    for lv, pts, (w, h) in FORMES:
-        if n == pts and abs(o.width - w) <= FORME_ECART and abs(o.height - h) <= FORME_ECART:
+    for lv, pts, (w, h), echelle_min in FORMES:
+        k = min(1, max(echelle_min, o.width / w))
+        if n == pts and abs(o.width - k * w) <= FORME_ECART and abs(o.height - k * h) <= FORME_ECART:
             return lv
     return None
 
@@ -231,7 +255,7 @@ def page_titles(chars):
 def cluster_bands(rects):
     """Regroupe les aplats en BANDES par y (tolérance 2 pt — l'arrondi seul coupait 389,49/389,51).
 
-    Une bande de schéma porte au moins deux marques (niveaux 2/3/4, une chacun) : un aplat SEUL sur sa
+    Une bande de schéma porte au moins deux marques (niveaux 2 à 5) : un aplat SEUL sur sa
     ligne n'est pas un schéma, c'est une puce (mesuré : 21 carrés noirs 17×17 en colonne sur la page
     de crédits de Middenheim). Ce filtre porte sur la GÉOMÉTRIE, pas sur le contenu : une bande à deux
     marques ou plus reste candidate, et son absence d'en-tête reste une ANOMALIE, jamais un saut.
@@ -284,11 +308,14 @@ def lignes_de_colonne(page, lo, hi):
 
     Les glyphes `crossbatstfb` sont exclus (des marqueurs, pas des mots). Un blanc rejoint la ligne de son
     ordonnée sans en ouvrir une (CRB folio 43 : une rangée de blancs entre deux lignes y formait une
-    fausse ligne).
+    fausse ligne). Un glyphe hors de la page n'est pas imprimé (guide des Hauts Elfes folio 90 : une note de
+    fabrication, à gauche du bord, recouvrait l'icône d'un titre).
     """
     lignes, blancs = [], []
     for c in sorted(page.chars, key=lambda c: -c.y0):
         if "crossbat" in (c.fontname or "").lower() or not lo <= (c.x0 + c.x1) / 2 < hi:
+            continue
+        if not dans_la_page(c, page.largeur, page.hauteur):
             continue
         if not c.get_text().strip():
             blancs.append(c)
@@ -368,34 +395,41 @@ def mots_autour(col, idx, gauche, droite):
     return (avant[-1] if avant else None, apres[0] if apres else None)
 
 
-def muets(bandes_cachees, formes, glyphs):
-    """Les `id` des icônes et des `h` d'une bande dont aucun aplat n'est imprimé : peints avec elle, sous ce qui
-    la recouvre (LDB folio 46)."""
+def muets(bandes_cachees, formes, premiers):
+    """Les `id` des icônes et des marques de Niveau 1 d'une bande dont aucun aplat n'est imprimé : peints avec
+    elle, sous ce qui la recouvre (LDB folio 46)."""
     out = set()
     for y, rs in bandes_cachees:
         out.update(id(f) for f in formes if any(contient(r, f) for r in rs))
-        out.update(id(g) for g in glyphs if abs(g.y0 - y) < 14)
+        out.update(id(g) for g, _ in premiers if abs(g.y0 - y) < 14)
     return out
 
 
 def read_book(book_id, pdf_path, pages):
     bandes, titres, prose, echecs = [], [], [], []
+    bornes = {}  # premier et dernier niveau de chaque bande, par sa clé d'ordre
     police_folio = police_folio_de(book_id)
     imprimes = rendu_composite(pdf_path)
     for page in lire_pages(pdf_path, pages):
         chars = page.chars
+        formes = [o for o in page.courbes if est_forme(o)]
+        # Marques du Niveau 1, chacune avec son glyphe : le caractère imprimé, `h` pour l'icône vectorielle.
+        premiers = [(o, o.get_text()) for o in chars if "crossbat" in (o.fontname or "").lower() and o.get_text().strip()]
+        premiers += [(f, "h") for f in formes if forme_level(f) == 1]
+        formes = [f for f in formes if forme_level(f) != 1]
         aplats = [
             o
             for o in page.rects
-            if o.fill and 15 < o.width < 40 and 6 < o.height < 30 and mark_level(o.non_stroking_color)
+            if o.fill
+            and 15 < o.width < 40
+            and 6 < o.height < 30
+            and (mark_level(o.non_stroking_color) or any(forme_level(f) and contient(o, f) for f in formes))
         ]
         vus, caches, sans_dessin = imprimes(page.numero, aplats) if aplats else ([], [], [])
         bands = cluster_bands(vus)
-        formes = [o for o in page.courbes if est_forme(o)]
-        glyphs = [o for o in chars if "crossbat" in (o.fontname or "").lower() and o.get_text().strip()]
-        tus = muets(cluster_bands(caches), formes, glyphs)
+        tus = muets(cluster_bands(caches), formes, premiers)
         formes = [f for f in formes if id(f) not in tus]
-        glyphs = [g for g in glyphs if id(g) not in tus]
+        premiers = [(g, glyphe) for g, glyphe in premiers if id(g) not in tus]
         # Page de marqueurs = page qui porte une bande ou une icône classée. Ailleurs, une forme pleine et
         # noire de la même taille est un ornement (pages de crédits et de sommaire : LDB folio 5, CRB
         # folios 5 et 376, Aux Armes et VDM folio 2), pas une marque.
@@ -438,42 +472,43 @@ def read_book(book_id, pdf_path, pages):
                 return COLS[j] if d[j] < 12 else None
 
             marques = {c: [] for c in COLS}
-            for g in glyphs:
+            for g, glyphe in premiers:
                 if abs(g.y0 - y) >= 14:
                     continue
                 lues.add(id(g))
                 c = col_of((g.x0 + g.x1) / 2)
                 if c is None:
-                    echec(y, "marque de niveau 1 hors colonne", [f"x={g.x0:.1f}", g.get_text()])
+                    echec(y, "marque de niveau 1 hors colonne", [f"x={g.x0:.1f}", glyphe])
                     continue
-                marques[c].append(g.get_text())
+                marques[c].append(glyphe)
             for r in rs:
                 fond = mark_level(r.non_stroking_color)
                 incluses = [f for f in dedans if contient(r, f)]
                 niveaux = [forme_level(f) for f in incluses]
                 if len(incluses) != 1 or niveaux[0] is None:
                     echec(y, "forme non classée dans l'aplat", [f"x={r.x0:.1f}", f"fond {fond}", *map(signature, incluses)])
-                elif niveaux[0] != fond:
+                elif fond is not None and niveaux[0] != fond:
                     echec(y, "désaccord fond/forme", [f"x={r.x0:.1f}", f"fond {fond}", f"forme {niveaux[0]}", teinte(r.non_stroking_color)])
                 c = col_of((r.x0 + r.x1) / 2)
                 if c is None:
                     echec(y, "aplat hors colonne", [f"x={r.x0:.1f}", teinte(r.non_stroking_color)])
                     continue
-                marques[c].append(fond)
+                marques[c].append(next((n for n in niveaux if n), fond))
             colonnes = {}
             for c in COLS:
                 if len(marques[c]) > 1:
                     echec(y, "cellule à deux marqueurs", [c, *marques[c]])
                 colonnes[c] = marques[c][0] if marques[c] else None
-            portees = [v for v in colonnes.values() if v is not None]
-            if sorted(v for v in portees if isinstance(v, int)) != [2, 3, 4] or sum(isinstance(v, str) for v in portees) != 3:
-                echec(y, "bande hors 3 N1 + un N2 + un N3 + un N4", [f"{c}={v}" for c, v in colonnes.items() if v is not None])
+            niveaux_portes = sorted(1 if isinstance(v, str) else v for v in colonnes.values() if v is not None)
+            admise = niveaux_portes in COMPOSITIONS
+            if not admise:
+                echec(y, "bande hors des compositions admises", [f"{c}={v}" for c, v in colonnes.items() if v is not None])
             cle = (page.numero, colonne(page, rs[0])[0], -y, min(r.x0 for r in rs))
+            bornes[cle] = (niveaux_portes[0], niveaux_portes[-1]) if admise else (1, 4)
             bandes.append((cle, {"page": page.numero, "folio": folio, "titre": title, "colonnes": colonnes}))
 
-        for o in [f for f in formes if id(f) not in lues] + [g for g in glyphs if id(g) not in lues]:
-            est_glyphe = o in glyphs
-            niveau = 1 if est_glyphe else forme_level(o)
+        for o, glyphe in [(o, g) for o, g in [(f, None) for f in formes] + premiers if id(o) not in lues]:
+            niveau = 1 if glyphe else forme_level(o)
             col, idx, gauche, droite = situer(page, o)
             # Ordre de lecture : page, colonne, ligne, abscisse (CRB folio 191 : deux icônes sur une ligne).
             cle = (page.numero, colonne(page, o)[0], -(col[idx][1] if idx is not None else o.y1), o.x0)
@@ -481,20 +516,23 @@ def read_book(book_id, pdf_path, pages):
                 if niveau is None:
                     echec(o.y0, "forme non classée devant un titre", [signature(o), titre_de_ligne(droite)])
                     continue
-                titres.append((cle, {"page": page.numero, "folio": folio, "texte": titre_de_ligne(droite), "niveau": niveau, "glyphe": o.get_text() if est_glyphe else None}))
+                titres.append((cle, {"page": page.numero, "folio": folio, "texte": titre_de_ligne(droite), "niveau": niveau, "glyphe": glyphe}))
             elif niveau is None:
                 echec(o.y0, "forme non classée", [signature(o), f"x={o.x0:.1f}"])
             elif idx is None:
-                echec(o.y0, "marque hors de toute ligne de texte", [o.get_text() if est_glyphe else signature(o), f"x={o.x0:.1f}"])
+                echec(o.y0, "marque hors de toute ligne de texte", [glyphe or signature(o), f"x={o.x0:.1f}"])
             else:
                 avant, apres = mots_autour(col, idx, gauche, droite)
-                prose.append((cle, {"page": page.numero, "folio": folio, "niveau": niveau, "glyphe": o.get_text() if est_glyphe else None, "avant": avant, "apres": apres}))
+                prose.append((cle, {"page": page.numero, "folio": folio, "niveau": niveau, "glyphe": glyphe, "avant": avant, "apres": apres}))
 
-    attendu = 1
-    for (pdfpage, _, moins_y, _), t in sorted([(c, None) for c, _ in bandes] + titres, key=lambda x: x[0]):
+    ouvre, ferme = 1, 4
+    attendu = ouvre
+    for cle, t in sorted([(c, None) for c, _ in bandes] + titres, key=lambda x: x[0]):
         if t is None:
-            attendu = 1
+            ouvre, ferme = bornes[cle]
+            attendu = ouvre
             continue
+        pdfpage, _, moins_y, _ = cle
         if t["niveau"] != attendu:
             echecs.append({
                 "page": pdfpage,
@@ -503,7 +541,7 @@ def read_book(book_id, pdf_path, pages):
                 "motif": f"titre de niveau {t['niveau']} où le cycle attend le niveau {attendu}",
                 "candidats": [t["texte"]],
             })
-        attendu = t["niveau"] % 4 + 1
+        attendu = ouvre if t["niveau"] >= ferme else t["niveau"] + 1
 
     def trie(entrees):
         return [e for _, e in sorted(entrees, key=lambda t: t[0])]
@@ -527,9 +565,9 @@ def main():
     releve = []
     for b, path in zip(args.ids, pdfs_de(args.ids)):
         livre = read_book(b, path, pages)
-        par_niveau = [sum(t["niveau"] == n for t in livre["titresDeNiveau"]) for n in (1, 2, 3, 4)]
+        par_niveau = [sum(t["niveau"] == n for t in livre["titresDeNiveau"]) for n in (1, 2, 3, 4, 5)]
         print(
-            f"{b} : {len(livre['bandes'])} bandes, titres de niveau 1/2/3/4 = {'/'.join(map(str, par_niveau))}, "
+            f"{b} : {len(livre['bandes'])} bandes, titres de niveau 1/2/3/4/5 = {'/'.join(map(str, par_niveau))}, "
             f"{len(livre['prose'])} prose, {len(livre['echecs'])} échec(s)",
             file=sys.stderr,
         )

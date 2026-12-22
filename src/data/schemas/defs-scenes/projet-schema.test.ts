@@ -656,12 +656,13 @@ describe('références des bâtiments et des ancres de bataille', () => {
 
   it('une bataille résout chaque scène du pool, de la situation et des clés de rencontre', () => {
     const avecBataille = (bataille: Jouet) => projet({ scenes: [sceneMinimale({
+      encounters: [{ id: 'milice' }],
       triggers: [{
         id: 'bataille', rect: { x: 0, y: 0, w: 1, h: 1 },
         flow: { kind: 'effet', effet: { type: 'startMassBattle', battle: { puissanceAlliee: 30, puissanceEnnemie: 40, ...bataille } } },
       }],
     })] });
-    const doc = avecBataille({ scenes: ['charge'], situations: [['motivation']] });
+    const doc = avecBataille({ scenes: ['charge'], situations: [['motivation']], sceneEncounters: { charge: { id: 'milice' } } });
     expect(parserSousCatalogue(projetSchema, doc, catalogueDuProcessus()).success).toBe(true);
     const r = parserSousCatalogue(projetSchema, avecBataille({
       scenes: ['planification'], situations: [['inconnue-1615']], sceneEncounters: { planification: { id: 'milice' } },
@@ -910,6 +911,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
       documents: [],
       etats: [],
       ambitions: [],
+      clotures: [],
     };
     expect(fautes(projet({ narratif }))).toEqual([
       'Bloc narratif › indice « indice-1 » › affaire :: affaire inconnue « affaire-fantome » (narratif.affaires).',
@@ -925,6 +927,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
       documents: [],
       etats: [],
       ambitions: [],
+      clotures: [],
     };
     expect(fautes(projet({ narratif }))).toEqual([
       'Bloc narratif › PNJ « gobelin » › identifiant :: l\'id de preset PNJ « gobelin » collisionne avec un id de la règle globale (créature, possession, véhicule ou structure).',
@@ -932,7 +935,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
   });
 
   it('(b ter) un preset sans base ni profil → rouge nommé (contrat de `presetPnjSchema`)', () => {
-    const narratif = { affaires: [], indices: [], presetsPnj: [{ id: 'le-borgne' }], objets: [], documents: [], etats: [], ambitions: [] };
+    const narratif = { affaires: [], indices: [], presetsPnj: [{ id: 'le-borgne' }], objets: [], documents: [], etats: [], ambitions: [], clotures: [] };
     expect(fautes(projet({ narratif }))).toEqual([
       'Bloc narratif › PNJ « le-borgne » :: ni base ni profil (au moins l\'un des deux est requis).',
     ]);
@@ -955,6 +958,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
       documents: [],
       etats: [],
       ambitions: [],
+      clotures: [],
     };
     expect(parserSousCatalogue(projetSchema, projet({ scenes, narratif }), catalogueDuProcessus()).success).toBe(true);
   });
