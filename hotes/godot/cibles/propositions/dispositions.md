@@ -28,10 +28,9 @@ glisse ; le fond ne range rien d'autre, aucune règle de feuille propre à un é
 écarts. Les grilles de `PLACES` : la fenêtre du bas ; le socle (quatre cases égales du bandeau, `socle/case-*`, qu'il
 y ait quatre héros ou moins ; à la barre de l'actif une place d'onglet par famille dans l'ordre Action, Situation,
 Gestes, de même largeur active ou non, trois places de plaque et cinq de geste) ; l'actif au pied de l'ordre
-du tour (`ordre/actif`) ; les onglets des sections de la fiche, des dossiers et de la progression (cinq places, la
+du tour (`ordre/actif`) ; les onglets des sections de la fiche et des dossiers (cinq places, la
 fiche du héros dans l'ordre Attaques, Compétences, Talents, Sorts, Possessions) et ceux du panneau de bord ; la colonne du choix de la création (quatre rangées, la haute des deuxième
-et troisième, la liste et son pied : `heros.md`, « Grille du choix ») ; le pied de
-l'identité qui progresse ; le grand titre libre de l'ouverture (sur-titre, nom, filet, suite, puis au chapitre la toile
+et troisième, la liste et son pied : `heros.md`, « Grille du choix ») ; le grand titre libre de l'ouverture (sur-titre, nom, filet, suite, puis au chapitre la toile
 et le corps) et la colonne des entrées (la principale, l'instant qu'elle reprend, les autres) ; sous la bannière d'issue
 d'un combat, ce qu'elle laisse et sa sortie ; la grille des colonnes (`colonne`, `sources/gestes.js` : la tête, le corps qui défile sous
 elle, ou le plein, le corps sur la bande de la tête quand le panneau n'en a pas, ce qui décide au pied du corps
@@ -100,7 +99,7 @@ Les rects sont ceux de `CADRES` ; cette table dit qui occupe chaque rôle.
 | `ouvrir-1`, `ouvrir-2`, `journal`, `regard`, `gestes-du-groupe`, `frise` | les écrans à ouvrir, le journal (fil des évènements, hors combat et en combat), le regard et les gestes de l'exploration, la frise de la route |
 | `carte-du-monde`, `carte-de-la-ville` | les cartes d'un lieu |
 | `round`, `ordre`, `systeme`, `fin-du-tour`, `journal-entier` | la borne du round, l'ordre d'initiative (l'actif en bas), le système en combat, la fin du tour, le journal entier ouvert |
-| `identite`, `profil`, `figure`, `sections`, `progression-gauche`, `progression-droite` | la fiche et les dossiers : identité, bande du profil (ou chemin de carrière), silhouette, sections ; les deux panneaux de la progression |
+| `identite`, `profil`, `figure`, `sections`, `progression-gauche`, `progression-droite` | la fiche et les dossiers : identité, bande du profil, silhouette, sections ; les deux panneaux de la fiche d'aventure (`fiche`, `hotes/kit/fiche.ts`) |
 | `etapes`, `choix`, `detail`, `registre-des-etapes`, `pas-du-parcours`, `groupe-en-bande` | le parcours par étapes (`parcoursParEtapes`, la création d'un héros) : frise des étapes, choix de l'étape ouverte, détail, registre de ce que chaque étape a retenu, gestes de pas au coin, groupe en bande |
 | `fermer`, `colonne-gestion`, `registre`, `signets`, `affaire`, `emplacements`, `avis`, `feuillets-de-seance`, `groupe-de-seance`, `campagnes`, `tablee`, `volet-droit` | les écrans de gestion : croix, panneau de commande, registre et ses signets, affaire du carnet, sauvegardes, fin de séance, nouvelle partie, coop |
 | `titre-libre`, `entrees`, `outils`, `seance-du-chapitre` | l'ouverture : grand titre, colonne des entrées, outils de l'accueil, fin de séance d'un chapitre |
@@ -171,8 +170,8 @@ principale en tête) ; aux chapitres « Continuer » au-dessus de « Plus tard �
 registre et ses `signets`, ses lignes défilent ; l'action principale au pied de l'objet qu'elle concerne, ou en
 `action-de-coin` si elle concerne tout l'écran. Le détail d'une sauvegarde choisie se pose par-dessus le registre.
 
-**3. Fiche** (fiche du héros, progression, création, dossiers) : `identite`, `profil`, puis `figure` et `sections`, ou
-les deux panneaux de la progression ; le groupe réduit au `socle` (une case par héros autre que celui de la fiche) ;
+**3. Fiche** (fiche du héros, création, dossiers) : `identite`, `profil`, puis `figure` et `sections`, ou les deux
+panneaux de la fiche d'aventure ; le groupe réduit au `socle` (une case par héros autre que celui de la fiche) ;
 `fermer`, le système dans `coins`. Le parcours par étapes (`GABARITS.parcours`, la création d'un héros ; disposition
 validée le 2026-12-15, https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351) : `etapes` (la croix dedans),
 `choix`, `detail`, `registre-des-etapes` (le porteur et ce que chaque étape a retenu, sans figure), le retour au-dessus
@@ -254,7 +253,7 @@ signets.
    En combat : 22 / 76. *Changent :* options et compendium (5 pages, de 14 / 8 à 22 / 18) ; dossiers (4 pages,
    la croix remonte à 22 / 18 puisque le système descend) ; éditeur (4 pages, croix de 38 → 44 px, 37 / 19).
    La création garde 51 / 27. *Raison :* même geste, même endroit ; les deux exceptions ont une raison d'écran.
-3. **Fiche du héros : croix.** La fiche, la progression, la création et les dossiers ferment par la croix ; le
+3. **Fiche du héros : croix.** La fiche, la création et les dossiers ferment par la croix ; le
    bas-gauche reste vide. *Change :* rien. *Raison :* une fiche est un écran posé par-dessus le jeu, pas un lieu qu'on
    quitte ; la création jugée ferme déjà par la croix.
 4. **Le groupe sous une fenêtre du bas.** Hors combat, la fenêtre remplace le bandeau : le groupe disparaît, le héros

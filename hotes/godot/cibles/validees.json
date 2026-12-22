@@ -79,16 +79,6 @@
     "empreinte": "a703f0b1a3ac272e6d6ad6ff5c0e688c679e68195fa48e2a94651fae629f907d",
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
   },
-  "changement-de-carriere-progression-changement-de-carriere-saut": {
-    "date": "2026-12-22",
-    "empreinte": "a21a77a258c9892ab98415fcd897bd8621a57d924b00ad172dda3168c89f703e",
-    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7945880805"
-  },
-  "changement-de-carriere-progression-changement-de-carriere": {
-    "date": "2026-12-18",
-    "empreinte": "710615cc2f8c262bfb72043538e559736327be930bb3d2c718fc83c03ab3ea73",
-    "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
-  },
   "chapitre-fin": {
     "date": "2026-12-17",
     "empreinte": "8c8ee6c120636d7c379b24d0bbd49414f0a49f7eb3b075e033927bac9f53c4d7",
@@ -323,21 +313,6 @@
     "date": "2026-12-17",
     "empreinte": "b5a4d71512f810682af33d5a0833826031fc9ca54697e818d4f30ca1f8bf8e23",
     "accord": "https://github.com/MyEdO/game/issues/7066#issuecomment-7823545375"
-  },
-  "depense-d-experience-progression-depense-d-experience-creneaux": {
-    "date": "2026-12-18",
-    "empreinte": "72c262d1eff79a4649af49b3a9560d10af68e948fce758c389861ef3c0fceb7c",
-    "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
-  },
-  "depense-d-experience-progression-depense-d-experience-sorts": {
-    "date": "2026-12-18",
-    "empreinte": "5a2982df7c097474e905c8d781268e314ae56a553802758d3a84be047489bec5",
-    "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
-  },
-  "depense-d-experience-progression-depense-d-experience": {
-    "date": "2026-12-18",
-    "empreinte": "5177f5dfd34ba2358c37bf159e8484581912e0807e357fefa9030eb205e67167",
-    "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
   },
   "desengagement-desengagement": {
     "date": "2026-12-03",

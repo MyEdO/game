@@ -5,7 +5,7 @@
 import type { Reserves } from './dome.ts';
 import type { Entite } from '../../../../../../src/hote/elements.ts';
 import { herosDuBandeau, ligne } from './elements.ts';
-import type { Combattant, Dit, HerosDuGroupe } from './maquette.ts';
+import type { Combattant, HerosDuGroupe } from './maquette.ts';
 
 export type Id = 'bjorn' | 'mira' | 'aldric' | 'greta';
 const HEROS: Record<Id, { nom: string; carriere: string; blessures: number; max: number; reserves: Reserves }> = {
@@ -29,10 +29,9 @@ export const combattants = (autres: Record<string, Combattant> = {}): Record<str
   bjorn: combattant('bjorn'), mira: combattant('mira'), aldric: combattant('aldric'), greta: combattant('greta'), ...autres,
 });
 
-/** Le groupe du bandeau, ce que dit chaque héros ; `choisi`, le héros choisi. */
-export const groupe = (dits: Partial<Record<Id, Dit>> = {}, choisi: Id | null = null): HerosDuGroupe[] => IDS.map((id) => ({
+/** Le groupe : chaque héros, son nom, sa carrière et ses Blessures. */
+export const groupe = (): HerosDuGroupe[] => IDS.map((id) => ({
   id, nom: HEROS[id].nom, carriere: HEROS[id].carriere, blessures: HEROS[id].blessures, max: HEROS[id].max,
-  ...(dits[id] ? { dit: dits[id] } : {}), ...(id === choisi ? { choisi: true } : {}),
 }));
 
 /** Le groupe au bandeau du kit (`herosDuBandeau`), aucune fiche ouverte ; `indemne`, sans aucune Blessure perdue ; le rôle

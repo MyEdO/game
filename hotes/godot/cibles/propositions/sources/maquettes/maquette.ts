@@ -14,7 +14,7 @@ export interface Ecran {
   etats: [Etat, ...Etat[]];
 }
 
-export type Etat = EtatDeCombat<'fenetreDeCombat'> | EtatDeCombat<'combat'> | IssueDuCombat | EtatDuKit<'options', 'gestion'> | Nuit | BatailleDeMasse | Interlude | Soins | Commerce | Escale | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'> | DepenseDExperience | ChangementDeCarriere
+export type Etat = EtatDeCombat<'fenetreDeCombat'> | EtatDeCombat<'combat'> | IssueDuCombat | EtatDuKit<'options', 'gestion'> | Nuit | BatailleDeMasse | Interlude | Soins | Commerce | Escale | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'>
   | EtatDuKit<'accueil', 'ouverture'> | EtatDuKit<'menu', 'ouverture'> | ChapitreAuKit | EtatDuKit<'seance', 'gestion'> | EtatDuKit<'sauvegardes', 'gestion'> | NouvellePartie | CompendiumAuKit | EtatDuKit<'salon', 'gestion'> | EtatDEdition | EtatDuKit<'lieu'>;
 
 /** Un état que le kit monte (`Kit.monterLeGabarit`, `monterAuKit` de `../rendu.js`) : son gabarit de maquette `G`, le
@@ -109,20 +109,13 @@ export type EtatDEdition = EtatDuKit<'edition'> & { zones: Pick<ZonesDeLEditeur,
 
 /* ───────── les lieux et la route ───────── */
 
-/** Ce que dit un héros du bandeau : le poste ou l'activité qu'il tient (son id), la phrase ; `mal`, une blessure ;
- *  ou ce qui l'attend (une marque à poser), `sombre` quand rien ne le presse. */
-export type Dit = { id?: string; texte: string; mal?: true } | { attend: string; sombre?: true };
-
-/** Un héros du bandeau : son id (son buste), son nom, sa carrière, ses Blessures (sans elles, il se crée encore),
- *  ce qu'il dit ; `choisi`. */
+/** Un héros du bandeau : son id (son buste), son nom, sa carrière, ses Blessures (sans elles, il se crée encore). */
 export interface HerosDuGroupe {
   id: string;
   nom: string;
   carriere: string;
   blessures?: number;
   max?: number;
-  dit?: Dit;
-  choisi?: true;
 }
 
 /** Le trajet sur la carte : son titre, d'où, vers où, la part faite. */
@@ -230,110 +223,6 @@ export type Carac = 'M' | 'CC' | 'CT' | 'F' | 'E' | 'I' | 'Ag' | 'Dex' | 'Int' |
 export interface Compte {
   n: number;
   sur: number;
-}
-
-/** Une ligne d'une liste à choisir : son nom, sa précision ; `choisie` ; fermée, sa raison, lue au survol. */
-export interface Option {
-  nom: string;
-  precision?: string;
-  choisie?: true;
-  refus?: string;
-  survol?: true;
-}
-
-/** L'identité du héros qui progresse : son buste, son nom, son espèce, son niveau, sa Classe et son rang ; ses PX et ce
- *  qu'il en restera après l'achat pressé ; ce que le niveau exige pour s'achever ; ses gestes, ou le niveau achevé, et la
- *  note qui les suit. */
-export interface IdentiteQuiProgresse {
-  id: string;
-  nom: string;
-  espece: string;
-  niveau: string;
-  classe: string;
-  rang: number;
-  px: number;
-  apres?: number;
-  exigences: { texte: string; fait?: true; compte?: Compte }[];
-  gestes?: (Geste & { px?: number })[];
-  acheve?: true;
-  note: string;
-}
-
-/** Une Compétence à augmenter : sa Caractéristique, son nom, sa précision, ses Augmentations, son Test, son prix ;
- *  `exigee`, elle compte déjà pour le niveau ; `pressee`. Un emplacement « (Au choix) » : `aDesigner` ; ouvert, ses
- *  spécialisations et celle retenue. */
-export interface CompetenceAAugmenter {
-  carac: Carac;
-  nom: string;
-  precision?: string;
-  augmentations: number;
-  test: number;
-  px: number;
-  exigee?: true;
-  pressee?: true;
-  aDesigner?: true;
-  specialisations?: { noms: string[]; retenue: string };
-}
-
-/** Un Talent à prendre : son pictogramme, son nom, ce qu'il est ; son prix, ou la raison qui le ferme. */
-export interface TalentAPrendre {
-  icone: string;
-  nom: string;
-  sous: string;
-  px?: number;
-  refus?: string;
-}
-
-/** Un Sort à apprendre : son nom, son NI, son prix ; connu, le prix de son composant. */
-export interface SortAApprendre {
-  nom: string;
-  ni: number;
-  px?: number;
-  composant?: Sous;
-}
-
-/** La dépense d'expérience, au gabarit de la fiche : l'identité, le profil (la valeur, les Augmentations, le prix de la
- *  suivante, `carriere`), les Compétences de la carrière et celles hors carrière ; l'onglet ouvert, ses Talents ou ses
- *  Sorts par liste (la rubrique, sa note) et la bourse qui paie les composants ; le groupe. */
-export interface DepenseDExperience {
-  nom: string;
-  gabarit: 'fiche';
-  identite: IdentiteQuiProgresse;
-  profil: { carac: Carac; valeur: number; augmentations?: number; px?: number; carriere?: true }[];
-  competences: CompetenceAAugmenter[];
-  horsCarriere: number;
-  ouvert: 'Talents' | 'Sorts';
-  talents?: { rubrique: string; note: string; talents: TalentAPrendre[] };
-  sorts?: { listes: { rubrique: string; note: string; sorts: SortAApprendre[] }[]; bourse: { heros: string; avoir: Sous } };
-  groupe: HerosDuGroupe[];
-}
-
-/** Une station du chemin de carrière : son nom, son niveau, son Statut ; `tenu`, `acheve` ; son état (passée ou tenue,
- *  visée, ouverte par la règle des sauts, hors d'atteinte) ; ses PX ; la raison qui la ferme, lue au survol. */
-export interface Station {
-  nom: string;
-  niveau: number;
-  statut: string;
-  tenu?: true;
-  acheve?: true;
-  etat: 'faite' | 'visee' | 'ouverte' | 'loin';
-  px?: number;
-  refus?: string;
-  survol?: true;
-}
-
-/** Le changement de carrière, au gabarit de la fiche : l'identité, le chemin de la carrière (son nom, sa Classe, ses
- *  stations) ; la page du niveau visé (son ruban, son nom, sa carrière, son niveau et son Statut, ce qu'il ouvre, sa note,
- *  le geste et son prix) ; une autre carrière (les Classes et leur prix, les carrières, le niveau d'arrivée, la note) ; le
- *  groupe. */
-export interface ChangementDeCarriere {
-  nom: string;
-  gabarit: 'fiche';
-  identite: IdentiteQuiProgresse;
-  chemin: { carriere: string; classe: string; stations: Station[] };
-  vise: { ruban: string; nom: string; carriere: string; niveau: number; statut: string; ouvre: { rubrique: string; genre: 'caracteristique' | 'competence' | 'talent' | 'objet'; noms: string[] }[]; note: string; geste: string; px: number };
-  autre: { classes: { id: string; nom: string; px: number; choisie?: true; fermee?: true }[]; carrieres: Option[]; arrivee?: { valeurs: string[]; tenue: number }; note: string };
-  groupe: HerosDuGroupe[];
 }
 
 /* ───────── l'accueil et le système ───────── */
