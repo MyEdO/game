@@ -11,7 +11,9 @@
  * Le CONTEXTE (`MagicEnvironment`) est fourni par l'appelant, comme `WindContext` : le moteur pur ne
  * connaît ni la scène ni le calendrier.
  */
+import type { z } from 'zod';
 import type { Combatant, LigneDeDR } from './types';
+import type { etatMagiqueSchema } from '../data/schemas/grammaire/etatMagique';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { estMagieDuChaos } from './combatFeatures/dispatch';
@@ -34,28 +36,12 @@ export type { PhenomenonTest };
 /** Forme MINIMALE d'un sort pour la résolution : son id et son Domaine (`auDomaineDuLancement`), sa famille. */
 type SpellDomainRef = { id?: string; domainId?: { id: string }; family?: CastingKind };
 
+/** État magique du LIEU courant, tel que la scène l'écrit et que l'appelant le fournit. Vide = aucun phénomène connu. */
+export type MagicEnvironment = z.input<typeof etatMagiqueSchema>;
+
 /** Une OCCURRENCE de phénomène dans le lieu courant : l'id du phénomène au registre + les paramètres
  *  que le RAW laisse au site (Vents réfractés, DR choisi dans la fourchette imprimée). */
-export interface ArcaneOccurrence {
-  /** Id d'une entrée `phenomena` d'`arcane-phenomena.json`. */
-  id: string;
-  /** DR effectif retenu dans la fourchette `[dr, drMax]` du RAW (ou le DR tiré du Round pour un
-   *  `drDie`). Absent = borne BASSE de la fourchette, jamais la plus favorable au lanceur. */
-  dr?: number;
-  /** Vents effectivement réfractés par le site (ids de `domains.json`) : RESTRICTION des seuls
-   *  modificateurs qui la déclarent (`windRestricted`), jamais un élargissement de portée. */
-  winds?: readonly string[];
-}
-
-/** État magique du LIEU courant, fourni par l'appelant (état). Vide = aucun phénomène connu. */
-export interface MagicEnvironment {
-  /** Id d'un palier de `saturationLevels` (`arcane-phenomena.json`). */
-  saturationLevelId?: string;
-  /** Vent(s) prépondérant(s) de la zone (ids de `domains.json`). */
-  dominantWinds?: readonly string[];
-  /** Phénomènes arcaniques présents. */
-  phenomena?: readonly ArcaneOccurrence[];
-}
+type ArcaneOccurrence = NonNullable<MagicEnvironment['phenomena']>[number];
 
 /** Le modificateur porte-t-il sur CE Sort ? Plusieurs clés de `scope` = OU (le RAW énumère
  *  « la Sorcellerie, la Magie noire ou le Chaos »). `scope` absent = tous les Domaines. */

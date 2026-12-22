@@ -744,7 +744,20 @@ describe('le porteur singulier `scene` du geste `valeur` (#3606)', () => {
     const saisi = jouer(s, surLaScene(s, ['startMessage', 'texte'], texte));
     expect(sceneEditee(saisi).startMessage).toEqual({ texte, adapteDe });
     expect('startMessage' in sceneEditee(jouer(saisi, surLaScene(saisi, ['startMessage', 'texte']))), 'vidé : le message quitte la scène, provenance comprise').toBe(false);
-    expect(jouer(saisi, surLaScene(saisi, ['desc'], 'Une salle.')), 'hors du message, la scène n’offre rien').toBe(saisi);
+    expect(jouer(saisi, surLaScene(saisi, ['desc'], 'Une salle.')), 'un champ que le formulaire n’offre pas ne s’écrit pas').toBe(saisi);
+  });
+
+  it('l’état magique : ses axes se posent puis se retirent un à un ; le dernier champ retiré, la scène ne porte plus `magie`', () => {
+    const s = ouverteSur(emptyScene('session', 4, 4));
+    const { saturationLevels, phenomena } = s.catalogue['arcane-phenomena.json'];
+    const poser = (x: SessionDEdition, chemin: (string | number)[], ...valeur: unknown[]) => jouer(x, surLaScene(x, ['magie', ...chemin], ...valeur));
+    const un = poser(poser(poser(s, [], {}), ['phenomena'], []), ['phenomena', 0], { id: phenomena[0].id });
+    const pose = poser(poser(un, ['phenomena', 0, 'dr'], 2), ['saturationLevelId'], saturationLevels[0].id);
+    expect(sceneEditee(pose).magie).toEqual({ phenomena: [{ id: phenomena[0].id, dr: 2 }], saturationLevelId: saturationLevels[0].id });
+    const sansPhenomene = poser(pose, ['phenomena', 0]);
+    expect(sceneEditee(sansPhenomene).magie?.phenomena ?? []).toEqual([]);
+    const vide = poser(poser(sansPhenomene, ['phenomena']), ['saturationLevelId']);
+    expect('magie' in sceneEditee(vide)).toBe(false);
   });
 });
 
