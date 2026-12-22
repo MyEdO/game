@@ -13,7 +13,7 @@ import { clicDuCombattant } from '../../../src/hote/projection';
 import {
   ACTIONS,
   CLIC_DU_CHAMP,
-  refusDit,
+  humanizeRefus,
 } from '../../../src/noyau/index';
 import type { Bouton, Choix, Entite, Jet, Ligne, Puce } from '../../../src/hote/elements';
 import { t } from '../../../src/i18n';
@@ -178,7 +178,7 @@ describe('un tour complet par le pont', () => {
     const fixe = (o: (typeof fermees)[number]) => !o.candidats.length && o.geste !== null && (o.economie === 'action' || o.economie === 'aucun');
     expect(fermees.filter(fixe).length, 'l’Action jouée, des plaques se ferment').toBeGreaterThan(0);
     expect(fermees.filter((o) => !fixe(o)).length, 'l’Action jouée, des offres hors emplacement fixe se ferment').toBeGreaterThan(0);
-    expect(fermees.filter(fixe).map((o) => barre.find((c) => c.id === `economie/${o.economie}`)?.valeurs.find((b) => b.id === o.id)?.refus), 'une offre fermée d’un emplacement fixe reste, refusée avec sa raison').toEqual(fermees.filter(fixe).map((o) => refusDit(o.refus)));
+    expect(fermees.filter(fixe).map((o) => barre.find((c) => c.id === `economie/${o.economie}`)?.valeurs.find((b) => b.id === o.id)?.refus), 'une offre fermée d’un emplacement fixe reste, refusée avec sa raison').toEqual(fermees.filter(fixe).map((o) => humanizeRefus(o.refus)));
     const montres = [...barre.map((c) => c.id), ...barre.flatMap((c) => c.valeurs.map((b) => b.id))];
     expect(fermees.filter((o) => !fixe(o)).filter((o) => montres.includes(o.id) || montres.includes(`offre/${o.id}`)).map((o) => o.id), 'une offre fermée hors emplacement fixe quitte la barre').toEqual([]);
     expect(barre.filter((c) => c.id !== 'economie/action' && c.id !== 'economie/aucun').flatMap((c) => [c, ...c.valeurs]).filter((x) => x.refus !== null).map((x) => x.id), 'une liste ouverte ne porte que des valeurs ouvertes').toEqual([]);

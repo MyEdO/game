@@ -25,7 +25,7 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { catalogueAvecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../data/schemas/catalogue/dotationsDeTest.testkit';
 import { dotationsDuPnj, emplacementsDeDotation, porteurDeLEspece, porteurDuProfil, valeursDeLEmplacement } from './trappingChoices';
 import { craftAtoutCount } from './qualities/craftEconomy';
-import { availableChars, skillSlots, talentSlots } from './careerSlots';
+import { availableChars, refKey, skillSlots, talentSlots } from './careerSlots';
 import { isCareerLevelComplete } from './advancement';
 import { augmenterLaCompetence } from './character';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -114,7 +114,7 @@ describe('ce qu’un Talent ajoute aux carrières est de carrière dès le Nivea
   it('Frénésie, ajoutée par Flagellant, est un Talent offert des Niveaux suivants : l’auteur la choisit au Soldat', () => {
     expect(refusDuParcours(flagellant, { size: 'moyenne' }, cat)).toBeUndefined();
     expect(talentsDuParcours(flagellant, cat).niveaux.soldat.map((n) => n.offerts.includes('frenesie'))).toEqual([true, true]);
-    expect(refusDuParcours({ carrieres: { soldat: 2 }, talentsDeCarriere: { soldat: [{ id: 'frenesie' }] } }, { size: 'moyenne' }, cat)).toMatch(/frenesie/);
+    expect(refusDuParcours({ carrieres: { soldat: 2 }, talentsDeCarriere: { soldat: [{ id: 'frenesie' }] } }, { size: 'moyenne' }, cat)).toEqual({ motif: 'parcoursTalentNonOffert', ref: 'frenesie', carriere: 'soldat' });
     expect(parcoursRetouche({ ...flagellant, talentsDeCarriere: { soldat: [{ id: 'frenesie' }] } }, { size: 'moyenne' }, cat).talentsDeCarriere).toBeUndefined();
     expect(porte(flagellant).talents.map((t) => t.talentId)).toContain('frenesie');
   });
@@ -195,7 +195,7 @@ describe('armes au choix du PNJ : joker d’un Groupe d’armes, joker à Atout 
     expect(items.find((i) => i.trappingId === 'rapiere')!.qualities.filter((q) => fabricationAtouts(sous).some((a) => a === q.id))).toHaveLength(1);
   });
   it('refuse une arme hors du Groupe du joker, admet une arme du Groupe et un Atout de Fabrication', () => {
-    expect(refusDuParcours({ carrieres: { artiste: 1 }, dotationsDeCarriere: { [dot([5])]: 'rapiere' } }, { size: 'moyenne' }, sous)).toMatch(/valeur/);
+    expect(refusDuParcours({ carrieres: { artiste: 1 }, dotationsDeCarriere: { [dot([5])]: 'rapiere' } }, { size: 'moyenne' }, sous)).toEqual({ motif: 'parcoursDotationHorsValeurs', valeur: 'rapiere', adresse: dot([5]) });
     expect(refusDuParcours({ carrieres: { artiste: 1 }, dotationsDeCarriere: { [dot([5])]: 'grande-hache', [dot([6])]: 'rapiere', [dot([6, 0])]: 'solide' } }, { size: 'moyenne' }, sous)).toBeUndefined();
   });
 });
@@ -220,16 +220,16 @@ describe('Atouts au choix d’une dotation de Haute Qualité : le Noble 4 (LDB 0
 describe('refusDuParcours et parcoursRetouche', () => {
   it('refuse un Niveau absent, un Talent qu’aucun Niveau atteint n’offre, une Compétence sans emplacement, une dotation hors emplacement', () => {
     expect(refusDuParcours({ carrieres: { medecin: 3 } }, { size: 'moyenne' }, cat)).toBeUndefined();
-    expect(refusDuParcours({ carrieres: { medecin: 5 } }, { size: 'moyenne' }, cat)).toMatch(/Niveau 5/);
-    expect(refusDuParcours({ carrieres: { medecin: 1 }, talentsDeCarriere: { medecin: [{ id: 'chirurgie' }] } }, { size: 'moyenne' }, cat)).toMatch(/chirurgie/);
-    expect(refusDuParcours({ carrieres: { medecin: 1 }, competencesDeCarriere: { medecin: [{ id: 'savoir', spec: 'histoire' }] } }, { size: 'moyenne' }, cat)).toMatch(/savoir/);
-    expect(refusDuParcours({ carrieres: { artiste: 1 }, dotationsDeCarriere: { [adresseDeCreation.dotation([0])]: 3 } }, { size: 'moyenne' }, cat)).toMatch(/valeur/);
-    expect(refusDuParcours({ carrieres: { medecin: 1 }, dotationsDeCarriere: { [adresseDeCreation.dotation([0])]: 0 } }, { size: 'moyenne' }, cat)).toMatch(/emplacement/);
+    expect(refusDuParcours({ carrieres: { medecin: 5 } }, { size: 'moyenne' }, cat)).toEqual({ motif: 'parcoursNiveauInconnu', carriere: 'medecin', niveau: 5 });
+    expect(refusDuParcours({ carrieres: { medecin: 1 }, talentsDeCarriere: { medecin: [{ id: 'chirurgie' }] } }, { size: 'moyenne' }, cat)).toEqual({ motif: 'parcoursTalentNonOffert', ref: 'chirurgie', carriere: 'medecin' });
+    expect(refusDuParcours({ carrieres: { medecin: 1 }, competencesDeCarriere: { medecin: [{ id: 'savoir', spec: 'histoire' }] } }, { size: 'moyenne' }, cat)).toEqual({ motif: 'parcoursCompetenceSansEmplacement', competence: refKey('savoir', 'histoire'), carriere: 'medecin' });
+    expect(refusDuParcours({ carrieres: { artiste: 1 }, dotationsDeCarriere: { [adresseDeCreation.dotation([0])]: 3 } }, { size: 'moyenne' }, cat)).toEqual({ motif: 'parcoursDotationHorsValeurs', valeur: 3, adresse: adresseDeCreation.dotation([0]) });
+    expect(refusDuParcours({ carrieres: { medecin: 1 }, dotationsDeCarriere: { [adresseDeCreation.dotation([0])]: 0 } }, { size: 'moyenne' }, cat)).toEqual({ motif: 'parcoursDotationSansEmplacement', adresse: adresseDeCreation.dotation([0]), carriere: 'medecin', niveau: 1 });
   });
   it('refuse au joker nu du Soldat un canon ratling pour un humain, l’admet pour un skaven (arbitrage #4110, 2026-11-16)', () => {
     const joker = emplacementsDeDotation(dotationsDuPnj('soldat', 2, cat)).find((e) => e.sorte === 'joker' && e.ref.groupe === undefined)!;
     const p: ParcoursDeCarriere = { carrieres: { soldat: 2 }, dotationsDeCarriere: { [joker.adresse]: 'canon-ratling' } };
-    expect(refusDuParcours(p, porteurDeLEspece(findSpeciesById('humains-reiklander')!, cat), cat)).toMatch(/valeur/);
+    expect(refusDuParcours(p, porteurDeLEspece(findSpeciesById('humains-reiklander')!, cat), cat)).toEqual({ motif: 'parcoursDotationHorsValeurs', valeur: 'canon-ratling', adresse: joker.adresse });
     expect(refusDuParcours(p, porteurDuProfil(findCreatureById('skaven')!, cat), cat)).toBeUndefined();
   });
   it('retouché, le parcours perd ce que ses Niveaux n’offrent plus', () => {

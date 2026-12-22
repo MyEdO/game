@@ -15,10 +15,9 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { cargoTotalEnc, removeCargo, type CargoLot } from '../engine/cargo';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { entreeDeDonnee, type EntreeDuJournal, type EtatDuLieuJournalise, type RaisonDuRefus, type RefusDuCanal } from '../engine/journal';
+import { entreeDeDonnee, type EntreeDuJournal, type EtatDuLieuJournalise, type RaisonDuRefus } from '../engine/journal';
 import { positionDuGroupe } from './compagnies';
 import { nomDuLieu } from './worldMap';
-import { t } from '../i18n';
 
 /** Ce que lit le fret : le fret des lieux, la position du groupe et le catalogue de la partie. */
 export type EtatDuFret = Pick<Jeu, 'fretDesLieux' | 'compagnies' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>;
@@ -36,13 +35,13 @@ export const nomDeLaMarchandise = (s: EtatDuFret, cargo: string): string => entr
 
 /** Pourquoi le fret du lieu du groupe ne fournit pas les lignes `lignes`, chaque marchandise sommée : sans position, ou la
  *  première marchandise qu'il ne tient pas en assez d'Encombrement ; `null` s'il les fournit. */
-export function refusDuFret(s: EtatDuFret, lignes: readonly FretDuPrix[]): RefusDuCanal | null {
+export function refusDuFret(s: EtatDuFret, lignes: readonly FretDuPrix[]): RaisonDuRefus | null {
   if (!lignes.length) return null;
   const lieu = lieuDuFret(s);
   if (lieu === undefined) return { motif: 'horsDesLieux' };
   for (const [cargo, enc] of sommeDesLignes(lignes)) {
     const stock = fretDuLieu(s, lieu, cargo);
-    if (stock < enc) return t('eff.fretRefuse', { cargo: nomDeLaMarchandise(s, cargo), n: enc, stock });
+    if (stock < enc) return { motif: 'fretInsuffisant', cargo: { id: cargo }, n: enc, stock };
   }
   return null;
 }
@@ -72,7 +71,7 @@ const ecrireLeFret = (get: Get, set: Set, lieu: IdDeLieu, ecrire: (lots: CargoLo
 
 /** Prend les lignes `lignes` au fret du lieu du groupe, tout ou rien : un refus (`refusDuFret`) laisse le fret tel quel et
  *  se rend. */
-export function prendreLeFret(get: Get, set: Set, lignes: readonly FretDuPrix[]): RefusDuCanal | null {
+export function prendreLeFret(get: Get, set: Set, lignes: readonly FretDuPrix[]): RaisonDuRefus | null {
   const refus = refusDuFret(get(), lignes);
   if (refus || !lignes.length) return refus;
   const lieu = lieuDuFret(get())!;

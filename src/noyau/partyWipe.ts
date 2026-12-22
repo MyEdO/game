@@ -6,7 +6,7 @@
  * ne constatait la non-viabilité du groupe : un groupe entier mort de faim en mer laissait le voyage
  * continuer. `checkPartyWiped` est le pendant hors-combat, appelé aux carrefours de mort hors combat
  * (`avancerLeTemps` après l'entretien, la clôture de toute séquence hors combat — modale ou pilote
- * immédiat, `piloteInterrompu` —, la damnation) — il présente le
+ * immédiat, `piloteInterrompu` —, la damnation, la clôture du tour de campagne sans engagé vivant) — il présente le
  * MÊME écran de défaite (drapeau `partyWiped`, lu par `CampaignView`) et purge les flux SUSPENDUS.
  *
  * Prédicat IDENTIQUE à la victoire de combat : « aucun héros hors d'action » (`isOutOfAction` couvre
@@ -14,6 +14,7 @@
  * mort ou inconscient de faim.
  */
 import { isOutOfAction } from '../engine/conditions';
+import { employeurDuGroupe, herosDeLaReserve } from './compagnies';
 import type { Get, Set } from './flowTypes';
 import { rencontreEngagee } from './monde/combatants';
 import type { PendingCascade } from './pendings';
@@ -47,10 +48,12 @@ export function checkPartyWiped(get: Get, set: Set): boolean {
   return true;
 }
 
-/** Prédicat de non-viabilité, SANS constat : « aucun héros encore en action ». */
+/** Prédicat de non-viabilité, SANS constat : aucun héros engagé encore en action, et aucune compagnie n'emploie un vivant
+ *  des siens (`employeurDuGroupe`). MyEdO/game#7024 */
 function groupeNonViable(get: Get): boolean {
-  const party = get().party;
-  return party.length > 0 && !party.some((h) => !isOutOfAction(h));
+  const s = get();
+  const siens = s.party.length > 0 || s.compagnies.some((c) => herosDeLaReserve(c).some((h) => h.gages?.detacheDe === s.compagnieDuGroupe));
+  return siens && s.party.every((h) => isOutOfAction(h)) && !employeurDuGroupe(s);
 }
 
 /**

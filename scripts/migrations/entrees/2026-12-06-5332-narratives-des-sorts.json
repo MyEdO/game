@@ -3992,44 +3992,7 @@
                   "amount": -10
                 },
                 {
-                  "op": "chanceInterdite",
-                  "characteristic": "capacite-de-combat"
-                },
-                {
-                  "op": "chanceInterdite",
-                  "characteristic": "capacite-de-tir"
-                },
-                {
-                  "op": "chanceInterdite",
-                  "characteristic": "force"
-                },
-                {
-                  "op": "chanceInterdite",
-                  "characteristic": "endurance"
-                },
-                {
-                  "op": "chanceInterdite",
-                  "characteristic": "initiative"
-                },
-                {
-                  "op": "chanceInterdite",
-                  "characteristic": "agilite"
-                },
-                {
-                  "op": "chanceInterdite",
-                  "characteristic": "dexterite"
-                },
-                {
-                  "op": "chanceInterdite",
-                  "characteristic": "intelligence"
-                },
-                {
-                  "op": "chanceInterdite",
-                  "characteristic": "force-mentale"
-                },
-                {
-                  "op": "chanceInterdite",
-                  "characteristic": "sociabilite"
+                  "op": "chanceInterdite"
                 }
               ]
             }
@@ -15577,44 +15540,7 @@
                   "amount": -10
                 },
                 {
-                  "op": "chanceInterdite",
-                  "characteristic": "capacite-de-combat"
-                },
-                {
-                  "op": "chanceInterdite",
-                  "characteristic": "capacite-de-tir"
-                },
-                {
-                  "op": "chanceInterdite",
-                  "characteristic": "force"
-                },
-                {
-                  "op": "chanceInterdite",
-                  "characteristic": "endurance"
-                },
-                {
-                  "op": "chanceInterdite",
-                  "characteristic": "initiative"
-                },
-                {
-                  "op": "chanceInterdite",
-                  "characteristic": "agilite"
-                },
-                {
-                  "op": "chanceInterdite",
-                  "characteristic": "dexterite"
-                },
-                {
-                  "op": "chanceInterdite",
-                  "characteristic": "intelligence"
-                },
-                {
-                  "op": "chanceInterdite",
-                  "characteristic": "force-mentale"
-                },
-                {
-                  "op": "chanceInterdite",
-                  "characteristic": "sociabilite"
+                  "op": "chanceInterdite"
                 },
                 {
                   "op": "narrative",

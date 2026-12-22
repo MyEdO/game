@@ -12,7 +12,6 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { ItemInstance, Main } from '../engine/types';
 import { canStow, isWearable, itemLabel } from '../engine/items';
-import { possessionLabel } from '../engine/possession';
 import { attendUnPoison, consommableDe } from '../engine/consumables';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { carriersColocated } from '../engine/cargo';
@@ -22,13 +21,12 @@ import { dosesAVerser, refusDePorter, refusDeVerser, refusEmplacementDeMain } fr
 import { refusDeConsommer } from './consumableFlow';
 import { refusDEvaluation } from './merchantFlow';
 import { dayIndex } from '../engine/clock';
-import { refusDePoser } from './objetsAuSol';
-import { nomDe } from '../engine/nom';
+import { nomDuPorteur, refusDePoser } from './objetsAuSol';
 import { actorIn } from './monde/combatants';
 import { herosHorsScene } from './compagnies';
 import { refusDePrendreLaPanoplie } from './combatSlice';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
-import type { RaisonDuRefus, RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 
 /** Une main du set actif : si elle tient l'objet (son geste la vide alors). */
 export interface MainDuSet extends GesteFermable { tenue: boolean }
@@ -61,9 +59,6 @@ export interface GestesDeLObjet {
   detecter: GesteFermable | null;
 }
 
-/** L'id d'un porteur et son nom. */
-const porteurDit = (c: Carrier): [id: string, libelle: string] => (c.kind === 'heros' ? [c.hero.id, nomDe(c.hero)] : [c.possession.uid, possessionLabel(c.possession)]);
-
 /** Les gestes de l'objet `uid` du porteur `porteurId` (`resolveCarrier` : un membre de la compagnie du groupe ou une possession),
  *  `null` sans lui ou sans l'objet ; `mains` vise le set `setId`, à défaut le set actif. PUR. */
 export function gestesDeLObjet(
@@ -76,7 +71,7 @@ export function gestesDeLObjet(
   if (!porteur || !it) return null;
   const verrou = refusDInventaire(s);
   const cat = catalogueDu(s);
-  const sur = (verbe: GesteDuNoyau['verbe'], args: unknown[], refus: RefusDuCanal | null = null): GesteFermable => ({ geste: { verbe, args }, refus: verrou ?? refus });
+  const sur = (verbe: GesteDuNoyau['verbe'], args: unknown[], refus: RaisonDuRefus | null = null): GesteFermable => ({ geste: { verbe, args }, refus: verrou ?? refus });
   const hero = porteur.kind === 'heros' ? porteur.hero : null;
   const resoudre = objetDuNarratif(s.campaignNarratif, cat);
   const consommable = consommableDe(it, resoudre, cat);
@@ -102,10 +97,7 @@ export function gestesDeLObjet(
     ranger: contenants.length ? { refus: verrou, choix: contenants.map((c) => ({ cible: c, libelle: itemLabel(c, cat), geste: { verbe: 'rangerLObjet', args: [uid, c.uid] } })) } : null,
     verser: hero && attendUnPoison(it, resoudre) ? { refus: verrou ?? refusDeVerser(hero, it, undefined, resoudre), choix: dosesAVerser(hero, it, resoudre).map((d) => ({ cible: d, libelle: itemLabel(d, cat), geste: { verbe: 'verserLaDose', args: [uid, d.uid] } })) } : null,
     sortir: it.inside ? sur('rangerLObjet', [uid, null]) : null,
-    donner: porteurs.length ? { refus: verrou, choix: porteurs.map((c) => {
-      const [id, libelle] = porteurDit(c);
-      return { cible: c, libelle, geste: { verbe: 'transmettreLObjet', args: [uid, id] } };
-    }) } : null,
+    donner: porteurs.length ? { refus: verrou, choix: porteurs.map((c) => ({ cible: c, libelle: nomDuPorteur(c, cat), geste: { verbe: 'transmettreLObjet', args: [uid, c.kind === 'heros' ? c.hero.id : c.possession.uid] } })) } : null,
     poser: { geste: { verbe: 'poserLObjet', args: [uid] }, refus: refusDePoser(s, uid) },
     utiliser: hero && consommable ? sur('utiliserLObjet', [uid], refusDeConsommer(s, hero, it, consommable)) : null,
     evaluer: inconnu ? sur('evaluerLObjet', [uid], refusDEvaluation(s.party, it, 'evaluation', dayIndex(s.gameTime))) : null,

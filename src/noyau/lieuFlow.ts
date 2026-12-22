@@ -18,6 +18,7 @@ import {
   compagnieParId,
   compagnieQuiTientLeNoeud,
   compagnieTenante,
+  employeurDuGroupe,
   porteurDuFlow,
   positionDuGroupe,
   refusDeLaCompagnieDeLOp,
@@ -25,9 +26,10 @@ import {
   refusEnRoute,
 } from './compagnies';
 import type { IdDeCompagnie } from './designations';
-import type { RaisonDuRefus, RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
+import { quitterLaCompagnie, rejoindreLaCompagnie } from './compagnieRejointe';
 import {
   lieuDuGroupe,
   refusDuNoeud,
@@ -54,7 +56,7 @@ import { reecrireFlow, walkFlow } from '../engine/flowCore';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import { exigeLInterlude } from '../data/schemas/grammaire/mecanique';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { conclureLaPrise, offreAuNegoce, refusDeLOffre, type PriseDOffre } from './interactionsDExploration';
+import { conclureLaPrise, nomDeLOffreVisee, offreAuNegoce, refusDeLOffre, type PriseDOffre } from './interactionsDExploration';
 import { MARCHANDAGE, type SensDuPrix } from '../engine/bargain';
 import { estJete } from '../engine/tests';
 import { rollMerchantOpposition, rollMerchantSkill } from '../engine/seaVoyage';
@@ -104,7 +106,7 @@ export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
  *  des lieux (`apresLeDeplacement`). */
 export const quitterLeLieu = (s: EtatDuDeplacement) => apresLeDeplacement({ op: 'deplacerCompagnie', vers: null }, s);
 
-type EtatDuDeplacement = Pick<Jeu, 'travelPlan' | 'worldMap' | 'compagnies' | 'compagnieDuGroupe' | 'lieuOuvert' | 'enSceneDepuis'>;
+type EtatDuDeplacement = Pick<Jeu, 'party' | 'travelPlan' | 'worldMap' | 'compagnies' | 'compagnieDuGroupe' | 'lieuOuvert' | 'enSceneDepuis'>;
 
 /** Le refus pur de l'op `o` sur l'état `s` : une compagnie que la partie n'a pas, la compagnie du groupe en route (son
  *  trajet, `travelPlan`), ou un nœud absent de la carte de l'état ; `null` : elle se joue. */
@@ -117,7 +119,8 @@ export function refusDuDeplacement(o: OpDeDeplacement, s: Omit<EtatDuDeplacement
 
 /** L'état où l'op `o` s'est jouée, seul état après d'un déplacement : la position de la compagnie qu'elle désigne
  *  (`avecLaPosition`) ; pour la compagnie du groupe, sa sortie des lieux ferme l'écran du lieu et la sort de sa scène
- *  (`enSceneDepuis`), son arrivée d'une route (`positionDuGroupe` nulle) ouvre l'écran du lieu ; une op refusée
+ *  (`enSceneDepuis`), son arrivée d'une route (`positionDuGroupe` nulle) ouvre l'écran du lieu ; celle qui l'emploie
+ *  (`employeurDuGroupe`) l'emmène où elle va ; une op refusée
  *  (`refusDuDeplacement`) le laisse tel quel. PUR. MyEdO/game#5221, plan du lot B § « Rencontre du groupe (G3) » */
 function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu, 'compagnies' | 'lieuOuvert' | 'enSceneDepuis'> {
   const { compagnies, lieuOuvert, enSceneDepuis } = s;
@@ -125,7 +128,9 @@ function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu,
   const compagnie = compagnieDeLOp(o, s);
   const vers = o.vers === null ? null : refDeLieuDe(o.vers);
   const apres = avecLaPosition(s, vers, compagnie);
-  if (compagnie !== s.compagnieDuGroupe) return { ...apres, lieuOuvert, enSceneDepuis };
+  if (compagnie !== s.compagnieDuGroupe) {
+    return employeurDuGroupe(s)?.id === compagnie ? apresLeDeplacement({ op: o.op, vers: o.vers }, { ...s, ...apres }) : { ...apres, lieuOuvert, enSceneDepuis };
+  }
   if (vers === null) return { ...apres, lieuOuvert: false, enSceneDepuis: null };
   return { ...apres, lieuOuvert: positionDuGroupe(s) === null || lieuOuvert, enSceneDepuis };
 }
@@ -158,8 +163,7 @@ export function refusDuService(s: Jeu, svc: ResolvedPlaceService, compagnie?: Id
   if (noeud && svc.merchantArchetype !== undefined && tenant !== null && 'faction' in tenant && compagnieQuiTientLeNoeud(s, noeud) === undefined) {
     return { motif: 'echoppeFermee', qui: dataLabel(svc.label) };
   }
-  const acces = svc.acces ? refusDAcces(svc.acces, ctx) : null;
-  return acces === null ? null : { motif: 'accesReserve', texte: dataLabel(acces) };
+  return svc.acces ? refusDAcces(svc.acces, ctx) : null;
 }
 
 /** La raison de la fermeture du service `id` du lieu (`refusDuService`), ou `null`. Un id qu'aucun service du lieu ne
@@ -198,27 +202,27 @@ export function entreesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaParti
 }
 
 /** Refus d'un choix de l'écran du lieu tant qu'une autre fenêtre tient la main : la raison, ou `null`. */
-const refusHorsDeLEcran = (s: Jeu): RefusDuCanal | null => (fenetreDuJeu(s)?.cle === 'ecranDuLieu' ? null : t('lieu.horsDeLEcran'));
+const refusHorsDeLEcran = (s: Jeu): RaisonDuRefus | null => (fenetreDuJeu(s)?.cle === 'ecranDuLieu' ? null : { motif: 'ecranDuLieuFerme' });
 
 /** Raison du refus de JOUER la compagnie `compagnie` : hors de l'écran du lieu (`refusHorsDeLEcran`), jeu sans réserve
  *  (le groupe engagé y passe), compagnie tenue par l'IA (`refusDeLaTenue`) ou par un autre siège que celui du monde
  *  (`siegeDeLaCompagnie`), entretien dû (`refusDEntretienDu`), compagnie à aucun lieu de la carte ; `null` si elle se
  *  joue. MyEdO/game#5474 ; MyEdO/game#5214 ; MyEdO/game#5221 */
-export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): RefusDuCanal | null {
+export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): RaisonDuRefus | null {
   const c = compagnieParId(s, compagnie);
   const siege = siegeDeLaCompagnie(s, compagnie);
   return refusHorsDeLEcran(s)
     ?? (s.tientUneReserve ? null : { motif: 'sansReserve' })
     ?? refusDeLaTenue(compagnieTenante(s, compagnie))
-    ?? (siege === worldSeat(s) ? null : t('pf.compagnieDUnSiege', { nom: c?.label ?? compagnie, siege: nomDuSiege(s.net, siege) }))
+    ?? (siege === worldSeat(s) ? null : { motif: 'compagnieDUnSiege', compagnie: dataLabel(c?.label, compagnie), siege: nomDuSiege(s.net, siege) })
     ?? refusDEntretienDu(s)
-    ?? (c?.position ? null : t('pf.compagnieHorsDesLieux', { nom: c?.label ?? compagnie }));
+    ?? (c?.position ? null : { motif: 'compagnieHorsDesLieux', compagnie: dataLabel(c?.label, compagnie) });
 }
 
 /** Refus d'entrer au point d'intérêt `poi` du lieu : la raison, ou `null`. Hors de l'écran du lieu, ou vers une scène
  *  absente du registre. */
-export function refusDEntrerAuPoint(s: Jeu, poi: EntreeDuLieu): RefusDuCanal | null {
-  return refusHorsDeLEcran(s) ?? (sceneDuRegistre(poi.sceneId.id) ? null : t('lieu.pointSansScene', { poi: poi.label }));
+export function refusDEntrerAuPoint(s: Jeu, poi: EntreeDuLieu): RaisonDuRefus | null {
+  return refusHorsDeLEcran(s) ?? (sceneDuRegistre(poi.sceneId.id) ? null : { motif: 'pointSansScene', lieu: dataLabel(poi.label) });
 }
 
 /** L'offre `offre` ouvre-t-elle l'écran `boutique` de son établissement : un effet `ouvrirLEtablissement` à l'écran
@@ -342,14 +346,14 @@ export function offreTenue(s: Jeu, offre: OffreDEtablissement, preneur?: Combata
  *  `conclureLaPrise`), puis le refus de l'offre (`refusDeLOffre`) ; `null` : elle se prend. MyEdO/game#7017. Le refus de
  *  l'offre que le verbe (`refusDePrendreLOffre`), les achats d'interlude, la délégation et la conclusion de son
  *  Marchandage lisent, chacun sous sa fenêtre. PUR. #5477 */
-export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie, pct = 0): RefusDuCanal | null {
+export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie, pct = 0): RaisonDuRefus | null {
   const svc = servicesDuLieu(s, compagnie).find((x) => x.id === etablissement);
   if (!svc) return { motif: 'etablissementInconnu', id: etablissement };
   const ferme = refusDuService(s, svc, compagnie);
   if (ferme) return ferme;
   const offre = svc.offres.find((o) => o.id === offreId);
   const preneur = compagnie === undefined ? undefined : porteursDeLaCotisation(s, { compagnie }).find((h) => !h.dead);
-  if (!offre || offreTenue(s, offre, preneur)) return t('refus.offreAbsente', { action: offreId });
+  if (!offre || offreTenue(s, offre, preneur)) return { motif: 'offreAbsente', action: nomDeLOffreVisee(svc.offres, offreId) };
   const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, svc.id, compagnie), pct);
   return refusDeLOffre(s, prise.offre, prise.flow, preneur);
 }
@@ -367,11 +371,11 @@ const estUnAchatDInterlude = (s: Jeu, etablissement: string, offreId: string): b
  *  (`estUnAchatDInterlude`), le combat, la décision de groupe d'un achat d'interlude (`refusDeDecisionDeGroupe`), puis le
  *  refus de l'offre (`refusDeLOffreDuService`) ; `null` : elle se prend. Verdict UNIQUE du verbe et de son geste
  *  (`lieuEnVue`). PUR. */
-export function refusDePrendreLOffre(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie): RefusDuCanal | null {
+export function refusDePrendreLOffre(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
   const fenetre = fenetreDuJeu(s);
   const achatDInterlude = estUnAchatDInterlude(s, etablissement, offreId);
-  if (fenetre && fenetre.cle !== 'ecranDuLieu' && !achatDInterlude) return t('jouerAction.refus.mainTenue');
-  if (s.battle || s.mode !== 'exploration') return t('jouerAction.refus.enCombat');
+  if (fenetre && fenetre.cle !== 'ecranDuLieu' && !achatDInterlude) return { motif: 'mainTenue' };
+  if (s.battle || s.mode !== 'exploration') return { motif: 'actionDExploration' };
   return (achatDInterlude ? refusDeDecisionDeGroupe(s) : null) ?? refusDeLOffreDuService(s, etablissement, offreId, compagnie);
 }
 
@@ -425,7 +429,7 @@ const issueDeLOffre = (s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep,
 const sansMarchanderAuChoix = (s: Jeu, step: CascadeStep) => sansMarchander(porteurDuChoix(s, step));
 
 /** Le dénouement d'une prise : refusé, avec la raison que dit `refuserGeste` ; sinon la prise et son prix. */
-type DecisionDeLaPrise = { applique: Applique } & ({ refus: true; raison: RefusDuCanal } | { refus: false; prise: PriseDOffre; prix: Money });
+type DecisionDeLaPrise = { applique: Applique } & ({ refus: true; raison: RaisonDuRefus } | { refus: false; prise: PriseDOffre; prix: Money });
 
 /** Le dénouement de la prise `id` dans le sens `sens` à l'issue `issue` de son Marchandage, lu sur l'état `s` : la prise
  *  résolue de nouveau (`priseDuService`) et son refus rejugé à la variation de l'issue (`refusDeLOffreDuService`), son
@@ -545,7 +549,8 @@ export const TABLES = {
 } satisfies FragmentDeTables;
 
 /** Entre au point d'intérêt du lieu : l'écran se ferme sur la scène où il mène ; ou joue une autre compagnie
- *  (`jouerLaCompagnie`), l'écran ouvert sur son lieu. */
+ *  (`jouerLaCompagnie`), l'écran ouvert sur son lieu ; ou part avec une compagnie du lieu, et la quitte
+ *  (`compagnieRejointe.ts`). */
 export function choixDuLieu(get: Get, set: Set) {
   return {
     ecranDuLieu: {
@@ -555,6 +560,8 @@ export function choixDuLieu(get: Get, set: Set) {
         get().quitterLaScene(p.sceneId.id);
       },
       jouer: (compagnie) => jouerLaCompagnie(get, set, compagnie),
+      rejoindre: (compagnie) => rejoindreLaCompagnie(get, set, compagnie),
+      quitter: (compagnie) => quitterLaCompagnie(get, set, compagnie),
     },
   } satisfies Partial<CorpsDesChoix>;
 }

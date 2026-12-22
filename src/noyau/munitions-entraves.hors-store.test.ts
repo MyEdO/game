@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { findTrappingById, type TrappingData } from '../data';
 import { datasetArray, setDataset } from '../data/overrides';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { compatibleAmmo, itemFromTrappingById, loadedAmmo, loadWeapon, recomputeLoadout } from '../engine/items';
 import { loadRegister, weaponLoaded } from '../engine/weaponLoad';
@@ -107,6 +107,12 @@ describe('Entraves sans projectile (LDB 62 l.74-76, l.101 ; ADE II 02 l.730 ; ZI
 });
 
 describe('Arme qui nomme un projectile (ADE II 02 l.686-687, l.720)', () => {
+  it('PNJ allié dont la fiche ne note aucune munition : il tire (LDB 85 l.9 ; MyEdO/game#7417)', () => {
+    const { banc, arme, cible, tireur } = ouvrirLeCombat(PROPULSEUR, undefined, { ancienneSauvegarde: false });
+    tireur().porteurDeFiche = FICHE_DE_TEST;
+    expect(firedAttackBlock(banc.getState, tireur(), cible, arme.uid)).toBeNull();
+  });
+
   it.each([
     { stock: 'vide', munitionId: undefined, ancienneSauvegarde: false },
     { stock: 'du même groupe mais incompatible', munitionId: PLOMB, ancienneSauvegarde: false },

@@ -1,6 +1,6 @@
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { activeDRDuBras, drDesEtats, drDesTestsBruts, drPassifs, sourcesDAvantage } from '../engine/conditions';
+import { activeDRDuBras, drDesTestsBruts, sourcesDAvantage } from '../engine/conditions';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { soldeDuTest } from '../engine/reverseToken';
 import { sequellesDuTest } from '../engine/sequellesDuTest';
@@ -9,6 +9,7 @@ import { avecSource, probabiliteDeReussite, type Cible, type JetDeTest } from '.
 import { sommeDesModificateursDR, type Combatant, type ReverseQuery } from '../engine/types';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
+import { drDuPorteur } from './ligneDeJet';
 import { porteurParId } from './monde/combatants';
 import { sourcesDeMonture } from './mount';
 
@@ -33,7 +34,7 @@ const activiteJetee = (s: EtatDeJeu, heroId: string): string | undefined =>
 /** Ce que le porteur `c` ajoute à la cible `cible` de son jet neuf `jet` : ses sources d'Avantage et de Désavantage hors
  *  jetons, États et privations (sa monture, `sourcesDeMonture` ; ses séquelles ; ses Traits et ses Talents,
  *  `sourcesDAvantage`), le Test que lisent ses jetons (`q`, entre deux aventures tant qu'un intermède est ouvert), et les
- *  DR que sa composition ne range pas : séquelles, bras, et hors attaque et parade États et passifs. Lue par le dé
+ *  DR que sa composition ne range pas : séquelles, bras, et hors attaque et parade États et passifs (`drDuPorteur`). Lue par le dé
  *  (`modulerLeJet`) et par ses chances (`chancesDuJet`). CRB 024 l.50-54, l.140 ; CRB 032 l.55 ; CRB 042 l.13 ;
  *  CRB 087 l.85 ; CRB 021 l.5 */
 export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant | null, cible: Cible): { cible: Cible; q: ReverseQuery; dr: number; echec: boolean } {
@@ -47,10 +48,9 @@ export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant |
   const activite = activiteJetee(s, c.id);
   const q: ReverseQuery = { ...teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) };
   const bras = effets?.prise;
-  const ctxEtat = { skill: teste.skill?.id, characteristic: carac, contexte, psych };
   const dr = drDesTestsBruts(c, q) + (effets?.dr ?? 0)
     + (bras?.weaponHand || bras?.deuxMains ? activeDRDuBras(c, bras) : 0)
-    + (cible.combat ? 0 : sommeDesModificateursDR([...drDesEtats(c, ctxEtat, cat), ...drPassifs(c, ctxEtat, cat)]));
+    + (cible.combat ? 0 : sommeDesModificateursDR(drDuPorteur(c, { teste, contexte, psych }, cat)));
   return { cible: sources.reduce(avecSource, cible), q, dr, echec: !!effets?.echec };
 }
 

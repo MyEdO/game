@@ -18,7 +18,6 @@ import { customTrapping, objetLePlusPrecieux } from '../engine/items';
 import { activityById } from '../engine/activities';
 import { estOpDIntermede } from '../engine/faitsDOp';
 import type { ActiveEffect, Combatant } from '../engine/types';
-import { t } from '../i18n';
 import { resolveStake } from '../data';
 import { nomDe } from '../engine/nom';
 import { newDraft, withSpecies, withCareer, buildHero } from './creation/brouillon';
@@ -225,16 +224,18 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
     }
   });
 
-  it('allié défendu par sa Licence : la Faveur suit la réussite du Test, rien sur l’échec (CRB 047 l.85)', () => {
+  it('allié défendu par sa Licence : la Faveur suit la réussite du Test, rien sur l’échec ni sans la Compétence (CRB 047 l.85 ; CRB 020 l.17)', () => {
     const r = rangee(PERSONNAGE, (x) => licenceDe(x) !== undefined);
     const licence = licenceDe(r)!;
-    const avecLicence = (): Combatant => {
+    const { skill } = noeuds(r.consequence).find((n) => n.kind === 'test')!.test;
+    const avecLicence = (competent: boolean): Combatant => {
       const h = heros('A', '5e');
+      if (competent) h.skills = [...h.skills, { ...skill!, characteristic: 'intelligence', advances: 5 }];
       applyOps(h, [{ op: 'giveTrapping', objet: { id: licence.objet.id } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Licence' });
       return h;
     };
-    const faveurs = (d100: number) => {
-      const banc = ouvrirLeBanc({ graine: 11, desFixes: true, etat: { party: [avecLicence()], screen: 'interlude', bank: [] } });
+    const faveurs = (d100: number, competent = true) => {
+      const banc = ouvrirLeBanc({ graine: 11, desFixes: true, etat: { party: [avecLicence(competent)], screen: 'interlude', bank: [] } });
       banc.actions.ouvrirLInterlude(3);
       const des: Record<string, number> = { [REG]: calme(REGIONAUX), [ev('A')]: jetDe(r) };
       let teste = false;
@@ -247,12 +248,13 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
           banc.actions.jetValider('test');
         } else avanceEtapeCascade(banc.getState, (e) => (e.table && !e.table.result ? des[e.id] : undefined), () => 'oui');
       }
-      expect(teste, 'le Test de défense passe par la séquence').toBe(true);
+      expect(teste, 'le Test de défense passe par la séquence').toBe(competent);
       const favors = banc.getState().favors ?? [];
       return favors.map((f) => f.sens);
     };
     expect(faveurs(1)).toEqual(['acquise']);
     expect(faveurs(100)).toEqual([]);
+    expect(faveurs(1, false)).toEqual([]);
   });
 });
 
@@ -337,7 +339,7 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     const r = rangee(REGIONAUX, aLOp('depotsRestreints'));
     const roublard = opDe(r, 'depotsRestreints')!.classes![0] === 'roublards' ? 'charlatan' : 'soldat';
     const { s, h } = unHeros5e(r, roublard);
-    expect(devisDeDepot(s(), 'A', 'investir', 100).refus).toBe(t('if.depotRestreint', { name: nomDe(h('A')) }));
+    expect(devisDeDepot(s(), 'A', 'investir', 100).refus).toEqual({ motif: 'depotRestreint', qui: nomDe(h('A')) });
     expect(devisDeDepot(s(), 'A', 'planque', 100).refus).toBeNull();
   });
 

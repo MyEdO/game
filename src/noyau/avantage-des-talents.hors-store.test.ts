@@ -170,11 +170,18 @@ describe('un Test déclenché en combat montre avant le jet la source que son d�
 describe('la menace d’un Test suit chacun de ses porteurs (CRB 021 l.105)', () => {
   it('Test de chacun : la rangée porte la menace, sa source et le dé la compte', () => {
     const banc = banqueAvec(porteur('au-poison'));
-    runFlow(banc.getState, banc.setState, noeud({ ...VENIN, chacun: true }));
+    runFlow(banc.getState, banc.setState, noeud({ ...VENIN, chacun: 'tous' }));
     const [rangee] = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeChacun')!.participants!;
     expect(rangee.menace).toBe('poison');
     expect(causes(cibleDe(rangee).sources)).toEqual(['talents/au-poison']);
     expect(jeterLEtape(jetDeLaRangee(rangee), rangee, 61)).toMatchObject({ roll: 16, soldeDAvantage: 1 });
+  });
+
+  it.each([['au-test', ESCALADE], ['au-poison', { characteristic: 'sociabilite' }]])('Test de chacun à deux voies : %s, la voie la plus sûre compte l’Avantage du Talent (Lustria 83 l.117)', (id, voie) => {
+    const banc = banqueAvec(porteur(id, { characteristics: { force: 43, sociabilite: 45 } }));
+    runFlow(banc.getState, banc.setState, noeud({ ...ESCALADE, difficulty: 'intermediaire', stake: ENJEU, ou: [{ characteristic: 'sociabilite' }], chacun: 'tous' }));
+    const [rangee] = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeChacun')!.participants!;
+    expect(rangee.teste).toEqual(voie);
   });
 
   it('étape mono : la menace déclarée par le sujet de sa ligne passe à l’étape', () => {

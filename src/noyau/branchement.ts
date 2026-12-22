@@ -9,7 +9,11 @@
  * qui garantit la pose, ici.
  */
 import type { Get, Set } from './flowTypes';
-import { setConditionGainedHook, finDEffet, removeActiveEffects } from '../engine/conditions';
+import {
+  setConditionGainedHook,
+  finDEffet,
+  removeActiveEffects,
+} from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
