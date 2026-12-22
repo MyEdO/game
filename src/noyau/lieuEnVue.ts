@@ -26,6 +26,7 @@ import { condCtx } from './bourseFlow';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { wallApp } from './monde/volume/structures';
 import type { RecitEnVue } from './recitEnVue';
+import { marcheursEnVue, type MarcheurEnVue } from './travelPostes';
 import { ECRAN_DU_PLAN_DU_LIEU, planDepuis, trajetsDepuis, type PlanMisEnPage, type TrajetEnVue } from './carteEnVue';
 import { offresDeLaCaleSeche } from './seaVoyageFlow';
 import { entreesDuLieu, offreTenue, refusDEntrerAuPoint, refusDePrendreLOffre, servicesDuLieu } from './lieuFlow';
@@ -63,8 +64,9 @@ export interface ServiceEnVue { id: string; nom: string; icone: string; fond: st
 export interface PointDInteretEnVue { id: string; nom: string; geste: GesteDuService }
 
 /** L'écran du lieu : son nom, sa description (`descriptionDuLieu`), le plan de la carte vu d'ici et le geste qui ouvre
- *  la carte, ses services, ses points d'intérêt, ses trajets. */
-export interface LieuEnVue { nom: string; prose: string | null; plan: PlanMisEnPage; carte: GesteDuService; services: ServiceEnVue[]; pointsDInteret: PointDInteretEnVue[]; trajets: TrajetEnVue[] }
+ *  la carte, ses services, ses points d'intérêt, ses trajets, et le rôle de marche de chaque membre du groupe
+ *  (`marcheursEnVue`), sous un tour de campagne, quand l'un d'eux prend des jours (`TrajetEnVue`). */
+export interface LieuEnVue { nom: string; prose: string | null; plan: PlanMisEnPage; carte: GesteDuService; services: ServiceEnVue[]; pointsDInteret: PointDInteretEnVue[]; trajets: TrajetEnVue[]; marcheurs: MarcheurEnVue[] }
 
 /** La description du lieu `ici` : sa prose, ou à défaut le dirigeant du port qu'il référence (`naval-ports.json`),
  *  nommée pour la partie `s`. MyEdO/game#7031 */
@@ -162,5 +164,5 @@ export function lieuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): LieuEnVue | nu
   const carte: GesteDuService = { id: 'carte', libelle: t('lieu.carte'), geste: { verbe: 'ouvrirLaCarte', args: [] }, refus: null };
   const trajets = trajetsDepuis(s, s.worldMap, ici);
   const prose = descriptionDuLieu(s, ici, catalogueDu(s));
-  return { nom: ici.label, prose, plan: planDepuis(s, s.worldMap, ici, ECRAN_DU_PLAN_DU_LIEU, cadreDe(s.worldMap, { lieu: ici.id })), carte, services, pointsDInteret, trajets };
+  return { nom: ici.label, prose, plan: planDepuis(s, s.worldMap, ici, ECRAN_DU_PLAN_DU_LIEU, cadreDe(s.worldMap, { lieu: ici.id })), carte, services, pointsDInteret, trajets, marcheurs: s.tourDeCampagne && trajets.some((tr) => tr.modes.some((m) => m.jours !== null)) ? marcheursEnVue(s) : [] };
 }

@@ -233,11 +233,17 @@ const sansDebutCommun = (noms: readonly string[]) => noms.map((nom, i) => {
   return mots.slice(Math.max(0, ...communs)).join(' ');
 });
 
+/** Deux noms voisins se touchent au-delà de ces lettres à eux deux (pas de 51 px, 6,5 px par lettre) : ils se coupent
+ *  alors à leur case ; sinon le plus long déborde sur la place que l'autre laisse. */
+const LETTRES_DE_DEUX_VOISINS = 15;
+const serre = (noms: readonly string[], k: number) =>
+  [k - 1, k + 1].some((v) => noms[v] !== undefined && noms[v].length + noms[k].length > LETTRES_DE_DEUX_VOISINS);
+
 /** Les emplacements rapides, toujours en vue à gauche de la barre : la touche, le dessin de ce qui l'occupe ou libre,
  *  son nom dessous, sans ce qu'il répète d'un autre (`sansDebutCommun`) ; l'armé pressé, le refusé fermé, son refus en bulle. */
 function rapidesDuTour(cases: readonly (Bouton | Ligne)[], d: DessinsDeLHote): string {
   const noms = sansDebutCommun(cases.map((e) => (e.type === 'bouton' ? e.libelle : e.texte)));
-  return `<div id="rapides">${cases.map((e, k) => `<div class="case-r">${e.type === 'bouton'
+  return `<div id="rapides">${cases.map((e, k) => `<div class="case-r${serre(noms, k) ? ' serre' : ''}">${e.type === 'bouton'
     ? plaque('', gesteDuBouton(e), { icone: e.icone ? d.icone(e.icone) : undefined, numero: String(k + 1), armee: e.presse, fermee: e.refus !== null, titre: esc(e.refus ?? '') })
     : plaque('', '', { numero: String(k + 1), fermee: true })}<span class="rubrique">${esc(noms[k])}</span></div>`).join('')}</div>`;
 }

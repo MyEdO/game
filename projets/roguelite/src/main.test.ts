@@ -18,7 +18,7 @@ describe('le premier lancement de Grisefosse', () => {
   it('sans partie gardée, le carton des règles s’ouvre, la 5e tenue, sans « Garder ma partie » ; Échap ne le ferme pas, et rien n’est écrit', () => {
     expect(regles()).toEqual([['4e', false], ['5e', true]]);
     expect(carton()!.querySelector('[data-a="fermer"]')).toBeNull();
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(carton()).not.toBeNull();
     expect(localStorage.getItem(CLE_DE_LA_SAUVEGARDE)).toBeNull();
   });

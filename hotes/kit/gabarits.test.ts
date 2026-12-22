@@ -366,6 +366,18 @@ describe('le tour de combat (#5209, #5742, #7160)', () => {
     expect(document.querySelector('#fin [data-id="fin-de-tour"]')).not.toBeNull();
     document.body.replaceChildren();
   });
+
+  it('un nom rapide long déborde près d’un court, et se coupe à sa case près d’un autre long', () => {
+    const rapide = (id: string, libelle: string) => ({ ...bouton(id, libelle, { suite: [] }), icone: 'repos/chope' });
+    document.body.innerHTML = monterLeGabarit('combat', {
+      'combat.actif': [entite('mira', 'Mira', [])], 'combat.offres': [],
+      'combat.rapides': ['Fléchette', 'Dôme', 'Libre', 'Brise-crâne', 'Pourfendeur', 'Dard'].map((n, k) => rapide('rapide/' + k, n)),
+      'combat.avis': [], 'combat.apercu': [], 'combat.ordre': [], 'combat.tour': [], 'journal.titre': [], 'journal.lignes': [],
+    }, DESSINS);
+    expect([...document.querySelectorAll('#rapides .case-r')].map((c) => c.classList.contains('serre')))
+      .toEqual([false, false, true, true, true, false]);
+    document.body.replaceChildren();
+  });
 });
 
 /** Un indice du carnet, à la forme que `zonesDuCarnet` lui donne (`src/hote/ecran.ts`) : sa puce de genre, son bouton
