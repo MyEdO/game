@@ -415,7 +415,7 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même no
 | `Nuit` :997 | `'nuit'` | `decor` `auberge`, `taverne`, `bivouac` |
 | `Soins` :1017 | `'soins'` | **forme** : `'actes' in e` (`R:1764`), `decor` `salle` partagé |
 | `Commerce` :1155 | `'commerce'` | `decor` `halle`, `quai`, `relais` |
-| `Exploration` :1288 | `'exploration'` | **forme** : pas d'`actes` (`R:1764`) |
+| `Exploration` | `'exploration'` | **forme** : `'kit' in e`, le gabarit `exploration` du kit (`hotes/kit/exploration.ts`) devant son `decor` |
 | `CarteDuMonde` :1333 | `'carte-du-monde'` | `decor` `reikland` |
 | `EtatDuKit<'fiche'>`, dossier | `'dossier'` | **zones** : une entité `dossier/<uid>` dans `fiche.objet` (`GABARITS.fiche`), le dossier du kit (`hotes/kit/dossier.ts`) |
 | `EtatDuKit<'fiche'>` | `'fiche-du-heros'` | **forme** : `'kit' in e` (`HEROS_EN_FICHE`), le gabarit `fiche` du kit (`hotes/kit/fiche.ts`) |
