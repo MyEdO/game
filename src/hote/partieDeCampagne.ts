@@ -23,6 +23,8 @@ import { jouerLeTourDeCampagne, type RencontreJouee, type TourJoue } from './tou
 
 /** La partie d'un jeu de campagne, telle que sa page la joue. */
 export interface PartieDeCampagne {
+  /** Le jeu ouvert de ses parties, celui des parties dérivées de leurs rencontres (`ouvrirLaRencontre`). */
+  contenu: JeuOuvert<Livre>;
   /** Une partie neuve aux dés de la graine `graine`, sous le cœur de règles `coeur` (absent : celui du jeu), sur la carte
    *  du paquet, ses scènes et ses compagnies de départ, ouverte à l'écran de campagne au tour 1. */
   ouvrir(graine: number, coeur?: Coeur): PartieAuGroupe;
@@ -52,6 +54,7 @@ export function ouvrirLaCampagne<L extends Livre>(campagne: BuiltinCampaign, con
 /** La partie du jeu `contenu` sur la carte de sa campagne `campagne`. */
 export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: ContenuDUnJeu<L>): PartieDeCampagne {
   return {
+    contenu,
     ouvrir: (graine, coeur) => ouvrirLaCampagne(campagne, contenu, entreesDuJeu(graine, {}, coeur), sansPersistance, 0),
     sauver: (o, date) => snapshotSave(o.partie.etat(), date),
     recharger: (save) => rouvrirLaSauvegarde(save, contenu, sansPersistance),
