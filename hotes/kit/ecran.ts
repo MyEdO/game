@@ -16,6 +16,7 @@ import {
 } from './kit';
 import { clouer } from './marques';
 import { defile, issue } from './pages';
+import { calque } from './paysage';
 import { glose, releve } from './textes';
 
 /** Un rectangle de la scène fixe : x, y, largeur, hauteur. */
@@ -278,10 +279,11 @@ function socleAuPied({ cartes, consigne, vide }: Socle): string {
 /** L'écran de gestion : son `nom` (celui du dialogue), ses `cadres` posés (`cadreA`), son socle s'il en a un et, si
  *  l'écran se ferme, la croix, dont `fermer` est le dessin (`interface/fermer`). `classe` : `lieu` est la scène même
  *  d'un lieu ou d'une surface vivante (`.ecran-a-surface`), posée sur ce qu'elle couvre, sans dialogue ; `sur-le-jeu` :
- *  le dialogue voile le jeu qu'il laisse voir sous lui. */
-export function ecran(o: { nom: string; classe?: 'lieu' | 'sur-le-jeu'; cadres: string; socle?: Socle; fermer?: DessinDIcone }): string {
+ *  le dialogue voile le jeu qu'il laisse voir sous lui. `decor` : le dessin d'un paysage, sur toute la vue derrière les
+ *  cadres. */
+export function ecran(o: { nom: string; classe?: 'lieu' | 'sur-le-jeu'; decor?: string; cadres: string; socle?: Socle; fermer?: DessinDIcone }): string {
   const lieu = o.classe === 'lieu';
-  return `<div class="ecran-plein ${o.classe ?? ''}"${lieu ? '' : ` role="dialog" aria-label="${esc(o.nom)}"`} data-primitive="ecran"><div class="scene-fixe">
+  return `<div class="ecran-plein ${o.classe ?? ''}"${lieu ? '' : ` role="dialog" aria-label="${esc(o.nom)}"`} data-primitive="ecran">${o.decor ? `<div class="decor-d-ecran">${calque(o.decor)}</div>` : ''}<div class="scene-fixe">
     ${o.cadres}
     ${o.socle ? socleAuPied(o.socle) : ''}
     ${o.fermer === undefined ? '' : croix(o.fermer, 'data-a="fermer-panneau"')}
