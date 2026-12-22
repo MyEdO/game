@@ -14,6 +14,7 @@ import type { ZonesDeLaPageDesReglages, ZonesDesReglages } from '../../src/hote/
 import type { ZonesDuRecit } from '../../src/hote/recit';
 import type { ZonesDuSalon } from '../../src/hote/salon';
 import type { ZonesDeLaPause, ZonesDesSauvegardes } from '../../src/hote/sauvegardes';
+import { ATELIER, atelierDuKit, type DessinsDeLAtelier, type VueDeLAtelier } from './atelier';
 import { barreDEdition } from './barreDEdition';
 import { voletsDEdition } from './voletsDEdition';
 import { inspecteurDEdition } from './inspecteurDEdition';
@@ -88,7 +89,8 @@ export interface Gabarit {
  *  d'enquête (`carnet`), ses affaires, ses documents remis et l'affaire ouverte. `sauvegardes` : les emplacements de
  *  sauvegarde (`sauvegardes`), un feuillet chacun. `salon` : le salon de la partie en ligne (`salon`), la tablée entre ses deux volets. `seance` : la fin de séance (`finDeSeance`), un feuillet par héros. `chapitre` : le chapitre qui s'ouvre ou se clôt (`chapitre`), sur son carton. `accueil` : l'écran titre (`ecranTitre`), devant toute partie. `menu` : le menu de la partie (`menuDeLaPartie`), la pause sur le jeu. `options` : les options (`ecranDesOptions`), les
  *  préférences et le registre des règles maison.
- *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
+ *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789).
+ *  `atelier` : un outil qui range des choses et en ouvre une (`atelierDuKit`). */
 const GABARITS_PAR_ZONES = {
   lieu: LIEU,
   combat: TOUR,
@@ -149,8 +151,8 @@ const GABARITS_PAR_ZONES = {
   },
 } as const satisfies Record<string, Gabarit>;
 
-/** Les deux carnets d'aventure nomment leurs données propres dans chaque cadre. */
-export const GABARITS = { ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE };
+/** Les deux carnets d'aventure et l'atelier nomment leurs données propres dans chaque cadre. */
+export const GABARITS = { ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE, atelier: ATELIER };
 type Gabarits = typeof GABARITS;
 /** Les zones d'un cadre `C`, en liste ou place par place. */
 type ZonesDuCadre<C> = (C extends { zones: readonly (infer Z)[] } ? Z : never) | (C extends { places: infer P } ? P[keyof P] extends infer Q ? Q extends { zone: infer Z } ? Z : never : never : never);
@@ -266,8 +268,13 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
   return `${picto(d.icone('outil-de-carte/' + icone), 16)}<div>${pointe}</div><span>${esc(plan.taille ?? '')}</span>`;
 }
 
+declare const monte: unique symbol;
+/** Un écran rendu par un gabarit : une chaîne que `monterLeGabarit` seul frappe, et que `poserLEcran` (`pose.ts`) exige. */
+export type EcranMonte = string & { readonly [monte]: true };
+
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
+  : N extends 'atelier' ? [nom: N, vue: VueDeLAtelier, d: DessinsDeLAtelier]
   : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string | null }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; decor?: string; enSaisie?: true } & TenueDuCompendium];
 
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
@@ -276,10 +283,11 @@ type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
  *  son socle (`casesDuSocle`) ; le geste de sa zone (`gesteDeFin`), sous la bannière quand aucune place n'a de contenu ;
  *  `o.geste`, le geste local qui fait avancer l'écran et dont le projet écoute
  *  le clic, en action de coin (`actionDeCoin`) ; les raccourcis de la compagnie dans son cadre de recrutement, la croix si l'appelant a de quoi fermer l'écran (`o.fermer`). */
-export function monterLeGabarit<N extends keyof Gabarits>(...montage: Montage<N>): string;
+export function monterLeGabarit<N extends keyof Gabarits>(...montage: Montage<N>): EcranMonte;
 export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (montage[0] === 'hameau') return hameauDuKit(montage[1], montage[2]);
   if (montage[0] === 'voyage') return voyageDuKit(montage[1], montage[2]);
+  if (montage[0] === 'atelier') return atelierDuKit(montage[1], montage[2]);
   const [nom, zones, d, o = {}] = montage;
   const g: Gabarit = GABARITS[nom];
   const lues: Partial<Zones> = zones;

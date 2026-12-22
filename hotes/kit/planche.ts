@@ -61,7 +61,9 @@ import { caseACocher, champ, codeEnCases, installerLesListesAChoisir, listeAChoi
 import { installerLesSurvols } from './survols';
 import { cliquerAuClavier, flecheDeSortie, pointeDeFleche } from './elements';
 import { dialogue } from './dialogues';
-import { avisDeLaScene, ecran, fenetreAuRole, fenetreDuBas, fondDeCarton, issueAuxPlaces, rondDeFin } from './ecran';
+import { avisDeLaScene, ecran, fenetreAuRole, fenetreDuBas, fondDeCarton, issueAuxPlaces, menuDeGestes, rondDeFin } from './ecran';
+import { atelierDuKit } from './atelier';
+import { installerLesMenus } from './pose';
 import { encadreImprime } from './encadreImprime';
 import { entrees, titreLibre } from './ouverture';
 import { fiche, figure } from './fiche';
@@ -74,7 +76,7 @@ const ICONES = {
   fermer: 'interface/fermer', fait: 'interface/fait', ajouter: 'interface/ajouter', precedent: 'interface/precedent',
   suivant: 'interface/suivant', revenir: 'interface/revenir', journal: 'navigation/journal', reglages: 'interface/reglages', compendium: 'navigation/compendium',
   arme: 'objet/arme', carte: 'expedition/cartographie', bourse: 'ressource/bourse', voyage: 'scenario/voyage', chope: 'repos/chope',
-  destin: 'ressource/destin', blessures: 'ressource/blessures', zoomAvant: 'interface/zoom-avant', zoomArriere: 'interface/zoom-arriere',
+  chevronGauche: 'interface/chevron-gauche', destin: 'ressource/destin', blessures: 'ressource/blessures', zoomAvant: 'interface/zoom-avant', zoomArriere: 'interface/zoom-arriere',
 } as const;
 /** Les dessins de la planche, par le nom de leur rôle (`ICONES`). */
 type Dessins = Record<keyof typeof ICONES, DessinDIcone>;
@@ -137,7 +139,9 @@ const boutons = (D: Dessins) => feuille('Boutons', 'bois',
   suite(piece('outil(carte, …)', outil(D.carte, 'Carte', '')), piece('{ ouvert }', outil(D.carte, 'Carte', '', { ouvert: true })), piece('{ ferme }', outil(D.carte, 'Carte', '', { ferme: true })),
     piece("{ taille: 'grand' }", outil(D.carte, 'Carte', '', { taille: 'grand' })),
     piece('moinsPlus(entre, reglage)', moinsPlus('<b class="chiffres">3</b>', reglage(D))), piece('{ moins: false }', moinsPlus('<b class="chiffres">0</b>', reglage(D, false))),
-    piece('rondsDuZoom(dessins)', rondsDuZoom(D)), piece('{ rapprocher: false }', rondsDuZoom(D, { rapprocher: false }))),
+    piece('rondsDuZoom(dessins)', rondsDuZoom(D)), piece('{ rapprocher: false }', rondsDuZoom(D, { rapprocher: false })),
+    piece('menuDeGestes(nom, gestes)', menuDeGestes('Autres gestes', plaque('Imprimer', '') + plaque('Copier le texte', ''))),
+    piece('menuDeGestes(…), ouvert', scene(200, `<div style="position:absolute;right:0;top:0">${menuDeGestes('Autres gestes', plaque('Imprimer', '') + plaque('Copier le texte', '')).replace('<details', '<details open')}</div>`, 290), 290)),
   suite(...(['grand', 'moyen', 'petit'] as const).map((t) => piece(`medaillon(carte, { taille: '${t}' })`, medaillon(D.carte, { taille: t }))),
     piece('{ vise }', medaillon(D.carte, { taille: 'grand', vise: true })), piece('{ ferme }', medaillon(D.carte, { taille: 'grand', ferme: true })), piece('{ inerte }', medaillon(D.carte, { taille: 'grand', inerte: true }))),
   suite(piece('planDeVille()', scene(286, planDeVille(), 422))),
@@ -302,6 +306,20 @@ const ecrans = (D: Dessins) => feuille('Écrans', 'bois',
       },
     }),
   })}</div></div>`, 640),
+  piece("monterLeGabarit('atelier', vue, dessins)", `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${atelierDuKit({
+    titre: 'Atelier', montre: 'gauche',
+    lieux: [{ id: 'personnages', nom: 'Personnages', compte: 12, ouvert: true }, { id: 'rencontres', nom: 'Rencontres', compte: 3 }],
+    fichiers: { nom: 'Fichiers', gestes: [{ a: 'importer', libelle: 'Importer' }] },
+    gauche: {
+      tete: { retour: { a: 'terminer', libelle: 'Terminé' }, titre: 'Modifier Greta', geste: { a: 'annuler', libelle: 'Annuler', fermee: true }, onglets: [{ id: 'identite', nom: 'Identité', ouvert: true }, { id: 'talents', nom: 'Talents' }] },
+      corps: { cle: 'identite', html: ligneDeListe({ marque: puce(), nom: 'Un réglage', fin: etiquette({ texte: '3', variante: 'compte' }) }) },
+    },
+    droite: {
+      gestes: [{ a: 'garder', libelle: 'Garder', armee: true }, { a: 'autre', libelle: 'Un autre' }], menu: { nom: 'Autres gestes', gestes: [{ a: 'imprimer', libelle: 'Imprimer' }] },
+      corps: { cle: 'greta', html: nom({ texte: 'Greta Hartmann', taille: 'grand' }) + prose(['Le texte de la chose ouverte, qui défile seul.'], 'atelier') },
+      pied: { texte: 'Ce que le pied dit', gestes: [{ a: 'poser', libelle: 'Poser' }] },
+    },
+  }, { icone: () => D.chevronGauche })}</div></div>`, 640),
   piece('compendium({ …, index })', `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
     nom: 'Index',
     cadres: compendium({
@@ -466,6 +484,7 @@ export function monterLaPlanche(racine: HTMLElement, icone: (id: string) => Dess
   racine.innerHTML = planche(icone);
   jouerLesEffets(racine);
   installerLesListesAChoisir();
+  installerLesMenus();
   cliquerAuClavier(racine);
   installerLesSurvols((texte) => { const p = document.createElement('p'); p.textContent = texte; return [p]; });
   const panneau = racine.querySelector<HTMLElement>('[data-comptoir]')!;

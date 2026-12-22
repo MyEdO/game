@@ -787,7 +787,8 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             boutons à sa suite ; `rangDeLEntite` : une `Entite` au rang du kit, tous ses boutons au bout
                             du rang), `gabarits.ts` (`GABARITS`, les tables sérialisables des écrans : `lieu`, `combat`,
                             `fenetreDeCombat`, `hameau`, `voyage`, `gestion`,
-                            `recit` et `edition`, l'outil d'édition sur `ZonesDeLEditeur`, sans titre ; chaque cadre
+                            `recit` et `edition`, l'outil d'édition sur `ZonesDeLEditeur`, sans titre, et `atelier`, un outil à barre,
+                            liste et fiche sur sa vue en données (`atelier.ts`, `VueDeLAtelier`), à taille réelle ; chaque cadre
                             à son rôle de `CADRES`, son ruban (vide, aucun), son `fond` (celui de `cadreA`) et les zones de
                             `ZonesDeLEcran`, `ZonesDuSalon`, `ZonesDuRecit` et `ZonesDeLEditeur` qu'il porte,
                             chaque entité d'un cadre à son rang, son contenu en liste qui défile ou, cadre `rangee`, dans
@@ -795,6 +796,10 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             `monterLeGabarit`, leur seul interprète, qui rend l'écran plein par `ecran` et son titre, s'il
                             en a un, par `cartoucheAuTitre` d'`ecran.ts`, que le roguelite pose aussi, et la plaque (`plaque`) du geste
                             qui fait avancer l'écran, que le projet décrit par son id, son libellé et son refus, en `actionDeCoin`, et la croix `fermer` si l'appelant a de quoi fermer l'écran, lieu compris).
+                            Il rend un `EcranMonte`, seule chaîne que `poserLEcran` (`pose.ts`) accepte : la pose
+                            remplace zone par zone et garde clic, frappe, focus et défilement ; `poserLesCouches`, `poserLeDialogue` et
+                            `poserLImpression` posent le reste d'une page. Le mur `murs/dom-projet` (`oxlint.config.mjs`) refuse à
+                            `hotes/pions` d'écrire son HTML, hors les fichiers qu'il nomme.
                             `ecran.css` porte aussi l'écran à surface (`.ecran-a-surface`, `.surface-de-l-ecran`) : une
                             surface vivante plein écran, sœur de l'écran plein `lieu` qui la couvre et jamais dans sa scène
                             fixe, que la carte des pions monte (`hotes/pions/ecranDeLaCarte.ts`) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),

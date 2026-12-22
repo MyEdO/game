@@ -71,6 +71,13 @@
 .socle-compagnie.a-choisir { box-shadow: 0 0 0 2px var(--laiton), 0 0 22px var(--halo-vif); }
 .socle-compagnie.a-choisir > .ruban { font-size: 17px; }
 
+/* le menu ⋮ (`menuDeGestes`) : son bouton est un rond, ses gestes une pile dans un cadre, au-dessus de tout l'écran */
+.menu-de-gestes { position: relative; flex: none; }
+.menu-de-gestes > summary { display: block; list-style: none; }
+.menu-de-gestes > summary::-webkit-details-marker { display: none; }
+.menu-de-gestes > .cadre { position: absolute; z-index: 35; right: 0; top: calc(100% + 6px); width: 270px; max-width: calc(100vw - 48px); }
+.menu-de-gestes > .cadre > .fond { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+
 /* Les deux barres du gabarit d'édition laissent le centre du plateau au pointeur ; la barre d'outils tient sur sa
    hauteur, sans défiler. */
 .edition .place-cadre > .edition-barre-d-outils > .fond { padding: 3px 55px 3px 6px; overflow: visible; }

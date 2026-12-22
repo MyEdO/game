@@ -12,6 +12,11 @@ import { SKILLS, racinesDeMods } from './scripts/mods/racines.mjs';
 
 const RACINE = fileURLToPath(new URL('.', import.meta.url));
 
+/** Les fichiers de `hotes/pions` qui écrivent encore leur HTML sans la pose du kit (MyEdO/game#7507). */
+const PAGES_QUI_ECRIVENT_LEUR_HTML = ['avantApres', 'carteDEdition', 'colonie', 'ecranDeCombat', 'ecranDeLaCarte', 'editeurDuPlateau', 'galerie',
+  'galerieDesDecors', 'joueurDeCampagne', 'mainDuJoueur', 'page', 'pageDAtelier', 'pageDAventure', 'pageDeCampagne', 'pageDeGestion', 'pause',
+  'planDeScene', 'plateaux', 'sceneDEdition', 'surfaceDEdition'];
+
 const NOMS_DES_MARQUES = marquesDOrigine();
 const MARQUES = `/^(${NOMS_DES_MARQUES.join('|')})$/`;
 const LISTE_DES_MARQUES = NOMS_DES_MARQUES.map((nom) => `\`${nom}\``).join('/');
@@ -729,6 +734,16 @@ const BLOCS_LINT = [
         'className', 'textContent', 'innerText', 'getElementById', 'setAttribute', 'removeAttribute', 'appendChild',
         'replaceChildren', 'insertAdjacentElement', 'getContext', 'attachShadow', 'adoptedStyleSheets', 'dataset'].map((property) => ({
         property, message: 'Confier le rendu au kit et à l’hôte, et fournir les données de la vue (#5236).',
+      }))],
+    },
+  },
+  {
+    // MyEdO/game#7507 — Une page monte un écran du kit. Les fichiers nommés écrivent encore leur HTML : la liste ne s'allonge pas.
+    files: ['hotes/pions/**'],
+    excludeFiles: ['**/*.test.*', '**/*.testkit.*', ...PAGES_QUI_ECRIVENT_LEUR_HTML.map((nom) => `hotes/pions/${nom}.ts`)],
+    rules: {
+      'murs/dom-projet': ['error', ...['innerHTML', 'outerHTML', 'insertAdjacentHTML'].map((property) => ({
+        property, message: 'Monter un gabarit du kit (`monterLeGabarit`) et le poser par `poserLEcran` (`hotes/kit/pose.ts`), qui pose aussi les couches de la page (#7507).',
       }))],
     },
   },
