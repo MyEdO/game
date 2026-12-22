@@ -349,6 +349,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
+    hero().expertConnu = true; // LDB 23 l.184
     banc.getState().commanderLObjet(h.id, 'dague'); // Commune → refus
     expect(banc.getState().pendingOrders).toHaveLength(0);
     expect(banc.getState().refus?.raison).toEqual({ motif: 'orderInShops', objet: findTrappingById('dague')!.label, disponibilite: 'commune' });
@@ -374,6 +375,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
+    hero().expertConnu = true; // LDB 23 l.184
     const before = toBrass(partyMoneyTotal(banc.getState));
     banc.getState().commanderLObjet(h.id, 'baton-enchante');
     expect(banc.getState().pendingOrders).toEqual([{ genre: 'commande', heroId: h.id, trappingId: 'baton-enchante' }]);

@@ -159,8 +159,8 @@ export function obligationDeRevenus(s: EtatDInterlude, heroId: string): number |
   const st = s.interlude?.perHero[heroId];
   const h = herosDe(s, heroId);
   const obliges = modificateursDuGenre(s, heroId, 'revenusObliges');
-  const def = h && !h.dead ? activiteDuVerbe(h, 'income', catalogueDu(s)) : undefined;
-  if (!st || !def || !obliges.length) return undefined;
+  if (!st || !h || h.dead || !obliges.length) return undefined;
+  const def = activiteDeLEdition(h, 'income', catalogueDu(s));
   const parSource = obliges.some((m) => m.parLEntreprise);
   const toutes = obliges.some((m) => m.toutes);
   if (!toutes && (parSource ? (st.sourcesDeRevenus ?? []).length > 0 : st.didRevenus)) return undefined;
@@ -175,6 +175,11 @@ export function obligationDeRevenus(s: EtatDInterlude, heroId: string): number |
  *  l.202-204 */
 export const activiteDuVerbe = (h: Pick<Combatant, 'progression'>, resolver: ResolverOf<'interlude'>, cat: Catalogue = catalogueDuProcessus()): ActivityDef | undefined =>
   collectionDuCatalogue('activities', cat).find((a) => a.resolver === resolver && !a.when && !a.blocked && offertSousLeCatalogue(a, cleDeProgression(h), cat));
+
+/** L'Activité de l'édition de `h` d'un résolveur que chaque édition porte (`activiteDuVerbe`). LDB 23 l.139-151, l.178-184,
+ *  l.187 ; CRB 048 l.78-84, l.139, l.196-206, l.214 */
+export const activiteDeLEdition = (h: Pick<Combatant, 'progression'>, resolver: 'commande' | 'rachatDeFaveur' | 'income' | 'entrainement', cat: Catalogue = catalogueDuProcessus()): ActivityDef =>
+  garanti(activiteDuVerbe(h, resolver, cat), resolver, 'Activité de l’édition du héros');
 
 /** L'Activité que joue le passage de `hero` vers le niveau `newLevel` de `newCareer` : celle du passage au niveau suivant de
  *  sa carrière (`passageDeNiveau`), sinon celle du changement (`changementDeCarriere`) ; `undefined` quand le catalogue de
@@ -610,9 +615,10 @@ export function optionDEntrainement(h: Combatant, cle: IdDEntrainement, cat: Cat
 
 /** Refus de l'Activité `def` qui exige l'expert (`ActivityDef.expert`, `pourAvancee` pour une Compétence `avancee`) au
  *  héros qui n'en connaît pas, sans modificateur de la période qui l'en dispense (`sansExpert`) ni offre de la période qui
- *  la lui ouvre chez l'artisan (`offreDe`). CRB 048 l.80, l.216 ; CRB 046 l.21 ; CRB 047 l.49 */
-function refusDExpert(s: EtatDInterlude, h: Combatant, def: ActivityDef | undefined, avancee: boolean): RaisonDuRefus | null {
-  if (!def || h.expertConnu || !(def.expert === 'requis' || (def.expert === 'pourAvancee' && avancee))) return null;
+ *  la lui ouvre chez l'artisan (`offreDe`). LDB 23 l.184 ; CRB 048 l.80, l.216 ; CRB 046 l.21 ;
+ *  CRB 047 l.49 */
+function refusDExpert(s: EtatDInterlude, h: Combatant, def: ActivityDef, avancee: boolean): RaisonDuRefus | null {
+  if (h.expertConnu || !(def.expert === 'requis' || (def.expert === 'pourAvancee' && avancee))) return null;
   const dispense = offreDe(s, h.id, def.id) >= 0 || modificateursDeLActivite(s, h.id, def.id).some((m) => m.sansExpert);
   return dispense ? null : { motif: 'expertRequis', qui: nomDe(h), activite: dataLabel(def.label) };
 }
@@ -625,19 +631,20 @@ export function refusDEntrainement(s: EtatDeComposition, heroId: string, activit
   if (refus || !h) return refus;
   const opt = optionDEntrainement(h, cle, catalogueDu(s));
   if (!opt) return { motif: 'entrainementUnknown', qui: nomDe(h) };
-  return refusDExpert(s, h, activiteDuVerbe(h, 'entrainement', catalogueDu(s)), opt.advanced)
+  return refusDExpert(s, h, activiteDeLEdition(h, 'entrainement', catalogueDu(s)), opt.advanced)
     ?? refusDePx(h, opt.xpCost) ?? refusDuTuteurAuPlusBas(s, h, prixDuTuteurALaPeriode(s, heroId, activiteId, opt));
 }
 
-/** Refus de Passer commande `trappingId` : Activité (celle de l'édition du héros, `activiteDuVerbe`), expert, puis le
+/** Refus de Passer commande `trappingId` : Activité (celle de l'édition du héros, `activiteDeLEdition`), expert, puis le
  *  prix de la Construction de l'invention planifiée (`prixDeLaCommande`) hors de la bourse, ou un objet inconnu, hors
  *  commerce ou tenu en boutique (`orderBlockOf`), puis un prix hors de la bourse. Verdict UNIQUE de `orderItem` et du
  *  volet. LDB 23 l.178-184 ; CRB 048 l.80-84, l.170 */
 export function refusDeCommande(s: EtatDInterlude, heroId: string, trappingId: string): RaisonDuRefus | null {
   const h = herosDe(s, heroId);
-  const def = h && activiteDuVerbe(h, 'commande', catalogueDu(s));
-  const refus = refusDActivite(s, heroId, def ? coutDeLActivite(s, heroId, def) : 1) ?? (h ? refusDExpert(s, h, def, false) : null);
-  if (refus || !h) return refus;
+  if (!h) return refusDActivite(s, heroId);
+  const def = activiteDeLEdition(h, 'commande', catalogueDu(s));
+  const refus = refusDActivite(s, heroId, coutDeLActivite(s, heroId, def)) ?? refusDExpert(s, h, def, false);
+  if (refus) return refus;
   const inv = inventionPlanifiee(h, catalogueDu(s));
   if (inv?.resultat === trappingId) return refusDeBourse(h, fromBrass(inv.commande), (_, cout) => ({ motif: 'orderTooExpensive', cout }));
   const tr = findTrappingEnVente(trappingId, catalogueDu(s));
@@ -1423,8 +1430,7 @@ export type EtatDeFaveur = EtatDInterlude & Pick<Jeu, 'favors'>;
  *  `settleFavorActivity` et du volet. LDB 23 l.147-151 */
 export function refusDAcquitterUneFaveur(s: EtatDeFaveur, heroId: string, favorId: string): RaisonDuRefus | null {
   const h = herosDe(s, heroId);
-  const def = h && activiteDuVerbe(h, 'rachatDeFaveur', catalogueDu(s));
-  const refus = refusDActivite(s, heroId, def ? coutDeLActivite(s, heroId, def) : 1);
+  const refus = refusDActivite(s, heroId, h && coutDeLActivite(s, heroId, activiteDeLEdition(h, 'rachatDeFaveur', catalogueDu(s))));
   if (refus) return refus;
   const favor = (s.favors ?? []).find((f) => f.id === favorId && f.heroId === heroId);
   if (!favor) return { motif: 'faveurNonDue', qui: nomDuHeros(s, heroId) };
@@ -1506,17 +1512,17 @@ function voiesDeLaSource(h: Combatant, source: Pick<SourceAtteinte, 'tests'>, ca
   return regleActive('source-competence-de-carriere', cat) ? [...siennes, ...voiesDeGain(h, cat)] : siennes;
 }
 
-/** Le Test de gain de `h` : l'Activité Revenus de son édition (`activiteDuVerbe`), sa meilleure voie de gain, celle de la
+/** Le Test de gain de `h` : l'Activité Revenus de son édition (`activiteDeLEdition`), sa meilleure voie de gain, celle de la
  *  Source de revenu `source` quand il la prend (`voiesDeLaSource`), sinon de sa carrière (`voiesDeGain`), par `testValue`,
  *  la Difficulté de l'Activité pour lui (`classGatedDifficulty`), et le modificateur de la Source (`mod`), lié à la rangée
  *  qui l'a posé ; `undefined`
- *  sans l'Activité ou sans voie. SEUL déploiement des voies d'une Source, pour les Revenus et le travail. LDB 08 l.110 ;
+ *  sans voie. SEUL déploiement des voies d'une Source, pour les Revenus et le travail. LDB 08 l.110 ;
  *  CRB 048 l.143 ; ADE3 06 l.40 ; ADE3 09 l.67 */
 export function testDeGain(h: Combatant, cat: Catalogue, source?: Pick<SourceAtteinte, 'tests' | 'mod'>): { revenus: ActivityDef; test: TestDesigne; difficulty: Difficulty; mod?: ModLine } | undefined {
-  const revenus = activiteDuVerbe(h, 'income', cat);
+  const revenus = activiteDeLEdition(h, 'income', cat);
   const test = maxBy(source ? voiesDeLaSource(h, source, cat) : voiesDeGain(h, cat), (v) => testValue(h, v, undefined, cat))?.item;
   const mod = source?.mod && { label: t('entreprise.modDeGain'), value: source.mod.mod, famille: 'jet' as const, ref: { category: 'effectTableRows', id: source.mod.rangee } };
-  return revenus && test ? { revenus, test, difficulty: classGatedDifficulty(revenus, h, cat), ...(mod ? { mod } : {}) } : undefined;
+  return test ? { revenus, test, difficulty: classGatedDifficulty(revenus, h, cat), ...(mod ? { mod } : {}) } : undefined;
 }
 
 /** Pré-jet d'une Activité d'interlude : la spec de Test de `travelActivitySpec`. */

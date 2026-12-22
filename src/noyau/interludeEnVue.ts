@@ -19,7 +19,7 @@ import { formatMoney, fromBrass, PA_PER_SC, toBrass, type Money } from '../engin
 import { echoppesDInterlude, interludeCatalog, type BankDeposit } from './interludeFlow';
 import { refusDePrepaDeBataille } from './massBattleFlow';
 import {
-  devisDeCloture, devisDeDepot, evenementDuJet, inventionPlanifiee, prixDeLaCommande, refusDAcquitterUneFaveur, refusDActivite, refusDeCommande, refusDeRetrait,
+  activiteDeLEdition, devisDeCloture, devisDeDepot, evenementDuJet, inventionPlanifiee, prixDeLaCommande, refusDAcquitterUneFaveur, refusDActivite, refusDeCommande, refusDeRetrait,
 } from './verdictsDInterlude';
 import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre, type CoutDeLaValeur } from './choixDeFenetre';
 import { CHOIX_DES_FENETRES, VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
@@ -40,9 +40,9 @@ import type { PlayerText } from '../i18n/playerText';
  *  maintenant (`null` s'il se joue). */
 export interface GesteDInterlude { libelle: string; cout: CoutDeLaValeur | null; geste: GesteDuNoyau; refus: RaisonDuRefus | null }
 
-/** Une Activité jouée par son verbe : son nom, ce qui la ferme toute (`refus`), et ses gestes, un seul sans cible, un par
- *  cible sinon (`cible` : elle en vise une). */
-export interface ActiviteEnVue { id: string; libelle: string; refus: RaisonDuRefus | null; cible: boolean; gestes: GesteDInterlude[] }
+/** Une Activité jouée par son verbe : son entrée au catalogue (`activite`), son nom, ce qui la ferme toute (`refus`), et
+ *  ses gestes, un seul sans cible, un par cible sinon (`cible` : elle en vise une). */
+export interface ActiviteEnVue { id: string; activite: string; libelle: string; refus: RaisonDuRefus | null; cible: boolean; gestes: GesteDInterlude[] }
 
 /** Un choix de l'Activité que compose un héros : son axe, son nom, puis chaque valeur qu'il ouvre, ce qu'elle coûte
  *  (`null` : rien), le geste qui la prend, ce qui la ferme, et si c'est la sienne. */
@@ -117,22 +117,23 @@ function compositionDuHeros(s: Jeu, h: Combatant): Pick<HerosDInterlude, 'compos
 function activitesDuHeros(s: Etat, h: Combatant): ActiviteEnVue[] {
   const cat = catalogueDu(s);
   const ferme = refusDActivite(s, h.id);
-  const parCible = (id: string, libelle: string, gestes: GesteDInterlude[]): ActiviteEnVue => ({ id, libelle, refus: gestes.length ? ferme : ferme ?? { motif: 'activiteSansCible' }, cible: true, gestes });
+  const parCible = (id: string, activite: string, libelle: string, gestes: GesteDInterlude[]): ActiviteEnVue => ({ id, activite, libelle, refus: gestes.length ? ferme : ferme ?? { motif: 'activiteSansCible' }, cible: true, gestes });
   const favors = (s.favors ?? []).filter((f) => f.heroId === h.id && f.sens === 'due');
   const invention = inventionPlanifiee(h, cat)?.resultat;
   const inventee = invention ? garanti(entreeDe('trappings', invention, cat), invention, 'invention planifiée') : undefined;
   const aCommander = [...(inventee ? [inventee] : []), ...orderCatalog(cat).filter((o) => o.id !== invention).map((o) => garanti(entreeDe('trappings', o.id, cat), o.id, 'objet à commander'))]
     .map((o) => ({ id: o.id, label: o.label, priceBrass: prixDeLaCommande(h, o, cat) }));
+  const commande = activiteDeLEdition(h, 'commande', cat);
   return [
-    parCible('order', t('interlude.commande'), aCommander.map((o) => ({
+    parCible('order', commande.id, commande.label, aCommander.map((o) => ({
       libelle: o.label, cout: { prix: fromBrass(o.priceBrass) }, geste: { verbe: 'commanderLObjet', args: [h.id, o.id] }, refus: refusDeCommande(s, h.id, o.id),
     }))),
-    ...(favors.length ? [parCible('faveur', t('interlude.faveur'), favors.map((f) => ({
+    ...(favors.length ? [parCible('faveur', activiteDeLEdition(h, 'rachatDeFaveur', cat).id, t('interlude.faveur'), favors.map((f) => ({
       libelle: f.owedTo, cout: null, geste: { verbe: 'solderLaFaveur', args: [h.id, f.id] }, refus: refusDAcquitterUneFaveur(s, h.id, f.id),
     })))] : []),
     ...interludeCatalog(s, h).filter((d) => d.contexts.includes('bataille')).map((def): ActiviteEnVue => {
       const refus = ferme ?? refusDePrepaDeBataille(garanti(s.massBattle, def.id, 'bataille à préparer'), h, def, catalogueDu(s));
-      return { id: def.id, libelle: def.label, refus, cible: false, gestes: [{ libelle: def.label, cout: null, geste: { verbe: 'menerLActionDeBataille', args: [h.id, def.id] }, refus }] };
+      return { id: def.id, activite: def.id, libelle: def.label, refus, cible: false, gestes: [{ libelle: def.label, cout: null, geste: { verbe: 'menerLActionDeBataille', args: [h.id, def.id] }, refus }] };
     }),
   ];
 }

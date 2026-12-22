@@ -111,6 +111,7 @@ import { refuseSi } from './verrousDeFiche';
 import { progresDActivite } from './progresEtendu';
 import {
   activiteDeMecenat,
+  activiteDeLEdition,
   activiteDuVerbe,
   inventionPlanifiee,
   prixDeLaCommande,
@@ -555,8 +556,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     const it = hero ? itemFromTrappingById(o.trappingId, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat) : null;
     if (hero && it) {
       recevoirLObjet(hero, it, cat);
-      const commande = activiteDuVerbe(hero, 'commande', cat);
-      lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it), unitesDeLObjet(it)), commande ? { entite: { kind: 'activite', id: commande.id } } : { libelle: msg('interlude.commande') }));
+      lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it), unitesDeLObjet(it)), { entite: { kind: 'activite', id: activiteDeLEdition(hero, 'commande', cat).id } }));
     }
   }
   const perHero: Record<string, InterludeHeroState> = {};
@@ -1356,7 +1356,7 @@ function falseQualities(item: { kind: string; qualities: QualityInstance[]; subT
 /** Passer commande (LDB 23 l.178-184 ; CRB 048 l.78-84) : marchandise chiffrée hors du stock ordinaire (`orderBlockOf`,
  *  porte d'entrée PARTAGÉE avec `orderCatalog`) payée MAINTENANT, « achevé après votre prochaine
  *  aventure » (livré à l'ouverture du prochain interlude). 1 objet par Activité, celle de l'édition du héros
- *  (`activiteDuVerbe`). */
+ *  (`activiteDeLEdition`). */
 export function orderItem(get: Get, set: Set, heroId: string, trappingId: string): void {
   const st = heroState(get(), heroId);
   const h = get().party.find((x) => x.id === heroId);
@@ -1370,9 +1370,9 @@ export function orderItem(get: Get, set: Set, heroId: string, trappingId: string
   payWithAllocation(get, set, { debits, motif: 'interlude' });
   if (planifiee) garanti(get().party.find((x) => x.id === heroId), heroId, 'héros de la commande').craft = undefined;
   set({ party: [...get().party], pendingOrders: [...(get().pendingOrders ?? []), { genre: 'commande', heroId, trappingId: t.id }] });
-  const commande = activiteDuVerbe(h, 'commande', cat);
+  const commande = activiteDeLEdition(h, 'commande', cat);
   depenserDesActivites(get, set, heroId, commande);
-  const source = commande ? { entite: { kind: 'activite', id: commande.id } } as const : { libelle: msg('interlude.commande') };
+  const source = { entite: { kind: 'activite', id: commande.id } } as const;
   const differe: EntreeDuJournal = { sorte: 'differe', echeance: 'prochainInterlude', fait: faitDePossession(h, { trapping: t.id, nom: dataLabel(t.label) }, 1), nom: nomDe(h) };
   for (const e of [...faitsDuMouvement(get(), debits, -1, source), differe]) get().ecrireAuJournal(e);
 }
