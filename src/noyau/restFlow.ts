@@ -25,15 +25,12 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { z } from 'zod';
 import type { IconId } from '../data/schemas/icons';
 import type { restPlacesSchema } from '../data/schemas/defs-scenes/scene';
-import type { BodyShape, Combatant, EffectSource } from '../engine/types';
+import type { Combatant, EffectSource } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { nomDe } from '../engine/nom';
 import { cibleMesuree, estJete, reverseRoll } from '../engine/tests';
-import { hitLocationByShape, locationLabel, type RollBreakdown } from '../engine/combat';
+import { hitLocationByShape, type RollBreakdown } from '../engine/combat';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
-import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
-import { memoParIdentite } from '../lib/memoParIdentite';
-import type { TableStepDef } from './cascade';
 import { entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus, type RecapTone, type RefusDuCanal } from '../engine/journal';
 import { fireClockTriggers } from './clockHooks';
 import { battleRng } from './battleRng';
@@ -116,7 +113,8 @@ import { checkPartyWiped } from './partyWipe';
 import { appliquerLEchecDExposition } from './echecDExposition';
 import { continueTravelAfterNight } from './travelFlow';
 import { expositionDeLaNuit } from './combatFlow';
-import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
+import { tableDeLocalisation, tablesDeLocalisation } from './tablesDeLocalisation';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { bus, EVT } from './bus';
 import type { Jeu } from './etat';
 
@@ -508,7 +506,7 @@ const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
 function opsDeLaSource(get: Get, set: Set, hero: Combatant, ops: Parameters<typeof applyOps>[1], source: EffectSource | undefined,
   ctx: Pick<OpsCtx, 'location' | 'sl'>): EntreeDuJournal[] {
   const { forgerUnId, catalogue } = get();
-  return applyOps(hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, ...(source ? { source } : {}), catalogue, ...ctx, ...crochetDePerteHorsCoup(get, set) });
+  return applyOps(hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, ...(source ? { source } : {}), catalogue, ...ctx, ...crochetsDeBlessure(get, set) });
 }
 
 /** Icône d'étape de cascade par `kind` de Test d'entretien différé. */
@@ -1310,24 +1308,6 @@ export function creerActionsDuRepos(get: Get, set: Set) {
     reposerLeGroupe: (days = 1) => { sleepParty(get, set, days); },
   } satisfies FabriqueDuNoyau;
 }
-
-/** Les tables de Localisation par forme du corps (`localisation.json`), tirées au d100. LDB 13 l.137 ; LDB 76 l.25 ;
- *  LDB 20 l.176 */
-const tablesDeLocalisation = memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
-  Object.entries(cat['localisation.json']?.personnage.shapes ?? {}).map(([forme, rangees]) => {
-    const rows = rangees.map((r) => ({ min: r.min, max: r.max, id: r.loc, label: locationLabel(r.loc, forme as BodyShape) }));
-    return [`localisation-${forme}`, {
-      label: t('step.localisation'),
-      die: deDeLaTableTiree({ die: { n: 1, sides: 100 } }),
-      rows,
-      lines: (die) => [garanti(findTableEntry(rows, die).label, forme, 'Localisation')],
-    }];
-  }),
-));
-
-/** La table de Localisation de la forme `forme`, celle de l'humanoïde à défaut, comme `hitLocationByShape`. LDB 76 l.25 */
-const tableDeLocalisation = (forme: BodyShape, cat: Catalogue): string =>
-  `localisation-${cat['localisation.json']?.personnage.shapes[forme] ? forme : 'humanoide'}`;
 
 /** La table des suites de la bête négligée (`tables.json`), et le genre de son étape. AA 09 l.15 */
 const ANIMAL_NEGLIGE_SUITE = 'animal-neglige-suite';

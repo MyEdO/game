@@ -38,7 +38,6 @@ import { setDesFixes } from '../engine/fixedDie';
 import { demandesDeDes, applyOps, cleDeDe, gelerOpsCtx,
   OPS_CTX_GELES, OPS_CTX_PAR_REFERENCE, OPS_CTX_REBATIS,
   type GameOp, type OpsCtx } from '../engine/ops';
-import { applyFall } from '../engine/movement';
 import { rollShipCritical } from '../engine/shipCritical';
 import { SHIP_CRIT_SET } from '../data/shipCriticals';
 import { makeRNG, roll as rollDes } from '../engine/dice';
@@ -134,14 +133,14 @@ describe('(ii) le dé POSÉ remplace le tirage — `OpsCtx.des` lu par l’op `f
     expect(200 - gabier.wounds.current).toBe(Math.max(0, 3 * metres + degats - BE));
   });
 
-  it('le foyer de la formule reste `applyFall` : mêmes Blessures, même État qu’un appel direct', () => {
+  it('une hauteur tirée fait la chute d’une hauteur connue : mêmes Blessures, même État', () => {
     const parLOp = marin('op', { shipStation: 'greement' } as Partial<Combatant>);
-    const parLaBrique = marin('brique');
+    const connue = marin('connue');
     const des = new Map([[cleDeDe(0, 'hauteur'), 6], [cleDeDe(0, 'degats'), 9]]);
     applyOps(parLOp, opsDeChute(), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), hull: coque(), des });
-    applyFall(parLaBrique, 6, 9, []);
-    expect(parLOp.wounds.current).toBe(parLaBrique.wounds.current);
-    expect(hasCondition(parLOp, 'a-terre')).toBe(hasCondition(parLaBrique, 'a-terre'));
+    applyOps(connue, [{ op: 'fall', hauteur: { metres: 6 } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), des: new Map([[cleDeDe(0, 'degats'), 9]]) });
+    expect(parLOp.wounds.current).toBe(connue.wounds.current);
+    expect(hasCondition(parLOp, 'a-terre')).toBe(hasCondition(connue, 'a-terre'));
   });
 });
 
@@ -278,8 +277,8 @@ describe('(iv) une chute de hauteur CONNUE ouvre AUSSI son dé (`chuteDe`)', () 
   const par = (id: string) => banc.getState().party.find((c) => c.id === id)!;
 
   it('effondrement / chute de selle / Effet d’auteur : UNE étape par tombant, rien en silence', () => {
-    ouvrirChute(banc.setState, par('h1'), 4);
-    ouvrirChute(banc.setState, par('h2'), 4);
+    ouvrirChute(banc.getState, banc.setState, par('h1'), 4);
+    ouvrirChute(banc.getState, banc.setState, par('h2'), 4);
     const p = banc.getState().pendingCascade!;
     expect(p.participants.map((s) => s.kind)).toEqual(['chuteDe', 'chuteDe']);
     expect(p.participants.map((s) => s.actorId)).toEqual(['h1', 'h2']);
@@ -287,8 +286,8 @@ describe('(iv) une chute de hauteur CONNUE ouvre AUSSI son dé (`chuteDe`)', () 
     expect(par('h1').wounds.current, 'aucun dégât avant le dé').toBe(200);
   });
 
-  it('le dé POSÉ décide : 3×4 m + d10 − BE, et l’État À Terre vient d’`applyFall`', () => {
-    ouvrirChute(banc.setState, par('h1'), 4);
+  it('le dé POSÉ décide : 3×4 m + d10 − BE, et l’État À Terre suit la perte', () => {
+    ouvrirChute(banc.getState, banc.setState, par('h1'), 4);
     const st = banc.getState().pendingCascade!.participants[0];
     banc.getState().jetImposerLeResultat('cascadeTirage', 8, st.id);
     banc.getState().jetValider('cascade');
@@ -305,8 +304,8 @@ describe('(iv) une chute de hauteur CONNUE ouvre AUSSI son dé (`chuteDe`)', () 
   });
 
   it('l’étape garde le fait de la perte, et sa rangée le publie (LDB 15 l.80)', () => {
-    ouvrirChute(banc.setState, par('h1'), 4);
-    ouvrirChute(banc.setState, par('h2'), 4);
+    ouvrirChute(banc.getState, banc.setState, par('h1'), 4);
+    ouvrirChute(banc.getState, banc.setState, par('h2'), 4);
     banc.getState().jetImposerLeResultat('cascadeTirage', 8, banc.getState().pendingCascade!.participants[0].id);
     banc.getState().jetValider('cascade');
     const p = banc.getState().pendingCascade!;
@@ -318,12 +317,12 @@ describe('(iv) une chute de hauteur CONNUE ouvre AUSSI son dé (`chuteDe`)', () 
 
   it('l’étape est FIXABLE par le siège du tombant', () => {
     setDesFixes(true);
-    ouvrirChute(banc.setState, par('h1'), 4);
+    ouvrirChute(banc.getState, banc.setState, par('h1'), 4);
     expect(canFixDie(banc.getState(), banc.getState().pendingCascade!.participants[0].actorId)).toBe(true);
   });
 
   it('la cible RETIRÉE entre l’ouverture et la pose : la conséquence est DITE, jamais perdue', () => {
-    ouvrirChute(banc.setState, par('h1'), 4);
+    ouvrirChute(banc.getState, banc.setState, par('h1'), 4);
     const st = banc.getState().pendingCascade!.participants[0];
     // Le tombant quitte le jeu pendant que sa fenêtre est ouverte (mort, fuite, scène close). L'applier
     // n'a plus de corps où poser les Blessures : il le NOMME au journal au lieu de rendre en silence.
@@ -576,9 +575,9 @@ describe('(ix) FIN DE COMBAT : un dé en vol n’est pas piétiné par le teardo
     // `resumeSuspendedCascade` ne résume QUE sur slot LIBRE : la chute en vol tient le slot, et le
     // teardown de victoire ne l'écrase pas. La reprise vient ensuite, à la clôture de la cascade —
     // c'est la même couture (noyau/cascade.ts), jamais un checkpoint parallèle.
-    ouvrirChute(banc.setState, par('h2'), 4);
+    ouvrirChute(banc.getState, banc.setState, par('h2'), 4);
     suspendActiveCascade(banc.getState, banc.setState); // ex. une journée de voyage parquée par l'abordage
-    ouvrirChute(banc.setState, par('h1'), 4);
+    ouvrirChute(banc.getState, banc.setState, par('h1'), 4);
     banc.getState().fenetreFermer('victoire');
     const enVol = banc.getState().pendingCascade!;
     expect(enVol.participants[0].actorId, 'le teardown n’a pas piétiné le dé en vol').toBe('h1');
@@ -591,7 +590,7 @@ describe('(ix) FIN DE COMBAT : un dé en vol n’est pas piétiné par le teardo
   });
 
   it('DÉFAITE (groupe anéanti) : la continuation part avec les flux — il n’y a plus personne à qui l’appliquer', () => {
-    ouvrirChute(banc.setState, par('h1'), 4);
+    ouvrirChute(banc.getState, banc.setState, par('h1'), 4);
     expect(banc.getState().pendingCascade).not.toBeNull();
     banc.setState({ party: banc.getState().party.map((c) => ({ ...c, dead: true })) });
     expect(checkPartyWiped(banc.getState, banc.setState)).toBe(true);
@@ -715,7 +714,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
   it('DEUX confidences sur la MÊME étape s’AJOUTENT — la première suite n’est pas écrasée', () => {
     // La sortie de la victoire confie le reste du butin PUIS la continuation d'`onContinue` (#2689).
     banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [], party: [marinBlesse('h1')] });
-    ouvrirChute(banc.setState, banc.getState().party[0], 4);
+    ouvrirChute(banc.getState, banc.setState, banc.getState().party[0], 4);
     confierLaSuite(banc.setState, [{ verbe: 'reprendreFlow', flow: DIT('LOT-A') }]);
     confierLaSuite(banc.setState, [{ verbe: 'reprendreFlow', flow: DIT('LOT-B') }]);
     poseLeDe(8);
@@ -728,7 +727,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
   it('#2689 (8) — une clôture PUIS un Flow confiés au même porteur se jouent dans l’ordre de la confidence', () => {
     seedBattleRng(3);
     banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [], flags: {}, party: [marinBlesse('h1')] });
-    ouvrirChute(banc.setState, banc.getState().party[0], 4);
+    ouvrirChute(banc.getState, banc.setState, banc.getState().party[0], 4);
     confierLaSuite(banc.setState, [{ verbe: 'marquerActionJouee', entityId: 'e', actionId: 'a' }]);
     confierLaSuite(banc.setState, [{ verbe: 'reprendreFlow',
       flow: { kind: 'si', condition: { kind: 'flag', expr: cleActionJouee('e', 'a') }, alors: DIT('VU'), sinon: DIT('PAS-VU') } as Flow }]);
@@ -950,7 +949,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     const seqApres = apresTroncature.seq!;
     expect(apresTroncature.participants.length, 'le tableau a bien RACCOURCI').toBeLessThan(seqApres);
     // Quatre poussées HORS fenêtre (le cas borné : `ouvrirChute` d'un effondrement, d'une chute de selle).
-    for (const h of ['h1', 'h1', 'h1', 'h1']) ouvrirChute(banc.setState, marinBlesse(h), 4);
+    for (const h of ['h1', 'h1', 'h1', 'h1']) ouvrirChute(banc.getState, banc.setState, marinBlesse(h), 4);
     const p = banc.getState().pendingCascade!;
     const ids = p.participants.map((s) => s.id);
     expect(new Set(ids).size, `ids tous distincts : ${ids.join(', ')}`).toBe(ids.length);

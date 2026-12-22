@@ -36,18 +36,17 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { IconId } from '../data/schemas/icons';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import type { Combatant, CharKey, Difficulty, Weapon, ContexteDeTest, LigneDeDR, LigneDeSource } from '../engine/types';
+import type { Combatant, CharKey, Difficulty, ContexteDeTest, LigneDeDR, LigneDeSource } from '../engine/types';
 import type { PairedSense } from '../engine/ops';
 import type {
   CascadeStep, CascadeStepMeta, BatchParticipant, CascadeAggregate, CascadeSecondRead, PendingCascade, CascadeTableDecl, CascadeTableResult, RevealEntry,
   PendingDeviation, PendingBladeTrap, PendingCritSeverity, PendingMiscastStep, PendingMutationStep,
-  SeuilVerdict, SeuilDeSauvegarde, PendingWardSave, PendingCasseDArme, QueueDuCoup, PendingDeuxJets, CascadeDeResult, OpposedFreeze, CandidatDuTest, JetDuGroupe, LigneDuCran,
+  SeuilVerdict, SeuilDeSauvegarde, PendingWardSave, PendingCasseDArme, PendingDeuxJets, CascadeDeResult, OpposedFreeze, CandidatDuTest, JetDuGroupe, LigneDuCran,
 } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
 import { enchainementOuvert, PENDING_BY_JET, type HostJet } from './slotsDeJet';
 import { designeDuSujet, rollLine, type RollLineDecl, type RollLineSpec } from './ligneDeJet';
-import type { OupsResolved } from '../engine/oups';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
 import type { ModLine } from '../engine/combat';
@@ -1881,7 +1880,7 @@ export function dieStep(spec: DieStepSpec): BuiltCascadeStep | undefined {
     ...(spec.icon ? { icon: spec.icon } : {}),
     ...(spec.worldOwner ? { worldOwner: true } : { actorId: spec.actorId }),
     de: {
-      spec: spec.spec,
+      spec: { ...spec.spec }, // #2097
       ...(spec.mod != null ? { mod: spec.mod } : {}),
       ...(spec.modPerActor ? { modPerActor: spec.modPerActor } : {}),
       ...(spec.forcedRoll != null ? { forcedRoll: spec.forcedRoll } : {}),
@@ -1960,7 +1959,7 @@ type HostOwner =
 /** DÉCLARATION d'une étape HÔTE — union DISCRIMINÉE par `jet` : la Maladresse exige sa charge (elle
  *  n'a pas de pending), les huit autres n'en portent aucune (la leur vit dans leur `pending*`). */
 export type HostSpec = HostOwner & (
-  | (HostBase & { jet: 'maladresse'; maladresse: { weapon: Weapon; result: OupsResolved | null; coup?: QueueDuCoup } })
+  | (HostBase & { jet: 'maladresse'; maladresse: NonNullable<CascadeStep['maladresse']> })
   | (HostBase & { jet: Exclude<HostJet, 'maladresse'>; maladresse?: never })
 );
 

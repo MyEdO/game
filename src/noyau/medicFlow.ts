@@ -34,7 +34,7 @@ import { touchActors } from './combatOrParty';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { RaisonDuRefus } from '../engine/journal';
 import { finishPlayerAction, instantaneAvantLeCoup, openContractionCascade, perdreDesBlessures } from './combatFlow';
-import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { pushDie } from './rollSeam';
 import { cloturer, revealPurpose, comptePorteursDeSuite, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
 import { TIME_COST } from '../engine/timeCost';
@@ -206,7 +206,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
       const { gameTime: now, forgerUnId: idNeuf, catalogue } = get();
       log.push(...applyOps(patient, penalty, {
         idNeuf, rng: battleRng(), auteurId: null, critiqueId, now, defaultUntilTime: now + d10(battleRng()) * 24 * 60, catalogue,
-        source: { kind: 'regle', id: 'blessures-critiques' }, ...crochetDePerteHorsCoup(get, set),
+        source: { kind: 'regle', id: 'blessures-critiques' }, ...crochetsDeBlessure(get, set),
       }));
     }
     solderLesCritiques(patient, get().catalogue);

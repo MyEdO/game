@@ -9,7 +9,6 @@
  * place et renvoie le journal. Le référent des formules « (X) » est le PORTEUR (`caster` = la créature
  * qui frappe) — donc « Force de la source » = sa Force.
  */
-import { INDICE_TEMPLATE } from '../engine/indiceDeLInstance';
 import { campOf } from '../engine/relations';
 import { elanDe } from '../engine/elan';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -23,12 +22,12 @@ import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState } from './etat';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { auteurDeLEffet, type OpsCtx, type GameOp } from '../engine/ops';
+import { auteurDeLEffet, type OpsCtx } from '../engine/ops';
 import { nomDeSource } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import {
-  ARG_TEMPLATE,
+  avecLArgument,
   type EffectTrigger,
   flowHasTest,
   flowHasFreeAttack,
@@ -36,8 +35,6 @@ import {
   flowHasOpADe,
   flowPorteUneOp,
   EMPTY_FLOW,
-  reecrireFlow,
-  reecrireLesOps,
   type TriggeredEffect,
   type ActorView,
 } from '../engine/flowCore';
@@ -77,7 +74,7 @@ import { campAdvantageHooks } from './combat/advantagePool';
 import { alliesAuContactParmi } from './combat/surnombre';
 import { buildActorView } from '../engine/actorView';
 import { crochetsDeCorruption } from './corruptionFlow';
-import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import {
   applyTriggeredTestBranch,
   brancheDuWalkerDeCombat,
@@ -95,45 +92,11 @@ function withSource(effects: TriggeredEffect[], source: EffectSource): Triggered
   return structuredClone(effects.map((e) => (e.source ? e : { ...e, source }))); // #2097
 }
 
-/** PARAMÈTRE un effet de trait par l'ARGUMENT d'instance du porteur : substitue la difficulté d'un Test ou
- *  d'un État `argDifficulty` par celle que désigne l'arg (`difficulteDeLArg`). Rend les effets
- *  authorés réutilisables et éditables tout en restant tunés par leur instance. Immuable (clone partiel). */
+/** PARAMÈTRE un effet de trait par l'ARGUMENT d'instance du porteur (`avecLArgument`), la Difficulté de ses Tests et
+ *  États `argDifficulty` étant celle que désigne l'arg (`difficulteDeLArg`). Immuable. LDB 85 l.423-425 */
 function withArg(effects: TriggeredEffect[], arg?: string, value?: number): TriggeredEffect[] {
-  const diff = arg ? difficulteDeLArg(arg) : undefined;
-  // Un gabarit de champ requis reçoit le paramètre d'instance avant l'exécution. Sans ce paramètre, le Flow omet l'op.
-  const substOp = (op: GameOp): GameOp | null => {
-    if (op.op === 'condition' && Object.is(op.escapeStrength, INDICE_TEMPLATE)) {
-      return value === undefined ? null : substOp({ ...op, escapeStrength: value });
-    }
-    if (op.op === 'condition' && op.argDifficulty) {
-      // L'État prend la Difficulté de l'arg (Venin, `LDB 85 l.423`) ; sans arg, il n'en porte aucune (`LDB 85 l.425`).
-      const pose = { ...op };
-      delete pose.argDifficulty;
-      return diff ? { ...pose, difficulte: diff } : pose;
-    }
-    if (op.op === 'exposeDisease' && 'id' in op.disease && op.disease.id === ARG_TEMPLATE) {
-      return arg === undefined ? null : { ...op, disease: { id: arg } };
-    }
-    if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
-      return value === undefined ? null : { ...op, amount: value };
-    }
-    return op;
-  };
-  const visit = (f: TriggeredEffect['flow']): TriggeredEffect['flow'] => {
-    if (f.kind === 'test') {
-      // Nœud Flow `test` dont la difficulté vient de l'arg d'instance (Venin, `LDB 85 l.423`) : on
-      // substitue `test.difficulty` (mêmes sémantique/gate que l'ancienne op `test.argDifficulty`).
-      return f.test.argDifficulty && diff ? { ...f, test: { ...f.test, difficulty: diff } } : f;
-    }
-    if (f.kind === 'choix') {
-      // Le COÛT d'Avantage d'un `choix` accepte le MÊME template `$indice` que les ops (Taillade : X = son
-      // Indice, `AA 08 l.87`). Sans Indice sur l'instance, il reste tel quel : `resolveFlowChoice` n'offre
-      // alors PAS le nœud (jamais un coût 0).
-      return f.coutEnAvantage === INDICE_TEMPLATE && value !== undefined ? { ...f, coutEnAvantage: value } : f;
-    }
-    return f;
-  };
-  return effects.map((eff) => ({ ...eff, flow: reecrireLesOps(reecrireFlow(eff.flow, visit), substOp) }));
+  const instance = { arg, valeur: value, ...(arg ? { difficulte: difficulteDeLArg(arg) } : {}) };
+  return effects.map((eff) => ({ ...eff, flow: avecLArgument(eff.flow, instance) }));
 }
 
 /**
@@ -598,7 +561,7 @@ export function applyTriggeredEffects(
       const flowCtx: OpsCtx = { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId, round: battle?.round, now: get().gameTime, tourDeLAuteur, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, armeVisee: ctx.armeVisee, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
         origineDuCoup: trigger === 'onCrit' ? 'critique'
           : ctx.attackType || trigger === 'onHit' || trigger === 'onHitTaken' || trigger === 'onToucheMalgreLaDefense' ? 'attaque' : undefined,
-        ...(ctx.set ? { ...crochetsDeCorruption(get, ctx.set), ...crochetDePerteHorsCoup(get, ctx.set) } : {}),
+        ...(ctx.set ? { ...crochetsDeCorruption(get, ctx.set), ...crochetsDeBlessure(get, ctx.set) } : {}),
         // Tampon de ré-entrance : un sous-Test (FM de palier 2 des Crampes) routé en cascade ne ré-émettra
         // pas `onOwnTestFailed` (son étape porte `meta.noOwnTestFailed`, cf. resolveFlowTest/commitStep).
         ...(trigger === 'onOwnTestFailed' ? { noReentryOwnTestFailed: true } : {}) };
@@ -720,15 +683,14 @@ export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProc
     const d = entreeDe('etats', cond.id, cat);
     if (!d?.effects?.length || degatsDeLEtatIgnores(actor.traits, cond.id, cat)) continue;
     const reduce = d.stacksReducedBy ? featureLevel(actor, d.stacksReducedBy as keyof CombatFeature, cat) : 0; // Hémorragique − Endurci…
-    // Part DÉRIVÉE du pion (`derivedFrom.stacks`, socle #1599) : un fait passif vivant la porte, donc
-    // elle n'est ni récupérable ni dissipable (`retireEtat` y est déjà inerte). Un pion ENTIÈREMENT
-    // dérivé n'est donc PAS une source d'effets déclenchés : AUCUN de ses `effects` ne tire, quel que
-    // soit leur `trigger` — on ne roule pas un Test qui ne peut rien lever (#1695, LDB 48 l.495).
+    // Part DÉRIVÉE du pion (`derivedFrom.stacks`, socle #1599) : un fait passif vivant la porte, donc elle n'est ni
+    // récupérable ni dissipable (`retireEtat` y est déjà inerte). D'un pion ENTIÈREMENT dérivé, seul le GAIN joue ses
+    // effets : ceux de sa récupération rouleraient un Test qui ne peut rien lever (#1695, LDB 48 l.495 ; CRB 042 l.119).
     // Un pion NATIF posé par-dessus reste, lui, pleinement joué, sur sa part native seule.
     const derive = cond.derivedFrom?.stacks ?? 0;
-    if (derive >= (cond.value ?? 1)) continue;
+    const joues = derive >= (cond.value ?? 1) ? d.effects.filter(({ trigger }) => trigger === 'onGainCondition') : d.effects;
     // CRB 042 l.73, l.103
-    const aSonRound = d.effects.filter(({ tousLes }) => tousLes == null || ((cond.roundsDepuisLaPose ?? 0) > 0 && (cond.roundsDepuisLaPose ?? 0) % Math.max(1, valeurSansTirage(tousLes, actor, cat)) === 0));
+    const aSonRound = joues.filter(({ tousLes }) => tousLes == null || ((cond.roundsDepuisLaPose ?? 0) > 0 && (cond.roundsDepuisLaPose ?? 0) % Math.max(1, valeurSansTirage(tousLes, actor, cat)) === 0));
     // LDB 18 l.120, l.150, l.179
     const effects = pionsRetirables(actor, cond.id, false, cat) > 0 ? aSonRound : aSonRound.filter(({ trigger, flow }) =>
       trigger !== 'onRoundEnd' || !flowPorteUneOp(flow, (op) => op.op === 'removeCondition' && op.id?.id === cond.id));

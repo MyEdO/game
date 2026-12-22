@@ -313,12 +313,12 @@ describe('op `condition { carried }` — refus NOMINATIFS (#1695)', () => {
   };
   /** Une valeur NON NULLE plausible par champ exclu — la liste close est parcourue ENTIÈREMENT. */
   const valeurs: Record<(typeof CHAMPS_EXCLUS_DE_CARRIED)[number], unknown> = {
-    durationMinutes: 10, durationHours: 2, finDeRencontre: true, perRound: true,
+    finDeRencontre: true, perRound: true,
     lockedUntil: { kind: 'always' }, unlockBy: 'medicalAid',
     escapeStrength: 40, escapeThreshold: 3, entangleOnFail: true, struggleDamage: 2, difficulte: 'difficile', argDifficulty: true, grapple: true,
   };
 
-  it('chaque champ de `CHAMPS_EXCLUS_DE_CARRIED` est refusé en se NOMMANT — horloge, récurrence, verrous ET champs de lutte', () => {
+  it('chaque champ de `CHAMPS_EXCLUS_DE_CARRIED` est refusé en se NOMMANT — fin de rencontre, récurrence, verrous ET champs de lutte', () => {
     for (const champ of CHAMPS_EXCLUS_DE_CARRIED) {
       expect(refus({ op: 'condition', id: { id: 'empetre' }, carried: true, [champ]: valeurs[champ] })).toContain(`« ${champ} »`);
     }
@@ -327,9 +327,10 @@ describe('op `condition { carried }` — refus NOMINATIFS (#1695)', () => {
     expect(CHAMPS_EXCLUS_DE_CARRIED).toContain('grapple');
   });
 
-  it('« carried » seul ou à durée propre en Rounds passe, et une durée SANS « carried » passe', () => {
+  it('« carried » seul ou à durée propre, en Rounds ou d’horloge, passe, et une durée SANS « carried » passe', () => {
     expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'sonne' }, carried: true }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'sonne' }, carried: true, durationRounds: 3 }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'sonne' }, carried: true, durationHours: 3 }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'sonne' }, durationRounds: 3 }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'empetre' }, escapeStrength: 40 }, catalogueDuProcessus()).success).toBe(true);
   });

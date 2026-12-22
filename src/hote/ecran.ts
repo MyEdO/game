@@ -1554,7 +1554,9 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
       return puce(`${cle}/sequelle/${i}`, listeEt(fiches.map(libelleDeSequelle)), locationLabel(f.localisation, f.forme), (f.valeur > 0 && detail) || null, ton);
     }
     case 'maladie': return puce(`${cle}/maladie/${f.id}/${i}`, refLabel('maladies', { id: f.id }),
-      f.issue === 'perteLocalisee' && f.perdue ? t('ecran.maladie.perteLocalisee.perdue') : t(`ecran.maladie.${f.issue}`), null, ton);
+      f.issue === 'perteLocalisee' && f.perdue ? t('ecran.maladie.perteLocalisee.perdue')
+        : f.issue === 'incisee' ? t('ecran.maladie.incisee', { symptome: refLabel('symptoms', { id: f.symptome }) })
+        : t(`ecran.maladie.${f.issue}`), null, ton);
     case 'mutation': return puce(`${cle}/mutation/${f.id}/${i}`, refLabel('mutations', { id: f.id }),
       f.duree && !('parRound' in f.duree) ? texteDeDuree(f.duree) : t('ecran.mutation.acquise'), null, ton);
     case 'monture': return puce(`${cle}/monture/${i}`, t('ecran.monture'), avecSigne(f.valeur), f.monture.nom, ton);

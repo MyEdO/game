@@ -4,9 +4,8 @@ import { describe, it, expect } from 'vitest';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { applyCrewHit, rollShipCritical } from './shipCritical';
 import { applyOps, type GameOp } from './ops';
-import { applyFall } from './movement';
 import { hullShipSize, shipSizeOfLength } from './shipBuild';
-import { makeRNG, roll as rollDes } from './dice';
+import { makeRNG } from './dice';
 import { hasCondition } from './conditions';
 import { SHIP_CRIT_SET, SHIP_CRITICAL_TABLES, findFallTable } from '../data/shipCriticals';
 import { findVehicleById, shipConstruction } from '../data';
@@ -278,14 +277,13 @@ describe('« 3 × mètres + 1d10 » n’a qu’UN foyer dans `src/**`', () => {
     expect(FORMULE.test('  const trois = 3 * facteur;'), 'un ×3 SANS dé n’est pas la chute').toBe(false);
   });
 
-  it('et ce foyer est bien celui que l’op joue : mêmes Blessures, même État', () => {
-    const parLOp = marin('op', { shipStation: 'nid-de-pie' } as Partial<Combatant>);
-    const parLaBrique = marin('brique');
-    applyOps(parLOp, opsDEchec(10), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(7), hull: MOYENNE });
-    // 25 m = la colonne nid-de-pie d'une coque Moyenne (entière : aucun dé de hauteur), et le 1d10 de
-    // Dégâts est le PREMIER tirage de la même graine — la brique reçoit exactement ce que l'op tire.
-    applyFall(parLaBrique, 25, rollDes(1, 10, makeRNG(7)), []);
-    expect(parLOp.wounds.current).toBe(parLaBrique.wounds.current);
-    expect(hasCondition(parLOp, 'a-terre')).toBe(hasCondition(parLaBrique, 'a-terre'));
+  it('une chute du gréement et une chute de la même hauteur connue : mêmes Blessures, même État', () => {
+    const duGreement = marin('greement', { shipStation: 'nid-de-pie' } as Partial<Combatant>);
+    const connue = marin('connue');
+    // 25 m = la colonne nid-de-pie d'une coque Moyenne, sans dé de hauteur : les deux chutes tirent le même 1d10.
+    applyOps(duGreement, opsDEchec(10), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(7), hull: MOYENNE });
+    applyOps(connue, [{ op: 'fall', hauteur: { metres: 25 } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(7) });
+    expect(duGreement.wounds.current).toBe(connue.wounds.current);
+    expect(hasCondition(duGreement, 'a-terre')).toBe(hasCondition(connue, 'a-terre'));
   });
 });
