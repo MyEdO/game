@@ -227,6 +227,32 @@
     "rendu": null
   },
   {
+    "id": "coup-bas",
+    "type": "actions",
+    "label": "Coup bas",
+    "icon": "melee/au-contact",
+    "surface": "situation",
+    "gate": [
+      "coup-bas-connu",
+      "engage",
+      "a-mains-nues"
+    ],
+    "run": "basculerLeModeDeTouche",
+    "modeDeTouche": "coupBas",
+    "coutAction": "aucun",
+    "maison": "arme un MODE d’attaque (la prochaine Melee Attack à mains nues vise le corps et inflige « Low Blow! » au lieu de ses Dégâts) — le coût est celui de l’attaque.",
+    "rule": {
+      "id": "combat-deloyal",
+      "type": "talent"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 118,
+      "note": "CRB 021 l.191"
+    },
+    "rendu": null
+  },
+  {
     "id": "protection-du-bouclier",
     "type": "actions",
     "label": "Prêter son bouclier",

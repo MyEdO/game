@@ -29,11 +29,12 @@ import type { PartDeTable } from './tablesPosees';
 import { dataLabel, flowStakeRef } from '../data';
 import { fallFromTest } from '../engine/movement';
 import { estJete } from '../engine/tests';
-import { jouerFlowEntier, applyEffects, ouvrirChute, effectTargets, openSkillTest } from './combatEffects';
+import { ouvrirLesDegatsDeChute, effectTargets, openSkillTest } from './combatEffects';
 import { condCtx } from './bourseFlow';
 import { combatConditionCtx } from './combat/flowEval';
 import { placeCombatant } from './monde/spawn';
 import { t } from '../i18n';
+import { touchActors } from './combatOrParty';
 import { tileKey } from './monde/path';
 import { moveEnv } from './monde/combatGeometry';
 import { bus, EVT } from './bus';
@@ -175,17 +176,13 @@ function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: read
   const initiateur = chute.tombants.find((x) => x.id === chute.initiateurId);
   soldeDeLAction(get, set, chute.tombants.some((x) => x.tenter === true), mouvementDeLaChute(chute, initiateur?.suspendre === true, sceneMetresPerTile(scene)));
   if (mode === 'battle') {
-    for (const { c, m } of chutes) {
-      if (m > 0) jouerFlowEntier(applyEffects(get, set, [{ type: 'fall', target: 'heros', heroId: c.id, metres: m, to: chute.to }]));
-      else { placeCombatant(c, scene, chute.to); get().ecrireAuJournal(entreeDeSansObjet(nomDe(c), { motif: 'chuteSansDegat' })); }
-    }
-    return;
-  }
-  poserLeGroupe(get, set, { ...chute.to });
-  // Les 1d10 de TOUS les tombants s'ouvrent ENSEMBLE (`ouvrirChute`, patron de l'Effet `fall` à plusieurs
+    for (const { c } of chutes) placeCombatant(c, scene, chute.to, catalogue);
+    set(touchActors(get()));
+  } else poserLeGroupe(get, set, { ...chute.to });
+  // Les 1d10 de TOUS les tombants s'ouvrent ENSEMBLE (`ouvrirLesDegatsDeChute`, patron de l'Effet `fall` à plusieurs
   // cibles et de `collapseStructure`) : la séquence compte d'emblée chaque dé de la chute.
   for (const { c, m } of chutes) {
-    if (m > 0) ouvrirChute(get, set, c, m);
+    if (m > 0) ouvrirLesDegatsDeChute(get, set, c, m);
     else get().ecrireAuJournal(entreeDeSansObjet(nomDe(c), { motif: 'chuteSansDegat' }));
   }
 }

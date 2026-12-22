@@ -54,6 +54,13 @@ export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant |
   return { cible: sources.reduce(avecSource, cible), q, dr, echec: !!effets?.echec };
 }
 
+/** Le solde net d'Avantage du jet neuf `jet` contre `cible`, avant son dé. CRB 024 l.50-54 */
+export function soldeAttendu(s: PartieLue, jet: JetDUneFiche, cible: Cible): number {
+  const c = porteurDuJet(s, jet);
+  const a = apportsDuPorteur(s, jet, c, cible);
+  return soldeDuTest(c, a.q, a.cible, catalogueDu(s)).net;
+}
+
 /** La probabilité (0 à 1) de réussite du jet neuf `jet` contre `cible`, ce que son porteur y apporte compris
  *  (`apportsDuPorteur`) : la fréquence que rendrait le dé. CRB 024 l.50-54 */
 export function chancesDuJet(s: PartieLue, jet: JetDUneFiche, cible: Cible): number {

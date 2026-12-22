@@ -7,6 +7,7 @@ import { brasDeLaMain } from './localisations';
 import { BodyShape, Combatant, FORMES_DE_PERSONNAGE, HitLocation, MAINS } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import {
   critTableKeyFor, critiqueDie, critiqueDoc,
@@ -107,8 +108,8 @@ export interface CriticalResolved {
   /** Jet effectif au dé du tableau (après modificateur de sévérité). */
   roll: number;
   /** Dé du tableau lancé (`critiqueDie`), avant modificateur de sévérité : « le lancer du tableau des Critiques », LDB 10 l.773 ;
-   *  #1595 c.6227274650 Q3. */
-  naturel: number;
+   *  #1595 c.6227274650 Q3. Absent d'une rangée qu'un mode de touche désigne. CRB 021 l.191 */
+  naturel?: number;
 }
 
 /** Catégorie Codex EXACTE d'un Coup Critique, par table + jeu : celle de la niche `[id].entries` de son
@@ -380,6 +381,8 @@ export interface OptionsCritique {
    * arrive ici déjà gardé, par la porte de garde (`rollSeam.gardeDeDeuxJets`). LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304
    */
   forcedRoll?: number;
+  /** Le mode de touche dont la rangée s'applique sans dé (`CritEntry.modeDeTouche`). CRB 021 l.191 */
+  modeDeTouche?: ModeDeTouche;
 }
 
 /** Lancer du tableau des Critiques de la `location` dans le `jeu`, au dé de sa table (`critiqueDie`).
@@ -413,13 +416,15 @@ export function resolveCritique(
   options: OptionsCritique = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): CriticalResolved {
-  const { overkill = 0, forcedRoll } = options;
+  const { overkill = 0, forcedRoll, modeDeTouche } = options;
   const regime = REGIMES_DE_CRITIQUE[jeu];
   const be = bonus(effectiveChar(target, 'endurance', cat));
-  const raw = forcedRoll ?? lancerDuTableau(jeu, location, rng, cat);
-  const roll = Math.max(1, raw + regime.severite(target, overkill, cat));
   const table = critTableKeyFor(location);
-  const entry = structuredClone(findTableEntry(critTableRows(jeu, table, cat), roll)); // LDB 76 l.21 ; #2097
+  const rangees = critTableRows(jeu, table, cat);
+  const designeeParLeMode = modeDeTouche && garanti(rangees.find((r) => r.modeDeTouche === modeDeTouche), `${jeu}/${table}`, `rangée du mode de touche ${modeDeTouche}`);
+  const raw = designeeParLeMode ? undefined : forcedRoll ?? lancerDuTableau(jeu, location, rng, cat);
+  const roll = designeeParLeMode ? designeeParLeMode.min : Math.max(1, (raw ?? 0) + regime.severite(target, overkill, cat));
+  const entry = structuredClone(designeeParLeMode ?? findTableEntry(rangees, roll)); // LDB 76 l.21 ; #2097
   const localisationEffets = entry.membreAleatoire === 'bras' ? tirerLeBras(target, rng, cat) : undefined;
   // Sans membre possible, la colonne des PB reste due. CRB 038 l.72+160
   const ops: GameOp[] = (entry.ops ?? []).filter((o) => !entry.membreAleatoire || localisationEffets || o.op === 'wounds');
@@ -463,7 +468,7 @@ export function resolveCritique(
     ...(tests.length ? { testFlow: tests.length === 1 ? tests[0] : { kind: 'sequence' as const, etapes: tests } } : {}),
     traumas,
     roll,
-    naturel: raw,
+    ...(raw === undefined ? {} : { naturel: raw }),
   };
 }
 
