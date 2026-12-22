@@ -65,6 +65,8 @@ export interface Ligne {
   /** Le round, le rang de l'actif dans l'ordre du tour (`null` : avant le premier tour, ou l'actif hors de vue) et le
    *  nombre de tours de l'ordre, que le texte dit ensemble. Le kit les rend, Godot non (`ChampDuKit`). */
   tour?: ChampDuKit<{ round: number; tour: number | null; tours: number }>;
+  /** Le gain que le texte dit dans sa phrase, signé. */
+  gain?: ChampDuKit<string>;
   /** Le code d'une partie en ligne, que le texte dit dans sa phrase. */
   code?: ChampDuKit<string>;
   /** Le joueur d'un siège de la table en ligne, que le texte nomme avec son état. */
@@ -253,8 +255,9 @@ export interface Bouton {
   apercu?: ChampDuKit<Apercu>;
   /** la place de la barre de l'actif où se dessine l'offre qu'il joue : l'un de ses trois onglets, ses outils, une
    *  pastille posée sur le champ, un État de l'actif, la fin du tour ; à l'accueil, `outils` range l'entrée parmi les
-   *  outils. Le kit le rend, Godot non (`ChampDuKit`). */
-  place?: ChampDuKit<'action' | 'situation' | 'gestes' | 'outils' | 'champ' | 'etat' | 'fin'>;
+   *  outils ; à l'exploration, une chose de la scène (`champ`), un geste du groupe (`gestes`), un écran à ouvrir
+   *  (`ecrans`) ou le retour au lieu (`retour`). Le kit le rend, Godot non (`ChampDuKit`). */
+  place?: ChampDuKit<'action' | 'situation' | 'gestes' | 'outils' | 'champ' | 'etat' | 'fin' | 'ecrans' | 'retour'>;
   /** l'id de ce où s'ancre l'offre qu'il joue : l'entité du champ de sa pastille (`place` `champ`), l'État de l'actif
    *  (`place` `etat`). Le kit le rend, Godot non (`ChampDuKit`). */
   sur?: ChampDuKit<string>;

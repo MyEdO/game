@@ -1398,6 +1398,20 @@
     "hint": "Majoration, en pour cent, des prix d’achat au marché d’un lieu du Nouveau Monde (une région qui le déclare). 0 la désactive ; 50 est la valeur maison proposée."
   },
   {
+    "id": "remaniement-plafond",
+    "type": "reglesOptionnelles",
+    "label": "Remaniement du contremaître : prix maximal",
+    "ref": "AA 12 l.53",
+    "maison": "AA 12 l.53 limite « normalement » l’objet à 20 CO et laisse au MJ de lever cette limite : le plafond est laissé au réglage, à 20 par défaut.",
+    "group": "Activités",
+    "kind": "param",
+    "default": 20,
+    "min": 20,
+    "max": 500,
+    "step": 10,
+    "hint": "Prix maximal, en couronnes d’or, de l’objet que le Remaniement du contremaître peut viser, ses Atouts compris."
+  },
+  {
     "id": "ragot-selon-la-taille",
     "type": "reglesOptionnelles",
     "label": "Ragot selon la taille du lieu (maison)",

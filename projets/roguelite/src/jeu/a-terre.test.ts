@@ -60,7 +60,7 @@ describe('À Terre à 0 Blessure, entre deux salles (LDB 18 l.15 ; LDB 17 l.61)'
 
 describe('le retour et les jours passés épargnent un À Terre verrouillé (LDB 18 l.15)', () => {
   function partieAvecUnResteAuHameau(): { e: PartieDuRoguelite; resteAuHameau: string } {
-    const e = nouvellePartie(3, '4e');
+    const e = nouvellePartie(5, '4e');
     const titulaires = e.roster.map((h) => h.c.id);
     const resteAuHameau = recrue(e, PROFILS[0]).c.id;
     expect(partir(e, 'reikwald', titulaires)).toBeNull();
@@ -85,7 +85,7 @@ describe('le retour et les jours passés épargnent un À Terre verrouillé (LDB
     } finally { e.session.partie.fermer(); }
   });
 
-  it('la journée à l’auberge guérit le héros resté à 0 Blessure et lui permet de se relever (LDB 18 l.296)', () => {
+  it('la nuit à l’auberge guérit le héros resté à 0 Blessure et lui permet de se relever (LDB 18 l.296)', () => {
     const { e, resteAuHameau } = partieAvecUnResteAuHameau();
     const reprises = vi.spyOn(e.session.partie, 'reprendre');
     try {
@@ -108,9 +108,9 @@ describe('le retour et les jours passés épargnent un À Terre verrouillé (LDB
       expect(jets).toHaveLength(1);
       const [jet] = jets;
       expect(jet.dr).not.toBeNull();
-      const recuperationDeLaNuit = jet.reussi ? Math.max(0, jet.dr!) + be : 0;
+      expect(jet.reussi).toBe(true);
       const repris = e.heros(resteAuHameau)!;
-      expect(repris.c.wounds.current).toBe(Math.min(max, be + recuperationDeLaNuit));
+      expect(repris.c.wounds.current).toBe(Math.min(max, be + jet.dr!));
       expect(porteATerre(repris)).toBe(false);
       expect(valide(repris)).toBe(true);
     } finally {

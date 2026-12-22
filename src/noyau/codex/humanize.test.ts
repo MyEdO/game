@@ -3,6 +3,7 @@ import {
   humanizeFlowSentence, humanizeCondition, humanizeOp, humanizeFormula,
 } from './humanize';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDesFactions, GUILDE } from '../../engine/factionsDeTest.testkit';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
@@ -184,6 +185,16 @@ describe('humanizeCondition — états de campagne (#2539) : libellés des état
     expect(humanizeCondition({ kind: 'etat', etat: 'issue', value: 'condamne' }, etatsDeCampagne, false, CAT)).toBe('l\'état de campagne « Issue du procès » vaut « Condamné »');
     expect(humanizeCondition({ kind: 'not', of: { kind: 'partyDead', who: { etat: 'sosie' } } }, etatsDeCampagne, false, CAT)).toBe('le héros désigné par « Le sosie » n\'est pas mort');
     expect(humanizeCondition({ kind: 'not', of: { kind: 'partyDead', who: 'any' } }, etatsDeCampagne, false, CAT)).toBe('aucun héros n\'est mort');
+  });
+});
+
+describe('humanizeCondition — le compte d’une faction (MyEdO/game#7430)', () => {
+  it('les lieux tenus, la tête et les membres vivants, affirmés et niés', () => {
+    const cat = catalogueDesFactions();
+    const dites = (c: Condition) => [c, { kind: 'not', of: c } as const].map((x) => humanizeCondition(x, AUCUN_ETAT, false, cat));
+    expect(dites({ kind: 'lieuxTenus', faction: { id: GUILDE }, min: 3 })).toEqual(['le nombre de lieux que tient La guilde est d’au moins 3', 'le nombre de lieux que tient La guilde est inférieur à 3']);
+    expect(dites({ kind: 'lieuxTenus', faction: { id: GUILDE }, enTete: true })).toEqual(['La guilde est en tête des factions par les lieux tenus', 'La guilde n’est pas en tête des factions par les lieux tenus']);
+    expect(dites({ kind: 'membresVivants', faction: { id: GUILDE }, min: 3 })).toEqual(['le nombre de membres vivants de La guilde est d’au moins 3', 'le nombre de membres vivants de La guilde est inférieur à 3']);
   });
 });
 

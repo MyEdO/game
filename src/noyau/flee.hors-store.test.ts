@@ -1,5 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
+import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { draineCascade, cascadeDeTest } from './cascade.testkit';
@@ -165,6 +166,9 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
   }
 
   const live = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+  /** Combien de fois le journal dit que `fuyard` rompt l'Engagement avec `frappeur`. */
+  const gestesDeFuite = (frappeur: Combatant, fuyard: Combatant) => banc.getState().battle!.log.filter((l) => l.entree.sorte === 'geste'
+    && l.entree.acteur?.id === fuyard.id && l.entree.geste.verbe === 'seDesengager' && l.entree.geste.voie === 'fuite' && l.entree.geste.cible.id === frappeur.id).length;
 
   it('DOUBLE réussi au coup dans le dos → Coup Critique appliqué au fuyard (LDB 13 l.183)', () => {
     const { frappeur, fuyard } = duelHeros(3);
@@ -219,6 +223,7 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
     draineCascade(banc.getState); // la sévérité du dépassement se tire DANS la fenêtre (#1426)
 
     const f = live(fuyard.id);
+    expect(gestesDeFuite(frappeur, fuyard)).toBe(1);
     expect(f.wounds.current).toBeLessThanOrEqual(0);
     expect(f.criticalWounds ?? 0).toBeGreaterThan(critBefore); // dépassement → Blessure critique
     expect(hasCondition(f, COND.aTerre)).toBe(true); // …ET l'État À Terre
@@ -411,6 +416,7 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
     banc.getState().jetRegler('cascade', 'choix', 'subir', devId);
     draineCascade(banc.getState, 4);
     const f = live(fuyard.id);
+    expect(gestesDeFuite(frappeur, fuyard), 'suspendue puis reprise, la fuite se dit une fois').toBe(1);
     expect(f.criticalWounds ?? 0).toBeGreaterThan(0); // Blessure critique subie
     expect(stacks(f, COND.brise)).toBe(2); // Test `fuite` raté DR -1 → 1 + 1 États Brisés (LDB 15 l.66)
     expect(f.engagedWith).toEqual([]); // fuite complétée APRÈS le coup

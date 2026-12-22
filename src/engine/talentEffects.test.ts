@@ -17,7 +17,7 @@ import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/cat
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const source = { book: 'livre-de-base', page: 132 } as const;
-const talent = (id: string, passive?: Talent['passive']): Talent => ({ id, type: 'talents', label: `Talent ${id}`, source, max: 1, test: null, passive });
+const talent = (id: string, passive?: Talent['passive']): Talent => ({ id, type: 'talents', label: `Talent ${id}`, source, max: { bonusOf: 'endurance' }, test: null, passive });
 /** Le Talent de fixture qui donne +5 à la Caractéristique `k`. */
 const plusCinq = (k: string) => `plus-cinq-${k}`;
 const cat = catalogueDeTest({

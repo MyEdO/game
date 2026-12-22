@@ -8,6 +8,7 @@
 import { copyFileSync, existsSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DOSSIER_DES_TEXTURES } from './dossierDeProduction.ts';
 import { EMPREINTE, sha256 } from './empreinte.ts';
 import { estObjet } from '../../../src/lib/objet.mjs';
 import {
@@ -25,11 +26,11 @@ import {
 /** Le dossier épinglé des sons du projet Godot (`res://sons/`). */
 export const DOSSIER_DES_SONS = fileURLToPath(new URL('../projet/sons', import.meta.url));
 
-/** Le dossier épinglé des textures du projet Godot (`res://textures/`). */
-export const DOSSIER_DES_TEXTURES = fileURLToPath(new URL('../projet/textures', import.meta.url));
+/** Les corps des habitants du projet ubersreik, que sa construction web dépose. */
+const DOSSIER_DES_HABITANTS = fileURLToPath(new URL('../../../projets/ubersreik/releve/habitants', import.meta.url));
 
-/** Les dossiers épinglés du projet Godot : ses textures et ses sons. */
-export const DOSSIERS_EPINGLES = [DOSSIER_DES_TEXTURES, DOSSIER_DES_SONS];
+/** Les dossiers épinglés du dépôt : textures et sons du projet Godot, habitants d'Ubersreik. */
+export const DOSSIERS_EPINGLES = [DOSSIER_DES_TEXTURES, DOSSIER_DES_SONS, DOSSIER_DES_HABITANTS];
 
 /** L'entrée de provenance d'un fichier épinglé que le dépôt fabrique d'une source CC0 : un son (`son.ts`), une texture
  *  (`texture.ts`). */

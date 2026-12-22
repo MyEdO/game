@@ -83,7 +83,7 @@ const OBJ = (titre, desc) => ({ type: 'setObjective', id: 'barge-du-sel-mission'
 
 /** Drapeaux de CHAPITRE (graphie kebab, comme les drapeaux narratifs des autres paquets) : le cap
  *  donné au quai RÉVÈLE l'îlot et sa route (`MapPlace.when`/`MapRoute.when`), l'accostage à l'îlot
- *  FERME le chapitre (`narratif.cloture.when`). Le drapeau nomme ce qui EST arrivé — la barge touche
+ *  FERME le chapitre (`narratif.clotures[].when`). Le drapeau nomme ce qui EST arrivé — la barge touche
  *  l'îlot, sa cale est encore pleine : le sel n'est pas livré, et rien dans la donnée ne le dit. */
 const FLAG_CAP = 'sel-cap-donne';
 const FLAG_ACCOSTE = 'sel-ilot-accoste';
@@ -288,11 +288,12 @@ const narratif = {
       "Trente kilomètres de mer grise séparent le quai de l'îlot du sel. Une traversée d'une journée, que les caboteurs faisaient sans y penser.\n\nDepuis trois lunes, des voiles noires y prélèvent leur part, et plus personne ne trouve d'équipage pour la faire. La Louve grise appareille quand même — la cale pleine, le canon servi.",
     ambiance: 'veillee',
   },
-  cloture: {
+  clotures: [{
+    id: 'traversee-faite',
     when: flagWhen(FLAG_ACCOSTE),
     titre: 'La Barge du Sel — la traversée est faite',
     sousTitre: { texte: 'Ce que la Louve grise ramène de la traversée' },
-  },
+  }],
 };
 
 return projectDoc({

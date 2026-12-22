@@ -1,0 +1,13 @@
+{
+  "model": "decor--racines-etrangleuses.glb",
+  "model_sha256": "658a1179217325f9ecae40d9b9051f21e7abf4f9699a4249abfbefb4cde4df29",
+  "importe_le": "2026-12-22",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

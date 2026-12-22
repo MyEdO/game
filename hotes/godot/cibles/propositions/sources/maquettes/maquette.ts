@@ -15,7 +15,7 @@ export interface Ecran {
 }
 
 export type Etat = EtatDeCombat<'fenetreDeCombat'> | EtatDeCombat<'combat'> | IssueDuCombat | EtatDuKit<'options', 'gestion'> | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'> | DepenseDExperience | ChangementDeCarriere
-  | EtatDuKit<'accueil', 'ouverture'> | EtatDuKit<'menu', 'ouverture'> | Chapitre | FinDeSeance | EtatDuKit<'sauvegardes', 'gestion'> | NouvellePartie | Compendium | EtatDuKit<'salon', 'gestion'> | EtatDEdition | EtatDuKit<'lieu'>;
+  | EtatDuKit<'accueil', 'ouverture'> | EtatDuKit<'menu', 'ouverture'> | ChapitreAuKit | EtatDuKit<'seance', 'gestion'> | EtatDuKit<'sauvegardes', 'gestion'> | NouvellePartie | Compendium | EtatDuKit<'salon', 'gestion'> | EtatDEdition | EtatDuKit<'lieu'>;
 
 /** Un état que le kit monte (`Kit.monterLeGabarit`, `monterAuKit` de `../rendu.js`) : son gabarit de maquette `G`, le
  *  gabarit du kit `kit` qui le monte sur les zones `zones` que l'hôte projette, sous la tenue de vue `tenue` (le contrôle
@@ -91,28 +91,11 @@ export interface Testeur {
   parmi?: string[];
 }
 
-/** Le héros d'une fenêtre sans dé : ce qui le met en jeu (celui pour qui il décide, le Test que sa réponse portera). */
+/** Le héros d'une fenêtre sans dé : celui pour qui il décide. */
 export interface HerosSansDe {
   role: 'heros';
   qui: string;
-  mise: { decidePour: string } | { testeur: true };
-}
-
-/** Celui à qui le héros parle : le combattant, ce qu'il est, ce qu'il dit. */
-export interface Interlocuteur {
-  role: 'interlocuteur';
-  qui: string;
-  comme: string;
-  dit: string;
-}
-
-/** Une réponse que le héros peut faire : ses mots, le Test qu'elle demande (la compétence, la difficulté), ce qu'elle
- *  coûte ; `survol`, celle que le curseur survole. */
-export interface Reponse {
-  texte: string;
-  test?: { competence: string; difficulte: string };
-  prix?: Sous;
-  survol?: true;
+  mise: { decidePour: string };
 }
 
 /** Une ligne du détail d'une carte : des mots, un Test et son seuil, un prix, une mesure sur son maximum. */
@@ -188,8 +171,7 @@ export type Centre =
   | { role: 'marchandage'; lot: LotMarchande; estimation: Sous; enjeux: EnjeuDuMarchandage[] }
   /** Un Test simple avant le dé : ce qui le pose, la phrase de ce qu'il décide. */
   | { role: 'simple'; sur: string; phrase: string }
-  /** Les réponses d'un dialogue, la première en tête. */
-  | { role: 'dialogue'; reponses: Reponse[] };
+  /** Les réponses d'un dialogue, la première en tête. */;
 
 /** Le lot marchandé : sa denrée, son Encombrement. */
 export interface LotMarchande {
@@ -244,7 +226,7 @@ export interface Reserve {
 export interface Fenetre {
   titre: string;
   heros?: Testeur | HerosSansDe;
-  autre?: Testeur | Interlocuteur;
+  autre?: Testeur;
   centre: Centre;
   gestes: Geste[];
   reserves: Reserve[];
@@ -918,75 +900,25 @@ export interface MainAilleurs {
 
 /* ───────── l'exploration et le récit ───────── */
 
-/** Le regard tenu sur la scène (`REGARDS`, `src/noyau/monde/aretes.ts`) : isométrique, du dessus, par les yeux du meneur. */
-export type Regard = 'tactique' | 'plateau' | 'immersion';
-
-/** Une chose de la scène à portée du groupe : sa place dans le décor (son id), son nom, le geste qu'elle offre (son id, son
- *  libellé) ; `survolee`, ce qu'on en sait, lu sous le curseur ou le point de mire ; `signalee`, son nom et son geste se
- *  lisent sur la scène. */
-export interface ChoseDeLaScene {
-  id: string;
-  nom: string;
-  geste: { id: 'franchir' | 'parler' | 'fouiller' | 'ramasser' | 'lire' | 'enjamber'; libelle: string };
-  survolee?: string;
-  signalee?: true;
-}
-
-/** Une ligne du journal hors combat : une phrase, ou la borne d'un moment. */
-export type LigneDuJournal = string | { moment: string };
-
-/** Un document remis : d'où il vient, son titre et son sous-titre, son texte par paragraphes, sa signature, le sceau qui
- *  le ferme, le héros qui le tient ; `relu`, rouvert depuis le carnet. */
-export interface DocumentRemis {
-  provenance: string;
-  titre: string;
-  sous?: string;
-  paragraphes: string[];
-  signature: string[];
-  sceau: string;
-  heros: string;
-  relu?: true;
-}
-
-/** Ce qu'une fouille trouve : sur qui, le héros qui fouille, ce qu'il voit, l'argent réparti entre les bourses, la charge
- *  de chaque héros (son Encombrement porté sur ce qu'il peut porter), les objets (leur id, leur nom, leur Encombrement), le
- *  héros qui prend ce qui reste, les gestes. */
-export interface Fouille {
-  sur: string;
-  par: string;
-  texte: string;
-  argent: Sous;
-  charges: { qui: string; enc: number; max: number }[];
-  objets: { id: string; nom: string; enc: number }[];
-  reste: string;
-  gestes: Geste[];
-}
-
-/** L'exploration d'un lieu, et ce qui s'y pose : le décor (la salle, la route), le titre, le regard tenu, où se tient le
- *  groupe dans la salle et la chose vers laquelle le meneur marche, les choses à portée, l'invite posée sur une chose de la
- *  scène, les gestes du groupe (leur id, leur libellé), les écrans à ouvrir, le journal (la ligne neuve en dernier), le
- *  retour ; le document remis, la fouille ; les combattants que la fenêtre nomme ; le groupe, ou la fenêtre qui prend sa
- *  place. */
-export interface Exploration {
-  nom: string;
-  gabarit: 'lieu-et-voyage';
-  decor: 'salle' | 'grand-route';
-  titre: TitreDuLieu;
-  regard?: Regard;
+/** Ce que peint le décor d'une scène (`peindreLExploration`, `../rendu.js`) : la salle ou la route, le regard tenu
+ *  (`REGARDS`, `src/noyau/monde/aretes.ts`), où se tient le groupe dans la salle, la chose survolée ou celle à qui l'on
+ *  parle, les pas du meneur qui marche vers elle ; la dague au sol, l'avis et la croisée qui luisent, la place des gestes
+ *  du groupe ; `recule`, elle s'assombrit derrière une page. */
+export interface DecorDeScene {
+  lieu: 'salle' | 'grand-route';
+  regard?: 'tactique' | 'plateau' | 'immersion';
   groupeEn?: 'entree' | 'comptoir' | 'avis';
-  marcheVers?: string;
-  choses?: ChoseDeLaScene[];
-  invite?: { sur: string; titre: string; texte: string };
-  gestes?: { id: 'soigner' | 'reposer' | 'fouiller'; libelle: string }[];
-  ouvrir?: { id: 'carte' | 'carnet'; libelle: string }[];
-  journal?: LigneDuJournal[];
-  retour?: string;
-  document?: DocumentRemis;
-  fouille?: Fouille;
-  combattants: Record<string, Combattant>;
-  groupe?: HerosDuGroupe[];
-  fenetre?: Fenetre;
+  survol?: string;
+  trajet?: true;
+  dague?: true;
+  avis?: true;
+  croisee?: true;
+  colonne?: true;
+  recule?: true;
 }
+
+/** Une scène explorée, et ce qui s'y pose, au gabarit `exploration` du kit, sur son décor peint. */
+export type Exploration = EtatDuKit<'exploration', 'lieu-et-voyage'> & { decor: DecorDeScene };
 
 /** Un lieu connu sur la carte du monde : son id (son emplacement), son nom, ce qu'il est, sa distance ; `ici`, le groupe
  *  s'y tient ; `choisi`, la destination. */
@@ -1150,54 +1082,8 @@ export interface Instant {
   heure: string;
 }
 
-/** Ce qu'une séance vaut à un héros : son id (son buste), son nom, sa carrière ; sa Motivation, ses Ambitions écrites
- *  (absentes, il n'en a pas noté), sa Détermination ; les cases cochées ; `nouvelle`, le champ de l'Ambition suivante
- *  ouvert. */
-export interface HerosDeLaSeance {
-  id: string;
-  nom: string;
-  carriere: string;
-  motivation: string;
-  courte?: string;
-  longue?: string;
-  determination: Compte;
-  coches: { motivation?: true; courte?: true; longue?: true };
-  nouvelle?: 'courte' | 'longue';
-}
-
-/** La fin de séance : les héros, les cases du groupe, ce qu'octroie une Ambition accomplie, la phrase de la Chance. */
-export interface Seance {
-  heros: HerosDeLaSeance[];
-  groupe: { courte?: true; longue?: true };
-  px: { courte: number; longue: number };
-  chance: string;
-}
-
-/** Le chapitre, qui s'ouvre ou se clôt sur son carton : le décor, le sur-titre, la campagne et le tome, le chapitre ;
- *  l'ouverture (le texte du chapitre, la compagnie au bandeau) ou la clôture (le sous-titre, ce que la route retiendra,
- *  les lieux révélés, les héros tombés, la fin de séance qu'elle ouvre) ; les gestes. */
-export interface Chapitre {
-  nom: string;
-  gabarit: 'ouverture';
-  decor: 'relais' | 'altdorf';
-  sur: string;
-  campagne: { nom: string; tome: string };
-  chapitre: string;
-  texte?: string[];
-  groupe?: HerosDuGroupe[];
-  cloture?: { sous: string; objectifs: string[]; px: number; lieux: string[]; tombes: string[]; seance: Seance };
-  gestes: Geste[];
-}
-
-/** La fin de séance, sur le jeu assombri : le titre et l'instant, la séance, le geste qui la termine. */
-export interface FinDeSeance {
-  nom: string;
-  gabarit: 'gestion';
-  decor: 'jeu';
-  titre: { nom: string; instant: Instant };
-  seance: Seance;
-  action: string;
-}
+/** Le chapitre qui s'ouvre ou se clôt, au gabarit `chapitre` du kit, devant son décor peint. */
+export type ChapitreAuKit = EtatDuKit<'chapitre', 'ouverture'> & { decor: 'relais' | 'altdorf' };
 
 /** Un voyageur à recruter, debout dans la salle : son id (son buste et sa silhouette), son nom, sa carrière ; `vise`. */
 export interface Voyageur {

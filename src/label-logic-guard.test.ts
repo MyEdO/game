@@ -6,13 +6,12 @@ import { fileURLToPath } from 'node:url';
 import * as ts from 'typescript/ast';
 import {
   scanLabelLogic, collectIdParamFunctions, scanLabelAsIdArg,
-  scanLabelLiteralCompare, ecartsAuxDettesDeLibelle, DETTES_DE_LIBELLE, cleDeDette, fichierDeDette,
-  scanCallResultLiteralCompare,
+  scanLabelLiteralCompare, scanCallResultLiteralCompare,
   CORPUS_RACINE, estDansLeCorpus, RATCHET_EXCEPTIONS, ratchetShortKey,
   collectLabelEntityResolvers, scanLabelResolverCalls,
   scanLabelKeyedIndex,
   collectFacesDAffichage, scanFaceDAffichageIdentite, scanFaceDeDonneeString, scanLiantsLitterauxDesFaces,
-  contexteDeLaGarde, corpusDeLaGarde, scanLabelLogicFichier, scanLabelLogicCorpus, dettesParVolet, clesInterditesAuStock,
+  contexteDeLaGarde, corpusDeLaGarde, scanLabelLogicFichier, scanLabelLogicCorpus,
 } from '../scripts/guards/lib/labelLogic.mjs';
 import { listerArbre } from '../scripts/guards/lib/lister.mjs';
 import { couvertureDuBalayage } from '../scripts/guards/lib/stock.mjs';
@@ -34,67 +33,31 @@ import { parserSousCatalogue } from './data/schemas/catalogue/references';
  *
  * UNE garde : un corpus (`estDansLeCorpus`, tout `src/` hors instruments Vitest), une composition par
  * fichier (`scanLabelLogicFichier`, TOUS les volets), appelée ici sur le corpus entier et par le hook
- * au stylo sur le fichier écrit. Le dossier d'un site ne décide RIEN ; son statut est l'un de trois :
+ * au stylo sur le fichier écrit. Le dossier d'un site ne décide RIEN ; son statut est l'un de deux :
  *  - COUTURE légitime, au site (`RATCHET_EXCEPTIONS`) — la couture de chargement et de saisie de
  *    `src/data/index.ts` et le parseur de saisie de l'éditeur, chacune jugée par sa DÉCLARATION
  *    (« coutures légitimes » ci-dessous) ;
- *  - DETTE, au stock par fichier ET par volet (`DETTES_DE_LIBELLE`, clé `fichier#règle`), avec le ticket qui la tue — cliquet strict
- *    dans les deux sens ;
  *  - NU : la faute.
  * Les volets (formes détectées) sont décrits et contre-éprouvés un par un plus bas.
  */
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-/** Le balayage de la garde sur le vrai corpus, tenu par `detenteur` (#1801) : l'inventaire, le cliquet
- *  du stock et celui des coutures périmées jugent le MÊME balayage. */
+/** Le balayage de la garde sur le vrai corpus, tenu par `detenteur` (#1801) : l'inventaire
+ *  et le cliquet des coutures périmées jugent le MÊME balayage. */
 const garde = detenteur(() => scanLabelLogicCorpus(corpusDeLaGarde()));
 const cleDe = (s: { rel: string; declaration: string; rule: string }): string => ratchetShortKey(s);
 
 describe('garde « logique par libellé » : un corpus, une composition, deux statuts de site', () => {
-  it('INVENTAIRE : chaque site du corpus est une couture légitime ou une dette au stock, aucun n’est nu', { timeout: 240_000 }, () => {
+  it('INVENTAIRE : chaque site du corpus est une couture légitime, aucun n’est nu', { timeout: 240_000 }, () => {
     const { fichiers, sites } = garde();
-    const couverture = couvertureDuBalayage({ nom: 'garde libellé', stock: [...new Set(Object.keys(DETTES_DE_LIBELLE).map(fichierDeDette))], balayes: fichiers, gisements: [CORPUS_RACINE] });
+    const couverture = couvertureDuBalayage({ nom: 'garde libellé', stock: [], balayes: fichiers, gisements: [CORPUS_RACINE] });
     expect(couverture.gisementsMuets, couverture.gisementsMuets.join('\n')).toEqual([]);
-    expect(couverture.entreesDeStockAbsentes, couverture.entreesDeStockAbsentes.join('\n')).toEqual([]);
     const ambigue = (s: { rel: string; declaration: string; rule: string; statut: string }) => s.statut === 'nu' && cleDe(s) in RATCHET_EXCEPTIONS;
     const ligne = (s: (typeof sites)[number]) => `${s.rel}:${s.line} [${s.rule}] ${s.detail}${ambigue(s) ? ` — couture AMBIGUË : « ${cleDe(s)} » portée par plusieurs sites` : ''}`;
     const inventaire = sites.map((s) => `${s.statut.padEnd(7)} ${ligne(s)}`).join('\n');
     expect(sites.filter((s) => s.statut === 'nu').map(ligne),
-      'Logique par LIBELLÉ hors couture et hors stock — migrer vers un keying par id (la seule couture label→id ' +
+      'Logique par LIBELLÉ hors couture — migrer vers un keying par id (la seule couture label→id ' +
         'vit dans `src/data/index.ts`, au CHARGEMENT). Inventaire complet :\n' + inventaire).toEqual([]);
-  });
-
-  it('CLIQUET du stock des dettes, dans les deux sens : aucune dette neuve, aucune dette soldée restée au stock', () => {
-    const drift = ecartsAuxDettesDeLibelle(dettesParVolet(garde()));
-    expect(drift, drift.join('\n')).toEqual([]);
-  });
-
-  it('VOLETS SANS STOCK : aucune clé du stock ne porte un volet de `VOLETS_SANS_STOCK`, quel que soit le fichier', () => {
-    const interdites = clesInterditesAuStock();
-    expect(interdites, interdites.join('\n')).toEqual([]);
-    expect(clesInterditesAuStock({
-      'src/ui/sonde.tsx#label-logic': 1, 'src/data/sonde.ts#label-as-id-arg': 1, 'src/ui/sonde.tsx#label-literal': 1, 'src/ui/sonde.tsx#label-entity-resolver-call': 1,
-    }).map((e) => e.split(' : ')[0])).toEqual(['src/ui/sonde.tsx#label-logic', 'src/data/sonde.ts#label-as-id-arg', 'src/ui/sonde.tsx#label-literal']);
-    expect(ecartsAuxDettesDeLibelle(new Map([['src/ui/sonde.tsx#label-logic', 1]]))).toHaveLength(1);
-  });
-
-  it('chaque rubrique du stock nomme son ticket `#N`', () => {
-    const rel = 'scripts/guards/lib/labelLogic.mjs';
-    const texte = readFileSync(join(ROOT, rel), 'utf8');
-    const sf = ast({ rel: rel, text: texte })!;
-    const decl = sf.statements.filter(ts.isVariableStatement).flatMap((st) => [...st.declarationList.declarations])
-      .find((d) => ts.isIdentifier(d.name) && d.name.text === 'DETTES_DE_LIBELLE');
-    const objet = decl?.initializer;
-    if (!objet || !ts.isObjectLiteralExpression(objet)) throw new Error('DETTES_DE_LIBELLE introuvable en littéral objet');
-    expect(objet.properties.length).toBe(Object.keys(DETTES_DE_LIBELLE).length);
-    let rubrique = '';
-    const sansTicket: string[] = [];
-    for (const p of objet.properties) {
-      const commentaires = ts.getLeadingCommentRanges(texte, p.getFullStart()) ?? [];
-      if (commentaires.length > 0) rubrique = commentaires.map((c) => texte.slice(c.pos, c.end)).join('\n');
-      if (!/#\d+/.test(rubrique)) sansTicket.push('name' in p ? p.name.getText(sf) : '?');
-    }
-    expect(sansTicket, 'Dette(s) sans ticket : la rubrique qui les précède doit nommer le `#N` qui les tue').toEqual([]);
   });
 
   it('CLIQUET des coutures : toute entrée de RATCHET_EXCEPTIONS désigne UN site vu, par une déclaration nommée', () => {
@@ -157,7 +120,7 @@ describe('garde « logique par libellé » : un corpus, une composition, deux st
     expect(scanLabelLogicFichier('src/scenes/sonde.test.ts', sonde, ctx)).toEqual([]);
   });
 
-  it('STATUT : couture au site, dette à la clé `fichier#règle` du stock, nu ailleurs — même fichier compris', () => {
+  it('STATUT : couture au site, nu ailleurs — même fichier compris', () => {
     const ctx = contexteDeLaGarde([]);
     const couture = Object.keys(RATCHET_EXCEPTIONS).find((k) => k.endsWith('#label-logic'))!;
     const [fichier, decl] = couture.split('#');
@@ -168,20 +131,10 @@ describe('garde « logique par libellé » : un corpus, une composition, deux st
     expect(scanLabelLogicFichier(rel, `\n\n\n${porteur(resolution)}`, ctx).map((s) => s.statut), 'une insertion en amont ne périme pas la couture').toEqual(['couture']);
     expect(scanLabelLogicFichier(rel, porteur(resolution + resolution), ctx).map((s) => s.statut), 'une clé de couture désigne UN site').toEqual(['nu', 'nu']);
     expect(scanLabelLogicFichier(rel, `export function autre(label: string): Sonde | undefined {\n${resolution}}\n`, ctx).map((s) => s.statut)).toEqual(['nu']);
-    const faute = "x.label === 'Épée';"; // deux volets sans stock : `label-logic`, puis `label-literal`
-    const dette = Object.keys(DETTES_DE_LIBELLE).find((k) => k.endsWith('#face-affichage-identite'))!;
-    const f = fichierDeDette(dette);
-    const sites = scanLabelLogicFichier(f, `${faute}\nexport const c = face(ref) === x;\n`, { ...ctx, faces: new Map([['face', 'src/data/index.ts']]) });
-    expect(sites.map((s) => [cleDeDette(s), s.statut])).toEqual([[`${f}#label-logic`, 'nu'], [`${f}#label-literal`, 'nu'], [dette, 'dette']]);
+    const faute = "x.label === 'Épée';"; // deux volets : `label-logic`, puis `label-literal`
+    const sites = scanLabelLogicFichier(rel, `${faute}\nexport const c = face(ref) === x;\n`, { ...ctx, faces: new Map([['face', 'src/data/index.ts']]) });
+    expect(sites.map((s) => [s.rule, s.statut])).toEqual([['label-logic', 'nu'], ['label-literal', 'nu'], ['face-affichage-identite', 'nu']]);
     expect(scanLabelLogicFichier('src/scenes/sonde.ts', faute, ctx).map((s) => s.statut)).toEqual(['nu', 'nu']);
-  });
-
-  it('CLIQUET par volet : une dette qui passe d’un volet à l’autre d’un même fichier rougit, dans les deux sens', () => {
-    const [cle, n] = Object.entries(DETTES_DE_LIBELLE)[0];
-    const autre = `${fichierDeDette(cle)}#volet-voisin`;
-    expect(ecartsAuxDettesDeLibelle(new Map([[cle, n], [autre, 0]]))).toEqual([]);
-    const deplace = ecartsAuxDettesDeLibelle(new Map([[cle, n - 1], [autre, 1]]));
-    expect(deplace.map((e) => e.split(' : ')[0])).toEqual([cle, autre]);
   });
 });
 
@@ -727,8 +680,7 @@ describe('garde-fou « logique par label interdite » : volets `.label` (#142)',
  * 'Très longue'` a vécu dans `src/engine` — zone à tolérance zéro — sans qu'aucune garde ne le voie,
  * parce que toutes ne regardaient que `label`/`name`. Le critère porte donc sur la FORME du LITTÉRAL
  * (majuscule initiale, accent ou espace = texte d'affichage, jamais un id slug de ce dépôt), quel que
- * soit le nom du champ. La dette héritée est un STOCK PAR FICHIER ET PAR VOLET (`DETTES_DE_LIBELLE`), à cliquet
- * strict dans les deux sens — pas une liste de sites exemptés.
+ * soit le nom du champ.
  */
 describe('garde-fou « logique par LIBELLÉ hors du champ label » (#142 LOT 7)', () => {
   it('ANTI-VACANCE : échoue sur la faute d’Allonge reconstituée, y compris portée par une variable', () => {
@@ -882,7 +834,7 @@ describe('garde-fou « index keyé par un LIBELLÉ, construit dans le moteur » 
  * `findSpell`…) vit DANS `src/data/index.ts`, seul fichier où la doctrine la tolère — les deux
  * premiers volets ne voient QUE cette comparaison textuelle, pas le fait d'INVOQUER un tel
  * résolveur hors de la couture. Reconnaissance : voir l’en-tête de `scanLabelResolverCalls`
- * (`labelLogic.mjs`) ; ses appels hors couture sont des dettes au stock `DETTES_DE_LIBELLE`.
+ * (`labelLogic.mjs`) ; ses appels hors couture sont des fautes.
  */
 describe('garde-fou « appel à un résolveur d’entité par LIBELLÉ » (#909)', () => {
   const RESOLVER_NAMES = collectLabelEntityResolvers(readFileSync(join(ROOT, 'src/data/index.ts'), 'utf8'));
@@ -955,7 +907,7 @@ describe('garde-fou « appel à un résolveur d’entité par LIBELLÉ » (#909)
  * `PlayerText` rend un texte montré au joueur, qui change avec la langue : il ne sert ni de clé, ni
  * d'opérande de comparaison, ni d'argument de recherche (b). Une face de `src/data/**` qui lit `.label`
  * naît `PlayerText` (c), et ses liants vivent au catalogue (d). Cible 0 ; coutures AU SITE par
- * `RATCHET_EXCEPTIONS` (« coutures légitimes » ci-dessus), dettes au stock `DETTES_DE_LIBELLE`.
+ * `RATCHET_EXCEPTIONS` (« coutures légitimes » ci-dessus).
  */
 describe('garde de FACE D’AFFICHAGE (#1988 §7)', () => {
   const FACES = new Map([['trappingRefLabel', 'src/data/index.ts'], ['t', 'src/i18n/index.ts'], ['specLabel', 'src/data/index.ts']]);

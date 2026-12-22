@@ -83,7 +83,7 @@ import {
   drDesEtats,
   drPassifs,
   desavantageDesEtats,
-  avantagesPassifs,
+  sourcesDAvantage,
   cannotDefend,
   hasCondition,
   COND,
@@ -922,6 +922,9 @@ export function conditionModLines(c: Combatant, ctx: EtatTestCtx = {}, cat: Cata
   return combatTestPenaltyParts(c, ctx, cat);
 }
 
+/** Le moteur ne lit pas la partie : une source à Condition s'y verse au dé, par le noyau (`modulerLeJet`). */
+const SANS_ETAT_DE_PARTIE = (): boolean => false;
+
 /** Contexte d'une attaque pour `attackModifiers` : une distance mesurée (`distanceTiles`, en cases) voyage avec
  *  l'échelle de sa scène (`metresPerTile`, `sceneMetresPerTile`), LDB 15 l.12. */
 export type AttackModOpts = { kind: 'melee' | 'distance'; location?: HitLocation | null; env?: LigneDeModificateur[]; flankRear?: boolean }
@@ -945,7 +948,7 @@ export function attackModifiers(
   verser(out, advantageModLine(attacker, cat));
   const etat: EtatTestCtx = { skill: weapon.resolveChar ? undefined : weaponSkillId(opts.kind), characteristic: weapon.resolveChar ?? (opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat'), attaque: opts.kind };
   out.mods.push(...conditionModLines(attacker, etat, cat));
-  verser(out, ...drDesEtats(attacker, etat, cat), ...drPassifs(attacker, etat, cat), ...desavantageDesEtats(attacker, etat, cat), ...avantagesPassifs(attacker, etat, cat));
+  verser(out, ...drDesEtats(attacker, etat, cat), ...drPassifs(attacker, etat, cat), ...desavantageDesEtats(attacker, etat, cat), ...sourcesDAvantage(attacker, { ...attackTestOf(attacker, weapon, opts.kind, { cat }), attaque: opts.kind }, SANS_ETAT_DE_PARTIE, cat));
   if (attacker.nextActionPenalty) out.mods.push({ label: 'Maladresse (Round précédent)', value: attacker.nextActionPenalty, famille: 'jet', ref: RULE_REF['maladresse-tableau-des-oups'] });
   // Amputation (LDB 18 l.251/263) : pénalité CONTEXTUELLE à l'arme — s'applique ssi l'arme implique la main blessée.
   out.modsDR.push(...drDePrise(attacker, weapon));
@@ -1119,7 +1122,8 @@ export function defenseModifiers(
   verser(out, advantageModLine(defender, cat));
   const etat: EtatTestCtx = { skill: mode === 'parade' ? weaponSkillId('melee') : mode === 'esquive' ? 'esquive' : undefined, characteristic: defenseTestChar(mode) ?? undefined };
   out.mods.push(...conditionModLines(defender, etat, cat));
-  if (mode === 'parade') verser(out, ...drDesEtats(defender, etat, cat), ...drPassifs(defender, etat, cat), ...desavantageDesEtats(defender, etat, cat), ...avantagesPassifs(defender, etat, cat));
+  if (mode === 'parade') verser(out, ...drDesEtats(defender, etat, cat), ...drPassifs(defender, etat, cat), ...desavantageDesEtats(defender, etat, cat));
+  if (mode !== 'social') verser(out, ...sourcesDAvantage(defender, testDeDefenseArmee(defender, mode, weapon, cat), SANS_ETAT_DE_PARTIE, cat));
   if (defender.defensiveStance) verser(out, ligneDeRegle('sur-la-defensive', 'sur-la-defensive', undefined, cat));
   if (mode !== 'social') verser(out, ...(defenseEnv?.[mode] ?? []));
   if (mode === 'parade') {
@@ -1969,8 +1973,7 @@ export function coupAApplique(res: AttackResult, grapple: boolean | undefined, c
   return grapple && toucheAvecPrise(res) && peutEtreEmpoigne(cible) ? { ...res, woundsLost: 0, autoKill: false, sansPrise: 'empoignade' } : res;
 }
 
-/** L'entrée de journal du coup `res` sur ses chiffres : seule construction de l'entrée d'un coup, au jet comme à
- *  l'application. */
+/** L'entrée de journal du coup `res` sur ses chiffres, au jet comme à l'application. */
 function entreeDuCoup(res: Pick<AttackResult, 'issue' | 'incidents' | 'sansPrise'>, chiffres: ChiffresDuCoup): EntreeDuCoup {
   const incidents = res.incidents?.length ? { incidents: res.incidents } : {};
   return 'mitigation' in res.issue
@@ -2027,6 +2030,8 @@ export interface ToucheDuCoup extends CampsDuCoup {
   /** `siegeMultiplier` du coup quand il dépasse 1. ADE II 08 l.292 */
   siege?: number;
   coque?: 'petites-armes' | 'taille';
+  /** La cible est l'attaquant : il se touche lui-même. LDB 14 l.34 */
+  surSoi?: true;
 }
 
 /** L'issue d'un combat, lue au camp du groupe. */
@@ -2035,7 +2040,7 @@ export type IssueDuGroupe = 'victoire' | 'defaite';
 /** Ce que le coup a fait. LDB 62 l.272 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.195 */
 export type IssueDuCoup =
   | ToucheDuCoup
-  | (CampsDuCoup & { id: 'manque' | 'echangeNeutre' | 'battement' | 'repousseAuBouclier' | 'desarmement' })
+  | (CampsDuCoup & { id: 'manque' | 'echangeNeutre' | 'battement' | 'repousseAuBouclier' | 'desarmement' | 'sansDefense' })
   | (CampsDuCoup & { id: 'rateEtAvantage'; unite: UniteDElan; n: number })
   | (CampsDuCoup & { id: 'repoussement'; metres: number; bloque: boolean })
   | { id: 'horsDePortee'; attaquant: PlayerText };
@@ -2045,6 +2050,18 @@ export type IncidentDuCoup =
   | { id: 'tirDansLeTas'; reussiteDueAuBonus: boolean }
   | { id: 'tirDevieDansLaMelee' | 'riposte' | 'reactionDeBouclier' | 'reveil' }
   | { id: 'martyr'; pretre: PlayerText };
+
+/** Une touche sans jet d'attaque, à ses Dégâts `degats` sur `lieu` : son entrée de journal, ses Blessures à perdre.
+ *  LDB 14 l.30, l.34 ; LDB 13 l.159 ; MDG 12 l.464 ; AA 10 l.264 */
+export function coupSansJet(arme: Weapon, attaquant: Combatant, cible: Combatant, lieu: HitLocation, degats: number, cat: Catalogue): { entree: EntreeDuCoup; blessures: number } {
+  const blessures = woundsFromHit(arme, cible, lieu, degats, 0, 1, attaquant.size, cat);
+  const issue: ToucheDuCoup = { id: 'touche', attaquant: nomDe(attaquant), cible: nomDe(cible), forme: cible.bodyShape, mitigation: { pa: 'touches', be: 'deduit' }, ...(cible.id === attaquant.id ? { surSoi: true } : {}) };
+  return { entree: entreeDuCoup({ issue }, { lieu, relance: false, critique: false, degats, blessures }), blessures };
+}
+
+/** L'entrée du coup porté à une cible sans défense. LDB 16 l.113 */
+export const coupSansDefense = (attaquant: Combatant, cible: Combatant): EntreeDuCoup =>
+  ({ sorte: 'coup', issue: { id: 'sansDefense', attaquant: nomDe(attaquant), cible: nomDe(cible) } });
 
 /** L'entrée de la touche d'un Projectile magique au jet d'incantation : sa Localisation, ses Dégâts, ses Blessures, la
  *  marque Critique de l'incantation. LDB 46 l.30 ; LDB 18 l.53 */

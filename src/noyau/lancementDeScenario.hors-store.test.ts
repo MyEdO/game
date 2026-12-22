@@ -13,7 +13,7 @@ import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
 import { campagneDuJeu } from './campagneLivree';
 import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { dayIndex } from '../engine/clock';
+import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { positionDuGroupe } from './compagnies';
 
 const CAT = catalogueDuBanc();
@@ -117,5 +117,22 @@ describe('le lancement d’une campagne livrée par le groupe composé', () => {
     lancer('voyage');
     expect(banc.getState().campaignDoc, 'le scénario du voyage porte ses scènes en projet').not.toBeNull();
     expect(banc.getState().campaignDoc?.projet).toBeNull();
+  });
+});
+
+describe('l’heure du lancement', () => {
+  it('un scénario qui porte `heure` s’ouvre à cette minute du jour du début de campagne', () => {
+    const sc = testScenarios.find((s) => s.heure !== undefined)!;
+    lancer(sc.id);
+    const debut = campaignStart(banc.getState().catalogue);
+    const { gameTime, enSceneDepuis } = banc.getState();
+    expect(gameTime % MINUTES_PER_DAY).toBe(sc.heure);
+    expect(dayIndex(gameTime)).toBe(dayIndex(debut));
+    expect(enSceneDepuis).toBe(dayIndex(debut) * MINUTES_PER_DAY);
+  });
+
+  it('un scénario sans `heure` s’ouvre au début de campagne', () => {
+    lancer(testScenarios.find((s) => s.heure === undefined && s.category === 'rendu')!.id);
+    expect(banc.getState().gameTime).toBe(campaignStart(banc.getState().catalogue));
   });
 });

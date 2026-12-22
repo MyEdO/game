@@ -75,7 +75,6 @@
 .decision-du-groupe :is(form,[data-element="choix"],[data-element="liste"]) { display:flex; gap:6px; flex-wrap:wrap; min-width:0; max-width:100%; align-items:end; }
 .decision-du-groupe :is(.plaque,input,select) { max-width:100%; height:auto; }
 .decision-du-groupe .plaque > div { min-height:32px; white-space:normal; }
-.decision-du-groupe.seance [data-zone="fenetre.reglages"] { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:14px; }
 .decision-du-groupe.consequence .faits { border-left:3px solid var(--cire); padding-left:12px; }
 @media (min-width:900px) {
   .decision-du-groupe:is(.soins,.butin) > .fond:has(.faits):has([data-zone="fenetre.reglages"]) { grid-template-columns:1fr 2fr; }

@@ -14,8 +14,9 @@ import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { createHero } from '../../engine/character';
 import { testScene } from '../../scenes/test-fixture';
 import { chargerSurLeBanc, sansLaCleDeJeu, sauverLeBanc } from '../persistance/save.testkit';
-import { ligneDeTexte } from '../../engine/journal';
-import { texteDe } from '../../engine/journal.testkit';
+import { entreeDeNarration } from '../../engine/journal';
+import { texteRedige } from '../../hote/journal.testkit';
+import { fixtureText } from '../../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -145,11 +146,11 @@ describe('dialogueHistory / journal — survie cross-scène (quitterLaScene)', (
     banc.setState({ screen: 'campaign', battle: null, mode: 'exploration', flags: {}, dialogue: null, pendingTest: null });
     banc.getState().lancerLaScene(testScene());
     banc.setState({ party: [hero()] });
-    banc.getState().ecrireAuJournal(ligneDeTexte('événement récent'));
+    banc.getState().ecrireAuJournal(entreeDeNarration(fixtureText('événement récent')));
     banc.setState({ dialogueHistory: [{ nodeText: 'n', choiceText: 'c', at: 0, dialogueId: 'd', session: 1 }] });
     banc.getState().quitterLaScene(testScene().id);
     expect(banc.getState().dialogueHistory.length).toBe(1);
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContain('événement récent');
+    expect(banc.getState().journal.map((e) => texteRedige(e))).toContain('événement récent');
   });
 });
 
@@ -158,11 +159,11 @@ describe('lancerLaScene (nouvelle partie) — reset', () => {
     banc.setState({
       party: [hero()],
       dialogueHistory: [{ nodeText: 'n', choiceText: 'c', at: 0, dialogueId: 'd', session: 1 }],
-      journal: [ligneDeTexte('un vieux message')],
+      journal: [entreeDeNarration(fixtureText('un vieux message'))],
     });
     banc.getState().lancerLaScene(testScene());
     expect(banc.getState().dialogueHistory).toEqual([]);
-    expect(banc.getState().journal.map((e) => texteDe(e))).not.toContain('un vieux message');
+    expect(banc.getState().journal.map((e) => texteRedige(e))).not.toContain('un vieux message');
   });
 });
 

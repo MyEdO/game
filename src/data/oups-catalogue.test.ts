@@ -4,8 +4,6 @@ import {
   armeAPoudre,
   desDOups,
   desDeBrisDeLame,
-  ligneDeSolide,
-  SOURCE_SOLIDE,
   type OupsResolved,
 } from '../engine/oups';
 import type { Combatant, Weapon } from '../engine/types';
@@ -46,8 +44,8 @@ const canon = (...q: { id: string; value?: number }[]): Weapon =>
 const porteur = (over: Partial<Combatant> = {}): Combatant =>
   ({ id: 'p', label: 'p', kind: 'heros', items: [], weapons: [], ...over }) as unknown as Combatant;
 
-const MISFIRE: OupsResolved = { roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } };
-const SONNE: OupsResolved = { roll: 33, kind: 'selfWound', label: 'Vous vous blessez' };
+const MISFIRE: OupsResolved = { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } };
+const SONNE: OupsResolved = { id: 'vous-vous-blessez-en-attaquant-perdez-1-blessure-ignore-be-pa', roll: 33, kind: 'selfWound', label: 'Vous vous blessez' };
 const cles = (d: { cle: string }[]): string[] => d.map((x) => x.cle);
 
 describe('desDOups — la grappe d’une Maladresse, dans l’ordre', () => {
@@ -129,12 +127,5 @@ describe('desDeBrisDeLame — la MÊME sauvegarde pour le Piège-lame (LDB 62 l.
 
   it('lame ordinaire : aucun dé — elle se brise sans sauvegarde', () => {
     expect(desDeBrisDeLame(porteur(), sword, catalogueDuProcessus())).toEqual([]);
-  });
-});
-
-describe('ligneDeSolide — l’écriture unique des lignes de Sauvegarde Solide (LDB 60 l.30)', () => {
-  it('dé lu en seuil : « tient le choc » à 9+, « ne résiste pas » en dessous', () => {
-    expect(ligneDeSolide('Épée', { indice: 9, source: SOURCE_SOLIDE }, 9, catalogueDuProcessus())).toMatch(/^Épée tient le choc — Sauvegarde 1d10 : 9 ≥ /);
-    expect(ligneDeSolide('Épée', { indice: 9, source: SOURCE_SOLIDE }, 8, catalogueDuProcessus())).toMatch(/^Épée ne résiste pas — Sauvegarde 1d10 : 8 < /);
   });
 });

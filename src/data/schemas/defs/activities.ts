@@ -31,6 +31,7 @@ import { champsDuPrixEtDeLAcces, tempsDActiviteSchema } from '../grammaire/offre
 import { sceneFlowSchema } from '../defs-scenes/effets';
 import { walkConditionLeaves } from '../../../engine/flowCore';
 import { recordDIds, refOuSpec, refs } from '../grammaire/ref';
+import { voieDeGroupeSchema } from '../grammaire/dressage';
 import type { SLTier } from '../../../engine/tests';
 import type { ConditionCondCtx } from '../grammaire/campagne';
 
@@ -106,7 +107,7 @@ const activityResolverSchema = z.enum([
   // Interlude — bespoke
   'ritualFocus', 'masterWeapon', 'identifyByResearch', 'memorizeDiscount', 'combatTraining',
   'punchausen', 'knowledgeResearch', 'reputation', 'wrathOfTheGods', 'dissensionScout',
-  'dissensionEmeute', 'contremaitre', 'invention', 'dressageAnimal',
+  'dissensionEmeute', 'invention', 'dressageAnimal',
   // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
   'passageDeNiveau', 'changementDeCarriere', 'commande', 'rachatDeFaveur',
   // Voyage (EDOC 8) · Mer (MDG)
@@ -164,6 +165,8 @@ const doc = document(
     resolver: activityResolverSchema.optional(),
     /** LDB 09 l.562-564 */
     fourrage: methodeDeFourrageSchema.optional(),
+    /** Les voies de plus du Dressage, par Groupe de bêtes. ADE3 70 l.5 */
+    voiesParGroupe: z.array(voieDeGroupeSchema).min(1).optional(),
     onSuccess: executeesDe().optional(),
     outcomes: z.array(outcomeBandSchema).optional(),
     where: z.array(z.string()).optional(),
@@ -259,6 +262,7 @@ const doc = document(
     weatherMod: { label: 'Modificateur météo', hint: 'Modificateur au Test, par météo' },
     resolver: { label: 'Résolveur dédié', hint: 'Logique de résolution dédiée, réutilisée plutôt que dupliquée' },
     fourrage: { label: 'Méthode de fourrage', hint: 'La méthode dont la règle donne le rendement ; exigée par le résolveur de fourrage' },
+    voiesParGroupe: { label: 'Voies par groupe de bêtes', hint: 'Compétence de plus pour apprendre une discipline aux bêtes d’un groupe' },
     onSuccess: { label: 'Effets de réussite' },
     outcomes: {
       label: 'Table d’issues',

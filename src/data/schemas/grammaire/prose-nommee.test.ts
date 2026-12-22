@@ -34,7 +34,7 @@ const SITES: Record<keyof typeof PROSES_NOMMEES, { schema: z.ZodType; nu: Record
   'acces.refus.texte': { schema: refusDAccesSchema, nu: { texte: 'Texte.' } },
   'worldMap.places[].prose': { schema: mapPlaceSchema, nu: { id: 'lieu', label: 'Lieu', pos: { x: 10, y: 10 }, scene: { id: 's1' }, prose: 'Texte.' } },
   'narratif.ouverture.sousTitre.texte': { schema: sousTitreOuvertureSchema, nu: { texte: 'Texte.' } },
-  'narratif.cloture.sousTitre.texte': { schema: sousTitreClotureSchema, nu: { texte: 'Texte.' } },
+  'narratif.clotures[].sousTitre.texte': { schema: sousTitreClotureSchema, nu: { texte: 'Texte.' } },
   'narratif.ambitions[].desc': { schema: ambitionSchema, nu: { id: 'ambition', titre: 'Titre.', etapes: [], desc: 'Texte.' } },
   'narratif.ambitions[].etapes[].desc': { schema: etapeDAmbitionSchema, nu: { id: 'etape', quand: { kind: 'always' }, desc: 'Texte.' } },
   'setObjective.desc': { schema: setObjectiveSchema, nu: { type: 'setObjective', id: 'objectif', titre: 'Texte.', desc: 'Texte.' } },
@@ -151,7 +151,7 @@ describe('prose nommée — déclaration et provenance locales', () => {
     });
     expect(trouves).toEqual(['Journal maison.', 'Narration maison.']);
   });
-  it.each(['scenes[].startMessage.texte', 'acces.refus.texte', 'narratif.ouverture.sousTitre.texte', 'narratif.cloture.sousTitre.texte'] as const)('%s refuse l’ancienne chaîne', chemin => {
+  it.each(['scenes[].startMessage.texte', 'acces.refus.texte', 'narratif.ouverture.sousTitre.texte', 'narratif.clotures[].sousTitre.texte'] as const)('%s refuse l’ancienne chaîne', chemin => {
     expect(SITES[chemin].schema.safeParse('Texte.').success).toBe(false);
     expect(SITES[chemin].schema.safeParse({ texte: '   ' }).success).toBe(false);
   });

@@ -1,0 +1,70 @@
+/**
+ * Le chapitre (#717, MyEdO/game#7160), sur son carton : la fenêtre qui l'ouvre, le texte du chapitre et la compagnie au
+ * bandeau ; celle qui le clôt, ce que la route retiendra et la fin de séance qu'elle ouvre (`seanceDuChapitre`). Chaînes
+ * HTML que dessinent `ouverture.css`, `chapitre.css` et `seance.css`.
+ */
+import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { Bouton, Ligne } from '../../src/hote/elements';
+import { bandeauDesHeros } from './bandeau';
+import { ecran } from './ecran';
+import type { DessinsDeLHote } from './elements';
+import type { Gabarit } from './gabarits';
+import { esc, rond } from './kit';
+import { separateur } from './listes';
+import { titreLibre } from './ouverture';
+import { gestesAuCoin, seanceDuChapitre } from './seance';
+import { releve } from './textes';
+
+/** Le gabarit du chapitre : au grand titre libre, la campagne, son tome, le chapitre sur sa toile et ce que la fenêtre en
+ *  dit ; au socle, la compagnie du chapitre qui s'ouvre, ou la fin de séance de celui qui se clôt ; ses gestes en action
+ *  de coin. */
+export const CHAPITRE = {
+  titre: { icone: '', zone: 'fenetre.titre', au: 'libre' },
+  cadres: [
+    { role: 'titre-libre', ruban: '', zones: ['fenetre.corps', 'chapitre.campagne'] },
+    { role: 'seance-du-chapitre', ruban: 'Fin de séance', zones: ['seance.heros', 'seance.groupe'] },
+    { role: 'action-de-coin', ruban: '', zones: ['fenetre.gestes'] },
+  ],
+  socle: ['groupe.heros'],
+} as const satisfies Gabarit;
+
+/** Ce que le kit écrit lui-même au chapitre. */
+const MOTS = { px: 'PX de la compagnie', compagnie: 'La compagnie' };
+
+const bande = (titre: string, droite = '') => `<div class="bande rubrique ombre"><span>${titre}</span>${droite}</div>`;
+
+/** Le chapitre sur la fenêtre `fenetre.*` qui le porte (les lignes `chapitre/…` de `textesDuChapitre`,
+ *  `src/hote/chapitre.ts`), devant le `decor` ; `avis`, ce que l'hôte dit au-dessus de ses gestes. Vide sur une autre
+ *  fenêtre. */
+export function chapitre(z: Partial<Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenetre.corps' | 'fenetre.gestes' | 'groupe.heros' | 'seance.heros' | 'seance.groupe' | 'chapitre.campagne'>>, d: DessinsDeLHote, { avis = '', decor }: { avis?: string; decor?: string } = {}): string {
+  const lignes = (z['fenetre.corps'] ?? []).filter((e): e is Ligne => e.type === 'ligne' && e.id.startsWith('chapitre/'));
+  const des = (id: string): string[] => lignes.filter((l) => l.id === `chapitre/${id}` || (id.endsWith('/') && l.id.startsWith(`chapitre/${id}`))).map((l) => esc(l.texte));
+  const un = (id: string): string => des(id)[0] ?? '';
+  if (!un('titre')) return '';
+  const px = lignes.find((l) => l.id === 'chapitre/px');
+  const recit = un('recit').split(/\n\s*\n/).filter(Boolean).map((p, k) => `<p class="ombre"${releve(`texte ${k + 1}`)}>${p}</p>`).join('');
+  const solde = (texte: string, k: number) => `<div class="solde">${rond(d.icone('interface/fait'), 'Fait', '', 'menu', { arme: true, marque: true })}<span class="ombre"${releve(`objectif ${k + 1}`)}>${texte}</span></div>`;
+  const colonne = (titre: string, cle: string, noms: string[], vide: string) => `<div>${bande(titre)}<p class="ombre"${releve(cle)}>${noms.join(separateur()) || vide}</p></div>`;
+  const cloture = px ? `<p class="ombre"${releve('sous-titre')}>${un('sousTitre')}</p>
+    ${bande(un('chronique'), `<span class="px">${MOTS.px} <b class="chiffres">${esc(px.gain ?? '')}</b></span>`)}${des('objectif/').map(solde).join('') || `<p class="ombre">${un('sansObjectif')}</p>`}
+    <div class="deux">${colonne(un('lieux'), 'lieux', des('lieu/'), un('sansLieu'))}
+      ${colonne(un('tombes'), 'tombés', des('tombe/'), un('sansPerte'))}</div>` : '';
+  // Le chapitre qui se clôt se nomme sur la toile, sous sa campagne quand elle s'est ouverte sur un titre.
+  const campagne = px ? z['chapitre.campagne']?.[0] : undefined;
+  const tome = px ? campagne?.elements.find((x): x is Ligne => x.type === 'ligne' && x.id === 'tome')?.texte : undefined;
+  const toile = px ? campagne && un('titre') : un('numero');
+  const gestes = (z['fenetre.gestes'] ?? []).filter((e): e is Bouton => e.type === 'bouton');
+  return ecran({
+    nom: campagne?.nom ?? lignes.find((l) => l.id === 'chapitre/titre')!.texte, ...(decor === undefined ? {} : { decor }),
+    cadres: [
+      titreLibre({
+        attrs: 'id="carton"', sur: un('surtitre') || esc(z['fenetre.titre']?.[0]?.texte ?? ''), nom: campagne ? esc(campagne.nom) : un('titre'),
+        suite: `<div class="tome gothique ombre">${px ? esc(tome ?? '') : un('sousTitre')}</div>`,
+        toile: toile ? `<div class="toile-ombre"><div class="toile"><span class="gothique"${releve('chapitre')}>${toile}</span></div></div>` : '',
+        corps: recit + cloture,
+      }),
+      px ? seanceDuChapitre(z, d) : bandeauDesHeros(z['groupe.heros'] ?? [], d, MOTS.compagnie),
+      gestesAuCoin(gestes, avis, d),
+    ].join(''),
+  });
+}

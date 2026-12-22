@@ -17,7 +17,8 @@
  */
 import { rangDeCase, type Attache, type EmplacementOffert, type Repere } from '../asset/attache';
 import { COUCHES, RANG_DU_CORPS, type Couche } from '../asset/couches';
-import { ETATS_AU_POSTE, noeudSelon, type ManifesteDElement, type Saison } from '../asset/element';
+import { ETATS_AU_POSTE, type ManifesteDElement, type Saison } from '../asset/element';
+import { noeudsCachesSelon, paletteSelon as paletteDuModele } from '../../../src/lib/variantesDeModele.ts';
 import type { ManifesteDeBase } from '../asset/manifesteDeBase';
 import type { Surface } from '../asset/surfaces';
 import { fichiersDuModele, indexerModeles, type EntreeDeModele } from '../asset/modeles';
@@ -465,10 +466,8 @@ export function ameliorationsMontees(manifeste: unknown, ameliorations: readonly
  *  manifeste dans `manifestes`) : pour chaque clé que nomme leur `selon`, ses nœuds `sans-` si elle est active, `avec-`
  *  sinon (`noeudSelon`). */
 export function noeudsCaches(manifeste: unknown, actives: readonly string[], montees: readonly AmeliorationMontee[], manifestes: Readonly<Record<string, unknown>>): string[] {
-  const nommees = new Set([manifeste, ...montees.map((m) => manifestes[m.element])].flatMap((m) => Object.keys((m as Extract<ManifesteDElement, { selon?: unknown }>).selon ?? {})));
-  return [...nommees].map((cle) => noeudSelon(actives.includes(cle) ? 'sans' : 'avec', cle));
+  return noeudsCachesSelon([manifeste, ...montees.map((m) => manifestes[m.element])], actives);
 }
 
 /** La palette du décor de manifeste `manifeste` en la saison `saison` (`selon.<saison>.palette`) ; aucune sans saison. */
-export const paletteSelon = (manifeste: unknown, saison: Saison | null): Record<string, string> =>
-  ({ ...(saison && (manifeste as Extract<ManifesteDElement, { categorie: 'decor' }>).selon?.[saison]?.palette) });
+export const paletteSelon: (manifeste: unknown, saison: Saison | null) => Record<string, string> = paletteDuModele;

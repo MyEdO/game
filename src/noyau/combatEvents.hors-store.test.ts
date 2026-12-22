@@ -4,10 +4,11 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { emitCombatEvent } from './combatEvents';
 import { avecLesTables } from './noyau.testkit';
 import type { Combatant } from '../engine/types';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 /** Combattant nu (aucun effet de données) — pour vérifier que la diffusion data est INERTE sans donnée. */
 const bare = (): Combatant => (blessuresSurLeProfil({
@@ -21,10 +22,10 @@ beforeEach(() => { ouvrirLeBanc(); });
 describe('emitCombatEvent — bus unique (machinerie PUIS données)', () => {
   it('joue les hooks MACHINERIE de l’événement via le bus', () => {
     const log: string[] = [];
-    avecLesTables({ crochetsDeCombat: [{ id: 'evt-test-hook', phase: 'onMiscast', run: ({ sink }) => sink(ligneDeTexte('machinerie')) }] });
+    avecLesTables({ crochetsDeCombat: [{ id: 'evt-test-hook', phase: 'onMiscast', run: ({ sink }) => sink(entreeDeNarration(fixtureText('machinerie'))) }] });
     emitCombatEvent('onMiscast', { triggerCtx: { rng: desDuTest },
       get: (() => ({ battle: undefined })) as never, set: (() => {}) as never,
-      battle: {} as never, sink: (e) => log.push(texteDe(e)),
+      battle: {} as never, sink: (e) => log.push(texteRedige(e)),
     });
     expect(log).toEqual(['machinerie']);
   });
@@ -34,7 +35,7 @@ describe('emitCombatEvent — bus unique (machinerie PUIS données)', () => {
     const c = bare();
     emitCombatEvent('onCombatStart', { triggerCtx: { rng: desDuTest },
       get: (() => ({ battle: { combatants: [c] } })) as never, set: (() => {}) as never,
-      battle: { combatants: [c] } as never, sink: (e) => log.push(texteDe(e)), audience: [c],
+      battle: { combatants: [c] } as never, sink: (e) => log.push(texteRedige(e)), audience: [c],
     });
     expect(log).toEqual([]); // crochet onCombatStart inerte hors rencontre dangereuse + pas d'effet de données → no-op
   });
