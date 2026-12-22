@@ -438,6 +438,17 @@ export function probabiliteDeReussite(
   return reussis / 100;
 }
 
+/** Le plus haut dé qui réussit contre la cible mesurée `m` : sa valeur bornée, ou, au cœur où le DR final fait le verdict,
+ *  celui que ses modificateurs de DR permettent encore. CRB 024 l.24-27, l.58-63, l.91-93 */
+export function seuilDeReussite(m: { target: number; drComptes?: number }, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  const p = policy ?? getTestPolicy(cat);
+  if (p.verdict !== 'dr' || !m.drComptes) return m.target;
+  const cible = fabriquerCible(m.target, m.drComptes, false, []);
+  let r = 100;
+  while (r > 1 && !issueAuCoeur5e(r, m.target, cible, p).success) r--;
+  return r;
+}
+
 /** La `Cible` d'un jet POSÉ, telle que son constructeur l'a mesurée (`evaluateTest`, `forcedTR`), modificateurs de DR
  *  compris : son dé s'y réévalue à l'identique. Un jet EN ATTENTE se lit par `cibleDe`. CRB 024 l.58-63 */
 export function cibleBrute(t: Pick<JetPose, 'roll'> & CibleMesuree): Cible {
