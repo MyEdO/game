@@ -169,8 +169,8 @@ Un prédicat, deux réparations, une garde :
   précédent (`rupturesDeCycle`, la même règle au relevé PDF). Un livre qui porte des titres de niveau rougit aussi si
   son `niveauDeSection` (`src/data/books.json`) vaut 4 ou plus : un titre de niveau n'ouvre jamais une section.
 
-**Le SCHÉMA DE PROGRESSION d'une carrière, et son régime (#5362).** La table imprimée des dix Caractéristiques (LDB 07
-l.41) a une forme canonique au `.md` : la rangée des dix en-têtes tels qu'imprimés, son séparateur, la rangée des
+**Le SCHÉMA DE PROGRESSION d'une carrière, et son régime (#5362).** La table imprimée des dix Caractéristiques
+(LDB 07 l.41) a une forme canonique au `.md` : la rangée des dix en-têtes tels qu'imprimés, son séparateur, la rangée des
 marqueurs (`h`/`H` au Niveau 1, `②` à `⑤`, vide ailleurs ; compositions admises : trois Niveaux 1 puis `②③④`, les
 mêmes et `⑤`, ou cinq `③` puis `④⑤`) ; une bannière imprimée dans la table la précède avec son propre séparateur
 (`scripts/raw/lib/schema-de-progression.mjs`, seule définition).

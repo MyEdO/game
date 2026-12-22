@@ -460,6 +460,10 @@ export function refusDe(id, options = {}) {
   return null
 }
 
+/** Les lignes d'écran des sites que le PDF ne rend pas. PURE. @param {ReturnType<typeof trancher>} rapport */
+export const lignesIntrouvables = (rapport) => rapport.filter((x) => x.verdict === 'introuvable')
+  .map((s) => `introuvable au PDF : ${s.fichier}:${s.ligne} « ${s.jeton} »${s.page === null ? '' : `, page ${s.page} attendue`}`)
+
 function main() {
   const args = process.argv.slice(2)
   const id = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--sortie')
@@ -475,9 +479,7 @@ function main() {
   const comptes = new Map()
   for (const s of rapport) comptes.set(`${s.famille} ${s.verdict}`, (comptes.get(`${s.famille} ${s.verdict}`) ?? 0) + 1)
   for (const [k, n] of [...comptes].sort()) console.log(`${k} : ${n}`)
-  for (const s of rapport.filter((x) => x.verdict === 'introuvable')) {
-    console.log(`introuvable au PDF : ${s.fichier}:${s.ligne} « ${s.jeton} »${s.page === null ? '' : `, page ${s.page} attendue`}`)
-  }
+  for (const l of lignesIntrouvables(rapport)) console.log(l)
   for (const c of estFrancais(livre) ? [] : coupuresSansAttestation(pagesL, lireDossier(cheminDe(livre.dir)).map((f) => f.texte))) {
     console.log(`coupure sans attestation : PDF p.${c.page} « ${c.imprime} », soudée au .md`)
   }

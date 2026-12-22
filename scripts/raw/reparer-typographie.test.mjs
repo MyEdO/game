@@ -1,12 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { delimiter, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { sitesComposeSoude, sitesEspacePonctuation, variantesDe } from '../guards/lib/typographie.mjs'
 import { nomPdf } from '../guards/lib/pdfHorsCouture.mjs'
+import { livreExtraitDe } from './_lib.mjs'
 import {
   ancreDeLigne,
   attestationsDe,
@@ -16,6 +15,7 @@ import {
   formeImprimee,
   gesteDe,
   infidelite,
+  lignesIntrouvables,
   localiser,
   pageDuSite,
   reecrire,
@@ -205,21 +205,16 @@ test('#7482 : une coupure dont une moitié porte déjà un trait d’union ou un
   assert.deepEqual(listees('One second-in-command, one 20th-century rider.'), ['side-by-side'])
 })
 
-test('#7482 : un site introuvable au PDF est nommé à l’écran', { skip: process.platform === 'win32' && 'doublure `python` à shebang' }, () => {
+test('#7482 : un site introuvable au PDF est nommé à l’écran', () => {
   const racine = mkdtempSync(join(tmpdir(), 'reparer-typographie-ecran-'))
   try {
     const cle = join(racine, 'livre.json')
     mkdirSync(join(racine, 'livre'))
     writeFileSync(join(racine, 'livre', '01 - Forge.md'), 'A cartborne guard.\n\nOne cart-borne rider.\n')
-    writeFileSync(join(racine, nomPdf('factice')), 'PDF factice')
     writeFileSync(cle, JSON.stringify({ id: 'forge', titre: 'Forge', pdf: nomPdf('factice'), marker: 'marker', decoupe: 'liste.json', dir: 'livre' }))
-    // La doublure de `lib/pdf-lignes.py` : une page sans aucune boîte.
-    writeFileSync(join(racine, 'python'), `#!${process.execPath}\nrequire('node:fs').writeFileSync(process.argv.at(-1), '[{"page":1,"boites":[]}]')\n`, { mode: 0o755 })
-    const vu = spawnSync(process.execPath, [fileURLToPath(new URL('./reparer-typographie.mjs', import.meta.url)), cle], {
-      cwd: fileURLToPath(new URL('../..', import.meta.url)), encoding: 'utf8', env: { ...process.env, PATH: `${racine}${delimiter}${process.env.PATH}` },
-    })
-    assert.equal(vu.status, 0, vu.stderr)
-    assert.match(vu.stdout, /introuvable au PDF : \S*01 - Forge\.md:1 « cartborne »\n.*Forge\.md:3 « cart-borne »/)
+    const vues = lignesIntrouvables(trancher(cle, livreExtraitDe(cle), { pagesL: new Map([[0, []]]) }))
+    assert.equal(vues.length, 2)
+    assert.match(vues.join('\n'), /introuvable au PDF : \S*01 - Forge\.md:1 « cartborne »\n.*Forge\.md:3 « cart-borne »/)
   } finally {
     rmSync(racine, { recursive: true, force: true })
   }
