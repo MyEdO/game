@@ -1667,6 +1667,7 @@ export const fr = {
   'ecran.seance.aChaqueHeros': '{gain} à chaque héros',
   'ecran.echoppe.panier': 'Panier',
   'ecran.echoppe.ligne': '{nom} ×{qty}',
+  'ecran.echoppe.pareilles': '{nom} ×{qty} · {prix} pièce',
   'ecran.echoppe.payer': 'Payer {total}',
   'ecran.echoppe.vendre': 'Vendre le lot · {total}',
   'ecran.incantation.ni': 'Sort · Niveau d’incantation {ni}',
