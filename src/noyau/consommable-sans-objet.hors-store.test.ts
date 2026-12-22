@@ -17,6 +17,13 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { bonusDe } from '../engine/characteristics';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { TAILLES_DOSEES } from '../engine/tailles.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
+import type { ItemInstance } from '../engine/types';
+import type { SizeCategory } from '../engine/size';
+import { refusDeConsommer } from './consumableFlow';
 
 /** Un banc dont le Vétéran porte le produit `trappingId` (uid `produit`), sa fiche ajustée par `fiche`. */
 function avecLeProduit(trappingId: string, fiche: (h: Combatant) => void = () => {}): { banc: Banc } {
@@ -95,5 +102,23 @@ describe('Consommable — refusé sans objet, avant de le boire', () => {
     banc.actions.utiliserLObjet('produit');
     expect(produit(banc), 'consommé').toBeUndefined();
     expect(banc.getState().party[0].woundDressed).toBe(true);
+  });
+});
+
+describe('Consommable — un Test que son buveur ne joue pas', () => {
+  it('une dose qui ne compte pour rien à la Taille du buveur est refusée sans effet (CRB 040 l.15-21)', () => {
+    const catalogue = catalogueDeTest({ coeur: '5e', 'sizes.json': TAILLES_DOSEES });
+    const poison: Flow = {
+      kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', menace: 'poison' },
+      reussite: { kind: 'sequence', etapes: [] },
+      echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'agilite', mod: -10 }] } },
+    };
+    const refus = (size: SizeCategory) => {
+      const buveur = combattantDeTest({ id: 'h', kind: 'heros', size });
+      const etat = { ...ouvrirLeBanc({ etat: { party: [buveur] } }).getState(), catalogue };
+      return refusDeConsommer(etat, buveur, { uid: 'p', label: 'Fiole' } as ItemInstance, poison);
+    };
+    expect(refus('moyenne')).toBeNull();
+    expect(refus('grande')).toContain('Fiole n’aurait aucun effet');
   });
 });
