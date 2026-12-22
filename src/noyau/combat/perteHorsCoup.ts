@@ -21,7 +21,7 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
         ? perdreDesBlessures(get, set, cible, perte, sortie, instantaneAvantLeCoup(cible))
         : loseWounds(cible, perte.blessures, perte.auteur, sortie, perte.mitigation, cat, undefined, perte.source);
     },
-    onBlessureCritique: (cible, lieu, sortie) => subirUneBlessureCritique(get, set, cible, lieu, sortie),
+    onBlessureCritique: (cible, blessure, sortie) => subirUneBlessureCritique(get, set, cible, blessure, sortie),
     onTestImpose: (cible, epreuve, source) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source }),
   };
 }

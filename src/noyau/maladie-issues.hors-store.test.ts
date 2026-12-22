@@ -19,8 +19,9 @@ import { contractDisease, type Disease } from '../engine/disease';
 import { desDuTest } from '../engine/dice.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { entreeDeFait, type FaitApplique } from '../engine/faits';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
-import { t } from '../i18n';
+import type { EntreeDuJournal } from '../engine/journal';
+import { dePoseDe } from '../engine/journal.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 
@@ -104,8 +105,8 @@ function bancDuMalade(maladies: { id: string; jours: number }[]): Banc {
 }
 const H = { cible: 'h', camp: 'groupe' } as const;
 const E = (banc: Banc, f: FaitApplique): EntreeDuJournal => entreeDeFait(banc.getState().party[0], f);
-/** La ligne de la pose du d100 `n` par le geste « Dés fixés ». */
-const pose = (n: number): EntreeDuJournal => ligneDeTexte(t('roll.dieFixedBy', { name: 'Hans', n }));
+/** L'entrée du d100 posé à `n` par le geste « Dés fixés ». */
+const pose = (n: number): EntreeDuJournal => dePoseDe(fixtureText('Hans'), n);
 
 /** Avance d'un jour, joue les étapes de l'entretien qui précèdent l'étape `kind` (la Faim d'un héros sans vivres), puis
  *  `kind` au d100 `d100` posé (« Dés fixés ») ; rend les entrées écrites par ce geste : la pose du dé, puis la validation. */

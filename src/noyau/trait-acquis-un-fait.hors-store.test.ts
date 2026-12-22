@@ -93,7 +93,7 @@ describe('Animosité sur Destin dépensé (ADE II 09 l.15) : le fait de l’octr
     expect(journal).toEqual([
       entreeDeFait(h, { genre: 'reserve', ...sur, champ: 'fate', valeur: -1, total: 1 }),
       entreeDeFait(h, { genre: 'etat', ...sur, id: 'inconscient', valeur: 1 }),
-      entreeDeFait(h, { genre: 'retrait', ...sur, raison: 'destin', valeur: -1 }),
+      entreeDeFait(h, { genre: 'presence', ...sur, raison: 'destin', valeur: -1 }),
       traitAccorde(h, 'animosite', ciblePsy.individu('e1'), { id: 'e1', nom: 'Brigand du banc' }),
     ]);
   });

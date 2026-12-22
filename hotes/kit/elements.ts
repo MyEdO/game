@@ -10,7 +10,7 @@ import { carte, rang } from './figures';
 import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone, type portrait as portraitDuKit } from './kit';
 import { mention, separateur, type GenreDeChose } from './listes';
 import { d10, sceau, suivreLaPrise, type Reserve } from './marques';
-import { defile, type LecteurDeTable } from './pages';
+import { defile, tournerLaPage, type LecteurDeTable } from './pages';
 import { champ, ecrireLeCode, segments } from './saisies';
 import { etiquette, glose, ligne, nom, rubrique } from './textes';
 import { sensDuJet } from './jet';
@@ -555,6 +555,7 @@ export function cliquerAuClavier(racine: HTMLElement): void {
  *  remis à `jouer`. */
 export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => void): void {
   racine.addEventListener('click', (ev) => {
+    if (tournerLaPage(ev.target)) return;
     const jeu = jeuDuClic(ev.target);
     if (jeu) {
       ev.preventDefault();

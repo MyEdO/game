@@ -4,7 +4,7 @@
  * abandonné par sa sortie ; seul le siège de son porteur la joue, et elle traverse la sauvegarde.
  */
 import { describe, it, expect } from 'vitest';
-import { capterLeJournal, ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { refusDuChoix } from '../choixDeFenetre';
@@ -30,6 +30,7 @@ import { findTableEntry } from '../../engine/tables';
 import { randomSpeciesTable, rangeeDuSigneAuJet, signeAuJet } from '../../engine/creation';
 import { charRollPairs, especesOffertes } from './brouillon';
 import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
+import { capterLeJournal } from '../../hote/journal.testkit';
 
 /** La table de deux sièges : l'hôte (0), qui ouvre, et l'invité (1). */
 const aDeux = (banc: Banc) => banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, gmSeat: undefined, slots: [0, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);

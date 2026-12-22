@@ -17,6 +17,7 @@ const OUTILS = new Set([
   'commerce', 'lieuDeCommerce', 'suiteDuCommerce', 'contexteDuMarche', 'repriseDuMarche',
   'enTeteDuComptoir', 'pagesDuComptoir', 'tableauDuComptoir', 'etapeDuComptoir', 'decorDuMarche', 'pagesDeLEchoppe',
   'halle', 'marchandage', 'halteDeNuit', 'pagesDuPort', 'routeDeVoyage',
+  'exploration', 'fenetreDuRecit', 'heros', 'autre', 'paginer', 'tournerLaPage',
   'decisionDuGroupe', 'vignette', 'frise', 'arrivee', 'bordDuNavire', 'dossier', 'carnet', 'offresDe', 'annoncesDuService', 'sauvegardes', 'salon', 'ecrireLeCode', 'menuDeLaPartie', 'ecranTitre', 'instantRepris', 'rondDuMenu', 'ecranDesOptions', 'feuilletDuClic', 'suivreLaPrise', 'pageDuClic', 'repartirLesRegles', 'auxSeparateurs', 'pionDuDecor',
   'filtrerLesDomaines', 'nomDeLaFiche', 'filtrerLeVolet', 'pourLeFiltre',
   'barreDEdition', 'voletsDEdition', 'logiqueDuVoletDeCarte', 'inspecteurDEdition',

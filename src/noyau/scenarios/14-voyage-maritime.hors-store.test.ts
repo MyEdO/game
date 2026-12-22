@@ -177,6 +177,7 @@ describe('Scénario Voyage maritime — traversée JOUABLE de bout en bout', () 
     expect(woundsBefore).toBeLessThan(get().vessel!.wounds!.max);
     const goldBefore = partyMoneyTotal(get).gold;
     get().reparerLeNavire();
+    draineCascade(get);
     expect(get().vessel!.wounds!.current).toBe(get().vessel!.wounds!.max); // remise à neuf
     expect(partyMoneyTotal(get).gold).toBeLessThan(goldBefore); // 1 CO par Blessure
 

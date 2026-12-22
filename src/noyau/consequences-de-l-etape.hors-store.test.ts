@@ -193,7 +193,7 @@ const critiqueSur = (heros: Combatant, lieu: HitLocation, choisir: (e: CritEntry
 
 // LDB 18 l.233-285
 describe('les séquelles d’une Blessure critique sont des faits', () => {
-  it('une séquelle de fiche : son fait dans la révélation et au journal, rattaché, sans ligne', () => {
+  it('une séquelle de fiche : son fait dans la révélation et au journal, rattaché', () => {
     setBattle([mk('heros', 'hilda')]);
     const hilda = banc.getState().battle!.combatants[0];
     const crit = critiqueSur(hilda, 'brasD', (e) => !!e.traumas?.length && !e.test && !e.amputation && !e.lethal);
@@ -204,7 +204,6 @@ describe('les séquelles d’une Blessure critique sont des faits', () => {
     const revelee = etapes()[etapes().length - 1];
     expect(revelee.faits?.slice(0, 2)).toEqual([{ genre: 'localisation', cible: 'hilda', camp: 'groupe', valeur: 'brasD' }, sequelle]);
     expect(log.slice(0, 2)).toEqual([{ sorte: 'critique', critique: crit.critique }, { ...entreeDeFait(hilda, sequelle), rattache: true }]);
-    expect(log.filter((l) => l.sorte === 'ligne'), 'aucune ligne : la prose de la rangée se lit au Codex').toEqual([]);
     expect(revelee.reveal!.lines, 'la révélation ne dit que le Critique').toEqual([{ sorte: 'critique', critique: crit.critique }]);
   });
 

@@ -656,12 +656,13 @@ describe('références des bâtiments et des ancres de bataille', () => {
 
   it('une bataille résout chaque scène du pool, de la situation et des clés de rencontre', () => {
     const avecBataille = (bataille: Jouet) => projet({ scenes: [sceneMinimale({
+      encounters: [{ id: 'milice' }],
       triggers: [{
         id: 'bataille', rect: { x: 0, y: 0, w: 1, h: 1 },
         flow: { kind: 'effet', effet: { type: 'startMassBattle', battle: { puissanceAlliee: 30, puissanceEnnemie: 40, ...bataille } } },
       }],
     })] });
-    const doc = avecBataille({ scenes: ['charge'], situations: [['motivation']] });
+    const doc = avecBataille({ scenes: ['charge'], situations: [['motivation']], sceneEncounters: { charge: { id: 'milice' } } });
     expect(parserSousCatalogue(projetSchema, doc, catalogueDuProcessus()).success).toBe(true);
     const r = parserSousCatalogue(projetSchema, avecBataille({
       scenes: ['planification'], situations: [['inconnue-1615']], sceneEncounters: { planification: { id: 'milice' } },

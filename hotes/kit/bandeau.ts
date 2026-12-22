@@ -8,7 +8,7 @@ import { CADRES, auxPlaces, place } from './ecran';
 import { dansLaCarte, designe, dessinerLesElements, joue, pucesEnLigne, type DessinsDeLHote } from './elements';
 import { cadre, esc, jauge, ruban } from './kit';
 import { clouer } from './marques';
-import { nom, sousTitre } from './textes';
+import { etiquette, nom, sousTitre } from './textes';
 
 /** Une case du bandeau : le `portrait` d'un héros (rendu), son nom, ce qu'il est (`sous`), ses Blessures (leur `texte`
  *  et leur `part`) ; `choisi` : sa fiche est ouverte ; `marques` : ce qui l'affecte (`pucesEnLigne`), sous ses Blessures, ou, les cases serrées, à la place de `sous` ; `suite` : ce que l'écran dit de lui sous ses Blessures (HTML
@@ -37,19 +37,20 @@ export const bandeauDuGroupe = (cases: readonly CaseDuBandeau[], { ruban: titre 
 
 /** Le héros `e` du groupe (`herosDuGroupe`, `src/hote/ecran.ts`) en case du bandeau : son portrait, son nom, sa ligne
  *  `carriere`, sa jauge `blessures` ; choisi quand le bouton de sa fiche (`fiche/<id>`) est pressé, dont le jeu est celui
- *  de la case ; ses États, lus au survol, puis ce que la carte du groupe garde d'autre (`dansLaCarte`) ; `taille`, celle du portrait. */
+ *  de la case ; le `role` qu'il tient dans le groupe ; ses États, lus au survol, puis ce que la carte du groupe garde d'autre (`dansLaCarte`) ; `taille`, celle du portrait. */
 const caseDuHeros = (e: Entite, d: DessinsDeLHote, taille: 'grand' | 'petit'): CaseDuBandeau => {
   const visage = e.elements.find((x): x is Portrait => x.type === 'portrait');
   const carriere = e.elements.find((x): x is Ligne => x.type === 'ligne' && x.id === 'carriere');
   const blessures = e.elements.find((x): x is Jauge => x.type === 'jauge' && x.id === 'blessures');
+  const role = e.elements.find((x): x is Ligne => x.type === 'ligne' && x.id === 'role');
   const fiche = e.elements.find((x) => x.type === 'bouton' && x.id.startsWith('fiche/'));
   const choisi = fiche?.type === 'bouton' && fiche.presse;
-  const suite = e.elements.filter((x) => dansLaCarte(x) && x.type !== 'puce' && x !== visage && x !== carriere && x !== blessures && x !== fiche);
+  const suite = e.elements.filter((x) => dansLaCarte(x) && x.type !== 'puce' && x !== visage && x !== carriere && x !== role && x !== blessures && x !== fiche);
   return {
     portrait: visage ? d.portrait(visage.combattant, taille, choisi) : '', nom: esc(e.nom), sous: esc(carriere?.texte ?? ''), choisi,
     ...(blessures ? { blessures: { texte: esc(blessures.texte), part: blessures.courant / Math.max(1, blessures.max) } } : {}),
     marques: pucesEnLigne(e.elements.flatMap((x) => (x.type === 'puce' ? [{ ...x, jeu: null }] : [])), d),
-    suite: suite.length ? `<div class="suite">${dessinerLesElements(suite, d)}</div>` : '',
+    suite: (role ? etiquette({ texte: esc(role.texte), teinte: 'or' }) : '') + (suite.length ? `<div class="suite">${dessinerLesElements(suite, d)}</div>` : ''),
     attrs: `${designe('entite', e.id, e.ton)}${fiche?.type === 'bouton' ? ` ${joue(fiche.jeu)} aria-pressed="${choisi}"` : ''}`,
   };
 };

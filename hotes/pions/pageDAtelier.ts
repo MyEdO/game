@@ -8,7 +8,7 @@ import { brancherLesGestesDAtelier } from './gestesDAtelier';
 import { titre } from '../kit/textes';
 import { ficheSurPapier } from './ficheDePnj';
 import { listeDesPnj } from './dialoguesDAtelier';
-import { optionsDeLaFiche } from './saisieDAtelier';
+import { choix, optionsDeLaFiche, type ListeDAtelier } from './saisieDAtelier';
 import {
   competencesDAtelier, dialogueDAtelier, encadreDAtelier, grilleDAtelier, saisieDAtelier,
   type DialogueDAtelier, type DonneesDuCatalogue, type EncadreDAtelier, type FicheDAtelier, type OngletDAtelier, type OptionsDAtelier,
@@ -65,6 +65,8 @@ type Donnees = {
   message: string;
   mode: string;
   encadre: EncadreDAtelier;
+  /** Les PNJ que « Quel PNJ ? » offre de prendre. MyEdO/game#6554 */
+  offreDePnj: ListeDAtelier;
   /** Le personnage affiché se reprend pas à pas. */
   aReprendre: boolean;
   options: Omit<OptionsDAtelier, 'ouvertes'>;
@@ -202,7 +204,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     vue.innerHTML = `<header class="atelier-tete">${titre({ texte: 'Atelier des PNJ', ecran: true })}<div class="gestes">${
       plaque('Vider la saisie', 'data-a="nouveau"', { titre: 'Repart d’un PNJ vierge, les cadenas gardés' })}${plaque('PNJ au hasard', 'data-a="auHasard"')}${
       plaque('Créer un PNJ', 'data-a="creer" data-k="pnj"', { titre: 'Pas à pas : espèce, carrière, caractéristiques… Remplace la saisie en cours' })}${plaque('Créer un PJ', 'data-a="creer" data-k="pj"', { titre: 'Pas à pas, avec Destin et Résilience. Remplace la saisie en cours' })}${plaque(`Mes PNJ (${e.pnj})`, 'data-a="voirMesPnj"')}${plaque(`Rencontres (${e.rencontres})`, 'data-a="voirRencontres"')}</div></header>
-      ${avisEtCopie(true)}
+      ${avisEtCopie(true)}${cadre(choix('Quel PNJ ?', 'data-a="quelPnj" data-codex="pnj"', e.offreDePnj, undefined, 'Un garde, un prêtre, un gobelin…'), { fond: 'parchemin', classe: 'saisie' })}
       <div class="atelier-corps" data-onglet="${esc(saisie.onglet)}">${
         cadre(saisieDAtelier(saisie, projet.modes, e.mode), { fond: 'parchemin', classe: 'saisie', tete: onglets(projet.onglets, saisie.onglet) })
       }<aside class="encadre"><div class="gestes">${e.aReprendre ? plaque('Reprendre pas à pas', 'data-a="creer" data-k="reprise"') : ''}${plaque('Garder', 'data-a="garder"', { armee: true })}${autresGestes()}</div>${
@@ -456,7 +458,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
       projet.saisir(action, saisie);
       switch (action) {
         case 'onglet': onglet = saisie.k as Onglet; break;
-        case 'nouveau': onglet = 'base'; break;
+        case 'nouveau': case 'quelPnj': onglet = 'base'; break;
         case 'voirMesPnj': dialogueOuvert = mesPnj; return montrerLeDialogue();
         case 'voirRencontres': dialogueOuvert = rencontres; return montrerLeDialogue();
         case 'fermerDialogue': dialogueOuvert = undefined; return montrerLeDialogue();

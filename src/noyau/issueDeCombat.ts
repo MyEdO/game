@@ -1,4 +1,4 @@
-/** Issue d'un combat : victoire, défaite, butin, vol de cargaison (#327). */
+/** Issue d'un combat : victoire, défaite, fuite, butin, vol de cargaison (#327). */
 import { entreeDeSansObjet } from '../engine/journal';
 import {
   applyEffects,
@@ -20,6 +20,7 @@ import { flowFromEffects } from './monde/flow';
 import type { Get, Set } from './flowTypes';
 import { purgerLesEtats } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
+import type { IssueDuGroupe } from '../engine/combat';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -52,7 +53,24 @@ export function choixDuButin(get: Get, set: Set) {
   } satisfies Partial<CorpsDesChoix>;
 }
 
-/** Les sorties des fenêtres de fin de combat : la victoire, la défaite, le butin. */
+/** Quitte le combat que le groupe n'a pas gagné : le sort du convoi (#327), l'exploration, et le lieu du groupe, sa scène
+ *  hors de celle du combat (MyEdO/game#7442), ou le repli de l'auteur du site, quitté sans poursuivant (MyEdO/game#6505). */
+function quitterLeTerrain(get: Get, set: Set, issue: Exclude<IssueDuGroupe, 'victoire'>): void {
+  get().denouerLeVol(issue); // le convoi est pillé (vol-terrestre-defaite-pct, vol-terrestre-fuite-pct)
+  if (get().scene) set({ mode: 'exploration', battle: null });
+  const { site, worldMap } = get();
+  const lieu = lieuDuGroupe(get());
+  if (site?.lieu && site.lieu === lieu?.id && worldMap) {
+    const repli = lieu.site?.repli && placeById(worldMap, lieu.site.repli.id);
+    if (repli) get().quitterLeSite();
+    const refuge = repli && !get().site ? repli : lieu;
+    if (refuge !== lieu) set(avecLaPosition(get(), { lieu: refuge.id }));
+    if (get().scene?.id !== refuge.scene.id) get().quitterLaScene(refuge.scene.id, refuge.entry);
+  }
+  resumeSuspendedCascade(get, set); // teardown de combat (couture universelle), comme la victoire
+}
+
+/** Les sorties des fenêtres de fin de combat : la victoire, la défaite, la fuite, le butin. */
 export function sortiesDIssueDeCombat(get: Get, set: Set) {
   return {
     /** Ferme l'écran de victoire, au quorum (`sortie: 'quorum'`), et revient à l'exploration. */
@@ -83,11 +101,13 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       get().denouerLeVol('defaite'); // le convoi est pillé (vol-terrestre-defaite-pct, #327)
       set({ partyWiped: false, battle: null, screen: 'menu' });
     },
-    /** Ferme l'écran du REPLI : dans une Scène de COMBAT de bataille de masse (ADE II 08), la défaite tactique ne met
-     *  PAS fin à la partie : les héros sont repoussés (soignés, le combat de scène est une abstraction), l'issue
+    /** Ferme l'écran du REPLI : dans une Scène de COMBAT de bataille de masse (ADE II 08), ni la défaite tactique ni la
+     *  fuite ne mettent fin à la partie : les héros sont repoussés, soignés à la défaite (le combat de scène est une
+     *  abstraction), tels qu'ils en sortent à la fuite (MyEdO/game#7448), l'issue
      *  `combatLost` alimente le camp allié (Duel l.223 : −20 ; Percée l.175 : Charge), et la bataille CONTINUE. */
     repli: () => {
-      get().denouerLeVol('defaite'); // combat perdu = le convoi est pillé (vol-terrestre-defaite-pct, #327)
+      const issue = get().battle?.over === 'fuite' ? 'fuite' : 'defaite';
+      get().denouerLeVol(issue); // le convoi est pillé (vol-terrestre-defaite-pct, vol-terrestre-fuite-pct, #327)
       const cat = get().catalogue;
       const retraits: Applique = [];
       const heal = (c: import('../engine/types').Combatant): import('../engine/types').Combatant => {
@@ -97,28 +117,15 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
         retraits.push(...purgerLesEtats(soigne, () => true, cat));
         return soigne;
       };
-      set({ party: get().party.map(heal), battle: null, mode: 'exploration' });
+      set({ party: issue === 'defaite' ? get().party.map(heal) : get().party, battle: null, mode: 'exploration' });
       if (retraits.length) get().ecrireAuJournal(retraits);
-      massBattleFlow.massBattleResumeCombat(get, set, 0, 'defaite');
+      massBattleFlow.massBattleResumeCombat(get, set, 0, issue);
       resumeSuspendedCascade(get, set); // teardown de combat (couture universelle), comme la victoire
     },
     /** Ferme l'écran de DÉFAITE hors bataille de masse : reprise standard (retour à la scène / redémarrage). */
-    defaite: () => {
-      get().denouerLeVol('defaite'); // combat perdu = le convoi est pillé (vol-terrestre-defaite-pct, #327)
-      if (get().scene) set({ mode: 'exploration', battle: null });
-      // Le repli de l'auteur du site (MyEdO/game#6505), quitté sans poursuivant ; sinon la scène du lieu, hors de celle du
-      // combat (MyEdO/game#7442).
-      const { site, worldMap } = get();
-      const lieu = lieuDuGroupe(get());
-      if (site?.lieu && site.lieu === lieu?.id && worldMap) {
-        const repli = lieu.site?.repli && placeById(worldMap, lieu.site.repli.id);
-        if (repli) get().quitterLeSite();
-        const refuge = repli && !get().site ? repli : lieu;
-        if (refuge !== lieu) set(avecLaPosition(get(), { lieu: refuge.id }));
-        if (get().scene?.id !== refuge.scene.id) get().quitterLaScene(refuge.scene.id, refuge.entry);
-      }
-      resumeSuspendedCascade(get, set); // teardown de combat (couture universelle), comme la victoire
-    },
+    defaite: () => quitterLeTerrain(get, set, 'defaite'),
+    /** Ferme l'écran de FUITE hors bataille de masse. LDB 13 l.19 ; CRB 033 l.19 */
+    fuite: () => quitterLeTerrain(get, set, 'fuite'),
     /** Ferme la fenêtre de loot — même contrat que la victoire : le non-attribué va au 1er héros. */
     butin: () => {
       const pl = get().pendingLoot;

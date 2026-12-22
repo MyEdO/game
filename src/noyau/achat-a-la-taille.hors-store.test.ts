@@ -90,8 +90,8 @@ describe('achat à la Taille de qui le reçoit (ADE II 02 l.751)', () => {
     const epee = entreeDe('trappings', EPEE, cat);
     const aCeder = (tailles: { donne: number; recu: number }) => barterQuote(epee, epee, 1, undefined, cat, tailles)?.giveCount;
     expect([aCeder({ donne: 1, recu: 1 }), aCeder({ donne: 1, recu: 2 }), aCeder({ donne: 2, recu: 2 })]).toEqual([1, 2, 1]);
-    expect(prixDeLaCommande(heros('ogre', 'grande', 0), epee!, cat)).toBe(2 * PRIX);
-    expect(prixDeLaCommande(heros('humain', 'moyenne', 0), epee!, cat)).toBe(PRIX);
+    expect(prixDeLaCommande(heros('ogre', 'grande', 0), EPEE, cat)).toBe(2 * PRIX);
+    expect(prixDeLaCommande(heros('humain', 'moyenne', 0), EPEE, cat)).toBe(PRIX);
   });
 
   it('la revente cote la version de l’objet', () => {

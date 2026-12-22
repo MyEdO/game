@@ -761,3 +761,80 @@ describe('le gabarit du menu de la partie (#4411, #7160)', () => {
     expect(monterLeGabarit('menu', { ...MENU, 'partie.menu': [] }, DESSINS), 'sans menu, rien').toBe('');
   });
 });
+
+describe('le gabarit de l’exploration (#7160)', () => {
+  const monter = (zones: Parameters<typeof monterLeGabarit<'exploration'>>[1], o?: Parameters<typeof monterLeGabarit<'exploration'>>[3]): HTMLElement => {
+    document.body.innerHTML = monterLeGabarit('exploration', zones, DESSINS, o);
+    return document.body;
+  };
+  const LIEU_OUVERT = {
+    'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [], 'fenetre.gestes': [], 'journal.lignes': [],
+    'exploration.gestes': [], 'dialogue.orateur': [], 'dialogue.replique': [], 'dialogue.reponses': [],
+    'exploration.lieu': [entite('scene', 'La Diligence', [ligne('sous', 'Le soir')])],
+    'groupe.heros': [entite('heros/mira', 'Mira', [])],
+  };
+  const verbe = (id: string): Jeu => ({ type: 'cliquerLaCase', args: [id] }) as unknown as Jeu;
+  const texte = (page: HTMLElement, s: string) => page.querySelector(s)?.textContent?.trim();
+
+  it('chaque geste va à sa place : la chose sur la scène, le geste au bord gauche, la sortie au pied', () => {
+    const page = monter({
+      ...LIEU_OUVERT,
+      'exploration.gestes': [
+        { ...bouton('comptoir', 'Parler', verbe('comptoir')), place: 'champ', sur: 'gustav' }, { ...bouton('fouiller', 'Fouiller', verbe('fouiller'), 'Rien à fouiller.'), place: 'gestes' },
+        { ...bouton('carte', 'Carte', verbe('carte')), place: 'ecrans' }, { ...bouton('sortir', 'Sortir', verbe('sortir')), place: 'retour' },
+      ],
+    });
+    expect(texte(page, '[data-piece="cartouche"] .gothique')).toBe('La Diligence');
+    expect(jeuDuClic(page.querySelector('.marque-de-scene[data-sur="gustav"]'))).toEqual(verbe('comptoir'));
+    expect(texte(page, '#gestes-groupe .rubrique')).toBe('Fouiller');
+    expect(jeuDuClic(page.querySelector('#gestes-groupe button')), 'un geste refusé ne se joue pas').toBeNull();
+    expect(jeuDuClic(page.querySelector('[data-piece="ouvrir-1"]'))).toEqual(verbe('carte'));
+    expect(jeuDuClic(page.querySelector('[data-piece="retour"]'))).toEqual(verbe('sortir'));
+  });
+
+  it('la conversation : une réponse par plaque, son Test annoncé et son prix, la refusée fermée de sa raison', () => {
+    const page = monter({
+      ...LIEU_OUVERT,
+      'dialogue.orateur': [ligne('orateur', 'Gustav')], 'dialogue.replique': [ligne('replique', 'Que voulez-vous ?')],
+      'dialogue.reponses': [
+        { ...bouton('sonder', 'Le sonder', verbe('sonder')), page: entite('sonder', 'Le sonder', [{ type: 'puce', id: 'test', ton: 'neutre', libelle: 'Intuition', valeur: 'Difficile', detail: null, jeu: null }]) },
+        { ...bouton('chopes', 'Quatre chopes', verbe('chopes'), 'Pas assez d’argent.'), page: entite('chopes', 'Quatre chopes', [{ type: 'puce', id: 'prix', ton: 'neutre', libelle: 'Prix', valeur: '4 sc', detail: null, jeu: null }]) },
+      ],
+    });
+    const [sonder, chopes] = page.querySelectorAll<HTMLElement>('#jet .reponses .plaque');
+    expect(texte(page, '.camp.parle [data-texte="réplique"]')).toBe('Que voulez-vous ?');
+    expect(sonder!.querySelector('.annonce')!.textContent).toMatch(/Intuition.*Difficile/);
+    expect(jeuDuClic(sonder!)).toEqual(verbe('sonder'));
+    expect([jeuDuClic(chopes!), chopes!.textContent]).toEqual([null, expect.stringContaining('4 sc')]);
+    expect(page.querySelector('.bandeau-des-heros, [data-piece="bandeau"]'), 'la conversation prend la place du groupe').toBeNull();
+  });
+
+  it('la fouille : une prise par héros et par objet, celle qui le tient cochée, et « Laisser »', () => {
+    const prise = (id: string, libelle: string, presse = false): Bouton => ({ ...bouton(id, libelle, verbe(id)), presse });
+    const page = monter({
+      ...LIEU_OUVERT, 'fenetre.titre': [ligne('titre', 'Butin')],
+      'fenetre.corps': [entite('fouille', 'Le corps', [ligne('par', 'Fouillé par Mira')]), entite('charge/mira', 'Mira', []), entite('charge/bjorn', 'Bjorn', [])],
+      'fenetre.reglages': [{ type: 'choix', id: 'epee', ton: 'neutre', libelle: 'Épée', page: entite('epee', 'Épée', []), valeurs: [prise('mira', 'Mira', true), prise('bjorn', 'Bjorn'), prise('laisser', 'Laisser')] } as unknown as Choix],
+    });
+    const prises = [...page.querySelectorAll<HTMLElement>('.partage .prise')];
+    expect(prises.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
+    expect(jeuDuClic(prises[1]!)).toEqual(verbe('bjorn'));
+    expect(texte(page, '.partage .laisser')).toBe('Laisser');
+  });
+
+  it('un choix de plus de trois valeurs tient en cartes paginées, à la page de la valeur retenue, que ses pas tournent', () => {
+    const page = monter({
+      ...LIEU_OUVERT, 'fenetre.titre': [ligne('titre', 'Désigner un héros')],
+      'fenetre.reglages': [{ type: 'choix', id: 'heros', ton: 'neutre', libelle: '', valeurs: ['Bjorn', 'Mira', 'Aldric', 'Greta'].map((n) => ({ ...bouton(n, n, verbe(n)), presse: n === 'Greta' })) } as unknown as Choix],
+      'fenetre.gestes': [bouton('valider', 'Désigner', verbe('valider'))],
+    });
+    const joues: Jeu[] = [];
+    brancherLesElements(page, (jeu) => joues.push(jeu));
+    const vues = () => [...page.querySelectorAll<HTMLElement>('.paginee > .carte:not([hidden]) .n')].map((n) => n.textContent);
+    expect(vues()).toEqual(['Greta']);
+    page.querySelector<HTMLElement>('[data-tourner="-1"]')!.click();
+    expect([vues(), joues]).toEqual([['Bjorn', 'Mira', 'Aldric'], []]);
+    page.querySelector<HTMLElement>('.paginee > .carte')!.click();
+    expect(joues).toEqual([verbe('Bjorn')]);
+  });
+});
