@@ -57980,6 +57980,118 @@
     }
   },
   {
+    "id": "incendiaire-de-tzeentch-hcvm",
+    "type": "creatures",
+    "label": "Incendiaire de Tzeentch",
+    "title": null,
+    "folder": "Démons de Tzeentch",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": 65,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 40,
+      "agilite": 30,
+      "dexterite": null,
+      "intelligence": 35,
+      "force-mentale": 55,
+      "sociabilite": 10,
+      "B": 17
+    },
+    "traits": [
+      {
+        "id": "corruption",
+        "arg": "moderee"
+      },
+      {
+        "id": "demoniaque",
+        "value": 9
+      },
+      {
+        "id": "perturbant"
+      },
+      {
+        "id": "immunite-psychologique"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "souffle",
+        "arg": "feu"
+      },
+      {
+        "id": "infravision"
+      },
+      {
+        "id": "peur",
+        "value": 2
+      },
+      {
+        "id": "armure",
+        "value": 1,
+        "matiere": "peau"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "Appendices & Tentacules",
+        "natural": true
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 40
+      },
+      {
+        "id": "discretion",
+        "choix": true,
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "intuition",
+        "value": 50
+      },
+      {
+        "id": "corps-a-corps",
+        "choix": true,
+        "value": 50
+      },
+      {
+        "id": "perception",
+        "value": 50
+      },
+      {
+        "id": "resistance",
+        "value": 50
+      }
+    ],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "guide-frenchy",
+      "page": 317
+    },
+    "appearance": {
+      "species": "incendiaire-de-tzeentch"
+    },
+    "grantGroups": [
+      "demon",
+      "tzeentch"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
+  },
+  {
     "id": "grand-incendiaire-de-tzeentch",
     "type": "creatures",
     "label": "Grand Incendiaire de Tzeentch",
@@ -67396,6 +67508,147 @@
     "source": {
       "book": "empire-en-ruine-compagnon",
       "page": 32
+    },
+    "appearance": {
+      "species": "gobelin"
+    },
+    "grantGroups": [
+      "peau-verte"
+    ],
+    "milieux": [
+      "montagne",
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le gobelin du LDB."
+    }
+  },
+  {
+    "id": "plongeur-de-la-mort-hcvm",
+    "type": "creatures",
+    "label": "Plongeur de la Mort",
+    "title": "Niveau 2",
+    "folder": "Gobelins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": 35,
+      "force": 40,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 45,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 20,
+      "sociabilite": 20,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "animosite",
+        "arg": "peau-verte"
+      },
+      {
+        "id": "effraye",
+        "arg": "elfe"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "lance"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 55
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 40
+      },
+      {
+        "id": "calme",
+        "value": 30
+      },
+      {
+        "id": "escalade",
+        "value": 50
+      },
+      {
+        "id": "esquive",
+        "value": 55
+      },
+      {
+        "id": "intuition",
+        "value": 35
+      },
+      {
+        "id": "langue",
+        "spec": "bataille",
+        "value": 40
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "armes-d-hast",
+        "value": 50
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 45
+      },
+      {
+        "id": "orientation",
+        "value": 35
+      },
+      {
+        "id": "pari",
+        "value": 35
+      },
+      {
+        "id": "perception",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 25
+      },
+      {
+        "id": "resistance",
+        "value": 40
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 35
+      }
+    ],
+    "talents": [
+      {
+        "id": "coup-puissant",
+        "times": 2
+      },
+      {
+        "id": "frenesie"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "lance"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "guide-frenchy",
+      "page": 439
     },
     "appearance": {
       "species": "gobelin"
@@ -76937,6 +77190,131 @@
     "source": {
       "book": "empire-en-ruine-compagnon",
       "page": 64
+    },
+    "appearance": {
+      "species": "colosse-necrofex"
+    },
+    "grantGroups": [
+      "mort-vivant"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Colosse de guerre animé par un nécromancien : jamais rencontré au hasard."
+    }
+  },
+  {
+    "id": "colosse-necrofex-hcvm",
+    "type": "creatures",
+    "label": "Colosse Necrofex",
+    "title": "Niveau 2",
+    "folder": "Créatures d’Outre-Tombe",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 70,
+      "capacite-de-tir": null,
+      "force": 70,
+      "endurance": 70,
+      "initiative": 20,
+      "agilite": 30,
+      "dexterite": 5,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 224
+    },
+    "traits": [
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "immunite-psychologique"
+      },
+      {
+        "id": "infravision"
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "mort-vivant"
+      },
+      {
+        "id": "taille",
+        "arg": "monstrueuse"
+      },
+      {
+        "id": "perturbant"
+      },
+      {
+        "id": "terreur",
+        "value": 2
+      },
+      {
+        "id": "armure",
+        "value": 2,
+        "matiere": "peau"
+      },
+      {
+        "id": "arme",
+        "value": 9,
+        "arg": "mains-nues"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "intimidation",
+        "value": 80
+      },
+      {
+        "id": "intuition",
+        "value": 25
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 80
+      },
+      {
+        "id": "perception",
+        "value": 25
+      },
+      {
+        "id": "resistance",
+        "value": 80
+      },
+      {
+        "id": "escalade",
+        "value": 70
+      }
+    ],
+    "talents": [
+      {
+        "id": "frappe-assommante"
+      },
+      {
+        "id": "combat-deloyal",
+        "times": 2
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "guide-frenchy",
+      "page": 561
     },
     "appearance": {
       "species": "colosse-necrofex"
@@ -99744,959 +100122,6 @@
     ]
   },
   {
-    "id": "albrecht-le-poisson",
-    "type": "creatures",
-    "label": "Albrecht « le Poisson »",
-    "title": "Chef de gang",
-    "named": true,
-    "folder": "Pègre, guet et chasseurs de primes",
-    "char": {
-      "M": 4,
-      "capacite-de-combat": 62,
-      "capacite-de-tir": 33,
-      "force": 49,
-      "endurance": 51,
-      "initiative": 42,
-      "agilite": 44,
-      "dexterite": 40,
-      "intelligence": 58,
-      "force-mentale": 54,
-      "sociabilite": 51,
-      "B": 19
-    },
-    "traits": [
-      {
-        "id": "armure",
-        "value": 1
-      },
-      {
-        "id": "a-distance",
-        "value": 7,
-        "arg": "arbalete-de-poing",
-        "range": 10
-      },
-      {
-        "id": "arme",
-        "value": 8,
-        "arg": "gaffe-2"
-      },
-      {
-        "id": "arme",
-        "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
-      }
-    ],
-    "optionals": [],
-    "skills": [
-      {
-        "id": "athletisme",
-        "value": 54
-      },
-      {
-        "id": "subornation",
-        "value": 66
-      },
-      {
-        "id": "escalade",
-        "value": 59
-      },
-      {
-        "id": "charme",
-        "value": 66
-      },
-      {
-        "id": "resistance-a-l-alcool",
-        "value": 66
-      },
-      {
-        "id": "calme",
-        "value": 74
-      },
-      {
-        "id": "esquive",
-        "value": 54
-      },
-      {
-        "id": "resistance",
-        "value": 61
-      },
-      {
-        "id": "evaluation",
-        "value": 73
-      },
-      {
-        "id": "pari",
-        "value": 68
-      },
-      {
-        "id": "ragot",
-        "value": 71
-      },
-      {
-        "id": "marchandage",
-        "value": 71
-      },
-      {
-        "id": "intimidation",
-        "value": 69
-      },
-      {
-        "id": "langue",
-        "spec": "wastelander",
-        "value": 68
-      },
-      {
-        "id": "commandement",
-        "value": 66
-      },
-      {
-        "id": "savoir",
-        "spec": "wasteland",
-        "value": 63
-      },
-      {
-        "id": "corps-a-corps",
-        "spec": "base",
-        "value": 72
-      },
-      {
-        "id": "corps-a-corps",
-        "spec": "bagarre",
-        "value": 77
-      },
-      {
-        "id": "perception",
-        "value": 52
-      },
-      {
-        "id": "projectiles",
-        "spec": "arc",
-        "value": 36
-      },
-      {
-        "id": "projectiles",
-        "spec": "arbalete",
-        "value": 48
-      },
-      {
-        "id": "ramer",
-        "value": 59
-      },
-      {
-        "id": "voile",
-        "choix": true,
-        "value": 54
-      },
-      {
-        "id": "signes-secrets",
-        "spec": "contrebandier",
-        "value": 73
-      },
-      {
-        "id": "discretion",
-        "spec": "urbaine",
-        "value": 59
-      },
-      {
-        "id": "natation",
-        "value": 59
-      }
-    ],
-    "talents": [
-      {
-        "id": "criminel"
-      },
-      {
-        "id": "negociateur"
-      },
-      {
-        "id": "combat-deloyal"
-      },
-      {
-        "id": "destinee"
-      },
-      {
-        "id": "escroquer"
-      },
-      {
-        "id": "savoir-vivre",
-        "spec": "criminels"
-      },
-      {
-        "id": "savoir-vivre",
-        "spec": "guildes"
-      },
-      {
-        "id": "volonte-de-fer"
-      },
-      {
-        "id": "reflexes-foudroyants"
-      },
-      {
-        "id": "menacant"
-      },
-      {
-        "id": "resistance",
-        "spec": "poison"
-      },
-      {
-        "id": "perspicace"
-      },
-      {
-        "id": "sixieme-sens"
-      },
-      {
-        "id": "bon-marcheur",
-        "spec": "marecages"
-      },
-      {
-        "id": "coup-puissant"
-      },
-      {
-        "id": "frappe-assommante"
-      },
-      {
-        "id": "infatigable"
-      },
-      {
-        "id": "bonnes-jambes"
-      },
-      {
-        "id": "costaud"
-      },
-      {
-        "id": "doue-en-calcul"
-      },
-      {
-        "id": "perseverant"
-      },
-      {
-        "id": "tres-fort"
-      },
-      {
-        "id": "guerrier-ne"
-      }
-    ],
-    "trappings": [
-      {
-        "id": "gaffe-2"
-      },
-      {
-        "id": "arbalete-de-poing"
-      },
-      {
-        "id": "carreau",
-        "count": {
-          "fixed": 10
-        }
-      },
-      {
-        "id": "veste-de-cuir"
-      },
-      {
-        "id": "bourse"
-      },
-      {
-        "monnaie": "silver",
-        "count": {
-          "fixed": 30
-        }
-      },
-      {
-        "id": "epee"
-      },
-      {
-        "id": "lotus-noir",
-        "count": {
-          "fixed": 3
-        }
-      }
-    ],
-    "spells": [],
-    "source": {
-      "book": "deft-steps-light-fingers",
-      "page": 64,
-      "note": "DSLF 062 l.13"
-    },
-    "descRef": {
-      "book": "deft-steps-light-fingers",
-      "ch": "062",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "albrecht-the-fish",
-          "secOcc": 1,
-          "b0": 0,
-          "b1": 3,
-          "sum": "99b04c6fd0d6096c"
-        }
-      ]
-    },
-    "appearance": {
-      "species": "humain"
-    },
-    "followsCharacterRules": true,
-    "grantGroups": [
-      "criminel",
-      "humain"
-    ]
-  },
-  {
-    "id": "gunna-von-sperren",
-    "type": "creatures",
-    "label": "Gunna von Sperren",
-    "title": "Roi des contrebandiers",
-    "named": true,
-    "folder": "Pègre, guet et chasseurs de primes",
-    "char": {
-      "M": 4,
-      "capacite-de-combat": 37,
-      "capacite-de-tir": 33,
-      "force": 34,
-      "endurance": 38,
-      "initiative": 51,
-      "agilite": 52,
-      "dexterite": 55,
-      "intelligence": 54,
-      "force-mentale": 55,
-      "sociabilite": 52,
-      "B": 14
-    },
-    "traits": [
-      {
-        "id": "a-distance",
-        "value": 10,
-        "arg": "pistolet-a-repetition",
-        "range": 10
-      },
-      {
-        "id": "arme",
-        "value": 7,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
-      }
-    ],
-    "optionals": [],
-    "skills": [
-      {
-        "id": "soin-aux-animaux",
-        "value": 59
-      },
-      {
-        "id": "athletisme",
-        "value": 57
-      },
-      {
-        "id": "subornation",
-        "value": 67
-      },
-      {
-        "id": "charme",
-        "value": 67
-      },
-      {
-        "id": "resistance-a-l-alcool",
-        "value": 43
-      },
-      {
-        "id": "calme",
-        "value": 65
-      },
-      {
-        "id": "conduite-d-attelage",
-        "value": 62
-      },
-      {
-        "id": "evaluation",
-        "value": 69
-      },
-      {
-        "id": "pari",
-        "value": 59
-      },
-      {
-        "id": "ragot",
-        "value": 67
-      },
-      {
-        "id": "marchandage",
-        "value": 67
-      },
-      {
-        "id": "intimidation",
-        "value": 49
-      },
-      {
-        "id": "intuition",
-        "value": 61
-      },
-      {
-        "id": "commandement",
-        "value": 72
-      },
-      {
-        "id": "langue",
-        "spec": "guilde",
-        "value": 69
-      },
-      {
-        "id": "langue",
-        "spec": "gospodarin",
-        "value": 59
-      },
-      {
-        "id": "langue",
-        "spec": "wastelander",
-        "value": 59
-      },
-      {
-        "id": "savoir",
-        "spec": "nordland",
-        "value": 69
-      },
-      {
-        "id": "savoir",
-        "spec": "voies-fluviales",
-        "value": 59
-      },
-      {
-        "id": "corps-a-corps",
-        "spec": "base",
-        "value": 47
-      },
-      {
-        "id": "perception",
-        "value": 66
-      },
-      {
-        "id": "projectiles",
-        "spec": "poudre-noire",
-        "value": 38
-      },
-      {
-        "id": "ramer",
-        "value": 39
-      },
-      {
-        "id": "voile",
-        "choix": true,
-        "value": 67
-      },
-      {
-        "id": "signes-secrets",
-        "spec": "contrebandier",
-        "value": 69
-      },
-      {
-        "id": "discretion",
-        "spec": "rurale",
-        "value": 62
-      },
-      {
-        "id": "natation",
-        "value": 44
-      }
-    ],
-    "talents": [
-      {
-        "id": "baratiner"
-      },
-      {
-        "id": "suborneur"
-      },
-      {
-        "id": "imperturbable"
-      },
-      {
-        "id": "criminel"
-      },
-      {
-        "id": "negociateur"
-      },
-      {
-        "id": "destinee"
-      },
-      {
-        "id": "escroquer"
-      },
-      {
-        "id": "savoir-vivre",
-        "spec": "criminels"
-      },
-      {
-        "id": "savoir-vivre",
-        "spec": "guildes"
-      },
-      {
-        "id": "sans-peur",
-        "spec": "patrouilleurs-fluviaux"
-      },
-      {
-        "id": "caid"
-      },
-      {
-        "id": "chanceux"
-      },
-      {
-        "id": "lire-ecrire"
-      },
-      {
-        "id": "perspicace"
-      },
-      {
-        "id": "bon-marcheur",
-        "spec": "littoral"
-      },
-      {
-        "id": "affable"
-      },
-      {
-        "id": "doue-en-calcul"
-      }
-    ],
-    "trappings": [
-      {
-        "id": "vetements",
-        "spec": "à la dernière mode"
-      },
-      {
-        "label": "Hyénadon",
-        "nature": "bete"
-      },
-      {
-        "id": "bourse"
-      },
-      {
-        "monnaie": "silver",
-        "count": {
-          "fixed": 20
-        }
-      },
-      {
-        "id": "pistolet-a-repetition"
-      },
-      {
-        "id": "poudre-impregnee-d-aqshy"
-      },
-      {
-        "id": "epee"
-      }
-    ],
-    "spells": [],
-    "source": {
-      "book": "deft-steps-light-fingers",
-      "page": 65,
-      "note": "DSLF 063 l.13"
-    },
-    "descRef": {
-      "book": "deft-steps-light-fingers",
-      "ch": "063",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "gunna-von-sperren-the-smuggler-queen-of-nordland",
-          "secOcc": 1,
-          "b0": 0,
-          "b1": 3,
-          "sum": "3b9c1edde149d714"
-        }
-      ]
-    },
-    "appearance": {
-      "species": "humain"
-    },
-    "followsCharacterRules": true,
-    "grantGroups": [
-      "criminel",
-      "humain"
-    ]
-  },
-  {
-    "id": "incendiaire-de-tzeentch-hcvm",
-    "type": "creatures",
-    "label": "Incendiaire de Tzeentch",
-    "title": null,
-    "folder": "Démons de Tzeentch",
-    "char": {
-      "M": 6,
-      "capacite-de-combat": 40,
-      "capacite-de-tir": 65,
-      "force": 40,
-      "endurance": 40,
-      "initiative": 40,
-      "agilite": 30,
-      "dexterite": null,
-      "intelligence": 35,
-      "force-mentale": 55,
-      "sociabilite": 10,
-      "B": 17
-    },
-    "traits": [
-      {
-        "id": "corruption",
-        "arg": "moderee"
-      },
-      {
-        "id": "demoniaque",
-        "value": 9
-      },
-      {
-        "id": "perturbant"
-      },
-      {
-        "id": "immunite-psychologique"
-      },
-      {
-        "id": "instable"
-      },
-      {
-        "id": "souffle",
-        "arg": "feu"
-      },
-      {
-        "id": "infravision"
-      },
-      {
-        "id": "peur",
-        "value": 2
-      },
-      {
-        "id": "armure",
-        "value": 1,
-        "matiere": "peau"
-      },
-      {
-        "id": "arme",
-        "value": 8,
-        "arg": "Appendices & Tentacules",
-        "natural": true
-      }
-    ],
-    "optionals": [],
-    "skills": [
-      {
-        "id": "athletisme",
-        "value": 40
-      },
-      {
-        "id": "discretion",
-        "choix": true,
-        "value": 40
-      },
-      {
-        "id": "esquive",
-        "value": 40
-      },
-      {
-        "id": "intuition",
-        "value": 50
-      },
-      {
-        "id": "corps-a-corps",
-        "choix": true,
-        "value": 50
-      },
-      {
-        "id": "perception",
-        "value": 50
-      },
-      {
-        "id": "resistance",
-        "value": 50
-      }
-    ],
-    "talents": [],
-    "trappings": [],
-    "spells": [],
-    "source": {
-      "book": "guide-frenchy",
-      "page": 317
-    },
-    "appearance": {
-      "species": "incendiaire-de-tzeentch"
-    },
-    "grantGroups": [
-      "demon",
-      "tzeentch"
-    ],
-    "provenanceDesMilieux": {
-      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
-    }
-  },
-  {
-    "id": "plongeur-de-la-mort-hcvm",
-    "type": "creatures",
-    "label": "Plongeur de la Mort",
-    "title": "Niveau 2",
-    "folder": "Gobelins",
-    "char": {
-      "M": 4,
-      "capacite-de-combat": 40,
-      "capacite-de-tir": 35,
-      "force": 40,
-      "endurance": 30,
-      "initiative": 30,
-      "agilite": 45,
-      "dexterite": 30,
-      "intelligence": 30,
-      "force-mentale": 20,
-      "sociabilite": 20,
-      "B": 12
-    },
-    "traits": [
-      {
-        "id": "animosite",
-        "arg": "peau-verte"
-      },
-      {
-        "id": "effraye",
-        "arg": "elfe"
-      },
-      {
-        "id": "infecte"
-      },
-      {
-        "id": "vision-nocturne"
-      },
-      {
-        "id": "arme",
-        "value": 8,
-        "arg": "lance"
-      }
-    ],
-    "optionals": [],
-    "skills": [
-      {
-        "id": "athletisme",
-        "value": 55
-      },
-      {
-        "id": "resistance-a-l-alcool",
-        "value": 40
-      },
-      {
-        "id": "calme",
-        "value": 30
-      },
-      {
-        "id": "escalade",
-        "value": 50
-      },
-      {
-        "id": "esquive",
-        "value": 55
-      },
-      {
-        "id": "intuition",
-        "value": 35
-      },
-      {
-        "id": "langue",
-        "spec": "bataille",
-        "value": 40
-      },
-      {
-        "id": "corps-a-corps",
-        "spec": "armes-d-hast",
-        "value": 50
-      },
-      {
-        "id": "corps-a-corps",
-        "spec": "base",
-        "value": 45
-      },
-      {
-        "id": "orientation",
-        "value": 35
-      },
-      {
-        "id": "pari",
-        "value": 35
-      },
-      {
-        "id": "perception",
-        "value": 40
-      },
-      {
-        "id": "ragot",
-        "value": 25
-      },
-      {
-        "id": "resistance",
-        "value": 40
-      },
-      {
-        "id": "survie-en-exterieur",
-        "value": 35
-      }
-    ],
-    "talents": [
-      {
-        "id": "coup-puissant",
-        "times": 2
-      },
-      {
-        "id": "frenesie"
-      }
-    ],
-    "trappings": [
-      {
-        "id": "lance"
-      }
-    ],
-    "spells": [],
-    "source": {
-      "book": "guide-frenchy",
-      "page": 439
-    },
-    "appearance": {
-      "species": "gobelin"
-    },
-    "grantGroups": [
-      "peau-verte"
-    ],
-    "milieux": [
-      "montagne",
-      "foret",
-      "souterrain"
-    ],
-    "provenanceDesMilieux": {
-      "maison": "Il suit le gobelin du LDB."
-    }
-  },
-  {
-    "id": "colosse-necrofex-hcvm",
-    "type": "creatures",
-    "label": "Colosse Necrofex",
-    "title": "Niveau 2",
-    "folder": "Créatures d’Outre-Tombe",
-    "char": {
-      "M": 6,
-      "capacite-de-combat": 70,
-      "capacite-de-tir": null,
-      "force": 70,
-      "endurance": 70,
-      "initiative": 20,
-      "agilite": 30,
-      "dexterite": 5,
-      "intelligence": null,
-      "force-mentale": null,
-      "sociabilite": null,
-      "B": 224
-    },
-    "traits": [
-      {
-        "id": "fabrique"
-      },
-      {
-        "id": "immunite-psychologique"
-      },
-      {
-        "id": "infravision"
-      },
-      {
-        "id": "insensible-a-la-douleur"
-      },
-      {
-        "id": "instable"
-      },
-      {
-        "id": "mort-vivant"
-      },
-      {
-        "id": "taille",
-        "arg": "monstrueuse"
-      },
-      {
-        "id": "perturbant"
-      },
-      {
-        "id": "terreur",
-        "value": 2
-      },
-      {
-        "id": "armure",
-        "value": 2,
-        "matiere": "peau"
-      },
-      {
-        "id": "arme",
-        "value": 9,
-        "arg": "mains-nues"
-      }
-    ],
-    "optionals": [],
-    "skills": [
-      {
-        "id": "athletisme",
-        "value": 40
-      },
-      {
-        "id": "esquive",
-        "value": 40
-      },
-      {
-        "id": "intimidation",
-        "value": 80
-      },
-      {
-        "id": "intuition",
-        "value": 25
-      },
-      {
-        "id": "corps-a-corps",
-        "spec": "bagarre",
-        "value": 80
-      },
-      {
-        "id": "perception",
-        "value": 25
-      },
-      {
-        "id": "resistance",
-        "value": 80
-      },
-      {
-        "id": "escalade",
-        "value": 70
-      }
-    ],
-    "talents": [
-      {
-        "id": "frappe-assommante"
-      },
-      {
-        "id": "combat-deloyal",
-        "times": 2
-      },
-      {
-        "id": "guerrier-ne"
-      }
-    ],
-    "trappings": [],
-    "spells": [],
-    "source": {
-      "book": "guide-frenchy",
-      "page": 561
-    },
-    "appearance": {
-      "species": "colosse-necrofex"
-    },
-    "grantGroups": [
-      "mort-vivant"
-    ],
-    "provenanceDesMilieux": {
-      "maison": "Colosse de guerre animé par un nécromancien : jamais rencontré au hasard."
-    }
-  },
-  {
     "id": "changelin-de-tzeentch",
     "type": "creatures",
     "label": "Changelin de Tzeentch",
@@ -103808,5 +103233,1532 @@
       },
       "maison": "Troupes en marche dans tout l’Empire et gardes en poste, rangées aux routes et aux villes."
     }
+  },
+  {
+    "id": "altdorfer-meurtrier",
+    "type": "creatures",
+    "label": "Altdorfer meurtrier",
+    "title": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 22,
+      "capacite-de-tir": 25,
+      "force": 38,
+      "endurance": 37,
+      "initiative": 30,
+      "agilite": 31,
+      "dexterite": 28,
+      "intelligence": 22,
+      "force-mentale": 47,
+      "sociabilite": 33,
+      "B": 13
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 4,
+        "arg": "arme-improvisee"
+      },
+      {
+        "id": "frenesie"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "desc": "Les Altdorfers n'ont ni Compétence ni Talent pertinent et ne portent pas d'armure. Ils sont en *Frénésie* et attaquent avec des armes improvisées, infligeant BF +1 Dégâts.\n\nLa *Frénésie* prend automatiquement fin si un attaquant tombe à 1 Blessure ou moins. Il reprend soudainement ses esprits et, s'il peut encore bouger, il tente de fuir.",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 22
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Citadin pris d’une fureur que provoque une enfant du Chaos : jamais rencontré au hasard."
+    }
+  },
+  {
+    "id": "soldat-de-l-avant-garde",
+    "type": "creatures",
+    "label": "Soldat de l'avant-garde",
+    "title": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": 40,
+      "force": 30,
+      "endurance": 38,
+      "initiative": 40,
+      "agilite": 38,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 35,
+      "sociabilite": 28,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "a-distance",
+        "value": 6,
+        "arg": "arc",
+        "range": 50
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 0,
+          "brasG": 0,
+          "brasD": 0,
+          "corps": 1,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "leather"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 41
+      },
+      {
+        "id": "calme",
+        "value": 38
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 48
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale",
+        "value": 45
+      },
+      {
+        "id": "emprise-sur-les-animaux",
+        "value": 35
+      },
+      {
+        "id": "escalade",
+        "value": 35
+      },
+      {
+        "id": "marchandage",
+        "value": 35
+      },
+      {
+        "id": "orientation",
+        "value": 45
+      },
+      {
+        "id": "perception",
+        "value": 47
+      },
+      {
+        "id": "pistage",
+        "value": 44
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc",
+        "value": 60
+      },
+      {
+        "id": "ragot",
+        "value": 31
+      },
+      {
+        "id": "resistance",
+        "value": 44
+      },
+      {
+        "id": "savoir",
+        "spec": "ostland",
+        "value": 36
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 36
+      }
+    ],
+    "talents": [
+      {
+        "id": "bon-marcheur",
+        "spec": "montagnes"
+      },
+      {
+        "id": "vigilance"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "arc"
+      },
+      {
+        "id": "uniforme"
+      },
+      {
+        "text": "surcot gris"
+      },
+      {
+        "id": "cape"
+      },
+      {
+        "id": "veste-de-cuir"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 42
+    },
+    "appearance": {
+      "species": "humain",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "empire-en-ruine-compagnon",
+        "page": 42
+      }
+    }
+  },
+  {
+    "id": "zombie-du-seigneur-des-tombes",
+    "type": "creatures",
+    "label": "Zombie du Seigneur des tombes",
+    "title": null,
+    "folder": "Les morts sans repos",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 55,
+      "capacite-de-tir": null,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 5,
+      "agilite": 10,
+      "dexterite": 15,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 16
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8,
+        "shape": {
+          "id": "improvisee"
+        }
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "infravision"
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "mort-vivant"
+      },
+      {
+        "id": "peur",
+        "value": 2
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 118
+    },
+    "appearance": {
+      "species": "zombie",
+      "tenue": "mendiant"
+    },
+    "genre": {
+      "id": "zombie"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Relevé et mené par le Seigneur des tombes : jamais rencontré au hasard."
+    }
+  },
+  {
+    "id": "agent-du-spionwerber",
+    "type": "creatures",
+    "label": "Agent du Spionwerber",
+    "title": "Espion humain (Argent 3)",
+    "folder": "Cultistes, les égarés et les damnés",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 55,
+      "capacite-de-tir": 50,
+      "force": 30,
+      "endurance": 40,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 65,
+      "sociabilite": 35,
+      "B": 17
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "armure",
+        "value": 3,
+        "matiere": "metal"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "calme",
+        "value": 70
+      },
+      {
+        "id": "charme",
+        "value": 40
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 60
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 40
+      },
+      {
+        "id": "divertissement",
+        "spec": "comedie",
+        "value": 40
+      },
+      {
+        "id": "escalade",
+        "value": 35
+      },
+      {
+        "id": "escamotage",
+        "value": 35
+      },
+      {
+        "id": "intuition",
+        "value": 35
+      },
+      {
+        "id": "marchandage",
+        "value": 40
+      },
+      {
+        "id": "pari",
+        "value": 35
+      },
+      {
+        "id": "perception",
+        "value": 35
+      },
+      {
+        "id": "ragot",
+        "value": 40
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "espions",
+        "value": 35
+      },
+      {
+        "id": "subornation",
+        "value": 40
+      }
+    ],
+    "talents": [
+      {
+        "id": "baratiner"
+      },
+      {
+        "id": "discret"
+      },
+      {
+        "id": "identite-secrete"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "lire-sur-les-levres"
+      },
+      {
+        "id": "noctambule"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "erudits"
+      },
+      {
+        "id": "sociable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "chemise-de-mailles"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "heaume-ouvert"
+      },
+      {
+        "id": "arme-simple"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 180
+    },
+    "appearance": {
+      "species": "humain",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "cultiste"
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le cultiste du LDB (LDB 83 l.61)."
+    }
+  },
+  {
+    "id": "fausse-garde-d-honneur",
+    "type": "creatures",
+    "label": "Fausse garde d'honneur",
+    "title": null,
+    "folder": "Cultistes, les égarés et les damnés",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 50,
+      "capacite-de-tir": 35,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 49,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 55,
+      "sociabilite": 30,
+      "B": 17
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "arme",
+        "value": 9,
+        "arg": "hallebarde"
+      },
+      {
+        "id": "armure",
+        "value": 4,
+        "matiere": "metal"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 45
+      },
+      {
+        "id": "calme",
+        "value": 70
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "armes-d-hast",
+        "value": 70
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 70
+      },
+      {
+        "id": "esquive",
+        "value": 45
+      },
+      {
+        "id": "perception",
+        "value": 55
+      }
+    ],
+    "talents": [
+      {
+        "id": "coude-a-coude"
+      },
+      {
+        "id": "coup-puissant"
+      },
+      {
+        "id": "riposte"
+      }
+    ],
+    "trappings": [
+      {
+        "text": "armure de plates et mailles"
+      },
+      {
+        "id": "hallebarde"
+      },
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "tatouage",
+        "spec": "de la Main Pourpre"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 187
+    },
+    "appearance": {
+      "species": "humain",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "cultiste"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Cultiste infiltré dans la garde d’une cérémonie : jamais rencontré au hasard."
+    }
+  },
+  {
+    "id": "membre-des-neuf-yeux",
+    "type": "creatures",
+    "label": "Membre des Neuf Yeux",
+    "title": "Professeur humain (Or 1)",
+    "folder": "Cultistes, les égarés et les damnés",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 49,
+      "capacite-de-tir": 42,
+      "force": 31,
+      "endurance": 41,
+      "initiative": 44,
+      "agilite": 46,
+      "dexterite": 44,
+      "intelligence": 65,
+      "force-mentale": 53,
+      "sociabilite": 53,
+      "B": 16
+    },
+    "traits": [],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "art",
+        "spec": "calligraphie",
+        "value": 69
+      },
+      {
+        "id": "athletisme",
+        "value": 56
+      },
+      {
+        "id": "calme",
+        "value": 68
+      },
+      {
+        "id": "charme",
+        "value": 66
+      },
+      {
+        "id": "commandement",
+        "value": 58
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 52
+      },
+      {
+        "id": "divertissement",
+        "spec": "conference",
+        "value": 73
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 73
+      },
+      {
+        "id": "divertissement",
+        "spec": "rhetorique",
+        "value": 63
+      },
+      {
+        "id": "escalade",
+        "value": 41
+      },
+      {
+        "id": "esquive",
+        "value": 66
+      },
+      {
+        "id": "evaluation",
+        "value": 68
+      },
+      {
+        "id": "intimidation",
+        "value": 41
+      },
+      {
+        "id": "intuition",
+        "value": 56
+      },
+      {
+        "id": "langue",
+        "spec": "classique",
+        "value": 85
+      },
+      {
+        "id": "langue",
+        "choix": true,
+        "value": 85
+      },
+      {
+        "id": "marchandage",
+        "value": 78
+      },
+      {
+        "id": "metier",
+        "spec": "imprimerie",
+        "value": 54
+      },
+      {
+        "id": "orientation",
+        "value": 75
+      },
+      {
+        "id": "pari",
+        "value": 80
+      },
+      {
+        "id": "perception",
+        "value": 64
+      },
+      {
+        "id": "ragot",
+        "value": 73
+      },
+      {
+        "id": "recherche",
+        "value": 85
+      },
+      {
+        "id": "resistance",
+        "value": 51
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 61
+      },
+      {
+        "id": "savoir",
+        "spec": "tzeentch",
+        "value": 90
+      },
+      {
+        "id": "savoir",
+        "choix": true,
+        "value": 90
+      },
+      {
+        "id": "subornation",
+        "value": 63
+      }
+    ],
+    "talents": [
+      {
+        "id": "baratiner"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "doue-en-calcul"
+      },
+      {
+        "id": "ergoteur"
+      },
+      {
+        "id": "lecture-rapide"
+      },
+      {
+        "id": "linguistique"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "noctambule"
+      },
+      {
+        "id": "orateur"
+      },
+      {
+        "id": "savant"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "erudits"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "nobles"
+      },
+      {
+        "id": "sociable"
+      },
+      {
+        "id": "studieux",
+        "times": 3
+      },
+      {
+        "id": "tour-des-souvenirs",
+        "times": 2
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "necessaire-d-ecriture"
+      }
+    ],
+    "spells": [],
+    "desc": "Destinée (*À la fin de toute chose, un rite ésotérique rassemble des experts pour créer l'irréalité*)\n\nPour la Compétence Savoir, la Compétence Langue et le Talent Savant, chacun des Neuf Yeux possède le sous-type correspondant à son domaine d'expertise de spécialiste (voir page 74).",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 71
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "cultiste"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Professeur de la suite du Prince Héritier : jamais rencontré au hasard."
+    }
+  },
+  {
+    "id": "soldat-ostlander-imperial",
+    "type": "creatures",
+    "label": "Soldat des Ostlanders impériaux",
+    "title": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": 35,
+      "force": 35,
+      "endurance": 35,
+      "initiative": 40,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 35,
+      "sociabilite": 30,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "a-distance",
+        "value": 6,
+        "arg": "arc",
+        "range": 50
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "hallebarde"
+      },
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 0,
+          "brasG": 0,
+          "brasD": 0,
+          "corps": 2,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "metal"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 35
+      },
+      {
+        "id": "calme",
+        "value": 38
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "armes-d-hast",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 45
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale",
+        "value": 34
+      },
+      {
+        "id": "escalade",
+        "value": 38
+      },
+      {
+        "id": "esquive",
+        "value": 35
+      },
+      {
+        "id": "langue",
+        "spec": "bataille",
+        "value": 32
+      },
+      {
+        "id": "marchandage",
+        "value": 33
+      },
+      {
+        "id": "pari",
+        "value": 33
+      },
+      {
+        "id": "perception",
+        "value": 43
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc",
+        "value": 45
+      },
+      {
+        "id": "ragot",
+        "value": 37
+      },
+      {
+        "id": "resistance",
+        "value": 40
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 37
+      },
+      {
+        "id": "savoir",
+        "spec": "ostland",
+        "value": 33
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 33
+      }
+    ],
+    "talents": [
+      {
+        "id": "guerrier-ne"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "soldats"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "arc"
+      },
+      {
+        "id": "hallebarde"
+      },
+      {
+        "id": "uniforme"
+      },
+      {
+        "text": "surcot gris"
+      },
+      {
+        "id": "cape"
+      },
+      {
+        "id": "chemise-de-mailles"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 42
+    },
+    "appearance": {
+      "species": "humain",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "empire-en-ruine-compagnon",
+        "page": 42
+      }
+    }
+  },
+  {
+    "id": "albrecht-le-poisson",
+    "type": "creatures",
+    "label": "Albrecht « le Poisson »",
+    "title": "Chef de gang",
+    "named": true,
+    "folder": "Pègre, guet et chasseurs de primes",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 62,
+      "capacite-de-tir": 33,
+      "force": 49,
+      "endurance": 51,
+      "initiative": 42,
+      "agilite": 44,
+      "dexterite": 40,
+      "intelligence": 58,
+      "force-mentale": 54,
+      "sociabilite": 51,
+      "B": 19
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1
+      },
+      {
+        "id": "a-distance",
+        "value": 7,
+        "arg": "arbalete-de-poing",
+        "range": 10
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "gaffe-2"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "shape": {
+          "id": "epee"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 54
+      },
+      {
+        "id": "subornation",
+        "value": 66
+      },
+      {
+        "id": "escalade",
+        "value": 59
+      },
+      {
+        "id": "charme",
+        "value": 66
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 66
+      },
+      {
+        "id": "calme",
+        "value": 74
+      },
+      {
+        "id": "esquive",
+        "value": 54
+      },
+      {
+        "id": "resistance",
+        "value": 61
+      },
+      {
+        "id": "evaluation",
+        "value": 73
+      },
+      {
+        "id": "pari",
+        "value": 68
+      },
+      {
+        "id": "ragot",
+        "value": 71
+      },
+      {
+        "id": "marchandage",
+        "value": 71
+      },
+      {
+        "id": "intimidation",
+        "value": 69
+      },
+      {
+        "id": "langue",
+        "spec": "wastelander",
+        "value": 68
+      },
+      {
+        "id": "commandement",
+        "value": 66
+      },
+      {
+        "id": "savoir",
+        "spec": "wasteland",
+        "value": 63
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 72
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 77
+      },
+      {
+        "id": "perception",
+        "value": 52
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc",
+        "value": 36
+      },
+      {
+        "id": "projectiles",
+        "spec": "arbalete",
+        "value": 48
+      },
+      {
+        "id": "ramer",
+        "value": 59
+      },
+      {
+        "id": "voile",
+        "choix": true,
+        "value": 54
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "contrebandier",
+        "value": 73
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 59
+      },
+      {
+        "id": "natation",
+        "value": 59
+      }
+    ],
+    "talents": [
+      {
+        "id": "criminel"
+      },
+      {
+        "id": "negociateur"
+      },
+      {
+        "id": "combat-deloyal"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "escroquer"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "criminels"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "guildes"
+      },
+      {
+        "id": "volonte-de-fer"
+      },
+      {
+        "id": "reflexes-foudroyants"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "resistance",
+        "spec": "poison"
+      },
+      {
+        "id": "perspicace"
+      },
+      {
+        "id": "sixieme-sens"
+      },
+      {
+        "id": "bon-marcheur",
+        "spec": "marecages"
+      },
+      {
+        "id": "coup-puissant"
+      },
+      {
+        "id": "frappe-assommante"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "bonnes-jambes"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "doue-en-calcul"
+      },
+      {
+        "id": "perseverant"
+      },
+      {
+        "id": "tres-fort"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "gaffe-2"
+      },
+      {
+        "id": "arbalete-de-poing"
+      },
+      {
+        "id": "carreau",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 30
+        }
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "id": "lotus-noir",
+        "count": {
+          "fixed": 3
+        }
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 64,
+      "note": "DSLF 062 l.13"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "062",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "albrecht-the-fish",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "99b04c6fd0d6096c"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "criminel",
+      "humain"
+    ]
+  },
+  {
+    "id": "gunna-von-sperren",
+    "type": "creatures",
+    "label": "Gunna von Sperren",
+    "title": "Roi des contrebandiers",
+    "named": true,
+    "folder": "Pègre, guet et chasseurs de primes",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 37,
+      "capacite-de-tir": 33,
+      "force": 34,
+      "endurance": 38,
+      "initiative": 51,
+      "agilite": 52,
+      "dexterite": 55,
+      "intelligence": 54,
+      "force-mentale": 55,
+      "sociabilite": 52,
+      "B": 14
+    },
+    "traits": [
+      {
+        "id": "a-distance",
+        "value": 10,
+        "arg": "pistolet-a-repetition",
+        "range": 10
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "shape": {
+          "id": "epee"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "soin-aux-animaux",
+        "value": 59
+      },
+      {
+        "id": "athletisme",
+        "value": 57
+      },
+      {
+        "id": "subornation",
+        "value": 67
+      },
+      {
+        "id": "charme",
+        "value": 67
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 43
+      },
+      {
+        "id": "calme",
+        "value": 65
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 62
+      },
+      {
+        "id": "evaluation",
+        "value": 69
+      },
+      {
+        "id": "pari",
+        "value": 59
+      },
+      {
+        "id": "ragot",
+        "value": 67
+      },
+      {
+        "id": "marchandage",
+        "value": 67
+      },
+      {
+        "id": "intimidation",
+        "value": 49
+      },
+      {
+        "id": "intuition",
+        "value": 61
+      },
+      {
+        "id": "commandement",
+        "value": 72
+      },
+      {
+        "id": "langue",
+        "spec": "guilde",
+        "value": 69
+      },
+      {
+        "id": "langue",
+        "spec": "gospodarin",
+        "value": 59
+      },
+      {
+        "id": "langue",
+        "spec": "wastelander",
+        "value": 59
+      },
+      {
+        "id": "savoir",
+        "spec": "nordland",
+        "value": 69
+      },
+      {
+        "id": "savoir",
+        "spec": "voies-fluviales",
+        "value": 59
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 47
+      },
+      {
+        "id": "perception",
+        "value": 66
+      },
+      {
+        "id": "projectiles",
+        "spec": "poudre-noire",
+        "value": 38
+      },
+      {
+        "id": "ramer",
+        "value": 39
+      },
+      {
+        "id": "voile",
+        "choix": true,
+        "value": 67
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "contrebandier",
+        "value": 69
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale",
+        "value": 62
+      },
+      {
+        "id": "natation",
+        "value": 44
+      }
+    ],
+    "talents": [
+      {
+        "id": "baratiner"
+      },
+      {
+        "id": "suborneur"
+      },
+      {
+        "id": "imperturbable"
+      },
+      {
+        "id": "criminel"
+      },
+      {
+        "id": "negociateur"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "escroquer"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "criminels"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "guildes"
+      },
+      {
+        "id": "sans-peur",
+        "spec": "patrouilleurs-fluviaux"
+      },
+      {
+        "id": "caid"
+      },
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "perspicace"
+      },
+      {
+        "id": "bon-marcheur",
+        "spec": "littoral"
+      },
+      {
+        "id": "affable"
+      },
+      {
+        "id": "doue-en-calcul"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "vetements",
+        "spec": "à la dernière mode"
+      },
+      {
+        "label": "Hyénadon",
+        "nature": "bete"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 20
+        }
+      },
+      {
+        "id": "pistolet-a-repetition"
+      },
+      {
+        "id": "poudre-impregnee-d-aqshy"
+      },
+      {
+        "id": "epee"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 65,
+      "note": "DSLF 063 l.13"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "063",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gunna-von-sperren-the-smuggler-queen-of-nordland",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "3b9c1edde149d714"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "criminel",
+      "humain"
+    ]
   }
 ]
