@@ -34,7 +34,7 @@ import {
   type CauseDuDeces,
   type EffectSource,
 } from './types';
-import { evalCondition, flowLitLaCondition, walkFlow } from './flowCore';
+import { evalCondition, flowLitLaCondition, walkFlow, type Condition } from './flowCore';
 import { conditionLockCtx } from './actorView';
 import { tickRound, tickTurn, type Duration } from './duration';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -60,7 +60,7 @@ import type { ETATS_A_AUTEUR } from './etatsAAuteur.generated';
 import { ETATS_HORS_DE_COMBAT } from './etatsHorsDeCombat';
 import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import { rollTest, isDoubleRoll, DIFFICULTY_LADDER, type TestResult } from './tests';
-import type { TestDesigne } from './skills';
+import { effectiveSkillCharKey, type TestDesigne } from './skills';
 import { dropExpiredGrantedPsych, dropExpiredGrantedTraits, grantPsychTrait, grantTrait, sansLeTraitPsy } from './grantedTraits';
 import { dropExpiredGrantedResources } from './grantedResources';
 import { dropExpiredGrantedWeapons } from './conjuredWeapons';
@@ -579,15 +579,21 @@ const natifs = (inst: ConditionInstance) => inst.value - (inst.derivedFrom?.stac
 /** Le pion `p` a-t-il sa propre suite (échéance, verrou, main, arme, Critique), au-delà de sa seule provenance ? */
 const aSaSuite = ({ rang: _rang, source: _source, ...suite }: PionLie): boolean => Object.keys(suite).length > 0;
 
-/** L'objet à qui sont dus tous les pions de l'État `id` de `c`, `undefined` si l'un d'eux a une autre cause.
- *  CRB 042 l.119+135 */
+/** Deux provenances d'objet sont-elles la même, préparation comprise ? MSRC 04 l.77-93 */
+const memeProvenance = (a: EffectSource | undefined, b: EffectSource | undefined): boolean =>
+  !!a && !!b && a.kind === b.kind && a.id === b.id && a.preparation === b.preparation;
+
+/** L'objet à qui sont dus tous les pions de l'État `id` de `c`, sous une même préparation, `undefined` si l'un d'eux a une
+ *  autre cause. CRB 042 l.119+135 */
 function objetDeLEtat(c: Combatant, id: string): EffectSource | undefined {
   const inst = c.conditions.find((x) => x.id === id);
   if (!inst) return undefined;
   const causes = Array.from({ length: natifs(inst) }, (_, k) => inst.pionsLies?.find((p) => p.rang === k + 1 && p.source));
   const refs = [...causes.map((p) => (p ? effectRef(p) : undefined)), ...(inst.derivedFrom?.stacks ? [inst.derivedFrom.src] : [])];
   const [premiere] = refs;
-  return premiere?.category === 'trappings' && refs.every((r) => memeSource(r, premiere)) ? { kind: 'objet', id: premiere.id } : undefined;
+  const preparation = causes[0]?.source?.preparation;
+  return premiere?.category === 'trappings' && refs.every((r) => memeSource(r, premiere)) && causes.every((p) => p?.source?.preparation === preparation)
+    ? { kind: 'objet', id: premiere.id, ...(preparation ? { preparation } : {}) } : undefined;
 }
 
 /** Le pion d'un État non cumulable n'est dû à l'objet `source` que s'il l'a posé seul : une autre cause qui le `partage`
@@ -595,7 +601,7 @@ function objetDeLEtat(c: Combatant, id: string): EffectSource | undefined {
 function lierLePionUnique(inst: ConditionInstance, source: EffectSource | undefined, partage: boolean): void {
   const lien = inst.pionsLies?.find((p) => p.rang === 1);
   if (!partage && source) { if (lien) lien.source = source; else (inst.pionsLies ??= []).push({ rang: 1, source }); return; }
-  if (!lien?.source || (source && memeSource(effectRef({ source }), effectRef(lien)))) return;
+  if (!lien?.source || memeProvenance(source, lien.source)) return;
   delete lien.source;
   if (!aSaSuite(lien)) delete inst.pionsLies;
 }
@@ -1054,7 +1060,7 @@ function poolWinner(cand: PoolCandidate[]): PoolCandidate | undefined {
 }
 
 /** L'unité d'un modificateur d'État au Test : `pourcent` quand son op ne porte pas d'`unite` ; l'Avantage, qui ne se pose
- *  pas en pool, se lit à `avantagesPassifs`. */
+ *  pas en pool, se lit à `sourcesDAvantage`. */
 type UniteDuPool = 'pourcent' | Exclude<NonNullable<Extract<GameOp, { op: 'testMod' }>['unite']>, 'avantage'>;
 
 /** Les gagnants du pool des États au Test `ctx`, un par unité, les N États ignorés retirés de chaque unité
@@ -1084,16 +1090,24 @@ export function desavantageDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalog
   return g?.src ? [{ label: srcLabel(g.src, g.nature, cat), famille: 'jet', ref: g.src, sens: 'desavantage', cause: `${g.src.category}/${g.src.id}` }] : [];
 }
 
-/** Les sources d'Avantage que les modificateurs passifs de `c` (`testMod { unite: 'avantage' }`) donnent au Test `ctx`, une
- *  par modificateur, ceux de tous ses Traits compris : un Avantage ne se cuit pas au profil, à la différence des
- *  modificateurs de Caractéristique que `passiveMods` ne lit qu'aux Traits appliqués en direct. CRB 024 l.50-54 ;
- *  CRB 115 l.62 */
-export function avantagesPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeSource[] {
+/** Le Test que jugent les sources d'Avantage du porteur : ce qu'il teste, et son contexte. */
+export type SujetDAvantage = SujetDeLaLigneTests & Omit<EtatTestCtx, 'skill' | 'characteristic'>;
+
+/** Les sources d'Avantage que `c` porte au Test `sujet` : une par modificateur passif (`testMod { unite: 'avantage' }`),
+ *  ceux de tous ses Traits compris, un Avantage ne se cuisant pas au profil, et une par Talent dont une ligne « Tests »
+ *  donne l'Avantage (`matchApplies`, `whenHolds` pour ses Conditions). Seul lieu qui les rend. CRB 024 l.50-54 ;
+ *  CRB 115 l.62 ; CRB 021 l.5 */
+export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds: (cond: Condition) => boolean, cat: Catalogue): LigneDeSource[] {
+  const ctx: EtatTestCtx = { ...sujet, skill: sujet.skill?.id, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) };
   const traits = [...(c.traits ?? []), ...(c.liveTraits ?? []).filter((l) => !c.traits?.some((t) => t.id === l.id))];
   const mods = [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits'), ...traitPassiveMods(traits, cat)];
-  return mods.flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat)
-    ? [{ label: srcLabel(m.src, '', cat), famille: 'jet' as const, ref: m.src, sens: 'avantage' as const, cause: `${m.src.category}/${m.src.id}` }]
-    : []));
+  const refs = [
+    ...mods.flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat) ? [m.src] : [])),
+    ...effectiveTalents(c, cat)
+      .filter((t) => entreeDe('talents', t.talentId, cat)?.test?.matches.some((m) => m.donne && matchApplies(m, t.spec, sujet, whenHolds)))
+      .map((t): CodexTarget => ({ category: 'talents', id: t.talentId })),
+  ];
+  return refs.map((ref) => ({ label: srcLabel(ref, '', cat), famille: 'jet', ref, sens: 'avantage', cause: `${ref.category}/${ref.id}` }));
 }
 
 /** Les modificateurs de DR que les passifs de `c` hors du pool des États et des Sorts (`testMod { unite: 'dr' }` : objet
@@ -1123,6 +1137,7 @@ function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue):
 import { passivePartLine } from './trauma';
 import { nomDe } from './nom';
 import { determinationDe, effectiveTalents } from './talentEffects';
+import { matchApplies, type SujetDeLaLigneTests } from './talentsPossedes';
 import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from './journal';
 export { passivePartLine };
 

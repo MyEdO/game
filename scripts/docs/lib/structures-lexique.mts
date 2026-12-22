@@ -769,14 +769,14 @@ export const CONCEPTS: readonly Concept[] = [
   },
   {
     id: 'cloture',
-    label: 'clôture de chapitre',
+    label: 'fin de campagne',
     strate: 'Document',
-    // Porte : `clotureSchema` (`src/data/schemas/grammaire/campagne.ts`), clé OPTIONNELLE `cloture`.
+    // Porte : `clotureSchema` (`src/data/schemas/grammaire/campagne.ts`), composée par la liste `clotures` de `formeNarratif`.
     signatures: [
-      { sig: 'titre,when', statut: 'cible' },
-      { sig: 'titre,when+…', statut: 'cible', note: '`sousTitre` est OPTIONNEL au schéma' },
+      { sig: 'id,titre,when', statut: 'cible' },
+      { sig: 'id,titre,when+…', statut: 'cible', note: '`pendantJours` et `sousTitre` sont OPTIONNELS au schéma' },
     ],
-    noyau: ['titre', 'when'],
+    noyau: ['id', 'titre', 'when'],
   },
   {
     id: 'narratif',
@@ -786,7 +786,7 @@ export const CONCEPTS: readonly Concept[] = [
     // n'est que la variante SÉMANTIQUE (`superRefine`) — la FORME est celle-là.
     signatures: [
       { sig: 'affaires,documents,etats,indices,objets,presetsPnj', statut: 'cible' },
-      { sig: 'affaires,documents,etats,indices,objets,presetsPnj+…', statut: 'cible', note: '`ouverture` et `cloture` sont OPTIONNELLES au schéma (#717) : un projet qui pose son cadre de chapitre projette `+…`' },
+      { sig: 'affaires,documents,etats,indices,objets,presetsPnj+…', statut: 'cible', note: '`ouverture` est OPTIONNELLE au schéma (#717) : un projet qui pose son cadre de chapitre projette `+…`' },
     ],
     noyau: ['affaires', 'documents', 'etats', 'indices', 'objets', 'presetsPnj'],
   },

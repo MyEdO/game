@@ -696,6 +696,12 @@
         },
         {
           "files": [
+            "modeles-de-batiment.json"
+          ],
+          "desc": "LES modèles de bâtiment — par entrée, la provenance (`source`, `note` : image, page du PDF, valeur d'adaptation), le palier de moyens, l'architecture régionale, la fonction (un type de `buildings.json`), les `valeurs` de maison qu'un modèle copie dans une emprise, ses `declinaisons` (variantes locales, chacune avec son propre `exemplaire` au besoin) et son `exemplaire` (géométrie type tracée à la main, lue par le seul banc d'essai `src/scenes/villes/banc.ts`) ; le rendu ne le lit jamais"
+        },
+        {
+          "files": [
             "ambiance.json",
             "lightLevels.json",
             "lightTones.json"

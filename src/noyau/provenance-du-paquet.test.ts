@@ -83,7 +83,7 @@ describe('provenance locale, références présentes résolubles et régime docu
       worldMap: { routes: [{ id: 'a', refus: { texte: 'Refus Maison.' } }, { id: 'b', refus: { texte: 'Autre refus Maison.' } }] },
       narratif: { ...doc.narratif,
         ouverture: { titre: 'Ouverture', pitch: 'Maison.', sousTitre: { texte: 'Sous-titre Maison.' } },
-        cloture: { titre: 'Clôture', when: { kind: 'always' }, sousTitre: { texte: 'Clôture Maison.' } },
+        clotures: [{ id: 'fin', titre: 'Clôture', when: { kind: 'always' }, sousTitre: { texte: 'Clôture Maison.' } }],
       },
     };
     expect(fautesDeProvenance(valeur as DocDeProvenance, 'f')).toEqual([]);

@@ -1,0 +1,122 @@
+{
+  "modeles": [
+    {
+      "id": "homme",
+      "fichier": "homme.glb",
+      "redistribution": true,
+      "formesDeTete": [
+        "nez_fort",
+        "arcades_marquees",
+        "joues_creuses",
+        "visage_long"
+      ],
+      "hauteur": 1.8598121568479873,
+      "yeux": 1.6487615227772023,
+      "distanceParCycle": 1.2063855930274858,
+      "os": 15,
+      "images": 0,
+      "clips": [
+        "marche",
+        "repos"
+      ],
+      "groupesDePieces": [
+        {
+          "pieces": [
+            "chemise",
+            "pourpoint",
+            "plastron",
+            "robe"
+          ],
+          "obligatoire": true
+        },
+        {
+          "pieces": [
+            "haut-de-chausses",
+            "robe"
+          ],
+          "obligatoire": true
+        },
+        {
+          "pieces": [
+            "bottes"
+          ],
+          "obligatoire": true
+        },
+        {
+          "pieces": [
+            "beret",
+            "casque",
+            "chapeau",
+            "toque"
+          ]
+        },
+        {
+          "pieces": [
+            "cape",
+            "capuche"
+          ]
+        }
+      ],
+      "sha256": "50b65f7cab3d8398dbf05257465cfc2537897e3785d0638c8724491d298c7d85"
+    },
+    {
+      "id": "femme",
+      "fichier": "femme.glb",
+      "redistribution": true,
+      "formesDeTete": [
+        "nez_fort",
+        "arcades_marquees",
+        "joues_creuses",
+        "visage_long"
+      ],
+      "hauteur": 1.795400935089292,
+      "yeux": 1.640642453989181,
+      "distanceParCycle": 1.2151453525745062,
+      "os": 15,
+      "images": 0,
+      "clips": [
+        "marche",
+        "repos"
+      ],
+      "groupesDePieces": [
+        {
+          "pieces": [
+            "chemise",
+            "pourpoint",
+            "plastron",
+            "robe"
+          ],
+          "obligatoire": true
+        },
+        {
+          "pieces": [
+            "haut-de-chausses",
+            "robe"
+          ],
+          "obligatoire": true
+        },
+        {
+          "pieces": [
+            "bottes"
+          ],
+          "obligatoire": true
+        },
+        {
+          "pieces": [
+            "beret",
+            "casque",
+            "chapeau",
+            "toque"
+          ]
+        },
+        {
+          "pieces": [
+            "cape",
+            "capuche"
+          ]
+        }
+      ],
+      "sha256": "24fd9fbd75795caa5578ceb1d9575fadbce70f6e5e9dd79b64aed62d373a015f"
+    }
+  ]
+}

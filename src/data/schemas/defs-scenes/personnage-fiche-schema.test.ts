@@ -3,7 +3,8 @@
  * désigné par `ref(type)` : `./corps-d-entite.test.ts`.
  */
 import { describe, expect, it } from 'vitest';
-import { sceneEntitySchema } from './scene';
+import { refusDeLEntite, sceneEntitySchema } from './scene';
+import { catalogueAvec } from '../../catalogueAvec.testkit';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { FICHE_DE_HEROS_DE_TEST } from '../grammaire/ficheDeHeros.testkit';
@@ -20,6 +21,31 @@ describe('sceneEntitySchema — un personnage NOMME sa fiche (#1882)', () => {
     expect(fautes(base)).toEqual([
       ['creature', '« creature », « vehicule », « engin », « statblock », « presetId », « heros » absents — un personnage NOMME sa fiche (bestiaire, coque, engin de siège, statbloc, preset de PNJ ou fiche de héros)'],
     ]);
+  });
+
+  it('un Talent de combat pris plus de fois que son Maxi est refusé à son rang, Maxi par spécialisation compris (CRB 021 l.13)', () => {
+    const talent = (id: string, max: 1 | { parSpecialisation: 1 }) => ({ id, type: 'talents' as const, label: id, max, test: null, source: { book: 'core-rulebook-5e' as const, page: 1 } });
+    const cat = catalogueAvec({ 'talents.json': [talent('au-nombre', 1), talent('par-spec', { parSpecialisation: 1 })] });
+    const fautesDe = (id: string, times: number) => refusDeLEntite({ id: 'p', kind: 'personnage', statblock: FICHE, combat: { talents: [{ id, spec: 'a', times }] } } as never, cat)
+      .map((f) => [f.chemin.join('.'), f.message]);
+    for (const id of ['au-nombre', 'par-spec']) {
+      expect(fautesDe(id, 1)).toEqual([]);
+      expect(fautesDe(id, 2)).toEqual([['combat.talents.0.times', `Talent « ${id} » ×2 au-delà de son Maxi 1 (LDB 10 l.18)`]]);
+    }
+  });
+});
+
+describe('sceneEntitySchema — le PNJ important (#7426)', () => {
+  const pose = { id: 'p', pos: { x: 0, y: 0 } };
+
+  it('le champ se dit d’un personnage, à `true` seulement ; un départ des héros ou un décor le refusent', () => {
+    const personnage = { ...pose, kind: 'personnage', statblock: FICHE };
+    expect(fautes({ ...personnage, important: true })).toEqual([]);
+    expect(fautes({ ...personnage, important: false }).map(([chemin]) => chemin)).toEqual(['important']);
+    for (const autre of [{ ...pose, kind: 'heroStart' }, { ...pose, kind: 'prop', decor: { id: 'brasero' } }]) {
+      expect(fautes(autre), autre.kind).toEqual([]);
+      expect(fautes({ ...autre, important: true }), autre.kind).toHaveLength(1);
+    }
   });
 });
 

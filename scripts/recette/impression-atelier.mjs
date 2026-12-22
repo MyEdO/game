@@ -43,7 +43,7 @@ async function parcourir(page, theme) {
       }
     }
     await clic('voirMesPnj')
-    assert.ok(await page.locator('.vue').evaluate((el) => el.inert))
+    assert.ok(await page.locator('.vue.atelier').evaluate((el) => el.inert))
     await clic('toutChoisir')
     await clic('supprimer')
     await verifier(`${width} confirmation`)
@@ -89,7 +89,7 @@ async function controler(theme) {
   await page.locator('[data-a="onglet"][data-k="identite"]').click()
   await page.locator('[data-a="nom"]').fill('Greta Holzmann')
   await page.locator('[data-a="description"]').fill('Une ratière qui connaît les égouts du quartier des docks.')
-  const fiche = page.locator('.vue .fiche')
+  const fiche = page.locator('.vue.atelier .fiche')
   await fiche.waitFor()
   await page.evaluate(() => document.fonts.ready)
   const charte = (element) => element.evaluate((el) => {
@@ -107,7 +107,7 @@ async function controler(theme) {
     await page.emulateMedia({ media: 'print' })
     const imprime = page.locator('.impression article')
     await imprime.waitFor()
-    assert.equal(await page.locator('.vue').isVisible(), false)
+    assert.equal(await page.locator('.vue.atelier').isVisible(), false)
     const papier = await imprime.evaluate((el) => {
       const boite = getComputedStyle(el.firstElementChild)
       const titre = getComputedStyle(el.querySelector('h3'))

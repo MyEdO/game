@@ -16,8 +16,9 @@ export const COMMANDE_ARBRE_INCHANGE = 'git status --porcelain && test -z "$(git
 export const COMMANDE_VERSION_PYTHON_3D =
   `node --input-type=module -e "import { PYTHON } from './scripts/personnage-3d/environnement.mjs'; console.log('version=' + PYTHON)" >> "$GITHUB_OUTPUT"`
 
-/** Commande EXACTE du step du job `migrations` de `ci.yml` (#5037) qui dépose les GLB épinglés dans le cache des modèles
- *  (`recupererModeles`, hotes/godot/asset/release.ts), celui que `personnage-3d:tests` lit. */
+/** Commande EXACTE du step des jobs `migrations` et `roguelite-recette` de `ci.yml` (#5037, #7142) qui dépose les GLB
+ *  épinglés (`recupererModeles`, hotes/godot/asset/release.ts) que `personnage-3d:tests` et
+ *  `atelier-des-villes:construire` lisent. */
 export const COMMANDE_RECUPERER_MODELES = 'node hotes/godot/asset/recuperer-modeles.mjs'
 
 /** Commande EXACTE du step de `ci.yml` qui installe le rendu logiciel de `godot:rendus` (#3951) : l'écran virtuel, le
@@ -47,8 +48,9 @@ export const CI_SEULEMENT = {
     'prépare `actions/setup-python` sur le runner — localement, `environnement.mjs` cherche lui-même cette version parmi ' +
     'ses `CANDIDATS`',
   [COMMANDE_RECUPERER_MODELES]:
-    'dépose sur le runner du job `migrations` les GLB épinglés que `personnage-3d:tests` lit dans le cache des modèles, et les textures épinglées du projet — ' +
-    'localement, `godot:sonde` les y dépose avant lui dans la lane `types`',
+    'dépose sur le runner du job `migrations` les GLB épinglés que `personnage-3d:tests` lit dans le cache des modèles, et les textures épinglées du projet, ' +
+    'et sur celui du job `roguelite-recette` les GLB que `atelier-des-villes:construire` et `ubersreik:construire` copient du projet — ' +
+    'localement, `godot:sonde` les y dépose avant eux dans la lane `types`',
   [COMMANDE_RENDU_LOGICIEL]:
     'installe sur le runner l’écran virtuel et le rendu logiciel que `godot:rendus` demande — localement, un poste à ' +
     'écran rend sur sa carte graphique, et un conteneur les installe une fois',
@@ -150,7 +152,7 @@ export const LANE_LOCALE_DE_JOB = {
     lane: 'types',
     raison:
       '`roguelite:construire` et `roguelite:recette` (#4929) ont leur job pour raccourcir le chemin critique de la CI ' +
-      '(#5037), et `chroniques:construire` (#5584), `malepierre:construire` (#5205) et sa recette, `atelier-pnj:construire` (#5705) et `ubersreik:construire` (#5994) y partagent la construction commune d’une page ; le rejeu local tient ' +
+      '(#5037), et `chroniques:construire` (#5584), `malepierre:construire` (#5205) et sa recette, `atelier-pnj:construire` (#5705), `ubersreik:construire` (#5994) et `atelier-des-villes:construire` (#7142) y partagent la construction commune d’une page ; le rejeu local tient ' +
       '`PLAFOND_LANES` lanes, et `types` les porte',
   },
   'lustrie-recette': {
