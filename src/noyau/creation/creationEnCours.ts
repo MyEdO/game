@@ -221,7 +221,7 @@ const tablesDesCarrieres = memoParIdentite((cat: Catalogue) => new Map(collectio
  *  aucune sans espèce. LDB 05 l.210-212 ; MDG 09 l.9 */
 function etapeDeLaCarriere(d: CreatorDraft, porteur: string, cat: Catalogue): BuiltCascadeStep | undefined {
   const sp = draftSpecies(d, cat);
-  if (!sp) return undefined;
+  if (!sp?.refCareer) return undefined;
   const table = (d.coastalSwap && portionDeLaColonne(sp.refCareer, cat)?.id) || sp.refCareer;
   return tableStep({
     id: `tirageDeCarriere-${porteur}-${d.careerRolls.length}`, kind: 'tirageDeCarriere', label: t('crea.etape.carriere'), actorId: porteur,

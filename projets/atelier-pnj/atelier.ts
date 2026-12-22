@@ -171,11 +171,14 @@ export const traitsDuCatalogue = (): Choix[] => options(entreesDe('traits'));
 export const especesDeCreation = (): Choix[] => options(especesOffertes(newDraft(0), catalogue()));
 
 /** Les espèces du catalogue que le profil du bestiaire de `ent` désigne par son apparence : celle qu'elle nomme, ou
- *  chacune de la race qu'elle nomme (`refChar`). */
+ *  chacune de la race qu'elle nomme (`refChar`), hors celles qui ne s'offrent pas à la création (`horsDeLaCreation`). */
 export function especesDuProfil(ent: SceneEntity): Choix[] {
   const cle = entreeDe('creatures', ent.creature?.id, catalogue())?.appearance?.species;
   if (entreeDe('species', cle, catalogue())) return [{ id: cle!, label: libelleDe('species', cle!) }];
-  return entreesDe('especes').flatMap((r) => (cle !== undefined && entreeDe('species', r.id, catalogue())?.refChar === cle ? [{ id: r.id, label: r.label }] : []));
+  return entreesDe('especes').flatMap((r) => {
+    const espece = entreeDe('species', r.id, catalogue());
+    return cle !== undefined && espece?.refChar === cle && !espece.horsDeLaCreation ? [{ id: r.id, label: r.label }] : [];
+  });
 }
 
 /** L'espèce du personnage `ent` : celle que son apparence nomme, sinon la première que son profil désigne. */

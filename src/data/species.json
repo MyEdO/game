@@ -4152,5 +4152,636 @@
         "id": "infecte"
       }
     ]
+  },
+  {
+    "id": "blaireaux",
+    "type": "species",
+    "label": "Blaireaux",
+    "refChar": "blaireau",
+    "horsDeLaCreation": true,
+    "movement": 4,
+    "fate": {
+      "fate": 1,
+      "resilience": 2,
+      "extra": 0
+    },
+    "baseChar": {
+      "capacite-de-combat": {
+        "des": 2,
+        "fixe": 25
+      },
+      "capacite-de-tir": null,
+      "force": {
+        "des": 1,
+        "fixe": 10
+      },
+      "endurance": {
+        "des": 1,
+        "fixe": 15
+      },
+      "initiative": {
+        "des": 2,
+        "fixe": 25
+      },
+      "agilite": {
+        "des": 2,
+        "fixe": 25
+      },
+      "dexterite": null,
+      "intelligence": {
+        "des": 1,
+        "fixe": 5
+      },
+      "force-mentale": {
+        "des": 1,
+        "fixe": 5
+      },
+      "sociabilite": {
+        "des": 1,
+        "fixe": 5
+      }
+    },
+    "caracteristiquesDesCompetences": [
+      {
+        "id": "survie-en-exterieur",
+        "characteristic": "initiative"
+      },
+      {
+        "id": "escalade",
+        "characteristic": "agilite"
+      },
+      {
+        "id": "natation",
+        "characteristic": "agilite"
+      }
+    ],
+    "skills": [
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "natation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "odorat"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sixieme-sens"
+      }
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 78,
+      "note": "ADE3 68 l.14-31, l.38-94"
+    },
+    "grantGroups": [
+      "bete",
+      "animal-doue"
+    ]
+  },
+  {
+    "id": "chats",
+    "type": "species",
+    "label": "Chats",
+    "refChar": "chat-sauvage",
+    "horsDeLaCreation": true,
+    "movement": 5,
+    "fate": {
+      "fate": 2,
+      "resilience": 1,
+      "extra": 0
+    },
+    "baseChar": {
+      "capacite-de-combat": {
+        "des": 2,
+        "fixe": 25
+      },
+      "capacite-de-tir": null,
+      "force": {
+        "des": 1,
+        "fixe": 10
+      },
+      "endurance": {
+        "des": 1,
+        "fixe": 10
+      },
+      "initiative": {
+        "des": 2,
+        "fixe": 30
+      },
+      "agilite": {
+        "des": 2,
+        "fixe": 35
+      },
+      "dexterite": null,
+      "intelligence": {
+        "des": 1,
+        "fixe": 5
+      },
+      "force-mentale": {
+        "des": 1,
+        "fixe": 10
+      },
+      "sociabilite": {
+        "des": 1,
+        "fixe": 10
+      }
+    },
+    "caracteristiquesDesCompetences": [
+      {
+        "id": "survie-en-exterieur",
+        "characteristic": "initiative"
+      },
+      {
+        "id": "escalade",
+        "characteristic": "agilite"
+      },
+      {
+        "id": "natation",
+        "characteristic": "agilite"
+      }
+    ],
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "discretion",
+        "choix": [
+          "rurale",
+          "urbaine"
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "grimpeur"
+      },
+      {
+        "id": "seconde-vue"
+      }
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 78,
+      "note": "ADE3 68 l.14-31, l.38-94"
+    },
+    "grantGroups": [
+      "bete",
+      "animal-doue"
+    ]
+  },
+  {
+    "id": "corbeaux",
+    "type": "species",
+    "label": "Corbeaux",
+    "refChar": "corbeau",
+    "horsDeLaCreation": true,
+    "movement": 2,
+    "fate": {
+      "fate": 1,
+      "resilience": 2,
+      "extra": 0
+    },
+    "baseChar": {
+      "capacite-de-combat": {
+        "des": 2,
+        "fixe": 20
+      },
+      "capacite-de-tir": null,
+      "force": {
+        "des": 1,
+        "fixe": 5
+      },
+      "endurance": {
+        "des": 1,
+        "fixe": 5
+      },
+      "initiative": {
+        "des": 2,
+        "fixe": 25
+      },
+      "agilite": {
+        "des": 2,
+        "fixe": 20
+      },
+      "dexterite": null,
+      "intelligence": {
+        "des": 1,
+        "fixe": 10
+      },
+      "force-mentale": {
+        "des": 1,
+        "fixe": 15
+      },
+      "sociabilite": {
+        "des": 1,
+        "fixe": 5
+      }
+    },
+    "caracteristiquesDesCompetences": [
+      {
+        "id": "survie-en-exterieur",
+        "characteristic": "initiative"
+      },
+      {
+        "id": "escalade",
+        "characteristic": "agilite"
+      },
+      {
+        "id": "natation",
+        "characteristic": "agilite"
+      }
+    ],
+    "skills": [
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "langue",
+        "choix": [
+          "basse-cour",
+          "nature-sauvage"
+        ]
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "survie-en-exterieur"
+      }
+    ],
+    "talents": [
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "sixieme-sens"
+      },
+      {
+        "id": "doue-en-calcul"
+      }
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 78,
+      "note": "ADE3 68 l.14-31, l.38-94"
+    },
+    "grantGroups": [
+      "bete",
+      "animal-doue"
+    ]
+  },
+  {
+    "id": "renards",
+    "type": "species",
+    "label": "Renards",
+    "refChar": "renard",
+    "horsDeLaCreation": true,
+    "movement": 5,
+    "fate": {
+      "fate": 2,
+      "resilience": 1,
+      "extra": 0
+    },
+    "baseChar": {
+      "capacite-de-combat": {
+        "des": 2,
+        "fixe": 25
+      },
+      "capacite-de-tir": null,
+      "force": {
+        "des": 1,
+        "fixe": 10
+      },
+      "endurance": {
+        "des": 1,
+        "fixe": 10
+      },
+      "initiative": {
+        "des": 2,
+        "fixe": 30
+      },
+      "agilite": {
+        "des": 2,
+        "fixe": 30
+      },
+      "dexterite": null,
+      "intelligence": {
+        "des": 1,
+        "fixe": 10
+      },
+      "force-mentale": {
+        "des": 1,
+        "fixe": 10
+      },
+      "sociabilite": {
+        "des": 1,
+        "fixe": 10
+      }
+    },
+    "caracteristiquesDesCompetences": [
+      {
+        "id": "survie-en-exterieur",
+        "characteristic": "initiative"
+      },
+      {
+        "id": "escalade",
+        "characteristic": "agilite"
+      },
+      {
+        "id": "natation",
+        "characteristic": "agilite"
+      }
+    ],
+    "skills": [
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale"
+      },
+      {
+        "id": "natation"
+      },
+      {
+        "id": "pistage"
+      }
+    ],
+    "talents": [
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "sens-de-l-orientation"
+      }
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 78,
+      "note": "ADE3 68 l.14-31, l.38-94"
+    },
+    "grantGroups": [
+      "bete",
+      "animal-doue"
+    ]
+  },
+  {
+    "id": "hiboux",
+    "type": "species",
+    "label": "Hiboux",
+    "refChar": "heomreth-hibou-geant",
+    "horsDeLaCreation": true,
+    "movement": 2,
+    "fate": {
+      "fate": 2,
+      "resilience": 1,
+      "extra": 0
+    },
+    "baseChar": {
+      "capacite-de-combat": {
+        "des": 2,
+        "fixe": 25
+      },
+      "capacite-de-tir": null,
+      "force": {
+        "des": 1,
+        "fixe": 5
+      },
+      "endurance": {
+        "des": 1,
+        "fixe": 10
+      },
+      "initiative": {
+        "des": 2,
+        "fixe": 20
+      },
+      "agilite": {
+        "des": 2,
+        "fixe": 20
+      },
+      "dexterite": null,
+      "intelligence": {
+        "des": 1,
+        "fixe": 5
+      },
+      "force-mentale": {
+        "des": 1,
+        "fixe": 15
+      },
+      "sociabilite": {
+        "des": 1,
+        "fixe": 5
+      }
+    },
+    "caracteristiquesDesCompetences": [
+      {
+        "id": "survie-en-exterieur",
+        "characteristic": "initiative"
+      },
+      {
+        "id": "escalade",
+        "characteristic": "agilite"
+      },
+      {
+        "id": "natation",
+        "characteristic": "agilite"
+      }
+    ],
+    "skills": [
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale"
+      },
+      {
+        "id": "pistage"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      },
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "sixieme-sens"
+      }
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 78,
+      "note": "ADE3 68 l.14-31, l.38-94"
+    },
+    "grantGroups": [
+      "bete",
+      "animal-doue"
+    ]
+  },
+  {
+    "id": "hermines",
+    "type": "species",
+    "label": "Hermines",
+    "refChar": "hermine",
+    "horsDeLaCreation": true,
+    "movement": 6,
+    "fate": {
+      "fate": 2,
+      "resilience": 1,
+      "extra": 0
+    },
+    "baseChar": {
+      "capacite-de-combat": {
+        "des": 2,
+        "fixe": 30
+      },
+      "capacite-de-tir": null,
+      "force": {
+        "des": 1,
+        "fixe": 5
+      },
+      "endurance": {
+        "des": 1,
+        "fixe": 5
+      },
+      "initiative": {
+        "des": 2,
+        "fixe": 35
+      },
+      "agilite": {
+        "des": 2,
+        "fixe": 30
+      },
+      "dexterite": null,
+      "intelligence": {
+        "des": 1,
+        "fixe": 5
+      },
+      "force-mentale": {
+        "des": 1,
+        "fixe": 5
+      },
+      "sociabilite": {
+        "des": 1,
+        "fixe": 5
+      }
+    },
+    "caracteristiquesDesCompetences": [
+      {
+        "id": "survie-en-exterieur",
+        "characteristic": "initiative"
+      },
+      {
+        "id": "escalade",
+        "characteristic": "agilite"
+      },
+      {
+        "id": "natation",
+        "characteristic": "agilite"
+      }
+    ],
+    "skills": [
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale"
+      },
+      {
+        "id": "natation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "nomade"
+      },
+      {
+        "id": "seconde-vue"
+      }
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 78,
+      "note": "ADE3 68 l.14-31, l.38-94"
+    },
+    "grantGroups": [
+      "bete",
+      "animal-doue"
+    ]
   }
 ]

@@ -33,7 +33,7 @@ const PROCEDURES: readonly (readonly [string, Catalogue])[] = [
 ];
 
 /** Les espèces du catalogue que la procédure de `cat` sait jouer, chacune à sa race. */
-const especesJouees = (cat: Catalogue) => collectionDuCatalogue('species', cat).flatMap(({ id }) => {
+const especesJouees = (cat: Catalogue) => collectionDuCatalogue('species', cat).filter((e) => !e.horsDeLaCreation).flatMap(({ id }) => {
   const espece = draftSpecies(withSpecies(newDraft(1, cat), id), cat);
   return espece ? [{ id, race: espece.refChar }] : [];
 });
@@ -64,7 +64,7 @@ describe('détails physiques au document de la race', () => {
 
   it('le Codex d’une espèce affiche l’Âge, la Taille et les couleurs du document de sa race', () => {
     const [, cat] = PROCEDURES[0];
-    for (const espece of collectionDuCatalogue('species', cat)) {
+    for (const espece of collectionDuCatalogue('species', cat).filter((e) => !e.horsDeLaCreation)) {
       const k = races.indexOf(espece.refChar);
       const textes = raceDetailSection(espece, cat).rows.flatMap((r) => (r.t === 'text' ? [r.text] : []));
       expect(textes, espece.id).toEqual(expect.arrayContaining([

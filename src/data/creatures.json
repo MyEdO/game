@@ -92898,6 +92898,9 @@
     "trappings": [],
     "spells": [],
     "specialisationDeDressage": "blaireau",
+    "especeDeNaissance": {
+      "id": "blaireaux"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 76,
@@ -93011,6 +93014,9 @@
     "trappings": [],
     "spells": [],
     "specialisationDeDressage": "chat",
+    "especeDeNaissance": {
+      "id": "chats"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 77,
@@ -93119,6 +93125,9 @@
     "trappings": [],
     "spells": [],
     "specialisationDeDressage": "corbeau",
+    "especeDeNaissance": {
+      "id": "corbeaux"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 77,
@@ -93236,6 +93245,9 @@
     "trappings": [],
     "spells": [],
     "specialisationDeDressage": "renard",
+    "especeDeNaissance": {
+      "id": "renards"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 77,
@@ -93347,6 +93359,9 @@
     "trappings": [],
     "spells": [],
     "specialisationDeDressage": "hibou",
+    "especeDeNaissance": {
+      "id": "hiboux"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 77,
@@ -93461,6 +93476,9 @@
     "trappings": [],
     "spells": [],
     "specialisationDeDressage": "hermine",
+    "especeDeNaissance": {
+      "id": "hermines"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 78,

@@ -1,7 +1,7 @@
 /**
  * Garde des espaces de clés « race » (issue #163). L'id d'une race est celui de son document (`races.json`, type
  * `race` de `TYPES`) :
- *  - `species.refChar` le porte côté données de personnage, jugé par `idDe('race')` ;
+ *  - `species.refChar` le porte côté données de personnage, jugé par `idDe('race')`, ou `idDe('planDeBestiaire')` hors de la création ;
  *  - `raceAppearance.json` (races de rendu, jouables ou non) est keyé par le SLUG de son libellé, et chaque race du
  *    catalogue y a sa race de rendu de même id.
  */

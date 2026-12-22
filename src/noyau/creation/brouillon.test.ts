@@ -55,7 +55,7 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { catalogueDuBanc } from '../banc.testkit';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { pettySpellQuota, probeHero, draftFromHero, withStar, type CreatorDraft } from './brouillon';
-import { speciesSkillDefaults, designer, createHero, resolveSpeciesTalents } from '../../engine/character';
+import { baseDEspece, speciesSkillDefaults, designer, createHero, resolveSpeciesTalents } from '../../engine/character';
 import { adresseDeCreation, type AdresseDeCreation } from '../../engine/adresseDeCreation';
 import { dotationsDuHeros, emplacementsDeDotation } from '../../engine/trappingChoices';
 import { catalogueAvecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../../data/schemas/catalogue/dotationsDeTest.testkit';
@@ -310,11 +310,11 @@ describe('agentivité (#393, amendement « ossature enforcée ») — aucun rés
   it('caractéristiques : base d\'espèce seule avant le geste, jets révélés après — geste idempotent', () => {
     const d = draft();
     const sp = draftSpecies(d, cat)!;
-    for (const k of CHAR_KEYS) expect(draftChars(d, cat)[k]).toBe(sp.baseChar[k] ?? 20); // aucun 2d10 pré-affiché
+    for (const k of CHAR_KEYS) expect(draftChars(d, cat)[k]).toBe(baseDEspece(sp, k) ?? 20); // aucun 2d10 pré-affiché
     const jets = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
     const rolled = avecLesJets(d, jets);
     expect(avecLaFaceDeCaracteristique(rolled, 9)).toBe(rolled); // les vingt faces tombées, la suivante ne s'écrit pas
-    CHAR_KEYS.forEach((k, i) => expect(draftChars(rolled, cat)[k]).toBe((sp.baseChar[k] ?? 20) + jets[i]!));
+    CHAR_KEYS.forEach((k, i) => expect(draftChars(rolled, cat)[k]).toBe((baseDEspece(sp, k) ?? 20) + jets[i]!));
   });
   it('validation étape 3 : le geste est EXIGÉ pour les voies aux dés, pas pour les 100 Points', () => {
     expect(validateStep(draft(), 'chars', cat)).toEqual({ motif: 'creationInachevee', reste: 'caracteristiques' });

@@ -38,7 +38,7 @@ import type { CreatureData } from '../../data/schemas/creatures.types';
 import type { SkillRef, TalentRef } from '../../data/schemas/catalogue/refFormatLivre';
 import type { SkillRefDesignee } from '../../data/schemas/defs-scenes/communs';
 import { vehicleCombatant } from '../../engine/vehicle';
-import type { Possession } from '../../engine/possession';
+import { estNeeEnPersonnage, type Possession } from '../../engine/possession';
 import { estNavire } from '../../engine/coque';
 import { inanimateCombatant } from '../../engine/inanimate';
 import { hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
@@ -66,6 +66,7 @@ import {
   objetDeSlot,
   recomputeLoadout,
   attacherLaMutation,
+  rapprocherDesMutations,
   customTrapping,
   type TrappingResolver,
 } from '../../engine/items';
@@ -796,15 +797,29 @@ export function spawnEnemy(
   return structuredClone(c); // #2097
 }
 
-/** Une bête possédée en combattant allié, à l'id de sa possession (`Possession.uid`) : son tirage figé, ses Traits
- *  appris, ses Blessures courantes bornées au maximum du profil, son état de corps (`corps`). Source unique de la
- *  rencontre et du repos. #4804 #6143 */
+/** `b`, bête née en Personnage : son Trait de Taille dit la Taille de son corps, ses armes et son armure suivent ses
+ *  `mutations`, et ses Blessures se calculent sur son profil, ses Talents et ses Traits (`blessuresPosees`), sans l'écart
+ *  imprimé au bestiaire. Mute `b`. ADE3 68 l.9, l.31, l.33-37 */
+function poserLePersonnage(b: Combatant, cat: Catalogue): void {
+  b.traits = b.traits?.map((t) => (sizeFromTraits([t]) ? { ...t, arg: b.size } : t));
+  const { mutations } = b;
+  if (mutations?.length) {
+    b.mutations = [];
+    rapprocherDesMutations(b, () => { b.mutations = mutations; }, [], cat);
+  }
+  b.wounds = blessuresPosees(b, undefined, undefined, cat);
+}
+
+/** Une bête possédée en combattant allié, à l'id de sa possession (`Possession.uid`) : son tirage figé et ses
+ *  Augmentations, ses Traits appris, ses Blessures courantes bornées au maximum du profil, son état de corps (`corps`),
+ *  et son Personnage si elle y est née (`poserLePersonnage`). Source unique de la rencontre et du repos. #4804 #6143 #7465 */
 export function projeterLaBete(p: Possession & { nature: 'bete' }, pos: { x: number; y: number; z?: number } | undefined, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const { charsRolled, learnedTraits, valeursDesTraitsAppris } = p;
-  const c = spawnEnemy('id' in p.ref ? { ref: p.ref.id } : { statblock: p.ref.custom }, p.uid, pos, { charsRolled, learnedTraits, valeursDesTraitsAppris }, cat);
+  const c = spawnEnemy('id' in p.ref ? { ref: p.ref.id } : { statblock: p.ref.custom }, p.uid, pos, { charsRolled, charAdvances: p.corps?.charAdvances, learnedTraits, valeursDesTraitsAppris }, cat);
   c.kind = 'heros';
   const { activeEffects, ...corps } = structuredClone(p.corps ?? {});
   const b: Combatant = { ...c, ...corps };
+  if (estNeeEnPersonnage(p)) poserLePersonnage(b, cat);
   if (activeEffects) reposerLesEffetsActifs(b, activeEffects, cat);
   if (p.blessures !== undefined) b.wounds = { ...b.wounds, current: Math.min(p.blessures, b.wounds.max) };
   return b;

@@ -132,13 +132,16 @@ export function possessionRideable(p: Possession, cat: Catalogue = catalogueDuPr
   return !mountIncidentEffects(p.mountInjury, cat)?.preventsMount;
 }
 
+/** La Taille de la bête `p` : celle de son corps de Personnage (`naitreEnPersonnage`), sinon celle de son profil. PUR. */
+const tailleDeLaBete = (p: Possession & { nature: 'bete' }, cat: Catalogue): SizeCategory => p.corps?.size ?? livingSize(p.ref, cat);
+
 /** Profil d'une bête-possession tel que le spawn le projette (`creatureToCombatant`, `statblockToCombatant`) : traits
- *  innés et appris, Taille du profil (`livingSize`, `tailleDuProfil`), id de la fiche du bestiaire. PUR. */
+ *  innés et appris, Taille (`tailleDeLaBete`), id de la fiche du bestiaire. PUR. */
 export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Catalogue = catalogueDuProcessus()): { traits: TraitsDesignes; size: SizeCategory; creatureId?: string } {
   const profil = 'id' in p.ref ? entreeDe('creatures', p.ref.id, catalogue) : p.ref.custom;
   return {
     traits: [...(profil?.traits ?? []), ...(p.learnedTraits ?? []).map((id) => ({ id }))],
-    size: tailleDuProfil(profil ?? {}, catalogue),
+    size: tailleDeLaBete(p, catalogue),
     creatureId: 'id' in p.ref ? p.ref.id : undefined,
   };
 }
@@ -152,16 +155,29 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Ca
  *  CRB 038 l.31+92 ; CRB 039 l.175 ; CRB 042 l.55 ; #6143 ; #6145 ; #6146 ; #6159 ; #6306 */
 const CHAMPS_DU_CORPS_DE_LA_BETE = ['conditions', 'criticalWounds', 'critEntriesSuffered', 'critiquesEnCours', 'traumas', 'handGates', 'diseases', 'maladiesSurvecues', 'protectionsDeMaladie', 'finsDeSymptome', 'residualDiseaseTestMod', 'slainNotified', 'mortNotifiee', 'hunger', 'activeEffects', 'fortune', 'fate', 'soinRencontreUtilise',
   'plaieOuverte', 'infectionsDePlaie', 'recuperationsEnAttente', 'roundsAvantMortParCritiques', 'hemorragieFatale'] as const satisfies readonly (keyof Combatant)[];
-type CorpsDeLaBete = Partial<Pick<Combatant, (typeof CHAMPS_DU_CORPS_DE_LA_BETE)[number]>>;
+
+/** Les champs que garde de plus une bête née en Personnage (`naitreEnPersonnage`) : espèce, Taille, Augmentations,
+ *  Compétences, Talents, carrière, PX, Résilience, Corruption, Mutations et sorts. Une bête sans espèce de Personnage
+ *  (`estNeeEnPersonnage`) n'en écrit aucun : son profil reste celui du bestiaire. ADE3 68 ; ADE3 72 ; #7465 */
+const CHAMPS_DU_PERSONNAGE_DE_LA_BETE = ['species', 'size', 'progression', 'followsCharacterRules', 'charAdvances', 'skills', 'talents', 'career', 'careerLevel', 'careerHistory', 'careerSlotChoices',
+  'casesDeCarriere', 'xp', 'resilience', 'resolve', 'corruption', 'mutations', 'spells'] as const satisfies readonly (keyof Combatant)[];
+
+type CorpsDeLaBete = Partial<Pick<Combatant, (typeof CHAMPS_DU_CORPS_DE_LA_BETE)[number] | (typeof CHAMPS_DU_PERSONNAGE_DE_LA_BETE)[number]>>;
+
+/** La bête `p` est-elle née en Personnage (`naitreEnPersonnage`) ? ADE3 68 l.5 */
+export const estNeeEnPersonnage = (p: Possession & { nature: 'bete' }): boolean => p.corps?.species !== undefined;
 
 const porteUneValeur = (v: unknown): boolean => v !== undefined && v !== 0 && v !== false && !(Array.isArray(v) && v.length === 0);
 
 /** La bête `p` sous l'état de corps de `c`, sa projection (`projeterLaBete`) : morte, détruite ; sinon ses Blessures
  *  courantes, absentes au maximum du profil, et son corps (`CHAMPS_DU_CORPS_DE_LA_BETE`), réduit aux champs qui portent
- *  une valeur. Seul écrivain de la bête depuis sa projection. Rend `p` inchangée quand rien ne bouge. #4804 #6143 */
+ *  une valeur ; née en Personnage, ses champs de Personnage aussi (`CHAMPS_DU_PERSONNAGE_DE_LA_BETE`), tels quels. Seul écrivain de la bête depuis sa projection. Rend `p` inchangée quand rien ne bouge. #4804 #6143 */
 export function ecrireLeCorpsDeLaBete(p: Possession & { nature: 'bete' }, c: Pick<Combatant, 'wounds' | 'dead'> & CorpsDeLaBete): Possession & { nature: 'bete' } {
   if (c.dead) return p.destroyed ? p : { ...p, destroyed: true };
-  const corps = tableTotale(CHAMPS_DU_CORPS_DE_LA_BETE.filter((k) => k === 'roundsAvantMortParCritiques' ? c[k] != null : porteUneValeur(c[k])), (k) => structuredClone(c[k])) as CorpsDeLaBete;
+  const corps = tableTotale([
+    ...CHAMPS_DU_CORPS_DE_LA_BETE.filter((k) => k === 'roundsAvantMortParCritiques' ? c[k] != null : porteUneValeur(c[k])),
+    ...(estNeeEnPersonnage(p) ? CHAMPS_DU_PERSONNAGE_DE_LA_BETE.filter((k) => c[k] !== undefined) : []),
+  ], (k) => structuredClone(c[k])) as CorpsDeLaBete;
   const blessures = c.wounds.current < c.wounds.max ? c.wounds.current : undefined;
   const { blessures: _b, corps: _c, ...reste } = p;
   const suivante: Possession & { nature: 'bete' } = {
@@ -218,6 +234,7 @@ export function ownEnc(p: Possession, cat: Catalogue): number {
     case 'navire':
       return entreeDe('vehicles', p.vehicleId, cat)?.enc ?? 0;
     case 'bete':
+      return sizeShipboardEnc(cat)[tailleDeLaBete(p, cat)];
     case 'serviteur':
       return sizeShipboardEnc(cat)[livingSize(p.ref, cat)];
     case 'engin': {

@@ -90,7 +90,7 @@ const cat = catDeBase;
 const carrieresAleatoires = collectionDuCatalogue('carrieresAleatoires', cat);
 const especesAleatoires = collectionDuCatalogue('especesAleatoires', cat);
 const names = collectionDuCatalogue('races', cat);
-const species = collectionDuCatalogue('species', cat);
+const species = collectionDuCatalogue('species', cat).filter((s) => !s.horsDeLaCreation);
 const talentsAleatoires = collectionDuCatalogue('talentsAleatoires', cat);
 const findQualityById = (id: string) => entreeDe('qualities', id, cat);
 const findSpellById = (id: string) => entreeDe('spells', id, cat);
@@ -340,7 +340,7 @@ describe('les carrières offertes au choix : celles de la table de l’espèce e
       const table = new Set([false, true].flatMap((swap) => tirees(brouillon(sp.id, swap))));
       const attendues = collectionDuCatalogue('careers', catDeBase)
         .filter((c) => ouvertParSaRegle(c, catDeBase) && offertASonEdition(c, coeurDeLaPartie(catDeBase), catDeBase)
-          && (c.races?.includes(sp.refChar) || table.has(c.id))).map((c) => c.id).sort();
+          && (c.races?.some((race) => race === sp.refChar) || table.has(c.id))).map((c) => c.id).sort();
       for (const swap of [false, true]) {
         expect(offertes(brouillon(sp.id, swap)), `${sp.id} swap=${swap}`).toEqual(attendues);
         expect(offertes(brouillon(sp.id, swap)), `${sp.id} swap=${swap}`).toEqual(expect.arrayContaining(tirees(brouillon(sp.id, swap))));
