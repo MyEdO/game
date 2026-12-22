@@ -77,6 +77,8 @@ import {
   libelleDuStatut,
   faitsDeLEtape,
   tonDuFait,
+  faitsDe,
+  gainsSommes,
   fenetreDAttaque,
   fenetreDIncantation,
   fenetreDeDefense,
@@ -1617,6 +1619,16 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
       t(f.issue === 'identifiee' && f.magie ? 'ecran.objet.identifiee.magie' : `ecran.objet.${f.issue}`),
       f.issue === 'evaluee' && f.estimation ? texteDeLEstimation(f.estimation) : f.issue === 'meprise' && f.soupcons ? texteDesSoupcons(f.soupcons) : null, ton);
   }
+}
+
+/** Ce que les lignes `journal` donnent au groupe (`gainsSommes`) : chaque héros qui reçoit, ses biens et son argent en
+ *  puces. MyEdO/game#7459 */
+export function gainsDuGroupe(etat: Jeu, journal: readonly LigneDuJournal[]): Entite[] {
+  const gains = gainsSommes(faitsDe(journal.map((l) => (l.de === 'journal' ? l.entree : l.evenement.entree))));
+  return etat.party.flatMap((h): Entite[] => {
+    const puces = gains.filter((f) => f.cible === h.id).map((f, i) => puceDuFait(etat, 'gains', f, i, tonDuFait(f)));
+    return puces.length ? [{ type: 'entite', id: `gains/${h.id}`, nom: garanti(nomEnVue(etat, h.id), h.id, 'héros qui reçoit'), ton: 'neutre', elements: puces }] : [];
+  });
 }
 
 /** Ce que l'étape courante de la cascade révèle (fin de round, entrée de scène, mutation, Coup Critique…) : chacun de

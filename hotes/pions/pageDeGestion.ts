@@ -91,8 +91,33 @@ function annoncesDe(z: ZonesDuPanneau, service: string) {
   return svc && annoncesDuService(svc, z['fenetre.titre']?.[0]?.texte ?? '');
 }
 
-/** Les engagements neufs du carnet, `entrees` (`carnet.affaires`), chacun à son sceau : son nom et le geste qui l'y lit. */
-const noteDuCarnet = (entrees: readonly Entite[], d: DessinsDeLHote) => entrees.map((e) => `<div class="avis pris" role="status">${sceau(d.icone('interface/fait'))}<div>${etiquette({ texte: 'Inscrit au carnet', teinte: 'or' })}${nom({ texte: esc(e.nom), taille: 'petit' })}</div>${plaque('Lire', `data-a="carnet" data-id="${esc(e.id)}"`, { taille: 'petite' })}</div>`).join('');
+/** Une nouvelle de l'écran du lieu, à son sceau : ce qui arrive (`arrive`), ce que c'est (`corps`), et le geste qui la suit. */
+export const noteDuLieu = (d: DessinsDeLHote, arrive: string, corps: string, geste = ''): string =>
+  `<div class="avis pris" role="status">${sceau(d.icone('interface/fait'))}<div>${etiquette({ texte: arrive, teinte: 'or' })}${corps}</div>${geste}</div>`;
+
+/** Une nouvelle du carnet, à sa clé : ce qui arrive, son nom et l'entrée `page` où elle se lit. */
+interface NouvelleDuCarnet { cle: string; arrive: string; nom: string; page: string }
+
+const porteLaPuce = (e: Entite, id: string): boolean => e.elements.some((x) => x.type === 'puce' && x.id === id);
+
+/** Ce que dit le carnet `entrees` (`carnet.affaires`) : chaque entrée inscrite, puis son Ambition accomplie ou chacune de
+ *  ses étapes franchies. MyEdO/game#7459 */
+const nouvellesDuCarnet = (entrees: readonly Entite[]): NouvelleDuCarnet[] => entrees.flatMap((e) => {
+  const dire = (cle: string, arrive: string, nom: string): NouvelleDuCarnet => ({ cle, arrive, nom, page: e.id });
+  return [
+    dire(e.id, 'Inscrit au carnet', e.nom),
+    ...(porteLaPuce(e, 'accomplie') ? [dire(`${e.id}/accomplie`, 'Ambition accomplie', e.nom)]
+      : e.elements.flatMap((x) => (x.type === 'entite' && porteLaPuce(x, 'franchie') ? [dire(`${e.id}/${x.id}`, 'Étape franchie', x.nom)] : []))),
+  ];
+});
+
+const noteDuCarnet = (nouvelles: readonly NouvelleDuCarnet[], d: DessinsDeLHote) =>
+  nouvelles.map((n) => noteDuLieu(d, n.arrive, nom({ texte: esc(n.nom), taille: 'petit' }), plaque('Lire', `data-a="carnet" data-id="${esc(n.page)}"`, { taille: 'petite' }))).join('');
+
+/** La vue `v` se dessine-t-elle à l'écran du lieu, sous la disposition `disposition` ? */
+const alEcranDuLieu = (v: Extract<Vue, { type: 'panneau' }>, disposition: string): boolean =>
+  v.disposition === 'ecranDuLieu' || v.disposition === 'carteDuMonde'
+  || (!disposition && !v.etape && !!v.monde?.lieux.some((l) => l.ici) && !v.zones['dialogue.orateur'].length);
 
 /** Une seule installation des gestes et des survols pour toutes les vues de la page. */
 export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, poserLaVue = installerLaPage()) {
@@ -147,9 +172,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   let volet: VoletDuLieu = 'surPlace';
   // Le lieu et le volet au dernier dessin, dont le panneau garde son défilement. MyEdO/game#7392
   let panneauDuLieu = '';
-  // Les entrées du carnet de la dernière vue, et celles que la vue montrée y ajoute, dites au lieu.
-  let inscrites: ReadonlySet<string> | undefined;
-  let neuves: Entite[] = [];
+  // Les nouvelles du carnet déjà dites, à leur clé, et celles que dit l'écran du lieu montré.
+  let dites: ReadonlySet<string> | undefined;
+  let neuves: NouvelleDuCarnet[] = [];
   // Le Compendium montré, ce que la page en tient (l'Index ouvert, l'onglet de renvois, la facette dépliée) et l'id de l'entrée lue.
   let codex: { vue: Vue; tenue: TenueDuCompendium; lue: string } | undefined;
   const taille = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => ajusterLaScene(720));
@@ -257,11 +282,11 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     // Le combat ouvert tient l'écran et la main : la vue ne dessine rien sous lui.
     if (combatOuvert()) return vue.replaceChildren();
     taille?.disconnect();
-    const auCarnet = v.type === 'lieu' || v.type === 'panneau' ? v.zones['carnet.affaires'] : undefined;
-    if (!auCarnet) inscrites = undefined;
-    else if (v !== montree) {
-      neuves = inscrites ? auCarnet.filter((e) => !inscrites!.has(e.id)) : [];
-      inscrites = new Set(auCarnet.map((e) => e.id));
+    if (v.type === 'accueil' || v.type === 'gestion' || v.type === 'sauvegardes') dites = undefined;
+    else if (v !== montree && v.type === 'panneau' && alEcranDuLieu(v, postes ? 'postesDeBord' : v.disposition ?? '')) {
+      const auCarnet = nouvellesDuCarnet(v.zones['carnet.affaires']);
+      neuves = dites ? auCarnet.filter((n) => !dites!.has(n.cle)) : [];
+      dites = new Set(auCarnet.map((n) => n.cle));
       if (neuves.length) tableau = undefined;
     }
     montree = v;
@@ -375,7 +400,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
         }
         const ici = v.monde?.lieux.find((l) => l.ici);
         const auMonde = v.disposition === 'carteDuMonde';
-        if (v.disposition === 'ecranDuLieu' || auMonde || (!disposition && !v.etape && ici && !v.zones['dialogue.orateur'].length)) {
+        if (alEcranDuLieu(v, disposition)) {
           const avant = panneauDuLieu;
           panneauDuLieu = JSON.stringify([ici?.id, auMonde, v.zones['fenetre.titre'][0]?.texte, volet]);
           const defile = () => vue.querySelector<HTMLElement>('.sur-place > .fond');
