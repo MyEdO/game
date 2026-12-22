@@ -99,24 +99,25 @@ function sortsDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue
 }
 
 /** L'engagement de la recrue `r` sous la graine `graine` : la fiche d'une recrue de la donnée ; pour une recrue de la
- *  création, un brouillon de création de cette graine à sa carrière et à l'espèce qu'elle fixe, levé dans la partie
+ *  création, un brouillon de création de cette graine, d'un PNJ important ou non selon elle (`CreatorDraft.pnj`,
+ *  LDB 17 l.9), à sa carrière et à l'espèce qu'elle fixe, levé dans la partie
  *  (`MachinerieDuNoyau.leverLeBrouillon`) jusqu'à l'étape des Compétences, son espèce sinon tirée par la porte parmi
  *  celles qui offrent sa carrière, puis son Talent de carrière celui que vise son plan (`talentDuPlan`), ses sorts de
  *  Magie mineure ceux qu'il vise sous son quota (`sortsDuPlan`), levé jusqu'à sa présentation, sous le plan et le budget
- *  de la recrue, un PNJ important ou non selon elle (LDB 17 l.9) ; aucun si aucune espèce n'offre plus sa carrière, que
+ *  de la recrue ; aucun si aucune espèce n'offre plus sa carrière, que
  *  l'ouverture a admise (`refusDuProfil`) sous des règles maison changées depuis (`Partie.recomposer`). CRB 006 l.5-17 ;
  *  MyEdO/game#5958 ; #6118 */
 function engagementDeLaRecrue(lire: Get, r: RecrueDuProfil<Livre>, graine: number): HerosEngage | undefined {
   if ('fiche' in r) return { fiche: r.fiche };
   const cat = lire().catalogue;
-  const vierge = newDraft(graine, cat);
+  const vierge: CreatorDraft = { ...newDraft(graine, cat), pnj: r.important ? { important: true } : {} };
   const carriere = carriereDeLaRecrue(r, cat);
   const doue = lire().leverLeBrouillon(r.espece ? withCareer(withSpecies(vierge, r.espece), carriere) : recrueDeLaCarriere(vierge, carriere), 'skills');
   if ('refus' in doue) return undefined;
   const vise = withCareerTalent(doue, talentDuPlan(doue, r, cat) ?? doue.careerTalent);
   const brouillon = lire().leverLeBrouillon(sortsDuPlan(vise, r, cat), 'presentation');
   if ('refus' in brouillon) return undefined;
-  return { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}), pnj: r.important ? { important: true } : {} };
+  return { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}) };
 }
 
 /** Engage au siège du monde, la décision de groupe qu'est un engagement par budget, la recrue `r` du profil `p` à la

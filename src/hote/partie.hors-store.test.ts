@@ -28,7 +28,10 @@ import { jouerLeJeu, panneauDesEvenements, type PartieDeLHote } from './jouerLeJ
 import { zonesDeLaCreation } from './creation';
 import { idDEntropie } from './entropie';
 import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
-import type { Jeu } from './elements';
+import type { Jeu, PanneauDeLHote } from './elements';
+import { zonesDeLEcran } from './ecran';
+import { PROJECTION_SANS_BORNE, projeter } from './projection';
+import { brouillonComplet } from '../noyau/creation/engagement.testkit';
 import { brouillonDeLaPartie, gestesOfferts } from '../noyau/creation/vueDeLaCreation';
 import { battleRng } from '../noyau/battleRng';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../noyau/coop';
@@ -324,6 +327,36 @@ describe('la création en cours à l’écran de l’hôte (#6048)', () => {
       expect(z['creation.titre'].map((l) => l.texte), 'à sa première page').toEqual([expect.stringMatching(/^Race · 1\//)]);
     } finally {
       r.partie.fermer();
+    }
+  });
+
+  it('hors du groupe (#7426) : l’écran n’a plus la zone du groupe, nomme le PNJ, « Garder » au dernier pas ; un brouillon refusé garde sa page, un admis la ferme sans toucher le groupe', () => {
+    const o = tenue(ouvrirAuGroupe(nouvellesEntrees({ graine: 7 }), JEU_DE_TEST, () => {}));
+    const zones = (panneau: PanneauDeLHote) => zonesDeLEcran(o.partie.etat(), projeter(o.partie.etat(), 0, 0, PROJECTION_SANS_BORNE), null, panneau, null, []);
+    const surLe = (brouillon: CreatorDraft) => {
+      jouerLeJeu(o, { type: 'ouvrirLaCreation', args: [{ horsGroupe: true }, brouillon] }, null);
+      expect(o.partie.etat().creation?.brouillon, 'rouverte sur le brouillon').toEqual(brouillon);
+      return { creation: { page: 'presentation' as const } };
+    };
+    const engager: Jeu = { creation: { geste: 'engager', args: [] } };
+    try {
+      expect(zones(null)['groupe.heros'], 'témoin : le groupe vide a sa zone').toEqual([]);
+      const { party, compagnies, possessions } = o.partie.etat();
+      const refuse = surLe({ ...brouillonComplet(''), pnj: {} });
+      const z = zones(refuse);
+      expect(['groupe.heros' in z, z['groupe.gestes'][0].libelle, z['groupe.gestes'][0].page?.nom, z['creation.gestes'].map((b) => b.libelle)])
+        .toEqual([false, 'Nouveau PNJ', 'Nouveau PNJ', ['Précédent', 'Garder']]);
+      expect('groupe.heros' in zones(null), 'la création non montrée, l’écran du groupe').toBe(true);
+      expect(() => jouerLeJeu(o, engager, refuse), 'refusé, la raison dite').toThrow(ErreurDeGeste);
+      expect(zones(refuse)['creation.titre'], 'la page reste ouverte').toEqual(z['creation.titre']);
+      jouerLeJeu(o, { creation: null }, refuse);
+      const admis = surLe(brouillonComplet());
+      expect(zones(admis)['groupe.gestes'][0].libelle, 'un héros hors du groupe garde son nom').toBe('Nouveau héros');
+      expect(jouerLeJeu(o, engager, admis).panneau).toBeNull();
+      const apres = o.partie.etat();
+      expect([apres.creation, apres.party, apres.compagnies, apres.possessions]).toEqual([null, party, compagnies, possessions]);
+    } finally {
+      o.partie.fermer();
     }
   });
 

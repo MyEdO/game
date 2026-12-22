@@ -412,6 +412,20 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(de<Puce>(d, 'presentation', 'carac/force')).toMatchObject({ libelle: charAbr('force'), detail: CHAR_LABELS.force });
   });
 
+  it('un PNJ (LDB 17 l.9) : ses tirages et la relance se nomment sans gain, sa race sans réserves, aucun total de PX, son importance en bascule', () => {
+    const neuf: CreatorDraft = { ...newDraft(1), pnj: {} };
+    expect(de<Bouton>(neuf, 'species', 'tirage')).toMatchObject({ libelle: `Race au ${deDEspece(neuf)}`, page: { elements: [] } });
+    const d: CreatorDraft = { ...avecLesFaces(soldat()), pnj: {} };
+    expect(de<Bouton>(d, 'chars', 'tirage').libelle).toBe('Relancer les dix 2d10');
+    const faits = (x: CreatorDraft) => de<Puce>(x, 'species', 'espece').page!.elements.filter((e) => e.id.startsWith('fait/')).map((e) => e.id);
+    expect(faits(d)).toEqual(['fait/mouvement']);
+    expect(faits({ ...d, pnj: { important: true } })).toEqual(['fait/mouvement', 'fait/supplementaires', 'fait/destin', 'fait/resilience']);
+    const heros = zonesDeLaCreation(creant(d), { page: 'presentation' })['groupe.gestes'][0].page!;
+    expect([...corps(d, 'presentation'), ...heros.elements].filter((e) => e.id === 'px')).toEqual([]);
+    expect(de<Bouton>(d, 'chars', 'important')).toMatchObject({ libelle: 'PNJ important', presse: false, refus: null });
+    expect(de<Bouton>({ ...d, pnj: { important: true } }, 'chars', 'important').presse).toBe(true);
+  });
+
   it('la procédure 5e : gains de Fortune, de dotations et de bonus de carrière, langue, paliers, pas et Destin (CRB 005-016)', () => {
     setRule('creation-5e', true);
     const neuf = newDraft(7);
