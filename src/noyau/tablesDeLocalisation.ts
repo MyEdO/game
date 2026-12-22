@@ -1,16 +1,27 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { locationLabel } from '../engine/combat';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
-import type { BodyShape } from '../engine/types';
+import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
+import type { BodyShape, HitLocation } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { TableStepDef } from './cascade';
 
+/** La table d'une jambe tirée. LDB 14 l.29 ; CRB 037 l.45 */
+export const TABLE_DE_LA_JAMBE = 'localisation-jambe';
+
+/** Un côté tiré parmi les deux d'une paire, à dé de deux faces. */
+const tableDUnePaire = (paire: readonly [HitLocation, HitLocation]): TableStepDef => {
+  const rows = paire.map((loc, i) => ({ min: i + 1, max: i + 1, id: loc, label: locationLabel(loc) }));
+  return { label: t('step.localisation'), die: deDeLaTableTiree({ die: { n: 1, sides: 2 } }), rows, lines: (die) => [garanti(findTableEntry(rows, die).label, 'paire', 'Localisation')] };
+};
+
 /** Les tables de Localisation par forme du corps (`localisation.json`), tirées au d100. LDB 13 l.137 ; LDB 76 l.25 ;
  *  LDB 20 l.176 */
-export const tablesDeLocalisation = memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
-  Object.entries(cat['localisation.json']?.personnage.shapes ?? {}).map(([forme, rangees]) => {
+export const tablesDeLocalisation = memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>([
+  [TABLE_DE_LA_JAMBE, tableDUnePaire(['jambeG', 'jambeD'])],
+  ...Object.entries(cat['localisation.json']?.personnage.shapes ?? {}).map(([forme, rangees]): [string, TableStepDef] => {
     const rows = rangees.map((r) => ({ min: r.min, max: r.max, id: r.loc, label: locationLabel(r.loc, forme as BodyShape) }));
     return [`localisation-${forme}`, {
       label: t('step.localisation'),
@@ -19,8 +30,16 @@ export const tablesDeLocalisation = memoParIdentite((cat: Catalogue) => new Map<
       lines: (die) => [garanti(findTableEntry(rows, die).label, forme, 'Localisation')],
     }];
   }),
-));
+]));
 
 /** La table de Localisation de la forme `forme`, celle de l'humanoïde à défaut, comme `hitLocationByShape`. LDB 76 l.25 */
 export const tableDeLocalisation = (forme: BodyShape, cat: Catalogue): string =>
   `localisation-${cat['localisation.json']?.personnage.shapes[forme] ? forme : 'humanoide'}`;
+
+/** La Localisation de la rangée tirée `id`. */
+export const localisationTiree = (id: string | undefined): HitLocation =>
+  garanti(LOCALISATIONS_DE_COUP.find((l) => l === id), id ?? 'aucune rangée', 'Localisation tirée');
+
+/** La Localisation que le dé `die` lit sur la table `tableId`. */
+export const lieuTire = (tableId: string, die: number | undefined, cat: Catalogue): HitLocation =>
+  localisationTiree(findTableEntry(garanti(tablesDeLocalisation(cat).get(tableId), tableId, 'table de Localisation').rows, garanti(die, tableId, 'dé de Localisation')).id);

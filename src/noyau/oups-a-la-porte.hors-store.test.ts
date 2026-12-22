@@ -194,6 +194,37 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
     ]);
   });
 
+  it.each([[1, 'jambeG'], [2, 'jambeD']] as const)('Oups ! 85 (LDB 14 l.29) : le côté de la cheville tordue se tire à son étape, %i → %s', (cote, lieu) => {
+    const hero = tirRateSur(33, pistolet());
+    poser(85);
+    expect(etapeCourante()?.table?.tableId).toBe('localisation-jambe');
+    expect(hero.traumas, 'rien n’est appliqué avant le dé').toEqual([]);
+    poser(cote);
+    expect(hero.traumas?.map((x) => x.location)).toEqual([lieu]);
+    expect(hero.criticalWounds).toBe(1);
+  });
+
+  it('Oups ! 95 (LDB 14 l.30) : plusieurs alliés à portée, le dé désigne le touché ; un seul, aucun dé', () => {
+    const allie = (id: string, x: number) => mk('heros', id, { pos: { x, y: 1 } });
+    const arme = pistolet();
+    const maladresseDe = (allies: Combatant[]) => {
+      const tireur = mk('heros', 'bretteur', { weapons: [arme] });
+      setBattle([tireur, ...allies], [tireur, ...allies]);
+      applyOups(banc.getState, banc.setState, tireur, arme, 'oups');
+      poser(95);
+    };
+    const blessesDe = (allies: Combatant[]) => allies.filter((c) => c.wounds.current < c.wounds.max).map((c) => c.id);
+    const deux = [allie('a', 1), allie('b', 2)];
+    maladresseDe(deux);
+    expect(etapeCourante()?.de?.spec).toEqual({ n: 1, sides: 2 });
+    expect(blessesDe(deux), 'rien n’est appliqué avant le dé').toEqual([]);
+    poser(2);
+    expect(blessesDe(deux)).toEqual(['b']);
+    const seul = [allie('a', 1)];
+    maladresseDe(seul);
+    expect(blessesDe(seul)).toEqual(['a']);
+  });
+
   it('un canon de siège (Groupe poudre-noire, AA 10 l.150) : jet pair → raté', () => {
     const canon = { ...armeDePosteDeTest('canon-petit'), uid: 'canon' };
     tirRateSur(66, canon);

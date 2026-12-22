@@ -3669,6 +3669,8 @@ export const fr = {
   'step.stageOrientation': 'Orientation avant le départ',
   'step.stageWeather': 'Météo de l’Étape',
   'step.localisation': 'Localisation',
+  'step.localisationDe': 'Localisation — {name}',
+  'step.allieTouche': 'Allié touché ({allies})',
   'step.seaBoardEvent': 'Événement de bord',
   'sv.boardEventLine': 'Événement de bord : {label}.',
   'step.conduiteForcee': "Conduite d'attelage (allure forcée)",

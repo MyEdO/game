@@ -2,7 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { applyOups } from './combatFlow';
 import { MAIN_RENDUE } from './combatEffects';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { CascadeStep } from './pendings';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import type { Combatant, Weapon } from '../engine/types';
@@ -138,11 +138,58 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
       const { get, set } = setup(chef);
       expect(applyOups(get, set, chef, piece, { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } })).toBe(MAIN_RENDUE);
       expect(etapeCourante()?.de?.seuil?.indice, `dé ${de} : le 1ᵉʳ dé est LA Sauvegarde Solide`).toBe(9);
-      expect(poserLesDes(de), `dé ${de} : la sauvegarde, puis la table — aucun second dé Solide`).toEqual(['casseDArme', 'casseDArme']);
+      expect(poserLesDes(de), `dé ${de} : la sauvegarde, puis la table — aucun second dé Solide ; 9, une Localisation par charge restante`).toEqual(['casseDArme', 'casseDArme', ...(brisee ? [] : Array(5).fill('toucheDeMaladresse'))]);
       expect(!chef.weapons.includes(piece), `dé ${de} : la pièce brisée quitte les mains`).toBe(brisee);
       const brisees = faitsDe(banc.getState().battle!.log.map((l) => l.entree)).filter((f) => f.genre === 'objet' && f.issue === 'brisee');
       expect(brisees, `dé ${de} : le journal dit une fois la pièce brisée, par son fait`).toHaveLength(brisee ? 1 : 0);
     }
+  });
+
+  const EXPLOSION_44 = { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } } as const;
+  /** Les touches de la Salve au journal, après sa rangée. */
+  const touchesDeSalve = () => {
+    const entrees = banc.getState().battle!.log.map((l) => l.entree);
+    const rangee = entrees.findIndex((e) => e.sorte === 'donnee' && e.cible.category === 'artilleryMisfire');
+    return entrees.slice(rangee + 1).flatMap((e) => (e.sorte === 'coup' && 'cible' in e.issue ? [{ cible: e.issue.cible, lieu: e.chiffres?.lieu, degats: e.chiffres?.degats }] : []));
+  };
+  const poserEnSuite = (...des: number[]): string[] => des.map((de) => {
+    const st = etapeCourante()!;
+    banc.getState().jetImposerLeResultat('cascadeTirage', de, st.id);
+    banc.getState().jetValider('cascade');
+    return st.id;
+  });
+
+  it('rangée 5-7 (AA 10 l.275) : chaque servant tire sa Localisation, au DR des unités du Test (44 → 4)', () => {
+    const chef = mkHero('chef', { mannedPoste: { crewIds: ['chef', 'aide'] } as never });
+    const aide = mkHero('aide');
+    const { get, set } = setup(chef, aide);
+    applyOups(get, set, chef, { ...salveGun, chambered: 5 }, EXPLOSION_44);
+    poserEnSuite(6);
+    expect(etapeCourante()?.table?.tableId).toBe('localisation-humanoide');
+    expect(aide.wounds.current, 'rien n’est appliqué avant la dernière Localisation').toBe(20);
+    poserEnSuite(5, 95);
+    expect(touchesDeSalve()).toEqual([
+      { cible: nomDe(chef), lieu: 'tete', degats: 16 },
+      { cible: nomDe(aide), lieu: 'jambeD', degats: 16 },
+    ]);
+  });
+
+  it('rangée 8-9 (AA 10 l.276) : une Localisation par servant et par charge restante', () => {
+    const chef = mkHero('chef', { mannedPoste: { crewIds: ['chef', 'aide'] } as never });
+    const aide = mkHero('aide');
+    const { get, set } = setup(chef, aide);
+    applyOups(get, set, chef, { ...salveGun, chambered: 2 }, EXPLOSION_44);
+    poserEnSuite(8, 5, 95, 95, 5);
+    expect(touchesDeSalve().map((x) => [x.cible, x.lieu])).toEqual([[nomDe(chef), 'tete'], [nomDe(aide), 'jambeD'], [nomDe(chef), 'jambeD'], [nomDe(aide), 'tete']]);
+  });
+
+  it('5e, Test à 99 (CRB 036 l.102) : le dé de la table de l’Incident n’est pas celui des unités, la Salve touche à DR 9', () => {
+    banc.setState({ catalogue: catalogueDuJeu5e() });
+    const chef = mkHero('chef');
+    const { get, set } = setup(chef);
+    applyOups(get, set, chef, { ...salveGun, chambered: 5 }, { tableau: 'incidentDeTir', jetDuTest: 99 });
+    poserEnSuite(10, 2);
+    expect(touchesDeSalve()).toEqual([{ cible: nomDe(chef), lieu: 'brasD', degats: 21 }]);
   });
 
   it('arme SANS Atout Salve : aucun jet/branchement sur la Table par Salve (misfire générique inchangé)', () => {
