@@ -33,7 +33,7 @@ signal geste(jeu: Dictionary)
 @export var repli := false
 ## Le dernier élément montré par le défilement qui contient la zone à chaque pose, comme en `ajout`.
 @export var pied := false
-## Sans initialiseur : l'export Web de Godot 4.7 perd la valeur posée d'un `PackedStringArray` initialisé par `[]`.
+## Sans initialiseur : l'export Web de Godot 4.8 perd la valeur posée d'un `PackedStringArray` initialisé par `[]`.
 @export var ids: PackedStringArray
 ## Dans les éléments retenus par ids, un seul à ce rang, en ordre de source. -1 les garde tous.
 ## Deux zones peuvent ainsi séparer les deux camps sans déduire le camp du joueur du rôle du jet.
