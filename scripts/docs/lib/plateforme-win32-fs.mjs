@@ -24,10 +24,12 @@ function decoderDisque(octets) {
   return octets.subarray(debut).toString('utf8')
 }
 
+const existe = (nature) => (nom) => lireOuAbsent(() => fs.statSync(nom)[nature](), false)
+
 const disqueHote = {
   readFile: (nom) => lireOuAbsent(() => decoderDisque(fs.readFileSync(nom)), undefined),
-  fileExists: (nom) => lireOuAbsent(() => fs.statSync(nom).isFile(), false),
-  directoryExists: (nom) => lireOuAbsent(() => fs.statSync(nom).isDirectory(), false),
+  fileExists: existe('isFile'),
+  directoryExists: existe('isDirectory'),
   // L'énumération de l'`include` du tsconfig descend dans `projets/` : l'hôte lit tous les projets (#5037).
   getAccessibleEntries: (nom) => lireOuAbsent(() => {
     const files = []
