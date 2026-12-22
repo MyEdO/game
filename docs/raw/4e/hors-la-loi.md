@@ -236,7 +236,7 @@ Une bande ou un fief se peuple aux deux tables ; pour un criminel notoire, la co
 
 > « **Skills:** Animal Care 38, Athletics 40, Charm 33, Cool 45, Consume Alcohol 55, Dodge 35, Endurance 55, Gamble 45, Gossip 33, Heal 40, Intimidate 50, Lore (Local) 40, Melee (Basic) 60, Outdoor Survival 45, Perception 35, Ranged (Bow) 48, Stealth (Rural) 35 » — DSLF 100 l.46
 
-> « **Talents:** Marksman, Rover, Savvy, Trapper, Very Resilient, Warrior Born » — DSLF 100 l.48
+Talents : Marksman, Rover, Savvy, Trapper, Very Resilient, Warrior Born (DSLF 100 l.48).
 
 > « **Trappings:** Bedroll, Bow with 10 Arrows, Clothing, Dagger, Hood, Leather Jerkin, Pouch containing 20 Pennies, Shield, Sling Bag containing 2 Candles and 5 Matches, Sword, Tent, Tinderbox » — DSLF 100 l.50
 
@@ -250,7 +250,7 @@ Une bande ou un fief se peuple aux deux tables ; pour un criminel notoire, la co
 
 > « **Skills:** Animal Care 38, Athletics 45, Charm 33, Cool 50, Consume Alcohol 65, Dodge 40, Endurance 65, Gamble 50, Gossip 38, Heal 45, Intimidate 60, Intuition 40, Leadership 35, Lore (Local) 45, Melee (Basic) 70, Outdoor Survival 50, Perception 45, Ranged (Bow) 57, Ride (Horse) 35, Stealth (Rural) 40 » — DSLF 100 l.62
 
-> « **Talents:** Marksman, Rover, Savvy, Trapper, Very Resilient, Warrior Born » — DSLF 100 l.64
+Talents : Marksman, Rover, Savvy, Trapper, Very Resilient, Warrior Born (DSLF 100 l.64).
 
 > « **Trappings:** Band of Outlaws, Bedroll, Bow with 10 Arrows, Clothing, Dagger, Helmet, Hood, Leather Jerkin, Pouch containing 40 Pennies, Riding Horse with Saddle and Tack, Sleeved Mail Shirt, Shield, Sling Bag containing 2 Candles and 5 Matches, Sword, Tent, Tinderbox » — DSLF 100 l.66
 
@@ -308,7 +308,7 @@ Se tromper de personne sur un avis général est illégal (DSLF 102 l.9) :
 
 > « Warrants issued by Imperial courts take legal precedence over warrants from Provincial courts. Military and Civil court warrants generally receive lower precedence, although the Imperial Military Court outranks Provincial courts on warrant authority. » — DSLF 102 l.15
 
-**Répurgateurs.** Ils peuvent se réclamer d'un rang impérial ; le chasseur qui a arrêté le premier peut négocier la remise contre un témoignage écrit, preuve suffisante pour une récompense « mort » (DSLF 102 l.17).
+**Répurgateurs.** Ils peuvent se réclamer d'un rang impérial ; le chasseur qui a arrêté le premier peut négocier la remise contre un témoignage écrit, preuve suffisante pour une récompense de mort (DSLF 102 l.17).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ehors-la-loimandats-avis-de-recherche-et-conflits-de-juridiction)
 
@@ -526,7 +526,7 @@ Défaut du texte : *Imfamous* pour *Infamous* (DSLF 104 l.89).
 
 > « **Traits:** Armour 3 (8), Ranged (Crossbow Pistol) +7 (10), Weapon (Dagger) +6, Weapon (Drakesmalice) +9 » — DSLF 105 l.59
 
-> « **Fate Points:** 2 » — DSLF 105 l.61
+Points de Destin : 2 (DSLF 105 l.61).
 
 > « **Skills:** Animal Care 55, Athletics 50, Bribery 46, Charm 46, Climb 58, Drive 40, Endurance 72, Evaluate 50, Gossip 43, Haggle 46, Intimidate 63, Intuition 81, Language (Bretonnian 50, Tilean 55), Lore (Reikland 55, Border Princes 55, Tilea, 50, Law 50), Melee (Basic) 83, Outdoor Survival 65, Perception 81, Ranged (Blackpowder 72, Crossbow 72, Entangling 72, Throwing 67), Ride (Horse) 45, Swim 58, Track 76 » — DSLF 105 l.63
 

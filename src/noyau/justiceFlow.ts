@@ -17,7 +17,7 @@ import type { ContexteDuMonde } from './opsDuMonde';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { avecLeDelit, avecLeMandat, horsLaLoiAu, sansLeDelit, type Casier } from '../engine/justice';
 import { entreeDeDonnee, type Designe, type EntreeDuJournal } from '../engine/journal';
-import { resolveFormula } from '../engine/formule';
+import { resolveFormula, valeurSansTirage } from '../engine/formule';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -172,14 +172,14 @@ export function remettreALaCompagnie(get: Get, set: SetFn, id: string, compagnie
 /** L'op `mandat` `o` contre le héros de la place `place` : sous un `poseur`, ou pour le délit dont il répond, un mandat de
  *  plus à son casier (`avecLeMandat`), au tableau d'annonces le plus proche (`etablissementLePlusProche`). DSLF 102 ;
  *  DSLF 104 l.67-90 ; MyEdO/game#7467 */
-function rechercher(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'mandat' }>, place: PlaceDuHeros, ctx: ContexteDuMonde): EntreeDuJournal[] {
+function rechercher(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'mandat' }>, place: PlaceDuHeros): EntreeDuJournal[] {
   const s = get();
   const { heros } = place;
   const ici = lieuDeLaPlace(s, place);
   const gravite = o.poseur ? undefined : heros.casier?.gravite;
   const tableau = ici && etablissementLePlusProche(s, ici, (sorte) => sorte.affiche === true);
   if (!tableau || (!o.poseur && !gravite)) return [];
-  const prime = (f: typeof o.vivant) => Math.max(1, Math.round(resolveFormula(f.brass, heros, ctx.rng)));
+  const prime = (f: typeof o.vivant) => valeurSansTirage(f.brass, heros, catalogueDu(s));
   const vivant = prime(o.vivant);
   ecrireLeCasier(get, set, heros, (c) => avecLeMandat(c, {
     lieu: tableau.lieu, vivant, ...(o.mort ? { mort: prime(o.mort) } : {}), ...(gravite ? { gravite } : {}), ...(o.poseur ? { poseur: o.poseur.id } : {}),
@@ -230,7 +230,7 @@ export function jouerLOpDeLaJustice(get: Get, set: SetFn, o: OpDeLaJustice, hero
       return [entree({ nature: 'horsLaLoi', nom, lieu: designeLeLieu(s.worldMap, lieu).nom })];
     }
     case 'emprisonner': return emprisonner(get, set, o, place, ctx);
-    case 'mandat': return rechercher(get, set, o, place, ctx);
+    case 'mandat': return rechercher(get, set, o, place);
   }
 }
 
