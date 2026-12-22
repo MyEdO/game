@@ -45,6 +45,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { entreeDuCodex, refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
+import { refKey } from './careerSlots';
 import type { CodexTarget } from './ruleRefs';
 import { refDeRegle } from './reglesChiffrees';
 import { talentPassiveMods, traitsConferes } from './talentsPossedes';
@@ -1106,11 +1107,11 @@ export function aPassifVisible(c: Combatant, cat: Catalogue = catalogueDuProcess
 /** Les ops passives de l'ARME, lues par `weaponPassiveOps`. */
 const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll']);
 
-/** Les ops de PORTEUR des Qualités des objets portés ou tenus (`isHeld`), chaque Qualité une fois. LDB 60 l.54 ;
+/** Les ops de PORTEUR des Qualités des objets portés ou tenus (`isHeld`), chaque Qualité une fois par argument. LDB 60 l.54 ;
  *  CRB 084 l.47 ; ADE II 04 l.216 */
 function qualitesPorteesMods(c: Combatant, cat: Catalogue): PassiveMod[] {
-  const portees = new Map((c.items ?? []).filter((it) => isHeld(c, it)).flatMap((it) => resolveQualities(it, cat).map((q) => [q.id, q.data] as const)));
-  return [...portees].flatMap(([id, data]) => (data?.passive ?? [])
+  const portees = new Map((c.items ?? []).filter((it) => isHeld(c, it)).flatMap((it) => resolveQualities(it, cat).map((q) => [refKey(q.id, q.instance.arg), q] as const)));
+  return [...portees.values()].flatMap(({ id, data }) => (data?.passive ?? [])
     .filter((op) => !OPS_DE_L_ARME.has(op.op))
     .map((op): PassiveMod => ({ op, kind: 'intrinseque', src: { category: 'qualities', id } })));
 }
