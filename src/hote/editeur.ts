@@ -254,7 +254,9 @@ import { terrainDeLaScene, type TerrainEnVue } from './projection';
  * nœuds, adressée par lui, `{ type: 'identifier', args: [noeud, reponse, id] }`, en `{ geste: 'identifier', id, element:
  * reponse, parent: noeud }` (`elementDuDialogueRenomme`), refusé de même, le refus du dialogue dit ;
  * ou d'une emprise de la scène sans sélection, `{ type: 'identifier', args: [emprise, id] }`, d'un de ses bâtiments,
- * `args: ['batiments', batiment, id]`, d'un local, d'une pièce ou d'un passage de celui-ci, `args: [batiment, element, id]`, de ses quais, `args: ['quais', quai, id]`, ou de ses pontons, `args: ['pontons', ponton, id]` (`elementDeLaSceneRenomme`), refusé de même ;
+ * `args: ['batiments', batiment, id]`, d'un local, d'une pièce ou d'un passage de celui-ci, `args: [batiment, element,
+ * id]`, de ses quais, `args: ['quais', quai, id]`, ou de ses pontons, `args: ['pontons', ponton, id]`
+ * (`elementDeLaSceneRenomme`), refusé de même ;
  * celui qui nomme une entrée sélectionnée du narratif lui donne cet identifiant, propagé aux scènes, à la carte et au
  * narratif sur un seul cran (`renommeAuProjet`), et celui d'un écart change son entrée vers une entrée libre ; celui qui
  * change l'identifiant d'un stade de l'indice ou d'une valeur de l'état sélectionné, `{ type: 'identifier', args:

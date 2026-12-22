@@ -89,7 +89,7 @@ export function atelierDuMonde(scene: Scene, decors: readonly ContourDeDecor[], 
   const pieces = etape(ouvrirLeBati(scene, exterieur, portes, vis, tourelles, ronde.baies, plans));
   const { solsFluviaux, courtines } = poserOuvragesFluviaux(dehors, scene, ronde);
   const portails = portailsDesClotures(scene, dehors);
-  pieces.push(...dehors.pieces);
+  for (const p of dehors.pieces) pieces.push(p);
   const { conduits, cheminees } = etape(poserLesCheminees(scene, decors, toiture.souches, pieces, portes, escaliers, plans));
   portes.push(...portails, ...hersesDesPassages(ronde), ...plans.flatMap((plan, i) => portesDuDedans(plan, batiments[i].emprises[0])));
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 };

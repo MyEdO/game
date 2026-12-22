@@ -418,7 +418,7 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
       [gauche, sol], [droite, sol], [droite, sol + 2.35], [gauche, sol + 2.35],
     ] });
   }
-  resultat.push(...joues.pieces);
+  for (const p of joues.pieces) resultat.push(p);
   for (const [id, niveaux] of murs) for (const { cotes } of niveaux) cotes.forEach((m, j) => {
     const premier = resultat.length;
     joues.rattacher(id, j, 'habillage');

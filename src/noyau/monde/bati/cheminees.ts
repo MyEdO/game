@@ -232,6 +232,6 @@ export function poserLesCheminees(scene: Scene, decors: readonly ContourDeDecor[
     pieces.push(...assemblage.pieces);
     cheminees.push(assemblage.fumee);
   }
-  pieces.push(...atelier.pieces);
+  for (const p of atelier.pieces) pieces.push(p);
   return { conduits, cheminees };
 }

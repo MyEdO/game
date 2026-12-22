@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { listerDossier } from '../../../scripts/guards/lib/lister.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { atelierDuMonde, decorsAuSol } from '../../noyau/monde/bati/atelierDuMonde';
@@ -13,6 +13,17 @@ const cat = catalogueDuProcessus();
 const fichiers = listerDossier(import.meta.dirname).filter((f) => f.endsWith('.json'));
 
 const etagesDe = ({ batisseur: b }: NonNullable<Scene['emprises']>[number]) => b?.type === 'maisonMarchande' ? b.floors : 0;
+
+/** Un appel n'étale jamais une collection de la taille de la ville : ses arguments passent par la pile, courte dans un fil de fond. */
+const ARGUMENTS_AU_PLUS = 5_000;
+const { push } = Array.prototype;
+beforeEach(() => {
+  Array.prototype.push = function (...ajouts: unknown[]) {
+    if (ajouts.length > ARGUMENTS_AU_PLUS) throw new RangeError(`${ajouts.length} éléments étalés dans un seul push`);
+    return Reflect.apply(push, this, ajouts);
+  };
+});
+afterEach(() => { Array.prototype.push = push; });
 
 describe.each(fichiers)('%s', (fichier) => {
   it('dessert chaque étage de chaque maison, et toutes les pièces de ses bâtiments entre leurs meubles', () => {
