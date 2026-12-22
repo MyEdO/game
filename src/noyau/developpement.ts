@@ -18,9 +18,10 @@ import {
   type MapPlace,
   type PlaceService,
 } from './worldMap';
-import { etablissementDe } from '../engine/factions';
+import { etablissementDe, etablissementsDesHeros } from '../engine/factions';
 import { etablissementAjoute, etablissementDetruit, etablissementNeuf, majLieu } from './worldMapEdit';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
+import type { Tenant } from '../data/schemas/grammaire/faction';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { apportDuNiveau, etablissementsBatis } from '../engine/croissances';
@@ -98,6 +99,26 @@ export function perdreUnNiveau(get: Get, set: Set, ref: RefDeLieu): void {
   });
 }
 
+/** Fait perdre son dernier niveau à l'établissement `ref`, ou le détruit au niveau 1 d'une sorte tenue par le héros qui la
+ *  bâtit (`bienDeHeros`) ; rend l'entrée du journal qui le dit, aucune au niveau 0. ADE3 09 l.11, l.79 ; DSLF 058 l.7 ;
+ *  DSLF 059 l.15-21, l.25 */
+export function dechoir(get: Get, set: Set, ref: RefDeLieu): EntreeDuJournal[] {
+  const s = get();
+  const service = etablissementDe(s.worldMap, ref);
+  const niveau = niveauDe(s, ref);
+  if (!service || niveau <= 0) return [];
+  if (niveau === 1 && entreeDe('lieuxServices', service.kind.id, catalogueDu(s))?.bienDeHeros) return detruireLesEtablissements(get, set, ref.lieu, [service.id]);
+  perdreUnNiveau(get, set, ref);
+  return [entreeDeDonnee({ category: 'lieuxServices', id: service.kind.id }, { nature: 'niveauPerdu', suspendu: false })];
+}
+
+/** L'établissement bâti de la sorte `sorte` que tient le héros `heroId` dans la ville où se tient le groupe
+ *  (`etablissementsDesHeros`) ; `undefined` : aucun, ou le groupe n'est en aucun lieu. PUR. DSLF 059 l.5 */
+export function bienDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string, sorte: string): RefDeLieu | undefined {
+  const { monde } = conditionCtxDe(s);
+  return monde?.lieuEvalue === undefined ? undefined : etablissementsDesHeros(monde, [heroId], [sorte], monde.lieuEvalue)[0];
+}
+
 /** Pourquoi la sorte `sorte` ne se bâtit pas au lieu du groupe : elle n'a pas de niveau 1 (`niveaux`), le groupe ne se tient
  *  en aucun lieu de la carte de l'état, ou le prérequis de ce niveau y est faux ; `null` : elle se bâtit. Son coût se juge à
  *  part (`prixDeLaComposition`). PUR. Lustria 88 l.39-41 */
@@ -109,18 +130,21 @@ export function refusDeBatir(s: Jeu & Partial<CatalogueDeLaPartie>, sorte: strin
 }
 
 /** Bâtit au lieu du groupe un établissement neuf de la sorte `sorte` au niveau 1 (`etablissementNeuf`), avec la
- *  Bénédiction et la divinité `beni` que la composition a choisies, tenu par la compagnie du groupe qui le bâtit, les apports
- *  `entreprise` investis dans l'Entreprise qu'il fonde, sauf si `refusDeBatir` le refuse sur l'état du moment ; rend
- *  l'entrée du journal qui le dit. Lustria 86 l.13, l.82 ; Lustria 88 l.39-41 ; ADE3 06 l.20, l.24 ; ADE3 07 l.13 ; #6733 */
-export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id'], beni: Pick<PlaceService, 'benediction' | 'dieu'>, entreprise?: ApportsDEntreprise): EntreeDuJournal[] {
+ *  Bénédiction et la divinité `beni` que la composition a choisies, tenu par la compagnie du groupe, ou par le héros
+ *  `batisseur` quand sa sorte est le bien d'un héros (`bienDeHeros`), les apports `entreprise` investis dans l'Entreprise qu'il fonde, sauf si `refusDeBatir` le refuse sur l'état du moment ; rend
+ *  l'entrée du journal qui le dit. Lustria 86 l.13, l.82 ; Lustria 88 l.39-41 ; ADE3 06 l.20, l.24 ; ADE3 07 l.13 ;
+ *  DSLF 058 l.5 ; #6733 */
+export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id'], batisseur: string | undefined, beni: Pick<PlaceService, 'benediction' | 'dieu'>, entreprise?: ApportsDEntreprise): EntreeDuJournal[] {
   const s = get();
   const lieu = lieuDuGroupe(s);
   if (refusDeBatir(s, sorte) || !lieu || !s.worldMap) return [];
   const neuf: PlaceService = { ...etablissementNeuf(lieu, sorte, catalogueDu(s)), niveau: 1, ...beni };
   const ref = { lieu: lieu.id, etablissement: neuf.id };
-  const premier = garanti(niveauQuiSuit({}, entreeDe('lieuxServices', sorte, catalogueDu(s))?.niveaux), sorte, 'niveau 1');
+  const entree = garanti(entreeDe('lieuxServices', sorte, catalogueDu(s)), sorte, 'sorte à bâtir');
+  const premier = garanti(niveauQuiSuit({}, entree.niveaux), sorte, 'niveau 1');
+  const tenant: Tenant = entree.bienDeHeros ? { heros: { id: garanti(batisseur, sorte, 'héros qui bâtit son bien') } } : { compagnie: { id: s.compagnieDuGroupe } };
   ecrireLaCarte(get, set, (carte) => majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf)), {
-    tenants: { ...s.tenants, [cleDuNoeud(ref)]: { compagnie: { id: s.compagnieDuGroupe } } },
+    tenants: { ...s.tenants, [cleDuNoeud(ref)]: tenant },
     entreprises: entreprisesInvesties(s, ref, premier.cout, entreprise),
   });
   return [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'etablissementBati', lieu: nomDuLieu(s.worldMap, lieu.id) })];
