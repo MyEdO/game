@@ -634,7 +634,8 @@ export type RaisonDuRefus =
   | { motif: 'allureRefusee'; heures: number; max: number }
   | { motif: 'ordresAttendus' | 'siegeDistant'; sieges: readonly NomDeDonnee[] }
   | { motif: 'dureeDuTourNonEntiere'; duree: number }
-  | { motif: 'delaiDOubliNonEntier'; oubli: number };
+  | { motif: 'delaiDOubliNonEntier'; oubli: number }
+  | { motif: 'paliersDeVictoireNonCroissants'; rapports: readonly number[] };
 /** Le refus nommé d'une ligne non tentable (`RollLineBase.refus`, `ligneSansJet`). */
 export type RefusNonTentable = Extract<RaisonDuRefus, { motif: 'nonTentable' }>;
 
