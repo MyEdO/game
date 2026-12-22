@@ -14,7 +14,13 @@ import type { Combatant, ItemInstance, Main } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
 import { canStow, ficheDObjetPorte, isWearable, itemLabel } from '../engine/items';
-import { attendUnPoison, consommableDe, preparationsDe, usageDe } from '../engine/consumables';
+import {
+  attendUnPoison,
+  consommableDe,
+  seDepece,
+  preparationsDe,
+  usageDe,
+} from '../engine/consumables';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { carriersColocated } from '../engine/cargo';
 import { resolveCarrier, porteurLocalise, type Carrier } from './monde/carrier';
@@ -55,8 +61,8 @@ export interface GestesDeLObjet {
   donner: GesteAChoix<Carrier> | null;
   /** Tout objet : le poser au sol, à la case du groupe. */
   poser: GesteFermable;
-  /** Un consommable d'un héros (`isConsumable`) : l'utiliser, ou chacune de ses préparations (`preparationsDe`). MSRC 04 l.77-93 */
-  utiliser: GesteFermable | GesteAChoix<PreparationId> | null;
+  /** Un consommable d'un héros (`consommableDe`) : l'utiliser, ou le dépecer (`depece`, `seDepece`), ou chacune de ses préparations (`preparationsDe`). MSRC 04 l.77-93 */
+  utiliser: (GesteFermable & { depece: boolean }) | GesteAChoix<PreparationId> | null;
   /** Un objet non identifié d'un héros, refusé tant que court le délai de son Évaluation manquée (`refusDEvaluation`). */
   evaluer: GesteFermable | null;
   /** Un objet non identifié d'un héros, jamais détecté (LDB 10 l.336). */
@@ -97,7 +103,7 @@ export function gestesDeLObjet(
   const utiliser = (h: Combatant, defaut: Flow): NonNullable<GestesDeLObjet['utiliser']> => {
     const fiche = ficheDObjetPorte(it, resoudre);
     const preparations = preparationsDe(fiche);
-    if (!preparations.length) return sur('utiliserLObjet', [uid], refusDeConsommer(s, h, it, defaut));
+    if (!preparations.length) return { ...sur('utiliserLObjet', [uid], refusDeConsommer(s, h, it, defaut)), depece: seDepece(it, resoudre) };
     return { refus: verrou, choix: preparations.map((id) => {
       const usage = usageDe(fiche, id)?.preparation;
       return { cible: id, libelle: libelleDeValeur(preparationSchema, id), ...sur('utiliserLObjet', [uid, id], refusDeConsommer(s, h, it, garanti(consommableDe(it, resoudre, cat, usage), id, 'usage de la préparation'), usage)) };

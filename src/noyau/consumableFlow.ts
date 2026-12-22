@@ -19,12 +19,13 @@ import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
 import {
   cleDeDose,
   consommableDe,
+  seDepece,
   consumableUntilTime,
   bakeConsumableFlow,
   doseDejaPrise,
-  usageDe,
   prendreLaDose,
   type PeriodeDeDose,
+  usageDe,
 } from '../engine/consumables';
 import { catalogueDu } from '../engine/catalogueDu';
 import { ficheDObjetPorte } from '../engine/items';
@@ -156,7 +157,7 @@ function competenceManquante(f: Flow, cc: ConditionCtx): Extract<Condition, { ki
 }
 
 /** Refus de consommer `item` sous sa préparation `preparation` quand `hero` n'est pas en jeu (`refusHorsDuJeu`), quand il en a déjà pris sa dose dans
- *  la période en cours (LDB 72 l.22-30), quand la Compétence de sa préparation manque
+ *  la période en cours (LDB 72 l.22-30), quand un combat est en cours et que l'objet est un gibier (`seDepece`), quand la Compétence de sa préparation manque
  *  (`competenceManquante`), quand son Flow ne lui poserait rien (ses conditions jugées sur lui), ou quand
  *  son effet réussi n'aurait rien à lui changer (`reussiteSansObjet`, jugée avant le Test au boire) : l'objet n'est pas
  *  perdu pour rien. Verdict UNIQUE d'`utiliserLObjet` et de son offre (`gestesDeLObjet`), avant toute consommation.
@@ -164,6 +165,7 @@ function competenceManquante(f: Flow, cc: ConditionCtx): Extract<Condition, { ki
 export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, flow: Flow, preparation?: PreparationId): RaisonDuRefus | null {
   const horsDuJeu = refusHorsDuJeu(s, hero);
   if (horsDuJeu) return horsDuJeu;
+  if (s.battle && seDepece(item, objetDuNarratif(s.campaignNarratif, catalogueDu(s)))) return { motif: 'depecageEnCombat' };
   const dose = doseDe(s, item, preparation);
   if (dose && doseDejaPrise(hero, dose.cle, dose.periode, dose.jour)) return { motif: 'doseDejaPrise', qui: nomDe(hero), objet: dataLabel(item.label), periode: dose.periode };
   const cc = drinkerCtx(s, hero);

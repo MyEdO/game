@@ -198,7 +198,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'bonus' | 'bord' | 'bordee' | 'bornes' | 'bouclier' | 'bourse' | 'bras' | 'breche' | 'brisee' | 'briser' | 'brut' | 'butin' | 'cacher'
   | 'cadre' | 'camera' | 'camp' | 'campagne' | 'campement' | 'camps' | 'canons' | 'capacite' | 'car' | 'caracteristique' | 'cargaison'
   | 'carriere' | 'carte' | 'cascade' | 'cases' | 'casse' | 'categorie' | 'cauchemar' | 'caudale' | 'chacun' | 'chaine' | 'chance' | 'change' | 'chanson'
-  | 'chapitre' | 'charge' | 'charges' | 'chavirage' | 'chef' | 'chemin' | 'chercher' | 'chirurgie' | 'choisie' | 'choix' | 'chute'
+  | 'chapitre' | 'charge' | 'charges' | 'chasse' | 'chavirage' | 'chef' | 'chemin' | 'chercher' | 'chirurgie' | 'choisie' | 'choix' | 'chute'
   | 'cible' | 'cibles' | 'classes' | 'cle' | 'clore' | 'close' | 'cloture' | 'codex' | 'colere' | 'coller' | 'collision' | 'combat' | 'commandant' | 'commande'
   | 'commandes' | 'commun' | 'commission' | 'compagnie' | 'competence' | 'complet' | 'complete' | 'concernes' | 'conclusion' | 'condition' | 'confirmer' | 'conjuree'
   | 'connecte' | 'connexion' | 'connu' | 'conseil' | 'constructeur' | 'contact' | 'contagion' | 'contamine' | 'continent' | 'contour'

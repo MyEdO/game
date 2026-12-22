@@ -144,7 +144,21 @@ import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import { batir, developper, refusDeBatir, refusDeDevelopper } from './developpement';
 import { reporterALaProchaineAventure } from './opsDIntermede';
 import { leverAuLieu } from './etatsDesLieux';
-import { apresLaPrise, choixDeRecolte, herbesARecolter, RECOLTE, TERMINER, zonesDeRecolte, type EtatDeRecolte } from './recolte';
+import {
+  apresLaPrise,
+  CHASSE,
+  choixDeChasse,
+  choixDeRecolte,
+  flowDeLaChasse,
+  herbesARecolter,
+  RECOLTE,
+  RENTRER,
+  sitesAUneJournee,
+  TERMINER,
+  type EtatDeRecolte,
+} from './recolte';
+import { flowDeLActivite, periodeDuFlow } from './verdictsDInterlude';
+import { activityById, refusCandidatActivite, viseUnGibier } from '../engine/activities';
 import { AVAILABILITIES, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { maxBy } from '../engine/pick';
 import { opposedAttackerFreeze, rollFrozenOpposedAttacker, sujetDeLOpposition, surLeDRDuJeteur } from './combat/triggeredTest';
@@ -2038,6 +2052,8 @@ export interface EffectEnv {
   /** Le héros qui porte ce lot (`PorteurDuFlow.heroId`) : la cible `heros` d'un Effet qui ne désigne personne. CRB 047 l.5 ;
    *  LDB 22 l.5 */
   porteurId?: string;
+  /** L'Activité d'interlude qui joue ce lot (`PorteurDuFlow.activite`). LDB 23 l.5 */
+  activite?: PorteurDuFlow['activite'];
   /** Cibles d'un effet `party`/`hero` (héros vivants concernés, bon ensemble) — `effectTargets`. */
   targets(on: 'groupe' | 'heros', heroId?: string): Combatant[];
   /**
@@ -2067,6 +2083,7 @@ function makeEffectEnv(get: Get, set: SetFn, sl?: number, label?: string, porteu
     label,
     ...(porteur?.source !== undefined ? { source: porteur.source } : {}),
     ...(porteur !== undefined ? { porteurId: porteur.heroId } : {}),
+    ...(porteur?.activite !== undefined ? { activite: porteur.activite } : {}),
     pushReveal: (entry) => pushReveal(get, set, entry),
     targets: (on, heroId) => ciblesDuFlow(get(), porteur?.heroId, on, heroId),
     hero: (heroId, pick) => choisirHeros(get(), porteur?.heroId, heroId, pick),
@@ -2180,6 +2197,9 @@ const creatureSemee = (cat: Catalogue): string =>
 
 const gardeSemee = (cat: Catalogue) =>
   premierOffert(collectionDuCatalogue('activities', cat).filter((a) => a.defense || a.poursuite), 'Garde semée par un effet neuf');
+
+const chasseSemee = (cat: Catalogue) =>
+  premierOffert(collectionDuCatalogue('activities', cat).filter(viseUnGibier), 'Chasse semée par un effet neuf');
 
 const enjeuDuTestEtendu = (cat: Catalogue) => ({ key: stakeRef('flux', 'test-etendu', undefined, cat).key });
 
@@ -3371,10 +3391,26 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     apply: (e, env) => {
       const preneur = env.hero(env.porteurId);
       if (!preneur) return;
-      const herbes = herbesARecolter(env.get(), zonesDeRecolte(env.get()));
+      const herbes = herbesARecolter(env.get(), sitesAUneJournee(env.get()));
       if (!ouvrirLaRecolte(env.get, env.set, preneur.id, { dr: env.sl ?? 0, herbes, coutEnDR: e.coutEnDR })) {
         env.get().ecrireAuJournal({ sorte: 'recolteVide', preneur: nomDe(preneur) });
       }
+    },
+  },
+  chasser: {
+    group: 'Récompenses', label: libelleEffet('chasser'), icon: 'action/tirer',
+    make: (cat) => ({ type: 'chasser', activite: { id: chasseSemee(cat) }, tests: 1 }),
+    refusDOuverture: (e, s, porteurId) => {
+      const cat = catalogueDu(s);
+      const chasseur = choisirHeros(s, porteurId, undefined);
+      const def = activityById(e.activite.id, cat);
+      return chasseur && def ? refusCandidatActivite(chasseur, def, cat) ?? null : { motif: 'aucuneCible' };
+    },
+    apply: (e, env) => {
+      const chasseur = env.hero(env.porteurId);
+      if (!chasseur) return;
+      const porteur: PorteurDuFlow = { heroId: chasseur.id, ...(env.source === undefined ? {} : { source: env.source }), ...(env.activite === undefined ? {} : { activite: env.activite }) };
+      openChoice(env.get, env.set, { ...choixDeChasse(env.get(), idDansLaSequence(env.get, CHASSE, 'test'), chasseur, porteur, e), title: env.label ?? libelleEffet('chasser'), purpose: 'test' });
     },
   },
   openPort: {
@@ -3744,7 +3780,7 @@ function ouvrirLaRecolte(get: Get, set: SetFn, porteurId: string, r: EtatDeRecol
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
+export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
 
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
@@ -3917,6 +3953,19 @@ export const TABLES = {
       if (!r || !step.chosen || step.chosen === TERMINER || !step.actorId) return;
       nePeutPasDifferer(applyEffects(get, set, [{ type: 'giveTrapping', objet: { id: step.chosen }, heroId: step.actorId }]), 'combatEffects.recolte');
       ouvrirLaRecolte(get, set, step.actorId, apresLaPrise(get(), r, step.chosen));
+      return { applique: [] };
+    },
+    /** Le choix d'une chasse : le Flow de son Test et de ce qui reste (`flowDeLaChasse`), sous l'enjeu et la période de
+     *  l'Activité d'interlude qui la porte (`flowDeLActivite`) ; « Rentrer » la clôt. DSLF 121 l.17 */
+    [CHASSE]: (get, set, step, chasseur) => {
+      const { chasse, flowPorteur: porteur } = step.meta ?? {};
+      if (!chasse || !porteur || !chasseur || !step.chosen || step.chosen === RENTRER) return;
+      const cat = get().catalogue;
+      const flow = flowDeLaChasse(chasseur, chasse, step.chosen, cat);
+      const activite = porteur.activite === undefined ? undefined : activityById(porteur.activite, cat);
+      jouerFlowEntier(runFlow(get, set, activite
+        ? flowDeLActivite({ ...activite, flow }, undefined, undefined, { periode: periodeDuFlow(get(), porteur.heroId, activite.id) })
+        : flow, activite?.label, undefined, porteur));
       return { applique: [] };
     },
     chuteDe: (get, set, step, hero) => {

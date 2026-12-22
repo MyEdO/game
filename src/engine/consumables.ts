@@ -36,10 +36,24 @@ export interface UsageDeConsommable {
   dose?: PeriodeDeDose;
 }
 
-type FicheDeConsommable = Pick<TrappingData, 'consumable' | 'consumableDuration' | 'dose' | 'preparation' | 'preparations'>;
+type FicheDeConsommable = Pick<TrappingData, 'gibier' | 'consumable' | 'consumableDuration' | 'dose' | 'preparation' | 'preparations'>;
 
-/** Les usages de consommable de la fiche `t` : celui par défaut, puis ses autres préparations. MSRC 04 l.77-93 */
+/** La ration d'un jour que rend chaque jour de nourriture d'un gibier dépecé. DSLF 124 l.7-22 */
+export const VIANDE_DE_GIBIER = 'viande-de-gibier';
+
+/** Le dépeçage d'un gibier : sa viande, une ration par jour de nourriture, et sa dépouille. DSLF 124 l.7-24 */
+const depecageDe = ({ jours, depouille }: NonNullable<TrappingData['gibier']>): Flow => ({
+  kind: 'effet',
+  effet: { type: 'ops', ops: [
+    { op: 'giveTrapping', objet: { id: VIANDE_DE_GIBIER }, count: jours },
+    ...(depouille ? [{ op: 'giveTrapping' as const, objet: depouille }] : []),
+  ] },
+});
+
+/** Les usages de consommable de la fiche `t` : le dépeçage d'un gibier (`depecageDe`), sinon celui par défaut,
+ *  puis ses autres préparations. DSLF 124 l.7-24 ; MSRC 04 l.77-93 */
 export function usagesDe(t: FicheDeConsommable | undefined): UsageDeConsommable[] {
+  if (t?.gibier) return [{ consumable: depecageDe(t.gibier) }];
   if (!t?.consumable) return [];
   const { consumable, consumableDuration, dose } = t;
   return [
@@ -131,9 +145,13 @@ export function usageConsommeLObjet(item: Pick<ItemInstance, 'trappingId'>, reso
   return !ficheDObjetPorte(item, resolveTrapping)?.reutilisable;
 }
 
-/** L'objet offre-t-il un usage de consommable ? */
+/** L'objet est-il un gibier, que son usage dépèce ? DSLF 124 l.7-24 */
+export const seDepece = (item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): boolean =>
+  ficheDObjetPorte(item, resolveTrapping)?.gibier !== undefined;
+
+/** L'objet offre-t-il un usage de consommable en combat comme hors combat ? Un gibier se dépèce hors combat. */
 export function isConsumable(item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): boolean {
-  return consommableDe(item, resolveTrapping) !== undefined;
+  return !seDepece(item, resolveTrapping) && consommableDe(item, resolveTrapping) !== undefined;
 }
 
 /** Échéance d'horloge des effets durables du consommable : `now + durée résolue` (minutes/heures/jours,

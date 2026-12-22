@@ -45,6 +45,340 @@
     "stakeForm": "descripteur"
   },
   {
+    "id": "chasser-et-pecher",
+    "type": "activities",
+    "label": "Chasser et pêcher",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "option-trouver-de-la-nourriture-et-des-herbes",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7a0dc9418147e4dc"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 131,
+      "note": "LDB 09 l.562-564 ; EDOC 08 l.68, l.133"
+    },
+    "icon": "action/tirer",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "failExtenue": true,
+    "weatherMod": {
+      "sec": -10
+    },
+    "resolver": "forage",
+    "fourrage": "chasse",
+    "rule": {
+      "id": "trouver-de-la-nourriture",
+      "type": "regle"
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "de quoi nourrir 2 personnes, +2 par DR — autant de rations, chacune à qui en porte le moins."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "rien de trouvé, et un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-court"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-long"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-elfique"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-d-empathie-sanglante"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "lance"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "lance-de-fortune"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "grande-lance"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "canne-a-peche"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "filet-de-peche"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "hamecon"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut un arc, une lance, une canne à pêche, un filet de pêche ou des hameçons pour chasser ou pêcher.",
+      "adapteDe": {
+        "book": "livre-de-base",
+        "page": 131
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e",
+          "rule": "fourrage-outils"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "030",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "foraging",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "f606dea349692024"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 152,
+          "note": "CRB 030 l.23-27"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "survie-en-exterieur"
+            },
+            "difficulty": "accessible"
+          }
+        ],
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne, +1 par DR au-delà du premier — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé, et un État Exténué."
+          }
+        ]
+      },
+      {
+        "when": {
+          "coeur": "5e",
+          "rule": "fourrage-outils",
+          "equals": false
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "030",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "foraging",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "f606dea349692024"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 152,
+          "note": "CRB 030 l.23-27"
+        },
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne, +1 par DR au-delà du premier — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé, et un État Exténué."
+          }
+        ]
+      }
+    ],
+    "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Gibier visé (DSLF 121 l.15, DSLF 124 l.7-39) : sa Difficulté durcit celle de l’Activité des crans qui la séparent d’Intermédiaire ; un Test réussi le prend autant de fois que son rendement nourrit ses jours de nourriture, une fois au moins ; absent de la route, il cède au petit gibier. Une bête prise reste en bon état : la décote de DSLF 124 l.5 n’est pas chiffrée. Valeurs maison révisables."
+  },
+  {
+    "id": "pieger",
+    "type": "activities",
+    "label": "Piéger",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "option-trouver-de-la-nourriture-et-des-herbes",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7a0dc9418147e4dc"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 131,
+      "note": "LDB 09 l.562-564 ; EDOC 08 l.68, l.133"
+    },
+    "icon": "scenario/piege",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "piegeage"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "failExtenue": true,
+    "weatherMod": {
+      "sec": -10
+    },
+    "resolver": "forage",
+    "fourrage": "piegeage",
+    "rule": {
+      "id": "trouver-de-la-nourriture",
+      "type": "regle"
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "de quoi nourrir 2 personnes, +2 par DR — autant de rations, chacune à qui en porte le moins."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "rien de trouvé, et un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "hasItem",
+      "objet": {
+        "id": "piege-a-animaux"
+      }
+    },
+    "refus": {
+      "texte": "Il faut un piège à animal pour piéger le gibier.",
+      "adapteDe": {
+        "book": "livre-de-base",
+        "page": 131
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "030",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "foraging",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "f606dea349692024"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 152,
+          "note": "CRB 030 l.23-27"
+        },
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne, +1 par DR au-delà du premier — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé, et un État Exténué."
+          }
+        ]
+      }
+    ],
+    "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 119 l.47 (« Challenging (+0) Set Trap »). Sous le cœur 5e, le Piégeage est toujours admis, ce que CRB 030 l.27 laisse au MJ, et le piège se lit sur le héros qui piège. Valeur maison révisable."
+  },
+  {
     "id": "approvisionnement",
     "type": "activities",
     "label": "Approvisionnement",
@@ -54,7 +388,8 @@
     ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 34
+      "page": 34,
+      "note": "EDOC 08 l.145 ; EDOC 08 l.68, l.133"
     },
     "tests": [
       {
@@ -74,7 +409,7 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "de quoi nourrir 1 personne, +1 par DR — une ration par Personnage qui n'en a plus."
+        "effet": "de quoi nourrir 1 personne, +1 par DR — autant de rations, chacune à qui en porte le moins."
       },
       {
         "genre": "echec",
@@ -82,7 +417,47 @@
         "effet": "rien de trouvé, et un État Exténué."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "fourrage": "recherche",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "030",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "foraging",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "f606dea349692024"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 152,
+          "note": "CRB 030 l.23-27"
+        },
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne, +1 par DR au-delà du premier — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé, et un État Exténué."
+          }
+        ]
+      }
+    ],
+    "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Valeur maison révisable."
   },
   {
     "id": "recueillir-informations",
@@ -4867,6 +5242,61 @@
       }
     ],
     "stakeForm": "descripteur"
+  },
+  {
+    "id": "chasser-entre-deux-aventures",
+    "type": "activities",
+    "label": "Chasser",
+    "icon": "action/tirer",
+    "contexts": [
+      "interlude"
+    ],
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "chasser",
+        "activite": {
+          "id": "chasser-et-pecher"
+        },
+        "tests": 3
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 130,
+      "note": "DSLF 121 l.17"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "121",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hunting-as-endeavour",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "69e398818d6ab7c2"
+        }
+      ]
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le petit gibier vaut ses rations, une bête visée est prise une fois au moins ; la prise va au sac du chasseur et s’ajoute aux précédentes."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "ce Test ne prend rien ; les prises précédentes restent."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "« the Character may make three Tests, and the results are cumulative » (DSLF 121 l.17) : les prises s’ajoutent, chaque Test vise la sienne ; le chasseur choisit avant chacun le petit gibier ou une bête, et peut rentrer. Le petit gibier rend le rendement du Test en rations, une bête la même prise qu’en voyage. Un Test raté ne prend rien : l’État Exténué et la météo sont de l’Étape (EDOC 08 l.133). Le terrain est celui des sites à une journée de marche (MSRC 04 l.61). L’équipement exigé est celui de la chasse en voyage. Valeurs maison révisables."
   },
   {
     "id": "alchimie-ordinaire",

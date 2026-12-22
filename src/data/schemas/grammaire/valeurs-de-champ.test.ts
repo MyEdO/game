@@ -130,6 +130,8 @@ const NOMMES = [
   'colonne|portion|variante',
   // `temperatureSchema.exposure` (#6498) : l'Exposition d'une température (`weather.json › temperatures[]`).
   'chaleur|froid',
+  // Méthodes de fourrage, de la règle et de l'Activité (#6955). LDB 09 l.562-564
+  'recherche|chasse|piegeage',
   // `banishNarrationSchema` (#3045) : la prose du retrait du jeu (`banish.narration`).
   'chaos|unravel',
   // `nomDePointSchema` (#6455) : le point qu'une pièce de la garde-robe offre (`points`) ou où elle se pose (`pose`).

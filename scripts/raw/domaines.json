@@ -26,6 +26,7 @@
     { "cle": "entreprises", "titre": "Entreprises (Archives of the Empire III)" },
     { "cle": "lustrie", "titre": "Campagne en Lustrie (Lustria)" },
     { "cle": "crime-organise", "titre": "Crime organisé (Deft Steps, Light Fingers)" },
+    { "cle": "chasse", "titre": "Chasse, chiens et faucons (Deft Steps, Light Fingers)" },
     { "cle": "batiments", "titre": "Bâtiments : murs, étages et usages" }
   ],
   "5e": [
