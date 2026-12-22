@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { listerDossier } from '../guards/lib/lister.mjs'
 import { livreExtraitDe } from './_lib.mjs'
 import { livresForges } from './lib/livreForge.testkit.mjs'
+import { tableTotale } from '../../src/lib/tableTotale.ts'
 
 const LIVRE = 'rat-cornu-compagnon'
 const SCRIPT = new URL('./split-livre.mjs', import.meta.url).href
@@ -20,7 +21,7 @@ function decouper(fichiers, ...options) {
   try {
     const issue = spawnSync(process.execPath, ['--input-type=module', '-e', `await import(${JSON.stringify(SCRIPT)})`, '--', 'banc', LIVRE, ...options], { cwd: racine, encoding: 'utf8', timeout: 60_000 })
     assert.ifError(issue.error)
-    return { issue, apres: Object.fromEntries(listerDossier(join(racine, dir)).map((nom) => [nom, readFileSync(join(racine, dir, nom), 'utf8')])) }
+    return { issue, apres: tableTotale(listerDossier(join(racine, dir)), (nom) => readFileSync(join(racine, dir, nom), 'utf8')) }
   } finally {
     effacer()
   }
