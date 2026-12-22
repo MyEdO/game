@@ -151,7 +151,14 @@ export const contexteDeTestSchema = enumNomme({
   amateurDeTheatre: 'face à un amateur de théâtre',
   dissipation: 'pour dissiper un Sort',
   poison: 'pour éliminer un poison',
+  contraction: 'pour éviter de contracter une maladie',
+  document: 'face à un document présenté',
 } satisfies Record<ContexteDeTest, string>);
+
+/** L'environnement d'une Scène (`Scene.environment`), que lisent les attributs de Domaine et les passifs bornés à un
+ *  milieu. LDB 48 l.690 ; ADE II 04 l.504 */
+export const environnementSchema = enumNomme({ rural: 'rural', urbain: 'urbain', sauvage: 'sauvage' });
+export type Environnement = z.output<typeof environnementSchema>;
 
 /** Contrepartie d'un Test de Sociabilité déclarée par une fiche de PNJ (`Amateur`, ACE 12 l.60-62). */
 export const amateurSchema = enumNomme({
@@ -350,8 +357,8 @@ export const availabilitySchema = enumNomme(LIBELLES_DE_DISPONIBILITE);
 /** Les Disponibilités qui se testent au d100 (`TestedAvailability`). LDB 59 l.25-30 */
 export const dispoPctAvailabilitySchema = enumNomme({ limitee: LIBELLES_DE_DISPONIBILITE.limitee, rare: LIBELLES_DE_DISPONIBILITE.rare } satisfies Record<TestedAvailability, string>);
 /** Les effets DURABLES qu'une op pose (`effetDurable`, `ActiveEffect.effectId`) et que la Condition `effetDurable` lit.
- *  CRB 047 l.89 ; DSLF 059 l.29 */
-export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', battue: 'Battu', distrait: 'Distrait', 'gros-bras': 'Gros bras à appeler' });
+ *  CRB 047 l.89 ; DSLF 059 l.29 ; ADE II 04 l.503 */
+export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', battue: 'Battu', distrait: 'Distrait', 'sang-frais': 'Sang frais d’un ennemi vaincu', 'gros-bras': 'Gros bras à appeler' });
 /** Niveau d'une Faveur (`FavorLevel`, `src/engine/favor.ts`). LDB 23 l.145-151 */
 export const favorLevelSchema = enumNomme({
   mineure: 'Faveur Mineure',

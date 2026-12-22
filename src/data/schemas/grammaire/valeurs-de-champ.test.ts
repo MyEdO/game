@@ -100,7 +100,7 @@ const NOMMES = [
   'S|N',
   'aRejoindre|enDette',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'accuse-de-sorcellerie|battue|distrait|gros-bras',
+  'accuse-de-sorcellerie|battue|distrait|sang-frais|gros-bras',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'achat|vente',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
@@ -313,7 +313,9 @@ const NOMMES = [
   'might|startMight|allyTestMod|firstRoundBonus|planningBonus',
   'plus2|plus1|normal|minus1|half',
   'premier|courant|extreme',
-  'psych|perilDesEaux|bandages|amateurDArt|amateurDeTheatre|dissipation|poison',
+  'psych|perilDesEaux|bandages|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document',
+  // `environnementSchema` : l'environnement d'une Scène, qui borne un passif ou un attribut de Domaine. LDB 48 l.690 ; ADE II 04 l.504
+  'rural|urbain|sauvage',
   // `localisationsSchema` (#5414) : la table de Localisation d'une espèce du plan de bestiaire, LDB 76 l.15-29.
   'humanoide|quadrupede|oiseau|serpent|araignee',
   // `amateurSchema` : la contrepartie d'un Test de Sociabilité qu'une fiche déclare (ACE 12 l.60-62).
@@ -555,7 +557,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'reserve|choix',
   'resist|contact',
   'roll|wounds|extra|mv|points|compteur',
-  'rural|urbain|sauvage',
   'ship-criticals|river-criticals',
   'sort|rituel',
   'source|group|any',

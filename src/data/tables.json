@@ -16866,5 +16866,369 @@
         ]
       }
     ]
+  },
+  {
+    "id": "objets-insolites-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Objets insolites",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 67,
+      "note": "ADE II 04 l.490-505 (p.67)"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 15,
+        "id": "insolite-chaise-percee-auto-nettoyante",
+        "label": "Chaise percée auto-nettoyante",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "01–15",
+              "col": "Capacité",
+              "sum": "fcc47db9df29a20c"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "chaise-percee-auto-nettoyante"
+            }
+          }
+        ]
+      },
+      {
+        "min": 16,
+        "max": 22,
+        "id": "insolite-dague-illusoire",
+        "label": "Dague illusoire",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "16–22",
+              "col": "Capacité",
+              "sum": "47fa6dd3b10da0c4"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "dague-illusoire"
+            }
+          }
+        ]
+      },
+      {
+        "min": 23,
+        "max": 27,
+        "id": "insolite-luth-a-accordage-automatique",
+        "label": "Luth à accordage automatique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "23–27",
+              "col": "Capacité",
+              "sum": "7a7545f848158695"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "luth-a-accordage-automatique"
+            }
+          }
+        ]
+      },
+      {
+        "min": 28,
+        "max": 33,
+        "id": "insolite-sable-de-projection",
+        "label": "Sable de projection",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "28–33",
+              "col": "Capacité",
+              "sum": "dbde378864edd229"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "sable-de-projection"
+            },
+            "count": 4
+          }
+        ]
+      },
+      {
+        "min": 34,
+        "max": 42,
+        "id": "insolite-decret-du-cinquieme-domaine",
+        "label": "Décret du cinquième domaine",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "34–42",
+              "col": "Capacité",
+              "sum": "21d0ef928c0f19b7"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "decret-du-cinquieme-domaine"
+            }
+          }
+        ]
+      },
+      {
+        "min": 43,
+        "max": 48,
+        "id": "insolite-briquet-de-dazh",
+        "label": "Briquet de Dazh",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "43–48",
+              "col": "Capacité",
+              "sum": "de19155ec1453483"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "briquet-de-dazh"
+            }
+          }
+        ]
+      },
+      {
+        "min": 49,
+        "max": 50,
+        "id": "insolite-pierre-hurlante",
+        "label": "Pierre hurlante",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "49–50",
+              "col": "Capacité",
+              "sum": "fd04d4db0c82f620"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "pierre-hurlante"
+            }
+          }
+        ]
+      },
+      {
+        "min": 51,
+        "max": 64,
+        "id": "insolite-bottes-d-anti-pistage",
+        "label": "Bottes d’anti-pistage",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "51–64",
+              "col": "Capacité",
+              "sum": "e0b716c5a4c1824e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "bottes-d-anti-pistage"
+            }
+          }
+        ]
+      },
+      {
+        "min": 65,
+        "max": 69,
+        "id": "insolite-miroir-d-omnivision",
+        "label": "Miroir d’omnivision",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "65–69",
+              "col": "Capacité",
+              "sum": "3abcecaf2bae49f8"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "miroir-d-omnivision"
+            }
+          },
+          {
+            "op": "parChance",
+            "chance": 70,
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Quelqu’un d’autre possède le double du miroir d’omnivision."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 70,
+        "max": 75,
+        "id": "insolite-tasse-belliqueuse",
+        "label": "Tasse belliqueuse",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "70–75",
+              "col": "Capacité",
+              "sum": "2b8b6ebe15822309"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "tasse-belliqueuse"
+            }
+          }
+        ]
+      },
+      {
+        "min": 76,
+        "max": 89,
+        "id": "insolite-cape-elfique",
+        "label": "Cape elfique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "76–89",
+              "col": "Capacité",
+              "sum": "8d347e11b9fb7146"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "cape-elfique"
+            }
+          }
+        ]
+      },
+      {
+        "min": 90,
+        "max": 100,
+        "id": "insolite-couronne-de-commandement",
+        "label": "Couronne de commandement",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "90–00",
+              "col": "Capacité",
+              "sum": "dbb28f9e0fa7589d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "couronne-de-commandement"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

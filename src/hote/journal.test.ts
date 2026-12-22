@@ -1179,6 +1179,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ motif: 'sansRecuperation', cause: 'prive' }, `Cobaye ne récupère aucune Blessure : ${t('rest.refus.prive')}.`],
     ],
     critiqueEcartee: [
+      [{ motif: 'critiqueEcartee', cause: 'premiereDuJour' }, 'Cobaye ignore sa première Blessure Critique du jour.'],
       [{ motif: 'critiqueEcartee', cause: 'vehiculeRoutier' }, t('cf.coqueSansCritique', { name: 'Cobaye' })],
       [{ motif: 'critiqueEcartee', cause: 'impenetrable', localisation: 'tete' }, t('cf.critiqueImpenetrable', { name: 'Cobaye', loc: locationLabel('tete') })],
       [{ motif: 'critiqueEcartee', cause: 'impenetrable', localisation: 'brasG', forme: 'quadrupede' }, t('cf.critiqueImpenetrable', { name: 'Cobaye', loc: locationLabel('brasG', 'quadrupede') })],
@@ -1200,6 +1201,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     zoneSansPlace: [[{ motif: 'zoneSansPlace' }, t('cf.zonePersiste', { spell: 'Cobaye' })]],
     invocationSansCase: [[{ motif: 'invocationSansCase' }, 'Cobaye ne trouve aucune case libre pour son invocation.']],
     invocationSansRenfort: [[{ motif: 'invocationSansRenfort', invoque: 'Racketteur' }, 'Cobaye appelle : Racketteur. Personne ne vient.']],
+    surpriseDejouee: [[{ motif: 'surpriseDejouee', objet: fixtureText('Crâne du banc') }, 'Cobaye n’est pas pris par surprise : Crâne du banc donne l’alerte.']],
     sansPersonneADesigner: [[{ motif: 'sansPersonneADesigner' }, 'Cobaye : aucune personne à désigner, sans effet.']],
     cibleAcquiseAbsente: [[{ motif: 'cibleAcquiseAbsente' }, 'Cobaye : aucune Cible retenue pour son Trait psychologique acquis, sans effet.']],
     roleSansTitulaire: [[{ motif: 'roleSansTitulaire', role: 'role-du-banc' }, `Cobaye : aucun marin ne tient le rôle « ${refLabel('crewRoles', { id: 'role-du-banc' })} », sans effet.`]],

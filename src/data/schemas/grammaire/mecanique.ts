@@ -83,6 +83,7 @@ import {
   charKeySchema,
   cibleEtendueSchema,
   contexteDeTestSchema,
+  environnementSchema,
   combatFeatureSchema,
   deDeTirageSchema,
   diceSpecSchema,
@@ -533,6 +534,9 @@ const modDesBlessuresExecuteSchema = variante('Blessures', nommerChamps(
   z.strictObject({ ...formeDuModDesBlessures, ...champsDuModExecute, auTotal: z.literal(true).optional() }),
   { ...metaDuModExecute, auTotal: { label: 'au total de Blessures' } },
 ));
+/** Les environnements de Scène où l'op joue, tous sans eux. ADE II 04 l.504 */
+const champsDuMilieu = { environments: z.array(environnementSchema).min(1).optional() };
+const META_DU_MILIEU = { environments: { label: 'environnements', hint: 'Absents : partout' } };
 /** Ce que le porteur retranche d'une touche subie : tout (LDB 85 l.134), des Dégâts, ou des Blessures une fois comptées.
  *  ADE II 04 l.481, l.483 */
 const champsDeLAttenuation = { op: z.literal('mitigateIncoming') };
@@ -598,8 +602,9 @@ const META_D_ECHEANCE = {
   durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
   jusquALaFinDuProchainTour: { label: 'jusqu’à la fin du prochain Tour de son auteur' },
 } as const;
-const uneSeuleEcheance = (o: { durationRounds?: unknown; jusquALaFinDuProchainTour?: true; finDeRencontre?: true }): boolean =>
-  !(o.jusquALaFinDuProchainTour && (o.durationRounds !== undefined || o.finDeRencontre));
+const uneSeuleEcheance = (o: { durationRounds?: unknown; durationHours?: unknown; jusquALaFinDuProchainTour?: true; finDeRencontre?: true }): boolean =>
+  !(o.durationRounds !== undefined && o.durationHours !== undefined)
+  && !(o.jusquALaFinDuProchainTour && (o.durationRounds !== undefined || o.durationHours !== undefined || o.finDeRencontre));
 const ECHEANCE_UNIQUE = { path: ['jusquALaFinDuProchainTour'], message: 'Une op a une seule échéance ; celle au Turn finit avec la rencontre.' };
 
 const ciblePsyDeGroupe = ref(idDe('groupe', undefined, { nue: true }));
@@ -871,6 +876,14 @@ const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération" }, chance: { label: "chance sur 100" } }),
   /** L'objet se brise à la place de la pièce d'armure portée qui allait être endommagée. ADE II 04 l.480 */
   briseALaPlaceDeLArmure: nommerChamps(z.strictObject({ op: z.literal('briseALaPlaceDeLArmure') }), { op: { label: "opération" } }),
+  /** L'objet veille : un Test de sa Compétence `skill`, à `valeur`, contre qui se faufile, et l'alerte qu'il donne empêche
+   *  la Surprise de son camp ; il ne voit que les créatures vivantes de Taille `tailleMin` ou plus. ADE II 04 l.500 */
+  sentinelle: nommerChamps(z.strictObject({
+    op: z.literal('sentinelle'),
+    skill: ref('skill'),
+    valeur: z.number().int().min(1),
+    tailleMin: sizeCategorySchema,
+  }), { op: { label: "opération" }, skill: { label: "Compétence de veille" }, valeur: { label: "valeur" }, tailleMin: { label: "Taille vue, au moins" } }),
   /** Le porteur est immunisé à ces Traits Psychologiques : ceux du groupe que nomme la spécialisation de son Talent, d’où
    *  qu’ils viennent sans spécialisation. ADE II 04 l.484 ; CRB 021 l.258 */
   immunitePsy: nommerChamps(z.strictObject({
@@ -1748,13 +1761,13 @@ const DECLARATIONS_D_OPS = {
    *  `noyau/upkeep.ts`). Lustria 88 l.68 */
   vivresAssures: nommerChamps(z.strictObject({ op: z.literal('vivresAssures'), ...champsDuModExecute }), { op: { label: "opération" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Un effet durable nommé `effet` (id stable) posé sur le porteur, que la Condition `effetDurable` lit : sans échéance
-   *  jusqu'à ce que `leverLEffetDurable` le lève, sinon pour `durationRounds` Rounds ou jusqu'à la fin du prochain Turn de
+   *  jusqu'à ce que `leverLEffetDurable` le lève, sinon pour `durationRounds` Rounds, `durationHours` heures ou jusqu'à la fin du prochain Turn de
    *  l'auteur des ops (`jusquALaFinDuProchainTour`) ; le même effet de même échéance est remplacé. `finDeRencontre` : il
    *  ne sort pas de la rencontre, comme toute échéance au Turn. CRB 047 l.89 ; CRB 021 l.63 ; CRB 021 l.199 ; LDB 10 l.364 */
   effetDurable: nommerChamps(z.strictObject({
-    op: z.literal('effetDurable'), effet: effetDurableSchema, ...CHAMPS_D_ECHEANCE, finDeRencontre: z.literal(true).optional(),
+    op: z.literal('effetDurable'), effet: effetDurableSchema, ...CHAMPS_D_ECHEANCE, durationHours: formulaSchema.optional(), finDeRencontre: z.literal(true).optional(),
   }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE), {
-    op: { label: "opération" }, effet: { label: "effet durable" }, ...META_D_ECHEANCE, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' },
+    op: { label: "opération" }, effet: { label: "effet durable" }, ...META_D_ECHEANCE, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' },
   }),
   /** Le porteur connaît un expert (`Combatant.expertConnu`). LDB 23 l.126 ; CRB 048 l.88 */
   expertTrouve: nommerChamps(z.strictObject({ op: z.literal('expertTrouve') }), { op: { label: "opération" } }),
@@ -1899,7 +1912,15 @@ const DECLARATIONS_D_OPS = {
     saufAttaquant: refDEtatSchema.optional(),
     /** CRB 041 l.25 */
     vs: enumNomme({ source: 'la source de l’affliction' }).optional(),
-  }), { op: { label: "opération" }, mode: { label: "portée de l’assaut" }, amount: { label: "quantité" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, flankRear: { label: "par le flanc ou par derrière" }, rangee: { label: "rangée de la table d’attaque", hint: "Comptée une fois avec la même rangée du Test" }, saufAttaquant: { label: "sauf contre un attaquant qui porte" }, vs: { label: "attaquant admis", hint: "Absent : tout attaquant" } }),
+    ...champsDuMilieu,
+  }), { ...META_DU_MILIEU, op: { label: "opération" }, mode: { label: "portée de l’assaut" }, amount: { label: "quantité" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, flankRear: { label: "par le flanc ou par derrière" }, rangee: { label: "rangée de la table d’attaque", hint: "Comptée une fois avec la même rangée du Test" }, saufAttaquant: { label: "sauf contre un attaquant qui porte" }, vs: { label: "attaquant admis", hint: "Absent : tout attaquant" } }),
+  incomingTestMod: nommerChamps(z.strictObject({
+    op: z.literal('incomingTestMod'),
+    skills: listeSansCle(z.array(refOuSpec('skill')).min(1)),
+    amount: z.number(),
+    contexte: contexteDeTestSchema.optional(),
+    ...champsDuMilieu,
+  }), { ...META_DU_MILIEU, op: { label: "opération" }, skills: { label: "Compétences de l’adversaire" }, amount: { label: "quantité" }, contexte: { label: "contexte du Test", hint: "Absent : tout Test" } }),
   castWard: nommerChamps(z.strictObject({
     op: z.literal('castWard'),
     radius: formulaSchema,
@@ -3472,6 +3493,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   jetDeTraitDivise: 'Dé d’un Trait divisé',
   crewTestMod: 'Modif. aux Tests individuels d’un Test d’équipage',
   incomingAttackMod: 'Modif. au toucher de l’attaquant',
+  incomingTestMod: 'Modif. aux Tests contre le porteur',
   incomingAdvantage: 'Avantage donné à l’attaquant',
   incomingSpellDRMod: 'Modif. au DR des Sorts qui l’affectent (par point/Indice)',
   sbBonus: '+Bonus de Force aux Dégâts',
@@ -3486,6 +3508,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   mitigateIncoming: 'Atténue les touches subies',
   echecDuSortHostile: 'Un Sort hostile échoue (chance sur 100)',
   briseALaPlaceDeLArmure: 'Se brise à la place de l’armure portée',
+  sentinelle: 'Veille contre la Surprise',
   immunitePsy: 'Immunité à un Trait Psychologique',
   premierEvite: 'Premier État ou Critique évité (rencontre ou jour)',
   ignoreStatePenalties: 'Ignore les pénalités d’État',
@@ -4254,8 +4277,9 @@ export const perteLocaliseeSchema = structureDuDomaine(nommerChamps(z.strictObje
   symptomesDeLaLocalisation: { label: 'Symptômes de la Localisation', hint: 'Rejoignent la maladie quand la Localisation tombe ; « jusqu’à la perte » survit à la guérison' },
 }), { raison: 'la perte d’une Localisation par la Gangrène d’une maladie : seul le def des symptômes la compose', ticket: 7310 });
 /** Le Flow d'un consommable, joué par `runConsumable` (`noyau/consumableFlow.ts`) : l'op différée s'y programme à sa
- *  feuille (`applyLeafOps`), en combat comme en scène, et son Test porte des voies au choix. #2967 #5676 */
-export const flowDeConsommableSchema: z.ZodType<FlowDeConsommableAuteur> = mecaniqueDe({ opsDifferees: 'admis', voiesDuTest: 'admis' }).flow;
+ *  feuille et les ops des héros visés s'y jouent sur son buveur (`applyLeafOps`), en combat comme en scène, et son Test
+ *  porte des voies au choix. #2967 #5676 */
+export const flowDeConsommableSchema: z.ZodType<FlowDeConsommableAuteur> = mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, opsDifferees: 'admis', voiesDuTest: 'admis' }).flow;
 /** La feuille `ops` de scène : les GameOp ciblées, ops du monde, de navire et attaques subies comprises. #5650 #5663 */
 export const effectOpDeSceneSchema = DE_SCENE.effectOp;
 /** L'effet déclenché d'une source énumérée par `effectSourcesOf` (`REGIMES_DES_EFFETS_DECLENCHES`). #5676 */

@@ -31,7 +31,17 @@ import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { buildActorView } from '../engine/actorView';
 import { runCombatFlow, withDerivedStake } from './combat/triggeredTest';
-import { openSkillTest, runFlow, applyLeafOps, confierLaSuite, ouvrirEtConfier, ouvrirLeChoixDuFlow, jouerFlowEntier, MAIN_RENDUE } from './combatEffects';
+import {
+  openSkillTest,
+  runFlow,
+  applyLeafOps,
+  apresLesOpsDuMonde,
+  confierLaSuite,
+  ouvrirEtConfier,
+  ouvrirLeChoixDuFlow,
+  jouerFlowEntier,
+  MAIN_RENDUE,
+} from './combatEffects';
 import { touchActors } from './combatOrParty';
 import { battleRng } from './battleRng';
 import type { Get, Set as SetFn } from './flowTypes';
@@ -55,8 +65,9 @@ function drinkerCtx(s: EtatDesConditions, hero: Combatant): ConditionCtx {
  *  `test` gaté (`exceptGroups` du Bonnet de fou…) puis ouvert RESTREINT à lui (`actorId`), `choix` ouvert à lui.
  *  Les branches d'une décision ouverte sont reprises par `runFlow` : leurs
  *  feuilles BAKÉES (`on:'hero'` + untilTime) y retombent sur le handler `ops` (applyLeafOps). */
-function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flow, label: string, source?: EffectSource): void {
+function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: Flow, label: string, source?: EffectSource): void {
   const fini: ArretDeFlow<void> = { arret: undefined };
+  let hero = buveur;
   executerFlow<Effect, void>(flow, {
     conditions: () => drinkerCtx(get(), hero),
     feuille: (node, reste) => {
@@ -65,6 +76,7 @@ function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flo
         rng: battleRng(),
         auteurId: null,
       });
+      hero = apresLesOpsDuMonde(get, hero, node.effet.ops);
       // Feuille partie à la PORTE (#1508) : le reste de la pile est SA suite, exactement comme
       // pour un nœud `test` ci-dessous — sans quoi la fin du produit s'appliquerait par-dessus un
       // dé en vol. Reprise par `runFlow` : les feuilles bakées y retombent sur `ops`.

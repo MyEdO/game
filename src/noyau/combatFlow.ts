@@ -409,6 +409,7 @@ import {
   type OpsCtx,
   type PerteHorsCoup,
   DIFFICULTE_DE_LA_GARDE_PAR_FM,
+  incomingAttackLines,
 } from '../engine/ops';
 import { applySummon } from './summonFlow';
 import { runConsumable } from './consumableFlow';
@@ -824,7 +825,7 @@ import {
 import { HORIZON_DE_BENEFICE, cloneSousLesOps, spellActionValue } from './monde/aiSpellValue';
 import { spellIsOffensive } from '../engine/polariteDesOps';
 import { chargeReach, testDuCavalier } from '../engine/movement';
-import { formatDice, type DiceSpec, type RNG } from '../engine/dice';
+import { type DiceSpec, type RNG } from '../engine/dice';
 import { decharger } from '../engine/recharge';
 import { pouvoirDeLObjet } from '../engine/consumables';
 import { bus, EVT } from './bus';
@@ -908,6 +909,8 @@ import {
   simpleBatchTestStep,
   jouerLesFinsDEffet,
 } from './combat/triggeredTest';
+import { sentinelleQuiAlerte } from './combat/sentinelle';
+import { eviterLePremier } from '../engine/premierEvite';
 // Sauvegardes post-touche en registre `HitModifier` ordonné (noyau/combat/hitModifiers, module FEUILLE) : SITE UNIQUE
 // des sauvegardes de touche (applyAttackResult, applyCast), et leur prévision (`faitsAuJet`).
 import {
@@ -1364,13 +1367,16 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   const branches = { onSuccess: EMPTY_FLOW, onFail: onLose }; // le guetteur résiste → pas de Surprise
   // UN SEUL jet d'embusqueur pour toute l'embuscade (l.77) : tiré ici, partagé par la bande et les inlines.
   const aT = rollFrozenOpposedAttacker(sneak, sujetDeLOpposition(opposition), difficulty, opposition.attackerBonusSL, cat);
+  const veille = sentinelleQuiAlerte(get, surprised, sneak, { aT, test: { skill: { id: 'discretion' } } }, difficulty, cat);
+  enfilerAuJournal(get, set, veille.entrees, sneak.id);
+  const aSurprendre = veille.alerte ? [] : surprised;
   // SURFACE (#1262), pas affordance locale : le guetteur d'un AUTRE siège entre dans la bande — c'est SON
   // joueur qui roulera sa rangée. Les deux boucles lisent le MÊME prédicat : décaler l'une perdrait le
   // Test (ni rangée ni inline) ou le doublerait.
-  const bande = surprised.filter((c) => surfaceOf(get, c.id));
-  const step = bande.length ? frozenOpposedBatchStep(bande, test, branches, EMPTY_FLOW, sneak, aT, cat) : undefined;
+  const bande = aSurprendre.filter((c) => surfaceOf(get, c.id));
+  const step = bande.length ? frozenOpposedBatchStep(bande, test, branches, EMPTY_FLOW, sneak, aT, cat, get().scene?.environment) : undefined;
   if (step) pushCombatStep(set, step);
-  for (const c of surprised) {
+  for (const c of aSurprendre) {
     if (surfaceOf(get, c.id)) continue; // sa rangée est dans la bande
     runCombatFlow({ get, set, target: c, caster: sneak, label: 'Surprise', opposedFreeze: aT }, testFlow<Effect>(test, branches.onSuccess, branches.onFail));
   }
@@ -1511,6 +1517,7 @@ export function attackEnv(
   const caseAttaquant = attacker.pos ?? caseCible;
   const sol = terrainEntree(tileAt(scene, caseAttaquant.x, caseAttaquant.y, caseAttaquant.z ?? 0, cat), cat)?.difficulte;
   if (sol) poser(ligneDeRegle('neige-eau-terrain-difficile', sol, { canal }, cat));
+  if (scene.environment) env.push(...incomingAttackLines(target, canal, { attaquant: attacker, milieu: scene.environment }, cat)); // ADE II 04 l.504
   // Empoignade (LDB 14 l.169) : un attaquant NON partie à l'Empoignade, mêlée comme tir.
   poser(grappleEnvMod(attacker, target, enBataille?.combatants ?? [], cat));
   // Couvert de la cible (LDB 14 l.72, l.81, l.86 ; CRB 036 l.159) sur le canal de sa rangée.
@@ -3073,6 +3080,10 @@ export function applyCriticalToTarget(
     return applyHullCriticalToTarget(target, rig, log, set, { ctx, suppressReveal, get });
   }
   if (porteur === 'inerte') throw new Error(`applyCriticalToTarget : « ${target.label} » est inerte, REGIMES_DE_PORTEUR ne lui compte aucune Blessure critique.`);
+  if (eviterLePremier(target, { quoi: 'blessureCritique' }, cat)) {
+    log.push(entreeDeSansObjet(nomDe(target), { motif: 'critiqueEcartee', cause: 'premiereDuJour' }));
+    return 'aucune';
+  }
   // La Localisation est RÉSOLUE par l'appelant (Coup Critique = 1d100 frais via `critWoundLocation`, qui
   // honore aussi la loc choisie « Je ne faillirai pas ! » / le Critique pré-montré ; overkill = loc de
   // touche) et passée telle quelle : `applyCriticalToTarget` ne re-tire JAMAIS la loc → zéro double tirage.
@@ -11850,8 +11861,8 @@ export const TABLES = {
       if (!porteur || !objet) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const pouvoir = pouvoirDeLObjet(objet, objetDuNarratif(get().campaignNarratif, get().catalogue));
       if (pouvoir) decharger(objet, pouvoir, get().gameTime);
-      const ligne = tr('cf.absorption', { objet: dataLabel(objet.label), name: nomDe(porteur), n: de.result.total, de: formatDice(de.spec) });
-      return { applique: [ligneDeTexte(ligne), ...reprendreApresSauvegarde(get, set, a.suite, { absorption: de.result.total })] };
+      const { roll, total } = de.result;
+      return { applique: [{ sorte: 'de', nom: nomDe(porteur), libelle: tr('cf.absorption', { objet: dataLabel(objet.label) }), roll, total }, ...reprendreApresSauvegarde(get, set, a.suite, { absorption: total })] };
     },
     /**
      * APPLIER d'une étape de la grappe de CASSE D'ARME (#1508 T3b-4) : le dé est tombé (lancé ou POSÉ),

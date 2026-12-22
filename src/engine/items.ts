@@ -1025,6 +1025,12 @@ export function isWearable(it: GabaritDObjet, cat: Catalogue = catalogueDuProces
   return sePorteAReception(it) || peutSeSangler(it, cat);
 }
 
+/** L'objet se met en usage sur la fiche : il se porte (`isWearable`), ou il sert à son porteur tant qu'il l'emploie, par ses
+ *  passifs ou ses effets déclenchés. ADE II 04 l.494-505 */
+export function seMetEnUsage(it: GabaritDObjet, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return isWearable(it, cat) || (it.kind === 'misc' && (!!it.passive?.length || !!ficheDObjetPorte(it, resolveTrapping)?.effects?.length));
+}
+
 /** Les objets portés dès la remise. LDB 61 l.21 ; AA 08 l.234 */
 export function sePorteAReception(it: GabaritDObjet): boolean {
   if (it.kind === 'armor' || estUnGanteletVerrouille(it)) return true;
