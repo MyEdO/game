@@ -40,20 +40,26 @@ import { ligneDeGardeRobe, pieceRacine, type EmblemeResolu, type LigneDeGardeRob
 import { footprintN } from '../monde/footprint';
 import { profilDuPorteur } from '../../engine/statblock';
 import { hullNavalTraits } from '../../engine/navalTraits';
+import { isObjet } from '../../engine/structures';
 
 /** La race de rendu d'une espèce : celle de son plan (`planDeLEspece`) ; aucune si l'espèce n'y porte pas la base
  *  humanoïde. */
 const raceDeRendu = (species: string | undefined, cat: Catalogue) => entreeDe('raceAppearance', planDeLEspece(species, cat)?.race?.id, cat);
 
 /** La forme du corps d'un combattant, lue du plan de son espèce (#5410) : son échelle d'art, et le corps de la
- *  garde-robe qu'il porte, s'il n'a pas la base humanoïde (#6433). */
+ *  garde-robe qu'il porte, s'il n'a pas la base humanoïde (#6433) ; d'un objet, le corps de son id (#7418). */
 export interface FormeDuCombattant {
   readonly echelle: number;
   readonly corps?: { readonly id: CorpsId } & Pick<PorteeDeComposition, 'palette'>;
 }
 
-/** La forme du corps de `c` (`FormeDuCombattant`) ; `null` si son espèce n'a aucun plan ou y est omise. */
+/** La forme du corps de `c` (`FormeDuCombattant`) ; `null` si son espèce n'a aucun plan ou y est omise, ou si la
+ *  garde-robe n'a pas le corps de l'objet qu'il est. */
 export function formeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FormeDuCombattant | null {
+  if (isObjet(c)) {
+    const corps = ligneDeGardeRobe('corps', c.creatureId, cat);
+    return corps ? { echelle: 1, corps: { id: corps.id } } : null;
+  }
   const plan = planDeLEspece(c.species, cat);
   if (plan?.echelle === undefined) return null;
   const echelle = plan.echelle;

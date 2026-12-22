@@ -169,6 +169,7 @@ import {
   apercuDuHeros,
   creationDuSiege,
   fabriqueLocale,
+  lanceurDeLaCorde,
   type RefusDuCanal,
 } from '../noyau/index';
 
@@ -326,6 +327,8 @@ export interface CombattantProjete {
   creature: string | null;
   /** Monture, le combattant qui la chevauche (`riderId`) ; `null` : personne. */
   cavalier: string | null;
+  /** Ligne de grappin, le combattant qui la tient (`lanceurDeLaCorde`) ; `null` : personne. MyEdO/game#7418 */
+  lanceur: string | null;
 }
 
 /** Une entité de la scène en exploration : id, genre, nom, case et couche (`SceneEntity.z`, absent : 0). */
@@ -731,6 +734,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     empreinte: footprintN(c, cat),
     creature: c.creatureId ?? null,
     cavalier: c.riderId ?? null,
+    lanceur: (etat.battle && lanceurDeLaCorde(etat.battle, c.id)) ?? null,
   };
 }
 
