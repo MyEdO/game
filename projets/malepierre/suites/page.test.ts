@@ -620,14 +620,14 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
   /** Les boutons `boutons` rendus : fermés, et leur raison. */
   const fermes = (boutons: (HTMLElement | null)[]) => boutons.map((b) => [(b as HTMLButtonElement).disabled, b!.dataset.bulle]);
 
-  /** `bouton` rouvert à la main puis cliqué, comme un geste reçu malgré tout : le refus que la page dit. */
+  /** `bouton` rouvert à la main puis cliqué, comme un geste reçu malgré tout : le refus que la page dit, aucun pour un bouton inerte (#7525). */
   const forcer = (p: ReturnType<typeof page>, bouton: HTMLElement | null) => {
     (bouton as HTMLButtonElement).disabled = false;
     bouton!.click();
     return p.$('.refus')?.textContent;
   };
 
-  it('le chef seul et une création ouverte, la page rouverte, « Renvoyer » le chef est fermé, la raison dite, et refusé au clic ; abandonnée puis engagée, « Renvoyer » et « Engager » se rouvrent (#6048)', () => {
+  it('le chef seul et une création ouverte, la page rouverte, « Renvoyer » le chef est fermé, la raison dite, et inerte au clic ; abandonnée puis engagée, « Renvoyer » et « Engager » se rouvrent (#6048)', () => {
     const stockage = stockageEnMemoire();
     let p = page(stockage);
     const creation = () => p.$('.vue [data-element="bouton"][data-id="creation"]');
@@ -644,7 +644,7 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(renvoyer(), 'la création montrée tient l’écran au gabarit `parcours`').toBeNull();
     p = page(stockage);
     expect(fermes([renvoyer()]), 'la création en cours, « Renvoyer » fermé, la raison dite').toEqual([[true, raison]]);
-    expect(forcer(p, renvoyer()), 'le renvoi reçu malgré tout, refusé au clic').toBe(raison);
+    expect(forcer(p, renvoyer()), 'le renvoi refusé, inerte au clic').toBeUndefined();
     expect(p.gardee().party.map((h) => h.id), 'le chef gardé').toEqual([chef!.id]);
 
     p.cliquer(creation());
@@ -654,7 +654,7 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect([p.gardee().creation, fermes([renvoyer(), engager()]).map(([ferme]) => ferme)], 'engagée, les deux rouverts').toEqual([null, [false, false]]);
   }, 60_000);
 
-  it('la création du chef en cours, rouverte à la fondation, « Engager » un candidat et « Livrer la bataille » sont fermés, la raison dite, et l’engagement refusé au clic ; abandonnée, chacun revient au refus de sa règle (#6048)', () => {
+  it('la création du chef en cours, rouverte à la fondation, « Engager » un candidat et « Livrer la bataille » sont fermés, la raison dite, et l’engagement inerte au clic ; abandonnée, chacun revient au refus de sa règle (#6048)', () => {
     const stockage = stockageDUneBande(3, 0, (o) => {
       leverLesCandidats(o, 2);
       const compagnie = o.partie.etat().compagnieDuGroupe;
@@ -666,7 +666,7 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     const engager = () => p.$(`.vue [data-element="bouton"][data-id="engager/${candidat.id}"]`);
     const raison = t('malepierre.refus.creationEnCours');
     expect(fermes([engager(), livrer(p)]), 'la création en cours, les deux fermés, la raison dite').toEqual([[true, raison], [true, raison]]);
-    expect(forcer(p, engager()), 'l’engagement reçu malgré tout, refusé au clic').toBe(raison);
+    expect(forcer(p, engager()), 'l’engagement refusé, inerte au clic').toBeUndefined();
     expect(effectifDeLaCompagnie(p.gardee(), p.gardee().compagnieDuGroupe), 'la bande vide').toEqual([]);
 
     p.cliquer(creation());
@@ -676,7 +676,7 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
       .toEqual([null, [[refus !== null, refus ? humanizeRefus(refus) : ''], [true, t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER })]]]);
   }, 60_000);
 
-  it('le choix des règles au bout du cartouche : la 5e du jeu tenue, sa création en procédure 5e ; la 4e rouvre la partie neuve à sa graine sous la 4e, sa création en procédure 4e, puis la 5e sous la 5e ; un membre à la bande, chaque valeur fermée, la raison dite, et refusée au clic (#7000)', () => {
+  it('le choix des règles au bout du cartouche : la 5e du jeu tenue, sa création en procédure 5e ; la 4e rouvre la partie neuve à sa graine sous la 4e, sa création en procédure 4e, puis la 5e sous la 5e ; un membre à la bande, chaque valeur fermée, la raison dite, et inerte au clic (#7000)', () => {
     const regles = (p: ReturnType<typeof page>) => [...p.racine.querySelectorAll<HTMLButtonElement>('.vue .cadre.de-titre [data-primitive="choixDesRegles"] .plaque')];
     const tenues = (p: ReturnType<typeof page>) => regles(p).map((b) => [b.textContent, b.classList.contains('armee')]);
     const valeur = (p: ReturnType<typeof page>, coeur: string) => regles(p).find((b) => b.textContent === coeur) ?? null;
@@ -712,7 +712,7 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     const raison = t('ecran.groupe.coeur.refus.groupe');
     expect(regles(bande).map((b) => [b.disabled, b.dataset.bulle]), 'un membre à la bande, chaque valeur fermée, la raison dite').toEqual([[true, raison], [true, raison]]);
     const membres = bande.gardee().party.map((h) => h.id);
-    expect(forcer(bande, valeur(bande, '4e')), 'la valeur reçue malgré tout, refusée au clic').toBe(raison);
+    expect(forcer(bande, valeur(bande, '4e')), 'la valeur refusée, inerte au clic').toBeUndefined();
     expect([coeur(sb), bande.gardee().party.map((h) => h.id)], 'la partie inchangée').toEqual(['5e', membres]);
   }, 60_000);
 });
