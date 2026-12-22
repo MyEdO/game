@@ -1,13 +1,13 @@
 /** Le dedans d'une maison tracée dans l'Atelier des villes : le plan que lisent la 3D et la marche, et ce qui y cloche. MyEdO/game#7260 */
-import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
-import { parserSousCatalogue } from '../../../data/schemas/catalogue/references';
-import { batimentSchema, type Batiment } from '../../../data/schemas/grammaire/batiment';
-import { t } from '../../../i18n';
-import { atelierDuMonde } from '../bati/atelierDuMonde';
-import type { RepereTrace } from '../bati/tracerEmprise';
-import { emptyScene, type Emprise } from '../scene';
-import { PlanRefuse, type PlanDuBatiment } from './plan';
-import { maisonsVoisines, signalementsDuBatiment } from './verifications';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { batimentSchema, type Batiment } from '../../data/schemas/grammaire/batiment';
+import { t } from '../../i18n';
+import { atelierDuMonde } from '../monde/bati/atelierDuMonde';
+import type { RepereTrace } from '../monde/bati/tracerEmprise';
+import { emptyScene, type Emprise } from '../monde/scene';
+import { PlanRefuse, type PlanDuBatiment } from '../monde/batiment/plan';
+import { maisonsVoisines, signalementsDuBatiment } from '../monde/batiment/verifications';
 
 /** Jusqu'où (m) une emprise voisine compte : ses murs bouchent portes et fenêtres. */
 const VOISINAGE_M = 4;
