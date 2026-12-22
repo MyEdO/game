@@ -75,6 +75,7 @@ import {
 } from './types';
 import { weatherTestMods } from './weatherTestMod';
 import { precipitationTestMods } from './seaWeather';
+import { hitLocationByShape } from './localisationDuCoup';
 import { findTableEntry } from './tables';
 import { maxBy } from './pick';
 import {
@@ -82,7 +83,7 @@ import {
   drDesEtats,
   drPassifs,
   desavantageDesEtats,
-  avantagesPassifs,
+  sourcesDAvantage,
   cannotDefend,
   hasCondition,
   COND,
@@ -218,16 +219,6 @@ export function hitLocation(reversed: number, cat: Catalogue = catalogueDuProces
   return hitLocationByShape(reversed, 'humanoide', cat);
 }
 
-/**
- * Localisation selon la FORME du corps (LDB « Point d'Impact des Créatures » p.312), data-driven.
- * Humanoïde / quadrupède / oiseau partagent la table humanoïde (seule l'étiquette change, p.312) ;
- * serpent (01-19 Tête / 20-00 Corps) et araignée (01-09 / 10-79 Pattes / 80-00 Abdomen) ont la leur.
- */
-export function hitLocationByShape(reversed: number, shape: BodyShape = 'humanoide', cat: Catalogue = catalogueDuProcessus()): HitLocation {
-  const { shapes } = garanti(cat['localisation.json']?.personnage, 'personnage', 'table de localisation');
-  return findTableEntry(shapes[shape] ?? shapes.humanoide, reversed).loc;
-}
-
 /** Localisation d'un coup (d100) sur un BATEAU du gréement donné — `ShipLocation`. `tableId` choisit la
  *  table : `navire` (MDG 13, défaut) ou `navire-fluvial` (MSRC 7). Un id inconnu LÈVE : une coque
  *  fluviale mal orthographiée se résoudrait sinon sur la table maritime, sans un mot. */
@@ -322,10 +313,12 @@ function combatSkillPick(c: Combatant, kind: 'melee' | 'distance', weapon: Weapo
   if (weapon?.resolveChar) return { charKey: weapon.resolveChar, advances: 0 };
   const charKey = combatCharKey(kind, weapon);
   const skillId = weaponSkillId(kind);
-  // Créature du Bestiaire sans Compétences imprimées. CRB 103 l.19 ; #6968
+  // Tout PNJ à son arme de tir, `[entériné 2026-12-22]` ; créature du Bestiaire sans Compétences imprimées à toute arme.
+  // LDB 85 l.9 ; CRB 103 l.19 ; MyEdO/game#7417 ; #6968
   const profil = c.porteurDeFiche?.parcours || c.porteurDeFiche?.statblock ? undefined : profilDuPorteur(c.porteurDeFiche, ctx.cat);
+  const sansPenalite = (kind === 'distance' && !!c.porteurDeFiche) || (!!profil && !profil.skills?.length);
   const sansAugmentation = (w: Weapon, skill?: RefDesignee) => {
-    if (profil && !profil.skills?.length) return { charKey, ...(skill ? { skill } : {}), advances: 0 };
+    if (sansPenalite) return { charKey, ...(skill ? { skill } : {}), advances: 0 };
     const consequence = sansAugmentationDuGroupe(w, ctx.cat);
     return { charKey, ...(skill ? { skill } : {}), advances: 0, sansAugmentation: true as const, ...(consequence ? { consequence } : {}) };
   };
@@ -929,6 +922,9 @@ export function conditionModLines(c: Combatant, ctx: EtatTestCtx = {}, cat: Cata
   return combatTestPenaltyParts(c, ctx, cat);
 }
 
+/** Le moteur ne lit pas la partie : une source à Condition s'y verse au dé, par le noyau (`modulerLeJet`). */
+const SANS_ETAT_DE_PARTIE = (): boolean => false;
+
 /** Contexte d'une attaque pour `attackModifiers` : une distance mesurée (`distanceTiles`, en cases) voyage avec
  *  l'échelle de sa scène (`metresPerTile`, `sceneMetresPerTile`), LDB 15 l.12. */
 export type AttackModOpts = { kind: 'melee' | 'distance'; location?: HitLocation | null; env?: LigneDeModificateur[]; flankRear?: boolean }
@@ -952,7 +948,7 @@ export function attackModifiers(
   verser(out, advantageModLine(attacker, cat));
   const etat: EtatTestCtx = { skill: weapon.resolveChar ? undefined : weaponSkillId(opts.kind), characteristic: weapon.resolveChar ?? (opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat'), attaque: opts.kind };
   out.mods.push(...conditionModLines(attacker, etat, cat));
-  verser(out, ...drDesEtats(attacker, etat, cat), ...drPassifs(attacker, etat, cat), ...desavantageDesEtats(attacker, etat, cat), ...avantagesPassifs(attacker, etat, cat));
+  verser(out, ...drDesEtats(attacker, etat, cat), ...drPassifs(attacker, etat, cat), ...desavantageDesEtats(attacker, etat, cat), ...sourcesDAvantage(attacker, { ...attackTestOf(attacker, weapon, opts.kind, { cat }), attaque: opts.kind }, SANS_ETAT_DE_PARTIE, cat));
   if (attacker.nextActionPenalty) out.mods.push({ label: 'Maladresse (Round précédent)', value: attacker.nextActionPenalty, famille: 'jet', ref: RULE_REF['maladresse-tableau-des-oups'] });
   // Amputation (LDB 18 l.251/263) : pénalité CONTEXTUELLE à l'arme — s'applique ssi l'arme implique la main blessée.
   out.modsDR.push(...drDePrise(attacker, weapon));
@@ -1126,7 +1122,8 @@ export function defenseModifiers(
   verser(out, advantageModLine(defender, cat));
   const etat: EtatTestCtx = { skill: mode === 'parade' ? weaponSkillId('melee') : mode === 'esquive' ? 'esquive' : undefined, characteristic: defenseTestChar(mode) ?? undefined };
   out.mods.push(...conditionModLines(defender, etat, cat));
-  if (mode === 'parade') verser(out, ...drDesEtats(defender, etat, cat), ...drPassifs(defender, etat, cat), ...desavantageDesEtats(defender, etat, cat), ...avantagesPassifs(defender, etat, cat));
+  if (mode === 'parade') verser(out, ...drDesEtats(defender, etat, cat), ...drPassifs(defender, etat, cat), ...desavantageDesEtats(defender, etat, cat));
+  if (mode !== 'social') verser(out, ...sourcesDAvantage(defender, testDeDefenseArmee(defender, mode, weapon, cat), SANS_ETAT_DE_PARTIE, cat));
   if (defender.defensiveStance) verser(out, ligneDeRegle('sur-la-defensive', 'sur-la-defensive', undefined, cat));
   if (mode !== 'social') verser(out, ...(defenseEnv?.[mode] ?? []));
   if (mode === 'parade') {

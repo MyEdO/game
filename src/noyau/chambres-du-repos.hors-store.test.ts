@@ -10,7 +10,6 @@ import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import { refusDuChoix } from './choixDeFenetre';
 import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
-import { t } from '../i18n';
 import { toBrass } from '../engine/money';
 import { withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -58,7 +57,7 @@ describe('chambres de la nuit (LDB 66 l.28)', () => {
   it('à 3 héros, le troisième qui vise la chambre pleine est refusé par le verbe de choix', () => {
     nuitALAuberge(['a', 'b', 'c']);
     expect(banc.getState().pendingRest!.perHero.c.lodging).toBe('chambre-2');
-    expect(refusDuChoix(banc.getState(), 'repos', 'couchage', 'chambre-1', 'c')).toBe(t('rf.chambrePleine'));
+    expect(refusDuChoix(banc.getState(), 'repos', 'couchage', 'chambre-1', 'c')).toEqual({ motif: 'chambrePleine' });
     banc.getState().fenetreChoisir('repos', 'couchage', 'chambre-1', 'c');
     expect(banc.getState().pendingRest!.perHero.c.lodging).toBe('chambre-2');
     expect(chambres().find((c) => c.id === 'chambre-1')!.occupants).toEqual(['a', 'b']);
@@ -73,7 +72,7 @@ describe('chambres de la nuit (LDB 66 l.28)', () => {
   it('à 5 héros, le cinquième qui vise la grande chambre pleine est refusé par le verbe de choix', () => {
     nuitALAuberge(['a', 'b', 'c', 'd', 'e']);
     for (const id of ['a', 'b', 'c', 'd']) banc.getState().fenetreChoisir('repos', 'couchage', 'grande-1', id);
-    expect(refusDuChoix(banc.getState(), 'repos', 'couchage', 'grande-1', 'e')).toBe(t('rf.chambrePleine'));
+    expect(refusDuChoix(banc.getState(), 'repos', 'couchage', 'grande-1', 'e')).toEqual({ motif: 'chambrePleine' });
     banc.getState().fenetreChoisir('repos', 'couchage', 'grande-1', 'e');
     expect(banc.getState().pendingRest!.perHero.e.lodging).toBe('chambre-3');
     expect(chambres().find((c) => c.id === 'grande-1')!.occupants).toEqual(['a', 'b', 'c', 'd']);
@@ -99,6 +98,6 @@ describe('chambres de la nuit (LDB 66 l.28)', () => {
 
   it('un id qui n’est pas un couchage offert est refusé par le verbe de choix', () => {
     nuitALAuberge(['a', 'b']);
-    expect(refusDuChoix(banc.getState(), 'repos', 'couchage', 'chambre-x', 'a')).toBe(t('choix.refus.valeur'));
+    expect(refusDuChoix(banc.getState(), 'repos', 'couchage', 'chambre-x', 'a')).toEqual({ motif: 'choixFerme' });
   });
 });

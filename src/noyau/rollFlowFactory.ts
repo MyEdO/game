@@ -20,7 +20,12 @@
  * `roll-modal-invariant.hors-store.test.ts` continue de vérifier.
  */
 import { nommerLesDes, type DiceSpec } from '../engine/dice';
-import { ligneDeTexte, type EntreeDuJournal, type FermetureDuJet, type RefusDuCanal } from '../engine/journal';
+import {
+  ligneDeTexte,
+  type EntreeDuJournal,
+  type FermetureDuJet,
+  type RaisonDuRefus,
+} from '../engine/journal';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -62,6 +67,7 @@ import {
   cibleDuTest,
   type Cible,
   type CibleMesuree,
+  contexteDuJet,
 } from '../engine/tests';
 import {
   applyReverse,
@@ -168,7 +174,7 @@ export function actorInfluenceView(
     forcerLaReussite,
     relanceUnique: !!entreeOfferteDe('regles', 'relance', cat),
     freeReroll: freeRerollAvailable(actor, teste),
-    chanceInterdite: !!actor && !!teste && !('puissance' in teste) && chanceInterdite(actor, teste, cat),
+    chanceInterdite: !!actor && chanceInterdite(actor, teste && !('puissance' in teste) ? teste : undefined, cat),
   };
 }
 
@@ -322,7 +328,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
     /** Flux SÉQUENTIEL : le refus du slot `pid` qui ne se joue pas maintenant, `null` s'il se joue. Un verbe refusé
      *  le dit (`refuserGeste`) et ne fait rien ; une lecture (`reverseAvailable`) n'en écrit rien. Absent : tout slot
      *  se joue. */
-    refusDuSlot?: (s: Jeu & Partial<CatalogueDeLaPartie>, pid: string) => RefusDuCanal | null;
+    refusDuSlot?: (s: Jeu & Partial<CatalogueDeLaPartie>, pid: string) => RaisonDuRefus | null;
     /** Le jet sans rangée de la fenêtre, quand il n'est pas celui de chaque rangée à lancer (`rangeesALancer`) : la
      *  séquence entière (« Tout résoudre », `cascade`). Absent : chaque rangée à lancer. */
     sansRangee?: (get: Get, set: Set) => void;
@@ -430,7 +436,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   onCancel?: (get: Get, set: Set, p: P) => void;
   /** Refus de l'annulation, dit au joueur (`refuserGeste`), `null` quand elle se joue. Lu avant
    *  `onCancel` et le teardown par défaut. */
-  refusDAnnuler?: (s: Jeu, p: P) => RefusDuCanal | null;
+  refusDAnnuler?: (s: Jeu, p: P) => RaisonDuRefus | null;
   /** Jet INITIAL métier (garde de phase, effets avant le jet, journal), symétrique d'`onCancel`.
    *  PRÉSENT ⇒ il OWN le jet tant qu'il n'est pas lancé : `lancer` lui délègue tout. ABSENT ⇒ `lancer` résout par
    *  `spec.resolve`. */
@@ -809,13 +815,17 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   const dieWrite: ((s2: Jeu, slot: Slot, a: Combatant | undefined, g: Get, tr: TestResult, p2: P) => Partial<Slot> | null) | undefined =
     spec.die?.write ?? (L ? (s2, slot, a, g, tr, p2) => (a ? L.applyRoll(s2, slot, a, g, tr, p2) : null) : undefined);
   /** Le jet d'un slot (#4848), composé ICI pour les trois constructions de la fabrique (dé par défaut de la Résilience,
-   *  dé choisi ou fixé, Résistance) : son porteur, l'acteur du slot (`spec.actor`, `null` sans acteur), et ce qu'il teste. */
-  const jetDuSlot = (a: Combatant | undefined, teste: CeQueTeste): JetDeTest => ({ porteur: a?.id ?? null, teste });
+   *  dé choisi ou fixé, Résistance) : son porteur, l'acteur du slot (`spec.actor`, `null` sans acteur), ce qu'il teste, son contexte et
+   *  sa menace, celle du pending à défaut de celle du slot. */
+  const jetDuSlot = (a: Combatant | undefined, teste: CeQueTeste, slot: Slot, p2: P): JetDeTest => {
+    const { contexte, psych, menace } = slot as Slot & Pick<JetDeTest, 'contexte' | 'psych'>;
+    return { porteur: a?.id ?? null, teste, ...contexteDuJet({ contexte, psych, menace: menace ?? p2.menace }) };
+  };
   /** Le jet du dé choisi ou fixé : ce qu'il teste vient de la source de l'écrivain (`die.teste`, sinon `lens.teste`).
    *  `null` : le dé n'est pas un Test. */
   const jetDuDe = (s2: Jeu, slot: Slot, a: Combatant | undefined, p2: P): JetDeTest | null => {
     const teste = spec.die ? spec.die.teste(s2, slot, a, p2) : a && L ? L.teste(s2, slot, a, p2) : undefined;
-    return teste ? jetDuSlot(a, teste) : null;
+    return teste ? jetDuSlot(a, teste, slot, p2) : null;
   };
   /** Ce flux sait-il RÉÉVALUER un dé saisi ? (lire où vit le dé ET réécrire l'issue re-dérivée.) */
   const fixable = !!dieRead && !!dieWrite;
@@ -900,7 +910,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
           // 0 pour un Test rendu aux dés, #1000). LDB 17 l.68 ; CRB 025 l.32
           const die = bestForcedRoll(tgt.valeur);
           const sl = Math.max(evaluateTest(die, tgt).sl, floor);
-          return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(actor, L.teste(s, loc.slot, actor!, p)), die, tgt, sl, cur?.base), p);
+          return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(actor, L.teste(s, loc.slot, actor!, p), loc.slot, p), die, tgt, sl, cur?.base), p);
         }
       : () => spec.resolve(s, loc.slot, actor, get, {}, p);
     const reserve = garanti(actorInfluenceView(actor, undefined, undefined, catalogueDu(s)).forcerLaReussite?.reserve, actor.id, 'réserve du forçage');
@@ -1070,7 +1080,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       // CIBLE : `lensDieTarget` (le jet POSÉ fait foi) — `dieTarget` seul s'éteint sur un Test déjà réussi,
       // et l'auto-succès du talent, offert APRÈS une réussite, se serait forcé contre une cible 0.
       const resolveResist = L
-        ? (sl: number) => { const cur = L.actorTR(loc.slot); const tgt = lensDieTarget(loc.slot, actor, s) ?? cibleDuTest(0); return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(actor, L.teste(s, loc.slot, actor!, p)), 1, tgt, sl, cur?.base), p); }
+        ? (sl: number) => { const cur = L.actorTR(loc.slot); const tgt = lensDieTarget(loc.slot, actor, s) ?? cibleDuTest(0); return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(actor, L.teste(s, loc.slot, actor!, p), loc.slot, p), 1, tgt, sl, cur?.base), p); }
         : (sl: number) => spec.resolve(s, loc.slot, actor, get, { sl }, p);
       opResist(slot, actor, spec.rolled(loc.slot, s), spec.outcome(loc.slot, s), resolveResist, loc.commit, get().catalogue);
     },

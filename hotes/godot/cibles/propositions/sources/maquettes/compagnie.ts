@@ -35,5 +35,5 @@ export const groupe = (dits: Partial<Record<Id, Dit>> = {}, choisi: Id | null = 
   ...(dits[id] ? { dit: dits[id] } : {}), ...(id === choisi ? { choisi: true } : {}),
 }));
 
-/** Le groupe au bandeau du kit (`herosDuBandeau`), aucune fiche ouverte. */
-export const groupeAuBandeau = (): Entite[] => IDS.map((id) => herosDuBandeau(id, HEROS[id].nom, HEROS[id].carriere, [HEROS[id].blessures, HEROS[id].max]));
+/** Le groupe au bandeau du kit (`herosDuBandeau`), aucune fiche ouverte ; `indemne`, sans aucune Blessure perdue. */
+export const groupeAuBandeau = (indemne = false): Entite[] => IDS.map((id) => herosDuBandeau(id, HEROS[id].nom, HEROS[id].carriere, [indemne ? HEROS[id].max : HEROS[id].blessures, HEROS[id].max]));

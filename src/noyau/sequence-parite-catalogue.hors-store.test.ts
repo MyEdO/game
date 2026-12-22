@@ -30,7 +30,7 @@ import { ammoFamilyLabel } from '../engine/items';
 import { spellMoney } from '../engine/money';
 import { traitArgSkeleton } from '../engine/traits/dispatch';
 import { validateCareerChange, type AdvanceResult } from '../engine/advancement';
-import { humanizeRefus, refusDit } from './codex/refus';
+import { humanizeRefus } from './codex/refus';
 import { talentMaxLabel } from '../engine/careerSlots';
 import type { Combatant } from '../engine/types';
 import { entreeDeCompte, entreeDeDonnee, entreeDeJalon } from '../engine/journal';
@@ -530,7 +530,7 @@ const V8C5: Site[] = [
   {
     site: 'advancement.ts — refus de changement de carrière (PRODUCTION)',
     avant: 'nouvelle carrière : 1er niveau uniquement',
-    apres: refusDit(raisonDe(validateCareerChange(
+    apres: humanizeRefus(raisonDe(validateCareerChange(
       { career: 'roturier', careerLevel: 1, xp: 1000 } as Combatant,
       'chasseur-de-primes', 3,
       { completed: true, targetLevelExists: true, sameClass: false, gmJump: false },

@@ -24,7 +24,7 @@ import {
   achatALEchoppe,
   opsSurUnMembre,
   prixDAchat,
-  refusDit,
+  humanizeRefus,
   refusDuMontant,
   fromBrass,
   toBrass,
@@ -190,7 +190,7 @@ const DEPART = echoppe('avitailleur', VIVRES_DU_DEPART);
  *  le couvrent pas (`refusDuMontant`) ; `null` s'il le peut. */
 function refusDAchat(e: PartieDuRoguelite, h: Heros, prix: Money): string | null {
   if (e.expedition && e.etat.party.some((c) => c.id === h.c.id)) return 'Ce héros est en expédition.';
-  return refusDit(refusDuMontant(e.etat, prix, 'compagnie'));
+  return humanizeRefus(refusDuMontant(e.etat, prix, 'compagnie'));
 }
 
 /** Le geste que `geste` fait sur l'objet neuf de l'acheteur, lu dans la partie au moment de le jouer (`neuf`). */
@@ -226,7 +226,7 @@ function essaiDeLArme(e: PartieDuRoguelite, h: Heros, armeId: string) {
   const essai = { ...gabaritDObjet(armeId)!, uid: '' };
   const slot: 'main' | 'secondaire' = tenue === 'secondaire' || (tenue === 'tir' && secondeArmeDeTir(h, lo.main, essai)) ? 'secondaire' : 'main';
   const avecLArme = { ...h.c, items: [essai, ...(h.c.items ?? [])] };
-  return refusDit(refusEmplacementDeMain(e.etat, avecLArme, lo.id, slot, essai.uid)) ?? { tenue, prix, lo, enMain, slot };
+  return humanizeRefus(refusEmplacementDeMain(e.etat, avecLArme, lo.id, slot, essai.uid)) ?? { tenue, prix, lo, enMain, slot };
 }
 
 /** La forge joint au héros `id` un lot de la munition `munition` d'une arme de tir, sans prix. */
@@ -250,7 +250,7 @@ export function acheterUneArme(e: PartieDuRoguelite, id: string, armeId: string,
   const munition = MUNITIONS[armeId];
   let refusDeLaMain: string | null = null;
   const achat = acheter(e, h, forge(e), armeId, ancien && cederLAncienne ? [ancien] : [], (surLeNeuf) => [
-    surLeNeuf((uid) => (s) => { const g = gesteDeLaMain(h.c.id, lo.id, slot, uid)(s); refusDeLaMain = refusDit(g?.refus ?? null, e.etat.catalogue); return g; }),
+    surLeNeuf((uid) => (s) => { const g = gesteDeLaMain(h.c.id, lo.id, slot, uid)(s); refusDeLaMain = humanizeRefus(g?.refus ?? null, e.etat.catalogue); return g; }),
     gesteDePrendreLaPanoplie(h.c.id, enMain.id),
   ]);
   const neuve = achat.neuf;

@@ -34,7 +34,7 @@ import {
   type CauseDuDeces,
   type EffectSource,
 } from './types';
-import { evalCondition, flowLitLaCondition, walkFlow } from './flowCore';
+import { evalCondition, flowLitLaCondition, walkFlow, type Condition } from './flowCore';
 import { conditionLockCtx } from './actorView';
 import { tickRound, tickTurn, type Duration } from './duration';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -60,7 +60,7 @@ import type { ETATS_A_AUTEUR } from './etatsAAuteur.generated';
 import { ETATS_HORS_DE_COMBAT } from './etatsHorsDeCombat';
 import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import { rollTest, isDoubleRoll, DIFFICULTY_LADDER, type TestResult } from './tests';
-import type { TestDesigne } from './skills';
+import { effectiveSkillCharKey, type TestDesigne } from './skills';
 import { dropExpiredGrantedPsych, dropExpiredGrantedTraits, grantPsychTrait, grantTrait, sansLeTraitPsy } from './grantedTraits';
 import { dropExpiredGrantedResources } from './grantedResources';
 import { dropExpiredGrantedWeapons } from './conjuredWeapons';
@@ -1060,7 +1060,7 @@ function poolWinner(cand: PoolCandidate[]): PoolCandidate | undefined {
 }
 
 /** L'unité d'un modificateur d'État au Test : `pourcent` quand son op ne porte pas d'`unite` ; l'Avantage, qui ne se pose
- *  pas en pool, se lit à `avantagesPassifs`. */
+ *  pas en pool, se lit à `sourcesDAvantage`. */
 type UniteDuPool = 'pourcent' | Exclude<NonNullable<Extract<GameOp, { op: 'testMod' }>['unite']>, 'avantage'>;
 
 /** Les gagnants du pool des États au Test `ctx`, un par unité, les N États ignorés retirés de chaque unité
@@ -1090,16 +1090,26 @@ export function desavantageDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalog
   return g?.src ? [{ label: srcLabel(g.src, g.nature, cat), famille: 'jet', ref: g.src, sens: 'desavantage', cause: `${g.src.category}/${g.src.id}` }] : [];
 }
 
-/** Les sources d'Avantage que les modificateurs passifs de `c` (`testMod { unite: 'avantage' }`) donnent au Test `ctx`, une
- *  par modificateur, ceux de tous ses Traits compris : un Avantage ne se cuit pas au profil, à la différence des
- *  modificateurs de Caractéristique que `passiveMods` ne lit qu'aux Traits appliqués en direct. CRB 024 l.50-54 ;
- *  CRB 115 l.62 */
-export function avantagesPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeSource[] {
+/** Le Test que jugent les sources d'Avantage du porteur : ce qu'il teste, et son contexte. */
+export type SujetDAvantage = SujetDeLaLigneTests & Omit<EtatTestCtx, 'skill' | 'characteristic'>;
+
+/** Les sources d'Avantage que `c` porte au Test `sujet` : une par modificateur passif (`testMod { unite: 'avantage' }`),
+ *  ceux de tous ses Traits compris, un Avantage ne se cuisant pas au profil, et une par Talent dont une ligne « Tests »
+ *  donne l'Avantage ou le dé des unités (`matchApplies`, `whenHolds` pour ses Conditions). Seul lieu qui les rend.
+ *  CRB 024 l.50-54 ; CRB 115 l.62 ; CRB 021 l.5, l.680 */
+export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds: (cond: Condition) => boolean, cat: Catalogue): LigneDeSource[] {
+  const ctx: EtatTestCtx = { ...sujet, skill: sujet.skill?.id, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) };
   const traits = [...(c.traits ?? []), ...(c.liveTraits ?? []).filter((l) => !c.traits?.some((t) => t.id === l.id))];
   const mods = [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits'), ...traitPassiveMods(traits, cat)];
-  return mods.flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat)
-    ? [{ label: srcLabel(m.src, '', cat), famille: 'jet' as const, ref: m.src, sens: 'avantage' as const, cause: `${m.src.category}/${m.src.id}` }]
-    : []));
+  const sources: { ref: CodexTarget; sens: LigneDeSource['sens'] }[] = [
+    ...mods.flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat) ? [{ ref: m.src, sens: 'avantage' as const }] : [])),
+    ...effectiveTalents(c, cat)
+      .flatMap((t) => {
+        const donne = entreeDe('talents', t.talentId, cat)?.test?.matches.find((m) => m.donne && m.donne !== 'dispense' && matchApplies(m, t.spec, sujet, whenHolds))?.donne;
+        return donne && donne !== 'dispense' ? [{ ref: { category: 'talents' as const, id: t.talentId }, sens: donne }] : [];
+      }),
+  ];
+  return sources.map(({ ref, sens }) => ({ label: srcLabel(ref, '', cat), famille: 'jet', ref, sens, cause: `${ref.category}/${ref.id}` }));
 }
 
 /** Les modificateurs de DR que les passifs de `c` hors du pool des États et des Sorts (`testMod { unite: 'dr' }` : objet
@@ -1129,6 +1139,7 @@ function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue):
 import { passivePartLine } from './trauma';
 import { nomDe } from './nom';
 import { determinationDe, effectiveTalents } from './talentEffects';
+import { matchApplies, type SujetDeLaLigneTests } from './talentsPossedes';
 import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from './journal';
 export { passivePartLine };
 

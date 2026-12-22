@@ -42,7 +42,7 @@ Une créature bipède à mains peut recevoir toute arme et toute armure du *Cons
 
 > « *Armour* and *weapons* given to bipedal creatures with hands are just suggestions. If the GM wishes, such creatures could be armed and armoured with anything from the Consumer Guide, and can be assumed to have any Skills they need to use the items without penalty. » — `CRB 103 l.19`
 
-**Lecture retenue** (#6968) : le « *If the GM wishes* » se tranche ainsi : une créature du Bestiaire dont le profil n'imprime aucune Compétence manie sans pénalité les armes qu'elle porte, celles de ses Traits comme celles qu'une scène lui donne, Atouts compris ; un profil qui imprime des Compétences suit la règle d'une arme maniée sans Augmentation dans son Groupe (`CRB 086 l.19`).
+**Lecture retenue** (#6968) : le « *If the GM wishes* » se tranche ainsi : une créature du Bestiaire dont le profil n'imprime aucune Compétence manie sans pénalité les armes qu'elle porte, celles de ses Traits comme celles qu'une scène lui donne, Atouts compris ; un profil qui imprime des Compétences suit la règle d'une arme maniée sans Augmentation dans son Groupe (`CRB 086 l.19`), sauf à son arme de tir : tout PNJ tire avec elle sans pénalité, que son profil imprime ou non la Compétence (arbitrage du 2026-12-22, #7417).
 
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiairelire-un-profil-du-bestiary)
 

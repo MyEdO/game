@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDeLaPartie } from './contenu';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { nouvelEntete, ouvrirLaPartie, scenarioDeTest } from './partieDeTest';
+import { ouvrirLaPartieDuCommun } from './partieDuCommun';
 import { zonesDesScenarios } from './scenarios';
 import { ErreurDeGeste } from './partie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -32,6 +33,15 @@ describe('le catalogue d’une partie', () => {
     try {
       expect(partie.etat().scene?.id, 'la scène du scénario remis').toBe(REMIS.construire(idsDeTest, CAT).scene.id);
       expect(partie.etat().battle, 'son combat d’entrée').toBeTruthy();
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('`ouvrirLaPartieDuCommun` ouvre un scénario du catalogue commun sous ce que déclare le contenu du commun', () => {
+    const { partie } = ouvrirLaPartieDuCommun(nouvelEntete(COMMUN, DOME.id, { graine: 7 }), () => {});
+    try {
+      expect([partie.etat().scene?.id, partie.etat().tailleDuGroupe]).toEqual([DOME.construire(idsDeTest, CAT).scene.id, contenuDuCommun.tailleDuGroupe]);
     } finally {
       partie.fermer();
     }

@@ -22,6 +22,7 @@ import {
 } from './character';
 import { hashSeed } from './dice';
 import { garanti } from '../lib/garanti';
+import { texteDeLaFaute, type FauteDeDonnee } from './fauteDeDonnee';
 import { carriereActuelle, designationsDeCarriere, refusDuParcours, talentsDuParcours, type ParcoursDeCarriere } from './pnjDeCarriere';
 import { contexteDeNaissanceDObjet, customTrapping, inventaireDesDotations, type DotationResolue } from './items';
 import { baseWithTalents, talentCharBonusById } from './talentEffects';
@@ -105,10 +106,10 @@ export const especeDeLaFiche = (fiche: Pick<FicheDeHeros, 'speciesId'>, cat: Cat
 type FicheJugee = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'talents' | 'variante'>;
 
 /** Les Caractéristiques stockées et les Talents acquis de `fiche`, ou la faute qui la refuse. */
-function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: Characteristics; talents: TalentInstance[] } | { refus: string } {
+function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: Characteristics; talents: TalentInstance[] } | { refus: FauteDeDonnee } {
   const espece = especeDeLaFiche(fiche, cat);
-  if (!espece) return { refus: `espèce inconnue « ${fiche.speciesId} »` };
-  if (fiche.variante && !poseDeLaVariante(espece, fiche.variante, cat)) return { refus: `variante « ${fiche.variante.facultatif} » hors de celles que l'espèce offre` };
+  if (!espece) return { refus: { motif: 'ficheEspeceInconnue', espece: fiche.speciesId } };
+  if (fiche.variante && !poseDeLaVariante(espece, fiche.variante, cat)) return { refus: { motif: 'ficheVarianteNonOfferte', variante: fiche.variante.facultatif } };
   const refus = refusDuParcours(fiche.parcours, porteurDeLEspece(espece, cat), cat);
   if (refus) return { refus };
 
@@ -122,13 +123,13 @@ function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: 
   const charModEnTete = [...fiche.talents].sort((a, b) => Number(talentCharBonusById(b.id, cat) !== null) - Number(talentCharBonusById(a.id, cat) !== null));
   const rang = (id: string, spec?: string): number => fiche.talents.findIndex((t) => refKey(t.id, t.spec) === refKey(id, spec));
   for (const t of charModEnTete) {
-    for (let i = 0; i < t.times; i++) if (!acquerirTalent(porteur, t, cat)) return { refus: `Talent « ${refKey(t.id, t.spec)} » au-delà de son Maxi.` }; // LDB 10 l.18
+    for (let i = 0; i < t.times; i++) if (!acquerirTalent(porteur, t, cat)) return { refus: { motif: 'ficheTalentAuDelaDuMaxi', ref: refKey(t.id, t.spec) } }; // LDB 10 l.18
   }
   return { characteristics, talents: [...(porteur.talents ?? [])].sort((a, b) => rang(a.talentId, a.spec) - rang(b.talentId, b.spec)) };
 }
 
 /** La faute qui refuse la fiche `fiche` sous `cat` (`acquisDeLaFiche`), `undefined` si `heroDeFiche` l'assemble. */
-export function refusDeLaFiche(fiche: FicheJugee, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+export function refusDeLaFiche(fiche: FicheJugee, cat: Catalogue = catalogueDuProcessus()): FauteDeDonnee | undefined {
   const acquis = acquisDeLaFiche(fiche, cat);
   return 'refus' in acquis ? acquis.refus : undefined;
 }
@@ -138,7 +139,7 @@ export function refusDeLaFiche(fiche: FicheJugee, cat: Catalogue = catalogueDuPr
  *  comprises (LDB 05 l.463) ; lève sur la faute de `refusDeLaFiche`. */
 export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const acquis = acquisDeLaFiche(fiche, cat);
-  if ('refus' in acquis) throw new Error(`Fiche « ${fiche.id} » : ${acquis.refus}`);
+  if ('refus' in acquis) throw new Error(`Fiche « ${fiche.id} » : ${texteDeLaFaute(acquis.refus)}`);
   const { characteristics, talents } = acquis;
   const espece = especeDeLaFiche(fiche, cat)!;
   const actuelle = carriereActuelle(fiche.parcours)!;

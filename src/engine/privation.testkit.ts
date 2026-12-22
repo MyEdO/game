@@ -42,9 +42,9 @@ function jouerLeJour<R extends { log: Applique | object[] }>(c: Combatant, jour:
   return { ...r, log: [...r.log, ...issue.log], damage: issue.damage, test: { besoin, cible: jet.target, reussi: jet.success } };
 }
 
-/** Un jour de nourriture (`dailyFoodUpkeep`), son Test joué. */
-export const jourDeVivres = (c: Combatant, gardeManger: GardeManger, resVal: number, rng: RNG, cat: Catalogue = catalogueDuProcessus()) =>
-  jouerLeJour(c, (defer) => dailyFoodUpkeep(c, gardeManger, resVal, defer, cat), rng, cat);
+/** Un jour de nourriture (`dailyFoodUpkeep`), son Test joué ; `joursEntreLesTests`, le rythme que le trajet impose. */
+export const jourDeVivres = (c: Combatant, gardeManger: GardeManger, resVal: number, rng: RNG, cat: Catalogue = catalogueDuProcessus(), joursEntreLesTests?: number) =>
+  jouerLeJour(c, (defer) => dailyFoodUpkeep(c, gardeManger, resVal, defer, cat, joursEntreLesTests), rng, cat);
 
 /** Un jour d'eau (`dailyWaterUpkeep`), son Test joué. */
 export const jourDEau = (c: Combatant, eau: boolean, resVal: number, rng: RNG, cat: Catalogue = catalogueDuProcessus()) =>

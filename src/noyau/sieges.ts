@@ -6,7 +6,7 @@ import type { Intention } from './partie';
 import type { Combatant } from '../engine/types';
 import type { IdDeCompagnie } from './designations';
 import { estReservisteHorsGroupe, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
-import { compagnieDeTenue, compagnieParId, compagnieTenante, effectifDeLaCompagnie, placeDuHeros, refusDeLaTenue, type EtatDesCompagnies } from './compagnies';
+import { compagnieDeTenue, compagnieParId, compagnieTenante, detachesDeLaCompagnie, effectifDeLaCompagnie, placeDuHeros, refusDeLaTenue } from './compagnies';
 import { WORLD_STEP_OWNER } from './pendings';
 import { participantDuSiege, participantsConnus, sansParticipantDuSiege, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import { t } from '../i18n';
@@ -187,12 +187,6 @@ export function siegeDeLaCompagnie(s: Pick<Jeu, 'net'>, id: IdDeCompagnie): numb
  *  (`siegeDeLaCompagnie`) n'est pas celui du monde. MyEdO/game#5221, plan du lot B § « Choix de G2 » */
 export const estTenueParUnSiege = (s: Pick<Jeu, 'net' | 'compagnieDuGroupe'>, id: IdDeCompagnie): boolean =>
   id === s.compagnieDuGroupe || siegeDeLaCompagnie(s, id) !== worldSeat(s);
-
-/** Les membres vivants de la compagnie `id` de `s` détachés d'une autre (`Combatant.gages`) : ceux qu'elle emploie. Lus
- *  par les sièges d'une affaire (`siegesDeLaRencontre`) et la tenue d'une compagnie de l'IA (`tientAuMonde`). PUR.
- *  MyEdO/game#7015 ; MyEdO/game#7022 */
-export const detachesDeLaCompagnie = (s: EtatDesCompagnies, id: IdDeCompagnie): Combatant[] =>
-  effectifDeLaCompagnie(s, id).filter((h) => !h.dead && h.gages?.detacheDe !== undefined);
 
 /** Les sièges présents (`net.presence`), autres que celui du monde (`worldSeat`), qui tiennent une des compagnies
  *  `compagnies` d'une affaire de `s` (`siegeDeLaCompagnie`) ou un de leurs membres détachés (`detachesDeLaCompagnie`,

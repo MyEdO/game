@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { sitesEspacePonctuation } from '../guards/lib/typographie.mjs'
 import { nomPdf } from '../guards/lib/pdfHorsCouture.mjs'
 import {
   ancreDeLigne,
@@ -16,6 +17,7 @@ import {
   pageDuSite,
   reecrire,
   refusDe,
+  trancher,
   verdictCompose,
   verdictEspace,
 } from './reparer-typographie.mjs'
@@ -122,6 +124,26 @@ test('espace après un signe suivi d’emphase : la part qui ferme reste au sign
 test('espace avant un signe précédé d’emphase : la part qui ferme reste au mot', () => {
   assert.equal(espaceDans('**Talent de ville**: Chance', 'e**:', true), '**Talent de ville** : Chance')
   assert.deepEqual(ecartDuSite({ jeton: 'e**:', colonne: 9, texte: '**Range**:' }), { cote: 'gauche', insere: 9 })
+})
+
+test('du site relevé au geste : chaque ligne du rapport rend son geste, l’espace prouvée au PDF insérée au `.md`', () => {
+  const md = ['<span id="page-3-0"></span>Le garde dort là! Il ronfle.', 'Le **Veilleur**: il veille ;tard.'].join('\n')
+  const sites = sitesEspacePonctuation(md).map((s) => ({ ...s, fichier: 'livre/01 - Garde.md', famille: 'espace-ponctuation', garde: true, texteFichier: md }))
+  const colle = { voisin: 'x', espace: false, ecart: 0 }
+  const espace = { voisin: 'x', espace: true, ecart: 2 }
+  const ligneDuPdf = (y0, texte, cotes) => ({ page: 4, y0, texte, signes: Object.entries(cotes).map(([signe, c]) => ({ i: texte.indexOf(signe), signe, corps: 9, ...c })) })
+  const ecarts = [
+    ligneDuPdf(500, 'Le garde dort là ! Il ronfle.', { '!': { gauche: espace, droite: espace } }),
+    ligneDuPdf(480, 'Le Veilleur : il veille ;tard.', { ':': { gauche: espace, droite: espace }, ';': { gauche: espace, droite: colle } }),
+  ]
+  const rapport = trancher('livre', null, { sites, pagesL: new Map([[3, ecarts]]), ecartsDe: () => ecarts })
+  assert.deepEqual(rapport.map((s) => [s.ligne, s.jeton, s.page, s.verdict]), [[1, 'à!', 4, 'espace'], [2, 'r**:', 4, 'espace'], [2, ';t', 4, 'colle']])
+  const lignes = md.split('\n')
+  for (const s of rapport) {
+    const geste = gesteDe(s)
+    if (geste) lignes[s.ligne - 1] = reecrire(lignes[s.ligne - 1], [geste])
+  }
+  assert.equal(lignes.join('\n'), ['<span id="page-3-0"></span>Le garde dort là ! Il ronfle.', 'Le **Veilleur** : il veille ;tard.'].join('\n'))
 })
 
 test('ancre d’une ligne de table : les suites d’espaces s’écrivent ` {n}` et l’ancre ne désigne qu’elle', () => {

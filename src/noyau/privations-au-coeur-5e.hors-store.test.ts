@@ -1,16 +1,21 @@
 /** CRB 037 l.63-67 et 038 l.210, LDB 18 l.338-342 */
 import { garanti } from '../lib/garanti';
 import { describe, expect, it } from 'vitest';
-import { composer } from '../data/schemas/catalogue/catalogue';
+import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { livreDe, REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest } from '../engine/combattantDeTest.testkit';
 import { deSelonLaPlage } from '../engine/dice.testkit';
 import { effectiveMovement } from '../engine/encumbrance';
 import { effectiveChar } from '../engine/characteristics';
 import { jourDEau, jourDeVivres, testDePrivation } from '../engine/privation.testkit';
-import { dailyWaterUpkeep, isDeprived, rationCount } from '../engine/provisions';
+import {
+  dailyWaterUpkeep,
+  isDeprived,
+  rationCount,
+  joursDeVivres,
+} from '../engine/provisions';
 import { passiveMods } from '../engine/trauma';
-import type { UpkeepDeferTest } from '../engine/types';
+import type { Combatant, UpkeepDeferTest } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applierDe, rollBatchParticipant } from './cascade';
@@ -131,16 +136,18 @@ describe('Brouet sous chaque cœur (LDB 10 l.139 ; CRB 021 l.620)', () => {
     return h;
   };
   const ops = (coeur: '4e' | '5e') => passiveMods(porteur(), sous(coeur)).map((m) => m.op.op);
-  const rationsApresUnCampRate = (coeur: '4e' | '5e') => {
+  const vivres = (h: Combatant, catalogue: Catalogue) => ({ rations: rationCount(h), jours: joursDeVivres(h, catalogue) });
+  const apresUnCampRate = (coeur: '4e' | '5e') => {
     const catalogue = sous(coeur);
     const { getState: get, setState: set } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
     set({ party: [porteur()], battle: null, scene: null });
     openSequence(get, set, { title: 'Camp', purpose: 'upkeep', steps: etapesDuCamp(get().party, 1, catalogue) });
     expect(draineCascade(get, 10, () => 99)).toContain('campement');
-    return rationCount(get().party[0]);
+    return vivres(get().party[0], catalogue);
   };
-  const rationsApresUneEtapeRatee = (coeur: '4e' | '5e') => {
-    const banc = ouvrirLeBanc({ catalogue: sous(coeur), cadence: 'manuel', desFixes: true });
+  const apresUneEtapeRatee = (coeur: '4e' | '5e') => {
+    const catalogue = sous(coeur);
+    const banc = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
     banc.setState({
       party: [porteur()], battle: null, scene: null, worldMap: { routes: [{ id: 'r' }] } as never,
       travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { b: { activityId: FOURRAGE.id } } } as never,
@@ -151,18 +158,18 @@ describe('Brouet sous chaque cœur (LDB 10 l.139 ; CRB 021 l.620)', () => {
     applierDe('etapePosteEnBande')!(banc.getState, banc.setState, postes, undefined, { steps: [postes], index: 0 });
     const bilan = steps.find((st) => st.kind === 'etapeBilan')!;
     applierDe('etapeBilan')!(banc.getState, banc.setState, bilan, undefined, { steps, index: steps.indexOf(bilan) });
-    return rationCount(banc.getState().party[0]);
+    return vivres(banc.getState().party[0], catalogue);
   };
 
   it('cœur 4e : Brouet subsiste avec peu, et un fourrage raté ne le nourrit pas', () => {
     expect(ops('4e')).toEqual(['subsisterAvecPeu']);
-    expect(rationsApresUnCampRate('4e')).toBe(0);
-    expect(rationsApresUneEtapeRatee('4e')).toBe(0);
+    expect(apresUnCampRate('4e')).toEqual({ rations: 0, jours: 0 });
+    expect(apresUneEtapeRatee('4e')).toEqual({ rations: 0, jours: 0 });
   });
 
-  it('cœur 5e : plus de subsistance avec peu ; un fourrage raté du groupe nourrit le porteur', () => {
+  it('cœur 5e : plus de subsistance avec peu ; un fourrage raté du groupe nourrit le porteur ce jour-là, sans rien ajouter à son sac', () => {
     expect(ops('5e')).toEqual(['nourriParLeFourrage']);
-    expect(rationsApresUnCampRate('5e')).toBe(1);
-    expect(rationsApresUneEtapeRatee('5e')).toBe(1);
+    expect(apresUnCampRate('5e')).toEqual({ rations: 0, jours: 1 });
+    expect(apresUneEtapeRatee('5e')).toEqual({ rations: 0, jours: 1 });
   });
 });

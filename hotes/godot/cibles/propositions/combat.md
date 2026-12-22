@@ -229,7 +229,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   Tireuse : « Viser », « Recharger » (fermée : aucune arme à recharger), pastille « Munition ». Chef de pièce :
   « Recharger », « Diriger l'équipe », et « Quitter la pièce » dans la niche du poste.
 - Une offre fermée dit sa raison en bulle au survol : « Course », « ne peut que ramper : se relever d'abord »
-  (`agate.prone`, `src/i18n/messages/fr.ts:4376`).
+  (`refus.prone`, `src/i18n/messages/fr.ts:2548`).
 - États : sceaux de cire nommés, sous les mesures du meuble et sous la barre de vie des rangs de l'ordre, le cumul en
   chiffre (« Hémorragique 2 »). À Terre : Mouvement 2 / 2 et zone atteignable de deux cases (LDB 16 l.35).
 - Offres portées par une entité du champ (`surface: 'pastille-entite'`, `src/data/actions.json`) : « Monter » sur le

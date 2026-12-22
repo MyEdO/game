@@ -51,7 +51,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { StakeRef } from '../data';
 import { partyCargoTotalEnc, nomDuNavire } from './carriers';
-import { possesses, refusPersonneNePeutTenter, testValue, type TestDesigne, type VoieDuTest } from '../engine/skills';
+import { peutTenter, possesses, refusPersonneNePeutTenter, testValue, type TestDesigne, type VoieDuTest } from '../engine/skills';
 import { rollTest, ECHEC_SANS_JET } from '../engine/tests';
 import { hasCondition, poserLEtat, retirerLEtat, stacks } from '../engine/conditions';
 import type { ModLine } from '../engine/combat';
@@ -89,12 +89,15 @@ import { stepDetail, stepPrecision } from './rollSeam';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import type { Jeu } from './etat';
 import { nomDe } from '../engine/nom';
+import { talentQuiDispense } from '../engine/talentsPossedes';
+import { conditionsTenues } from './soldeDuJet';
 import {
   campDuJet,
   entreeDeDonnee,
   entreeDeGeste,
   entreeDeJalon,
   entreeDeRefus,
+  entreeDeSansObjet,
   ligneDeTexte,
   type EntreeDuJournal,
   type SourceDuFait,
@@ -923,12 +926,20 @@ const APPLIERS = {
       // elle, il n'y a rien à mettre en jeu, donc pas de jet à ouvrir — la conséquence se résout seule.
       const onFail = peril.onFail;
       if (!onFail) return resolveRiverPerilConsequence(get, set, peril, { ...step, result: null }, rng);
+      const difficulty = navBaseDifficulty(catalogue);
+      const contexte = 'perilDesEaux'; // Test d'évitement d'un péril de rivière : LDB 10 l.966
+      const { test, groupe } = barreDuJour(get);
+      // CRB 021 l.530
+      for (const h of groupe.impose ? [groupe.impose] : groupe.membres.filter((m) => peutTenter(m, test, catalogue))) {
+        const talent = talentQuiDispense(h, { ...test, contexte }, difficulty, conditionsTenues(get()), catalogue);
+        if (talent) return { applique: [entreeDeSansObjet(nomDe(h), { motif: 'dispenseDuTest', talent })] };
+      }
       const st = etapeDeBarre(get, {
         id: `${step.id}-nav`, kind: 'fleuvePerilNavigation', icon: 'nautique/bois-flottant', label: stepDetail(dataLabel(peril.label), t('step.evitement')),
-        difficulty: navBaseDifficulty(catalogue),
+        difficulty,
         surLaCible: navPenaltyMods({ derive: !!step.meta?.navDerive, horsDeControle: !!step.meta?.navHorsDeControle }, catalogue),
         stake: stakeRef('voyage', 'fleuve-peril-evitement', { values: { hits: onFail.hullHits, damagePerHit: onFail.damagePerHit } }, catalogue),
-        contexte: 'perilDesEaux', // Test d'évitement d'un péril de rivière : LDB 10 l.966
+        contexte,
         meta: { perilId },
       });
       return st ? { insert: [st] } : resolveRiverPerilConsequence(get, set, peril, { ...step, result: null }, rng);

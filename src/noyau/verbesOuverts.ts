@@ -12,6 +12,8 @@ import { estVerbeDeFenetre, FLOW_VERBS, verbeDeJetDe, viseUneRangee, type FlowKe
 import { cleDuGeste, type CleDeRegistre, type FenetreAValider, type FenetreQuiSeFerme, type GesteDuJeu } from './modalArbiter';
 import { fermetureDeLaSortie } from './sortieDeFenetre';
 import { fermetureDeLaValidation } from './validationDeFenetre';
+import { fenetreDeDetermination } from './determinationDuJet';
+import { fenetreDesSoinsDuRound } from './medicFlow';
 import { FLOWS, fermetureDuReglage } from './rollFlowSpecs';
 import type { FermetureDuJet } from '../engine/journal';
 import type { FermeturesDuJet } from './rollFlowFactory';
@@ -50,11 +52,14 @@ function fermetureDeToutResoudre(s: Jeu, pc: PendingCascade): FermetureDuJet | n
 type FermeturesPropres = (s: Jeu) => Partial<Record<string, FermetureDuJet | null>> | null;
 
 /** Ce qui ferme maintenant les gestes qu'une fenêtre juge elle-même, par sa clé, chacun par son identité
- *  (`cleDuGeste`) : « tout résoudre » sur la cascade ; au début du Round, le clic du combattant sans visée armée (`preemptAiming`). Les
- *  valeurs d'un choix de fenêtre se ferment à `OUVERTS_DU_CHOIX`. */
+ *  (`cleDuGeste`) : « tout résoudre » sur la cascade, la Détermination et le soin d'un Round hors de leur offre
+ *  (`fenetreDeDetermination`, `fenetreDesSoinsDuRound`), qui juge leurs valeurs ; au début du Round, le clic du combattant
+ *  sans visée armée (`preemptAiming`). Les valeurs d'un choix de fenêtre se ferment à `OUVERTS_DU_CHOIX`. */
 const FERMETURES_DES_VERBES: Partial<Record<string, FermeturesPropres>> = {
   cascade: (s) => s.pendingCascade && {
     [cleDuGeste(TOUT_RESOUDRE)]: fermetureDeToutResoudre(s, s.pendingCascade),
+    ...(fenetreDeDetermination(s) ? {} : { depenserLaDetermination: 'nonOffert' }),
+    ...(fenetreDesSoinsDuRound(s) ? {} : { ouvrirLeMedecin: 'nonOffert' }),
   },
   debutDuRound: (s) => ({
     cliquerLaCase: s.preemptAiming ? null : 'nonOffert',

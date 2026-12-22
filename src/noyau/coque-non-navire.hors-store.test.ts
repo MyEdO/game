@@ -23,7 +23,6 @@ import { bassinDeLaCaraque } from './planDeNavire.testkit';
 import { coquesEnVue } from './visionDuGroupe';
 import { buildScene } from './mapSpec';
 import { garanti } from '../lib/garanti';
-import { t } from '../i18n';
 
 /** Une coque qui n'est PAS un navire (`profilNavalDe` : pas de facette `ship`) — EDOC 07 l.334, MDG 13 l.656. */
 const diligence = (id = 'dil', pos = { x: 7, y: 5 }): Combatant => spawnEnemy({ vehicule: 'diligence' }, id, pos);
@@ -98,7 +97,7 @@ describe('coque routière au combat : la scène porte son corps, qui ne bouge pa
     expect(banc.getState().avancerLeNavire('dil', 3)).toBe(0);
     const s = banc.getState();
     expect(dil.pos).toMatchObject(ANCRE);
-    expect(s.refus?.raison).toBe(t('cs.refusCorpsImmobile', { name: nomDe(dil) }));
+    expect(s.refus?.raison).toEqual({ motif: 'corpsImmobile', qui: nomDe(dil) });
     const occ = occupied(s.battle!, heros, catalogueDuProcessus());
     expect(cases.map((c) => [isWalkable(s.scene!, c.x, c.y, 0), occ.has(tileKey(c.x, c.y, 0))])).toEqual(Array(4).fill([false, false]));
   });

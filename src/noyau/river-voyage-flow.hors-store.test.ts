@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { entreeDeDonnee, entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeDonnee, entreeDeJalon, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { redigerLEntree } from '../hote/journal';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -1075,6 +1075,29 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
     seedBattleRng(2);
     const nav = garanti(applierDe('fleuveTestDePeril')!(get, set, check, undefined, { steps: [check], index: 0 })?.insert?.find((s) => s.kind === 'fleuvePerilNavigation'), check.id, 'évitement');
     expect(nav.rollLabel).toBe(libelleDuTeste(VOILE, get().catalogue));
+  });
+
+  it.each<[string, string, 'intermediaire' | 'accessible', boolean]>([
+    ['le barreur dispensé jusqu’à la Difficulté du péril', 'r-gunnar', 'intermediaire', true],
+    ['le barreur dispensé sous cette Difficulté', 'r-gunnar', 'accessible', false],
+    ['un passager qui ne tient pas la barre', 'r-otto', 'intermediaire', false],
+  ])('la dispense d’un Talent devant un péril : %s (CRB 021 l.530)', (_cas, porteurId, jusqua, dispense) => {
+    launch(false, 45, { riverPerils: [{ perilId: 'debris', chancePct: 100 }] });
+    const origine = get().catalogue;
+    banc.recomposer(catalogueDeTest({ ...livreDe(origine), 'talents.json': [...origine['talents.json'], {
+      id: 'passeur-du-banc', type: 'talents', label: 'Passeur du banc', source: { book: 'core-rulebook-5e', page: 1 }, max: 1,
+      test: { matches: [{ skill: { id: 'voile' }, contexte: 'perilDesEaux', jusqua, donne: 'dispense' }] },
+    }] }));
+    set({ party: get().party.map((h) => (h.id === porteurId ? { ...h, talents: [...h.talents, { talentId: 'passeur-du-banc', times: 1 }] } : h)) });
+    set({ travelPlan: buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')! });
+    const check = garanti(buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveTestDePeril'), 'debris', 'péril');
+    const coque = () => get().travelPlan!.vehicle!.wounds.current;
+    const avant = coque();
+    seedBattleRng(2);
+    const issue = applierDe('fleuveTestDePeril')!(get, set, check, undefined, { steps: [check], index: 0 });
+    expect((issue?.insert ?? []).map((s) => s.kind)).toEqual(dispense ? [] : ['fleuvePerilNavigation']);
+    expect(issue?.applique ?? []).toEqual(dispense ? [entreeDeSansObjet(fixtureText('Gunnar'), { motif: 'dispenseDuTest', talent: 'passeur-du-banc' })] : []);
+    expect(coque()).toBe(avant);
   });
 });
 

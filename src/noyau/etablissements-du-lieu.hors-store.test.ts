@@ -16,7 +16,6 @@ import { draineCascade } from './cascade.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { DESIGNATIONS } from './designations';
-import { t } from '../i18n';
 import { refusDuRepos } from './restFlow';
 import { refusDesRumeurs } from './innFlow';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -97,7 +96,7 @@ describe('deux établissements d’un même type dans un lieu', () => {
     expect([refusDuRepos(g(), 'forge-nord'), refusDesRumeurs(g(), 'forge-nord')])
       .toEqual([{ motif: 'etablissementInconnu', id: 'forge-nord' }, { motif: 'etablissementInconnu', id: 'forge-nord' }]);
     g().prendreLOffre('forge-sud', 'informations');
-    expect([dernier(), g().pendingCascade]).toEqual([t('refus.offreAbsente', { action: 'informations' }), null]);
+    expect([dernier(), g().pendingCascade]).toEqual([{ motif: 'offreAbsente', action: 'Recueillir des informations' }, null]);
   });
 
   it('les rumeurs se recueillent à l’auberge désignée, par son offre', () => {

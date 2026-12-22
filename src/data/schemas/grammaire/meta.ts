@@ -31,6 +31,9 @@ export interface MetaChamp {
   label: string;
   /** Aide d'atelier — jamais une prose de document (règle stricte 5 : la prose du RAW vit dans `desc`). */
   hint?: string;
+  /** Valeur que pose l'atelier à la naissance de l'objet qui exige ce champ (`valeurNeuveDe`) ; la validation ne la lit
+   *  jamais, un champ absent reste refusé. */
+  neuve?: unknown;
   /** Widget de saisie demandé, quand la forme zod n'en désigne pas un seul (dérivation : lot L6). */
   widget?: string;
   /** Rang d'affichage dans le formulaire ; à défaut, l'ordre de déclaration des `champs`. */
