@@ -4,7 +4,7 @@
  */
 
 /** TEMPLATE d'instance du coût d'Avantage d'un `choix` : l'Indice de l'entité PORTEUSE (Taillade 1A/2A,
- *  `AA 08 l.87`), substitué par `withArg` (`noyau/triggeredEffects`) avant exécution. Resté tel quel, le
+ *  `AA 08 l.87`), substitué par `avecLArgument` (`engine/flowCore`) avant exécution. Resté tel quel, le
  *  nœud n'est PAS offert (`resolveFlowChoice`) — jamais un coût 0. */
 export const INDICE_TEMPLATE = '$indice';
 export type IndiceTemplate = typeof INDICE_TEMPLATE;

@@ -1127,6 +1127,7 @@ function texteDeMaladie(f: Extract<FaitApplique, { genre: 'maladie' }>, name: st
   switch (f.issue) {
     case 'perteLocalisee': return t(f.perdue ? 'journal.maladie.perteLocalisee.perdue' : 'journal.maladie.perteLocalisee', { name, disease, echecs: f.echecs, localisation: locationLabel(f.localisation) });
     case 'aggravee': case 'muee': return t(`journal.maladie.${f.issue}`, { name, disease, vers: refLabel('maladies', { id: f.vers }) });
+    case 'incisee': return t('journal.maladie.incisee', { name, disease, symptome: refLabel('symptoms', { id: f.symptome }) });
     default: return t(`journal.maladie.${f.issue}`, { name, disease });
   }
 }

@@ -52,7 +52,7 @@ describe('lectures marchandes des possessions de campagne (#2967)', () => {
     ouvrir();
     const avant = bourse();
     const debut = get().journal.length;
-    troquer(get, { giveHeroId: hero.id, giveTrappingId: bien.id, getStockId: 'dague' });
+    troquer(get, { giveHeroId: hero.id, giveArticle: bien.id, getStockId: 'dague' });
     expect(item(bien.id)).toBeUndefined();
     expect(item('dague')?.label).toBe(findTrappingById('dague')!.label);
     expect(get().merchant!.stock).toEqual([{ id: 'dague', qty: 2 }]);

@@ -51,7 +51,7 @@ const heros = (id: string, label: string, items: ItemInstance[] = [], brass?: nu
   return brass === undefined ? h : withBourseMoney(h, { gold: 0, silver: 0, brass }, idsDeTest, CAT);
 };
 /** Un objet hors catalogue au prix de `gold` couronnes : le plus précieux de son porteur. */
-const joyau = (gold: number) => ({ ...customTrapping('Joyau de la fixture', idsDeTest), price: { gold, silver: 0, brass: 0 } });
+const joyau = (gold: number) => ({ ...customTrapping('Joyau de la fixture', idsDeTest), valeurDeMarche: { gold, silver: 0, brass: 0 } });
 const nomDe = (id: string) => objet(id).label;
 
 /** Le groupe `party` dans une scène construite. */
