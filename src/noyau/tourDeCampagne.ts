@@ -109,7 +109,7 @@ import { touchActors } from './combatOrParty';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
-import { applyEffects, cloturer, comptePorteursDeSuite, confierLaSuite, MAIN_RENDUE, nePeutPasDifferer, runFlow } from './combatEffects';
+import { applyEffects, cloturer, comptePorteursDeSuite, confierLaSuite, jouerFlowEntier, MAIN_RENDUE, nePeutPasDifferer, runFlow } from './combatEffects';
 import { issueEntiere, jouerPourLIA } from './cascade';
 import { acheteurDesPrises } from './merchantFlow';
 import { contratsOuverts, lieuxDeLObjet, lieuxDesContrats, offresDesObjets } from './lieuFlow';
@@ -1398,7 +1398,7 @@ function rapporterLeLieu(get: Get, set: Set, lieu: IdDeLieu): void {
   const dues = [...(s.pendingCorruption ? [s.pendingCorruption] : []), ...s.corruptionQueue];
   const corruption = (h: Combatant) => dues.reduce((n, due) => (due.heroId === h.id && due.level ? n + corruptionGain(due.level, false, 0) : n), h.corruption ?? 0);
   const porteur = membresDebout(s, c.id).reduce((moindre, h) => (corruption(h) < corruption(moindre) ? h : moindre));
-  runFlow(get, set, garanti(place.rapporte, lieu, 'ce que rapporte le lieu'), place.label, undefined, { heroId: porteur.id });
+  jouerFlowEntier(runFlow(get, set, garanti(place.rapporte, lieu, 'ce que rapporte le lieu'), place.label, undefined, { heroId: porteur.id }));
 }
 
 /** Ce qui fait tenir une compagnie au monde `s` : une place, qu'elle tient un nœud de la carte
