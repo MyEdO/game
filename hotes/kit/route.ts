@@ -7,7 +7,7 @@ import { CADRES, cadreA, ecran, fenetreAuRole, place } from './ecran';
 import { gesteDuBouton, carteDeLEntite, dansLaCarte, dessinerLesElements, type DessinsDeLHote } from './elements';
 import { esc, plaque } from './kit';
 import { nom, rubrique, sousTitre } from './textes';
-import { fenetreDeCombat } from './tour';
+import { fenetreEnBandeau } from './tour';
 
 type ZonesDuTrajet = Pick<ZonesDeLEcran,
   'fenetre.titre' | 'fenetre.etape' | 'fenetre.corps' | 'fenetre.reglages' | 'fenetre.gestes' |
@@ -159,7 +159,7 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
     const sujet = course ? titre || 'Poursuite' : incident?.id === 'voyage/peril' ? 'Péril sur le fleuve' : disposition === 'conseil' ? 'Conseil de bord' : titre;
     const choix = jets.length ? `<div class="fiches-route">${cartes.join('')}</div>` : reglages + gestes;
     const fin = zone('route.cadence', trajet) + suite;
-    const jet = jets.length ? fenetreAuRole(fenetreDeCombat({
+    const jet = jets.length ? fenetreAuRole(fenetreEnBandeau({
       'fenetre.titre': z['fenetre.etape'], 'fenetre.corps': jets,
       'fenetre.reglages': z['fenetre.reglages'], 'fenetre.gestes': z['fenetre.gestes'],
     }, d), 'jet-route') : '';
@@ -170,7 +170,7 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
     const distance = reste?.type === 'puce' ? esc(`${reste.valeur} ${reste.libelle} restants`) : '';
     const cadence = trajet.filter((e) => e !== reste);
     const options = cadence.length ? `<details class="allure-etape"><summary>Cadence du voyage</summary>${zone('route.cadence', cadence)}</details>` : '';
-    const panneau = fenetreDeCombat({
+    const panneau = fenetreEnBandeau({
       'fenetre.titre': [],
       'fenetre.etape': jet.poste ? [] : z['fenetre.etape'],
       'fenetre.corps': [{ ...jet, qui: jet.qui ?? h.nom }],

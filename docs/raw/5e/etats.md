@@ -606,7 +606,7 @@ Texte verbatim complet :
 
 > « At the end of each Round, you may attempt an **Challenging (+0 SL) Endurance** Test. A success removes 1 *Poisoned* Condition, and one more for each SL after the first. A successful Heal Test made by you or another Character removes 1 *Poisoned* Condition, and one more for each SL after the first. The Difficulty of these Tests is determined by the poison or venom. Once all *Poisoned*  Conditions are removed, gain 1 *Fatigued* Condition. » — `CRB 042 l.105`
 
-Hors du chapitre : les poisons imposent le plus souvent des *Poisoned*, mais peuvent avoir d'autres effets (`CRB 040 l.7`, aire `maladies`, fiche à extraire ; catalogue des poisons `CRB 096`, aire `equipement`).
+Hors du chapitre : les poisons imposent le plus souvent des *Poisoned*, mais peuvent avoir d'autres effets (`CRB 040 l.7`, [`maladies`](maladies.md#le-test-dendurance) ; catalogue des poisons `CRB 096`, aire `equipement`).
 
 ### Écart RAW — Poisoned : Challenging fixé contre Difficulty du poison
 
@@ -647,7 +647,7 @@ Le résumé d'Appendix IV omet la clause « The Difficulty of these Tests is det
 
 - [Fatigued — fatigué : -1 SL et repos](#fatigued--fatigué---1-sl-et-repos)
 - [Bleeding — hémorragie : Wound perdue par Round et mort à 0 Wounds](#bleeding--hémorragie--wound-perdue-par-round-et-mort-à-0-wounds)
-- aire `maladies` (fiche à extraire) — poisons, `CRB 040`
+- [Maladies, Infections & Effets des poisons](maladies.md) — poisons, `CRB 040`
 - aire `equipement` (fiche à extraire) — catalogue des poisons, `CRB 096`
 
 **Implémente :** [État calculé](../implemente.generated.md#5eetatsecart-raw-appendix-iv-sur-poisoned-clause-du-poison-et-fatigued-final-omis)
