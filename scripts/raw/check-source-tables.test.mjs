@@ -5,10 +5,12 @@
 // l'arbre — dans les deux sens.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import {
   sitesDuChapitre, scanAllBooks, scanBookDir, refDeTable, cleDeLigne, regenerations,
   verdictDesPreuves, comptesDeTri, preuvesHorsPlage, lecteurDeLigne1,
-  FAMILLES, STOCK_PATH,
+  FAMILLES, STOCK_PATH, ecartsDuDe, tablesARelire,
 } from './check-source-tables.mjs'
 import { avecLivresForges } from './lib/livreForge.testkit.mjs'
 import { violationsDuLecteur } from '../source/porteDuSource.mjs'
@@ -500,4 +502,36 @@ test('schema-de-progression : l’en-tête imprimé SOUS les marqueurs est un si
 test('schema-de-progression : un profil aux mêmes en-têtes porte des chiffres, il n’est pas un schéma', () => {
   const profil = ['| CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |', '|----|----|---|---|---|----|-----|-----|----|-----|', '| 35 | 30 | 30 | 35 | 40 | 35 | 30 | 35 | 30 | 35 |']
   assert.deepEqual(familles(schema('PROFIL', ...profil)), [])
+})
+
+// --- UN LIVRE, sans stock (#7482) ---
+const tiree = (tete, ...cellules) => ({ headers: [tete, 'Effet'], rows: cellules.map((c) => [c, 'x']) })
+
+test('#7482 : une table tirée se juge sur son dé — trou, rangée manquante en tête ou en fin, rangée sans fourchette', () => {
+  assert.deepEqual(ecartsDuDe(tiree('1d10', '1-4', '5', '6-10')), [])
+  assert.deepEqual(ecartsDuDe(tiree('Lancer', '01-50', '51–99', '00')), [])
+  assert.deepEqual(ecartsDuDe(tiree('1d100', '01-20', '31-00')), ['« 31-00 » commence à 31 au lieu de 21'])
+  assert.deepEqual(ecartsDuDe(tiree('2d10', '3-10', '11-20')), ['« 3-10 » commence à 3 au lieu de 2'])
+  assert.deepEqual(ecartsDuDe(tiree('Lancer', '01-20', '21-95')), ["la dernière fourchette s'arrête à 95 au lieu de 100"])
+  assert.deepEqual(ecartsDuDe(tiree('1d10', '1-4', '', '5-10')), ['rangée 2 sans fourchette (« | x »)'])
+})
+
+test('#7482 : bornes ouvertes, table sur deux colonnes ; une colonne de nombres ou une continuation ne se juge pas', () => {
+  assert.deepEqual(ecartsDuDe(tiree('d100', '10 or less', '11-20', '21 ou plus')), [])
+  assert.deepEqual(ecartsDuDe(tiree('d100', '10 or less', '12-20', '21+')), ['« 12-20 » commence à 12 au lieu de 11'])
+  assert.deepEqual(ecartsDuDe({ headers: ['1d10', 'Effet', '1d10', 'Effet'], rows: [['1-3', 'x', '7-10', 'x'], ['4-6', 'x', '', '']] }), [])
+  assert.deepEqual(ecartsDuDe(tiree('Prix', '1', '5', '10')), [])
+  assert.deepEqual(ecartsDuDe(tiree('81-85', '86-90', '95-00')), [])
+})
+
+test('#7482 : `tablesARelire` rend les sites d’un seul livre et ses tables tirées en défaut, à leur ligne', () => {
+  const texte = ['# Forge', '', '| 1d10 | Effet |', '| --- | --- |', '| 1-4 | Rien |', '| 6-10 | Un<br>État |', ''].join('\n')
+  assert.deepEqual(tablesARelire({ dir: 'forge/' }, [{ nom: '01 - Forge.md', texte }]).map((s) => [s.famille, s.fichier, s.ligne, s.ecarts]), [
+    ['br-litteral', 'forge/01 - Forge.md', undefined, undefined],
+    ['de-non-couvert', 'forge/01 - Forge.md', 3, ['« 6-10 » commence à 6 au lieu de 5']],
+  ])
+})
+
+test('#7482 : `tablesARelire` lève sur un livre non découpé, jamais « 0 site »', () => {
+  assert.throws(() => tablesARelire({ dir: join(tmpdir(), 'livre-jamais-decoupe') }), /livre non découpé.*livre-jamais-decoupe/)
 })

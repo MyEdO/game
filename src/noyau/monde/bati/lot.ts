@@ -1,0 +1,43 @@
+/**
+ * Le lot d'une maison marchande relevée, tel que `merchantHouse` et `dressLanes` du POC d'Ubersreik (`city.js`) le lisent :
+ * son anneau au repère local, sa couleur de toit et son comble ; et la palette de `city.js` (conception V2a-1 § 3.1, § 3.3).
+ */
+import { contourDuNiveau } from '../../../geometry/contour';
+import { sceneMetresPerTile } from '../../../geometry/grid';
+import { parseHex } from '../../../lib/couleurHex';
+import type { Emprise, Scene } from '../scene';
+import { comble } from './comble';
+
+export type Plan = [number, number];
+export type NiveauDeFacade = { anneau: Plan[]; bas: number; haut: number };
+
+/** `W`, `F`, `C`, `N` et `G` de `city.js`. */
+export const W = 0x5d3925, F = 0xf9dfaf, C = 0xa79c89, N = 0x312c29, G = 0xd4a451;
+
+export const couleur = (hex: string) => {
+  const [r, g, b] = parseHex(hex)!;
+  return (r << 16) | (g << 8) | b;
+};
+
+/** Au nanomètre : l'anneau rendu par le contour en cases retombe sur les décimales du POC. */
+const auNanometre = (m: number) => Math.round(m * 1e9) / 1e9;
+
+/** L'entrée de `lots` (`city.js`, `merchantHouse`) d'une maison marchande relevée : son anneau au repère de l'emprise. */
+export function lotDe(emprise: Emprise, scene: Pick<Scene, 'metresPerTile' | 'origineDuReleve'>) {
+  const { repere, batisseur: maison } = emprise;
+  const O = scene.origineDuReleve;
+  if (maison?.type !== 'maisonMarchande' || !repere || !O) throw new Error(`lot : ${emprise.id} n'est pas une maison marchande relevée`);
+  const { x, z, a } = repere;
+  const mpc = sceneMetresPerTile(scene), ca = Math.cos(a), sa = Math.sin(a);
+  // un sommet relevé sur l'axe du faîte (u = 0) y reste : les versants comme les pignons se décident au signe de u
+  const ring: Plan[] = emprise.contour.map((c) => {
+    const dx = O.x + mpc * c.x - x, dz = O.z + mpc * c.y - z, u = ca * dx + sa * dz;
+    return [Math.abs(u) < 1e-9 ? 0 : auNanometre(u), auNanometre(-sa * dx + ca * dz)];
+  });
+  const niveaux = maison.retraitsDeNiveau?.length ? Array.from({ length: maison.floors }, (_, niveau): NiveauDeFacade => ({
+    bas: niveau * maison.story,
+    haut: niveau === maison.floors - 1 ? maison.h : (niveau + 1) * maison.story,
+    anneau: contourDuNiveau(ring.map(([x, y]) => ({ x, y })), maison.retraitsDeNiveau, niveau, 1).map(({ x, y }): Plan => [x, y]),
+  })) : undefined;
+  return { maison, repere, ring, niveaux, color: couleur(maison.couleurDuToit), comble: comble(ring, maison, repere.w) };
+}

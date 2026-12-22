@@ -19,7 +19,8 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeNarration, type EntreeDuJournal } from '../engine/journal';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -213,7 +214,7 @@ describe('#1262 lot 5a — INCANTATION : `groupOwner` ne se pose QUE par le mint
     // dans `pendingCast`). Le remint les DÉTRUIT : c'est le contrat, pas un accident.
     const p = banc.getState().pendingCascade!;
     banc.setState({ pendingCascade: { ...p, participants: p.participants.map((s, i) => (i === 0
-      ? { ...s, result: { roll: 12, target: 60, sl: 4, success: true }, outcome: [{ entree: ligneDeTexte('déjà affiché') }], fixed: true } : s)) } } as never);
+      ? { ...s, result: { roll: 12, target: 60, sl: 4, success: true }, outcome: [{ entree: entreeDeNarration(fixtureText('déjà affiché')) }], fixed: true } : s)) } } as never);
     shareCastStep(banc.getState, banc.setState, [wiz.id, cible.id], wiz.id);
     const apres = etape('incantation')! as unknown as Record<string, unknown>;
     expect(apres.groupOwner).toBe(true);

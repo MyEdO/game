@@ -48,6 +48,7 @@ import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psy
 import { maxBy } from './pick';
 import { nomDe } from './nom';
 import { caracteristiqueSubstituee } from './traits/dispatch';
+import { effetsAgissants } from './suspension';
 
 /** Règles optionnelles « caractéristique alternative » (POINT UNIQUE de la famille) : la liaison
  *  règle ↔ compétence ↔ Caractéristique vit ENTIÈREMENT sur l'entrée de `skills.json`
@@ -154,7 +155,7 @@ export const cleDuTeste = (teste: TestDesigne): string => (teste.skill ? refKey(
 /** La voie de Test que désigne la clé `cle` (`cleDuTeste`). */
 export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { characteristic: cle } : { skill: parseRefKey(cle) });
 
-export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'groupes'> & Pick<FlowTest, 'modificateurs'> & Pick<ConditionCtx, 'monde'>;
+export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'groupes'> & Pick<FlowTest, 'modificateurs' | 'menace'> & Pick<ConditionCtx, 'monde'>;
 
 /** Le membre de `membres` à la plus faible, ou à la meilleure valeur de Test au `sujet` (`testValue`), selon `sens`, le
  *  premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.273 */
@@ -259,7 +260,7 @@ export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catal
 
 /** Un effet `competenceDeBase` rend-il la Compétence `skill` (id) de Base au porteur ? Lustria 86 l.82 */
 export function deBaseParEffet(c: Pick<Combatant, 'activeEffects'>, skill: string): boolean {
-  return (c.activeEffects ?? []).some((e) => e.competenceDeBase === skill);
+  return effetsAgissants(c).some((e) => e.competenceDeBase === skill);
 }
 
 /** Qui peut TENTER un Test ACTIF — le mener, le soutenir, s'y porter candidat. LDB 09 l.30, LDB 16 l.113.
@@ -356,7 +357,7 @@ function caracteristiqueDuSujet({ skill, characteristic }: SujetDuJet, cat: Cata
  *  (`ActiveEffect.chanceInterdite`) ; sans `sujet`, la dépense n'est pas celle d'un Test. Lustria 83 l.126 ; CRB 047 l.77 */
 export function chanceInterdite(c: Combatant, sujet: SujetDuJet | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   const car = sujet && caracteristiqueDuSujet(sujet, cat);
-  return (c.activeEffects ?? []).some((e) => e.chanceInterdite === 'toute' || (car !== undefined && e.chanceInterdite === car));
+  return effetsAgissants(c).some((e) => e.chanceInterdite === 'toute' || (car !== undefined && e.chanceInterdite === car));
 }
 
 /** Le Test au choix où `actor` a la plus forte valeur, parmi ceux qu'il peut tenter (`peutTenter`), et cette valeur ;

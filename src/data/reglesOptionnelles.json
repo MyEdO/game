@@ -1325,11 +1325,11 @@
     "type": "reglesOptionnelles",
     "label": "Ingrédients à proximité (maison)",
     "ref": "VDM 02 l.800",
-    "maison": "VDM 02 l.800 laisse au MJ de juger qu’un lieu de récolte est « suffisamment proche ». Par défaut, il l’est quand l’un des milieux de la potion se trouve dans la région où se tient le groupe.",
+    "maison": "VDM 02 l.800 laisse au MJ de juger qu’un lieu de récolte est « suffisamment proche ». Par défaut, il l’est quand l’un des milieux de la potion se trouve là où se tient le groupe : ceux que déclare sa région, sinon ceux que dessine la carte.",
     "group": "Activités",
     "kind": "flag",
     "default": true,
-    "hint": "Une Activité qui donne les ingrédients d’une potion n’admet une potion que si l’un de ses milieux se trouve dans la région où se tient le groupe ; une potion dont l’emplacement n’est pas un milieu de la carte est refusée. Désactivez cette règle pour admettre toute potion."
+    "hint": "Une Activité qui donne les ingrédients d’une potion n’admet une potion que si l’un de ses milieux se trouve là où se tient le groupe ; une potion dont l’emplacement n’est pas un milieu de la carte est refusée. Désactivez cette règle pour admettre toute potion."
   },
   {
     "id": "colonies-hors-du-nouveau-monde",
@@ -1396,6 +1396,20 @@
     "max": 200,
     "step": 10,
     "hint": "Majoration, en pour cent, des prix d’achat au marché d’un lieu du Nouveau Monde (une région qui le déclare). 0 la désactive ; 50 est la valeur maison proposée."
+  },
+  {
+    "id": "remaniement-plafond",
+    "type": "reglesOptionnelles",
+    "label": "Remaniement du contremaître : prix maximal",
+    "ref": "AA 12 l.53",
+    "maison": "AA 12 l.53 limite « normalement » l’objet à 20 CO et laisse au MJ de lever cette limite : le plafond est laissé au réglage, à 20 par défaut.",
+    "group": "Activités",
+    "kind": "param",
+    "default": 20,
+    "min": 20,
+    "max": 500,
+    "step": 10,
+    "hint": "Prix maximal, en couronnes d’or, de l’objet que le Remaniement du contremaître peut viser, ses Atouts compris."
   },
   {
     "id": "ragot-selon-la-taille",
@@ -1940,7 +1954,19 @@
       "difficile",
       "tresDifficile"
     ],
-    "hint": "À chaque aube, une compagnie au monde autre que celle du groupe campe : chacun de ses membres sans logement qui peut tenter et qu’aucun DR n’a pourvu fait son Test de Survie en extérieur, du meilleur au moins bon, sans Soutien (LDB 09 l.554). Un succès procure une ration au testeur, plus une par DR à un campeur non pourvu, d’abord ceux qui ne peuvent pas tenter, puis les plus faibles en Survie en extérieur ; le surplus se perd. Un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
+    "hint": "À chaque aube, une compagnie au monde autre que celle du groupe campe : chacun de ses membres sans logement qui peut tenter et qu’aucun DR n’a pourvu fait son Test de Survie en extérieur, du meilleur au moins bon, sans Soutien (LDB 09 l.554). Un succès procure une ration au testeur, plus une par DR (en 5e, par DR au-delà du premier, CRB 030 l.25) à un campeur non pourvu, d’abord ceux qui ne peuvent pas tenter, puis les plus faibles en Survie en extérieur ; le surplus se perd. Un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
+  },
+  {
+    "id": "fourrage-outils",
+    "type": "reglesOptionnelles",
+    "label": "Outils de chasse et de pêche",
+    "ref": "CRB 030 l.27",
+    "maison": "CRB 030 l.27 laisse au MJ l’allègement que donnent les outils appropriés (« may reduce the Difficulty by one step, at the GM’s discretion ») : par défaut, il s’applique toujours. Valeur maison révisable.",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": true,
+    "coeur": "5e",
+    "hint": "Chasser et pêcher avec un arc, une lance ou un matériel de pêche est plus facile d’un cran : Accessible au lieu d’Intermédiaire. Si l’option est désactivée, la Difficulté reste Intermédiaire."
   },
   {
     "id": "equipage-zero-dr-succes",

@@ -60,7 +60,7 @@ import { isHeld } from '../engine/capabilities';
 import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { activeSymptoms } from '../engine/disease';
 import type { TraitInstance } from '../engine/statEntry';
-import { auDRRequis, difficulteDeLArg, rollTest } from '../engine/tests';
+import { auDRRequis, contexteDuJet, difficulteDeLArg, rollTest } from '../engine/tests';
 import { rawCombatTestBase } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
@@ -83,6 +83,7 @@ import {
   runCombatFlow,
   surLeDRDuJeteur,
 } from './combat/triggeredTest';
+import { effetsAgissants } from '../engine/suspension';
 
 /** TAGUE des effets authorés de l'ENTITÉ dont ils sont tirés — « les GameOps sont rattachés à quelque
  *  chose » (arbitrage user 2026-07-18). Cette identité voyage jusqu'à l'`OpsCtx` du dispatch, où
@@ -150,7 +151,7 @@ export function effectSourcesOf(
   // NON-statut (sans `stacks`), comme un Trait du corps. Ordre STABLE (ordre de `c.mutations`).
   for (const m of actor.mutations ?? []) { const d = entreeDe('mutations', m.id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'mutation', id: m.id }), cap: 1, key: `mutation:${m.id}`, label: d.label ?? m.id }); }
   // Effets actifs qu'une op `effetsDeclenches` a posés pour la durée d'un sort, leur provenance tamponnée à la pose. LRCC 23 l.245
-  for (const [i, e] of (actor.activeEffects ?? []).entries()) if (e.effects?.length) out.push({ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label });
+  for (const [i, e] of (actor.activeEffects ?? []).entries()) if (e.effects?.length && effetsAgissants(actor).includes(e)) out.push({ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label });
   out.push(...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
   return out;
 }
@@ -374,7 +375,7 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
   const rng = ctx.rng;
   const teste = designeGaranti(ft, skillLabel);
-  const res = rollTest({ porteur: c.id, teste }, base, difficulty, rng, combatTestPenalty(c, { skill: ft.skill?.id, characteristic: ft.characteristic }, cat), getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR));
+  const res = rollTest({ porteur: c.id, teste, ...contexteDuJet(ft) }, base, difficulty, rng, combatTestPenalty(c, { skill: ft.skill?.id, characteristic: ft.characteristic }, cat), getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR));
   // La branche suit le verdict au DR exigé (`auDRRequis`). LDB 12 l.92-94
   const issue = { sl: res.sl, success: auDRRequis(res, ft.requireSL ?? 0) };
   const branch = issue.success ? flow.reussite : flow.echec;

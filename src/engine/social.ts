@@ -13,13 +13,14 @@ import type { FlowTest } from './flowCore';
 import { RULE_REF } from './ruleRefs';
 import type { ActiveEffect, Combatant, EffectSource, ModLine } from './types';
 import { avecSigne } from '../lib/avecSigne';
+import { effetsAgissants, type EffetSuspendable } from './suspension';
 
 /** Ce que lisent les Statuts d'un personnage : carrière, niveau, entrées de Niveau prises, effets actifs (forme structurelle, que la
  *  Condition PARTY-level `status` de `flowCore.ts` partage avec `Combatant`). */
 export interface PorteurDeStatut extends PorteurDeNiveaux {
   career?: string;
   careerLevel?: number;
-  activeEffects?: readonly { statusMod?: number; echelonMod?: number }[];
+  activeEffects?: readonly (EffetSuspendable & { statusMod?: number; echelonMod?: number })[];
 }
 
 /** Statut d'un personnage dont la carrière ou le niveau est introuvable dans la donnée. */
@@ -52,7 +53,7 @@ export function decalerLeStatut(statut: Status, delta: number): Status {
 /** Statut EFFECTIF : le Statut de carrière décalé de la SOMME des `statusMod` actifs, puis des Échelons perdus
  *  (`echelonMod`), jusqu'au plus bas. SEUL lecteur du Statut d'un personnage. LDB 08 l.101, LDB 23 l.234 ; CRB 048 l.206 */
 export function actorStatus(c: PorteurDeStatut, cat: Catalogue = catalogueDuProcessus()): Status {
-  const effets = c.activeEffects ?? [];
+  const effets = effetsAgissants(c);
   const { tier, standing } = decalerLeStatut(statutTenu(c, cat), effets.reduce((s, e) => s + (e.statusMod ?? 0), 0));
   const rang = Math.max(0, ECHELONS_DE_STATUT.indexOf(tier) + effets.reduce((s, e) => s + (e.echelonMod ?? 0), 0));
   return { tier: ECHELONS_DE_STATUT[rang], standing };

@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "sacs-de-grain"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "toile",
+      "palette": "vet1",
+      "matiere": "prop--toile-de-jute"
+    },
+    {
+      "nom": "corde",
+      "palette": "accent",
+      "matiere": "prop--corde"
+    }
+  ],
+  "glb": {
+    "sha256": "998b924d3d6863e64991f455e9003dfc6c7b3ad5123fff894642da29a5220672",
+    "octets": 79852
+  }
+}

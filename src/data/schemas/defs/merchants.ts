@@ -54,6 +54,7 @@ const doc = document(
     /** Sélection d'objets proposés d'office — ids de la sous-liste `INSTANCIABLE_PAR_ID`
      *  (`grammaire/sousListes.ts`) ; `curated` ignore la Disponibilité. */
     curated: refs('trapping', { sousListe: INSTANCIABLE_PAR_ID }).optional(),
+    rayon: refs('trapping', { sousListe: INSTANCIABLE_PAR_ID }).optional(),
     unitKinds: z.array(z.enum(['bete', 'vehicule-terrestre'])).optional(), // 'navire' non géré à l'achat (marchand.payer) -> #748
   },
   {
@@ -64,6 +65,7 @@ const doc = document(
     restockDays: { label: 'Délai de réassort', hint: 'Jours écoulés avant que le stock ne soit re-tiré' },
     licencesDeGuilde: { label: 'Licences de Guilde appropriées', hint: 'Licences dont les contacts peuvent renseigner le client sur les articles de ce négoce' },
     curated: { label: 'Objets garantis', hint: 'Possessions toujours en stock chez ce marchand, Disponibilité ignorée' },
+    rayon: { label: 'Rayon', hint: 'Les seuls objets vendus, toujours en stock, à la place du catalogue par famille' },
     unitKinds: {
       label: 'Catégories d’unités vendues',
       hint: 'Types d’unités (bêtes, véhicules terrestres) proposées à l’achat',

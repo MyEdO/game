@@ -924,6 +924,105 @@
     ]
   },
   {
+    "id": "trouver-de-la-nourriture",
+    "type": "regles",
+    "label": "Trouver de la nourriture et des herbes",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "option-trouver-de-la-nourriture-et-des-herbes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "fe6edf9d7f9e7e48"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 131,
+      "note": "LDB 09 l.558-565"
+    },
+    "fourrage": {
+      "recherche": {
+        "aLaReussite": 1,
+        "perSL": {
+          "every": 1,
+          "amount": 1
+        }
+      },
+      "chasse": {
+        "aLaReussite": 2,
+        "perSL": {
+          "every": 1,
+          "amount": 2
+        }
+      },
+      "piegeage": {
+        "aLaReussite": 2,
+        "perSL": {
+          "every": 1,
+          "amount": 2
+        }
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "030",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "foraging",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "f606dea349692024"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 152,
+          "note": "CRB 030 l.23-27"
+        },
+        "fourrage": {
+          "recherche": {
+            "aLaReussite": 1,
+            "perSL": {
+              "every": 1,
+              "amount": 1,
+              "apresLePremier": true
+            }
+          },
+          "chasse": {
+            "aLaReussite": 1,
+            "perSL": {
+              "every": 1,
+              "amount": 1,
+              "apresLePremier": true
+            }
+          },
+          "piegeage": {
+            "aLaReussite": 1,
+            "perSL": {
+              "every": 1,
+              "amount": 1,
+              "apresLePremier": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "faim-et-soif",
     "type": "regles",
     "label": "Faim et Soif",
@@ -4039,7 +4138,8 @@
           "skill": {
             "id": "athletisme"
           },
-          "difficulty": "accessible"
+          "difficulty": "accessible",
+          "contexte": "course"
         }
       }
     ]
@@ -4211,7 +4311,8 @@
           "skill": {
             "id": "athletisme"
           },
-          "difficulty": "accessible"
+          "difficulty": "accessible",
+          "contexte": "saut"
         }
       },
       {
@@ -4226,7 +4327,8 @@
           "skill": {
             "id": "athletisme"
           },
-          "difficulty": "intermediaire"
+          "difficulty": "intermediaire",
+          "contexte": "saut"
         }
       }
     ]

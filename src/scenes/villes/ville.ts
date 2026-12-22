@@ -1,0 +1,64 @@
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
+import { villeSchema } from '../../data/schemas/defs-scenes/ville';
+import { sceneMetresPerTile } from '../../geometry/grid';
+import { doublonDeVille, messageDuDoublon } from '../../lib/doublonsDeVille';
+import { nextEntityId } from '../../lib/entityId';
+import { buildScene } from '../../noyau/mapSpec';
+import { lireEmprises } from '../../noyau/monde/bati/tracerEmprise';
+import { herosDeScenario } from '../test-scenarios/_heros';
+import type { TestScenario } from '../test-scenarios/_shared';
+
+/** `v` est le rang d'une case parmi `n`. */
+const estUnRang = (v: number, n: number) => Number.isInteger(v) && v >= 0 && v < n;
+
+/** La ville `brut` lue sous le catalogue `cat`, ses ids uniques entre secteurs et son départ dans son plan, ou l'erreur qui
+ *  la refuse. */
+export function lireVille(brut: unknown, cat: Catalogue) {
+  const lue = parserSousCatalogue(villeSchema, brut, cat);
+  if (!lue.success) throw lue.error;
+  const ville = lue.data;
+  const { dimensions, heroStart } = ville.scene;
+  if (!estUnRang(heroStart.x, dimensions.w) || !estUnRang(heroStart.y, dimensions.h)) throw new Error('Le départ du groupe est hors du plan de la ville.');
+  const doublon = doublonDeVille(ville.secteurs);
+  if (doublon) throw new Error(messageDuDoublon(doublon));
+  return ville;
+}
+
+export function scenarioDeVille(ville: ReturnType<typeof lireVille>, secteur?: string): TestScenario {
+  const zone = secteur === undefined ? undefined : ville.secteurs.find((s) => s.id === secteur);
+  if (secteur !== undefined && !zone) throw new Error('Secteur de ville inconnu : ' + secteur);
+  const secteurs = zone ? [zone] : ville.secteurs;
+  return {
+    id: ville.scene.id,
+    order: 0,
+    category: 'rendu',
+    icon: 'scenario/village',
+    partyNote: 'Soldat seul, dans la rue.',
+    title: ville.label,
+    tests: ville.scene.desc,
+    construire(idNeuf, cat) {
+      const party = [herosDeScenario(idNeuf, 'soldat')];
+      const repere = { origineDuReleve: ville.scene.origineDuReleve, metresPerTile: sceneMetresPerTile(cat['semences-de-scene.json']) };
+      const emprises = lireEmprises(secteurs.flatMap((s) => s.emprises), repere, cat);
+      const batiments = secteurs.flatMap((s) => s.batiments ?? []);
+      const quais = secteurs.flatMap((s) => s.quais ?? []);
+      const pontons = secteurs.flatMap((s) => s.pontons ?? []);
+      const decors = parserSousCatalogue(sceneEntitySchema.array(), secteurs.flatMap((s) => s.decors), cat);
+      if (!decors.success) throw decors.error;
+      // buildScene pose le départ après les entités et lui donnerait un autre id en cas de collision.
+      const identifiants = new Set([nextEntityId('heroStart', [])]);
+      for (const e of decors.data) {
+        if (!e.id.trim()) throw new Error('Un décor du relevé n’a pas d’identifiant.');
+        if (identifiants.has(e.id)) throw new Error('Identifiant d’entité en double : ' + e.id);
+        identifiants.add(e.id);
+      }
+      const { dimensions: { w, h }, heroStart: { x, y }, ...scene } = ville.scene;
+      return {
+        party,
+        scene: buildScene({ ...scene, size: [w, h], heroStart: [x, y], emprises, batiments, quais, pontons, entities: decors.data }, cat),
+      };
+    },
+  };
+}

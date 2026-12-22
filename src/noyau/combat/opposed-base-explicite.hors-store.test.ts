@@ -45,6 +45,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const assommante = (): Weapon => ({ label: 'Marteau de guerre', type: 'melee', damage: { plusBF: true, flat: 6 }, qualities: [{ id: 'assommante' }] } as Weapon);
 
 const FT_OPP: FlowTest = { skill: { id: 'resistance' }, label: 'Résister', opposed: { attacker: 'force' } };
+const SANS_CONDITION = () => false;
 const BRANCHES = { onSuccess: EMPTY_FLOW, onFail: EMPTY_FLOW };
 
 function combatant(p: Partial<Combatant> & { id: string }): Combatant {
@@ -104,8 +105,8 @@ describe('G4 — BANDE OPPOSÉE : le départage suit la NUE sur le résolveur de
     let joue = false;
     for (let seed = 1; seed <= 300 && !joue; seed += 1) {
       seedBattleRng(seed);
-      const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, 'intermediaire');
-      const row = frozenOpposedBatchStep([def], FT_OPP, BRANCHES, EMPTY_FLOW, att, aT)!.participants![0];
+      const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, 'intermediaire', SANS_CONDITION);
+      const row = frozenOpposedBatchStep([def], FT_OPP, BRANCHES, EMPTY_FLOW, att, aT, SANS_CONDITION)!.participants![0];
       const roll = rollBatchParticipant(row, makeRNG(seed), { aT });
       const verdict = resolveOpposed(aT, { roll: roll.roll, target: roll.target, success: roll.success, sl: roll.sl, isDouble: false, base: row.base });
       if (verdict.decidedBy !== 'valeur') continue;
@@ -124,7 +125,7 @@ describe('G4 — BANDE OPPOSÉE : le départage suit la NUE sur le résolveur de
     // antérieure) : il ne porte aucune nue.
     const externe: TestResult = evaluateTest(41, cibleDuTest(testValue(att, { characteristic: 'force' })));
     expect(externe.base).toBeUndefined();
-    const row = frozenOpposedBatchStep([def], FT_OPP, BRANCHES, EMPTY_FLOW, att, externe)!.participants![0];
+    const row = frozenOpposedBatchStep([def], FT_OPP, BRANCHES, EMPTY_FLOW, att, externe, SANS_CONDITION)!.participants![0];
     const roll = rollBatchParticipant(row, makeRNG(9), { aT: externe });
     const verdict = resolveOpposed(externe, { roll: roll.roll, target: roll.target, success: roll.success, sl: roll.sl, isDouble: false, base: row.base });
     if (verdict.decidedBy === 'valeur') {
@@ -210,8 +211,8 @@ describe('G4 — producteurs de Tests SIMPLES : leur base est la NUE, aucun dép
     const ft: FlowTest = withDerivedStake({ skill: { id: 'resistance' }, label: 'Résister' }, { kind: 'etat', id: 'empoisonne' });
     const nue = skillBaseValue(c, { skill: { id: 'resistance' } });
     expect(nue, 'sonde inerte : sans État, nue et valeur testée se confondraient').not.toBe(testValue(c, { skill: { id: 'resistance' } }));
-    expect(simpleTriggeredTestStep(c, ft, combatConditionCtx(c, {}), BRANCHES, EMPTY_FLOW)!.base).toBe(nue);
-    expect(simpleBatchTestStep([c], ft, BRANCHES, EMPTY_FLOW, 'bande')!.participants![0].base).toBe(nue);
+    expect(simpleTriggeredTestStep(c, ft, combatConditionCtx(c, {}), BRANCHES, EMPTY_FLOW, SANS_CONDITION)!.base).toBe(nue);
+    expect(simpleBatchTestStep([c], ft, BRANCHES, EMPTY_FLOW, 'bande', SANS_CONDITION)!.participants![0].base).toBe(nue);
   });
 });
 
@@ -246,7 +247,7 @@ describe('G9 — « se libérer » d’Empêtré (`escapeStrength` FIGÉE) : nu 
       seedBattleRng(seed);
       const pris = combatant({ id: 'pris', conditions: [{ id: 'empetre', value: 1, escapeStrength: 55 }] as never });
       setBattle([pris], 'pris');
-      banc.getState().seRemettreDeLEtat('empetre');
+      banc.getState().seRemettre('pris', 'empetre');
       banc.getState().jetLancer('cascade');
     }
     expect(REPLIS_DEUX_CIBLES.count).toBe(avant);

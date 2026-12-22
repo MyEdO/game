@@ -14,7 +14,7 @@ import { favorRequiredActivities, NIVEAUX_DE_FAVEUR, type Favor, type FavorLevel
 import { t } from '../i18n';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { refusDeRompreUneFaveur, refuseSi } from './verrousDeFiche';
-import { activiteDuVerbe, refusDAcquitterUneFaveur } from './verdictsDInterlude';
+import { activiteDeLEdition, refusDAcquitterUneFaveur } from './verdictsDInterlude';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { actorStatus } from '../engine/social';
 import { depenserDesActivites } from './opsDIntermede';
@@ -41,8 +41,7 @@ function changerLaFaveur(get: Get, set: Set, favorId: string, patch: Partial<Pic
 }
 
 /** « Acquitter une Faveur » (l.147/149 ; CRB 048 l.202-204) : consomme UNE Activité d'interlude du héros (celle de son
- *  édition, `activiteDuVerbe`), avance
- *  `progress` — Faveur retirée dès le seuil du Niveau atteint. Verdict `refusDAcquitterUneFaveur`. l.151 */
+ *  édition, `activiteDeLEdition`), avance `progress` — Faveur retirée dès le seuil du Niveau atteint. Verdict `refusDAcquitterUneFaveur`. l.151 */
 export function settleFavorActivity(get: Get, set: Set, heroId: string, favorId: string): void {
   if (refuseSi(get, set, (s) => refusDAcquitterUneFaveur(s, heroId, favorId))) return;
   const itl = get().interlude;
@@ -52,7 +51,7 @@ export function settleFavorActivity(get: Get, set: Set, heroId: string, favorId:
   const required = favor && favorRequiredActivities(favor.level);
   if (!itl || !st || !h || !favor || required == null) return;
   const progress = favor.progress + 1;
-  depenserDesActivites(get, set, heroId, activiteDuVerbe(h, 'rachatDeFaveur'), { favorProgress: [...(st.favorProgress ?? []), favorId] });
+  depenserDesActivites(get, set, heroId, activiteDeLEdition(h, 'rachatDeFaveur', get().catalogue), { favorProgress: [...(st.favorProgress ?? []), favorId] });
   if (progress >= required) return void get().ecrireAuJournal(acquitterLaFaveur(get, set, favor));
   changerLaFaveur(get, set, favorId, { progress });
   get().ecrireAuJournal({ sorte: 'faveur', issue: 'avancee', nom: nomDe(h), level: favor.level, owedTo: dataLabel(favor.owedTo), progress, required });

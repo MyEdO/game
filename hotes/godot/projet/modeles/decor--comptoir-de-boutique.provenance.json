@@ -1,0 +1,13 @@
+{
+  "model": "decor--comptoir-de-boutique.glb",
+  "model_sha256": "cf0f1b944f0ff2fc8cd45da32a67d7b7e4a2e58bf15873780afdc1251126c2d2",
+  "importe_le": "2026-12-22",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -45,6 +45,340 @@
     "stakeForm": "descripteur"
   },
   {
+    "id": "chasser-et-pecher",
+    "type": "activities",
+    "label": "Chasser et pêcher",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "option-trouver-de-la-nourriture-et-des-herbes",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7a0dc9418147e4dc"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 131,
+      "note": "LDB 09 l.562-564 ; EDOC 08 l.68, l.133"
+    },
+    "icon": "action/tirer",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "failExtenue": true,
+    "weatherMod": {
+      "sec": -10
+    },
+    "resolver": "forage",
+    "fourrage": "chasse",
+    "rule": {
+      "id": "trouver-de-la-nourriture",
+      "type": "regle"
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "de quoi nourrir 2 personnes, +2 par DR — autant de rations, chacune à qui en porte le moins."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "rien de trouvé, et un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-court"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-long"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-elfique"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-d-empathie-sanglante"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "lance"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "lance-de-fortune"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "grande-lance"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "canne-a-peche"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "filet-de-peche"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "hamecon"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut un arc, une lance, une canne à pêche, un filet de pêche ou des hameçons pour chasser ou pêcher.",
+      "adapteDe": {
+        "book": "livre-de-base",
+        "page": 131
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e",
+          "rule": "fourrage-outils"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "030",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "foraging",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "f606dea349692024"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 152,
+          "note": "CRB 030 l.23-27"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "survie-en-exterieur"
+            },
+            "difficulty": "accessible"
+          }
+        ],
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne, +1 par DR au-delà du premier — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé, et un État Exténué."
+          }
+        ]
+      },
+      {
+        "when": {
+          "coeur": "5e",
+          "rule": "fourrage-outils",
+          "equals": false
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "030",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "foraging",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "f606dea349692024"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 152,
+          "note": "CRB 030 l.23-27"
+        },
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne, +1 par DR au-delà du premier — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé, et un État Exténué."
+          }
+        ]
+      }
+    ],
+    "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Gibier visé (DSLF 121 l.15, DSLF 124 l.7-39) : sa Difficulté durcit celle de l’Activité des crans qui la séparent d’Intermédiaire ; un Test réussi le prend autant de fois que son rendement nourrit ses jours de nourriture, une fois au moins ; absent de la route, il cède au petit gibier. Une bête prise reste en bon état : la décote de DSLF 124 l.5 n’est pas chiffrée. Valeurs maison révisables."
+  },
+  {
+    "id": "pieger",
+    "type": "activities",
+    "label": "Piéger",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "option-trouver-de-la-nourriture-et-des-herbes",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7a0dc9418147e4dc"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 131,
+      "note": "LDB 09 l.562-564 ; EDOC 08 l.68, l.133"
+    },
+    "icon": "scenario/piege",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "piegeage"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "failExtenue": true,
+    "weatherMod": {
+      "sec": -10
+    },
+    "resolver": "forage",
+    "fourrage": "piegeage",
+    "rule": {
+      "id": "trouver-de-la-nourriture",
+      "type": "regle"
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "de quoi nourrir 2 personnes, +2 par DR — autant de rations, chacune à qui en porte le moins."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "rien de trouvé, et un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "hasItem",
+      "objet": {
+        "id": "piege-a-animaux"
+      }
+    },
+    "refus": {
+      "texte": "Il faut un piège à animal pour piéger le gibier.",
+      "adapteDe": {
+        "book": "livre-de-base",
+        "page": 131
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "030",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "foraging",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "f606dea349692024"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 152,
+          "note": "CRB 030 l.23-27"
+        },
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne, +1 par DR au-delà du premier — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé, et un État Exténué."
+          }
+        ]
+      }
+    ],
+    "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 119 l.47 (« Challenging (+0) Set Trap »). Sous le cœur 5e, le Piégeage est toujours admis, ce que CRB 030 l.27 laisse au MJ, et le piège se lit sur le héros qui piège. Valeur maison révisable."
+  },
+  {
     "id": "approvisionnement",
     "type": "activities",
     "label": "Approvisionnement",
@@ -54,7 +388,8 @@
     ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 34
+      "page": 34,
+      "note": "EDOC 08 l.145 ; EDOC 08 l.68, l.133"
     },
     "tests": [
       {
@@ -74,7 +409,7 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "de quoi nourrir 1 personne, +1 par DR — une ration par Personnage qui n'en a plus."
+        "effet": "de quoi nourrir 1 personne, +1 par DR — autant de rations, chacune à qui en porte le moins."
       },
       {
         "genre": "echec",
@@ -82,7 +417,47 @@
         "effet": "rien de trouvé, et un État Exténué."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "fourrage": "recherche",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "030",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "foraging",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "f606dea349692024"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 152,
+          "note": "CRB 030 l.23-27"
+        },
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne, +1 par DR au-delà du premier — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé, et un État Exténué."
+          }
+        ]
+      }
+    ],
+    "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Valeur maison révisable."
   },
   {
     "id": "recueillir-informations",
@@ -112,7 +487,7 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "autant de questions posées aux gens du coin que de DR obtenus (à l'auberge, une rumeur commerciale)."
+        "effet": "une rumeur commerciale qui circule."
       },
       {
         "genre": "echec",
@@ -2530,6 +2905,23 @@
     ],
     "desc": "Vous passez du temps à entraîner l'un de vos animaux. Effectuez un Test de **Dressage Accessible (+20)**. En cas de réussite, ajoutez une Compétence à votre animal, choisie parmi les Traits de créature Dressé (voir page 339).",
     "resolver": "dressageAnimal",
+    "voiesParGroupe": [
+      {
+        "groupe": {
+          "id": "animal-doue"
+        },
+        "discipline": {
+          "id": "dresse-dompte"
+        },
+        "competence": {
+          "id": "emprise-sur-les-animaux"
+        },
+        "talent": {
+          "id": "affinite-avec-les-animaux"
+        },
+        "mature": "complexe"
+      }
+    ],
     "outcomes": [
       {
         "on": "reussite",
@@ -3161,6 +3553,37 @@
     "stakeForm": "descripteur"
   },
   {
+    "id": "passer-commande",
+    "type": "activities",
+    "label": "Passer commande",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "passer-commande",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "4cdcc2c95ab6f8bc"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 199,
+      "note": "LDB 23 l.178-184"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "resolver": "commande",
+    "expert": "requis",
+    "maison": "Passer commande (LDB 23 l.182-184) : le « fournisseur approprié pour ce type d’objet » est l’expert que le héros connaît, quel que soit l’objet commandé ; un seul *Consulter un expert* réussi suffit donc à toutes ses commandes."
+  },
+  {
     "id": "passer-commande-5e",
     "type": "activities",
     "label": "Passer commande",
@@ -3387,6 +3810,23 @@
       }
     ],
     "resolver": "dressageAnimal",
+    "voiesParGroupe": [
+      {
+        "groupe": {
+          "id": "animal-doue"
+        },
+        "discipline": {
+          "id": "dresse-dompte"
+        },
+        "competence": {
+          "id": "emprise-sur-les-animaux"
+        },
+        "talent": {
+          "id": "affinite-avec-les-animaux"
+        },
+        "mature": "complexe"
+      }
+    ],
     "stake": [
       {
         "genre": "reussite",
@@ -3395,6 +3835,36 @@
       }
     ],
     "stakeForm": "descripteur"
+  },
+  {
+    "id": "faites-moi-une-faveur",
+    "type": "activities",
+    "label": "Faites-moi une faveur !",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "faites-moi-une-faveur",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "81e4ba91b72254fa"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 197,
+      "note": "LDB 23 l.139-151"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "resolver": "rachatDeFaveur",
+    "maison": "Faites-moi une faveur ! (LDB 23 l.147-149) : l’« accord du MJ » est toujours donné ; une Faveur Mineure s’acquitte par une Activité, une Faveur Majeure par deux Activités consécutives, le minimum de « deux Activités consécutives ou plus »."
   },
   {
     "id": "faites-moi-une-faveur-5e",
@@ -4332,33 +4802,165 @@
       "book": "aux-armes",
       "page": 138
     },
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "ragot"
         },
-        "difficulty": "intermediaire"
+        "difficulty": "intermediaire",
+        "difficultyBy": [
+          {
+            "cond": {
+              "kind": "not",
+              "of": {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "guerriers"
+                ],
+                "depuis": "toujours"
+              }
+            },
+            "crans": -1
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "contremaitre-lieu"
+                  }
+                },
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "contremaitre-objectif"
+                  }
+                },
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "contremaitre-personnalite"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "corps-a-corps"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "projectiles"
+                  }
+                }
+              ],
+              "difficulty": "complexe",
+              "difficultyBy": [
+                {
+                  "cond": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "classeDeCarriere",
+                      "classes": [
+                        "guerriers"
+                      ],
+                      "depuis": "toujours"
+                    }
+                  },
+                  "crans": -1
+                }
+              ]
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "giveTrapping",
+                    "aComposer": {
+                      "plafond": {
+                        "rule": "remaniement-plafond"
+                      }
+                    }
+                  },
+                  {
+                    "op": "blessureCritique",
+                    "lieu": "aleatoire",
+                    "severite": -20
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "giveTrapping",
+                    "aComposer": {
+                      "plafond": {
+                        "rule": "remaniement-plafond"
+                      }
+                    }
+                  },
+                  {
+                    "op": "blessureCritique",
+                    "lieu": "aleatoire",
+                    "severite": "prixDeLObjet"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
-    "classGate": {
-      "classes": [
-        "guerriers"
-      ],
-      "outsidePenalty": 1,
-      "scope": "ever"
     },
-    "resolver": "contremaitre",
+    "temps": {
+      "activites": 1
+    },
     "desc": "Le bon équipement fait souvent la différence entre le succès et l'échec, la victoire et la défaite, la vie et la mort. Le matériel de première qualité est souvent bien trop cher pour un humble aventurier, mais dans les parties plus ou moins louches du Vieux Monde, quelques pièces et un mot glissés discrètement à un vieux compagnon peuvent révéler une occasion d'acquérir ce que vous désirez. Les missions à accomplir pour cela sont toujours dangereuses et souvent fatales, mais le jeu peut en valoir les cicatrices.\n\nPour entreprendre cette Activité, choisissez une Possession, appliquez-lui les Atouts souhaités et calculez son coût final, en arrondissant à la couronne d'or la plus proche. Le coût devrait normalement être limité à 20 CO, mais le MJ peut lever cette limite s'il le veut.\n\nEnsuite, effectuez un Test de **Ragot Intermédiaire (+0)** pour localiser un ancien associé qui peut vous envoyer sur une mission adéquate. En cas de Succès, ce contact vous détaille un travail lors duquel vous pouvez mettre la main sur l'objet demandé, soit en paiement, soit en vous en emparant pendant la mission elle-même.\n\nLa mission est dangereuse. Effectuez un Test de **Corps à Corps** ou de **Projectiles Complexe (–10)**. En cas de Succès, vous recevez à la fois l'objet désiré et une Blessure Critique sur une Localisation tirée au hasard mais en enlevant 20 sur le jet du Tableau des Critiques (minimum 01). En cas d'Échec, vous recevez l'objet et une Blessure Critique sur une Localisation tirée au hasard, mais en ajoutant au lancer sur le Tableau des Critiques autant que le coût de l'objet en Couronnes d'or. Vous ne pouvez pas dévier ce Critique avec votre armure, mais un point de Destin pourrait vous permettre d'éviter certaines conséquences.\n\nConsultez le tableau en page 139 pour générer les détails d'une mission aléatoire.",
     "stake": [
       {
         "genre": "reussite",
-        "titre": "Réussite",
-        "effet": "les détails d'une mission tirés aux trois tables (lieu, objectif, commanditaire) — la mission elle-même n'est pas modélisée."
+        "titre": "Ragot réussi",
+        "effet": "un ancien associé vous confie une mission, qui met l’objet choisi à votre portée."
       },
       {
         "genre": "echec",
-        "titre": "Échec",
+        "titre": "Ragot raté",
         "effet": "aucun contact."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Mission réussie",
+        "effet": "vous recevez l’objet, et une Blessure critique à une Localisation tirée au hasard, à −20 au Tableau des Critiques et sans Déviation."
+      },
+      {
+        "genre": "echec",
+        "titre": "Mission ratée",
+        "effet": "de même, mais le prix de l’objet en CO s’ajoute au Tableau des Critiques."
       }
     ],
     "stakeForm": "descripteur"
@@ -4701,6 +5303,61 @@
       }
     ],
     "stakeForm": "descripteur"
+  },
+  {
+    "id": "chasser-entre-deux-aventures",
+    "type": "activities",
+    "label": "Chasser",
+    "icon": "action/tirer",
+    "contexts": [
+      "interlude"
+    ],
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "chasser",
+        "activite": {
+          "id": "chasser-et-pecher"
+        },
+        "tests": 3
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 130,
+      "note": "DSLF 121 l.17"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "121",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hunting-as-endeavour",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "69e398818d6ab7c2"
+        }
+      ]
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le petit gibier vaut ses rations, une bête visée est prise une fois au moins ; la prise va au sac du chasseur et s’ajoute aux précédentes."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "ce Test ne prend rien ; les prises précédentes restent."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "« the Character may make three Tests, and the results are cumulative » (DSLF 121 l.17) : les prises s’ajoutent, chaque Test vise la sienne ; le chasseur choisit avant chacun le petit gibier ou une bête, et peut rentrer. Le petit gibier rend le rendement du Test en rations, une bête la même prise qu’en voyage. Un Test raté ne prend rien : l’État Exténué et la météo sont de l’Étape (EDOC 08 l.133). Le terrain est celui des sites à une journée de marche (MSRC 04 l.61). L’équipement exigé est celui de la chasse en voyage. Valeurs maison révisables."
   },
   {
     "id": "alchimie-ordinaire",
@@ -7259,14 +7916,35 @@
       "effet": {
         "type": "givePossession",
         "nature": "navire",
-        "navires": [
-          "barque-fluviale",
-          "esquif",
-          "knarr",
-          "barge-fluviale",
-          "langskip",
-          "grande-barge",
-          "bateau-de-patrouille"
+        "parmi": [
+          {
+            "id": "barque-fluviale",
+            "type": "vehicle"
+          },
+          {
+            "id": "esquif",
+            "type": "vehicle"
+          },
+          {
+            "id": "knarr",
+            "type": "vehicle"
+          },
+          {
+            "id": "barge-fluviale",
+            "type": "vehicle"
+          },
+          {
+            "id": "langskip",
+            "type": "vehicle"
+          },
+          {
+            "id": "grande-barge",
+            "type": "vehicle"
+          },
+          {
+            "id": "bateau-de-patrouille",
+            "type": "vehicle"
+          }
         ],
         "auLieu": true,
         "fretEnRabais": {
@@ -10210,5 +10888,346 @@
       "type": "regle"
     },
     "defense": 1
+  },
+  {
+    "id": "chercher-un-animal-doue-la-nuit",
+    "type": "activities",
+    "label": "Chercher un animal doué la nuit",
+    "icon": "scenario/bestiaire",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "finding-a-gifted-animal",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4afb9c22e2ff80f9"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 79,
+      "note": "ADE3 69 l.5"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "perception"
+        },
+        "difficulty": "difficile"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "givePossession",
+          "nature": "bete",
+          "parmi": [
+            {
+              "id": "blaireau-doue",
+              "type": "creature"
+            },
+            {
+              "id": "chat-doue",
+              "type": "creature"
+            },
+            {
+              "id": "corbeau-doue",
+              "type": "creature"
+            },
+            {
+              "id": "renard-doue",
+              "type": "creature"
+            },
+            {
+              "id": "hibou-doue",
+              "type": "creature"
+            },
+            {
+              "id": "hermine-douee",
+              "type": "creature"
+            }
+          ],
+          "auHasard": true,
+          "jeune": {
+            "chance": 25
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "talent",
+          "id": "seconde-vue"
+        },
+        {
+          "kind": "talent",
+          "id": "perception-de-la-magie"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut le Talent Seconde vue ou Perception de la magie pour reconnaître un animal doué.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 79
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le héros trouve et garde un animal doué dont l’espèce est tirée au hasard, jeune 1 fois sur 4 ; l’animal n’est pas dompté."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "aucun animal doué ne se montre."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Une Activité vaut un seul Test, quand le livre en demande un par nuit de recherche. L’animal repéré est capturé et suit le héros, sans être dompté."
+  },
+  {
+    "id": "chercher-un-gite-d-animal-doue",
+    "type": "activities",
+    "label": "Chercher un gîte d’animal doué",
+    "icon": "scenario/bestiaire",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "finding-a-gifted-animal",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "86282c3ea42ec48f"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 79,
+      "note": "ADE3 69 l.7"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "ou": [
+          {
+            "skill": {
+              "id": "pistage"
+            },
+            "difficulty": "accessible"
+          }
+        ],
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "givePossession",
+          "nature": "bete",
+          "parmi": [
+            {
+              "id": "blaireau-doue",
+              "type": "creature"
+            },
+            {
+              "id": "chat-doue",
+              "type": "creature"
+            },
+            {
+              "id": "corbeau-doue",
+              "type": "creature"
+            },
+            {
+              "id": "renard-doue",
+              "type": "creature"
+            },
+            {
+              "id": "hibou-doue",
+              "type": "creature"
+            },
+            {
+              "id": "hermine-douee",
+              "type": "creature"
+            }
+          ],
+          "jeune": true,
+          "chance": 50
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "talent",
+          "id": "seconde-vue"
+        },
+        {
+          "kind": "talent",
+          "id": "perception-de-la-magie"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut le Talent Seconde vue ou Perception de la magie pour reconnaître un animal doué.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 79
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le héros trouve un gîte de l’espèce choisie ; 1 fois sur 2, il y prend un jeune animal doué, qui n’est pas dompté."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "aucun gîte n’est trouvé."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Une Activité vaut un seul Test et un seul gîte, quand le livre ne dit pas la durée de la recherche. Le Talent demandé est celui de la recherche de nuit, qui reconnaît un animal doué. L’animal pris au gîte suit le héros, sans être dompté. Ses parents ne défendent pas le gîte : ni le Trait Territorial, ni l’Emprise sur les animaux à −30 ne s’y jouent."
+  },
+  {
+    "id": "mediter-pour-un-animal-doue",
+    "type": "activities",
+    "label": "Méditer pour attirer un animal doué",
+    "icon": "scenario/magie",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "finding-a-gifted-animal",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "cc773acbb29396c4"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 79,
+      "note": "ADE3 69 l.9-11"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "focalisation"
+        },
+        "difficulty": "complexe"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "givePossession",
+          "nature": "bete",
+          "parmi": [
+            {
+              "id": "blaireau-doue",
+              "type": "creature"
+            },
+            {
+              "id": "chat-doue",
+              "type": "creature"
+            },
+            {
+              "id": "corbeau-doue",
+              "type": "creature"
+            },
+            {
+              "id": "renard-doue",
+              "type": "creature"
+            },
+            {
+              "id": "hibou-doue",
+              "type": "creature"
+            },
+            {
+              "id": "hermine-douee",
+              "type": "creature"
+            }
+          ],
+          "jeune": {
+            "chance": 50
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "talent",
+      "id": "harmonisation-aethyrique"
+    },
+    "refus": {
+      "texte": "Il faut le Talent Harmonisation aethyrique pour appeler un animal doué par la méditation.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 79
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "un animal doué de l’espèce choisie rejoint le héros, jeune 1 fois sur 2 ; il n’est pas dompté."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "aucun animal doué ne répond à l’appel."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Une Activité vaut un seul Test, quand le livre en demande un par nuit de méditation. Le joueur choisit l’espèce, que le livre laisse au meneur. L’animal venu suit le héros, sans être dompté."
   }
 ]

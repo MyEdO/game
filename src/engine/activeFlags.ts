@@ -11,20 +11,21 @@
  * La durée de vie (rounds/horloge) est celle de l'ActiveEffect porteur (entretien existant).
  */
 import type { ActiveEffect, Combatant } from './types';
+import { effetsAgissants } from './suspension';
 
-export type ActiveFlag = 'freeReroll' | 'ignoreStatePenalties' | 'suffocates' | 'noBreath' | 'attackWardFM' | 'noHunger' | 'drunkIgnore' | 'maladresseIgnoree' | 'mortSuspendue' | 'vivresAssures' | 'penalitesDeStatutIgnorees';
+export type ActiveFlag = 'freeReroll' | 'ignoreStatePenalties' | 'suffocates' | 'noBreath' | 'attackWardFM' | 'noHunger' | 'maladresseIgnoree' | 'mortSuspendue' | 'vivresAssures' | 'penalitesDeStatutIgnorees';
 
 /** Le combattant porte-t-il un effet actif avec ce drapeau ? */
 export function hasActiveFlag(c: Combatant, flag: ActiveFlag): boolean {
-  return (c.activeEffects ?? []).some((e) => e[flag]);
+  return effetsAgissants(c).some((e) => e[flag]);
 }
 
 /** Consomme UNE instance du drapeau (retire l'effet porteur) ; retourne son label, ou null. */
 export function consumeActiveFlag(c: Combatant, flag: ActiveFlag): string | null {
-  const idx = (c.activeEffects ?? []).findIndex((e) => e[flag]);
-  if (idx < 0) return null;
-  const [removed] = c.activeEffects!.splice(idx, 1);
-  return removed.label;
+  const porteur = effetsAgissants(c).find((e) => e[flag]);
+  if (!porteur) return null;
+  c.activeEffects = c.activeEffects!.filter((e) => e !== porteur);
+  return porteur.label;
 }
 
 /** L'effet de relance gratuite de `c` qui vaut pour un Test de la Compétence `competence` (id), raté si `echec` : un
@@ -32,7 +33,7 @@ export function consumeActiveFlag(c: Combatant, flag: ActiveFlag): string | null
  *  comme raté ; le plus étroit d'abord, restreint à l'échec puis à des Compétences, qu'une relance étroite ne brûle
  *  pas une plus large. LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 */
 export function relanceGratuite(c: Combatant, competence: string | undefined, echec: boolean): ActiveEffect | undefined {
-  const valent = (c.activeEffects ?? []).filter((e) => e.freeReroll && (echec || !e.relanceSurEchecSeulement)
+  const valent = effetsAgissants(c).filter((e) => e.freeReroll && (echec || !e.relanceSurEchecSeulement)
     && (!e.competencesDeRelance || (competence !== undefined && e.competencesDeRelance.includes(competence))));
   return valent.find((e) => e.relanceSurEchecSeulement && e.competencesDeRelance) ?? valent.find((e) => e.relanceSurEchecSeulement)
     ?? valent.find((e) => e.competencesDeRelance) ?? valent[0];
@@ -45,10 +46,10 @@ export function freeRerollOf(c: Combatant | null | undefined, competence: string
 }
 
 /** Consomme la relance gratuite de `c` pour un Test de la Compétence `competence`, raté si `echec` (`relanceGratuite`) ;
- *  rend son libellé, ou `null`. */
-export function consommerLaRelance(c: Combatant, competence: string | undefined, echec: boolean): string | null {
+ *  rend l'effet consommé, ou `null`. */
+export function consommerLaRelance(c: Combatant, competence: string | undefined, echec: boolean): ActiveEffect | null {
   const e = relanceGratuite(c, competence, echec);
   if (!e) return null;
   c.activeEffects = (c.activeEffects ?? []).filter((x) => x !== e);
-  return e.label;
+  return e;
 }

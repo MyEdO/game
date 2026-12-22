@@ -18,6 +18,7 @@ import { refCouvre } from '../../data/schemas/grammaire/ref';
 import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs';
 import { effectiveTalents } from '../talentEffects';
 import { featuresOf, levelSum } from './talents';
+import { effetsAgissants } from '../suspension';
 
 export { featuresOf } from './talents';
 
@@ -246,7 +247,7 @@ export function contresEpuisees(c: Combatant, contre: ContreSurDefense): number 
 /** Le porteur lance-t-il deux fois le dé `genre` pour garder l'un, par ses capacités de combat ou un effet actif
  *  (op `critTwice`) ? MSRC 17 l.307 ; LDB 41 l.170 */
 export function lanceDeuxFois(c: Combatant, genre: GenreDeDeuxJets, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.deuxJets?.includes(genre)) || (c.activeEffects ?? []).some((e) => e.deuxJets?.includes(genre));
+  return featuresOf(c, cat).some(({ def }) => def.deuxJets?.includes(genre)) || effetsAgissants(c).some((e) => e.deuxJets?.includes(genre));
 }
 
 /** Les personnes que la Maîtrise du combat de `c` ajoute à son camp `camp` du Surnombre. LDB 10 l.765 ; CRB 021 l.137 */
@@ -421,11 +422,6 @@ export function traitEncumbranceFactor(c: Combatant, cat: Catalogue = catalogueD
 /** Chirurgie (LDB 10) : le combattant peut opérer (mode de soin chirurgical). Remplace `talentId === 'chirurgie'`. */
 export function hasSurgery(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.surgery);
-}
-
-/** CRB 021 l.680 */
-export function soinAuxUnites(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.soinAuxUnites);
 }
 
 /** Commandant d'équipe (AA 13 l.29-35) : le combattant porte le Talent qui l'autorise à diriger une

@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { lignesJouablesDeTest, poserLesLignesJouables } from '../../../src/data/carriereDeTest.testkit';
 import { carrieresOuvertes, competencesDuPersonnage, niveauxDeLaCarriere, talentsDeCarriereNonPris, type SceneEntity } from '../atelier';
+import { ficheDuCodex } from '../listes';
 import { choisir, cles, ecrite, page, POS, presser } from './page.testkit';
 
 const lignes = lignesJouablesDeTest('humain');
@@ -26,6 +27,11 @@ describe('les niveaux déclarés', () => {
   it('les Talents non pris se rangent au rang de leur niveau', () => {
     const deSuite = talentsDeCarriereNonPris({ ...pnj({ [etude]: 2, [suite]: 4 }), talentsDeCarriere: { [suite]: [{ id: talentDe(`${suite}-3`) }, { id: talentDe(`${suite}-4`) }] } }).filter((n) => n.carriere === suite);
     expect(deSuite.map((n) => [n.niveau, n.libelle])).toEqual([[3, 'Rang 3'], [4, 'Rang 4']]);
+  });
+
+  it('la fiche d’une carrière montre les Niveaux demandés par leur rang, sans leurs alternatifs', () => {
+    const titres = (id: string, niveaux: number[]) => [ficheDuCodex('careers', id, niveaux)!.sections ?? []].flat().map((x) => x.titre.replace(/.*(Rang \d|Variante).*/, '$1'));
+    expect([titres(suite, [3, 4]), titres(etude, [2, 3])]).toEqual([['Rang 3', 'Rang 4'], ['Rang 2', 'Rang 3']]);
   });
 
   it('les Compétences prolongées restent de carrière', () => {

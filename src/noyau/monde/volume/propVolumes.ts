@@ -19,8 +19,8 @@
  *
  * ORIENTATION : chaque polygone sort tourné vers le DEHORS de la primitive qui le porte, dans la
  * convention du rendu (`(x, y, h) → three (X, Y, Z) = (x, h, y)`, `noyau/monde/volume/worldTris:gpToWorld`),
- * et le DÉCLARE par `Face.oriented` — la cuisson (`backends/webgl/sceneMeshes`) propage ce sens tel quel
- * pour la carte d'ombre au lieu de le re-dériver du centre de la carte.
+ * et le DÉCLARE par `Face.oriented` — le volume du monde (`trianglesOrientes`, `./worldTris`) garde ce
+ * sens tel quel au lieu de le re-dériver du centre de la carte.
  */
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../../data/schemas/catalogue/catalogue';
@@ -36,6 +36,8 @@ export interface AncrageVolume {
   ancre: { x: number; y: number };
   /** Cap CARDINAL du décor — le type refuse la diagonale (cf. `Dir4`, #1680 ligne 3). */
   facing: Dir4;
+  /** Les degrés horaires dont il tourne au-delà de ce cap. */
+  biaisDeg?: number;
   /** Altitude métrique du PIED de la recette (surface de la case + surélévation déclarée). */
   baseHeightM: number;
   entId?: string;
@@ -53,13 +55,13 @@ export interface AncrageVolume {
  * de la scène n'en fait pas partie.
  */
 export function buildPropVolumes(prop: PropData, ancrage: AncrageVolume, mpt: number): Face[] {
-  const { ancre, facing, baseHeightM, entId } = ancrage;
+  const { ancre, baseHeightM, entId } = ancrage;
   const out: Face[] = [];
   for (const primitive of prop.volume.primitives) {
     const material = { domain: 'prop' as const, id: primitive.material };
     for (const poly of polygonesDePrimitive(primitive)) {
       const monde: GP[] = poly.map((p) => {
-        const [rx, ry] = rotatePropLocal(p.xM / mpt, p.yM / mpt, facing);
+        const [rx, ry] = rotatePropLocal(p.xM / mpt, p.yM / mpt, ancrage);
         return { x: ancre.x + rx, y: ancre.y + ry, h: baseHeightM + p.hM };
       });
       out.push({ poly: monde, material, oriented: true, ...(entId ? { entId } : {}) });

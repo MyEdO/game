@@ -20,7 +20,7 @@ describe('Réduction directe du bras (CRB 038 l.142)', () => {
     } }, 'brasG', c, rng, [], undefined, cat);
     c.traumas = avecSequelles([], poses);
     expect(recoverableTraumas(c)).toHaveLength(1);
-    const { penalty } = recoverDisabledLimb(c);
+    const { penalty } = recoverDisabledLimb(c, recoverableTraumas(c)[0].uid);
     applyOps(c, penalty, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng, now: 20, defaultUntilTime: 1460 });
     expect(c.activeEffects?.[c.activeEffects.length - 1]?.duration).toEqual({ scale: 'clock', until: 1460 });
     expect(activeCharTestDRParts(c, 'dexterite')).toHaveLength(0);

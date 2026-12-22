@@ -70,9 +70,13 @@ export const alternatifsDe = (careerId: string, cat: Catalogue): readonly Niveau
 /** Le premier niveau de la ligne d'origine de la carrière. */
 export const premierNiveau = (careerId: string, cat: Catalogue): NiveauDeCarriere | undefined => levelsForCareer(careerId, cat)[0];
 
+/** Toutes les entrées de Niveau de la carrière, par rang, celle d'origine avant ses alternatifs. */
+export const entreesDeNiveau = (careerId: string, cat: Catalogue): readonly NiveauDeCarriere[] =>
+  [...levelsForCareer(careerId, cat), ...alternatifsDe(careerId, cat)].sort((a, b) => a.level - b.level);
+
 /** L'entrée d'id `id` au rang `rang` de la carrière, alternatifs compris ; sans `id`, celle de la ligne d'origine. */
 export const niveauVise = (careerId: string, rang: number, id: string | undefined, cat: Catalogue): NiveauDeCarriere | undefined =>
-  [...levelsForCareer(careerId, cat), ...alternatifsDe(careerId, cat)].find((l) => l.level === rang && (id === undefined || l.id === id));
+  entreesDeNiveau(careerId, cat).find((l) => l.level === rang && (id === undefined || l.id === id));
 
 /** Les entrées de Niveau qu'un personnage a prises (`Combatant.niveauxPris`). */
 export type PorteurDeNiveaux = { readonly niveauxPris?: Readonly<Record<string, readonly string[]>> };
@@ -83,7 +87,7 @@ export function ligneDuHeros(hero: PorteurDeNiveaux, careerId: string, cat: Cata
   const origine = levelsForCareer(careerId, cat);
   const pris = hero.niveauxPris?.[careerId];
   if (!pris) return origine;
-  const tenus = [...origine, ...alternatifsDe(careerId, cat)].filter((l) => pris.includes(l.id)).sort((a, b) => pris.indexOf(b.id) - pris.indexOf(a.id));
+  const tenus = entreesDeNiveau(careerId, cat).filter((l) => pris.includes(l.id)).sort((a, b) => pris.indexOf(b.id) - pris.indexOf(a.id));
   return [...tenus, ...origine.filter((l) => !tenus.some((x) => x.level === l.level))].sort((a, b) => a.level - b.level);
 }
 

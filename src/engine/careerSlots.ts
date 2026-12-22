@@ -20,11 +20,11 @@
 import { CHAR_LABELS, type CharKey, type Combatant } from './types';
 import { bonus } from './characteristics';
 import { advancementLabel, refLabel, type AdvancementRef } from '../data/schemas/catalogue/libelles';
-import { alternatifsDe, levelsForCareer, niveauxProlonges, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
+import { entreesDeNiveau, niveauxProlonges, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
 import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, refLueSous, refusDeSpec, specsLuesSous } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { domainSpellsKnown } from './grimoire';
@@ -209,7 +209,7 @@ export function designationsFor(hero: Combatant, career: string, cat: Catalogue 
  *  n'est pas lue : l'emplacement redevient à désigner. */
 function designationsPropres(hero: Combatant, career: string, cat: Catalogue): Record<string, string> {
   const stored = hero.careerSlotChoices?.[career] ?? {};
-  const levels = [...levelsForCareer(career, cat), ...alternatifsDe(career, cat)];
+  const levels = entreesDeNiveau(career, cat);
   const slots = new Map([...skillSlots([...niveauxProlonges(hero, career, cat), ...levels], Infinity, cat), ...talentSlotsUpTo(levels, Infinity, cat)].map((s) => [s.key, s]));
   return Object.fromEntries(Object.entries(stored).filter(([slotKey, key]) => {
     const slot = slots.get(slotKey);
@@ -336,10 +336,11 @@ export function designateSlot(
 }
 
 /** Affichage FR du Maxi d'un talent (Compendium), DÉRIVÉ de la donnée structurée, jamais stocké en chaîne. */
-export function talentMaxLabel(max: number | { bonusOf: CharKey } | 'sortsDuDomaine' | null): string {
+export function talentMaxLabel(max: EntreeDuDataset<'talents'>['max']): string {
   if (max == null) return t('slot.maxNone');
   if (typeof max === 'number') return String(max);
-  return max === 'sortsDuDomaine' ? t('slot.maxSortsDuDomaine') : t('slot.maxBonusOf', { char: CHAR_LABELS[max.bonusOf] });
+  if (max === 'sortsDuDomaine') return t('slot.maxSortsDuDomaine');
+  return 'parSpecialisation' in max ? t('slot.maxParSpecialisation', { n: max.parSpecialisation }) : t('slot.maxBonusOf', { char: CHAR_LABELS[max.bonusOf] });
 }
 
 /** `VDM 02 l.190-192` (texte identique `LDB 46 l.177`). Voir `arcaneDomainCap`/`arcaneDomainGate`. */

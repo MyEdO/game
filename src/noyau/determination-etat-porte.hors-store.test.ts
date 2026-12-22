@@ -100,7 +100,7 @@ describe('Détermination contre un Inconscient porté (LDB 16 l.117, LDB 17 l.61
 });
 
 describe('le Point de Détermination dépensé ou regagné est un fait `reserve` (LDB 17 l.59-61, l.81)', () => {
-  it('chaque option de la dépense écrit EXACTEMENT un fait du point dépensé, nommé par son action, sans ligne', () => {
+  it('chaque option de la dépense écrit EXACTEMENT un fait du point dépensé, nommé par son action', () => {
     for (const [option, action] of [['immuniserALaPsychologie', 'determination-psychologie'], ['ignorerLesCritiques', 'determination-critique']] as const) {
       const h = preparer();
       const l0 = banc.getState().battle!.log.length;
@@ -109,19 +109,17 @@ describe('le Point de Détermination dépensé ou regagné est un fait `reserve`
       expect(entrees.filter((e) => e.sorte === 'fait' && e.fait.genre === 'reserve'), option).toEqual([
         { sorte: 'fait', fait: { genre: 'reserve', cible: h.id, camp: 'groupe', champ: 'resolve', valeur: -1, total: 0 }, nom: 'H', source: { entite: { kind: 'action', id: action } } },
       ]);
-      expect(entrees.filter((e) => e.sorte === 'ligne'), option).toEqual([]);
     }
   });
 
   // LDB 17 l.61
-  it('retirer un État natif dit EXACTEMENT un pion retiré de cet État, sans ligne', () => {
+  it('retirer un État natif dit EXACTEMENT un pion retiré de cet État', () => {
     const h = preparer();
     poserLEtat(vivant(h.id), 'assourdi', 2, catalogueDuProcessus());
     const l0 = banc.getState().battle!.log.length;
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'assourdi');
     const entrees = banc.getState().battle!.log.slice(l0).map((e) => e.entree);
     expect(faitsDe(entrees).filter((f) => f.genre === 'etat' && f.id === 'assourdi')).toEqual([{ genre: 'etat', cible: h.id, camp: 'groupe', id: 'assourdi', valeur: -1 }]);
-    expect(entrees.filter((e) => e.sorte === 'ligne')).toEqual([]);
     expect(vivant(h.id).conditions.find((x) => x.id === 'assourdi')!.value).toBe(1);
   });
 

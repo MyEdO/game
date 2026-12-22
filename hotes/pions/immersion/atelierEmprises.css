@@ -1,0 +1,179 @@
+.atelier-emprises {
+  --ae-cuivre: #d7a563;
+  --ae-bord: #614930;
+  --ae-fond: #211e1a;
+  --ae-craie: #f5e2bd;
+  --ae-bleu: #7ce1dd;
+  position: absolute; inset: 0; isolation: isolate; display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 260px;
+  background: #191714; color: var(--ae-craie);
+  font: 15px/1.35 "Alegreya Sans", sans-serif;
+  text-align: left; letter-spacing: normal; color-scheme: dark;
+}
+.atelier-emprises :where(button, select, input, div, section) { box-sizing: border-box; }
+.atelier-emprises [hidden] { display: none; }
+.atelier-emprises :where(button, summary, select, label) { cursor: pointer; }
+.atelier-emprises :is(button:not(.plaque), select) {
+  min-height: 32px; min-width: 0; padding: 5px 10px; white-space: nowrap;
+  font: 600 14px/1.25 "Alegreya Sans", sans-serif; color: var(--ae-craie);
+  background: linear-gradient(#3a3229, #302a23); border: 1px solid var(--ae-bord); border-radius: 3px;
+  box-shadow: inset 0 1px #ffffff08;
+}
+.atelier-emprises :is(button:not(.plaque):enabled:hover, select:hover) { border-color: var(--ae-cuivre); color: #fff3da; }
+.atelier-emprises [aria-pressed="true"]:not(.plaque) {
+  background: #79502f; border-color: #e2aa65; color: #fff4d8; box-shadow: inset 0 -2px #e2aa65;
+}
+.atelier-emprises button:disabled { opacity: .43; cursor: default; }
+.atelier-emprises :is(button, summary, input, select):focus-visible { outline: 2px solid var(--ae-bleu); outline-offset: 2px; }
+.atelier-emprises > :is(header, footer) {
+  position: relative; z-index: 1; grid-column: 1 / -1;
+  display: flex; align-items: center; gap: 14px; padding: 10px 16px;
+  background: linear-gradient(110deg, #30261e, var(--ae-fond) 40%); border-color: var(--ae-bord);
+}
+.atelier-emprises > header { border-bottom: 1px solid var(--ae-bord); box-shadow: 0 3px 14px #0005; }
+.atelier-emprises > header strong { font: 22px/1.2 "Fell SC", serif; letter-spacing: .5px; color: #eed29c; margin-right: 10px; }
+.atelier-emprises > header [data-voir] { margin-left: auto; }
+.atelier-emprises .ae-outils { display: flex; gap: 4px; }
+.atelier-emprises > aside {
+  overflow: auto; overscroll-behavior: contain; background: var(--ae-fond);
+  border-left: 1px solid var(--ae-bord); scrollbar-width: thin; scrollbar-color: var(--ae-bord) transparent;
+}
+.atelier-emprises > aside > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px; border-bottom: 1px solid #493a29; }
+.atelier-emprises h3 { margin: 0; font: 18px/1.2 "Fell SC", serif; color: var(--ae-cuivre); }
+.atelier-emprises .ae-ligne { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.atelier-emprises .ae-ligne button { flex: 1; padding-inline: 5px; }
+.atelier-emprises .ae-ligne [data-outil="caler"] { flex: 0 0 auto; }
+.atelier-emprises :is([data-mesures], .ae-modele, details p, output) { font-size: 13px; color: #c1b29c; }
+.atelier-emprises .ae-modele:not([hidden]) { display: grid; gap: 4px; }
+.atelier-emprises :is(.ae-tourelle, .ae-acces, .ae-dimensions):not([hidden]) { display: grid; gap: 7px; min-width: 0; }
+.atelier-emprises :is(.ae-tourelle, .ae-dimensions) label:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 13px; }
+.atelier-emprises .ae-tourelle [data-coiffe] { width: auto; }
+.atelier-emprises :is(.ae-tourelle, .ae-acces, .ae-vis) small { color: #cabb9c; line-height: 1.35; }
+.atelier-emprises :is(.ae-tourelle, .ae-dimensions) input[type="number"] {
+  width: 68px; min-height: 30px; padding: 4px; cursor: text; font: inherit;
+  background: #171410; color: var(--ae-craie); border: 1px solid var(--ae-bord); border-radius: 3px;
+}
+.atelier-emprises .ae-acces button { white-space: normal; }
+.atelier-emprises :is(.ae-tourelle, .ae-vis) [hidden] { display: none; }
+.atelier-emprises select { width: 100%; background: #191612; font-weight: normal; text-overflow: ellipsis; }
+.atelier-emprises input { margin: 0; vertical-align: middle; accent-color: var(--ae-cuivre); }
+.atelier-emprises input[type="range"] { width: 100%; }
+.atelier-emprises [data-supprimer]:enabled { color: #efad96; }
+.atelier-emprises summary { color: #dfc79e; padding: 3px 0; }
+.atelier-emprises details > :not(summary) { margin-top: 7px; }
+.atelier-emprises details > button { width: 100%; }
+.atelier-emprises details p { margin: 0; line-height: 1.4; }
+.atelier-emprises > footer { border-top: 1px solid var(--ae-bord); min-height: 42px; }
+.atelier-emprises > footer b { color: var(--ae-bleu); flex: none; }
+.atelier-emprises > footer :is([role="status"], [data-texte-ecriture]) { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.atelier-emprises > footer small { margin-left: auto; color: #cabb9c; white-space: nowrap; }
+.atelier-emprises .ae-erreur { color: #ffb196; }
+.atelier-emprises .ae-plan {
+  position: relative; min-width: 0; min-height: 0; overflow: hidden; outline: none;
+  background-color: #282520; background-image: radial-gradient(#4c4438 1px, transparent 1px); background-size: 17px 17px;
+}
+.atelier-emprises .ae-plan > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; }
+.atelier-emprises .ae-sol { cursor: crosshair; pointer-events: auto; }
+.atelier-emprises :is(.ae-legende-forts, .ae-fortifications) { color: #ffdf97; }
+.atelier-emprises [data-mesures-forts]:not([hidden]) { display: block; color: var(--ae-craie); }
+.atelier-emprises .ae-legende-forts { display: grid; gap: 3px; font-size: 13px; }
+.atelier-emprises .ae-legende-forts span { display: flex; align-items: center; gap: 7px; }
+.atelier-emprises .ae-legende-forts span::before { content: ""; width: 21px; border-top: 2px solid; }
+.atelier-emprises .ae-legende-forts .ae-ronde::before { border-top-style: dashed; }
+.atelier-emprises .ae-tour-de-treuil { color: #d7baff; }
+.atelier-emprises .ae-corps-de-garde { color: #a4dba2; }
+.atelier-emprises .ae-voie { color: #75d7ff; }
+.atelier-emprises .ae-barrage { color: #ff8273; }
+.atelier-emprises .ae-fortifications { pointer-events: none; fill: none; stroke-linejoin: round; }
+.atelier-emprises .ae-fortifications > * { stroke: currentColor; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.atelier-emprises .ae-fortifications polygon { fill: currentColor; fill-opacity: .22; }
+.atelier-emprises .ae-fortifications circle { fill: currentColor; stroke: #112a2e; stroke-width: 1.5px; }
+.atelier-emprises .ae-fortifications .ae-ronde { stroke-dasharray: 5 4; }
+.atelier-emprises .ae-fortifications .ae-barrage { stroke-width: 3px; }
+.atelier-emprises [data-mode="choisir"] .ae-sol,
+.atelier-emprises [data-mode="caler"] .ae-sol { cursor: grab; }
+.atelier-emprises .ae-plan.ae-glisse .ae-sol { cursor: grabbing; }
+.atelier-emprises .ae-bati polygon { fill: #271b1590; stroke: #ffe2af; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.atelier-emprises .ae-bati path { fill: none; stroke: #fbb66e; stroke-width: 1.1px; vector-effect: non-scaling-stroke; }
+.atelier-emprises .ae-bati :is(.ae-rdc, .ae-etage) { stroke: #a4cbd9; stroke-width: 1.3px; pointer-events: fill; }
+.atelier-emprises .ae-bati .ae-etage { stroke-dasharray: 4 3; stroke-width: 1.1px; }
+.atelier-emprises [data-mode="choisir"] .ae-bati :is(.ae-rdc, .ae-etage):hover { stroke: white; }
+.atelier-emprises [data-mode="choisir"] .ae-bati g:hover polygon { fill: #341f13b8; stroke: white; }
+.atelier-emprises .ae-dessin, .atelier-emprises .ae-dessin * { pointer-events: none; stroke-linejoin: round; }
+.atelier-emprises .ae-dessin text {
+  text-anchor: middle; font: 600 12px "Alegreya Sans", sans-serif;
+  fill: #fff5e0; stroke: #191510; stroke-width: 4px; paint-order: stroke fill;
+}
+.atelier-emprises .ae-choisi { fill: #112a2e66; stroke: var(--ae-bleu); stroke-width: 2.5px; }
+.atelier-emprises .ae-dedans { fill: #112a2ea6; stroke: #8fb9b7; stroke-width: 2px; }
+.atelier-emprises .ae-piece { fill: #c9a26a52; stroke: #c9a26a; stroke-width: 1px; stroke-dasharray: 2 3; }
+.atelier-emprises .ae-piece.ae-ouverte { fill: #e2aa6573; stroke: #ffcc7c; stroke-width: 2px; }
+.atelier-emprises .ae-vide { fill: #0b0907c7; stroke: #ff9d7a; stroke-width: 1.5px; stroke-dasharray: 4 3; }
+.atelier-emprises .ae-cloison { stroke: #f0dcb4; stroke-width: 4px; }
+.atelier-emprises .ae-garde-corps { stroke: #ffbc58; stroke-width: 2px; stroke-dasharray: 2 3; }
+.atelier-emprises .ae-volee { fill: #b7ee992e; stroke: #b7ee99; stroke-width: 1.2px; }
+.atelier-emprises .ae-volee.ae-calculee { fill: #a7baff2e; stroke: #a7baff; }
+.atelier-emprises .ae-volee.ae-arrivee { fill: none; stroke-dasharray: 3 3; }
+.atelier-emprises .ae-montee { stroke: #fffaca; stroke-width: 1.5px; }
+.atelier-emprises .ae-signalements { margin: 0; padding-left: 16px; display: grid; gap: 4px; font-size: 13px; color: #ffc9a3; }
+.atelier-emprises .ae-signalements:empty { display: none; }
+.atelier-emprises .ae-calcul { font-size: 13px; color: #a7baff; }
+.atelier-emprises .ae-pan { fill: #9c581978; stroke: #ffce80; stroke-width: 1.8px; }
+.atelier-emprises .ae-trait { stroke: var(--ae-bleu); stroke-width: 2.5px; }
+.atelier-emprises .ae-toit { stroke: #ffcc7c; stroke-width: 2px; }
+.atelier-emprises .ae-seuil { stroke: #ffbc58; stroke-width: 7px; }
+.atelier-emprises .ae-fenetre { stroke: #a7baff; stroke-width: 7px; }
+.atelier-emprises .ae-pose { stroke: #a7fa9c; stroke-width: 7px; }
+.atelier-emprises .ae-refus { stroke: #ff7868; stroke-width: 7px; }
+.atelier-emprises .ae-tour-active { fill: none; stroke: var(--ae-bleu); stroke-width: 2px; }
+.atelier-emprises .ae-trace-vis { fill: none; stroke: #b7ee99; stroke-width: 3px; stroke-dasharray: 7 3; }
+.atelier-emprises .ae-reference { stroke: #f68876; stroke-width: 3.5px; stroke-dasharray: 8 3; }
+.atelier-emprises .ae-guide { stroke: #fffaca; stroke-width: 2px; stroke-dasharray: 7 3; }
+.atelier-emprises .ae-fermeture { stroke: #fffaca; stroke-width: 1.3px; stroke-dasharray: 3 4; }
+.atelier-emprises .ae-dessin circle { fill: var(--ae-bleu); stroke: #12282a; stroke-width: 2px; }
+.atelier-emprises .ae-dessin .ae-inserer { fill: #193139; stroke: var(--ae-bleu); stroke-width: 1.5px; }
+.atelier-emprises .ae-dessin :is(.ae-haut, .ae-focus) { fill: #ffbc58; stroke: #421e0d; }
+.atelier-emprises .ae-dessin .ae-cible { fill: white; stroke: #1d1b14; }
+.atelier-emprises .ae-zoom { position: absolute; bottom: 14px; left: 14px; display: flex; gap: 3px; }
+.atelier-emprises .ae-zoom button { min-width: 34px; }
+.atelier-emprises .ae-regle {
+  pointer-events: none; position: absolute; right: 16px; bottom: 15px;
+  color: #fff5d8; font: 13px "Alegreya Sans", sans-serif; text-shadow: 0 1px 3px #000; text-align: center;
+  background: #171410a6; white-space: nowrap; border: 1px solid #fff4d9; border-top: none; padding: 3px 0;
+}
+.atelier-emprises [data-toiture] { display: none; }
+@media (max-width: 1000px) {
+  .atelier-emprises > footer { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; }
+  .atelier-emprises > footer small { grid-column: 1 / -1; margin: 0; white-space: normal; font-size: 13px; }
+  .atelier-emprises > header { gap: 7px; padding: 8px; }
+  .atelier-emprises > header strong { display: none; }
+}
+@media (max-width: 720px) {
+  .atelier-emprises { grid-template: auto minmax(0, 1fr) min(31dvh, 204px) auto / minmax(0, 1fr); }
+  .atelier-emprises > header { flex-wrap: wrap; }
+  .atelier-emprises [data-toiture] { display: inline-block; }
+  .atelier-emprises > header button:not(.plaque) { padding-inline: 6px; }
+  .atelier-emprises > aside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--ae-bord); }
+  .atelier-emprises > aside > section { display: flex; flex-direction: column; padding: 9px; gap: 6px; }
+  .atelier-emprises > aside .ae-ligne { flex-wrap: wrap; }
+  .atelier-emprises > footer { gap: 8px; padding: 7px 10px; font-size: 13px; }
+  .atelier-emprises .ae-zoom { left: 6px; bottom: 6px; }
+}
+@media (max-width: 450px) {
+  .atelier-emprises .ae-regle { bottom: 46px; }
+}
+/* La page de l'Atelier des villes (thème `atelier-de-ville`) : l'Atelier, puis l'aperçu 3D du tracé, en plein écran. */
+body:has(> main[data-theme="atelier-de-ville"]) { margin: 0; background: var(--chene-nuit); color: var(--ivoire); overflow: hidden; }
+main[data-theme="atelier-de-ville"] { position: fixed; inset: 0; }
+main[data-theme="atelier-de-ville"] canvas { display: block; }
+main[data-theme="atelier-de-ville"] > .atelier-emprises[hidden] { display: none; }
+.apercu-du-trace { position: absolute; inset: 0; overflow: hidden; background: var(--chene-nuit); }
+.apercu-du-trace > .vues-de-l-immersion { right: 8px; z-index: 4; }
+.apercu-du-trace > .etat-de-ville { max-height: 55%; overflow: auto; overflow-wrap: anywhere; }
+.atelier-emprises .ae-formulaire { border: 0; margin: 0; padding: 0; min-width: 0; }
+.atelier-emprises .ae-formulaire :is(button, button span, .rubrique) { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.atelier-emprises .ae-formulaire .champ > .rubrique { color: #cabb9c; }
+.atelier-emprises .ae-ajouts { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; max-height: 14em; overflow: auto; }
+.atelier-emprises .ae-ajouts li { content-visibility: auto; contain-intrinsic-size: auto 32px; }
+.atelier-emprises .ae-ajouts button { width: 100%; text-align: start; }
+.atelier-emprises .ae-ajouts button[aria-pressed="true"] { outline: 1px solid var(--ae-cuivre); }

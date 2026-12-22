@@ -46,9 +46,8 @@ export interface ItemCapabilities {
   /** Soupe de chou fermenté (MDG 14 l.230) : le Test de contraction du scorbut passe à Facile (+40)
    *  « si le Personnage mange régulièrement de la soupe » — NON gaté (posséder ses rations suffit). */
   scurvyGuard?: boolean;
-  /** Peau de phoque (MDG 14 l.277-279) : « +1 DR sur les Tests de Résistance effectués pour supporter
-   *  l'exposition au froid » — GATÉ sur le port (c'est un pardessus). */
-  sealskin?: boolean;
+  /** Le DR que l'objet PORTÉ donne au Test d'Exposition au froid. MDG 14 l.279 */
+  drContreLeFroid?: number;
   /** Pièces détachées de navire (MDG 14 l.281-283) : « consommées quand vous entreprenez l'Activité
    *  Entretien du navire » — NON gaté (stock de cale). */
   shipParts?: boolean;
@@ -72,7 +71,7 @@ export interface ItemCapabilities {
    *  adjacente hors de l'eau — NON gaté sur le port (on le sort du sac, comme `isRations`). */
   waterContainer?: boolean;
 }
-export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'variants' | 'qualitesAuChoix' | 'groups' | 'gatedByRule' | 'remplace' | 'valeurDeRevente' | 'consequences' | 'aliment' | 'reutilisable' | 'milieux' | 'saisons' | 'difficulteDesIngredients' | 'specsSource' | 'reglesIgnorees' | 'penalitesDePort' | 'editionExclusive'> {
+export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'variants' | 'qualitesAuChoix' | 'groups' | 'gatedByRule' | 'remplace' | 'valeurDeRevente' | 'consequences' | 'aliment' | 'reutilisable' | 'milieux' | 'gibier' | 'saisons' | 'difficulteDesIngredients' | 'specsSource' | 'reglesIgnorees' | 'penalitesDePort' | 'editionExclusive' | 'preparation' | 'preparations'> {
   /** id STABLE (slug du libellé) — cible des `TrappingRef`, robuste au renommage. */
   id: string;
   label: string;

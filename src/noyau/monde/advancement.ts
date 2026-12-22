@@ -31,7 +31,7 @@ import { skillCharacteristicById } from '../../engine/character';
 import { competenceEnCarriere, competencesAjouteesALaCarriere, talentsAjoutesALaCarriere, baseWithTalents } from '../../engine/talentEffects';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { careerLabelFor, displayLabelForSex, refLabel, sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
-import { alternatifsDe, levelsForCareer, premierNiveau } from '../../data/schemas/catalogue/porteurs';
+import { entreesDeNiveau, premierNiveau } from '../../data/schemas/catalogue/porteurs';
 import { careersForSpecies } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -328,9 +328,8 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
   // chaque rang l'entrée d'origine puis les alternatifs ouverts au peuple du héros. LDB 07 l.137, l.140 ; #7492
   const gmJump = regleDeProgression(hero, 'progression-saut-de-niveau', cat);
   const targets: CareerTarget[] = [];
-  const entrees = [...levelsForCareer(career, cat), ...alternatifsDe(career, cat).filter((l) => !niveauFerme(hero, l, cat))].sort((a, b) => a.level - b.level);
-  for (const l of entrees) {
-    if (l.id === cur?.id) continue;
+  for (const l of entreesDeNiveau(career, cat)) {
+    if (l.id === cur?.id || niveauFerme(hero, l, cat)) continue;
     if (!gmJump && l.level > careerLevel + 1) continue; // pas de saut de niveau sans l'accord du MJ
     const alternatif = l.alternatifA ? l.id : undefined;
     const v = validateCareerChange(hero, career, l.level, contexteDeChangement(hero, career, l.level, completed, cat, alternatif));

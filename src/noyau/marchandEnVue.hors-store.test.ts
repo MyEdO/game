@@ -3,15 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { customTrapping, itemFromTrappingById } from '../engine/items';
+import type { ItemInstance } from '../engine/types';
 import { armurierDuRelais } from './marchand.testkit';
 import { marchandEnVue } from './marchandEnVue';
 
 /** L'armurier `artisan` d'un relais, trois dagues en stock, ouvert par le héros `h` (bourse : 960 sous de cuivre),
  *  qui porte une dague et un bibelot hors catalogue (`customTrapping`). */
-function echoppe() {
+function echoppe(deTrop: ItemInstance[] = []) {
   const dague = itemFromTrappingById('dague', idsDeTest)!;
   const bibelot = customTrapping('Bibelot', idsDeTest);
-  const { get, ouvrir } = armurierDuRelais(combattantDeTest({ id: 'h', label: 'H', kind: 'heros', items: [dague, bibelot] }));
+  const { get, ouvrir } = armurierDuRelais(combattantDeTest({ id: 'h', label: 'H', kind: 'heros', items: [dague, bibelot, ...deTrop] }));
   ouvrir();
   return { get, dague, bibelot };
 }
@@ -31,10 +32,29 @@ describe('l’échoppe en vue, en données (#4574)', () => {
     expect(m.panier.lignes.map(({ oter: _, ...l }) => l)).toEqual([{ id: 'dague', nom: 'Dague', qty: 2, unitaire: seize, sousTotal: { gold: 1, silver: 12, brass: 0 } }]);
     expect(m.panier.total).toEqual({ gold: 1, silver: 12, brass: 0 });
     expect(m.vente.heros.flatMap((h) => h.possessions.map(({ basculer: _, ...p }) => p))).toEqual([
-      { uid: dague.uid, objet: 'dague', nom: 'Dague', gain: { gold: 0, silver: 4, brass: 0 }, refus: null, auLot: true },
-      { uid: bibelot.uid, objet: null, nom: 'Bibelot', gain: { gold: 0, silver: 0, brass: 0 }, refus: null, auLot: false },
-      { uid: bourse.uid, objet: 'bourse', nom: 'Bourse', gain: { gold: 0, silver: 0, brass: 1 }, refus: null, auLot: false },
+      { uid: dague.uid, objet: 'dague', nom: 'Dague', nombre: 1, gain: { gold: 0, silver: 4, brass: 0 }, refus: null, auLot: true },
+      { uid: bibelot.uid, objet: null, nom: 'Bibelot', nombre: 1, gain: { gold: 0, silver: 0, brass: 0 }, refus: null, auLot: false },
+      { uid: bourse.uid, objet: 'bourse', nom: 'Bourse', nombre: 1, gain: { gold: 0, silver: 0, brass: 1 }, refus: null, auLot: false },
     ]);
     expect(m.vente.total).toEqual({ gold: 0, silver: 4, brass: 0 });
+  });
+
+  it('les possessions pareilles d’un héros se comptent ensemble, à part au lot ; chaque geste en met une ou en retire une (#7515)', () => {
+    const pareilles = [itemFromTrappingById('dague', idsDeTest)!, itemFromTrappingById('dague', idsDeTest)!];
+    const autre = { ...itemFromTrappingById('dague', idsDeTest)!, label: 'Dague gravée' };
+    const { get } = echoppe([...pareilles, autre]);
+    const dagues = () => marchandEnVue(get())!.vente.heros[0].possessions.filter((p) => p.objet === 'dague');
+    const basculer = (auLot: boolean) => {
+      const { args } = dagues().find((p) => p.auLot === auLot)!.basculer;
+      (get().fenetreChoisir as (...a: unknown[]) => void)(...args);
+    };
+    const vue = () => dagues().map((p) => [p.nom, p.nombre, p.auLot]);
+    expect(vue()).toEqual([['Dague', 3, false], ['Dague gravée', 1, false]]);
+    basculer(false);
+    basculer(false);
+    expect(vue()).toEqual([['Dague', 2, true], ['Dague', 1, false], ['Dague gravée', 1, false]]);
+    expect(marchandEnVue(get())!.vente.total).toEqual({ gold: 0, silver: 8, brass: 0 });
+    basculer(true);
+    expect(vue()).toEqual([['Dague', 2, false], ['Dague', 1, true], ['Dague gravée', 1, false]]);
   });
 });

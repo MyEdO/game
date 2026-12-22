@@ -253,6 +253,12 @@ static func lacet_de_proue(lacet: float) -> float:
 	return lacet + PI
 
 
+## Le lacet d'un modèle dont l'avant est son +Z, tourné vers le cap de lacet `lacet` (`LACETS_DES_CAPS`), puis de `biais`
+## degrés horaires au-delà (`PoseDeDecor.biaisDeg`).
+static func lacet_de_la_pose(lacet: float, biais: float) -> float:
+	return lacet_de_proue(lacet) - deg_to_rad(biais)
+
+
 ## Une hauteur de `hauteur` mètres sur le plateau d'une scène de `metres_par_case`.
 static func hauteur_au_plateau(hauteur: float, metres_par_case: float) -> float:
 	return hauteur * echelle_metrique(metres_par_case)

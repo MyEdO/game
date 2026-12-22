@@ -295,7 +295,7 @@ describe('un nœud qui change de cadre est reprojeté dans son nouveau cadre (My
   it('le motif du symbole d’une ville s’écrit à son formulaire, quand elle a un plan : posé, changé, retiré, chacun sur un cran (MyEdO/game#7024)', () => {
     const forme = (id: string) => formeDuPorteur('region', region(AU_MONDE, id)!, cadreDeLaSession(AU_MONDE));
     const offert = (id: string) => forme(id).champs.filter((c) => c[0] === 'plan');
-    expect([offert(ALTDORF), offert(REIKLAND)]).toEqual([[['plan', 'motif']], []]);
+    expect([offert(ALTDORF), offert(REIKLAND)]).toEqual([[['plan', 'motif'], ['plan', 'decor', 'milieu'], ['plan', 'decor', 'provenanceDuMilieu']], []]);
     const posee = jouer(AU_MONDE, choisir(ALTDORF), valeur('region', ALTDORF, ['plan', 'motif'], 'lieu/contree'));
     const changee = jouer(posee, valeur('region', ALTDORF, ['plan', 'motif'], 'lieu/port'));
     const retiree = jouer(changee, valeur('region', ALTDORF, ['plan', 'motif']));
