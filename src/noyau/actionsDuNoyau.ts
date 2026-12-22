@@ -75,6 +75,8 @@ export interface VerbesDeLaBarre {
   aspergerDEau: (cibleId?: IdDeCombattant) => void;
   /** « Sur la défensive » : utilise l'Action pour +20 en défense jusqu'au prochain tour. */
   prendreLaDefensive: () => void;
+  /** L'Action de plus que l'actif tient d'un passif (`actionDePlusOfferte`), son Action prise. ADE II 04 l.238 */
+  prendreLActionDePlus: () => void;
   /** Désengagement (LDB 15 l.43-68) : menu Sacrifier l'Avantage / Esquiver / Fuir / Renoncer. */
   rompreLEngagement: () => void;
   /** Action « cumuler l'Avantage » (LDB 09 l.305-308) : Test de la Compétence `skillId` (Intuition/

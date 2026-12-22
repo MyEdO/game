@@ -43,6 +43,7 @@ import { rangDuMois, toDate } from './clock';
 import type { CharKey, Difficulty, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { classesDeCarriere, groupMatch } from './groups';
+import { estOpAChoix } from './opAChoix';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
 import { valeurNonLiee } from './formule';
 import type { Formula, GameOp } from './ops';
@@ -880,6 +881,9 @@ export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) =>
  *  jamais par `runPureFlowLines`, qui l'avalerait : seul le walker de combat (`runCombatFlow` → `applyLeafOps`) a les
  *  crochets. Une famille n'admet ces ops qu'au régime de leur classe (`data/schemas/grammaire/mecanique.ts`). #5676 */
 export const flowHasImpureOp = <E = EffectOp>(flow: Flow<E>): boolean => flowPorteUneOp(flow, (o) => estNomDOpACrochet(o.op));
+
+/** Le Flow porte-t-il une op qui laisse un choix à sa cible (`estOpAChoix`), que seul un crochet du combat lui confie ? */
+export const flowOffreUnChoixDOp = <E = EffectOp>(flow: Flow<E>): boolean => flowPorteUneOp(flow, estOpAChoix);
 
 /**
  * Le Flow porte-t-il une op qui DEMANDE UN DÉ À LA PORTE (#1508, `opDemandeUnDe`) ?

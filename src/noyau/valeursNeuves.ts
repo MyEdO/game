@@ -185,7 +185,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     // l'op — et le Trait `protection` déclare son Indice sans valeur (`traits.json`, `indice.label`).
     // Aucune zone : elle vient de la ligne « Cible » du sort (ZdE), pas de l'op.
     case 'domeWard': return { op: 'domeWard', trait: { id: '', value: 1 } };
-    case 'attackWardFM': return { op: 'attackWardFM' };
+    case 'attackWardFM': return { op: 'attackWardFM', difficulty: 'accessible' };
+    case 'avantageCompte': return { op: 'avantageCompte', amount: 1 };
+    case 'actionSupplementaire': return { op: 'actionSupplementaire', round: 1 };
     case 'grantWeapon': return { op: 'grantWeapon', label: '', damage: { bonusOf: 'force-mentale' } };
     case 'grantNaturalWeapon': return { op: 'grantNaturalWeapon', label: '', damage: 3 };
     case 'grantFreeAttack': return { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true };

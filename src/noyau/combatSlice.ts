@@ -125,6 +125,7 @@ import {
   releaseSeatsOfCombatants,
   payerLeTirRapide,
   defenseEnv,
+  tenirLaPanoplie,
 } from './combatFlow';
 import {
   auContactEligible,
@@ -150,7 +151,7 @@ import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
 import { smokeOf, captureMoveSnapshot, capDeLaFormation, formationDeCombat, moveEnv, campAuContact } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
 import { campOf } from '../engine/relations';
-import { endTurnArmed, turnEconomyStamp, wastesAction } from './endTurnGuard';
+import { actionDePlusOfferte, endTurnArmed, turnEconomyStamp, wastesAction } from './endTurnGuard';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW, flowEffects } from '../engine/flowCore';
 import { champAttendSaFenetre } from './targetingHolder';
@@ -226,16 +227,14 @@ import {
   chargerLesArmesDuCombattant,
   unloadWeapon,
   choisirLaMunition,
-  loadoutSetActive,
   setCompatibleAvecSangle,
-  armesDuSet,
   objetTenu,
   bouclierUtilisable,
   retirerLesUnites,
   unitesDeLObjet,
 } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { talentFearIndice, hasCommandTeam, frenesieMaitrisee } from '../engine/combatFeatures/dispatch';
+import { hasCommandTeam, frenesieMaitrisee } from '../engine/combatFeatures/dispatch';
 import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandTargets } from './monde/commandTeam';
 import { consommableDe, usageConsommeLObjet } from '../engine/consumables';
 import { consignerLaDose, refusDeConsommer, refusHorsDuJeu, runConsumable } from './consumableFlow';
@@ -1797,6 +1796,16 @@ export function createCombatSlice(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
 
+    /** L'Action de plus de l'actif (`actionDePlusOfferte`) : son Action lui est rendue, ses gestes d'avant restent faits.
+     *  ADE II 04 l.238 */
+    prendreLActionDePlus: () => {
+      const battle = get().battle;
+      const active = battle && activeCombatant(battle);
+      if (!battle || battle.over || !active || !actionDePlusOfferte(active, battle, get().catalogue)) return;
+      set({ battle: { ...battle, acted: false, actionsDePlus: (battle.actionsDePlus ?? 0) + 1, action: null, moveSnapshot: null, log: prolonger(get(), battle.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'action-de-plus' } })]) } });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+
     /** Prend le set d'armes `loadoutId` de `heroId`, Action gratuite (LDB 13 l.106) : en combat, l'actif, au plafond
      *  MAISON de 1×/tour, AUTORISÉ même Engagé (`panoplie`, `actions.json`) ; hors combat, depuis la fiche. */
     prendreLaPanoplie: (heroId: string, loadoutId: string) => {
@@ -1806,12 +1815,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const refus = refusDePrendreLaPanoplie(s, hero, loadoutId);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       if (hero.activeLoadoutId === loadoutId) return;
-      const lo = hero.loadouts!.find((l) => l.id === loadoutId)!;
-      loadoutSetActive(hero, loadoutId);
-      recomputeLoadout(hero, get().catalogue); // re-dérive les armes actives
-      set(touchActors(get()));
-      const b = get().battle;
-      if (b) set({ battle: { ...b, loadoutSwapped: true, log: prolonger(get(), b.log, [evDuGeste('detail', { id: hero.id, nom: nomDe(hero) }, { verbe: 'degainer', armes: armesDuSet(hero, lo, get().catalogue).map(objetTenu) }, { kind: 'action', id: 'panoplie' })]) } });
+      tenirLaPanoplie(get, set, hero, loadoutId);
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -2186,12 +2190,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // Initiative du cœur 4e à l'ouverture (`rollInitiative`) ; celle du cœur 5e se tire par la porte après la pose du
       // combat (`ouvrirLaPhaseDInitiative`). LDB 13 l.29 ; CRB 033 l.29
       const phaseDInitiative = coeurDeLaPartie(get().catalogue) === '5e';
-      if (!phaseDInitiative) for (const c of all) c.initiative = rollInitiative(c, battleRng());
-      // Effrayant (LDB 10) : le porteur inspire Peur (Indice = niveau) — comme un statbloc « Peur N ».
-      for (const c of all) {
-        const fear = talentFearIndice(c, cat);
-        if (fear > 0) c.causesPeur = Math.max(c.causesPeur ?? 0, fear);
-      }
+      if (!phaseDInitiative) for (const c of all) c.initiative = rollInitiative(c, battleRng(), cat);
       const order = phaseDInitiative ? [] : ordreDOuverture(all, scene, get().catalogue);
       const battle: BattleState = {
         combatants: all,

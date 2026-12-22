@@ -38,7 +38,7 @@ import type { SeuilDeSauvegarde } from '../pendings';
 import { wardSaves, traitCapability } from '../../engine/traits/dispatch';
 import { attackHasKeyword } from '../../engine/ops';
 import { tablesPosees } from '../tablesPosees';
-import { canPushback, isMagicWeapon } from '../../engine/qualities/dispatch';
+import { canPushback, estMagique } from '../../engine/qualities/dispatch';
 import { COND, isOutOfAction, loseWounds, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
 import type { Applique } from '../../engine/faits';
 import { bonus, effectiveChar } from '../../engine/characteristics';
@@ -421,7 +421,7 @@ export const TABLES = {
         // critique » (LDB 85 l.98) — la ligne du dé, elle, est écrite par la porte (`cascade.lireEnSeuil`).
         if (res.sauvegarde) return { res: res.sauvegarde.sauve ? toucheSauvee(res) : res };
         const cat = catalogueDu(etat);
-        const coupMagique = attaque === 'magique' || isMagicWeapon(weapon, cat) || attackHasKeyword(attacker, 'magic', cat);
+        const coupMagique = attaque === 'magique' || estMagique(weapon, cat) || attackHasKeyword(attacker, 'magic', cat);
         const seuils = seuilsDeSauvegarde(etat.battle?.combatants ?? [], attacker, target, attaque, etat.scene, coupMagique, cat)
           .map(({ thr, trait, dome }) => ({ indice: thr, source: { kind: 'trait' as const, id: trait.id }, dome }));
         // GRAPPE DÉPENDANTE : les seuils partent ENSEMBLE à la porte, qui n'en ouvre qu'UN à la fois — le

@@ -10,7 +10,7 @@
  */
 import { partieDuBrasInutilisable } from '../bras';
 import { brasDeLaMain, type HitLocation } from '../localisations';
-import type { Combatant, ItemInstance, Weapon, QualityInstance, ArmourBypass, LigneDeDR } from '../types';
+import type { Combatant, ItemInstance, Weapon, QualityInstance, ArmourBypass, LigneDeDR, WeaponLoadout } from '../types';
 import type { DefenseMode } from '../combat';
 import type { QualityId } from './ids';
 import type { QualityDef } from './types';
@@ -19,7 +19,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { groupeDeLArme, qualityInstance } from '../../data/schemas/catalogue/objets';
 import type { GameOp, OpPassive } from '../ops';
-import { loadRegister, weaponLoaded } from '../weaponLoad';
+import { estAuFourreau, isHeld, loadRegister, weaponLoaded } from '../weaponLoad';
 import { versionDeLInstance, type SizeCategory } from '../size';
 
 type QualityData = EntreeDuDataset<'qualities'>;
@@ -32,7 +32,9 @@ type QualityData = EntreeDuDataset<'qualities'>;
  *  VDM 05 *Défaut*) — retirées APRÈS la fusion de famille ; `passive` : ops passives conférées par cette
  *  même altération, lues au MÊME point que le `passive` d'un Atout de registre (`weaponPassiveOps`). */
 export type QualityCarrier = { qualities: QualityInstance[]; weaponGroup?: string | null; subType?: string | null; noFamilyQualities?: boolean;
-  removedQualities?: string[]; removedTypes?: ('atout' | 'defaut')[]; passive?: OpPassive[]; passifDArme?: OpPassive[] };
+  removedQualities?: string[]; removedTypes?: ('atout' | 'defaut')[]; passive?: OpPassive[]; passifDArme?: OpPassive[];
+  /** Le type d'arme de l'objet : `type` d'une `Weapon`, `kind` d'un `ItemInstance`, lus par `selonLArme`. */
+  type?: string; kind?: string };
 
 /** Un objet qui nomme les lignes de DR de ses passifs : son libellé et son trapping de catalogue. */
 type ObjetALignes = QualityCarrier & { label: string; trappingId?: string };
@@ -47,6 +49,8 @@ export interface ResolvedQuality {
   data?: QualityData;
   /** Drapeaux/marqueurs de capacité (raccourci `data.capabilities`). */
   caps?: QualityCapabilities;
+  /** Les ops passives que la Qualité donne à CET objet, `selonLArme` tranché : seule lecture de ses passifs. */
+  passive: OpPassive[];
   /** Indice porté par la référence (`QualityInstance.value`) — paramètre les effets de la qualité
    *  (`noyau/triggeredEffects::withArg`, template `$indice`) et son affichage (`qualityRefLabel`). */
   indice?: number;
@@ -55,8 +59,11 @@ export interface ResolvedQuality {
   instance: QualityInstance;
 }
 
-/** Ops passives de la qualité (lecture par id dans la donnée). */
-const passiveOf = (id: string, cat: Catalogue): GameOp[] => entreeDe('qualities', id, cat)?.passive ?? [];
+/** Ce que la Qualité `data` donne à l'objet `w` : ses dons sans condition, ou ceux de son type d'arme. ADE II 04 l.224 */
+function donsALObjet(w: QualityCarrier, data: QualityData | undefined): Pick<QualityData, 'passive' | 'confere'> {
+  const type = w.kind ?? w.type;
+  return data?.selonLArme ? (type === 'melee' || type === 'distance' ? data.selonLArme[type] ?? {} : {}) : data ?? {};
+}
 
 /** SOURCE UNIQUE des ops PASSIVES d'ARME à consulter : celles des qualités présentes (registre, par id),
  *  celles conférées par une ALTÉRATION de l'arme (`Weapon.passive`, op `augmentWeapon.passive` — VDM 05
@@ -64,7 +71,7 @@ const passiveOf = (id: string, cat: Catalogue): GameOp[] => entreeDe('qualities'
  *  d'arme passe ICI. */
 export function weaponPassiveOps(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): GameOp[] {
   if (!w) return [];
-  return [...resolveQualities(w, cat).flatMap((r) => passiveOf(r.id, cat)), ...(w.passive ?? []), ...(w.passifDArme ?? [])];
+  return [...resolveQualities(w, cat).flatMap((r) => r.passive), ...(w.passive ?? []), ...(w.passifDArme ?? [])];
 }
 
 /** Qualités présentes sur l'objet, propres, de famille et conférées (`confere`), chacune une fois sauf `repetable`, avec sa
@@ -85,12 +92,29 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
     if (removedIds?.has(q.id) || (data?.polarite != null && removedTypes?.has(data.polarite))) return;
     if (lues.has(q.id) && !data?.capabilities?.repetable) return; // LDB 60 l.26 ; ADE II 04 l.216
     lues.add(q.id);
-    out.push({ def: { key: data?.label ?? q.id }, id: q.id, data, caps: data?.capabilities, indice: q.value, instance: { ...q } });
+    out.push({ def: { key: data?.label ?? q.id }, id: q.id, data, caps: data?.capabilities, passive: donsALObjet(w, data).passive ?? [], indice: q.value, instance: { ...q } });
   };
   merged.forEach(retenir);
-  for (const q of out.flatMap((r) => r.data?.confere ?? [])) if (!lues.has(q.id)) retenir(qualityInstance(q)); // ADE II 04 l.216
+  for (const q of out.flatMap((r) => donsALObjet(w, r.data).confere ?? [])) if (!lues.has(q.id)) retenir(qualityInstance(q)); // ADE II 04 l.216
   const beaten = new Set<string>(out.flatMap((r) => r.caps?.beats ?? []));
   return beaten.size ? out.filter((r) => !beaten.has(r.id)) : out;
+}
+
+type PorteurDObjets = { weapons?: readonly { uid?: string }[]; loadouts?: readonly WeaponLoadout[] };
+
+/** Les Qualités de l'objet `it` qui servent `c` : toutes s'il le porte ou le tient (`isHeld`), celles `auFourreau` d'une arme
+ *  rangée. ADE II 04 l.212 */
+export function qualitesQuiServent(c: PorteurDObjets, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] {
+  if (isHeld(c, it)) return resolveQualities(it, cat);
+  return estAuFourreau(c, it.uid) ? resolveQualities(it, cat).filter((q) => q.data?.auFourreau) : [];
+}
+
+/** Les Qualités des objets que `c` porte ou tient (`isHeld`), et celles `auFourreau` de ses armes rangées, chacune une
+ *  fois ; une Qualité `selonLArme` compte une fois par type d'arme. LDB 60 l.54 ; CRB 084 l.47 ; ADE II 04 l.212, l.216 */
+export function qualitesPortees(c: PorteurDObjets & { items?: readonly ItemInstance[] }, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] {
+  const lues = new Map<string, ResolvedQuality>();
+  for (const it of c.items ?? []) for (const q of qualitesQuiServent(c, it, cat)) lues.set(q.data?.selonLArme ? `${q.id}:${it.kind}` : q.id, q);
+  return [...lues.values()];
 }
 
 /** L'objet possède-t-il la qualité d'`id` STABLE (`QualityId`) ? Compare par id (≠ littéral FR). */
@@ -130,7 +154,7 @@ export function qualityArmourBypasses(w: QualityCarrier | undefined, cat: Catalo
  *  registre : elle n'a pas d'id et n'apparaît donc pas ici. */
 export function attackModQualityIds(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
   return resolveQualities(w, cat)
-    .filter((r) => (r.data?.passive ?? []).some((op) => op.op === 'weaponRollMod' && op.phase === 'attaque' && (op.flatMod ?? 0) !== 0))
+    .filter((r) => r.passive.some((op) => op.op === 'weaponRollMod' && op.phase === 'attaque' && (op.flatMod ?? 0) !== 0))
     .map((r) => r.id);
 }
 
@@ -171,6 +195,11 @@ export function initiativeAdjust(w: QualityCarrier | undefined, cat: Catalogue =
   return rollModSum(w, 'initiative', cat, 'flatMod');
 }
 
+/** Ce que l'arme `w` ajoute à la Caractéristique d'Initiative en combat. ADE II 04 l.224 */
+export function ajoutALInitiativeEnCombat(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return rollModSum(w, 'caracteristiqueDInitiative', cat, 'flatMod');
+}
+
 /** +DR à TOUT Test de défense (Parade ET Esquive) contre l'arme de l'attaquant (Lente +1, LDB 62 l.331). */
 export function vsDefenseDRAdjust(attackerWeapon: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return rollModSum(attackerWeapon, 'defenseAdverse', cat);
@@ -194,7 +223,7 @@ export function lignesDuTestRateALObjet(w: ObjetALignes | undefined, success: bo
     (op.op === 'weaponRollMod' && op.phase === 'testRate' && op.drMod ? [{ label, famille: 'jet', dr: op.drMod, ref }] : []);
   const objet = w.trappingId ? { category: 'trappings', id: w.trappingId } : undefined;
   return [
-    ...resolveQualities(w, cat).flatMap((r) => passiveOf(r.id, cat).flatMap((op) => ligne(op, r.def.key, { category: 'qualities', id: r.id }))),
+    ...resolveQualities(w, cat).flatMap((r) => r.passive.flatMap((op) => ligne(op, r.def.key, { category: 'qualities', id: r.id }))),
     ...[...(w.passive ?? []), ...(w.passifDArme ?? [])].flatMap((op) => ligne(op, w.label, objet)),
   ];
 }
@@ -409,8 +438,8 @@ export function hasBladeTrap(w: QualityCarrier | undefined, cat: Catalogue = cat
   return resolveQualities(w, cat).find((r) => r.caps?.piegeALame)?.caps?.piegeALame;
 }
 
-/** Attaque d'arme MAGIQUE : une qualité `capabilities.magic` ou `capabilities.objetMagique`. LRCC 21 l.19 ; ADE II 04 l.214 ; VDM 12 l.788 */
-export function isMagicWeapon(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+/** Objet ou attaque MAGIQUE : une qualité `capabilities.magic` ou `capabilities.objetMagique`. LRCC 21 l.19 ; ADE II 04 l.214 ; VDM 12 l.788 */
+export function estMagique(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return resolveQualities(w, cat).some((r) => r.caps?.magic || r.caps?.objetMagique);
 }
 
@@ -425,7 +454,7 @@ export interface DamageStepCtx {
 export interface DamageStep {
   /** DR-dégâts effectif (Dévastatrice : max(DR, unités)). */
   dmgDR: number;
-  /** Bonus plat de Dégâts (Percutante : + dé des unités). */
+  /** Bonus de Dégâts : dé des unités (Percutante) et Dégâts fixes (`flat`). */
   bonus: number;
 }
 
@@ -442,19 +471,20 @@ export function qualityDamageStep(
 ): DamageStep {
   // Ops `weaponDamageMod` de l'ARME (id → passif). Épuisante : hors Charge, on retire les Atouts de Dégâts
   // de l'arme (maxUnits / plusUnits) — pas ceux conférés par la Taille (`extra`).
-  const tiring = resolveQualities(w, cat).some((r) => passiveOf(r.id, cat).some((op) => op.op === 'weaponDamageMod' && op.chargeGated)) && !ctx.charged;
+  const tiring = resolveQualities(w, cat).some((r) => r.passive.some((op) => op.op === 'weaponDamageMod' && op.chargeGated)) && !ctx.charged;
   const armOps: Extract<GameOp, { op: 'weaponDamageMod' }>[] = [];
   for (const r of resolveQualities(w, cat))
-    for (const op of passiveOf(r.id, cat))
+    for (const op of r.passive)
       if (op.op === 'weaponDamageMod' && !(tiring && (op.mode === 'maxUnits' || op.plusUnits))) armOps.push(op);
   // Qualités conférées hors arme (Taille → Percutante, etc.) : non gatées par Épuisante. `extra` = ids stables.
   const extraOps: Extract<GameOp, { op: 'weaponDamageMod' }>[] = [];
   for (const id of extra)
-    for (const op of passiveOf(id, cat)) if (op.op === 'weaponDamageMod') extraOps.push(op);
+    for (const op of entreeDe('qualities', id, cat)?.passive ?? []) if (op.op === 'weaponDamageMod') extraOps.push(op);
   const ops = [...armOps, ...extraOps];
   const effDR = ops.some((op) => op.sansDR) ? 0 : ctx.effDR; // CRB 086 l.212
-  if (ops.some((op) => op.negateAtouts)) return { dmgDR: effDR, bonus: 0 };
+  const flat = ops.reduce((n, op) => n + (op.flat ?? 0), 0);
+  if (ops.some((op) => op.negateAtouts)) return { dmgDR: effDR, bonus: flat };
   const dmgDR = ops.some((op) => op.mode === 'maxUnits') ? Math.max(effDR, ctx.units) : effDR;
-  const bonus = ops.some((op) => op.plusUnits) ? ctx.units : 0;
+  const bonus = flat + (ops.some((op) => op.plusUnits) ? ctx.units : 0);
   return { dmgDR, bonus };
 }

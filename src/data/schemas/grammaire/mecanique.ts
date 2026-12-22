@@ -748,7 +748,12 @@ const formuleOuIndice = ouReserve(formuleNommee, nommerNoeud(enumNomme({ [INDICE
  */
 const DECLARATIONS_D_OPS = {
   arrowWard: nommerChamps(z.strictObject({ op: z.literal('arrowWard') }), { op: { label: "opération" } }),
-  attackWardFM: nommerChamps(z.strictObject({ op: z.literal('attackWardFM') }), { op: { label: "opération" } }),
+  /** `trait` : la garde ne vaut que contre un attaquant qui le porte. LDB 41 l.142 ; ADE II 04 l.240 */
+  attackWardFM: nommerChamps(z.strictObject({ op: z.literal('attackWardFM'), difficulty: difficultySchema, trait: ref('trait').optional() }), { op: { label: "opération" }, difficulty: { label: 'difficulté' }, trait: { label: 'Trait de l’attaquant' } }),
+  /** Lue par `engagedAdvantageGap`. ADE II 04 l.241 */
+  avantageCompte: nommerChamps(z.strictObject({ op: z.literal('avantageCompte'), amount: z.number() }), { op: { label: "opération" }, amount: { label: 'Avantage compté en plus' } }),
+  /** Une Action de plus à qui la porte, au Round `round` du combat (`actionDePlusOfferte`). ADE II 04 l.238 */
+  actionSupplementaire: nommerChamps(z.strictObject({ op: z.literal('actionSupplementaire'), round: z.number().int().positive() }), { op: { label: "opération" }, round: { label: 'Round du combat' } }),
   breakBlade: nommerChamps(z.strictObject({ op: z.literal('breakBlade') }), { op: { label: "opération" } }),
   critTwice: nommerChamps(z.strictObject({ op: z.literal('critTwice') }), { op: { label: "opération" } }),
   /** CRB 021 l.195 : `saisie`, l’auteur saisit au vol l’arme perdue, dans sa main libre sinon son inventaire. */
@@ -786,7 +791,10 @@ const DECLARATIONS_D_OPS = {
   ignoreStatePenalties: nommerChamps(z.strictObject({
     op: z.literal('ignoreStatePenalties'),
     count: z.number().optional(),
-  }), { op: { label: "opération" }, count: { label: "nombre d’États" } }),
+    /** ADE II 04 l.226 */
+    etats: refs('etat', { min: 1 }).optional(),
+    enCombat: z.literal(true).optional(),
+  }), { op: { label: "opération" }, count: { label: "nombre d’États" }, etats: { label: 'États ignorés', texte: { regime: 'technique' } }, enCombat: { label: 'pendant un combat seulement' } }),
   senseLoss: nommerChamps(z.strictObject({
     op: z.literal('senseLoss'),
     sense: enumNomme(sensPairs),
@@ -856,6 +864,8 @@ const DECLARATIONS_D_OPS = {
     sansMinimumDeBlessure: z.boolean().optional(),
     /** CRB 086 l.212 */
     sansDR: z.boolean().optional(),
+    /** ADE II 04 l.284 */
+    flat: z.number().optional(),
   }), {
     op: { label: "opération" },
     mode: { label: "mode" },
@@ -865,6 +875,7 @@ const DECLARATIONS_D_OPS = {
     armureDoublee: { label: "PA doublés contre l’arme" },
     sansMinimumDeBlessure: { label: "sans minimum de 1 Blessure" },
     sansDR: { label: "DR hors des Dégâts" },
+    flat: { label: "Dégâts fixes" },
   }),
   weaponRollMod: nommerChamps(z.strictObject({
     op: z.literal('weaponRollMod'),
@@ -876,6 +887,8 @@ const DECLARATIONS_D_OPS = {
       defenseAdverse: 'défense adverse',
       testRate: 'Test raté',
       initiative: 'Initiative de combat',
+      /** ADE II 04 l.224 */
+      caracteristiqueDInitiative: 'Caractéristique d’Initiative en combat',
     }),
     drMod: z.number().optional(),
     flatMod: z.number().optional(),
@@ -2078,6 +2091,9 @@ const declarationsDOpsRecursives = <O, P, F, D, FS>(liens: LiensChampsDOps<O, P,
   augmentWeapon: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('augmentWeapon'),
     addQualities: refs('quality').optional(),
+    /** Une Qualité de cette liste que l'arme n'a pas, au choix du porteur (`onChoixDOp`). ADE II 04 l.249 */
+    auChoix: refs('quality', { min: 2 }).optional(),
+    durationRounds: formulaSchema.optional(),
     damageBonus: formulaSchema.optional(),
     bypass: armourBypassSchema.optional(),
     requiresWeapon: refs('apparence', { sousListe: RACINE_D_APPARENCE }).optional(),
@@ -2086,7 +2102,7 @@ const declarationsDOpsRecursives = <O, P, F, D, FS>(liens: LiensChampsDOps<O, P,
     suppressEnchants: z.boolean().optional(),
     passive: liens.passifs().optional(),
     onHitEffects: effetsDArmeDe(liens.declenche()).optional(),
-  }), { op: { label: "opération"  }, addQualities: { label: "qualités ajoutées" , texte: { regime: "technique"} }, damageBonus: { label: "bonus de dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, bypass: { label: "armure ignorée"  }, requiresWeapon: { label: "formes requises", texte: { regime: "technique" } }, removeQualities: { label: "qualités retirées" , texte: { regime: "technique"} }, removeType: { label: "type retiré"  }, suppressEnchants: { label: "supprimer les enchantements" }, passive: { label: "passifs" }, onHitEffects: { label: "à la touche" } }), 'declarationsDOpsRecursives', 'augmentWeapon'),
+  }), { op: { label: "opération"  }, addQualities: { label: "qualités ajoutées" , texte: { regime: "technique"} }, auChoix: { label: "une qualité au choix" , texte: { regime: "technique"} }, durationRounds: META_D_ECHEANCE.durationRounds, damageBonus: { label: "bonus de dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, bypass: { label: "armure ignorée"  }, requiresWeapon: { label: "formes requises", texte: { regime: "technique" } }, removeQualities: { label: "qualités retirées" , texte: { regime: "technique"} }, removeType: { label: "type retiré"  }, suppressEnchants: { label: "supprimer les enchantements" }, passive: { label: "passifs" }, onHitEffects: { label: "à la touche" } }), 'declarationsDOpsRecursives', 'augmentWeapon'),
   /** Le Groupe `subType` de l'arme invoquée fixe son registre : de mêlée (allonge, forme au choix) ou à distance
    *  (Portée exigée, résolue en mètres à la pose). LRCC 23 l.69 */
   grantWeapon: controlerSousPortee(z.union([
@@ -3321,6 +3337,8 @@ export const effectTriggerSchema = enumNomme({
   onAttacked: 'Quand attaqué',
   onGainCondition: 'En gagnant un État',
   onCombatStart: 'Au début du combat',
+  /** Le PORTEUR prend en main une arme qu'il ne tenait pas (`tenirLaPanoplie`) ; celle de l'ouverture, `onCombatStart`. ADE II 04 l.225 */
+  onDegaine: 'En dégainant',
   onCombatEnd: 'À la fin du combat',
   onRoundEnd: 'À la fin du Round',
   onTurnStart: 'Au début de son tour',
@@ -3535,6 +3553,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   arrowWard: 'Bouclier anti-projectiles',
   domeWard: 'Dôme protecteur',
   attackWardFM: 'Attaquer exige un Test de FM',
+  avantageCompte: 'Avantage compté en plus par la créature Instable',
+  actionSupplementaire: 'Une Action de plus à un Round du combat',
   grantWeapon: 'Invoquer une arme magique',
   grantNaturalWeapon: 'Accorder une arme naturelle',
   grantFreeAttack: 'Accorder une attaque gratuite',

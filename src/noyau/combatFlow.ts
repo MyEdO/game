@@ -230,7 +230,9 @@ import {
   refusMouvementEntame,
   refusPriereImposee,
   refusRampe,
+  refusSetDejaChange,
 } from './refusDuTour';
+import { actionDePlusOfferte } from './endTurnGuard';
 import {
   acrobatiesMeilleures,
   acrobatiesOffertes,
@@ -408,7 +410,7 @@ import {
   type GameOp,
   type OpsCtx,
   type PerteHorsCoup,
-  DIFFICULTE_DE_LA_GARDE_PAR_FM,
+  difficulteDeLaGardeParFM,
 } from '../engine/ops';
 import { applySummon } from './summonFlow';
 import { runConsumable } from './consumableFlow';
@@ -492,6 +494,7 @@ import { rigDuNavire } from '../engine/shipBuild';
 import { loadRegister, weaponLoaded, reloadProgressOf, objetSourceDeLArme, isWeaponActive } from '../engine/weaponLoad';
 import {
   recomputeLoadout,
+  loadoutSetActive,
   armesDuSet,
   setCompatibleAvecSangle,
   weaponWithAmmo,
@@ -568,14 +571,14 @@ import {
 import { consumeActiveFlag, hasActiveFlag } from '../engine/activeFlags';
 
 /** La garde de la sévérité d'une Blessure critique que `c` inflige avec `arme` : au choix du porteur (`lanceDeuxFois`
- *  `critique`), imposée au plus bas (capacité `critiqueAuPlusBas` de l'arme), un seul jet sans l'une ni l'autre ou avec
- *  les deux, qui s'annulent (valeur maison, #6968). Point de fusion unique. LDB 41 l.170 ; AA 13 l.57 ;
- *  CRB 086 l.304 ; CRB 024 l.54 */
+ *  `critique`), au choix entre le jet et ses chiffres inversés (capacité `critiqueInversible`), imposée au plus bas
+ *  (capacité `critiqueAuPlusBas`), un seul jet sans aucune ou quand un choix et le plus bas s'annulent (valeur maison,
+ *  #6968). Point de fusion unique. LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 ; CRB 024 l.54 ; ADE II 04 l.248 */
 function gardeDuCritique(c: Combatant | undefined | null, arme: Weapon | undefined, cat: Catalogue): DeviationCtx['critTwice'] {
-  const auChoix = !!c && lanceDeuxFois(c, 'critique', cat);
+  const favorable = c && lanceDeuxFois(c, 'critique', cat) ? 'auChoix' : qualiteACapacite(arme, 'critiqueInversible', cat) ? 'inversible' : undefined;
   const auPlusBas = qualiteACapacite(arme, 'critiqueAuPlusBas', cat) !== undefined;
-  if (auChoix === auPlusBas) return undefined;
-  return auChoix ? 'auChoix' : 'auPlusBas';
+  if (auPlusBas) return favorable ? undefined : 'auPlusBas';
+  return favorable;
 }
 import { domainOnHitEffects, domainCasterOps, isSorceryDomain, domainEnvironmentBonus, domainSeaFocusCritMiscastMajeure } from '../engine/domainAttributes';
 import { decayZones, discTiles, entreeDeZone, wallTiles, clampZoneTiles, resolveZoneMeters, casesDeLaZdE, casesCouvrent, type BattleZone } from './monde/zones';
@@ -1307,11 +1310,11 @@ export function crowdEligible(scene: Scene | null, battle: BattleState, attacker
   );
 }
 
-/** La garde de Bénédiction de Protection de `target`, jouée à la déclaration de l'attaque de `attacker` : son jet, et si
- *  la cible lui reste permise. LDB 41 l.142 */
+/** La garde par Force Mentale de `target` (`difficulteDeLaGardeParFM`), jouée à la déclaration de l'attaque de `attacker` : son jet, et si
+ *  la cible lui reste permise. LDB 41 l.142 ; ADE II 04 l.240 */
 export function attackWardGate(attacker: Combatant, target: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { allowed: boolean; lines: EntreeDuJournal[] } {
-  if (!hasActiveFlag(target, 'attackWardFM')) return { allowed: true, lines: [] };
-  const difficulte = DIFFICULTE_DE_LA_GARDE_PAR_FM;
+  const difficulte = difficulteDeLaGardeParFM(attacker, target, cat);
+  if (!difficulte) return { allowed: true, lines: [] };
   const t = rollTest({ porteur: attacker.id, teste: FORCE_MENTALE }, testValue(attacker, FORCE_MENTALE, undefined, cat), difficulte, rng, undefined, getTestPolicy(cat));
   return { allowed: t.success, lines: [{ sorte: 'jet', camp: campDuJet(nomDe(attacker), { teste: FORCE_MENTALE, difficulte }, t), reussi: t.success, contexte: { id: 'protection' } }] };
 }
@@ -2827,9 +2830,10 @@ export function critSeverityDecl(
 }
 
 /** L'étape de sévérité `etape` d'une Blessure critique que `choisit` inflige : doublée par la porte de garde sous
- *  `garde` (`gardeDuCritique`), imposée au plus bas sous `auPlusBas`. LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 */
+ *  `garde` (`gardeDuCritique`), imposée au plus bas sous `auPlusBas`, son second jet inversé du premier sous
+ *  `inversible`. LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 ; ADE II 04 l.248 */
 function etapeDeSeverite(get: Get, etape: TableSpec, choisit: string, garde: DeviationCtx['critTwice']): BuiltCascadeStep | undefined {
-  return garde ? gardeDeDeuxJets(get, etape, choisit, garde === 'auPlusBas' ? plusBas : undefined) : tableStep(etape);
+  return garde ? gardeDeDeuxJets(get, etape, choisit, { impose: garde === 'auPlusBas' ? plusBas : undefined, inverse: garde === 'inversible' }) : tableStep(etape);
 }
 
 /**
@@ -9451,10 +9455,10 @@ export function resumeSuspendedAI(get: Get, set: SetFn): void {
  *  tirs d'interruption (`ouvrirLeRound`) et le `turn` de recette (`devtools.ts`). Le site y ajoute ce qui
  *  lui est propre (index du Tour, Mouvement/Action déjà perdus, état de Round). Une valeur neuve par appel (`reachable`). */
 export function etatDeTourNeuf(): Pick<BattleState, 'action' | 'teleportes' | 'selectedAttack' | 'selectedSpellId' | 'movementUsed' | 'movedPreAction' | 'acted' | 'balayagesDuTour'
-  | 'reserveTenue' | 'loadoutSwapped' | 'stances' | 'reachable' | 'preview' | 'runBudget' | 'fearGate' | 'moveSnapshot'> {
+  | 'reserveTenue' | 'actionsDePlus' | 'loadoutSwapped' | 'stances' | 'reachable' | 'preview' | 'runBudget' | 'fearGate' | 'moveSnapshot'> {
   return {
     action: null, teleportes: undefined, selectedAttack: undefined, selectedSpellId: null, movementUsed: 0, movedPreAction: false, acted: false, balayagesDuTour: undefined,
-    reserveTenue: undefined,
+    reserveTenue: undefined, actionsDePlus: undefined,
     loadoutSwapped: false, stances: {}, reachable: new Map(), preview: null, runBudget: null, fearGate: null, moveSnapshot: null,
   };
 }
@@ -9548,7 +9552,7 @@ export function franchirLeTour(get: Get, set: SetFn): void {
       const suite = ordreDuRoundSuivant(battle, catalogue);
       if (suite) battle.order = suite;
       else {
-        for (const c of battle.combatants) c.initiative = rollInitiative(c, battleRng());
+        for (const c of battle.combatants) c.initiative = rollInitiative(c, battleRng(), catalogue);
         battle.baseOrder = combatOrder(battle.combatants, isMerScene(get().scene), battleRng(), get().catalogue);
         battle.order = ordreDuRound(battle.baseOrder, battle.combatants, catalogue);
       }
@@ -9956,12 +9960,13 @@ function poursuivreApresLaFrappe(get: Get, set: SetFn, acteur: Combatant): void 
 }
 
 /** SEULE sortie d'un geste joué du tour de l'IA (#5179) : ses gratuites, l'Action prise (`drainerLesGratuites`), puis
- *  la re-décision sur le budget vivant (`redeciderLeTour`), que la décision lit par les portes du joueur (`refusDuMouvement`,
+ *  son Action de plus (`prendreLActionDePlus`), puis la re-décision sur le budget vivant (`redeciderLeTour`), que la décision lit par les portes du joueur (`refusDuMouvement`,
  *  `sansAction`). Sans Action ni Mouvement, ou pour l'acteur que l'IA ne conduit plus ou hors de combat, le tour
  *  finit. LDB 13 l.14 */
 function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
   if (!aiDriven(get(), acteur) || isOutOfAction(acteur, get().catalogue)) return advanceTurn(get, set);
   if (get().battle!.acted && drainerLesGratuites(get, acteur)) return;
+  if (actionDePlusOfferte(acteur, get().battle!, get().catalogue)) get().prendreLActionDePlus();
   const battle = get().battle!;
   if (battle.acted && refusDuMouvement(battle, acteur, sceneMetresPerTile(get().scene))) return advanceTurn(get, set);
   redeciderLeTour(get, set, acteur);
@@ -11057,9 +11062,28 @@ function describeAiAction(a: EnemyAction): string {
   }
 }
 
+/** `c` prend son set `loadoutId`, tenu de lui (`refusDePrendreLaPanoplie`) : ses armes re-dérivées et, en combat, le geste au
+ *  journal, le plafond du Tour, puis `onDegaine` pour chaque arme qu'il ne tenait pas. LDB 13 l.106 ; ADE II 04 l.225 */
+export function tenirLaPanoplie(get: Get, set: SetFn, c: Combatant, loadoutId: string): void {
+  const cat = get().catalogue;
+  const tenues = new Set(c.weapons.map((w) => w.uid));
+  loadoutSetActive(c, loadoutId);
+  recomputeLoadout(c, cat);
+  set(touchActors(get()));
+  const battle = get().battle;
+  if (!battle) return;
+  const lo = garanti(c.loadouts?.find((l) => l.id === loadoutId), loadoutId, 'set d’armes pris en main');
+  const auJournal = (evs: CombatEvent[]): void => set((s: Jeu) => ({ battle: { ...s.battle!, log: prolonger(s, s.battle!.log, evs) } }));
+  set({ battle: { ...battle, loadoutSwapped: true } });
+  auJournal([evDuGeste('detail', { id: c.id, nom: nomDe(c) }, { verbe: 'degainer', armes: armesDuSet(c, lo, cat).map(objetTenu) }, { kind: 'action', id: 'panoplie' })]);
+  for (const weapon of c.weapons.filter((w) => w.uid && !tenues.has(w.uid))) {
+    emitCombatEvent('onDegaine', { get, set, battle: get().battle, self: c, sink: (entree) => auJournal([ev('detail', entree, c.id)]), triggerCtx: { weapon, rng: battleRng() } });
+  }
+}
+
 /** Set actif choisi par l'IA d'un porteur qui a un set de tir et un set de mêlée : la mêlée au contact, en Frénésie ou
  *  quand la porte du joueur refuse l'arme de tir pour une raison que recharger ne lève pas (`refusDeLArmeSansCible`), le
- *  tir sinon. Le genre d'un set est celui de la première arme qu'il donne (`armesDuSet`). Sans dé. MyEdO/game#7417 */
+ *  tir sinon, sous le plafond du Tour (`refusSetDejaChange`). Le genre d'un set est celui de la première arme qu'il donne (`armesDuSet`). Sans dé. MyEdO/game#7417 */
 function aiSelectLoadout(get: Get, set: SetFn, enemy: Combatant, battle: BattleState): void {
   const { scene, catalogue: cat } = get();
   const sets = enemy.loadouts ?? [];
@@ -11072,10 +11096,8 @@ function aiSelectLoadout(get: Get, set: SetFn, enemy: Combatant, battle: BattleS
   const engaged = foes.some((f) => distanceDeContact(scene, enemy, f, cat) <= 1);
   const refus = refusDeLArmeSansCible(get, enemy, armesDuSet(enemy, rangedSet, cat)[0]);
   const want = engaged || isFrenzied(enemy) || (refus && refus.motif !== 'armeARecharger') ? meleeSet : rangedSet;
-  if (enemy.activeLoadoutId === want.id) return; // déjà le bon set en main
-  enemy.activeLoadoutId = want.id;
-  recomputeLoadout(enemy, cat);
-  set((s: Jeu) => ({ battle: { ...battle, log: prolonger(s, battle.log, [evDuGeste('detail', { id: enemy.id, nom: nomDe(enemy) }, { verbe: 'degainer', armes: armesDuSet(enemy, want, cat).map(objetTenu) }, { kind: 'action', id: 'panoplie' })]) } }));
+  if (enemy.activeLoadoutId === want.id || refusSetDejaChange(battle)) return;
+  tenirLaPanoplie(get, set, enemy, want.id);
 }
 
 // ── IA DE COQUE (couche MER, navire-unité — MDG 13-14) ─────────────────────────────────────────────

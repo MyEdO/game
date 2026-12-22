@@ -57,7 +57,7 @@ import {
   type FaitApplique,
 } from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
-import { resoudreLeChoixDuTrait } from '../engine/traitOctroye';
+import { estOpAChoix, resoudreLeChoixDOp, type OpAChoix } from '../engine/opAChoix';
 import { corruptionTarget, crochetsDeCorruption } from './corruptionFlow';
 import { verdictApprentissage } from '../engine/grimoire';
 import { isMagicMissile } from '../engine/magic';
@@ -817,7 +817,7 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
     ...base, now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...crochetDeZone(get), ...crochetsDInvocation(get, set), ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set),
-    onChoixDeTrait: crochetDuChoixDeTrait(get, set),
+    onChoixDOp: crochetDuChoixDOp(get, set),
   }, e);
   const maintenant = reporterALaProchaineAventure(get, set, c.id, e.ops, ctx);
   for (const o of maintenant) if (o.op === 'delayed') scheduleDelayedOps(get, set, c, o, { now, label: ctx.label, source: ctx.source, catalogue });
@@ -844,17 +844,22 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
   return MAIN_RENDUE;
 }
 
-/** EDOC 13 l.245, l.276 ; LDB 85 l.207 */
-function crochetDuChoixDeTrait(get: Get, set: SetFn): NonNullable<OpsCtx['onChoixDeTrait']> {
+/** L'invite et l'icône du choix que laisse l'op `o`. */
+function inviteDuChoixDOp(o: OpAChoix, cat: Catalogue): Pick<Parameters<typeof choiceStep>[0], 'label' | 'icon'> {
+  return o.op === 'grantTrait'
+    ? { label: t('step.choixDOp.trait', { trait: refLabel('traits', o.trait, undefined, cat) }), icon: 'magie/puissance' }
+    : { label: t('step.choixDOp.arme'), icon: 'objet/arme' };
+}
+
+/** EDOC 13 l.245, l.276 ; LDB 85 l.207 ; ADE II 04 l.249 */
+function crochetDuChoixDOp(get: Get, set: SetFn): NonNullable<OpsCtx['onChoixDOp']> {
   return (cible, op, options, ctx) => {
     if (!tenuParUnHumain(get(), cible.id)) return false;
-    const trait = refLabel('traits', op.trait, undefined, ctx.catalogue ?? get().catalogue);
     pushStep(set, (index) => choiceStep({
-      id: `choixDeTrait-${cible.id}-${index}`,
-      kind: 'choixDeTrait',
+      id: `choixDOp-${cible.id}-${index}`,
+      kind: 'choixDOp',
       actorId: cible.id,
-      label: t('step.choixDeTrait', { trait }),
-      icon: 'magie/puissance',
+      ...inviteDuChoixDOp(op, ctx.catalogue ?? get().catalogue),
       options,
       meta: { differeLaSuite: true, operationsDe: [op], opsDeCtx: porterOpsCtx(ctx) },
     }), revealPurpose('sequence', false));
@@ -1034,7 +1039,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     ...crochetsDInvocation(get, set),
     ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set),
-    onChoixDeTrait: crochetDuChoixDeTrait(get, set),
+    onChoixDOp: crochetDuChoixDOp(get, set),
     ...(porte.creditAdverse && caster ? { onOpposingAdvantage: (n: number) => creditOpposingAdvantage(get, caster, n) } : {}),
     ...(hull ? { hull } : {}),
     ...(caster ? { caster } : {}),
@@ -3686,7 +3691,7 @@ function ouvrirLaRecolte(get: Get, set: SetFn, porteurId: string, r: EtatDeRecol
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
+export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'choixDOp', 'chuteDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
 
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
@@ -3770,14 +3775,14 @@ export const TABLES = {
       jouerLesClotures(get, set, [lie]);
       return { applique: [] };
     },
-    choixDeTrait: (get, set, step, cible) => {
+    choixDOp: (get, set, step, cible) => {
       const op = opsDeLEtape(step)?.[0];
       const choix = step.options?.find(({ key }) => key === step.chosen);
-      if (op?.op !== 'grantTrait' || !choix) return;
+      if (!op || !estOpAChoix(op) || !choix) return;
       if (!cible || cible.dead) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
       if (!ctx) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
-      return appliquerLesOpsReprises(get, set, cible, [resoudreLeChoixDuTrait(op, choix.key)], ctx);
+      return appliquerLesOpsReprises(get, set, cible, [resoudreLeChoixDOp(op, choix.key)], ctx);
     },
     /** Décision d'un nœud `choix` de `runFlow` (`ouvrirLeChoixDuFlow`) : la branche choisie, sous le libellé et le DR
      *  du Flow qui l'a ouverte. La continuation est la suite confiée à l'étape (`apresSuite`). */

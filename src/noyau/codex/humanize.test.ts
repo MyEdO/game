@@ -260,7 +260,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'castPenalty', mod: -10 })).toBe('subit −10 aux Tests de magie');
     expect(dit({ op: 'castPenalty', skill: { id: 'athletisme' }, blocked: true })).toBe('ne peut plus effectuer de Tests d’Athlétisme');
     expect(dit({ op: 'castWard', radius: 4, mod: -20 })).toBe('protège un rayon de 4 m : les Sorts qui y ciblent quelque chose ou quelqu’un subissent −20 aux Tests de Langue (Magick)');
-    expect(dit({ op: 'attackWardFM' })).toBe(`ne peut être attaqué qu'après un Test de Force Mentale ${libelleDeDifficulte('accessible', '4e')} réussi`);
+    expect(dit({ op: 'attackWardFM', difficulty: 'accessible' })).toBe(`ne peut être attaqué qu'après un Test de Force Mentale ${libelleDeDifficulte('accessible', '4e')} réussi`);
     expect(dit({ op: 'senseLoss', sense: 'vue' })).toBe('perd un œil');
     expect(dit({ op: 'senseLoss', sense: 'ouie' })).toBe('perd une oreille');
   });

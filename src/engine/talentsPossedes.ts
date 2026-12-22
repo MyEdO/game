@@ -5,10 +5,9 @@ import type { Disease } from './disease';
 import type { PassiveMod } from './ops';
 import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
-import { resolveQualities } from './qualities/dispatch';
+import { qualitesPortees } from './qualities/dispatch';
 import { sourceSuspended } from './suspension';
-import type { ActiveEffect, CharKey, Combatant, ItemInstance, TalentInstance, Weapon } from './types';
-import { isHeld } from './weaponLoad';
+import type { ActiveEffect, CharKey, Combatant, ItemInstance, TalentInstance, Weapon, WeaponLoadout } from './types';
 
 /**
  * Valeur « base + bonus permanents de talents » pour une CharKey, SANS les modificateurs
@@ -40,6 +39,7 @@ export interface PorteurDeTalents<T extends Pick<TalentInstance, 'talentId' | 's
   traits?: readonly Pick<TraitInstance, 'id'>[];
   items?: readonly ItemInstance[];
   weapons?: readonly Pick<Weapon, 'uid'>[];
+  loadouts?: readonly WeaponLoadout[];
   activeEffects?: readonly ActiveEffect[];
   diseases?: readonly Disease[];
 }
@@ -51,11 +51,11 @@ function talentsSuspendusParLesMaladies(c: Pick<PorteurDeTalents, 'diseases' | '
 }
 
 /** Talents possédés par l'op passive STRUCTURELLE `grantTalent` (≠ `grantCareerTalent`) d'un Trait porté, lu DIRECT sur
- *  `c.traits`, ou d'une Qualité d'un objet porté ou tenu (`isHeld`). MDG 07 l.250 ; ADE II 04 l.228 */
-export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons'>, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
+ *  `c.traits`, ou d'une Qualité d'un objet porté (`qualitesPortees`). MDG 07 l.250 ; ADE II 04 l.228 */
+export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons' | 'loadouts'>, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
   const passifs = [
     ...(c.traits ?? []).map((tr) => entreeDe('traits', tr.id, cat)?.passive),
-    ...(c.items ?? []).flatMap((it) => (isHeld(c, it) ? resolveQualities(it, cat).map((q) => q.data?.passive) : [])),
+    ...qualitesPortees(c, cat).map((q) => q.passive),
   ];
   return passifs.flatMap((ops) => (ops ?? []).flatMap((op) => (op.op === 'grantTalent' ? [{ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}) }] : [])));
 }

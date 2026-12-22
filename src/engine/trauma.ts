@@ -54,7 +54,7 @@ import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './pass
 import { drunkCharPenalties } from './passifsDIvresse';
 import { hasActiveFlag } from './activeFlags';
 import { qualityWearMods, horsDeSaTailleMods } from './wearPenalty';
-import { resolveQualities } from './qualities/dispatch';
+import { qualitesPortees } from './qualities/dispatch';
 import type { GameOp, OpPassive, PairedSense, PassiveKind, PassiveMod } from './ops';
 import { resolveFormula, valeurSansTirage, type LectureDeCarac, type Referent } from './formule';
 import type { EntreeDe } from '../data/schemas/datasets';
@@ -1106,14 +1106,11 @@ export function aPassifVisible(c: Combatant, cat: Catalogue = catalogueDuProcess
 /** Les ops passives de l'ARME, lues par `weaponPassiveOps`. */
 const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll']);
 
-/** Les ops de PORTEUR des Qualités des objets portés ou tenus (`isHeld`), chaque Qualité une fois. LDB 60 l.54 ;
- *  CRB 084 l.47 ; ADE II 04 l.216 */
-function qualitesPorteesMods(c: Combatant, cat: Catalogue): PassiveMod[] {
-  const portees = new Map((c.items ?? []).filter((it) => isHeld(c, it)).flatMap((it) => resolveQualities(it, cat).map((q) => [q.id, q.data] as const)));
-  return [...portees].flatMap(([id, data]) => (data?.passive ?? [])
+/** Les ops de PORTEUR des Qualités des objets portés ou tenus (`qualitesPortees`). LDB 60 l.54 ; CRB 084 l.47 ; ADE II 04 l.216 */
+const qualitesPorteesMods = (c: Combatant, cat: Catalogue): PassiveMod[] =>
+  qualitesPortees(c, cat).flatMap(({ id, passive }) => passive
     .filter((op) => !OPS_DE_L_ARME.has(op.op))
     .map((op): PassiveMod => ({ op, kind: 'intrinseque', src: { category: 'qualities', id } })));
-}
 
 /**
  * Collecteur UNIQUE des ops PASSIVES (`charMod`/`skillMod`/`moveScale`/`maxWeaponHands`/`senseLoss`) de TOUTES
@@ -1200,7 +1197,8 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // `src` (séquelles) ne sont pas suspendables : rien ne les nomme.
   // (#1695) Une fenêtre de Détermination NOMME l'État qu'elle écarte (LDB 17 l.61, « Retirez un État ») :
   // le mod interrogé porte son id quand c'est une op `condition`, et lui seul tombe.
-  return out.filter((m) => !sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined));
+  const ignores = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.etats && (!op.enCombat || c.initiative !== undefined) ? op.etats : [])));
+  return out.filter((m) => !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined));
 }
 
 /** Ops PASSIVES de type `op` collectées (kind aplati), filtrées par mode de combinaison quand il importe :

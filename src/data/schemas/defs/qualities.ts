@@ -1,11 +1,10 @@
 import { INDICE_TEMPLATE, litLIndiceDeLInstance } from '../../../engine/indiceDeLInstance';
 import { nommerChamps } from '../grammaire/meta';
-import { listeSansCle } from '../grammaire/liste-sans-cle';
-import { qualityRefSchema } from '../grammaire/reference';
+import { donsDeLaQualite, donsSelonLArmeSchema, LIBELLES_DES_DONS } from '../grammaire/donsDeQualite';
 /** LDB 62-63 ; AA ; MDG */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { passifsDe, triggeredEffectSchema } from '../grammaire/mecanique';
+import { triggeredEffectSchema } from '../grammaire/mecanique';
 import { enumNomme, sangleDeBouclierSchema } from '../grammaire/valeurs';
 import { affinerAvecCatalogues, refs } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
@@ -41,6 +40,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansModificateurDePorteeAuContact: z.boolean().optional(),
   /** CRB 086 l.304 */
   critiqueAuPlusBas: z.boolean().optional(),
+  /** ADE II 04 l.248 */
+  critiqueInversible: z.boolean().optional(),
+  /** ADE II 04 l.231 */
+  immunitePsyEnvers: refs('psychology').optional(),
   /** À Répétition : chargeur (Indice). */
   magazine: z.boolean().optional(),
   /** Salve : chargeur (Indice), pénalité de chaque tir suivant du Round. */
@@ -85,7 +88,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   ram: z.boolean().optional(),
   /** Incassable : insensible aux dégâts et à la destruction. */
   unbreakable: z.boolean().optional(),
-  /** Attaques magiques, lues par `isMagicWeapon`. LRCC 21 l.19 ; LDB 85 l.134 */
+  /** Attaques magiques, lues par `estMagique`. LRCC 21 l.19 ; LDB 85 l.134 */
   magic: z.boolean().optional(),
   /** Objet magique, lu par `estQualiteMagique` ; ses attaques sont magiques. ADE II 04 l.214 ; VDM 12 l.788 */
   objetMagique: z.boolean().optional(),
@@ -108,6 +111,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   canFireWhileEngaged: { label: 'Tir au contact' },
   sansModificateurDePorteeAuContact: { label: 'Sans modificateur de portée au contact', hint: 'Au contact de la cible, le tir n’emploie pas le modificateur de sa bande de portée' },
   critiqueAuPlusBas: { label: 'Critique au plus bas', hint: 'La Blessure critique infligée par l’arme se tire deux fois, le résultat le plus bas gardé' },
+  critiqueInversible: { label: 'Critique inversible', hint: 'Le porteur peut inverser les chiffres du jet de Blessure critique et garder l’un des deux résultats' },
+  immunitePsyEnvers: { label: 'Immunités psychologiques', hint: 'Le porteur est immunisé contre ces états, quelle qu’en soit la source' },
   magazine: { label: 'Chargeur' },
   salvo: { label: 'Salve', hint: 'Pénalité de chaque tir suivant du Round' },
   areaFire: { label: 'Tir de zone' },
@@ -139,6 +144,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
 
 export type QualityCapabilities = z.output<typeof qualityCapabilitiesSchema>;
 
+type DonsLus = { passive?: unknown; confere?: readonly { id: string }[]; selonLArme?: { melee?: { confere?: readonly { id: string }[] }; distance?: { confere?: readonly { id: string }[] } } };
+
 const doc = document(
   'qualities',
   famille,
@@ -148,30 +155,34 @@ const doc = document(
     /** Id de `qualitySubtypes.json` ; `null` = aucun sous-type. */
     subType: z.enum(['arme', 'armure', 'objet', 'particularite']).nullable(),
     effects: z.array(triggeredEffectSchema).optional(),
-    passive: passifsDe().optional(),
+    /** ADE II 04 l.216, l.239 */
+    ...donsDeLaQualite(),
+    /** ADE II 04 l.224, l.228, l.233 */
+    selonLArme: donsSelonLArmeSchema.optional(),
     capabilities: qualityCapabilitiesSchema.optional(),
     /** LDB 60 l.28 ; AA 08 l.87 ; LDB 62 l.66 */
     indice: nommerChamps(z.strictObject({ label: z.string(), unite: z.string().optional() }), { label: { label: 'Libellé' }, unite: { label: 'Unité' } }).optional(),
+    /** Ses dons vont aussi au porteur d'une arme rangée (`armesRangees`). ADE II 04 l.212 */
+    auFourreau: z.literal(true).optional(),
     /** LDB 60 l.24 ; LDB 60 l.52 — marqueur de la sous-liste lue par `defs/apparences.ts`. */
     aspect: z.literal(true).optional(),
     /** Les genres d'artefact qui peuvent recevoir la capacité magique. ADE II 04 l.25-36 */
     artefacts: refs('artefact', { min: 1 }).optional(),
-    /** Les Qualités que celle-ci donne à l'objet, dépliées par `resolveQualities`. ADE II 04 l.216, l.239 */
-    confere: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
   },
   {
     polarite: { label: 'Polarité', hint: 'Atout ou Défaut' },
     subType: { label: 'Sous-type', hint: 'Arme, armure, objet, ou Particularité et Malédiction d’un artefact' },
     effects: { label: 'Effets déclenchés' },
-    passive: { label: 'Effets passifs' },
+    ...LIBELLES_DES_DONS,
+    selonLArme: { label: 'Selon le type d’arme', hint: 'Ce que la Qualité donne à une arme de corps à corps, et à une arme à distance' },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
     indice: {
       label: 'Qualité indicée',
       hint: 'Descripteur : la Qualité est notée (valeur sur l’instance), avec son libellé affiché',
     },
+    auFourreau: { label: 'Agit au fourreau', hint: 'La Qualité sert le porteur même quand son arme est rangée' },
     aspect: { label: 'Qualité d’aspect', hint: 'La Qualité se voit sur l’objet : une apparence peut naître d’elle' },
     artefacts: { label: 'Genres d’artefact', inverseCodex: true, hint: 'Les genres d’artefact qui peuvent recevoir cette capacité magique' },
-    confere: { label: 'Qualités conférées', inverseCodex: { detail: 'Conférée' }, hint: 'Les Atouts et Défauts que cette Qualité donne à l’objet' },
   },
   {
     codex: { keys: ['qualities'] },
@@ -185,15 +196,19 @@ const doc = document(
         const cat = lire.catalogueLu('book');
         const qualites = lire.catalogueLu('quality');
         return (v, ctx) => {
-          const { variants, capabilities, confere } = v as { variants?: readonly { when?: { coeur?: string } }[]; capabilities?: QualityCapabilities; confere?: readonly { id: string }[] };
+          const { variants, capabilities, confere, passive, selonLArme } = v as DonsLus & { variants?: readonly { when?: { coeur?: string } }[]; capabilities?: QualityCapabilities };
           if (!v.indice && litLIndiceDeLInstance([v.effects, variants]))
             ctx.addIssue({ code: 'custom', path: ['indice'], message: `Qualité « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; la Qualité déclare son « indice ».` });
           if (v.artefacts && !capabilities?.objetMagique)
             ctx.addIssue({ code: 'custom', path: ['artefacts'], message: `Qualité « ${v.id} » : seule une capacité magique (« objetMagique ») nomme des genres d’artefact.` });
-          confere?.forEach((q, i) => {
-            if (entreeDe('qualities', q.id, qualites())?.confere)
-              ctx.addIssue({ code: 'custom', path: ['confere', i, 'id'], message: `Qualité « ${v.id} » : « ${q.id} » confère elle-même des Qualités, elle ne peut être conférée.` });
-          });
+          if (selonLArme && (passive || confere))
+            ctx.addIssue({ code: 'custom', path: ['selonLArme'], message: `Qualité « ${v.id} » : ce qu’elle donne se dit sans condition ou « selonLArme », pas les deux.` });
+          for (const [chemin, dons] of [[[], confere], [['selonLArme', 'melee'], selonLArme?.melee?.confere], [['selonLArme', 'distance'], selonLArme?.distance?.confere]] as const)
+            dons?.forEach((q, i) => {
+              const conferee = entreeDe('qualities', q.id, qualites()) as DonsLus | undefined;
+              if (conferee?.confere || conferee?.selonLArme)
+                ctx.addIssue({ code: 'custom', path: [...chemin, 'confere', i, 'id'], message: `Qualité « ${v.id} » : « ${q.id} » confère elle-même des Qualités, elle ne peut être conférée.` });
+            });
           // Clément, #1816, 2026-09-18 : « Le livre v5 remplace le LDB v4 si on choisi cette édition. »
           if (entreeDe('books', (v.source as { book: string }).book, cat())?.coeur === '4e' && !variants?.some((x) => x.when?.coeur === '5e'))
             ctx.addIssue({ code: 'custom', path: ['variants'], message: `Qualité « ${v.id} » du cœur 4e : sa variante du cœur 5e dit sa forme au CRB.` });
