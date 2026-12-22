@@ -21,6 +21,7 @@ import {
   type CreatorDraft,
 } from './brouillon';
 import { avecLesFaces, avecLesJets, brouillonAuxJets } from './remplir.testkit';
+import { apresLeGeste, rubriquesDeLaPage } from './vueDeLaCreation';
 
 const livre = livreDe(catalogueDuBanc());
 const catDeBase = catalogueDeTest(livre);
@@ -97,6 +98,23 @@ describe('premiers tirages gardés', () => {
     const humain = especesCrb.find((e) => e.id === 'humains-reiklander')!;
     expect(h.fate).toBe(humain.fate + 1);
     expect(h.fortuneDeBase).toBe(humain.fortune + 1);
+  });
+});
+
+describe('les dotations du niveau 2 retenues se rendent (CRB 013 l.11-15)', () => {
+  const catCrb = catalogueDeTest({ ...livre, regles: { 'creation-5e': true, 'carrieres-crb': true } });
+
+  it('le quota tombé à 0 par un changement d’espèce ou un quatrième jet, le choix reste offert pour les rendre, sans en offrir de neuve', () => {
+    const jet = { roll: 1, id: 'colporteur-5e' };
+    const d = [0, 1].reduce((b, i) => withDotationDuNiveauSuivant(b, i, catCrb), { ...withCareer(withSpecies(newDraft(3, catCrb), 'humains-reiklander'), jet.id), careerRolls: [jet] });
+    for (const sansGain of [withSpecies(d, 'halflings'), { ...d, careerRolls: [jet, jet, jet, jet] }]) {
+      let cur: CreatorDraft = sansGain;
+      const options = () => rubriquesDeLaPage(cur, 'career', {}, catCrb).flatMap((r) => (r.genre === 'choix' && r.id === 'dotationsDuNiveauSuivant' ? r.options : []));
+      expect(validateStep(cur, 'career', catCrb)).toEqual({ motif: 'dotationsDuNiveauSuivant', n: 0, actuel: 2 });
+      expect(options().map((o) => [o.choisie, o.refus === null])).toEqual(options().map((_, i) => (i < 2 ? [true, true] : [false, false])));
+      for (let o = options().find((x) => x.choisie); o; o = options().find((x) => x.choisie)) cur = apresLeGeste(cur, o.geste, catCrb);
+      expect([cur.dotationsDuNiveauSuivant, validateStep(cur, 'career', catCrb), options()]).toEqual([[], null, []]);
+    }
   });
 });
 
@@ -184,14 +202,14 @@ describe('dotations du niveau 2 rendues (CRB 013 l.11-15)', () => {
     expect(adresses(colporteur([2]))).toContain(dot([rang]));
   });
 
-  it('rendue, une dotation emporte ses choix et ses totaux, et ceux des dotations retenues après elle ; les autres restent', () => {
+  it('rendue, une dotation emporte ses choix et ses totaux ; ceux des dotations retenues après elle passent à leur nouvelle adresse, les autres restent', () => {
     const [commune] = adresses(colporteur([]));
     const d = { ...colporteur([0, 2]), trappingChoices: { [dot([rang])]: 1 }, jetsDesDotations: { [commune]: 12, [dot([rang + 1])]: 88 } };
     const sansOu = withDotationDuNiveauSuivant(d, 0, cat);
-    expect([sansOu.dotationsDuNiveauSuivant, sansOu.trappingChoices, sansOu.jetsDesDotations]).toEqual([[2], {}, { [commune]: 12 }]);
-    const inverse = { ...colporteur([2, 0]), trappingChoices: { [dot([rang + 1])]: 1 }, jetsDesDotations: { [commune]: 12, [dot([rang])]: 88 } };
+    expect([sansOu.dotationsDuNiveauSuivant, sansOu.trappingChoices, sansOu.jetsDesDotations]).toEqual([[2], {}, { [commune]: 12, [dot([rang])]: 88 }]);
+    const inverse = { ...colporteur([2, 0]), trappingChoices: { [dot([rang + 1])]: 1, [dot([rang + 1, 1])]: 'imbrique' }, jetsDesDotations: { [commune]: 12, [dot([rang])]: 88 } };
     const sansDes = withDotationDuNiveauSuivant(inverse, 2, cat);
-    expect([sansDes.dotationsDuNiveauSuivant, sansDes.trappingChoices, sansDes.jetsDesDotations]).toEqual([[0], {}, { [commune]: 12 }]);
+    expect([sansDes.dotationsDuNiveauSuivant, sansDes.trappingChoices, sansDes.jetsDesDotations]).toEqual([[0], { [dot([rang])]: 1, [dot([rang, 1])]: 'imbrique' }, { [commune]: 12 }]);
     const derniere = withDotationDuNiveauSuivant(d, 2, cat);
     expect([derniere.trappingChoices, derniere.jetsDesDotations], 'la dernière rendue ne déplace rien').toEqual([{ [dot([rang])]: 1 }, { [commune]: 12 }]);
   });

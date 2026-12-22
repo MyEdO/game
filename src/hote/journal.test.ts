@@ -142,6 +142,14 @@ describe('le journal rédige la possession et la donnée désignée', () => {
       expect(redigerLEntree(entree), id).toBe(t('crea.journal.talentTire', { jet: 67, talent: refLabel('talents', { id }) }));
     }
   });
+
+  it('un Talent tiré à la spécialisation que fixe sa rangée la dit (CRB 006 l.31-54)', () => {
+    for (const [id, spec] of [['sens-aiguise', 'vue'], ['resistance', 'poison']] as const) {
+      const lu = redigerLEntree(entreeDeDonnee({ category: 'talents', id }, { nature: 'talentTire', jet: 1, spec }));
+      expect(lu).toBe(t('crea.journal.talentTire', { jet: 1, talent: refLabel('talents', { id, spec }) }));
+      expect(lu, 'témoin : la spécialisation se lit').not.toBe(t('crea.journal.talentTire', { jet: 1, talent: refLabel('talents', { id }) }));
+    }
+  });
 });
 
 describe('le journal rédige une réserve par le champ que le modèle de l’édition écrit (LDB 17 ; CRB 116 l.35)', () => {

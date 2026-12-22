@@ -8,13 +8,12 @@ import { afterEach, describe, it, expect } from 'vitest';
 import { drainer, erreurDe, fenetresVidees, suiteDe, table } from './pont.testkit';
 import { t } from '../../../src/i18n';
 import { rosterDeTest } from '../../../src/engine/idsDeTest.testkit';
-import { GENRE_DU_HEROS } from '../../../src/lib/idDeHerosDuRoster';
 import { brouillonComplet } from '../../../src/noyau/creation/engagement.testkit';
 import { chargerLaSave, engagement, rosterExport, type RosterEntry } from '../../../src/noyau/index';
 import { cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { bourseOf } from '../../../src/engine/bourse';
 import { toBrass } from '../../../src/engine/money';
-import { idDuPretire } from '../../../src/lib/idDeHerosDuRoster';
+import { GENRE_DU_HEROS, idDuPretire, prefixeDId } from '../../../src/lib/idDeHerosDuRoster';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../../../src/noyau/creation/pretireDeTest.testkit';
 import { ajouterAuRoster, chargerLeRoster, retirerDuRoster } from '../../../src/hote/roster';
 import type { Bouton, Choix, Element, Entite, Ligne } from '../../../src/hote/elements';
@@ -162,6 +161,31 @@ describe('un héros du groupe rouvert dans la création (#6079)', () => {
     expect(appel('sauvegarder', { sauvegarder: 1 }).ok, 'témoin : la partie sauvée').toBe(true);
     return chargerLaSave(JSON.parse(stockage.getItem(cleDEmplacement(contenu, 1))!), catalogue).etat;
   };
+  /** Chaque page de la création montrée par `s` tranchée par ses boutons jusqu'à l'engagement : un choix ouvert à sa
+   *  première option libre, chaque geste du corps une fois, les Augmentations et le Destin à leur dernière option. */
+  const jusquALEngagement = (appel: Table['appel'], s: Suite): Suite => {
+    const joues = new Set<string>();
+    for (let n = 0; !dansLaCreation(s, 'creation.gestes', 'engager') && n < 200; n++) {
+      const suivante = dansLaCreation(s, 'creation.gestes', 'suivante')!;
+      const choix = s.vue.zones['creation.corps'].filter((e): e is Choix => e.type === 'choix' || e.type === 'liste');
+      const ouvert = choix.find((e) => !e.valeurs.some((v) => v.presse) && e.valeurs.some((v) => !v.refus));
+      const bouton = s.vue.zones['creation.corps'].find((e): e is Bouton => e.type === 'bouton' && !e.presse && !e.refus && !joues.has(e.id));
+      const aRepartir = choix.filter((e) => e.id.startsWith('augmentation/') || e.id === 'destin').map((e) => e.valeurs.filter((v) => !v.refus).slice(-1)[0]).find((v) => v && !v.presse);
+      const geste = suivante.refus === null ? suivante : ouvert?.valeurs.find((v) => !v.refus) ?? bouton ?? aRepartir!;
+      joues.add(geste.id);
+      s = fenetresVidees(appel, suiteDe(appel('creation', geste.jeu)));
+      if (geste === suivante) joues.clear();
+    }
+    return s;
+  };
+  /** Le héros `id` du groupe rouvert par « Modifier », renommé `nom` et engagé. */
+  const editer = (appel: Table['appel'], s: Suite, id: string, nom: string): Suite => {
+    const ouverte = jusquALEngagement(appel, suiteDe(appel('creation', auGroupe(s, id, 'modifier')!.jeu)));
+    appel('jouer', { type: 'fenetreChoisir', args: ['creation', 'renommer', nom] });
+    return suiteDe(appel('creation', dansLaCreation(ouverte, 'creation.gestes', 'engager')!.jeu));
+  };
+  const recruterLePretire = (appel: Table['appel'], s: Suite): Suite => suiteDe(appel('jouer', recrutementDuPretire(s).jeu));
+  const recrutementDuPretire = (s: Suite): Bouton => s.vue.zones['groupe.pretires'][0].elements.find((x): x is Bouton => x.type === 'bouton')!;
 
   it('« Modifier », après « Renvoyer » : le héros du roster se rouvre à son brouillon exact, change de carrière et de nom, et s’engage à sa place, sa bourse et son entrée celles du brouillon', () => {
     const ouverte = tableAuRoster('Alda', 'Bruno', 'Carla', 'Dorn');
@@ -183,20 +207,7 @@ describe('un héros du groupe rouvert dans la création (#6079)', () => {
     s = jouer(dansLaCreation(s, 'creation.gestes', 'suivante'));
     const carrieres = s.vue.zones['creation.corps'].find((e): e is Choix => (e.type === 'choix' || e.type === 'liste') && e.id === 'carriere')!;
     s = jouer(carrieres.valeurs.find((v) => !v.presse && !v.refus));
-    // Chaque page tranchée par ses boutons jusqu'à l'engagement : un choix ouvert à sa première option libre, chaque
-    // geste du corps une fois, les Augmentations et le Destin à leur dernière option.
-    const joues = new Set<string>();
-    for (let n = 0; !dansLaCreation(s, 'creation.gestes', 'engager') && n < 200; n++) {
-      const suivante = dansLaCreation(s, 'creation.gestes', 'suivante')!;
-      const choix = s.vue.zones['creation.corps'].filter((e): e is Choix => e.type === 'choix' || e.type === 'liste');
-      const ouvert = choix.find((e) => !e.valeurs.some((v) => v.presse) && e.valeurs.some((v) => !v.refus));
-      const bouton = s.vue.zones['creation.corps'].find((e): e is Bouton => e.type === 'bouton' && !e.presse && !e.refus && !joues.has(e.id));
-      const aRepartir = choix.filter((e) => e.id.startsWith('augmentation/') || e.id === 'destin').map((e) => e.valeurs.filter((v) => !v.refus).slice(-1)[0]).find((v) => v && !v.presse);
-      const geste = suivante.refus === null ? suivante : ouvert?.valeurs.find((v) => !v.refus) ?? bouton ?? aRepartir!;
-      joues.add(geste.id);
-      s = fenetresVidees(appel, jouer(geste));
-      if (geste === suivante) joues.clear();
-    }
+    jusquALEngagement(appel, s);
     s = suiteDe(appel('jouer', { type: 'fenetreChoisir', args: ['creation', 'renommer', 'Alda la Jeune'] }));
     const { brouillon } = groupeSauve(ouverte).creation!;
     expect([brouillon.label, brouillon.careerId === entrees[0].draft.careerId], 'témoin : le nom et la carrière changés').toEqual(['Alda la Jeune', false]);
@@ -216,11 +227,75 @@ describe('un héros du groupe rouvert dans la création (#6079)', () => {
     const { appel } = ouverte;
     const id = idDuPretire(PRETIRE_DE_TEST.id);
     let s = suiteDe(appel('ouvrir', { graine: 7 }));
-    s = suiteDe(appel('jouer', s.vue.zones['groupe.pretires'][0].elements.find((x): x is Bouton => x.type === 'bouton')!.jeu));
+    s = recruterLePretire(appel, s);
     s = suiteDe(appel('creation', auGroupe(s, id, 'modifier')!.jeu));
     expect(s.vue.zones['creation.titre'], 'la création montrée').toHaveLength(1);
     const c = groupeSauve(ouverte).creation!;
-    expect([c.entree, c.brouillon.label, c.brouillon.speciesId, c.brouillon.careerId]).toEqual([{ idDeLEntree: id, heroId: id }, PRETIRE_DE_TEST.label, 'halflings', 'herboriste']);
+    expect([c.entree, c.brouillon.label, c.brouillon.speciesId, c.brouillon.careerId], 'à engager sous un id de l’entropie, jamais celui du pré-tiré')
+      .toEqual([{ idDeLEntree: expect.stringMatching(new RegExp(`^${prefixeDId(GENRE_DU_HEROS)}`)), heroId: id }, PRETIRE_DE_TEST.label, 'halflings', 'herboriste']);
+  });
+
+  it('un pré-tiré édité et le pré-tiré d’origine : un doublon dans la même partie, deux héros dans une partie neuve, où rien de l’un n’atteint l’autre', () => {
+    poserLesPretires();
+    const ouverte = tableAuRoster();
+    const { appel, roster, catalogue } = ouverte;
+    const id = idDuPretire(PRETIRE_DE_TEST.id);
+    const entreesDuRoster = () => chargerLeRoster(roster, catalogue).map((e) => [e.hero.id, e.hero.label, e.hero.motivation, e.draft.label]);
+    let s = editer(appel, recruterLePretire(appel, suiteDe(appel('ouvrir', { graine: 7 }))), id, 'Édité');
+    const [membre] = groupeSauve(ouverte).party;
+    const entree = membre.idDeRoster!;
+    const ecrites = [[entree, 'Édité', membre.motivation, 'Édité']];
+    expect([membre.id, membre.label, entreesDuRoster()]).toEqual([id, 'Édité', ecrites]);
+    expect([recrutementDuPretire(s).refus, boutonDe(s, entree, 'recruter').refus]).toEqual(Array(2).fill(t('refus.partyDuplicate', { qui: 'Édité' })));
+
+    appel('quitter');
+    s = recruterLePretire(appel, suiteDe(appel('ouvrir', { graine: 8 })));
+    expect(boutonDe(s, entree, 'recruter').refus).toBeNull();
+    s = suiteDe(appel('roster', boutonDe(s, entree, 'recruter').jeu));
+    expect(s.vue.zones['groupe.heros'].map((e) => [e.id, e.nom])).toEqual([[`heros/${id}`, PRETIRE_DE_TEST.label], [`heros/${entree}`, 'Édité']]);
+    for (const [heros, nom] of [[id, PRETIRE_DE_TEST.label], [entree, 'Édité']]) {
+      suiteDe(appel('creation', auGroupe(s, heros, 'modifier')!.jeu));
+      const c = groupeSauve(ouverte).creation!;
+      expect([c.brouillon.label, 'idDeLEntree' in c.entree && c.entree.idDeLEntree === entree], `« Modifier » sur ${nom}`).toEqual([nom, heros === entree]);
+      s = suiteDe(appel('creation', { creation: null }));
+    }
+    appel('lancer', { lancer: campagneDeTest.id });
+    suiteDe(appel('jouer', { type: 'ecrireLHistorique', args: [id, { motivation: 'Celle du pré-tiré' }] }));
+    expect(entreesDuRoster(), 'le pré-tiré persisté en partie n’écrit pas l’entrée de l’édité').toEqual(ecrites);
+  });
+
+  it('l’entrée d’un héros du groupe retirée, puis le héros édité : sa nouvelle entrée se refuse comme doublon', () => {
+    const ouverte = tableAuRoster('Alda');
+    const { appel, entrees, roster, catalogue } = ouverte;
+    const alda = entrees[0].hero.id;
+    let s = suiteDe(appel('roster', boutonDe(suiteDe(appel('ouvrir', { graine: 7 })), alda, 'recruter').jeu));
+    s = suiteDe(appel('roster', boutonDe(s, alda, 'retirer').jeu));
+    s = editer(appel, s, alda, 'Alda la Jeune');
+    const [entree] = chargerLeRoster(roster, catalogue).map((e) => e.hero.id);
+    expect(groupeSauve(ouverte).party.map((h) => [h.id, h.idDeRoster]), 'témoin : une entrée neuve, que le héros désigne').toEqual([[alda, entree]]);
+    const refus = t('refus.partyDuplicate', { qui: 'Alda la Jeune' });
+    expect(boutonDe(s, entree, 'recruter').refus).toBe(refus);
+    expect(erreurDe(appel('roster', { roster: { recruter: entree } }))).toEqual({ categorie: 'regle', message: refus });
+
+    s = suiteDe(appel('roster', boutonDe(s, entree, 'retirer').jeu));
+    editer(appel, s, alda, 'Alda l’Aînée');
+    expect(chargerLeRoster(roster, catalogue).map((e) => [e.hero.id, e.hero.label]), 'réédité, il garde l’id de son entrée retirée').toEqual([[entree, 'Alda l’Aînée']]);
+  });
+
+  it('l’ancienne entrée ré-importée pendant l’édition : le héros désigne l’entrée que son engagement écrit', () => {
+    const ouverte = tableAuRoster('Alda');
+    const { appel, entrees, roster, catalogue } = ouverte;
+    const alda = entrees[0].hero.id;
+    let s = suiteDe(appel('roster', boutonDe(suiteDe(appel('ouvrir', { graine: 7 })), alda, 'recruter').jeu));
+    s = suiteDe(appel('roster', boutonDe(s, alda, 'retirer').jeu));
+    s = suiteDe(appel('creation', auGroupe(s, alda, 'modifier')!.jeu));
+    appel('roster', { roster: { importe: rosterExport(entrees[0]) } });
+    s = jusquALEngagement(appel, s);
+    appel('jouer', { type: 'fenetreChoisir', args: ['creation', 'renommer', 'Alda la Jeune'] });
+    s = suiteDe(appel('creation', dansLaCreation(s, 'creation.gestes', 'engager')!.jeu));
+    const [{ idDeRoster }] = groupeSauve(ouverte).party;
+    expect(chargerLeRoster(roster, catalogue).map((e) => [e.hero.id, e.hero.label])).toEqual([[alda, 'Alda'], [idDeRoster, 'Alda la Jeune']]);
+    for (const id of [alda, idDeRoster!]) expect(boutonDe(s, id, 'recruter').refus, id).toBe(t('refus.partyDuplicate', { qui: 'Alda la Jeune' }));
   });
 
   it('la partie en cours, la carte n’offre plus « Modifier », et le geste se refuse', () => {

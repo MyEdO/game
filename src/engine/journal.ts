@@ -48,7 +48,9 @@ type HabitCommun = { deFixe?: true; rattache?: true };
 type DetailDeDonnee =
   | { nature: 'prose' }
   | { nature: 'evenementRegional' | 'rangeeCommune'; jet: number; libelle: PlayerText }
-  | { nature: 'especeTiree' | 'carriereTiree' | 'talentTire'; jet: number }
+  | { nature: 'especeTiree' | 'carriereTiree'; jet: number }
+  /** Un Talent d'espèce tiré, à la spécialisation que fixe sa rangée. LDB 05 l.484 ; CRB 006 l.31-54 */
+  | { nature: 'talentTire'; jet: number; spec?: string }
   | { nature: 'recolteSansRegion' | 'prixDesAlimentsSansRegion' }
   | { nature: 'destinee'; nom: PlayerText }
   | { nature: 'prophetieDeDestinee'; prediction: string }

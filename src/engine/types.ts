@@ -1474,8 +1474,8 @@ export type Destinee = { nature: 'proposee' | 'convenue'; texte: string } | { na
 
 export interface Combatant {
   id: string;
-  /** L'id de l'entrée de roster du héros, quand son `id` n'en est pas un (un héros de save ou de scénario édité au
-   *  créateur, #2907) : son entrée de roster le retrouve, son `id` reste celui que l'état cite. */
+  /** L'id de l'entrée de roster du héros, quand son `id` n'en est pas un (un pré-tiré, un héros de save ou de scénario
+   *  édité au créateur, #2907) : son entrée de roster le retrouve, son `id` reste celui que l'état cite. */
   idDeRoster?: IdDeHerosDuRoster;
   label: string & Partial<NonAffichable>;
   kind: 'heros' | 'ennemi' | 'pnj';

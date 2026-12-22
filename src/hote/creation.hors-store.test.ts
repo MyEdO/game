@@ -34,7 +34,7 @@ import {
   quotasDEspece,
   withSpeciesSkillTier,
   withEvenCareerSkillAdvances,
-  speciesTalentRandomTables,
+  tiragesDeTalentAFaire,
   speciesTalentRandomDrawn,
   withPettySpellToggled,
   avecLeSecondLancer,
@@ -114,9 +114,8 @@ describe('l’hôte compose la création depuis ses données', () => {
     const jet = de<Jet>(tire, 'species', 'tirage');
     expect([jet.libelle, jet.resultat]).toEqual([`Race au ${deDEspece(d)}`, String(tire.speciesRoll!.roll)]);
     expect(de<Puce>(tire, 'species', 'px')).toMatchObject({ libelle: 'PX de création', valeur: `+${XP_SPECIES_ACCEPTED} PX` });
-    const [tirage, ...autres] = speciesTalentRandomTables(humain());
-    expect(autres).toEqual([]);
-    expect(de<Bouton>(humain(), 'skills.talents', 'tirage').libelle).toBe(`Tirer ${tirage.pick} Talents au ${formatDice(tableDeTalents(tirage.table).die)}`);
+    const aFaire = tiragesDeTalentAFaire(humain());
+    expect(de<Bouton>(humain(), 'skills.talents', 'tirage').libelle).toBe(`Tirer ${aFaire.length} Talents au ${formatDice(tableDeTalents(aFaire[0].table).die)}`);
   });
 
   it('le tirage du signe dit son dé et ses PX', () => {

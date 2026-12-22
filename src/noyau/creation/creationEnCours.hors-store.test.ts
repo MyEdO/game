@@ -26,7 +26,7 @@ import { brouillonComplet, engage } from './engagement.testkit';
 import { testScene } from '../../scenes/test-fixture';
 import { GENRE_DU_HEROS } from '../../lib/idDeHerosDuRoster';
 import { idsDeTest, rosterDeTest } from '../../engine/idsDeTest.testkit';
-import { brouillonAuxJets } from './remplir.testkit';
+import { avecLeNom, brouillonAuxJets } from './remplir.testkit';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { draineCascade } from '../cascade.testkit';
 import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
@@ -46,7 +46,10 @@ import {
   withCareer,
   withSexe,
   withSpecies,
+  type CreatorDraft,
 } from './brouillon';
+import { engagement } from './engagement';
+import { rosterExport, rosterImport } from '../persistance/roster';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Sexe } from '../../data/schemas/grammaire/valeurs';
@@ -302,6 +305,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
         expect([offerts('tirerLesTalents'), offerts('relancerLeTalent'), offerts('tirerLaSpecialisation')]).toEqual([[], [], []]);
         expect(journal.flatMap((e) => (e.sorte === 'donnee' && e.detail?.nature === 'talentTire' ? [e.detail.jet] : []))).toEqual(poses.flat());
         expect(speciesTalentRandomDrawn(brouillon(), cat).slice(-1)[0]).toMatchObject(dernier);
+        if (edition === '5e') expect(journal[journal.length - 1], 'le journal dit la spécialisation que fixe la rangée').toMatchObject({ cible: { id: dernier.ref.id }, detail: { nature: 'talentTire', jet: 1, spec: 'vue' } });
       } finally {
         resetDesFixes();
       }
@@ -523,6 +527,33 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'fenetreValider', ['creation'])).toBe('appliquee');
     const s = banc.getState();
     expect([s.creation, s.party.map((h) => `${h.id}:${h.label}`), s.net.rangs, s.net.ownership]).toEqual([null, ['h0:Héros h0', 'h1:Réédité'], rangs, ownership]);
+  });
+
+  it('un brouillon venu de dehors dont un jet sort de son dé se refuse à l’import, au recrutement, au remplacement et à l’ouverture, sans lever (#6048)', () => {
+    const banc = aDeuxHeros();
+    const cat = banc.getState().catalogue;
+    const sain = avecLeNom(brouillonAuxJets(withCareer(withSpecies(brouillonComplet(), 'humains-reiklander'), 'duelliste'), 'presentation', cat), cat);
+    const adresse = Object.keys(sain.jetsDesTalents)[0]!;
+    const illisible = { motif: 'personnageIllisible' };
+    const entree = { idDeLEntree: 'h0', heroId: 'h0' };
+    const roster = rosterDeTest('roster');
+    const importer = (draft: CreatorDraft) => rosterImport(rosterExport({ ...engagement(sain, roster, roster(GENRE_DU_HEROS), cat), draft }), cat).error;
+    expect(importer(sain), 'témoin').toBeUndefined();
+    for (const jet of [999, -5]) {
+      for (const brouillon of [{ ...sain, jetsDesTalents: { ...sain.jetsDesTalents, [adresse]: [jet] } }, { ...sain, facesDeLaBourse: [jet, 1, 1] }, { ...sain, jetsDuNom: { ...sain.jetsDuNom!, rangs: [1, jet * 1000] } }]) {
+        const { party } = banc.getState();
+        const refus = (action: string, args: unknown[]) => {
+          banc.setState({ refus: null });
+          appliquerLIntentionDUnSiege(banc.getState, 0, action as never, args as never);
+          expect([banc.getState().party, banc.getState().creation], action).toEqual([party, null]);
+          return banc.getState().refus?.raison;
+        };
+        expect(importer(brouillon)).toEqual(illisible);
+        expect(refus('recruterLeHeros', [{ brouillon, id: 'h2' }])).toEqual(illisible);
+        expect(refus('remplacerLeHeros', ['h0', { brouillon, id: 'h0' }])).toEqual(illisible);
+        expect(refus('ouvrirLaCreation', [entree, brouillon])).toEqual(illisible);
+      }
+    }
   });
 
   it('sur le héros d’un autre siège, un héros absent, ou en partie, l’ouverture est refusée et dite (#6079)', () => {

@@ -62,10 +62,10 @@ const appelDeLaCreation = (g: GesteDuJeu, ...valeur: string[]): Appel => ({ type
 
 /** La création en cours du siège de `o` montrée à sa première page : sans `heroId`, reprise si le siège en a une, sinon
  *  ouverte (`ouvrirLaCreation`), à engager au roster sous un id de son entropie ; avec, ouverte sur le héros du groupe
- *  `heroId`, à engager en sa place sous son entrée de roster (`idDeRosterDuHeros`), au brouillon exact de cette entrée,
- *  sinon à celui que son héros rend (`draftFromHero`). L'appel est remis à `hote.apresLAppel` ; son refus
- *  (`refusDOuvrirLaCreation`) sinon, sans rien envoyer. La page se lit au brouillon quand il arrive
- *  (`CreationOuverte`) : chez un invité, l'ouverture part à l'hôte. */
+ *  `heroId`, à engager en sa place sous l'id de son entrée de roster (`idDeRosterDuHeros`), ou un id de son entropie s'il
+ *  n'en a pas, au brouillon exact de cette entrée, sinon à celui que son héros rend (`draftFromHero`). L'appel est
+ *  remis à `hote.apresLAppel` ; son refus (`refusDOuvrirLaCreation`) sinon, sans rien envoyer. La page se lit au
+ *  brouillon quand il arrive (`CreationOuverte`) : chez un invité, l'ouverture part à l'hôte. */
 function creationMontree(o: PartieDeLHote, hote: HoteDuPanneau, heroId?: string): { creation: CreationOuverte } | { refus: string } {
   const etat = o.partie.etat();
   if (heroId === undefined && creationDuSiege(etat)) return { creation: { page: null } };
@@ -73,7 +73,7 @@ function creationMontree(o: PartieDeLHote, hote: HoteDuPanneau, heroId?: string)
   if (refus) return { refus: humanizeRefus(refus, etat.catalogue) };
   const heros = etat.party.find((h) => h.id === heroId);
   const roster = heros ? chargerLeRoster(hote.roster, etat.catalogue) : [];
-  const idDeLEntree = (heros && idDeRosterDuHeros(roster, heros, etat.catalogue)) ?? idDEntropie(GENRE_DU_HEROS);
+  const idDeLEntree = (heros && idDeRosterDuHeros(roster, heros)) ?? idDEntropie(GENRE_DU_HEROS);
   const depart = heros && (roster.find((e) => e.hero.id === idDeLEntree)?.draft ?? draftFromHero(heros, graineDEntropie(), etat.catalogue));
   hote.apresLAppel(jouerLAppel(o.partie, { type: NOM_DE_VERBE.ouvrirLaCreation, args: depart ? [{ idDeLEntree, heroId }, depart] : [{ idDeLEntree }] }));
   return { creation: { page: null } };

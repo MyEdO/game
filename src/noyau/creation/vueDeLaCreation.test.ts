@@ -227,7 +227,7 @@ describe('la création en pages', () => {
     expect(prendre(modifie, 'choixSecondeCouleur', 1, null).eyes).toEqual([{ id: 'bleu', colonne: 'haut-elfe' }]);
 
     const passeHumain = withSpecies(deux, 'humains-reiklander');
-    expect(donnee(page(passeHumain), 'yeux')).toEqual(donnee(page(deux), 'yeux'));
+    expect([passeHumain.eyes, page(passeHumain).some((r) => r.id === 'yeux')], 'les couleurs de l’autre race se vident (LDB 05 l.703)').toEqual([undefined, false]);
     expect(page(passeHumain).some((r) => r.id === 'choixSecondeCouleur')).toBe(false);
     expect(options(rubrique(page(passeHumain), 'choixYeux')).map(nomDe)).not.toContain('Au choix');
     expect(prendre(passeHumain, 'choixYeux', 0, 'vert').eyes).toEqual([{ id: 'vert', colonne: 'humain' }]);

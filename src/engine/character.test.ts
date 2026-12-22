@@ -9,7 +9,7 @@ import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { availableChars, candidatsDuSlot, designationsFor, skillSlots, talentSlots } from './careerSlots';
 import { isCareerLevelComplete, validateCareerChange } from './advancement';
-import { modeleDe } from './modeleDeProgression';
+import { especeDuModele, modeleDe } from './modeleDeProgression';
 import { isHeld } from './weaponLoad';
 import { loadoutSetActive, recomputeLoadout } from './items';
 import { findTableEntry } from './tables';
@@ -265,6 +265,27 @@ describe('resolveSpeciesTalentsDetail — fixes / choix / aléatoires', () => {
     const entree = tableDeTalents(TABLE, cat).entries;
     const tous = { ...sp(), talents: [...entree.map(({ id }) => ({ id })), { pick: 1, table: TABLE }] };
     expect(resolveSpeciesTalentsDetail(tous, {}, { jetTombe: (_, rang) => [1][rang], relanceImposee: true }, cat).aTirer).toEqual([]);
+  });
+
+  it('CRB 021 l.13, l.514 : une rangée à une autre spécialisation que celle possédée se garde ; un Talent sans spécialisation, ou à la même, se relance', () => {
+    const halfling = especeDuModele('5e', 'halflings', cat)!;
+    const [a, b] = [0, 1].map((j) => adresseDeCreation.especeTirage(3, j));
+    const parcours = (...jets: number[][]) => {
+      const { talents: resolus, aTirer } = resolveSpeciesTalentsDetail(halfling, {}, { jetTombe: (adresse, rang) => jets[[a, b].indexOf(adresse)]![rang], relanceImposee: true }, cat);
+      return [resolus.flatMap((x) => (x.tirage ? [[x.ref, x.acquis, x.tirage.doublon]] : [])), aTirer.map((x) => [x.adresse, x.rang])];
+    };
+    const vue = [{ id: 'sens-aiguise', spec: 'vue' }, true, false];
+    const poison = [{ id: 'resistance', spec: 'poison' }, true, false];
+    expect(parcours([1], [61])).toEqual([[vue, poison], []]);
+    expect(parcours([41], [1])).toEqual([[vue], [[a, 1]]]);
+    expect(parcours([1], [2])).toEqual([[vue], [[b, 1]]]);
+  });
+
+  it('CRB 006 l.29 : une table dont une seule rangée manque, à sa spécialisation, impose encore la relance', () => {
+    const table = { id: 'talents-aleatoires-crb' } as const;
+    const possedes = tableDeTalents(table, cat).entries.map(({ id, spec }) => ({ id, spec: id === 'sens-aiguise' ? 'gout' : spec }));
+    const aTirer = (talentsPossedes: typeof possedes) => resolveSpeciesTalentsDetail({ ...sp(), talents: [...talentsPossedes, { pick: 1, table }] }, {}, { jetTombe: (_, rang) => [41][rang], relanceImposee: true }, cat).aTirer.length;
+    expect([aTirer(possedes), aTirer([...possedes, { id: 'sens-aiguise', spec: 'vue' }])]).toEqual([1, 0]);
   });
 
   it('LDB 10 l.17 : un Talent tiré dont personne ne choisit l’utilisation n’est pas acquis', () => {

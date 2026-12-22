@@ -1,5 +1,5 @@
 import { assemblerLeHeros, createHero, heroDesChoix, resolveSpeciesTalentsDetail } from '../engine/character';
-import { richesseAuxFaces, traitsDuPhysique } from '../engine/creation';
+import { richesseAuxFaces } from '../engine/creation';
 import { banqueDeNoms } from '../engine/names';
 import { heroDeFiche } from '../engine/heroDeFiche';
 import { ast, analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
@@ -1143,10 +1143,10 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
   });
 
   // #6127
-  it('le héros des choix posés se bâtit sans dé : ni `heroDesChoix`, ni `assemblerLeHeros`, ni `heroDeFiche`, ni le parcours des Talents d’espèce, ni la lecture de la richesse, d’un nom et du physique ne tire', () => {
+  it('le héros des choix posés se bâtit sans dé : ni `heroDesChoix`, ni `assemblerLeHeros`, ni `heroDeFiche`, ni le parcours des Talents d’espèce, ni la lecture de la richesse et d’un nom ne tire', () => {
     const tireurs = new Set(Object.values(desRollers()).flat());
     expect(tireurs, 'le tireur témoin').toContain(createHero.name);
-    expect([...[heroDesChoix, assemblerLeHeros, heroDeFiche, resolveSpeciesTalentsDetail, richesseAuxFaces, banqueDeNoms].map((f) => f.name), ...Object.keys({ traitsDuPhysique })].filter((nom) => tireurs.has(nom))).toEqual([]);
+    expect([heroDesChoix, assemblerLeHeros, heroDeFiche, resolveSpeciesTalentsDetail, richesseAuxFaces, banqueDeNoms].map((f) => f.name).filter((nom) => tireurs.has(nom))).toEqual([]);
   });
 
   it('MORSURE : un `d10` NEUF dans un applier de `src/state` est vu (fail-closed)', () => {

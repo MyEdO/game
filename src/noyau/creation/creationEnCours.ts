@@ -33,6 +33,7 @@ import {
   draftWealth,
   especesOffertes,
   rangeesDuTirageDEspece,
+  refusDesJets,
   specialisationsLibres,
   speciesTalentRandomDrawn,
   tiragesDeTalentAFaire,
@@ -97,11 +98,11 @@ export type BrouillonTire = Pick<CreationEnCours, 'brouillon' | 'porteur'>;
 
 /** Le refus d'ouvrir une création à engager par `entree`, sur le brouillon `depart` quand il est donné : une autre est en
  *  cours, nommée par le siège de son porteur ; sinon le refus de l'entrée (`refusDeLEntreeDeLEngagement`), puis celui de
- *  l'édition de `depart` (`refusDeLEdition`) ; `null` si elle s'ouvre. */
+ *  l'édition de `depart` (`refusDeLEdition`), puis celui de ses jets (`refusDesJets`) ; `null` si elle s'ouvre. */
 export const refusDOuvrirLaCreation = (s: Pick<Jeu, 'creation'> & Parameters<typeof refusDeLEntreeDeLEngagement>[0], entree: EntreeAJuger, depart?: CreatorDraft): RaisonDuRefus | null =>
   (s.creation
     ? { motif: 'creationDejaOuverte', siege: nomDuSiege(s.net, siegeDe(s, s.creation.porteur)) }
-    : refusDeLEntreeDeLEngagement(s, entree) ?? (depart ? refusDeLEdition(depart.procedure, catalogueDu(s)) : null));
+    : refusDeLEntreeDeLEngagement(s, entree) ?? (depart ? refusDeLEdition(depart.procedure, catalogueDu(s)) ?? refusDesJets(depart, catalogueDu(s)) : null));
 
 /** La création en cours que tient le siège qui décide (`decidingSeat`) ; `null` sans création, ou celle d'un autre siège. */
 export const creationDuSiege = (s: Pick<Jeu, 'creation' | 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>): CreationEnCours | null =>
@@ -624,12 +625,14 @@ export const TABLES = {
       const c = menee(get, ou);
       const cat = get().catalogue;
       const adresse = garanti(step.meta?.tirageDeTalent, step.id, 'tirage du Talent');
-      const { roll, id } = garanti(step.table?.result, step.id, 'ligne tirée');
+      const { tableId, result } = garanti(step.table, step.id, 'table du Talent');
+      const { roll } = garanti(result, step.id, 'ligne tirée');
+      const { id, spec } = findTableEntry(tableDeTalents({ id: tableId }, cat).entries, roll);
       const brouillon = avecLeJetDuTalent(c.brouillon, adresse, roll);
       ecrire(get, set, ou, brouillon);
       const relance = tiragesDeTalentAFaire(brouillon, cat).find((x) => x.adresse === adresse);
       const suivante = relance && etapeDuTalent(c.porteur, cat, relance);
-      return { applique: [entreeDeDonnee({ category: 'talents', id }, { nature: 'talentTire', jet: roll })], ...(suivante && { insert: [suivante] }) };
+      return { applique: [entreeDeDonnee({ category: 'talents', id }, { nature: 'talentTire', jet: roll, ...(spec && { spec }) })], ...(suivante && { insert: [suivante] }) };
     },
     /** La spécialisation libre de rang tombé, au Talent de l'étape (`avecLaSpecialisation`). LDB 10 l.17 */
     specialisationDeTalent: (get, set, step) => {

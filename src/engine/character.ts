@@ -322,9 +322,9 @@ export function speciesSkillDefaults(sp: SpeciesData, prendre: Prendre = proposi
 
 /** Un Talent d'espèce résolu. `acquis` : son utilisation est choisie, ou il n'en a aucune à choisir ; sinon `ref` va sans
  *  spécialisation. `tirage` pour un Talent tiré (LDB 05 l.484) : son adresse (`adresseDeCreation.especeTirage`), sa table et
- *  son dé, son rang de relance effectif et le jet qui l'a tiré, `doublon` au regard des Talents résolus avant lui, toutes
- *  utilisations confondues (LDB 10 l.17), et les utilisations au choix (vide quand la table fixe la spécialisation,
- *  CRB 006 l.35, l.39). */
+ *  son dé, son rang de relance effectif et le jet qui l'a tiré, `doublon` si sa rangée est déjà possédée par les Talents
+ *  résolus avant lui (à la spécialisation que la table fixe, CRB 021 l.13, l.514 ; sinon toutes utilisations confondues,
+ *  LDB 10 l.17), et les utilisations au choix (vide quand la table fixe la spécialisation, CRB 006 l.35, l.39). */
 export interface TalentDEspece {
   ref: RefDesignee;
   acquis: boolean;
@@ -348,7 +348,7 @@ interface SourceDesTalentsDEspece {
  * (`speciesTalentChoices`, par adresse ; absente : aucun Talent ; hors de ses options : refusée) ; un Talent fixe tel
  * quel ; `{pick, table}` → tirages sur la table désignée, y compris comme option d'un choix, chacun au jet tombé de
  * `source`. Le rang `r` d'un tirage ne compte que si le rang `r - 1` est un doublon ; une relance imposée ne l'est que si
- * la table porte un Talent non possédé. L'utilisation d'un Talent tiré se lit à `randomSpecPicks`, celle d'un octroi au
+ * la table porte une rangée non possédée. L'utilisation d'un Talent tiré se lit à `randomSpecPicks`, celle d'un octroi au
  * choix à `specChoices`. `aTirer` : les tirages dont le jet manque, dans l'ordre du parcours.
  */
 export function resolveSpeciesTalentsDetail(
@@ -359,7 +359,8 @@ export function resolveSpeciesTalentsDetail(
 ): { talents: TalentDEspece[]; aTirer: TirageDeTalentAFaire[] } {
   const talents: TalentDEspece[] = [];
   const aTirer: TirageDeTalentAFaire[] = [];
-  const possede = (id: string) => talents.some((x) => x.ref.id === id);
+  /** La rangée est possédée : son Talent, à sa spécialisation quand la table la fixe. CRB 006 l.29 */
+  const possede = ({ id, spec }: RefDesignee) => talents.some((x) => x.ref.id === id && (spec === undefined || x.ref.spec === spec));
   /** Le Talent `id` à l'utilisation `choisie`, sinon à celle par défaut parmi les non possédées, sinon parmi toutes. */
   const aLUtilisation = (id: string, adresse: AdresseDeCreation, utilisations: readonly string[], choisie: string | undefined): Pick<TalentDEspece, 'ref' | 'acquis'> => {
     if (!utilisations.length) return { ref: { id }, acquis: true };
@@ -369,12 +370,12 @@ export function resolveSpeciesTalentsDetail(
   };
   const auTirage = (table: TirageDeTalents['table'], adresse: AdresseDeCreation) => {
     const { die: de, entries } = tableDeTalents(table, cat);
-    const relancable = !!source.relanceImposee && entries.some((e) => !possede(e.id));
+    const relancable = !!source.relanceImposee && entries.some((e) => !possede(e));
     for (let rang = 0; ; rang++) {
       const jet = source.jetTombe(adresse, rang, de);
       if (jet === undefined) return void aTirer.push({ adresse, rang, table });
       const rangee = findTableEntry(entries, jet);
-      const doublon = possede(rangee.id);
+      const doublon = possede(rangee);
       if (doublon && (relancable || source.jetTombe(adresse, rang + 1, de) !== undefined)) continue;
       const utilisations = rangee.spec ? [] : poolDeSpecs(garanti(entreeDe('talents', rangee.id, cat), rangee.id, 'Talent'), cat);
       const choisie = choix.randomSpecPicks?.[adresse];

@@ -177,6 +177,7 @@ import {
   compagnieDeLaPlace,
   compagnieParId,
   effectifDeLaCompagnie,
+  herosPlaces,
   hommesDeMainDe,
   membreParId,
   membresDeLaCompagnieDuGroupe,
@@ -190,6 +191,7 @@ import {
 } from './compagnies';
 import { installerLeMembre } from './lieuDeLaReserve';
 import { poserLEntrepriseDeDepart, poserLesBiensDuHeros } from './tenueFlow';
+import { idDeRosterDuMembre } from './persistance/roster';
 import {
   etatDuHerosRetire,
   premierJeuDuGroupePourLaDestinee,
@@ -1214,13 +1216,14 @@ export function refusDAjoutAuGroupe(s: Pick<Jeu, 'battle' | 'party' | 'net' | 't
     ?? (seatSlotsRemaining(s, seat) <= 0 ? { motif: 'seatSlotsSpent' } : null);
 }
 
-/** Raison du refus de placer le héros `heroId` (un héros encore à bâtir s'il manque) qui a déjà une place
- *  (`placeDuHeros`) ; `null` sinon. Verdict UNIQUE du doublon, au recrutement (`entreeDuRecrute`) et au remplacement
- *  (`remplacerLeHeros`). MyEdO/game#5251 */
+/** Raison du refus de placer le héros `heroId` (un héros encore à bâtir s'il manque) décédé (`etatDuHerosRetire`), ou
+ *  déjà placé (`herosPlaces`) sous cet id ou sous celui de son entrée de roster (`idDeRosterDuMembre`) ; `null` sinon.
+ *  Verdict UNIQUE du doublon, au recrutement (`entreeDuRecrute`) et au remplacement (`remplacerLeHeros`).
+ *  MyEdO/game#5251 ; #6079 */
 function refusDejaPlace(s: Pick<Jeu, 'party' | 'compagnies' | 'successionDeDestinee'>, heroId: string | undefined): RaisonDuRefus | null {
   if (heroId === undefined) return null;
   if (etatDuHerosRetire(s.successionDeDestinee, heroId)?.decede) return { motif: 'herosDecede' };
-  const present = placeDuHeros(s, heroId)?.heros;
+  const present = herosPlaces(s).find((h) => h.id === heroId || idDeRosterDuMembre(h) === heroId);
   return present ? { motif: 'partyDuplicate', qui: nomDe(present) } : null;
 }
 
