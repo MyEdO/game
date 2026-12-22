@@ -594,7 +594,20 @@
     ],
     "enc": 10,
     "chargement": 25,
-    "desc": "Les charrettes sont de petits véhicules à deux roues de toutes sortes, y compris les charrettes à âne, les chars et les cabriolets. Les charrettes de passagers comprennent une banquette pouvant accueillir jusqu'à deux personnes, tandis que celles qui transportent des marchandises ont un siège plus petit avec un côté ouvert pour le chargement. Les charrettes sont tirées par un seul animal. Des bras dépassent de chaque côté du châssis, auxquels est attaché un harnais, ou un collier.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "charrettes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5a3557757cc759b4"
+        }
+      ]
+    },
     "purchase": {
       "price": {
         "gold": 20,
@@ -630,7 +643,20 @@
     },
     "enc": 5,
     "chargement": 50,
-    "desc": "Les charrettes à bras sont des versions plus petites des charrettes à deux roues, poussées par un homme. À la place du siège se trouve un côté ouvert, bien que des rapports indiquent que le pousse-pousse cathayen comporte un siège rembourré pour deux personnes. Comme les charrettes à chevaux, celles à bras possèdent deux arçons en saillie, normalement reliés par une barre transversale afin qu'une ou deux personnes puissent les déplacer.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "charrettes-a-bras",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "52526ca11a1b1b56"
+        }
+      ]
+    },
     "purchase": {
       "price": {
         "gold": 10,
