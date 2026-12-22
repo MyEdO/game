@@ -13,11 +13,17 @@ import {
   findArcanePhenomenonById, findSaturationLevelById, type ArcaneData, type ArcanePhenomenon,
   type PhenomenonTest, type PhenomenonTestMod, type SaturationLevel,
 } from '../data/schemas/catalogue/arcanePhenomena';
-import { resolveCasting, resolveFocus, castLandProbability } from './magic';
+import {
+  resolveCasting, resolveFocus, castLandProbability, castTestDRModsInconditionnels, castTestDRModsSurReussite, castingNumberOf,
+  focalisationAboutie, focusDRExpectation, niRestantAFocaliser, niSansFocalisation, reserveDeFocalisation, rederiveCastSL,
+} from './magic';
 import type { Combatant } from './types';
-import { makeRNG } from './dice';
+import { makeRNG, type RNG } from './dice';
+import { GRIMOIRE_NI_MODS } from './grimoire';
+import { effectiveCastingNumber } from './castingNumber';
+import { CAT_DE_SORTS, sortDeTest } from './grimoireCatalogue.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 
 const RULE = 'magie-vdm-environnementale';
@@ -85,6 +91,14 @@ const TEMOIN: ArcaneData = {
       mod(incantation, -3, { scope: { domains: ['necromancie'] } }),
     ], { gatedByRule: undefined, critOnTens: true, niMods: [{ delta: 1, source, desc: '' }] }),
     phenomene('site-gate', 'site', [mod(incantation, 5)], { critOnTens: true, niMods: [{ delta: 2, source, desc: '' }] }),
+    phenomene('vent-empreint', 'site', [mod(incantation, 1, { surReussite: true, scope: { domains: ['bete'] } })], { gatedByRule: undefined }),
+    phenomene('chateau', 'site', [
+      mod(['incantation', 'focalisation', 'dissipation'], -3),
+      mod(lesDeux, -3, { scope: { domains: ['necromancie'], chaosMagic: true } }),
+    ], { gatedByRule: undefined }),
+    phenomene('ni-allege', 'site', [], { gatedByRule: undefined, niMods: [{ delta: -2, source, desc: '' }] }),
+    phenomene('ni-du-chaos', 'site', [], { gatedByRule: undefined, niMods: [{ delta: -2, scope: { chaosMagic: true }, source, desc: '' }] }),
+    phenomene('critique-sur-dix', 'site', [], { gatedByRule: undefined, critOnTens: true }),
     phenomene('pierres-de-barbaneagra', 'site', [mod(lesDeux, 2, { scope: { domains: ['ombres'] } })]),
   ],
 };
@@ -374,5 +388,111 @@ describe('câblage — resolveCasting / castLandProbability / resolveFocus lisen
     const avecLieu = resolveFocus(mk(), feu, makeRNG(7), 'intermediaire', false, 0, {}, lieu, ON);
     expect(avecLieu.roll).toBe(sansLieu.roll);
     expect(avecLieu.dr - sansLieu.dr).toBe(1);
+  });
+
+  const de = (n: number): RNG => ({ ...makeRNG(1), int: () => n });
+  const au = (...ids: string[]) => ({ phenomena: ids.map((id) => ({ id })) });
+  const duDomaine = (id: string, cn = 0) => ({ ...feu, id: `sort-${id}`, domainId: { id }, cn });
+  const priere = { ...feu, id: 'priere-d-essai', domainId: undefined, family: 'beni' as const };
+  const pretre = () => mk({ skills: [{ id: 'priere', advances: 5 }] as never });
+  const lance = (s: Parameters<typeof resolveCasting>[1], r: number, env = {}, c = mk(), cat = OFF) =>
+    resolveCasting(c, s, de(r), 'intermediaire', 0, {}, {}, env, undefined, cat);
+
+  it('lieu « sur réussite » : +1 DR au Test réussi du Domaine visé, 0 au Test raté ; il fait partir un sort au NI manqué de 1 (EER p.149)', () => {
+    const ecart = (domaine: string, r: number) => lance(duDomaine(domaine), r, au('vent-empreint')).sl - lance(duDomaine(domaine), r).sl;
+    expect([ecart('bete', 23), ecart('bete', 73), ecart('feu', 23)]).toEqual([1, 0, 0]);
+    const ni = lance(duDomaine('bete'), 23).sl + 1;
+    expect([lance(duDomaine('bete', ni), 23).cast, lance(duDomaine('bete', ni), 23, au('vent-empreint')).cast]).toEqual([false, true]);
+  });
+
+  it('château : −3 et −6 DR en Incantation et en Focalisation, −3 en Dissipation (EER p.69)', () => {
+    const env = au('chateau');
+    const focalise = (s: typeof feu, e = {}) => resolveFocus(mk(), s, de(23), 'intermediaire', false, 0, {}, e, OFF).sl!;
+    for (const [domaine, attendu] of [['feu', -3], ['necromancie', -6]] as const) {
+      const s = duDomaine(domaine);
+      expect([lance(s, 23, env).sl - lance(s, 23).sl, focalise(s, env) - focalise(s)], domaine).toEqual([attendu, attendu]);
+    }
+    expect(castTestDRModsInconditionnels(mk(), 'dissipation', { env }, OFF) - castTestDRModsInconditionnels(mk(), 'dissipation', {}, OFF)).toBe(-3);
+    expect(castTestDRModsSurReussite(mk(), 'dissipation', { env }, OFF)).toBe(castTestDRModsSurReussite(mk(), 'dissipation', {}, OFF));
+  });
+
+  it('une Prière ne lit pas le lieu : ni DR, ni NI, ni Critique (LDB 40 l.13)', () => {
+    const env = au('chateau', 'ni-allege', 'critique-sur-dix');
+    for (const r of [20, 23, 73]) expect(lance(priere, r, env, pretre()), String(r)).toEqual(lance(priere, r, {}, pretre()));
+    expect(lance(feu, 20, au('critique-sur-dix')).isCritical, 'prémisse : un Sort y est Critique').toBe(true);
+    expect(castingNumberOf({ ...priere, cn: 5 }, env, [], pretre(), OFF)).toBe(5);
+  });
+
+  it.each(['vent-empreint', 'chateau', 'ni-allege'])('%s : l’estimation compte les cent dés du jet', (id) => {
+    for (const s of [duDomaine('bete', 2), duDomaine('necromancie', 2), duDomaine('feu', 3)]) {
+      const partis = Array.from({ length: 100 }, (_, i) => lance(s, i + 1, au(id)).cast).filter(Boolean).length;
+      expect(castLandProbability(mk(), s, {}, au(id), undefined, OFF), s.id).toBe(partis / 100);
+    }
+    const [visite, nue] = [au(id), {}].map((env) => castLandProbability(mk(), duDomaine('bete', 2), {}, env, undefined, OFF));
+    expect(visite, 'prémisse : le lieu change la probabilité').not.toBe(nue);
+  });
+
+  it('le NI du lieu vaut pour l’Incantation, la cible de Focalisation, le NI restant, l’aboutissement et la réserve', () => {
+    const env = au('ni-allege');
+    const s = duDomaine('feu', 6);
+    const focalisant = (dr: number) => mk({ focus: { spell: s.id, dr } });
+    expect(lance(s, 23, env).niRequired).toBe(4);
+    expect([niSansFocalisation(s, mk(), OFF, env), niRestantAFocaliser(focalisant(1), s, OFF, env)]).toEqual([4, 3]);
+    expect([3, 4].map((dr) => focalisationAboutie(focalisant(dr), s, OFF, env))).toEqual([false, true]);
+    expect([3, 4].map((dr) => reserveDeFocalisation(focalisant(dr), s, OFF, env))).toEqual([0, Infinity]);
+    expect([3, 4].map((dr) => castingNumberOf(s, env, [], focalisant(dr), OFF))).toEqual([4, 0]);
+  });
+
+  const sortAuNi4 = { ...sortDeTest('couronne-de-flammes'), cn: 4 };
+  const catDeSorts = (regles = {}) => catalogueDeTest({
+    ...livreDe(CAT_DE_SORTS), ...LIVRE_D_INCANTATION, 'spells.json': [sortAuNi4], 'arcane-phenomena.json': TEMOIN, regles,
+  });
+
+  it('option d’incantation des Vents de Magie : le NI restant lit le lieu et la réserve (VDM 02 l.131-133)', () => {
+    const cat = catDeSorts({ 'magie-vdm-incantation': true });
+    const c = mk({ focus: { spell: sortAuNi4.id, dr: 1 } });
+    expect([niRestantAFocaliser(c, sortAuNi4, cat, au('ni-allege')), niRestantAFocaliser(c, sortAuNi4, cat)]).toEqual([1, 3]);
+  });
+
+  it('sort lu au grimoire : la cible de Focalisation est le NI de l’Incantation, doublé puis allégé par le lieu (LDB 47 l.21)', () => {
+    const cat = catDeSorts();
+    const lecteur = mk({
+      talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] as never,
+      items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 0, equipped: false }] as never,
+    });
+    const double = { ...sortAuNi4, cn: effectiveCastingNumber(sortAuNi4.cn, { id: sortAuNi4.id, kind: 'sort' }, GRIMOIRE_NI_MODS) };
+    expect([niSansFocalisation(sortAuNi4, lecteur, cat, au('ni-allege')), castingNumberOf(double, au('ni-allege'), [], lecteur, cat)]).toEqual([6, 6]);
+  });
+
+  it('un NI allégé pour la Magie du Chaos l’est pour un sort de sa famille, sans le Talent (EDOC 13 l.264-266)', () => {
+    const s = duDomaine('feu', 6);
+    expect([castingNumberOf({ ...s, family: 'chaos' }, au('ni-du-chaos'), [], mk(), OFF), castingNumberOf(s, au('ni-du-chaos'), [], mk(), OFF)]).toEqual([4, 6]);
+  });
+
+  it('espérance de Focalisation : la moyenne des cent dés de resolveFocus au château', () => {
+    const env = au('chateau');
+    const total = Array.from({ length: 100 }, (_, i) => resolveFocus(mk(), feu, de(i + 1), 'intermediaire', false, 0, {}, env, OFF).dr).reduce((a, b) => a + b, 0);
+    expect(focusDRExpectation(mk(), feu, OFF, env)).toBe(total / 100);
+    expect(focusDRExpectation(mk(), feu, OFF)).toBeGreaterThan(total / 100);
+  });
+
+  it('re-dérivation : un DR gagné garde la ligne « sur réussite » et relit le NI du lieu', () => {
+    const env = au('vent-empreint', 'ni-allege');
+    const s = duDomaine('bete', 6);
+    const jet = lance(s, 23, env);
+    expect([jet.sl, jet.niRequired, jet.cast]).toEqual([3, 4, false]);
+    expect(rederiveCastSL(mk(), mk(), s, jet, false, 1, OFF, env)).toMatchObject({ sl: 4, niRequired: 4, cast: true });
+  });
+
+  it('re-dérivation au cœur 5e : le Test devenu échec perd la ligne, le Test devenu réussite la gagne (CRB 024 l.58-63)', () => {
+    const cat = catalogueDeTest({ ...livreDe(OFF), coeur: '5e' });
+    const env = au('vent-empreint');
+    const s = duDomaine('bete');
+    const rederive = (r: number, bonus: number, e: object) => rederiveCastSL(mk(), mk(), s, lance(s, r, e, mk(), cat), false, bonus, cat, e);
+    expect([lance(s, 23, env, mk(), cat).sl, lance(s, 53, env, mk(), cat).sl]).toEqual([3, -1]);
+    expect(rederive(23, 1, env)).toMatchObject({ sl: 4, cast: true });
+    expect(rederive(23, -4, env)).toMatchObject({ sl: -2, cast: false });
+    expect(rederive(53, 2, env)).toMatchObject({ sl: 2, cast: true });
+    expect(rederive(53, 2, {})).toMatchObject({ sl: 1, cast: true });
   });
 });

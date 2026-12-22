@@ -2016,7 +2016,9 @@
           "max": 10,
           "label": "Magie noire et Magie du Chaos",
           "domainIds": [
-            "dhar"
+            "dhar",
+            "necromancie",
+            "demonologie"
           ],
           "chaosMagic": true
         }

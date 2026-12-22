@@ -56,7 +56,7 @@ describe('registre — la donnée porte le chapitre 14 en entier', () => {
     expect(rollArcaneTable('vdm-flux-magique', 1, catalogueDuProcessus()).domainIds).toEqual(['bete']);
     expect(rollArcaneTable('vdm-flux-magique', 9, catalogueDuProcessus()).domainIds).toEqual(['sorcellerie']);
     const dix = rollArcaneTable('vdm-flux-magique', 10, catalogueDuProcessus());
-    expect(dix.domainIds).toEqual(['dhar']);
+    expect(dix.domainIds).toEqual(['dhar', 'necromancie', 'demonologie']);
     expect(dix.chaosMagic).toBe(true);
   });
 
@@ -182,6 +182,12 @@ describe('lieux magiques sous les règles de base (EER p.69, p.149-159) — #742
     const tests = (id: string) => TESTS.map((test) => dr('chateau-reiksguard', sort(id), test));
     expect(tests('cauteriser')).toEqual([-3, -3, -3]);
     for (const id of ['crane-hurlant', 'detection-de-demon', 'degradation', 'decharge-de-corruption']) expect(tests(id), id).toEqual([-6, -6, -3]);
+  });
+
+  it('une Prière n’est pas un Test de Langue (Magick) : aucun lieu ne la change (LDB 40 l.13)', () => {
+    const lieux = arcanePhenomena.map((p) => p.id);
+    for (const part of ['toujours', 'reussite'] as const)
+      expect(lieux.filter((id) => dr(id, sort('benediction-de-bataille'), 'incantation', part, lanceur('magie-du-chaos', 'tzeentch'), VDM))).toEqual([]);
   });
 
   it.each([['ligne-de-dhar', 1, 0], ['reserve-de-dhar', 2, 0], ['corruption-necromantique', 1, 1]])(

@@ -51,7 +51,7 @@ import { valeurSansTirage } from './formule';
 import type { SpellRange, SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
 import { type OvercastSource, effectiveRangeMetres, missileOvercastDamageBonus, multiplicateurDeZone, overcastSourceOf, overcastBudget } from './overcast';
-import { arcaneDomainIdOf, featuresOf, chaosDomainOf } from './combatFeatures/dispatch';
+import { arcaneDomainIdOf, featuresOf, chaosDomainOf, estMagieDuChaos } from './combatFeatures/dispatch';
 import { isPrayerFamily } from './combatFeatures/types';
 import {
   domainMissileMods,
@@ -404,8 +404,8 @@ export function focusValueOf(c: Combatant, spell: SpellLike, cat: Catalogue = ca
 }
 
 /** La Focalisation de `c` a-t-elle atteint le NI de `spell`, réserve exclue. LDB 46 l.128, l.132 */
-export function focalisationAboutie(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !!c.focus && c.focus.spell === spell.id && c.focus.dr >= niSansFocalisation(spell, c, cat);
+export function focalisationAboutie(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus(), env: MagicEnvironment = {}): boolean {
+  return !!c.focus && c.focus.spell === spell.id && c.focus.dr >= niSansFocalisation(spell, c, cat, env);
 }
 
 /** La Focalisation en cours de `c` sert-elle `spell` : même Sort (LDB 46 l.130), même Vent sous
@@ -443,17 +443,17 @@ export function focalisationRompueParLeTour(c: Combatant, actionDepensee: boolea
 
 /** Réserve de Focalisation de `c` que le lancement de `spell` consomme, en points de NI. LDB 46 l.132 :
  *  illimitée (NI 0) si la Focalisation est aboutie, comme `malepierreReserveOf` ; VDM 02 l.131, l.133. */
-export function reserveDeFocalisation(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): number {
+export function reserveDeFocalisation(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus(), env: MagicEnvironment = {}): number {
   if (!focalisationPour(c, spell, cat)) return 0;
   if (regle('magie-vdm-incantation', cat) === true) return c.focus!.dr;
-  return focalisationAboutie(c, spell, cat) ? Infinity : 0;
+  return focalisationAboutie(c, spell, cat, env) ? Infinity : 0;
 }
 
 /** NI qui reste à focaliser avant que `c` lance `spell` au NI 0 : DR du Test étendu accumulé sur ce Sort
  *  (LDB 46 l.130, l.132) ; sous `magie-vdm-incantation`, NI réduit par la réserve du Vent (VDM 02 l.131, l.133). */
-export function niRestantAFocaliser(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): number {
-  if (regle('magie-vdm-incantation', cat) === true) return castingNumberOf(spell, {}, [], c, cat);
-  return Math.max(0, niSansFocalisation(spell, c, cat) - (focalisationPour(c, spell, cat) ? c.focus!.dr : 0));
+export function niRestantAFocaliser(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus(), env: MagicEnvironment = {}): number {
+  if (regle('magie-vdm-incantation', cat) === true) return castingNumberOf(spell, env, [], c, cat);
+  return Math.max(0, niSansFocalisation(spell, c, cat, env) - (focalisationPour(c, spell, cat) ? c.focus!.dr : 0));
 }
 
 /** Le lancement qu'une réserve de Focalisation a servi échoue-t-il : LDB 46 l.132 ; sous
@@ -772,18 +772,19 @@ export function castingNumberOf(
   caster: Combatant | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const reserve = caster ? reserveDeFocalisation(caster, spell, cat) : 0;
+  const reserve = caster ? reserveDeFocalisation(caster, spell, cat, env) : 0;
   return niDuSort(spell, env, reserve > 0 ? [...niMods, modDeReserve(reserve)] : niMods, caster, cat);
 }
 
 /** NI de `spell` tel que `caster` le lance, sans sa réserve de Focalisation : cible de la Focalisation
  *  (LDB 46 l.130, l.132) et NI à dissiper (LDB 46 l.158). Lu au grimoire quand seul le grimoire le
- *  lui ouvre (LDB 47 l.21), depuis l'entrée du catalogue : `spell` peut déjà porter ce NI doublé. */
-export function niSansFocalisation(spell: SpellLike, caster: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+ *  lui ouvre (LDB 47 l.21), depuis l'entrée du catalogue : `spell` peut déjà porter ce NI doublé. Le grimoire y passe
+ *  avant le lieu, comme à l'Incantation, qui reçoit de l'appelant un sort au NI déjà doublé. */
+export function niSansFocalisation(spell: SpellLike, caster: Combatant, cat: Catalogue = catalogueDuProcessus(), env: MagicEnvironment = {}): number {
   const catalogue = spell.id === undefined ? undefined : entreeDe('spells', spell.id, cat);
   return catalogue && canCastFromGrimoire(caster, catalogue, cat)
-    ? niDuSort(catalogue, {}, GRIMOIRE_NI_MODS, caster, cat)
-    : niDuSort(spell, {}, [], caster, cat);
+    ? niDuSort(catalogue, {}, [...GRIMOIRE_NI_MODS, ...environmentNIMods(env, cat)], caster, cat)
+    : niDuSort(spell, env, [], caster, cat);
 }
 
 /** VDM 02 l.133 */
@@ -801,10 +802,10 @@ function niDuSort(spell: SpellLike, env: MagicEnvironment, niMods: readonly Cast
     id: spell.id,
     domainId: caster ? domaineDuLancement(caster, spell, cat) : spell.domainId?.id,
     kind: spell.isRitual ? 'rituel' : 'sort',
-    chaosMagic: caster ? chaosDomainOf(caster, cat) != null : undefined,
+    chaosMagic: estMagieDuChaos(spell, caster, cat),
   };
   const printed = (caster ? ritualReduction(caster, spell, cat)?.cn : undefined) ?? spell.cn ?? 0;
-  return effectiveCastingNumber(printed, subject, [...environmentNIMods(env, cat), ...niMods]);
+  return effectiveCastingNumber(printed, subject, [...(castInfoIsPrayer(spell) ? [] : environmentNIMods(env, cat)), ...niMods]);
 }
 
 /**
@@ -828,21 +829,23 @@ export interface CastTestModsContext {
   sea?: { atSea?: boolean; wind?: string | null };
   /** Rubrique de VENT du Domaine (VDM 04 l.48-56 et ses 7 homologues). */
   wind?: WindContext;
-  /** État magique du LIEU (VDM 14, option `magie-vdm-environnementale`). */
+  /** État magique du LIEU, lu par `environmentTestDR` : ce que chaque phénomène apporte, sous la règle optionnelle que sa
+   *  donnée désigne ; rien pour une Prière. VDM 14 l.26 ; EER p.69, p.149-159 */
   env?: MagicEnvironment;
 }
 
-/** DR d'un Test de la famille Incantation qui ne vaut que sur une réussite : `castTestTalentDR` sur sa Compétence. LDB 10 l.19 ;
- *  LDB 46 l.22-24, l.130, l.156 ; LDB 40 l.13 */
+/** DR d'un Test de la famille Incantation qui ne vaut que sur une réussite : `castTestTalentDR` sur sa Compétence, et la part
+ *  du lieu qui la demande. LDB 10 l.19 ; LDB 46 l.22-24, l.130, l.156 ; LDB 40 l.13 ; EER p.149-159 */
 export function castTestDRModsSurReussite(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext = {}, cat: Catalogue = catalogueDuProcessus()): number {
   const spell = kind === 'dissipation' ? null : ctx.spell ?? null;
   const info = kind === 'incantation' && spell ? castInfo(spell) : null;
   const skill: RefDesignee = info ? info.skill : kind === 'focalisation' ? { id: 'focalisation' } : kind === 'dissipation' ? { id: 'langue', spec: 'magick' } : { id: 'langue' };
-  return castTestTalentDR(caster, skill, cat, spell ? domaineDuLancement(caster, spell, cat) : undefined);
+  return castTestTalentDR(caster, skill, cat, spell ? domaineDuLancement(caster, spell, cat) : undefined)
+    + environmentTestDR(spell ?? {}, kind, ctx.env ?? {}, caster, cat, 'reussite');
 }
 
 /** DR d'un Test de la famille Incantation qui vaut sur une réussite comme sur un échec : armure, mer, vent du Domaine,
- *  lieu. LDB 46 l.150 ; MDG 02 l.182-186 ; VDM 04 l.48-56 ; VDM 14 l.26, l.160, l.167, l.249 */
+ *  part du lieu sans condition. LDB 46 l.150 ; MDG 02 l.182-186 ; VDM 04 l.48-56 ; VDM 14 l.26, l.160, l.167, l.249 */
 export function castTestDRModsInconditionnels(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext = {}, cat: Catalogue = catalogueDuProcessus()): number {
   const spell = kind === 'dissipation' || !ctx.spell ? null : auDomaineDuLancement(caster, ctx.spell, cat);
   const pen = kind === 'dissipation' ? 0 : armourCastDRPenalty(caster, undefined, cat);
@@ -863,8 +866,8 @@ export function castTestDRModsInconditionnels(caster: Combatant, kind: CastTestK
 export function withCastTestDRMods(caster: Combatant, kind: CastTestKind, t: TestResult, ctx: CastTestModsContext = {}, cat: Catalogue = catalogueDuProcessus()): TestResult {
   const toujours = castTestDRModsInconditionnels(caster, kind, ctx, cat);
   const m = toujours ? bumpSL(t, toujours, getTestPolicy(cat)) : t;
-  const talent = m.success ? castTestDRModsSurReussite(caster, kind, ctx, cat) : 0;
-  return talent ? bumpSL(m, talent, getTestPolicy(cat)) : m;
+  const surReussite = m.success ? castTestDRModsSurReussite(caster, kind, ctx, cat) : 0;
+  return surReussite ? bumpSL(m, surReussite, getTestPolicy(cat)) : m;
 }
 
 /** Test d'Incantation / de Prière. */
@@ -881,7 +884,7 @@ export function resolveCasting(
   /** Rubrique de VENT du Domaine (`VDM 04 l.48-56` et ses 7 homologues) : circonstances du monde
    *  courant, fournies par l'appelant (état). */
   wind: WindContext = {},
-  /** Magie ENVIRONNEMENTALE (`VDM 14`, option `magie-vdm-environnementale`) : état magique du LIEU
+  /** Magie ENVIRONNEMENTALE (`VDM 14` ; EER p.69, p.149-159) : état magique du LIEU
    *  (palier de Saturation + phénomènes arcaniques présents), fourni par l'appelant (état). */
   env: MagicEnvironment = {},
   /** Modificateurs de NI apportés par le PORTEUR (objet porté, breuvage, support de lecture,
@@ -974,7 +977,7 @@ export function evaluateCasting(
   const ni = castingNumberOf(spell, env, niMods, caster, cat);
   const cast = jet.success && (!info.requireNI || jet.sl >= ni);
   const widenSea = domainSeaWidensCritFumble(auDomaineDuLancement(caster, spell, cat), atSea, cat) && jet.roll % 10 === 0;
-  const widenEnv = environmentWidensCrit(env, cat) && jet.roll % 10 === 0;
+  const widenEnv = !castInfoIsPrayer(spell) && environmentWidensCrit(env, cat) && jet.roll % 10 === 0;
   const isCritical = (jet.isDouble || widenSea || widenEnv) && jet.success;
   const isFumble = (jet.isDouble || widenSea) && !jet.success;
   // `base` : le Niveau de Compétence du lanceur, RELU à sa source canonique — jamais `t.base`, que le
@@ -1308,6 +1311,8 @@ export function evaluateMissile(
  * Projectile magique, les Dégâts. Cumulable (on ajoute `bonusSL` au DR courant).
  * `current.malepierreConsumed` (déjà figé au premier Test, doublement inclus dans `current.sl`)
  * est REPORTÉ tel quel : re-dériver ne consomme ni ne restitue une seconde fois la réserve.
+ * Le DR courant porte déjà `castTestDRModsSurReussite` si le Test était réussi : cette part suit le verdict, retirée du
+ * Test devenu échec, ajoutée au Test devenu réussite (CRB 024 l.58-63).
  */
 export function rederiveCastSL(
   caster: Combatant,
@@ -1317,11 +1322,16 @@ export function rederiveCastSL(
   missile: boolean,
   bonusSL = 1,
   cat: Catalogue = catalogueDuProcessus(),
+  env: MagicEnvironment = {},
 ): CastResult & Partial<MissileResult> {
   // Un refus d'incanter (cible nulle) n'a pas de Test à re-dériver. LDB 09 l.17
   if (current.target <= 0) return current;
-  const t = bumpSL(castTestOf(current, cat), bonusSL);
-  const cr = evaluateCasting(caster, spell, t, undefined, undefined, undefined, cat);
+  const policy = getTestPolicy(cat);
+  const fige = castTestOf(current, cat);
+  const bonifie = bumpSL(fige, bonusSL, policy);
+  const surReussite = bonifie.success === fige.success ? 0 : castTestDRModsSurReussite(caster, 'incantation', { spell, env }, cat);
+  const t = surReussite ? bumpSL(bonifie, bonifie.success ? surReussite : -surReussite, policy) : bonifie;
+  const cr = evaluateCasting(caster, spell, t, undefined, env, undefined, cat);
   const res = missile ? evaluateMissile(caster, target, spell, cr, undefined, undefined, cat) : cr;
   return current.malepierreConsumed ? { ...res, malepierreConsumed: current.malepierreConsumed } : res;
 }
@@ -1365,12 +1375,12 @@ function focusDROf(caster: Combatant, spell: SpellLike, jet: TestResult, atSea: 
 
 /** Espérance DÉTERMINISTE du DR qu'un Round de Focalisation de `caster` ajoute à `spell` (Test
  *  Intermédiaire, comme `castLandProbability`) ; `null` sans Compétence Focalisation. LDB 46 l.128-132 */
-export function focusDRExpectation(caster: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): number | null {
+export function focusDRExpectation(caster: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus(), env: MagicEnvironment = {}): number | null {
   const value = focusValueOf(caster, spell, cat);
   if (value == null) return null;
   const policy = getTestPolicy(cat);
   let total = 0;
-  for (let r = 1; r <= 100; r++) total += focusDROf(caster, spell, evaluateTest(r, cibleDuTest(value, undefined, undefined, policy), value, policy), false, {}, {}, cat).dr;
+  for (let r = 1; r <= 100; r++) total += focusDROf(caster, spell, evaluateTest(r, cibleDuTest(value, undefined, undefined, policy), value, policy), false, {}, env, cat).dr;
   return total / 100;
 }
 
@@ -1390,7 +1400,7 @@ export function resolveFocus(
   /** Rubrique de VENT du Domaine (`VDM 04 l.48-56` et ses 7 homologues) : circonstances du monde
    *  courant, fournies par l'appelant (état). */
   windCtx: WindContext = {},
-  /** Magie ENVIRONNEMENTALE (`VDM 14`, option `magie-vdm-environnementale`) : état magique du LIEU,
+  /** Magie ENVIRONNEMENTALE (`VDM 14` ; EER p.69) : état magique du LIEU,
    *  fourni par l'appelant (état). */
   env: MagicEnvironment = {},
   cat: Catalogue = catalogueDuProcessus(),

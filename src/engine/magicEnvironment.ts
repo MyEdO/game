@@ -17,7 +17,7 @@ import type { etatMagiqueSchema } from '../data/schemas/grammaire/etatMagique';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { estMagieDuChaos } from './combatFeatures/dispatch';
-import type { CastingKind } from './combatFeatures/types';
+import { isPrayerFamily, type CastingKind } from './combatFeatures/types';
 import { auDomaineDuLancement } from './grimoire';
 import { findSaturationLevelById, findArcanePhenomenonById, findArcaneTableById } from '../data/schemas/catalogue/arcanePhenomena';
 import type { CastingNumberMod } from './castingNumber';
@@ -99,7 +99,8 @@ function modsOf(env: MagicEnvironment, cat: Catalogue): { porteur: SaturationLev
 /**
  * Lignes de DR que l'état magique du lieu apporte au Test `test` de `spell`, au Domaine où `caster` le lance : une par
  * palier ou phénomène dont la portée tient. `part` : ce qui vaut toujours, ou ce qui ne compte que sur un Test réussi
- * (`surReussite`). VDM 14 l.26 ; EER p.69, p.149
+ * (`surReussite`). Aucune pour une Prière, dont le Test n'est ni de Langue (Magick) ni de Focalisation.
+ * VDM 14 l.26 ; EER p.69, p.149 ; LDB 40 l.13
  */
 export function lignesDuLieu(
   spell: SpellDomainRef,
@@ -109,6 +110,7 @@ export function lignesDuLieu(
   caster: Combatant | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): LigneDeDR[] {
+  if (isPrayerFamily(spell.family)) return [];
   const lance = caster ? auDomaineDuLancement(caster, spell, cat) : spell;
   return modsOf(env, cat).flatMap(({ porteur, occ }) => {
     const mods = (porteur.testMods ?? []).filter((mod) =>
