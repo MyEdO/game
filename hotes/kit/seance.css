@@ -7,6 +7,7 @@
 
 /* le feuillet d'un héros : ce qu'il a écrit, ses trois cases, ce que la séance lui vaut */
 #feuillets{display:flex;gap:14px}
+@media (min-width:900px){#feuillets{position:absolute}}
 #feuillets.nombreux{overflow-x:auto}
 #feuillets.nombreux>.seance-heros{flex:0 0 297px}
 .seance-heros{position:relative;flex:1 1 0;min-width:0}
@@ -40,6 +41,7 @@
 
 /* la fin de séance que clôt un chapitre : une colonne par héros, celle du groupe */
 #seance .fond{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:14px 4px 0}
+#seance.nombreux .fond{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:216px;overflow-x:auto}
 #seance .col{padding:0 9px;border-left:1px solid rgba(226,192,106,.18)}
 #seance .col:first-of-type{border-left:0}
 #seance .tete{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center;margin-bottom:6px}
@@ -58,3 +60,17 @@
 
 /* ce que l'hôte dit au-dessus des gestes du coin */
 .avis-au-coin{display:flex;flex-direction:column;justify-content:flex-end;text-align:right}
+
+/* sur une colonne : les feuillets se parcourent de côté, les colonnes du chapitre l'une sous l'autre */
+@media (max-width:899px){
+  #feuillets{overflow-x:auto;scroll-snap-type:x proximity}
+  #feuillets>.seance-heros{flex:0 0 297px;scroll-snap-align:center}
+  #groupe .fond{flex-direction:column;align-items:stretch;gap:8px;padding:22px 12px 12px}
+  #groupe .cases{width:auto}
+  #groupe .case-a-cocher{height:auto;min-height:27px;white-space:normal}
+  #groupe p{text-align:left}
+  #seance:is(*,.nombreux) .fond{grid-template-columns:1fr;grid-auto-flow:row;grid-auto-columns:auto;gap:10px}
+  #seance .col{border-left:0;border-top:1px solid rgba(226,192,106,.18);padding-top:8px}
+  #seance .col:first-of-type{border-top:0}
+  .avis-au-coin{text-align:left}
+}

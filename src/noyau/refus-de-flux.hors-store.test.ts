@@ -25,6 +25,7 @@ import {
 import { drainGroup, partyMoneyTotal, refusDuMontant } from './bourseFlow';
 import { humanizeRefus } from './codex/refus';
 import { emptyScene } from './monde/scene';
+import type { RaisonDuRefus } from '../engine/journal';
 
 /** Un marchandeur à Marchandage `valeur`, Négociateur. */
 function marchand(valeur = 45) {
@@ -73,7 +74,7 @@ describe('l’achat à la halle refusé à sa conclusion se dit par sa raison', 
     const banc = ouvrirLeBanc();
     const get = banc.getState;
     aLaHalleDeTest(get, banc.setState, [marchand()]);
-    let refus: string | null = null;
+    let refus: RaisonDuRefus | null = null;
     lesDesA(10, 100, () => { refus = acheterAuMarche(get, 'marcheDeTerre', CONVOI_DE_TEST, 'vin-eau-de-vie', 10); });
     expect(refus).toBeNull();
     expect(etapeCourante(get).options?.map((o) => o.key)).toContain('acheter');

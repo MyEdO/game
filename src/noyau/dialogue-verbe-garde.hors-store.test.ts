@@ -160,7 +160,7 @@ describe('dialogue.reponse — le prix des aliments après une mauvaise récolte
   it('refuse la cotation régionale avant la solvabilité et laisse passer les autres réponses', () => {
     installerLeMenu('inconnu', 3);
     const avant = banc.getState();
-    expect(boutonDeReponse('repas')).toMatchObject({ refus: t('if.prixDesAlimentsRegionInconnue') });
+    expect(boutonDeReponse('repas')).toMatchObject({ refus: t('refus.prixDesAlimentsRegionInconnue') });
     banc.getState().fenetreChoisir('dialogue', 'reponse', 'repas');
     expect(banc.getState().dialogue).toBe(avant.dialogue);
     expect(banc.getState().dialogueHistory).toBe(avant.dialogueHistory);

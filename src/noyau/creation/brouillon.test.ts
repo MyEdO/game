@@ -3,7 +3,7 @@ import { gainDeStatut } from '../../engine/money';
 import { describe, it, expect } from 'vitest';
 import {
   newDraft,
-  skillsSubMessage,
+  refusDuSousEcran,
   withSpecies,
   withCareer,
   avecLeJetDEspece,
@@ -20,7 +20,6 @@ import {
   draftChars,
   speciesTalentRandomCount,
   speciesTalentRandomDrawn,
-  talentsDone,
   careerSkillEntries,
   careerAdvTotal,
   evenCareerSkillAdvances,
@@ -47,9 +46,8 @@ import {
   withCareerTalent,
   careerTalentOptions,
 } from './brouillon';
-import { CHAR_KEYS, CHAR_LABELS } from '../../engine/types';
+import { CHAR_KEYS } from '../../engine/types';
 import { BORNES_DES_POINTS_LDB } from '../../engine/creation';
-import { t } from '../../i18n';
 import { avecLesFaces, avecLesJets } from './remplir.testkit';
 import { trappingRefLabel } from '../../data/schemas/catalogue/libelles';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
@@ -270,7 +268,7 @@ describe('utilisation d\'un Talent tiré « (un au choix) » (LDB 05 l.484, tabl
   const tire = () => rollDraftTalents(withCareer(withSpecies(newDraft(21, cat), 'halflings'), 'agitateur'));
   const tirage0 = adresseDeCreation.especeTirage(4, 0);
   const tirage1 = adresseDeCreation.especeTirage(4, 1);
-  const message = 'Choisissez l\'utilisation du Talent tiré « Sens aiguisé ».';
+  const refus = { motif: 'utilisationDuTalentTire', talent: { id: 'sens-aiguise' } };
 
   it('le brouillon écrit l\'utilisation par adresse ; l\'écran la montre, hors du pool elle ne compte pas', () => {
     const d = tire();
@@ -287,12 +285,11 @@ describe('utilisation d\'un Talent tiré « (un au choix) » (LDB 05 l.484, tabl
     expect(rerollDraftTalent(d, tirage0, cat).randomSpecPicks).toEqual({ [tirage1]: 'vue' });
   });
 
-  it('sans utilisation choisie, l\'étape Talents est bloquée par un message qui nomme le Talent', () => {
+  it('sans utilisation choisie, l\'étape Talents est bloquée par un refus qui nomme le Talent', () => {
     const d = tire();
-    expect(skillsSubMessage(d, 'talents', cat)).toBe(message);
-    expect(talentsDone({ ...d, careerTalent: undefined }, cat)).toBe(false);
+    expect(refusDuSousEcran(d, 'talents', cat)).toEqual(refus);
     const choisi = withRandomTalentSpec(d, tirage0, 'odorat');
-    expect(skillsSubMessage(choisi, 'talents', cat)).not.toBe(message);
+    expect(refusDuSousEcran(choisi, 'talents', cat)).not.toEqual(refus);
   });
 
   it('`buildHero` et `createHero` portent l\'utilisation que l\'écran montre', () => {
@@ -320,12 +317,12 @@ describe('agentivité (#393, amendement « ossature enforcée ») — aucun rés
     CHAR_KEYS.forEach((k, i) => expect(draftChars(rolled, cat)[k]).toBe((sp.baseChar[k] ?? 20) + jets[i]!));
   });
   it('validation étape 3 : le geste est EXIGÉ pour les voies aux dés, pas pour les 100 Points', () => {
-    expect(validateStep(draft(), 'chars', cat)).toBe('Tirez vos Caractéristiques aux dés.');
-    expect(validateStep({ ...draft(), charMode: 'repartition' as const }, 'chars', cat)).not.toMatch(/aux dés/);
+    expect(validateStep(draft(), 'chars', cat)).toEqual({ motif: 'creationInachevee', reste: 'caracteristiques' });
+    expect(validateStep({ ...draft(), charMode: 'repartition' as const }, 'chars', cat)).not.toEqual({ motif: 'creationInachevee', reste: 'caracteristiques' });
   });
-  it('validation étape 3 : la répartition refusée nomme la Caractéristique par son libellé (LDB 05 l.341)', () => {
+  it('validation étape 3 : la répartition refusée nomme la Caractéristique (LDB 05 l.341)', () => {
     const d = { ...draft(), charMode: 'repartition' as const, pointBuy: { ...draft().pointBuy, force: 2, endurance: 18 } };
-    expect(validateStep(d, 'chars', cat)).toBe(t('refus.repartitionDesPoints', { raison: t('refus.pointsSousLeMinimum', { car: CHAR_LABELS.force, min: BORNES_DES_POINTS_LDB.min }) }));
+    expect(validateStep(d, 'chars', cat)).toEqual({ motif: 'repartitionDesPoints', raison: { motif: 'pointsSousLeMinimum', car: 'force', min: BORNES_DES_POINTS_LDB.min } });
   });
   it('talents aléatoires : AUCUN tiré avant le geste (ni liste ni résolution), révélés après — figés par le seed', () => {
     const d = draft(); // Reiklander : « 3 Talent aléatoire »
@@ -338,12 +335,12 @@ describe('agentivité (#393, amendement « ossature enforcée ») — aucun rés
     expect(resolveSpeciesTalents(draftSpecies(rolled, cat)!, rolled, cat)).toHaveLength(before.length + drawn.length);
     expect(speciesTalentRandomDrawn(rollDraftTalents(draft()), cat)).toEqual(drawn); // découverte, jamais un re-tirage
   });
-  it('validation 5c : le tirage des Talents aléatoires est exigé (validateStep + talentsDone)', () => {
+  it('validation 5c : le tirage des Talents aléatoires est exigé (validateStep + refusDuSousEcran)', () => {
     const untirés = { ...readyDraft(), talentsRolled: false };
-    expect(validateStep(untirés, 'skills', cat)).toBe('Tirez vos Talents aléatoires aux dés.');
-    expect(talentsDone(untirés, cat)).toBe(false);
+    expect(validateStep(untirés, 'skills', cat)).toEqual({ motif: 'creationInachevee', reste: 'talents' });
+    expect(refusDuSousEcran(untirés, 'talents', cat)).toEqual({ motif: 'creationInachevee', reste: 'talents' });
     expect(validateStep(readyDraft(), 'skills', cat)).toBeNull();
-    expect(talentsDone(readyDraft(), cat)).toBe(true);
+    expect(refusDuSousEcran(readyDraft(), 'talents', cat)).toBeNull();
   });
   it('changer d\'espèce réinitialise le geste des Talents (la table de tirage appartient à l\'espèce)', () => {
     const rolled = rollDraftTalents(draft());
@@ -491,7 +488,7 @@ describe('careerCharKeys (Augmentations de carrière)', () => {
 describe('validation des étapes', () => {
   it('Caractéristiques : 5 Augmentations et split Destin/Résilience exigés', () => {
     const d = avecLesFaces(draft());
-    expect(validateStep(d, 'chars', cat)).toMatch(/5 Augmentations/);
+    expect(validateStep(d, 'chars', cat)).toEqual({ motif: 'augmentationsDeCaracteristiques', n: 5, actuel: 0 });
     const ok = readyDraft();
     expect(validateStep(ok, 'chars', cat)).toBeNull();
   });
@@ -499,14 +496,14 @@ describe('validation des étapes', () => {
     const d = { ...readyDraft(), charMode: 'reassigne' as const };
     expect(validateStep(d, 'chars', cat)).toBeNull();
     const bad = { ...d, assignment: { ...d.assignment, 'capacite-de-combat': d.assignment['capacite-de-tir'] } };
-    expect(validateStep(bad, 'chars', cat)).toMatch(/une seule fois/);
+    expect(validateStep(bad, 'chars', cat)).toEqual({ motif: 'reassignationUnique' });
   });
   it('Compétences : 40 augmentations, max 10, 3+3 compétences d\'espèce, talent choisi', () => {
     const d = readyDraft();
     expect(validateStep(d, 'skills', cat)).toBeNull();
-    expect(validateStep({ ...d, skillAdvances: {} }, 'skills', cat)).toMatch(/40 Augmentations/);
-    expect(validateStep({ ...d, speciesPlus5: [] }, 'skills', cat)).toMatch(/3 Compétences/);
-    expect(validateStep({ ...d, careerTalent: undefined }, 'skills', cat)).toMatch(/Talent de carrière/);
+    expect(validateStep({ ...d, skillAdvances: {} }, 'skills', cat)).toEqual({ motif: 'augmentationsDeCarriere', n: 40, actuel: 0 });
+    expect(validateStep({ ...d, speciesPlus5: [] }, 'skills', cat)).toEqual({ motif: 'competencesDEspece', plus5: 3, plus3: 3 });
+    expect(validateStep({ ...d, careerTalent: undefined }, 'skills', cat)).toEqual({ motif: 'creationInachevee', reste: 'talentDeCarriere' });
   });
 });
 
@@ -569,7 +566,7 @@ describe('Possessions — emplacement `{wildcard:\'arme\'}` (LDB 05 l.542-583, c
 
   it('validateStep(\'trappings\') exige la résolution du `{wildcard}` de la carrière', () => {
     const base = { ...withCareer(readyDraft(), 'pretre-guerrier'), specChoices: {}, careerTalent: { id: 'obstine' }, wealthRoll: true };
-    expect(validateStep({ ...base, trappingChoices: {} }, 'trappings', cat)).toMatch(/Arme \(au choix\)/);
+    expect(validateStep({ ...base, trappingChoices: {} }, 'trappings', cat)).toEqual({ motif: 'optionAChoisir', option: 'Arme (au choix)' });
     expect(validateStep({ ...base, trappingChoices: { [WEAPON_SLOT]: 'baton-de-combat' } }, 'trappings', cat)).toBeNull();
   });
 
@@ -626,9 +623,9 @@ describe('Magie mineure à la création (LDB 10 l.714) — BFM sorts inclus au T
     const d = sorcererDraft();
     const quota = pettySpellQuota(d, cat);
     expect(quota).toBeGreaterThan(0);
-    expect(validateStep(d, 'skills', cat)).toMatch(/sorts de Magie mineure/);
+    expect(validateStep(d, 'skills', cat)).toEqual({ motif: 'sortsDeMagieMineure', n: quota, actuel: 0 });
     expect(validateStep({ ...d, pettySpells: minorsOf(quota) }, 'skills', cat)).toBeNull();
-    expect(validateStep({ ...d, pettySpells: minorsOf(quota - 1) }, 'skills', cat)).toMatch(/sorts de Magie mineure/);
+    expect(validateStep({ ...d, pettySpells: minorsOf(quota - 1) }, 'skills', cat)).toEqual({ motif: 'sortsDeMagieMineure', n: quota, actuel: quota - 1 });
   });
 
   it('buildHero mémorise les sorts choisis (0 PX — inclus au Talent)', () => {
@@ -742,6 +739,6 @@ describe('5b — un joker de carrière sur une Compétence déjà tenue (LDB 05 
     const joker = careerSkillEntries(d, cat).find((c) => c.ref.choix != null)!;
     expect(joker.libre('bagarre')).toBe(false);
     const pris = { ...d, specChoices: { [joker.adresse]: 'bagarre' } };
-    expect(skillsSubMessage(pris, 'career', cat)).toBe('« Corps à corps (Bagarre) » : déjà pris par un autre emplacement de ce Niveau de Carrière.');
+    expect(refusDuSousEcran(pris, 'career', cat)).toEqual({ motif: 'competencePrise', competence: { id: 'corps-a-corps', spec: 'bagarre' }, raison: { motif: 'takenByOther' } });
   });
 });

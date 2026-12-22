@@ -181,6 +181,11 @@ export const facesDuD100 = (resultat: string | null): string[] => {
   return resultat === null ? ['', ''] : [String(n - (n % 10)), String(n % 10)];
 };
 
+/** Le seuil du jet `j` : survolé, il montre ce qui pèse sur le jet, une influence par ligne. */
+export const seuilDuJet = (j: Pick<Jet, 'cible' | 'modificateurs'>): string => (j.modificateurs.length
+  ? `<span tabindex="0" data-bulle="${esc(j.modificateurs.map((m) => [m.libelle, m.valeur].filter(Boolean).join(' ')).join('\n'))}">${esc(j.cible ?? '')}</span>`
+  : esc(j.cible ?? ''));
+
 /** À gauche le premier testeur, à droite son opposant. Le dé masqué, les tables et les dés autres que
  *  le d100 gardent la lecture que sert la projection. */
 export function campDuJet(j: Jet, d: DessinsDeLHote): string {
@@ -196,8 +201,8 @@ export function campDuJet(j: Jet, d: DessinsDeLHote): string {
   return `<div class="camp-du-jet" data-element="jet" data-id="${esc(j.id)}" data-ton="${esc(j.ton)}"${j.detail ? ` data-bulle="${esc(j.detail)}"` : ''}>
     ${j.combattant ? d.portrait(j.combattant) : ''}
     <div class="lecture-du-jet"${apercuDe(j.apercu)}>${qui}${rubrique({ texte: esc(j.libelle) })}
-      <div class="des-du-jet chiffres">${j.cible ? `<span class="seuil-du-jet">${esc(j.cible)}</span>` : ''}${resultat}</div></div>
-    <div class="issue-du-jet">${esc([j.verdict, j.dr].filter(Boolean).join(' · '))}${dessinerLesElements(j.modificateurs, d)}</div>
+      <div class="des-du-jet chiffres">${j.cible ? `<span class="seuil-du-jet">${seuilDuJet(j)}</span>` : ''}${resultat}</div></div>
+    <div class="issue-du-jet">${esc([j.verdict, j.dr].filter(Boolean).join(' · '))}</div>
   </div>`;
 }
 

@@ -23,10 +23,11 @@ import { nomDe } from '../engine/nom';
 import { jouerLaSemaine } from './semaineEnMer.testkit';
 import type { WorldMap } from './worldMap';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
+import { poser } from './combatDeTest.testkit';
+import { surfaceTientLaMain } from './modalArbiter';
 
 const ACTIVITE = 'entretien-de-test';
 const REGLE_DU_LIEU = 'lieu-de-l-entretien-du-navire';
@@ -193,6 +194,7 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     expect(usure.mods?.find((m) => m.ref?.id === REGLE_DU_LIEU)?.ref)
       .toEqual(mod === 0 ? undefined : { category: 'regles', id: REGLE_DU_LIEU });
     tester(get, 98);
+    expect(get().journal).toContainEqual({ sorte: 'refus', raison: { motif: 'testDeReparationManque' } });
     expect(stock(get, PIECES)).toBe(35);
     expect(get().vessel!.usure).toBe(4);
 
@@ -267,6 +269,11 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     saisir(get, 8);
     tester(get, 1);
     expect(get().vessel!.criticals).toEqual(['Avarie du gréement', 'Fêlure de coque']);
+    const [soigneur] = get().party;
+    expect(get().journal, 'le Critique réparé est un geste du réparateur, jamais un refus').toContainEqual({
+      sorte: 'geste', acteur: { id: soigneur.id, nom: soigneur.label }, geste: { verbe: 'reparerLeCritique', critique: 'Avarie du gréement', pieces: 8, bois: 17 },
+    });
+    expect(get().journal.filter((e) => e.sorte === 'refus')).toEqual([]);
     expect(stock(get, PIECES)).toBe(27);
     expect(stock(get, BOIS)).toBe(13);
     expect(get().vessel!.wounds!.current).toBe(42);
@@ -279,7 +286,7 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     expect(get().vessel!.criticals).toEqual(['Fêlure de coque']);
     expect(stock(get, PIECES)).toBe(15);
     expect(stock(get, BOIS)).toBe(0);
-    expect(courant(get).options?.find((o) => o.key === '0')?.refus).toMatch(/bois et des pièces/);
+    expect(courant(get).options?.find((o) => o.key === '0')?.refus).toEqual({ motif: 'entretienSansMateriaux', enc: 25 });
     choisir(get, 'terminer');
   });
 
@@ -355,8 +362,8 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     const { getState: get } = fixture('port', { cargo: [lot(PIECES, 2)] }, [heros(0)]);
     entretien(get);
     const options = courant(get).options!;
-    expect(options.find((o) => o.key === 'usure')?.refus).toMatch(/25 points/);
-    expect(options.find((o) => o.key === '0')?.refus).toMatch(/bois et des pièces/);
+    expect(options.find((o) => o.key === 'usure')?.refus).toEqual({ motif: 'entretienSansPieces', enc: 25 });
+    expect(options.find((o) => o.key === '0')?.refus).toEqual({ motif: 'entretienSansMateriaux', enc: 25 });
     expect(options.find((o) => o.key === 'blessures')?.refus).toBeUndefined();
     choisir(get, 'usure');
     expect(courant(get).kind).toBe('merEntretienChoix');
@@ -368,8 +375,8 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     const { getState: get } = fixture('port', {}, [heros(0)]);
     entretien(get);
     const options = courant(get).options!;
-    expect(options.find((o) => o.key === 'usure')?.refus).toMatch(/Charpentier/i);
-    expect(options.find((o) => o.key === '0')?.refus).toMatch(/Charpentier/i);
+    expect(options.find((o) => o.key === 'usure')?.refus).toEqual({ motif: 'nonTentable', qui: 'Soldat', quoi: { skill: { id: 'metier', spec: 'charpentier' } } });
+    expect(options.find((o) => o.key === '0')?.refus).toEqual({ motif: 'nonTentable', qui: 'Soldat', quoi: { skill: { id: 'metier', spec: 'charpentier' } } });
   });
 
   it('refuse l’ouverture sans escale et revalide l’escale avant la consommation', () => {
@@ -387,6 +394,36 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     expect(get().pendingSeaActivities).toBeNull();
   });
 
+  it('l’ouverture se refuse sous des Activités déjà ouvertes, une cascade ouverte, puis en pleine bataille, où aucune surface ne tient la main', () => {
+    const { getState: get, setState: set } = fixture('port');
+    const ouvrir = () => {
+      const { pendingSeaActivities } = get();
+      set({ refus: null });
+      get().ouvrirEntretienDuNavire();
+      expect(get().pendingSeaActivities).toBe(pendingSeaActivities);
+      return [get().refus?.raison, surfaceTientLaMain(get())];
+    };
+    expect(ouvrir(), 'Activités ouvertes').toEqual([{ motif: 'mainTenue' }, true]);
+    entretien(get);
+    set({ pendingSeaActivities: null });
+    expect(ouvrir(), 'cascade ouverte').toEqual([{ motif: 'mainTenue' }, true]);
+    const { party, scene } = get();
+    poser({ setState: set }, party, party[0].id);
+    set({ party, scene });
+    expect(ouvrir(), 'bataille').toEqual([{ motif: 'batailleEnCours' }, false]);
+    set({ battle: null, mode: 'exploration' });
+    get().ouvrirEntretienDuNavire();
+    expect(get().pendingSeaActivities, 'le même port hors bataille').not.toBeNull();
+  });
+
+  it('le navire à quai en un lieu sans port : l’ouverture dit l’absence de port', () => {
+    const { getState: get, setState: set } = fixture('port');
+    set({ pendingSeaActivities: null, vessel: { ...get().vessel!, escale: lieuDeTest('B') }, ...avecLaPosition(get(), { lieu: lieuDeTest('B') }) });
+    get().ouvrirEntretienDuNavire();
+    expect(get().refus?.raison).toEqual({ motif: 'sansPort' });
+    expect(get().pendingSeaActivities).toBeNull();
+  });
+
   it('une composition déjà engagée refuse une seconde validation et une modification tardive', () => {
     const { getState: get } = fixture('port');
     entretien(get);
@@ -397,7 +434,7 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     get().fenetreValider('activitesEnMer');
     expect.soft(get().pendingCascade).toBe(cascade);
     expect.soft(get().pendingSeaActivities).toBe(pending);
-    expect.soft(get().refus?.texte ?? '').toMatch(/L’action est engagée/);
+    expect.soft(get().refus?.raison).toEqual({ motif: 'jetFerme', fermeture: 'actionEngagee' });
 
     get().fenetreChoisir('activitesEnMer', 'activite', null, pid);
     expect(get().pendingSeaActivities?.picks[pid]).toEqual({ activityId: ACTIVITE });
@@ -432,7 +469,7 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
       'activities.json': catalogue['activities.json'].map((a) => String(a.id) === ACTIVITE ? { ...a, tests: undefined } : a),
     }));
     choisir(get, 'usure');
-    expect(get().journal.map((e) => texteDe(e))).toContainEqual(expect.stringContaining('L’entretien du navire n’est plus ouvert'));
+    expect(get().journal).toContainEqual({ sorte: 'refus', raison: { motif: 'entretienIndisponible' } });
     expect(courant(get).kind).toBe('merEntretienChoix');
     expect(courant(get).options?.find((o) => o.key === 'usure')?.refus).toBeDefined();
     expect(stock(get, PIECES)).toBe(35);
@@ -445,6 +482,6 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     tester(get, 1);
     choisir(get, 'terminer');
     expect(courant(get).actorId).toBe(get().party[1].id);
-    expect(courant(get).options?.find((o) => o.key === 'blessures')?.refus).toMatch(/pièces détachées/);
+    expect(courant(get).options?.find((o) => o.key === 'blessures')?.refus).toEqual({ motif: 'entretienSansPieces', enc: 2 });
   });
 });

@@ -7,7 +7,7 @@
  * (`trajetsDepuis`). Lecteur PUR, lu par les hôtes du noyau
  * (`hote/ecran.ts`, `hotes/texte/vue.ts`).
  */
-import type { Jeu } from './etat';
+import type { Compagnie, Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import {
   cadreDe,
@@ -35,26 +35,29 @@ import { identitesResolues, nommer } from './monde/identites';
 import { fenetreDuJeu } from './combatAuto';
 import { VERBE_DE_CHOIX } from './choixDesFenetres';
 import { t } from '../i18n';
+import { nomEnVue } from './visionDuGroupe';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { montantAuSoldeDeLObjectif } from './combatEffects';
 import { referentDeScene } from './navireOps';
-import { ambitionDuNarratif } from './monde/resolveursDuNarratif';
 import { walkFlow } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
-import type { Designe } from '../engine/journal';
+import { BUTS_DE_CAMPAGNE, type ButDeCampagne, type Designe } from '../engine/journal';
+import { compagnieParId, compagnieTenante } from './compagnies';
+import { gestesAupresDesCompagnies } from './compagnieRejointe';
+import { poursuitesEnVue, siteDuLieuEnVue, siteEnVue } from './sites';
+import { libelleDuChoix } from './libelles';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 
 /** Ce qu'une offre engage, lu sur l'effet de son Flow : l'objectif que pose `setObjective`, son récit (`desc`), la faction de son poseur
- *  désignée, son délai en jours (`afterDays`) et son montant au solde en sous (`montantAuSoldeDeLObjectif`) ; ou
- *  l'Ambition que pose `poserAmbition`, désignée comme au carnet (`carnetEnVue`). MyEdO/game#7024 */
-export type EngagementDeLOffre =
-  | { nature: 'objectif'; recit?: string; poseur?: Designe; delaiJours?: number; montantAuSolde?: number }
-  | { nature: 'ambition'; ambition: Designe };
+ *  désignée, son délai en jours (`afterDays`) et son montant au solde en sous (`montantAuSoldeDeLObjectif`).
+ *  MyEdO/game#7024 */
+export interface EngagementDeLOffre { recit?: string; poseur?: Designe; delaiJours?: number; montantAuSolde?: number }
 
 /** Ce qu'on fait à un service : son nom, son verbe, pourquoi il ne se joue pas maintenant (`null` : il se joue), et ce
- *  qu'il engage le groupe à tenir quand c'est une offre qui pose un objectif ou une Ambition. */
-export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: string | null; engage?: EngagementDeLOffre }
+ *  qu'il engage le groupe à tenir quand c'est une offre qui pose un objectif. */
+export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; engage?: EngagementDeLOffre }
 
 /** Un service du lieu et ce qu'on y fait ; l'id de son icône (`serviceIcon`), celui de son fond d'ambiance et le
  *  boniment de son hôte, quand il en a. */
@@ -63,10 +66,19 @@ export interface ServiceEnVue { id: string; nom: string; icone: string; fond: st
 /** Un point d'intérêt du plan du lieu qui mène à une scène, et le geste d'y entrer. */
 export interface PointDInteretEnVue { id: string; nom: string; geste: GesteDuService }
 
+/** Une compagnie du lieu que le groupe peut rejoindre, ou celle qui l'emploie et qu'il peut quitter
+ *  (`gestesAupresDesCompagnies`) : son nom, ce qu'elle fait d'abord (`premierBut`), `null` si elle ne suit aucun ordre, et
+ *  le geste. MyEdO/game#7024 */
+export interface CompagnieAuLieu { id: string; nom: string; but: string | null; geste: GesteDuService }
+
+/** Le site où se tient le groupe : son nom, ses fouilles ou la poursuite qui les précède, un geste par héros que l'IA ne
+ *  tient pas, et l'entrée ou la sortie (`siteDuLieuEnVue`). Lustria 84 l.9-51 ; MyEdO/game#7024 */
+export interface SiteAuLieu { nom: string; gestes: GesteDuService[] }
+
 /** L'écran du lieu : son nom, sa description (`descriptionDuLieu`), le plan de la carte vu d'ici et le geste qui ouvre
- *  la carte, ses services, ses points d'intérêt, ses trajets, et le rôle de marche de chaque membre du groupe
+ *  la carte, ses services, ses points d'intérêt, les compagnies qu'on y rejoint, son site, ses trajets, aucun quand l'IA mène la compagnie du groupe, et le rôle de marche de chaque membre du groupe
  *  (`marcheursEnVue`), sous un tour de campagne, quand l'un d'eux prend des jours (`TrajetEnVue`). */
-export interface LieuEnVue { nom: string; prose: string | null; plan: PlanMisEnPage; carte: GesteDuService; services: ServiceEnVue[]; pointsDInteret: PointDInteretEnVue[]; trajets: TrajetEnVue[]; marcheurs: MarcheurEnVue[] }
+export interface LieuEnVue { nom: string; prose: string | null; plan: PlanMisEnPage; carte: GesteDuService; services: ServiceEnVue[]; pointsDInteret: PointDInteretEnVue[]; trajets: TrajetEnVue[]; marcheurs: MarcheurEnVue[]; compagnies: CompagnieAuLieu[]; site: SiteAuLieu | null }
 
 /** La description du lieu `ici` : sa prose, ou à défaut le dirigeant du port qu'il référence (`naval-ports.json`),
  *  nommée pour la partie `s`. MyEdO/game#7031 */
@@ -104,8 +116,8 @@ export function accueilDeLArrivee(s: Jeu & Partial<CatalogueDeLaPartie>, r: Reci
   };
 }
 
-/** Ce qu'engage le Flow `flow` d'une offre prise par le groupe : le premier objectif (`setObjective`) ou la première
- *  Ambition (`poserAmbition`) qu'il pose ; `undefined` : il n'en pose aucun. Le montant se lit comme le lit l'Effet pris
+/** Ce qu'engage le Flow `flow` d'une offre prise par le groupe : le premier objectif (`setObjective`) qu'il pose ;
+ *  `undefined` : il n'en pose aucun. Le montant se lit comme le lit l'Effet pris
  *  sans preneur (`conclureLaPrise`), sur le référent de la scène : sans personne pour le lire, l'offre le tait. PUR.
  *  MyEdO/game#7024 */
 function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): EngagementDeLOffre | undefined {
@@ -116,15 +128,11 @@ function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): En
     if (e.type === 'setObjective') {
       const montantAuSolde = referentDeScene(s) && montantAuSoldeDeLObjectif(s, e, undefined);
       engage = {
-        nature: 'objectif',
         ...(e.desc ? { recit: e.desc } : {}),
         ...(e.poseur ? { poseur: { id: e.poseur.faction.id, nom: garanti(entreeDe('factions', e.poseur.faction.id, catalogueDu(s)), e.poseur.faction.id, 'faction du poseur').label } } : {}),
         ...(e.afterDays === undefined ? {} : { delaiJours: e.afterDays }),
         ...(montantAuSolde === undefined ? {} : { montantAuSolde }),
       };
-    } else if (e.type === 'poserAmbition') {
-      const ambition = s.campaignNarratif && ambitionDuNarratif(s.campaignNarratif)(e.ambitionId);
-      engage = { nature: 'ambition', ambition: { id: e.ambitionId, nom: ambition?.desc ?? e.ambitionId } };
     }
   });
   return engage;
@@ -138,6 +146,43 @@ function gestesDuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPla
     const engage = engagementDuFlow(s, offre.flow);
     return { id: offre.id, libelle: libelleDAction(offre), geste: { verbe: 'prendreLOffre', args: [svc.id, offre.id] }, refus: refusDePrendreLOffre(s, svc.id, offre.id), ...(engage ? { engage } : {}) };
   });
+}
+
+/** Le but au plus fort poids du profil de la compagnie `c` (`ProfilDeCompagnie.ordres`), à égalité le premier de
+ *  `BUTS_DE_CAMPAGNE` ; `null` : elle n'en suit aucun. */
+function premierBut(s: Jeu, c: Compagnie): Exclude<ButDeCampagne, 'replier'> | null {
+  const buts = (c.pilotage && s.profilsDeCompagnie[c.pilotage.profil]?.ordres?.buts) ?? {};
+  return BUTS_DE_CAMPAGNE.reduce<Exclude<ButDeCampagne, 'replier'> | null>((m, b) => (b !== 'replier' && (buts[b] ?? 0) > (m ? buts[m] ?? 0 : 0) ? b : m), null);
+}
+
+/** Les compagnies du lieu où le groupe joue un geste (`gestesAupresDesCompagnies`). */
+function compagniesAuLieu(s: Jeu): CompagnieAuLieu[] {
+  return gestesAupresDesCompagnies(s).map(({ compagnie, axe, refus }) => {
+    const c = garanti(compagnieParId(s, compagnie), compagnie, 'compagnie du lieu');
+    const but = premierBut(s, c);
+    return {
+      id: c.id, nom: c.label, but: but && t(`lieu.but.${but}`),
+      geste: { id: axe, libelle: libelleDuChoix('ecranDuLieu', axe), geste: { verbe: VERBE_DE_CHOIX, args: ['ecranDuLieu', axe, c.id] }, refus },
+    };
+  });
+}
+
+/** Le site du lieu (`SiteAuLieu`) ; `null` : le lieu n'en a pas, et rien ne poursuit le groupe. */
+function siteAuLieu(s: Jeu): SiteAuLieu | null {
+  const acces = siteDuLieuEnVue(s);
+  const site = siteEnVue(s);
+  const poursuites = poursuitesEnVue(s);
+  const fouilles = (poursuites.length ? poursuites : site?.fouilles ?? []).flatMap((f) => f.gestes
+    .filter((g) => !compagnieTenante(s, g.heros))
+    .map((g): GesteDuService => {
+      const heros = nomEnVue(s, g.heros) ?? g.heros;
+      return {
+        id: `${f.activite}/${g.heros}`, geste: g.geste, refus: g.refus,
+        libelle: f.jours ? t('site.fouilleDuree', { nom: f.nom, heros, jours: f.jours }) : t('site.fouille', { nom: f.nom, heros }),
+      };
+    }));
+  const gestes = [...fouilles, ...(acces ? [{ id: acces.geste.verbe, libelle: acces.nom, geste: acces.geste, refus: acces.refus }] : [])];
+  return gestes.length ? { nom: site?.rangee.nom ?? t('ecran.lieu.site'), gestes } : null;
 }
 
 /** L'écran du lieu qui tient la main (`fenetreDuJeu`) ; `null` : il ne tient pas la main. PUR. */
@@ -162,7 +207,7 @@ export function lieuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): LieuEnVue | nu
     geste: { id: 'entrer', libelle: t('usable.entrer'), geste: { verbe: VERBE_DE_CHOIX, args: ['ecranDuLieu', 'entrer', p.id] }, refus: refusDEntrerAuPoint(s, p) },
   }));
   const carte: GesteDuService = { id: 'carte', libelle: t('lieu.carte'), geste: { verbe: 'ouvrirLaCarte', args: [] }, refus: null };
-  const trajets = trajetsDepuis(s, s.worldMap, ici);
+  const trajets = compagnieTenante(s, s.compagnieDuGroupe) ? [] : trajetsDepuis(s, s.worldMap, ici);
   const prose = descriptionDuLieu(s, ici, catalogueDu(s));
-  return { nom: ici.label, prose, plan: planDepuis(s, s.worldMap, ici, ECRAN_DU_PLAN_DU_LIEU, cadreDe(s.worldMap, { lieu: ici.id })), carte, services, pointsDInteret, trajets, marcheurs: s.tourDeCampagne && trajets.some((tr) => tr.modes.some((m) => m.jours !== null)) ? marcheursEnVue(s) : [] };
+  return { nom: ici.label, prose, plan: planDepuis(s, s.worldMap, ici, ECRAN_DU_PLAN_DU_LIEU, cadreDe(s.worldMap, { lieu: ici.id })), carte, services, pointsDInteret, compagnies: compagniesAuLieu(s), site: siteAuLieu(s), trajets, marcheurs: s.tourDeCampagne && trajets.some((tr) => tr.modes.some((m) => m.jours !== null)) ? marcheursEnVue(s) : [] };
 }

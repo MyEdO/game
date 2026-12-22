@@ -109,7 +109,7 @@ export function retirerLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiSauveg
 export const nomDEmplacement = (slot: AnySlot): string => (slot === AUTO_SLOT ? t('saveload.slot.auto.nom') : t('saveload.slot.label', { n: slot }));
 
 /** Le message d'une sauvegarde refusée, par raison. */
-export const MESSAGE_DU_REFUS = { combat: 'store.saveInBattle', invite: 'store.saveInvite' } as const satisfies Record<RefusDeSauvegarde, MsgKey>;
+export const MESSAGE_DU_REFUS = { combat: 'store.saveInBattle', aneanti: 'store.saveAneanti', invite: 'store.saveInvite' } as const satisfies Record<RefusDeSauvegarde, MsgKey>;
 
 /** Le message d'une sauvegarde retirée à la lecture, par cause : l'autre format et le contenu illisible ne se disent
  *  pas d'un même mot. */
@@ -131,7 +131,7 @@ export interface ZonesDesSauvegardes {
    * et son heure (`heure`) de jeu, le moment réel où elle fut écrite (`le`) ; « Charger » s'il porte une sauvegarde, dont le `jeu` `{ charger }` porte
    * l'emplacement que la méthode `charger` reçoit, au focus sur la sauvegarde la plus récente ; « Sauvegarder » sur un emplacement manuel quand une partie est
    * ouverte, dont le `jeu` `{ sauvegarder }` porte l'emplacement que la méthode `sauvegarder` reçoit, refusé avec la
-   * raison du noyau (`refusDeSauvegarde` : en combat, siège invité).
+   * raison du noyau (`refusDeSauvegarde` : en combat, groupe anéanti, siège invité).
    */
   'sauvegardes.emplacements': Entite[];
   /** une ligne par sauvegarde retirée du stockage à cette lecture (autre format, contenu du jeu d'un autre format, illisible, scène invalide), dite une fois. */
@@ -142,6 +142,10 @@ export interface ZonesDesSauvegardes {
 
 /** Le bouton `id` de libellé `libelle`, qui joue `jeu`. */
 const bouton = (id: string, libelle: string, jeu: Bouton['jeu'], refus: string | null = null): Bouton => ({ type: 'bouton', id, libelle, jeu, presse: false, focus: false, detail: null, touche: null, refus });
+
+/** Une ligne d'alerte par sauvegarde du jeu `jeu` retirée de `stockage` depuis la dernière prise. */
+export const avisDesRetraits = (stockage: Stockage | null, jeu: JeuQuiSauvegarde): Ligne[] =>
+  prendreLesRetraitsDeSauvegardes(stockage, jeu).map((r) => ligne(`retrait/${r.slot}`, t(MESSAGE_DU_RETRAIT[r.cause], { emplacement: nomDEmplacement(r.slot) }), 'alerte'));
 
 /** Les zones des sauvegardes du jeu `jeu` dans `stockage` ; `etat` : la partie ouverte, `null` sans partie. */
 export function zonesDesSauvegardes(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, etat: Partie | null): ZonesDesSauvegardes {
@@ -165,7 +169,7 @@ export function zonesDesSauvegardes(stockage: Stockage | null, jeu: JeuQuiRelitS
   });
   return {
     'sauvegardes.emplacements': emplacements,
-    'sauvegardes.avis': prendreLesRetraitsDeSauvegardes(stockage, jeu).map((r) => ligne(`retrait/${r.slot}`, t(MESSAGE_DU_RETRAIT[r.cause], { emplacement: nomDEmplacement(r.slot) }), 'alerte')),
+    'sauvegardes.avis': avisDesRetraits(stockage, jeu),
     'sauvegardes.gestes': [bouton('fermer', t('saveload.btn.close'), { sauvegardes: false })],
   };
 }

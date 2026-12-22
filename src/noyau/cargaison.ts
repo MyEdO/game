@@ -6,6 +6,7 @@
  * dit aussi ce qu'un hôte en lit : les porteurs qui chargent un achat, le devis d'une offre, ce qui ferme la vente et le
  * bradage d'un lot (`marcheEnVue`).
  */
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison } from './designations';
@@ -25,7 +26,6 @@ import {
   devisDAchatDeCargaison,
   devisDeVenteALaHalle,
   jeterALaHalle,
-  raisonDuRefusDAchatDeCargaison,
   refusDeBradageALaHalle,
   refusDeVenteALaHalle,
   vendreALaHalle,
@@ -41,7 +41,6 @@ import type { Money } from '../engine/money';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { t } from '../i18n';
 
 /** Ce qui fait varier le prix de base d'un achat : le prix régional des aliments, le lot partagé (MSRC 13 l.131), la remise de
  *  l'offre, le Marchandage déjà consigné. */
@@ -50,7 +49,7 @@ export type VariationDeLAchat = { genre: 'region' | 'partage' | 'remise' | 'cons
 /** Le devis d'achat d'une offre, avant Marchandage : l'Enc retenu et sa borne, l'estimation en CO et ce qui la fait varier du
  *  prix de base, dans leur ordre, l'entrée en surcharge (MDG 12 l.70-75), le refus, les DR que le vendeur ajoute à son
  *  Marchandage (MDG 15 l.335-341). */
-export interface DevisDeCargaison { enc: number; max: number; estimationGold: number; variations: VariationDeLAchat[]; surcharge: boolean; refus: string | null; drDuVendeur?: number }
+export interface DevisDeCargaison { enc: number; max: number; estimationGold: number; variations: VariationDeLAchat[]; surcharge: boolean; refus: RaisonDuRefus | null; drDuVendeur?: number }
 
 /** L'achat en composition au marché ouvert : l'offre, le porteur qui la charge, l'Enc acheté. */
 export interface BrouillonDAchat { offre: IdDOffreDeCargaison; porteur: IdDePorteurDeCargaison; enc: number }
@@ -74,9 +73,9 @@ export interface FormuleDeMarche {
   devis: (s: Jeu, porteurId: IdDePorteurDeCargaison, cargoId: IdDOffreDeCargaison, enc: number | undefined, cat: Catalogue) => DevisDeCargaison;
   /** Pourquoi le porteur `porteurId` ne charge pas d'achat ici, et pourquoi ses lots ne s'y vendent ni ne s'y bradent
    *  (`null` : il charge et vend). */
-  refusDuPorteur: (s: Jeu, porteurId: string) => string | null;
-  refusDeVente: (s: Jeu, cargoId: string, cat: Catalogue) => string | null;
-  refusDeBradage: (s: Jeu, cargoId: string, cat: Catalogue) => string | null;
+  refusDuPorteur: (s: Jeu, porteurId: string) => RaisonDuRefus | null;
+  refusDeVente: (s: Jeu, cargoId: string, cat: Catalogue) => RaisonDuRefus | null;
+  refusDeBradage: (s: Jeu, cargoId: string, cat: Catalogue) => RaisonDuRefus | null;
   /** L'achat en composition ; `undefined` : aucun. */
   brouillon: (s: Pick<Jeu, 'port' | 'landMarket'>) => BrouillonDAchat | undefined;
   /** Pose (ou retire, `undefined`) l'achat en composition. */
@@ -100,7 +99,7 @@ const PORT: FormuleDeMarche = {
     const { offre, ...d } = devisDAchatEnPort(s, porteurId, cargoId, enc);
     return { ...d, drDuVendeur: offre ? buySellerDR(d.enc < offre.enc, offre.surplus, cat) : 0, variations: variationsDe([['region', pourcentRegional(s, s.port?.placeId, cargoId, cat)], ['remise', -(offre?.remisePct ?? 0)], ['consigne', offre?.marchandage?.pct]]) };
   },
-  refusDuPorteur: (s, porteurId) => (porteurId === s.vessel?.uid ? null : t('port.horsDuNavire')),
+  refusDuPorteur: (s, porteurId) => (porteurId === s.vessel?.uid ? null : { motif: 'horsDuNavire' }),
   devisDeVente: devisDeVenteAuPort,
   refusDeVente: refusDeVenteAuPort,
   refusDeBradage: refusDeBradageEnPort,
@@ -115,7 +114,7 @@ const HALLE: FormuleDeMarche = {
     const d = devisDAchatDeCargaison(s, porteurId, cargoId, enc, cat);
     return { enc: d.enc, max: d.offre?.enc ?? 0, estimationGold: d.estimationGold, surcharge: false,
       variations: variationsDe([['region', pourcentRegional(s, s.landMarket?.placeId, cargoId, cat)], ['partage', d.partiel ? partialSurchargePct(cat) : 0], ['consigne', d.offre?.marchandage?.pct]]),
-      refus: d.refus && raisonDuRefusDAchatDeCargaison(d.refus) };
+      refus: d.refus };
   },
   refusDuPorteur: () => null,
   devisDeVente: devisDeVenteALaHalle,

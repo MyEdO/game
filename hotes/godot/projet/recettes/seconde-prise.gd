@@ -6,7 +6,7 @@ extends SceneTree
 ## ses doigts prennent la pose de ceux de la main qui tient, et l'épaule et le coude gardent leurs longueurs ; une cible
 ## hors de portée tend le bras vers elle. La prise `secondaire` occupée, ou un objet sans seconde prise, ne ploie rien. La pose
 ## se relève au signal `skeleton_updated`, après les modificateurs et avant que le squelette ne restaure la pose du clip
-## (`Skeleton3D::_notification`, Godot 4.7). Tant que la main libre tient la seconde prise, un rôle joue le clip de
+## (`Skeleton3D::_notification`, Godot 4.8). Tant que la main libre tient la seconde prise, un rôle joue le clip de
 ## `clipsDeuxMains` de la base sous le maniement de l'objet tenu, `clips` sinon ou pour un maniement sans table
 ## (`MontageDeComposition.clip`), et chaque clip retrouve son rôle. Au lancement d'un clip (#3806,
 ## `MontageDeComposition.poser_le_clip`), la main libre ne tient la seconde prise que sous un clip à deux mains ; l'objet

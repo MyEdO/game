@@ -9,7 +9,6 @@
  * `pilote-des-compagnies.hors-store.test.ts` (un plan, une recrue).
  */
 import { describe, expect, it } from 'vitest';
-import { refusDit } from './codex/refus';
 import { ENTREES_DU_BANC, ouvrirLeBanc } from './banc.testkit';
 import { creerPartie, type Intention, type Partie } from './index';
 import { initialNet, type Jeu, type NetState } from './etat';
@@ -26,7 +25,6 @@ import { buildScene } from './mapSpec';
 import { engage } from './creation/engagement.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { t } from '../i18n';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
@@ -76,7 +74,7 @@ function bandeRecrutee(carte = false) {
   return { banc, g, bande, membre };
 }
 
-const REFUS = t('refus.tenueParLIA', { compagnie: 'Bande' });
+const REFUS = { motif: 'tenueParLIA', compagnie: 'Bande' };
 const intention = (type: string, args: unknown[]): Intention => ({ type, args }) as unknown as Intention;
 /** L'état sans journal ni bannière de refus : ce qu'un geste refusé ne doit pas changer. */
 const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined, faitsDuTour: undefined, refus: undefined });
@@ -106,16 +104,16 @@ describe('#5214 — la tenue des compagnies de l’IA', () => {
     const partie = creerPartie({ ...g(), net: { ...initialNet(), ...(net as Partial<NetState>) } }, { ...ENTREES_DU_BANC, catalogue: CATALOGUE });
     try {
       for (const [type, args] of gestes(partie.etat(), membre.id, bande)) {
-        expect(refusDit(refusDuSiege(partie.etat(), { type, args })), `${type} : l’offre`).toBe(REFUS);
+        expect(refusDuSiege(partie.etat(), { type, args }), `${type} : l’offre`).toEqual(REFUS);
         const avant = horsJournal(partie);
         partie.envoyer(intention(type, args));
-        expect(partie.etat().refus?.texte, type).toBe(REFUS);
+        expect(partie.etat().refus?.raison, type).toEqual(REFUS);
         expect(horsJournal(partie), `${type} s’est joué`).toBe(avant);
       }
       const avant = horsJournal(partie);
-      expect(partie.renvoyerLesHeros([membre.id], 'groupe').refus).toBe(REFUS);
-      expect(partie.transfererLeReservisteSurPlace(membre.id, partie.etat().compagnieDuGroupe).refus).toBe(REFUS);
-      expect(partie.installerLeReserviste(membre.id, { lieu: lieuDeTest('l1') }).refus).toBe(REFUS);
+      expect(partie.renvoyerLesHeros([membre.id], 'groupe').refus).toEqual(REFUS);
+      expect(partie.transfererLeReservisteSurPlace(membre.id, partie.etat().compagnieDuGroupe).refus).toEqual(REFUS);
+      expect(partie.installerLeReserviste(membre.id, { lieu: lieuDeTest('l1') }).refus).toEqual(REFUS);
       expect(horsJournal(partie), 'une méthode de la partie s’est jouée').toBe(avant);
       expect(refusDeLIntention(partie.etat(), { type: 'acheterLaCompetence', args: ['g1', 'athletisme'] }), 'un héros du groupe').toBeNull();
 
@@ -130,9 +128,9 @@ describe('#5214 — la tenue des compagnies de l’IA', () => {
   it('solo, à l’écran du lieu : jouer la compagnie pilotée est refusé à l’offre comme au geste, le groupe gardé', () => {
     const { g, bande } = bandeRecrutee(true);
     const groupe = g().compagnieDuGroupe;
-    expect(refusDuChoix(g(), 'ecranDuLieu', 'jouer', bande), 'l’offre').toBe(REFUS);
+    expect(refusDuChoix(g(), 'ecranDuLieu', 'jouer', bande), 'l’offre').toEqual(REFUS);
     g().fenetreChoisir('ecranDuLieu', 'jouer', bande);
-    expect([g().refus?.texte, g().compagnieDuGroupe, g().party.map((h) => h.id)]).toEqual([REFUS, groupe, ['g1']]);
+    expect([g().refus?.raison, g().compagnieDuGroupe, g().party.map((h) => h.id)]).toEqual([REFUS, groupe, ['g1']]);
   });
 
   it('invité : aucun siège ne se voit accorder un geste sur la compagnie pilotée', () => {

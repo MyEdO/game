@@ -13,11 +13,9 @@ import {
   fenetreDeDetermination,
   fermeturesDeLaFenetre,
   fenetreDuJeu,
-  libelleDeLaFermeture,
   type EntreesDeLaPartie,
   type Jeu,
 } from './index';
-import { t } from '../i18n';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { rollOups } from '../engine/oups';
 import { makeRNG } from '../engine/dice';
@@ -147,7 +145,7 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
     const avant = verbes(enEtape('test', { pendingTest: test(false) }));
     expect(avant.ouverts).toEqual(['jetAnnuler@test', 'jetForcerLaReussite@test', 'jetLancer@test']);
     expect(avant.fermes).toMatchObject({ 'jetValider@test': 'jetNonLance', 'jetImposerLeResultat@test': 'jetNonLance' });
-    expect(immunite(enEtape('test', { pendingTest: test(false) })), 'sans malus psychologique, la Détermination offerte se ferme').toEqual([{ valeur: H.id, libelle: H.label, refus: t('cs.determinationSansMalusPsy') }]);
+    expect(immunite(enEtape('test', { pendingTest: test(false) })), 'sans malus psychologique, la Détermination offerte se ferme').toEqual([{ valeur: H.id, libelle: H.label, refus: { motif: 'determinationSansMalusPsy' } }]);
     const apres = verbes(enEtape('test', { pendingTest: test(true) }));
     expect(apres.ouverts).toEqual(['jetAjouterUnDR@test', 'jetImposerLeResultat@test', 'jetPactiser@test', 'jetValider@test']);
     expect(apres.fermes).toMatchObject({ 'jetLancer@test': 'jetLance', 'jetAnnuler@test': 'jetLance', 'jetRelancer@test': 'jetReussi', 'jetForcerLaReussite@test': 'jetReussi' });
@@ -205,8 +203,8 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
   it('Détermination : un malus psychologique l’ouvre avant le jet, tant que la réserve n’est pas vide (LDB 17 l.59)', () => {
     const psy = (resolve: number): Partial<Jeu> => ({ ...enEtape('test', { pendingTest: { ...test(false), psychMod: -20 } }), ...reserves({ resolve }) });
     expect(immunite(psy(2))).toEqual([{ valeur: H.id, libelle: H.label, refus: null }]);
-    expect(immunite(psy(0))).toEqual([{ valeur: H.id, libelle: H.label, refus: t('refus.sansDetermination') }]);
-    expect(immunite({ ...psy(2), pendingTest: { ...test(true), psychMod: -20 } }), 'après le jet, le malus a pesé').toEqual([{ valeur: H.id, libelle: H.label, refus: libelleDeLaFermeture('jetLance') }]);
+    expect(immunite(psy(0))).toEqual([{ valeur: H.id, libelle: H.label, refus: { motif: 'sansDetermination' } }]);
+    expect(immunite({ ...psy(2), pendingTest: { ...test(true), psychMod: -20 } }), 'après le jet, le malus a pesé').toEqual([{ valeur: H.id, libelle: H.label, refus: { motif: 'jetFerme', fermeture: 'jetLance' } }]);
   });
 
   it('incantation Critique d’un Sort : la clôture attend le choix de l’effet (LDB 46 l.28-32)', () => {

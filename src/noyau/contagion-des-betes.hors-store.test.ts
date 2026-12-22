@@ -33,6 +33,7 @@ const vide = catalogueDeTest({});
 const CONTAGION = idDeFixtureSousCatalogue('symptome', 'contagion-de-test', undefined, vide);
 const MALADIE = idDeFixtureSousCatalogue('maladie', 'maladie-de-test', undefined, vide);
 const IMMUNISANTE = idDeFixtureSousCatalogue('maladie', 'maladie-immunisante-de-test', undefined, vide);
+const TIREE = idDeFixtureSousCatalogue('maladie', 'maladie-a-epreuve-tiree-de-test', undefined, vide);
 const CONTAGIEUSE = idDeFixtureSousCatalogue('maladie', 'maladie-contagieuse-de-test', undefined, vide);
 /** L'id que la fin de rencontre nomme pour l'Infection post-critique (LDB 20 l.90), redéclaré ici en fixture. */
 const INFECTION_MINEURE = 'infection-mineure';
@@ -57,6 +58,10 @@ const livre = (regles: LivreDeTest['regles'] = {}): LivreDeTest => {
       maladieDeTest(MALADIE),
       maladieDeTest(INFECTION_MINEURE, { contractDifficulty: 'tresFacile' }),
       maladieDeTest(IMMUNISANTE, { apresGuerison: 'immunite' }),
+      maladieDeTest(TIREE, { contractDifficulty: undefined, epreuveTiree: { die: { n: 1, sides: 10 }, entries: [
+        { min: 1, max: 5, test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' } },
+        { min: 6, max: 10, test: { skill: { id: 'calme' }, difficulty: 'complexe' } },
+      ] } }),
       maladieDeTest(CONTAGIEUSE, { contractDifficulty: 'accessible', symptoms: [{ symptomId: CONTAGION }] }),
     ],
   };
@@ -133,7 +138,15 @@ describe('la bête guérie garde son immunité (LDB 20 l.127-129 ; #6306)', () =
     lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
     expect(maladies(b, 'chien')).toEqual([]);
     const [chien] = betesHorsRencontre(b.getState());
-    expect(contagionsDues(chien, [{ disease: IMMUNISANTE }], 0, CATALOGUE)).toEqual([]);
+    expect(contagionsDues(chien, [{ disease: IMMUNISANTE }], 0, deFixe(1), CATALOGUE)).toEqual([]);
+  });
+
+  it('épreuve tirée : chaque exposé tire la sienne, les crans de l’exposition s’y ajoutent (Lustria 79 l.111-126)', () => {
+    const du = (de: number, difficultyShift?: number) => contagionsDues(heros('h1'), [{ disease: TIREE, ...(difficultyShift ? { difficultyShift } : {}) }], 0, deFixe(de), CATALOGUE)
+      .map((d) => [d.sujet, d.difficulty]);
+    expect(du(1)).toEqual([[{ skill: { id: 'resistance' }, disease: TIREE }, 'intermediaire']]);
+    expect(du(9)).toEqual([[{ skill: { id: 'calme' }, disease: TIREE }, 'complexe']]);
+    expect(du(9, -1)).toEqual([[{ skill: { id: 'calme' }, disease: TIREE }, 'difficile']]);
   });
 });
 

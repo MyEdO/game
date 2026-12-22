@@ -10,8 +10,6 @@ import { gestesDeLObjet } from './gestesDeLObjet';
 import { appraiseRefus, refusDeDetection } from './merchantFlow';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { t } from '../i18n';
-import { humanizeRefus } from './codex/refus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { itemLabel } from '../engine/items';
 import { etatInitialDuJeu, type Jeu } from './etat';
@@ -44,7 +42,7 @@ describe('les gestes d’un objet', () => {
       { refus: refusDeDetection(s.party, rosa.items!.find((i) => i.label === 'Pilon et Mortier')!), geste: { verbe: 'evaluerLObjet', args: [uid('Pilon et Mortier'), 'detection'] } },
     ]);
     expect(dague.poser, 'tout objet se pose, refusé sans sol où le poser')
-      .toEqual({ refus: humanizeRefus({ motif: 'poserSansScene', objet: dataLabel(itemLabel(rosa.items!.find((i) => i.uid === uid('Dague'))!)) }), geste: { verbe: 'poserLObjet', args: [uid('Dague')] } });
+      .toEqual({ refus: { motif: 'poserSansScene', objet: dataLabel(itemLabel(rosa.items!.find((i) => i.uid === uid('Dague'))!)) }, geste: { verbe: 'poserLObjet', args: [uid('Dague')] } });
     expect(gestesDeLObjet(s, rosa.id, 'personne'), 'sans l’objet, aucun geste').toBeNull();
   });
 
@@ -54,8 +52,8 @@ describe('les gestes d’un objet', () => {
     rosa.items!.find((i) => i.label === 'Pilon et Mortier')!.detectTriedBy = [rosa.id];
     const pilon = gestesDeLObjet(s, rosa.id, uid('Pilon et Mortier'))!;
     expect([pilon.evaluer, pilon.detecter?.refus]).toEqual([
-      { refus: t('mf.evaluationARetenter', { label: 'Pilon et Mortier', jours: 1 }), geste: { verbe: 'evaluerLObjet', args: [uid('Pilon et Mortier')] } },
-      t('mf.detectionDejaTentee', { label: 'Pilon et Mortier' }),
+      { refus: { motif: 'evaluationARetenter', objet: 'Pilon et Mortier', jours: 1 }, geste: { verbe: 'evaluerLObjet', args: [uid('Pilon et Mortier')] } },
+      { motif: 'detectionDejaTentee', objet: 'Pilon et Mortier' },
     ]);
     const veille = partie({ appraiseTriedDay: 2 });
     expect(gestesDeLObjet(veille.s, veille.rosa.id, veille.uid('Pilon et Mortier'))!.evaluer, 'tentée la veille, elle s’offre').toEqual({ refus: appraiseRefus(veille.s.party), geste: { verbe: 'evaluerLObjet', args: [veille.uid('Pilon et Mortier')] } });
@@ -66,6 +64,6 @@ describe('les gestes d’un objet', () => {
     const enCombat = { ...s, battle: { combatants: s.party } as NonNullable<Jeu['battle']> };
     const g = gestesDeLObjet(enCombat, rosa.id, uid('Potion de guérison'))!;
     expect([g.ranger?.refus, g.donner?.refus], 'les gestes à choix portent la raison').toEqual(Array(2).fill({ motif: 'inventoryLocked' }));
-    expect([g.utiliser?.refus, g.poser.refus]).toEqual(Array(2).fill(humanizeRefus({ motif: 'inventoryLocked' })));
+    expect([g.utiliser?.refus, g.poser.refus]).toEqual(Array(2).fill({ motif: 'inventoryLocked' }));
   });
 });

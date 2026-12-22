@@ -7,7 +7,7 @@ extends SceneTree
 ## poses de suite ne cumulent rien, et sans gabarit les liaisons sont celles de l'auteur. Sur un clip planté, chaque
 ## pied finit à sa visée translatée du déplacement de son pied, jambes pliées ou non. La pose se relève au signal
 ## `skeleton_updated`, après les modificateurs et avant que le squelette ne restaure la pose non modifiée
-## (`Skeleton3D::_notification`, Godot 4.7).
+## (`Skeleton3D::_notification`, Godot 4.8).
 
 const RECETTE_AUTONOME := true
 const EPSILON := 0.0001

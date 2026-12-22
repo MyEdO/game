@@ -38,7 +38,7 @@
 #actif-portrait{z-index:3}
 #actif-nom{text-align:center;z-index:3}
 /* un nom long prend le corps où il tient entre les emplacements et les actions */
-#actif-nom .nom-propre{white-space:nowrap;font-size:min(18px,calc(140px / var(--lettres) / .43))}
+#actif-nom .nom-propre{white-space:nowrap;font-size:min(18px,calc(132px / var(--lettres) / .43))}
 #actif-nom .a{font-size:12px;color:var(--creme-2);margin-top:0;white-space:nowrap;overflow-x:clip;text-overflow:ellipsis}
 #etat{position:absolute;left:24px;top:14px;width:452px;display:grid;grid-template-columns:1fr 1fr;column-gap:26px;row-gap:13px}
 #etat .jeton{display:flex;align-items:center;gap:10px;margin-top:0}

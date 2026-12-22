@@ -1,5 +1,5 @@
 // Banc de la bataille de malepierre (MyEdO/game#5203) : deux bandes de quinze levées par la façade (`leverLaBande`,
-// `leverLaBandeAdverse`) s'affrontent dans les ruines (`ruines`) en cadence auto, graines 1, 2, 3 ; dit l'issue, la durée de la bataille, ses
+// `leverLaBandeAdverse`) s'affrontent dans les ruines en cadence auto, graines 1, 2, 3 ; dit l'issue, la durée de la bataille, ses
 // reprises de l'horloge et le plus grand nombre de reprises par `jouer`, sous `PLAFOND_DE_REPRISES`.
 // Usage : npx tsx projets/malepierre/banc-bataille.ts
 import { ok } from 'node:assert/strict';

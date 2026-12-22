@@ -135,7 +135,7 @@ export function quorumAtteint(s: Pick<Jeu, 'party' | 'net'>, readyBySeat: Record
  */
 interface RetourDuSiege {
   get: Get;
-  refuser: (texte: string) => void;
+  refuser: (raison: RaisonDuRefus) => void;
   /** Le PILOTE IA (#5042) : l'IA joue le geste d'un combattant qu'elle conduit (`aiDriven`), par le verbe du joueur.
    *  Posé par le tour de l'IA au siège qui le tient (`siegeDe`), jamais par le transport (`appliquerLIntentionDUnSiege`). */
   pilote?: 'ia';
@@ -164,12 +164,12 @@ export function piloteIAAgit(): boolean {
 }
 
 /** Confie le refus de ce jeu au contexte du siège distant qui y agit. */
-export function refuserAuSiegeAgissant(etat: Jeu, texte: string): boolean {
+export function refuserAuSiegeAgissant(etat: Jeu, raison: RaisonDuRefus): boolean {
   if (!actionDuSiege) return false;
   const { retour } = actionDuSiege;
   if (actionDuSiege.siege === etat.net.mySeat && !piloteIAAgit()) return false;
   if (retour && retour.get() !== etat) return false;
-  retour?.refuser(texte);
+  retour?.refuser(raison);
   return true;
 }
 
@@ -730,6 +730,12 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // nouveauté vue par le siège qui l'émet, lu au transport (`decidingSeat`).
     ['epinglerLIndice', TOUJOURS],
     ['marquerLesIndices', TOUJOURS],
+    // L'Ambition d'un héros (2ᵉ argument) se choisit au siège qui le tient, celle du groupe au siège du monde.
+    // MyEdO/game#7315
+    ['fixerLAmbition', {
+      rule: (s, seat, args) => (args[1] === undefined ? ROUTE_DU_MONDE.rule(s, seat, args) : seatOwns(s, seat, idArg(args[1]))),
+      sujets: (_s, args) => [idArg(args[1])],
+    }],
     // Composition du groupe : tranchée par le geste, une fois — l'ajout par `refusDAjoutAuGroupe`, le retrait et le
     // remplacement par `refusDeComposerLeHeros`, l'engagement et la mise en réserve par `refusDEngager` et
     // `refusDeMettreEnReserve` (`partyFlow.ts`).
@@ -796,7 +802,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
       'suivreLePlanDuHeros',
     ] as const).map((a) => [a, PAR_ARG0] as const),
     ...([
-      'equiperLObjet', 'rangerLObjet', 'poserLApparence', 'designerLeComposant', 'entrainerLaProthese', 'transmettreLObjet',
+      'equiperLObjet', 'rangerLObjet', 'verserLaDose', 'poserLApparence', 'designerLeComposant', 'entrainerLaProthese', 'transmettreLObjet',
     ] as const).map((a) => [a, PAR_PORTEUR_DE_L_OBJET] as const),
     // L'évaluation d'un objet porté : son porteur ; d'une ligne de butin en fenêtre de partage (à tous), tout siège, le
     // corps refusant une ligne absente (`cibleAEvaluer`).
