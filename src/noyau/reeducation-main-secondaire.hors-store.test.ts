@@ -7,7 +7,6 @@ import { penaliteDeMainSecondaire } from '../engine/combat';
 import type { Trauma } from '../engine/types';
 import { ouvrirLeBanc } from './banc.testkit';
 import { entrainementDeLaMain } from './depenseDePx';
-import { humanizeRefus } from './codex/refus';
 import { nomDe } from '../engine/nom';
 import { buildAdvancementView } from './monde/advancement';
 import { simulerAchatsDeProgression, type GesteDAchatDeProgression } from './partyFlow';
@@ -80,7 +79,7 @@ describe('Rééducation après perte de la main principale', () => {
     expect(entrainementDeLaMain(h, cat)?.refus).toEqual({ motif: 'pxInsuffisantsDuHeros', qui: nomDe(h), cout: 100 });
     banc.getState().entrainerLaMainSecondaire('h');
     expect(banc.getState().party[0]?.xp).toBe(99);
-    expect(banc.getState().refus?.texte, 'le geste dit le refus de l’offre').toBe(humanizeRefus({ motif: 'pxInsuffisantsDuHeros', qui: nomDe(h), cout: 100 }));
+    expect(banc.getState().refus?.raison, 'le geste dit le refus de l’offre').toEqual({ motif: 'pxInsuffisantsDuHeros', qui: nomDe(h), cout: 100 });
     expect(entrainementDeLaMain({ ...h, xp: 100 }, cat)?.refus).toBeNull();
     expect(entrainementDeLaMain({ ...h, xp: 100, talents: [{ talentId: ambidextre, times: 1 }] }, cat)).toBeNull();
   });

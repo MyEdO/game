@@ -1032,8 +1032,8 @@ import {
   type EntreeDuJournal,
   entreeDeJalon,
   type RaisonDuRefus,
+  type RefusDuCanal,
 } from '../engine/journal';
-import { humanizeRefus, refusDit } from './codex/refus';
 import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
 
@@ -2618,7 +2618,7 @@ export type AttackPlan =
   | { kind: 'attaque' }
   | { kind: 'charge'; dest: Pt; path: Pt[]; adv: 0 | 1 }
   | { kind: 'deplacementEtAttaque'; dest: Pt; path: Pt[]; cost: number }
-  | { kind: 'bloque'; reason: string };
+  | { kind: 'bloque'; reason: RefusDuCanal };
 
 /** Ce qu'un clic sur CET ennemi ferait : attaque directe (Allonge / tir), Charge implicite
  *  (non Engagé + Mouvement intact + mêlée, portée de Course — LDB 15 l.35-37), ou
@@ -6499,8 +6499,8 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
 
 /** Refus d'un cast (sort introuvable, contrecoup bloquant, hors portée/LdV…) : dit par `refuserGeste` quand le siège
  *  local ou agissant contrôle le lanceur ; le geste refusé d'un lanceur qu'il ne contrôle pas n'est pas dit. */
-export function castRefused(get: Get, set: SetFn, actor: Combatant, msg: string): void {
-  if (controlsCombatant(get(), actor)) refuserGeste(get, set, msg);
+export function castRefused(get: Get, set: SetFn, actor: Combatant, refus: RefusDuCanal): void {
+  if (controlsCombatant(get(), actor)) refuserGeste(get, set, refus);
 }
 
 /** Jet d'attaque (verbe `lancer` du flux `attaque`, `FLOWS.attaque.onRoll`). */
@@ -6617,7 +6617,7 @@ export function castSpell(
     castRefused(get, set, caster, tr('cf.sortIntrouvable', { spell: spellId }));
     return;
   }
-  const refus = refusDit(refusDuLancer(get(), caster, target, spell, fromGrimoire), get().catalogue);
+  const refus = refusDuLancer(get(), caster, target, spell, fromGrimoire);
   if (refus) {
     castRefused(get, set, caster, refus);
     return;
@@ -6705,7 +6705,7 @@ function contreLanceurDOffice(membres: readonly Combatant[], cat: Catalogue): Co
 /** Le jet du Contre-sort uni que composent les `participants` parmi `membres` (`composerLeJet`), ou son refus : aidants du
  *  même Domaine non hostiles (`soutenuPartners`), sans l'adjacence de LDB 12 l.196, arbitrage [entériné 2026-08-04] #1042.
  *  LDB 12 l.187-198 ; LDB 46 l.162 */
-function contreSortUni(membres: readonly Combatant[], participants: readonly string[], cat: Catalogue): JetDuGroupe | { refus: string } {
+function contreSortUni(membres: readonly Combatant[], participants: readonly string[], cat: Catalogue): JetDuGroupe | { refus: RefusDuCanal } {
   const porte = candidatsDuTest({
     membres,
     eligible: (aidant, jeteur) => soutenuPartners(jeteur, [aidant], cat).length > 0,
@@ -6725,7 +6725,7 @@ export function counterspellActors(s: Jeu, candidats: readonly { id: string }[])
  *  partage son Domaine sans lui être hostile (`soutenuPartners`, LDB 46 l.162), ou les candidats déjà unis et lui ne
  *  composent pas le jet (`composerLeJet`, LDB 12 l.189, l.195-198). Lu par l'étape de déclaration du Contre-sort
  *  (`pousserLaSuiteDuContreSort`), dont l'option `soutenu` porte ce refus. */
-export function refusDeSUnir(s: Jeu & Partial<CatalogueDeLaPartie>, candidats: readonly DeclarationDeContreSort[], id: string): string | null {
+export function refusDeSUnir(s: Jeu & Partial<CatalogueDeLaPartie>, candidats: readonly DeclarationDeContreSort[], id: string): RefusDuCanal | null {
   const cat = catalogueDu(s);
   const actors = counterspellActors(s, candidats);
   const me = actors.find((c) => c.id === id);
@@ -6864,7 +6864,7 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
   const spell = resolveSpell(label, get().catalogue);
   if (!spell || ancreDeLaZdE(spell) === 'target') return false;
   if (!formeDeLaZdE(spell, caster, SANS_PALIER, sceneMetresPerTile(get().scene), get().catalogue)) return false;
-  const refus = refusDit(refusDIncanter(caster, spell, get().catalogue), get().catalogue);
+  const refus = refusDIncanter(caster, spell, get().catalogue);
   if (refus) {
     castRefused(get, set, caster, refus);
     return true; // c'était bien une zone — l'entrée est consommée (refus signalé)
@@ -6997,10 +6997,10 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
   const centre = ancrage === 'caster' ? caster.pos : pt;
   const forme = garanti(formeDuLancer(get(), pc, spell, caster, get().catalogue), spell.id, 'forme de la Zone d’Effet');
   const range = porteeDeLaVisee(forme, spell, caster, pc.overcast?.range ?? 0, sceneMetresPerTile(get().scene), get().catalogue);
-  const refus = range != null && chebyshev(caster.pos, centre) > range
+  const refus: RefusDuCanal | null = range != null && chebyshev(caster.pos, centre) > range
     ? tr('cf.zoneHorsDePortee', { spell: spell.label, range })
     : ancrage !== 'caster' && castSightBlocked(get, caster.pos, centre)
-      ? humanizeRefus({ motif: 'sansLigneDeVue', sort: { id: spell.id } }, get().catalogue)
+      ? { motif: 'sansLigneDeVue', sort: { id: spell.id } }
       : null;
   if (refus) {
     if (controlsCombatant(get(), caster)) refuserGeste(get, set, refus);

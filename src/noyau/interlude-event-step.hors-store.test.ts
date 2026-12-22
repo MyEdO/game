@@ -279,7 +279,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     banc.setState({ refus: null });
     pratiquer(banc.getState, party[0].id, 'revenus');
     expect(banc.getState().pendingActivity, 'Activité ouverte pendant le tirage').toBeNull();
-    expect(banc.getState().refus?.texte).toMatch(/ne peut rien entreprendre tant que les Événements/);
+    expect(banc.getState().refus?.raison).toMatch(/ne peut rien entreprendre tant que les Événements/);
     // Les autres portes d'Activité tiennent le même garde (le budget se dépense partout ailleurs aussi).
     banc.getState().commanderLObjet(party[0].id, 'dague');
     banc.getState().deposerALaBanque(party[0].id, 'planque', 100);
@@ -299,7 +299,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     banc.setState({ refus: null });
     pratiquer(banc.getState, party[0].id, 'revenus');
     expect(banc.getState().pendingActivity).toBeNull();
-    expect(banc.getState().refus?.texte).toMatch(/ne peut pas entreprendre Revenus/);
+    expect(banc.getState().refus?.raison).toMatch(/ne peut pas entreprendre Revenus/);
   });
 
   it('SAUVEGARDE en plein tirage : la séquence est restaurée à SON étape, et la reprise dénoue', () => {

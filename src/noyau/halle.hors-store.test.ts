@@ -59,7 +59,7 @@ function offre(partie: Partie, enc: number): string {
 }
 
 /** Le refus du dernier geste de `partie`, dit à l’écran (`refuserGeste`). */
-const refusDit = (partie: Partie) => partie.etat().refus?.texte;
+const refusDit = (partie: Partie) => partie.etat().refus?.raison;
 
 describe('#3059 — achat de cargaison : un seul refus pour l’écran et le geste', () => {
   it('lot sous le minimum : refusé par le devis, et le geste ne charge rien en le disant', () => {
@@ -149,7 +149,7 @@ describe('#3059 — siège invité : les gestes de la halle sur la bourse et la 
       expect(dits, 'vente, bradage, évaluation et transfert').toEqual(Array(4).fill({ journal: [], refus }));
       const s = partie.etat();
       const choixDuLot = boutonsDuVerbe(s, 'fenetreChoisir').filter((b) => 'args' in b.jeu && b.jeu.args[2] === 'lot-1');
-      expect([...choixDuLot.map((b) => b.refus), choixOuFormulaire(s, 'deplacer')?.refus], 'le refus que lit l’écran : vente, bradage, transfert').toEqual([refus, refus, refus]);
+      expect([...choixDuLot.map((b) => b.refus), choixOuFormulaire(s, 'deplacer')?.refus], 'le refus que lit l’écran : vente, bradage, transfert').toEqual(Array(3).fill('Hôte décide pour le groupe.'));
     } finally {
       partie.fermer();
     }

@@ -23,7 +23,6 @@ import { nomDe } from '../engine/nom';
 import { jouerLaSemaine } from './semaineEnMer.testkit';
 import type { WorldMap } from './worldMap';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
@@ -368,8 +367,8 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     const { getState: get } = fixture('port', {}, [heros(0)]);
     entretien(get);
     const options = courant(get).options!;
-    expect(options.find((o) => o.key === 'usure')?.refus).toMatch(/Charpentier/i);
-    expect(options.find((o) => o.key === '0')?.refus).toMatch(/Charpentier/i);
+    expect(options.find((o) => o.key === 'usure')?.refus).toEqual({ motif: 'nonTentable', qui: 'Soldat', quoi: { skill: { id: 'metier', spec: 'charpentier' } } });
+    expect(options.find((o) => o.key === '0')?.refus).toEqual({ motif: 'nonTentable', qui: 'Soldat', quoi: { skill: { id: 'metier', spec: 'charpentier' } } });
   });
 
   it('refuse l’ouverture sans escale et revalide l’escale avant la consommation', () => {
@@ -397,7 +396,7 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     get().fenetreValider('activitesEnMer');
     expect.soft(get().pendingCascade).toBe(cascade);
     expect.soft(get().pendingSeaActivities).toBe(pending);
-    expect.soft(get().refus?.texte ?? '').toMatch(/L’action est engagée/);
+    expect.soft(get().refus?.raison).toEqual({ motif: 'jetFerme', fermeture: 'actionEngagee' });
 
     get().fenetreChoisir('activitesEnMer', 'activite', null, pid);
     expect(get().pendingSeaActivities?.picks[pid]).toEqual({ activityId: ACTIVITE });
@@ -432,7 +431,7 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
       'activities.json': catalogue['activities.json'].map((a) => String(a.id) === ACTIVITE ? { ...a, tests: undefined } : a),
     }));
     choisir(get, 'usure');
-    expect(get().journal.map((e) => texteDe(e))).toContainEqual(expect.stringContaining('L’entretien du navire n’est plus ouvert'));
+    expect(get().journal).toContainEqual({ sorte: 'refus', raison: { motif: 'entretienIndisponible' } });
     expect(courant(get).kind).toBe('merEntretienChoix');
     expect(courant(get).options?.find((o) => o.key === 'usure')?.refus).toBeDefined();
     expect(stock(get, PIECES)).toBe(35);

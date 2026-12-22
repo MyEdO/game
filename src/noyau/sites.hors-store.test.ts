@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import type { EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal, RefusDuCanal } from '../engine/journal';
 import { t } from '../i18n';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
@@ -30,7 +30,7 @@ const journal = (b: Banc): EntreeDuJournal[] => b.getState().journal;
 const objetsRecus = (b: Banc): string[] => journal(b).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'possession' && e.fait.valeur > 0 && 'trapping' in e.fait.objet ? [e.fait.objet.trapping] : []));
 const donnees = (b: Banc): string[] => journal(b).flatMap((e) => (e.sorte === 'donnee' ? [`${e.cible.category}:${e.cible.id}`] : []));
 /** Le refus du dernier geste, dit à l'écran (`refuserGeste`). */
-const dernierRefus = (b: Banc): string | undefined => b.getState().refus?.texte;
+const dernierRefus = (b: Banc): RefusDuCanal | undefined => b.getState().refus?.raison;
 /** Le d100 `n` posé sur le Test de la fouille ouverte, puis la séquence drainée. */
 const poser = (b: Banc, n: number) => draineCascade(b.getState, 10, () => n);
 

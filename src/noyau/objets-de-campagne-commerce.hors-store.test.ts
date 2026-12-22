@@ -5,13 +5,11 @@ import { findTrappingById } from '../data';
 import { bourseOf } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
-import { t } from '../i18n';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { applyEffects } from './combatEffects';
 import { armurierDuRelais, troquer } from './marchand.testkit';
 import { marchandEnVue } from './marchandEnVue';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { nomDe } from '../engine/nom';
 import { catalogueDuBanc } from './banc.testkit';
 
 const CAT = catalogueDuBanc();
@@ -38,7 +36,7 @@ describe('lectures marchandes des possessions de campagne (#2967)', () => {
     ouvrir();
     const vente = marchandEnVue(get())!.vente.heros.find(({ id }) => id === hero.id)!.possessions;
     expect(vente).toContainEqual(expect.objectContaining({ uid: item(bien.id).uid, objet: bien.id, gain: fromBrass(120), refus: null }));
-    expect(vente.find(({ uid }) => uid === item(relique.id).uid)?.refus).toContain(relique.label);
+    expect(vente.find(({ uid }) => uid === item(relique.id).uid)?.refus).toEqual({ motif: 'outOfTrade', objet: relique.label });
     get().fenetreChoisir('marchand', 'ajouterALaVente', item(relique.id).uid);
     expect(get().merchant!.sellCart ?? []).toHaveLength(0);
     const avant = bourse();
@@ -76,11 +74,11 @@ describe('lectures marchandes des possessions de campagne (#2967)', () => {
 });
 
 it('une prothèse du narratif acquiert ses paliers et annonce son entraînement complet', () => {
-  const { get, hero, item } = jouer(prothese);
+  const { get, item } = jouer(prothese);
   const { uid } = item(prothese.id);
   get().entrainerLaProthese(uid);
   expect(get().party[0].xp).toBe(300);
-  expect(get().refus?.texte).toBe(t('refus.prosthesisNotTrainable', { qui: nomDe(hero) }));
+  expect(get().refus?.raison).toEqual({ motif: 'prosthesisNotTrainable', qui: 'H' });
   get().equiperLObjet(uid, true);
   get().entrainerLaProthese(uid);
   expect(get().party[0].xp).toBe(200);
@@ -90,5 +88,5 @@ it('une prothèse du narratif acquiert ses paliers et annonce son entraînement 
   expect(item(prothese.id).prosthesisTrained).toBe(true);
   get().entrainerLaProthese(uid);
   expect(get().party[0].xp).toBe(0);
-  expect(get().refus?.texte).toBe(t('refus.prosthesisTrained', { qui: nomDe(hero), objet: prothese.label }));
+  expect(get().refus?.raison).toEqual({ motif: 'prosthesisTrained', qui: 'H', objet: 'Jambe du relais' });
 });

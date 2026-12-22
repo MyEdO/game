@@ -13,7 +13,6 @@ import {
   fenetreDeDetermination,
   fermeturesDeLaFenetre,
   fenetreDuJeu,
-  libelleDeLaFermeture,
   type EntreesDeLaPartie,
   type Jeu,
 } from './index';
@@ -205,8 +204,8 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
   it('Détermination : un malus psychologique l’ouvre avant le jet, tant que la réserve n’est pas vide (LDB 17 l.59)', () => {
     const psy = (resolve: number): Partial<Jeu> => ({ ...enEtape('test', { pendingTest: { ...test(false), psychMod: -20 } }), ...reserves({ resolve }) });
     expect(immunite(psy(2))).toEqual([{ valeur: H.id, libelle: H.label, refus: null }]);
-    expect(immunite(psy(0))).toEqual([{ valeur: H.id, libelle: H.label, refus: t('refus.sansDetermination') }]);
-    expect(immunite({ ...psy(2), pendingTest: { ...test(true), psychMod: -20 } }), 'après le jet, le malus a pesé').toEqual([{ valeur: H.id, libelle: H.label, refus: libelleDeLaFermeture('jetLance') }]);
+    expect(immunite(psy(0))).toEqual([{ valeur: H.id, libelle: H.label, refus: { motif: 'sansDetermination' } }]);
+    expect(immunite({ ...psy(2), pendingTest: { ...test(true), psychMod: -20 } }), 'après le jet, le malus a pesé').toEqual([{ valeur: H.id, libelle: H.label, refus: { motif: 'jetFerme', fermeture: 'jetLance' } }]);
   });
 
   it('incantation Critique d’un Sort : la clôture attend le choix de l’effet (LDB 46 l.28-32)', () => {

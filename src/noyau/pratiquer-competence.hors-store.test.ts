@@ -170,7 +170,7 @@ describe('Poste tenu : une seule source (`postingTenu`)', () => {
     banc.getState().affecterAuRoleDeMarche('h', { activityId: 'recuperer' });
     banc.getState().affecterAuRoleDeMarche('h', { activityId: 'pratiquer-competence' });
     expect(banc.getState().party[0].travelRole).toEqual({ activityId: 'recuperer' });
-    expect(banc.getState().refus?.texte).toBe(t('tp.refusPosteNonTenu', { label: activityById('pratiquer-competence')!.label }));
+    expect(banc.getState().refus?.raison).toBe(t('tp.refusPosteNonTenu', { label: activityById('pratiquer-competence')!.label }));
   });
 
   it('un rôle épinglé que l’édition du catalogue rend non tenu n’est plus épinglé : l’Étape retombe sur le rôle inféré', () => {

@@ -1,3 +1,4 @@
+import type { RefusDuCanal } from '../engine/journal';
 import type { CharKey, Difficulty, Main } from '../engine/types';
 import type { GenreDeDepot } from '../engine/activities';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
@@ -466,7 +467,7 @@ export interface GesteDuNoyau {
 }
 
 /** Un geste du noyau et ce qui le ferme maintenant (`null` : il se joue). */
-export interface GesteFermable { geste: GesteDuNoyau; refus: string | null }
+export interface GesteFermable { geste: GesteDuNoyau; refus: RefusDuCanal | null }
 
 /** Le clic du champ, en combat comme en exploration : la case, et ce qu'elle porte. En combat, un premier clic pose
  *  l'aperçu, le même clic le confirme (`battle.preview`). */

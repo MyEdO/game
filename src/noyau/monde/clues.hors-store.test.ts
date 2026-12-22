@@ -124,7 +124,7 @@ describe('clues — câblage noyau (#670)', () => {
     expect(banc.getState().clues['ind-lettre'].épinglé).toBe(false);
     banc.getState().epinglerLIndice('ind-mono', true);
     expect(banc.getState().clues['ind-mono']).toBeUndefined();
-    expect(banc.getState().refus?.texte).toBe(t('carnet.refus.indiceInconnu', { id: 'ind-mono' }));
+    expect(banc.getState().refus?.raison).toBe(t('carnet.refus.indiceInconnu', { id: 'ind-mono' }));
   });
 
   describe('save/load RÉEL (chargerLaSave, #670)', () => {

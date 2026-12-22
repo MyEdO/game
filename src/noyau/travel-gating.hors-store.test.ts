@@ -81,19 +81,19 @@ describe('`partirEnVoyage` — le trajet FERMÉ est refusé au départ, au même
   it('route prise à CONTRESENS (`from`) : aucun voyage ne démarre, le refus se dit', () => {
     get().partirEnVoyage('retour', 'pied');
     expect(get().travelPlan).toBeNull();
-    expect([get().journal, get().refus?.texte]).toEqual([[], 'Cette route ne se prend pas dans ce sens.']);
+    expect([get().journal, get().refus?.raison]).toEqual([[], 'Cette route ne se prend pas dans ce sens.']);
   });
 
   it('route FERMÉE par le récit (`when` faux) : aucun voyage ne démarre, la raison se dit à l’écran', () => {
     auDepart({ 'ch1-clos': true });
     get().partirEnVoyage('jumelle-fermable', 'pied');
     expect(get().travelPlan).toBeNull();
-    expect([get().journal, get().refus?.texte]).toEqual([[], REFUS]);
+    expect([get().journal, get().refus?.raison]).toEqual([[], REFUS]);
   });
 
   it('la MÊME route, chapitre ouvert : le départ a lieu (le refus vient du `when`, pas de la route)', () => {
     get().partirEnVoyage('jumelle-fermable', 'pied');
-    expect(get().refus?.texte).toBeUndefined();
+    expect(get().refus?.raison).toBeUndefined();
     expect(get().journal).toContainEqual(entreeDeJalon({
       flux: 'voyage', moment: 'depart', vers: { id: lieuDeTest('pb'), nom: 'Altdorf' }, distance: { valeur: 400, unite: 'km' }, moyen: { mode: 'pied' },
     }));

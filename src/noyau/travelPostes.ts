@@ -37,8 +37,7 @@ import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIs
 import { rollStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
-import { entreeDeGeste, entreeDeRefus } from '../engine/journal';
-import { humanizeRefus } from './codex/refus';
+import { entreeDeGeste, entreeDeRefus, type RefusDuCanal } from '../engine/journal';
 import { jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
@@ -298,7 +297,7 @@ function choixDActiviteSupplementaire(s: Jeu & { catalogue: Catalogue }, voyageu
   const heroId = heros[index];
   if (!stage || heroId === undefined) return undefined;
   const hero = garanti(porteurParId(s, heroId), heroId, 'héros de l’Activité supplémentaire');
-  const options: { key: string; label: PlayerText; refus?: string }[] = [];
+  const options: { key: string; label: PlayerText; refus?: RefusDuCanal }[] = [];
   for (const def of activitiesFor('voyage', s.catalogue)) {
     if (def.unavailableIfExtenue && aSouffertDExtenue(hero, stage)) continue;
     if (!def.freeSkill) { options.push({ key: cleDuPoste({ activityId: def.id }), label: dataLabel(def.label) }); continue; }
@@ -306,7 +305,7 @@ function choixDActiviteSupplementaire(s: Jeu & { catalogue: Catalogue }, voyageu
       options.push({
         key: cleDuPoste({ activityId: def.id, freeSkill: ref }),
         label: t('tp.supplementPratiquer', { activite: def.label, competence: refLabel('skills', ref, undefined, s.catalogue) }),
-        ...(refus ? { refus: humanizeRefus(refus, s.catalogue) } : {}),
+        ...(refus ? { refus } : {}),
       });
     }
   }

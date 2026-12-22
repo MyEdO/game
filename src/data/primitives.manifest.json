@@ -65,9 +65,9 @@
   {
     "id": "raisonDuRefus",
     "type": "primitives.manifest",
-    "label": "RaisonDuRefus/RefusNonTentable/entreeDeRefus/humanizeRefus/refusDit",
+    "label": "RaisonDuRefus/RefusDuCanal/RefusNonTentable/entreeDeRefus/humanizeRefus/refusDit",
     "fichier": "src/engine/journal.ts",
-    "concept": "pourquoi un geste, un Test ou une étape de flux n'a pas lieu, en raison typée produite à sa source (`motif`, noms figés par `nomDe`) ; l'entrée `refus` du journal la porte, et le rédacteur unique `humanizeRefus` (`src/noyau/codex/refus.ts`) la rédige au texte `refus.<motif>` pour le journal de l'hôte comme pour toute chaîne du canal IHM, et `refusDit` la rédige quand elle est optionnelle",
+    "concept": "pourquoi un geste, un Test ou une étape de flux n'a pas lieu, en raison typée produite à sa source (`motif`, noms figés par `nomDe`) ; l'entrée `refus` du journal la porte, et le rédacteur unique `humanizeRefus` (`src/noyau/codex/refus.ts`) la rédige au texte `refus.<motif>` pour le journal de l'hôte et `refusDit` rédige au bord de l’hôte un refus du canal (`RefusDuCanal`), une phrase rendue telle quelle",
     "perimetre": "refus de tentative (`refusNePeutTenter`, `refusPersonneNePeutTenter`), refus de pose d'un navire, traces de la cascade (`traceDeLaRangee`), refus de dépense (`refusDuMontant`, `refusDesPorteurs`), de quai (`refusAQuai`, `refusDeGesteAQuai`), de réparation fluviale et d'entretien du navire, verdict d'ouverture d'un Effet (`refusDOuverture`)",
     "verrou": "raison-du-refus.hors-store.test.ts"
   },

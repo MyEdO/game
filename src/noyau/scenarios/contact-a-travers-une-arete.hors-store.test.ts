@@ -99,7 +99,7 @@ describe('#4105 — la coque de la barge d’embuscade-fluviale', () => {
     expect(banc.getState().battle!.action, 'le Soin armé par sa case').toBe('soins');
     banc.getState().ouvrirLaGuerison(H2.id);
     expect(banc.getState().pendingHeal).toBeFalsy();
-    expect(banc.getState().refus?.texte).toBe(t('cf.horsDePortee'));
+    expect(banc.getState().refus?.raison).toBe(t('cf.horsDePortee'));
     expect(banc.getState().battle!.action, 'le refus laisse le Soin armé').toBe('soins');
     poser(H2, { x: 5, y: 9, z: 0 });
     expect(contact(H, H2), 'la case voisine de la cale est au contact').toBe(1);

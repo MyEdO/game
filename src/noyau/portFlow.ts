@@ -91,8 +91,7 @@ import { encEmbarquable, encLibreNominale, surchargeDuNavireDeCampagne, espacesD
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
-import { humanizeRefus, refusDit } from './codex/refus';
+import { entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus, type RefusDuCanal } from '../engine/journal';
 
 /** Une offre d'achat générée à l'escale (l.319-331) — Enc disponible + prix de base NOTÉ (le Vin fige son 3d10). */
 export interface PortOffer {
@@ -190,7 +189,7 @@ function termesDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, enc: number, 
  *  `acheterAuPort` et de l'écran du port. PUR. */
 export type DevisDAchatEnPort = { enc: number; max: number; estimationGold: number; plancherGold: number; surcharge: boolean } & (
   | { refus: null; offre: PortOffer }
-  | { refus: string; offre?: PortOffer }
+  | { refus: RefusDuCanal; offre?: PortOffer }
 );
 
 export function devisDAchatEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: IdDePorteurDeCargaison, cargoId: string, enc?: number): DevisDAchatEnPort {
@@ -205,9 +204,9 @@ export function devisDAchatEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, porteur
   const consigne = offre?.marchandage?.pct;
   const plancherGold = termes?.prixGoldAu(consigne ?? -remiseMaximaleDeMarchandage(s.party, cat)) ?? 0;
   const base = { enc: want, max, estimationGold: termes?.prixGoldAu(consigne ?? 0) ?? 0, plancherGold, surcharge: want > libre, offre };
-  const refus = !offre || !s.vessel ? t('port.offreAbsente')
-    : porteurId !== s.vessel.uid ? t('port.horsDuNavire') : want <= 0 ? humanizeRefus({ motif: 'calePleine' })
-    : termes?.refus?.raison ?? refusDit(refusDuMontant(s, toMoney({ gold: plancherGold })));
+  const refus: RefusDuCanal | null = !offre || !s.vessel ? t('port.offreAbsente')
+    : porteurId !== s.vessel.uid ? t('port.horsDuNavire') : want <= 0 ? { motif: 'calePleine' }
+    : termes?.refus?.raison ?? refusDuMontant(s, toMoney({ gold: plancherGold }));
   return refus === null && offre ? { ...base, offre, refus } : { ...base, refus: refus ?? t('port.offreAbsente') };
 }
 
@@ -227,7 +226,7 @@ export function refusDeGesteAQuai(s: Pick<Jeu, 'vessel' | 'compagnies' | 'compag
  *  Surplus)×1d10×10, 1 → rien), et une cargaison aléatoire par « commerce » (3× si cosmopolite, l.347). */
 export function ouvrirLePort(get: Get, set: Set): void {
   const refus = refusDuPort(get());
-  if (refus) return void refuserGeste(get, set, humanizeRefus(refus, get().catalogue));
+  if (refus) return void refuserGeste(get, set, refus);
   ouvrirEtal(get, set, 'port', `Port — ${garanti(currentPort(get), 'port', 'port du lieu').label}`);
 }
 
@@ -521,7 +520,7 @@ const PORT_SELL_BUYER_KIND = 'acheteurAuPort';
  *  candidat au Ragot : le Test que personne ne peut tenter (`refusPersonneNePeutTenter`), aucun jet à ouvrir. */
 const PORT_SELL_GOSSIP_KIND = 'port-vente-ragot';
 
-export function refusDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, cargoId: string): string | null {
+export function refusDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, cargoId: string): RaisonDuRefus | null {
   return s.port ? prixDeCargaisonLocale(s, s.port.placeId, cargoId, catalogueDu(s)).refus?.raison ?? null : null;
 }
 
@@ -588,7 +587,7 @@ function termesDeBradageAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, st: PortSt
     refus: pct == null ? t('port.dumpRefused', { label: findCargoById(cargoId, cat)?.label ?? cargoId }) : local.refus?.raison ?? null };
 }
 
-export function refusDeBradageEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, cargoId: string): string | null {
+export function refusDeBradageEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, cargoId: string): RefusDuCanal | null {
   return s.port ? termesDeBradageAuPort(s, s.port, cargoId).refus : null;
 }
 
@@ -637,14 +636,14 @@ export function rolesRecrutables(cat: Catalogue = catalogueDuProcessus()): CrewR
 
 /** Refus d'embaucher au rôle `roleId` : `refusDuQuai` (`refusDeGesteAQuai`), ou rôle sans barème ; `null` sinon.
  *  Tombe dans `recruterLEquipage`, lu par l'écran d'escale. */
-export function refusDEmbauche(roleId: string, refusDuQuai: string | null, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusDEmbauche(roleId: string, refusDuQuai: RaisonDuRefus | null, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   const role = entreeDe('crewRoles', roleId, cat);
   return refusDuQuai ?? (role && soldeDuRole(role, cat) ? null : t('port.roleSansSolde', { role: role?.label ?? roleId }));
 }
 
 /** Refus de débarquer un membre du rôle `roleId` : `refusDuQuai` (`refusDeGesteAQuai`), ou aucun membre de ce rôle
  *  à bord ; `null` sinon. Tombe dans `renvoyerLEquipage`, lu par l'écran d'escale. */
-export function refusDeDebarquement(vessel: Jeu['vessel'], roleId: string, refusDuQuai: string | null, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusDeDebarquement(vessel: Jeu['vessel'], roleId: string, refusDuQuai: RaisonDuRefus | null, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   return refusDuQuai ?? (vessel?.crew?.some((h) => h.roleId === roleId && h.count > 0) ? null : t('port.aucunABord', { role: entreeDe('crewRoles', roleId, cat)?.label ?? roleId }));
 }
 
@@ -655,7 +654,7 @@ export function refusDeDebarquement(vessel: Jeu['vessel'], roleId: string, refus
  *  pas recrutable. Renvoie le journal (fait `equipage` `recrue`, solde totale recalculée). */
 export function recruterLEquipage(get: Get, set: Set, roleId: string, count = 1): EntreeDuJournal[] {
   const etat = get();
-  const refus = refusDEmbauche(roleId, refusDit(refusDeGesteAQuai(etat)), etat.catalogue);
+  const refus = refusDEmbauche(roleId, refusDeGesteAQuai(etat), etat.catalogue);
   if (refus) { refuserGeste(get, set, refus); return []; }
   const vessel = garanti(etat.vessel, 'vessel', 'navire de l’embauche');
   const role = garanti(entreeDe('crewRoles', roleId, etat.catalogue), roleId, 'rôle d’équipage');
@@ -677,7 +676,7 @@ export function recruterLEquipage(get: Get, set: Set, roleId: string, count = 1)
 export function renvoyerLEquipage(get: Get, set: Set, roleId: string, count = 1): EntreeDuJournal[] {
   const etat = get();
   const cat = etat.catalogue;
-  const refus = refusDeDebarquement(etat.vessel, roleId, refusDit(refusDeGesteAQuai(etat)), cat);
+  const refus = refusDeDebarquement(etat.vessel, roleId, refusDeGesteAQuai(etat), cat);
   if (refus) { refuserGeste(get, set, refus); return []; }
   const vessel = garanti(get().vessel, 'vessel', 'navire du débarquement');
   const inscrits = (vessel.crew ?? []).reduce((n, h) => n + (h.roleId === roleId ? h.count : 0), 0);
@@ -704,7 +703,7 @@ export function vivresAchetables(vessel: CampaignVessel, facteurAliments = 1, ca
  *  tonneaux d'eau douce au prix du catalogue ; `refus` est `null` quand l'achat passe.
  *  SOURCE UNIQUE d'`avitaillerLeNavire` et de l'écran d'escale. PUR.
  *  LDB 22 l.64 ; CRB 046 l.89 ; MDG 14 l.238, l.248-252 ; MDG 15 l.262 */
-export interface DevisDAvitaillement { vivres: { id: Id<'trapping'>; prix: Money }[]; tonneau: Money; total: Money; refus: string | null }
+export interface DevisDAvitaillement { vivres: { id: Id<'trapping'>; prix: Money }[]; tonneau: Money; total: Money; refus: RefusDuCanal | null }
 
 export function devisDAvitaillement(s: Jeu & Partial<CatalogueDeLaPartie>, quantites: QuantitesDeVivres, tonneaux: number): DevisDAvitaillement {
   const { vessel } = s;
@@ -720,12 +719,12 @@ export function devisDAvitaillement(s: Jeu & Partial<CatalogueDeLaPartie>, quant
   const horsVente = demandes.find(({ n, brass }) => n > 0 && brass === undefined)?.id;
   const total = fromBrass(demandes.reduce((sum, { n, brass }) => sum + n * (brass ?? 0), 0) + tonneaux * toBrass(tonneau));
   const refusAliments = demandes.some(({ n, brass }) => n > 0 && (brass ?? 0) > 0) ? refusDuPrixDesAliments(s) : null;
-  const refus = refusDit(refusDeGesteAQuai(s)) ?? (!vessel ? humanizeRefus({ motif: 'sansNavire' })
+  const refus = refusDeGesteAQuai(s) ?? (!vessel ? { motif: 'sansNavire' }
     : [tonneaux, ...demandes.map(({ n }) => n)].some((n) => !Number.isInteger(n) || n < 0) || rations + tonneaux === 0 ? t('port.avitaillementVide')
     : horsVente !== undefined ? t('port.vivreHorsVente', { vivre: refLabel('trappings', { id: horsVente }, undefined, cat) })
     : rations > 0 && vessel.provisions == null ? t('port.vivresSansSuivi')
     : tonneaux > 0 && vessel.waterLitres == null ? t('port.eauSansSuivi')
-    : refusAliments ?? refusDit(refusDuMontant(s, total)));
+    : refusAliments ?? refusDuMontant(s, total));
   return { vivres, tonneau, total, refus };
 }
 

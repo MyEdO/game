@@ -46,6 +46,6 @@ describe('acheterLeTalent — ajouts de carrière d’un Trait (EDOC 13 l.524)',
     const apres = banc.getState().party[0];
     expect(apres.talents.some((t) => t.talentId === 'magie-des-arcanes')).toBe(false);
     expect(apres.xp).toBe(500);
-    expect(banc.getState().refus?.texte).toMatch(/hors carrière/);
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'talentOutOfCareer', qui: 'Soldat', talent: { id: 'magie-des-arcanes', spec: 'feu' } });
   });
 });

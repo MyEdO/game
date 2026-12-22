@@ -281,7 +281,7 @@ describe('#1031 — renoncer à une incantation LANCÉE est refusé', () => {
     freeze(H, E, { cast: true, roll: 30, target: 60, sl: 3, isCritical: false, isFumble: false });
     banc.getState().jetAnnuler('incantation');
     expect(banc.getState().pendingCast, 'l’incantation lancée reste en place').toBeTruthy();
-    expect(banc.getState().refus?.texte, 'le refus est DIT au joueur, jamais silencieux').toBe(t('cs.castCancelLocked', { name: nomDe(H) }));
+    expect(banc.getState().refus?.raison, 'le refus est DIT au joueur, jamais silencieux').toBe(t('cs.castCancelLocked', { name: nomDe(H) }));
   });
 
   it('PRÉ-JET : jetAnnuler@incantation passe', () => {

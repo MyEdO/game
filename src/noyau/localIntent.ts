@@ -14,6 +14,7 @@
  * Chaque action du registre qui arme une intention déclare, en donnée (`intent` de `actions.json`),
  * l'id de la PORTÉE que le champ doit peindre ; le code de cette portée vit ici, jamais en JSON.
  */
+import type { RefusDuCanal } from '../engine/journal';
 import type { Get } from './flowTypes';
 import { computeChargeReach, computeRunReach, displayedReach } from './combatFlow';
 import { ACTIONS, findActionById } from '../data/index';
@@ -115,7 +116,7 @@ export function chargeArmee(intentionId: IdDIntention | null): boolean {
  * (`intentionLocale`), son offre jugée dans l'état par le refus de son geste (`refusDuGeste` sur `armerLIntention`), comme
  * le verbe qui l'arme. Rend l'id admis (`null` : rien d'armé), ou la raison du refus.
  */
-export function intentionDuClic(get: Get<Jeu>, opts?: OptionsDuClic): { intentionId: IdDIntention | null } | { refus: string } {
+export function intentionDuClic(get: Get<Jeu>, opts?: OptionsDuClic): { intentionId: IdDIntention | null } | { refus: RefusDuCanal } {
   const intentionId = opts?.intentionId ?? intentionLocale(get);
   if (!intentionId) return { intentionId };
   const verdict = refusDuGeste(get(), { verbe: 'armerLIntention', args: [intentionId] });

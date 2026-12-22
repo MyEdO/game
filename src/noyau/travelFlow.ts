@@ -145,11 +145,11 @@ import {
   type EntreeDuJournal,
   type RaisonDuRefus,
   campDuJet,
+  type RefusDuCanal,
 } from '../engine/journal';
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { hasCondition, poserLEtat } from '../engine/conditions';
-import { humanizeRefus } from './codex/refus';
 
 /** Une journée du récapitulatif de voyage (audit M4) : progression + ce qui s'y est passé. */
 export interface TravelRecapDay {
@@ -496,16 +496,16 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
  *  (`modeDesservi`), la mer hors d'une route de mer ou l'inverse ; hors mer, un devis (`devisDeTrajet`) sans vitesse, un
  *  passage sans tarif, ou que la cotisation des voyageurs ne paie pas, montant nommé ; `null` : le trajet est admis. Lu par
  *  le départ du groupe (`refusDeDepart`) et par l'offre, l'ordre et la résolution du tour de campagne. PUR. */
-export function refusDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}): string | null {
+export function refusDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}): RaisonDuRefus | null {
   const cat = catalogueDu(s);
-  if (mode === 'monture' && !regle('voyage-allures', cat)) return t('tf.refusMode');
-  if (mode === 'monture' && !partyFullyMounted(marcheursDe(s, voyageurs), s.possessions, cat)) return t('tf.refusMonture');
-  if (!modeDesservi(route, mode) || (mode === 'mer') !== !!route.sea) return t('tf.refusMode');
+  if (mode === 'monture' && !regle('voyage-allures', cat)) return { motif: 'modeNonDesservi' };
+  if (mode === 'monture' && !partyFullyMounted(marcheursDe(s, voyageurs), s.possessions, cat)) return { motif: 'groupeNonMonte' };
+  if (!modeDesservi(route, mode) || (mode === 'mer') !== !!route.sea) return { motif: 'modeNonDesservi' };
   if (mode === 'mer') return null;
   const devis = devisDeTrajet(s, voyageurs, route, fromId, mode, opts);
-  if (!devis.coqueFluviale && devis.kmh <= 0) return t(marcheursDe(s, voyageurs).length ? 'wm.refusSurcharge' : 'tour.refus.sansMembreDebout');
-  if (devis.passage && !devis.passage.offre) return t('tf.refusSansTarif');
-  if (devis.passage?.cost && !devis.passage.abordable) return humanizeRefus({ motif: 'bourseInsuffisante', cout: devis.passage.cost });
+  if (!devis.coqueFluviale && devis.kmh <= 0) return { motif: marcheursDe(s, voyageurs).length ? 'groupeTropCharge' : 'sansMembreDebout' };
+  if (devis.passage && !devis.passage.offre) return { motif: 'passageSansTarif' };
+  if (devis.passage?.cost && !devis.passage.abordable) return { motif: 'bourseInsuffisante', cout: devis.passage.cost };
   return null;
 }
 
@@ -523,7 +523,7 @@ function trajetDIci(s: Jeu, routeId: string): { from: MapPlace; route: MapRoute;
 /** Refus de partir sur `routeId` en `mode` (`null` : `partirEnVoyage` part, ou diffère à l'aube). Lu en tête
  *  par `partirEnVoyage` et par le bouton de départ de la carte du monde (#3059). La nuit (`departureGated`)
  *  et la route du jour faite (`routeDuJourFaite`) DIFFÈRENT le départ, ils ne le refusent pas. */
-export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: string, mode: TravelMode, opts: OptionsDeDepart = {}): string | null {
+export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: string, mode: TravelMode, opts: OptionsDeDepart = {}): RefusDuCanal | null {
   if (s.battle) return t('tf.refusEnCombat');
   if (s.tourDeCampagne) return t('tour.refus.voyage');
   if (s.site?.lieu) return t('site.refus.dejaOuvert');
@@ -543,7 +543,7 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   // Lustria 87 l.75
   if (s.blocus[from.id]) return t('tf.refusBlocus');
   const { vessel } = s;
-  if (vessel?.escale !== undefined && vessel.escale !== from.id && estBateauFluvial(vessel, catalogueDu(s))) return humanizeRefus({ motif: 'pasAQuai' }, catalogueDu(s));
+  if (vessel?.escale !== undefined && vessel.escale !== from.id && estBateauFluvial(vessel, catalogueDu(s))) return { motif: 'pasAQuai' };
   return refusDuDepartEnMer(() => s);
 }
 

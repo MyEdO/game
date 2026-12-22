@@ -7,6 +7,7 @@
  * chaque lieu montré posé sans chevauchement à chaque niveau de zoom (`placerLesEtiquettes`, #5651) et le plan cadré sur
  * les lieux qu'il montre (#5642, #5644). Lecteurs PURS, lus par la projection des hôtes (`hote/projection.ts`).
  */
+import type { RefusDuCanal } from '../engine/journal';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
@@ -63,7 +64,7 @@ export function modeEnVue(mode: TravelMode): ModeEnVue {
 /** Un mode de voyage d'un trajet : son id et son nom, le verbe qui part (`geste`, sans cadence : la traversée prend les ordres
  *  par défaut et se règle en route, `fixerLaCadence`), pourquoi il ne part pas maintenant (`refus`, `null` s'il part)
  *  et les jours de route que son devis prévoit (`null` : aucun plan, en mer). */
-export interface ModeDuTrajet { mode: ModeEnVue; geste: GesteDuNoyau; refus: string | null; jours: number | null }
+export interface ModeDuTrajet { mode: ModeEnVue; geste: GesteDuNoyau; refus: RefusDuCanal | null; jours: number | null }
 
 /** Un trajet depuis le lieu du groupe : sa route, sa destination (`destination`, son id ; `vers`, son nom), sa
  *  longueur (`distanceDeRoute`), et chacun de ses modes. */

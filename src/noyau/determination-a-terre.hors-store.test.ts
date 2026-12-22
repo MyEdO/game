@@ -79,7 +79,7 @@ describe('Détermination — « Retirez un État » relève d’À Terre à 0 Bl
     const battle = banc.getState().battle!;
     const geste = actionGate('relevement', { scene: banc.getState().scene, active: vivant(H.id), battle, gameTime: banc.getState().gameTime });
     expect(geste.ok, 'le GESTE ne rend aucune Blessure : il reste refusé (LDB 16 l.35)').toBe(false);
-    expect(geste.reason).toBe(findConditionById('a-terre')!.lockedReason);
+    expect(geste.reason).toEqual({ motif: 'verrouDeLEtat', etat: { id: 'a-terre' } });
     expect(raisonRefusDetermination(vivant(H.id), 'a-terre'), 'la dépense doit rester ouverte').toBeUndefined();
   });
 
@@ -116,7 +116,7 @@ describe('Détermination hors combat — À Terre à 0 Blessure sort de la renco
     const groupe = () => banc.getState().party.find((h) => h.id === H.id)!;
     expect(hasCondition(groupe(), 'a-terre'), 'le verrou tient : l’État ne tombe pas à la fin de la rencontre (LDB 18 l.15)').toBe(true);
     banc.getState().depenserLaDetermination(H.id, 'retirerUnEtat', 'a-terre');
-    expect(banc.getState().refus?.texte).toBeUndefined();
+    expect(banc.getState().refus?.raison).toBeUndefined();
     expect(hasCondition(groupe(), 'a-terre')).toBe(false);
     expect(groupe().wounds.current).toBe(1);
     expect(groupe().resolve).toBe(0);

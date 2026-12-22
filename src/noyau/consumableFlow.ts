@@ -14,6 +14,7 @@
  * garde son échéance quel que soit l'exécuteur qui la reprend (`applyLeafOps`/`leafOpsCtx`). Les ops
  * IMPURES `delayed` (Bonnet de fou/Délice de Ranald/Belladone) sont PROGRAMMÉES (`scheduleDelayedOps`).
  */
+import type { RefusDuCanal } from '../engine/journal';
 import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
 import { consommableDe, consumableUntilTime, bakeConsumableFlow, doseDejaPrise, prendreLaDose, type PeriodeDeDose } from '../engine/consumables';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -130,7 +131,7 @@ function doseDe(s: EtatDeConsommation, item: ItemInstance): { trappingId: string
 
 /** Refus d'utiliser un objet, geste du groupe engagé, par `hero` hors des héros en jeu (`acteursEnJeu`) : hors de la
  *  rencontre, ou en réserve d'une compagnie ; `null` s'il est en jeu. MyEdO/game#5251 */
-export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant): string | null {
+export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant): RefusDuCanal | null {
   if (acteursEnJeu(s).some((c) => c.id === hero.id)) return null;
   return s.party.some((h) => h.id === hero.id) ? t('cs.consommableHorsRencontre', { name: nomDe(hero) }) : t('pf.objetHorsDesHeros');
 }
@@ -140,7 +141,7 @@ export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant
  *  son effet réussi n'aurait rien à lui changer (`reussiteSansObjet`, jugée avant le Test au boire) : l'objet n'est pas
  *  perdu pour rien. Verdict UNIQUE d'`utiliserLObjet` et de son offre (`gestesDeLObjet`), avant toute consommation.
  *  LDB 72 l.24 */
-export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, flow: Flow): string | null {
+export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, flow: Flow): RefusDuCanal | null {
   const horsDuJeu = refusHorsDuJeu(s, hero);
   if (horsDuJeu) return horsDuJeu;
   const dose = doseDe(s, item);

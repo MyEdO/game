@@ -80,7 +80,7 @@ describe('Test de scène — les participants que les joueurs retiennent', () =>
     const journal = capterLeJournal(banc);
     banc.getState().jetRegler('test', 'participants', ['h3']);
     expect(banc.getState().pendingTest!.actorId).toBe('h1');
-    expect([journal, banc.getState().refus?.texte]).toEqual([[], t('jet.refus.participants.sansJeteur')]);
+    expect([journal, banc.getState().refus?.raison]).toEqual([[], t('jet.refus.participants.sansJeteur')]);
   });
 
   it('un seul héros, sans aidant : rien à régler', () => {
@@ -159,7 +159,7 @@ describe('Test de groupe — la porte compose le jet des participants', () => {
     franchir();
     const journal = capterLeJournal(banc);
     banc.getState().jetRegler('cascade', 'participants', ['h1', 'h2'], etape().id);
-    expect([journal, banc.getState().refus?.texte]).toEqual([[], t('jet.refus.participants.pasAidant', { name: 'h2', jeteur: 'h1' })]);
+    expect([journal, banc.getState().refus?.raison]).toEqual([[], t('jet.refus.participants.pasAidant', { name: 'h2', jeteur: 'h1' })]);
     expect(etape().support).toBeUndefined();
   });
 
@@ -170,7 +170,7 @@ describe('Test de groupe — la porte compose le jet des participants', () => {
     expect(options()).toEqual([['h1', ['h2'], null], ['h2', ['h1'], null], ['h3', ['h3'], null]]);
     const journal = capterLeJournal(banc);
     banc.getState().jetRegler('cascade', 'participants', ['h1', 'h2', 'h3'], etape().id);
-    expect([journal, banc.getState().refus?.texte]).toEqual([[], t('jet.refus.participants.plafond', { jeteur: 'h1', n: 1 })]);
+    expect([journal, banc.getState().refus?.raison]).toEqual([[], t('jet.refus.participants.plafond', { jeteur: 'h1', n: 1 })]);
   });
 
   it('le dé tombé, les participants ne se règlent plus', () => {

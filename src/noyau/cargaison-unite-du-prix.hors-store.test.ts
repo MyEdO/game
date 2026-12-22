@@ -18,7 +18,6 @@ import { withBourseMoney } from '../engine/bourse';
 import { PA_PER_CO, fromBrass, toBrass } from '../engine/money';
 import { landDumpingPct, sellOfferPct } from '../engine/landCargo';
 import { dumpingPricePct, offerPricePct } from '../engine/seaVoyage';
-import { t } from '../i18n';
 import { FORMULES_DES_MARCHES } from './cargaison';
 import { acheterAuMarche } from './cargaison.testkit';
 import { draineCascade } from './cascade.testkit';
@@ -170,13 +169,13 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
   it.each(['terre', 'mer'] as const)('%s : la région inconnue bloque seulement les cargaisons alimentaires', (voie) => {
     const { p, fenetre, porteur, offre, autreOffre, reserve } = marcheDeRecolte(voie, false);
     try {
-      const raison = t('if.prixDesAlimentsRegionInconnue');
+      const raison = { motif: 'prixDesAlimentsRegionInconnue' };
       const formule = FORMULES_DES_MARCHES[fenetre];
       const avant = toBrass(partyMoneyTotal(p.etat));
       const lot = marcheEnVue(p.etat())!.cargaison.find((c) => c.id === porteur)!.lots[0];
-      expect(lot.vendre.refus).toBe(raison);
-      expect(lot.brader.refus).toBe(raison);
-      expect(acheterAuMarche(p.etat, fenetre, porteur, offre.cargoId, 10)).toBe(raison);
+      expect(lot.vendre.refus).toEqual(raison);
+      expect(lot.brader.refus).toEqual(raison);
+      expect(acheterAuMarche(p.etat, fenetre, porteur, offre.cargoId, 10)).toEqual(raison);
       p.envoyer({ type: 'fenetreChoisir', args: [fenetre, 'vendre', reserve.uid] });
       p.envoyer({ type: 'fenetreChoisir', args: [fenetre, 'jeter', reserve.uid] });
       expect(p.etat().pendingCascade).toBeNull();

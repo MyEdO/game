@@ -53,7 +53,7 @@ describe('cliquerLaCase — intentions d’exploration jouées', () => {
     const avant = banc.getState().journal;
     banc.getState().cliquerLaCase(figurant.pos, figurant.id);
     const who = nomDe(ficheDEntite(figurant, presetDuNarratif(banc.getState().campaignNarratif)));
-    expect(banc.getState().refus?.texte).toEqual(t('exploration.figurantMuet', { who }));
+    expect(banc.getState().refus?.raison).toEqual(t('exploration.figurantMuet', { who }));
     expect(banc.getState().journal).toEqual(avant);
     expect(banc.getState().pendingInteract).toBeNull();
   });

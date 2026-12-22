@@ -1,7 +1,7 @@
 /** Un groupe jouable sur la carte initiale du projet. La chronique en observation reste dans son fil. */
 import { domainesDeLaPartie } from '../../src/hote/domaines';
 import type { Jeu, Ligne, PanneauDeLHote } from '../../src/hote/elements';
-import { jouerLeJeu, type CoupJoue } from '../../src/hote/jouerLeJeu';
+import { jouerLeJeu, refusDesResultats, type CoupJoue } from '../../src/hote/jouerLeJeu';
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { coeurARouvrir } from '../../src/hote/groupe';
 import { ouvrirLaPartieJoueur } from '../../src/hote/joueurDeCampagne';
@@ -63,7 +63,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const poserLeCoup = (c: CoupJoue) => {
       panneau = c.panneau;
       journal.push(...c.journal);
-      for (const r of c.resultats) if (r.refus) throw new Error(r.refus);
+      const raison = refusDesResultats(o, c.resultats);
+      if (raison) throw new Error(raison);
     };
     const tenter = (agir: () => void) => {
       if (combatOuvert()) return;

@@ -190,17 +190,17 @@ export function modificateursDuMarche(s: Jeu, position?: PositionDuMarche): Modi
   return s.modificateursDuMarcheDIntermede.filter((effet) => effet.region === undefined || dansLaRegion(s.worldMap, effet.region, region));
 }
 
-export function motifDuRefusDuPrixDesAliments(s: Jeu, position?: PositionDuMarche): { raison: string; entree: EntreeDuJournal } | null {
+export function motifDuRefusDuPrixDesAliments(s: Jeu, position?: PositionDuMarche): { raison: RaisonDuRefus; entree: EntreeDuJournal } | null {
   const region = position ? position.region : regionOuSeTientLeGroupe(s);
   if (region !== undefined) return null;
   const hausseRegionale = s.modificateursDuMarcheDIntermede.find((m) => m.region !== undefined && (m.prixDesAlimentsPct ?? 0) > 0);
   return hausseRegionale ? {
-    raison: t('if.prixDesAlimentsRegionInconnue'),
+    raison: { motif: 'prixDesAlimentsRegionInconnue' },
     entree: entreeDeDonnee({ category: 'effectTableRows', id: hausseRegionale.source }, { nature: 'prixDesAlimentsSansRegion' }),
   } : null;
 }
 
-export function refusDuPrixDesAliments(s: Jeu, position?: PositionDuMarche): string | null {
+export function refusDuPrixDesAliments(s: Jeu, position?: PositionDuMarche): RaisonDuRefus | null {
   return motifDuRefusDuPrixDesAliments(s, position)?.raison ?? null;
 }
 

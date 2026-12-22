@@ -11,6 +11,7 @@ import { campAuContact } from './monde/combatGeometry';
 import { etapeDuGenre } from './cargaison.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { isDeepStrictEqual } from 'node:util';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { lancerLeScenario } from './lancementDeScenario';
@@ -72,9 +73,9 @@ function ecartsDuTour(s: JeuDuNoyau, ou: string): string[] {
     const v = refusDuGeste(s, o.geste);
     const jugee = JSON.stringify('refus' in v ? v.refus : v.def.id);
     if (o.gate.ok && ('refus' in v || v.def.id !== o.actionId)) ecarts.push(`${ou} ${o.actionId} ${JSON.stringify(o.geste)} ouverte, jugée ${jugee}`);
-    if (!o.gate.ok && !('refus' in v)) ecarts.push(`${ou} ${o.actionId} ${JSON.stringify(o.geste)} fermée (${o.gate.reason}), admise par ${jugee}`);
+    if (!o.gate.ok && !('refus' in v)) ecarts.push(`${ou} ${o.actionId} ${JSON.stringify(o.geste)} fermée (${JSON.stringify(o.gate.reason)}), admise par ${jugee}`);
     const seuleEntree = new Set(offres.filter((x) => x.def.run === o.def.run).map((x) => x.actionId)).size === 1;
-    if (!o.gate.ok && seuleEntree && 'refus' in v && v.refus !== o.gate.reason) ecarts.push(`${ou} ${o.actionId} fermée (${o.gate.reason}), refusée d'une autre raison : ${v.refus}`);
+    if (!o.gate.ok && seuleEntree && 'refus' in v && !isDeepStrictEqual(v.refus, o.gate.reason)) ecarts.push(`${ou} ${o.actionId} fermée (${JSON.stringify(o.gate.reason)}), refusée d'une autre raison : ${jugee}`);
   }
   for (const [verbe, cas] of Object.entries(CAS_DU_CORPS)) {
     for (const { omis, designe } of cas!(barre.active, barre.battle, s.scene, s)) {

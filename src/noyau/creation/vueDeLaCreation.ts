@@ -92,7 +92,7 @@ import { type CibleDuCompendium } from '../codex/registry';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
 import { t } from '../../i18n';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus, RefusDuCanal } from '../../engine/journal';
 import { traitLisible } from '../../engine/traits/dispatch';
 import { cleDuTrait } from '../../engine/statEntry';
 import { garanti } from '../../lib/garanti';
@@ -188,7 +188,7 @@ const sousEcran = (p: PageDeCreation): SkillsSub | null => (p.startsWith('skills
 
 /** Le refus de quitter la page `p` vers la suivante : son étape invalide (`validateStep`), son sous-écran non soldé
  *  (`skillsSubMessage`) ; `null` sinon. */
-export function refusDeLaPage(d: CreatorDraft, p: PageDeCreation, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusDeLaPage(d: CreatorDraft, p: PageDeCreation, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   const sous = sousEcran(p);
   if (sous === null) return validateStep(d, p as StepId, cat);
   return skillsSubDone(d, sous, cat) ? null : skillsSubMessage(d, sous, cat);

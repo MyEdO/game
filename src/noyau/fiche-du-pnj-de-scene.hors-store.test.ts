@@ -29,7 +29,6 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { COLERE, PRIERE, SOEUR, blesse, poserLaPrierePnj, sansPriere } from './pnjPriant.testkit';
 import { refusDeJouer } from './tavernFlow';
 import { refusNePeutTenter } from '../engine/skills';
-import { humanizeRefus } from './codex/refus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { HEAL_SKILL } from '../engine/healing';
 import { applyOps } from '../engine/ops';
@@ -235,7 +234,7 @@ describe('la prêtresse que sa Colère laisse Inconsciente', () => {
     expect(EFFECT_HANDLERS.castSpell.refusDOuverture!(priere(), s())).toEqual(refusNePeutTenter(soeur(), { action: dataLabel(PRIERE.label) }));
     const soin: Extract<Effect, { type: 'medicalAid' }> = { type: 'medicalAid', acts: [{ act: 'blessures', montant: { brass: 60 } }], entityId: { id: 'soeur' } };
     expect(EFFECT_HANDLERS.medicalAid.refusDOuverture!(soin, s())).toEqual(refusNePeutTenter(soeur(), { skill: { id: HEAL_SKILL } }));
-    expect(refusDeJouer(s(), s().party[0].id, { gameId: LUTTE.id, opponent: { kind: 'pnj', id: 'soeur' } }, s().catalogue)).toBe(humanizeRefus(refusNePeutTenter(soeur(), { action: dataLabel(LUTTE.label) })));
+    expect(refusDeJouer(s(), s().party[0].id, { gameId: LUTTE.id, opponent: { kind: 'pnj', id: 'soeur' } }, s().catalogue)).toEqual(refusNePeutTenter(soeur(), { action: dataLabel(LUTTE.label) }));
   });
 });
 

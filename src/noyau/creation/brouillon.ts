@@ -19,6 +19,7 @@
  * `starRollValue` absent, `ascendant` absent, `talentsRolled`, `wealthRoll`) ; le geste découvre un résultat déjà déterminé (zéro savescum), ou
  * le siège le pose sous « Dés fixés », et la validation d'étape EXIGE le geste.
  */
+import type { RefusDuCanal } from '../../engine/journal';
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
 import { tableTotale } from '../../lib/tableTotale';
 import { CharKey, CHAR_KEYS, Characteristics, Combatant, type EntrepriseDeDepart, type HeroDetails, type ReferenceDeCouleur } from '../../engine/types';
@@ -132,7 +133,6 @@ import { findTableEntry } from '../../engine/tables';
 import { cleDuTrait } from '../../engine/statEntry';
 import type { TraitPose } from '../../data/schemas/grammaire/reference';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
-import { humanizeRefus } from '../codex/refus';
 
 type SpeciesData = EntreeDuDataset<'species'>;
 type CareerData = EntreeDuDataset<'careers'>;
@@ -927,7 +927,7 @@ export function withPettySpellToggled(d: CreatorDraft, id: string, cat: Catalogu
 /** Refus du Talent de carrière du brouillon, ou `null` : même lecture des emplacements du Niveau 1
  *  que `createHero` (`statutOuRefus`), puis le Maxi. Un brouillon restauré passe par ici avant
  *  toute construction. */
-export function careerTalentMessage(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function careerTalentMessage(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   if (!d.careerTalent) return t('crea.choisirTalentCarriere');
   const { id, spec } = d.careerTalent;
   const nom = refLabel('talents', d.careerTalent, undefined, cat);
@@ -938,7 +938,7 @@ export function careerTalentMessage(d: CreatorDraft, cat: Catalogue = catalogueD
     case 'sansSpec': return t('crea.talentCarriereSansSpec', { nom });
     case 'nonCouvert': return t('crea.talentCarriereNonCouvert', { nom });
   }
-  if (talentMaxReached(probeHero(d, false, undefined, cat), id, spec, cat)) return humanizeRefus({ motif: 'maxiAtteint', talent: d.careerTalent }, cat);
+  if (talentMaxReached(probeHero(d, false, undefined, cat), id, spec, cat)) return { motif: 'maxiAtteint', talent: d.careerTalent };
   return null;
 }
 
@@ -1028,7 +1028,7 @@ export function richesseDeDepart(d: CreatorDraft, niveau = 1, cat: Catalogue = c
 
 /** Refus de l'Entreprise de départ `e` du brouillon `d` : un apport que sa bourse tirée ne couvre pas, puis le refus de
  *  l'Entreprise (`refusDeLEntrepriseDeDepart`). ADE3 06 l.20, l.24 */
-function refusDeLEntrepriseDuBrouillon(d: CreatorDraft, e: EntrepriseDeDepart, cat: Catalogue): string | null {
+function refusDeLEntrepriseDuBrouillon(d: CreatorDraft, e: EntrepriseDeDepart, cat: Catalogue): RefusDuCanal | null {
   return e.apport > toBrass(draftWealth(d, 1, cat).montant)
     ? t('entreprise.apportHorsRichesse', { cost: formatMoney(fromBrass(e.apport)) })
     : refusDeLEntrepriseDeDepart(e, cat);
@@ -1154,7 +1154,7 @@ interface StepCtx { d: CreatorDraft; sp: ReturnType<typeof draftSpecies>; level:
  * Validateurs PAR étape — table TOTALE `Record<StepId, …>` : ajouter une étape à `StepId` force
  * son entrée ICI à la compilation. `star` et `presentation` n'imposent aucune saisie (`null`).
  */
-const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => string | null> = {
+const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => RefusDuCanal | null> = {
   species: ({ sp }) => (sp ? null : t('crea.choisirRace')),
   variante: ({ d, sp, cat }) => {
     if (d.variante === undefined) return t('crea.trancherLaVariante');
@@ -1175,7 +1175,7 @@ const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => string | null> = {
     if (d.charMode !== 'repartition' && !caracteristiquesTirees(d)) return t('crea.tirerCaracteristiques');
     if (d.charMode === 'repartition') {
       const v = validatePointBuy(d.pointBuy as Record<CharKey, number>, procedureDe(d).caracteristiques.points, pointsARepartir(d, cat));
-      if (!v.ok) return humanizeRefus({ motif: 'repartitionDesPoints', raison: v.reason }, cat);
+      if (!v.ok) return { motif: 'repartitionDesPoints', raison: v.reason };
     }
     if (d.charMode === 'reassigne') {
       const idx = CHAR_KEYS.map((k) => d.assignment[k]);
@@ -1209,12 +1209,12 @@ const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => string | null> = {
   presentation: () => null,
 };
 
-export function validateStep(d: CreatorDraft, id: StepId, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function validateStep(d: CreatorDraft, id: StepId, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   return STEP_VALIDATORS[id]({ d, sp: draftSpecies(d, cat), level: draftLevel(d, 1, cat), cat });
 }
 
 /** La première étape invalide du brouillon `d` sous le catalogue `cat` (`validateStep`) ; `null` s'il est complet. */
-export const refusDuBrouillon = (d: CreatorDraft, cat: Catalogue): string | null =>
+export const refusDuBrouillon = (d: CreatorDraft, cat: Catalogue): RefusDuCanal | null =>
   stepIds(d, cat).map((id) => validateStep(d, id, cat)).find((e) => e !== null) ?? null;
 
 // ── Construction finale ──
@@ -1439,7 +1439,7 @@ export const skillsSubDone = (d: CreatorDraft, sub: SkillsSub, cat: Catalogue = 
 
 /** Bandeau de pied PAR SOUS-ONGLET (5a/5b/5c) — chaque volet reflète SA propre complétion au lieu
  *  du premier blocage toutes-branches de `validateStep('skills')` (agent-œil, LOT de clôture). */
-export function skillsSubMessage(d: CreatorDraft, sub: SkillsSub, cat: Catalogue = catalogueDuProcessus()): string {
+export function skillsSubMessage(d: CreatorDraft, sub: SkillsSub, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal {
   const sp = draftSpecies(d, cat);
   if (!sp) return t('crea.choisirRace');
   switch (sub) {
