@@ -54,7 +54,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'domeWard': case 'attackWardFM': case 'martyr': case 'giveTrapping':
     case 'lifeSteal': case 'grantFreeAttack': case 'mitigateIncoming': case 'removePsychTrait':
     case 'echecDuSortHostile': case 'briseALaPlaceDeLArmure': case 'immunitePsy': case 'premierEvite':
-    case 'grantCareerSkill': case 'grantCareerTalent': case 'multiplieLesSorts':
+    case 'grantCareerSkill': case 'grantCareerTalent': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'blessuresContreDR':
       return true;
     case 'poserDesQualites': return op.qualites.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');
     case 'castingNumberMod': return (op.modificateur.delta ?? 0) < 0 || (op.modificateur.divide ?? 1) > 1;

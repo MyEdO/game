@@ -573,7 +573,7 @@ export type RaisonDuRefus =
   | { motif: 'objetNonConsommable'; objet: NomDeDonnee }
   | { motif: 'ciblesAuDela'; cap: number }
   | { motif: 'plafondDElan'; n: number }
-  | { motif: 'sortSansDegats' | 'formeNonOfferte' | 'choixDeCiblesNonOffert' | 'capDePousseeNonOffert' | 'axeFerme' | 'aucunPasARendre'
+  | { motif: 'sortSansDegats' | 'formeNonOfferte' | 'blessuresHorsBornes' | 'choixDeCiblesNonOffert' | 'capDePousseeNonOffert' | 'axeFerme' | 'aucunPasARendre'
       | 'surincantationEpuisee' | 'sortNonLance' | 'aucunJetADecliner' | 'tousLesJetsFaits' }
   | { motif: 'bandagesConditionDeLaDexterite' | 'bandagesSansEffet' | 'bandagesHorsContact' | 'soigneurEnCombat' }
   | { motif: 'consommableSansEffet'; qui: NomDeDonnee; objet: NomDeDonnee }

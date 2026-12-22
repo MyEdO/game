@@ -16655,6 +16655,531 @@
     ]
   },
   {
+    "id": "parchemins-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Parchemins magiques",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 64,
+      "note": "ADE II 04 l.404-416 (p.64)"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 3,
+        "id": "parchemin-mineure",
+        "label": "Magie Mineure",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "mineure",
+              "ni": 0,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 25,
+        "id": "parchemin-arcane",
+        "label": "Arcane",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "ni": 1,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 26,
+        "max": 33,
+        "id": "parchemin-bete",
+        "label": "Bête",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "bete"
+              },
+              "ni": 2,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 34,
+        "max": 41,
+        "id": "parchemin-mort",
+        "label": "Mort",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "mort"
+              },
+              "ni": 3,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 42,
+        "max": 49,
+        "id": "parchemin-feu",
+        "label": "Feu",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "feu"
+              },
+              "ni": 4,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 50,
+        "max": 57,
+        "id": "parchemin-cieux",
+        "label": "Cieux",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "cieux"
+              },
+              "ni": 5,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 58,
+        "max": 65,
+        "id": "parchemin-metal",
+        "label": "Métal",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "metal"
+              },
+              "ni": 5,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 66,
+        "max": 73,
+        "id": "parchemin-vie",
+        "label": "Vie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "vie"
+              },
+              "ni": 6,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 74,
+        "max": 81,
+        "id": "parchemin-lumiere",
+        "label": "Lumière",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "lumiere"
+              },
+              "ni": 7,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 82,
+        "max": 89,
+        "id": "parchemin-ombres",
+        "label": "Ombres",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "ombres"
+              },
+              "ni": 8,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 90,
+        "max": 90,
+        "id": "parchemin-magie-naturelle",
+        "label": "Magie naturelle",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "magie-naturelle"
+              },
+              "ni": 9,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 91,
+        "max": 93,
+        "id": "parchemin-sorcellerie",
+        "label": "Sorcellerie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "sorcellerie"
+              },
+              "ni": 9,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 94,
+        "max": 96,
+        "id": "parchemin-demonologie",
+        "label": "Démonologie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "demonologie"
+              },
+              "ni": 10,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 97,
+        "max": 99,
+        "id": "parchemin-necromancie",
+        "label": "Nécromancie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "necromancie"
+              },
+              "ni": 11,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 100,
+        "max": 100,
+        "id": "parchemin-chaos",
+        "label": "Chaos",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "chaos",
+              "ni": 12,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "baguettes-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Baguettes magiques",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.444-452 (p.65)"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 32,
+        "id": "tirage-baguette-de-jade",
+        "label": "Baguette de jade",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-baguettes",
+              "secOcc": 1,
+              "row": "01–32",
+              "col": "Capacité",
+              "sum": "36e953bb4f12d182"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baguette-de-jade"
+            }
+          }
+        ]
+      },
+      {
+        "min": 33,
+        "max": 52,
+        "id": "tirage-baguette-de-jais",
+        "label": "Baguette de jais",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-baguettes",
+              "secOcc": 1,
+              "row": "33–52",
+              "col": "Capacité",
+              "sum": "8e84e24dedffd2c6"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baguette-de-jais"
+            }
+          }
+        ]
+      },
+      {
+        "min": 53,
+        "max": 74,
+        "id": "tirage-baguette-tellurique",
+        "label": "Baguette tellurique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-baguettes",
+              "secOcc": 1,
+              "row": "53–74",
+              "col": "Capacité",
+              "sum": "ddaee6670406afd4"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baguette-tellurique"
+            }
+          }
+        ]
+      },
+      {
+        "min": 75,
+        "max": 95,
+        "id": "tirage-baguette-des-vents",
+        "label": "Baguette des vents",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-baguettes",
+              "secOcc": 1,
+              "row": "75–95",
+              "col": "Capacité",
+              "sum": "f137535865a5f187"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baguette-des-vents"
+            }
+          }
+        ]
+      },
+      {
+        "min": 96,
+        "max": 100,
+        "id": "tirage-baton-interdit",
+        "label": "Bâton interdit",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-baguettes",
+              "secOcc": 1,
+              "row": "96–00",
+              "col": "Capacité",
+              "sum": "e9a40afe01a6c963"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-interdit"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "talismans-magiques",
     "type": "tables",
     "kind": "tiree",

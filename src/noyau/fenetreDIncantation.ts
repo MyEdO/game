@@ -12,7 +12,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FermeturesDuJet } from './rollFlowFactory';
 import { REGLAGE_DE_L_AXE, type ReglageDu } from './reglagesDuJet';
 import type { IdDeCapDePoussee, IdDeChoixDeCibles, IdDeFormeConjuree } from './designations';
-import { capsDePousseeEnAttente, choixDeCiblesEnAttente, choixDeCiblesRetenu, estCapDePoussee } from './reglagesDIncantation';
+import { blessuresContreDREnAttente, capsDePousseeEnAttente, choixDeCiblesEnAttente, choixDeCiblesRetenu, estCapDePoussee } from './reglagesDIncantation';
 import { acteursEnJeu, actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
@@ -104,6 +104,9 @@ export interface FenetreDIncantation {
   forme: ChoixNomme | null;
   cibles: ChoixNomme | null;
   critique: ChoixNomme<CritChoice> | null;
+  /** Les Blessures à perdre contre autant de DR quand le Sort échoue ; aucune n'est retenue avant le choix, qui les perd.
+   *  ADE II 04 l.452 */
+  blessures: ChoixNomme<number> | null;
   surincantation: SurincantationEnVue | null;
   /** Les pas de Surincantation de chaque axe ouvert, en choix réglés (`REGLAGE_DE_L_AXE`) : de 0 au budget, chaque pas
    *  avec la raison qui le refuse ; vide quand le jet n'ouvre aucun pas. LDB 47 l.15-17 */
@@ -153,6 +156,12 @@ export function refusDuChoixDeCibles(s: EtatDIncantation, id: IdDeChoixDeCibles)
 /** Refus du cap de poussée dans la phase ou hors des caps offerts. VDM 06 l.427 */
 export function refusDuCapDePoussee(s: EtatDIncantation, id: IdDeCapDePoussee): RaisonDuRefus | null {
   return refusDuReglage(s, 'directionDePoussee') ?? (estCapDePoussee(id) ? null : { motif: 'capDePousseeNonOffert' });
+}
+
+/** Refus de `n` Blessures perdues contre autant de DR, hors de la phase ou des bornes. ADE II 04 l.452 */
+export function refusDesBlessuresContreDR(s: EtatDIncantation, n: number): RaisonDuRefus | null {
+  return refusDuReglage(s, 'blessuresContreDR')
+    ?? (Number.isInteger(n) && n >= 1 && n <= (blessuresContreDREnAttente(s)?.max ?? 0) ? null : { motif: 'blessuresHorsBornes' });
 }
 
 /** Ce que permet maintenant la Surincantation du jet en attente : `null` sans jet, sans lanceur ou sans Sort. */
@@ -316,6 +325,11 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     critique: montre('effetCritique')
       ? choix('effetCritique', pc.critChoice ?? null, EFFETS_CRITIQUES.map((c) => ({
           valeur: c, libelle: t(`valeur.${c}`), refus: refusDuChoixCritique(s, c),
+        })))
+      : null,
+    blessures: montre('blessuresContreDR')
+      ? choix<number>('blessuresContreDR', null, Array.from({ length: blessuresContreDREnAttente(s)?.max ?? 0 }, (_, i) => ({
+          valeur: i + 1, libelle: String(i + 1), refus: refusDuReglage(s, 'blessuresContreDR'),
         })))
       : null,
     surincantation,

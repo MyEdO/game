@@ -349,8 +349,8 @@ export const availabilitySchema = enumNomme(LIBELLES_DE_DISPONIBILITE);
 /** Les Disponibilités qui se testent au d100 (`TestedAvailability`). LDB 59 l.25-30 */
 export const dispoPctAvailabilitySchema = enumNomme({ limitee: LIBELLES_DE_DISPONIBILITE.limitee, rare: LIBELLES_DE_DISPONIBILITE.rare } satisfies Record<TestedAvailability, string>);
 /** Les effets DURABLES qu'une op pose (`effetDurable`, `ActiveEffect.effectId`) et que la Condition `effetDurable` lit.
- *  CRB 047 l.89 ; DSLF 059 l.29 */
-export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', battue: 'Battu', distrait: 'Distrait', 'gros-bras': 'Gros bras à appeler' });
+ *  CRB 047 l.89 ; DSLF 059 l.29 ; ADE II 04 l.451 */
+export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', battue: 'Battu', distrait: 'Distrait', 'gros-bras': 'Gros bras à appeler', 'vents-defavorables-ignores': 'Vents défavorables ignorés' });
 /** Niveau d'une Faveur (`FavorLevel`, `src/engine/favor.ts`). LDB 23 l.145-151 */
 export const favorLevelSchema = enumNomme({
   mineure: 'Faveur Mineure',
@@ -1355,6 +1355,17 @@ export const objetDonneSchema = ref(idDObjetDonne);
 /** L'objet que donne un `giveTrapping`, et la spécialisation qu'il reçoit (`ItemInstance.spec`), désignée dans le pool
  *  que son trapping déclare (`specsSource`). VDM 12 l.364 */
 export const objetDonneSpecialisableSchema = refOuSpec('trapping', undefined, 'specSeule', idDObjetDonne);
+
+/** Le Sort qu'un objet donné porte par tirage (`tirerLeSort`, `engine/lecture.ts`) : de `famille` et de `domaine`, un Sort
+ *  d'Arcane commun sans `domaine` ; `ni`, le Niveau d'Incantation au plus que sa rangée donne au second jet, tiré sur `table`.
+ *  ADE II 04 l.402-416 */
+export const sortTireSchema = nommerChamps(z.strictObject({
+  famille: enumNomme({ mineure: 'Magie Mineure', arcane: 'Arcane', chaos: 'Chaos' }),
+  domaine: ref('domain').optional(),
+  ni: z.number().int().min(0),
+  table: ref('table', undefined, 'tiree'),
+}), { famille: { label: 'famille' }, domaine: { label: 'Domaine' }, ni: { label: 'Niveau d’Incantation au plus' }, table: { label: 'table du second jet' } });
+export type SortTire = z.output<typeof sortTireSchema>;
 
 type FauteDApparence = { readonly path: readonly (string | number)[]; readonly message: string };
 

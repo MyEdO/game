@@ -21500,7 +21500,10 @@
         }
       }
     ],
-    "maison": "VDM 12 l.46 : le bâton attire « les Vents de Magie que le lanceur de sorts utilise » ; lecture maison révisable : un bâton sans Domaine nommé suit celui de son porteur. VDM 12 l.50 : le bâton qui attire Dhar est source d’Exposition Mineure ; lecture maison révisable (ADE II 04 l.430-432) : celui de la Nécromancie, de la Démonologie ou de la Magie du Chaos, pas celui de la Sorcellerie, qui puise dans tous les Vents."
+    "maison": "VDM 12 l.46 : le bâton attire « les Vents de Magie que le lanceur de sorts utilise » ; lecture maison révisable : un bâton sans Domaine nommé suit celui de son porteur. VDM 12 l.50 : le bâton qui attire Dhar est source d’Exposition Mineure ; lecture maison révisable (ADE II 04 l.430-432) : celui de la Nécromancie, de la Démonologie ou de la Magie du Chaos, pas celui de la Sorcellerie, qui puise dans tous les Vents.",
+    "artefact": {
+      "id": "baton"
+    }
   },
   {
     "id": "baguette-de-jade",
@@ -21560,7 +21563,10 @@
         "facteur": 2
       }
     ],
-    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31)."
+    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "artefact": {
+      "id": "baguette"
+    }
   },
   {
     "id": "baguette-de-jais",
@@ -21620,7 +21626,222 @@
         "facteur": 2
       }
     ],
-    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31)."
+    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "artefact": {
+      "id": "baguette"
+    }
+  },
+  {
+    "id": "baguette-tellurique",
+    "type": "trappings",
+    "label": "Baguette tellurique",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "improvised": true,
+    "enc": 0,
+    "availability": null,
+    "reach": "Variable",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "inoffensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-baguettes",
+          "secOcc": 1,
+          "row": "53–74",
+          "col": "Capacité",
+          "sum": "ddaee6670406afd4"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.450"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "enMainPrincipale": true,
+    "passive": [
+      {
+        "op": "imparfaiteMineureIgnoree"
+      }
+    ],
+    "recharge": {
+      "heures": 24
+    },
+    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "artefact": {
+      "id": "baguette"
+    }
+  },
+  {
+    "id": "baguette-des-vents",
+    "type": "trappings",
+    "label": "Baguette des vents",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "improvised": true,
+    "enc": 0,
+    "availability": null,
+    "reach": "Variable",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "inoffensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-baguettes",
+          "secOcc": 1,
+          "row": "75–95",
+          "col": "Capacité",
+          "sum": "f137535865a5f187"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.451"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "enMainPrincipale": true,
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "roundDeCombat"
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "effetDurable",
+              "effet": "vents-defavorables-ignores",
+              "durationRounds": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "recharge": {
+      "heures": 24
+    },
+    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "artefact": {
+      "id": "baguette"
+    }
+  },
+  {
+    "id": "baton-interdit",
+    "type": "trappings",
+    "label": "Bâton interdit",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "improvised": true,
+    "enc": 0,
+    "availability": null,
+    "reach": "Variable",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "inoffensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-baguettes",
+          "secOcc": 1,
+          "row": "96–00",
+          "col": "Capacité",
+          "sum": "e9a40afe01a6c963"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.452"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "enMainPrincipale": true,
+    "passive": [
+      {
+        "op": "blessuresContreDR",
+        "max": 3
+      }
+    ],
+    "recharge": {
+      "heures": 24
+    },
+    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "artefact": {
+      "id": "baguette"
+    }
   },
   {
     "id": "parchemin-de-sort",
@@ -21699,7 +21920,10 @@
         }
       }
     },
-    "maison": "VDM 12 l.61 : un parchemin de la Sorcellerie est source d’Exposition Mineure, quand ADE II 04 l.418 la dit modérée ; lecture maison révisable : le livre le plus récent, celui dont vient la fiche. VDM 12 l.61 ne dit rien de la Magie naturelle : l’Exposition Mineure vient d’ADE II 04 l.418. LDB 10 l.650 : lire demande le Talent Lire/Écrire."
+    "maison": "VDM 12 l.61 : un parchemin de la Sorcellerie est source d’Exposition Mineure, quand ADE II 04 l.418 la dit modérée ; lecture maison révisable : le livre le plus récent, celui dont vient la fiche. VDM 12 l.61 ne dit rien de la Magie naturelle : l’Exposition Mineure vient d’ADE II 04 l.418. LDB 10 l.650 : lire demande le Talent Lire/Écrire.",
+    "artefact": {
+      "id": "parchemin"
+    }
   },
   {
     "id": "l-ami-debauche",

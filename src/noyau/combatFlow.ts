@@ -828,7 +828,7 @@ import { spellIsOffensive } from '../engine/polariteDesOps';
 import { chargeReach, testDuCavalier } from '../engine/movement';
 import { formatDice, type DiceSpec, type RNG } from '../engine/dice';
 import { decharger } from '../engine/recharge';
-import { pouvoirDeLObjet } from '../engine/consumables';
+import { objetChargeDe, pouvoirDeLObjet } from '../engine/consumables';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
 import { peserLesBandes } from './deroute';
@@ -2010,7 +2010,7 @@ export function previewCast(
   const target = castingValue(caster, ci, cat);
   const advLine = advantageModLine(caster, cat); // Tests d'Incantation
   const penLine = castPenaltyLine(caster, ci.skill.id, ci.sort, cat); // contrecoups actifs (Imparfaite/Colère), sort ouvert
-  const windsLine = opts?.ctx ? ventsAnnonces(opts.ctx.s.battle, !!opts.jete) : null;
+  const windsLine = opts?.ctx ? ventsAnnonces(opts.ctx.s.battle, caster, spell, !!opts.jete) : null;
   const windsMod = windsLine?.value ?? 0;
   const ctx = opts?.ctx ? castContextMods(opts.ctx.s, caster, opts.ctx.target, spell, { skipWard: opts.ctx.skipWard }, cat) : null;
   const mods: ModLine[] = [
@@ -4523,7 +4523,7 @@ export function applyFocusInterruption(get: Get, set: SetFn, focuser: Combatant)
   const lines: EntreeDuJournal[] = [{ sorte: 'focalisation', lanceur: nomDe(focuser), sort: { id: focusedSpellId }, issue: { id: 'perdue', dr: focuser.focus.dr } }];
   focuser.focus = undefined;
   const compUsed = useSpellComponent(focuser, focusedSpellId, lines, get().catalogue); // un composant couvre aussi la Focalisation (incantation en cours)
-  lines.push(...applyMiscast(get, set, focuser, 'mineure', { componentDowngrade: compUsed, domainId: sort?.domainId?.id }));
+  lines.push(...applyMiscast(get, set, focuser, 'mineure', { componentDowngrade: compUsed, domainId: sort?.domainId?.id, horsDuTest: true }));
   enfilerAuJournal(get, set, lines, focuser.id);
 }
 
@@ -6375,16 +6375,17 @@ function liveSinPoints(caster: Combatant, severity: MiscastSeverity): number {
 /**
  * Tire sur la table d'Incantation Imparfaite / Colère des dieux et applique au
  * LANCEUR les effets mécaniques modélisés (États, Blessures ignorant BE+PA,
- * réduction à 0 + Inconscient). Retourne les entrées de journal.
+ * réduction à 0 + Inconscient). Retourne les entrées de journal. `horsDuTest` : l'Imparfaite ne naît pas d'un Test
+ * d'Incantation ou de Focalisation, aucun objet n'offre de l'ignorer. ADE II 04 l.450
  */
-export function applyMiscast(get: Get, set: SetFn, caster: Combatant, severity: MiscastSeverity, opts?: { suppressReveal?: boolean; componentDowngrade?: boolean; sorceryCorruption?: boolean; domainId?: string; targetIds?: string[]; divinite?: string }): EntreeDuJournal[] {
+export function applyMiscast(get: Get, set: SetFn, caster: Combatant, severity: MiscastSeverity, opts?: { suppressReveal?: boolean; componentDowngrade?: boolean; sorceryCorruption?: boolean; domainId?: string; targetIds?: string[]; divinite?: string; horsDuTest?: boolean }): EntreeDuJournal[] {
   // LDB 46 l.111
   if (opts?.componentDowngrade && severity !== 'colere') {
     const downgraded = componentDowngrade(severity);
     if (downgraded === null) return [entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee' })];
     return [
       entreeDEtapeDuSort({ etape: 'imparfaiteDegradee', lanceur: { id: caster.id, nom: nomDe(caster) } }),
-      ...applyMiscast(get, set, caster, downgraded, { suppressReveal: opts.suppressReveal, sorceryCorruption: opts.sorceryCorruption, domainId: opts.domainId, targetIds: opts.targetIds }),
+      ...applyMiscast(get, set, caster, downgraded, { suppressReveal: opts.suppressReveal, sorceryCorruption: opts.sorceryCorruption, domainId: opts.domainId, targetIds: opts.targetIds, horsDuTest: opts.horsDuTest }),
     ];
   }
   const ignoree = severity === 'mineure' ? maladresseIgnoree(get, set, caster) : null;
@@ -6397,6 +6398,17 @@ export function applyMiscast(get: Get, set: SetFn, caster: Combatant, severity: 
     ...(opts?.targetIds?.length ? { targetIds: opts.targetIds } : {}),
     ...(opts?.divinite ? { divinite: opts.divinite } : {}),
   };
+  const objet = severity === 'mineure' && !opts?.horsDuTest
+    ? objetChargeDe(caster, 'imparfaiteMineureIgnoree', objetDuNarratif(get().campaignNarratif, get().catalogue), get().gameTime)?.objet : undefined;
+  if (objet) {
+    pushChoice(set, (index) => ({
+      id: `imparfaiteAIgnorer-${caster.id}-${index}`, kind: 'imparfaiteAIgnorer', actorId: caster.id, icon: 'feu/explosif',
+      label: tr('step.imparfaiteAIgnorer', { objet: dataLabel(objet.label) }),
+      options: [{ key: 'ignorer', label: tr('step.imparfaiteAIgnorer.ignorer') }, { key: 'subir', label: tr('step.imparfaiteAIgnorer.subir') }],
+      defaultChoice: 'ignorer', incantationImparfaite: ctx,
+    }));
+    return [];
+  }
   // Le tirage de la table est une étape à TABLE, poussée NON RÉSOLUE (#1426) : aucun effet n'est
   // appliqué avant que le DERNIER dé ne tombe (relances comprises), et il tombe au RANG de l'étape.
   // Ce qu'il advient de l'étape appartient au socle (`cascade.poserLeCurseur`) : fenêtre pour le
@@ -6625,7 +6637,7 @@ export function jetNaturelDIncantation(
   const ctx = castContextMods(s, lanceur, cible, spell, { skipWard: zoneNonPosee }, cat);
   const missile = p.missile && !zoneNonPosee;
   const discreet = !!p.discreet && castInfoIsPrayer(spell) && !!regle('priere-conviction', cat);
-  return { difficulty: discreetPrayerDifficulty(castInfo(spell).difficulte ?? DIFFICULTE_PAR_DEFAUT, discreet), ward: ctx.total + windsMagicModOf(s.battle), missile };
+  return { difficulty: discreetPrayerDifficulty(castInfo(spell).difficulte ?? DIFFICULTE_PAR_DEFAUT, discreet), ward: ctx.total + windsMagicModOf(s.battle, lanceur, spell), missile };
 }
 
 /** Test d'Incantation (verbe `lancer` du flux `incantation`, `FLOWS.incantation.onRoll`). */
@@ -10580,10 +10592,10 @@ export function etapeDeFocalisation(get: Get, lanceur: Combatant, spell: SpellDa
   const ni = niSansFocalisation(spell, lanceur, cat);
   const ctx = { spell, sea: { atSea: seaMagicContext(s).atSea } };
   const toujours = castTestDRModsInconditionnels(lanceur, 'focalisation', ctx, cat);
-  const nommees = [castPenaltyLine(lanceur, 'focalisation', undefined, cat), ventsAnnonces(s.battle, false)].filter((l): l is ModLine => l !== null);
+  const nommees = [castPenaltyLine(lanceur, 'focalisation', undefined, cat), ventsAnnonces(s.battle, lanceur, spell, false)].filter((l): l is ModLine => l !== null);
   return monoStep({
     id: idDansLaSequence(get, FOCALISATION_KIND), kind: FOCALISATION_KIND, label: dataLabel(spell.label), difficulty: 'intermediaire', actor: lanceur,
-    ligne: { test: { skill }, valeur: focalisationValue(lanceur, skill, cat) + windsMagicModOf(s.battle), valeurEtrangere: true, dansLaValeur: nommees },
+    ligne: { test: { skill }, valeur: focalisationValue(lanceur, skill, cat) + windsMagicModOf(s.battle, lanceur, spell), valeurEtrangere: true, dansLaValeur: nommees },
     stake: stakeRef('flux', 'focalisation-test', { values: { ni } }, cat),
     bonusSlOnSuccess: castTestDRModsSurReussite(lanceur, 'focalisation', ctx, cat),
     extendedDrTarget: ni,
@@ -11636,7 +11648,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'absorption', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'localisationDeCritique', 'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'localisationDeCritique', 'imparfaiteAIgnorer', 'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -11964,6 +11976,20 @@ export const TABLES = {
       else if (d.distancePosee !== undefined) faireTomber(get, set, d, total, d.distancePosee * METRES_PAR_UNITE[d.unite]);
       else ouvrirLaDispersion(set, { ...d, direction: total }, get().catalogue);
       return { applique: [] };
+    },
+    /** L'Imparfaite Mineure est ignorée, et l'objet qui la piège se décharge ; sinon, ou l'objet perdu à la décision, elle se
+     *  tire. ADE II 04 l.450 */
+    imparfaiteAIgnorer: (get, set, step, caster) => {
+      const ctx = step.incantationImparfaite;
+      if (!ctx || !caster || (step.chosen !== 'ignorer' && step.chosen !== 'subir')) return;
+      const { catalogue, gameTime, campaignNarratif } = get();
+      const charge = step.chosen === 'ignorer' ? objetChargeDe(caster, 'imparfaiteMineureIgnoree', objetDuNarratif(campaignNarratif, catalogue), gameTime) : undefined;
+      if (charge) {
+        if (charge.pouvoir) decharger(charge.objet, charge.pouvoir, gameTime);
+        return { applique: [entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', ...(charge.pouvoir ? { par: charge.pouvoir.src } : {}) })] };
+      }
+      const tirage = tableStep(miscastTableSpec(caster, ctx, `${step.id}-table`, catalogue));
+      return { ...(tirage ? { insert: [tirage] } : {}), applique: emitMiscastTriggered(get, set, caster) };
     },
     /** La saisie au vol de l'arme désarmée est décidée : saisie, l'arme va à l'attaquant contre son Momentum ; sinon, ou
      *  sans Momentum à la décision, elle vole. CRB 021 l.195 */

@@ -18,6 +18,7 @@ import {
   moneyPartialSchema,
   objetDonneSchema,
   objetDonneSpecialisableSchema,
+  sortTireSchema,
   OBJETS_DU_PROJET,
 } from './valeurs';
 import { proseNommee } from './prose';
@@ -1785,6 +1786,11 @@ const DECLARATIONS_D_OPS = {
   multiplieLesSorts: nommerChamps(z.strictObject({
     op: z.literal('multiplieLesSorts'), axe: enumNomme({ portee: 'Portée', duree: 'Durée' }), facteur: z.number().int().min(2),
   }), { op: { label: "opération" }, axe: { label: "axe multiplié" }, facteur: { label: "facteur" } }),
+  /** Lu par `applyMiscast` (`noyau/combatFlow.ts`). ADE II 04 l.450 */
+  imparfaiteMineureIgnoree: nommerChamps(z.strictObject({ op: z.literal('imparfaiteMineureIgnoree') }), { op: { label: "opération" } }),
+  /** Le lanceur d'un Sort échoué perd jusqu'à `max` Blessures, une par DR ajouté à son Test (réglage d'incantation du même nom).
+   *  ADE II 04 l.452 */
+  blessuresContreDR: nommerChamps(z.strictObject({ op: z.literal('blessuresContreDR'), max: z.number().int().min(1) }), { op: { label: "opération" }, max: { label: "Blessures au plus" } }),
   incomingSpellDRMod: nommerChamps(z.strictObject({ op: z.literal('incomingSpellDRMod'), amount: formuleSansTirageSchema }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   castPenalty: nommerChamps(z.strictObject({
     op: z.literal('castPenalty'),
@@ -1853,11 +1859,12 @@ const DECLARATIONS_D_OPS = {
     op: z.literal('giveTrapping'),
     apparence: ref('apparence').optional(),
     objet: objetDonneSpecialisableSchema.optional(),
+    sortTire: sortTireSchema.optional(),
     custom: z.string().optional(),
     count: formulaSchema.optional(),
     perSL: perSLSchema.optional(),
     price: nommerChamps(z.strictObject({ gold: formulaSchema, silver: formulaSchema, brass: formulaSchema }), { gold: { label: "couronnes d’or" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, silver: { label: "pistoles d’argent" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, brass: { label: "sous de cuivre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }).optional(),
-  })), { op: { label: "opération"  }, apparence: { label: "apparence" }, objet: { label: "objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, price: { label: "prix" } }),
+  })), { op: { label: "opération"  }, apparence: { label: "apparence" }, objet: { label: "objet" }, sortTire: { label: "Sort tiré que porte l’objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, price: { label: "prix" } }),
   summon: nommerChamps(z.strictObject({
     op: z.literal('summon'),
     creature: ref('creature'),
@@ -3485,6 +3492,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   incomingAdvantage: 'Avantage donné à l’attaquant',
   castingNumberMod: 'Modif. au Niveau d’Incantation des Sorts lancés',
   multiplieLesSorts: 'Portée ou Durée des Sorts lancés multipliée',
+  imparfaiteMineureIgnoree: 'Ignore une Incantation Imparfaite Mineure',
+  blessuresContreDR: 'Blessures perdues contre des DR à un Sort échoué',
   incomingSpellDRMod: 'Modif. au DR des Sorts qui l’affectent (par point/Indice)',
   sbBonus: '+Bonus de Force aux Dégâts',
   endPsych: 'Fin d’un état psychologique',

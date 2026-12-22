@@ -259,6 +259,10 @@ import {
   removeActiveEffects,
 } from '../engine/conditions';
 import { applyActiveEffect } from '../engine/effetsActifs';
+import { applyOps } from '../engine/ops';
+import { decharger } from '../engine/recharge';
+import { blessuresContreDREnAttente } from './reglagesDIncantation';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
 import { inciserLeSymptome, traiterLaMaladie } from '../engine/disease';
 import {
@@ -363,6 +367,7 @@ import {
   refusDeLaForme,
   refusDeLaPose,
   refusDuCapDePoussee,
+  refusDesBlessuresContreDR,
   refusDuChoixCritique,
   refusDuChoixDeCibles,
   refusDuPasDeSurincantation,
@@ -400,6 +405,7 @@ import {
   jetImmunise,
   type CloturesDuJet,
   parryWeaponOf,
+  incantationAvecDR,
 } from './rollFlowSpecs';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
@@ -2784,6 +2790,21 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       discret: (discreet) => {
         const pc = get().pendingCast;
         if (pc) set({ pendingCast: { ...pc, discreet } });
+      },
+      /** Refusé par `refusDesBlessuresContreDR`, que la fenêtre lit aussi. ADE II 04 l.452 */
+      blessuresContreDR: (n) => {
+        if (refuseSi(get, set, (s) => refusDesBlessuresContreDR(s, n))) return;
+        const pc = garanti(get().pendingCast, 'pendingCast', 'Blessures contre DR');
+        const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'Blessures contre DR');
+        const { objet, pouvoir } = garanti(blessuresContreDREnAttente(get()), pc.spellId, 'Blessures contre DR');
+        if (pouvoir) decharger(objet, pouvoir, get().gameTime);
+        const suite = incantationAvecDR(get(), pc, lanceur, n);
+        const lignes = applyOps(lanceur, [{ op: 'wounds', amount: n, ignoreTB: true, ignoreAP: true }], {
+          idNeuf: get().forgerUnId, rng: battleRng(), auteurId: lanceur.id, catalogue: get().catalogue,
+          ...(pouvoir ? { source: pouvoir.src } : {}), ...crochetsDeBlessure(get, set),
+        });
+        set({ ...touchActors(get()), pendingCast: { ...pc, ...suite } });
+        journaliser(get, set, lignes, 'etat', { actorId: lanceur.id });
       },
       jetsDeTable: (n) => {
         const pc = get().pendingCast;

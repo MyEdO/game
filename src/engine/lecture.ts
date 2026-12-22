@@ -7,6 +7,12 @@ import type { Flow } from './flowCore';
 import { avecLArgument } from './flowCore';
 import type { RaisonDuRefus } from './journal';
 import type { TrappingData } from '../data/schemas/trappings.types';
+import type { SortTire } from '../data/schemas/grammaire/valeurs';
+import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
+import { garanti } from '../lib/garanti';
+import { rollDice, tirerUn, type RNG } from './dice';
+import { findTableEntry } from './tables';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { argumentDeLObjet } from './argumentDeLObjet';
 import { ficheDObjetPorte, type TrappingResolver } from './items';
@@ -57,4 +63,23 @@ export function lectureDe(
 export function effetsDeLaLecture(item: ItemInstance, resoudre: TrappingResolver, cat: Catalogue): Flow | undefined {
   const fiche = ficheDObjetPorte(item, resoudre);
   return fiche?.lecture?.effets && avecLArgument(fiche.lecture.effets, argumentDeLObjet(item, fiche, cat));
+}
+
+/** Les Sorts de `tire` au Niveau d'Incantation le plus proche de `ni` sans le dépasser, au plus bas quand tous le dépassent ;
+ *  jamais un Rituel. ADE II 04 l.402 */
+export function sortsAuNi(tire: Pick<SortTire, 'famille' | 'domaine'>, ni: number, cat: Catalogue): EntreeDuDataset<'spells'>[] {
+  const sorts = collectionDuCatalogue('spells', cat).flatMap((s) => (s.family === tire.famille && s.cn !== null && !s.isRitual
+    && (tire.domaine ? s.domainId?.id === tire.domaine.id : s.family !== 'arcane' || !!s.commun) ? [{ s, cn: s.cn }] : []));
+  const atteints = sorts.filter(({ cn }) => cn <= ni);
+  const retenu = atteints.length ? Math.max(...atteints.map(({ cn }) => cn)) : Math.min(...sorts.map(({ cn }) => cn));
+  return sorts.filter(({ cn }) => cn === retenu).map(({ s }) => s);
+}
+
+/** Tire le Sort de `tire` : le second jet donne le Niveau d'Incantation au plus, puis l'un des Sorts à ce Niveau.
+ *  ADE II 04 l.402-416 */
+export function tirerLeSort(tire: SortTire, rng: RNG, cat: Catalogue): string {
+  const { id } = tire.table;
+  const { ops } = findTableEntry(findEffectTableById(id, cat).entries, rollDice(effectTableDie(id, cat), rng));
+  const ni = garanti(ops.flatMap((o) => (o.op === 'giveTrapping' && o.sortTire ? [o.sortTire.ni] : []))[0], id, 'Niveau d’Incantation de la rangée tirée');
+  return garanti(tirerUn(sortsAuNi(tire, ni, cat), rng), tire.domaine?.id ?? tire.famille, 'Sort tiré').id;
 }

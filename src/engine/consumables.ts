@@ -7,7 +7,7 @@
  */
 import { Combatant, ItemInstance, type EffectSource } from './types';
 import { avecLArgument, type Flow, type EffectOp, walkFlow } from './flowCore';
-import { resolveFormula, type Formula, type GameOp } from './ops';
+import { resolveFormula, type Formula, type GameOp, type OpPassive } from './ops';
 import { RNG } from './dice';
 import { ficheDObjetPorte, type TrappingResolver } from './items';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -15,7 +15,8 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { argumentDeLObjet } from './argumentDeLObjet';
 import { refKey } from './careerSlots';
-import type { PouvoirRechargeable } from './recharge';
+import { estCharge, type PouvoirRechargeable } from './recharge';
+import { passifsDeFicheDesObjets, type PorteurDObjets } from './passifsDObjet';
 
 /** Durée d'HORLOGE des effets durables d'un consommable (LDB 71/72 « Durée : … ») — UNE durée par objet
  *  (une drogue a UNE durée, pas une par op). Résolue AU BOIRE (`consumableUntilTime`), avec dés
@@ -98,6 +99,19 @@ export function usageConsommeLObjet(item: Pick<ItemInstance, 'trappingId'>, reso
 export function pouvoirDeLObjet(item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): PouvoirRechargeable | null {
   const fiche = ficheDObjetPorte(item, resolveTrapping);
   return fiche?.recharge ? { src: { kind: 'objet', id: fiche.id }, recharge: fiche.recharge } : null;
+}
+
+/** L'objet de `c` qui agit sur lui et dont la fiche porte l'op passive `nom`, chargé à l'heure `maintenant`, avec l'op et le
+ *  pouvoir qu'elle dépense ; `undefined` sans un tel objet. ADE II 04 l.442, l.450, l.452 */
+export function objetChargeDe<N extends OpPassive['op']>(
+  c: PorteurDObjets, nom: N, resolveTrapping: TrappingResolver, maintenant: number,
+): { objet: ItemInstance; op: Extract<OpPassive, { op: N }>; pouvoir: PouvoirRechargeable | null } | undefined {
+  for (const { objet, ops } of passifsDeFicheDesObjets(c)) {
+    const op = ops.find((o): o is Extract<OpPassive, { op: N }> => o.op === nom);
+    const pouvoir = pouvoirDeLObjet(objet, resolveTrapping);
+    if (op && (!pouvoir || estCharge(objet, pouvoir, maintenant))) return { objet, op, pouvoir };
+  }
+  return undefined;
 }
 
 /** L'objet offre-t-il un usage de consommable ? */

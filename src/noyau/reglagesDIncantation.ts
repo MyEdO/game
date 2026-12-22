@@ -12,7 +12,9 @@ import { actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { entreeDe, regle, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { castInfoIsPrayer, incantationCritique } from '../engine/magic';
+import { castInfoIsPrayer, incantationCritique, issueDuJetDIncantation } from '../engine/magic';
+import { objetChargeDe } from '../engine/consumables';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { spellEffectOps, type Condition } from '../engine/flowCore';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { spellHasOvercastTableRoll } from '../engine/overcast';
@@ -73,9 +75,23 @@ export function capsDePousseeEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
   return auChoix ? CAPS_DE_POUSSEE.map((id) => ({ id, label: t(`incantation.direction.${id}`) })) : [];
 }
 
+/** L'objet chargé par lequel le lanceur du Sort échoué sous son NI peut perdre des Blessures contre des DR, et combien au
+ *  plus ; `undefined` quand il n'y peut rien. ADE II 04 l.452 */
+export function blessuresContreDREnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
+  const cat = catalogueDu(s);
+  const pc = s.pendingCast;
+  const sort = pc && entreeDe('spells', pc.spellId, cat);
+  const lanceur = pc && actorIn(s, pc.casterId);
+  if (!pc?.result || !sort || !lanceur || castInfoIsPrayer(sort)) return undefined;
+  const charge = objetChargeDe(lanceur, 'blessuresContreDR', objetDuNarratif(s.campaignNarratif, cat), s.gameTime);
+  if (!charge || !('ni' in issueDuJetDIncantation(sort, pc.result))) return undefined;
+  const max = Math.min(charge.op.max, lanceur.wounds.current);
+  return max > 0 ? { ...charge, max } : undefined;
+}
+
 /** Les réglages de l'incantation qu'une offre ferme. */
 export type ReglageOffertDeLIncantation = Extract<
-  ReglageDu<'incantation'>, 'effetCritique' | 'formeConjuree' | 'choixDeCibles' | 'effetAuChoix' | 'directionDePoussee' | 'discret' | 'jetsDeTable'
+  ReglageDu<'incantation'>, 'effetCritique' | 'formeConjuree' | 'choixDeCibles' | 'effetAuChoix' | 'directionDePoussee' | 'discret' | 'jetsDeTable' | 'blessuresContreDR'
 >;
 
 /** Ce qui ferme le réglage `reglage` de l'incantation en attente là où il ne change rien au Sort ou que le moteur règle
@@ -104,6 +120,8 @@ export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, regla
     directionDePoussee: () => capsDePousseeEnAttente(s).length > 0,
     // LDB 40 l.42
     discret: () => castInfoIsPrayer(sort) && !!regle('priere-conviction', cat),
+    // ADE II 04 l.452
+    blessuresContreDR: () => blessuresContreDREnAttente(s) !== undefined,
     // EDOC 13 l.276
     jetsDeTable: () => !!jet?.cast && (pc.overcast?.duration ?? 0) > 0 && spellHasOvercastTableRoll(ops),
   } satisfies Record<ReglageOffertDeLIncantation, () => boolean>;
