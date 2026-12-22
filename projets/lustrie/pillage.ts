@@ -26,7 +26,7 @@ export function pillage(o: PartieDeLHote) {
     })),
     ...(maitre ? [{
       id: DEFI_DU_MAITRE, titre: 'Affronter le maître du site · ' + maitre.nom,
-      refus: s.party.some((h) => !isOutOfAction(h, s.catalogue)) ? null : 'Aucun héros en état de combattre.',
+      refus: s.party.some((h) => !isOutOfAction(h, s.catalogue)) ? null : t('refus.aucunCombattant'),
       jouer: () => o.partie.entrer({
         scene: { ...maitre.scene, id: s.forgerUnId('scene') },
         combat: { rencontre: maitre.rencontre, onVictory: victoire },

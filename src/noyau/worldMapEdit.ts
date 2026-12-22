@@ -38,7 +38,7 @@ import {
 } from './worldMap';
 import type { Scene } from './monde/scene';
 import type { Acces } from '../data/schemas/grammaire/acces';
-import type { DecorDeCarte, PoseDeCarte, TraceDeCarte, ZoneDeCarte } from '../data/schemas/grammaire/decor';
+import type { CollectionDuDecor, DecorDeCarte, PoseDeCarte, TraceDeCarte, ZoneDeCarte } from '../data/schemas/grammaire/decor';
 import { hash32 } from '../lib/hash';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { offresRenommees } from './monde/usable';
@@ -356,9 +356,6 @@ export function supprimerLieu(map: WorldMap, id: string): WorldMap {
   return { ...sansDepart, ...(depart && depart.id !== id ? { depart } : {}), places: map.places.filter((p) => p.id !== id) };
 }
 
-/** Une collection du décor d'une carte (`WorldMap.decor`) : ses poses, ses zones, ses tracés. */
-export type CollectionDuDecor = keyof DecorDeCarte;
-
 /** Un élément de la collection `C` du décor. */
 type ElementDuDecor<C extends CollectionDuDecor> = DecorDeCarte[C][number];
 
@@ -373,11 +370,11 @@ const BORNES_DU_PLAN_DE_CARTE = { min: 0, max: UNITES_DU_PLAN_DE_CARTE } as cons
 const dansLePlan = (pos: Pos): Pos => ({ x: plafonne(pos.x, BORNES_DU_PLAN_DE_CARTE), y: plafonne(pos.y, BORNES_DU_PLAN_DE_CARTE) });
 
 /** Le porteur `porteur` d'un décor (la carte, ou le plan d'une ville, `Region.plan`) dont la collection `collection` du
- *  décor devient `f(liste)`, le décor vidé retiré. */
+ *  décor devient `f(liste)`, le décor vidé et sans milieu retiré. */
 function surLeDecor<P extends { decor?: DecorDeCarte }, C extends CollectionDuDecor>(porteur: P, collection: C, f: (liste: DecorDeCarte[C]) => DecorDeCarte[C]): P {
   const decor: DecorDeCarte = { poses: [], zones: [], traces: [], ...porteur.decor };
   const apres = { ...decor, [collection]: f(decor[collection]) };
-  if (!apres.poses.length && !apres.zones.length && !apres.traces.length) {
+  if (!apres.poses.length && !apres.zones.length && !apres.traces.length && !apres.milieu) {
     const { decor: _decor, ...sans } = porteur;
     return sans as P;
   }
@@ -441,7 +438,7 @@ function sansDensiteMorte<E extends ElementDuDecor<CollectionDuDecor>>(e: E): E 
   return sans as E;
 }
 
-/** Patch de l'élément `id` de la collection `collection` du décor qui le porte (`surLesDecors`) (son motif, sa densité, sa largeur, son lieu) ; son id
+/** Patch de l'élément `id` de la collection `collection` du décor qui le porte (`surLesDecors`) ; son id
  *  et sa graine restent les siens, sa densité tombe avec un motif qui n'est pas semé (`sansDensiteMorte`). */
 export function majDuDecor<C extends CollectionDuDecor>(map: WorldMap, collection: C, id: string, patch: PatchDuDecor<C>): WorldMap {
   return surLesDecors(map, collection, (liste) => liste.map((e) => (e.id === id ? sansDensiteMorte({ ...e, ...patch }) : e)) as DecorDeCarte[C]);
