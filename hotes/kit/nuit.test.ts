@@ -41,7 +41,7 @@ it.each(['halte-feu', 'halte-toit'] as const)('conserve tous les gestes et le re
   const cibles = page.querySelectorAll('[data-zone="groupe.heros"] [data-jeu]');
   expect(cibles).toHaveLength(6);
   expect(jeuDuClic(page.querySelector('.dormeur[aria-pressed=true] span'))).toEqual(chambre('a').jeu);
-  expect(page.querySelector('.dormeur:disabled')?.getAttribute('title')).toBe('Pleine');
+  expect(page.querySelector('.dormeur:disabled')?.getAttribute('data-bulle')).toBe('Pleine');
   expect([...cibles].map(jeuDuClic)).toContainEqual(ration('b').jeu);
   expect(page.querySelector('button button')).toBeNull();
 });
