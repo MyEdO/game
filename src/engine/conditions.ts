@@ -32,6 +32,7 @@ import {
   type ReverseQuery,
   type ContexteDeTest,
   type CauseDuDeces,
+  type EffectSource,
 } from './types';
 import { evalCondition, flowLitLaCondition, walkFlow, type Condition } from './flowCore';
 import { conditionLockCtx } from './actorView';
@@ -277,13 +278,15 @@ export type PoseDEtat = Pick<ConditionInstance, 'escapeStrength' | 'escapeThresh
   enRencontre?: boolean;
   /** Origine de la pose, distincte de l'identité de son auteur. CRB 038 l.92 */
   causeDInconscience?: ActiveEffect['origineDuCoup'] | 'sort' | 'hemorragie';
+  /** L'objet qui pose, ou celui de l'État qui pose (`poserLEtat`, de la `source` du fait). CRB 040 l.5-7 ; CRB 042 l.135 */
+  source?: EffectSource;
   /** La pose est la fatigue de la Surcharge elle-même (`applyTravelFatigue`). LDB 61 l.33 */
   deLaSurcharge?: true;
 };
 /** La durée d'une pose, que son fait porte. */
 export type DureeDeLaPose = { roundsLeft: number } | { depuis: number; minutes: number } | { finDeRencontre: true };
 /** Ce que dit une pose au-delà de son État et de son compte. */
-export type ModalitesDePose = { pose?: Omit<PoseDEtat, 'derivedFrom'>; duree?: DureeDeLaPose; source?: SourceDuFait };
+export type ModalitesDePose = { pose?: Omit<PoseDEtat, 'derivedFrom' | 'source'>; duree?: DureeDeLaPose; source?: SourceDuFait };
 
 /** La durée `d` d'une pose, à l'échéance que porte l'instance (`untilTime`). */
 const dureeDeLInstance = (d: DureeDeLaPose | undefined) => (d && 'depuis' in d ? { untilTime: d.depuis + d.minutes } : d);
@@ -351,17 +354,18 @@ function poserLesPions(
   c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, dureeDeLaPose: DureeDeLaPose | undefined, cat: Catalogue, suites: Applique,
 ): void {
   let duree = dureeDeLInstance(dureeDeLaPose);
-  const { armeQuiEntrave, escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, difficulte, derivedFrom } = pose;
+  const { armeQuiEntrave, escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, difficulte, derivedFrom, source } = pose;
   // CRB 038 l.111+114+117+155. Un verrou ou une échéance peut n'appartenir qu'aux nouveaux pions.
   const etats = inscriptible(c).conditions;
   const existing = etats.find((x) => x.id === id);
-  const aSeparer = pose.pionDistinct || (existing?.pionsLies && duree && 'roundsLeft' in duree);
+  const aSeparer = pose.pionDistinct || (existing?.pionsLies?.some(aSaSuite) && duree && 'roundsLeft' in duree);
   const distinct = aSeparer && !etatNonCumulable(id, cat) && !derivedFrom
     && (pose.unlockBy || pose.lockedUntil || (duree && !('finDeRencontre' in duree)));
   const { lockedUntil, unlockBy } = distinct ? {} : pose;
   const echeance = distinct && duree && 'untilTime' in duree ? duree.untilTime : undefined;
   const rounds = distinct && duree && 'roundsLeft' in duree ? duree.roundsLeft : undefined;
   if (distinct) duree = undefined;
+  const partage = !!existing && natifs(existing) > 0;
   if (existing) {
     // CRB 042 l.5. Le sort plus ancien garde son échéance sur ses seuls pions natifs.
     if (distinct && existing.roundsLeft != null) {
@@ -412,13 +416,14 @@ function poserLesPions(
     const inst = existing ?? etats[etats.length - 1];
     if (!inst.critiquesLies?.includes(pose.critiqueId)) (inst.critiquesLies ??= []).push(pose.critiqueId);
   }
-  if (distinct || ((pose.critiqueId || armeQuiEntrave != null) && !derivedFrom && !etatNonCumulable(id, cat))) {
+  if (!derivedFrom && etatNonCumulable(id, cat)) lierLePionUnique(existing ?? etats[etats.length - 1], source, partage);
+  if (distinct || ((pose.critiqueId || armeQuiEntrave != null || source) && !derivedFrom && !etatNonCumulable(id, cat))) {
     const inst = existing ?? etats[etats.length - 1];
     const fin = natifs(inst);
     for (let rang = fin - value + 1; rang <= fin; rang++) {
       (inst.pionsLies ??= []).push({ rang, ...(pose.critiqueId && { critiqueId: pose.critiqueId }),
         ...(distinct && pose.lockedUntil && { lockedUntil: pose.lockedUntil }), ...(distinct && pose.unlockBy && { unlockBy: pose.unlockBy, ...(pose.deverrouillerSeulement && { deverrouillerSeulement: true as const }) }), ...(echeance != null && { jusquA: echeance }),
-        ...(rounds != null && { roundsLeft: rounds }), ...(armeQuiEntrave != null && { armeQuiEntrave }) });
+        ...(rounds != null && { roundsLeft: rounds }), ...(armeQuiEntrave != null && { armeQuiEntrave }), ...(source && { source }) });
     }
   }
   if (id === COND.hemorragique || id === COND.inconscient) {
@@ -571,6 +576,29 @@ export function pionsRetirables(c: Combatant, name: string, parSaSource = false,
 
 type PionLie = NonNullable<ConditionInstance['pionsLies']>[number];
 const natifs = (inst: ConditionInstance) => inst.value - (inst.derivedFrom?.stacks ?? 0);
+/** Le pion `p` a-t-il sa propre suite (échéance, verrou, main, arme, Critique), au-delà de sa seule provenance ? */
+const aSaSuite = ({ rang: _rang, source: _source, ...suite }: PionLie): boolean => Object.keys(suite).length > 0;
+
+/** L'objet à qui sont dus tous les pions de l'État `id` de `c`, `undefined` si l'un d'eux a une autre cause.
+ *  CRB 042 l.119+135 */
+function objetDeLEtat(c: Combatant, id: string): EffectSource | undefined {
+  const inst = c.conditions.find((x) => x.id === id);
+  if (!inst) return undefined;
+  const causes = Array.from({ length: natifs(inst) }, (_, k) => inst.pionsLies?.find((p) => p.rang === k + 1 && p.source));
+  const refs = [...causes.map((p) => (p ? effectRef(p) : undefined)), ...(inst.derivedFrom?.stacks ? [inst.derivedFrom.src] : [])];
+  const [premiere] = refs;
+  return premiere?.category === 'trappings' && refs.every((r) => memeSource(r, premiere)) ? { kind: 'objet', id: premiere.id } : undefined;
+}
+
+/** Le pion d'un État non cumulable n'est dû à l'objet `source` que s'il l'a posé seul : une autre cause qui le `partage`
+ *  le garde. LDB 16 l.115 ; CRB 040 l.7 */
+function lierLePionUnique(inst: ConditionInstance, source: EffectSource | undefined, partage: boolean): void {
+  const lien = inst.pionsLies?.find((p) => p.rang === 1);
+  if (!partage && source) { if (lien) lien.source = source; else (inst.pionsLies ??= []).push({ rang: 1, source }); return; }
+  if (!lien?.source || (source && memeSource(effectRef({ source }), effectRef(lien)))) return;
+  delete lien.source;
+  if (!aSaSuite(lien)) delete inst.pionsLies;
+}
 
 /** Le pion `p` résiste-t-il à un retrait ? Une échéance tient seule un pion de Blessure critique, et tout pion au repos.
  *  CRB 038 l.111-117 ; CRB 028 l.214 ; CRB 042 l.93-95 */
@@ -624,14 +652,14 @@ function retirerPionsCibles(c: Combatant, inst: ConditionInstance, cible: (p: Pi
   else solderLesCritiques(c, cat);
 }
 
-/** Retire de `c` les pions liés que `vise` désigne, sans toucher leurs voisins, chaque retrait dit par son fait.
+/** Retire de `c` les pions liés que `vise` désigne dans leur État, sans toucher leurs voisins, chaque retrait dit par son fait.
  *  CRB 038 l.117+155 ; LDB 62 l.258 ; CRB 086 l.238 */
-export function retirerLesPions(c: Combatant, vise: (p: PionLie) => boolean, journal: Applique, cat: Catalogue): void {
+export function retirerLesPions(c: Combatant, vise: (p: PionLie, inst: ConditionInstance) => boolean, journal: Applique, cat: Catalogue): void {
   for (const inst of [...c.conditions]) {
-    const n = inst.pionsLies?.filter(vise).length;
-    if (!n) continue;
-    journal.push(entreeDeFait(c, { genre: 'etat', cible: c.id, camp: campOf(c), id: inst.id, valeur: -n }));
-    retirerPionsCibles(c, inst, vise, journal, cat);
+    const vises = new Set(inst.pionsLies?.filter((p) => vise(p, inst)));
+    if (!vises.size) continue;
+    journal.push(entreeDeFait(c, { genre: 'etat', cible: c.id, camp: campOf(c), id: inst.id, valeur: -vises.size }));
+    retirerPionsCibles(c, inst, (p) => vises.has(p), journal, cat);
   }
 }
 
@@ -726,7 +754,9 @@ export function poserLEtat<N extends string>(
 export function poserLEtat(c: Combatant, id: string, n: number, cat: Catalogue, m: ModalitesDePose & { auteur?: string | null } = {}): Applique {
   const suites: Applique = [];
   let perte: FaitDAvantage | null = null;
-  const faits = faitsDesPoses(c, [id], () => { perte = poserEtat(c, id, n, m.auteur ?? null, m.pose ?? {}, m.duree, cat, suites); });
+  const entite = m.source?.entite;
+  const objet = entite?.kind === 'etat' ? objetDeLEtat(c, entite.id) : entite?.kind === 'objet' ? entite : undefined;
+  const faits = faitsDesPoses(c, [id], () => { perte = poserEtat(c, id, n, m.auteur ?? null, { ...m.pose, ...(objet && { source: objet }) }, m.duree, cat, suites); });
   const duree = m.duree && dureeDuFait(m.duree);
   return [
     ...faits.map((f) => entreeDeFait(c, duree ? { ...f, duree } : f, m.source)),

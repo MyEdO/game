@@ -95,7 +95,7 @@ import { entreeDeFait, type Applique, type FaitDeReserve } from '../engine/faits
 
 /** Les fermetures dont la fenêtre affiche le geste refusé avec sa raison. */
 export const FERMETURES_DITES: ReadonlySet<FermetureDuJet> = new Set<FermetureDuJet>([
-  'oppositionsDues', 'choixCritiqueDu', 'actionEngagee', 'etapeHoteEnAttente', 'horsSiege',
+  'oppositionsDues', 'choixCritiqueDu', 'actionEngagee', 'etapeHoteEnAttente', 'horsSiege', 'noteNonCouverte', 'revenusObliges', 'choixAReprendre',
 ]);
 
 /** Ce qui ferme chaque verbe de jet (`null` : ouvert), clôture (`valider`) comprise, lu par `RollFlowHandlers.fermetures`. */

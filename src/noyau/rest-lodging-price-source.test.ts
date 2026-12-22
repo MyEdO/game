@@ -249,6 +249,8 @@ describe('La nuit d’auberge sous le Catalogue de la partie', () => {
     cible.recomposer(catalogueDeLaNuit(71, 430, [couchageCommun, repasOffert]));
     ouvrir();
     expect(lire().pendingRest?.couchages.map(({ id }) => id)).toEqual(['commune', 'repas']);
+    expect(cote().note, 'la nuit s’ouvre sans ce que la bourse ne paie pas').toBeNull();
+    lire().fenetreChoisir('repos', 'couchage', 'commune', h.id);
     expect(toBrass(cote().note!.cout)).toBe(71);
     expect(cote().note?.couverte).toBe(false);
     lire().fenetreValider('repos');

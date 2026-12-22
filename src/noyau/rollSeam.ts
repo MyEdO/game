@@ -46,7 +46,7 @@ import type {
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
 import { enchainementOuvert, PENDING_BY_JET, type HostJet } from './slotsDeJet';
-import { designeDuSujet, rollLine, type RollLineDecl, type RollLineSpec } from './ligneDeJet';
+import { designeDuSujet, rollLine, type RollLineCombat, type RollLineDecl, type RollLineSpec } from './ligneDeJet';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
 import type { ModLine } from '../engine/combat';
@@ -101,10 +101,12 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
 import {
   clampTarget,
+  cibleDe,
   cibleDuTest,
   cibleMesuree,
   rollTest,
   ligneSansJet,
+  probabiliteDeReussite,
   refusSansJet,
   type CeQueTeste,
   type CibleMesuree,
@@ -643,13 +645,16 @@ export interface LigneDuGroupe {
   surLaCible?: ModLine[];
   pont?: string;
   whenHolds?: RollLineSpec['whenHolds'];
+  /** Le canal de combat du Test d'un jeteur SEUL : sa valeur suit le canal, qu'aucun Soutien ne fond. */
+  combat?: Extract<RollLineCombat, { kind: 'test' }>;
 }
 
 /** LA PORTE du Test de groupe (#6561) : les membres qui peuvent jeter `test`, chacun avec sa ligne montée et son
  *  Soutien, et le proposé (`acteur`, sa fiche) ; `null` si personne ne peut tenter. Toute désignation du jeteur d'un
  *  Test du groupe en part. Un Test à plusieurs voies se jette sur une seule : les candidats de chaque voie qu'au moins
  *  un membre peut tenter (`voies`, par `cleDuTeste`), celles que l'imposé peut tenter s'il en est, et la voie retenue
- *  (`voie`), celle du proposé de plus forte chance, dont sont le proposé et les candidats ; l'imposé qui n'en peut tenter
+ *  (`voie`), la plus sûre pour son proposé (`probabiliteDeReussite`, chaque voie à sa Difficulté), puis celle de plus
+ *  forte chance, dont sont le proposé et les candidats ; l'imposé qui n'en peut tenter
  *  aucune subit le Test sur la seule voie retenue.
  *  LDB 12 l.187-200 ; LDB 12 l.195 ; EDOC 08 l.27 */
 export function candidatsDuTest(
@@ -668,7 +673,8 @@ export function candidatsDuTest(
     }
     const chanceDuPropose = (jeu: NonNullable<ReturnType<typeof candidatsDuTest>>): number =>
       garanti(jeu.candidats.find((c) => c.id === jeu.acteur.id), jeu.acteur.id, 'proposé du Test').chance;
-    const retenue = maxBy([...parVoie], ([, jeu]) => chanceDuPropose(jeu))?.item;
+    const parChance = [...parVoie].sort(([, a], [, b]) => chanceDuPropose(b) - chanceDuPropose(a));
+    const retenue = maxBy(parChance, ([, jeu]) => probabiliteDeReussite(cibleDe(jeu.propose), undefined, cat))?.item;
     if (!retenue) return null;
     const [voie, jeu] = retenue;
     const voiesDuJeu = Object.fromEntries([...parVoie].map(([cle, j]) => [cle, { candidats: j.candidats, equipe: [j.propose.id, ...(j.propose.support?.ids ?? [])] }]));
@@ -681,7 +687,8 @@ export function candidatsDuTest(
   }, cat);
   if (!resultat) return null;
   const monter = ({ actor, voie, valeur, chance, eligibles, support }: (typeof resultat.candidats)[number]): CandidatDuTest => {
-    const difficulty = typeof ligne.difficulty === 'function' ? ligne.difficulty(actor) : ligne.difficulty;
+    const declaree = voie.difficulty ?? ligne.difficulty;
+    const difficulty = typeof declaree === 'function' ? declaree(actor) : declaree;
     const sources = ligne.sources?.(actor) ?? [];
     const surLeDR = ligne.surLeDR?.(actor) ?? [];
     const fondues = lignes(actor);
@@ -696,9 +703,11 @@ export function candidatsDuTest(
         actor,
         test: sujet,
         difficulty,
-        valeur: value,
-        ...(soutien ? { soutien } : {}),
-        ...(fondues.length ? { dansLaValeur: fondues } : {}),
+        ...(ligne.combat ? { combat: ligne.combat } : {
+          valeur: value,
+          ...(soutien ? { soutien } : {}),
+          ...(fondues.length ? { dansLaValeur: fondues } : {}),
+        }),
         ...(surLaCible.length ? { surLaCible } : {}),
         ...(sources.length ? { sources } : {}),
         ...(surLeDR.length ? { surLeDR: [...surLeDR] } : {}),

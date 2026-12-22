@@ -285,7 +285,7 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
       classe: `${adverse ? 'adverse' : ''}${aLaPlaceDe('situation').length ? ' etendu' : ''}`, tete: `${onglets}<div id="tour-outils">${outils}</div>${clouer()}`, attrs: `id="barre" data-piece="socle" ${place(CADRES.socle)}`,
     }),
     `<div id="actif-portrait" data-mobile data-ancre="ancre">${visage?.type === 'portrait' ? d.portrait(visage.combattant, 'maitre') : ''}</div>`,
-    `<div id="actif-nom" data-mobile data-ancre="ancre">${nom({ texte: esc(actif.nom), cle: "nom de l'actif" })}<div class="a rubrique" title="${(actif.arme ?? []).map((p) => esc(p.valeur ?? '')).join(', ')}">${(actif.arme ?? []).map((p) => esc(p.valeur ?? '')).join(separateur())}</div></div>`,
+    `<div id="actif-nom" data-mobile data-ancre="ancre" style="--lettres:${actif.nom.length}">${nom({ texte: esc(actif.nom), cle: "nom de l'actif" })}<div class="a rubrique" title="${(actif.arme ?? []).map((p) => esc(p.valeur ?? '')).join(', ')}">${(actif.arme ?? []).map((p) => esc(p.valeur ?? '')).join(separateur())}</div></div>`,
   ].join('') : '';
   const liste = offres.find((o): o is Choix => 'valeurs' in o && o.id === pressee);
   const candidat = liste?.valeurs.find((b) => b.id === survol);
@@ -460,9 +460,9 @@ function autre(e: Entite, d: DessinsDeLHote, cote: CoteDuCamp = 'droite'): strin
   });
 }
 
-/** Le Critique : son nom en titre, ses lignes, son effet, dessous. */
+/** Le Critique : son nom en titre, ses lignes, son effet, dessous, qui défilent. */
 const critique = (e: Entite): string =>
-  `<div id="critique">${titreDuPanneau({ texte: esc(e.nom) })}<p data-texte="texte du critique">${e.elements.flatMap((x) => (x.type === 'ligne' ? [esc(x.texte)] : [])).join(' ')}</p></div>`;
+  `<div id="critique">${titreDuPanneau({ texte: esc(e.nom) })}${defile(`<p data-texte="texte du critique">${e.elements.flatMap((x) => (x.type === 'ligne' ? [esc(x.texte)] : [])).join(' ')}</p>`)}</div>`;
 
 /** Un dé nu qui ne vise aucun seuil : le dé, vide avant le jet, ce qu'il lit (`lu`) et ce que l'étape en dit. */
 function deSeul(e: Entite): string {
@@ -521,7 +521,7 @@ function ligneDeLocalisation(c: Choix, d: DessinsDeLHote): string {
 /** Un choix court en options côte à côte sous son libellé (empilées : en dessous), la valeur pressée armée. */
 const optionsDuChoix = (variante?: 'empilee') => (c: Choix): string => regle({
   libelle: esc(c.libelle), variante,
-  valeur: options(c.valeurs.map((b) => plaque(esc(b.libelle), gesteDuBouton(b), { taille: 'petite', armee: b.presse, fermee: b.refus !== null }))),
+  valeur: options(c.valeurs.map((b) => plaque(esc(b.libelle), gesteDuBouton(b), { taille: 'petite', armee: b.presse, fermee: b.refus !== null, titre: esc(b.refus ?? b.detail ?? b.libelle) }))),
 });
 
 /** Une bascule d'un choix à deux valeurs, allumée quand la valeur pressée l'allume (`true`) ; un clic joue l'autre. */
@@ -768,7 +768,7 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: D
       })
       : { centre: html('centre') }),
   };
-  const plaques = (z[gestes] ?? []).map((b) => (b.type === 'bouton' ? bouton(b, d, 'geste') : dessinerLesElements([b], d)));
+  const plaques = (z[gestes] ?? []).filter((b) => b.type !== 'formulaire').map((b) => (b.type === 'bouton' ? bouton(b, d, 'geste') : dessinerLesElements([b], d)));
   // Une pause que rien n'occupe (le round qui débute sans choix) tient en son seul geste et laisse le plateau visible.
   if (prises.size === de('gauche').length && de('gauche').every((e) => e.id === 'annonce') && !restes) {
     return `${chrome}<div class="fenetre-nue" ${place(CADRES.fenetre)}>${cadre(`<div data-zone="${gestes}">${plaques.join('')}</div>`, { ruban: titre, fond: 'parchemin' })}</div>`;
@@ -779,7 +779,10 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: D
     ...de('gauche').flatMap((e) => (e.type === 'jet' ? e.reserves ?? [] : [])),
     ...choisis.flatMap((e) => (e.type === 'choix' ? e.page?.elements.flatMap((x) => (x.type === 'puce' && x.id.startsWith('reserve/') ? [x] : [])) ?? [] : [])),
   ];
-  return `${chrome}${fenetreDuBas(titre, places, plaques, { reserve: jetons.length ? reserves(jetonsDesReserves(jetons, d)) : '' })}`;
+  return `${chrome}${fenetreDuBas(titre, places, plaques, {
+    reserve: jetons.length ? reserves(jetonsDesReserves(jetons, d)) : '',
+    saisie: dessinerLesElements((z[gestes] ?? []).filter((b) => b.type === 'formulaire'), d),
+  })}`;
 }
 
 /** La fenêtre d'un jet ou d'une décision hors du combat (la route, la halle, la création), que `fenetreAuRole` pose : chaque jet garde sa

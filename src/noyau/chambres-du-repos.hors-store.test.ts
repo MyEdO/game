@@ -12,6 +12,8 @@ import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { toBrass } from '../engine/money';
+import { withBourseMoney } from '../engine/bourse';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 
@@ -27,9 +29,9 @@ const heros = (id: string): Combatant =>
     items: [], movement: 4,
   }) as Combatant);
 
-/** La nuit à l'auberge du groupe `ids` (`morts` tombés), chacun sans repas : seule la chambre se paie. */
+/** La nuit à l'auberge du groupe `ids` (`morts` tombés), chacun sa bourse, sans repas : seule la chambre se paie. */
 function nuitALAuberge(ids: string[], opts: { quality?: QualiteDeRepos; days?: number; morts?: string[] } = {}): void {
-  const party = ids.map((id) => ({ ...heros(id), ...(opts.morts?.includes(id) ? { dead: true } : {}) }));
+  const party = ids.map((id) => ({ ...withBourseMoney(heros(id), { gold: 10, silver: 0, brass: 0 }, idsDeTest), ...(opts.morts?.includes(id) ? { dead: true } : {}) }));
   banc.setState({ party, battle: null, pendingRest: null, scene: emptyScene('scene-test', 10, 10) });
   banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { auberge: true }, quality: opts.quality, days: opts.days });
   for (const id of Object.keys(banc.getState().pendingRest!.perHero)) banc.getState().fenetreChoisir('repos', 'pitance', 'rien', id);
