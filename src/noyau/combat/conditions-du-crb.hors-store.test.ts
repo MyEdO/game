@@ -180,10 +180,10 @@ describe('testMod en DR : le pire entre Conditions, une portée d’exception (C
     const c = porteur(CRB, [['extenue', 2]]);
     banc.setState({ party: [c] });
     const etape = monoStep({
-      id: 'guet', kind: 'fouilleDuSite', actor: c, label: dataLabel('Guet'), rollLabel: dataLabel('Guet'), difficulty: 'complexe', stake: flowStakeRef('site-decouverte'),
+      id: 'guet', kind: 'fouilleDuSite', actor: c, label: dataLabel(c.label), rollLabel: dataLabel(c.label), difficulty: 'complexe', stake: flowStakeRef('site-decouverte'),
       ligne: { test: { skill: { id: 'perception' } } },
     }, CRB);
-    openSequence(banc.getState, banc.setState, { title: dataLabel('Guet'), purpose: 'test', steps: [etape!] });
+    openSequence(banc.getState, banc.setState, { title: dataLabel(c.label), purpose: 'test', steps: [etape!] });
     const ligne = () => { const l = jetsEnVue(banc.getState())[0].lignes[0]; return l.genre === 'test' ? { parts: l.modsDR?.map((m) => m.dr), dr: l.jet?.dr } : null; };
     expect(ligne()).toEqual({ parts: [-1, -2], dr: undefined });
   });
