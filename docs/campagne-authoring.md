@@ -68,8 +68,8 @@ persistance — chaque combat spawn une coque fraîche.
   `{ id }` (`ref(portee)`, portée ouverte par la racine du projet). En MER, `at` (fraction 0-1, défaut 0.5)
   ANCRE l'embuscade de façon DÉTERMINISTE : elle se déclenche quand la distance franchit `at × km`, une
   fois par traversée, hors RNG (#212).
-- `sea: true` → voyage joué sur le navire de campagne (`src/noyau/seaVoyageFlow.ts`, cap `seaHeading`) ;
-  `river: true` → descente jouée jour par jour (`src/noyau/riverVoyageFlow.ts`, `riverPerils`/
+- `voie: { id: 'maritime' }` (`voies-de-deplacement.json`) → voyage joué sur le navire de campagne (`src/noyau/seaVoyageFlow.ts`, cap `seaHeading`) ;
+  `voie: { id: 'fluvial' }` → descente jouée jour par jour (`src/noyau/riverVoyageFlow.ts`, `riverPerils`/
   `riverExposure`). Terrestre = table de péripéties + `inns` (relais d'auberge).
 - `region: { id }` d'une route désigne la région la plus interne qu'elle traverse, déclarée dans `worldMap.regions`
   (voir « Régions » plus bas) : ses haltes s'y tiennent (tarif d'un repas au relais, `src/noyau/opsDIntermede.ts`) et
@@ -81,7 +81,7 @@ persistance — chaque combat spawn une coque fraîche.
   `maison`. Payé une fois au départ (`src/noyau/billetFlow.ts`), il couvre sa suite sans débit et
   s'abandonne si le groupe part ailleurs ou autrement. Sans billet d'auteur, le passage se paie au km
   de la classe (`billetImplicite`, LDB 51 l.178). Validation au chargement : `worldmap.ts`.
-- Une route `sea: true` REQUIERT un `seaHeading` explicite d'auteur — aucun défaut silencieux :
+- Une route dont la voie joue la procédure `mer` REQUIERT un `seaHeading` explicite d'auteur — aucun défaut silencieux :
   `buildSeaPlan` jette si absent (#416). L'éditeur pose `'est'` (neutre) à l'activation du toggle
   « mer » ; à l'auteur de régler le vrai cap. Rappel RAW : la dominante de la Mer des Griffes souffle
   DE l'OUEST (MDG 13 l.253) — poser `'ouest'` en cap plein donne un vent de face ~60 % des jours

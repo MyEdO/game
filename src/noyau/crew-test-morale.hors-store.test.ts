@@ -7,7 +7,8 @@ import { makeRNG } from '../engine/dice';
 import { shipSaboteurDR } from './shipCrew';
 import { maneuverCrewTotal } from './shipManeuver';
 import type { Combatant, SkillInstance } from '../engine/types';
-import { propulsionDuNavire } from '../engine/shipBuild';
+import { propulsionsDuNavire } from '../engine/shipBuild';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { offresDeLActif } from './actionRegistry';
 import { buildVoyageCrewStep } from './seaVoyageFlow';
 import { emptyScene } from './monde/scene';
@@ -16,8 +17,8 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** Compétence de Navigation d'une Cogue (`propulsionDuNavire`, MDG 13 l.18-19). */
-const NAVIGATION = propulsionDuNavire('cogue', undefined, 'maritime')!.competence;
+/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 13 l.18-19). */
+const NAVIGATION = propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence;
 
 /**
  * #26/#65 — TESTS D'ÉQUIPAGE (MDG 14) :
@@ -50,7 +51,7 @@ describe('Rude épreuve : un Test d’équipage de VOYAGE, jamais une action de 
   });
 
   it('la traversée rapide la joue : l’étape de voyage du Test de Rude épreuve (Cuisinier ★)', () => {
-    banc.setState({ party: [cook()], travelPlan: { vehicle: vesselShip(), sea: { weather: {} } } as never });
+    banc.setState({ party: [cook()], travelPlan: { vehicle: vesselShip(), sea: { weather: { vent: 'legere-brise' } } } as never });
     const etape = buildVoyageCrewStep(banc.getState, 'rude-epreuve', 'equipage-voyage-rapide');
     expect(etape?.kind).toBe('equipage-voyage-rapide');
     expect(JSON.stringify(etape)).toContain('cuisinier');

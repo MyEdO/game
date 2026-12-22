@@ -2,15 +2,13 @@ import type { LivreDeTest } from './catalogueDeTest.testkit';
 
 const tirage = { dice: { n: 1, sides: 1 } };
 
-export function navigationDeTest(source: { book: string; page: number }, voile: number): NonNullable<LivreDeTest['sea-navigation.json']> {
+export function navigationDeTest(source: { book: string; page: number }): NonNullable<LivreDeTest['sea-navigation.json']> {
   return {
     id: 'sea-navigation',
     type: 'sea-navigation',
     label: 'Navigation du témoin',
     maison: 'Témoin du catalogue',
-    workPeriodHours: { voile, avirons: 1, source },
     epuisement: { difficulty: 'accessible', forcedDifficulty: 'difficile', source },
-    forcerLeRythme: [],
     vitesseMax: { safeBonus: 0, source, table: [{ min: 1, max: null, difficulty: 'difficile', per: 'heure', damage: 1, source }] },
     salissures: { weeklyTest: false, levels: [], source },
     orientation: {

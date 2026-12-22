@@ -317,7 +317,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
   a: ref(LIEUX_DE_LA_CARTE),
   b: ref(LIEUX_DE_LA_CARTE),
   from: ref(LIEUX_DE_LA_CARTE).optional(),
-  /** Distance en kilomètres (`LDB 51 l.178`) — en MILLES sur une route `sea`. */
+  /** Distance en kilomètres (`LDB 51 l.178`) — en MILLES sur une voie de procédure `mer`. */
   km: z.number(),
   /** Nombre d'Étapes de base du trajet (`EDOC 8 l.23`, `l.40`), valeur de scénario ; absent, la règle `voyage-etapes-km-par-etape`. */
   etapes: z.number().int().min(1).optional(),
@@ -337,11 +337,9 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
   inns: z.boolean().optional(),
   /** La région la plus interne que traverse la route : celle de ses haltes et de sa météo (`regionDe`). MyEdO/game#5490 */
   region: ref(REGIONS_DE_LA_CARTE).optional(),
-  /** Route MARITIME (`MDG 13-15`) : se voyage sur le navire de campagne, `km` en MILLES. */
-  sea: z.boolean().optional(),
+  /** La voie de la route ; sans elle, la route se voyage à la procédure `route`. MSRC 07 l.11-17 ; MDG 13 l.9 */
+  voie: ref('voieDeDeplacement').optional(),
   seaHeading: windDirectionSchema.optional(),
-  /** Route FLUVIALE JOUÉE (`MSRC 7`) : la descente se joue jour par jour en mode `barge`. */
-  river: z.boolean().optional(),
   /** Route HORS-PISTE : à travers champs, plus lente (`WorldMapParams.offRoadSpeedFactor`), jamais tracée sur la carte mais
    *  offerte parmi les trajets. Décision de l'utilisateur, 2026-12-03, MyEdO/game#5702 (commentaire 7374605946) : « Chaque lieu
    *  est relié au plus proche à travers champs, plus lentement ; la carte ne dessine rien, le trajet apparaît quand on choisit
@@ -374,7 +372,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
     for (const [mode, billet] of Object.entries(route.billets ?? {}))
       for (const message of fautesDuBillet(route, mode, billet, cat())) ctx.addIssue({ code: 'custom', path: ['billets', mode], message });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, a: { label: "extrémité de départ" , texte: { regime: "technique"} }, b: { label: "extrémité d’arrivée" , texte: { regime: "technique"} }, from: { label: "provenance" , texte: { regime: "technique"} }, km: { label: "kilomètres" }, etapes: { label: "étapes" }, modes: { label: "modes" , texte: { regime: "technique"} }, billets: { label: "billets" , texte: { regime: "technique"} }, speed: { label: "vitesse" , texte: { regime: "technique"} }, perilDie: { label: "dé de péril" }, perils: { label: "périls" }, ambush: { label: "embuscade" }, inns: { label: "auberges" }, region: { label: "région", texte: { regime: "technique" } }, sea: { label: "mer" }, seaHeading: { label: "cap en mer"  }, river: { label: "fleuve" }, horsPiste: { label: "hors-piste" }, riverPerils: { label: "périls fluviaux" }, ...META_DE_L_ACCES, riverExposure: { label: "exposition fluviale" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, provenances: { label: "provenances" } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, a: { label: "extrémité de départ" , texte: { regime: "technique"} }, b: { label: "extrémité d’arrivée" , texte: { regime: "technique"} }, from: { label: "provenance" , texte: { regime: "technique"} }, km: { label: "kilomètres" }, etapes: { label: "étapes" }, modes: { label: "modes" , texte: { regime: "technique"} }, billets: { label: "billets" , texte: { regime: "technique"} }, speed: { label: "vitesse" , texte: { regime: "technique"} }, perilDie: { label: "dé de péril" }, perils: { label: "périls" }, ambush: { label: "embuscade" }, inns: { label: "auberges" }, region: { label: "région", texte: { regime: "technique" } }, voie: { label: "voie" }, seaHeading: { label: "cap en mer"  }, horsPiste: { label: "hors-piste" }, riverPerils: { label: "périls fluviaux" }, ...META_DE_L_ACCES, riverExposure: { label: "exposition fluviale" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, provenances: { label: "provenances" } });
 
 /** `WorldMapParams` — réglages RAW de voyage au niveau CARTE, tous paramétrables. */
 export const worldMapParamsSchema = nommerChamps(z.strictObject({

@@ -198,6 +198,7 @@ import {
   type OutilDuPlanDuLieu,
   type PlanDeLaCarte,
   type SorteDeDocument,
+  procedureDeLaVoie,
 } from '../noyau/index';
 import { pluriel, t, type MsgKey } from '../i18n';
 import { libelleDuStatut } from '../noyau/index';
@@ -2510,7 +2511,7 @@ export function reperesDuPlan(s: SessionDEdition) {
   const carte = s.document === 'carte' && projetEdite(s).worldMap;
   if (!carte) return {};
   const { places, routes, label, id } = carte;
-  return { titre: label || id, routes, taille: `${places.length} lieu${places.length > 1 ? 'x' : ''} · ${routes.length} route${routes.length > 1 ? 's' : ''}` };
+  return { titre: label || id, routes: routes.map((r) => ({ ...r, mer: procedureDeLaVoie(r.voie?.id) === 'mer' })), taille: `${places.length} lieu${places.length > 1 ? 'x' : ''} · ${routes.length} route${routes.length > 1 ? 's' : ''}` };
 }
 
 /** Les zones natives d'une composition. Le projet fournit le choix de la rencontre et l'inspecteur de ce pion. */

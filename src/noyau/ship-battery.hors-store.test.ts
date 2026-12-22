@@ -13,7 +13,8 @@ import { rangeBandName, toucheAuJetPose } from '../engine/combat';
 import { sceneMetresPerTile } from '../geometry/grid';
 import type { TravelPlan } from './travelFlow';
 import { etatInitialDuJeu } from './etat';
-import { propulsionDuNavire } from '../engine/shipBuild';
+import { propulsionsDuNavire } from '../engine/shipBuild';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { resolveVolley } from '../engine/volley';
 import { jouerLesTirsDeBordee } from './combatFlow';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
@@ -24,8 +25,8 @@ import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engi
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** Compétence de Navigation d'une Cogue (`propulsionDuNavire`, MDG 13 l.18-19). */
-const NAVIGATION = propulsionDuNavire('cogue', undefined, 'maritime')!.competence;
+/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 13 l.18-19). */
+const NAVIGATION = propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence;
 
 /** Combattant d'équipage minimal (carac d'instance = Dex → valeur prévisible). Calqué sur crew-roles.test.ts. */
 const mk = (chars: Partial<Record<string, number>>, skills: { id: string; advances: number; spec?: string }[] = []): Combatant =>

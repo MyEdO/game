@@ -18,7 +18,7 @@ const trait = (id: string, champs: Partial<Trait> = {}): Trait => ({ id, type: '
 /** Un navire de fixture de 3 × 2 cases sur deux ponts : la cale, sa trappe (1, 1) et l'échelle qui la joint à la cale ; le
  *  pont, le sabord de son bordé (1, 0) et la case `m` que l'Amélioration `test-hune` relève à la hauteur de `n`. */
 const navire: Navire = {
-  id: 'navire-de-test', type: 'vehicles', label: 'Navire de test', source,
+  id: 'navire-de-test', type: 'vehicles', label: 'Navire de test', source, voies: [{ voie: { id: 'maritime' } }],
   ponts: [
     [
       ['+-+-+-+', '|c c c|', '+ + + +', '|cHt c|', '+-+-+-+'].join('\n'),
@@ -48,7 +48,7 @@ const navire: Navire = {
 const CAT = catalogueDeTest({
   ...livreDe(catalogueDuBanc()),
   'naval-traits.json': [trait('test-hune'), trait('test-sabord', { ouvreLeMot: 'sabord' }), trait('test-belier')],
-  'vehicles.json': [navire, { id: 'charrette-de-test', type: 'vehicles', label: 'Charrette', source }, { ...navire, id: 'second-navire', label: 'Second' }],
+  'vehicles.json': [navire, { id: 'charrette-de-test', type: 'vehicles', label: 'Charrette', source, voies: [{ voie: { id: 'terrestre' } }] }, { ...navire, id: 'second-navire', label: 'Second' }],
 });
 const ponts = (upgrades: string[]) => pontsDuNavire('navire-de-test', upgrades.map((id) => ({ id })), CAT);
 

@@ -35,11 +35,9 @@ import { rollTest, type JetDeTest } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { DIFFICULTE_PAR_DEFAUT, type Difficulty } from './types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import type { ProfilDePropulsion } from '../data/schemas/grammaire/valeurs';
 import type { NavalTraitRef, VehicleData } from './types';
 import type { ShipRig } from './combat';
-import { navalTraitsDe, shipHasNavalTrait } from './navalTraits';
-import { COMPETENCE_DU_MODE, type PropulsionKind } from './propulsion';
+import { navalTraitsDe } from './navalTraits';
 import { dureeEnJours } from './clock';
 
 export { hullShipSize, shipSizeOfLength } from './coque';
@@ -49,68 +47,55 @@ type NavalInstall = NonNullable<EntreeDuDataset<'navalTraits'>['install']>;
 type InstallBareme = NavalInstall['installation'];
 type InstallBand = Exclude<InstallBareme, 'modele'>['bands'][number];
 
-/** Milieu du FLUX qui meut le navire (voyage maritime ou fluvial) — MDG 12 l.311 ; MSRC 12 l.255. */
-export type MilieuDeNavigation = 'maritime' | 'fluvial';
-
-/** Milieu du voyage en cours : fluvial sous `river`, maritime sinon (MDG 13 l.13). PUR. */
-export function milieuDuVoyage(plan: { river?: unknown } | null | undefined): MilieuDeNavigation {
-  return plan?.river ? 'fluvial' : 'maritime';
-}
-
-/** Compétence de la propulsion à vapeur (MDG 12 l.311 ; MDG 13 l.32 ; MSRC 12 l.255). */
+/** Compétence de la personne au moteur (MDG 12 l.313-326). */
 export const STEAM_SKILL = { id: 'metier', spec: 'ingenieur' } as const;
 
-/** Propulsion d'un navire dans un milieu : mode, M, Compétence de Navigation, gréement (colonne de
- *  Localisation, MDG 13), équipage minimum (É) du mode. */
+/** Une propulsion d'un navire sur une voie : son entrée, M, Compétence de Navigation, gréement (colonne de
+ *  Localisation, MDG 13), équipage minimum (É). */
 export interface PropulsionDuNavire {
-  mode: 'vapeur' | PropulsionKind;
+  propulsion: EntreeDuDataset<'propulsions'>;
   m: number;
   competence: RefDesignee;
   rig: ShipRig;
-  /** MDG 12 l.41 ; vapeur : celui du mode de conception (#2853, lecture 2). */
+  /** MDG 12 l.41 ; apportée par un Trait : celui de la première de conception (#2853, lecture 2). */
   crew: number;
 }
 
-/** Gréement d'un profil naval, voile et avirons ensemble = `mixte` (colonne de Localisation, MDG 13) ;
- *  `null` = ni voile ni avirons. PUR. */
-export function rigDuNavire(vd: Pick<NonNullable<VehicleData['ship']>, 'sail' | 'oars'>): ShipRig | null {
-  if (vd.sail && vd.oars) return 'mixte';
-  if (vd.sail) return 'voile';
-  return vd.oars ? 'avirons' : null;
+/** Gréement des propulsions de CONCEPTION d'un véhicule, deux colonnes ensemble = `mixte` (MDG 13 l.568-582) ; `null` =
+ *  aucune propulsion. PUR. */
+export function rigDuNavire(vehicule: Pick<VehicleData, 'propulsions'>, cat: Catalogue = catalogueDuProcessus()): ShipRig | null {
+  const colonnes = new Set((vehicule.propulsions ?? []).flatMap((p) => entreeDe('propulsions', p.propulsion.id, cat)?.colonne ?? []));
+  return colonnes.size > 1 ? 'mixte' : [...colonnes][0] ?? null;
 }
 
-/** Mode de conception : `mode` s'il est gréé, sinon la voile, sinon les avirons. MDG 13 l.17-24 ; #524. */
-function modeDeConception(vd: NonNullable<VehicleData['ship']>, mode: PropulsionKind | undefined): { mode: PropulsionKind; m: number; competence: RefDesignee; crew: number } | null {
-  if (vd.sail && mode !== 'avirons') return { mode: 'voile', m: vd.sail.m, competence: { id: COMPETENCE_DU_MODE.voile, spec: vd.sail.spec }, crew: vd.sail.crew };
-  if (vd.oars) return { mode: 'avirons', m: vd.oars.m, competence: { id: COMPETENCE_DU_MODE.avirons }, crew: vd.oars.crew };
-  if (vd.sail) return { mode: 'voile', m: vd.sail.m, competence: { id: COMPETENCE_DU_MODE.voile, spec: vd.sail.spec }, crew: vd.sail.crew };
-  return null;
-}
-
-/** Propulsion d'un navire, désigné par son couple (id de véhicule, améliorations) comme `navalTraitsDe`,
- *  dans le `milieu` du flux ; `mode` = le mode du jour d'un navire mixte. Vapeur : MDG 12 l.311
- *  (maritime), MSRC 12 l.255 (fluvial) ; voile, avirons : MDG 13 l.18-19 ; MSRC 07 l.172-178.
- *  `null` = aucune. PUR. */
-export function propulsionDuNavire(
-  vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, milieu: MilieuDeNavigation,
-  mode: PropulsionKind | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-): PropulsionDuNavire | null {
-  const vd = entreeDe('vehicles', vehicleId, cat)?.ship;
-  if (!vd) return null;
-  const rig = rigDuNavire(vd);
-  const conception = modeDeConception(vd, mode);
-  if (!conception || !rig) return null;
-  const m = milieu === 'fluvial' ? (vd.fluvialMovement ?? conception.m) : conception.m;
-  if (shipHasNavalTrait(navalTraitsDe(vehicleId, upgrades, cat), 'propulsion-a-vapeur'))
-    return { mode: 'vapeur', m: milieu === 'maritime' ? 4 : m, competence: STEAM_SKILL, rig, crew: conception.crew };
-  return { ...conception, m, rig };
+/** Les propulsions d'un navire, désigné par son couple (id de véhicule, améliorations) comme `navalTraitsDe`, sur la voie
+ *  `voie` : celles que ses Traits apportent, puis celles de sa conception, dans leur ordre. MDG 12 l.131-133, l.311 ;
+ *  MSRC 12 l.255 ; MDG 13 l.17-24 ; MSRC 07 l.172-178. PUR. */
+export function propulsionsDuNavire(
+  vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(),
+): PropulsionDuNavire[] {
+  const vehicule = entreeDe('vehicles', vehicleId, cat);
+  const rig = vehicule && rigDuNavire(vehicule, cat);
+  if (!vehicule?.propulsions || !rig) return [];
+  const mDeLaVoie = vehicule.voies.find((v) => v.voie.id === voie)?.m;
+  const conception = vehicule.propulsions.map(({ propulsion: { id }, m, crew, spec }): PropulsionDuNavire => {
+    const propulsion = garanti(entreeDe('propulsions', id, cat), id, 'propulsion');
+    return { propulsion, m: mDeLaVoie ?? m, competence: { ...propulsion.competence, ...(spec ? { spec } : {}) }, rig, crew };
+  });
+  const apportees = navalTraitsDe(vehicleId, upgrades, cat).flatMap((ref): PropulsionDuNavire[] => {
+    const apport = entreeDe('navalTraits', ref.id, cat)?.apporte;
+    if (!apport) return [];
+    const propulsion = garanti(entreeDe('propulsions', apport.propulsion.id, cat), apport.propulsion.id, 'propulsion');
+    return [{ propulsion, m: Object.entries(apport.m ?? {}).find(([id]) => id === voie)?.[1] ?? conception[0].m, competence: { ...propulsion.competence }, rig, crew: conception[0].crew }];
+  });
+  return [...apportees, ...conception];
 }
 
 export interface ShipBuildSpec {
   size: ShipSize;
-  /** Méthode de propulsion PRINCIPALE (l.131) ; l'autre est réduite de 2, min 3 — si la catégorie l'offre. */
-  primary: PropulsionKind;
-  /** Garder la propulsion secondaire ? (les plus grandes catégories n'ont pas d'avirons du tout.) */
+  /** Id de la propulsion PRINCIPALE (l.131) ; les autres sont réduites de 2, min 3. */
+  primary: string;
+  /** Garder les propulsions secondaires ? */
   secondary?: boolean;
   /** Modificateur de Manœuvre choisi (−2/−1/0/+1 DR, l.139-143). */
   manDR?: number;
@@ -122,8 +107,8 @@ export interface ShipBuildSpec {
 
 export interface ShipBuildResult {
   size: ShipSize;
-  sail?: ProfilDePropulsion;
-  oars?: ProfilDePropulsion;
+  /** La principale en tête. */
+  propulsions: NonNullable<VehicleData['propulsions']>;
   manDR: number;
   e: number;
   b: number;
@@ -142,16 +127,13 @@ export function buildShip(spec: ShipBuildSpec, cat: Catalogue = catalogueDuProce
   const speed = shipConstruction.speedTraits.find((s) => s.id === (spec.speedTraitId ?? 'moyen')) ?? shipConstruction.speedTraits[3];
   const manChoice = shipConstruction.manoeuvrability.find((m) => m.manDR === (spec.manDR ?? 0)) ?? { manDR: 0, costPct: 0 };
 
-  // Étape 2 — propulsion principale : l'autre méthode M −2, min 3 (l.133) ; supprimée si non gardée.
-  const adjust = (m: number) => Math.max(shipConstruction.propulsion.secondaryMinM, m - shipConstruction.propulsion.secondaryMalus);
-  let sail = std.sail ? { ...std.sail } : undefined;
-  let oars = std.oars ? { ...std.oars } : undefined;
-  if (spec.primary === 'voile' && oars) oars = spec.secondary ? { ...oars, m: adjust(oars.m) } : undefined;
-  if (spec.primary === 'avirons' && sail) sail = spec.secondary ? { ...sail, m: adjust(sail.m) } : undefined;
-
-  // Étape 4 — vitesse : M ± sur la propulsion principale, Contenance ±%, Man cumulée (l.147).
-  if (spec.primary === 'voile' && sail) sail.m += speed.mMod;
-  if (spec.primary === 'avirons' && oars) oars.m += speed.mMod;
+  // Étapes 2 et 4 — MDG 12 l.131-133, l.147.
+  const { secondaryMinM, secondaryMalus } = shipConstruction.propulsion;
+  const principale = garanti(std.propulsions.find((p) => p.propulsion.id === spec.primary), spec.primary, 'propulsion de cette Taille de bateau');
+  const propulsions = [
+    { ...principale, m: principale.m + speed.mMod },
+    ...(spec.secondary ? std.propulsions.filter((p) => p !== principale).map((p) => ({ ...p, m: Math.max(secondaryMinM, p.m - secondaryMalus) })) : []),
+  ];
 
   let capacityPct = speed.capacityPct;
   let costPct = manChoice.costPct + speed.costPct;
@@ -171,8 +153,7 @@ export function buildShip(spec: ShipBuildSpec, cat: Catalogue = catalogueDuProce
 
   return {
     size: spec.size,
-    sail,
-    oars,
+    propulsions,
     manDR: manChoice.manDR + speed.manDR,
     e,
     b: Math.round(std.b * (1 + bPct / 100)),
@@ -185,7 +166,7 @@ export function buildShip(spec: ShipBuildSpec, cat: Catalogue = catalogueDuProce
 
 // ── Installation d'Améliorations (MDG 12 l.195-364, `NavalInstall`) ───────────────────────────
 
-type CoqueAEquiper = { id: string; ship: Pick<NonNullable<VehicleData['ship']>, 'lengthM' | 'fluvialLengthM'> };
+type CoqueAEquiper = { id: string; voies: VehicleData['voies']; ship: Pick<NonNullable<VehicleData['ship']>, 'lengthM'> };
 
 /** MDG 12 l.195-364 ; MSRC 12 l.54-135 */
 function bandValue(bands: InstallBand[], lengthM: number, vehicleId: string | undefined, cat: Catalogue): number {
@@ -203,13 +184,12 @@ export function installAmount(
   part: InstallBareme,
   coque: CoqueAEquiper | number,
   units = 1,
-  milieu: MilieuDeNavigation | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+  voie: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): number | null {
   if (part === 'modele') return null;
-  const { id, ship } = typeof coque === 'number'
-    ? { id: undefined, ship: { lengthM: coque, fluvialLengthM: undefined } }
-    : coque;
-  const lengthM = (milieu === 'fluvial' ? ship.fluvialLengthM : undefined) ?? ship.lengthM;
+  const { id, lengthM } = typeof coque === 'number'
+    ? { id: undefined, lengthM: coque }
+    : { id: coque.id, lengthM: coque.voies.find((v) => v.voie.id === voie)?.lengthM ?? coque.ship.lengthM };
   const base = bandValue(part.bands, lengthM, id, cat);
   if (part.per === '5m') return base * Math.max(1, Math.ceil(lengthM / 5));
   if (part.per === '10m') return base * Math.max(1, Math.ceil(lengthM / 10)); // MSRC 12 « pour 10 mètres » (Coque de course l.23)
@@ -220,8 +200,8 @@ export function installAmount(
 /** Coût et poids de pose d'une Amélioration navale. MDG 12 l.195-364 ; MSRC 12 l.21-25, l.54-135. PUR. */
 export function installCost(install: NavalInstall, coque: CoqueAEquiper | number, units = 1, cat: Catalogue = catalogueDuProcessus()): { gold: number | null; enc: number | null } {
   return {
-    gold: installAmount(install.installation, coque, units, install.milieu, cat),
-    enc: install.weightEnc ? installAmount(install.weightEnc, coque, units, install.milieu, cat) : 0,
+    gold: installAmount(install.installation, coque, units, install.voie?.id, cat),
+    enc: install.weightEnc ? installAmount(install.weightEnc, coque, units, install.voie?.id, cat) : 0,
   };
 }
 

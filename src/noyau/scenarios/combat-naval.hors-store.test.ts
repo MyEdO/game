@@ -119,7 +119,7 @@ describe('Scénario Bataille navale — chaîne navale jouable', () => {
       const ship = roster.find((c) => c.id === COGUE)!;
       const crew = roster.filter((c) => ship.crewIds!.includes(c.id));
       const before = crew.map((c) => c.wounds.current);
-      const get = (() => ({ battle: { combatants: roster } })) as never;
+      const get = (() => ({ battle: { combatants: roster }, catalogue: CAT })) as never;
       applyCriticalToTarget(ship, 'corps', 0, [], (() => {}) as never, { get });
       const hullState = ship.conditions.length > 0;
       const crewHurt = crew.some((c, i) => c.wounds.current < before[i] || (c.traumas?.length ?? 0) > 0 || c.conditions.length > 0);

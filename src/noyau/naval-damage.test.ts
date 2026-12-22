@@ -8,6 +8,7 @@ import { applyOps } from '../engine/ops';
 import { fireConditionEffects } from './triggeredEffects';
 import { stacks } from '../engine/conditions';
 import { findVehicleById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { makeRNG } from '../engine/dice';
 import { desDuTest } from '../engine/dice.testkit';
 import { faitsDe } from '../engine/faits';
@@ -30,7 +31,7 @@ describe('Modèle naval — chaîne complète rig → localisation → Critique 
     const ship = vehicleCombatant(cogue)!;
 
     // 1) Localisation du coup d'après le GRÉEMENT (`rigDuNavire`) — d100=50 sur un voilier → Coque.
-    const loc = shipHitLocation(rigDuNavire(cogue.ship!)!, 50);
+    const loc = shipHitLocation(rigDuNavire(cogue, catalogueDuProcessus())!, 50);
     expect(loc).toBe('coque');
 
     // 2) Critique de Coque, d10=10 → « Voie d'eau en dessous de la ligne de flottaison » : Voie d'eau 4.
@@ -60,7 +61,7 @@ describe('Modèle naval — chaîne complète rig → localisation → Critique 
 
   it('Langskip (mixte) — un coup à d100=15 touche le Gréement, pas la Coque', () => {
     const langskip = findVehicleById('langskip')!; // rig 'mixte'
-    expect(shipHitLocation(rigDuNavire(langskip.ship!)!, 15)).toBe('greement');
+    expect(shipHitLocation(rigDuNavire(langskip, catalogueDuProcessus())!, 15)).toBe('greement');
     // Critique de Gréement d10=2 « Voiles trouées » : narratif (−1 M Voile), aucun État posé.
     const crit = rollShipCritical('greement', makeRNG(1), 2);
     expect(crit.critique.rangee.id).toBe('voiles-trouees');

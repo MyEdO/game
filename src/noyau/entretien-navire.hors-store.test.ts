@@ -7,7 +7,8 @@ import type { CargoLot } from '../engine/cargo';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { makeRNG } from '../engine/dice';
 import { stacks } from '../engine/conditions';
-import { avarieDeVoile, reparationDeVoile, rollShipCritical } from '../engine/shipCritical';
+import { avarieDeLaPropulsion, reparationDeVoile, rollShipCritical } from '../engine/shipCritical';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { TIME_COST } from '../engine/timeCost';
 import { customTrapping, encDeLaCapacite } from '../engine/items';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -94,8 +95,8 @@ function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [hero
     'regles.json': [...fond['regles.json'].filter((r) => r.id !== REGLE_DU_LIEU), REGLE_D_ESSAI],
     'vehicles.json': [...fond['vehicles.json'], {
       id: NAVIRE, type: 'vehicles', label: 'Navire d’essai', source: SOURCE_D_ESSAI,
-      hull: { char: { endurance: 40, B: 50 }, bodyShape: 'vehicule', propulsion: 'maritime' },
-      ship: { crew: 15, manoeuvre: 0, lengthM: 25, capacity: 120, sail: { m: 5, crew: 8, spec: 'cogue' }, traits: [] },
+      hull: { char: { endurance: 40, B: 50 }, bodyShape: 'vehicule' }, voies: [{ voie: { id: 'maritime' } }],
+      ship: { crew: 15, manoeuvre: 0, lengthM: 25, capacity: 120, traits: [] }, propulsions: [{ propulsion: { id: 'voile' }, m: 5, crew: 8, spec: 'cogue' }],
     }],
     'naval-ports.json': [...fond['naval-ports.json'], {
       id: PORT, type: 'naval-ports', label: 'Port d’essai', source: SOURCE_D_ESSAI,
@@ -113,7 +114,7 @@ function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [hero
       },
       { id: lieuDeTest('B'), label: 'Destination', pos: { x: 10, y: 0 }, scene: { id: 'destination' } },
     ],
-    routes: [{ id: 'route', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+    routes: [{ id: 'route', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
   };
   const banc = ouvrirLeBanc({
     catalogue, graine: 3, cadence: 'manuel', desFixes: true, etat: {
@@ -349,7 +350,7 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     const critiques = get().vessel!.criticals!;
     expect(critiques.map((cle) => reparationDeVoile(cle)?.improvisee)).toEqual([true, true]);
     expect(courant(get).options?.some((o) => o.label === 'Installer une voile improvisée')).toBe(false);
-    expect(avarieDeVoile(critiques).facteur).toBe(0.25);
+    expect(avarieDeLaPropulsion(entreeDe('propulsions', 'voile', get().catalogue)!, critiques).facteur).toBe(0.25);
     expect(mDeCroisiere(get().vessel!)).toBe(1.25);
     expect(get().travelPlan!.vehicle!.critEntriesSuffered).toEqual(critiques);
     expect(get().gameTime - debut).toBe(rounds * TIME_COST.combatRound);

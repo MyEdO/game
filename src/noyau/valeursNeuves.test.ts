@@ -20,7 +20,7 @@ import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE, terrainDeTest
 import { LIVRE_DES_SERVICES_DE_CARTE } from './worldMapCatalogue.testkit';
 
 const source = { book: 'livre-de-l-atelier-de-test', page: 1 };
-const NAVIGATION = navigationDeTest(source, 2);
+const NAVIGATION = navigationDeTest(source);
 const DE = { n: 1, sides: 1 };
 const VIDE = catalogueDeTest({});
 const VIVRE = idDeFixtureSousCatalogue('trapping', OBJET_DE_L_ATELIER.id, undefined, VIDE);
@@ -70,8 +70,8 @@ const CAT = catalogueDeTest({
   ],
   'vehicles.json': [{
     id: 'canot-de-l-atelier', type: 'vehicles', label: 'Canot de l’atelier', source,
-    hull: { char: { endurance: 2, B: 4 }, bodyShape: 'vehicule', propulsion: 'maritime', footprint: 1 },
-    ship: { crew: 2, manoeuvre: 0, lengthM: 4, capacity: 10, oars: { m: 2, crew: 2 }, traits: [] },
+    hull: { char: { endurance: 2, B: 4 }, bodyShape: 'vehicule', footprint: 1 }, voies: [{ voie: { id: 'maritime' } }],
+    ship: { crew: 2, manoeuvre: 0, lengthM: 4, capacity: 10, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 2, crew: 2 }],
   }],
   'crew-roles.json': [{ id: ROLE, type: 'crew-roles', label: 'Matelot de l’atelier', profil: { id: PROFIL }, skills: [], source }],
   'crew-test-types.json': {

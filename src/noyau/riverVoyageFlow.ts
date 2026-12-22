@@ -44,8 +44,10 @@ import {
 import { avancerLeTrajet, baseHoursPerDay, finishRecap, segmentDuVoyage, stepRecapLines } from './travelFlow';
 import type { TravelPlan, TravelRecapDay } from './travelFlow';
 import type { TravelMode } from '../engine/travel';
-import { vehicleCombatant } from '../engine/vehicle';
-import { propulsionDuNavire, type PropulsionDuNavire } from '../engine/shipBuild';
+import { vehicleCombatant, type CombatantEnVoie } from '../engine/vehicle';
+import { propulsionsDuNavire, type PropulsionDuNavire } from '../engine/shipBuild';
+import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
+import { hullNavalTraits, navalMoveMod } from '../engine/navalTraits';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -65,7 +67,7 @@ import {
   driftNavPenalty, driftPctOfSpeed, horsDeControleDe,
   riverControlKept, capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes, findRiverPeril,
   resolveRiverImpact, rollBarrage, rollBarrageClearing, echouageDamage, navBaseDifficulty, tackDifficulty,
-  chavirageDe, navigationFluviale, type RiverPerilDef,
+  chavirageDe, navigationFluviale, type RiverPerilDef, type RiverWindEffect,
 } from '../engine/riverNavigation';
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
 import { type Combatant, type ContexteDeTest, type Difficulty, type NavalTraitRef, type VehicleData } from '../engine/types';
@@ -175,12 +177,12 @@ const log = (get: Get, _set: Set, lines: EntreeDuJournal[]) => {
   if (lines.length) get().ecrireAuJournal(lines);
 };
 
-/** Coque de campagne (Blessures persistées, #30) ou coque du mode choisi (MSRC 07 l.172-178). */
-function riverHull(vessel: Jeu['vessel'], ficheDeRoute: VehicleData, cat: Catalogue): Combatant | null {
+/** Coque de campagne (Blessures persistées, #30) ou coque du mode choisi, sur la voie `voie` (MSRC 07 l.172-178). */
+function riverHull(vessel: Jeu['vessel'], ficheDeRoute: VehicleData, voie: string | undefined, cat: Catalogue): Combatant | null {
   const ficheDeCampagne = vessel && entreeDe('vehicles', vessel.vehicleId, cat);
   const profilDeCampagne = ficheDeCampagne?.ship && ficheDeCampagne.hull ? ficheDeCampagne : undefined;
   const navire = profilDeCampagne ? vessel : undefined;
-  const coque = vehicleCombatant(profilDeCampagne ?? ficheDeRoute, navire?.uid, 'fluvial');
+  const coque = vehicleCombatant(profilDeCampagne ?? ficheDeRoute, navire?.uid, voie, cat);
   if (!coque) return null;
   coque.kind = 'heros';
   if (navire) {
@@ -209,18 +211,18 @@ export function coqueDeDescente(
   s: Pick<Jeu, 'party' | 'vessel' | 'compagnies' | 'compagnieDuGroupe'>,
   route: MapRoute, mode: TravelMode, cat: Catalogue = catalogueDuProcessus(),
 ): Combatant | null {
-  if (!route.river || !route.modes.includes(mode) || mode === 'pied' || mode === 'monture' || mode === 'mer') return null;
+  if (procedureDeLaVoie(route.voie?.id, cat) !== 'fleuve' || !route.modes.includes(mode) || mode === 'pied' || mode === 'monture' || mode === 'mer') return null;
   const fiche = entreeDe('vehicles', mode, cat);
   if (!fiche?.ship || !fiche.hull) return null;
   const { vessel } = s;
   const amarreAilleurs = vessel?.escale !== undefined && vessel.escale !== positionDuGroupe(s)?.lieu && estBateauFluvial(vessel, cat);
-  const coque = riverHull(amarreAilleurs ? null : vessel, fiche, cat);
+  const coque = riverHull(amarreAilleurs ? null : vessel, fiche, route.voie?.id, cat);
   return coque && hasBatelier(s.party, riverNavSkill(coque, cat), cat) ? coque : null;
 }
 
-/** MSRC 07 l.172-178 ; LDB 51 l.178. */
+/** MSRC 07 l.172-178 ; LDB 51 l.178 ; MDG 12 l.293 ; MSRC 12 l.21. */
 export function vitesseDeDescente(route: MapRoute, mode: TravelMode, coque: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return route.speed?.[mode] ?? riverPropulsion(coque, cat).m;
+  return route.speed?.[mode] ?? Math.max(0, riverPropulsion(coque, cat).m + navalMoveMod(hullNavalTraits(coque, cat), cat));
 }
 
 export function buildRiverPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu, route: MapRoute, mode: TravelMode, opts: { cadence?: VoyageCadence } = {}): TravelPlan | null {
@@ -258,7 +260,7 @@ function arriveRiver(get: Get, set: Set, to: MapPlace, jours: TravelRecapDay[]):
   const plan = garanti(travelPlan, to.id, 'descente qui accoste');
   const accoste = vessel && estBateauFluvial(vessel, catalogue) && estLeNavireDeCampagne(plan.vehicle, vessel);
   set({ travelPlan: null, ...(accoste ? { vessel: { ...vessel, escale: to.id } } : {}) });
-  log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id), eaux: 'fluvial' })]);
+  log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id), eaux: 'fleuve' })]);
   finishRecap(get, set, segmentDuVoyage(plan, jours), 'arrived');
   arriverAuLieu(get, set, to);
 }
@@ -268,7 +270,7 @@ function barreDuJour(get: Get): { test: { skill: RefDesignee }; groupe: GroupeDu
   const { party, travelPlan, catalogue } = get();
   const membres = equipageApte(party);
   const test = { skill: riverNavSkill(travelPlan?.vehicle, catalogue) };
-  const rameur = riverPropulsion(travelPlan?.vehicle, catalogue).mode === 'avirons'
+  const rameur = riverPropulsion(travelPlan?.vehicle, catalogue).propulsion.vent === 'autres'
     ? testeurDOffice({ membres }, test, 'role', catalogue)?.actor : undefined;
   return { test, groupe: { membres, ...(rameur ? { impose: rameur } : {}) } };
 }
@@ -328,22 +330,21 @@ function etapeDeBarre(
 /** Le bonus de Savoir (Voies fluviales) du barreur de l'étape jouée, `hero`. MSRC 7 l.13 */
 const savoirDuBarreur = (get: Get, hero: Combatant | undefined): number => (hero ? savoirVoiesFluvialesBonus(hero, get().catalogue) : 0);
 
-/** Compétence de Navigation de la coque `hull` : la première de ses `competencesDuPilote`, celle de sa propulsion
- *  principale, que le schéma de véhicule garantit (MSRC 7 l.11-13 ; MDG 12 l.131). PUR. */
-function riverNavSkill(hull: Combatant | undefined, cat: Catalogue): RefDesignee {
-  return garanti(competencesDuPilote(hull?.creatureId, hull?.upgrades, cat)[0], hull?.creatureId, 'propulsion de l’embarcation');
+/** Compétence de Navigation de la coque `hull`, celle de sa propulsion principale (MSRC 7 l.11-13 ; MDG 12 l.131). PUR. */
+function riverNavSkill(hull: CombatantEnVoie | undefined, cat: Catalogue): RefDesignee {
+  return riverPropulsion(hull, cat).competence;
 }
 
-/** Les Compétences de pilote du bateau fluvial `vehicleId` aux améliorations `upgrades`, une par propulsion FLUVIALE
- *  de sa fiche (`propulsionDuNavire`, voile puis avirons), sans doublon. LDB 09 l.442, l.569-571 ; MSRC 07 l.11-17 ; PUR. */
+/** Les Compétences de pilote du bateau fluvial `vehicleId` aux améliorations `upgrades`, une par propulsion
+ *  (`propulsionsDuNavire`), sans doublon. LDB 09 l.442, l.569-571 ; MSRC 07 l.11-17 ; PUR. */
 export function competencesDuPilote(vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, cat: Catalogue): RefDesignee[] {
-  const competences = (['voile', 'avirons'] as const).flatMap((mode) => propulsionDuNavire(vehicleId, upgrades, 'fluvial', mode, cat)?.competence ?? []);
-  return competences.filter((c, i) => competences.findIndex((d) => d.id === c.id) === i);
+  const competences = propulsionsDuNavire(vehicleId, upgrades, premiereVoie(vehicleId, cat), cat).map((p) => p.competence);
+  return competences.filter((c, i) => competences.findIndex((d) => d.id === c.id && d.spec === c.spec) === i);
 }
 
-/** Propulsion FLUVIALE de la coque `hull` (MSRC 12 l.255). PUR. */
-function riverPropulsion(hull: Combatant | undefined, cat: Catalogue): PropulsionDuNavire {
-  return garanti(propulsionDuNavire(hull?.creatureId, hull?.upgrades, 'fluvial', undefined, cat), hull?.creatureId, 'propulsion de l’embarcation');
+/** Propulsion principale de la coque `hull` sur sa voie, que le schéma de véhicule garantit (MSRC 12 l.255). PUR. */
+function riverPropulsion(hull: CombatantEnVoie | undefined, cat: Catalogue): PropulsionDuNavire {
+  return garanti(propulsionsDuNavire(hull?.creatureId, hull?.upgrades, hull?.voie, cat)[0], hull?.creatureId, 'propulsion de l’embarcation');
 }
 
 /** MSRC 07 l.11-41/119-125 */
@@ -356,8 +357,8 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   const logs: EntreeDuJournal[] = [];
 
   const { catalogue } = get();
-  const eff = riverWindEffect(river.windForce, river.windDir, catalogue);
-  // MSRC 07 l.21-33
+  // MSRC 07 l.21-33 ; MSRC 12 l.255
+  const eff: RiverWindEffect = riverPropulsion(coque, catalogue).propulsion.vent ? riverWindEffect(river.windForce, river.windDir, catalogue) : {};
   logs.push(entreeDeDonnee({ category: 'riverNavigation', id: 'riverNavigation' }, { nature: 'ventDuFleuve', force: river.windForce, direction: river.windDir }));
 
   const baseKm = vitesseDeDescente(route, plan.mode, coque, catalogue) * baseHoursPerDay(worldMap);
@@ -718,8 +719,7 @@ const FORCE_DE_RENFLOUAGE: TestDesigne = { characteristic: 'force' };
 function echouagePenalty(get: Get): ModLine | null {
   const etat = get();
   const coque = etat.travelPlan!.vehicle!;
-  const vehicule = entreeDe('vehicles', coque.creatureId, etat.catalogue);
-  const bateau = vehicule?.ship?.fluvialEnc ?? vehicule?.enc ?? 0;
+  const bateau = entreeDe('vehicles', coque.creatureId, etat.catalogue)?.enc ?? 0;
   return strandingPenaltyLine(bateau, partyCargoTotalEnc(etat, etat.catalogue), RULE_REF['navigation-echouage']);
 }
 

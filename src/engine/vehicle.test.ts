@@ -18,7 +18,7 @@ import { bibliothequeDe, composer, entreeDe } from '../data/schemas/catalogue/ca
 
 const source = { book: 'livre-de-vehicules-du-temoin', page: 1 };
 const vehicule = (id: string, endurance: number, B: number): NonNullable<LivreDeTest['vehicles.json']>[number] =>
-  ({ id, type: 'vehicles', label: `Véhicule ${id}`, source, hull: { char: { endurance, B }, bodyShape: 'vehicule', propulsion: 'terrestre' } });
+  ({ id, type: 'vehicles', label: `Véhicule ${id}`, source, hull: { char: { endurance, B }, bodyShape: 'vehicule' }, voies: [{ voie: { id: 'terrestre' } }] });
 
 /** Les règles des Tests, deux coques déclarées, la table des Problèmes de véhicule (EDOC 07 l.259-286) et la fiche du pas de course (EDOC 07 l.229). */
 const cat = catalogueDeTest({

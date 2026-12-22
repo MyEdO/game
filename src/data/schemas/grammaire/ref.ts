@@ -184,6 +184,10 @@ export const TYPES = {
   faction: { espace: 'factions.json', catalogue: 'factions' },
   // VDM 12 l.147 ; MSRC 04 l.30-51 ; MyEdO/game#5491
   milieu: { espace: 'milieux.json', catalogue: 'milieux' },
+  // MDG 12 l.131-133 ; MDG 13 l.17-19 ; #7491
+  propulsion: { espace: 'propulsions.json', catalogue: 'propulsions' },
+  // MSRC 07 l.11-17 ; MDG 13 l.9 ; #7491
+  voieDeDeplacement: { espace: 'voies-de-deplacement.json', catalogue: 'voies de déplacement' },
   // EDOC 08 l.25 ; MyEdO/game#6498
   profilDeVoyage: { espace: 'profils-de-voyage.json', catalogue: 'profils de voyage' },
   // MyEdO/game#6459

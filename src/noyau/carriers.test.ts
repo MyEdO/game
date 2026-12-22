@@ -22,7 +22,7 @@ import {
 } from './carriers';
 import { refusDuDepartEnMer } from './seaVoyageFlow';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, NAVIGATION_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -153,11 +153,11 @@ describe('la charge du navire de campagne : surnombre et ce qui embarque avec le
   const NAVIRE = 'navire-d-equipage-15-du-livre-de-test';
   const BARQUE = 'barque-fluviale-du-livre-de-test';
   const CHARRETTE = 'charrette-du-livre-de-test';
-  const cale = { crew: 15, manoeuvre: 0, lengthM: 20, capacity: 100, oars: { m: 3, crew: 2 }, traits: [] };
-  const CAT = catalogueAvec({ 'vehicles.json': [
-    { ...vehiculeDuLivreDeTest(NAVIRE), ship: cale },
-    { ...vehiculeDuLivreDeTest(BARQUE), hull: { char: { endurance: 1, B: 1 }, bodyShape: 'vehicule', propulsion: 'fluvial', footprint: 3 }, ship: cale },
-    { id: CHARRETTE, type: 'vehicles', label: CHARRETTE, source: { book: 'livre-du-navire-de-test', page: 1 }, enc: 10, chargement: 25 },
+  const cale = { ship: { crew: 15, manoeuvre: 0, lengthM: 20, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' as const }, m: 3, crew: 2 }] };
+  const CAT = catalogueAvec({ ...NAVIGATION_DE_TEST, 'vehicles.json': [
+    { ...vehiculeDuLivreDeTest(NAVIRE), ...cale },
+    { ...vehiculeDuLivreDeTest(BARQUE), hull: { char: { endurance: 1, B: 1 }, bodyShape: 'vehicule', footprint: 3 }, voies: [{ voie: { id: 'fluvial' } }], ...cale },
+    { id: CHARRETTE, type: 'vehicles', label: CHARRETTE, source: { book: 'livre-du-navire-de-test', page: 1 }, enc: 10, chargement: 25, voies: [{ voie: { id: 'terrestre' } }] },
   ] });
   const morale = { score: 75, lastMoraleWeek: 0, factors: [] };
   const navire = (over: Partial<NonNullable<CarrierStateSlice['vessel']>> = {}): CarrierStateSlice['vessel'] => ({ uid: 'navire', vehicleId: NAVIRE, morale, ...over });

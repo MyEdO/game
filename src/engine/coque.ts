@@ -1,6 +1,5 @@
 import type { Combatant, VehicleData } from './types';
-import type { MilieuDeNavigation } from './shipBuild';
-import type { CombatantAvecMilieuNaval } from './vehicle';
+import type { CombatantEnVoie } from './vehicle';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -8,26 +7,31 @@ import { findTableEntryIndex, tableOuverte } from './tables';
 
 type ShipSize = EntreeDuDataset<'shipHullSizes'>['size'];
 
-export type CoqueAvecContexteNaval = Pick<CombatantAvecMilieuNaval, 'creatureId' | 'milieuNaval'>;
-export type ContexteDeTrajetNaval = { river?: unknown; sea?: unknown } | null;
+export type CoqueEnVoie = Pick<CombatantEnVoie, 'creatureId' | 'voie'>;
+/** Ce qu'un trajet dit de sa voie : celle de la coque qu'il mène (`CombatantEnVoie.voie`). */
+export type TrajetEnVoie = { readonly vehicle?: Pick<CombatantEnVoie, 'voie'> } | null;
 
-/** MSRC 07 l.48-58, l.172-178 ; MDG 13 l.568-582 */
-export function milieuNavalDeclare(coque: CoqueAvecContexteNaval, trajet?: ContexteDeTrajetNaval): MilieuDeNavigation | undefined {
-  if (trajet?.river) return 'fluvial';
-  if (trajet?.sea) return 'maritime';
-  return coque.milieuNaval;
+/** La voie en vigueur d'une coque : celle du trajet, sinon la sienne, sinon la première de son véhicule.
+ *  MSRC 07 l.48-58, l.172-178 ; MDG 13 l.9, l.568-582 */
+export function voieEnVigueur(
+  coque: CoqueEnVoie, trajet: TrajetEnVoie | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): string | undefined {
+  return trajet?.vehicle?.voie ?? coque.voie ?? premiereVoie(coque.creatureId, cat);
 }
 
-/** MSRC 07 l.172-178 ; MDG 12 l.85-91 */
-export function milieuDeLaCoque(
-  coque: CoqueAvecContexteNaval,
-  trajet: ContexteDeTrajetNaval | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): MilieuDeNavigation {
-  const declare = milieuNavalDeclare(coque, trajet);
-  if (declare) return declare;
-  return entreeDe('vehicles', coque.creatureId, cat)?.hull?.propulsion === 'fluvial' ? 'fluvial' : 'maritime';
-}
+/** La première voie du véhicule `vehiculeId`. */
+export const premiereVoie = (vehiculeId: string | undefined, cat: Catalogue = catalogueDuProcessus()): string | undefined =>
+  entreeDe('vehicles', vehiculeId, cat)?.voies[0]?.voie.id;
+
+export type ProcedureDeVoie = EntreeDuDataset<'voiesDeDeplacement'>['procedure'];
+
+/** La procédure de la voie `voie` ; sans voie, celle de la route. */
+export const procedureDeLaVoie = (voie: string | undefined, cat: Catalogue = catalogueDuProcessus()): ProcedureDeVoie =>
+  entreeDe('voiesDeDeplacement', voie, cat)?.procedure ?? 'route';
+
+/** La voie d'un trajet sans véhicule : la première que joue la route. LDB 51 l.178-189 */
+export const voieSansVehicule = (cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'voiesDeDeplacement'> | undefined =>
+  collectionDuCatalogue('voiesDeDeplacement', cat).find((v) => v.procedure === 'route');
 
 /** EDOC 07 l.332-334 ; MDG 13 l.568-582 */
 export function isVehicle(c: Pick<Combatant, 'bodyShape'>): boolean {
@@ -36,7 +40,7 @@ export function isVehicle(c: Pick<Combatant, 'bodyShape'>): boolean {
 
 /** EDOC 07 l.184-186 */
 export const estCoqueTerrestre = (vehiculeId: string | undefined, cat: Catalogue = catalogueDuProcessus()): boolean =>
-  entreeDe('vehicles', vehiculeId, cat)?.hull?.propulsion === 'terrestre';
+  entreeDe('voiesDeDeplacement', premiereVoie(vehiculeId, cat), cat)?.procedure === 'route';
 
 /** MDG 12 l.85-91 */
 export function profilNavalDe(

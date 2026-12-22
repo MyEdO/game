@@ -750,7 +750,7 @@ import {
   dechargerApresUsage,
   seuilDeRecharge,
 } from './monde/shipPostes';
-import { isVehicle, profilNavalDe, estNavire } from '../engine/coque';
+import { isVehicle, estNavire } from '../engine/coque';
 import { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 import { targetArc, headingToBear } from './monde/fireArc';
 import { avecLesCapsDuGeste } from './orientation';
@@ -3064,8 +3064,7 @@ export function applyCriticalToTarget(
     return 'aucune';
   }
   if (porteur === 'navire') {
-    const profil = garanti(profilNavalDe(target, cat), target.creatureId, 'profil naval du navire (MDG 12 l.131)');
-    const rig = garanti(rigDuNavire(profil), target.creatureId, 'gréement du navire (schéma `vehicles`, MDG 12 l.131)');
+    const rig = garanti(rigDuNavire(garanti(entreeDe('vehicles', target.creatureId, cat), target.creatureId, 'fiche du navire'), cat), target.creatureId, 'gréement du navire (schéma `vehicles`, MDG 12 l.131)');
     return applyHullCriticalToTarget(target, rig, log, set, { ctx, suppressReveal, get });
   }
   if (porteur === 'inerte') throw new Error(`applyCriticalToTarget : « ${target.label} » est inerte, REGIMES_DE_PORTEUR ne lui compte aucune Blessure critique.`);

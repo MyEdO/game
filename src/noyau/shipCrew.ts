@@ -20,6 +20,7 @@ import { refCouvre } from '../data/schemas/grammaire/ref';
 import {
   crewRoleValue,
   competencesDuRole,
+  estCompetenceDePropulsion,
   moraleBand,
   moraleBase,
   undercrewPenalty,
@@ -49,10 +50,12 @@ import type { NightEntry } from './restFlow';
 import type { PendingBase } from './rollFlowFactory';
 import type { PairedSense } from '../engine/ops';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { SHIP_SIZE_ORDER, estNavire, hullShipSize, milieuDeLaCoque, profilNavalDe } from '../engine/coque';
+import { SHIP_SIZE_ORDER, estNavire, hullShipSize, voieEnVigueur, profilNavalDe } from '../engine/coque';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { espacesDEquipageOccupes, postesRecrutables, type CarrierStateSlice } from './carriers';
-import { exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
+import { exposedCrew, propulsionAvarieeDuNavire, type PropulsionEnVigueur } from '../engine/shipCritical';
+import { windAspect, windEffect, type WindEffectCell } from '../engine/seaWeather';
+import { hullNavalTraits, shipHasNavalTrait } from '../engine/navalTraits';
 import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { peutTenter, testValue } from '../engine/skills';
 import { maxBy } from '../engine/pick';
@@ -68,8 +71,8 @@ import { actorIn, betesHorsRencontre, equipageApte, ecrireActeur, inBattleId } f
 import { touchActors } from './combatOrParty';
 import { reserveSoumiseALEntretien } from './compagnies';
 import { garanti } from '../lib/garanti';
+import type { SeaVoyageState } from './seaVoyageFlow';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { estCompetenceDePropulsion } from '../engine/propulsion';
 import { choisirLaMunition } from '../engine/items';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
@@ -96,7 +99,7 @@ export const BENCHED = 'repos';
  *  peut en tenter le Test (`peutTenter`) — LDB 09 l.30. PUR. */
 function trainedForRole(c: Combatant, roleId: string, navigation: RefDesignee, cat: Catalogue): boolean {
   const role = entreeDe('crewRoles', roleId, cat);
-  return !!role && competencesDuRole(role, navigation).some((s) =>
+  return !!role && competencesDuRole(role, navigation, cat).some((s) =>
     (c.skills ?? []).some((k) => refCouvre(s, k)) && peutTenter(c, { skill: s }, cat));
 }
 
@@ -137,7 +140,7 @@ export function shipDefaultRoles(crew: Combatant[], testTypeId: string, navigati
 /** Rôle d'équipage à Compétence de propulsion (`crew-roles.json` ; MDG 14 l.24-32, l.69). PUR. */
 function roleDePropulsion(roleId: string | undefined, cat: Catalogue): boolean {
   const role = entreeDe('crewRoles', roleId, cat);
-  return !!role?.skills.some((s) => estCompetenceDePropulsion(s.id));
+  return !!role?.skills.some((s) => estCompetenceDePropulsion(s, cat));
 }
 
 /** Membres d'équipage IMPLIQUÉS dans le maniement des voiles ou des avirons (MDG 13 l.111) : les aptes
@@ -149,13 +152,30 @@ export function equipageImplique(party: readonly Combatant[], manieurs: readonly
   return apte.filter((c) => manieurs.includes(c.id) || roleDePropulsion(postes.get(c.id), cat));
 }
 
-/** Compétence de Navigation de la coque `ship` dans le milieu de la rencontre ou du voyage (`propulsionDuNavire`).
- *  MSRC 07 l.11-17 ; MDG 13 l.18-19. */
-export function navigationDuNavire(get: Get, ship: Combatant): RefDesignee {
-  const { travelPlan, catalogue } = get();
-  const milieu = milieuDeLaCoque(ship, travelPlan, catalogue);
-  return garanti(propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, milieu, ship.critEntriesSuffered, undefined, catalogue), ship.creatureId, 'propulsion du navire').competence;
+/** L'effet du vent du jour sur la coque `hull` du trajet en mer `sea`, à son gréement. MDG 13 l.262-286 ; MDG 12 l.246-264 ;
+ *  MSRC 12 l.137. PUR. */
+export function effetDuVentDuJour(hull: Combatant, sea: Pick<SeaVoyageState, 'heading' | 'windFrom' | 'weather'>, cat: Catalogue): WindEffectCell {
+  const traits = hullNavalTraits(hull, cat);
+  const rigging = shipHasNavalTrait(traits, 'greement-de-course') ? 'greement' : shipHasNavalTrait(traits, 'clinfoc') ? 'clinfoc' : 'none';
+  return windEffect(sea.weather.vent, windAspect(sea.heading, sea.windFrom), rigging, cat);
 }
+
+/** La propulsion en vigueur de la coque `ship` sur sa voie (`voieEnVigueur`), que le schéma de véhicule garantit à un
+ *  navire. Le navire de campagne en mer garde celle du jour (`modeToday`) ; encalminé, il laisse ses voiles pour sa
+ *  propulsion suivante. MSRC 07 l.11-17 ; MDG 13 l.17-24, l.296-298, l.715-718, l.751-756 */
+export function propulsionEnJeu(get: Get, ship: Combatant): PropulsionEnVigueur {
+  const { travelPlan, vessel, catalogue: cat } = get();
+  const sea = travelPlan?.sea && (travelPlan.vehicle === ship || estLeNavireDeCampagne(ship, vessel)) ? travelPlan.sea : undefined;
+  const encalmine = sea && effetDuVentDuJour(ship, sea, cat).encalmine;
+  return garanti(
+    propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, voieEnVigueur(ship, travelPlan, cat), ship.critEntriesSuffered, sea?.modeToday, cat,
+      encalmine ? (p) => p.vent === 'voiles' : undefined),
+    ship.creatureId, 'propulsion du navire',
+  );
+}
+
+/** Compétence de Navigation de la coque `ship` (`propulsionEnJeu`). MSRC 07 l.11-17 ; MDG 13 l.18-19. */
+export const navigationDuNavire = (get: Get, ship: Combatant): RefDesignee => propulsionEnJeu(get, ship).competence;
 
 /**
  * Assignation de l'équipage APTE d'un navire aux rôles qui contribuent à `testTypeId` (MDG 14). Chaque marin tient
@@ -338,11 +358,9 @@ export function contracterABord(
  *  moins ses `crewIds` hors d'état (`exposedCrew`, #2853 lecture 4). MDG 12 l.41 ; MDG 13 l.77 ; MDG 14 l.39, l.55 */
 function effectifDuNavire(get: Get, ship: Combatant, combatants: Combatant[]): { minimum: number; presents: number } {
   const etat = get();
-  const { vessel, party, travelPlan, catalogue } = etat;
+  const { vessel, party, catalogue } = etat;
   const campagne = vessel && estLeNavireDeCampagne(ship, vessel) ? vessel : undefined;
-  const milieu = milieuDeLaCoque(ship, travelPlan, catalogue);
-  const propulsion = propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, milieu, ship.critEntriesSuffered, campagne && travelPlan?.sea?.modeToday, catalogue);
-  const minimum = propulsion?.crew ?? 0;
+  const minimum = propulsionEnJeu(get, ship).crew;
   if (campagne) return { minimum, presents: equipageApte(party.map((h) => actorIn(etat, h.id) ?? h)).length + nombreDInscrits(campagne) };
   const nominal = profilNavalDe(ship, catalogue)?.crew ?? 0;
   const named = (ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c);

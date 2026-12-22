@@ -30,7 +30,7 @@ import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNav
 import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
 import { cargoOverload } from '../engine/seaVoyage';
 import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
-import { avarieDeVoile, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
+import { drDuCritiqueAuTestDEquipage, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { crewRoleValue, crewRoleTestMods, crewTalentDR, moraleBand, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
 import { emettreLaFormation, placementPenalty, translaterFormation } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
@@ -49,8 +49,8 @@ import { refuserGeste } from './refusVisible';
 import type { CrewRoleData } from '../data';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { profilNavalDe, estNavire, milieuDeLaCoque } from '../engine/coque';
-import type { MilieuDeNavigation } from '../engine/shipBuild';
+import { profilNavalDe, estNavire, voieEnVigueur } from '../engine/coque';
+import { propulsionEnJeu } from './shipCrew';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { RNG } from '../engine/dice';
 import type { Combatant, Difficulty } from '../engine/types';
@@ -161,9 +161,9 @@ export function maneuverCrewTotal(
 
 /** `ManeuverResult` d'un Test d'ÉQUIPAGE : le total d'équipage tient lieu de DR de Navigation ; `success` =
  *  `crewTestSuccess` du DR final, Man compris (MDG 14 l.13, l.76). Le déplacement suit la Progression. PUR. */
-export function deriveManeuverFromCrew(ship: Combatant, crewTotal: number, milieu: MilieuDeNavigation, cat: Catalogue = catalogueDuProcessus(),
+export function deriveManeuverFromCrew(ship: Combatant, crewTotal: number, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string,
 ): ManeuverResult {
-  const params = shipManeuverParams(ship, milieu, cat);
+  const params = shipManeuverParams(ship, voie, cat, retenue);
   const out = progressionDeLaManoeuvre(params, crewTotal);
   return { ...out, success: crewTestSuccess(out.dr, cat), navDR: crewTotal, advanced: 0 };
 }
@@ -210,14 +210,12 @@ export interface ManeuverParams {
 function maneuverTestTypeDR(ship: Combatant, cat: Catalogue): number {
   return navalTestTypeDR(hullNavalTraits(ship, cat), 'manoeuvre', cat);
 }
-export function shipManeuverParams(ship: Combatant, milieu: MilieuDeNavigation, cat: Catalogue = catalogueDuProcessus()): ManeuverParams {
+export function shipManeuverParams(ship: Combatant, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string): ManeuverParams {
   const vd = profilNavalDe(ship, cat);
-  const avarie = avarieDeVoile(ship.critEntriesSuffered, cat);
-  const { m: baseM, competence, mode } = garanti(
-    propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, milieu, ship.critEntriesSuffered, undefined, cat),
+  const { m: baseM, competence, avarie } = garanti(
+    propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, voie, ship.critEntriesSuffered, retenue, cat),
     ship.creatureId, 'propulsion du navire',
   );
-  const voileAvariee = mode === 'voile' ? avarie : undefined;
   // Répartition des pièces (MDG 12 l.432-433) : un bord surchargé pénalise −1/−2 M, Man ET DR de Navigation
   // (trois colonnes RAW DISTINCTES → cumulées). Sans Contenance connue → aucune pénalité.
   const place = vd?.capacity
@@ -235,15 +233,15 @@ export function shipManeuverParams(ship: Combatant, milieu: MilieuDeNavigation, 
   const navalTraits = hullNavalTraits(ship, cat);
   const mult = navalMoveMult(navalTraits, cat);
   const mouvement = Math.round(((baseM + navalMoveMod(navalTraits, cat) + place.m + (overload?.mMod ?? 0)) * mult.num) / mult.den);
-  const facteurDeVitesse = voileAvariee?.facteurDeVitesse ?? 1;
-  const baseApresAvarie = voileAvariee && (voileAvariee.mMod !== 0 || voileAvariee.facteur !== 1)
-    ? Math.max(0, mouvement + voileAvariee.mMod) * (voileAvariee.facteur / facteurDeVitesse)
+  const { facteurDeVitesse } = avarie;
+  const baseApresAvarie = avarie.mMod !== 0 || avarie.facteur !== 1
+    ? Math.max(0, mouvement + avarie.mMod) * (avarie.facteur / facteurDeVitesse)
     : mouvement;
   return {
     baseM: baseApresAvarie,
-    propulsionBloquee: voileAvariee?.bloque ?? false,
+    propulsionBloquee: avarie.bloque,
     facteurDeVitesse,
-    manoeuvre: (vd?.manoeuvre ?? 0) + place.man + (overload?.drDeManoeuvre ?? 0),
+    manoeuvre: (vd?.manoeuvre ?? 0) + place.man + (overload?.drDeManoeuvre ?? 0) + drDuCritiqueAuTestDEquipage(ship.critEntriesSuffered, 'manoeuvre', cat), // MDG 13 l.754
     // « Bouteur » (MSRC 12 l.66) → +20 au Test de Navigation pour diriger ; « Gréement de course » (l.137)
     // → −10. Converti en DR d'équipage (`navalNavTestDR`, ÷10) — injecté ICI UNE fois (deriveManeuver/FromCrew),
     // jamais dans openCrewTestPending, pour ne pas double-compter.
@@ -283,7 +281,7 @@ export function rollShipManeuver(get: Get, shipId: string, helmsmanId?: string):
   const { battle, catalogue } = get();
   const ship = inBattleId(battle, shipId);
   if (!battle || !ship) return null;
-  const params = shipManeuverParams(ship, milieuDeLaCoque(ship, get().travelPlan, catalogue), catalogue);
+  const params = shipManeuverParams(ship, voieEnVigueur(ship, get().travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id);
   const crew = (ship.crewIds ?? [])
     .map((id) => inBattleId(battle, id))
     .filter((c): c is Combatant => !!c);
@@ -381,8 +379,8 @@ function percuter(get: Get, set: Set, hull: Combatant, victim: Combatant, dir: D
   const opp = rotateDir8(dir, 4);
   const vf = capEnCombat(etat, victim.id);
   const frontal = vf === opp || vf === rotateDir8(opp, 1) || vf === rotateDir8(opp, -1);
-  const milieu = milieuDeLaCoque(hull, etat.travelPlan, etat.catalogue);
-  const retour = applyShipCollision(hull, victim, milieu, { ramProue: true, frontal, struck }, battleRng(), get().forgerUnId);
+  const voie = voieEnVigueur(hull, etat.travelPlan, etat.catalogue);
+  const retour = applyShipCollision(hull, victim, voie, { ramProue: true, frontal, struck }, battleRng(), get().forgerUnId);
   journaliser(get, set, retour.lines, 'deplacement', { actorId: hull.id, targetId: victim.id });
 }
 

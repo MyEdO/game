@@ -178,6 +178,22 @@ describe('compendium', () => {
     expect(erreurDe(appel('compendium', { compendium: { geste: 'enregistrement', reussi: true } })).message).toBe('compendium : aucun enregistrement ni suppression en cours');
   });
 
+  it.each([
+    { categorie: 'propulsions', id: 'vapeur', fichier: 'propulsions.json', choix: 'valeur/colonne/"voile"', champ: 'colonne', valeur: 'voile' },
+    { categorie: 'voiesDeDeplacement', id: 'fluvial', fichier: 'voies-de-deplacement.json', choix: 'valeur/procedure/"mer"', champ: 'procedure', valeur: 'mer' },
+  ])('$categorie s’ouvre à l’atelier, un choix s’y écrit et s’exporte valide (#7491)', ({ categorie, id, fichier, choix, champ, valeur }) => {
+    const { appel } = table();
+    const ouvert = zonesDe(appel('compendium', { ouvrir: true, categorie, id }));
+    expect(ouvert['compendium.fiche'][0].nom).toBe(libelleDe(categorie, id));
+    const atelier = zonesDe(appel('compendium', boutonDe(ouvert, 'modifier').jeu));
+    const ecrit = zonesDe(appel('compendium', boutonDe(atelier, choix).jeu));
+    const { donnees } = appel('compendium', boutonDe(ecrit, 'enregistrer').jeu) as unknown as { donnees: { fichier: string; texte: string } };
+    const exportees = JSON.parse(donnees.texte);
+    expect(donnees.fichier).toBe(fichier);
+    expect(validateDataset(fichier, exportees, catalogueDuProcessus())).toBeNull();
+    expect(exportees.find((e: { id: string }) => e.id === id)).toMatchObject({ [champ]: valeur });
+  });
+
   it('choisit la mutation d’une rangée par son libellé et exporte son id avec ses bornes', () => {
     const mutations = [
       { id: 'mutation-3915-originale', label: 'Mutation originale' },

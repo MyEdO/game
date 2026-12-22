@@ -17,7 +17,6 @@ import type { CascadeStep } from './pendings';
 import type { Possession } from '../engine/possession';
 import { vehicleCombatant } from '../engine/vehicle';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
-import { COMPETENCE_DU_MODE } from '../engine/propulsion';
 import { voileSansProfil } from '../engine/seaNavigation';
 import { texteDe } from '../engine/journal.testkit';
 import { t } from '../i18n';
@@ -176,7 +175,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
       party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 })],
       vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [lot('vin', 30), lot('sel', 20)], crew: [{ roleId: 'mousse', count: 15 }] } as never,
       worldMap: null, scene: null, battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
-      travelPlan: { interrupted: true, vehicle: coque('cogue'), sea: { lines: [], weather: { visibilite: 'degage' } } },
+      travelPlan: { interrupted: true, vehicle: coque('cogue'), sea: { lines: [], weather: { visibilite: 'degage', vent: 'legere-brise' } } },
     } as never);
   });
 
@@ -205,7 +204,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
   it('soumission sur une cale vide : le pillage reste sans objet, sujet le navire hostile, la même raison que sur terre (#4574)', () => {
     set({
       vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } as never,
-      travelPlan: { interrupted: true, vehicle: coque('cogue'), sea: { lines: [], weather: { visibilite: 'degage' }, boarding: { shipRef: 'cogue', crewRef: 'humain', nombre: 25, label: 'La Dent de Manann' } } } as never,
+      travelPlan: { interrupted: true, vehicle: coque('cogue'), sea: { lines: [], weather: { visibilite: 'degage', vent: 'legere-brise' }, boarding: { shipRef: 'cogue', crewRef: 'humain', nombre: 25, label: 'La Dent de Manann' } } } as never,
     } as never);
     startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'soumettre', 'merPiratesSommation');
@@ -218,7 +217,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     // route authorée requise). Coque de campagne = `vessel.vehicleId` (barge — coque distincte de l'ennemi).
     set({
       vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } as never,
-      travelPlan: { interrupted: true, vehicle: coque('barge-fluviale'), sea: { lines: [], weather: { visibilite: 'degage' }, boarding: { shipRef: 'cogue', crewRef: 'humain', chefRef: 'jaego-roth', nombre: 25, label: 'Cogue pirate' } } } as never,
+      travelPlan: { interrupted: true, vehicle: coque('barge-fluviale'), sea: { lines: [], weather: { visibilite: 'degage', vent: 'legere-brise' }, boarding: { shipRef: 'cogue', crewRef: 'humain', chefRef: 'jaego-roth', nombre: 25, label: 'Cogue pirate' } } } as never,
     } as never);
     startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'soumettre', 'merPiratesSommation');
@@ -244,7 +243,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
   });
 
   it('fuir → la poursuite porte le navire hostile posé par `openPirateHail`, à son M de conception (Cogue : M 5, MDG 12)', () => {
-    set({ travelPlan: { interrupted: true, sea: { lines: [], weather: { visibilite: 'degage' }, boarding: { shipRef: 'cogue', crewRef: 'humain', nombre: 25, label: 'La Dent de Manann' } } } as never } as never);
+    set({ travelPlan: { interrupted: true, vehicle: coque('cogue'), sea: { lines: [], weather: { visibilite: 'degage', vent: 'legere-brise' }, boarding: { shipRef: 'cogue', crewRef: 'humain', nombre: 25, label: 'La Dent de Manann' } } } as never } as never);
     startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'fuir', 'merPiratesSommation');
     get().jetValider('cascade');
@@ -252,12 +251,12 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
   });
 
   it('fuir → le poursuivant navigue à la meilleure Voile de son chef et de son équipage, à défaut à la Voile maison (MDG 13 l.376)', () => {
-    const voileDe = (id: string) => entreeDe('creatures', id, get().catalogue)?.skills?.find((s) => s.id === COMPETENCE_DU_MODE.voile)?.value;
+    const voileDe = (id: string) => entreeDe('creatures', id, get().catalogue)?.skills?.find((s) => s.id === 'voile')?.value;
     expect(voileDe('humain')).toBeUndefined();
     const cas: [string | undefined, number | undefined][] = [['jaego-roth', voileDe('jaego-roth')], [undefined, voileSansProfil(get().catalogue)]];
     for (const [chefRef, attendu] of cas) {
       expect(attendu).toBeDefined();
-      set({ travelPlan: { interrupted: true, sea: { lines: [], weather: { visibilite: 'degage' }, boarding: { shipRef: 'cogue', crewRef: 'humain', ...(chefRef ? { chefRef } : {}), nombre: 25, label: 'La Dent de Manann' } } } as never } as never);
+      set({ travelPlan: { interrupted: true, vehicle: coque('cogue'), sea: { lines: [], weather: { visibilite: 'degage', vent: 'legere-brise' }, boarding: { shipRef: 'cogue', crewRef: 'humain', ...(chefRef ? { chefRef } : {}), nombre: 25, label: 'La Dent de Manann' } } } as never } as never);
       startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
       get().jetRegler('cascade', 'choix', 'fuir', 'merPiratesSommation');
       get().jetValider('cascade');
@@ -266,7 +265,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
   });
 
   it('fuir sans navire hostile en vue : erreur nommée, jamais un pirate au nom inventé (#1906)', () => {
-    set({ travelPlan: { interrupted: true, sea: { lines: [], weather: { visibilite: 'degage' } } } as never } as never);
+    set({ travelPlan: { interrupted: true, sea: { lines: [], weather: { visibilite: 'degage', vent: 'legere-brise' } } } as never } as never);
     startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'fuir', 'merPiratesSommation');
     expect(() => get().jetValider('cascade')).toThrow(/navire hostile en vue.*merPiratesSommation/);
@@ -275,7 +274,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
   it('combattre d’emblée → même abordage dérivé (deux coques, ennemis présents)', () => {
     set({
       vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } as never,
-      travelPlan: { interrupted: true, vehicle: coque('barge-fluviale'), sea: { lines: [], weather: { visibilite: 'degage' }, boarding: { shipRef: 'cogue', crewRef: 'humain', chefRef: 'jaego-roth', nombre: 25, label: 'Cogue pirate' } } } as never,
+      travelPlan: { interrupted: true, vehicle: coque('barge-fluviale'), sea: { lines: [], weather: { visibilite: 'degage', vent: 'legere-brise' }, boarding: { shipRef: 'cogue', crewRef: 'humain', chefRef: 'jaego-roth', nombre: 25, label: 'Cogue pirate' } } } as never,
     } as never);
     startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'combattre', 'merPiratesSommation');

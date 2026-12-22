@@ -222,7 +222,7 @@ describe('Améliorations MSRC 12 (Personnalisation) — MÊME canal que MDG, ent
     const bouteur = findNavalTrait('bouteur')!.install!;
     const murs = findNavalTrait('murs-blindes')!.install!;
     const coque = findVehicleById('cogue')!;
-    const gabarit = { id: coque.id, ship: coque.ship! };
+    const gabarit = { id: coque.id, voies: coque.voies, ship: coque.ship! };
     expect(installCost(bouteur, gabarit)).toEqual({ gold: 120, enc: 95 });
     expect(installCost(murs, gabarit)).toEqual({ gold: 300, enc: 160 });
   });
@@ -267,7 +267,7 @@ describe('Améliorations MSRC 12 (Personnalisation) — MÊME canal que MDG, ent
       tarifs.forEach(([gold, enc], i) => {
         for (const vehicleId of typesParTarif[i]) {
           const coque = findVehicleById(vehicleId)!;
-          expect(installCost(install, { id: coque.id, ship: coque.ship! }), `${id} sur ${vehicleId}`).toEqual({ gold, enc });
+          expect(installCost(install, { id: coque.id, voies: coque.voies, ship: coque.ship! }), `${id} sur ${vehicleId}`).toEqual({ gold, enc });
         }
       });
     }
@@ -366,7 +366,7 @@ describe('Nouvelles Améliorations MSRC 12 — résolvent au catalogue + coût d
     const esquif = findVehicleById('esquif')!;
     const install = findNavalTrait('coque-de-course')!.install!;
     expect(esquif.ship?.lengthM).toBe(15);
-    expect(installCost(install, { id: esquif.id, ship: esquif.ship! })).toEqual({ gold: 220, enc: -50 });
+    expect(installCost(install, { id: esquif.id, voies: esquif.voies, ship: esquif.ship! })).toEqual({ gold: 220, enc: -50 });
   });
 
   it('Fourquines : coût à l’unité (MSRC « 1 CO la pièce, +1 Enc ») — 3 pièces → 3 CO / 3 Enc', () => {

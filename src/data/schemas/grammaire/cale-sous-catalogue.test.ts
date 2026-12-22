@@ -13,7 +13,7 @@ const CONSERVES = 'ration-nourriture-preservee';
 const TONNEAU = 'tonneau-d-eau-douce';
 const NAVIRE = 'navire-du-temoin';
 const source = { book: 'mer-des-griffes', page: 1 } as const;
-const navigation = navigationDeTest(source, 1);
+const navigation = navigationDeTest(source);
 
 function catalogueAvecCale(vivre?: typeof BISCUITS | typeof CONSERVES) {
   return catalogueDeTest({
@@ -22,8 +22,8 @@ function catalogueAvecCale(vivre?: typeof BISCUITS | typeof CONSERVES) {
       availability: null, qualities: [], price: null, source,
     })),
     'vehicles.json': [{
-      id: NAVIRE, type: 'vehicles', label: 'Navire du témoin', source,
-      ship: { crew: 1, manoeuvre: 1, lengthM: 4, capacity: 2, traits: [], oars: { m: 1, crew: 1 } },
+      id: NAVIRE, type: 'vehicles', label: 'Navire du témoin', source, voies: [{ voie: { id: 'maritime' } }],
+      ship: { crew: 1, manoeuvre: 1, lengthM: 4, capacity: 2, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 1, crew: 1 }],
     }],
     ...(vivre ? {
       'sea-navigation.json': { ...navigation, longsVoyages: { ...navigation.longsVoyages, vivresDeCale: [{ id: vivre }] } },

@@ -101,7 +101,7 @@ export function deDeRencontreDuJour(get: Get, route: MapRoute, id: string): Buil
   if (cadence.regle !== undefined && !regleActive(cadence.regle, catalogue)) return undefined;
   const de = deDeLaTableTiree(cadence);
   const face = route.perilDie ?? worldMap?.params?.perilDie ?? TRAVEL_DEFAULTS.perilDie;
-  const tables = (tablesDuJour[lieuDeLaRoute(route)] ?? []).map((id) => garanti(entreeDe('effectTables', id, catalogue), id, 'table du jour'));
+  const tables = (tablesDuJour[lieuDeLaRoute(route, catalogue)] ?? []).map((id) => garanti(entreeDe('effectTables', id, catalogue), id, 'table du jour'));
   if (!Number.isInteger(face) || face < 1 || face > facesDuDe(de) || !tables.length) return undefined;
   return tableStep({
     id, kind: DU_JOUR, worldOwner: true, icon: 'interface/attention', label: t('step.rencontreDuJour'),

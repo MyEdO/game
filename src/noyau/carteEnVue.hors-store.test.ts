@@ -49,7 +49,7 @@ describe('le départ d’un trajet (`trajetsDepuis`) : un geste par mode, sans c
 
   it('au fleuve', () => {
     const fleuve = fluvial.construire(idsDeTest, CAT).worldMap!;
-    const descente = fleuve.routes.find((r) => r.river)!;
+    const descente = fleuve.routes.find((r) => r.voie?.id === 'fluvial')!;
     expect(departs(fleuve, descente.id, descente.a.id).find((g) => g.args[1] === 'barge-fluviale'), 'la barge').toEqual(partir(descente.id, 'barge-fluviale'));
   });
 });

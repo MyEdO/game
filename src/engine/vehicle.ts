@@ -6,7 +6,7 @@
  * créatures (`creatures.json`) ; ce module ne couvre que les coques inertes (chariots, barges, navires).
  *
  * Problème de véhicule : EDOC 7 l.266-286. Tables de Localisation/Critiques de la coque
- * (`hull.locationTable`/`criticalTable`) : lues par `./shipCritical`.
+ * (`voies-de-deplacement.json`) : lues par `./shipCritical`.
  *
  * Deux formes de retour cohabitent dans ce module : les résolveurs rendent une STRUCTURE nue
  * (`forcedPaceCheck`, `forcedPaceBeastCheck`, `repairVehicleAttempt` — aucun texte), tandis
@@ -36,20 +36,19 @@ import { rollVehicleProblem, type ProblemeDeVehicule } from './travelTables';
 import { bumpSL, rollTest, isImpressiveFailure, isAstoundingFailure, type JetDeTest, type TestResult } from './tests';
 import { COND } from './conditions';
 import { getTestPolicy } from './testPolicy';
-import type { MilieuDeNavigation } from './shipBuild';
 import type { SupportDetail, TestDesigne } from './skills';
 
-export type CombatantAvecMilieuNaval = Combatant & {
-  /** MSRC 07 l.48-58, l.72-94 ; MDG 13 l.571-582, l.656-664. */
-  milieuNaval?: MilieuDeNavigation;
+export type CombatantEnVoie = Combatant & {
+  /** La voie du trajet qu'elle fait (`voies-de-deplacement.json`). MSRC 07 l.48-58, l.72-94 ; MDG 13 l.571-582, l.656-664. */
+  voie?: string;
 };
 
 /** Adaptateur de `inanimateCombatant` (builder UNIQUE des objets inanimés) pour une coque de véhicule
  *  depuis sa facette `hull` (Endurance + Blessures). `undefined` si le véhicule n'a pas de profil de coque
  *  (transports sans entité à PV). */
 export function vehicleCombatant(
-  v: VehicleData, id = `vehicle-${v.id}`, milieuNaval: MilieuDeNavigation | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-): CombatantAvecMilieuNaval | undefined {
+  v: VehicleData, id = `vehicle-${v.id}`, voie: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): CombatantEnVoie | undefined {
   if (!v.hull) return undefined;
   const coque = inanimateCombatant({
     id,
@@ -59,7 +58,7 @@ export function vehicleCombatant(
     hull: { e: v.hull.char.endurance, woundsB: v.hull.char.B },
     footprint: v.hull.footprint, // EMPREINTE de grille (côté N×N) autorée — découplée de la Taille créature
   }, cat);
-  return v.ship && milieuNaval ? { ...coque, milieuNaval } : coque;
+  return voie ? { ...coque, voie } : coque;
 }
 
 export interface VehicleProblemResult {

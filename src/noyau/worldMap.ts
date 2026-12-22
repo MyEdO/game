@@ -16,7 +16,7 @@ import type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 import type { Scene } from './monde/scene';
 import type { CampaignVessel, EtatDeJeu } from './etat';
 import type { Get, Set } from './flowTypes';
-import { milieuDeLaCoque } from '../engine/coque';
+import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { z } from 'zod';
@@ -602,7 +602,7 @@ export function caleSecheDuLieu(lieu: MapPlace | undefined): CaleSecheFluviale |
 
 /** MSRC 7 l.172-178 */
 export function estBateauFluvial(vessel: Pick<CampaignVessel, 'vehicleId'>, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return milieuDeLaCoque({ creatureId: vessel.vehicleId }, undefined, cat) === 'fluvial';
+  return procedureDeLaVoie(premiereVoie(vessel.vehicleId, cat), cat) === 'fleuve';
 }
 
 /** Le quai du navire de campagne posé au lieu du groupe : son Port en fonction sous `ctx` (`portDuLieu`), ou tout lieu

@@ -10,10 +10,11 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { premiereVoie, voieSansVehicule } from '../engine/coque';
 import { cadreDe, placeById } from './worldMap';
 import { ECRAN_DE_LA_CARTE_DU_VOYAGE, planDepuis, type PlanMisEnPage } from './carteEnVue';
 import { activeDayWeather } from './meteoDuLieu';
-import { distanceDeRoute, vehicleTravel, type Distance } from '../engine/travel';
+import { distanceDeRoute, type Distance } from '../engine/travel';
 import { weatherCondition, type Weather } from '../engine/travelStages';
 import type { DeDeTable } from '../engine/tables';
 import { garanti } from '../lib/garanti';
@@ -26,10 +27,6 @@ import type { RiverRecapChrome } from './riverVoyageFlow';
 import type { TravelRecapDay } from './travelFlow';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { CADENCES_AU_CHOIX, cadenceAUnEffet, traverseeCommandee, type VoyageCadence } from './voyageCadence';
-
-/** La voie d'un trajet, dite dans les milieux d'un passage payé (`VehicleData.travel.medium`) : la mer d'une traversée
- *  (`TravelPlan.sea`), le fleuve d'une descente (`TravelPlan.river`), sinon le milieu de son véhicule, la route sans lui. */
-type VoieDuVoyage = NonNullable<NonNullable<ReturnType<typeof vehicleTravel>>['medium']>;
 
 /** Un événement raconté et le dé de sa table (`tableSpec`). */
 export type EvenementEnVue = RecapEvent & { de: DeDeTable };
@@ -65,10 +62,11 @@ export function journeeEnVue(d: TravelRecapDay, cat: Catalogue): JourneeEnVue {
  *  `unite` ; `meteo` : la météo du jour par son id et son nom, `null` hors d'un jour qui l'a tirée ; `evenements` : les
  *  événements racontés du jour en cours, vide sans eux ; `journees` : chaque journée close en route, dans l'ordre ;
  *  `carte` : le plan de la carte, où `depart` et `arrivee` nomment les deux lieux du trajet et `route` sa route, par
- *  leur id ; `cadence` : celle que le trajet joue ; `cadences` : chaque cadence et le geste qui la fixe, celle de
+ *  leur id ; `voie` : l'id de la voie du trajet (`voies-de-deplacement.json`), celle de sa coque, sinon la première de son
+ *  véhicule, sinon la première qui joue la route ; `cadence` : celle que le trajet joue ; `cadences` : chaque cadence et le geste qui la fixe, celle de
  *  `DEFAULT_VOYAGE_ORDERS` en premier, vide là où elle n'a aucun effet. */
 export interface VoyageEnVue {
-  de: string; vers: string; depart: IdDeLieu; arrivee: IdDeLieu; route: string; carte: PlanMisEnPage; mode: ModeEnVue; voie: VoieDuVoyage; unite: Distance['unite']; km: number; fait: number;
+  de: string; vers: string; depart: IdDeLieu; arrivee: IdDeLieu; route: string; carte: PlanMisEnPage; mode: ModeEnVue; voie: string; unite: Distance['unite']; km: number; fait: number;
   meteo: { id: Weather; nom: string } | null; evenements: EvenementEnVue[]; journees: JourneeEnVue[];
   cadence: VoyageCadence; cadences: { cadence: VoyageCadence; geste: GesteDuNoyau }[];
 }
@@ -80,12 +78,12 @@ export function voyageEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, cat = catalog
   const map = s.worldMap;
   const lieu = (id: IdDeLieu) => garanti(placeById(map, id), id, 'lieu du trajet');
   const meteo = activeDayWeather(s);
-  const milieu = vehicleTravel(plan.mode)?.medium;
+  const voie = plan.vehicle?.voie ?? premiereVoie(plan.mode, cat) ?? voieSansVehicule(cat)?.id;
   return {
     de: lieu(plan.fromPlaceId).label, vers: lieu(plan.toPlaceId).label,
     depart: plan.fromPlaceId, arrivee: plan.toPlaceId, route: plan.routeId, carte: planDepuis(s, map, lieu(plan.fromPlaceId), ECRAN_DE_LA_CARTE_DU_VOYAGE, cadreDe(map, { route: plan.routeId }), [plan.fromPlaceId, plan.toPlaceId]),
     mode: modeEnVue(plan.mode),
-    voie: plan.sea ? 'maritime' : plan.river ? 'fluvial' : milieu ?? 'terrestre',
+    voie: garanti(voie, plan.routeId, 'voie du trajet'),
     unite: distanceDeRoute(plan.km, !!plan.sea).unite, km: plan.km, fait: plan.kmDone,
     meteo: meteo ? { id: meteo, nom: weatherCondition(meteo).label } : null,
     evenements: (plan.evenements ?? []).map((e) => evenementEnVue(e, cat)),

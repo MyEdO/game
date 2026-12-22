@@ -26,7 +26,7 @@ type FallHeightTable = CritiquesMaritimes['tablesDeChute'][number];
 
 export interface ShipCritSet {
   die: DeDeTable | null;
-  /** id STABLE du jeu — la valeur que porte `hull.criticalTable`. */
+  /** id STABLE du jeu — la valeur que nomme une voie (`voies-de-deplacement.json`, `criticalTable`). */
   id: string;
   /** Fichier du jeu, racine de l'espace de ses tables (`categorieDeLaNiche`), lié par le type au `file`
    *  de son def. */

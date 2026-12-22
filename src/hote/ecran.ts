@@ -69,6 +69,11 @@ import {
   formatMoney,
   semainesDuConseil,
   catalogueDu,
+  entreeDe,
+  premiereVoie,
+  voieSansVehicule,
+  COUCHES_DE_PAYSAGE,
+  type EntreeDuDataset,
   RYTHME_DES_ACTIVITES,
   type Catalogue,
   pursuitOf,
@@ -659,14 +664,14 @@ function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     ...echoppe(etat, p),
     ...marche(p, cat),
     ...(cle === 'port' ? escale(etat) : []),
-    ...voyage(p),
+    ...voyage(p, cat),
     ...incidentDeNavigation(etat, cle),
     ...annoncesDeLEtape(etat, cle, jets),
     ...ecartDePoursuite(etat, cle),
     ...recitDuVoyage(etat, p),
     ...herosDeLInterlude(etat, p),
     ...champDeBataille(etat),
-    ...nuitDuRepos(p, cle),
+    ...nuitDuRepos(p, cle, etat.vessel?.vehicleId, cat),
     ...(cle === 'jeuxDeTaverne' ? tablesDeJeu(etat) : []),
     ...jetsRestants,
     ...(defenseVisible && defense?.issue ? [ligne('defense/issue', texteDuCoup(defense.issue.coup))] : []),
@@ -1008,12 +1013,12 @@ const choixDuDormeur = (id: string, c: Repos['dormeurs'][number]['pitance'], cat
 /** La nuit à régler (`Projection.repos`) : la tête de sa scène (`scene` : le paysage de la halte, le temps sous le ciel de
  *  nuit, la nuit et son lieu), le temps qu'il fait (en alerte quand il expose), puis la note, en alerte quand les bourses ne la couvrent
  *  pas ; la nuit de chaque dormeur est sur sa carte (`surLesCartes`). */
-function nuitDuRepos(p: Projection, cle: string): Element[] {
+function nuitDuRepos(p: Projection, cle: string, navire: string | undefined, cat: Catalogue): Element[] {
   const r = p.repos;
   if (!r) return [];
   const temps = tempsDuRepos(r.temps);
   return [
-    ...scene(p.temps, paysageDeLaHalte(r.toit, p.voyage), { ciel: 'arche-nuit', moment: momentDuRepos(r), meteo: null, jourDeRoute: null }),
+    ...scene(p.temps, paysageDeLaHalte(r.toit, p.voyage, navire, cat), { ciel: 'arche-nuit', moment: momentDuRepos(r), meteo: null, jourDeRoute: null }),
     ...(r.toit === 'auberge' ? [ligne(`${cle}/qualite/${r.qualite}`, t('rf.auberge', { qualite: t(`rf.qualite.${r.qualite}`) }))] : []),
     ...(r.offres ?? []).map((o) => puce(`${cle}/offre/${o.id}`, t(`rf.offre.${o.id}`, { lits: o.lits ?? 0 }),
       formatMoney(o.prix), o.risque ? t('rf.risque', { n: o.risque }) : null, o.risque ? 'alerte' : 'neutre')),
@@ -1215,27 +1220,26 @@ const ICONE_DE_LA_METEO: Record<NonNullable<Voyage['meteo']>['id'], IconId> = {
 /** La lumière des plans de terre à la teinte `t` : leurs couleurs au jour, leurs silhouettes sinon. */
 const lumiere = (t: Teinte) => (t === 'jour' ? 'jour' : 'ombre');
 
-/** Le relief de la voie `voie` du plus lointain au plus proche, à la lumière de la teinte `t` et sa brume entre ses
- *  plans : à terre les montagnes, les collines, la lisière et la route ; l'eau sous sa brume basse. */
-const reliefDeLaVoie = (voie: Voyage['voie'], t: Teinte): IdDeCouche[] => {
-  const l = lumiere(t);
-  return voie === 'terrestre'
-    ? [`relief-montagnes-${l}`, `brume-haute-${t}`, `relief-collines-${l}`, `brume-basse-${t}`, `relief-lisiere-${l}`, `relief-route-${l}`]
-    : [voie === 'fluvial' ? 'relief-fleuve' : 'relief-mer', `brume-basse-${t}`];
-};
+type Voie = EntreeDuDataset<'voiesDeDeplacement'>;
 
-/** Ce qui ferme un paysage sur la voie `voie` à la teinte `t` : le premier plan à terre, la météo `meteo` du jour, la
- *  vignette. */
-const avantDuPaysage = (voie: Voyage['voie'], t: Teinte, meteo: Voyage['meteo'] | undefined): IdDeCouche[] => {
+/** La voie d'id `id`, que le catalogue de la partie porte. */
+const voieDe = (id: string | undefined, cat: Catalogue): Voie => garanti(entreeDe('voiesDeDeplacement', id, cat), id, 'voie de déplacement');
+
+/** Les couches des plans `plans` d'un décor de voie : chacun à la teinte `t`, sinon à sa lumière, sinon seul. */
+const couchesDesPlans = (plans: readonly string[], t: Teinte): IdDeCouche[] => plans.map((plan) =>
+  garanti([`${plan}-${t}`, `${plan}-${lumiere(t)}`, plan].find((id) => id in COUCHES_DE_PAYSAGE), plan, 'couche du paysage') as IdDeCouche);
+
+/** Ce qui ferme un paysage sur la voie `voie` à la teinte `t` : son premier plan, la météo `meteo` du jour, la vignette. */
+const avantDuPaysage = (voie: Voie, t: Teinte, meteo: Voyage['meteo'] | undefined): IdDeCouche[] => {
   const couche = meteo && COUCHE_DE_LA_METEO[meteo.id];
-  return [...(voie === 'terrestre' ? [`avant-foret-${lumiere(t)}` as const] : []), ...(couche ? [couche] : []), 'voile-coins'];
+  return [...couchesDesPlans(voie.decor.avant, t), ...(couche ? [couche] : []), 'voile-coins'];
 };
 
-/** L'équipage d'un trajet, qui nomme sa couche (`equipage-…`) et celle de sa lanterne (`lanterne-…`). */
-type Equipage = 'pied' | 'monture' | 'attelage' | 'barge' | 'navire';
+/** L'équipage `e` d'un paysage : sa couche, et celle de sa lanterne quand `lanterne`. */
+const couchesDeLEquipage = (e: string, lanterne: boolean) => [`equipage-${e}`, ...(lanterne ? [`lanterne-${e}`] : [])] as IdDeCouche[];
 
-/** L'équipage du trajet : le navire en mer, la barge au fleuve ; sur la route, les marcheurs, les cavaliers ou l'attelage. */
-const equipage = (v: Voyage): Equipage => (v.voie === 'maritime' ? 'navire' : v.voie === 'fluvial' ? 'barge' : v.mode.id === 'pied' ? 'pied' : v.mode.id === 'monture' ? 'monture' : 'attelage');
+/** L'équipage du trajet : le bateau de sa voie ; sans lui, les marcheurs, les cavaliers ou l'attelage. */
+const equipage = (v: Voyage, voie: Voie): string => voie.decor.equipage ?? (v.mode.id === 'pied' || v.mode.id === 'monture' ? v.mode.id : 'attelage');
 
 /** L'objet du temps d'une scène : `ciel`, la couche du ciel de son arche ; `moment`, ce qui se dit du moment ; `meteo`,
  *  le pictogramme de la météo du jour (`null` : sans) ; `jourDeRoute`, le jour du trajet (`null` : hors d'un trajet). */
@@ -1260,19 +1264,21 @@ function scene(heure: Projection['temps'], couches: IdDeCouche[], temps: Temps):
 
 /** Le paysage du trajet au moment `moment` : le ciel du moment, le relief de la voie, l'équipage, sa lanterne quand le jour baisse, puis ce
  *  qui ferme le paysage. */
-function paysageDuVoyage(v: Voyage, moment: DayPhaseId): IdDeCouche[] {
+function paysageDuVoyage(v: Voyage, moment: DayPhaseId, cat: Catalogue): IdDeCouche[] {
   const t = TEINTE_DU_MOMENT[moment];
-  const e = equipage(v);
-  return [`ciel-${t}`, ...reliefDeLaVoie(v.voie, t), `equipage-${e}`, ...(t === 'soir' || t === 'nuit' ? [`lanterne-${e}` as const] : []), ...avantDuPaysage(v.voie, t, v.meteo)];
+  const voie = voieDe(v.voie, cat);
+  return [`ciel-${t}`, ...couchesDesPlans(voie.decor.relief, t), ...couchesDeLEquipage(equipage(v, voie), t === 'soir' || t === 'nuit'), ...avantDuPaysage(voie, t, v.meteo)];
 }
 
 /** Le paysage d'une halte : la nuit sur son relief, le toit de la nuit (le feu du campement, les fenêtres d'un logis,
- *  le bord et ses lanternes sur l'eau du trajet `v`, la mer hors d'un trajet), puis ce qui ferme le paysage. */
-function paysageDeLaHalte(toit: Repos['toit'], v: Voyage | null): IdDeCouche[] {
-  const voie = toit === 'bord' ? (v?.voie === 'fluvial' ? 'fluvial' : 'maritime') : 'terrestre';
-  const bord = voie === 'fluvial' ? 'barge' : 'navire';
-  const halte: IdDeCouche[] = toit === 'bord' ? [`equipage-${bord}`, `lanterne-${bord}`] : [toit === 'campement' ? 'halte-feu' : 'halte-toit'];
-  return ['ciel-nuit', ...reliefDeLaVoie(voie, 'nuit'), ...halte, ...avantDuPaysage(voie, 'nuit', v?.meteo)];
+ *  le bord et ses lanternes sur la voie du trajet `v`, hors d'un trajet celle du navire du groupe `navire`), puis ce qui
+ *  ferme le paysage. */
+function paysageDeLaHalte(toit: Repos['toit'], v: Voyage | null, navire: string | undefined, cat: Catalogue): IdDeCouche[] {
+  const voie = toit === 'bord' ? voieDe(v?.voie ?? premiereVoie(navire, cat), cat)
+    : garanti(voieSansVehicule(cat), toit, 'voie de la route');
+  const halte = toit === 'bord' ? couchesDeLEquipage(garanti(voie.decor.equipage, voie.id, 'bateau du paysage'), true)
+    : [toit === 'campement' ? 'halte-feu' : 'halte-toit'] satisfies IdDeCouche[];
+  return ['ciel-nuit', ...couchesDesPlans(voie.decor.relief, 'nuit'), ...halte, ...avantDuPaysage(voie, 'nuit', v?.meteo)];
 }
 
 /** La frise du trajet, en plan d'une seule ligne : le départ nommé, chaque nuit passée en route à sa distance, sans nom,
@@ -1362,7 +1368,7 @@ function annoncesDeLEtape(etat: Jeu & { readonly catalogue?: Catalogue }, cle: s
  *  (`scene` : son paysage, le ciel du moment, le jour de route, la météo et le moment du jour, un jour de route par
  *  nuit passée en route) ; puis le titre de sa carte et sa carte (`carteDuVoyage`), la distance qui reste avant l'arrivée dans son unité,
  *  le choix de sa cadence, celle qu'il joue pressée, et sa frise (`friseDuVoyage`). */
-function voyage(p: Projection): Element[] {
+function voyage(p: Projection, cat: Catalogue): Element[] {
   const v = p.voyage;
   if (!v) return [];
   const dernier = v.journees[v.journees.length - 1];
@@ -1370,7 +1376,7 @@ function voyage(p: Projection): Element[] {
   const moment = v.meteo ? t('ecran.voyage.moment', { moment: m.nom, meteo: v.meteo.nom.toLocaleLowerCase('fr') }) : m.nom;
   const temps: Temps = { ciel: `arche-${m.id}`, moment, meteo: v.meteo && ICONE_DE_LA_METEO[v.meteo.id], jourDeRoute: v.journees.length + 1 };
   return [
-    ...(p.repos ? [] : scene(p.temps, paysageDuVoyage(v, m.id), temps)),
+    ...(p.repos ? [] : scene(p.temps, paysageDuVoyage(v, m.id, cat), temps)),
     ligne('voyage/titre', t('ecran.voyage.titre', { arrivee: v.vers })),
     carteDuVoyage(v),
     ...evenementsDeRoute(v.evenements),
@@ -2098,7 +2104,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   const { restants: jetsRestants, parHeros: jetsSurLesCartes } = surLesCartes(etat, p);
   const corps = fenetre ? corpsDeLaFenetre(etat, p, jetsRestants) : [];
   const semaine = fenetre?.disposition === 'activitesEnMer';
-  if (semaine || (fenetre?.disposition === 'voyage' && (p.voyage?.voie === 'maritime' || p.voyage?.voie === 'fluvial'))) {
+  if (semaine || (fenetre?.disposition === 'voyage' && p.voyage && voieDe(p.voyage.voie, cat).procedure !== 'route')) {
     corps.push(...bord(etat, semaine, p.voyage ? p.voyage.journees.length + 1 : null));
   }
   const portes = choixPortes(corps);

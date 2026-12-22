@@ -410,12 +410,12 @@ export const CONCEPTS: readonly Concept[] = [
   },
   {
     id: 'profil-de-propulsion',
-    label: 'profil de propulsion d’un navire (Mouvement, équipage, Spécialisation de Voile)',
+    label: 'profil de propulsion d’un navire (sa propulsion, son Mouvement, son équipage, la Spécialisation de sa Compétence)',
     strate: 'Valeur',
-    // Porte : `vehicles.ts › ship.sail`/`ship.oars` ; MDG 12 l.131 ; MDG 13 l.18.
+    // Porte : `vehicles.ts › propulsions` et `ship-construction.ts › standard[].propulsions` ; MDG 12 l.131 ; MDG 13 l.18.
     signatures: [
-      { sig: 'crew,m', statut: 'cible', note: 'avirons, ou voile d’un plan de construction (`ship-construction.json`)' },
-      { sig: 'crew,m,spec', statut: 'cible', note: 'voile d’un navire : `spec` = sa Spécialisation de Voile (MDG 13 l.18 ; LDB 09 l.571)' },
+      { sig: 'crew,m,propulsion', statut: 'cible', note: 'propulsion à Compétence sans Spécialisation, ou d’un plan de construction (`ship-construction.json`)' },
+      { sig: 'crew,m,propulsion,spec', statut: 'cible', note: 'propulsion d’un navire à Compétence spécialisée : `spec` = sa Spécialisation (MDG 13 l.18 ; LDB 09 l.571)' },
     ],
   },
   {
@@ -850,7 +850,6 @@ export const CONCEPT_DE_LA_POSE: Readonly<Record<IdConceptPose, string>> = {
   monnaie: 'monnaie',
   'monnaie-partielle': 'monnaie',
   'profil-de-propulsion': 'profil-de-propulsion',
-  'profil-de-voile': 'profil-de-propulsion',
   de: 'de',
   adresse: 'adresse',
   'fragment-blocs': 'fragment',

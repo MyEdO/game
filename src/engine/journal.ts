@@ -17,7 +17,7 @@ import type { Money, Status } from './money';
 import type { RaisonSansObjet } from './ops';
 import type { PeriodeDeDose } from './consumables';
 import type { Distance, TravelMode } from './travel';
-import type { MilieuDeNavigation } from './shipBuild';
+import type { ProcedureDeVoie } from './coque';
 import type { Allure } from './mountTravel';
 import type { IssueDePoursuite, RoleDansLaPoursuite } from './pursuit';
 import type { IssueDeLaBataille } from './massBattle';
@@ -763,8 +763,8 @@ export const entreeDePiste = (piste: Piste): EntreeDuJournal => ({ sorte: 'piste
  *  la durée d'une traversée rapide. MDG 15 l.21-37 */
 export type MoyenDuDepart =
   | { mode: TravelMode; allure?: Allure }
-  | { navire: Designe; eaux: Extract<MilieuDeNavigation, 'fluvial'> }
-  | { navire: Designe; eaux: Extract<MilieuDeNavigation, 'maritime'>; jours?: number };
+  | { navire: Designe; eaux: Extract<ProcedureDeVoie, 'fleuve'> }
+  | { navire: Designe; eaux: Extract<ProcedureDeVoie, 'mer'>; jours?: number };
 
 /** Un jalon de flux, par flux et moment fermés ; lieux, navires, armées, joueurs et rescapés désignés, une Scène de bataille
  *  par sa donnée, les nombres bruts. Corruption : LDB 19 l.29 ; LDB 19 l.70 */
@@ -777,8 +777,8 @@ export type JalonDeFlux =
   | { flux: 'voyage'; moment: 'depart'; vers: Designe; distance: Distance; moyen: MoyenDuDepart }
   | { flux: 'voyage'; moment: 'reprise' }
   | { flux: 'voyage'; moment: 'interruption'; vers: Designe; rapide?: true }
-  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux?: Extract<MilieuDeNavigation, 'fluvial'> }
-  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux: Extract<MilieuDeNavigation, 'maritime'>; jours?: number }
+  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux?: Extract<ProcedureDeVoie, 'fleuve'> }
+  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux: Extract<ProcedureDeVoie, 'mer'>; jours?: number }
   | { flux: 'voyage'; moment: 'naufrage' }
   | { flux: 'naufrage'; moment: 'ouverture' }
   | { flux: 'naufrage'; moment: 'cloture'; rescapes: readonly Designe[]; rivage: Designe }

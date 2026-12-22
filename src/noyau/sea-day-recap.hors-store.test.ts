@@ -22,7 +22,7 @@ const carte: WorldMap = {
     { id: lieuDeTest('B'), label: 'Port B', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
   ],
   routes: [{
-    id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est',
+    id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est',
     ambush: { scene: { id: 'abordage' }, encounter: 'ecumeurs', at: 0.5 },
   }],
 };

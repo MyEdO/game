@@ -151,6 +151,8 @@ import type * as locationsDef from './schemas/defs/locations';
 import type * as factionsDef from './schemas/defs/factions';
 import type * as milieuxDef from './schemas/defs/milieux';
 import type * as lisieresDef from './schemas/defs/lisieres';
+import type * as propulsionsDef from './schemas/defs/propulsions';
+import type * as voiesDeDeplacementDef from './schemas/defs/voies-de-deplacement';
 import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
 import type * as croissancesDef from './schemas/defs/croissances';
 import type * as plansDeCarriereDef from './schemas/defs/plans-de-carriere';
@@ -266,6 +268,8 @@ import astrologyJson from './astrology.json';
 import locationsJson from './locations.json';
 import factionsJson from './factions.json';
 import milieuxJson from './milieux.json';
+import propulsionsJson from './propulsions.json';
+import voiesDeDeplacementJson from './voies-de-deplacement.json';
 import lisieresJson from './lisieres.json';
 import profilsDeVoyageJson from './profils-de-voyage.json';
 import croissancesJson from './croissances.json';
@@ -1106,6 +1110,10 @@ export const locations: LocationData[] = datasetDe<typeof locationsDef>(location
 export const factions = datasetDe<typeof factionsDef>(factionsJson);
 /** Les milieux où poussent herbes et ingrédients (`milieux.json`, MyEdO/game#5491). */
 export const milieux = datasetDe<typeof milieuxDef>(milieuxJson);
+/** Ce qui meut un véhicule (`propulsions.json`, #7491). */
+export const propulsions = datasetDe<typeof propulsionsDef>(propulsionsJson);
+/** Ce qui porte un trajet et une coque (`voies-de-deplacement.json`, #7491). */
+export const voiesDeDeplacement = datasetDe<typeof voiesDeDeplacementDef>(voiesDeDeplacementJson);
 /** Les lisières qu'une scène déclare autour de sa zone jouable (`lisieres.json`, MyEdO/game#6459). */
 export const lisieres = datasetDe<typeof lisieresDef>(lisieresJson);
 /** Les profils du voyage par Étapes (`profils-de-voyage.json`, MyEdO/game#6498). */

@@ -170,7 +170,7 @@ describe('le surlignage du lieu sélectionné sur chaque nœud qui le désigne (
       ],
       routes: [
         { id: 'chemin', a: { id: lieuDeTest('bourg') }, b: { id: lieuDeTest('docks') }, km: 20, modes: ['pied'] },
-        { id: 'mer', a: { id: lieuDeTest('docks') }, b: { id: lieuDeTest('bourg') }, km: 30, modes: ['navire'], sea: true },
+        { id: 'mer', a: { id: lieuDeTest('docks') }, b: { id: lieuDeTest('bourg') }, km: 30, modes: ['navire'], voie: { id: 'maritime' } },
       ],
     };
     const enVille = ([{ geste: 'document', document: 'carte' }, { geste: 'cadreMontre', cadre: altdorf }, { geste: 'outil', outil: { mode: 'selection' } }] as GesteDEdition[])

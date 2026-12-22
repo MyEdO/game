@@ -1,0 +1,45 @@
+/** Les nœuds d'un déplacement : la voie d'un véhicule, le paysage d'une voie, ce qu'une propulsion apporte et force.
+ *  MDG 12 l.311 ; MDG 13 l.9, l.95-107 ; MSRC 07 l.172-182 ; MSRC 12 l.255 */
+import { z } from 'zod';
+import { COUCHES_DE_PAYSAGE } from '../paysages';
+import { structureDuDomaine } from './interne/domaine';
+import { nommerChamps } from './meta';
+import { recordDIds, ref } from './ref';
+import { difficultySchema, enumNomme } from './valeurs';
+
+/** Une voie d'un véhicule, et le Mouvement et la longueur qu'elle lui fixe. MSRC 07 l.172-182 ; MDG 13 l.9 */
+export const voieDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  voie: ref('voieDeDeplacement'),
+  m: z.number().positive().optional(),
+  lengthM: z.number().int().positive().optional(),
+}), { voie: { label: 'voie' }, m: { label: 'Mouvement' }, lengthM: { label: 'longueur en mètres' } }), { raison: 'les voies que parcourt un véhicule du catalogue', ticket: 7491 });
+
+/** La propulsion qu'une Amélioration ajoute au bateau. MDG 12 l.311 ; MSRC 12 l.255 */
+export const propulsionApporteeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  propulsion: ref('propulsion'),
+  m: recordDIds('voieDeDeplacement', z.number().positive()).optional(),
+}), { propulsion: { label: 'Propulsion' }, m: { label: 'Mouvement par voie' } }), { raison: 'la propulsion qu’une Amélioration de navire ajoute', ticket: 7491 });
+
+/** Un palier du rythme forcé. MDG 13 l.95-107 */
+export const rythmeForceSchema = structureDuDomaine(nommerChamps(z.strictObject({ bonusM: z.number().int().positive(), difficulty: difficultySchema }), {
+  bonusM: { label: 'Bonus de Mouvement' },
+  difficulty: { label: 'Difficulté' },
+}), { raison: 'les paliers du rythme forcé d’une propulsion', ticket: 7491 });
+
+/** Les plans du paysage de la famille `famille` (`COUCHES_DE_PAYSAGE`), l'id et le libellé sans la lumière qui les finit. */
+const plansDuPaysage = (famille: RegExp) => enumNomme(Object.fromEntries(Object.values(COUCHES_DE_PAYSAGE).filter(({ id }) => famille.test(id)).map(({ id, label }) => [
+  id.replace(/^equipage-|-(aube|jour|soir|nuit|ombre)$/g, ''),
+  label.replace(/ (au jour|à contre-jour|d’aube|de jour|du soir|de nuit)$/, ''),
+])));
+const planDuPaysage = plansDuPaysage(/^(relief|brume|avant)-/);
+
+/** Le paysage d'une voie. */
+export const decorDeVoieSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  relief: z.array(planDuPaysage),
+  avant: z.array(planDuPaysage),
+  equipage: plansDuPaysage(/^equipage-/).optional(),
+}), {
+  relief: { label: 'Relief, du plus lointain au plus proche' },
+  avant: { label: 'Premier plan' },
+  equipage: { label: 'Bateau du paysage' },
+}), { raison: 'le paysage d’une voie du catalogue', ticket: 7491 });

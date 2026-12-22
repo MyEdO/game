@@ -209,7 +209,7 @@ export type ShipRig = 'avirons' | 'voile' | 'mixte';
 export type ShipLocation = Catalogue['localisation.json']['navire']['entries'][number]['avirons'];
 
 /** Id de table de Localisation navale — union FERMÉE : `navire` (MDG 13) / `navire-fluvial` (MSRC 7).
- *  Miroir du schéma de la coque (`hull.locationTable`, `data/schemas/defs/vehicles.ts`). */
+ *  Miroir du schéma de la voie (`locationTable`, `data/schemas/defs/voies-de-deplacement.ts`). */
 const TABLES_NAVALES = { navire: true, 'navire-fluvial': true } as const;
 type ShipLocTableId = keyof typeof TABLES_NAVALES;
 const isShipLocTableId = (id: string): id is ShipLocTableId => id in TABLES_NAVALES;

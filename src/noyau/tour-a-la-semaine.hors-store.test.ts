@@ -72,7 +72,7 @@ const PNJ = 'pnj';
 const HAMEAU = lieuDeTest('hameau-du-poste');
 /** Le coche de la fixture, routier, au prix d'un sou de cuivre le km par passager (`devisDeTrajet`). */
 const COCHE = idDeFixtureSousCatalogue('vehicle', 'coche-du-poste', undefined, catalogueDeTest({}));
-const COCHE_DE_FIXTURE = { id: COCHE, type: 'vehicles' as const, label: 'Coche du poste', source: { book: 'livre-de-base', page: 306 }, travel: { movement: 6, classes: [{ id: 'place-du-coche', label: 'Place', brassPerKm: 1 }] } };
+const COCHE_DE_FIXTURE = { id: COCHE, type: 'vehicles' as const, label: 'Coche du poste', source: { book: 'livre-de-base', page: 306 }, travel: { movement: 6, classes: [{ id: 'place-du-coche', label: 'Place', brassPerKm: 1 }] }, voies: [{ voie: { id: 'terrestre' as const } }] };
 /** La route douce (1 km) et la route chère (200 km) du poste au hameau, au coche seul. */
 const DOUCE = 'route-douce';
 const CHERE = 'route-chere';

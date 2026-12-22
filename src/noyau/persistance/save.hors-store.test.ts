@@ -201,7 +201,7 @@ describe('lireSave — reprise ou refus', () => {
     const courante = snapshotSave(sousLeBanc({ ...base, vessel, travelPlan }), 'x');
     const relue = lireSave(exporterLaSauvegarde(courante), null);
     if (typeof relue === 'string') throw new Error(relue);
-    expect(chargerLaSave(relue).etat.travelPlan?.vehicle).toMatchObject({ creatureId: vehicleId, milieuNaval: 'maritime' });
+    expect(chargerLaSave(relue).etat.travelPlan?.vehicle).toMatchObject({ creatureId: vehicleId, voie: 'maritime' });
 
     const ancienne = snapshotSave(sousLeBanc({ ...base, vessel: { ...vessel, vehicleId: 'barge' } }), 'x');
     for (const version of ['75cda557adb5237f', 'a198864262579dc1']) {
@@ -212,6 +212,11 @@ describe('lireSave — reprise ou refus', () => {
   it('refuse le format qui persistait les semaines de sept jours et les anciennes Cartes marines (#2404)', () => {
     const save = snapshotSave(sousLeBanc(etatInitialDuJeu()), '2026-11-20T00:00:00.000Z');
     expect(lireSave(exporterLaSauvegarde({ ...save, version: '188b93914cd22280' }), null)).toBe('autreFormat');
+  });
+
+  it('refuse le format dont la coque de voyage portait un milieu naval, non une voie du catalogue (#7491)', () => {
+    const save = snapshotSave(sousLeBanc(etatInitialDuJeu()), '2026-12-22T00:00:00.000Z');
+    expect(lireSave(exporterLaSauvegarde({ ...save, version: '5225d22ac6d611f6' }), null)).toBe('autreFormat');
   });
 
   it('la lecture rend la save exportée, ou la cause du refus', () => {

@@ -115,7 +115,7 @@ const LIVRE = {
     { id: PORT, type: 'lieux-services', label: 'Port de fixture', niveaux: [niveau(150, -1, RAVITAILLE)], offres: OFFRES_DU_PORT },
     { id: AUBERGE, type: 'lieux-services', label: 'Auberge de fixture', hebergement: true, niveaux: [niveau(150, -1, RAVITAILLE)] },
   ],
-  'vehicles.json': [{ id: COQUE, type: 'vehicles', label: 'Coque de fixture', ship: { crew: 4, manoeuvre: 0, lengthM: 20, capacity: 30, oars: { m: 3, crew: 4 }, traits: [] }, source }],
+  'vehicles.json': [{ id: COQUE, type: 'vehicles', label: 'Coque de fixture', ship: { crew: 4, manoeuvre: 0, lengthM: 20, capacity: 30, traits: [] }, voies: [{ voie: { id: 'maritime' } }], propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 4 }], source }],
   'croissances.json': [{
     id: CROISSANCE, type: 'croissances', label: 'Colonie de fixture', source,
     commerce: { kind: 'etablissements', sortes: [PORT], min: 1, enFonction: true },

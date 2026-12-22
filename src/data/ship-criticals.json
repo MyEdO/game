@@ -260,6 +260,22 @@
         "max": 6,
         "id": "greement-degrade",
         "label": "Gréement dégradé",
+        "passive": [
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "voile"
+            },
+            "bonus": -2
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "escalade"
+            },
+            "bonus": -2
+          }
+        ],
         "note": "Le gréement s'est rompu, s'est coincé ou a été abîmé, les cordes sont toutes emmêlées et doivent être tranchées et remplacées. Les Tests d'Escalade et de Voile subissent –2 DR. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Intermédiaire (+0) sous peine de tomber. Réparation : Test étendu de Voile Intermédiaire (+0) pour un total de 40 DR.",
         "crewHit": {
           "crewTarget": {
@@ -730,6 +746,13 @@
         "max": 2,
         "id": "bancs-disperses",
         "label": "Bancs dispersés",
+        "passive": [
+          {
+            "op": "moveScale",
+            "num": 0,
+            "den": 1
+          }
+        ],
         "note": "Les sièges sur lesquels les rameurs s'assoient sont éparpillés par l'impact. Impossible de ramer jusqu'à ce qu'ils soient remis en place. Si un Personnage se trouve aux avirons, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : Test étendu de Force Facile (+40) pour un total de 10 DR afin de remettre les bancs en ordre.",
         "crewHit": {
           "crewTarget": {
@@ -773,6 +796,19 @@
         "max": 4,
         "id": "avirons-degrades",
         "label": "Avirons dégradés",
+        "passive": [
+          {
+            "op": "moveMod",
+            "mod": -1
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "ramer"
+            },
+            "bonus": -1
+          }
+        ],
         "shrapnel": 2,
         "note": "Les avirons d'un côté du bateau sont fissurés, le M d'Avirons du navire est réduit de 1 et les Tests de Ramer subissent –1 DR. Éclats 2. Réparation : Test étendu de Métier (Charpentier) Intermédiaire (+0) pour un total de 10 DR."
       },
@@ -781,6 +817,26 @@
         "max": 6,
         "id": "tolets-abimes",
         "label": "Tolets abîmés",
+        "passive": [
+          {
+            "op": "moveMod",
+            "mod": -1
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "ramer"
+            },
+            "bonus": -1
+          },
+          {
+            "op": "skillDRBonus",
+            "testType": {
+              "id": "manoeuvre"
+            },
+            "bonus": -2
+          }
+        ],
         "shrapnel": 4,
         "note": "Les tolets (les pièces servant à fixer les avirons) d'un côté du vaisseau sont fissurés, le M d'Avirons du bateau est réduit de 1 et les Tests de Ramer subissent –1 DR. La Man du bateau est réduite de –2 DR. Éclats 4. Réparation : Test étendu de Métier (Charpentier) Intermédiaire (+0) pour un total de 20 DR."
       },
@@ -789,6 +845,19 @@
         "max": 8,
         "id": "avirons-brises",
         "label": "Avirons brisés",
+        "passive": [
+          {
+            "op": "moveMod",
+            "mod": -2
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "ramer"
+            },
+            "bonus": -2
+          }
+        ],
         "shrapnel": 5,
         "note": "Les avirons d'un côté du bateau sont brisés, le M d'Avirons du navire est réduit de 2 et les Tests de Ramer subissent –2 DR. Éclats 5. Réparation : Test étendu de Métier (Charpentier) Complexe (–10) pour un total de 20 DR."
       },
@@ -797,6 +866,13 @@
         "max": 10,
         "id": "bancs-fracasses",
         "label": "Bancs fracassés",
+        "passive": [
+          {
+            "op": "moveScale",
+            "num": 0,
+            "den": 1
+          }
+        ],
         "shrapnel": 6,
         "note": "Les sièges sur lesquels les rameurs s'assoient sont détruits. Impossible de ramer jusqu'à ce qu'ils soient remplacés. Éclats 6. Si un Personnage se trouve aux avirons, il doit réussir un Test d'Athlétisme Difficile (–20) sous peine de subir l'État À Terre. Réparation : Test étendu de Métier (Charpentier) Difficile (–20) pour un total de 40 DR.",
         "crewHit": {

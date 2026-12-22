@@ -5,12 +5,13 @@ import { crewRoles, crewTestTypes, findCreatureById, findCrewRoleById } from '..
 import { traumaById } from './trauma';
 import type { Combatant, SkillInstance } from './types';
 import type { RNG } from './dice';
-import { propulsionDuNavire } from './shipBuild';
+import { propulsionsDuNavire } from './shipBuild';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
-/** Compétence de Navigation d'une Cogue (`propulsionDuNavire`, MDG 13 l.18-19). */
-const NAVIGATION = propulsionDuNavire('cogue', undefined, 'maritime')!.competence;
+/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 13 l.18-19). */
+const NAVIGATION = propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence;
 
 /** Combattant d'équipage minimal : caractéristiques + compétences possédées (carac d'instance = Dex pour
  *  un score prévisible : valeur = Dex + avances). Calqué sur le `mk` de skills.test.ts. */
@@ -95,7 +96,7 @@ describe('crewRoleValue — la Compétence de propulsion du rôle porte la Spéc
     const timonier = mk({ dexterite: 40 }, [{ id: 'voile', advances: 30, spec: 'drakkar' }, { id: 'voile', advances: 10, spec: 'cogue' }]);
     const role = findCrewRoleById('timonier')!;
     expect(crewRoleValue(timonier, role, NAVIGATION)).toEqual({ value: 50, used: { id: 'voile', spec: 'cogue' } });
-    const knarr = propulsionDuNavire('knarr', undefined, 'maritime', 'voile')!.competence;
+    const knarr = propulsionsDuNavire('knarr', undefined, 'maritime', catalogueDuProcessus())[0].competence;
     expect(crewRoleValue(timonier, role, knarr)).toEqual({ value: 70, used: { id: 'voile', spec: 'drakkar' } });
   });
 });

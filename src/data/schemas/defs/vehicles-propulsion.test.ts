@@ -1,7 +1,4 @@
-/**
- * #1595 — la propulsion de type d'un navire (MDG 12 l.131) est tenue au PARSE de `vehicles.json`,
- * sur le document RÉEL : la vapeur est une amélioration (MDG 12 l.195-199, l.311), jamais un type.
- */
+/** Les propulsions d'un navire et les voies d'un véhicule, tenues au parse de `vehicles.json`. MDG 12 l.131, l.311 ; MSRC 07 l.172-178 */
 import { describe, expect, it } from 'vitest';
 import { schema } from './vehicles';
 import vehiclesJson from '../../vehicles.json';
@@ -9,28 +6,41 @@ import { vehicles } from '../../index';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
-const clone = () => structuredClone(vehicles);
+type Vehicule = (typeof vehicles)[number];
 
-describe('vehicles.json — un navire porte Voiles ou Avirons', () => {
-  it('m0 TÉMOIN : le document RÉEL parse', () => {
+/** Le verdict du schéma sur le Langskip, à voiles et avirons, repris par `geste`. */
+function juger(geste: (navire: Vehicule) => void) {
+  const navire = structuredClone(vehicles.find((v) => v.id === 'langskip')!);
+  geste(navire);
+  const r = parserSousCatalogue(schema, [navire], catalogueDuProcessus());
+  return r.success ? [] : r.error.issues.map((i) => i.message);
+}
+
+describe('vehicles.json — les propulsions et les voies', () => {
+  it('m0 TÉMOIN : le document réel parse, et le Langskip seul', () => {
     expect(parserSousCatalogue(schema, vehiclesJson, catalogueDuProcessus()).success).toBe(true);
+    expect(juger(() => {})).toEqual([]);
   });
 
-  it('un navire sans Voiles ni Avirons est refusé, en nommant le véhicule', () => {
-    const doc = clone();
-    const navire = doc.find((v) => v.ship?.sail && v.ship?.oars);
-    expect(navire, 'aucun navire mixte — la fixture ne mesure rien').toBeDefined();
-    delete navire!.ship!.sail;
-    delete navire!.ship!.oars;
-    const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
-    expect(r.success).toBe(false);
-    expect(r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toContain(`${navire!.id} : navire sans propulsion`);
+  it('un navire sans propulsion est refusé, en nommant le véhicule', () => {
+    expect(juger((v) => { delete v.propulsions; }).join(' ')).toContain('langskip : navire sans propulsion');
   });
 
-  it('un navire à Avirons seuls parse', () => {
-    const doc = clone();
-    const navire = doc.find((v) => v.ship?.sail && v.ship?.oars)!;
-    delete navire.ship!.sail;
-    expect(parserSousCatalogue(schema, doc, catalogueDuProcessus()).success).toBe(true);
+  it('un navire aux avirons seuls parse', () => {
+    expect(juger((v) => { v.propulsions = v.propulsions!.filter((p) => p.propulsion.id === 'avirons'); })).toEqual([]);
+  });
+
+  it('une propulsion ou une voie en double est refusée', () => {
+    expect(juger((v) => { v.propulsions!.push(v.propulsions![0]); })).not.toEqual([]);
+    expect(juger((v) => { v.voies.push(v.voies[0]); })).not.toEqual([]);
+  });
+
+  it('la voile exige sa Spécialisation, les avirons n’en ont aucune (LDB 09 l.571 ; MDG 13 l.18)', () => {
+    expect(juger((v) => { delete v.propulsions!.find((p) => p.propulsion.id === 'voile')!.spec; })).not.toEqual([]);
+    expect(juger((v) => { v.propulsions!.find((p) => p.propulsion.id === 'avirons')!.spec = 'cogue'; })).not.toEqual([]);
+  });
+
+  it('un véhicule sans voie est refusé', () => {
+    expect(juger((v) => { v.voies = []; })).not.toEqual([]);
   });
 });

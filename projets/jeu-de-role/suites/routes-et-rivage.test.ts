@@ -37,7 +37,7 @@ function routesTracees(carte: WorldMap) {
     const auCadre = ({ x, y }: Point) => ({ x: x * CADRE.w, y: y * CADRE.h });
     const lieu = (id: string) => plan.lieux.find((l) => l.id === id)!;
     return plan.routes.map((r) => ({
-      route: r.route, cadre, mer, sea: !!carte.routes.find((x) => x.id === r.route)!.sea,
+      route: r.route, cadre, mer, sea: carte.routes.find((x) => x.id === r.route)!.voie?.id === 'maritime',
       sortie: !!(lieu(r.de).sortie || lieu(r.vers).sortie), bouts: [lieu(r.de), lieu(r.vers)].map(auCadre), trace: r.trace.map(auCadre),
     }));
   });

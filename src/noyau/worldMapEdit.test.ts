@@ -166,8 +166,8 @@ describe('patchs et modes', () => {
   });
 
   it('des modes vidés par un patch retombent à pied', () => {
-    const m = carte([lieu('a', 10), lieu('b', 80)], [route('r', 'a', 'b', { sea: true, modes: ['mer'] })]);
-    expect(majRoute(m, 'r', { sea: undefined, modes: [] }).routes[0].modes).toEqual(['pied']);
+    const m = carte([lieu('a', 10), lieu('b', 80)], [route('r', 'a', 'b', { voie: { id: 'maritime' }, modes: ['mer'] })]);
+    expect(majRoute(m, 'r', { voie: undefined, modes: [] }).routes[0].modes).toEqual(['pied']);
   });
 });
 
