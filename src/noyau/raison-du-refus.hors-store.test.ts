@@ -183,7 +183,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   planHorsCarriere: [{ plan: { id: 'alchimiste' }, carriere: { id: 'chasseur' } }],
   aucuneEspece: [{ carriere: { id: 'chasseur' } }],
   noFocusSkill: [{ qui: HILDA, sort: { id: 'drain' } }, { qui: HILDA, sort: { id: 'boule-de-feu' } }],
-  offreAbsente: [{ action: { id: 'pied-a-terre' } }],
+  offreAbsente: [{ action: { id: 'pied-a-terre' } }, { action: CALFATAGE }, { action: null }],
   pasAvecLeGroupe: [{}, { geste: 'embarquer' }],
   pointsManquants: [{ car: 'force-mentale' }],
   pointsSousLeMinimum: [{ car: 'force-mentale', min: 4 }],
@@ -246,6 +246,37 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   actionInconnue: [{ id: 'absent' }],
   valeurNonConforme: [{ id: 'absent', valeur: '« 7 »' }],
   membreHorsReserve: [{ id: 'absent', compagnie: 'autre' }],
+  piedATerreRequis: [{ action: { id: 'pied-a-terre' } }],
+  mouvementInsuffisant: [
+    { qui: HILDA, cout: 2, geste: 'grimper' }, { qui: HILDA, cout: 2, geste: 'enjamber' },
+    { qui: HILDA, cout: 2, geste: 'sauter' }, { qui: HILDA, cout: 2, geste: 'seSuspendre' },
+  ],
+  testSansAction: [{ qui: HILDA, test: 'escalade' }, { qui: HILDA, test: 'chute' }],
+  aucunChemin: [{ x: 3, y: 4, etage: null }, { x: 3, y: 4, etage: 1 }],
+  propInerte: [{ objet: CHARRETTE }, { objet: null }],
+  toutTrouve: [{ objet: CHARRETTE }, { objet: null }],
+  fretInsuffisant: [{ cargo: { id: 'cereales' }, n: 5, stock: 2 }],
+  posteNonTenu: [{ poste: { id: 'pratiquer-competence' } }],
+  ordresAttendus: [{ sieges: [HILDA, MULE] }],
+  siegeDistant: [{ sieges: [HILDA] }],
+  rangeeInconnue: [{ id: 'absent' }],
+  indiceInconnu: [{ id: 'absent' }],
+  leveeFactionInconnue: [{ faction: 'absente' }],
+  leveeProfilInconnu: [{ faction: 'main-pourpre', profil: 'absent' }],
+  leveeRythmeNonEntier: [{ faction: 'main-pourpre', rythme: 1.5 }],
+  leveePlafondNonEntier: [{ faction: 'main-pourpre', plafond: 0 }],
+  reponseActiviteInconnue: [{ activite: 'absente' }],
+  reponseProfilInconnu: [{ activite: 'absente', profil: 'absent' }],
+  routeSansPlateau: [{ route: 'absente' }],
+  billetASuite: [{ route: 'absente' }],
+  plateauDeRouteAbsent: [{ route: 'absente', scene: 'absente' }],
+  routeSansRencontre: [{ route: 'absente', scene: 'absente', rencontre: 'absente' }],
+  sceneDeLieuAbsente: [{ lieu: MULE, scene: 'absente' }],
+  sceneSansRencontre: [{ lieu: MULE, scene: 'absente', rencontre: 'absente' }],
+  departProfilInconnu: [{ lieu: MULE, compagnie: HILDA, profil: 'absent' }],
+  ambitionInconnue: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente' }],
+  ambitionPersonnelle: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente' }],
+  ambitionSansOrdres: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente', profil: 'absent' }],
 };
 const RAISONS = Object.entries(ECHANTILLON).flatMap(([motif, cas]) => cas.map((champs) => ({ motif, ...champs }) as RaisonDuRefus));
 const NOMS: ReadonlySet<string> = new Set([HILDA, DAGUE, MULE, CHARRETTE, CALFATAGE]);
@@ -265,7 +296,7 @@ describe('un champ de nom de la raison ne tient que le nom frappé par un minteu
     // @ts-expect-error — une phrase composée n'est pas un nom de donnée
     const r1: RaisonDuRefus = { motif: 'sansMise', qui: t('refus.progressionRefusee', { qui: 'X', quoi: 'Y', raison: 'Z' }) };
     // @ts-expect-error — une phrase composée n'est pas un nom de donnée
-    const r2: RaisonDuRefus = { motif: 'accesReserve', texte: t('tour.refus.mainTenue') };
+    const r2: RaisonDuRefus = { motif: 'accesReserve', texte: t('refus.mainTenue') };
     expect([r1.motif, r2.motif]).toEqual(['sansMise', 'accesReserve']);
   });
 });

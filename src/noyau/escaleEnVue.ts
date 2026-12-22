@@ -4,7 +4,6 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { weeklyCrewWageBrass } from '../engine/crewMorale';
 import { fromBrass, toMoney } from '../engine/money';
 import { LITRES_PAR_TONNEAU, rationsDeCale } from '../engine/provisions';
-import { t } from '../i18n';
 import { nomDuNavire, postesRecrutables, recruesSansSurcharge, surchargeDuNavireDeCampagne } from './carriers';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -40,13 +39,13 @@ export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
       roles: rolesRecrutables(cat).map(({ id, label }) => ({
         id, nom: label, inscrits: (vessel.crew ?? []).filter((c) => c.roleId === id).reduce((n, c) => n + c.count, 0),
         prix: fromBrass(weeklyCrewWageBrass([{ roleId: id, count: 1 }], cat)),
-        embaucher: refusDEmbauche(id, refus, cat) ?? (places ? null : t('eff.equipageComplet')),
+        embaucher: refusDEmbauche(id, refus, cat) ?? (places ? null : { motif: 'equipageComplet' as const }),
         debarquer: refusDeDebarquement(vessel, id, refus, cat),
       })),
     },
     avitaillement: {
       eau, vivres, rations: vessel.provisions == null ? null : rationsDeCale(vessel.provisions),
-      refus: refus ?? (!eau && !vivres.length ? t('port.vivresSansSuivi') : null),
+      refus: refus ?? (!eau && !vivres.length ? { motif: 'vivresSansSuivi' as const } : null),
     },
   };
 }

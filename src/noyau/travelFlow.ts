@@ -510,13 +510,13 @@ export function refusDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
 }
 
 /** Le trajet `routeId` au départ du lieu courant, ou la raison de son absence. */
-function trajetDIci(s: Jeu, routeId: string): { from: MapPlace; route: MapRoute; to: MapPlace } | string {
+function trajetDIci(s: Jeu, routeId: string): { from: MapPlace; route: MapRoute; to: MapPlace } | { refus: RaisonDuRefus } {
   const { worldMap } = s;
   const from = lieuDuGroupe(s);
-  if (!worldMap || !from) return t('wm.horsCarte');
+  if (!worldMap || !from) return { refus: { motif: 'lieuHorsCarte' } };
   const route = worldMap.routes.find((r) => r.id === routeId);
   const to = route && (route.a.id === from.id || route.b.id === from.id) ? placeById(worldMap, otherEnd(route, from.id)) : undefined;
-  if (!route || !to) return t('tf.refusRouteAbsente');
+  if (!route || !to) return { refus: { motif: 'routeAbsente' } };
   return { from, route, to };
 }
 
@@ -524,24 +524,24 @@ function trajetDIci(s: Jeu, routeId: string): { from: MapPlace; route: MapRoute;
  *  par `partirEnVoyage` et par le bouton de départ de la carte du monde (#3059). La nuit (`departureGated`)
  *  et la route du jour faite (`routeDuJourFaite`) DIFFÈRENT le départ, ils ne le refusent pas. */
 export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: string, mode: TravelMode, opts: OptionsDeDepart = {}): RefusDuCanal | null {
-  if (s.battle) return t('tf.refusEnCombat');
-  if (s.tourDeCampagne) return t('tour.refus.voyage');
-  if (s.site?.lieu) return t('site.refus.dejaOuvert');
-  if (poursuitesEnVue(s).length) return t('site.refus.poursuite');
+  if (s.battle) return { motif: 'departEnCombat' };
+  if (s.tourDeCampagne) return { motif: 'deplacementParOrdre' };
+  if (s.site?.lieu) return { motif: 'siteDejaOuvert' };
+  if (poursuitesEnVue(s).length) return { motif: 'poursuivantsASemer' };
   const trajet = trajetDIci(s, routeId);
-  if (typeof trajet === 'string') return trajet;
+  if ('refus' in trajet) return trajet.refus;
   const { from, route } = trajet;
-  if (route.from != null && route.from.id !== from.id) return t('tf.refusSensUnique');
+  if (route.from != null && route.from.id !== from.id) return { motif: 'routeASensUnique' };
   const ctx = condCtx(() => s);
   // #684
   const ferme = refusDAcces(route, ctx);
-  if (ferme !== null) return ferme;
+  if (ferme !== null) return { motif: 'accesReserve', texte: dataLabel(ferme) };
   // MyEdO/game#7023
-  if (!routesConnues(s.worldMap!, from.id, ctx).some((r) => r.id === route.id)) return t('tf.refusBoutInconnu');
+  if (!routesConnues(s.worldMap!, from.id, ctx).some((r) => r.id === route.id)) return { motif: 'destinationInconnue' };
   const refus = refusDuTrajet(s, 'groupe', route, from.id, mode, opts);
   if (refus !== null || mode !== 'mer') return refus;
   // Lustria 87 l.75
-  if (s.blocus[from.id]) return t('tf.refusBlocus');
+  if (s.blocus[from.id]) return { motif: 'portBloque' };
   const { vessel } = s;
   if (vessel?.escale !== undefined && vessel.escale !== from.id && estBateauFluvial(vessel, catalogueDu(s))) return { motif: 'pasAQuai' };
   return refusDuDepartEnMer(() => s);
@@ -550,7 +550,7 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
 /** Démarre un voyage depuis le lieu courant le long d'une route de la carte. */
 export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: TravelMode, opts: OptionsDeDepart = {}): void {
   if (refuseSi(get, set, (s) => refusDeDepart(s, routeId, mode, opts))) return;
-  const { from, route, to } = trajetDIci(get(), routeId) as Exclude<ReturnType<typeof trajetDIci>, string>;
+  const { from, route, to } = trajetDIci(get(), routeId) as Exclude<ReturnType<typeof trajetDIci>, { refus: unknown }>;
   const { catalogue } = get();
   const devis = devisDeTrajet(get(), 'groupe', route, from.id, mode, opts);
 

@@ -140,7 +140,7 @@ describe('le groupe en exploration', () => {
   it('la fenêtre qui tient la main se lit hors combat, avec ses verbes', () => {
     const r = table(fixture('croisee-ecuries.jsonl')).lire('vue');
     expect(r.erreur, r.texte).toBeNull();
-    expect(r.texte.split('\n  ').join(' '), 'une offre refusée se lit fermée, avec son refus').toContain(`(fermé : ${message('jouerAction.refus.mainTenue')})`);
+    expect(r.texte.split('\n  ').join(' '), 'une offre refusée se lit fermée, avec son refus').toContain(`(fermé : ${message('refus.mainTenue')})`);
     expect(r.texte).toMatch(/^fenêtre \S+ \(à /m);
     expect(r.texte).toMatch(/^verbes/m);
   });

@@ -16,7 +16,6 @@ import type { CorpsDesChoix } from './choixDesFenetres';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { garanti } from '../lib/garanti';
 import { refuserGesteDuSiege } from './refusVisible';
-import { t } from '../i18n';
 import type { SourceRef } from '../data/schemas/grammaire/valeurs';
 import type { DocumentDeNaufrage } from './shipwreck';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
@@ -39,7 +38,7 @@ export const refusDeLaDesignation = (s: Pick<Jeu, 'party'>): RaisonDuRefus | nul
 export function creerActionsDeCampagne(get: Get, set: Set) {
   return {
     epinglerLIndice: (indiceId, epingle) => {
-      if (!get().clues[indiceId]) { refuserGesteDuSiege(get, set, t('carnet.refus.indiceInconnu', { id: indiceId })); return; }
+      if (!get().clues[indiceId]) { refuserGesteDuSiege(get, set, { motif: 'indiceInconnu', id: indiceId }); return; }
       set((s) => ({ clues: poserLEpingle(s.clues, indiceId, epingle) }));
     },
     /** NOUVEAUTÉ VUE, MARQUÉE PAR SON SIÈGE : le siège vient de `decidingSeat` (le siège agissant quand

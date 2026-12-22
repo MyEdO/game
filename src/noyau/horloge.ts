@@ -1,5 +1,5 @@
 /** Horloge de jeu : l'avance du temps et ce qui la suit hors combat (#668, #T2, #T3). */
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import { comptePorteursDeSuite, confierLaSuite, fireScheduledEffects, MAIN_RENDUE, pushReveal } from './combatEffects';
 import { purgeSurAvanceDHorloge } from './upkeep';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
@@ -109,11 +109,11 @@ function terminerLePasDHorloge(get: Get, set: Set, minutes: number): void {
  *  y passe par `resoudreLeTour`, plan § 3.12), sous une fenêtre qui tient la main (`surfaceTientLaMain`), ou une durée qui
  *  n'est pas un nombre entier de minutes, au moins une ; `null` : le temps passe. Verdict UNIQUE du verbe et de son offre
  *  (`gesteDeLaisserPasserLeTemps`). PUR. */
-function refusDeLaisserPasserLeTemps(s: Jeu, minutes: number): RefusDuCanal | null {
-  if (s.battle) return t('temps.refus.enCombat');
-  if (s.tourDeCampagne) return t('temps.refus.sousTour');
-  if (surfaceTientLaMain(s)) return t('temps.refus.mainTenue');
-  return Number.isInteger(minutes) && minutes > 0 ? null : t('temps.refus.duree');
+function refusDeLaisserPasserLeTemps(s: Jeu, minutes: number): RaisonDuRefus | null {
+  if (s.battle) return { motif: 'tempsEnRounds' };
+  if (s.tourDeCampagne) return { motif: 'tempsParLeTour' };
+  if (surfaceTientLaMain(s)) return { motif: 'mainTenue' };
+  return Number.isInteger(minutes) && minutes > 0 ? null : { motif: 'dureeNonEntiere' };
 }
 
 /** L'offre de laisser passer `minutes` minutes (`laisserPasserLeTemps`) : son refus, `refusDeLaisserPasserLeTemps`. PUR. */

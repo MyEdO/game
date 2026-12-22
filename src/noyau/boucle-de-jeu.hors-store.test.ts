@@ -1841,7 +1841,7 @@ describe('jouerAction — l’exécuteur unique des gestes authorés', () => {
     banc.setState({ scene: { ...scene, entities: scene.entities.map((e) => (e.id === 'coffre' ? { ...e, z: 1 } : e)) }, journal: [] });
     banc.getState().jouerAction('coffre', 'fouiller');
     expect(or(), 'aucun butin : le geste n’a pas été joué').toBe(0);
-    expect([banc.getState().journal, banc.getState().refus?.raison], 'le refus est dit, et lui seul').toEqual([[], t('jouerAction.refus.horsDePortee', { action: 'Fouiller' })]);
+    expect([banc.getState().journal, banc.getState().refus?.raison], 'le refus est dit, et lui seul').toEqual([[], { motif: 'actionHorsDePortee', action: 'Fouiller' }]);
     expect(banc.getState().flags[cleActionJouee('coffre', 'fouiller')], 'ni drapeau d’épuisement').toBeUndefined();
 
     // TÉMOIN — le MÊME ordre, le décor ramené de plain-pied : rien d'autre n'a changé.

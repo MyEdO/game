@@ -14,13 +14,14 @@ import { intentAllowedFor } from './netOwnership';
 import { appliquerLIntentionDUnSiege, GUEST_INTENTS } from './intentionsDeSiege';
 import { planFranchissement } from './fallMove';
 import { draineCascade } from './cascade.testkit';
-import { REFUS_FRANCHISSEMENT, gesteDArete } from './gesteDArete';
+import { gesteDArete } from './gesteDArete';
 import type { GesteDeplacant } from './aretes';
 import { climbMovementCost } from '../engine/movement';
 import { sceneMetresPerTile } from '../geometry/grid';
-import { t, type MsgKey } from '../i18n';
+import { t } from '../i18n';
 import type { Pt } from './monde/path';
 import { texteDe } from '../engine/journal.testkit';
+import { refusDit } from './codex/refus';
 import type { RefusDuCanal } from '../engine/journal';
 
 let banc: Banc;
@@ -75,7 +76,7 @@ const CAS: readonly CasGeste[] = [
 
 /** Le refus du dernier geste, dit à l’écran en combat comme hors combat (`refuserGeste`). */
 const dernierMot = (): RefusDuCanal | undefined => g().refus?.raison;
-const dit = (cle: MsgKey, vars: Record<string, string | number> = {}) => expect(dernierMot()).toBe(t(cle, vars));
+const dit = (refus: object) => expect(dernierMot()).toEqual(refus);
 
 /** Combat : héros actif posté en `pos` sur `scene`, ennemis hors d'action (sauf `foe`, rendu vivant à la demande). */
 function combat(scene: Scene, pos: Pt, tour: { movementUsed?: number; acted?: boolean; movedPreAction?: boolean } = {}) {
@@ -113,7 +114,7 @@ describe('Engagé (LDB 15 l.43-49) : les TROIS gestes refusent, et se rouvrent a
       engage(H, foe);
       c.agir(c.vers);
       expect(aAgi(H.id, c.de)).toBe(false);
-      dit('geste.refus.engage', { name: H.label });
+      dit({ motif: 'doitSeDesengager', qui: H.label });
       expect(resolveMovement(g, c.vers)).toEqual({ status: 'bloque', reason: 'engage' }); // MÊME préfixe
       disengageFrom(H, foe);
       c.agir(c.vers);
@@ -124,19 +125,14 @@ describe('Engagé (LDB 15 l.43-49) : les TROIS gestes refusent, et se rouvrent a
 
 describe('#2190, #3611 — la case de départ se lit dans l’état : une destination sans arête franchissable depuis la case du mobile est refusée', () => {
   const ailleurs = { x: 0, y: 3 };
-  /** Ce que dit le pas de `ailleurs` vers la destination du geste `c` : il n'a pas d'arête à franchir. */
-  const refusDuPas = (c: CasGeste): MsgKey => {
-    const plan = planFranchissement(c.scene(), ailleurs, c.vers);
-    if (plan.kind !== 'none') throw new Error(`${c.geste} : le pas depuis ailleurs doit être un plan \`none\``);
-    return REFUS_FRANCHISSEMENT[plan.raison];
-  };
+  const LOIN = { motif: 'caseNonVoisine' };
 
   for (const c of CAS) {
     it(`${c.geste} en combat : l’actif reste en place, refus NOMMÉ`, () => {
       const { H } = combat(c.scene(), ailleurs);
       c.agir(c.vers);
       expect(aAgi(H.id, ailleurs)).toBe(false);
-      dit(refusDuPas(c));
+      dit(LOIN);
     });
   }
 
@@ -147,7 +143,7 @@ describe('#2190, #3611 — la case de départ se lit dans l’état : une destin
       c.agir(c.vers);
       expect(g().partyPos, c.geste).toEqual(ailleurs);
       expect(g().pendingCascade, c.geste).toBeNull();
-      dit(refusDuPas(c));
+      dit(LOIN);
     }
   });
 
@@ -159,55 +155,52 @@ describe('#2190, #3611 — la case de départ se lit dans l’état : une destin
     expect(intentAllowedFor(g(), 1, 'franchirLArete', [c.vers, c.geste])).toBe(true);
     const recus: RefusDuCanal[] = [];
     const recevoirLeRefus = (raison: RefusDuCanal): void => { recus.push(raison); };
-    const raison = t(refusDuPas(c));
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'franchirLArete', [c.vers, c.geste], recevoirLeRefus)).toBe('appliquee');
     expect(aAgi(H.id, ailleurs)).toBe(false);
-    expect(recus).toEqual([raison]);
+    expect(recus).toEqual([LOIN]);
     expect(g().refus).toBeNull();
     expect(g().journal).toEqual([]);
     const b = g().battle!;
     placeCombatant(b.combatants.find((x) => x.id === H.id)!, g().scene!, c.de);
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'franchirLArete', [c.vers, c.geste], recevoirLeRefus)).toBe('appliquee');
     expect(g().battle!.combatants.find((x) => x.id === H.id)!.pos).toMatchObject(c.vers);
-    expect(recus).toEqual([raison]);
+    expect(recus).toEqual([LOIN]);
     expect(g().refus).toBeNull();
-    expect(g().journal.map((e) => texteDe(e))).not.toContain(raison);
+    expect(g().journal.map((e) => texteDe(e))).not.toContain(t('refus.caseNonVoisine'));
   });
 });
 
 describe('#3611 — toute destination hostile se refuse, dite, sans lever ni déplacer', () => {
   it.each([
-    ['la case même du mobile', { x: 2, y: 2 }],
-    ['hors de la carte, loin', { x: 50, y: 50 }],
-    ['en diagonale', { x: 3, y: 3 }],
-    ['voisine, sans arête', { x: 2, y: 3 }],
-    ['hors de la carte, coordonnée négative', { x: -3, y: 2 }],
-  ] as const)('%s', (_cas, vers) => {
+    ['la case même du mobile', { x: 2, y: 2 }, 'caseNonVoisine'],
+    ['hors de la carte, loin', { x: 50, y: 50 }, 'caseNonVoisine'],
+    ['en diagonale', { x: 3, y: 3 }, 'caseNonVoisine'],
+    ['voisine, sans arête', { x: 2, y: 3 }, 'simplePas'],
+    ['hors de la carte, coordonnée négative', { x: -3, y: 2 }, 'caseNonVoisine'],
+  ] as const)('%s', (_cas, vers, motif) => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     const scene = emptyScene('scene-test', 6, 6);
     banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: { x: 2, y: 2 }, scene, pendingCascade: null, dialogue: null, journal: [] });
-    const plan = planFranchissement(scene, { x: 2, y: 2 }, vers);
-    if (plan.kind !== 'none') throw new Error('une scène sans arête ne planifie aucun franchissement');
     expect(() => g().franchirLArete(vers, 'chute')).not.toThrow();
     expect(g().partyPos).toEqual({ x: 2, y: 2 });
-    dit(REFUS_FRANCHISSEMENT[plan.raison]);
+    dit({ motif });
   });
 });
 
 describe('couple monté (LDB 14 l.179 ; CRB 032 l.53 ; #2205) : refus NOMMÉ qui désigne « Descendre »', () => {
   for (const c of CAS) {
-    it(`${c.geste} : cavalier actif → geste.refus.monte`, () => {
+    it(`${c.geste} : cavalier actif → piedATerreRequis`, () => {
       const { H, foe } = combat(c.scene(), c.de);
       foe.dead = false;
       placeCombatant(foe, g().scene!, c.de);
       mountUp(H, foe, []);
       c.agir(c.vers);
       expect(aAgi(H.id, c.de)).toBe(false);
-      dit('geste.refus.monte', { action: 'Descendre' });
-      expect(dernierMot()).toContain('« Descendre »');
+      dit({ motif: 'piedATerreRequis', action: { id: 'pied-a-terre' } });
+      expect(refusDit(dernierMot()!)).toContain('« Descendre »');
     });
 
-    it(`${c.geste} : monture active qui porte son cavalier (ennemi mené par le siège MJ) → geste.refus.monte`, () => {
+    it(`${c.geste} : monture active qui porte son cavalier (ennemi mené par le siège MJ) → piedATerreRequis`, () => {
       const { H, foe } = combat(c.scene(), c.de);
       foe.dead = false;
       placeCombatant(foe, g().scene!, c.de);
@@ -216,7 +209,7 @@ describe('couple monté (LDB 14 l.179 ; CRB 032 l.53 ; #2205) : refus NOMMÉ qui
       c.agir(c.vers);
       expect(aAgi(foe.id, c.de)).toBe(false);
       expect(aAgi(H.id, c.de)).toBe(false);
-      dit('geste.refus.monte', { action: 'Descendre' });
+      dit({ motif: 'piedATerreRequis', action: { id: 'pied-a-terre' } });
     });
   }
 });
@@ -227,7 +220,7 @@ describe('coûts et refus NOMMÉS (A4)', () => {
     g().franchirLArete(top, 'escalade');
     expect(aAgi(H.id, foot)).toBe(false);
     expect(g().battle!.movementUsed).toBe(3);
-    dit('climb.mouvementInsuffisant', { name: H.label, cout: climbMovementCost(4, sceneMetresPerTile(g().scene!)) });
+    dit({ motif: 'mouvementInsuffisant', qui: H.label, cout: climbMovementCost(4, sceneMetresPerTile(g().scene!)), geste: 'grimper' });
   });
 
   it('escalade/chute, combat : Mouvement épuisé (`refusDuMouvement`) → refus NOMMÉ', () => {
@@ -235,7 +228,7 @@ describe('coûts et refus NOMMÉS (A4)', () => {
       const { H } = combat(c.scene(), c.de, { movementUsed: 4 });
       c.agir(c.vers);
       expect(aAgi(H.id, c.de), c.geste).toBe(false);
-      dit('refus.mouvementEpuise', { qui: H.label });
+      dit({ motif: 'mouvementEpuise', qui: H.label });
     }
   });
 
@@ -243,7 +236,7 @@ describe('coûts et refus NOMMÉS (A4)', () => {
     const { H } = combat(falaise({ kind: 'surface' }), foot, { acted: true });
     g().franchirLArete(top, 'escalade');
     expect(aAgi(H.id, foot)).toBe(false);
-    dit('climb.actionDejaPrise', { name: H.label });
+    dit({ motif: 'testSansAction', qui: H.label, test: 'escalade' });
   });
 
   it('chute : « Tenter » avec l’Action déjà prise → refus NOMMÉ, la déclaration reste au choix', () => {
@@ -252,7 +245,7 @@ describe('coûts et refus NOMMÉS (A4)', () => {
     const p = g().pendingCascade!;
     const declaration = p.participants[p.cursor];
     g().jetRegler('cascade', 'choix', 'tenter', declaration.id);
-    dit('fall.actionDejaPrise', { name: H.label });
+    dit({ motif: 'testSansAction', qui: H.label, test: 'chute' });
     expect(g().pendingCascade!.participants[p.cursor]).toMatchObject({ id: declaration.id, kind: 'declaration-de-chute' });
     expect(g().pendingCascade!.participants[p.cursor].chosen).toBeUndefined();
     draineCascade(g, 200, undefined, () => 'sauter'); // sauter sans Test reste permis
@@ -267,7 +260,7 @@ describe('coûts et refus NOMMÉS (A4)', () => {
       expect('refus' in gesteDArete(g()), c.geste).toBe(true);
       c.agir(c.vers);
       expect(g().partyPos, c.geste).toEqual(c.de);
-      dit('geste.refus.dialogue');
+      dit({ motif: 'dialogueEnCours' });
     }
     banc.setState({ dialogue: null });
   });
@@ -280,12 +273,10 @@ describe('coûts et refus NOMMÉS (A4)', () => {
     explorer(creux, foot);
     g().franchirLArete(top, 'escalade');
     expect(g().partyPos).toEqual(foot);
-    dit('climb.sommetInaccessible', { name: hero.label });
+    dit({ motif: 'sommetInaccessible', qui: hero.label });
     explorer(falaise(), foot);
-    const plan = planFranchissement(falaise(), foot, top);
-    if (plan.kind !== 'none') throw new Error('le sens ascendant doit être un plan `none`');
     g().franchirLArete(top, 'chute');
-    dit(REFUS_FRANCHISSEMENT[plan.raison]);
+    dit({ motif: 'sansReceptionDuSaut' });
     explorer(croiseeDEtage(), { x: 1, y: 1, z: 1 });
     g().franchirLArete({ x: 2, y: 1 }, 'chute');
     expect(chuteOuverte(), 'la capacité de la croisée d’étage est la chute').toBe(true);
@@ -300,53 +291,51 @@ describe('un geste que l’arête n’offre pas se refuse, NOMMÉ, sans lever (#
 
   it.each([{ kind: 'ladder' }, { kind: 'surface' }] as WallClimb[])('« chute » depuis le pied d’une escalade ($kind) : la raison du plan', (climb) => {
     explorer(falaise(climb), foot);
-    const plan = planFranchissement(falaise(climb), foot, top);
-    if (plan.kind !== 'none') throw new Error('le pied d’une escalade ne planifie aucune chute');
     expect(() => g().franchirLArete(top, 'chute')).not.toThrow();
     expect(g().partyPos).toEqual(foot);
     expect(g().pendingCascade).toBeNull();
-    dit(REFUS_FRANCHISSEMENT[plan.raison]);
+    dit({ motif: 'sansReceptionDuSaut' });
   });
 
-  it('« escalade » sur une arête de chute pure : `franchir.refus.nonOffert`', () => {
+  it('« escalade » sur une arête de chute pure : `franchissementNonOffert`', () => {
     explorer(falaise(), top);
     expect(planFranchissement(falaise(), top, foot).kind).toBe('fall');
     expect(() => g().franchirLArete(foot, 'escalade')).not.toThrow();
     expect(g().partyPos).toEqual(top);
     expect(g().pendingCascade).toBeNull();
-    dit('franchir.refus.nonOffert');
+    dit({ motif: 'franchissementNonOffert' });
   });
 });
 
 describe('refus du PRÉFIXE (`mobileDuTour`), dits par le geste', () => {
   const c = CAS[2];
-  it('combat terminé → geste.refus.combatTermine', () => {
+  it('combat terminé → combatTermine', () => {
     const { H } = combat(c.scene(), c.de);
     banc.setState({ battle: { ...g().battle!, over: 'victoire' } });
     c.agir(c.vers);
     expect(aAgi(H.id, c.de)).toBe(false);
-    dit('geste.refus.combatTermine');
+    dit({ motif: 'combatTermine' });
   });
-  it('action armée → geste.refus.ciblage', () => {
+  it('action armée → actionArmee', () => {
     const { H } = combat(c.scene(), c.de);
     banc.setState({ battle: { ...g().battle!, action: 'incantation' } });
     c.agir(c.vers);
     expect(aAgi(H.id, c.de)).toBe(false);
-    dit('geste.refus.ciblage');
+    dit({ motif: 'actionArmee' });
   });
-  it('aucun actif → geste.refus.aucunActif', () => {
+  it('aucun actif → aucunActif', () => {
     const { H } = combat(c.scene(), c.de);
     banc.setState({ battle: { ...g().battle!, turn: g().battle!.order.length } });
     c.agir(c.vers);
     expect(aAgi(H.id, c.de)).toBe(false);
-    dit('geste.refus.aucunActif');
+    dit({ motif: 'aucunActif' });
   });
-  it('actif mené par un autre siège → geste.refus.pasLaMain', () => {
+  it('actif mené par un autre siège → pasLaMain', () => {
     const { H } = combat(c.scene(), c.de);
     banc.setState({ net: { ...NET0, mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { [H.id]: 1 }, slots: [0, 1, 0, 0] } });
     c.agir(c.vers);
     expect(aAgi(H.id, c.de)).toBe(false);
-    dit('geste.refus.pasLaMain', { name: H.label });
+    dit({ motif: 'pasLaMain', qui: H.label });
   });
   it('refus en combat : dit à la bannière (`refus`), jamais au seul journal', () => {
     const { H } = combat(c.scene(), c.de);
@@ -354,7 +343,7 @@ describe('refus du PRÉFIXE (`mobileDuTour`), dits par le geste', () => {
     c.agir(c.vers);
     expect(aAgi(H.id, c.de)).toBe(false);
     expect(g().journal).toEqual([]);
-    expect(g().refus?.raison).toBe(t('geste.refus.ciblage'));
+    expect(g().refus?.raison).toEqual({ motif: 'actionArmee' });
   });
 });
 
@@ -370,14 +359,14 @@ describe('`computeMoveReach` consomme le préfixe : une action armée éteint la
 
 describe('case d’arrivée occupée, en combat', () => {
   for (const c of CAS.slice(0, 2)) {
-    it(`${c.geste} : arrivée occupée → franchir.caseOccupee`, () => {
+    it(`${c.geste} : arrivée occupée → arriveeOccupee`, () => {
       const { H, foe } = combat(c.scene(), c.de);
       foe.dead = false;
       foe.engagedWith = [];
       placeCombatant(foe, g().scene!, c.vers);
       c.agir(c.vers);
       expect(aAgi(H.id, c.de)).toBe(false);
-      dit('franchir.caseOccupee', { name: H.label });
+      dit({ motif: 'arriveeOccupee', qui: H.label });
     });
   }
 });

@@ -141,7 +141,7 @@ describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () 
   it('fermée sans grief : son refus', () => {
     const { x, preneur } = aLaTour({ butin: false });
     try {
-      expect(prendreLaChasse(x, preneur)).toBe(OFFRE.refus!.texte);
+      expect(prendreLaChasse(x, preneur)).toEqual({ motif: 'accesReserve', texte: OFFRE.refus!.texte });
       expect(contrats(x.partie.etat())).toEqual([]);
     } finally {
       x.partie.fermer();
@@ -176,7 +176,7 @@ describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () 
     const { x, preneur } = aLaTour({ butin: true });
     const y = rechargerAvec(x, (data) => avecLaCompagnieSauvee(data, preneur, (c) => greverLePremierObjet(c, data.gameTime)));
     try {
-      expect(prendreLaChasse(y, preneur)).toBe(OFFRE.refus!.texte);
+      expect(prendreLaChasse(y, preneur)).toEqual({ motif: 'accesReserve', texte: OFFRE.refus!.texte });
     } finally {
       y.partie.fermer();
     }
@@ -251,7 +251,7 @@ describe('la garde du Stockade, offerte par la Dodvakt', () => {
   it('fermée sans pillage connu : son refus', () => {
     const { x, preneur } = auStockade({ butin: false });
     try {
-      expect(prendreLaGarde(x, preneur)).toBe(OFFRE_DE_GARDE.refus!.texte);
+      expect(prendreLaGarde(x, preneur)).toEqual({ motif: 'accesReserve', texte: OFFRE_DE_GARDE.refus!.texte });
       expect(contrats(x.partie.etat())).toEqual([]);
     } finally {
       x.partie.fermer();

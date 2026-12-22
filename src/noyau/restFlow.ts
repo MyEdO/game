@@ -34,7 +34,7 @@ import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { TableStepDef } from './cascade';
-import { entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus, type RecapTone, type RefusDuCanal } from '../engine/journal';
+import { entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus, type RecapTone } from '../engine/journal';
 import { fireClockTriggers } from './clockHooks';
 import { battleRng } from './battleRng';
 import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/combatants';
@@ -843,7 +843,7 @@ interface ChambreOfferte { couchage: CouchageEnChambre; numero: number; lits: nu
 
 /** Un couchage que la nuit offre au dormeur `pid` (`undefined` : hors de toute rangée) : son id, son libellé, sa
  *  chambre (`null` hors chambre) et sa raison de fermeture (`refus`) ou `null`. */
-export interface CouchageDeLaNuit { id: RestLodging; libelle: string; chambre: ChambreOfferte | null; refus: RefusDuCanal | null }
+export interface CouchageDeLaNuit { id: RestLodging; libelle: string; chambre: ChambreOfferte | null; refus: RaisonDuRefus | null }
 
 /** Les chambres que la nuit offre au dormeur `pid` : une chambre prise, fermée s'il n'y dort pas et que ses lits sont
  *  tous occupés, ou la chambre neuve d'un couchage de la nuit (numéro libre suivant). PUR. */
@@ -857,7 +857,7 @@ function chambresOffertes(p: Pick<PendingRest, 'perHero' | 'couchages'>, party: 
     const pleine = c.occupants.length >= lits && !c.occupants.includes(pid ?? '');
     return {
       id: c.id, libelle: autres.length ? t('rf.chambreAvec', { chambre, noms: listeEt(autres) }) : chambre,
-      chambre: { couchage: c.couchage, numero: c.numero, lits, occupants: c.occupants, pleine }, refus: pleine ? t('rf.chambrePleine') : null,
+      chambre: { couchage: c.couchage, numero: c.numero, lits, occupants: c.occupants, pleine }, refus: pleine ? { motif: 'chambrePleine' as const } : null,
     };
   });
   const neuves = COUCHAGES_EN_CHAMBRE.filter((couchage) => couchageDuRepos(p, couchage)).map((couchage) => {

@@ -54,7 +54,7 @@ import { reecrireFlow, walkFlow } from '../engine/flowCore';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import { exigeLInterlude } from '../data/schemas/grammaire/mecanique';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { conclureLaPrise, offreAuNegoce, refusDeLOffre, type PriseDOffre } from './interactionsDExploration';
+import { conclureLaPrise, nomDeLOffreVisee, offreAuNegoce, refusDeLOffre, type PriseDOffre } from './interactionsDExploration';
 import { MARCHANDAGE, type SensDuPrix } from '../engine/bargain';
 import { estJete } from '../engine/tests';
 import { rollMerchantOpposition, rollMerchantSkill } from '../engine/seaVoyage';
@@ -198,27 +198,27 @@ export function entreesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaParti
 }
 
 /** Refus d'un choix de l'écran du lieu tant qu'une autre fenêtre tient la main : la raison, ou `null`. */
-const refusHorsDeLEcran = (s: Jeu): RefusDuCanal | null => (fenetreDuJeu(s)?.cle === 'ecranDuLieu' ? null : t('lieu.horsDeLEcran'));
+const refusHorsDeLEcran = (s: Jeu): RaisonDuRefus | null => (fenetreDuJeu(s)?.cle === 'ecranDuLieu' ? null : { motif: 'ecranDuLieuFerme' });
 
 /** Raison du refus de JOUER la compagnie `compagnie` : hors de l'écran du lieu (`refusHorsDeLEcran`), jeu sans réserve
  *  (le groupe engagé y passe), compagnie tenue par l'IA (`refusDeLaTenue`) ou par un autre siège que celui du monde
  *  (`siegeDeLaCompagnie`), entretien dû (`refusDEntretienDu`), compagnie à aucun lieu de la carte ; `null` si elle se
  *  joue. MyEdO/game#5474 ; MyEdO/game#5214 ; MyEdO/game#5221 */
-export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): RefusDuCanal | null {
+export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): RaisonDuRefus | null {
   const c = compagnieParId(s, compagnie);
   const siege = siegeDeLaCompagnie(s, compagnie);
   return refusHorsDeLEcran(s)
     ?? (s.tientUneReserve ? null : { motif: 'sansReserve' })
     ?? refusDeLaTenue(compagnieTenante(s, compagnie))
-    ?? (siege === worldSeat(s) ? null : t('pf.compagnieDUnSiege', { nom: c?.label ?? compagnie, siege: nomDuSiege(s.net, siege) }))
+    ?? (siege === worldSeat(s) ? null : { motif: 'compagnieDUnSiege', compagnie: dataLabel(c?.label, compagnie), siege: nomDuSiege(s.net, siege) })
     ?? refusDEntretienDu(s)
-    ?? (c?.position ? null : t('pf.compagnieHorsDesLieux', { nom: c?.label ?? compagnie }));
+    ?? (c?.position ? null : { motif: 'compagnieHorsDesLieux', compagnie: dataLabel(c?.label, compagnie) });
 }
 
 /** Refus d'entrer au point d'intérêt `poi` du lieu : la raison, ou `null`. Hors de l'écran du lieu, ou vers une scène
  *  absente du registre. */
-export function refusDEntrerAuPoint(s: Jeu, poi: EntreeDuLieu): RefusDuCanal | null {
-  return refusHorsDeLEcran(s) ?? (sceneDuRegistre(poi.sceneId.id) ? null : t('lieu.pointSansScene', { poi: poi.label }));
+export function refusDEntrerAuPoint(s: Jeu, poi: EntreeDuLieu): RaisonDuRefus | null {
+  return refusHorsDeLEcran(s) ?? (sceneDuRegistre(poi.sceneId.id) ? null : { motif: 'pointSansScene', lieu: dataLabel(poi.label) });
 }
 
 /** L'offre `offre` ouvre-t-elle l'écran `boutique` de son établissement : un effet `ouvrirLEtablissement` à l'écran
@@ -314,7 +314,7 @@ export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: s
   if (ferme) return ferme;
   const offre = svc.offres.find((o) => o.id === offreId);
   const preneur = compagnie === undefined ? undefined : porteursDeLaCotisation(s, { compagnie }).find((h) => !h.dead);
-  if (!offre || offreTenue(s, offre, preneur)) return t('refus.offreAbsente', { action: offreId });
+  if (!offre || offreTenue(s, offre, preneur)) return { motif: 'offreAbsente', action: nomDeLOffreVisee(svc.offres, offreId) };
   const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, svc.id, compagnie), pct);
   return refusDeLOffre(s, prise.offre, prise.flow, preneur);
 }
@@ -335,8 +335,8 @@ const estUnAchatDInterlude = (s: Jeu, etablissement: string, offreId: string): b
 export function refusDePrendreLOffre(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie): RefusDuCanal | null {
   const fenetre = fenetreDuJeu(s);
   const achatDInterlude = estUnAchatDInterlude(s, etablissement, offreId);
-  if (fenetre && fenetre.cle !== 'ecranDuLieu' && !achatDInterlude) return t('jouerAction.refus.mainTenue');
-  if (s.battle || s.mode !== 'exploration') return t('jouerAction.refus.enCombat');
+  if (fenetre && fenetre.cle !== 'ecranDuLieu' && !achatDInterlude) return { motif: 'mainTenue' };
+  if (s.battle || s.mode !== 'exploration') return { motif: 'actionDExploration' };
   return (achatDInterlude ? refusDeDecisionDeGroupe(s) : null) ?? refusDeLOffreDuService(s, etablissement, offreId, compagnie);
 }
 

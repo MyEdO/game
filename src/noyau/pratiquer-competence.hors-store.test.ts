@@ -17,7 +17,6 @@ import { entreeDeRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { t } from '../i18n';
 import { avecActivite } from '../engine/activiteMer.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
@@ -170,7 +169,7 @@ describe('Poste tenu : une seule source (`postingTenu`)', () => {
     banc.getState().affecterAuRoleDeMarche('h', { activityId: 'recuperer' });
     banc.getState().affecterAuRoleDeMarche('h', { activityId: 'pratiquer-competence' });
     expect(banc.getState().party[0].travelRole).toEqual({ activityId: 'recuperer' });
-    expect(banc.getState().refus?.raison).toBe(t('tp.refusPosteNonTenu', { label: activityById('pratiquer-competence')!.label }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'posteNonTenu', poste: { id: 'pratiquer-competence' } });
   });
 
   it('un rôle épinglé que l’édition du catalogue rend non tenu n’est plus épinglé : l’Étape retombe sur le rôle inféré', () => {

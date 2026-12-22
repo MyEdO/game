@@ -80,6 +80,7 @@ const RAVITAILLE = { kind: 'ravitaillement', min: 1 } as const;
 const A_L_INTERLUDE = { kind: 'interlude' } as const;
 const A_FLOT = { kind: 'contenanceAFlot', min: 10 } as const;
 const REFUS_DU_COMMERCE = 'Fixture : commerce refusé.';
+const COMMERCE_REFUSE = { motif: 'accesReserve', texte: REFUS_DU_COMMERCE };
 const MECENE = { kind: 'mecene' } as const;
 /** La Faveur importante due au mécène du lieu, qu'elle lui donne (Lustria 86 l.38). */
 const COURTISER = { op: 'faveurAcquise', level: 'importante', sens: 'due', mecene: true } as const;
@@ -208,9 +209,9 @@ describe('le fret d’un lieu (Lustria 86 l.40)', () => {
   it('un prix en fret se refuse sur un Encombrement insuffisant sans rien prendre ; couvert, il se prend tout entier', () => {
     const prix: PrixSansTirage = { montant: { brass: 0 }, objets: [{ fret: { id: BOIS_DE_FIXTURE }, enc: 60 }, { fret: { id: BOIS_DE_FIXTURE }, enc: 20 }], payeur: 'groupe' };
     const court = monter({ bois: 70 });
-    const refus = t('eff.fretRefuse', { cargo: 'Bois de fixture', n: 80, stock: 70 });
-    expect(refusDuPrix(court.getState(), prixHorsChoix(court.getState(), prix))).toBe(refus);
-    expect(payerLePrix(court.getState, court.setState, prixHorsChoix(court.getState(), prix), undefined)).toBe(refus);
+    const refus = { motif: 'fretInsuffisant', cargo: { id: BOIS_DE_FIXTURE }, n: 80, stock: 70 };
+    expect(refusDuPrix(court.getState(), prixHorsChoix(court.getState(), prix))).toEqual(refus);
+    expect(payerLePrix(court.getState, court.setState, prixHorsChoix(court.getState(), prix), undefined)).toEqual(refus);
     expect(boisIci(court)).toBe(70);
     const assez = monter({ bois: 100 });
     expect(payerLePrix(assez.getState, assez.setState, prixHorsChoix(assez.getState(), prix), undefined)).toBeNull();
@@ -328,7 +329,7 @@ describe('une Activité de construction (Lustria 88 l.39-41)', () => {
   it('offre une valeur par structure, chacune avec son refus : Bois insuffisant, prérequis faux, sorte sans niveau', () => {
     expect(offertes(chantier(etablissements(FERME, 1), 120))).toEqual([
       [FERME, null],
-      [CONSOMMATRICE, t('eff.fretRefuse', { cargo: 'Bois de fixture', n: 150, stock: 120 })],
+      [CONSOMMATRICE, { motif: 'fretInsuffisant', cargo: { id: BOIS_DE_FIXTURE }, n: 150, stock: 120 }],
       [SIEGE, prerequis],
       [REMISE, { motif: 'sansNiveau', sorte: { id: sorte(REMISE) } }],
     ]);
@@ -481,7 +482,7 @@ describe('les imports du port de colonie (Lustria 86 l.36-37)', () => {
   const colonie = () => [...etablissements(FERME, 1), ...etablissements(PORT, 1)];
 
   it('hors interlude, l’import se refuse', () => {
-    expect(prendre(monter({ services: colonie() }), 'importer-du-bois')).toBe(REFUS_DU_COMMERCE);
+    expect(prendre(monter({ services: colonie() }), 'importer-du-bois')).toEqual(COMMERCE_REFUSE);
   });
 
   it('à l’interlude, 10 CO importent 10 Bois au fret du lieu, ou le ravitaillement d’une ferme ; le ravitaillement tombe à l’interlude suivant', () => {
@@ -504,7 +505,7 @@ describe('les exports du port de colonie (Lustria 86 l.40)', () => {
     if (cale !== null) banc.setState({ vessel: { uid: 'navire-1', vehicleId: COQUE, escale: ICI, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: cale ? [{ uid: 'cale-de-fixture', cargoId: BOIS, enc: cale, basePriceGold: 0 }] : [] } });
     return interlude ? aLInterlude(banc) : banc;
   }
-  const fretRefuse = t('eff.fretRefuse', { cargo: 'Bois de fixture', n: 10, stock: 0 });
+  const fretRefuse = { motif: 'fretInsuffisant', cargo: { id: BOIS_DE_FIXTURE }, n: 10, stock: 0 };
 
   it('l’export de Bois se refuse hors interlude, sans coque à quai, sur une coque trop pleine, ou sans Bois au fret', () => {
     expect([
@@ -512,7 +513,7 @@ describe('les exports du port de colonie (Lustria 86 l.40)', () => {
       prendre(colonie({ bois: 30, cale: null }), 'exporter-du-bois'),
       prendre(colonie({ bois: 30, cale: 21 }), 'exporter-du-bois'),
       prendre(colonie({}), 'exporter-du-bois'),
-    ]).toEqual([REFUS_DU_COMMERCE, REFUS_DU_COMMERCE, REFUS_DU_COMMERCE, fretRefuse]);
+    ]).toEqual([COMMERCE_REFUSE, COMMERCE_REFUSE, COMMERCE_REFUSE, fretRefuse]);
   });
 
   it('10 Bois au fret partent pour 10 s, la coque à 20 points de cale libres', () => {
@@ -525,8 +526,8 @@ describe('les exports du port de colonie (Lustria 86 l.40)', () => {
   it('l’excédent d’une ferme se vend pour 10 s sans vacance ; sans excédent, la vente se refuse', () => {
     const banc = colonie({ fermes: 2 });
     const avant = bourseDuColon(banc);
-    expect([prendre(colonie({ fermes: 1 }), 'exporter-du-ravitaillement'), prendre(banc, 'exporter-du-ravitaillement')]).toEqual([REFUS_DU_COMMERCE, null]);
-    expect([bourseDuColon(banc) - avant, ravitaillementIci(banc), vacantsIci(banc), prendre(banc, 'exporter-du-ravitaillement')]).toEqual([120, 0, [], REFUS_DU_COMMERCE]);
+    expect([prendre(colonie({ fermes: 1 }), 'exporter-du-ravitaillement'), prendre(banc, 'exporter-du-ravitaillement')]).toEqual([COMMERCE_REFUSE, null]);
+    expect([bourseDuColon(banc) - avant, ravitaillementIci(banc), vacantsIci(banc), prendre(banc, 'exporter-du-ravitaillement')]).toEqual([120, 0, [], COMMERCE_REFUSE]);
   });
 });
 
@@ -562,7 +563,7 @@ describe('les achats d’interlude d’une colonie (Lustria 86 l.34-40)', () => 
     const banc = colonie(21);
     const port = portIci(banc).id;
     banc.getState().prendreLOffre(port, 'exporter-du-bois');
-    expect([boisIci(banc), banc.getState().refus?.raison]).toEqual([30, REFUS_DU_COMMERCE]);
+    expect([boisIci(banc), banc.getState().refus?.raison]).toEqual([30, COMMERCE_REFUSE]);
   });
 });
 
@@ -693,7 +694,7 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     banc.setState({ ravitaillementEchange: { [ICI]: -1 } });
     valider(banc);
     expect([bourseDuColon(banc) - avant, banc.getState().ravitaillementEchange, banc.getState().pendingCascade]).toEqual([0, { [ICI]: -1 }, null]);
-    expect(banc.getState().refus?.raison).toBe(REFUS_DU_COMMERCE);
+    expect(banc.getState().refus?.raison).toEqual(COMMERCE_REFUSE);
   });
 
   it('la bourse vidée entre l’ouverture et la conclusion : rien n’est pris ni reçu, et le refus du prix est écrit', () => {

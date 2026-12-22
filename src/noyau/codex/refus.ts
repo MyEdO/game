@@ -80,6 +80,10 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
     case 'defenseNonGagnee': return `refus.defenseNonGagnee.${r.geste}`;
     case 'elanInsuffisant': return `refus.elanInsuffisant.${uniteDElan(cat)}`;
     case 'noFocusSkill': return ventRefuse(r, cat) ? 'refus.noFocusSkill.vent' : 'refus.noFocusSkill';
+    case 'offreAbsente': return r.action === null ? 'refus.offreAbsente.sansNom' : 'refus.offreAbsente';
+    case 'mouvementInsuffisant': return `refus.mouvementInsuffisant.${r.geste}`;
+    case 'testSansAction': return `refus.testSansAction.${r.test}`;
+    case 'aucunChemin': return r.etage === null ? 'refus.aucunChemin' : 'refus.aucunChemin.etage';
     default: return `refus.${r.motif}`;
   }
 }
@@ -111,7 +115,16 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'planHorsCarriere': return { plan: refLabel('plansDeCarriere', r.plan, undefined, cat), carriere: careerLabelFor({ career: r.carriere.id }, cat) };
     case 'aucuneEspece': return { carriere: careerLabelFor({ career: r.carriere.id }, cat) };
     case 'noFocusSkill': return { qui: r.qui, vent: ventRefuse(r, cat) ?? '' };
-    case 'offreAbsente': return { action: refLabel('actions', r.action, undefined, cat) };
+    case 'offreAbsente': return r.action === null ? {} : { action: typeof r.action === 'string' ? r.action : refLabel('actions', r.action, undefined, cat) };
+    case 'piedATerreRequis': return { action: refLabel('actions', r.action, undefined, cat) };
+    case 'mouvementInsuffisant': return { qui: r.qui, cout: r.cout };
+    case 'testSansAction': return { qui: r.qui };
+    case 'aucunChemin': return { x: r.x, y: r.y, ...(r.etage !== null && { etage: r.etage }) };
+    case 'propInerte': return { objet: r.objet ?? t('store.propInerteFallback') };
+    case 'toutTrouve': return { objet: r.objet ?? t('store.searchedFallback') };
+    case 'fretInsuffisant': return { cargo: refLabel('cargoes', r.cargo, undefined, cat), n: r.n, stock: r.stock };
+    case 'posteNonTenu': return { poste: refLabel('activities', r.poste, undefined, cat) };
+    case 'ordresAttendus': case 'siegeDistant': return { sieges: r.sieges.join(', ') };
     case 'pointsManquants': return { car: CHAR_LABELS[r.car] };
     case 'pointsSousLeMinimum': return { car: CHAR_LABELS[r.car], min: r.min };
     case 'pointsAuDelaDuMaximum': return { car: CHAR_LABELS[r.car], max: r.max };
@@ -146,7 +159,13 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'lieuInconnu': case 'compagnieInconnue': case 'factionInconnue': case 'etablissementInconnu':
     case 'rencontreInconnue': case 'adversaireAttendu': case 'adversaireSansEmplacement': case 'regleOptionnelleInconnue':
     case 'ficheInconnue': case 'pretireInconnu': case 'actionInconnue':
+    case 'rangeeInconnue': case 'indiceInconnu':
       return { id: r.id };
+    case 'leveeFactionInconnue': case 'leveeProfilInconnu': case 'leveeRythmeNonEntier': case 'leveePlafondNonEntier':
+    case 'reponseActiviteInconnue': case 'reponseProfilInconnu': case 'routeSansPlateau': case 'billetASuite':
+    case 'plateauDeRouteAbsent': case 'routeSansRencontre': case 'sceneDeLieuAbsente': case 'sceneSansRencontre':
+    case 'departProfilInconnu': case 'ambitionInconnue': case 'ambitionPersonnelle': case 'ambitionSansOrdres':
+      return r;
     case 'valeurNonConforme': return { id: r.id, valeur: r.valeur };
     case 'membreHorsReserve': return { id: r.id, compagnie: r.compagnie };
     default: { r.motif satisfies SansCase<typeof r.motif>; return r; }

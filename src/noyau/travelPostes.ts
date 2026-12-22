@@ -37,7 +37,7 @@ import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIs
 import { rollStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
-import { entreeDeGeste, entreeDeRefus, type RefusDuCanal } from '../engine/journal';
+import { entreeDeGeste, entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
 import { jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
@@ -297,7 +297,7 @@ function choixDActiviteSupplementaire(s: Jeu & { catalogue: Catalogue }, voyageu
   const heroId = heros[index];
   if (!stage || heroId === undefined) return undefined;
   const hero = garanti(porteurParId(s, heroId), heroId, 'héros de l’Activité supplémentaire');
-  const options: { key: string; label: PlayerText; refus?: RefusDuCanal }[] = [];
+  const options: { key: string; label: PlayerText; refus?: RaisonDuRefus }[] = [];
   for (const def of activitiesFor('voyage', s.catalogue)) {
     if (def.unavailableIfExtenue && aSouffertDExtenue(hero, stage)) continue;
     if (!def.freeSkill) { options.push({ key: cleDuPoste({ activityId: def.id }), label: dataLabel(def.label) }); continue; }
@@ -433,7 +433,7 @@ export function ouvrirLeTestDExposition(get: Get, set: Set, heros: readonly stri
 export function creerActionsDesPostesDeVoyage(get: Get, set: Set) {
   return {
     affecterAuRoleDeMarche: (heroId, role) => {
-      if (role && !postingTenu(role)) { refuserGesteDuSiege(get, set, t('tp.refusPosteNonTenu', { label: activityById(role.activityId, get().catalogue)?.label ?? role.activityId })); return; }
+      if (role && !postingTenu(role)) { refuserGesteDuSiege(get, set, { motif: 'posteNonTenu', poste: { id: role.activityId } }); return; }
       set((s) => ecrireActeur(s, heroId, (h) => ({ ...h, travelRole: role ?? undefined })));
     },
   } satisfies FabriqueDuNoyau;

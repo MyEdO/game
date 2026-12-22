@@ -191,9 +191,9 @@ describe('victory.depecer : le dépeçage est un choix de la victoire, au siège
 
   it('une créature déjà dépecée reste offerte, refusée avec sa raison, et le refus se dit', () => {
     banc.setState({ party: [heros('a')], pendingVictory: { ...ecran(), harvested: ['griffon'] } } as never);
-    expect(reglageDuChoixDeFenetre(g(), 'victoire', 'depecer').valeurs).toEqual([{ valeur: 'griffon', libelle: 'Griffon', refus: t('eff.dejaDepecee') }]);
+    expect(reglageDuChoixDeFenetre(g(), 'victoire', 'depecer').valeurs).toEqual([{ valeur: 'griffon', libelle: 'Griffon', refus: { motif: 'piecesDejaRecoltees' } }]);
     g().fenetreChoisir('victoire', 'depecer', 'griffon');
-    expect([dernier(), g().pendingVictory?.harvested]).toEqual([t('eff.dejaDepecee'), ['griffon']]);
+    expect([dernier(), g().pendingVictory?.harvested]).toEqual([{ motif: 'piecesDejaRecoltees' }, ['griffon']]);
   });
 });
 

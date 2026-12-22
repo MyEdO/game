@@ -20,7 +20,6 @@ import { GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { tenantDe } from '../engine/factions';
 import type { FaitDuTour } from '../engine/journal';
-import { t } from '../i18n';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { buildScene } from './mapSpec';
 import { draineCascade } from './cascade.testkit';
@@ -92,7 +91,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
         draineCascade(() => d.partie.etat());
         e = d.partie.etat();
         expect(poursuitesEnVue(e).map((p) => p.activite), 'la prise griefée impose la poursuite en scène').toEqual([FOUILLES.poursuite]);
-        expect([siteDuLieuEnVue(e)?.refus, refusDeFouillerLeSite(e, 'r1', FOUILLES.sansTest)], 'ni sortie ni autre fouille avant elle').toEqual([t('site.refus.poursuite'), t('site.refus.poursuite')]);
+        expect([siteDuLieuEnVue(e)?.refus, refusDeFouillerLeSite(e, 'r1', FOUILLES.sansTest)], 'ni sortie ni autre fouille avant elle').toEqual([{ motif: 'poursuivantsASemer' }, { motif: 'poursuivantsASemer' }]);
         expect(envoyerAuSiege(d, 'fouillerLeSite', 'r1', FOUILLES.poursuite).issue).toBe('appliquee');
         draineCascade(() => d.partie.etat(), 10, () => 1);
         expect(envoyerAuSiege(d, 'quitterLeSite').issue).toBe('appliquee');
@@ -274,7 +273,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       resoudreLeTour(o);
       const { derivee } = enScene(o, (d) => {
         expect(envoyerAuSiege(d, 'entrerAuSite').issue).toBe('appliquee');
-        expect(refusDeFouillerLeSite(d.partie.etat(), 'r1', FOUILLES.aTest), 'la défense garde le site').toBe(t('site.refus.defense'));
+        expect(refusDeFouillerLeSite(d.partie.etat(), 'r1', FOUILLES.aTest), 'la défense garde le site').toEqual({ motif: 'defensesAFranchir' });
         const victoire = siteEnVue(d.partie.etat())?.victoire;
         expect(victoire, 'la suite de la victoire sur le maître').toBeDefined();
         d.partie.etat().lancerLeCombat('maitre', victoire);
