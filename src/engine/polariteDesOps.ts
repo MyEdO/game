@@ -56,6 +56,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'grantCareerSkill': case 'grantCareerTalent':
       return true;
     case 'poserDesQualites': return op.qualites.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');
+    case 'castingNumberMod': return (op.modificateur.delta ?? 0) < 0 || (op.modificateur.divide ?? 1) > 1;
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) > 0;
     case 'charMod': return op.mod > 0;
     case 'skillMod': case 'deitySkillMod': return op.mod > 0;

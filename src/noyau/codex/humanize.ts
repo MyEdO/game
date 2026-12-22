@@ -20,6 +20,8 @@ import { dureeEnJours } from '../../engine/clock';
 import { avecSigne } from '../../lib/avecSigne';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Condition, EffectOp, PartySelector } from '../../engine/flowCore';
+import type { CastingNumberMod, CastingNumberScope } from '../../engine/castingNumber';
+import type { PhenomenonScope } from '../../data/arcanePhenomena';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import {
   armeAdverseSchema,
@@ -42,7 +44,7 @@ import {
   tablesDeCiblesSchema,
   zoneShapeSchema,
 } from '../../data/schemas/grammaire/mecanique';
-import { type ActorRef, type CompareOp, type CompareSubject } from '../../engine/flowCore';
+import { ARG_TEMPLATE, type ActorRef, type CompareOp, type CompareSubject } from '../../engine/flowCore';
 import {
   DIFFICULTE_DE_LA_GARDE_PAR_FM,
   type GameOp,
@@ -431,6 +433,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       return t(neg ? 'codex.c.has.group.non' : 'codex.c.has.group', { qui, nom: refLabel('groups', { id: c.ref.id }, undefined, cat) });
     }
     case 'casterChaosDomain': return t(neg ? 'codex.c.casterChaosDomain.non' : 'codex.c.casterChaosDomain', { dieu: libelleDeValeur(domaineDuChaosSchema, c.is) });
+    case 'domaineDeLObjet': return t(neg ? 'codex.c.domaineDeLObjet.non' : 'codex.c.domaineDeLObjet', { domaines: c.parmi.map((d) => refLabel('domains', { id: d }, undefined, cat)).join(', ') });
     case 'visiblePassive': return t(neg ? 'codex.c.visiblePassive.non' : 'codex.c.visiblePassive', { qui: who(c.who) });
     case 'navire': return t(neg ? 'codex.c.navire.non' : 'codex.c.navire', { qui: who(c.who) });
     case 'immunitePsychologique': return t(neg ? 'codex.c.immunitePsychologique.non' : 'codex.c.immunitePsychologique', { qui: who(c.who) });
@@ -864,6 +867,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'fall': return 'table' in o.hauteur ? humanizeFall(o.hauteur.table.id, cat) : t('codex.chute.metres', { m: humanizeFormula(o.hauteur.metres, cat) });
     case 'incomingAttackMod': return t('codex.op.modificateurDAttaqueSubie', { mod: montantAffiche(o.unite === 'avantage' ? { sens: o.unite } : o.unite === 'dr' ? { dr: o.amount } : { value: o.amount }) });
     case 'incomingAdvantage': return libelleDElan('subi', { n: o.amount }, cat);
+    case 'castingNumberMod': return t('codex.op.modificateurDeNiveauDIncantation', { mod: humanizeNiMod(o.modificateur, cat) });
     // LDB 10 l.1026 ; LDB 85 l.302
     case 'incomingSpellDRMod': return typeof o.amount === 'number' && o.amount < 0
       ? t('codex.op.modificateurDeDRDeSortSubi.reduit', { n: -o.amount })
@@ -1025,6 +1029,35 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         : t('codex.op.marcheDuPort.demande', { delta: avecSigne(o.demande), n: humanizeFormula(o.jours, cat) });
   }
   return assertNever(o);
+}
+
+/** Portée d'un modificateur de Test/NI environnemental (Domaines/Vent dominant/Magie du Chaos/Sorts
+ *  nommés…) → texte compact, liens Domaine/Sort résolus par `refLabel`. */
+export function humanizeScopeDeMagie(scope: PhenomenonScope | CastingNumberScope | undefined, cat: Catalogue): string | undefined {
+  if (!scope) return undefined;
+  const parts: (string | undefined)[] = [
+    scope.domains?.length ? scope.domains.map((d) => (d === ARG_TEMPLATE ? t('codex.fiche.domaineDeLObjet') : refLabel('domains', { id: d }, undefined, cat))).join(', ') : undefined,
+    scope.domainsExcept?.length ? t('codex.fiche.hors', { v: scope.domainsExcept.map((d) => refLabel('domains', { id: d }, undefined, cat)).join(', ') }) : undefined,
+    scope.chaosMagic ? t('codex.fiche.magieDuChaos') : undefined,
+    'dominantWinds' in scope && scope.dominantWinds ? t('codex.fiche.ventSPredominantS') : undefined,
+    'nonDominantWinds' in scope && scope.nonDominantWinds ? t('codex.fiche.ventSNonPredominantS') : undefined,
+    'commun' in scope && scope.commun ? t('codex.fiche.sortsDArcaneCommuns') : undefined,
+    'spellIds' in scope && scope.spellIds?.length ? scope.spellIds.map((id) => refLabel('spells', { id }, undefined, cat)).join(', ') : undefined,
+    'kinds' in scope && scope.kinds?.length ? scope.kinds.join('/') : undefined,
+  ];
+  const text = parts.filter(Boolean).join(' · ');
+  return text || undefined;
+}
+
+/** Un modificateur de Niveau d'Incantation (`CastingNumberMod`) → texte compact et sa portée. */
+export function humanizeNiMod(m: CastingNumberMod, cat: Catalogue): string {
+  const bits = [
+    m.multiply ? `×${m.multiply}` : undefined,
+    m.divide ? `÷${m.divide}${m.round ? t('codex.fiche.arrondi', { round: m.round }) : ''}` : undefined,
+    m.delta ? avecSigne(m.delta) : undefined,
+    m.min != null ? t('codex.fiche.plancher', { min: m.min }) : undefined,
+  ].filter(Boolean).join(' ');
+  return [bits, humanizeScopeDeMagie(m.scope, cat)].filter(Boolean).join(' — ');
 }
 
 /** Les Classes visées par une op d'intermède, ou toutes. */

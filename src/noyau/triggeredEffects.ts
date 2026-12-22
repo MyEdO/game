@@ -28,6 +28,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { resolveQualities, type ResolvedQuality } from '../engine/qualities/dispatch';
 import {
   avecLArgument,
+  type ArgumentDInstance,
   type EffectTrigger,
   flowHasTest,
   flowHasFreeAttack,
@@ -38,6 +39,7 @@ import {
   type TriggeredEffect,
   type ActorView,
 } from '../engine/flowCore';
+import { argumentDeLObjet } from '../engine/argumentDeLObjet';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { armureUtilisable, ficheDObjetPorte, isUnarmed, weaponIdentity, type TrappingResolver } from '../engine/items';
 import { estUnCoupCritique, type OrigineCritique } from '../engine/critical';
@@ -95,9 +97,11 @@ function withSource(effects: TriggeredEffect[], source: EffectSource): Triggered
 /** PARAMÈTRE un effet de trait par l'ARGUMENT d'instance du porteur (`avecLArgument`), la Difficulté de ses Tests et
  *  États `argDifficulty` étant celle que désigne l'arg (`difficulteDeLArg`). Immuable. LDB 85 l.423-425 */
 function withArg(effects: TriggeredEffect[], arg?: string, value?: number): TriggeredEffect[] {
-  const instance = { arg, valeur: value, ...(arg ? { difficulte: difficulteDeLArg(arg) } : {}) };
-  return effects.map((eff) => ({ ...eff, flow: avecLArgument(eff.flow, instance) }));
+  return paramettre(effects, { arg, valeur: value, ...(arg ? { difficulte: difficulteDeLArg(arg) } : {}) });
 }
+
+const paramettre = (effects: TriggeredEffect[], instance: ArgumentDInstance): TriggeredEffect[] =>
+  effects.map((eff) => ({ ...eff, flow: avecLArgument(eff.flow, instance) }));
 
 /** Les déclencheurs qui reçoivent l'arme du coup (`TriggerCtx.weapon`). */
 const DECLENCHEURS_DU_COUP: ReadonlySet<EffectTrigger> = new Set(['onHit', 'onCrit', 'onAttackResolved']);
@@ -130,7 +134,7 @@ export function effectSourcesOf(
   for (const it of actor.items ?? []) {
     if (!isHeld(actor, it)) continue;
     const d = ficheDObjetPorte(it, resolveTrapping);
-    if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'objet', id: d.id }), cap: 1, key: `item:${it.uid}`, label: d.label });
+    if (d?.effects?.length) out.push({ effects: withSource(paramettre(d.effects, argumentDeLObjet(it, d, cat, actor)), { kind: 'objet', id: d.id }), cap: 1, key: `item:${it.uid}`, label: d.label });
     if (it.kind === 'armor' && !armureUtilisable(it)) continue;
     const estUneArme = it.kind === 'melee' || it.kind === 'distance';
     for (const q of resolveQualities(it, cat)) {

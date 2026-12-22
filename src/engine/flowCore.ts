@@ -569,6 +569,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return a.traits.includes(cond.ref.id);
     }
     case 'casterChaosDomain': return ctx.caster?.chaosDomain === cond.is;
+    // Résolue par `avecLArgument` ; hors d'un objet, fausse.
+    case 'domaineDeLObjet': return false;
     case 'visiblePassive': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.visiblePassive === true;
     case 'navire': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.navire === true;
     case 'immunitePsychologique': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.immunitePsychologique === true;
@@ -1054,44 +1056,67 @@ export interface ArgumentDInstance {
   readonly arg?: string;
   readonly valeur?: number;
   readonly difficulte?: Difficulty;
+  /** Le Domaine de Magie que désigne l'argument (Condition `domaineDeLObjet`), `undefined` sans Domaine. */
+  readonly domaine?: string;
 }
 
 /** La référence `r` porte-t-elle le gabarit d'argument au lieu d'une entrée ? */
 const designeLArgument = (r: { readonly id: string }): boolean => r.id === ARG_TEMPLATE;
 
+/** L'op `op` paramétrée par l'instance : chaque gabarit reçoit l'argument ou l'Indice, un État `argDifficulty` la
+ *  Difficulté résolue ; `null` quand un gabarit requis reste sans valeur. Immuable. LDB 85 l.423-425 ; VDM 12 l.48 */
+export function opAvecLArgument<O extends GameOp>(op: O, instance: ArgumentDInstance): O | null;
+export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp | null {
+  const { arg, valeur, difficulte } = instance;
+  if (op.op === 'condition' && Object.is(op.escapeStrength, INDICE_TEMPLATE)) {
+    return valeur === undefined ? null : opAvecLArgument({ ...op, escapeStrength: valeur }, instance);
+  }
+  if (op.op === 'condition' && op.argDifficulty) {
+    const pose = { ...op };
+    delete pose.argDifficulty;
+    return difficulte ? { ...pose, difficulte } : pose;
+  }
+  if (op.op === 'exposeDisease' && 'id' in op.disease && designeLArgument(op.disease)) {
+    return arg === undefined ? null : { ...op, disease: { id: arg } };
+  }
+  if (op.op === 'suppressSymptom' && designeLArgument(op.symptom)) {
+    return arg === undefined ? null : { ...op, symptom: { id: arg } };
+  }
+  if (op.op === 'leverLEffetDurable' && op.origine && designeLArgument(op.origine)) {
+    return arg === undefined ? null : { ...op, origine: { id: arg } };
+  }
+  if (op.op === 'castingNumberMod' && op.modificateur.scope?.domains?.includes(ARG_TEMPLATE)) {
+    if (arg === undefined) return null;
+    return { ...op, modificateur: { ...op.modificateur, scope: { ...op.modificateur.scope, domains: op.modificateur.scope.domains.map((d) => (d === ARG_TEMPLATE ? arg : d)) } } };
+  }
+  if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
+    return valeur === undefined ? null : { ...op, amount: valeur };
+  }
+  return op;
+}
+
+/** La Condition `cond`, ses `domaineDeLObjet` tranchées sur le Domaine de l'instance. Immuable. */
+function conditionAvecLeDomaine(cond: Condition, domaine: string | undefined): Condition {
+  switch (cond.kind) {
+    case 'all': case 'any': return { ...cond, of: cond.of.map((c) => conditionAvecLeDomaine(c, domaine)) };
+    case 'not': return { ...cond, of: conditionAvecLeDomaine(cond.of, domaine) };
+    case 'domaineDeLObjet': return domaine !== undefined && cond.parmi.some((d) => d === domaine) ? { kind: 'always' } : { kind: 'not', of: { kind: 'always' } };
+    default: return cond;
+  }
+}
+
 /** Le Flow `flow` paramétré par l'instance `p` : chaque gabarit d'op reçoit l'argument ou l'Indice de l'instance, chaque
  *  Test et État `argDifficulty` la Difficulté résolue ; un gabarit de champ requis sans sa valeur omet son op. Immuable.
  *  LDB 85 l.423-425 ; AA 08 l.87 ; CRB 097 l.37 */
-export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, valeur, difficulte }: ArgumentDInstance): Flow<E> {
-  const substOp = (op: GameOp): GameOp | null => {
-    if (op.op === 'condition' && Object.is(op.escapeStrength, INDICE_TEMPLATE)) {
-      return valeur === undefined ? null : substOp({ ...op, escapeStrength: valeur });
-    }
-    if (op.op === 'condition' && op.argDifficulty) {
-      const pose = { ...op };
-      delete pose.argDifficulty;
-      return difficulte ? { ...pose, difficulte } : pose;
-    }
-    if (op.op === 'exposeDisease' && 'id' in op.disease && designeLArgument(op.disease)) {
-      return arg === undefined ? null : { ...op, disease: { id: arg } };
-    }
-    if (op.op === 'suppressSymptom' && designeLArgument(op.symptom)) {
-      return arg === undefined ? null : { ...op, symptom: { id: arg } };
-    }
-    if (op.op === 'leverLEffetDurable' && op.origine && designeLArgument(op.origine)) {
-      return arg === undefined ? null : { ...op, origine: { id: arg } };
-    }
-    if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
-      return valeur === undefined ? null : { ...op, amount: valeur };
-    }
-    return op;
-  };
+export function avecLArgument<E = EffectOp>(flow: Flow<E>, instance: ArgumentDInstance): Flow<E> {
+  const { valeur, difficulte, domaine } = instance;
   const visit = (f: Flow<E>): Flow<E> => {
     if (f.kind === 'test') return f.test.argDifficulty && difficulte ? { ...f, test: { ...f.test, difficulty: difficulte } } : f;
     if (f.kind === 'choix') return f.coutEnAvantage === INDICE_TEMPLATE && valeur !== undefined ? { ...f, coutEnAvantage: valeur } : f;
+    if (f.kind === 'si') return { ...f, condition: conditionAvecLeDomaine(f.condition, domaine) };
     return f;
   };
-  return reecrireLesOps(reecrireFlow(flow, visit), substOp);
+  return reecrireLesOps(reecrireFlow(flow, visit), (op) => opAvecLArgument(op, instance));
 }
 
 /** Les valeurs LIÉES d'un Flow (`TermeLie`, `engine/ops.ts`) : leurs définitions `{tire, de}` par nom, et les

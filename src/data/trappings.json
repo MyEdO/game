@@ -21427,9 +21427,80 @@
           {
             "id": "inoffensive"
           }
+        ],
+        "passive": [
+          {
+            "op": "castingNumberMod",
+            "modificateur": {
+              "delta": -1,
+              "min": 0,
+              "scope": {
+                "domains": [
+                  "$arg"
+                ]
+              },
+              "source": {
+                "book": "core-rulebook-5e",
+                "page": 315,
+                "note": "CRB 099 l.20"
+              }
+            }
+          }
         ]
       }
-    ]
+    ],
+    "specsSource": "arcaneDomains",
+    "passive": [
+      {
+        "op": "castingNumberMod",
+        "modificateur": {
+          "delta": -1,
+          "min": 0,
+          "scope": {
+            "domains": [
+              "$arg"
+            ],
+            "commun": true
+          },
+          "source": {
+            "book": "vents-de-la-magie",
+            "page": 152,
+            "note": "VDM 12 l.48"
+          }
+        }
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onDayStart",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "dhar",
+              "necromancie",
+              "demonologie"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "level": "mineure"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "VDM 12 l.46 : le bâton attire « les Vents de Magie que le lanceur de sorts utilise » ; lecture maison révisable : un bâton sans Domaine nommé suit celui de son porteur. VDM 12 l.50 : le bâton qui attire Dhar est source d’Exposition Mineure ; lecture maison révisable (ADE II 04 l.430-432) : celui de la Nécromancie, de la Démonologie ou de la Magie du Chaos, pas celui de la Sorcellerie, qui puise dans tous les Vents."
   },
   {
     "id": "parchemin-de-sort",

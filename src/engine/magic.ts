@@ -77,8 +77,9 @@ import { ALL_MAGIC, Combatant, DIFFICULTE_PAR_DEFAUT, HitLocation, Difficulty, C
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
-import { auDomaineDuLancement, casterTalents, ritualReduction, canCastFromGrimoire, GRIMOIRE_NI_MODS, type RitualReduced } from './grimoire';
+import { auDomaineDuLancement, casterTalents, domaineAssocie, ritualReduction, canCastFromGrimoire, GRIMOIRE_NI_MODS, type RitualReduced } from './grimoire';
 import { spellOps, type Flow } from './flowCore';
+import { passiveMods } from './trauma';
 import { campDuJet, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
 
@@ -102,6 +103,8 @@ export interface SpellLike {
   subType?: string | null;
   /** Domaine de magie (`SpellData.domainId`) — source RUNTIME des attributs de Domaine (LDB 48). */
   domainId?: { id: string };
+  /** `SpellData.commun`. */
+  commun?: boolean;
   cn: number | null;
   duration?: SpellDuration | null;
   /** Famille d'incantation STABLE (discriminant moteur, multilangue) — cf. SpellData.family. */
@@ -792,13 +795,18 @@ function modDeReserve(reserve: number): CastingNumberMod {
 function niDuSort(spell: SpellLike, env: MagicEnvironment, niMods: readonly CastingNumberMod[], caster: Combatant | undefined, cat: Catalogue): number {
   const subject: CastingNumberSubject = {
     id: spell.id,
-    domainId: spell.domainId?.id,
+    domainId: domaineAssocie(caster ? auDomaineDuLancement(caster, spell, cat) : spell, cat),
+    commun: spell.commun,
     kind: spell.isRitual ? 'rituel' : 'sort',
     chaosMagic: caster ? chaosDomainOf(caster, cat) != null : undefined,
   };
   const printed = (caster ? ritualReduction(caster, spell, cat)?.cn : undefined) ?? spell.cn ?? 0;
-  return effectiveCastingNumber(printed, subject, [...environmentNIMods(env, cat), ...niMods]);
+  return effectiveCastingNumber(printed, subject, [...environmentNIMods(env, cat), ...niMods, ...(caster ? niModsDuPorteur(caster, cat) : [])]);
 }
+
+/** Les modificateurs de NI que porte `c` (op passive `castingNumberMod`). VDM 12 l.48 */
+const niModsDuPorteur = (c: Combatant, cat: Catalogue): CastingNumberMod[] =>
+  passiveMods(c, cat).flatMap(({ op }) => (op.op === 'castingNumberMod' ? [op.modificateur] : []));
 
 /**
  * Famille de Test servie par `withCastTestDRMods` :

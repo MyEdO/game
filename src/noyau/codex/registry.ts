@@ -125,8 +125,8 @@ import { spellOps, walkFlow, type Flow, type FlowTest, type FlowTestNode } from 
 import { critiqueDie, type CritTableKey, type JeuDeCritique } from '../../data/schemas/catalogue/criticals';
 import { file as fichierCritiquesDeNavire } from '../../data/schemas/defs/ship-criticals';
 import type { RuleValue } from '../../engine/policy';
-import type { ArcanePhenomenon, ArcaneTable, PhenomenonTestMod, PhenomenonScope } from '../../data/arcanePhenomena';
-import type { CastingNumberMod, CastingNumberScope } from '../../engine/castingNumber';
+import type { ArcanePhenomenon, ArcaneTable, PhenomenonTestMod } from '../../data/arcanePhenomena';
+import type { CastingNumberMod } from '../../engine/castingNumber';
 import { isOptionalNote, type TraitList } from '../../engine/statEntry';
 import type { TraitPose, TrappingRef } from '../../data/schemas/grammaire/reference';
 import type { NomDIndividu } from '../../engine/psych/ciblage';
@@ -166,7 +166,7 @@ import { costPerEnc } from '../../engine/harvest';
 import { formatMoney, fromBrass, libelleDuStatut, memeStatut, priceToMoney, type Money } from '../../engine/money';
 import { passiveSection, effectsSection, careerGrantSection, spellFlowSection } from './describe';
 import { facesDeLaTable, opRows, tableRows } from './opRows';
-import { humanizeCastBonus, humanizeCondition, humanizeFormula, effetDeContrecoup } from './humanize';
+import { humanizeCastBonus, humanizeCondition, humanizeFormula, humanizeNiMod, humanizeScopeDeMagie, effetDeContrecoup } from './humanize';
 import type { NiveauDEtablissement } from '../../data/schemas/grammaire/etablissement';
 import { qualiteDeReposSchema } from '../../data/schemas/grammaire/valeurs';
 import { temperatureSchema } from '../../data/schemas/grammaire/temperature';
@@ -1184,23 +1184,6 @@ function fichesDeTableMiscast(
   return rangees.map((e) => miscastRowItem(e, de, cat));
 }
 
-/** Portée d'un modificateur de Test/NI environnemental (Domaines/Vent dominant/Magie du Chaos/Sorts
- *  nommés…) → texte compact, liens Domaine/Sort résolus par `refLabel`. */
-function phenomenonScopeLabel(scope: PhenomenonScope | CastingNumberScope | undefined, cat: Catalogue): string | undefined {
-  if (!scope) return undefined;
-  const parts: (string | undefined)[] = [
-    scope.domains?.length ? scope.domains.map((d) => refLabelAuCatalogue('domains', { id: d }, undefined, cat)).join(', ') : undefined,
-    scope.domainsExcept?.length ? tr('codex.fiche.hors', { v: scope.domainsExcept.map((d) => refLabelAuCatalogue('domains', { id: d }, undefined, cat)).join(', ') }) : undefined,
-    scope.chaosMagic ? tr('codex.fiche.magieDuChaos') : undefined,
-    'dominantWinds' in scope && scope.dominantWinds ? tr('codex.fiche.ventSPredominantS') : undefined,
-    'nonDominantWinds' in scope && scope.nonDominantWinds ? tr('codex.fiche.ventSNonPredominantS') : undefined,
-    'spellIds' in scope && scope.spellIds?.length ? scope.spellIds.map((id) => refLabelAuCatalogue('spells', { id }, undefined, cat)).join(', ') : undefined,
-    'kinds' in scope && scope.kinds?.length ? scope.kinds.join('/') : undefined,
-  ];
-  const text = parts.filter(Boolean).join(' · ');
-  return text || undefined;
-}
-
 /** Une rangée de Test (`PhenomenonTestMod`) → ligne Codex (Incantation/Focalisation +N DR, portée). */
 function testModRow(m: PhenomenonTestMod, cat: Catalogue): CodexRow {
   const tests = m.tests.map((t) => libelleDeValeur(phenomenonTestSchema, t)).join(' / ');
@@ -1210,22 +1193,15 @@ function testModRow(m: PhenomenonTestMod, cat: Catalogue): CodexRow {
   const v = [
     drText,
     m.drDie ? `1d${m.drDie.faces}/${m.drDie.divide}${m.drDie.perRound ? tr('codex.fiche.parRound') : ''}` : undefined,
-    phenomenonScopeLabel(m.scope, cat),
+    humanizeScopeDeMagie(m.scope, cat),
     m.windRestricted ? tr('codex.fiche.ventSDuSite') : undefined,
   ].filter(Boolean).join(' · ');
   return { t: 'kv', k: tests, v };
 }
 
 /** Une rangée de modificateur de Niveau d'Incantation (`CastingNumberMod`) → ligne Codex. */
-function niModRow(m: CastingNumberMod, cat: Catalogue): CodexRow {
-  const bits = [
-    m.multiply ? `×${m.multiply}` : undefined,
-    m.divide ? `÷${m.divide}${m.round ? tr('codex.fiche.arrondi', { round: m.round }) : ''}` : undefined,
-    m.delta ? avecSigne(m.delta) : undefined,
-    m.min != null ? tr('codex.fiche.plancher', { min: m.min }) : undefined,
-  ].filter(Boolean).join(' ');
-  return { t: 'kv', k: tr('codex.fiche.niveauDIncantation'), v: [bits, phenomenonScopeLabel(m.scope, cat)].filter(Boolean).join(' — ') };
-}
+const niModRow = (m: CastingNumberMod, cat: Catalogue): CodexRow =>
+  ({ t: 'kv', k: tr('codex.fiche.niveauDIncantation'), v: humanizeNiMod(m, cat) });
 
 /** Fait « Saturation environnementale » portée par un phénomène (`ArcanePhenomenon.saturation`). */
 function phenomenonSaturationFact(s: ArcanePhenomenon['saturation']): CodexFact | null {

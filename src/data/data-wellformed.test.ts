@@ -57,14 +57,14 @@ const FORMULA_FIELDS = [
  *    un `$arg` y serait DROPPÉ en silence (l'op rendue inerte, le coût d'un `choix` resté template → nœud non offert).
  *  - `trappings.json` : `$arg` SEUL sous `consumable` — la spécialisation de l'objet (`consommableDe`, `engine/consumables`).
  *  Ailleurs = bug. PÉRIMÈTRE DÉCLARÉ : la porte est le FICHIER + le chemin du champ, pas le champ de l'op. */
-const TEMPLATES_PAR_FICHIER: Record<string, { readonly templates: readonly string[]; readonly sous: string }> = {
-  'traits.json': { templates: [ARG_TEMPLATE, INDICE_TEMPLATE], sous: 'effects' },
-  'qualities.json': { templates: [INDICE_TEMPLATE], sous: 'effects' },
-  'trappings.json': { templates: [ARG_TEMPLATE], sous: 'consumable' },
+const TEMPLATES_PAR_FICHIER: Record<string, { readonly templates: readonly string[]; readonly sous: readonly string[] }> = {
+  'traits.json': { templates: [ARG_TEMPLATE, INDICE_TEMPLATE], sous: ['effects'] },
+  'qualities.json': { templates: [INDICE_TEMPLATE], sous: ['effects'] },
+  'trappings.json': { templates: [ARG_TEMPLATE], sous: ['consumable', 'passive'] },
 };
 const isTemplate = (v: unknown, file: string, path: string): boolean => {
   const porte = TEMPLATES_PAR_FICHIER[file];
-  return typeof v === 'string' && !!porte && porte.templates.includes(v) && path.includes(porte.sous);
+  return typeof v === 'string' && !!porte && porte.templates.includes(v) && porte.sous.some((sous) => path.includes(sous));
 };
 
 /** Un objet est-il une `GameOp` à valider ? `op` string ET PAS de `kind` (les Conditions `compare`/… ont

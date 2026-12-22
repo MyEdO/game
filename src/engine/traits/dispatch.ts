@@ -106,6 +106,7 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
   weaponsRanged: 'specSrc.weapon',
   exposureLevels: 'specSrc.exposure',
   difficulties: 'specSrc.difficulty',
+  sorts: 'specSrc.sort',
   potions: 'specSrc.potion',
   remedes: 'specSrc.symptome',
   poisons: 'specSrc.poison',

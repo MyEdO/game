@@ -13,7 +13,7 @@ import { ficheDObjetPorte, type TrappingResolver } from './items';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TrappingData } from '../data/schemas/trappings.types';
-import { sujetDeLObjet } from './remedesDuCommerce';
+import { argumentDeLObjet } from './argumentDeLObjet';
 import { refKey } from './careerSlots';
 
 /** Durée d'HORLOGE des effets durables d'un consommable (LDB 71/72 « Durée : … ») — UNE durée par objet
@@ -53,7 +53,7 @@ export function prendreLaDose(c: PorteurDeDoses, cle: string, periode: PeriodeDe
 }
 
 /** Flow de consommation jouable, issu de la fiche courante de l'objet et paramétré par sa spécialisation
- *  (`avecLArgument`) : son sujet en argument, la Difficulté que ce sujet lui fixe (`sujetDeLObjet`). #2967 ; CRB 097 l.37 ;
+ *  (`argumentDeLObjet`). #2967 ; CRB 097 l.37 ;
  *  CRB 039 l.207-215 */
 export function consommableDe(
   item: Pick<ItemInstance, 'trappingId' | 'spec'>, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(),
@@ -61,8 +61,7 @@ export function consommableDe(
   const fiche = ficheDObjetPorte(item, resolveTrapping);
   const flow = fiche?.consumable;
   if (!flow || (flow.kind === 'sequence' && flow.etapes.length === 0)) return undefined;
-  const difficulte = sujetDeLObjet(fiche, item.spec, cat)?.difficulte;
-  return avecLArgument(flow, { arg: item.spec, ...(difficulte ? { difficulte } : {}) });
+  return avecLArgument(flow, argumentDeLObjet(item, fiche, cat));
 }
 
 /** La menace (`FlowTest.menace`) d'un Test de poison. CRB 040 l.11 ; LDB 10 l.1016 */
