@@ -62,6 +62,7 @@ interface Options {
 }
 
 const ECART_PIETONS_M = 2 * RAYON_DE_L_OEIL_M;
+const RECHERCHE_PAR_IMAGE_MS = 2;
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 
 function preparerLesArrets({ libre, passe, arriveeLibre, seuils, stationnement }: Options) {
@@ -579,7 +580,9 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
       const v = voisins[curseur];
       curseur = (curseur + 1) % voisins.length;
       if (!v.recherche) continue;
-      const suite = v.recherche.next();
+      const debut = performance.now();
+      let suite = v.recherche.next();
+      while (!suite.done && performance.now() - debut < RECHERCHE_PAR_IMAGE_MS) suite = v.recherche.next();
       if (suite.done) {
         v.chemin = suite.value;
         if (!v.chemin.length) v.attente = 5;

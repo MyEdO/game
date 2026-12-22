@@ -65,7 +65,7 @@ export function toucheLeBati(contour: readonly Point[], r2: number, depart: Poin
 }
 
 /** Ce qu'un corps s'approche du limon d'une vis (m) en deçà de son rayon. */
-const FROLEMENT_DE_LA_VIS_M = 0.06;
+export const FROLEMENT_DE_LA_VIS_M = 0.06;
 /** Le corps d'une vis, en mètres du relevé. */
 export const toucheLaVis = ({ x, z, rayon }: Pick<EscalierDuBati, 'x' | 'z' | 'rayon'>, de: Point, vers: Point, rayonM = RAYON_DE_L_OEIL_M) =>
   carreDeLaDistanceAuSegment({ x, y: z }, de, vers) < (rayon + rayonM - FROLEMENT_DE_LA_VIS_M) ** 2;
