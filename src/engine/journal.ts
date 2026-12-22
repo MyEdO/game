@@ -508,6 +508,8 @@ export type RaisonDuRefus =
   | { motif: 'offreAbsente'; action: { id: string } | NomDeDonnee | null }
   | { motif: 'componentArcaneOnly'; sort: { id: string } }
   | { motif: 'componentNotAComponent'; objet: NomDeDonnee }
+  /** ZI 13 l.548-550 */
+  | { motif: 'versementSansSolvant' | 'versementSansDose'; objet: NomDeDonnee }
   | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }
   | { motif: 'sansApprenti'; sort: { id: string } }
   | { motif: 'sortDejaConnu' | 'sortInapprenable' | 'grimoireRefuse' | 'spellUnknown'; qui: NomDeDonnee; sort: { id: string } }
@@ -874,6 +876,7 @@ export type GesteJoue =
   | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'continuerAPied' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' }
   | { verbe: 'troquer'; objet: ObjetTenu; contre: readonly [ObjetTenu, ...ObjetTenu[]] }
   | { verbe: 'ranger'; objet: ObjetTenu; dans?: ObjetTenu }
+  | { verbe: 'verser'; objet: ObjetTenu; dans: ObjetTenu }
   | { verbe: 'sortir'; objet: ObjetTenu }
   | { verbe: 'transmettre'; objet: ObjetTenu; a: Designe }
   | { verbe: 'presenterLeBillet'; mode: TravelMode }

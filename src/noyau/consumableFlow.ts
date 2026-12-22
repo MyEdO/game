@@ -60,10 +60,6 @@ function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flo
       const lines = applyLeafOps(get, set, hero, node.effet, { idNeuf: get().forgerUnId,
         rng: battleRng(),
         auteurId: null,
-        // PROVENANCE du produit bu : un poison qui enduit la lame (`augmentWeapon`) garde SON
-        // identité sur les effets fondus dans l'arme (`stampSource`, engine/ops) — sans elle, le
-        // Test qu'il exige nommerait l'ÉPÉE au lieu du poison (#1262 V2 L6d).
-        ...(source ? { source } : {}),
       });
       // Feuille partie à la PORTE (#1508) : le reste de la pile est SA suite, exactement comme
       // pour un nœud `test` ci-dessous — sans quoi la fin du produit s'appliquerait par-dessus un
@@ -169,10 +165,11 @@ export function runConsumable(
   const now = get().gameTime;
   const fiche = ficheDObjetPorte(item, objetDuNarratif(get().campaignNarratif, get().catalogue));
   const untilTime = consumableUntilTime(fiche ?? item, now, hero, battleRng(), get().catalogue);
-  const baked = bakeConsumableFlow(flow, hero.id, untilTime, item.label);
   const inBattle = !!get().battle && get().battle!.combatants.some((c) => c.id === hero.id);
-  // #1262 V2 L6d ; #2967
+  // PROVENANCE du produit bu, bakée sur chaque feuille : ce qu'il pose, et le poison dont il enduit la lame
+  // (`augmentWeapon`), gardent SON identité (`stampSource`, engine/ops). #1262 V2 L6d ; #2967
   const source: EffectSource | undefined = item.trappingId ? { kind: 'objet', id: item.trappingId } : undefined;
+  const baked = bakeConsumableFlow(flow, hero.id, untilTime, item.label, source);
   if (inBattle) {
     runCombatFlow({
       get, set, target: hero, caster: hero, label: item.label,

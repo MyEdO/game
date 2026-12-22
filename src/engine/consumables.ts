@@ -5,13 +5,14 @@
  * Tests au boire (LDB 71 ; LDB 72 ; CRB 031 l.87-98), résolus CADENCE-AWARE par le runner state (`noyau/consumableFlow.runConsumable`) — jamais un jet
  * silencieux de héros. Ce module ne porte que le PUR : prédicat, durée, bake.
  */
-import { Combatant, ItemInstance } from './types';
+import { Combatant, ItemInstance, type EffectSource } from './types';
 import { avecLArgument, type Flow, type EffectOp, walkFlow } from './flowCore';
 import { resolveFormula, type Formula, type GameOp } from './ops';
 import { RNG } from './dice';
 import { ficheDObjetPorte, type TrappingResolver } from './items';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { TrappingData } from '../data/schemas/trappings.types';
 import { sujetDeLObjet } from './remedesDuCommerce';
 import { refKey } from './careerSlots';
 
@@ -64,6 +65,28 @@ export function consommableDe(
   return avecLArgument(flow, { arg: item.spec, ...(difficulte ? { difficulte } : {}) });
 }
 
+/** La menace (`FlowTest.menace`) d'un Test de poison. CRB 040 l.11 ; LDB 10 l.1016 */
+const MENACE_POISON = 'poison';
+
+/** L'objet `t` est-il un poison : son usage fait-il résister au poison, sur-le-champ, en différé ou au déclenchement
+ *  d'un effet, qui le boit ou qui touche l'arme qu'il enduit ? ZI 13 l.548 ; CRB 040 l.11 */
+export function estUnPoison(t: Pick<TrappingData, 'consumable'> | undefined): boolean {
+  const opResiste = (o: GameOp): boolean =>
+    o.op === 'augmentWeapon' ? (o.onHitEffects ?? []).some((e) => resiste(e.flow))
+      : o.op === 'effetsDeclenches' ? o.effects.some((e) => resiste(e.flow))
+        : o.op === 'delayed' && o.ops.some(opResiste);
+  const resiste = (flow: Flow): boolean => !walkFlow(flow, (n) => {
+    if (n.kind === 'test') return n.test.menace === MENACE_POISON ? 'stop' : undefined;
+    return n.kind === 'effet' && n.effet.ops.some(opResiste) ? 'stop' : undefined;
+  });
+  return !!t?.consumable && resiste(t.consumable);
+}
+
+/** L'objet `item` attend-il encore la dose qui en fait l'antidote d'un poison ? ZI 13 l.548-550 */
+export function attendUnPoison(item: Pick<ItemInstance, 'trappingId' | 'spec'>, resolveTrapping: TrappingResolver): boolean {
+  return item.spec === undefined && ficheDObjetPorte(item, resolveTrapping)?.specsSource === 'poisons';
+}
+
 /** L'usage de l'objet le consomme-t-il ? Un objet `reutilisable` reste à son porteur. LDB 67 l.13 ; MSR 08 l.70 */
 export function usageConsommeLObjet(item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): boolean {
   return !ficheDObjetPorte(item, resolveTrapping)?.reutilisable;
@@ -88,14 +111,14 @@ export function consumableUntilTime(
 }
 
 /** BAKE le Flow d'un consommable pour UN buveur : chaque feuille EffectOp est ciblée sur LUI
- *  (`on:'hero'`, `heroId`) et porte l'échéance/le libellé résolus (`untilTime`/`label`) — ainsi une
+ *  (`on:'hero'`, `heroId`) et porte l'échéance, le libellé et l'entité source résolus (`untilTime`/`label`/`source`) — ainsi une
  *  branche de `test` SUSPENDUE (sérialisée dans un pending/meta) garde sa durée et sa source quel que
  *  soit l'exécuteur qui la reprend (`leafOpsCtx`). PUR — rend un NOUVEAU Flow, la donnée n'est pas mutée. */
-export function bakeConsumableFlow(flow: Flow, heroId: string, untilTime: number | undefined, label: string): Flow {
+export function bakeConsumableFlow(flow: Flow, heroId: string, untilTime: number | undefined, label: string, source?: EffectSource): Flow {
   const bake = (f: Flow): Flow => {
     switch (f.kind) {
       case 'effet': {
-        const e: EffectOp = { ...f.effet, on: 'heros', heroId, label, ...(untilTime != null ? { untilTime } : {}) };
+        const e: EffectOp = { ...f.effet, on: 'heros', heroId, label, ...(source ? { source } : {}), ...(untilTime != null ? { untilTime } : {}) };
         return { kind: 'effet', effet: e };
       }
       case 'sequence': return { kind: 'sequence', etapes: f.etapes.map(bake) };

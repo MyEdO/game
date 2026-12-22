@@ -8612,7 +8612,19 @@
         "etapes": []
       }
     },
-    "reutilisable": true
+    "reutilisable": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 310,
+          "note": "CRB 091 l.9 ; CRB 091 l.35"
+        }
+      }
+    ]
   },
   {
     "id": "necessaire-d-ecriture",
@@ -13582,6 +13594,7 @@
                             "id": "resistance"
                           },
                           "difficulty": "intermediaire",
+                          "menace": "poison",
                           "label": "Schlafenkraut"
                         },
                         "reussite": {
@@ -19156,10 +19169,86 @@
     },
     "source": {
       "book": "zoo-imperial",
-      "page": 106
+      "page": 106,
+      "note": "ZI 13 l.548-550"
     },
     "desc": "Mélange d'alcool conservé une nuit dans un estomac de chèvre. Inutile en l'état, mais il suffit d'y verser une goutte de n'importe quel poison pour en faire un antidote à cette substance précise. L'antidote n'est efficace que contre exactement le même poison issu de la même préparation.",
-    "qualities": []
+    "qualities": [],
+    "specsSource": "poisons",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "leverLEffetDurable",
+            "origine": {
+              "id": "$arg"
+            }
+          }
+        ]
+      }
+    },
+    "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de préparation.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "alsoIn": [
+          {
+            "book": "core-rulebook-5e",
+            "page": 183,
+            "note": "CRB 040 l.5",
+            "quote": "correctly identifies the poison and the antidote required"
+          }
+        ],
+        "consumable": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "guerison"
+            },
+            "difficulty": "complexe",
+            "ou": [
+              {
+                "skill": {
+                  "id": "metier",
+                  "spec": "empoisonneur"
+                },
+                "difficulty": "accessible"
+              }
+            ],
+            "label": "Solvant à bézoard",
+            "noSupport": false
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "leverLEffetDurable",
+                  "origine": {
+                    "id": "$arg"
+                  },
+                  "sauf": [
+                    {
+                      "id": "extenue"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de préparation. CRB 040 l.5 : le Test « correctly identifies the poison and the antidote required » ; lecture maison révisable : il se joue à la prise de l’antidote, que son échec gâche. CRB 042 l.95 : l’Exténué « ingesting poison requires a night's sleep » ; l’antidote le laisse au repos."
+      }
+    ]
   },
   {
     "id": "acide-de-troll",
