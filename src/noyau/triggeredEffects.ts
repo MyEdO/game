@@ -34,13 +34,16 @@ import {
   flowHasFreeAttack,
   flowHasImpureOp,
   flowHasOpADe,
+  flowLitLaCondition,
   flowPorteUneOp,
   EMPTY_FLOW,
   type TriggeredEffect,
   type ActorView,
 } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
-import { armureUtilisable, ficheDObjetPorte, isUnarmed, weaponIdentity, type TrappingResolver } from '../engine/items';
+import { tenuEnPleineLumiere } from './visionState';
+import { armureUtilisable, qualitesEnVigueur } from '../engine/pieceDArmure';
+import { ficheDObjetPorte, isUnarmed, weaponIdentity, type TrappingResolver } from '../engine/items';
 import { estUnCoupCritique, type OrigineCritique } from '../engine/critical';
 import { featureLevel } from '../engine/combatFeatures/dispatch';
 import { degatsDeLEtatIgnores } from '../engine/traits/dispatch';
@@ -132,9 +135,9 @@ export function effectSourcesOf(
     if (!isHeld(actor, it)) continue;
     const d = ficheDObjetPorte(it, resolveTrapping);
     if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'objet', id: d.id }), cap: 1, key: `item:${it.uid}`, label: d.label });
-    if (it.kind === 'armor' && !armureUtilisable(it)) continue;
+    if (it.kind === 'armor' && !armureUtilisable(it, cat)) continue;
     const estUneArme = it.kind === 'melee' || it.kind === 'distance';
-    for (const q of resolveQualities(it, cat)) {
+    for (const q of qualitesEnVigueur(actor, it, cat)) {
       const effects = (q.data?.effects ?? []).filter((e) => !estUneArme || !DECLENCHEURS_DU_COUP.has(e.trigger));
       const cle = refKey(q.id, q.instance.arg);
       if (!effects.length || qualitesLues.has(cle)) continue;
@@ -565,10 +568,11 @@ export function applyTriggeredEffects(
       // `runPureFlowLines`, qui LÈVE (jamais de branche succès muette). Le contexte de la touche
       // (`woundsDealt`/`margin→sl`/`location`/`attackKind`) voyage dans l'opsCtx pour les Conditions `si`.
       const auteurId = auteurDeLEffet(actor, eff.source);
+      const enPleineLumiere = flowLitLaCondition(eff.flow, 'enPleineLumiere') ? tenuEnPleineLumiere(etat, actor, cat) : undefined;
       const battle = get().battle;
       // L'échéance « fin du prochain Tour de l'auteur » se lit au Tour courant, pour les seuls effets qui la posent. CRB 021 l.63 ; CRB 021 l.199
       const tourDeLAuteur = flowPorteUneOp(eff.flow, (o) => 'jusquALaFinDuProchainTour' in o && !!o.jusquALaFinDuProchainTour) && tientLeTour(battle, auteurId);
-      const flowCtx: OpsCtx = { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId, round: battle?.round, now: get().gameTime, tourDeLAuteur, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, armeVisee: ctx.armeVisee, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
+      const flowCtx: OpsCtx = { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId, round: battle?.round, now: get().gameTime, tourDeLAuteur, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, enPleineLumiere, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, armeVisee: ctx.armeVisee, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
         origineDuCoup: trigger === 'onCrit' ? 'critique'
           : ctx.attackType || trigger === 'onHit' || trigger === 'onHitTaken' || trigger === 'onToucheMalgreLaDefense' ? 'attaque' : undefined,
         ...(ctx.set ? { ...crochetsDeCorruption(get, ctx.set), ...crochetsDeBlessure(get, ctx.set) } : {}),

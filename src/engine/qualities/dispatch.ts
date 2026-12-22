@@ -21,10 +21,12 @@ import { groupeDeLArme, qualityInstance } from '../../data/schemas/catalogue/obj
 import type { GameOp, OpPassive } from '../ops';
 import { loadRegister, weaponLoaded } from '../weaponLoad';
 import { versionDeLInstance, type SizeCategory } from '../size';
+import { garanti } from '../../lib/garanti';
 import { refKey } from '../careerSlots';
 import { avecLArgument, flowFromEffects, spellEffectOps, type ArgumentDInstance } from '../flowCore';
 
 type QualityData = EntreeDuDataset<'qualities'>;
+type ClauseDuGroupe = NonNullable<QualityData['selonLeGroupe']>[number];
 
 /** Tout porteur de qualités (Weapon ou ItemInstance) — seul `qualities` est requis ; `weaponGroup`/
  *  `subType` (`groupeDeLArme` = Groupe d'objet) donnent accès aux qualités de FAMILLE.
@@ -47,7 +49,7 @@ export interface ResolvedQuality {
   id: string;
   /** Donnée mécanique (`qualities.json`), ses passifs paramétrés par l'argument de l'instance (`passifsDeLInstance`) — `undefined` si la qualité n'a pas d'entrée de données. */
   data?: QualityData;
-  /** Drapeaux/marqueurs de capacité (raccourci `data.capabilities`). */
+  /** Drapeaux/marqueurs de capacité : `data.capabilities` et ceux de ses clauses au Groupe de l'objet (`selonLeGroupe`). */
   caps?: QualityCapabilities;
   /** Indice porté par la référence (`QualityInstance.value`) — paramètre les effets de la qualité
    *  (`noyau/triggeredEffects::withArg`, template `$indice`) et son affichage (`qualityRefLabel`). */
@@ -75,17 +77,19 @@ export function weaponPassiveOps(w: QualityCarrier | undefined, cat: Catalogue =
 }
 
 /** Qualités présentes sur l'objet, propres, de famille et conférées (`confere`), chacune une fois par argument (`refKey`) sauf
- *  `repetable`, avec sa définition du catalogue si elle existe. LDB 60 l.26 ; LDB 62 l.302, l.323 ; ADE II 04 l.216 */
+ *  `repetable`, avec sa définition du catalogue si elle existe, dépliées au Groupe de l'objet (`selonLeGroupe`).
+ *  LDB 60 l.26 ; LDB 62 l.302, l.323 ; ADE II 04 l.216, l.343, l.365 */
 export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] {
   if (!w) return [];
   const own = w.qualities ?? [];
   const propres = new Set(own.map((q) => refKey(q.id, q.arg)));
-  const familyQualities = w.noFamilyQualities ? [] : (entreeDe('weaponGroups', groupeDeLArme(w, cat), cat)?.qualities ?? []);
+  const groupe = groupeDeLArme(w, cat);
+  const familyQualities = w.noFamilyQualities ? [] : (entreeDe('weaponGroups', groupe, cat)?.qualities ?? []);
   const merged = [...own, ...familyQualities.filter((q) => !propres.has(refKey(q.id, q.arg))).map(qualityInstance)];
   // VDM 05 ; ZI 13 l.224, l.240
   const removedIds = w.removedQualities?.length ? new Set(w.removedQualities) : undefined;
   const removedTypes = w.removedTypes?.length ? new Set(w.removedTypes) : undefined;
-  const out: ResolvedQuality[] = [];
+  const out: (ResolvedQuality & { clauses: ClauseDuGroupe[] })[] = [];
   const lues = new Set<string>();
   const retenir = (q: QualityInstance): void => {
     const fiche = entreeDe('qualities', q.id, cat);
@@ -94,12 +98,48 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
     const cle = refKey(q.id, q.arg);
     if (lues.has(cle) && !data?.capabilities?.repetable) return; // LDB 60 l.26 ; ADE II 04 l.216
     lues.add(cle);
-    out.push({ def: { key: data?.label ?? q.id }, id: q.id, data, caps: data?.capabilities, indice: q.value, instance: { ...q } });
+    const clauses = clausesAuGroupe(data, groupe);
+    const caps = clauses.reduce<QualityCapabilities | undefined>((m, c) => (c.capabilities ? { ...m, ...c.capabilities } : m), data?.capabilities);
+    out.push({ def: { key: data?.label ?? q.id }, id: q.id, data, caps, indice: q.value, instance: { ...q }, clauses });
   };
   merged.forEach(retenir);
-  for (const q of out.flatMap((r) => r.data?.confere ?? [])) if (!lues.has(refKey(q.id, q.arg))) retenir(qualityInstance(q)); // ADE II 04 l.216
-  const beaten = new Set<string>(out.flatMap((r) => r.caps?.beats ?? []));
-  return beaten.size ? out.filter((r) => !beaten.has(r.id)) : out;
+  for (const q of out.flatMap((r) => (r.data ? qualitesConferees(r.data, groupe) : []))) if (!lues.has(refKey(q.id, q.arg))) retenir(q); // ADE II 04 l.216
+  const ecartees = new Set<string>(out.flatMap((r) => [...(r.caps?.beats ?? []), ...r.clauses.flatMap((c) => c.retire ?? [])]));
+  return out.filter((r) => !ecartees.has(r.id)).map(({ clauses: _clauses, ...r }) => r);
+}
+
+/** Les Qualités que `q` donne à un objet du Groupe `groupe`. ADE II 04 l.216, l.365 */
+export function qualitesConferees(q: QualityData, groupe: string | undefined): QualityInstance[] {
+  return [...(q.confere ?? []), ...clausesAuGroupe(q, groupe).flatMap((c) => c.confere ?? [])].map(qualityInstance);
+}
+const clausesAuGroupe = (q: QualityData | undefined, groupe: string | undefined): ClauseDuGroupe[] =>
+  (q?.selonLeGroupe ?? []).filter((c) => (c.groupes as readonly string[]).includes(groupe ?? ''));
+
+/** L'objet `w` ne peut-il pas recevoir la Qualité `id` : son Groupe l'exclut, ou une de ses Qualités ? ADE II 04 l.351, l.371 */
+export function qualiteRefusee(w: QualityCarrier, id: string, cat: Catalogue): boolean {
+  const { groupesExclus = [], exclut = [] } = entreeDe('qualities', id, cat) ?? {};
+  const groupe = groupeDeLArme(w, cat);
+  return groupesExclus.some((g) => g === groupe) || (exclut.length > 0 && resolveQualities(w, cat).some((r) => exclut.some((e) => e === r.id)));
+}
+
+/** Les capacités magiques de `w` : ses Qualités propres d'objet magique qu'aucune autre des siennes ne confère.
+ *  ADE II 04 l.216, l.251, l.371 */
+export function capacitesDeLObjet(w: QualityCarrier, cat: Catalogue): QualityInstance[] {
+  const groupe = groupeDeLArme(w, cat);
+  const propres = w.qualities ?? [];
+  const conferees = new Set(propres.flatMap((q) => { const data = entreeDe('qualities', q.id, cat); return data ? qualitesConferees(data, groupe).map((x) => refKey(x.id, x.arg)) : []; }));
+  return propres.filter((q) => entreeDe('qualities', q.id, cat)?.capabilities?.objetMagique && !conferees.has(refKey(q.id, q.arg)));
+}
+
+/** `w` ne peut-il plus recevoir la Qualité `q` : il la refuse (`qualiteRefusee`), il l'a déjà sans qu'elle se répète, ou elle
+ *  ferait dépasser le nombre de ses capacités magiques (fiche `creation-d-artefact`) ? ADE II 04 l.216, l.251, l.351, l.371 */
+export function qualiteSuperflue(w: QualityCarrier, q: QualityInstance, cat: Catalogue): boolean {
+  const capacites = entreeDe('qualities', q.id, cat)?.capabilities;
+  if (qualiteRefusee(w, q.id, cat)) return true;
+  if (!capacites?.repetable && resolveQualities(w, cat).some((r) => refKey(r.id, r.instance.arg) === refKey(q.id, q.arg))) return true;
+  if (!capacites?.objetMagique) return false;
+  const { capacitesMax } = garanti(entreeDe('regles', 'creation-d-artefact', cat)?.creationDArtefact, 'creation-d-artefact', 'création d’un artefact');
+  return capacitesDeLObjet({ ...w, qualities: [...w.qualities, q] }, cat).length > capacitesMax;
 }
 
 /** L'objet possède-t-il la qualité d'`id` STABLE (`QualityId`) ? Compare par id (≠ littéral FR). */
@@ -294,32 +334,51 @@ export function qualiteACapacite(
   return qualite && { qualite, indice: qualite.indice ?? 1 };
 }
 
-/** Indice de Protectrice de `w` (LDB 62 l.296), 0 si la qualité est absente. */
-function indiceDeProtectrice(w: QualityCarrier | undefined, cat: Catalogue): number {
-  return qualiteACapacite(w, 'parryAP', cat)?.indice ?? 0;
+/** Indice de Protectrice de `w` contre `attaque`, majorations comprises (`protectriceMajoree`), 0 si la qualité `cap` est
+ *  absente. LDB 62 l.296 ; CRB 087 l.32-40 ; ADE II 04 l.393-394 */
+function indiceDeProtectrice(w: QualityCarrier | undefined, cap: 'parryAP' | 'paDeBouclier', attaque: Weapon['type'], cat: Catalogue): number {
+  const qualites = resolveQualities(w, cat);
+  const base = qualites.find((r) => r.caps?.[cap]);
+  return base ? qualites.reduce((n, { caps }) => {
+    const m = caps?.protectriceMajoree;
+    return m && (m.contre === undefined || m.contre === attaque) ? n + m.valeur : n;
+  }, base.indice ?? 1) : 0;
 }
 
 /** Protectrice (Indice) : PA conférés à TOUTES les localisations quand on OPPOSE l'attaque avec
- *  cette arme (LDB 62 l.296), ou au plus haut du bouclier du binôme (`bouclierDuBinome`, ZI 13 l.193). 0 si la
+ *  cette arme (LDB 62 l.296), ou au plus haut du bouclier du binôme (`bouclierDuBinome`, ZI 13 l.193). `undefined` si la
  *  qualité est absente des deux. */
-export function protectriceAP(parryWeapon: QualityCarrier | undefined, bouclierDuBinome: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return Math.max(indiceDeProtectrice(parryWeapon, cat), indiceDeProtectrice(bouclierDuBinome, cat));
+export function protectriceQuiCompte(
+  parryWeapon: Weapon | undefined, bouclierDuBinome: Weapon | undefined, attaque: Weapon['type'], cat: Catalogue = catalogueDuProcessus(),
+): ObjetQuiProtege | undefined {
+  return meilleureProtection([parryWeapon, bouclierDuBinome], 'parryAP', attaque, cat);
 }
+
+/** Ce qu'un objet tenu ajoute aux PA contre un coup : son Indice, aux `localisations` qu'il couvre (absentes : toutes). */
+export interface ObjetQuiProtege {
+  arme: Weapon | ItemInstance;
+  pa: number;
+  localisations?: HitLocation[];
+}
+
+/** Le premier des `objets` au plus haut Indice de la capacité `cap` contre `attaque`. */
+const meilleureProtection = (
+  objets: readonly (Weapon | undefined)[], cap: 'parryAP' | 'paDeBouclier', attaque: Weapon['type'], cat: Catalogue,
+): ObjetQuiProtege | undefined =>
+  objets.reduce<ObjetQuiProtege | undefined>((m, arme) => {
+    const pa = indiceDeProtectrice(arme, cap, attaque, cat);
+    return arme && pa > (m?.pa ?? 0) ? { arme, pa } : m;
+  }, undefined);
 
 /** `w` est le bouclier dont `c` a frappé (`Combatant.bouclierAFrappe`). CRB 087 l.40 */
 export const bouclierQuiAFrappe = (c: Pick<Combatant, 'bouclierAFrappe'>, w: Pick<Weapon, 'uid'>): boolean =>
   c.bouclierAFrappe !== undefined && w.uid === c.bouclierAFrappe;
 
-/** Indice de la qualité `paDeBouclier` de `w`, 0 sans elle. CRB 087 l.32-40 */
-function indiceDeBouclier(w: QualityCarrier, cat: Catalogue): number {
-  return qualiteACapacite(w, 'paDeBouclier', cat)?.indice ?? 0;
-}
-
 /** L'Encombrement de l'objet `i` : celui de sa fiche à sa Taille (`versionDeLInstance`), puis son artisanat. SEULE somme de
- *  l'Encombrement d'un objet. LDB 60 l.18, l.62 ; ADE II 02 l.751 ; CRB 087 l.56 */
+ *  l'Encombrement d'un objet, jamais sous 0. LDB 60 l.18, l.62 ; ADE II 02 l.751 ; ADE II 04 l.347, l.392 ; CRB 087 l.56 */
 export function encDeLObjet(i: QualityCarrier & { enc?: number; trappingId?: string; sizeFor?: SizeCategory }, cat: Catalogue = catalogueDuProcessus()): number {
   const enc = i.enc || 0;
-  return (versionDeLInstance(i, cat)?.enc(enc) ?? enc) + craftEncDelta(i, cat);
+  return Math.max(0, (versionDeLInstance(i, cat)?.enc(enc) ?? enc) + craftEncDelta(i, cat));
 }
 
 /** LDB 60 l.18, l.62 */
@@ -359,25 +418,14 @@ export function maniementAvecSangle(c: Pick<Combatant, 'weapons' | 'items'>, bou
   });
 }
 
-interface BouclierQuiCompte {
-  arme: Weapon | ItemInstance;
-  pa: number;
-  localisations?: HitLocation[];
-}
-
-/** Un seul bouclier, le meilleur indice, à égalité celui qui couvre tout le corps. CRB 087 l.34-40 ; ZI 13 l.193 */
+/** Un seul bouclier, le meilleur indice contre `attaque`, à égalité celui qui couvre tout le corps. CRB 087 l.34-40 ; ZI 13 l.193 */
 export function bouclierQuiCompte(
-  c: PorteurDeBouclier, bouclierDuBinome: Weapon | undefined, cat: Catalogue = catalogueDuProcessus(),
-): BouclierQuiCompte | undefined {
-  const candidats = [...c.weapons, ...(bouclierDuBinome ? [bouclierDuBinome] : [])]
-    .filter((w) => !(c.weapons.includes(w) && bouclierQuiAFrappe(c, w)));
-  const tenu = candidats.reduce<BouclierQuiCompte | undefined>((m, arme) => {
-    const pa = indiceDeBouclier(arme, cat);
-    return pa > (m?.pa ?? 0) ? { arme, pa } : m;
-  }, undefined);
+  c: PorteurDeBouclier, bouclierDuBinome: Weapon | undefined, attaque: Weapon['type'], cat: Catalogue = catalogueDuProcessus(),
+): ObjetQuiProtege | undefined {
+  const tenu = meilleureProtection([...c.weapons.filter((w) => !bouclierQuiAFrappe(c, w)), bouclierDuBinome], 'paDeBouclier', attaque, cat);
   const arme = bouclierSangle(c, cat);
   if (!arme || bouclierQuiAFrappe(c, arme) || !maniementAvecSangle(c, arme, cat)) return tenu;
-  const pa = indiceDeBouclier(arme, cat);
+  const pa = indiceDeProtectrice(arme, 'paDeBouclier', attaque, cat);
   return pa > (tenu?.pa ?? 0) ? { arme, pa, localisations: ['tete', 'corps', brasDeLaMain('secondaire')] } : tenu;
 }
 
@@ -386,20 +434,20 @@ export function estDefensive(w: QualityCarrier | undefined, cat: Catalogue = cat
   return resolveQualities(w, cat).some((r) => r.caps?.bonusDOpposition);
 }
 
-/** Le bonus de DR du Test qui oppose une attaque, en mode `mode` : 1 quand une arme tenue à capacité `bonusDOpposition`
- *  pare, ou quand un bouclier compte (`bouclierQuiCompte`) en Parade ou en Esquive ; un seul. LDB 62 l.240 ;
- *  CRB 086 l.218-220 ; CRB 087 l.34 */
+/** Le bonus de DR du Test qui oppose une attaque, en mode `mode` : le meilleur seul, de `bonusDOpposition` d'une arme tenue
+ *  qui pare ou du bouclier sanglé, et du bouclier qui compte (`bouclierQuiCompte`) en Parade ou en Esquive. LDB 62 l.240 ; CRB 086 l.218-220 ;
+ *  CRB 087 l.34 ; ADE II 04 l.396 */
 export function bonusDOpposition(
-  defenseur: PorteurDeBouclier, mode: DefenseMode, bouclierDuBinome: Weapon | undefined, cat: Catalogue = catalogueDuProcessus(),
+  defenseur: PorteurDeBouclier, mode: DefenseMode, bouclierDuBinome: Weapon | undefined, attaque: Weapon['type'], cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const parArme = mode === 'parade' && defenseur.weapons.some((w) => estDefensive(w, cat));
-  const parBouclier = (mode === 'parade' || mode === 'esquive') && bouclierQuiCompte(defenseur, bouclierDuBinome, cat) !== undefined;
-  return parArme || parBouclier ? 1 : 0;
+  const bouclier = mode === 'parade' || mode === 'esquive' ? bouclierQuiCompte(defenseur, bouclierDuBinome, attaque, cat)?.arme : undefined;
+  const pareurs = mode === 'parade' ? [...defenseur.weapons, ...(bouclier && bouclier !== bouclierDuBinome ? [bouclier] : [])] : [];
+  return Math.max(0, bouclier ? 1 : 0, ...pareurs.flatMap((w) => resolveQualities(w, cat).map((r) => r.caps?.bonusDOpposition ?? 0)));
 }
 
 /** Protectrice ≥ 2 : `w` permet d'OPPOSER les projectiles tirés en Ligne de Vue (LDB 62 l.296). */
 export function pareLesTirs(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return indiceDeProtectrice(w, cat) >= 2;
+  return indiceDeProtectrice(w, 'parryAP', 'distance', cat) >= 2;
 }
 
 /** L'arme de `weapons` qui pare les tirs (`pareLesTirs`), ou undefined. */
@@ -421,6 +469,11 @@ export function hasBladeTrap(w: QualityCarrier | undefined, cat: Catalogue = cat
 /** Attaque d'arme MAGIQUE : une qualité `capabilities.magic` ou `capabilities.objetMagique`. LRCC 21 l.19 ; ADE II 04 l.214 ; VDM 12 l.788 */
 export function isMagicWeapon(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return resolveQualities(w, cat).some((r) => r.caps?.magic || r.caps?.objetMagique);
+}
+
+/** L'objet `w` est-il un objet magique (`objetMagique`) ? ADE II 04 l.214, l.349 */
+export function estUnObjetMagique(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return resolveQualities(w, cat).some((r) => r.caps?.objetMagique);
 }
 
 export interface DamageStepCtx {

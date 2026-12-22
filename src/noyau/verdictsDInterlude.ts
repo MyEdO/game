@@ -15,11 +15,12 @@ import { facteurDePrixALaNaissance } from '../engine/size';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import type { SpecsSource } from '../data/schemas/grammaire/valeurs';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
-import { capacitesMagiques, findTrappingEnVente } from '../data/schemas/catalogue/objets';
+import { capacitesMagiques, findTrappingEnVente, groupeDeLArme, qualityInstance } from '../data/schemas/catalogue/objets';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
 import { genreDArtefactDe, prixDeLaFiche } from '../engine/qualities/craftEconomy';
+import { qualiteSuperflue } from '../engine/qualities/dispatch';
 import { competenceDeGain, designationsFor, parseRefKey } from '../engine/careerSlots';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
@@ -1394,11 +1395,14 @@ export interface CompositionDActivite {
   defauts: IdDeQualiteDArtisanat[];
 }
 
-/** Les capacités magiques que peut recevoir l'ouvrage `ouvrage` : celles de son genre d'artefact. ADE II 04 l.25-36 */
-export function capacitesDeLOuvrage(ouvrage: string | undefined, cat: Catalogue): string[] {
+/** Les capacités magiques que peut encore recevoir l'ouvrage `ouvrage` aux Atouts `atouts` : celles de son genre d'artefact
+ *  qui ne lui sont pas superflues (`qualiteSuperflue`). ADE II 04 l.25-36, l.251, l.351, l.371 */
+export function capacitesDeLOuvrage(ouvrage: string | undefined, cat: Catalogue, atouts: readonly string[] = []): string[] {
   const t = entreeDe('trappings', ouvrage, cat);
   const genre = t && genreDArtefactDe(t, cat);
-  return genre ? capacitesMagiques(cat, genre.id) : [];
+  if (!genre) return [];
+  const objet = { subType: groupeDeLArme(t, cat), qualities: [...t.qualities.map(qualityInstance), ...atouts.map((id) => ({ id }))] };
+  return capacitesMagiques(cat, genre.id).filter((id) => !qualiteSuperflue(objet, { id }, cat));
 }
 
 /** Le brouillon de l'Activité `activite` : la composition `c` du héros quand elle la compose, sinon un brouillon vide. */

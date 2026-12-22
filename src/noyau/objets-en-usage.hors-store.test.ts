@@ -13,7 +13,8 @@ import { hasCondition } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import type { EntreeDuJournal } from '../engine/journal';
-import { montantDe, type Combatant, type Weapon } from '../engine/types';
+import { CHAR_KEYS, montantDe, type Combatant, type Weapon } from '../engine/types';
+import { tableTotale } from '../lib/tableTotale';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import type { BattleState } from './etat';
@@ -48,7 +49,7 @@ const catalogue = catalogueAvec({
     }),
   ],
 });
-const CARACTERISTIQUES = Object.fromEntries(['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'initiative', 'agilite', 'dexterite', 'intelligence', 'force-mentale', 'sociabilite'].map((k) => [k, 40])) as Combatant['characteristics'];
+const CARACTERISTIQUES = tableTotale(CHAR_KEYS, () => 40);
 const equiper = (c: Combatant, ...ids: string[]): Combatant => {
   c.items = ids.map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, catalogue)!, uid: id, equipped: true }));
   recomputeLoadout(c, catalogue);

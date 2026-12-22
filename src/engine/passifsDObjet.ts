@@ -7,7 +7,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refKey } from './careerSlots';
 import type { OpPassive } from './ops';
-import { passifsDeLInstance, resolveQualities } from './qualities/dispatch';
+import { qualitesEnVigueur } from './pieceDArmure';
+import { passifsDeLInstance } from './qualities/dispatch';
 import type { EffectSource, ItemInstance } from './types';
 import { isHeld } from './weaponLoad';
 
@@ -34,7 +35,7 @@ export const passifsDeFicheDesObjets = (c: PorteurDObjets): PassifsDObjet[] =>
  *  CRB 084 l.47 ; ADE II 04 l.216 */
 export function passifsDesQualitesPortees(c: PorteurDObjets, cat: Catalogue = catalogueDuProcessus()): PassifsDObjet[] {
   const vues = new Set<string>();
-  return (c.items ?? []).filter((it) => isHeld(c, it)).flatMap((objet) => resolveQualities(objet, cat).flatMap((q) => {
+  return (c.items ?? []).filter((it) => isHeld(c, it)).flatMap((objet) => qualitesEnVigueur(c, objet, cat).flatMap((q) => {
     const cle = refKey(q.id, q.instance.arg);
     if (vues.has(cle)) return [];
     vues.add(cle);

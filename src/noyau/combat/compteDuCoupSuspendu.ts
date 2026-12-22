@@ -8,8 +8,8 @@ import {
   blessuresApresAbsorption,
   compteDuCoup,
   localisationRelanceeDe,
-  sansLeCoupCritiqueIgnore,
   type CompteDuCoup,
+  sansLesCritiquesIgnores,
 } from '../../engine/combat';
 import { critiquesDuCoup, estUnCoupCritique, jeuDeCritique, type CauseCoupCritique } from '../../engine/critical';
 import { evaluateMissile } from '../../engine/magic';
@@ -39,8 +39,9 @@ function compterLesCritiquesDuProjectile(touche: ToucheDeProjectile, caster: Com
   const compte = critiquesDuCoup(cible, {
     coupCritique: causeDuProjectile(touche), prise: true, current: cible.wounds.current, touche: true, relance, blessures,
   }, undefined, cat);
+  const devie = apresDeviations(cible, loc, n, undefined, cat);
   return {
-    compte: relance ? sansLeCoupCritiqueIgnore(compte, mres.roll ?? 0, apresDeviations(cible, loc, n, undefined, cat), loc, cat) : compte,
+    compte: sansLesCritiquesIgnores(compte, mres.roll ?? 0, () => ({ cible: devie, lieu: loc }), cat),
     lieu: loc, coupCritique: compte.critiques.some((c) => estUnCoupCritique(c.origine)),
   };
 }

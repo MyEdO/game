@@ -17099,6 +17099,1110 @@
     ]
   },
   {
+    "id": "armures-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Armure magique : la pièce",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 62,
+      "note": "ADE II 04 l.308-320"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 3,
+        "id": "armure-magique-chausses",
+        "label": "Chausses de mailles",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "chausses-de-mailles"
+            }
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 10,
+        "id": "armure-magique-cotte",
+        "label": "Cotte de mailles",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "cotte-de-mailles"
+            }
+          }
+        ]
+      },
+      {
+        "min": 11,
+        "max": 15,
+        "id": "armure-magique-coiffe",
+        "label": "Coiffe de mailles",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "coiffe-de-mailles"
+            }
+          }
+        ]
+      },
+      {
+        "min": 16,
+        "max": 20,
+        "id": "armure-magique-chemise",
+        "label": "Chemise de mailles",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "chemise-de-mailles"
+            }
+          }
+        ]
+      },
+      {
+        "min": 21,
+        "max": 25,
+        "id": "armure-magique-cotte-et-chausses",
+        "label": "Cotte et chausses de mailles",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "cotte-de-mailles"
+            }
+          },
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "chausses-de-mailles"
+            }
+          }
+        ]
+      },
+      {
+        "min": 26,
+        "max": 35,
+        "id": "armure-magique-mailles-completes",
+        "label": "Cotte, chausses et coiffe de mailles",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "cotte-de-mailles"
+            }
+          },
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "chausses-de-mailles"
+            }
+          },
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "coiffe-de-mailles"
+            }
+          }
+        ]
+      },
+      {
+        "min": 36,
+        "max": 38,
+        "id": "armure-magique-veste-de-cuir",
+        "label": "Veste de cuir",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "veste-de-cuir"
+            }
+          }
+        ]
+      },
+      {
+        "min": 39,
+        "max": 41,
+        "id": "armure-magique-justaucorps-de-cuir",
+        "label": "Justaucorps de cuir",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "justaucorps-de-cuir"
+            }
+          }
+        ]
+      },
+      {
+        "min": 42,
+        "max": 45,
+        "id": "armure-magique-jambieres-de-cuir",
+        "label": "Jambières de cuir",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "jambieres-en-cuir"
+            }
+          }
+        ]
+      },
+      {
+        "min": 46,
+        "max": 48,
+        "id": "armure-magique-calotte-de-cuir",
+        "label": "Calotte de cuir",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "calotte-de-cuir"
+            }
+          }
+        ]
+      },
+      {
+        "min": 49,
+        "max": 51,
+        "id": "armure-magique-plastron-de-cuir",
+        "label": "Plastron de cuir",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "plastron-de-cuir"
+            }
+          }
+        ]
+      },
+      {
+        "min": 52,
+        "max": 54,
+        "id": "armure-magique-cuir-complet",
+        "label": "Veste, jambières, calotte et plastron de cuir",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "veste-de-cuir"
+            }
+          },
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "jambieres-en-cuir"
+            }
+          },
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "calotte-de-cuir"
+            }
+          },
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "plastron-de-cuir"
+            }
+          }
+        ]
+      },
+      {
+        "min": 55,
+        "max": 70,
+        "id": "armure-magique-plastron",
+        "label": "Plastron",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "plastron"
+            }
+          }
+        ]
+      },
+      {
+        "min": 71,
+        "max": 75,
+        "id": "armure-magique-heaume-ouvert",
+        "label": "Heaume ouvert",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "heaume-ouvert"
+            }
+          }
+        ]
+      },
+      {
+        "min": 76,
+        "max": 80,
+        "id": "armure-magique-brassards",
+        "label": "Brassards",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "brassards"
+            }
+          }
+        ]
+      },
+      {
+        "min": 81,
+        "max": 85,
+        "id": "armure-magique-jambieres-d-acier",
+        "label": "Jambières d’acier",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "jambieres-d-acier"
+            }
+          }
+        ]
+      },
+      {
+        "min": 86,
+        "max": 90,
+        "id": "armure-magique-heaume",
+        "label": "Heaume",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "heaume"
+            }
+          }
+        ]
+      },
+      {
+        "min": 91,
+        "max": 100,
+        "id": "armure-magique-plates-completes",
+        "label": "Armure de plates complète",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "plastron"
+            }
+          },
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "brassards"
+            }
+          },
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "jambieres-d-acier"
+            }
+          },
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "heaume"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "especes-d-armure-magique",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Armure magique : l’espèce",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 62,
+      "note": "ADE II 04 l.324-337"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 5,
+        "id": "armure-magique-pour-humain",
+        "label": "Humain",
+        "maison": "ADE II 04 l.341, l.345 laisse au MJ de tirer la capacité d’une pièce naine ou elfique ou de choisir son matériau : elle se tire, comme pour une pièce humaine.",
+        "ops": []
+      },
+      {
+        "min": 6,
+        "max": 7,
+        "id": "armure-magique-pour-elfe",
+        "label": "Elfe",
+        "maison": "ADE II 04 l.341, l.345 laisse au MJ de tirer la capacité d’une pièce naine ou elfique ou de choisir son matériau : elle se tire, comme pour une pièce humaine.",
+        "ops": []
+      },
+      {
+        "min": 8,
+        "max": 9,
+        "id": "armure-magique-pour-nain",
+        "label": "Nain",
+        "maison": "ADE II 04 l.341, l.345 laisse au MJ de tirer la capacité d’une pièce naine ou elfique ou de choisir son matériau : elle se tire, comme pour une pièce humaine.",
+        "ops": []
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "armure-magique-pour-halfling",
+        "label": "Halfling",
+        "maison": "ADE II 04 l.306 laisse la taille au MJ : une pièce faite pour plus petit a la Taille « Petite » ; plus grand que cela, on ne porte pas la plate, et le cuir ou les mailles comptent comme une possession hors de sa Taille (ADE II 02 l.753).",
+        "ops": [
+          {
+            "op": "taillerLObjet",
+            "pour": "petite"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tailles-d-armure-magique",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Armure magique : la taille",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 62,
+      "note": "ADE II 04 l.306, l.324-337"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "armure-magique-tres-petite",
+        "label": "Très petite",
+        "maison": "ADE II 04 l.306 laisse la taille au MJ : une pièce faite pour plus petit a la Taille « Petite » ; plus grand que cela, on ne porte pas la plate, et le cuir ou les mailles comptent comme une possession hors de sa Taille (ADE II 02 l.753).",
+        "ops": [
+          {
+            "op": "taillerLObjet",
+            "pour": "petite"
+          }
+        ]
+      },
+      {
+        "min": 2,
+        "max": 3,
+        "id": "armure-magique-petite",
+        "label": "Petite",
+        "maison": "ADE II 04 l.306 laisse la taille au MJ : une pièce faite pour plus petit a la Taille « Petite » ; plus grand que cela, on ne porte pas la plate, et le cuir ou les mailles comptent comme une possession hors de sa Taille (ADE II 02 l.753).",
+        "ops": [
+          {
+            "op": "taillerLObjet",
+            "pour": "petite"
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 7,
+        "id": "armure-magique-moyenne",
+        "label": "Moyenne",
+        "maison": "ADE II 04 l.306 laisse la taille au MJ : le jeu ne note pas la stature d’un héros, chacun est de stature moyenne pour son espèce, et une pièce moyenne lui va.",
+        "ops": []
+      },
+      {
+        "min": 8,
+        "max": 9,
+        "id": "armure-magique-grande",
+        "label": "Grande",
+        "maison": "ADE II 04 l.306 laisse la taille au MJ et propose +1 Encombrement par pièce trop grande : le jeu ne note pas la stature d’un héros, chacun est de stature moyenne pour son espèce.",
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-trop-grande"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "armure-magique-tres-grande",
+        "label": "Très grande",
+        "maison": "ADE II 04 l.306 laisse la taille au MJ et propose +1 Encombrement par pièce trop grande : le jeu ne note pas la stature d’un héros, chacun est de stature moyenne pour son espèce.",
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-trop-grande"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "atouts-d-armure-magique",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Atouts d’Armure magique",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 63,
+      "note": "ADE II 04 l.358-371"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 32,
+        "id": "atout-armure-magique",
+        "label": "Armure magique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "01–32",
+              "col": "Capacité",
+              "sum": "bae92dd71373a6ac"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-magique"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 33,
+        "max": 38,
+        "id": "atout-armure-en-gromril",
+        "label": "Armure en gromril",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "33–38",
+              "col": "Capacité",
+              "sum": "30cd58186444f2c5"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-en-gromril"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 39,
+        "max": 42,
+        "id": "atout-armure-en-ithilmar",
+        "label": "Armure en ithilmar",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "39–42",
+              "col": "Capacité",
+              "sum": "3925b25d41ea369e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-en-ithilmar"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 43,
+        "max": 44,
+        "id": "atout-armure-offerte",
+        "label": "Armure offerte",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "43–44",
+              "col": "Capacité",
+              "sum": "4a36d3b293f1d0bb"
+            }
+          ]
+        },
+        "maison": "ADE II 04 l.363 dit « gromril ou ithilmar » sans donner la part de chacun : du gromril, le présent que disent les runes de la rangée.",
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-en-gromril"
+              },
+              {
+                "id": "armure-offerte"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 45,
+        "max": 51,
+        "id": "atout-armure-de-soulagement",
+        "label": "Armure de soulagement",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "45–51",
+              "col": "Capacité",
+              "sum": "7b23a9a0cee5a52f"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-de-soulagement"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 52,
+        "max": 58,
+        "id": "atout-armure-sans-faille",
+        "label": "Armure sans faille",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "52–58",
+              "col": "Capacité",
+              "sum": "ff0fd8e6a486b31f"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-sans-faille"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 59,
+        "max": 65,
+        "id": "atout-armure-en-ecailles-de-dragon",
+        "label": "Armure en écailles de dragon",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "59–65",
+              "col": "Capacité",
+              "sum": "fb49000b934772c2"
+            }
+          ]
+        },
+        "maison": "ADE II 04 l.366 ne dit rien de l’arrondi des Dégâts divisés par 2 : au supérieur.",
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-en-ecailles-de-dragon"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 66,
+        "max": 76,
+        "id": "atout-armure-argentee-scintillante",
+        "label": "Armure argentée scintillante",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "66–76",
+              "col": "Capacité",
+              "sum": "9fb44c7a72112645"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-argentee-scintillante"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 77,
+        "max": 88,
+        "id": "atout-armure-du-farceur",
+        "label": "Armure du farceur",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "77–88",
+              "col": "Capacité",
+              "sum": "3de2e79351747984"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-du-farceur"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 89,
+        "max": 96,
+        "id": "atout-armure-de-resilience",
+        "label": "Armure de résilience",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "89–96",
+              "col": "Capacité",
+              "sum": "1c5a93e53b0009e4"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-de-resilience"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 97,
+        "max": 99,
+        "id": "atout-armure-de-chance",
+        "label": "Armure de chance",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "97–99",
+              "col": "Capacité",
+              "sum": "5b173738de267f3f"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-de-chance"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 100,
+        "max": 100,
+        "id": "atout-armure-legendaire",
+        "label": "Armure légendaire",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "00",
+              "col": "Capacité",
+              "sum": "998fa42671fd78af"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-d-armure-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-d-armure-magique"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "boucliers-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Bouclier magique : le type",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 64,
+      "note": "ADE II 04 l.378-383"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 64,
+        "id": "bouclier-magique-moyen",
+        "label": "Bouclier",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "bouclier"
+            }
+          }
+        ]
+      },
+      {
+        "min": 65,
+        "max": 89,
+        "id": "bouclier-magique-grand",
+        "label": "Bouclier (Grand)",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "bouclier-grand"
+            }
+          }
+        ]
+      },
+      {
+        "min": 90,
+        "max": 100,
+        "id": "bouclier-magique-targe",
+        "label": "Bouclier (Targe)",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "bouclier-targe"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "atouts-de-bouclier-magique",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Atouts de bouclier magique",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 64,
+      "note": "ADE II 04 l.387-396"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 45,
+        "id": "atout-bouclier-magique",
+        "label": "Bouclier magique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-d-atouts-de-bouclier",
+              "secOcc": 1,
+              "row": "01–45",
+              "col": "Capacité",
+              "sum": "d0cc3978a683dde9"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "bouclier-magique"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 46,
+        "max": 56,
+        "id": "atout-bouclier-en-ithilmar",
+        "label": "Bouclier en ithilmar",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-d-atouts-de-bouclier",
+              "secOcc": 1,
+              "row": "46–56",
+              "col": "Capacité",
+              "sum": "2e22b4bec1f6a987"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "bouclier-en-ithilmar"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 57,
+        "max": 68,
+        "id": "atout-bouclier-en-gromril",
+        "label": "Bouclier en gromril",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-d-atouts-de-bouclier",
+              "secOcc": 1,
+              "row": "57–68",
+              "col": "Capacité",
+              "sum": "ac370cdf2c96be40"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "bouclier-en-gromril"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 69,
+        "max": 75,
+        "id": "atout-bouclier-de-ptolos",
+        "label": "Bouclier de Ptolos",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-d-atouts-de-bouclier",
+              "secOcc": 1,
+              "row": "69–75",
+              "col": "Capacité",
+              "sum": "70339a04f177e447"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "bouclier-de-ptolos"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 76,
+        "max": 88,
+        "id": "atout-bouclier-de-sort",
+        "label": "Bouclier de sort",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-d-atouts-de-bouclier",
+              "secOcc": 1,
+              "row": "76–88",
+              "col": "Capacité",
+              "sum": "a47a6938f996271d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "bouclier-de-sort"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 89,
+        "max": 100,
+        "id": "atout-bouclier-enchante",
+        "label": "Bouclier enchanté",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-d-atouts-de-bouclier",
+              "secOcc": 1,
+              "row": "89–00",
+              "col": "Capacité",
+              "sum": "9a687f2488b777a9"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "bouclier-enchante"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "talismans-magiques",
     "type": "tables",
     "kind": "tiree",

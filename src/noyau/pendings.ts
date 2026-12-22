@@ -3,8 +3,8 @@
  * monnaie — types PURS, sans logique, tenus hors du store.
  * Le store les ré-exporte (les imports existants `from './store'` restent valides).
  */
+import type { DeDeSauvegarde, SourceDeSauvegarde } from '../engine/traits/dispatch';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { LectureDeSauvegarde, SourceDeSauvegarde } from '../engine/traits/dispatch';
 import type { IconId } from '../data/schemas/icons';
 import type {
   CharKey,
@@ -2033,12 +2033,13 @@ export interface CascadeDeDecl extends CascadeDeTirage {
   seuil?: SeuilDeSauvegarde;
 }
 
-/** LE SEUIL d'une sauvegarde « 1d10 ≥ Indice » (Démoniaque `LDB 85 l.98`, Protection `LDB 85 l.278`, le
- *  Trait qu'un Dôme octroie `LDB 47 l.410`, la QUALITÉ Solide d'un objet `LDB 60 l.30`) : l'Indice à
+/** LE SEUIL d'une sauvegarde, sur son dé et dans son sens (`DeDeSauvegarde`) : Démoniaque `LDB 85 l.98`, Protection `LDB 85 l.278`, le
+ *  Trait qu'un Dôme octroie `LDB 47 l.410`, la QUALITÉ d'un objet `LDB 60 l.30`, `ADE II 04 l.368` ; l'Indice à
  *  atteindre, CE QUI l'offre (`SourceDeSauvegarde` — id stable + son dataset, la graphie étant rendue
  *  par `formatWardSave`) et sa PROVENANCE (le porteur, ou la zone qui le lui octroie).
  *  JSON-sérialisable : il voyage sur l'étape. */
-export interface SeuilDeSauvegarde extends LectureDeSauvegarde {
+export interface SeuilDeSauvegarde extends DeDeSauvegarde {
+  indice: number;
   source: SourceDeSauvegarde;
   dome: boolean;
 }
