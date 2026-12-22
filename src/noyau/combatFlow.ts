@@ -1154,6 +1154,7 @@ export function weaponContextOf(attacker: Combatant, w: Weapon, target: Combatan
     harpoonRopeCut: !!opts?.harpoonRopeCut && !!objetSource && itemCapability(objetSource, 'ropeMode'),
     maniement: maniementRetenu(attacker, w, w.hands, cat), // AA 08 l.190 ; AA 08 l.343
     sansEquipe: !!opts?.sansEquipe, // AA 10 l.148 ; ZI 13 l.193
+    cible: target, // EER p.27 ; EER p.29 ; EER p.174
   };
 }
 
@@ -4390,7 +4391,7 @@ export function defenseGagneeEnMelee(attacker: Combatant, target: Combatant, wea
  *  `true` quand une fenêtre tient la main. LDB 10 l.1037 ; LDB 85 l.71 ; LDB 13 l.151 ; LDB 14 l.3 ;
  *  LDB 14 l.208-209 ; #1595 c.6234104573. */
 function jouerLaFrappePassive(get: Get, set: SetFn, attacker: Combatant, defenseur: Combatant, q: QueueDuCoup, suivant: QueueDuCoup, incident: IncidentDuCoup): boolean {
-  const arme = effectiveWeapon(q.res.parryWeapon ?? armeDeMainPrincipale(defenseur, get().catalogue), undefined, get().catalogue);
+  const arme = effectiveWeapon(q.res.parryWeapon ?? armeDeMainPrincipale(defenseur, get().catalogue), { cible: attacker }, get().catalogue);
   if (contreSurDefenseGagnee(defenseur, q.res.parryWeapon, get().catalogue)?.plafond != null) defenseur.ripostesThisRound = (defenseur.ripostesThisRound ?? 0) + 1;
   const frappe = toucheDuTestDeDefense(defenseur, attacker, arme, q.res.defenderDetail!, q.res.netSL, { rng: battleRng(), catalogue: get().catalogue });
   const res: AttackResult = { ...frappe, advantageTo: null, incidents: [...(frappe.incidents ?? []), incident] };

@@ -449,7 +449,7 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
       type: 'entite', id: `arme/${i}`, ton: 'neutre', nom: a.libelle,
       elements: [
         puce('test', t('ecran.statbloc.test'), String(a.valeur)),
-        ...weaponStatParts(a.profil).map((x, j) => puce(`stat/${j}`, x, null)),
+        ...weaponStatParts(a.profil, cat).map((x, j) => puce(`stat/${j}`, x, null)),
         ...qualitesOuvrables(a, i, cat, ouvrir),
         ...boutonDuRenvoi(a),
       ],
@@ -558,7 +558,7 @@ const boutonsDesPossessions = (f: FicheDuPorteur, ouverte: FicheOuverte, cat: Ca
  *  Défauts, chacun en puce qui s'ouvre au volet (`qualitesOuvrables`), et le bouton qui ouvre le Compendium sur elle. */
 const pageDesAttaques = (f: FicheDuPorteur, cat: Catalogue, ouvrir: Ouvrir): Entite => entite('attaques', t('ecran.statbloc.attaques'), f.armes.map((a, i) => {
   const { degats, portee, allonge, conditionnels } = a.profil;
-  const note = noteDesConditionnels(conditionnels);
+  const note = noteDesConditionnels(conditionnels, cat);
   return entite(`arme/${i}`, a.libelle, [
     iconeDe(a.icone),
     puce('test', t('ecran.statbloc.test'), String(a.valeur)),

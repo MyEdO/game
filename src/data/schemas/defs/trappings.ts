@@ -37,6 +37,7 @@ import { estObjet } from '../../../lib/objet.mjs';
 import { effetsDArmeDe, flowDeConsommableSchema, mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, triggeredEffectSchema } from '../grammaire/mecanique';
 import {
   consequenceDeManiementSchema,
+  contreSchema,
   manieAussiSchema,
   penaliteDePortSchema,
   qualiteDObjetRefSchema,
@@ -264,6 +265,8 @@ const doc = document(
     requiresMastery: z.boolean().optional(),
     /** AA 08 l.188 ; AA 08 l.190 ; AA 08 l.314 ; AA 08 l.343 */
     manieAussi: manieAussiSchema.optional(),
+    /** EER p.29 ; EER p.174 */
+    contre: contreSchema.optional(),
     /** LDB 62 l.101 ; CRB 086 l.198 */
     reglesIgnorees: refs('regle', { min: 1 }).optional(),
     editionExclusive: z.literal(true).optional(),
@@ -365,6 +368,7 @@ const doc = document(
       label: 'Aussi maniée en',
       hint: 'Par Groupe d’arme dont la Spécialisation manie aussi l’arme : ses Atouts et Défauts, son DR, ses Dégâts, ses mains, à pied seulement',
     },
+    contre: { label: 'Contre un Groupe', hint: 'Atouts et Dégâts de l’arme quand sa cible appartient à l’un des Groupes visés' },
     reglesIgnorees: { label: 'Règles ignorées', hint: 'Règles chiffrées dont les lignes ne s’appliquent pas à l’arme' },
     editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source offre cet objet.' },
     prosthesisTraining: {

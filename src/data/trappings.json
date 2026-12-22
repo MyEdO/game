@@ -27404,6 +27404,17 @@
         "id": "magique"
       }
     ],
+    "contre": {
+      "onlyGroups": [
+        "chaos",
+        "homme-bete",
+        "khorne",
+        "nurgle",
+        "slaanesh",
+        "tzeentch"
+      ],
+      "damageBonus": 1
+    },
     "desc": "**Arme magique :** Feu pur est magique et peut blesser les créatures immunisées contre les attaques non magiques.\n\n**Fléau des corrompus :** contre les suivants du Chaos, l'arme possède des Dégâts de BF+5.",
     "price": null,
     "source": {
@@ -27417,7 +27428,8 @@
       "id": "ceinture_g"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "maison": "Les « suivants du Chaos » : démons, cultistes, mutants, hommes-bêtes et fidèles d’un dieu du Chaos. Lecture révisable."
   },
   {
     "id": "taille-rats",
@@ -27449,6 +27461,16 @@
         "id": "magique"
       }
     ],
+    "contre": {
+      "onlyGroups": [
+        "skaven"
+      ],
+      "qualites": [
+        {
+          "id": "percutante"
+        }
+      ]
+    },
     "desc": "une épée à deux mains magique, Taille-Rats, qui bénéficie de l'Atout *Percutante* lorsqu'elle est utilisée contre des skavens.",
     "price": null,
     "source": {

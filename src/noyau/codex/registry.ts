@@ -1745,13 +1745,16 @@ const CODEX_SPECS = {
   },
   qualities: {
     label: 'codex.fiche.qualites', genre: 'codex.genre.qualites', group: 'equipement',
-    build: (bibliotheque, cat) => collectionDuCatalogue('qualities', cat).map((q) => depuisEnveloppe(q, {
-      sub: join(
-        refLabelAuCatalogue('qualityTypes', { id: q.polarite }, undefined, cat),
-        q.subType ? refLabelAuCatalogue('qualitySubtypes', { id: q.subType }, undefined, cat) : '',
-      ),
-      sections: sections(passiveSection(q.passive, undefined, cat), effectsSection(q.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat), ...reverseSections('qualities', q.id, bibliotheque, cat)),
-    }, cat)),
+    build: (bibliotheque, cat) => collectionDuCatalogue('qualities', cat).map((q) => {
+      const degats = conditionalDamageNote({ qualities: [{ id: q.id }] }, cat);
+      return depuisEnveloppe(q, {
+        sub: join(
+          refLabelAuCatalogue('qualityTypes', { id: q.polarite }, undefined, cat),
+          q.subType ? refLabelAuCatalogue('qualitySubtypes', { id: q.subType }, undefined, cat) : '',
+        ),
+        sections: sections(passiveSection(q.passive, undefined, cat), degats ? { title: tr('codex.fiche.degats'), layout: 'list', rows: [{ t: 'text', text: degats }] } : null, effectsSection(q.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat), ...reverseSections('qualities', q.id, bibliotheque, cat)),
+      }, cat);
+    }),
   },
   etats: {
     label: 'codex.fiche.etats', genre: 'codex.genre.etats', group: 'effets',

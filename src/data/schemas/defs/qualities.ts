@@ -4,6 +4,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { passifsDe, triggeredEffectSchema } from '../grammaire/mecanique';
+import { contreSchema } from '../grammaire/reference';
 import { enumNomme, sangleDeBouclierSchema } from '../grammaire/valeurs';
 import { affinerAvecCatalogues, refs } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
@@ -148,6 +149,8 @@ const doc = document(
     effects: z.array(triggeredEffectSchema).optional(),
     passive: passifsDe().optional(),
     capabilities: qualityCapabilitiesSchema.optional(),
+    /** EER p.27 */
+    contre: contreSchema.optional(),
     /** LDB 60 l.28 ; AA 08 l.87 ; LDB 62 l.66 */
     indice: nommerChamps(z.strictObject({ label: z.string(), unite: z.string().optional() }), { label: { label: 'Libellé' }, unite: { label: 'Unité' } }).optional(),
     /** LDB 60 l.24 ; LDB 60 l.52 — marqueur de la sous-liste lue par `defs/apparences.ts`. */
@@ -159,6 +162,7 @@ const doc = document(
     effects: { label: 'Effets déclenchés' },
     passive: { label: 'Effets passifs' },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
+    contre: { label: 'Contre un Groupe', hint: 'Atouts et Dégâts de l’arme quand sa cible appartient à l’un des Groupes visés' },
     indice: {
       label: 'Qualité indicée',
       hint: 'Descripteur : la Qualité est notée (valeur sur l’instance), avec son libellé affiché',

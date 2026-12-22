@@ -55,7 +55,7 @@ import {
 } from './ref';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 
-import { RACINE_D_APPARENCE } from './sousListes';
+import { CIBLE_D_APPARTENANCE, RACINE_D_APPARENCE } from './sousListes';
 import { porteLeMarqueur, type FormeDeMarqueur } from '../catalogue/marqueurs';
 import { cibleDeLArg, estCibleType, individusNommes, varianteAdmise, varianteDe } from '../../../engine/psych/ciblage';
 
@@ -417,6 +417,17 @@ export const manieAussiSchema = recordDIds('weaponGroup', nommerChamps(z.strictO
   aPied: { label: 'À pied seulement', hint: 'Ouvert seulement quand le porteur n’est pas monté' },
   mains: { label: 'Tenue à une main', hint: 'L’arme y est tenue à une main' },
 }), 'weapon');
+
+/** Ce que gagne une arme contre une cible de l'un des Groupes `onlyGroups` : `TrappingData.contre`, `QualityData.contre`,
+ *  repliés par `effectiveWeapon`. EER p.27 ; EER p.29 ; EER p.174 */
+export const contreSchema = nommerChamps(z.strictObject({
+  onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }),
+  ...consequenceDeManiementSchema.pick({ qualites: true, damageBonus: true }).shape,
+}), {
+  onlyGroups: { label: 'Groupes visés', hint: 'La cible appartient à l’un d’eux' },
+  qualites: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id de l’arme' },
+  damageBonus: { label: 'Dégâts', hint: 'Ajoutés aux Dégâts de l’arme, ôtés s’ils sont négatifs' },
+});
 
 /** LDB 73 */
 export const weaponSchema = nommerChamps(z.strictObject({

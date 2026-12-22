@@ -9,7 +9,8 @@ import { t } from '../i18n';
 import { sansAugmentationDuGroupe, type ManiementRetenu } from './weaponGroup';
 import type { TriggeredEffect } from './flowCore';
 import type { OpPassive } from './ops';
-import { isUnbreakable, qualityIndice } from './qualities/dispatch';
+import { groupesDe, groupMatch, type PorteurDeGroupes } from './groups';
+import { isUnbreakable, qualityIndice, resolveQualities } from './qualities/dispatch';
 import { groupeDeLArme, qualityInstance } from '../data/schemas/catalogue/objets';
 import { longerThanShort } from './engagement';
 
@@ -151,6 +152,8 @@ export interface WeaponContext {
   maniement?: ManiementRetenu;
   /** AA 10 l.148 ; ZI 13 l.193 */
   sansEquipe?: boolean;
+  /** Celui que l'arme frappe, dont les Groupes ouvrent les `contre`. EER p.27 ; EER p.29 ; EER p.174 */
+  cible?: PorteurDeGroupes;
 }
 
 /** AA 10 l.148 ; ZI 13 l.193 */
@@ -186,10 +189,17 @@ export function armeSousLaConsequence(w: Weapon, c: ConsequenceDeManiement | und
 }
 
 /** LDB 62 l.58/135/139/147/176/184/188 ; AA 08 l.190 ; AA 08 l.212 ; AA 08 l.314 ; AA 08 l.343 ; ADE II 02 l.720 ;
- *  AA 10 l.148 ; ZI 13 l.193 ; CRB 086 l.19 ; CRB 086 l.23 ; CRB 086 l.27 ; CRB 086 l.31 */
+ *  AA 10 l.148 ; ZI 13 l.193 ; CRB 086 l.19 ; CRB 086 l.23 ; CRB 086 l.27 ; CRB 086 l.31 ; EER p.27 ; EER p.29 ;
+ *  EER p.174 */
 export function effectiveWeapon(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const profil = appliquerAtoutOptionnel(arme, undefined, cat);
-  const w = ctx?.sansEquipe ? armeSousLaConsequence(profil, profil.perteSansEquipe) : profil;
+  const servie = ctx?.sansEquipe ? armeSousLaConsequence(profil, profil.perteSansEquipe) : profil;
+  const cible = ctx?.cible;
+  const w = cible
+    ? [servie.contre, ...resolveQualities(servie, cat).map((q) => q.data?.contre)]
+      .filter((c) => c?.onlyGroups.some((g) => groupMatch(g, groupesDe(cible, cat), cat)))
+      .reduce<Weapon>((arme, c) => armeSousLaConsequence(arme, c), servie)
+    : servie;
   if (isImprovised(w, cat)) return improvisedProfile(w, undefined, cat); // LDB 62 l.135
   // LDB 62 l.58 ; AA 08 l.212
   if (ctx?.charged === false && w.capabilities?.improvisedWithoutCharge) return improvisedProfile(w, undefined, cat);

@@ -53503,6 +53503,7 @@
     },
     "followsCharacterRules": true,
     "grantGroups": [
+      "cultiste",
       "humain"
     ],
     "milieux": [
@@ -53708,6 +53709,7 @@
     },
     "followsCharacterRules": true,
     "grantGroups": [
+      "cultiste",
       "humain"
     ],
     "milieux": [
@@ -53937,6 +53939,7 @@
     },
     "followsCharacterRules": true,
     "grantGroups": [
+      "cultiste",
       "humain"
     ],
     "milieux": [

@@ -2932,6 +2932,16 @@
     "polarite": "atout",
     "subType": "arme",
     "desc": "ajoutez l'Atout d'arme *Percutante* à l'arme si la cible est un orc, un gobelin, un snotling ou un hobgobelin.",
+    "contre": {
+      "onlyGroups": [
+        "peau-verte"
+      ],
+      "qualites": [
+        {
+          "id": "percutante"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
       "page": 27
