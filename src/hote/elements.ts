@@ -534,6 +534,12 @@ const valeursDuChoix = (g: GesteDeLaFenetre, a: ArgumentDuGeste): Bouton[] =>
     presse: estPressee(a, v.valeur), focus: false, detail: null, touche: null, refus: v.refus ?? g.raison,
   }));
 
+/** Le geste `g` n'a qu'un oui à dire : sa valeur porte alors son nom, sans libellé au-dessus. */
+const seuleConsentie = (g: GesteDeLaFenetre): boolean => {
+  const valeurs = g.arguments.find((a) => a.nom === g.aChoisir)?.valeurs;
+  return valeurs?.length === 1 && valeurs[0].valeur === true;
+};
+
 /** Ce qui ferme un formulaire tant que sa saisie à choix requise `libelle` attend sa valeur. MyEdO/game#5742 */
 export const attenteDuChoix = (libelle: string): string => t('ecran.formulaire.aChoisir', { libelle });
 
@@ -566,8 +572,12 @@ export function elementsDesGestes(gestes: readonly GesteDeLaFenetre[]): (Bouton 
     const enFocus = g === focus;
     switch (g.rendu) {
       case 'bouton': return { type: 'bouton', id: g.cle, libelle: g.libelle, jeu: appelDuGeste(g), presse: false, focus: enFocus, detail: null, touche: null, refus: g.raison };
-      case 'choix':
-      case 'liste': return { type: g.rendu, id: g.cle, ton: 'neutre', libelle: g.libelle, focus: enFocus, refus: g.raison, valeurs: valeursDuChoix(g, g.arguments.find((a) => a.nom === g.aChoisir)!) };
+      case 'choix': {
+        const valeurs = valeursDuChoix(g, g.arguments.find((a) => a.nom === g.aChoisir)!);
+        const nommee = seuleConsentie(g) ? { libelle: '', valeurs: valeurs.map((v) => ({ ...v, libelle: g.libelle })) } : { libelle: g.libelle, valeurs };
+        return { type: 'choix', id: g.cle, ton: 'neutre', focus: enFocus, refus: g.raison, ...nommee };
+      }
+      case 'liste': return { type: 'liste', id: g.cle, ton: 'neutre', libelle: g.libelle, focus: enFocus, refus: g.raison, valeurs: valeursDuChoix(g, g.arguments.find((a) => a.nom === g.aChoisir)!) };
       case 'selection': {
         const valeurs = valeursDuChoix(g, g.arguments.find((a) => a.nom === g.aChoisir)!);
         return { type: valeurs.length > CHOIX_EN_BOUTONS ? 'liste' : 'choix', id: g.cle, ton: 'neutre', libelle: g.libelle, focus: enFocus, refus: g.raison, valeurs };
