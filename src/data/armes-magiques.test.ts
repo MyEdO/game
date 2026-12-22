@@ -83,7 +83,7 @@ describe('L’histoire des armes magiques (ADE II 04 l.263-273)', () => {
   });
 });
 
-describe('le type d’arme (ADE II 04 l.189-203 ; Archives of the Empire II 06 l.204-212)', () => {
+describe('le type d’arme (ADE II 04 l.189-203 ; plages lues à la VO)', () => {
   it.each([[50, 'arme-simple'], [51, 'dague'], [65, 'rapiere'], [66, 'hallebarde'], [72, 'lance'], [75, 'epee-batarde'], [78, 'grande-hache'], [83, 'marteau-de-guerre'], [85, 'zweihander'], [90, 'hache-de-lancer'], [98, 'arc'], [100, 'arbalete']])('%i donne %s', (jet, id) =>
     expect(rangees('armes-magiques').find((r) => jet >= r.min! && jet <= r.max!)!.ops).toEqual([{ op: 'giveTrapping', objet: { id } }]));
 });
