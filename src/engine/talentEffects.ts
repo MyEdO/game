@@ -39,7 +39,6 @@ import { passiveMods, sommeAttrMods } from './trauma';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 
 export {
-  baseWithTalents,
   effectiveTalents,
   talentPassiveMods,
   traitGrantedTalents,

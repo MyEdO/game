@@ -208,7 +208,7 @@ export function partyCarriers(s: CarrierStateSlice, cat: Catalogue = catalogueDu
   for (const h of s.party) {
     if (!heroInParty(h)) continue;
     // Le héros lui-même : contenu = objets DISCRETS (transfert d'objet = giveTrapping, hors canal vrac).
-    out.push({ id: h.id, label: nomDe(h), hull: 'jambes', capacity: maxEncumbrance(h), discreteEnc: totalEncumbrance(h, cat), cargo: [], location: avecLeGroupe(s) });
+    out.push({ id: h.id, label: nomDe(h), hull: 'jambes', capacity: maxEncumbrance(h, cat), discreteEnc: totalEncumbrance(h, cat), cargo: [], location: avecLeGroupe(s) });
   }
   const { vehicles, beasts } = landCarriers(s, cat);
   out.push(...vehicles, ...beasts);

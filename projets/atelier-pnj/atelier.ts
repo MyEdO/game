@@ -799,7 +799,7 @@ function niveauActuel(ent: SceneEntity) {
   return actuelle && { levels: levelsForCareer(actuelle.id, catalogue()), niveau: actuelle.niveau };
 }
 
-/** Une Caractéristique de la grille de `ent` : son profil (avant ses carrières, ou ses initiales de héros), ses
+/** Une Caractéristique de la grille de `ent` : son profil (avant ses carrières ; d'un héros, sa valeur stockée sans ses Augmentations), ses
  *  augmentations, ses modificateurs (Talents, Traits, mutations : la valeur effective moins le profil augmenté), son
  *  total (`effectiveChar`), et si sa carrière actuelle la fait progresser. MyEdO/game#5815 */
 export interface CaracteristiqueDeLaGrille { cle: CharKey; abrege: string; libelle: string; profil: number; augm: number; modif: number; total: number; deCarriere: boolean }
@@ -811,7 +811,7 @@ export function grilleDuPersonnage(ent: SceneEntity): { caracteristiques: Caract
   if (!c) return undefined;
   const f = ficheDuCombattant(c, () => undefined)!;
   const { carrieres: _c, talentsDeCarriere: _t, competencesDeCarriere: _k, dotationsDeCarriere: _d, ...sansParcours } = ent;
-  const base = ent.heros ? ent.heros.initiales : ficheEditee(auCombat(sansParcours, 'charAdvances', undefined), NARRATIF, catalogue())?.characteristics ?? c.characteristics;
+  const base = ent.heros ? tableTotale(CHAR_KEYS, (k) => c.characteristics[k] - (c.charAdvances?.[k] ?? 0)) : ficheEditee(auCombat(sansParcours, 'charAdvances', undefined), NARRATIF, catalogue())?.characteristics ?? c.characteristics;
   const actuel = niveauActuel(ent);
   const deCarriere = new Set(actuel ? availableChars(actuel.levels, actuel.niveau) : []);
   return {

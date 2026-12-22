@@ -30,8 +30,9 @@ import {
 } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { spellCost } from '../../engine/grimoire';
+import { caracDeProfil } from '../../engine/characteristics';
 import { skillCharacteristicById } from '../../engine/character';
-import { competenceEnCarriere, competencesAjouteesALaCarriere, talentsAjoutesALaCarriere, baseWithTalents } from '../../engine/talentEffects';
+import { competenceEnCarriere, competencesAjouteesALaCarriere, talentsAjoutesALaCarriere } from '../../engine/talentEffects';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { careerLabelFor, displayLabelForSex, refLabel, sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
@@ -217,7 +218,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     const advances = hero.charAdvances?.[key] ?? 0;
     const inCareer = inCareerChar(careerChars, key);
     return {
-      key, label: CHAR_LABELS[key], value: baseWithTalents(hero, key, cat), advances, inCareer,
+      key, label: CHAR_LABELS[key], value: caracDeProfil(hero, key, cat), advances, inCareer,
       geste: { verbe: 'acheterLaCaracteristique', args: [hero.id, key] },
       ...augmentation({ kind: 'caracteristique', char: key }, inCareer),
     };

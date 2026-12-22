@@ -373,7 +373,16 @@ export type { Sexe } from '../data/schemas/grammaire/valeurs';
 export { SLOTS } from '../lib/palette';
 export { mouvementDuTour } from './mount';
 export { coteDeLEmpreinte, distanceDeCombat, entiteFootTiles, footprintN } from './monde/footprint';
-export { bonusDe, charModLines, effectiveArmourAt, effectiveMaxWounds, forceDuPorteur, malusDAgiliteDEncombrement } from '../engine/characteristics';
+export {
+  bonusDe,
+  charModLines,
+  effectiveArmourAt,
+  effectiveChar,
+  effectiveMaxWounds,
+  forceDuPorteur,
+  malusDAgiliteDEncombrement,
+} from '../engine/characteristics';
+export { effectiveMovement } from '../engine/encumbrance';
 export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
 export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, GESTES_DE_LA_CREATION, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';

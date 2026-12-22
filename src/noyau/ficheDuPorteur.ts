@@ -287,8 +287,8 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     chargeSurLeMouvement: chargeSurLeMouvement(c, cat),
     caracteristiques: CHAR_KEYS.map((cle) => {
       return { cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: effectiveChar(c, cle, cat), initiale: caracInitiale(c, cle, cat), augmentations: c.charAdvances?.[cle] ?? 0,
-        // Le profil des traits est déjà dans l'initiale (`baseWithTraits`).
-        modificateurs: charModLines(c, cle, cat).filter((l) => l.ref?.category !== 'traits').map((l) => ({ libelle: l.label, valeur: l.value })) };
+        // Les Traits et les Talents acquis sont déjà dans l'initiale (`caracDeProfil`).
+        modificateurs: charModLines(c, cle, cat).filter((l) => l.ref?.category !== 'traits' && !(l.ref?.category === 'talents' && c.talents.some((x) => x.talentId === l.ref?.id))).map((l) => ({ libelle: l.label, valeur: l.value })) };
     }),
     armes: [...armes.tenues.map((x) => x.arme), ...armes.rangees].map((w) => ({
       ...renvoyable('trappings', w.trappingId ?? w.builtinId, w.label, cat), valeur: testValue(c, attackTestOf(c, w, w.type, { cat }), undefined, cat), profil: profilDArme(w, force, cat),

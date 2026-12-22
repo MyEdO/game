@@ -66,7 +66,7 @@ import { indiceSurLeProfil } from './formule';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { CAREER_SKILLS_ADVANCED, careerCompletionAdvances, slotRef, tientUnTalentDuNiveau } from './advancement';
 import type { FabriqueDId } from './fabriqueDId';
-import { blessuresPosees } from './characteristics';
+import { blessuresPosees, caracDeProfil } from './characteristics';
 import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION, type CleDeProgression, type EspeceDuModele } from './modeleDeProgression';
 import { variationAleatoire, variationTiree, type VariationDeCaracteristique } from './statblock';
 import { cocherLaDotationDeRang } from './casesDeCarriere';
@@ -743,7 +743,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
   const sp = r.espece;
   // Trait RACIAL de l'espèce (#572) — Ogre `{id:'ogre'}` (encombrance/consommation ×2, ADE II 02 l.751) : résolu et posé sur `Combatant.traits` (MÊME résolution
   // que le spawn de créature bestiaire, #513).
-  const porteurDeTraits = { id: r.id, indice: indiceSurLeProfil((k) => r.characteristics[k], cat) };
+  const porteurDeTraits = { id: r.id, indice: indiceSurLeProfil((k) => caracDeProfil({ characteristics: r.characteristics, talents: r.talents }, k, cat), cat) };
   const speciesTraits = traitsDuPorteur(sp.traits ?? [], porteurDeTraits);
 
   // La variante d'espèce : une Taille devient son Talent, tout autre Facultatif un Trait porté en direct, comme les

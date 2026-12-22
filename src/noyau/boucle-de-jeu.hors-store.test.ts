@@ -44,7 +44,7 @@ import { toBrass, type Money } from '../engine/money';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
 import { ensureBourse, bourseInstanceOf, bourseOf, withBourseMoney } from '../engine/bourse';
 import { findTrappingById, talentConcrete } from '../data';
-import { baseWithTalents } from '../engine/talentEffects';
+import { caracDeProfil } from '../engine/characteristics';
 import { entityPickables, MAIN_RENDUE, applyEffects, applyEffectsLoot, runFlow } from './combatEffects';
 import { humanizeRefus } from './codex/refus';
 import { ligneDe } from '../engine/modLine.testkit';
@@ -1492,9 +1492,9 @@ describe('Avancement par PX (store) — câblage moteur', () => {
   it('acheterLeTalent : « +5 Caractéristique de départ » passif à l\'achat (Guerrier né, LDB 10)', () => {
     set1(mkHero({ xp: 1000, career: 'soldat' })); // Recrue : Guerrier né in-carrière
     banc.getState().acheterLeTalent('h', { id: 'guerrier-ne' });
-    // La valeur brute reste inchangée (passif non cuit) ; baseWithTalents lit le charMod du talent.
+    // La valeur brute reste inchangée (passif non cuit) ; caracDeProfil lit le charMod du talent.
     expect(h0().characteristics['capacite-de-combat']).toBe(30); // base INCHANGÉE
-    expect(baseWithTalents(h0(), 'capacite-de-combat')).toBe(35); // base + passif Guerrier né = 35
+    expect(caracDeProfil(h0(), 'capacite-de-combat')).toBe(35); // base + passif Guerrier né = 35
     expect(h0().charAdvances!['capacite-de-combat'] ?? 0).toBe(0); // « ne compte pas comme des Augmentations »
     expect(h0().xp).toBe(900);
   });

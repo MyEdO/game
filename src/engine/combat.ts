@@ -37,7 +37,7 @@ import {
   avecSource,
 } from './tests';
 import { EFFET_BATTU } from './effetsActifs';
-import { bonus, bonusDeForce, bonusPassifDeForce, effectiveChar, baseWithTraits, forceDuPorteur } from './characteristics';
+import { bonus, bonusDeForce, bonusPassifDeForce, caracDeProfil, effectiveChar, forceDuPorteur } from './characteristics';
 import { degatsDEnfoncement, woundsFromHit } from './woundsCalc';
 import { peutEtreEmpoigne } from './grapple';
 import { isInanimate, isObjet, isStructure, structureEnduranceMult, structureTaille, structureImmune, siegeMultiplier } from './structures';
@@ -2207,8 +2207,8 @@ export function woundsAtCritLocation(
  * dérive du RNG en aval). PUR (RNG injecté).
  */
 export function initiativeOrder(combatants: Combatant[], rng: RNG, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  const initOf = (c: Combatant) => c.initiative ?? baseWithTraits(c, 'initiative');
-  const agOf = (c: Combatant) => baseWithTraits(c, 'agilite');
+  const initOf = (c: Combatant) => c.initiative ?? caracDeProfil(c, 'initiative', cat);
+  const agOf = (c: Combatant) => caracDeProfil(c, 'agilite', cat);
   const tieTest = new Map<Combatant, TestResult>();
   const groupKey = (c: Combatant) => `${initOf(c)}|${agOf(c)}`;
   const groupSize = new Map<string, number>();

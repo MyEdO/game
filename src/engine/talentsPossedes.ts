@@ -22,27 +22,21 @@ function niveauBorne(t: Pick<TalentInstance, 'talentId' | 'times'>, cat: Catalog
   return max != null && typeof max === 'object' && 'parSpecialisation' in max ? Math.min(t.times, max.parSpecialisation) : t.times;
 }
 
-/**
- * Valeur « base + bonus permanents de talents » pour une CharKey, SANS les modificateurs
- * de mutations/traumas/sorts/maladies. Utilisé par les lecteurs BRUTS hors-combat
- * (affichage de fiche, calcul PX) qui ont besoin du « vrai départ »
- * incluant les bonus passifs des Talents.
- * Lecture LOCALE des seuls passifs de talents : `passiveCharSum` (trauma.ts) somme les `charMod` additifs
- * de tous les porteurs.
- */
-export function baseWithTalents(
-  c: Pick<Combatant, 'characteristics'> & Partial<Pick<Combatant, 'talents'>>,
-  key: CharKey,
-  cat: Catalogue = catalogueDuProcessus(),
-): number {
-  let val = c.characteristics[key] ?? 0;
-  for (const t of c.talents ?? []) {
+/** Ce que les Talents `talents`, au niveau borné (`niveauBorne`), ajoutent au profil de leur porteur : la somme de leurs
+ *  `charMod` et celle de leurs `moveMod` passifs. LDB 10 l.18 ; EDO 11 l.15 */
+export function apportsDesTalents(
+  talents: readonly Pick<TalentInstance, 'talentId' | 'times'>[], cat: Catalogue,
+): { caracteristiques: Partial<Record<CharKey, number>>; mouvement: number } {
+  const caracteristiques: Partial<Record<CharKey, number>> = {};
+  let mouvement = 0;
+  for (const t of talents) {
     const niveau = niveauBorne(t, cat);
     for (const op of entreeDe('talents', t.talentId, cat)?.passive ?? []) {
-      if (op.op === 'charMod' && op.characteristic === key) val += op.mod * niveau;
+      if (op.op === 'charMod') caracteristiques[op.characteristic] = (caracteristiques[op.characteristic] ?? 0) + op.mod * niveau;
+      else if (op.op === 'moveMod') mouvement += op.mod * niveau;
     }
   }
-  return val;
+  return { caracteristiques, mouvement };
 }
 
 /** Ce que lit la porte de possession `effectiveTalents` : les Talents acquis, les Traits portés (octrois),

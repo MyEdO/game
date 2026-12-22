@@ -13,7 +13,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import { inBattleId } from '../monde/combatants';
 import { touchActors } from '../combatOrParty';
 import { comparerEn5e } from '../combatSetup';
-import { baseWithTraits, bonus } from '../../engine/characteristics';
+import { bonus, caracDeProfil } from '../../engine/characteristics';
 import { lanceDeuxFois } from '../../engine/combatFeatures/dispatch';
 import { bonusDInitiativeDeLArme } from '../../engine/combat';
 import { estJete } from '../../engine/tests';
@@ -46,7 +46,7 @@ function etapeDuDe(get: Get, c: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const spec: DieStepSpec = {
     id: `${DE_D_INITIATIVE}-${c.id}`, kind: DE_D_INITIATIVE, label: t('step.initiativeDeCombat'), icon: 'navigation/des',
-    spec: { n: 1, sides: 10 }, actorId: c.id, mod: bonus(baseWithTraits(c, 'initiative')) + bonusDInitiativeDeLArme(c, cat),
+    spec: { n: 1, sides: 10 }, actorId: c.id, mod: bonus(caracDeProfil(c, 'initiative', cat)) + bonusDInitiativeDeLArme(c, cat),
   };
   return lanceDeuxFois(c, 'initiative', cat) ? gardeDeDeuxJets(get, spec, c.id) : dieStep(spec);
 }
@@ -66,7 +66,7 @@ function groupesAEgalite(get: Get, ids: readonly string[]): string[][] {
   const groupes: Combatant[][] = [];
   for (const id of ids) {
     const c = garanti(inBattleId(battle, id), id, 'combattant du départage d’Initiative');
-    const groupe = groupes.find((g) => comparerEn5e(g[0], c) === 0);
+    const groupe = groupes.find((g) => comparerEn5e(g[0], c, get().catalogue) === 0);
     if (groupe) groupe.push(c);
     else groupes.push([c]);
   }
