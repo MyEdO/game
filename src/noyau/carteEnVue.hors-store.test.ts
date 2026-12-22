@@ -177,7 +177,7 @@ describe('les compagnies sur le plan du monde (#5858) : chacune à son lieu, ou 
       compagnies: [
         ...avecLaPosition(s, null).compagnies,
         { id: 'bande', label: 'La bande', reserve: [membre('b1', 'Ulla')], position: { lieu: COL }, faction: GUILDE },
-        { id: 'colonne', label: 'La colonne', reserve: [membre('c1', 'Rolf'), membre('c2', 'Hanna', SOLDATE)], position: null },
+        { id: 'colonne', label: 'La colonne', reserve: [membre('c1', 'Rolf'), membre('c2', 'Hanna', SOLDATE), membre('c3', 'Otto', { dead: true })], position: null },
         { id: 'vide', label: 'La vide', reserve: [], position: { lieu: BOURG } },
       ],
       tourDeCampagne: {
@@ -188,7 +188,7 @@ describe('les compagnies sur le plan du monde (#5858) : chacune à son lieu, ou 
     return mondeEnVue(banc.getState())!;
   }
 
-  it('la bande à son lieu, sa faction nommée ; la colonne au quart de sa route ; la compagnie sans membre à son lieu ; pas le groupe, sans position ; la carrière d’un membre à son genre (#7525)', () => {
+  it('la bande à son lieu, sa faction nommée ; la colonne au quart de sa route ; la compagnie sans membre à son lieu ; pas le groupe, sans position ; la carrière d’un membre à son genre (#7525) ; un mort n’y compte pas', () => {
     expect(plan().compagnies).toEqual([
       { id: 'bande', nom: 'La bande', faction: { id: GUILDE, nom: 'La guilde' }, membres: [{ id: 'b1', nom: 'Ulla', carriere: null }], ou: { lieu: COL } },
       {
