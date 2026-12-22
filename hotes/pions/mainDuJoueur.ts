@@ -22,10 +22,10 @@ import {
   projeter,
   PROJECTION_SANS_BORNE,
 } from '../../src/hote/projection';
+import { avisDeLaScene } from '../kit/ecran';
 import type { DessinsDeLHote } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
 import { esc } from '../kit/kit';
-import { glose } from '../kit/textes';
 
 /** Les rangs de l'ordre du tour qui jouent encore ce round (`combat.ordre`). */
 export const RANGS_A_JOUER = '[data-entite][data-id^="ordre/"]';
@@ -66,16 +66,16 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
     else delete el.dataset.jeu;
   }
   const recit = recitDeLaFenetre(etat);
-  const avis = refus ? `<div class="refus">${glose({ texte: esc(refus), variante: 'avertissement' })}</div>` : '';
+  const avis = refus ? avisDeLaScene(esc(refus)) : '';
   if (recit) {
-    main.innerHTML = avis + monterLeGabarit('recit', recit, dessins);
+    main.innerHTML = `${monterLeGabarit('recit', recit, dessins)}${avis && `<div class="scene-fixe">${avis}</div>`}`;
     return { jeteurs: [], aRetenir: new Set() };
   }
   const fenetre = fenetreADessiner(etat);
   const zones = zonesDeLEcran(etat, projection, fenetre, panneau, null, []);
   const sansChrome = { ...zones, 'combat.tour': [], 'combat.ordre': [], 'journal.titre': [], 'journal.lignes': [] };
   const scene = fenetre ? monterLeGabarit('fenetreDeCombat', { ...sansChrome, ...fenetreDuCombat(etat, projection, fenetre, zones, retenue) }, dessins) : monterLeGabarit('combat', sansChrome, dessins);
-  main.innerHTML = `${avis}<div class="scene-fixe">${scene}</div>`;
+  main.innerHTML = `<div class="scene-fixe">${scene}${avis}</div>`;
   return { jeteurs: zones['fenetre.corps'].flatMap((e) => e.type === 'jet' && e.combattant ? [e.combattant] : []), aRetenir: fenetre ? clesARetenir(zones) : new Set() };
 }
 
