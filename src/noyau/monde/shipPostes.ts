@@ -9,6 +9,8 @@ import { inFireArc } from './fireArc';
 import { mannedPosteWeapon, loadWeapon, lacherLArme, selectedAmmo, unloadWeapon, weaponWithAmmo, type TrappingResolver } from '../../engine/items';
 import { hasWeaponGroupSkill } from '../../engine/combat';
 import { exposedCrew } from '../../engine/shipCritical';
+import { traitsPortes } from '../../engine/talentsPossedes';
+import type { TraitInstance } from '../../engine/statEntry';
 import { canTakeAction, isOutOfAction } from '../../engine/conditions';
 import { aRecharger } from '../../engine/weaponLoad';
 import { actionsDeRecharge } from '../../engine/combatFeatures/dispatch';
@@ -113,8 +115,16 @@ export function emettreLaFormation(deplaces: readonly { mobile: Combatant; depar
 
 /** Le Combattant-coque dont l'équipage (`crewIds`) inclut `crewId`, parmi `combatants` — le SUPPORT naval du
  *  servant. KIND-AGNOSTIQUE (ne regarde pas le `kind` : héros/allié/ennemi indifférent). PUR. */
-export function shipOfCrew(combatants: Combatant[], crewId: string): Combatant | undefined {
+export function shipOfCrew(combatants: readonly Combatant[], crewId: string): Combatant | undefined {
   return combatants.find((c) => c.crewIds?.includes(crewId));
+}
+
+/** Les Traits de créature que `c` met en jeu parmi `combatants` : ceux qu'il porte (`traitsPortes`), et celui que confère
+ *  le véhicule à bord duquel il est (`shipOfCrew`, `vehicles.json › confereTrait`). #7491 */
+export function traitsEnJeu(combatants: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): TraitInstance[] {
+  const portes = traitsPortes(c, cat);
+  const duVehicule = entreeDe('vehicles', shipOfCrew(combatants, c.id)?.creatureId, cat)?.confereTrait;
+  return !duVehicule || portes.some((t) => t.id === duVehicule.id) ? portes : [...portes, { id: duVehicule.id }];
 }
 
 /** `c` est-il un PASSAGER au combat — un membre d'ÉQUIPAGE d'une coque présente, à l'échelle MER ? Le NAVIRE agit

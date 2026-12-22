@@ -17,7 +17,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { IdDeModeDeCiblage } from '../data/schemas/defs/actions';
 import type { Get, Set } from './flowTypes';
 import type { ActionDeClasse } from './classesDesActions';
-import type { Combatant, ModLine } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type Combatant, type ModLine } from '../engine/types';
 import { memeSource } from '../engine/suspension';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import type { DifficultyShown } from '../engine/combat';
@@ -46,7 +46,7 @@ import { distanceDeCombat, distanceDeContact } from './monde/footprint';
 import { targetArc } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
 import { bearingPostes } from './monde/shipBattery';
-import { serveTargetPoste, isPosteManned } from './monde/shipPostes';
+import { serveTargetPoste, isPosteManned, traitsEnJeu } from './monde/shipPostes';
 import { executerPoussee } from './pousseeDeCombat';
 import { spellOps, spellOpsVisees, walkFlow } from '../engine/flowCore';
 import { opIsBeneficial, opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
@@ -108,7 +108,6 @@ import {
   freeAttackTargetOk,
   auContactEligible,
   refusDEmpoignade,
-  maneuverAttackerDifficulty,
   refusDeCibleDeManoeuvre,
   type AttackOption,
 } from './combatManeuvers';
@@ -360,13 +359,13 @@ export function gesteAuTestDArme(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, a
 /**
  * L'aperçu d'attaque DU GESTE — SOURCE UNIQUE des deux choses qu'un geste combiné change par rapport
  * à une frappe sur place : l'attaquant est à sa case d'ARRIVÉE (`dest`), et l'arme est celle que
- * l'option ARMÉE épingle (`option.weaponUid`), ou l'arme synthétisée de sa gratuite (`option.freeKind`,
+ * l'option ARMÉE épingle (`option.weaponUid`), ou l'arme synthétisée de sa gratuite (`option.freeManeuverId`,
  * même règle que `attackWeaponOf`), et l'Avantage qui lui RESTE une fois le coût du geste débité
  * (`avantageApresDepense`, le solde que `campSpend` pose au commit). Le réticule au survol et l'aperçu d'attaque de la projection
  * passent tous deux par ici — sinon ils annoncent deux armes, donc deux Difficultés, pour un seul clic.
  */
 export function apercuDuGeste(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, active: Combatant, target: Combatant, option: AttackOption, dest?: Pt): AttackPreview {
-  const weapon = (option.freeKind ? armeDeLaGratuite(active, option.freeKind, option.weaponUid, catalogueDu(get())) : null) ?? undefined;
+  const weapon = (option.freeManeuverId ? armeDeLaGratuite(get().battle!.combatants, active, option.freeManeuverId, option.weaponUid, catalogueDu(get())) : null) ?? undefined;
   const attaquant = { ...active, ...(dest ? { pos: dest } : {}) };
   poserLElan(attaquant, avantageApresDepense(get, active, option.cost.advantage ?? 0));
   return previewAttack(get, attaquant, target, undefined, { weaponUid: option.weaponUid, weapon });
@@ -407,6 +406,7 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   const s = get();
   const battle = s.battle!;
   const cat = catalogueDu(s);
+  if (option.refus) return { reason: 'hors-d-etat', raison: option.refus };
   if (plan && frappePiloteeEnAttente(battle, active.id)) {
     return { reason: 'frappe-en-attente', raison: { motif: 'frappeEnAttente' } };
   }
@@ -416,7 +416,7 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   if (horsDAgir) return { reason: 'hors-d-etat', raison: horsDAgir };
   const ft = isFrenzied(active) ? frenzyTarget(get, active) : null;
   if (ft && ft.id !== target.id) return { reason: 'frenesie-cible', raison: { motif: 'frenzyMustAttack', qui: nomDe(active), cible: nomDe(ft) } };
-  if (option.freeKind && !freeAttackTargetOk(s.scene, battle, active, option.freeKind, target, cat)) {
+  if (option.freeManeuverId && !freeAttackTargetOk(s.scene, battle, active, option.freeManeuverId, target, cat)) {
     return { reason: 'cible-gratuite', raison: { motif: 'cibleGratuiteInterdite', qui: nomDe(target), attaque: dataLabel(option.label) } };
   }
   const horsDAtteinte = option.def && refusDeCibleDeManoeuvre(s.scene, battle, active, option.def, target, cat);
@@ -434,11 +434,11 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
     const p = previewAttack(get, active, target, undefined, { weaponUid: option.weaponUid });
     return { reason: p.blocked === 'temps' ? 'tirEmpecheParLeTemps' : p.blocked ? 'los' : p.kind === 'melee' && isEngaged(active, battle.combatants, cat) ? 'engaged' : 'range', raison: plan.reason };
   }
-  if (plan.kind === 'attaque' && !option.freeKind && !ft && !isInanimate(target) && !cibleDeMeleeOuverte(active, target, battle.combatants, cat)
+  if (plan.kind === 'attaque' && !option.freeManeuverId && !ft && !isInanimate(target) && !cibleDeMeleeOuverte(active, target, battle.combatants, cat)
     && previewAttack(get, active, target, undefined, { weaponUid: option.weaponUid }).kind === 'melee') {
     return { reason: 'engaged', raison: { motif: 'engageAilleurs', qui: nomDe(active), cible: nomDe(target) } };
   }
-  if (plan.kind === 'attaque' && !option.freeKind) {
+  if (plan.kind === 'attaque' && !option.freeManeuverId) {
     const block = firedAttackBlock(get, active, target, option.weaponUid);
     if (block) return { reason: block.motif, raison: block };
   }
@@ -507,7 +507,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   return {
     kind: 'ok',
     // Gratuite (Morsure/Caudale/Tentacule) = toujours mêlée (trait solide) ; Arme = tir pointillé si à distance.
-    line: option.freeKind ? 'solid' : p.kind === 'distance' ? 'dashed' : 'solid',
+    line: option.freeManeuverId ? 'solid' : p.kind === 'distance' ? 'dashed' : 'solid',
     title: p.weapon.label,
     skill: attackTestLabel(active, p.weapon, p.kind, cat),
     base: p.base,
@@ -606,12 +606,12 @@ function dualAffordance(get: Get, _active: Combatant, target: Combatant): HoverT
  *  `cible`, `avantage` dépensé. LDB 85 l.290, l.318, l.445 */
 function etapeDeManoeuvre(get: Get, attacker: Combatant, option: AttackOption, cible: Combatant, avantage: number): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  const a = garanti(attaqueDeCle(attacker.traits ?? [], option.id, cat), attacker.id, 'manœuvre armée');
+  const a = garanti(attaqueDeCle(traitsEnJeu(get().battle!.combatants, attacker, cat), option.id, cat), attacker.id, 'manœuvre armée');
   const kind = (a.stat ?? 'capacite-de-tir') === 'capacite-de-combat' ? 'melee' : 'distance';
   const source = { kind: 'manoeuvre', id: a.def.id } as const;
   return monoStep({
     id: idDansLaSequence(get, 'manoeuvre'), kind: 'manoeuvre', label: dataLabel(a.def.label), actor: attacker,
-    ligne: { combat: { kind } }, teste: attackTestOf(attacker, undefined, kind, { cat }), difficulty: maneuverAttackerDifficulty(a.kind),
+    ligne: { combat: { kind } }, teste: attackTestOf(attacker, undefined, kind, { cat }), difficulty: a.def.difficulty ?? DIFFICULTE_PAR_DEFAUT,
     stake: derivedStake(source, cat),
     meta: { source, attaque: option.id, cible: cible.id, avantage },
     annulable: {},
@@ -728,7 +728,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     const elanAvantCharge = spendableAdvantage(get().battle, active);
     const repondu = declarerLaCharge(get, set, active, target, plan.adv); // LDB 10 l.500
     const advGained = spendableAdvantage(get().battle, active) - elanAvantCharge;
-    pa = { attackerId: active.id, targetId: target.id, location: null, result: null, fromCharge: true, ...(repondu ? {} : { chargeUndo: { ...chargeUndo, advGained } }), ...(option.freeKind ? { freeKind: option.freeKind } : {}), ...(option.weaponUid ? { weaponUid: option.weaponUid } : {}) };
+    pa = { attackerId: active.id, targetId: target.id, location: null, result: null, fromCharge: true, ...(repondu ? {} : { chargeUndo: { ...chargeUndo, advGained } }), ...(option.freeManeuverId ? { freeManeuverId: option.freeManeuverId } : {}), ...(option.weaponUid ? { weaponUid: option.weaponUid } : {}) };
   } else {
     if (plan.kind === 'deplacementEtAttaque') {
       // Rejoindre la cible dans la Marche restante (pas une Charge → pas de bonus), puis attaquer.
@@ -748,10 +748,10 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       set({ battle: { ...b, moveSnapshot: snapshot, movementUsed: (b.movementUsed ?? 0) + plan.cost, movedPreAction: b.movedPreAction || !b.acted, action: null, reachable: new Map(), preview: null } });
       bus.emit(EVT.SCENE_DIRTY);
     }
-    if (option.freeKind) {
+    if (option.freeManeuverId) {
       // Frappe GRATUITE (Morsure/Caudale/Tentacule) — déjà à portée (Allonge 1) : résolveur = arme
-      // naturelle synthétique (freeAttackWeapon, via `pa.freeKind`) ; pas de gate Allonge/munitions.
-      pa = { attackerId: active.id, targetId: target.id, location: null, result: null, freeKind: option.freeKind, ...(option.weaponUid ? { weaponUid: option.weaponUid } : {}) };
+      // naturelle synthétique (freeAttackWeapon, via `pa.freeManeuverId`) ; pas de gate Allonge/munitions.
+      pa = { attackerId: active.id, targetId: target.id, location: null, result: null, freeManeuverId: option.freeManeuverId, ...(option.weaponUid ? { weaponUid: option.weaponUid } : {}) };
     } else {
       // Arme effectivement employée : choix EXPLICITE (poste servi → `option.weaponUid` épingle le canon)
       // sinon auto — chaque candidate de mêlée évaluée avec SA PROPRE géométrie (`pickAttackWeapon`,

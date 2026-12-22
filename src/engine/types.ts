@@ -1,7 +1,6 @@
 /** Types partagés du moteur de règles WFRP v4. */
 import type { IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { AttackKind } from './creatureAttacks';
 import type { HitLocation } from './localisations';
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
@@ -1652,9 +1651,9 @@ export interface Combatant {
    *  présence. Jamais inféré d'un rôle ni d'une Compétence ; le joueur l'épingle (`affecterALaStation`).
    *  Jumeau de `shipRole`, orthogonal à lui. */
   shipStation?: string;
-  /** File transitoire d'attaques gratuites de créature restant à résoudre ce tour (kinds :
-   *  morsure/caudale/pietinement) — pilotée par aiCreatureFreeAttacks à travers la modale de défense. */
-  pendingFreeAttacks?: AttackKind[];
+  /** File transitoire d'attaques gratuites de créature restant à résoudre ce tour (ids de
+   *  manœuvre) — pilotée par aiCreatureFreeAttacks à travers la modale de défense. */
+  pendingFreeAttacks?: string[];
   /** A Chargé ce tour (LDB 15 l.35). */
   chargedThisTurn?: boolean;
   /** Sa Charge de ce tour lui a rapporté l'Avantage (LDB 15 l.37) — Attaque gratuite de Cornes, LDB 85 l.83. */
@@ -1667,7 +1666,7 @@ export interface Combatant {
    *  Test de Résistance → échec = Exténué. Inerte tant que la règle `combat-se-fatiguer` est inactive. */
   effortRounds?: number;
   /** Ce que le porteur a déjà joué ce TOUR, remis à zéro à la fin de son tour : ses attaques gratuites, comptées par
-   *  type ; son attaque achetée (`ATTAQUE_ACHETEE`) ; ses prises d'Empoignade résolues, par `cleDeLaPriseResolue`.
+   *  manœuvre ; son attaque achetée (`ATTAQUE_ACHETEE`) ; ses prises d'Empoignade résolues, par `cleDeLaPriseResolue`.
    *  LDB 85 l.237, l.405 ; LDB 14 l.161 ; CRB 037 l.21 */
   freeAttacksThisTurn?: Partial<Record<string, number>>;
   /** Attaques gratuites accordées (op `grantFreeAttack`) prises ce ROUND, comptées par clé de source (`fa.key`) et

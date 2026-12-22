@@ -117,7 +117,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     enemy.traits = [{ id: 'morsure', value: 14 }]; poserLElan(enemy, 1);
     aiCreatureFreeAttacks(banc.getState, enemy);
     const suite = suiteDeLaFenetre();
-    expect(suite.mode === 'pilotee' && suite.pa.freeKind).toBe('morsure');
+    expect(suite.mode === 'pilotee' && suite.pa.freeManeuverId).toBe('morsure');
   });
 
   it('K1 gratuite d’Arme (Frénésie LDB 21 l.33) : le geste du joueur, comptée à la clé `arme`', () => {
@@ -125,7 +125,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     (enemy.psychState ??= []).push({ type: 'frenesie' });
     aiAvailableFreeAttack(banc.getState, enemy);
     const suite = suiteDeLaFenetre();
-    expect(suite.mode === 'pilotee' && !suite.pa.freeKind).toBe(true);
+    expect(suite.mode === 'pilotee' && !suite.pa.freeManeuverId).toBe(true);
     banc.getState().jetLancer('defense');
     banc.getState().jetValider('defense');
     expect(banc.getState().battle!.combatants.find((c) => c.id === enemy.id)!.freeAttacksThisTurn?.arme).toBe(1);
@@ -149,7 +149,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     enemy.traits = [{ id: 'morsure', value: 14 }]; poserLElan(enemy, 1);
     aiCreatureFreeAttacks(banc.getState, enemy);
     const gratuite = suiteDeLaFenetre();
-    expect(gratuite.mode === 'pilotee' && gratuite.pa.freeKind).toBe('morsure');
+    expect(gratuite.mode === 'pilotee' && gratuite.pa.freeManeuverId).toBe('morsure');
     const { enemy: e2, heros } = setup(false, 2);
     autoCleave(banc.getState, banc.setState, e2, heros[0], toucheQuiBalaie());
     const maillon = suiteDeLaFenetre();

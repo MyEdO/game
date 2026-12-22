@@ -31,8 +31,8 @@ const REGARD: Manoeuvre = {
   id: 'regard-de-test', type: 'maneuvers', label: 'Regard de test', kind: 'regard', activation: 'action', coutEnAvantage: 1, modeDAvantage: 'variable',
   stat: 'capacite-de-tir', defense: 'init', ciblage: 'distance', rendu: null, source: SOURCE, stake: 'Enjeu du regard.', stakeForm: 'descripteur', effects: BLESSE,
 };
-/** Un vomi de test : le Souffle de fixture sous le `kind` du Vomi. */
-const VOMI: Manoeuvre = { ...SOUFFLE, id: 'vomi-de-test', label: 'Vomi de test', kind: 'vomi', stake: 'Enjeu du vomi.' };
+/** Un vomi de test : le Souffle de fixture sous le `kind` et la Difficulté du Vomi. */
+const VOMI: Manoeuvre = { ...SOUFFLE, id: 'vomi-de-test', label: 'Vomi de test', kind: 'vomi', difficulty: 'facile', stake: 'Enjeu du vomi.' };
 /** Une étreinte de test : Action au Corps à corps, mêlée. */
 const ETREINTE: Manoeuvre = {
   id: 'etreinte-de-test', type: 'maneuvers', label: 'Étreinte de test', kind: 'etreinte', activation: 'action', coutEnAvantage: 2,
@@ -121,7 +121,7 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     deDeCombat(95);
     jeter(5);
     expect([vif('e').wounds.current, elanDe(vif('h')), banc.getState().battle!.acted, banc.getState().pendingCascade]).toEqual([9, 1, false, null]);
-    expect(vif('h').freeAttacksThisTurn?.souffle).toBe(1);
+    expect(vif('h').freeAttacksThisTurn?.[SOUFFLE.id]).toBe(1);
   });
 
   it('défenseur tenu par un humain : sa défense s’ouvre après le Test, perdue, les Dégâts sont posés et le tour reste', () => {

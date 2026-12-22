@@ -118,7 +118,7 @@ function tirRateSur(jet: number, arme: Weapon): Combatant {
     critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST,
     attackerDetail: { roll: jet, success: false, sl: -3 },
   } as unknown as AttackResult;
-  applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
+  applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
   return hero;
 }
 const etapesDeMaladresse = (): CascadeStep[] => (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'jetDeMaladresse');
@@ -474,7 +474,7 @@ describe('Maladresse ignorée pendant la prochaine aventure (CRB 047 l.21)', () 
         critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST,
         attackerDetail: { roll: 33, success: false, sl: -3 },
       } as unknown as AttackResult;
-      applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
+      applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
     };
     rate();
     expect(etapesDeMaladresse(), 'la Maladresse ignorée n’ouvre aucune étape').toEqual([]);
@@ -641,7 +641,7 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
   });
 
   it('la SUITE portée par la fenêtre (Action gratuite) est rendue par la reprise, une seule fois', () => {
-    monteDefense(bacle(true), { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } });
+    monteDefense(bacle(true), { restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } });
     banc.getState().jetValider('defense');
     maladresseDeLaBrute();
     expect(banc.getState().battle!.acted, 'l’Action du coup est consommée ; la suite n’a PAS joué').toBe(true);
@@ -659,7 +659,7 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
   it('SANS siège MJ (partie solo) : la Maladresse et le dé de casse de la brute partent d’office, puis la Maladresse du héros, puis la suite, une fois', () => {
     banc.setState({ net });
     expect(banc.getState().net.gmSeat, 'aucun siège MJ ne tient la brute').toBeUndefined();
-    monteDefense(bacle(true), { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } });
+    monteDefense(bacle(true), { restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } });
     banc.getState().jetValider('defense');
     expect(etapeCourante(), 'les dés de la brute sont tirés d’office : le curseur est au héros').toMatchObject({ kind: 'jetDeMaladresse', actorId: 'heros' });
     expect(etapes().filter((s) => s.startsWith('casseDArme:')), 'le dé de casse est né à la porte, une fois').toHaveLength(1);
@@ -694,7 +694,7 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
       critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
       defenderDetail: { roll: 33, success: false, sl: -3 },
     } as unknown as AttackResult;
-    const suspendu = applyAttackResult(banc.getState, banc.setState, hero, brute, hero.weapons[0], res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' } } });
+    const suspendu = applyAttackResult(banc.getState, banc.setState, hero, brute, hero.weapons[0], res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' } } });
     expect(suspendu, 'le site rend « suspendu » parce que la casse est partie à la porte').toBe(MAIN_RENDUE);
     expect(etapeCourante()!.kind).toBe('casseDArme');
     expect(brisee(arme), 'l’arme du défenseur n’a pas encore cassé').toBeFalsy();
@@ -726,7 +726,7 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
     // Le frappeur piloté par l'IA ne voit pas : aucune case n'est vue du groupe, les lignes du rival le nomment du nom neutre (#4017).
     const nomDuRival = t('vision.horsDeVue');
 
-    const suspendu = applyAttackResult(banc.getState, banc.setState, frappeur, rival, armeAttaquant, res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
+    const suspendu = applyAttackResult(banc.getState, banc.setState, frappeur, rival, armeAttaquant, res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
     expect(suspendu, 'la casse de l’attaquant est partie à la porte : le coup est suspendu').toBe(MAIN_RENDUE);
     // Ce que la suspension a figé : rien de la queue n'a joué devant le dé.
     expect(etapeCourante()!.kind).toBe('casseDArme');

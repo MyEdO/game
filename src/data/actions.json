@@ -669,7 +669,10 @@
     "label": "Manœuvre sur soi",
     "icon": "drapeau/frenesie",
     "surface": "gestes",
-    "gate": "action-libre-hors-frenesie",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "manoeuvre-ouverte"
+    ],
     "run": "manoeuvrerSurSoi",
     "candidates": "manoeuvres-sur-soi",
     "coutAction": "action",
@@ -684,7 +687,8 @@
     "surface": "gestes",
     "gate": [
       "hors-verrou-d-etat",
-      "peut-agir"
+      "peut-agir",
+      "manoeuvre-ouverte"
     ],
     "run": "manoeuvrerSurSoi",
     "candidates": "manoeuvres-sur-soi-gratuites",
@@ -699,7 +703,8 @@
     "surface": "action",
     "gate": [
       "hors-verrou-d-etat",
-      "peut-agir-hors-empoignade"
+      "peut-agir-hors-empoignade",
+      "manoeuvre-ouverte"
     ],
     "run": "armerLAttaque",
     "candidates": "attaques-de-trait",
@@ -715,7 +720,8 @@
     "surface": "action",
     "gate": [
       "hors-verrou-d-etat",
-      "peut-agir"
+      "peut-agir",
+      "manoeuvre-ouverte"
     ],
     "run": "lancerLAttaqueDeZone",
     "candidates": "attaques-de-zone",

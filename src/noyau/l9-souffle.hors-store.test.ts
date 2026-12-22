@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyCast, castOvercastAxes, castSpell } from './combatFlow';
-import { resolveManeuver, maneuverAttackerDifficulty } from './combatManeuvers';
+import { resolveManeuver } from './combatManeuvers';
 import { draineCascade } from './cascade.testkit';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -197,7 +197,7 @@ describe('Vomi bileux du Troll de bile (TT 10 l.169 ; LDB 85 l.445 ; LDB 51 l.17
     const troll = combat('ennemi', [victime('h', 'heros', 5)], { traits: [{ id: 'vomi-de-test', arg: 'flot-de-test' }] });
     const a = attaqueDeCle(troll.traits!, 'vomi-de-test', CAT)!;
     expect(a.avantage).toBe(3);
-    expect(maneuverAttackerDifficulty(a.kind)).toBe('intermediaire');
+    expect(a.def.difficulty, 'à défaut, Intermédiaire').toBeUndefined();
     resolveManeuver(get, banc.setState, troll, a.def, a.indice, jet, 0, relu('h'));
     expect(draineCascade(get)).toEqual(['defenseDeManoeuvre']);
     expect(perdues('h')).toBe(6 + 4 - 3);

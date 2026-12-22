@@ -277,6 +277,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   rencontreInconnue: [{ id: 'absent' }],
   adversaireAttendu: [{ id: 'absent' }],
   adversaireSansEmplacement: [{ id: 'absent' }],
+  manoeuvreFermee: [{ manoeuvre: DAGUE, condition: { kind: 'has', who: 'caster', what: 'arme', ref: { id: 'dague' } } }],
   regleOptionnelleInconnue: [{ id: 'absent' }],
   ficheInconnue: [{ id: 'absent' }],
   pretireInconnu: [{ id: 'absent' }],

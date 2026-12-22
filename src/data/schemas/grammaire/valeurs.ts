@@ -284,7 +284,7 @@ export type GatingDeStatut = z.output<typeof gatingDeStatutSchema>;
 /**
  * FAMILLE d'attaque d'une manœuvre et d'une arme naturelle (`AttackKind`, `src/engine/creatureAttacks.ts`) — le libellé est
  * celui de la FAMILLE, jamais l'affichage d'une manœuvre PRÉCISE (`ManeuverDef.label`, ex. « Souffle
- * (Feu) ») : plusieurs `ManeuverDef` partagent un `kind` (6 souffles, 2 étreintes, 4 hurlements).
+ * (Feu) ») : plusieurs `ManeuverDef` partagent un `kind` (les souffles, les étreintes, les techniques).
  */
 export const attackKindSchema = enumNomme({
   arme: 'Arme / griffes',
@@ -299,6 +299,7 @@ export const attackKindSchema = enumNomme({
   langue: 'Langue préhensile',
   hurlement: 'Hurlement',
   pietinement: 'Piétinement',
+  technique: 'Technique',
 });
 
 /**

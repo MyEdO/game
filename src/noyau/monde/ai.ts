@@ -55,6 +55,7 @@ import {
 } from './aiSpellValue';
 import { opIsDamage, opIsHostileControl, spellIsOffensive } from '../../engine/polariteDesOps';
 import { selfManeuversOf } from '../../engine/creatureAttacks';
+import { traitsEnJeu } from './shipPostes';
 import { spellEffectOps } from '../../engine/flowCore';
 
 /** Aversion au TIR AMI d'une ZdE : blesser/incapaciter un allié pèse FOIS-CECI un gain ennemi équivalent
@@ -1087,7 +1088,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // `transform` mesure le gain de combat réel du clone transformé). Seules les manœuvres que la barre du joueur
   // offre ouvertes et qui prennent l'Action concourent (`manoeuvresSurSoiOffertes`) ; l'argmax décide vs frapper. Une
   // gratuite ne remplace aucune Action : la boucle de dépense de `deciderLeTour` la joue.
-  for (const def of selfManeuversOf(enemy, input.catalogue)) {
+  for (const def of selfManeuversOf(traitsEnJeu(combattants, enemy, input.catalogue), input.catalogue)) {
     if (def.activation !== 'action' || !input.manoeuvresSurSoiOffertes.includes(def.id)) continue;
     let v = 0;
     for (const e of def.effects ?? []) for (const o of spellEffectOps(e.flow)) {

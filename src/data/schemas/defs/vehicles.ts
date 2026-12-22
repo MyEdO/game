@@ -7,6 +7,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema, profilDePropulsionSchema, profilDeVoileSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
+import { ref } from '../grammaire/ref';
 import { navalTraitRefSchema } from '../grammaire/reference';
 import { coqueDesPonts, defautsDesPonts, grilleDesPonts } from '../grammaire/carte-ascii';
 import { cadreDeLaCoque, refusDeSvg } from '../grammaire/svg';
@@ -96,6 +97,7 @@ const doc = document(
       draft: nommerChamps(z.strictObject({ montureId: z.string(), count: z.number() }), { montureId: { label: "monture" }, count: { label: "nombre" } }).optional(),
       classes: z.array(vehicleTravelClassSchema),
     }), { movement: { label: "Mouvement" }, medium: { label: "milieu" }, draft: { label: "attelage" }, classes: { label: "classes" } }).optional(),
+    confereTrait: ref('trait').optional(),
     /** Facette COQUE (entité à PV, `bodyShape` toujours `'vehicule'` dans les 22 entrées observées). */
     hull: nommerChamps(z.strictObject({
       char: nommerChamps(z.strictObject({ endurance: z.number(), B: z.number() }), { endurance: { label: "Endurance" }, B: { label: "Blessures" } }),
@@ -158,6 +160,7 @@ const doc = document(
       label: 'Chargement',
       hint: 'Points d’Encombrement que la section bagages contient (véhicules terrestres)',
     },
+    confereTrait: { label: 'Trait conféré', hint: 'Trait de créature que le véhicule confère à qui est à son bord' },
     purchase: { label: 'Facette Achat', hint: 'Prix, et Disponibilité quand le livre en imprime une' },
     travel: { label: 'Facette Voyage', hint: 'Passage payant : vitesse et milieu du trajet, classes de passage' },
     hull: {

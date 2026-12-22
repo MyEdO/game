@@ -1,6 +1,6 @@
 /**
  * Effets onHit AUTHORÉS des MANŒUVRES (`src/data/maneuvers.json` `effects`, donnée éditable), appliqués
- * SCOPED à la manœuvre (via `maneuverEffectsOf` + `applyTriggeredEffects`), chacun sous sa propre
+ * SCOPED à la manœuvre (via `maneuverEffects` + `applyTriggeredEffects`), chacun sous sa propre
  * Condition. LDB 85 l.47 ; LDB 85 l.405 ; LDB 85 l.213
  */
 import { elanFixe } from '../engine/elan.testkit';
@@ -8,7 +8,8 @@ import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { applyFreeAttackEffects, applyWail } from './combatFlow';
-import { applyTriggeredEffects, maneuverEffectsOf } from './triggeredEffects';
+import { applyTriggeredEffects, maneuverEffects } from './triggeredEffects';
+import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 
@@ -77,19 +78,19 @@ describe('effets onHit de manœuvre (data) appliqués par applyFreeAttackEffects
 
 describe('effets onHit des manœuvres de zone/action (data) — appliqués par leur résolution moteur', () => {
   // Manœuvres SANS nœud `test` dans leur Flow → résolues inline par `applyTriggeredEffects` (string[]).
-  const fire = (kind: string, attacker: Combatant, victim: Combatant, margin?: number) =>
-    applyTriggeredEffects((() => ({ battle: undefined })) as never, attacker, maneuverEffectsOf(attacker, kind), 'onHit', { victim, margin, rng: makeRNG(2) });
+  const fire = (maneuverId: string, attacker: Combatant, victim: Combatant, margin?: number) =>
+    applyTriggeredEffects((() => ({ battle: undefined })) as never, attacker, maneuverEffects(attaqueNaturelle(attacker.traits!, maneuverId)!.def), 'onHit', { victim, margin, rng: makeRNG(2) });
 
   it('Langue préhensile → Empêtré (Force d’évasion = Force de l’attaquant)', () => {
     const jab = mk({ traits: [{ id: 'langue-prehensile', value: 6 }] }); const foe = mk({ id: 'f' });
-    fire('langue', jab, foe);
+    fire('langue-prehensile', jab, foe);
     expect(empetre(foe)?.value).toBe(1);
     expect(empetre(foe)?.escapeStrength).toBe(jab.characteristics.force);
   });
 
   it('Regard pétrifiant → Sonné échelonné sur la marge (1 par 2 DR, via valuePerSL ← ctx.sl)', () => {
     const basilic = mk({ traits: [{ id: 'regard-petrifiant', value: 0 }] }); const foe = mk({ id: 'f' });
-    fire('regard', basilic, foe, 4); // marge 4 → floor(4/2) = 2 Sonné
+    fire('regard-petrifiant', basilic, foe, 4); // marge 4 → floor(4/2) = 2 Sonné
     expect(foe.conditions.find((c) => c.id === 'sonne')?.value).toBe(2);
   });
 });
@@ -123,7 +124,7 @@ describe('Hurlement fantomatique — Test de trigger enfoui routé (cadence-awar
     poserLElan(banshee, 3);
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
 
-    applyWail(banc.getState, banc.setState, banshee);
+    applyWail(banc.getState, banc.setState, banshee, 'hurlement-fantomatique');
 
     // Le `do(1d10)` AVANT le test s'est appliqué tout de suite ; le test a suspendu en étape de cascade.
     const step = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeclenche')!;
@@ -175,7 +176,7 @@ describe('Hurlement fantomatique — Test de trigger enfoui routé (cadence-awar
     trueUndead.wounds = blessuresDeBase(15);
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
 
-    applyWail(banc.getState, banc.setState, banshee);
+    applyWail(banc.getState, banc.setState, banshee, 'hurlement-fantomatique');
 
     const live = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
     expect(live(goule.id).wounds.current).toBeLessThan(15); // folder-only → CIBLÉE (RAW : « ne possédant pas le trait »)
@@ -213,7 +214,7 @@ describe('Hurlement fantomatique — Test de trigger enfoui routé (cadence-awar
     chariot.dead = false; chariot.bodyShape = 'vehicule'; chariot.wounds = blessuresDeBase(15);
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
 
-    applyWail(banc.getState, banc.setState, banshee);
+    applyWail(banc.getState, banc.setState, banshee, 'hurlement-fantomatique');
 
     const live = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
     expect(live(allie.id).wounds.current).toBeLessThan(15);

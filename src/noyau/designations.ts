@@ -332,9 +332,9 @@ const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectio
 const lesSources = (s: JeuDesDesignations) => sourcesDuCatalogue(catalogueDu(s));
 const nomDePossession = (s: Jeu): Nommer => indexe(s.possessions, (p) => p.uid, (p) => p.label ?? null);
 const lignesDuButin = (s: Jeu) => [...(s.pendingLoot?.gear ?? []), ...(s.pendingVictory?.gear ?? [])];
-const lesAttaques = (s: Jeu) => {
+const lesAttaques = (s: JeuDesDesignations) => {
   const actif = s.battle ? activeCombatant(s.battle) : undefined;
-  return actif && s.battle ? availableAttacks(s.scene, actif, s.battle) : [];
+  return actif && s.battle ? availableAttacks(s.scene, actif, s.battle, catalogueDu(s)) : [];
 };
 const lesRamassables = (s: JeuDesDesignations) => {
   const cat = catalogueDu(s);

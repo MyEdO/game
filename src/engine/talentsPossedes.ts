@@ -4,9 +4,12 @@ import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/
 import type { Disease } from './disease';
 import type { PassiveMod } from './ops';
 import type { TraitInstance } from './statEntry';
+import { indiceSurLeProfil } from './formule';
 import { diseasePassiveOps } from './passifsDeMaladie';
+import { traitsDuPorteur } from './statEntry';
 import { sourceSuspended } from './suspension';
 import type { ActiveEffect, CharKey, Combatant, TalentInstance } from './types';
+import { isHeld } from './weaponLoad';
 
 /**
  * Valeur « base + bonus permanents de talents » pour une CharKey, SANS les modificateurs
@@ -107,12 +110,23 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
 
 /** Traits de créature que confèrent les Talents possédés de `c` (`TalentData.confereTrait`), la
  *  spécialisation de l'instance en argument : dérivés à la lecture, jamais posés. LDB 10 l.506, l.548 */
-export function traitsConferes(c: Combatant, cat: Catalogue = catalogueDuProcessus()): TraitInstance[] {
+function traitsConferes(c: Combatant, cat: Catalogue = catalogueDuProcessus()): TraitInstance[] {
   return effectiveTalents(c, cat).flatMap((t) => {
     const id = entreeDe('talents', t.talentId, cat)?.confereTrait?.id;
     if (!id) return [];
     return [t.spec ? { id, arg: t.spec } : { id }];
   });
+}
+
+/** Traits de créature que `c` porte : les siens, puis ceux que confèrent ses Talents (`traitsConferes`) et le `passive`
+ *  de ses objets tenus (`isHeld`), dérivés à la lecture ; un Trait dérivé que `c` porte déjà n'est pas répété. L'Indice
+ *  formulé d'un objet se lit sur le profil nu (`baseWithTalents`). LDB 10 l.506, l.548 ; #7491 */
+export function traitsPortes(c: Combatant, cat: Catalogue = catalogueDuProcessus()): TraitInstance[] {
+  const indice = indiceSurLeProfil((k) => baseWithTalents(c, k, cat), cat);
+  const desObjets = (c.items ?? []).filter((it) => isHeld(c, it)).flatMap((it) =>
+    (it.passive ?? []).flatMap((op) => (op.op === 'grantTrait' ? traitsDuPorteur([op.trait], { id: c.id, indice }) : [])));
+  return [...traitsConferes(c, cat), ...desObjets].reduce<TraitInstance[]>((portes, t) => (
+    portes.some((p) => p.id === t.id && memeSpecialisation(p.arg, t.arg) && p.value === t.value) ? portes : [...portes, t]), [...(c.traits ?? [])]);
 }
 
 /** Modificateurs PASSIFS continus des talents POSSÉDÉS (`TalentData.passive` : Coup puissant, Dur à cuire…)
