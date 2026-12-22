@@ -260,7 +260,7 @@ export function monterLInterieur(options: OptionsDInterieur) {
     return formes;
   }
 
-  const branchesDe = (b: Batiment) => ['valeur/caveM', 'valeur/cloison', 'valeur/locaux', 'valeur/limites', ...(b.emprises.length > 1 ? ['valeur/label'] : [])];
+  const branchesDe = (b: Batiment) => ['valeur/chantier', 'valeur/caveM', 'valeur/cloison', 'valeur/locaux', 'valeur/limites', ...(b.emprises.length > 1 ? ['valeur/label'] : [])];
   const TRACE = /^valeur\/(pieces|passages)\/\d+\/(contour|trajet|vides\/\d+\/|x$|z$|id$|type$)/;
   function montrerLesFormulaires(b: Batiment) {
     const f = options.formulaire.formulaireDeBatiment(b, catalogue);

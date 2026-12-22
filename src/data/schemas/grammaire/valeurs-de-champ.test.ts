@@ -476,10 +476,9 @@ const NOMMES = [
   'planchesARecouvrement|tuiles',
   'cometeDoree|cometeBrunie',
   'fieldstone|clay|worn',
-  // `batimentSchema` (#7260) : la matière d'une cloison, le battant d'une porte au départ, l'état du bâtiment.
+  // `batimentSchema` (#7260) : la matière d'une cloison, et le battant d'une porte au départ.
   'mortar|worn|stone',
   'ferme|ouvert',
-  'chantier',
   // `tourelleDeToitSchema.coiffe` : la forme de la coiffe d'une tourelle de toit.
   'poivriere|coupole',
   // `batisseurSchema` : la nature d'une clôture.

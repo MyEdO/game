@@ -156,7 +156,7 @@ describe('signalementsDuBatiment', () => {
     const corps = (comble: boolean) => [niveau(0), { ...niveau(1), ...(comble && { comble: true as const }) }];
     expect(signalementsDuBatiment(b, batir(b, corps(false)))).toEqual(['Le niveau 1 de l’emprise « maison » n’a aucune pièce.']);
     expect(signalementsDuBatiment(b, batir(b, corps(true)))).toEqual([]);
-    expect(signalementsDuBatiment({ ...b, etat: 'chantier' }, batir(b, corps(false)))).toEqual([]);
+    expect(signalementsDuBatiment({ ...b, chantier: true }, batir(b, corps(false)))).toEqual([]);
   });
 
   it('dit les pièces sans accès, le local vide et le sol sans pièce', () => {

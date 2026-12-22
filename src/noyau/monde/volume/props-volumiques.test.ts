@@ -239,9 +239,8 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte'], () => ({ ns: [2, 1], eo: [1, 2] })),
     ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'saule', 'table-ronde-2-bancs', 'statue-de-chien'], () => ({ ns: [2, 2], eo: [2, 2] })),
     ...tableTotale(['tribune', 'balustrade-bois'], () => ({ ns: [3, 1], eo: [1, 3] })),
-    // #7142 — les monuments d'Ubersreik : le socle de la statue d'Ulric, puis la halle de la Bourse aux grains (16,76 × 15,80 m).
+    // #7142 — le socle de la statue d'Ulric, à Ubersreik.
     'statue-d-ulric': { ns: [3, 3], eo: [3, 3] },
-    'bourse-aux-grains': { ns: [9, 8], eo: [8, 9] },
   };
 
   it('la liste des empreintes attendues couvre EXACTEMENT le catalogue des recettes', () => {

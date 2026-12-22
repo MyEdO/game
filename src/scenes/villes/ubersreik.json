@@ -1611,7 +1611,7 @@
      "emprises": [
       "lieu-48"
      ],
-     "etat": "chantier",
+     "chantier": true,
      "pieces": [
       {
        "id": "parloir-de-l-ouest",

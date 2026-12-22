@@ -92,7 +92,7 @@ export function signalementsDuBatiment(b: Batiment, plan: PlanDuBatiment, pleins
   for (const c of plan.planchers) {
     if (!c.emprise) continue;
     if (!c.pieces.length) {
-      if (!c.comble && b.etat !== 'chantier') dits.push(t('bati.signalement.niveau-sans-piece', { niveau: c.niveau, emprise: c.emprise }));
+      if (!c.comble && !b.chantier) dits.push(t('bati.signalement.niveau-sans-piece', { niveau: c.niveau, emprise: c.emprise }));
       continue;
     }
     const couvert = c.pieces.flatMap((p) => convexesDe(p.contour));

@@ -1139,6 +1139,42 @@
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
     "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
   },
+  "prop--brique.jpg": {
+    "sha256": "8450ece5487a06cd1172079e1446db344bd6a7a66e49a5ad185704eaae9ae01c",
+    "source": "https://ambientcg.com/view?id=Clay001 (Clay001_1K-JPG.zip : Clay001_1K-JPG_Color.jpg) ; dérivée de prop--brique.neutre.jpg",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#5a3a2c ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--brique.neutre.jpg": {
+    "sha256": "0da1327ae156ee52f1f2c8e95763525775d7edd802ca9607be2d35c83e78bfe2",
+    "source": "https://ambientcg.com/view?id=Clay001 (Clay001_1K-JPG.zip : Clay001_1K-JPG_Color.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 1024x1024! -colorspace Gray -auto-level +level 50%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--brique.normale.jpg": {
+    "sha256": "e374ed5bca7d465080844491f17e3a4f9dfe55eb181152d9787efac7fa82c6b2",
+    "source": "https://ambientcg.com/view?id=Clay001 (Clay001_1K-JPG.zip : Clay001_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
+  },
+  "prop--croute.jpg": {
+    "sha256": "692f94783bdbba31b99cf22363626c3e87c0585034b29709dd4d1aee587c82ee",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--croute.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#8a5628 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--croute.neutre.jpg": {
+    "sha256": "8ef15e27d41aa3167f11c43a60cc67822f4bc787ae69949034abd5496c572923",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 7142 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile ( +clone -blur 0x40 -auto-level ) -compose SoftLight -composite -compose Over -auto-level +level 45%,100% -blur 0x6 -auto-level +level 55%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--croute.normale.jpg": {
+    "sha256": "c65b1fb8fef7d25ab628cdc3b4d9444f9b5468fccbf59e65a4d969122fa8d4c5",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--croute.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
   "prop--terre-cuite.jpg": {
     "sha256": "db2f37634b7d6fa99509c73fdf5cc5794f20e8d32af7e68f8b900afc35c6694f",
     "source": "https://ambientcg.com/view?id=Clay001 (Clay001_1K-JPG.zip : Clay001_1K-JPG_Color.jpg) ; dérivée de prop--terre-cuite.neutre.jpg",

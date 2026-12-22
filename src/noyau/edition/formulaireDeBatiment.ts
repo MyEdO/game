@@ -57,7 +57,7 @@ export function choixDuBatiment(b: Batiment, chemin: readonly Segment[], cat: Ca
 
 /** Un bâtiment ne porte aucune adresse de prose : aucun `Source/`. */
 const SANS_SOURCE: SourceDeLEdition = { manifeste: null, chapitres: {} };
-const FORME: FormeDuFormulaire = { noeud: batimentSchema, champs: [['label'], ['etat'], ['caveM'], ['cloison'], ['locaux'], ['pieces'], ['limites'], ['passages']], retraits: [] };
+const FORME: FormeDuFormulaire = { noeud: batimentSchema, champs: [['label'], ['chantier'], ['caveM'], ['cloison'], ['locaux'], ['pieces'], ['limites'], ['passages']], retraits: [] };
 
 /** Ce dont un hôte tire les éléments du formulaire du bâtiment `b` (`elementsDuFormulaireTire`), sous le catalogue `cat`. */
 export function formulaireDeBatiment(b: Batiment, cat: Catalogue) {
