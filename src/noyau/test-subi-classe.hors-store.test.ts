@@ -279,7 +279,7 @@ function preparerNoeudDAmputation(n: Noeud, sujet: Combatant): Noeud {
 
 /** L'adhésion reçoit son établissement de la composition de l'Activité (`flowDeLActivite`) avant de passer à la porte. */
 const composerLAdhesion = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.node, (f) => (f.kind !== 'effet' || f.effet.type !== 'ops' ? f
-  : { ...f, effet: { ...f.effet, ops: f.effet.ops.map((o) => (o.op === 'adherer' ? { ...o, etablissement: { lieu: { id: 'decor' }, etablissement: { id: 'decor' } } } : o)) } })) as Noeud['node'] });
+  : { ...f, effet: { ...f.effet, ops: f.effet.ops.map((o): GameOp => (o.op === 'adherer' ? { ...o, etablissement: { lieu: { id: 'decor' }, etablissement: { id: 'decor' } } } : o)) } })) as Noeud['node'] });
 
 /** Ce qu'un site produit quand on le joue d'un bout à l'autre. `branchesVides` rejoue le MÊME site
  *  avec des branches neutralisées : c'est le TÉMOIN auquel la course réelle se compare. */
