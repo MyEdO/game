@@ -86,13 +86,20 @@ function branches(d: Deroulee): Branche[] {
   for (const i of d.ouverts) cols.push(cols[cols.length - 1].groupes![i]);
   return cols;
 }
-/** Les entrées de `b` dont le texte, chemin compris, contient chaque mot du filtre. */
-function aPlat(b: Branche, mots: string[], chemin: string[] = []): { entree: Entree; chemin: string }[] {
-  const ici = (b.entrees ?? []).filter((e) => {
-    const texte = pourLeFiltre([...chemin, e.nom, e.precision ?? ''].join(' '));
-    return mots.every((m) => texte.includes(m));
-  }).map((entree) => ({ entree, chemin: chemin.join(' › ') }));
-  return [...ici, ...(b.groupes ?? []).flatMap((g) => aPlat(g, mots, [...chemin, g.nom]))];
+/** Les entrées de `b` dont le texte, chemin compris, contient chaque mot du filtre, chacune à son `rang` : 0 si son nom
+ *  commence par la saisie, 1 s'il en contient chaque mot, 2 sinon. Chaque groupe les range par rang, et ses groupes par
+ *  leur meilleure entrée, l'ordre de l'arbre départageant ; les entrées de la racine, sans en-tête, restent en tête.
+ *  MyEdO/game#6554 */
+function aPlat(b: Branche, mots: string[], chemin: string[] = []): { entree: Entree; chemin: string; rang: number }[] {
+  const ici = (b.entrees ?? []).flatMap((entree) => {
+    const nom = pourLeFiltre(entree.nom);
+    const texte = pourLeFiltre([...chemin, entree.nom, entree.precision ?? ''].join(' '));
+    if (!mots.every((m) => texte.includes(m))) return [];
+    return [{ entree, chemin: chemin.join(' › '), rang: nom.startsWith(mots.join(' ')) ? 0 : mots.every((m) => nom.includes(m)) ? 1 : 2 }];
+  }).sort((x, y) => x.rang - y.rang);
+  const groupes = (b.groupes ?? []).map((g) => aPlat(g, mots, [...chemin, g.nom]));
+  const parRang = (blocs: (typeof ici)[]) => blocs.filter((x) => x.length).sort((x, y) => x[0].rang - y[0].rang).flat();
+  return chemin.length ? parRang([ici, ...groupes]) : [...ici, ...parRang(groupes)];
 }
 /** Les lignes de la colonne `col` : les groupes puis les entrées de sa branche, ou les résultats du filtre. */
 function lignes(d: Deroulee, col: number): LigneDeLaListe[] {
@@ -251,7 +258,8 @@ function clavier(ev: KeyboardEvent, liste: HTMLElement): void {
 }
 
 /** Fait vivre chaque liste à choisir de la page : un clic sur le champ ou le chevron la déroule sous lui, le survol ou →
- *  d'un groupe ouvre sa colonne, la frappe la filtre à plat, multi-mots et sans accents, sous les en-têtes des groupes ;
+ *  d'un groupe ouvre sa colonne, la frappe la filtre à plat, multi-mots et sans accents, sous les en-têtes des groupes,
+ *  les plus proches de la saisie d'abord (`aPlat`) ;
  *  la colonne de `fiche` montre la fiche de l'entrée survolée ou tenue au clavier, en HTML rendu par l'hôte ; le clic sur
  *  une entrée la choisit et poursuit vers la page ; ce qui défile hors d'elle, ou la vue qui change, la replie. Sous 700 px,
  *  une colonne à la fois, sans fiche. Installée de nouveau
