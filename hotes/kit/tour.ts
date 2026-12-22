@@ -325,7 +325,7 @@ const CHOIX_EN_CARTES = [
 /** La fenêtre qui interrompt le tour, et les offres du tour pendant la décision ; puis la fenêtre place par place
  *  (`PLACES`, `fenetre/<place>`) : à gauche le héros ou son jet, à droite (`A_DROITE`) l'autre camp ou le jet qui lui
  *  répond, les autres rôles d'un Test d'équipage, les cibles d'un Sort, ce que le Test décide, au centre la consigne ou le Critique, au large la table qu'un jet impose ; le
- *  réglage d'un jet au centre (`reglage`) : son étape et ce qu'il porte (`sous`), la sorte de son Test, la silhouette
+ *  réglage d'un jet au centre (`reglage`) : son étape et ce qu'il porte (`sous`), la sorte de son Test ou son Sort, la silhouette
  *  de sa localisation (`figure`), ses cartes, ses lignes (`LIGNES_DU_REGLAGE`), le cumul d'un Test étendu et sa phrase,
  *  ses modificateurs compris ; ou la Surincantation d'un Sort tombé (`pas`, `axes`) ; ou, sans réglage, le verdict d'un
  *  jet tombé (`issue`) : ce qu'il porte et le dé que la relance a ignoré (`relance`), ses conséquences, son DR net, son
@@ -551,20 +551,21 @@ const jetEnLigne = (e: Jet, d: DessinsDeLHote, issue = false): string => ligneDe
 const rangees = (els: readonly Element[], d: DessinsDeLHote): string => `<div class="rangees">${els.map((e) => (
   e.type === 'ligne' ? rubrique({ texte: esc(e.texte) }) : e.type === 'jet' ? jetEnLigne(e, d) : dessinerLesElements([e], d))).join('')}</div>`;
 
-/** Un axe de la Surincantation : son nom ; sans objet, sa raison ; sinon ses pas alloués sur ce qu'il en reçoit, l'effet
- *  de la valeur pressée (`detail`), son −/+ qui joue la valeur voisine. */
+/** Un axe de la Surincantation : son nom, sans la rubrique qui l'ouvre déjà (`pas`) ; sans objet, sa raison ; sinon ses
+ *  pas alloués sur ce qu'il en reçoit, l'effet de la valeur pressée (`detail`), son −/+ qui joue la valeur voisine. */
 function axe(c: Choix, d: DessinsDeLHote): string {
-  if (c.refus !== null) return `<div class="axe ferme"><span class="rubrique">${esc(c.libelle)}</span><em>${esc(c.refus)}</em></div>`;
+  const intitule = `<span class="rubrique">${esc(c.libelle.replace(/^.* : /, ''))}</span>`;
+  if (c.refus !== null) return `<div class="axe ferme">${intitule}<em>${esc(c.refus)}</em></div>`;
   const k = c.valeurs.findIndex((b) => b.presse);
   const [avant, apres] = [c.valeurs[k - 1], c.valeurs[k + 1]];
-  return `<div class="axe"><span class="rubrique">${esc(c.libelle)}</span>${rangDePas({ pleins: k, total: c.valeurs.length - 1, taille: 'petit' })}<b>${esc(c.valeurs[k].detail ?? '')}</b>${moinsPlus('', {
+  return `<div class="axe">${intitule}${rangDePas({ pleins: k, total: c.valeurs.length - 1, taille: 'petit' })}<b>${esc(c.valeurs[k].detail ?? '')}</b>${moinsPlus('', {
     dessins: { moins: d.icone('interface/retirer'), plus: d.icone('interface/ajouter') },
     attrsMoins: avant ? gesteDuBouton(avant) : '', attrsPlus: apres ? gesteDuBouton(apres) : '', moins: !!avant, plus: !!apres,
   })}</div>`;
 }
 
 /** La Surincantation d'un Sort tombé, au centre : ce que le Sort est (`sous`), son nom, la consigne de ses cibles ; ses
- *  pas à répartir, puis chaque axe. */
+ *  pas à répartir, puis chaque axe ; à la place large quand rien n'occupe la droite. */
 const surincantation = ({ sous, sort, consigne, pas, axes }: Record<'sous' | 'sort' | 'consigne' | 'pas' | 'axes', string>): string =>
   `<div id="verdict" class="surinc"><div class="sort">${sousTitre({ texte: sous })}${sort}${consigne}</div><div class="axes">${pas}${axes}</div></div>`;
 
@@ -752,17 +753,19 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: D
   const choisis = offerts.flatMap((e) => (e.type === 'choix' ? e.valeurs : [])).length <= CARTES_DE_LA_FENETRE ? offerts : [];
   const restes = dessinerLesElements([...new Set([...offerts, ...horsTable])].filter((e) => !choisis.includes(e)), d);
   const tombe = testeurALaPlace?.type === 'jet' && testeurALaPlace.verdict !== null;
+  const droite = A_DROITE.map(html).join('') + restes;
+  const sort = de('sort').flatMap((e) => (e.type === 'ligne' ? [esc(e.texte)] : [])).join(separateur());
   const places = choisis.length ? choixEnCartes(html('gauche') + restes, de('droite'), choisis, PIECES_DE_LA_FENETRE.choix(choisis, d), d) : {
-    gauche: html('gauche'), droite: A_DROITE.map(html).join('') + restes, large: html('large'),
+    gauche: html('gauche'), droite, large: html('large'),
     ...(html('pas')
-      ? { centre: surincantation({ sous, sort: html('sort'), consigne: html('consigneDuSort'), pas: html('pas'), axes: html('axes') }) }
+      ? { [droite ? 'centre' : 'large']: surincantation({ sous, sort: html('sort'), consigne: html('consigneDuSort'), pas: html('pas'), axes: html('axes') }) }
       : (html('issue') || html('verdict') || tombe) && !z[reglages]?.length
       ? issueDuJet(testeurALaPlace, {
-        sous: [sous, html('relance')].filter(Boolean).join(separateur()), tranche: de('verdict')[0], consequences: html('consequences'), drNet: html('drNet'), cumul: de('cumul')[0], phrase: html('issue'),
+        sous: [sort, sous, html('relance')].filter(Boolean).join(separateur()), tranche: de('verdict')[0], consequences: html('consequences'), drNet: html('drNet'), cumul: de('cumul')[0], phrase: html('issue'),
       })
-      : sous || html('figure') || html('sorte')
+      : sous || sort || html('figure') || html('sorte')
       ? reglage({
-        sous, mot: html('sorte'), notes: html('reglages') && html('notes'), figure: html('figure'), cartes: [...pieces.cartes, ...pieces.cartesAuSurvol],
+        sous, mot: html('sorte') || sort, notes: html('reglages') && html('notes'), figure: html('figure'), cartes: [...pieces.cartes, ...pieces.cartesAuSurvol],
         lignes: LIGNES_DU_REGLAGE.map((l, k) => l.map(html).join('') + (k || html('reglages') ? '' : html('notes'))),
         cumul: html('cumul'), phrase: html('phrase'),
       })

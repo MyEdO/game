@@ -160,7 +160,7 @@ export {
   probabiliteDeReussite,
   type VerdictDuJet,
 } from '../engine/tests';
-export { actesDuSoinPayant, previsualiserLeTest, voiesDuTestDeScene } from './combatEffects';
+export { actesDuSoinPayant, previsualiserLeTest, voiesDuTestDeFlux } from './combatEffects';
 export { TIME_COST } from '../engine/timeCost';
 export { encumbrancePenalties } from '../engine/encumbrance';
 export { penalitesEnVigueur } from '../engine/wearPenalty';
@@ -379,6 +379,7 @@ export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from 
 export { carnetEnVue, chapitreEnVue, documentEnVue, type DocumentEnVue, type GainDAmbition } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { fenetreDesParticipants, stepInteraction } from './cascade';
+export { lanceurDeLaCorde } from './grappins';
 export type {
   ArmourPoints,
   Availability,

@@ -6,7 +6,7 @@ import {
   candidatsOfferts, creationDuSiege, formatMoney, gesteDuRepos, membresDeLaCompagnieDuGroupe, partieEnCours, totalDesBourses, type Jeu, refusDit,
 } from '../../src/noyau';
 import { entrerEnBataille, solderLaBataille } from './bataille';
-import { bourg } from './bourg';
+import { sceneDuPaquet } from './contenu';
 import {
   JEU, entrerALaBande, garder, leverLaBande, leverLaBandeAdverse, leverLesCandidats, lierAuChef, MEMBRES_POUR_LIVRER, optionsDuMembre,
   ouvrir, ouvrirLInterlude, peutSeBattre, refusDeLivrer, refusDuJeu, renvoyerLaBandeAdverse, reprendre,
@@ -52,7 +52,7 @@ const gestion: GestionDeCompagnie = {
         return { type: geste.verbe, args: geste.args };
       },
     },
-    { id: 'bourg', titre: 'malepierre.geste.bourg', refus: sansMembre, jouer: (o) => o.partie.entrer({ scene: bourg() }) },
+    { id: 'bourg', titre: 'malepierre.geste.bourg', refus: sansMembre, jouer: (o) => o.partie.entrer({ scene: sceneDuPaquet('bourg') }) },
     { id: 'interlude', titre: 'malepierre.interlude', refus: sansMembre, jouer: ouvrirLInterlude },
   ],
   avantCreation(o) {

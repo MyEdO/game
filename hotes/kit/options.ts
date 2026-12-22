@@ -12,11 +12,12 @@ import type { Gabarit } from './gabarits';
 import { cadre, croix, esc, picto, plaque, rond, signets } from './kit';
 import { auxSeparateurs, filet } from './listes';
 import { reglette, sceau } from './marques';
+import { defile } from './pages';
 import { segments } from './saisies';
 import { etiquette, glose, releve, sousTitre, titre } from './textes';
 
 /** Le gabarit des options : au cartouche, l'entité qui nomme l'écran ; les préférences par volet ; les domaines des
- *  règles maison en signets ; le registre, le feuillet ouvert ; l'avis des règles retirées ; le geste qui ferme. */
+ *  règles maison en signets ; le registre, le feuillet ouvert ; les avis des règles au-dessus de lui ; le geste qui ferme. */
 export const OPTIONS = {
   titre: { icone: 'interface/reglages', zone: 'reglages.titre' },
   cadres: [
@@ -121,7 +122,7 @@ const duDomaine = (feuillets: readonly Entite[], rang: number): Entite => ({
 
 /** Les options sur les zones `reglages.*` : le cartouche ; les préférences, un filet entre deux volets ; les domaines
  *  en signets, chacun ouvrant son premier feuillet ; le registre au feuillet ouvert (`o.pressee`, son id, le premier
- *  sans elle), la règle pointée (`o.survol`, son id) lisant son aide ; l'avis des règles retirées ; la croix du geste
+ *  sans elle), la règle pointée (`o.survol`, son id) lisant son aide ; au-dessus de lui les avis des règles (le verrou d'un combat, les règles retirées) ; la croix du geste
  *  qui ferme. `o.rang` : le registre porte les règles du domaine ouvert depuis ce rang, que la page répartit à leur
  *  hauteur (`repartirLesRegles`), au lieu du feuillet de l'hôte. Sans règle, les préférences seules se posent sur le jeu
  *  qu'elles voilent. */
@@ -137,9 +138,9 @@ export function ecranDesOptions(z: Partial<ZonesDesReglages & ZonesDeLaPageDesRe
     cadre((z['reglages.volets'] ?? []).map((v) => volet(v, d)).join(filet()), { fond: OPTIONS.cadres[0].fond, ruban: OPTIONS.cadres[0].ruban, classe: 'preferences', attrs: `data-piece="colonne-gestion" ${place(CADRES['colonne-gestion'])}` }),
     signets(domaines.map(({ e, feuillets }) => ({ id: esc(feuillets[0].id), nom: esc(e.nom), compte: Number(ligneDe(e, 'nombre')?.texte), marque: e.elements.some((x) => x.type === 'icone') })),
       ouvert ? esc(ouvert.feuillets[0].id) : '', { attrs: `data-piece="signets" ${place(CADRES.signets)}` }),
+    avis.length ? `<div class="avis-des-regles ombre" data-piece="avis" ${place(CADRES['avis-du-registre'])}${releve('avis')}>${defile(avis.map((l) => `<div>${esc(l.texte)}</div>`).join(''))}</div>` : '',
     !ouvert ? '' : o.rang === undefined ? registre(ouvert.feuillets[rang], ouvert.feuillets[rang - 1]?.id, ouvert.feuillets[rang + 1]?.id, d, o.survol)
       : registre(duDomaine(ouvert.feuillets, o.rang), undefined, undefined, d, o.survol, { rang: o.rang, total: ouvert.feuillets.flatMap(entitesDe).length }),
-    avis.length ? `<div class="avis-des-regles ombre" data-piece="avis" ${place(CADRES.avis)}${releve('avis')}>${avis.map((l) => esc(l.texte)).join(' ')}</div>` : '',
     fermer ? croix(d.icone('interface/fermer'), `data-piece="fermer" ${gesteDuBouton(fermer)}`) : '',
   ].join('');
   return ecran({ nom: nomme?.nom ?? '', cadres, classe: ouvert ? undefined : 'sur-le-jeu' });
