@@ -4,7 +4,7 @@
    l'ouverte au liseré de laiton, celles à venir éteintes sur une ligne ; les gestes de pas (`gestesDePas`), en colonne
    au bas de ce qui les porte, leur bulle de refus tenue dans leur largeur. */
 .suite-d-etapes{position:relative;display:flex;justify-content:space-between}
-.suite-d-etapes .rail{position:absolute;top:27px;height:2px;background:rgba(0,0,0,.6);box-shadow:0 1px 0 var(--reflet)}
+.suite-d-etapes .rail{position:absolute;top:27px;height:2px;background:var(--ombre);box-shadow:0 1px 0 var(--reflet)}
 .suite-d-etapes .rail.fait{background:linear-gradient(180deg,var(--or-eclat),var(--laiton));box-shadow:0 1px 2px var(--ombre-forte)}
 .suite-d-etapes .etape{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:18px}
 .suite-d-etapes .etape>.clou{position:static;width:9px;height:9px;margin-top:5px}

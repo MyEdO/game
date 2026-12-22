@@ -74,14 +74,14 @@ export const testeurs = (rubrique: string, portraits: readonly string[], choisi 
   `<div class="testeurs" data-primitive="testeurs"><span class="rubrique">${rubrique}</span>${portraits.map((p, k) => `<div class="t${k === choisi ? ' choisi' : ''}">${p}</div>`).join('')}</div>`;
 
 /** Les réglages d'un jet avant le dé, au centre : le cadre du centre et ses places (`PLACES_DU_REGLAGE`), les mêmes
- *  quelle que soit la situation : sur quoi il porte (`sous`) ; la sorte du Test et sa difficulté (`mot`) ; la `figure` ;
+ *  quelle que soit la situation : sur quoi il porte (`sous`) ; la sorte du Test et sa difficulté (`mot`), suivies de ses `notes` ; la `figure` ;
  *  les `lignes` de réglage, une par place, à côté de la figure ou, sans elle, pleines ; les `cartes` de choix ou
  *  d'enjeu ; le `cumul` d'un Test étendu ; la `phrase`. Une nature absente laisse sa place vide. Le contenu de chaque
  *  place de la fenêtre. */
-export const reglage = ({ sous, mot, figure = '', lignes = [], cartes = [], cumul = '', phrase = '' }: { sous: string; mot: string; figure?: string; lignes?: readonly string[]; cartes?: readonly string[]; cumul?: string; phrase?: string }): AuxPlaces => ({
+export const reglage = ({ sous, mot, notes = '', figure = '', lignes = [], cartes = [], cumul = '', phrase = '' }: { sous: string; mot: string; notes?: string; figure?: string; lignes?: readonly string[]; cartes?: readonly string[]; cumul?: string; phrase?: string }): AuxPlaces => ({
   centre: '<div id="verdict" class="grille" data-primitive="reglage"></div>',
   'reglage-sous': sousTitre({ texte: sous, cle: 'sous-titre' }),
-  'reglage-mot': nom({ texte: mot, taille: 'petit', cle: 'sorte' }),
+  'reglage-mot': notes ? `<div class="notes">${nom({ texte: mot, taille: 'petit', cle: 'sorte' })}${notes}</div>` : nom({ texte: mot, taille: 'petit', cle: 'sorte' }),
   'reglage-figure': figure,
   ...Object.fromEntries(lignes.map((l, k) => [`reglage-${figure ? 'ligne' : 'pleine'}-${k + 1}`, l])),
   ...Object.fromEntries(cartes.map((c, k) => [`reglage-carte-${k + 1}`, c])),

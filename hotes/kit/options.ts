@@ -123,7 +123,8 @@ const duDomaine = (feuillets: readonly Entite[], rang: number): Entite => ({
  *  en signets, chacun ouvrant son premier feuillet ; le registre au feuillet ouvert (`o.pressee`, son id, le premier
  *  sans elle), la règle pointée (`o.survol`, son id) lisant son aide ; l'avis des règles retirées ; la croix du geste
  *  qui ferme. `o.rang` : le registre porte les règles du domaine ouvert depuis ce rang, que la page répartit à leur
- *  hauteur (`repartirLesRegles`), au lieu du feuillet de l'hôte. */
+ *  hauteur (`repartirLesRegles`), au lieu du feuillet de l'hôte. Sans règle, les préférences seules se posent sur le jeu
+ *  qu'elles voilent. */
 export function ecranDesOptions(z: Partial<ZonesDesReglages & ZonesDeLaPageDesReglages>, d: DessinsDeLHote, o: { pressee?: string; survol?: string; rang?: number } = {}): string {
   const nomme = z['reglages.titre']?.[0];
   const domaines = (z['reglages.regles'] ?? []).map((e) => ({ e, feuillets: entitesDe(e) })).filter((x) => x.feuillets.length);
@@ -132,7 +133,7 @@ export function ecranDesOptions(z: Partial<ZonesDesReglages & ZonesDeLaPageDesRe
   const avis = z['reglages.avis'] ?? [];
   const fermer = z['reglages.gestes']?.find((b) => b.id === 'fermer');
   const cadres = [
-    nomme ? cartoucheAuTitre({ icone: d.icone(OPTIONS.titre.icone), nom: esc(nomme.nom), sous: esc(ligneDe(nomme, 'sous')?.texte ?? ''), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"' }) : '',
+    nomme ? cartoucheAuTitre({ icone: d.icone(OPTIONS.titre.icone), nom: esc(nomme.nom), sous: ouvert ? esc(ligneDe(nomme, 'sous')?.texte ?? '') : '', cle: 'titre', attrs: 'id="titre" data-piece="cartouche"' }) : '',
     cadre((z['reglages.volets'] ?? []).map((v) => volet(v, d)).join(filet()), { fond: OPTIONS.cadres[0].fond, ruban: OPTIONS.cadres[0].ruban, classe: 'preferences', attrs: `data-piece="colonne-gestion" ${place(CADRES['colonne-gestion'])}` }),
     signets(domaines.map(({ e, feuillets }) => ({ id: esc(feuillets[0].id), nom: esc(e.nom), compte: Number(ligneDe(e, 'nombre')?.texte), marque: e.elements.some((x) => x.type === 'icone') })),
       ouvert ? esc(ouvert.feuillets[0].id) : '', { attrs: `data-piece="signets" ${place(CADRES.signets)}` }),
@@ -141,7 +142,7 @@ export function ecranDesOptions(z: Partial<ZonesDesReglages & ZonesDeLaPageDesRe
     avis.length ? `<div class="avis-des-regles ombre" data-piece="avis" ${place(CADRES.avis)}${releve('avis')}>${avis.map((l) => esc(l.texte)).join(' ')}</div>` : '',
     fermer ? croix(d.icone('interface/fermer'), `data-piece="fermer" ${gesteDuBouton(fermer)}`) : '',
   ].join('');
-  return ecran({ nom: nomme?.nom ?? '', cadres });
+  return ecran({ nom: nomme?.nom ?? '', cadres, classe: ouvert ? undefined : 'sur-le-jeu' });
 }
 
 /** L'id du feuillet qu'ouvre un clic sur `cible` : un signet, le feuillet d'avant ou d'après ; `null` ailleurs. */

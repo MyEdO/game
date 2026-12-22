@@ -8,7 +8,7 @@ import * as marques from './marquesDuMembre';
 import * as services from './servicesDeCompagnie';
 import * as fiche from './ficheDAventure';
 import * as recit from './recitDAventure';
-import { HAUTEURS_DE_VUE, reglageDeTaille, cartonDAventure, ecranDAventure, type EcranDAventure, type CartonDAventure } from './ecranDAventure';
+import { reglageDeTaille, cartonDAventure, ecranDAventure, type EcranDAventure, type CartonDAventure } from './ecranDAventure';
 import { lieuDAventure as dessinerLieu, type ActionDuSac as ActionInterne } from './lieuxDAventure';
 import { vignetteDeSalle, type Vignette } from './vignettesDAventure';
 
@@ -192,11 +192,7 @@ export const choixDAventure = configurer(recit.choixDAventure);
 export const confirmationDeReprise = configurer(recit.confirmationDeReprise);
 export function preferencesDAventure(cle: string) {
   const taille = reglageDeTaille(cle);
-  const noms: Record<keyof typeof HAUTEURS_DE_VUE, string> = { petite: 'Petite', moyenne: 'Moyenne', grande: 'Grande' };
-  const reglages = configurer((tutoriel: boolean) => recit.reglagesDAventure(
-    Object.entries(noms).map(([id, nom]) => ({ cle: id, nom, active: id === taille.tailleChoisie() })), tutoriel,
-  ));
-  return { taille: { [dessin]: () => taille }, reglages };
+  return { taille: { [dessin]: () => taille } };
 }
 type Texte = Pick<CartonDAventure<Vignette>, 'texte' | 'gestes'>;
 export type Carton = Omit<CartonDAventure<Vignette>, keyof Texte> & ({ contenu: Configuration<Texte> } | Places<Texte, keyof Texte>);
