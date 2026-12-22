@@ -274,12 +274,12 @@ const SKILL_DERIVING_RESOLVERS = new Set<ActivityResolver>(['income', 'craftExte
 /** Résolveurs dont la Difficulté vient de la cible : l'ouvrage d'Artisanat (LDB 23 l.78-95), le sort focalisé. */
 const DIFFICULTE_DE_LA_CIBLE = new Set<ActivityResolver>(['craftExtended', 'ritualFocus']);
 
-/** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow ; entrée à résolveur : `tests`/`freeSkill`
+/** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow, ou l'Effet `chasser` qui les enchaîne ; entrée à résolveur : `tests`/`freeSkill`
  *  déclarés, ou résolveur qui dérive sa compétence du héros sous une Difficulté déclarée. Une Activité sans Test (Récupérer,
  *  Entraînement, Raise Reputation CRB 048 l.188, Scènes de COMBAT tactique d'une bataille) n'a rien à mettre en jeu — pas de
  *  zone d'enjeu muette. PURE. */
 export function activityRolls(def: Pick<ActivityDef, 'tests' | 'freeSkill' | 'resolver' | 'difficulty' | 'flow'>): boolean {
-  if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'test' ? 'stop' : undefined));
+  if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'test' || (n.kind === 'effet' && n.effet.type === 'chasser') ? 'stop' : undefined));
   if (def.tests?.length || def.freeSkill) return true;
   const r = def.resolver;
   return !!r && SKILL_DERIVING_RESOLVERS.has(r) && (def.difficulty !== undefined || DIFFICULTE_DE_LA_CIBLE.has(r));

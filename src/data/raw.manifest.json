@@ -298,7 +298,7 @@
     "type": "raw.manifest",
     "label": "Chasser comme Activité (Hunting as Endeavour)",
     "ticket": "#7466",
-    "bloque": "L’Activité entre deux aventures à trois Tests cumulés (DSLF 121 l.17) ne se joue pas. La chasse en voyage suit LDB 09 l.563 par EDOC 08 l.145, pas le rendement de DSLF 118 l.15."
+    "bloque": "Les Talents Œil du chasseur et Pêcheur ne donnent rien au Test de chasse (DSLF 118 l.17). Le rendement suit LDB 09 l.563 par EDOC 08 l.145, pas le rendement de DSLF 118 l.15."
   },
   {
     "id": "4e/chasse#tenue-de-chasseur-et-prix-des-betes-animals-and-equipment",

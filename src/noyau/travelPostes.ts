@@ -48,7 +48,7 @@ import { gibierAuxSites, sitesAUneJournee } from './recolte';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import {
-  stageCount, forageYield, weatherResistanceTest, severiteDExposition,
+  stageCount, forageYield, priseDeChasse, weatherResistanceTest, severiteDExposition,
   weatherCondition, temperatureDef, type Weather, type SaisonDeMeteo, type GroupeEnRoute,
 } from '../engine/travelStages';
 import { weatherTestMods } from '../engine/weatherTestMod';
@@ -75,7 +75,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IdDeHeros } from './designations';
 import { denouerLaRangee, pushStep, purposeDeLaCascadeEnCours } from './cascade';
-import { entreeDe, ouvertParSaRegle, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { ouvertParSaRegle, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { exposureWaveBand, nightBands } from './nightBands';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -549,15 +549,12 @@ function bilanDeLEtape(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDu
   if (!plan || !tous) return null;
   const results = tous.slice(depuis);
   const fourrages = new Map<string, number>();
-  const prises: { chasseur: string; activityId: string; gibier: string; nombre: number }[] = [];
+  const prises: { chasseur: string; activityId: string; prise: GameOp; sl: number }[] = [];
   for (const r of results) {
     if (r.resolver !== 'forage') continue;
-    const rendement = forageYield(r, garanti(activityById(r.activityId, s.catalogue)?.fourrage, r.activityId, 'méthode de fourrage'), s.catalogue);
-    if (r.gibier === undefined) fourrages.set(r.activityId, (fourrages.get(r.activityId) ?? 0) + rendement);
-    else if (r.success) {
-      const { jours } = garanti(entreeDe('trappings', r.gibier, s.catalogue)?.gibier, r.gibier, 'gibier');
-      prises.push({ chasseur: r.actorId, activityId: r.activityId, gibier: r.gibier, nombre: Math.max(1, Math.floor(rendement / jours)) });
-    }
+    const methode = garanti(activityById(r.activityId, s.catalogue)?.fourrage, r.activityId, 'méthode de fourrage');
+    if (r.gibier === undefined) fourrages.set(r.activityId, (fourrages.get(r.activityId) ?? 0) + forageYield(r, methode, s.catalogue));
+    else if (r.success) prises.push({ chasseur: r.actorId, activityId: r.activityId, prise: priseDeChasse(methode, r.gibier, s.catalogue), sl: r.sl });
   }
   const jetsDeCarte = aggregateActivityOutcomes(results).etendus.mapMade ?? [];
   return {
@@ -640,10 +637,10 @@ function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, depuis:
   if (bilan.fourrages.length) {
     ecrireLEtatDEtape(set, voyageurs, (e) => e.stage ? { ...e, stage: { ...e.stage, ravitailles: ravitaillesApres(e.stage.ravitailles, vivants, avant, catalogue) } } : e);
   }
-  const prises = bilan.prises.flatMap(({ chasseur, activityId, gibier, nombre }) => {
+  const prises = bilan.prises.flatMap(({ chasseur, activityId, prise, sl }) => {
     const hero = porteurParId(get(), chasseur);
     const def = garanti(activityById(activityId, catalogue), activityId, 'Activité de chasse');
-    return hero ? appliquerLesOpsDeLActivite(get, hero, def, [{ op: 'giveTrapping', objet: { id: gibier }, count: nombre }]) : [];
+    return hero ? appliquerLesOpsDeLActivite(get, hero, def, [prise], sl) : [];
   });
   const { carte } = bilan;
   let etendu: Applique = [];

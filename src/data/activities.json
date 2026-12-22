@@ -5078,6 +5078,61 @@
     "stakeForm": "descripteur"
   },
   {
+    "id": "chasser-entre-deux-aventures",
+    "type": "activities",
+    "label": "Chasser",
+    "icon": "action/tirer",
+    "contexts": [
+      "interlude"
+    ],
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "chasser",
+        "activite": {
+          "id": "chasser-et-pecher"
+        },
+        "tests": 3
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 130,
+      "note": "DSLF 121 l.17"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "121",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hunting-as-endeavour",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "69e398818d6ab7c2"
+        }
+      ]
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le petit gibier vaut ses rations, une bête visée est prise une fois au moins ; la prise va au sac du chasseur et s’ajoute aux précédentes."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "ce Test ne prend rien ; les prises précédentes restent."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "« the Character may make three Tests, and the results are cumulative » (DSLF 121 l.17) : les prises s’ajoutent, chaque Test vise la sienne ; le chasseur choisit avant chacun le petit gibier ou une bête, et peut rentrer. Le petit gibier rend le rendement du Test en rations, une bête la même prise qu’en voyage. Un Test raté ne prend rien : l’État Exténué et la météo sont de l’Étape (EDOC 08 l.133). Le terrain est celui des sites à une journée de marche (MSRC 04 l.61). L’équipement exigé est celui de la chasse en voyage. Valeurs maison révisables."
+  },
+  {
     "id": "alchimie-ordinaire",
     "type": "activities",
     "label": "L'alchimie ordinaire",

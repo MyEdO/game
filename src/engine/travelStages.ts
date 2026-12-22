@@ -16,6 +16,7 @@ import { ligneDeRegle } from './reglesChiffrees';
 import { estRegleAUneRangee, RANGEES_DE_REGLE, type CodexTarget } from './ruleRefs';
 import { evalCondition, type ConditionCtx } from './flowCore';
 import { slBonus, valeurSansActeur } from './formule';
+import type { GameOp } from './ops';
 
 /** EDOC 08 l.52-59 */
 export type Season = (typeof saisonSchema.options)[number];
@@ -164,10 +165,25 @@ export function isPhysicalTestChar(char: CharKey, cat: Catalogue): boolean {
 /** LDB 09 l.562-564 */
 export type ForageMethod = (typeof methodeDeFourrageSchema.options)[number];
 
-/** Les personnes que nourrit le Test `test` par la méthode `methode`, au rendement de la fiche `trouver-de-la-nourriture`
- *  sous `cat`. LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
+/** Le rendement de la méthode `methode`, à la fiche `trouver-de-la-nourriture` sous `cat`. LDB 09 l.562-564 ;
+ *  CRB 030 l.25, l.27 */
+const rendementDuFourrage = (methode: ForageMethod, cat: Catalogue) =>
+  garanti(entreeDe('regles', 'trouver-de-la-nourriture', cat)?.fourrage, 'trouver-de-la-nourriture', 'rendement du fourrage')[methode];
+
+/** Les personnes que nourrit le Test `test` par la méthode `methode` (`rendementDuFourrage`). LDB 09 l.562-564 ;
+ *  CRB 030 l.25, l.27 */
 export function forageYield(test: { success: boolean; sl: number }, methode: ForageMethod, cat: Catalogue): number {
   if (!test.success) return 0;
-  const { aLaReussite, perSL } = garanti(entreeDe('regles', 'trouver-de-la-nourriture', cat)?.fourrage, 'trouver-de-la-nourriture', 'rendement du fourrage')[methode];
+  const { aLaReussite, perSL } = rendementDuFourrage(methode, cat);
   return aLaReussite + slBonus({ sl: test.sl }, perSL);
+}
+
+/** Ce que rapporte au chasseur un Test réussi de la méthode `methode`, au DR du Test : le `gibier` visé, autant de bêtes que
+ *  le rendement (`rendementDuFourrage`) nourrit ses jours, une au moins ; sans lui, le rendement en rations.
+ *  DSLF 121 l.13-15 ; MyEdO/game#7466 */
+export function priseDeChasse(methode: ForageMethod, gibier: string | undefined, cat: Catalogue): Extract<GameOp, { op: 'giveTrapping' }> {
+  const { aLaReussite: count, perSL } = rendementDuFourrage(methode, cat);
+  if (gibier === undefined) return { op: 'giveTrapping', objet: { id: 'ration' }, count, perSL };
+  const { jours } = garanti(entreeDe('trappings', gibier, cat)?.gibier, gibier, 'gibier');
+  return { op: 'giveTrapping', objet: { id: gibier }, count, perSL, ...(jours > 1 ? { parTranche: jours } : {}) };
 }
