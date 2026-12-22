@@ -14,7 +14,7 @@ import {
   paquetDuJeu,
   toBrass,
   totalDesBourses,
-  type SaveGame, type RefusDuCanal,
+  type SaveGame, type RaisonDuRefus,
 } from '../../../src/noyau';
 import { dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { t } from '../../../src/i18n';
@@ -121,7 +121,7 @@ function aLaTour({ butin, bande = true }: { butin: boolean; bande?: boolean }) {
 }
 
 /** Le preneur `compagnie` prend la chasse au tableau, par le verbe ; le refus qu'il reçoit, `null` quand il la prend. */
-function prendreLaChasse(x: typeof o, compagnie: string): RefusDuCanal | null {
+function prendreLaChasse(x: typeof o, compagnie: string): RaisonDuRefus | null {
   x.partie.envoyer({ type: 'prendreLOffre', args: [TABLEAU, CHASSE, compagnie] } as never);
   return x.partie.etat().refus?.raison ?? null;
 }
@@ -236,7 +236,7 @@ function auStockade({ butin, garnison = true, ia = false }: { butin: boolean; ga
 }
 
 /** La compagnie `compagnie` prend la garde au Stockade, par le verbe ; le refus qu'elle reçoit, `null` quand elle la prend. */
-function prendreLaGarde(x: typeof o, compagnie: string): RefusDuCanal | null {
+function prendreLaGarde(x: typeof o, compagnie: string): RaisonDuRefus | null {
   x.partie.envoyer({ type: 'prendreLOffre', args: [STOCKADE, GARDE, compagnie] } as never);
   return x.partie.etat().refus?.raison ?? null;
 }

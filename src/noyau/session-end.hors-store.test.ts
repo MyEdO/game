@@ -14,7 +14,7 @@ import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_her
 import { resolveMax } from '../engine/talentEffects';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import type { AxeDuGroupe, AxeDuHerosDeLaSeance } from '../engine/modeleDeProgression';
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -22,7 +22,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** Le scénario termine la séance : l'Effet `sessionEnd`. */
 const finDeSeanceDuScenario = (): void => { applyEffects(banc.getState, banc.setState, [{ type: 'sessionEnd' }]); };
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
-const dernierTexte = (): RefusDuCanal | undefined => banc.getState().refus?.raison;
+const dernierTexte = (): RaisonDuRefus | undefined => banc.getState().refus?.raison;
 /** Solo, le MJ au siège 0. */
 const SOLO_AVEC_MJ: NetState = { ...initialNet(), gmSeat: 0 };
 

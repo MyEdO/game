@@ -1,6 +1,6 @@
 /** Le rédacteur des refus (`RaisonDuRefus`) : le texte d'un refus est celui de la clé `refus.<motif>`, qu'une valeur du
  *  motif précise au besoin (`cleDuRefus`), ses trous remplis par les champs du motif (`trousDuRefus`). #6853 */
-import type { FermetureDuJet, QuoiRefuse, RaisonDuRefus, RefusDuCanal } from '../../engine/journal';
+import type { FermetureDuJet, QuoiRefuse, RaisonDuRefus } from '../../engine/journal';
 import { estActeDuCorps } from '../../engine/healing';
 import { focusWindLabel } from '../../engine/magic';
 import { uniteDElan } from '../../engine/elan';
@@ -139,6 +139,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'editionHorsCoeur': return { edition: r.edition, coeur: r.coeur };
     case 'niveauHorsCarriere': return { carriere: careerLabelFor({ career: r.carriere.id }, cat), niveau: r.niveau };
     case 'planHorsCarriere': return { plan: refLabel('plansDeCarriere', r.plan, undefined, cat), carriere: careerLabelFor({ career: r.carriere.id }, cat) };
+    case 'especeSansCarriere': return { espece: refLabel('especes', r.espece, undefined, cat), carriere: careerLabelFor({ career: r.carriere.id }, cat) };
     case 'aucuneEspece': return { carriere: careerLabelFor({ career: r.carriere.id }, cat) };
     case 'noFocusSkill': return { qui: r.qui, vent: ventRefuse(r, cat) ?? '' };
     case 'offreAbsente': return r.action === null ? {} : { action: typeof r.action === 'string' ? r.action : refLabel('actions', r.action, undefined, cat) };
@@ -155,7 +156,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'pointsSousLeMinimum': return { car: CHAR_LABELS[r.car], min: r.min };
     case 'pointsAuDelaDuMaximum': return { car: CHAR_LABELS[r.car], max: r.max };
     case 'stateLockFlee': return { qui: r.qui, etat: refLabel('etats', r.etat, undefined, cat) };
-    case 'componentArcaneOnly': case 'horsListes': case 'sansApprenti': case 'projectileSansCible': case 'sansLigneDeVue': case 'rituelNonAppris':
+    case 'componentArcaneOnly': case 'horsListes': case 'horsImprimes': case 'sansApprenti': case 'projectileSansCible': case 'sansLigneDeVue': case 'rituelNonAppris':
       return { sort: refLabel('spells', r.sort, undefined, cat) };
     case 'componentAlreadyBound': return { objet: r.objet, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'quota': return { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n };
@@ -194,11 +195,17 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'rencontreInconnue': case 'adversaireAttendu': case 'adversaireSansEmplacement': case 'regleOptionnelleInconnue':
     case 'ficheInconnue': case 'pretireInconnu': case 'actionInconnue':
     case 'rangeeInconnue': case 'indiceInconnu': case 'jeuInconnu': case 'archetypeInconnu':
+    case 'carriereInconnue': case 'especeInconnue':
       return { id: r.id };
     case 'leveeFactionInconnue': case 'leveeProfilInconnu': case 'leveeRythmeNonEntier': case 'leveePlafondNonEntier':
     case 'reponseActiviteInconnue': case 'reponseProfilInconnu': case 'routeSansPlateau': case 'billetASuite':
     case 'plateauDeRouteAbsent': case 'routeSansRencontre': case 'sceneDeLieuAbsente': case 'sceneSansRencontre':
     case 'departProfilInconnu': case 'ambitionInconnue': case 'ambitionPersonnelle': case 'ambitionSansOrdres':
+      return r;
+    case 'parcoursNiveauInconnu': case 'parcoursTalentsHorsParcours': case 'parcoursCompetencesHorsParcours':
+    case 'parcoursTalentNonOffert': case 'parcoursCompetenceSansEmplacement': case 'parcoursDotationSansEmplacement':
+    case 'parcoursDotationHorsValeurs': case 'ficheEspeceInconnue': case 'ficheVarianteNonOfferte': case 'ficheTalentAuDelaDuMaxi':
+    case 'baremePosteFixe': case 'baremeHorsFourchette': case 'ordresPoids':
       return r;
     case 'valeurNonConforme': return { id: r.id, valeur: r.valeur };
     case 'membreHorsReserve': return { id: r.id, compagnie: r.compagnie };
@@ -215,14 +222,12 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
   }
 }
 
-/** La phrase joueur d'un refus : la rédaction UNIQUE que lisent le journal de l'hôte et les chaînes du canal IHM. */
-export const humanizeRefus = (r: RaisonDuRefus, cat: Catalogue = catalogueDuProcessus()): PlayerText => t(cleDuRefus(r, cat), trousDuRefus(r, cat));
-
-/** Le refus `r` rédigé (`humanizeRefus`), une phrase rendue telle quelle ; `null` sans refus. */
-export function refusDit(r: RefusDuCanal, cat?: Catalogue): string;
-export function refusDit(r: RefusDuCanal | null, cat?: Catalogue): string | null;
-export function refusDit(r: RefusDuCanal | null, cat: Catalogue = catalogueDuProcessus()): string | null {
-  return typeof r === 'string' ? r : r && humanizeRefus(r, cat);
+/** La phrase joueur d'un refus, `null` sans refus : la rédaction UNIQUE que lisent le journal de l'hôte et les chaînes du
+ *  canal IHM. */
+export function humanizeRefus(r: RaisonDuRefus, cat?: Catalogue): PlayerText;
+export function humanizeRefus(r: RaisonDuRefus | null, cat?: Catalogue): PlayerText | null;
+export function humanizeRefus(r: RaisonDuRefus | null, cat: Catalogue = catalogueDuProcessus()): PlayerText | null {
+  return r && t(cleDuRefus(r, cat), trousDuRefus(r, cat));
 }
 
 /** Ce qui ferme un verbe du cycle de jet (`FermetureDuJet`), en mots du joueur. */

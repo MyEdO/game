@@ -19,7 +19,7 @@
  * générés ici — câblés dans le store sous des noms `*Roll`/`*Reroll`/… que le test statique
  * `roll-modal-invariant.hors-store.test.ts` continue de vérifier.
  */
-import { ligneDeTexte, type FermetureDuJet, type RefusDuCanal } from '../engine/journal';
+import { ligneDeTexte, type FermetureDuJet, type RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -319,7 +319,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
     /** Flux SÉQUENTIEL : le refus du slot `pid` qui ne se joue pas maintenant, `null` s'il se joue. Un verbe refusé
      *  le dit (`refuserGeste`) et ne fait rien ; une lecture (`reverseAvailable`) n'en écrit rien. Absent : tout slot
      *  se joue. */
-    refusDuSlot?: (s: Jeu & Partial<CatalogueDeLaPartie>, pid: string) => RefusDuCanal | null;
+    refusDuSlot?: (s: Jeu & Partial<CatalogueDeLaPartie>, pid: string) => RaisonDuRefus | null;
     /** Le jet sans rangée de la fenêtre, quand il n'est pas celui de chaque rangée à lancer (`rangeesALancer`) : la
      *  séquence entière (« Tout résoudre », `cascade`). Absent : chaque rangée à lancer. */
     sansRangee?: (get: Get, set: Set) => void;
@@ -427,7 +427,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   onCancel?: (get: Get, set: Set, p: P) => void;
   /** Refus de l'annulation, dit au joueur (`refuserGeste`), `null` quand elle se joue. Lu avant
    *  `onCancel` et le teardown par défaut. */
-  refusDAnnuler?: (s: Jeu, p: P) => RefusDuCanal | null;
+  refusDAnnuler?: (s: Jeu, p: P) => RaisonDuRefus | null;
   /** Jet INITIAL métier (garde de phase, effets avant le jet, journal), symétrique d'`onCancel`.
    *  PRÉSENT ⇒ il OWN le jet tant qu'il n'est pas lancé : `lancer` lui délègue tout. ABSENT ⇒ `lancer` résout par
    *  `spec.resolve`. */

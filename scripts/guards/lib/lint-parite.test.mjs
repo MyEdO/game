@@ -597,6 +597,29 @@ test('murs/sujet-char : sous src, le sujet d’un Test ne reprend pas la clé `c
   }
 })
 
+test('murs/refus-en-phrase : sous le moteur et le noyau, un champ `refus`, `raison` ou `reason` porte une raison typée, jamais une phrase', () => {
+  const REGLE='murs/refus-en-phrase'
+  const cas = [
+    ['src/noyau/parite-refus-phrase.ts',"export interface V {refus:string}",1],
+    ['src/noyau/parite-refus-phrase-nulle.ts',"export type V={raison?:string|null};",1],
+    ['src/engine/parite-refus-phrase-joueur.ts',"export type V={ok:false;reason:PlayerText}|{ok:true};",1],
+    ['src/noyau/parite-refus-phrase-melee.ts',"export type V={'refus':RaisonDuRefus|PlayerText|null};",1],
+    ['src/noyau/parite-refus-phrase-retour.ts',"export function f():{refus:string}|null {return null}",1],
+    ['src/noyau/parite-refus-alias.ts',"export type R=RaisonDuRefus|string;",1],
+    ['src/noyau/parite-refus-type.ts',"export interface V {refus:RaisonDuRefus|null}",0],
+    ['src/noyau/parite-refus-fonction.ts',"export interface V {refus:(id:string)=>RaisonDuRefus|null}",0],
+    ['src/noyau/parite-refus-objet.ts',"export type V={refus:{id:string}};",0],
+    ['src/noyau/edition/parite-refus-auteur.ts',"export interface V {refus:string}",0],
+    ['src/hote/parite-refus-vue.ts',"export interface V {refus:string|null}",0],
+  ]
+  const resultats=lintFixtures(cas.map(([filePath,code])=>({filePath,code})))
+  for(let i=0;i<cas.length;i++) {
+    const vus=selectionnerMessages(resultats[i],m=>m.ruleId===REGLE)
+    assert.equal(vus.length,cas[i][2],`${cas[i][0]}: ${JSON.stringify(resultats[i].messages)}`)
+    for(const m of vus) {assert.equal(m.severity,2);assert.equal(m.line,1)}
+  }
+})
+
 test('murs/sujet-spec : sous src, la Spécialisation d’une Compétence vit dans sa référence, jamais en clé `spec` à côté de `skill`, ni dans un littéral ni dans un type', () => {
   const REGLE='murs/sujet-spec'
   const cas = [

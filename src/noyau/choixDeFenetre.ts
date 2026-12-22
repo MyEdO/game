@@ -5,7 +5,7 @@
  * ouvre vivent dans la table totale `OUVERTS_DU_CHOIX`, que lisent le refus du verbe (`refusDuChoix`) et les hôtes du
  * noyau (`reglagesDesChoix`) ; son corps vit dans la table totale `CorpsDesChoix`, assemblée par `fabriquesDuNoyau.ts`.
  */
-import type { RaisonDuRefus, RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { nomDuMembre, nomEnVue } from './visionDuGroupe';
@@ -122,11 +122,11 @@ const quantite = <F extends FenetreAChoix>(
 const PARAMETRE_DE_RANGEE = 'pid';
 
 /** Une valeur ouverte, nommée `libelle`, que ferme `refus` (`null` : ouverte). */
-const ouverte = (valeur: ValeurDuReglage['valeur'], libelle: string, refus: RefusDuCanal | null = null): ValeurDuReglage => ({ valeur, libelle, refus });
+const ouverte = (valeur: ValeurDuReglage['valeur'], libelle: string, refus: RaisonDuRefus | null = null): ValeurDuReglage => ({ valeur, libelle, refus });
 /** Oui, puis non, tant que `ouvert` (sur le héros `pid` d'un choix de rangée) ; chacune fermée par la raison de `refus`. */
 const ouiNon = (
   ouvert: (s: Jeu, pid: IdDeHeros | undefined) => boolean,
-  refus: (s: Jeu, v: boolean, cat: Catalogue, pid: IdDeHeros | undefined) => RefusDuCanal | null = () => null,
+  refus: (s: Jeu, v: boolean, cat: Catalogue, pid: IdDeHeros | undefined) => RaisonDuRefus | null = () => null,
 ) => (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): ValeurDuReglage[] =>
   (ouvert(s, pid) ? [true, false].map((v) => ouverte(v, garanti(libelleDuLitteral(v), String(v), 'libellé du booléen'), refus(s, v, cat, pid))) : []);
 
@@ -187,7 +187,7 @@ const vider = (axe: 'viderLePanier' | 'viderLaVente', plein: (m: MerchantState) 
 const objetsALEchoppe = (
   axe: AxeDe<'marchand'>,
   retenu: (it: ItemInstance, m: MerchantState, resolveTrapping: TrappingResolver, cat: Catalogue) => boolean,
-  refus: (it: ItemInstance, resolveTrapping: TrappingResolver, visite: { s: Jeu; m: MerchantState }, cat: Catalogue) => RefusDuCanal | null = () => null,
+  refus: (it: ItemInstance, resolveTrapping: TrappingResolver, visite: { s: Jeu; m: MerchantState }, cat: Catalogue) => RaisonDuRefus | null = () => null,
 ) => reglage('marchand', axe, (s, _pid, cat) => {
   const m = s.merchant;
   if (!m) return [];
@@ -200,7 +200,7 @@ const objetsALEchoppe = (
 const aLEchoppe = (axe: AxeDe<'marchand'>, valeurs: (s: Jeu, m: MerchantState, cat: Catalogue) => readonly ValeurDuReglage[], courant?: (s: Jeu) => ValeurDuReglage['valeur']) =>
   reglage('marchand', axe, (s, _pid, cat) => (s.merchant ? valeurs(s, s.merchant, cat) : []), courant);
 /** Le côté `mode` d'un marché, fermé par `refus`. */
-const duMarche = (mode: ModeDeMarche, refus: RefusDuCanal | null): ValeurDuReglage => ouverte(mode, garanti(libelleDuLitteral(mode), mode, 'côté du marché'), refus);
+const duMarche = (mode: ModeDeMarche, refus: RaisonDuRefus | null): ValeurDuReglage => ouverte(mode, garanti(libelleDuLitteral(mode), mode, 'côté du marché'), refus);
 const baissesDe = (m: MerchantState, it: ItemInstance): number => m.sellHalvings?.[it.uid] ?? 0;
 const enVente = (m: MerchantState, it: ItemInstance): boolean => (m.sellCart ?? []).some((c) => c.uid === it.uid);
 /** Le héros `pid` d'une rangée, hors de toute rangée tout héros : un héros du groupe. */
@@ -391,7 +391,7 @@ const choixDuMarche = (fenetre: FenetreDuMarche) => {
   const formule = () => FORMULES_DES_MARCHES[fenetre];
   const ouvert = (s: Jeu): boolean => garanti(fenetreDuRegistre(fenetre), fenetre, 'fenêtre de marché').ouverte(s);
   const brouillon = (s: Jeu) => (ouvert(s) ? formule().brouillon(s) : undefined);
-  const lots = (s: Jeu, refus: (porteur: string, cargoId: string) => RefusDuCanal | null, cat: Catalogue): ValeurDuReglage[] => (ouvert(s)
+  const lots = (s: Jeu, refus: (porteur: string, cargoId: string) => RaisonDuRefus | null, cat: Catalogue): ValeurDuReglage[] => (ouvert(s)
     ? bulkCarriers(s, cat).flatMap((c) => c.cargo.map((l) => ouverte(l.uid, t('valeur.lot', { lot: findCargoById(l.cargoId, cat)?.label ?? l.cargoId, enc: l.enc, porteur: c.label }), refus(c.id, l.cargoId))))
     : []);
   return {
@@ -769,7 +769,7 @@ export function semaineAReprendre(s: Jeu & Partial<CatalogueDeLaPartie>, cat: Ca
  *  ses bornes, ou la raison qui la ferme ; `null` : il se joue. */
 export function refusDuChoix(
   s: Jeu & Partial<CatalogueDeLaPartie>, fenetre: unknown, axe: unknown, valeur: unknown, pid?: unknown, cat: Catalogue = catalogueDu(s),
-): RefusDuCanal | null {
+): RaisonDuRefus | null {
   return estFenetreAChoix(fenetre) && estAxeDe(fenetre, axe)
     ? refusDuChoixNomme(s, fenetre, axe, valeur, typeof pid === 'string' ? pid : undefined, cat)
     : { motif: 'choixNonDeclare' };
@@ -779,7 +779,7 @@ export function refusDuChoix(
  *  (`refusDuChoix`) ; `null` : il se joue. */
 export function refusDuChoixNomme(
   s: Jeu & Partial<CatalogueDeLaPartie>, fenetre: FenetreAChoix, axe: AxeDuChoix, valeur: unknown, pid?: IdDeRangee, cat: Catalogue = catalogueDu(s),
-): RefusDuCanal | null {
+): RaisonDuRefus | null {
   const declaration = garanti(declarationDuChoixNomme(fenetre, axe), `${fenetre}.${axe}`, 'choix déclaré');
   if (!garanti(fenetreDuRegistre(fenetre), fenetre, 'fenêtre à choix').ouverte(s)) return { motif: 'fenetreFermee' };
   if ((pid !== undefined) !== (declaration.portee === 'rangee')) return { motif: 'choixHorsDeSaRangee' };

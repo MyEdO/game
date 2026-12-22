@@ -5,7 +5,7 @@
  * (`lignesDuLieu`) ; et le geste qui le lui fait suivre (`suivreLePlanDuHeros`). Lecteur PUR, lu par héros comme les
  * gestes d'un objet (`gestesDeLObjet`).
  */
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
 import { equipementManquant, planDuNiveau, type EtapeDuPlan, type ObjetDuPlan } from './monde/planDuNiveau';
@@ -19,7 +19,7 @@ import { garanti } from '../lib/garanti';
 
 /** Ce qui refuse un objet au lieu : aucune échoppe ouverte du lieu ne le porte (`horsDuLieu`), ou la ligne de l'étal qui
  *  le porte le refuse (`etal`, le refus de `lignesDAchat`). */
-export type RefusAuLieu = { genre: 'horsDuLieu' } | { genre: 'etal'; refus: RefusDuCanal };
+export type RefusAuLieu = { genre: 'horsDuLieu' } | { genre: 'etal'; refus: RaisonDuRefus };
 
 /** Une étape du plan : son genre, la Caractéristique ou la référence qu'elle achète, son nom, combien de fois, les points
  *  qu'elle ajoute (Augmentations) et son coût en PX. */
@@ -55,8 +55,8 @@ export function planEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string)
   const etapes = planDuNiveau(c, selectionDuLieu(etat, heroId), cat).map(({ geste: _geste, ...e }): EtapeEnVue => e);
   if (!objets.length && !etapes.length) return null;
   const premier = objets[0]?.refus;
-  const refusDesObjets: RefusDuCanal | null = !premier ? null : premier.genre === 'etal' ? premier.refus : { motif: 'echoppesSansObjet' };
-  const refus: RefusDuCanal | null = refusDeSuivreLePlan(s, heroId) ?? (objets.some((o) => o.refus === null) ? null
+  const refusDesObjets: RaisonDuRefus | null = !premier ? null : premier.genre === 'etal' ? premier.refus : { motif: 'echoppesSansObjet' };
+  const refus: RaisonDuRefus | null = refusDeSuivreLePlan(s, heroId) ?? (objets.some((o) => o.refus === null) ? null
     : etapes[0] ? ((c.xp ?? 0) < etapes[0].cout ? { motif: 'pxDeLaPremiereEtape', px: etapes[0].cout } : null)
     : refusDesObjets);
   return { heros: heroId, etapes, objets, suivre: { geste: { verbe: 'suivreLePlanDuHeros', args: [heroId] }, refus } };

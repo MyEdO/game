@@ -24,7 +24,6 @@ import type { SaisonDeMeteo } from '../engine/travelStages';
 import type {
   EntreeDuJournal,
   RefusNonTentable,
-  RefusDuCanal,
   RaisonDuRefus,
 } from '../engine/journal';
 import type { IssueDOppose } from '../engine/elan';
@@ -2272,7 +2271,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  `label` est du TEXTE JOUEUR marqué (#1318 V8a₁), comme celui de l'étape qui les porte. `refus` =
    *  la CAUSE d'indisponibilité de CETTE option (coût d'Avantage hors de portée…), rendue au survol/
    *  focus/tap par `OptionChooser`/`GatedAction` — jamais en texte inline (arbitrage 2026-08-24). */
-  options?: { key: string; label: PlayerText; detail?: string; refus?: RefusDuCanal }[];
+  options?: { key: string; label: PlayerText; detail?: string; refus?: RaisonDuRefus }[];
   /** Option retenue (clé) — analogue de `result` pour une étape « choix ». */
   chosen?: string;
   /** Clé consommée par `runCascadeImmediate` (résolution immédiate) SEUL — SANS elle, une cascade

@@ -25,7 +25,7 @@ import {
   refusEnRoute,
 } from './compagnies';
 import type { IdDeCompagnie } from './designations';
-import type { RaisonDuRefus, RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import {
@@ -158,8 +158,7 @@ export function refusDuService(s: Jeu, svc: ResolvedPlaceService, compagnie?: Id
   if (noeud && svc.merchantArchetype !== undefined && tenant !== null && 'faction' in tenant && compagnieQuiTientLeNoeud(s, noeud) === undefined) {
     return { motif: 'echoppeFermee', qui: dataLabel(svc.label) };
   }
-  const acces = svc.acces ? refusDAcces(svc.acces, ctx) : null;
-  return acces === null ? null : { motif: 'accesReserve', texte: dataLabel(acces) };
+  return svc.acces ? refusDAcces(svc.acces, ctx) : null;
 }
 
 /** La raison de la fermeture du service `id` du lieu (`refusDuService`), ou `null`. Un id qu'aucun service du lieu ne
@@ -307,7 +306,7 @@ export function offreTenue(s: Jeu, offre: OffreDEtablissement, preneur?: Combata
  *  `conclureLaPrise`), puis le refus de l'offre (`refusDeLOffre`) ; `null` : elle se prend. MyEdO/game#7017. Le refus de
  *  l'offre que le verbe (`refusDePrendreLOffre`), les achats d'interlude, la délégation et la conclusion de son
  *  Marchandage lisent, chacun sous sa fenêtre. PUR. #5477 */
-export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie, pct = 0): RefusDuCanal | null {
+export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie, pct = 0): RaisonDuRefus | null {
   const svc = servicesDuLieu(s, compagnie).find((x) => x.id === etablissement);
   if (!svc) return { motif: 'etablissementInconnu', id: etablissement };
   const ferme = refusDuService(s, svc, compagnie);
@@ -332,7 +331,7 @@ const estUnAchatDInterlude = (s: Jeu, etablissement: string, offreId: string): b
  *  (`estUnAchatDInterlude`), le combat, la décision de groupe d'un achat d'interlude (`refusDeDecisionDeGroupe`), puis le
  *  refus de l'offre (`refusDeLOffreDuService`) ; `null` : elle se prend. Verdict UNIQUE du verbe et de son geste
  *  (`lieuEnVue`). PUR. */
-export function refusDePrendreLOffre(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie): RefusDuCanal | null {
+export function refusDePrendreLOffre(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
   const fenetre = fenetreDuJeu(s);
   const achatDInterlude = estUnAchatDInterlude(s, etablissement, offreId);
   if (fenetre && fenetre.cle !== 'ecranDuLieu' && !achatDInterlude) return { motif: 'mainTenue' };
@@ -390,7 +389,7 @@ const issueDeLOffre = (s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep,
 const sansMarchanderAuChoix = (s: Jeu, step: CascadeStep) => sansMarchander(porteurDuChoix(s, step));
 
 /** Le dénouement d'une prise : refusé, avec la raison que dit `refuserGeste` ; sinon la prise et son prix. */
-type DecisionDeLaPrise = { applique: Applique } & ({ refus: true; raison: RefusDuCanal } | { refus: false; prise: PriseDOffre; prix: Money });
+type DecisionDeLaPrise = { applique: Applique } & ({ refus: true; raison: RaisonDuRefus } | { refus: false; prise: PriseDOffre; prix: Money });
 
 /** Le dénouement de la prise `id` dans le sens `sens` à l'issue `issue` de son Marchandage, lu sur l'état `s` : la prise
  *  résolue de nouveau (`priseDuService`) et son refus rejugé à la variation de l'issue (`refusDeLOffreDuService`), son

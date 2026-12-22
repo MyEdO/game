@@ -2,8 +2,9 @@
  *  l'assise et la fouille de pièce (#1687). */
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDeGeste, type RaisonDuRefus, type RefusDuCanal } from '../engine/journal';
+import { entreeDeGeste, type RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
+import type { ActionGate } from './actionRegistry';
 import {
   actionsAuthorees,
   actionsDe,
@@ -91,14 +92,11 @@ function placesLibres(scene: Scene, entityId: string, cat: Catalogue) {
   return placesDe(scene, entityId, cat).filter((p) => !scene.seatAssignments?.[entityId]?.[p.slotId]);
 }
 
-/** Le verdict d'une offre d'exploration, et ce qui la refuse. */
-interface VerdictDOffre { ok: boolean; reason?: RefusDuCanal }
-
 /** Verdict d'assise d'une offre d'exploration : le clic s'en sert pour choisir l'offre qu'il joue sans rien demander,
  *  dont le verbe dit ensuite le refus (`refusDeJouerAction`) ; la pastille le peint après ce refus. Ouverte par défaut
  *  (`actionsDe` a déjà retiré l'injouable) ; seule l'assise sans place libre se refuse, avec sa raison (arbitrage
  *  2026-08-24 : la raison au survol). */
-export function porteDOffre(scene: Scene, ent: SceneEntity, origine: ActionOfferte['origine'], cat: Catalogue = catalogueDuProcessus()): VerdictDOffre {
+export function porteDOffre(scene: Scene, ent: SceneEntity, origine: ActionOfferte['origine'], cat: Catalogue = catalogueDuProcessus()): ActionGate {
   if (origine !== 'assise' || placesLibres(scene, ent.id, cat).length) return { ok: true };
   return { ok: false, reason: { motif: 'sansPlaceLibre' } };
 }
@@ -129,7 +127,7 @@ export function nomDeLOffreVisee(offres: readonly Pick<Offre, 'id' | 'label'>[],
  *  l'action authorée joue (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`) ;
  *  `null` : elle se joue. Verdict UNIQUE du verbe et de son offre
  *  (`offresDExploration`). PUR. */
-function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: string): RefusDuCanal | null {
+function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: string): RaisonDuRefus | null {
   const ent = s.scene?.entities.find((e) => e.id === entityId);
   const offre = s.scene && ent && !s.dialogue && !enEmbuscade(ent) ? offresDe(s, s.scene, ent).find((o) => o.id === actionId) : undefined;
   const achatDInterlude = s.interlude?.phase === 'achats' && !s.travelPlan
@@ -176,7 +174,7 @@ export function offreAuNegoce<O extends OffrePrise>(offre: O, flow: Flow, pct: n
  *  d'ouverture de `flow` porté par le preneur (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`) ; `null` :
  *  elle se joue. Verdict COMMUN de l'action authorée d'une entité (`refusDeJouerAction`), de l'offre d'un établissement
  *  (`refusDePrendreLOffre`) et de l'Activité d'interlude (`refusDeLActivite`). PUR. LDB 09 l.30 ; LDB 23 l.197 */
-export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow, preneur?: Combatant): RefusDuCanal | null {
+export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow, preneur?: Combatant): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   return refusDAccesDuPreneur(s, offre, preneur)
     ?? (preneur ? refusDuPreneur(preneur, flow, cat) : null)
@@ -186,8 +184,7 @@ export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow,
 /** Le refus de l'accès réservé `acces` (`refusDAcces`) sur l'état `s`, jugé sur le `preneur` seul quand il est donné,
  *  sous le contexte de sa compagnie (`ccDuHeros`). PUR. MyEdO/game#7105 */
 export function refusDAccesDuPreneur(s: JeuDExploration, acces: Pick<OffrePrise, 'when' | 'refus'>, preneur?: Combatant): RaisonDuRefus | null {
-  const refus = refusDAcces(acces, preneur ? ccDuHeros(s, garanti(placeDuHeros(s, preneur.id), preneur.id, 'place du preneur')) : conditionCtxDe(s));
-  return refus === null ? null : { motif: 'accesReserve', texte: dataLabel(refus) };
+  return refusDAcces(acces, preneur ? ccDuHeros(s, garanti(placeDuHeros(s, preneur.id), preneur.id, 'place du preneur')) : conditionCtxDe(s));
 }
 
 /** Refus du `preneur` imposé au premier Test de `flow` : sa Compétence, qu'il ne peut pas tenter (`peutTenter`) ; `null`
@@ -238,7 +235,7 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
   const { offre, flow } = offreAuNegoce(prise.offre, prise.flow, pct);
   const acteur = preneur ? garanti(membreParId(get(), preneur.heroId), preneur.heroId, 'preneur de l’offre')
     : compagnie === undefined ? undefined : porteursDeLaCotisation(get(), { compagnie }).find((h) => !h.dead);
-  const refus: RefusDuCanal | null = prise.debits
+  const refus: RaisonDuRefus | null = prise.debits
     ? (payWithAllocation(get, set, { debits: fromBrassParCle(prise.debits), motif: 'service' }) ? null : { motif: 'apportsHorsBourse' })
     : offre.prix ? payerLePrix(get, set, prixHorsChoix(get(), offre.prix, acteur?.id), { libelle: dataLabel(nom ?? libelle) }) : null;
   if (refus) return void refuserGeste(get, set, refus);
@@ -256,7 +253,7 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
 /** Une offre d'exploration : l'offre d'`actionsDe` à son prix (`offresDe`) et son verdict, le refus de la jouer (`refusDeJouerAction`), sinon
  *  celui de son assise (`porteDOffre`). */
 interface OffreDExploration extends OffreAPrix {
-  gate: VerdictDOffre;
+  gate: ActionGate;
 }
 
 /** Les offres d'exploration d'un porteur, et son nom à l'écran. */

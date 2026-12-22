@@ -718,7 +718,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       const phrase = o.characteristic
         ? t(o.amount >= 0 ? 'codex.op.modificateurDeTest.car.gagne' : 'codex.op.modificateurDeTest.car.subit', { mod, car: deElide(CHAR_LABELS[o.characteristic]), main })
         : t(o.amount >= 0 ? 'codex.op.modificateurDeTest.gagne' : 'codex.op.modificateurDeTest.subit', { mod, main });
-      return o.psych ? `${phrase}${t('codex.op.modificateurDeTest.contre', { traits: o.psych.map((id) => refLabel('psychology', { id }, undefined, cat)).join(t('codex.ou')) })}` : phrase;
+      return o.psych ? `${phrase}${t('codex.op.modificateurDeTest.contre', { traits: o.psych.map((id) => refLabel('psychologies', { id }, undefined, cat)).join(t('codex.ou')) })}` : phrase;
     }
     case 'weatherWard': return t('codex.op.protectionContreLaMeteo');
     case 'deathWard': return t('codex.op.mortSuspendue');

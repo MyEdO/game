@@ -4,7 +4,7 @@
  * joueur qui délègue comme du pilote IA (`jouerPourLIA`). Module feuille sous `fabriquesDuNoyau` : il compose le plan
  * (`monde/planDuNiveau`), l'étal (`merchantFlow`, `lieuFlow`) et les gestes de l'objet sans qu'aucun d'eux ne le lise.
  */
-import type { RaisonDuRefus, RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -37,7 +37,7 @@ function fermerLEtal(actions: ActionsDuNoyau, get: Get): void {
 
 /** L'objet `id` à l'étal ouvert, payé de la bourse du héros `heroId`, rangé chez lui, l'étal fermé, puis porté s'il se porte
  *  (`gestesDeLObjet`). L'article ou le héros que son choix refuse (`refusDuChoixNomme`) rend ce refus, rien de payé. */
-function payerALEtal(actions: ActionsDuNoyau, get: Get, heroId: string, id: string): RefusDuCanal | null {
+function payerALEtal(actions: ActionsDuNoyau, get: Get, heroId: string, id: string): RaisonDuRefus | null {
   const article = refusDuChoixNomme(get(), 'marchand', 'ajouterAuPanier', id);
   if (article) return article;
   actions.fenetreChoisir('marchand', 'ajouterAuPanier', id);
@@ -60,7 +60,7 @@ function payerALEtal(actions: ActionsDuNoyau, get: Get, heroId: string, id: stri
  *  prend (`echoppesAchetables`, `refusDeLOffreDuService`, `prendreLOffre`) et dont l'étal le porte. L'étal est une
  *  décision de groupe (`refusDeDecisionDeGroupe`), refusée avant de l'ouvrir ; l'étal dont le tirage pose son jet au lieu
  *  de s'ouvrir (#273) rend `tirageEnAttente`. */
-function acheterLObjet(actions: ActionsDuNoyau, get: Get, heroId: string, a: AchatDObjet): RefusDuCanal | null {
+function acheterLObjet(actions: ActionsDuNoyau, get: Get, heroId: string, a: AchatDObjet): RaisonDuRefus | null {
   const duGroupe = refusDeDecisionDeGroupe(get());
   if (duGroupe) return duGroupe;
   const compagnie = compagnieDeLaPlace(get(), garanti(placeDuHeros(get(), heroId), heroId, 'héros placé'));
@@ -87,7 +87,7 @@ export function canalDuNoyau(actions: ActionsDuNoyau, get: Get, heroId: string):
       if (a.genre !== 'objet' && !offre) return { motif: 'achatNonOffert', qui: nom };
       if (offre?.refus) return offre.refus;
       const avant = empreinteDAchat(get(), heroId);
-      let refus: RefusDuCanal | null = null;
+      let refus: RaisonDuRefus | null = null;
       if (offre) (actions[offre.geste.verbe] as (...x: unknown[]) => void)(...offre.geste.args);
       else if (a.genre === 'objet') refus = acheterLObjet(actions, get, heroId, a);
       fermerLEtal(actions, get);

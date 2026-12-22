@@ -15,7 +15,7 @@
  *  - IMMÉDIAT (`runCascadeImmediate`) — repos de plusieurs jours, reprise auto, triche de recette :
  *    on lance chaque étape (RNG, sans influence) et on applique sa conséquence, sans modale.
  */
-import { campDuJet, entreeDeRefus, type AttenteDEtape, type EntreeDuJournal, type RaisonDuRefus, type RefusDuCanal } from '../engine/journal';
+import { campDuJet, entreeDeRefus, type AttenteDEtape, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import type { IconId } from '../data/schemas/icons';
@@ -2604,8 +2604,8 @@ export function jouerLesFenetresDuPiloteIA(get: Get): void {
 /** Joue `geste` au nom de l'IA qui conduit `acteurId` (#5042), en combat comme hors combat : au siège qui le tient
  *  (`siegeDe`), sous le PILOTE IA, puis les fenêtres que ce geste ouvre à son porteur (`jouerLesFenetresDuPiloteIA`). Le
  *  geste ne tient que les verbes du joueur (`ActionsDuNoyau`). Rend le premier refus dit au pilote, sinon `null`. */
-export function jouerPourLIA(get: Get, acteurId: string, geste: (actions: ActionsDuNoyau) => void): RefusDuCanal | null {
-  let refus: RefusDuCanal | null = null;
+export function jouerPourLIA(get: Get, acteurId: string, geste: (actions: ActionsDuNoyau) => void): RaisonDuRefus | null {
+  let refus: RaisonDuRefus | null = null;
   withActingSeat(siegeDe(get(), acteurId), () => {
     geste(get());
     jouerLesFenetresDuPiloteIA(get);

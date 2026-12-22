@@ -14,7 +14,7 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { ecrireActeur, meneurDuMonde } from './monde/combatants';
 import { ecrireLesPorteurs } from './monde/carrier';
-import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type RefusDuCanal, type SourceDuFait } from '../engine/journal';
+import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import {
   compagnieParId,
   effectifDeLaCompagnie,
@@ -163,7 +163,7 @@ export const prixHorsChoix = (s: Jeu, prix: Prix, preneurId?: string): PrixResol
 /** Pourquoi le prix résolu ne se paie pas : son montant (`refusDuMontant`), puis le premier de ses objets que les
  *  inventaires de ses porteurs ne couvrent pas (`refusDesObjets`), puis son fret que le lieu du groupe ne tient pas
  *  (`refusDuFret`) ; `null` s'il se paie. */
-export function refusDuPrix(s: EtatDesCompagnies & EtatDesObjets & EtatDuFret, prix: PrixResolu): RefusDuCanal | null {
+export function refusDuPrix(s: EtatDesCompagnies & EtatDesObjets & EtatDuFret, prix: PrixResolu): RaisonDuRefus | null {
   const refus = refusDuMontant(s, prix.montant, prix.cotisation);
   if (refus) return refus;
   const porteurs = porteursDeLaCotisation(s, prix.cotisation);
@@ -172,7 +172,7 @@ export function refusDuPrix(s: EtatDesCompagnies & EtatDesObjets & EtatDuFret, p
 
 /** Paie le prix résolu, son montant, ses objets (le journal dit le fait d'argent et de possession de chaque payeur, sous
  *  `source`, ce qui le fait payer) puis son fret, ou rend son refus sans rien débiter. MyEdO/game#6850 */
-export function payerLePrix(get: Get, set: Set, prix: PrixResolu, source: SourceDuFait | undefined): RefusDuCanal | null {
+export function payerLePrix(get: Get, set: Set, prix: PrixResolu, source: SourceDuFait | undefined): RaisonDuRefus | null {
   const refus = refusDuPrix(get(), prix);
   if (refus) return refus;
   const debits = payFromGroup(get, set, prix.montant, { motif: MOTIF_DU_PRIX }, prix.cotisation);

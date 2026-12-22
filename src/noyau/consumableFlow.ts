@@ -14,7 +14,7 @@
  * garde son échéance quel que soit l'exécuteur qui la reprend (`applyLeafOps`/`leafOpsCtx`). Les ops
  * IMPURES `delayed` (Bonnet de fou/Délice de Ranald/Belladone) sont PROGRAMMÉES (`scheduleDelayedOps`).
  */
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
 import { cleDeDose, consommableDe, consumableUntilTime, bakeConsumableFlow, doseDejaPrise, prendreLaDose, type PeriodeDeDose } from '../engine/consumables';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -130,7 +130,7 @@ function doseDe(s: EtatDeConsommation, item: ItemInstance): { cle: string; perio
 
 /** Refus d'utiliser un objet, geste du groupe engagé, par `hero` hors des héros en jeu (`acteursEnJeu`) : hors de la
  *  rencontre, ou en réserve d'une compagnie ; `null` s'il est en jeu. MyEdO/game#5251 */
-export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant): RefusDuCanal | null {
+export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant): RaisonDuRefus | null {
   if (acteursEnJeu(s).some((c) => c.id === hero.id)) return null;
   return s.party.some((h) => h.id === hero.id) ? { motif: 'consommableHorsRencontre', qui: nomDe(hero) } : { motif: 'objetHorsDesHeros' };
 }
@@ -140,7 +140,7 @@ export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant
  *  son effet réussi n'aurait rien à lui changer (`reussiteSansObjet`, jugée avant le Test au boire) : l'objet n'est pas
  *  perdu pour rien. Verdict UNIQUE d'`utiliserLObjet` et de son offre (`gestesDeLObjet`), avant toute consommation.
  *  LDB 72 l.24 */
-export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, flow: Flow): RefusDuCanal | null {
+export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, flow: Flow): RaisonDuRefus | null {
   const horsDuJeu = refusHorsDuJeu(s, hero);
   if (horsDuJeu) return horsDuJeu;
   const dose = doseDe(s, item);

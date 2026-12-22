@@ -18,8 +18,8 @@ import { zonesDeLEtat } from './ecran.testkit';
 import type { Bouton, Choix, Element, Entite, FicheOuverte, Puce } from './elements';
 import { jouerLeJeu, type PartieDeLHote } from './jouerLeJeu';
 import { tenueDesJetons } from './partie';
-import type { RefusDuCanal } from '../engine/journal';
-import { refusDit } from '../noyau/codex/refus';
+import type { RaisonDuRefus } from '../engine/journal';
+import { humanizeRefus } from '../noyau/codex/refus';
 
 const ID = 'heros';
 const { carriere: CARRIERE, talent: TALENT } = poserLaCarriereDeTest('progression');
@@ -97,8 +97,8 @@ describe('la fiche d’un membre du groupe ouvre toute chose au volet (#7066)', 
         const b = e.type === 'puce' && e.page ? boutonDe(e.page.elements, 'acheter') : undefined;
         return b ? [{ id: e.id, jeu: b.jeu, refus: b.refus, detail: b.detail }] : [];
       });
-      const attendues = (prefixe: string, offres: { ref: { id: string; spec?: string }; cout: number | null; geste: { verbe: string; args: unknown[] }; refus: RefusDuCanal | null }[]) =>
-        offres.map((x) => ({ id: `${prefixe}/${refKey(x.ref.id, x.ref.spec)}`, jeu: { type: x.geste.verbe, args: x.geste.args }, refus: refusDit(x.refus), detail: x.cout === null ? null : t('ecran.px', { px: x.cout }) }));
+      const attendues = (prefixe: string, offres: { ref: { id: string; spec?: string }; cout: number | null; geste: { verbe: string; args: unknown[] }; refus: RaisonDuRefus | null }[]) =>
+        offres.map((x) => ({ id: `${prefixe}/${refKey(x.ref.id, x.ref.spec)}`, jeu: { type: x.geste.verbe, args: x.geste.args }, refus: humanizeRefus(x.refus), detail: x.cout === null ? null : t('ecran.px', { px: x.cout }) }));
       expect(lues('competences').sort((a, b) => a.id.localeCompare(b.id))).toEqual(attendues('competence', offresDeCompetence(vue)).sort((a, b) => a.id.localeCompare(b.id)));
       expect(lues('talents')).toEqual(attendues('talent', offresDeTalent(vue)));
       expect(section(etat, 'talents').find((e) => e.id === 'groupe/offerts'), 'les Talents à apprendre sous leur intertitre').toMatchObject({ type: 'ligne', texte: t('ecran.progression.offertes') });
@@ -113,7 +113,7 @@ describe('la fiche d’un membre du groupe ouvre toute chose au volet (#7066)', 
     try {
       const refus = offresDeCarac(buildAdvancementView(o.partie.etat(), o.partie.etat().party[0])).find((x) => x.id === carac.id)!.refus;
       expect(refus, 'le noyau la refuse').not.toBeNull();
-      expect(boutonDe(volet(o.partie.etat(), `carac/${carac.id}`).elements, 'augmenter')?.refus).toBe(refusDit(refus));
+      expect(boutonDe(volet(o.partie.etat(), `carac/${carac.id}`).elements, 'augmenter')?.refus).toBe(humanizeRefus(refus));
     } finally { o.partie.fermer(); }
   });
 
@@ -154,7 +154,7 @@ describe('le volet de la carrière : le niveau suivant et le changement de carri
       for (const b of carrieres) {
         expect(b.detail).toBe(t('ecran.px', { px: vue.changeCostFor(b.id) }));
         expect(b.jeu).toEqual({ type: 'changerDeCarriere', args: [ID, b.id, 1] });
-        expect(b.refus).toBe(refusDit(vue.refusChangementVers(b.id)));
+        expect(b.refus).toBe(humanizeRefus(vue.refusChangementVers(b.id)));
       }
     } finally { o.partie.fermer(); }
   });

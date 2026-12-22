@@ -222,7 +222,6 @@ import {
   type EntreeDuJournal,
   type RaisonDuRefus,
   type SourceDuFait,
-  type RefusDuCanal,
 } from '../engine/journal';
 import { refuserGeste } from './refusVisible';
 
@@ -628,7 +627,7 @@ export interface EchoppeDInterlude {
   id: string;
   libelle: string;
   geste: GesteDuNoyau;
-  refus: RefusDuCanal | null;
+  refus: RaisonDuRefus | null;
 }
 
 /** L'accès marchand du groupe, utilisé aussi pour décider si la phase des achats a lieu : l'offre d'achat de chaque

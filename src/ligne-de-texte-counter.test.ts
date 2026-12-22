@@ -16,7 +16,6 @@ import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 /** Stock RESTANT par fichier de production (`src/`, `hotes/`). */
 const RESTANT: Record<string, number> = {
   'src/engine/exposure.ts': 1,
-  'src/engine/journal.ts': 1,
   'src/engine/ops.ts': 1,
   'src/engine/trauma.ts': 1,
   'src/engine/vehicle.ts': 1,

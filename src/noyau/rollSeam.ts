@@ -65,7 +65,7 @@ import {
   roulerDe,
 } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
-import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type RefusNonTentable, type RefusDuCanal } from '../engine/journal';
+import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type RefusNonTentable } from '../engine/journal';
 import type { VainqueurOppose } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
@@ -1146,7 +1146,7 @@ export interface ChoiceSpec {
   /** Les VOIES offertes. `label` est du TEXTE JOUEUR marqué (#1318 V8a₁) : un bouton de choix est lu
    *  par le joueur au même titre que le titre de l'étape — le murage vaut donc aussi pour lui. `refus` =
    *  la cause qui FERME cette voie, recopiée sur l'étape (`CascadeStep.options`). */
-  options: readonly { key: string; label: PlayerText; detail?: string; refus?: RefusDuCanal }[];
+  options: readonly { key: string; label: PlayerText; detail?: string; refus?: RaisonDuRefus }[];
   /** Clé retenue d'office par une résolution IMMÉDIATE (`runCascadeImmediate`) — l'une des `options`. */
   defaultChoice?: string;
   /** Enjeu annoncé avant le choix, lorsque les options modifient un test à venir. */

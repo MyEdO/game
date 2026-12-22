@@ -25,8 +25,8 @@ import { testScene } from '../../scenes/test-fixture';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { nomDe } from '../../engine/nom';
-import type { RefusDuCanal } from '../../engine/journal';
-import { refusDit } from '../../noyau/codex/refus';
+import type { RaisonDuRefus } from '../../engine/journal';
+import { humanizeRefus } from '../../noyau/codex/refus';
 
 afterEach(resetCadence);
 
@@ -79,9 +79,9 @@ function relierLeBanc(banc: Pick<Banc, 'getState'>) {
       intentions.push(action);
       if (!hoteOuvert) return;
       const geste = withActingSeat(siege, () => gesteDuVerbe(banc.getState(), { type: action, args }, SANS_PISTE));
-      let refus: RefusDuCanal | undefined;
+      let refus: RaisonDuRefus | undefined;
       appliquerLIntentionDUnSiege(banc.getState, siege, geste.type, geste.args, (raison) => { refus = raison; });
-      return refus && refusDit(refus);
+      return refus && humanizeRefus(refus);
     },
     getSnapshot: () => instantaneDeLaCoop(banc.getState()),
   });
@@ -335,9 +335,9 @@ describe('#3235 — le verdict de l’hôte revient au siège qui a joué', () =
       build: 'test',
       applyIntent: (action, args, siege) => {
         sieges.push(siege);
-        let refus: RefusDuCanal | undefined;
+        let refus: RaisonDuRefus | undefined;
         appliquerLIntentionDUnSiege(get, siege, action, args, (raison) => { refus = raison; });
-        return refus && refusDit(refus);
+        return refus && humanizeRefus(refus);
       },
       getSnapshot: () => instantaneDeLaCoop(get()),
     });

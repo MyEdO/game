@@ -169,7 +169,6 @@ import {
   creationDuSiege,
   fabriqueLocale,
   type RaisonDuRefus,
-  type RefusDuCanal,
 } from '../noyau/index';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
@@ -480,7 +479,7 @@ export interface OffreEnVue {
   n: number;
   cout: string | null;
   economie: Offre['def']['coutAction'];
-  refus: RefusDuCanal | null;
+  refus: RaisonDuRefus | null;
   /** L'offre est armée (`offreArmee`) : son intention visée, ou son mode celui du combat. */
   armee: boolean;
   /** Le geste qui joue l'offre sans argument (`Offre.geste`) ; `null` : elle s'offre par candidat, ou sa case attend un
@@ -499,7 +498,7 @@ export interface CandidatEnVue {
   porteur?: string;
   ctx: Offre['args'];
   geste: GesteDuNoyau | null;
-  refus: RefusDuCanal | null;
+  refus: RaisonDuRefus | null;
   armee: boolean;
 }
 
@@ -616,7 +615,7 @@ export interface Projection {
      *  des corps que le plateau montre lui-même (`TerrainEnVue.parLeMonde`). */
     entites: { liste: EntiteProjetee[]; enPlus: number };
   };
-  refus: { raison: RefusDuCanal; nonce: number } | null;
+  refus: { raison: RaisonDuRefus; nonce: number } | null;
   journal: number;
 }
 

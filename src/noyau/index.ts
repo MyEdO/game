@@ -74,7 +74,7 @@ export {
   type FaitDObjet,
   type IssueDObjet,
 } from '../engine/faits';
-export { humanizeRefus, refusDit, libelleDeLaFermeture } from './codex/refus';
+export { humanizeRefus, libelleDeLaFermeture } from './codex/refus';
 export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeSansObjet, libelleDeLEntite, libelleDeLEvenement } from './codex/humanize';
 export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
@@ -89,7 +89,6 @@ export {
   type EntreeDuCoup,
   type EntreeDuJournal,
   type RaisonDuRefus,
-  type RefusDuCanal,
   type EtapeDuSort,
   type EtenduAcheveParUnFait,
   type FaitDuGrappin,

@@ -37,7 +37,7 @@ import { lesDesA } from './battleRng.testkit';
 import { jetsEnVue } from './jetsEnVue';
 import { etapeCourante, marchander, poserLeDeDuMarchandeur, prixEnVue, trancher } from './cargaison.testkit';
 import { echoppesDInterlude } from './interludeFlow';
-import { entreeDeRefus, type RefusDuCanal } from '../engine/journal';
+import { entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { MARCHANDAGE } from '../engine/bargain';
 import { refusDuRepos } from './restFlow';
@@ -394,7 +394,7 @@ function aLInterlude(banc: Banc): Banc {
 const portIci = (banc: Banc) => servicesDuLieu(banc.getState()).find((svc) => svc.kind === sorte(PORT))!;
 /** Prend l'offre `offreId` du port du comptoir, sans Marchandage : son refus (`refusDeLOffreDuService`), sinon la prise
  *  (`conclureLaPrise`). */
-function prendre(banc: Banc, offreId: string): RefusDuCanal | null {
+function prendre(banc: Banc, offreId: string): RaisonDuRefus | null {
   const svc = portIci(banc);
   const refus = refusDeLOffreDuService(banc.getState(), svc.id, offreId);
   if (refus) return refus;

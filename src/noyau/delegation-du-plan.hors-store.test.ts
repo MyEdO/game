@@ -19,7 +19,7 @@ import { canalDuNoyau } from './delegationDuPlan';
 import { echoppesDInterlude } from './interludeFlow';
 import { nomDe } from '../engine/nom';
 import { toMoney } from '../engine/money';
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 
 let banc: Banc;
 let lu: BancDuPlan;
@@ -134,7 +134,7 @@ describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Invité' }, connection: 'connecte', ownership: { a1: 1 }, slots: [1, 1, 0, 0] } });
     const ouvertures: boolean[] = [];
     const stop = banc.subscribe((s, p) => { if (!!s.merchant !== !!p.merchant) ouvertures.push(!!s.merchant); });
-    const refus: RefusDuCanal[] = [];
+    const refus: RaisonDuRefus[] = [];
     const issue = appliquerLIntentionDUnSiege(g, 1, 'suivreLePlanDuHeros', ['a1'], (x) => refus.push(x));
     stop();
     expect(issue).toBe('appliquee');

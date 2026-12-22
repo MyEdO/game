@@ -54,7 +54,6 @@ export {
   fromBrass,
   prixDAchat,
   humanizeRefus,
-  refusDit,
   refusDuMontant,
   refLabel,
   toBrass,

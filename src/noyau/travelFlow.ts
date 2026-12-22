@@ -145,7 +145,6 @@ import {
   type EntreeDuJournal,
   type RaisonDuRefus,
   campDuJet,
-  type RefusDuCanal,
 } from '../engine/journal';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -523,7 +522,7 @@ function trajetDIci(s: Jeu, routeId: string): { from: MapPlace; route: MapRoute;
 /** Refus de partir sur `routeId` en `mode` (`null` : `partirEnVoyage` part, ou diffère à l'aube). Lu en tête
  *  par `partirEnVoyage` et par le bouton de départ de la carte du monde (#3059). La nuit (`departureGated`)
  *  et la route du jour faite (`routeDuJourFaite`) DIFFÈRENT le départ, ils ne le refusent pas. */
-export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: string, mode: TravelMode, opts: OptionsDeDepart = {}): RefusDuCanal | null {
+export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: string, mode: TravelMode, opts: OptionsDeDepart = {}): RaisonDuRefus | null {
   if (s.battle) return { motif: 'departEnCombat' };
   if (s.tourDeCampagne) return { motif: 'deplacementParOrdre' };
   if (s.site?.lieu) return { motif: 'siteDejaOuvert' };
@@ -535,7 +534,7 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   const ctx = condCtx(() => s);
   // #684
   const ferme = refusDAcces(route, ctx);
-  if (ferme !== null) return { motif: 'accesReserve', texte: dataLabel(ferme) };
+  if (ferme !== null) return ferme;
   // MyEdO/game#7023
   if (!routesConnues(s.worldMap!, from.id, ctx).some((r) => r.id === route.id)) return { motif: 'destinationInconnue' };
   const refus = refusDuTrajet(s, 'groupe', route, from.id, mode, opts);

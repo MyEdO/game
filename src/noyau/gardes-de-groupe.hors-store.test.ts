@@ -28,7 +28,7 @@ import { hasCondition, poserLEtat } from '../engine/conditions';
 import { ouvrirDialogue, reponsesDuNoeud } from './dialogue';
 import type { Dialogue } from './monde/scene';
 import type { Combatant } from '../engine/types';
-import { refusDit } from './codex/refus';
+import { humanizeRefus } from './codex/refus';
 import { toMoney } from '../engine/money';
 
 let banc: Banc;
@@ -226,7 +226,7 @@ describe('dialogue — le refus d’une réponse est un TEXTE, dit par le choix 
     banc.setState({ party: [a], net: { ...initialNet(), mode: 'hote', gmSeat: 1, seatNames: { 1: 'Greta' } } });
     banc.setState({ screen: 'campaign', dialogue: ouvrirDialogue(get(), dlg) });
     const clic = { type: 'fenetreChoisir', args: ['dialogue', 'reponse', 'payer'] };
-    expect(boutonsDuVerbe(get(), 'fenetreChoisir').map((b) => b.refus)).toEqual([refusDit(refusDeLIntention(get(), clic))]);
+    expect(boutonsDuVerbe(get(), 'fenetreChoisir').map((b) => b.refus)).toEqual([humanizeRefus(refusDeLIntention(get(), clic))]);
     expect(refusDeLIntention(get(), clic)).toEqual({ motif: 'decideParUnAutreSiege', siege: 'Greta' });
     get().fenetreChoisir('dialogue', 'reponse', 'payer');
     expect(dernier(), 'le corps dit le même refus que l’écran').toEqual(refusDeLIntention(get(), clic));

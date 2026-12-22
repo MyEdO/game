@@ -58,7 +58,7 @@ function offre(partie: Partie, enc: number): string {
 }
 
 /** Le refus du dernier geste de `partie`, dit à l’écran (`refuserGeste`). */
-const refusDit = (partie: Partie) => partie.etat().refus?.raison;
+const refusPose = (partie: Partie) => partie.etat().refus?.raison;
 
 describe('#3059 — achat de cargaison : un seul refus pour l’écran et le geste', () => {
   it('lot sous le minimum : refusé par le devis, et le geste ne charge rien en le disant', () => {
@@ -69,7 +69,7 @@ describe('#3059 — achat de cargaison : un seul refus pour l’écran et le ges
       expect(devis.refus).toEqual({ motif: 'lotMinimal', min: minCargoEnc() });
       acheter(partie, 'convoi', cargoId, minCargoEnc() - 1);
       expect(carrierById(partie.etat(), 'convoi')!.cargo).toEqual([]);
-      expect(refusDit(partie)).toEqual({ motif: 'lotMinimal', min: minCargoEnc() });
+      expect(refusPose(partie)).toEqual({ motif: 'lotMinimal', min: minCargoEnc() });
     } finally {
       partie.fermer();
     }
@@ -125,7 +125,7 @@ describe('#3059 — achat de cargaison : bourse sous le prix plancher au meilleu
       expect(fenetres()).toEqual(avant);
       expect(carrierById(partie.etat(), 'convoi')!.cargo).toEqual([]);
       const refus = { motif: 'bourseSousPlancher', plancher: { gold: 88, silver: 0, brass: 0 } };
-      expect(refusDit(partie)).toEqual(refus);
+      expect(refusPose(partie)).toEqual(refus);
       expect(devisDAchatDeCargaison(partie.etat(), 'convoi', 'metal', 10)).toMatchObject({ estimationGold: 110, plancherGold: 88, refus });
     } finally {
       partie.fermer();
@@ -165,7 +165,7 @@ describe('#3059 — bradage à la halle : refusé hors d’un Lieu ayant le Comm
       partie.envoyer({ type: 'fenetreChoisir', args: ['marcheDeTerre', 'jeter', 'lot-2'] });
       expect(carrierById(partie.etat(), 'convoi')!.cargo).toEqual([lot]);
       expect(bourseOf(partie.etat().party[0])).toEqual(bourse);
-      expect(refusDit(partie)).toEqual({ motif: 'bradageRefuse', cargaison: { id: 'metal' } });
+      expect(refusPose(partie)).toEqual({ motif: 'bradageRefuse', cargaison: { id: 'metal' } });
     } finally {
       partie.fermer();
     }

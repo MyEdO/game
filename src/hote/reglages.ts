@@ -5,7 +5,7 @@
  * compose aussi dans le catalogue de la partie ouverte.
  */
 import {
-  refusDit,
+  humanizeRefus,
   blessuresAuxArmesOffertes,
   coeurDeLaPartie,
   DIFFICULTY_NAMES,
@@ -222,7 +222,7 @@ function domaineEnEntite(groupe: string, offertes: readonly OptionalRule[], surc
  *  cœur, qui n'offre que ses règles (`regleOffertePour`), `null` sans partie, où valent les règles `regles` de l'hôte. */
 export function zonesDesReglages(stockage: Stockage | null, regles: Readonly<Record<string, RuleValue>>, etat: Pick<JeuDuNoyau, 'battle' | 'net' | 'catalogue'> | null): ZonesDesReglages {
   const verrou = reglesMaisonMutables(etat ?? { battle: null, net: initialNet() });
-  const refus = verrou.mutable ? null : refusDit(verrou.reason, etat?.catalogue);
+  const refus = verrou.mutable ? null : humanizeRefus(verrou.reason, etat?.catalogue);
   const surcharges = etat?.catalogue.composition.regles ?? regles;
   const offertes = reglesOffertes(etat?.catalogue ?? null);
   const groupes = [...new Set(offertes.map((r) => r.group))];
@@ -272,7 +272,7 @@ export function jouerUnReglage<R>(
   const conforme = valeurConforme(regle, valeur);
   if (geste.type === 'regle' && !conforme) return refuser('validation', t('refus.valeurNonConforme', { valeur: JSON.stringify(valeur), id: regle.id }));
   const verrou = reglesMaisonMutables(partie?.etat() ?? { battle: null, net: initialNet() });
-  if (!verrou.mutable) return refuser('regle', refusDit(verrou.reason, partie?.etat().catalogue));
+  if (!verrou.mutable) return refuser('regle', humanizeRefus(verrou.reason, partie?.etat().catalogue));
   const reglees = geste.type === 'retablir'
     ? remettreUneRegleMaison(stockage, regles, partie, regle.id)
     : reglerUneRegleMaison(stockage, regles, partie, regle.id, valeur as RuleValue);

@@ -1,5 +1,6 @@
 import type { IconId } from '../data/schemas/icons';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
+import type { FauteDeDonnee } from './fauteDeDonnee';
 import type { FaitApplique, FaitDeDureeDeMaladie, ObjetTenu } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
@@ -288,7 +289,8 @@ type RefusPourLAuteur =
       | 'documentInconnu' | 'entiteAbsente' | 'sceneInconnue' | 'marchandAbsent'
       | 'lieuInconnu' | 'compagnieInconnue' | 'factionInconnue' | 'etablissementInconnu'
       | 'rencontreInconnue' | 'adversaireAttendu' | 'adversaireSansEmplacement' | 'regleOptionnelleInconnue' | 'ficheInconnue'
-      | 'pretireInconnu' | 'jeuInconnu' | 'rangeeInconnue' | 'indiceInconnu' | 'archetypeInconnu'; id: string }
+      | 'pretireInconnu' | 'jeuInconnu' | 'rangeeInconnue' | 'indiceInconnu' | 'archetypeInconnu'
+      | 'carriereInconnue' | 'especeInconnue'; id: string }
   | { motif: 'valeurNonConforme'; id: string; valeur: string }
   | { motif: 'membreHorsReserve'; id: string; compagnie: string }
   | { motif: 'autreEtape'; vise: string; etape: PlayerText; id: string; attendu: AttenteDEtape }
@@ -307,7 +309,15 @@ type RefusPourLAuteur =
   | { motif: 'sceneSansRencontre'; lieu: NomDeDonnee; scene: string; rencontre: string }
   | { motif: 'departProfilInconnu'; lieu: NomDeDonnee; compagnie: NomDeDonnee; profil: string }
   | { motif: 'ambitionInconnue' | 'ambitionPersonnelle'; lieu: NomDeDonnee; compagnie: NomDeDonnee; ambition: string }
-  | { motif: 'ambitionSansOrdres'; lieu: NomDeDonnee; compagnie: NomDeDonnee; ambition: string; profil: string };
+  | { motif: 'ambitionSansOrdres'; lieu: NomDeDonnee; compagnie: NomDeDonnee; ambition: string; profil: string }
+  | { motif: 'especeSansCarriere'; espece: { id: string }; carriere: { id: string } }
+  | { motif: 'profilEffectif'; recrues: number; effectif: number }
+  | { motif: 'profilPeriode'; periode: number }
+  | { motif: 'ordresPortee'; portee: number }
+  | { motif: 'ordresSeuilDeRepli'; seuil: number }
+  | { motif: 'ordresPesentReplier' }
+  | { motif: 'ordresPoids'; but: string; poids: number }
+  | { motif: 'ordresAllure'; heures: number };
 /** Pourquoi un geste, un Test ou une étape de flux n'a pas lieu, rédigée par `humanizeRefus`. `qui` : le sujet nommé du
  *  refus (personne, compagnie, établissement, indice, Test authoré), figé à sa naissance ; absent (`null`) : personne
  *  dans le groupe. Un champ de nom est un `NomDeDonnee`, jamais une phrase composée. `jetFerme` : ce qui ferme le verbe
@@ -340,14 +350,15 @@ export type RaisonDuRefus =
       | 'etablissementAcheve' | 'compagnieEnDouble' | 'compagnieTenueParUnSiege' | 'compagnieSansMembre' | 'membreEnDouble'
       | 'membreMort' | 'rienASoigner' | 'soigneurSansActe' | 'acteNonPropose' | 'poserHorsDuTour' | 'mainsGantelees'; qui: NomDeDonnee }
   | RefusPourLAuteur
+  | FauteDeDonnee
   | { motif: 'pointsManquants'; car: CharKey }
   | { motif: 'pointsSousLeMinimum'; car: CharKey; min: number }
   | { motif: 'pointsAuDelaDuMaximum'; car: CharKey; max: number }
   | { motif: 'totalDesPoints'; pose: number; total: number }
   | { motif: 'stateLockFlee'; qui: NomDeDonnee; etat: { id: string } }
   | { motif: 'outOfTrade'; objet: NomDeDonnee }
-  | { motif: 'sortsImprimes' | 'sortsDuGabarit' }
-  | { motif: 'horsListes'; sort: { id: string } }
+  | { motif: 'sortsImprimes' | 'sortsDuGabarit' | 'personnageIllisible' | 'personnageDAutreFormat' }
+  | { motif: 'horsListes' | 'horsImprimes'; sort: { id: string } }
   | { motif: 'quota'; sort: { id: string }; liste: NomDeDonnee; n: number }
   | { motif: 'inventoryLocked' | 'backgroundInCombat' | 'xpInCombat' | 'breakInCombat' }
   | { motif: 'objetSansPorteur' | 'giveNotFound' | 'loadoutNotFound' | 'loadoutConjured' | 'loadoutLast' | 'loadoutItemNotFound'
@@ -609,8 +620,6 @@ export type RaisonDuRefus =
   | { motif: 'ordresAttendus' | 'siegeDistant'; sieges: readonly NomDeDonnee[] }
   | { motif: 'dureeDuTourNonEntiere'; duree: number }
   | { motif: 'delaiDOubliNonEntier'; oubli: number };
-/** Un refus : sa raison typée, ou sa phrase. #6853 */
-export type RefusDuCanal = RaisonDuRefus | string;
 /** Le refus nommé d'une ligne non tentable (`RollLineBase.refus`, `ligneSansJet`). */
 export type RefusNonTentable = Extract<RaisonDuRefus, { motif: 'nonTentable' }>;
 
@@ -885,8 +894,8 @@ export const entreeDEtapeDuSort = (etape: EtapeDuSort): EntreeDuJournal => ({ so
  *  porteur, sinon le libellé du navire, de l'Effet ou de l'événement), rédigée par `humanizeSansObjet`. */
 export const entreeDeSansObjet = (nom: PlayerText, raison: RaisonSansObjet): EntreeDuJournal => ({ sorte: 'sansObjet', nom, raison });
 
-/** L'entrée d'un refus dit au journal, rédigée par `humanizeRefus` ; une phrase y est sa ligne. #6853 */
-export const entreeDeRefus = (raison: RefusDuCanal): EntreeDuJournal => (typeof raison === 'string' ? ligneDeTexte(raison) : { sorte: 'refus', raison });
+/** L'entrée d'un refus dit au journal, rédigée par `humanizeRefus`. #6853 */
+export const entreeDeRefus = (raison: RaisonDuRefus): EntreeDuJournal => ({ sorte: 'refus', raison });
 
 /** Une entrée `coup` : un coup d'arme ou de Projectile que l'hôte rédige. */
 export type EntreeDuCoup = Extract<EntreeDuJournal, { sorte: 'coup' }>;

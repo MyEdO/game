@@ -91,7 +91,7 @@ import { encEmbarquable, encLibreNominale, surchargeDuNavireDeCampagne, espacesD
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus, type RefusDuCanal } from '../engine/journal';
+import { entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 
 /** Une offre d'achat générée à l'escale (l.319-331) — Enc disponible + prix de base NOTÉ (le Vin fige son 3d10). */
 export interface PortOffer {
@@ -702,7 +702,7 @@ export function vivresAchetables(vessel: CampaignVessel, facteurAliments = 1, ca
  *  tonneaux d'eau douce au prix du catalogue ; `refus` est `null` quand l'achat passe.
  *  SOURCE UNIQUE d'`avitaillerLeNavire` et de l'écran d'escale. PUR.
  *  LDB 22 l.64 ; CRB 046 l.89 ; MDG 14 l.238, l.248-252 ; MDG 15 l.262 */
-export interface DevisDAvitaillement { vivres: { id: Id<'trapping'>; prix: Money }[]; tonneau: Money; total: Money; refus: RefusDuCanal | null }
+export interface DevisDAvitaillement { vivres: { id: Id<'trapping'>; prix: Money }[]; tonneau: Money; total: Money; refus: RaisonDuRefus | null }
 
 export function devisDAvitaillement(s: Jeu & Partial<CatalogueDeLaPartie>, quantites: QuantitesDeVivres, tonneaux: number): DevisDAvitaillement {
   const { vessel } = s;
