@@ -123,6 +123,18 @@
     "ticket": "#1816"
   },
   {
+    "id": "5e/religion",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Religion (Prières, Bénédictions, Miracles)",
+    "ticket": "#1816"
+  },
+  {
+    "id": "5e/magie",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Magie (règles)",
+    "ticket": "#1816"
+  },
+  {
     "id": "4e/deplacement#navigation-fluviale-tests-de-navigation-msrc",
     "type": "raw.manifest",
     "label": "Navigation fluviale — Tests de Navigation (MSRC)",

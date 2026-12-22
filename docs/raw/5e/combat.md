@@ -7,7 +7,7 @@
 > ⚠️ Agent-généré + vérifié (passe adversariale, ticket #6137) ; chaque citation est recopiée de `Source/` et vérifiée par script contre le texte. Le champ
 > **Implémente** est un lien manuscrit vers le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
 
-Cette fiche couvre, en entier, les cinq chapitres de combat du livre de base 5e (CRB, VO) : `033 - Combat.md`, `034 - Taking Your Turn.md`, `035 - Moving in Combat.md`, `036 - Attacking.md` et `037 - Momentum.md` — ce dernier porte aussi **Leadership in Combat**, **Intimidate in Combat** et **Non-Combat Damage**. Les mécaniques que ces chapitres invoquent sans les définir vivent à leur aire : Critical Wounds et mort (aire `traumatisme`, `CRB 038`, [`traumatisme.md`](traumatisme.md)), Conditions (aire `etats`, `CRB 042`, [`etats.md`](etats.md)), *Fear* et *Terror* (aire `psychologie`, `CRB 041`, [`psychologie.md`](psychologie.md)), Weapon Qualities, Flaws, Reach et bandes de portée (aire `equipement`, `CRB 086`, fiche à extraire), Opposed Tests, Advantage/Disadvantage et double hors combat ([`tests.md`](tests.md)).
+Cette fiche couvre, en entier, les cinq chapitres de combat du livre de base 5e (CRB, VO) : `033 - Combat.md`, `034 - Taking Your Turn.md`, `035 - Moving in Combat.md`, `036 - Attacking.md` et `037 - Momentum.md` — ce dernier porte aussi **Leadership in Combat**, **Intimidate in Combat** et **Non-Combat Damage**. Les mécaniques que ces chapitres invoquent sans les définir vivent à leur aire : Critical Wounds et mort (aire `traumatisme`, `CRB 038`, [`traumatisme.md`](traumatisme.md)), Conditions (aire `etats`, `CRB 042`, [`etats.md`](etats.md)), *Fear* et *Terror* (aire `psychologie`, `CRB 041`, [`psychologie.md`](psychologie.md)), Weapon Qualities, Flaws, Reach et bandes de portée ([`equipement.md`](equipement.md), `CRB 086`), Opposed Tests, Advantage/Disadvantage et double hors combat ([`tests.md`](tests.md)).
 
 ## Sommaire
 
@@ -185,11 +185,11 @@ Les descriptions vivantes sont encouragées, et le GM peut récompenser un bon r
 
 ### Move
 
-Les distances exactes sont **en général sans importance** : le **Movement Attribute** sert de guide, et le GM dit si une destination est trop lointaine pour un seul Turn (`CRB 034 l.15`). Un mouvement **difficile** (escalade, saut — aire `deplacement`, fiche à extraire, `CRB 032`) peut exiger un Skill Test ; dans ce cas il **consomme aussi l'Action** (`CRB 034 l.17`). Distances, charge, désengagement et fuite : topics [MOVING IN COMBAT — MOVEMENT TABLE et Sprinting](#moving-in-combat--movement-table-et-sprinting) et [ENGAGED — Charging, Disengaging et Fleeing](#engaged--charging-disengaging-et-fleeing) (`CRB 034 l.19`).
+Les distances exactes sont **en général sans importance** : le **Movement Attribute** sert de guide, et le GM dit si une destination est trop lointaine pour un seul Turn (`CRB 034 l.15`). Un mouvement **difficile** (escalade, saut — fiche [`deplacement`](deplacement.md), `CRB 032`) peut exiger un Skill Test ; dans ce cas il **consomme aussi l'Action** (`CRB 034 l.17`). Distances, charge, désengagement et fuite : topics [MOVING IN COMBAT — MOVEMENT TABLE et Sprinting](#moving-in-combat--movement-table-et-sprinting) et [ENGAGED — Charging, Disengaging et Fleeing](#engaged--charging-disengaging-et-fleeing) (`CRB 034 l.19`).
 
 ### Action
 
-L'Action sert à **faire quelque chose** : attaquer, sauter de toit en toit, s'arrêter pour évaluer la situation ; ce qu'on peut tenter n'est limité que par l'imagination, les capacités du personnage, l'environnement et le jugement du GM (`CRB 034 l.23`). La procédure est celle de tout Test (`CRB 034 l.25`) : tu décris, **le GM décide si un Test est requis**, puis le résultat est narré par toi et le GM, ce qui clôt l'Action — même procédure que DESCRIBE ACTION, voir [MAKING A TEST](tests.md#making-a-test--déclenchement-et-procédure-du-test). Attaques : topic [ATTACKING — les quatre étapes de l'attaque](#attacking--les-quatre-étapes-de-lattaque) ; prières et magie : aires `religion` et `magie` (fiches à extraire) ; usages de Skills et Talents en combat : aires `competences` et `talents` (fiches à extraire) (`CRB 034 l.27`).
+L'Action sert à **faire quelque chose** : attaquer, sauter de toit en toit, s'arrêter pour évaluer la situation ; ce qu'on peut tenter n'est limité que par l'imagination, les capacités du personnage, l'environnement et le jugement du GM (`CRB 034 l.23`). La procédure est celle de tout Test (`CRB 034 l.25`) : tu décris, **le GM décide si un Test est requis**, puis le résultat est narré par toi et le GM, ce qui clôt l'Action — même procédure que DESCRIBE ACTION, voir [MAKING A TEST](tests.md#making-a-test--déclenchement-et-procédure-du-test). Attaques : topic [ATTACKING — les quatre étapes de l'attaque](#attacking--les-quatre-étapes-de-lattaque) ; prières et magie : fiches [`religion`](religion.md), [`magie`](magie.md) ; usages de Skills et Talents en combat : aires `competences` et `talents` (fiches à extraire) (`CRB 034 l.27`).
 
 **L'exemple du livre** (`CRB 034 l.29-33`) : Molli demande s'il y a un étage, le GM confirme un balcon ; elle y monte et pousse une table par-dessus la rambarde, **en utilisant son Move et son Action**. Le balcon est à portée d'un Turn ; basculer la table exige un **Average (+2 SL) Athletics** Test. Athletics 34, elle obtient 21, soit **–1 SL**, porté à **+1 SL** par le +2 SL de la Difficulty : elle réussit. Le GM décide que chacun en dessous doit réussir un **Opposed Dodge Test contre +3 SL** ou être frappé ; seule Salundra échoue. L'exemple montre qu'un effet d'Action non-attaque peut imposer aux cibles un Test opposé à un SL que fixe le GM ; ce +3 SL n'est pas le SL final de Molli (+1 SL), et l'exemple ne dit pas d'où le GM le tire.
 
@@ -237,8 +237,9 @@ Comme Action, on **choisit une Skill à employer défensivement** : jusqu'au dé
 - [ATTACKING — les quatre étapes de l'attaque](#attacking--les-quatre-étapes-de-lattaque)
 - [Leadership in Combat — ordres, ralliement et transfert de Momentum](#leadership-in-combat--ordres-ralliement-et-transfert-de-momentum) — Tests en Free Action
 - [MAKING A TEST — déclenchement et procédure du Test](tests.md#making-a-test--déclenchement-et-procédure-du-test)
-- aire `deplacement` (fiche à extraire) — escalade, saut (`CRB 032`)
-- aires `religion`, `magie`, `competences`, `talents` (fiches à extraire)
+- fiche [`deplacement`](deplacement.md) — escalade, saut (`CRB 032`)
+- [CASTING TEST — le Test d'incantation](magie.md#casting-test--le-test-dincantation)
+- aires `competences`, `talents` (fiches à extraire)
 
 **Implémente :** [État calculé](../implemente.generated.md#5ecombaton-the-defensive)
 
@@ -307,7 +308,7 @@ La formule *Run movement + SL* (`CRB 035 l.37`) n'a pas de plancher écrit : un 
 
 ### ENGAGED
 
-Quand tu **fais** une Melee Attack ou en **es la cible**, tu deviens **Engaged** avec ton adversaire : deux combattants pris dans un corps-à-corps (`CRB 035 l.29`). Si **aucun des deux n'attaque l'autre pendant un Round complet**, l'engagement cesse (`CRB 035 l.31`). Si un adversaire Engaged utilise son Move **et** son Action pour fuir, tenter de le rattraper peut déclencher une **Pursuit** (aire `deplacement`, fiche à extraire, `CRB 032 l.79-126`) (`CRB 035 l.33`).
+Quand tu **fais** une Melee Attack ou en **es la cible**, tu deviens **Engaged** avec ton adversaire : deux combattants pris dans un corps-à-corps (`CRB 035 l.29`). Si **aucun des deux n'attaque l'autre pendant un Round complet**, l'engagement cesse (`CRB 035 l.31`). Si un adversaire Engaged utilise son Move **et** son Action pour fuir, tenter de le rattraper peut déclencher une **Pursuit** (fiche [`deplacement`](deplacement.md), `CRB 032 l.79-126`) (`CRB 035 l.33`).
 
 La distance d'engagement par défaut n'est pas écrite dans ce chapitre ; elle se lit à la définition de la Reach : une arme **Very Long** engage jusqu'à 4 yards et une **Massive** jusqu'à 6, au lieu de 2 par défaut (`CRB 086 l.42-43`, aire `equipement`), repris au combat (`CRB 036 l.145`, topic Ranged Combat).
 
@@ -397,7 +398,7 @@ L'attaque gratuite du Fleeing se paie en perdant le Momentum (`CRB 035 l.57`), e
 - [MOMENTUM — gagner, perdre et dépenser le Momentum](#momentum--gagner-perdre-et-dépenser-le-momentum)
 - [Outnumbering — Outnumbering et Surrounded](#outnumbering--outnumbering-et-surrounded)
 - [Ranged Combat — opposition au tir, Weapon Groups et Reach](#ranged-combat--opposition-au-tir-weapon-groups-et-reach) — Melee Weapon Reach
-- aire `deplacement` (fiche à extraire) — Pursuits (`CRB 032`)
+- fiche [`deplacement`](deplacement.md) — Pursuits (`CRB 032`)
 - [Broken — brisé : fuite et ralliement](etats.md#broken--brisé--fuite-et-ralliement) (`CRB 042 l.65-69`)
 - [Terror (Rating) — la Terreur](psychologie.md#terror-rating--la-terreur) (`CRB 041 l.41-45`)
 
@@ -501,7 +502,7 @@ La Damage d'un tir se calcule avec « the SL of your successful Ranged Test » (
 - [OPPOSED TESTS — les Tests opposés](tests.md#opposed-tests--les-tests-opposés)
 - [ADVANTAGE AND DISADVANTAGE — inversion des chiffres et cumul](tests.md#advantage-and-disadvantage--inversion-des-chiffres-et-cumul)
 - [Critical Wounds — les deux voies et la perte de Wounds additionnelle](traumatisme.md#critical-wounds--les-deux-voies-et-la-perte-de-wounds-additionnelle) (`CRB 038`)
-- aire `equipement` (fiche à extraire) — Weapon Damage, portées, Armour Points (`CRB 086`)
+- fiche [`equipement`](equipement.md) — Weapon Damage, portées, Armour Points (`CRB 086`)
 - aire `bestiaire` — tables de localisation des anatomies inhabituelles
 
 **Implémente :** [État calculé](../implemente.generated.md#5ecombatsilence-raw-le-sl-des-degats-d-un-tir-oppose)
@@ -544,7 +545,7 @@ Le chapitre de combat ne dit pas comment réparer (le texte de l'armure dit « p
 **Voir aussi** :
 
 - [Critical Hits and Fumbles — OOPS! TABLE et Misfires](#critical-hits-and-fumbles--oops-table-et-misfires) — entrée 3–4
-- aire `equipement` (fiche à extraire) — Improvised Weapons, Armour Points (`CRB 086`)
+- fiche [`equipement`](equipement.md) — Improvised Weapons, Armour Points (`CRB 086`)
 - aire `artisanat` (fiche à extraire) — **Repairing Weapons**, **Repairing Armour** (`CRB 031 l.13-23`)
 
 **Implémente :** [État calculé](../implemente.generated.md#5ecombatreparation-renvoi-a-l-aire-artisanat)
@@ -649,7 +650,7 @@ La définition du double est celle des deux dés : « Rolling a double means bot
 - [Combat Initiative Order — l'ordre d'Initiative](#combat-initiative-order--lordre-dinitiative) — entrée 3–4
 - [Critical Wounds — les deux voies et la perte de Wounds additionnelle](traumatisme.md#critical-wounds--les-deux-voies-et-la-perte-de-wounds-additionnelle) (`CRB 038`)
 - [Stunned — étourdi : Movement réduit et seuil d'Unconscious](etats.md#stunned--étourdi--movement-réduit-et-seuil-dunconscious) (`CRB 042`)
-- aire `equipement` (fiche à extraire) — armes Blackpowder, Engineering, Explosive (`CRB 086`)
+- fiche [`equipement`](equipement.md) — armes Blackpowder, Engineering, Explosive (`CRB 086`)
 
 **Implémente :** [État calculé](../implemente.generated.md#5ecombatle-00-un-double-donc-fumble-ou-misfire)
 
@@ -743,7 +744,7 @@ La Reach (catégories : aire `equipement`, `CRB 086 l.33-47`) a deux effets en c
 - [Combat Modifiers — tables de modificateurs, Aimed Shots et Called Shots](#combat-modifiers--tables-de-modificateurs-aimed-shots-et-called-shots) — Point Blank, Short, Long, Extreme
 - [ENGAGED — Charging, Disengaging et Fleeing](#engaged--charging-disengaging-et-fleeing)
 - [Shooting into a Group — tirer dans un groupe ou dans une mêlée](#shooting-into-a-group--tirer-dans-un-groupe-ou-dans-une-mêlée)
-- aire `equipement` (fiche à extraire) — Weapon Groups, Qualities, Flaws, Reach (`CRB 086`)
+- fiche [`equipement`](equipement.md) — Weapon Groups, Qualities, Flaws, Reach (`CRB 086`)
 - aire `competences` (fiche à extraire) — Specialisations de Melee et de Ranged
 
 **Implémente :** [État calculé](../implemente.generated.md#5ecombatmelee-weapon-reach)
@@ -782,7 +783,7 @@ Le Talent **Rapid Reload** réduit de 1 le Rating du Flaw *Reload* de l'arme emp
 
 - [TAKING YOUR TURN — Move, Action et Free Actions](#taking-your-turn--move-action-et-free-actions)
 - [Ranged Combat — opposition au tir, Weapon Groups et Reach](#ranged-combat--opposition-au-tir-weapon-groups-et-reach)
-- aire `equipement` (fiche à extraire) — Qualities et Flaws (`CRB 086`)
+- fiche [`equipement`](equipement.md) — Qualities et Flaws (`CRB 086`)
 
 **Implémente :** [État calculé](../implemente.generated.md#5ecombatlectures-maison-equipe-plancher-equipage-et-interruption)
 
@@ -860,7 +861,7 @@ Le livre ne dit pas si les lignes de table qui nomment une Condition (*Surprised
 - [SL Modifiers — origine, moment d'application et marge du GM](tests.md#sl-modifiers--origine-moment-dapplication-et-marge-du-gm)
 - [DIFFICULTY AND CHARACTER MODIFIERS — DIFFICULTY TABLE](tests.md#difficulty-and-character-modifiers--difficulty-table)
 - [Surprised — surpris](etats.md#surprised--surpris), [Prone — à terre](etats.md#prone--à-terre), [Entangled — entravé : STRENGTH OF MATERIALS](etats.md#entangled--entravé--strength-of-materials) (`CRB 042`)
-- aire `equipement` (fiche à extraire) — portées, Reach (`CRB 086`)
+- fiche [`equipement`](equipement.md) — portées, Reach (`CRB 086`)
 
 **Implémente :** [État calculé](../implemente.generated.md#5ecombatsilence-raw-cumul-de-la-table-et-des-conditions)
 
@@ -1067,7 +1068,7 @@ L'option de dégâts lit la localisation « using your Strength Test roll » (`C
 
 - [ATTACKING — les quatre étapes de l'attaque](#attacking--les-quatre-étapes-de-lattaque) — minimum d'1 Wound
 - [Entangled — entravé : STRENGTH OF MATERIALS](etats.md#entangled--entravé--strength-of-materials) (`CRB 042`)
-- aire `equipement` (fiche à extraire) — Flaw *Undamaging* (`CRB 086`)
+- fiche [`equipement`](equipement.md) — Flaw *Undamaging* (`CRB 086`)
 - [Critical Wounds — les deux voies et la perte de Wounds additionnelle](traumatisme.md#critical-wounds--les-deux-voies-et-la-perte-de-wounds-additionnelle) (`CRB 038`)
 
 **Implémente :** [État calculé](../implemente.generated.md#5ecombatsilence-raw-la-localisation-tiree-du-strength-test)
@@ -1124,7 +1125,7 @@ La plupart des montures étant plus grandes que les personnages, elles peuvent c
 - [ENGAGED — Charging, Disengaging et Fleeing](#engaged--charging-disengaging-et-fleeing)
 - [Advantage and Disadvantage in combat — inventaire des sources](#advantage-and-disadvantage-in-combat--inventaire-des-sources)
 - aire `bestiaire` — *Size*, *Trained (War)* (`CRB 115`)
-- aire `deplacement` (fiche à extraire) — **Riding a Mount** hors combat (`CRB 032`)
+- fiche [`deplacement`](deplacement.md) — **Riding a Mount** hors combat (`CRB 032`)
 - aire `talents` (fiche à extraire) — *Trick Rider*
 
 **Implémente :** [État calculé](../implemente.generated.md#5ecombatmounted-combat-le-combat-monte)
@@ -1163,7 +1164,7 @@ Le Scatter peut servir **chaque fois qu'une direction aléatoire est requise** (
 **Voir aussi** :
 
 - [Ranged Combat — opposition au tir, Weapon Groups et Reach](#ranged-combat--opposition-au-tir-weapon-groups-et-reach)
-- aire `equipement` (fiche à extraire) — armes Throwing, Quality *Blast* (`CRB 086`)
+- fiche [`equipement`](equipement.md) — armes Throwing, Quality *Blast* (`CRB 086`)
 
 **Implémente :** [État calculé](../implemente.generated.md#5ecombatscatter-la-deviation)
 
@@ -1558,6 +1559,6 @@ La règle du froid renvoie aux Trappings — « Certain Trappings may provide bo
 - [Critical Wounds — les deux voies et la perte de Wounds additionnelle](traumatisme.md#critical-wounds--les-deux-voies-et-la-perte-de-wounds-additionnelle), [Death — mourir de ses blessures et Sudden Death](traumatisme.md#death--mourir-de-ses-blessures-et-sudden-death), [CHARACTERISTIC LOSS et HEALING TIMES AND DOWNTIME — encadrés](traumatisme.md#characteristic-loss-et-healing-times-and-downtime--encadrés) (`CRB 038`)
 - [Prone — à terre](etats.md#prone--à-terre), [Unconscious — inconscient, Helpless et réveil](etats.md#unconscious--inconscient-helpless-et-réveil), [Fatigued — fatigué : -1 SL et repos](etats.md#fatigued--fatigué---1-sl-et-repos) (`CRB 042`)
 - [Jumping Down — chute volontaire](deplacement.md#jumping-down--chute-volontaire) (`CRB 032`) ; véhicules : aire `deplacement`, #6977
-- aire `equipement` (fiche à extraire) — **Coat** (`CRB 089 l.39`)
+- fiche [`equipement`](equipement.md) — **Coat** (`CRB 089 l.39`)
 
 **Implémente :** [État calculé](../implemente.generated.md#5ecombatsilence-raw-without-food-and-water)

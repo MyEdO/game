@@ -377,6 +377,6 @@ Refuser une Favour due : « No-one trusts oath breakers, meaning your Status is 
 - [`avancement.md`](avancement.md) — dépense de PX, *Advance Career*, *Change Career*, perte de niveau, *Training*, *Unusual Learning*
 - [`tests.md`](tests.md) — Fortune (Character Events qui modifient le maximum ou interdisent la dépense), Reroll, Advantage
 - [`carrieres.md`](carrieres.md) — Classes, Status, Standing, Earning Skill
-- aire `maladies` (fiche à extraire) — Bloody Flux (`CRB 046 l.93`)
+- fiche [`maladies`](maladies.md) — Bloody Flux (`CRB 046 l.93`)
 - aire `talents` (fiche à extraire) — *Doomed* (`CRB 047 l.53`)
 - aire `economie` (fiche à extraire) — Availability, Herbs and Draughts, Poisons
