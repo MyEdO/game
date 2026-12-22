@@ -1,7 +1,7 @@
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { qualitesDArtisanat } from '../../data/schemas/catalogue/objets';
 import type { ClasseDeQualite } from '../../data/schemas/grammaire/reference';
-import type { Id } from '../../data/schemas/grammaire/ref';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import { resolveQualities, type QualityCarrier } from './dispatch';
 import { AVAILABILITIES, type Availability, type QualityInstance } from '../types';
@@ -54,18 +54,18 @@ export function shiftAvailability(
   return AVAILABILITIES[Math.max(0, Math.min(AVAILABILITIES.length - 1, idx))];
 }
 
-/** Le genre d'artefact (`artefacts.json`) dont relève l'objet `t` : le sien, ou celui qu'il devient quand on l'enchante ;
- *  `undefined` : aucun. ADE II 04 l.25-36 */
-export function genreDArtefactDe(t: Pick<TrappingData, 'categorie' | 'shield' | 'artefact'>): Id<'artefact'> | undefined {
-  if (t.artefact) return t.artefact.id;
-  if (t.shield) return 'bouclier';
-  switch (t.categorie) {
-    case 'melee':
-    case 'distance': return 'arme';
-    case 'ammunition': return 'fleche';
-    case 'armor': return 'armure';
-    case 'trapping': return undefined;
-  }
+/** Le genre d'artefact (`artefacts.json`) dont relève l'objet `t` : le sien, ou celui qui le couvre quand on l'enchante
+ *  (`categories`, `shield`) ; `undefined` : aucun. ADE II 04 l.25-36 */
+export const genreDArtefactDe = (t: Pick<TrappingData, 'categorie' | 'shield' | 'artefact'>, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'artefacts'> | undefined =>
+  collectionDuCatalogue('artefacts', cat).find(({ id, categories, shield }) =>
+    (t.artefact ? t.artefact.id === id : t.shield ? shield : categories?.includes(t.categorie)));
+
+/** Les Qualités de polarité `polarite` qu'on peut encore choisir pour l'objet `c` : celles d'un ouvrage d'Artisanat
+ *  (`qualitesDArtisanat`) qu'il n'a pas. ADE II 04 l.109, l.113 */
+export function qualitesAuChoix(polarite: 'atout' | 'defaut', c: QualityCarrier, cat: Catalogue = catalogueDuProcessus()): string[] {
+  const { atouts, defauts } = qualitesDArtisanat(cat);
+  const portees = new Set(resolveQualities(c, cat).map((r) => r.id));
+  return (polarite === 'atout' ? atouts : defauts).filter((id) => !portees.has(id));
 }
 
 /** Le nombre minimal d'Atouts de Fabrication d'une Possession de la classe `classe` et d'Encombrement `enc`.

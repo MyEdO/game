@@ -1788,7 +1788,8 @@
     "capabilities": {
       "spellcaster": true,
       "grantGroups": [
-        "magie"
+        "magie",
+        "lanceurs-de-sorts"
       ]
     },
     "valeur": {

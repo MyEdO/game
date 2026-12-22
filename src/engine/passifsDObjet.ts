@@ -6,6 +6,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { OpPassive } from './ops';
+import { refKey } from './careerSlots';
 import { resolveQualities } from './qualities/dispatch';
 import type { EffectSource, ItemInstance, Main } from './types';
 import { isHeld } from './weaponLoad';
@@ -33,13 +34,14 @@ export const passifsDeFicheDesObjets = (c: PorteurDObjets): PassifsDObjet[] =>
   (c.items ?? []).flatMap((objet) => (objet.trappingId && objet.passive?.length && objetAgissant(c, objet)
     ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.passive }] : []));
 
-/** Les passifs des Qualités des objets portés ou tenus de `c`, chaque Qualité une fois. LDB 60 l.54 ; CRB 084 l.47 ;
- *  ADE II 04 l.216 */
+/** Les passifs des Qualités des objets portés ou tenus de `c`, chaque Qualité une fois par argument. LDB 60 l.54 ;
+ *  CRB 084 l.47 ; ADE II 04 l.216 */
 export function passifsDesQualitesPortees(c: PorteurDObjets, cat: Catalogue = catalogueDuProcessus()): PassifsDObjet[] {
   const vues = new Set<string>();
   return (c.items ?? []).filter((it) => isHeld(c, it)).flatMap((objet) => resolveQualities(objet, cat).flatMap((q) => {
-    if (vues.has(q.id)) return [];
-    vues.add(q.id);
+    const cle = refKey(q.id, q.instance.arg);
+    if (vues.has(cle)) return [];
+    vues.add(cle);
     return q.data?.passive?.length ? [{ objet, src: { kind: 'qualite' as const, id: q.id }, ops: q.data.passive }] : [];
   }));
 }

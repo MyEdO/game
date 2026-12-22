@@ -277,7 +277,7 @@ export type AmmoRangeMod = { mult: number } | { add: number };
 export type RangeBandId = RangeeDe<'portee-d-une-arme'>;
 
 /** Atout/Défaut d'arme ou d'armure PORTÉ par un objet/arme au runtime. Forme STRUCTURÉE (id stable du
- *  registre + Indice éventuel) — miroir runtime de `QualityRef` de la donnée, sans l'aplatissement en
+ *  registre + Indice et argument éventuels) — miroir runtime de `QualityRef` de la donnée, sans l'aplatissement en
  *  chaîne « id value » re-parsée par regex. `value` = Indice (Solide N, Recharge N, Protectrice N).
  *  Affichage dérivé par `qualityRefLabel`. */
 export type QualityInstance = {
@@ -286,6 +286,9 @@ export type QualityInstance = {
   /** Indice / magnitude éventuelle (Solide 3, Recharge 2, Taillade 1A — `AA 08 l.87` —, « -10% en
    *  Discrétion » → −10). L'UNITÉ d'affichage vit dans le registre (`QualityData.indice.unite`). */
   value?: number;
+  /** L'argument de la Qualité, un id de sa source (`QualityData.specsSource`), comme `TraitInstance.arg` : ses gabarits
+   *  `$arg` le lisent. ADE II 04 l.118-133, l.159, l.167 */
+  arg?: string;
   majoration?: never;
 } | {
   id: string;
@@ -293,6 +296,7 @@ export type QualityInstance = {
    *  `weaponWithAmmo`, qui ne la transmet jamais. #4346 */
   majoration: number;
   value?: never;
+  arg?: never;
 };
 
 /** Les côtés de montage d'une pièce d'artillerie sur un navire (`FireArc`), dans l'ordre horaire depuis la proue. */

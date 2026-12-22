@@ -174,7 +174,7 @@ const doc = document(
     plancherDuSoin: { label: 'Plancher de la Durée soignée (jours)', hint: 'Jours de Durée en deçà desquels le jour veillé par un soignant ne réduit plus la maladie' },
     protegesDuSoin: { label: 'Protégés du soin', hint: 'Le soignant à la réussite du Test de Guérison, et les autres personnages que ses DR protègent ce jour' },
     soinAuRepos: { label: 'Soin au repos', hint: 'Vrai : le jour veillé ne réduit la Durée que si le patient s’est reposé ce jour' },
-    creationDArtefact: { label: 'Création d’un artefact', hint: 'Les DR du Test étendu et le Talent exigé' },
+    creationDArtefact: { label: 'Création d’un artefact', hint: 'Les DR du Test étendu, le Talent exigé et les issues du produit fini' },
   },
   {
     codex: { keys: ['regles'] },

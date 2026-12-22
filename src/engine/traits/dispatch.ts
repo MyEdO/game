@@ -109,6 +109,7 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
   exposureLevels: 'specSrc.exposure',
   difficulties: 'specSrc.difficulty',
   sorts: 'specSrc.sort',
+  astres: 'specSrc.astre',
   potions: 'specSrc.potion',
   remedes: 'specSrc.symptome',
   poisons: 'specSrc.poison',
@@ -118,7 +119,7 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
 /** Le nom de ce que désigne la source de spécialisations `src` (« Potion »). */
 export const nomDeLaSourceDeSpecs = (src: SpecsSource): string => t(SPEC_SOURCE_KEY[src]);
 
-/** Squelette d'ARGUMENT d'un Trait DÉRIVÉ de son schéma (sous-titre du Codex, remplace le champ figé
+/** Squelette d'ARGUMENT d'un Trait ou d'une Qualité DÉRIVÉ de son schéma (sous-titre du Codex, remplace le champ figé
  *  `prefix`) : `(Indice)` (libellé de `indice`), puis le nom du pool `specsSource` (« (Type de dégâts) »),
  *  puis `(Portée)` si `range`. Ex. `{indice:{label:'Indice'}, specsSource:'damageTypes', range:true}`
  *  → « (Indice) (Type de dégâts) (Portée) ». Trait sans argument → undefined (aucun sous-titre). */
