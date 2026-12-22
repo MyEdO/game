@@ -22,7 +22,7 @@ import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { refusDeDecisionDeGroupe, withActingSeat } from '../netOwnership';
 import { makeRNG } from '../../engine/dice';
-import type { RefusDuCanal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/journal';
 
 const livre = livreDe(catalogueDuBanc());
 let banc: Banc;
@@ -84,7 +84,7 @@ describe('entrée d’un héros au niveau N', () => {
     expect(banc.getState().prochainId).toBe(avant);
     appliquerLIntentionDUnSiege(banc.getState, 1, 'recruterLeHeros', [{ brouillon: d, id: 'g1', niveau: 1 }]);
     expect(banc.getState().party.find((h) => h.id === 'g1')?.careerLevel).toBe(1);
-    let refusDuRemplacement: RefusDuCanal | undefined;
+    let refusDuRemplacement: RaisonDuRefus | undefined;
     appliquerLIntentionDUnSiege(banc.getState, 1, 'remplacerLeHeros', ['g1', { brouillon: d, id: 'g1', niveau: 4 }], (texte) => { refusDuRemplacement = texte; });
     expect(refusDuRemplacement).toEqual(refus);
     expect(banc.getState().party.find((h) => h.id === 'g1')?.careerLevel).toBe(1);
@@ -135,7 +135,7 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
   it('un budget relève de la décision de groupe', () => {
     banc.setState({ net: { ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Invité' }, slots: [0, 0, 0, 1] } });
     const avant = banc.getState().prochainId;
-    let refus: RefusDuCanal | undefined;
+    let refus: RaisonDuRefus | undefined;
     appliquerLIntentionDUnSiege(banc.getState, 1, 'recruterLeHeros', [{ brouillon: brouillon('4e', 'chasseur'), id: 'g1', budget: budget(0) }], (texte) => { refus = texte; });
     expect(refus).toEqual(withActingSeat(1, () => refusDeDecisionDeGroupe(banc.getState())));
     expect(banc.getState().party).toEqual([]);

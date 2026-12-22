@@ -62,7 +62,7 @@ describe('Étape 3 — Servir un poste (availableAttacks + arc)', () => {
     const west = enemyAt('west', 1, 5); // bâbord
     const get = mkGet([g, hull(), east, west], 'N');
     expect(firedAttackBlock(get, g, east, POSTE_UID)).toBeNull(); // dans l'arc tribord → le canon porte
-    expect(firedAttackBlock(get, g, west, POSTE_UID)).toMatchObject({ reason: 'arc' }); // bâbord → hors arc
+    expect(firedAttackBlock(get, g, west, POSTE_UID)).toMatchObject({ motif: 'tirHorsArc' }); // bâbord → hors arc
   });
 
   it('virer le navire au Sud inverse les bords (re-mappe l’arc du poste servi)', () => {
@@ -70,7 +70,7 @@ describe('Étape 3 — Servir un poste (availableAttacks + arc)', () => {
     const east = enemyAt('east', 9, 5);
     const west = enemyAt('west', 1, 5);
     const get = mkGet([g, hull(), east, west], 'S');
-    expect(firedAttackBlock(get, g, east, POSTE_UID)).toMatchObject({ reason: 'arc' });
+    expect(firedAttackBlock(get, g, east, POSTE_UID)).toMatchObject({ motif: 'tirHorsArc' });
     expect(firedAttackBlock(get, g, west, POSTE_UID)).toBeNull();
   });
 });

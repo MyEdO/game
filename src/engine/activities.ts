@@ -10,7 +10,7 @@ import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, PA_PER
 import type { CharKey, Combatant, Difficulty, SkillInstance, Availability } from './types';
 import type { Formula, GameOp } from './ops';
 import type { Prix } from '../data/schemas/grammaire/mecanique';
-import { walkFlow } from './flowCore';
+import { evalCondition, reecrireFlow, walkConditionLeaves, walkFlow, type FlowTest } from './flowCore';
 import { classesDeCarriere } from './groups';
 import type { ModLine } from './combat';
 import { bestSkilledOption, peutTenter, refusNePeutTenter, testeDeLaCle, testValue, type TestDesigne } from './skills';
@@ -67,6 +67,8 @@ export type BattleOutcomeTarget = 'might' | 'startMight' | 'allyTestMod' | 'firs
 /** Cibles d'issue qui sont des RÉSERVOIRS de modificateur de Test, donc CONSOMMABLES par le Test d'une
  *  Activité qui les déclare en `testModFrom` (les deltas de Puissance, eux, ne se dépensent pas). */
 export type BattleTestModPool = Extract<BattleOutcomeTarget, 'allyTestMod' | 'firstRoundBonus' | 'planningBonus'>;
+/** Une préparation qu'une Activité de bataille exige réussie. ADE II 8 l.73, l.104 */
+export type PrerequisDeBataille = NonNullable<ActivityDef['requires']>[number];
 /** MESURE d'armée dont l'ÉCART (allié − ennemi) peut porter une difficulté dérivée (`difficultyFrom`).
  *  `armyMight` = Puissance courante des deux armées (ADE II 8 l.71). Une mesure de plus s'ajoute ici et
  *  dans son résolveur, jamais un mot-clef par Activité. */
@@ -295,6 +297,37 @@ export function classGatedDifficulty(
   const siennes = classesDeCarriere(hero, gate.scope === 'ever' ? 'toujours' : undefined, cat);
   if (gate.classes.some((c) => siennes.has(c))) return base;
   return easeDifficulty(base, -gate.outsidePenalty);
+}
+
+/** L'entrée `d` de `difficultyBy` durcit-elle le Test pour la seule Classe de l'acteur ? */
+function durcitHorsClasse(d: NonNullable<FlowTest['difficultyBy']>[number]): boolean {
+  const lues = new Set<string>();
+  walkConditionLeaves(d.cond, (c) => { lues.add(c.kind); });
+  return lues.size === 1 && lues.has('classeDeCarriere') && 'crans' in d && d.crans < 0;
+}
+
+/** La Classe du héros `hero` durcit-elle l'Activité `def`, par son `classGate` ou par un Test de son Flow ? PURE.
+ *  DSLF 060 l.37 */
+export function subitLeMalusDeClasse(def: ActivityDef, hero: Combatant, cat: Catalogue): boolean {
+  if (classGatedDifficulty(def, hero, cat) !== (def.difficulty ?? DIFFICULTE_PAR_DEFAUT)) return true;
+  let subi = false;
+  if (def.flow) walkFlow(def.flow, (n) => {
+    // lecture déclarée : la donnée de l'Activité, dont le malus de Classe se lit avant la décision du Test
+    if (n.kind === 'test') subi ||= (n.test.difficultyBy ?? []).some((d) => durcitHorsClasse(d) && evalCondition(d.cond, { flags: {}, gameTime: 0, party: [hero] }, cat));
+  });
+  return subi;
+}
+
+/** L'Activité `def` sans son malus de Classe : ni `classGate`, ni Difficulté d'un Test de son Flow que la Classe durcit
+ *  (`durcitHorsClasse`). PURE. DSLF 060 l.37 */
+export function sansMalusDeClasse(def: ActivityDef): ActivityDef {
+  const { classGate: _, ...sans } = def;
+  return !sans.flow ? sans : { ...sans, flow: reecrireFlow(sans.flow, (n) => {
+    if (n.kind !== 'test') return n;
+    // lecture déclarée : la donnée de l'Activité, dont le malus de Classe se retire avant la décision du Test
+    const { difficultyBy = [], ...test } = n.test;
+    return { ...n, test: { ...test, difficultyBy: difficultyBy.filter((d) => !durcitHorsClasse(d)) } };
+  }) };
 }
 
 /** Plafond des revenus d'une semaine par Statut (« le maximum de vos revenus standards », Réputation

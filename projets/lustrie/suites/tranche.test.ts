@@ -124,8 +124,8 @@ describe('le banc de la tranche', () => {
     expect(jugerLaTranche([10, 10, 10, 99, 99].map((pnj) => releve(pnj)), aQuatreCinquiemes)[0]).toMatchObject({ etat: 'hors-borne', tenues: 3 });
     expect(jugerLaTranche([10, 10, 10, 10, 10].map((pnj) => releve(pnj)), BORNES).map((l) => l.etat)).toEqual(BORNES.map(() => 'tenue'));
     const contrat = [BORNES.find((l) => l.libelle === 'Contrat né d’un besoin')!];
-    expect(jugerLaTranche([1, 1, 1, 1, 0].map((n) => releve(10, n)), contrat)[0], 'un contrat rempli par l’IA sous quatre graines sur cinq (MyEdO/game#7007)').toMatchObject({ etat: 'tenue', tenues: 4 });
-    expect(jugerLaTranche([1, 1, 1, 0, 0].map((n) => releve(10, n)), contrat)[0], 'sous trois graines sur cinq').toMatchObject({ etat: 'hors-borne', tenues: 3 });
+    expect(jugerLaTranche([1, 1, 1, 0, 0].map((n) => releve(10, n)), contrat)[0], 'un contrat rempli par l’IA sous trois graines sur cinq (MyEdO/game#7402)').toMatchObject({ etat: 'tenue', tenues: 3 });
+    expect(jugerLaTranche([1, 1, 0, 0, 0].map((n) => releve(10, n)), contrat)[0], 'sous deux graines sur cinq').toMatchObject({ etat: 'hors-borne', tenues: 2 });
     expect(() => jugerLaTranche([10, 10, 10, 10].map((pnj) => releve(pnj)), BORNES)).toThrow('multiple de cinq');
   });
 });

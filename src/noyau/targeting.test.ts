@@ -141,9 +141,9 @@ describe('hoverTargeting — tir à Recharge / munition (affordance ≠ log sile
   const bolts = { uid: 'am1', label: 'Carreaux', kind: 'ammo', subType: 'arbalete', qty: 10, qualities: [] }; // munition sans modificateur de Dégâts (comme les vraies Flèches/Carreaux : damage absent)
   const enemy = () => combatant({ id: 'B', kind: 'ennemi', pos: { x: 2, y: 0 } });
 
-  it('arme à Recharge NON chargée → invalid unloaded (le réticule réclame le rechargement)', () => {
+  it('arme à Recharge NON chargée → invalid refusARecharger (le réticule réclame le rechargement)', () => {
     const a = combatant({ id: 'A', skills: [{ id: 'projectiles', spec: 'arbalete', characteristic: 'capacite-de-tir', advances: 0 }], weapons: [xbow] as never, items: [bolts] as never }); // loaded indéfini ⇒ déchargé
-    expect(hoverTargeting(mkGet([a, enemy()]), a, enemy())).toMatchObject({ kind: 'invalid', reason: 'unloaded' });
+    expect(hoverTargeting(mkGet([a, enemy()]), a, enemy())).toMatchObject({ kind: 'invalid', reason: 'armeARecharger' });
   });
 
   it('même arme CHARGÉE + munition → ok pointillé (le tir part)', () => {
@@ -151,9 +151,9 @@ describe('hoverTargeting — tir à Recharge / munition (affordance ≠ log sile
     expect(hoverTargeting(mkGet([a, enemy()]), a, enemy())).toMatchObject({ kind: 'ok', line: 'dashed', title: 'Arbalète' });
   });
 
-  it('arme à munition suivie, carquois VIDE → invalid noammo', () => {
+  it('arme à munition suivie, carquois VIDE → invalid sansMunition', () => {
     const a = combatant({ id: 'A', skills: [{ id: 'projectiles', spec: 'arbalete', characteristic: 'capacite-de-tir', advances: 0 }], weapons: [{ ...xbow, loaded: true }] as never, items: [] as never });
-    expect(hoverTargeting(mkGet([a, enemy()]), a, enemy())).toMatchObject({ kind: 'invalid', reason: 'noammo' });
+    expect(hoverTargeting(mkGet([a, enemy()]), a, enemy())).toMatchObject({ kind: 'invalid', reason: 'sansMunition' });
   });
 });
 

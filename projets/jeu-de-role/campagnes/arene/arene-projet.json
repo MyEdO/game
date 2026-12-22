@@ -27621,7 +27621,22 @@
      "id": "arene-hub"
     },
     "entry": "route",
-    "taille": 3
+    "taille": 3,
+    "services": [
+     {
+      "id": "poissons",
+      "kind": {
+       "id": "gang"
+      },
+      "label": "Les Poissons",
+      "niveau": 2,
+      "tenant": {
+       "faction": {
+        "id": "poissons"
+       }
+      }
+     }
+    ]
    },
    {
     "id": "foret",

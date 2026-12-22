@@ -150,7 +150,7 @@ describe('Fouiller la pièce — le second déclencheur de la découverte', () =
     const avant = banc.getState().gameTime;
     fouiller();
     expect(banc.getState().pendingTest).toBeNull();
-    expect(banc.getState().refus?.raison).toBe(t('fouille.refus.horsPiece'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'horsPiece' });
     expect(banc.getState().gameTime).toBe(avant);
   });
 
@@ -159,7 +159,7 @@ describe('Fouiller la pièce — le second déclencheur de la découverte', () =
     banc.setState({ dialogue: { entityId: 'x', nodeId: 'n' } as never });
     fouiller();
     expect(banc.getState().pendingTest).toBeNull();
-    expect(banc.getState().refus?.raison).toBe(t('geste.refus.dialogue'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'dialogueEnCours' });
   });
 });
 
@@ -171,7 +171,7 @@ describe('Fouiller la pièce — combat : refus nommé', () => {
     banc.abandonner();
     banc.setState({ scene: plan([A]), partyPos: { x: 1, y: 2 }, refus: null });
     fouiller();
-    expect(banc.getState().refus?.raison).toBe(t('fouille.refus.horsExploration'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'fouilleHorsExploration' });
     expect(banc.getState().pendingTest).toBeNull();
     expect(porteTentee(banc.getState().scene!, seg(A))).toBe(false);
   });

@@ -42,7 +42,7 @@ import {
   type PageDeCreation,
   type Renvoyable,
   type RubriqueDeCreation,
-  refusDit,
+  humanizeRefus,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { compteEnLettres, deElide, enTete, listeEt, pluriel, t, type MsgKey } from '../i18n';
@@ -196,7 +196,7 @@ function pageDuSigneTire(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'signe' }>
     ligne('note', t('crea.vue.signeGardeTelQueTire')),
     ...j.tables.map((tb): Choix => ({
       type: 'choix', id: `variantes/${tb.signe.id}`, ton: 'neutre', libelle: t('crea.vue.varianteAuDe', { die: formatDice(tb.de) }), focus: false, refus: null,
-      valeurs: tb.variantes.map((v) => ({ ...bouton(`variantes/${tb.signe.id}/${v.id}`, v.nom, null, refusDit(v.refus, cat), v.tiree), page: entite('variante', v.nom, [puce('plage', formatDice(tb.de), plage(tb.de, v))]) })),
+      valeurs: tb.variantes.map((v) => ({ ...bouton(`variantes/${tb.signe.id}/${v.id}`, v.nom, null, humanizeRefus(v.refus, cat), v.tiree), page: entite('variante', v.nom, [puce('plage', formatDice(tb.de), plage(tb.de, v))]) })),
       page: entite(`variantes/${tb.signe.id}`, tb.signe.nom, [ligne('note', t('crea.vue.duSigneSeul', { signe: tb.signe.nom }))]),
     })),
   ]);
@@ -617,7 +617,7 @@ function element(r: RubriqueDeCreation, faits: () => Puce[], cat: Catalogue): El
     case 'geste': {
       const d = r.donnees;
       const page = d?.genre === 'tirage' || d?.genre === 'gain' ? pageDuGesteAGain(r, d) : undefined;
-      return { ...bouton(r.id, libelleDuGeste(r), r.geste, refusDit(r.refus, cat), r.presse), ...(page ? { page } : {}) };
+      return { ...bouton(r.id, libelleDuGeste(r), r.geste, humanizeRefus(r.refus, cat), r.presse), ...(page ? { page } : {}) };
     }
     case 'jet': return jetTombe(r, cat);
     case 'choix': {
@@ -626,7 +626,7 @@ function element(r: RubriqueDeCreation, faits: () => Puce[], cat: Catalogue): El
       const apercu = r.sujet?.genre === 'competence' ? apercuDuRenvoyable(renvoyable('skills', r.sujet.id, r.sujet.nom, cat), cat) : undefined;
       return {
         type: r.options.length > RANGEE_AU_PLUS ? 'liste' : 'choix', id: r.id, ton: 'neutre', libelle, focus: false, refus: null,
-        valeurs: r.options.map((o, i) => ({ ...bouton(`${r.id}/${i}`, '', o.geste, refusDit(o.refus, cat), o.choisie), ...libelleDOption(o, cat) })),
+        valeurs: r.options.map((o, i) => ({ ...bouton(`${r.id}/${i}`, '', o.geste, humanizeRefus(o.refus, cat), o.choisie), ...libelleDOption(o, cat) })),
         ...(page ? { page } : {}),
         ...(apercu ? { apercu } : {}),
       } satisfies Choix;
@@ -673,7 +673,7 @@ export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] &
   const enCours = creationDuSiege(etat);
   const montree = enCours && c;
   const refusDOuvrir = enCours ? null : refusDOuvrirLaCreation(etat, {});
-  const creer = bouton('creation', t('ecran.creation.creer'), montree ? null : { geste: 'ouvrir', args: [] }, montree ? null : refusDit(refusDOuvrir, catalogueDu(etat)), !!montree);
+  const creer = bouton('creation', t('ecran.creation.creer'), montree ? null : { geste: 'ouvrir', args: [] }, montree ? null : humanizeRefus(refusDOuvrir, catalogueDu(etat)), !!montree);
   if (!montree) return { 'groupe.gestes': [creer], 'creation.titre': [], 'creation.corps': [], 'creation.gestes': [] };
   const cat = catalogueDu(etat);
   const { brouillon, entree } = enCours;
@@ -687,7 +687,7 @@ export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] &
   const bloquante = atteignables[atteignables.length - 1];
   let profil: Puce[] | undefined;
   const faits = () => (profil ??= pucesDuProfil(faitsDuProfil(brouillon, cat), cat));
-  const etapes = pages.map((p) => bouton(p, t(`crea.page.${p}`), { geste: 'page', args: [p] }, refusDit(atteignables.includes(p) ? null : refusDeLaPage(brouillon, bloquante, cat), cat), p === page));
+  const etapes = pages.map((p) => bouton(p, t(`crea.page.${p}`), { geste: 'page', args: [p] }, humanizeRefus(atteignables.includes(p) ? null : refusDeLaPage(brouillon, bloquante, cat), cat), p === page));
   return {
     'groupe.gestes': [{ ...creer, page: herosEnCreation(brouillon, page, cat) }],
     'creation.titre': [{ ...ligne('page', t('ecran.creation.page', { page: t(`crea.page.${page}`), rang: rang + 1, total: pages.length })), etapes }],
@@ -695,8 +695,8 @@ export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] &
     'creation.gestes': [
       ...(precedente ? [bouton('precedente', t('ecran.creation.precedent'), { geste: 'page', args: [precedente] })] : []),
       suivante
-        ? bouton('suivante', t('ecran.creation.suivant'), { geste: 'page', args: [suivante] }, refusDit(refus, cat), false, refus === null)
-        : bouton('engager', t('ecran.creation.engager'), { geste: 'engager', args: [] }, refusDit(refus, cat), false, refus === null),
+        ? bouton('suivante', t('ecran.creation.suivant'), { geste: 'page', args: [suivante] }, humanizeRefus(refus, cat), false, refus === null)
+        : bouton('engager', t('ecran.creation.engager'), { geste: 'engager', args: [] }, humanizeRefus(refus, cat), false, refus === null),
     ],
   };
 }

@@ -1,9 +1,9 @@
 /** La nuit au bivouac, sous un toit ou à bord. Les décisions viennent toutes de la fenêtre de repos.
  * MyEdO/game#5236, #6497. */
 import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
-import type { Bouton, Choix, Entite, Element } from '../../src/hote/elements';
+import type { Bouton, Choix, Entite, Element, Puce } from '../../src/hote/elements';
 import { CADRES, cadreA, cartoucheAuTitre, ecran, place } from './ecran';
-import { bouton, carteDeLEntite, dansLaCarte, dessinerLesElements, gesteDuBouton, journalAuPied, type DessinsDeLHote } from './elements';
+import { bouton, carteDeLEntite, dansLaCarte, dessinerLesElements, gesteDuBouton, journalAuPied, pucesEnLigne, type DessinsDeLHote } from './elements';
 import { esc, retour } from './kit';
 import { hasard, melange } from './peinture';
 import { vignette, frise } from './route';
@@ -33,12 +33,14 @@ function couchages(heros: Entite[]): string {
   return rubrique({ texte: 'Qui dort où' }) + `<div data-zone="groupe.heros">${lignes.join('')}</div>`;
 }
 
-/** Le bouton de fiche et les choix de repas sont voisins. Aucun bouton de pitance n’est dans celui de la fiche. */
+/** Le bouton de fiche et les choix de repas sont voisins. Aucun bouton de pitance n’est dans celui de la fiche. Ce qui
+ *  l'attend cette nuit et ses États, sur la ligne sous sa pitance. */
 function dormeur(h: Entite, d: DessinsDeLHote): string {
-  const fiche = h.elements.filter(dansLaCarte);
-  const reste = h.elements.filter((e) => !fiche.includes(e) && !(choix(e) && e.id === 'couchage'));
+  const puces = h.elements.filter((e): e is Puce => e.type === 'puce');
+  const fiche = h.elements.filter((e) => dansLaCarte(e) && e.type !== 'puce');
+  const reste = h.elements.filter((e) => e.type !== 'puce' && !fiche.includes(e) && !(choix(e) && e.id === 'couchage'));
   return `<div class="carte-du-soir" data-zone="groupe.heros">${carteDeLEntite({ ...h, elements: fiche }, d)}
-    ${dessinerLesElements(reste, d)}</div>`;
+    ${dessinerLesElements(reste, d)}${pucesEnLigne(puces, d)}</div>`;
 }
 
 type Halte = Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenetre.etape' | 'fenetre.corps' | 'fenetre.reglages' | 'fenetre.gestes' | 'groupe.heros' | 'groupe.gestes'> & Partial<ZonesDeLaSuite>;

@@ -143,17 +143,17 @@ describe('une fin arrête la partie', () => {
     poserSous(o, 'Ligue', ['l1'], E, LIGUE, 'conquerants');
     jouerLeTourDeCampagne(o, JEU);
     jouer(o, lever('finie'));
-    expect([recap(o), refus(o)], 'armé').toEqual(['Fin finie', t('tour.refus.campagneFinie')]);
+    expect([recap(o), refus(o)], 'armé').toEqual(['Fin finie', { motif: 'campagneFinie' }]);
     refuseDeResoudre(o);
     o.partie.envoyer({ type: 'fenetreFermer', args: ['finDeChapitre'] });
     o.partie.relever();
-    expect([recap(o), o.partie.etat().clotureConsommee, refus(o)], 'ajourné').toEqual([null, false, t('tour.refus.campagneFinie')]);
+    expect([recap(o), o.partie.etat().clotureConsommee, refus(o)], 'ajourné').toEqual([null, false, { motif: 'campagneFinie' }]);
     refuseDeResoudre(o);
     expect(recap(o), 'reposé').toBe('Fin finie');
     o.partie.envoyer({ type: 'fenetreValider', args: ['finDeChapitre'] });
-    expect([recap(o), o.partie.etat().clotureConsommee, refus(o)]).toEqual([null, true, t('tour.refus.campagneFinie')]);
+    expect([recap(o), o.partie.etat().clotureConsommee, refus(o)]).toEqual([null, true, { motif: 'campagneFinie' }]);
     refuseDeResoudre(o);
-    expect(() => jouerLeTourDeCampagne(o, JEU)).toThrow(t('tour.refus.campagneFinie'));
+    expect(() => jouerLeTourDeCampagne(o, JEU)).toThrow(t('refus.campagneFinie'));
   });
 
   it('une fin atteinte le reste, sa condition retombée : ajournée, le tour reste refusé et le récap se repose, sauvée et rouverte comprise', () => {
@@ -164,7 +164,7 @@ describe('une fin arrête la partie', () => {
     jouer(o, lever('finie', false));
     const rouverte = sauverEtRouvrir(o);
     for (const p of [o, rouverte]) {
-      expect([recap(p), refus(p)], 'ajourné').toEqual([null, t('tour.refus.campagneFinie')]);
+      expect([recap(p), refus(p)], 'ajourné').toEqual([null, { motif: 'campagneFinie' }]);
       refuseDeResoudre(p);
       expect(recap(p), 'reposé').toBe('Fin finie');
     }
@@ -184,7 +184,7 @@ describe('une fin arrête la partie', () => {
     jouer(o, lever('atteinte'));
     const tour = jouerLeTourDeCampagne(o, JEU);
     expect([recap(o), tour.rencontres.length, tour.journal.length > 0]).toEqual(['Fin atteinte', 1, true]);
-    expect(() => jouerLeTourDeCampagne(o, JEU)).toThrow(t('tour.refus.campagneFinie'));
+    expect(() => jouerLeTourDeCampagne(o, JEU)).toThrow(t('refus.campagneFinie'));
   });
 
   it('une bande rivale qui prend le lieu de sa fin arrête la partie', () => {

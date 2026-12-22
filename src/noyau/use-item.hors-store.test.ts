@@ -51,7 +51,7 @@ describe('utiliserLObjet — consommables de la fiche', () => {
     banc.setState({ party: [h] });
     banc.getState().utiliserLObjet('b1');
     const p = banc.getState().party.find((c) => c.id === 'h1')!;
-    expect(banc.getState().refus?.raison).toBe('Blessé n’attend aucune Aide Médicale. Bandages ne lui apporterait rien : l’objet est gardé.');
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'consommableSansObjet', qui: 'Blessé', objet: 'Bandages', sansObjet: { op: 'aideMedicale' } });
     expect(p.items!.map((i) => i.uid)).toEqual(['b1']);
   });
 

@@ -11,7 +11,7 @@ import { memoParVersion } from '../data/versionDataset';
 import { activityById, travelActivitySpec, type ActivityDef, type TravelActivitySpec } from '../engine/activities';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { estUnGain, faitsDe, type Applique } from '../engine/faits';
-import { entreeDeDonnee, type RefusDuCanal } from '../engine/journal';
+import { entreeDeDonnee, type RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { findTableEntry, tableOuverte } from '../engine/tables';
 import { estJete, type EchecSansJet } from '../engine/tests';
@@ -38,7 +38,7 @@ import type { GesteFermable } from './actionsDuNoyau';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { recapDe } from './recapLine';
 import { refuserGeste } from './refusVisible';
-import { composeRollLabel, monoStep, openSequence, tableStep } from './rollSeam';
+import { composeRollLabel, libelleDuTeste, monoStep, openSequence, tableStep } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 /** Le site où se tient le groupe : sa rangée de la table des sites, la piste d'une autre expédition déclarée à l'entrée
@@ -89,17 +89,17 @@ export const GENRES_D_ETAPE = [ETAPE_DE_DECOUVERTE, ETAPE_DE_FOUILLE] as const;
 
 /** Refus d'entrer sur un site : rangée hors de la table des sites, modificateur du dé qui n'est pas un entier positif ou
  *  nul (Lustria 84 l.11) ; `null` : le groupe entre. PUR. */
-export function refusDEntrerAuSite(rangee?: string, modificateur = 0): RefusDuCanal | null {
-  if (rangee !== undefined && !rangeeParId(rangee)) return t('site.refus.rangeeInconnue', { id: rangee });
-  return Number.isInteger(modificateur) && modificateur >= 0 ? null : t('site.refus.modificateur');
+export function refusDEntrerAuSite(rangee?: string, modificateur = 0): RaisonDuRefus | null {
+  if (rangee !== undefined && !rangeeParId(rangee)) return { motif: 'rangeeInconnue', id: rangee };
+  return Number.isInteger(modificateur) && modificateur >= 0 ? null : { motif: 'modificateurDuSite' };
 }
 
 /** Refus de changer le site où se tient le groupe (y entrer, le quitter) : une fouille du site en cours de jet dans la
  *  cascade (`ETAPE_DE_FOUILLE` au curseur ou après) ; `null` : il change. PUR. */
-function refusDeChangerDeSite(s: Jeu): RefusDuCanal | null {
-  if (poursuivants(s).length) return t('site.refus.poursuite');
+function refusDeChangerDeSite(s: Jeu): RaisonDuRefus | null {
+  if (poursuivants(s).length) return { motif: 'poursuivantsASemer' };
   const c = s.pendingCascade;
-  return c?.participants.slice(c.cursor).some((p) => p.kind === ETAPE_DE_FOUILLE || p.kind === ETAPE_DE_DECOUVERTE) ? t('site.refus.fouilleEnCours') : null;
+  return c?.participants.slice(c.cursor).some((p) => p.kind === ETAPE_DE_FOUILLE || p.kind === ETAPE_DE_DECOUVERTE) ? { motif: 'fouilleEnCours' } : null;
 }
 
 // Le maître vaincu laisse passer le groupe pour cette fouille. Les vagues suivantes reviennent
@@ -181,25 +181,25 @@ function defenses(s: EtatDeFouille, etat: EtatDuSite, rangee: RangeeDeSite, voya
 /** Refus de la fouille `fouille` par le héros `heros` : hors de tout site, fouille que la rangée n'offre pas, fouille
  *  de piste hors piste (Lustria 84 l.44), fouille close (#5274 A11), héros hors du groupe, mort ou absent de la
  *  scène ; `null` : il fouille. PUR. */
-export function refusDeFouillerLeSite(s: EtatDeFouille, heros: string, fouille: string): RefusDuCanal | null {
+export function refusDeFouillerLeSite(s: EtatDeFouille, heros: string, fouille: string): RaisonDuRefus | null {
   const poursuites = poursuivants(s);
   if (poursuites.length) {
-    if (!poursuites.some((d) => d.id === fouille)) return t('site.refus.poursuite');
+    if (!poursuites.some((d) => d.id === fouille)) return { motif: 'poursuivantsASemer' };
   } else {
     const enCours = rangeeEnCours(s);
-    if (!enCours) return t('site.refus.horsSite');
+    if (!enCours) return { motif: 'horsSite' };
     const { etat, rangee } = enCours;
-    if (etat.lieu && etat.lieu !== lieuDuGroupe(s)?.id) return t('site.refus.autreLieu');
+    if (etat.lieu && etat.lieu !== lieuDuGroupe(s)?.id) return { motif: 'autreSite' };
     const def = activityById(fouille);
-    if (!def || def.poursuite || !rangee.fouilles.some((id) => id === fouille)) return t('site.refus.fouilleAbsente', { rangee: rangee.label });
-    if (rangee.surPiste && !etat.surPiste) return t('site.refus.horsPiste');
-    if (etat.closes.includes(fouille)) return t('site.refus.close');
+    if (!def || def.poursuite || !rangee.fouilles.some((id) => id === fouille)) return { motif: 'fouilleAbsente', rangee: dataLabel(rangee.label) };
+    if (rangee.surPiste && !etat.surPiste) return { motif: 'horsPiste' };
+    if (etat.closes.includes(fouille)) return { motif: 'fouilleClose' };
     const gardes = defenses(s, etat, rangee);
-    if ((gardes.length || def.defense) && !gardes.some((d) => d.id === fouille)) return t('site.refus.defense');
+    if ((gardes.length || def.defense) && !gardes.some((d) => d.id === fouille)) return { motif: 'defensesAFranchir' };
   }
   const h = s.party.find((x) => x.id === heros);
-  if (!h) return t('pf.horsDuGroupe');
-  return h.dead || h.outOfRencontre ? t('site.refus.horsDEtat', { name: nomDe(h) }) : null;
+  if (!h) return { motif: 'herosAbsentDuGroupe' };
+  return h.dead || h.outOfRencontre ? { motif: 'horsDEtat', qui: nomDe(h) } : null;
 }
 
 /** Pose le site, sa rangée et la piste déclarée ; l'entrée qui désigne la rangée. Lustria 84 l.9-11 */
@@ -311,7 +311,7 @@ function tenterLaFouille(get: Get, set: Set, hero: Combatant, def: ActivityDef, 
   }
   const etape = monoStep({
     id: `${ETAPE_DE_FOUILLE}-${hero.id}-${def.id}`, kind: ETAPE_DE_FOUILLE, actor: hero,
-    label: composeRollLabel(hero, def.label, spec.test), difficulty: spec.difficulty, rollLabel: def.label,
+    label: composeRollLabel(hero, def.label, spec.test), difficulty: spec.difficulty, rollLabel: libelleDuTeste(spec.test, get().catalogue),
     stake: activityStakeRef(def.id),
     ligne: { test: spec.test, surLaCible: spec.mods },
     meta: { activityId: def.id, differeLaSuite: true, ...(visite ? { visite: { closes: visite.closes, vague: visite.vague, voieLibre: visite.voieLibre, jour: visite.jour } } : {}) },
@@ -409,9 +409,9 @@ export function creerActionsDesSites(get: Get, set: Set) {
   return {
     entrerAuSite: (rangee, modificateur = 0, surPiste = false) => {
       const ici = siteIci(get());
-      if (get().site?.lieu) return void refuserGeste(get, set, t('site.refus.dejaOuvert'));
+      if (get().site?.lieu) return void refuserGeste(get, set, { motif: 'siteDejaOuvert' });
       if (ici) {
-        if (rangee !== undefined && rangee !== ici.rangee) return void refuserGeste(get, set, t('site.refus.autreLieu'));
+        if (rangee !== undefined && rangee !== ici.rangee) return void refuserGeste(get, set, { motif: 'autreRangee' });
         rangee = ici.rangee;
         surPiste = ici.surPiste;
       }
@@ -424,7 +424,7 @@ export function creerActionsDesSites(get: Get, set: Set) {
       ouvrirLaDecouverte(get, set, ETAPE_DE_DECOUVERTE, { surPiste }, modificateur);
     },
     quitterLeSite: () => {
-      const refus = refusDeChangerDeSite(get()) ?? (get().site ? null : t('site.refus.horsSite'));
+      const refus = refusDeChangerDeSite(get()) ?? (get().site ? null : { motif: 'horsSite' });
       if (refus) return void refuserGeste(get, set, refus);
       const { site, sitesVisites } = get();
       if (!site) return;

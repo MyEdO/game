@@ -14,9 +14,6 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { opValue } from './monde/aiSpellValue';
 import type { GameOp } from '../engine/ops';
-import { humanizeSansObjet } from './codex/humanize';
-import { t } from '../i18n';
-import { nomDe } from '../engine/nom';
 
 describe('l’IA ne valorise pas une op sans objet sur sa cible (#6720)', () => {
   /** MUTATION : retirer le `case 'damageArmour'` d'`opSansObjet` (`engine/ops.ts`) — le cuir absent vaut encore. */
@@ -46,7 +43,7 @@ describe('un consommable sans objet sur le buveur est refusé, l’objet gardé 
     const banc = ouvrirLeBanc({ etat: { party: [h], campaignNarratif: narratif } });
     const dit = ditParLeGeste(banc, () => banc.getState().utiliserLObjet('huile-1'));
     expect(dit.journal).toEqual([]);
-    expect(dit.refus).toBe(t('cs.consommableSansObjet', { raison: humanizeSansObjet({ op: 'augmentWeapon' }, nomDe(h), cat), item: 'Huile du narratif' }));
+    expect(dit.refus).toEqual({ motif: 'consommableSansObjet', qui: 'Buveur', objet: 'Huile du narratif', sansObjet: { op: 'augmentWeapon' } });
     expect(banc.getState().party[0].items?.map((i) => i.uid)).toEqual(['huile-1']);
   });
 });

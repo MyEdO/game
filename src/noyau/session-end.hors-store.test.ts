@@ -12,10 +12,9 @@ import { applyEffects } from './combatEffects';
 import { intentAllowedFor } from './netOwnership';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { resolveMax } from '../engine/talentEffects';
-import { t } from '../i18n';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import type { AxeDuGroupe, AxeDuHerosDeLaSeance } from '../engine/modeleDeProgression';
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -23,7 +22,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** Le scénario termine la séance : l'Effet `sessionEnd`. */
 const finDeSeanceDuScenario = (): void => { applyEffects(banc.getState, banc.setState, [{ type: 'sessionEnd' }]); };
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
-const dernierTexte = (): RefusDuCanal | undefined => banc.getState().refus?.raison;
+const dernierTexte = (): RaisonDuRefus | undefined => banc.getState().refus?.raison;
 /** Solo, le MJ au siège 0. */
 const SOLO_AVEC_MJ: NetState = { ...initialNet(), gmSeat: 0 };
 
@@ -120,11 +119,11 @@ describe('sans siège MJ, le scénario décide de la séance : personne ne coche
     finDeSeanceDuScenario();
     for (const axe of ['ambitionCourte', 'ambitionLongue'] as const) {
       banc.getState().fenetreChoisir('finDeSeance', axe, true);
-      expect(dernierTexte(), axe).toBe(t('finDeSeance.refus.sansMJ'));
+      expect(dernierTexte(), axe).toEqual({ motif: 'seanceSansMJ' });
     }
     for (const axe of ['ambitionPersonnelleCourte', 'ambitionPersonnelleLongue', 'motivation'] as const) {
       banc.getState().fenetreChoisir('finDeSeance', axe, true, a.id);
-      expect(dernierTexte(), axe).toBe(t('finDeSeance.refus.sansMJ'));
+      expect(dernierTexte(), axe).toEqual({ motif: 'seanceSansMJ' });
     }
     expect(banc.getState().finDeSeance).toEqual({ heros: {}, groupe: {} });
     banc.getState().fenetreValider('finDeSeance');
@@ -147,9 +146,9 @@ describe('les cases de la fin de séance : celles du groupe sans héros, celles 
   it('une case de héros sans héros, une case du groupe sur un héros : refusées et dites', () => {
     const { a } = seance();
     banc.getState().fenetreChoisir('finDeSeance', 'motivation', true);
-    expect(dernierTexte()).toBe(t('choix.refus.rangee'));
+    expect(dernierTexte()).toEqual({ motif: 'choixHorsDeSaRangee' });
     banc.getState().fenetreChoisir('finDeSeance', 'ambitionCourte', true, a);
-    expect(dernierTexte()).toBe(t('choix.refus.rangee'));
+    expect(dernierTexte()).toEqual({ motif: 'choixHorsDeSaRangee' });
     expect(banc.getState().finDeSeance).toEqual({ heros: {}, groupe: {} });
   });
 

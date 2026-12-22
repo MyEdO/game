@@ -18,7 +18,7 @@ import {
   type MapPlace,
   type PlaceService,
 } from './worldMap';
-import { etablissementDe, etablissementsDesHeros } from '../engine/factions';
+import { etablissementDe, tenantDe } from '../engine/factions';
 import { etablissementAjoute, etablissementDetruit, etablissementNeuf, majLieu } from './worldMapEdit';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Tenant } from '../data/schemas/grammaire/faction';
@@ -35,7 +35,8 @@ import { evalCondition } from '../engine/flowCore';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { conditionCtxDe } from './bourseFlow';
 import { refusDesSejoursDus } from './lieuDeLaReserve';
-import { avecLaPosition, avecLaReserve } from './compagnies';
+import { avecLaPosition, avecLaReserve, effectifDeLaCompagnie } from './compagnies';
+import { carteQuittee } from './adhesions';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { ecrireAuLieu, entreeDeLEtat } from './etatsDesLieux';
 import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
@@ -112,11 +113,23 @@ export function dechoir(get: Get, set: Set, ref: RefDeLieu): EntreeDuJournal[] {
   return [entreeDeDonnee({ category: 'lieuxServices', id: service.kind.id }, { nature: 'niveauPerdu', suspendu: false })];
 }
 
-/** L'établissement bâti de la sorte `sorte` que tient le héros `heroId` dans la ville où se tient le groupe
- *  (`etablissementsDesHeros`) ; `undefined` : aucun, ou le groupe n'est en aucun lieu. PUR. DSLF 059 l.5 */
-export function bienDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string, sorte: string): RefDeLieu | undefined {
-  const { monde } = conditionCtxDe(s);
-  return monde?.lieuEvalue === undefined ? undefined : etablissementsDesHeros(monde, [heroId], [sorte], monde.lieuEvalue)[0];
+/** Les établissements bâtis que tient un héros qui n'est pas d'une autre compagnie que celle du groupe, où que soit
+ *  l'établissement : ceux que concerne l'interlude du groupe. PUR. DSLF 058 l.7 ; DSLF 060 l.5 */
+export function biensDesHeros(s: Pick<Jeu, 'worldMap' | 'party' | 'compagnies' | 'compagnieDuGroupe'> & Partial<Pick<Jeu, 'tenants'>>): { ref: RefDeLieu; service: PlaceService; heroId: string }[] {
+  const horsDuGroupe = new Set(s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe).flatMap((c) => effectifDeLaCompagnie(s, c.id).map((h) => h.id)));
+  return (s.worldMap?.places ?? []).flatMap((lieu) => (lieu.services ?? []).flatMap((service) => {
+    const ref = { lieu: lieu.id, etablissement: service.id };
+    const tenant = tenantDe({ worldMap: s.worldMap, tenants: s.tenants ?? {} }, ref);
+    return service.niveau && tenant && 'heros' in tenant && !horsDuGroupe.has(tenant.heros.id) ? [{ ref, service, heroId: tenant.heros.id }] : [];
+  }));
+}
+
+/** Écrit le coût `brass`, en sous de cuivre, payé pour développer l'établissement `ref`, que son développement réussisse ou
+ *  non ; une sorte qui n'est pas le bien d'un héros n'en garde aucun. DSLF 059 l.13 ; DSLF 060 l.15, l.53 */
+export function noterLeCout(get: Get, set: Set, ref: RefDeLieu, brass: number): void {
+  const service = etablissementDe(get().worldMap, ref);
+  if (!service || !entreeDe('lieuxServices', service.kind.id, get().catalogue)?.bienDeHeros) return;
+  ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, ref, (noeud) => ({ ...noeud, dernierCout: brass })));
 }
 
 /** Pourquoi la sorte `sorte` ne se bâtit pas au lieu du groupe : elle n'a pas de niveau 1 (`niveaux`), le groupe ne se tient
@@ -143,7 +156,7 @@ export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id'], bat
   const entree = garanti(entreeDe('lieuxServices', sorte, catalogueDu(s)), sorte, 'sorte à bâtir');
   const premier = garanti(niveauQuiSuit({}, entree.niveaux), sorte, 'niveau 1');
   const tenant: Tenant = entree.bienDeHeros ? { heros: { id: garanti(batisseur, sorte, 'héros qui bâtit son bien') } } : { compagnie: { id: s.compagnieDuGroupe } };
-  ecrireLaCarte(get, set, (carte) => majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf)), {
+  ecrireLaCarte(get, set, (carte) => ('heros' in tenant ? carteQuittee(majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf)), tenant.heros.id, sorte) : majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf))), {
     tenants: { ...s.tenants, [cleDuNoeud(ref)]: tenant },
     entreprises: entreprisesInvesties(s, ref, premier.cout, entreprise),
   });

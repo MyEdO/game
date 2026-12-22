@@ -105,6 +105,15 @@ export function toDate(minutes: number, cat: Catalogue = catalogueDuProcessus())
   return { ...base, intercalaire: null, mois: { ...nomDuCalendrier(mois), index: slot.mois }, day: slot.day, semaine };
 }
 
+/** Le rang du mois impérial des minutes `minutes`, un de plus à chaque mois qui commence ; un jour intercalaire est du mois
+ *  qui le précède. */
+export function rangDuMois(minutes: number, cat: Catalogue = catalogueDuProcessus()): number {
+  const { slots } = yearData(cat);
+  const { year } = toDate(minutes, cat);
+  const mois = slots.slice(0, jourDeLAnnee(minutes, yearData(cat)) + 1).flatMap((slot) => ('mois' in slot ? [slot.mois] : [])).pop() ?? -1;
+  return year * collectionDuCatalogue('calendarMonths', cat).length + mois;
+}
+
 /** Date impériale → minutes depuis l'époque (inverse de toDate). */
 export function fromDate(d: DateDuCalendrier, cat: Catalogue = catalogueDuProcessus()): number {
   const yd = yearData(cat);

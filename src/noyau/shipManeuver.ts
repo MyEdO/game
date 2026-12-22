@@ -436,7 +436,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
         }
       } else {
         if (porteParLaScene(hull)) {
-          refuserGeste(get, set, t('cs.refusCorpsImmobile', { name: nomDe(hull) }));
+          refuserGeste(get, set, { motif: 'corpsImmobile', qui: nomDe(hull) });
           return 0;
         }
         // Autres NAVIRES percutables (≠ self, pos connue) : une tuile occupée par un navire arrête l'avance ADJACENT
@@ -461,7 +461,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
           victim = undefined;
         }
         emettreLaFormation(deplaces ?? [], hull.id);
-        if (moved === 0 && voulu > 0) refuserGeste(get, set, t('cs.refusFormationBloquee'));
+        if (moved === 0 && voulu > 0) refuserGeste(get, set, { motif: 'formationBloquee' });
       }
       if (moved > 0) journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: hull.id, nom: nomDe(hull) }, { verbe: 'avancer', cases: moved, cap: dir })] });
       if (victim) percuter(get, set, hull, victim, dir, struck);
