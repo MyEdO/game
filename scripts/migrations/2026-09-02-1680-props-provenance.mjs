@@ -35,9 +35,9 @@
  *
  * ENTRÉES : `src/data/props.json` (seule donnée lue et écrite).
  *
- * MARQUEUR D'IDEMPOTENCE : la présence de `maison` sur l'entrée. Les quatre volets écrivent le même
+ * MARQUEUR D'IDEMPOTENCE : la présence de `maison` ou de `source` sur l'entrée. Les quatre volets écrivent le même
  * jeu d'entrées et aucun ne peut aboutir sans le (4) — une entrée à `light`/`cover`/`opaque` SANS
- * `maison` est non migrée, avec `maison` elle l'est. Rejoué sur l'état final, le script
+ * l'un ni l'autre est non migrée. Rejoué sur l'état final, le script
  * n'écrit rien : le no-op se décide sur les CARDINAUX des quatre volets, jamais sur une égalité à
  * l'octet du fichier entier.
  *
@@ -306,7 +306,7 @@ const apres = avant.map((e) => {
 if (recales + allumes + foyers + provenances === 0) {
   console.log(
     `src/data/props.json : no-op (${recales} recalage(s), ${allumes} émetteur(s) neuf(s), ${foyers} foyer(s), `
-    + `${provenances} provenance(s) — ${avant.filter(aUneRegle).length} entrée(s) à règle, toutes pourvues de \`maison\`)`,
+    + `${provenances} provenance(s) — ${avant.filter(aUneRegle).length} entrée(s) à règle, toutes pourvues d’une provenance)`,
   );
   process.exit(0);
 }
