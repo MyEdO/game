@@ -536,44 +536,8 @@ export interface BatailleDeMasse {
   fenetre?: Fenetre;
 }
 
-/** Un lieu de la ville : son id (son emplacement sur la carte), son nom, ce qu'on y fait, le héros qui s'y tient ;
- *  `choisi`, `fantome` (le héros choisi, s'il y va). */
-export interface LieuDeLaVille {
-  id: string;
-  nom: string;
-  quoi: string;
-  heros?: string;
-  choisi?: true;
-  fantome?: string;
-}
-
-/** Une Activité offerte : son id (son pictogramme), son nom, son Test, ce qu'elle vaut ; `prise`, celle que le héros
- *  choisi prend ; fermée, sa raison, lue au survol. */
-export interface ActiviteOfferte {
-  id: string;
-  nom: string;
-  test?: string;
-  enjeu?: string;
-  prise?: true;
-  refus?: string;
-  survol?: true;
-}
-
-/** L'interlude en ville : la ville et ce qu'on y vit, les Activités restantes de chaque héros (son Événement, ses
- *  Activités sur trois), l'avis, les lieux de la carte, le lieu choisi (son quartier, son nom, son hôte, les forces en
- *  présence, ses Activités, l'envoi), le retour, le groupe. */
-export interface Interlude {
-  nom: string;
-  gabarit: 'lieu-et-voyage';
-  decor: 'ville';
-  ville: { nom: string; sous: string };
-  restantes: { qui: string; evenement: string; activites: number }[];
-  avis: string;
-  lieux: LieuDeLaVille[];
-  lieu: { quartier: string; nom: string; hote?: HoteDuLieu; forces?: { allies: number; ennemis: number }; activites: ActiviteOfferte[]; envoi: string };
-  retour: string;
-  groupe: HerosDuGroupe[];
-}
+/** L'interlude en ville au gabarit `lieu` du kit, les noms de la ville sur son plan. */
+export type Interlude = EtatDuKit<'lieu', 'lieu-et-voyage'> & { decor: 'ville' };
 
 /* ───────── les lieux : leur hôte, leurs services, leur argent ───────── */
 
@@ -717,22 +681,11 @@ export interface Nuit {
 
 /* ───────── les soins ───────── */
 
-/** Les soins, chez le médecin d'un lieu ou entre héros dans la salle : le titre, le rail du quartier, le médecin, le
- *  patient et son mal, les actes, ce qu'il paie et sa bourse, l'action et sa note, le retour, le groupe. */
-export interface Soins {
-  nom: string;
-  gabarit: 'lieu-et-voyage';
+/** Les soins au kit : le médecin d'un lieu dans son cabinet, sous le `rail` de son quartier, ou les héros entre eux dans la
+ *  salle. */
+export interface Soins extends EtatDuKit<'soins', 'lieu-et-voyage'> {
   decor: 'cabinet' | 'salle';
-  titre: TitreDuLieu;
   rail?: Rail;
-  hote?: HoteDuLieu;
-  patient: { qui: string; mal?: string };
-  actes: Voie[];
-  paiement?: { aPayer: Sous; avoir: Sous };
-  action: string;
-  note?: string;
-  retour: string;
-  groupe: HerosDuGroupe[];
 }
 
 /* ───────── le commerce ───────── */

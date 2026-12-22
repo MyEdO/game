@@ -16,7 +16,7 @@ import {
   type DessinDIcone,
 } from './kit';
 import { clouer } from './marques';
-import { defile, issue } from './pages';
+import { colonne, defile, issue, type PartsDeLaColonne } from './pages';
 import { calque } from './paysage';
 import { glose, releve } from './textes';
 
@@ -35,7 +35,7 @@ export const CADRES = {
   retour: [30, 592, 124, 94], coins: [1198, 579, 52, 118], 'action-de-coin': [1120, 603, 136, 89],
   /* le lieu et la route : le cartouche, le récit, les colonnes, la page, les écrans à ouvrir, le journal */
   cartouche: [24, 20, 372, 96], recit: [32, 136, 340, 112], 'colonne-gauche': [24, 136, 372, 304], note: [24, 456, 372, 100],
-  hotes: [412, 20, 340, 480], 'hotes-en-deux': [412, 20, 468, 480], page: [776, 20, 480, 480],
+  hotes: [412, 20, 340, 480], praticien: [400, 236, 340, 129], 'hotes-en-deux': [412, 20, 468, 480], page: [776, 20, 480, 480],
   'colonne-droite': [896, 20, 360, 420], vignette: [896, 20, 360, 180], 'colonne-droite-basse': [896, 220, 360, 220],
   'ouvrir-1': [1120, 460, 136, 44], 'ouvrir-2': [1120, 512, 136, 44], journal: [956, 316, 300, 132],
   regard: [823, 20, 433, 58], 'gestes-du-groupe': [30, 376, 188, 180], frise: [180, 508, 920, 44],
@@ -145,6 +145,14 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   'choix/corps': [19, 15, 428, 424], 'choix/pied': [19, 447, 428, 53],
   'carton/choix': [184, 130, 734, 84], 'carton/paies': [184, 130, 354, 84], 'carton/parts': [552, 130, 366, 128], 'carton/geste': [211, 218, 300, 40],
   'carton/gestes': [20, 218, 902, 40],
+  /* la grille des colonnes d'un lieu ou d'une route, et de la page d'un service (`colonneAuxPlaces`) : la tête, le corps,
+     ou le corps sur la bande de la tête quand le panneau n'en a pas (`plein`), sur celle du geste quand rien ne s'y décide
+     (`corps-sans-geste`), ce qui décide au pied du corps (`pied`, que le corps laisse dans tous les états), le geste au
+     pied, la note sous lui ; à gauche, le corps prend la hauteur que la note laisse au plein */
+  'colonne-droite/tete': [14, 20, 314, 48], 'colonne-droite/corps': [14, 74, 314, 262], 'colonne-droite/corps-sans-geste': [14, 74, 314, 312], 'colonne-droite/plein': [14, 20, 314, 316], 'colonne-droite/geste': [14, 346, 314, 40],
+  'colonne-droite-basse/plein': [14, 16, 314, 120], 'colonne-droite-basse/geste': [14, 140, 314, 56],
+  'colonne-gauche/tete': [15, 20, 324, 50], 'colonne-gauche/corps': [15, 76, 324, 204], 'colonne-gauche/plein': [15, 20, 324, 232], 'colonne-gauche/note': [15, 258, 324, 17],
+  'page/tete': [20, 16, 422, 44], 'page/corps': [20, 66, 422, 256], 'page/pied': [20, 328, 422, 50], 'page/geste': [20, 382, 422, 44], 'page/note': [20, 432, 422, 22],
   /* le geste qui commet un feuillet de la gestion, au pied fixe de son cadre */
   'colonne-gestion/geste': [12, 490, 330, 40],
   /* la barre de l'actif (`tourDeCombat`) : ses onglets, une place par onglet, la rangée de l'onglet ouvert, ses plaques, trois
@@ -212,6 +220,14 @@ export const avisDeLaScene = (texte: string): string => {
 /** Chaque contenu `contenus` du cadre `cadre` à sa place (`aLaPlace`). */
 export const auxPlaces = (cadre: string, contenus: AuxPlaces, primitive: string, origine: readonly number[] = [0, 0]): string =>
   Object.entries(contenus).flatMap(([nom, html]) => (html ? [`<div class="place" ${aLaPlace(cadre, nom, primitive, origine)}>${html}</div>`] : [])).join('');
+
+/** La colonne `parts` (`colonne`) d'un panneau au rôle `cadre` : chaque part à sa place (`<cadre>/tete`, `corps`, `pied`,
+ *  `geste`, `note`) ; sans tête, le corps prend aussi sa bande (`<cadre>/plein`), et sans geste, la sienne là où le cadre
+ *  la prévoit (`<cadre>/corps-sans-geste`). */
+export function colonneAuxPlaces(cadre: string, parts: PartsDeLaColonne): string {
+  const seul = parts.geste || !PLACES[`${cadre}/corps-sans-geste`] ? 'corps' : 'corps-sans-geste';
+  return colonne({ ...parts, place: (nom) => aLaPlace(cadre, nom !== 'corps' ? nom : parts.tete ? seul : 'plein', 'colonneAuxPlaces') });
+}
 
 /** La fenêtre du bas, posée au rôle `fenetre` à la place du socle : son `ruban`, ses `places` (`fenetre/<nom>`), puis la
  *  rangée des gestes de la fenêtre (`fenetre.gestes`), une place par plaque (`plaques`, la principale en premier) et la

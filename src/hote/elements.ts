@@ -89,6 +89,12 @@ export type Touche = (typeof TOUCHES_RAPIDES)[number] | 'fin_de_tour';
  *  `src/hote/ficheDePnj.ts`). */
 export interface Apercu { nom: string; nature?: string; faits?: string; texte?: string; pied?: string }
 
+/** Le lieu de la ville où se joue un geste de l'interlude (`Activité`, dépôt, commande), par son id : son nom, son dessin au
+ *  registre des icônes, son `rang` parmi les lieux, du haut au bas de la carte, ce qu'on y fait (`quoi` ; absent : le nom de ce qui
+ *  s'y joue), son `quartier`, ce qui s'y voit sous son nom (`sous`), l'hôte qui y parle, et l'appel du héros qui s'y rend
+ *  (`attend`). */
+export interface LieuDuGeste { id: string; nom: string; icone: string; rang: number; quoi?: string; quartier?: string; sous?: string; hote?: { nom?: string; portrait?: string; dit: string }; attend?: string }
+
 /** Une puce : un libellé et sa valeur (un État et son nombre, un modificateur et son signe). `detail` : ce qu'elle
  *  change, montré à la demande ; `jeu` : ce qu'elle joue, pressée (le terme d'une fiche ouvre le Compendium sur
  *  l'entrée qu'il désigne), `null` si elle ne se presse pas. */
@@ -173,6 +179,8 @@ export interface Entite {
   compteurs?: ChampDuKit<Puce[]>;
   /** l'id de son dessin au registre des icônes (`src/data/schemas/icons`), absent sans dessin. */
   icone?: ChampDuKit<string>;
+  /** le lieu de la ville où elle se joue (`LieuDuGeste`) ; absent : aucun en particulier. */
+  lieu?: ChampDuKit<LieuDuGeste>;
 }
 
 /** Un verbe de la partie et ses arguments. */
@@ -263,6 +271,13 @@ export interface Bouton {
   /** l'id de ce où s'ancre l'offre qu'il joue : l'entité du champ de sa pastille (`place` `champ`), l'État de l'actif
    *  (`place` `etat`). Le kit le rend, Godot non (`ChampDuKit`). */
   sur?: ChampDuKit<string>;
+  /** le lieu de la ville où l'interlude le joue (`LieuDuGeste`). */
+  lieu?: ChampDuKit<LieuDuGeste>;
+  /** le dessin de l'Activité ou de l'acte de soin qu'il joue. */
+  dessin?: ChampDuKit<string>;
+  /** le Test ou le Talent que l'acte de soin exige, et son prix chez un praticien payé. */
+  exige?: ChampDuKit<string>;
+  prix?: ChampDuKit<string>;
 }
 
 /**
@@ -294,6 +309,8 @@ export interface Choix {
   famille?: ChampDuKit<string>;
   /** la place de la barre de l'actif où se dessine l'offre qu'il choisit (`Bouton.place`). */
   place?: ChampDuKit<NonNullable<Bouton['place']>>;
+  /** le lieu de la ville où l'interlude le joue (`LieuDuGeste`). */
+  lieu?: ChampDuKit<LieuDuGeste>;
 }
 
 /** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, si elle est la valeur courante, pourquoi elle
@@ -317,6 +334,8 @@ export interface Formulaire {
   type: 'formulaire'; id: string; libelle: string; verbe: string; focus: boolean; principal?: boolean; refus: string | null; champs: Saisie[];
   /** ce qu'il vise, ouvert (`Bouton.page`). */
   page?: Entite;
+  /** le lieu de la ville où l'interlude le joue (`LieuDuGeste`). */
+  lieu?: ChampDuKit<LieuDuGeste>;
 }
 
 /**

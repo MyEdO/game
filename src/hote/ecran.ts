@@ -77,8 +77,15 @@ import {
   fenetreDIncantation,
   fenetreDeDefense,
   fenetreDuSoin,
+  infirmerieEnVue,
+  type HealMode,
   enTeteDuPorteur,
   libelleDuDepot,
+  forcesAPreparer,
+  entreeDe,
+  lieuDeLActivite,
+  lieuDuGesteDInterlude,
+  type LieuDInterlude,
   porteurParId,
   locationLabel,
   refLabel,
@@ -192,6 +199,7 @@ import {
   boutonDuNoyau,
   formulaireDuNoyau,
   type Jeu as JeuDeLHote,
+  type LieuDuGeste,
   type Ligne,
   type PanneauDeLHote,
   type Paysage,
@@ -317,6 +325,13 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
    * main ou pendant une conversation.
    */
   'exploration.gestes': Bouton[];
+  /** à l'infirmerie, le patient en entité : ses Blessures en jauge, chaque plaie qui attend une opération en ligne
+   *  (`plaie/<uid>`), ce qu'elle attend au détail. */
+  'soins.patient'?: ZoneDuKit<Entite[]>;
+  /** le praticien qui tient l'infirmerie, le titre de sa page en ligne `soins`, son Test et sa valeur en ligne `sous` ; aucun quand les héros se soignent. */
+  'soins.praticien'?: ZoneDuKit<Entite[]>;
+  /** ce que l'acte choisi coûte (`aPayer`) et la bourse qui le paie (`bourse`) ; aucune quand il est gratuit. */
+  'soins.compte'?: ZoneDuKit<Puce[]>;
   /** la scène où le groupe se tient, son nom ; ce qu'on y vit en ligne `sous`. */
   'exploration.lieu'?: ZoneDuKit<Entite[]>;
   /** le héros qui parle pour le groupe, à une conversation : son portrait, son nom, ce qu'il y porte. */
@@ -877,22 +892,42 @@ function herosDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pr
         ...(h.composee ? [{
           type: 'entite', id: 'composee', ton: 'neutre', nom: h.composee.libelle,
           elements: [{ type: 'icone', id: 'icone', icone: h.composee.icone }, ...(h.composee.enjeu ? [ligne('enjeu', h.composee.enjeu)] : [])],
+          ...lieuDUneActivite(h.composee.id, catalogueDu(etat)),
         } satisfies Entite] : []),
-        ...(itl.achats === null ? gestesDActiviteDeLInterlude(h, catalogueDu(etat)) : []),
+        ...(itl.achats === null ? gestesDActiviteDeLInterlude(h, catalogueDu(etat), forcesAPreparer(etat)) : []),
       ],
     })),
     ...domaineSurPlace(etat),
-    ...(itl.achats === null && itl.depots.length ? [{ type: 'entite', id: 'repit/depots', ton: 'neutre', nom: t('ecran.repit.depots'), elements: itl.depots.map((d, i) => boutonDeGeste(String(i), libelleDuDepot(d), d.geste, d.refus)) } satisfies Entite] : []),
+    ...(itl.achats === null && itl.depots.length ? [{ type: 'entite', id: 'repit/depots', ton: 'neutre', nom: t('ecran.repit.depots'), elements: itl.depots.map((d, i) => boutonDeGeste(String(i), libelleDuDepot(d), d.geste, d.refus)), lieu: laBanque(catalogueDu(etat)) } satisfies Entite] : []),
   ];
+}
+
+/** Le lieu `l` de la ville tel que le kit le montre (`LieuDuGeste`). */
+const lieuDuGeste = ({ accueil, ...l }: LieuDInterlude): LieuDuGeste => ({ ...l, ...(accueil ? { hote: { dit: accueil } } : {}) });
+
+/** La banque, où se font et se retirent les dépôts. LDB 23 l.164-176 */
+const laBanque = (cat: Catalogue): LieuDuGeste => ({ ...lieuDuGeste(lieuDuGesteDInterlude('depot', cat)), quoi: t('ecran.repit.banque') });
+
+/** Le lieu où se mène l'Activité `id`, au catalogue `cat` ; celui d'une Activité qui prépare la bataille (`forces`), hors les
+ *  murs, sous les Puissances des deux armées. ADE II 08 l.60 */
+function lieuDUneActivite(id: string, cat: Catalogue, forces: ReturnType<typeof forcesAPreparer> = null): { lieu?: LieuDuGeste } {
+  const l = lieuDeLActivite(id, cat);
+  if (!l) return {};
+  return { lieu: { ...lieuDuGeste(l), ...(forces ? {
+    quoi: t('ecran.repit.bataille'), quartier: t('ecran.repit.horsLesMurs'), attend: t('ecran.repit.auCamp'),
+    sous: t('ecran.repit.forces', { allie: forces.allie.nom, puissance: forces.allie.puissance, ennemi: forces.ennemi.nom, adverse: forces.ennemi.puissance }),
+  } : {}) } };
 }
 
 /** La catégorie du Compendium des valeurs d'un axe de l'interlude, dont chacune montre l'aperçu au survol. */
 const CATEGORIE_DE_L_AXE: Readonly<Partial<Record<string, string>>> = { activite: 'activities', talent: 'talents', ouvrage: 'trappings', sort: 'spells', benediction: 'spells', dieu: 'gods' };
 
 /** Les choix, les Activités jouées par leur verbe et le formulaire de dépôt d'un héros de l'interlude, chaque valeur
- *  sous l'aperçu de l'entrée du catalogue `cat` qu'elle prend (`CATEGORIE_DE_L_AXE`). */
-function gestesDActiviteDeLInterlude(h: NonNullable<Projection['interlude']>['heros'][number], cat: Catalogue): Element[] {
+ *  sous l'aperçu de l'entrée du catalogue `cat` qu'elle prend (`CATEGORIE_DE_L_AXE`), chaque geste au lieu de la ville où il se
+ *  joue ; `forces`, celles de la bataille à préparer. */
+function gestesDActiviteDeLInterlude(h: NonNullable<Projection['interlude']>['heros'][number], cat: Catalogue, forces: ReturnType<typeof forcesAPreparer>): Element[] {
   const apercu = (categorie: string | undefined, id: unknown, nom: string) => (categorie && typeof id === 'string' ? apercuDuRenvoyable(renvoyable(categorie, id, nom, cat), cat) : undefined);
+  const aSonLieu = (id: string, preparees: typeof forces = null) => ({ dessin: entreeDe('activities', id, cat)?.icon, ...lieuDUneActivite(id, cat, preparees) });
   return [
     ...h.composition.map((c): Choix | Formulaire => c.quantite ? formulaireDuNoyau(
       `${c.axe}/${h.id}`, t('verbe.valider'), { geste: { verbe: VERBE_DE_CHOIX, args: ['interlude', c.axe] }, refus: null }, [
@@ -901,16 +936,19 @@ function gestesDActiviteDeLInterlude(h: NonNullable<Projection['interlude']>['he
       ],
     ) : ({
       type: typeDuChoix(c.valeurs.length), id: c.axe, ton: 'neutre', libelle: c.libelle, focus: false, refus: null,
-      valeurs: c.valeurs.map((v, i) => ({ ...boutonDeGeste(`${c.axe}/${i}`, avecCout(v.libelle, v.cout), v.geste, v.refus, v.choisie), apercu: apercu(CATEGORIE_DE_L_AXE[c.axe], v.geste.args[2], v.libelle) })),
+      valeurs: c.valeurs.map((v, i) => ({
+        ...boutonDeGeste(`${c.axe}/${i}`, avecCout(v.libelle, v.cout), v.geste, v.refus, v.choisie), apercu: apercu(CATEGORIE_DE_L_AXE[c.axe], v.geste.args[2], v.libelle),
+        ...(c.axe === 'activite' ? aSonLieu(String(v.geste.args[2])) : {}),
+      })),
     })),
     ...(h.pratiquer ? [boutonDuNoyau('pratiquer', h.pratiquer)] : []),
     ...h.activites.map((a): Bouton | Choix => (a.cible
-      ? { type: typeDuChoix(a.gestes.length), id: a.id, ton: 'neutre', libelle: a.libelle, focus: false, refus: a.refus, valeurs: a.gestes.map((g, i) => boutonDeGeste(`${a.id}/${i}`, avecCout(g.libelle, g.cout), g.geste, g.refus)) }
-      : { ...boutonDuNoyau(a.id, a.gestes[0]), apercu: apercu('activities', a.id, a.libelle) })),
-    formulaireDuNoyau(`depot/${h.id}`, t('ecran.repit.depot'), h.depot, h.depot.refus ? [] : [
+      ? { type: typeDuChoix(a.gestes.length), id: a.id, ton: 'neutre', libelle: a.libelle, focus: false, refus: a.refus, valeurs: a.gestes.map((g, i) => boutonDeGeste(`${a.id}/${i}`, avecCout(g.libelle, g.cout), g.geste, g.refus)), lieu: lieuDuGeste(lieuDuGesteDInterlude(a.id, cat)) }
+      : { ...boutonDuNoyau(a.id, a.gestes[0]), apercu: apercu('activities', a.id, a.libelle), ...aSonLieu(a.id, forces) })),
+    { ...formulaireDuNoyau(`depot/${h.id}`, t('ecran.repit.depot'), h.depot, h.depot.refus ? [] : [
       saisieDeValeurs('genre', t('ecran.repit.genre'), h.depot.genres.map((g) => ({ ...g, libelle: t(`interlude.genre.${g.valeur}`) }))),
       { type: 'saisieNombre', id: 'montant', ton: 'neutre', nom: 'montant', optionnel: false, libelle: t('ecran.repit.montant'), valeur: h.depot.pas, min: h.depot.pas, max: h.depot.max, pas: h.depot.pas },
-    ]),
+    ]), lieu: laBanque(cat) },
   ];
 }
 
@@ -1481,6 +1519,42 @@ function auSiege(etat: Jeu, e: Element): Element {
 function patientDuSoin(etat: Jeu): Element[] {
   const f = fenetreDuSoin(etat);
   return f ? [ligne('soin', t('ecran.soin.patient', { patient: garanti(nomEnVue(etat, f.patientId), f.patientId, 'patient du soin') }))] : [];
+}
+
+/** Le dessin de chaque acte de soin du corps ; l'acte d'un État porte celui de son État (`dessinDeLActe`). */
+const DESSIN_DE_L_ACTE = {
+  blessures: 'journal/soin', traumatisme: 'medical/dechirure', chirurgie: 'medical/scalpel', reeducation: 'medical/bequille',
+  infection: 'medical/infection', maladie: 'medical/infection', incision: 'medical/scalpel', bandage: 'medical/soins-payants',
+} as const satisfies Partial<Record<HealMode, string>>;
+const dessinDeLActe = (acte: HealMode, cat: Catalogue): string => DESSIN_DE_L_ACTE[acte as keyof typeof DESSIN_DE_L_ACTE] ?? entreeDe('etats', acte, cat)?.icon ?? DESSIN_DE_L_ACTE.blessures;
+
+/** L'infirmerie ouverte (`infirmerieEnVue`) : le patient, le praticien, le compte de l'acte choisi, et le choix de l'acte des
+ *  réglages `reglages`, chacun à son dessin, ce qu'il exige et son prix. */
+function infirmerie(etat: Jeu & { readonly catalogue?: Catalogue }, reglages: ZonesDeLEcran['fenetre.reglages']): Partial<ZonesDeLEcran> {
+  const v = infirmerieEnVue(etat);
+  if (!v) return {};
+  const soin = fenetreDuSoin(etat), reglageDeLActe = soin && cleDuGeste(soin.mode.geste);
+  const { patient } = v, prix = etat.pendingHeal ? v.actes.get(etat.pendingHeal.mode)?.prix : null;
+  const nommer = (b: Bouton): Bouton => {
+    const [, , valeur] = 'args' in b.jeu ? b.jeu.args : [];
+    const [acte, a] = [...v.actes].find(([id]) => id === valeur) ?? [];
+    return acte && a ? { ...b, dessin: dessinDeLActe(acte, catalogueDu(etat)), exige: a.exige, ...(a.prix ? { prix: formatMoney(a.prix) } : {}) } : b;
+  };
+  return {
+    'soins.patient': [{
+      type: 'entite', id: patient.id, ton: 'neutre', nom: garanti(nomEnVue(etat, patient.id), patient.id, 'patient de l’infirmerie'),
+      elements: [
+        jauge('blessures', t('ecran.jauge.blessures'), [patient.wounds.current, patient.wounds.max]),
+        ...v.plaies.map(({ plaie, acte }) => ligne(`plaie/${plaie.uid}`, t(`ecran.soin.plaie.${acte}`, { plaie: plaie.label, localisation: locationLabel(plaie.location, patient.bodyShape) }), 'neutre', t(`ecran.soin.attente.${acte}`, { plaie: plaie.label }))),
+      ],
+    }],
+    'soins.praticien': v.praticien ? [{
+      type: 'entite', id: 'praticien', ton: 'neutre', nom: v.praticien.nom,
+      elements: [ligne('soins', t('ecran.soin.chez', { praticien: v.praticien.nom })), ...(v.praticien.valeur === null ? [] : [ligne('sous', t('ecran.soin.praticien', { test: v.praticien.test, valeur: v.praticien.valeur }))])],
+    }] : [],
+    'soins.compte': prix ? [puce('aPayer', t('ecran.soin.aPayer'), formatMoney(prix)), puce('bourse', t('ecran.soin.bourseDuGroupe'), formatMoney(v.bourse))] : [],
+    'fenetre.reglages': reglages.map((g) => ((g.type === 'choix' || g.type === 'liste') && g.id === reglageDeLActe ? { ...g, valeurs: g.valeurs.map(nommer) } : g)),
+  };
 }
 
 /** Le texte du document remis (`documentEnVue`) ; son titre est celui de la fenêtre. */
@@ -2058,6 +2132,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   const ditParSonJet = corps.some((e) => e.type === 'jet' && e.combattant !== null && e.combattant === proprietaire);
   const testeurs = new Set([proprietaire, ...(bandeCourante(etat)?.participants ?? []).filter((r) => r.interactive !== false).map((r) => r.id)]);
   const etape = fenetre ? [fenetre.etape === fenetre.titre ? null : fenetre.etape, fenetre.proprietaire.genre === 'porteur' && !ditParSonJet ? fenetre.proprietaire.nom : null].filter((x): x is string => x !== null) : [];
+  const enReglage = gestes.filter((g) => reglages.has(g.id) && !portes.has(g.id));
   return {
     'fenetre.titre': fenetre ? [ligne('titre', fenetre.titre)] : [],
     'fenetre.etape': etape.length ? [ligne('etape', etape.join(t('ecran.separateur')))] : [],
@@ -2065,7 +2140,8 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
       const porteur = e.type === 'jet' && e.combattant !== null && testeurs.has(e.combattant) ? porteurParId(etat, e.combattant) : undefined;
       return porteur ? { ...e, reserves: reservesDuPorteur(porteur, 'test') } : e;
     }),
-    'fenetre.reglages': gestes.filter((g) => reglages.has(g.id) && !portes.has(g.id)),
+    'fenetre.reglages': enReglage,
+    ...infirmerie(etat, enReglage),
     'fenetre.gestes': gestes.filter((g) => !reglages.has(g.id) && !portes.has(g.id)),
     ...zonesDuTour(etat, c, fiche),
     'combat.actif': c?.actif && !c.fin && !fenetreDuJeu(etat)?.etape?.jet ? [actifDuCombat(etat, c.actif, rapides.length > 0)] : [],

@@ -46,7 +46,7 @@ try {
         await clic('[data-geste=commencer]:enabled')
         await clic('[data-jeu*="fenetreFermer"]')
         await clic('[data-interlude]')
-        for (let n = 0; n < 10 && !await joueur.locator('[data-service=activites]').count(); n++) {
+        for (let n = 0; n < 10 && !await joueur.locator('[data-service=administration]').count(); n++) {
           const activites = '.interlude [data-id="fenetreValider@interlude"]'
           if (await joueur.locator(activites).count()) {
             await clic(activites)
@@ -55,7 +55,7 @@ try {
           const valider = '[data-jeu*="jetValider"]:enabled'
           await clic(await joueur.locator(valider).count() ? valider : '[data-jeu*="jetLancer"]:enabled')
         }
-        await clic('[data-service=activites]')
+        await clic('[data-service=administration]')
         assert.match(await joueur.locator('.services').innerText(), /Fonder une Entreprise/)
         await capturer('activites')
         await clic('[data-observer]')
@@ -63,7 +63,7 @@ try {
         assert.match(await cartouche.innerText(), /Tour 1/)
         await page.locator('[data-jouer-ici]').click()
         await clic('[data-reprendre]')
-        await joueur.locator('[data-service=activites]').waitFor()
+        await joueur.locator('[data-service=administration]').waitFor()
         await clic('[data-observer]')
       }
       await page.locator('[data-registre]').click()

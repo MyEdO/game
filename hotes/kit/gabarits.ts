@@ -39,6 +39,7 @@ import { dossier } from './dossier';
 import { CARNET, carnet } from './carnet';
 import { SALON, salon } from './salon';
 import { SAUVEGARDES, sauvegardes } from './sauvegardes';
+import { SOINS, soins } from './soins';
 import { SEANCE, finDeSeance } from './seance';
 import { CHAPITRE, chapitre } from './chapitre';
 import { EXPLORATION, exploration, type RegardSurLaScene } from './exploration';
@@ -88,6 +89,7 @@ export interface Gabarit {
  *  `compendium` : le Compendium (`compendiumDuKit`), sa barre, sa liste, sa fiche et son Index. `carnet` : le carnet
  *  d'enquête (`carnet`), ses affaires, ses documents remis et l'affaire ouverte. `sauvegardes` : les emplacements de
  *  sauvegarde (`sauvegardes`), un feuillet chacun. `salon` : le salon de la partie en ligne (`salon`), la tablée entre ses deux volets. `seance` : la fin de séance (`finDeSeance`), un feuillet par héros. `chapitre` : le chapitre qui s'ouvre ou se clôt (`chapitre`), sur son carton.
+ *  `soins` : les soins hors combat (`soins`), le praticien, la page du patient et, le soin demandé (`auJet`), son jet.
  *  `exploration` : le lieu où le groupe se tient (`exploration`), ce qu'il y a à portée, et ce qui tient la main : la conversation, un document, une fouille, un jet ou un choix. `accueil` : l'écran titre (`ecranTitre`), devant toute partie. `menu` : le menu de la partie (`menuDeLaPartie`), la pause sur le jeu. `options` : les options (`ecranDesOptions`), les
  *  préférences et le registre des règles maison.
  *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
@@ -103,6 +105,7 @@ const GABARITS_PAR_ZONES = {
   seance: SEANCE,
   chapitre: CHAPITRE,
   exploration: EXPLORATION,
+  soins: SOINS,
   accueil: ACCUEIL,
   menu: MENU,
   options: OPTIONS,
@@ -271,7 +274,7 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
-  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string | null }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; decor?: string; enSaisie?: true; regard?: RegardSurLaScene } & TenueDuCompendium];
+  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string | null }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; regard?: RegardSurLaScene } & TenueDuCompendium];
 
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
  *  titre s'il en a un, au cartouche, ou en bannière d'issue (`issueAuxPlaces`) avec sa suite ; chaque cadre qui montre
@@ -298,6 +301,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (nom === 'seance') return finDeSeance(lues, d, o);
   if (nom === 'chapitre') return chapitre(lues, d, o);
   if (nom === 'exploration') return exploration(lues, d, o);
+  if (nom === 'soins') return soins(lues, d, o);
   if (nom === 'accueil') return ecranTitre(lues, d);
   if (nom === 'menu') return menuDeLaPartie(lues, d, o);
   if (nom === 'options') return ecranDesOptions(lues, d, o);

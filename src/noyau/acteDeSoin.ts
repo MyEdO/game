@@ -98,7 +98,7 @@ export interface MedicState {
 }
 
 /** L'acte exige-t-il le Talent Chirurgie ? LDB 10 l.184 ; CRB 039 l.153 */
-const exigeUnChirurgien = (act: HealMode): boolean => act === 'chirurgie' || act === 'incision';
+export const exigeUnChirurgien = (act: HealMode): boolean => act === 'chirurgie' || act === 'incision';
 
 /** Le soigneur `c`, héros ou PNJ, pratique-t-il l'acte `act` ? Opérer et inciser exigent le Talent Chirurgie
  *  (`hasSurgerySkill`) ; la récupération d'usage est un simple Test étendu de Guérison. LDB 18 l.120/179 */
@@ -156,7 +156,7 @@ function ligneDuSoigneur(healer: { actor?: Combatant; skill: number; support?: S
 }
 
 // CRB 038 l.27+88
-function testDuPraticien(patient: Combatant, cat: Catalogue): 'guerison' | 'soin-aux-animaux' {
+export function testDuPraticien(patient: Combatant, cat: Catalogue): 'guerison' | 'soin-aux-animaux' {
   return entreeDe('regles', 'guerison-des-blessures', cat)?.soinDesAnimauxParSoinAuxAnimaux === true && estUnAnimal(patient, cat) ? 'soin-aux-animaux' : 'guerison';
 }
 

@@ -10,6 +10,10 @@
 .case-du-heros .jauge{margin-top:5px}
 .case-du-heros :is(.suite,.puces-en-ligne){margin-top:5px}
 .case-du-heros .qui>.etiquette{margin-top:9px}
+/* ce qu'un héros fait, son dessin en tête ; au-delà de quatre héros, sur une ligne */
+.case-du-heros .dit{display:flex;gap:8px;align-items:flex-start;margin-top:9px}
+.case-du-heros .dit p{margin:0;font-style:italic;font-size:13px;line-height:16.5px;color:#e6dabd}
+.case-du-heros .dit .bouton-rond,.case-du-heros .dit .sceau{margin-top:2px}
 .case-du-heros .suite{display:flex;gap:4px;min-width:0;overflow:hidden}
 .case-du-heros .suite>*{flex:none}
 .case-du-heros .puces-en-ligne .etiquette{padding:0 7px;letter-spacing:.3px}
@@ -22,6 +26,9 @@
 .cases-du-bandeau .case-du-heros{box-sizing:border-box;align-items:center;padding:4px 10px}
 .cases-du-bandeau .case-du-heros :is(.nom-propre,.sous-titre){white-space:nowrap;overflow:clip;overflow-clip-margin:6px;text-overflow:ellipsis}
 .cases-du-bandeau .case-du-heros :is(.jauge,.suite){margin-top:3px}
+.cases-du-bandeau .case-du-heros .dit{align-items:center;gap:5px;margin-top:2px}
+.cases-du-bandeau .case-du-heros .dit p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cases-du-bandeau .case-du-heros .dit .bouton-rond{margin-top:0}
 .cases-du-bandeau .case-du-heros .l2{align-items:center}
 .cases-du-bandeau .case-du-heros .puces-en-ligne{margin-top:0}
 .cases-du-bandeau .case-du-heros .puces-en-ligne .etiquette{height:16px;padding:0 6px;font-size:10px;line-height:14px}

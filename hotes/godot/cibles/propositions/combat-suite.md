@@ -322,8 +322,9 @@ exemple.
 - Verbes : `menerLActionDeBataille(heroId, activityId)` (`activitesDuHeros`, `src/noyau/interludeEnVue.ts`) ; refus de
   `refusDePrepaDeBataille` (`src/noyau/massBattleFlow.ts:460-476`) ; `fenetreValider('interlude')` clôt l'interlude et
   engage la bataille (`src/noyau/interludeFlow.ts:1196-1200`).
-- À valider : la préparation rangée dans un lieu de la carte, « Le camp de l'armée », alors que le jeu ajoute ses
-  Activités au catalogue de l'interlude (`src/noyau/interludeFlow.ts:457-467`) ; « Livrer bataille », « Hors les
+- Le jeu range ces Activités au camp (`service` `camp`, `forcesAPreparer` de `src/noyau/interludeEnVue.ts` pour les deux
+  Puissances).
+- À valider : « Livrer bataille », « Hors les
   murs », « Envoyer Mira au camp » (libellés absents du jeu) ; les deux fermées côte à côte ; la bulle du refus
   recouvre la ligne du dessus.
 

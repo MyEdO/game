@@ -106,7 +106,8 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
   n'affiche pas aujourd'hui ; les PNJ visibles dans cette vue.
 
 ## soins-entre-heros (2026-11-17, #4411)
-- Un état de l'écran `soins` (`sources/maquettes/soins.ts`), la page des soins du médecin posée sur la salle, sans
+- Un état de l'écran `soins` (`sources/maquettes/soins.ts`), monté par le gabarit `soins` du kit (`hotes/kit/soins.ts`) :
+  la page des soins du médecin posée sur la salle, sans
   prix ni docteur : Greta à 8 / 14, « Panser
   les Blessures » (Guérison), « Arrêter l'Hémorragie » fermée (elle ne saigne pas), plaque « Soigner » ; au bandeau,
   la patiente et le héros qui possède Guérison ; « Explorer » ramène.

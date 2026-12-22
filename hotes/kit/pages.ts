@@ -35,10 +35,12 @@ export type Place = (nom: string) => string;
 /** La place d'une part nommée par son seul nom. */
 const placeNommee: Place = (nom) => `data-place="${nom}"`;
 
+/** Les parts d'une colonne (`colonne`), en HTML. */
+export interface PartsDeLaColonne { tete?: string; corps?: string; pied?: string; geste?: string; note?: string; liste?: boolean }
 /** La colonne d'un panneau : sa tête, son corps qui défile et prend la hauteur laissée (`liste` : une liste longue par
  *  nature), ce qui décide au pied du corps (`pied`), son geste au pied et la note sous lui ; `place` nomme la place de
  *  chaque part. */
-export const colonne = ({ tete = '', corps = '', pied = '', geste = '', note = '', liste = false, place = placeNommee }: { tete?: string; corps?: string; pied?: string; geste?: string; note?: string; liste?: boolean; place?: Place }) =>
+export const colonne = ({ tete = '', corps = '', pied = '', geste = '', note = '', liste = false, place = placeNommee }: PartsDeLaColonne & { place?: Place }) =>
   `<div class="colonne-de-panneau" data-primitive="colonne">${Object.entries({ tete, corps: corps && defile(corps, { liste }), pied, geste, note }).filter(([, html]) => html).map(([nom, html]) => `<div class="place" ${place(nom)}>${html}</div>`).join('')}</div>`;
 
 /** La bannière d'issue d'un combat (`texte`, que `cle` nomme au relevé), et sous elle ce que l'issue laisse (`suite`) et

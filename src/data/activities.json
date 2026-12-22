@@ -458,6 +458,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "port"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 199
@@ -546,6 +549,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "port"
+    },
     "difficulty": "accessible",
     "resolver": "income",
     "outcomes": [
@@ -582,6 +588,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 196
@@ -640,6 +649,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "tests": [
       {
         "skill": {
@@ -662,10 +674,13 @@
     "id": "learn",
     "type": "activities",
     "label": "Apprentissage particulier",
-    "icon": "navigation/compendium",
+    "icon": "scenario/maitre",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 196
@@ -710,20 +725,26 @@
       "page": 201,
       "note": "CRB 048 l.222-226"
     },
-    "icon": "navigation/compendium",
+    "icon": "scenario/maitre",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "resolver": "learnTalent"
   },
   {
     "id": "entrainement",
     "type": "activities",
     "label": "Entraînement",
-    "icon": "navigation/compendium",
+    "icon": "scenario/entrainement",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 197
@@ -754,10 +775,13 @@
       "page": 201,
       "note": "CRB 048 l.214-220"
     },
-    "icon": "navigation/compendium",
+    "icon": "scenario/entrainement",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "resolver": "entrainement",
     "expert": "pourAvancee",
     "maison": "Training (CRB 048 l.216) : « For some specialist Skills » et « The GM chooses an Advanced Skill » (CRB 046 l.21) — l'expert (Consulter un expert) est exigé pour toute Compétence avancée."
@@ -770,6 +794,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 53
@@ -837,6 +864,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "hospice"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -904,6 +934,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 219
@@ -1011,6 +1044,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 219
@@ -1067,6 +1103,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 219
@@ -1171,6 +1210,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "spectacle"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 220
@@ -1286,6 +1328,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 220
@@ -1479,6 +1524,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 84
@@ -1525,6 +1573,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 84
@@ -1614,6 +1665,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 84
@@ -1671,6 +1725,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85
@@ -1785,6 +1842,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85
@@ -1840,6 +1900,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85
@@ -2516,6 +2579,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "ferme"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 197
@@ -2554,6 +2620,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 200
@@ -2657,6 +2726,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -2721,6 +2793,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 200
@@ -2789,6 +2864,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "flow": {
       "kind": "effet",
       "effet": {
@@ -2833,10 +2911,13 @@
       "page": 196,
       "note": "CRB 048 l.43-45"
     },
-    "icon": "navigation/compendium",
+    "icon": "ressource/experience",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "resolver": "passageDeNiveau"
   },
   {
@@ -2862,10 +2943,13 @@
       "page": 197,
       "note": "CRB 048 l.70-72"
     },
-    "icon": "navigation/compendium",
+    "icon": "outil-de-carte/personnage",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "resolver": "changementDeCarriere",
     "maison": "« Assuming your GM agrees » et « not every Career is available to every Species » (CRB 048 l.72) : le changement est permis vers toute carrière que la donnée ouvre à l'Espèce du héros (`races` de la carrière), refusé vers les autres."
   },
@@ -2896,6 +2980,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "si",
       "condition": {
@@ -3024,6 +3111,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "si",
       "condition": {
@@ -3183,10 +3273,13 @@
       "page": 197,
       "note": "CRB 048 l.78-84"
     },
-    "icon": "navigation/compendium",
+    "icon": "objet/marteau",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "resolver": "commande",
     "expert": "requis"
   },
@@ -3213,10 +3306,13 @@
       "page": 198,
       "note": "CRB 048 l.121-123"
     },
-    "icon": "navigation/compendium",
+    "icon": "objet/armure",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "flow": {
       "kind": "sequence",
       "etapes": []
@@ -3252,10 +3348,13 @@
       "page": 198,
       "note": "LDB 23 l.155-163"
     },
-    "icon": "navigation/compendium",
+    "icon": "navigation/atelier",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "tests": [
       {
         "skill": {
@@ -3313,10 +3412,13 @@
       "page": 199,
       "note": "CRB 048 l.159-172"
     },
-    "icon": "navigation/compendium",
+    "icon": "navigation/atelier",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "tests": [
       {
         "skill": {
@@ -3374,10 +3476,13 @@
       "page": 196,
       "note": "CRB 048 l.47-49"
     },
-    "icon": "navigation/compendium",
+    "icon": "action/commander",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "ferme"
+    },
     "tests": [
       {
         "skill": {
@@ -3419,10 +3524,13 @@
       "page": 200,
       "note": "CRB 048 l.196-206"
     },
-    "icon": "navigation/compendium",
+    "icon": "marchand/marche-conclu",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "resolver": "rachatDeFaveur"
   },
   {
@@ -3452,6 +3560,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "administration"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -3515,6 +3626,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "place"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 200
@@ -3614,6 +3728,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "place"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -3656,10 +3773,13 @@
     "id": "recherche-de-savoir",
     "type": "activities",
     "label": "Recherche de savoir",
-    "icon": "navigation/compendium",
+    "icon": "fichier/document",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 201
@@ -3733,10 +3853,13 @@
       "page": 200,
       "note": "CRB 048 l.190-194"
     },
-    "icon": "navigation/compendium",
+    "icon": "fichier/document",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -3801,6 +3924,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 201
@@ -3862,6 +3988,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "resolver": "reputation"
   },
   {
@@ -3872,6 +4001,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 201
@@ -3934,6 +4066,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "tests": [
       {
         "skill": {
@@ -3975,6 +4110,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 201
@@ -4043,6 +4181,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "tests": [
       {
         "skill": {
@@ -4085,6 +4226,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "aux-armes",
       "page": 138
@@ -4150,6 +4294,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "aux-armes",
       "page": 137
@@ -4214,6 +4361,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "aux-armes",
       "page": 138
@@ -4278,6 +4428,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "source": {
       "book": "aux-armes",
       "page": 138
@@ -4328,6 +4481,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "source": {
       "book": "aux-armes",
       "page": 138
@@ -4371,6 +4527,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 34
@@ -4391,6 +4550,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -4444,6 +4606,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "apothicairerie"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 34
@@ -4580,6 +4745,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "apothicairerie"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -4640,6 +4808,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "apothicairerie"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -4710,6 +4881,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "apothicairerie"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 49
@@ -4792,6 +4966,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 52
@@ -4875,6 +5052,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 44,
@@ -5241,6 +5421,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -5294,6 +5477,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "place"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 119,
@@ -6107,6 +6293,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "marche"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -6167,6 +6356,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -6232,6 +6424,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "spectacle"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -6293,6 +6488,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -6358,6 +6556,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -6423,6 +6624,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "administration"
+    },
     "flow": {
       "kind": "sequence",
       "etapes": []
@@ -7488,6 +7692,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "administration"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 6,
@@ -7523,6 +7730,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "administration"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 9,
@@ -7546,6 +7756,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "banque"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 8,
@@ -7575,6 +7788,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "058",
@@ -7634,6 +7850,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "059",
@@ -7715,6 +7934,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "059",
@@ -8077,6 +8299,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "059",

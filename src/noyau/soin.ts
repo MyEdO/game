@@ -5,12 +5,25 @@
  */
 import { unitesOffertes } from './drDuSoin';
 import { avecSigne } from '../lib/avecSigne';
-import type { Combatant } from '../engine/types';
+import type { Combatant, Trauma } from '../engine/types';
 import type { SupportDetail } from '../engine/skills';
 import { peutTenter, testValue } from '../engine/skills';
 import {
-  acteDuBandage, actePanse, actesDeSoinOfferts, bandageSeul, libelleDeLActe, difficulteDuSoin, IDS_DU_TEST_DE_SOIN, porteDesBandages, raisonDeModeDeSoinEnCombat, refusDuTestDeSoin, soinDOuverture, TESTS_DE_SOIN,
-  type HealMode, type ParametresDeSoin, type TestDeSoin,
+  acteDuBandage,
+  actePanse,
+  actesDeSoinOfferts,
+  bandageSeul,
+  libelleDeLActe,
+  difficulteDuSoin,
+  IDS_DU_TEST_DE_SOIN,
+  porteDesBandages,
+  raisonDeModeDeSoinEnCombat,
+  refusDuTestDeSoin,
+  soinDOuverture,
+  TESTS_DE_SOIN,
+  type HealMode,
+  type ParametresDeSoin,
+  type TestDeSoin,
 } from '../engine/healing';
 import { t } from '../i18n';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
@@ -26,7 +39,21 @@ import { actorIn } from './monde/combatants';
 import { libelleDuSoin } from './jetsEnVue';
 import { libelleDuReglage } from './libelles';
 import { garanti } from '../lib/garanti';
-import { patientDuSoin, poseurDeBandage, refusDeLActeALInfirmerie, TESTS_DE_L_INFIRMERIE, type EtatDesPatients } from './acteDeSoin';
+import {
+  exigeUnChirurgien,
+  patientDe,
+  patientDuSoin,
+  poseurDeBandage,
+  refusDeLActeALInfirmerie,
+  testDuPraticien,
+  TESTS_DE_L_INFIRMERIE,
+  type ActeOperatoire,
+  type EtatDesPatients,
+  type MedicNpc,
+} from './acteDeSoin';
+import { porteursDeLaCotisation, totalDesBourses } from './bourseFlow';
+import { surgeryTraumas, recoverableTraumas } from '../engine/trauma';
+import { type Money } from '../engine/money';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 
 /** Les paramètres déclarés du soin `ph`, que l'annonce et le résolveur lisent tous deux. */
@@ -125,6 +152,30 @@ export function fenetreDuSoin(s: Jeu & Partial<CatalogueDeLaPartie>): { patientI
         ...porteurs.map((c) => ({ valeur: c.id, libelle: t('heal.bandagesDe', { name: nomDe(c) }), refus: c.id === ph.bandagesDe ? null : refusDesBandages(s, c.id) })),
       ],
     } : null,
+  };
+}
+
+/** L'infirmerie ouverte hors combat : son `patient`, chaque plaie qui y attend une opération et l'acte qui la traite ; le
+ *  praticien qui la tient (`null` : les héros se soignent entre eux), le Test qu'il jette et sa valeur ; pour chaque acte
+ *  offert, ce qu'il exige (son Test, ou le Talent d'un chirurgien) et son tarif ; ce que les bourses qui paient tiennent.
+ *  `null` sans infirmerie ouverte. PUR. */
+export function infirmerieEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): {
+  patient: Combatant;
+  plaies: { plaie: Trauma; acte: ActeOperatoire }[];
+  praticien: { nom: MedicNpc['label']; test: string; valeur: number | null } | null;
+  actes: ReadonlyMap<HealMode, { exige: string; prix: Money | null }>;
+  bourse: Money;
+} | null {
+  const m = s.medic, cat = catalogueDu(s);
+  const patient = m && !s.battle ? patientDe(s, m.patientId) : undefined;
+  if (!m || !patient) return null;
+  const test = testDuPraticien(patient, cat);
+  return {
+    patient,
+    plaies: [...surgeryTraumas(patient).map((plaie) => ({ plaie, acte: 'chirurgie' as const })), ...recoverableTraumas(patient).map((plaie) => ({ plaie, acte: 'reeducation' as const }))],
+    praticien: m.npc ? { nom: m.npc.label, test: libelleDuSoin(test, cat), valeur: (test === 'guerison' ? m.npc.skill.value : m.npc.soinAnimal) ?? null } : null,
+    actes: new Map(actesDeSoinOfferts(cat).map((acte) => [acte, { exige: exigeUnChirurgien(acte) ? t('medic.chirurgie') : libelleDuSoin(test, cat), prix: m.npc?.acts.find((a) => a.act === acte)?.montant ?? null }])),
+    bourse: totalDesBourses(porteursDeLaCotisation(s, m.npc?.portee)),
   };
 }
 

@@ -130,6 +130,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   let postes = false;
   let marin = '';
   let selection: { membre?: string; service?: string } = {};
+  // Le soin demandé à l'infirmerie, que son jet attend.
+  let soinAuJet = false;
   // La fiche montrée, l'id de son porteur, la section pressée, que le clic de son onglet change, si une chose y est ouverte,
   // et l'élément que tient pressé le dossier qu'elle montre.
   let fiche: { vue: Vue; porteur: string; pressee: string; ouverte: boolean; presseeAuDossier: string } | undefined;
@@ -241,9 +243,10 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       }
       return;
     }
-    const cible = (ev.target as Element).closest<HTMLElement>('[data-membre-du-lieu], [data-service]');
+    const cible = (ev.target as Element).closest<HTMLElement>('[data-membre-du-lieu], [data-service], [data-soin]');
     if (!cible || !montree) return;
-    const { membreDuLieu, service } = cible.dataset;
+    const { membreDuLieu, service, soin } = cible.dataset;
+    if (soin) soinAuJet = soin === 'jet';
     if (membreDuLieu) selection.membre = membreDuLieu;
     if (service) selection.service = service;
     afficher(montree);
@@ -268,6 +271,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     escale = v.type === 'panneau' ? v : undefined;
     if (escale?.disposition !== 'voyage') postes = false;
     if (!escale) marin = '';
+    if (!escale?.zones['fenetre.corps'].some((e) => e.type === 'jet' && e.resultat === null)) soinAuJet = false;
     if (v.type === 'onglets' || v.type === 'gestion') selection = {};
     const avis = v.refus ? glose({ texte: esc(v.refus), variante: 'avertissement' }) : '';
     const message = avis ? `<div class="refus" role="alert">${avis}</div>` : '';
@@ -386,6 +390,11 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
         const seance = monterLeGabarit('chapitre', v.zones, dessins, o) || (disposition === 'finDeSeance' ? monterLeGabarit('seance', v.zones, dessins, o) : '');
         if (seance) {
           vue.innerHTML = seance;
+          return poserLEcranPlein();
+        }
+        const auChevet = v.etape ? '' : monterLeGabarit('soins', v.zones, dessins, { ...o, auJet: soinAuJet });
+        if (auChevet) {
+          vue.innerHTML = auChevet;
           return poserLEcranPlein();
         }
         const decision = v.etape ? '' : decisionEnScene(v.zones, dessins, disposition, message, v.surLaCarte);

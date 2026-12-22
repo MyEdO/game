@@ -651,7 +651,7 @@ export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, referenceDuSujet, type 
 export { tonDuFait } from './recapLine';
 export { fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
 export { fenetreDIncantation, type FenetreDIncantation, type IssueDuLancer } from './fenetreDIncantation';
-export { fenetreDuSoin, fenetreDuDRDuSoin } from './soin';
+export { fenetreDuSoin, fenetreDuDRDuSoin, infirmerieEnVue } from './soin';
 export { difficultyText } from './difficultyText';
 export { fenetreDeDefense } from './fenetreDeDefense';
 export {
@@ -759,7 +759,7 @@ export { CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet } from './voy
 export { recitEnVue, type RecitEnVue } from './recitEnVue';
 export { dossierDuBien, possessionsEnVue } from './possessionsEnVue';
 export { domainesEnVue } from './domainesEnVue';
-export { interludeEnVue, libelleDuDepot, type InterludeEnVue } from './interludeEnVue';
+export { forcesAPreparer, interludeEnVue, libelleDuDepot, lieuDeLActivite, lieuDuGesteDInterlude, type InterludeEnVue, type LieuDInterlude } from './interludeEnVue';
 export { RYTHME_DES_ACTIVITES } from './interludeFlow';
 export { batailleEnVue } from './batailleEnVue';
 export { reposEnVue, type ReposEnVue } from './reposEnVue';

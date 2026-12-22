@@ -411,9 +411,9 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même no
 | `Voyage` :669 | `'voyage'` | `decor` `route`, `fleuve`, `traversee` |
 | `Bord` :716 | `'bord'` | `decor` `bord` |
 | `BatailleDeMasse` :780 | `'bataille'` | `decor` `champ` |
-| `Interlude` :825 | `'interlude'` | `decor` `ville` |
+| `Interlude` | `'interlude'` | **forme** : `'kit' in e`, le gabarit `lieu` du kit (`hotes/kit/lieu.ts`), `decor` `ville` |
 | `Nuit` :997 | `'nuit'` | `decor` `auberge`, `taverne`, `bivouac` |
-| `Soins` :1017 | `'soins'` | **forme** : `'actes' in e` (`R:1764`), `decor` `salle` partagé |
+| `Soins` | `'soins'` | **forme** : `'kit' in e`, le gabarit `soins` du kit (`hotes/kit/soins.ts`), `decor` `cabinet`, `salle` |
 | `Commerce` :1155 | `'commerce'` | `decor` `halle`, `quai`, `relais` |
 | `Exploration` | `'exploration'` | **forme** : `'kit' in e`, le gabarit `exploration` du kit (`hotes/kit/exploration.ts`) devant son `decor` |
 | `CarteDuMonde` :1333 | `'carte-du-monde'` | `decor` `reikland` |

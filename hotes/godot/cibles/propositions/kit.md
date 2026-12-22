@@ -189,7 +189,7 @@ Signatures : `defile(contenu, { classe, liste, cle })`, `colonne({ tete, corps, 
 `issue(texte, { suite, geste, cle, attrs })` de `hotes/kit/pages.ts` ; `place` (type `Place`) rend les attributs de la
 place d'une part, de son nom (`data-place="<nom>"` sans elle). Leurs règles : `.defile`, `.colonne-de-panneau` et
 `.issue-du-combat` de `hotes/kit/pages.css`. Les maquettes les lisent sous `Kit` ; `colonneAuxPlaces(cadre, parts)`
-(`S/gestes.js`) pose chaque part au rect de sa place (`aLaPlace` : `cadre/<part>`, `cadre/plein` sans tête) ;
+(`hotes/kit/ecran.ts`) pose chaque part au rect de sa place (`aLaPlace` : `cadre/<part>`, `cadre/plein` sans tête) ;
 `issueAuxPlaces(texte, { suite, geste })` et `fenetreDuBas(ruban, places, plaques, { classe, reserve })` de
 `hotes/kit/ecran.ts` posent chacune ses parts à leur rect de `PLACES` : l'issue l'une sous l'autre (`issue/suite`,
 `issue/geste`), chacune au moins de sa hauteur, une suite sur deux lignes descendant la sortie d'autant ; la fenêtre
