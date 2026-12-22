@@ -355,7 +355,7 @@
       "page": 298
     },
     "capabilities": {
-      "bonusDOpposition": true
+      "bonusDOpposition": 1
     },
     "variants": [
       {
@@ -2045,6 +2045,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 300
+    },
+    "capabilities": {
+      "critiquesIgnores": "jetImpair"
     },
     "variants": [
       {

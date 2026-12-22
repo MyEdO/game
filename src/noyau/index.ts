@@ -247,6 +247,7 @@ export {
   type ObjetDAuteur,
   type GabaritDObjet,
 } from '../engine/items';
+export { paDeLaPiece } from '../engine/pieceDArmure';
 export { favorRequiredActivities } from '../engine/favor';
 export {
   carriereActuelle,

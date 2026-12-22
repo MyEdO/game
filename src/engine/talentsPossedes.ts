@@ -5,7 +5,7 @@ import type { Disease } from './disease';
 import type { PassiveMod } from './ops';
 import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
-import { resolveQualities } from './qualities/dispatch';
+import { qualitesEnVigueur } from './pieceDArmure';
 import { sourceSuspended } from './suspension';
 import type { ActiveEffect, CharKey, Combatant, ItemInstance, TalentInstance, Weapon } from './types';
 import { isHeld } from './weaponLoad';
@@ -55,7 +55,7 @@ function talentsSuspendusParLesMaladies(c: Pick<PorteurDeTalents, 'diseases' | '
 export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons'>, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
   const passifs = [
     ...(c.traits ?? []).map((tr) => entreeDe('traits', tr.id, cat)?.passive),
-    ...(c.items ?? []).flatMap((it) => (isHeld(c, it) ? resolveQualities(it, cat).map((q) => q.data?.passive) : [])),
+    ...(c.items ?? []).flatMap((it) => (isHeld(c, it) ? qualitesEnVigueur(c, it, cat).map((q) => q.data?.passive) : [])),
   ];
   return passifs.flatMap((ops) => (ops ?? []).flatMap((op) => (op.op === 'grantTalent' ? [{ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}) }] : [])));
 }

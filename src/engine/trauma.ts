@@ -54,7 +54,7 @@ import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './pass
 import { drunkCharPenalties } from './passifsDIvresse';
 import { hasActiveFlag } from './activeFlags';
 import { qualityWearMods, horsDeSaTailleMods } from './wearPenalty';
-import { resolveQualities } from './qualities/dispatch';
+import { qualitesEnVigueur } from './pieceDArmure';
 import type { GameOp, OpPassive, PairedSense, PassiveKind, PassiveMod } from './ops';
 import { resolveFormula, valeurSansTirage, type LectureDeCarac, type Referent } from './formule';
 import type { EntreeDe } from '../data/schemas/datasets';
@@ -1109,7 +1109,7 @@ const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'w
 /** Les ops de PORTEUR des Qualités des objets portés ou tenus (`isHeld`), chaque Qualité une fois. LDB 60 l.54 ;
  *  CRB 084 l.47 ; ADE II 04 l.216 */
 function qualitesPorteesMods(c: Combatant, cat: Catalogue): PassiveMod[] {
-  const portees = new Map((c.items ?? []).filter((it) => isHeld(c, it)).flatMap((it) => resolveQualities(it, cat).map((q) => [q.id, q.data] as const)));
+  const portees = new Map((c.items ?? []).filter((it) => isHeld(c, it)).flatMap((it) => qualitesEnVigueur(c, it, cat).map((q) => [q.id, q.data] as const)));
   return [...portees].flatMap(([id, data]) => (data?.passive ?? [])
     .filter((op) => !OPS_DE_L_ARME.has(op.op))
     .map((op): PassiveMod => ({ op, kind: 'intrinseque', src: { category: 'qualities', id } })));

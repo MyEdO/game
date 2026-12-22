@@ -68,7 +68,7 @@ import type {
   senseSchema,
 } from '../data/schemas/grammaire/mecanique';
 import { bypassedAP } from './armourBypass';
-import { bouclierQuiCompte, resolveQualities } from './qualities/dispatch';
+import { bouclierQuiCompte, capacitesMagiques, hasQuality, qualiteRefusee } from './qualities/dispatch';
 import { qualityInstance } from '../data/schemas/catalogue/objets';
 import { dernierIndex, grantTrait, grantPsychTrait, memeTraitPsy, removeGrantedTrait, sameInstance, traitsAccordesPar } from './grantedTraits';
 import { caracDuCombattant, evaluer, referentDuLancer, resolveFormula, slBonus, valeurSansTirage } from './formule';
@@ -160,6 +160,7 @@ import {
   type ContexteDeNaissanceDObjet,
   type TrappingResolver,
 } from './items';
+import { degatsAttenues, typeAttenueA, typesDuSort } from './typesDeDegats';
 import { bourseBrass, setBourseBrass } from './bourse';
 import { isWeaponActive } from './weaponLoad';
 import { psychologieOfferte } from './psych/registry';
@@ -891,6 +892,9 @@ export interface OpsCtx {
    *  ne voit l'acteur (`hiddenFromFoes`), acteur Engagé (`engaged`), distance au plus proche (`nearestFoeDist`).
    *  Résolvent les Conditions `hiddenFromFoes`/`engaged`/`nearestFoe`. */
   hiddenFromFoes?: boolean;
+  /** Le porteur se tient-il sur une case en pleine lumière — résout la Condition `enPleineLumiere`. Précalculé par le
+   *  dispatcher de combat. */
+  enPleineLumiere?: boolean;
   /** Les alliés au contact du porteur — résolvent la Condition `allieAuContact`. Précalculés par le dispatcher de combat. */
   alliesAuContact?: ActorView[];
   engaged?: boolean;
@@ -1143,7 +1147,7 @@ export const OPS_CTX_GELES = [
   'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'sl', 'drDIncantation', 'overcastDurationSteps', 'chosenTableRolls',
   'noReentryOwnTestFailed', 'woundsDealt', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'attackKind', 'origineDuCoup', 'critiqueId', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
-  'hiddenFromFoes', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'elanEnJeu', 'alliesAuContact', 'weapon', 'centreDeZone', 'tourDeLAuteur', 'armeVisee', 'trajet', 'pertesDeFinDeRound',
+  'hiddenFromFoes', 'enPleineLumiere', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'elanEnJeu', 'alliesAuContact', 'weapon', 'centreDeZone', 'tourDeLAuteur', 'armeVisee', 'trajet', 'pertesDeFinDeRound',
 ] as const;
 /** PAR RÉFÉRENCE : des Combattants — leur ID voyage, l'état les redonne (`actorIn`/`coqueParId`). */
 export const OPS_CTX_PAR_REFERENCE = ['caster', 'hull', 'crew'] as const;
@@ -1301,10 +1305,12 @@ export type RaisonSansObjet =
   | { op: 'navireHostile' }
   /** Le repos ne rend aucune Blessure (`refusDeRecuperation`). LDB 16 l.74, l.105 ; LDB 18 l.338 */
   | { motif: 'sansRecuperation'; cause: MotifDeRefusDeRecuperation }
-  /** La Blessure critique écartée : un véhicule routier n'en subit pas (EDOC 07 l.334), ou l'armure Impénétrable de la
-   *  `localisation` l'ignore (`forme` absente : humanoïde). LDB 60 l.50 */
+  /** La Blessure critique écartée : un véhicule routier n'en subit pas (EDOC 07 l.334), ou l'armure de la
+   *  `localisation` l'ignore (`forme` absente : humanoïde). LDB 60 l.50 ; ADE II 04 l.343 */
   | { motif: 'critiqueEcartee'; cause: 'vehiculeRoutier' }
-  | { motif: 'critiqueEcartee'; cause: 'impenetrable'; localisation: HitLocation; forme?: BodyShape }
+  | { motif: 'critiqueEcartee'; cause: 'armure'; localisation: HitLocation; forme?: BodyShape }
+  /** L'État `etat` qu'écarte l'armure de la `localisation` (`attenue`). ADE II 04 l.366 */
+  | { motif: 'etatEcarte'; etat: string; localisation: HitLocation; forme?: BodyShape }
   /** Le composant (`par` absent, LDB 46 l.111) ou la capacité `par` (LDB 10 l.344, l.556) absorbe l'Incantation Imparfaite. */
   | { motif: 'imparfaiteAbsorbee'; par?: EffectSource }
   /** Le Sort `sort` d'un Domaine auquel le porteur est immunisé. VDM 13 l.24, l.61 ; ZI 08 l.28 */
@@ -1465,14 +1471,20 @@ function rangeesDeLaTable(o: OpTable, catalogue: Catalogue): { id?: string; min:
 /** Une rangée tirée d'une `rollTable` : ses ops et le dé tiré (`rolled` des ops de la rangée). */
 interface RangeeTiree { id?: string; ops: GameOp[]; rolled: number }
 
+/** La rangée `ops` pose-t-elle à `objet` une Qualité qu'il ne peut pas recevoir (`qualiteRefusee`) ? ADE II 04 l.351, l.371 */
+const rangeeRefusee = (ops: readonly GameOp[], objet: ItemInstance, cat: Catalogue): boolean =>
+  ops.some((o) => o.op === 'poserDesQualites' && o.qualites.some((q) => qualiteRefusee(objet, q.id, cat)));
+
 /** Développe une op `rollTable` en rangées tirées, sans rien appliquer : un jet par rangée rendue, tiré à la
- *  demande (l'appelant qui applique une rangée avant la suivante garde l'ordre des tirages de `rng`).
+ *  demande (l'appelant qui applique une rangée avant la suivante garde l'ordre des tirages de `rng`). Le dé se relance tant
+ *  que l'`objet` en jeu refuse la rangée, si une autre lui convient.
  *  VDM 03 l.698 ; MSRC 16 l.90 ; EDOC 13 l.276 */
 export function* tirerLaTable(
   o: OpTable,
   ctx: Pick<OpsCtx, 'sl' | 'overcastDurationSteps' | 'chosenTableRolls' | 'catalogue'>,
   rng: RNG,
   lireDe?: (i: number) => number,
+  objet?: ItemInstance,
 ): Generator<RangeeTiree> {
   const catalogue = catalogueDu(ctx);
   const rows = rangeesDeLaTable(o, catalogue);
@@ -1480,8 +1492,11 @@ export function* tirerLaTable(
   const modifier = modificateurDeTirage(o, ctx);
   const times = nombreDeTirages(o, ctx);
   for (let i = 0; i < times; i++) {
-    const rolled = lireDe?.(i) ?? rollDice(de, rng);
-    const { id, ops } = findTableEntry(rows, rolled + modifier);
+    const refuse = (r: { ops: GameOp[] }): boolean => objet !== undefined && rangeeRefusee(r.ops, objet, catalogue);
+    let rolled = lireDe?.(i) ?? rollDice(de, rng);
+    let rangee = findTableEntry(rows, rolled + modifier);
+    if (refuse(rangee) && rows.some((r) => !refuse(r))) while (refuse(rangee)) rangee = findTableEntry(rows, (rolled = rollDice(de, rng)) + modifier);
+    const { id, ops } = rangee;
     yield { ...(id !== undefined ? { id } : {}), ops, rolled };
   }
 }
@@ -1586,8 +1601,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const bypass = o.bypassArmour ? bypassedAP(target, locDesPA, o.bypassArmour, totalAP, cat) : 0; // attribut de Domaine : perce le métal/non-magique
         // PA de la Localisation (si non ignorés) + PA situationnels du coup (`extraAP` : poupe/Bélier de collision…).
         const ap = (o.ignoreAP === false ? Math.max(0, totalAP - bypass) : 0) + (o.extraAP ?? 0);
+        const degats = degatsAttenues(target, locDesPA, [...(o.typeDeDegats ? [o.typeDeDegats.id] : []), ...typesDuSort(ctx.sourceSpellId, undefined, cat)], raw, cat);
         // CRB 042 l.53
-        const brut = Math.min(o.jusquAZero ? target.wounds.current : Infinity, Math.max(o.min ?? 0, raw - tb - ap));
+        const brut = Math.min(o.jusquAZero ? target.wounds.current : Infinity, Math.max(o.min ?? 0, degats - tb - ap));
         const pool = ctx.pertesDeFinDeRound;
         const n = pool ? Math.max(0, brut - pool.subie) : brut;
         if (pool) pool.subie = Math.max(pool.subie, brut);
@@ -1649,6 +1665,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const id = o.id.id;
         if (!groupGate(o.onlyGroups)) break;
         if (o.grapple && !peutEtreEmpoigne(target)) break; // #1595 c.6230022636
+        // Une attaque sans Localisation touche au Corps, comme ses Dégâts (`wounds`). ADE II 04 l.366
+        const lieu = ctx.location ?? (ctx.attackKind != null || ctx.sourceSpellId != null ? 'corps' : undefined);
+        const type = entreeDe('etats', id, cat)?.typeDeDegats?.id;
+        if (lieu && type && typeAttenueA(target, lieu, [type], cat)) {
+          lines.push(entreeSansObjet(target, { motif: 'etatEcarte', etat: id, localisation: lieu, ...(target.bodyShape ? { forme: target.bodyShape } : {}) }));
+          break;
+        }
         if (o.perRound && aUneHorloge(o)) throw new Error(messageRecurrenceHorloge(id));
         // Gates d'État (Sommeil, LDB 47) : l'op ne s'applique que si la cible porte / ne porte pas
         // l'État — évalués à CHAQUE application. Sous `perRound`, l'application est le REJEU de fin
@@ -1822,7 +1845,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Signe PRÉSERVÉ : un `amount` négatif RETIRE des PA (VDM 05). Le plancher 0 est celui du TOTAL,
         // appliqué par `effectiveArmourAt` — jamais à la pose.
         // CRB 021 l.592 ; CRB 087 l.38
-        const bouclier = typeof o.amount === 'object' && 'paDuBouclier' in o.amount ? bouclierQuiCompte(ref, undefined, cat) : undefined;
+        const bouclier = typeof o.amount === 'object' && 'paDuBouclier' in o.amount ? bouclierQuiCompte(ref, undefined, 'melee', cat) : undefined;
         const n = bouclier?.pa ?? formuleDuCtx(o.amount, sujets, ctx);
         // VDM 05
         const loc = o.atHitLocation ? ctx.location : o.loc;
@@ -1933,14 +1956,16 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'poserDesQualites': {
         const objet = garanti(target.items?.find((it) => it.uid === ctx.objet), ctx.objet ?? o.op, 'objet en jeu');
-        const lues = new Set(resolveQualities(objet, cat).map((r) => r.id));
+        const { capacitesMax } = garanti(entreeDe('regles', 'creation-d-artefact', cat)?.creationDArtefact, 'creation-d-artefact', 'création d’un artefact');
         const posees = o.qualites.filter((q) => {
-          if (lues.has(q.id) && !entreeDe('qualities', q.id, cat)?.capabilities?.repetable) return false;
-          lues.add(q.id);
+          const capacites = entreeDe('qualities', q.id, cat)?.capabilities;
+          if (qualiteRefusee(objet, q.id, cat) || (!capacites?.repetable && hasQuality(objet, q.id, cat))) return false;
+          const pose = [...objet.qualities, qualityInstance(q)];
+          if (capacites?.objetMagique && capacitesMagiques({ ...objet, qualities: pose }, cat).length > capacitesMax) return false;
+          objet.qualities = pose;
           return true;
         });
         if (!posees.length) break;
-        objet.qualities = [...objet.qualities, ...posees.map(qualityInstance)];
         recomputeLoadout(target, cat);
         appliquer({ op: o.op, qualites: posees }, undefined, objetTenu(objet));
         break;
@@ -2445,7 +2470,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'rollTable': {
         const declares = desDeclaresDe(o, target, ctx);
         const de = declares.length ? lecteurDe(iOp, declares) : undefined;
-        for (const r of tirerLaTable(o, ctx, rng, de && ((i) => de(champDuTirage(i))))) {
+        for (const r of tirerLaTable(o, ctx, rng, de && ((i) => de(champDuTirage(i))), target.items?.find((it) => it.uid === ctx.objet))) {
           if (o.table && o.memoriser) {
             const rangee = garanti(r.id, o.table.id, 'rangée de Destinée');
             target.destinee = { nature: 'table', rangee };

@@ -28,14 +28,15 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { catalogueDu } from '../../engine/catalogueDu';
-import type { Combatant, Weapon } from '../../engine/types';
+import type { Combatant, Weapon, HitLocation } from '../../engine/types';
 import type { TraitList } from '../../engine/statEntry';
 import { armeDeLaParadeOuDeLaMain, toucheAvecPrise, type AttackResult, type CampsDuCoup, type SuiteDuMode } from '../../engine/combat';
 import { fateSaveOptions } from '../../engine/fortune';
 import { sizeGap } from '../../engine/size';
 import { pousseeAuBouclierPayable } from './porteBouclier';
 import type { SeuilDeSauvegarde } from '../pendings';
-import { wardSaves, traitCapability } from '../../engine/traits/dispatch';
+import { D10_AU_MOINS, wardSaves, traitCapability } from '../../engine/traits/dispatch';
+import { sauvegardesDesObjets } from '../../engine/pieceDArmure';
 import { attackHasKeyword } from '../../engine/ops';
 import { tablesPosees } from '../tablesPosees';
 import { canPushback, isMagicWeapon } from '../../engine/qualities/dispatch';
@@ -112,11 +113,12 @@ export function domeWardTraits(
   return aurasCouvrant(combatants, attacker, target, scene, (e) => e.domeWard).map((a) => a.ward);
 }
 
-/** LES SAUVEGARDES « 1d10 ≥ Indice » offertes à la cible CONTRE CE COUP : celles de ses propres Traits
- *  (Démoniaque `LDB 85 l.98`, Protection `LDB 85 l.278`) et celles qu'une zone lui octroie
- *  (Dôme `LDB 47 l.410` — branche `attaque === 'melee'` ci-dessous). UN SEUL collecteur d'Indices
- *  (`engine/traits/dispatch.wardSaves`) pour les deux provenances. Le TRAIT voyage avec son seuil : le
- *  journal nomme celui qui a réellement sauvé, et `dome` dit d'où il vient. */
+/** LES SAUVEGARDES offertes à la cible CONTRE CE COUP : celles de ses propres Traits
+ *  (Démoniaque `LDB 85 l.98`, Protection `LDB 85 l.278`), celles qu'une zone lui octroie
+ *  (Dôme `LDB 47 l.410` — branche `attaque === 'melee'` ci-dessous), lues par UN SEUL collecteur d'Indices
+ *  (`engine/traits/dispatch.wardSaves`), et celles des objets qu'elle porte (`sauvegardesDesObjets`, `ADE II 04 l.368`,
+ *  `l.370`, `l.395`). La SOURCE voyage avec son seuil : le journal nomme celle qui a réellement sauvé, et `dome` dit
+ *  d'où elle vient. */
 export function seuilsDeSauvegarde(
   combatants: Combatant[],
   attacker: Combatant,
@@ -124,8 +126,9 @@ export function seuilsDeSauvegarde(
   attaque: TypeDAttaque,
   scene: Scene | null,
   coupMagique: boolean,
+  lieu: HitLocation,
   cat: Catalogue,
-): { thr: number; trait: TraitList[number]; dome: boolean }[] {
+): SeuilDeSauvegarde[] {
   const octroyes = attaque === 'melee' ? [] : domeWardTraits(combatants, attacker, target, scene);
   // CHOIX D'IMPLÉMENTATION non sourcé — le RAW (LDB 47 l.410) OCTROIE le Trait et reste MUET sur le
   // cumul : ici un Trait ne se possède qu'UNE fois, donc deux dômes couvrants (ou un dôme sur un porteur
@@ -143,7 +146,11 @@ export function seuilsDeSauvegarde(
     if (!vu) meilleur.set(t.id, { thr, trait: t, dome });
     else if (thr < vu.thr) meilleur.set(t.id, { thr, trait: t, dome: vu.dome });
   }
-  return [...meilleur.values()];
+  return [
+    ...[...meilleur.values()].map(({ thr, trait, dome }) => ({ ...D10_AU_MOINS, indice: thr, source: { kind: 'trait' as const, id: trait.id }, dome })),
+    ...sauvegardesDesObjets(target, lieu, attaque === 'magique', cat).map(({ id, sauvegarde: { faces, sens, indice } }) =>
+      ({ faces, sens, indice, source: { kind: 'qualite' as const, id }, dome: false })),
+  ];
 }
 
 /**
@@ -407,8 +414,8 @@ export const TABLES = {
       },
     },
     {
-      // SITE UNIQUE de la sauvegarde « 1d10 ≥ Indice » (Démoniaque LDB 85 l.98, Protection LDB 85 l.278,
-      // et le Trait qu'un Dôme octroie, LDB 47 l.410) : un seul collecteur d'Indices, quelle que soit la
+      // SITE UNIQUE de la sauvegarde (Démoniaque LDB 85 l.98, Protection LDB 85 l.278, le Trait qu'un Dôme
+      // octroie, LDB 47 l.410, l'objet porté, ADE II 04 l.368) : un seul collecteur d'Indices, quelle que soit la
       // provenance. Ce modifier ne ROULE RIEN (#1508) : il DÉCLARE ses seuils à la porte, qui pousse l'étape
       // de dé pour TOUT porteur (`combatFlow.pousserSauvegarde`) ; la touche revient ici avec sa sauvegarde
       // DÉCIDÉE (`res.sauvegarde`), et c'est ce champ qui interdit un second dé quand le même coup repasse
@@ -422,8 +429,7 @@ export const TABLES = {
         if (res.sauvegarde) return { res: res.sauvegarde.sauve ? toucheSauvee(res) : res };
         const cat = catalogueDu(etat);
         const coupMagique = attaque === 'magique' || isMagicWeapon(weapon, cat) || attackHasKeyword(attacker, 'magic', cat);
-        const seuils = seuilsDeSauvegarde(etat.battle?.combatants ?? [], attacker, target, attaque, etat.scene, coupMagique, cat)
-          .map(({ thr, trait, dome }) => ({ indice: thr, source: { kind: 'trait' as const, id: trait.id }, dome }));
+        const seuils = seuilsDeSauvegarde(etat.battle?.combatants ?? [], attacker, target, attaque, etat.scene, coupMagique, res.location ?? 'corps', cat);
         // GRAPPE DÉPENDANTE : les seuils partent ENSEMBLE à la porte, qui n'en ouvre qu'UN à la fois — le
         // suivant n'existe que si le précédent a raté, aucun dé n'est minté d'avance.
         return seuils.length ? { res, seuils } : { res };

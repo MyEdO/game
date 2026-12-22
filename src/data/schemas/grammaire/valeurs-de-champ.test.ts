@@ -332,6 +332,11 @@ const NOMMES = [
   'repousse|battement|desarmement',
   'test|combat|threat|hold|rally',
   'any|all',
+  // `capabilities` d'un objet magique (#740) : `sauvegarde`, `protectriceMajoree`, `critiquesIgnores`. ADE II 04 l.343, l.368, l.394-395
+  'auMoins|auPlus',
+  'projectileMagique',
+  'distance',
+  'jetImpair|avantZeroBlessure',
   ...hasWhatSchema.options,
   'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate|initiative',
   'attaque|defense',

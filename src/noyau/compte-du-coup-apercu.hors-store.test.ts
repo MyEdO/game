@@ -22,7 +22,8 @@ import {
 } from '../engine/combat';
 import { cibleDuJetDeCombat, evaluateTest, reverseRoll } from '../engine/tests';
 import { makeRNG } from '../engine/dice';
-import { armureUtilisable, recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items';
+import { armureUtilisable } from '../engine/pieceDArmure';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { locationLabel, type Combatant, type HitLocation, type ItemInstance, type Weapon } from '../engine/types';
