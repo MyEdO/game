@@ -21114,7 +21114,7 @@
     "damage": null,
     "qualities": [],
     "capabilities": {
-      "sealskin": true
+      "drContreLeFroid": 1
     },
     "desc": "Un pardessus en peau de phoque garde celui qui le porte au chaud et au sec. Ils sont généralement accompagnés de mitaines, qui sont parfaites pour réchauffer les mains, mais rendent toute action impliquant une certaine dextérité impossible. Une bonne peau de phoque peut donner un bonus de +1 DR sur les Tests de Résistance effectués pour supporter l'exposition au froid.",
     "price": {

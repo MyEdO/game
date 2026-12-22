@@ -721,15 +721,16 @@ describe('Carte marine (MDG 15) — Orientation & Planque (#147)', () => {
     expect(orienter(true) - orienter(false)).toBe(bonus);
   });
 
-  function driveDayCaptureOrientation(): number | undefined {
-    let extra: number | undefined;
+  function driveDayCaptureOrientation(): { plat: number; carte: NonNullable<CascadeStep['modsDR']> } | undefined {
+    let extra: ReturnType<typeof driveDayCaptureOrientation>;
     for (let i = 0; i < 30 && !get().pendingRest; i++) {
       const p = get().pendingCascade;
       if (!p) break;
       const cur = p.participants[p.cursor];
-      // Dé-navalisation (#328) : Moral + sabotage + traits + carte sont versés DÉJÀ chiffrés dans le
-      // modificateur plat NEUTRE `aggregateFlatDR`. À Moral 75 (bande crewTestDR 0), il isole la carte/sabotage.
-      if (cur?.kind === 'equipage-orientation') extra = Number(cur.meta?.aggregateFlatDR ?? 0) || undefined;
+      // À Moral 75 (bande crewTestDR 0), le DR plat isole le sabotage ; la Carte marine se nomme.
+      if (cur?.kind === 'equipage-orientation') {
+        extra = { plat: Number(cur.meta?.aggregateFlatDR ?? 0), carte: (cur.meta?.aggregateDRMods ?? []).filter((m) => m.ref?.category === 'trappings') };
+      }
       stepCascade();
     }
     return extra;
@@ -739,30 +740,30 @@ describe('Carte marine (MDG 15) — Orientation & Planque (#147)', () => {
     const chart = itemFromTrappingById('carte-marine', idsDeTest, undefined, { trajet: { route: 'r1', jour: 0 } })!;
     set({ party: get().party.map((h, i) => (i === 0 ? { ...h, items: [...(h.items ?? []), chart] } : h)) } as never);
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
-    expect(driveDayCaptureOrientation()).toBe(2); // +2 DR de la carte (défaut de la règle éditable)
+    expect(driveDayCaptureOrientation()).toEqual({ plat: 0, carte: [{ label: chart.label, famille: 'jet', dr: 2, ref: { category: 'trappings', id: 'carte-marine' } }] });
   });
 
   it('la Carte marine d’une autre route → aucun bonus d’Orientation : elle aide entre ses deux ports (MDG 15 l.290)', () => {
     const chart = itemFromTrappingById('carte-marine', idsDeTest, undefined, { trajet: { route: 'une-autre-route', jour: 0 } })!;
     set({ party: get().party.map((h, i) => (i === 0 ? { ...h, items: [...(h.items ?? []), chart] } : h)) } as never);
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
-    expect(driveDayCaptureOrientation()).toBeUndefined();
+    expect(driveDayCaptureOrientation()).toEqual({ plat: 0, carte: [] });
   });
 
-  it('sans Carte marine → aucun bonus d’Orientation (extraDR absent)', () => {
+  it('sans Carte marine → aucun bonus d’Orientation', () => {
     get().partirEnVoyage('r1', 'mer');
-    expect(driveDayCaptureOrientation()).toBeUndefined();
+    expect(driveDayCaptureOrientation()).toEqual({ plat: 0, carte: [] });
   });
 
   it('#214 : un saboteur authoré sur la coque de campagne pèse (−DR) sur les Tests d’équipage de VOYAGE, clampé [-5,0]', () => {
     set({ vessel: { ...get().vessel!, saboteurDR: -3 } });
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
-    expect(driveDayCaptureOrientation()).toBe(-3); // MDG 14 l.45-47, cumulable avec le bonus Carte marine
+    expect(driveDayCaptureOrientation()).toEqual({ plat: -3, carte: [] }); // MDG 14 l.45-47
 
     freshState();
     set({ vessel: { ...get().vessel!, saboteurDR: -9 } }); // hors fourchette RAW → clampé à -5
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
-    expect(driveDayCaptureOrientation()).toBe(-5);
+    expect(driveDayCaptureOrientation()).toEqual({ plat: -5, carte: [] });
   });
 
   it('Planque (l.292) : sûre tant que le dépositaire GARDE la carte, à découvert si elle est perdue', () => {
@@ -1496,14 +1497,14 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
   const apply = (kind: GenreDeCascade, sl: number, success = sl >= 1) =>
     applierDe(kind)!(get, set, step(kind, sl, success), undefined, { steps: [], index: 0 });
 
-  it('entretien : réussite (total −2 ≥ 1) → réparation temporaire 1d10 Blessures, PERSISTÉE (#30 ; MDG 14 l.122 + ch.13 l.647)', () => {
+  it('entretien : réussite (total ≥ 1) → réparation temporaire 1d10 Blessures, PERSISTÉE (#30 ; MDG 14 l.122 + ch.13 l.647)', () => {
     const plan = planWithSea();
     plan.vehicle!.wounds.current = 30; // coque endommagée (max 50 : cogue)
-    apply('equipage-entretien', 5); // +5 → +3 après −2 → réussite
+    apply('equipage-entretien', 1);
     const cur = get().vessel!.wounds!.current;
     expect(cur).toBeGreaterThan(30);
     expect(cur).toBeLessThanOrEqual(40); // +1d10 max
-    apply('equipage-entretien', 2); // 2 − 2 = 0 → échec (« 1 DR ou plus », MDG 14 l.13)
+    expect(apply('equipage-entretien', 0)).toBeUndefined(); // MDG 14 l.13
     expect(get().vessel!.wounds!.current).toBe(cur);
   });
 

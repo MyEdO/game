@@ -21,7 +21,7 @@ import { LIBELLES_DES_ICONES } from '../icons';
 import { traitCapabilitiesSchema } from '../defs/traits';
 import { schema as schemaActivites } from '../defs/activities';
 import { ACTIVITY_RESOLVERS } from '../../../engine/activities';
-import { itemCapabilitiesSchema } from './valeurs';
+import { capaciteDObjetSchema } from './valeurs';
 import { GATES_D_ACTION, MODES_DE_CIBLAGE, PORTEES_D_INTENTION, RUNS_D_ACTION, SELECTEURS_D_ACTION } from '../defs/actions';
 
 /** Les ids AUTHORÉS des deux racines, tels que `npm run gen` les relève — la référence qui dit d'un
@@ -446,7 +446,7 @@ const NOMMES = [
   // `capaciteDeTraitSchema` (#4056) : une capacité de Trait, nommée par le libellé de son champ (`traits.suppressesCapabilities`).
   Object.keys(traitCapabilitiesSchema.shape).join('|'),
   // `capaciteDObjetSchema` (#4056) : une capacité d'objet, nommée par le libellé de son champ (`skills.tool.capability`).
-  Object.keys(itemCapabilitiesSchema.shape).join('|'),
+  capaciteDObjetSchema.options.join('|'),
   // Conditions de combat (#3067) : capacités admises par CombatFeature et Domaines du Chaos du lanceur.
   capaciteDeCombatSchema.unwrap().options.join('|'),
   domaineDuChaosSchema.options.join('|'),

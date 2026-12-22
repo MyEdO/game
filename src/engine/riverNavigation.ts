@@ -2,12 +2,14 @@
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
 import { deDeLaTableTiree, findTableEntry } from './tables';
 import { basculesDeForce } from './forceDuVent';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { d10, d100, rollDice, tirer, type RNG } from './dice';
 import { bonus } from './characteristics';
-import type { Combatant, Difficulty } from './types';
+import { hasSkillAdvance } from './skills';
+import type { Combatant, Difficulty, LigneDeDR } from './types';
 import { RULE_REF } from './ruleRefs';
 import type { ModLine } from './combat';
 import { t } from '../i18n';
@@ -72,17 +74,13 @@ export function riverWindEffect(force: string, dir: RiverWindDirId, cat: Catalog
 
 // ── Navigation (l.11-17) ─────────────────────────────────────────────────────────────────────────
 
-/** MSRC 07 l.13 */
-export function savoirVoiesFluvialesBonus(c: Combatant, cat: Catalogue): number {
-  const adv = (c.skills ?? []).find((s) => s.id === 'savoir' && s.spec === 'voies-fluviales')?.advances ?? 0;
-  return adv > 0 ? navigationFluviale(cat).savoirVoiesFluvialesDR : 0;
-}
+/** La Compétence qui aide à naviguer sur les fleuves, les rivières et les canaux. MSRC 07 l.13 */
+const VOIES_FLUVIALES = { id: 'savoir', spec: 'voies-fluviales' } as const;
 
-/** Le barreur garde-t-il le CONTRÔLE à l'issue du Test de Navigation de l'étape (l.15) ? Une réussite garde
- *  toujours le cap ; un ÉCHEC de peu est rattrapé par le +1 DR de **Savoir (Voies fluviales)** (l.13 :
- *  `navSL + savoir ≥ 0`). Sinon le contrôle est perdu → le courant emporte le bateau (dérive, note 2 l.38). PUR. */
-export function riverControlKept(navSuccess: boolean, navSL: number, savoirBonus: number): boolean {
-  return navSuccess || (savoirBonus > 0 && navSL + savoirBonus >= 0);
+/** Le DR que Savoir (Voies fluviales) donne aux Tests de Navigation de `c`. MSRC 07 l.13 */
+export function drDuSavoirFluvial(c: Combatant, cat: Catalogue): LigneDeDR[] {
+  if (!hasSkillAdvance(c, VOIES_FLUVIALES)) return [];
+  return [{ label: refLabel('skills', VOIES_FLUVIALES, undefined, cat), famille: 'jet', dr: navigationFluviale(cat).savoirVoiesFluvialesDR, ref: { category: 'skills', id: VOIES_FLUVIALES.id } }];
 }
 
 /** Km parcourus dans la JOURNÉE : distance de base (barge M × heures, EDOC — l.15) modulée par l'effet du

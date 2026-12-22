@@ -135,6 +135,8 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
     const tresDifficile = entretien();
     expect(membresHorsDifficulte(tresDifficile, 'tresDifficile')).toEqual([]);
     expect(tresDifficile.meta?.aggregateFlatDR).toBe(parDefaut.meta?.aggregateFlatDR);
+    // MDG 14 l.122
+    expect(parDefaut.meta?.aggregateDRMods).toEqual([{ label: t('sv.entretienSansMetier'), famille: 'jet', dr: -2, ref: { category: 'regles', id: 'test-equipage-entretien' } }]);
     expect(modificateurDeDifficulte(defaut, '4e'), 'le défaut est dans la fourchette Complexe à Très Difficile').toBeLessThanOrEqual(modificateurDeDifficulte('complexe', '4e'));
   });
 

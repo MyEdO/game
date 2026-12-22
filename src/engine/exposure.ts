@@ -41,10 +41,10 @@ export function exposureShelterFromTent(party: Combatant[], cat: Catalogue = cat
   return regle('exposition-tente-annule', cat) !== false && partyHasTent(party);
 }
 
-/** Peau de phoque (MDG 14 l.277-279) : « +1 DR sur les Tests de Résistance effectués pour supporter
- *  l'exposition au froid » — capacité `sealskin`, GATÉE sur le port (c'est un pardessus). */
-export function sealskinDR(c: Combatant): number {
-  return hasCapability(c, 'sealskin') ? 1 : 0;
+/** Le DR des vêtements portés contre le froid. MDG 14 l.279 */
+function drDesVetements(c: Combatant, cat: Catalogue): LigneDeDR[] {
+  return (c.items ?? []).flatMap((i) => (i.equipped && i.capabilities?.drContreLeFroid
+    ? [{ label: itemLabel(i, cat), famille: 'jet' as const, dr: i.capabilities.drContreLeFroid, ref: i.trappingId ? { category: 'trappings', id: i.trappingId } : refDeRegle('exposition') }] : []));
 }
 
 /** Volet d'Exposition. LDB 18 l.330, l.334 */
@@ -65,8 +65,13 @@ export function mettreALAbri(c: Combatant, cat: Catalogue): Applique {
   return [...echus.map((e) => finDEffet(c, e)), ...portes];
 }
 
-/** CRB 037 l.57-59 ; CRB 100 l.46. Un seul couchage utilisé au repos, dans le paquetage du campeur. */
+/** Les lignes de DR du Test d'Exposition de volet `kind`. MDG 14 l.279 ; CRB 037 l.57-59 ; CRB 100 l.46 */
 export function drDExposition(c: Combatant, kind: ExposureKind, cat: Catalogue, auRepos = false): LigneDeDR[] {
+  return [...(kind === 'froid' ? drDesVetements(c, cat) : []), ...drDeRepos(c, kind, cat, auRepos)];
+}
+
+/** CRB 037 l.57-59 ; CRB 100 l.46. Un seul couchage utilisé au repos, dans le paquetage du campeur. */
+function drDeRepos(c: Combatant, kind: ExposureKind, cat: Catalogue, auRepos: boolean): LigneDeDR[] {
   const couchage = kind === 'froid' && auRepos && c.items?.find((i) => itemCapability(i, 'couchage') && unitesDeLObjet(i) > 0);
   if (kind === 'froid' ? !couchage : c.items?.some((i) => i.equipped && estUneArmureDuPorteur(i))) return [];
   const ligne = ligneDeRegle('exposition', couchage ? 'couchage' : 'sans-armure', {}, cat);

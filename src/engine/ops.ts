@@ -1320,6 +1320,8 @@ export type RaisonSansObjet =
   | { motif: 'sansVolontaire' }
   /** Aucune cargaison à piller. */
   | { motif: 'pillageSansCargaison' }
+  /** Le barreur qui a la Compétence de Navigation franchit le `peril` sans Test. MSRC 07 l.136 */
+  | { motif: 'passageConnu'; peril: string }
   /** Le navire est déjà au pire niveau de salissures. MDG 13 l.148 */
   | { motif: 'salissuresAuPire'; niveau: number }
   /** Aucun événement ne ponctionne les bourses. */

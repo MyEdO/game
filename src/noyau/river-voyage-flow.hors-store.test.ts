@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { entreeDeDonnee, entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeDonnee, entreeDeJalon, entreeDeRefus, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { redigerLEntree } from '../hote/journal';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -40,7 +40,8 @@ import { createHero, skillCharacteristicById } from '../engine/character';
 import { RULE_REF } from '../engine/ruleRefs';
 import { lignesDe } from '../engine/modLine.testkit';
 import { propulsionDuNavire } from '../engine/shipBuild';
-import { skillBaseValue, testValue } from '../engine/skills';
+import { refusPersonneNePeutTenter, skillBaseValue, testValue } from '../engine/skills';
+import { nomDe } from '../engine/nom';
 import { modificateurDeDifficulte } from '../engine/types';
 import { buildScene } from './mapSpec';
 import type { Combatant, SkillInstance } from '../engine/types';
@@ -87,6 +88,9 @@ function skill(c: Combatant, skillId: string, advances: number, spec?: string): 
   if (ex) ex.advances = Math.max(ex.advances, advances);
   else c.skills.push({ id: skillId, spec, characteristic: skillCharacteristicById(skillId), advances } as SkillInstance);
 }
+
+/** La ligne de DR du Savoir (Voies fluviales). MSRC 7 l.13 */
+const savoirFluvial = (dr: number) => ({ label: refLabel('skills', { id: 'savoir', spec: 'voies-fluviales' }, undefined, get().catalogue), famille: 'jet', dr, ref: { category: 'skills', id: 'savoir' } });
 
 /** Un équipage de barge : Gunnar le batelier (Ramer/Voile), plus deux passagers sans compétence de marin. */
 function crew(withSavoir = false): Combatant[] {
@@ -378,7 +382,7 @@ it('applique au même équipage les effets, les malus et le redressement du cata
     expect(navigation.target).toBe(pilote.value + modificateurDeDifficulte(difficulte, '4e'));
     expect(get().travelPlan?.river?.day?.forceDrift).toBe(false);
     appliquer(navigation, -2);
-    expect(get().travelPlan?.river?.day?.forceDrift).toBe(!second);
+    expect(get().travelPlan?.river?.day?.forceDrift).toBe(true);
 
     const obstacles = jour('leger', 'arriere', true);
     expect(obstacles('fleuveReparationDeCommande').stake).toEqual(stakeRef('voyage', 'fleuve-reparation-greement', { values: {
@@ -408,7 +412,9 @@ it('applique au même équipage les effets, les malus et le redressement du cata
     const cible = pilote.value + modificateurDeDifficulte(redressement, '4e');
     expect(premier.target).toBe(cible);
     // MSRC 7 l.13
-    expect(appliquer(premier, -2)?.insert ?? [], 'le Savoir du barreur garde le contrôle à −2 DR avec +3 DR, pas avec +1').toHaveLength(second ? 0 : 1);
+    for (const st of [greement, chavirage, premier, evitement]) expect(st.modsDR, st.kind).toEqual([savoirFluvial(second ? 3 : 1)]);
+    // LDB 12 l.13, l.94
+    expect(appliquer(premier, 0)?.insert, 'un échec à 0 DR reste un échec').toHaveLength(1);
     const suivant = garanti(appliquer(premier, -6)?.insert?.find((s) => s.kind === 'fleuveRedressement'), premier.id, 'deuxième round');
     expect(suivant.difficulty).toBe(redressement);
     expect(malus(suivant).map((m) => [m.ref, m.value])).toEqual([[RULE_REF['navigation-chavirage'], cumul]]);
@@ -592,7 +598,6 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
     draineCascade(get);
     const j = get().journal.map((e) => redigerLEntree(e) ?? '').join('\n');
     expect(j).toContain('Vent du jour'); // table des vents (l.21)
-    expect(j).toMatch(/cap|barre|contrôle/); // conséquence de Navigation de l'étape (l.15), #295 Lot 1
     // ENCHAÎNEMENT : la journée s'achève sur une halte de nuit OU l'arrivée (45 km ≈ une journée de barge).
     expect(get().pendingRest || positionDuGroupe(get())?.lieu === 'B').toBeTruthy();
   });
@@ -604,13 +609,10 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
     expect(pc.participants.find((s) => s.kind === 'fleuveNavigation')?.label).toBe(composeRollLabel(undefined, t('step.navigation'), { skill: { id: 'ramer' } }));
   });
 
-  it('un pilote doté de Savoir (Voies fluviales) le voit crédité au Test de Navigation (+1 DR, l.13)', () => {
+  it('un pilote doté de Savoir (Voies fluviales) le voit nommé au Test de Navigation (+1 DR, MSRC 7 l.13)', () => {
     launch(true);
     get().partirEnVoyage('r-reik', 'barge-fluviale');
-    draineCascade(get);
-    // #295 Lot 1 : la conséquence ne re-précise plus le montant du bonus (déjà intégré au jet visible
-    // au-dessus) — elle NARRE l'effet (le Savoir rattrape la barre in extremis).
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain('Savoir Voies fluviales');
+    expect(garanti(get().pendingCascade?.participants.find((s) => s.kind === 'fleuveNavigation'), 'r-reik', 'navigation').modsDR).toEqual([savoirFluvial(1)]);
   });
 });
 
@@ -641,7 +643,7 @@ describe('GOLDEN — km / Dégâts de coque figés à graine égale', () => {
     const plan = get().travelPlan!;
     expect(plan.kmDone).toBe(12);
     expect(plan.vehicle!.wounds.current).toBe(40); // débris : 20 Dégâts (parité inline)
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain('Débris flottants en aval');
+    expect(get().journal.map((e) => redigerLEntree(e) ?? '').join('\n')).toContain('Débris');
   });
 
   it('seed 3 / Très fort de côté → chavirage joué, dérive 12 km, coque 60/60, non coulé', () => {
@@ -1035,20 +1037,51 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
     expect(nav.candidats?.map((c) => [c.id, c.eligibles.map((a) => a.id)])).toEqual([['r-otto', ['r-gunnar']]]);
   });
 
-  it('le Savoir (Voies fluviales) se lit sur le héros qui jette', () => {
+  it('le Savoir (Voies fluviales) se lit sur chaque candidat à la barre, et ne change pas un échec en réussite (LDB 12 l.13, l.94)', () => {
     launch(false, 45);
+    skill(get().party[1], 'voile', 10, 'chaland');
     skill(get().party[1], 'savoir', 40, 'voies-fluviales');
     const plan = garanti(buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale'), 'r-reik', 'plan');
     set({ travelPlan: { ...plan, river: { ...plan.river!, windForce: 'leger', windDir: 'arriere' } } });
     const nav = garanti(buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveNavigation'), 'r-reik', 'navigation');
-    const derive = (actorId: string) => {
-      const jouee = { ...nav, actorId, result: { roll: 95, target: garanti(nav.target, nav.id, 'cible'), success: verdictFixe(false), sl: drFixe(-1) } };
+    expect(nav.candidats?.map((c) => [c.id, c.lignes[0].modsDR])).toEqual([['r-gunnar', undefined], ['r-otto', [savoirFluvial(1)]]]);
+    const issue = (reussi: boolean) => {
+      const jouee = { ...nav, actorId: 'r-otto', result: { roll: 45, target: garanti(nav.target, nav.id, 'cible'), success: verdictFixe(reussi), sl: drFixe(0) } };
       set({ travelPlan: { ...get().travelPlan!, river: { ...get().travelPlan!.river!, day: { ...get().travelPlan!.river!.day!, forceDrift: false } } } });
-      applierDe('fleuveNavigation')!(get, set, jouee, get().party.find((h) => h.id === actorId), { steps: [jouee], index: 0 });
-      return get().travelPlan?.river?.day?.forceDrift;
+      const rendu = applierDe('fleuveNavigation')!(get, set, jouee, get().party[1], { steps: [jouee], index: 0 });
+      return { rendu, derive: get().travelPlan?.river?.day?.forceDrift };
     };
-    expect(derive('r-gunnar')).toBe(true);
-    expect(derive('r-otto')).toBe(false);
+    expect(issue(false)).toEqual({ rendu: undefined, derive: true });
+    expect(issue(true)).toEqual({ rendu: undefined, derive: false });
+  });
+
+  it('le louvoyage raté perd le pourcentage du vent, réussi le garde, sans redite au journal (MSRC 7 l.39)', () => {
+    launch(false, 45);
+    const plan = garanti(buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale'), 'r-reik', 'plan');
+    const issue = (reussi: boolean) => {
+      set({ travelPlan: { ...plan, river: { ...plan.river!, windForce: 'fort', windDir: 'cote' } } });
+      const louvoyage = garanti(buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveVirementDeBord'), 'r-reik', 'louvoyage');
+      const vent = get().travelPlan!.river!.day!.pourcentageDuVent;
+      expect(vent).toBeGreaterThan(0);
+      const joue = { ...louvoyage, result: { roll: 45, target: 50, success: verdictFixe(reussi), sl: drFixe(0) } };
+      return { rendu: applierDe('fleuveVirementDeBord')!(get, set, joue, undefined, { steps: [joue], index: 0 }), garde: get().travelPlan!.river!.day!.pourcentageDuVent === vent, pct: get().travelPlan!.river!.day!.pourcentageDuVent };
+    };
+    expect(issue(false)).toEqual({ rendu: undefined, garde: false, pct: 0 });
+    expect(issue(true)).toMatchObject({ rendu: undefined, garde: true });
+  });
+
+  it('sans personne à la barre, les débris heurtent la coque et le journal dit le refus du Test (MSRC 7 l.125 ; LDB 09 l.30)', () => {
+    launch(false, 45, { riverPerils: [{ perilId: 'debris', chancePct: 100 }] });
+    set({ travelPlan: buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')! });
+    const check = garanti(buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveTestDePeril'), 'debris', 'péril');
+    set({ party: get().party.map((h) => ({ ...h, skills: h.skills.filter((s) => s.id !== 'voile') })) });
+    const avant = get().travelPlan!.vehicle!.wounds.current;
+    seedBattleRng(2);
+    const rendu = applierDe('fleuveTestDePeril')!(get, set, check, undefined, { steps: [check], index: 0 });
+    expect(rendu?.insert).toBeUndefined();
+    expect(rendu?.applique?.[0]).toEqual(entreeDeRefus(refusPersonneNePeutTenter(VOILE)));
+    expect(rendu?.applique?.slice(1).map((e) => e.sorte)).toEqual(['fait', 'fait']);
+    expect(get().travelPlan!.vehicle!.wounds.current).toBeLessThan(avant);
   });
 
   it('le timonier du jour, qui a jeté la Navigation, connaît le passage des rochers (MSRC 7 l.136)', () => {
@@ -1059,13 +1092,13 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
     const nav = garanti(steps.find((s) => s.kind === 'fleuveNavigation'), 'rochers', 'navigation');
     expect(check.worldOwner).toBe(true);
     const peril = garanti(findRiverPeril('rochers', get().catalogue), 'rochers', 'péril');
-    const passe = t('fleuve.barreurConnaitLePassage', { peril: peril.label });
+    const passe = entreeDeSansObjet(nomDe(get().party[0]), { motif: 'passageConnu', peril: peril.label });
     seedBattleRng(2);
     const avecTimonier = applierDe('fleuveTestDePeril')!(get, set, check, undefined, { steps: [nav, check], index: 1 });
-    expect((avecTimonier?.applique ?? []).map((e) => texteDe(e))).toContain(passe);
+    expect(avecTimonier?.applique).toEqual([passe]);
     seedBattleRng(2);
     const sansTimonier = applierDe('fleuveTestDePeril')!(get, set, check, undefined, { steps: [check], index: 0 });
-    expect((sansTimonier?.applique ?? []).map((e) => texteDe(e))).not.toContain(passe);
+    expect(sansTimonier?.applique).not.toContainEqual(passe);
   });
 
   it('l’évitement d’un péril est un Test de Navigation, sa ligne nomme la Compétence', () => {
@@ -1565,10 +1598,10 @@ describe('chronique fluviale (#4574) : chaque jour clos pousse son `TravelRecapD
     });
   }
 
-  it('un trajet de trois jours et plus pousse une journée non vide par jour, celle de l’accostage comprise', () => {
+  it('un trajet de trois jours et plus pousse une journée par jour, au vent du jour, celle de l’accostage comprise', () => {
     const { journees } = descendre(150, 'commande', false, {});
     expect(journees.length).toBeGreaterThanOrEqual(3);
-    for (const [k, { jour }] of journees.entries()) expect(jour.lines.length, `jour ${k + 1}`).toBeGreaterThan(0);
+    for (const [k, { jour }] of journees.entries()) expect([jour.river?.vent.force, jour.kmTo > jour.kmFrom], `jour ${k + 1}`).toEqual([expect.any(String), true]);
     expect(journees[journees.length - 1].jour.kmTo, 'la dernière journée finit à l’accostage').toBe(150);
   });
 });

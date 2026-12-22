@@ -230,6 +230,7 @@ import {
   libelleDeDifficulte,
   type Combatant,
   type Difficulty,
+  type LigneDeDR,
   type NavalTraitRef,
   type ContexteDeTest,
 } from '../engine/types';
@@ -818,8 +819,8 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   // Le naval verse ses paramètres de formule DÉJÀ chiffrés en `meta` NEUTRE (bande de Moral + sabotage +
   // traits + Manque de bras, et son plafond) et l'ID de son prédicat de succès (`crew-test` →
   // `crewTestSuccess`, MDG 14 l.13) : l'agrégat générique ne connaît aucun seuil naval.
-  const flatDR = moraleBand(shipMoraleScore(get, ship), catalogue).crewTestDR + saboteur + traitDR + navDirDR + (opts.extraDR ?? 0) + undercrew.dr;
-  const modsDR = opts.distanceVueM === undefined ? [] : visibilityTestDRMods(plan.sea?.weather.visibilite, opts.distanceVueM, catalogue);
+  const flatDR = moraleBand(shipMoraleScore(get, ship), catalogue).crewTestDR + saboteur + traitDR + navDirDR + undercrew.dr;
+  const modsDR = [...(opts.surLeDR ?? []), ...(opts.distanceVueM === undefined ? [] : visibilityTestDRMods(plan.sea?.weather.visibilite, opts.distanceVueM, catalogue))];
   // La POSSESSION de la bande est posée par le socle (`bandStep`) : N contributeurs ⇒ `groupOwner`, un
   // seul ⇒ son porteur. Déclarée nulle part ici — c'est ce qui laissait la fenêtre à l'hôte seul (#1268).
   const st = bandStep({
@@ -839,7 +840,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
 }
 
 /** Options d'une étape de Test d'équipage (`etapeDEquipage`). */
-type CrewStepOpts = { sense?: PairedSense; distanceVueM?: number; extraDR?: number; difficulty?: Difficulty; icon?: IconId; contexte?: ContexteDeTest; extendedDrTarget?: number };
+type CrewStepOpts = { sense?: PairedSense; distanceVueM?: number; surLeDR?: readonly LigneDeDR[]; difficulty?: Difficulty; icon?: IconId; contexte?: ContexteDeTest; extendedDrTarget?: number };
 
 /** Test d'équipage d'une étape de voyage dont le `kind` est l'id de son enjeu : ce que CE jet change, jamais
  *  la règle-cadre du remplacement par un Test d'équipage (MDG 14 l.63). */
@@ -1176,11 +1177,11 @@ function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
     const testTypeId = sea.crisis.kind === 'poursuite' ? 'progression-poursuite' : 'manoeuvre';
     // MDG 13 l.487-489
     const aLaBarre = entreeDe('crewTestTypes', testTypeId, get().catalogue)?.steering;
-    const entangleDR = aLaBarre ? (empetrementDuNavire(plan.vehicle!, get().catalogue)?.penalite.manDR ?? 0) : 0;
+    const empetre = aLaBarre ? empetrementDuNavire(plan.vehicle!, get().catalogue) : undefined;
     // Le Test d'Évasion d'un Tourbillon (MDG 13 l.514-537) traverse des eaux dangereuses (LDB 10 l.966).
     const evasion = sea.crisis.kind === 'tourbillon' ? garanti(findWhirlpool(sea.crisis.whirlpoolId, get().catalogue), sea.crisis.whirlpoolId, 'tourbillon').evasion : undefined;
     const st = etapeDEquipageOuDuMonde(get, testTypeId, kind, {
-      ...(entangleDR ? { extraDR: entangleDR } : {}),
+      ...(empetre?.penalite.manDR ? { surLeDR: [{ label: empetre.peril.label, famille: 'jet', dr: empetre.penalite.manDR, ref: RULE_REF['echouer-en-mer'] }] } : {}),
       ...(evasion ? { contexte: 'perilDesEaux' as const, difficulty: evasion.difficulty } : {}), // MDG 13 l.531-535
     });
     out.push(st);
@@ -1224,11 +1225,11 @@ function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
     pousseSi(out, st);
   }
   // 5. Orientation quotidienne (« un Test par jour de voyage », ch.13 l.311), + Carte marine (+DR, MDG 15 l.290).
-  const chartDR = evalCondition({ kind: 'hasItem', objet: { id: 'carte-marine' }, duTrajet: true }, conditionCtxDe(get()), get().catalogue)
-    ? regle('mer-carte-orientation-dr', get().catalogue) : 0;
+  const carte = { id: 'carte-marine' } as const;
+  const aLaCarte = evalCondition({ kind: 'hasItem', objet: carte, duTrajet: true }, conditionCtxDe(get()), get().catalogue);
   const orientStep = buildVoyageCrewStep(get, 'orientation', 'equipage-orientation', {
     distanceVueM: Number.POSITIVE_INFINITY, // MDG 13 l.309-311
-    extraDR: chartDR,
+    ...(aLaCarte ? { surLeDR: [{ label: refLabelDuCatalogue('trappings', carte, undefined, get().catalogue), famille: 'jet', dr: regle('mer-carte-orientation-dr', get().catalogue), ref: { category: 'trappings', id: carte.id } }] } : {}),
   });
   pousseSi(out, orientStep);
   // 7. Infestation de la cale : Test étendu d'EXTERMINATION (MDG 14 l.98-104), à la difficulté de l'op `infestation`.
@@ -1241,7 +1242,11 @@ function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
   //     de la réparation temporaire (règle maison `mer-reparation-temporaire-reparation-difficulte`, MDG 13 l.649).
   const hull = plan.vehicle!;
   if (hull.wounds.current < hull.wounds.max) {
-    const st = buildVoyageCrewStep(get, 'entretien', 'equipage-entretien', { difficulty: regle('mer-reparation-temporaire-reparation-difficulte', get().catalogue) });
+    const { catalogue } = get();
+    const st = buildVoyageCrewStep(get, 'entretien', 'equipage-entretien', {
+      difficulty: regle('mer-reparation-temporaire-reparation-difficulte', catalogue),
+      surLeDR: [{ label: t('sv.entretienSansMetier'), famille: 'jet', dr: reparationMaritime(catalogue).entretienCrewTestDR, ref: { category: 'regles', id: 'test-equipage-entretien' } }],
+    });
     pousseSi(out, st);
   }
   return out;
@@ -3613,18 +3618,12 @@ export const TABLES = {
     /** Entretien du soir (remplace le Métier à −2 DR, MDG 14 l.116-124 ; réparation TEMPORAIRE ch.13 l.647). */
     'equipage-entretien': (get, set, step) => {
       if (!step.result) return;
-      const total = step.result.sl;
-      const rng = battleRng();
-      const reparation = reparationMaritime(get().catalogue);
-      const adj = total + reparation.entretienCrewTestDR;
-      let j: EntreeDuJournal[];
-      if (adj >= 1) {
-        const hull = get().travelPlan!.vehicle!;
-        const healed = Math.min(hull.wounds.max - hull.wounds.current, tirer(reparation.temporaire.woundsPerRepair, rng));
-        const source = { libelle: t('sv.juryRepairsSource') };
-        // MDG 13 l.651 ; MDG 14 l.122
-        j = [...healVesselHull(get, set, hull, healed, { label: source.libelle }), ...poserLaReparationTemporaire(get, set, source)];
-      } else j = [ligneDeTexte(t('sv.juryRepairsKo', { dr: adj }))];
+      if (!step.result.success) return;
+      const hull = get().travelPlan!.vehicle!;
+      const healed = Math.min(hull.wounds.max - hull.wounds.current, tirer(reparationMaritime(get().catalogue).temporaire.woundsPerRepair, battleRng()));
+      const source = { libelle: t('sv.juryRepairsSource') };
+      // MDG 13 l.651 ; MDG 14 l.122
+      const j = [...healVesselHull(get, set, hull, healed, { label: source.libelle }), ...poserLaReparationTemporaire(get, set, source)];
       noteSeaLine(get, set, j);
       return { applique: j };
     },

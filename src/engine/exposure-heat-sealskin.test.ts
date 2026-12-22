@@ -1,6 +1,6 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyExposureFailure, exposureCoatMods, exposureTestCount, sealskinDR } from './exposure';
+import { applyExposureFailure, exposureCoatMods, drDExposition, exposureTestCount } from './exposure';
 import { catalogueDExposition, LIVRE_D_EXPOSITION } from './expositionDeTest.testkit';
 import { makeRNG } from './dice';
 import type { Combatant } from './types';
@@ -68,9 +68,12 @@ describe('applyExposureFailure — volet CHALEUR (LDB 18 l.330)', () => {
   });
 });
 
-describe('sealskin — +1 DR aux Tests de Résistance contre le froid (MDG 14 l.277-279)', () => {
-  it('sealskinDR = 0 sans capacité, la peau de phoque n’intervient qu’au froid', () => {
-    expect(sealskinDR(dummy({}))).toBe(0);
+describe('peau de phoque — +1 DR aux Tests de Résistance contre le froid (MDG 14 l.279)', () => {
+  it('la peau de phoque portée donne sa ligne au froid seul ; au paquetage, rien', () => {
+    const peau = (equipped: boolean) => dummy({ items: [{ uid: 'p', trappingId: 'peau-de-phoque', label: 'Peau de test', kind: 'misc', qualities: [], equipped, enc: 1, capabilities: { drContreLeFroid: 1 } }] });
+    expect(drDExposition(peau(true), 'froid', cat)).toEqual([{ label: 'Peau de test', famille: 'jet', dr: 1, ref: { category: 'trappings', id: 'peau-de-phoque' } }]);
+    expect(drDExposition(peau(true), 'chaleur', cat)).toEqual([]);
+    expect(drDExposition(peau(false), 'froid', cat)).toEqual([]);
   });
 });
 
