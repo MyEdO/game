@@ -11,6 +11,7 @@
    "w": 77,
    "h": 72
   },
+  "deplacement": "libre",
   "terrain": "pave-de-ville",
   "ambiance": "exterieur",
   "northDeg": 274.1,

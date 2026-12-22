@@ -883,6 +883,8 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
   dimensions: tailleDeGrilleSchema,
   /** Échelle métrique d'une CASE (m/case) — défaut 2 ; ≥ 4 = Scène MER (`isMerScene`). */
   metresPerTile: z.number().optional(),
+  /** Déplacement sans cases ; absent, la scène se joue sur sa grille. LDB 15 l.12 ; CRB 035 l.7 */
+  deplacement: z.literal('libre').optional(),
   ambiance: ambianceSchema.optional(),
   /** Rectangle de cases où se joue la scène, contenu dans `dimensions` ; absent = toute la grille (#4392). */
   zoneJouable: rectDeCasesSchema.optional(),
@@ -1022,6 +1024,16 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
         ctx.addIssue({ code: 'custom', path: ['emprises', e, 'ajouts', i, 'largeur'], message: `parties du chantier de ${ajout.largeur} m centrées en ${ajout.x} : elles sortent du côté ${ajout.cote}, long de ${longueur} m` });
       }
     }));
+    if (scene.deplacement === 'libre') {
+      const refuser = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message: `${message} : une scène au déplacement libre n’en porte pas` });
+      if (scene.walls?.length) refuser(['walls'], '`walls` pose des murs ou des structures de siège');
+      if (scene.architecture?.length) refuser(['architecture'], '`architecture` pose des corps d’architecture');
+      if (scene.effectZones?.length) refuser(['effectZones'], '`effectZones` pose des zones d’effet');
+      (scene.layers ?? []).forEach((l, i) => { if (l.z > 0) refuser(['layers', i, 'z'], `\`layers\` pose la couche ${l.z} au-dessus du sol`); });
+      (scene.entities ?? []).forEach((e, i) => {
+        if ('vehicule' in e && entreeDe('vehicles', e.vehicule?.id, cat())?.ship) refuser(['entities', i, 'vehicule'], `\`entities\` pose le navire « ${e.id} »`);
+      });
+    }
     const zone = scene.zoneJouable;
     if (zone && (zone.x + zone.w > scene.dimensions.w || zone.y + zone.h > scene.dimensions.h)) {
       ctx.addIssue({
@@ -1031,7 +1043,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
       });
     }
   };
-}), [...PORTEES_DE_LA_SCENE, PIECES_DE_LA_SCENE, POINTS_D_ENTREE_DE_LA_SCENE, ...PORTEES_DES_BATIMENTS]), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, desc: { label: "texte" , texte: { regime: "atelier",usage: "description de scène réservée à l’atelier"} }, dimensions: { label: "dimensions" }, metresPerTile: { label: "mètres par case" }, ambiance: { label: "ambiance"  }, zoneJouable: { label: "zone jouable" }, lisiere: { label: "lisière" }, environment: { label: "environnement"  }, weather: { label: "temps" }, visibilite: { label: "visibilité" }, ambientLight: { label: "éclairage ambiant" , texte: { regime: "technique"} }, northDeg: { label: "orientation du nord" }, origineDuReleve: { label: "origine du relevé" }, rest: { label: "repos" }, restZones: { label: "zones de repos" }, effectZones: { label: "zones d’effet" }, music: { label: "musique" }, reliefDefaults: { label: "relief par défaut" }, roofDefaults: { label: "toit par défaut" }, layers: { label: "couches" }, walls: { label: "murs" }, entities: { label: "entités" }, seatAssignments: { label: "places assignées" , texte: { regime: "technique"} }, architecture: { label: "bâtiments" }, emprises: { label: "emprises" }, batiments: { label: "bâtiments habités" }, fleuve: { label: "fleuve" }, quais: { label: "quais" }, pontons: { label: "pontons" }, dialogues: { label: "dialogues" }, triggers: { label: "déclencheur" }, encounters: { label: "rencontres" }, stations: { label: "présences" }, flags: { label: "drapeaux" , texte: { regime: "technique"} }, entryPoints: { label: "points d’entrée" , texte: { regime: "technique"} }, startMessage: { label: "message de départ" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, groups: { label: "groupes du lieu" , texte: { regime: "technique"} } });
+}), [...PORTEES_DE_LA_SCENE, PIECES_DE_LA_SCENE, POINTS_D_ENTREE_DE_LA_SCENE, ...PORTEES_DES_BATIMENTS]), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, desc: { label: "texte" , texte: { regime: "atelier",usage: "description de scène réservée à l’atelier"} }, dimensions: { label: "dimensions" }, metresPerTile: { label: "mètres par case" }, deplacement: { label: "déplacement" }, ambiance: { label: "ambiance"  }, zoneJouable: { label: "zone jouable" }, lisiere: { label: "lisière" }, environment: { label: "environnement"  }, weather: { label: "temps" }, visibilite: { label: "visibilité" }, ambientLight: { label: "éclairage ambiant" , texte: { regime: "technique"} }, northDeg: { label: "orientation du nord" }, origineDuReleve: { label: "origine du relevé" }, rest: { label: "repos" }, restZones: { label: "zones de repos" }, effectZones: { label: "zones d’effet" }, music: { label: "musique" }, reliefDefaults: { label: "relief par défaut" }, roofDefaults: { label: "toit par défaut" }, layers: { label: "couches" }, walls: { label: "murs" }, entities: { label: "entités" }, seatAssignments: { label: "places assignées" , texte: { regime: "technique"} }, architecture: { label: "bâtiments" }, emprises: { label: "emprises" }, batiments: { label: "bâtiments habités" }, fleuve: { label: "fleuve" }, quais: { label: "quais" }, pontons: { label: "pontons" }, dialogues: { label: "dialogues" }, triggers: { label: "déclencheur" }, encounters: { label: "rencontres" }, stations: { label: "présences" }, flags: { label: "drapeaux" , texte: { regime: "technique"} }, entryPoints: { label: "points d’entrée" , texte: { regime: "technique"} }, startMessage: { label: "message de départ" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, groups: { label: "groupes du lieu" , texte: { regime: "technique"} } });
 
 nommerNoeud(sceneSchema, { element: 'scène' });
 nommerNoeud(triggerSchema, { element: 'déclencheur' });

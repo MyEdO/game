@@ -27,7 +27,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { Combatant, Weapon } from '../../engine/types';
 import { Scene } from './scene';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { positionPosee } from './spawn';
 import { capEnCombat } from '../planDeNavire';
 import { franchissementsDeLaScene, type Franchissement } from '../aretes';
@@ -67,7 +67,7 @@ import { hasCondition, canTakeAction, isActionLocked, restrictingConditions, CON
 import { effectiveMovement } from '../../engine/encumbrance';
 import { cibleDeMeleeOuverte, isEngaged, isEngagedWith, meleeReachTiles, reachTiles } from '../../engine/engagement';
 import { isFlankOrRear } from './combatGeometry';
-import { facingToward, type Dir8 } from '../../geometry/dir8';
+import { directionVers, type Dir8 } from '../../geometry/dir8';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { isBestial, isTerritorial, isMindless, isStupid, degatsDeLEtatIgnores } from '../../engine/traits/dispatch';
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
@@ -572,7 +572,7 @@ function pousseeVersStructure(scene: Scene, chef: Combatant, cible: Combatant, a
   const coque = poussee.coque;
   if (!coque.pos || !chef.pos) return null;
   const origin = coque.pos;
-  const allonge = reachTiles(arme, sceneMetresPerTile(scene));
+  const allonge = reachTiles(arme, echelleDe(scene));
   const distance = distanceDeContact(scene, coque, cible);
   if (distance <= allonge) return null;
 
@@ -636,7 +636,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // Portée de mêlée = Allonge de l'arme (RAW-3, LDB 62 l.163/164) ; 1 case par défaut. Diagonale incluse
   // (Chebyshev). Source unique partagée avec le héros et la résolution → symétrie héros/ennemi.
   const mpt = sceneMetresPerTile(scene); // LDB 15 l.12
-  const mr = meleeReachTiles(enemy.weapons, mpt);
+  const mr = meleeReachTiles(enemy.weapons, echelleDe(scene));
   const memo = input.memoDeLaDecision ?? nouveauMemoDeLaDecision();
   const cleCase = (t: Pt): string => `${t.x},${t.y},${t.z ?? 0}`;
   // Au contact depuis la case candidate `a`, l'ennemi posé là (`positionPosee`), mesuré par `distanceDeContact`.
@@ -1017,7 +1017,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     // l'orientation de la cible (`capEnCombat`) ; absente → 0.
     const tFacing = capEnCombat({ scene, facing }, target.id);
     if (tFacing) {
-      const dirToAttacker = facingToward(target.pos!, to);
+      const dirToAttacker = directionVers(target.pos!, to, echelleDe(scene));
       if (isFlankOrRear(tFacing, dirToAttacker)) v += Weff.flankRear;
     }
     // Gain de couvert POUR SOI face à la menace la plus proche : un couvert imparfait/moyen/total à

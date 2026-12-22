@@ -1,5 +1,6 @@
 /** Dispersion — LDB 14 l.142-151, table `dispersion.json` du catalogue (dé `die`). PUR : dés reçus, catalogue injecté. */
-import { chebyshev } from './grid';
+import { distanceEntre, enUnites } from './grid';
+import { estContinue, type Echelle } from '../geometry/grid';
 import { findTableEntry, type DeDeTable } from './tables';
 import { deDeTirageDe, rangeesDe } from '../data/schemas/rangees';
 import type { RangeeDe } from '../data/schemas/rangees';
@@ -29,21 +30,25 @@ export function rangeeDeDispersion(direction: number, cat: Catalogue = catalogue
 export const rangeeADistance = (r: Pick<RangeeDeDispersion, 'dx' | 'dy'>): boolean => r.dx !== 0 || r.dy !== 0;
 
 /** La demi-distance en mètres entre `from` et `to`, plafond de la distance d'une arme de jet. LDB 14 l.151 */
-export const demiDistance = (from: Pt, to: Pt, metresPerTile: number): number => (chebyshev(from, to) * metresPerTile) / 2;
+export const demiDistance = (from: Pt, to: Pt, echelle: Echelle): number => (distanceEntre(echelle, from, to) * (estContinue(echelle) ? echelle.metresParUnite : echelle)) / 2;
+
+/** Les bornes d'une Dispersion : la carte, dont le coin (`x`, `y`) est l'origine s'il n'est pas dit. */
+type Bornes = Partial<Pt> & { w: number; h: number };
 
 /**
- * Case d'arrivée d'une Dispersion (LDB 14 l.142-151) sur les dés tombés : la rangée du dé `direction`, décalée de
- * `distanceM` mètres (déjà bornés par l'appelant) depuis le lanceur `from` ou la cible `to`, convertis en cases de
- * `metresPerTile` ; `bounds` borne à la carte, sans bornes plancher 0.
+ * Point d'arrivée d'une Dispersion (LDB 14 l.142-151) sur les dés tombés : la rangée du dé `direction`, décalée de
+ * `distanceM` mètres (déjà bornés par l'appelant) depuis le lanceur `from` ou la cible `to`, à l'échelle `echelle` ;
+ * `bounds` borne à la carte, sans bornes plancher 0 sur une grille.
  */
-export function scatter(from: Pt, to: Pt, direction: number, distanceM: number, metresPerTile: number, bounds: { w: number; h: number } | undefined, cat: Catalogue = catalogueDuProcessus()): Pt {
-  const clamp = (p: Pt): Pt => ({
-    x: Math.max(0, bounds ? Math.min(bounds.w - 1, p.x) : p.x),
-    y: Math.max(0, bounds ? Math.min(bounds.h - 1, p.y) : p.y),
-  });
+export function scatter(from: Pt, to: Pt, direction: number, distanceM: number, echelle: Echelle, bounds: Bornes | undefined, cat: Catalogue = catalogueDuProcessus()): Pt {
+  const clamp = (p: Pt): Pt => {
+    if (!bounds) return estContinue(echelle) ? p : { x: Math.max(0, p.x), y: Math.max(0, p.y) };
+    const { x = 0, y = 0, w, h } = bounds;
+    return { x: Math.max(x, Math.min(x + w - 1, p.x)), y: Math.max(y, Math.min(y + h - 1, p.y)) };
+  };
   const rangee = rangeeDeDispersion(direction, cat);
   const origine = rangee.depuis === 'lanceur' ? from : to;
   if (!rangeeADistance(rangee)) return clamp({ x: origine.x, y: origine.y });
-  const distTiles = Math.max(0, Math.round(distanceM / metresPerTile));
-  return clamp({ x: origine.x + rangee.dx * distTiles, y: origine.y + rangee.dy * distTiles });
+  const distance = enUnites(distanceM, echelle, (n) => Math.max(0, Math.round(n))) / distanceEntre(echelle, { x: 0, y: 0 }, { x: rangee.dx, y: rangee.dy });
+  return clamp({ x: origine.x + rangee.dx * distance, y: origine.y + rangee.dy * distance });
 }

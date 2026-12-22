@@ -8,7 +8,8 @@ import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from './types'
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { rollTest, cibleMesuree, type CibleMesuree, type JetDeTest, type JetPose } from './tests';
 import { effectiveMovement } from './encumbrance';
-import { casesDansLaPortee, casesDansLaPorteeSansPlancher } from './grid';
+import { casesDansLaPortee, casesDansLaPorteeSansPlancher, enUnites } from './grid';
+import type { Echelle } from '../geometry/grid';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -32,24 +33,24 @@ export function testDuCavalier<T extends { readonly skill: RefDesignee }>(actor:
 }
 
 /** Distance du Tour de Course en cases : la Marche `2·marche` mètres plus la Course `4·course + DR` mètres, en portée
- *  stricte à l'échelle `metresPerTile`. LDB 15 l.41 ; LDB 15 l.18-31. `dr` 0 = distance NOMINALE, avant le jet. SOURCE
+ *  stricte à l'échelle `echelle`. LDB 15 l.41 ; LDB 15 l.18-31. `dr` 0 = distance NOMINALE, avant le jet. SOURCE
  *  UNIQUE de l'issue du Test et de la zone affichée. */
-export function distanceDeCourse(marche: number, course: number, dr: number, metresPerTile: number): number {
-  return casesDansLaPorteeSansPlancher(2 * marche + 4 * course + dr, metresPerTile);
+export function distanceDeCourse(marche: number, course: number, dr: number, echelle: Echelle): number {
+  return casesDansLaPorteeSansPlancher(2 * marche + 4 * course + dr, echelle);
 }
 
 /**
  * Portée d'une CHARGE, en cases : la Course `4·M` mètres (× `runMult`), plancher d'une case, à l'échelle
- * `metresPerTile`. LDB 15 l.35-37 ; LDB 15 l.18-31. `runMult` = multiplicateur de Course dû aux Traits
+ * `echelle`. LDB 15 l.35-37 ; LDB 15 l.18-31. `runMult` = multiplicateur de Course dû aux Traits
  * (`runMultiplier`, Bond/Foulée/Rampant), passé par l'appelant pour garder ce module libre de la donnée.
  */
-export function chargeReach(movement: number, runMult: number, metresPerTile: number): number {
-  return casesDansLaPortee(4 * movement * runMult, metresPerTile);
+export function chargeReach(movement: number, runMult: number, echelle: Echelle): number {
+  return casesDansLaPortee(4 * movement * runMult, echelle);
 }
 
-/** Saut libre en cases : `M/3` mètres en portée stricte à l'échelle `metresPerTile`. LDB 15 l.76 */
-export function freeJumpTiles(movement: number, metresPerTile: number): number {
-  return casesDansLaPorteeSansPlancher(movement / 3, metresPerTile);
+/** Saut libre en cases : `M/3` mètres en portée stricte à l'échelle `echelle`. LDB 15 l.76 */
+export function freeJumpTiles(movement: number, echelle: Echelle): number {
+  return casesDansLaPorteeSansPlancher(movement / 3, echelle);
 }
 
 /** Mètres ajoutés au saut libre pour la distance MAXIMALE qu'on peut tenter au prix du Test de la fiche `saut`
@@ -57,13 +58,13 @@ export function freeJumpTiles(movement: number, metresPerTile: number): number {
 const ALLONGE_DU_SAUT_TENTE_M = 2;
 
 /** Saut tenté maximal en cases : `M/3 + ALLONGE_DU_SAUT_TENTE_M` mètres en portée stricte. LDB 15 l.76 */
-export function maxJumpTiles(movement: number, metresPerTile: number): number {
-  return casesDansLaPorteeSansPlancher(movement / 3 + ALLONGE_DU_SAUT_TENTE_M, metresPerTile);
+export function maxJumpTiles(movement: number, echelle: Echelle): number {
+  return casesDansLaPorteeSansPlancher(movement / 3 + ALLONGE_DU_SAUT_TENTE_M, echelle);
 }
 
 /** Un saut de `tiles` cases exige-t-il le Test de `saut` ? Oui dès qu'il dépasse le saut libre. LDB 15 l.76 */
-export function jumpNeedsTest(movement: number, tiles: number, metresPerTile: number): boolean {
-  return tiles > freeJumpTiles(movement, metresPerTile);
+export function jumpNeedsTest(movement: number, tiles: number, echelle: Echelle): boolean {
+  return tiles > freeJumpTiles(movement, echelle);
 }
 
 /**
@@ -76,12 +77,12 @@ export function surfaceClimbImpossible(requiresGrimpeur: boolean, hasGrimpeur: b
 
 /**
  * Coût en CASES de Mouvement pour gravir `metres` de hauteur à la MOITIÉ de la vitesse (LDB 15 l.55 :
- * « vous vous déplacez à la moitié de votre vitesse »). Une case = `metresPerTile` m ; à ½ vitesse,
- * franchir `metres` de dénivelé dépense `2·metres` de budget de Marche, soit `2·metres/metresPerTile`
- * cases (arrondi supérieur — un dénivelé entamé coûte une case pleine). Pur.
+ * « vous vous déplacez à la moitié de votre vitesse »). À ½ vitesse, franchir `metres` de dénivelé
+ * dépense `2·metres` de budget de Marche, convertis à l'échelle `echelle` (en cases, arrondi supérieur — un
+ * dénivelé entamé coûte une case pleine). Pur.
  */
-export function climbMovementCost(metres: number, metresPerTile: number): number {
-  return Math.ceil((2 * Math.max(0, metres)) / metresPerTile);
+export function climbMovementCost(metres: number, echelle: Echelle): number {
+  return enUnites(2 * Math.max(0, metres), echelle, Math.ceil);
 }
 
 /**
@@ -120,15 +121,18 @@ export function fallFromTest(t: JetPose, metres: number, cat: Catalogue): IssueD
 /** La règle des Dégâts de chute du cœur de `cat` (fiche `chute`). LDB 15 l.80, l.84 ; CRB 037 l.45 */
 export const degatsDeChute = (cat: Catalogue) => garanti(entreeDe('regles', 'chute', cat)?.degatsDeChute, 'chute', 'Dégâts de chute');
 
-/** CHUTE de `metres` appliquée à UN combattant : FOYER UNIQUE de la formule (`degatsDeChute`) dans tout `src/**`. Le dé
- *  de la règle entre PAR PARAMÈTRE (#1508), 0 quand elle n'en a pas ; `perdre` retire les Blessures, réduites par le seul
- *  Bonus d'Endurance. Rend ce que la règle ajoute au-delà de ce Bonus, que l'op `fall` joue, `null` en deçà. */
+/** Tolérance flottante d'une hauteur mesurée, en mètres. */
+const EPSILON_M = 1e-9;
+
+/** CHUTE de `metres`, comptés entiers, appliquée à UN combattant : FOYER UNIQUE de la formule (`degatsDeChute`) dans tout
+ *  `src/**`. LDB 15 l.80 ; CRB 037 l.45. Le dé de la règle entre PAR PARAMÈTRE (#1508), 0 quand elle n'en a pas ;
+ *  `perdre` retire les Blessures, réduites par le seul Bonus d'Endurance. Rend ce que la règle ajoute au-delà de ce Bonus, que l'op `fall` joue, `null` en deçà. */
 export function applyFall(
   c: Combatant, metres: number, de: number, perdre: (blessures: number, mitigation: MitigationDesBlessures) => void, cat: Catalogue = catalogueDuProcessus(),
 ): ReturnType<typeof degatsDeChute>['auDelaDuBE'] | null {
   const { parMetre, auDelaDuBE } = degatsDeChute(cat);
   const be = Math.floor(effectiveChar(c, 'endurance', cat) / 10);
-  const blessures = Math.max(0, parMetre * Math.max(0, metres) + de - be);
+  const blessures = Math.max(0, parMetre * Math.floor(Math.max(0, metres) + EPSILON_M) + de - be);
   perdre(blessures, { pa: 'ignores', be: 'deduit' });
   return blessures > be ? auDelaDuBE : null;
 }

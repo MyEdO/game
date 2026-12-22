@@ -23,7 +23,7 @@ import { escaladeDuPas, heightAt, edgeOf, isWalkable, type Scene, type WallSide 
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { aretesA, cleArete } from './monde/wallIndex';
 import { mouvementDeLEnjambee, mouvementDEscalade, planFranchissement } from './fallMove';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe } from '../geometry/grid';
 import { portalsForParty, type RoomPortal } from './monde/roomPortals';
 import type { Pt } from './monde/path';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -223,16 +223,16 @@ const franchissementsParScene = memoByRefDeps<Scene, readonly Franchissement[]>(
 /** Les franchissements de `scene` qu'un mobile mène de lui-même, d'une case où il se tient (`casesADenivele`) : enjamber
  *  et escalader, chacun un geste que le pas offre (`capacitesDuPas`). La chute ouvre la chaîne des déclarations de ses tombants (`gesteDArete`, LDB 15 l.82). Calculés une fois par scène. PUR. */
 export function franchissementsDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProcessus()): readonly Franchissement[] {
-  const mpt = sceneMetresPerTile(scene);
+  const echelle = echelleDe(scene);
   return franchissementsParScene(scene, [cat], () => scene.layers.flatMap(({ z }) => casesADenivele(scene, z, cat).flatMap(({ x, y }) =>
     denivelesDe(scene, x, y, z).flatMap(({ arete }): Franchissement[] => {
       const de = { x, y, z };
       const vers = caseOpposee(arete);
       if (!capacitesDuPas(scene, de, vers).some((geste) => geste === arete.capacite)) return [];
       const arrivee = arete.capacite === 'escalade' ? escaladeDuPas(scene, de, vers, cat)?.arrivee : undefined;
-      if (arrivee) return [{ de, vers, geste: 'escalade', arrivee, mouvement: mouvementDEscalade(scene, de, arrivee, mpt) }];
+      if (arrivee) return [{ de, vers, geste: 'escalade', arrivee, mouvement: mouvementDEscalade(scene, de, arrivee, echelle) }];
       const plan = arete.capacite === 'enjamber' ? planFranchissement(scene, de, vers, cat) : null;
-      return plan?.kind === 'enjamber' ? [{ de, vers, geste: 'enjamber', arrivee: { ...plan.to, z: plan.to.z ?? z }, mouvement: mouvementDeLEnjambee(plan.allege, mpt) }] : [];
+      return plan?.kind === 'enjamber' ? [{ de, vers, geste: 'enjamber', arrivee: { ...plan.to, z: plan.to.z ?? z }, mouvement: mouvementDeLEnjambee(plan.allege, echelle) }] : [];
     }))));
 }
 

@@ -30,6 +30,7 @@ import { losClear, pointVise } from './lineOfSight';
 import { rectangleDesPontsPoses } from '../../data/schemas/catalogue/poseDesPonts';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { garanti } from '../../lib/garanti';
 
 /** Côté de l'empreinte carrée d'une créature. Un catalogue sans table des tailles garde une seule case. */
 export function sizeFootprint(size: SizeCategory | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
@@ -42,6 +43,12 @@ export function sizeFootprint(size: SizeCategory | undefined = undefined, cat: C
  *  (→ aucune Peur de Taille / Piétinement / ×Dégâts) tout en occupant ses cases. */
 export function footprintN(c: { size?: SizeCategory; footprint?: number }, cat: Catalogue = catalogueDuProcessus()): number {
   return c.footprint ?? sizeFootprint(c.size, cat);
+}
+
+/** Rayon en mètres du corps sur une scène au déplacement libre, `mpt` mètres par unité : la moitié du côté d'une empreinte
+ *  explicite, sinon celui de la Taille (`sizes.json::rayonM`). LDB 15 l.12 */
+export function rayonDuCorps(c: { size?: SizeCategory; footprint?: number }, mpt: number, cat: Catalogue = catalogueDuProcessus()): number {
+  return c.footprint !== undefined ? (c.footprint * mpt) / 2 : garanti(cat['sizes.json']?.rayonM?.[effectiveSize(c.size)], 'sizes.json', 'rayon du corps');
 }
 
 /** Tuiles occupées par une empreinte carrée de côté `n` ancrée en `pos` (coin NO). Renvoie n×n tuiles. */

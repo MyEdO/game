@@ -6,7 +6,7 @@
 import { campOf } from '../../engine/relations';
 import type { BattleState } from '../etat';
 import type { Combatant, EffectSource } from '../../engine/types';
-import { DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../../geometry/dir8';
+import { DIR8_DELTA, secteurDe, type Dir8 } from '../../geometry/dir8';
 import { Scene, isWalkable, rectJouable } from './scene';
 import { Pt, MoveEnv, tileKey, climbTraverseFor, walkComponentsFrom, walkComponentAt } from './path';
 import { footprintTiles, footprintN, occupiesTile, distanceDeContact, porteParLaScene } from './footprint';
@@ -15,7 +15,7 @@ import { sizeGap } from '../../engine/size';
 import { requiredTerrains } from '../../engine/ops';
 import { isOutOfAction } from '../../engine/conditions';
 import { losBlockingTiles, barrierTilesFor } from './zones';
-import { chebyshev } from '../../engine/grid';
+import { chebyshev, type GridPt } from '../../engine/grid';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
@@ -161,7 +161,7 @@ const dansLIntervalle = (v: number, debut: number, n: number): number => Math.ma
 export function capDeLaFormation(depart: Pt, cibles: readonly Pt[], defaut: Dir8): Dir8 {
   const x = cibles.reduce((s, p) => s + p.x - depart.x, 0);
   const y = cibles.reduce((s, p) => s + p.y - depart.y, 0);
-  return x || y ? DIR8_ORDER[(Math.round(Math.atan2(x, -y) * 4 / Math.PI) + 8) % 8] : defaut;
+  return x || y ? secteurDe(x, y) : defaut;
 }
 
 type MembreDuRang = Pick<Combatant, 'rangDeCombat'>;
@@ -288,13 +288,15 @@ export function combatantsWithinRadius(
 /** Cases bloquant la Ligne de Vue (zones opaques : Fumée du Souffle…) — L11 : lues de `battle.zones`. */
 export const smokeOf = (battle: Pick<BattleState, 'zones'>): Pt[] => losBlockingTiles(battle.zones);
 
-const DIR8_RING: Dir8[] = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
-/** Flanc/dos (LDB 14 l.62) : l'attaquant frappe-t-il hors du champ de vision avant du défenseur ?
- *  Front = orientation du défenseur ±45° (3 directions avant) ; flanc/dos = les 5 autres (écart ≥ 2 sur l'anneau). */
-export function isFlankOrRear(targetFacing: Dir8, dirToAttacker: Dir8): boolean {
-  const a = DIR8_RING.indexOf(targetFacing);
-  const b = DIR8_RING.indexOf(dirToAttacker);
-  return Math.min(Math.abs(a - b), 8 - Math.abs(a - b)) >= 2;
+/** Cosinus du demi-angle du champ de vision avant : 67,5°, la largeur des trois directions avant d'une grille. LDB 14 l.62 */
+const COS_DU_FRONT = Math.cos((3 * Math.PI) / 8);
+
+/** Flanc/dos (LDB 14 l.62) : l'attaquant, dans la direction `dirToAttacker` (`directionVers`), frappe-t-il hors du champ de
+ *  vision avant du défenseur ? */
+export function isFlankOrRear(targetFacing: Dir8, dirToAttacker: Dir8 | GridPt): boolean {
+  const axe = DIR8_DELTA[targetFacing];
+  const vers = typeof dirToAttacker === 'string' ? { x: DIR8_DELTA[dirToAttacker].gx, y: DIR8_DELTA[dirToAttacker].gy } : dirToAttacker;
+  return (axe.gx * vers.x + axe.gy * vers.y) / (Math.hypot(axe.gx, axe.gy) * Math.hypot(vers.x, vers.y)) < COS_DU_FRONT - 1e-9;
 }
 
 /** Instantané de `annulerLeDeplacement` (R6/LOT 6, #199) : ce que capture le PREMIER segment de Mouvement (ou de

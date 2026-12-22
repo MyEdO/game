@@ -23,7 +23,7 @@ import type { Combatant, Weapon, HitLocation } from '../engine/types';
 import { estNavire } from '../engine/coque';
 import { woundsFromHit, rangeBandId } from '../engine/combat';
 import { reglesIgnorees } from '../engine/combatFeatures/dispatch';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { sceneMetresPerTile, type Echelle } from '../geometry/grid';
 import { porteeDeTir } from '../engine/items';
 import { resolveQualities, type ResolvedQuality } from '../engine/qualities/dispatch';
 import { rayonDuDisque } from '../engine/grid';
@@ -71,8 +71,8 @@ export type AreaTargets = (hit: AreaHit, cat: Catalogue) => Combatant[];
 /** Rayon (en CASES, Chebyshev) de l'aire d'une qualité d'aire à l'échelle de la scène, converti comme le disque d'une ZdE
  *  (`formeDeLaZdE`) : l'Indice chiffre le rayon, ou le diamètre que l'Explosion déclare ; le Tir de zone chiffre un rayon.
  *  PUR. LDB 62 l.254 ; CRB 086 l.212 ; AA 08 l.93 ; LDB 47 l.28 */
-export function blastRadiusTiles(qualite: ResolvedQuality, metresPerTile: number): number {
-  return rayonDuDisque(qualite.caps?.explosion ?? 'radius', qualite.indice ?? 1, metresPerTile);
+export function blastRadiusTiles(qualite: ResolvedQuality, echelle: Echelle): number {
+  return rayonDuDisque(qualite.caps?.explosion ?? 'radius', qualite.indice ?? 1, echelle);
 }
 
 /**
@@ -82,14 +82,14 @@ export function blastRadiusTiles(qualite: ResolvedQuality, metresPerTile: number
  *    s'applique pas (10 m/case → < 1 case). Le plafond d'Indice (Tir de zone) est appliqué par `resolveWeaponArea`.
  * `crewOf` résout les `crewIds` d'un navire en combattants (le caller le fournit ; combatFlow renvoie [] : pas d'équipage en person-scale).
  */
-export function areaTargets(combatants: Combatant[], metresPerTile: number, crewOf: (ship: Combatant) => Combatant[] = () => []): (qualite: ResolvedQuality) => AreaTargets {
+export function areaTargets(combatants: Combatant[], echelle: Echelle, crewOf: (ship: Combatant) => Combatant[] = () => []): (qualite: ResolvedQuality) => AreaTargets {
   return (qualite) => (hit, cat) => {
     if (hit.primaryTarget && estNavire(hit.primaryTarget)) return exposedCrew(crewOf(hit.primaryTarget)); // MDG 13 l.584
     // Centre : le point d'impact CHOISI (pilonnage indirect) sinon la position de la primaire (tir direct/bordée).
     const center = hit.center ?? hit.primaryTarget?.pos;
     if (!center) return [];
     // La primaire (si présente) est exclue ; viser une CASE n'a pas de primaire → l'Explosion frappe tout le rayon. LDB 62 l.254 ; CRB 086 l.212 ; AA 08 l.93
-    return combatantsWithinRadius(center, blastRadiusTiles(qualite, metresPerTile), combatants,
+    return combatantsWithinRadius(center, blastRadiusTiles(qualite, echelle), combatants,
       (c) => c.id !== hit.primaryTarget?.id && !isOutOfAction(c, cat));
   };
 }

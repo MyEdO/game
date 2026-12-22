@@ -7,7 +7,7 @@
  *
  * ORDRE DE COMPILATION (verrouillé par `mapSpec.test.ts`) :
  *   1. base       : `emptyScene(id,w,h)` + scalaires directs (id/nom/… comme les SceneProps de l'éditeur),
- *                   `metresPerTile`/`ambientLight`/`northDeg`/`flags` via leurs primitives.
+ *                   `metresPerTile`/`deplacement`/`ambientLight`/`northDeg`/`flags` via leurs primitives.
  *   2. terrain    : scan des marqueurs (`scanMarkers`) puis parse ASCII (`parseAsciiRows`) par étage,
  *                   posé via `putLayer`. Marqueurs nettoyés → base propre. Les grilles `walled` (box-drawing)
  *                   parsent tuiles + murs d'arête (`parseWalledAscii`) — les murs sont posés à l'étape 4.
@@ -231,6 +231,8 @@ export interface MapSpec {
   visibilite?: Scene['visibilite'];
   ambientLight?: string;
   metresPerTile?: number;
+  /** Déplacement sans cases (`Scene.deplacement`). */
+  deplacement?: Scene['deplacement'];
   /** NORD de la carte (`Scene.northDeg`), posé par `setNorthDeg`. */
   northDeg?: number;
   /** Origine du plan relevé (`Scene.origineDuReleve`). */
@@ -673,6 +675,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
   if (spec.rest !== undefined) s.rest = spec.rest;
   if (spec.startMessage !== undefined) s.startMessage = spec.startMessage;
   if (spec.metresPerTile !== undefined) s = setSceneScalaires(s, { metresPerTile: spec.metresPerTile });
+  if (spec.deplacement !== undefined) s = setSceneScalaires(s, { deplacement: spec.deplacement });
   if (spec.ambientLight !== undefined) s = setSceneScalaires(s, { ambientLight: spec.ambientLight });
   if (spec.northDeg !== undefined) s = setNorthDeg(s, spec.northDeg);
   s = setSceneFlags(s, spec.flags ?? {});

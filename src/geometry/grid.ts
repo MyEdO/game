@@ -19,6 +19,19 @@ export function sceneMetresPerTile(scene: { metresPerTile?: number } | null | un
   return scene?.metresPerTile ?? 2;
 }
 
+/** L'échelle d'une mesure de règle : les mètres d'une case, qu'un nombre dit et qui arrondit, ou ceux d'une unité d'un
+ *  plan sans cases, où la mesure est continue. LDB 15 l.12 ; CRB 035 l.7 */
+export type Echelle = number | { metresParUnite: number };
+
+/** L'échelle `echelle` est-elle continue ? */
+export const estContinue = (echelle: Echelle | undefined): echelle is { metresParUnite: number } => typeof echelle === 'object';
+
+/** L'échelle des mesures de règle de `scene`, continue quand la scène se joue sans cases (`Scene.deplacement`). */
+export function echelleDe(scene: { metresPerTile?: number; deplacement?: 'libre' } | null | undefined): Echelle {
+  const metres = sceneMetresPerTile(scene);
+  return scene?.deplacement === 'libre' ? { metresParUnite: metres } : metres;
+}
+
 /** Un trait de grille, en coordonnées de PROJECTION (le repère du viewBox qui l'affiche). */
 export interface GridLine {
   x1: number;

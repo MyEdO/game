@@ -3,6 +3,7 @@ import { groupePosable, toggleDoorIn, type Scene } from './monde/scene';
 import { releaseSeat, RANG_MENEUR, memeCase } from './monde/seating';
 import { ecrireActeur, poserCapDuGroupe, meneurDuMonde, capDuGroupe, estDebout } from './monde/combatants';
 import { facingToward, rotateDir8 } from '../geometry/dir8';
+import { echelleDe } from '../geometry/grid';
 import { bus, EVT } from './bus';
 import { checkTriggers, jouerFlowEntier, runFlow } from './combatEffects';
 import { mouvementDuGroupe, optionsDeCheminDuGroupe, povStepDest } from './monde/exploreNav';
@@ -40,7 +41,7 @@ export function poserLeGroupe(get: Get, set: Set, pt: Pt): boolean {
   // CAP DU GROUPE le long du pas (écrivain unique) — `orienterSelonLeChemin` reste la couture des caps
   // INDIVIDUELS du combat. DELTA NUL : un pas qui ne change que l'ÉTAGE (escalier, `z` seul) ne
   // touche pas au regard ; `facingToward` y rendrait son défaut sud et claquerait la vue.
-  if (from.x !== pt.x || from.y !== pt.y) set((s) => ({ facing: poserCapDuGroupe(s.facing, facingToward(from, pt)) }));
+  if (from.x !== pt.x || from.y !== pt.y) set((s) => ({ facing: poserCapDuGroupe(s.facing, facingToward(from, pt, echelleDe(scene))) }));
   bus.emit(EVT.SCENE_DIRTY);
   checkTriggers(get, set);
   // Déplacement-puis-interaction : l'interaction s'ouvre à la case D'ARRIVÉE du plan qui l'a

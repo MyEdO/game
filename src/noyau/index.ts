@@ -655,7 +655,7 @@ export {
   setDoorOpen,
   setStructureDown,
 } from './monde/scene';
-export { sceneMetresPerTile } from '../geometry/grid';
+export { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 export { EYE_H } from './monde/iso';
 export { isRoomZone } from './monde/rooms';
 export { sceneZoneTiles } from './monde/zones';

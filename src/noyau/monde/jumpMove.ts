@@ -1,5 +1,5 @@
 import { Scene, heightAt, surfaceDAtterrissage } from './scene';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { flowFromEffects } from './flow';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
@@ -25,8 +25,7 @@ export type JumpPlan =
  */
 export function planJump(scene: Scene, takeoff: Pt, landing: Pt, movement: number, runUpCases: number, cat: Catalogue): JumpPlan {
   const dist = chebyshev(landing, takeoff);
-  const mpt = sceneMetresPerTile(scene);
-  if (!jumpNeedsTest(movement, dist, mpt)) return { kind: 'free' };
+  if (!jumpNeedsTest(movement, dist, echelleDe(scene))) return { kind: 'free' };
   const dx = Math.sign(landing.x - takeoff.x), dy = Math.sign(landing.y - takeoff.y);
   const gap = { x: takeoff.x + dx, y: takeoff.y + dy }; // 1re case du gouffre franchi
   const hDepart = heightAt(scene, takeoff.x, takeoff.y, takeoff.z ?? 0);
@@ -34,7 +33,7 @@ export function planJump(scene: Scene, takeoff: Pt, landing: Pt, movement: numbe
   if (sol.kind === 'aucune-surface') return { kind: 'none', raison: 'aucune-surface' };
   // Chute = hauteur métrique entre la surface de décollage et celle d'atterrissage (LDB 15 l.80).
   const metres = Math.max(0, hDepart - sol.hauteur);
-  const test = testDeRegle('saut', runUpCases * mpt >= movement ? 'avec-elan' : 'sans-elan', cat);
+  const test = testDeRegle('saut', runUpCases * sceneMetresPerTile(scene) >= movement ? 'avec-elan' : 'sans-elan', cat);
   const fall: Effect = { type: 'fall', target: 'groupe', metres, to: sol.to };
   // La réussite ne fait rien (on a déjà franchi, optimiste) ; l'échec déclenche `fall` dans le gouffre.
   const stake = combatStakeRef('saut-test', { values: { metres } }, cat);
