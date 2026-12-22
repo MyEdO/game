@@ -34,7 +34,9 @@ jobs:
       - id: memos
         uses: ./.github/actions/memos-perimetre
       - if: ${{ steps.memos.outputs.complets != 'true' }}
-        run: npx tsx scripts/guards/lib/regenStock.mts scripts/guards/lib/balayagesNonResolus.mjs --check
+        run: |
+          echo "{\"racine\":\"$PWD\",\"mode\":\"balayages\"}" > "$RUNNER_TEMP/entree.json"
+          node scripts/test/perimetreDerivation.mjs "$RUNNER_TEMP/entree.json" "$RUNNER_TEMP/sortie.json" "$RUNNER_TEMP/stade.json"
       - if: ${{ steps.memos.outputs.complets != 'true' }}
         uses: actions/cache/save@v6
         with:

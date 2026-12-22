@@ -47,7 +47,7 @@ test('le geste pose un projet sans ouverture, dont la recette passe par son poin
 
   writeFileSync(join(racine, 'vitest.config.mjs'), `import { defineConfig } from 'vitest/config';
 import { proseSource } from ${JSON.stringify(pathToFileURL(join(DEPOT, 'scripts/source/prose-source-plugin.mjs')).href)};
-export default defineConfig({ plugins: [proseSource()], cacheDir: '.vite', test: { environment: 'node', include: ['projets/*/suites/*.test.ts'], pool: 'forks', setupFiles: [${JSON.stringify(join(DEPOT, 'src/test-setup-noyau.ts'))}] } });
+export default defineConfig({ plugins: [proseSource()], cacheDir: '.vite', test: { environment: 'node', include: ['projets/*/suites/*.test.ts'], pool: 'forks', fsModuleCache: false, setupFiles: [${JSON.stringify(join(DEPOT, 'src/test-setup-noyau.ts'))}] } });
 `)
   const vitest = spawnSync(process.execPath, [join(DEPOT, 'node_modules/vitest/vitest.mjs'), 'run', '--configLoader', 'native', '--root', racine, '--config', join(racine, 'vitest.config.mjs')], { cwd: racine, encoding: 'utf8' })
   assert.equal(vitest.status, 0, `${vitest.stdout}\n${vitest.stderr}`)

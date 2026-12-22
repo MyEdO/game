@@ -707,12 +707,12 @@ function offresDuService(duType: readonly OffreDEtablissement[] = [], siennes: r
 }
 
 /** L'offre qui développe l'établissement `service` du lieu `place` : son prix est le coût du niveau suivant de sa sorte
- *  (`niveaux`), payé avant l'Effet `developper` ; aucune au plus haut niveau, ni quand ce niveau porte un crédit : l'Activité
- *  qui développe une Entreprise le compose (`developper-son-entreprise`). `docs/plans/2026-12-01-lieu-unique.md` § 3.3 ;
+ *  (`niveaux`), payé avant l'Effet `developper` ; aucune au plus haut niveau, ni quand ce niveau porte un crédit ou que la
+ *  sorte est le bien d'un héros (`bienDeHeros`) : une Activité le développe. `docs/plans/2026-12-01-lieu-unique.md` § 3.3 ;
  *  ADE3 08 l.5 */
-function offreQuiDeveloppe(place: MapPlace, service: PlaceService, niveaux?: readonly NiveauDEtablissement[]): Offre[] {
-  const suivant = niveauQuiSuit(service, niveaux);
-  return suivant && !suivant.credit
+function offreQuiDeveloppe(place: MapPlace, service: PlaceService, sorte?: Pick<EntreeDuDataset<'lieuxServices'>, 'niveaux' | 'bienDeHeros'>): Offre[] {
+  const suivant = niveauQuiSuit(service, sorte?.niveaux);
+  return suivant && !suivant.credit && !sorte?.bienDeHeros
     ? [{ id: OFFRE_QUI_DEVELOPPE, flow: { kind: 'effet', effet: { type: 'developper', cible: { lieu: { id: place.id }, etablissement: { id: service.id } } } }, prix: suivant.cout }]
     : [];
 }
@@ -756,7 +756,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       hostLine: def?.hostLine,
       backdrop: def?.backdrop?.id,
       merchantArchetype: def?.merchantArchetype?.id,
-      offres: [...offresDuService(def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def?.niveaux)],
+      offres: [...offresDuService(def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def)],
       acces: s,
       ...(s.scene ? { scene: s.scene } : {}),
     };
