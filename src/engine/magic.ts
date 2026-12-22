@@ -76,7 +76,15 @@ import { ALL_MAGIC, Combatant, DIFFICULTE_PAR_DEFAUT, HitLocation, Difficulty, C
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
-import { auDomaineDuLancement, casterTalents, ritualReduction, canCastFromGrimoire, GRIMOIRE_NI_MODS, type RitualReduced } from './grimoire';
+import {
+  auDomaineDuLancement,
+  casterTalents,
+  domaineDuLancement,
+  ritualReduction,
+  canCastFromGrimoire,
+  GRIMOIRE_NI_MODS,
+  type RitualReduced,
+} from './grimoire';
 import { spellOps, type Flow } from './flowCore';
 import { campDuJet, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
@@ -791,7 +799,7 @@ function modDeReserve(reserve: number): CastingNumberMod {
 function niDuSort(spell: SpellLike, env: MagicEnvironment, niMods: readonly CastingNumberMod[], caster: Combatant | undefined, cat: Catalogue): number {
   const subject: CastingNumberSubject = {
     id: spell.id,
-    domainId: spell.domainId?.id,
+    domainId: caster ? domaineDuLancement(caster, spell, cat) : spell.domainId?.id,
     kind: spell.isRitual ? 'rituel' : 'sort',
     chaosMagic: caster ? chaosDomainOf(caster, cat) != null : undefined,
   };
@@ -830,13 +838,13 @@ export function castTestDRModsSurReussite(caster: Combatant, kind: CastTestKind,
   const spell = kind === 'dissipation' ? null : ctx.spell ?? null;
   const info = kind === 'incantation' && spell ? castInfo(spell) : null;
   const skill: RefDesignee = info ? info.skill : kind === 'focalisation' ? { id: 'focalisation' } : kind === 'dissipation' ? { id: 'langue', spec: 'magick' } : { id: 'langue' };
-  return castTestTalentDR(caster, skill, cat, spell?.domainId?.id);
+  return castTestTalentDR(caster, skill, cat, spell ? domaineDuLancement(caster, spell, cat) : undefined);
 }
 
 /** DR d'un Test de la famille Incantation qui vaut sur une réussite comme sur un échec : armure, mer, vent du Domaine,
  *  lieu. LDB 46 l.150 ; MDG 02 l.182-186 ; VDM 04 l.48-56 ; VDM 14 l.26, l.160, l.167, l.249 */
 export function castTestDRModsInconditionnels(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext = {}, cat: Catalogue = catalogueDuProcessus()): number {
-  const spell = kind === 'dissipation' ? null : ctx.spell ?? null;
+  const spell = kind === 'dissipation' || !ctx.spell ? null : auDomaineDuLancement(caster, ctx.spell, cat);
   const pen = kind === 'dissipation' ? 0 : armourCastDRPenalty(caster, undefined, cat);
   const seaDR = spell
     ? (kind === 'focalisation'
@@ -965,7 +973,7 @@ export function evaluateCasting(
   }
   const ni = castingNumberOf(spell, env, niMods, caster, cat);
   const cast = jet.success && (!info.requireNI || jet.sl >= ni);
-  const widenSea = domainSeaWidensCritFumble(spell, atSea, cat) && jet.roll % 10 === 0;
+  const widenSea = domainSeaWidensCritFumble(auDomaineDuLancement(caster, spell, cat), atSea, cat) && jet.roll % 10 === 0;
   const widenEnv = environmentWidensCrit(env, cat) && jet.roll % 10 === 0;
   const isCritical = (jet.isDouble || widenSea || widenEnv) && jet.success;
   const isFumble = (jet.isDouble || widenSea) && !jet.success;
@@ -1280,7 +1288,7 @@ export function evaluateMissile(
   // Attribut de Domaine (LDB 48 — L14) : Métal ignore les PA métalliques ET les ajoute en Dégâts ;
   // Cieux ignore les PA métalliques ; Ombres ignore tous les PA non magiques.
   const totalAP = effectiveArmourAt(target, loc, cat); // PA portés + temporisés (Armure Aethyrique)
-  const dom = domainMissileMods(target, auDomaineDuLancement(caster, spell, cat), loc, totalAP, cat); // LRCC 23 l.105
+  const dom = domainMissileMods(target, auDomaineDuLancement(caster, spell, cat), loc, totalAP, cat); // LRCC 23 l.105 ; LDB 47 l.309
   const damage = degatsDuProjectile(caster, spellDmg?.damage ?? 0, sl, overcastDamageSteps, overcastSourceOf(spell), cat) + dom.bonusDamage;
   // Certains Projectiles ignorent le Bonus d'Endurance et/ou les PA (p.238 + sorts).
   const tb = spellDmg?.ignoreBE ? 0 : bonus(effectiveChar(target, 'endurance', cat));
@@ -1342,7 +1350,7 @@ export interface FocusResult extends Partial<CibleMesuree> {
  *  MDG 02 l.186 */
 export function drDuJetDeFocalisation(caster: Combatant, spell: SpellLike, jet: { success: boolean; sl: number }, atSea: boolean, cat: Catalogue = catalogueDuProcessus()): { dr: number; malepierreConsumed: number } {
   let dr = jet.success ? Math.max(0, jet.sl) : 0;
-  if (dr > 0 && domainSeaFocalisationDoubled(spell, atSea, cat)) dr *= 2;
+  if (dr > 0 && domainSeaFocalisationDoubled(auDomaineDuLancement(caster, spell, cat), atSea, cat)) dr *= 2;
   const malepierreConsumed = dr > 0 ? malepierreDR(dr, malepierreReserveOf(caster, cat)) : 0;
   return { dr: dr + malepierreConsumed, malepierreConsumed };
 }
@@ -1394,7 +1402,7 @@ export function resolveFocus(
   const value = focalisationValue(caster, skill, cat) + extraMod;
   const jet = rollTest({ porteur: caster.id, teste: { skill } }, value, difficulty, rng, 0, getTestPolicy(cat));
   const { adj, dr, malepierreConsumed } = focusDROf(caster, spell, jet, atSea, windCtx, env, cat);
-  return { dr, success: adj.success, ...critiqueEtMaladresseDeFocalisation(adj, spell, atSea, cat), roll: jet.roll, ...cibleMesuree(jet), sl: adj.sl, ...(malepierreConsumed ? { malepierreConsumed } : {}) };
+  return { dr, success: adj.success, ...critiqueEtMaladresseDeFocalisation(adj, auDomaineDuLancement(caster, spell, cat), atSea, cat), roll: jet.roll, ...cibleMesuree(jet), sl: adj.sl, ...(malepierreConsumed ? { malepierreConsumed } : {}) };
 }
 
 /** Critique et Maladresse d'un jet de Focalisation : LDB 46 l.136, l.140 ; MDG 02 l.180 ; sous
