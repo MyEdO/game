@@ -112,6 +112,31 @@ describe('jouerLaRencontre (#4829)', () => {
     expect(apres.battle?.over, 'témoin : le combat dure').toBeNull();
   });
 
+  /** Un héros et un gobelin qu'un mur sépare, joués jusqu'à l'issue ; `brise` : les pions Brisé du héros. */
+  const parUnMur = (brise: number) => {
+    const o = ouvrirLeLancement({ graine: 1, regles: {}, cadence: 'auto', desFixes: false }, JEU_DE_TEST, () => ({
+      party: [{ ...heros('h1', 60, ['epee-batarde']), conditions: brise ? [{ id: 'brise', value: brise }] : [] }], projet: null, combatDirect: 'rencontre',
+      scene: buildScene({
+        id: 'arene', label: 'Arène', size: [14, 8], terrain: 'herbe', heroStart: [2, 4], ambientLight: 'jour', encounters: [rencontre('rencontre', ['jeune-gobelin'])],
+        walls: Array.from({ length: 8 }, (_, y) => ({ x: 6, y, side: 'E' as const })),
+      }),
+    }), () => {});
+    return jouer(o);
+  };
+
+  it('une rencontre où plus rien n’avance s’arrête en impasse au bout de vingt rounds : un mur sépare les camps (MyEdO/game#6676)', () => {
+    const { issue, apres } = parUnMur(0);
+    expect(issue).toEqual({ issue: 'impasse', fenetre: null });
+    expect([apres.battle?.round, apres.battle?.over]).toEqual([21, null]);
+  });
+
+  it('un combattant Brisé s’en remet par ses Tests : ses rounds ne comptent pas dans l’enlisement (LDB 16 l.52 ; MyEdO/game#6676)', () => {
+    const { issue, apres } = parUnMur(40);
+    expect(issue.issue).toBe('impasse');
+    expect(apres.battle!.round).toBeGreaterThan(21);
+    expect(apres.battle!.combatants.some((c) => c.conditions.some((x) => x.id === 'brise')), 'plus personne de Brisé à l’arrêt').toBe(false);
+  });
+
   it('sans rencontre ouverte, l’appel se refuse en `validation`', () => {
     const o = ouvrirLeLancement({ graine: 1, regles: {}, cadence: 'auto', desFixes: false }, JEU_DE_TEST, () => ({ party: [heros('h1', 30, [])], projet: null, scene: buildScene({ id: 'arene', label: 'Arène', size: [6, 6], heroStart: [2, 2] }) }), () => {});
     try {

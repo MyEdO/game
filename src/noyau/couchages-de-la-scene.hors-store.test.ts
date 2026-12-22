@@ -54,6 +54,8 @@ describe('une auberge de scène au séjour déjà payé (LDB 66 l.5)', () => {
   it('sans couchages déclarées, la même auberge facture le livre : la note n’est pas couverte et la nuit reste à régler', () => {
     auRelais();
     g().ouvrirLeRepos();
+    expect(g().pendingRest!.perHero, 'la nuit proposée tient dans la bourse vide').toEqual({ h1: { lodging: 'dehors', food: 'rien' }, h2: { lodging: 'dehors', food: 'rien' } });
+    g().fenetreChoisir('repos', 'couchage', 'chambre-1', 'h1');
     g().fenetreValider('repos');
     expect(g().pendingRest).not.toBeNull();
     expect(g().pendingCascade).toBeNull();

@@ -19,7 +19,7 @@ import { portesDuMobile } from './marcheDuGroupe';
 import { emptyScene } from './monde/scene';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 const NOMS = { 0: 'Hôte', 1: 'Meneuse', 2: 'Joueur' };
@@ -29,7 +29,7 @@ const enSession = (etat: EtatDeJeu, net: Partial<NetState>): EtatDeJeu => ({ ...
 /** L'intention d'un verbe envoyée sans argument : le refus du siège passe avant toute lecture des arguments. */
 const sansArgument = (verbe: string, siege?: number): Intention => ({ type: verbe, args: [], ...(siege === undefined ? {} : { siege }) }) as unknown as Intention;
 /** Le refus du dernier geste de `partie`, dit à l’écran (`refuserGeste`). */
-const derniere = (partie: Partie): RefusDuCanal | undefined => partie.etat().refus?.raison;
+const derniere = (partie: Partie): RaisonDuRefus | undefined => partie.etat().refus?.raison;
 /** L'état sans fonction ni journal, ni bannière de refus : ce qu'un geste refusé ne doit pas changer. */
 const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined, faitsDuTour: undefined, refus: undefined });
 

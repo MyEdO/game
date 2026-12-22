@@ -9,7 +9,7 @@
 .commerce .negociant { display:grid; gap:4px; padding:2px 2px 12px; border-bottom:1px solid var(--filet-or-vif); }
 .commerce .compte .plaque.armee { margin-top:auto; }
 .commerce .compte :is(select,input), .commerce .negociants :is(select,input) { max-width:100%; }
-.commerce .etiquette { max-width:100%; white-space:normal; height:auto; min-height:22px; flex-wrap:wrap; }
+.commerce .etiquette:not(.puces-en-ligne *) { max-width:100%; white-space:normal; height:auto; min-height:22px; flex-wrap:wrap; }
 .commerce .rumeur { font-style:italic; }
 .commerce .place-cadre > .cadre.pan.rumeur > .fond { gap:4px; }
 .commerce .services [aria-pressed=true] { color:var(--trait-encre); }

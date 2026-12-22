@@ -9019,7 +9019,7 @@
                 "spec": "rurale"
               },
               "difficulty": "intermediaire",
-              "chacun": true,
+              "chacun": "tous",
               "stake": {
                 "key": {
                   "dataset": "voyage",
@@ -10632,7 +10632,52 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "esquive"
+            },
+            "difficulty": "accessible",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-migration-de-lezards-tonnerre",
+                "entryId": "migration-de-lezards-tonnerre",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "times": {
+                      "of": 5,
+                      "factor": {
+                        "cransSousLaTaille": "monstrueuse"
+                      }
+                    }
+                  },
+                  "ignoreTB": false,
+                  "ignoreAP": false,
+                  "min": 1
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 6,
@@ -10653,7 +10698,89 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-pieges-des-hommes-lezards",
+                "entryId": "pieges-des-hommes-lezards",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 10,
+                      "ignoreTB": false,
+                      "ignoreAP": false,
+                      "min": 1,
+                      "localisationAuHasard": true
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "piegeage"
+                  },
+                  "difficulty": "intermediaire",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-piege-desamorce",
+                      "entryId": "pieges-des-hommes-lezards",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 10,
+                        "ignoreTB": false,
+                        "ignoreAP": false,
+                        "min": 1,
+                        "localisationAuHasard": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
       },
       {
         "min": 16,
@@ -10674,7 +10801,64 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "emprise-sur-les-animaux"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-predateurs-a-l-affut",
+                "entryId": "predateurs-a-l-affut",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "choix",
+            "invite": "Le prédateur bondit. Encaisser son attaque plutôt que de lui laisser ton bien le plus précieux ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": 10,
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "min": 1,
+                    "localisationAuHasard": true
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "objetPerdu",
+                    "tirage": "plusPrecieux"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Lustria 83 l.116 laisse aussi un allié PNJ disparaître : ce choix n’est pas offert. Le bien perdu est le plus précieux du Personnage"
       },
       {
         "min": 26,
@@ -10695,7 +10879,70 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "athletisme"
+            },
+            "ou": [
+              {
+                "skill": {
+                  "id": "natation"
+                },
+                "difficulty": "accessible"
+              }
+            ],
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-crues-subites",
+                "entryId": "crues-subites",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "choix",
+            "invite": "Le courant t’entraîne. Avaler de l’eau plutôt que de lâcher ton bien le plus précieux ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": 5,
+                    "ignoreTB": true,
+                    "ignoreAP": true
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "objetPerdu",
+                    "tirage": "plusPrecieux"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Le bien perdu est le plus précieux du Personnage"
       },
       {
         "min": 36,
@@ -10744,7 +10991,12 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "vivresGates"
+          }
+        ],
+        "maison": "Lustria 83 l.119 n’exempte du Test de Faim que le fourrage de l’Étape : une ration trouvée après la perte, au camp, en dispense aussi tant qu’elle est au sac"
       },
       {
         "min": 51,
@@ -10765,7 +11017,44 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "survie-en-exterieur"
+            },
+            "difficulty": "accessible",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-terre-avide",
+                "entryId": "terre-avide",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "objetPerdu",
+                  "tirage": "plusLourds",
+                  "encGarde": 4
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Lustria 83 l.120 laisse au Personnage le choix des objets abandonnés : les plus lourds partent d’abord, ceux qu’il porte sur lui en dernier"
       },
       {
         "min": 61,
@@ -10786,7 +11075,45 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-malediction-magique",
+                "entryId": "malediction-magique",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 66,
@@ -10807,7 +11134,41 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "orientation"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-pistes-mouvantes",
+                "entryId": "pistes-mouvantes",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "etapes",
+                  "n": 1
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 71,
@@ -10828,7 +11189,69 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-nuage-de-spores",
+                "entryId": "nuage-de-spores",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 5,
+                  "ignoreTB": true,
+                  "ignoreAP": true
+                },
+                {
+                  "op": "effetsDeclenches",
+                  "pourLaProchaineAventure": "jusquALaFin",
+                  "effects": [
+                    {
+                      "trigger": "onCombatStart",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "beginPsych",
+                              "type": {
+                                "id": "frenesie"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 76,
@@ -10849,7 +11272,44 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-nuee-d-insectes",
+                "entryId": "nuee-d-insectes",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "charMod",
+                  "characteristic": "sociabilite",
+                  "mod": -10,
+                  "pourLaProchaineAventure": "jusquALaFin"
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 86,
@@ -10870,7 +11330,15 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "empoisonne"
+            },
+            "value": 1
+          }
+        ]
       },
       {
         "min": 91,
@@ -10891,7 +11359,42 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "accessible",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-mauvais-presages",
+                "entryId": "mauvais-presages",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "chanceInterdite",
+                  "pourLaProchaineAventure": "jusquALaFin"
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 96,
@@ -10912,7 +11415,49 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "exposeDisease",
+            "disease": {
+              "id": "brouillard-des-pensees"
+            }
+          }
+        ],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "unSuffit",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-protections-de-desorientation",
+                "entryId": "protections-de-desorientation",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "etapes",
+                  "n": 1
+                }
+              ]
+            }
+          }
+        }
       }
     ]
   },
@@ -12673,6 +13218,2742 @@
     ]
   },
   {
+    "id": "evenements-criminels",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Événements criminels",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 60,
+      "note": "DSLF 060 l.5-55 (pp.60-61)"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "entries": [
+      {
+        "id": "crime-guet-corrompu",
+        "min": 1,
+        "max": 4,
+        "label": "Guet : gendarmes et voleurs",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "490294d03cc32823"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "etablissements",
+                "sortes": [
+                  "gang"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "bonne-volonte"
+                }
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Relancer cet Événement du Guet, au nom de votre bonne volonté ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marques": [
+                          "bonne-volonte"
+                        ]
+                      },
+                      {
+                        "op": "tirageCommun",
+                        "table": {
+                          "id": "evenements-criminels"
+                        },
+                        "cible": "heros"
+                      },
+                      {
+                        "op": "marquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marque": "affaire-classee"
+                      }
+                    ]
+                  }
+                },
+                "non": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marques": [
+                          "bonne-volonte"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "gang"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "informateur-au-guet"
+                    }
+                  },
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "gang"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "affaire-classee"
+                      }
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Votre informateur au Guet étouffe-t-il l’affaire ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marques": [
+                          "informateur-au-guet"
+                        ]
+                      },
+                      {
+                        "op": "marquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marque": "affaire-classee"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gang"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "affaire-classee"
+                  }
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "revenusDIntermede",
+                      "pct": -50
+                    },
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "gang"
+                      },
+                      "marque": "guet-corrompu"
+                    },
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "gang"
+                      },
+                      "marque": "rival-guet"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "maison": "Good Crooks And Bad Constables (DSLF 060 l.9) : un gain de Revenus pris cet interlude rouvre les Activités du gang. Le rival, soutenu par le Guet, rend Difficile (−20) le Test de la prochaine guerre des gangs qui en porte un."
+      },
+      {
+        "id": "crime-repaire-perdu",
+        "min": 5,
+        "max": 8,
+        "label": "Guet : il faut un coupable",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "e7ae1f1fc1f3b3b8"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "etablissements",
+                "sortes": [
+                  "gang"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "bonne-volonte"
+                }
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Relancer cet Événement du Guet, au nom de votre bonne volonté ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marques": [
+                          "bonne-volonte"
+                        ]
+                      },
+                      {
+                        "op": "tirageCommun",
+                        "table": {
+                          "id": "evenements-criminels"
+                        },
+                        "cible": "heros"
+                      },
+                      {
+                        "op": "marquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marque": "affaire-classee"
+                      }
+                    ]
+                  }
+                },
+                "non": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marques": [
+                          "bonne-volonte"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "gang"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "informateur-au-guet"
+                    }
+                  },
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "gang"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "affaire-classee"
+                      }
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Votre informateur au Guet étouffe-t-il l’affaire ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marques": [
+                          "informateur-au-guet"
+                        ]
+                      },
+                      {
+                        "op": "marquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marque": "affaire-classee"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gang"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "affaire-classee"
+                  }
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "gang"
+                      },
+                      "marque": "repaire-perdu"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "maison": "Someone Must be Found to Pay for the Crime (DSLF 060 l.11) : « gains +1 SL on all Tests » du rival se retranche du DR net du chef. Le niveau perdu se reprend par l’Activité Reprendre l’ancien repaire."
+      },
+      {
+        "id": "crime-repression",
+        "min": 9,
+        "max": 12,
+        "label": "Guet : victimes de leur succès",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 4,
+              "sum": "0b413bc09b35bbe7"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "etablissements",
+                "sortes": [
+                  "gang"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "bonne-volonte"
+                }
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Relancer cet Événement du Guet, au nom de votre bonne volonté ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marques": [
+                          "bonne-volonte"
+                        ]
+                      },
+                      {
+                        "op": "tirageCommun",
+                        "table": {
+                          "id": "evenements-criminels"
+                        },
+                        "cible": "heros"
+                      },
+                      {
+                        "op": "marquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marque": "affaire-classee"
+                      }
+                    ]
+                  }
+                },
+                "non": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marques": [
+                          "bonne-volonte"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "gang"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "informateur-au-guet"
+                    }
+                  },
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "gang"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "affaire-classee"
+                      }
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Votre informateur au Guet étouffe-t-il l’affaire ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marques": [
+                          "informateur-au-guet"
+                        ]
+                      },
+                      {
+                        "op": "marquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marque": "affaire-classee"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gang"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "affaire-classee"
+                  }
+                }
+              },
+              "alors": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "marquer",
+                          "sorte": {
+                            "id": "gang"
+                          },
+                          "marque": "repression"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "revenusInterdits",
+                          "classes": [
+                            "roublards"
+                          ],
+                          "groupe": true
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "maison": "Criminals Become Victims of their Own Success (DSLF 060 l.13) : « Criminal Careers » vaut les Carrières de la Classe Roublards ; « until the end of the next adventure » vaut cet interlude, aucune Activité ne se prenant pendant une aventure."
+      },
+      {
+        "id": "crime-affaire-honnete",
+        "min": 13,
+        "max": 16,
+        "label": "Guet : une affaire honnête ?",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 5,
+              "b1": 5,
+              "sum": "9e44cc0117b9be72"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "etablissements",
+                "sortes": [
+                  "gang"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "bonne-volonte"
+                }
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Relancer cet Événement du Guet, au nom de votre bonne volonté ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marques": [
+                          "bonne-volonte"
+                        ]
+                      },
+                      {
+                        "op": "tirageCommun",
+                        "table": {
+                          "id": "evenements-criminels"
+                        },
+                        "cible": "heros"
+                      },
+                      {
+                        "op": "marquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marque": "affaire-classee"
+                      }
+                    ]
+                  }
+                },
+                "non": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marques": [
+                          "bonne-volonte"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "gang"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "informateur-au-guet"
+                    }
+                  },
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "gang"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "affaire-classee"
+                      }
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Votre informateur au Guet étouffe-t-il l’affaire ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marques": [
+                          "informateur-au-guet"
+                        ]
+                      },
+                      {
+                        "op": "marquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marque": "affaire-classee"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gang"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "affaire-classee"
+                  }
+                }
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Payer 10 % du dernier coût de votre gang, plutôt que consacrer une Activité à l’enquête ?",
+                "prix": {
+                  "montant": {
+                    "deLEntreprise": {
+                      "base": "dernierCout",
+                      "pct": 10,
+                      "sorte": {
+                        "id": "gang"
+                      }
+                    }
+                  },
+                  "payeur": "heros"
+                },
+                "oui": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "non": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "activitesDIntermede",
+                        "delta": -1
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "crime-profil-bas",
+        "min": 17,
+        "max": 20,
+        "label": "Guet : faire profil bas",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 6,
+              "b1": 6,
+              "sum": "6a736477b1830d72"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "etablissements",
+                "sortes": [
+                  "gang"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "bonne-volonte"
+                }
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Relancer cet Événement du Guet, au nom de votre bonne volonté ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marques": [
+                          "bonne-volonte"
+                        ]
+                      },
+                      {
+                        "op": "tirageCommun",
+                        "table": {
+                          "id": "evenements-criminels"
+                        },
+                        "cible": "heros"
+                      },
+                      {
+                        "op": "marquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marque": "affaire-classee"
+                      }
+                    ]
+                  }
+                },
+                "non": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marques": [
+                          "bonne-volonte"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "gang"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "informateur-au-guet"
+                    }
+                  },
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "gang"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "affaire-classee"
+                      }
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Votre informateur au Guet étouffe-t-il l’affaire ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marques": [
+                          "informateur-au-guet"
+                        ]
+                      },
+                      {
+                        "op": "marquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marque": "affaire-classee"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gang"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "affaire-classee"
+                  }
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "gang"
+                      },
+                      "marque": "coup-d-eclat"
+                    },
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "gang"
+                      },
+                      "marque": "profil-bas"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "crime-pas-d-honneur",
+        "min": 21,
+        "max": 24,
+        "label": "Pas d’honneur entre voleurs",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 7,
+              "b1": 7,
+              "sum": "a35856e2edc6f595"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "objetPerdu",
+            "tirage": "plusPrecieux"
+          }
+        ]
+      },
+      {
+        "id": "crime-dissidence",
+        "min": 25,
+        "max": 28,
+        "label": "Dissidence",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 8,
+              "b1": 8,
+              "sum": "1d11da4fcd8ec168"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "marquer",
+            "sorte": {
+              "id": "gang"
+            },
+            "marque": "rival-transfuge"
+          }
+        ]
+      },
+      {
+        "id": "crime-marche-nerveux",
+        "min": 29,
+        "max": 32,
+        "label": "Marché nerveux",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 9,
+              "b1": 9,
+              "sum": "cba22e4cb94db427"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "marquer",
+            "sorte": {
+              "id": "gang"
+            },
+            "marque": "marche-tari"
+          }
+        ],
+        "maison": "Market Jitters (DSLF 060 l.23) : un gang n’a qu’une source de revenus, ses ressources se comptent donc au niveau 1 cet interlude."
+      },
+      {
+        "id": "crime-faire-un-exemple",
+        "min": 33,
+        "max": 36,
+        "label": "Faire un exemple",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 10,
+              "b1": 10,
+              "sum": "dcf06b67fb73e81e"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Faire un exemple du mauvais payeur ? Sinon, votre clémence affaiblit le gang.",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "skillMod",
+                  "skill": {
+                    "id": "intimidation"
+                  },
+                  "mod": 10,
+                  "pourLaProchaineAventure": "jusquALaFin"
+                },
+                {
+                  "op": "skillMod",
+                  "skill": {
+                    "id": "charme"
+                  },
+                  "mod": -10,
+                  "pourLaProchaineAventure": "jusquALaFin"
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "marquer",
+                  "sorte": {
+                    "id": "gang"
+                  },
+                  "marque": "clemence"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "crime-contrecoups",
+        "min": 37,
+        "max": 40,
+        "label": "Contrecoups",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 11,
+              "b1": 11,
+              "sum": "4b17b9a9e63955f4"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "tirageCommun",
+            "cible": "autreHeros"
+          }
+        ],
+        "maison": "Knock-on Effects (DSLF 060 l.27) : la table des Événements est celle que tire l’autre héros ; sans autre héros à l’interlude, rien n’arrive."
+      },
+      {
+        "id": "crime-ami-de-ranald",
+        "min": 41,
+        "max": 44,
+        "label": "Un ami de Ranald",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 12,
+              "b1": 12,
+              "sum": "343884facb3e711f"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Garder le prêtre de Ranald auprès du gang ? Le chasser vous coûte la faveur du dieu.",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "marquer",
+                  "sorte": {
+                    "id": "gang"
+                  },
+                  "marque": "pretre"
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "attrMod",
+                  "attr": "fortune",
+                  "mod": -1,
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "crime-homme-au-guet",
+        "min": 45,
+        "max": 48,
+        "label": "Notre homme au Guet",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 13,
+              "b1": 13,
+              "sum": "6396bb0fc6b300ca"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "marquer",
+            "sorte": {
+              "id": "gang"
+            },
+            "marque": "informateur-au-guet"
+          }
+        ]
+      },
+      {
+        "id": "crime-objet-interdit",
+        "min": 49,
+        "max": 52,
+        "label": "On prend ce qu’on trouve",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 14,
+              "b1": 14,
+              "sum": "5dc0d2cebc16f69f"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Remettre l’objet interdit aux autorités ? Sinon, il est à vous.",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "marquer",
+                  "sorte": {
+                    "id": "gang"
+                  },
+                  "marque": "bonne-volonte"
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "si",
+            "condition": {
+              "kind": "etablissements",
+              "sortes": [
+                "gang"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "niveau": 4
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "giveTrapping",
+                    "custom": "Relique interdite",
+                    "price": {
+                      "gold": 100,
+                      "silver": 0,
+                      "brass": 0
+                    }
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "etablissements",
+                "sortes": [
+                  "gang"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "niveau": 3
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "giveTrapping",
+                      "custom": "Relique interdite",
+                      "price": {
+                        "gold": 10,
+                        "silver": 0,
+                        "brass": 0
+                      }
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "si",
+                "condition": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gang"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "niveau": 2
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "giveTrapping",
+                        "custom": "Relique interdite",
+                        "price": {
+                          "gold": 1,
+                          "silver": 0,
+                          "brass": 0
+                        }
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "giveTrapping",
+                        "custom": "Relique interdite",
+                        "price": {
+                          "gold": 0,
+                          "silver": 10,
+                          "brass": 0
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "maison": "You Get What You Take (DSLF 060 l.33) : « the GM can decide the exact item » ; une relique interdite, de la valeur du niveau du gang (DSLF 059 l.15-21)."
+      },
+      {
+        "id": "crime-comptes-en-desordre",
+        "min": 53,
+        "max": 56,
+        "label": "Comptes en désordre",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 15,
+              "b1": 15,
+              "sum": "0da9841258076c0b"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "activitesDIntermede",
+            "delta": -1
+          },
+          {
+            "op": "modificateurDActivite",
+            "mod": 10
+          }
+        ],
+        "maison": "Bad Bookkeeping (DSLF 060 l.35) : « they receive an assist with » vaut le +10 du Soutien d’un allié (LDB 12 l.187-200)."
+      },
+      {
+        "id": "crime-visiteur",
+        "min": 57,
+        "max": 60,
+        "label": "Garder ses amis près de soi",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 16,
+              "b1": 16,
+              "sum": "838a11e879577067"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "modificateurDActivite",
+            "sansMalusDeClasse": true,
+            "uneFois": true
+          }
+        ]
+      },
+      {
+        "id": "crime-talent-partage",
+        "min": 61,
+        "max": 64,
+        "label": "Le talent ne s’oublie pas",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 17,
+              "b1": 17,
+              "sum": "15a3bae4c4439f37"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Prendre un Entraînement gratuit ? Sinon, un Apprentissage particulier à moitié prix, au Test Accessible.",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "modificateurDActivite",
+                  "activites": [
+                    "entrainement",
+                    "entrainement-5e"
+                  ],
+                  "pctDuTuteur": -100,
+                  "uneFois": true
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "modificateurDActivite",
+                  "activites": [
+                    "learn"
+                  ],
+                  "mod": 40,
+                  "pctDuTuteur": -50,
+                  "uneFois": true
+                },
+                {
+                  "op": "modificateurDActivite",
+                  "activites": [
+                    "learn-5e"
+                  ],
+                  "mod": 20,
+                  "pctDuTuteur": -50,
+                  "uneFois": true
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Talent Is Forever (DSLF 060 l.39) : le Test d’Apprentissage particulier est Difficile (−20) en 4e et Intermédiaire en 5e ; le modificateur l’amène à Accessible (+20)."
+      },
+      {
+        "id": "crime-petit-oiseau",
+        "min": 65,
+        "max": 70,
+        "label": "Un petit oiseau m’a dit",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 18,
+              "b1": 18,
+              "sum": "28dae2c85b8761e1"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "marquer",
+            "sorte": {
+              "id": "gang"
+            },
+            "marque": "informateur-chez-le-rival"
+          }
+        ]
+      },
+      {
+        "id": "crime-diversification",
+        "min": 71,
+        "max": 75,
+        "label": "Diversification",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 19,
+              "b1": 19,
+              "sum": "71eca2a6e53b5ab7"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "marquer",
+            "sorte": {
+              "id": "gang"
+            },
+            "marque": "nouveau-marche"
+          }
+        ]
+      },
+      {
+        "id": "crime-tombe-de-la-charrette",
+        "min": 76,
+        "max": 80,
+        "label": "Tombé de la charrette",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 20,
+              "b1": 20,
+              "sum": "f419455f60f61862"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "etablissements",
+            "sortes": [
+              "gang"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "niveau": 4
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "bijoux"
+                  },
+                  "price": {
+                    "gold": 100,
+                    "silver": 0,
+                    "brass": 0
+                  }
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "etablissements",
+              "sortes": [
+                "gang"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "niveau": 3
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "giveTrapping",
+                    "objet": {
+                      "id": "bijoux"
+                    },
+                    "price": {
+                      "gold": 10,
+                      "silver": 0,
+                      "brass": 0
+                    }
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "etablissements",
+                "sortes": [
+                  "gang"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "niveau": 2
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "giveTrapping",
+                      "objet": {
+                        "id": "bijoux"
+                      },
+                      "price": {
+                        "gold": 1,
+                        "silver": 0,
+                        "brass": 0
+                      }
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "giveTrapping",
+                      "objet": {
+                        "id": "bijoux"
+                      },
+                      "price": {
+                        "gold": 0,
+                        "silver": 10,
+                        "brass": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "maison": "Fell Off The Back Of A Cart (DSLF 060 l.45) : « any item of value up to the criminal organisation’s costs to grow to its current level » ; des bijoux de cette valeur (DSLF 059 l.15-21)."
+      },
+      {
+        "id": "crime-guet-dans-l-embarras",
+        "min": 81,
+        "max": 84,
+        "label": "Le Guet dans l’embarras",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 21,
+              "b1": 21,
+              "sum": "866af0d84ec31a15"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Trouble for the Watch (DSLF 060 l.47) : la clémence du Guet demande la réaction du Guet aux délits, que porte MyEdO/game#5966 ; la rangée n’a pas d’autre effet."
+      },
+      {
+        "id": "crime-territoire-convoite",
+        "min": 85,
+        "max": 88,
+        "label": "Guerre des gangs : un rival à la porte",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 22,
+              "b1": 22,
+              "sum": "3d0db4614c164db2"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "etablissements",
+              "sortes": [
+                "gang"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "treve"
+              }
+            }
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Défendre votre territoire ? Sinon, le gang se terre pendant cet interlude.",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "marquer",
+                    "sorte": {
+                      "id": "gang"
+                    },
+                    "marque": "gros-bras-perdus"
+                  },
+                  {
+                    "op": "testMod",
+                    "amount": 2,
+                    "unite": "dr",
+                    "groupes": [
+                      "criminel"
+                    ],
+                    "pourLaProchaineAventure": "jusquALaFin"
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "marquer",
+                    "sorte": {
+                      "id": "gang"
+                    },
+                    "marque": "territoire-cede"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "He’s No Longer With Us (DSLF 060 l.49) : « a +2 SL bonus to interact with local criminals » n’a pas de terme ; il dure jusqu’à la fin de la prochaine aventure."
+      },
+      {
+        "id": "crime-guerre-ouverte",
+        "min": 89,
+        "max": 92,
+        "label": "Guerre des gangs : la guerre ouverte",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 23,
+              "b1": 23,
+              "sum": "c2b2c246016a3257"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "etablissements",
+              "sortes": [
+                "gang"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "treve"
+              }
+            }
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "not",
+                  "of": {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "gang"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "guerre"
+                    }
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "marquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marque": "guerre"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gang"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "informateur-au-guet"
+                  }
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Votre informateur lance-t-il le Guet contre le gang rival (+2 DR) ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "demarquer",
+                          "sorte": {
+                            "id": "gang"
+                          },
+                          "marques": [
+                            "informateur-au-guet"
+                          ]
+                        },
+                        {
+                          "op": "marquer",
+                          "sorte": {
+                            "id": "gang"
+                          },
+                          "marque": "appui-du-guet"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "intimidation"
+                  },
+                  "difficulty": "intermediaire",
+                  "difficultyBy": [
+                    {
+                      "cond": {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "gang"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "rival-guet"
+                        }
+                      },
+                      "difficulty": "difficile"
+                    }
+                  ],
+                  "opposed": {
+                    "attacker": "force",
+                    "attackerSkill": "intimidation",
+                    "adversaire": {
+                      "id": "racketteur-dslf"
+                    },
+                    "modificateurs": [
+                      {
+                        "when": {
+                          "kind": "etablissements",
+                          "sortes": [
+                            "gang"
+                          ],
+                          "min": 1,
+                          "duHeros": true,
+                          "marque": {
+                            "id": "rival-transfuge"
+                          }
+                        },
+                        "mod": 10,
+                        "label": "Il connaît votre gang"
+                      }
+                    ],
+                    "bonus": [
+                      {
+                        "dr": 1,
+                        "label": "Gang de niveau 1"
+                      },
+                      {
+                        "when": {
+                          "kind": "etablissements",
+                          "sortes": [
+                            "gang"
+                          ],
+                          "min": 1,
+                          "duHeros": true,
+                          "niveau": 2
+                        },
+                        "dr": 1,
+                        "label": "Gang de niveau 2"
+                      },
+                      {
+                        "when": {
+                          "kind": "etablissements",
+                          "sortes": [
+                            "gang"
+                          ],
+                          "min": 1,
+                          "duHeros": true,
+                          "niveau": 3
+                        },
+                        "dr": 1,
+                        "label": "Gang de niveau 3"
+                      },
+                      {
+                        "when": {
+                          "kind": "etablissements",
+                          "sortes": [
+                            "gang"
+                          ],
+                          "min": 1,
+                          "duHeros": true,
+                          "niveau": 4
+                        },
+                        "dr": 1,
+                        "label": "Gang de niveau 4"
+                      },
+                      {
+                        "when": {
+                          "kind": "etablissements",
+                          "sortes": [
+                            "gang"
+                          ],
+                          "min": 1,
+                          "duHeros": true,
+                          "marque": {
+                            "id": "informateur-chez-le-rival"
+                          }
+                        },
+                        "dr": 2,
+                        "label": "Informateur chez le rival"
+                      },
+                      {
+                        "when": {
+                          "kind": "etablissements",
+                          "sortes": [
+                            "gang"
+                          ],
+                          "min": 1,
+                          "duHeros": true,
+                          "marque": {
+                            "id": "appui-du-guet"
+                          }
+                        },
+                        "dr": 2,
+                        "label": "Le Guet contre le rival"
+                      },
+                      {
+                        "when": {
+                          "kind": "etablissements",
+                          "sortes": [
+                            "gang"
+                          ],
+                          "min": 1,
+                          "duHeros": true,
+                          "marque": {
+                            "id": "repaire-perdu"
+                          }
+                        },
+                        "dr": -1,
+                        "label": "Repaire perdu"
+                      }
+                    ]
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "marquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marque": "guerre-gang",
+                        "compte": "dr"
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "marquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marque": "guerre-rival",
+                        "compte": "dr"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gang"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "guerre-gang",
+                    "min": 10
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marques": [
+                          "guerre",
+                          "guerre-gang",
+                          "guerre-rival",
+                          "rival-guet",
+                          "rival-transfuge",
+                          "informateur-chez-le-rival",
+                          "appui-du-guet"
+                        ]
+                      },
+                      {
+                        "op": "marquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marque": "treve"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gang"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "guerre-rival",
+                    "min": 10
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "niveauPerdu",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "tous": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "maison": "Turning the Heat Up (DSLF 060 l.51) : le chef rival est un Racketteur (DSLF 047 l.15) ; chaque camp cumule le DR net des Tests qu’il gagne."
+      },
+      {
+        "id": "crime-offre-tentante",
+        "min": 93,
+        "max": 96,
+        "label": "Guerre des gangs : une offre tentante",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 24,
+              "b1": 24,
+              "sum": "47ca8b3faac490fa"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "etablissements",
+              "sortes": [
+                "gang"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "treve"
+              }
+            }
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Vendre votre gang pour le double de son dernier coût ? Un refus se paie par le sang.",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "entrepriseRachetee",
+                    "sorte": {
+                      "id": "gang"
+                    }
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "marquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marque": "regicide"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "gang"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "informateur-au-guet"
+                    }
+                  },
+                  "alors": {
+                    "kind": "choix",
+                    "invite": "Votre informateur lance-t-il le Guet contre le gang rival (+2 DR) ?",
+                    "oui": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "demarquer",
+                            "sorte": {
+                              "id": "gang"
+                            },
+                            "marques": [
+                              "informateur-au-guet"
+                            ]
+                          },
+                          {
+                            "op": "marquer",
+                            "sorte": {
+                              "id": "gang"
+                            },
+                            "marque": "appui-du-guet"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "intimidation"
+                    },
+                    "difficulty": "intermediaire",
+                    "difficultyBy": [
+                      {
+                        "cond": {
+                          "kind": "etablissements",
+                          "sortes": [
+                            "gang"
+                          ],
+                          "min": 1,
+                          "duHeros": true,
+                          "marque": {
+                            "id": "rival-guet"
+                          }
+                        },
+                        "difficulty": "difficile"
+                      }
+                    ],
+                    "opposed": {
+                      "attacker": "force",
+                      "attackerSkill": "intimidation",
+                      "adversaire": {
+                        "id": "racketteur-dslf"
+                      },
+                      "modificateurs": [
+                        {
+                          "when": {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "gang"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "marque": {
+                              "id": "rival-transfuge"
+                            }
+                          },
+                          "mod": 10,
+                          "label": "Il connaît votre gang"
+                        }
+                      ],
+                      "bonus": [
+                        {
+                          "when": {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "gang"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "marque": {
+                              "id": "informateur-chez-le-rival"
+                            }
+                          },
+                          "dr": 2,
+                          "label": "Informateur chez le rival"
+                        },
+                        {
+                          "when": {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "gang"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "marque": {
+                              "id": "appui-du-guet"
+                            }
+                          },
+                          "dr": 2,
+                          "label": "Le Guet contre le rival"
+                        },
+                        {
+                          "when": {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "gang"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "marque": {
+                              "id": "repaire-perdu"
+                            }
+                          },
+                          "dr": -1,
+                          "label": "Repaire perdu"
+                        }
+                      ]
+                    }
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "niveauPerdu",
+                          "sorte": {
+                            "id": "gang"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "gang"
+                        },
+                        "marques": [
+                          "rival-guet",
+                          "rival-transfuge",
+                          "informateur-chez-le-rival",
+                          "appui-du-guet"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "crime-regicide",
+        "min": 97,
+        "max": 100,
+        "label": "Guerre des gangs : régicide",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "060",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal-events",
+              "secOcc": 1,
+              "b0": 25,
+              "b1": 25,
+              "sum": "e39d7314cbf8c47d"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "etablissements",
+              "sortes": [
+                "gang"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "treve"
+              }
+            }
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "gang"
+                      },
+                      "marque": "regicide"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gang"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "informateur-au-guet"
+                  }
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Votre informateur lance-t-il le Guet contre le gang rival (+2 DR) ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "demarquer",
+                          "sorte": {
+                            "id": "gang"
+                          },
+                          "marques": [
+                            "informateur-au-guet"
+                          ]
+                        },
+                        {
+                          "op": "marquer",
+                          "sorte": {
+                            "id": "gang"
+                          },
+                          "marque": "appui-du-guet"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "intimidation"
+                  },
+                  "difficulty": "intermediaire",
+                  "difficultyBy": [
+                    {
+                      "cond": {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "gang"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "rival-guet"
+                        }
+                      },
+                      "difficulty": "difficile"
+                    }
+                  ],
+                  "opposed": {
+                    "attacker": "force",
+                    "attackerSkill": "intimidation",
+                    "adversaire": {
+                      "id": "racketteur-dslf"
+                    },
+                    "modificateurs": [
+                      {
+                        "when": {
+                          "kind": "etablissements",
+                          "sortes": [
+                            "gang"
+                          ],
+                          "min": 1,
+                          "duHeros": true,
+                          "marque": {
+                            "id": "rival-transfuge"
+                          }
+                        },
+                        "mod": 10,
+                        "label": "Il connaît votre gang"
+                      }
+                    ],
+                    "bonus": [
+                      {
+                        "when": {
+                          "kind": "etablissements",
+                          "sortes": [
+                            "gang"
+                          ],
+                          "min": 1,
+                          "duHeros": true,
+                          "marque": {
+                            "id": "informateur-chez-le-rival"
+                          }
+                        },
+                        "dr": 2,
+                        "label": "Informateur chez le rival"
+                      },
+                      {
+                        "when": {
+                          "kind": "etablissements",
+                          "sortes": [
+                            "gang"
+                          ],
+                          "min": 1,
+                          "duHeros": true,
+                          "marque": {
+                            "id": "appui-du-guet"
+                          }
+                        },
+                        "dr": 2,
+                        "label": "Le Guet contre le rival"
+                      },
+                      {
+                        "when": {
+                          "kind": "etablissements",
+                          "sortes": [
+                            "gang"
+                          ],
+                          "min": 1,
+                          "duHeros": true,
+                          "marque": {
+                            "id": "repaire-perdu"
+                          }
+                        },
+                        "dr": -1,
+                        "label": "Repaire perdu"
+                      }
+                    ]
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "niveauPerdu",
+                        "sorte": {
+                          "id": "gang"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "demarquer",
+                      "sorte": {
+                        "id": "gang"
+                      },
+                      "marques": [
+                        "rival-guet",
+                        "rival-transfuge",
+                        "informateur-chez-le-rival",
+                        "appui-du-guet"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "interlude-evenement"
+      }
+    }
+  },
+  {
     "id": "mecene-de-la-troupe",
     "type": "tables",
     "kind": "tiree",
@@ -12708,7 +15989,8 @@
         },
         "ops": [
           {
-            "op": "suiteLevee"
+            "op": "suiteLevee",
+            "rangee": "troupe-mecene"
           }
         ]
       },

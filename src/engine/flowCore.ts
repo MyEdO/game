@@ -29,6 +29,7 @@ import type {
   ArbreDeFlow,
   EffetDeclencheMoteur,
   JetDecidable,
+  Opposition,
   Condition,
   effectTargetingSchema,
   effectTriggerSchema,
@@ -38,7 +39,7 @@ import type {
   testDeSceneSchema,
 } from '../data/schemas/grammaire/mecanique';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
-import { toDate } from './clock';
+import { rangDuMois, toDate } from './clock';
 import type { CharKey, Difficulty, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { classesDeCarriere, groupMatch } from './groups';
@@ -70,8 +71,9 @@ import {
   type MondeEnLecture,
   type TrajetEnLecture,
   etablissementsDesHeros,
+  etablissementsDeLAdhesion,
 } from './factions';
-import { croissanceDuLieu, etablissementsBatis, niveauEnVue, ravitaillementDuLieu, structuresVacantes } from './croissances';
+import { croissanceDuLieu, etablissementsBatis, marquesActives, niveauEnVue, niveauPour, ravitaillementDuLieu, structuresVacantes } from './croissances';
 import { faveursDuesDe } from './favor';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -109,6 +111,8 @@ export interface EffectOp {
   untilTime?: number;
   /** Libellé de SOURCE des ActiveEffect posés (nom du consommable) — baké avec `untilTime` (même raison). */
   label?: string;
+  /** Entité SOURCE des ActiveEffect posés (le consommable, l'origine d'une op `delayed`), bakée avec `label` (même raison). */
+  source?: EffectSource;
   /** DURÉE en jours des effets durables, TIRÉE une fois à l'application de la feuille puis bakée en
    *  `untilTime` (exclusive de lui) par l'exécuteur qui la résout (handler de scène `ops`). MDG 15 l.211-212, l.233-234 */
   pendantJours?: Formula;
@@ -123,16 +127,17 @@ export interface CibleDeRole { role: { id: Id<'crewRole'> } }
 export interface CibleDeVolontaires { volontaires: string }
 
 /** OpsCtx d'une FEUILLE EffectOp : le contexte de l'appelant SURCHARGÉ par les champs bakés de la feuille
- *  (`untilTime` → durée d'horloge, `label` → source). SOURCE UNIQUE — tous les exécuteurs d'EffectOp
+ *  (`untilTime` → durée d'horloge, `label` et `source` → provenance). SOURCE UNIQUE — tous les exécuteurs d'EffectOp
  *  (handler de scène `ops`, `runCombatFlow`, `runPureFlowLines`, runner de consommable) DOIVENT l'appliquer,
  *  sinon une branche suspendue perdrait sa durée (charMod permanent au lieu de « 2d10 minutes »). */
-export function leafOpsCtx<C extends { defaultUntilTime?: number; label?: string }>(base: C, e: EffectOp): C {
+export function leafOpsCtx<C extends { defaultUntilTime?: number; label?: string; source?: EffectSource }>(base: C, e: EffectOp): C {
   if (e.pendantJours != null) throw new Error(`EffectOp${e.label ? ` « ${e.label} »` : ''} : \`pendantJours\` non résolu — seul le handler de scène \`ops\` le tire et le bake en \`untilTime\`.`);
-  if (e.untilTime == null && e.label == null) return base;
+  if (e.untilTime == null && e.label == null && e.source == null) return base;
   return {
     ...base,
     ...(e.untilTime != null ? { defaultUntilTime: e.untilTime } : {}),
     ...(e.label != null ? { label: e.label } : {}),
+    ...(e.source != null ? { source: e.source } : {}),
   };
 }
 
@@ -443,13 +448,17 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const monde = ctx.monde;
       const lieu = lieuDeLaCondition(cond.lieu, monde);
       if (!lieu || !monde) return false;
-      const duHeros = cond.duHeros && etablissementsDesHeros(monde, (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id])), cond.sortes, lieu.id).map(cleDuNoeud);
-      const lieux = duHeros ? (monde.worldMap?.places ?? []) : [lieu];
+      const { adhesion, sortes } = cond;
+      const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
+      const siens = (cond.duHeros ? etablissementsDesHeros(monde, heros, sortes, lieu.id)
+        : adhesion && heros.flatMap((id) => etablissementsDeLAdhesion(monde, id, sortes, lieu.id, adhesion, rangDuMois(ctx.gameTime, monde.cat))))?.map(cleDuNoeud);
+      const lieux = siens ? (monde.worldMap?.places ?? []) : [lieu];
       return lieux.flatMap((l) => {
         const vacants = cond.enFonction ? structuresVacantes(l, monde) : new Set<string>();
         return etablissementsBatis(l, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id)
-          && (!duHeros || duHeros.includes(cleDuNoeud({ lieu: l.id, etablissement: s.id })))
-          && (cond.niveau === undefined || (niveauEnVue(monde, l.id, s) ?? 0) >= cond.niveau));
+          && (!siens || siens.includes(cleDuNoeud({ lieu: l.id, etablissement: s.id })))
+          && (cond.niveau === undefined || niveauPour(monde, l.id, s, cond.pour?.id) >= cond.niveau)
+          && (!cond.marque || marquesActives(s).some((m) => m.id === cond.marque?.id && (m.compte ?? 0) >= (cond.marque.min ?? 0))));
       }).length >= cond.min;
     }
     case 'croissance': {
@@ -598,8 +607,9 @@ export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: numb
  *  (`data/schemas/grammaire/mecanique.ts`), sans les branches (portées par le nœud Flow `test`), dont l'enjeu
  *  s'élargit aux formes du MOTEUR (`StakeRef` : valeurs calculées, enjeu dérivé du porteur). Sa décision
  *  comporte les Conditions que le moteur évalue (`JetDecidable`). */
-export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' | keyof JetDecidable>, JetDecidable {
+export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' | 'opposed' | keyof JetDecidable>, JetDecidable {
   stake?: StakeRef;
+  opposed?: Opposition;
   /** L'identifiant du héros choisi pour une action de scène. MyEdO/game#5251 */
   testeur?: z.output<typeof testDeSceneSchema>['testeur'];
   /** Chaque héros vivant admis fait le Test (`runFlow`). EDOC 08 l.227 */
@@ -1073,6 +1083,9 @@ export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, valeur, diffic
     }
     if (op.op === 'suppressSymptom' && designeLArgument(op.symptom)) {
       return arg === undefined ? null : { ...op, symptom: { id: arg } };
+    }
+    if (op.op === 'leverLEffetDurable' && op.origine && designeLArgument(op.origine)) {
+      return arg === undefined ? null : { ...op, origine: { id: arg } };
     }
     if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
       return valeur === undefined ? null : { ...op, amount: valeur };

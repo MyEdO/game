@@ -1,3 +1,4 @@
+import { nomDe } from '../engine/nom';
 import { projeterLesEtats } from '../engine/conditions';
 import { elanFixe } from '../engine/elan.testkit';
 import { elanDe, poserLElan } from '../engine/elan';
@@ -181,7 +182,7 @@ describe('Piétinement en combat (store)', () => {
     pietiner(E2.id);
     expect(banc.getState().pendingAttack).toBeNull();
     expect(advDe(H.id), 'rien n’est débité').toBe(2);
-    expect(banc.getState().refus?.raison, 'le refus se DIT au clic').toContain(E2.label);
+    expect(banc.getState().refus?.raison, 'le refus se DIT au clic').toEqual({ motif: 'cibleGratuiteInterdite', attaque: 'Piétinement', qui: nomDe(E2) });
   });
 
   // LDB 85 l.314 ; LDB 85 l.387.

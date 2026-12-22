@@ -14,7 +14,6 @@ import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { evalCondition } from '../engine/flowCore';
 import type { Condition } from '../data/schemas/grammaire/mecanique';
-import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { jeuBranche } from './branchement';
 import { jouerFlowEntier, runFlow } from './combatEffects';
@@ -257,8 +256,8 @@ describe('les PX d’une victoire (`ReglageDuTour.victoire`)', () => {
     const [bas, milieu] = VICTOIRE;
     expect(refus(VICTOIRE)).toBeNull();
     for (const paliers of [[], [milieu], [bas, bas], [bas, { ...milieu, rapport: NaN }]]) {
-      expect(refus(paliers)).toBe(t('tour.reglage.victoire', { rapports: paliers.map((p) => p.rapport).join(', ') }));
+      expect(refus(paliers)).toEqual({ motif: 'paliersDeVictoireNonCroissants', rapports: paliers.map((p) => p.rapport) });
     }
-    expect(refus([{ rapport: 0, px: { bareme: 'bonus' } }])).toBe(t('bareme.horsFourchette', { poste: 'bonus', min: 25, max: 50 }));
+    expect(refus([{ rapport: 0, px: { bareme: 'bonus' } }])).toEqual({ motif: 'baremeHorsFourchette', poste: 'bonus', min: 25, max: 50 });
   });
 });

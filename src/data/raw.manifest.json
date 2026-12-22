@@ -177,7 +177,7 @@
     "id": "4e/combat#regles-propres-des-types-de-souffle-du-zoo-imperial",
     "type": "raw.manifest",
     "label": "Règles propres des Types de Souffle du Zoo impérial",
-    "ticket": "#3272"
+    "ticket": "#6289"
   },
   {
     "id": "4e/deplacement#rencontres-d-etape",
@@ -227,12 +227,6 @@
     "ticket": "#5358"
   },
   {
-    "id": "4e/crime-organise",
-    "type": "raw.manifest",
-    "label": "Atlas RAW — Crime organisé (Deft Steps, Light Fingers)",
-    "ticket": "#5361"
-  },
-  {
     "id": "5e/bestiaire#gabarits-de-troll",
     "type": "raw.manifest",
     "label": "Gabarits de Troll",
@@ -253,32 +247,25 @@
     "bloque": "Aucun consommateur : aucun flux ne traverse une ville (CRB 076 l.183) ; la table `vie-urbaine` (lieu `ville`) n’est tirée par aucun jour."
   },
   {
-    "id": "5e/maladies#identification-et-antidote",
-    "type": "raw.manifest",
-    "label": "Identification et antidote",
-    "ticket": "#7336",
-    "bloque": "Non joués : l’identification du poison par un Test de Heal ou de Trade (Poisoner) et l’antidote qui le soigne (CRB 040 l.5)."
-  },
-  {
     "id": "4e/lustrie#expedition-dans-la-jungle-etapes",
     "type": "raw.manifest",
     "label": "Expédition dans la jungle : Étapes",
-    "ticket": "#6612",
-    "bloque": "Non joués : le Mouvement du bateau (Lustria 83 l.15), les barques à rames sans voile (l.16) et le Test de Navigation ou de Savoir (Lustrie) avant le départ (l.17)."
+    "ticket": "#6516",
+    "bloque": "Non joués : le Mouvement du bateau (Lustria 83 l.15) et les barques à rames sans voile (l.16)."
   },
   {
     "id": "4e/lustrie#expedition-dans-la-jungle-rencontres",
     "type": "raw.manifest",
     "label": "Expédition dans la jungle : Rencontres",
-    "ticket": "#6612",
-    "bloque": "Rangées tirées à chaque Étape de jungle, sans effet joué hormis le renvoi aux Poxes of the Cauldron (l.118) : Lustria 83 l.114-117, l.119-127."
+    "ticket": "#7441",
+    "bloque": "Non joués : l’allié PNJ qui disparaît (Lustria 83 l.116) et, pour Thought Fog, le Test au premier regard sur le continent (Lustria 79 l.111), le Test au retour d’une absence et la semaine comptée en Lustrie seule (l.126)."
   },
   {
     "id": "4e/lustrie#expedition-dans-la-jungle-voyage-fluvial-et-bateaux",
     "type": "raw.manifest",
     "label": "Expédition dans la jungle : voyage fluvial et bateaux",
-    "ticket": "#6612",
-    "bloque": "Rangées tirées au choix du joueur sur une Étape en bateau, sans effet joué : Lustria 83 l.139-146 ; une descente de rivière en bateau propre n’ouvre aucune Étape, ni jungle ni rivière."
+    "ticket": "#6516",
+    "bloque": "Rangées tirées au choix du joueur sur une Étape en bateau, sans effet joué : Lustria 83 l.139-146 ; une descente de rivière en bateau propre n’ouvre aucune Étape, ni jungle ni rivière (#6598)."
   },
   {
     "id": "4e/entreprises#evenements-d-entreprise-table-d100",

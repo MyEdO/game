@@ -94,13 +94,18 @@ export const JEU_DU_ROGUELITE = {
 const PILOTAGE = { cadence: 'auto', desFixes: false } as const;
 
 /** Pose les préférences du joueur que `stockage` garde, chacune à son défaut sans valeur gardée
- *  (`chargerLesPreferences`) : la partie de `o` tient la cadence et les dés fixés du joueur le temps d'un combat joué dans
- *  l'écran de combat. Rend la reprise de ses automates quand la cadence change (`Partie.reprendreLaCadence`), `null` sinon. */
+ *  (`chargerLesPreferences`) : ce que ses options montrent et règlent. */
+export function poserLesPreferences(stockage: Stockage | null): void {
+  for (const p of PREFERENCES) p.set(p.default);
+  chargerLesPreferences(stockage);
+}
+
+/** Pose les préférences du joueur (`poserLesPreferences`) sur la partie de `o`, qui tient sa cadence et ses dés fixés le
+ *  temps d'un combat joué dans l'écran de combat. Rend la reprise de ses automates quand la cadence change (`Partie.reprendreLaCadence`), `null` sinon. */
 export function poserLesPreferencesDuJoueur(o: PartieAuGroupe, stockage: Stockage | null): Resultat | null {
   const cadence = preferenceDef('combat-cadence')!;
   const avant = cadence.get();
-  for (const p of PREFERENCES) p.set(p.default);
-  chargerLesPreferences(stockage);
+  poserLesPreferences(stockage);
   return cadence.get() === avant ? null : o.partie.reprendreLaCadence();
 }
 

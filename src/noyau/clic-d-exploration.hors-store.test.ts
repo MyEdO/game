@@ -7,7 +7,6 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { intentionDuClicDExploration } from './interactionsDExploration';
 import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { cleActionJouee } from './monde/usable';
-import { t } from '../i18n';
 import { terrainAbsent } from './monde/terrain';
 import type { Pt } from './monde/path';
 import type { Combatant } from '../engine/types';
@@ -106,7 +105,7 @@ describe('intentionDuClicDExploration — entité utilisable', () => {
 describe('intentionDuClicDExploration — figurant, décor, sol', () => {
   it('figurant à portée : le geste est refusé, le refus le dit', () => {
     poser([badaud], { x: 5, y: 4 });
-    expect(clic(SUR, 'pnj-1')).toEqual({ kind: 'refus', message: 'Le badaud n’a rien à vous dire.' });
+    expect(clic(SUR, 'pnj-1')).toEqual({ kind: 'refus', raison: { motif: 'figurantMuet', qui: 'Le badaud' } });
   });
 
   it('figurant au loin : marcher jusqu’à lui', () => {
@@ -116,7 +115,7 @@ describe('intentionDuClicDExploration — figurant, décor, sol', () => {
 
   it('figurant injoignable : le refus nomme sa case', () => {
     poser([badaud, ...enceinte()], { x: 0, y: 0 });
-    expect(clic(SUR, 'pnj-1')).toEqual({ kind: 'refus', message: `Marche refusée : aucun chemin du groupe ne mène à (${SUR.x},${SUR.y}).` });
+    expect(clic(SUR, 'pnj-1')).toEqual({ kind: 'refus', raison: { motif: 'aucunChemin', ...SUR, etage: null } });
   });
 
   it('une case sans chemin d’une scène à plusieurs couches : le refus nomme sa case et son étage (#4040)', () => {
@@ -125,12 +124,12 @@ describe('intentionDuClicDExploration — figurant, décor, sol', () => {
     const seule = (i: number) => i === SUR.y * 12 + SUR.x;
     const etage = { z: 1, tiles: scene.layers[0].tiles.map((t, i) => (seule(i) ? t : terrainAbsent())), height: scene.layers[0].tiles.map((_, i) => (seule(i) ? 3 : 0)) };
     banc.setState({ scene: { ...scene, layers: [...scene.layers, etage] } });
-    expect(clic({ ...SUR, z: 1 }, null)).toEqual({ kind: 'refus', message: `Marche refusée : aucun chemin du groupe ne mène à (${SUR.x},${SUR.y}) à l’étage 1.` });
+    expect(clic({ ...SUR, z: 1 }, null)).toEqual({ kind: 'refus', raison: { motif: 'aucunChemin', ...SUR, etage: 1 } });
   });
 
   it('décor bloquant à portée : le geste est refusé, le refus le dit', () => {
     poser([tonneau('tonneau-1', 5, 5)], { x: 5, y: 4 });
-    expect(clic(SUR, 'tonneau-1')).toEqual({ kind: 'refus', message: 'Un tonneau : rien à en tirer.' });
+    expect(clic(SUR, 'tonneau-1')).toEqual({ kind: 'refus', raison: { motif: 'propInerte', objet: 'Un tonneau' } });
   });
 
   it('décor bloquant au loin : marcher jusqu’à lui', () => {
@@ -164,6 +163,6 @@ describe('interagirAvecLEntite — un décor aux actions toutes jouées (#4574)'
     banc.setState({ flags: { [cleActionJouee('coffre-1', FOUILLE.id)]: true } });
     const avant = banc.getState().journal;
     banc.getState().interagirAvecLEntite('coffre-1');
-    expect([banc.getState().refus?.raison, banc.getState().journal]).toEqual([t('store.searchedAlready', { what: 'Le coffre' }), avant]);
+    expect([banc.getState().refus?.raison, banc.getState().journal]).toEqual([{ motif: 'toutTrouve', objet: 'Le coffre' }, avant]);
   });
 });

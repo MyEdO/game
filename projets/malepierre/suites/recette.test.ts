@@ -24,9 +24,8 @@ import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { ESPECE_DU_LIVRE, LIVRE_D_UNE_ESPECE } from '../../../src/hote/catalogue.testkit';
 import { deuxBandes } from './bandes.testkit';
-import { bourg, MARCHAND } from '../bourg';
+import { sceneDuPaquet } from '../contenu';
 import { livrerBataille, solderLaBataille } from '../bataille';
-import { ruines } from '../ruines';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
@@ -73,9 +72,9 @@ interface ApresLaBataille {
 
 /** Les cas de l'après-bataille. */
 const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
-  { graine: 202, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: false },
-  { graine: 159, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: true },
-  { graine: 18, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: true, sequelle: true },
+  { graine: 314, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: false },
+  { graine: 5, chefTombe: true, pxDuSolde: [65, 0, 0, 32, 32], destinDepense: true, sequelle: true },
+  { graine: 44, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: true, sequelle: true },
 ];
 /** Les effectifs des deux bandes de l'après-bataille. */
 const EFFECTIFS_DE_L_APRES_BATAILLE = [5, 4] as const;
@@ -137,7 +136,7 @@ describe('recette du projet malepierre', () => {
   it('la partie jouée, sauvée puis rechargée par son point d’entrée garde son état par sa seule sauvegarde', () => {
     const o = ouvrir(1);
     expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonLeve(o, brouillonDeLaPartie(1, 0)) }] }).issue).toBe('appliquee');
-    expect(o.partie.entrer({ scene: bourg() }).issue).toBe('appliquee');
+    expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
     const heure = o.partie.etat().gameTime;
     expect(o.partie.envoyer({ type: 'laisserPasserLeTemps', args: [60] }).issue).toBe('appliquee');
     expect(o.partie.etat().gameTime, 'l’heure passée').toBe(heure + 60);
@@ -303,7 +302,7 @@ describe('recette du projet malepierre', () => {
   }, 60_000);
   for (const graine of [1, 2, 3]) {
     it(`graine ${graine} : la bande du joueur et la bande adverse, quinze contre quinze, se livrent bataille dans les ruines jusqu’à la victoire ou la défaite, les deux camps sur le plateau, et la partie revient de la sauvegarde`, () => {
-      expect(validateScene([ruines()]).filter((w) => w.level === 'error')).toEqual([]);
+      expect(validateScene([sceneDuPaquet('ruines')]).filter((w) => w.level === 'error')).toEqual([]);
       const { o, adversaire } = deuxBandes(graine, [15, 15]);
       try {
         const groupe = o.partie.etat().party.map((h) => h.id);
@@ -352,8 +351,8 @@ describe('recette du projet malepierre', () => {
         expect(o.partie.etat().lastNightDay, 'la nuit n’est pas dormie').toBe(dayIndex(o.partie.etat().gameTime));
         releverLesMorts();
 
-        exiger(o.partie.entrer({ scene: bourg() }), 'entrée au bourg');
-        envoyer({ type: 'jouerAction', args: [MARCHAND, 'commercer'] }, 'échoppe');
+        exiger(o.partie.entrer({ scene: sceneDuPaquet('bourg') }), 'entrée au bourg');
+        envoyer({ type: 'jouerAction', args: ['marchand', 'commercer'] }, 'échoppe');
         const vendables = marchandEnVue(o.partie.etat())!.vente.heros.find((h) => h.id === premier)!.possessions.filter((p) => butin.includes(p.uid) && p.refus === null);
         expect(vendables.length, 'aucun objet du butin vendable').toBeGreaterThan(0);
         for (const p of vendables) envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterALaVente', p.uid] }, `vente de ${p.nom}`);

@@ -138,8 +138,8 @@ export function ecrite(racine: HTMLElement): SceneEntity {
 
 /** La fiche que rend le noyau pour `ent`. */
 export function ficheDuNoyau(ent: SceneEntity): FicheDuPorteur {
-  const c = ficheEditee(ent, emptyNarratif(), cat);
-  expect(c, `fiche de ${JSON.stringify(ent)} : ${JSON.stringify(fautesDeLEntite(ent, cat))}`).toBeDefined();
+  const c = ficheEditee(ent, emptyNarratif(), catalogue());
+  expect(c, `fiche de ${JSON.stringify(ent)} : ${JSON.stringify(fautesDeLEntite(ent, catalogue()))}`).toBeDefined();
   return ficheDuCombattant(c!, () => undefined)!;
 }
 

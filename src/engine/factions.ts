@@ -81,12 +81,36 @@ export function memeVille(monde: Pick<MondeEnLecture, 'villeDuLieu'>, a: IdDeLie
   return a === b || (ville !== undefined && ville === monde.villeDuLieu(b));
 }
 
+type VilleEnLecture = Pick<MondeEnLecture, 'worldMap' | 'tenants' | 'cat' | 'villeDuLieu'>;
+
+/** Les établissements bâtis de l'une des `sortes`, sur toute la carte ou dans la ville du lieu `lieu` (`memeVille`). */
+const batisDeLaCarte = (monde: VilleEnLecture, sortes: readonly string[], lieu?: IdDeLieu): { ref: RefDeLieu; service: EtablissementCompte }[] =>
+  (monde.worldMap?.places ?? []).filter((p) => lieu === undefined || memeVille(monde, p.id, lieu))
+    .flatMap((p) => etablissementsBatis(p, sortes, monde.cat).map((service) => ({ ref: { lieu: p.id, etablissement: service.id }, service })));
+
+/** L'un des héros `heroIds` tient-il l'établissement `ref` ? */
+const tenuParUnHeros = (monde: VilleEnLecture, ref: RefDeLieu, heroIds: readonly string[]): boolean => {
+  const tenant = tenantDe(monde, ref);
+  return tenant !== null && 'heros' in tenant && heroIds.includes(tenant.heros.id);
+};
+
 /** Les établissements bâtis de l'une des `sortes` que tient l'un des héros `heroIds` dans la ville du lieu `lieu`
  *  (`memeVille`). DSLF 059 l.5, l.29 */
-export function etablissementsDesHeros(monde: Pick<MondeEnLecture, 'worldMap' | 'tenants' | 'cat' | 'villeDuLieu'>, heroIds: readonly string[], sortes: readonly string[], lieu: IdDeLieu): RefDeLieu[] {
-  return (monde.worldMap?.places ?? []).filter((p) => memeVille(monde, p.id, lieu)).flatMap((p) => etablissementsBatis(p, sortes, monde.cat)
-    .map((sv): RefDeLieu => ({ lieu: p.id, etablissement: sv.id }))
-    .filter((ref) => { const tenant = tenantDe(monde, ref); return tenant !== null && 'heros' in tenant && heroIds.includes(tenant.heros.id); }));
+export const etablissementsDesHeros = (monde: VilleEnLecture, heroIds: readonly string[], sortes: readonly string[], lieu: IdDeLieu): RefDeLieu[] =>
+  batisDeLaCarte(monde, sortes, lieu).map(({ ref }) => ref).filter((ref) => tenuParUnHeros(monde, ref, heroIds));
+
+/** Ce que l'adhésion d'un héros à un établissement lui ouvre : le rejoindre, ou y travailler pour un quota resté dû. */
+export type Adhesion = 'aRejoindre' | 'enDette';
+
+/** Les établissements bâtis de l'une des `sortes`, dans la ville du lieu `lieu`, que le héros `heroId` peut rejoindre, sans
+ *  en tenir aucun de ces sortes ni en être membre, ou dont il est membre et doit le quota au mois `mois` (`rangDuMois`).
+ *  PUR. DSLF 061 l.11 ; MCLB 06 l.88 */
+export function etablissementsDeLAdhesion(monde: VilleEnLecture, heroId: string, sortes: readonly string[], lieu: IdDeLieu, adhesion: Adhesion, mois: number): RefDeLieu[] {
+  const enVille = batisDeLaCarte(monde, sortes, lieu);
+  const quota = ({ membres }: EtablissementCompte) => membres?.find((m) => m.id === heroId)?.quota;
+  if (adhesion === 'enDette') return enVille.filter(({ service }) => (quota(service) ?? mois) < mois).map(({ ref }) => ref);
+  if (batisDeLaCarte(monde, sortes).some(({ ref }) => tenuParUnHeros(monde, ref, [heroId]))) return [];
+  return enVille.filter(({ service }) => quota(service) === undefined).map(({ ref }) => ref);
 }
 
 /** Le trajet en cours que lisent les Conditions et les Tests : sa route, les ids des régions de sa lignée, de la plus
