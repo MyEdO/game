@@ -3021,7 +3021,7 @@ function finirLeCritique(get: Get, set: SetFn, cible: Combatant, fin: FinDeCriti
     }, fin.rechute);
     for (const l of applique) log.push({ ...l, rattache: true });
   }
-  cloreLeCritique(cible, fin.critiqueId, catalogue);
+  log.push(...cloreLeCritique(cible, fin.critiqueId, catalogue));
 }
 
 function finirLesCritiques(get: Get, set: SetFn, cible: Combatant, lot: FinsDuCoup, log: EntreeDuJournal[]): void {

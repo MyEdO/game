@@ -286,7 +286,6 @@ import {
   entreeDeJalon,
   entreeDeRefus,
   entreeDeSansObjet,
-  ligneDeTexte,
   type EntreeDuJournal,
   type SourceDuFait,
   type RaisonDuRefus,
@@ -2439,15 +2438,14 @@ function buildBoardingScene(coque: CoqueDuPont, b: SeaBoarding, wave: number, ca
 }
 
 /** Ouvre l'abordage GÉNÉRIQUE dérivé de l'événement (`SeaBoarding`) sur le pont (`combattreSurLePont`).
- *  Renvoie `false` sans coque de campagne (`coqueDuPont`). */
-function openGenericBoarding(get: Get, set: Set, b: SeaBoarding, noSurprise = true): boolean {
-  const coque = coqueDuPont(get);
-  if (!coque) return false;
+ */
+function openGenericBoarding(get: Get, set: Set, b: SeaBoarding): void {
+  const coque = garanti(coqueDuPont(get), b.shipRef, 'coque du trajet abordée');
   const cat = get().catalogue;
   const taille = Math.max(1, Math.round(regle('abordage-taille-de-vague', cat)));
   const marins = Math.max(0, b.nombre - (b.chefRef ? 1 : 0));
   const vague = Math.min(taille, marins);
-  combattreSurLePont(get, set, buildBoardingScene(coque, b, vague, cat), 'enc-abordage', undefined, noSurprise);
+  combattreSurLePont(get, set, buildBoardingScene(coque, b, vague, cat), 'enc-abordage');
   // MDG 15 l.150, l.171
   const battle = get().battle;
   const coqueHostile = inBattleId(battle, idDAbordage(0));
@@ -2455,7 +2453,6 @@ function openGenericBoarding(get: Get, set: Set, b: SeaBoarding, noSurprise = tr
     coqueHostile.reserveDAbordage = { ref: b.crewRef, restant: marins - vague, vague: taille };
     set({ battle: { ...battle } });
   }
-  return true;
 }
 
 /** COMBAT EN MER (op `combatEnMer`) : `adversaire.nombre` créatures attaquent sur le pont du navire de
@@ -2481,16 +2478,12 @@ export function combattreEnMer(get: Get, set: Set, o: Extract<GameOp, { op: 'com
 
 /** Rattrapé par un navire hostile → ABORDAGE (MDG 13 l.420). Priorité : embuscade AUTHORÉE de la route
  *  (SURCHARGE d'auteur, jamais une condition d'existence) ; à défaut, l'abordage se DÉRIVE de l'événement
- *  lui-même (le navire hostile `sea.boarding` engendre la rencontre GÉNÉRIQUE bord à bord). En dernier
- *  recours SEULEMENT — coque de campagne inconnue — l'impossibilité est journalisée HONNÊTEMENT (rien
- *  d'inventé, pas de pseudo-récit). */
+ *  lui-même (le navire hostile `sea.boarding` engendre la rencontre GÉNÉRIQUE bord à bord). */
 function startChaseBoarding(get: Get, set: Set): void {
   const plan = get().travelPlan;
   const route = (get().worldMap as WorldMap | undefined)?.routes.find((r) => r.id === plan?.routeId);
   if (openAuthoredSeaAmbush(get, set, route)) return;
-  const boarding = plan?.sea?.boarding;
-  if (boarding && openGenericBoarding(get, set, boarding)) return;
-  tell(get, set, [ligneDeTexte(t('sv.noBoardingData'))]);
+  openGenericBoarding(get, set, garanti(plan?.sea?.boarding, 'abordage', 'navire hostile en vue'));
 }
 
 /** Ce que teste le navire hostile d'une course-poursuite. MDG 13 l.376 */

@@ -262,8 +262,9 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'accepterLOffre': return g.lieu
       ? t('journal.geste.accepterLOffre.lieu', { name, offre: g.offre, lieu: g.lieu })
       : t('journal.geste.accepterLOffre', { name, offre: g.offre });
-    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'seMenager': case 'continuerAPied': case 'repasserAuPas': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette': case 'refuserLeMarche': case 'renierLeMarche':
+    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'seMenager': case 'continuerAPied': case 'repasserAuPas': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette': case 'refuserLeMarche': case 'renierLeMarche': case 'prendreUnRepas':
       return t(`journal.geste.${g.verbe}`, { name });
+    case 'prendreLeNavire': return t('journal.geste.prendreLeNavire', { name, navire: g.navire.nom });
     case 'troquer': return t('journal.geste.troquer', { name, objet: g.objet.nom, contre: listeEt(g.contre.map((o) => o.nom)) });
     case 'ranger': return g.dans
       ? t('journal.geste.ranger.dans', { name, objet: g.objet.nom, dans: g.dans.nom })
@@ -467,6 +468,9 @@ export function texteDuCompte(c: CompteDeFlux): string {
         case 'reserveDAbordage': return t('journal.compte.combat.reserveDAbordage', { navire: c.navire.nom, restant: c.restant });
         default: { const jamais: never = c; return jamais; }
       }
+    case 'enfoncement': return c.reste > 0
+      ? t('journal.compte.enfoncement.tient', { porte: c.porte, n: c.degats, s: pluriel(c.degats), reste: c.reste, sB: pluriel(c.reste) })
+      : t('journal.compte.enfoncement.cede', { porte: c.porte, n: c.degats, s: pluriel(c.degats) });
     case 'poursuite': {
       const ecart = avecSigne(c.ecart);
       if ('enMer' in c) return t(c.ecart >= 0 ? 'journal.compte.poursuite.mer.gain' : 'journal.compte.poursuite.mer.perte', { ecart });
@@ -1263,6 +1267,7 @@ function texteDeDesignation(d: Extract<FaitApplique, { genre: 'designation' }>['
     case 'creneau': return t('journal.designation.creneau', { name, label: 'competence' in d ? refLabel('skills', d.competence) : refLabel('talents', d.talent) });
     case 'composant': return t('journal.designation.composant', { name, objet: d.objet.nom, spell: refLabel('spells', d.sort) });
     case 'personne': return t('journal.designation.personne', { name, personne: d.personne.nom, src: nomDeSource({ label: source }) });
+    case 'nom': return t('journal.designation.nom', { name, nom: d.nom });
   }
 }
 

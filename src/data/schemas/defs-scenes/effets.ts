@@ -18,6 +18,7 @@ import { z } from 'zod';
 import { tableTotale } from '../../../lib/tableTotale';
 import { AVAILABILITIES } from '../../../engine/types';
 import { ROLES_DANS_LA_POURSUITE } from '../../../engine/pursuit';
+import { scenesSansRencontre } from '../../../engine/massBattle';
 import { avecApparenceDObjetDonne, favorLevelSchema, jourDuCalendrierSchema, objetDonneSchema } from '../grammaire/valeurs';
 import { ouverts } from '../grammaire/descente';
 import { controlerSousPortee } from '../grammaire/collection-cle';
@@ -50,7 +51,7 @@ import {
   PARTICIPANTS_HORS_DU_TEST,
 } from '../grammaire/mecanique';
 import { designerHerosSchema, documentSchema, poserEtatSchema, revealClueSchema } from '../grammaire/campagne';
-import { idDActeur, idDe, recordDIds, ref, refs, refOuSpec, refTypee } from '../grammaire/ref';
+import { affinerAvecCatalogues, idDActeur, idDe, recordDIds, ref, refs, refOuSpec, refTypee } from '../grammaire/ref';
 import { typeDePossessionSchema } from '../grammaire/reference';
 import { LIEUX_DU_PROJET } from '../grammaire/route';
 import {
@@ -100,7 +101,7 @@ export const pursuitPolicySchema = nommerChamps(z.strictObject({
 /** ADE II 8. */
 const scenesDeBatailleSchema: z.ZodType<string[], string[]> = refs('sceneDeBataille');
 
-export const massBattleSpecSchema = proseNommee(nommerChamps(z.strictObject({
+export const massBattleSpecSchema = proseNommee(nommerChamps(affinerAvecCatalogues(z.strictObject({
   nomDesAllies: z.string().optional(),
   nomDesEnnemis: z.string().optional(),
   puissanceAlliee: z.number(),
@@ -116,6 +117,14 @@ export const massBattleSpecSchema = proseNommee(nommerChamps(z.strictObject({
   sceneEncounters: recordDIds('sceneDeBataille', ref(RENCONTRES_DE_LA_SCENE)).optional(),
   /** ADE II 8 l.81. */
   modificateurAllie: z.number().optional(),
+}), (lire) => {
+  const cat = lire.catalogueLu('activities.json');
+  // #6861
+  return ({ scenes, situations, sceneEncounters }, ctx) => {
+    for (const [chemin, ids] of [[['scenes'], scenes ?? []], ...(situations ?? []).map((s, i) => [['situations', i], s] as const)] as const)
+      for (const id of scenesSansRencontre(ids, sceneEncounters, cat()))
+        ctx.addIssue({ code: 'custom', path: [...chemin], message: `La Scène de combat « ${id} », offerte ou imposée par une Scène offerte, n’a aucune rencontre désignée (« sceneEncounters »).` });
+  };
 }), { nomDesAllies: { label: "nom des alliés" , texte: { regime: "designation"} }, nomDesEnnemis: { label: "nom des ennemis" , texte: { regime: "designation"} }, puissanceAlliee: { label: "puissance alliée" }, puissanceEnnemie: { label: "puissance ennemie" }, plannedRounds: { label: "Rounds prévus" }, scenes: { label: "Scènes" , texte: { regime: "technique"} }, situations: { label: "situations" , texte: { regime: "technique"} }, situationSize: { label: "taille de situation" }, sceneEncounters: { label: "rencontres de scène" , texte: { regime: "technique"} }, modificateurAllie: { label: "modificateur allié" } }), 'massBattle.terrain');
 
 /** `ScheduleSpec` (`engine/clock.ts`) — échéance d'horloge, résolue par `scheduleAt` (source unique
@@ -622,7 +631,8 @@ export const adjustVesselSchema = nommerChamps(z.strictObject({
   vivre: ref('trapping').optional(),
   provisions: z.number().int().min(0).optional(),
   crew: z.array(crewHireSchema).optional(),
-}).superRefine(refuserLeVivreDuNavire).check(controleDuVivreDeCale), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, morale: { label: "moral" }, hullCurrent: { label: "coque actuelle" }, hullMax: { label: "coque maximale" }, saboteurDR: { label: "DR de sabotage" }, waterLitres: { label: "eau en litres" }, vivre: { label: "vivre de la cale", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, provisions: { label: "rations (jours-homme)" }, crew: { label: "équipage" } });
+}).refine(({ type: _type, label, crew, ...valeurs }) => !!label?.trim() || !!crew?.length || Object.values(valeurs).some((v) => v !== undefined),
+  { message: 'Un ajustement du navire porte au moins un champ à ajuster.' }).superRefine(refuserLeVivreDuNavire).check(controleDuVivreDeCale), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, morale: { label: "moral" }, hullCurrent: { label: "coque actuelle" }, hullMax: { label: "coque maximale" }, saboteurDR: { label: "DR de sabotage" }, waterLitres: { label: "eau en litres" }, vivre: { label: "vivre de la cale", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, provisions: { label: "rations (jours-homme)" }, crew: { label: "équipage" } });
 
 export const endDialogueSchema = nommerChamps(z.strictObject({ type: z.literal('endDialogue') }), { type: { label: "type"  } });
 

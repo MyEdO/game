@@ -1639,7 +1639,7 @@ export const consumableDurationSchema = nommerChamps(z.strictObject({
   minutes: formulaSchema.optional(),
   hours: formulaSchema.optional(),
   days: formulaSchema.optional(),
-}), { minutes: { label: 'Minutes' }, hours: { label: 'Heures' }, days: { label: 'Jours' } });
+}).refine((d) => d.minutes !== undefined || d.hours !== undefined || d.days !== undefined, { message: 'La durée d’un consommable se dit en minutes, en heures ou en jours.' }), { minutes: { label: 'Minutes' }, hours: { label: 'Heures' }, days: { label: 'Jours' } });
 
 /** `PeriodeDeDose` (`src/engine/consumables.ts`). LDB 72 l.22-30 ; #4839 */
 export const periodeDeDoseSchema = enumNomme({

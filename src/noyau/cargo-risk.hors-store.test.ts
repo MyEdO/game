@@ -18,7 +18,6 @@ import { vehicleCombatant } from '../engine/vehicle';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { COMPETENCE_DU_MODE } from '../engine/propulsion';
 import { voileSansProfil } from '../engine/seaNavigation';
-import { texteDe } from '../engine/journal.testkit';
 import { t } from '../i18n';
 
 let banc: Banc;
@@ -272,7 +271,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     expect(battle.combatants.filter((c) => c.creatureId === 'barge-fluviale').length).toBe(1);
   });
 
-  it('aucun navire hostile en vue → aucun abordage, report HONNÊTE (pas de pseudo-récit)', () => {
+  it('combattre sans navire hostile en vue : erreur nommée, aucun abordage inventé (#6861)', () => {
     set({
       worldMap: null, scene: null, battle: null,
       travelPlan: { interrupted: true, sea: { lines: [] } } as never, // pas de `boarding` dérivable
@@ -280,8 +279,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     } as never);
     startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'combattre', 'merPiratesSommation');
-    get().jetValider('cascade');
+    expect(() => get().jetValider('cascade')).toThrow(/navire hostile en vue.*abordage/);
     expect(get().battle).toBeNull();
-    expect(get().journal.map((e) => texteDe(e)).join(' ')).toContain('aucune donnée d’abordage');
   });
 });

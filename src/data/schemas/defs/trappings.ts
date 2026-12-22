@@ -34,7 +34,15 @@ import { RANGEES_DE_REGLE } from '../../../engine/ruleRefs';
 import { DECLENCHEURS_DE_L_HORLOGE, flowHasFreeAttack, flowHasTest } from '../../../engine/flowCore';
 import { hasQuality } from '../../../engine/qualities/dispatch';
 import { estObjet } from '../../../lib/objet.mjs';
-import { effetsDArmeDe, flowDeConsommableSchema, mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, triggeredEffectSchema } from '../grammaire/mecanique';
+import {
+  effetsDArmeDe,
+  flowDeConsommableSchema,
+  mecaniqueDe,
+  passifsDe,
+  portesSansDuree,
+  REGIMES_DES_EFFETS_DECLENCHES,
+  triggeredEffectSchema,
+} from '../grammaire/mecanique';
 import {
   consequenceDeManiementSchema,
   manieAussiSchema,
@@ -193,7 +201,9 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   shape?: { id: string };
   gatedByRule?: { id: string };
   remplace?: readonly string[];
-  variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace'>>)[];
+  consumable?: unknown;
+  consumableDuration?: unknown;
+  variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace' | 'consumable' | 'consumableDuration'>>)[];
 };
 
 function affinerLesQualites(
@@ -474,6 +484,11 @@ const doc = document(
             qualities: variante.qualities ?? e.qualities,
             qualitesAuChoix: variante.qualitesAuChoix ?? e.qualitesAuChoix,
           }, ctx, ['variants', i]));
+          // #6723
+          for (const [forme, chemin] of [[e, []], ...(e.variants ?? []).map((variante, i) => [{ ...e, ...variante }, ['variants', i]] as const)] as const) {
+            if (forme.consumableDuration === undefined)
+              for (const message of portesSansDuree(forme.consumable)) ctx.addIssue({ code: 'custom', path: [...chemin, 'consumable'], message: `${e.id} : ${message}` });
+          }
           const remplaceHorsDArmure = (r: unknown, categorie: string | undefined) => r !== undefined && (e.gatedByRule === undefined || categorie !== 'armor');
           if (remplaceHorsDArmure(e.remplace, e.categorie) || e.variants?.some((v) => remplaceHorsDArmure(v.remplace, v.categorie ?? e.categorie)))
             ctx.addIssue({ code: 'custom', path: ['remplace'], message: `${e.id} : seule une armure gardée par une règle optionnelle (\`gatedByRule\`) remplace des types d'armure` });

@@ -98,16 +98,14 @@ export function isConsumable(item: Pick<ItemInstance, 'trappingId'>, resolveTrap
 }
 
 /** Échéance d'horloge des effets durables du consommable : `now + durée résolue` (minutes/heures/jours,
- *  dés tirés MAINTENANT — le RAW donne UNE durée par prise). Sans `consumableDuration` → undefined
- *  (les ops durables suivent le contexte appelant — permanent pour un retrait d'État instantané). */
+ *  dés tirés MAINTENANT — le RAW donne UNE durée par prise). Sans `consumableDuration` → undefined. */
 export function consumableUntilTime(
   item: Pick<ItemInstance, 'consumableDuration'>, now: number, target: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus(),
 ): number | undefined {
   const d = item.consumableDuration;
   if (!d) return undefined;
   const duree = (f: Formula) => resolveFormula(f, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat);
-  const min = duree(d.minutes ?? 0) + duree(d.hours ?? 0) * 60 + duree(d.days ?? 0) * 24 * 60;
-  return min > 0 ? now + min : undefined;
+  return now + Math.max(0, duree(d.minutes ?? 0) + duree(d.hours ?? 0) * 60 + duree(d.days ?? 0) * 24 * 60);
 }
 
 /** BAKE le Flow d'un consommable pour UN buveur : chaque feuille EffectOp est ciblée sur LUI

@@ -2,8 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects, nePeutPasDifferer } from './combatEffects';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
-import { t } from '../i18n';
+import { entreeDeGeste, type EntreeDuJournal } from '../engine/journal';
 import { sleepParty } from './restFlow';
 import type { CouvertDuJour } from './upkeep';
 import { coutDUnJour } from '../engine/trainDeVie';
@@ -24,7 +23,7 @@ import type { RNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { FIN, texteDe } from '../engine/journal.testkit';
+import { FIN } from '../engine/journal.testkit';
 import { entreeDeFait, faitDePossession, faitDePrivation, faitsDe, objetPossede } from '../engine/faits';
 import { isDeepStrictEqual } from 'node:util';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DE_GUERISON, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -346,12 +345,11 @@ describe('la faim qu’un repas lève se dit par son fait (LDB 18 l.337-343)', (
   };
   const privations = (journal: readonly EntreeDuJournal[]) => journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'privation');
 
-  it('le repas du groupe : sa ligne, puis la faim levée du seul affamé', () => {
+  it('le repas du groupe : son geste, puis la faim levée du seul affamé', () => {
     banc.setState({ party: [affame(), repu()], battle: null });
     const journal = capterLesEntrees(banc);
     nePeutPasDifferer(applyEffects(banc.getState, banc.setState, [{ type: 'mealParty' }]), 'rest.hors-store.test');
-    expect(journal).toEqual([ligneDeTexte(t('eff.repas')), faimLevee('a')]);
-    expect(texteDe(journal[0]), 'la ligne ne redit pas la faim que le fait lève').toBe('Le groupe prend un vrai repas.');
+    expect(journal).toEqual([entreeDeGeste(null, { verbe: 'prendreUnRepas' }), faimLevee('a')]);
   });
 
   it('la pitance d’une nuit au logis : la faim levée du seul affamé', () => {

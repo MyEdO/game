@@ -246,7 +246,7 @@ const V8C1: Site[] = [
  * porté par l'appelant, pluriels multiples dans UNE phrase, fragments optionnels concaténés, unités
  * accolées, ponctuation typographique (≤, −, ÷, —, …), et les compositions à DEUX clés. */
 
-const MALADIE = 'Peste noire', BETE = 'Cheval de trait', NAVIRE = 'La Sirène';
+const MALADIE = 'Peste noire', BETE = 'Cheval de trait';
 
 const V8C2: Site[] = [
   {
@@ -270,11 +270,6 @@ const V8C2: Site[] = [
     apres: t('step.sujetPrecision', { sujet: 'Fièvre', precision: MALADIE }),
   },
   {
-    site: 'combatEffects.ts — ajustement du navire (fragments joints par l’appelant)',
-    avant: `Ajustement du navire : ${['nom « La Sirène »', 'sabotage 2 DR'].join(', ')}.`,
-    apres: t('eff.navireModifie', { parts: [t('eff.navireNom', { label: NAVIRE }), t('eff.navireSabotage', { n: 2 })].join(', ') }),
-  },
-  {
     site: 'combatEffects.ts — protection magique contre l’exposition (fragment de 2ᵉ clé)',
     avant: `${HEROS3} ignore ${'le froid et les intempéries'} (protection magique).`,
     apres: t('eff.meteoConjuree', { name: HEROS3, what: t('eff.protectionDuFroid') }),
@@ -283,11 +278,6 @@ const V8C2: Site[] = [
     site: 'combatEffects.ts — titre du Flow de récolte (fabrique `stepDetail`)',
     avant: `Récolter — ${BETE}`,
     apres: stepDetail(t('eff.recolte'), dataLabel(BETE)),
-  },
-  {
-    site: 'testsDeScene.ts — la porte tient (DEUX pluriels dans la même phrase)',
-    avant: `${'Porte de chêne'} : ${3} dégât${'s'}, reste ${1} Blessure${''}.`,
-    apres: t('store.doorHolds', { label: 'Porte de chêne', n: 3, s: 's', left: 1, sB: '' }),
   },
   {
     site: 'travelFlow.ts — départ (allure optionnelle, minuscules du LABEL de donnée)',
@@ -501,11 +491,11 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂), panneau compris').toBe(9);
     expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(4);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse)').toBe(7);
-    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(10);
+    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(8);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(5);
     expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(10);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(12);
-    expect(TOUS.length).toBe(65);
+    expect(TOUS.length).toBe(63);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

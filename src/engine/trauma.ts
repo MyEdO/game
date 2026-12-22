@@ -436,7 +436,7 @@ export function tickTraumaRecovery(c: Combatant, days: number, defer: UpkeepDefe
   }
   c.traumas = remaining;
   pertesPermanentes(c, log, cat); // pied perdu à échéance, CRB 038 l.195
-  solderLesCritiques(c, cat);
+  log.push(...solderLesCritiques(c, cat));
   // Test de fin de fracture (l.202/212) : le producteur NOMME ce qui est testé (« Test de Résistance »)
   // et DIFFÈRE — la valeur est celle de la porte (`testValue` : États compris), la conséquence est
   // appliquée par l'applier `convalescence-fracture` (`applyFractureEnd`). La porte est EXIGÉE au type : il n'y
@@ -467,7 +467,7 @@ export function cureCriticalWounds(c: Combatant, n: number, cat: Catalogue = cat
     } else kept.push(t);
   }
   c.traumas = kept;
-  solderLesCritiques(c, cat);
+  log.push(...solderLesCritiques(c, cat));
   return log;
 }
 
@@ -894,9 +894,8 @@ export function surgeryTraumas(c: Combatant): Trauma[] {
 export function removeSurgicalTrauma(c: Combatant, uid: string, cat: Catalogue = catalogueDuProcessus()): Applique {
   const t = garanti(surgeryTraumas(c).find((x) => x.uid === uid), uid, 'plaie opérée');
   c.traumas = (c.traumas ?? []).filter((x) => x !== t);
-  if (t.critiqueId) solderLesCritiques(c, cat);
-  else if (!t.cosmetic) decompterUnCritiqueGueri(c); // une cicatrice n'est pas une Blessure critique comptée (déjà décomptée à la guérison)
-  return [entreeDeGuerison(c, t)];
+  if (!t.critiqueId && !t.cosmetic) decompterUnCritiqueGueri(c); // une cicatrice n'est pas une Blessure critique comptée (déjà décomptée à la guérison)
+  return [entreeDeGuerison(c, t), ...(t.critiqueId ? solderLesCritiques(c, cat) : [])];
 }
 
 /** Le personnage a-t-il un trauma que la Compétence Guérison peut encore traiter ?
@@ -946,8 +945,7 @@ export function treatTrauma(c: Combatant, dr: number, success = true, cat: Catal
   if (t.crb && !t.recoveryDays) {
     c.traumas = c.traumas?.filter((x) => x !== t);
     if (!t.critiqueId) decompterUnCritiqueGueri(c);
-    else solderLesCritiques(c, cat);
-    log.push(entreeDeGuerison(c, t));
+    log.push(entreeDeGuerison(c, t), ...(t.critiqueId ? solderLesCritiques(c, cat) : []));
   }
   return log;
 }

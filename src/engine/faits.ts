@@ -196,11 +196,11 @@ export interface FaitDePeche extends FaitSurUneCible {
   total: number;
 }
 
-/** Un score du navire qui varie : le Moral de l'équipage, l'Humeur de Manann, le niveau de Salissures. MDG 14 l.141-143 ;
- *  MDG 15 l.83-125 ; MDG 13 l.148 */
+/** Un score du navire qui varie : le Moral de l'équipage, l'Humeur de Manann, le niveau de Salissures, le DR que des
+ *  saboteurs retirent à ses Tests d'équipage. MDG 14 l.141-143 ; MDG 15 l.83-125 ; MDG 13 l.148 ; MDG 14 l.45-47 */
 export interface FaitDeJauge extends FaitSurUneCible {
   genre: 'jauge';
-  jauge: 'moral' | 'manann' | 'salissures';
+  jauge: 'moral' | 'manann' | 'salissures' | 'sabotage';
   /** Variation signée réelle ; jamais 0 (la borne se dit par `entreeSansObjet`). */
   valeur: number;
   /** La jauge après le fait. */
@@ -256,7 +256,7 @@ export interface FaitDAmelioration extends FaitSurUneCible {
 }
 
 /** Ce que la cible désigne, sans rien acquérir : l'option d'un emplacement de carrière au choix, le Sort qu'un composant à
- *  lier sert, ou la personne envers qui un effet est tenu. LDB 09 l.34-44 ; CRB 045 l.25 ; LDB 46 l.113 ; VDM 10 l.327 */
+ *  lier sert, la personne envers qui un effet est tenu, ou le nom que prend un navire. LDB 09 l.34-44 ; CRB 045 l.25 ; LDB 46 l.113 ; VDM 10 l.327 */
 export interface FaitDeDesignation extends FaitSurUneCible {
   genre: 'designation';
   valeur: 0;
@@ -264,7 +264,8 @@ export interface FaitDeDesignation extends FaitSurUneCible {
     | { quoi: 'creneau'; competence: RefDesignee }
     | { quoi: 'creneau'; talent: RefDesignee }
     | { quoi: 'composant'; objet: ObjetTenu; sort: { id: string } }
-    | { quoi: 'personne'; personne: Designe };
+    | { quoi: 'personne'; personne: Designe }
+    | { quoi: 'nom'; nom: PlayerText };
 }
 
 /** Ce qu'un achat de progression acquiert : une Augmentation de Caractéristique ou de Compétence, un Talent, un Sort (la

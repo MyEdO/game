@@ -308,7 +308,7 @@ type RefusPourLAuteur =
       | 'documentInconnu' | 'entiteAbsente' | 'sceneInconnue' | 'marchandAbsent'
       | 'lieuInconnu' | 'compagnieInconnue' | 'factionInconnue' | 'etablissementInconnu'
       | 'rencontreInconnue' | 'adversaireAttendu' | 'adversaireSansEmplacement' | 'regleOptionnelleInconnue' | 'ficheInconnue'
-      | 'pretireInconnu' | 'jeuInconnu' | 'rangeeInconnue' | 'indiceInconnu' | 'archetypeInconnu'
+      | 'pretireInconnu' | 'jeuInconnu' | 'rangeeInconnue' | 'indiceInconnu'
       | 'carriereInconnue' | 'especeInconnue'; id: string }
   | { motif: 'valeurNonConforme'; id: string; valeur: string }
   | { motif: 'membreHorsReserve'; id: string; compagnie: string }
@@ -861,6 +861,8 @@ export type CompteDeFlux =
   | { flux: 'combat'; quoi: 'domination'; camp: AdvantageCamp; pris: boolean; reserves: Readonly<AdvantagePools> }
   /** Les marins de `navire` encore en réserve après une vague d'abordage. MDG 15 l.150, l.171 */
   | { flux: 'combat'; quoi: 'reserveDAbordage'; navire: Designe; restant: number }
+  /** Le Round où le groupe inflige `degats` à `porte`, à qui il en reste `reste` ; 0, elle cède. EDO 11 l.89-95 */
+  | { flux: 'enfoncement'; porte: PlayerText; degats: number; reste: number }
   /** LDB 15 l.93, l.100-102 */
   | { flux: 'poursuite'; quoi: 'manche'; manche: number; ecart: number; distance: number; evasion: number }
   | { flux: 'poursuite'; quoi: 'recalcul'; sans: Designe; ecart: number; distance: number; evasion: number }
@@ -917,7 +919,8 @@ export type GesteJoue =
   | { verbe: 'virerDeBord'; cap: Dir8 }
   | { verbe: 'avancer'; cases: number; cap: Dir8 }
   | { verbe: 'accepterLOffre'; offre: PlayerText; lieu?: PlayerText }
-  | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'seMenager' | 'continuerAPied' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' | 'refuserLeMarche' | 'renierLeMarche' }
+  | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'seMenager' | 'continuerAPied' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' | 'refuserLeMarche' | 'renierLeMarche' | 'prendreUnRepas' }
+  | { verbe: 'prendreLeNavire'; navire: Designe }
   | { verbe: 'troquer'; objet: ObjetTenu; contre: readonly [ObjetTenu, ...ObjetTenu[]] }
   | { verbe: 'ranger'; objet: ObjetTenu; dans?: ObjetTenu }
   | { verbe: 'verser'; objet: ObjetTenu; dans: ObjetTenu }

@@ -209,7 +209,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
         source: { kind: 'regle', id: 'blessures-critiques' }, ...crochetsDeBlessure(get, set),
       }));
     }
-    solderLesCritiques(patient, get().catalogue);
+    log.push(...solderLesCritiques(patient, get().catalogue));
     return finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
   }
   reparerLaPlaie(get, patient, sg, log);

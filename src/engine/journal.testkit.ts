@@ -132,6 +132,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
       if (c.flux === 'batailleDeMasse' || c.flux === 'voyage') return '';
       if (c.flux === 'interlude') return c.par.nom;
       if (c.flux === 'marche') return 'par' in c ? c.par.nom : 'port' in c ? c.port.nom : '';
+      if (c.flux === 'enfoncement') return c.porte;
       if (c.flux === 'combat') return c.quoi === 'reserveAlimentee' ? c.par.nom : '';
       switch (c.quoi) {
         case 'touche': return `${c.lanceur.nom} ${c.rangee}`;

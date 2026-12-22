@@ -1532,6 +1532,7 @@ function puceDeDesignation(d: Extract<FaitVisible, { genre: 'designation' }>['de
     case 'creneau': return puce(cle, 'competence' in d ? refLabel('skills', d.competence) : refLabel('talents', d.talent), t('ecran.designation.creneau'), null, ton);
     case 'composant': return puce(cle, d.objet.nom, t('ecran.designation.composant', { spell: refLabel('spells', d.sort) }), null, ton);
     case 'personne': return puce(cle, t('ecran.designation.personne'), d.personne.nom, null, ton);
+    case 'nom': return puce(cle, t('ecran.designation.nom'), d.nom, null, ton);
   }
 }
 

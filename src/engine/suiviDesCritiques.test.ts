@@ -9,6 +9,7 @@ import { aucunDe } from './dice.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps, gelerOpsCtx } from './ops';
 import { carryOverState } from './persistence';
+import { faitsDe } from './faits';
 import { cloreLeCritique, ouvrirLeCritique, solderLesCritiques } from './suiviDesCritiques';
 import { cureCriticalWounds, poserLesSequelles, recoverDisabledLimb, removeSurgicalTrauma, tickTraumaRecovery } from './trauma';
 
@@ -117,7 +118,8 @@ describe('Guérison par occurrence de Blessure critique', () => {
       cloreLeCritique(c, id, cat);
     }
     poserLEtat(c, 'cumulable', 1, cat);
-    retirerLEtat(c, 'cumulable', 2, cat);
+    const dits = faitsDe(retirerLEtat(c, 'cumulable', 2, cat)).filter((f) => f.genre === 'sequelle');
+    expect(dits, 'la cicatrice laissée se dit, une fois').toEqual([expect.objectContaining({ fiches: [{ fiche: 'cicatrice-temoin', unites: 1 }], localisation: 'tete', valeur: 1 })]);
     expect(c.conditions[0].value).toBe(1);
     expect(c.criticalWounds).toBe(4);
     expect(c.traumas?.map((t) => t.traumaId)).toEqual(['cicatrice-temoin']);

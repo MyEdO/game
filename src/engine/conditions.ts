@@ -659,7 +659,7 @@ function retirerPionsCibles(c: Combatant, inst: ConditionInstance, cible: (p: Pi
   retirerPionsLies(c, inst, n, cat, cible);
   inst.value -= n;
   if (!inst.value) purgerEtats(c, (x) => x === inst, journal, cat);
-  else solderLesCritiques(c, cat);
+  else journal.push(...solderLesCritiques(c, cat));
 }
 
 /** Retire de `c` les pions liés que `vise` désigne dans leur État, sans toucher leurs voisins, chaque retrait dit par son fait.
@@ -705,8 +705,7 @@ function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuR
   }
   // POINT UNIQUE de retrait d'État → une Blessure critique dont tous les États associés sont tombés
   // est GUÉRIE (LDB 18 l.304) : octroie la cicatrice post-guérison (Blessure spectaculaire / Nez cassé, l.61/72).
-  a.push(...settleHealedCriticals(c, cat));
-  solderLesCritiques(c, cat);
+  a.push(...settleHealedCriticals(c, cat), ...solderLesCritiques(c, cat));
 }
 
 /** Les États que la sortie de `id` pose à un porteur qui portait `portes` juste avant : `EtatData.aLaSortie`, hors
@@ -742,8 +741,7 @@ function purgerEtats(c: Combatant, pred: (x: ConditionInstance) => boolean, a: A
   const avant = new Set(c.conditions.map((x) => x.id));
   inscriptible(c).conditions = c.conditions.filter((x) => !pred(x));
   sortirEtats(c, sortis, avant, (x) => !pred(x), a, cat);
-  a.push(...settleHealedCriticals(c, cat));
-  solderLesCritiques(c, cat);
+  a.push(...settleHealedCriticals(c, cat), ...solderLesCritiques(c, cat));
 }
 
 /** La purge des États de `c` que `pred` désigne (`purgerEtats`) : le fait de chaque État sorti tout entier, puis les
@@ -1445,7 +1443,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   recueil.push(...rendus, ...portes);
   for (const e of removed) if (e.etatMisDeCote) recueil.push(...reposerLEtatMisDeCote(c, e.etatMisDeCote, cat));
   reconcilierLesBlessures(c, recueil, cat);
-  solderLesCritiques(c, cat);
+  recueil.push(...solderLesCritiques(c, cat));
   return removed;
 }
 
