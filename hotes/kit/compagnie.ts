@@ -73,7 +73,7 @@ function recrue(e: Entite, [x, y]: readonly [number, number], visee: boolean, d:
 /** L'affiche de la campagne `e` choisie : ce que dit son ouverture (sa `page`), ce qu'elle raconte, son lancement. */
 function affiche(e: Entite, d: DessinsDeLHote): string {
   const sur = ligneDe(e.page, 'sur'), chapitre = ligneDe(e.page, 'chapitre'), desc = ligneDe(e, 'desc'), [lancer] = boutonsDe(e);
-  return `<div class="affiche parchemin" ${designe('entite', e.id, e.ton)}><i class="clou"></i><i class="clou"></i>${sur ? `<div class="sur rubrique">${esc(sur)}</div>` : ''}${titre({ texte: esc(e.page?.nom ?? e.nom), cle: 'campagne' })}${
+  return `<div class="affiche-de-campagne parchemin" ${designe('entite', e.id, e.ton)}><i class="clou"></i><i class="clou"></i>${sur ? `<div class="sur rubrique">${esc(sur)}</div>` : ''}${titre({ texte: esc(e.page?.nom ?? e.nom), cle: 'campagne' })}${
     chapitre ? `<div class="chapitre rubrique">${esc(chapitre)}</div>` : ''}${filet({ losange: true })}${desc ? `<p data-texte="description">${esc(desc)}</p>` : ''}${
     lancer ? enPlaque(lancer, d, { armee: lancer.refus === null, icone: d.icone('scenario/voyage') }) : ''}${e.icone ? `<div class="cachet">${sceau(d.icone(e.icone), 'moyen')}</div>` : ''}</div>`;
 }

@@ -73,13 +73,13 @@ it('un groupe plein ferme « Recruter » et dit pourquoi au survol', () => {
 
 it('l’affiche porte la campagne choisie et son lancement, les autres se choisissent à leur avis', () => {
   const page = poser();
-  expect(page.querySelector('.affiche')!.textContent).toContain('Chapitre 1');
-  expect(jeuDuClic(page.querySelector('.affiche .plaque'))).toEqual({ lancer: 'ennemi' });
+  expect(page.querySelector('.affiche-de-campagne')!.textContent).toContain('Chapitre 1');
+  expect(jeuDuClic(page.querySelector('.affiche-de-campagne .plaque'))).toEqual({ lancer: 'ennemi' });
   expect(attributs(page, 'data-campagne')).toEqual(['campagne/arene']);
   expect(page.querySelector<HTMLElement>('[data-campagne]')!.dataset.bulle).toBe('Du sable et du sang.');
   const arene = poser({}, { campagne: 'campagne/arene' });
   expect(attributs(arene, 'data-campagne')).toEqual(['campagne/ennemi']);
-  expect(arene.querySelector<HTMLElement>('.affiche .plaque')!.dataset.bulle).toBe('Il faut un héros.');
+  expect(arene.querySelector<HTMLElement>('.affiche-de-campagne .plaque')!.dataset.bulle).toBe('Il faut un héros.');
 });
 
 it('au bandeau, chaque héros ses gestes, puis les places libres : la première dit que le groupe peut partir', () => {
