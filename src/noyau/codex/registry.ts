@@ -164,7 +164,7 @@ import { costPerEnc } from '../../engine/harvest';
 import { formatMoney, fromBrass, libelleDuStatut, memeStatut, priceToMoney, type Money } from '../../engine/money';
 import { passiveSection, effectsSection, careerGrantSection, spellFlowSection } from './describe';
 import { facesDeLaTable, opRows, tableRows } from './opRows';
-import { humanizeCastBonus, humanizeCondition, humanizeFormula, effetDeContrecoup } from './humanize';
+import { humanizeCastBonus, humanizeCondition, humanizeFormula, effetDeContrecoup, humanizeDonneDuTest } from './humanize';
 import type { NiveauDEtablissement } from '../../data/schemas/grammaire/etablissement';
 import { qualiteDeReposSchema } from '../../data/schemas/grammaire/valeurs';
 import { temperatureSchema } from '../../data/schemas/grammaire/temperature';
@@ -1660,7 +1660,7 @@ const CODEX_SPECS = {
   talents: {
     label: 'codex.fiche.talents', genre: 'codex.genre.talents', group: 'competences',
     build: (bibliotheque, cat) => collectionDuCatalogue('talents', cat).map((e) => depuisEnveloppe(e, {
-      meta: facts(fact(tr('codex.fiche.max'), talentMaxLabel(e.max)), fact(tr('codex.fiche.test'), e.test?.raw ?? null), fact(tr('codex.fiche.specialisations'), specsFact('talents', e, cat))),
+      meta: facts(fact(tr('codex.fiche.max'), talentMaxLabel(e.max)), fact(tr('codex.fiche.test'), e.test?.raw ?? humanizeDonneDuTest(e.test, ETATS_DU_CODEX, cat)), fact(tr('codex.fiche.specialisations'), specsFact('talents', e, cat))),
       sections: sections(
         careerGrantSection(e.passive, undefined, cat),
         passiveSection(e.passive, undefined, cat),

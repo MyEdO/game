@@ -11,7 +11,6 @@ import { categorieDeLEntreeDeLEnjeu, interpolerLEnjeu, type IssuesDuJet } from '
 import type { Jeu } from './etat';
 import { marchandageEnVue, type MarchandageEnVue } from './marchandageEnVue';
 import { activityById, type GenreDeDepot } from '../engine/activities';
-import { drDuSoin } from './drDuSoin';
 import { bandageSeul, type HealMode, type TestDeSoin } from '../engine/healing';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FlowKey } from './flowVerbs';
@@ -1069,12 +1068,12 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
   soins: (s, cat) => {
     const p = s.pendingHeal;
     if (p && bandageSeul(p.test, cat, p.roll, p.mode)) return vue('soins', [ligne(p.healerId, libelleDuSoin(p.test, cat, p.roll, p.mode), null, null, {}, cat)]);
-    return p && vue('soins', [ligneFixe(p.healerId, p.test, p.roll != null ? { ...cibleMesuree(p), roll: p.roll, sl: drDuSoin(p), success: p.success } : null, p.target, undefined, cat)]);
+    return p && vue('soins', [ligneFixe(p.healerId, p.test, p.roll != null ? { ...cibleMesuree(p), roll: p.roll, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);
   },
   chirurgie: (s, cat) => {
     const p = s.pendingSurgery;
     return p && vue('chirurgie', [ligneFixe(p.healerId, p.test ?? 'guerison', p.roll != null
-      ? { ...cibleMesuree(p), roll: p.roll, sl: drDuSoin(p), success: p.success } : null, p.target, undefined, cat)],
+      ? { ...cibleMesuree(p), roll: p.roll, sl: p.sl, success: p.success } : null, p.target, undefined, cat)],
     null, undefined, p.drCible == null ? 'simple' : 'etendu');
   },
   corruption: (s, cat) => {
