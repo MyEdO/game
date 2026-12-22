@@ -57,7 +57,7 @@ function ouvrir(): Partie {
 /** Le verbe `type` envoyé à `x`, exigé appliqué. */
 function jouer(x: Partie, type: string, ...args: unknown[]): void {
   const r = x.partie.envoyer({ type, args } as never);
-  expect([r.issue, x.partie.etat().refus?.texte ?? null], type).toEqual(['appliquee', null]);
+  expect([r.issue, x.partie.etat().refus?.raison ?? null], type).toEqual(['appliquee', null]);
 }
 
 /** Le brouillon de rang `rang` d'un héros de la carrière `carriere` de `x`, sous l'édition de la partie, d'une espèce

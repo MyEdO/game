@@ -22,7 +22,6 @@ import { t } from '../i18n';
 import type { CleDeProgression } from '../engine/modeleDeProgression';
 import type { ModificateurDIntermede } from './opsDIntermede';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { humanizeRefus } from './codex/refus';
 
 const source4e = { book: 'livre-de-base', page: 1 };
 const source5e = { book: 'core-rulebook-5e', page: 1 };
@@ -101,8 +100,8 @@ describe('T4 — Apprentissage 4e : le dé du tuteur à la porte, le prix au Tes
   it('(d) une bourse de 50 sous : le prix tiré est refusé, l’Activité n’est pas consommée', () => {
     const banc = ouvrir('4e', 50);
     pratiquer(banc.getState, HEROS, APPRENDRE_4E, { talentId: TALENT, tuteur: 7 });
-    expect([banc.getState().pendingActivity, bourse(banc), restantes(banc), banc.getState().refus?.texte])
-      .toEqual([null, 50, 2, humanizeRefus({ motif: 'bourseInsuffisante', cout: fromBrass(84) })]);
+    expect([banc.getState().pendingActivity, bourse(banc), restantes(banc), banc.getState().refus?.raison])
+      .toEqual([null, 50, 2, { motif: 'bourseInsuffisante', cout: fromBrass(84) }]);
   });
 
   it('(e) le prix est celui du héros : la bourse d’un autre ne le couvre pas', () => {
@@ -116,7 +115,7 @@ describe('T4 — Apprentissage 4e : le dé du tuteur à la porte, le prix au Tes
     pratiquer(banc.getState, HEROS, APPRENDRE_4E, { talentId: TALENT });
     const avant = banc.getState().pendingCascade;
     pratiquer(banc.getState, HEROS, APPRENDRE_4E, { talentId: TALENT });
-    expect([banc.getState().pendingCascade, banc.getState().refus?.texte])
+    expect([banc.getState().pendingCascade, banc.getState().refus?.raison])
       .toEqual([avant, t('if.deEnAttente', { name: HEROS })]);
   });
 });

@@ -298,14 +298,16 @@ function jeterLesVivresPourris(get: Get, set: Set): EntreeDuJournal[] {
 /** Purge les effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
  *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation ; l'échange de ravitaillement et le
  *  blocus des lieux, Lustria 86 l.37, Lustria 87 l.75) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
- *  ouverture d'interlude (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations (journalisées par l'appelant). */
+ *  ouverture d'interlude (`ouvrirLInterlude`, seul appelant), pour le groupe et sa
+ *  réserve. RENVOIE les dissipations, déjà au journal. */
 export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
   const { catalogue: cat } = get();
   const expiredLog: EntreeDuJournal[] = [];
   if (get().modificateursDuMarcheDIntermede.length || Object.keys(get().ravitaillementEchange).length || Object.keys(get().blocus).length) {
     set({ modificateursDuMarcheDIntermede: [], ravitaillementEchange: {}, blocus: {} });
   }
-  for (const h of get().party) {
+  const reserve = reserveDuGroupe(get()).map((m) => m.heros);
+  for (const h of [...get().party, ...reserve]) {
     const porte: Applique = [];
     const fx = removeActiveEffects(h, (e) => e.duration.scale === 'adventure', porte, cat);
     const contrecoups = (h.castPenalties ?? []).filter((p) => p.aventure);
@@ -313,7 +315,10 @@ export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
     for (const e of [...fx, ...contrecoups]) expiredLog.push(finDEffet(h, e));
     expiredLog.push(...porte);
   }
-  if (expiredLog.length) { set({ party: [...get().party] }); get().ecrireAuJournal(expiredLog); }
+  if (expiredLog.length) {
+    set({ party: [...get().party], compagnies: ecrireActeur(get(), reserve.map((h) => h.id), (h) => h).compagnies });
+    get().ecrireAuJournal(expiredLog);
+  }
   return expiredLog;
 }
 

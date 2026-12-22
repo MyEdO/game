@@ -53,7 +53,7 @@ const worldMap: WorldMap = {
 let banc: Banc;
 const g = () => banc.getState();
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
-const dernier = () => g().refus?.texte;
+const dernier = () => g().refus?.raison;
 
 describe('le choix `ecranDuLieu.entrer`', () => {
   beforeEach(() => {

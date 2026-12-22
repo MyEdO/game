@@ -2,7 +2,6 @@ import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { t } from '../i18n';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 
@@ -36,7 +35,7 @@ describe('Désengagement après avoir attaqué (option A — LDB 15 l.47)', () =
     const pd = banc.getState().pendingDisengage;
     expect(pd).not.toBeNull();
     expect(pd!.canSacrifice).toBe(true);
-    expect(pd!.refusEsquive).toBe(t('refus.actionSpent')); // Esquive indisponible (coûte l'Action, LDB 15 l.49) → pas de boucle infinie
+    expect(pd!.refusEsquive).toEqual({ motif: 'actionSpent' }); // Esquive indisponible (coûte l'Action, LDB 15 l.49) → pas de boucle infinie
 
     banc.getState().jetRegler('desengagement', 'sacrifier', true);
     st = banc.getState();

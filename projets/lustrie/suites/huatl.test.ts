@@ -2,7 +2,7 @@
  *  connu ouvre la vente du cartographe, qui n'en vend qu'une ; vendue à une rivale, le groupe rachète le brouillon.
  *  Lustria 81 l.20 ; CRB 017 l.68, l.70 ; MyEdO/game#7312, MyEdO/game#7315 */
 import { describe, expect, it } from 'vitest';
-import { idDeLieuSchema } from '../../../src/noyau';
+import { idDeLieuSchema, type RefusDuCanal } from '../../../src/noyau';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { carnetEnVue } from '../../../src/noyau/campagne';
 import { offresDesObjets } from '../../../src/noyau/lieuFlow';
@@ -20,9 +20,9 @@ const allerA = (x: Partie, lieu: string): Partie =>
 
 /** Prend l'offre `offre` de l'établissement `etablissement` pour le groupe, au prix écrit ; rend son refus, `null`
  *  si elle est prise. */
-function prendre(x: Partie, etablissement: string, offre: string): string | null {
+function prendre(x: Partie, etablissement: string, offre: string): RefusDuCanal | null {
   x.partie.envoyer({ type: 'prendreLOffre', args: [etablissement, offre] } as never);
-  const refus = x.partie.etat().refus?.texte ?? null;
+  const refus = x.partie.etat().refus?.raison ?? null;
   draineCascade(() => x.partie.etat(), 30, undefined, () => 'acheter');
   return refus;
 }

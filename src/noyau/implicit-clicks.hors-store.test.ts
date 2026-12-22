@@ -250,7 +250,7 @@ describe('clic-ennemi implicite', () => {
     cliquerSurLeCombattant(banc.getState, e.id, { confirm: true, intentionId: 'charge' });
     banc.reprendreLesEnAttente();
     const st = banc.getState();
-    expect(st.refus?.texte).toBe(refusDeCharge(st.scene, st.battle!, st.battle!.combatants.find((c) => c.id === H.id)!));
+    expect(st.refus?.raison).toEqual(refusDeCharge(st.scene, st.battle!, st.battle!.combatants.find((c) => c.id === H.id)!));
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual(pos0);
     expect(st.pendingAttack).toBeNull();
     expect(st.battle!.movementUsed).toBe(1);

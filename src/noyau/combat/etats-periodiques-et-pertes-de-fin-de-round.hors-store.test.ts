@@ -14,6 +14,8 @@ import type { Combatant, Weapon } from '../../engine/types';
 import { fireConditionEffects } from '../triggeredEffects';
 import { makeRNG } from '../../engine/dice';
 import { firedAttackBlock } from '../combatFlow';
+import { nomDe } from '../../engine/nom';
+import { dataLabel } from '../../data/schemas/dataLabel';
 
 const perte = (n: number, champs: object = {}) => ({
   trigger: 'onRoundEnd', on: 'soi', ...champs,
@@ -77,9 +79,9 @@ describe('une attaque d’une portée qu’un État interdit', () => {
     const frappe = (id: string) => {
       const c = porteur(cat, id);
       c.weapons = [epee];
-      return firedAttackBlock(banc.getState, c, combattantDeTest({ id: 'cible' }), 'epee')?.reason ?? null;
+      return firedAttackBlock(banc.getState, c, combattantDeTest({ id: 'cible' }), 'epee');
     };
-    expect(frappe('aveugle-melee')).toBe('interdite');
+    expect(frappe('aveugle-melee')).toEqual({ motif: 'attaqueInterdite', qui: nomDe(porteur(cat)), arme: dataLabel(epee.label) });
     expect(frappe('aveugle-tir')).toBeNull();
   });
 });

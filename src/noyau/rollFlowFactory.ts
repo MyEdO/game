@@ -19,7 +19,7 @@
  * générés ici — câblés dans le store sous des noms `*Roll`/`*Reroll`/… que le test statique
  * `roll-modal-invariant.hors-store.test.ts` continue de vérifier.
  */
-import { ligneDeTexte, type FermetureDuJet } from '../engine/journal';
+import { ligneDeTexte, type FermetureDuJet, type RefusDuCanal } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -28,7 +28,6 @@ import { coeurDeLaPartie, depenseOfferteDe, entreeOfferteDe, type Catalogue, typ
 import type { TestPolicy } from '../engine/testPolicy';
 import { POLITIQUES_DU_COEUR } from '../engine/politiqueDuCoeur';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
-import { libelleDeLaFermeture } from './codex/refus';
 import type { Combatant, ContexteDeTest, Difficulty, LigneDeSource, ReverseQuery } from '../engine/types';
 import { RULE_REF } from '../engine/ruleRefs';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -95,7 +94,7 @@ import { entreeDeFait, type Applique, type FaitDeReserve } from '../engine/faits
 
 /** Les fermetures dont la fenêtre affiche le geste refusé avec sa raison. */
 export const FERMETURES_DITES: ReadonlySet<FermetureDuJet> = new Set<FermetureDuJet>([
-  'oppositionsDues', 'choixCritiqueDu', 'actionEngagee', 'etapeHoteEnAttente', 'horsSiege',
+  'oppositionsDues', 'choixCritiqueDu', 'actionEngagee', 'etapeHoteEnAttente', 'horsSiege', 'noteNonCouverte', 'revenusObliges', 'choixAReprendre',
 ]);
 
 /** Ce qui ferme chaque verbe de jet (`null` : ouvert), clôture (`valider`) comprise, lu par `RollFlowHandlers.fermetures`. */
@@ -320,7 +319,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
     /** Flux SÉQUENTIEL : le refus du slot `pid` qui ne se joue pas maintenant, `null` s'il se joue. Un verbe refusé
      *  le dit (`refuserGeste`) et ne fait rien ; une lecture (`reverseAvailable`) n'en écrit rien. Absent : tout slot
      *  se joue. */
-    refusDuSlot?: (s: Jeu & Partial<CatalogueDeLaPartie>, pid: string) => string | null;
+    refusDuSlot?: (s: Jeu & Partial<CatalogueDeLaPartie>, pid: string) => RefusDuCanal | null;
     /** Le jet sans rangée de la fenêtre, quand il n'est pas celui de chaque rangée à lancer (`rangeesALancer`) : la
      *  séquence entière (« Tout résoudre », `cascade`). Absent : chaque rangée à lancer. */
     sansRangee?: (get: Get, set: Set) => void;
@@ -428,7 +427,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   onCancel?: (get: Get, set: Set, p: P) => void;
   /** Refus de l'annulation, dit au joueur (`refuserGeste`), `null` quand elle se joue. Lu avant
    *  `onCancel` et le teardown par défaut. */
-  refusDAnnuler?: (s: Jeu, p: P) => string | null;
+  refusDAnnuler?: (s: Jeu, p: P) => RefusDuCanal | null;
   /** Jet INITIAL métier (garde de phase, effets avant le jet, journal), symétrique d'`onCancel`.
    *  PRÉSENT ⇒ il OWN le jet tant qu'il n'est pas lancé : `lancer` lui délègue tout. ABSENT ⇒ `lancer` résout par
    *  `spec.resolve`. */
@@ -691,7 +690,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   /** Le pending jouable dont le jet peut encore changer : un jet figé (`jetFige`) refuse le geste, et le dit. */
   const pendingInfluencable = (get: Get, set: Set, annulation = false): P | null | undefined => {
     const p = pendingJouable(get(), annulation);
-    if (p && spec.jetFige?.(p)) { refuserGesteDuSiege(get, set, libelleDeLaFermeture('jetFige')); return null; }
+    if (p && spec.jetFige?.(p)) { refuserGesteDuSiege(get, set, { motif: 'jetFerme', fermeture: 'jetFige' }); return null; }
     return p;
   };
   /** Le SLOT ciblé, en LECTURE : un slot que le flux séquentiel refuse n'est pas lu, et rien ne s'écrit. */
@@ -981,7 +980,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const loc = locate(set, get, p, pid); if (!loc) return;
       const actor = spec.actor(s, loc.slot, p);
       const fermee = fermetureDeLAchat(s, p, loc.slot, actor);
-      if (fermee) { refuserGesteDuSiege(get, set, libelleDeLaFermeture(fermee)); return; }
+      if (fermee) { refuserGesteDuSiege(get, set, { motif: 'jetFerme', fermeture: fermee }); return; }
       depenserLaChance(actor!, get, set, (depense) => loc.commit({ avantageAchete: true } as Partial<Slot>, { touch: true, depense }));
     },
     relancer(get, set, pid) {
@@ -1008,7 +1007,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const p = pendingInfluencable(get, set); const s = get(); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
       const fermee = fermetureDuForcage(s, get, p, loc.slot, spec.actor(s, loc.slot, p));
-      if (fermee) { refuserGesteDuSiege(get, set, libelleDeLaFermeture(fermee)); return; }
+      if (fermee) { refuserGesteDuSiege(get, set, { motif: 'jetFerme', fermeture: fermee }); return; }
       // Avant le jet, le geste s'encadre par `auJet`, sa fenêtre jugée avant le jet.
       if (auJet && !spec.rolled(loc.slot, s)) auJet(() => forcer(get, set, pid));
       else forcer(get, set, pid);
@@ -1019,7 +1018,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const loc = locate(set, get, p, pid); if (!loc) return;
       const actor = spec.actor(s, loc.slot, p);
       const fermee = fermetureDuDeChoisi(loc.slot, actor, p, s);
-      if (fermee) { refuserGesteDuSiege(get, set, libelleDeLaFermeture(fermee)); return; }
+      if (fermee) { refuserGesteDuSiege(get, set, { motif: 'jetFerme', fermeture: fermee }); return; }
       // Provenance du dé : slot `forcee`, le point déjà dépensé ; sinon dé fixé (option de confort).
       const fixed = !loc.slot.forcee;
       // Un seul chemin pour les deux provenances : la cible vient de l'accesseur (`read`), l'issue s'y réécrit par le
@@ -1073,7 +1072,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       if (refus) { refuserGeste(get, set, refus); return; }
       // Le jet posé (ou imposé) engage la fenêtre (`clotures.cancel`), ou la déclaration du flux la ferme : le refus se dit.
       const fermee = fermetureDeLAnnulation(get(), p);
-      if (fermee) { refuserGesteDuSiege(get, set, libelleDeLaFermeture(fermee)); return; }
+      if (fermee) { refuserGesteDuSiege(get, set, { motif: 'jetFerme', fermeture: fermee }); return; }
       // Undo métier présent ⇒ il OWN toute la fermeture. SINON teardown par défaut : le pending, et
       // l'étape-hôte par la sortie d'hôte (#4255) seulement si ce pending porte l'une des étapes-jets
       // (`PORTEURS_D_ETAPE`) ; une cascade étrangère au flux reste ouverte.

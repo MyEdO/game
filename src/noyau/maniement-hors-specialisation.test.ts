@@ -16,6 +16,8 @@ import { resolveQualities } from '../engine/qualities/dispatch';
 import type { Combatant, SkillInstance, Weapon } from '../engine/types';
 import { effectiveWeapon } from '../engine/weaponDamage';
 import { firedAttackBlock, weaponContextOf } from './combatFlow';
+import { nomDe } from '../engine/nom';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { parryWeaponOf } from './rollFlowSpecs';
 import type { BattleState } from './etat';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
@@ -155,17 +157,19 @@ describe('une arme à distance sans sa Spé ni conséquence de Groupe ne se tire
   const refus = (c: Combatant, cat: Catalogue) => {
     const battle = { combatants: [c, cible], order: [c.id, cible.id], turn: 0, movementUsed: 0, action: null, acted: false, over: null } as unknown as BattleState;
     const get = (() => ({ battle, catalogue: cat, facing: {}, gameTime: 0, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
-    return firedAttackBlock(get, c, cible, c.weapons[0]!.uid)?.reason ?? null;
+    return firedAttackBlock(get, c, cible, c.weapons[0]!.uid);
   };
   const tireur = (id: string, skills: SkillInstance[], porteurDeFiche: Combatant['porteurDeFiche'] = FICHE_DE_TEST) => {
     const w = { ...tenue(id, C4), uid: 'arme' };
     // Une fiche de bestiaire, qui tire sans tenir le compte de ses munitions (`tireSesMunitions`).
     return combattantDeTest({ id: 'tireur', kind: 'ennemi', porteurDeFiche, pos: { x: 0, y: 0 }, skills, weapons: [w] });
   };
+  const sansSpe = (c: Combatant) => ({ motif: 'sansSpecialisationDeTir', qui: nomDe(c), arme: dataLabel(c.weapons[0]!.label) });
   const personnage = (id: string, skills: SkillInstance[]) => combattantDeTest({ id: 'tireur', kind: 'heros', pos: { x: 0, y: 0 }, skills, weapons: [{ ...tenue(id, C4), uid: 'arme' }] });
 
   it('Personnage à l’arc sans Projectiles (Arc) : refusé', () => {
-    expect(refus(personnage('arc-court', [tir('arbalete')]), C4)).toBe('sans-specialisation');
+    const c = personnage('arc-court', [tir('arbalete')]);
+    expect(refus(c, C4)).toEqual(sansSpe(c));
   });
 
   it('arc avec Projectiles (Arc), arbalète sans sa Spé : tirés', () => {

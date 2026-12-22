@@ -174,7 +174,7 @@ const COMBAT: Site[] = [
   {
     site: 'combatFlow.ts — sort introuvable',
     avant: `Sort « Dard de feu » introuvable.`,
-    apres: t('cf.sortIntrouvable', { spell: 'Dard de feu' }),
+    apres: humanizeRefus({ motif: 'sortAbsent', id: 'Dard de feu' }),
   },
   {
     site: 'combatFlow.ts — incantation bloquée',

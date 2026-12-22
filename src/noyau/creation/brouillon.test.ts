@@ -47,9 +47,8 @@ import {
   withCareerTalent,
   careerTalentOptions,
 } from './brouillon';
-import { CHAR_KEYS, CHAR_LABELS } from '../../engine/types';
+import { CHAR_KEYS } from '../../engine/types';
 import { BORNES_DES_POINTS_LDB } from '../../engine/creation';
-import { t } from '../../i18n';
 import { avecLesFaces, avecLesJets } from './remplir.testkit';
 import { trappingRefLabel } from '../../data/schemas/catalogue/libelles';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
@@ -325,7 +324,7 @@ describe('agentivité (#393, amendement « ossature enforcée ») — aucun rés
   });
   it('validation étape 3 : la répartition refusée nomme la Caractéristique par son libellé (LDB 05 l.341)', () => {
     const d = { ...draft(), charMode: 'repartition' as const, pointBuy: { ...draft().pointBuy, force: 2, endurance: 18 } };
-    expect(validateStep(d, 'chars', cat)).toBe(t('refus.repartitionDesPoints', { raison: t('refus.pointsSousLeMinimum', { car: CHAR_LABELS.force, min: BORNES_DES_POINTS_LDB.min }) }));
+    expect(validateStep(d, 'chars', cat)).toEqual({ motif: 'repartitionDesPoints', raison: { motif: 'pointsSousLeMinimum', car: 'force', min: BORNES_DES_POINTS_LDB.min } });
   });
   it('talents aléatoires : AUCUN tiré avant le geste (ni liste ni résolution), révélés après — figés par le seed', () => {
     const d = draft(); // Reiklander : « 3 Talent aléatoire »

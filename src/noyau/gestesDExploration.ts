@@ -10,6 +10,7 @@
  * le clic de sa case (`cliquerLaCase`), comme un saut. En combat, le mobile du tour joue les dénivelés que borde sa case
  * (`gestesDuMobileDuTour`).
  */
+import type { RefusDuCanal } from '../engine/journal';
 import { positionDuGroupe } from './compagnies';
 import { refusDOuvrirLaCarte } from './travelFlow';
 import { aretesUtilisables, casesADenivele, GESTES_DEPLACANTS, type ContexteAretes } from './aretes';
@@ -35,7 +36,7 @@ import { avecLeMontant } from '../engine/money';
 export interface GesteDExploration {
   libelle: string;
   gestes: GesteDuNoyau[];
-  refus?: string;
+  refus?: RefusDuCanal;
 }
 
 /** La marche du groupe jusqu'à `vers` (`cliquerLaCase`) par ses `chemins` et son nombre de pas, `null` la marche

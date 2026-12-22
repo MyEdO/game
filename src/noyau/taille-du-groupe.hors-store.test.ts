@@ -17,7 +17,6 @@ import { catalogueDeLaPartie } from '../hote/contenu';
 import { nouvelEntete, ouvrirLaPartie } from '../hote/partieDeTest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { t } from '../i18n';
 
 const ids = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i + 1}`);
 const ENTREES = { graine: 1, regles: {}, cadence: 'manuel' as const, desFixes: false };
@@ -29,7 +28,7 @@ describe('la taille engagée du groupe', () => {
     const s = banc.getState();
     expect(s.party.map((h) => h.id)).toEqual(ids(15, 'h'));
     expect(emplacementsDuGroupe(s).map((e) => e.heroId)).toEqual(ids(15, 'h'));
-    expect(refusDeRecruter(s, engage('h16'))).toBe(t('refus.partyFull', { max: 15 }));
+    expect(refusDeRecruter(s, engage('h16'))).toEqual({ motif: 'partyFull', max: 15 });
 
     const jeu = { id: 'jeu-de-quinze', tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } };
     const { partie } = rouvrirParLeJeu(jeu, snapshotSave(s, '2026-11-29T00:00:00Z'), ENTREES);
@@ -37,7 +36,7 @@ describe('la taille engagée du groupe', () => {
       const rechargee = partie.etat();
       expect(rechargee.tailleDuGroupe).toBe(15);
       expect(emplacementsDuGroupe(rechargee).map((e) => e.heroId)).toEqual(ids(15, 'h'));
-      expect(refusDeRecruter(rechargee, engage('h16'))).toBe(t('refus.partyFull', { max: 15 }));
+      expect(refusDeRecruter(rechargee, engage('h16'))).toEqual({ motif: 'partyFull', max: 15 });
     } finally {
       partie.fermer();
     }
@@ -62,7 +61,7 @@ describe('la taille engagée du groupe', () => {
       ...ids(8, 'hote').map((id) => [id, 0]),
       ...ids(7, 'inv').map((id) => [id, 1]),
     ]);
-    expect(withActingSeat(1, () => refusDeRecruter(banc.getState(), engage('inv8')))).toBe(t('refus.partyFull', { max: 15 }));
+    expect(withActingSeat(1, () => refusDeRecruter(banc.getState(), engage('inv8')))).toEqual({ motif: 'partyFull', max: 15 });
     expect(refusDeLancer(s)).toBeNull();
     banc.getState().affecterLEmplacementAuSiege(15, 1);
     expect(banc.getState().net).toBe(s.net);

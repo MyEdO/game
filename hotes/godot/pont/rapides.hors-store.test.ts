@@ -7,7 +7,7 @@
  */
 import { afterEach, describe, it, expect } from 'vitest';
 import { drainer, table, type Reponse, enFocus, fenetresVidees } from './pont.testkit';
-import { CLIC_DU_CHAMP } from '../../../src/noyau/index';
+import { CLIC_DU_CHAMP, refusDit } from '../../../src/noyau/index';
 import { TOUCHES_RAPIDES, type Bouton, type Choix, type Ligne, type Puce } from '../../../src/hote/elements';
 import { type Suite } from './pont';
 import { clicDuCombattant } from '../../../src/hote/projection';
@@ -49,7 +49,7 @@ describe('les emplacements rapides par le pont', () => {
     const [cible] = suite.vue.projection.combat!.cibles.liste;
     suite = jouer(appel('jouer', clicDuCombattant(suite.vue, cible)!));
     expect(suite.vue.zones['fenetre.titre'].map((l) => l.texte)).toEqual(['Incantation']);
-    expect(suite.vue.zones['combat.offres'].flatMap((c) => c.valeurs).map((b) => [b.id, b.refus]), 'sous la fenêtre, la seule fin du tour, fermée').toEqual([['fin-de-tour', suite.vue.projection.combat!.barre.raison]]);
+    expect(suite.vue.zones['combat.offres'].flatMap((c) => c.valeurs).map((b) => [b.id, b.refus]), 'sous la fenêtre, la seule fin du tour, fermée').toEqual([['fin-de-tour', refusDit(suite.vue.projection.combat!.barre.raison!)]]);
     expect(rapides(suite), 'ni aucune case : les emplacements rapides se retirent avec les offres').toEqual([]);
 
     suite = jouer(appel('jouer', enFocus(suite.vue)!.jeu));

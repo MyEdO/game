@@ -10,7 +10,6 @@
  * M et Man du navire se lisent sur sa fiche de véhicule (`shipManeuverParams`), pas sur le Combattant-coque.
  */
 import { entreeDeRefus, ligneDeTexte, type RefusNonTentable } from '../engine/journal';
-import { humanizeRefus } from './codex/refus';
 import { battleRng } from './battleRng';
 import {
   rollTest,
@@ -399,7 +398,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
       if (estPoseParSesPonts(scene, shipId, cat)) {
         const ent = garanti(scene!.entities.find((e) => e.id === shipId), shipId, 'entité du navire viré');
         const refus = manoeuvrerLeNavirePose(get, set, ship, { pos: ent.pos, facing: next });
-        if (refus) return void refuserGeste(get, set, humanizeRefus({ motif: 'pose', pose: refus.kind, navire: nomDe(ship) }, cat));
+        if (refus) return void refuserGeste(get, set, { motif: 'pose', pose: refus.kind, navire: nomDe(ship) });
       } else if (seMontreParLeMonde(scene, shipId, cat)) return;
       else set({ facing: { ...etat.facing, [shipId]: next } });
       // Re-mappe TOUS les arcs de bordée d'un coup : firedAttackBlock / targeting relisent son cap (`capEnCombat`).
@@ -432,7 +431,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
         }
         const bloque = moved > 0 ? manoeuvrerLeNavirePose(get, set, hull, vers(moved)) : refus?.kind === 'collision' ? null : refus;
         if (bloque) {
-          refuserGeste(get, set, humanizeRefus({ motif: 'pose', pose: bloque.kind, navire: nomDe(hull) }, cat));
+          refuserGeste(get, set, { motif: 'pose', pose: bloque.kind, navire: nomDe(hull) });
           return 0;
         }
       } else {
@@ -462,7 +461,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
           victim = undefined;
         }
         emettreLaFormation(deplaces ?? [], hull.id);
-        if (moved === 0 && voulu > 0) refuserGeste(get, set, t('cs.refusFormationBloquee'));
+        if (moved === 0 && voulu > 0) refuserGeste(get, set, { motif: 'formationBloquee' });
       }
       if (moved > 0) journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: hull.id, nom: nomDe(hull) }, { verbe: 'avancer', cases: moved, cap: dir })] });
       if (victim) percuter(get, set, hull, victim, dir, struck);

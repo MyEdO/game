@@ -120,7 +120,7 @@ describe('Arme qui nomme un projectile (ADE II 02 l.686-687, l.720)', () => {
   ])('refuse le tir si le stock est $stock', ({ munitionId, ancienneSauvegarde }) => {
     const { banc, arme, cible, tireur, cliquerLaCible } = ouvrirLeCombat(PROPULSEUR, munitionId, { ancienneSauvegarde });
     expect(weaponLoaded(tireur(), arme)).toBe(true);
-    expect(firedAttackBlock(banc.getState, tireur(), cible, arme.uid)).toMatchObject({ reason: 'noammo', need: LABEL_CARREAU });
+    expect(firedAttackBlock(banc.getState, tireur(), cible, arme.uid)).toEqual({ motif: 'sansMunition', arme: arme.label, munition: LABEL_CARREAU });
     cliquerLaCible();
     expect(banc.getState().pendingAttack).toBeNull();
     expect(banc.getState().battle!.acted).toBe(false);
@@ -197,9 +197,7 @@ describe('Arme de campagne qui nomme son projectile (#2967 ; #4360)', () => {
 
   it('refuse le projectile générique, puis tire le projectile nommé chargé', () => {
     const { banc, combat, tireur, cible, arme, munitionsNommees, generique, donner, tirer, recharger } = ouvrirArbaleteDeCampagne();
-    expect(firedAttackBlock(banc.getState, tireur(), cible(), arme().uid)).toMatchObject({
-      reason: 'noammo', need: LABEL_CARREAU,
-    });
+    expect(firedAttackBlock(banc.getState, tireur(), cible(), arme().uid)).toEqual({ motif: 'sansMunition', arme: arme().label, munition: LABEL_CARREAU });
 
     donner(CARREAU, CARREAU);
     const [reserve, projectile] = munitionsNommees();
