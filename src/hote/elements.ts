@@ -7,7 +7,7 @@
 import type { IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { IdDeMotif } from '../data/schemas/motifs';
 import {
-  refusDit, type RefusDuCanal,
+  humanizeRefus, type RaisonDuRefus,
   CADRE_DES_MOTIFS,
   DESSINS_DES_MOTIFS,
   formatMoney,
@@ -471,13 +471,13 @@ export const boutonDeGeste = (id: string, libelle: string, g: GesteDuNoyau, refu
   bouton(id, libelle, { type: g.verbe, args: g.args }, presse, refus);
 
 /** Un formulaire d'un geste du noyau : chaque argument que le geste pose en saisie fixe, puis `saisies` ; son refus rédigé sous `cat`. */
-export function formulaireDuNoyau(id: string, libelle: string, f: { geste: { verbe: string; args: unknown[] }; refus: RefusDuCanal | null }, saisies: Saisie[], cat: Catalogue): Formulaire {
+export function formulaireDuNoyau(id: string, libelle: string, f: { geste: { verbe: string; args: unknown[] }; refus: RaisonDuRefus | null }, saisies: Saisie[], cat: Catalogue): Formulaire {
   const fixes = f.geste.args.map((valeur, i): Saisie => ({ type: 'fixe', id: `${id}/${i}`, nom: String(i), optionnel: false, valeur }));
-  return { type: 'formulaire', id, libelle, verbe: f.geste.verbe, focus: false, refus: refusDit(f.refus, cat), champs: [...fixes, ...saisies.map((x) => ({ ...x, id: `${id}/${x.id}` }))] };
+  return { type: 'formulaire', id, libelle, verbe: f.geste.verbe, focus: false, refus: humanizeRefus(f.refus, cat), champs: [...fixes, ...saisies.map((x) => ({ ...x, id: `${id}/${x.id}` }))] };
 }
 
 /** Un geste du noyau nommé en bouton (`boutonDeGeste`), son refus rédigé sous `cat`. */
-export const boutonDuNoyau = (id: string, g: GesteFermable & { libelle: string }, cat: Catalogue): Bouton => boutonDeGeste(id, g.libelle, g.geste, refusDit(g.refus, cat));
+export const boutonDuNoyau = (id: string, g: GesteFermable & { libelle: string }, cat: Catalogue): Bouton => boutonDeGeste(id, g.libelle, g.geste, humanizeRefus(g.refus, cat));
 
 
 /** Un choix (ou une liste) parmi les boutons `valeurs`. */

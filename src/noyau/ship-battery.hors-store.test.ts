@@ -17,7 +17,6 @@ import { propulsionDuNavire } from '../engine/shipBuild';
 import { resolveVolley } from '../engine/volley';
 import { jouerLesTirsDeBordee } from './combatFlow';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
-import { t } from '../i18n';
 import { redigerLEntree } from '../hote/journal';
 import { deFixe, desEnSuite } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -394,6 +393,6 @@ describe('bordée et véhicule routier réel (chariot-lourd) — EDOC 07 l.332-3
       party: [gunnerPJ()], facing: { ship: 'N' }, pendingShipBattery: null, refus: null, scene: navScene() as never });
     expect(() => banc.getState().ouvrirLaBordee('ship', 'target')).not.toThrow();
     expect(banc.getState().pendingShipBattery).toBeNull();
-    expect(banc.getState().refus?.raison).toBe(t('cs.bordeeSansNavire', { ship: 'Chariot lourd' }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'bordeeSansNavire', navire: 'Chariot lourd' });
   });
 });

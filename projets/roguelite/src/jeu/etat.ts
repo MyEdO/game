@@ -15,7 +15,7 @@ import {
   especeDeLaRecrue,
   type HerosEnVue,
   type InitialisationDuRecrute,
-  type Sejour, refusDit,
+  type Sejour, humanizeRefus,
 } from '../noyau';
 import type { Coeur, SaveGame } from '../noyau';
 import {
@@ -50,7 +50,7 @@ export function nouvellePartie(graine: number, coeur?: Coeur): PartieDuRoguelite
     poserLesQuetes(e);
     renouvelerLesCandidats(e);
     const refus = installerLesResidents(e);
-    if (refus) throw new Error(refusDit(refus, e.etat.catalogue));
+    if (refus) throw new Error(refus);
     mouvoirLaBourse(e, e.roster, enCouronnes(OR_INITIAL), 1);
     noter(e, 'Quatre aventuriers descendent de la diligence à Grisefosse. Le hameau est en ruines ; tout reste à bâtir.');
     return e;
@@ -103,7 +103,7 @@ function placerUneRecrue(e: PartieDuRoguelite, p: Profil, compagnie?: string): H
   };
   const id = e.etat.forgerUnId('hero');
   const retour = e.envoyer({ type: NOM_DE_VERBE.recruterLeHeros, args: [{ id, brouillon, niveau: p.niveau, initialisation, plan: p.id }, compagnie] });
-  if (retour.refus) throw new Error(refusDit(retour.refus, e.etat.catalogue));
+  if (retour.refus) throw new Error(humanizeRefus(retour.refus, e.etat.catalogue));
   const h = e.heros(id);
   if (!h) throw new Error(`La compagnie ne tient pas la recrue ${p.id}.`);
   if (!compagnie || compagnie === e.etat.compagnieDuGroupe) armerLaRecrue(e, h);
@@ -125,6 +125,6 @@ export function renouvelerLesCandidats(e: PartieDuRoguelite): void {
     tires.push(p);
     const candidat = placerUneRecrue(e, p, e.idDesCandidats);
     const { refus } = e.installerLeReserviste(candidat.c.id, LOGEMENT_DU_RELAIS);
-    if (refus) throw new Error(refusDit(refus, e.etat.catalogue));
+    if (refus) throw new Error(humanizeRefus(refus, e.etat.catalogue));
   }
 }

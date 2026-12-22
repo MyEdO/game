@@ -19,7 +19,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { garanti } from '../lib/garanti';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -52,7 +52,7 @@ function enCombat(soigneur: Combatant, patient: Combatant): void {
 
 /** Pour chaque acte : la raison de la fenêtre, puis celle que le réglage `soins.mode` prononce (`refus`), l'état du soin
  *  restauré entre deux actes. */
-function confronter(): { mode: HealMode; fenetre: RefusDuCanal | null; reglage: RefusDuCanal | null }[] {
+function confronter(): { mode: HealMode; fenetre: RaisonDuRefus | null; reglage: RaisonDuRefus | null }[] {
   const ph0 = garanti(g().pendingHeal, 'soin', 'soin ouvert');
   return actesDeSoinOfferts(g().catalogue).map((mode) => {
     banc.setState({ pendingHeal: ph0, refus: null });

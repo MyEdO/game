@@ -21,7 +21,6 @@ import type { WorldMap } from './worldMap';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { porteurDeLObjet } from './monde/carrier';
-import { t } from '../i18n';
 import { nomEnVue } from './visionDuGroupe';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
@@ -141,7 +140,7 @@ describe('un objet que personne ne porte : chaque verbe le refuse et le dit', ()
   it('un objet d’une possession, pour un geste de héros (ses PX, sa bourse) : refusé et dit', () => {
     banc.setState({ party: [heros('a', { xp: 300 })], possessions: [mule([{ ...itemFromTrappingById('fausse-jambe', idsDeTest)!, uid: 'fj' }])] });
     g().entrainerLaProthese('fj');
-    expect([dernier(), g().party[0].xp]).toEqual([t('pf.objetHorsDesHeros'), 300]);
+    expect([dernier(), g().party[0].xp]).toEqual([{ motif: 'objetHorsDesHeros' }, 300]);
   });
 });
 
@@ -154,20 +153,20 @@ describe('marchand.reparer : chaque refus est dit', () => {
   };
   it('sans marchand', () => {
     avec(objet({ uid: 'm', kind: 'armor', usure: { corps: 2 } }), false);
-    expect(dernier()).toBe(t('choix.refus.fermee'));
+    expect(dernier()).toEqual({ motif: 'fenetreFermee' });
   });
   it('un objet intact : l’échoppe ne l’offre pas', () => {
     avec(objet({ uid: 'm', label: 'Maille', kind: 'armor' }));
-    expect(dernier()).toBe(t('choix.refus.valeur'));
+    expect(dernier()).toEqual({ motif: 'choixFerme' });
   });
   it('un objet que personne ne porte : l’échoppe ne l’offre pas', () => {
     avec(objet({ uid: 'm', label: 'Maille', kind: 'armor', usure: { corps: 2 } }));
     g().fenetreChoisir('marchand', 'reparer', 'personne');
-    expect(dernier()).toBe(t('choix.refus.valeur'));
+    expect(dernier()).toEqual({ motif: 'choixFerme' });
   });
   it('un objet qui ne se répare pas', () => {
     avec(objet({ uid: 'm', label: 'Corde', kind: 'misc', damageTaken: 1 }));
-    expect(dernier()).toBe(t('mf.irreparable', { label: 'Corde' }));
+    expect(dernier()).toEqual({ motif: 'irreparable', objet: 'Corde' });
   });
 });
 
@@ -235,7 +234,7 @@ describe('evaluerLObjet : chaque refus est dit', () => {
   it('la Détection déjà tentée par chaque détecteur (LDB 10 l.336)', () => {
     banc.setState({ party: [heros('a', { talents: [detecteur], items: [objet({ uid: 'inconnu', label: 'Anneau', identified: false, detectTriedBy: ['a'] })] })] });
     g().evaluerLObjet('inconnu', 'detection');
-    expect([dernier(), etapeDEvaluation()]).toEqual([t('mf.detectionDejaTentee', { label: 'Anneau' }), undefined]);
+    expect([dernier(), etapeDEvaluation()]).toEqual([{ motif: 'detectionDejaTentee', objet: 'Anneau' }, undefined]);
   });
 
   it('un second détecteur tente encore l’artefact qu’un premier a sondé (LDB 10 l.336)', () => {
@@ -268,13 +267,13 @@ describe('utiliserLObjet : chaque refus est dit', () => {
   it('hors combat, un objet qui ne s’utilise pas', () => {
     banc.setState({ party: [heros('a', { items: [objet({ uid: 'corde', label: 'Corde' })] })] });
     g().utiliserLObjet('corde');
-    expect(dernier()).toBe(t('cs.objetNonConsommable', { item: 'Corde' }));
+    expect(dernier()).toEqual({ motif: 'objetNonConsommable', objet: 'Corde' });
   });
 
   it('en combat, le porteur n’est pas l’actif', () => {
     enBataille([heros('a', { wounds: blessuresDeBase(12, 6) }), heros('b', { wounds: blessuresDeBase(12, 6), items: [potion('pb')] })]);
     g().utiliserLObjet('pb');
-    expect([refus(), g().battle!.combatants[1].items!.length]).toEqual([t('cs.consommableHorsDuTour', { name: 'B' }), 1]);
+    expect([refus(), g().battle!.combatants[1].items!.length]).toEqual([{ motif: 'consommableHorsDuTour', qui: 'B' }, 1]);
   });
 
   it('en combat, l’actif n’est pas piloté, et hors de vue il n’est pas nommé', () => {
@@ -334,6 +333,6 @@ describe('un héros hors de la rencontre, pendant un combat : son porteur se lit
   it('utiliserLObjet est refusé : son porteur n’est pas dans la rencontre', () => {
     enCombatSans(heros('c', { items: [objet({ uid: 'pc', label: 'Potion de guérison', trappingId: 'potion-de-guerison' })], outOfRencontre: true } as Partial<Combatant>));
     g().utiliserLObjet('pc');
-    expect([g().refus?.raison, objetDe('c', 'pc')?.uid]).toEqual([t('cs.consommableHorsRencontre', { name: 'C' }), 'pc']);
+    expect([g().refus?.raison, objetDe('c', 'pc')?.uid]).toEqual([{ motif: 'consommableHorsRencontre', qui: 'C' }, 'pc']);
   });
 });

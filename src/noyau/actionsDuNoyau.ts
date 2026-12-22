@@ -1,4 +1,4 @@
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { CharKey, Difficulty, Main } from '../engine/types';
 import type { GenreDeDepot } from '../engine/activities';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
@@ -177,7 +177,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  déclaration ouvre (`refusDeLaValidation`). */
   fenetreValider: (fenetre: FenetreAValider) => void;
   /** Épingle (`epingle`) ou désépingle un indice du carnet (suivi joueur) ; refusé, et dit, si l'indice est encore
-   *  caché (`carnet.refus.indiceInconnu`). */
+   *  caché (`indiceInconnu`). */
   epinglerLIndice: (indiceId: IdDIndice, epingle: boolean) => void;
   /** Donne à `membreId`, ou au groupe sans membre, l'Ambition `ambitionId` parmi celles de son emplacement
    *  (`emplacementsDAmbition`), à la place de celle qu'il porte ; refusé, et dit, en combat, d'une Ambition que
@@ -254,6 +254,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   equiperLObjet: (uid: IdDObjet, porte: boolean) => void;
   /** Range (`containerUid`) ou sort (null) un objet de son porteur d'un contenant (LDB 64). */
   rangerLObjet: (uid: IdDObjet, containerUid: IdDObjet | null) => void;
+  /** Verse dans le solvant `uid` d'un héros une dose de son poison `doseUid`, dont il devient l'antidote. ZI 13 l.548 */
+  verserLaDose: (uid: IdDObjet, doseUid: IdDObjet) => void;
   creerLaPanoplie: (membreId: IdDeMembre) => void;
   supprimerLaPanoplie: (membreId: IdDeMembre, loadoutId: IdDePanoplie) => void;
   garnirLaPanoplie: (membreId: IdDeMembre, loadoutId: IdDePanoplie, slot: Main, uid: IdDObjet | null) => void;
@@ -471,7 +473,7 @@ export interface GesteDuNoyau {
 }
 
 /** Un geste du noyau et ce qui le ferme maintenant (`null` : il se joue). */
-export interface GesteFermable { geste: GesteDuNoyau; refus: RefusDuCanal | null }
+export interface GesteFermable { geste: GesteDuNoyau; refus: RaisonDuRefus | null }
 
 /** Le clic du champ, en combat comme en exploration : la case, et ce qu'elle porte. En combat, un premier clic pose
  *  l'aperçu, le même clic le confirme (`battle.preview`). */

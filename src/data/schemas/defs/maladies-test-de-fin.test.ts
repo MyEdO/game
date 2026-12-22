@@ -1,6 +1,7 @@
 /**
- * Le Test de fin de Durée a un seul déclarant : la maladie (`endTestDifficulty`) ou un symptôme à capacité `endTest`.
- * LDB 20 l.200 ; MDG 14 l.220
+ * Les Tests d'une maladie ont chacun un seul déclarant : la fin de Durée (`endTestDifficulty`, `epreuveTiree`, ou un symptôme
+ * à capacité `endTest`), la Contraction (`contractDifficulty` ou `epreuveTiree`). LDB 20 l.200 ; MDG 14 l.220 ;
+ * Lustria 79 l.111-126
  */
 import { describe, expect, it } from 'vitest';
 import { schema } from './maladies';
@@ -11,11 +12,15 @@ type MaladieDuBanc = NonNullable<LivreDeTest['maladies.json']>[number];
 const source = { book: 'aux-armes', page: 1 };
 const vide = catalogueDeTest({});
 const persistant = idDeFixtureSousCatalogue('symptome', 'persistant-du-banc', undefined, vide);
+const toux = idDeFixtureSousCatalogue('symptome', 'toux-du-banc', undefined, vide);
+const resistance = idDeFixtureSousCatalogue('skill', 'resistance', undefined, vide);
 const nausee = idDeFixtureSousCatalogue('symptome', 'nausee-du-banc', undefined, vide);
 const catalogue = catalogueDeTest({
   ...AUX_ARMES_DE_TEST,
+  'skills.json': [{ type: 'skills', id: resistance, label: 'Résistance du banc', characteristic: 'endurance', acces: 'base', source }],
   'symptoms.json': [
     { type: 'symptoms', id: persistant, label: 'Persistant du banc', source, capabilities: { endTest: true } },
+    { type: 'symptoms', id: toux, label: 'Toux du banc', source, capabilities: { contagious: true } },
     { type: 'symptoms', id: nausee, label: 'Nausée du banc', source },
   ],
 });
@@ -39,5 +44,24 @@ describe('un seul déclarant du Test de fin de Durée', () => {
     ['dans une phase suivante', maladie({ endTestDifficulty: 'intermediaire', suite: [{ duree: unJour, symptoms: [persistant] }] })],
   ])('la maladie et un symptôme Persistant %s : refusé, le symptôme nommé', (_cas, entree) => {
     expect(messages(parserSousCatalogue(schema, [entree], catalogue))).toContain(`le symptôme « ${persistant} » déclare déjà le Test de fin de Durée.`);
+  });
+});
+
+describe('l’épreuve tirée déclare seule les Tests de la maladie (Lustria 79 l.111-126)', () => {
+  const epreuveTiree: MaladieDuBanc['epreuveTiree'] = { die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, test: { skill: { id: resistance }, difficulty: 'difficile' } }] };
+  const tiree = (details: Partial<MaladieDuBanc> = {}): MaladieDuBanc => ({ ...maladie({ epreuveTiree, ...details }), contractDifficulty: details.contractDifficulty });
+
+  it('seule : admise', () => {
+    expect(messages(parserSousCatalogue(schema, [tiree()], catalogue))).toBe('');
+  });
+
+  it.each([
+    ['avec une Difficulté de contraction', tiree({ contractDifficulty: 'facile' }), 'ou de l’Épreuve tirée seule'],
+    ['avec un Test de fin déclaré', tiree({ endTestDifficulty: 'facile' }), 'ou de l’Épreuve tirée seule'],
+    ['avec un symptôme Persistant', tiree({ symptoms: [{ symptomId: persistant, difficulty: 'facile' }] }), 'déclare déjà le Test de fin de Durée'],
+    ['avec un symptôme contagieux', tiree({ symptoms: [{ symptomId: toux }] }), 'est contagieux'],
+    ['absente, sans Difficulté de contraction', tiree({ epreuveTiree: undefined }), 'ou de l’Épreuve tirée seule'],
+  ])('%s : refusée', (_cas, entree, message) => {
+    expect(messages(parserSousCatalogue(schema, [entree], catalogue))).toContain(message);
   });
 });

@@ -3,6 +3,7 @@ import type { BattleState, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { isOutOfAction } from '../engine/conditions';
 import { canStrikeFirst } from '../engine/qualities/dispatch';
+import { chanceInterdite } from '../engine/skills';
 import { ACTION_GATES, actionGate, type ActionCtx } from './actionRegistry';
 import type { GateDAction } from '../data/schemas/defs/actions';
 import { desengagementSansAction } from './combat/desengagement';
@@ -41,12 +42,12 @@ export function hasMeaningfulOption(ctx: ActionCtx): boolean {
  * Ce combattant peut-il AGIR EN PREMIER ce Round (réordonnancement d'initiative) sous `cat` ? Lu par la frise
  * d'initiative pendant la pause de début de Round ; le CONTRÔLE (qui réordonne qui) est filtré par `actFirstIds`
  * (`controlsCombatant`). La Chance n'y paie que si sa dépense `promouvoir` est offerte. Tir rapide :
- * `declencherLeTirPreventif`. Pur. LDB 17 l.25 ; LDB 62 l.298-300 ; LDB 11 l.97-103 ; #1816
+ * `declencherLeTirPreventif`. Pur. LDB 17 l.25 ; LDB 62 l.298-300 ; LDB 11 l.97-103 ; Lustria 83 l.126 ; #1816
  */
 export function canActFirst(c: Combatant, battle: BattleState, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (isOutOfAction(c)) return false;
   if (battle.order[0] === c.id) return false;
-  const chance = !!depenseOfferteDe('chance', 'promouvoir', cat);
+  const chance = !!depenseOfferteDe('chance', 'promouvoir', cat) && !chanceInterdite(c, undefined, cat);
   return (chance && (c.fortune ?? 0) > 0) || canStrikeFirst(c.weapons);
 }
 

@@ -75,7 +75,7 @@ describe('l’interlude par le pont', () => {
     expect(talents.type, 'un Talent par geste, en liste').toBe('liste');
     expect(talents.valeurs[0].refus, 'chaque Talent fermé par sa raison').toBe('Soldat : PX insuffisants (100).');
     expect(talents.valeurs[0].libelle, 'une valeur de liste se lit par son libellé seul : il dit ce qu’elle coûte').toMatch(/ · 100 PX$/);
-    expect((apprentissage.Entreprendre as Bouton).refus, 'sans Talent choisi, l’Apprentissage ne se pratique pas').toBe(t('interlude.choisir.talent'));
+    expect((apprentissage.Entreprendre as Bouton).refus, 'sans Talent choisi, l’Apprentissage ne se pratique pas').toBe(t('refus.choixAFaire.talent'));
 
     suite = jouer(valeur(parLibelle(heros(suite, SIGMUND)).Activité, 'Revenus'));
     expect(heros(suite, SIGMUND).elements.find((e) => e.id === 'composee'), 'l’Activité en cours, à son nom et à son icône').toMatchObject({

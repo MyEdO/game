@@ -97,15 +97,15 @@ describe('la variante d’espèce à la création (#6003)', () => {
   it('la fiche d’une variante est refusée sous une espèce à profil qui n’offre pas ses variantes', () => {
     const { variante: _variante, ...sansVariante } = ficheAVariante();
     expect(refusDeLaFiche({ ...sansVariante, speciesId: ESPECE_SANS_OFFRE }, cat)).toBeUndefined();
-    expect(refusDeLaFiche({ ...ficheAVariante(), speciesId: ESPECE_SANS_OFFRE }, cat)).toContain('variante');
+    expect(refusDeLaFiche({ ...ficheAVariante(), speciesId: ESPECE_SANS_OFFRE }, cat)).toEqual({ motif: 'ficheVarianteNonOfferte', variante: ficheAVariante().variante!.facultatif });
   });
 
   it('la fiche d’une mutation posée sur un Facultatif qui n’en porte pas est refusée', () => {
-    expect(refusDeLaFiche({ ...ficheAVariante(), variante: { facultatif: cle({ id: ORDINAIRE }), mutation: 'une-mutation' } }, cat)).toContain('variante');
+    expect(refusDeLaFiche({ ...ficheAVariante(), variante: { facultatif: cle({ id: ORDINAIRE }), mutation: 'une-mutation' } }, cat)).toEqual({ motif: 'ficheVarianteNonOfferte', variante: cle({ id: ORDINAIRE }) });
   });
 
   it('la fiche d’une variante est refusée sous un catalogue sans la règle', () => {
     expect(refusDeLaFiche(ficheAVariante(), cat)).toBeUndefined();
-    expect(refusDeLaFiche(ficheAVariante(), sansLaRegle)).toContain('variante');
+    expect(refusDeLaFiche(ficheAVariante(), sansLaRegle)).toEqual({ motif: 'ficheVarianteNonOfferte', variante: ficheAVariante().variante!.facultatif });
   });
 });

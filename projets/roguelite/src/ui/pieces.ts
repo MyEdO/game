@@ -13,7 +13,7 @@ import {
   type Visee,
   causesDEtat,
   formatMoney,
-  refusDit,
+  humanizeRefus,
   refusDuMontant,
   refLabel,
   renvoyable,
@@ -216,7 +216,7 @@ export function achat(o: Marche & Achat) {
 type Marche = ({ prix: number; avoir: number } | { prix: Money; partie: J.PartieDuRoguelite }) & Pick<Achat, 'suite' | 'refus'>;
 /** Le prix dit et le refus d'un achat, pour sa plaque (`achat`) ou pour la ligne qui s'achète d'un clic. */
 export function marche(o: Marche) {
-  const refus = o.refus ?? ('avoir' in o ? J.refusDuPrix(o.avoir, o.prix) : refusDit(refusDuMontant(o.partie.etat, o.prix, 'compagnie')));
+  const refus = o.refus ?? ('avoir' in o ? J.refusDuPrix(o.avoir, o.prix) : humanizeRefus(refusDuMontant(o.partie.etat, o.prix, 'compagnie')));
   return { refus, prix: [dit(o.prix), o.suite].filter(Boolean).join(' · ') || t('prix.gratuit') };
 }
 

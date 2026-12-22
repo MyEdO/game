@@ -25,7 +25,7 @@ describe('Divertir les colons (Lustria 88 l.43-52)', () => {
     const sans = colonieDeBanc({ interlude: true });
     const avec = colonieDeBanc({ sortes: [SALLE], interlude: true });
     const refus = (banc: Banc) => refusDeLaComposition(banc.getState(), 'colon', brouillonDe(undefined, SPECTACLE));
-    expect([refus(sans), refus(avec)]).toEqual([REFUS_DE_LA_SALLE, null]);
+    expect([refus(sans), refus(avec)]).toEqual([{ motif: 'accesReserve', texte: REFUS_DE_LA_SALLE }, null]);
   });
 
   it('se teste sur la Compétence de l’Activité, et gagne au Statut compté quand il passe celui du héros', () => {
