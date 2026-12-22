@@ -703,8 +703,8 @@ const HORS_DU_FORMULAIRE_DU_HEROS: CheminsOfferts = HORS_DE_LA_FICHE_DE_HEROS.ma
 
 /** Les champs que le formulaire d'un personnage offre : de son rôle au combat, ceux que seul le profil d'un corps ou d'un
  *  statbloc lit (`HORS_DU_FORMULAIRE_DU_HEROS`) et son embuscade ; son profil personnalisé, sa fiche de héros ; ses mutations choisies ; ses objets hors catalogue ; sa contrepartie d'amateur
- *  des arts, son marchand, son jeu de taverne, sa veille des malades, sa faction, son apparence, son animation. */
-const CHAMPS_DU_PERSONNAGE: CheminsOfferts = [...HORS_DU_FORMULAIRE_DU_HEROS, ['combat', 'hiddenUntilCombat'], ['statblock'], ['heros'], ['mutations'], ['objetsLibres'], ['amateur'], ['merchant'], ['tavernGame'], ['veilleLesMalades'], ['faction'], ['appearance'], ['anim']];
+ *  des arts, son marchand, son jeu de taverne, sa veille des malades, sa faction, son importance, son apparence, son animation. */
+const CHAMPS_DU_PERSONNAGE: CheminsOfferts = [...HORS_DU_FORMULAIRE_DU_HEROS, ['combat', 'hiddenUntilCombat'], ['statblock'], ['heros'], ['mutations'], ['objetsLibres'], ['amateur'], ['merchant'], ['tavernGame'], ['veilleLesMalades'], ['faction'], ['important'], ['appearance'], ['anim']];
 
 /** Les profils d'auteur qu'un PNJ de carrière ne porte pas (`refusDuPnjDeCarriere`) : son profil personnalisé, son preset
  *  et sa fiche de héros. */

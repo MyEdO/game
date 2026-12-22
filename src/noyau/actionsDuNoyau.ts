@@ -8,6 +8,7 @@ import type { AttackKind } from '../engine/creatureAttacks';
 import type { OptionDeDetermination } from './combatSlice';
 import type { OptionsDuClic } from './targetingModes';
 import type { IndiceAffiché } from './monde/clues';
+import type { CreatorDraft } from './creation/brouillon';
 import type { EntreeDeLEngagement, HerosEngage } from './creation/engagement';
 import type { OptionsDeCreationDeCompagnie, OptionsDeRecrutement } from './partyFlow';
 import type { VerbesDeJet } from './rollFlowSpecs';
@@ -209,11 +210,11 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  gages (`options.aGages`), sa première semaine se paie d'avance par la compagnie qu'il rejoint, refusé sinon.
    *  LDB 75 l.5 */
   recruterLeHeros: (heros: HerosEngage, compagnie?: IdDeCompagnie, options?: OptionsDeRecrutement) => void;
-  /** Ouvre la création en cours (`Jeu.creation`, #6048) sur le prochain brouillon de la partie, au siège qui décide, à
-   *  engager par `entree` (`intentionDEngagement`) ; refusée et dite quand une autre est en cours ou que l'entrée se
-   *  refuse (`refusDOuvrirLaCreation`). Ses gestes sont ceux de sa fenêtre (`fenetreChoisir`, `fenetreValider`,
+  /** Ouvre la création en cours (`Jeu.creation`, #6048) sur le prochain brouillon de la partie, ou sur `brouillon`, au
+   *  siège qui décide, à engager par `entree` (`intentionDEngagement`), ou hors du groupe ; refusée et dite quand une
+   *  autre est en cours, que l'entrée se refuse (`refusDOuvrirLaCreation`) ou l'édition de `brouillon`. Ses gestes sont ceux de sa fenêtre (`fenetreChoisir`, `fenetreValider`,
    *  `fenetreFermer`). */
-  ouvrirLaCreation: (entree: EntreeDeLEngagement) => void;
+  ouvrirLaCreation: (entree: EntreeDeLEngagement, brouillon?: HorsDesignation<CreatorDraft>) => void;
   /** Renvoie un héros du groupe ou de la réserve d'une compagnie (propriétaire seul). */
   renvoyerLeHeros: (herosPlaceId: IdDeHerosPlace) => void;
   /** Compagnies (#5251) : crée une compagnie, la première tenant le groupe, pilotée par un profil du jeu (#5214) ; engage au groupe un héros de la réserve

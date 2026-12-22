@@ -24,6 +24,7 @@ import { validateScene } from './validateScene';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { entreeDeRefus } from '../engine/journal';
+import { usesSuddenDeath } from '../engine/conditions';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -58,6 +59,20 @@ describe('#1882 — un PNJ, une fiche, UN nom', () => {
     const combat = ficheDEntite(anonyme, presetPnjById, undefined, get().catalogue).label;
     expect(combat).not.toBe(entreeDe('creatures', 'humain', get().catalogue)!.label);
     expect(sceneNpc(get().scene, 'gerta', presetPnjById, undefined, get().catalogue)!.label).toBe(combat);
+  });
+});
+
+describe('#7426 — le PNJ que l’auteur dit important (`SceneEntity.important`)', () => {
+  it('enrôlé dans une rencontre, il échappe à la Mort subite ; son semblable sans le champ y est sujet (LDB 18 l.46)', () => {
+    const brigand = (id: string, x: number): SceneEntity => ({ id, kind: 'personnage', pos: { x, y: 4 }, creature: { id: 'humain' } });
+    const auteur = emptyScene('embuscade', 8, 8, get().catalogue);
+    auteur.entities.push({ id: 'depart', kind: 'heroStart', pos: { x: 1, y: 1 } }, { ...brigand('chef', 4), important: true }, brigand('sbire', 6));
+    auteur.encounters = [{ id: 'enc', members: [{ entityId: { id: 'chef' } }, { entityId: { id: 'sbire' } }] }];
+    set({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 1) as Combatant[] });
+    get().lancerLaScene(auteur);
+    get().lancerLeCombat('enc', undefined, { noSurprise: true });
+    const sujet = (id: string) => usesSuddenDeath(get().battle!.combatants.find((c) => c.id === id)!, get().catalogue);
+    expect([sujet('chef'), sujet('sbire')]).toEqual([false, true]);
   });
 });
 

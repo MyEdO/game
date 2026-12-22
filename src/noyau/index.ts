@@ -828,6 +828,7 @@ export {
   intentionDeCreationDeCompagnie,
   intentionDeRenvoi,
   pretiresOfferts,
+  refusDeLEdition,
   refusDEngagement,
   type EntreeDeLEngagement,
 } from './creation/engagement';
@@ -845,6 +846,7 @@ export {
 } from './partyFlow';
 export {
   apercuDuHeros,
+  refusDuBrouillon,
   ID_D_APERCU,
   buildHero,
   especesOffertes,
@@ -923,7 +925,7 @@ export {
   snapshotSave, nomDeLaScene, lireSave, exporterLaSauvegarde, chargerLaSave, refusDeSauvegarde, estUnPointDeReprise, pointDeRepriseAGarder, unpackHouseRules,
   type SaveGame, type ObsoleteCause, type RefusDeSauvegarde, CAUSES_DE_REFUS_DE_SAVE,
 } from './persistance/save';
-export { FORMAT_DES_CONTENUS_DE_PROJET } from './persistance/formats.generated';
+export { FORMAT_DES_CONTENUS_DE_PROJET, FORMAT_EXPORT_HEROS } from './persistance/formats.generated';
 export {
   aEcrire,
   campagneDUneEntree,

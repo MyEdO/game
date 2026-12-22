@@ -29,6 +29,7 @@ import { menerLaCreation } from '../../../hotes/pions/creation.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { t } from '../../../src/i18n';
+import { brouillonComplet } from '../../../src/noyau/creation/engagement.testkit';
 import { humanizeRefus } from '../../../src/noyau';
 
 const DATE = '2026-01-01T00:00:00.000Z';
@@ -453,6 +454,22 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(quittee, 'l’interlude change la bande').not.toBe(reprise);
     expect(stockage.contenu(), 'les gestes joués gardés au stockage').not.toBe(ecrite);
     expect(bande(page(stockage)), 'la page rouverte égale').toBe(quittee);
+  }, 60_000);
+});
+
+describe('une création hors du groupe à la page du projet (#7426)', () => {
+  poserLEcranDeJsdom();
+  sousLaCadence('auto');
+
+  it('gardée puis reprise, « Recruter » rouvre son parcours, sans la bande du groupe ; la croix l’abandonne et la bande de cinq est intacte', () => {
+    const stockage = stockageDUneBande(1, 5, (o) => void jouerLeJeu(o, { type: 'ouvrirLaCreation', args: [{ horsGroupe: true }, brouillonComplet('Garde')] }, null));
+    const p = page(stockage);
+    const avant = p.gardee();
+    expect([avant.party.length, avant.creation?.entree], 'témoin').toEqual([5, { horsGroupe: true }]);
+    p.cliquer(p.$('.vue [data-id="recruter"]'));
+    expect([!!p.$('.parcours-par-etapes'), p.$('#groupe-en-bande')]).toEqual([true, null]);
+    p.cliquer(p.$('#etapes [data-id="creation"]'));
+    expect([p.$('.parcours-par-etapes'), p.gardee().creation, p.gardee().party]).toEqual([null, null, avant.party]);
   }, 60_000);
 });
 
