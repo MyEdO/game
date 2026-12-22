@@ -55,7 +55,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'lifeSteal': case 'grantFreeAttack': case 'mitigateIncoming': case 'removePsychTrait':
     case 'grantCareerSkill': case 'grantCareerTalent':
       return true;
-    case 'poserDesQualites': return op.qualites.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');
+    case 'poserDesQualites': return op.auChoix === 'atout' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) > 0;
     case 'charMod': return op.mod > 0;
     case 'skillMod': case 'deitySkillMod': return op.mod > 0;
@@ -78,7 +78,7 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'blessureCritique': case 'damageArmour': case 'damageWornGear': case 'deityBan': case 'prayerForAction': case 'push':
     case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'armourPierce': case 'suppressTalents':
       return true;
-    case 'poserDesQualites': return op.qualites.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');
+    case 'poserDesQualites': return op.auChoix === 'defaut' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) < 0;
     case 'charMod': return op.mod < 0;
     case 'skillMod': case 'deitySkillMod': return op.mod < 0;

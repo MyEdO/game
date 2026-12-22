@@ -1,5 +1,5 @@
 /**
- * Dispatcher PUR des qualités d'objet : lit les `QualityInstance` STRUCTURÉES (`{id, value?}`) portées
+ * Dispatcher PUR des qualités d'objet : lit les `QualityInstance` STRUCTURÉES (`{id, value?, arg?}`) portées
  * par l'objet (jamais une chaîne « id value » re-parsée), résout leur donnée mécanique PAR ID, puis expose
  * des helpers que combat.ts/items.ts/combatFlow appellent au lieu de tester des chaînes en dur. Aucune
  * mutation. Accepte tout porteur de `qualities` (Weapon ou ItemInstance).
@@ -21,9 +21,12 @@ import { groupeDeLArme, qualityInstance } from '../../data/schemas/catalogue/obj
 import type { GameOp, OpPassive } from '../ops';
 import { loadRegister, weaponLoaded } from '../weaponLoad';
 import { versionDeLInstance, type SizeCategory } from '../size';
+import { refKey } from '../careerSlots';
+import { avecLArgument, flowFromEffects, spellEffectOps } from '../flowCore';
 
 type QualityData = EntreeDuDataset<'qualities'>;
 type ClauseDObjet = NonNullable<QualityData['selonLObjet']>[number];
+type PassifsDeQualite = NonNullable<QualityData['passive']>;
 
 /** Tout porteur de qualités (Weapon ou ItemInstance) — seul `qualities` est requis ; `weaponGroup`/
  *  `subType` (`groupeDeLArme` = Groupe d'objet) donnent accès aux qualités de FAMILLE.
@@ -46,7 +49,7 @@ export interface ResolvedQuality {
   def: QualityDef;
   /** id STABLE (slug) de la qualité — clé de lecture de la mécanique dans la donnée. */
   id: string;
-  /** Donnée mécanique (`qualities.json`) — `undefined` si la qualité n'a pas d'entrée de données. */
+  /** Donnée mécanique (`qualities.json`), ses passifs paramétrés par l'argument de l'instance (`passifsDeLInstance`) — `undefined` si la qualité n'a pas d'entrée de données. */
   data?: QualityData;
   /** Drapeaux/marqueurs de capacité : `data.capabilities` et ceux de ses clauses à cet objet (`selonLObjet`). */
   caps?: QualityCapabilities;
@@ -55,12 +58,16 @@ export interface ResolvedQuality {
   /** Indice porté par la référence (`QualityInstance.value`) — paramètre les effets de la qualité
    *  (`noyau/triggeredEffects::withArg`, template `$indice`) et son affichage (`qualityRefLabel`). */
   indice?: number;
-  /** La référence elle-même, copie FRAÎCHE (`{id, value?}` ou majorée `{id, majoration}`) : ce que relit tout site qui
+  /** La référence elle-même, copie FRAÎCHE (`{id, value?, arg?}` ou majorée `{id, majoration}`) : ce que relit tout site qui
    *  affiche la qualité (`qualityRefLabel`) ou la recopie sur un autre porteur. */
   instance: QualityInstance;
 }
 
-/** SOURCE UNIQUE des ops PASSIVES d'ARME à consulter : celles des qualités présentes (registre, par id),
+/** Les passifs `passive` d'une Qualité, leurs gabarits lus sur l'instance `q` (`avecLArgument`). ADE II 04 l.118-133 */
+const passifsDeLInstance = (passive: PassifsDeQualite, q: QualityInstance): PassifsDeQualite =>
+  spellEffectOps(avecLArgument(flowFromEffects([{ type: 'ops', ops: [...passive] }]), { arg: q.arg, valeur: q.value })) as PassifsDeQualite;
+
+/** SOURCE UNIQUE des ops PASSIVES d'ARME à consulter : celles des qualités présentes (`resolveQualities`),
  *  celles conférées par une ALTÉRATION de l'arme (`Weapon.passive`, op `augmentWeapon.passive` — VDM 05
  *  *Défaut*) et celles de l'arme de catalogue (`Weapon.passifDArme`, ZI 13 l.199). Tout lecteur de passif
  *  d'arme passe ICI. */
@@ -69,32 +76,34 @@ export function weaponPassiveOps(w: QualityCarrier | undefined, cat: Catalogue =
   return [...resolveQualities(w, cat).flatMap((r) => r.passive), ...(w.passive ?? []), ...(w.passifDArme ?? [])];
 }
 
-/** Qualités présentes sur l'objet, propres, de famille et conférées (`confere`), chacune une fois sauf `repetable`, avec sa
- *  définition du catalogue si elle existe, dépliées selon l'objet (`selonLObjet`). LDB 60 l.26 ; LDB 62 l.302, l.323 ;
- *  ADE II 04 l.216, l.224, l.343, l.365 */
+/** Qualités présentes sur l'objet, propres, de famille et conférées (`confere`), chacune une fois par argument (`refKey`) sauf
+ *  `repetable`, avec sa définition du catalogue si elle existe, dépliées selon l'objet (`selonLObjet`). LDB 60 l.26 ;
+ *  LDB 62 l.302, l.323 ; ADE II 04 l.216, l.224, l.343, l.365 */
 export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] {
   if (!w) return [];
   const own = w.qualities ?? [];
-  const ownIds = new Set(own.map((q) => q.id));
+  const propres = new Set(own.map((q) => refKey(q.id, q.arg)));
   const familyQualities = w.noFamilyQualities ? [] : (entreeDe('weaponGroups', groupeDeLArme(w, cat), cat)?.qualities ?? []);
-  const merged = [...own, ...familyQualities.filter((q) => !ownIds.has(q.id)).map(qualityInstance)];
+  const merged = [...own, ...familyQualities.filter((q) => !propres.has(refKey(q.id, q.arg))).map(qualityInstance)];
   // VDM 05 ; ZI 13 l.224, l.240
   const removedIds = w.removedQualities?.length ? new Set(w.removedQualities) : undefined;
   const removedTypes = w.removedTypes?.length ? new Set(w.removedTypes) : undefined;
   const out: (ResolvedQuality & { clauses: ClauseDObjet[] })[] = [];
   const lues = new Set<string>();
   const retenir = (q: QualityInstance): void => {
-    const data = entreeDe('qualities', q.id, cat);
+    const fiche = entreeDe('qualities', q.id, cat);
+    const data: QualityData | undefined = fiche?.passive && q.arg !== undefined ? { ...fiche, passive: passifsDeLInstance(fiche.passive, q) } : fiche;
     if (removedIds?.has(q.id) || (data?.polarite != null && removedTypes?.has(data.polarite))) return;
-    if (lues.has(q.id) && !data?.capabilities?.repetable) return; // LDB 60 l.26 ; ADE II 04 l.216
-    lues.add(q.id);
+    const cle = refKey(q.id, q.arg);
+    if (lues.has(cle) && !data?.capabilities?.repetable) return; // LDB 60 l.26 ; ADE II 04 l.216
+    lues.add(cle);
     const clauses = clausesALObjet(data, w, cat);
     const caps = clauses.reduce<QualityCapabilities | undefined>((m, c) => (c.capabilities ? { ...m, ...c.capabilities } : m), data?.capabilities);
     const passive = [...(data?.passive ?? []), ...clauses.flatMap((c) => c.passive ?? [])];
     out.push({ def: { key: data?.label ?? q.id }, id: q.id, data, caps, passive, indice: q.value, instance: { ...q }, clauses });
   };
   merged.forEach(retenir);
-  for (const q of out.flatMap((r) => (r.data ? qualitesConferees(r.data, w, cat) : []))) if (!lues.has(q.id)) retenir(q); // ADE II 04 l.216
+  for (const q of out.flatMap((r) => (r.data ? qualitesConferees(r.data, w, cat) : []))) if (!lues.has(refKey(q.id, q.arg))) retenir(q); // ADE II 04 l.216
   const ecartees = new Set<string>(out.flatMap((r) => [...(r.caps?.beats ?? []), ...r.clauses.flatMap((c) => c.retire ?? [])]));
   return out.filter((r) => !ecartees.has(r.id)).map(({ clauses: _clauses, ...r }) => r);
 }
@@ -121,8 +130,8 @@ export function qualiteRefusee(w: QualityCarrier, id: string, cat: Catalogue): b
  *  l.216, l.251, l.371 */
 export function capacitesMagiques(w: QualityCarrier, cat: Catalogue): QualityInstance[] {
   const propres = w.qualities ?? [];
-  const conferees = new Set(propres.flatMap((q) => { const data = entreeDe('qualities', q.id, cat); return data ? qualitesConferees(data, w, cat).map((x) => x.id) : []; }));
-  return propres.filter((q) => entreeDe('qualities', q.id, cat)?.capabilities?.objetMagique && !conferees.has(q.id));
+  const conferees = new Set(propres.flatMap((q) => { const data = entreeDe('qualities', q.id, cat); return data ? qualitesConferees(data, w, cat).map((x) => refKey(x.id, x.arg)) : []; }));
+  return propres.filter((q) => entreeDe('qualities', q.id, cat)?.capabilities?.objetMagique && !conferees.has(refKey(q.id, q.arg)));
 }
 
 /** L'objet possède-t-il la qualité d'`id` STABLE (`QualityId`) ? Compare par id (≠ littéral FR). */

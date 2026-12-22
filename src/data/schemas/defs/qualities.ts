@@ -4,7 +4,13 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { mecaniqueDe, REGIMES_DES_EFFETS_DECLENCHES } from '../grammaire/mecanique';
-import { enumNomme, sangleDeBouclierSchema } from '../grammaire/valeurs';
+import { ARG_TEMPLATE } from '../../../engine/flowCore';
+import {
+  enumNomme,
+  polariteSchema,
+  sangleDeBouclierSchema,
+  specsSourceSchema,
+} from '../grammaire/valeurs';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { clauseDObjetDe, donsDeLaQualite, LIBELLES_DES_DONS, protectriceMajoreeSchema, sauvegardeDObjetSchema, voleeSchema } from '../grammaire/objetMagique';
 import { affinerAvecCatalogues, refs } from '../grammaire/ref';
@@ -183,7 +189,7 @@ const doc = document(
   famille,
   {
     /** LDB 60 l.9/l.40 ; LDB 62 l.217/l.309 ; LDB 63 l.68/l.80 */
-    polarite: z.enum(['atout', 'defaut']),
+    polarite: polariteSchema,
     /** Id de `qualitySubtypes.json` ; `null` = aucun sous-type. */
     subType: z.enum(['arme', 'armure', 'objet', 'particularite']).nullable(),
     /** ADE II 04 l.266-270 */
@@ -198,6 +204,8 @@ const doc = document(
     indice: nommerChamps(z.strictObject({ label: z.string(), unite: z.string().optional() }), { label: { label: 'Libellé' }, unite: { label: 'Unité' } }).optional(),
     /** Ses dons vont aussi au porteur d'une arme rangée (`armesRangees`). ADE II 04 l.212 */
     auFourreau: z.literal(true).optional(),
+    /** ADE II 04 l.118-133, l.159, l.167 */
+    specsSource: specsSourceSchema.optional(),
     /** LDB 60 l.24 ; LDB 60 l.52 — marqueur de la sous-liste lue par `defs/apparences.ts`. */
     aspect: z.literal(true).optional(),
     /** Les genres d'artefact qui peuvent recevoir la capacité magique. ADE II 04 l.25-36 */
@@ -219,6 +227,7 @@ const doc = document(
       hint: 'Descripteur : la Qualité est notée (valeur sur l’instance), avec son libellé affiché',
     },
     auFourreau: { label: 'Agit au fourreau', hint: 'La Qualité sert le porteur même quand son arme est rangée' },
+    specsSource: { label: 'Registre de spécialisations', hint: 'Catalogue partagé (Groupes, Cultes, astres…) d’où provient l’argument de la Qualité' },
     aspect: { label: 'Qualité d’aspect', hint: 'La Qualité se voit sur l’objet : une apparence peut naître d’elle' },
     artefacts: { label: 'Genres d’artefact', inverseCodex: true, hint: 'Les genres d’artefact qui peuvent recevoir cette capacité magique' },
     groupesExclus: { label: 'Groupes exclus', hint: 'Un objet de ces Groupes ne peut pas recevoir la Qualité' },
@@ -239,6 +248,8 @@ const doc = document(
           const { variants, capabilities, confere, selonLObjet } = v as DonsLus & { variants?: readonly { when?: { coeur?: string } }[]; capabilities?: QualityCapabilities };
           if (!v.indice && litLIndiceDeLInstance([v.effects, variants]))
             ctx.addIssue({ code: 'custom', path: ['indice'], message: `Qualité « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; la Qualité déclare son « indice ».` });
+          if (!v.specsSource && JSON.stringify([v.effects, v.passive, variants]).includes(`"${ARG_TEMPLATE}"`))
+            ctx.addIssue({ code: 'custom', path: ['specsSource'], message: `Qualité « ${v.id} » : un effet lit l’argument de l’instance (${ARG_TEMPLATE}) ; la Qualité déclare sa « specsSource ».` });
           if (v.artefacts && !capabilities?.objetMagique)
             ctx.addIssue({ code: 'custom', path: ['artefacts'], message: `Qualité « ${v.id} » : seule une capacité magique (« objetMagique ») nomme des genres d’artefact.` });
           const conferees = [

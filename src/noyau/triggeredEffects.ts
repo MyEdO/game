@@ -15,7 +15,8 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
-import { testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { qualityRefLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { refKey } from '../engine/careerSlots';
 import { getTestPolicy } from '../engine/testPolicy';
 import { sommeDesModificateursDR, type Combatant, type Weapon, type HitLocation, type EffectSource, type Main } from '../engine/types';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
@@ -97,7 +98,7 @@ function withSource(effects: TriggeredEffect[], source: EffectSource): Triggered
   return structuredClone(effects.map((e) => (e.source ? e : { ...e, source }))); // #2097
 }
 
-/** PARAMÈTRE un effet de trait par l'ARGUMENT d'instance du porteur (`avecLArgument`), la Difficulté de ses Tests et
+/** PARAMÈTRE un effet de Trait ou de Qualité par l'ARGUMENT d'instance du porteur (`avecLArgument`), la Difficulté de ses Tests et
  *  États `argDifficulty` étant celle que désigne l'arg (`difficulteDeLArg`). Immuable. LDB 85 l.423-425 */
 function withArg(effects: TriggeredEffect[], arg?: string, value?: number): TriggeredEffect[] {
   const instance = { arg, valeur: value, ...(arg ? { difficulte: difficulteDeLArg(arg) } : {}) };
@@ -107,9 +108,9 @@ function withArg(effects: TriggeredEffect[], arg?: string, value?: number): Trig
 /** Les déclencheurs qui reçoivent leur arme (`TriggerCtx.weapon`) : celle du coup, ou celle qui sort du fourreau. */
 const DECLENCHEURS_D_UNE_ARME: ReadonlySet<EffectTrigger> = new Set(['onHit', 'onCrit', 'onAttackResolved', 'onDegaine']);
 
-/** La source d'effet déclenché de la Qualité `q`, réduite à `effects`, paramétrée par son Indice (`withArg`). */
-const sourceDeQualite = ({ id, indice, def }: ResolvedQuality, effects: TriggeredEffect[]): TriggerSource =>
-  ({ effects: withSource(withArg(effects, undefined, indice), { kind: 'qualite', id }), cap: 1, key: `qual:${id}`, label: def.key });
+/** La source d'effet déclenché de la Qualité `q`, réduite à `effects`, paramétrée par son argument et son Indice (`withArg`). */
+const sourceDeQualite = ({ id, indice, instance: { arg }, def }: ResolvedQuality, effects: TriggeredEffect[], cat: Catalogue): TriggerSource =>
+  ({ effects: withSource(withArg(effects, arg, indice), { kind: 'qualite', id }), cap: 1, key: `qual:${refKey(id, arg)}`, label: arg === undefined ? def.key : qualityRefLabel({ id, arg }, cat) });
 
 /**
  * SOURCE UNIQUE d'énumération des sources d'effet DÉCLENCHÉ d'un combattant — TOUS les KINDS en UN endroit :
@@ -131,7 +132,7 @@ export function effectSourcesOf(
   if (weapon?.onHitEffects?.length) { const wid = weaponIdentity(weapon); out.push({ effects: withSource(weapon.onHitEffects, { kind: 'objet', id: wid }), cap: 1, key: `weapon:${wid}`, label: weapon.label }); }
   const qualitesDeLArme = resolveQualities(weapon, cat).filter((q) => q.data?.effects?.length);
   // #4202 ; #2967 ; ADE II 04 l.216
-  const qualitesLues = new Set(qualitesDeLArme.map((q) => q.id));
+  const qualitesLues = new Set(qualitesDeLArme.map((q) => refKey(q.id, q.instance.arg)));
   for (const it of actor.items ?? []) {
     const d = isHeld(actor, it) ? ficheDObjetPorte(it, resolveTrapping) : undefined;
     if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'objet', id: d.id }), cap: 1, key: `item:${it.uid}`, label: d.label });
@@ -139,17 +140,18 @@ export function effectSourcesOf(
     const estUneArme = it.kind === 'melee' || it.kind === 'distance';
     for (const q of qualitesQuiServent(actor, it, cat)) {
       const effects = (q.data?.effects ?? []).filter((e) => !estUneArme || !DECLENCHEURS_D_UNE_ARME.has(e.trigger));
-      if (!effects.length || qualitesLues.has(q.id)) continue;
-      qualitesLues.add(q.id);
-      out.push(sourceDeQualite(q, effects));
+      const cle = refKey(q.id, q.instance.arg);
+      if (!effects.length || qualitesLues.has(cle)) continue;
+      qualitesLues.add(cle);
+      out.push(sourceDeQualite(q, effects, cat));
     }
   }
   // Traits du porteur, puis ceux que confère l'attaque de la touche (`Weapon.traitsConferes`, ZI 03 l.75, l.77) :
   // un Trait conféré ne tire qu'aux touches de l'attaque qui le confère.
   out.push(...effetsDesTraits([...(actor.traits ?? []), ...(weapon?.traitsConferes ?? [])], cat));
-  // L'Indice de l'instance (`Taillade (1A)` → 1) PARAMÈTRE les effets de la qualité comme l'arg/l'Indice
-  // d'un Trait paramètre les siens — MÊME `withArg`, même convention `$indice`, aucune voie parallèle.
-  for (const q of qualitesDeLArme) out.push(sourceDeQualite(q, q.data?.effects ?? []));
+  // L'argument et l'Indice de l'instance (`Taillade (1A)` → 1) PARAMÈTRENT les effets de la qualité comme l'arg/l'Indice
+  // d'un Trait paramètrent les siens — MÊME `withArg`, mêmes gabarits, aucune voie parallèle.
+  for (const q of qualitesDeLArme) out.push(sourceDeQualite(q, q.data?.effects ?? [], cat));
   for (const t of effectiveTalents(actor, cat)) { const d = entreeDe('talents', t.talentId, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'talent', id: t.talentId }), cap: t.times ?? 1, key: t.talentId, label: d.label ?? t.talentId }); }
   // Symptômes ACTIFS, de maladie ou octroyés (Crampes abdominales `onOwnTestFailed`, MSRC 16) — insérés APRÈS les
   // Talents et AVANT les États : ils composent comme un Trait/passif du CORPS (source NON-statut, sans

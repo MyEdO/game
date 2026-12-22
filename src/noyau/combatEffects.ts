@@ -853,12 +853,12 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
 
 /** L'invite et l'icône du choix que laisse l'op `o`. */
 function inviteDuChoixDOp(o: OpAChoix, cat: Catalogue): Pick<Parameters<typeof choiceStep>[0], 'label' | 'icon'> {
-  return o.op === 'grantTrait'
-    ? { label: t('step.choixDOp.trait', { trait: refLabel('traits', o.trait, undefined, cat) }), icon: 'magie/puissance' }
-    : { label: t('step.choixDOp.arme'), icon: 'objet/arme' };
+  if (o.op === 'grantTrait') return { label: t('step.choixDOp.trait', { trait: refLabel('traits', o.trait, undefined, cat) }), icon: 'magie/puissance' };
+  if (o.op === 'augmentWeapon') return { label: t('step.choixDOp.arme'), icon: 'objet/arme' };
+  return { label: t(o.auChoix === 'atout' ? 'step.choixDOp.atout' : 'step.choixDOp.defaut'), icon: 'objet/divers' };
 }
 
-/** EDOC 13 l.245, l.276 ; LDB 85 l.207 ; ADE II 04 l.249 */
+/** EDOC 13 l.245, l.276 ; LDB 85 l.207 ; ADE II 04 l.109, l.113, l.249 */
 function crochetDuChoixDOp(get: Get, set: SetFn): NonNullable<OpsCtx['onChoixDOp']> {
   return (cible, op, options, ctx) => {
     if (!tenuParUnHumain(get(), cible.id)) return false;
@@ -1363,6 +1363,7 @@ function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp 
     heros: () => env.targets(e.on === 'heros' ? 'heros' : 'groupe', e.heroId).map((c) => c.id),
     ...(cotisation !== undefined ? { cotisation } : {}),
     ...(env.source !== undefined ? { source: env.source } : {}),
+    ...(env.objet !== undefined ? { objet: env.objet } : {}),
     ...(env.sl !== undefined ? { sl: env.sl } : {}),
   });
   for (const entree of entreesDesOpsDuMonde(lignes)) env.get().ecrireAuJournal(entree);
@@ -2011,6 +2012,8 @@ export interface EffectEnv {
   /** Le héros qui porte ce lot (`PorteurDuFlow.heroId`) : la cible `heros` d'un Effet qui ne désigne personne. CRB 047 l.5 ;
    *  LDB 22 l.5 */
   porteurId?: string;
+  /** L'objet en jeu de ce lot (`PorteurDuFlow.objet`). */
+  objet?: string;
   /** Cibles d'un effet `party`/`hero` (héros vivants concernés, bon ensemble) — `effectTargets`. */
   targets(on: 'groupe' | 'heros', heroId?: string): Combatant[];
   /**
@@ -2040,6 +2043,7 @@ function makeEffectEnv(get: Get, set: SetFn, sl?: number, label?: string, porteu
     label,
     ...(porteur?.source !== undefined ? { source: porteur.source } : {}),
     ...(porteur !== undefined ? { porteurId: porteur.heroId } : {}),
+    ...(porteur?.objet !== undefined ? { objet: porteur.objet } : {}),
     pushReveal: (entry) => pushReveal(get, set, entry),
     targets: (on, heroId) => ciblesDuFlow(get(), porteur?.heroId, on, heroId),
     hero: (heroId, pick) => choisirHeros(get(), porteur?.heroId, heroId, pick),
@@ -2787,7 +2791,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (horsCible) throw new Error(horsCible);
       // Refusée AVANT tout `set` (aucune op de la feuille, aucun dé posé) : la série s'ouvre hors bataille, une à la fois.
       if (feuilleAuthoree.ops.some(estOpDAttaquesSubies) && rencontreEngagee(env.get())) throw new Error(t('eff.attaquesSubiesSerieEngagee'));
-      const base = { rng: battleRng(), sl: env.sl, auteurId: null };
+      const base = { rng: battleRng(), sl: env.sl, auteurId: null, ...(env.objet !== undefined ? { objet: env.objet } : {}) };
       const e = resoudreLesOpsDuMonde(env, feuilleAuthoree, base.rng);
       if (!e) return;
       if (on === 'navire') { appliquerAuNavire(env.get, env.set, e, { idNeuf: env.get().forgerUnId, ...base, label: e.label ?? env.label }).forEach((l) => env.get().ecrireAuJournal(l)); return; }
@@ -3746,7 +3750,7 @@ export const TABLES = {
       const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
       if (!ctx) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
       const des = desDeLaGrappe(step, sctx);
-      const reste = demandesDeDes(ops, hero, ctx).filter((d) => !des.has(d.cle));
+      const reste = demandesDeDes(ops, hero, { ...ctx, des }).filter((d) => !des.has(d.cle));
       if (reste.length) { ouvrirDesDOps(set, hero, ops, ctx, reste[0], groupeDe(step)); return; }
       // La suite confiée à cette étape est rejouée par le GOULOT (`cascade.commitStep`), une fois cette
       // conséquence journalisée (`jouerLesClotures`).
@@ -3789,7 +3793,7 @@ export const TABLES = {
       if (!cible || cible.dead) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
       if (!ctx) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
-      return appliquerLesOpsReprises(get, set, cible, [resoudreLeChoixDOp(op, choix.key)], ctx);
+      return appliquerLesOpsReprises(get, set, cible, [resoudreLeChoixDOp(op, choix.key, get().catalogue)], ctx);
     },
     /** Décision d'un nœud `choix` de `runFlow` (`ouvrirLeChoixDuFlow`) : la branche choisie, sous le libellé et le DR
      *  du Flow qui l'a ouverte. La continuation est la suite confiée à l'étape (`apresSuite`). */

@@ -4284,7 +4284,8 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.159"
-    }
+    },
+    "specsSource": "cultBlessings"
   },
   {
     "id": "runes-naines",
@@ -4466,7 +4467,8 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.167"
-    }
+    },
+    "specsSource": "astres"
   },
   {
     "id": "nature-solitaire",

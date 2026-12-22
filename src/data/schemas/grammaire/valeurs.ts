@@ -113,6 +113,9 @@ export function enumNomme<const V extends Readonly<Record<string, string>>>(
  *  #6168 */
 export const coeurSchema = enumNomme({ '4e': '4e édition', '5e': '5e édition' });
 
+/** La polarité d'une Qualité (`qualities.json`), et celle qu'une op fait choisir (`poserDesQualites`). LDB 60 l.9, l.42 */
+export const polariteSchema = enumNomme({ atout: 'Atout', defaut: 'Défaut' });
+
 /** La famille d'un engin qu'une règle lit (`siege-engines.json` `famille`, op `removeShipPoste`). MDG 12 l.385, l.393 */
 export const familleDEnginSchema = enumNomme({ canon: 'Canons', pierrier: 'Pierriers' });
 
@@ -219,6 +222,7 @@ export const specsSourceSchema = enumNomme({
   weaponsRanged: 'Armes à distance',
   exposureLevels: 'Degrés d’Exposition',
   difficulties: 'Difficultés',
+  astres: 'Astres (soleil et lunes)',
   ...LIBELLES_DES_SOURCES_D_OBJET,
 });
 /** Les sources de spécialisations d'un objet (`trappings.specsSource`) : un objet de `trappings.json`, que lisent l'axe

@@ -1,12 +1,14 @@
 /**
  * #6816 — une Qualité d'un livre du cœur 4e dit sa forme au cœur 5e par sa variante (CRB 086-087, CRB 084) ; le schéma
  * refuse au chargement celle qui ne la dit pas. Clément, #1816, 2026-09-18.
- * #738 — `artefacts` et `confere` d'une capacité magique. ADE II 04 l.25-36, l.216
+ * #738 — `artefacts` et `confere` d'une capacité magique ; l'argument d'une Qualité et sa source. ADE II 04 l.25-36, l.118-133, l.216
  */
 import { describe, expect, it } from 'vitest';
 import { schema } from './qualities';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
+import { gameOpSchema } from '../grammaire/mecanique';
+import { qualityRefSchema } from '../grammaire/reference';
 
 const LIVRE_4E = { id: 'livre-du-coeur-4e', type: 'books', label: 'Livre du cœur 4e', abbr: 'L4', language: 'VF', folder: null, coeur: '4e' } as const;
 const SUPPLEMENT = { id: 'supplement-sans-coeur', type: 'books', label: 'Supplément', abbr: 'SUP', language: 'VF', folder: null } as const;
@@ -57,5 +59,42 @@ describe('qualities.json — genres d’artefact et Qualités conférées (ADE I
   it('une Qualité conférée qui en confère elle-même est refusée, une Qualité simple admise', () => {
     expect(refus([q('capacite-738', { confere: [{ id: 'conferante-738' }] })])).toEqual(['Qualité « capacite-738 » : « conferante-738 » confère elle-même des Qualités, elle ne peut être conférée.']);
     expect(refus([q('capacite-738', { confere: [{ id: 'simple-738' }] })])).toEqual([]);
+  });
+});
+
+describe('l’argument d’une Qualité (ADE II 04 l.118-133, l.167, #738)', () => {
+  const q = (id: string, champs: object = {}) => ({ ...qualite(SUPPLEMENT.id), id, ...champs });
+  const tableau = (...groupes: string[]) => ({
+    id: 'creature-aleatoire', type: 'tables', kind: 'tiree', label: 'Tableau', die: { n: 1, sides: groupes.length }, source: { book: SUPPLEMENT.id, page: 1 },
+    entries: groupes.map((id, i) => ({ min: i + 1, max: i + 1, id, label: id, ops: [] })),
+  });
+  const avec = (...groupes: string[]) => catalogueDeTest({
+    'books.json': [SUPPLEMENT],
+    'groups.json': [{ id: 'nain', type: 'groups', label: 'Nain' }],
+    'qualities.json': [q('nue-738'), q('tueuse-738', { specsSource: 'ciblesPsy' }), q('astrale-738', { specsSource: 'astres' })] as never,
+    'tables.json': [tableau(...groupes)] as never,
+  });
+  const juge = (s: Parameters<typeof parserSousCatalogue>[0], valeur: unknown, ...groupes: string[]): string[] => {
+    const r = parserSousCatalogue(s, valeur, avec(...groupes));
+    return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
+  };
+  it.each([
+    ['tueuse-738', 'nain', []], ['tueuse-738', 'inconnu-738', ['arg']], ['nue-738', 'nain', ['arg']],
+    ['astrale-738', 'morrslieb', []], ['astrale-738', 'nain', ['arg']],
+  ])('« %s (%s) » : %j', (id, arg, refus) => {
+    expect(juge(qualityRefSchema, { id, arg })).toEqual(refus);
+  });
+  it('un effet qui lit l’argument exige sa source', () => {
+    const lit = { passive: [{ op: 'suppressSymptom', symptom: { id: '$arg' } }] };
+    expect(juge(schema, [q('sans-source-738', lit)])).toEqual(['0.specsSource']);
+    expect(juge(schema, [q('avec-source-738', { ...lit, specsSource: 'remedes' })])).toEqual([]);
+  });
+  it('`poserDesQualites` tire la Cible d’une seule Qualité, sans argument posé, dont la source admet toute la table', () => {
+    const pose = (qualites: object[]) => ({ op: 'poserDesQualites', qualites, cible: { pick: 1, table: { id: 'creature-aleatoire' } } });
+    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738' }]), 'nain')).toEqual([]);
+    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738' }]), 'nain', 'inconnu-738')).toEqual(['cible']);
+    expect(juge(gameOpSchema, pose([{ id: 'nue-738' }]), 'nain')).toEqual(['cible']);
+    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738', arg: 'nain' }]), 'nain')).toEqual(['cible']);
+    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738' }, { id: 'nue-738' }]), 'nain')).toEqual(['cible']);
   });
 });

@@ -172,6 +172,8 @@ describe('humanizeOp — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.142)', (
   it('une Cible tirée dit sa table (EDOC 12 l.217)', () => {
     expect(humanizeOp({ op: 'grantTrait', trait: { id: 'haine' }, cible: { pick: 1, table: { id: 'obsessions' } } }, CAT))
       .toBe('gagne le Trait Haine (Cible tirée sur le Tableau des Obsessions)');
+    expect(humanizeOp({ op: 'poserDesQualites', qualites: [{ id: 'solide' }], cible: { pick: 2, table: { id: 'creature-aleatoire' } } }, CAT))
+      .toContain('(Cible tirée sur le Tableau de créature aléatoire, 2 fois)');
   });
 });
 

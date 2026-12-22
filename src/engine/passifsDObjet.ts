@@ -5,8 +5,10 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refKey } from './careerSlots';
 import type { OpPassive } from './ops';
 import { qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
+import type { ResolvedQuality } from './qualities/dispatch';
 import type { EffectSource, ItemInstance } from './types';
 import { isHeld } from './weaponLoad';
 
@@ -22,14 +24,15 @@ export const passifsDeFicheDesObjets = (c: PorteurDObjets): PassifsDObjet[] =>
   (c.items ?? []).flatMap((objet) => (objet.trappingId && objet.passive?.length && isHeld(c, objet)
     ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.passive }] : []));
 
-/** Les passifs des Qualités qui servent `c` par ses objets (`qualitesQuiServent`), chaque op d'une Qualité une fois.
- *  LDB 60 l.54 ; CRB 084 l.47 ; ADE II 04 l.212, l.216 */
+/** Les passifs des Qualités qui servent `c` par ses objets (`qualitesQuiServent`), chaque op d'une Qualité une fois par
+ *  argument. LDB 60 l.54 ; CRB 084 l.47 ; ADE II 04 l.212, l.216 */
 export function passifsDesQualitesPortees(c: PorteurDObjets, cat: Catalogue = catalogueDuProcessus()): PassifsDObjet[] {
-  const vues = new Set<OpPassive>();
-  return (c.items ?? []).flatMap((objet) => qualitesQuiServent(c, objet, cat).flatMap(({ id, passive }) => {
-    const ops = passive.filter((op) => !vues.has(op));
-    ops.forEach((op) => vues.add(op));
-    return ops.length ? [{ objet, src: { kind: 'qualite' as const, id }, ops }] : [];
+  const vues = new Set<OpPassive | string>();
+  const cle = (op: OpPassive, { id, instance: { arg } }: ResolvedQuality) => (arg === undefined ? op : `${refKey(id, arg)}|${JSON.stringify(op)}`);
+  return (c.items ?? []).flatMap((objet) => qualitesQuiServent(c, objet, cat).flatMap((q) => {
+    const ops = q.passive.filter((op) => !vues.has(cle(op, q)));
+    ops.forEach((op) => vues.add(cle(op, q)));
+    return ops.length ? [{ objet, src: { kind: 'qualite' as const, id: q.id }, ops }] : [];
   }));
 }
 

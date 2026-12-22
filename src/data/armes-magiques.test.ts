@@ -58,6 +58,6 @@ describe('le type d’arme (ADE II 04 l.189-203 ; Archives of the Empire II 06 l
 });
 
 it('chaque capacité magique d’arme ou de munition est posée par une rangée', () => {
-  const posees = new Set(effectTables.flatMap((t) => t.entries.flatMap((r) => r.ops.flatMap((o) => (o.op === 'poserDesQualites' ? o.qualites.map((q) => q.id) : [])))));
+  const posees = new Set(effectTables.flatMap((t) => t.entries.flatMap((r) => r.ops.flatMap((o) => (o.op === 'poserDesQualites' ? (o.qualites ?? []).map((q) => q.id) : [])))));
   expect(qualities.filter((q) => q.artefacts?.some((a) => a === 'arme' || a === 'fleche') && !posees.has(q.id)).map((q) => q.id)).toEqual([]);
 });

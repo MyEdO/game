@@ -9007,7 +9007,10 @@
       "talent": {
         "id": "magie-des-arcanes"
       },
-      "capacitesMax": 5
+      "capacitesMax": 5,
+      "produitFini": {
+        "id": "produit-fini"
+      }
     }
   },
   {

@@ -33,7 +33,7 @@ describe('genreDArtefactDe — le genre d’artefact d’un objet du catalogue (
     ['melee', undefined, 'arme'], ['distance', undefined, 'arme'], ['ammunition', undefined, 'fleche'],
     ['armor', undefined, 'armure'], ['melee', true, 'bouclier'], ['trapping', undefined, undefined],
   ] as const)('%s, bouclier %s : %s', (categorie, shield, genre) => {
-    expect(genreDArtefactDe({ categorie, shield })).toBe(genre);
+    expect(genreDArtefactDe({ categorie, shield })?.id).toBe(genre);
   });
 });
 

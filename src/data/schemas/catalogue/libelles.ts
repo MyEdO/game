@@ -233,9 +233,9 @@ export function ouListe(options: readonly string[]): PlayerText {
   return dataLabel(options.join(` ${t('ref.ou')} `));
 }
 
-/** LDB 62 l.33, l.66 ; AA 08 l.136, l.304 */
+/** LDB 62 l.33, l.66 ; AA 08 l.136, l.304 ; ADE II 04 l.118-133 */
 export function qualityRefLabel(q: QualityInstance, cat: Catalogue): PlayerText {
-  const base = refLabel('qualities', q, undefined, cat);
+  const base = refLabel('qualities', { id: q.id, spec: q.arg }, undefined, cat);
   if (q.majoration != null) return dataLabel(base + ' +' + q.majoration);
   if (q.value == null) return base;
   const unite = entreeDe('qualities', q.id, cat)?.indice?.unite;

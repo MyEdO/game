@@ -66,7 +66,7 @@ describe('les pièces, l’espèce et la taille (ADE II 04 l.306-337, l.378-383)
     expect(encDeLObjet(tirer('tailles-d-armure-magique', 'plastron', [8]))).toBe(encDeLObjet(itemFromTrappingById('plastron', idsDeTest)!) + 1);
   });
   it('chaque capacité magique d’armure ou de bouclier est posée par une rangée', () => {
-    const posees = new Set(effectTables.flatMap((t) => t.entries.flatMap((r) => r.ops.flatMap((o) => (o.op === 'poserDesQualites' ? o.qualites.map((q) => q.id) : [])))));
+    const posees = new Set(effectTables.flatMap((t) => t.entries.flatMap((r) => r.ops.flatMap((o) => (o.op === 'poserDesQualites' ? (o.qualites ?? []).map((q) => q.id) : [])))));
     expect(qualities.filter((q) => q.artefacts?.some((a) => a === 'armure' || a === 'bouclier') && !posees.has(q.id)).map((q) => q.id)).toEqual([]);
   });
 });

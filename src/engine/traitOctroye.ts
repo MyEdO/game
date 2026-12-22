@@ -33,7 +33,7 @@ export function choixDuTrait(id: string, porteur: Combatant, cat: Catalogue = ca
   return [...arcanes, ...chaos];
 }
 
-/** Les tables de Cibles qu'un octroi tire, une par tirage. EDOC 12 l.217, l.241 */
+/** Les tables de Cibles qu'un octroi de Trait ou une pose de Qualité tire, une par tirage. EDOC 12 l.217, l.241 ; ADE II 04 l.118-133 */
 export function tablesDuTirage(o: Pick<OctroiDeTrait, 'cible'>): TableDeCibles[] {
   const cible = o.cible;
   return cible ? Array.from({ length: cible.pick }, () => cible.table.id) : [];

@@ -174,6 +174,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'jungleQuiAvance': return { op: 'jungleQuiAvance', deforestations: 1 };
     case 'defricher': return { op: 'defricher' };
     case 'financerUneExpedition': return { op: 'financerUneExpedition', table: { id: '' }, bornes: { min: 1, max: 20 } };
+    case 'retarderLOuvrage': return { op: 'retarderLOuvrage', pct: 50 };
+    case 'recommencerLOuvrage': return { op: 'recommencerLOuvrage' };
     case 'tirageCommun': return { op: 'tirageCommun', table: { id: collectionDuCatalogue('effectTables', cat)[0]?.id ?? '' } };
     case 'poserDesQualites': return { op: 'poserDesQualites', qualites: [{ id: '' }] };
     case 'taillerLObjet': return { op: 'taillerLObjet', pour: 'moyenne' };
