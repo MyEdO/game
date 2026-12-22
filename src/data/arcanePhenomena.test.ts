@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { OPTIONAL_RULES, ruleDef } from '../engine/policy';
-import { environmentTestDR, rollArcaneTable, type PhenomenonTest } from '../engine/magicEnvironment';
-import type { Combatant } from '../engine/types';
+import { lignesDuLieu, rollArcaneTable, type PhenomenonTest } from '../engine/magicEnvironment';
+import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { deDeLaTableTiree, facesDuDe } from '../engine/tables';
 import {
   arcanePhenomena, saturationLevels, windSaturationEffects, arcaneTables,
@@ -141,8 +141,8 @@ describe('lieux magiques sous les règles de base (EER p.69, p.149-159) — #742
     ({ id: 'c1', label: 'Lanceur', talents: talentId ? [{ talentId, spec, times: 1 }] : [] }) as unknown as Combatant;
   const sort = (id: string) => entreeDe('spells', id, CAT)!;
   const auDomaine = (id: string) => ({ domainId: { id } });
-  const dr = (id: string, s: Parameters<typeof environmentTestDR>[0], test: PhenomenonTest, part: 'toujours' | 'reussite' = 'toujours', c = lanceur(), cat = CAT) =>
-    environmentTestDR(s, test, part, { phenomena: [{ id }] }, c, cat);
+  const dr = (id: string, s: Parameters<typeof lignesDuLieu>[0], test: PhenomenonTest, part: 'toujours' | 'reussite' = 'toujours', c = lanceur(), cat = CAT) =>
+    sommeDesModificateursDR(lignesDuLieu(s, test, part, { phenomena: [{ id }] }, c, cat));
   const TESTS = ['incantation', 'focalisation', 'dissipation'] as const;
 
   it('option des Vents de Magie inactive : aucune de ses 30 entrées ne joue', () => {
@@ -152,7 +152,7 @@ describe('lieux magiques sous les règles de base (EER p.69, p.149-159) — #742
       ...arcanePhenomena.filter((p) => p.gatedByRule).map((p) => ({ phenomena: [{ id: p.id }] })),
     ];
     const joue = (cat: typeof CAT) => envs.filter((env) => domaines.some((d) => TESTS.some((test) =>
-      environmentTestDR({ ...auDomaine(d), family: 'chaos' }, test, 'toujours', env, undefined, cat) !== 0))).length;
+      sommeDesModificateursDR(lignesDuLieu({ ...auDomaine(d), family: 'chaos' }, test, 'toujours', env, undefined, cat)) !== 0))).length;
     expect([envs.length, joue(CAT)]).toEqual([30, 0]);
     expect(joue(VDM)).toBeGreaterThan(15);
   });
@@ -173,7 +173,7 @@ describe('lieux magiques sous les règles de base (EER p.69, p.149-159) — #742
   });
 
   it('caverne de Dhar : Magie noire et Magie du Chaos, pas la Sorcellerie', () => {
-    const lance = (s: Parameters<typeof environmentTestDR>[0], c = lanceur()) => dr('empreint-de-dhar', s, 'incantation', 'reussite', c);
+    const lance = (s: Parameters<typeof lignesDuLieu>[0], c = lanceur()) => dr('empreint-de-dhar', s, 'incantation', 'reussite', c);
     expect(['crane-hurlant', 'detection-de-demon', 'decharge-de-corruption', 'degradation', 'cauteriser'].map((id) => lance(sort(id)))).toEqual([1, 1, 1, 0, 0]);
     expect(lance(sort('cauteriser'), lanceur('magie-du-chaos', 'tzeentch'))).toBe(1);
   });

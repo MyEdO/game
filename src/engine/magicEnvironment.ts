@@ -30,6 +30,7 @@ import type {
   SaturationLevel,
 } from '../data/schemas/catalogue/arcanePhenomena';
 import { findTableEntry } from './tables';
+import { t } from '../i18n';
 
 export type { PhenomenonTest };
 
@@ -84,14 +85,15 @@ export function modDR(mod: PhenomenonTestMod, chosen?: number): number {
   return Math.min(Math.max(chosen, lo), Math.max(mod.dr, hi));
 }
 
-/** Les porteurs de modificateurs de Test du lieu que leur règle ouvre : le palier de Saturation, puis chaque phénomène. */
-function modsOf(env: MagicEnvironment, cat: Catalogue): { porteur: SaturationLevel | ArcanePhenomenon; occ?: ArcaneOccurrence }[] {
-  const out: { porteur: SaturationLevel | ArcanePhenomenon; occ?: ArcaneOccurrence }[] = [];
+/** Les porteurs de modificateurs de Test du lieu que leur règle ouvre, chacun sous le nom de sa ligne : le palier de
+ *  Saturation, puis chaque phénomène. */
+function modsOf(env: MagicEnvironment, cat: Catalogue): { porteur: SaturationLevel | ArcanePhenomenon; label: string; occ?: ArcaneOccurrence }[] {
+  const out: ReturnType<typeof modsOf> = [];
   const palier = findSaturationLevelById(env.saturationLevelId, cat);
-  if (palier) out.push({ porteur: palier });
+  if (palier) out.push({ porteur: palier, label: t('incantation.dr.saturation', { palier: palier.label }) });
   for (const occ of env.phenomena ?? []) {
     const phenomene = findArcanePhenomenonById(occ.id, cat);
-    if (phenomene) out.push({ porteur: phenomene, occ });
+    if (phenomene) out.push({ porteur: phenomene, label: phenomene.label, occ });
   }
   return out.filter(({ porteur }) => ouvertParSaRegle(porteur, cat));
 }
@@ -112,7 +114,7 @@ export function lignesDuLieu(
 ): LigneDeDR[] {
   if (isPrayerFamily(spell.family)) return [];
   const lance = caster ? auDomaineDuLancement(caster, spell, cat) : spell;
-  return modsOf(env, cat).flatMap(({ porteur, occ }) => {
+  return modsOf(env, cat).flatMap(({ porteur, label, occ }) => {
     const mods = (porteur.testMods ?? []).filter((mod) =>
       mod.tests.includes(test)
       && (mod.surReussite === true) === (part === 'reussite')
@@ -120,20 +122,8 @@ export function lignesDuLieu(
       && windRestrictionHolds(mod, lance, occ?.winds));
     if (!mods.length) return [];
     const dr = mods.reduce((somme, mod) => somme + modDR(mod, occ?.dr), 0);
-    return [{ label: porteur.label, dr, famille: 'circonstance' as const, ref: { category: 'arcanePhenomena', id: porteur.id } }];
+    return [{ label, dr, famille: 'circonstance' as const, ref: { category: 'arcanePhenomena', id: porteur.id } }];
   });
-}
-
-/** Delta de DR apporté au Test `test` par l'état magique du lieu : la somme de `lignesDuLieu`. */
-export function environmentTestDR(
-  spell: SpellDomainRef,
-  test: PhenomenonTest,
-  part: 'toujours' | 'reussite',
-  env: MagicEnvironment,
-  caster: Combatant | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): number {
-  return lignesDuLieu(spell, test, part, env, caster, cat).reduce((somme, l) => somme + l.dr, 0);
 }
 
 /**

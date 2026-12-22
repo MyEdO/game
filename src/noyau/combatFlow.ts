@@ -329,8 +329,8 @@ import {
   isDispellableSpell,
   soutenuPartners,
   castTestOf,
-  castTestDRModsInconditionnels,
   castTestDRModsSurReussite,
+  lignesDuTestDeMagie,
   counterspellOutcomeFrom,
   rederiveCastSL,
   zdeDiameterMeters,
@@ -788,7 +788,6 @@ import { opPsy } from '../engine/psych/opsPsy';
 import { estCibleType, identiteDeCiblage, libelleDePsy, type CiblePsy } from '../engine/psych/ciblage';
 import { jourDeVoyageActif, meteoDuLieu } from './meteoDuLieu';
 import { magieDuLieu } from './magieDuLieu';
-import { lignesDuLieu } from '../engine/magicEnvironment';
 import {
   weatherRangedUseless,
   weatherPowderUseless,
@@ -1981,15 +1980,16 @@ export function previewCast(
   spell: SpellData,
   opts: {
     missile?: boolean;
-    /** Le jet est tombé : les Vents Tourbillonnants s'y lisent, révélés ou non (`ventsAnnonces`). */
-    jete?: boolean;
+    /** Le jet tombé : les Vents Tourbillonnants s'y lisent, révélés ou non (`ventsAnnonces`), et les lignes de DR d'une
+     *  réussite n'y restent que s'il est réussi. */
+    jete?: { success: boolean };
     /** CONTEXTE du jet (état + cible visée) : l'aperçu annonce alors la CIBLE RÉELLE — protection de
      *  la victime, attribut et environnement de Domaine (`castContextMods`) compris. Absent (aucune
      *  cible désignée) : aperçu de la seule valeur du lanceur. */
     ctx?: { s: Jeu; target: Combatant; skipWard?: boolean };
   } | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-): { base: number; target: number; mods: ModLine[] } {
+): { base: number; target: number; mods: ModLine[]; modsDR?: LigneDeDR[] } {
   const ci = castInfo(spell);
   const target = castingValue(caster, ci, cat);
   const advLine = advantageModLine(caster, cat); // Tests d'Incantation
@@ -2005,10 +2005,17 @@ export function previewCast(
     ...(ctx?.mods ?? []),
     ...(windsLine ? [windsLine] : []),
   ];
+  // Sans la Compétence, aucun jet ne compte de DR (`resolveCasting`). LDB 09 l.17
+  const lignes = (part: 'toujours' | 'reussite'): LigneDeDR[] => (opts?.ctx && knowsCastingSkill(caster, ci.skill, cat)
+    ? lignesDuTestDeMagie(caster, 'incantation', part, { spell, sea: seaMagicContext(opts.ctx.s), env: magieDuLieu(opts.ctx.s) }, cat) : []);
+  const surReussite = !opts?.jete ? lignes('reussite').map((l) => ({ ...l, label: tr('incantation.dr.surReussite', { ligne: l.label }) }))
+    : opts.jete.success ? lignes('reussite') : [];
+  const modsDR = [...lignes('toujours'), ...surReussite];
   return {
     base: castingBaseValue(caster, ci, cat),
     target: target + windsMod + (ctx?.total ?? 0),
     mods,
+    ...(modsDR.length ? { modsDR } : {}),
   };
 }
 
@@ -7468,7 +7475,7 @@ function appliquerLaDeclarationDeContreSort(get: Get, set: SetFn, step: CascadeS
 
 /** La bande des jeteurs du Contre-sort que déclarent les `candidats` : une rangée par candidat qui contre seul, une pour
  *  le meneur des unis avec son Soutien (`contreSortUni`), chacune opposée au Test d'Incantation figé et portant les DR
- *  de Dissipation, les lignes du lieu sur tout jet (`lignesDuLieu`) et ceux d'une réussite (`castTestDRModsSurReussite`) ;
+ *  de Dissipation, les lignes de tout jet (`lignesDuTestDeMagie`) et ceux d'une réussite (`castTestDRModsSurReussite`) ;
  *  l'essai du Round consommé par chaque engagé. Aucun jeteur, aucune bande. LDB 46 l.156, l.162 ; LDB 12 l.189 ; LDB 10 l.19 */
 function pousserLaBandeDuContreSort(get: Get, set: SetFn, candidats: readonly DeclarationDeContreSort[]): void {
   const s = get();
@@ -7482,7 +7489,7 @@ function pousserLaBandeDuContreSort(get: Get, set: SetFn, candidats: readonly De
   const unis = candidats.filter((d) => d.choix === 'soutenu').map((d) => porteur(d.id));
   const env = magieDuLieu(s);
   const jets = [...seuls, ...(unis.length ? [unis] : [])].flatMap((membres) => {
-    const jet = contreSortUni(membres, membres.map((c) => c.id), cat, (c) => lignesDuLieu({}, 'dissipation', 'toujours', env, c, cat));
+    const jet = contreSortUni(membres, membres.map((c) => c.id), cat, (c) => lignesDuTestDeMagie(c, 'dissipation', 'toujours', { env }, cat));
     return 'refus' in jet ? [] : [{ jet, membres }];
   });
   if (!jets.length) return;
@@ -10462,7 +10469,7 @@ export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Dispella
       tenter: tenteLeContreSort(cat),
     },
     test: voieDuContreSort(cat),
-    ligne: { surLeDR: (jeteur) => lignesDuLieu({}, 'dissipation', 'toujours', magieDuLieu(s), jeteur, cat) },
+    ligne: { surLeDR: (jeteur) => lignesDuTestDeMagie(jeteur, 'dissipation', 'toujours', { env: magieDuLieu(s) }, cat) },
     extendedDrTarget: cible.ni,
     meta: { lanceur: lanceur.id, sort: cible.spellId, lanceurDuSort: cible.casterId, libelle: cible.label, source: entiteDAction('dissipation-sort') },
     annulable: {},
@@ -10495,8 +10502,8 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
 }
 
 /** L'étape d'un Round de Test étendu de Focalisation de `spell` par `lanceur`, vers le NI du Sort sans sa réserve
- *  (`niSansFocalisation`) : sa valeur (`focalisationValue`), les Vents Tourbillonnants, et au DR les modificateurs de
- *  tout jet (`castTestDRModsInconditionnels`) et d'une réussite (`castTestDRModsSurReussite`). `undefined` quand
+ *  (`niSansFocalisation`) : sa valeur (`focalisationValue`), les Vents Tourbillonnants, et au DR les lignes de tout
+ *  jet (`lignesDuTestDeMagie`) et la somme d'une réussite (`castTestDRModsSurReussite`). `undefined` quand
  *  la porte des jets la refuse (`monoStep`). Lue par `focaliserLeSort` après le verdict `refusDeFocalisation`, et par le tour
  *  de l'IA. LDB 46 l.128-132, l.179-190 ; LDB 10 l.19 ; CRB 024 l.58-63 */
 export function etapeDeFocalisation(get: Get, lanceur: Combatant, spell: SpellData): BuiltCascadeStep | undefined {
@@ -10506,15 +10513,15 @@ export function etapeDeFocalisation(get: Get, lanceur: Combatant, spell: SpellDa
   const env = magieDuLieu(s);
   const ni = niSansFocalisation(spell, lanceur, env, cat);
   const ctx = { spell, sea: { atSea: seaMagicContext(s).atSea }, env };
-  const toujours = castTestDRModsInconditionnels(lanceur, 'focalisation', ctx, cat);
   const nommees = [castPenaltyLine(lanceur, 'focalisation', undefined, cat), ventsAnnonces(s.battle, false)].filter((l): l is ModLine => l !== null);
   return monoStep({
     id: idDansLaSequence(get, FOCALISATION_KIND), kind: FOCALISATION_KIND, label: dataLabel(spell.label), difficulty: 'intermediaire', actor: lanceur,
-    ligne: { test: { skill }, valeur: focalisationValue(lanceur, skill, cat) + windsMagicModOf(s.battle), valeurEtrangere: true, dansLaValeur: nommees },
+    ligne: { test: { skill }, valeur: focalisationValue(lanceur, skill, cat) + windsMagicModOf(s.battle), valeurEtrangere: true, dansLaValeur: nommees,
+      surLeDR: lignesDuTestDeMagie(lanceur, 'focalisation', 'toujours', ctx, cat) },
     stake: stakeRef('flux', 'focalisation-test', { values: { ni } }, cat),
     bonusSlOnSuccess: castTestDRModsSurReussite(lanceur, 'focalisation', ctx, cat),
     extendedDrTarget: ni,
-    meta: { sort: spell.id, source: entiteDAction('focalisation'), ...(toujours ? { modificateurDR: toujours } : {}) },
+    meta: { sort: spell.id, source: entiteDAction('focalisation') },
     annulable: {},
   }, cat);
 }

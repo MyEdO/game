@@ -8,7 +8,7 @@
  */
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { environmentNIMods, environmentTestDR, environmentWidensCrit, lignesDuLieu, modDR } from './magicEnvironment';
+import { environmentNIMods, environmentWidensCrit, lignesDuLieu, modDR } from './magicEnvironment';
 import {
   findArcanePhenomenonById, findSaturationLevelById, type ArcaneData, type ArcanePhenomenon,
   type PhenomenonTest, type PhenomenonTestMod, type SaturationLevel,
@@ -17,7 +17,7 @@ import {
   resolveCasting, resolveFocus, castLandProbability, castTestDRModsInconditionnels, castTestDRModsSurReussite, castingNumberOf,
   focalisationAboutie, focusDRExpectation, niRestantAFocaliser, niSansFocalisation, reserveDeFocalisation, rederiveCastSL,
 } from './magic';
-import type { Combatant } from './types';
+import { sommeDesModificateursDR, type Combatant } from './types';
 import { makeRNG, type RNG } from './dice';
 import { GRIMOIRE_NI_MODS } from './grimoire';
 import { effectiveCastingNumber } from './castingNumber';
@@ -108,6 +108,9 @@ const ON = catalogueDeTest({ ...LIVRE_D_INCANTATION, 'arcane-phenomena.json': TE
 const spell = (domainId: string | null) => (domainId === null ? {} : { domainId: { id: domainId } });
 const sorcier = (talents: { talentId: string; spec?: string }[] = []): Combatant =>
   ({ id: 'c1', label: 'Sorcier', talents } as unknown as Combatant);
+
+/** Le DR du lieu à un Test : la somme de ses lignes. */
+const environmentTestDR = (...lu: Parameters<typeof lignesDuLieu>): number => sommeDesModificateursDR(lignesDuLieu(...lu));
 
 describe('option du catalogue', () => {
   it('DÉSACTIVÉE : aucun modificateur, même dans une zone en Saturation Extrême', () => {

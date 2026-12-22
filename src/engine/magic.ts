@@ -62,7 +62,7 @@ import {
   domainWindDR,
 } from './domainAttributes';
 import type { WindContext } from './domainAttributes';
-import { environmentTestDR, environmentWidensCrit, environmentNIMods } from './magicEnvironment';
+import { lignesDuLieu, environmentWidensCrit, environmentNIMods } from './magicEnvironment';
 import type { MagicEnvironment } from './magicEnvironment';
 import { issueDeMarge } from './issueDeTest';
 import { effectiveCastingNumber } from './castingNumber';
@@ -73,7 +73,18 @@ import { LOCALISATIONS_DE_COUP } from './localisations';
 import { casesDansLaPortee, casesDansLaPorteeSansPlancher, rayonDuDisque } from './grid';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { MINUTES_PER_DAY, minutesUntilNext, dawnMinute } from './clock';
-import { ALL_MAGIC, Combatant, DIFFICULTE_PAR_DEFAUT, HitLocation, Difficulty, CharKey, CastPenalty, type ItemInstance } from './types';
+import {
+  ALL_MAGIC,
+  Combatant,
+  DIFFICULTE_PAR_DEFAUT,
+  HitLocation,
+  Difficulty,
+  CharKey,
+  CastPenalty,
+  sommeDesModificateursDR,
+  type ItemInstance,
+  type LigneDeDR,
+} from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
@@ -548,13 +559,23 @@ export function talentTestSLBonus(
   return n;
 }
 
-/** +DR de Talent au LANCEMENT (LDB 10) : `talentTestSLBonus` sur la Compétence d'incantation (id + spec),
- *  PLUS les auras de +DR (`skillDRBonus` ; projection des auras : `src/engine/conditions.ts`,
- *  vocabulaire des déclencheurs : `docs/vocabulaire-mecanique.md`). Le
- *  casting n'a pas de vue de combat → les `when` ne s'appliquent pas (aucun talent d'incantation n'en a). */
-export function castTestTalentDR(c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus(), domaine?: string): number {
-  // + hors de son terrain : −DR à TOUS les Tests, l'incantation comprise (Créature marine, MDG 16 l.17).
-  return talentTestSLBonus(c, { skill }, undefined, cat) + skillDRBonus(c, skill, domaine, cat) + offTerrainTestDR(c, cat);
+/** Les lignes de DR d'une réussite au LANCEMENT : une par Talent lié à la Compétence d'incantation (`matchApplies`, comme
+ *  `talentTestSLBonus`), une pour les bonus de DR des autres porteurs (`skillDRBonus`, auras comprises), une hors de son
+ *  terrain (`offTerrainTestDR`). Le casting n'a pas de vue de combat : les `when` ne s'appliquent pas.
+ *  LDB 10 l.19 ; MDG 16 l.17 */
+export function castTestTalentDR(c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus(), domaine?: string): LigneDeDR[] {
+  const talents = effectiveTalents(c, cat).flatMap((inst) => {
+    const talent = entreeDe('talents', inst.talentId, cat);
+    return talent?.test?.matches?.some((m) => matchApplies(m, inst, { skill }, () => false))
+      ? [{ label: talent.label, dr: inst.times, famille: 'jet' as const, ref: { category: 'talents', id: talent.id } }] : [];
+  });
+  const bonusDesPorteurs = skillDRBonus(c, skill, domaine, cat);
+  const horsTerrain = offTerrainTestDR(c, cat);
+  return [
+    ...talents,
+    ...(bonusDesPorteurs ? [{ label: t('roll.bonusDeDR'), dr: bonusDesPorteurs, famille: 'jet' as const }] : []),
+    ...(horsTerrain ? [{ label: t('incantation.dr.horsDeSonTerrain'), dr: horsTerrain, famille: 'circonstance' as const }] : []),
+  ];
 }
 
 /**
@@ -830,33 +851,49 @@ export interface CastTestModsContext {
   sea?: { atSea?: boolean; wind?: string | null };
   /** Rubrique de VENT du Domaine (VDM 04 l.48-56 et ses 7 homologues). */
   wind?: WindContext;
-  /** État magique du LIEU, lu par `environmentTestDR` : ce que chaque phénomène apporte, sous la règle optionnelle que sa
+  /** État magique du LIEU, lu par `lignesDuLieu` : ce que chaque phénomène apporte, sous la règle optionnelle que sa
    *  donnée désigne ; rien pour une Prière. VDM 14 l.26 ; EER p.69, p.149-159 */
   env: MagicEnvironment;
 }
 
-/** DR d'un Test de la famille Incantation qui ne vaut que sur une réussite : `castTestTalentDR` sur sa Compétence, et la part
- *  du lieu qui la demande. LDB 10 l.19 ; LDB 46 l.22-24, l.130, l.156 ; LDB 40 l.13 ; EER p.149-159 */
-export function castTestDRModsSurReussite(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext, cat: Catalogue = catalogueDuProcessus()): number {
-  const spell = kind === 'dissipation' ? null : ctx.spell ?? null;
-  const info = kind === 'incantation' && spell ? castInfo(spell) : null;
-  const skill: RefDesignee = info ? info.skill : kind === 'focalisation' ? { id: 'focalisation' } : kind === 'dissipation' ? { id: 'langue', spec: 'magick' } : { id: 'langue' };
-  return castTestTalentDR(caster, skill, cat, spell ? domaineDuLancement(caster, spell, cat) : undefined)
-    + environmentTestDR(spell ?? {}, kind, 'reussite', ctx.env, caster, cat);
+/** Les lignes de DR propres à un Test de la famille Incantation, SOURCE UNIQUE de ce que le moteur compte et de ce que
+ *  l'écran montre. `toujours` : armure, mer, vent du Domaine et part du lieu sans condition ; `reussite` : Talents
+ *  (`castTestTalentDR`) et part du lieu qui demande une réussite. LDB 46 l.22-24, l.130, l.150, l.156 ; LDB 10 l.19 ;
+ *  LDB 40 l.13 ; MDG 02 l.182-186 ; VDM 04 l.48-56 ; VDM 14 l.26, l.160, l.167, l.249 ; EER p.149-159 */
+export function lignesDuTestDeMagie(
+  caster: Combatant, kind: CastTestKind, part: 'toujours' | 'reussite', ctx: CastTestModsContext, cat: Catalogue = catalogueDuProcessus(),
+): LigneDeDR[] {
+  const spell = kind === 'dissipation' || !ctx.spell ? null : auDomaineDuLancement(caster, ctx.spell, cat);
+  const lieu = lignesDuLieu(spell ?? {}, kind, part, ctx.env, caster, cat);
+  if (part === 'reussite') {
+    const skill: RefDesignee = kind === 'focalisation' ? { id: 'focalisation' }
+      : kind === 'dissipation' ? incantationArcane().skill
+        : spell ? castInfo(spell).skill : { id: 'langue' };
+    return [...castTestTalentDR(caster, skill, cat, spell?.domainId?.id), ...lieu];
+  }
+  const armure = kind === 'dissipation' ? 0 : armourCastDRPenalty(caster, undefined, cat);
+  const mer = !spell ? 0 : kind === 'focalisation'
+    ? domainSeaFocalisationDR(spell, !!ctx.sea?.atSea, cat)
+    : domainSeaIncantationDR(spell, !!ctx.sea?.atSea, ctx.sea?.wind, cat);
+  const vent = spell && kind !== 'dissipation' ? domainWindDR(spell, kind, ctx.wind ?? {}, cat) : 0;
+  const duDomaine = { famille: 'circonstance' as const, ...(spell?.domainId ? { ref: { category: 'domains', id: spell.domainId.id } } : {}) };
+  const nomDuVent = ventDuDomaine(spell?.domainId?.id, cat) ?? '';
+  return [
+    ...(armure ? [{ label: t('incantation.dr.armure'), dr: -armure, famille: 'jet' as const }] : []),
+    ...(mer ? [{ label: t('incantation.dr.mer', { vent: nomDuVent }), dr: mer, ...duDomaine }] : []),
+    ...(vent ? [{ label: t('incantation.dr.vent', { vent: nomDuVent }), dr: vent, ...duDomaine }] : []),
+    ...lieu,
+  ];
 }
 
-/** DR d'un Test de la famille Incantation qui vaut sur une réussite comme sur un échec : armure, mer, vent du Domaine,
- *  part du lieu sans condition. LDB 46 l.150 ; MDG 02 l.182-186 ; VDM 04 l.48-56 ; VDM 14 l.26, l.160, l.167, l.249 */
+/** La somme des lignes d'une réussite (`lignesDuTestDeMagie`). LDB 10 l.19 */
+export function castTestDRModsSurReussite(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext, cat: Catalogue = catalogueDuProcessus()): number {
+  return sommeDesModificateursDR(lignesDuTestDeMagie(caster, kind, 'reussite', ctx, cat));
+}
+
+/** La somme des lignes de toute issue (`lignesDuTestDeMagie`). LDB 46 l.150 */
 export function castTestDRModsInconditionnels(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext, cat: Catalogue = catalogueDuProcessus()): number {
-  const spell = kind === 'dissipation' || !ctx.spell ? null : auDomaineDuLancement(caster, ctx.spell, cat);
-  const pen = kind === 'dissipation' ? 0 : armourCastDRPenalty(caster, undefined, cat);
-  const seaDR = spell
-    ? (kind === 'focalisation'
-      ? domainSeaFocalisationDR(spell, !!ctx.sea?.atSea, cat)
-      : domainSeaIncantationDR(spell, !!ctx.sea?.atSea, ctx.sea?.wind, cat))
-    : 0;
-  const windDR = spell ? domainWindDR(spell, kind === 'focalisation' ? 'focalisation' : 'incantation', ctx.wind ?? {}, cat) : 0;
-  return -pen + seaDR + windDR + environmentTestDR(spell ?? {}, kind, 'toujours', ctx.env, caster, cat);
+  return sommeDesModificateursDR(lignesDuTestDeMagie(caster, kind, 'toujours', ctx, cat));
 }
 
 /** Applique à un jet DÉJÀ obtenu ses modificateurs propres — même source pour le jet RNG, l'estimation, un dé SAISI

@@ -2866,6 +2866,12 @@ export const fr = {
   // Fenêtre d'incantation — libellés lus par `fenetreDIncantation` (`noyau/fenetreDIncantation.ts`), le web et tout hôte.
   'incantation.titre': 'Incantation',
   'incantation.titrePriere': 'Prière',
+  'incantation.dr.armure': 'Armure',
+  'incantation.dr.mer': '{vent} en mer',
+  'incantation.dr.vent': 'Vent : {vent}',
+  'incantation.dr.saturation': 'Saturation : {palier}',
+  'incantation.dr.horsDeSonTerrain': 'Hors de son terrain',
+  'incantation.dr.surReussite': '{ligne}, si le Test réussit',
   'incantation.ton.aVoixHaute': 'À voix haute',
   'incantation.ton.discretement': 'Discrètement',
   'incantation.forme': '{arme} · {groupe}',

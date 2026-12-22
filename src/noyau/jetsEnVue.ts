@@ -989,13 +989,15 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const r = pc.result;
     const revele = jetFigeRevele(s, JET_FIGE.incantation(s, pc, contreSortAttendu(s, pc)));
     const ligneDeLaFenetre = fenetreDIncantation(s)?.ligne;
+    if (!ligneDeLaFenetre) return null;
     const annonce = !r || revele ? ligneDeLaFenetre : undefined;
     const sort = entreeDe('spells', pc.spellId, cat);
-    return vue('incantation', [ligne(pc.casterId, ligneDeLaFenetre?.label ?? '', r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce?.target, {
+    return vue('incantation', [ligne(pc.casterId, ligneDeLaFenetre.label, r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce?.target, {
       masque: revele ? undefined : 'roll',
       critique: !!r && !!sort && incantationCritique(r, sort),
       ...referencesDIncantation(pc.spellId, cat),
       mods: annonce?.mods,
+      modsDR: annonce?.modsDR,
       composition: annonce && compositionDuJet(annonce),
     }, cat)]);
   },

@@ -281,7 +281,7 @@ describe('Avantage en combat (LDB Déplacement l.37 : +10 par point)', () => {
   });
 });
 import { createHero } from './character';
-import { modificateurDeDifficulte, montantDe } from './types';
+import { modificateurDeDifficulte, montantDe, sommeDesModificateursDR } from './types';
 import type { ActiveEffect, Characteristics, Combatant, ItemInstance, SkillInstance, Weapon } from './types';
 import { effectiveChar } from './characteristics';
 import { endOfRound } from './conditions';
@@ -722,8 +722,8 @@ describe('Magie — compétences Avancées (gating)', () => {
     const sans = caster({ intelligence: 80 }, skills);
     const avec = caster({ intelligence: 80 }, skills);
     avec.talents = [{ talentId: 'diction-instinctive', times: 2 }];
-    expect(castTestTalentDR(avec, { id: 'langue', spec: 'magick' })).toBe(2);
-    expect(castTestTalentDR(sans, { id: 'langue', spec: 'magick' })).toBe(0);
+    expect(sommeDesModificateursDR(castTestTalentDR(avec, { id: 'langue', spec: 'magick' }))).toBe(2);
+    expect(sommeDesModificateursDR(castTestTalentDR(sans, { id: 'langue', spec: 'magick' }))).toBe(0);
     // même graine = même d100 : sur un jet RÉUSSI, le DR final diffère exactement du niveau du Talent
     for (let seed = 1; seed <= 6; seed++) {
       const a = resolveCasting(sans, FLECHETTE, makeRNG(seed), undefined, undefined, undefined, undefined, {});
@@ -735,7 +735,7 @@ describe('Magie — compétences Avancées (gating)', () => {
   it('un Talent lié à une AUTRE Langue ne booste pas l’incantation (Langue (Magick) exigé)', () => {
     const c = caster({ intelligence: 80 });
     c.talents = [{ talentId: 'linguistique', times: 3 }]; // test data : « Langue (Toutes) » ? — ne doit pas matcher Magick
-    expect(castTestTalentDR(c, { id: 'langue', spec: 'magick' })).toBe(0);
+    expect(sommeDesModificateursDR(castTestTalentDR(c, { id: 'langue', spec: 'magick' }))).toBe(0);
   });
 
   it('Harmonisation aethyrique ×N : +N DR aux Tests de Focalisation réussis (LDB 10 l.19)', () => {

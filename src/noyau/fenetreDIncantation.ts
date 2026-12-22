@@ -32,7 +32,7 @@ import {
 } from '../engine/magic';
 import type { TestDesigne } from '../engine/skills';
 import { extraTargetCapacity, missileOvercastDamageBonus, overcastSourceOf, overcastStepCost, type OvercastAxis } from '../engine/overcast';
-import type { ModLine } from '../engine/types';
+import type { LigneDeDR, ModLine } from '../engine/types';
 import { t } from '../i18n';
 import type { EntreeDuCoup, RefusDuCanal } from '../engine/journal';
 import { coupDuProjectile } from '../engine/combat';
@@ -59,11 +59,12 @@ interface SurincantationEnVue {
   jetsSurLeTableau: { choisis: number; max: number; refusDeDecliner: RefusDuCanal | null; refusDeRefaire: RefusDuCanal | null } | null;
 }
 
-/** La ligne du jet du lanceur : le Test, sa valeur et ses modificateurs, la cible, et le d100 tombé (`null` avant). */
+/** La ligne du jet du lanceur : le Test, sa valeur et ses modificateurs, ses lignes de DR, la cible, et le d100 tombé (`null` avant). */
 interface LigneDIncantation {
   label: string;
   base: number;
   mods: ModLine[];
+  modsDR?: LigneDeDR[];
   target: number;
   jet: { roll: number; target: number; sl: number; success: boolean } | null;
 }
@@ -241,7 +242,8 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const zoneNonResolue = !!pc.zone && !pc.zone.center;
   const forme = pc.zone ? formeDuLancer(s, pc, effectiveSpellOf(pc, cat) ?? sort, lanceur, cat) : null;
   const zoneAPoser = zoneNonResolue && ancreDeLaZdE(sort) === 'point';
-  const apercu = previewCast(lanceur, sort, { missile: pc.missile, jete: !!res, ctx: { s, target: cible, skipWard: zoneNonResolue } }, cat);
+  const jet = res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, cibleBrute(res)).success } : null;
+  const apercu = previewCast(lanceur, sort, { missile: pc.missile, ...(jet ? { jete: jet } : {}), ctx: { s, target: cible, skipWard: zoneNonResolue } }, cat);
   const formes = conjureFormOptions(lanceur, cat);
   const optionsDeCibles = choixDeCiblesEnAttente(s);
   const valeurDeCibles = choixDeCiblesRetenu(optionsDeCibles, pc.choixDeCibles)?.id ?? null;
@@ -265,7 +267,8 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
       base: apercu.base,
       mods: apercu.mods,
       target: apercu.target,
-      jet: res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, cibleBrute(res)).success } : null,
+      ...(apercu.modsDR ? { modsDR: apercu.modsDR } : {}),
+      jet,
     },
     // LDB 40 l.40-42
     ton: montre('discret')

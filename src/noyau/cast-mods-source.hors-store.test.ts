@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
 import {
   resolveCasting, resolveFocus, castingValue, castLandProbability,
-  castTestDRModsInconditionnels, castTestDRModsSurReussite, incantationArcane, drDuJetDeFocalisation,
+  castTestDRModsInconditionnels, castTestDRModsSurReussite, lignesDuTestDeMagie, incantationArcane, drDuJetDeFocalisation,
 } from '../engine/magic';
 import type { SpellLike } from '../engine/magic';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
@@ -188,6 +188,18 @@ describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates p
     expect(SUR(NU(), 'dissipation', { env: ATTENUATION }), 'modificateur de lieu rangé dans la part de réussite').toBe(0);
     retablirLaPartie('magie-vdm-environnementale');
     expect(INC(NU(), 'dissipation', { env: ATTENUATION }), 'option désactivée : le lieu modifie quand même le Test').toBe(0);
+  });
+
+  it('chaque ligne nomme ce qui la porte et ouvre sa fiche', () => {
+    reglerLaPartie('magie-vdm-environnementale', true);
+    const lignes = (c: Combatant, part: 'toujours' | 'reussite', sort: string) =>
+      lignesDuTestDeMagie(c, 'incantation', part, { spell: SORT(sort), sea: TEMPETE, env: { ...ATTENUATION, saturationLevelId: 'basse' } })
+        .map((l) => [l.label, l.dr, l.ref?.category, l.ref?.id]);
+    const LIEU = [['Saturation : Basse', -1, 'arcanePhenomena', 'basse'], [expect.any(String), -2, 'arcanePhenomena', 'pierre-gardienne-attenuation']];
+    expect(lignes(ARME(), 'toujours', 'lumiere')).toEqual([['Armure', -PA, undefined, undefined], ['Vent : Hysh', -1, 'domains', 'lumiere'], ...LIEU]);
+    expect(lignes(NU(), 'toujours', 'cieux')).toEqual([['Azyr en mer', 1, 'domains', 'cieux'], ...LIEU]);
+    expect(lignes(DICTION(), 'reussite', 'feu')).toEqual([['Diction instinctive', 2, 'talents', 'diction-instinctive']]);
+    retablirLaPartie('magie-vdm-environnementale');
   });
 
   it('+DR de Domaine pour la prochaine aventure (CRB 046 l.17) : l’Incantation et la Focalisation du seul Domaine visé', () => {

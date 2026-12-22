@@ -11,9 +11,10 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { MagicEnvironment } from '../engine/magicEnvironment';
 import { castLandProbability, focusDRExpectation } from '../engine/magic';
-import { estJete } from '../engine/tests';
-import type { Combatant } from '../engine/types';
+import { estJete, isDoubleRoll } from '../engine/tests';
+import { sommeDesModificateursDR, type Combatant, type LigneDeDR } from '../engine/types';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
@@ -34,7 +35,8 @@ const BETE = sortDeTest('sort-de-la-bete', { cn: 2, domainId: { id: 'bete' }, du
 const MORTS = sortDeTest('sort-de-necromancie', { cn: 1, domainId: { id: 'necromancie' }, duration: ROUNDS, effects: EFFET });
 const PRIERE = sortDeTest('priere-du-lieu', { family: 'beni', cn: undefined, duration: ROUNDS, effects: EFFET });
 const TRAIT = sortDeTest('trait-de-la-bete', { cn: 2, domainId: { id: 'bete' }, missile: true, damage: 4, range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'count', n: 1 } });
-poserLesSorts(BETE, MORTS, PRIERE, TRAIT);
+const CIEUX = sortDeTest('sort-des-cieux', { cn: 2, domainId: { id: 'cieux' }, duration: ROUNDS, effects: EFFET });
+poserLesSorts(BETE, MORTS, PRIERE, TRAIT, CIEUX);
 
 const NUE: MagicEnvironment = {};
 const EMPREINT: MagicEnvironment = { phenomena: [{ id: 'empreint-de-ghur' }] };
@@ -49,7 +51,7 @@ const ELAN_DE_DISSIPATION = 2;
 const ETEIGNOIR: MagicEnvironment = { phenomena: [{ id: 'eteignoir-de-test' }] };
 
 /** Le catalogue vivant, plus trois lieux de fixture aux clauses qu'aucun lieu livré ne porte seules. */
-function catalogueDuLieu(): Catalogue {
+function catalogueDuLieu(coeur: '4e' | '5e' = '4e'): Catalogue {
   const source = { book: 'empire-en-ruine', page: 69 };
   const lieu = (id: string, champs: object) => ({ id, label: id, kind: 'site', source, testMods: [], ...champs });
   const document = BIBLIOTHEQUE['arcane-phenomena.json'] as { phenomena: readonly unknown[] };
@@ -61,7 +63,7 @@ function catalogueDuLieu(): Catalogue {
       lieu('source-vive-de-test', { niMods: [{ delta: -1, source, desc: '' }] }),
       lieu('eteignoir-de-test', { testMods: [{ tests: ['dissipation'], dr: ELAN_DE_DISSIPATION, surReussite: true, source, desc: '' }] }),
     ] },
-  }, { regles: {} });
+  }, { regles: {}, coeur });
 }
 
 let banc: Banc;
@@ -76,12 +78,15 @@ const mage = (id: string, kind: Combatant['kind'] = 'heros', domaine = 'bete'): 
     { id: 'priere', characteristic: 'sociabilite', advances: 10 },
   ],
   talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }, { talentId: 'beni', spec: 'sigmar', times: 1 }],
-  spells: [BETE.id, MORTS.id, PRIERE.id, TRAIT.id], pos: { x: 5, y: 5 },
+  spells: [BETE.id, MORTS.id, PRIERE.id, TRAIT.id, CIEUX.id], pos: { x: 5, y: 5 },
 });
 
 /** Le groupe `party` entre dans une scène d'état magique `magie`, par le chargement d'un projet. */
-function entrer(magie: MagicEnvironment, ...party: Combatant[]): void {
-  banc = ouvrirLeBanc({ desFixes: true, catalogue: catalogueDuLieu(), etat: { party } });
+function entrer(magie: MagicEnvironment, ...party: Combatant[]): void { entrerAuCoeur('4e', magie, ...party); }
+
+/** `entrer`, sous le cœur de règles `coeur`. */
+function entrerAuCoeur(coeur: '4e' | '5e', magie: MagicEnvironment, ...party: Combatant[]): void {
+  banc = ouvrirLeBanc({ desFixes: true, catalogue: catalogueDuLieu(coeur), etat: { party } });
   g().chargerLeProjet({ scenes: [{ ...emptyScene('lieu', 20, 20), ...(magie === NUE ? {} : { magie }) }], entryId: 'lieu', projet: null });
   expect(magieDuLieu(g()), 'prémisse : l’état du lieu vaut là où se tient le groupe').toEqual(magie);
 }
@@ -130,8 +135,8 @@ const voies = (magie: MagicEnvironment, sort: string, de: number) => {
 };
 const DE = 1;
 const DES_VOIES = ['naturel', 'saisi', 'relance', 'resilience', 'resilienceAuDe'] as const;
-const surChaqueVoie = <T,>(v: T) => Object.fromEntries(DES_VOIES.map((voie) => [voie, v]));
-const drDesVoies = (v: ReturnType<typeof voies>) => Object.fromEntries(DES_VOIES.map((voie) => [voie, v[voie].dr]));
+const surChaqueVoie = <T,>(v: T) => tableTotale(DES_VOIES, () => v);
+const drDesVoies = (v: ReturnType<typeof voies>) => tableTotale(DES_VOIES, (voie) => v[voie].dr);
 
 beforeEach(() => { banc = ouvrirLeBanc(); });
 afterEach(() => { vi.restoreAllMocks(); });
@@ -190,6 +195,81 @@ describe('Incantation : chaque voie du jet lit le lieu', () => {
   });
 });
 
+/** Un mage en armure (2 PA au corps), au Talent de Langue (Magick) pris une fois. */
+const mageEnArmure = (id = 'm', kind: Combatant['kind'] = 'heros'): Combatant => {
+  const nu = mage(id, kind);
+  return { ...nu, talents: [...nu.talents, { talentId: 'diction-instinctive', times: 1 }],
+    items: [{ id: 'plastron', kind: 'armor', label: 'Plastron', equipped: true, pa: 2, locs: ['corps'] }] as unknown as Combatant['items'] };
+};
+const CHATEAU_DE_GHUR: MagicEnvironment = { phenomena: [{ id: 'chateau-reiksguard' }, { id: 'empreint-de-ghur' }] };
+const lues = (lignes: readonly LigneDeDR[] | undefined) => (lignes ?? []).map((l) => [l.label, l.dr]);
+const jetEnVue = () => {
+  const l = garanti(jetsEnVue(g()).find((j) => j.flux === 'incantation'), 'incantation', 'jet en vue').lignes[0];
+  if (l.genre !== 'test') throw new Error('la ligne d’incantation n’est pas un Test');
+  return l;
+};
+
+describe('les DR propres au Test se lisent à l’écran', () => {
+  /** CRB 024 l.43-48 */
+  const STUPEFIANT = 5;
+  const TOUJOURS = [['Armure', -2], ['Château Reiksguard', -3]];
+
+  it.each(['4e', '5e'] as const)('%s : en armure au Château, une ligne chacun, et le DR affiché est celui du dé plus ses lignes, à chaque dé', (coeur) => {
+    /** Le jet affiché du mage à chaque dé, dans le lieu `magie`. */
+    const aChaqueDe = (magie: MagicEnvironment, m: Combatant) => {
+      entrerAuCoeur(coeur, magie, m);
+      return Array.from({ length: 100 }, (_, i) => {
+        banc.setState({ pendingCast: null, pendingCascade: null });
+        g().incanterLeSort('m', BETE.id);
+        const avant = lues(jetEnVue().modsDR);
+        imposerLesD100(i + 1);
+        g().jetLancer('incantation');
+        const { jet, modsDR } = jetEnVue();
+        return { avant, apres: lues(modsDR), somme: sommeDesModificateursDR(modsDR), jet: garanti(jet, 'm', 'jet affiché') };
+      });
+    };
+    const nus = aChaqueDe(NUE, mage('m'));
+    const jets = aChaqueDe(CHATEAU_DE_GHUR, mageEnArmure());
+    expect(jets[0].avant).toEqual([...TOUJOURS, ['Diction instinctive, si le Test réussit', 1], ['Empreint de *Ghur*, si le Test réussit', 1]]);
+    expect(nus.every((n) => n.avant.length === 0 && n.apres.length === 0), 'prémisse : sans armure ni lieu, aucune ligne').toBe(true);
+    for (const [i, { apres, somme, jet }] of jets.entries()) {
+      // Au 5e, un double borne le DR au palier Stupéfiant, lignes comptées. CRB 024 l.43-48
+      if (coeur === '4e' || !isDoubleRoll(i + 1)) expect(jet.dr, `dé ${i + 1}`).toBe(garanti(nus[i].jet.dr, 'm', 'DR du dé') + somme);
+      else expect(Math.abs(garanti(jet.dr, 'm', 'DR affiché')), `double ${i + 1}`).toBeGreaterThanOrEqual(STUPEFIANT);
+      expect(apres, `dé ${i + 1}`).toEqual(jet.reussi ? [...TOUJOURS, ['Diction instinctive', 1], ['Empreint de *Ghur*', 1]] : TOUJOURS);
+    }
+    expect(new Set(jets.map(({ jet }) => jet.reussi)), 'prémisse : réussites et échecs').toEqual(new Set([true, false]));
+  });
+
+  it('une Prière au Château ne montre pas le lieu (LDB 40 l.13)', () => {
+    entrer(CHATEAU, mage('m'));
+    g().incanterLeSort('m', PRIERE.id);
+    expect(jetEnVue().modsDR).toBeUndefined();
+  });
+
+  it('en mer, la ligne de la mer nomme le Vent du Domaine (MDG 02 l.184)', () => {
+    entrer(NUE, mage('m', 'heros', 'cieux'));
+    banc.setState({ travelPlan: { mode: 'mer', sea: { weather: { vent: 'violente-tempete' } } } as never });
+    g().incanterLeSort('m', CIEUX.id);
+    expect(jetEnVue().modsDR).toEqual([expect.objectContaining({ label: 'Azyr en mer', dr: 1, ref: { category: 'domains', id: 'cieux' } })]);
+  });
+
+  it('le jet d’un ennemi, caché à qui peut le contrer, ne révèle aucune ligne ; révélé, il les montre', () => {
+    const m = mage('m');
+    entrer(CHATEAU_DE_GHUR, m);
+    combattre(m, mageEnArmure('e', 'ennemi'));
+    banc.setState({ pendingCast: { casterId: 'e', targetId: 'm', spellId: BETE.id, missile: false, result: null } });
+    openCastCascade(g, banc.setState, vivant('e'));
+    imposerLesD100(DE);
+    g().jetLancer('incantation');
+    const cache = jetEnVue();
+    expect([cache.jet, cache.mods, cache.modsDR, cache.cible]).toEqual([null, undefined, undefined, null]);
+    vivant('m').dispelledThisRound = true;
+    banc.setState({ battle: { ...g().battle! } });
+    expect(lues(jetEnVue().modsDR)).toEqual([...TOUJOURS, ['Diction instinctive', 1], ['Empreint de *Ghur*', 1]]);
+  });
+});
+
 describe('le NI du lieu est le même partout (VDM 14 l.353)', () => {
   it('à la fenêtre, à la ligne de jet, sur chaque voie du jet, après « +1 DR » et comme cible de Focalisation', () => {
     const ni = (BETE.cn ?? 0) + HAUSSE;
@@ -199,7 +279,7 @@ describe('le NI du lieu est le même partout (VDM 14 l.353)', () => {
     expect([fenetre.ni, fenetre.ligne.label]).toEqual([ni, `Incantation / NI ${ni}`]);
     expect(jetsEnVue(g()).find((j) => j.flux === 'incantation')?.lignes[0]).toMatchObject({ test: `Incantation / NI ${ni}` });
     const lues = voies(PUITS, BETE.id, DE);
-    expect(Object.fromEntries(DES_VOIES.map((v) => [v, lues[v].ni]))).toEqual(surChaqueVoie(ni));
+    expect(tableTotale(DES_VOIES, (v) => lues[v].ni)).toEqual(surChaqueVoie(ni));
     expect([lues.resilience.dr, lues.resilienceAuDe.dr], 'la Résilience fait partir le Sort (LDB 17 l.75)').toEqual([ni, ni]);
     lancer(PUITS, BETE.id, DE);
     const avant = incantation().sl;
@@ -233,6 +313,24 @@ describe('le NI du lieu est le même partout (VDM 14 l.353)', () => {
 });
 
 describe('Focalisation', () => {
+  it.each(['4e', '5e'] as const)('%s : ses lignes de tout jet s’affichent et comptent une fois, à chaque dé (LDB 46 l.150 ; EER p.69)', (coeur) => {
+    const focaliser = (magie: MagicEnvironment, m: Combatant, de: number) => {
+      entrerAuCoeur(coeur, magie, m);
+      g().focaliserLeSort('m', BETE.id);
+      const { id, modsDR } = courante();
+      g().jetLancer('cascade', id);
+      g().jetImposerLeResultat('cascade', de, id);
+      const r = courante().result;
+      if (!estJete(r)) throw new Error('Focalisation non jetée');
+      return { lignes: lues(modsDR), dr: r.sl };
+    };
+    for (const de of [DE, 40, 95]) {
+      const { lignes, dr } = focaliser(CHATEAU, mageEnArmure(), de);
+      expect(lignes).toEqual([['Armure', -2], ['Château Reiksguard', -3]]);
+      expect(dr, `dé ${de}`).toBe(focaliser(NUE, mage('m'), de).dr - 5);
+    }
+  });
+
   it('au château, l’étape perd 3 DR, 6 pour la Nécromancie ; empreint de Ghur, rien (EER p.69, p.149)', () => {
     const dr = (magie: MagicEnvironment, sort: string, domaine: string) => {
       entrer(magie, mage('m', 'heros', domaine));
