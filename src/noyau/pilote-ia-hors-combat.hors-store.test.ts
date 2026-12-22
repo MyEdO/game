@@ -9,7 +9,7 @@ import { engage } from './creation/engagement.testkit';
 import { placeDuHeros } from './compagnies';
 import { jouerPourLIA } from './cascade';
 import { garanti } from '../lib/garanti';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 
 /** Le groupe `a1` et la compagnie formée avec `b1`, hors combat. */
 function ouvrir(): Banc {
@@ -28,7 +28,7 @@ describe('le pilote IA joue le verbe du joueur hors combat (MyEdO/game#5214)', (
     expect(banc.getState().battle).toBeNull();
     const avant = banc.getState();
     const refus = jouerPourLIA(banc.getState, 'b1', (a) => a.ecrireLHistorique('b1', { destinee: 'Venger son frère' }));
-    expect(refus).toBe(humanizeRefus({ motif: 'personnage' }));
+    expect(refus).toBe(humanizeRefus({ motif: 'inapteALaDestinee' }));
     expect(banc.getState(), 'rien ne bouge, journal compris').toBe(avant);
     banc.actions.ecrireLHistorique('b1', { destinee: 'Venger son frère' });
     expect(banc.getState().refus?.texte, 'le joueur lit le même refus au journal').toBe(refus);

@@ -25,7 +25,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { CascadeStep } from './pendings';
 import { texteDe } from '../engine/journal.testkit';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { escaleEnVue } from './escaleEnVue';

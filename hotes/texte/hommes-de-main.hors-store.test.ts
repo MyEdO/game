@@ -34,7 +34,7 @@ describe('les Hommes de main à l’hôte texte', () => {
 
     const refus = t.jouer(verbe('affecterAuPatron', CHEF, MEMBRE));
     expect(refus.erreur).toBeTruthy();
-    expect(refus.texte).toContain(traduire('pf.hommeDeMain.patronLie'));
+    expect(refus.texte).toContain(traduire('refus.patronLie'));
 
     expect(t.jouer(verbe('affecterAuPatron', MEMBRE, null)).erreur).toBeFalsy();
     expect(patronDe(MEMBRE)).toBeUndefined();

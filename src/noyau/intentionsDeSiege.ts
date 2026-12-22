@@ -17,7 +17,7 @@ import { ACTIONS_DU_MONDE, ACTIONS_INVITEES, CLASSE_DES_ACTIONS_DU_NOYAU, type A
 import { worldSeat } from './sieges';
 import { refusDeLaTenue } from './compagnies';
 import type { RaisonDuRefus } from '../engine/journal';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { catalogueDu } from '../engine/catalogueDu';
 
 type Table = typeof FLOW_VERBS;
@@ -41,7 +41,7 @@ function classeDe(action: string): ClasseCoop | undefined {
  *  par l'IA (`compagnieTenueDeLIntention`) se refuse à tout siège, solo compris (#5214). Sinon `null` en solo, pour un verbe
  *  que la table ne route pas au siège (ni `invité`, ni de jet, ni `monde`), ou que la route donne à ce siège ; le geste
  *  qu'elle donne au siège du monde dit le refus de la décision de groupe (`refusDeDecisionDeGroupe`), tout autre
- *  `coop.intentRefused`. */
+ *  `refus.jetFerme.horsSiege`. */
 export function refusDuSiege(s: Jeu, appel: { type: string; args?: readonly unknown[] }): RaisonDuRefus | null {
   const args = [...(appel.args ?? [])];
   const tenue = refusDeLaTenue(compagnieTenueDeLIntention(s, appel.type, args));

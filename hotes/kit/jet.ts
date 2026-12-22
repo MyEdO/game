@@ -51,7 +51,7 @@ export const campDuTesteur = ({ cote = '', portrait, nom: nomme, ligne, seuil, d
 /** Le verdict d'un jet tombé, au centre : le cadre du centre et ses cinq places (`PLACES_DE_L_ISSUE`), les mêmes quelle
  *  que soit la situation : sur quoi il porte (`sous`) ; l'issue en un `mot`, de la couleur de son `sens` ; les
  *  `consequences` ; le `dr` en petit ; la `phrase` d'issue. Le contenu de chaque place de la fenêtre. */
-export const verdict = ({ sous, mot, sens, consequences: suites, dr, phrase }: { sous: string; mot: string; sens: SensDuJet; consequences: string; dr: string; phrase: string }): AuxPlaces => ({
+export const verdict = ({ sous, mot, sens, consequences: suites, dr, phrase }: { sous: string; mot: string; sens: SensDuJet | ''; consequences: string; dr: string; phrase: string }): AuxPlaces => ({
   centre: '<div id="verdict" class="grille" data-primitive="verdict"></div>',
   'issue-sous': sousTitre({ texte: sous, cle: 'sous-titre' }),
   'issue-mot': `<div class="mot-du-jet gothique ${sens}" data-primitive="verdict" data-texte="issue"><span>${mot}</span></div>`,
@@ -61,12 +61,12 @@ export const verdict = ({ sous, mot, sens, consequences: suites, dr, phrase }: {
 });
 
 /** Une conséquence d'un jet : son pictogramme dessiné (`null` : sans), son nom, sa valeur, son ton (`gain`, `perte`),
- *  la bulle de son survol ouverte. */
-export interface Consequence { icone: string | null; nom: string; valeur: string; ton: string; bulle: string }
+ *  la bulle de son survol ouverte, ce que son survol dit (`titre`). */
+export interface Consequence { icone: string | null; nom: string; valeur: string; ton: string; bulle: string; titre?: string }
 /** Les conséquences d'un jet, une pièce chacune, de la couleur de son ton : son pictogramme et sa valeur ; sans
  *  pictogramme, son nom écrit, la pièce marquée `data-sans-icone`. */
 export const consequences = (liste: readonly Consequence[]): string =>
-  `<div class="consequences" data-primitive="consequences">${liste.map(({ icone, nom: nomme, valeur, ton, bulle }) => `<span class="consequence ${ton}"${icone ? '' : ' data-sans-icone'}>${icone ?? `<span class="nom">${nomme}</span>`}${valeur ? `<b>${valeur}</b>` : ''}${bulle}</span>`).join('')}</div>`;
+  `<div class="consequences" data-primitive="consequences">${liste.map(({ icone, nom: nomme, valeur, ton, bulle, titre }) => `<span class="consequence ${ton}"${icone ? '' : ' data-sans-icone'}${titre ? ` data-bulle="${titre}"` : ''}>${icone ?? `<span class="nom">${nomme}</span>`}${valeur ? `<b>${valeur}</b>` : ''}${bulle}</span>`).join('')}</div>`;
 
 /** Au bout des gestes, sous sa `rubrique` : les `portraits` des héros qui peuvent porter le Test, celui de rang
  *  `choisi` désigné. */

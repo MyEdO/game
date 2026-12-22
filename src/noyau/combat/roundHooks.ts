@@ -43,7 +43,7 @@ import { surnombreSubi } from './surnombre';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rollWindsOfMagic, hasSecondeVue } from '../../engine/windsOfMagic';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { elanDe, faitDElan, perdreLElan } from '../../engine/elan';
+import { elanDe, perdreLElan } from '../../engine/elan';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t, deElide } from '../../i18n';
 import type { Combatant } from '../../engine/types';
@@ -367,9 +367,8 @@ export const TABLES = {
           if (isOutOfAction(c, catalogue) || elanDe(c) <= 0) continue;
           const surnombre = surnombreSubi(battle.combatants, c, catalogue);
           if (!surnombre) continue;
-          const avant = elanDe(c);
-          perdreLElan(c, 1, 'surnombre', catalogue);
-          sink(entreeDeFait(c, faitDElan(c, elanDe(c) - avant, elanDe(c), catalogue), { entite: { kind: 'regle', id: 'superiorite-numerique' } }), c);
+          const perte = perdreLElan(c, 1, 'surnombre', catalogue);
+          if (perte) sink(entreeDeFait(c, perte, { entite: { kind: 'regle', id: 'superiorite-numerique' } }), c);
         }
       },
     },

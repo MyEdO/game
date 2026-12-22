@@ -19,7 +19,7 @@ import { coquesAQuai, faitsDeCargaison, nomDuNavire } from './carriers';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cleDeDe, type DemandeDe } from '../engine/ops';
 import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { actorIn, ecrireActeur, rencontreEngagee } from './monde/combatants';
@@ -128,7 +128,7 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
     condition: (p, s, { hostUid }) => {
       if (p.location.kind !== 'avec-son-proprietaire') return { motif: 'pasAvecLeGroupe', geste: 'embarquer' };
       const host = s.possessions.find((h) => h.uid === hostUid && !h.destroyed);
-      if (!host) return { motif: 'embarkNotFound' };
+      if (!host) return { motif: 'possessionIntrouvable' };
       return refusDEmbarquer(p, host, s.possessions);
     },
     autreBout: (_p, s, { hostUid }) => s.possessions.find((h) => h.uid === hostUid && !h.destroyed),
@@ -156,13 +156,13 @@ const proprietaire = (p: Possession, s: EtatDesPossessions): Combatant => s.part
  *  dite au bout de sa chaîne d'hôtes. Condition PARTAGÉE de tout geste qui déplace une possession entre le groupe et un
  *  autre endroit. */
 export function refusDAcces(s: EtatDAcces, chose: Possession | undefined, vus: ReadonlySet<string> = new Set()): RaisonDuRefus | null {
-  if (!chose) return { motif: 'introuvable' };
+  if (!chose) return { motif: 'possessionIntrouvable' };
   if (possessionLaOuEstLeGroupe(s, chose)) return null;
   if (chose.location.kind === 'embarquee' && !vus.has(chose.uid)) {
     const hote = hoteDe(chose, s);
-    return hote ? refusDAcces(s, hote, new Set([...vus, chose.uid])) : { motif: 'introuvable' };
+    return hote ? refusDAcces(s, hote, new Set([...vus, chose.uid])) : { motif: 'possessionIntrouvable' };
   }
-  return { motif: 'ailleurs', chose: dataLabel(possessionLabel(chose)) };
+  return { motif: 'possessionAilleurs', chose: dataLabel(possessionLabel(chose)) };
 }
 
 /** Refus d'un geste de localisation sur la possession `uid` : la raison affichée, ou `null`. Verdict
@@ -177,7 +177,7 @@ export function refusGestePossession(s: EtatDesPossessions, uid: string, geste: 
 
 /** Refus commun à tout geste : la possession existe, n'est pas abandonnée, et appartient au groupe. */
 function refusDeDetention(s: EtatDesPossessions, p: Possession | undefined): RaisonDuRefus | null {
-  if (!p) return { motif: 'introuvable' };
+  if (!p) return { motif: 'possessionIntrouvable' };
   if (p.destroyed) return { motif: 'dejaAbandonnee' };
   return s.party.some((h) => h.id === p.ownerId) ? null : { motif: 'possessionHorsDuGroupe' };
 }

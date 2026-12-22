@@ -223,7 +223,7 @@ import {
   type SourceDuFait,
 } from '../engine/journal';
 import { refuserGeste } from './refusVisible';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 
 export interface InterludeHeroState {
   /** L'Événement tiré : la table de l'étape (`tableDuHeros` à l'ouverture) et le jet d100 (LDB 22 ; Lustria 87 l.7).

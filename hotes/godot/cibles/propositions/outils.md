@@ -16,7 +16,7 @@ deux documents. L'esquisse de la scène vit dans `sources/outils/editeur.js`, la
 Premières maquettes de la coop et du Compendium : chaque « choix à valider » attend l'utilisateur.
 
 Textes repris du jeu : libellés de `src/i18n/messages/fr.ts` (`coop.*` l.1419-1441, `ecran.salon.*` l.1484-1495,
-`party.slot.invite` l.1286, `groupe.refus.siege`, `ecran.editeur.*`, `ecran.compendium.*` l.892-932) ; talent
+`party.slot.invite` l.1286, `refus.decideParUnAutreSiege`, `ecran.editeur.*`, `ecran.compendium.*` l.892-932) ; talent
 « Négociateur » verbatim de `src/data/talents.json:3325` ; scènes, lieux et routes de
 `projets/jeu-de-role/campagnes/diligence/diligence-projet.json`.
 

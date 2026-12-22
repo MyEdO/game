@@ -31,7 +31,7 @@ import { garanti } from '../lib/garanti';
 import { availabilitySearchBonus } from '../engine/disponibilite';
 import { contexteDAchat, devisDeVente, lignesDAchat, selectionDuLieu } from './merchantFlow';
 import { refusDeLOffreDuService } from './lieuFlow';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { porteurDeLObjet } from './monde/carrier';
 import { itemFromTrappingById } from '../engine/items';

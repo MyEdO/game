@@ -19,10 +19,9 @@ import {
   racineDeLeanCtx,
 } from '../guards/lib/contratGarde.mjs'
 
-/** Les lectures lean-ctx qui chargent le contenu de fichiers nommés par `path` ou `paths`. */
-const LECTURES_A_CHEMIN = ['ctx_read', 'ctx_smart_read', 'ctx_multi_read'].filter((nu) => Object.hasOwn(FAMILLES_LEAN_CTX, nu))
 const nomme = (nu) => PREFIXES_LEAN_CTX.claude + nu
-const OUTILS_LECTURE = LECTURES_A_CHEMIN.map(nomme)
+/** La lecture lean-ctx, qui charge le contenu de fichiers nommés par `path` ou `paths`. */
+const OUTILS_LECTURE = [nomme('ctx_read')]
 const OUTILS_EDITION = Object.keys(FAMILLES_LEAN_CTX).filter((nu) => familleLeanCtx(nu) === EDITION).map(nomme)
 
 const DOSSIER_REGLES = join('.claude', 'rules')

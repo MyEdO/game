@@ -9,7 +9,7 @@
  * `pilote-des-compagnies.hors-store.test.ts` (un plan, une recrue).
  */
 import { describe, expect, it } from 'vitest';
-import { refusDit } from './codex/humanize';
+import { refusDit } from './codex/refus';
 import { ENTREES_DU_BANC, ouvrirLeBanc } from './banc.testkit';
 import { creerPartie, type Intention, type Partie } from './index';
 import { initialNet, type Jeu, type NetState } from './etat';
@@ -76,7 +76,7 @@ function bandeRecrutee(carte = false) {
   return { banc, g, bande, membre };
 }
 
-const REFUS = t('compagnie.tenueParLIA', { compagnie: 'Bande' });
+const REFUS = t('refus.tenueParLIA', { compagnie: 'Bande' });
 const intention = (type: string, args: unknown[]): Intention => ({ type, args }) as unknown as Intention;
 /** L'état sans journal ni bannière de refus : ce qu'un geste refusé ne doit pas changer. */
 const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined, faitsDuTour: undefined, refus: undefined });
