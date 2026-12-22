@@ -23,7 +23,7 @@ import {
   type CharKey,
   type EtapeDuPlan,
   type Exigence,
-  type IconId,
+  type IconId, refusDit,
 } from '../noyau';
 import {
   achatEnPX, ficheDAventure, progressionDAventure,
@@ -158,7 +158,7 @@ const competences = (e: J.PartieDuRoguelite, h: J.Heros, o: Offres, achats: bool
 function achatDuTalent(e: J.PartieDuRoguelite, h: J.Heros, t: Offres['talents'][number], i: number): Piece {
   const lignes = lignesDeLEffet(e, h, { genre: 'talent', ref: t.ref });
   return achatEnPX(achat, h.c.id, {
-    verbe: t.possede ? 'Renforcer' : 'Apprendre', prix: t.cout, avoir: h.c.xp ?? 0, refus: t.refus,
+    verbe: t.possede ? 'Renforcer' : 'Apprendre', prix: t.cout, avoir: h.c.xp ?? 0, refus: refusDit(t.refus, e.etat.catalogue),
     geste: { action: 'talent', indice: i },
     apercu: lignes?.length ? { nom: t.label, nature: `Talent · ${t.cout} PX`, texte: lignes.join('\n') } : undefined,
   });

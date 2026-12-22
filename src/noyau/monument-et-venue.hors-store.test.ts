@@ -16,6 +16,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { MAIN_RENDUE, applyLeafOps } from './combatEffects';
@@ -157,7 +158,7 @@ describe('la Communion avec les Anciens (Lustria 88 l.23, l.27)', () => {
     const sansChoix = ouvrir(monter([premier, second]));
     pratiquer(sansChoix.getState, 'a', COMMUNION);
     const choisi = ouvrir(monter([premier, second]));
-    pratiquer(choisi.getState, 'a', COMMUNION, { etablissement: second.id });
+    pratiquer(choisi.getState, 'a', COMMUNION, { etablissement: cleDuNoeud({ lieu: ICI, etablissement: second.id }) });
     const sansMonument = ouvrir(monter([]));
     const avant = sansMonument.getState().interlude!.perHero.a.left;
     pratiquer(sansMonument.getState, 'a', COMMUNION);

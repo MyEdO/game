@@ -7,6 +7,7 @@
  * `partieDeTest.ts`, que ce module n'importe pas (#4836).
  */
 import {
+  refusDit,
   campaignStart,
   chargerLaSave,
   creerPartie,
@@ -213,19 +214,19 @@ function ouvrirSousLeCatalogue(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>,
     const refus = refusDuProfil(profil, catalogue, partie.etat().worldMap);
     if (refus === null) continue;
     partie.fermer();
-    throw new ErreurDeGeste('validation', `profil de compagnie « ${id} » refusé : ${refus}`);
+    throw new ErreurDeGeste('validation', `profil de compagnie « ${id} » refusé : ${refusDit(refus, catalogue)}`);
   }
   const refusDuReglage = reglageDuTour && refusDuReglageDuTour(reglageDuTour, partie.etat(), sceneDuRegistre);
   if (refusDuReglage) {
     partie.fermer();
-    throw new ErreurDeGeste('validation', `réglage du tour refusé : ${refusDuReglage}`);
+    throw new ErreurDeGeste('validation', `réglage du tour refusé : ${refusDit(refusDuReglage, catalogue)}`);
   }
   const { worldMap } = partie.etat();
   if (etat?.compagnies === undefined && worldMap) {
     const refus = refusDesCompagniesDeDepart(worldMap, profilsDeCompagnie, partie.etat().campaignNarratif?.ambitions ?? []);
     if (refus) {
       partie.fermer();
-      throw new ErreurDeGeste('validation', `compagnies de départ refusées : ${refus}`);
+      throw new ErreurDeGeste('validation', `compagnies de départ refusées : ${refusDit(refus, catalogue)}`);
     }
     partie.etat().poserLeDepart();
   }

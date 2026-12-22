@@ -82,7 +82,7 @@ describe('set de TIR pur : aucune arme de mêlée fabriquée (#1348)', () => {
     expect(banc.getState().pendingAttack).toBeNull();
     expect(banc.getState().battle!.acted).toBe(false);
     // Le refus se dit au canal VISIBLE du combat (`state.refus`), pas au journal (spec § 2026-08-19).
-    expect(banc.getState().refus?.texte ?? '').toMatch(/Engagé/);
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'engageSansPistolet', qui: 'Soldat', arme: 'Arbalète' });
   });
 
   it('après commutation vers le set de MÊLÉE (action gratuite), l’attaque PART', () => {
@@ -107,10 +107,10 @@ describe('tir en étant Engagé — Atout Pistolet (LDB 14 l.41)', () => {
     expect(pendingWeaponLabel()).toMatch(/Pistolet/);
   });
 
-  it('Arbalète : le tir est refusé (raison `engaged`)', () => {
+  it('Arbalète : le tir est refusé (motif `refusEngagePistolet`)', () => {
     const h = shooter('arbalete');
     const e = battleWith(h, true);
-    expect(firedAttackBlock(banc.getState, live(h.id), live(e.id))).toMatchObject({ reason: 'engaged' });
+    expect(firedAttackBlock(banc.getState, live(h.id), live(e.id))).toMatchObject({ motif: 'engageSansPistolet' });
   });
 
   it('NON Engagé : la même arbalète tire sur la cible adjacente (bout portant reste légal)', () => {

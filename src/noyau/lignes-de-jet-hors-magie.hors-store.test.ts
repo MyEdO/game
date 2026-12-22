@@ -251,7 +251,7 @@ describe('Corruption : la nature que la fenêtre offre est celle que le verbe ac
         const autre = cle === 'physique' ? 'spirituelle' : 'physique';
         if (!lance) banc.getState().jetRegler('corruption', 'nature', autre);
         const refus = fenetreDeCorruption(banc.getState())!.nature!.options.find((o) => o.valeur === cle)!.refus;
-        expect(refus).toBe(refusDeLaNature(banc.getState()));
+        expect(refus).toEqual(refusDeLaNature(banc.getState()));
         const avant = banc.getState().pendingCorruption!.nature;
         banc.getState().jetRegler('corruption', 'nature', cle);
         expect(banc.getState().pendingCorruption!.nature === cle, `nature ${cle}`).toBe(refus === null || avant === cle);

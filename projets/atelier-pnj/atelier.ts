@@ -106,7 +106,7 @@ import {
   type TraitPose,
   BOURSE_TRAPPING_ID,
   type Money,
-  type ObjetDAuteur,
+  type ObjetDAuteur, refusDit,
 } from '../../src/noyau';
 
 export {
@@ -227,7 +227,7 @@ function leve(depart: CreatorDraft, jusqua: StepId): CreatorDraft {
   const o = ouvrirAuGroupe({ graine: depart.seed, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }, JEU_DE_L_ATELIER, () => {});
   try {
     const leve = o.partie.leverLeBrouillon(depart, jusqua);
-    if ('refus' in leve) throw new Error(leve.refus);
+    if ('refus' in leve) throw new Error(refusDit(leve.refus, o.partie.etat().catalogue));
     return leve;
   } finally {
     o.partie.fermer();
@@ -418,7 +418,7 @@ export function lireLeBrouillon(ent: SceneEntity, brut: unknown): { brouillon: C
 }
 
 /** Ce qui reste à répartir des Compétences d'espèce du brouillon suivi `suivi`, `null` s'il est soldé. MyEdO/game#5815 */
-export const resteARepartir = (suivi: BrouillonSuivi): string | null => refusDeLaPage(suivi.brouillon, 'skills.race', catalogue());
+export const resteARepartir = (suivi: BrouillonSuivi): string | null => refusDit(refusDeLaPage(suivi.brouillon, 'skills.race', catalogue()), catalogue());
 
 /** `ent` créé façon PJ, de brouillon suivi `suivi`, quand ce brouillon devient `brouillon` : sa fiche le suit
  *  (`selonLeBrouillon`) si la répartition de ses Compétences d'espèce est soldée. */

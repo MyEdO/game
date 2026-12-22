@@ -161,7 +161,7 @@ function ramasserLesMunitions(
     });
     return dotations.length ? [[idDuHeros, dotations] as const] : [];
   }));
-  return Object.keys(remises).length ? e.remettreLesDotations(remises).refus ?? null : null;
+  return Object.keys(remises).length ? refusDit(e.remettreLesDotations(remises).refus ?? null, e.etat.catalogue) : null;
 }
 
 export const herosDuGroupe = (e: PartieDuRoguelite): Heros[] => e.expedition ? e.engages : [];
@@ -527,7 +527,7 @@ function releverLesMorts(e: PartieDuRoguelite, annoncer = true): string[] {
   if (!morts.length) return [];
   const ids = morts.map((h) => h.c.id);
   const resultat = e.renvoyerLesHeros(ids, e.expedition ? 'groupe' : 'compagnie');
-  if (resultat.refus) return [resultat.refus];
+  if (resultat.refus) return [refusDit(resultat.refus, e.etat.catalogue)];
   e.modifierContenu((c) => { for (const id of ids) delete c.heros[id]; });
   return annoncer ? morts.map((h) => `${h.c.label} succombe.`) : [];
 }

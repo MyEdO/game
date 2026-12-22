@@ -71,12 +71,9 @@ describe('la fin de séance en zones', () => {
     expect(vus.map((l) => l?.type === 'ligne' && l.texte)).toEqual(b.getState().party.filter((_, i) => vus[i]).map((h) => t('ecran.px', { px: `+${h.xp}` })));
   });
 
-  it('5e : une seule Ambition, son progrès et son accomplissement ; ni Motivation ni court terme', () => {
+  it('5e : aucun champ d’historique, l’Ambition se paie à son solde', () => {
     const h = heros('tueur', { progression: '5e' });
-    const v = lire(banc([h]).getState(), h);
-    expect(v.cases).toEqual({ ambitionLong: [
-      ['ambitionPersonnelleProgres', t('ecran.px', { px: '+50' }), false], ['ambitionPersonnelleLongue', t('ecran.px', { px: '+250' }), false],
-    ] });
+    expect(lire(banc([h]).getState(), h).champs).toEqual([]);
   });
 
   it('ce que le héros n’a pas écrit se dit ; la case se décoche par son geste', () => {

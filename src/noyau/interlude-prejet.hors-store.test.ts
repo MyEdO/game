@@ -27,7 +27,6 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { humanizeRefus } from './codex/refus';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -100,10 +99,10 @@ const ORACLES_INSTRUIT: Record<string, { test: string; valeur: number; difficult
 };
 
 /** Le refus dit au Vétéran, sur chaque Activité dont il ne peut tenter aucune voie (LDB 09 l.30). */
-const REFUS: Record<string, string> = {
-  penitence: 'Vétéran ne peut pas tenter le Test de Prière.',
-  'tester-objets-magiques': 'Vétéran ne peut pas tenter le Test de Recherche.',
-  'recherche-universitaire': 'Vétéran ne peut pas tenter le Test de Recherche.',
+const REFUS: Record<string, object> = {
+  penitence: { motif: 'nonTentable', qui: 'Vétéran', quoi: { skill: { id: 'priere' } } },
+  'tester-objets-magiques': { motif: 'nonTentable', qui: 'Vétéran', quoi: { skill: { id: 'recherche' } } },
+  'recherche-universitaire': { motif: 'nonTentable', qui: 'Vétéran', quoi: { skill: { id: 'recherche' } } },
 };
 
 /** Toutes les carrières de la donnée. */
@@ -113,7 +112,7 @@ let soutenues = 0;
 let combinees = 0;
 
 /** Le refus de Revenus du conseiller sans Augmentation : sa Compétence de gain est Avancée (LDB 08 l.110, LDB 09 l.30). */
-const REVENUS_CONSEILLER = 'Conseiller ne peut pas tenter le Test de Savoir (Politique).';
+const REVENUS_CONSEILLER = { motif: 'nonTentable', qui: 'Conseiller', quoi: { skill: { id: 'savoir', spec: 'politique' } } };
 
 /** L'étape de la Planification soutenue : base et cible. */
 const PLANIF = { base: 46, cible: 56 };
@@ -191,8 +190,8 @@ describe('Activité d’offre — le Test que son Flow pose, porté par le héro
   });
 
   it.each([
-    ['fanmaris', 'Vétéran ne peut pas tenter le Test de Projectiles (Arc).'],
-    ['augure', 'Vétéran ne peut pas tenter le Test d’Augure.'],
+    ['fanmaris', { motif: 'nonTentable', qui: 'Vétéran', quoi: { skill: { id: 'projectiles', spec: 'arc' } } }],
+    ['augure', { motif: 'nonTentable', qui: 'Vétéran', quoi: { skill: { id: 'augure' } } }],
   ])('%s : le Vétéran sans sa Compétence est refusé et le dit, rien ne s’ouvre, rien n’est consommé (LDB 09 l.30)', (id, refus) => {
     const h = vétéran();
     const b = banc([h]);
@@ -207,7 +206,7 @@ describe('Pré-jet d’Activité — aucune voie tentable : l’ouverture est re
     const { b, h, pa, preJet, dit } = ouvrir(id);
     expect(pa, 'aucun jet posé').toBeNull();
     expect(dit).toEqual({ journal: [], refus: REFUS[id] });
-    expect(preJet?.refus && humanizeRefus(preJet.refus), 'le pré-jet porte le même refus').toBe(REFUS[id]);
+    expect(preJet?.refus, 'le pré-jet porte le même refus').toEqual(REFUS[id]);
     expect(b.getState().interlude!.perHero[h.id].left, 'aucune Activité consommée').toBe(3);
   });
 

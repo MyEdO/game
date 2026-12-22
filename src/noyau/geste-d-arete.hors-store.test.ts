@@ -21,6 +21,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { t, type MsgKey } from '../i18n';
 import type { Pt } from './monde/path';
 import { texteDe } from '../engine/journal.testkit';
+import type { RefusDuCanal } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -73,7 +74,7 @@ const CAS: readonly CasGeste[] = [
 ];
 
 /** Le refus du dernier geste, dit à l’écran en combat comme hors combat (`refuserGeste`). */
-const dernierMot = (): string | undefined => g().refus?.texte;
+const dernierMot = (): RefusDuCanal | undefined => g().refus?.raison;
 const dit = (cle: MsgKey, vars: Record<string, string | number> = {}) => expect(dernierMot()).toBe(t(cle, vars));
 
 /** Combat : héros actif posté en `pos` sur `scene`, ennemis hors d'action (sauf `foe`, rendu vivant à la demande). */
@@ -156,8 +157,8 @@ describe('#2190, #3611 — la case de départ se lit dans l’état : une destin
     banc.setState({ net: { ...NET0, mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { [H.id]: 1 }, slots: [0, 1, 0, 0] } });
     expect(GUEST_INTENTS.has('franchirLArete')).toBe(true);
     expect(intentAllowedFor(g(), 1, 'franchirLArete', [c.vers, c.geste])).toBe(true);
-    const recus: string[] = [];
-    const recevoirLeRefus = (texte: string): void => { recus.push(texte); };
+    const recus: RefusDuCanal[] = [];
+    const recevoirLeRefus = (raison: RefusDuCanal): void => { recus.push(raison); };
     const raison = t(refusDuPas(c));
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'franchirLArete', [c.vers, c.geste], recevoirLeRefus)).toBe('appliquee');
     expect(aAgi(H.id, ailleurs)).toBe(false);
@@ -353,7 +354,7 @@ describe('refus du PRÉFIXE (`mobileDuTour`), dits par le geste', () => {
     c.agir(c.vers);
     expect(aAgi(H.id, c.de)).toBe(false);
     expect(g().journal).toEqual([]);
-    expect(g().refus?.texte).toBe(t('geste.refus.ciblage'));
+    expect(g().refus?.raison).toBe(t('geste.refus.ciblage'));
   });
 });
 

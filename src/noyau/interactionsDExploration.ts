@@ -2,8 +2,7 @@
  *  l'assise et la fouille de pièce (#1687). */
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDeGeste } from '../engine/journal';
-import { humanizeRefus, refusDit } from './codex/refus';
+import { entreeDeGeste, type RefusDuCanal } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import {
   actionsAuthorees,
@@ -120,7 +119,7 @@ const estLoffreDeCommerce = (offre: ActionOfferte | undefined): boolean =>
  *  l'action authorée joue (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`) ;
  *  `null` : elle se joue. Verdict UNIQUE du verbe et de son offre
  *  (`offresDExploration`). PUR. */
-function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: string): string | null {
+function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: string): RefusDuCanal | null {
   const ent = s.scene?.entities.find((e) => e.id === entityId);
   const offre = s.scene && ent && !s.dialogue && !enEmbuscade(ent) ? offresDe(s, s.scene, ent).find((o) => o.id === actionId) : undefined;
   const achatDInterlude = s.interlude?.phase === 'achats' && !s.travelPlan
@@ -129,7 +128,7 @@ function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: stri
   if (s.battle || s.mode !== 'exploration') return t('jouerAction.refus.enCombat');
   if (achatDInterlude) {
     const refus = refusDeDecisionDeGroupe(s);
-    if (refus) return humanizeRefus(refus, catalogueDu(s));
+    if (refus) return refus;
   }
   if (!ent || !offre) return t('refus.offreAbsente', { action: actionId });
   if (offre.origine !== 'assise' && !aPorteeDe(s.partyPos, ent)) return t('jouerAction.refus.horsDePortee', { action: offre.label });
@@ -167,25 +166,25 @@ export function offreAuNegoce<O extends OffrePrise>(offre: O, flow: Flow, pct: n
  *  d'ouverture de `flow` porté par le preneur (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`) ; `null` :
  *  elle se joue. Verdict COMMUN de l'action authorée d'une entité (`refusDeJouerAction`), de l'offre d'un établissement
  *  (`refusDePrendreLOffre`) et de l'Activité d'interlude (`refusDeLActivite`). PUR. LDB 09 l.30 ; LDB 23 l.197 */
-export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow, preneur?: Combatant): string | null {
+export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow, preneur?: Combatant): RefusDuCanal | null {
   const cat = catalogueDu(s);
   return refusDAccesDuPreneur(s, offre, preneur)
     ?? (preneur ? refusDuPreneur(preneur, flow, cat) : null)
-    ?? refusDit(refusDOuvrirLeFlow(s, flow, preneur?.id), cat) ?? (offre.prix ? refusDuPrix(s, prixHorsChoix(s, offre.prix, preneur?.id)) : null);
+    ?? refusDOuvrirLeFlow(s, flow, preneur?.id) ?? (offre.prix ? refusDuPrix(s, prixHorsChoix(s, offre.prix, preneur?.id)) : null);
 }
 
 /** Le refus de l'accès réservé `acces` (`refusDAcces`) sur l'état `s`, jugé sur le `preneur` seul quand il est donné,
  *  sous le contexte de sa compagnie (`ccDuHeros`). PUR. MyEdO/game#7105 */
-export function refusDAccesDuPreneur(s: JeuDExploration, acces: Pick<OffrePrise, 'when' | 'refus'>, preneur?: Combatant): string | null {
+export function refusDAccesDuPreneur(s: JeuDExploration, acces: Pick<OffrePrise, 'when' | 'refus'>, preneur?: Combatant): RefusDuCanal | null {
   return refusDAcces(acces, preneur ? ccDuHeros(s, garanti(placeDuHeros(s, preneur.id), preneur.id, 'place du preneur')) : conditionCtxDe(s));
 }
 
 /** Refus du `preneur` imposé au premier Test de `flow` : sa Compétence, qu'il ne peut pas tenter (`peutTenter`) ; `null`
  *  sans Test ou quand il le peut. PUR. LDB 09 l.30 */
-function refusDuPreneur(preneur: Combatant, flow: Flow, cat: Catalogue): string | null {
+function refusDuPreneur(preneur: Combatant, flow: Flow, cat: Catalogue): RefusDuCanal | null {
   let skill: FlowTest['skill'];
   walkFlow(flow, (n) => (n.kind === 'test' ? ((skill = n.test.skill), 'stop') : undefined));
-  return skill && !peutTenter(preneur, { skill }, cat) ? humanizeRefus(refusNePeutTenter(preneur, { skill }), cat) : null;
+  return skill && !peutTenter(preneur, { skill }, cat) ? refusNePeutTenter(preneur, { skill }) : null;
 }
 
 /** Ce que la prise d'une offre reçoit de son porteur : l'offre, le Flow qu'il en tire, le nom du porteur au journal
@@ -426,7 +425,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
     cliquerLaCase: (pt, entite, opts) => {
       if (get().battle) return void (entite ? get().cliquerLeCombattant(entite, opts) : get().cliquerLaCaseDuCombat(pt, opts));
       const refus = refusDeDecisionDeGroupe(get());
-      if (refus) return void refuserGeste(get, set, humanizeRefus(refus, catalogueDu(get())));
+      if (refus) return void refuserGeste(get, set, refus);
       const intention = intentionDuClicDExploration(get(), pt, entite ?? null);
       if (!intention) return;
       switch (intention.kind) {
@@ -524,9 +523,9 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       if (surfaceTientLaMain(etat)) return void refuserGeste(get, set, t('tenterLeTest.refus.mainTenue'));
       const heros = heroId === undefined ? undefined : etat.party.find((h) => h.id === heroId);
       if (heroId !== undefined && !heros) return void refuserGeste(get, set, t('tenterLeTest.refus.horsDuGroupe', { id: heroId }));
-      if (heros && !peutTenter(heros, { skill }, etat.catalogue)) return void refuserGeste(get, set, humanizeRefus(refusNePeutTenter(heros, { skill }), etat.catalogue));
+      if (heros && !peutTenter(heros, { skill }, etat.catalogue)) return void refuserGeste(get, set, refusNePeutTenter(heros, { skill }));
       if (!openSkillTest(get, set, { skill, difficulty }, condCtx(get), EMPTY_FLOW, EMPTY_FLOW, heros ? { actorId: heros.id } : undefined)) {
-        refuserGeste(get, set, humanizeRefus(refusPersonneNePeutTenter({ skill }), etat.catalogue));
+        refuserGeste(get, set, refusPersonneNePeutTenter({ skill }));
       }
     },
     fouillerLaPiece: () => {

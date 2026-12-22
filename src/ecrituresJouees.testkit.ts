@@ -875,7 +875,7 @@ const DIFFICULTE_DES_INGREDIENTS = -10;
 /** Les écritures du narratif du projet de test : chacun des `REGISTRES` ajouté à la zone Logique, joué à
  *  son inspecteur, une ligne d'identité reposée (`avecUneLigne`), chaque élément renommé (`identifierChaque`), puis lui-même (`renommer`) ; un indice d'une seconde affaire ; chaque forme de dotation d'un PNJ ; chaque forme d'état, sur
  *  l'identité d'un état à lignes, un repère ajouté (`repereSurLesLignes`) ; un
- *  second indice qui renvoie au premier ; un PNJ d'une créature de base armée (`ENROLE`), l'apparence de ses objets ;
+ *  second indice qui renvoie au premier et révèle une Ambition ; un PNJ d'une créature de base armée (`ENROLE`), l'apparence de ses objets ;
  *  un objet et un écart de fiche, chacun renommé (`renommer`) ; les `UNIONS_DU_PNJ` et `UNIONS_DE_L_OBJET`, l'arme dérivée d'un objet et l'adresse de
  *  prose de sa description (`composerLAdresse`) ; puis le narratif singulier. Chacun joué à son inspecteur. */
 export function ecrituresDuNarratif(): EcritureJouee[] {
@@ -892,7 +892,7 @@ export function ecrituresDuNarratif(): EcritureJouee[] {
   const avecIdentite = jouerLInspecteur(heros, out, ['valeur/forme/identite/ajouter']);
   s = repereSurLesLignes(jouerLInspecteur(avecIdentite, out), out);
   jouerLInspecteur(enumere, out);
-  s = jouerLInspecteur(ajouter(s, 'indices', out), out, ['valeur/refs']);
+  s = jouerLInspecteur(ajouter(s, 'indices', out), out, ['valeur/refs', 'valeur/ambitionId']);
   const pnj = ajouter(s, 'presetsPnj', out);
   s = jouerLInspecteur(ecrire(pnj, gesteDuChoix(pnj, 'valeur/base/id', (v) => v === ENROLE.fiche), 'saisieChoix', out), out, ['valeur/apparence', 'valeur/profil']);
   for (const id of choixDe(s, /^valeur\/profil\/trappings\/\d+\/forme$/)) jouerLesVariantes(s, id, out);

@@ -2,7 +2,7 @@
  *  MyEdO/game#5295, MyEdO/game#7160 */
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
-import { seanceEnVue, type Jeu } from '../noyau/index';
+import { catalogueDu, refusDit, seanceEnVue, type Catalogue, type Jeu } from '../noyau/index';
 import { boutonDeGeste, entite, formulaireDuNoyau, ligne, puce, type Bouton, type Entite, type ZoneDuKit } from './elements';
 
 /**
@@ -24,12 +24,13 @@ type Seance = NonNullable<ReturnType<typeof seanceEnVue>>;
 type Gain = Seance['groupe'][number]['gain'];
 
 const texteDuGain = ({ genre, n }: Gain): string => (genre === 'px' ? t('ecran.px', { px: avecSigne(n) }) : t(`ecran.seance.gain.${genre}`, { n: avecSigne(n) }));
-const caseEnBouton = (c: Seance['groupe'][number], detail: string): Bouton => ({ ...boutonDeGeste(c.axe, c.libelle, c.geste, c.refus, c.cochee), detail });
+const caseEnBouton = (c: Seance['groupe'][number], detail: string, cat: Catalogue): Bouton => ({ ...boutonDeGeste(c.axe, c.libelle, c.geste, refusDit(c.refus, cat), c.cochee), detail });
 
 /** Les zones de la fin de séance ouverte ; aucune sans elle. */
-export function zonesDeLaSeance(etat: Jeu): Partial<ZonesDeLaSeance> {
+export function zonesDeLaSeance(etat: Jeu & { readonly catalogue?: Catalogue }): Partial<ZonesDeLaSeance> {
   const s = seanceEnVue(etat);
   if (!s) return {};
+  const cat = catalogueDu(etat);
   return {
     'seance.heros': s.heros.map((h) => entite(`heros/${h.id}`, h.nom, [
       { type: 'portrait', id: 'portrait', combattant: h.id },
@@ -39,13 +40,13 @@ export function zonesDeLaSeance(etat: Jeu): Partial<ZonesDeLaSeance> {
       ...h.champs.map((c) => entite(c.champ, t(`ecran.seance.${c.champ}`), [
         ...(c.champ === 'motivation' ? [puce('determination', t('ecran.fiche.determination'), t('ecran.seance.reserve', h.determination))] : []),
         c.ecrit === null ? ligne('absent', t(`ecran.seance.absent.${c.champ}`), 'ferme') : ligne('ecrit', c.ecrit),
-        ...c.cases.map((x) => caseEnBouton(x, texteDuGain(x.gain))),
+        ...c.cases.map((x) => caseEnBouton(x, texteDuGain(x.gain), cat)),
         ...(c.suivante && c.champ !== 'motivation' ? [formulaireDuNoyau('suivante', t(`ecran.seance.nouvelle.${c.champ}`), { geste: c.suivante, refus: null }, [{
           type: 'saisieObjet', id: 'historique', nom: 'patch', libelle: '', ton: 'neutre', optionnel: false,
           champs: [{ type: 'saisieTexte', id: c.champ, nom: c.champ, libelle: t(`ecran.seance.nouvelle.${c.champ}`), valeur: '', ton: 'neutre', optionnel: false }],
-        }])] : []),
+        }], cat)] : []),
       ])),
     ])),
-    'seance.groupe': s.groupe.map((c) => caseEnBouton(c, t('ecran.seance.aChaqueHeros', { gain: texteDuGain(c.gain) }))),
+    'seance.groupe': s.groupe.map((c) => caseEnBouton(c, t('ecran.seance.aChaqueHeros', { gain: texteDuGain(c.gain) }), cat)),
   };
 }

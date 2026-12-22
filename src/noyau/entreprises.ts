@@ -6,6 +6,7 @@
  * lectures pures, et les écritures pures que les Effets `batir` et `developper`, les ops de l'Entreprise et la clôture de
  * l'interlude composent. ADE3 06 ; ADE3 07 ; ADE3 08 ; ADE3 09
  */
+import type { RefusDuCanal } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -19,7 +20,7 @@ import { ecrireLaCarte, niveauQuiSuit } from './worldMap';
 import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
 import type { Combatant, EntrepriseDeDepart } from '../engine/types';
 import { formatMoney, fromBrass } from '../engine/money';
-import { sourcesAtteintes, type SourceAtteinte } from '../engine/croissances';
+import { niveauSousLesMarques, sourcesAtteintes, type SourceAtteinte } from '../engine/croissances';
 import { actorStatus, statusMeets } from '../engine/social';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { ModificateurDIntermede } from './opsDIntermede';
@@ -107,7 +108,7 @@ export function niveauACredit(sorte: EntreeDuDataset<'lieuxServices'>, niveau: N
 /** Refus des apports `somme`, en sous de cuivre, au niveau à crédit `niveau`, sous le créancier `creancier` : au-delà du
  *  coût ; puis, les apports conclus (`conclus`), sous l'apport minimal, ou un créancier hors de ceux de la sorte quand ils
  *  ne couvrent pas le coût ; `null` : ils financent le niveau. PUR. ADE3 06 l.24 ; ADE3 07 l.7 */
-export function refusDesApports(niveau: NiveauACredit, somme: number, creancier: string | undefined, conclus = true): string | null {
+export function refusDesApports(niveau: NiveauACredit, somme: number, creancier: string | undefined, conclus = true): RefusDuCanal | null {
   if (somme > niveau.cout) return t('entreprise.apportAuDela', { cout: formatMoney(fromBrass(niveau.cout)) });
   if (!conclus) return null;
   if (somme < niveau.credit.minimum) return t('entreprise.apportMinimal', { minimum: formatMoney(fromBrass(niveau.credit.minimum)) });
@@ -117,7 +118,7 @@ export function refusDesApports(niveau: NiveauACredit, somme: number, creancier:
 /** Refus de l'Entreprise de départ `e` sous `cat` : un apport qui n'est pas un entier positif ou nul, une sorte dont le
  *  niveau 1 ne porte pas de crédit, ou son apport refusé (`refusDesApports`) ; `null` : elle se fonde. PUR.
  *  ADE3 06 l.20, l.24 */
-export function refusDeLEntrepriseDeDepart(e: EntrepriseDeDepart, cat: Catalogue): string | null {
+export function refusDeLEntrepriseDeDepart(e: EntrepriseDeDepart, cat: Catalogue): RefusDuCanal | null {
   if (!Number.isInteger(e.apport) || e.apport < 0) return t('entreprise.apportInvalide');
   const sorte = entreeDe('lieuxServices', e.sorte, cat);
   const niveau = sorte && niveauACredit(sorte, niveauQuiSuit({}, sorte.niveaux));
@@ -151,10 +152,14 @@ function niveauxDe(s: EtatDesEntreprises, ref: RefDeLieu): { niveaux: readonly N
   return { niveaux, reel, atteint: Math.max(0, Math.min(niveaux.length, reel - (e?.dette?.niveauSuspendu ? 1 : 0) + ecart)) };
 }
 
-/** Le niveau dont chaque établissement d'Entreprise a les avantages (`niveauxDe`), par clé de nœud : ce que lisent les
- *  apports de niveau (`VueDuRavitaillement.niveauxEffectifs`). PUR. ADE3 09 l.11, l.115 */
-export const niveauxEffectifs = (s: EtatDesEntreprises): Record<string, number> =>
-  Object.fromEntries(etablissementsDEntreprise(s).map((ref) => [cleDuNoeud(ref), niveauxDe(s, ref).atteint]));
+/** Le niveau dont chaque établissement marqué (`niveauSousLesMarques`) ou d'Entreprise (`niveauxDe`) a les avantages, par
+ *  clé de nœud : ce que lisent les apports de niveau (`VueDuRavitaillement.niveauxEffectifs`). PUR. ADE3 09 l.11, l.115 ;
+ *  DSLF 060 l.25 */
+export const niveauxEffectifs = (s: EtatDesEntreprises): Record<string, number> => Object.fromEntries([
+  ...(s.worldMap?.places ?? []).flatMap((p) => (p.services ?? []).flatMap((sv) => (sv.marques && sv.niveau
+    ? [[cleDuNoeud({ lieu: p.id, etablissement: sv.id }), niveauSousLesMarques(sv, sv.niveau, catalogueDu(s))] as const] : []))),
+  ...etablissementsDEntreprise(s).map((ref) => [cleDuNoeud(ref), niveauxDe(s, ref).atteint] as const),
+]);
 
 /** Les Sources de revenu de l'Entreprise de l'établissement `ref` pour le héros `heroId` : celles de son niveau effectif
  *  (`sourcesAtteintes`, `niveauxDe`), puis celles qu'elle a inventées pour tous, et pour lui seul quand il est nommé,
@@ -277,16 +282,19 @@ export function interetDuNiveau(s: EtatDesEntreprises, ref: RefDeLieu): number {
   return (niveaux[Math.max(1, reel) - 1]?.credit?.interet ?? 0) * (entrepriseDe(s, ref)?.dette?.facteur ?? 1);
 }
 
-/** Le montant, en sous de cuivre, que vaut `pct` pour cent de la base `base` de l'Entreprise du héros `heroId`
- *  (`entrepriseDuHeros`) : son coût de référence (`coutDeReference`) ou l'intérêt de son niveau (`interetDuNiveau`),
- *  arrondi au supérieur ; 0 s'il n'en gère pas. PUR. ADE3 09 l.39 ; ADE3 10 l.31 ; ADE3 17 l.33 */
-export function montantDeLEntreprise(s: EtatDesEntreprises, heroId: IdDeHeros, { base, pct }: { base: 'cout' | 'interet'; pct: number }): number {
-  const ref = entrepriseDuHeros(s, heroId);
-  if (!ref) return 0;
-  return Math.ceil(((base === 'cout' ? coutDeReference(s, ref) : interetDuNiveau(s, ref)) * pct) / 100);
+/** Le montant, en sous de cuivre, que vaut `pct` pour cent de la base `base` de l'établissement `ref` : son coût de
+ *  référence (`coutDeReference`), l'intérêt de son niveau (`interetDuNiveau`) ou le dernier coût payé pour lui
+ *  (`dernierCout`), arrondi au supérieur. PUR. ADE3 09 l.39 ; ADE3 10 l.31 ; ADE3 17 l.33 ; DSLF 060 l.11, l.15 */
+export function montantDeLEtablissement(s: EtatDesEntreprises, ref: RefDeLieu, { base, pct }: { base: 'cout' | 'interet' | 'dernierCout'; pct: number }): number {
+  const montant = { cout: coutDeReference, interet: interetDuNiveau, dernierCout }[base](s, ref);
+  return Math.ceil((montant * pct) / 100);
 }
 
-/** Le coût de référence de l'Entreprise de l'établissement `ref`, en sous de cuivre : le plus haut du coût de fondation et
+/** Le dernier coût payé pour l'établissement `ref`, en sous de cuivre, à défaut son coût de référence : il est né de
+ *  l'auteur. PUR. DSLF 060 l.15, l.53 */
+export const dernierCout = (s: EtatDesEntreprises, ref: RefDeLieu): number => etablissementDe(s.worldMap, ref)?.dernierCout ?? coutDeReference(s, ref);
+
+/** Le coût de référence de l'établissement `ref`, en sous de cuivre : le plus haut du coût de fondation et
  *  du coût de son dernier niveau réel. PUR. ADE3 09 l.39, l.131, l.139 */
 export function coutDeReference(s: EtatDesEntreprises, ref: RefDeLieu): number {
   const { niveaux, reel } = niveauxDe(s, ref);

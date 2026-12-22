@@ -151,7 +151,7 @@ function projeterLesCases() {
 it('garde à son rang le sort dont le catalogue donne le libellé et dont l’offre est fermée', () => {
   const cases = projeterLesCases().map((rangs) => rangs[0]);
   for (const [caseDeSort, lettre] of cases.map((r, i) => [r, ['A', 'B', 'A'][i]] as const)) {
-    expect(caseDeSort).toMatchObject({ entree: SORT_MEMORISE, label: `Sort ${lettre}`, sort: SORT, geste: { verbe: 'incanterLeSort', args: ['actif', SORT] }, refus: expect.any(String) });
+    expect(caseDeSort).toMatchObject({ entree: SORT_MEMORISE, label: `Sort ${lettre}`, sort: SORT, geste: { verbe: 'incanterLeSort', args: ['actif', SORT] }, refus: { motif: 'actionSpent' } });
   }
 });
 

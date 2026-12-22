@@ -12,16 +12,16 @@ import {
 } from './index';
 import { poserLEtat, projeterLesEtats } from '../engine/conditions';
 import { ACTION_GATES } from './actionRegistry';
-import { ACTIONS, findConditionById, type ActionDef } from '../data/index';
+import { ACTIONS, type ActionDef } from '../data/index';
 import { aRecharger } from '../engine/weaponLoad';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios';
-import { t } from '../i18n';
-import { humanizeRefus } from './codex/refus';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { composerLeJeu } from '../hote/catalogue';
 import { catalogueDuBanc } from './banc.testkit';
+import type { RefusDuCanal } from '../engine/journal';
+import { isDeepStrictEqual } from 'node:util';
 
 const CAT = catalogueDuBanc();
 
@@ -103,12 +103,12 @@ const MATRICE: Record<string, { brise: boolean; sonne: boolean }> = {
 };
 
 /** Les gates de `def` que l'État `etat`, posé par `poserLEtat`, fait passer d'ouvert à fermé, avec leur raison. */
-function gatesFermesPar(ctx: ActionCtx, def: ActionDef, etat: string): Map<string, string | undefined> {
+function gatesFermesPar(ctx: ActionCtx, def: ActionDef, etat: string): Map<string, RefusDuCanal | undefined> {
   const noms = [def.gate].flat();
   const avant = new Map(noms.map((g) => [g, ACTION_GATES[g]({ ...ctx, def }).ok]));
   poserLEtat(ctx.active, etat, 1, catalogueDuProcessus(), { auteur: null });
   try {
-    const fermes = new Map<string, string | undefined>();
+    const fermes = new Map<string, RefusDuCanal | undefined>();
     for (const g of noms) {
       const apres = ACTION_GATES[g]({ ...ctx, def });
       if (avant.get(g) && !apres.ok) fermes.set(g, apres.reason);
@@ -120,9 +120,9 @@ function gatesFermesPar(ctx: ActionCtx, def: ActionDef, etat: string): Map<strin
 }
 
 describe('Matrice des verrous d’État : le registre ferme ce que la console grisait, et rien d’autre', () => {
-  const raisons: Record<'brise' | 'sonne', (c: Combatant) => string> = {
-    brise: (c) => t('refus.stateLockFlee', { qui: nomDe(c), etat: findConditionById('brise')!.label }),
-    sonne: () => t('refus.unableToAct'),
+  const raisons: Record<'brise' | 'sonne', (c: Combatant) => RefusDuCanal> = {
+    brise: (c) => ({ motif: 'stateLockFlee', qui: nomDe(c), etat: { id: 'brise' } }),
+    sonne: () => ({ motif: 'unableToAct' }),
   };
   for (const etat of ['brise', 'sonne'] as const) {
     it(`${etat} : chaque entrée se ferme ou reste ouverte selon son attendu`, () => {
@@ -136,7 +136,7 @@ describe('Matrice des verrous d’État : le registre ferme ce que la console gr
           if (!def) { ecarts.push(`${id} : absent du registre`); continue; }
           const fermes = gatesFermesPar(ctx, def, etat);
           const raison = raisons[etat](ctx.active);
-          if (ferme && ![...fermes.values()].includes(raison)) ecarts.push(`${id} : reste ouvert (${[def.gate].flat().join(', ')})`);
+          if (ferme && ![...fermes.values()].some((r) => isDeepStrictEqual(r, raison))) ecarts.push(`${id} : reste ouvert (${[def.gate].flat().join(', ')})`);
           if (!ferme && fermes.size) ecarts.push(`${id} : fermé par ${[...fermes.keys()].join(', ')}`);
         }
         expect(ecarts).toEqual([]);
@@ -155,7 +155,7 @@ describe('État qui verrouille l’Action (LDB 16 l.52) : la raison du verdict e
       poserLEtat(ctx.active, 'brise', 1, catalogueDuProcessus());
       partie.envoyer({ type: 'armerLeMode', args: ['soins'] });
       expect(partie.etat().battle!.action, 'le Brisé a armé le Soin').toBeNull();
-      expect(partie.etat().refus?.texte).toBe(actionGate('soins', ctx).reason);
+      expect(partie.etat().refus?.raison).toEqual(actionGate('soins', ctx).reason);
     } finally {
       partie.fermer();
     }
@@ -168,7 +168,7 @@ describe('Préalables et pertinence : l’offre refuse ce que le verbe refuse', 
     try {
       const ctx = contexte(partie);
       expect(ctx.active.weapons.some((w) => aRecharger(ctx.active, w)), 'témoin : une arme est à recharger').toBe(false);
-      expect(actionGate('rechargement', ctx)).toEqual({ ok: false, reason: humanizeRefus({ motif: 'nothingToReload' }) });
+      expect(actionGate('rechargement', ctx)).toEqual({ ok: false, reason: { motif: 'nothingToReload' } });
     } finally {
       partie.fermer();
     }
@@ -184,7 +184,7 @@ describe('Préalables et pertinence : l’offre refuse ce que le verbe refuse', 
       jouer(partie, partie.envoyer({ type: 'terminerLeTour', args: [] }));
       jusquAuTour(partie, (c) => c.id === id && !partie.etat().battle!.acted);
       const ctx = contexte(partie);
-      expect(actionGate('visee', ctx)).toEqual({ ok: false, reason: humanizeRefus({ motif: 'alreadyAiming' }) });
+      expect(actionGate('visee', ctx)).toEqual({ ok: false, reason: { motif: 'alreadyAiming' } });
       expect(offresDeLActif({ ...ctx, state: partie.etat() }).some((o) => o.actionId === 'visee'), 'Viser reste offert en joue').toBe(false);
     } finally {
       partie.fermer();
@@ -197,7 +197,7 @@ describe('Préalables et pertinence : l’offre refuse ce que le verbe refuse', 
       const ctx = contexte(partie);
       expect(actionGate('bordee', ctx), 'témoin : pièces chargées, la Bordée est ouverte').toEqual({ ok: true });
       for (const p of ctx.active.postes!) p.loaded = false;
-      expect(actionGate('bordee', ctx)).toEqual({ ok: false, reason: humanizeRefus({ motif: 'noLoadedPostes' }) });
+      expect(actionGate('bordee', ctx)).toEqual({ ok: false, reason: { motif: 'noLoadedPostes' } });
     } finally {
       partie.fermer();
     }
@@ -207,10 +207,10 @@ describe('Préalables et pertinence : l’offre refuse ce que le verbe refuse', 
     const partie = auTour('duel-naval', (c) => !!c.postes?.length && c.kind === 'heros');
     try {
       const ctx = contexte(partie);
-      expect(actionGate('chanson-de-marin', { ...ctx, args: { shipId: ctx.active.id } }).reason).toBe(humanizeRefus({ motif: 'noShantySinger' }));
+      expect(actionGate('chanson-de-marin', { ...ctx, args: { shipId: ctx.active.id } }).reason).toEqual({ motif: 'noShantySinger' });
       const poste = ctx.active.postes![0];
       expect(poste.loaded, 'témoin : la pièce est chargée').not.toBe(false);
-      expect(actionGate('rechargement-piece', { ...ctx, args: { weaponUid: poste.item.uid } }).reason).toBe(humanizeRefus({ motif: 'nothingToReload' }));
+      expect(actionGate('rechargement-piece', { ...ctx, args: { weaponUid: poste.item.uid } }).reason).toEqual({ motif: 'nothingToReload' });
     } finally {
       partie.fermer();
     }

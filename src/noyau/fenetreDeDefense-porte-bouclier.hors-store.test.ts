@@ -13,7 +13,6 @@ import { seedBattleRng } from './battleRng';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { testScene } from '../scenes/test-fixture';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
-import { t } from '../i18n';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
@@ -68,19 +67,19 @@ describe('fenêtre de Défense — Porte-Bouclier (AA 13 l.84)', () => {
 
   it('moins de 2 Avantages : la réaction se refuse, et dit le coût', () => {
     ouvrirLaDefense(1);
-    expect(refus()).toMatchObject({ degats: t('defense.refus.avantages', { cout: 2, nom: 'h', avantage: 1 }), repousser: t('defense.refus.avantages', { cout: 2, nom: 'h', avantage: 1 }) });
+    expect(refus()).toMatchObject({ degats: { motif: 'elanInsuffisant', qui: 'h', cout: 2, avantage: 1 }, repousser: { motif: 'elanInsuffisant', qui: 'h', cout: 2, avantage: 1 } });
   });
 
   it('la réserve du camp fait foi (AA 11 l.30), pas la projection du héros : celle que dépense la réaction', () => {
     ouvrirLaDefense(2, false, 0);
     expect(refus()).toEqual({ null: null, degats: null, repousser: null });
     ouvrirLaDefense(1, false, 3);
-    expect(refus().repousser).toBe(t('defense.refus.avantages', { cout: 2, nom: 'h', avantage: 1 }));
+    expect(refus().repousser).toEqual({ motif: 'elanInsuffisant', qui: 'h', cout: 2, avantage: 1 });
   });
 
   it('une fois par Round : déjà jouée ce Round, elle se refuse', () => {
     ouvrirLaDefense(2, true);
-    expect(refus()).toMatchObject({ degats: t('defense.refus.bouclierUtilise'), repousser: t('defense.refus.bouclierUtilise') });
+    expect(refus()).toMatchObject({ degats: { motif: 'bouclierUtilise' }, repousser: { motif: 'bouclierUtilise' } });
   });
 
   it('après le jet : la poussée ne se règle plus, les Dégâts exigent une Défense gagnée', () => {
@@ -88,8 +87,8 @@ describe('fenêtre de Défense — Porte-Bouclier (AA 13 l.84)', () => {
     g().jetLancer('defense');
     g().jetImposerLeResultat('defense', 99);
     const r = refus();
-    expect(r.repousser).toBe(t('defense.refus.jetLance'));
-    expect(r.degats).toBe(t('defense.refus.degatsSansDefenseGagnee'));
-    expect(r.null).toBe(t('defense.refus.jetLance'));
+    expect([r.repousser, r.degats, r.null]).toEqual([
+      { motif: 'jetFerme', fermeture: 'jetLance' }, { motif: 'defenseNonGagnee', geste: 'degats' }, { motif: 'jetFerme', fermeture: 'jetLance' },
+    ]);
   });
 });

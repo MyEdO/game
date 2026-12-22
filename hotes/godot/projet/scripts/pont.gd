@@ -248,7 +248,7 @@ func appeler(methode: String, entree: Variant = null) -> Dictionary:
 ##   base », étape 3), celle de l'os le plus haut (`sommet`), et l'échelle monde de `racine.os` (`echelle`). `os` porte
 ##   la position monde de chaque os de la base sur la dernière pose envoyée au skinning, par nom, vide sans base. Les
 ##   positions dans le repère du squelette sont relevées au signal `Skeleton3D.skeleton_updated`, après les
-##   modificateurs et avant la restauration des poses sans gabarit (Godot 4.7, `Skeleton3D::_notification`,
+##   modificateurs et avant la restauration des poses sans gabarit (Godot 4.8, `Skeleton3D::_notification`,
 ##   `NOTIFICATION_UPDATE_SKELETON`), puis converties en monde à la publication, comme les sommets skinnés. `peaux`
 ##   porte, sous l'id du point ou `ligne/<ligne>` de chaque emplacement monté qui porte un mesh skinné, la boîte de ses
 ##   meshes skinnés posés par le moteur sur la pose courante (`MeshInstance3D.bake_mesh_from_current_skeleton_pose`, qui
