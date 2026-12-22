@@ -164,13 +164,14 @@ import { escale } from './escale';
 import { interpolerLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { cibleCodex } from '../data/schemas/catalogue/references';
 import { bord } from './bord';
-import { textesDuChapitre } from './chapitre';
+import { textesDuChapitre, zonesDuChapitre, type ZonesDuChapitre } from './chapitre';
 import { recitDeLaFenetre } from './recit';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
 import { apercuDuRenvoyable } from './ficheDePnj';
 import { boutonDeFiche, etatsEnPuces, ICONE_DE_SORT, nombre, reservesDuPorteur, voletDuTerme, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
 import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
+import { zonesDeLaSeance, type ZonesDeLaSeance } from './seance';
 import type { RosterMontre } from './roster';
 import {
   avecCout,
@@ -237,7 +238,7 @@ import { fermetureDuCompendium, zonesDeConsultation, type ZonesDuCompendium } fr
  * porte d'abord ce refus, celui que son clic dit (`refusDuSiege`), et un choix dont le siège refuse toutes les valeurs
  * le porte aussi.
  */
-export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesDeLaPartie, Partial<ZonesDuCompendium> {
+export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesDeLaPartie, Partial<ZonesDeLaSeance>, Partial<ZonesDuChapitre>, Partial<ZonesDuCompendium> {
   /** le titre de la fenêtre qui tient la main. */
   'fenetre.titre': Ligne[];
   /** l'étape de séquence quand elle n'est pas le titre, et le nom de qui tient la main quand aucun jet du corps ne
@@ -2070,6 +2071,8 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     })),
     ...zonesDuDialogue(p, fenetre !== null),
     ...zonesDuCarnet(etat),
+    ...zonesDeLaSeance(etat),
+    ...zonesDuChapitre(etat, fenetreDuJeu(etat)?.cle),
     'groupe.heros': c ? [] : herosDuGroupe(etat, fiche, gestesSurLesCartes, jetsSurLesCartes),
     ...zonesDeLaFiche(etat, fiche),
     ...zonesDeLaCreation(etat, panneau && 'creation' in panneau ? panneau.creation : null),

@@ -28,7 +28,7 @@ import { halteDeNuit } from '../kit/nuit';
 import { routeDeVoyage } from '../kit/route';
 import { bordDuNavire } from '../kit/bord';
 import { etapeDuComptoir } from '../kit/comptoir';
-import { decisionEnScene } from '../kit/decision';
+import { decisionEnScene, PAYSAGE_DU_SOIR } from '../kit/decision';
 import { tracerLaFrise } from '../kit/etapes';
 import { segments } from '../kit/saisies';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
@@ -367,6 +367,12 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
           vue.innerHTML = lieuOuvert(v.zones, dessins, v.monde ? carteFigee(v.monde, ici ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, ici?.id) : '', {
             ...v.auLieu, volet, avis: message + noteDuCarnet(neuves, dessins) + (v.etape ? texteDeLaConsigne(v.etape) : '') + (v.auLieu?.avis ?? ''),
           });
+          return poserLEcranPlein();
+        }
+        const o = { avis: message, decor: dessins.paysage(PAYSAGE_DU_SOIR) };
+        const seance = monterLeGabarit('chapitre', v.zones, dessins, o) || (disposition === 'finDeSeance' ? monterLeGabarit('seance', v.zones, dessins, o) : '');
+        if (seance) {
+          vue.innerHTML = seance;
           return poserLEcranPlein();
         }
         const decision = v.etape ? '' : decisionEnScene(v.zones, dessins, disposition, message);

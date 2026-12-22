@@ -64,6 +64,8 @@ export interface Ligne {
   /** Le round, le rang de l'actif dans l'ordre du tour (`null` : avant le premier tour, ou l'actif hors de vue) et le
    *  nombre de tours de l'ordre, que le texte dit ensemble. Le kit les rend, Godot non (`ChampDuKit`). */
   tour?: ChampDuKit<{ round: number; tour: number | null; tours: number }>;
+  /** Le gain que le texte dit dans sa phrase, signé. */
+  gain?: ChampDuKit<string>;
   /** Le code d'une partie en ligne, que le texte dit dans sa phrase. */
   code?: ChampDuKit<string>;
   /** Le joueur d'un siège de la table en ligne, que le texte nomme avec son état. */

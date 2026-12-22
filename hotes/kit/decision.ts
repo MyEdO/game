@@ -9,7 +9,7 @@ import { fenetreEnBandeau } from './tour';
 type Zones = Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenetre.etape' | 'fenetre.corps' | 'fenetre.reglages' | 'fenetre.gestes'>;
 
 const dispositions: ReadonlyMap<string, string> = new Map([
-  ['soins', 'soins'], ['infirmerie', 'soins'], ['butin', 'butin'], ['finDeSeance', 'seance'],
+  ['soins', 'soins'], ['infirmerie', 'soins'], ['butin', 'butin'],
   ['corruption', 'consequence'], ['destin', 'consequence'], ['cascade', 'epreuve'],
 ]);
 

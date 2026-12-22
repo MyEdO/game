@@ -208,62 +208,7 @@
       testeurs: f.heros?.parmi && testeursDu(f.heros) }, plaques, { reserve });
   };
 
-  /* ───────── le système : la fin de séance ───────── */
-  /* un instant de la partie : sa date impériale, son heure ; le lieu en tête */
-  const dateDe = (i) => `${i.jour} ${echapper(i.mois)} ${i.annee} CI`;
-  const instantDe = (i) => `${echapper(i.lieu)}${Kit.separateur()}${dateDe(i)}${Kit.separateur()}${i.heure}`;
-  /* la fin de séance : ce que la séance vaut à chaque héros (ses Ambitions et celles du groupe accomplies, +1 Détermination
-     pour qui a agi selon sa Motivation), ses trois cases ; les deux cases du groupe */
-  const TERMES = { courte: 'court', longue: 'long' };
-  const pxDeLaSeance = (s, h) => Object.keys(TERMES).reduce((n, t) => n + s.px[t] * (!!h.coches[t] + !!s.groupe[t]), 0);
-  const gainDeLaSeance = (s, h) => `<div class="gain"><b class="chiffres">+${pxDeLaSeance(s, h)} PX</b>${h.coches.motivation ? '<span class="rubrique">+1 Détermination</span>' : ''}</div>`;
-  const caseDeMotivation = (h) => cochable('A agi selon sa Motivation', '+1 Détermination', !!h.coches.motivation);
-  const caseDAmbition = (s, h, t) => cochable(`Ambition à ${TERMES[t]} terme accomplie`, `+${s.px[t]} PX`, !!h.coches[t]);
-  const casesDuGroupe = (s) => Object.keys(TERMES).map((t) => cochable(`Ambition de groupe à ${TERMES[t]} terme accomplie`, `+${s.px[t]} PX à chaque héros`, !!s.groupe[t])).join('');
-  const blocDeSeance = (rubrique, droite, corps) => `<div class="bloc"><div class="l rubrique"><span>${rubrique}</span><span>${droite}</span></div>${corps}</div>`;
-  const ecritDe = (texte, absent) => `<p class="ecrit${texte ? '' : ' absent'}">${echapper(texte ?? absent)}</p>`;
-  const ambitionDe = (s, h, t) => blocDeSeance(`Ambition à ${TERMES[t]} terme`, '', `${ecritDe(h[t], `Aucune Ambition à ${TERMES[t]} terme notée`)}${caseDAmbition(s, h, t)}
-    ${h.nouvelle === t ? `<div class="nouvelle-ambition">${Kit.picto(dessin('plume'), 15, '#5a2a12', 1.7)}<em>Nouvelle Ambition à ${TERMES[t]} terme</em><i></i></div>` : ''}`);
-  const feuilletDeSeance = (s) => (h) => Kit.cadre(`
-    <div class="tete">${portraitDuBuste(h.id)}<div class="qui">${Kit.nom({ texte: echapper(h.nom), cle: `héros ${echapper(h.nom)}` })}${Kit.sousTitre({ texte: echapper(h.carriere) })}</div>${gainDeLaSeance(s, h)}</div>
-    ${blocDeSeance('Motivation', `Détermination ${h.determination.n} / ${h.determination.sur}`, `${ecritDe(h.motivation)}${caseDeMotivation(h)}`)}
-    ${ambitionDe(s, h, 'courte')}${ambitionDe(s, h, 'longue')}
-  `, { fond: 'parchemin', classe: 'seance-heros' });
-  /* la fin de séance, sur le jeu assombri : un feuillet par héros, le groupe, l'action de coin ; la croix referme sans
-     rien octroyer */
-  const finDeSeance = (f) => [
-    Kit.cartouche({ icone: dessin('plume'), nom: echapper(f.titre.nom), sous: instantDe(f.titre.instant), taille: 'titre', cle: 'titre', attrs: AU_TITRE }), Kit.croix(dessin('croix'), 'data-piece="fermer"'),
-    `<div id="feuillets" data-piece="feuillets-de-seance">${f.seance.heros.map(feuilletDeSeance(f.seance)).join('')}</div>`,
-    Kit.cadre(`<div class="cases">${casesDuGroupe(f.seance)}</div><p data-texte="chance">${echapper(f.seance.chance)}</p>`, { fond: 'bois', ruban: 'Le groupe', attrs: pose('groupe', { piece: 'groupe-de-seance' }) }),
-    Kit.actionDeCoin(Kit.plaque(echapper(f.action), '', { armee: true }), 'data-piece="action-de-coin"'),
-  ];
-
-  /* ───────── l'ouverture ───────── */
-  /* la clôture d'un chapitre : son sous-titre, ce que la route retiendra (les objectifs soldés, les PX), les lieux révélés,
-     les héros tombés */
-  const bande = (titre, droite = '') => `<div class="bande rubrique ombre"><span>${titre}</span>${droite}</div>`;
-  const solde = (texte, k) => `<div class="solde">${Kit.rond(dessin('coche'), 'Fait', '', 'menu', { arme: true, marque: true })}<span class="ombre" data-texte="objectif ${k + 1}">${echapper(texte)}</span></div>`;
-  const clotureDe = (c) => `<p class="ombre" data-texte="sous-titre">${echapper(c.sous)}</p>
-    ${bande('Ce que la route retiendra', `<span class="px">PX de la compagnie <b class="chiffres">+${c.px}</b></span>`)}${c.objectifs.map(solde).join('')}
-    <div class="deux"><div>${bande('Lieux révélés')}<p class="ombre" data-texte="lieux">${c.lieux.map(echapper).join(Kit.separateur())}</p></div>
-      <div>${bande('Tombés en chemin')}<p class="ombre" data-texte="tombés">${c.tombes.length ? c.tombes.map(echapper).join(Kit.separateur()) : 'Aucune perte : la compagnie est entière.'}</p></div></div>`;
-  /* la fin de séance que la clôture ouvre : une colonne par héros, ses trois cases ; celle du groupe */
-  const colonneDeSeance = (s) => (h) => `<div class="col"><div class="tete">${portraitDuBuste(h.id, { taille: 'petit' })}<div class="qui">${Kit.nom({ texte: echapper(h.nom), cle: `héros ${echapper(h.nom)}` })}${Kit.sousTitre({ texte: echapper(h.carriere) })}</div>${gainDeLaSeance(s, h)}</div>
-    ${caseDeMotivation(h)}${caseDAmbition(s, h, 'courte')}${caseDAmbition(s, h, 'longue')}</div>`;
-  const seanceDuChapitre = (s) => Kit.cadre(`${s.heros.map(colonneDeSeance(s)).join('')}
-    <div class="col groupe"><div class="tete"><div class="qui">${Kit.nom({ texte: 'Le groupe' })}${Kit.sousTitre({ texte: echapper(s.chance), cle: 'chance' })}</div></div>${casesDuGroupe(s)}</div>
-  `, { fond: 'bois', ruban: 'Fin de séance', attrs: pose('seance', { piece: 'seance-du-chapitre' }) });
-  /* le chapitre qui s'ouvre (la campagne, le texte du chapitre, la compagnie au bandeau) ou se clôt (sa clôture, la fin de
-     séance) ; ses gestes en action de coin */
-  const chapitre = (c) => [
-    Kit.titreLibre({ attrs: 'id="carton"', sur: echapper(c.sur), nom: echapper(c.campagne.nom), suite: `<div class="tome gothique ombre">${echapper(c.campagne.tome)}</div>`,
-      toile: `<div class="toile-ombre"><div class="toile"><span class="gothique" data-texte="chapitre">${echapper(c.chapitre)}</span></div></div>`,
-      corps: `${(c.texte ?? []).map((p, k) => `<p class="ombre" data-texte="texte ${k + 1}">${echapper(p)}</p>`).join('')}${c.cloture ? clotureDe(c.cloture) : ''}` }),
-    ...(c.groupe ? [bandeauDu(c.groupe, undefined, 'La compagnie')] : []),
-    ...(c.cloture ? [seanceDuChapitre(c.cloture.seance)] : []),
-    Kit.actionDeCoin(c.gestes.map((g) => Kit.plaque(echapper(g.libelle), '', { armee: !!g.principal })).join(''), 'data-piece="action-de-coin"'),
-  ];
-
+  /* ───────── la nouvelle partie ───────── */
   /* la nouvelle partie, dans la salle commune : recruter (l'onglet, les voyageurs dans la salle, en créer, en importer) ;
      les voyageurs debout, chacun sous son poste, « Recruter » au pied du visé ; les campagnes clouées au panneau, la
      choisie en affiche ; le groupe au bandeau, la place libre */
@@ -1086,10 +1031,10 @@
   GABARITS['lieu-et-voyage'] = DECORS[etat.decor];
   /* le jeu en cours, flouté et assombri sous l'écran posé dessus (`accueil-et-systeme/systeme.css`) */
   const JEU = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js'] };
-  if (etat.decor === 'jeu' || etat.kit === 'menu') ecran.dataset.fond = 'jeu';
+  if (['menu', 'seance'].includes(etat.kit)) ecran.dataset.fond = 'jeu';
   /* 1. Ouverture : l'écran titre sur le couchant, le menu de la partie sur le jeu, le chapitre sur son décor */
   const OUVERTURE = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', '../../../../kit/ouverture.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js'] };
-  const CHAPITRE = { ...OUVERTURE, feuilles: [...OUVERTURE.feuilles, 'accueil-et-systeme/chapitre.css', 'accueil-et-systeme/seance.css'], scripts: [...OUVERTURE.scripts, 'accueil-et-systeme/seance.js', 'accueil-et-systeme/chapitre.js'], poser: chapitre };
+  const CHAPITRE = { ...OUVERTURE, feuilles: [...OUVERTURE.feuilles, '../../../../kit/chapitre.css', '../../../../kit/seance.css'], scripts: [...OUVERTURE.scripts, 'accueil-et-systeme/chapitre.js'], poser: (e) => poserAuKit(e, { coins: false }) };
   GABARITS.ouverture = {
     couchant: { ...OUVERTURE, scripts: [...OUVERTURE.scripts, 'accueil-et-systeme/accueil.js'], poser: (e) => poserAuKit(e, { coins: false }) },
     jeu: { ...OUVERTURE, poser: (e) => poserAuKit(e, { coins: false }), tracer: () => assombrirLeJeu({ gauche: true }) },
@@ -1104,10 +1049,10 @@
     salle: { feuilles: [...LIEU.feuilles, 'exploration-et-recit/recit.css', '../../../../kit/carnet.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/scene.js'], poser: (e) => poserAuKit(e, { coins: false }), tracer: () => sceneAuberge({ sombre: 0.62 }) },
     compagnie: { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/nouvelle-partie.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/nouvelle-partie.js'], poser: nouvellePartie,
       tracer: (n) => peindreLaSalleCommune(n.salle.voyageurs.map((v, k) => [placesDesVoyageurs(n.salle.voyageurs.length)[k][0], v.id, !!v.vise])) },
-    jeu: { ...JEU, feuilles: [...JEU.feuilles, 'accueil-et-systeme/seance.css'], scripts: [...JEU.scripts, 'accueil-et-systeme/seance.js'], poser: finDeSeance, tracer: () => assombrirLeJeu({ voile: 0.38 }) },
+    jeu: { ...JEU, feuilles: [...JEU.feuilles, '../../../../kit/seance.css'], poser: (e) => poserAuKit(e, { coins: false }), tracer: () => assombrirLeJeu({ voile: 0.38 }) },
   };
   /* un état du kit se pose sur le décor de son gabarit : le carnet sur la salle, les sauvegardes sur la table */
-  GABARITS.gestion = GESTIONS[{ carnet: 'salle', sauvegardes: 'table', options: 'table', salon: 'table' }[etat.kit] ?? etat.decor];
+  GABARITS.gestion = GESTIONS[{ carnet: 'salle', sauvegardes: 'table', options: 'table', salon: 'table', seance: 'jeu' }[etat.kit] ?? etat.decor];
   /* 9. Consultation : le Compendium, sur la table */
   GABARITS.consultation = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', '../../../../kit/compendium.css', 'outils/outils.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js'], poser: compendium };
   /* 8. Outil d'édition : le plan de travail du kit (`Kit.monterLeGabarit('edition')`) sur l'illustration du document

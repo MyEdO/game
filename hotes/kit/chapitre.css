@@ -1,5 +1,5 @@
-/* Le carton du chapitre (#3935, #4411), sur le grand titre libre du kit (`hotes/kit/ouverture.css`) : le tome, le chapitre
-   sur sa toile ; à la clôture, ses bandes et ses objectifs soldés. */
+/* Le chapitre (`chapitre.ts`), sur le grand titre libre (`ouverture.css`) : le tome, le chapitre sur sa toile ; à la
+   clôture, ses bandes et ses objectifs soldés. */
 #carton .tome{font-size:28px;line-height:38px;font-weight:500;color:#efe2c0;letter-spacing:.5px}
 #carton .toile-ombre{width:max-content}
 #carton .toile{width:600px;height:58px;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 50%,100% 100%,0 100%,18px 50%)}

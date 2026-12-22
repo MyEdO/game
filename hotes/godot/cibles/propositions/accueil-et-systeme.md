@@ -1,7 +1,7 @@
 # Propositions : accueil et système (2026-11-16, #3935)
 
 Compte rendu des huit écrans, sans cible écrite. Contenu lu au code, pas le design. Sources au dépôt : huit écrans de
-`sources/maquettes/`, sauf `nouvelle-partie`, propre au jeu de rôle (`projets/jeu-de-role/cibles/maquettes/`), chacun la liste de ses états au format de `sources/maquettes/maquette.ts`, dessinés par
+`sources/maquettes/`, sauf `nouvelle-partie` et `chapitre`, propres au jeu de rôle (`projets/jeu-de-role/cibles/maquettes/`), chacun la liste de ses états au format de `sources/maquettes/maquette.ts`, dessinés par
 `sources/rendu.html` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png> --format 16:9 [--etat <état>]`) : `accueil`,
 `nouvelle-partie` (`pretires`, `roster`, `coop`), `sauvegardes` (`sauvegardes`, `combat`), `menu-de-la-partie`,
 `options` (`options`, `chance`, `verrou`), `chapitre` (`ouverture`, `fin`) et `fin-de-seance` ; `maquettes/systeme.ts`
@@ -96,14 +96,19 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   `action.when`. Les valeurs `off | manual | auto` sont celles que le noyau sert en libellé (`reglages.ts:62`).
 
 ## ouverture-de-chapitre
-- État `ouverture` de l'écran `chapitre`.
+- État `ouverture` de l'écran `chapitre`, composé par le gabarit `chapitre` du kit (`hotes/kit/chapitre.ts`) sur la fenêtre
+  `ouverture` (`textesDuChapitre`, `src/hote/chapitre.ts`).
 - Carton plein écran : l'auberge-relais, les deux lunes, la diligence ; sur-titre, titre, tome, chapitre sur toile
   rouge, texte du chapitre (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json:4360-4372`) ; la compagnie au bandeau ;
   « Commencer ».
-- À valider : la compagnie affichée (le bloc d'ouverture ne la porte pas) ; la page source non mentionnée ; texte posé
+- À valider : la page source non mentionnée ; texte posé
   sur l'image plutôt que sur parchemin.
 
 ## fin-de-seance
+- Composé par le gabarit `seance` du kit (`hotes/kit/seance.ts`) sur les zones `seance.*` (`zonesDeLaSeance`,
+  `src/hote/seance.ts`) : le gain en tête du feuillet est celui que `terminerLaSeance` créditera (`gainsDeLaSeance`,
+  `src/noyau/partyFlow.ts`), chaque case est celle que l'édition du héros ouvre. Au-delà de quatre héros, les feuillets se
+  serrent.
 - Par-dessus le jeu assombri : un feuillet par héros avec ce qu'il a écrit (Motivation,
   Ambitions à court et à long terme), ses trois cases et ce que chacune octroie, sa Détermination sur son maximum, et
   en tête ce que la séance lui vaut ; le groupe en bande, ses deux cases ; « Terminer la séance » ; la croix referme
@@ -118,9 +123,8 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   `fenetreValider('finDeSeance')` sur « Terminer la séance », `fenetreFermer('finDeSeance')` sur la croix,
   `ecrireLHistorique(membreId, { ambitionShort | ambitionLong | motivation })` pour le champ que le modèle du héros ouvre
   (`CASE_DU_CHAMP_D_HISTORIQUE`, `src/engine/modeleDeProgression.ts`).
-- À valider : la croix plutôt que la plaque « Continuer » du jeu (`verbe.finDeSeance.fermer`) ; le gain par héros en
-  tête du feuillet, qu'aucune vue de `src/hote` ne sert ; les cases d'un héros 5e, que le gabarit ne dessine pas ; Motivations et Ambitions d'exemple, celles
-  de LDB 05 l.443, l.776-778, l.786-788 ; « Aucune Ambition … notée » (`src/ui/SessionEndModal.tsx:70-74`) ; la
+- À valider : la croix plutôt que la plaque « Continuer » du jeu (`verbe.finDeSeance.fermer`) ; Motivations et Ambitions d'exemple, celles
+  de LDB 05 l.443, l.776-778, l.786-788 ; la
   retraite du héros à l'Ambition à long terme accomplie (LDB 05 l.800) n'est pas offerte, le jeu ne l'a pas.
 - Verbe qui manque : l'Ambition de groupe n'est écrite nulle part (ni champ d'état, ni verbe) : l'écran ne montre que
   ses cases ; l'écrire et la réécrire demande un verbe neuf.
