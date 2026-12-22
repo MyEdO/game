@@ -1,0 +1,20 @@
+/** Une sauvegarde de Trait que les coups magiques percent, et une autre qui les arrête. CRB 115 l.88 ; LDB 85 l.278 */
+import { describe, expect, it } from 'vitest';
+import { seuilsDeSauvegarde } from './hitModifiers';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+
+const source = { book: 'livre-de-test', page: 1 };
+const catalogue = catalogueDeTest({ 'traits.json': [
+  { id: 'sauf-magie', type: 'traits', label: 'Sauf magie', desc: 'Trait de la fixture.', source, indice: { label: 'Indice' }, capabilities: { wardSave: true, wardSaveUnlessKeyword: 'magic' } },
+  { id: 'tout-coup', type: 'traits', label: 'Tout coup', desc: 'Trait de la fixture.', source, indice: { label: 'Indice' }, capabilities: { wardSave: true } },
+] });
+
+describe('seuilsDeSauvegarde — le coup magique', () => {
+  const attaquant = combattantDeTest({ id: 'a' });
+  const cible = combattantDeTest({ id: 'c', traits: [{ id: 'sauf-magie', value: 8 }, { id: 'tout-coup', value: 9 }] });
+  const seuils = (coupMagique: boolean) => seuilsDeSauvegarde([attaquant, cible], attaquant, cible, 'melee', null, coupMagique, catalogue).map((s) => s.thr);
+
+  it('un coup ordinaire : les deux sauvegardes s’offrent', () => expect(seuils(false)).toEqual([8, 9]));
+  it('un coup magique : seule s’offre celle qui ne l’exclut pas', () => expect(seuils(true)).toEqual([9]));
+});
