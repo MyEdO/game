@@ -335,7 +335,7 @@ const jets = (D: Dessins) => {
       droite: jet.camp({ cote: 'droite', classe: 'touche', portrait: heros, nom: 'Kurt', ligne: 'Touché', rangee: `<div class="des">${jet.silhouette(50, { brasG: 'touchee' })}</div>` }),
       ...jet.reglage({ sous: 'Épée', mot: 'Test opposé', figure: jet.silhouette(86, { tete: 'choisie' }),
         lignes: [jet.options([plaque('Prudente', '', { taille: 'petite', armee: true }), plaque('Normale', '', { taille: 'petite' })]), jet.bascule('Charge', true)], phrase: 'Bjorn vise la tête.' }),
-      testeurs: jet.testeurs('Testeur', [heros, portrait(BUSTES.bjorn, 'heros', { taille: 'menu' })], 0),
+      testeurs: jet.testeurs('Testeur', [{ portrait: heros, choisi: true }, { portrait: portrait(BUSTES.bjorn, 'heros', { taille: 'menu' }), choisi: false }]),
     }, [plaque('Lancer', '', { taille: 'geste', armee: true })])), 640),
     piece('fenetreAuRole(fenetreDuBas(…))', reduite('Au rôle', fenetreAuRole(fenetreDuBas('Race', {
       gauche: rubrique({ texte: 'Tableau des Races aléatoires' }), centre: glose({ texte: 'Un d100 : la rangée atteinte est la race du personnage.' }),

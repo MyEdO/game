@@ -102,7 +102,7 @@ export function tableauDuComptoir({
     ? `<details class="itineraire"><summary>Consulter la carte</summary>${dessin}</details>`
     : dessin + glose({ texte: legende });
   const contenu = page === 'journal' ? cadre('<div class="gestes">' + lien('jeu', 'Retour à la partie') + '</div>' + (dessinerLesElements(lignes, dessins) || glose({ texte: 'Aucun événement consigné.', variante: 'vide' })), { ruban: 'Journal', fond: 'parchemin' })
-    : `<div class="paysage-colonie${surPlace ? ' escale' : ''}">${cadre(paysage + consulter, { ruban: carte ? 'Carte' : 'La colonie', fond: 'bois' })}
+    : `<div class="paysage-colonie${surPlace ? ' sur-place' : ''}">${cadre(paysage + consulter, { ruban: carte ? 'Carte' : 'La colonie', fond: 'bois' })}
       ${cadre(texte + graineDuDepart + '<div class="gestes">' + boutons + '</div>' + detail, { ruban: esc(lieu?.nom ?? nom), fond: 'parchemin' })}</div>`;
   const cartes = heros.map((h) => carteDeLEntite({
     ...h, elements: h.elements.filter((e) => dansLaCarte(e) && (e.type !== 'bouton' || (!accueil && !fin && !jouer))),

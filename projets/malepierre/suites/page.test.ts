@@ -348,7 +348,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);
     const bourse = () => toBrass(totalDesBourses(p.gardee().party));
     const avant = bourse();
-    p.cliquer(p.$('[data-negoce^="vente/"]'));
+    p.cliquer(p.$('[data-commerce-choisi^="vente/"]'));
     p.cliquer(p.jouant((j) => 'type' in j && j.type === 'fenetreChoisir' && j.args[1] === 'ajouterALaVente')[0] ?? null);
     p.cliquer(p.$('.vue [data-element="bouton"][data-id="vendre"]'));
     expect(bourse(), 'la vente paie la bande').toBeGreaterThan(avant);
@@ -399,7 +399,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(revenus(p)).toBeUndefined();
     p.cliquer(p.$('.vue .ecran-plein.lieu [data-id^="repit/achats/"]'));
     expect(p.gardee().merchant).not.toBeNull();
-    expect(p.$('.vue [data-a="onglet"], .vue .ecran-plein.lieu, .vue [data-id="creation"]'), 'l’échoppe seule tient la main').toBeNull();
+    expect(p.$('.vue [data-a="onglet"], .vue [data-id^="repit/achats/"], .vue [data-id="creation"]'), 'l’échoppe seule tient la main').toBeNull();
     p.cliquer(p.jouant((j) => 'type' in j && j.type === 'fenetreFermer' && j.args[0] === 'marchand')[0] ?? null);
     p.cliquer(fin(p, 'Passer aux Activités'));
     expect(p.gardee().interlude?.phase).toBe('activities');

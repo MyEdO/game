@@ -79,7 +79,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const observer = () => plaque('Retour à la carte', 'data-observer', { taille: 'petite', fermee: calculDu || !joueur.sauvegardable() });
     const rendre = () => {
       const s = etat();
-      const { lieu, disposition, monde, zones: vue } = vueDeGestion(o, panneau, () => null);
+      const { lieu, disposition, monde, commerce, zones: vue } = vueDeGestion(o, panneau, () => null);
       const ici = joueur.ici();
       // En route, ou tant que le tour déroule une séquence, la carte du monde, la fenêtre qui tient la main posée dessus.
       tourOuvert &&= calculDu || !!s.pendingCascade;
@@ -117,7 +117,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         type: 'lieu', zones, refus, colonie: domainesDeLaPartie(s).find((d) => d.ici && d.colonie),
         retour: observer() + avertissement,
       });
-      afficher({ type: 'panneau', zones, disposition, refus, monde, auLieu: { sortie: observer() + interlude, appel, avis: avertissement } });
+      afficher({ type: 'panneau', zones, disposition, refus, monde, commerce, auLieu: { sortie: observer() + interlude, appel, avis: avertissement } });
     };
     const poserLeCoup = (c: CoupJoue) => {
       panneau = c.panneau;

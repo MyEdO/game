@@ -3,18 +3,21 @@
  * Blessures et ce que l'écran dit de lui, celui dont la fiche est ouverte en lumière. Chaînes HTML que dessine
  * `bandeau.css`.
  */
-import type { Entite, Jauge, Ligne, Portrait } from '../../src/hote/elements';
+import type { Entite, Jauge, Ligne, Portrait, Puce } from '../../src/hote/elements';
 import { CADRES, auxPlaces, place } from './ecran';
 import { dansLaCarte, designe, dessinerLesElements, joue, pucesEnLigne, type DessinsDeLHote } from './elements';
 import { cadre, esc, jauge, rond, ruban, type DessinDIcone } from './kit';
+import { separateur } from './listes';
 import { clouer, sceau } from './marques';
 import { etiquette, nom, sousTitre } from './textes';
 
 /** Une case du bandeau : le `portrait` d'un héros (rendu), son nom, ce qu'il est (`sous`), ses Blessures (leur `texte`
- *  et leur `part`) ; `choisi` : sa fiche est ouverte ; `marques` : ce qui l'affecte (`pucesEnLigne`), sous ses Blessures, ou, les cases serrées, à la place de `sous` ; `suite` : ce que l'écran dit de lui sous ses Blessures (HTML
- *  rendu) ; `dit`, ce que le héros fait (HTML), sous son dessin, ou, `mal`, ce dont il souffre, sous son sceau ; `attrs` : ceux de la case, son geste. */
-interface CaseDuBandeau { portrait: string; nom: string; sous: string; blessures?: { texte: string; part: number }; choisi?: boolean; marques?: string; dit?: { icone: DessinDIcone; texte: string; mal?: true }; suite?: string; attrs?: string }
+ *  et leur `part`) ; `choisi` : sa fiche est ouverte ; `marques` : ce qui l'affecte (`pucesEnLigne`), sous ses Blessures, ou, les cases serrées, à la place de `sous` ; `bourse`, sa bourse sous elles ; `suite` : ce que l'écran dit de lui ensuite (HTML
+ *  rendu) ; `dit`, ce que le héros fait (HTML), sous son dessin s'il en a un, ou, `mal`, ce dont il souffre, sous son sceau ; `attrs` : ceux de la case, son geste. */
+interface CaseDuBandeau { portrait: string; nom: string; sous: string; blessures?: { texte: string; part: number }; choisi?: boolean; marques?: string; bourse?: Puce; dit?: { icone?: DessinDIcone; texte: string; mal?: true }; suite?: string; attrs?: string }
 
+/** Ce que le kit écrit lui-même d'un joueur. */
+const MOTS = { vous: ' (vous)', hote: 'hôte' };
 /** Les cases du socle à leur place (`socle/case-<k>`, `PLACES`) ; au-delà, elles se serrent sur deux rangées. */
 const CASES = 4;
 
@@ -26,7 +29,7 @@ export const bandeauDuGroupe = (cases: readonly CaseDuBandeau[], { ruban: titre 
   <div class="case-du-heros${c.choisi ? ' choisi' : ''}"${c.attrs ? ` ${c.attrs}` : ''} data-primitive="bandeauDuGroupe">${c.portrait}
     <div class="qui" data-bulle="${c.nom}">${nom({ texte: c.nom, cle: `héros ${c.nom}` })}
       <div class="l2">${(serrees && c.marques) || sousTitre({ texte: c.sous })}${c.blessures ? `<span class="pv chiffres">${c.blessures.texte}</span>` : ''}</div>
-      ${c.blessures ? jauge(c.blessures.part) : ''}${(!serrees && c.marques) || ''}${c.dit ? `<div class="dit">${c.dit.mal ? sceau(c.dit.icone) : rond(c.dit.icone, c.dit.texte, '', 'menu', { arme: true, marque: true })}<p>${c.dit.texte}</p></div>` : ''}${c.suite ?? ''}
+      ${c.blessures ? jauge(c.blessures.part) : ''}${(!serrees && c.marques) || ''}${c.bourse ? `<div class="bourse"><span class="rubrique">${esc(c.bourse.libelle)}</span><b class="chiffres">${esc(c.bourse.valeur ?? '')}</b></div>` : ''}${c.dit ? `<div class="dit">${c.dit.icone ? (c.dit.mal ? sceau(c.dit.icone) : rond(c.dit.icone, c.dit.texte, '', 'menu', { arme: true, marque: true })) : ''}<p>${c.dit.texte}</p></div>` : ''}${c.suite ?? ''}
     </div>
   </div>`);
   const rangee = serrees
@@ -48,14 +51,18 @@ const caseDuHeros = (e: Entite, d: DessinsDeLHote, taille: 'grand' | 'petit', ic
   const role = e.elements.find((x): x is Ligne => x.type === 'ligne' && x.id === 'role');
   const fiche = e.elements.find((x) => x.type === 'bouton' && x.id.startsWith('fiche/'));
   const choisi = ici.choisi ?? (fiche?.type === 'bouton' && fiche.presse);
+  const joueur = e.elements.find((x): x is Ligne => x.type === 'ligne' && !!x.joueur)?.joueur;
+  const bourse = e.elements.find((x): x is Puce => x.type === 'puce' && x.id === 'bourse');
   const attend = role?.texte ?? ici.attend;
-  const suite = e.elements.filter((x) => dansLaCarte(x) && x.type !== 'puce' && x !== visage && x !== carriere && x !== role && x !== blessures && x !== fiche);
+  const suite = e.elements.filter((x) => dansLaCarte(x) && x.type !== 'puce' && x !== visage && x !== carriere && x !== role && x !== blessures && x !== fiche && !('joueur' in x));
   return {
     portrait: visage ? d.portrait(visage.combattant, taille, choisi) : '', nom: esc(e.nom), sous: esc(carriere?.texte ?? ''), choisi,
     ...(blessures ? { blessures: { texte: esc(blessures.texte), part: blessures.courant / Math.max(1, blessures.max) } } : {}),
-    marques: pucesEnLigne(e.elements.flatMap((x) => (x.type === 'puce' ? [{ ...x, jeu: null }] : [])), d),
+    marques: pucesEnLigne(e.elements.flatMap((x) => (x.type === 'puce' && x !== bourse ? [{ ...x, jeu: null }] : [])), d),
     ...(ici.dit ? { dit: ici.dit } : {}),
-    suite: (attend ? etiquette({ texte: esc(attend), teinte: 'or' }) : '') + (suite.length ? `<div class="suite">${dessinerLesElements(suite, d)}</div>` : ''),
+    ...(bourse ? { bourse } : {}),
+    suite: (attend ? etiquette({ texte: esc(attend), teinte: 'or' }) : '')
+      + (joueur ? `<div class="joue">${joueur.absent ? sceau(d.icone('navigation/en-ligne'), 'menu') : ''}${etiquette({ texte: `${esc(joueur.nom)}${joueur.vous ? MOTS.vous : joueur.hote ? `${separateur()}${MOTS.hote}` : ''}`, teinte: joueur.vous ? 'or' : 'fer' })}</div>` : '') + (suite.length ? `<div class="suite">${dessinerLesElements(suite, d)}</div>` : ''),
     attrs: `${designe('entite', e.id, e.ton)}${ici.attrs ? ` ${ici.attrs}` : fiche?.type === 'bouton' ? ` ${joue(fiche.jeu)}` : ''}${ici.attrs || fiche ? ` aria-pressed="${choisi}"` : ''}`,
   };
 };

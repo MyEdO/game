@@ -147,10 +147,10 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   'carton/gestes': [20, 218, 902, 40],
   /* la grille des colonnes d'un lieu ou d'une route, et de la page d'un service (`colonneAuxPlaces`) : la tête, le corps,
      ou le corps sur la bande de la tête quand le panneau n'en a pas (`plein`), sur celle du geste quand rien ne s'y décide
-     (`corps-sans-geste`), ce qui décide au pied du corps (`pied`, que le corps laisse dans tous les états), le geste au
+     (`corps-sans-geste`, `plein-sans-geste`), ce qui décide au pied du corps (`pied`, que le corps laisse dans tous les états), le geste au
      pied, la note sous lui ; à gauche, le corps prend la hauteur que la note laisse au plein */
   'colonne-droite/tete': [14, 20, 314, 48], 'colonne-droite/corps': [14, 74, 314, 262], 'colonne-droite/corps-sans-geste': [14, 74, 314, 312], 'colonne-droite/plein': [14, 20, 314, 316], 'colonne-droite/geste': [14, 346, 314, 40],
-  'colonne-droite-basse/plein': [14, 16, 314, 120], 'colonne-droite-basse/geste': [14, 140, 314, 56],
+  'colonne-droite-basse/plein': [14, 16, 314, 120], 'colonne-droite-basse/plein-sans-geste': [14, 16, 314, 180], 'colonne-droite-basse/geste': [14, 140, 314, 56],
   'colonne-gauche/tete': [15, 20, 324, 50], 'colonne-gauche/corps': [15, 76, 324, 204], 'colonne-gauche/plein': [15, 20, 324, 232], 'colonne-gauche/note': [15, 258, 324, 17],
   'page/tete': [20, 16, 422, 44], 'page/corps': [20, 66, 422, 256], 'page/pied': [20, 328, 422, 50], 'page/geste': [20, 382, 422, 44], 'page/note': [20, 432, 422, 22],
   /* le geste qui commet un feuillet de la gestion, au pied fixe de son cadre */
@@ -223,10 +223,10 @@ export const auxPlaces = (cadre: string, contenus: AuxPlaces, primitive: string,
 
 /** La colonne `parts` (`colonne`) d'un panneau au rôle `cadre` : chaque part à sa place (`<cadre>/tete`, `corps`, `pied`,
  *  `geste`, `note`) ; sans tête, le corps prend aussi sa bande (`<cadre>/plein`), et sans geste, la sienne là où le cadre
- *  la prévoit (`<cadre>/corps-sans-geste`). */
+ *  la prévoit (`<cadre>/corps-sans-geste`, `plein-sans-geste`). */
 export function colonneAuxPlaces(cadre: string, parts: PartsDeLaColonne): string {
-  const seul = parts.geste || !PLACES[`${cadre}/corps-sans-geste`] ? 'corps' : 'corps-sans-geste';
-  return colonne({ ...parts, place: (nom) => aLaPlace(cadre, nom !== 'corps' ? nom : parts.tete ? seul : 'plein', 'colonneAuxPlaces') });
+  const seul = (corps: string): string => (parts.geste || !PLACES[`${cadre}/${corps}-sans-geste`] ? corps : `${corps}-sans-geste`);
+  return colonne({ ...parts, place: (nom) => aLaPlace(cadre, nom !== 'corps' ? nom : seul(parts.tete ? 'corps' : 'plein'), 'colonneAuxPlaces') });
 }
 
 /** La fenêtre du bas, posée au rôle `fenetre` à la place du socle : son `ruban`, ses `places` (`fenetre/<nom>`), puis la
@@ -235,10 +235,15 @@ export function colonneAuxPlaces(cadre: string, parts: PartsDeLaColonne): string
  *  `saisie`, le formulaire d'un geste au bout de la rangée ; `classe` : la variante de son fond. */
 export const fenetreDuBas = (ruban: string, places: AuxPlaces, plaques: readonly string[], { classe = '', reserve = '', saisie = '' } = {}): string => {
   const gestes = rectDeLaPlace('fenetre/gestes');
-  const rangee = auxPlaces('fenetre', { reserve, saisie, ...Object.fromEntries(plaques.map((p, k) => [`plaque-${k + 1}`, p])) }, 'fenetreDuBas', gestes);
+  const { testeurs = '', ...reste } = places;
+  // Les testeurs, au bout de la rangée, y prennent la place des deux dernières plaques.
+  const parRang = PLAQUES_PAR_RANG - (testeurs ? 2 : 0);
+  const rangDe = (k: number) => k % parRang + PLAQUES_PAR_RANG * Math.floor(k / parRang) + 1;
+  const rangee = auxPlaces('fenetre', { reserve, saisie, ...Object.fromEntries(plaques.map((p, k) => [`plaque-${rangDe(k)}`, p])) }, 'fenetreDuBas', gestes);
   return cadre(`
-  ${auxPlaces('fenetre', places, 'fenetreDuBas')}
-  ${rangee && `<div id="suites" data-primitive="fenetreDuBas" data-place="fenetre/gestes" data-zone="fenetre.gestes" style="position:absolute;left:${gestes[0]}px;top:${gestes[1]}px;width:${gestes[2]}px;height:${gestes[3]}px">${plaques.length > PLAQUES_PAR_RANG ? defile(rangee) : rangee}</div>`}
+  ${auxPlaces('fenetre', reste, 'fenetreDuBas')}
+  ${rangee && `<div id="suites" data-primitive="fenetreDuBas" data-place="fenetre/gestes" data-zone="fenetre.gestes" style="position:absolute;left:${gestes[0]}px;top:${gestes[1]}px;width:${gestes[2]}px;height:${gestes[3]}px">${plaques.length > parRang ? defile(rangee) : rangee}</div>`}
+  ${auxPlaces('fenetre', { testeurs }, 'fenetreDuBas')}
 `, { fond: `parchemin ${classe}`, ruban, tete: clouer(), attrs: `id="jet" data-piece="fenetre" ${place(CADRES.fenetre)}` });
 };
 

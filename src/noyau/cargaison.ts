@@ -10,7 +10,16 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison } from './designations';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import { acheterAuPort, devisDAchatEnPort, devisDeVenteAuPort, jeterAuPort, refusDeBradageEnPort, refusDeVenteAuPort, vendreAuPort } from './portFlow';
+import {
+  acheterAuPort,
+  devisDAchatEnPort,
+  devisDeVenteAuPort,
+  jeterAuPort,
+  refusDeBradageEnPort,
+  refusDeVenteAuPort,
+  vendreAuPort,
+  type PortOffer,
+} from './portFlow';
 import {
   acheterALaHalle,
   devisDAchatDeCargaison,
@@ -23,6 +32,10 @@ import {
   type LandOffer,
 } from './landMarketFlow';
 import { bulkCarriers, primaryCargoCarrier } from './carriers';
+import { prixDeCargaisonLocale } from './negoceDeCargaison';
+import { partialSurchargePct } from '../engine/landCargo';
+import { buySellerDR } from '../engine/seaVoyage';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { CargoCarrier, CargoLot } from '../engine/cargo';
 import type { Money } from '../engine/money';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -30,9 +43,14 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 
-/** Le devis d'achat d'une offre, avant Marchandage : l'Enc retenu et sa borne, l'estimation en CO, l'entrée en surcharge
- *  (MDG 12 l.70-75), le refus. */
-export interface DevisDeCargaison { enc: number; max: number; estimationGold: number; surcharge: boolean; refus: string | null }
+/** Ce qui fait varier le prix de base d'un achat : le prix régional des aliments, le lot partagé (MSRC 13 l.131), la remise de
+ *  l'offre, le Marchandage déjà consigné. */
+export type VariationDeLAchat = { genre: 'region' | 'partage' | 'remise' | 'consigne'; pourcent: number };
+
+/** Le devis d'achat d'une offre, avant Marchandage : l'Enc retenu et sa borne, l'estimation en CO et ce qui la fait varier du
+ *  prix de base, dans leur ordre, l'entrée en surcharge (MDG 12 l.70-75), le refus, les DR que le vendeur ajoute à son
+ *  Marchandage (MDG 15 l.335-341). */
+export interface DevisDeCargaison { enc: number; max: number; estimationGold: number; variations: VariationDeLAchat[]; surcharge: boolean; refus: string | null; drDuVendeur?: number }
 
 /** L'achat en composition au marché ouvert : l'offre, le porteur qui la charge, l'Enc acheté. */
 export interface BrouillonDAchat { offre: IdDOffreDeCargaison; porteur: IdDePorteurDeCargaison; enc: number }
@@ -40,9 +58,16 @@ export interface BrouillonDAchat { offre: IdDOffreDeCargaison; porteur: IdDePort
 /** Estimation pour le lot entier. L'acheteur et les variations du Marchandage restent à jouer. */
 export interface DevisDeVente { cible: number; ragot: boolean; estimation: Money; braderie: Money | null }
 
+/** Les variations non nulles parmi `pourcents`. */
+const variationsDe = (pourcents: [genre: VariationDeLAchat['genre'], pourcent: number | undefined][]): VariationDeLAchat[] =>
+  pourcents.flatMap(([genre, pourcent]) => (pourcent ? [{ genre, pourcent }] : []));
+/** La variation du prix d'un aliment au lieu `lieu`, en pourcents. */
+const pourcentRegional = (s: Jeu, lieu: IdDeLieu | undefined, cargoId: string, cat: Catalogue): number =>
+  Math.round((prixDeCargaisonLocale(s, lieu, cargoId, cat).facteur - 1) * 100);
+
 /** Les offres, les porteurs, le brouillon d'achat et les corps d'une formule de marché. */
 export interface FormuleDeMarche {
-  offres: (s: Pick<Jeu, 'port' | 'landMarket'>) => readonly ({ cargoId: string; label: string; enc: number; basePrice: number } & Partial<Pick<LandOffer, 'wine' | 'qualiteSecreteDuVin' | 'vinEvalue'>>)[];
+  offres: (s: Pick<Jeu, 'port' | 'landMarket'>) => readonly ({ cargoId: string; label: string; enc: number; basePrice: number } & Partial<Pick<LandOffer, 'wine' | 'qualiteSecreteDuVin' | 'vinEvalue'> & Pick<PortOffer, 'surplus'>>)[];
   /** Les porteurs qui chargent un achat et dont les lots se vendent ici. */
   porteurs: (s: Jeu, cat: Catalogue) => CargoCarrier[];
   devisDeVente: (s: Jeu, lot: CargoLot, cat: Catalogue) => DevisDeVente;
@@ -71,7 +96,10 @@ const avecLAchat = <E extends { achat?: BrouillonDAchat }>(etat: E, achat: Broui
 const PORT: FormuleDeMarche = {
   offres: (s) => s.port?.offers ?? [],
   porteurs: (s, cat) => bulkCarriers(s, cat).filter((c) => c.id === s.vessel?.uid),
-  devis: (s, porteurId, cargoId, enc) => devisDAchatEnPort(s, porteurId, cargoId, enc),
+  devis: (s, porteurId, cargoId, enc, cat) => {
+    const { offre, ...d } = devisDAchatEnPort(s, porteurId, cargoId, enc);
+    return { ...d, drDuVendeur: offre ? buySellerDR(d.enc < offre.enc, offre.surplus, cat) : 0, variations: variationsDe([['region', pourcentRegional(s, s.port?.placeId, cargoId, cat)], ['remise', -(offre?.remisePct ?? 0)], ['consigne', offre?.marchandage?.pct]]) };
+  },
   refusDuPorteur: (s, porteurId) => (porteurId === s.vessel?.uid ? null : t('port.horsDuNavire')),
   devisDeVente: devisDeVenteAuPort,
   refusDeVente: refusDeVenteAuPort,
@@ -85,7 +113,9 @@ const HALLE: FormuleDeMarche = {
   porteurs: bulkCarriers,
   devis: (s, porteurId, cargoId, enc, cat) => {
     const d = devisDAchatDeCargaison(s, porteurId, cargoId, enc, cat);
-    return { enc: d.enc, max: d.offre?.enc ?? 0, estimationGold: d.estimationGold, surcharge: false, refus: d.refus && raisonDuRefusDAchatDeCargaison(d.refus) };
+    return { enc: d.enc, max: d.offre?.enc ?? 0, estimationGold: d.estimationGold, surcharge: false,
+      variations: variationsDe([['region', pourcentRegional(s, s.landMarket?.placeId, cargoId, cat)], ['partage', d.partiel ? partialSurchargePct(cat) : 0], ['consigne', d.offre?.marchandage?.pct]]),
+      refus: d.refus && raisonDuRefusDAchatDeCargaison(d.refus) };
   },
   refusDuPorteur: () => null,
   devisDeVente: devisDeVenteALaHalle,

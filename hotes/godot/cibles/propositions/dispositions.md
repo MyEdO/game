@@ -414,7 +414,7 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même no
 | `Interlude` | `'interlude'` | **forme** : `'kit' in e`, le gabarit `lieu` du kit (`hotes/kit/lieu.ts`), `decor` `ville` |
 | `Nuit` :997 | `'nuit'` | `decor` `auberge`, `taverne`, `bivouac` |
 | `Soins` | `'soins'` | **forme** : `'kit' in e`, le gabarit `soins` du kit (`hotes/kit/soins.ts`), `decor` `cabinet`, `salle` |
-| `Commerce` :1155 | `'commerce'` | `decor` `halle`, `quai`, `relais` |
+| `Commerce` | `'commerce'` | **forme** : `'kit' in e`, les gabarits `commerce` et `escale` du kit (`hotes/kit/commerce.ts`, `hotes/kit/escale.ts`), `decor` `halle`, `quai`, `relais` |
 | `Exploration` | `'exploration'` | **forme** : `'kit' in e`, le gabarit `exploration` du kit (`hotes/kit/exploration.ts`) devant son `decor` |
 | `CarteDuMonde` :1333 | `'carte-du-monde'` | `decor` `reikland` |
 | `EtatDuKit<'fiche'>`, dossier | `'dossier'` | **zones** : une entité `dossier/<uid>` dans `fiche.objet` (`GABARITS.fiche`), le dossier du kit (`hotes/kit/dossier.ts`) |

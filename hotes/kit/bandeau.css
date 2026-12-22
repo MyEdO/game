@@ -33,3 +33,9 @@
 .cases-du-bandeau .case-du-heros .puces-en-ligne{margin-top:0}
 .cases-du-bandeau .case-du-heros .puces-en-ligne .etiquette{height:16px;padding:0 6px;font-size:10px;line-height:14px}
 .cases-du-bandeau .case-du-heros>.portrait.heros{padding:3px}
+/* la bourse d'un héros du bandeau */
+.case-du-heros .bourse{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;font-size:11px;line-height:13px;color:var(--creme-2);white-space:nowrap}
+.case-du-heros .bourse b{font-weight:400;color:var(--or)}
+.case-du-heros .bourse+.dit{margin-top:4px}
+/* qui le joue, à plusieurs */
+.case-du-heros .joue{display:flex;align-items:center;gap:6px;margin-top:9px}

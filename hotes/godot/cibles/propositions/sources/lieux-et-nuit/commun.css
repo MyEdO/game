@@ -5,11 +5,6 @@
 #recit .rub{height:16px;margin-bottom:3px}
 #recit p{margin:0;font-style:italic;font-size:17px;line-height:25px;color:#efe4c8}
 
-/* la bourse d'un héros du bandeau (`Kit.bandeauDuGroupe`) */
-.case-du-heros .bourse{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;font-size:11px;line-height:13px;color:var(--creme-2);white-space:nowrap}
-.case-du-heros .bourse b{font-weight:400;color:var(--or)}
-.case-du-heros .bourse+.dit{margin-top:4px}
-
 /* le corps de l'aperçu */
 .apercu table{margin-top:5px}
 

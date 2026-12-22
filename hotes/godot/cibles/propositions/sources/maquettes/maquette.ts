@@ -14,7 +14,7 @@ export interface Ecran {
   etats: [Etat, ...Etat[]];
 }
 
-export type Etat = EtatDeCombat<'fenetreDeCombat'> | EtatDeCombat<'combat'> | IssueDuCombat | EtatDuKit<'options', 'gestion'> | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'> | DepenseDExperience | ChangementDeCarriere
+export type Etat = EtatDeCombat<'fenetreDeCombat'> | EtatDeCombat<'combat'> | IssueDuCombat | EtatDuKit<'options', 'gestion'> | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Escale | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'> | DepenseDExperience | ChangementDeCarriere
   | EtatDuKit<'accueil', 'ouverture'> | EtatDuKit<'menu', 'ouverture'> | ChapitreAuKit | EtatDuKit<'seance', 'gestion'> | EtatDuKit<'sauvegardes', 'gestion'> | NouvellePartie | CompendiumAuKit | EtatDuKit<'salon', 'gestion'> | EtatDEdition | EtatDuKit<'lieu'>;
 
 /** Un état que le kit monte (`Kit.monterLeGabarit`, `monterAuKit` de `../rendu.js`) : son gabarit de maquette `G`, le
@@ -125,8 +125,8 @@ export type Verdict = 'reussite' | 'echec';
 /** La sorte d'un Test : simple (LDB 12 l.5-7), opposé (LDB 12 l.152-169), étendu (LDB 12 l.171-180). */
 export type SorteDeTest = 'simple' | 'oppose' | 'etendu';
 
-/** Ce qu'une conséquence change : un prix en pourcent, un État, un retard en jours. */
-export type GenreDeConsequence = 'prix' | 'etat' | 'retard';
+/** Ce qu'une conséquence change : un État, un retard en jours. */
+export type GenreDeConsequence = 'etat' | 'retard';
 
 /** Une conséquence d'un jet tombé, la forme que le noyau projette (#4574) : son genre, sa valeur signée, son ton pour
  *  celui qui agit, son détail (le nom de l'État qu'elle pose), lu au survol. */
@@ -135,10 +135,6 @@ export interface Consequence {
   valeur: number;
   ton?: 'gain' | 'perte';
   detail?: string;
-  /** Le prix qu'un prix en pourcent change, l'ancien barré, le nouveau visible : le chiffre qui décide de conclure. L'hôte
-   *  le compose depuis le prix que sa page affiche (`prixDeLigne` et `sellGain` du marchand, le lot du port), contre
-   *  lequel le noyau mesure le pourcent qu'il projette avec son sens (`DetailDePrix`). */
-  prix?: { de: Sous; vers: Sous };
 }
 
 /** Un jet tombé au centre : la sorte du Test, sur quoi il porte ; le verdict de celui qui agit, son DR, le DR net d'un
@@ -167,25 +163,9 @@ export type Centre =
   /** Les Tests de plusieurs testeurs, ligne à ligne : leur nom, leur Test commun, chaque ligne, la règle qui les départage ;
    *  `somme`, le cumul de leurs DR. */
   | { role: 'tests'; nom: string; test: string; lignes: LigneDeTest[]; regle?: { texte: string; effet: string }; somme?: true }
-  /** Le Marchandage avant le dé : le lot, son estimation, ce que chaque issue du Test opposé fait au prix. */
-  | { role: 'marchandage'; lot: LotMarchande; estimation: Sous; enjeux: EnjeuDuMarchandage[] }
   /** Un Test simple avant le dé : ce qui le pose, la phrase de ce qu'il décide. */
   | { role: 'simple'; sur: string; phrase: string }
   /** Les réponses d'un dialogue, la première en tête. */;
-
-/** Le lot marchandé : sa denrée, son Encombrement. */
-export interface LotMarchande {
-  nom: string;
-  enc: number;
-}
-
-/** Une issue du Marchandage avant le dé : son nom, le pourcentage qu'elle fait au prix ; `enPlus`, un pourcentage qui
- *  s'ajoute aux autres. */
-export interface EnjeuDuMarchandage {
-  issue: string;
-  pourcent: number;
-  enPlus?: true;
-}
 
 /** Une ligne d'un Test à plusieurs : le testeur, son poste, son Test et son seuil ; tombé, son dé et son DR ; sinon ce
  *  qu'il attend ; `double`, un DR qui compte double ; le bonus qu'un Mouvement lui donne ; `courant`, celui qui lance. */
@@ -581,18 +561,6 @@ export interface Part {
   reglee?: true;
 }
 
-/** Une voie offerte sur une page de service (un soin, une vente, un travail) : son id (son pictogramme), son nom, son
- *  Test, ce qu'elle fait, son prix ; `prise`, la voie choisie ; fermée, sa raison. */
-export interface Voie {
-  id: string;
-  nom: string;
-  test: string;
-  texte?: string;
-  prix?: Sous;
-  prise?: true;
-  refus?: string;
-}
-
 /* ───────── la nuit ───────── */
 
 /** Une offre de l'hôte d'une auberge : son id (son pictogramme), son nom, ses lits, son prix par tête ou par bête, son
@@ -690,165 +658,16 @@ export interface Soins extends EtatDuKit<'soins', 'lieu-et-voyage'> {
 
 /* ───────── le commerce ───────── */
 
-/** Une offre d'un négociant : sa denrée (son pictogramme), son nom, son négociant, ce qu'il en a, son prix de base à
- *  l'Encombrement, l'estimation avant Marchandage, `surplus` ; `depliee`, ses mesures et ses gestes se lisent ; `choisie`. */
-export interface OffreDeNegoce {
-  role: 'offre';
-  denree: string;
-  nom: string;
-  negociant: string;
-  disponible: number;
-  prixDeBase: Sous;
-  estimation?: Sous;
-  surplus?: true;
-  gestes?: Geste[];
-  depliee?: true;
-  choisie?: true;
+/** Le commerce au kit : la halle ou le quai, ses services, ce que l'on y compose ou traite. */
+export interface Commerce extends EtatDuKit<'commerce', 'lieu-et-voyage'> {
+  decor: 'halle' | 'quai';
 }
 
-/** Un porteur du groupe : son id (son pictogramme), son nom, ce qu'il est, son Encombrement porté sur sa charge, la part
- *  prévue, le lot qu'il porte (`pris`, celui que l'on traite), les vivres et l'eau d'une cale ; `choisi`. */
-export interface Porteur {
-  role: 'porteur';
-  id: 'mule' | 'charrette' | 'cale';
-  nom: string;
-  sous: string;
-  porte: number;
-  charge: number;
-  ajout?: number;
-  lot?: { denree: string; nom: string; enc: number; pris?: true };
-  vivres?: { rations: number; eau: number };
-  choisi?: true;
-}
-
-/** Le navire du groupe : son nom, ce qu'il est, sa coque, ses Salissures, sa cale, les recrues qu'il embarque encore
- *  et celles qu'il embarque sans surcharge, la solde de son équipage par semaine. */
-export interface NavireAQuai {
-  role: 'navire';
-  nom: string;
-  sous: string;
-  coque?: { blessures: number; max: number };
-  salissures?: number;
-  cale?: { porte: number; charge: number };
-  recrues?: { embarquables: number; sansSurcharge: number };
-  solde?: Sous;
-}
-
-/** Un service sur son bâtiment : son id (son pictogramme et sa place), son nom, ce qu'on y fait ; déplié, ce que dit
- *  son hôte et les gestes qu'il offre (leur id, leur pictogramme ; leur libellé). */
-export interface ServiceDuQuai {
-  role: 'service';
-  id: string;
-  nom: string;
-  sous?: string;
-  accueil?: { dit: string; gestes: { id: 'entrer' | 'dormir' | 'informations'; libelle: string }[] };
-}
-
-/** Le constructeur naval : son nom, ce qu'il offre, ses Améliorations (leur nom, leur Encombrement, leur prix ; `prise`,
- *  `fermee`). */
-export interface Constructeur {
-  role: 'constructeur';
-  nom: string;
-  sous: string;
-  ameliorations: { nom: string; enc: number; prix: Sous; prise?: true; fermee?: true }[];
-}
-
-/** Ce qui se pose dans la scène d'un commerce. */
-export type HoteDuCommerce = OffreDeNegoce | Porteur | NavireAQuai | ServiceDuQuai | Constructeur;
-
-/** Le détail d'une ligne de compte : un Encombrement ou un nombre et leur prix à l'unité, un pourcentage. */
-export type DetailDeCompte = { enc: number; a: Sous } | { nombre: number; a: Sous } | { pourcent: number };
-
-/** Une ligne de compte : son libellé, son détail, sa valeur (un prix, des DR et qui les prend, des mots et leur bonus). */
-export interface LigneDeCompte {
-  libelle: string;
-  detail?: DetailDeCompte;
-  valeur: { prix: Sous } | { dr: number; qui?: string } | { texte: string; plus?: number };
-}
-
-/** Un bloc d'une page de service. */
-export type BlocDePage =
-  /** Les porteurs à choisir : leur id, leur nom, leur Encombrement porté sur leur charge, la part prévue ; `pris`. */
-  | { bloc: 'porteurs'; porteurs: { id: Porteur['id']; nom: string; porte: number; charge: number; ajout?: number; pris?: true }[] }
-  /** Une quantité réglée entre ses bornes ; `aide`, la phrase qui l'explique, au survol de son libellé. */
-  | { bloc: 'quantite'; libelle: string; valeur: number; min: number; max: number; aide?: string }
-  /** Des lignes de faits. */
-  | { bloc: 'faits'; lignes: LigneDeCompte[] }
-  /** Un compte et son total. */
-  | { bloc: 'compte'; lignes: LigneDeCompte[]; total: { libelle: string; prix: Sous } }
-  /** Les voies offertes. */
-  | { bloc: 'voies'; voies: Voie[] }
-  /** Les parts des bourses du groupe. */
-  | { bloc: 'parts'; parts: Part[] }
-  /** Des lignes à choisir ou à régler : leur nom, ce qu'elles sont, leur prix, ce qu'on en a ou en veut, la phrase qui
-   *  l'explique au survol (`aide`) ; `reglable`, le nombre se règle (sinon, deux lignes par rang) ; `prise`. */
-  | { bloc: 'lignes'; lignes: { nom: string; sous?: string; prix: Sous; nombre: number; prise?: true; aide?: string }[]; reglable?: true }
-  /** Un nombre à régler. */
-  | { bloc: 'nombre'; libelle: string; valeur: number };
-
-/** La page d'un service, sur parchemin à droite : son titre, son nom et ce qu'elle traite, ses blocs, ses gestes, ses
- *  alertes, sa note. */
-export interface PageDeService {
-  titre: string;
-  nom: string;
-  sous: string;
-  blocs: BlocDePage[];
-  gestes: Geste[];
-  alertes?: string[];
-  note?: string;
-}
-
-/** Un départ : la destination, la voie, sa longueur, chaque moyen d'y aller et ses jours ; la place qu'une voiture vend,
- *  son prix et sa classe. */
-export interface Depart {
-  vers: string;
-  par: string;
-  distance: number;
-  unite: 'milles' | 'km';
-  moyens: { id: 'navire' | 'pied' | 'diligence'; jours: number }[];
-  place?: { prix: Sous; classe: string };
-}
-
-/** Un lieu à services, la halle, le port ou le relais où l'on arrive : le décor et l'enceinte du relais, le titre, l'arrivée (le lieu, les heures
- *  de route), le récit ; le rail des services ; la rumeur du marché ; ce qui se pose dans la scène ; la page du service
- *  ouvert ; la carte (celle du port, ou le trajet qui part d'ici) et ses départs ; le retour ; le groupe, ou la fenêtre du
- *  Marchandage qui prend sa place, et les combattants qu'elle nomme. */
-export interface Commerce {
-  nom: string;
-  gabarit: 'lieu-et-voyage';
-  decor: 'halle' | 'quai' | 'relais';
+/** L'escale au kit : le quai, ou la cour du relais derrière son `enceinte` ; le `trajet` que sa carte montre. */
+export interface Escale extends EtatDuKit<'escale', 'lieu-et-voyage'> {
+  decor: 'quai' | 'relais';
   enceinte?: 'aucune' | 'palissade' | 'rempart';
-  titre: TitreDuLieu;
-  arrivee?: { lieu: string; heures: number };
-  recit?: string;
-  rail?: Rail;
-  rumeur?: { titre: string; texte: string };
-  scene: HoteDuCommerce[];
-  page?: PageDeService;
-  carte?: { departs: Depart[]; ouvrir: string; trajet?: Trajet };
-  retour: string;
-  groupe?: HerosDuGroupe[];
-  fenetre?: Fenetre;
-  combattants?: Record<string, Combattant>;
-  main?: MainAilleurs;
-}
-
-/** Le siège d'une partie à plusieurs : le nom de son joueur ; `hote`, `vous`, `absent` (il se reconnecte). */
-export interface Joueur {
-  nom: string;
-  hote?: true;
-  vous?: true;
-  absent?: true;
-}
-
-/** La main tenue par un autre siège, vue d'un invité : le joueur qui la tient, ce qu'il fait, le code de la partie, la
- *  raison qui ferme les gestes de la page ; ce que chaque héros du groupe dit de son joueur. */
-export interface MainAilleurs {
-  tient: Joueur;
-  fait: string;
-  partie: string;
-  refus: string;
-  joueurs: Record<string, Joueur>;
+  trajet?: Trajet;
 }
 
 /* ───────── l'exploration et le récit ───────── */

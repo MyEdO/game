@@ -213,6 +213,7 @@ import {
   TOUCHES_RAPIDES,
   type ZoneDuKit,
   attenteDuChoix,
+  saisieDeValeurs,
 } from './elements';
 import { fermetureDuCompendium, zonesDeConsultation, type ZonesDuCompendium } from './compendium';
 
@@ -332,7 +333,20 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
   'soins.praticien'?: ZoneDuKit<Entite[]>;
   /** ce que l'acte choisi coûte (`aPayer`) et la bourse qui le paie (`bourse`) ; aucune quand il est gratuit. */
   'soins.compte'?: ZoneDuKit<Puce[]>;
-  /** la scène où le groupe se tient, son nom ; ce qu'on y vit en ligne `sous`. */
+  /** les services du lieu de commerce, chacun une entité : ce qui se pose dans sa scène (`offre/<id>`, un porteur et ses lots
+   *  `lot/<uid>`, le navire, qui accueille), chaque chose que l'on compose ou traite à sa `page`, la sienne quand il n'en a qu'une. */
+  'commerce.services'?: ZoneDuKit<Entite[]>;
+  /** ce que le lieu produit et ce qu'il demande. */
+  'commerce.rumeur'?: ZoneDuKit<Puce[]>;
+  /** le joueur qui tient la main au commerce, vu d'un autre siège, ce qu'il fait en ligne `sous`. */
+  'commerce.main'?: ZoneDuKit<Entite[]>;
+  /** ce qui se tient au lieu où l'on arrive : qui accueille (`accueil`) et ses gestes, le navire du groupe et ses mesures. */
+  'escale.services'?: ZoneDuKit<Entite[]>;
+  /** chaque départ de ce lieu : sa voie et sa longueur (`sous`), la place qu'une voiture vend (`place`), un bouton par moyen. */
+  'escale.departs'?: ZoneDuKit<Entite[]>;
+  /** le lieu où le groupe se tient, son nom ; ce qu'on y vit en ligne `sous` ; à un commerce, le titre de ses services (`services`),
+   *  leur note (`pied`), et ce que fait un héros, une puce à son id ; à une escale, le récit de l'arrivée (`recit`), le titre
+   *  de ses départs (`departs`) et le temps qu'il y fait (puce `ciel`). */
   'exploration.lieu'?: ZoneDuKit<Entite[]>;
   /** le héros qui parle pour le groupe, à une conversation : son portrait, son nom, ce qu'il y porte. */
   'dialogue.heros'?: ZoneDuKit<Entite[]>;
@@ -855,12 +869,6 @@ function ecranDuLieu(etat: Jeu, p: Projection): Element[] {
   ];
 }
 
-
-/** Une saisie d'une valeur à choisir parmi des valeurs nommées, chacune fermée par sa raison et pressée si elle est
- *  saisie d'avance. */
-const saisieDeValeurs = (nom: string, libelle: string, valeurs: readonly { libelle: string; valeur: string; refus: string | null; presse?: boolean }[]): Saisie =>
-  ({ type: 'saisieChoix', id: nom, ton: 'neutre', nom, optionnel: false, libelle, attente: attenteDuChoix(libelle), valeurs: valeurs.map((v) => ({ presse: false, ...v })) });
-
 /** Un choix de valeurs en boutons, en liste au-delà de `CHOIX_EN_BOUTONS`. */
 const typeDuChoix = (n: number): Choix['type'] => (n > CHOIX_EN_BOUTONS ? 'liste' : 'choix');
 
@@ -909,7 +917,7 @@ const lieuDuGeste = ({ accueil, ...l }: LieuDInterlude): LieuDuGeste => ({ ...l,
 const laBanque = (cat: Catalogue): LieuDuGeste => ({ ...lieuDuGeste(lieuDuGesteDInterlude('depot', cat)), quoi: t('ecran.repit.banque') });
 
 /** Le lieu où se mène l'Activité `id`, au catalogue `cat` ; celui d'une Activité qui prépare la bataille (`forces`), hors les
- *  murs, sous les Puissances des deux armées. ADE II 08 l.60 */
+ *  murs, sous les Puissances des deux armées. ADE II 08 l.65 */
 function lieuDUneActivite(id: string, cat: Catalogue, forces: ReturnType<typeof forcesAPreparer> = null): { lieu?: LieuDuGeste } {
   const l = lieuDeLActivite(id, cat);
   if (!l) return {};

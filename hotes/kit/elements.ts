@@ -183,21 +183,21 @@ export const facesDuD100 = (resultat: string | null): string[] => {
 
 /** À gauche le premier testeur, à droite son opposant. Le dé masqué, les tables et les dés autres que
  *  le d100 gardent la lecture que sert la projection. */
-export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
+export function campDuJet(j: Jet, d: DessinsDeLHote): string {
   const de = j.resultat;
   const deNumerique = de !== null && /^(?:\d{1,2}|100)$/.test(de);
   const sens = sensDuJet(j);
   const resultat = de === null && (j.cible !== null || j.id === 'defense')
     ? d10('') + d10('') + sceau('', 'moyen', { etat: 'vide' })
-    : deNumerique && (j.cible !== null || marchand)
+    : deNumerique && j.cible !== null
     ? facesDuD100(de).map((f) => d10(f)).join('') + sceau(esc(de), 'moyen', { etat: sens === 'echec' ? '' : sens })
-    : deNumerique ? d10(de) : marchand ? '' : esc(de ?? '');
+    : deNumerique ? d10(de) : esc(de ?? '');
   const qui = j.qui ? nom({ texte: esc(j.qui), taille: 'petit' }) : '';
   return `<div class="camp-du-jet" data-element="jet" data-id="${esc(j.id)}" data-ton="${esc(j.ton)}"${j.detail ? ` data-bulle="${esc(j.detail)}"` : ''}>
-    ${j.combattant ? d.portrait(j.combattant) : marchand ? d.pnj?.('marchand') ?? '' : ''}
+    ${j.combattant ? d.portrait(j.combattant) : ''}
     <div class="lecture-du-jet"${apercuDe(j.apercu)}>${qui}${rubrique({ texte: esc(j.libelle) })}
       <div class="des-du-jet chiffres">${j.cible ? `<span class="seuil-du-jet">${esc(j.cible)}</span>` : ''}${resultat}</div></div>
-    <div class="issue-du-jet">${esc([marchand && !resultat && de, j.verdict, j.dr].filter(Boolean).join(' · '))}${dessinerLesElements(j.modificateurs, d)}</div>
+    <div class="issue-du-jet">${esc([j.verdict, j.dr].filter(Boolean).join(' · '))}${dessinerLesElements(j.modificateurs, d)}</div>
   </div>`;
 }
 

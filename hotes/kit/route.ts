@@ -2,10 +2,11 @@
  * des fenêtres de voyage, y compris les gestes portés par un héros. MyEdO/game#5236, #6504. */
 import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { Element, Plan } from '../../src/hote/elements';
-import { arrivee } from './arrivee';
 import { PAYSAGE_DU_SOIR } from './decision';
+import { decorDeLArrivee, type Enceinte } from './decorDeLArrivee';
 import { CADRES, cadreA, ecran, fenetreAuRole, place } from './ecran';
 import { gesteDuBouton, carteDeLEntite, dansLaCarte, dessinerLesElements, journalAuPied, type DessinsDeLHote } from './elements';
+import { escale } from './escale';
 import { esc, plaque } from './kit';
 import { calque } from './paysage';
 import { nom, rubrique, sousTitre } from './textes';
@@ -13,7 +14,7 @@ import { fenetreEnBandeau } from './tour';
 
 type ZonesDuTrajet = Pick<ZonesDeLEcran,
   'fenetre.titre' | 'fenetre.etape' | 'fenetre.corps' | 'fenetre.reglages' | 'fenetre.gestes' |
-  'groupe.heros' | 'groupe.gestes' | 'exploration.gestes'> & Partial<ZonesDeLaSuite>;
+  'groupe.heros' | 'groupe.gestes' | 'exploration.gestes'> & Partial<ZonesDeLaSuite & Pick<ZonesDeLEcran, 'exploration.lieu' | 'escale.services' | 'escale.departs'>>;
 
 /** Cadrage sur les extrémités de l’étape, même pour les deux lieux voisins d'une grande carte. */
 export function vignette(plan: Plan, d: DessinsDeLHote) {
@@ -48,6 +49,13 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
   const recit = disposition === 'recitDeVoyage';
   const quai = disposition === 'conseil' || disposition === 'relacheATerre';
   const corps = z['fenetre.corps'];
+  const arrive = recit && corps.find((e) => e.id.startsWith('arrivee/') && e.type === 'entite');
+  if (arrive) {
+    const plan = corps.find((e) => e.id === 'arrivee/plan');
+    return escale({ ...z, 'fenetre.corps': corps.filter((e) => e.id.startsWith('recit/jour/') || e.id === 'recit/suite') }, d, {
+      avis, decor: decorDeLArrivee(arrive.id.slice('arrivee/'.length) as Enceinte), ...(plan?.type === 'plan' ? { carte: { dessin: vignette(plan, d), ruban: 'Trajet parcouru' } } : {}),
+    });
+  }
   const paysage = corps.find((e) => e.id === 'scene/paysage');
   const course = corps.find((e) => e.type === 'jauge' && e.id.startsWith('poursuite/'));
   const incident = course ?? corps.find((e) => e.id === 'voyage/peril' || e.id === 'voyage/fuite');
@@ -138,10 +146,6 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
   const postes = `<div data-zone="groupe.heros">${decisions.join('')}</div>`;
   const suite = [zone('groupe.gestes', z['groupe.gestes']), zone('exploration.gestes', z['exploration.gestes']), journalAuPied(z['journal.lignes'] ?? [], d)].join('');
   const etape = zone('fenetre.etape', z['fenetre.etape']);
-  if (recit) {
-    const accueil = arrivee(corps, d, vignette, { titre, avis, suite: etape + reglages + postes + suite, gestes, cartes });
-    if (accueil) return accueil;
-  }
   const decor = couches.filter((c) => !['equipage-pied', 'lanterne-pied', 'equipage-monture', 'lanterne-monture'].includes(c));
   const fond = `<div class="paysage-route">${calque(d.paysage(decor))}</div>`;
   const date = cadreA(CADRES.cartouche, entete, { fond: 'bois', classe: 'temps-du-jour' });

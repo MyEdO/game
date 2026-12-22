@@ -2,7 +2,9 @@
 import { t } from '../../src/i18n';
 import { zonesDeLAccueil, zonesDeLEcranTitre, type TitreDuJeu } from '../../src/hote/accueil';
 import { zonesDesSauvegardes, type JeuQuiRelitSesSauvegardes, type ZonesDesSauvegardes } from '../../src/hote/sauvegardes';
+import { preparerAQuai, type TenueAuCommerce } from '../../src/hote/commerce';
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import { clesARetenir, cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { zonesDeLaPartie, zonesDuMenuDeLaPartie } from '../../src/hote/groupe';
 import type { Stockage } from '../../src/lib/stockage';
 import type { Appel, Bouton, Choix, Entite, Jeu } from '../../src/hote/elements';
@@ -23,7 +25,8 @@ import { monterLeGabarit } from '../kit/gabarits';
 import { bulle, cadre, coins, esc, onglets, plaque } from '../kit/kit';
 import { lieuOuvert, type PagesDuLieu, type VoletDuLieu } from '../kit/lieuOuvert';
 import { sceau } from '../kit/marques';
-import { commerce, lieuDeCommerce, suiteDuCommerce, repriseDuMarche, type Commerce } from '../kit/commerce';
+import { decorDuMarche } from '../kit/decorDuMarche';
+import { echoppe } from '../kit/echoppe';
 import { halteDeNuit } from '../kit/nuit';
 import { routeDeVoyage } from '../kit/route';
 import { bordDuNavire } from '../kit/bord';
@@ -68,7 +71,7 @@ type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'gestion'; avis?: string; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
   | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; retour?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
-  | { type: 'panneau'; disposition?: string; monde: MondeAMontrer | null; surLaCarte?: true; auLieu?: Omit<PagesDuLieu, 'volet'>; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
+  | { type: 'panneau'; disposition?: string; monde: MondeAMontrer | null; surLaCarte?: true; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
   | {
     type: 'onglets';
     ouvrir: Bouton;
@@ -125,7 +128,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     if (!(ev.target as Element).closest('input, textarea, select')) vue.querySelector<HTMLElement>('[data-a="fermer-panneau"], [data-piece="fermer"]')?.click();
   });
 
-  let negoce: { type: Commerce; page: Extract<Vue, { type: 'panneau' }>; selection: string } | undefined;
+  // Le commerce montré : ce que la page en tient (`TenueAuCommerce`, le rayon ou le porteur ouvert à l'échoppe compris), l'étal
+  // dont un jet décide, les gestes à retenir avant de les jouer, et ce que le prochain dessin amène en vue sur une colonne.
+  let negoce: { vue: Extract<Vue, { type: 'panneau' }>; tenue: TenueAuCommerce; etal?: ZonesDuPanneau; aRetenir: ReadonlySet<string>; montrer?: string } | undefined;
   let escale: Extract<Vue, { type: 'panneau' }> | undefined;
   let postes = false;
   let marin = '';
@@ -226,21 +231,14 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       return;
     }
     if (negoce) {
-      // Le clic remonte ensuite à la commande du noyau, qui redessine le nouveau devis.
-      const offre = (ev.target as Element).closest('.ouvrir-offre:enabled');
-      if (offre && !offre.closest('[inert]')) negoce.selection = 'achat';
-      const cible = (ev.target as Element).closest<HTMLElement>('[data-negoce]');
-      if (cible && !cible.matches(':disabled') && !cible.closest('[inert]')) {
-        negoce.selection = cible.dataset.negoce ?? '';
-        afficher(negoce.page);
-        const ligne = vue.querySelector<HTMLElement>('.registre-du-port [aria-pressed=true]');
-        if (ligne && negoce.selection.startsWith('escale/')) ligne.focus({ preventScroll: true });
-        ligne?.scrollIntoView({ block: 'nearest' });
-        if (window.innerWidth < 900) {
-          const cible = ligne && !negoce.selection.startsWith('escale/') ? '.negociants' : '.compte';
-          vue.querySelector(cible)?.scrollIntoView({ block: 'nearest' });
-        }
-      }
+      const cible = (ev.target as Element).closest<HTMLElement>('[data-commerce-service], [data-commerce-choisi], [data-commerce-voie]');
+      if (!cible || cible.closest('[inert]')) return;
+      const { commerceService: service, commerceChoisi: choisi, commerceVoie: voie } = cible.dataset;
+      const { tenue } = negoce;
+      negoce.tenue = service ? { service } : choisi ? { ...tenue, choisi, voie: undefined, recrues: undefined } : { ...tenue, voie };
+      negoce.montrer = service ? '[data-piece="hotes"]' : '[data-piece="page"], .compte';
+      // Le geste que la même pièce porte se joue ensuite, et sa vue redessine la page.
+      if (!(ev.target as Element).closest('[data-jeu]')) afficher(negoce.vue);
       return;
     }
     const cible = (ev.target as Element).closest<HTMLElement>('[data-membre-du-lieu], [data-service], [data-soin]');
@@ -295,17 +293,33 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       poserLaVue(vue, 720);
     };
     if (v.type === 'panneau') {
-      const type = commerce(v.disposition);
-      const bas = type ? '' : suiteDuCommerce(v.zones, dessins, v.disposition, negoce?.page.zones, negoce?.selection);
-      if (type) negoce = { type, page: v, selection: negoce?.type === type ? negoce.selection : '' };
-      if (type || bas) {
-        vue.innerHTML = negoce ? lieuDeCommerce(negoce.type, negoce.page.zones, dessins, negoce.selection, message, bas)
-          : repriseDuMarche(bas);
-        if (bas) {
-          vue.querySelectorAll<HTMLElement>('.commerce .scene-fixe > :not(.marchandage)').forEach((el) => { el.inert = true; });
-          (vue.querySelector<HTMLElement>('.marchandage [data-jeu].armee:enabled') ?? vue.querySelector<HTMLElement>('.marchandage [data-jeu]:enabled'))?.focus();
+      const tenue = negoce?.tenue ?? {};
+      const duCommerce = v.commerce?.(tenue);
+      const auMarche = !!duCommerce?.['commerce.services']?.length, auJet = !!duCommerce?.['fenetre.titre']?.length;
+      const etal = v.disposition === 'marchand' ? v.zones : auJet && !auMarche ? negoce?.etal : undefined;
+      if (duCommerce || etal) {
+        const z = { ...v.zones, 'journal.lignes': [], ...duCommerce }, o = { avis: message, decor: decorDuMarche(v.disposition === 'port') };
+        const montrer = auJet ? '[data-piece="fenetre"]' : negoce?.montrer;
+        const haut = vue.querySelector('.ecran-plein')?.scrollTop ?? 0;
+        // Une liste garde son défilement tant que ce qui l'ouvre ne change pas.
+        const listes = () => new Map([...vue.querySelectorAll<HTMLElement>('.fond, [data-defile]')].reverse()
+          .map((e) => [e.querySelector('.nom-propre, .titre, .rub, .rubrique')?.textContent ?? '', e] as const));
+        const hauts = [...listes()].map(([cle, e]) => [cle, e.scrollTop] as const);
+        negoce = { vue: v, tenue, etal, aRetenir: auJet ? clesARetenir(v.zones) : new Set() };
+        vue.innerHTML = etal ? echoppe(etal, dessins, { ...o, choisi: tenue.choisi, jet: auJet ? monterLeGabarit('fenetreDeCombat', z, dessins) : '' })
+          : monterLeGabarit('commerce', z, dessins, { ...tenue, ...o });
+        if (auJet) {
+          vue.querySelectorAll<HTMLElement>('.scene-fixe > :not([data-piece="fenetre"])').forEach((el) => { el.inert = true; });
+          (vue.querySelector<HTMLElement>('[data-piece="fenetre"] [data-jeu].armee:enabled') ?? vue.querySelector<HTMLElement>('[data-piece="fenetre"] [data-jeu]:enabled'))?.focus();
         }
-        return poserLEcranPlein();
+        poserLEcranPlein();
+        const suivantes = listes();
+        for (const [cle, y] of hauts) if (y) suivantes.get(cle)?.scrollTo(0, y);
+        if (window.innerWidth < 900) {
+          if (montrer) vue.querySelector(montrer)?.scrollIntoView({ block: 'start' });
+          else vue.querySelector('.ecran-plein')!.scrollTop = haut;
+        }
+        return;
       }
     }
     negoce = undefined;
@@ -473,11 +487,23 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     /** `j` joue un geste de la partie ; `regler`, celui d'une page qui montre un menu de la partie, un geste des
      *  réglages (`jouerUnReglage`) pressé dans les options, que la page ouvre et ferme elle-même. */
     brancher: (j: (jeu: Jeu) => void, regler: (reglage: Appel) => void = j) => {
+      // Ce qui se prépare à quai et la valeur à retenir d'un choix restent à la page ; ce qui se joue les solde.
+      const auCommerce = (n: NonNullable<typeof negoce>, jeu: Appel): void => {
+        const preparee = preparerAQuai(n.tenue, jeu), cle = cleDuJeu(jeu);
+        if (preparee ?? (n.aRetenir.has(cle) && n.tenue.retenue !== cle)) {
+          n.tenue = preparee ?? { ...n.tenue, retenue: cle };
+          return afficher(n.vue);
+        }
+        const { service, choisi, voie } = n.tenue;
+        n.tenue = { service, choisi, voie };
+        j(jeu);
+      };
       jouer = (jeu) => {
         if ('reglages' in jeu) {
           options = jeu.reglages ? { rangs: [0] } : undefined;
           if (montree) afficher(montree);
         } else if (options && 'type' in jeu) regler(jeu);
+        else if (negoce && 'type' in jeu) auCommerce(negoce, jeu);
         else j(jeu);
       };
       brancherLesElements(racine, jouer);

@@ -14,11 +14,11 @@ const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.
  *  son jeu, le sens d'un jet, la case d'un héros du groupe au bandeau, une jauge en mesure, les attributs d'une puce et les jetons de réserve de ses puces, ceux qui désignent un élément et celui qui se presse, une saisie et sa place, la carte d'une entité, celles des héros au socle, ce qui entre dans sa carte et son rang, les offres d'un service et son tableau aux zones du carnet, les symboles, le décor et les annotations d'un plan, et les gabarits d'un écran (la fiche du héros, le parcours par étapes : sa frise, son registre, ses gestes de pas, son groupe en bande, le Compendium, ses pièces à leurs rôles et sa prose aux renvois). */
 const OUTILS = new Set([
   // Les gabarits de gestion composent les primitives à partir des zones du moteur.
-  'commerce', 'lieuDeCommerce', 'suiteDuCommerce', 'contexteDuMarche', 'repriseDuMarche',
-  'enTeteDuComptoir', 'pagesDuComptoir', 'tableauDuComptoir', 'etapeDuComptoir', 'decorDuMarche', 'pagesDeLEchoppe',
-  'halle', 'marchandage', 'halteDeNuit', 'pagesDuPort', 'routeDeVoyage',
+  'commerce',
+  'enTeteDuComptoir', 'pagesDuComptoir', 'tableauDuComptoir', 'etapeDuComptoir', 'decorDuMarche', 'echoppe',
+  'halteDeNuit', 'escale', 'hoteDuLieu', 'ditDuHeros', 'routeDeVoyage',
   'exploration', 'soins', 'hote', 'fenetreDuRecit', 'heros', 'autre', 'paginer', 'tournerLaPage',
-  'decisionDuGroupe', 'vignette', 'frise', 'arrivee', 'bordDuNavire', 'dossier', 'carnet', 'offresDe', 'annoncesDuService', 'sauvegardes', 'salon', 'ecrireLeCode', 'menuDeLaPartie', 'ecranTitre', 'instantRepris', 'rondDuMenu', 'ecranDesOptions', 'feuilletDuClic', 'suivreLaPrise', 'pageDuClic', 'repartirLesRegles', 'auxSeparateurs', 'pionDuDecor',
+  'decisionDuGroupe', 'vignette', 'frise', 'decorDeLArrivee', 'bordDuNavire', 'dossier', 'carnet', 'offresDe', 'annoncesDuService', 'sauvegardes', 'salon', 'ecrireLeCode', 'menuDeLaPartie', 'ecranTitre', 'instantRepris', 'rondDuMenu', 'ecranDesOptions', 'feuilletDuClic', 'suivreLaPrise', 'pageDuClic', 'repartirLesRegles', 'auxSeparateurs', 'pionDuDecor',
   'filtrerLesDomaines', 'filtrerLeVolet', 'pourLeFiltre',
   'barreDEdition', 'voletsDEdition', 'logiqueDuVoletDeCarte', 'inspecteurDEdition',
   'echelleDeLaScene', 'ancrerLeCadre', 'estUnePlanche', 'choisirUnePlanche', 'choisirUnFichier',

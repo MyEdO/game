@@ -1,7 +1,9 @@
 /** La boucle d'une compagnie locale. Le projet fournit ses gestes, le recrutement et le solde de ses rencontres.
  *  L'hôte tient la partie, le journal, les panneaux, les sauvegardes et le passage au combat. MyEdO/game#5236, #5742 */
-import { refaireLesZones, zonesDeLEcran } from '../../src/hote/ecran';
-import { bouton, choix, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
+import { zonesDeLArrivee } from '../../src/hote/arrivee';
+import { zonesDuCommerce, type TenueAuCommerce } from '../../src/hote/commerce';
+import { refaireLesZones, zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
+import { bouton, choix, type Element, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { graineDEntropie } from '../../src/hote/entropie';
@@ -57,7 +59,8 @@ export interface GestionDeCompagnie {
  *  neuve s'ouvre ; sinon l'écran titre revient. */
 const REPONSES_A_L_AVIS = [{ id: 'remplacer', accepte: true }, { id: 'annuler', accepte: false }] as const;
 
-/** L'interlude garde seulement les liens vers les fiches. Ses panneaux, dont l'échoppe, couvrent le lieu. */
+/** L'interlude garde seulement les liens vers les fiches. Ses panneaux, dont l'échoppe, couvrent le lieu. `commerce` : les
+ *  zones de la halle, du port et du jet qui s'y joue, sur ce que la page en tient ; `null` ailleurs. */
 export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: GestionDeCompagnie['refusDuJeu'], montrerGroupe = false) {
   const etat = o.partie.etat();
   const fenetre = etat.interlude && panneau ? null : fenetreADessiner(etat);
@@ -72,7 +75,14 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
       ? zones['groupe.heros'].map((h) => ({ ...h, elements: h.elements.filter(dansLaCarte) }))
       : [];
   }
-  return { lieu, disposition, monde: projection.monde, zones: refaireLesZones(zones, (e) => (e.type === 'bouton' ? { ...e, refus: refusDuJeu(etat, e.jeu) ?? e.refus } : e)) };
+  const fermer = <Z extends Partial<ZonesDeLEcran>>(z: Z) => refaireLesZones(z as Z & { [K in keyof Z]: Element[] }, (e) => (e.type === 'bouton' ? { ...e, refus: refusDuJeu(etat, e.jeu) ?? e.refus } : e));
+  return {
+    lieu, disposition, monde: projection.monde, zones: fermer({ ...zones, ...(panneau ? null : zonesDeLArrivee(etat, projection)) }),
+    commerce: (tenue: TenueAuCommerce) => {
+      const duCommerce = panneau ? null : zonesDuCommerce(etat, projection, fenetre, zones, tenue);
+      return duCommerce && fermer(duCommerce);
+    },
+  };
 }
 
 export function pageDeGestion(config: GestionDeCompagnie) {
@@ -105,8 +115,8 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     if (accueil) return afficher({ ...vueDeLAccueil(stockage, config.jeu, config.accueil), refus });
     const menu = menuDeLaPage(stockage, config.jeu, etat, (jeu) => 'sauvegardes' in jeu || 'quitter' in jeu);
     const vue = () => {
-      const { lieu, zones, disposition, monde } = vueDeGestion(o, panneau, config.refusDuJeu);
-      return { disposition, monde, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
+      const { lieu, zones, disposition, monde, commerce } = vueDeGestion(o, panneau, config.refusDuJeu);
+      return { disposition, monde, commerce, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
     };
     if (etat.interlude || (fonder && panneau)) return afficher({ ...vue(), menu, refus });
     const bande = config.bande(etat);

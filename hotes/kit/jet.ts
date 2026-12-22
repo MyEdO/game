@@ -61,17 +61,18 @@ export const verdict = ({ sous, mot, sens, consequences: suites, dr, phrase }: {
 });
 
 /** Une conséquence d'un jet : son pictogramme dessiné (`null` : sans), son nom, sa valeur, son ton (`gain`, `perte`),
- *  la bulle de son survol ouverte, ce que son survol dit (`titre`). */
-export interface Consequence { icone: string | null; nom: string; valeur: string; ton: string; bulle: string; titre?: string }
+ *  la bulle de son survol ouverte, ses attributs, ce que son survol dit compris (`attrs`). */
+export interface Consequence { icone: string | null; nom: string; valeur: string; ton: string; bulle: string; attrs?: string }
 /** Les conséquences d'un jet, une pièce chacune, de la couleur de son ton : son pictogramme et sa valeur ; sans
  *  pictogramme, son nom écrit, la pièce marquée `data-sans-icone`. */
 export const consequences = (liste: readonly Consequence[]): string =>
-  `<div class="consequences" data-primitive="consequences">${liste.map(({ icone, nom: nomme, valeur, ton, bulle, titre }) => `<span class="consequence ${ton}"${icone ? '' : ' data-sans-icone'}${titre ? ` data-bulle="${titre}"` : ''}>${icone ?? `<span class="nom">${nomme}</span>`}${valeur ? `<b>${valeur}</b>` : ''}${bulle}</span>`).join('')}</div>`;
+  `<div class="consequences" data-primitive="consequences">${liste.map(({ icone, nom: nomme, valeur, ton, bulle, attrs }) => `<span class="consequence ${ton}"${icone ? '' : ' data-sans-icone'}${attrs ? ` ${attrs}` : ''}>${icone ?? `<span class="nom">${nomme}</span>`}${valeur ? `<b>${valeur}</b>` : ''}${bulle}</span>`).join('')}</div>`;
 
-/** Au bout des gestes, sous sa `rubrique` : les `portraits` des héros qui peuvent porter le Test, celui de rang
- *  `choisi` désigné. */
-export const testeurs = (rubrique: string, portraits: readonly string[], choisi = 0): string =>
-  `<div class="testeurs" data-primitive="testeurs"><span class="rubrique">${rubrique}</span>${portraits.map((p, k) => `<div class="t${k === choisi ? ' choisi' : ''}">${p}</div>`).join('')}</div>`;
+/** Un héros qui peut porter un Test : son portrait, s'il le porte, les attributs du geste qui l'y désigne. */
+export interface Testeur { portrait: string; choisi: boolean; attrs?: string }
+/** Au bout des gestes, sous leur `rubrique` : les héros qui peuvent porter le Test, ceux qui le portent désignés. */
+export const testeurs = (rubrique: string, heros: readonly Testeur[]): string =>
+  `<div class="testeurs" data-primitive="testeurs"><span class="rubrique">${rubrique}</span>${heros.map((h) => `<div class="t${h.choisi ? ' choisi' : ''}"${h.attrs ? ` ${h.attrs}` : ''}>${h.portrait}</div>`).join('')}</div>`;
 
 /** Les réglages d'un jet avant le dé, au centre : le cadre du centre et ses places (`PLACES_DU_REGLAGE`), les mêmes
  *  quelle que soit la situation : sur quoi il porte (`sous`) ; la sorte du Test et sa difficulté (`mot`), suivies de ses `notes` ; la `figure` ;

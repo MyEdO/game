@@ -18,7 +18,7 @@ try {
   const vues = new Set();
   const avancer = async (jusqua = '[data-commande]:visible') => {
     for (let i = 0; i < 80; i++) {
-      const scene = await p.locator('.route-voyage').evaluateAll((els) => els[0]?.dataset.enceinte ? 'arrivee' : els[0]?.dataset.voie);
+      const scene = await p.locator('.escale').count() ? 'arrivee' : await p.locator('.route-voyage').evaluateAll((els) => els[0]?.dataset.voie);
       const nom = scene ?? (await p.locator('.halte-de-nuit').count() ? 'nuit' : '');
       if (nom && !vues.has(nom)) {
         if (nom === 'terre' || nom === 'nuit' || nom === 'arrivee') {
@@ -56,7 +56,7 @@ try {
       const alertes = await p.locator('[role=alert]:visible').allTextContents();
       assert.deepEqual(alertes, []);
       if (await p.locator(jusqua).count()) return;
-      const gestes = p.locator('.vue :is([data-zone="fenetre.gestes"],[data-zone="groupe.heros"]) [data-jeu]:visible:enabled:not([data-id^="fiche/"])');
+      const gestes = p.locator('.vue :is([data-zone="fenetre.gestes"] [data-jeu],[data-zone="groupe.heros"] [data-jeu],[data-piece="retour"]):visible:enabled:not([data-id^="fiche/"])');
       const arme = gestes.and(p.locator('.armee'));
       // En Déforestation, répondre au double quart et à la conduite des bûcherons avant de lancer les dés.
       const options = p.locator('.vue [data-zone="fenetre.reglages"] [data-jeu]:visible:enabled:not([aria-pressed=true])');
@@ -119,6 +119,7 @@ try {
     assert.deepEqual(await p.locator(actions).allTextContents(), fouilles);
     await p.setViewportSize({ width: 390, height: 844 });
     await capture('site-mobile');
+    await p.setViewportSize({ width: 1280, height: 800 });
     await commande('fouille/');
     await avancer();
     await commande('quitterLeSite');
@@ -126,7 +127,7 @@ try {
     await partir('swamp-town');
     await avancer();
     await commande('ouvrirLeMarche');
-    await avancer('text=Quitter le marché');
+    await avancer('text=Quitter la halle');
     await capture('marche');
     await avancer();
     await partir('colonie-de-lustrie');
@@ -158,7 +159,7 @@ try {
     await partir('swamp-town');
     await avancer();
     await commande('boutique/');
-    await clic('[data-negoce^="vente/"]');
+    await clic('[data-commerce-choisi^="vente/"]');
     const ornements = p.getByRole('button', { name: /Ajouter.*Ornements d’or/ });
     await ornements.click();
     const compte = p.locator('.compte');

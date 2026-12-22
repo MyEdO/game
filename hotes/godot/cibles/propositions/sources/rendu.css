@@ -14,30 +14,6 @@
 /* 4. Lieu, la nuit : l'offre de l'hôte à gauche sous le cartouche, qui dort où en colonne de 360 au coin haut-droit, la
    partie d'un jeu en grande page de 480 */
 
-/* 4. Lieu, les soins : la page des soins en grande page de 480 au coin haut-droit */
-
-/* 4. Lieu, le commerce : le rail sous le cartouche, le billet de rumeur dessous ; les hôtes de la scène en colonne entre
-   le cartouche et la page ; la page du service en grande page de 480 au
-   coin haut-droit, jusqu'à la ligne basse puis elle défile ; la carte du port et ses départs en colonne de 360 */
-/* en coop, qui tient la main prend la place de la rumeur, sous le rail */
-#scene-du-commerce{position:absolute}
-/* les hôtes gardent leur largeur : la barre fine (10 px) défile à droite de la place, hors d'elle */
-#scene-du-commerce>.defile{width:calc(100% + 10px);height:100%;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
-#scene-du-commerce.en-deux>.defile{flex-direction:row;flex-wrap:wrap;align-content:flex-start;column-gap:16px}
-#scene-du-commerce .hote{position:relative;left:auto !important;top:auto !important}
-/* chaque hôte à la case de son genre, en colonne comme en deux colonnes : l'enseigne (son nom seul), le porteur et ce
-   qu'il porte, l'offre dépliée, l'accueil ou le constructeur (le corps qui défile, les gestes au pied) ; la colonne en
-   montre quatre, deux enseignes et deux porteurs (la halle à la vente), la suite défile */
-#scene-du-commerce .hote{flex:none;height:204px}
-#scene-du-commerce .hote.enseigne{height:76px}
-#scene-du-commerce .hote.charge{height:170px}
-#page .porteur{padding-top:5px;padding-bottom:6px}
-#page .porteur span{margin-bottom:4px}
-/* des lignes qui ne se règlent pas : deux par rang, le prix et le nombre à droite du nom */
-#page .lignes.deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
-/* pendant le Marchandage, la quantité est arrêtée : son curseur se retire, le compte la dit */
-#ui:has(>#jet) #page :is(.quantite,.r:has(+.quantite),.filet:has(+.r+.quantite)){display:none}
-
 /* 4. Lieu, la route : la carte du trajet au coin haut-droit, le panneau ou le navire dessous ; la frise au-dessus du
    bandeau, l'aperçu du Test au-dessus du navire ; la fenêtre du bas prend la place du bandeau ; le carton d'un arrêt
    au rect `carton` (`rendu.js`) */
@@ -86,9 +62,6 @@
 
 /* 4. Lieu, le bord : les postes autour du mât, l'état du bord ou la semaine en colonne de 360 au coin haut-droit, la
    pastille du dossier dessous, puis la station du héros choisi */
-
-/* 4. Lieu, l'arrivée : le service entre le cartouche et la carte du trajet, en colonne de 360 au coin haut-droit avec
-   les départs dessous */
 
 /* 3. Fiche, le héros sur le mur : tout s'arrête à la ligne basse, 164 du bas, au-dessus du bandeau réduit, centré à 8
    du bas, une case de 240 par héros. La création : la frise en haut, la croix dedans ; le choix à gauche, le héros en

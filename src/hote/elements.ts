@@ -106,10 +106,16 @@ export interface Puce {
   page?: Entite;
   /** l'entrée du catalogue qu'elle nomme, montrée au survol ; absent : elle n'en nomme aucune. */
   apercu?: ChampDuKit<Apercu>;
+  /** ce que `valeur` change, avant et après (le prix marchandé). */
+  prix?: ChampDuKit<{ de: string; vers: string }>;
 }
 
 /** Une jauge : sa valeur courante sur son maximum, et ce qu'elle dit. */
-export interface Jauge { type: 'jauge'; id: string; ton: Ton; libelle: string; courant: number; max: number; texte: string }
+export interface Jauge {
+  type: 'jauge'; id: string; ton: Ton; libelle: string; courant: number; max: number; texte: string;
+  /** la charge d'une cale ou d'un porteur : ce que l'achat ou l'avitaillement en composition y ajoute. */
+  ajout?: ChampDuKit<number>;
+}
 
 /** Un champ que le kit rend et que Godot ne rend pas : sa recette n'en exige aucun texte (`Noyau.CHAMPS_DU_KIT`,
  *  `scripts/gen-noyau-godot.mjs`). */
@@ -275,9 +281,12 @@ export interface Bouton {
   lieu?: ChampDuKit<LieuDuGeste>;
   /** le dessin de l'Activité ou de l'acte de soin qu'il joue. */
   dessin?: ChampDuKit<string>;
-  /** le Test ou le Talent que l'acte de soin exige, et son prix chez un praticien payé. */
+  /** le Test ou le Talent que demande l'acte ou la voie qu'il choisit. */
   exige?: ChampDuKit<string>;
+  /** le prix de ce qu'il choisit. */
   prix?: ChampDuKit<string>;
+  /** la charge du porteur qu'il choisit, sa place libre en texte. */
+  jauge?: ChampDuKit<Jauge>;
 }
 
 /**
@@ -368,6 +377,10 @@ export interface Curseur {
   arguments: unknown[];
   /** pourquoi il ne se règle pas, `null` s'il se règle. */
   refus: string | null;
+  /** sa valeur dite avec son unité ; absent : un nombre nu. */
+  texte?: ChampDuKit<string>;
+  /** ce que son libellé tait, montré au survol. */
+  aide?: ChampDuKit<string>;
 }
 
 /** Un point du plan : son nom, sa position dans le cadre du plan (0..1 sur chaque axe), son ton, et les éléments
@@ -577,6 +590,11 @@ const seuleConsentie = (g: GesteDeLaFenetre): boolean => {
 
 /** Ce qui ferme un formulaire tant que sa saisie à choix requise `libelle` attend sa valeur. MyEdO/game#5742 */
 export const attenteDuChoix = (libelle: string): string => t('ecran.formulaire.aChoisir', { libelle });
+
+/** Une saisie d'une valeur à choisir parmi des valeurs nommées, chacune fermée par sa raison et pressée si elle est
+ *  saisie d'avance. */
+export const saisieDeValeurs = (nom: string, libelle: string, valeurs: readonly { libelle: string; valeur: string; refus: string | null; presse?: boolean }[]): Saisie =>
+  ({ type: 'saisieChoix', id: nom, ton: 'neutre', nom, optionnel: false, libelle, attente: attenteDuChoix(libelle), valeurs: valeurs.map((v) => ({ presse: false, ...v })) });
 
 /** La saisie de l'argument `a`, sous l'id `id`. */
 function saisie(id: string, a: ArgumentDuGeste): Saisie {

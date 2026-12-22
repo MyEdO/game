@@ -9,13 +9,13 @@
 .route-voyage .temps-du-jour .fond { padding:5px 16px; }
 .route-voyage .temps-route { display:flex; gap:6px; font-size:14px; align-items:center; font-style:italic; }
 .route-voyage .temps-route svg { width:16px; height:16px; }
-.route-voyage .trace-route { width:100%; height:120px; }
-.route-voyage .trace-route text { text-anchor:middle; font:bold 12px Spectral,serif; font-variant:small-caps; fill:var(--chene); }
-.route-voyage .trace-route :is(line,circle,.rose-route) { stroke:var(--chene); fill:var(--ivoire); }
-.route-voyage .trace-route .rose-route { opacity:.65; fill:none; }
-.route-voyage .trace-route .reste { stroke-dasharray:5 4; }
-.route-voyage .trace-route .fait { stroke:var(--accent); stroke-width:2; }
-.route-voyage .trace-route .ici { fill:var(--accent); }
+.trace-route { width:100%; height:120px; }
+.trace-route text { text-anchor:middle; font:bold 12px Spectral,serif; font-variant:small-caps; fill:var(--chene); }
+.trace-route :is(line,circle,.rose-route) { stroke:var(--chene); fill:var(--ivoire); }
+.trace-route .rose-route { opacity:.65; fill:none; }
+.trace-route .reste { stroke-dasharray:5 4; }
+.trace-route .fait { stroke:var(--accent); stroke-width:2; }
+.trace-route .ici { fill:var(--accent); }
 .route-voyage .carte-route .fond { justify-content:center; }
 .route-voyage .carte-route .ruban { max-width:94%; text-align:center; font-size:14px; }
 .route-voyage .poste-route { display:flex; flex-wrap:wrap; gap:4px; align-items:center; padding:6px 0; }
@@ -63,7 +63,7 @@
 .route-voyage .socle-compagnie .carte { height:100%; width:100%; }
 .route-voyage .carte-route .fond { padding:20px 10px 8px; }
 .route-voyage .ordres-route .fond { padding-top:21px; }
-.route-voyage .relief-route { fill:none; stroke:var(--rouille); stroke-width:.8px; opacity:.38; }
+.relief-route { fill:none; stroke:var(--rouille); stroke-width:.8px; opacity:.38; }
 .route-voyage .recit-route [data-zone="fenetre.corps"] { display:grid; gap:9px; }
 .route-voyage .recit-route [data-zone="fenetre.corps"] .glose { font-size:17px; line-height:1.35; }
 .route-voyage .postes-route { align-self:flex-start; max-height:100%; }

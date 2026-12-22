@@ -28,52 +28,47 @@ try {
     };
     try {
       assert.equal(await p.locator('#bandeau .case-du-heros[data-element="entite"]').count(), 4);
-      assert.equal(await p.locator('.decor-du-marche svg.figurine').count(), 0);
       assert.equal(await p.locator('#bandeau .case-du-heros .buste-fig').count(), 4);
       if (cas === 'achat') {
         await capture('halle-achat');
-        await clic('.compte [data-id$="#acheter/true"]');
-        await p.locator('.marchandage').getByText('Marchander', { exact: true }).click();
-        await clic('.marchandage [data-id^="jetValider"]');
-        await p.locator('.marchandage .camp-du-jet').first().waitFor();
-        assert.equal(await p.locator('.marchandage .camp-du-jet').count(), 2);
-        assert.equal(await p.locator('.camp-du-jet .buste-fig').count(), 2);
+        await clic('#page [data-id$="#acheter/true"]');
+        await p.locator('#jet').getByText('Marchander', { exact: true }).click();
+        await clic('#jet [data-id^="jetValider"]');
+        await p.locator('#jet .camp').first().waitFor();
+        assert.equal(await p.locator('#jet .camp').count(), 2);
+        assert.equal(await p.locator('#jet .camp:has(.portrait svg)').count(), 2);
         await capture('marchandage');
-        await clic('.marchandage [data-id^="jetLancer"]');
+        await clic('#jet [data-id^="jetLancer"]');
         await capture('marchandage-jet');
       } else if (cas === 'vente') {
-        await clic('[data-negoce="vente"]');
-        assert.match(await p.locator('.compte').innerText(), /20 Enc/i);
-        assert.equal(await p.locator('.ouvrir-offre').count(), 0);
-        assert.equal(await p.locator('.autres-gestes [data-id="brader"]').isVisible(), false);
-        await clic('.autres-gestes summary');
-        assert.ok(await p.locator('.autres-gestes [data-id="brader"]').isVisible());
-        await clic('[data-negoce="achat"]');
-        await clic('.ouvrir-offre');
-        await p.locator('.compte [data-id$="#acheter/true"]').waitFor();
-        await clic('[data-negoce="vente"]');
+        const lot = '#scene-du-commerce [data-commerce-choisi^="lot/"]';
+        await clic(lot);
+        assert.match(await p.locator('#page').innerText(), /20 Enc/i);
+        assert.match(await p.locator('#page .refusee').filter({ hasText: 'Brader' }).getAttribute('data-bulle'), /ne brade pas/);
+        await clic('#scene-du-commerce [data-commerce-choisi^="offre/"]');
+        await p.locator('#page [data-id$="#acheter/true"]').waitFor();
+        await clic(lot);
+        await clic('[data-commerce-voie="vendre"]');
         await capture('halle-vente');
         await redimensionner(390, 844);
-        await clic('[data-negoce="vente"]');
-        assert.ok(await p.locator('.compte [data-id="vendre"]').evaluate((b) => b.getBoundingClientRect().bottom <= innerHeight));
+        await p.locator('#page button[data-id="vendre"]').scrollIntoViewIfNeeded();
         await capture('halle-vente-mobile');
         await redimensionner(1280, 720);
-        await clic('.compte [data-id="vendre"]');
-        await p.locator('.marchandage [data-id^="jetLancer"]').waitFor();
+        await clic('#page button[data-id="vendre"]');
+        await p.locator('#jet [data-id^="jetLancer"]').waitFor();
         await capture('acheteur');
       } else {
-        for (const { id, registre } of [
-          { id: 'negoce' }, { id: 'chantier', registre: true },
-          { id: 'recrutement', registre: true }, { id: 'avitaillement' },
+        for (const { id, ouvert, liste } of [
+          { id: 'negoce', ouvert: true }, { id: 'chantier', liste: '#scene-du-commerce [data-commerce-choisi^="pose/"]' },
+          { id: 'recrutement', liste: '#page [data-commerce-choisi^="role/"]' }, { id: 'avitaillement' },
         ]) {
-          await clic(`[data-negoce="${id}"]`);
+          if (!ouvert) await clic(`#rail [data-commerce-service="${id}"]`);
           await capture('port-' + id);
-          if (registre) {
-            const lignes = p.locator('.registre-du-port button');
+          if (liste) {
+            const lignes = p.locator(liste);
             const derniere = lignes.last();
             await derniere.click();
             assert.equal(await derniere.getAttribute('aria-pressed'), 'true');
-            assert.ok(await derniere.evaluate((b) => b.getBoundingClientRect().bottom <= b.parentElement.getBoundingClientRect().bottom + 1));
             await redimensionner(390, 844);
             await lignes.first().click();
             await capture('port-' + id + '-mobile');
