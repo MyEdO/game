@@ -198,14 +198,14 @@ const DISPATCH = new Set<string>([
   // trait « Frénésie ») + `capabilities.psychType:'animosite'`+`psychCible:'slaanesh'` (Animosité fixe,
   // parsePsychTraits — la réciproque Slaanesh→porteur est le MÊME canal `targetedTrigger`, posée côté
   // statblocs Slaanesh) + `passive` : `grantTalent` (Savoir-vivre (Suivants de Khorne), structurel —
-  // `talentEffects.traitGrantedTalents`), `castPenalty{blocked}` ×2 (Langue (Magick)/Focalisation,
+  // `talentEffects.talentsOctroyes`), `castPenalty{blocked}` ×2 (Langue (Magick)/Focalisation,
   // exemption dissipation STRUCTURELLE), `grantCareerTalent` ×10 (achats hors-Carrière au tarif normal
   // — `talentEffects.careerTalentAdditions`, étendu aux Traits).
   'marque-de-khorne',
   // Marque de Tzeentch (EDOC 13 l.522-524) : `capabilities.psychType:'animosite'`+`psychCible:'nurgle'`
   // (Animosité fixe, parsePsychTraits — la réciproque Nurgle→porteur est le MÊME canal `targetedTrigger`,
   // posée côté statblocs Nurgle) + `grantGroups:['tzeentch']` + `passive` : `grantTalent` (Savoir-vivre
-  // (Disciples de Tzeentch), structurel — `talentEffects.traitGrantedTalents`), `grantCareerTalent` ×10
+  // (Disciples de Tzeentch), structurel — `talentEffects.talentsOctroyes`), `grantCareerTalent` ×10
   // (achats hors-Carrière au tarif normal — `talentEffects.careerTalentAdditions`) + `capabilities.markMutations`
   // (tirage 1d10/3 Mutations alternées mental/phys, `noyau/monde/spawn.spawnMutations`).
   'marque-de-tzeentch',
