@@ -1,7 +1,8 @@
-/** LDB 14 l.21-34 */
+/** LDB 14 l.21-34 ; CRB 036 l.102-113 */
 import { z } from 'zod';
 import type { PorteurDeDe } from '../../../engine/tables';
 import { document } from '../grammaire/document';
+import { incidentDeTirSchema } from '../grammaire/incidentDeTir';
 import { nommerChamps } from '../grammaire/meta';
 import { enumNomme, plageSchema, sourceRefSchema } from '../grammaire/valeurs';
 
@@ -55,16 +56,19 @@ export const rangee = nommerChamps(z.strictObject({
 const doc = document(
   'oups',
   famille,
-  {},
-  {},
+  { incidentDeTir: incidentDeTirSchema },
+  { incidentDeTir: { label: 'Incident de Tir', hint: 'Maladresse d’une arme à poudre, d’ingénierie ou explosive' } },
   {
     edit: { niche: { categories: { oups: 'entries' } } },
   },
   // LDB 14 l.23-30
-  { rangee, deDeTirage: true, espace: { discriminant: 'kind', chargeParDiscriminant } },
+  { rangee, deDeTirage: true, espace: { discriminant: 'kind', chargeParDiscriminant }, variantes: ['incidentDeTir'] },
 );
 
 export const schema = doc.schema satisfies z.ZodType<PorteurDeDe>;
 export const meta = doc.meta;
 
+export const VARIANT_RESOLVED_FIELDS = doc.variantes;
+
 export const exposition = doc.exposition;
+export const cles = doc.cles;

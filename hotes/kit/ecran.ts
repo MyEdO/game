@@ -16,6 +16,7 @@ import {
 } from './kit';
 import { clouer } from './marques';
 import { defile, issue } from './pages';
+import { calque } from './paysage';
 import { glose, releve } from './textes';
 
 /** Un rectangle de la scène fixe : x, y, largeur, hauteur. */
@@ -104,7 +105,7 @@ const PLAQUES_PAR_RANG = 6;
  *  intérieure »). Les maquettes y ajoutent les places de leurs autres cadres.
  *  La fenêtre (`fenetreDuBas`) : le héros ou le titre à gauche, le centre, l'autre camp ou ce que le centre décide à
  *  droite ; trois emplacements de carte de même largeur, chacun sous sa ligne de rubrique, que la liste paginée, la
- *  table tirée ou la table de Tests remplacent par la place large, et dont le troisième cède sa colonne à ce que le choix
+ *  table tirée ou la table de Tests remplacent par la place large (`toute`, sans rien à gauche), et dont le troisième cède sa colonne à ce que le choix
  *  vise ; les trois colonnes sur toute la hauteur (`pleine-*`) ; la réserve et six places de plaque dans la rangée des
  *  gestes, la principale dans la première, les suivantes au rang d'après, que la rangée fait défiler ; les testeurs à désigner au bout de la rangée, à la place des deux dernières
  *  plaques ; le camp d'un testeur dans la place `gauche` ou `droite` (`PLACES_DU_CAMP`).
@@ -123,7 +124,7 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   ...prefixees('fenetre/issue-', PLACES_DE_L_ISSUE),
   'fenetre/gauche': [16, 14, 272, 124], 'fenetre/centre': [300, 14, 342, 112], 'fenetre/droite': [654, 14, 272, 124],
   ...Object.fromEntries(Object.entries(PLACES_DU_CAMP).flatMap(([nom, [x, y, l, h]]) => [[`fenetre/gauche-${nom}`, [16 + x, 14 + y, l, h] as Rect], [`fenetre/droite-${nom}`, [654 + 272 - x - l, 14 + y, l, h] as Rect]])),
-  'fenetre/large': [300, 14, 626, 124],
+  'fenetre/large': [300, 14, 626, 124], 'fenetre/toute': [16, 14, 910, 124],
   'fenetre/pleine-gauche': [16, 14, 272, 172], 'fenetre/pleine-centre': [300, 14, 342, 172], 'fenetre/pleine-droite': [654, 14, 272, 172],
   'fenetre/rubrique-1': [300, 14, 200, 16], 'fenetre/rubrique-2': [513, 14, 200, 16], 'fenetre/rubrique-3': [726, 14, 200, 16],
   'fenetre/carte-1': [300, 32, 200, 92], 'fenetre/carte-2': [513, 32, 200, 92], 'fenetre/carte-3': [726, 32, 200, 92],
@@ -278,10 +279,11 @@ function socleAuPied({ cartes, consigne, vide }: Socle): string {
 /** L'écran de gestion : son `nom` (celui du dialogue), ses `cadres` posés (`cadreA`), son socle s'il en a un et, si
  *  l'écran se ferme, la croix, dont `fermer` est le dessin (`interface/fermer`). `classe` : `lieu` est la scène même
  *  d'un lieu ou d'une surface vivante (`.ecran-a-surface`), posée sur ce qu'elle couvre, sans dialogue ; `sur-le-jeu` :
- *  le dialogue voile le jeu qu'il laisse voir sous lui. */
-export function ecran(o: { nom: string; classe?: 'lieu' | 'sur-le-jeu'; cadres: string; socle?: Socle; fermer?: DessinDIcone }): string {
+ *  le dialogue voile le jeu qu'il laisse voir sous lui. `decor` : le dessin d'un paysage, sur toute la vue derrière les
+ *  cadres. */
+export function ecran(o: { nom: string; classe?: 'lieu' | 'sur-le-jeu'; decor?: string; cadres: string; socle?: Socle; fermer?: DessinDIcone }): string {
   const lieu = o.classe === 'lieu';
-  return `<div class="ecran-plein ${o.classe ?? ''}"${lieu ? '' : ` role="dialog" aria-label="${esc(o.nom)}"`} data-primitive="ecran"><div class="scene-fixe">
+  return `<div class="ecran-plein ${o.classe ?? ''}"${lieu ? '' : ` role="dialog" aria-label="${esc(o.nom)}"`} data-primitive="ecran">${o.decor ? `<div class="decor-d-ecran">${calque(o.decor)}</div>` : ''}<div class="scene-fixe">
     ${o.cadres}
     ${o.socle ? socleAuPied(o.socle) : ''}
     ${o.fermer === undefined ? '' : croix(o.fermer, 'data-a="fermer-panneau"')}

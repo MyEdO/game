@@ -11,6 +11,55 @@
     "page": 160,
     "note": "Tableau des Oups !, LDB 14 l.21-30"
   },
+  "incidentDeTir": {
+    "jets": "pairs"
+  },
+  "variants": [
+    {
+      "when": {
+        "coeur": "5e"
+      },
+      "incidentDeTir": {
+        "jets": [
+          99,
+          100
+        ],
+        "table": {
+          "die": {
+            "n": 1,
+            "sides": 10
+          },
+          "entries": [
+            {
+              "id": "arme-qui-ne-part-pas",
+              "min": 1,
+              "max": 8,
+              "label": "The weapon fails to fire. If a gun, it must be reloaded. If an explosive, it is a dud.",
+              "source": {
+                "book": "core-rulebook-5e",
+                "page": 165,
+                "note": "CRB 036 l.112"
+              }
+            },
+            {
+              "id": "arme-qui-explose",
+              "min": 9,
+              "max": 10,
+              "label": "Catastrophe! The weapon explodes, dealing full Damage to your primary arm with +0 SL for the hit.",
+              "explosion": {
+                "dr": 0
+              },
+              "source": {
+                "book": "core-rulebook-5e",
+                "page": 165,
+                "note": "CRB 036 l.113"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
   "entries": [
     {
       "id": "vous-vous-blessez-en-attaquant-perdez-1-blessure-ignore-be-pa",
