@@ -2603,7 +2603,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
     const pc = garanti(get().pendingCast, 'pendingCast', 'Surincantation');
     const spell = garanti(entreeDe('spells', pc.spellId, get().catalogue), pc.spellId, 'Surincantation');
     const source = overcastSourceOf(spell);
-    const oc = pc.overcast ?? { range: 0, zone: 0, duration: 0, targets: 0, damage: 0 };
+    const oc = pc.overcast ?? { range: 0, zone: 0, duration: 0, targets: 0, damage: 0, option: 0 };
     const next = { ...oc, [axis]: pas };
     // Cible RÉDUITE : on élague les désignations au-delà de la nouvelle capacité (alloc ⊥ désignation).
     const caster = actorIn(get(), pc.casterId);
@@ -2799,6 +2799,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       surincantationDuree: surincantation('duration'),
       surincantationCibles: surincantation('targets'),
       surincantationDegats: surincantation('damage'),
+      surincantationOption: surincantation('option'),
       /** Les cibles ÉLIGIBLES (portée surincantée comprise, éveillées, LDB 47), dans la capacité SOURCE-AWARE : pas ×
        *  cible initiale (×initial arcane/miracle) ; pas × 1 (bénédiction). Une liste hors de ces bornes est refusée. */
       ciblesSupplementaires: (ids) => {
@@ -3320,6 +3321,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
           durationMult: ocDur.mult,
           durationBonusRounds: ocDur.bonusRounds,
           overcastDurationSteps: pc.overcast?.duration ?? 0,
+          drDOption: pc.overcast?.option ?? 0,
           overcastDamageSteps: pc.overcast?.damage ?? 0,
           overcastZoneSteps: pc.overcast?.zone ?? 0,
           chosenTableRolls: pc.chosenTableRolls,

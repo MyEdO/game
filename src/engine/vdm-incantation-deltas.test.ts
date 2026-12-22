@@ -58,13 +58,13 @@ describe('Influences malveillantes — `VDM 02 l.157-159`', () => {
 
 describe('Surincantation révisée — `VDM 02 l.194-215`', () => {
   it('budget : option OFF = +2 DR par pas (LDB 47) ; ON = le surplus DR par DR', () => {
-    expect(overcastBudget('arcane', 12, 4, OFF)).toBe(4);
-    expect(overcastBudget('arcane', 12, 4, ON)).toBe(8);
+    expect(overcastBudget('arcane', 8, OFF)).toBe(4);
+    expect(overcastBudget('arcane', 8, ON)).toBe(8);
   });
 
   it('Bénédictions et Miracles restent au barème du Livre de base sous l’option', () => {
-    expect(overcastBudget('blessing', 12, 0, ON)).toBe(6);
-    expect(overcastBudget('miracle', 12, 0, ON)).toBe(6);
+    expect(overcastBudget('blessing', 12, ON)).toBe(6);
+    expect(overcastBudget('miracle', 12, ON)).toBe(6);
   });
 
   it('option OFF : le barème du Livre de base est intact (×initial par pas)', () => {

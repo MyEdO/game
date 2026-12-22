@@ -1240,13 +1240,18 @@ export function overcastSL(res: CastResult, critChoice: CritChoice | undefined, 
   return fullPowerChosen(res, critChoice) ? applyFullPower(res, cat).sl : res.sl;
 }
 
-/** BUDGET de Surincantation d'un lancement résolu — SITE UNIQUE (modale, réglage `cast.surincantation*`, plan de
+/** Surplus de Surincantation d'un lancement résolu, en DR — SITE UNIQUE (modale, réglage `cast.surincantation*`, plan de
  *  l'IA) : le DR au-delà du NI effectif figé au jet (`niRequired`), DR augmenté par « Puissance
  *  totale » (`overcastSL`). 0 si le jet n'a pas lancé le Sort ou s'il est dissipé.
- *  `LDB 47 l.17`, `l.21` ; `LDB 46 l.132`, `l.156` ; `LDB 41 l.21` ; `VDM 02 l.55`, `l.196`. */
-export function castOvercastBudget(spell: { family?: string }, res: CastResult, critChoice: CritChoice | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+ *  `LDB 47 l.17`, `l.21` ; `LDB 46 l.132`, `l.156` ; `LDB 41 l.21` ; `LDB 42 l.13` ; `VDM 02 l.55`, `l.196`. */
+export function castOvercastSurplus(res: CastResult, critChoice: CritChoice | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   if (!res.cast || !castAfterCrit(res, critChoice)) return 0;
-  return overcastBudget(overcastSourceOf(spell), overcastSL(res, critChoice, cat), res.niRequired ?? 0, cat);
+  return Math.max(0, overcastSL(res, critChoice, cat) - (res.niRequired ?? 0));
+}
+
+/** Le BUDGET en pas que ce surplus (`castOvercastSurplus`) paie sur les axes généraux. `LDB 47 l.17` ; `VDM 02 l.196`. */
+export function castOvercastBudget(spell: { family?: string }, res: CastResult, critChoice: CritChoice | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return overcastBudget(overcastSourceOf(spell), castOvercastSurplus(res, critChoice, cat), cat);
 }
 
 /** Le Sort est-il lancé une fois l'effet d'Incantation Critique retenu appliqué ? « Puissance

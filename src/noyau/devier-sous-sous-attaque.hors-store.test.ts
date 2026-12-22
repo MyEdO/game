@@ -239,7 +239,7 @@ function critiqueDEquipageAuProjectile(marin: Combatant): { lieuDeTouche: HitLoc
   const sort = findSpellById('carreau')!;
   const mres = evaluateMissile(mage, nav, sort, { cast: true, roll: 21, target: 90, sl: drFixe(4), isCritical: true, isFumble: false });
   seedBattleRng(SEED_JAMBE_DROITE);
-  const coup: CoupDeTouche = { mode: 'projectile', touche: { casterId: mage.id, de: mage.id, targetId: nav.id, spell: sort, mres, zoneTalentMod: 0, critWound: true, overcastDamageSteps: 0, overcastDurationSteps: 0 } };
+  const coup: CoupDeTouche = { mode: 'projectile', touche: { casterId: mage.id, de: mage.id, targetId: nav.id, spell: sort, mres, zoneTalentMod: 0, critWound: true, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0 } };
   applyHullCriticalToTarget(nav, 'voile', [], banc.setState, {
     get: banc.getState, forcedLocRoll: 5, suppressReveal: true,
     ctx: { attackerId: mage.id, attackerKind: mage.kind, weapon: sort.label, coup },

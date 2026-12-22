@@ -346,7 +346,7 @@ export const FENETRE_DE_COMBAT = {
         sort: { zone: 'fenetre.corps', ids: ['sort'] },
         consigneDuSort: { zone: 'fenetre.corps', ids: ['cibles'] },
         pas: { zone: 'fenetre.corps', ids: ['surincantation'] },
-        axes: { zone: 'fenetre.reglages', ids: ['surincantationCibles', 'surincantationPortee', 'surincantationZone', 'surincantationDuree', 'surincantationDegats'].map(REGLAGE('incantation')) },
+        axes: { zone: 'fenetre.reglages', ids: ['surincantationCibles', 'surincantationPortee', 'surincantationZone', 'surincantationDuree', 'surincantationDegats', 'surincantationOption'].map(REGLAGE('incantation')) },
         ciblesDuSort: { zone: 'fenetre.corps', ids: ['cible/'] },
         sorte: { zone: 'fenetre.corps', ids: ['sorte'] },
         figure: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique')] },
