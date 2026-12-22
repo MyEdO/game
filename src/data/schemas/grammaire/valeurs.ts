@@ -152,7 +152,16 @@ export const contexteDeTestSchema = enumNomme({
   bandages: 'avec des Bandages',
   amateurDArt: 'face à un amateur d’art',
   amateurDeTheatre: 'face à un amateur de théâtre',
+  dissipation: 'pour dissiper un Sort',
+  poison: 'pour éliminer un poison',
+  contraction: 'pour éviter de contracter une maladie',
+  document: 'face à un document présenté',
 } satisfies Record<ContexteDeTest, string>);
+
+/** L'environnement d'une Scène (`Scene.environment`), que lisent les attributs de Domaine et les passifs bornés à un
+ *  milieu. LDB 48 l.690 ; ADE II 04 l.504 */
+export const environnementSchema = enumNomme({ rural: 'rural', urbain: 'urbain', sauvage: 'sauvage' });
+export type Environnement = z.output<typeof environnementSchema>;
 
 /** Contrepartie d'un Test de Sociabilité déclarée par une fiche de PNJ (`Amateur`, ACE 12 l.60-62). */
 export const amateurSchema = enumNomme({
@@ -191,7 +200,7 @@ export const maniementSchema = enumNomme({
 export type Maniement = z.infer<typeof maniementSchema>;
 
 /** Les libellés des sources de spécialisations d'un objet (`specsSourceDObjetSchema`). */
-const LIBELLES_DES_SOURCES_D_OBJET = { potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', metiers: 'Métiers', lieuxDeLaCarte: 'Routes et régions de la carte du monde' } as const;
+const LIBELLES_DES_SOURCES_D_OBJET = { potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', metiers: 'Métiers', lieuxDeLaCarte: 'Routes et régions de la carte du monde', groupesDAppartenance: 'Groupes d’appartenance (hors Groupes relatifs)' } as const;
 
 /**
  * Registre d'où DÉRIVE le pool de spécialisations d'une def (`SpecsSource` ;
@@ -212,7 +221,6 @@ export const specsSourceSchema = enumNomme({
   cultChaos: 'Magie du Chaos (dieux)',
   seaShanties: 'Chansons de marin',
   ciblesPsy: 'Cibles psychologiques (Groupes, personnes)',
-  groupesDAppartenance: 'Groupes d’appartenance (hors Groupes relatifs)',
   diseases: 'Maladies',
   sizes: 'Tailles',
   mutations: 'Mutations',
@@ -226,8 +234,8 @@ export const specsSourceSchema = enumNomme({
   ...LIBELLES_DES_SOURCES_D_OBJET,
 });
 /** Les sources de spécialisations d'un objet (`trappings.specsSource`) : un objet de `trappings.json`, que lisent l'axe
- *  `ouvrage` et le Flow de l'Activité, un symptôme que soigne un remède, le poison que combat un antidote, ou un lieu de la carte du monde, posé à la naissance de l'objet. VDM 12 l.364 ; CRB 097 l.37 ;
- *  ZI 13 l.548 ; EDOC 08 l.161 ; MDG 15 l.290 */
+ *  `ouvrage` et le Flow de l'Activité, un symptôme que soigne un remède, le poison que combat un antidote, un lieu de la carte du monde, posé à la naissance de l'objet, ou le Groupe que vise son pouvoir. VDM 12 l.364 ; CRB 097 l.37 ;
+ *  ZI 13 l.548 ; EDOC 08 l.161 ; MDG 15 l.290 ; ADE II 04 l.468 */
 export const specsSourceDObjetSchema = enumNomme(LIBELLES_DES_SOURCES_D_OBJET);
 /** Registre partagé qui DÉRIVE le pool d'ids d'une `specs[]` (résolu en libellé par `specLabel`, énuméré
  *  par `wildcardSpecs`) — chaque valeur pointe UNE entrée du catalogue `SPEC_SOURCES` (SSOT, fin des
@@ -352,8 +360,8 @@ export const availabilitySchema = enumNomme(LIBELLES_DE_DISPONIBILITE);
 /** Les Disponibilités qui se testent au d100 (`TestedAvailability`). LDB 59 l.25-30 */
 export const dispoPctAvailabilitySchema = enumNomme({ limitee: LIBELLES_DE_DISPONIBILITE.limitee, rare: LIBELLES_DE_DISPONIBILITE.rare } satisfies Record<TestedAvailability, string>);
 /** Les effets DURABLES qu'une op pose (`effetDurable`, `ActiveEffect.effectId`) et que la Condition `effetDurable` lit.
- *  CRB 047 l.89 ; DSLF 059 l.29 */
-export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', battue: 'Battu', distrait: 'Distrait', 'gros-bras': 'Gros bras à appeler' });
+ *  CRB 047 l.89 ; DSLF 059 l.29 ; ADE II 04 l.503 */
+export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', battue: 'Battu', distrait: 'Distrait', 'sang-frais': 'Sang frais d’un ennemi vaincu', 'gros-bras': 'Gros bras à appeler' });
 /** Niveau d'une Faveur (`FavorLevel`, `src/engine/favor.ts`). LDB 23 l.145-151 */
 export const favorLevelSchema = enumNomme({
   mineure: 'Faveur Mineure',
@@ -805,9 +813,6 @@ export const combatFeatureSchema = z.lazy(() =>
     outnumberCount: z.array(enumNomme({ attaque: 'Attaque', defense: 'Défense' })).optional(),
     /** Cœur vaillant : tente de retirer le Brisé même Engagé (Calme en fin de Round). */
     braveheart: z.boolean().optional(),
-    /** Les États dont le porteur gagne un pion de moins à son premier gain de la rencontre (`premiersGainsDeRencontre`).
-     *  CRB 021 l.624 */
-    premierGainReduit: refs('etat').optional(),
     /** Le porteur capable de Frénésie y entre sans Test, et n'en sort pas Exténué. CRB 021 l.59 */
     frenesieMaitrisee: z.literal(true).optional(),
     /** Sans peur (LDB 10 l.1051) : PAS une immunité — détecte que le porteur a le Talent contre
@@ -815,9 +820,6 @@ export const combatFeatureSchema = z.lazy(() =>
      *  ardents — toutes sources). L'effet réel (un seul Test de Calme Accessible (+20), qui PEUT
      *  échouer) est résolu par `sansPeurVs`/`psychTest`/`pasDePeur` (psychology.ts). */
     fearImmune: z.boolean().optional(),
-    /** Les Psychologies auxquelles le porteur est immunisé quand leur source est du groupe de `ctx.spec` (toute source
-     *  sans spécialisation). CRB 021 l.258 */
-    immunitePsyEnvers: refs('psychology').optional(),
     /** Endurci : ignore niveau Points de Blessure perdus par l'État Hémorragique. */
     bleedIgnore: z.boolean().optional(),
     // ── Magie / psychologie ────────────────────────────────────────────────────
@@ -864,7 +866,7 @@ export const combatFeatureSchema = z.lazy(() =>
     seaShanty: z.boolean().optional(),
     /** Les dés que le porteur lance deux fois pour garder l'un (`lanceDeuxFois`, garde `rollSeam.gardeDeDeuxJets`). MSRC 17 l.307 */
     deuxJets: z.array(genreDeDeuxJetsSchema).optional(),
-  }), { offHandPenalty: { label: "malus de main secondaire" }, attackModes: { label: "modes d’attaque" }, dualStrikeDefense: { label: "pénalité de défense après double frappe" }, secondeArmeSansMomentum: { label: "seconde arme sans Momentum" }, paradeADeuxArmes: { label: "formes qui gagnent la Parade à deux armes", texte: { regime: "technique" } }, meleeDamageBonus: { label: "bonus de dégâts au contact" }, rangedDamageBonus: { label: "bonus de dégâts au tir" }, brawlDamageBonus: { label: "bonus de dégâts de bagarre" }, chargeDamageBonus: { label: "bonus de dégâts de charge" }, slayer: { label: "tueur" }, damageReduction: { label: "réduction des dégâts" }, critExtraWounds: { label: "Blessures critiques supplémentaires" }, rangedAPIgnore: { label: "armure ignorée au tir" }, ignoreCalledShotHead: { label: "qualités qui ignorent la visée à la tête" }, ignoreCalledShotRanged: { label: "ignorer la visée à distance" }, reglesIgnorees: { label: "règles ignorées" }, sniper: { label: "tireur d’élite" }, initiativeBonus: { label: "bonus d’Initiative" }, strikeFirstRanged: { label: "tirer le premier" }, surpriseSave: { label: "sauvegarde de surprise" }, reloadDR: { label: "DR de rechargement" }, reduitLaRecharge: { label: "Recharge réduite de 1" }, runBonus: { label: "bonus de course" }, fleeBonus: { label: "bonus de fuite" }, pursuitTargetBonus: { label: "bonus de poursuite" }, shieldAdvantage: { label: "Avantage du bouclier" }, advantageDefenseReaction: { label: "réaction défensive avec Avantage" }, counterOnDefenseWin: { label: "riposte après défense réussie" }, counterRequiresFastParry: { label: "riposte avec parade rapide" }, counterDeclaredPerLevel: { label: "riposte déclarée, plafond par Niveau" }, stealAdvantage: { label: "vol d’Avantage" }, stealOne: { label: "voler un point" }, transferWeight: { label: "poids transféré" }, reloadAssessAdvantage: { label: "Avantage d’évaluation au rechargement" }, fearSizeAsMount: { label: "Taille de la monture pour la Peur" }, retreatCost: { label: "coût de retraite" }, keepAdvantageOnDisengage: { label: "conserver l’Avantage au désengagement" }, disengageWithLessAdvantage: { label: "désengagement avec moins d’Avantage" }, battement: { label: "battement" }, distraire: { label: "distraction" }, desarmer: { label: "désarmer au Test opposé" }, feinte: { label: "défense imposée par la feinte" }, couvreLeDesengagement: { label: "couvre le désengagement des alliés" }, transmetLElanAuRang: { label: "Momentum transmis au rang" }, armeLeModeDeTouche: { label: "mode de touche armé" }, outnumberCount: { label: "nombre pour la supériorité numérique" }, braveheart: { label: "courage" }, premierGainReduit: { label: "un pion de moins au premier gain", hint: "États dont le premier gain de la rencontre compte un pion de moins" }, frenesieMaitrisee: { label: "Frénésie maîtrisée", hint: "Entre en Frénésie sans Test et n’en sort pas Exténué" }, fearImmune: { label: "immunité à la Peur" }, immunitePsyEnvers: { label: "immunités psychologiques envers le groupe", hint: "Envers le groupe de la spécialisation, toute source sans spécialisation" }, bleedIgnore: { label: "ignorer le saignement" }, focusNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi de Focalisation" }, castNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi d’incantation" }, causesFear: { label: "Peur provoquée" }, peurChiffree: { label: "Peur provoquée, chiffrée", hint: "Indice de Peur du porteur, ou celui de sa Taille" }, reverseFailed: { label: "inverser les échecs" }, bargainBonus: { label: "bonus de marchandage" }, encumbranceBonus: { label: "bonus d’encombrement" }, corruptionThreshold: { label: "seuil de Corruption" }, surgery: { label: "chirurgie" }, soinAuxUnites: { label: "unités du dé au soin", hint: "Après un Test de Guérison réussi hors combat, le DR ou le chiffre des unités du dé" }, exclutMortSubite: { label: "exclusion de la Mort Subite" }, castingKind: { label: "type d’incantation" }, commandTeam: { label: "équipe commandée" }, seaShanty: { label: "chant de marin" }, deuxJets: { label: "deux jets, en garder un", hint: "Dés que le porteur lance deux fois avant de choisir le résultat gardé" } }),
+  }), { offHandPenalty: { label: "malus de main secondaire" }, attackModes: { label: "modes d’attaque" }, dualStrikeDefense: { label: "pénalité de défense après double frappe" }, secondeArmeSansMomentum: { label: "seconde arme sans Momentum" }, paradeADeuxArmes: { label: "formes qui gagnent la Parade à deux armes", texte: { regime: "technique" } }, meleeDamageBonus: { label: "bonus de dégâts au contact" }, rangedDamageBonus: { label: "bonus de dégâts au tir" }, brawlDamageBonus: { label: "bonus de dégâts de bagarre" }, chargeDamageBonus: { label: "bonus de dégâts de charge" }, slayer: { label: "tueur" }, damageReduction: { label: "réduction des dégâts" }, critExtraWounds: { label: "Blessures critiques supplémentaires" }, rangedAPIgnore: { label: "armure ignorée au tir" }, ignoreCalledShotHead: { label: "qualités qui ignorent la visée à la tête" }, ignoreCalledShotRanged: { label: "ignorer la visée à distance" }, reglesIgnorees: { label: "règles ignorées" }, sniper: { label: "tireur d’élite" }, initiativeBonus: { label: "bonus d’Initiative" }, strikeFirstRanged: { label: "tirer le premier" }, surpriseSave: { label: "sauvegarde de surprise" }, reloadDR: { label: "DR de rechargement" }, reduitLaRecharge: { label: "Recharge réduite de 1" }, runBonus: { label: "bonus de course" }, fleeBonus: { label: "bonus de fuite" }, pursuitTargetBonus: { label: "bonus de poursuite" }, shieldAdvantage: { label: "Avantage du bouclier" }, advantageDefenseReaction: { label: "réaction défensive avec Avantage" }, counterOnDefenseWin: { label: "riposte après défense réussie" }, counterRequiresFastParry: { label: "riposte avec parade rapide" }, counterDeclaredPerLevel: { label: "riposte déclarée, plafond par Niveau" }, stealAdvantage: { label: "vol d’Avantage" }, stealOne: { label: "voler un point" }, transferWeight: { label: "poids transféré" }, reloadAssessAdvantage: { label: "Avantage d’évaluation au rechargement" }, fearSizeAsMount: { label: "Taille de la monture pour la Peur" }, retreatCost: { label: "coût de retraite" }, keepAdvantageOnDisengage: { label: "conserver l’Avantage au désengagement" }, disengageWithLessAdvantage: { label: "désengagement avec moins d’Avantage" }, battement: { label: "battement" }, distraire: { label: "distraction" }, desarmer: { label: "désarmer au Test opposé" }, feinte: { label: "défense imposée par la feinte" }, couvreLeDesengagement: { label: "couvre le désengagement des alliés" }, transmetLElanAuRang: { label: "Momentum transmis au rang" }, armeLeModeDeTouche: { label: "mode de touche armé" }, outnumberCount: { label: "nombre pour la supériorité numérique" }, braveheart: { label: "courage" }, frenesieMaitrisee: { label: "Frénésie maîtrisée", hint: "Entre en Frénésie sans Test et n’en sort pas Exténué" }, fearImmune: { label: "immunité à la Peur" }, bleedIgnore: { label: "ignorer le saignement" }, focusNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi de Focalisation" }, castNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi d’incantation" }, causesFear: { label: "Peur provoquée" }, peurChiffree: { label: "Peur provoquée, chiffrée", hint: "Indice de Peur du porteur, ou celui de sa Taille" }, reverseFailed: { label: "inverser les échecs" }, bargainBonus: { label: "bonus de marchandage" }, encumbranceBonus: { label: "bonus d’encombrement" }, corruptionThreshold: { label: "seuil de Corruption" }, surgery: { label: "chirurgie" }, soinAuxUnites: { label: "unités du dé au soin", hint: "Après un Test de Guérison réussi hors combat, le DR ou le chiffre des unités du dé" }, exclutMortSubite: { label: "exclusion de la Mort Subite" }, castingKind: { label: "type d’incantation" }, commandTeam: { label: "équipe commandée" }, seaShanty: { label: "chant de marin" }, deuxJets: { label: "deux jets, en garder un", hint: "Dés que le porteur lance deux fois avant de choisir le résultat gardé" } }),
 );
 
 /**
@@ -1649,6 +1651,18 @@ export const periodeDeDoseSchema = enumNomme({
   rencontre: 'Une par rencontre',
   jour: 'Une par jour',
   blessureCritique: 'Une par Blessure Critique',
+});
+
+/** La période d'un « premier » évité (`eviterLePremier`). CRB 021 l.624 ; ADE II 04 l.485 */
+export const periodeDuPremierEviteSchema = enumNomme({ rencontre: 'de la rencontre', jour: 'du jour' });
+
+/** `Recharge` (`src/engine/recharge.ts`). ADE II 04 l.465-468 */
+export const rechargeSchema = nommerChamps(z.strictObject({
+  usages: z.int().min(1).optional(),
+  heures: z.int().min(1),
+}), {
+  usages: { label: 'Usages', hint: 'Nombre d’usages par période ; un seul par défaut' },
+  heures: { label: 'Période (heures)', hint: 'Durée que met un usage à se récupérer' },
 });
 
 /** `FormuleSansTirage` (`src/engine/ops.ts`, #2817) — quantité LUE AVANT tout jet (portée, cibles, zone

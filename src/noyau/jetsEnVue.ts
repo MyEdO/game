@@ -69,7 +69,7 @@ import {
 import type { TestJete } from './bus';
 import { castInfo, castInfoIsPrayer, castTestOf, incantationCritique } from '../engine/magic';
 import { formatDice } from '../engine/dice';
-import { formatWardSave } from '../engine/traits/dispatch';
+import { formatWardSave, signeDuSeuil } from '../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -792,7 +792,7 @@ export function lectureDeLAttaqueFigee(pd: Pick<PendingDefense, 'atk' | 'atkComp
 
 /** La graphie du seuil d'un dé (#1508). */
 export const libelleDuSeuil = (seuil: SeuilDeSauvegarde, cat: Catalogue = catalogueDuProcessus()): string =>
-  `${formatWardSave(seuil.source, seuil.indice, cat)}${seuil.dome ? t('cf.sauvegardeDuDome') : ''}`;
+  `${formatWardSave(seuil, cat)}${seuil.dome ? t('cf.sauvegardeDuDome') : ''}`;
 
 /** Ce qui se tire d'un dé nu, et ses dés (« Hauteur de chute (2d10) »). */
 export const libelleDuDe = (s: CascadeStep): string => `${s.label ?? ''} (${s.de ? formatDice(s.de.spec) : ''})`.trim();
@@ -800,7 +800,7 @@ export const libelleDuDe = (s: CascadeStep): string => `${s.label ?? ''} (${s.de
 /** Le total d'un dé nu, dans la lecture de l'étape : avec son unité, ou confronté à son seuil. */
 export function lectureDuTotal(s: CascadeStep, total: number, cat: Catalogue = catalogueDuProcessus()): string {
   const seuil = s.de?.seuil;
-  if (seuil) return `${total} ${total >= seuil.indice ? '≥' : '<'} ${libelleDuSeuil(seuil, cat)}`;
+  if (seuil) return `${total} ${signeDuSeuil(seuil, total)} ${libelleDuSeuil(seuil, cat)}`;
   return s.de?.unite ? `${total} ${s.de.unite}` : String(total);
 }
 
@@ -865,7 +865,6 @@ function surLeDR(
   x: { difficulty?: Difficulty; modsDR?: LigneDeDR[]; teste?: CeQueTeste; contexte?: ContexteDeTest; psych?: string; combat?: true },
   r: Pick<TestResult, 'drDeSequelle'> | null, cat: Catalogue,
 ): LigneDeDR[] {
-  if (getTestPolicy(cat).echelle !== 'dr') return x.modsDR ?? [];
   const c = x.combat || !qui ? undefined : porteurParId(s, qui);
   const duPorteur = c && x.teste && !('puissance' in x.teste) ? drDuPorteur(c, { ...x, teste: x.teste }, cat) : [];
   const compte = r ? r.drDeSequelle ?? 0 : null;

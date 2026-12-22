@@ -43,6 +43,7 @@ import { rangDuMois, toDate } from './clock';
 import type { CharKey, Difficulty, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { classesDeCarriere, groupMatch } from './groups';
+import { estOpAChoix } from './opAChoix';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
 import { valeurNonLiee } from './formule';
 import type { Formula, GameOp } from './ops';
@@ -293,6 +294,8 @@ export interface ConditionCtx {
   cibleEnVue?: CibleEnVue;
   /** Aucun adversaire vivant ne voit l'acteur (sens foe→acteur) — lu par `hiddenFromFoes` (Brisé caché). */
   hiddenFromFoes?: boolean;
+  /** Le porteur se tient-il sur une case en pleine lumière — lu par `enPleineLumiere`. Précalculé par l'appelant. */
+  enPleineLumiere?: boolean;
   /** L'acteur est-il Engagé avec un adversaire — lu par `engaged` (gate de récupération du Brisé). */
   engaged?: boolean;
   /** L'acteur, actif, a-t-il bougé ou agi pendant son tour — lu par `aBougeOuAgi`. */
@@ -532,6 +535,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'foeInLoS': return !!ctx.foeInLoS;
     case 'cibleEnVue': return !!(cond.hostiles ? ctx.cibleEnVue?.hostile : ctx.cibleEnVue?.present);
     case 'hiddenFromFoes': return !!ctx.hiddenFromFoes;
+    case 'enPleineLumiere': return !!ctx.enPleineLumiere;
     case 'engaged': return !!ctx.engaged;
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
@@ -645,6 +649,12 @@ export type Flow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Co
  *  `exposeDisease{disease: ARG_TEMPLATE}`), substitué par `avecLArgument` (`engine/flowCore`) avant
  *  exécution. Même mécanisme qu'`INDICE_TEMPLATE`, pour l'arg au lieu de l'Indice. */
 export const ARG_TEMPLATE = '$arg';
+/** Une donnée (effets, passifs, variantes) lit-elle l'argument de son instance quelque part : par le gabarit `ARG_TEMPLATE`,
+ *  ou par un Test `argGroup` ? */
+export function litLArgumentDeLInstance(donnee: unknown): boolean {
+  const texte = JSON.stringify(donnee ?? null);
+  return texte.includes(`"${ARG_TEMPLATE}"`) || texte.includes('"argGroup":true');
+}
 
 /** Le NŒUD `test` seul — la forme UNIQUE du jet en donnée (jet + conséquence des deux branches), telle
  *  qu'un porteur l'épingle hors d'un Flow complet (rangée de Critique, cycle de maladie). */
@@ -881,6 +891,9 @@ export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) =>
  *  crochets. Une famille n'admet ces ops qu'au régime de leur classe (`data/schemas/grammaire/mecanique.ts`). #5676 */
 export const flowHasImpureOp = <E = EffectOp>(flow: Flow<E>): boolean => flowPorteUneOp(flow, (o) => estNomDOpACrochet(o.op));
 
+/** Le Flow porte-t-il une op qui laisse un choix à sa cible (`estOpAChoix`), que seul un crochet du combat lui confie ? */
+export const flowOffreUnChoixDOp = <E = EffectOp>(flow: Flow<E>): boolean => flowPorteUneOp(flow, estOpAChoix);
+
 /**
  * Le Flow porte-t-il une op qui DEMANDE UN DÉ À LA PORTE (#1508, `opDemandeUnDe`) ?
  *
@@ -1060,8 +1073,8 @@ export interface ArgumentDInstance {
 const designeLArgument = (r: { readonly id: string }): boolean => r.id === ARG_TEMPLATE;
 
 /** Le Flow `flow` paramétré par l'instance `p` : chaque gabarit d'op reçoit l'argument ou l'Indice de l'instance, chaque
- *  Test et État `argDifficulty` la Difficulté résolue ; un gabarit de champ requis sans sa valeur omet son op. Immuable.
- *  LDB 85 l.423-425 ; AA 08 l.87 ; CRB 097 l.37 */
+ *  Test et État `argDifficulty` la Difficulté résolue, chaque Test `argGroup` le Groupe qui le tente ; un gabarit de champ requis sans sa valeur omet son op. Immuable.
+ *  LDB 85 l.423-425 ; AA 08 l.87 ; CRB 097 l.37 ; ADE II 04 l.245, l.267 */
 export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, valeur, difficulte }: ArgumentDInstance): Flow<E> {
   const substOp = (op: GameOp): GameOp | null => {
     if (op.op === 'condition' && Object.is(op.escapeStrength, INDICE_TEMPLATE)) {
@@ -1075,11 +1088,17 @@ export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, valeur, diffic
     if (op.op === 'exposeDisease' && 'id' in op.disease && designeLArgument(op.disease)) {
       return arg === undefined ? null : { ...op, disease: { id: arg } };
     }
+    if (op.op === 'multiplieLesBlessures' && designeLArgument(op.envers)) {
+      return arg === undefined ? null : { ...op, envers: { id: arg } };
+    }
     if (op.op === 'suppressSymptom' && designeLArgument(op.symptom)) {
       return arg === undefined ? null : { ...op, symptom: { id: arg } };
     }
     if (op.op === 'leverLEffetDurable' && op.origine && designeLArgument(op.origine)) {
       return arg === undefined ? null : { ...op, origine: { id: arg } };
+    }
+    if (op.op === 'mitigateIncoming' && op.mode === 'diviser' && designeLArgument(op.groupe)) {
+      return arg === undefined ? null : { ...op, groupe: { id: arg } };
     }
     if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
       return valeur === undefined ? null : { ...op, amount: valeur };
@@ -1087,7 +1106,11 @@ export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, valeur, diffic
     return op;
   };
   const visit = (f: Flow<E>): Flow<E> => {
-    if (f.kind === 'test') return f.test.argDifficulty && difficulte ? { ...f, test: { ...f.test, difficulty: difficulte } } : f;
+    if (f.kind === 'test') {
+      const parDifficulte = f.test.argDifficulty && difficulte ? { difficulty: difficulte } : undefined;
+      const parGroupe = f.test.argGroup && arg !== undefined ? { onlyGroups: [arg as Id<'groupe'>] } : undefined;
+      return parDifficulte || parGroupe ? { ...f, test: { ...f.test, ...parDifficulte, ...parGroupe } } : f;
+    }
     if (f.kind === 'choix') return f.coutEnAvantage === INDICE_TEMPLATE && valeur !== undefined ? { ...f, coutEnAvantage: valeur } : f;
     return f;
   };

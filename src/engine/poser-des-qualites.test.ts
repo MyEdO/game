@@ -56,7 +56,7 @@ describe('poserDesQualites par le tirage de la table (ADE II 04 l.150-183)', () 
     const offertes: (readonly string[])[] = [];
     const c = porteur({ id: 'raffine' });
     const ctx = { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([]), objet: EPEE.uid };
-    applyOps(c, [{ op: 'poserDesQualites', auChoix: 'atout' }], { ...ctx, onChoixDeQualite: (_cible, _op, options) => { offertes.push(options); return true; } });
+    applyOps(c, [{ op: 'poserDesQualites', auChoix: 'atout' }], { ...ctx, onChoixDOp: (_cible, _op, options) => { offertes.push(options.map((o) => o.key)); return true; } });
     expect(qualitesDe(c)).toEqual([{ id: 'raffine' }]);
     expect(offertes[0]).toContain('solide');
     expect(offertes[0]).not.toContain('raffine');

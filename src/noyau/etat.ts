@@ -71,6 +71,7 @@ import type {
   EtatDialogue,
   SauvegardeSuite,
   Suite,
+  CommandeDOuvrage,
 } from './pendings';
 import type { MedicState } from './acteDeSoin';
 import type { PendingRest } from './restFlow';
@@ -240,6 +241,8 @@ export interface BattleState {
   /** Les tireurs déjà passés de la boucle des Tirs rapides de l'IA (`runPreemptShots`) que le Destin suspend, repris par
    *  `reprendreLesTirsRapides`. LDB 11 l.97-103 ; LDB 17 l.29-32 */
   tirsRapidesSuspendus?: string[];
+  /** Les Actions de plus déjà prises ce Tour (`prendreLActionDePlus`). ADE II 04 l.238 */
+  actionsDePlus?: number;
   /** Le set d'armes a-t-il déjà été changé ce Tour ? Plafond MAISON 1×/tour (dégainer = Action gratuite,
    *  cadence laissée au MJ, LDB 13 l.106). Reset au tour. */
   loadoutSwapped?: boolean;
@@ -953,8 +956,9 @@ export interface EtatDeJeu {
   interlude: InterludeState | null;
   bank: BankDeposit[];
   /** Ce qui attend un interlude à venir : l'objet commandé (LDB 23 l.182), l'expédition financée et sa mise en CO
-   *  (Lustria 88 l.76-78), l'ouvrage achevé en retard et le jour où il est prêt (ADE II 04 l.111). */
-  pendingOrders: ({ genre: 'commande'; heroId: string; trappingId: string } | { genre: 'expedition'; heroId: string; table: string; mise: number } | { genre: 'ouvrage'; heroId: string; objet: ItemInstance; pretLe: number })[];
+   *  (Lustria 88 l.76-78), l'ouvrage et le jour où il est prêt : achevé en retard (ADE II 04 l.111), ou commandé, son
+   *  produit fini encore à jeter (`commande`, ADE II 04 l.83, l.102). */
+  pendingOrders: ({ genre: 'commande'; heroId: string; trappingId: string } | { genre: 'expedition'; heroId: string; table: string; mise: number } | { genre: 'ouvrage'; heroId: string; objet: ItemInstance; pretLe: number; commande?: CommandeDOuvrage })[];
   /** Système de Faveurs (LDB 23 l.139-151, #509) — contrepartie future acceptée en échange d'une
    *  aide immédiate ; persistée SOURCE UNIQUE, même patron que `bank`/`pendingOrders`. */
   favors: Favor[];

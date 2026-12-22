@@ -18,6 +18,7 @@ import {
   combatantLights,
   buildOpaque,
   eclairageDeLaCase,
+  enPleineLumiere,
   type LightSource,
   type Occ,
   type Viewer,
@@ -162,6 +163,13 @@ export function caseDuRegard(s: Pick<VisionInput, 'battle' | 'partyPos'>, c: Pic
 export function eclairagePourLePorteur(s: VisionInput, porteur: Combatant, depuis: Pt, vise: Pt, cat: Catalogue): 'plein' | 'penombre' | 'noir' {
   const regard = spectateurDe(s.scene!, s.gameTime, [porteur], depuis, cat);
   return eclairageDeLaCase(vise, sceneLightField(s, undefined, cat, regard.extensionTiles).light, regard, cat);
+}
+
+/** `porteur` se tient-il sur une case en pleine lumière (`enPleineLumiere`), sous le champ de lumière de `s` sans
+ *  extension de regard ? Faux sans scène ni case. PUR. ADE II 04 l.367 */
+export function tenuEnPleineLumiere(s: VisionInput, porteur: Combatant, cat: Catalogue): boolean {
+  const pos = s.scene && caseDuRegard(s, porteur);
+  return !!pos && enPleineLumiere(pos, sceneLightField(s, undefined, cat).light, cat);
 }
 
 /** Les yeux du groupe : les alliés vivants en combat, sinon la position du groupe. PUR. */

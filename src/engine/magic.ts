@@ -16,6 +16,7 @@
  * et les Dégâts = Dégâts du Sort + DR + Bonus de Force Mentale, réduits
  * normalement par le Bonus d'Endurance et les PA (p.238).
  */
+import { blessuresInfligeesPar, reductionDesDegats } from './mitigation';
 import type { RNG } from './dice';
 import {
   rollTest,
@@ -77,6 +78,8 @@ import { ALL_MAGIC, Combatant, DIFFICULTE_PAR_DEFAUT, HitLocation, Difficulty, C
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
+import { drContreLesProjectilesMagiques } from './pieceDArmure';
+import { degatsAttenues, typesDuSort } from './typesDeDegats';
 import { auDomaineDuLancement, casterTalents, ritualReduction, canCastFromGrimoire, GRIMOIRE_NI_MODS, type RitualReduced } from './grimoire';
 import { spellOps, type Flow } from './flowCore';
 import { campDuJet, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
@@ -823,6 +826,8 @@ export interface CastTestModsContext {
   wind?: WindContext;
   /** État magique du LIEU (VDM 14, option `magie-vdm-environnementale`). */
   env?: MagicEnvironment;
+  /** Le Sort que ce Test dissipe. */
+  dissipe?: SpellLike;
 }
 
 /** DR d'un Test de la famille Incantation qui ne vaut que sur une réussite : `castTestTalentDR` sur sa Compétence. LDB 10 l.19 ;
@@ -835,7 +840,8 @@ export function castTestDRModsSurReussite(caster: Combatant, kind: CastTestKind,
 }
 
 /** DR d'un Test de la famille Incantation qui vaut sur une réussite comme sur un échec : armure, mer, vent du Domaine,
- *  lieu. LDB 46 l.150 ; MDG 02 l.182-186 ; VDM 04 l.48-56 ; VDM 14 l.26, l.160, l.167, l.249 */
+ *  lieu, objet tenu contre le Projectile magique dissipé. LDB 46 l.150 ; MDG 02 l.182-186 ; VDM 04 l.48-56 ;
+ *  VDM 14 l.26, l.160, l.167, l.249 ; ADE II 04 l.395 */
 export function castTestDRModsInconditionnels(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext = {}, cat: Catalogue = catalogueDuProcessus()): number {
   const spell = kind === 'dissipation' ? null : ctx.spell ?? null;
   const pen = kind === 'dissipation' ? 0 : armourCastDRPenalty(caster, undefined, cat);
@@ -845,7 +851,8 @@ export function castTestDRModsInconditionnels(caster: Combatant, kind: CastTestK
       : domainSeaIncantationDR(spell, !!ctx.sea?.atSea, ctx.sea?.wind, cat))
     : 0;
   const windDR = spell ? domainWindDR(spell, kind === 'focalisation' ? 'focalisation' : 'incantation', ctx.wind ?? {}, cat) : 0;
-  return -pen + seaDR + windDR + environmentTestDR(spell ?? {}, kind, ctx.env ?? {}, caster, cat);
+  const objetDR = ctx.dissipe && isMagicMissile(ctx.dissipe) ? drContreLesProjectilesMagiques(caster, cat) : 0;
+  return objetDR - pen + seaDR + windDR + environmentTestDR(spell ?? {}, kind, ctx.env ?? {}, caster, cat);
 }
 
 /** Applique à un jet DÉJÀ obtenu ses modificateurs propres — même source pour le jet RNG, l'estimation, un dé SAISI
@@ -1286,7 +1293,8 @@ export function evaluateMissile(
   // Certains Projectiles ignorent le Bonus d'Endurance et/ou les PA (p.238 + sorts).
   const tb = spellDmg?.ignoreBE ? 0 : bonus(effectiveChar(target, 'endurance', cat));
   const ap = spellDmg?.ignorePA ? 0 : Math.max(0, totalAP - dom.apIgnored);
-  const woundsLost = Math.max(1, damage - (tb + ap));
+  const types = typesDuSort(spell.id, auDomaineDuLancement(caster, spell, cat).domainId?.id, cat);
+  const woundsLost = blessuresInfligeesPar(caster, target, Math.max(1, degatsAttenues(target, loc, types, damage, cat) - reductionDesDegats(target, cat) - (tb + ap)), cat);
   const defeated = target.wounds.current - woundsLost <= 0;
   const touche: ToucheDuCoup = {
     id: 'touche', attaquant: nomDe(caster), cible: nomDe(target), forme: target.bodyShape,

@@ -216,7 +216,7 @@ describe('le produit fini (ADE II 04 l.102-115)', () => {
   const qualites = (banc: Banc) => lame(banc, 'A')?.qualities?.map((q) => q.id);
 
   it('+6 : Incassable', () => expect(qualites(achever([31, 31]))).toEqual([PLAIES, 'incassable']));
-  it('+4 : un Atout que choisit le joueur', () => expect(qualites(achever([41, 41], [], (e) => (e.kind === 'choixDeQualite' ? 'raffine' : undefined)))).toEqual([PLAIES, 'raffine']));
+  it('+4 : un Atout que choisit le joueur', () => expect(qualites(achever([41, 41], [], (e) => (e.kind === 'choixDOp' ? 'raffine' : undefined)))).toEqual([PLAIES, 'raffine']));
   it('+3 : l’objet comme prévu', () => expect(qualites(achever([41, 51]))).toEqual([PLAIES]));
   it.each([['+1', [51, 60]], ['0 des deux Tests réussis', [60, 60]]])('%s : l’ouvrage attend quatre semaines de plus', (_dr, tests) => {
     const banc = achever(tests);
@@ -228,7 +228,7 @@ describe('le produit fini (ADE II 04 l.102-115)', () => {
     expect(qualites(achever(tests, [10, 32]))).toEqual([PLAIES, 'laid']);
   });
   it('-3 : deux Particularités à +40 et un Défaut que choisit le joueur', () => {
-    const banc = achever([71, 81], [32, 45], (e) => (e.kind === 'choixDeQualite' ? 'volumineux' : undefined));
+    const banc = achever([71, 81], [32, 45], (e) => (e.kind === 'choixDOp' ? 'volumineux' : undefined));
     expect(qualites(banc)).toEqual([PLAIES, 'laid', 'vitalite-puisee', 'volumineux']);
   });
   it('-4 : l’ouvrage est perdu', () => {
@@ -245,7 +245,7 @@ describe('le produit fini (ADE II 04 l.102-115)', () => {
   it('le choix d’un Atout en vol survit à la sauvegarde', () => {
     const banc = presqueAcheve();
     pratiquer(banc.getState, 'A', ARTISANAT);
-    avanceJusquAuGenre(banc.getState, 'choixDeQualite', poser([...PRET, 41, 41]));
+    avanceJusquAuGenre(banc.getState, 'choixDOp', poser([...PRET, 41, 41]));
     const texte = sauverLeBanc(banc);
     const relu = ouvrirLeBanc({ desFixes: false });
     chargerSurLeBanc(relu, texte);
