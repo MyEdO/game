@@ -398,6 +398,7 @@ import {
 import { combatConditionCtx } from './combat/flowEval';
 import {
   applyOps,
+  opSansObjet,
   estOpDAttaquesSubies,
   entreeSansObjet,
   reussiteSansObjet,
@@ -9957,7 +9958,7 @@ function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
 }
 
 /** L'action spéciale qu'une créature joue à la place de sa frappe (#5042), par l'offre ou le verbe du joueur : Regard
- *  pétrifiant ou Étreinte glaciale sur `cible` (son Avantage : tout, LDB 85 l.290), Battement (LDB 10 l.103 ;
+ *  pétrifiant ou Étreinte sur `cible` (son Avantage : tout, LDB 85 l.290) si l'une de ses ops y a un objet (`opSansObjet`), Battement (LDB 10 l.103 ;
  *  AA 13 l.17) d'un adversaire armé qui a de l'Avantage, Désarmer (LDB 10 l.306) d'un adversaire à désarmer
  *  (`adversairesADesarmer`), Intimider la cible (`intimidationVoulue`), sinon Distraire (LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199) d'un
  *  adversaire non distrait qui a de l'Avantage, au contact sans portée du Talent. `action` : elle a pris l'Action du
@@ -9966,7 +9967,8 @@ function gesteSpecialDuTour(get: Get, enemy: Combatant, cible: Combatant): { jou
   const battle = get().battle!;
   const offres = availableAttacks(get().scene, enemy, battle, get().catalogue);
   const manoeuvre = offres.find((o) => o.targeting === 'zone' && !(o.def && refusDeCibleDeManoeuvre(get().scene, battle, enemy, o.def, cible, get().catalogue))
-    && (o.kind === 'regard' || (o.kind === 'etreinte' && distanceDeContact(get().scene, enemy, cible, get().catalogue) <= 1)));
+    && (o.kind === 'regard' || o.kind === 'etreinte')
+    && maneuverEffects(o.def!).flatMap((e) => spellEffectOps(e.flow)).some((op) => !opSansObjet(cible, op, { catalogue: get().catalogue })));
   if (manoeuvre && cible.pos) return { action: true, jouer: () => jouerLOffre(get, manoeuvre, cible) };
   const battu = hasBattement(enemy, get().catalogue) ? battementFoes(enemy, battle, get().catalogue).find((c) => spendableAdvantage(battle, c) > 0) : undefined;
   if (battu) return { action: true, jouer: () => get().faireUnBattement(battu.id) };

@@ -92,7 +92,7 @@ de combat, cible `on`). Sites : `onCharged` → `subirLaCharge`, appelé par `de
 d'une Charge de l'IA comme du joueur (recette `charge` : `subirLaCharge` sans déplacement) ;
 `onHit` → la suite du coup PRINCIPAL (`gratuitesALaTouche`, héros et IA). Les effets de manœuvre et de
 Domaine (`applyTriggeredEffects` hors bus) ne portent aucun `grantFreeAttack` : leur grammaire le refuse
-(`effetDeclencheHorsSourcesSchema`, `src/data/schemas/grammaire/mecanique.ts`).
+(`src/data/schemas/defs/maneuvers.ts`, `src/data/schemas/defs/domains.ts`).
 Un **Trait/État** de créature qui riposte `onCharged`/`onHit` fonctionne comme un talent, sans chemin
 spécifique.
 

@@ -1459,5 +1459,61 @@
     "rendu": {
       "id": "fureur"
     }
+  },
+  {
+    "id": "ouvrir-le-portail",
+    "type": "maneuvers",
+    "label": "Ouvrir le portail",
+    "kind": "hurlement",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "characteristic": "force-mentale",
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "summon",
+                  "creature": {
+                    "id": "horreur-rose"
+                  },
+                  "count": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "allyOfCaster": true
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 191
+    },
+    "maison": "Valeur maison : le « démon mineur approprié à son dieu » que le livre ne nomme pas est une Horreur rose, démon de Tzeentch.",
+    "stake": "Test de Force Mentale Intermédiaire (+0) — réussi : 1d10 Horreurs roses entrent dans le combat à ses côtés. Raté : aucun démon ne vient, l’Action est prise.",
+    "stakeForm": "descripteur",
+    "rendu": null
   }
 ]

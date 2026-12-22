@@ -15,12 +15,13 @@ import { testScene } from '../scenes/test-fixture';
 import { attachMutation } from '../engine/corruption';
 import { isFrenzied } from '../engine/psychology';
 import { makeRNG } from '../engine/dice';
-import type { Combatant } from '../engine/types';
+import type { Combatant, Weapon } from '../engine/types';
 
 const source = { book: 'livre-de-test', page: 1 };
 const rien = { kind: 'sequence', etapes: [] };
 const ops = (o: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
 const TOUCHER = 'toucher-de-test';
+const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 60, qualities: [] };
 const MUTATION = {
   id: 'declencheur-de-test', type: 'mutations', label: 'Déclencheur de test', desc: 'Texte.', kind: 'physique', source,
   passive: [{ op: 'grantTrait', trait: { id: TOUCHER } }],
@@ -91,5 +92,31 @@ describe('Déclencheur de Frénésie (EERC p.20)', () => {
     expect(isFrenzied(reluDans(g, H))).toBe(frenetique);
     expect(perdues(reluDans(g, H))).toBe(avant);
     expect(tientLeTour(g().battle, H.id)).toBe(false);
+  });
+
+  it('sa cible déjà en Frénésie, l’IA porteuse la frappe de son arme', () => {
+    const { H, E } = duel('E');
+    H.psychState = [{ type: 'frenesie' }] as never;
+    expect(isFrenzied(H)).toBe(true);
+    jouerLeTourDeLIA(banc, H.id, E.id);
+    expect(g().pendingDefense?.attackerId, 'sa frappe attend la défense du héros').toBe(E.id);
+    expect(g().pendingCascade?.participants.some((p) => p.kind === 'defenseDeManoeuvre') ?? false).toBe(false);
+  });
+
+  it('hors de contact, l’IA porteuse tire de son arc sans jouer le toucher', () => {
+    const { H, E } = duel('E');
+    E.pos = { x: H.pos!.x + 4, y: H.pos!.y };
+    E.weapons = [ARC];
+    const cascades = new Set<string>();
+    let acted = false;
+    const fin = banc.subscribe((etat) => {
+      for (const p of etat.pendingCascade?.participants ?? []) cascades.add(p.kind);
+      if (tientLeTour(etat.battle, E.id) && etat.battle.acted) acted = true;
+    });
+    deDeCombat(1);
+    try { jouerLeTourDeLIA(banc, H.id, E.id); } finally { fin(); }
+    expect(cascades.has('defenseDeManoeuvre')).toBe(false);
+    expect(acted || g().pendingDefense?.attackerId === E.id, 'l’arc a tiré').toBe(true);
+    expect(g().battle!.log.some((e) => JSON.stringify(e).includes(TOUCHER)), 'aucun toucher au journal').toBe(false);
   });
 });
