@@ -336,7 +336,7 @@ export interface TableauDeSaisie {
 }
 export const tableauDeSaisie = ({ tetes, rangs, centre = false, classe = '', attrs = '' }: TableauDeSaisie) =>
   `<table class="tableau-de-saisie${centre ? ' centre' : ''}${classe ? ` ${classe}` : ''}"${attrs ? ` ${attrs}` : ''} data-primitive="tableauDeSaisie"><tr>${
-    tetes.map(({ texte, titre }) => `<th${titre ? ` title="${esc(titre)}"` : ''}>${texte}</th>`).join('')}</tr>${
+    tetes.map(({ texte, titre }) => `<th${titre ? ` data-bulle="${esc(titre)}"` : ''}>${texte}</th>`).join('')}</tr>${
     rangs.map((r) => `<tr${r.attrs ? ` ${r.attrs}` : ''}>${r.tete ? `<th scope="row">${r.tete}</th>` : ''}${r.cellules.map((c, k) => `<td${centre || !tetes[k].texte ? '' : ` data-tete="${tetes[k].texte}"`}>${c}</td>`).join('')}</tr>`).join('')}</table>`;
 
 /** Le cadenas d'une valeur que le hasard peut changer : `fige`, il la garde ; `nom`, ce qu'il garde ; `bulle`, son effet

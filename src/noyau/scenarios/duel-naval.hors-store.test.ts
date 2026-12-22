@@ -5,19 +5,18 @@ import { seedBattleRng } from '../../noyau/battleRng';
 import { scenario } from '../../scenes/test-scenarios/duel-naval';
 import { targetArc, headingToBear } from '../../noyau/monde/fireArc';
 import { bearingPostes, mostArmedSide } from '../../noyau/monde/shipBattery';
-import { maneuverShip, shipManeuverParams } from '../../noyau/shipManeuver';
+import { manoeuvrerParLeBarreur, shipManeuverParams } from '../../noyau/shipManeuver';
 import { refusPersonneNePeutTenter } from '../../engine/skills';
 import { entreeDeRefus } from '../../engine/journal';
 import { facingToward, DIR8_ORDER } from '../../geometry/dir8';
 import { isMerScene } from '../../noyau/monde/scene';
+import { nomDe } from '../../engine/nom';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { casesDansLaPortee, chebyshev } from '../../engine/grid';
 import { runEnemyAI, checkBattleOver } from '../../noyau/combatFlow';
 import type { Combatant, ShipPoste } from '../../engine/types';
-import { fr } from '../../i18n/messages/fr';
 import { draineCascade, poseSurDeNonTombe } from '../../noyau/cascade.testkit';
 import { faitsDuJournal } from '../combatLog.testkit';
-import { texteDe } from '../../engine/journal.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
 
 const CAT = catalogueDuBanc();
@@ -36,10 +35,6 @@ function launch(seed: number) {
   g.lancerLeCombat('duel');
   if (banc.getState().pendingRoundStart) banc.getState().fenetreValider('debutDuRound');
 }
-
-/** Gabarit d'un message du catalogue en RegExp (les `{param}` deviennent `.*`). */
-const gabarit = (cle: 'cs.bordee' | 'cs.bordeeManque'): RegExp =>
-  new RegExp(`^${fr[cle].split(/\{[a-z]+\}/).map((m) => m.replace(/[.*+?^$()|[\]\\]/g, '\\$&')).join('.*')}$`);
 
 const rangeM = (p: ShipPoste) => (typeof p.item.range === 'number' ? p.item.range : 0);
 const ship = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
@@ -74,7 +69,7 @@ function shipAct(shipId: string, targetId: string): 'fire' | 'maneuver' {
     ? headingToBear(primary, facingToward(sh.pos!, tg.pos!))
     : facingToward(sh.pos!, tg.pos!);
   const d = (DIR8_ORDER.indexOf(desired) - DIR8_ORDER.indexOf(heading) + 8) % 8;
-  maneuverShip(banc.getState, banc.setState, shipId, Math.max(-2, Math.min(2, d <= 4 ? d : d - 8)));
+  manoeuvrerParLeBarreur(banc.getState, banc.setState, shipId, Math.max(-2, Math.min(2, d <= 4 ? d : d - 8)));
   settleCascade();
   checkBattleOver(banc.getState, banc.setState); // fin de tour : le vrai flux passe par advanceTurn
   return 'maneuver';
@@ -130,7 +125,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     const cogue = ship('cogue-duel');
     cogue.wounds = { ...cogue.wounds, current: Math.floor(cogue.wounds.max / 2) };
     checkBattleOver(banc.getState, banc.setState);
-    expect(faitsDuJournal(banc.getState().battle!.log, 'retrait')).toEqual([{ kind: 'detail', fait: { genre: 'retrait', cible: 'cogue-duel', camp: 'hostile', raison: 'reddition', valeur: -1 } }]);
+    expect(faitsDuJournal(banc.getState().battle!.log, 'presence')).toEqual([{ kind: 'detail', fait: { genre: 'presence', cible: 'cogue-duel', camp: 'hostile', raison: 'reddition', valeur: -1 } }]);
   });
 
   it('IA DE COQUE (runShipAI) : cogue alignée & à portée → BORDÉE décidée et résolue ; la coque joueur perd des Blessures ssi le Test d’équipage réussit', () => {
@@ -142,12 +137,13 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     banc.setState({ facing: { ...banc.getState().facing, 'cogue-duel': 'E' }, battle: { ...b, turn: b.order.indexOf('cogue-duel') } }); // au tour de la cogue ; cap E → le Grimm plein SUD tombe en TRIBORD
     const before = grimm.wounds.current;
     runEnemyAI(banc.getState, banc.setState, 'cogue-duel');
-    // Issue du Test d'équipage des Artilleurs : la ligne de combat de `applyBatteryVolley` (combatSlice.ts).
-    const deLaCogue = banc.getState().battle!.log.map((l) => texteDe(l.entree)).filter((x) => x.includes(`${cogue.label} sur ${grimm.label}`));
-    const reussies = deLaCogue.filter((x) => gabarit('cs.bordee').test(x));
-    const manquees = deLaCogue.filter((x) => gabarit('cs.bordeeManque').test(x));
-    expect(reussies.length + manquees.length, 'une et une seule bordée décidée et résolue').toBe(1);
-    expect(ship('grimm-duel').wounds.current < before).toBe(reussies.length === 1);
+    const deLaCogue = banc.getState().battle!.log.filter((l) => l.actorId === cogue.id).map((l) => l.entree);
+    const [test, ...autres] = deLaCogue.filter((e) => e.sorte === 'testDEquipage');
+    expect([test, autres.length], 'le Test d’équipage qu’aucune fenêtre n’a montré se dit').toEqual([{ sorte: 'testDEquipage', libelle: 'Tir de batterie', dr: expect.any(Number), reussi: expect.any(Boolean) }, 0]);
+    expect(deLaCogue.filter((e) => e.sorte === 'geste'), 'une et une seule bordée décidée et résolue').toEqual([
+      { sorte: 'geste', acteur: { id: cogue.id, nom: nomDe(cogue) }, geste: { verbe: 'lacherLaBordee', bord: 'tribord', cible: { id: grimm.id, nom: nomDe(grimm) }, pieces: expect.any(Number) } },
+    ]);
+    expect(ship('grimm-duel').wounds.current < before).toBe(test.sorte === 'testDEquipage' && test.reussi);
   });
 
   it('IA DE COQUE sans barreur apte : échec sans jet, refus nommé au journal, la coque avance de 2·M mètres à l’échelle de la scène sans virer, Man ignoré (LDB 09 l.30 ; MDG 12 l.50 ; MDG 13 l.49, l.68-75, l.119)', () => {
@@ -157,11 +153,11 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     // Coque d'esquif (Man +1), sans pièce qui la déséquilibre : une barre sans jet modifiée par Man avancerait de M+1.
     const combatants = b.combatants.map((c) => (ko.has(c.id) ? { ...c, conditions: [...c.conditions, { id: 'inconscient', value: 1 }] }
       : c.id === 'cogue-duel' ? { ...c, creatureId: 'esquif', postes: [] } : c));
-    banc.setState({ battle: { ...b, combatants, turn: b.order.indexOf('cogue-duel') }, journal: [] } as never);
+    banc.setState({ battle: { ...b, combatants, turn: b.order.indexOf('cogue-duel') } } as never);
     const cap = banc.getState().facing['cogue-duel'];
     const avant = { ...ship('cogue-duel').pos! };
     runEnemyAI(banc.getState, banc.setState, 'cogue-duel');
-    expect(banc.getState().journal).toContainEqual(entreeDeRefus(refusPersonneNePeutTenter({ skill: shipManeuverParams(ship('cogue-duel'), 'maritime').competence })));
+    expect(banc.getState().battle!.log.map((l) => l.entree)).toContainEqual(entreeDeRefus(refusPersonneNePeutTenter({ skill: shipManeuverParams(ship('cogue-duel'), 'maritime').competence })));
     expect(banc.getState().facing['cogue-duel'], 'échec : le cap tient').toBe(cap);
     const { baseM, manoeuvre } = shipManeuverParams(ship('cogue-duel'), 'maritime');
     expect(manoeuvre).toBeGreaterThan(0);

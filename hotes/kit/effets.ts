@@ -1844,6 +1844,17 @@ export interface CalqueDEffets {
   finesse: number;
 }
 
+/** Le plus de pixels de l'appareil qu'une toile d'aire inconnue peint par pixel CSS. */
+const DENSITE_MAX = 2;
+/** Le plus de pixels de l'appareil qu'une toile d'aire connue peint par image. */
+const PIXELS_PAR_IMAGE = 5.65e6;
+
+/** Les pixels de l'appareil qu'une toile peint par pixel CSS, sur un écran de densité `densite` (`devicePixelRatio`,
+ *  1 s'il manque) : pour une toile de `aire` pixels CSS, bornée à `PIXELS_PAR_IMAGE` pixels peints ; sans aire, à
+ *  `DENSITE_MAX`. */
+export const densiteDeLEcran = (densite: number, aire = 0): number =>
+  Math.min(densite || 1, aire > 0 ? Math.sqrt(PIXELS_PAR_IMAGE / aire) : DENSITE_MAX);
+
 /**
  * Pose dans `hote` un calque qui couvre la `boite` du repère de `hote`, peint à `finesse` pixels par unité (l'échelle
  * de `hote` à l'écran, fois la densité de l'écran), au-dessus de ce qu'il contient. Sa boucle s'arrête quand plus rien

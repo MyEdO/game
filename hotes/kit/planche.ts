@@ -7,7 +7,7 @@
  * les sons au clic (`lecteurDeSons`), depuis son point d'entrée (`hotes/pions/plancheDuKit.ts`) ; `construire.mjs` la
  * construit, le site des pages la publie sous `kit/` (#5971).
  */
-import { accesDuJoueur, filtrerLesDomaines, registreDesDomaines, type Registre } from './domaines';
+import { accesALaVisite, accesDuJoueur, filtrerLesDomaines, registreDesDomaines, type Registre } from './domaines';
 import { panoramaDeLaColonie } from './cote';
 import { planDeVille } from './ville';
 import {
@@ -39,6 +39,7 @@ import {
 } from './kit';
 import {
   calqueDEffets,
+  densiteDeLEcran,
   PROJECTILES,
   secouer,
   TRAINEES,
@@ -56,7 +57,8 @@ import { bandeauDuGroupe } from './bandeau';
 import { bourse, carte, carteIllustree, cartouche, choixDesRegles, monnaie, rang, rangeeDeBourses } from './figures';
 import { filet, ligneDeListe, mention, puce, separateur } from './listes';
 import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './marques';
-import { colonne, defile, issue, prose } from './pages';
+import { cartesPaginees, colonne, defile, issue, pasDePage, prose } from './pages';
+import { marqueDeScene, poste } from './scene';
 import { cadenas, caseACocher, champ, codeEnCases, installerLesListesAChoisir, listeAChoisir, segments, tableauDeSaisie } from './saisies';
 import { installerLesSurvols } from './survols';
 import { cliquerAuClavier, flecheDeSortie, pointeDeFleche } from './elements';
@@ -120,7 +122,8 @@ const cote = () => {
 const registre = () => feuille('Registre des domaines', 'parchemin',
   suite(piece('registreDesDomaines(registre, choix, filtre)', large(430,
     `<div data-comptoir>${registreDesDomaines(comptoir)}</div>`)),
-  piece('accesDuJoueur(lieu)', `<div data-primitive="accesDuJoueur">${accesDuJoueur(comptoir.domaines[0])}</div>`)));
+  piece('accesDuJoueur(lieu)', `<div data-primitive="accesDuJoueur">${accesDuJoueur(comptoir.domaines[0])}</div>`),
+  piece('accesALaVisite(id, lieux)', `<div data-primitive="accesALaVisite">${accesALaVisite('comptoir', new Set(['comptoir']))}</div>`)));
 
 /** Un plan carré de la planche, bordé, son trait et son fond à la teinte du texte. */
 const planCarre = (corps: string) =>
@@ -261,6 +264,8 @@ const pages = (D: Dessins) => feuille('Pages et survols', 'bois',
   suite(piece("issue('Victoire', { suite, geste })", scene(300, issue('Victoire', { suite: 'Les orcs fuient vers la forêt.', geste: plaque('Continuer', 'data-a="continuer"', { armee: true, taille: 'appel' }) }), 600), 600),
     piece('colonne({ tete, corps, pied, geste, note })', scene(300, cadre(colonne({ tete: titre({ texte: 'Équipement' }), corps: [1, 2, 3, 4, 5, 6, 7, 8].map((k) => ligneDeListe({ marque: puce(), nom: `Objet ${k}` })).join(''), pied: ligne({ libelle: 'Encombrement', valeur: '7 / 8', variante: 'mesure', format: 'nombre', dessous: jauge(7 / 8, { teinte: 'or', taille: 'forte' }) }), geste: plaque('Partir', '', { armee: true }), note: glose({ texte: 'le détail au survol' }) }), { fond: 'parchemin', classe: 'echantillon' }), 300), 300),
     piece('defile(contenu)', scene(140, defile([1, 2, 3, 4, 5, 6, 7].map((k) => `<p>Ligne ${k} de ce qui défile.</p>`).join(''))), 200),
+    piece('pasDePage({ precedent, suivant }, { lue })', `<div data-pagine>${pasDePage({ precedent: D.precedent, suivant: D.suivant }, { lue: 'Page 1 sur 2', classe: 'folio' })}</div>`),
+    piece('cartesPaginees(cartes, choisie, parPage, dessins)', large(300, cartesPaginees(['Bjorn', 'Mira', 'Aldric', 'Greta'].map((n) => carte({ nom: n, sous: 'Membre du groupe', attrs: 'data-a="membre"', armee: n === 'Mira' })), 1, 3, { precedent: D.precedent, suivant: D.suivant })), 300),
     piece('prose(textes, cle)', large(300, cadre(`<div class="panneau-de-pieces">${prose(['Un paragraphe du livre, son **gras** et son *italique*.\n\n- une liste\n- du livre'], 'prose de la planche')}</div>`, { fond: 'parchemin', classe: 'echantillon' })))),
   suite(piece('caseObjet({ icone, nom, apercu, compte, attrs })', caseObjet({ icone: D.arme, nom: 'Épée', compte: 2, attrs: 'data-a="objet"', apercu: { nom: 'Épée', nature: 'Arme', texte: 'Dégâts +4.' } })),
     piece("{ taille: 'grande', refus }", caseObjet({ icone: D.chope, nom: 'Bière', taille: 'grande', attrs: 'data-a="objet"', refus: 'Sac plein', apercu: { nom: 'Bière', nature: 'Provision' } })),
@@ -268,6 +273,9 @@ const pages = (D: Dessins) => feuille('Pages et survols', 'bois',
     piece('data-bulle : la bulle (survols)', `<span class="glose" data-bulle="Bonus de Force">BF, au survol</span>`),
     piece('apercuDe(apercu) : l’aperçu (survols)', `<span class="glose"${apercuDe({ nom: 'Jocelin Brandenstadter', nature: 'Pyromancien · Feu · Lanceur de sorts · Humain', texte: 'Le texte du livre, en romain, sur plusieurs lignes.', pied: 'Hors de combat' })}>un aperçu, au survol</span>`),
 ),
+  suite(piece('poste({ nom, sous, icone })', scene(130, `<div style="position:absolute;left:100px;top:20px">${poste({ nom: 'Le comptoir', sous: 'Parler à l’aubergiste', icone: D.chope })}</div>`, 200), 200),
+    piece('poste({ nom, icone, tenants })', scene(130, `<div style="position:absolute;left:100px;top:20px">${poste({ nom: 'La table', icone: D.chope, tenants: [portrait(BUSTES.bjorn, 'heros')] })}</div>`, 200), 200),
+    piece('marqueDeScene(icone, attrs)', scene(70, `<div style="position:absolute;left:35px;top:25px">${marqueDeScene(D.fait, 'aria-label="Ouvrir le coffre"')}</div>`, 70), 70)),
   suite(piece("apercu({ nom, nature, corps, pied }, { vers: 'gauche' })", scene(150, apercu({ nom: 'Épée', nature: 'Arme', corps: '<p>Dégâts +4.</p>', pied: 'Sac plein' }, { attrs: 'style="left:12px;top:0"' }), 340), 340),
     piece('bulle(texte)', scene(150, `<span style="position:absolute;left:160px;top:120px">${bulle('Plus de Chance à dépenser.')}</span>`, 320), 320)),
   suite(piece('rond au bord de l’écran : la bulle se recale, sa pointe suit le porteur', scene(70, `<div style="position:absolute;right:0;top:30px">${rond(D.fermer, 'Fermer ce panneau', 'data-a="fermer"', 'petit')}</div>`, 1180))),
@@ -470,7 +478,7 @@ function dessinDeLaScene(el: HTMLElement, k: number, graine: number): Dessin {
  *  sur sa figure. */
 export function jouerLesEffets(racine: HTMLElement): void {
   const k = 1.2;
-  const finesse = Math.min(2, window.devicePixelRatio || 1);
+  const finesse = densiteDeLEcran(window.devicePixelRatio);
   for (const el of racine.querySelectorAll<HTMLElement>('.scene-d-effet')) {
     const calque = calqueDEffets(el, { x: 0, y: 0, largeur: el.clientWidth, hauteur: el.clientHeight }, finesse);
     let graine = 1;

@@ -11,6 +11,7 @@ import {
   dessinerLesElements,
   genreDe,
   gesteDuBouton,
+  gesteOuRefus,
   jetonsDesReserves,
   mentionDe,
   presse,
@@ -70,7 +71,7 @@ export const dansLesPages = (els: readonly Element[]): Element[] =>
 /** Un compte du kit (`etiquette`) : `or` à tenir, `cire` à corriger, `fer` épuisé. */
 const compte = (texte: string, teinte: '' | 'or' | 'cire' | 'fer' = '') => etiquette({ texte, variante: 'compte', teinte });
 /** Une valeur d'un choix en étiquette `variante` qui joue son geste : la pressée au laiton, une refusée au fer. */
-const pastilleDe = (b: Bouton, variante: 'compte' | 'pastille') => etiquette({ texte: esc(b.libelle), variante, teinte: b.presse ? 'or' : b.refus !== null ? 'fer' : '', attrs: `${gesteDuBouton(b)}${b.refus === null ? '' : ` data-bulle="${esc(b.refus)}"`}` });
+const pastilleDe = (b: Bouton, variante: 'compte' | 'pastille') => etiquette({ texte: esc(b.libelle), variante, teinte: b.presse ? 'or' : b.refus !== null ? 'fer' : '', attrs: gesteOuRefus(b) });
 /** La Caractéristique d'une Compétence, en mention : son abréviation, son aperçu. */
 const caracDe = (carac: Puce | undefined) => mention({ genre: 'caracteristique', nom: esc(carac?.libelle ?? ''), apercu: carac?.apercu });
 /** Ce qu'il reste à répartir d'une jauge, en compte ; rien quand rien n'est à répartir. */

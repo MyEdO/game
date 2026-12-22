@@ -36,7 +36,8 @@
  *   `griffes`, que ses mains en portent.
  * - `ensemble` : ce qu'`habille` (référence typée `{ id, type }` : un objet ou une tenue de cette garde-robe) revêt, la liste ordonnée de ses `pieces` ; un même `habille` ne figure qu'une fois.
  * - `embleme` (#3111) : un dessin posé au montage sur les surfaces `blason` d'un élément (`hotes/godot/pont/CONTRAT.md`,
- *   « Atelier 3D ») ; `svg` est un document SVG complet, couleurs comprises, à `viewBox` carré.
+ *   « Atelier 3D ») et sur l'étoffe d'une bannière murale (`bannieres.ts`), dans un carré de `tailleDeLEmbleme` ; `svg` est
+ *   un document SVG complet, couleurs comprises, à `viewBox` carré.
  *
  * Tout `svg`, et chaque dessin de `dessins`, est un document nu : ni `<metadata>`, ni attribut `id`, ni espace de noms
  * préfixé, au repère de sa nature ou de sa partie (`refusDeSvg`, `grammaire/svg.ts`).

@@ -268,6 +268,7 @@ export function floorFaces(scene: SceneDuVolume, x: number, y: number, z: number
     const [dx, dy] = NEIGHBOURS[side];
     const deck = overhang && estAbsent(tileAt(scene, x + dx, y + dy, z, cat), cat);
     const voisine = !deck && presenteDansLaGrille(scene, x + dx, y + dy, z, cat) ? dessusDe(scene, x + dx, y + dy, z, cat) : null;
+    if (voisine && !dessus.pente && !voisine.pente && voisine.h >= dessus.h) continue;
     const plancher = displayHeightAt(scene, x + dx, y + dy, z, cat);
     const lien = voisine != null && rejointAPied(scene, x, y, x + dx, y + dy, z, cat);
     // La matière vient de la DONNÉE (#1691) : le flanc d'un BLOC PLEIN est celui de SON terrain (`terrains.json ›

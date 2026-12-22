@@ -17,8 +17,8 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
-import { t } from '../i18n';
+import type { EntreeDuJournal } from '../engine/journal';
+import { dePoseDe } from '../engine/journal.testkit';
 
 /** Une carrière de fixture d'un Niveau, au Statut Argent 2. */
 const ARGENTIER = 'argentier-de-fixture';
@@ -162,7 +162,7 @@ describe('À l’interlude : la Faveur avancée puis acquittée, et le Niveau de
   it('C15 — 5e, Standing 2 raté : le Standing perdu à sa raison ; Standing 1 raté : le Niveau de carrière à la sienne', () => {
     const h = auDernierNiveau('5e');
     const banc = aLaVille(h);
-    const pose = ligneDeTexte(t('roll.dieFixedBy', { name: nomDe(h), n: 100 }));
+    const pose = dePoseDe(nomDe(h), 100);
     expect(rater(banc)).toEqual([pose, E(h, { genre: 'standing', ...sur(h), valeur: -1, raison: 'chargesDuPouvoir', statut: { tier: 'bronze', standing: 1 } })]);
     expect(rater(banc)).toEqual([pose, E(h, { genre: 'niveauDeCarriere', ...sur(h), valeur: -1, raison: 'chargesDuPouvoir', niveau: 2 })]);
   });

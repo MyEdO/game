@@ -122,7 +122,8 @@ describe('le brouillard de chaque compagnie (MyEdO/game#7023)', () => {
     const tirages = (connaitLeCache: boolean) => {
       const banc = monter();
       banc.setState({ flags: { [CONNAIT_CACHE]: connaitLeCache }, vessel: { uid: 'navire-1', vehicleId: 'coque', escale: ICI, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } as never });
-      generateTradeRumour(banc.getState, banc.setState, ICI, makeRNG(1));
+      const { party: [auteur], compagnieDuGroupe: porteur } = banc.getState();
+      generateTradeRumour(banc.getState, banc.setState, { auteur, porteur }, ICI, makeRNG(1));
       return [banc.getState().tradeRumours.map((r) => [r.placeId, r.porteur]), autrePortAuHasard(banc.getState, makeRNG(1))?.id ?? null];
     };
     expect(tirages(false), 'le lieu caché : ni rumeur ni port').toEqual([[], null]);

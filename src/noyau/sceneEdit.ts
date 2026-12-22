@@ -39,6 +39,7 @@ import {
   type FacadeFeature,
   FacadeSection,
   BuildingMass,
+  type Emprise,
   RoofDefaults,
   ZoneArea,
   type SceneDesToits,
@@ -60,7 +61,7 @@ import type { Dir8 } from '../geometry/dir8';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import { type MapPlace, type MapRoute, type PlacePoi, type WorldMap } from './worldMap';
-import type { DecorDeCarte } from '../data/schemas/grammaire/decor';
+import type { CollectionDuDecor, DecorDeCarte } from '../data/schemas/grammaire/decor';
 import {
   ajouterLieu,
   ajouterPoi,
@@ -80,7 +81,6 @@ import {
   ajouterRegion,
   supprimerRegion,
   reprojeter,
-  type CollectionDuDecor,
   type PatchDeCarte,
   type PatchDeRoute,
 } from './worldMapEdit';
@@ -114,9 +114,9 @@ import {
   type Terrain,
   type SceneRoofDefaults,
   type ReliefDefaults,
-  PENTE_TOIT_DEG,
   POINTS_D_ENTREE_DE_LA_SCENE,
 } from '../data/schemas/defs-scenes/scene';
+import { PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
 import {
   champ,
   ecritureAuFormulaire,
@@ -129,6 +129,7 @@ import {
   type Segment,
   fauteNeuve,
 } from './edition/formulaire';
+import { batimentsDeLEmpriseRenommee, batimentsSansLEmprise, elementDuBatimentRenomme } from './edition/formulaireDeBatiment';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { buildingRoofMaterial, massFootprintCells } from './monde/buildings';
 import { sceneZoneTiles, zoneAreaTiles } from './monde/zones';
@@ -1313,13 +1314,15 @@ export function sceneAvecLEntite(scene: Scene, avant: SceneEntity, apres: SceneE
  *  `de` prend l'identifiant `vers`, propagé à ce qui le désigne dans la scène ; celle où le porteur `id` est retiré ;
  *  celle où l'élément `de` de la sous-collection à clé du porteur `id`, adressé par son parent `parent` quand sa clé n'est
  *  unique que dans lui, prend l'identifiant `vers`, et ce qui refuse de donner l'identifiant `vers` à cet élément, dit
- *  (`null` : retenu). Un renommage sous un identifiant vide ou déjà pris rend la scène telle quelle. */
+ *  (`null` : retenu) ; celle où son élément `element` est retiré. Un renommage sous un identifiant vide ou déjà pris rend
+ *  la scène telle quelle. */
 interface EcritureDeScene<D> {
   ecrire: (scene: Scene, avant: D, apres: D, cat: Catalogue) => EcritureDeValeur<Scene>;
   creer?: (scene: Scene) => { scene: Scene; id: string };
   renommer?: (scene: Scene, de: string, vers: string, cat: Catalogue) => Scene;
   retirer?: (scene: Scene, id: string, cat: Catalogue) => Scene;
   renommerElement?: (scene: Scene, id: string, de: string, vers: string, parent: string | undefined, cat: Catalogue) => Scene;
+  retirerElement?: (scene: Scene, id: string, element: string, cat: Catalogue) => Scene;
   refusDeRenommer?: (scene: Scene, id: string, vers: string, element: string | undefined, parent?: string) => string | null;
 }
 
@@ -1358,7 +1361,7 @@ function deLaScene<D>(e: Partial<EcritureDeScene<D>>): Partial<EcritureDuPorteur
     const ecrite = f(scene);
     return ecrite === scene ? projet : ecrire(projet, sceneId, ecrite);
   };
-  const { ecrire: ecrireLaScene, creer, renommer, retirer, renommerElement, refusDeRenommer } = e;
+  const { ecrire: ecrireLaScene, creer, renommer, retirer, renommerElement, retirerElement, refusDeRenommer } = e;
   return {
     ...(ecrireLaScene && { ecrire: (projet: ProjetDEdition, sceneId: string, avant: D, apres: D, cat: Catalogue): EcritureDeValeur<ProjetDEdition> => {
       const { lire, ecrire } = DOCUMENTS.scene;
@@ -1373,6 +1376,7 @@ function deLaScene<D>(e: Partial<EcritureDeScene<D>>): Partial<EcritureDuPorteur
     ...(renommer && { renommer: (projet: ProjetDEdition, sceneId: string, de: string, vers: string, _entrees: readonly EntreeNommee[], cat: Catalogue) => releve(projet, sceneId, (sc) => renommer(sc, de, vers, cat)) }),
     ...(retirer && { retirer: (projet: ProjetDEdition, sceneId: string, id: string, cat: Catalogue) => releve(projet, sceneId, (sc) => retirer(sc, id, cat)) }),
     ...(renommerElement && { renommerElement: (projet: ProjetDEdition, sceneId: string, id: string, de: string, vers: string, parent: string | undefined, cat: Catalogue) => releve(projet, sceneId, (sc) => renommerElement(sc, id, de, vers, parent, cat)) }),
+    ...(retirerElement && { retirerElement: (projet: ProjetDEdition, sceneId: string, id: string, element: string, cat: Catalogue) => releve(projet, sceneId, (sc) => retirerElement(sc, id, element, cat)) }),
     ...(refusDeRenommer && { refusDeRenommer: (projet: ProjetDEdition, sceneId: string, id: string, vers: string, element: string | undefined, _entrees: readonly EntreeNommee[], parent?: string) => refusDeRenommer(DOCUMENTS.scene.lire(projet, sceneId)!, id, vers, element, parent) }),
   };
 }
@@ -1420,6 +1424,35 @@ function actionRenommee(scene: Scene, id: string, de: string, vers: string, _par
   const actions = ent?.usable?.actions;
   const renommees = actions && offresRenommees(actions, de, vers);
   return ent && renommees !== actions ? editEntity(scene, id, { usable: { ...ent.usable, actions: renommees } }, cat) : scene;
+}
+
+/** La scène `scene` où son élément `de`, adressé par sa liste `parent`, prend l'identifiant `vers` (rogné) : une emprise
+ *  sans parent, par son écrivain (`setSceneEmprises`), suivie dans les bâtiments, un bâtiment (`batiments`), un élément du bâtiment qu'il nomme (`elementDuBatimentRenomme`), un quai (`quais`) ou un ponton (`pontons`) ; telle quelle, l'élément
+ *  absent, l'identifiant vide, inchangé ou déjà porté par une autre emprise (`listeCle`), ou par un autre quai ou ponton,
+ *  qui partagent leurs identifiants (`sceneSchema`). */
+function elementDeLaSceneRenomme(scene: Scene, _id: string, de: string, vers: string, parent?: string): Scene {
+  const { emprises = [], batiments = [], quais = [], pontons = [] } = scene;
+  const id = vers.trim();
+  const batiment = batiments.find((b) => b.id === parent);
+  if (batiment) {
+    const renomme = elementDuBatimentRenomme(batiment, de, id);
+    return renomme === batiment ? scene : { ...scene, batiments: batiments.map((b) => (b === batiment ? renomme : b)) };
+  }
+  const freres = parent === undefined ? emprises : parent === 'batiments' ? batiments : [...quais, ...pontons];
+  if (!id || id === de || freres.some((e) => e.id === id)) return scene;
+  const porte = (liste: readonly { id: string }[]) => liste.some((e) => e.id === de);
+  const renomme = <E extends { id: string }>(liste: readonly E[]): E[] => liste.map((e) => (e.id === de ? { ...e, id } : e));
+  if (parent === undefined && porte(emprises)) return champ(setSceneEmprises(scene, renomme(emprises)), 'batiments', scene.batiments && batimentsDeLEmpriseRenommee(batiments, de, id));
+  if (parent === 'batiments' && porte(batiments)) return { ...scene, batiments: renomme(batiments) };
+  if (parent === 'quais' && porte(quais)) return { ...scene, quais: renomme(quais) };
+  if (parent === 'pontons' && porte(pontons)) return { ...scene, pontons: renomme(pontons) };
+  return scene;
+}
+
+/** La scène `scene` sans son emprise `element`, par son écrivain (`setSceneEmprises`), ses bâtiments sans elle ; une liste vidée se retire. */
+function empriseRetiree(scene: Scene, _id: string, element: string): Scene {
+  const batiments = batimentsSansLEmprise(scene.batiments ?? [], element);
+  return champ(setSceneEmprises(scene, (scene.emprises ?? []).filter((e) => e.id !== element)), 'batiments', batiments.length ? batiments : undefined);
 }
 
 /** Les éléments du dialogue `dialogue` sœurs de celui qu'adresse le parent `parent`, et le texte qui nomme le n-ième :
@@ -1604,6 +1637,7 @@ const CORPS_NEUFS: { readonly [R in RegistreCreable]: (narratif: NarratifBlock, 
   etats: () => ({ label: tr('ecran.editeur.narratif.etatNeuf'), forme: { kind: 'heros' } }),
   objets: () => ({ type: 'trappings', label: tr('ecran.editeur.narratif.objetNeuf'), accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null }),
   ambitions: ({ ambitions }) => ({ titre: tr('ecran.editeur.narratif.ambitionNeuve'), desc: tr('ecran.editeur.narratif.recitNeuf'), etapes: [{ id: idFrais('etape', [], ambitions.flatMap((a) => a.etapes)), desc: tr('ecran.editeur.narratif.etapeNeuve'), quand: { kind: 'always' } }] }),
+  clotures: () => ({ titre: tr('ecran.editeur.narratif.finNeuve'), when: { kind: 'flag', expr: '' } }),
 };
 
 /** Ce que l'écriture d'une entrée d'un registre du narratif lui fait porter, la règle de son écrivain web : chaque stade
@@ -1685,7 +1719,8 @@ const ecrituresDesRegistres = tableTotale(Object.keys(CORPS_NEUFS) as RegistreCr
 
 /** La table d'écriture des porteurs de formulaire, par sorte : d'une zone d'effet, d'un déclencheur, d'un dialogue,
  *  ou de la scène, le remplacement dans son document (`remplace`) ; d'une entité, sa porte (`sceneAvecLEntite`), et le
- *  renommage d'une action d'un décor (`actionRenommee`) ; d'un déclencheur, son renommage (`renameTrigger`) et son
+ *  renommage d'une action d'un décor (`actionRenommee`) ; de la scène, le renommage d'une de ses emprises, d'un de
+ *  ses bâtiments, de ses quais ou de ses pontons (`elementDeLaSceneRenomme`) et le retrait d'une de ses emprises (`empriseRetiree`) ; d'un déclencheur, son renommage (`renameTrigger`) et son
  *  retrait (`deleteSel`) ; d'un dialogue, sa création (`addDialogue`), son renommage (`renameDialogue`), son retrait
  *  (`removeDialogue`), le renommage d'un de ses nœuds ou de la réponse d'un nœud (`elementDuDialogueRenomme`) et son refus
  *  dit (`refusDIdentifierDansLeDialogue`) ; d'une rencontre, son écriture (`patchEncounter`), sa création
@@ -1716,7 +1751,7 @@ export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureD
     renommer: (projet, sceneId, de, vers, _entrees, cat) => rencontreRenommee(projet, sceneId, de, vers, cat),
     refusDeRetirer: embuscadesDeLaRencontre,
   },
-  scene: { ecrire: remplace('scene') },
+  scene: { ...deLaScene({ renommerElement: elementDeLaSceneRenomme, retirerElement: empriseRetiree }), ecrire: remplace('scene') },
   lieu: {
     ecrire: (projet, _sceneId, avant, apres) => ({ ok: true, valeur: surLaCarte(projet, (carte) => reprojeter(carte, majLieu(carte, avant.id, patchEntre(avant, apres)))) }),
     creer: (projet, _sceneId, _depuis, _avec, _entrees, cat, cadre) => lieuCree(projet, cadre, cat),
@@ -1980,6 +2015,11 @@ export function setSceneScalaires(scene: Scene, patch: ScalairesDeScene): Scene 
  *  désignent le même nord, et une valeur non finie n'en désigne aucun (le champ est alors retiré). */
 export function setNorthDeg(scene: Scene, deg: number | undefined): Scene {
   return champ(scene, 'northDeg', deg === undefined || !Number.isFinite(deg) ? undefined : ((deg % 360) + 360) % 360);
+}
+
+/** Pose les emprises bâties de la scène (`Scene.emprises`) ; une liste vide RETIRE le champ du document. */
+export function setSceneEmprises(scene: Scene, emprises: readonly Emprise[]): Scene {
+  return champ(scene, 'emprises', emprises.length ? [...emprises] : undefined);
 }
 
 /** Le refus d'un identifiant de racine vide ou pris par une autre scène ou carte. */

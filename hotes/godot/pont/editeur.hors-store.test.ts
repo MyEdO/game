@@ -1499,7 +1499,7 @@ describe('l’éditeur de carte par le pont, l’inspecteur d’arête', () => {
     expect(inspecte('arete/suspendu')).toMatchObject({ texte: 'Chute si l’on se suspend d’abord : 0.5 m' });
 
     e = presser(boutonDe(e, 'arete/supprimer'));
-    expect(e.vue.zones['editeur.inspecteur'].map((el) => el.id).filter((id) => !id.startsWith('scene/') && !id.startsWith('valeur/startMessage') && !['nommer', 'identifier', 'decrire', 'drapeau'].includes(id)), 'l’arête supprimée, l’inspecteur de la scène').toEqual([]);
+    expect(e.vue.zones['editeur.inspecteur'].map((el) => el.id).filter((id) => !id.startsWith('scene/') && !/^valeur\/(startMessage|origineDuReleve|quais|pontons|batiments|emprises)/.test(id) && !['nommer', 'identifier', 'decrire', 'drapeau'].includes(id)), 'l’arête supprimée, l’inspecteur de la scène').toEqual([]);
   });
 });
 
@@ -2351,14 +2351,14 @@ describe('l’éditeur de carte par le pont, le narratif (#3606 M6)', () => {
     return projet.scenes[0].triggers.find((tr) => tr.id === 't-pont')!.flow.etapes[0].effet;
   }
 
-  it('le menu Fichier ouvre le narratif, sans cran : ses registres à la zone Logique, comptés, les zones de la scène vides, son inspecteur à son ouverture et sa clôture ; il rend la scène', () => {
+  it('le menu Fichier ouvre le narratif, sans cran : ses registres à la zone Logique, comptés, les zones de la scène vides, son inspecteur à son ouverture ; il rend la scène', () => {
     const { presser, ouverte, narratif } = surLeNarratif();
     const z = narratif.vue.zones;
     expect([boutonDe(narratif, 'document/narratif').presse, boutonDe(narratif, 'annuler').refus !== null]).toEqual([true, true]);
     expect([z['editeur.scenes'], z['editeur.outils'], z['editeur.options'], z['editeur.couches'], z['editeur.carte']]).toEqual([[], [], [], [], []]);
-    expect(z['editeur.logique'].filter((el) => el.type === 'ligne').map((el) => el.id)).toEqual(['logique/affaires', 'logique/indices', 'logique/presetsPnj', 'logique/documents', 'logique/etats', 'logique/ambitions', 'logique/objets', 'logique/ecart']);
+    expect(z['editeur.logique'].filter((el) => el.type === 'ligne').map((el) => el.id)).toEqual(['logique/affaires', 'logique/indices', 'logique/presetsPnj', 'logique/documents', 'logique/etats', 'logique/ambitions', 'logique/clotures', 'logique/objets', 'logique/ecart']);
     expect(z['editeur.logique'].filter((el): el is Ligne => el.type === 'ligne' && el.texte.startsWith('ecran.')), 'chaque registre a son texte').toEqual([]);
-    expect([...new Set(z['editeur.inspecteur'].map((el) => el.id.split('/').slice(0, 2).join('/')))]).toEqual(['valeur/ouverture', 'valeur/cloture']);
+    expect([...new Set(z['editeur.inspecteur'].map((el) => el.id.split('/').slice(0, 2).join('/')))]).toEqual(['valeur/ouverture']);
     const scene = presser(boutonDe(narratif, 'document/scene'));
     expect([boutonDe(scene, 'document/scene').presse, scene.vue.zones['editeur.titre']]).toEqual([true, ouverte.vue.zones['editeur.titre']]);
   });
@@ -2567,10 +2567,10 @@ describe('l’éditeur de carte par le pont, le narratif (#3606 M6)', () => {
 
   it('la Carrière d’une Condition de clôture se choisit au catalogue des carrières (#4234)', () => {
     const { presser, narratif } = surLeNarratif();
-    const ouverte = narratif.vue.zones['editeur.inspecteur'].some((el) => el.id.startsWith('valeur/cloture/when')) ? narratif : presser(boutonDe(narratif, 'valeur/cloture/ajouter'));
+    const ouverte = presser(boutonDe(narratif, 'logique/clotures/ajouter'));
     const variante = ouverte.vue.zones['editeur.inspecteur'].flatMap((el) => (el.type === 'choix' || el.type === 'liste' ? el.valeurs : el.type === 'bouton' ? [el] : []))
-      .find((b) => b.id.startsWith('valeur/cloture/when') && (b.jeu as { args?: { kind?: string }[] }).args?.[2]?.kind === 'career')!;
-    const carrieres = valeursDeLInspecteur(presser(variante), 'valeur/cloture/when/id').map((b) => (b.jeu as { args: unknown[] }).args[2]);
+      .find((b) => b.id.startsWith('valeur/when') && (b.jeu as { args?: { kind?: string }[] }).args?.[2]?.kind === 'career')!;
+    const carrieres = valeursDeLInspecteur(presser(variante), 'valeur/when/id').map((b) => (b.jeu as { args: unknown[] }).args[2]);
     expect(carrieres).toEqual(choixDeLaFeuilleDId({ type: 'career' }).map((e) => e.id));
   });
 

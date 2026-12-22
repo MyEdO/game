@@ -53,7 +53,7 @@ export function profilDeCreation({ titre, profil, espece, parcours }: BaseDuPers
   const corps: string[] = [];
   if (profil) {
     corps.push(avecCadenas(choix('Profil du bestiaire', 'data-a="profil" data-codex="creatures"', profil.liste, profil.valeur), profil.verrou));
-    if (profil.accroche) corps.push(`<div class="accroche" title="${esc(profil.accroche)}">${glose({ texte: esc(coupeAuMot(profil.accroche, 160)) })}</div>`);
+    if (profil.accroche) corps.push(`<div class="accroche" data-bulle="${esc(profil.accroche)}">${glose({ texte: esc(coupeAuMot(profil.accroche, 160)) })}</div>`);
   }
   if (espece) corps.push(typeof espece === 'string' ? `<p class="message">${esc(espece)}</p>`
     : avecCadenas(choix('Espèce', 'data-a="espece" data-codex="especes"', espece.liste, espece.valeur), espece.verrou));

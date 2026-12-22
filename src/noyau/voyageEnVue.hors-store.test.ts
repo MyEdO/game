@@ -7,7 +7,8 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { TABLES_D_ETAPE, rangeeDeFixture, tablesDEtapeDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { weatherCondition } from '../engine/travelStages';
 import { scenario } from '../scenes/test-scenarios/15-commerce-fluvial';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
+import { fixtureText } from '../i18n/fixtureText';
 
 const CAT = catalogueDuBanc();
 
@@ -46,7 +47,7 @@ describe('les journées closes d’un trajet en vue (#4574)', () => {
     const evenement: RecapEvent = {
       source: { table: TABLES_D_ETAPE[2], id: 'rencontre-dangereuses' }, title: 'rencontre-dangereuses', jet: { naturel: 40, effectif: 40 }, tone: 'echec',
     };
-    const ligne: RecapLine = { entree: ligneDeTexte('Le groupe force l’allure.', { ton: 'echec' }), phase: 'route' };
+    const ligne: RecapLine = { entree: entreeDeNarration(fixtureText('Le groupe force l’allure.')), phase: 'route' };
     banc.setState({ worldMap: carte, travelPlan: {
       routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: 30, kmDone: 24.5, interrupted: false,
       log: [{ kmFrom: 0, kmTo: 12.5, hours: 6.5, lines: [ligne], weather: { id: 'pluie', roll: 77 }, events: [evenement] }],

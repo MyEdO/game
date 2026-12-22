@@ -5,6 +5,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { advanceTurn, ordreDuRoundSuivant } from './combatFlow';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
+import { nomDe } from '../engine/nom';
 import { testScene } from '../scenes/test-fixture';
 
 let banc: Banc;
@@ -42,6 +43,11 @@ describe('ordreDuRoundSuivant — l’ordre que le Round suivant jouera (LDB 17 
     expect(prevu, 'l’ordre canonique, celui qui agit en dernier rejeté en fin').toEqual([...b.baseOrder!.filter((id) => id !== dernier), dernier]);
     franchirLeRound();
     expect(banc.getState().battle!.order, 'le Round suivant joue l’ordre annoncé').toEqual(prevu);
+    const relegue = b.combatants.find((c) => c.id === dernier)!;
+    expect(banc.getState().battle!.log.filter((e) => e.entree.sorte === 'geste' && e.entree.geste.verbe === 'agirEnDernier'), 'dit une fois, à l’ouverture').toEqual([{
+      kind: 'detail', actorId: dernier, entite: { kind: 'regle', id: 'maladresse-tableau-des-oups' },
+      entree: { sorte: 'geste', acteur: { id: dernier, nom: nomDe(relegue) }, geste: { verbe: 'agirEnDernier' } },
+    }]);
   });
 
   it('sous la relance d’Initiative à chaque Round, l’ordre n’est pas tiré', () => {

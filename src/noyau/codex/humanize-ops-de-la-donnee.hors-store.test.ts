@@ -10,7 +10,7 @@ import { collectionDuCatalogue, regle } from '../../data/schemas/catalogue/catal
 import { file as fichierDesMaladies } from '../../data/schemas/defs/maladies';
 import { CHAR_KEYS } from '../../engine/types';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
-import type { Flow } from '../../data/schemas/defs-scenes/effets';
+import { libelleEffet, type Flow } from '../../data/schemas/defs-scenes/effets';
 import { walkFlow, type Condition, type EffectOp } from '../../engine/flowCore';
 
 const CAT = catalogueDuProcessus();
@@ -198,4 +198,9 @@ describe('humanize — GARDE structurelle (toutes les données réelles)', () =>
       }
     }
   });
+});
+
+it('un Effet qui n’est pas une liste d’opérations se dit par son libellé, jamais par son type', () => {
+  const flow: Flow = { kind: 'effet', effet: { type: 'givePossession', nature: 'bete', ref: { id: 'chat-doue', type: 'creature' } } };
+  expect(humanizeFlowSentence(flow, [], CAT)).toBe(libelleEffet('givePossession'));
 });

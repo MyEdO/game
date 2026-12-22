@@ -150,7 +150,7 @@ describe('Caractéristiques', () => {
     const f = ficheDuNoyau(ecrite(racine));
     expect(cellules('Total')).toEqual(f.caracteristiques.map((x) => String(x.valeur)));
     expect(cellules('Augm.').filter((x) => x === '5').length).toBeGreaterThan(0);
-    expect(racine.querySelectorAll('.grille-des-caracteristiques th[title$="(de carrière)"]').length).toBe(cellules('Augm.').filter((x) => x === '5').length);
+    expect(racine.querySelectorAll('.grille-des-caracteristiques th[data-bulle$="(de carrière)"]').length).toBe(cellules('Augm.').filter((x) => x === '5').length);
   });
 
   it('« Blessures calculées » d’un statbloc retire les Blessures saisies, que le noyau calcule ; décochée, les saisit à cette valeur', () => {
@@ -337,7 +337,7 @@ describe('Profil, identité et sources des Modif.', () => {
     const racine = page();
     choisir(racine, 'profil', profilDecrit);
     const accroche = racine.querySelector<HTMLElement>('.accroche')!;
-    expect(accroche.title).toBe(accrocheDuProfil(profilDecrit));
+    expect(accroche.dataset.bulle).toBe(accrocheDuProfil(profilDecrit));
     expect(accrocheDuProfil(profilDecrit)!.startsWith(accroche.textContent!.replace(/…$/, '').trimEnd())).toBe(true);
   });
 

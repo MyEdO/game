@@ -215,7 +215,7 @@ de sa place `cadre/onglet-k`, une section `null` laissant la sienne vide.
 
 Variantes : **22 aujourd'hui** (1 propre). **Cible : 19.**
 
-Les primitives hors kit entrent au kit avec le lot qui les migre : `S/lieux-et-nuit/commun.js` (bandeau, hôte, rail, poste).
+Les primitives hors kit entrent au kit avec le lot qui les migre : `S/lieux-et-nuit/commun.js` (bandeau, hôte, rail) ; le poste et la marque d’une chose de la scène y sont (`poste`, `marqueDeScene` de `hotes/kit/scene.ts`).
 
 ### Natures que les tables d'essai ajoutent
 

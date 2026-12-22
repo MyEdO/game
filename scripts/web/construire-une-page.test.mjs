@@ -4,11 +4,11 @@
 // MyEdO/game#6695, MyEdO/game#5742
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { construireUnePage, construireUnePlanche } from './construire-une-page.mjs'
+import { construireUnePage, construireUnePlanche, deposerLesRessourcesDImmersion } from './construire-une-page.mjs'
 import { cheminDuDepot, fichiersAdresses } from '../source/adresses.mjs'
 import { auChemin } from '../../src/lib/objet.mjs'
 
@@ -107,5 +107,43 @@ test('le thème de l’Atelier porte l’encadré du PNJ et le papier', async ()
     assert.ok(readFileSync(join(sortie, 'polices/alegreya-sc-latin-700-normal.woff2')).length)
   } finally {
     rmSync(racine, { recursive: true, force: true })
+  }
+})
+
+/** Une ville temporaire d'un seul habitant, dont l'index déclare `modele` et la provenance épingle `odo.glb`, absent. */
+function villeDUnHabitant(modele) {
+  const racine = mkdtempSync(join(tmpdir(), 'habitants-'))
+  const habitants = join(racine, 'releve/habitants')
+  mkdirSync(habitants, { recursive: true })
+  writeFileSync(join(racine, 'releve/habitants.json'), JSON.stringify([{ id: 'odo', modele: 'odo' }]))
+  writeFileSync(join(habitants, 'index.json'), JSON.stringify({ modeles: [{ id: 'odo', fichier: 'odo.glb', ...modele }] }))
+  writeFileSync(join(habitants, 'provenance.json'), JSON.stringify({ 'odo.glb': { sha256: '0'.repeat(64) } }))
+  return racine
+}
+
+test('la construction normale sert les habitants : un modèle absent de l’arbre se demande à sa Release', async (t) => {
+  const source = villeDUnHabitant({ redistribution: true })
+  const demandes = []
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    demandes.push(String(url))
+    return new Response(null, { status: 404 })
+  })
+  try {
+    await assert.rejects(deposerLesRessourcesDImmersion(join(source, 'dist'), [{ source, base: 'ville' }]), /odo\.glb .*absent de la Release modeles-3d-0/)
+    assert.equal(demandes.length, 1)
+    assert.match(demandes[0], /\/modeles-3d-0\/0{64}\.glb$/)
+  } finally {
+    rmSync(source, { recursive: true, force: true })
+  }
+})
+
+test('un habitant dont l’index ne porte pas `redistribution: true` fait échouer la construction', async () => {
+  for (const modele of [{}, { redistribution: false }, { redistribution: 'true' }]) {
+    const source = villeDUnHabitant(modele)
+    try {
+      await assert.rejects(deposerLesRessourcesDImmersion(join(source, 'dist'), [{ source, base: 'ville' }]), /Modèle d’habitant sans droit de redistribution : odo/)
+    } finally {
+      rmSync(source, { recursive: true, force: true })
+    }
   }
 })

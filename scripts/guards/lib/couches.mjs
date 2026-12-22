@@ -11,10 +11,11 @@
 //  - `importe` : les zones qu'elle importe librement (`'*'` : toutes) ;
 //  - `types` : les zones qu'elle ne lit que par un arc effacé à la compilation (`import type`…) ;
 //  - `portes` : pour une zone importée, les SEULS modules qu'elle en lit (ses surfaces), en valeur comme en type ;
-//  - `survit` : la zone survit à la bascule vers Godot (#2794) — elle ne charge aucun paquet de l'hôte web
+//  - `survit` : la zone survit à la bascule vers Godot (#2794) — elle ferme par défaut les paquets web
 //    (`PAQUETS_DE_L_HOTE_WEB`), même pour un type, n'écrit aucun JSX, et ne lit aucun module hors des zones ; ses
 //    suites et bancs n'atteignent aucune zone qui ne survit pas, même pour un type (`fermeParLaSurvie`, #3058), et la
 //    clôture d'imports d'aucun de ses modules n'en compte un, outillage déclaré compris (#3337) ;
+//  - `paquets` : les paquets web que la zone charge en production (#7142) ;
 //  - `outillage` : pour un outillage de la zone (lancé par Node à la construction, à la recette ou par les tests,
 //    jamais chargé par l'hôte), les seuls modules hors des zones qu'il lit (`horsZoneOuvert`) ;
 //  - `paquetsDOutillage` : pour un outillage de la zone, les seuls paquets de l'hôte web que ses modules chargent
@@ -31,7 +32,7 @@ export const SURFACES_DU_NOYAU = Object.freeze(['src/noyau/index.ts', 'src/noyau
 /** Les zones dont la production ne réexporte rien hors de `SURFACES_DU_NOYAU` (#2817 D2, #5081, `murs/reexportation`). */
 export const ZONES_SANS_REEXPORTATION = Object.freeze(['noyau', 'scenes', 'hote']);
 
-/** Les paquets de l'hôte web (#2817 D9) : aucune zone qui survit à la bascule (`survit`) ne les charge. */
+/** Les paquets de l'hôte web (#2817 D9) : fermés par défaut aux zones qui survivent. */
 export const PAQUETS_DE_L_HOTE_WEB = Object.freeze(['react', 'react-dom', 'zustand', 'three']);
 
 const FEUILLES = Object.freeze(['lib', 'geometry', 'i18n']);
@@ -62,7 +63,7 @@ const LIGNES_DE_PROJET = new WeakSet();
  *  écrit aussi ses propres maquettes (`projets/<projet>/cibles/maquettes/`, `ecransDesMaquettes`, #5022) sur les modules
  *  de support du commun qu'elles importent : la compagnie, ses éléments et ses fenêtres, la séance, et le format d'un état. MyEdO/game#5236 */
 const PORTES_D_AFFICHAGE = dictionnaireFige({
-  pions: Object.freeze(['pageDeCampagne', 'partieDeGestion', 'pageDAtelier', 'pageDAventure', 'compositionDAventure']
+  pions: Object.freeze(['pageDeCampagne', 'partieDeGestion', 'pageDAtelier', 'pageDAtelierDeVille', 'pageDAventure', 'compositionDAventure']
     .map((nom) => `hotes/pions/${nom}.ts`)),
   godot: Object.freeze(['hotes/godot/pont/entree.ts', 'hotes/godot/lot-de-recettes.mjs',
     ...['compagnie', 'dome', 'elements', 'maquette', 'systeme'].map((nom) => `hotes/godot/cibles/propositions/sources/maquettes/${nom}.ts`)]),
@@ -122,12 +123,21 @@ export const COUCHES = Object.freeze({
   },
   hote: { ...DROITS_D_HOTE, importe: [...DROITS_D_HOTE.importe, 'data', 'schemas'] },
   texte: { dossier: 'hotes/texte', ...DROITS_DES_HOTES },
-  pions: { dossier: 'hotes/pions', importe: ['hote', 'kit', ...FEUILLES], survit: true, outillage: {
+  immersion: {
+    dossier: 'hotes/immersion', importe: ['noyau', 'kit', ...FEUILLES], portes: { noyau: ['src/noyau/index.ts'] },
+    survit: true, paquets: ['three'],
+  },
+  pions: {
+    dossier: 'hotes/pions', importe: ['hote', 'kit', 'immersion', ...FEUILLES], survit: true,
+    portes: { immersion: ['hotes/immersion/immersion.ts'] },
+    outillage: {
+      'hotes/pions/immersion/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'hotes/pions/galerie/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'hotes/pions/decors/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'hotes/pions/avant-apres/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'hotes/pions/plateaux/construire.mjs': ['scripts/web/construire-une-page.mjs', 'scripts/source/projetLivre.mjs'],
-    } },
+    },
+  },
   kit: { dossier: 'hotes/kit', importe: [], types: ['hote'], survit: true, outillage: { 'hotes/kit/construire.mjs': ['scripts/web/construire-une-page.mjs'] } },
   godot: {
     dossier: 'hotes/godot',
@@ -146,7 +156,7 @@ export const COUCHES = Object.freeze({
       'hotes/godot/planches.mjs': ['scripts/qc/lib/pngDecode.mjs', 'scripts/qc/lib/pngEncode.mjs'],
       'hotes/godot/recette.mjs': ['scripts/guards/lib/projetsLivres.mjs', 'scripts/qc/lib/pngDecode.mjs', 'scripts/qc/lib/pngEncode.mjs', 'scripts/docs/lib/cibles-registres.mjs'],
       'hotes/godot/servir.d.mts': ['scripts/source/porteDuSource.mjs'],
-      'hotes/godot/servir.mjs': ['scripts/guards/lib/projetsLivres.mjs', 'scripts/source/projetLivre.mjs', 'scripts/source/porteDuSource.mjs', 'scripts/source/prose-source-plugin.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/docs/lib/cibles-registres.mjs'],
+      'hotes/godot/servir.mjs': ['scripts/guards/lib/projetsLivres.mjs', 'scripts/source/projetLivre.mjs', 'scripts/source/porteDuSource.mjs', 'scripts/source/prose-source-plugin.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/docs/lib/cibles-registres.mjs', 'scripts/test/verrou.mjs'],
     },
     paquetsDOutillage: { 'hotes/godot/asset/evaluateur/': ['three'] },
   },
@@ -186,6 +196,10 @@ export const COUCHES = Object.freeze({
       'projets/lustrie/recette/commun.mjs': ['scripts/recette/navigateur.mjs'],
       'projets/lustrie/catalogue.ts': ['scripts/docs/lib/tableauMarkdown.mjs'],
     },
+  }),
+  'atelier-des-villes': ligneDeProjet('projets/atelier-des-villes', {
+    affichages: ['pions'],
+    outillage: { 'projets/atelier-des-villes/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
   }),
   scenes: {
     importe: ['noyau', 'data', 'schemas', 'engine', ...FEUILLES],
@@ -255,8 +269,8 @@ export function zoneDe(rel) {
 export const estProjet = (z) => estZone(z) && dossierDe(z).startsWith('projets/');
 
 /** Les zones de code de jeu hors du moteur et du noyau que jugent les gardes du code aiguillé par un id de catalogue
- *  (#6056) : le commun des hôtes (`hote`), les hôtes TypeScript (`pions`, `texte`) et chaque projet. */
-export const ZONES_HOTES_ET_PROJETS = Object.freeze(['hote', 'pions', 'texte', ...Object.keys(COUCHES).filter(estProjet)]);
+ *  (#6056) : le commun des hôtes (`hote`), les hôtes TypeScript (`pions`, `immersion`, `texte`) et chaque projet. */
+export const ZONES_HOTES_ET_PROJETS = Object.freeze(['hote', 'pions', 'immersion', 'texte', ...Object.keys(COUCHES).filter(estProjet)]);
 
 /** La zone `vers` est-elle fermée à la zone `de` parce qu'elle est un projet, et `de` une autre zone (#4903 H3) ? Ni
  *  `importe: '*'`, ni une ligne, ni une suite ne l'ouvrent. PURE. */
@@ -308,11 +322,21 @@ export const outillageAtteint = (de, importeurRel, cibleRel) => (estZone(de)
   ? Object.keys(COUCHES[de].paquetsDOutillage ?? {}).find((cle) => couvre(cle, cibleRel) && !couvre(cle, importeurRel)) ?? null
   : null);
 
-/** La zone `de` refuse-t-elle le paquet `paquet` à `importeurRel` : elle survit à la bascule, c'est un paquet de l'hôte
- *  web, et aucun outillage de la zone ne le lui ouvre (`paquetsDOutillage`) ? Sans importeur, le verdict de
- *  la zone. */
-export const paquetFerme = (de, paquet, importeurRel) => estZone(de) && COUCHES[de].survit === true && PAQUETS_DE_L_HOTE_WEB.includes(paquet)
-  && !paquetDOutillage(de, paquet, importeurRel);
+/** Un droit de production appartient au membre qui charge le paquet, dans une zone accessible depuis la racine. */
+function paquetDeProduction(de, paquet, membreRel) {
+  const zone = membreRel === undefined ? de : zoneDe(membreRel);
+  if (!estZone(zone) || !COUCHES[zone].paquets?.includes(paquet)) return false;
+  const accessibles = new Set([de]);
+  for (const z of accessibles) {
+    if (z === zone) return true;
+    for (const cible of ouvertes(z).libres) accessibles.add(cible);
+  }
+  return false;
+}
+
+/** En clôture, l'outillage est celui de la racine et le droit de production celui du membre. */
+export const paquetFerme = (de, paquet, importeurRel, membreRel = importeurRel) => estZone(de) && COUCHES[de].survit === true && PAQUETS_DE_L_HOTE_WEB.includes(paquet)
+  && !paquetDOutillage(de, paquet, importeurRel) && !paquetDeProduction(de, paquet, membreRel);
 
 /** Le module d'un chemin RELATIF à la racine, sans extension de script ni `index` final : `src/noyau/index.ts`,
  *  `src/noyau/index` et `src/noyau` désignent le même module. PURE. */
