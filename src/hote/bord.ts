@@ -1,6 +1,6 @@
 /** Le bord et la semaine. Chaque rangée appartient à un héros et conserve ses propres bornes. MyEdO/game#5236. */
 import { t } from '../i18n';
-import { catalogueDu, refusDit, type Catalogue, bordEnVue, type Jeu } from '../noyau/index';
+import { catalogueDu, humanizeRefus, type Catalogue, bordEnVue, type Jeu } from '../noyau/index';
 import { bouton, ligne, puce, type Element, type Entite, type Formulaire, type Saisie } from './elements';
 import { NOM_DE_VERBE } from './verbes.generated';
 
@@ -27,7 +27,7 @@ export function bord(etat: Jeu & { readonly catalogue?: Catalogue }, semaine: bo
     const elements: Element[] = semaine ? [
       ...h.activites.map((a) => ({
         ...bouton('activite/' + (a.valeur ?? 'repos'), a.libelle,
-          { type: NOM_DE_VERBE.fenetreChoisir, args: ['activitesEnMer', 'activite', a.valeur, h.id] }, a.presse, refusDit(a.refus, cat)),
+          { type: NOM_DE_VERBE.fenetreChoisir, args: ['activitesEnMer', 'activite', a.valeur, h.id] }, a.presse, humanizeRefus(a.refus, cat)),
         detail: a.desc ?? null,
       })),
       ...h.quantites.map(({ axe, libelle, bornes, courant }): Formulaire => ({

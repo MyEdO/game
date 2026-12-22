@@ -1,0 +1,3175 @@
+{
+ "type": "projet",
+ "id": "malepierre",
+ "label": "Malepierre",
+ "icon": "scenario/ville",
+ "versionContenu": 1,
+ "maison": "les scènes du projet malepierre, plan, terrains, lumière, départs et marchands : valeurs d’adaptation, MyEdO/game#5201 § 1 et § 7, MyEdO/game#6463",
+ "narratif": {
+  "affaires": [],
+  "indices": [],
+  "presetsPnj": [],
+  "objets": [],
+  "etats": [],
+  "ambitions": [],
+  "documents": []
+ },
+ "scenes": [
+  {
+   "type": "scene",
+   "id": "ruines",
+   "label": "Ruines",
+   "desc": "Une rue pavée d’une ville de l’Empire que la comète a détruite, entre des maisons éventrées et une place où l’herbe reprend.",
+   "dimensions": {
+    "w": 32,
+    "h": 23
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "jour",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "plancher",
+      "plancher",
+      "terre",
+      "plancher",
+      "herbe",
+      "herbe",
+      "herbe",
+      "pave",
+      "pave",
+      "herbe",
+      "herbe",
+      "herbe",
+      "plancher",
+      "terre",
+      "plancher",
+      "plancher",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "plancher",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "plancher",
+      "terre",
+      "terre",
+      "plancher",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "herbe",
+      "plancher",
+      "plancher",
+      "plancher",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "pave",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "plancher",
+      "plancher",
+      "plancher",
+      "herbe",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "pave",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "pave",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "plancher",
+      "plancher",
+      "plancher",
+      "herbe",
+      "terre",
+      "terre",
+      "plancher",
+      "plancher",
+      "plancher",
+      "terre",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "terre",
+      "herbe",
+      "herbe",
+      "plancher",
+      "plancher",
+      "cendre",
+      "cendre",
+      "plancher",
+      "plancher",
+      "terre",
+      "terre",
+      "terre",
+      "plancher",
+      "plancher",
+      "plancher",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "plancher",
+      "terre",
+      "terre",
+      "terre",
+      "plancher",
+      "plancher",
+      "plancher",
+      "terre",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "plancher",
+      "plancher",
+      "cendre",
+      "cendre",
+      "cendre",
+      "plancher",
+      "terre",
+      "terre",
+      "terre",
+      "plancher",
+      "terre",
+      "plancher",
+      "herbe",
+      "herbe",
+      "terre",
+      "plancher",
+      "plancher",
+      "terre",
+      "terre",
+      "herbe",
+      "plancher",
+      "plancher",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "terre",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "terre",
+      "plancher",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "plancher",
+      "terre",
+      "terre",
+      "herbe",
+      "plancher",
+      "terre",
+      "plancher",
+      "herbe",
+      "herbe",
+      "plancher",
+      "plancher",
+      "plancher",
+      "terre",
+      "terre",
+      "herbe",
+      "plancher",
+      "plancher",
+      "terre",
+      "terre",
+      "plancher",
+      "terre",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "plancher",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "plancher",
+      "terre",
+      "herbe",
+      "herbe",
+      "plancher",
+      "plancher",
+      "plancher",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "herbe",
+      "terre",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "plancher",
+      "plancher",
+      "cendre",
+      "cendre",
+      "plancher",
+      "plancher",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "pave",
+      "herbe",
+      "terre",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "terre",
+      "herbe",
+      "herbe",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "cendre",
+      "cendre",
+      "cendre",
+      "terre",
+      "terre",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "dalle",
+      "dalle",
+      "pave",
+      "pave",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "terre",
+      "herbe",
+      "herbe",
+      "terre",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "pave",
+      "pave",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "pave",
+      "pave",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "plancher",
+      "plancher",
+      "plancher",
+      "terre",
+      "terre",
+      "terre",
+      "plancher",
+      "terre",
+      "terre",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "pave",
+      "pave",
+      "terre",
+      "terre",
+      "terre",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "plancher",
+      "plancher",
+      "herbe",
+      "herbe",
+      "terre",
+      "plancher",
+      "plancher",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "plancher",
+      "plancher",
+      "plancher",
+      "terre",
+      "plancher",
+      "plancher",
+      "pave",
+      "pave",
+      "plancher",
+      "terre",
+      "plancher",
+      "plancher",
+      "plancher",
+      "terre",
+      "terre",
+      "plancher",
+      "terre",
+      "terre",
+      "herbe",
+      "plancher",
+      "terre",
+      "plancher",
+      "herbe",
+      "herbe",
+      "plancher",
+      "terre",
+      "plancher",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "plancher",
+      "plancher",
+      "plancher",
+      "terre",
+      "terre",
+      "herbe",
+      "terre",
+      "pave",
+      "herbe",
+      "herbe",
+      "plancher",
+      "plancher",
+      "plancher",
+      "terre",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "plancher",
+      "terre",
+      "plancher",
+      "herbe",
+      "herbe",
+      "plancher",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "plancher",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "herbe",
+      "herbe",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "plancher",
+      "plancher",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "pave",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "plancher",
+      "terre",
+      "terre",
+      "plancher",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "plancher",
+      "terre",
+      "terre",
+      "plancher",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "herbe",
+      "herbe",
+      "herbe",
+      "pave",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "pave",
+      "pave",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
+     ]
+    }
+   ],
+   "walls": [
+    {
+     "x": 7,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 5,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 10,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 10,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 10,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 10,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 10,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 10,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 6,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 7,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 8,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 19,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 20,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 21,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 22,
+     "y": 5,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 23,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 24,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 19,
+     "y": 10,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 20,
+     "y": 10,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 21,
+     "y": 10,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 22,
+     "y": 10,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 23,
+     "y": 10,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 24,
+     "y": 10,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 18,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 18,
+     "y": 6,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 18,
+     "y": 7,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 18,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 18,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 24,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 24,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 24,
+     "y": 7,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 24,
+     "y": 8,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 24,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 7,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 8,
+     "y": 13,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 9,
+     "y": 13,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 10,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 7,
+     "y": 18,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 8,
+     "y": 18,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 9,
+     "y": 18,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 10,
+     "y": 18,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 6,
+     "y": 13,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 6,
+     "y": 14,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 6,
+     "y": 15,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 6,
+     "y": 16,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 6,
+     "y": 17,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 10,
+     "y": 13,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 10,
+     "y": 14,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 10,
+     "y": 15,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 10,
+     "y": 16,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 10,
+     "y": 17,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 11,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 12,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 13,
+     "y": 13,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 14,
+     "y": 13,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 11,
+     "y": 18,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 12,
+     "y": 18,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 13,
+     "y": 18,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 14,
+     "y": 18,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 14,
+     "y": 13,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 14,
+     "y": 14,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 14,
+     "y": 15,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 14,
+     "y": 16,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 14,
+     "y": 17,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 17,
+     "y": 13,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 18,
+     "y": 13,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 19,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 20,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 17,
+     "y": 18,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 18,
+     "y": 18,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 19,
+     "y": 18,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 20,
+     "y": 18,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 16,
+     "y": 13,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 16,
+     "y": 14,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 16,
+     "y": 15,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 16,
+     "y": 16,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 16,
+     "y": 17,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 21,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 22,
+     "y": 13,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 23,
+     "y": 13,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 24,
+     "y": 13,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 21,
+     "y": 18,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 22,
+     "y": 18,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 23,
+     "y": 18,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 24,
+     "y": 18,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 20,
+     "y": 13,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 20,
+     "y": 14,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 20,
+     "y": 15,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 20,
+     "y": 16,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 20,
+     "y": 17,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 24,
+     "y": 13,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 24,
+     "y": 14,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 24,
+     "y": 15,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 24,
+     "y": 16,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 24,
+     "y": 17,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 0,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 9,
+     "y": 0,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 10,
+     "y": 0,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 11,
+     "y": 0,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 8,
+     "y": 3,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 9,
+     "y": 3,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 10,
+     "y": 3,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 11,
+     "y": 3,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 7,
+     "y": 0,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 7,
+     "y": 1,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 7,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 11,
+     "y": 0,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 11,
+     "y": 1,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 11,
+     "y": 2,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 20,
+     "y": 0,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 21,
+     "y": 0,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 22,
+     "y": 0,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 23,
+     "y": 0,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 20,
+     "y": 3,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 21,
+     "y": 3,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 22,
+     "y": 3,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 23,
+     "y": 3,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 19,
+     "y": 0,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 19,
+     "y": 1,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 19,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 23,
+     "y": 0,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 23,
+     "y": 1,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 23,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 1,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 2,
+     "y": 5,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 3,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 1,
+     "y": 9,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 2,
+     "y": 9,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 3,
+     "y": 9,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 0,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 0,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 0,
+     "y": 7,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 0,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 3,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 3,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 3,
+     "y": 7,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 3,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 1,
+     "y": 14,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 2,
+     "y": 14,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 14,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 1,
+     "y": 18,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 2,
+     "y": 18,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 18,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 14,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 15,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 16,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 17,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 14,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 15,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 16,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 17,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 28,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 29,
+     "y": 5,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 30,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 28,
+     "y": 9,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 29,
+     "y": 9,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 30,
+     "y": 9,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 27,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 27,
+     "y": 6,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 27,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 27,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 30,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 30,
+     "y": 6,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 30,
+     "y": 7,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 30,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 28,
+     "y": 14,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 29,
+     "y": 14,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 30,
+     "y": 14,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 28,
+     "y": 18,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 29,
+     "y": 18,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 30,
+     "y": 18,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 27,
+     "y": 14,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 27,
+     "y": 15,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 27,
+     "y": 16,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 27,
+     "y": 17,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 30,
+     "y": 14,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 30,
+     "y": 15,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 30,
+     "y": 16,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 30,
+     "y": 17,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 8,
+     "y": 19,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 19,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 19,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 19,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 19,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 22,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 22,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 22,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 22,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 22,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 19,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 20,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 21,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 19,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 20,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 21,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 19,
+     "y": 19,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 20,
+     "y": 19,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 21,
+     "y": 19,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 22,
+     "y": 19,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 23,
+     "y": 19,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 19,
+     "y": 22,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 20,
+     "y": 22,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 21,
+     "y": 22,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 22,
+     "y": 22,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 23,
+     "y": 22,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 18,
+     "y": 19,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 18,
+     "y": 20,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 18,
+     "y": 21,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 23,
+     "y": 19,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 23,
+     "y": 20,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 23,
+     "y": 21,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    }
+   ],
+   "entities": [
+    {
+     "id": "colonne-brisee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "colonne-brisee"
+     },
+     "pos": {
+      "x": 15,
+      "y": 7
+     }
+    },
+    {
+     "id": "colonne-brisee-2",
+     "kind": "prop",
+     "decor": {
+      "id": "colonne-brisee"
+     },
+     "pos": {
+      "x": 13,
+      "y": 5
+     }
+    },
+    {
+     "id": "colonne-brisee-3",
+     "kind": "prop",
+     "decor": {
+      "id": "colonne-brisee"
+     },
+     "pos": {
+      "x": 18,
+      "y": 9
+     }
+    },
+    {
+     "id": "arche-ruine-1",
+     "kind": "prop",
+     "decor": {
+      "id": "arche-ruine"
+     },
+     "pos": {
+      "x": 17,
+      "y": 5
+     }
+    },
+    {
+     "id": "gravats-1",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 14,
+      "y": 8
+     }
+    },
+    {
+     "id": "gravats-2",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 16,
+      "y": 6
+     }
+    },
+    {
+     "id": "gravats-3",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 9,
+      "y": 7
+     }
+    },
+    {
+     "id": "gravats-4",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 12,
+      "y": 10
+     }
+    },
+    {
+     "id": "gravats-5",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 21,
+      "y": 8
+     }
+    },
+    {
+     "id": "gravats-6",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 19,
+      "y": 12
+     }
+    },
+    {
+     "id": "gravats-7",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 9,
+      "y": 16
+     }
+    },
+    {
+     "id": "gravats-8",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 13,
+      "y": 15
+     }
+    },
+    {
+     "id": "gravats-9",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 18,
+      "y": 14
+     }
+    },
+    {
+     "id": "gravats-10",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 23,
+      "y": 16
+     }
+    },
+    {
+     "id": "gravats-11",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 18,
+      "y": 19
+     }
+    },
+    {
+     "id": "gravats-12",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 12,
+      "y": 3
+     }
+    },
+    {
+     "id": "gravats-13",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 23,
+      "y": 1
+     }
+    },
+    {
+     "id": "gravats-14",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 9,
+      "y": 2
+     }
+    },
+    {
+     "id": "gravats-15",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 1,
+      "y": 7
+     }
+    },
+    {
+     "id": "gravats-16",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 29,
+      "y": 7
+     }
+    },
+    {
+     "id": "gravats-17",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 1,
+      "y": 16
+     }
+    },
+    {
+     "id": "gravats-18",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 22,
+      "y": 20
+     }
+    },
+    {
+     "id": "gravats-19",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 11,
+      "y": 20
+     }
+    },
+    {
+     "id": "tronc-couche-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tronc-couche"
+     },
+     "pos": {
+      "x": 10,
+      "y": 8
+     }
+    },
+    {
+     "id": "tronc-couche-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tronc-couche"
+     },
+     "pos": {
+      "x": 22,
+      "y": 6
+     }
+    },
+    {
+     "id": "tronc-couche-3",
+     "kind": "prop",
+     "decor": {
+      "id": "tronc-couche"
+     },
+     "pos": {
+      "x": 12,
+      "y": 16
+     }
+    },
+    {
+     "id": "tronc-couche-4",
+     "kind": "prop",
+     "decor": {
+      "id": "tronc-couche"
+     },
+     "pos": {
+      "x": 19,
+      "y": 16
+     }
+    },
+    {
+     "id": "tronc-couche-5",
+     "kind": "prop",
+     "decor": {
+      "id": "tronc-couche"
+     },
+     "pos": {
+      "x": 22,
+      "y": 15
+     }
+    },
+    {
+     "id": "epave-carrosse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "epave-carrosse"
+     },
+     "pos": {
+      "x": 21,
+      "y": 11
+     }
+    },
+    {
+     "id": "arbre-mort-1",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 11,
+      "y": 5
+     }
+    },
+    {
+     "id": "arbre-mort-2",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 8,
+      "y": 17
+     }
+    },
+    {
+     "id": "arbre-mort-3",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 23,
+      "y": 17
+     }
+    },
+    {
+     "id": "arbre-mort-4",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 2,
+      "y": 3
+     }
+    },
+    {
+     "id": "arbre-mort-5",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 30,
+      "y": 20
+     }
+    },
+    {
+     "id": "arbre-mort-6",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 13,
+      "y": 1
+     }
+    },
+    {
+     "id": "arbre-mort-7",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 27,
+      "y": 1
+     }
+    },
+    {
+     "id": "arbre-mort-8",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 6,
+      "y": 21
+     }
+    },
+    {
+     "id": "arbre-mort-9",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 29,
+      "y": 16
+     }
+    },
+    {
+     "id": "souche-1",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 3,
+      "y": 3
+     }
+    },
+    {
+     "id": "souche-2",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 27,
+      "y": 21
+     }
+    },
+    {
+     "id": "souche-3",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 18,
+      "y": 20
+     }
+    },
+    {
+     "id": "buisson-1",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 12,
+      "y": 6
+     }
+    },
+    {
+     "id": "buisson-2",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 13,
+      "y": 8
+     }
+    },
+    {
+     "id": "buisson-3",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 18,
+      "y": 6
+     }
+    },
+    {
+     "id": "buisson-4",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 14,
+      "y": 17
+     }
+    },
+    {
+     "id": "buisson-5",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 10,
+      "y": 18
+     }
+    },
+    {
+     "id": "buisson-6",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 17,
+      "y": 17
+     }
+    },
+    {
+     "id": "buisson-7",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 27,
+      "y": 8
+     }
+    },
+    {
+     "id": "buisson-8",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 4,
+      "y": 17
+     }
+    },
+    {
+     "id": "buisson-9",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 9,
+      "y": 4
+     }
+    },
+    {
+     "id": "buisson-10",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 2,
+      "y": 12
+     }
+    },
+    {
+     "id": "buisson-11",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 29,
+      "y": 12
+     }
+    },
+    {
+     "id": "buisson-12",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 21,
+      "y": 3
+     }
+    },
+    {
+     "id": "buisson-13",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 16,
+      "y": 21
+     }
+    },
+    {
+     "id": "buisson-14",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 2,
+      "y": 20
+     }
+    },
+    {
+     "id": "buisson-15",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 29,
+      "y": 3
+     }
+    },
+    {
+     "id": "buisson-16",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 6,
+      "y": 1
+     }
+    },
+    {
+     "id": "buisson-17",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 25,
+      "y": 21
+     }
+    },
+    {
+     "id": "ossements-1",
+     "kind": "prop",
+     "decor": {
+      "id": "ossements"
+     },
+     "pos": {
+      "x": 9,
+      "y": 11
+     }
+    },
+    {
+     "id": "ossements-2",
+     "kind": "prop",
+     "decor": {
+      "id": "ossements"
+     },
+     "pos": {
+      "x": 20,
+      "y": 15
+     }
+    },
+    {
+     "id": "ossements-3",
+     "kind": "prop",
+     "decor": {
+      "id": "ossements"
+     },
+     "pos": {
+      "x": 23,
+      "y": 6
+     }
+    },
+    {
+     "id": "detritus-1",
+     "kind": "prop",
+     "decor": {
+      "id": "detritus"
+     },
+     "pos": {
+      "x": 8,
+      "y": 9
+     }
+    },
+    {
+     "id": "detritus-2",
+     "kind": "prop",
+     "decor": {
+      "id": "detritus"
+     },
+     "pos": {
+      "x": 23,
+      "y": 13
+     }
+    },
+    {
+     "id": "banc-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "pos": {
+      "x": 8,
+      "y": 6
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 6,
+      "y": 4
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "bataille",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     },
+     "butinDesVaincus": true
+    }
+   ],
+   "flags": {
+    "__struct_down_9_5_N_0": true,
+    "__struct_down_8_10_N_0": true,
+    "__struct_down_9_10_N_0": true,
+    "__struct_down_12_10_N_0": true,
+    "__struct_down_6_6_E_0": true,
+    "__struct_down_6_7_E_0": true,
+    "__struct_down_12_7_E_0": true,
+    "__struct_down_12_8_E_0": true,
+    "__struct_down_22_5_N_0": true,
+    "__struct_down_19_10_N_0": true,
+    "__struct_down_20_10_N_0": true,
+    "__struct_down_22_10_N_0": true,
+    "__struct_down_18_6_E_0": true,
+    "__struct_down_18_7_E_0": true,
+    "__struct_down_24_7_E_0": true,
+    "__struct_down_24_8_E_0": true,
+    "__struct_down_8_13_N_0": true,
+    "__struct_down_9_13_N_0": true,
+    "__struct_down_10_18_N_0": true,
+    "__struct_down_6_15_E_0": true,
+    "__struct_down_10_14_E_0": true,
+    "__struct_down_10_15_E_0": true,
+    "__struct_down_13_13_N_0": true,
+    "__struct_down_14_13_N_0": true,
+    "__struct_down_11_18_N_0": true,
+    "__struct_down_12_18_N_0": true,
+    "__struct_down_14_15_E_0": true,
+    "__struct_down_14_16_E_0": true,
+    "__struct_down_17_13_N_0": true,
+    "__struct_down_18_13_N_0": true,
+    "__struct_down_19_18_N_0": true,
+    "__struct_down_20_18_N_0": true,
+    "__struct_down_16_14_E_0": true,
+    "__struct_down_16_15_E_0": true,
+    "__struct_down_22_13_N_0": true,
+    "__struct_down_23_13_N_0": true,
+    "__struct_down_21_18_N_0": true,
+    "__struct_down_20_14_E_0": true,
+    "__struct_down_20_15_E_0": true,
+    "__struct_down_24_15_E_0": true,
+    "__struct_down_10_0_N_0": true,
+    "__struct_down_9_3_N_0": true,
+    "__struct_down_10_3_N_0": true,
+    "__struct_down_7_0_E_0": true,
+    "__struct_down_7_1_E_0": true,
+    "__struct_down_11_1_E_0": true,
+    "__struct_down_11_2_E_0": true,
+    "__struct_down_20_0_N_0": true,
+    "__struct_down_22_3_N_0": true,
+    "__struct_down_23_3_N_0": true,
+    "__struct_down_19_1_E_0": true,
+    "__struct_down_23_0_E_0": true,
+    "__struct_down_23_1_E_0": true,
+    "__struct_down_2_5_N_0": true,
+    "__struct_down_2_9_N_0": true,
+    "__struct_down_3_9_N_0": true,
+    "__struct_down_0_7_E_0": true,
+    "__struct_down_3_7_E_0": true,
+    "__struct_down_1_14_N_0": true,
+    "__struct_down_3_18_N_0": true,
+    "__struct_down_0_14_E_0": true,
+    "__struct_down_0_17_E_0": true,
+    "__struct_down_3_14_E_0": true,
+    "__struct_down_29_5_N_0": true,
+    "__struct_down_28_9_N_0": true,
+    "__struct_down_29_9_N_0": true,
+    "__struct_down_27_6_E_0": true,
+    "__struct_down_30_6_E_0": true,
+    "__struct_down_30_7_E_0": true,
+    "__struct_down_30_14_N_0": true,
+    "__struct_down_29_18_N_0": true,
+    "__struct_down_27_16_E_0": true,
+    "__struct_down_30_14_E_0": true,
+    "__struct_down_30_15_E_0": true,
+    "__struct_down_10_19_N_0": true,
+    "__struct_down_11_19_N_0": true,
+    "__struct_down_9_22_N_0": true,
+    "__struct_down_12_22_N_0": true,
+    "__struct_down_7_20_E_0": true,
+    "__struct_down_7_21_E_0": true,
+    "__struct_down_12_21_E_0": true,
+    "__struct_down_20_19_N_0": true,
+    "__struct_down_21_19_N_0": true,
+    "__struct_down_19_22_N_0": true,
+    "__struct_down_22_22_N_0": true,
+    "__struct_down_23_22_N_0": true,
+    "__struct_down_18_21_E_0": true,
+    "__struct_down_23_20_E_0": true,
+    "__struct_down_23_21_E_0": true
+   },
+   "entryPoints": {
+    "adverse": {
+     "x": 27,
+     "y": 4
+    }
+   },
+   "zoneJouable": {
+    "x": 4,
+    "y": 4,
+    "w": 24,
+    "h": 15
+   },
+   "lisiere": {
+    "id": "ruines-de-ville"
+   }
+  },
+  {
+   "type": "scene",
+   "id": "bourg",
+   "label": "Bourg",
+   "dimensions": {
+    "w": 6,
+    "h": 6
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "jour",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 1,
+      "y": 1
+     }
+    },
+    {
+     "id": "marchand",
+     "kind": "personnage",
+     "creature": {
+      "id": "humain"
+     },
+     "pos": {
+      "x": 2,
+      "y": 1
+     },
+     "merchant": {
+      "archetype": {
+       "id": "armurier"
+      },
+      "settlement": "ville"
+     }
+    },
+    {
+     "id": "taverniere",
+     "kind": "personnage",
+     "creature": {
+      "id": "humain"
+     },
+     "pos": {
+      "x": 2,
+      "y": 2
+     },
+     "merchant": {
+      "archetype": {
+       "id": "taverniere"
+      },
+      "settlement": "ville"
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [],
+   "flags": {}
+  }
+ ]
+}

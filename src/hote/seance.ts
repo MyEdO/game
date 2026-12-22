@@ -2,7 +2,7 @@
  *  MyEdO/game#5295, MyEdO/game#7160 */
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
-import { catalogueDu, refusDit, seanceEnVue, type Catalogue, type Jeu } from '../noyau/index';
+import { catalogueDu, humanizeRefus, seanceEnVue, type Catalogue, type Jeu } from '../noyau/index';
 import { boutonDeGeste, entite, formulaireDuNoyau, ligne, puce, type Bouton, type Entite, type ZoneDuKit } from './elements';
 
 /**
@@ -24,7 +24,7 @@ type Seance = NonNullable<ReturnType<typeof seanceEnVue>>;
 type Gain = Seance['groupe'][number]['gain'];
 
 const texteDuGain = ({ genre, n }: Gain): string => (genre === 'px' ? t('ecran.px', { px: avecSigne(n) }) : t(`ecran.seance.gain.${genre}`, { n: avecSigne(n) }));
-const caseEnBouton = (c: Seance['groupe'][number], detail: string, cat: Catalogue): Bouton => ({ ...boutonDeGeste(c.axe, c.libelle, c.geste, refusDit(c.refus, cat), c.cochee), detail });
+const caseEnBouton = (c: Seance['groupe'][number], detail: string, cat: Catalogue): Bouton => ({ ...boutonDeGeste(c.axe, c.libelle, c.geste, humanizeRefus(c.refus, cat), c.cochee), detail });
 
 /** Les zones de la fin de séance ouverte ; aucune sans elle. */
 export function zonesDeLaSeance(etat: Jeu & { readonly catalogue?: Catalogue }): Partial<ZonesDeLaSeance> {

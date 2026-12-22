@@ -5,7 +5,6 @@
  * `FERMETURES_DE_LA_VALIDATION`, son corps dans la table totale `ValidationsDeFenetre`, assemblée par
  * `fabriquesDuNoyau.ts`.
  */
-import { t } from '../i18n';
 import { catalogueDu } from '../engine/catalogueDu';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { garanti } from '../lib/garanti';
@@ -15,7 +14,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
 import { estFenetreAValider, seanceDuChapitre, validationDeLaFenetre, type FenetreAValider } from './modalArbiter';
 import { refuserGesteDuSiege } from './refusVisible';
-import type { FermetureDuJet, RefusDuCanal } from '../engine/journal';
+import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
 import { fermetureDuQuorum, jouerOuMarquer } from './sortieDeFenetre';
 import { noteDAubergeCouverte } from './restFlow';
 import { semaineAReprendre } from './choixDeFenetre';
@@ -65,14 +64,14 @@ export function fermetureDeLaValidation(s: JeuAValider, fenetre: FenetreAValider
 /** Ce qui refuse la validation de `fenetre` venue d'une frontière (JSON d'un hôte, intention d'un siège) : une fenêtre
  *  qui ne se valide pas, une fenêtre fermée, la validation du monde au siège qui ne la tient pas (`refusDeDecisionDeGroupe`), ce qui ferme sa validation
  *  maintenant (`fermetureDeLaValidation`) ; `null` : elle se joue. */
-export function refusDeLaValidation(s: JeuAValider, fenetre: unknown): RefusDuCanal | null {
-  return estFenetreAValider(fenetre) ? refusDeLaValidationNommee(s, fenetre) : t('validation.refus.inconnue');
+export function refusDeLaValidation(s: JeuAValider, fenetre: unknown): RaisonDuRefus | null {
+  return estFenetreAValider(fenetre) ? refusDeLaValidationNommee(s, fenetre) : { motif: 'fenetreSansValidation' };
 }
 
 /** Ce qui refuse la validation de `fenetre` maintenant (`refusDeLaValidation`) ; `null` : elle se joue. */
-export function refusDeLaValidationNommee(s: JeuAValider, fenetre: FenetreAValider): RefusDuCanal | null {
+export function refusDeLaValidationNommee(s: JeuAValider, fenetre: FenetreAValider): RaisonDuRefus | null {
   const validation = garanti(validationDeLaFenetre(fenetre), fenetre, 'validation déclarée');
-  if (!validation.ouverte(s)) return t('validation.refus.fermee');
+  if (!validation.ouverte(s)) return { motif: 'fenetreFermee' };
   const duMonde = validation.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
   if (duMonde) return duMonde;
   const fermee = fermetureDeLaValidation(s, fenetre);

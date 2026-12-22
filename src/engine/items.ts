@@ -775,8 +775,32 @@ export function objetAuHasard(c: Combatant, rng: RNG, cat: Catalogue = catalogue
   return objets.length ? objets[rng.int(0, objets.length - 1)] : undefined;
 }
 
-/** Retire de `c` les unités `prises` (uid → unités) : un paquet décroît, un objet épuisé sort, puis l'équipement se
- *  re-dérive ; dit dans `a`, sous `source`, un fait `possession` par bien retiré (son trapping, sinon son instance), ses
+/** L'objet est-il une ration de voyage : capacité `isRations` de l'objet, non gatée sur le port, lue par id au catalogue.
+ *  LDB 66 l.20 */
+export const isRation = (it: ItemInstance): boolean => itemCapability(it, 'isRations');
+
+/** Les objets que `c` abandonne pour ne garder que `encGarde` d'Encombrement (`itemsEncumbrance`) : les plus lourds
+ *  d'abord, ceux qu'il ne porte pas équipés avant les autres, un contenant avec ce qu'il contient. Lustria 83 l.120 */
+export function objetsADelester(c: Combatant, encGarde: number, cat: Catalogue): ItemInstance[] {
+  let gardes = c.items ?? [];
+  const quittables = gardes
+    .filter((i) => encombrementPorte(i, cat) > 0)
+    .sort((a, b) => Number(!!a.equipped) - Number(!!b.equipped) || encombrementPorte(b, cat) - encombrementPorte(a, cat));
+  for (const { uid } of quittables) {
+    if (itemsEncumbrance(gardes, cat) <= encGarde) break;
+    gardes = gardes.filter((i) => i.uid !== uid && i.inside !== uid);
+  }
+  return (c.items ?? []).filter((i) => !gardes.includes(i));
+}
+
+/** Les unités de chacun des `objets` de `c` et de ce qu'ils contiennent, à prendre en entier (`retirerLesUnites`). LDB 64 l.5 */
+export const prisesEntieres = (c: Combatant, objets: readonly ItemInstance[]): Record<string, number> => {
+  const uids = new Set(objets.map((i) => i.uid));
+  return Object.fromEntries((c.items ?? []).filter((i) => uids.has(i.uid) || (i.inside !== undefined && uids.has(i.inside))).map((i) => [i.uid, unitesDeLObjet(i)]));
+};
+
+/** Retire de `c` les unités `prises` (uid → unités) : un paquet décroît, un objet épuisé sort, ce qu'il contenait et que
+ *  `prises` laisse n'est plus rangé, puis l'équipement se re-dérive ; dit dans `a`, sous `source`, un fait `possession` par bien retiré (son trapping, sinon son instance), ses
  *  unités sommées. Mute `c`. */
 export function retirerLesUnites(
   c: Combatant, prises: Readonly<Record<string, number>>, a: Applique, source: SourceDuFait | undefined, cat: Catalogue,
@@ -790,6 +814,8 @@ export function retirerLesUnites(
     const reste = unitesDeLObjet(i) - m;
     return reste > 0 ? [{ ...i, qty: reste }] : [];
   });
+  const restants = new Set(c.items.map((i) => i.uid));
+  for (const i of c.items) if (i.inside !== undefined && i.inside in prises && !restants.has(i.inside)) i.inside = undefined;
   recomputeLoadout(c, cat);
   for (const { it, n } of sorties.values()) a.push(entreeDeFait(c, faitDePossession(c, objetPossede(it), -n), source));
 }
@@ -886,15 +912,18 @@ export function maxEncumbrance(c: Combatant, cat: Catalogue = catalogueDuProcess
 
 /** LDB 60 l.18, l.62 · LDB 61 l.21, l.29 · LDB 64 l.5 · ADE II 02 l.751 · CRB 084 l.39 · #616 */
 export function itemsEncumbrance(items: readonly GabaritDObjet[], cat: Catalogue = catalogueDuProcessus()): number {
-  return (items ?? []).reduce((s, i) => {
-    if (i.inside) return s;
-    const enc = encDeLObjet(i, cat);
-    if (!!i.equipped && i.subType === 'protheses') return s; // LDB 73
-    const worn = !!i.equipped && isWearable(i, cat);
-    const eff = worn ? (qualiteACapacite(i, 'encPorteeUn', cat) ? 1 : enc - 1) : enc;
-    const moneyEnc = i.money ? Math.floor((i.money.gold + i.money.silver + i.money.brass) / 200) : 0;
-    return s + Math.max(0, eff) + moneyEnc;
-  }, 0);
+  return (items ?? []).reduce((s, i) => s + encombrementPorte(i, cat), 0);
+}
+
+/** Ce que l'objet `i` compte dans l'Encombrement de son porteur (`itemsEncumbrance`), ses pièces comprises. */
+export function encombrementPorte(i: GabaritDObjet, cat: Catalogue): number {
+  if (i.inside) return 0;
+  if (!!i.equipped && i.subType === 'protheses') return 0; // LDB 73
+  const enc = encDeLObjet(i, cat);
+  const worn = !!i.equipped && isWearable(i, cat);
+  const eff = worn ? (qualiteACapacite(i, 'encPorteeUn', cat) ? 1 : enc - 1) : enc;
+  const moneyEnc = i.money ? Math.floor((i.money.gold + i.money.silver + i.money.brass) / 200) : 0;
+  return Math.max(0, eff) + moneyEnc;
 }
 
 /** Encombrement transporté par un héros — délègue à `itemsEncumbrance` (§A, #616). */

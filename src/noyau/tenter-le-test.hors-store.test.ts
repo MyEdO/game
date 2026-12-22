@@ -14,7 +14,6 @@ import { runFlow } from './combatEffects';
 import { testFlow } from './monde/flow';
 import { ProjetRefuse } from './worldMap';
 import { EVT, type TestJete } from './bus';
-import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { texteDe } from '../engine/journal.testkit';
@@ -81,7 +80,7 @@ describe('tenterLeTest : un Test de Compétence par un verbe public', () => {
     const party = groupe();
     avecUnePartie(party, 'auto', (partie) => {
       expect([lignesDuJournal(partie.envoyer({ type: 'tenterLeTest', args: [PERCEPTION, 'intermediaire', 'inconnu'] })), partie.etat().refus])
-        .toEqual([[], { raison: t('tenterLeTest.refus.horsDuGroupe', { id: 'inconnu' }), nonce: 1 }]);
+        .toEqual([[], { raison: { motif: 'herosAbsentDuGroupe' }, nonce: 1 }]);
       expect([lignesDuJournal(partie.envoyer({ type: 'tenterLeTest', args: [{ id: 'crochetage' }, 'difficile', party[0].id] })), partie.etat().refus])
         .toEqual([[], { raison: { motif: 'nonTentable', qui: nomDe(party[0]), quoi: { skill: { id: 'crochetage' } } }, nonce: 2 }]);
       expect(partie.etat().pendingTest).toBeNull();
@@ -93,7 +92,7 @@ describe('tenterLeTest : un Test de Compétence par un verbe public', () => {
     avecUnePartie(party, 'manuel', (partie) => {
       partie.envoyer({ type: 'tenterLeTest', args: [PERCEPTION, 'facile', party[0].id] });
       const second = partie.envoyer({ type: 'tenterLeTest', args: [PERCEPTION, 'difficile', party[1].id] });
-      expect([lignesDuJournal(second), partie.etat().refus?.raison]).toEqual([[], t('tenterLeTest.refus.mainTenue')]);
+      expect([lignesDuJournal(second), partie.etat().refus?.raison]).toEqual([[], { motif: 'mainTenue' }]);
       expect(partie.etat().pendingTest?.actorId).toBe(party[0].id);
     });
   });
@@ -101,7 +100,7 @@ describe('tenterLeTest : un Test de Compétence par un verbe public', () => {
   it('refus dit en combat : le combat a ses Actions', () => {
     avecUnePartie(groupe(), 'manuel', (partie) => {
       partie.envoyer({ type: 'tenterLeTest', args: [PERCEPTION, 'intermediaire'] });
-      expect(partie.etat().refus?.raison).toBe(t('tenterLeTest.refus.horsExploration'));
+      expect(partie.etat().refus?.raison).toEqual({ motif: 'testHorsExploration' });
       expect(partie.etat().pendingTest).toBeNull();
     }, { combatDirect: 'enc-mutants' });
   });

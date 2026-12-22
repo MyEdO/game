@@ -3,7 +3,7 @@
  * (inventaire, background, Faveur, dépense de PX) est refusée pendant un combat par UN verdict, que le
  * geste applique en tête (`refuseSi`) et que l'écran lit sans recalculer.
  */
-import type { RaisonDuRefus, RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import { refuserGeste } from './refusVisible';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -28,7 +28,7 @@ export const refusDeRompreUneFaveur: VerdictDeGeste = (s) => (s.battle ? { motif
 
 /** Applique `verdict` en tête d'un geste : rend `true` (le geste s'arrête) quand il refuse, et le refus se
  *  DIT (`refuserGeste`) ; `false` sinon. Le verdict lit l'état entier (`refusDActivite`, `noyau/verdictsDInterlude.ts`). */
-export function refuseSi(get: Get, set: Set, verdict: (s: Jeu) => RefusDuCanal | null): boolean {
+export function refuseSi(get: Get, set: Set, verdict: (s: Jeu) => RaisonDuRefus | null): boolean {
   const refus = verdict(get());
   return refus ? refuserGeste(get, set, refus) : false;
 }

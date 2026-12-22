@@ -21,8 +21,9 @@ import { consequenceDeLaRangee } from './verdictsDInterlude';
 type Rangee = Parameters<typeof consequenceDeLaRangee>[0] & { label?: string; ops: readonly GameOp[] };
 
 /** Qui porte la conséquence d'une rangée : `chaqueHeros`, chaque héros visé la joue pour lui (un événement de la période,
- *  LDB 22 l.5) ; `groupe`, elle se joue une fois pour le groupe, sans porteur (une scène du voyage, EDOC 08 l.182-233). */
-export type PorteurDeLaRangee = 'chaqueHeros' | 'groupe';
+ *  LDB 22 l.5) ; `referent`, elle se joue une fois pour tous, portée par lui pour sa compagnie
+ *  (`PorteurDuFlow.pourSaCompagnie` ; une scène du voyage, EDOC 08 l.182-233 ; Lustria 83 l.108). */
+export type PorteurDeLaRangee = 'chaqueHeros' | { referent: string };
 
 /** Joue la rangée `ev` pour les héros `heros` : ses ops du MONDE une fois sous la rangée source et la bête liée `bete`
  *  (`ContexteDuMonde.bete`), le reste sur la bête liée (`applyLeafOps`) ou, sans elle, par la feuille de scène `ops` sur
@@ -47,6 +48,6 @@ export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Co
     if (bete === undefined && reste.length) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: [...reste], ...(ev.label ? { label: ev.label } : {}) }], undefined, undefined, { heroId: h.id, ...source }));
     if (consequence && porteur === 'chaqueHeros') jouerFlowEntier(runFlow(get, set, consequence, ev.label, undefined, { heroId: h.id, ...source }));
   }
-  if (consequence && porteur === 'groupe') jouerFlowEntier(runFlow(get, set, consequence, ev.label));
+  if (consequence && porteur !== 'chaqueHeros') jouerFlowEntier(runFlow(get, set, consequence, ev.label, undefined, { heroId: porteur.referent, ...source, pourSaCompagnie: true }));
   return sortie;
 }

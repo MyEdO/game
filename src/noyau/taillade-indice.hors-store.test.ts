@@ -161,7 +161,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
     const pc = banc.getState().pendingCascade!;
     const oui = pc.participants[pc.cursor].options!.find((o) => o.key === 'oui')!;
     expect(oui.refus, 'le refus ne porte AUCUNE cause (elle s’affiche au survol/focus/tap, jamais inline)')
-      .toBe('Avantages insuffisants : 1 requis, 0 disponible(s).');
+      .toEqual({ motif: 'elanInsuffisant', qui: H.label, cout: 1, avantage: 0 });
     repondre('oui');
     expect(hemorragies(cible(E.id)), 'le 2ᵉ État a été posé sans Avantage payé').toBe(1);
     expect(cible(H.id)!.advantage).toBe(0);
@@ -244,7 +244,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
     const hemoAvant = hemorragies(cible(E.id));
     expect(cible(H.id)!.advantage).toBe(1);
     expect(etape.options?.find((o) => o.key === 'oui')?.refus)
-      .toBe('Avantages insuffisants : 2 requis, 1 disponible(s).');
+      .toEqual({ motif: 'elanInsuffisant', qui: H.label, cout: 2, avantage: 1 });
     repondre('oui');
     expect(hemorragies(cible(E.id)) - hemoAvant, 'le 2ᵉ État a été posé sans Avantage payé').toBe(0);
     expect(cible(H.id)!.advantage).toBe(1);

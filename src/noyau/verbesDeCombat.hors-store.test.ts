@@ -39,7 +39,7 @@ import { testScenarios } from '../scenes/test-scenarios';
 import { isArcaneSpell } from '../engine/magic';
 import { spells } from '../data/index';
 import type { Combatant } from '../engine/types';
-import type { RaisonDuRefus, RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import type { Get } from './flowTypes';
 import { composerLeJeu } from '../hote/catalogue';
@@ -101,7 +101,7 @@ const contexte = (j: Partie | Banc): ActionCtx => {
   const s = etatDe(j);
   return { scene: s.scene, active: activeCombatant(s.battle!)!, battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime };
 };
-const refusDit = (partie: Partie): RefusDuCanal | undefined => partie.etat().refus?.raison;
+const refusPose = (partie: Partie): RaisonDuRefus | undefined => partie.etat().refus?.raison;
 /** Le verrou du Brisé sur l'Action de `c` (LDB 16 l.52), dit au siège. */
 const verrouDuBrise = (c: Combatant): RaisonDuRefus => ({ motif: 'stateLockFlee', qui: nomDe(c), etat: { id: 'brise' } });
 
@@ -149,7 +149,7 @@ describe('Course (LDB 15 l.41) : « la distance couverte vient en plus de celle 
       expect(actionGate('course', contexte(partie))).toEqual({ ok: false, reason: { motif: 'actionSpent' } });
       envoyer(partie, 'armerLIntention', 'course');
       expect(partie.etat().localIntent?.actionId, 'la Course refusée a armé sa portée').not.toBe('course');
-      expect(refusDit(partie)).toEqual({ motif: 'actionSpent' });
+      expect(refusPose(partie)).toEqual({ motif: 'actionSpent' });
     } finally {
       partie.fermer();
     }
@@ -250,7 +250,7 @@ describe('Clic d’attaque : les refus élémentaires du tour (`refusDuTour.ts`)
       envoyer(partie, 'cliquerLaCase', { ...E.pos! }, E.id, { confirm: true });
       expect(partie.etat().pendingAttack ?? null).toBeNull();
       expect(refusVerrouDAction(H, CAT)).toEqual(verrouDuBrise(H));
-      expect(refusDit(partie)).toEqual(verrouDuBrise(H));
+      expect(refusPose(partie)).toEqual(verrouDuBrise(H));
     } finally {
       partie.fermer();
     }
@@ -325,7 +325,7 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
       expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: false, reason: { motif: 'actionSpent' } });
       envoyer(partie, 'rompreLEngagement');
       expect(partie.etat().pendingDisengage).toBeNull();
-      expect(refusDit(partie)).toEqual({ motif: 'actionSpent' });
+      expect(refusPose(partie)).toEqual({ motif: 'actionSpent' });
     } finally {
       partie.fermer();
     }
@@ -379,7 +379,7 @@ describe('Commits publics sous un État qui verrouille l’Action (LDB 16 l.52) 
         poserLEtat(H, 'brise', 1, catalogueDuProcessus());
         jouer(partie, partie.envoyer(commit(H, E)));
         expect(partie.etat().pendingCascade).toBeNull();
-        expect(refusDit(partie)).toEqual(verrouDuBrise(H));
+        expect(refusPose(partie)).toEqual(verrouDuBrise(H));
       } finally {
         partie.fermer();
       }
