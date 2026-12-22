@@ -172,7 +172,7 @@ describe('l’Auberge relais', () => {
   }, 60_000);
 
   it('reprise en expédition : le membre resté à l’auberge mange et récupère, le voyageur vit sur son sac', () => {
-    const { e, id } = avecUnBlesse(8);
+    const { e, id } = avecUnBlesse(9);
     const voyageur = e.roster.find((x) => x.c.id !== id)!.c.id;
     expect(partir(e, 'reikwald', [voyageur])).toBeNull();
     e.modifierContenu((contenu) => {
@@ -366,7 +366,7 @@ describe('le soin de l’hospice', () => {
   }
 
   it('le chirurgien mène l’opération jusqu’à la plaie réparée, puis arrête l’Hémorragie qui reste', () => {
-    const { e, id, refus } = operer(2, 4);
+    const { e, id, refus } = operer(2, 2);
     try {
       expect(refus).toBeNull();
       const opere = e.heros(id)!.c;
@@ -378,7 +378,7 @@ describe('le soin de l’hospice', () => {
   });
 
   it('opéré, le héros est soigné entre deux passes, le chirurgien n’abandonne qu’au seuil des Blessures critiques, et il séjourne une semaine à l’hospice', () => {
-    const { e, id, refus } = operer(2, 3);
+    const { e, id, refus } = operer(2, 1);
     try {
       expect(refus).toBeNull();
       const opere = e.heros(id)!.c;

@@ -342,7 +342,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 
   it('au bourg la bande vend, livre deux batailles ; chaque bande adverse quitte le monde, l’interlude mené jusqu’à sa clôture n’en nomme aucun', () => {
-    const stockage = stockageDUneBande(4, 5);
+    const stockage = stockageDUneBande(1, 5);
     let p = page(stockage);
     p.geste('bourg');
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);
@@ -377,7 +377,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 
   it('l’interlude tient seul le lieu, reprend l’Activité du chef et rend la main à la partie à la clôture (#5742)', () => {
-    const stockage = stockageDUneBande(12, 5);
+    const stockage = stockageDUneBande(1, 5);
     const p = page(stockage);
     const chef = p.gardee().party[0]!.id;
     const valider = '.vue .ecran-plein.lieu [data-zone="fenetre.gestes"] [data-id="fenetreValider@interlude"]';
@@ -706,8 +706,8 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
 
-  /** La graine où la bataille menée au clic est la plus courte, mesurées de 1 à 7 et 11. */
-  const GRAINE_COURTE = 2;
+  /** La graine où la bataille menée au clic est la plus courte, mesurées de 1 à 11. */
+  const GRAINE_COURTE = 4;
   /** Une graine où la bataille basculée en auto ne laisse aucun mort au groupe. */
   const GRAINE_SANS_MORT = 11;
 
@@ -824,31 +824,29 @@ describe('les variantes d’espèce de la page malepierre, sous la règle de sa 
   }, 60_000);
 
   it('un gobelin choisi Venimeux à sa création, seul contre un adversaire, l’empoisonne en bataille du coup qui le blesse, et sa fiche montre le Venin', () => {
-    const stockage = stockageEnMemoire();
-    const p = page(stockage, 2);
-    aLaVariante(p, 'gobelins');
-    const lue = reprendre(stockage)!;
-    const venin = entreeDe('traits', 'venin', lue.partie.etat().catalogue)!.label;
-    lue.partie.fermer();
-    const options = [...p.racine.querySelectorAll<HTMLElement>('[data-piece="choix"] .ligne-de-liste[data-jeu]')];
-    p.cliquer(options.find((b) => b.textContent?.trim() === venin) ?? null);
-    p.cliquer(p.$('[data-piece="pas-du-parcours"] [data-id="suivante"]'));
-    p.achever();
-    const o = reprendre(stockage)!;
-    try {
-      const [gobelin, ...autres] = o.partie.etat().party;
-      expect([gobelin!.species, autres], 'le gobelin seul au groupe : tout coup du groupe est le sien').toEqual(['gobelins', []]);
-      const fiche = vueDeGestion(o, { fiche: { porteur: gobelin!.id } }, refusDuJeu).zones['fiche.sections'];
-      expect(fiche.flatMap((e) => e.elements).filter((x): x is Puce => x.type === 'puce').map((x) => x.libelle), 'le Venin à la fiche').toContain(venin);
-    } finally {
-      o.partie.fermer();
-    }
-    // L'adversaire de chaque essai est le brouillon suivant de la partie rechargée, levé par la porte : le premier
-    // combat où le gobelin blesse est retenu.
-    for (let essai = 0; essai < 10; essai++) {
+    // Chaque essai est une page à sa graine : le premier combat où le gobelin blesse est retenu.
+    for (let graine = 1; graine <= 10; graine++) {
+      const stockage = stockageEnMemoire();
+      const p = page(stockage, graine);
+      aLaVariante(p, 'gobelins');
+      const lue = reprendre(stockage)!;
+      const venin = entreeDe('traits', 'venin', lue.partie.etat().catalogue)!.label;
+      lue.partie.fermer();
+      const options = [...p.racine.querySelectorAll<HTMLElement>('[data-piece="choix"] .ligne-de-liste[data-jeu]')];
+      p.cliquer(options.find((b) => b.textContent?.trim() === venin) ?? null);
+      p.cliquer(p.$('[data-piece="pas-du-parcours"] [data-id="suivante"]'));
+      p.achever();
+      const o = reprendre(stockage)!;
+      try {
+        const [gobelin, ...autres] = o.partie.etat().party;
+        expect([gobelin!.species, autres], 'le gobelin seul au groupe : tout coup du groupe est le sien').toEqual(['gobelins', []]);
+        const fiche = vueDeGestion(o, { fiche: { porteur: gobelin!.id } }, refusDuJeu).zones['fiche.sections'];
+        expect(fiche.flatMap((e) => e.elements).filter((x): x is Puce => x.type === 'puce').map((x) => x.libelle), 'le Venin à la fiche').toContain(venin);
+      } finally {
+        o.partie.fermer();
+      }
       const partie = reprendre(stockage)!;
       try {
-        for (let i = 0; i < essai; i++) partie.partie.tirerUnBrouillon();
         const [gobelin] = partie.partie.etat().party;
         const { adversaire } = leverLaBandeAdverse(partie, 1);
         const issue = livrerBataille(partie, adversaire);
@@ -861,6 +859,6 @@ describe('les variantes d’espèce de la page malepierre, sous la règle de sa 
         partie.partie.fermer();
       }
     }
-    throw new Error('aucun des dix adversaires n’a été blessé par le gobelin');
+    throw new Error('aucune des dix graines ne donne un adversaire blessé par le gobelin');
   }, 60_000);
 });

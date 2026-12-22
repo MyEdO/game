@@ -118,7 +118,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
   });
 
   it('la déroute draine le gain de l’expédition ; le héros qui n’en revient pas lègue sa bourse aux survivants', () => {
-    const { e, idsDuGroupe, groupe, restes } = enRoute(SUBMERGE, 2);
+    const { e, idsDuGroupe, groupe, restes } = enRoute(SUBMERGE, 5);
     gagnerEnRoute(e, 40);
     const [perdu, ...autres] = idsDuGroupe;
     e.heros(perdu)!.c.fate = 0;

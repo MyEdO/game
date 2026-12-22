@@ -20,8 +20,8 @@ describe('la cache piégée, salle à choix', () => {
 
   it('sous la 4e, fouiller : le héros choisi jette et lui seul reçoit la lame ; réussi, la bourse est prise', () => {
     const issues = new Set<boolean>();
-    // Graines mesurées de 1 à 4 : 1, la fouille manquée ; 4, la première réussie.
-    for (const g of [1, 4]) {
+    // Graines mesurées de 1 à 4 : 1, la fouille réussie ; 2, la première manquée.
+    for (const g of [1, 2]) {
       const e = devant('tresor', g, [], '4e');
       const choisi = e.roster[NONNE].c.id;
       const avant = blessures(e);
@@ -90,7 +90,7 @@ describe('la cache piégée, salle à choix', () => {
   });
 
   it('un héros qui saigne jette d’abord : le temps de l’action court après le Test, puis il est repris hors de combat (#2689)', () => {
-    const e = devant('tresor', 8, ['chasseur']);
+    const e = devant('tresor', 9, ['chasseur']);
     const h = herosDuGroupe(e).find(duProfil(e, 'chasseur'))!;
     h.c.wounds.current = 2; poserLEtat(h.c, COND.hemorragique, 2, catalogueDuProcessus(), { auteur: null });
     const r = recit(agirDansLaSalle(e, 'desarmer', h.c.id));
