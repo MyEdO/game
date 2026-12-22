@@ -352,7 +352,8 @@ export function refusDeLEntite(ent: EntiteAJuger, cat: Catalogue): FauteDEntite[
       }
     }
     ((ent.combat?.talents ?? []) as readonly { id: string; times?: number }[]).forEach((t, rang) => {
-      const max = entreeDe('talents', t.id, cat)?.max;
+      const maxi = entreeDe('talents', t.id, cat)?.max;
+      const max = maxi !== null && typeof maxi === 'object' && 'parSpecialisation' in maxi ? maxi.parSpecialisation : maxi;
       if (typeof max === 'number' && (t.times ?? 1) > max) fautes.push({ chemin: ['combat', 'talents', rang, 'times'], message: `Talent « ${t.id} » ×${t.times} au-delà de son Maxi ${max} (LDB 10 l.18)` });
     });
     for (const message of refusDesGabarits((ent.combat?.gabarits ?? []) as readonly GabaritApplique[], ent.creature?.id, cat)) fautes.push({ chemin: ['combat', 'gabarits'], message });

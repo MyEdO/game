@@ -157,11 +157,12 @@ export { armeDeLaRecharge, rechargeDuTour, seuilDeRecharge } from './monde/shipP
 export { armesDuCombattant } from './equipementDessine';
 export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
 export {
+  cibleDuJetDeCombat,
   cibleDuTest,
   libellesDesDifficultes,
-  probabiliteDeReussite,
   type VerdictDuJet,
 } from '../engine/tests';
+export { chancesDuJet } from './soldeDuJet';
 export { actesDuSoinPayant, previsualiserLeTest, voiesDuTestDeFlux } from './combatEffects';
 export { TIME_COST } from '../engine/timeCost';
 export { encumbrancePenalties } from '../engine/encumbrance';
@@ -782,7 +783,7 @@ export { TITRE_DE_LA_NUIT, gesteDuRepos } from './restFlow';
 export { gesteDeLaisserPasserLeTemps } from './horloge';
 export { fenetreDuButin, REGLAGES_DU_BUTIN } from './fenetreDuButin';
 export { fenetreDeDetermination } from './determinationDuJet';
-export { bandeCourante } from './rollFlowSpecs';
+export { bandeCourante, chancesDuSoin } from './rollFlowSpecs';
 export {
   libelleDuGeste,
   libelleDuReglage,

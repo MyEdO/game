@@ -1808,7 +1808,8 @@
           "kind": "test",
           "test": {
             "characteristic": "dexterite",
-            "difficulty": "accessible"
+            "difficulty": "accessible",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -2455,7 +2456,8 @@
                 },
                 "difficulty": "complexe"
               }
-            ]
+            ],
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -4798,7 +4800,8 @@
               "skill": {
                 "id": "calme"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -5729,7 +5732,8 @@
                 "id": "calme"
               },
               "difficulty": "complexe",
-              "label": "Goinfre costaud"
+              "label": "Goinfre costaud",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -5870,7 +5874,8 @@
               "id": "esquive"
             },
             "difficulty": "intermediaire",
-            "label": "La Gueule"
+            "label": "La Gueule",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "effet",
@@ -8728,7 +8733,8 @@
                         "spec": "vie"
                       }
                     }
-                  }
+                  },
+                  "menace": "magie"
                 }
               }
             ]
@@ -9475,7 +9481,8 @@
                   "skill": {
                     "id": "resistance"
                   },
-                  "difficulty": "accessible"
+                  "difficulty": "accessible",
+                  "menace": "magie"
                 },
                 "reussite": {
                   "kind": "sequence",
@@ -9529,7 +9536,8 @@
                     "skill": {
                       "id": "resistance"
                     },
-                    "difficulty": "difficile"
+                    "difficulty": "difficile",
+                    "menace": "magie"
                   },
                   "reussite": {
                     "kind": "sequence",
@@ -10375,7 +10383,8 @@
               "skill": {
                 "id": "calme"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -10844,7 +10853,8 @@
             "skill": {
               "id": "resistance"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -11025,7 +11035,8 @@
             "skill": {
               "id": "resistance"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -11513,7 +11524,8 @@
             "skill": {
               "id": "resistance"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -11702,7 +11714,8 @@
             "skill": {
               "id": "calme"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -11885,7 +11898,8 @@
             "opposed": {
               "attacker": "force-mentale"
             },
-            "label": "Malédiction de Tzeentch"
+            "label": "Malédiction de Tzeentch",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -12260,7 +12274,8 @@
         {
           "kind": "test",
           "test": {
-            "characteristic": "agilite"
+            "characteristic": "agilite",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -17726,7 +17741,8 @@
             "skill": {
               "id": "esquive"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "effet",
@@ -18051,7 +18067,8 @@
             "skill": {
               "id": "esquive"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -18624,7 +18641,8 @@
             "skill": {
               "id": "esquive"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -19123,7 +19141,8 @@
           "test": {
             "characteristic": "force-mentale",
             "difficulty": "intermediaire",
-            "label": "Résister à la pétrification"
+            "label": "Résister à la pétrification",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -19439,7 +19458,8 @@
           "test": {
             "characteristic": "force-mentale",
             "difficulty": "intermediaire",
-            "label": "Résister à la pétrification"
+            "label": "Résister à la pétrification",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -20354,7 +20374,8 @@
                 "crossTest": {
                   "characteristic": "agilite",
                   "difficulty": "intermediaire",
-                  "label": "Cri de guerre du Druide"
+                  "label": "Cri de guerre du Druide",
+                  "menace": "magie"
                 }
               }
             ]
@@ -20546,7 +20567,8 @@
           "kind": "test",
           "test": {
             "characteristic": "force",
-            "label": "Êtres du dessous"
+            "label": "Êtres du dessous",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -20753,7 +20775,8 @@
             "test": {
               "characteristic": "force-mentale",
               "difficulty": "accessible",
-              "label": "Transformation en arbre"
+              "label": "Transformation en arbre",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -21506,7 +21529,8 @@
               "id": "resistance"
             },
             "difficulty": "difficile",
-            "label": "Mistral de la stratosphère"
+            "label": "Mistral de la stratosphère",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -22078,7 +22102,8 @@
               "skill": {
                 "id": "esquive"
               },
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -22574,7 +22599,8 @@
           "alors": {
             "kind": "test",
             "test": {
-              "characteristic": "force-mentale"
+              "characteristic": "force-mentale",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -22655,7 +22681,8 @@
           "kind": "test",
           "test": {
             "characteristic": "force-mentale",
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -23137,7 +23164,8 @@
             "skill": {
               "id": "esquive"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -23520,7 +23548,8 @@
             "skill": {
               "id": "calme"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -23550,7 +23579,8 @@
                   "skill": {
                     "id": "calme"
                   },
-                  "difficulty": "facile"
+                  "difficulty": "facile",
+                  "menace": "magie"
                 },
                 "reussite": {
                   "kind": "sequence",
@@ -23777,7 +23807,8 @@
             "characteristic": "force-mentale",
             "opposed": {
               "attacker": "force-mentale"
-            }
+            },
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -23880,7 +23911,8 @@
             "skill": {
               "id": "calme"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -23935,7 +23967,8 @@
                         "skill": {
                           "id": "calme"
                         },
-                        "difficulty": "intermediaire"
+                        "difficulty": "intermediaire",
+                        "menace": "magie"
                       },
                       "reussite": {
                         "kind": "sequence",
@@ -24008,7 +24041,8 @@
                   "kind": "test",
                   "test": {
                     "characteristic": "force-mentale",
-                    "difficulty": "intermediaire"
+                    "difficulty": "intermediaire",
+                    "menace": "magie"
                   },
                   "reussite": {
                     "kind": "sequence",
@@ -24092,7 +24126,8 @@
               "skill": {
                 "id": "calme"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -24376,7 +24411,8 @@
                   "skill": {
                     "id": "calme"
                   },
-                  "difficulty": "intermediaire"
+                  "difficulty": "intermediaire",
+                  "menace": "magie"
                 },
                 "reussite": {
                   "kind": "sequence",
@@ -24446,7 +24482,8 @@
                               "skill": {
                                 "id": "calme"
                               },
-                              "difficulty": "intermediaire"
+                              "difficulty": "intermediaire",
+                              "menace": "magie"
                             },
                             "reussite": {
                               "kind": "sequence",
@@ -24687,7 +24724,8 @@
                   "exceptGroups": [
                     "demon",
                     "mort-vivant"
-                  ]
+                  ],
+                  "menace": "magie"
                 },
                 "reussite": {
                   "kind": "sequence",
@@ -25049,7 +25087,8 @@
             "skill": {
               "id": "athletisme"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -25223,7 +25262,8 @@
                       "skill": {
                         "id": "calme"
                       },
-                      "difficulty": "accessible"
+                      "difficulty": "accessible",
+                      "menace": "magie"
                     },
                     "durationWeeks": {
                       "bonusOf": "force-mentale"
@@ -25251,7 +25291,8 @@
                         "skill": {
                           "id": "calme"
                         },
-                        "difficulty": "accessible"
+                        "difficulty": "accessible",
+                        "menace": "magie"
                       },
                       "durationHours": {
                         "times": {
@@ -25281,7 +25322,8 @@
                         "skill": {
                           "id": "calme"
                         },
-                        "difficulty": "accessible"
+                        "difficulty": "accessible",
+                        "menace": "magie"
                       },
                       "durationHours": {
                         "bonusOf": "force-mentale"
@@ -25318,7 +25360,8 @@
                         "skill": {
                           "id": "calme"
                         },
-                        "difficulty": "accessible"
+                        "difficulty": "accessible",
+                        "menace": "magie"
                       },
                       "durationHours": {
                         "times": {
@@ -25348,7 +25391,8 @@
                         "skill": {
                           "id": "calme"
                         },
-                        "difficulty": "accessible"
+                        "difficulty": "accessible",
+                        "menace": "magie"
                       },
                       "durationHours": {
                         "bonusOf": "force-mentale"
@@ -25374,7 +25418,8 @@
                       "skill": {
                         "id": "calme"
                       },
-                      "difficulty": "accessible"
+                      "difficulty": "accessible",
+                      "menace": "magie"
                     },
                     "durationHours": {
                       "bonusOf": "force-mentale"
@@ -25624,7 +25669,8 @@
             "skill": {
               "id": "calme"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -25932,7 +25978,8 @@
             "skill": {
               "id": "resistance"
             },
-            "difficulty": "complexe"
+            "difficulty": "complexe",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -26305,7 +26352,8 @@
               "test": {
                 "characteristic": "force-mentale",
                 "difficulty": "complexe",
-                "label": "Bête indomptée"
+                "label": "Bête indomptée",
+                "menace": "magie"
               },
               "reussite": {
                 "kind": "sequence",
@@ -26521,7 +26569,8 @@
               "id": "esquive"
             },
             "difficulty": "accessible",
-            "label": "Éveil du bois"
+            "label": "Éveil du bois",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -27026,7 +27075,8 @@
                 "id": "calme"
               },
               "difficulty": "difficile",
-              "label": "Transe ambrée"
+              "label": "Transe ambrée",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -27636,7 +27686,8 @@
               "characteristic": "endurance",
               "opposed": {
                 "attacker": "force-mentale"
-              }
+              },
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -27710,7 +27761,8 @@
             "characteristic": "force-mentale",
             "opposed": {
               "attacker": "force-mentale"
-            }
+            },
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -27976,7 +28028,8 @@
             "skill": {
               "id": "calme"
             },
-            "difficulty": "accessible"
+            "difficulty": "accessible",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -28202,7 +28255,8 @@
             "skill": {
               "id": "resistance"
             },
-            "difficulty": "facile"
+            "difficulty": "facile",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -28330,7 +28384,8 @@
             "skill": {
               "id": "resistance"
             },
-            "difficulty": "accessible"
+            "difficulty": "accessible",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -29332,7 +29387,8 @@
               "skill": {
                 "id": "calme"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "effet",
@@ -29676,7 +29732,8 @@
             "skill": {
               "id": "resistance"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -29762,7 +29819,8 @@
             "skill": {
               "id": "resistance"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -30113,7 +30171,8 @@
             "skill": {
               "id": "resistance"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -30384,7 +30443,8 @@
             "skill": {
               "id": "resistance"
             },
-            "difficulty": "complexe"
+            "difficulty": "complexe",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -30556,7 +30616,8 @@
             "skill": {
               "id": "calme"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -30730,7 +30791,8 @@
               "skill": {
                 "id": "esquive"
               },
-              "difficulty": "accessible"
+              "difficulty": "accessible",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -31068,7 +31130,8 @@
             "skill": {
               "id": "resistance"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -31166,7 +31229,8 @@
               "skill": {
                 "id": "resistance"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -31280,7 +31344,8 @@
                         "skill": {
                           "id": "resistance"
                         },
-                        "difficulty": "difficile"
+                        "difficulty": "difficile",
+                        "menace": "magie"
                       },
                       "reussite": {
                         "kind": "sequence",
@@ -31392,7 +31457,8 @@
             "skill": {
               "id": "resistance"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -31861,7 +31927,8 @@
             "opposed": {
               "attacker": "initiative",
               "attackerSkill": "intuition"
-            }
+            },
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -31930,7 +31997,8 @@
         {
           "kind": "test",
           "test": {
-            "characteristic": "force-mentale"
+            "characteristic": "force-mentale",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -32252,7 +32320,8 @@
             "skill": {
               "id": "calme"
             },
-            "difficulty": "accessible"
+            "difficulty": "accessible",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -32980,7 +33049,8 @@
             "skill": {
               "id": "calme"
             },
-            "difficulty": "difficile"
+            "difficulty": "difficile",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -33135,7 +33205,8 @@
                 },
                 "crans": -1
               }
-            ]
+            ],
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -33730,7 +33801,8 @@
             "skill": {
               "id": "calme"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -34626,7 +34698,8 @@
             "skill": {
               "id": "calme"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -35063,7 +35136,8 @@
               "skill": {
                 "id": "calme"
               },
-              "difficulty": "accessible"
+              "difficulty": "accessible",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -35474,7 +35548,8 @@
             "skill": {
               "id": "athletisme"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -36608,7 +36683,8 @@
             "skill": {
               "id": "resistance"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -37267,7 +37343,8 @@
               "skill": {
                 "id": "calme"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -37470,7 +37547,8 @@
               "skill": {
                 "id": "resistance"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -40353,7 +40431,8 @@
             "skill": {
               "id": "athletisme"
             },
-            "difficulty": "tresDifficile"
+            "difficulty": "tresDifficile",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -40526,7 +40605,8 @@
             "skill": {
               "id": "resistance"
             },
-            "difficulty": "difficile"
+            "difficulty": "difficile",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -40629,7 +40709,8 @@
             "skill": {
               "id": "esquive"
             },
-            "difficulty": "difficile"
+            "difficulty": "difficile",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -40783,7 +40864,8 @@
           "kind": "test",
           "test": {
             "characteristic": "intelligence",
-            "difficulty": "accessible"
+            "difficulty": "accessible",
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",
@@ -42823,7 +42905,8 @@
             "kind": "test",
             "test": {
               "characteristic": "force-mentale",
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -42933,7 +43016,8 @@
             "characteristic": "force-mentale",
             "opposed": {
               "attacker": "force-mentale"
-            }
+            },
+            "menace": "magie"
           },
           "reussite": {
             "kind": "sequence",

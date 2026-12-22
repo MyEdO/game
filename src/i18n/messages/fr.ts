@@ -5174,6 +5174,7 @@ export const fr = {
   'slot.maxNone': 'Aucun',
   'slot.maxBonusOf': 'Bonus de {char}',
   'slot.maxSortsDuDomaine': 'Sorts du Domaine choisi',
+  'slot.maxParSpecialisation': '{n} par spécialisation',
 
   'elan.cout.avantage': '{cout} Av.',
   'elan.cout.momentum': '{cout} Momentum',
