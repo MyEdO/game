@@ -247,11 +247,10 @@ export interface PretireOffert {
   refus: RaisonDuRefus | null;
 }
 
-/** Chaque pré-tiré de la donnée (`pregens`, dans son ordre) que le cœur de la partie admet (`refusDeLEdition`), tel que
- *  le groupe de `s` le recrute. MyEdO/game#7525 */
+/** Chaque pré-tiré de la donnée (`pregens`, dans son ordre) tel que le groupe de `s` le recrute. */
 export function pretiresOfferts(s: EtatDeLEntree): PretireOffert[] {
   const cat = catalogueDu(s);
-  return collectionDuCatalogue('pregens', cat).filter((d) => refusDeLEdition(editionDeLEngagement({ pretire: d.id }, cat), cat) === null).map((d) => ({
+  return collectionDuCatalogue('pregens', cat).map((d) => ({
     id: d.id,
     nom: d.label,
     espece: entreeDe('species', d.species.id, cat)?.label ?? null,
