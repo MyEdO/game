@@ -13112,6 +13112,82 @@
     "saisons": [
       "automne",
       "hiver"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "augmentWeapon",
+                "onHitEffects": [
+                  {
+                    "trigger": "onHit",
+                    "on": "victime",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "woundsDealt",
+                        "op": ">",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "test",
+                        "test": {
+                          "characteristic": "endurance",
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "complexe",
+                          "onlyGroups": [
+                            "mort-vivant"
+                          ],
+                          "menace": "poison"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "empoisonne"
+                                },
+                                "value": 1,
+                                "onlyGroups": [
+                                  "mort-vivant"
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "diseaseTestMod",
+                "diseases": [
+                  "blessure-purulente"
+                ],
+                "amount": 20
+              }
+            ]
+          }
+        }
+      }
     ]
   },
   {

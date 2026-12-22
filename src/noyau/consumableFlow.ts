@@ -19,7 +19,7 @@ import { cleDeDose, consommableDe, consumableUntilTime, bakeConsumableFlow, dose
 import { catalogueDu } from '../engine/catalogueDu';
 import { ficheDObjetPorte } from '../engine/items';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
-import { evalCondition, executerFlow, type ArretDeFlow, type ConditionCtx } from '../engine/flowCore';
+import { evalCondition, executerFlow, type ArretDeFlow, type ConditionCtx, type FlowTest } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -81,7 +81,7 @@ function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flo
       const cc = drinkerCtx(get(), hero);
       // Test non joué (Bonnet de fou : `exceptGroups: ['peau-verte']`, LDB 71 l.20) : la séquence
       // continue dans CETTE exécution.
-      if (!resoudreFlowTest(node.test, { cc, sujet: hero }).joue) return undefined;
+      if (!resoudreFlowTest(node.test, { cc, sujet: hero, catalogue: get().catalogue }).joue) return undefined;
       const after = reste();
       // Le BUVEUR encaisse seul ce que le produit lui fait (LDB 12 l.197) — défaut de la VOIE,
       // tri-état : la donnée le rouvre là où le Test n'est pas une résistance (`noSupport:false`,
@@ -101,19 +101,19 @@ function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flo
   });
 }
 
-/** Les ops que le Flow d'un consommable pose à son buveur, chaque `si` jugé sur lui (`cc`) et chaque `choix` par ses
- *  deux branches : à la réussite de ses Tests (`issues: 'reussite'`), ou à l'une quelconque de leurs issues
+/** Les ops que le Flow d'un consommable pose à son buveur, chaque `si` jugé sur lui (`cc`), chaque Test qu'il ne joue pas
+ *  (`joue`) sauté et chaque `choix` par ses deux branches : à la réussite de ses Tests (`issues: 'reussite'`), ou à l'une quelconque de leurs issues
  *  (`'toutes'`) ; `null` si une feuille atteinte n'est pas une op : son effet ne se lit pas en ops. */
-function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes'): GameOp[] | null {
+function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes', joue: (test: FlowTest) => boolean): GameOp[] | null {
   const de = (fs: (Flow | undefined)[]): GameOp[] | null => {
-    const parts = fs.filter((x): x is Flow => !!x).map((x) => opsAtteintes(x, cc, issues));
+    const parts = fs.filter((x): x is Flow => !!x).map((x) => opsAtteintes(x, cc, issues, joue));
     return parts.some((p) => p == null) ? null : parts.flatMap((p) => p!);
   };
   switch (f.kind) {
     case 'effet': return f.effet.type === 'ops' ? f.effet.ops : null;
     case 'sequence': return de(f.etapes);
     case 'si': return de([evalCondition(f.condition, cc) ? f.alors : f.sinon]);
-    case 'test': return de(issues === 'reussite' ? [f.reussite] : [f.reussite, f.echec]);
+    case 'test': return !joue(f.test) ? [] : de(issues === 'reussite' ? [f.reussite] : [f.reussite, f.echec]);
     case 'choix': return de([f.oui, f.non]);
   }
 }
@@ -146,8 +146,9 @@ export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: I
   const dose = doseDe(s, item);
   if (dose && doseDejaPrise(hero, dose.cle, dose.periode, dose.jour)) return t(`cs.doseDejaPrise.${dose.periode}`, { name: nomDe(hero), item: item.label });
   const cc = drinkerCtx(s, hero);
-  if (opsAtteintes(flow, cc, 'toutes')?.length === 0) return t('cs.consommableSansEffet', { name: nomDe(hero), item: item.label });
-  const ops = opsAtteintes(flow, cc, 'reussite');
+  const joue = (test: FlowTest): boolean => resoudreFlowTest(test, { cc, sujet: hero, catalogue: catalogueDu(s) }).joue;
+  if (opsAtteintes(flow, cc, 'toutes', joue)?.length === 0) return t('cs.consommableSansEffet', { name: nomDe(hero), item: item.label });
+  const ops = opsAtteintes(flow, cc, 'reussite', joue);
   const source: EffectSource | undefined = item.trappingId ? { kind: 'objet', id: item.trappingId } : undefined;
   const raison = ops ? reussiteSansObjet(hero, ops, { catalogue: catalogueDu(s), avantLeJet: true, ...(source ? { source } : {}) }) : null;
   return raison ? t('cs.consommableSansObjet', { raison: humanizeSansObjet(raison, nomDe(hero), catalogueDu(s)), item: item.label }) : null;
