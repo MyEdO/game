@@ -3,11 +3,11 @@
  * `noyau/favorFlow.ts`) et l'écran d'interlude les lisent, sans que l'un importe l'autre.
  * Le geste applique le verdict en tête (`refuseSi`) ; l'écran le lit sans le recalculer.
  */
-import { positionDuGroupe } from './compagnies';
+import { effectifDeLaCompagnie, positionDuGroupe } from './compagnies';
 import { auNouveauMonde, lieuDuGroupe, milieuxDe, niveauQuiSuit, ouSeTient, regionDe, trouveDans, type PlaceService } from './worldMap';
 import { avecLaBenediction, etablissementsBatis, laisseLaBenediction, litLaBenediction, structuresVacantes } from '../engine/croissances';
 import type { IdDEtablissement } from '../lib/idDeLieu';
-import { refusDeBatir, refusDeDevelopper } from './developpement';
+import { bienDuHeros, refusDeBatir, refusDeDevelopper } from './developpement';
 import { fretDuLieu } from './etatsDesLieux';
 import { nomDeLaSourceDeSpecs } from '../engine/traits/dispatch';
 import { facteurDePrixALaNaissance } from '../engine/size';
@@ -69,7 +69,7 @@ import {
 } from './entreprises';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { SourceAtteinte } from '../engine/croissances';
-import { etablissementDe } from '../engine/factions';
+import { etablissementDe, memeVille, tenantDe } from '../engine/factions';
 import { possesses, testValue, type TestDesigne } from '../engine/skills';
 import { maxBy } from '../engine/pick';
 import { rollLine, type RollLineParts } from './ligneDeJet';
@@ -734,7 +734,7 @@ export function opsCiblees(ops: GameOp[], vise: TraitPsyVise | undefined, specia
 
 /** Ce que la composition choisit hors des cibles et pose dans le Flow d'une entrée d'offre (`flowDeLActivite`) : la sorte
  *  bâtie, sa Bénédiction et sa divinité, le navire construit, le montant (mise, Timber ou dette remboursée), la Taille du lieu du groupe,
- *  et ce que des héros investissent dans l'Entreprise fondée ou développée, son établissement quand elle se développe. */
+ *  ce que des héros investissent dans l'Entreprise fondée ou développée, et l'établissement que l'Activité développe. */
 export interface ChoixDuFlow {
   batiment?: IdDeSorteDEtablissement; benediction?: Id<'spell'>; dieu?: Id<'god'>; vehicule?: IdDeVehicule; montant?: number; taille?: number;
   entreprise?: ApportsDEntreprise; cible?: RefDeLieu; releve?: IdDeSource;
@@ -755,7 +755,7 @@ const litLaTaille = (v: unknown): boolean =>
  *  chaque feuille d'ops passée par `opsCiblees`, la Bénédiction et sa divinité nommant le sort qu'elle laisse à
  *  l'établissement (`avecLaBenediction`), l'expédition financée de la mise choisie, la dette remboursée du montant choisi,
  *  chaque Effet `batir` écrit sur la sorte choisie avec sa Bénédiction, sa divinité et les apports de l'Entreprise, chaque Effet `developper` sans
- *  cible écrit sur l'Entreprise du preneur, ses apports et la Source qu'il relève au choix, le navire donné sur le navire choisi, chacun de ses Tests enjeué à l'Activité (`activityStakeRef`) quand
+ *  cible écrit sur l'établissement du preneur, ses apports et la Source qu'il relève au choix, le navire donné sur le navire choisi, chacun de ses Tests enjeué à l'Activité (`activityStakeRef`) quand
  *  elle a un enjeu et que le Test ne porte pas déjà le sien, modifié par la Difficulté des ingrédients de l'ouvrage quand
  *  elle n'est pas nulle, ses modificateurs qui lisent la Taille du lieu figés sur elle, retirés sans elle. Immuable.
  *  ADE II 09 l.33 ; #1117 ; VDM 12 l.364 ; Lustria 86 l.82 ; Lustria 88 l.9, l.27, l.33, l.39-41, l.76 ; LDB 23 l.118 */
@@ -846,7 +846,7 @@ export interface AllocationDeLaComposition { debits: Record<IdDeHeros, number> }
 
 /** Le prix de l'entrée composée `c` de `def` prise par `heroId` : son prix fixe, sinon les apports non nuls de ses
  *  associés au niveau à crédit qu'elle finance (`niveauAFinancer`), le coût du niveau 1 de la sorte qu'elle bâtit
- *  (`batiment`), la mise de l'expédition qu'elle finance, la dette qu'elle rembourse, ou le prix du navire qu'elle
+ *  (`batiment`), celui du niveau suivant de l'établissement qu'elle développe (`etablissementADevelopper`), la mise de l'expédition qu'elle finance, la dette qu'elle rembourse, ou le prix du navire qu'elle
  *  construit, rabattu du fret `montant` pris au lieu ; `undefined` sans l'un ni l'autre. La mise, le remboursement et le
  *  navire sont payés par le héros. Payé à la prise de l'entrée (`conclureLaPrise`). Lustria 88 l.33, l.41, l.76 ;
  *  ADE3 06 l.24 ; ADE3 07 l.15 ; ADE3 08 l.7 */
@@ -857,6 +857,9 @@ export function prixDeLaComposition(
   if (def.prix) return def.prix;
   if (niveauAFinancer(s, heroId, def, c)) return { debits: Object.fromEntries(Object.entries(apportsDeLaComposition(heroId, c)).filter(([, n]) => n > 0)) };
   if (c.batiment !== undefined) return niveauQuiSuit({}, entreeDe('lieuxServices', c.batiment, cat)?.niveaux)?.cout;
+  const ref = etablissementADevelopper(s, heroId, def);
+  const developpe = ref && etablissementDe(s.worldMap, ref);
+  if (developpe) return niveauQuiSuit(developpe, entreeDe('lieuxServices', developpe.kind.id, cat)?.niveaux)?.cout;
   if (bornesDeLaMise(def) && c.montant !== undefined) return { montant: { brass: toBrass(toMoney({ gold: c.montant })) }, payeur: 'heros' };
   if (rembourseLaDette(def) && c.montant !== undefined) return { montant: { brass: c.montant }, payeur: 'heros' };
   const rabais = navireAConstruire(def)?.fretEnRabais;
@@ -885,11 +888,25 @@ function refusDuBatiment(s: EtatDeComposition, heroId: string, def: ActivityDef,
   return refusDit(refusDeBatir(s, c.batiment), catalogueDu(s)) ?? refusDuPrixDeLaComposition(s, heroId, def, c) ?? refusDuFinancement(s, heroId, def, c, conclue) ?? refusDeLaBenediction(s, c, conclue);
 }
 
-/** L'Activité `def` développe-t-elle l'Entreprise de son preneur (un Effet `developper` sans `cible`) ? ADE3 08 l.5 */
+/** L'Effet `developper` sans `cible` du Flow de `def` : il développe un établissement de son preneur. */
+function developpementDuPreneur(def: Pick<ActivityDef, 'flow'>): Extract<FlowDeScene, { kind: 'effet' }>['effet'] & { type: 'developper' } | undefined {
+  let effet: ReturnType<typeof developpementDuPreneur>;
+  if (def.flow) walkFlow(def.flow, (n) => (n.kind === 'effet' && n.effet.type === 'developper' && !n.effet.cible ? ((effet = n.effet), 'stop') : undefined));
+  return effet;
+}
+
+/** L'Activité `def` développe-t-elle l'Entreprise de son preneur (un Effet `developper` sans `cible` ni `sorte`) ? ADE3 08 l.5 */
 export function developpeLEntreprise(def: Pick<ActivityDef, 'flow'>): boolean {
-  let developpe = false;
-  if (def.flow) walkFlow(def.flow, (n) => (n.kind === 'effet' && n.effet.type === 'developper' && !n.effet.cible ? ((developpe = true), 'stop') : undefined));
-  return developpe;
+  const effet = developpementDuPreneur(def);
+  return effet !== undefined && !effet.sorte;
+}
+
+/** L'établissement que développe l'Activité `def` prise par `heroId` : celui de la `sorte` de son Effet `developper` qu'il
+ *  tient dans la ville du groupe (`bienDuHeros`), sinon son Entreprise ; `undefined` : aucun, ou elle n'en développe pas.
+ *  PUR. ADE3 08 l.5 ; DSLF 059 l.13 */
+export function etablissementADevelopper(s: EtatDeComposition, heroId: string, def: Pick<ActivityDef, 'flow'>): RefDeLieu | undefined {
+  const effet = developpementDuPreneur(def);
+  return effet && (effet.sorte ? bienDuHeros(s, heroId, effet.sorte.id) : entrepriseDuHeros(s, heroId));
 }
 
 /** L'Activité `def` rembourse-t-elle la dette de l'Entreprise de son preneur (op `rembourser`) ? ADE3 07 l.15 */
@@ -914,7 +931,7 @@ export interface NiveauAFinancer extends NiveauACredit { sorte: IdDeSorteDEtabli
  *  qu'elle bâtit, ou le niveau suivant de l'Entreprise du preneur qu'elle développe (`entrepriseDuHeros`) ; `undefined`
  *  sans niveau à crédit. PUR. ADE3 06 l.24 ; ADE3 08 l.5-7 */
 export function niveauAFinancer(s: EtatDeComposition, heroId: string, def: ActivityDef, c: Pick<CompositionDActivite, 'batiment'>): NiveauAFinancer | undefined {
-  const ref = developpeLEntreprise(def) ? entrepriseDuHeros(s, heroId) : undefined;
+  const ref = etablissementADevelopper(s, heroId, def);
   const service = ref && etablissementDe(s.worldMap, ref);
   const sorte = service ? service.kind.id : sortesABatir(def).length ? c.batiment : undefined;
   const entree = sorte === undefined ? undefined : entreeDe('lieuxServices', sorte, catalogueDu(s));
@@ -958,6 +975,14 @@ function refusDeDevelopperLEntreprise(s: EtatDeComposition, heroId: string, def:
   if (!ref) return t('entreprise.sansEntreprise', { name: nomDuHeros(s, heroId) });
   if (entrepriseDe(s, ref)?.dette && !offrePrise(s, heroId, def.id)?.malgreLaDette) return t('entreprise.detteEnCours');
   return refusDit(refusDeDevelopper(s, ref), catalogueDu(s)) ?? refusDuFinancement(s, heroId, def, c, conclue) ?? refusDuReleve(s, ref, c.cibles.sourceId, conclue);
+}
+
+/** Refus de développer l'établissement que tient le preneur `heroId` (`etablissementADevelopper`) : il n'en tient aucun de
+ *  cette sorte dans la ville du groupe, puis le refus de le développer (`refusDeDevelopper`) et le prix de la composition
+ *  (`prixDeLaComposition`). DSLF 059 l.5, l.13 */
+function refusDeDevelopperLeBien(s: EtatDeComposition, heroId: string, def: ActivityDef, c: CompositionDActivite): string | null {
+  const ref = etablissementADevelopper(s, heroId, def);
+  return refusDit(ref ? refusDeDevelopper(s, ref) : { motif: 'pasUnEtablissement' }, catalogueDu(s)) ?? refusDuPrixDeLaComposition(s, heroId, def, c);
 }
 
 /** Refus de la Source `sourceId` que relève au choix le niveau suivant de l'Entreprise de l'établissement `ref` : à choisir
@@ -1303,6 +1328,7 @@ function refusDeComposer(s: EtatDeComposition, heroId: string, c: CompositionDAc
     : laisseLaBenedictionALEtablissement(def) ? refusDeLActivite(s, heroId, def) ?? (etablissementDeLaComposition(s, c) ? null : aChoisir('interlude.choisir.etablissement'))
     : navireAConstruire(def) || bornesDeLaMise(def) || rembourseLaDette(def) ? refusDeLActivite(s, heroId, def) ?? refusDuMontantAChoisir(s, heroId, def, c, conclue)
     : developpeLEntreprise(def) ? refusDeLActivite(s, heroId, def) ?? refusDeDevelopperLEntreprise(s, heroId, def, c, conclue)
+    : developpementDuPreneur(def) ? refusDeLActivite(s, heroId, def) ?? refusDeDevelopperLeBien(s, heroId, def, c)
     : null;
   return refus ?? refusDOuvertureDActivite(s, heroId, def, c.cibles, conclue);
 }
@@ -1529,7 +1555,7 @@ export function preJetDActivite(
 }
 
 /** L'état que lit le devis de clôture : celui du groupe en interlude. */
-export type EtatDeCloture = Pick<Jeu, 'party' | 'bank' | 'pendingOrders' | 'gameTime' | 'entreprises' | 'worldMap' | 'compagnies' | 'compagnieDuGroupe'> & { interlude: NonNullable<Jeu['interlude']> } & Partial<CatalogueDeLaPartie>;
+export type EtatDeCloture = Pick<Jeu, 'party' | 'bank' | 'pendingOrders' | 'gameTime' | 'entreprises' | 'worldMap' | 'compagnies' | 'compagnieDuGroupe'> & EtatDesConditions & { interlude: NonNullable<Jeu['interlude']> };
 
 type LotDeCloture = NonNullable<NonNullable<Jeu['interlude']>['perHero'][string]['closeOps']>[number];
 
@@ -1556,6 +1582,8 @@ export interface DevisDeCloture {
   revenu: number;
   /** Les participants vivants qui redescendent d'un Niveau de Carrière, et leur Niveau d'arrivée. LDB 23 l.33 */
   retrogradations: { heroId: string; niveau: number }[];
+  /** Les établissements qui perdent un niveau, faute de l'entretien de leur héros. DSLF 058 l.7 */
+  entretiensManques: RefDeLieu[];
   /** Les participants vivants au dernier Niveau de leur carrière qui passent le Test de gain sans avoir pris les
    *  Revenus. CRB 048 l.19 */
   testsDeGain: string[];
@@ -1596,10 +1624,31 @@ export function interetsDeCloture(s: EtatDeCloture): InteretDeCloture[] {
   });
 }
 
+/** Les établissements bâtis d'une sorte à `entretien` que tient un héros qui n'a pas pris cet interlude, dans leur ville,
+ *  l'Activité qui les entretient ni celle qui les a bâtis (`InterludeHeroState.activitesPrises`) : mort, en réserve ou
+ *  ailleurs, il ne l'a pas prise ; le héros d'une autre compagnie que celle du groupe n'est pas de cet interlude. PUR.
+ *  DSLF 058 l.7 ; DSLF 059 l.5 */
+export function entretiensManques(s: EtatDeCloture): RefDeLieu[] {
+  const cat = catalogueDu(s);
+  const { monde } = conditionCtxDe(s);
+  if (!monde) return [];
+  const horsDuGroupe = new Set(s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe).flatMap((c) => effectifDeLaCompagnie(s, c.id).map((h) => h.id)));
+  return (s.worldMap?.places ?? []).flatMap((lieu) => (lieu.services ?? []).flatMap((sv): RefDeLieu[] => {
+    const entretien = entreeDe('lieuxServices', sv.kind.id, cat)?.entretien;
+    const ref = { lieu: lieu.id, etablissement: sv.id };
+    const tenant = tenantDe(monde, ref);
+    if (!entretien || !sv.niveau || !tenant || !('heros' in tenant) || horsDuGroupe.has(tenant.heros.id)) return [];
+    const surPlace = monde.lieuEvalue !== undefined && memeVille(monde, monde.lieuEvalue, lieu.id);
+    const prises = surPlace ? s.interlude.perHero[tenant.heros.id]?.activitesPrises ?? [] : [];
+    return prises.some((id) => id === entretien.id || sortesABatir(garanti(activityById(id, cat), id, 'Activité prise')).includes(sv.kind.id)) ? [] : [ref];
+  }));
+}
+
 /** Le devis de clôture de l'interlude du groupe de `s`. Devoirs du rang (`devoirsDuPouvoir` du modèle), sommes
  *  remises, ouvrages et issues différées visent les participants VIVANTS (`perHero`) ; les intérêts des Entreprises du
  *  groupe (`interetsDeCloture`), puis, sous la règle `argent-a-gaspiller`, le gaspillage de toutes ses bourses après les
- *  intérêts, et la pièce du participant sans Revenus, reste de ce gaspillage ; les dépôts, ceux du groupe. LDB 21 l.108-110 ; LDB 23 l.15, l.33, l.191 ; CRB 044 l.25 ; CRB 047 l.93 ;
+ *  intérêts, et la pièce du participant sans Revenus, reste de ce gaspillage ; les entretiens manqués (`entretiensManques`) ;
+ *  les dépôts, ceux du groupe. LDB 21 l.108-110 ; LDB 23 l.15, l.33, l.191 ; CRB 044 l.25 ; CRB 047 l.93 ;
  *  CRB 048 l.19, l.176 ; ADE3 07 l.19 ; MyEdO/game#7129 */
 export function devisDeCloture(s: EtatDeCloture): DevisDeCloture {
   const cat = catalogueDu(s);
@@ -1628,6 +1677,7 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture {
       const d = devoirs(h);
       return d.type === 'retrogradation' && (h.careerLevel ?? 1) >= d.niveau ? [{ heroId: h.id, niveau: (h.careerLevel ?? 1) - 1 }] : [];
     }),
+    entretiensManques: entretiensManques(s),
     testsDeGain: sansRevenus
       .filter((h) => devoirs(h).type === 'testDeGain' && (h.careerLevel ?? 1) >= levelsForCareer(h.career ?? '', cat).length && voiesDeGain(h, cat).length > 0)
       .map((h) => h.id),

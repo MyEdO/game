@@ -72,6 +72,7 @@ import { estCibleType } from '../engine/psych/ciblage';
 import { sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
 import { RNG } from '../engine/dice';
 import { effectiveTalents } from '../engine/talentEffects';
+import { conditionCtxDe } from './bourseFlow';
 import { campAdvantageHooks } from './combat/advantagePool';
 import { alliesAuContactParmi } from './combat/surnombre';
 import { buildActorView } from '../engine/actorView';
@@ -369,7 +370,7 @@ export function faitsDeLArmeAdverse(weapon: Weapon, cat: Catalogue): Pick<Trigge
  *  toujours (`resolveInlineFlowTest`) : une branche de jet muette n'est jamais acceptable. */
 function resoudreSansRouteur(t: Combatant, actor: Combatant, flow: Flow, ctx: OpsCtx, get?: Get, set?: SetFn): EntreeDuJournal[] {
   if (flow.kind === 'test' || !flowHasChoiceSeulement(flow)) return resolveInlineFlowTest(t, actor, flow, ctx, get, set);
-  return runPureFlowLines(t, actor, flow, ctx);
+  return runPureFlowLines(t, actor, flow, ctx, get && (() => conditionCtxDe(get()).monde));
 }
 
 /** Le Flow ne doit son caractère interactif qu'à des nœuds `choix` (aucun `test` à jouer). */
@@ -401,7 +402,7 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   // géométrie d'arène déjà injectée dans `ctx` par le dispatcher (Brisé : caché/Engagé/proximité). Gate
   // fermée ⇒ no-op (ni jet ni branche, comme `onlyGroups` — un Test top-level n'a pas d'`after`).
   const cat = catalogueDu(ctx);
-  const decision = resoudreFlowTest(ft, { cc: combatConditionCtx(c, ctx), sujet: c, catalogue: cat });
+  const decision = resoudreFlowTest(ft, { cc: combatConditionCtx(c, ctx, get && (() => conditionCtxDe(get()).monde)), sujet: c, catalogue: cat });
   if (!decision.joue) return [];
   // `base` BRUT (sans pénalité d'État) + `combatTestPenalty` une SEULE fois (RAW : −10 d'Empoisonné/Sonné/
   // Brisé compté une fois, LDB 16) — MÊME convention que `simpleTriggeredTestStep` (héros) → récupération identique.
@@ -417,7 +418,7 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   // Une branche que seul le walker de combat joue (op à crochet, op à dé) y passe dès qu'un store est là. #5676
   const lines = [entreeDuTestDeclenche(c, teste, ft, difficulty, res, ctx.source), ...(get && set && brancheDuWalkerDeCombat(branch, cat)
     ? applyTriggeredTestBranch(c, issue, { onSuccess: flow.reussite, onFail: flow.echec }, { get, set, opsCtx: { ...ctx, caster: porteur } })
-    : runPureFlowLines(c, porteur, branch, { ...ctx, rng, caster: porteur, sl: res.sl }))];
+    : runPureFlowLines(c, porteur, branch, { ...ctx, rng, caster: porteur, sl: res.sl }, get && (() => conditionCtxDe(get()).monde)))];
   // SEAM `onOwnTestFailed` (voie inline) : un Test déclenché RATÉ par le porteur émet le trigger (Crampes
   // abdominales, MSRC 16 l.152). La garde de RÉ-ENTRANCE de `fireOwnTestFailed` empêche un sous-Test résolu
   // ICI pendant le traitement (FM de palier 2) de ré-émettre. `get` absent (appelant sans store) ⇒ inerte.
@@ -629,7 +630,7 @@ export function applyTriggeredEffects(
         runCombatFlow({ get, set: ctx.set, target: t, caster: actor, label: nomDeSource(flowCtx), opsCtx: flowCtx }, eff.flow);
         continue;
       }
-      lines.push(...runPureFlowLines(t, actor, eff.flow, flowCtx));
+      lines.push(...runPureFlowLines(t, actor, eff.flow, flowCtx, () => conditionCtxDe(etat).monde));
     }
   }
   return lines;
