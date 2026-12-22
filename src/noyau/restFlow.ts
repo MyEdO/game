@@ -29,7 +29,8 @@ import type { Combatant, EffectSource } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { nomDe } from '../engine/nom';
 import { cibleMesuree, estJete, reverseRoll } from '../engine/tests';
-import { hitLocationByShape, type RollBreakdown } from '../engine/combat';
+import { type RollBreakdown } from '../engine/combat';
+import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
 import { entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus, type RecapTone } from '../engine/journal';
 import { fireClockTriggers } from './clockHooks';
@@ -58,6 +59,7 @@ import {
   protegerDeLaMaladie,
   compterLaPerteLocalisee,
   differerLeTestDeFin,
+  difficulteDeContraction,
   localiserLaMaladie,
   tirageDeDureeDeLInfection,
   infectionsActives,
@@ -66,7 +68,7 @@ import {
 } from '../engine/disease';
 import { applyOps, type OpsCtx } from '../engine/ops';
 import { flattenFlow } from '../engine/flowCore';
-import { applyFractureEnd, passiveMods } from '../engine/trauma';
+import { applyFractureEnd } from '../engine/trauma';
 import type { CouvertDuJour, DeferredUpkeepTest } from './upkeep';
 import {
   exposureTestCount,
@@ -94,10 +96,11 @@ import { calculerLesTestsDExposition, incubationPendantLeVoyage } from './exposi
 import { WORLD_STEP_OWNER } from './pendings';
 import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeStep, CascadeStepMeta, Cloture, PendingCascade } from './pendings';
-import { isRation, feedFromMeal, applyFaimTest, applySoifTest, donnerLesRations, jourSansSoins } from '../engine/provisions';
+import { isRation } from '../engine/items';
+import { feedFromMeal, applyFaimTest, applySoifTest, donnerLesRations, jourSansSoins, nourrirParLeFourrage } from '../engine/provisions';
 import { forageYield } from '../engine/travelStages';
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
-import { condCtx, payFromGroup, totalDesBourses } from './bourseFlow';
+import { bourseCouvre, condCtx, payFromGroup } from './bourseFlow';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
@@ -117,7 +120,6 @@ import { tableDeLocalisation, tablesDeLocalisation } from './tablesDeLocalisatio
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { bus, EVT } from './bus';
 import type { Jeu } from './etat';
-import { refusDit } from './codex/refus';
 
 type SceneRestPlaces = z.output<typeof restPlacesSchema>;
 
@@ -498,7 +500,7 @@ const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
   const dz = hero.diseases?.find((d) => d.id === diseaseName && d.endTestPending);
   if (!dz) return { applique };
   const suivant: DeferredUpkeepTest[] = [];
-  differerLeTestDeFin(hero, dz, differe(get, set, hero, Number(band.meta?.day), (test) => { suivant.push(test); }, cat), cat);
+  differerLeTestDeFin(hero, dz, battleRng(), differe(get, set, hero, Number(band.meta?.day), (test) => { suivant.push(test); }, cat), cat);
   return { applique, insert: deferredUpkeepSteps(get(), suivant, ctx.steps.length, cat) };
 });
 
@@ -515,7 +517,7 @@ const UPKEEP_STEP_ICON: Record<string, IconId> = {
   'plaie-ouverte': 'medical/infection', 'infection-plaie': 'medical/infection',
   faim: 'repos/repas-fait-maison', 'maladie-test-quotidien': 'medical/infection', 'maladie-perte-localisee': 'medical/infection',
   'localisation-de-maladie': 'medical/infection', 'maladie-persistance': 'medical/infection',
-  'maladie-fin-de-duree': 'medical/infection', 'maladie-fin-de-symptome': 'medical/infection', 'protection-du-soignant': 'medical/infection',
+  'maladie-fin-de-duree': 'medical/infection', 'maladie-epreuve-tiree': 'medical/infection', 'maladie-fin-de-symptome': 'medical/infection', 'protection-du-soignant': 'medical/infection',
   'convalescence-fracture': 'medical/bequille', contagion: 'medical/infection', recuperation: 'repos/lit', cauchemar: 'creature/hurlement',
   'animal-neglige': 'voyage/en-selle', 'soin-des-animaux': 'voyage/en-selle',
 };
@@ -842,7 +844,7 @@ interface ChambreOfferte { couchage: CouchageEnChambre; numero: number; lits: nu
 
 /** Un couchage que la nuit offre au dormeur `pid` (`undefined` : hors de toute rangée) : son id, son libellé, sa
  *  chambre (`null` hors chambre) et sa raison de fermeture (`refus`) ou `null`. */
-export interface CouchageDeLaNuit { id: RestLodging; libelle: string; chambre: ChambreOfferte | null; refus: string | null }
+export interface CouchageDeLaNuit { id: RestLodging; libelle: string; chambre: ChambreOfferte | null; refus: RaisonDuRefus | null }
 
 /** Les chambres que la nuit offre au dormeur `pid` : une chambre prise, fermée s'il n'y dort pas et que ses lits sont
  *  tous occupés, ou la chambre neuve d'un couchage de la nuit (numéro libre suivant). PUR. */
@@ -856,7 +858,7 @@ function chambresOffertes(p: Pick<PendingRest, 'perHero' | 'couchages'>, party: 
     const pleine = c.occupants.length >= lits && !c.occupants.includes(pid ?? '');
     return {
       id: c.id, libelle: autres.length ? t('rf.chambreAvec', { chambre, noms: listeEt(autres) }) : chambre,
-      chambre: { couchage: c.couchage, numero: c.numero, lits, occupants: c.occupants, pleine }, refus: pleine ? t('rf.chambrePleine') : null,
+      chambre: { couchage: c.couchage, numero: c.numero, lits, occupants: c.occupants, pleine }, refus: pleine ? { motif: 'chambrePleine' as const } : null,
     };
   });
   const neuves = COUCHAGES_EN_CHAMBRE.filter((couchage) => couchageDuRepos(p, couchage)).map((couchage) => {
@@ -909,10 +911,13 @@ export function nourrituresDeTroupe(p: Pick<PendingRest, 'places' | 'couchages'>
   return [...pitancesDuLieu(p), 'rien'];
 }
 
+/** Ce que la note d'une nuit lit d'elle. */
+type PartsDeLaNuit = Pick<PendingRest, 'couchages' | 'quality' | 'perHero' | 'days'>;
+
 /** Part de chaque héros vivant réglé dans la note du repos, par nuit × days, au prix de chaque couchage pris
  *  (`prixDuCouchage`) ; d'une chambre partagée, un sou du reste à chacun de ses premiers occupants (ingénierie). La somme
  *  des parts EST `restCost`. LDB 66 l.12-16, l.28 */
-export function partsDuRepos(p: Pick<PendingRest, 'couchages' | 'quality' | 'perHero' | 'days'>, party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Record<string, Money> {
+export function partsDuRepos(p: PartsDeLaNuit, party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Record<string, Money> {
   const prixDe = (id: CouchageDuRepos['id']) => toBrass(prixDuCouchage(garanti(couchageDuRepos(p, id), id, 'couchage de la nuit'), p.quality, 1, cat));
   const enChambre = new Map<string, number>();
   for (const c of chambresDuRepos(p, party)) {
@@ -929,7 +934,7 @@ export function partsDuRepos(p: Pick<PendingRest, 'couchages' | 'quality' | 'per
 }
 
 /** Coût total du repos : la somme des `partsDuRepos`. */
-export function restCost(p: PendingRest, party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Money {
+export function restCost(p: PartsDeLaNuit, party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Money {
   return fromBrass(Object.values(partsDuRepos(p, party, cat)).reduce((n, m) => n + toBrass(m), 0));
 }
 
@@ -996,7 +1001,25 @@ export function refusDuRepos(s: Jeu, hebergementId?: string): RaisonDuRefus | nu
 /** L'offre de dormir là où se tient le groupe, porteur la scène (`restPlacesHere`, `ouvrirLeRepos`) : son refus,
  *  `refusDuRepos`. PUR. #5477 */
 export function gesteDuRepos(s: Jeu): GesteFermable {
-  return { geste: { verbe: 'ouvrirLeRepos', args: [] }, refus: refusDit(refusDuRepos(s)) };
+  return { geste: { verbe: 'ouvrirLeRepos', args: [] }, refus: refusDuRepos(s) };
+}
+
+/** Le réglage que la nuit propose à chaque héros vivant de `party`, le premier dont les bourses couvrent la note : sous un
+ *  toit d'abord, la chambre de troupe puis les couchages sans chambre, dehors en dernier ; sous chacun, la première
+ *  pitance offerte, puis la suivante. LDB 66 l.12-16, l.28 */
+function nuitParDefaut(nuit: Omit<PartsDeLaNuit, 'perHero'> & Pick<PendingRest, 'places'>, party: Combatant[], cat?: Catalogue): PendingRest['perHero'] {
+  const vivants = party.filter((h) => !h.dead);
+  const chambre = chambreDeTroupe(nuit);
+  const chambres = chambre && appariementEnChambres(vivants, chambre);
+  const sansChambre = lodgingOptions(nuit);
+  const toits: ((h: Combatant) => RestLodging)[] = [
+    ...(chambres ? [(h: Combatant) => chambres[h.id]] : []), ...sansChambre.filter((c) => c !== 'dehors').map((c) => () => c),
+  ];
+  const pitances = vivants.map((h) => foodOptions(nuit, h));
+  const rangs = [...Array(Math.max(1, ...pitances.map((p) => p.length))).keys()];
+  const nuits = [toits, sansChambre.filter((c) => c === 'dehors').map((c) => () => c)].flatMap((couchages) => rangs.flatMap((k) => couchages.map((couchage) =>
+    Object.fromEntries(vivants.map((h, i) => [h.id, { lodging: couchage(h), food: pitances[i][Math.min(k, pitances[i].length - 1)] }])))));
+  return nuits.find((perHero) => bourseCouvre(party, restCost({ ...nuit, perHero }, party, cat))) ?? nuits[nuits.length - 1];
 }
 
 /** Ouvre la modale de Repos avec une OFFRE de lieux (effet, halte de voyage, bouton de Repos).
@@ -1016,20 +1039,15 @@ export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
       : facteurAliments === 1 ? couchages
       : couchages.map((couchage) => couchage === repas ? { ...couchage, prix: prixDuCouchage(couchage, quality, facteurAliments, st.catalogue) } : couchage),
   };
-  // Le couchage par défaut : la chambre de troupe si la nuit en offre une, sinon le premier couchage hors chambre.
-  const couchage = chambreDeTroupe(nuit);
-  const chambres = couchage ? appariementEnChambres(st.party, couchage) : {};
-  const perHero: PendingRest['perHero'] = {};
-  for (const h of st.party.filter((x) => !x.dead)) {
-    perHero[h.id] = { lodging: chambres[h.id] ?? lodgingOptions(nuit)[0], food: foodOptions(nuit, h)[0] };
-  }
+  const days = Math.max(1, opts.days ?? 1);
+  const perHero = nuitParDefaut({ ...nuit, quality, days }, st.party, st.catalogue);
   // CHRONIQUE de voyage (#333) : une halte de voyage porte le jour FINALISÉ — on l'accumule sur le plan
   // (même `set` que la nuit à régler) pour que le trajet en vue (`voyageEnVue`) en tienne le journal (une journée par
   // jour passé), source unique (STRUCTURE `TravelRecapDay`, jamais une chaîne recomposée). No-op hors halte.
   const logPatch = opts.travelDay && st.travelPlan
     ? { travelPlan: { ...st.travelPlan, log: [...(st.travelPlan.log ?? []), opts.travelDay] } }
     : {};
-  set({ ...logPatch, pendingRest: { ...nuit, lieu: opts.lieu, quality, days: Math.max(1, opts.days ?? 1), perHero, phase: 'setup', travelHalt: opts.travelHalt, travelMarch: opts.travelMarch } });
+  set({ ...logPatch, pendingRest: { ...nuit, lieu: opts.lieu, quality, days, perHero, phase: 'setup', travelHalt: opts.travelHalt, travelMarch: opts.travelMarch } });
   if (repasRefuse) get().ecrireAuJournal(repasRefuse.entree);
 }
 
@@ -1053,7 +1071,7 @@ export function choixDuRepos(get: Get, set: Set) {
 
 /** Les bourses du groupe couvrent-elles la note de la halte réglée (`restCost`) ? Vrai sans halte. LDB 66 */
 export function noteDAubergeCouverte(s: Pick<Jeu, 'pendingRest' | 'party'>, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !s.pendingRest || toBrass(restCost(s.pendingRest, s.party, cat)) <= toBrass(totalDesBourses(s.party));
+  return !s.pendingRest || bourseCouvre(s.party, restCost(s.pendingRest, s.party, cat));
 }
 
 /** Les risques d'exposition des couchages que prend un dormeur réglé `cfg` : le `risque` de chaque couchage pris
@@ -1090,7 +1108,7 @@ export function contagionsDesCouchages(
   cat: Catalogue = catalogueDuProcessus(),
 ): ContagionSpec[] {
   return risquesDesCouchages(p, cfg).flatMap(({ maladie, pourcent }) => (rng.int(1, 100) <= pourcent && expositionDue(h, maladie, jour, cat)
-    ? [{ porteurId: h.id, diseaseName: maladie, difficulty: entreeDe('maladies', maladie, cat)?.contractDifficulty ?? 'accessible', nombre: 1, jour }]
+    ? [{ porteurId: h.id, diseaseName: maladie, difficulty: difficulteDeContraction(maladie, cat), nombre: 1, jour }]
     : []));
 }
 
@@ -1300,7 +1318,7 @@ export function validationsDuRepos(get: Get, set: Set) {
 export function creerActionsDuRepos(get: Get, set: Set) {
   return {
     ouvrirLeRepos: (hebergementId) => {
-      const refus = refusDit(refusDuRepos(get(), hebergementId), get().catalogue);
+      const refus = refusDuRepos(get(), hebergementId);
       if (refus) return void refuserGeste(get, set, refus);
       ouvrirLeRepos(get, set, garanti(reposDuLieu(get, hebergementId), hebergementId, 'repos du lieu'));
     },
@@ -1318,7 +1336,7 @@ export const GENRES_D_ETAPE = [
   ...EXPOSURE_BAND_KINDS, 'recuperation', 'cauchemar', 'abri-de-fortune', 'exposition-delestage', 'marche-forcee', 'faim',
   'plaie-ouverte', 'infection-plaie', 'duree-infection',
   'soif', 'dessoulage', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-perte-localisee', 'localisation-de-maladie',
-  'maladie-persistance', 'maladie-fin-de-duree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'campement', 'campement-resistance', 'animal-neglige', ANIMAL_NEGLIGE_SUITE, 'soin-des-animaux', 'suiteDuRepos',
+  'maladie-persistance', 'maladie-fin-de-duree', 'maladie-epreuve-tiree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'campement', 'campement-resistance', 'animal-neglige', ANIMAL_NEGLIGE_SUITE, 'soin-des-animaux', 'suiteDuRepos',
 ] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
@@ -1385,8 +1403,7 @@ export const TABLES = {
       });
       const pourvus = ids('pourvus');
       const testes = [...ids('testes'), hero.id];
-      const applique: Applique = campeurs.filter((h) => passiveMods(h, catalogue).some((m) => m.op.op === 'nourriParLeFourrage')) // CRB 021 l.618-620
-        .flatMap((h) => donnerLesRations([h], 1, get().forgerUnId, catalogue, { libelle: t('step.campement') }));
+      const applique = nourrirParLeFourrage(campeurs, catalogue);
       const insert: BuiltCascadeStep[] = [];
       if (row.result!.success) {
         const autres = ordreDuPourvoi(campeurs.filter((h) => h.id !== hero.id && !pourvus.includes(h.id)), catalogue);
@@ -1507,6 +1524,7 @@ export const TABLES = {
     },
     'maladie-persistance': appliquerLaFinDeDuree,
     'maladie-fin-de-duree': appliquerLaFinDeDuree,
+    'maladie-epreuve-tiree': appliquerLaFinDeDuree,
     // LDB 09 l.265 ; CRB 039 l.201
     'protection-du-soignant': bandeDeNuit((get, set, _band, row, hero) => {
       if (!row.result!.success) return {};

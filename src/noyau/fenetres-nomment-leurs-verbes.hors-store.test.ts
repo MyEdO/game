@@ -83,6 +83,7 @@ describe('chaque fenêtre que `fenetreDuJeu` peut rendre nomme ses verbes', () =
     const repli = fenetreDuJeu({ ...ETAT, mode: 'battle', battle: { over: 'defaite' }, massBattle: { combatScene: { sceneId: 'duel' } } } as unknown as Jeu);
     expect(repli, 'dans le combat d’une bataille de masse, le repli').toMatchObject({ cle: 'repli', gestes: [{ verbe: 'fenetreFermer', fenetre: 'repli' }] });
     expect(fenetreDuJeu({ ...ETAT, partyWiped: true } as unknown as Jeu), 'hors combat, l’anéantissement').toMatchObject({ cle: 'aneantissement' });
+    expect(fenetreDuJeu({ ...ETAT, partyWiped: true, lieuOuvert: true, mode: 'exploration', merchant: {} } as unknown as Jeu), 'devant le lieu et l’échoppe ouverts (MyEdO/game#7404)').toMatchObject({ cle: 'aneantissement' });
   });
 
   it('`fenetreDuJeu` rend le `pid` de la rangée due : l’étape-bande de cascade', () => {

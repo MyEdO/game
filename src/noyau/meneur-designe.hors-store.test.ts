@@ -102,15 +102,15 @@ describe('le meneur désigné mène le groupe', () => {
     banc.setState({ battle: { combatants: banc.getState().party } as never });
     banc.getState().designerLeMeneur(B);
     expect(banc.getState().meneurChoisi).toBeNull();
-    expect(banc.getState().refus?.texte).toBe(t('meneur.refus.enCombat'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'meneurEnCombat' });
   });
 
   it('refus dits : un héros hors du groupe, un héros qui n’est pas debout', () => {
     banc.getState().designerLeMeneur('inconnu');
-    expect(banc.getState().refus?.texte).toBe(t('meneur.refus.horsDuGroupe', { id: 'inconnu' }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'herosAbsentDuGroupe' });
     blesser(B, 0);
     banc.getState().designerLeMeneur(B);
-    expect(banc.getState().refus?.texte).toBe(t('meneur.refus.aTerre', { heros: B.toUpperCase() }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'meneurPasDebout', qui: B.toUpperCase() });
     expect(banc.getState().meneurChoisi).toBeNull();
   });
 
@@ -161,7 +161,7 @@ describe('le siège du monde désigne le meneur — intention routée', () => {
     poser([hero(A), hero(B)], HOTE);
     banc.setState({ battle: { combatants: banc.getState().party } as never });
     expect(intention(0, B)).toBe('appliquee');
-    expect(banc.getState().refus?.texte).toBe(t('meneur.refus.enCombat'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'meneurEnCombat' });
     expect(banc.getState().meneurChoisi).toBeNull();
   });
 
@@ -169,7 +169,7 @@ describe('le siège du monde désigne le meneur — intention routée', () => {
     poser([hero(A), hero(B, 0)], HOTE);
     expect(intention(0, B)).toBe('appliquee');
     expect(banc.getState().meneurChoisi).toBeNull();
-    expect(banc.getState().refus?.texte).toBe(t('meneur.refus.aTerre', { heros: B.toUpperCase() }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'meneurPasDebout', qui: B.toUpperCase() });
   });
 
   it('l’écran porte le refus quand ce siège ne tient pas la décision : la désignation et la marche (#5298)', () => {
@@ -193,7 +193,7 @@ describe('le siège du monde désigne le meneur — geste local de la partie', (
     ouverture.fermer();
     return creerPartie({ ...garde, net: { ...initialNet(), seatNames: { 0: 'Hôte', 1: 'Invité' }, ...net } }, ENTREES);
   }
-  const refusAuMJ = t('refus.decideParUnAutreSiege', { siege: 'Invité' });
+  const refusAuMJ = { motif: 'decideParUnAutreSiege', siege: 'Invité' };
 
   it('l’hôte, quand un siège MJ existe : désigner et marcher hors combat sont refusés, et le refus est dit', () => {
     const partie = partieEnExploration({ mode: 'hote', mySeat: 0, gmSeat: 1, ownership: { [A]: 0, [B]: 1 }, slots: [0, 1, 0, 0] });

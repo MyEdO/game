@@ -7,6 +7,7 @@
 import type { IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { IdDeMotif } from '../data/schemas/motifs';
 import {
+  humanizeRefus, type RaisonDuRefus,
   CADRE_DES_MOTIFS,
   DESSINS_DES_MOTIFS,
   formatMoney,
@@ -64,9 +65,17 @@ export interface Ligne {
   /** Le round, le rang de l'actif dans l'ordre du tour (`null` : avant le premier tour, ou l'actif hors de vue) et le
    *  nombre de tours de l'ordre, que le texte dit ensemble. Le kit les rend, Godot non (`ChampDuKit`). */
   tour?: ChampDuKit<{ round: number; tour: number | null; tours: number }>;
+  /** Le code d'une partie en ligne, que le texte dit dans sa phrase. */
+  code?: ChampDuKit<string>;
+  /** Le joueur d'un siège de la table en ligne, que le texte nomme avec son état. */
+  joueur?: ChampDuKit<JoueurDuSalon>;
   /** ce qu'elle désigne, ouvert (`Bouton.page`). */
   page?: Entite;
 }
+
+/** Un joueur à la table en ligne : son nom, ce qu'il y est (`qualite`), s'il est l'hôte, s'il est celui qui regarde, s'il se reconnecte, les héros
+ *  que tient son siège, chacun sa carrière (`null` sans carrière). */
+export interface JoueurDuSalon { nom: string; qualite: string; hote: boolean; vous: boolean; absent: boolean; heros: { id: string; carriere: string | null }[] }
 
 /** Les touches des emplacements rapides, rang par rang : des actions d'entrée de l'hôte. */
 export const TOUCHES_RAPIDES = ['rapide_1', 'rapide_2', 'rapide_3', 'rapide_4', 'rapide_5', 'rapide_6'] as const;
@@ -458,14 +467,14 @@ export const bouton = (id: string, libelle: string, jeu: Jeu, presse = false, re
 export const boutonDeGeste = (id: string, libelle: string, g: GesteDuNoyau, refus: string | null, presse = false): Bouton =>
   bouton(id, libelle, { type: g.verbe, args: g.args }, presse, refus);
 
-/** Un formulaire d'un geste du noyau : chaque argument que le geste pose en saisie fixe, puis `saisies`. */
-export function formulaireDuNoyau(id: string, libelle: string, f: { geste: { verbe: string; args: unknown[] }; refus: string | null }, saisies: Saisie[]): Formulaire {
+/** Un formulaire d'un geste du noyau : chaque argument que le geste pose en saisie fixe, puis `saisies` ; son refus rédigé sous `cat`. */
+export function formulaireDuNoyau(id: string, libelle: string, f: { geste: { verbe: string; args: unknown[] }; refus: RaisonDuRefus | null }, saisies: Saisie[], cat: Catalogue): Formulaire {
   const fixes = f.geste.args.map((valeur, i): Saisie => ({ type: 'fixe', id: `${id}/${i}`, nom: String(i), optionnel: false, valeur }));
-  return { type: 'formulaire', id, libelle, verbe: f.geste.verbe, focus: false, refus: f.refus, champs: [...fixes, ...saisies.map((x) => ({ ...x, id: `${id}/${x.id}` }))] };
+  return { type: 'formulaire', id, libelle, verbe: f.geste.verbe, focus: false, refus: humanizeRefus(f.refus, cat), champs: [...fixes, ...saisies.map((x) => ({ ...x, id: `${id}/${x.id}` }))] };
 }
 
-/** Un geste du noyau nommé en bouton (`boutonDeGeste`). */
-export const boutonDuNoyau = (id: string, g: GesteFermable & { libelle: string }): Bouton => boutonDeGeste(id, g.libelle, g.geste, g.refus);
+/** Un geste du noyau nommé en bouton (`boutonDeGeste`), son refus rédigé sous `cat`. */
+export const boutonDuNoyau = (id: string, g: GesteFermable & { libelle: string }, cat: Catalogue): Bouton => boutonDeGeste(id, g.libelle, g.geste, humanizeRefus(g.refus, cat));
 
 
 /** Un choix (ou une liste) parmi les boutons `valeurs`. */

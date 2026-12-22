@@ -9,7 +9,6 @@ import { etatInitialDuJeu, type Jeu } from './etat';
 import * as possessionsFlow from './possessionsFlow';
 import { bus, EVT } from './bus';
 import { entreeDeNarration, type RaisonDuRefus } from '../engine/journal';
-import { humanizeRefus } from './codex/refus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { openEncounterPsych } from './encounterPsychFlow';
 import { pushReveal } from './combatEffects';
@@ -108,7 +107,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // skippable ; le Journal garde l'archive consultable. Poussée APRÈS `openEncounterPsych` et en
       // séquence PROPRE (`own`) : la carte passe DEVANT les Tests de Sang-froid de la rencontre, qui
       // sont parqués par la doctrine du slot et repris à la clôture de la carte — jamais perdus.
-      if (scene.startMessage) pushReveal(set, { kind: 'entreeEnScene', title: scene.label, lines: [entreeDeNarration(dataLabel(scene.startMessage.texte))], sceneId: scene.id }, { own: true });
+      if (scene.startMessage) pushReveal(get, set, { kind: 'entreeEnScene', title: scene.label, lines: [entreeDeNarration(dataLabel(scene.startMessage.texte))], sceneId: scene.id }, { own: true });
     },
     chargerLeProjet: ({ scenes, entryId, worldMap, narratif, projet }) => {
       // Enregistre toutes les scènes du projet (pour que les portes reveal:'door'
@@ -116,14 +115,14 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       const entry = scenes.find((s) => s.id === entryId);
       if (!entry) throw new Error(`chargerLeProjet : scène d’entrée « ${entryId} » absente (${scenes.map((s) => s.id).join(', ')})`);
       const refusDesCompagnies = worldMap ? refusDesCompagniesDeDepart(worldMap, get().profilsDeCompagnie, narratif?.ambitions ?? []) : null;
-      if (refusDesCompagnies) throw new Error(`chargerLeProjet : ${refusDesCompagnies}`);
+      if (refusDesCompagnies) throw new Error(`chargerLeProjet : ${JSON.stringify(refusDesCompagnies)}`);
       for (const [id, profil] of Object.entries(get().profilsDeCompagnie)) {
         const refus = refusDuProfil(profil, get().catalogue, worldMap ?? null);
-        if (refus) throw new Error(`chargerLeProjet : profil de compagnie « ${id} » refusé : ${refus}`);
+        if (refus) throw new Error(`chargerLeProjet : profil de compagnie « ${id} » refusé : ${JSON.stringify(refus)}`);
       }
       const { reglageDuTour } = get();
       const refusDuReglage = reglageDuTour && refusDuReglageDuTour(reglageDuTour, { worldMap: worldMap ?? null, profilsDeCompagnie: get().profilsDeCompagnie, catalogue: get().catalogue }, (id) => scenes.find((s) => s.id === id));
-      if (refusDuReglage) throw new Error(`chargerLeProjet : ${refusDuReglage}`);
+      if (refusDuReglage) throw new Error(`chargerLeProjet : ${JSON.stringify(refusDuReglage)}`);
       const cat = get().catalogue;
       for (const s of scenes) registerScene(s, cat);
       get().lancerLaScene(entry, narratif);
@@ -154,7 +153,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
      *  `pos` force la case d'arrivée (utilisé par `transitionBack`). */
     quitterLaScene: (sceneId, entry, pos) => {
       const refus = refusDeQuitterLaScene(sceneId);
-      if (refus) return void refuserGeste(get, set, humanizeRefus(refus, get().catalogue));
+      if (refus) return void refuserGeste(get, set, refus);
       const target = garanti(sceneDuRegistre(sceneId), sceneId, 'scène d’arrivée');
       const heroStart = target.entities.find((e) => e.kind === 'heroStart');
       const start = pos || (entry && target.entryPoints?.[entry]) || startOf(target) || findFreeTile(target);
@@ -224,7 +223,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // N1 : entrée de zone (transition) en MODALE — étape d'AFFICHAGE skippable (Journal = archive),
       // poussée APRÈS `openEncounterPsych` et en séquence PROPRE (`own`), pour la même raison qu'à
       // `lancerLaScene` : la carte passe devant, les Tests de rencontre sont parqués puis repris.
-      if (target.startMessage) pushReveal(set, { kind: 'entreeEnScene', title: target.label, lines: [entreeDeNarration(dataLabel(target.startMessage.texte))], sceneId: target.id }, { own: true });
+      if (target.startMessage) pushReveal(get, set, { kind: 'entreeEnScene', title: target.label, lines: [entreeDeNarration(dataLabel(target.startMessage.texte))], sceneId: target.id }, { own: true });
       // Teardown de la bataille close sans issue (couture UNIVERSELLE, noyau/cascade.ts), comme les sorties d'issue de
       // combat (`sortiesDIssueDeCombat`) : la pile parquée reprend, slot libre ; sinon à la clôture de ce qui le tient.
       if (close) resumeSuspendedCascade(get, set);

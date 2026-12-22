@@ -12,7 +12,6 @@ import { initialNet } from './etat';
 import { intentAllowedFor } from './netOwnership';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { modalOwnerOf } from './modalArbiter';
-import { libelleDeLaFermeture } from './codex/refus';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
 import { fenetreADessiner } from '../hote/gestes';
 import { toBrass, toMoney } from '../engine/money';
@@ -114,7 +113,7 @@ describe('le brouillon ne s’annule pas : l’annulation fermée se dit', () =>
     g().jetAnnuler('soins');
     expect(g().pendingHeal).toBe(brouillon);
     expect(g().medic).toBe(medic);
-    expect(g().refus?.texte).toBe(libelleDeLaFermeture('acteAChanger'));
+    expect(g().refus?.raison).toEqual({ motif: 'jetFerme', fermeture: 'acteAChanger' });
   });
 });
 
@@ -183,6 +182,6 @@ describe('le premier jet du brouillon, quel que soit le geste qui le pose, passe
     } finally { setDesFixes(false); }
     expect(g().pendingHeal).toMatchObject({ mode: 'reeducation', roll: null });
     expect(g().medic?.surgery).toBeUndefined();
-    expect(g().refus?.texte).toBe(libelleDeLaFermeture('jetNonLance'));
+    expect(g().refus?.raison).toEqual({ motif: 'jetFerme', fermeture: 'jetNonLance' });
   });
 });

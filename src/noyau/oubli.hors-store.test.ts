@@ -79,7 +79,7 @@ const jeuDuSite = (oubli: DureeEnJours): JeuOuvert => {
 };
 
 /** L'Ambition de groupe à une étape qui ne se solde pas. */
-const AMBITION: Ambition = { id: 'tenir-bon', desc: 'Tenir bon.', groupe: 'ambitionLongue', etapes: [{ id: 'tenir-bon-1', desc: 'Tenir.', quand: { kind: 'flag', expr: 'jamais' } }] };
+const AMBITION: Ambition = { id: 'tenir-bon', titre: 'Tenir bon.', desc: 'Le récit.', groupe: 'ambitionLongue', etapes: [{ id: 'tenir-bon-1', desc: 'Tenir.', quand: { kind: 'flag', expr: 'jamais' } }] };
 /** Le contrat que pose la guilde au lieu du groupe, porté par la partie. */
 const CONTRAT = { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', titre: 'Livrer', desc: 'Livrer', quand: { kind: 'flag', expr: 'livre' }, poseur: { faction: { id: GUILDE } } } } as const;
 
@@ -229,7 +229,7 @@ describe('l’oubli d’une compagnie de l’IA qui ne tient plus rien (MyEdO/ga
       o.partie.fermer();
     }
     for (const oubli of [0, 1.5, { semaines: 0 }]) {
-      expect(() => lancerLOubli(carte(), oubli), `oubli ${JSON.stringify(oubli)}`).toThrow(t('tour.reglage.oubli', { oubli: typeof oubli === 'number' ? oubli : 0 }));
+      expect(() => lancerLOubli(carte(), oubli), `oubli ${JSON.stringify(oubli)}`).toThrow(t('refus.delaiDOubliNonEntier', { oubli: typeof oubli === 'number' ? oubli : 0 }));
     }
   });
 

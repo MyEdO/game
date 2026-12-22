@@ -1,3 +1,4 @@
+import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
@@ -12,7 +13,6 @@ import { emptyScene } from './monde/scene';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { hasCondition, COND, projeterLesEtats } from '../engine/conditions';
-import { hitLocationByShape } from '../engine/combat';
 import { reverseRoll } from '../engine/tests';
 import { unarmedWeapon } from '../engine/items';
 import type { AttackResult } from '../engine/combat';

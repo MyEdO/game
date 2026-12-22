@@ -64,6 +64,7 @@ interface Consigne { objectif: string; aide: string }
 
 type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'repos' }
+  | { type: 'recit'; zones: Parameters<typeof monterLeGabarit<'recit'>>[1] }
   | { type: 'accueil'; zones: Parameters<typeof monterLeGabarit<'accueil'>>[1] }
   | { type: 'gestion'; avis?: string; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
@@ -154,6 +155,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   const taille = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => ajusterLaScene(720));
   vue.addEventListener('click', (ev) => {
     if (combatOuvert()) return;
+    // L'Ambition choisie s'ouvre à la vue que rend son geste.
+    const choisie = carnet.ouvert && (ev.target as Element).closest('[data-id="choisir"]')?.closest<HTMLElement>('[data-id^="ambition/"]');
+    if (choisie) carnet.pressee = choisie.dataset.id ?? '';
     const auCarnet = escale && (ev.target as Element).closest<HTMLElement>(carnet.ouvert ? '[data-a="fermer-panneau"], [data-a="presse"]' : '[data-a="carnet"]');
     if (escale && auCarnet) {
       ev.stopPropagation();
@@ -262,7 +266,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     }
     montree = v;
     if (v.type !== 'panneau' || !v.zones['carnet.titre'].length) carnet.ouvert = false;
-    if (v.type !== 'panneau' || v.disposition !== 'ecranDuLieu') volet = 'surPlace';
+    if (v.type !== 'panneau' || (v.disposition ?? 'ecranDuLieu') !== 'ecranDuLieu') volet = 'surPlace';
     const annonces = tableau && v.type === 'panneau' ? annoncesDe(v.zones, tableau.service) : undefined;
     if (!annonces) tableau = undefined;
     escale = v.type === 'panneau' ? v : undefined;
@@ -339,6 +343,10 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
         taille?.observe(vue.querySelector('.ecran-plein')!);
         return poserLaVue(vue, 720);
       }
+      if (v.type === 'recit') {
+        vue.innerHTML = message + monterLeGabarit('recit', v.zones, dessins);
+        return poserLEcranPlein();
+      }
       if (v.type === 'sauvegardes') {
         vue.innerHTML = monterLeGabarit('sauvegardes', v.zones, dessins, { avis: message + (v.confirmation ? `<span class="ombre" role="status">${esc(v.confirmation)}</span>` : '') });
         return poserLEcranPlein();
@@ -358,22 +366,25 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
           || routeDeVoyage(v.zones, dessins, v.disposition ?? '', message);
         if (trajet) {
           vue.innerHTML = trajet;
-          return poserLEcranPlein();
+          poserLEcranPlein();
+          return vue.querySelector('.choix-de-nuit [aria-pressed=true]')?.scrollIntoView?.({ block: 'center' });
         }
         if (carnet.ouvert) {
           vue.innerHTML = message + monterLeGabarit('carnet', v.zones, dessins, { fermer: true, pressee: carnet.pressee });
           return poserLEcranPlein();
         }
-        if (v.disposition === 'ecranDuLieu') {
-          const ici = v.monde?.lieux.find((l) => l.ici);
+        const ici = v.monde?.lieux.find((l) => l.ici);
+        const auMonde = v.disposition === 'carteDuMonde';
+        if (v.disposition === 'ecranDuLieu' || auMonde || (!disposition && !v.etape && ici && !v.zones['dialogue.orateur'].length)) {
           const avant = panneauDuLieu;
-          panneauDuLieu = JSON.stringify([v.zones['fenetre.titre'][0]?.texte, volet]);
+          panneauDuLieu = JSON.stringify([ici?.id, auMonde, v.zones['fenetre.titre'][0]?.texte, volet]);
           const defile = () => vue.querySelector<HTMLElement>('.sur-place > .fond');
           const haut = panneauDuLieu === avant ? defile()?.scrollTop ?? 0 : 0;
-          vue.innerHTML = lieuOuvert(v.zones, dessins, v.monde ? carteFigee(v.monde, ici ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, ici?.id) : '', {
-            ...v.auLieu, volet, avis: message + noteDuCarnet(neuves, dessins) + (v.etape ? texteDeLaConsigne(v.etape) : '') + (v.auLieu?.avis ?? ''),
+          vue.innerHTML = lieuOuvert(v.zones, dessins, v.monde ? carteFigee(v.monde, ici && !auMonde ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, ici?.id) : '', {
+            ...v.auLieu, nom: ici?.nom, volet, avis: message + noteDuCarnet(neuves, dessins) + (v.etape ? texteDeLaConsigne(v.etape) : '') + (v.auLieu?.avis ?? ''),
           });
-          defile()!.scrollTop = haut;
+          const fond = defile();
+          if (fond) fond.scrollTop = haut;
           return poserLEcranPlein();
         }
         const decision = v.etape ? '' : decisionEnScene(v.zones, dessins, disposition, message, v.surLaCarte);

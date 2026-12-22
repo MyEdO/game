@@ -1,3 +1,4 @@
+import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -5,7 +6,7 @@ import { battleRng, seedBattleRng } from './battleRng';
 import { applyAttackResult } from './combatFlow';
 import { draineCascade } from './cascade.testkit';
 import { createHero } from '../engine/character';
-import { rederivePassiveAttack, hitLocationByShape } from '../engine/combat';
+import { rederivePassiveAttack } from '../engine/combat';
 import { critLocationRoll, critTableRows, critTableKeyFor } from '../engine/critical';
 import { makeRNG } from '../engine/dice';
 import { findTableEntry } from '../engine/tables';

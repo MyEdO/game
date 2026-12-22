@@ -12,7 +12,7 @@ import {
   dotationsDuNiveauSuivantOffertes, dotationsParSource, especesOffertes, gainDEspece, languesDEspece, ohFickleFate, pasDuCompteur, plafondDeLaCompetence,
   withDotationDuNiveauSuivant,
   rerollDraftChars, rerollDraftTalent, rollDraftDetails, rollDraftName,
-  rollDraftTalents, rollDraftWealth, skillsSubDone, skillsSubMessage, speciesSkillPick, speciesSkillRefs, speciesSkillTier,
+  rollDraftTalents, rollDraftWealth, refusDuSousEcran, speciesSkillPick, speciesSkillRefs, speciesSkillTier,
   speciesTalentChoiceEntries, speciesTalentFixedEntries, speciesTalentRandomTables, speciesTalentRandomDrawn, starXp, stepIds, varianteDuJet, astrologieTiree,
   valeurDuCompteur, bornesDuCompteur, validateStep, withAssignment, withCareer, withCareerSkillSpec, withCareerTalent, withCharMode,
   withClasse, withCoastalSwap, withCompteur, withCouleurDesYeux, withEvenCareerSkillAdvances, withIgnoreRestrictions, withPettySpellToggled,
@@ -188,11 +188,11 @@ export const pagesDeCreation = (d: Pick<CreatorDraft, 'procedure' | 'speciesId'>
 const sousEcran = (p: PageDeCreation): SkillsSub | null => (p.startsWith('skills.') ? (p.slice('skills.'.length) as SkillsSub) : null);
 
 /** Le refus de quitter la page `p` vers la suivante : son étape invalide (`validateStep`), son sous-écran non soldé
- *  (`skillsSubMessage`) ; `null` sinon. */
-export function refusDeLaPage(d: CreatorDraft, p: PageDeCreation, cat: Catalogue = catalogueDuProcessus()): string | null {
+ *  (`refusDuSousEcran`) ; `null` sinon. */
+export function refusDeLaPage(d: CreatorDraft, p: PageDeCreation, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const sous = sousEcran(p);
   if (sous === null) return validateStep(d, p as StepId, cat);
-  return skillsSubDone(d, sous, cat) ? null : skillsSubMessage(d, sous, cat);
+  return refusDuSousEcran(d, sous, cat);
 }
 
 /** Une entité nommée : son id, son nom résolu. */

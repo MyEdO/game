@@ -53,7 +53,9 @@ const worldMap = {
   regions: [{ id: TERRES.id, label: 'Les Terres de l’Arène' }],
   depart: { id: 'bourg' },
   places: [
-    { id: 'bourg', region: TERRES, label: 'Le Bourg de l’Arène', pos: { x: 22, y: 55 }, scene: { id: 'arene-hub' }, entry: 'route', taille: 3 },
+    { id: 'bourg', region: TERRES, label: 'Le Bourg de l’Arène', pos: { x: 22, y: 55 }, scene: { id: 'arene-hub' }, entry: 'route', taille: 3,
+      // DSLF 067 l.13, l.17 ; cellule posée au Bourg, valeur d'adaptation (#5361)
+      services: [{ id: 'poissons', kind: { id: 'gang' }, label: 'Les Poissons', niveau: 2, tenant: { faction: { id: 'poissons' } } }] },
     { id: 'foret', region: TERRES, label: 'La Vieille Futaie', pos: { x: 55, y: 30 }, scene: { id: 'arene-exp-foret' }, motif: 'vegetation/feuillu' },
     { id: 'marais', region: TERRES, label: 'La Tourbière Noire', pos: { x: 72, y: 62 }, scene: { id: 'arene-exp-marais' }, motif: 'eau/marais' },
     { id: 'village', region: TERRES, label: 'Felsbach', pos: { x: 48, y: 80 }, scene: { id: 'arene-exp-village' }, motif: 'lieu/ruine' },

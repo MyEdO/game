@@ -8,6 +8,7 @@
  * l'écriture ne se fait pas.
  */
 import {
+  humanizeRefus,
   cumulerLesRetraits, ecrireLeRoster, engagement, idDeRosterDuHeros, lireLesRetraits, lireLeRoster,
   nommerLesRetraits, refusDEngagement, rosterAvecLeHeros, rosterExport, rosterImport, type Combatant, type CreatorDraft,
   type EntreeDeLEngagement, type FabriqueDuRoster, type RetraitsDElagage, type RosterEntry,
@@ -112,7 +113,7 @@ export function engagerLeHeros(
   heroId?: string,
 ): { refus: string } | { entree: EntreeDeLEngagement } {
   const refus = refusDEngagement(etat, d, { heroId });
-  if (refus) return { refus };
+  if (refus) return { refus: humanizeRefus(refus, etat.catalogue) };
   const edite = heroId === undefined ? undefined : etat.party.find((h) => h.id === heroId);
   const entree = engagement(d, idDuRoster, (edite && idDeRosterDuHeros(chargerLeRoster(r, etat.catalogue), edite, etat.catalogue)) ?? idDeLEntree, etat.catalogue);
   ajouterAuRoster(r, etat.catalogue, entree);
@@ -142,7 +143,7 @@ export function fichierDuHeros(r: RosterDuJeu | null, cat: Catalogue, heroId: st
  *  écrit ; sinon `{ avis }`, ce que l'élagage a retiré du héros importé, `null` s'il entre entier. */
 export function importerAuRoster(r: RosterDuJeu | null, cat: Catalogue, texte: string): { refus: string } | { avis: string | null } {
   const lu = rosterImport(texte, cat);
-  if (!lu.entry) return { refus: lu.error };
+  if (!lu.entry) return { refus: humanizeRefus(lu.error, cat) };
   ajouterAuRoster(r, cat, lu.entry);
   return { avis: lu.retraits ? t('picker.import.elague', { liste: nommerLesRetraits(lu.retraits) }) : null };
 }

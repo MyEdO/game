@@ -6,7 +6,7 @@ import { flowSchema, hasConditionSchema, noeudTestFixe, passifsDe, sujetDuJetSch
 import { idDe, raffinementDeCatalogue, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 import { difficultySchema, enumNomme, symptomSeveritySchema } from '../grammaire/valeurs';
-import { delaiDeMaladieSchema, dureeDeMaladieSchema, phaseDeMaladieSchema } from '../grammaire/maladie';
+import { delaiDeMaladieSchema, dureeDeMaladieSchema, epreuveTireeSchema, phaseDeMaladieSchema } from '../grammaire/maladie';
 import { critTableSchema } from './criticals';
 
 export const file = 'maladies.json';
@@ -27,31 +27,37 @@ const diseaseSymptomSchema = nommerChamps(z.strictObject({
   localisation: { label: 'Localisation imposée' },
 });
 
-type TestsDeFin = { id: string; endTestDifficulty?: unknown; symptoms: { symptomId: string }[]; suite?: { symptoms: string[] }[] };
+type TestsDeFin = { id: string; endTestDifficulty?: unknown; epreuveTiree?: unknown; symptoms: { symptomId: string }[]; suite?: { symptoms: string[] }[] };
 
-/** Le Test de fin de Durée a un seul déclarant : la maladie (`endTestDifficulty`) ou un symptôme à capacité `endTest`
- *  (Persistant). LDB 20 l.200 ; MDG 14 l.220 */
-const unSeulTestDeFin = raffinementDeCatalogue((lire) => {
+/** Le Test de fin de Durée a un seul déclarant : la maladie (`endTestDifficulty`, `epreuveTiree`) ou un symptôme à capacité
+ *  `endTest` (Persistant). Une maladie contagieuse déclare sa Difficulté (`contractDifficulty`), que lisent les expositions
+ *  par contact. LDB 20 l.200, l.206 ; MDG 14 l.220 ; Lustria 79 l.126 */
+const declarantsDesTests = raffinementDeCatalogue((lire) => {
   const cat = lire.catalogueLu('symptome');
   return (v, ctx) => {
-    const { id, endTestDifficulty, symptoms, suite } = v as TestsDeFin;
-    if (endTestDifficulty === undefined) return;
+    const { id, endTestDifficulty, epreuveTiree, symptoms, suite } = v as TestsDeFin;
+    const champ = endTestDifficulty !== undefined ? 'endTestDifficulty' : 'epreuveTiree';
+    if (endTestDifficulty === undefined && epreuveTiree === undefined) return;
     const ids = [...symptoms.map((s) => s.symptomId), ...(suite ?? []).flatMap((p) => p.symptoms)];
     const persistant = ids.find((s) => entreeDe('symptoms', s, cat())?.capabilities?.endTest);
-    if (persistant) ctx.addIssue({ code: 'custom', path: ['endTestDifficulty'], message: `${file} › ${id} : le symptôme « ${persistant} » déclare déjà le Test de fin de Durée.` });
+    if (persistant) ctx.addIssue({ code: 'custom', path: [champ], message: `${file} › ${id} : le symptôme « ${persistant} » déclare déjà le Test de fin de Durée.` });
+    const contagieux = epreuveTiree !== undefined && ids.find((s) => entreeDe('symptoms', s, cat())?.capabilities?.contagious);
+    if (contagieux) ctx.addIssue({ code: 'custom', path: ['epreuveTiree'], message: `${file} › ${id} : le symptôme « ${contagieux} » est contagieux, la maladie déclare sa Difficulté de contraction.` });
   };
 });
 
 const champs = {
-  contractDifficulty: difficultySchema,
+  contractDifficulty: difficultySchema.optional(),
+  /** Lustria 79 l.111-126. */
+  epreuveTiree: epreuveTireeSchema.optional(),
   /** CRB 039 l.173. Maladie contractée si une Infection évolue chez ce porteur. */
   aggravationInfection: ref('maladie').optional(),
   testDeContraction: sujetDuJetSchema.optional(),
   incubation: delaiDeMaladieSchema,
   duration: dureeDeMaladieSchema,
   symptoms: z.array(diseaseSymptomSchema),
-  /** LDB 20 l.127-129 ; CRB 039 l.27-29. */
-  apresGuerison: enumNomme({ immunite: 'Immunité', testQuotidienAvecAvantage: 'Un Test par jour, avec Avantage' }).optional(),
+  /** LDB 20 l.127-129 ; CRB 039 l.27-29 ; Lustria 79 l.126. */
+  apresGuerison: enumNomme({ immunite: 'Immunité', accoutumance: 'Immunité, sur un Test réussi', testQuotidienAvecAvantage: 'Un Test par jour, avec Avantage' }).optional(),
   /** MSRC 16 l.138. */
   infectionPassive: passifsDe().optional(),
   /** MDG 14 l.209. */
@@ -66,6 +72,8 @@ const champs = {
   reExposition: nommerChamps(z.strictObject({ prolonge: delaiDeMaladieSchema }), { prolonge: { label: 'prolongation' } }).optional(),
   /** Lustria 79 l.134. */
   neToucheQue: hasConditionSchema.optional(),
+  /** Lustria 79 l.101, l.111. */
+  epargne: hasConditionSchema.optional(),
   /** Lustria 79 l.17-19. */
   suite: z.array(phaseDeMaladieSchema).min(1).optional(),
   /** MDG 14 l.220. */
@@ -81,6 +89,7 @@ const doc = document(
   {
     aggravationInfection: { label: 'Aggravation d’une Infection chez le porteur' },
     contractDifficulty: { label: 'Difficulté de contraction' },
+    epreuveTiree: { label: 'Épreuve tirée', hint: 'Le sujet et la Difficulté du Test se tirent au dé à chaque Test, de Contraction comme de fin de Durée' },
     testDeContraction: { label: 'Sujet du Test de Contraction', hint: 'Résistance quand aucun autre Test n’est déclaré' },
     incubation: { label: 'Incubation', hint: 'Délai avant apparition des symptômes' },
     duration: { label: 'Durée', hint: 'Durée de la maladie' },
@@ -93,6 +102,7 @@ const doc = document(
     dureeAuFrais: { label: 'Durée décomptée aux vivres frais', hint: 'La Durée ne décroît que les jours où le porteur mange des vivres frais (MDG 14 l.232)' },
     reExposition: { label: 'Ré-exposition', hint: 'Ré-exposé à la cause de contraction alors qu’il la porte déjà : la durée se prolonge (EDOC 08 l.122)' },
     neToucheQue: { label: 'Ne touche que', hint: 'Seul le porteur exposé qui répond à cette Condition contracte la maladie' },
+    epargne: { label: 'Épargne', hint: 'Le porteur exposé qui répond à cette Condition ne contracte pas la maladie' },
     suite: { label: 'Phases suivantes', hint: 'Au terme de la Durée, les symptômes cèdent la place à ceux de la phase suivante, pour sa propre durée, dans l’ordre' },
     endTestDifficulty: { label: 'Test de fin de Durée', hint: 'Difficulté du Test de Résistance qui clôt chaque Durée : réussi, la maladie guérit ; raté, elle dure une Durée de plus' },
     traitement: { label: 'Traitement', hint: 'Difficulté du Test de Guérison qui guérit la maladie déclarée' },
@@ -108,7 +118,12 @@ const doc = document(
       ({ testDeContraction }: { testDeContraction?: SujetDuJet }) =>
         !testDeContraction || testDeContraction.skill != null || testDeContraction.characteristic != null,
       { path: ['testDeContraction'], message: 'Nommer la Compétence ou la Caractéristique du Test de Contraction.' },
-    ).check(unSeulTestDeFin),
+    ).refine(
+      (m: { contractDifficulty?: unknown; testDeContraction?: unknown; endTestDifficulty?: unknown; epreuveTiree?: unknown }) => (m.epreuveTiree
+        ? m.contractDifficulty === undefined && m.testDeContraction === undefined && m.endTestDifficulty === undefined
+        : m.contractDifficulty !== undefined),
+      { path: ['epreuveTiree'], message: 'Le Test vient de la Difficulté de contraction, ou de l’Épreuve tirée seule.' },
+    ).check(declarantsDesTests),
   },
 );
 

@@ -4,6 +4,7 @@ import type { Bouton, Choix, Curseur, Element, Entite, Jauge, Jet, Ligne, Puce }
 import { aLaPlace, auxPlaces, CADRES, fenetreDuBas, place, PLACES, rondDeFin, type AuxPlaces } from './ecran';
 import {
   campDuJet,
+  seuilDuJet,
   bouton,
   designe,
   dessinerLesElements,
@@ -285,7 +286,7 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
       classe: `${adverse ? 'adverse' : ''}${aLaPlaceDe('situation').length ? ' etendu' : ''}`, tete: `${onglets}<div id="tour-outils">${outils}</div>${clouer()}`, attrs: `id="barre" data-piece="socle" ${place(CADRES.socle)}`,
     }),
     `<div id="actif-portrait" data-mobile data-ancre="ancre">${visage?.type === 'portrait' ? d.portrait(visage.combattant, 'maitre') : ''}</div>`,
-    `<div id="actif-nom" data-mobile data-ancre="ancre">${nom({ texte: esc(actif.nom), cle: "nom de l'actif" })}<div class="a rubrique" title="${(actif.arme ?? []).map((p) => esc(p.valeur ?? '')).join(', ')}">${(actif.arme ?? []).map((p) => esc(p.valeur ?? '')).join(separateur())}</div></div>`,
+    `<div id="actif-nom" data-mobile data-ancre="ancre" style="--lettres:${actif.nom.length}">${nom({ texte: esc(actif.nom), cle: "nom de l'actif" })}<div class="a rubrique" title="${(actif.arme ?? []).map((p) => esc(p.valeur ?? '')).join(', ')}">${(actif.arme ?? []).map((p) => esc(p.valeur ?? '')).join(separateur())}</div></div>`,
   ].join('') : '';
   const liste = offres.find((o): o is Choix => 'valeurs' in o && o.id === pressee);
   const candidat = liste?.valeurs.find((b) => b.id === survol);
@@ -325,7 +326,7 @@ const CHOIX_EN_CARTES = [
 /** La fenêtre qui interrompt le tour, et les offres du tour pendant la décision ; puis la fenêtre place par place
  *  (`PLACES`, `fenetre/<place>`) : à gauche le héros ou son jet, à droite (`A_DROITE`) l'autre camp ou le jet qui lui
  *  répond, les autres rôles d'un Test d'équipage, les cibles d'un Sort, ce que le Test décide, au centre la consigne ou le Critique, au large la table qu'un jet impose ; le
- *  réglage d'un jet au centre (`reglage`) : son étape et ce qu'il porte (`sous`), la sorte de son Test, la silhouette
+ *  réglage d'un jet au centre (`reglage`) : son étape et ce qu'il porte (`sous`), la sorte de son Test ou son Sort, la silhouette
  *  de sa localisation (`figure`), ses cartes, ses lignes (`LIGNES_DU_REGLAGE`), le cumul d'un Test étendu et sa phrase,
  *  ses modificateurs compris ; ou la Surincantation d'un Sort tombé (`pas`, `axes`) ; ou, sans réglage, le verdict d'un
  *  jet tombé (`issue`) : ce qu'il porte et le dé que la relance a ignoré (`relance`), ses conséquences, son DR net, son
@@ -408,7 +409,7 @@ const testeur = (j: Jet, d: DessinsDeLHote, cote: CoteDuCamp = ''): string => {
   const impose = j.page?.elements.find((e) => e.type === 'curseur');
   return campDuTesteur({
     cote, portrait: j.combattant ? d.portrait(j.combattant, 'grand') : '', nom: esc(j.qui ?? ''),
-    ligne: [j.poste?.nom, j.libelle].flatMap((t) => (t ? [esc(t)] : [])).join(separateur()), seuil: esc(j.cible ?? ''),
+    ligne: [j.poste?.nom, j.libelle].flatMap((t) => (t ? [esc(t)] : [])).join(separateur()), seuil: seuilDuJet(j),
     des: cote ? des.reverse() : des, reglages: impose?.type === 'curseur' ? reglagesDuD100(impose, d) : undefined, total: j.verdict === null ? null : esc(j.resultat ?? ''),
     sens: sensDuJet(j), mot: esc(j.verdict ?? ''), dr: esc(j.dr ?? ''), attrs: designe('jet', j.id, null, j.detail),
   });
@@ -460,9 +461,9 @@ function autre(e: Entite, d: DessinsDeLHote, cote: CoteDuCamp = 'droite'): strin
   });
 }
 
-/** Le Critique : son nom en titre, ses lignes, son effet, dessous. */
+/** Le Critique : son nom en titre, ses lignes, son effet, dessous, qui défilent. */
 const critique = (e: Entite): string =>
-  `<div id="critique">${titreDuPanneau({ texte: esc(e.nom) })}<p data-texte="texte du critique">${e.elements.flatMap((x) => (x.type === 'ligne' ? [esc(x.texte)] : [])).join(' ')}</p></div>`;
+  `<div id="critique">${titreDuPanneau({ texte: esc(e.nom) })}${defile(`<p data-texte="texte du critique">${e.elements.flatMap((x) => (x.type === 'ligne' ? [esc(x.texte)] : [])).join(' ')}</p>`)}</div>`;
 
 /** Un dé nu qui ne vise aucun seuil : le dé, vide avant le jet, ce qu'il lit (`lu`) et ce que l'étape en dit. */
 function deSeul(e: Entite): string {
@@ -521,7 +522,7 @@ function ligneDeLocalisation(c: Choix, d: DessinsDeLHote): string {
 /** Un choix court en options côte à côte sous son libellé (empilées : en dessous), la valeur pressée armée. */
 const optionsDuChoix = (variante?: 'empilee') => (c: Choix): string => regle({
   libelle: esc(c.libelle), variante,
-  valeur: options(c.valeurs.map((b) => plaque(esc(b.libelle), gesteDuBouton(b), { taille: 'petite', armee: b.presse, fermee: b.refus !== null }))),
+  valeur: options(c.valeurs.map((b) => plaque(esc(b.libelle), gesteDuBouton(b), { taille: 'petite', armee: b.presse, fermee: b.refus !== null, titre: esc(b.refus ?? b.detail ?? b.libelle) }))),
 });
 
 /** Une bascule d'un choix à deux valeurs, allumée quand la valeur pressée l'allume (`true`) ; un clic joue l'autre. */
@@ -551,20 +552,21 @@ const jetEnLigne = (e: Jet, d: DessinsDeLHote, issue = false): string => ligneDe
 const rangees = (els: readonly Element[], d: DessinsDeLHote): string => `<div class="rangees">${els.map((e) => (
   e.type === 'ligne' ? rubrique({ texte: esc(e.texte) }) : e.type === 'jet' ? jetEnLigne(e, d) : dessinerLesElements([e], d))).join('')}</div>`;
 
-/** Un axe de la Surincantation : son nom ; sans objet, sa raison ; sinon ses pas alloués sur ce qu'il en reçoit, l'effet
- *  de la valeur pressée (`detail`), son −/+ qui joue la valeur voisine. */
+/** Un axe de la Surincantation : son nom, sans la rubrique qui l'ouvre déjà (`pas`) ; sans objet, sa raison ; sinon ses
+ *  pas alloués sur ce qu'il en reçoit, l'effet de la valeur pressée (`detail`), son −/+ qui joue la valeur voisine. */
 function axe(c: Choix, d: DessinsDeLHote): string {
-  if (c.refus !== null) return `<div class="axe ferme"><span class="rubrique">${esc(c.libelle)}</span><em>${esc(c.refus)}</em></div>`;
+  const intitule = `<span class="rubrique">${esc(c.libelle.replace(/^.* : /, ''))}</span>`;
+  if (c.refus !== null) return `<div class="axe ferme">${intitule}<em>${esc(c.refus)}</em></div>`;
   const k = c.valeurs.findIndex((b) => b.presse);
   const [avant, apres] = [c.valeurs[k - 1], c.valeurs[k + 1]];
-  return `<div class="axe"><span class="rubrique">${esc(c.libelle)}</span>${rangDePas({ pleins: k, total: c.valeurs.length - 1, taille: 'petit' })}<b>${esc(c.valeurs[k].detail ?? '')}</b>${moinsPlus('', {
+  return `<div class="axe">${intitule}${rangDePas({ pleins: k, total: c.valeurs.length - 1, taille: 'petit' })}<b>${esc(c.valeurs[k].detail ?? '')}</b>${moinsPlus('', {
     dessins: { moins: d.icone('interface/retirer'), plus: d.icone('interface/ajouter') },
     attrsMoins: avant ? gesteDuBouton(avant) : '', attrsPlus: apres ? gesteDuBouton(apres) : '', moins: !!avant, plus: !!apres,
   })}</div>`;
 }
 
 /** La Surincantation d'un Sort tombé, au centre : ce que le Sort est (`sous`), son nom, la consigne de ses cibles ; ses
- *  pas à répartir, puis chaque axe. */
+ *  pas à répartir, puis chaque axe ; à la place large quand rien n'occupe la droite. */
 const surincantation = ({ sous, sort, consigne, pas, axes }: Record<'sous' | 'sort' | 'consigne' | 'pas' | 'axes', string>): string =>
   `<div id="verdict" class="surinc"><div class="sort">${sousTitre({ texte: sous })}${sort}${consigne}</div><div class="axes">${pas}${axes}</div></div>`;
 
@@ -752,23 +754,25 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: D
   const choisis = offerts.flatMap((e) => (e.type === 'choix' ? e.valeurs : [])).length <= CARTES_DE_LA_FENETRE ? offerts : [];
   const restes = dessinerLesElements([...new Set([...offerts, ...horsTable])].filter((e) => !choisis.includes(e)), d);
   const tombe = testeurALaPlace?.type === 'jet' && testeurALaPlace.verdict !== null;
+  const droite = A_DROITE.map(html).join('') + restes;
+  const sort = de('sort').flatMap((e) => (e.type === 'ligne' ? [esc(e.texte)] : [])).join(separateur());
   const places = choisis.length ? choixEnCartes(html('gauche') + restes, de('droite'), choisis, PIECES_DE_LA_FENETRE.choix(choisis, d), d) : {
-    gauche: html('gauche'), droite: A_DROITE.map(html).join('') + restes, large: html('large'),
+    gauche: html('gauche'), droite, large: html('large'),
     ...(html('pas')
-      ? { centre: surincantation({ sous, sort: html('sort'), consigne: html('consigneDuSort'), pas: html('pas'), axes: html('axes') }) }
+      ? { [droite ? 'centre' : 'large']: surincantation({ sous, sort: html('sort'), consigne: html('consigneDuSort'), pas: html('pas'), axes: html('axes') }) }
       : (html('issue') || html('verdict') || tombe) && !z[reglages]?.length
       ? issueDuJet(testeurALaPlace, {
-        sous: [sous, html('relance')].filter(Boolean).join(separateur()), tranche: de('verdict')[0], consequences: html('consequences'), drNet: html('drNet'), cumul: de('cumul')[0], phrase: html('issue'),
+        sous: [sort, sous, html('relance')].filter(Boolean).join(separateur()), tranche: de('verdict')[0], consequences: html('consequences'), drNet: html('drNet'), cumul: de('cumul')[0], phrase: html('issue'),
       })
-      : sous || html('figure') || html('sorte')
+      : sous || sort || html('figure') || html('sorte')
       ? reglage({
-        sous, mot: html('sorte'), notes: html('reglages') && html('notes'), figure: html('figure'), cartes: [...pieces.cartes, ...pieces.cartesAuSurvol],
+        sous, mot: html('sorte') || sort, notes: html('reglages') && html('notes'), figure: html('figure'), cartes: [...pieces.cartes, ...pieces.cartesAuSurvol],
         lignes: LIGNES_DU_REGLAGE.map((l, k) => l.map(html).join('') + (k || html('reglages') ? '' : html('notes'))),
         cumul: html('cumul'), phrase: html('phrase'),
       })
       : { centre: html('centre') }),
   };
-  const plaques = (z[gestes] ?? []).map((b) => (b.type === 'bouton' ? bouton(b, d, 'geste') : dessinerLesElements([b], d)));
+  const plaques = (z[gestes] ?? []).filter((b) => b.type !== 'formulaire').map((b) => (b.type === 'bouton' ? bouton(b, d, 'geste') : dessinerLesElements([b], d)));
   // Une pause que rien n'occupe (le round qui débute sans choix) tient en son seul geste et laisse le plateau visible.
   if (prises.size === de('gauche').length && de('gauche').every((e) => e.id === 'annonce') && !restes) {
     return `${chrome}<div class="fenetre-nue" ${place(CADRES.fenetre)}>${cadre(`<div data-zone="${gestes}">${plaques.join('')}</div>`, { ruban: titre, fond: 'parchemin' })}</div>`;
@@ -779,7 +783,10 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: D
     ...de('gauche').flatMap((e) => (e.type === 'jet' ? e.reserves ?? [] : [])),
     ...choisis.flatMap((e) => (e.type === 'choix' ? e.page?.elements.flatMap((x) => (x.type === 'puce' && x.id.startsWith('reserve/') ? [x] : [])) ?? [] : [])),
   ];
-  return `${chrome}${fenetreDuBas(titre, places, plaques, { reserve: jetons.length ? reserves(jetonsDesReserves(jetons, d)) : '' })}`;
+  return `${chrome}${fenetreDuBas(titre, places, plaques, {
+    reserve: jetons.length ? reserves(jetonsDesReserves(jetons, d)) : '',
+    saisie: dessinerLesElements((z[gestes] ?? []).filter((b) => b.type === 'formulaire'), d),
+  })}`;
 }
 
 /** La fenêtre d'un jet ou d'une décision hors du combat (la route, la halle, la création), que `fenetreAuRole` pose : chaque jet garde sa

@@ -51,7 +51,7 @@ import {
   type OffreDeCarac,
   type OffreDeTalent,
   type RefDesignee,
-  type Catalogue,
+  type Catalogue, type RaisonDuRefus,
 } from '../../../../src/noyau';
 import { articleDuCatalogue, maniement } from './equipement';
 
@@ -89,7 +89,7 @@ export interface OffreDeCompetence extends OffreDAchat<VueDAvancement['skills'][
 }
 
 export interface Progression {
-  niveau: number; titre: string; exigence: Exigence | null; complet: boolean; suivant: { niveau: number; titre: string; cout: number; refus: string | null } | null;
+  niveau: number; titre: string; exigence: Exigence | null; complet: boolean; suivant: { niveau: number; titre: string; cout: number; refus: RaisonDuRefus | null } | null;
   competencesDeCompletionValidees: number;
   talentDuNiveauAcquis: boolean;
   caracs: OffreDeCarac[]; competences: OffreDeCompetence[]; talents: OffreDeTalent[];

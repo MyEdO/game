@@ -83,7 +83,7 @@ describe('Catalogue par édition (CRB 116 l.3-35)', () => {
   it('le geste d’un héros 5e sur une Activité du LDB est refusé, et son verdict le dit : aucun jet, aucune Activité dépensée', () => {
     avecActivite(LDB, () => {
       const banc = apresLeTirage(heros('soldat-5e', 1, '5e'));
-      expect(refusDeLActivite(banc.getState(), lui(banc).id, LDB)).toBe(`${LDB.label} n’est pas une Activité d’interlude ouverte.`);
+      expect(refusDeLActivite(banc.getState(), lui(banc).id, LDB)).toEqual({ motif: 'activiteFermee', activite: LDB.label });
       pratiquer(banc.getState, lui(banc).id, 'fx-ldb');
       expect(banc.getState().pendingActivity).toBeNull();
       expect(banc.getState().interlude!.perHero[lui(banc).id].left).toBe(banc.getState().interlude!.perHero[lui(banc).id].granted);

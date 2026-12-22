@@ -4,8 +4,13 @@
  * la rend sans issue. Carte et scènes CONSTRUITES, banc de l'expédition (`bancDeLExpedition.testkit.ts`).
  */
 import { describe, expect, it } from 'vitest';
-import { RANGEES, RUINES, carteAuSite } from '../noyau/sites.testkit';
+import { COMPTOIR, RANGEES, RUINES, carteAuSite } from '../noyau/sites.testkit';
 import { defricheurs, jeuAccompagne, lancer, poserLeBancDeLExpedition } from '../bancDeLExpedition.testkit';
+import { draineCascade } from '../noyau/cascade.testkit';
+import { snapshotSave } from '../noyau/persistance/save';
+import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
+import { rouvrirLaSauvegarde } from './partie';
+import type { PartieDeCampagne } from './partieDeCampagne';
 import { jouerLeTourDeCampagne, ouvrirLaRencontre, rendreLaRencontreJouee } from './tour';
 
 poserLeBancDeLExpedition();
@@ -31,6 +36,30 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
       expect(['issue' in rapport, 'site' in rapport, o.partie.etat().tourDeCampagne!.rencontres], 'un rapport de visite, sans issue ; la file vide').toEqual([false, true, []]);
     } finally {
       o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('à la partie joueur, la visite s’ouvre dans sa partie dérivée ; son site parcouru, elle se rend sans issue et la file se vide (MyEdO/game#7024)', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+    const c = defricheurs(o);
+    const save = snapshotSave(o.partie.etat(), '2026-12-22T00:00:00.000Z');
+    o.partie.fermer();
+    const campagne = { contenu: JEU, recharger: (x) => rouvrirLaSauvegarde(x, JEU, () => {}) } satisfies Partial<PartieDeCampagne> as Partial<PartieDeCampagne> as PartieDeCampagne;
+    const joueur = ouvrirLaPartieJoueur(campagne, COMPTOIR, save);
+    const etat = () => joueur.o.partie.etat();
+    try {
+      joueur.tourSuivant(null);
+      draineCascade(etat);
+      const visite = joueur.affaire(null);
+      if (!visite || 'coup' in visite || visite.visite === null) throw new Error('la visite des employeurs du groupe s’ouvre à l’écran');
+      const derivee = visite.derivee.partie.etat;
+      expect([visite.visite, derivee().compagnieDuGroupe, derivee().battle]).toEqual([RUINES, c, null]);
+      derivee().entrerAuSite();
+      derivee().quitterLeSite();
+      expect(visite.rendre(null).resultats.map((r) => r.issue)).not.toContain('refusee');
+      expect([etat().tourDeCampagne!.rencontres, joueur.affaire(null)]).toEqual([[], null]);
+    } finally {
+      joueur.o.partie.fermer();
     }
   }, 120_000);
 });

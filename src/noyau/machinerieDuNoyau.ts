@@ -6,7 +6,7 @@
 import type { DocumentRemis } from './campagne';
 import type { Combatant, CharKey } from '../engine/types';
 import type { FabriqueDId } from '../engine/fabriqueDId';
-import type { EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import type { SupportDetail } from '../engine/skills';
 import type { StakeRef } from '../data';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -44,7 +44,7 @@ export interface MachinerieDuNoyau {
   /** Le brouillon `depart` mené par les défauts de la création jusqu'à l'étape `jusqua` (`remplirJusquAuTirage`), chaque
    *  tirage par la porte des jets au porteur de la levée, qu'aucun siège ne tient (`Jeu.levee`) ; ou le refus d'une étape.
    *  #6118 */
-  leverLeBrouillon: (depart: CreatorDraft, jusqua: StepId) => CreatorDraft | { refus: string };
+  leverLeBrouillon: (depart: CreatorDraft, jusqua: StepId) => CreatorDraft | { refus: RaisonDuRefus };
   /** Le brouillon `depart` après le seul tirage `tirage`, joué par la porte des jets au porteur de la levée (`Jeu.levee`),
    *  pour un générateur qui fait lui-même ses choix. #6121 */
   leverLeTirage: (depart: CreatorDraft, tirage: GesteDuBrouillon) => CreatorDraft;

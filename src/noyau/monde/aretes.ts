@@ -2,7 +2,7 @@
  * LES ARÊTES TELLES QU'UN HÔTE LES DESSINE (#3476, lot C) : pour chaque mur de la scène, où le poser (sa case, son
  * milieu et son sens, tourné vers son dehors, `outwardSide`), d'où elle se dresse (`piedDeLArete`), quelle pièce y va
  * (`PieceDArete`), à quelle place de son ouverture (`PositionDansLOuverture`, #4471), de quelle famille
- * (`StructureAppearanceDef.kit`, par l'apparence de l'arête, `apparenceDArete`, ou du mur qui porte sa porte), de
+ * (`StructureAppearanceDef.kit`, par l'apparence de l'arête, `apparenceDeLArete`, ou du mur qui porte sa porte), de
  * quelle palette (`paletteDeLApparence`, #4471), et à quelle hauteur ; de même pour chaque pan libre d'une emprise
  * (`aretesDesEmprises`) ; et la clé qui groupe en instances les pièces posées (`cleDInstance`).
  */
@@ -39,7 +39,7 @@ import {
   type WallSeg,
 } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
-import { estAbsent } from './terrain';
+import { estAbsent, terrainDeCoque } from './terrain';
 import { memoByRefDeps } from './sceneMemo';
 import { hash32, hash32AuMillieme } from '../../lib/hash';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
@@ -106,6 +106,17 @@ const CRANS: readonly Rot[] = [0, 1, 2, 3];
 
 const apparenceDe = (id: string, cat: Catalogue): Apparence | undefined =>
   entreeDeLaCollection(cat['structureAppearance.json'] ?? [], id, cat);
+
+const aretesABordRetenues = memoByRefDeps<Scene, ReadonlyMap<string, string>>();
+
+/** L'apparence de l'arête du segment `seg` de `scene` (`apparenceDArete`) ; d'une cloison nue des ponts d'un navire
+ *  (`provenanceDesNavires`), ni Structure ni échelle, celle de la coque (`TerrainDef.appareil` de `terrainDeCoque`).
+ *  MyEdO/game#7425 */
+function apparenceDeLArete(scene: Scene, seg: WallSeg, cat: Catalogue): string {
+  const nue = !seg.structure && !seg.appearance && !estUneEchelle(seg);
+  const aBord = nue && aretesABordRetenues(scene, [cat], () => provenanceDesNavires(scene, cat).aretes).has(edgeKey(seg));
+  return (aBord ? entreeDe('terrains', terrainDeCoque(cat), cat)?.appareil?.id : undefined) ?? apparenceDArete(scene, seg);
+}
 
 /** La pièce de l'arête du segment `seg` de `scene` : une porte en jeu (`porteEnJeu`) ouverte si elle laisse passer
  *  (`wallIsOpen`), une brèche pour tout autre segment qui laisse passer, une fenêtre (`window`, `shuttered`), une échelle
@@ -272,7 +283,7 @@ export function paletteDeLApparence(apparence: Apparence | undefined, porteur = 
  *  escalade pour une échelle, sinon la hauteur de l'apparence du mur qui porte son ouverture, ou de la sienne
  *  (`hauteurDeLApparence`). */
 export function etendueDeLArete(scene: Scene, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): Pick<AreteDessinee, 'pied' | 'hauteurM'> {
-  const porteur = ouverturesDeLaScene(scene, cat).get(edgeKey(seg))?.porteur ?? apparenceDe(apparenceDArete(scene, seg), cat);
+  const porteur = ouverturesDeLaScene(scene, cat).get(edgeKey(seg))?.porteur ?? apparenceDe(apparenceDeLArete(scene, seg, cat), cat);
   return {
     pied: piedDeLArete(scene, seg, cat),
     hauteurM: pieceDArete(scene, seg) === 'echelle' ? escaladeDeLEchelle(scene, seg, cat)?.metres ?? 0 : hauteurDeLApparence(porteur),
@@ -284,7 +295,7 @@ export function etendueDeLArete(scene: Scene, seg: WallSeg, cat: Catalogue = cat
 export function areteDessinee(scene: Scene, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): AreteDessinee {
   const ouverture = ouverturesDeLaScene(scene, cat).get(edgeKey(seg));
   const [a, b] = ouverture?.bouts ?? sensDeLArete(scene, seg, cat);
-  const apparence = apparenceDe(apparenceDArete(scene, seg), cat);
+  const apparence = apparenceDe(apparenceDeLArete(scene, seg, cat), cat);
   const z = seg.z ?? 0;
   const { pied, hauteurM } = etendueDeLArete(scene, seg, cat);
   return {
@@ -309,7 +320,7 @@ const descend = ([a, b]: [Pt, Pt]): boolean => b.x - a.x + b.y - a.y < 0;
 const PLACE_OPPOSEE = { seule: 'seule', gauche: 'droite', milieu: 'milieu', droite: 'gauche' } as const satisfies Record<PositionDansLOuverture, PositionDansLOuverture>;
 
 /** Par clé d'arête (`edgeKey`), les dessins que porte chaque arête de `scene`, ponts de ses navires compris
- *  (`toutesLesAretesDeLaScene`), pris aux `dessins` de son apparence (`apparenceDArete`) : celui de sa pièce
+ *  (`toutesLesAretesDeLaScene`), pris aux `dessins` de son apparence (`apparenceDeLArete`) : celui de sa pièce
  *  (`pieceDArete`) à sa place dans son ouverture (`ouverturesDeLaScene`), sinon celui de sa pièce ; et celui du mur qui
  *  la porte (`mur` du porteur de son ouverture, sinon de son apparence), qui monte au-dessus d'elle, `null` sans
  *  l'un ni l'autre : la pièce emplit alors seule toute la hauteur de son arête (#6529) ; aucune entrée pour une arête sans dessin. Un dessin se trace le long des coordonnées croissantes de la
@@ -317,7 +328,7 @@ const PLACE_OPPOSEE = { seule: 'seule', gauche: 'droite', milieu: 'milieu', droi
 export function dessinsDesAretes(scene: Scene, cat: Catalogue = catalogueDuProcessus()): Map<string, { piece: string; mur: string | null }> {
   const ouvertures = ouverturesDeLaScene(scene, cat);
   return new Map((scene.walls ?? []).flatMap((seg) => {
-    const dessins = apparenceDe(apparenceDArete(scene, seg), cat)?.dessins;
+    const dessins = apparenceDe(apparenceDeLArete(scene, seg, cat), cat)?.dessins;
     const piece = pieceDArete(scene, seg);
     const ouverture = ouvertures.get(edgeKey(seg));
     const place = ouverture === undefined ? 'seule' : descend(ouverture.bouts) ? PLACE_OPPOSEE[ouverture.position] : ouverture.position;

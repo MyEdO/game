@@ -10,11 +10,13 @@
  * union d'objets), un texte JSON. Aucune règle ne se calcule ici : chaque valeur vient d'un lecteur du noyau ou du type.
  */
 import {
+  humanizeRefus,
   DESIGNATIONS, FERMETURES_DITES, REGLAGE_DE_L_AXE, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, argumentsPosesDuGeste, effetDuGeste, reglagesDesChoix, cleDuGeste, declarationDuChoixNomme, declarationDuReglageNomme, documentEnVue, fenetreDAttaque, fenetreDIncantation, fenetreDeDefense, fenetreDuSoin, fenetreDuDRDuSoin, fenetreDesParticipants, fenetreDuButin, fenetreDeDetermination, fenetreDuJeu, fermeturesDeLaFenetre, libelleDeLaFenetre, libelleDeLaFermeture, libelleDuJet, libelleDuLitteral,
   libelleDuGeste, libelleDuParametre, libelleDuReglage, lieuEnVue, voyageEnVue, verbeDeJetDe, viseUneRangee, reglagesDesElements, REGLAGES_DU_BUTIN, VERBES_DU_JET_PSY, reposEnVue,
   stepInteraction,
   VERBES_D_INTERACTION, catalogueDu, type Designation, type FlowKey, type GesteDuJeu, type Jeu, type Reglage, type ValeurDuReglage,
 } from '../noyau/index';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { proprietaireDeLaFenetre, type EtatPourLaProjection, type ProprietaireDeLaFenetre } from './projection';
 import { CHOIX_EN_BOUTONS, type Valeur } from './elements';
@@ -185,10 +187,11 @@ interface ValeurDuJetRegle { libelle: string; nom: string }
 /** L'argument du paramètre (ou du champ) `p` du verbe `verbe`, saisi d'après le réglage `reglage` quand il en a un ;
  *  son libellé, celui du réglage, sinon celui de la valeur d'un réglage de jet (`regle`), sinon celui du paramètre
  *  (`libelleDuParametre`). */
-function argument(etat: Jeu, verbe: string, p: { nom: string; optionnel: boolean; forme: Forme }, reglage: Reglage | undefined, regle?: ValeurDuJetRegle): ArgumentDuGeste {
+function argument(etat: Jeu & { readonly catalogue?: Catalogue }, verbe: string, p: { nom: string; optionnel: boolean; forme: Forme }, reglage: Reglage | undefined, regle?: ValeurDuJetRegle): ArgumentDuGeste {
   const libelle = reglage?.libelle ?? regle?.libelle ?? libelleDuParametre(verbe, p.nom);
   const base = { nom: p.nom, optionnel: p.optionnel, libelle, valeur: reglage?.courant ?? null, bornes: reglage?.bornes ?? null, note: reglage?.note ?? null, champs: null };
-  const valeurs = reglage?.valeurs ?? (reglage?.bornes ? null : valeursDeLaForme(etat, regle?.nom ?? p.nom, p.forme));
+  const valeurs = (reglage?.valeurs ?? (reglage?.bornes ? null : valeursDeLaForme(etat, regle?.nom ?? p.nom, p.forme)))
+    ?.map((v) => ({ ...v, refus: humanizeRefus(v.refus, catalogueDu(etat)) }));
   if (valeurs) return { ...base, saisie: p.forme.genre === 'tableau' ? 'selection' : 'choix', valeurs };
   if (p.forme.genre === 'objet') return { ...base, saisie: 'objet', valeurs: null, champs: p.forme.champs.map((c) => argument(etat, verbe, c, undefined)) };
   return { ...base, saisie: SAISIE_DE_LA_FORME[p.forme.genre] ?? 'json', valeurs: null };
@@ -259,7 +262,7 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
     const ouvert = (!regle(g) || reglages.has(cle)) && (!fermeture || FERMETURES_DITES.has(fermeture)) && !sansValeur;
     return { cle, verbe, libelle: garanti(libelleDuGeste(g, catalogueDu(etat), etat), cle, 'libellé du geste'), arguments: args, ...renduDe(args), attendu: cle === attendu, ouvert, raison: fermeture && libelleDeLaFermeture(fermeture), reglage: effetDuGeste(g) ? effetDuGeste(g) !== 'clot' : regle(g) };
   });
-  const pc = fenetre.etape ? etat.pendingCascade : null;
+  const pc = fenetre.etape || fenetre.cle === 'cascade' ? etat.pendingCascade : null;
   const etape = fenetre.etape ? (fenetre.etape.label ?? (fenetre.etape.jet ? libelleDuJet(fenetre.etape.jet) : null)) : null;
   const duel = fenetre.etape?.meta?.opposed && !fenetre.etape.participants && fenetre.etape.target != null && !fenetre.etape.second;
   const disposition = fenetre.etape?.jet ? `${fenetre.cle}/${fenetre.etape.jet}` : duel ? 'cascade/oppose'

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { humanizeOp } from './humanize';
 import { opRow } from './opRows';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { idDeFixture } from '../../data/idDeFixture.testkit';
 import type { GameOp } from '../../engine/ops';
 import { opPsy } from '../../engine/psych/opsPsy';
 import { ciblePsy } from '../../engine/psych/ciblage';
@@ -36,5 +37,11 @@ describe('ops psychologiques : libellés, jamais ids', () => {
       expect(texte).toContain(psy.label);
       expect(texte).not.toContain(psy.id);
     }
+  });
+
+  it('testMod : la psychologie que le modificateur vise', () => {
+    const texte = humanizeOp({ op: 'testMod', amount: 10, psych: [idDeFixture('psychology', psy.id)] }, CAT);
+    expect(texte).toContain(psy.label);
+    expect(texte).not.toContain(psy.id);
   });
 });

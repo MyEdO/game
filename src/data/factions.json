@@ -527,5 +527,41 @@
       "note": "Lustria 82 l.386"
     },
     "maison": "L’une des deux compagnies de Défricheurs débarquées à Skeggi, nommée de la baie de la ville (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7011."
+  },
+  {
+    "id": "poissons",
+    "type": "factions",
+    "label": "Les Poissons",
+    "source": {
+      "book": "altdorf-couronne-de-l-empire",
+      "page": 30,
+      "note": "ACE 03 l.13-21"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "crochets"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "crochets",
+    "type": "factions",
+    "label": "Les Crochets",
+    "source": {
+      "book": "altdorf-couronne-de-l-empire",
+      "page": 31,
+      "note": "ACE 03 l.35-39"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "poissons"
+        },
+        "attitude": "hostile"
+      }
+    ]
   }
 ]
