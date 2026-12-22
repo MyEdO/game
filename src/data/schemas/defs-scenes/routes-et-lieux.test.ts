@@ -165,6 +165,19 @@ describe('`routePerilSchema` — un péril de route n’a pas de scène : il en 
   });
 });
 
+describe('`MapPlace.rapporte` — ce que rapporte un lieu n’a pas de scène : il en ouvre les portées VIDES (MyEdO/game#7431)', () => {
+  const quiRapporte = (effet: unknown) => carte((c) => Object.assign(c.places[0], { rapporte: { kind: 'effet', effet } }));
+
+  it('un Flow sans référence locale parse', () => {
+    expect(parserSousCatalogue(worldMapSchema, quiRapporte({ type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 240 } }] }), catalogueDuProcessus()).success).toBe(true);
+  });
+
+  it('une entité de la scène et les participants d’aucun Test sont refusés', () => {
+    expect(messages(quiRapporte({ type: 'startDialogue', dialogue: { id: 'dlg' } }))).toEqual(['places.0.rapporte.effet.dialogue.id « dlg » est absent du catalogue des dialogues de la scène (collection « dialogues » du document).']);
+    expect(messages(quiRapporte({ type: 'ops', on: 'participants', ops: [{ op: 'wounds', amount: 1 }] })).map((m) => m.split(' ')[0])).toEqual(['places.0.rapporte.effet.on']);
+  });
+});
+
 describe('`offresDEtablissementSchema` — l’offre d’un établissement n’a pas de scène : elle en ouvre les portées VIDES (#5476)', () => {
   const avecOffre = (effet: unknown) => carte((c) => Object.assign(c.places[0], { services: [{ id: 'auberge', kind: { id: 'auberge' }, offres: [{ id: 'parler', label: 'Parler', flow: { kind: 'effet', effet } }] }] }));
 
