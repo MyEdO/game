@@ -343,7 +343,7 @@ export type RaisonDuRefus =
   | { motif: 'possessionAilleurs'; chose: NomDeDonnee }
   | { motif: 'embarquementNature'; enfant: NomDeDonnee; hote: NomDeDonnee }
   | { motif: 'embarquementCapacite'; used: number; capacity: number }
-  | { motif: 'heroOfAnotherSeat' | 'champFerme' | 'inapteALaDestinee' | 'aucunePrediction' | 'predictionEnAttente' | 'destineeFixee' }
+  | { motif: 'heroOfAnotherSeat' | 'champFerme' | 'ambitionEntamee' | 'ambitionNonOfferte' | 'inapteALaDestinee' | 'aucunePrediction' | 'predictionEnAttente' | 'destineeFixee' }
   | { motif: 'predictionHorsLongueur'; max: number }
   | { motif: 'unknownSlot' | 'mainSansEntrainement' | 'seuilDeCorruption'; qui: NomDeDonnee }
   | { motif: 'pxInsuffisantsDuHeros'; qui: NomDeDonnee; cout: number }
