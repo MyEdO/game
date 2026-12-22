@@ -46,7 +46,7 @@ import { carriereSousLEdition } from '../../data/schemas/catalogue/carrieresAlea
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { remettreEtPorter } from '../remiseDObjets';
 import { garanti } from '../../lib/garanti';
-import type { RaisonDuRefus, RefusDuCanal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/journal';
 import { cleDeProgression, type Coeur } from '../../engine/modeleDeProgression';
 
 /** La fiche de recrutement peut prévoir des spécialisations et des objets hors de sa dotation de création. */
@@ -70,8 +70,7 @@ export function refusDuBudget(b: BudgetDEngagement): RaisonDuRefus | null {
 /** Un brouillon de création engagé : l'id du héros qu'il bâtit posé quand le roster du siège le garde (absent : un id
  *  neuf), l'id de son entrée de roster quand ce n'est pas le sien (`Combatant.idDeRoster`), le plan de carrière qu'il
  *  suit (`Combatant.planDeCarriere`), l'initialisation de sa fiche de recrutement, le niveau de sa carrière où il
- *  entre (absent : le premier) ou son budget, qui le porte au niveau qu'il atteint (`niveauDeLEngagement`), et s'il
- *  engage un PNJ, important ou non (`Combatant.important`, absent : un Personnage Joueur). LDB 17 l.9 */
+ *  entre (absent : le premier) ou son budget, qui le porte au niveau qu'il atteint (`niveauDeLEngagement`). */
 interface EngagementDuBrouillon {
   brouillon: HorsDesignation<CreatorDraft>;
   id?: HorsDesignation<string>;
@@ -80,7 +79,6 @@ interface EngagementDuBrouillon {
   initialisation?: HorsDesignation<InitialisationDuRecrute>;
   niveau?: number;
   budget?: BudgetDEngagement;
-  pnj?: { important?: true };
 }
 
 /** Une fiche de créature de la donnée, portée à un parcours de carrière s'il en a un : les champs de la branche `ref` de
@@ -94,7 +92,7 @@ export type HerosEngage = EngagementDuBrouillon | { pretire: IdDePretire } | { f
 
 /** Ce qui refuse la fiche `f` sous `cat` : une créature inconnue, ou son parcours refusé au porteur du profil de la
  *  créature (`refusDuParcours`) ; `null` si elle est admise. MyEdO/game#5958 */
-export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): RefusDuCanal | null {
+export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): RaisonDuRefus | null {
   const creature = entreeDe('creatures', f.ref, cat);
   if (!creature) return { motif: 'ficheInconnue', id: f.ref };
   return (f.parcours && refusDuParcours(f.parcours, porteurDuProfil(creature, cat), cat)) ?? null;
@@ -108,14 +106,14 @@ export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): RefusDuCanal
  *  inconnu ou d'une autre carrière, ou
  *  niveau au-delà du premier, initialisation ou budget posés par un siège qui ne tient pas les décisions de groupe,
  *  `refusDeDecisionDeGroupe`). MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 ; #6161 */
-export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined } | { refus: RefusDuCanal } {
+export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined } | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
   const refus = refusDeLEdition(editionDeLEngagement(h, cat), cat);
   return refus === null ? verdictDeLaForme(s, h, cat) : { refus };
 }
 
 /** Le verdict de `h` dans `s` sous `cat` propre à sa forme (`verdictDEngagement`). */
-function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>, h: HerosEngage, cat: Catalogue): { id: string | undefined } | { refus: RefusDuCanal } {
+function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>, h: HerosEngage, cat: Catalogue): { id: string | undefined } | { refus: RaisonDuRefus } {
   if ('pretire' in h) {
     const def = entreeDe('pregens', h.pretire, cat);
     return def ? { id: idDuPretire(def.id) } : { refus: { motif: 'pretireInconnu', id: String(h.pretire) } };
@@ -162,7 +160,7 @@ export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG
 
 /** Le héros du brouillon engagé `h`, aux ids de `idNeuf` : bâti sous son plan de carrière, ses dotations
  *  d'initialisation remises et portées (`remettreEtPorter`), puis porté par son budget (`porterParLeBudget`) ou au
- *  niveau de son engagement (`porterAuNiveau`) ; un PNJ engagé est désigné important, sinon il perd son Destin et sa
+ *  niveau de son engagement (`porterAuNiveau`) ; un PNJ (`CreatorDraft.pnj`) est désigné important, sinon il perd son Destin et sa
  *  Résilience (`pnjDeLEngagement`). MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5959 */
 function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId, cat: Catalogue): Combatant {
   let hero = buildHero(h.brouillon, idNeuf, h.id, cat);
@@ -173,13 +171,13 @@ function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId, cat: Ca
   }
   hero = remettreEtPorter(hero, h.initialisation?.dotations ?? [], idNeuf, cat);
   hero = h.budget ? porterParLeBudget(hero, h.budget, idNeuf, cat) : porterAuNiveau(hero, h.niveau ?? 1, idNeuf, cat);
-  if (h.pnj) hero = pnjDeLEngagement(hero, h.pnj);
+  if (h.brouillon.pnj) hero = pnjDeLEngagement(hero, h.brouillon.pnj);
   return h.idDeRoster ? { ...hero, idDeRoster: h.idDeRoster } : hero;
 }
 
 /** Le PNJ `pnj` que devient le héros `hero` : important, il garde ses réserves ; sinon ses réserves de Destin et de
  *  Résilience sont vides. LDB 17 l.9 */
-function pnjDeLEngagement(hero: Combatant, pnj: NonNullable<EngagementDuBrouillon['pnj']>): Combatant {
+function pnjDeLEngagement(hero: Combatant, pnj: NonNullable<CreatorDraft['pnj']>): Combatant {
   if (pnj.important) return { ...hero, important: true };
   return { ...hero, fate: 0, ...(hero.resilience !== undefined ? { resilience: 0 } : {}) };
 }
@@ -246,7 +244,7 @@ export interface PretireOffert {
   espece: string | null;
   carriere: string;
   recrutement: Intention;
-  refus: RefusDuCanal | null;
+  refus: RaisonDuRefus | null;
 }
 
 /** Chaque pré-tiré de la donnée (`pregens`, dans son ordre) tel que le groupe de `s` le recrute. */
@@ -270,7 +268,7 @@ export interface HerosDuRosterOffert {
   espece: string | null;
   carriere: string | null;
   recrutement: Intention;
-  refus: RefusDuCanal | null;
+  refus: RaisonDuRefus | null;
 }
 
 /** Chaque entrée de `roster`, dans son ordre, telle que le groupe de `s` la recrute : son brouillon engagé sous l'id
@@ -343,13 +341,14 @@ export function placesOffertes(s: EtatDesOffres): CandidatOffert[] {
 }
 
 /** Ce qu'une entrée de l'engagement (`EntreeDeLEngagement`) dit de son refus : le héros qu'elle édite, ou la compagnie
- *  qui lève le brouillon ; sans l'un ni l'autre, un héros nouveau au groupe. */
-export type EntreeAJuger = { heroId?: IdDeHeros } | { compagnie: IdDeCompagnie };
+ *  qui lève le brouillon ; hors du groupe, rien ; sans aucun, un héros nouveau au groupe. */
+export type EntreeAJuger = { heroId?: IdDeHeros } | { compagnie: IdDeCompagnie } | { horsGroupe: true };
 
 /** Le refus de l'entrée `entree` pour le siège qui décide : en édition du héros `heroId`, le refus de le composer
  *  (`refusDeComposerLeHeros`) ; sinon le refus de l'entrée d'un héros nouveau dans la compagnie qui le lève, celle du
- *  groupe par défaut (`refusDEntree`). `null` s'il entre. */
+ *  groupe par défaut (`refusDEntree`). `null` s'il entre, ou s'il se crée hors du groupe. */
 export function refusDeLEntreeDeLEngagement(s: EtatDeLEntree, entree: EntreeAJuger): RaisonDuRefus | null {
+  if ('horsGroupe' in entree) return null;
   if ('compagnie' in entree) return refusDEntree(s, undefined, entree.compagnie);
   return entree.heroId ? refusDeComposerLeHeros(s, entree.heroId, decidingSeat(s)) : refusDEntree(s, undefined);
 }
@@ -357,7 +356,7 @@ export function refusDeLEntreeDeLEngagement(s: EtatDeLEntree, entree: EntreeAJug
 /** Le refus d'engager `d` par l'entrée `entree` pour le siège qui décide : le refus de l'entrée
  *  (`refusDeLEntreeDeLEngagement`), puis son édition (`refusDeLEdition`), puis la première étape invalide
  *  (`refusDuBrouillon`). `null` s'il s'engage. #6168 */
-export function refusDEngagement(s: EtatDeLEntree & Partial<CatalogueDeLaPartie>, d: CreatorDraft, entree: EntreeAJuger): RefusDuCanal | null {
+export function refusDEngagement(s: EtatDeLEntree & Partial<CatalogueDeLaPartie>, d: CreatorDraft, entree: EntreeAJuger): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   return refusDeLEntreeDeLEngagement(s, entree) ?? refusDeLEdition(d.procedure, cat) ?? refusDuBrouillon(d, cat);
 }
@@ -373,15 +372,17 @@ export function engagement(d: CreatorDraft, idDuRoster: FabriqueDuRoster, heroId
 export type IntentionDEngagement = Extract<Intention, { type: 'recruterLeHeros' | 'remplacerLeHeros' }>;
 
 /** Où entre le brouillon engagé : son entrée de roster sous l'id `idDeLEntree`, en édition en place du héros `heroId` ;
- *  ou, sans roster, la compagnie `compagnie` qui le lève, aux options `options`. */
+ *  ou, sans roster, la compagnie `compagnie` qui le lève, aux options `options` ; ou nulle part, hors du groupe
+ *  (`horsGroupe`) : l'hôte garde le brouillon. */
 export type EntreeDeLEngagement =
   | { idDeLEntree: HorsDesignation<IdDeHerosDuRoster>; heroId?: IdDeHeros }
-  | { compagnie: IdDeCompagnie; options: OptionsDeRecrutement };
+  | { compagnie: IdDeCompagnie; options: OptionsDeRecrutement }
+  | { horsGroupe: true };
 
 /** L'intention qui fait entrer le brouillon `d` par `entree` : levé dans sa compagnie sous un id neuf, ou ajouté au groupe
  *  sous l'id de son entrée de roster (`recruterLeHeros`), ou, en édition, en place du héros `heroId`, qui garde son id et
  *  désigne son entrée par `idDeRoster` quand elle porte un autre id (`remplacerLeHeros`). */
-export function intentionDEngagement(d: CreatorDraft, entree: EntreeDeLEngagement): IntentionDEngagement {
+export function intentionDEngagement(d: CreatorDraft, entree: Exclude<EntreeDeLEngagement, { horsGroupe: true }>): IntentionDEngagement {
   if ('compagnie' in entree) return { type: 'recruterLeHeros', args: [{ brouillon: d }, entree.compagnie, entree.options] };
   const { idDeLEntree, heroId } = entree;
   if (!heroId) return { type: 'recruterLeHeros', args: [{ brouillon: d, id: idDeLEntree }] };

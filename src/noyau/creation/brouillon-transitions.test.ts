@@ -50,7 +50,7 @@ describe('Carrière : filtre par espèce', () => {
   it('une carrière hors de la liste de l’espèce ne valide l’étape que sous le filtre levé', () => {
     const libre = withCareer(withIgnoreRestrictions(withSpecies(page(), 'humains-reiklander'), true), 'tueur');
     expect(validateStep(libre, 'career', cat)).toBeNull();
-    expect(validateStep(withIgnoreRestrictions(libre, false), 'career', cat)).toBe('Cette carrière n’est pas ouverte à votre race : choisissez-en une autre, ou levez les restrictions de race.');
+    expect(validateStep(withIgnoreRestrictions(libre, false), 'career', cat)).toEqual({ motif: 'carriereHorsEspece' });
     expect(validateStep(pret(), 'career', cat)).toBeNull();
   });
 });

@@ -198,7 +198,7 @@ describe('amarrées, les barges ne manœuvrent pas (MSRC 14 l.161)', () => {
       banc.setState({ battle: { ...b, turn: b.order.indexOf(h.id), acted: false } });
       banc.getState().manoeuvrerLeNavire(h.id);
       expect(banc.getState().pendingShipManeuver ?? null).toBeNull();
-      expect(banc.getState().refus?.raison, 'le geste refusé, la barge amarrée').toBe(t('grappins.amarree', { ship: nomDe(de('g')) }));
+      expect(banc.getState().refus?.raison, 'le geste refusé, la barge amarrée').toEqual({ motif: 'navireAmarre', navire: nomDe(de('g')) });
       const pose = () => { const e = banc.getState().scene!.entities.find((x) => x.id === 'p')!; return [e.pos, e.facing]; };
       const avant = pose();
       const b2 = banc.getState().battle!;

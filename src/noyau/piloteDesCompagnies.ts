@@ -6,12 +6,13 @@
  * chaque membre (`suivreLePlanDuHeros`). Une compagnie de départ naît à son effectif par la même porte
  * (`engagerLEffectifDeDepart`).
  */
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { IdDeCompagnie } from './designations';
+import type { TermeDeBareme } from '../engine/modeleDeProgression';
 import type { ProfilDeCompagnie, RecrueDeCarriere, RecrueDuProfil } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { HerosEngage } from './creation/engagement';
@@ -47,7 +48,7 @@ const tourJouable = (s: Jeu): boolean => !s.battle && !s.merchant && !surfaceTie
 
 /** Un geste du pilote au nom de l'acteur `acteurId`, qui ne tient que les verbes du joueur ; rend son refus, sinon
  *  `null` (`jouerPourLIA`). */
-type JouerPourLIA = (acteurId: string, geste: (actions: ActionsDuNoyau) => void) => RefusDuCanal | null;
+type JouerPourLIA = (acteurId: string, geste: (actions: ActionsDuNoyau) => void) => RaisonDuRefus | null;
 
 /** La carrière que joue la recrue `r` sous l'édition de `cat` (`carriereSousLEdition`), que l'ouverture a admise
  *  (`refusDuProfil`). #1816 */
@@ -99,24 +100,25 @@ function sortsDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue
 }
 
 /** L'engagement de la recrue `r` sous la graine `graine` : la fiche d'une recrue de la donnée ; pour une recrue de la
- *  création, un brouillon de création de cette graine à sa carrière et à l'espèce qu'elle fixe, levé dans la partie
+ *  création, un brouillon de création de cette graine, d'un PNJ important ou non selon elle (`CreatorDraft.pnj`,
+ *  LDB 17 l.9), à sa carrière et à l'espèce qu'elle fixe, levé dans la partie
  *  (`MachinerieDuNoyau.leverLeBrouillon`) jusqu'à l'étape des Compétences, son espèce sinon tirée par la porte parmi
  *  celles qui offrent sa carrière, puis son Talent de carrière celui que vise son plan (`talentDuPlan`), ses sorts de
  *  Magie mineure ceux qu'il vise sous son quota (`sortsDuPlan`), levé jusqu'à sa présentation, sous le plan et le budget
- *  de la recrue, un PNJ important ou non selon elle (LDB 17 l.9) ; aucun si aucune espèce n'offre plus sa carrière, que
+ *  de la recrue ; aucun si aucune espèce n'offre plus sa carrière, que
  *  l'ouverture a admise (`refusDuProfil`) sous des règles maison changées depuis (`Partie.recomposer`). CRB 006 l.5-17 ;
  *  MyEdO/game#5958 ; #6118 */
 function engagementDeLaRecrue(lire: Get, r: RecrueDuProfil<Livre>, graine: number): HerosEngage | undefined {
   if ('fiche' in r) return { fiche: r.fiche };
   const cat = lire().catalogue;
-  const vierge = newDraft(graine, cat);
+  const vierge: CreatorDraft = { ...newDraft(graine, cat), pnj: r.important ? { important: true } : {} };
   const carriere = carriereDeLaRecrue(r, cat);
   const doue = lire().leverLeBrouillon(r.espece ? withCareer(withSpecies(vierge, r.espece), carriere) : recrueDeLaCarriere(vierge, carriere), 'skills');
   if ('refus' in doue) return undefined;
   const vise = withCareerTalent(doue, talentDuPlan(doue, r, cat) ?? doue.careerTalent);
   const brouillon = lire().leverLeBrouillon(sortsDuPlan(vise, r, cat), 'presentation');
   if ('refus' in brouillon) return undefined;
-  return { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}), pnj: r.important ? { important: true } : {} };
+  return { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}) };
 }
 
 /** Engage au siège du monde, la décision de groupe qu'est un engagement par budget, la recrue `r` du profil `p` à la
@@ -161,11 +163,11 @@ function jouerLePilote(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie,
   for (const { id } of vivantsDe(lire(), compagnie)) jouer(id, (actions) => actions.suivreLePlanDuHeros(id));
 }
 
-/** La récompense d'une période du profil `p` (l'op `px` de son terme de barème), un fait du monde joué sur les membres de
- *  la compagnie `compagnie`, le premier pour référent. LDB 51 l.232-249 ; CRB 076 l.127-138 */
-function recompenser(get: Get, set: Set, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>): void {
+/** La récompense `recompense` de la compagnie `compagnie` (l'op `px` de son terme de barème), un fait du monde joué sur
+ *  ses membres, le premier pour référent : celle d'une période de son profil, ou d'une victoire (`ReglageDuTour.victoire`). LDB 51 l.232-249 ; CRB 076 l.127-138 */
+export function recompenserLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie, recompense: TermeDeBareme): void {
   const membres = effectifDeLaCompagnie(get(), compagnie).map((h) => h.id);
-  const { lignes } = jouerLesOpsDuMonde(get, set, [{ op: 'px', amount: p.recompense }], {
+  const { lignes } = jouerLesOpsDuMonde(get, set, [{ op: 'px', amount: recompense }], {
     label: compagnieParId(get(), compagnie)?.label, rng: battleRng(),
     referent: () => (membres.length ? membreParId(get(), membres[0]) : undefined), heros: () => membres,
   });
@@ -188,7 +190,7 @@ export function jouerLesToursDesCompagnies(get: Get, set: Set): void {
       if (!tourJouable(s)) return;
       const dernierTour = pilotage.dernierTour + profil.periode;
       set((etat) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...pilotage, dernierTour } })) }));
-      recompenser(get, set, id, profil);
+      recompenserLaCompagnie(get, set, id, profil.recompense);
       const avant = new Set(effectifDeLaCompagnie(get(), id).map((h) => h.id));
       jouerLePilote(get, (acteurId, geste) => jouerPourLIA(get, acteurId, geste), id, profil, dernierTour);
       logerLaCompagnieASonLieu(get, set, id, effectifDeLaCompagnie(get(), id).map((h) => h.id).filter((m) => !avant.has(m)));

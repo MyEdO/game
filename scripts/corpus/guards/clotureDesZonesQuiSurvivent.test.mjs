@@ -221,7 +221,7 @@ function transitsDesZonesQuiSurvivent(racine, fichiers, ignores = []) {
             const nu = 'specificateur' in v && !/^[./]/.test(v.specificateur) && cibleDe(rel, v.specificateur) === null
             if (nu) {
               const paquet = paquetDe(v.specificateur)
-              if (paquet !== null) paquetsCalcules.push({ paquet, site })
+              if (paquet !== null) paquetsCalcules.push({ paquet, site, rel })
               continue
             }
             const cibles = 'fichier' in v ? [v.fichier].filter((f) => image.has(f))
@@ -240,8 +240,8 @@ function transitsDesZonesQuiSurvivent(racine, fichiers, ignores = []) {
   for (const racines of parGroupe.values()) {
     const de = zoneDe(racines[0])
     const { membres, calculesVers, paquetsCalcules, rouges } = marche(racines)
-    for (const { paquet, site } of paquetsCalcules)
-      if (paquetFerme(de, paquet, racines[0])) transits.push(`${de} : paquet ${paquet} ← ${site} (acquisition calculée)`)
+    for (const { paquet, site, rel } of paquetsCalcules)
+      if (paquetFerme(de, paquet, racines[0], rel)) transits.push(`${de} : paquet ${paquet} ← ${site} (acquisition calculée)`)
     suivis += calculesVers.size
     for (const rel of membres) cloture.add(rel)
     const inverse = grapheInverse(cache)
@@ -250,7 +250,7 @@ function transitsDesZonesQuiSurvivent(racine, fichiers, ignores = []) {
       transits.push(`${de} : ${rel} ← ${[...new Set([...importeurs, ...(calculesVers.get(rel) ?? [])])].sort().join(', ')}`)
     }
     for (const rel of [...membres].sort())
-      for (const paquet of new Set(paquets.get(rel))) if (paquetFerme(de, paquet, racines[0])) transits.push(`${de} : paquet ${paquet} ← ${rel}`)
+      for (const paquet of new Set(paquets.get(rel))) if (paquetFerme(de, paquet, racines[0], rel)) transits.push(`${de} : paquet ${paquet} ← ${rel}`)
     transits.push(...rouges.map((r) => `${de} : ${r}`))
   }
   // L'enfant est un exécutable indépendant. Son graphe ne donne aucun droit d'import au lanceur.
@@ -410,6 +410,32 @@ test('CLÔTURE : un module de production atteint Three par un pont hors des zone
     'scripts/pont.mjs': "export { e as y } from '../src/lib/e.ts';\n",
     'src/lib/e.ts': 'export const e = 1;\n',
   }), [])
+})
+
+test('CLÔTURE : seule immersion charge Three dans la chaîne projet → pions → immersion', () => {
+  for (const charge of ["import 'three';", "const nom = 'three'; import(nom);"]) {
+    const immersion = { 'hotes/immersion/immersion.ts': charge }
+    assert.deepEqual(forger({
+      'projets/ubersreik/page.ts': "import '../../hotes/pions/pageDeCampagne.ts';",
+      'hotes/pions/pageDeCampagne.ts': "import '../immersion/immersion.ts';",
+      ...immersion,
+    }), [])
+    const refus = (arbre, zone, membre) => {
+      const transits = forger(arbre)
+      assert.equal(transits.length, 1)
+      assert.ok(transits[0].startsWith(`${zone} : paquet three ← ${membre}`), transits[0])
+    }
+    refus({
+      'src/noyau/a.test.ts': "import '../../scripts/pont.mjs';",
+      'scripts/pont.mjs': "import '../hotes/immersion/immersion.ts';",
+      ...immersion,
+    }, 'noyau', 'hotes/immersion/immersion.ts')
+    refus({
+      'hotes/immersion/immersion.ts': "import '../../scripts/pont.mjs';",
+      'scripts/pont.mjs': charge,
+    }, 'immersion', 'scripts/pont.mjs')
+    refus({ 'hotes/pions/pageDeCampagne.ts': charge }, 'pions', 'hotes/pions/pageDeCampagne.ts')
+  }
 })
 
 /** Une suite du noyau qui importe le pont, un module qui acquiert Three et un module autorisé. */

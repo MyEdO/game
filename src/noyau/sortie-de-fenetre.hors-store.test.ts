@@ -8,7 +8,6 @@ import { ouvrirLeBanc, refusAuSiegeDuMonde } from './banc.testkit';
 import { cascadeDeTest } from './cascade.testkit';
 import { fermeturesDeLaFenetre } from './verbesOuverts';
 import { intentAllowedFor } from './netOwnership';
-import { t } from '../i18n';
 import { cleDeFixture } from './noyau.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { CascadeStep } from './pendings';
@@ -36,9 +35,9 @@ describe('fenetreFermer', () => {
   it('une fenêtre qui ne se ferme pas, ou qui n’est pas ouverte, se refuse et le dit', () => {
     const banc = ouvrirLeBanc();
     banc.getState().fenetreFermer('destin' as never);
-    expect(banc.getState().refus?.raison).toBe(t('sortie.refus.inconnue'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'fenetreSansSortie' });
     banc.getState().fenetreFermer('conseil');
-    expect(banc.getState().refus?.raison).toBe(t('sortie.refus.fermee'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'fenetreFermee' });
   });
 
   it('la sortie du monde suit le siège du monde : refusée dans l’état d’un invité qui ne le tient pas, et à son siège', () => {

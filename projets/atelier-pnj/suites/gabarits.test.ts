@@ -8,7 +8,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe, fautesDeLEntite, type SceneEntity } from '../../../src/noyau';
 import { entreesDuCodex, gabaritsDuPersonnage, personnageDuProfil, profilsDuBestiaire, sortsDuPersonnage } from '../atelier';
-import { cat, choisir, cles, ecrite, montreLaFiche, page, presser } from './page.testkit';
+import { cat, choisir, cles, ecrite, gardes, montreLaFiche, page, presser } from './page.testkit';
 
 /** Les gabarits du catalogue. */
 const gabarits = entreesDuCodex('creatureTemplates').map((g) => entreeDe('creatureTemplates', g.id, cat)!);
@@ -108,9 +108,11 @@ describe('gabarits de créature à l’atelier', () => {
     expect(fautesDeLEntite(ent, cat)).toEqual([]);
     montreLaFiche(racine, ent);
     choisir(racine, 'choixDuGabarit', 'avec', { rang: rang(requerante.id) });
+    const gardesAvant = gardes();
     choisir(racine, 'choixDuGabarit', 'sans', { rang: rang(premiere.id) });
-    expect(ecrite(racine).combat?.gabarits?.[0].choix?.options).toEqual([requerante.id]);
-    expect(fautesDeLEntite(ecrite(racine), cat).length).toBeGreaterThan(0);
+    presser(racine, 'garder');
+    expect(gardes(), 'l’entité en faute n’est pas gardée').toEqual(gardesAvant);
+    expect(racine.textContent).toContain('n’est pas gardé : ');
   });
 
   it('une option de monture ne s’offre qu’aux créatures de base qu’elle admet (TT 03 l.537-565)', () => {

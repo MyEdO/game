@@ -20,8 +20,8 @@ import { parseMessage } from './protocol';
 import { FakeSocket, portsDuTest, roomOuverte, stockageEnMap } from './relay.testkit';
 import { creerLeSalon, type PortsDuSalon } from './salon';
 import { composerLeJeu } from '../catalogue';
-import type { RefusDuCanal } from '../../engine/journal';
-import { refusDit } from '../../noyau/codex/refus';
+import type { RaisonDuRefus } from '../../engine/journal';
+import { humanizeRefus } from '../../noyau/codex/refus';
 
 function salonDuBanc(socket: FakeSocket, abonner: PortsDuSalon['abonner'] = () => () => {}) {
   return creerLeSalon({
@@ -55,9 +55,9 @@ async function relierLesSalons(hote: Banc) {
     vi.useRealTimers();
   });
   const appliquer = vi.fn((action: string, args: unknown[], siege: number) => {
-    let refus: RefusDuCanal | undefined;
+    let refus: RaisonDuRefus | undefined;
     appliquerLIntentionDUnSiege(hote.getState, siege, action, args, (raison) => { refus = raison; });
-    return refus && refusDit(refus);
+    return refus && humanizeRefus(refus);
   });
   const refusRecus: string[] = [];
   expect(await salonHote.heberger(hote.getState, appliquer, 'Hôte', () => {})).toBeNull();

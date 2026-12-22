@@ -22,7 +22,6 @@ import { testScene } from '../scenes/test-fixture';
 import { CLASSE_DES_ACTIONS_DU_NOYAU } from './classesDesActions';
 import { portesDuMobile } from './marcheDuGroupe';
 import { emptyScene } from './monde/scene';
-import { t } from '../i18n';
 import { ligneDeTexte } from '../engine/journal';
 import { bus, EVT } from './bus';
 import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
@@ -122,7 +121,7 @@ describe('creerPartie — une attaque jouée par la seule surface du noyau', () 
       expect(horsPossession.journal).toEqual([]);
       const sansArmement = partie.envoyer({ type: 'cliquerLaCase', args: [loin, undefined, { confirm: true }], siege: 1 });
       expect(sansArmement.issue).toBe('appliquee');
-      expect(sansArmement.refus).toBe(t('cs.refusCourseNonArmee'));
+      expect(sansArmement.refus).toEqual({ motif: 'courseNonArmee' });
       expect(sansArmement.journal).toEqual([]);
       expect(partie.etat().refus).toBeNull();
       expect(partie.etat().localIntent, 'le clic du siège a dissous l’intention du propriétaire').toEqual({ actionId: 'course' });

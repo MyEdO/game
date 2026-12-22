@@ -7,7 +7,7 @@
  * les sons au clic (`lecteurDeSons`), depuis son point d'entrée (`hotes/pions/plancheDuKit.ts`) ; `construire.mjs` la
  * construit, le site des pages la publie sous `kit/` (#5971).
  */
-import { accesDuJoueur, filtrerLesDomaines, registreDesDomaines, type Registre } from './domaines';
+import { accesALaVisite, accesDuJoueur, filtrerLesDomaines, registreDesDomaines, type Registre } from './domaines';
 import { panoramaDeLaColonie } from './cote';
 import { planDeVille } from './ville';
 import {
@@ -39,6 +39,7 @@ import {
 } from './kit';
 import {
   calqueDEffets,
+  densiteDeLEcran,
   PROJECTILES,
   secouer,
   TRAINEES,
@@ -118,7 +119,8 @@ const cote = () => {
 const registre = () => feuille('Registre des domaines', 'parchemin',
   suite(piece('registreDesDomaines(registre, choix, filtre)', large(430,
     `<div data-comptoir>${registreDesDomaines(comptoir)}</div>`)),
-  piece('accesDuJoueur(lieu)', `<div data-primitive="accesDuJoueur">${accesDuJoueur(comptoir.domaines[0])}</div>`)));
+  piece('accesDuJoueur(lieu)', `<div data-primitive="accesDuJoueur">${accesDuJoueur(comptoir.domaines[0])}</div>`),
+  piece('accesALaVisite(id, lieux)', `<div data-primitive="accesALaVisite">${accesALaVisite('comptoir', new Set(['comptoir']))}</div>`)));
 
 /** Un plan carré de la planche, bordé, son trait et son fond à la teinte du texte. */
 const planCarre = (corps: string) =>
@@ -179,7 +181,8 @@ const saisies = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Saisies · 
     { nom: 'Nains', entrees: [{ cle: 'nain', nom: 'Nain des montagnes' }] }] }, 'reiklander', 'data-a="espece"', { libelle: 'Espèce', coche: D.fait }))),
     piece('{ libre }', large(300, listeAChoisir({ entrees: [{ cle: 'corde', nom: 'Corde' }] }, 'Bâton de pèlerin', 'data-a="objet"', { libelle: 'Objet', coche: D.fait, libre: true }))),
     piece("caseACocher('Lanceur', attrs, { coche })", caseACocher('Lanceur', 'data-a="lanceur"', { coche: D.fait })),
-    piece('{ cochee }', caseACocher('Lanceur', 'data-a="lanceur"', { cochee: true, coche: D.fait }))),
+    piece('{ cochee, gain }', caseACocher('Court terme atteint', 'data-a="court"', { cochee: true, coche: D.fait, gain: '+50 PX' })),
+    piece('{ refus }', caseACocher('A agi selon sa Motivation', 'data-a="motivation"', { coche: D.fait, gain: '+1 Dét.', refus: 'Le scénario décide.' }))),
   suite(piece("dialogue({ titre, corps, pied, fermer })", dialogue({ titre: 'Garder en troupe', corps: champ('Nombre', '', { valeur: '5', nature: 'nombre' }), pied: plaque('Garder la troupe', 'data-a="garder"', { armee: true }), fermer: 'data-a="fermer"' }))));
 
 const portraits = (D: Dessins) => feuille('Portraits et figures', 'bois',
@@ -439,7 +442,7 @@ function dessinDeLaScene(el: HTMLElement, k: number, graine: number): Dessin {
  *  sur sa figure. */
 export function jouerLesEffets(racine: HTMLElement): void {
   const k = 1.2;
-  const finesse = Math.min(2, window.devicePixelRatio || 1);
+  const finesse = densiteDeLEcran(window.devicePixelRatio);
   for (const el of racine.querySelectorAll<HTMLElement>('.scene-d-effet')) {
     const calque = calqueDEffets(el, { x: 0, y: 0, largeur: el.clientWidth, hauteur: el.clientHeight }, finesse);
     let graine = 1;

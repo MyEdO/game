@@ -337,16 +337,18 @@ function contexteDe(site) {
   return { gauche: fluxDe(t.slice(0, s), true).flux, jeton: t[s], droite: fluxDe(t.slice(s + 1), true).flux }
 }
 
-function trancher(id, livre) {
-  const sites = candidats(livre)
-  const pagesL = pagesEnLignes(id)
+/** Le RAPPORT d'un livre : chaque site, sa ligne brute `texte` comprise, avec le verdict que rend le PDF. Les lectures du
+ *  disque et du PDF sont les défauts d'`options`.
+ *  @param {string} id @param {object} livre
+ *  @param {{ sites?: object[], pagesL?: Map<number, object[]>, ecartsDe?: (id: string, pages: number[]) => object[] }} [options] */
+export function trancher(id, livre, { sites = candidats(livre), pagesL = pagesEnLignes(id), ecartsDe = lireEcarts } = {}) {
   const lignesL = new Map([...pagesL].map(([k, ls]) => [k, lignesCitables(ls).map((l) => normaliserLigne(l.texte))]))
   const fluxL = new Map([...lignesL].map(([k, ls]) => [k, fluxDesLignes(ls)]))
   const attestees = attestationsDe([...lignesL.keys()].sort((a, b) => a - b).flatMap((k) => lignesL.get(k)))
   for (const s of sites) s.page = pageDuSite(s.texteFichier, s.ligne, s.colonne)
   const ecarts = new Map()
   if (sites.some((s) => s.famille === 'espace-ponctuation')) {
-    for (const l of lireEcarts(id, [...pagesL.keys()].sort((a, b) => a - b))) ecarts.set(l.page - 1, [...(ecarts.get(l.page - 1) ?? []), l])
+    for (const l of ecartsDe(id, [...pagesL.keys()].sort((a, b) => a - b))) ecarts.set(l.page - 1, [...(ecarts.get(l.page - 1) ?? []), l])
   }
   const fE = new Map([...ecarts].map(([k, ls]) => {
     const citables = lignesCitables(ls)
@@ -376,6 +378,7 @@ function trancher(id, livre) {
     colonne: s.colonne,
     famille: s.famille,
     jeton: s.jeton,
+    texte: s.texte,
     garde: s.garde,
     page: j?.page ?? (s.page === null ? null : s.page + 1),
     verdict: j?.verdict ?? 'introuvable',

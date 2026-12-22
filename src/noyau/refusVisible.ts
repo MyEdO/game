@@ -18,13 +18,13 @@
  *    l'éteint (`eteindreRefus`) ou le compare (hôtes) ; son `nonce`, dérivé du refus affiché, ne sert qu'à la clé
  *    d'affichage qui ré-anime la bannière.
  */
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import { refuserAuSiegeAgissant } from './netOwnership';
 
 /** Le refus AFFICHÉ (un seul à la fois : le dernier geste refusé). */
 export interface RefusIHM {
-  raison: RefusDuCanal;
+  raison: RaisonDuRefus;
   /** Clé d'affichage : la bannière ré-anime un refus de nonce neuf. L'identité du refus est son objet. */
   nonce: number;
 }
@@ -34,7 +34,7 @@ export interface RefusIHM {
  * d'appel s'écrivent `return refuserGeste(...)`. N'a AUCUN autre effet de bord : l'aperçu, l'intention
  * armée et le tour appartiennent au site d'appel, qui les gère lui-même. L'état garde sa copie de la raison (#2097).
  */
-export function refuserGeste(get: Get, set: Set, raison: RefusDuCanal): boolean {
+export function refuserGeste(get: Get, set: Set, raison: RaisonDuRefus): boolean {
   const etat = get();
   if (refuserAuSiegeAgissant(etat, raison)) return true;
   set({ refus: { raison: structuredClone(raison), nonce: (etat.refus?.nonce ?? 0) + 1 } });

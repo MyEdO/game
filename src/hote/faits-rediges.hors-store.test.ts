@@ -11,7 +11,7 @@ import { revealToStep } from '../noyau/revealStep';
 import { refLabel, type Jeu } from '../noyau/index';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
-import { zonesDeLEcran } from './ecran';
+import { gainsDuGroupe, zonesDeLEcran } from './ecran';
 import { projeter } from './projection';
 import { fenetreADessiner } from './gestes';
 import { catalogueDeLaPartie } from './contenu';
@@ -104,6 +104,16 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
     const ctx = { auteurId: c.id, idNeuf: idsDeTest, rng: desDuTest, caster: c, catalogue: cat };
     const lignes = [...applyOps(c, [{ op: 'gainAdvantage', amount: 1 }], ctx), ...applyOps(c, [{ op: 'spendAdvantage' }], ctx)];
     expect(lignes.flatMap((e) => redigerLEntree(e) ?? [])).toEqual(phrases);
+  });
+
+  it('les gains du groupe : chaque héros qui reçoit, ses biens et son argent en puces ; une perte et un étranger n’y disent rien (MyEdO/game#7459)', () => {
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() });
+    banc.setState({ party: [combattantDeTest({ id: 'h', label: 'Cobaye' }), combattantDeTest({ id: 'sans-gain', label: 'Autre' })] });
+    const bien: FaitApplique = { genre: 'possession', ...sur, objet: { custom: fixtureText('Babiole') }, valeur: 2 };
+    const journal = [fait({ genre: 'argent', ...sur, valeur: 250 }), fait(bien), fait({ genre: 'argent', ...sur, valeur: -30 }), fait({ ...bien, cible: 'etranger', camp: 'hostile' })]
+      .map((entree) => ({ de: 'journal' as const, entree, heure: 0 }));
+    const gains = gainsDuGroupe(banc.getState(), journal);
+    expect(gains.map((e) => [e.id, e.nom, e.elements.map((x) => x.type)])).toEqual([['gains/h', 'Cobaye', ['puce', 'puce']]]);
   });
 
   /** MUTATION : retirer `appliquer(o, …)` du `case 'polymorph'` (ops.ts) — aucune entrée ne dit la métamorphose. */

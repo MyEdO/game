@@ -4,7 +4,6 @@
 import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { estLigneDeDR, CHAR_LABELS, type ActiveEffect, type LigneDeDR, type Combatant, type CharKey, type ItemInstance } from './types';
-import type { RNG } from './dice';
 import { COND, finDEffet, loseWounds, poserInconscientSiAbsent, poserLEtat, removeActiveEffects } from './conditions';
 import { fateSaveOrDie } from './fortune';
 import { bonusDe } from './characteristics';
@@ -12,9 +11,17 @@ import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
 import { applyActiveEffect } from './ops';
 import { hasCapability, itemCapability } from './capabilities';
-import { encDeLObjet } from './qualities/dispatch';
-import { chuteSansCritique, degatsDePrivation, EFFET_D_EXPOSITION, penaliteDEchec, PREMIER_ECHEC } from './passifsDePrivation';
-import { estUneArmureDuPorteur, itemLabel, retirerLesUnites, unitesDeLObjet } from './items';
+import { garanti } from '../lib/garanti';
+import {
+  blessuresDExposition,
+  chuteSansCritique,
+  degatsDePrivation,
+  releverBlessuresDExposition,
+  EFFET_D_EXPOSITION,
+  penaliteDEchec,
+  PREMIER_ECHEC,
+} from './passifsDePrivation';
+import { encombrementPorte, estUneArmureDuPorteur, itemLabel, prisesEntieres, retirerLesUnites, unitesDeLObjet } from './items';
 import { t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -117,29 +124,29 @@ export function exposureCoatMods(c: Combatant, kind: ExposureKind, cat: Catalogu
   return pen ? [{ label: t('exp.noCoatMod'), value: -pen, famille: 'jet', ref: refDeRegle('exposition') }] : [];
 }
 
-/** L'objet porté le plus lourd de `c` (Encombrement le plus élevé, strictement positif), `undefined` si rien n'a
- *  d'Encombrement. LDB 18 l.332 */
+/** L'objet de `c` qui compte le plus dans son Encombrement (`encombrementPorte`, strictement positif), `undefined` si rien
+ *  n'y compte. LDB 18 l.332 ; LDB 61 l.29 */
 export function heaviestPossession(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
   return (c.items ?? []).reduce<{ it: ItemInstance; enc: number } | undefined>((best, it) => {
-    const enc = encDeLObjet(it, cat);
+    const enc = encombrementPorte(it, cat);
     return enc > 0 && (!best || enc > best.enc) ? { it, enc } : best;
   }, undefined)?.it;
 }
 
-/** Retire de l'inventaire de `c` sa Possession la plus lourde (`retirerLesUnites`), dite dans `a` sous `source` ; rien sans
+/** Retire de l'inventaire de `c` sa Possession la plus lourde et ce qu'elle contient (`prisesEntieres`), dites dans `a` sous `source` ; rien sans
  *  objet à jeter. Mute `c`. LDB 18 l.332 */
 export function dropHeaviestPossession(c: Combatant, a: Applique, source: SourceDuFait, cat: Catalogue): void {
   const it = heaviestPossession(c, cat);
-  if (it) retirerLesUnites(c, { [it.uid]: unitesDeLObjet(it) }, a, source, cat);
+  if (it) retirerLesUnites(c, prisesEntieres(c, [it]), a, source, cat);
 }
 
 /**
  * Applique la `failures`-ième défaillance d'Exposition de genre `kind`, subie au Test de la minute `minuteDuTest`,
  * puis fixe l'échéance de toutes les pénalités d'Exposition de `c` (`fixerLEcheanceDExposition`). Mute `c` ;
- * renvoie le journal et les Blessures infligées. LDB 18 l.330, l.334
+ * renvoie le journal et les Blessures infligées, `jet` tenant le d10 qu'elle demande (`deDExposition`). LDB 18 l.330, l.334
  */
 export function applyExposureFailure(
-  c: Combatant, failures: number, rng: RNG, kind: ExposureKind, minuteDuTest: number, cat: Catalogue, minutesDejaEcoulees = 0,
+  c: Combatant, failures: number, jet: number | null, kind: ExposureKind, minuteDuTest: number, cat: Catalogue, minutesDejaEcoulees = 0,
 ): { log: EntreeDuJournal[]; wounds: number } {
   const log: EntreeDuJournal[] = [];
   const label = kind === 'froid' ? t('exp.labelFroid') : t('exp.labelChaleur');
@@ -164,9 +171,11 @@ export function applyExposureFailure(
     });
     log.push(penalite, ...pertes, ...extenue);
   } else {
-    wounds = degatsDePrivation(bonusDe(c, 'endurance', undefined, cat), rng); // LDB 18 l.330, l.334
+    wounds = degatsDePrivation(bonusDe(c, 'endurance', undefined, cat), garanti(jet, c.id, 'dé de l’Exposition')); // LDB 18 l.330, l.334
     const consequences: Applique = [];
+    const dues = blessuresDExposition(c, kind);
     loseWounds(c, wounds, null, consequences, { pa: 'ignores', be: 'deduit' }, cat, undefined, { entite: source, libelle: label });
+    releverBlessuresDExposition(c, kind, dues + avant - c.wounds.current); // MSRC 04 l.213
     log.push(...consequences);
   }
   const chute = avant > 0 && c.wounds.current <= 0;

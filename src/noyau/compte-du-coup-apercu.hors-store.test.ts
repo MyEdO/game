@@ -1,3 +1,4 @@
+import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -17,7 +18,6 @@ import {
   resolveStrayRangedHit,
   coupAApplique,
   coupApplique,
-  hitLocationByShape,
   type AttackResult,
 } from '../engine/combat';
 import { cibleDuJetDeCombat, evaluateTest, reverseRoll } from '../engine/tests';

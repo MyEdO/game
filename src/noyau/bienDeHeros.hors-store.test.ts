@@ -129,7 +129,7 @@ describe('le fonder', () => {
 
   it('un seul par ville : refusé dans un autre quartier, ouvert au voisin et dans une autre ville', () => {
     expect([refus(monter({ niveau: 1, ici: PORT }), FONDER), refus(monter({ niveau: 1, ici: PORT }), FONDER, AUTRE), refus(monter({ niveau: 1, ici: CAMPAGNE }), FONDER)])
-      .toEqual([expect.any(String), null, null]);
+      .toEqual([{ motif: 'accesReserve', texte: `Refus ${FONDER}` }, null, null]);
   });
 });
 
@@ -141,7 +141,7 @@ describe('le développer', () => {
   });
 
   it('refusé hors de sa ville, à qui ne le tient pas, et sur une bourse trop courte', () => {
-    expect([refus(monter({ niveau: 1, ici: CAMPAGNE }), AGRANDIR), refus(monter({ niveau: 1 }), AGRANDIR, AUTRE)]).toEqual([expect.any(String), expect.any(String)]);
+    expect([refus(monter({ niveau: 1, ici: CAMPAGNE }), AGRANDIR), refus(monter({ niveau: 1 }), AGRANDIR, AUTRE)]).toEqual([{ motif: 'accesReserve', texte: `Refus ${AGRANDIR}` }, { motif: 'accesReserve', texte: `Refus ${AGRANDIR}` }]);
     const pauvre = monter({ niveau: 2, brass: COUTS[2] - 1 });
     pratiquer(pauvre.getState, BOSS, AGRANDIR);
     expect([pauvre.getState().pendingTest, bourse(pauvre)]).toEqual([null, COUTS[2] - 1]);

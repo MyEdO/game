@@ -10,8 +10,9 @@
 // d'un tenant ou par tranches (`racineDExtraction`).
 //
 // La sortie Marker ne porte PAS les réparations de contenu faites aux `.md` en service : rejouer ce
-// découpeur les ÉCRASE (§ 7 de `docs/ajouter-un-livre-source.md`). Re-couper un livre DÉJÀ servi se
-// fait par `scripts/raw/recouper-source.mjs`, qui prend les `.md` pour flux.
+// découpeur les écraserait (§ 7 de `docs/ajouter-un-livre-source.md`). Il REFUSE donc d'écrire dans un
+// dossier qui porte déjà un chapitre : re-couper un livre servi se fait par
+// `scripts/raw/recouper-source.mjs`, qui prend les `.md` pour flux.
 // Usage : node scripts/raw/split-livre.mjs <id> [--dry]  (`--dry` : aucune écriture, imprime le plan)
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
@@ -26,10 +27,11 @@ import {
   racineDExtraction,
 } from './lib/marker-pages.mjs'
 import { deballerSup } from './lib/titres.mjs'
+import { listerDossier } from '../guards/lib/lister.mjs'
 import { nomAscii } from '../source/nom-ascii.mjs'
 import { copieMarkerDe, decoupeDe, livreExtraitDe, pdfRequisDe, sortieMarkerDe } from './_lib.mjs'
 import { indexDe, spanDe } from './recouper-source.mjs'
-import { graphieDeChapitre, largeurDeChapitre, ligne1DePlage } from '../../src/data/schemas/source/decoupe.ts'
+import { graphieDeChapitre, largeurDeChapitre, ligne1DePlage, numeroDuFichier } from '../../src/data/schemas/source/decoupe.ts'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 
 if (import.meta.main) exigerRacineAtlas()
@@ -43,14 +45,20 @@ if (!LIVRE) { console.error('Usage : node scripts/raw/split-livre.mjs <id> [--dr
 // `Source/_marker/` et les PDF vivent dans l'arbre PRINCIPAL, résolus par la couture de `_lib.mjs` (#1739).
 const livre = livreExtraitDe(LIVRE)
 if (!livre) { console.error(`LIVRE INCONNU AU REGISTRE : ${LIVRE}`); process.exit(1) }
+// Tout nom ÉCRIT sous `Source/` passe par `nomAscii` (#1699) : un chemin non ASCII ne naît pas ici.
+const OUT = nomAscii(String(livre.dir).split('\\').join('/'))
+if (!DRY && listerDossier(OUT, { absent: 'vide' }).some((nom) => numeroDuFichier(nom) !== null)) {
+  console.error(`DOSSIER DÉJÀ DÉCOUPÉ : ${OUT} porte des chapitres, que ce découpage écraserait avec leurs réparations.`)
+  console.error(`  re-couper le livre servi : node scripts/raw/recouper-source.mjs ${LIVRE}`)
+  console.error('  redécouper depuis la sortie Marker : supprimer d’abord le dossier')
+  process.exit(1)
+}
 let MARKER_DIR
 try { MARKER_DIR = racineDExtraction(sortieMarkerDe(LIVRE)) } catch (e) { console.error(e.message); process.exit(1) }
 // PDF de référence des VÉRIFICATIONS (`verifierExtraction` : caractères affichés des pages que Marker
 // a rendues vides, lignes affichées des autres).
 let PDF
 try { PDF = pdfRequisDe(LIVRE) } catch (e) { console.error(e.message); process.exit(1) }
-// Tout nom ÉCRIT sous `Source/` passe par `nomAscii` (#1699) : un chemin non ASCII ne naît pas ici.
-const OUT = nomAscii(String(livre.dir).split('\\').join('/'))
 const LISTE = decoupeDe(LIVRE)
 
 // Marker paginé → texte PAR PAGE PDF, par la lib partagée `lib/marker-pages.mjs` (parseur UNIQUE,

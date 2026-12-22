@@ -53,7 +53,7 @@ import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { pushStep, type TableStepDef } from './cascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { touchActors } from './combatOrParty';
-import { actorIn, groupeEnJeu, inBattleId, porteurParId } from './monde/combatants';
+import { groupeEnJeu, inBattleId, porteurParId } from './monde/combatants';
 import type { ColonnesDeMutation, PendingCascade, PendingCorruption, PendingMutationStep } from './pendings';
 import { testValue } from '../engine/skills';
 import type { OpsCtx } from '../engine/ops';
@@ -63,6 +63,7 @@ import { nomDe } from '../engine/nom';
 import { pushReveal } from './combatEffects';
 import { checkPartyWiped } from './partyWipe';
 import { journaliser } from './combatLog';
+import { membreParId } from './compagnies';
 import { tenuParUnHumain } from './sieges';
 import { gardeDeDeuxJets, plusHaut, tableStep, rollSansPilote, stepDetail, worldStep, type DeuxJets, type TableSpec } from './rollSeam';
 import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
@@ -442,7 +443,7 @@ function finishMutation(get: Get, set: Set, hero: Combatant, m: Mutation, cibles
     lines.push(ligneDeTexte(t('cor.damned', { name: nomDe(hero) })));
   }
   if (tenuParUnHumain(get(), hero.id))
-    pushReveal(set, { kind: 'mutation', title: t('cor.revealTitle', { label: m.label }), dice: m.roll, lines: [...lines], subjectId: hero.id });
+    pushReveal(get, set, { kind: 'mutation', title: t('cor.revealTitle', { label: m.label }), dice: m.roll, lines: [...lines], subjectId: hero.id });
   checkPartyWiped(get, set); // damnation du dernier héros hors combat → défaite (no-op en combat)
   return lines;
 }
@@ -459,7 +460,7 @@ export function resolveRenounce(get: Get, set: Set, renounce: boolean): void {
   if (renounce) {
     const fait = perdreUnPointDeResilience(hero);
     if (fait) lines.push(entreeDeFait(hero, fait, { libelle: t('cor.renounceTitle') }));
-    pushReveal(set, { kind: 'mutation', title: t('cor.renounceTitle'), lines: [], subjectId: hero.id }, { faits: fait ? [fait] : [] });
+    pushReveal(get, set, { kind: 'mutation', title: t('cor.renounceTitle'), lines: [], subjectId: hero.id }, { faits: fait ? [fait] : [] });
   } else {
     lines.push(...applyMutation(get, set, hero, pr.align));
   }
@@ -479,7 +480,7 @@ export function releaseCorruptionSlot(get: Get, set: Set): void {
   const s = get();
   if (!s.corruptionQueue.length || s.pendingCorruption || s.pendingRenounce) return;
   const prochain = s.corruptionQueue.findIndex(({ heroId }) => {
-    const acteur = actorIn(s, heroId);
+    const acteur = porteurParId(s, heroId);
     return acteur !== undefined && recoitLaCorruption(acteur, s.catalogue);
   });
   if (prochain === -1) {
@@ -497,7 +498,7 @@ export function releaseCorruptionSlot(get: Get, set: Set): void {
  * est la suite — le store ne fait que déléguer et rendre le slot au suivant.
  */
 export function resolveCorruptionPending(get: Get, set: Set, pc: PendingCorruption): void {
-  const hero = actorIn(get(), pc.heroId);
+  const hero = porteurParId(get(), pc.heroId);
   if (!hero || !recoitLaCorruption(hero, get().catalogue) || pc.roll == null) return;
   if (pc.kind === 'seuil') {
     const renier = !!depenseOfferteDe('resilience', 'je-te-renie', get().catalogue);
@@ -513,11 +514,11 @@ export function resolveCorruptionPending(get: Get, set: Set, pc: PendingCorrupti
   set({ ...touchActors(get()) });
 }
 
-/** Cible désignée et éligible ou, sans désignation, premier membre éligible du groupe engagé (`groupeEnJeu`),
+/** Cible désignée (`membreParId`) et éligible ou, sans désignation, premier membre éligible du groupe engagé (`groupeEnJeu`),
  *  `outOfRencontre` lu sur la file (`inBattleId`). #4860 */
 export function corruptionTarget(s: Jeu, heroId: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
   if (heroId) {
-    const actor = actorIn(s, heroId);
+    const actor = membreParId(s, heroId);
     return actor && recoitLaCorruption(actor, cat) ? actor : undefined;
   }
   return groupeEnJeu(s).find((c) => !(inBattleId(s.battle, c.id) ?? c).outOfRencontre && recoitLaCorruption(c, cat));

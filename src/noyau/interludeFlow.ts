@@ -229,7 +229,6 @@ import {
   type EntreeDuJournal,
   type RaisonDuRefus,
   type SourceDuFait,
-  type RefusDuCanal,
 } from '../engine/journal';
 import { refuserGeste } from './refusVisible';
 
@@ -683,7 +682,7 @@ export interface EchoppeDInterlude {
   id: string;
   libelle: string;
   geste: GesteDuNoyau;
-  refus: RefusDuCanal | null;
+  refus: RaisonDuRefus | null;
 }
 
 /** L'accès marchand du groupe, utilisé aussi pour décider si la phase des achats a lieu : l'offre d'achat de chaque
@@ -905,10 +904,10 @@ export function openRitualFocus(
   const cat = get().catalogue;
   const id = spellId ?? h.ritual?.spellId;
   const sp = entreeDe('spells', id, cat);
-  if (!sp?.isRitual || !(h.spells ?? []).includes(sp.id)) { refuserGeste(get, set, id ? t('if.rituelUnknown', { id }) : t('if.rituelNoSelection', { name: nomDe(h) })); return undefined; }
-  if (sp.cn == null) { refuserGeste(get, set, t('if.rituelNoFormula', { label: sp.label, cnFrom: sp.ritual?.cnFrom ?? '?' })); return undefined; }
-  if (h.ritual && h.ritual.spellId !== sp.id) { refuserGeste(get, set, t('if.rituelAlreadyStarted', { name: nomDe(h), label: entreeDe('spells', h.ritual.spellId, cat)?.label ?? h.ritual.spellId })); return undefined; }
-  if (!focusSkillFor(h, sp)) { refuserGeste(get, set, t('if.rituelNoFocusSkill', { name: nomDe(h), label: sp.label })); return undefined; }
+  if (!sp?.isRitual || !(h.spells ?? []).includes(sp.id)) { refuserGeste(get, set, id ? { motif: 'rituelNonAppris', sort: { id } } : { motif: 'rituelNoSelection', qui: nomDe(h) }); return undefined; }
+  if (sp.cn == null) { refuserGeste(get, set, { motif: 'rituelNoFormula', sort: { id: sp.id } }); return undefined; }
+  if (h.ritual && h.ritual.spellId !== sp.id) { refuserGeste(get, set, { motif: 'rituelAlreadyStarted', qui: nomDe(h), sort: { id: h.ritual.spellId } }); return undefined; }
+  if (!focusSkillFor(h, sp)) { refuserGeste(get, set, { motif: 'noFocusSkill', qui: nomDe(h), sort: { id: sp.id } }); return undefined; }
   if (!h.ritual) {
     const ni = ritualReduction(h, sp, cat)?.cn ?? sp.cn;
     const drTarget = Math.ceil(ni / 2); // NI réduit de moitié en Activité (desc `accomplir-un-rituel`)
@@ -1553,10 +1552,10 @@ function appliquerLActivite(get: Get, set: Set): void {
 }
 
 /** Refus de l'Indice d'intérêts `indice` d'un dépôt `kind` : seul un placement en porte un, entier de 1 à 10. LDB 23 l.168 */
-export function refusDIndice(kind: GenreDeDepot, indice: number | undefined): RefusDuCanal | null {
+export function refusDIndice(kind: GenreDeDepot, indice: number | undefined): RaisonDuRefus | null {
   if (indice === undefined) return null;
-  if (kind !== 'investir') return msg('if.bankIndiceHorsPlacement');
-  return Number.isInteger(indice) && indice >= 1 && indice <= 10 ? null : msg('if.bankIndiceHorsBornes', { indice });
+  if (kind !== 'investir') return { motif: 'bankIndiceHorsPlacement' };
+  return Number.isInteger(indice) && indice >= 1 && indice <= 10 ? null : { motif: 'bankIndiceHorsBornes', indice };
 }
 
 /** Opérations bancaires (LDB 23 l.164-170) — dépôt (1 Activité). Invest : Statut Or/Argent ; l'Indice non choisi se tire
@@ -1565,7 +1564,7 @@ export function refusDIndice(kind: GenreDeDepot, indice: number | undefined): Re
  *  la donnée), gate géographique de l'Activité ; le retrait se résout par un Test d'Évaluation. */
 export function bankDeposit(get: Get, set: Set, heroId: string, kind: GenreDeDepot, amountBrass: number, indice?: number): void {
   const h = get().party.find((x) => x.id === heroId);
-  if (refuseSi(get, set, (s) => (kind ? devisDeDepot(s, heroId, kind, amountBrass).refus : msg('interlude.choisir.depot')))) return;
+  if (refuseSi(get, set, (s) => (kind ? devisDeDepot(s, heroId, kind, amountBrass).refus : { motif: 'choixAFaire', choix: 'depot' }))) return;
   if (refuseSi(get, set, () => refusDIndice(kind, indice))) return;
   if (!heroState(get(), heroId) || !h) return;
   if (kind === 'investir' && indice === undefined) {

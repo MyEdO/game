@@ -19,7 +19,6 @@ import { heroDeFiche, refusDeLaFiche } from '../../engine/heroDeFiche';
 import { cleDuTrait } from '../../engine/statEntry';
 import { partDeLaFiche } from '../../data/schemas/grammaire/ficheDeHeros';
 import { CARRIERE_DE_LA_RECRUE } from '../../hote/catalogue.testkit';
-import { t } from '../../i18n';
 import {
   AUTRE_MUTATION_PHYSIQUE, catalogueAVariantes, ESPECE, MUTATION, MUTATION_DE_LA_SOUS_TABLE, MUTATION_PHYSIQUE, ORDINAIRE, SOUS_TABLE,
 } from '../../hote/varianteDEspece.testkit';
@@ -124,7 +123,7 @@ describe('la variante d’espèce par la porte des jets (#6048)', () => {
     const avant = banc.getState().pendingCascade;
     const journal = capterLeJournal(banc);
     banc.getState().fenetreChoisir('creation', 'jouer', cle);
-    expect([journal, banc.getState().refus?.raison, banc.getState().pendingCascade], 'le second tirage refusé et dit, l’étape seule').toEqual([[], t('choix.refus.fermee'), avant]);
+    expect([journal, banc.getState().refus?.raison, banc.getState().pendingCascade], 'le second tirage refusé et dit, l’étape seule').toEqual([[], { motif: 'fenetreFermee' }, avant]);
     for (const [action, args] of [['fenetreValider', ['creation']], ['fenetreFermer', ['creation']]] as const) {
       expect(appliquerLIntentionDUnSiege(banc.getState, HOTE, action, args), action).toBe('refusee');
     }

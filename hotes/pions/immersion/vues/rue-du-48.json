@@ -1,0 +1,19 @@
+[
+  {"nom":"angle48-1","regard":"immersion","case":{"x":35.2225,"y":20.4485},"lacet":-142,"tangage":17,"champDeg":64,"oeilM":1.66},
+  {"nom":"baie-48","regard":"immersion","case":{"x":33.9225,"y":20.2985},"lacet":-178.091,"tangage":40,"champDeg":64,"oeilM":1.66},
+  {"nom":"angle-aigu","regard":"immersion","case":{"x":37,"y":52.5},"lacet":144,"tangage":10,"champDeg":64,"oeilM":1.66},
+  {"nom":"toits","regard":"immersion","case":{"x":75,"y":70},"lacet":-46.811,"tangage":-9.167,"champDeg":39,"oeilM":22},
+  {"nom":"toits-48","regard":"immersion","case":{"x":32,"y":41},"lacet":0,"tangage":-35,"champDeg":60,"oeilM":26},
+  {"nom":"toits-sud","regard":"immersion","case":{"x":18,"y":55.5},"lacet":-20,"tangage":-38,"champDeg":64,"oeilM":38},
+  {"nom":"dessus","regard":"immersion","case":{"x":38,"y":36.590942},"lacet":0,"tangage":-89,"champDeg":64,"oeilM":125},
+  {"nom":"enclos-41","regard":"immersion","case":{"x":19.432,"y":17.688},"lacet":18.337,"tangage":6.690341,"champDeg":64,"oeilM":1.66},
+  {"nom":"pegase-59","regard":"immersion","case":{"x":66.732,"y":43.068},"lacet":-116.565,"tangage":20,"champDeg":64,"oeilM":1.66},
+  {"nom":"bourse-43","regard":"immersion","case":{"x":8.8065,"y":41.1165},"lacet":176.553,"tangage":14,"champDeg":64,"oeilM":1.66},
+  {"nom":"odenhaus-61","regard":"immersion","case":{"x":63.5305,"y":3.7405},"lacet":-84.289,"tangage":2,"champDeg":64,"oeilM":1.66},
+  {"nom":"face-48","regard":"immersion","case":{"x":33.9225,"y":20.2985},"lacet":-178.091,"tangage":16,"champDeg":64,"oeilM":1.66},
+  {"nom":"dunkelfeucht","regard":"immersion","case":{"x":-64.5,"y":-138},"lacet":83.651838,"tangage":8.021409,"champDeg":64,"oeilM":1.66},
+  {"nom":"entrepots-des-quais","regard":"immersion","case":{"x":-1.255,"y":-80.305},"lacet":-17.4,"tangage":4,"champDeg":70,"oeilM":1.66},
+  {"nom":"ruelle-des-clercs","regard":"immersion","case":{"x":40.7495,"y":41.4945},"lacet":0,"tangage":4,"champDeg":68,"oeilM":1.66},
+  {"nom":"maison-des-cordees","regard":"immersion","case":{"x":-162.9325,"y":12.7675},"lacet":89.112,"tangage":5,"champDeg":68,"oeilM":1.66},
+  {"nom":"coupole-nordwander","regard":"immersion","case":{"x":-138.8865,"y":3.5335},"lacet":-91.97,"tangage":5,"champDeg":68,"oeilM":1.66}
+]

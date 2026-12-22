@@ -9,7 +9,7 @@ import { testFlow } from '../../src/noyau/monde/flow';
 import { EMPTY_FLOW } from '../../src/engine/flowCore';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import { t } from '../../src/i18n';
-import { refusDit } from '../../src/noyau/index';
+import { humanizeRefus } from '../../src/noyau/index';
 import { projeter, rendreLaVue } from './vue';
 
 const heros = (id: string, dexterite: number) => combattantDeTest({ id, label: id, kind: 'heros', characteristics: { dexterite } });
@@ -24,6 +24,6 @@ describe('participants d’un Test de groupe à l’hôte texte', () => {
     });
     expect(vue.fenetre?.selection).toMatchObject({ choisies: ['h2'] });
     expect(rendreLaVue(vue).join(' ')).toContain(
-      `${t('reglage.participants')} : [h2] · h1 → [h2, h1] · h2 → fermé : ${refusDit({ motif: 'sansJeteur' })}`);
+      `${t('reglage.participants')} : [h2] · h1 → [h2, h1] · h2 → fermé : ${humanizeRefus({ motif: 'sansJeteur' })}`);
   });
 });

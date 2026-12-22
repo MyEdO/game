@@ -234,12 +234,18 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'fromager', 'fougere-arborescente', 'palmier', 'bananier', 'fougeres', 'blocs-moussus', 'stele-glyphee',
       'serpent-de-pierre', 'pilier-glyphe', 'poteau-sculpte', 'pierre-runique', 'recif-de-corail', 'recif-d-ossements',
       'torche-plantee', 'paletuvier', 'nid-de-rapace', 'mais',
+      // #7142 — l'étagère et le lampadaire d'Ubersreik.
+      'etagere-de-taverne', 'lampadaire-a-deux-lanternes',
+      // #7260 — la Boulangerie des Deux Sœurs.
+      'four-a-pain', 'comptoir-de-boutique', 'etageres-de-pains', 'sacs-de-grain',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
     ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson'], () => ({ ns: [2, 1], eo: [1, 2] })),
-    ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'saule', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc'], () => ({ ns: [2, 2], eo: [2, 2] })),
+    ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'saule', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc', 'table-ronde-2-bancs', 'statue-de-chien'], () => ({ ns: [2, 2], eo: [2, 2] })),
     ...tableTotale(['tribune', 'balustrade-bois', 'drakkar'], () => ({ ns: [3, 1], eo: [1, 3] })),
     'maison-longue-sur-pilotis': { ns: [3, 2], eo: [2, 3] },
+    // #7142 — le socle de la statue d'Ulric, à Ubersreik.
+    'statue-d-ulric': { ns: [3, 3], eo: [3, 3] },
   };
 
   it('la liste des empreintes attendues couvre EXACTEMENT le catalogue des recettes', () => {

@@ -5,26 +5,27 @@
  * qu'il fonde, et l'offre du verbe dans la fenêtre du jet (`fenetreDeDetermination`, lecteur PUR comme `fenetreDuButin`,
  * `reglages.ts`).
  */
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Combatant } from '../engine/types';
 import type { OptionDeDetermination } from './combatSlice';
 import type { ChoixNomme } from './reglages';
 import type { IdDeCombattant } from './designations';
-import { fenetreDuJeu, VERBES_DU_JET_PSY } from './combatAuto';
+import { fenetreDuJeu } from './combatAuto';
 import { bandeCourante } from './rollFlowSpecs';
 import { actorIn } from './monde/combatants';
 import { refusDeDetermination } from '../engine/conditions';
 import { catalogueDu } from '../engine/catalogueDu';
-import { depenseOfferteDe } from '../data/schemas/catalogue/catalogue';
+import { depenseOfferteDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { libelleDuLitteral, libelleDuParametre } from './libelles';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
+import { testDeSortie } from './sortieDeLEtat';
 import { t } from '../i18n';
+import { dataLabel } from '../data/schemas/dataLabel';
 
-const [DEPENSER] = VERBES_DU_JET_PSY;
-const IMMUNITE = 'immuniserALaPsychologie' satisfies OptionDeDetermination;
+const DEPENSER = 'depenserLaDetermination';
 
 /** Le jet du combattant `id` que joue l'étape ouverte — le Test de scène qu'il tient, sa rangée de la bande courante —,
  *  s'il est de Psychologie, et s'il est lancé ; `null` : aucun. */
@@ -39,16 +40,27 @@ function jetDuPorteur(s: Jeu, id: IdDeCombattant): { psy: boolean; lance: boolea
 /** Le refus de l'immunité à la Psychologie de `porteur` (LDB 17 l.59) : sa dépense offerte par l'édition de la partie
  *  (`characteristics.options`) ; pendant son jet, contre la Psychologie de ce jet et avant lui ; sa réserve
  *  (`refusDeDetermination`) ; hors de tout jet, hors combat, où les Rounds ne courent pas. `undefined` : ouverte. */
-export function refusDImmunite(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant): RefusDuCanal | undefined {
+export function refusDImmunite(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant): RaisonDuRefus | undefined {
   if (!depenseOfferteDe('determination', 'immuniserALaPsychologie', catalogueDu(s))) return { motif: 'jetFerme', fermeture: 'nonOffert' };
   const jet = jetDuPorteur(s, porteur.id);
   if (jet?.lance) return { motif: 'jetFerme', fermeture: 'jetLance' };
-  if (jet && !jet.psy) return t('cs.determinationSansMalusPsy');
-  return refusDeDetermination(porteur, undefined, catalogueDu(s)) ?? (jet || s.battle ? undefined : t('cs.determinationHorsCombat'));
+  if (jet && !jet.psy) return { motif: 'determinationSansMalusPsy' };
+  return refusDeDetermination(porteur, undefined, catalogueDu(s)) ?? (jet || s.battle ? undefined : { motif: 'determinationHorsCombat' });
 }
 
-/** L'offre de la Détermination dans la fenêtre d'un jet où la Psychologie se joue : le porteur, chacun fermé par son
- *  refus (`refusDImmunite`), l'immunité pour seule option, sans État. */
+/** Refus de dépenser la Détermination de `porteur` pour `option` (l'État `etat` à retirer) : verdict UNIQUE du verbe
+ *  `depenserLaDetermination` et de son offre `gesteDeDetermination`, d'abord l'offre de la dépense par l'édition de la
+ *  partie (`characteristics.options`). LDB 17 l.59-61 ; CRB 025 l.11 */
+export function refusDeDepenserLaDetermination(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, option: OptionDeDetermination, etat?: string): RaisonDuRefus | null {
+  if (!depenseOfferteDe('determination', option, catalogueDu(s))) return { motif: 'jetFerme', fermeture: 'nonOffert' };
+  return (option === 'immuniserALaPsychologie' ? refusDImmunite(s, porteur)
+    : refusDeDetermination(porteur, option === 'retirerUnEtat' ? etat : undefined, catalogueDu(s))
+      ?? (option === 'retirerUnEtat' ? (etat ? undefined : { motif: 'etatNonPorte' }) : s.battle ? undefined : { motif: 'determinationHorsCombat' })) ?? null;
+}
+
+/** L'offre de la Détermination dans la fenêtre d'un jet : contre la Psychologie qui s'y joue, le porteur, chacun fermé par
+ *  son refus (`refusDImmunite`), l'immunité pour seule option, sans État ; au Test de sortie d'un État (`testDeSortie`),
+ *  son porteur, le retrait pour seule option, cet État. */
 export interface FenetreDeDetermination {
   porteur: ChoixNomme<IdDeCombattant>;
   option: ChoixNomme<OptionDeDetermination>;
@@ -57,20 +69,23 @@ export interface FenetreDeDetermination {
 
 const libelle = (parametre: string): string => garanti(libelleDuParametre(DEPENSER, parametre), parametre, 'libellé de la dépense de Détermination');
 
-/** La fenêtre de la Détermination quand l'étape d'un Test de scène ou d'une bande tient la main : ses porteurs sont le
- *  testeur, chaque rangée de la bande ; `null` hors d'elles. PUR. */
+/** La fenêtre de la Détermination quand l'étape d'un Test de scène, d'une bande ou d'une sortie d'État tient la main : ses
+ *  porteurs sont le testeur, chaque rangée de la bande ; `null` hors d'elles. PUR. */
 export function fenetreDeDetermination(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreDeDetermination | null {
   const etape = fenetreDuJeu(s)?.etape;
   if (!etape) return null;
-  const ids = etape.jet === 'test' ? [s.pendingTest?.actorId] : bandeCourante(s) === etape ? (etape.participants ?? []).filter((p) => p.interactive !== false).map((p) => p.id) : null;
+  const sortie = testDeSortie(s);
+  const ids = sortie ? [sortie.porteur.id] : etape.jet === 'test' ? [s.pendingTest?.actorId] : bandeCourante(s) === etape ? (etape.participants ?? []).filter((p) => p.interactive !== false).map((p) => p.id) : null;
   if (!ids) return null;
+  const option: OptionDeDetermination = sortie ? 'retirerUnEtat' : 'immuniserALaPsychologie';
   const options = ids.flatMap((id) => {
     const c = id ? actorIn(s, id) : undefined;
-    return c ? [{ valeur: c.id, libelle: garanti(nomEnVue(s, c.id), c.id, 'porteur de la Détermination'), refus: refusDImmunite(s, c) ?? null }] : [];
+    return c ? [{ valeur: c.id, libelle: garanti(nomEnVue(s, c.id), c.id, 'porteur de la Détermination'), refus: refusDeDepenserLaDetermination(s, c, option, sortie?.etat) }] : [];
   });
+  const etat = sortie ? { valeur: sortie.etat, libelle: dataLabel(garanti(entreeDe('etats', sortie.etat, catalogueDu(s)), sortie.etat, 'État quitté').label) } : { valeur: null, libelle: t('valeur.aucun') };
   return {
     porteur: { geste: { verbe: DEPENSER }, parametre: 'combattantId', libelle: libelle('combattantId'), choisie: null, options },
-    option: { geste: { verbe: DEPENSER }, parametre: 'option', libelle: libelle('option'), choisie: IMMUNITE, options: [{ valeur: IMMUNITE, libelle: garanti(libelleDuLitteral(IMMUNITE, 'option'), IMMUNITE, 'libellé de l’immunité') }] },
-    etat: { geste: { verbe: DEPENSER }, parametre: 'etat', libelle: libelle('etat'), choisie: null, options: [{ valeur: null, libelle: t('valeur.aucun') }] },
+    option: { geste: { verbe: DEPENSER }, parametre: 'option', libelle: libelle('option'), choisie: option, options: [{ valeur: option, libelle: garanti(libelleDuLitteral(option, 'option'), option, 'libellé de la dépense') }] },
+    etat: { geste: { verbe: DEPENSER }, parametre: 'etat', libelle: libelle('etat'), choisie: etat.valeur, options: [etat] },
   };
 }
