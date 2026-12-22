@@ -1460,7 +1460,7 @@ function aRentre(s: Jeu, c: Compagnie): boolean {
 }
 
 /** La dissolution, avant la clôture du tour : chaque compagnie pilotée que la mort a vidée (`videeParLaMort`), ou
- *  sans plus un membre et qui ne tient rien (`tientAuMonde`), à un lieu ou en marche, sinon rentrée (`rentree`), sinon que le jeu oublie (`oubliee`), où qu'elle soit, clôt son logement
+ *  sans plus un membre, qui ne tient rien (`tientAuMonde`) sous un réglage sans oubli (`ReglageDuTour.oubli`), à un lieu ou en marche, sinon rentrée (`rentree`), sinon que le jeu oublie (`oubliee`), où qu'elle soit, clôt son logement
  *  (`quitterLeLogement`) et sort de l'état, son trajet, son expédition et les possessions de ses membres avec elle. Vidée
  *  par la mort : fait `dissolution` au journal, où elle se tenait (son lieu, ou la route de son trajet), et, en
  *  expédition, fait `expedition-perdue` à l'origine de son départ. Rentrée : fait `reponse-rentree` à son lieu. Oubliée :
@@ -1476,7 +1476,7 @@ function dissoudreLesCompagnies(get: Get, set: Set): void {
     const { numero } = s.tourDeCampagne!;
     const trajet = s.tourDeCampagne!.trajets[id];
     const ou: OuDeLaRencontre | null = c.position ? { lieu: c.position } : trajet ? { route: trajet.route } : null;
-    const videe = ou !== null && (videeParLaMort(s, id) || (!effectifDeLaCompagnie(s, id).length && !tientAuMonde(s)(c)));
+    const videe = ou !== null && (videeParLaMort(s, id) || (s.reglageDuTour!.oubli === undefined && !effectifDeLaCompagnie(s, id).length && !tientAuMonde(s)(c)));
     const rentree = !videe && c.pilotage !== undefined && aRentre(s, c);
     if (!c.pilotage || (!videe && !rentree && !oubliee(s, c))) continue;
     quitterLeLogement(get, set, id);
