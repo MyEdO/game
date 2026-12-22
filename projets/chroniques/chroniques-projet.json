@@ -46560,7 +46560,22 @@
     "motif": "lieu/auberge",
     "scene": {
      "id": "plateau-auberge"
-    }
+    },
+    "services": [
+     {
+      "id": "bande",
+      "kind": {
+       "id": "bande-de-hors-la-loi"
+      },
+      "label": "La bande du Swollen Corpse",
+      "niveau": 1,
+      "tenant": {
+       "faction": {
+        "id": "bandits"
+       }
+      }
+     }
+    ]
    },
    {
     "id": "reikwald-circle",

@@ -469,6 +469,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       const precisions = (c.niveau === undefined ? '' : t('codex.c.etablissements.niveau', { niveau: c.niveau }))
         + (c.pour ? t('codex.c.etablissements.pour', { activite: refLabel('activities', c.pour, undefined, cat) }) : '')
         + (marque ? t(marque.min === undefined ? 'codex.c.etablissements.marque' : 'codex.c.etablissements.marque.compte', { marque: marqueNommee(c.sortes, marque.id, cat), min: marque.min ?? '' }) : '');
+      if (c.partout) return t(neg ? 'codex.c.etablissements.partout.non' : 'codex.c.etablissements.partout', { sortes }) + precisions;
       if (c.duHeros) return t(neg ? 'codex.c.etablissements.duHeros.non' : 'codex.c.etablissements.duHeros', { sortes }) + precisions;
       if (c.adhesion) return t(neg ? `codex.c.etablissements.${c.adhesion}.non` : `codex.c.etablissements.${c.adhesion}`, { sortes }) + precisions;
       return t(c.enFonction ? (neg ? 'codex.c.etablissements.enFonction.non' : 'codex.c.etablissements.enFonction') : (neg ? 'codex.c.etablissements.non' : 'codex.c.etablissements'), { lieu: lieuDeLaConditionEcrit(c.lieu), min: c.min, sortes }) + precisions;

@@ -8,7 +8,7 @@
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { ref } from '../grammaire/ref';
+import { ref, refs } from '../grammaire/ref';
 import { couchagesDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
 import { evenementDInterludeSchema, marquesSchema, niveauxDEtablissementSchema, siegeSchema } from '../grammaire/etablissement';
@@ -45,9 +45,9 @@ const doc = document(
     /** Un établissement de cette sorte bâti en partie est le bien du héros qui le bâtit (`batir`) : il le tient, seule son
      *  Activité le développe, et il disparaît en perdant son niveau 1. DSLF 058 l.5 ; DSLF 059 l.5, l.15-21 */
     bienDeHeros: z.literal(true).optional(),
-    /** L'Activité que le héros qui tient un établissement de cette sorte doit prendre à chaque interlude, dans sa ville ;
-     *  sans elle, l'établissement perd un niveau à la clôture (`entretiensManques`). DSLF 058 l.7 */
-    entretien: ref('activity').optional(),
+    /** Les Activités dont le héros qui tient un établissement de cette sorte doit prendre l'une à chaque interlude, dans sa
+     *  ville ; sans elle, l'établissement perd un niveau à la clôture (`entretiensManques`). DSLF 058 l.7 ; DSLF 099 l.45-51 */
+    entretien: refs('activity', { min: 1 }).optional(),
     /** Les états durables qu'un Événement pose sur un établissement de cette sorte (op `marquer`, `EtatDeLEtablissement.marques`).
      *  DSLF 060 */
     marques: marquesSchema.optional(),
@@ -84,7 +84,7 @@ const doc = document(
     offres: { label: 'Offres', hint: 'Ce que tout établissement de ce type offre au groupe' },
     niveaux: { label: 'Niveaux', hint: 'Les niveaux où se développe un établissement de ce type, du premier au dernier' },
     bienDeHeros: { label: 'Bien d’un héros', hint: 'Le héros qui bâtit un établissement de cette sorte le tient et le développe par son Activité' },
-    entretien: { label: 'Entretien', hint: 'L’Activité que son héros prend à chaque interlude, sans quoi l’établissement perd un niveau' },
+    entretien: { label: 'Entretien', hint: 'Les Activités dont son héros prend l’une à chaque interlude, sans quoi l’établissement perd un niveau' },
     marques: { label: 'Marques', hint: 'Les états durables que ses Événements posent sur un établissement de cette sorte' },
     evenementDInterlude: { label: 'Événement d’interlude', hint: 'La table que son héros tire pour lui à chaque interlude' },
     quotaParNiveau: { label: 'Quota par niveau', hint: 'Ce que son membre lui doit chaque mois, en pièces de son Échelon, par niveau de l’établissement' },

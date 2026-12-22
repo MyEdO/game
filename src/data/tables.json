@@ -15954,6 +15954,1229 @@
     }
   },
   {
+    "id": "complications-des-revenus-de-hors-la-loi",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Complications des Revenus d’un hors-la-loi",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 100,
+      "note": "DSLF 099 l.23-39"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "interlude-evenement"
+      }
+    },
+    "entries": [
+      {
+        "id": "brigandage-homme-perdu",
+        "min": 1,
+        "max": 1,
+        "label": "Un brigand à terre",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "099",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "outlaws-in-downtime-the-income-endeavour",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Result",
+              "sum": "a9e40d93bbff178a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "etablissements",
+            "sortes": [
+              "bande-de-hors-la-loi"
+            ],
+            "min": 1,
+            "duHeros": true
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "marquer",
+                  "sorte": {
+                    "id": "bande-de-hors-la-loi"
+                  },
+                  "marque": "homme-perdu"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "Le chef qui vole avec sa bande, à son camp, remplace son homme, mais ne rallie personne au prochain interlude, et le fief d’un roi y compte une bande de moins (DSLF 099 l.33)."
+      },
+      {
+        "id": "brigandage-camp-menace",
+        "min": 2,
+        "max": 2,
+        "label": "Voisins dangereux",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "099",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "outlaws-in-downtime-the-income-endeavour",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Result",
+              "sum": "2684abc1ae69abb8"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "camp-menace"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "brigandage-fugitif",
+        "min": 3,
+        "max": 4,
+        "label": "Fugitif dans les bois",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "099",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "outlaws-in-downtime-the-income-endeavour",
+              "secOcc": 1,
+              "row": "3 – 4",
+              "col": "Result",
+              "sum": "2ec5e787705a5a74"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "activitesDIntermede",
+                "delta": -3
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "brigandage-trouvaille",
+        "min": 5,
+        "max": 6,
+        "label": "Belle trouvaille",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "099",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "outlaws-in-downtime-the-income-endeavour",
+              "secOcc": 1,
+              "row": "5 – 6",
+              "col": "Result",
+              "sum": "a5f44cc0b433920b"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "contenu-d-une-bourse"
+                },
+                "cible": "heros"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "brigandage-roi-des-bandits",
+        "min": 7,
+        "max": 8,
+        "label": "Le Roi des bandits vous remarque",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "099",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "outlaws-in-downtime-the-income-endeavour",
+              "secOcc": 1,
+              "row": "7 – 8",
+              "col": "Result",
+              "sum": "4cd8bf003bd0908b"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "etablissements",
+            "sortes": [
+              "bande-de-hors-la-loi"
+            ],
+            "min": 1,
+            "duHeros": true
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "tribut-au-roi-des-bandits"
+                  },
+                  "valeur": 1
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "Le roi ne s’en prend qu’à la bande, là où elle vit : ni le brigand sans la sienne, ni le chef qui vole loin de son camp n’en répond (DSLF 099 l.37)."
+      },
+      {
+        "id": "brigandage-chasseur-de-primes",
+        "min": 9,
+        "max": 9,
+        "label": "Un chasseur de primes",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "099",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "outlaws-in-downtime-the-income-endeavour",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Result",
+              "sum": "a29b862c41551acf"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "casier",
+                "gravite": "grave"
+              },
+              "alors": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "delit",
+                      "gravite": "grave"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "mandat",
+                    "vivant": {
+                      "brass": 2400
+                    },
+                    "mort": {
+                      "brass": 2400
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "effetsDeclenches",
+                    "effet": "chasseur-aux-trousses",
+                    "effects": [
+                      {
+                        "trigger": "onCombatStart",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "summon",
+                                "creature": {
+                                  "id": "chasseur-de-primes-dslf"
+                                },
+                                "count": 1,
+                                "allyOfCaster": false
+                              },
+                              {
+                                "op": "leverLEffetDurable",
+                                "effet": "chasseur-aux-trousses"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "maison": "La prime est celle des crimes graves, 10 couronnes, mort ou vif (DSLF 104 l.87). Le chasseur se joint aux ennemis du premier combat du héros."
+      },
+      {
+        "id": "brigandage-double-butin",
+        "min": 10,
+        "max": 10,
+        "label": "La bourse ou la vie",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "099",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "outlaws-in-downtime-the-income-endeavour",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Result",
+              "sum": "243e30da0853d58d"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "contenu-d-une-bourse"
+                },
+                "cible": "heros"
+              },
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "contenu-d-une-bourse"
+                },
+                "cible": "heros"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "contenu-d-une-bourse",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Le contenu d’une bourse",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 28,
+      "note": "DSLF 027 l.31, l.37-53"
+    },
+    "maison": "Une victime de grand chemin a la bourse d’un villageois, Bronze 3 (DSLF 027 l.31). Le monogramme d’un mouchoir ne porte aucun effet (DSLF 027 l.44, l.47).",
+    "die": {
+      "n": 2,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "bourse-compromettante",
+        "min": 2,
+        "max": 2,
+        "label": "Objet compromettant",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "objet-compromettant"
+                },
+                "cible": "heros"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "bourse-mitee",
+        "min": 3,
+        "max": 4,
+        "label": "Des mites",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": []
+        }
+      },
+      {
+        "id": "bourse-a-sec",
+        "min": 5,
+        "max": 6,
+        "label": "À sec",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "money",
+                "montant": {
+                  "brass": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "bourse-des",
+        "min": 7,
+        "max": 7,
+        "label": "Paire de dés en os",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "des"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "bourse-taffetas",
+        "min": 8,
+        "max": 9,
+        "label": "Mouchoir de taffetas",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "custom": "Mouchoir de taffetas",
+                "price": {
+                  "gold": 0,
+                  "silver": 1,
+                  "brass": 0
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "bourse-jour-de-paie",
+        "min": 10,
+        "max": 12,
+        "label": "Jour de paie",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "money",
+                "montant": {
+                  "brass": 6
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "bourse-bague-au-griffon",
+        "min": 13,
+        "max": 13,
+        "label": "Bague d’argent au griffon",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "bijoux"
+                },
+                "price": {
+                  "gold": 0,
+                  "silver": 3,
+                  "brass": 0
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "bourse-soie",
+        "min": 14,
+        "max": 14,
+        "label": "Mouchoir de soie",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "custom": "Mouchoir de soie",
+                "price": {
+                  "gold": 0,
+                  "silver": 3,
+                  "brass": 6
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "bourse-gants",
+        "min": 15,
+        "max": 15,
+        "label": "Gants de cuir",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "gants"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "bourse-bague-au-rubis",
+        "min": 16,
+        "max": 16,
+        "label": "Bague au rubis",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "bijoux"
+                },
+                "price": {
+                  "gold": 0,
+                  "silver": 5,
+                  "brass": 0
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "bourse-marteau",
+        "min": 17,
+        "max": 17,
+        "label": "Insigne au marteau d’argent",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "symbole-religieux"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "bourse-depensier",
+        "min": 18,
+        "max": 18,
+        "label": "Grand dépensier",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "money",
+                "montant": {
+                  "brass": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10,
+                      "plus": 6
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "bourse-parfum",
+        "min": 19,
+        "max": 19,
+        "label": "Flacon de parfum",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "parfum"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "bourse-perles",
+        "min": 20,
+        "max": 20,
+        "label": "Collier de perles de Miragliano",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "bijoux"
+                },
+                "price": {
+                  "gold": 0,
+                  "silver": 10,
+                  "brass": 0
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "objet-compromettant",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Un objet compromettant",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 28,
+      "note": "DSLF 027 l.55-68"
+    },
+    "maison": "Le livre laisse ouvert ce que cachent le document chiffré, la relique et l’éclat ; ils sont au butin sans effet. Le « Wayshard » n’a pas de nom français publié : « Éclat de pierre elfique ».",
+    "die": {
+      "n": 2,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "compromettant-malepierre",
+        "min": 2,
+        "max": 2,
+        "label": "Éclat de malepierre",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "malepierre-brute"
+                },
+                "price": {
+                  "gold": 3,
+                  "silver": 0,
+                  "brass": 0
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "compromettant-insigne-de-culte",
+        "min": 3,
+        "max": 4,
+        "label": "Insigne d’un culte interdit",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "insigne"
+                },
+                "price": {
+                  "gold": 0,
+                  "silver": 6,
+                  "brass": 8
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "compromettant-tract",
+        "min": 5,
+        "max": 5,
+        "label": "Tract séditieux",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "tract"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "compromettant-document",
+        "min": 6,
+        "max": 6,
+        "label": "Document chiffré",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "custom": "Document chiffré"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "compromettant-delice",
+        "min": 7,
+        "max": 9,
+        "label": "Délice de Ranald",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "delice-de-ranald"
+                },
+                "count": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "compromettant-bague-volee",
+        "min": 10,
+        "max": 12,
+        "label": "Bague de saphir volée",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "bijoux"
+                },
+                "price": {
+                  "gold": 0,
+                  "silver": 5,
+                  "brass": 0
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "compromettant-insigne-de-gang",
+        "min": 13,
+        "max": 15,
+        "label": "Insigne d’un gang",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "insigne"
+                },
+                "price": {
+                  "gold": 0,
+                  "silver": 6,
+                  "brass": 8
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "compromettant-relique",
+        "min": 16,
+        "max": 17,
+        "label": "Relique d’os",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "relique"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "compromettant-fiole",
+        "min": 18,
+        "max": 18,
+        "label": "Fiole mystérieuse",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "fiole-mysterieuse"
+                },
+                "cible": "heros"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "compromettant-eclat",
+        "min": 19,
+        "max": 19,
+        "label": "Éclat de pierre elfique",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "custom": "Éclat de pierre elfique"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "compromettant-lotus",
+        "min": 20,
+        "max": 20,
+        "label": "Fiole de lotus noir",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "lotus-noir"
+                },
+                "count": 2
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "fiole-mysterieuse",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Une fiole mystérieuse",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 28,
+      "note": "DSLF 027 l.66 ; VDM 163"
+    },
+    "maison": "« It may be nothing more than a shot of exotic spirit, but may be a magical potion » (DSLF 027 l.66), sans chances : une fois sur deux un verre d’alcool, sinon l’une des potions de Vents de la magie, à chances égales.",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "fiole-alcool",
+        "min": 1,
+        "max": 5,
+        "label": "Alcool exotique",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "vin-spiritueux-verre"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "fiole-d-invisibilite",
+        "min": 6,
+        "max": 6,
+        "label": "Potion d’invisibilité",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "potion-d-invisibilite"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "fiole-de-divination",
+        "min": 7,
+        "max": 7,
+        "label": "Potion de divination",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "potion-de-divination"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "fiole-de-focalisation",
+        "min": 8,
+        "max": 8,
+        "label": "Potion de focalisation",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "potion-de-focalisation"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "fiole-de-puissance",
+        "min": 9,
+        "max": 9,
+        "label": "Potion de puissance",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "potion-de-puissance"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "fiole-de-vol",
+        "min": 10,
+        "max": 10,
+        "label": "Potion de vol",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "potion-de-vol"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "tribut-au-roi-des-bandits",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Le tribut au Roi des bandits",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 100,
+      "note": "DSLF 099 l.37"
+    },
+    "maison": "Le tribut n’est pas chiffré : 8D10 sous, ce qu’un Chef de bande de la 4e gagne en un interlude, dans les deux éditions. Refusé, le roi s’en prend à la bande, qui perd un niveau (DSLF 099 l.37).",
+    "borneHauteOuverte": true,
+    "entries": [
+      {
+        "id": "tribut-demande",
+        "min": 1,
+        "max": null,
+        "label": "Le tribut demandé",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Verser son tribut au Roi des bandits, plutôt que de voir ses bandes fondre sur la vôtre ?",
+          "prix": {
+            "montant": {
+              "brass": {
+                "tire": "tribut",
+                "de": {
+                  "dice": {
+                    "n": 8,
+                    "sides": 10
+                  }
+                }
+              }
+            },
+            "payeur": "heros"
+          },
+          "oui": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "niveauPerdu",
+                  "sorte": {
+                    "id": "bande-de-hors-la-loi"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "mecene-de-la-troupe",
     "type": "tables",
     "kind": "tiree",

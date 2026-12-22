@@ -174,7 +174,7 @@ export function obligationDeRevenus(s: EtatDInterlude, heroId: string): number |
  *  catalogue, ou `undefined` : sans elle, le verbe ne dépense que ce que sa propre règle dit. CRB 048 l.45, l.72, l.82,
  *  l.202-204 */
 export const activiteDuVerbe = (h: Pick<Combatant, 'progression'>, resolver: ResolverOf<'interlude'>, cat: Catalogue = catalogueDuProcessus()): ActivityDef | undefined =>
-  collectionDuCatalogue('activities', cat).find((a) => a.resolver === resolver && !a.when && !a.blocked && offertSousLeCatalogue(a, cleDeProgression(h), cat));
+  collectionDuCatalogue('activities', cat).find((a) => a.resolver === resolver && !a.statut && !a.blocked && offertSousLeCatalogue(a, cleDeProgression(h), cat));
 
 /** L'Activité que joue le passage de `hero` vers le niveau `newLevel` de `newCareer` : celle du passage au niveau suivant de
  *  sa carrière (`passageDeNiveau`), sinon celle du changement (`changementDeCarriere`) ; `undefined` quand le catalogue de
@@ -188,7 +188,8 @@ export function activiteDuChangement(hero: Combatant, newCareer: string, newLeve
 
 /** L'état que lit le verdict d'un changement de carrière : la dépense de PX, l'interlude, et `horsPartie`, la progression
  *  simulée hors d'une partie (création au niveau N), où aucune Activité ne se dépense. CRB 045 l.66 */
-export type EtatDeChangement = Pick<Jeu, 'battle' | 'interlude' | 'party' | 'bank' | 'entreprises' | 'worldMap'> & Partial<CatalogueDeLaPartie> & { readonly horsPartie?: true };
+export type EtatDeChangement = Partial<CatalogueDeLaPartie>
+  & ((Jeu & { readonly horsPartie?: undefined }) | (Pick<Jeu, 'battle' | 'interlude' | 'party' | 'bank' | 'entreprises' | 'worldMap'> & { readonly horsPartie: true }));
 
 /** Refus d'un changement admis (`refusDeChangerDeCarriere`) de `hero` vers un niveau `newLevel` supérieur au sien, que
  *  seule sa carrière courante ouvre (`validateCareerChange`), quand elle porte l'ascension (`CareerData.ascension`), sous
@@ -201,12 +202,19 @@ function refusDOffrande(s: EtatDeChangement, hero: Combatant, newCareer: string,
   return exigee ? { motif: 'careerRefused', qui: nomDe(hero), raison: { motif: 'offrandeExigee' } } : null;
 }
 
+/** Refus d'un niveau `newLevel` supérieur au sien dont l'accès est réservé (`careerLevels.json`, `when`), jugé sur `hero`
+ *  seul. DSLF 099 l.43 ; DSLF 100 l.5 */
+function refusDuNiveauReserve(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, newCareer: string, newLevel: number): RaisonDuRefus | null {
+  const niveau = newLevel > (hero.careerLevel ?? 1) && levelsForCareer(newCareer, catalogueDu(s)).find((l) => l.level === newLevel);
+  return niveau ? refusDAccesDuPreneur(s, niveau, hero) : null;
+}
+
 /** Refus de changer de carrière (`refusDeChangerDeCarriere`), puis, en partie, de l'offrande d'une carrière d'ascension
- *  (`refusDOffrande`) et de l'Activité qui porte le changement (`activiteDuChangement`) : hors de l'interlude, ou faute
+ *  (`refusDOffrande`), de l'accès réservé du niveau (`refusDuNiveauReserve`) et de l'Activité qui porte le changement (`activiteDuChangement`) : hors de l'interlude, ou faute
  *  d'Activité restante à son coût. Verdict UNIQUE du geste `changerDeCarriere` et de la vue d'avancement. CRB 045 l.66 ;
- *  CRB 048 l.45, l.72 ; MSRC 17 l.303 */
+ *  CRB 048 l.45, l.72 ; MSRC 17 l.303 ; DSLF 099 l.43 */
 export function refusDuChangementDeCarriere(s: EtatDeChangement, hero: Combatant, newCareer: string, newLevel: number, completed: boolean): RaisonDuRefus | null {
-  const refus = refusDeChangerDeCarriere(s, hero, newCareer, newLevel, completed) ?? (s.horsPartie ? null : refusDOffrande(s, hero, newCareer, newLevel));
+  const refus = refusDeChangerDeCarriere(s, hero, newCareer, newLevel, completed) ?? (s.horsPartie ? null : refusDOffrande(s, hero, newCareer, newLevel) ?? refusDuNiveauReserve(s, hero, newCareer, newLevel));
   const activite = refus || s.horsPartie ? undefined : activiteDuChangement(hero, newCareer, newLevel, catalogueDu(s));
   if (!activite) return refus;
   return s.interlude?.perHero[hero.id]
@@ -1689,9 +1697,9 @@ export function interetsDeCloture(s: EtatDeCloture): InteretDeCloture[] {
 }
 
 /** Les établissements bâtis d'une sorte à `entretien` que tient un héros qui n'a pas pris cet interlude, dans leur ville,
- *  l'Activité qui les entretient ni celle qui les a bâtis (`InterludeHeroState.activitesPrises`) : mort, en réserve ou
+ *  une Activité qui les entretient ni celle qui les a bâtis (`InterludeHeroState.activitesPrises`) : mort, en réserve ou
  *  ailleurs, il ne l'a pas prise ; le héros d'une autre compagnie que celle du groupe n'est pas de cet interlude. PUR.
- *  DSLF 058 l.7 ; DSLF 059 l.5 */
+ *  DSLF 058 l.7 ; DSLF 059 l.5 ; DSLF 099 l.45-51 */
 export function entretiensManques(s: EtatDeCloture): RefDeLieu[] {
   const cat = catalogueDu(s);
   const { monde } = conditionCtxDe(s);
@@ -1701,7 +1709,7 @@ export function entretiensManques(s: EtatDeCloture): RefDeLieu[] {
     if (!entretien) return [];
     const surPlace = monde.lieuEvalue !== undefined && memeVille(monde, monde.lieuEvalue, ref.lieu);
     const prises = surPlace ? s.interlude.perHero[heroId]?.activitesPrises ?? [] : [];
-    return prises.some((id) => id === entretien.id || sortesABatir(garanti(activityById(id, cat), id, 'Activité prise')).includes(service.kind.id)) ? [] : [ref];
+    return prises.some((id) => entretien.some((a) => a === id) || sortesABatir(garanti(activityById(id, cat), id, 'Activité prise')).includes(service.kind.id)) ? [] : [ref];
   });
 }
 

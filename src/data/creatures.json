@@ -94419,6 +94419,486 @@
     }
   },
   {
+    "id": "hors-la-loi-dslf",
+    "type": "creatures",
+    "label": "Hors-la-loi",
+    "title": null,
+    "folder": "Pègre, guet et chasseurs de primes",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": 40,
+      "force": 40,
+      "endurance": 45,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 35,
+      "force-mentale": 30,
+      "sociabilite": 30,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 3
+      },
+      {
+        "id": "a-distance",
+        "value": 7,
+        "arg": "arc",
+        "range": 50
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "shape": {
+          "id": "epee"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "soin-aux-animaux",
+        "value": 38
+      },
+      {
+        "id": "athletisme",
+        "value": 40
+      },
+      {
+        "id": "charme",
+        "value": 33
+      },
+      {
+        "id": "calme",
+        "value": 45
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 55
+      },
+      {
+        "id": "esquive",
+        "value": 35
+      },
+      {
+        "id": "resistance",
+        "value": 55
+      },
+      {
+        "id": "pari",
+        "value": 45
+      },
+      {
+        "id": "ragot",
+        "value": 33
+      },
+      {
+        "id": "guerison",
+        "value": 40
+      },
+      {
+        "id": "intimidation",
+        "value": 50
+      },
+      {
+        "id": "savoir",
+        "spec": "local",
+        "value": 40
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 60
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 45
+      },
+      {
+        "id": "perception",
+        "value": 35
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc",
+        "value": 48
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale",
+        "value": 35
+      }
+    ],
+    "talents": [
+      {
+        "id": "tireur-de-precision"
+      },
+      {
+        "id": "nomade"
+      },
+      {
+        "id": "perspicace"
+      },
+      {
+        "id": "trappeur"
+      },
+      {
+        "id": "tres-resistant"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "sac-de-couchage"
+      },
+      {
+        "id": "arc"
+      },
+      {
+        "id": "fleche",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "id": "vetements"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "capuchon"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "fixed": 20
+        }
+      },
+      {
+        "id": "bouclier"
+      },
+      {
+        "id": "besace"
+      },
+      {
+        "id": "bougie",
+        "count": {
+          "fixed": 2
+        }
+      },
+      {
+        "id": "allumette",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "id": "tente"
+      },
+      {
+        "id": "boite-a-amadou"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 103,
+      "note": "DSLF 100 l.36-50"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "criminel",
+      "humain"
+    ],
+    "milieux": [
+      "route",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bandes des bois et des grands chemins (DSLF 099 l.7 ; DSLF 100 l.13)."
+    }
+  },
+  {
+    "id": "chef-de-hors-la-loi-dslf",
+    "type": "creatures",
+    "label": "Chef de bande",
+    "title": null,
+    "folder": "Pègre, guet et chasseurs de primes",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 50,
+      "capacite-de-tir": 45,
+      "force": 45,
+      "endurance": 50,
+      "initiative": 35,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 35,
+      "force-mentale": 30,
+      "sociabilite": 30,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 5
+      },
+      {
+        "id": "a-distance",
+        "value": 7,
+        "arg": "arc",
+        "range": 50
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "shape": {
+          "id": "epee"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "soin-aux-animaux",
+        "value": 38
+      },
+      {
+        "id": "athletisme",
+        "value": 45
+      },
+      {
+        "id": "charme",
+        "value": 33
+      },
+      {
+        "id": "calme",
+        "value": 50
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 65
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "resistance",
+        "value": 65
+      },
+      {
+        "id": "pari",
+        "value": 50
+      },
+      {
+        "id": "ragot",
+        "value": 38
+      },
+      {
+        "id": "guerison",
+        "value": 45
+      },
+      {
+        "id": "intimidation",
+        "value": 60
+      },
+      {
+        "id": "intuition",
+        "value": 40
+      },
+      {
+        "id": "commandement",
+        "value": 35
+      },
+      {
+        "id": "savoir",
+        "spec": "local",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 70
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 50
+      },
+      {
+        "id": "perception",
+        "value": 45
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc",
+        "value": 57
+      },
+      {
+        "id": "chevaucher",
+        "spec": "cheval",
+        "value": 35
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale",
+        "value": 40
+      }
+    ],
+    "talents": [
+      {
+        "id": "tireur-de-precision"
+      },
+      {
+        "id": "nomade"
+      },
+      {
+        "id": "perspicace"
+      },
+      {
+        "id": "trappeur"
+      },
+      {
+        "id": "tres-resistant"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Bande de Hors-la-loi",
+        "nature": "personne"
+      },
+      {
+        "id": "sac-de-couchage"
+      },
+      {
+        "id": "arc"
+      },
+      {
+        "id": "fleche",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "id": "vetements"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "heaume"
+      },
+      {
+        "id": "capuchon"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "fixed": 40
+        }
+      },
+      {
+        "id": "cheval-de-monte",
+        "type": "creature"
+      },
+      {
+        "id": "selle-et-harnais"
+      },
+      {
+        "id": "cotte-de-mailles"
+      },
+      {
+        "id": "bouclier"
+      },
+      {
+        "id": "besace"
+      },
+      {
+        "id": "bougie",
+        "count": {
+          "fixed": 2
+        }
+      },
+      {
+        "id": "allumette",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "id": "tente"
+      },
+      {
+        "id": "boite-a-amadou"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 103,
+      "note": "DSLF 100 l.52-66"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "criminel",
+      "humain"
+    ],
+    "milieux": [
+      "route",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bandes des bois et des grands chemins (DSLF 099 l.7 ; DSLF 100 l.13)."
+    }
+  },
+  {
     "id": "tenancier-de-planque",
     "type": "creatures",
     "label": "Tenancier de planque",

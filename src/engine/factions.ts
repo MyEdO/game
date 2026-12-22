@@ -89,8 +89,8 @@ const tenuParUnHeros = (monde: VilleEnLecture, ref: RefDeLieu, heroIds: readonly
 };
 
 /** Les établissements bâtis de l'une des `sortes` que tient l'un des héros `heroIds` dans la ville du lieu `lieu`
- *  (`memeVille`). DSLF 059 l.5, l.29 */
-export const etablissementsDesHeros = (monde: VilleEnLecture, heroIds: readonly string[], sortes: readonly string[], lieu: IdDeLieu): RefDeLieu[] =>
+ *  (`memeVille`), ou sur toute la carte sans lui. DSLF 059 l.5, l.29 ; DSLF 099 l.43 */
+export const etablissementsDesHeros = (monde: VilleEnLecture, heroIds: readonly string[], sortes: readonly string[], lieu?: IdDeLieu): RefDeLieu[] =>
   batisDeLaCarte(monde, sortes, lieu).map(({ ref }) => ref).filter((ref) => tenuParUnHeros(monde, ref, heroIds));
 
 /** Ce que l'adhésion d'un héros à un établissement lui ouvre : le rejoindre, ou y travailler pour un quota resté dû. */

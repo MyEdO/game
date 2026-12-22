@@ -9,7 +9,8 @@ import type { ActivityDef } from '../engine/activities';
 import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
 import { activitesNettes, coutDeLActivite, modificateursDeLActivite, offreDe } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { nomDeSource, sourceDuLot } from '../engine/faits';
+import { entreeDeFait, nomDeSource, sourceDuLot } from '../engine/faits';
+import { campOf } from '../engine/relations';
 import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { rangeesNommees } from '../data/effectTables';
 import { objetLePlusPrecieux, prisesEntieres, retirerLesUnites } from '../engine/items';
@@ -118,6 +119,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   if (o.op === 'faveurAcquittee') return heroIds.flatMap((id) => rappelerLaDette(get, set, o, id));
   if (o.op === 'financerUneExpedition') return financerUneExpedition(get, set, o, heroIds);
   if (o.op === 'rembourser') return heroIds.flatMap((id) => rembourserLaDette(get, set, o, id));
+  if (o.op === 'activitesDIntermede' && itl.phase !== 'tirage') return varierLesActivites(get, set, o, heroIds, label);
   const { groupe, ...op } = { groupe: undefined, ...o };
   const m = structuredClone({ ...op, ...(source ? { source } : {}) }) as ModificateurDIntermede; // #2097
   if (surLEntreprise(o)) {
@@ -251,6 +253,22 @@ function verserSelonLEchelon(get: Get, set: Set, heroId: string, o: Extract<OpDI
   }
   creditBourse(get, set, heroId, fromBrass(brass));
   return [t('if.argentRecu', { name: nomDe(h), money: formatMoney(fromBrass(brass)) })];
+}
+
+/** Varie sur-le-champ, le tirage dénoué, le budget d'Activités des héros visés par `o`, ou de tout le groupe (`groupe`),
+ *  jamais sous zéro ; rend le fait de chaque variation. DSLF 099 l.35 */
+function varierLesActivites(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'activitesDIntermede' }>, heroIds: readonly string[], label: string | undefined): EntreeDuJournal[] {
+  const perHero = { ...get().interlude?.perHero };
+  const lignes = (o.groupe ? Object.keys(perHero) : heroIds).flatMap((id): EntreeDuJournal[] => {
+    const st = perHero[id];
+    const heros = membreParId(get(), id);
+    const valeur = st && Math.max(-st.left, o.delta);
+    if (!heros || !valeur) return [];
+    perHero[id] = { ...st, left: st.left + valeur };
+    return [entreeDeFait(heros, { genre: 'activites', cible: id, camp: campOf(heros), valeur }, sourceDuLot({ label }))];
+  });
+  set((s) => (s.interlude ? { interlude: { ...s.interlude, perHero } } : {}));
+  return lignes;
 }
 
 /** Dépense `n` Activités du groupe sur les budgets nets (`activitesNettes`), celles des héros `heroIds` d'abord, puis

@@ -40,6 +40,7 @@ import {
   jouerLesClotures,
   lierLaSuite,
   MAIN_RENDUE,
+  jouerFlowEntier, runFlow,
 } from './combatEffects';
 import { appliquerLeBonusDeDressage, resoudreLeDressage } from './dressageDInterlude';
 import { appliquerLeChoixDeBete, appliquerLeTestDeBete } from './incidentsDeBetes';
@@ -1112,12 +1113,12 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
     }
     case 'income': {
       // Revenus : le gain du Statut à la part de la bande (`payoutPct`), crédité après le gaspillage ; une autre Activité
-      // à `income` qu'ouvre une structure (`when`) n'en a que le gain, à son Statut ; les Revenus par une Source de
+      // à `income` qui compte son propre Statut (`statut`) n'en a que le gain ; les Revenus par une Source de
       // l'Entreprise du héros, au Statut de la Source, la Source notée pour son repos. LDB 08 l.110-118 ; LDB 23 l.191 ;
       // CRB 048 l.143-155 ; Lustria 88 l.49-52 ; ADE3 06 l.40 ; ADE3 18 l.27 ; ADE3 19 l.25
       const def = pa.activityId === undefined ? undefined : activityById(pa.activityId, cat);
       const pct = bande?.payoutPct ?? 100;
-      if (def?.when) return gagnerLesRevenus(get, h, st, pct, def.statut);
+      if (def?.statut) return gagnerLesRevenus(get, h, st, pct, def.statut);
       const source = sourceDuHeros(get(), h.id, pa.sourceId);
       const revenus = prendreLesRevenus(get, set, h, st, pct, source?.statut, source?.id);
       return source ? { ...revenus, patch: { ...revenus.patch, sourcesDeRevenus: [...st.sourcesDeRevenus ?? [], source.id] } } : revenus;
@@ -1549,6 +1550,9 @@ function appliquerLActivite(get: Get, set: Set): void {
   depenserDesActivites(get, set, pa.heroId, def, patch, pa.sourceId);
   set({ party: [...get().party] });
   for (const l of lines) get().ecrireAuJournal(l);
+  // DSLF 099 l.23-41
+  const suite = patch.didRevenus && pa.sourceId === undefined && h.career ? entreeDe('careers', h.career, get().catalogue)?.suiteDesRevenus : undefined;
+  if (suite) jouerFlowEntier(runFlow(get, set, suite, def.label, undefined, { heroId: h.id, activite: def.id }));
 }
 
 /** Refus de l'Indice d'intérêts `indice` d'un dépôt `kind` : seul un placement en porte un, entier de 1 à 10. LDB 23 l.168 */

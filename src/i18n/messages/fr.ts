@@ -5492,6 +5492,8 @@ export const fr = {
   'codex.c.ravitaillement.non': 'le ravitaillement de {lieu} est inférieur à {min}',
   'codex.c.etablissements.duHeros': 'le héros tient « {sortes} » en ville',
   'codex.c.etablissements.duHeros.non': 'le héros ne tient pas « {sortes} » en ville',
+  'codex.c.etablissements.partout': 'le héros tient « {sortes} », où que ce soit',
+  'codex.c.etablissements.partout.non': 'le héros ne tient « {sortes} » nulle part',
   'codex.c.etablissements.aRejoindre': 'le héros peut rejoindre « {sortes} » en ville',
   'codex.c.etablissements.aRejoindre.non': 'le héros ne peut rejoindre aucun « {sortes} » en ville',
   'codex.c.etablissements.enDette': 'le héros doit son quota à « {sortes} » en ville',

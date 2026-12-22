@@ -3363,9 +3363,9 @@
       }
     ],
     "bienDeHeros": true,
-    "entretien": {
-      "id": "organiser-le-crime"
-    },
+    "entretien": [
+      "organiser-le-crime"
+    ],
     "evenementDInterlude": {
       "table": {
         "id": "evenements-criminels"
@@ -3554,6 +3554,86 @@
         "interdit": [
           "agrandir-son-gang"
         ]
+      }
+    ],
+    "quotaParNiveau": 1
+  },
+  {
+    "id": "bande-de-hors-la-loi",
+    "type": "lieux-services",
+    "label": "Bande de hors-la-loi",
+    "icon": "scenario/embuscade",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 101,
+      "note": "DSLF 099 l.43-51 ; DSLF 100 l.5-9"
+    },
+    "maison": "Une bande ne coûte rien à former ni à étendre : le livre n’en chiffre pas le prix. Son niveau 1 est la bande, son niveau 2 le fief de deux bandes. Un membre reçoit ou verse ce que vaut un gang, une pièce de son Échelon par niveau et par mois. Un interlude sans chef lui coûte un niveau, et la dissout au premier (« if a band is left without leadership they may find a new chief », DSLF 099 l.45 ; MyEdO/game#7467).",
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "payeur": "heros"
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 101,
+          "note": "DSLF 099 l.43"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "payeur": "heros"
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.5"
+        }
+      }
+    ],
+    "bienDeHeros": true,
+    "entretien": [
+      "revenus",
+      "revenus-5e",
+      "soigner-le-camp",
+      "amenager-un-antre",
+      "batir-un-fief",
+      "lever-le-camp"
+    ],
+    "marques": [
+      {
+        "id": "homme-perdu",
+        "label": "Lieutenant perdu",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        },
+        "desLInterludeSuivant": true,
+        "niveau": {
+          "ecart": -1
+        },
+        "interdit": [
+          "batir-un-fief"
+        ]
+      },
+      {
+        "id": "bon-camp",
+        "label": "Camp bien tenu",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        },
+        "desLInterludeSuivant": true
+      },
+      {
+        "id": "antre",
+        "label": "Repaire"
       }
     ],
     "quotaParNiveau": 1
