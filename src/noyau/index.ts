@@ -134,7 +134,9 @@ export { currentSeason } from '../engine/travelStages';
 export { dailyWaterLitres, seaWeatherLabel, type SeaWeather, type WindDirection } from '../engine/seaWeather';
 export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';
-export { makeRNG, type RNG } from '../engine/dice';
+export { makeRNG, tirerUn, type RNG } from '../engine/dice';
+export { chebyshev } from '../engine/grid';
+export { groupsFor, racesDe } from '../engine/groups';
 export {
   COND,
   hasCondition,
@@ -371,6 +373,7 @@ export {
 export type { Sexe } from '../data/schemas/grammaire/valeurs';
 export { SLOTS } from '../lib/palette';
 export { mouvementDuTour } from './mount';
+export { premiereCaseEnAnneaux, tientDebout } from './monde/combatGeometry';
 export { coteDeLEmpreinte, distanceDeCombat, entiteFootTiles, footprintN } from './monde/footprint';
 export { bonusDe, charModLines, effectiveArmourAt, effectiveMaxWounds, forceDuPorteur, malusDAgiliteDEncombrement } from '../engine/characteristics';
 export { reservesPropres } from '../engine/talentEffects';
@@ -616,6 +619,7 @@ export {
   secretAuteur,
   setDoorOpen,
   setStructureDown,
+  startOf,
 } from './monde/scene';
 export { sceneMetresPerTile } from '../geometry/grid';
 export { isRoomZone } from './monde/rooms';
@@ -949,6 +953,7 @@ export {
   placeById,
   placeServices,
   regionDe,
+  trouveDans,
   type ProjectDoc,
   type ReposDAuberge,
   type WorldMap,
@@ -963,7 +968,7 @@ export { catalogueDu } from '../engine/catalogueDu';
 export { tailleEcrite } from '../engine/croissances';
 export { coeurDeLaPartie, entreeDe, regleDuPanneau, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
 export { blessuresAuxArmesOffertes, regimeDesBlessures } from '../engine/regimeDesBlessures';
-export { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+export { isNamed, levelsForCareer } from '../data/schemas/catalogue/porteurs';
 export { libelleDeCouleur } from '../data/schemas/catalogue/creation';
 export { choixDeLaSpec } from '../data/schemas/catalogue/choix';
 export { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
