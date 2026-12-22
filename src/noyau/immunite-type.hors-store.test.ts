@@ -211,11 +211,11 @@ describe('Immunité (Magie flamboyante) — Domaine du Feu (ZI 08 l.28)', () => 
 });
 
 /** La zone que pose le Sort `s` (son op `zone`, lanceur, copiée comme `placeZoneFromOp`), sur `tiles`,
- *  sourcée comme `placeSpellZone` la source. */
+ *  sourcée comme `placeSpellZone` la source, au Domaine du Sort. */
 function zoneDuSort(s: Sort, tiles: Pt[]): BattleZone {
   const op = structuredClone(spellOps(s.effects, 'caster').find((o) => o.op === 'zone')); // #2097
   if (op?.op !== 'zone') throw new Error(`${s.id} : pas d'op zone`);
-  return { label: s.label, tiles, rounds: 3, onCross: op.onCross, perRound: op.perRound, source: { kind: 'sort', id: s.id } };
+  return { label: s.label, tiles, rounds: 3, onCross: op.onCross, perRound: op.perRound, source: { kind: 'sort', id: s.id }, domainId: structuredClone(s.domainId) };
 }
 
 /** Le combattant `id` sur `pos`, porteur de `traits`. */

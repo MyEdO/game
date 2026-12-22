@@ -113,7 +113,7 @@ import { add, toMoney, Money, toBrass } from '../engine/money';
 import { prendUnComposant } from '../engine/magic';
 import { isSorceryDomain } from '../engine/domainAttributes';
 import { itemCapability } from '../engine/capabilities';
-import { eligibleTalent } from '../engine/grimoire';
+import { auDomaineDuLancement, eligibleTalent } from '../engine/grimoire';
 import { corruptionThresholdExceeded, recoitLaCorruption } from '../engine/corruption';
 import { talentAcquisitions } from '../engine/acquisitionTalents';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -765,7 +765,7 @@ export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId:
   const refus = refusAchatDeComposant(hero, spellId, cat);
   if (refus) return void refuserGeste(get, set, refus);
   const sp = entreeDe('spells', spellId, cat)!;
-  const cost = coutDuComposant(sp, cat);
+  const cost = coutDuComposant(hero, sp, cat);
   const objet = garanti(
     itemFromTrappingById(COMPOSANT_D_INCANTATION, etat.forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat),
     COMPOSANT_D_INCANTATION,
@@ -780,11 +780,11 @@ export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId:
 /** L'entrée de catalogue que crée l'achat d'un composant. LDB 46 l.113 */
 const COMPOSANT_D_INCANTATION = 'composant-d-incantation';
 
-/** Coût d'un composant d'incantation : NI en pistoles d'argent, en sous de cuivre pour la Sorcellerie.
- *  LDB 46 l.113 ; LDB 49 l.5 */
-export function coutDuComposant(sp: EntreeDuDataset<'spells'>, cat: Catalogue = catalogueDuProcessus()): Money {
+/** Coût d'un composant de `hero` pour le Sort `sp`, au Domaine où il le lance (`auDomaineDuLancement`).
+ *  LDB 46 l.113 ; LDB 47 l.309 ; LDB 49 l.5 */
+function coutDuComposant(hero: Combatant, sp: EntreeDuDataset<'spells'>, cat: Catalogue): Money {
   const ni = sp.cn ?? 0;
-  return toMoney(isSorceryDomain(sp, cat) ? { brass: ni } : { silver: ni });
+  return toMoney(isSorceryDomain(auDomaineDuLancement(hero, sp, cat), cat) ? { brass: ni } : { silver: ni });
 }
 
 /** Sorts CONNUS du héros pour lesquels la fiche offre un composant : ceux que `refusAchatDeComposant`
@@ -808,7 +808,7 @@ export function refusAchatDeComposant(hero: Combatant, spellId: string, cat: Cat
   const refus = refusDuSortDuComposant(hero, spellId, cat);
   if (refus) return refus;
   const sp = entreeDe('spells', spellId, cat)!;
-  return refusDeBourse(hero, coutDuComposant(sp, cat), 'pf.componentTooExpensive', { spell: sp.label });
+  return refusDeBourse(hero, coutDuComposant(hero, sp, cat), 'pf.componentTooExpensive', { spell: sp.label });
 }
 
 /** Refus de lier le composant `uid` du héros au Sort `spellId`, ou `null`. Verdict UNIQUE du geste

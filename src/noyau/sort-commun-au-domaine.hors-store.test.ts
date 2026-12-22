@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
-import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
 import { hasCondition } from '../engine/conditions';
 import {
@@ -14,11 +14,29 @@ import { desEnSuite } from '../engine/dice.testkit';
 import { applyOps } from '../engine/ops';
 import { cibleDuTest, evaluateTest } from '../engine/tests';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
-import { findSpellById } from '../data';
+import { elanDe } from '../engine/elan';
+import { objetDeTest } from '../engine/objetsDeTest.testkit';
+import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { toBrass, toMoney } from '../engine/money';
+import { findDomainById, findSpellById, type SpellData } from '../data';
+import { marquesEnVue } from '../hote/projection';
 import { testScene } from '../scenes/test-fixture';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { bus, EVT } from './bus';
 import { draineEtLit } from './cascade.testkit';
-import { applyCast } from './combatFlow';
+import { applyCast, applyFocusInterruption } from './combatFlow';
+import { effetsDeLAppel, zonesQuiDurentEnVue } from './effetsDeLAppel';
+import type { Jeu } from './etat';
+import { zoneSansEffetSur } from './monde/zones';
+import type { Evenement } from './partie';
+import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+
+/** Un Sort d'Arcane commun qui pose une zone à demeure sur sa cible. */
+const BRASIER_COMMUN = sortDeTest('brasier-commun', {
+  commun: true, duration: { kind: 'rounds', value: 3 },
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', perRound: [{ op: 'wounds', amount: 1 }] }] } },
+} as Partial<SpellData>);
+poserLesSorts(BRASIER_COMMUN);
 
 let banc: Banc;
 beforeEach(() => {
@@ -131,5 +149,161 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
     const reduction: CastingNumberMod = { delta: -1, scope: { domains: ['feu'] }, source: { book: 'vents-de-la-magie', page: 1 }, desc: 'Réduction de test.' };
     const ni = (...domaines: string[]) => castingNumberOf(sort('carreau'), {}, [reduction], duel(...domaines).mage);
     expect([ni('feu'), ni('metal'), ni()]).toEqual([3, 4, 4]);
+  });
+});
+
+/** Les contrecoups que le jeu met à la table, chacun avec son contexte. */
+const contrecoups = () => (banc.getState().pendingCascade?.participants ?? []).flatMap((e) => (e.incantationImparfaite ? [e.incantationImparfaite] : []));
+const vivant = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+const couleurDe = (domaine: string) => findDomainById(domaine)!.couleur;
+const etat = () => banc.getState() as unknown as Jeu;
+/** Lance le sort `id` de `mage` sur `cible`, hors Projectile, à l'issue `issue`. */
+const lancer = ({ mage, cible }: ReturnType<typeof duel>, id: string, issue: CastResult = lance) => applyCast(banc.getState, banc.setState, mage, [cible], sort(id), issue, false);
+
+describe('l’application d’un sort commun lit le Domaine de son lanceur', () => {
+  it('l’immunité au Domaine de la Bête arrête celui d’un mage de la Bête, pas celui d’un autre (Middenheim p.115)', () => {
+    const blessures = (domaine: string) => {
+      const d = duel(domaine);
+      d.cible.traits = [{ id: 'manifestation-de-ghur' }];
+      return 40 - projeter(d, 'carreau').cible.wounds.current;
+    };
+    expect(blessures('bete')).toBe(0);
+    expect(blessures('feu')).toBeGreaterThan(0);
+  });
+
+  it('un second sort du même Domaine sur la cible donne +1 Avantage (LDB 46 l.123-125)', () => {
+    const gain = (premier: string, ...domaines: string[]) => {
+      const d = duel(...domaines);
+      projeter(d, premier);
+      const avant = elanDe(vivant(d.mage.id));
+      projeter({ mage: vivant(d.mage.id), cible: vivant(d.cible.id) }, 'carreau');
+      return elanDe(vivant(d.mage.id)) - avant;
+    };
+    expect([gain('carreau', 'feu'), gain('grands-feux-d-u-zhul', 'feu')]).toEqual([1, 1]);
+    expect([gain('grands-feux-d-u-zhul', 'metal'), gain('carreau')]).toEqual([0, 0]);
+  });
+
+  it('Sorcellerie : Imparfaite Mineure et Corruption, sauf composant (LDB 49 l.5)', () => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'magie-sorcellerie': true }) });
+    lancer(duel('sorcellerie'), 'carreau');
+    expect(contrecoups()).toEqual([expect.objectContaining({ severity: 'mineure', domainId: 'sorcellerie', sorceryCorruption: true })]);
+    banc.abandonner();
+    const muni = duel('sorcellerie');
+    muni.mage.items = [objetDeTest('composant-d-incantation', { sortLie: 'carreau' })];
+    lancer(muni, 'carreau');
+    expect(contrecoups()).toEqual([]);
+    lancer(duel('feu'), 'carreau');
+    expect(contrecoups()).toEqual([]);
+  });
+
+  it('le contrecoup d’une Incantation critique est celui du Domaine du lanceur', () => {
+    lancer(duel('lumiere'), 'chute', { ...lance, roll: 11, isCritical: true });
+    expect(contrecoups()).toEqual([expect.objectContaining({ severity: 'mineure', domainId: 'lumiere' })]);
+  });
+});
+
+describe('la Focalisation d’un sort commun lit le Domaine de son lanceur', () => {
+  /** Le Round de Focalisation de `carreau` d'un mage de `domaine`, en mer ou non, au dé `de`, joué par la cascade. */
+  function focaliser(domaine: string, de: number, enMer: boolean) {
+    banc = ouvrirLeBanc({ desFixes: true });
+    const mage = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Mage', seed: 1 });
+    mage.talents = [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }];
+    mage.characteristics['force-mentale'] = 60;
+    mage.skills = [{ id: 'focalisation', spec: domaine, characteristic: 'force-mentale', advances: 10 }];
+    mage.spells = ['carreau'];
+    banc.setState({ party: [mage], travelPlan: (enMer ? { mode: 'mer' } : null) as never, vessel: null });
+    banc.getState().focaliserLeSort(mage.id, 'carreau');
+    const { id } = banc.getState().pendingCascade!.participants.find((e) => e.kind === 'focalisation')!;
+    banc.getState().jetLancer('cascade', id);
+    banc.getState().jetImposerLeResultat('cascade', de, id);
+    banc.getState().jetValider('cascade');
+    return contrecoups().map(({ severity, domainId }) => [severity, domainId]);
+  }
+
+  it('critique : son contrecoup est celui du Domaine ; en mer, Majeur pour la Vie (MDG 02 l.186)', () => {
+    expect(focaliser('vie', 33, false)).toEqual([['mineure', 'vie']]);
+    expect(focaliser('vie', 33, true)).toEqual([['majeure', 'vie']]);
+    expect(focaliser('feu', 33, true)).toEqual([['mineure', 'feu']]);
+  });
+
+  it('en mer, Bête : critique sur un 0 (MDG 02 l.180)', () => {
+    expect(focaliser('bete', 20, true)).toEqual([['mineure', 'bete']]);
+    expect(focaliser('feu', 20, true)).toEqual([]);
+  });
+
+  it('Maladresse : son contrecoup est celui du Domaine (LDB 46 l.140)', () => {
+    expect(focaliser('lumiere', 99, false).map(([, domaine]) => domaine)).toEqual(['lumiere']);
+  });
+
+  it('interrompue : son contrecoup est celui du Domaine (LDB 46 l.144)', () => {
+    const { mage } = duel('lumiere');
+    mage.focus = { spell: 'carreau', dr: 2 };
+    applyFocusInterruption(banc.getState, banc.setState, mage);
+    expect(contrecoups()).toEqual([expect.objectContaining({ severity: 'mineure', domainId: 'lumiere' })]);
+  });
+});
+
+describe('la zone d’un sort commun garde le Domaine de son lanceur', () => {
+  it('elle épargne l’immunisé à ce Domaine, même son lanceur parti, et se teint de lui', () => {
+    const poser = (domaine: string) => {
+      const d = duel(domaine);
+      lancer(d, BRASIER_COMMUN.id);
+      const [zone] = banc.getState().battle!.zones!;
+      d.mage.talents = [];
+      return { zone, ghur: combattantDeTest({ traits: [{ id: 'manifestation-de-ghur' }] }) };
+    };
+    const bete = poser('bete');
+    expect(zoneSansEffetSur(bete.zone, bete.ghur)).toEqual({ motif: 'immuniteAuDomaine', sort: BRASIER_COMMUN.id });
+    expect(zonesQuiDurentEnVue(etat())).toEqual([expect.objectContaining({ couleur: couleurDe('bete') })]);
+    const feu = poser('feu');
+    expect(zoneSansEffetSur(feu.zone, feu.ghur)).toBeNull();
+    expect(zonesQuiDurentEnVue(etat())).toEqual([expect.objectContaining({ couleur: couleurDe('feu') })]);
+  });
+});
+
+describe('le composant d’un sort commun', () => {
+  it('coûte le NI en sous de cuivre à un Sorcier dissident, en pistoles d’argent à un autre (LDB 49 l.5 ; LDB 46 l.113)', () => {
+    const cout = (domaine: string) => {
+      const mage = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Mage', seed: 3 });
+      mage.talents = [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }];
+      const avant = { ...withBourseMoney(mage, toMoney({ gold: 100 }), idsDeTest), spells: ['carreau'] };
+      banc.setState({ party: [avant] });
+      banc.getState().acheterLaComposante(avant.id, 'carreau');
+      return toBrass(bourseOf(avant)) - toBrass(bourseOf(banc.getState().party[0]));
+    };
+    const ni = sort('carreau').cn!;
+    expect([cout('sorcellerie'), cout('feu')]).toEqual([ni, toBrass(toMoney({ silver: ni }))]);
+  });
+});
+
+describe('le rendu d’un sort commun suit le Domaine de son lanceur', () => {
+  it('le trait, l’incantation, l’incantation ratée et la zone d’effet', () => {
+    const emis: Evenement[] = [];
+    const lacher = [
+      bus.on(EVT.ANIM_ATTACK, (payload) => { emis.push({ type: 'emis', evt: 'anim_attack', payload: structuredClone(payload) }); }),
+      bus.on(EVT.ANIM_AOE, (payload) => { emis.push({ type: 'emis', evt: 'anim_aoe', payload: structuredClone(payload) }); }),
+    ];
+    const teintes = (joue: () => void) => {
+      emis.length = 0;
+      joue();
+      return [...new Set(effetsDeLAppel(etat(), emis).flatMap((e) => ('couleur' in e ? [e.couleur] : [])))];
+    };
+    for (const domaine of ['feu', 'metal']) {
+      expect(teintes(() => { projeter(duel(domaine), 'carreau'); }), `trait, ${domaine}`).toEqual([couleurDe(domaine)]);
+      expect(teintes(() => { lancer(duel(domaine), 'chute'); }), `incantation, ${domaine}`).toEqual([couleurDe(domaine)]);
+      expect(teintes(() => { lancer(duel(domaine), 'chute', { ...lance, cast: false, roll: 92 }); }), `ratée, ${domaine}`).toEqual([couleurDe(domaine)]);
+      expect(teintes(() => { lancer(duel(domaine), BRASIER_COMMUN.id); }), `zone, ${domaine}`).toEqual([couleurDe(domaine)]);
+    }
+    lacher.forEach((off) => off());
+  });
+
+  it('la marque de l’effet, de la Focalisation et de la Dissipation, sur qui les porte', () => {
+    const { mage, cible } = duel('metal');
+    lancer({ mage, cible }, 'effrayant');
+    vivant(mage.id).focus = { spell: 'carreau', dr: 1 };
+    vivant(cible.id).dispel = { spellId: 'effrayant', spellCasterId: mage.id, total: 1 };
+    const marques = marquesEnVue(etat(), [mage, cible]);
+    const teinte = (porteur: string, id: string) => marques[porteur].find((m) => m.id.id === id)?.couleur;
+    expect([teinte(cible.id, 'effrayant'), teinte(mage.id, 'focalisation'), teinte(cible.id, 'dissipation-sort')]).toEqual(Array(3).fill(couleurDe('metal')));
   });
 });
