@@ -1,10 +1,10 @@
-# Inventaire de complétude — 31 suppléments VO hors registre
+# Inventaire de complétude — 32 suppléments VO hors registre
 
 Ticket: #7469
 
-> Artefact DATÉ 2026-12-22 — inventaire par TYPE d'entité de `docs/ajouter-un-livre-source.md` § 5, un agent par livre ou groupe de livres, réconcilié contre `src/data/` et `projets/`. Lu sur le texte extrait, aucun PDF consulté : toute valeur se relit au PDF avant saisie. Se supprime quand #7469 est soldé.
+> Artefact DATÉ 2026-12-22 — inventaire par TYPE d'entité de `docs/ajouter-un-livre-source.md` § 5, un agent par livre ou groupe de livres, réconcilié contre `src/data/` et `projets/`. Lu sur l'ancien texte extrait, puis valeurs douteuses reprises sur les textes relus au PDF (dépôt privé `MyEdO/ubersreik-prototype`, `livres/`) : une valeur se saisit depuis ces textes. Se supprime quand #7469 est soldé.
 
-La VF garde la priorité : une entité qu'un livre VF porte se réconcilie avec sa version VF. Tous ces livres sont de la 4e édition ou s'expriment dans son échelle de Difficulté (−10, −20), *Temple of Spite* (2026) compris.
+La VF garde la priorité : une entité qu'un livre VF porte se réconcilie avec sa version VF. *Temple of Spite* et *Sylvania* (2026) sont en 5e édition, leurs crédits le disent ; les autres sont en 4e. Le jeu laisse choisir l'édition (#1816) : une valeur de 5e n'efface jamais celle de 4e, elle s'y ajoute sous son édition.
 
 ## Décisions par livre
 
@@ -14,7 +14,7 @@ La VF garde la priorité : une entité qu'un livre VF porte se réconcilie avec 
 | Dwarf Player's Guide (DPG) | registre | forge runique (#7464), Rancunes, Longue Barbe, aéronefs (à rapprocher de #7421), plongée ; carrières, origines, artillerie |
 | Salzenmund (SALZ) | registre (#5400) | mine (#7472), contrebande (#7473) ; carrière de contrebandier terrestre, esprits du Laurelorn, masques norses |
 | Lords of Stone and Steel (LSS) | registre | exploration souterraine, intégrité des tunnels, creusement, brassage, tatouages de Grimnir |
-| Temple of Spite (TOS) | registre | magie noire elfique, Dons de Khaine, navire tiré par une bête ; bestiaire, sorts et équipement elfes noirs |
+| Temple of Spite (TOS, 5e) | registre | magie noire elfique, Dons de Khaine, navire tiré par une bête ; bestiaire, sorts et équipement elfes noirs |
 | Sea Wardens of Cothique (SWC) | registre | char de guerre en combat ; Kraken, phénix, Scions de Mathlann, deux aménagements navals |
 | Taverns of the Old World (TAV) | registre | générateur de taverne ; personnel, boissons et chères |
 | Blood and Bramble (BAB) | registre | 24 sorts de Magie naturelle et de Sorcellerie |
@@ -24,6 +24,7 @@ La VF garde la priorité : une entité qu'un livre VF porte se réconcilie avec 
 | Patrons I et II (POW1, POW2), Corsairs (CCF), Night Parade (TNP), Warband of Bayl (WBM), Forest of Hate (FOH) | registre, donnée seule | créatures, objets, une maladie, des herbes |
 | Ubersreik Adventures III, Feast of Blood, Skarok and a Hard Place, Skeleton Crew, Spirit of Mondstille | scénario, quelques données | une à quatre entrées réutilisables chacun |
 | No Strings Attached, One Shots of the Reikland, Shrines of Sigmar, Adventures Afoot in the Reikland! | scénario seul | *Adventures Afoot* a une jumelle VF (*Aventures dans le Reikland*, #5520) |
+| Sylvania - The Cursed County (SYL, 5e) | registre, donnée seule | cinq créatures génériques, deux armes, deux bateaux, gazetteer, tables de voyage, culte de Bylorak |
 | Reikland Miscellanea (RM) | rien à saisir | recueil des livrets ci-dessus : 93 à 99 % de chaque chapitre s'y retrouve |
 | Something Knocking, The Cluster-Eye Tribe, Conversion Tables, GM Screen Individual Pages | rien à prendre | doublon de la VF (`ce-qui-frappe`), de *Tribes and Tribulations*, ou outil de conversion |
 
@@ -56,9 +57,9 @@ Presque tous les projets profitent de presque tous ces systèmes (utilisateur, 2
 
 ## Conflits entre livres
 
-- **CCF (2024) et TOS (2026)** donnent des valeurs différentes pour le corsaire, la sorcière et deux sorts : TOS, le plus récent, fait foi ; CCF ne garde que ce qu'il a en propre.
-- **SWC et TOS** diffèrent sur le Dark Venom et le Toucher de Khaine : TOS fait foi.
-- **RM (2023) et ses livrets** diffèrent sur le fléau-encensoir, la Momie des tourbières et le profil de Kurgorn : la valeur se tranche au PDF. RM étant l'édition révisée, il fait foi si les deux PDF confirment l'écart.
+- **CCF (4e) et TOS (5e)** donnent des valeurs différentes pour le corsaire, la sorcière et deux sorts : chacun vaut dans son édition.
+- **SWC (4e) et TOS (5e)** diffèrent sur le Dark Venom et le Toucher de Khaine : chacun vaut dans son édition.
+- **RM (2023) et ses livrets** diffèrent sur le fléau-encensoir, la Momie des tourbières et le profil de Kurgorn, écarts imprimés dans les deux PDF : RM, édition révisée, fait foi.
 
 ## Reclassé à la relecture
 
@@ -73,18 +74,9 @@ Presque tous les projets profitent de presque tous ces systèmes (utilisateur, 2
 - La Pourriture de Nurgle est définie en VF (LRCC 65 l.55-84) : #3040 corrigé.
 - La bière porte une Difficulté maison Intermédiaire ; TAV 16 l.11 la donne Accessible (+20).
 
-## Relecture au PDF, par ordre de besoin
+## Sans PDF
 
-| PDF | Pourquoi |
-|---|---|
-| HEPG | schémas de progression vides ; sorts des ch. 44-46 mêlés ; tables d'armes et de navires brisées |
-| DPG | schémas de progression vides ; appariement des runes et des DR au ch. 5 ; prix de l'artillerie décalés |
-| SALZ | table de Subornation, événements de contrebande, schéma de la carrière p. 141 |
-| TOS | dernière Compétence de chaque liste perdue, sorts entrelacés, un gabarit détruit |
-| LSS | rencontres de tunnel, nombres d'Étapes, gazetteer |
-| RM | relit les huit livrets d'un coup, dont BAB, POW1 et POW2 |
-| TAV, SWC, FOH, CCF, EW, GMS, GMB, HOW, TNP, WBM | tables ou profils ponctuels, listés dans chaque relevé |
-| Sylvania - The Cursed County | jamais extrait |
+*The Warband of Bayl of Many Eyes* (WBM) : son PDF n'est pas sur le poste, ses lignes « à relire au PDF » le restent.
 
 # Relevés par livre
 
@@ -134,26 +126,26 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 - `HEPG 08 l.39-41` **[arme·republie]** Halberd — 8 CO, +BF+4 → variante:trappings#hallebarde (prix, Atouts)
 - `HEPG 08 l.42` **[arme·republie]** Spear — 3 CO, +BF+4 → variante:trappings#lance (prix, Atouts)
 - `HEPG 08 l.44-46` **[arme·republie]** Great Axe — 16 CO, +BF+6 → variante:trappings#grande-hache (prix, Atouts)
-- `HEPG 08 l.48-55` **[arme·neuf]** Greatsword of Hoeth — 2000 CO, Enc 2, Unique, Longue, +BF+6, Damaging, Durable 3, Fine 3, Hack ; requise pour la Danse de l'épée → donnee-vo (sonde `hoeth|grande épée`)
+- `HEPG 08 l.48-55` **[arme·neuf]** Greatsword of Hoeth — 2000 CO, Enc 2, Unique, Longue, +BF+6, Damaging, Durable 3, Fine 3, Hack ; requise pour la Danse de l'épée → donnee-vo (sonde `hoeth|grande épée`) (p. 33)
 - `HEPG 08 l.62-63` **[armure·neuf]** Ithilmar Breastplate — 1280 CO, Enc 1, PA 2, Durable 2, Fine 2, Impenetrable, Weakpoints → donnee-vo (`ithilmar` : aucune pièce dans `trappings.json`)
 - `HEPG 08 l.64` **[armure·neuf]** Ithilmar Open Helm — 256 CO, Enc 0, −10 Perception, Tête 2, Partial → donnee-vo
 - `HEPG 08 l.65-66` **[armure·neuf]** Ithilmar Bracers — 1024 CO, Enc 1, Bras 2 → donnee-vo
 - `HEPG 08 l.67-69` **[armure·neuf]** Ithilmar Plate Leggings — 1280 CO, Enc 1, −10 Discrétion, Jambes 2 → donnee-vo
 - `HEPG 08 l.71-72` **[armure·neuf]** Ithilmar Helm — 384 CO, Enc 0, −20 Perception, Tête 2 → donnee-vo
-- `HEPG 08 l.73-75` **[armure·neuf]** Ithiltaen Helm — 1536 CO, Enc 0, −20 Perception, Durable 2, Fine 4 ; PA à relire au PDF → donnee-vo
+- `HEPG 08 l.73-75` **[armure·neuf]** Ithiltaen Helm — 1536 CO, Enc 0, −20 Perception, Durable 2, Fine 4 ; case PA imprimée vide (p. 34) → donnee-vo
 - `HEPG 08 l.77-78` **[armure·neuf]** Dragon Armour Breastplate — 10240 CO, Enc 3, Corps 2, Durable 3 → donnee-vo (sonde `armure (de )?dragon` : rien)
 - `HEPG 08 l.79` **[armure·neuf]** Dragon Open Helm — 2048 CO, Enc 1 → donnee-vo
 - `HEPG 08 l.80-81` **[armure·neuf]** Dragon Bracers — 8192 CO, Enc 3 → donnee-vo
 - `HEPG 08 l.82-84` **[armure·neuf]** Dragon Plate Leggings — 10240 CO, Enc 3 → donnee-vo
 - `HEPG 08 l.85-87` **[armure·neuf]** Dragon Helm — 3072 CO, Enc 2 → donnee-vo
 - `HEPG 08 l.89,111` **[armure·neuf]** White Lion Cloak — 20 CO, Enc 2, Exotique, Corps 2, Fine 2, Partial → donnee-vo (sonde `lion blanc|white lion` : rien)
-- `HEPG 08 l.91-99` **[règle·republie]** Ithilmar — prix ×128, Enc min. 1 porté, Plate = −10 Discrétion ; le métal existe en VF (ADE II `04 l.339-347`) sans prix → donnee-vo
+- `HEPG 08 l.91-99` **[règle·republie]** Ithilmar — prix ×128, Enc min. 1 quand la pièce est transportée sans être portée (p. 34), Plate = −10 Discrétion ; le métal existe en VF (ADE II `04 l.339-347`) sans prix → donnee-vo
 - `HEPG 08 l.101-120` **[qualité·neuf]** Dragon Armour — pas d'En flammes sur la localisation ; contre chaleur : PA ignorée interdite, PA ×2 ; prix ×1024 → donnee-vo
 - `HEPG 08 l.114-116` **[objet·republie]** Combs — sans prix → present:trappings#peigne
-- `HEPG 08 l.131` **[table·modifie]** Herbes en Ulthuan — Black Lotus 10 CO, Moonflower 7 CO, Digestive Tonic 1/–, Earth Root 1 CO, Faxtoryll 5/–, Healing Draught 4/–, Poultice 5/–, Nightshade 1 CO, Salwort 4/–, Vitality 6/– → variante:trappings#lotus-noir (prix et disponibilités, aussi `fleur-de-lune`, `tonique-digestif`, `racine-de-terre`, `faxtoryll`, `potion-de-guerison`, `cataplasme-de-guerison`, `belladone`, `soude-commune`, `potion-de-vitalite` ; appariement Nightshade/Salwort SUPPOSÉ)
+- `HEPG 08 l.131` **[table·modifie]** Herbes en Ulthuan — Black Lotus 10 CO, Moonflower 7 CO, Digestive Tonic 1/–, Earth Root 1 CO, Faxtoryll 5/–, Healing Draught 4/–, Poultice 5/–, Nightshade 1 CO, Salwort 4/–, Vitality 6/– → variante:trappings#lotus-noir (prix et disponibilités, aussi `fleur-de-lune`, `tonique-digestif`, `racine-de-terre`, `faxtoryll`, `potion-de-guerison`, `cataplasme-de-guerison`, `belladone`, `soude-commune`, `potion-de-vitalite` ; p. 36)
 - `HEPG 08 l.138,143-145` **[objet·neuf]** Heartleaf — 1 CO, Exotique ; Dragon −1 Exténué, attire son attention → donnee-vo (sonde : rien)
-- `HEPG 08 l.139,147-151` **[objet·neuf]** Narinocha Wine — 6/–, Rare ; Résistance à l'alcool +0 → donnee-vo
-- `HEPG 08 l.151` **[table·neuf]** Effets du Narinocha 1d10 (6 entrées, yenlui / Perception) ; à relire au PDF → donnee-vo
+- `HEPG 08 l.139,147-151` **[objet·neuf]** Narinocha Wine — 6/–, Limitée (*Scarce*, p. 36) ; Résistance à l'alcool +0 → donnee-vo
+- `HEPG 08 l.151` **[table·neuf]** Effets du Narinocha 1d10 (6 entrées, yenlui / Perception) (p. 36) → donnee-vo
 - `HEPG 08 l.140,153` **[objet·neuf]** Sunroot Extract — 2 CO, 10 doses, +20 contre les maladies 1 semaine → donnee-vo
 - `HEPG 08 l.141,155-165` **[objet·neuf]** Viridescent Palliative — 1 CO, 12 h : pas de Frénésie, yenlui Équilibré, relance Peur/Terreur → donnee-vo
 - `HEPG 08 l.173` **[objet magique·neuf]** Aethyrolabe — 350 CO, Savoir (Magie) +0 / −20 → donnee-vo (sonde : rien)
@@ -171,7 +163,7 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 - `HEPG 10 l.43,60-61` **[navire·modifie]** Hawkship — 20, 10(10), +3DR, 35, 65, 110, 100 ; diffère de `Lustria 38 l.46-54` (18, M9(C5), +2DR, Taille 20, E45, B120, port 150), non saisi → donnee-vo
 - `HEPG 10 l.44,66` **[navire·neuf]** Bloodhawk — 18, 11(8), +3DR, 30, 60, 90, 75, Flying Jib → donnee-vo
 - `HEPG 10 l.45,70-71` **[navire·neuf]** Falcon — 15, 9(8), +2DR, 25, 55, 80, 50 → donnee-vo
-- `HEPG 10 l.47-53` **[table·neuf]** Allures 11 et 12 (complète MDG p.104) ; à relire au PDF → donnee-vo
+- `HEPG 10 l.47-53` **[table·neuf]** Allures 11 et 12 (complète MDG p.104) (p. 40) → donnee-vo
 - `HEPG 10 l.49-50` **[trait·neuf]** Dragonblade Ram — 15 PA en collision frontale, +20 BE → donnee-vo (sonde `éperon|proue` dans `naval-traits.json` : rien d'équivalent)
 - `HEPG 10 l.55` **[arme·republie]** Eagle Claw Bolt Thrower — portée 150, +13, Accurate ou Volley 6, Crewed 2, Reload 3 ; mêmes valeurs que `Lustria 38 l.39-44` (non saisi) ; MDG `09 l.134` la nomme « baliste Rapace » sans valeurs → donnee-vo (`siege-engines#baliste` = autre profil, +12)
 - `HEPG 11 l.8-24` commerce, traité de Marienburg : récit → scenario
@@ -184,15 +176,15 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 #### 14-19 — Personnage, yenlui, anciens
 - `HEPG 14 l.5-28` conseils d'interprétation : récit → scenario
 - `HEPG 15 l.8-13,36-54` **[règle·neuf]** Yenlui — trait de Psychologie (Light/Balanced/Dark), réévalué par mois ou interlude → systeme-manquant (`git grep yenlui` : `docs/raw/5e/activites.md` seul ; `psychology.json` : rien)
-- `HEPG 15 l.19-28` **[table·neuf]** Facteurs de yenlui (5 comportements) → systeme-manquant
+- `HEPG 15 l.19-28` **[table·neuf]** Facteurs de yenlui (6 comportements, p. 46) → systeme-manquant
 - `HEPG 15 l.41-46` **[table·neuf]** Effets : Dark = Haute Magie −2 DR, −1 DR E/FM ; Light = magie noire −2 DR, −1 DR E/I → systeme-manquant
-- `HEPG 15 l.53-70` **[table·neuf]** Effets >350 ans (−3 / −2 DR) et >870 ans (−4 / −3 / −2 DR) → systeme-manquant
+- `HEPG 15 l.53-70` **[table·neuf]** Effets >350 ans (−3 / −2 / −1 DR, p. 47) et >870 ans (−4 / −3 / −2 DR) → systeme-manquant
 - `HEPG 16 l.8-24` **[règle·neuf]** Obsessions — remplace une ambition à long terme ; 1×/séance, résultat d'un Test de Psychologie choisi → systeme-manquant (`obsessions.json` = table EDOC p.69, autre mécanique)
 - `HEPG 16 l.26-38` **[table·neuf]** Obsessions 1d10 → systeme-manquant
 - `HEPG 17 l.9-15` **[règle·neuf]** Effets néfastes −2 DR, abandon d'une obsession → systeme-manquant
 - `HEPG 17 l.17-26` **[règle·neuf]** Rêves — remplace l'ambition à court terme ; +1 DR aux Tests réussis pendant l'événement → systeme-manquant
 - `HEPG 17 l.30-42` **[table·neuf]** Rêves 1d10 → systeme-manquant
-- `HEPG 18 l.8-18` **[règle·neuf]** Sang d'Aenarion — 5 % nobles, 1 % autres ; Test de Calme +20 hebdomadaire ou yenlui Dark (rattachement de l.8 à relire) → systeme-manquant (sonde `aenarion` : rien)
+- `HEPG 18 l.8-18` **[règle·neuf]** Sang d'Aenarion — 5 % nobles, 1 % autres ; Test de Calme +20 hebdomadaire ou yenlui Dark (p. 51) → systeme-manquant (sonde `aenarion` : rien)
 - `HEPG 18 l.20-31` **[talent·neuf]** Blood of Aenarion — Destin +1 ; Magical Prodigy (sorts à moitié PX) ou Martial Prodigy (talents à moitié PX) ; mutation mentale comptée comme trait de Psychologie → donnee-vo
 - `HEPG 18 l.33-41` **[table·neuf]** Madness of Khaine 1d100 (6 mutations mentales du LdB) → donnee-vo (les mutations visées sont présentes : « Urgence profanatoire », « Visions torturées »)
 - `HEPG 19 l.8-23` **[règle·neuf]** Elfes anciens — 10 augmentations (carrière choisie) ou 15 (tirée) par Temps vécu, 5 max par compétence ; Fardeaux cumulés → systeme-manquant
@@ -211,11 +203,11 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 - `HEPG 21 l.44-51` **[espèce·neuf]** Yvresse → variante:species#hauts-elfes (listes)
 - `HEPG 22 l.8-18` Elfes des mers (Uranai, dieu Amecs) : récit → scenario
 - `HEPG 23 l.21-36` **[espèce·neuf]** Sea Elf — 12 compétences ; Acute Sense (Sight), Night Vision, Old Salt/Sea Legs, Orientation/Sixth Sense, Read/Write, Uncouth Uranai → donnee-vo (`species.json` : aucune)
-- `HEPG 23 l.41,48` **[talent·neuf]** Uncouth Uranai — Statut −1 auprès des elfes de Caledor, Ellyrion, Avelorn, Saphery (texte déplacé, rattachement SUPPOSÉ) → donnee-vo
+- `HEPG 23 l.41,48` **[talent·neuf]** Uncouth Uranai — Statut −1 auprès des elfes de Caledor, Ellyrion, Avelorn, Saphery (p. 57) → donnee-vo
 - `HEPG 23 l.57-60` **[table·neuf]** Épithètes d'Elfes des mers (9 exemples) → donnee-vo
 
 #### 24-25 — Carrières
-- `HEPG 24 l.32-81` **[table·modifie]** Classe et carrière 1d100, 5 colonnes (Outer, Nagarythe, Inner, Avelorn, Sea Elf) → variante:especes-aleatoires.json/carrieres-aleatoires.json#hauts-elfes (colonnes par origine ; carrières neuves incluses ; à relire au PDF)
+- `HEPG 24 l.32-81` **[table·modifie]** Classe et carrière 1d100, 5 colonnes (Outer, Nagarythe, Inner, Avelorn, Sea Elf) → variante:especes-aleatoires.json/carrieres-aleatoires.json#hauts-elfes (colonnes par origine ; carrières neuves incluses ; p. 59)
 - `HEPG 24 l.28` renvoi à la table des métiers de la mer (MDG p.63, artilleur p.77 : `careers#artilleur-de-navire`, MDG `09 l.132-134`) → present:careers#artilleur-de-navire
 - `HEPG 25 l.11-12` **[carrière·modifie]** Pit Fighter — Feint au lieu de Dirty Fighting → variante:careers#gladiateur
 - `HEPG 25 l.14` **[carrière·modifie]** Soldier — pas de Projectiles (Poudre noire) → variante:careers#soldat
@@ -241,17 +233,17 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 - `HEPG 25 l.118-119` **[carrière·republie]** Outlaw → present:careers#hors-la-loi
 - `HEPG 25 l.121-124` **[carrière·modifie]** Protagonist — Sword au lieu de Knuckledusters → variante:careers#spadassin
 
-#### 26-32 — Carrières neuves et Danse de l'épée
-- `HEPG 26 l.7-70` **[carrière·neuf]** Sea Guard — Sea Warden (Arg.1) / Sea Guard (Arg.3) / Sea Master (Arg.5) / Sea Helm (Or 1) ; schéma de caractéristiques perdu → donnee-vo (sonde `sea guard|garde maritime` : rien)
+#### 26-32 — Carrières neuves et Danse de l'épée (schémas : chaque caractéristique suivie du niveau qui l'ouvre)
+- `HEPG 26 l.7-70` **[carrière·neuf]** Sea Guard — Sea Warden (Arg.1) / Sea Guard (Arg.3) / Sea Master (Arg.5) / Sea Helm (Or 1) ; schéma WS1 BS1 S3 I2 Ag1 WP4 (p. 64) → donnee-vo (sonde `sea guard|garde maritime` : rien)
 - `HEPG 26 l.72-76` 2 amorces d'aventure → scenario
-- `HEPG 27 l.7-61` **[carrière·neuf]** Swordmaster — Swordwarden (Arg.2) / Swordmaster (Arg.5) / Blademaster (Or 1) / Bladelord (Or 2) ; schéma perdu → donnee-vo (sonde : rien ; `careers#joueur-d-epee` est une autre carrière)
+- `HEPG 27 l.7-61` **[carrière·neuf]** Swordmaster — Swordwarden (Arg.2) / Swordmaster (Arg.5) / Blademaster (Or 1) / Bladelord (Or 2) ; schéma WS1 S1 I1 Ag4 Int3 WP2 (p. 66) → donnee-vo (sonde : rien ; `careers#joueur-d-epee` est une autre carrière)
 - `HEPG 27 l.63-69` guerre secrète, 1 amorce : récit → scenario
 - `HEPG 28 l.10-13` **[talent·neuf]** Martial Arts — Max BCC ; mains nues sans Inoffensive, 1 Atout par niveau (7 au choix) → donnee-vo (`talents.json` : aucun)
 - `HEPG 28 l.15-24` **[règle·neuf]** Tests de Danse de l'épée — Corps à corps (Deux mains) ; Balanced/Light +0, Dark −30 ; échec : perte de l'Avantage ; échec stupéfiant : Oups → systeme-manquant (sonde `sword.?danc|danse.?lame` : rien)
 - `HEPG 28 l.41-43` **[talent·neuf]** Sword-Dancing — Max 1 ; technique suivante 100 PX × techniques connues → systeme-manquant
 - `HEPG 29 l.31-33` **[règle·neuf]** Ritual of Cleansing DR 1 — ajuste le yenlui → systeme-manquant
 - `HEPG 29 l.35-37` **[règle·neuf]** Flight of the Phoenix DR 1 — lancer BF+BFM yards, Penetrating → systeme-manquant
-- `HEPG 29 l.39-45` **[règle·neuf]** Path of the Sun DR 1 — +1 War Leader pendant BFM Rounds (rattachement SUPPOSÉ) → systeme-manquant
+- `HEPG 29 l.39-45` **[règle·neuf]** Path of the Sun DR 1 — +1 War Leader pendant BFM Rounds (p. 68) → systeme-manquant
 - `HEPG 29 l.49-51` **[règle·neuf]** Path of Frost DR 1 — ignore 1 PA, +10 aux critiques → systeme-manquant
 - `HEPG 29 l.53-55` **[règle·neuf]** Path of the Storm DR 1 — parade des projectiles BI Rounds → systeme-manquant
 - `HEPG 29 l.57-59` **[règle·neuf]** Path of the Rain DR 2 — +1 DR Esquive → systeme-manquant
@@ -259,19 +251,19 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 - `HEPG 29 l.65-67` **[règle·neuf]** Path of the Hawk DR 3 — 10+DR Dégâts ignorant l'armure, 2 Assourdi → systeme-manquant
 - `HEPG 29 l.69-71` **[règle·neuf]** Path of Falling Water DR 3 — attaque tous les engagés → systeme-manquant
 - `HEPG 29 l.73-75` **[règle·neuf]** Final Stroke of the Master DR 4 — Esquive −30, +4 Dégâts → systeme-manquant
-- `HEPG 30 l.7-71` **[carrière·neuf]** Shadow Warrior — Shadow Novice (Br.2) / Shadow Warrior (Br.4) / Shadow Master (Arg.1) / Shadow-Walker (Arg.3) ; schéma perdu → donnee-vo (sonde : rien)
+- `HEPG 30 l.7-71` **[carrière·neuf]** Shadow Warrior — Shadow Novice (Br.2) / Shadow Warrior (Br.4) / Shadow Master (Arg.1) / Shadow-Walker (Arg.3) ; schéma WS1 BS1 S2 Ag1 Int3 WP4 (p. 70) → donnee-vo (sonde : rien)
 - `HEPG 30 l.72-73` 1 amorce : récit → scenario
-- `HEPG 31 l.7-60` **[carrière·neuf]** Merchant Adventurer — Sea Messenger (Br.4) / Merchant Adventurer (Arg.3) / Sea Explorer (Or 1) / Sea Monster Hunter (Or 3) → donnee-vo (sonde : rien)
+- `HEPG 31 l.7-60` **[carrière·neuf]** Merchant Adventurer — Sea Messenger (Br.4) / Merchant Adventurer (Arg.3) / Sea Explorer (Or 1) / Sea Monster Hunter (Or 3) ; schéma WS1 S4 I1 Ag2 Int3 Fel1 (p. 72) → donnee-vo (sonde : rien)
 - `HEPG 31 l.29,57` **[véhicule·neuf]** Tidecutter tiré par Giant Flying Fish — sans profil → donnee-vo (sonde `tidecutter|poisson volant` : rien)
 - `HEPG 31 l.62-68` chasse aux monstres marins, 1 amorce : récit → scenario
-- `HEPG 32 l.7-62` **[carrière·neuf]** Aestheticist — Outfitter (Br.3) / Aestheticist (Arg.1) / Taste Maker (Arg.4) / Harmony Master (Or 2) → donnee-vo (sonde : rien)
+- `HEPG 32 l.7-62` **[carrière·neuf]** Aestheticist — Outfitter (Br.3) / Aestheticist (Arg.1) / Taste Maker (Arg.4) / Harmony Master (Or 2) ; schéma I2 Ag1 Dex3 Int1 WP4 Fel1 (p. 74) → donnee-vo (sonde : rien)
 - `HEPG 32 l.64-67` voyages : récit → scenario
 
 #### 33-40 — Haute Magie (règles)
 - `HEPG 33 l.8-60` origine et apprentissage de la Haute Magie : récit → scenario
 - `HEPG 34 l.11-27` **[règle·modifie]** Voie du Mage — plusieurs Domaines (BFM Talents) ; 10 augmentations + 4 sorts avant le Domaine suivant (20 + 8 hors Ulthuan) → systeme-manquant
-- `HEPG 35 l.8-20,25-43,69-71` **[règle·neuf]** Prérequis de *Blessed by Isha* — Magie mineure + 4 sorts, FM 80, Focalisation 10 et 4 sorts dans chacun des 8 Domaines → systeme-manquant (périmètre exact des Domaines à relire)
-- `HEPG 34 l.32`, `36 l.25,41,65` **[règle·neuf]** Sorts arcaniques elfiques — Focalisation la plus faible, condition de Vent la pire, Attribut au choix → systeme-manquant
+- `HEPG 35 l.8-20,25-43,69-71` **[règle·neuf]** Prérequis de *Blessed by Isha* — Magie mineure + 4 sorts, FM 80, Focalisation 10 et 4 sorts dans chacun des 8 Domaines → systeme-manquant (les 8 Domaines de couleur, p. 80)
+- `HEPG 34 l.32`, `36 l.25,41,65` **[règle·neuf]** Sorts arcaniques elfiques — Focalisation la plus faible, condition de Vent la pire, Attribut au choix (p. 81 ; le livre y imprime une phrase éditoriale brouillée) → systeme-manquant
 - `HEPG 35 l.45-52` **[sort·neuf]** Bless Arrow CN 0 — flèche magique, +1 Dégât → donnee-vo (sonde `flèche` : aucun)
 - `HEPG 35 l.54-59` **[sort·neuf]** Calm CN 0 — retire Préjugé/Animosité/Peur/Frénésie (Sociabilité +0) → donnee-vo
 - `HEPG 35 l.61-67` **[sort·neuf]** Greenfinger CN 0, AdE BFM yards → donnee-vo
@@ -290,14 +282,14 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 - `HEPG 37 l.17-24` **[talent·modifie]** Blessed by Isha — coût des sorts 200 PX par tranche de BInt → variante:talents#beni-d-isha (coût absent)
 - `HEPG 37 l.26-29` **[talent·neuf]** Lileath's Blessing — Max BI, +1 DR Focalisation (Qhaysh) par niveau, sort d'aura en plus → donnee-vo
 - `HEPG 37 l.31-34` **[règle·neuf]** Cinquième niveau — 25 augmentations dans 7 caractéristiques et 8 compétences → systeme-manquant (sonde `cinquième niveau|fifth level` dans les livres VF : rien)
-- `HEPG 37 l.36-37` **[talent·modifie]** High Magic — exige Focalisation (Qhaysh) ; Vent manquant sans effet ; niveau ajouté au DR de surincantation ; Max absent de l'extraction → variante:talents#haute-magie
+- `HEPG 37 l.36-37` **[talent·modifie]** High Magic — exige Focalisation (Qhaysh) ; Vent manquant sans effet ; niveau ajouté au DR de surincantation ; le livre n'imprime pas de ligne Max (p. 83) → variante:talents#haute-magie
 - `HEPG 38 l.8-10` (= `39`) **[règle·republie]** Incantation de Haute Magie — options de surincantation, runes à la place des ingrédients → present:regles#incantation-de-la-haute-magie
 - `HEPG 38 l.12-19` (= `39`) **[règle·neuf]** Épuisement magique — DR surincanté > BFM : % égal à l'excès ; durée en jours, double = permanent ; Chance/Destin → systeme-manquant (sonde `burnout|épuisement magique` : rien en magie)
 - `HEPG 38 l.21-36` (= `39`) **[règle·neuf]** Runes Cadai — Savoir (Magie) +0, BFM runes, 1 relance chacune (5 usages) → systeme-manquant
 - `HEPG 40 l.8-30` **[règle·neuf]** FAQ — armures par Domaine, robes +1/+2/+3 DR, bâton de Mage CN −1, pas de Marque arcanique (1d10 jours d'épuisement) → systeme-manquant
 
 #### 41-42 — Domaine de la Haute Magie, Mage
-- `HEPG 41 l.10-14,38-45` **[sort·neuf]** Coruscation of Finreir CN 11 — vol, 5 PA ; description et surincantations mêlées à Arcane Unforging → donnee-vo
+- `HEPG 41 l.10-14,38-45` **[sort·neuf]** Coruscation of Finreir CN 11 — vol, 5 PA (p. 86) → donnee-vo
 - `HEPG 41 l.15-32` **[sort·modifie]** Apotheosis CN 4 — diffère : +6 DR exige Sociabilité +0 ; +10 DR résurrection ; pas d'option Slann → variante:spells#apotheose
 - `HEPG 41 l.34-36,47-56` **[sort·modifie]** Arcane Unforging CN 9 — diffère : destruction d'objet sur Focalisation (et non FM) ; +1 DR : 1 PA ; +3 DR : choix de l'objet → variante:spells#deforgeage-arcanique
 - `HEPG 41 l.58-68` **[sort·neuf]** Curse of Arrow Attraction CN 5 → donnee-vo
@@ -313,7 +305,7 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 - `HEPG 41 l.212-225` **[sort·neuf]** Soul Quench CN 7 — +6 → donnee-vo
 - `HEPG 41 l.227-241` **[sort·neuf]** Tempest CN 8 — vortex +4 → donnee-vo
 - `HEPG 41 l.243-256` **[sort·modifie]** Walk Between Worlds CN 7 — diffère : +5 DR durée BInt minutes ; chemins à +8 DR (identique Hauts elfes) → variante:spells#marcher-entre-les-mondes
-- `HEPG 42 l.7-59` **[carrière·neuf]** Mage — Novitiate (Arg.1) / Student Mage (Arg.2) / Mage (Or 1) / High Mage (Or 3) / Archmage (Or 6) ; schéma perdu → donnee-vo (sonde `careers.json` : rien)
+- `HEPG 42 l.7-59` **[carrière·neuf]** Mage — Novitiate (Arg.1) / Student Mage (Arg.2) / Mage (Or 1) / High Mage (Or 3) / Archmage (Or 6) ; schéma WS3 I5 Ag4 Dex2 Int1 WP1 Fel1 (p. 90) → donnee-vo (sonde `careers.json` : rien)
 
 #### 43 — Religion
 - `HEPG 43 l.6-17,110-115,175-193` panthéon, spiritualité, cultures : récit → scenario
@@ -346,7 +338,7 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 - `HEPG 43 l.196-221` **[règle·neuf]** Prêtres elfes — niveaux 3-5 depuis Mage 2 ; sacrifices ; préceptes (±1 DR yenlui, +1 DR Sociabilité) ; ni Péché ni Interdits → systeme-manquant
 
 #### 44 — Smith-priest of Vaul
-- `HEPG 44 l.7-43` **[carrière·neuf]** Smith-Priest (Or 2) / Master (Or 4) / Arch Forge-Priest (Or 7), Haut elfe et Elfe sylvain → donnee-vo (sonde : rien)
+- `HEPG 44 l.7-43` **[carrière·neuf]** Smith-Priest (Or 2) / Master (Or 4) / Arch Forge-Priest (Or 7), Haut elfe et Elfe sylvain ; schéma WS3 S4 I5 Dex3 Int3 WP3 Fel3 (p. 100) → donnee-vo (sonde : rien)
 - `HEPG 44 l.54-67` **[règle·neuf]** Sacrifices et préceptes de Vaul (cécité, objet ≥ 2 CO) → systeme-manquant
 - `HEPG 44 l.69-77` **[talent·neuf]** Mind over Body — Max 3 → donnee-vo
 - `HEPG 44 l.79-80` **[talent·neuf]** Cadai Meditation → donnee-vo
@@ -361,24 +353,24 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 - `HEPG 44 l.166,187-209` **[sort·neuf]** Fortress of Hotek CN 14 — 4 défenses → donnee-vo
 
 #### 45 — Storm Weaver
-- `HEPG 45 l.7-43` **[carrière·neuf]** Mist Mage (Or 2) / Storm Weaver (Or 5) / Caller of the Maelstrom (Or 7) → donnee-vo (sonde : rien ; nommés en VF, MDG `16 l.178`)
+- `HEPG 45 l.7-43` **[carrière·neuf]** Mist Mage (Or 2) / Storm Weaver (Or 5) / Caller of the Maelstrom (Or 7) ; schéma WS3 I4 Ag5 Dex3 Int3 WP3 Fel3 (p. 104) → donnee-vo (sonde : rien ; nommés en VF, MDG `16 l.178`)
 - `HEPG 45 l.54-67` **[règle·neuf]** Sacrifices et préceptes de Mathlann (Exténué + Blessures) → systeme-manquant
 - `HEPG 45 l.69-77` **[talent·neuf]** Eye of the Storm — Max 3 ; ±1 aux tables de météo → donnee-vo
 - `HEPG 45 l.84-85` **[règle·neuf]** +5+1d10 à l'Humeur de Manann à bord → donnee-vo
 - `HEPG 45 l.92-102` **[sort·neuf]** Fishbonding CN 0 → donnee-vo
 - `HEPG 45 l.104,119-126` **[sort·neuf]** Stormsense CN 0 → donnee-vo
 - `HEPG 45 l.105-117,128-132` **[sort·neuf]** Armour of Mathlann CN 10 — Armure 2/3 du navire → donnee-vo
-- `HEPG 45 l.134,161-165,93,173` **[sort·neuf]** Call of the Seas CN 14 — élémentaire ou wyrm invoqué, rattachement à relire au PDF → donnee-vo
+- `HEPG 45 l.134,161-165,93,173` **[sort·neuf]** Call of the Seas CN 14 — invoque un Merwyrm (p. 106) → donnee-vo
 - `HEPG 45 l.136-142` **[sort·neuf]** Ocean's Fury CN 8 — tempête → donnee-vo
-- `HEPG 45 l.144-169` **[sort·neuf]** Spirits of the Waves CN 5 — rattachement du corps à relire au PDF → donnee-vo
+- `HEPG 45 l.144-169` **[sort·neuf]** Spirits of the Waves CN 5 — élémentaire de vent invoqué (p. 106) → donnee-vo
 - `HEPG 45 l.175-183,202-204` **[sort·modifie]** Cloak of Mathlann CN 11 — brouillard −3 DR (et non invisibilité), sacrifice ; portée FM yards → variante:spells#manteau-de-mathlann
 - `HEPG 45 l.185-194,206-208` **[sort·modifie]** Waterlungs CN 7 — 1 cible, FM yards, BFM heures → variante:spells#poumons-d-eau (miracle Sociabilité sans CN)
-- `HEPG 45 l.210-223` **[sort·neuf]** Mistress of the Deep CN 9 — Océanide, Calme −10 (rattachement à relire) → donnee-vo
+- `HEPG 45 l.210-223` **[sort·neuf]** Mistress of the Deep CN 9 — Océanide, Calme −10 (p. 107) → donnee-vo
 - `HEPG 45 l.225-241` **[sort·neuf]** Writhing Mists CN 6 — −20 aux tirs, +20 Discrétion → donnee-vo
 - `HEPG 45 l.156,219` renvois de profils : Merwyrm, Syreen, Naiad, Siren → present:creatures#wyrm-des-mers (aussi `syrene-bleue`, `naiade`, `sirene`)
 
 #### 46 — Loremaster of Hoeth
-- `HEPG 46 l.7-40` **[carrière·neuf]** Loremaster (Or 2) / Grand (Or 5) / High Loremaster (Or 7) → donnee-vo (sonde : rien)
+- `HEPG 46 l.7-40` **[carrière·neuf]** Loremaster (Or 2) / Grand (Or 5) / High Loremaster (Or 7) ; schéma WS3 I5 Ag4 Dex3 Int3 WP3 Fel3 (p. 108) → donnee-vo (sonde : rien)
 - `HEPG 46 l.54-62` **[talent·neuf]** Sanctuary of the Mind — Max 3 → donnee-vo
 - `HEPG 46 l.50-52,66-77` **[règle·neuf]** Préceptes et sacrifices de Hoeth (Test étendu de Recherche ; bibliothèque +2/+5 DR) → systeme-manquant
 - `HEPG 46 l.88-97` **[sort·neuf]** Divine Stylus CN 0 → donnee-vo
@@ -406,27 +398,17 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 - `HEPG 50 l.8-49,51-65` **[règle·neuf]** Intrigue — 4 éléments, 5 étapes ; adhésion : ambition courte, longue, Motivation/Obsession → systeme-manquant (sonde `intrigue` : `docs/raw/5e` = aire de compétences non extraite ; `activities.json` : aucune Activité d'intrigue)
 - `HEPG 50 l.67-80` **[règle·neuf]** Complexité Mineure / Modérée / Majeure → systeme-manquant
 - `HEPG 50 l.84-103,138` **[règle·neuf]** Tactiques (6 compétences ; Intimidation sur Soc) ; observer : Intuition/Perception −20 ou Ragot −10 → systeme-manquant
-- `HEPG 50 l.105-134` **[table·neuf]** Leviers 1d100, +1 à +4 DR (plages 37-41 / 41-43 à relire) → systeme-manquant
+- `HEPG 50 l.105-134` **[table·neuf]** Leviers 1d100, +1 à +4 DR (le livre imprime des plages 37-41 et 41-43 qui se chevauchent, p. 121) → systeme-manquant
 - `HEPG 50 l.153-161` **[table·neuf]** Découverte du levier → systeme-manquant
 - `HEPG 50 l.163-172` **[règle·neuf]** Arènes sociales (−2 à +1 DR) → systeme-manquant
 - `HEPG 50 l.174-206` **[activité·neuf]** Intrigue (Endeavour) ; 1 Test / 48 h → systeme-manquant
 - `HEPG 50 l.210-220` **[table·neuf]** Développement de l'intrigue (DR × complexité) → systeme-manquant
 - `HEPG 50 l.222-226` **[table·neuf]** La cible se doute (Intuition opposée) → systeme-manquant
 - `HEPG 51 l.7-21` **[règle·neuf]** Conclusion, conséquences pour un Courtisan (plus de Revenus) → systeme-manquant
-- `HEPG 51 l.25-44` **[table·neuf]** Complications (19 entrées ; en-tête « 1d10 » pour des plages 01-00) → systeme-manquant
+- `HEPG 51 l.25-44` **[table·neuf]** Complications (17 entrées ; le livre imprime « 1d10 » en tête de plages 01-00, p. 126) → systeme-manquant
 - `HEPG 52-53` index, page de garde → scenario
 
-### Défauts d'extraction
-- Schémas d'avancement vides ou absents (caractéristiques par niveau) : `26 l.20-24`, `27 l.19-20`, `30 l.18-25`, `31 l.20-21`, `32 l.16-17`, `42 l.19-23`, `44 l.20-21`, `45 l.20-21`, `46 l.17-18`. **Les 9 carrières sont insaisissables sans le PDF.**
-- Tables écrasées en une cellule ou une ligne : `08 l.131` (herbes), `l.151` (Narinocha), `l.170` (objets enchantés) ; `10 l.39-45`, `l.52` ; `12 l.19` ; `37 l.23` ; `50 l.226`.
-- Colonnes mêlées : `08 l.27-49` (armes ; « — p. 1 » parasite l.29-30), `l.60-89` (armures, PA de l'Ithiltaen Helm) ; `15 l.66-70` ; `24 l.32-81` ; `50 l.108-134`.
-- Titres de sorts séparés de leur corps : `41` (Coruscation, Unforging, Fortune/Drain, Apotheosis l.30-32, Tempest l.233-239, Invisible Eye l.189), `44 l.100-209`, `45 l.92-241` (le plus atteint), `46 l.99-239`.
-- Phrases brouillées : `36 l.25`, `l.65` ; `37 l.11` ; `45 l.52`.
-- Texte déplacé ou manquant : `18 l.8` (phrase avant l'introduction) ; `18 l.27-29` (liste de Martial Prodigy : « , Marksman, - Reflexes Lightning Reflexes Sharp », à relire) ; `23 l.41` (titre sans corps, corps en l.48) ; `37 l.36-37` (ligne Max de High Magic).
-- Doublons : `28` contient `29 l.7-45` ; `38` = `39` (découpage à corriger).
-
 ### Non vérifié
-- Aucun PDF relu : toute valeur marquée « à relire » reste douteuse, et les rattachements nom/CN des ch.44-46 sont SUPPOSÉS.
 - Appariements FR des carrières adaptées (`intendant`, `milicien`, `nautonier`, `entremetteur`, `spadassin`) : SUPPOSÉS d'après l'id, contenu non comparé.
 - Les « present » de dieux et carrières attestent l'entité, pas l'égalité des descriptions.
 - Valeurs des herbes du catalogue non comparées une à une au-delà des prix ; disponibilités non comparées.
@@ -462,9 +444,9 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 
 #### Création
 - `DPG 03 l.14-28, 77-96` **[règle·neuf]** Suffixes de nom sson/sdottir/snev/sniz → present:races.json#nain (`lastNameSuffixes`). Le suffixe `sfind` et Khazadsson/Khazadsdottir n'y sont pas.
-- `DPG 03 l.29-70` **[table·neuf]** Prénoms D1000 M/F → variante:races.json#nain (1582 M / 1210 F ; environ 85 formes du DPG sans égal exact, comptage sur table brisée, SUPPOSÉ)
-- `DPG 03 l.97-131` **[table·neuf]** Lieu d'origine D100 (30 lieux, 4 chaînes de montagnes, Norsca, Empire) → donnee-vo
-- `DPG 03 l.132-140` **[table·neuf]** Attributs physiques : -5 % (Norse), +5 (Vaults, Black, sud) sur cheveux/yeux ; colonne des traits distinctifs. La table est ABSENTE de l'extraction → donnee-vo (à relire au PDF)
+- `DPG 03 l.29-70` **[table·neuf]** Prénoms D1000 M/F → variante:races.json#nain (1582 M / 1210 F ; sur les 118 M et 118 F imprimés p. 39, 13 M et 76 F sans égal exact)
+- `DPG 03 l.97-131` **[table·neuf]** Lieu d'origine D100 (29 lieux, 4 chaînes de montagnes, Norsca, Empire, Bretonnie, Principautés Frontalières ; le livre imprime 13 dans deux plages et omet 25, p. 41) → donnee-vo
+- `DPG 03 l.132-140` **[table·neuf]** Attributs physiques : -5 % (Norse), +5 (Vaults, Black, sud) sur cheveux/yeux ; colonne des traits distinctifs. Le livre annonce la table sans l'imprimer (p. 42) → donnee-vo
 - `DPG 03 l.141-341` récit : langue et glossaire khazalid (`skills.json#khazalid` présent).
 
 #### Origines (compétences et talents)
@@ -506,17 +488,17 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 - `DPG 03 l.755-764` Thunderer (Soldat 2 / Arquebusier), Argent 3 → donnee-vo
 - `DPG 03 l.687-706` **[règle·neuf]** Tueur : ni armure ni bouclier, même après changement de carrière → donnee-vo (aucune interdiction relevée dans `careers.json#tueur` ; SUPPOSÉ pour le LDB)
 
-#### Carrières neuves (schéma de caractéristiques perdu)
-- `DPG 03 l.765-794` **[carrière·neuf]** Brewer : Brass 3, Silver 2, Silver 4, Gold 3 → donnee-vo (seul `skills.json#brasseur`)
-- `DPG 03 l.795-826` **[carrière·neuf]** Doom Priest : Glorifier Brass 2, Silver 2, Berserker Priest Silver 3, Gate Sealer Silver 4 ; grave des runes → donnee-vo
-- `DPG 03 l.827-878` **[carrière·neuf]** Forge Priest : Brass 3, Silver 2, Forgemaster Silver 4, Forgelord Gold 3 → donnee-vo
-- `DPG 03 l.879-917` **[carrière·neuf]** Hearth Priest : Brass 3, Silver 2, Silver 4, Hearthseer Gold 3 → donnee-vo
-- `DPG 03 l.918-954` **[carrière·neuf]** Hammerer : Oathsworn Silver 1, Silver 3, Gate Keeper Silver 5, Shieldbearer Gold 2 → donnee-vo
-- `DPG 03 l.955-999` **[carrière·republie]** Ironbreaker : Silver 1, 3, 5, Gold 2 ; remplace LRCC → variante:careers.json#brise-fer (statuts, compétences, talents, possessions des 4 niveaux)
-- `DPG 03 l.1000-1038` **[carrière·republie]** Karak Ranger : Brass 3, Silver 1, 2, 4 → variante:careers.json#patrouilleur-des-karak (ADE I ; compétences, talents, possessions)
-- `DPG 03 l.1039-1074` **[carrière·neuf]** Runescribe (remplace Érudit) : Brass 3, Silver 2, 5, Gold 2 → donnee-vo
-- `DPG 03 l.1075-1108` **[carrière·neuf]** Runesmith : Silver 2, Silver 5, Gold 2, Gold 4 → systeme-manquant (#7464)
-- `DPG 03 l.1109-1145` **[carrière·neuf]** Thane (remplace Noble) : Gold 1, 3, 5, 8 → donnee-vo (`careerLevels.json#noble-1` « Héritier » homonyme)
+#### Carrières neuves (schémas : chaque caractéristique suivie du niveau qui l'ouvre)
+- `DPG 03 l.765-794` **[carrière·neuf]** Brewer : Brass 3, Silver 2, Silver 4, Gold 3 ; schéma T1 I1 Dex1 Int3 WP4 Fel2 (p. 62) → donnee-vo (seul `skills.json#brasseur`)
+- `DPG 03 l.795-826` **[carrière·neuf]** Doom Priest : Glorifier Brass 2, Silver 2, Berserker Priest Silver 3, Gate Sealer Silver 4 ; schéma WS1 S3 T1 Dex2 WP1 Fel4 (p. 64) ; grave des runes → donnee-vo
+- `DPG 03 l.827-878` **[carrière·neuf]** Forge Priest : Brass 3, Silver 2, Forgemaster Silver 4, Forgelord Gold 3 ; schéma WS4 S2 T1 Dex1 Int3 WP1 (p. 66) → donnee-vo
+- `DPG 03 l.879-917` **[carrière·neuf]** Hearth Priest : Brass 3, Silver 2, Silver 4, Hearthseer Gold 3 ; schéma T2 I4 Dex1 Int1 WP1 Fel3 (p. 67) → donnee-vo
+- `DPG 03 l.918-954` **[carrière·neuf]** Hammerer : Oathsworn Silver 1, Silver 3, Gate Keeper Silver 5, Shieldbearer Gold 2 ; schéma WS1 S1 T3 I2 Ag4 WP1 (p. 68) → donnee-vo
+- `DPG 03 l.955-999` **[carrière·republie]** Ironbreaker : Silver 1, 3, 5, Gold 2 ; schéma WS1 BS3 S2 T1 I4 WP1 (p. 70) ; remplace LRCC → variante:careers.json#brise-fer (statuts, compétences, talents, possessions des 4 niveaux)
+- `DPG 03 l.1000-1038` **[carrière·republie]** Karak Ranger : Brass 3, Silver 1, 2, 4 ; schéma WS3 BS2 T1 I1 Ag1 Int4 (p. 72) → variante:careers.json#patrouilleur-des-karak (ADE I ; compétences, talents, possessions)
+- `DPG 03 l.1039-1074` **[carrière·neuf]** Runescribe (remplace Érudit) : Brass 3, Silver 2, 5, Gold 2 ; schéma T1 I3 Dex1 Int1 WP2 Fel4 (p. 74) → donnee-vo
+- `DPG 03 l.1075-1108` **[carrière·neuf]** Runesmith : Silver 2, Silver 5, Gold 2, Gold 4 ; schéma WS2 S4 T3 Dex1 Int1 WP1 (p. 76) → systeme-manquant (#7464)
+- `DPG 03 l.1109-1145` **[carrière·neuf]** Thane (remplace Noble) : Gold 1, 3, 5, 8 ; schéma WS1 S3 T2 Int4 WP1 Fel1 (p. 78) → donnee-vo (`careerLevels.json#noble-1` « Héritier » homonyme)
 
 #### Compétences
 - `DPG 03 l.1152-1157` **[compétence·neuf]** Savoir (Runes), Int, avancée → systeme-manquant (#7464) (`skills.json#savoir` sans spécialisation `runes`)
@@ -531,7 +513,7 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 - `DPG 03 l.1202-1205` **[talent·neuf]** Forgefire (1) : Perforante aux armes alliées à BFM yards → systeme-manquant (#7464)
 - `DPG 03 l.1206-1209` **[talent·neuf]** Glorious Demise (1) : attaque gratuite en gagnant Inconscient ; 1 Chance en gagnant Sonné → donnee-vo
 - `DPG 03 l.1210-1216` **[talent·neuf]** Demolisher (BF) : +1 Dégât à l'armure/bouclier sur Taille, couvert réduit d'un cran → donnee-vo
-- `DPG 03 l.1217-1224` **[talent·neuf]** Dragon Belcher (BCT) : +1 État Brisé par niveau (Poudre noire) → donnee-vo (texte coupé, à relire au PDF)
+- `DPG 03 l.1217-1224` **[talent·neuf]** Dragon Belcher (BCT) : +1 État Brisé par niveau (Poudre noire), aux cibles qui ratent leur Test de Calme (p. 81) → donnee-vo
 - `DPG 03 l.1225-1231` **[talent·neuf]** Harpooner (BCT) : +10 par niveau au jet de Critique à l'arbalète ; -1 Mouvement par carreau → donnee-vo
 - `DPG 03 l.1232-1236` **[talent·neuf]** Kingsguard (3) : -10 par niveau aux attaques contre un allié à 2 yards → donnee-vo
 - `DPG 03 l.1237-1244` **[talent·neuf]** Liquid Fortification (BE) : +10 F et E pendant 1 h après un verre → donnee-vo
@@ -550,7 +532,7 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 - `DPG 03 l.1348-1355` **[règle·neuf]** Coupable : Animosité ; rancune de sang : Haine ; résolue 25 PX, de sang 50 → systeme-manquant (`psychology.json#haine` présent, déclencheur absent)
 - `DPG 03 l.1356-1366` **[règle·neuf]** Rancunes de groupe (25/50 PX) → systeme-manquant
 - `DPG 03 l.1367-1371` **[règle·neuf]** Mort : nouveau PJ avec la moitié des PX, -25 par rancune ouverte (-50 de sang) → systeme-manquant
-- `DPG 03 l.1372-1392` **[table·neuf]** Restitutions suggérées (6 types) → systeme-manquant
+- `DPG 03 l.1372-1392` **[table·neuf]** Restitutions suggérées (7 types, p. 87) → systeme-manquant
 
 ### 04. Steel and Fire (974 l.)
 - `DPG 04 l.1-97` récit : ingénierie, Sven Hasselfriesian (PNJ sans profil), gromril, mines ; accroche « A Covert Operation ».
@@ -616,7 +598,7 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 - `DPG 04 l.351-466` **[véhicule-arme·republie]** Swivel Gun 20 CO, 5, Limitée, 30, +15, Recharge 4, Dispersion 3 → variante:siege-engines.json#pierrier (Rare, +14)
 - `DPG 04 l.351-466` **[arme·republie]** Bombard 40 CO, 30, 50, +10, Explosion 2, Équipe 2, Recharge 4 → variante:siege-engines.json#canon-petit (Explosion, disponibilité)
 - `DPG 04 l.351-466` **[arme·neuf]** Dwarf Mortar 45 CO, 30, Rare, 75, +10, Équipe 2, Recharge 3 → variante:siege-engines.json#mortier (50 CO, Enc 50, 100, Équipe 3, Recharge 4)
-- `DPG 04 l.351-466` **[arme·republie]** Field Cannon 100 CO, 50, Rare, 75, +14, Équipe 3, Recharge 6 → variante:siege-engines.json#canon-moyen (Exotique, Explosion 2) ; prix à relire au PDF
+- `DPG 04 l.351-466` **[arme·republie]** Field Cannon 100 CO, 50, Rare, 75, +14, Équipe 3, Recharge 6 → variante:siege-engines.json#canon-moyen (Exotique, Explosion 2) (p. 100)
 - `DPG 04 l.351-466` **[arme·neuf]** Grudge Thrower 40 CO, 60, 50, +15, Imprécise, Équipe 3, Recharge 3 → variante:siege-engines.json#catapulte-moyenne (Enc 40, 100)
 - `DPG 04 l.351-466` **[arme·republie]** Bolt Thrower 40 CO, 30, 100, +13, Précise/Empaleuse/Perforante, Équipe 3, Recharge 3 → variante:siege-engines.json#baliste (30 CO, 150, +12, Équipe 2)
 - `DPG 04 l.351-466` **[arme·neuf]** Firethrower 25 CO, 5, Rare, 15, +9, 1+DR En flammes, Dispersion 4 → donnee-vo
@@ -704,14 +686,14 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 - `DPG 05 l.242-274` **[rune·neuf]** Resistance (12) → systeme-manquant (#7464)
 - `DPG 05 l.242-274` **[rune·neuf]** Shielding (12) → systeme-manquant (#7464)
 - `DPG 05 l.242-274` **[rune·neuf]** Stone (10) → systeme-manquant (#7464)
-- `DPG 05 l.242-274` **[rune·neuf]** Impact ou « Force » (14) (titre et texte divergent) → systeme-manquant (#7464)
+- `DPG 05 l.242-274` **[rune·neuf]** Force (14) (le texte du livre la nomme « Rune of Impact », p. 128) → systeme-manquant (#7464)
 - `DPG 05 l.242-274` **[rune·neuf]** Majeure Adamant (22) → systeme-manquant (#7464)
 - `DPG 05 l.242-274` **[rune·neuf]** Majeure Gromril (20) → systeme-manquant (#7464)
 - `DPG 05 l.242-274` **[rune·neuf]** Majeure Steel (20) → systeme-manquant (#7464)
 
 #### Talismans (l.275-334)
 - `DPG 05 l.275-334` **[rune·republie]** Clear Sight (8), voir MDG 06 « Clairvoyance » → systeme-manquant (#7464)
-- `DPG 05 l.275-334` **[rune·neuf]** Truth / « Disclosure » (8) → systeme-manquant (#7464)
+- `DPG 05 l.275-334` **[rune·neuf]** Truth (8) (le texte du livre la nomme « Runes of Disclosure », p. 129) → systeme-manquant (#7464)
 - `DPG 05 l.275-334` **[rune·neuf]** Restoration (10) → systeme-manquant (#7464)
 - `DPG 05 l.275-334` **[rune·neuf]** Spellbreaking (10) → systeme-manquant (#7464)
 - `DPG 05 l.275-334` **[rune·neuf]** Spelleating (10) → systeme-manquant (#7464)
@@ -769,7 +751,7 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 - `DPG 06 l.96-117` récit : temples, organisation des cultes.
 - `DPG 06 l.118-154` **[dieu·republie]** Grungni : fêtes (4), commandements, listes de runes → variante:gods.json#grungni (commandements et fêtes absents)
 - `DPG 06 l.155-189` **[dieu·republie]** Valaya → variante:gods.json#valaya (idem)
-- `DPG 06 l.190-218` **[dieu·republie]** Grimnir → variante:gods.json#grimnir (grand temple : Karak Kadrin / Karaz-a-Karak, à relire)
+- `DPG 06 l.190-218` **[dieu·republie]** Grimnir → variante:gods.json#grimnir (grand temple : Karak Kadrin, p. 139)
 - `DPG 06 l.219-227` **[dieu·neuf]** Gazul (grand temple Karaz-a-Karak) → donnee-vo (VF : mentions dans ADE I, MDG, LRC ; absent de `gods.json`)
 - `DPG 06 l.228-260` **[dieu·neuf]** Smednir (Karak Azul, Hexenstag) → donnee-vo
 - `DPG 06 l.261-275` **[dieu·neuf]** Thungni (Karaz-a-Karak) → donnee-vo
@@ -783,28 +765,6 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 
 ---
 
-### Défauts d'extraction (à relire au PDF)
-- `01 l.205-325` : chronologie en texte libre, colonnes dates/événements mêlées.
-- `02 l.148-162` : table du Livre des Rancunes brisée.
-- `03 l.29-70` : prénoms D1000 en une cellule par ligne, noms coupés (« Thun », « grim Thin »).
-- `03 l.97-131` : D100 d'origine : 01-02 absent, 11-13 et 13-15 se chevauchent, « Barrak Varr ».
-- `03 l.132-140` : table des attributs physiques manquante.
-- `03 l.433-514` : table de carrière : colonnes désalignées, renvois « — p. 05 ».
-- `03 l.765-1145` : TOUS les schémas de progression des 10 carrières neuves sont vides (croix perdues).
-- `03 l.664-678` : possessions de Karak Miner (lampe, plastron) tombées sous Runebearer.
-- `03 l.707-725` : titres et blocs Brother of Grimnir / Doomseeker intervertis.
-- `03 l.1158-1238` : Runesmithing, Dragon Belcher, Entrenchment, Glorious Demise et Kingsguard entremêlés.
-- `03 l.1372-1392` : table des restitutions brisée.
-- `04 l.154-228` : notes de bas de table (En flammes) fondues dans le texte.
-- `04 l.276-296` : table des outils coupée (Workshop isolé) ; `l.302-337` Étendard, Reckoner et Trade Tools sous « Shield Platform » ; dernière phrase d'Oathstone après l'Enclume (`l.350`).
-- `04 l.370-421` : colonne Prix décalée (Field Cannon, Flame Cannon, Organ Gun, Goblin-hewer).
-- `04 l.752-768` et table Steamcraft (`l.560-575`) : brisées (HTML dans une cellule).
-- `04 l.796-813` : paragraphes Monitor et Ironclad répétés.
-- `05 l.157-460` : titres de runes groupés par paires avant leurs textes et DR (Might/Retribution, Speed/Cutting, Striking/Daunting, Breaking/Fury, Slayer/Fortitude, Force/Resistance, Kingship/Luck, Sanctuary/Courage, Accuracy/Verminkill, Stalwart/Valaya, Defence/Hearth and Home). Les DR ci-dessus sont l'appariement le plus probable : SUPPOSÉ.
-- `05 l.306-375` : Slowness imprimée sous « Engineering Runes » alors que son texte vise les alliés (protection).
-- `06 l.70-95` : calendrier mêlé (Pflugzeit coupé).
-- `06 l.136-315` : commandements, sites et listes de runes glissés d'un dieu à l'autre.
-
 ### Contradictions internes au livre
 - Tempest Cannon : « +50 % de portée, +2 Dégâts » (`04 l.431-433, 527-529`), table 120 et +15 contre Field Cannon 75 et +14.
 - Swivel Gun : Explosion 2 au texte (`l.422-424`), Dispersion 3 à la table.
@@ -813,7 +773,6 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 - Listes de culte (`06`) : runes citées sans description dans le livre (Blasting, Preservation, Warmth, Warning, Water, Healing, Light, Silence, Fear, Signalling, Smiting, Fate, Fortune, Communication). « Rune de Lumière » est nommée en VF (ADE I, ACE).
 
 ### Non vérifié
-- Le PDF n'a pas été consulté : toute valeur vient de l'extraction Markdown.
 - Magic Defiance, Spellbreaking, l'Enclume supposent un Test de Force Mentale par Résistance à la Magie que ni le LDB (DR -2) ni le CRB 5e (-3 DR) ne décrivent aux passages lus : règle de base visée à identifier avant d'intégrer (#7464).
 - « Delving Encounter » (`04`, Mining Carriage) renvoie à une règle absente du DPG (probablement *Lords of Stone and Steel*).
 - Présence dans le moteur des règles de possessions requises et de groupe d'armes Ingénierie de mêlée : non sondée.
@@ -828,7 +787,7 @@ Tickets : MyEdO/game#7469 « Suppléments VO hors registre : inventaire des enti
 1. **Contrebande** (SALZ 18 l.30-176) : le joueur gagne une boucle complète (offre, cargaison, remise, bakchich, vente, événements, rumeurs).
 2. **Exploitation minière** (SALZ 16 l.124-284) : le joueur gagne prospection, filon, personnel, matériel, revenu et événements mensuels d'une mine à lui.
 
-La carrière **Overland Smuggler** (18 l.178-221) est une donnée neuve (variante terrestre de `contrebandier`), pas un système ; son schéma de progression est perdu à l'extraction.
+La carrière **Overland Smuggler** (18 l.178-221) est une donnée neuve (variante terrestre de `contrebandier`), pas un système.
 
 **Disposition proposée : registre** (les deux systèmes l'admettent ; DSLF 063 l.9 renvoie déjà à SALZ pour les réseaux de Gunna von Sperren).
 
@@ -854,7 +813,7 @@ Profils : ordre `M CC CT F E I Ag Dex Int FM Soc B`.
 - `SALZ 04 l.650-671` **[PNJ·neuf]** Cap. Sigrun Neiding (Argent 4) — 4 50 33 48 52 39 51 29 40 31 30 17, Armure 2 — scenario
 - `SALZ 04 l.674-680` **[règle·neuf]** Régiments (Seahawks, Boar's Teeth, Steinhafen Guard, East Watchers) — sans valeur — scenario
 - `SALZ 04 l.689-698` **[règle·neuf]** Chevaliers de l'Étoile du Nord (ordre séculier) — sans règle — scenario
-- `SALZ 04 l.700-722` **[PNJ·neuf]** Grand Maître Artur von Pretzer (titre de profil fautif, `à relire au PDF`) — 4 53 32 55 39 47 42 29 38 54 35 16, Armure 3 — scenario
+- `SALZ 04 l.700-722` **[PNJ·neuf]** Grand Maître Artur von Pretzer (le livre titre son profil « Maximilian von Kirscheschlage, Burgomeister (Gold 1) », p. 31) — 4 53 32 55 39 47 42 29 38 54 35 16, Armure 3 — scenario
 - `SALZ 04 l.737-763` **[PNJ·neuf]** Magistra Sabine Flamius, alchimiste (Argent 4) — 4 33 28 24 43 29 33 45 60 42 22 14 — scenario (S1)
 - `SALZ 04 l.772-776` **[règle·neuf]** Dieux mineurs : Stovarok, Loerk, Villich, Gnistre — sans Bénédiction ni Miracle — scenario (S1, S3 : absents)
 - `SALZ 04 l.855-878` **[espèce·neuf]** Non-humains (clans, Skelfsider, Hayfoot, ogres) — récit — scenario
@@ -949,10 +908,10 @@ Légende et garnisons : `SALZ 14 l.125-129` (qualités a/b/c). Colonnes habitant
 
 ### 15 - Spites of the Laurelorn
 - `SALZ 15 l.6-26, 61-62` **[récit·neuf]** Nature des esprits — 1 ligne — scenario
-- `SALZ 15 l.44-59` **[créature·neuf]** Spite, profil de base — 4 40 48 19 10 30 62 50 25 63 41 1 (`B à relire au PDF`) ; Arboricole, Rapide, Magique, Taille (Minuscule), Passe-muraille, Venin (2) ; options — donnee-vo (S1 `spite|esprit` ; `creatures.json#esprit-faible` non comparé, SUPPOSÉ distinct)
-- `SALZ 15 l.30-39, 92-93` **[créature·neuf]** Gabarit Shrike — CC +10, CT +5, E +5, I +10, Dex +6, Int −5, Soc +10 (colonnes `à relire`) ; Vol (8), Rage, Nuée, Pisteur — donnee-vo (S1)
-- `SALZ 15 l.41-42, 66-76` **[créature·neuf]** Gabarit Mischief — CC +10, Ag +10, Int +20, FM +10, Soc +15 ; Distrayant, Vol (6), Lanceur de sorts (Magie mineure : Feux follets, Sommeil) — donnee-vo (S1 ; sorts present:spells.json#feux-follets, #sommeil)
-- `SALZ 15 l.78-90` **[créature·neuf]** Gabarit Terror — CC +5, E −15, Ag +20, Int +5, FM +10, Soc +10 ; Distrayant, Terreur (2) — donnee-vo (S1)
+- `SALZ 15 l.44-59` **[créature·neuf]** Spite, profil de base — 4 40 48 19 10 30 62 50 25 63 41 1 (p. 115) ; Arboricole, Rapide, Magique, Taille (Minuscule), Passe-muraille, Venin (2) ; options — donnee-vo (S1 `spite|esprit` ; `creatures.json#esprit-faible` non comparé, SUPPOSÉ distinct)
+- `SALZ 15 l.30-39, 92-93` **[créature·neuf]** Gabarit Shrike — CC +10, CT +5, E +5, I +10, Dex +6, Int −5, Soc +10 (p. 115) ; Vol (8), Rage, Nuée, Pisteur — donnee-vo (S1)
+- `SALZ 15 l.41-42, 66-76` **[créature·neuf]** Gabarit Mischief — CC +10, I +10, Int +20, FM +10, Soc +15 (p. 115) ; Distrayant, Vol (6), Lanceur de sorts (Magie mineure : Feux follets, Sommeil) — donnee-vo (S1 ; sorts present:spells.json#feux-follets, #sommeil)
+- `SALZ 15 l.78-90` **[créature·neuf]** Gabarit Terror — CC +5, F −15, I +20, Int +5, FM +10, Soc +10 (p. 115) ; Distrayant, Terreur (2) — donnee-vo (S1)
 - `SALZ 15 l.95-112` **[créature·neuf]** Gabarit Despair — CC −10, CT −10, E +15, I +15, Ag −20, Int +20, FM +10, Soc +10 ; *Dooming*, Lanceur de sorts (Vie : Forêt d'épines), Ward — donnee-vo (S1 ; sort present:spells.json#foret-d-epines)
 - `SALZ 15 l.114` **[trait·neuf]** Dooming — comme Béni (Morr) + Miracle *Dooming*, jet sur la FM — donnee-vo (S1 `condamn|destinée` : aucun trait)
 - `SALZ 15 l.116-121` **[règle·neuf]** Spite assistant : suivant (Livre de base p.309), nourri d'un sort de NI 3 par jour, 3 échecs = départ — donnee-vo (S2 : non cherché dans les suivants d'AA, SUPPOSÉ)
@@ -970,9 +929,9 @@ Légende et garnisons : `SALZ 14 l.125-129` (qualités a/b/c). Colonnes habitant
 - `SALZ 16 l.141-148` **[règle·neuf]** Droit minier (licence, Guilde des orfèvres, litiges nains) — systeme-manquant (S2 `mine|mining|prospect`)
 - `SALZ 16 l.150-151` **[activité·republie]** Revenus du mineur isolé — present:regles LDB « Revenus » (`docs/raw/4e/activites.md`)
 - `SALZ 16 l.153-154` **[règle·neuf]** Prospection : 1 semaine, Test de Perception Très difficile (−30) — systeme-manquant (S2)
-- `SALZ 16 l.156-172` **[table·neuf]** Facteurs : +1 à +2 DR / −1 à −4 DR (« Challenging (−20) Gossip » `à relire au PDF`) — systeme-manquant
+- `SALZ 16 l.156-172` **[table·neuf]** Facteurs : +1 à +2 DR / −1 à −4 DR (le livre imprime « Challenging (–20) Gossip », p. 125) — systeme-manquant
 - `SALZ 16 l.174-191` **[table·neuf]** Taille du filon : +6 = 20 mineurs ; +4/+5 = 10 ; +2/+3 = 5 ; +0/+1 = 2 ; échecs : rien, outil brisé, chute d10 yards, rencontre — systeme-manquant
-- `SALZ 16 l.193-229` **[table·neuf]** Personnel par semaine : Mineur 1 CO 10/– (produit d10−1 CO, `coût à relire`), Contremaître 12 CO (Commandement 70), Ingénieur 6 CO (65), Alchimiste 6 CO (+10 s/mineur ; Géologie 65), Juriste 3 CO 12/– — systeme-manquant
+- `SALZ 16 l.193-229` **[table·neuf]** Personnel par semaine : Mineur 1 CO 10/– (produit d10−1 CO), Contremaître 12 CO (Commandement 70), Ingénieur 6 CO (65), Alchimiste 6 CO (+10 s/mineur ; Géologie 65), Juriste 3 CO 12/– — systeme-manquant
 - `SALZ 16 l.231-239` **[table·neuf]** Matériel : Soufflet 20 CO (1/mois), Canaris 1 CO, Élévateur 20 CO (1/mois, +10 s/mineur), Fortification 40 CO, Guilde 20 CO (20 % des profits), Pompes 40 CO (2/mois) — systeme-manquant (S1 `soufflet|pompe|canari` : absents)
 - `SALZ 16 l.241-284` **[table·neuf]** Événements mensuels d100 : 01-50 calme ; 51-53 épuisement ; 54-55 découverte ; 56-65 inondation ; 66-68 +1 CO/mineur ; 69-74 attaque (2d10) ; 75-78 procès ; 79-83 grève ; 84-87 vol ; 88-90 mauvais air ; 91-94 asphyxie ; 95-97 éboulement ; 98-99 panne ; 00 nouveau filon — systeme-manquant
 
@@ -1005,7 +964,7 @@ Légende et garnisons : `SALZ 14 l.125-129` (qualités a/b/c). Colonnes habitant
 - `SALZ 18 l.143-144` **[activité·republie]** Raccourci : Activité Revenus — present:`docs/raw/4e/activites.md`
 - `SALZ 18 l.146-149, 163-164` **[table·neuf]** Événements de contrebande d10 (dénonciation, aubaine, vol, marché saturé, trouvaille, associés, acheteur, faux, jour de marché, corruption) — systeme-manquant
 - `SALZ 18 l.166-176` **[table·neuf]** Rumeurs d10 (Test de Ragot −10) — systeme-manquant
-- `SALZ 18 l.178-221` **[carrière·neuf]** Overland Smuggler / Owler (Nain, Halfling, Haut Elfe, Humain) : Legger Bronze 2, Owler Bronze 3, Master Owler Bronze 5, Owler King Argent 2 ; compétences et talents du Livre de base ; schéma `à relire au PDF` — donnee-vo (S1 `owler|legger` : absent ; proche `careers.json#contrebandier`, fluvial)
+- `SALZ 18 l.178-221` **[carrière·neuf]** Overland Smuggler / Owler (Nain, Halfling, Haut Elfe, Humain) : Legger Bronze 2, Owler Bronze 3, Master Owler Bronze 5, Owler King Argent 2 ; compétences et talents du Livre de base ; schéma (p. 141) : N1 E, Ag, FM ; N2 CC ; N3 I ; N4 Int — donnee-vo (S1 `owler|legger` : absent ; proche `careers.json#contrebandier`, fluvial)
 
 ### 19 - Nordlander Characters
 - `SALZ 19 l.6-15` **[règle·republie]** Création : 3 compétences à +5, 3 à +3 ; *Destinée* facultative en zone reculée — present:species.json#humains-nordland
@@ -1021,7 +980,7 @@ Légende et garnisons : `SALZ 14 l.125-129` (qualités a/b/c). Colonnes habitant
 **Zinnentor**
 - Château Salzenmund — 06 l.23-122 (porterie, tours des Chiens, des Sagas, de Bronze, des Bannières, d'Automne, du Prince, des Vents ; Grande et Vieille Salle, Upper Ward, souterrains)
 - **Moltkeplatz** (quartier) — 06 l.124 ; place 06 l.131 ; Radhaus l.136 ; Tribunal l.141 ; Prozessionstrasse l.150 ; Eagle's Longhouse l.155 ; Astmauer l.158 ; Black Hog Bridge l.161 ; résidence Plutz l.177 ; Lustrian House l.190 ; temple de Verena l.195 ; Université l.207
-- **Entwasserung** (quartier) — 06 l.225 ; Südliche Prozessionstrasse l.232 ; Rhyasgatter l.235 ; temple de Sigmar's Blessing l.240 (titre perdu) ; Crow Tree l.248 ; Hammer Temple l.253
+- **Entwasserung** (quartier) — 06 l.225 ; Südliche Prozessionstrasse l.232 ; Rhyasgatter l.235 ; Hammer Temple, temple de Sigmar, l.240 et l.253 (p. 52) ; Crow Tree l.248
 - **Heulen** (quartier) — 06 l.265 ; temple de Shallya l.274 ; Hospice l.303 ; auberge Trout and Anchor l.322 ; Ratcatcher's Bridge l.325 ; Jarlstor l.328 ; Mémorial de la Brigade perdue l.331
 - **Schmutzmarkt** (quartier) — 06 l.345 ; Bahnen l.350 ; Hall of Whispering Masks l.353 ; Taubenbruck l.382
 
@@ -1043,23 +1002,13 @@ Légende et garnisons : `SALZ 14 l.125-129` (qualités a/b/c). Colonnes habitant
 
 **Ruines et abords**
 - **Seeufer** (quartier en ruine) — 10 l.15
-- Auberges du guide (05 l.16-20) : Rampant Griffon, Hunter's Hearth, Silver Pike, Wenwoch's Rest, Trout and Anchor, Last Chisel, Honest Burgher, Shipwright's Arms, Rope Walk, Mallet, Red Crab, Traveller's Welcome (noms des trois derniers : ponctuation perdue)
+- Auberges du guide (05 l.16-20) : Rampant Griffon, Hunter's Hearth, Silver Pike, Wenwoch's Rest, Trout and Anchor, Last Chisel, Honest Burgher, Shipwright's Arms, Rope Walk, Mallet, Red Crab, Traveller's Welcome (p. 39)
 - Hors les murs (11) : auberge Cartwheel l.19 ; Howling Kings l.21 ; Flachsfrau Wood l.30 ; Mundurwald l.47 ; mine Gallows Pit l.10
 
 ### Défauts d'extraction
-- `18 l.188-192` : schéma de progression vide (un « h » seul) ; `l.195` titre de niveau 1 entre crochets avec glyphe.
-- `18 l.37-38`, `l.152-158`, `l.164`, `l.168-176` : tables écrasées ou colonnes mêlées (« Luxury g y, good wine ») ; à relire au PDF.
-- `16 l.157-172` : modificateurs en paragraphes-cellules ; `l.165` « Challenging (−20) ». `16 l.198-229` : coûts scindés.
-- `15 l.29-59` : titres « Shrike Template » et « Mischief Template » décalés (le profil l.45-49 est la base). `l.156-158` puces « 0 … ». `l.176` « Oin the Dance J ».
-- `17 l.45-68` : titres Runts / Night Goblins décalés. `17 l.244-256` : texte de la rencontre *Da Runts* mêlé à celle de *What's Mine Is Mine*.
-- `14 l.6-123` : en-têtes et cellules multilignes aplatis.
-- `04 l.142-278` : chronologie désordonnée (738, 767 et −1700 mêlés ; l.176 rattaché à 520). `04 l.700-712` : profil de von Pretzer titré « Maximilian von Kirscheschlage ».
-- `04 l.657` « Sigrid » contre `l.650` « Sigrun » ; `08 l.134` « van Sperren » contre « von Sperren ».
-- `06 l.83-106` : ordre des paragraphes des tours ; `06 l.238-240` titre du temple perdu ; `06 l.361-378` table des masques aplatie ; `06 l.328` « Arlstor J » ; `11 l.16` « Ardaso J ».
-- `09 l.197-205` texte de Steinhafen avant son titre ; `09 l.227-232` encadré mêlé au Walsturm ; `12 l.15, 24-26` paragraphes Gnistre / Haugfylk croisés ; `13 l.167-185` Hargendorf, Norden, Forstfast croisés.
+- Le livre imprime « Sigrid » et « Sigrun » Neiding (p. 29-31) et « van Sperren » (p. 137).
 
 ### Non vérifié
-- PDF non ouvert : toute valeur `à relire` reste telle qu'extraite.
 - Aucune comparaison de valeurs entre les profils SALZ et `creatures.json#gobelin-de-la-nuit`, `#snotling`, `#esprit-faible` ; ni le filet gobelin contre `trappings.json#filet`.
 - Contrebande et mines : sondes sur `docs/raw`, `src/engine`, `src/data` et les dossiers VF par mots-clés ; les autres VO autorisées (Lustria, ADE III, DSLF) seulement par l'Atlas et `DSLF 064` (contrebande en 2 paragraphes de prose, sans règle).
 - Pièges, combats en fosse, suivant *Spite* : absence non établie (SUPPOSÉ).
@@ -1112,10 +1061,10 @@ Format : nom (Taille 1-4 / population / Richesse / garnison a ou milice b, c). T
 - `LSS 01 l.640-665` Voûtes (16) — `donnee-vo` (V) : Karak Izor (4/80 000/4/1 600a, 20 000b), Grung Byrn (1/120/2/12a, 30b), Hochstadt (3/4 500/3/45a, 40b, 400c ; humaine), Khazid Algikarag (2/2 400/3/30a, 1 000b), Khazid Nekewukaz (2/2 000/2/254a, 800b), Karak Eksfilaz (4/20 000/4/400a, 5 000b), Grung Mizpal (1/300/2/30a, 140b), Kazad Frukund (1/240/2/80a, 60b), Karak Bhufdar (4/10 000/4/200a, 2 200b), Karak Kaferkammaz (4/10 000/4/200a, 2 500b), Grung Wyruvalk (2/1 200/3/40a, 300b), Mont Grace (3/2 000/3/40a, 60b, 300c ; humaine), Karak Grom (4/12 800/4/240a, 2 600b), Domatburg (3/2 800/3/30a, 40b, 800c ; humaine), Kazad Sedazund (2/200/2/60a, 30b), Khazid Urbaz (2/800/3/16a, 200b)
 - `LSS 01 l.666-686` Montagnes Grises, hors Azgaraz et Ziflin (10) — `donnee-vo` (V) : Grimhold (3/4 000/2/250a, 1 500b), Karak Norn (4/20 000/4/400a, 8 000b), Bergheim (3/3 000/3/40a, 20b, 400c ; humaine), Khazid Grimaz (3/2 000/3/40a, 400b), Khazid Thran (3/2 600/3/45a, 600b), Comptoir d'Azgaraz (1/80/2/8a, 30b), Grimbringrungaz (1/120/2/12a, 40b), Auberge de la Croix d'argent (1/90/2/10a, 40b), Grung Ardzufak (2/300/2/20a, 100b), Kazad Elgazund (2/400/2/40a, 120b)
 - `LSS 01 l.677-679` Karak Azgaraz (4/10 000/4/200a, 3 200b) — `present:locations.json#karak-azgaraz` (sans valeurs ; guide VF ADE I, V)
-- `LSS 01 l.684` Karak Ziflin (4/8 000/Richesse à relire/180a, 2 800b) — `present:locations.json#karak-ziflin` (sans valeurs, V)
-- `LSS 01 l.687-701` Norsca, hors Ravnsvake (13) — `donnee-vo` (V) : Kraka Drak (4/4 000/3/1 500a, 1 000b), Grung Kuldungor (2/400/2/50a, 200b), Khazid Ravik (3/3 600/3/180a, 1 800b), Grung Stekbrud (2/250/2/20a, 180b), Khazid Bordkarag (2/1 400/2/80a, 800b), Sjoktraken (3/2 000/3/120a, 1 000b), Kraka Dorden (4/24 000/4/1 200a, 10 000b), Grung Dobekzhuf (2/600/2/60a, 180b), Grung Trakekarag (2/450/2/45a, 120b), Khazid Fneldurk (3/4 000/3/120a, 1 800b), Kraka Ornsmotek (4/20 000/4/1 000a, 8 000b), Grung Diratduraz (2/800/2/80a, 300b), Kazad Dumund (2/360/2/40a, 120 [qualité à relire])
+- `LSS 01 l.684` Karak Ziflin (4/8 000/Richesse laissée vide par le livre, p. 24/180a, 2 800b) — `present:locations.json#karak-ziflin` (sans valeurs, V)
+- `LSS 01 l.687-701` Norsca, hors Ravnsvake (13) — `donnee-vo` (V) : Kraka Drak (4/4 000/3/1 500a, 1 000b), Grung Kuldungor (2/400/2/50a, 200b), Khazid Ravik (3/3 600/3/180a, 1 800b), Grung Stekbrud (2/250/2/20a, 180b), Khazid Bordkarag (2/1 400/2/80a, 800b), Sjoktraken (3/2 000/3/120a, 1 000b), Kraka Dorden (4/24 000/4/1 200a, 10 000b), Grung Dobekzhuf (2/600/2/60a, 180b), Grung Trakekarag (2/450/2/45a, 120b), Khazid Fneldurk (3/4 000/3/120a, 1 800b), Kraka Ornsmotek (4/20 000/4/1 000a, 8 000b), Grung Diratduraz (2/800/2/80a, 300b), Kazad Dumund (2/360/2/40a, 120b) (p. 24)
 - `LSS 01 l.691-694` Kraka Ravnsvake (4/40 000/4/2 000a, 14 000b) — `variante:naval-ports.json#kraka-ravnsvake` (VF : taille 2, richesse 3 ; LSS : 4 et 4 ; échelles de taille à comparer, V)
-- Les productions (grain, métal, luxe, commerce…) sont dans la même table : à relire au PDF avant saisie.
+- Les productions (grain, métal, luxe, commerce…) sont dans la même table : lisibles (p. 23-24).
 
 ### II. Karak Norn (l.710-1330)
 Récit (description de lieux, sans chiffre) : royaume, routes, menaces (l.710-745, abris tous les 3 miles), portes, halls, guildes, temples, caveaux, mines, casernes, Underdeep, clan Bronzebeard. Lieux nommés du niveau (auberges *Crossroads* et *Silver Hammer*, brasserie Red Spear…) : décor, `scenario`. Accroches l.754, 1105, 1153 : 3 scénarios. Karak Norn est cité en VF (ambassadeur Rungni Garilsson, `Aldorf la Couronne de l'Empire 02 l.65`, V) mais absent de `locations.json`.
@@ -1138,7 +1087,7 @@ Runes citées sur les profils ci-dessus (Fendage, Taille) : voir « Runes » plu
 
 ### III. Exploration souterraine (l.1331-1573)
 - `LSS 01 l.1332-1335` **[règle·neuf]** Délve par Étapes ; Navigation Intermédiaire (+0), +2 DR avec carte : -1 Étape (min 1) — `systeme-manquant` (`docs/raw/4e/deplacement.md` et `src/engine/travelStages.ts` : Étapes EDOC de surface seulement, V)
-- `LSS 01 l.1336-1346` **[table·neuf]** 5 itinéraires : Azgaraz-Norn 12 ; Norn-Hirn 20 ; Karaz-a-Karak-Barak Varr 25 ; Kadrin-Azul 50 ; « Kislev Run » 95 — `donnee-vo` (nombres à relire au PDF)
+- `LSS 01 l.1336-1346` **[table·neuf]** 5 itinéraires : Azgaraz-Norn 12 ; Norn-Hirn 20 ; Karaz-a-Karak-Barak Varr 25 ; Kadrin-Azul 50 ; « Kislev Run » 95 — `donnee-vo` (p. 52)
 - `LSS 01 l.1347-1349` **[règle]** 8 h de marche/jour, environ 13 miles — `variante:regles.json#temps-de-voyage` (chiffres propres au souterrain, S)
 - `LSS 01 l.1350-1393` **[table·neuf]** Condition de tunnel 1d10 en 3 colonnes (Ungdrin Ankor / Frontière / Terriers d'effroi) : Patrouillé 1-2/1/- ; Entretenu 3-4/2-3/1 ; Désert 5-6/4-5/2-4 ; Croulant 7-8/6-7/5-7 ; Occupé 9-10/8-10/8-10 — `systeme-manquant` (V)
 - `LSS 01 l.1394-1401` **[règle·neuf]** Patrouillé : +10 à Monter le camp, *Récupérer* permis, 2 rencontres au choix — `systeme-manquant`
@@ -1152,7 +1101,7 @@ Runes citées sur les profils ci-dessus (Fendage, Taille) : voir « Runes » plu
 - `LSS 01 l.1448-1452` **[activité]** Monter le camp : Guérison ou Survie +0, retire 1 + DR Exténué — `variante:activities.json#monter-camp`
 - `LSS 01 l.1453-1457` **[activité]** Cartographier : Métier (Cartographe) +0 ou Art (Dessin) -10 à chaque Étape ; +20 ensuite ; carte 1 CO, 3+ CO — `variante:activities.json#etablir-cartes`
 - `LSS 01 l.1458-1462` **[activité]** Récupérer : + BE Blessures/jour, Patrouillé/Entretenu, pas Exténué — `variante:activities.json#recuperer`
-- `LSS 01 l.1463-1475` **[table·neuf]** Rencontres de tunnel : 1d10, 8+ ; table 2d10 : Endurance/Survie +20 sinon Exténué ; Perdu (+1 Étape) ; Terre empoisonnée (Résistance -10) ; Gouffre (Escalade +20) ; Détour ; Restes ; Raccourci (-1 Étape) ; *Danger tapi* cité p.55 — `donnee-vo` (entrées 2-6 manquantes à l'extraction, à relire au PDF)
+- `LSS 01 l.1463-1475` **[table·neuf]** Rencontres de tunnel : 1d10, 8+ ; table 2d10 (p. 56) : 2 Mal oublié (Résistance +0 contre une exposition modérée à la Corruption) ; 3-4 Passage bloqué (Résistance +0 sinon Exténué, ou +1 Étape) ; 5-6 *Danger tapi* (Esquive +0 sinon 8 Dégâts) ; 7-8 Marche rude (Résistance ou Survie +20 sinon Exténué) ; 9-12 Perdu (Navigation ou Signes secrets (Mineur) +0, sinon +1 Étape) ; 13-14 Terre empoisonnée (Résistance -10 sinon 1 Blessure + DR négatifs) ; 15-16 Gouffre (Escalade +20 sinon une possession perdue) ; 17-18 Détour (+1 Étape) ; 19 Restes ; 20 Raccourci (-1 Étape) — `donnee-vo`
 - `LSS 01 l.1479-1488` **[règle·neuf]** Boyau : créature Moyenne À terre ; pas d'Esquive sans Combattant en espace clos ; -20 si Allonge > Moyenne ; plus grand interdit — `systeme-manquant` (`regles.json` « Combat dans un espace clos » couvre Esquive/Allonge, pas la Taille, V)
 - `LSS 01 l.1489-1497` **[règle·neuf]** Passage : -10 aux Tests de mouvement ; Maladresse : 8 Dégâts tête + Sonné ; Grande+ À terre — `systeme-manquant`
 - `LSS 01 l.1498-1500` **[règle]** Grande caverne : aucune règle spéciale — `present:regles.json` (combat ordinaire, S)
@@ -1166,7 +1115,7 @@ Runes citées sur les profils ci-dessus (Fendage, Taille) : voir « Runes » plu
 
 ### IV. L'intermède en royaume nain (l.1574-1787)
 - `LSS 01 l.1581-1587` **[règle·neuf]** Hospitalité : un non-nain n'a aucune Activité en forteresse — `donnee-vo`
-- `LSS 01 l.1588-1686` **[table·neuf]** Événements de Karak, 1d100, 32 entrées (Infestation, Éboulement, Portes closes, Décret royal, Appel aux armes, Jugement de rancune…) — `donnee-vo` (remplace `tables.json` « Tableau des Événements » LDB p.193, V ; entrées désordonnées)
+- `LSS 01 l.1588-1686` **[table·neuf]** Événements de Karak, 1d100, 32 entrées (Infestation, Éboulement, Portes closes, Décret royal, Appel aux armes, Jugement de rancune…) — `donnee-vo` (remplace `tables.json` « Tableau des Événements » LDB p.193, V) (p. 61-64)
 - `LSS 01 l.1690-1694` **[règle]** Nain : gain de Standing doublé avec *Réputation* — `variante:activities.json#reputation`
 - `LSS 01 l.1695-1716` **[activité·neuf]** Creuser sous terre : Test étendu Résistance +20 ; DR requis Boyau 5 / Passage 10 / Caverne 20+, visibilité +0/+5/+10, intégrité +0/+5/+10 ; court ÷2, long +5, secret +5 ; +1 DR par mineur PNJ — `systeme-manquant` (V)
 - `LSS 01 l.1718-1733` **[activité·neuf]** Brasser une cuvée : 6 d, Test étendu Métier (Brasseur) +20, 5 DR — `systeme-manquant` (aucun brassage dans `docs/raw/4e`, V ; `vents#brasser-une-potion` = potions)
@@ -1182,8 +1131,8 @@ Runes citées sur les profils ci-dessus (Fendage, Taille) : voir « Runes » plu
 ### V. Campagnes naines (l.1788-2331)
 Récit : thèmes et accroches par forteresse (l.1788-1921, ~30 accroches), nains et Empire, rancunes (l.1922-2003), 2 encadrés : 1 ligne par bloc, aucune valeur. l.1965 Dette de Heinmann, l.2047-2071 serments : récit.
 
-- `LSS 01 l.2004-2023` **[table·neuf]** Humeur des rancunes 1d10 (±2) : -1 Social -10 ; 0-2 -5 ; 3-9 rien ; 10-12+ Soc +5 et +1 Fortune max — `donnee-vo` (paliers à relire)
-- `LSS 01 l.2024-2046` **[table]** 16 rancunes du clan Ironfist (datées, sans valeur mécanique) — `scenario`
+- `LSS 01 l.2004-2023` **[table·neuf]** Humeur des rancunes 1d10 (±2) : -1 Social -10 ; 0-2 -5 ; 3-9 rien ; 10-12+ Soc +5 et +1 Fortune max — `donnee-vo` (p. 74-76)
+- `LSS 01 l.2024-2046` **[table]** 15 rancunes du clan Ironfist (p. 75) (datées, sans valeur mécanique) — `scenario`
 - `LSS 01 l.2072-2088` **[règle]** Jouer un Tueur ; le Destin vaut pour lui — `present:careers.json#tueur` (récit)
 - `LSS 01 l.2089-2093` **[règle·neuf]** Tueur exempt de « With Great Power… » (statut) — `donnee-vo` (option du MJ)
 - `LSS 01 l.2094-2112` **[règle/objet·neuf]** Protections de Grimnir : Savoir (Théologie) -30, Savoir (Runes) -20, Art (Tatouage) +0 ; 10+2d10 h - BD ; Résistance à la magie +2, max BE+2 — `systeme-manquant` (absent ; `trappings.json#tatouage` sans effet, V)
@@ -1241,32 +1190,14 @@ Rancune ancestrale, Longue mémoire, Défi magique, Feu de forge, Magie runique 
 Dorin et Katalin (p.13-14), laissez-passer (p.18), carrières Tueur alternatives (p.58), Brasseur nain (p.60), Rancunes (p.82-84), canon nain (p.99), forge de runes (p.123-124).
 
 ### Défauts d'extraction (`01 - Lords of Stone and Steel.md`)
-- l.196-254, 309-362 : blocs profil/talents/objets entremêlés (Hache de Grimnir coupée en deux ; Talents de Kazador après Thunderhorn ; la mention « high kings » l.229 appartient à l.252). Runes à rattacher à relire au PDF.
-- l.407, 2142 : un titre de section porte la première rune (`## Rune of Luck`, `## 2 Runes of Cleaving`).
-- l.610-702 : gazetteer brisé ; la seconde moitié (l.~660-702) n'est plus un tableau, colonnes mêlées (noms de rois, productions). Richesse de Karak Ziflin, qualité de Kazad Dumund, productions : à relire au PDF. Migdhal « Vongalbarak » (l.466) / « Vongalbavak » (table) ; King « Alfrik »/« Alrik » Ranulfsson.
-- l.759-895 : profils entrecoupés du récit (Zylra, Kazgar) ; Brokk et Thurma en ligne sans tableau.
-- l.1060 : titre « Traitorous Ourneydwarf J ».
-- l.1165-1187 : talents de Nanna après les rites.
-- l.1227-1258 : colonnes mêlées (ironbreakers, Deep Dark Watch, « Tales of the Mining Deep »).
-- l.1336-1346 : « p. 12 » = probablement 12 Étapes ; à relire au PDF.
-- l.1350-1380 : en-têtes de la table des conditions hors tableau.
-- l.1468-1475 : table des rencontres : résultats 2-6 absents, texte commençant au milieu d'une phrase à « 7-8 » ; 1d10 (8+) puis 2d10 : à relire au PDF.
-- l.1571-1573 : table d'Instabilité écrasée en une cellule ; bornes « 01 to 50 / 50 to 75 » à relire.
-- l.1588-1686 : événements hors ordre (8-13 après 24-26 ; 81-85 après 86-94).
-- l.1702, 1731 : tables des DR de tunnel et des particularités écrasées ; rattachement exemples/particularités à relire.
-- l.1771-1780 : deux exemples de serment intercalés.
-- l.1920 : reste de maquette « Alessandro Pic of Kazador - wip ».
-- l.2004-2023 : table des humeurs désalignée.
-- l.2314-2331 : la borne « 9-10 » précède mal son résultat.
-- l.2462-2487 : « Hesh's Moderating Consideration » et Skritt intercalés dans la maladie ; symptômes du Poumon écumant garblés (« do not suffer the _Wounded_… »).
-- `03 - Front Matter.md` : suite de l'index et quatrième de couverture du DPG.
+- Le livre imprime « Migdhal Vongalbarak » (p. 15) et « Vongalbavak » (table, p. 23), le roi « Alfrik » (p. 15) et « Alrik » Ranulfsson (table), et laisse vide la Richesse de Karak Ziflin (p. 24).
+- La table d'Instabilité imprime des bornes qui se chevauchent : « 01 to 50 » puis « 50 to 75 » (p. 59).
 
 ### Non vérifié
-- Aucun PDF de LSS sous `Source/` consulté ; valeurs douteuses non corrigées.
 - Effets des runes LSS non comparés un à un avec le DPG (autre lot).
 - Titres de runes « non trouvés » : sonde sur les libellés exacts du DPG ; un équivalent sous un autre nom reste possible.
 - Équivalents VF des lignes `donnee-vo` : sondés par mots-clés, pas par lecture des livres VF.
-- Productions du gazetteer non transcrites.
+- Productions du gazetteer non transcrites (table lisible, p. 23-24).
 
 ## Inventaire VO : Temple of Spite (TOS) — MyEdO/game#7469
 
@@ -1281,8 +1212,6 @@ Dorin et Katalin (p.13-14), laissez-passer (p.18), carrières Tueur alternatives
 **Comparaison** : La Mer des Griffes a déjà le Kharibde, Triton et les arches noires en récit (`MDG 02 l.288-306`), sans profil d'elfe noir ni navire elfe. Lustria a le Sang-froid (**non saisi** dans `creatures.json`) et son onguent ; son artillerie et ses navires elfes ne sont pas saisis non plus.
 
 **Dépendances hors TOS** (livres VO non intégrés : *High Elf Player's Guide*, *Sea Wardens of Cothique*, *The Corsairs of Captain Flariel*) : Yenlui sombre, chariots hauts-elfes.
-
-**Extraction** : mauvaise sur les tableaux et les pages à colonnes (sorts, armes de mêlée, gabarits, blocs de traits mêlés, dernière compétence de chaque liste perdue). Relire au PDF avant toute saisie.
 
 ---
 
@@ -1303,8 +1232,8 @@ Dorin et Katalin (p.13-14), laissez-passer (p.18), carrières Tueur alternatives
 
 Ordre : M CC CT F E I Ag Dex Int FM Soc B.
 
-- `TOS 17 l.282-296` **[créature·neuf]** Dark Elf — 5 40 40 30 30 50 40 40 40 40 30 13 ; Haine (Hauts Elfes), Vision nocturne ; arbalète à répétition (Recharge 6) — donnee-vo (V : seul `groups.json#elfe-noir`, aucun profil)
-- `TOS 17 l.300-318` **[créature·neuf]** Dark Elf City Lowborn — 5 40 40 30 30 50 40 45 45 40 30 13 ; arbalète de poing à répétition (Recharge 9) ; optionnels Frenzy, Stealthy (`l.315` « Champion, Frenzy » orphelin) — donnee-vo (V)
+- `TOS 17 l.282-296` **[créature·neuf]** Dark Elf — 5 40 40 30 30 50 40 40 40 40 30 13 ; Haine (Hauts Elfes), Vision nocturne ; arbalète à répétition (Recharge 6) ; optionnels Frenzy, Stealthy (p. 45) — donnee-vo (V : seul `groups.json#elfe-noir`, aucun profil)
+- `TOS 17 l.300-318` **[créature·neuf]** Dark Elf City Lowborn — 5 40 40 30 30 50 40 45 45 40 30 13 ; arbalète de poing à répétition (Recharge 9) ; optionnels Champion, Frenzy (p. 45) — donnee-vo (V)
 - `TOS 17 l.322-338` **[créature·neuf]** Dark Elf Highborn — 5 45 40 30 30 50 40 40 40 40 45 13 ; optionnels Champion, Corruption mentale, Protection 9 — donnee-vo (V)
 - `TOS 17 l.342-361` **[créature·neuf]** Dark Elf Wilderness Lowborn — 5 40 45 30 30 50 40 40 45 40 30 13 ; Belliqueux, Foulée (Forêt) ; optionnels Champion, Frénésie, Venin (Challenging) — donnee-vo (V)
 - `TOS 17 l.426-440` **[règle·neuf]** Options d'armure des elfes noirs — BE 3, légère +1, moyenne +3, casque +2 tête, bouclier +2, cape de dragon des mers +2 corps (Partielle) — donnee-vo (V)
@@ -1314,15 +1243,15 @@ Ordre : M CC CT F E I Ag Dex Int FM Soc B.
 - `TOS 17 l.846-860` **[table·neuf]** Gabarit Reaver Captain — CC+20 CT+20 F+10 I+20 Ag+20 FM+15 Soc+20 — donnee-vo (V)
 - `TOS 17 l.865-880` **[table·neuf]** Gabarit Corsair — CC+10 CT+5 F+5 I+10 Ag+10 FM+10 — donnee-vo (V)
 - `TOS 17 l.885-897` **[table·neuf]** Gabarit Bloodshade — CC+10 CT+20 F+10 I+15 Ag+20 FM+15 Soc+10 — donnee-vo (V)
-- `TOS 17 l.899-928` **[table·neuf]** Gabarit Scout (Shade, Dark Rider) — CT+15, puis +10 +15 +10 (colonne M absente, à relire au PDF) — donnee-vo (V)
+- `TOS 17 l.899-928` **[table·neuf]** Gabarit Scout (Shade, Dark Rider) — CT+15 I+10 Ag+15 FM+10 (p. 54) — donnee-vo (V)
 - `TOS 17 l.930-944` **[table·neuf]** Gabarit Assassin — CC+30 CT+20 F+10 I+20 Ag+20 Dex+10 Int+20 FM+20 Soc+10 ; 1-3 Dons de Khaine — donnee-vo (V ; `creatures.json#assassin` est un autre profil)
-- `TOS 17 l.949-985` **[table·neuf]** Gabarit Druchii Sorceress — Ag+10 Int+15 FM+15 Soc+10 (colonnes à relire) ; jusqu'à 5 sorts mineurs et 7 autres — donnee-vo (V)
+- `TOS 17 l.949-985` **[table·neuf]** Gabarit Druchii Sorceress — I+10 Int+15 FM+15 Soc+10 (p. 55) ; jusqu'à 5 sorts mineurs et 7 autres — donnee-vo (V)
 - `TOS 17 l.967-983` **[table·neuf]** Gabarit Supreme Sorceress — CC+5 I+20 Ag+10 Dex+10 Int+30 FM+30 Soc+20 ; jusqu'à 12 sorts — donnee-vo (V)
-- `TOS 17 l.995-1009` **[table·neuf]** Gabarit Witch Elf — table détruite (seul « +10 » lisible), à relire au PDF — donnee-vo (V)
+- `TOS 17 l.995-1009` **[table·neuf]** Gabarit Witch Elf — CC+10 F+10 I+10 Ag+10 FM+10 (p. 55) — donnee-vo (V)
 - `TOS 17 l.1014-1021` **[table·neuf]** Gabarit Hag — CC+20 F+10 I+20 Ag+20 Int+10 FM+20 Soc+10 — donnee-vo (V)
 - `TOS 17 l.1026-1029` **[table·neuf]** Gabarit Highborn Entourage — CC+10 CT+5 I+10 Ag+5 Dex+5 Int+10 Soc+15 (compétences en `l.1051-1057`) — donnee-vo (V)
-- `TOS 17 l.1043-1049` **[table·neuf]** Gabarit Beastmaster — CC+5 CT+10 I+5 Ag+5 Int+5 FM+5 (alignement à relire) — donnee-vo (V)
-- `TOS 17 l.1062-1080` **[table·neuf]** Gabarit Servant — CC+5 F+5 E+5 I+15 Ag+10 Dex+5 Int+5 Soc+15 (alignement à relire) — donnee-vo (V)
+- `TOS 17 l.1043-1049` **[table·neuf]** Gabarit Beastmaster — CC+5 CT+10 I+5 Ag+5 Int+5 FM+5 (p. 56) — donnee-vo (V)
+- `TOS 17 l.1062-1080` **[table·neuf]** Gabarit Servant — CC+5 F+5 E+5 I+15 Ag+10 Dex+5 Int+5 Soc+15 (p. 56) — donnee-vo (V)
 - `TOS 33 l.60-61` **[règle·neuf]** Espion : retirer Haine (Hauts Elfes) — scenario (V)
 - `TOS 40 l.9-30` **[table·neuf]** Générateur de noms elfes noirs — donnee-vo (S)
 - `TOS 40 l.35-41` **[espèce·neuf]** Compétences et Talents d'espèce « Dark Elf » (sans caractéristiques ni carrières) — donnee-vo (V : `species.json` = hauts-elfes et elfes-sylvains seulement)
@@ -1332,7 +1261,7 @@ Ordre : M CC CT F E I Ag Dex Int FM Soc B.
 - `TOS 17 l.366-391` **[créature·neuf]** Dark Steed — M9 CC25 F45 E35 I15 Ag30 Int10 FM10 Soc10 B22 ; Sabots +12 ; Bestial, Vision nocturne, Taille (Grande), Skittish — donnee-vo (V : `coursier` est un autre profil, aucun destrier noir)
 - `TOS 17 l.393-418` **[créature·republie]** Dark Pegasus — M8 CC45 F45 E40 I25 Ag40 Int15 FM25 B28 (mêmes chiffres) ; diffère : Vision nocturne au lieu d'Infravision, Vol 100 au lieu de 120, Sabots +12 (Pummel), Cornes +8 — variante:creatures.json#pegase-noir (V)
 - `TOS 17 l.442-467` **[créature·republie]** Naggarothi Cold One — M7 CC45 F45 E45 I25 Ag30 Int15 FM35 B30 ; Griffes +12, Morsure +7, Écailles +2 ; le profil `Lustria 74 l.19` a CC42 F42 et **n'est pas saisi** — donnee-vo (V : sondes `sang-froid|cold one|nauglir`)
-- `TOS 17 l.469-494` **[créature·republie]** Kharibdyss — mêmes caractéristiques, B68 au lieu de 72 ; Griffes +14, Morsure +9, Queue +8, BE 5 +2 écailles ; ajoute Many Heads 5, Belliqueux, Pisteur ; Venin (Difficult) — variante:creatures.json#kharibde (V ; traits `l.501-513` mêlés, à relire)
+- `TOS 17 l.469-494` **[créature·republie]** Kharibdyss — mêmes caractéristiques, B68 au lieu de 72 ; Griffes +14, Morsure +9, Queue +8, BE 5 +2 écailles ; ajoute Many Heads 5, Belliqueux, Pisteur ; Venin (Difficult) — variante:creatures.json#kharibde (V) (p. 46)
 - `TOS 17 l.515-562` **[créature·republie]** War Hydra — M6 CC45 F55 E55 I15 Ag35 Int15 FM25 B68 (F55 au lieu de 50) ; Serres +14, Morsure +8, Souffle feu ou poison ; Many Heads 5, Foulée (Montagnes, Marais) — variante:creatures.json#hydre (V)
 - `TOS 17 l.529-533` **[créature·republie]** Manticore — renvoi au CRB — present:creatures.json#manticore (V ; le profil 5e `CRB 106 l.297` diffère du profil saisi)
 - `TOS 17 l.564-565` **[trait·republie]** Many Heads (n) — identique à `CRB 115 l.152`, livre autorisé, **non saisi** dans `traits.json` — present:CRB (V : sondes `tête|têtes|heads`)
@@ -1357,7 +1286,7 @@ Ordre : M CC CT F E I Ag Dex Int FM Soc B.
 - `TOS 27 l.44-49` **[règle·neuf]** Soul Pacts — systeme-manquant (V : sondes `pacte d'âme|soul pact` ; `regles.json#sombre-pacte` est autre chose)
 - `TOS 27 l.51-53` **[talent·neuf]** Soul Pact — Max 4, elfes seuls — donnee-vo (V : absent de `talents.json`)
 - `TOS 28 l.6` **[règle·neuf]** Attribut de domaine : blessure et 3 DR au-delà du NI = effet de pacte — donnee-vo (V)
-- `TOS 28 l.8-24` **[table·neuf]** Sorceress Pacts : Hekarti (Spiteful Conjuration), Slaanesh (Object of Desire), Tzeentch (Reality Warp), Démon non aligné (Infernal Influence), plus Syphon Harm ; table brisée, à relire — donnee-vo (V)
+- `TOS 28 l.8-24` **[table·neuf]** Sorceress Pacts : Hekarti (Spiteful Conjuration ou Syphon Harm), Slaanesh (Object of Desire), Tzeentch (Reality Warp), Démon non aligné (Infernal Influence) (p. 64) — donnee-vo (V)
 
 Les 24 sorts : tous donnee-vo (V : `spells.json` n'a aucun sort au domaine `dhar` ; les 7 de `sorcellerie` et les 5 de `demonologie` sont d'autres sorts ; sondes de libellés FR/EN sans homonyme). NI, portée, cible, durée :
 
@@ -1434,13 +1363,13 @@ Aucun prix ni disponibilité donnés. Autres occurrences de ces noms dans `Sourc
 ### Véhicules et navires (`TOS 22-24`)
 
 - `TOS 22 l.18-19`, `24 l.30` **[véhicule·neuf]** Scourgerunner Chariot — Enc 15, porte 26, Exotique, 2 A, E50 B18, Choc M — donnee-vo (V : `vehicles.json` sans char elfe)
-- `TOS 22 l.21, 30`, `24 l.31` **[véhicule·neuf]** Cold One Chariot — 20, 30, Rare, 2 A, E60 B20, Choc M+1 — donnee-vo (V)
+- `TOS 22 l.21, 30`, `24 l.31` **[véhicule·neuf]** Cold One Chariot — 20, 30, Limitée (« Scarce »), 2 A, E60 B20, Choc M+1 — donnee-vo (V)
 
 Équipage, voile M(équipage), aviron, manœuvre, Taille, E, B, charge, traits. Aucun prix. Tous donnee-vo (V : `vehicles.json` sans navire elfe).
 
 - `TOS 22 l.35-36`, `24 l.36` **[navire·neuf]** Ravenship — 65, 10(18), 4(30), +1 DR, 50, 75, 180, 350, Blindage, Clinfoc ; 12 balistes — donnee-vo
 - `TOS 22 l.38-39`, `24 l.37` **[navire·neuf]** Storm Barque — 80, 11(35), –, –, 60, 75, 210, 450, Blindage, Clinfoc ; 18 balistes — donnee-vo
-- `TOS 24 l.5-6, 38` **[navire·neuf]** Wrackhold — 35, 8(20), 4(20), –, 40, 65, 150, 450 ; 2 balistes ; titré « New Boat Trait » sans règle — donnee-vo
+- `TOS 24 l.5-6, 38` **[navire·neuf]** Wrackhold — 35, 8(20), 4(20), –, 40, 65, 150, 450 ; 2 balistes (p. 60) — donnee-vo
 - `TOS 24 l.8-9, 39` **[navire·neuf]** Tidescourge — 3, 4(2), 3(2), +1 DR, 15, 35, 25, 120 — donnee-vo
 - `TOS 24 l.18-19, 44` **[navire·neuf]** Doomreaver — 10, nage 6(2), +2 DR, 30, 60, 100, 300, Captive Beast — donnee-vo
 - `TOS 24 l.21-22, 45` **[navire·neuf]** Death Fortress — 20, 6(2), –, 50, 60, 200, 600, Blindage, Captive Beast ; 3 balistes — donnee-vo
@@ -1468,7 +1397,7 @@ Aucun prix ni disponibilité donnés. Autres occurrences de ces noms dans `Sourc
 
 - `TOS 31 l.50-64` **[patron·neuf]** Valerion's Blackswords, environ 130 — scenario (V)
 - `TOS 32 l.64-85` **[patron·neuf]** Fell Brethren, 34 corsaires, 27 marins, 32 captifs — scenario (V)
-- `TOS 33 l.37` **[table·neuf]** Réseau Glass Thorn, 12 agents et couvertures — scenario (V ; table brisée)
+- `TOS 33 l.37` **[table·neuf]** Réseau Glass Thorn, 12 agents et couvertures — scenario (V) (p. 84)
 - `TOS 34 l.54-77` **[patron·neuf]** Khaine's Eyes — scenario (V)
 - `TOS 35 l.50-57` **[patron·neuf]** Scaleflayer Menagerie — scenario (V)
 - `TOS 37 l.66-79` **[patron·neuf]** Company of the Nightwake — scenario (V)
@@ -1500,23 +1429,11 @@ Aucun prix ni disponibilité donnés. Autres occurrences de ces noms dans `Sourc
 - `TOS 38 l.173-218` **[PNJ·neuf]** Haidrath — 5 60 45 40 30 70 60 40 55 60 40 13 — scenario
 - `TOS 38 l.220-244` **[PNJ·neuf]** Hulreth — 5 76 40 40 30 85 65 40 84 65 80 16 ; « Knife of Khaine » absent de la liste des Dons — scenario
 - `TOS 42 l.43-81` **[PNJ·neuf]** Duriath Helbane — 5 75 75 50 35 80 70 60 65 70 75 18 — scenario
-- `TOS 44 l.16-33, 48` **[PNJ·neuf]** Death Hag Kheitalla — 5 75 74 47 38 80 71 38 56 65 65 17 (compétences à relire) — scenario
+- `TOS 44 l.16-33, 48` **[PNJ·neuf]** Death Hag Kheitalla — 5 75 74 47 38 80 71 38 56 65 65 17 (p. 124) — scenario
 - `TOS 45 l.13-39` **[PNJ·neuf]** Kernethar Grimwitch — 5 54 34 31 36 68 55 50 70 70 41 16 — scenario
-
-### Défauts d'extraction
-
-- Doublons : fichiers `08/09/10`, `18/19`, `20/21`, `22/23`, `25/26`, `40/41`, `30` = `31 l.5-22`. `01-05` sans contenu. Contenus rangés sous un titre faux : armes à distance dans `20`/`21`, poisons et navires dans `22`/`23`, Kheitalla dans `44`, Grimwitch dans `45`.
-- **Dernière entrée des listes de compétences remplacée par « — p. NN »** : `17 l.542`, `31 l.119, 164, 196`, `32 l.140, 197, 245`, `33 l.143, 209`, `34 l.125, 158`, `35 l.159`, `37 l.159, 210`, `42 l.71`. Valeur à relire au PDF.
-- `17 l.496-515` : encadré Anath Raema au milieu du Kharibdyss. `17 l.533-563` : traits d'hydre et de manticore mêlés. `17 l.567-599` : table Harpy vide, traits éparpillés. `17 l.615-661` : Helldrake coupé en deux autour du juvénile. `17 l.420-424` : deux lignes « Optional Traits » (Dark Pegasus et Dark Steed ?). `17 l.705-732` : traits de Helldrake et armures de Doomfire dans l'Anointed.
-- `17 l.821` : talents des chevaliers illisibles. `17 l.906` : colonne M absente. `17 l.963-985`, `l.995-999`, `l.1023-1080` : équipements et talents décalés d'un gabarit à l'autre.
-- `18 l.13` : table de mêlée écrasée dans une cellule. `20 l.29` / `22 l.7` : Hushalta coupée.
-- `28 l.8-156` : en-têtes et textes de sorts entrelacés (Chillwind/Disturbing Voices, Dominion, Memory Leech, Power of Darkness) ; table des pactes brisée ; « ignores Hekarti Armour Points » à relire.
-- `16 l.44-57` : colonnes A-D lisibles mais sauts `<br>` ; `33 l.37` : table du réseau en une cellule ; `33 l.54, 69-71`, `33 l.92-100` : paragraphes déplacés.
-- `44 l.26` : compétences de Kheitalla presque identiques à celles de Helbane (`42 l.71`) : à relire au PDF.
 
 ### Non vérifié
 
-- Aucun PDF relu : toutes les valeurs viennent du Markdown.
 - Talents et compétences des gabarits et PNJ non sondés un à un (noms LDB/CRB supposés présents) ; seuls Soul Pact et Gifts of Khaine sont établis neufs.
 - Variantes 5e des atouts d'arme (Fine, Salve, Répétition, Recharge) non comparées valeur par valeur ; « Salve 6 » de TOS face à `qualities.json#salve` (AA) : S.
 - `Sea Wardens of Cothique`, `The Corsairs of Captain Flariel`, `High Elf Player's Guide` non lus : doublons possibles avec leurs lots.
@@ -1551,7 +1468,7 @@ Classement après `→`. `[V]` = sonde faite ; `[S]` = supposé.
 #### 01 — Le royaume de Cothique
 - `SWC 01 l.5-72` récit (géographie) → scenario
 - `SWC 01 l.33-39` **[règle·neuf]** Cartes magiques des Îles Changeantes — Test combiné Savoir (Magie) Difficile (−10) + Navigation, lire l'elthárin → donnee-vo [V] (`Shifting Isles|Îles Changeantes` : rien)
-- `SWC 01 l.40-48` **[règle·neuf]** Navigation des Îles Changeantes — 1 Test de Navigation/jour ; sans Seconde vue −2 DR, carte lue +2 DR, wayshard +1 DR → donnee-vo [V] ; tirets fondus, à relire au PDF
+- `SWC 01 l.40-48` **[règle·neuf]** Navigation des Îles Changeantes — 1 Test de Navigation/jour ; sans Seconde vue −2 DR, carte lue +2 DR, wayshard +1 DR → donnee-vo [V] (p. 6)
 - `SWC 01 l.49-72` **[table·neuf]** Through the Mists — +4 : arrivée en avance ; 0/+3 : réussite ; −0/−1 : échouage 2d10 h ; −2/−4 : dérive 100+1d100 milles ; −5 : retour au point d'entrée → donnee-vo [V]
 - `SWC 01 l.73-129` récit (13 lieux, sans valeur) → scenario
 - `SWC 01 l.130-195` récit (culture, conseil des sept, armée ; Eagleclaw, hawkships, Skycutters nommés) → scenario
@@ -1612,7 +1529,7 @@ Classement après `→`. `[V]` = sonde faite ; `[S]` = supposé.
 - `SWC 02 l.1149-1193` récit (Spites, superstitions, bois d'étoile) → scenario
 - `SWC 02 l.1194-1198` **[lieu·neuf]** Starwood Grove — Test de Calme +2 DR ; créatures du Chaos : Calme Accessible (+0) pour entrer, sinon Fatigued → scenario
 - `SWC 02 l.1199-1230` récit (Ceyluii ; détecter ses sorts Très Difficile −30, malédictions rompues au bois d'étoile) → scenario
-- `SWC 02 l.1231-1247` **[PNJ·neuf]** Ceyluii, Shrike (Spite) — M4 CC50 CT53 F19 E35 I60 Ag88 Dex56 Int45 FM83 Soc51 B1 → scenario (B1 à relire au PDF)
+- `SWC 02 l.1231-1247` **[PNJ·neuf]** Ceyluii, Shrike (Spite) — M4 CC50 CT53 F19 E35 I60 Ag88 Dex56 Int45 FM83 Soc51 B1 → scenario (p. 63)
 - `SWC 02 l.1248-1287` 11 monuments et sites, sans valeur → scenario
 - `SWC 02 l.1288-1343` **[PNJ·neuf]** Cireon Fleetcrest — M5 CC39 CT32 F29 E32 I68 Ag56 Dex62 Int75 FM49 Soc64 B12, Argent 4 ; 4 manigances → scenario
 - `SWC 02 l.1344-1396` **[PNJ·neuf]** Revna Tharvig, espionne norse — M4 CC38 CT48 F49 E50 I33 Ag34 Dex39 Int41 FM34 Soc37 B17 ; déguisement percé par Intuition Difficile (−10) → scenario
@@ -1630,18 +1547,18 @@ Classement après `→`. `[V]` = sonde faite ; `[S]` = supposé.
 - `SWC 03 l.125-127` **[objet·neuf]** Dark Venom — Résistance Difficile (−10), sinon Blessure purulente immédiate → donnee-vo [V] (`trappings.json` : lotus noir seul ; `Temple of Spite 23 l.13` donne d'autres valeurs : Difficile −20, Inconscient + 2 Empoisonné)
 - `SWC 03 l.128-130` **[règle·republie]** Dons de Khaine (PNJ) — action gratuite, 1 point de Chance → donnee-vo (source : `Temple of Spite 29`, talent) [V]
 - `SWC 03 l.131-133` **[talent·republie]** Dance of Doom — +2 DR Esquive → donnee-vo (identique à ToS 29) [V]
-- `SWC 03 l.137-141` **[talent·republie]** texte sous « Rending Stars » = Hand of Khaine de ToS 29 (Représentation (Danse) / Calme opposé, Surpris) → donnee-vo [V]
+- `SWC 03 l.137-141` **[talent·republie]** Hand of Khaine, comme ToS 29 (Représentation (Danse) / Calme opposé, Surpris) → donnee-vo [V]
 - `SWC 03 l.142-143` **[talent·republie]** Touch of Khaine — +2 DR Corps à corps (ToS : +3) → donnee-vo [V]
 - `SWC 03 l.144+` **[arme·neuf]** Rending Stars — 15/–, Enc 0, Exotique, portée BF×4, +BF+1, Undamaging → donnee-vo [V] (`trappings.json` : seul #etoile-de-malepierre, autre arme)
 
 #### 04 — Charioteering
 - `SWC 04 l.5-12` **[règle·neuf]** Encombrement d'équipage par Taille (2 / 5 / 10 / 30 Enc), attelage = Enc total /10 → donnee-vo [V] (`docs/raw/4e/combat.md:1824` : seul le passager humain ≈ 10 Enc, concordant ; barème par Taille et dixième non trouvés)
 - `SWC 04 l.15-31` **[table·republie]** Cart, Light/Medium/Heavy Wagon (20/75/100/125 CO ; E25-50 ; B10-95) → present:vehicles.json#charrette, #chariot-leger, #chariot-moyen, #chariot-lourd [V] (valeurs concordantes ; « chariot » FR = *wagon*)
-- `SWC 04 l.15-31` **[véhicule·neuf]** Light Chariot — 80 CO, Enc 10, Carries 16, Exotique, 2 bêtes, E35, B10 → donnee-vo [V] (aucun char de guerre dans `vehicles.json`)
-- `SWC 04 l.15-31` **[véhicule·neuf]** Medium Chariot — 110 CO, 20, 24, 2-4, E50, B20 → donnee-vo
-- `SWC 04 l.15-31` **[véhicule·neuf]** Tiranoc Chariot — 440 CO, 15, 24, 2, E50, B20 → donnee-vo
-- `SWC 04 l.15-31` **[véhicule·neuf]** White Lion Chariot — 440 CO, 25, 24, 2, E50, B20 → donnee-vo
-- `SWC 04 l.15-31` **[véhicule·neuf]** Heavy Chariot — 150 CO, 50, 32, 4, E50, B30 → donnee-vo
+- `SWC 04 l.15-31` **[véhicule·neuf]** Light Chariot — 80 CO, Enc 10, Carries 16, Exotique, 2 bêtes, E35, B10, Strike M/2 (p. 76) → donnee-vo [V] (aucun char de guerre dans `vehicles.json`)
+- `SWC 04 l.15-31` **[véhicule·neuf]** Medium Chariot — 110 CO, 20, 24, 2-4, E50, B20, Strike M (p. 76) → donnee-vo
+- `SWC 04 l.15-31` **[véhicule·neuf]** Tiranoc Chariot — 440 CO, 15, 24, 2, E50, B20, Strike M+1 (p. 76) → donnee-vo
+- `SWC 04 l.15-31` **[véhicule·neuf]** White Lion Chariot — 440 CO, 25, 24, 2, E50, B20, Strike M+1 (p. 76) → donnee-vo
+- `SWC 04 l.15-31` **[véhicule·neuf]** Heavy Chariot — 150 CO, 50, 32, 4, E50, B30, Strike M (p. 76) → donnee-vo
 - `SWC 04 l.33-46` **[table·neuf]** Vitesse et pénalité de manœuvre : M 1-4 / 5-8 / 9-12 / 13-16 / 16+ → 0 à −4 DR ; charrette −2 DR de plus → systeme-manquant
 - `SWC 04 l.47-64` **[règle·neuf]** Attaques contre char ; Tir ciblé −20 ; Critique : plateforme (½ Dégâts à un passager), harnais (−4 DR), roues → systeme-manquant (proche de `driving-mishap.json` et AA 10, sans les recouvrir)
 - `SWC 04 l.65-73` **[règle·neuf]** Frappe du char — M à la place du BF, petit véhicule M/2, Undamaging → systeme-manquant
@@ -1658,7 +1575,7 @@ Classement après `→`. `[V]` = sonde faite ; `[S]` = supposé.
 - `SWC 05 l.6-25` **[créature·republie]** White Lion — M8 CC55 F52 E48 I38 Ag42 Int15 FM50 B36, Armour 2, Bite +9 (Fast, Penetrating), Griffes +10, Fury, Grim 2, Large, Skittish, Stealthy, Stride, Tracker → variante:creatures.json#lion-de-guerre-de-chrace (Int 35, Soc 30, sans Nerveux ni Atouts d'arme ; options différentes) [V]
 - `SWC 05 l.26-40` **[créature·republie]** Great Eagle — M3 CC65 F44 E43 I55 Ag52 Int38 FM43 Soc25 B32, Large, Bite +6, Claws +8, Flight 100 → variante:creatures.json#grand-aigle (ZI : M2 F55 E43 I35 Ag40 B68, Énorme, Vol 120) [V]
 - `SWC 05 l.41-57` **[créature·neuf]** Kraken — M6 CC45 F80 E75 I35 Ag55 Dex35 Int10 FM65 B224, Monstrous, 8×Tentacules +9, Bec +12, Constrictor, Grim 3 → donnee-vo [V] (`creatures.json` : #leviathan, #leviathan-noir, #leviathan-phare, aucun kraken)
-- `SWC 05 l.58-95` **[créature·neuf]** Flamespyre Phoenix — CC70 F54 E53 I55 Ag52 Int40 FM50 Soc25 B40, M absent ; Flight 100, Bite +7, Claws +9, Ward 8+ → donnee-vo [V] (aucun phénix au bestiaire)
+- `SWC 05 l.58-95` **[créature·neuf]** Flamespyre Phoenix — M3 CC70 F54 E53 I55 Ag52 Int40 FM50 Soc25 B40 (p. 83) ; Flight 100, Bite +7, Claws +9, Ward 8+ → donnee-vo [V] (aucun phénix au bestiaire)
 - `SWC 05 l.72-84` **[table·neuf]** Phénix et vents tourbillonnants (1d10) → donnee-vo (complète `vents-tourbillonnants.json`) [S]
 - `SWC 05 l.85-95` **[trait·neuf]** Attuned to Magic, Vulnerable to Cold (−4 DR), Wake of Fire (En flammes), Phoenix Reborn (NI 2, 2d10 Rounds) → donnee-vo [V] (`traits.json` : aucun)
 - `SWC 05 l.96-107` **[créature·neuf]** Frostheart Phoenix — M2 CC75 F60 E60 I40 Ag52 Int40 FM60 Soc25 B48, Armour 2 (8), Flight 80 → donnee-vo [V]
@@ -1682,25 +1599,12 @@ donnee-vo 31 · present 3 · scenario 66 · systeme-manquant 10 · variante 7 ·
 
 ### Défauts d'extraction
 
-- `01 l.45` modificateurs de navigation fondus en une ligne, les « 0 » sont des puces : à relire au PDF.
-- `01 l.49-72` table Through the Mists éclatée, « off course b…y » coupé (100+1d100 milles).
-- `02 l.60-65` table des peines en cellules `<br>`, mots coupés (« plaintif », « clifs »).
-- `02 l.673-699` titres « Celestial Observatory » et « Palace of Respite » accolés, paragraphes des deux colonnes mêlés.
-- `02 l.842-877` bloc de profil d'Illorahin coupé par la boîte « Whispers on the Waves » ; compétence « Tidcutter ».
-- `02 l.1320-1343` « Reverse Psychology » mêlé au profil de Cireon.
-- `03 l.28` « Prince Dalloran's Udgement J » (titre brisé) ; paragraphes « Pertinence » de `l.6-49` détachés de leur intrigue.
-- `03 l.131-143` intertitres des Dons de Khaine décalés (« Hand of Khaine » porte l'explosion du Heart of Woe ; « Rending Stars » porte Hand of Khaine) ; confronté à `Temple of Spite 29` : à relire au PDF.
-- `03 l.144+` table des Rending Stars en une cellule.
-- `04 l.15-31` table des véhicules hors format : colonne Strike illisible (« M / — p. 2 », « M + — p. 1 ») : à relire au PDF.
-- `04 l.86-94, 128-155, 198-216` tables éclatées ; la ligne « Jink » de Trample and Crush est à la place de « Crash » ; bornes « Failure −0 à −5 / Crash −6 » à relire.
-- `04 l.167-173` « 40 CG » (CO/GC).
-- `05 l.63-67` Flamespyre Phoenix sans colonne M : à relire au PDF.
-- `05 l.73-84` table : « ff » perdu (« Modifer », « Te »).
-- `07` index partiellement en tableau.
+- Le livre imprime la compétence « Tidcutter » au profil d'Illorahin (p. 49).
+- À la ligne « Jink » (−3 DR) de Trample and Crush, le livre imprime le texte d'un Crash (p. 79).
+- Le livre imprime « 40 CG » pour le prix du Tidecutter (p. 79).
 
 ### Non vérifié
 
-- Aucune valeur relue au PDF.
 - Talents, traits et sorts cités dans les profils de PNJ : non réconciliés un à un (renvois à des livres tiers, rien n'y est défini).
 - Équivalences de noms FR non trouvées : absences SUPPOSÉES au-delà des motifs sondés.
 - Sondes : `src/data`, `projets`, `docs/raw`, `src/engine` (hors générés et tests), et `Source/*/*.md` pour les reprises.
@@ -1746,7 +1650,7 @@ Convention : `neuf` = absent des livres intégrés ; `republie` = déjà couvert
 
 #### Liriwen (l.109-225) : 4 accroches et 1 aventure, récit
 - `HOW 01 l.119-129` **[PNJ·neuf]** Liriwen Amberbloom, espion elfe sylvain (Argent 3) : M5 CC40 CT36 F28 E24 I50 Ag43 Dex44 Int44 FM43 Soc38 B10 ; Animosité (guetteurs), Armure 1, Arme +2 — scenario (sonde `Liriwen|Amberbloom` : rien)
-- `HOW 01 l.152-179` **[PNJ·neuf]** Valette « The Baron » Meyer, cheffe de gang (Argent 3) : M4 CC44 CT25 F43 E44 I29 Ag28 Dex34 Int39 FM41 Soc46 B16 ; Armure 2, Arme +8, À distance +9 (bloc coupé, voir Défauts) — scenario (sonde `Valette|La Baronne` : rien ; Starter Set VO)
+- `HOW 01 l.152-179` **[PNJ·neuf]** Valette « The Baron » Meyer, cheffe de gang (Argent 3) : M4 CC44 CT25 F43 E44 I29 Ag28 Dex34 Int39 FM41 Soc46 B16 ; Armure 2, Arme +8, À distance +9 (Bribery et Charm imprimés sans valeur) (p. 11) — scenario (sonde `Valette|La Baronne` : rien ; Starter Set VO)
 - `HOW 01 l.212-224` **[PNJ·neuf]** Soldat nain Harataki (Argent 3) : M3 CC45 CT45 F30 E45 I30 Ag30 Dex45 Int40 FM50 Soc20 B14 ; Armure 2, Arme +7 — scenario (sonde `Harataki|Vilda` : rien)
 - `HOW 01 l.181-187` **[activité·neuf]** Avec Liriwen, « Observer une cible » ou « Dernières nouvelles » passent d'Intermédiaire (+0) à Accessible (+20), l'employeur présent ; ou il les mène seul ; maladresse : repéré — variante:src/data/activities.json#observer-une-cible (et `#dernieres-nouvelles` : difficulté et délégation)
 - `HOW 01 l.194` **[mercenaire·neuf]** Tarifs de Liriwen : 3/– tâche, 9/– jour, 3 CO semaine, ou information, ou Délice de Ranald — variante:docs/raw/4e/economie.md#mercenaires (24 × Argent 3 = 3 CO 12/–)
@@ -1754,7 +1658,7 @@ Convention : `neuf` = absent des livres intégrés ; `republie` = déjà couvert
 
 #### Henrietta (l.226-314) : 5 accroches et 1 aventure, récit
 - `HOW 01 l.236-247` **[PNJ·neuf]** Henrietta « Corny » Cornflower, servante halfling (Argent 5) : M3 CC15 CT37 F19 E20 I35 Ag30 Dex47 Int38 FM44 Soc45 B8 ; Opinions tranchées (Bronze −10, Or +10) — scenario (sonde `Cornflower` : rien)
-- `HOW 01 l.289-299` **[activité·neuf]** Avec Henrietta, « Réputation » coûte la moitié du revenu maximal et le Test devient « Easy (+10) » (à relire au PDF) ; Échec stupéfiant : elle prend ses distances — variante:src/data/activities.json#reputation (coût, difficulté)
+- `HOW 01 l.289-299` **[activité·neuf]** Avec Henrietta, « Réputation » coûte la moitié du revenu maximal et le Test devient « Easy (+10) » (p. 17) ; Échec stupéfiant : elle prend ses distances — variante:src/data/activities.json#reputation (coût, difficulté)
 - `HOW 01 l.291-299` **[mercenaire·neuf]** Refuse un employeur de Bronze ; 3/– tâche, 9/– jour, 3 CO 4/– semaine ; Homme de main d'un personnage Or pour la moitié de son revenu — variante:docs/raw/4e/economie.md#mercenaires (tarif, condition de Statut, entretien d'Homme de main)
 - `HOW 01 l.305-307` **[objet·neuf]** Remède d'Henrietta : Brise-cœur dilué, 2 États Empoisonné seulement — variante:src/data/trappings.json#« Brise-cœur » (dose diluée ; objet d'intrigue)
 - `HOW 01 l.255-288` **[lieu·neuf]** Grey Lady Reform Society, Ella von Leyen, Rupert Lehman (vampire), sans profil — scenario (sonde `von Leyen|Grey Lady` : seul « Dame Grise » homonyme dans `locations.json`)
@@ -1809,7 +1713,7 @@ Convention : `neuf` = absent des livres intégrés ; `republie` = déjà couvert
 #### Diel Ulricsson (l.280-385) : 4 accroches et 1 aventure, récit
 - `POW2 01 l.300-314` **[patron·neuf]** Diel Ulricsson (Argent 4) : M4 CC60 CT31 F45 E72 I79 Ag48 Dex36 Int61 FM84 Soc81 B26 ; Armure 5, Haine (Hommes-bêtes), Mutation (Esprit solitaire), Fléau-encensoir +9, Marteau +8 — scenario (sonde `Ulricsson` : rien)
 - `POW2 01 l.325-332` **[arme·neuf]** Fléau-encensoir (2 mains) : 3 CO, Enc 2, Exotique, Longue, +BF+5 ; Perturbante, Percutante, Épuisante, À enroulement ; +DR États En flammes. RM 02 l.727-730 : 5 CO et *Dangereuse* en plus — donnee-vo (sonde `encensoir` : seul `trappings.json` « Encensoir de la peste », skaven, autre arme)
-- `POW2 01 l.346-359` **[créature·neuf]** Momie des tourbières : M4 CC35 (25 dans RM) F25 E50 I5 Ag10 Dex15 B14 ; Souffle 1 (poison), Fabriqué, Corruption (mineure), Vision dans le noir, Peur 3, Infecté, Infestation, Insensible à la douleur, Arpenteur des marais, Territorial, Mort-vivant, Instable, Arme +6 ; Corps à corps 55 (l.359, déplacée) — donnee-vo (sonde : `creatures.json#momies` est la momie générique, autre profil)
+- `POW2 01 l.346-359` **[créature·neuf]** Momie des tourbières : M4 CC35 (25 dans RM) F25 E50 I5 Ag10 Dex15 B14 ; Souffle 1 (poison), Fabriqué, Corruption (mineure), Vision dans le noir, Peur 3, Infecté, Infestation, Insensible à la douleur, Arpenteur des marais, Territorial, Mort-vivant, Instable, Arme +6 ; Corps à corps 55 (p. 34 de RM) — donnee-vo (sonde : `creatures.json#momies` est la momie générique, autre profil)
 - `POW2 01 l.368-374` **[activité·neuf]** « Bear Witness » : Recherche de savoir ouverte à toute classe, Théologie ou Sigmar ; illettré : Intelligence Complexe (−10) ; 1d10 1-3 : savoir jugé blasphématoire ; d100 ≤ points de Destin : tout marteau tenu est magique tant que les préceptes sont suivis — variante:src/data/activities.json#recherche-de-savoir (accès, risque, bénédiction)
 - `POW2 01 l.316-324` **[lieu·neuf]** The Wyrm and the Bucket (taverne sous un squelette de dragon) ; The Fifth Angle (`l.65-71`) ; aucune valeur — scenario
 
@@ -1822,7 +1726,7 @@ Convention : `neuf` = absent des livres intégrés ; `republie` = déjà couvert
 - `TAV 04 l.25-32` **[table·neuf]** Rang aléatoire 2d10, urbain ou rural (Bronze 2-12 dans les deux) — donnee-vo (même sonde)
 - `TAV 04 l.12-49, 05 l.54-86` **[table·neuf]** 12 styles de noms, exemples à l'appui — donnee-vo
 - `TAV 06 l.8-45` **[table·neuf]** 100 noms de taverne (d100) — donnee-vo (sonde `générateur de taverne` : rien)
-- `TAV 07 l.8-21` **[table·neuf]** Description rapide : 1d10, +5 Argent, +10 Or ; 11 ambiances — donnee-vo
+- `TAV 07 l.8-21` **[table·neuf]** Description rapide : 1d10, +5 Argent, +10 Or ; 10 ambiances (p. 7) — donnee-vo
 
 #### 08-09 Particularités
 - `TAV 08 l.10-37` **[table·neuf]** Particularités : 2d10, +5 Argent, +10 Or ; prix +25 %, moitié prix, rang de chère ±1, 2d10 pintes restantes, piège à aiguille (Escamotage +0, Résistance −20), tournois (+2d10 clients, mises doublées, Alvatafl 3 CO) — donnee-vo
@@ -1836,7 +1740,7 @@ Convention : `neuf` = absent des livres intégrés ; `republie` = déjà couvert
 #### 12-15 Personnel (profils M CC CT F E I Ag Dex Int FM Soc B)
 - `TAV 12 l.8-20` **[PNJ·neuf]** Aubergiste médiocre (Argent 1) : 4 30 30 30 30 30 35 30 35 30 40 12 ; Dague +5 — donnee-vo (sonde `creatures.json` « tavernier|aubergiste » : rien)
 - `TAV 12 l.21-33` **[PNJ·neuf]** Aubergiste (Argent 1) : 4 30 30 35 35 30 35 35 35 30 40 12 ; Dague +5 — donnee-vo
-- `TAV 12 l.64-75` **[PNJ·neuf]** Aubergiste de qualité (Argent 5, titre l.34 détaché) : 4 30 30 40 40 40 40 40 40 30 50 15 ; Coup-de-poing +6, Dague +6 — donnee-vo (rattachement à relire au PDF)
+- `TAV 12 l.64-75` **[PNJ·neuf]** Aubergiste de qualité (Argent 5) : 4 30 30 40 40 40 40 40 40 30 50 15 ; Coup-de-poing +6, Dague +6 — donnee-vo (p. 14)
 - `TAV 12 l.35-47` **[PNJ·neuf]** Aubergiste excellent (Or 1) : 4 30 30 45 45 45 45 45 45 45 55 16 — donnee-vo
 - `TAV 12 l.51-62` **[PNJ·neuf]** Factotum (Bronze 1) : 4 30 30 35 35 30 35 30 30 30 35 12 — donnee-vo (sonde « serviteur|serveur » : rien)
 - `TAV 12 l.76-87` **[PNJ·neuf]** Serveur (Bronze 3) : 4 30 30 40 40 35 40 30 30 30 35 15 ; Dague +6 — donnee-vo
@@ -1881,7 +1785,7 @@ Convention : `neuf` = absent des livres intégrés ; `republie` = déjà couvert
 #### 21-23 Clientèle
 - `TAV 21 l.10-31` **[table·neuf]** Clients : 2d10, +5 Argent, +10 Or ; environ 28 groupes avec difficulté de Ragot (+40 à −30), joueurs (Pari 25+3d10 à 30+4d10, tricheur 20 %) — donnee-vo (sonde `tables.json` : aucune)
 - `TAV 22 l.6-19` **[table·neuf]** Clients criminels : d10, +5, +10 ; receleur (bijoux 10 CO pour 4), braconnier (6 s), coupe-bourse 25+4d10, duelliste, prêtre-voleur, escroc — donnee-vo
-- `TAV 23 l.6-21` **[table·neuf]** Clients exotiques : d10, +5, +10 ; 20 entrées dont médecin (Guérison 30+3d10), prêtre de Sigmar (Prière 35+4d10), sorcier patenté (35+4d10) — donnee-vo
+- `TAV 23 l.6-21` **[table·neuf]** Clients exotiques : d10, +5, +10 ; 15 entrées sur 20 résultats (p. 23), dont médecin (Guérison 30+3d10), prêtre de Sigmar (Prière 35+4d10), sorcier patenté (35+4d10) — donnee-vo
 
 #### 24-25 Jeux et spectacles
 - `TAV 24 l.8-14` **[règle·neuf]** Mises par rang : 3 s, 2/–, 1 CO ; maison sans jeux : Perception du personnel tous les 10 Rounds — donnee-vo (mises non sondées dans `tavernGames.json`)
@@ -1990,25 +1894,13 @@ Convention : `neuf` = absent des livres intégrés ; `republie` = déjà couvert
 | BAB | 1 | 0 | 0 | 28 | 4 | 33 |
 | **Total** | 20 | 21 | 2 | 76 | 39 | 158 |
 
-### Défauts d'extraction
-- `HOW 01 l.152-179` : profil de Valette coupé par « Liriwen's List » (Talents et Possessions en l.177-179) ; `l.162` Bribery, Charm sans valeur ; `l.212` titre « DWARF DWARF SOLDIER ».
-- `HOW 01 l.266-268` : titre « Quarant-What Now? » sans corps sous lui ; `l.299` « Easy (+10) » incohérent (à relire au PDF).
-- `POW1 01 l.28, 251, 332, 356` : bandeaux « PATRONS OF THE REIKL AND » dans le texte ; `l.167-183` bloc de la Garde maritime sans titre (placé sous « Outsourcing »).
-- `POW1 01 l.309-324` : « Elven Treasures » (l.312-318, 323) entrelacé avec l'aventure « Chamber Unbreachable » ; la légende de Warded est en l.323.
-- `POW2 01 l.32-34` : table de Wilhelm aplatie (`3†` sur une ligne) ; `l.354` « Swap-strider » (Swamp-strider) ; `l.359` Compétences de la Momie après l'aventure.
-- `TAV 01 = TAV 02` ; `12 = 13` ; `14 = 15` ; `18`, `19`, `20` répètent le même texte ; `05` répète `04` : pages découpées en fichiers doublons.
-- `TAV 08 l.12` (début de la particularité 3 et ligne 2 perdus), `09 l.8` (entrée 2 sans titre), `22 l.10` (entrée 1 amputée) : début de table perdu (à relire au PDF, absent du dépôt).
-- `TAV 07`, `08`, `09`, `21-23` : lignes de tables fusionnées (titre d'une entrée à la fin de la précédente) : bornes à relire au PDF.
-- `TAV 10 l.13-39` : « Staf » pour « Staff » ; table Or rangée dans `11`.
-- `TAV 12 l.34, 64-75` : titre « Quality Landlord » détaché de son profil ; `14 l.9-49` : traits des cuisiniers et videur placés sous d'autres titres (`Doormen`).
-- `TAV 21 l.29-31` : fin de la table Clients (21 à 30) écrasée en une cellule HTML.
-- `SOS 01 l.200-218` : bornes d100 détachées de leurs issues ; `l.310-319` table coupée en trois.
-- `SOS 01 l.180-193` : « Helena » pour « Halenna ».
-- `BAB 01 l.109-118` : titres « Cleanslate » et « Badwill » intervertis en colonnes ; `l.306-315` mots déplacés (Congeal) ; `l.437-455` table d'invocation aplatie ; `l.558-767` rappel des sorts en doublon (Badwill : portée et cible inversées en l.666 ; Godspakt : « Touch, 1 » contre « You »).
-- `BAB 01 l.531` « Trappings: Chalk » ; `l.535` « Curse of Ill-Fortune, Fatetheif ».
+### Incohérences imprimées par les livres
+- HOW : Bribery et Charm de Valette sans valeur (p. 11) ; Réputation avec Henrietta « Easy (+10) » (p. 17).
+- TAV : la table des particularités porte une entrée « 20–21 » puis une entrée « 21 » (p. 9).
+- POW2 et RM : trait « Swap-strider » de la Momie (POW2 p. 18, RM p. 34).
+- BAB : les cartes de sorts donnent Badwill « Range : AoE, Target : 1 » (p. 26) et Godspakt « Touch, 1 » (p. 28), contre « You » et la zone d'effet dans le corps (p. 6 et 10).
 
 ### Non vérifié
-- Aucun PDF des six livres dans le dépôt : toute valeur « à relire au PDF » reste ouverte.
 - Équivalences de noms FR/EN de traits, talents et compétences des profils : sondées seulement pour les cas cités ; « Infestation » et « Swamp-strider » sans libellé FR trouvé (SUPPOSÉ « Parasité » et talent Arpenteur).
 - Sorts de BAB : absence VÉRIFIÉE par nom FR probable et EN ; l'équivalence d'effet avec chacun des sorts d'ADE3 n'a pas été comparée.
 - Comparaison RM contre livres isolés : faite par phrases (script), pas relue ligne à ligne.
@@ -2026,7 +1918,7 @@ GMS, GMB, GMI, CVT, AAR, OSR, RM. VÉRIFIÉ = établi par une sonde ; SUPPOSÉ =
 
 | Livre | Apport neuf | Disposition proposée |
 |---|---|---|
-| GMS | listes de noms anglaises, table Trait/Motivation/Ambition/Manie (d100) ; le reste réimprime le LDB | registre (données), 2 écarts de valeurs à relire au PDF |
+| GMS | listes de noms anglaises, table Trait/Motivation/Ambition/Manie (d100) ; le reste réimprime le LDB | registre (données), 2 écarts de valeurs relus au PDF |
 | GMI | même contenu que GMS (diff de mots) | rien à prendre (doublon de GMS) |
 | GMB | 30 Motivations, 100 Destinées, 3 tables de tirage (accroches, liens, taverne), règles optionnelles, 3 PNJ | registre |
 | CVT | conversion 1re/2e → 4e | rien à prendre |
@@ -2066,7 +1958,7 @@ Systèmes manquants :
 - `GMI 01 l.124-140` **[règle·republie]** Animosité, Peur, Frénésie, Haine, Préjugé, Terreur — `present:psychology.json#animosite|peur|frenesie|haine|prejuge|terreur` — SUPPOSÉ sur les valeurs
 - `GMI 01 l.141-200` **[règle·republie]** Monnaie (1 CO = 20 pa = 240 s), revenus, vente à moitié prix, disponibilité (30/60/90, 15/30/45 %) — `present:LDB VF` — SUPPOSÉ
 - `GMI 01 l.170-176` **[objet·republie]** Bière 3 s, repas 1 pa, ration 2 pa, chambre commune 10 s, privée 10 pa, potion 10 pa — `present:trappings.json#biere-pinte|repas-auberge|chambre-commune-nuit|chambre-privee-nuit|potion-de-guerison` — VÉRIFIÉ (ration : id non identifié)
-- `GMS 01 l.67-75` **[table·republie]** PX : séance 75/100/150, aventure 100/150/200, campagne 125/200/250 — `variante:LDB 51 (VF) l.247-253` (la VF lit séance 75/100/125, campagne 150/200/250) — VÉRIFIÉ au `.md`, à relire au PDF des deux côtés
+- `GMS 01 l.67-75` **[table·republie]** PX : séance 75/100/150, aventure 100/150/200, campagne 125/200/250 — `variante:LDB 51 (VF) l.247-253` (la VF lit séance 75/100/125, campagne 150/200/250) — VÉRIFIÉ au `.md`, GMS confirmé au PDF (p. 2), VF lue au `.md`
 - `GMI 01 l.200-215` **[table·republie]** Achever une Carrière (5/10/15/20), Ambitions (+50 / +500 PX), coûts d'augmentation (25/10 … 520/440), Talent 100 + 100, sortie 100/200 — `present:advancementCosts.json#adv-0-5` et suivants — VÉRIFIÉ pour la première tranche
 - `GMS 01 l.76-112` **[table·republie]** Déplacement, coûts de trajet (diligence 2/1 pa par mile, barge 5/2, fiacre 3 par quartier, ferry 1 par 20 yards), liste des États — `present:LDB 51 (VF) l.178-194` (par km) ; États `present:etats.json` — VÉRIFIÉ
 - `GMS 01 l.114-130` **[état·republie]** Hémorragique, Sonné, Brisé, Surpris, Exténué, Inconscient, À terre — `present:etats.json#hemorragique|sonne|brise|surpris|extenue|inconscient|a-terre` — SUPPOSÉ sur la prose
@@ -2074,7 +1966,7 @@ Systèmes manquants :
   - Grande hache : « Hack, Impale, Tiring » — `variante:trappings.json#grande-hache` (catalogue : taille, percutante, épuisante)
   - Arc long : « Damaging, Precise » — `variante:trappings.json#arc-long` (catalogue : dévastatrice seule)
   - Pierre : prix « – », Dégâts BF — `variante:trappings.json#projectile-de-pierre` (2 s, dégâts nuls)
-- `GMS 01 l.166-184` **[armure·republie]** 15 pièces — `present:trappings.json#veste-de-cuir|justaucorps-de-cuir|plastron-de-cuir|cotte-de-mailles|heaume|…` ; Brassards « Arms, Body » : `variante:trappings.json#brassards` (Bras seuls ; à relire au PDF) — VÉRIFIÉ
+- `GMS 01 l.166-184` **[armure·republie]** 15 pièces — `present:trappings.json#veste-de-cuir|justaucorps-de-cuir|plastron-de-cuir|cotte-de-mailles|heaume|…` ; Brassards « Arms, Body » : `variante:trappings.json#brassards` (Bras seuls) ; « Arms, Body » est imprimé (p. 2) — VÉRIFIÉ
 - `GMI 01 l.276-283` « Creature Size » **[règle·republie]** Dévastatrice puis Percutante, dégâts × crans, Peur/Terreur, +10 pour toucher un petit, −2 DR en parade — `present:LDB VF` (Taille) — SUPPOSÉ
 
 ### GMB (GM Screen Booklet)
@@ -2085,7 +1977,7 @@ Systèmes manquants :
 #### 05-07 — Mener la partie
 - `GMB 05 l.13-27` Suivi de l'Avantage (jetons, dés) — conseil de table, rien.
 - `GMB 05 l.28-35` **[règle·neuf]** Avantage en grande mêlée : convertir en Nuée, ou réserve de groupe (gain par Round ≤ Bonus d'Initiative ; perte d'un membre = −2) — `variante:reglesOptionnelles.json#combat-aa-avantage-groupe` (AA 11 : réserves par camp, autre mécanique) — VÉRIFIÉ
-- `GMB 06 l.5-20` Retirer l'Avantage (tir, dégâts passifs, retraite) — conseil ; « un tir réussi ne donne pas d'Avantage » contredit « blesser sans Test opposé : +1 » de GMI 01 (`Gain +1 Advantage for`) — à relire au PDF
+- `GMB 06 l.5-20` Retirer l'Avantage (tir, dégâts passifs, retraite) — conseil ; « un tir réussi ne donne pas d'Avantage » contredit « blesser sans Test opposé : +1 » de GMI 01 (`Gain +1 Advantage for`) (les deux sont imprimés : GMB p. 8 ; GM Screen p. 2)
 - `GMB 06 l.21-25` **[règle·neuf]** Créature sans Trait Arme : pas d'attaque normale — `variante:LDB VF / src/noyau/mains-nues-creature.hors-store.test.ts` (le jeu la fait frapper à Mains nues, +BF +0) — VÉRIFIÉ
 - `GMB 06 l.26-35`, `07 l.5-14` Mort et survie à un prix (séquelles, Pactes) — conseil, renvois au LDB.
 - `GMB 07 l.15-18` **[règle·neuf]** Mort héroïque : +20 aux Tests de Psychologie dans une situation semblable — `systeme-manquant` (`rg` « mort héroïque » sur `docs/raw`, `git grep` sur `src/data` : rien) — VÉRIFIÉ
@@ -2112,7 +2004,7 @@ Systèmes manquants :
 #### 11 — Annexes
 - `GMB 11 l.6-75` **[table·neuf]** « I Need a Job! » d100 × 3 colonnes (Qui / Quoi / Pourquoi) — `donnee-vo` (`git grep` « accroche » sur `src/data` : rien) — SUPPOSÉ sur l'absence
 - `GMB 11 l.76-122` **[table·neuf]** « How Do I Know You Again? » d100 par 2, 50 liens — `donnee-vo` (CRB 076 l.49-61 : prose sans table) — VÉRIFIÉ
-- `GMB 11 l.123-168` **[table·neuf]** Événements de taverne d100 par 2, 50 entrées (47 lisibles) — `donnee-vo` (`git grep` « taverne » : aucune table) — SUPPOSÉ sur l'absence
+- `GMB 11 l.123-168` **[table·neuf]** Événements de taverne d100 par 2, 50 entrées (p. 26) — `donnee-vo` (`git grep` « taverne » : aucune table) — SUPPOSÉ sur l'absence
 - `GMB 11 l.169-279` **[table·neuf]** 100 Destinées (d100) — `donnee-vo` ; voisines : `tables.json#tableau-des-destinees-5e` (CRB, autre table, 32 rangs) et 10 exemples LDB 10 VF l.317-330, sans tirage — VÉRIFIÉ
 
 ### CVT (Conversion Tables) — rien à prendre
@@ -2187,21 +2079,13 @@ Comparaison par script (suites de 5 mots ; nombres et profils). Part de chaque c
 
 ### Défauts d'extraction
 
-- `GMS 01` : page unique, colonnes mêlées sur tout le fichier (l.5-130) ; titre « Dwarf Forenames Master Skill List » fusionné ; table des Manies à trous (lire la liste en clair de GMI).
-- `GMI 01` : table PX vide puis recopiée (l.180-199) ; « Advancement Costs » écrasé dans une cellule en `<br>` ; armures en `<br>`.
-- `GMB 08` : titres déplacés (Freedom/Control l.73-74, Survival/Perfection l.129-130, Violence/Respect l.147-148) : le texte de chaque Motivation se lit par contenu, pas par titre.
-- `GMB 11 l.33-72` : « I Need a Job! » : rangs 41-64 fusionnés et mêlés, rangs 65-70 absents — à relire au PDF.
-- `GMB 11 l.123-168` : taverne, rangs 15-20 et 55-56 absents — à relire au PDF.
-- `GMB 11 l.169-279` : lettres « g », « y », « p » perdues (rangs 02, 06, 15, 29, 32, 33, 36, 37, 38, 42, 45, 47, 49, 50, 56, 79, 81, 83, 89, 90).
-- `GMB 09 l.31` : titre « Kastor Erichson Umpy Hunter , J » ; `GMB 09 l.12` « N, Dieter's creations » (texte manquant).
-- `GMB 03` reprend le texte de `GMB 02` ; `GMB 04` porte la fin du thème Religion.
 - `AAR 06 l.1-27` répète la fin de `AAR 05` ; titre « the Abberslythe S Midwife J » (`03 l.5`).
-- `OSR` : fichiers 01/02, 05/06, 08/09, 11/12/13 identiques au titre près ; `OSR 03 l.147` : table des Corbeaux absente (lire `RM 04 l.164-170`).
+- `OSR` : fichiers 01/02, 05/06, 08/09, 11/12/13 identiques au titre près.
 - `CVT` : `01` et `02` identiques ; titres de fichiers sans rapport avec le contenu (« The Good Doktor », « Together ») ; cellules coupées (« Navigator p's Master », « Thu », « Interrogato »).
 
 ### Non vérifié
 
-- Aucune comparaison au PDF.
+- Comparaison au PDF limitée aux valeurs en doute, aux listes de noms et à la table Trait / Motivation.
 - GMS/GMI contre le LDB VF : prose des États, de la Psychologie, des règles et liste des Compétences non comparées ligne à ligne ; le LDB VO n'a pas été confronté.
 - CVT : existence de chaque Carrière, Compétence et Talent cible non sondée.
 - Équivalences EN/FR des épithètes et noms de clan.
@@ -2237,10 +2121,10 @@ Aucune des cinq aventures n'apporte de carrière, compétence, talent, miracle, 
 - `FOB 01 l.90-99` **[règle]** Feu dans les toiles (ambiance, sans valeur) — `scenario`
 - `FOB 01 l.100-112` **[table]** Petites araignées : Calme +0, −1 DR 1d10 h, venin → État au choix — `scenario`
 - `FOB 01 l.115-123` **[règle]** Rencontres (épouvantail emmêlé, mare piégée Agilité +0 = 1 B, sacoche) — `scenario`
-- `FOB 01 l.162-185` **[créature·neuf]** Épouvantail (M4 CC30 CT30 F35 E45 I30 Ag30 Dex35 Int20 FM10 Soc— B12, **à relire au PDF** ; Vision dans le noir, Peur 1, Magique, Insensible à la douleur, Foulée, Mort-vivant, Instable, arc +6 (50), épée +7 ; Mêlée (Base) 45, Projectiles (Arc) 40) — `donnee-vo` (sonde `épouvantail|scarecrow` : seul `props.json#epouvantail`, décor ; cadre « Fabriqué » au VDM 13)
+- `FOB 01 l.162-185` **[créature·neuf]** Épouvantail (M4 CC30 CT30 F35 E45 I30 Ag30 Dex35 Int20 FM10 Soc— B12, p. 9 ; Vision dans le noir, Peur 1, Magique, Insensible à la douleur, Foulée, Mort-vivant, Instable, arc +6 (50), épée +7 ; Mêlée (Base) 45, Projectiles (Arc) 40) — `donnee-vo` (sonde `épouvantail|scarecrow` : seul `props.json#epouvantail`, décor ; cadre « Fabriqué » au VDM 13)
 - `FOB 01 l.167` **[règle]** Cœur cloué : une Blessure critique au torse rompt l'animation ; tir visé CC −20 — `donnee-vo` (partie du profil ci-dessus)
 - `FOB 01 l.171-174` **[règle]** Capturer l'araignée (Charme/Commandement −20 puis −30) — `scenario`
-- `FOB 01 l.204-209` **[PNJ·neuf]** L'Émissaire (M5 CC33 CT33 F35 E35 I40 Ag40 Dex37 Int50 FM33 Soc43 B12, **à relire au PDF**) — `scenario`
+- `FOB 01 l.204-209` **[PNJ·neuf]** L'Émissaire (M5 CC33 CT33 F35 E35 I40 Ag40 Dex37 Int50 FM33 Soc43 B12, p. 10) — `scenario`
 - `FOB 01 l.223-228` **[PNJ·neuf]** Baron Araignée (6/55/35/56/56/60/60/65/45/50/25/20 ; Arboricole, PA 1, Morsure +7, Meneur, Vision nocturne, Terreur 1, Venin (moyen), épée +9) — `scenario`
 - `FOB 01 l.233-238` **[créature·neuf]** Mutant humain-araignée (4/35/33/35/35/40/37/37/33/33/15/12 ; au moins 2 parmi Arboricole, PA 1-2, Morsure +6, Rapide, Peur 1, Vision nocturne, Venin (moyen), Arme +7, Toile 40) — `donnee-vo` (sonde : `mutations.json#tete-bestiale-araignee-geante` seule, pas de créature)
 - `FOB 01 l.268-276` **[règle]** Chance que le Baron partage son plan (95 %, malus) — `scenario`
@@ -2303,7 +2187,7 @@ Aucune des cinq aventures n'apporte de carrière, compétence, talent, miracle, 
 - `FOH 05 l.149-159` **[créature·neuf]** Forestier (4/35/35/35/45/30/35/30/35/30/30/14) — `donnee-vo` (profil générique ; sonde `forestier` sur `creatures.json` : RIEN)
 - `FOH 05 l.160-172` **[créature]** Joyeux Bûcheron (4/45/30/45/40/30/40/30/30/30/35/15) — `scenario`
 - `FOH 05 l.173-181` **[PNJ]** Mulch-Rot (4/65/50/50/55/45/45/50/55/80/30/23) — `scenario`
-- `FOH 05 l.182-189` **[créature·republie]** Porte-peste (4/45/30/40/45/25/25/30/30/70/15/19) — `variante:creatures.json#porte-peste-de-nurgle` (CC 45/50, CT 30/40, E 45/50, Ag 25/30, Soc 15/20, B 19/21)
+- `FOH 05 l.182-189` **[créature·republie]** Porte-peste (4/45/30/40/45/25/25/30/30/70/15/19) — `variante:creatures.json#porte-peste-de-nurgle` (CC 45/50, CT 30/40, E 45/50, Ag 25/30, Soc 15/20, B 19/21) ; liste de traits commune avec Mulch-Rot, « Swamp-strider » à Mulch-Rot seul (p. 40)
 - `FOH 05 l.190-192` **[trait·republie]** Inflammable (Flammable) : En flammes sans Test, pertes doublées — `variante:traits.json#inflammable` (l'existant, BNO : dégâts maximum, extinction à l'eau seulement)
 - `FOH 05 l.196-206` **[créature·republie]** Homme-arbre mineur (5/50/20/50/55/35/40/20/40/60/20/42 ; PA 3, Arboricole, Sans peur, Inflammable, Magique, Taille (Grande), +9) — `variante:creatures.json#treekin` (M 0, CC 55, E 60, B 52 dans le catalogue, source BNO) ; `garde-robe.json#homme-arbre` s’inspire déjà de l’illustration p.41
 - `FOH 05 l.207-220` **[créature·neuf]** Homme-arbre rendu fou (5/50/20/50/55/25/40/20/20/20/20/34 ; PA 2, Corrompu, Infecté (Fièvre)) — `variante:creatures.json#treekin`
@@ -2337,7 +2221,7 @@ Aucune des cinq aventures n'apporte de carrière, compétence, talent, miracle, 
 - `SHP 01 l.131-160` **[PNJ]** Emil Hartmann (4/30/35/35/35/30/30/35/35/30/30/12) — `scenario`
 - `SHP 01 l.161-174` **[patron/mercenaire]** Compagnie des Défenses sauvages : 50 CO, moitié d'avance, ordres par Commandement/Intimidation — `scenario`
 - `SHP 01 l.175-231` **[créature]** Lancier (4/40/30/30/35/35/30/30/35/35/30/15), Épéiste (4/40/30/35/35/35/30/30/35/35/30/15), Arbalétrier (4/30/40/30/35/35/30/30/35/35/30/12) — `scenario` (compagnie nommée ; générique voisin `creatures.json#mercenaire-experimente`)
-- `SHP 01 l.232-292, l.316-355` **[PNJ]** Kurz (4/55/40/35/45/55/30/30/35/50/45/16), Artemius (4/50/40/35/40/40/30/30/35/40/30/15), Oder (4/50/40/30/40/40/…), Fuchs (4/40/45/30/40/40/30/30/35/40/50/15) — `scenario`
+- `SHP 01 l.232-292, l.316-355` **[PNJ]** Kurz (4/55/40/35/45/55/30/30/35/50/45/16), Artemius (4/50/40/35/40/40/30/30/35/40/30/15), Oder (4/50/40/30/40/40/30/30/35/40/30/15, p. 11), Fuchs (4/40/45/30/40/40/30/30/35/40/50/15) — `scenario`
 - `SHP 01 l.290-355` **[règle·neuf]** Combat de troupe : un Test par groupe ; −20 à 2 contre 1, −40 à 3 contre 1 ; table d'issues par DR ; chef en assistance — `systeme-manquant`
 - `SHP 01 l.357-397` récit : forêt, embuscade ; filets Immobilisants — `scenario`
 - `SHP 01 l.404-413` **[créature·republie]** Orque Bonecracker (4/35/30/35/45/20/25/20/25/35/20/14) — `present:creatures.json#orc` (caractéristiques identiques ; gourdin Assommante)
@@ -2360,7 +2244,7 @@ Aucune des cinq aventures n'apporte de carrière, compétence, talent, miracle, 
 - `SKC 01 l.82-107` **[PNJ]** équipage sans profil (9 membres et le chat) — `scenario`
 - `SKC 02 l.5-13` **[règle·neuf]** Suivi d'attitude (barème en tête) — `systeme-manquant`
 - `SKC 02 l.15-77` récit : chargement (Force −10, 4 DR), rumeurs — `scenario`
-- `SKC 02 l.78-98` **[véhicule·republie]** Cogue *Liebenswerte Adda* (équipage 15, voile 5 (8), Man. −1, taille 20, E40 B40, port 300 ; 4 canons moyens) — `variante:vehicles.json#cogue` (E45 B50 ; VO `Sea of Claws` 21 : taille 25, E45 B50)
+- `SKC 02 l.78-98` **[véhicule·republie]** Cogue *Liebenswerte Adda* (équipage 15, voile 5 (8), Man. −1, taille 20, E40 B40, port 300 ; 4 canons moyens) (p. 10) — `variante:vehicles.json#cogue` (E45 B50 ; VO `Sea of Claws` 21 : taille 25, E45 B50)
 - `SKC 02 l.115-131` **[maladie·republie]** Mal de mer — `present:maladies.json#mal-de-mer` et `present:maladies.json#mal-de-mer-temporaire`
 - `SKC 02 l.132-201` récit : repas, cale, sauvetage (Ramer −10) (1 ligne).
 - `SKC 02 l.202-210` récit : apparition du *Shadewraith* (1 ligne).
@@ -2374,25 +2258,18 @@ Aucune des cinq aventures n'apporte de carrière, compétence, talent, miracle, 
 - `SKC 02 l.429-441` **[arme·neuf]** Coup du Traître : portée 15, +7, Magique, Pistolet, Recharge 3 ; Marque du mutin : Calme +0 ou Pensées envieuses — `donnee-vo` (objet unique ; `present:mutations.json#pensees-envieuses`, SUPPOSÉ équivalent)
 - `SKC 02 l.431` **[objet]** *Liber Malefic Nautica*, sans mécanique — `scenario`
 
-### Défauts d'extraction
+### Incohérences imprimées par les livres
 
-- `Feast of Blood/01` : l.39 « Staf » ; l.49-52 paragraphe d'Esther coupé par son titre ; l.143-148 question « Vampire ? » mêlée à l'enlèvement ; l.176-182 table Épouvantail brisée (**à relire au PDF**) ; l.204-207 table Émissaire brisée (**à relire**) ; l.230 titre répété de l.220 ; l.283 « Very – Hard ( 30) » ; l.479-485 bloc « Spider Swarm » détaché, placé après les épilogues ; l.498-927 fiches prétirées brisées (tables doublées, Commandement 33/36 l.554, Discrétion 34/31 l.726, artefacts « — p. N »).
-- `Forest of Hate/03` : ordre des colonnes mêlé en l.5-127 (phrase dupliquée) ; l.169-178 table des prix et en-tête de page dans le texte ; l.268-272 « increase to . » (difficulté de Navigation de nuit déplacée) ; l.468 encart « Campaign Hooks » inséré dans le lieu 6.
-- `Forest of Hate/04` : l.12-38 traitements et encart « Ocular Discharge » entrelacés.
-- `Forest of Hate/05` : l.144 « The Olly Axemen J » ; l.182-189 profil Porte-peste inséré dans Mulch-Rot, traits communs ou non **à relire au PDF** ; l.260-283 table du marché aplatie (prix « 2 G », valeurs de Salzenmund/Middenheim à relire).
-- Incohérences du livre (FOH) : Modrek (03 l.189) / Mordrek (05 l.297) ; bandeaux 2 pa (03 l.191) / masques 5 pa (05 l.287).
-- `No Strings Attached/01` : l.69-106 titres Schnäker/Pumpf déplacés, talents et note de Schnäker dans le bloc Pumpf ; « Trowing » l.61 ; l.170-233 encarts de Myrtle entrelacés avec les attractions ; l.346-357 et l.379-394 tables d'indices aplaties.
-- `Skarok and a Hard Place/01` : l.95-99 compétences du Villageois renvoyées après le maire ; l.232-355 Kurz/Artemius/Oder/Fuchs entrelacés ; phrase des filets (l.378-394) mêlée ; l.536-600 titres de carte et « Ice Lake / Sinkhole » intervertis.
-- `Skeleton Crew` : `01` l.42 tableau des quarts aplati ; `02` l.12 suivi d'attitude aplati, l.86 bloc de la cogue aplati (colonnes taille/E/B à relire), l.78-114 puces et paragraphes entrelacés.
+- FOB : la nuée d'araignées (p. 18) porte la ligne de caractéristiques de l'Émissaire (p. 10) ; prétirés : Leadership 33 au total 36 (p. 20), Stealth 34 au total 31 (p. 22).
+- FOH : Modrek et Valaya, bandeaux à 2/- (p. 11) / Mordrek et Grungni, masques à 5/- (p. 43) ; Monk Nose à Zelebhorn « 2 GC » (p. 10) et « 2 G » (p. 42).
 
 ### Non vérifié
 
 - Absence en VF des cinq aventures : sondée par noms propres sur `Source/` ; seule trace, FOB dans `Les Vents de Magie`.
 - Sorts de Lorenz et d'Athanoc : ids non sondés un à un.
 - Fils d’Asuryan et Forestier : aucun libellé dans `creatures.json` (`git grep -i`), absence non sondée par valeur.
-- Traits et talents cités par les profils : non réconciliés un à un (« Belliqueux », « Champion », « Elite », « Horns Rating » de la Gueule, à relire).
+- Traits et talents cités par les profils : non réconciliés un à un (« Belliqueux », « Champion », « Elite », la Gueule porte « Horns Rating (Horned Helmet) », imprimé sans valeur, p. 22).
 - Équivalences `portail-d-ombre` = Shadowstep et « Pensées envieuses » = Jealous Thoughts.
-- Profils PDF : aucun relu au PDF.
 
 ## Inventaire VO — lot aventures-2 (MyEdO/game#7469)
 
@@ -2412,7 +2289,7 @@ Aucune des cinq aventures n'apporte de carrière, compétence, talent, miracle, 
 2. **Domaine de la Magie noire** (`CCF 05`, repris et élargi par `Temple of Spite/28`) : sorcellerie elfe noire avec son attribut de domaine.
 
 ### Réserves
-- Valeurs : lues dans l'extraction Markdown, aucun PDF ouvert.
+- Valeurs : profils et valeurs en doute relus aux pages des livres, sauf WBM (aucun PDF).
 - `VÉRIFIÉ` = établi par sonde ou lecture croisée ; le reste est SUPPOSÉ.
 
 ### Lecture
@@ -2446,7 +2323,7 @@ Références : `SOM 04` = `04 - The Spirit of Mondstille.md`.
 - `SOM 04 l.311-318` **[PNJ]** Puceheart — M4 CC25 CT35 F30 E30 I20 Ag35 Dex30 Int30 FM20 Soc20 B11 ; Animosité, Armure 1, Effrayé (Elfes), Infecté, Vision nocturne, Arme +7 ; Exténué — `variante:creatures.json#gobelin` (seule différence lue : CT 35 au lieu de 30) ; l'individu : `scenario`
 - `SOM 04 l.318` **[règle locale]** gobelins affamés = 1 État Exténué — `scenario`
 - `SOM 04 l.153-164` **[PNJ]** Rutger Lurchen — M4 CC42 CT33 F42 E55 I33 Ag45 Dex32 Int33 FM37 Soc32 B10 ; Arme (Épée) +8, À distance (Arquebuse) +9 — `scenario`
-- `SOM 04 l.166-173` **[PNJ]** Matilda Lurchen — compétences, talents, Arme (Dague) +5 ; tableau de caractéristiques absent — `scenario`
+- `SOM 04 l.166-173` **[PNJ]** Matilda Lurchen — compétences, talents, Arme (Dague) +5 ; M4 CC31 CT35 F38 E38 I35 Ag32 Dex37 Int38 FM38 Soc41 B10 (p. 8) — `scenario`
 - `SOM 04 l.182-189` **[PNJ]** Gerke et Gele Lurchen — M4 CC22 CT22 F27 E25 I31 Ag35 Dex36 Int25 FM26 Soc23 B10 ; Fuite ! — `scenario`
 - `SOM 04 l.435-445` **[PNJ]** Anthea Lurchen — M4 CC25 CT35 F29 E30 I34 Ag28 Dex36 Int32 FM31 Soc32 B10 ; Mutation peau translucide, Arme +2 — `scenario` ; la mutation : `present:mutations.json#peau-transparente`
 - `SOM 04 l.19-20, 9-33` **[règle·coutume]** Mondstille (bûche de Taal, bénédictions, cadeaux, festin), sans valeur chiffrée — fête `present:calendarIntercalary.json#mondstille` ; coutumes : récit
@@ -2461,7 +2338,7 @@ Références : `SOM 04` = `04 - The Spirit of Mondstille.md`.
 Cadre (supplément d'adversaires, pas une aventure) : sud de la Drakwald, de Carroburg au Schadensumpf ; durée non annoncée ; niveau : trois rencontres « Easy / Medium / Hard ».
 **Reprise** : `Tribes and Tribulations/04` (TT, intégré, `books.json#tribes-and-tribulations`) réimprime ce supplément avec des valeurs révisées ; les gabarits TT (`TT 03 l.365-483`) sont déjà saisis. Références : `CET` = `The Cluster-Eye Tribe/01 - The Cluster-Eye Tribe.md`.
 
-- `CET l.106-115` **[gabarit·republie]** Soldier — CC+5 F+5 E+5 I+10 FM+5 Soc+5 — `variante:creatureTemplates.json#soldat-tt` (CET ajoute Soc +5 ; à relire au PDF)
+- `CET l.106-115` **[gabarit·republie]** Soldier — CC+5 F+5 E+5 I+10 FM+5 Soc+5 — `variante:creatureTemplates.json#soldat-tt` (CET ajoute Soc +5 , p. 8)
 - `CET l.120-130` **[gabarit·republie]** Skirmisher — CT+5 I+10 Ag+10 FM+5 — `variante:creatureTemplates.json#tirailleur-tt` (CET : talent Marksman au lieu de Accurate Shot, pas d'arme de jet)
 - `CET l.135-145` **[gabarit·republie]** Elite — `variante:creatureTemplates.json#elite-tt` (CET ajoute le talent Feint)
 - `CET l.147-156` **[gabarit·republie]** Chief — `variante:creatureTemplates.json#chef` (CET : Corps à corps +20 au lieu de +15, Feint au lieu de Furious Assault, option Arc)
@@ -2491,17 +2368,17 @@ Cadre : équipage elfe noir du _Raptor's Talon_, côtes de la mer des Griffes (d
 - `CCF 04 l.69-79` **[gabarit·neuf]** Reaver Captain — CC+20 CT+20 F+10 E+10 I+20 Ag+20 Dex+10 Int+10 FM+20 Soc+20 ; compétences, 12 talents — `donnee-vo` (ToS 17 : E, Dex, Int absents, FM +15, talents différents)
 - `CCF 04 l.87-97` **[gabarit·neuf]** Chief Mate — +15/+10/+10/+10/+15/+15/+10/+5/+10/+15 (CC→Soc) — `donnee-vo`
 - `CCF 04 l.102-112` **[gabarit·neuf]** Corsair — CC+10 CT+5 F+5 E+5 I+10 Ag+5 Dex+5 FM+5 Soc+5 ; Maniement de deux armes, In-fighter, Sea Legs — `donnee-vo` (ToS 17 : CC+10 CT+5 F+5 I+10 Ag+10 FM+10)
-- `CCF 04 l.117-126` **[gabarit·neuf]** Ship's Crew — compétences +5/+10, Old Salt, Pilot, Sea Legs, Strong Swimmer — `donnee-vo` (tableau faux : à relire au PDF)
+- `CCF 04 l.117-126` **[gabarit·neuf]** Ship's Crew — compétences +5/+10, Old Salt, Pilot, Sea Legs, Strong Swimmer — `donnee-vo` (le livre imprime la ligne de l'Elfe noir et range les Compétences en Traits, p. 7)
 - `CCF 04 l.131-141` **[gabarit·neuf]** Oarsman — F+10 E+5 Soc+5 ; Résistance +15, Ramer +20 — `donnee-vo`
-- `CCF 04 l.143-176` **[gabarit·neuf]** Lookout — Perception +15, Fuite !, Old Salt, Sea Legs ; bonus de caractéristiques mal placés — `donnee-vo` (à relire au PDF)
-- `CCF 04 l.147-156` **[gabarit·neuf]** Beastmaster — six bonus (+5 +10 +5 +5 +5 +5), colonnes perdues ; Affinité avec les animaux, Claquer le fouet — `donnee-vo` (à relire au PDF)
-- `CCF 04 l.158-168` **[gabarit·neuf]** Druchii Sorceress — compétences, talents, 5 sorts mineurs + 7 ; ligne de caractéristiques introuvable — `donnee-vo` (à relire au PDF ; ToS 17 : I+10 Int+15 FM+15 Soc+10)
+- `CCF 04 l.143-176` **[gabarit·neuf]** Lookout — Perception +15, Fuite !, Old Salt, Sea Legs ; I+10 Ag+5 Dex+5 — `donnee-vo` (p. 7)
+- `CCF 04 l.147-156` **[gabarit·neuf]** Beastmaster — CC+5 CT+10 I+5 Ag+5 Int+5 FM+5 ; Affinité avec les animaux, Claquer le fouet — `donnee-vo` (p. 7)
+- `CCF 04 l.158-168` **[gabarit·neuf]** Druchii Sorceress — compétences, talents, 5 sorts mineurs + 7 ; CC+5 I+10 Ag+5 Dex+5 Int+20 FM+20 Soc+10 — `donnee-vo` (p. 7 ; ToS 17 : I+10 Int+15 FM+15 Soc+10)
 - Aucun de ces gabarits n'est dans `creatureTemplates.json` (VÉRIFIÉ par libellés).
 - `CCF 04 l.81-82` **[objet·neuf]** Sea Dragon Cloak — +2 PA Corps, défaut Partiel ; se désagrège en 1 semaine sans enduit — `donnee-vo` (VÉRIFIÉ absent de `trappings.json` ; repris ToS 20)
 
 ##### Magie noire (CCF 05)
 - `CCF 05 l.10` **[règle·neuf]** Attribut du Domaine de la Magie noire — DR ≥ NI+3 : 2 × DR touches au Corps, Dégâts = NI, ignore l'armure — `systeme-manquant` (VÉRIFIÉ : aucun domaine dans `domains.json` hormis `dhar` ; `magie-noire` n'y est qu'une spécialisation de compétence et de talent)
-- `CCF 05 l.14-23` **[sort·neuf]** Arnzipal's Black Horror — NI 13, FM m, zone BFM m, BFM rounds ; Force -10 sinon 3 Blessures ; maladresse = Destin ou mort ; vortex 1d10+5 m — `donnee-vo` (repris ToS 28) ; texte l.19-23 mêlé avec Shroud of Despair
+- `CCF 05 l.14-23` **[sort·neuf]** Arnzipal's Black Horror — NI 13, FM m, zone BFM m, BFM rounds ; Force -10 sinon 3 Blessures ; maladresse = Destin ou mort ; vortex 1d10+5 m — `donnee-vo` (repris ToS 28) (p. 8)
 - `CCF 05 l.19-30` **[sort·neuf]** Shroud of Despair — NI 8, zone BFM ; 1 Exténué par DR ; Calme +0 sinon Brisé — `donnee-vo` (homonyme évoqué sans profil dans `Winds of Magic/13 l.34`)
 - `CCF 05 l.25-28` **[sort·neuf]** Doombolt — NI 7, FM m, projectile Dégâts +8, +4 sur Langue (Magick) -20 optionnel, échec = Incantation imparfaite majeure — `donnee-vo` (ToS 28 : Savoir (Magie) +0)
 - `CCF 05 l.32-37` **[sort·neuf]** Word of Pain — NI 7, zone BFM ; Calme -10 moins DR d'incantation, sinon malus aux Tests de mêlée et de tir — `donnee-vo` (ToS 28 : Résistance ou Calme, tous les Tests)
@@ -2511,7 +2388,7 @@ Cadre : équipage elfe noir du _Raptor's Talon_, côtes de la mer des Griffes (d
 - `CCF 07 l.10` **[arme]** Reaper (baliste de navire) — profil Sea of Claws p.100 + Salve (6) — `donnee-vo` (sonde `faucheur|reaper` : aucune arme) ; profil hors de ce livre
 - `CCF 07 l.16-31` uniforme, tactique ; `06 l.8-27` équipage de 41 Elfes et 30 esclaves ; `07 l.33-34` accroche — récit / `scenario`
 - `CCF 08 l.17-27` **[PNJ]** Aheth Flariel — M5 65/60/40/40/75/65/50/50/60/50 B18 — `scenario`
-- `CCF 09 l.17-35` **[PNJ]** Rakaria Dran — M5 45/40/30/30/60/45/45/60/65/40 B15 ; sorts mineurs, Arcanes, Ombres, Magie noire — `scenario` ; « Magic Sense », « Schemer » : talents `present` (SUPPOSÉ) ; « Reikspiel @@ » à relire
+- `CCF 09 l.17-35` **[PNJ]** Rakaria Dran — M5 45/40/30/30/60/45/45/60/65/40 B15 ; sorts mineurs, Arcanes, Ombres, Magie noire — `scenario` ; « Magic Sense », « Schemer » : talents `present` (SUPPOSÉ) ; « Reikspiel @@ » imprimé par le livre (p. 12)
 - `CCF 10 l.15-25` **[PNJ]** Corvian Sabeth — M5 45/50/30/30/55/45/40/45/45/30 B13 ; À distance (Fouet) +5 (6) — `scenario`
 - `CCF 10 l.27-28` **[créature]** chiens de guerre elfes : Chien LDB + Taille (Moyenne), Pisteur, Dressé — `present` (profil Chien ; SUPPOSÉ)
 - `CCF 11 l.10-21` **[PNJ]** Cynwra — M4 30/30/40/35/30/30/30/30/30/35 B13 ; Préjugé (Elfes), Arme +6 — `scenario`
@@ -2526,7 +2403,7 @@ Aventure : Altdorf → Kutenholz (63 milles) → marais du Furdienst (frontière
 Références : `EW 01` = `01 - The Emperor's Wrath.md`, `EW 02` = `02 - APPENDIX- STEAM TANK RULES.md`.
 
 ##### Aventure (EW 01)
-- `EW 01 l.73-92` récit ; `l.93-148` **[table]** les 8 tanks restants sur 12 (nom, configuration, commandant, état) — `donnee-vo` de décor (tableau mêlé)
+- `EW 01 l.73-92` récit ; `l.93-148` **[table]** les 8 tanks restants sur 12 (nom, configuration, commandant, état) — `donnee-vo` de décor (p. 5)
 - `EW 01 l.150-203` accroche, Kutenholz (`Wolf's Head`, 2 CO par PJ) — `scenario`
 - `EW 01 l.205-228` **[règle locale]** piste : Test étendu 8 DR, 1 par jour, 5 jours ; 4 dangers (Résistance +40, Esquive ou Perception +0, Orientation +20, Survie +0) — `scenario`
 - `EW 01 l.249-301` **[règle locale]** désembourbement : 7 manœuvres, bonus +2 à +20 au Test de Conduite — `scenario`
@@ -2556,10 +2433,10 @@ Sous-système entier : `systeme-manquant` (VÉRIFIÉ : `git grep -i "tank à vap
 ##### Armes et munitions (EW 02)
 - `l.140-141` **[arme]** Steam-Powered Cannon (medium) — 100 CO, Enc 45, Exotique, 120, +12, Poudre, Dangereuse, Recharge 6, Équipe 2 — `variante:siege-engines.json#canon-moyen` (Enc 50, portée 75, +14, équipe 3)
 - `l.142-143` **[arme]** Mortar — 50 CO, Enc 45, 160, Poudre, Recharge 4, Équipe 2 — `variante:siege-engines.json#mortier` (Enc 50, portée 100, équipe 3)
-- `l.144-145` **[arme]** Swivel Gun — 20 CO, Enc 5, Rare, 60, +14, Poudre, Dangereuse, Recharge (valeur perdue) — `variante:siege-engines.json#pierrier` (portée 30, Recharge 4 ; à relire au PDF)
-- `l.146, 182` **[arme·neuf]** Steam Gun — 50 CO, Enc 10, Exotique, 20, +6, Dangereuse, Explosion ; zone 5 m et ligne, ignore l'armure — `donnee-vo` (indice d'Explosion perdu, à relire au PDF)
+- `l.144-145` **[arme]** Swivel Gun — 20 CO, Enc 5, Rare, 60, +14, Poudre, Dangereuse, Recharge 4 — `variante:siege-engines.json#pierrier` (portée 30, Recharge 4) (p. 24)
+- `l.146, 182` **[arme·neuf]** Steam Gun — 50 CO, Enc 10, Exotique, 20, +6, Dangereuse, Explosion 5 ; zone 5 m et ligne, ignore l'armure — `donnee-vo` (p. 24)
 - `l.147-148, 173` **[arme]** Helblaster Tri-Gun — 500 CO, Enc 75, 130, +9, Poudre, Dangereuse, Recharge 4, Salve 3 — `variante:siege-engines.json#canon-a-repetition-feu-d-enfer` (Enc 85, portée 100, +10, Salve 9, équipe 3)
-- `l.154-170` **[munition]** boulet 8/– (Explosion +2, Dévastatrice), mitraille 6/6 (-5, Dispersion +5), bombe 3 CO (+12, Explosion +5, Percutante), incendiaire 1 CO, balles de pierrier 2/2 (+1, Empaleuse, Perforante, Dispersion +3), grenaille 2/2, boulet de tri-gun 8/– — `present:trappings.json#boulet-et-poudre`, `#mitraille-et-poudre`, `#bombe-de-mortier`, `#bombe-incendiaire-mortier` (MDG p.106 ; valeurs SUPPOSÉES identiques, seule la mitraille -5 vérifiée)
+- `l.154-170` **[munition]** boulet 8/– (Explosion +2, Dévastatrice), mitraille 6/6 (-5, Dispersion +5), bombe 3 CO (+12, Explosion +5, Dangereuse, Percutante, p. 25), incendiaire 1 CO, balles de pierrier 2/2 (+1, Empaleuse, Perforante, Dispersion +3), grenaille 2/2, boulet de tri-gun 8/– — `present:trappings.json#boulet-et-poudre`, `#mitraille-et-poudre`, `#bombe-de-mortier`, `#bombe-incendiaire-mortier` (MDG p.106 ; valeurs SUPPOSÉES identiques, seule la mitraille -5 vérifiée)
 - `l.184-203` **[qualité·republie]** Crewed et table d'équipage réduit — `present` (`arme-d-equipe`, Aux Armes ; table non comparée : SUPPOSÉ)
 - `l.205-222` **[qualité·republie]** Salvo — `present:qualities.json#salve` ; table de raté d'artillerie à salve (d10) : non comparée
 
@@ -2574,16 +2451,16 @@ Aucun gabarit, PNJ ou objet de ce livre n'est saisi (VÉRIFIÉ : sondes `liche|r
 - `l.117-144` **[gabarit·neuf]** Liche Lord — CC+20 CT+20 E+20 I+30 Dex+10 Int+65 FM+70 Soc+20 ; sorts 4 mineurs, 8 Arcanes/Mort, 3 Nécromancie ; sans Fabriqué — `donnee-vo`
 - `l.129-159` **[gabarit·neuf]** Liche Corpsemaster — CC+10 CT+20 E+10 I+15 Int+40 FM+45 Soc+10 ; sorts 3 + 2 + 1 — `donnee-vo`
 - `l.161-170` **[gabarit·neuf]** Wight — CC+15 CT+10 F+10 E+15 I+10 Int+10 FM+10 Soc+10 — `donnee-vo` (voisin `creatures.json#chevalier-mort-vivant-revenant`, profil fixe Zoo impérial)
-- `l.182-186` talents Vigilance, Exercice, Menaçant, Robuste ; mailles, arme et bouclier — rattachement de gabarit à relire au PDF
+- `l.182-186` talents Vigilance, Exercice, Menaçant, Robuste ; mailles, arme et bouclier — gabarit Wight (p. 9)
 - `l.188-209` **[gabarit·neuf]** Wight Champion — CC+30 CT+20 F+20 E+25 I+20 Int+30 FM+40 Soc+30 — `donnee-vo`
 - `l.177-198` Basic Skeleton, Basic Zombie — `present:creatures.json#squelette`, `#zombie` (VÉRIFIÉ : mêmes caractéristiques)
-- `l.211-229` **[gabarit·neuf]** Skeletal Steed — CC/CT -10, Ag/Dex -10, Int/FM/Soc 0 ; Armure 2, Fabriqué, Peur 2, Instable… — `donnee-vo` (voisin `creatures.json#destrier-squelettique`, profil fixe non officiel)
-- `l.231-244` **[gabarit·neuf]** Rotting Mount — M-1, CC moitié, Ag -25, Dex -20, Int/FM/Soc 0 — `donnee-vo` (voisin `#monture-decharne`)
+- `l.211-229` **[gabarit·neuf]** Skeletal Steed — CC/CT -10, I/Ag -10 (p. 10), Int/FM/Soc 0 ; Armure 2, Fabriqué, Peur 2, Instable… — `donnee-vo` (voisin `creatures.json#destrier-squelettique`, profil fixe non officiel)
+- `l.231-244` **[gabarit·neuf]** Rotting Mount — M-1, CC moitié, I -25, Ag -20 (p. 10), Int/FM/Soc 0 — `donnee-vo` (voisin `#monture-decharne`)
 - `l.212` compétences Chevaucher (monture pourrie, squelettique, charrette) — `scenario`
 
 ##### Créatures, objets, règles
 - `l.498-510` **[créature·neuf]** Corpse Cart — M4 CC20 CT– F40 E50 I5 Ag10 Dex10 B36 ; `l.529` Armure 3, Fabriqué, Constricteur, Corrompu (2), Coriace, Peur 3, Se cabrer, Taille (Grande), 5 × membres +7 ; opt. Brasero, Malade, Parasité, Dressé (Monture) — `donnee-vo` (VÉRIFIÉ absent)
-- `l.512-517` **[règle·neuf]** Vigor Mortis — morts-vivants à « 8 » (unité perdue) non soumis à Instable ; Nécromancie +20 — `donnee-vo` (à relire au PDF)
+- `l.512-517` **[règle·neuf]** Vigor Mortis — morts-vivants à « 8 » (unité non imprimée) non soumis à Instable ; Nécromancie +20 — `donnee-vo` (p. 19)
 - `l.519-522` **[objet·neuf]** Balefire Brazier — Savoir (Magie) -20 à « 8 », remplace le bonus de Nécromancie — `donnee-vo`
 - `l.348` **[arme]** Barrow Blade — épée bâtarde, magique — `scenario`
 
@@ -2626,16 +2503,15 @@ Références : `WBM NN` = fichier `NN - *.md` du livre.
 ### Défauts d'extraction
 - `SK 03 l.254-273` légende de carte mêlée (chiffres isolés) ; `l.232-241` encadré Rattled intercalé entre le tableau des Squelettes et leurs Traits (`l.241`) ; `l.189` « Holgaur » ; `l.486-488` lignes de PX et de récit interverties. `Something Knocking/01` : titre de couverture mêlé (« Slaughter of Spittlefeld »).
 - `CQF 07 l.118` « HOLGAUR » (VF).
-- `SOM 04 l.65` renvoi « page @@ » ; `l.445` talents d'Anthea sous l'étiquette « Tired and Hungry » ; tableau de Matilda absent (`l.166-173`) ; puces de PX en « Y » (`l.474-496`), encadré Goblins intercalé ; testament doublé (`04 l.361-363`, `05`).
-- `CET l.108-109` rangée Soldier (colonne Soc douteuse) ; `l.148` Chief et `l.229` Mancatcher en ligne de texte sans tableau ; `l.397` « page @@ » ; `TT 04` non relu pour défauts.
-- `CCF 04 l.120` tableau Ship's Crew remplacé par celui du Dark Elf, compétences rangées en Traits (`l.122`) ; `l.143-146` Lookout sans tableau (bonus à `l.170`) ; `l.150` Beastmaster sans colonnes ; `l.161-176` Sorceress sans caractéristiques ; `05 l.14-23` Black Horror et Shroud of Despair mêlés ; `05 l.20` « Cn » ; `07 l.12` tableau du navire sur une ligne ; `09 l.23` « Reikspiel @@ ».
-- `EW 01 l.101-148` tableau des huit tanks éclaté ; `l.310-332` ordre des paragraphes mêlé (Meet the Team / Alp) ; `l.340` « lrick » ; `l.424` « page @@ » ; `l.519-536` légende de carte.
-- `EW 02 l.141-148` colonne de la carte mêlée aux valeurs (« Reload — p. 4 », « Blast — p. 5 ») ; `l.184-189` « Gain_Imprecise_Flaw » ; `l.205-212` paragraphes de Crewed sous Salvo, table de raté en une ligne illisible ; `l.116-117` phrase d'écoutille coupée et déplacée ; `l.138-170` tableaux sans mise en forme.
-- `TNP l.117-160` textes Liche Lord / Corpsemaster / Mass Grave intervertis ; `l.182-186` talents sous Basic Skeleton ; `l.443-453` puces déplacées ; `l.513-520` unité de portée perdue ; `l.299` « Old Asper J ».
+- SOM imprime « page @@ » (p. 5) et coiffe « Tired and Hungry » les talents d'Anthea (p. 18).
+- CET imprime « page @@ » (p. 18) ; `TT 04` non relu pour défauts.
+- CCF imprime les caractéristiques de l'Elfe noir dans le gabarit Ship's Crew (p. 7) et « Reikspiel @@ » (p. 12).
+- EW : l'exemple de la qualité Crewed (p. 26) prête au canon à vapeur Crewed 4 et Recharge 8, la table (p. 24) porte Crewed 2 et Reload 6.
+- TNP imprime « within 8 » sans unité (p. 19).
 - `WBM 05 l.83`, `l.119` bonus en ligne de texte sans colonnes ; `l.62-75` Forsaken après Chaos Steed ; `07 l.19` phrase de tactique sous Battlecry ; `09 l.12` « 0 4 ».
 
 ### Non vérifié
-- Aucun PDF ouvert : toute valeur « à relire au PDF » reste telle quelle.
+- WBM : aucun PDF, ses valeurs « à relire au PDF » restent telles quelles.
 - CQF : `00`-`06` parcourus en tête seulement ; `07`-`09` comparés (le récit de `07`/`08` filtré aux lignes chiffrées pour la partie 1).
 - `Temple of Spite` : seuls les passages recoupant CCF (sorts, cape, ravenship, gabarits capitaine/corsaire/sorcière) ; pas d'inventaire.
 - `Tribes and Tribulations/04` lu en entier ; le reste de TT non relu, hors gabarits de `03` cités.
@@ -2698,7 +2574,7 @@ Récit : histoire de la tribu du Reikwald et de Drachenfels, une ligne.
 - `AU3 06 l.198-224` **[lieu·neuf]** The Halfway House : chambre double 6/-, simple 4/-, salle commune 1/- ; carte l.356-367 (bière 4d, potée 1/-, mouton 1/3, tourte 2/-, vin 10d, vins fins 1/6 et 1/10, brandy 2/-, chambre privée 12/-, en contradiction avec 4/-) — `scenario`
 - `AU3 06 l.235-250` **[PNJ·neuf]** Villageois de Geissbach (Bronze 3), 30/30/35/35/30/35/30/30/30/35 B12 — `variante:creatures.json#jeune-villageois` (Soc 35 contre 30)
 - `AU3 06 l.251-275` **[PNJ·neuf]** Hans Swartz, ancien du village — `scenario`
-- `AU3 06 l.276-296` **[PNJ·neuf]** Jurgen Horst, aubergiste (tableau de Caractéristiques absent) — `scenario`
+- `AU3 06 l.276-296` **[PNJ·neuf]** Jurgen Horst, aubergiste (Argent 1), 4/30/30/40/40/30/35/40/35/30/30 B12 (p. 49) — `scenario`
 - `AU3 06 l.297-309` **[PNJ·neuf]** Ralf Strauss et personnel de l'auberge, sans profil — `scenario`
 - `AU3 06 l.310-327, 624-638` **[règle·neuf]** Suivi de la lutte de pouvoir Hans/Jurgen (points) — `scenario`
 - `AU3 06 l.380-410` **[PNJ·neuf]** Jost Uberlaufer — `scenario`
@@ -2738,7 +2614,7 @@ Récit : contexte, dialogues, histoire de Hugeldal, une ligne.
 - `AU3 07 l.805-836` **[PNJ·neuf]** Acrobates de la troupe (Bronze 5) — `scenario`
 - `AU3 07 l.823-836` **[PNJ·neuf]** Niklaus, mutant — `scenario`
 - `AU3 07 l.842-854` **[PNJ·neuf]** Jonas et Lena Kenaron (Kurgans) — `scenario`
-- `AU3 07 l.858-870` **[créature·republie]** Nurglings, F16 Int18 — `variante:creatures.json#nurglings` (F 16 contre 15, Int 18 contre 20 ; à relire au PDF)
+- `AU3 07 l.858-870` **[créature·republie]** Nurglings, F16 Int18 — `variante:creatures.json#nurglings` (F 16 contre 15, Int 18 contre 20 , p. 96)
 - `AU3 07 l.871-881` **[PNJ·neuf]** Pneumoshudder, porte-peste, CC35 E40 B19, Plaguesword (Test -10 sinon Empoisonné) — `scenario` (base `creatures.json#porte-peste-de-nurgle`, valeurs différentes)
 - `AU3 07 l.882-901` **[PNJ·neuf]** Gul Proll, sorcier de Nurgle, B20 ; sorts Bolt, Drop, Entangle, Fearsome, Ward, Stream of Corruption — `scenario` (sorts au catalogue, dont `spells.json#flot-de-corruption`, `#carreau`, `#effrayant`)
 - `AU3 07 l.918-930` **[table·neuf]** Renseignements de Vorsatz par DR — `scenario`
@@ -2762,30 +2638,165 @@ Récit : intrigue des trois prétendants, une ligne.
 - `AU3 08 l.350-357` **[table·neuf]** Proclamations par quartier et DR (1d10 pistoles au mieux chez les artisans) — `scenario`
 - `AU3 08 l.393-403` **[PNJ·neuf]** Kelsydra, démone de Slaanesh, **sans profil** — `scenario`
 
-### Défauts d'extraction
+### Incohérences imprimées par le livre
 
-Dossier `Source/Ubersreik Adventures III/`. Valeurs concernées : à relire au PDF.
-- `07` l.1076-1093 : la liste des 6 premiers paliers de Nurgle's Rot (l.1078-1088) est placée avant « Characters who fail this test » et avant Incubation/Symptoms ; le 7e palier est seul à l.1095. Ordre juste dans `The Horned Rat Companion/13` l.97-128.
-- `07` l.705-716 : lettre « Dear Wilhelm » aux glyphes perdus (« prep tion », « e cacious », « a icted », « br aved », « a ciate », « fe owship »).
-- `07` l.931-983 : chronologie brisée (heures en « 0 », caractères U+FFFD à la ligne du 7e tour, « The The », « after morning »).
-- `07` l.314-363 : encadré de conseils au MJ mêlé aux blocs Herman Vorst et Osk Hessel.
-- `07` l.549-579 : texte du chasseur de primes et du quartier nain entremêlé.
-- `07` l.774-778 : miasme, colonnes mêlées (« _Blinded_ … suffers from one Condition »).
-- `06` l.276-296 : Jurgen Horst sans tableau de Caractéristiques ; titre « Urgen Horst J » (lettrine).
-- `06` l.460-476 : bloc Borgun précédé des possessions de Heidi (boîte « Basilisk », l.464).
-- `06` l.159-171 : table des forces de Snarlash aplatie ; bornes « 4 or less / 4-6 / 7 or more » qui se chevauchent.
-- `06` l.833-848 : « Long Term Effects » et « Aftermath » en colonnes mêlées.
-- `05` l.198-216 : table du personnel aplatie.
-- `05` l.533 : « Daemonic 8+ Distracting » (virgule), « Melee (Brawling 55) ».
-- Titres à lettrine cassés dans tout `07` et `08` (« Ungfreud J », « ’ the Doktor S Tale ») ; `08` l.19-72 sommaire des parties dans le désordre.
-
-Incohérences de la source (pas de l'extraction, supposé) : Hugeldal « southeast » (`07` l.7) puis « southwest » (l.246) ; Ralf Strauss / Ralf Schultz (`06`) ; chambre 4/- puis 12/- (`06`) ; « Brandt » essuie son nez au lieu d'Osk/Herman (`07`).
+Hugeldal « southeast » (p. 69) puis « southwest » (p. 76) ; Ralf Strauss (p. 50) / Ralf Schultz (p. 56) ; chambre à 4/- (p. 46) puis 12/- (p. 52) ; forces de Snarlash à bornes chevauchantes « 4 or less / 4-6 / 7 or more » (p. 43) ; « Brandt » essuie son nez là où le texte parle des gardes Herman et Osk (p. 79).
 
 ### Non vérifié
 
-- Non relu au PDF ; aucune valeur corrigée.
 - Les talents, traits et compétences portés par les profils de PNJ n'ont pas été sondés un par un (seuls ceux des profils génériques classés, et les sorts, l'ont été en partie) : SUPPOSÉ sans nouveauté. `Ward` (Gul Proll) non rattaché à un id.
 - Possessions banales (armes, armures, vêtements) non recensées ligne à ligne.
 - « Aucune reprise VF des aventures » : SUPPOSÉ (`books.json#aventures-a-ubersreik-3` est marqué VO, sans dossier VF) ; un recueil VF hors dépôt n'est pas exclu.
 - `Source/Homebrew & Fan Material/Eye for an Eye/` contient un texte proche de l'aventure 05 (Schlaf, gortsiete) : non comparé.
 - Classement « variante » des gardes, patrouilleurs, bandits : profil le plus proche choisi à la main, pas une identité d'entité établie.
+
+## Inventaire — SYL « Sylvania - The Cursed County » (MyEdO/game#7469)
+
+### En tête
+- Supplément de **cadre** de la 5e (mention « 5th Edition » au crédit, p.2) : gazetteer, voyage, lieux, PNJ, accroches.
+- Lu en entier : 54 fichiers, 3200 lignes, texte sous `/home/cgauche/worktrees/ubersreik-prototype/livres/Sylvania - The Cursed County/`.
+- Déjà couvert en VF : Sylvanie en quelques paragraphes (ADE1 « Les grandes provinces », Stirland), comte Alberich (ADE1, EDO Compagnon), bestiaire mort-vivant LDB, Zoo impérial, HCVM.
+- **Systèmes manquants : aucun.** Le livre ne pose ni règle de vampire jouable, ni magie, ni carrière, ni sous-système neuf. Ses d10 de voyage et son d100 de labyrinthe sont des tables, pas un système.
+- **Disposition proposée : registre (donnée ciblée) + scénario.**
+  - Registre : 6 profils génériques (Drakenhund, Crypt Ghast, Crypt Horror, Skeletal Witch, Patchwork Man, Vampire Grandee comme variante), 2 armes, les denrées de Drakenhof, 2 bateaux et 1 variante, le gazetteer, 3 tables de voyage et la table de route/rivière, le culte de Bylorak.
+  - Scénario seul : une vingtaine de PNJ nommés, les accroches, Vanhaldenschlosse, Drakenhof, Waldenhof.
+- Trous du catalogue 5e révélés par les profils (le CRB les définit) : trait **Grim** (CRB 115 l.120) et talent **Supportive** (CRB 021 l.670).
+
+### Conventions
+- `SYL p.N` = ancre `data-folio` ; `fNN` = numéro du fichier. Profils : M/CC/CT/F/E/I/Ag/Dex/Int/FM/Soc/B.
+- Une ligne porte un seul classement ; « republie » = le livre reprend une entité déjà publiée.
+
+### 01-07 — Introduction, Stirland, gazetteer, patrons (p.1-18)
+Récit : crédits et sommaire (f01), ouverture (f02-03), guerres vampiriques (f04), politique du Stirland et factions (f05).
+
+- `SYL p.9` f05 **[PNJ·republie]** Comte Alberich V Haupt-Anderssen, Noble Magnat Or 5 — 4/43/30/27/29/45/36/39/33/35/39/9 — `scenario` (nommé ; ADE1, EDO Compagnon ; aucun profil dans `creatures.json`)
+- `SYL p.9` f05 **[arme·republie]** Orc Hewer, Croc runique du Stirland — +6, Magique, Incassable, Raffinée, Maîtresse rune d'Alaric : ignore BE et PA — `scenario` (sonde `runefang|croc runique` : rien dans `src/data`)
+- `SYL p.10-11` f06 **[règle·neuf]** Se souvenir d'un lieu : Savoir Sylvanie +40 / Stirland +20 / Empire -10 — `scenario`
+- `SYL p.11` f06 **[table/lieu·neuf]** Gazetteer : 18 bourgades (Taille 2-3, Richesse, ressource, Garnison/Milice notées a/b/c) — Drakenhof 3, Leicheburg 3, Naubonum 2, Swartzhafen 2, Nachthafen 3, Pfaffbach 2, Siegfriedhof 3, Eschen 3, Egling 2, Hundham 2, Mikalsdorf 2, Regakhof 2, Thyrnau 2, Bylorhof 3, Templehof 2, Sumpdorf 2, Vanhaldenhof 2 — `donnee-vo` (sonde par nom : absentes de `locations.json` ; format Taille/W/a-b-c déjà au LDB « Colonies »)
+- `SYL p.11` f06 **[lieu·republie]** Waldenhof — Taille 3, Richesse 2, 50b/30c — `variante:locations.json#waldenhof` (catalogue : taille 2, « village » d'après la carte 5e, parent `altdorf-et-les-villes-libres`, à vérifier)
+- `SYL p.12` f07 **[PNJ·neuf]** Fargal Kraggzin, capitaine ranger nain — 3/62/45/31/58/46/32/44/45/49/20/17 — `scenario`
+- `SYL p.13` f07 **[PNJ·neuf]** Werther von Hornau, maître des deniers — 4/31/27/29/28/49/46/28/48/24/48/8 — `scenario` (nom cité dans ADE3 VO « Aspects of the Goddess », homonymie non comparée)
+- `SYL p.14` f07 **[PNJ·neuf]** Giancarlo Cacciatore, chasseur de vampires — 4/50/50/30/50/30/50/30/50/50/30/12 — `scenario`
+- `SYL p.15` f07 **[PNJ·neuf]** Elsbeth Blattner, magistère d'Améthyste — 4/35/30/30/30/40/30/30/40/40/30/12 ; sorts LDB (Drain, Feux follets, Serrure ouverte, Putréfaction, Dernières paroles, Sanctifier) — `scenario`
+- `SYL p.16-18` f07 **[règle·republie]** Chronologie -2500 à 2506 CI — récit, sans valeur
+
+### 08-11 — Voyager en Sylvanie (p.18-28)
+Récit : routes, diligences, forêts, marais (quelques pages).
+
+- `SYL p.20` f09 **[table·neuf]** Tarifs des relais sylvaniens (×1,5 du LDB/CRB) — Bière pinte 5 d, tonnelet 5/–, repas 1/6, vivres 3/1, chambre commune 15 d, spiritueux bouteille 2/–, verre 6 d, écurie 1/3, vin bouteille 1/–, verre 6 d — `variante:trappings.json#biere-pinte` (et `biere-tonnelet`, `repas-auberge`, `ration`, `chambre-commune-nuit`, `ecurie-nuit`, `vin-bouteille`, `vin-spiritueux-verre` : prix) ; chambre privée « 1/10 » contre 10/- au catalogue, **à relire au PDF**
+- `SYL p.20` f09 **[table·neuf]** Événements de route d10 (un jet par jour à pied, deux en attelage) ; valeurs : Résistance Intermédiaire ou 1 Corruption, -1 Péché à un autel, 2D10 pistoles — `donnee-vo` (catalogue : `tables.json#rencontres-de-route`, CRB, contenu différent)
+- `SYL p.20` f09 **[créature·republie]** Spectre de cairn du relais « The Crooked House » — `present:creatures.json#spectre-de-cairn`
+- `SYL p.21` f09 **[lieu·neuf]** Fleuves : Stir, Hel, Helsee, Eschenstir, Aver Reach, Draken, Black Run — récit
+- `SYL p.21` f09 **[véhicule·neuf]** Punt — 4 GC, équipage 2, M rame 3(1), Taille 12, T30 W10, charge 40 — `donnee-vo` (sonde `punt|radeau|esquif` : `vehicles.json#esquif` a d'autres valeurs)
+- `SYL p.21` f09 **[véhicule·republie]** Flat Bottomed Barge — 335 GC, équipage 4, voile 3(3), rame 3(4), Taille 25, T45 W75, charge 400 — `variante:vehicles.json#barge-fluviale` (225 GC, B60, capacité 300 ; `grande-barge` : 445 GC, B90, 500)
+- `SYL p.21` f09 **[véhicule·neuf]** Strigani Narrowboat — 825 GC, équipage 4, voile 4(3), rame 4(4), Man +2 DR, Taille 30, T45 W90, charge 500, Smoothing — `donnee-vo` (sonde `strigan|narrow` : rien)
+- `SYL p.23` f09 **[table·neuf]** Événements de rivière d10 — collision (Manœuvre -10, 12+DR dégâts), échouage (12 dégâts), cargaison 1D10 Enc à 1 CO/Enc, 4d10 CO, 1d10 zombies, traction F 45 — `donnee-vo` (`tables.json#rencontres-de-riviere` différent)
+- `SYL p.22-23` f09 **[créature·republie]** Pieuvre des tourbières, brochet du Stir, troll des rivières (renvoi Zoo impérial), vers des marais — `present:creatures.json#pieuvre-des-tourbieres` (`#brochet-du-stir`, `#troll-des-rivieres`, `#ver-des-marais`)
+- `SYL p.25` f10 **[table·neuf]** Événements forêts et vallées d10 (deux jets/jour) — morsure : Résistance +0 ou Blessure purulente — `donnee-vo` (catalogue : `regles.json#evenements-sauvages-foret-profonde` et `-bois-collines-plaines`, DSLF)
+- `SYL p.27` f11 **[table·neuf]** Événements marais d10 (deux jets/jour) — Escamotage 50 opposé, Esquive +0 ou 1 Corruption, Calme +0 ou Corruption mineure, Orientation +0, armure à l'atout Partielle — `donnee-vo` (catalogue : `regles.json#evenements-sauvages-marais`, DSLF)
+- `SYL p.26` f11 **[objet·neuf]** Sylvanian Red Moss (antidouleur) — sans valeur chiffrée — `scenario`
+- Accroches (p.19-28) : Lost in the Fog, The Hungry Guest, Sunk Cost, Acquired Tastes, Just Deserters, Voice of the Stones, Tending the Marshes — `scenario`
+
+### 12-27 — Les bourgades (p.28-58)
+Récit : introduction et description de chaque bourgade, auberges de Waldenhof et de Drakenhof (lieux sans valeur chiffrée), accroches.
+
+- `SYL p.29` f14 **[règle·neuf]** Culte de Bylorak, dieu des marais (anguille aveugle) ; Bénédictions Souffle, Robustesse, Protection, Récupération, Ténacité, Sagesse (p.88), aucun Miracle — `donnee-vo` (sonde `Bylorak|Byorlak` : absent de `gods.json` et de `Source/`)
+- `SYL p.32` f16 **[table·neuf]** Drakenhof Sundries (certains articles vendus dans toute la province) — détail ci-dessous
+  - `SYL p.32` **[objet·republie]** Fen Moss Poultice — 10/-, Enc 0, Rare — `variante:trappings.json#cataplasme-de-guerison` (12/-, commune)
+  - `SYL p.32` **[objet·neuf]** Garlic Ropes — 2/-, commun — `donnee-vo` (sonde `ail|gousse` : rien)
+  - `SYL p.32` **[objet·republie]** Graveroot — 4/-, soigne l'Infection de mort-vivant, 1 au d10 = Empoisonné — `variante:trappings.json#racine-des-tombes` (5 CO ; +20 aux Tests, pas de guérison directe)
+  - `SYL p.32` **[arme·republie]** Épée Raffinée et Pratique à pommeau d'aigle — 1 CO, unique — `present:trappings.json#epee`
+  - `SYL p.32` **[objet·neuf]** Morr Oil (huile de lampe ordinaire) — 1 CO — `scenario`
+  - `SYL p.32` **[objet·neuf]** Nightwatch Candle — 1/- — `donnee-vo` (sonde : absent)
+  - `SYL p.32` **[objet·neuf]** Carte du château de Drakenhof — 2 CO — `scenario`
+  - `SYL p.32` **[objet·neuf]** Sylvanian Panpipes — 1 CO — `donnee-vo` (sonde `flûte de pan|panpipes` : absent)
+  - `SYL p.32` **[objet·neuf]** Stand Draught — 1 CO, +20 Calme, +10 FM, 1d10 min puis 1d10 Blessures — `donnee-vo` (sonde : absent)
+  - `SYL p.32` **[objet·neuf]** Waldenloaf — 2/-, 1 jour ; >3 jours : 20 % Courante galopante — `donnee-vo` (sonde : absent)
+- `SYL p.31` f16 **[objet·republie]** Warding Herbs (stock de l'Hospice, p.14 aussi) — sans valeur — `donnee-vo` (sonde `Warding Herbs|herbes protectrices` : absent de `Source/` et `src/data`, aucune valeur à saisir ici)
+- `SYL p.33` f17 **[objet·republie]** Black Library : grimoires (W'Soran, Abdul ben Raschid, Livres de Nagash 3 et 8) — sorts de Nécromancie au choix du MJ — `scenario`
+- `SYL p.35` f17 **[créature·republie]** Basilic de l'arène — `present:creatures.json#basilic`
+- `SYL p.35` f17 **[règle·neuf]** Passage secret : Perception -20, Crochetage -10 ; Histoire/Évaluation +0 — `scenario`
+- `SYL p.38` f19 **[créature·neuf]** Sylvanian Drakenhund — 5/40/-/30/35/35/15/-/15/10/10/10 ; Bestial, Vision nocturne, Nerveux, Taille (moyenne), Foulée, Pisteur, Arme +6 ; options Dressé (Dompté, Au pied, Chasse, Magie, Arrêt, Pistage, Guerre), Sixième sens — `donnee-vo` (sonde `Drakenhund` : absent ; `creatures#chien`, `#chien-de-chasse` diffèrent)
+- `SYL p.39` f19 **[PNJ·republie]** Hundham Irregulars — profil Humain + gabarit Skirmisher du CRB — `present:creatures.json` (profil et gabarit de base, SUPPOSÉ)
+- `SYL p.40` f19 **[arme·neuf]** Catechist Heavy Crossbow — 10 CO, Enc 3, Exotique, portée 60, +9, Recharge 2, Pénétrante — `donnee-vo` (`trappings#arbalete-lourde` : 7 CO, 100, +9, Dévastatrice)
+- `SYL p.40` f19 **[arme·neuf]** Catechist Stake — 2/-, commun, portée ¼ de l'arme, Empalement, Dévastatrice ; dégâts « - », imprimés ainsi — `donnee-vo` (sonde `pieu|stake` : seul `spells#pieu-funeste`)
+- `SYL p.45` f24 **[créature·neuf]** Foe-Hel-Met, Strigoi de la crypte — sans profil — `scenario`
+- `SYL p.43-44` f24 **[patron·neuf]** Fellowship of the Shroud, ordre martial de Morr (chasseurs de vampires) — sans valeur — `scenario` (sonde `Fellowship of the Shroud|Confrérie du Suaire` : absent)
+- `SYL p.47` f26 **[règle·neuf]** Fell Winds : +1 DR Focalisation/Langue (Magick), sauf Jade, doublé en Nécromancie ; -3 DR à dissiper/percevoir (-1 par niveau d'Acuité) ; +1 DR Focalisation (Dhar) — `scenario`
+- `SYL p.48` f26 **[table·neuf]** Labyrinthe d100 (11 salles) ; Orientation -20, Savoir (Magie/Nécromancie) -30 — `scenario`
+- `SYL p.49` f26 **[objet·neuf]** Greenmoon Orrery : +20 / +40 (Morrslieb) Astronomie — `scenario`
+- `SYL p.50` f26 **[PNJ·neuf]** Frederick van Hal (fantôme) — 4/45/20/45/40/30/20/20/50/50/30/30 ; Armure 2, À sang-froid, Champion, Corruption 2, Increvable, Vol 100, Grim, Hurlement fantomatique, Vision nocturne, Arme +10, Préjugé (vivants), Mort-vivant, Terreur 1, Lanceur de sorts (Nécromancie) — `scenario` (sonde `van Hal` : absent)
+- `SYL p.51` f26 **[créature·neuf]** Skeletal Witch — 6/45/20/45/40/30/20/20/50/50/30/30 ; Armure 3, Vision nocturne, Taille (moyenne), Lanceur de sorts (Démonologie), Mort-vivant, Insensible à la douleur, Arme +8 ; options Champion, Haine (vivants), Nécromancie, Peur 1 — `donnee-vo` (sonde : absent ; `creatures#squelette` diffère)
+- `SYL p.51` f26 **[créature·neuf]** Graug, dragon zombie — 6/70/-/65/80/60/30/10/-/-/-/88 ; Armure 4, Fabriqué, Vol 100, Haine (Nains), Vision nocturne, Taille (énorme), Attaque caudale +9, Territorial, Dressé (Monture), Mort-vivant, Arme +10 — `scenario` (nommé ; profil réutilisable de dragon zombie, `creatures#dragon` diffère)
+- `SYL p.51` f26 **[créature·republie]** Élémentaire incarné de la Mort corrompu (VDM p.175) — `present:creatures.json#elementaire-incarne-de-la-mort`
+- `SYL p.50` f26 **[créature·neuf]** Démon du miroir, vizir mort, sorcier-druide Taksony Bela — sans profil — `scenario`
+- `SYL p.55` f27 **[règle·neuf]** Lois des tavernes de Waldenhof (ouvertes la nuit) — `scenario`
+- `SYL p.52-58` f27 **[lieu·neuf]** 10 auberges et tavernes, quartiers, Comptoir nain, Loge des Silver Vigilants — sans valeur — `scenario`
+- Accroches f14-f27 (Stake Pilgrimage, Stolpe Influence, Deal Gone Bad, The Raven, Grist for the Mill, Bad Copy, Eight-Legged Thieves, A Sure Thing, Rare Delights, Messenger, Chipped Protection, Very Good Boy, Get What They Deserve, Midnight Dawn, Still Burns, Pay Your Dues, No Morr, Much-Needed Backup, Hunting Orders, Tending the Garden, Stone Cold Terror, Bad Blood, Death in the Gutter, The Long Night, Bela's Disappearance, Goods Overboard) — `scenario`
+
+### 28-37 — Les terres sauvages (p.58-78)
+Récit : Drakenhöhenzug (géographie, faune, flore, peuples), Fort Oberstyre, Collines hantées, Hel Fenn, Hunger Wood.
+
+- `SYL p.59-60` f29 **[créature·republie]** Ours, loups, araignées géantes, varghulfs — `present:creatures.json#ours` (`#loup`, `#araignee-geante`, `#chauve-souris-vampire-varghulf`)
+- `SYL p.60` f29 **[créature·neuf]** Draken lynx — sans profil — `scenario`
+- `SYL p.61-62` f32-33 **[lieu·neuf]** Manoir von Hark, Grung Kalgar/Strombrok/Zhadreng, grotte de Helgrid, Wolf Crag, Wartenhof, Senkhof (Voloch II), Seppel (dieu de vengeance), Masters' Hollow — sans valeur — `scenario`
+- `SYL p.62-65` f34 **[lieu·neuf]** Fort Oberstyre — 3000 soldats, 4 grands canons sur rails ; Savoir (Histoire) -20 — `scenario`
+- `SYL p.68` f35 **[créature·neuf]** Crypt Ghast — 4/40/-/55/40/50/45/25/20/35/5/16 ; Morsure +7, Sans peur, Frénésie, Affamé, Infecté, Vision nocturne, Venin (difficile), Arme +8 ; options Champion, Insensible à la douleur — `donnee-vo` (sonde `Ghast` : absent ; `creatures#goule-de-crypte`, `#necrophage` diffèrent)
+- `SYL p.68` f35 **[créature·neuf]** Crypt Horror — 6/40/-/45/40/20/30/25/20/20/5/28 ; Armure 1, Morsure +7, Peur 1, Frénésie, Infecté, Vision nocturne, Insensible à la douleur, Régénération, Taille (grande), Arme +8 ; options Corruption mineure, Venin — `donnee-vo` (sonde `Horror|Horreur des cryptes` : absent)
+- `SYL p.68` f35 **[règle·neuf]** Cannibalisme : Influence corruptrice modérée ; Corruption ratée → mutation mentale Awful Cravings d'office — `donnee-vo` (la mutation existe : `mutationTables.json#mentale` → `atroces-desirs` ; l'exposition « cannibalisme » reste à vérifier contre l'Atlas Corruption)
+- `SYL p.66-69` f35 **[créature·republie]** Goules, mournguls (cités, sans profil) — `present:creatures.json#goule-de-crypte`
+- `SYL p.69-70` f36 **[règle·neuf]** Pistes hantées : Survie en extérieur +0 (carcasses traînées) — `scenario`
+- `SYL p.70` f36 **[PNJ·neuf]** Rosie (esprit bienveillant), roi Hrutl — sans profil — `scenario`
+- `SYL p.73` f37 **[règle·neuf]** Lac des Ombres sous Morrslieb : zombies relevés — `scenario`
+- `SYL p.74` f37 **[créature·neuf]** Patchwork Man (Mikola Petik) — 6/40/40/40/40/40/40/40/40/40/20/20 ; Armure 2, Infravision, Increvable, Coriace (Hardy, à confirmer), Rage, Mort-vivant, Insensible à la douleur, Foulée ; options Champion, Rusé, Frénésie, Parasite, Corruption mentale, Préjugé, Nécromancie, Furtif — `donnee-vo` (sonde `rapiéc|patchwork` : absent de `creatures.json`)
+- `SYL p.75` f37 **[créature·republie]** Loups squelettes, chauves-souris, cavaliers squelettes soudés à leur monture — `present:creatures.json#squelette` (`#loup-funeste`) ; le cavalier soudé est narratif
+- `SYL p.77` f37 **[créature·republie]** Emmanuelle von Templehof : profil Fantôme du CRB — `present:creatures.json#fantome`
+- `SYL p.77-78` f37 **[objet·neuf]** Final Lantern, six runes de Thungni, miroir d'Emmanuelle — sans valeur — `scenario`
+- Accroches f29-f37 (Morrfen Madness, Swirl of Echoes, We Ride at Dusk, Rise Against the Risen Dead, Lost Property, Forbidden Cell, Sword in the Altar, Nuln's Guns, Baptism of Fire, Queen of Sorrow, Swallowed by Darkness, Barrow King, Paltry Poultry, Hell Unsealed, Hazard Pay, Von Carstein Blade, Pen and Perspective, Ill-Gotten, One Last Joust, In Service to the Empire, Kin and Kindling) — `scenario`
+
+### 38-53 — PNJ (p.79-96)
+Récit : encadrés d'interprétation. Le livre propose de reprendre ces profils comme archétypes de PNJ génériques (p.80). Tous nommés donc `scenario` ; compétences, talents et possessions au livre.
+
+- `SYL p.79` f39 **[PNJ·neuf]** Arlo Dunne, tourbier (Bronze 2) — 4/34/39/28/35/31/33/33/30/31/27/11 — `scenario`
+- `SYL p.80` f40 **[PNJ·neuf]** Jimmi Greenleaf-Rumster, halfling cuisinier (Bronze 5) — 3/21/37/30/27/59/35/46/35/42/40/11 — `scenario`
+- `SYL p.81` f41 **[PNJ·neuf]** Niels Vorberren, patrouilleur (Bronze 5) — 4/37/42/29/36/34/25/26/25/36/35/11 — `scenario`
+- `SYL p.82` f42 **[PNJ·neuf]** Sihastrul, mystique (Bronze 3) — 4/36/34/32/28/44/29/32/40/33/40/10 — `scenario`
+- `SYL p.83` f43 **[PNJ·neuf]** Gretchen Beirne, sorcière (Bronze 4), Domaine de la Sorcellerie (sorts LDB) — 4/28/23/23/28/35/32/31/42/38/33/9 — `scenario`
+- `SYL p.84` f44 **[PNJ·neuf]** Trevna Fane, majordome (Bronze 4) — 4/28/26/41/32/30/34/34/26/26/40/12 — `scenario`
+- `SYL p.85` f44 **[PNJ·neuf]** Comte Petr von Stolpe (Or 2) — 4/37/23/34/24/31/33/34/35/25/25/9 — `scenario`
+- `SYL p.86` f44 **[PNJ·neuf]** Comtesse Gabriella von Bundebad, vampire (Or 5) — 6/55/40/50/40/40/65/40/45/45/45/16 ; Morsure +8, Fleuret +9 ; Vol 40, Vision nocturne, Régénération, Vampirique — `scenario` (déclinaison de `creatures#vampire`, valeurs différentes)
+- `SYL p.87` f45 **[PNJ·neuf]** Matthias Primvik, percepteur (Argent 1) — 4/42/36/33/25/37/37/36/35/35/33/12 — `scenario`
+- `SYL p.89` f46 **[PNJ·neuf]** Père Tantlus Radu, prêtre de Bylorak (Bronze 5), Aveuglé permanent — 4/25/5/27/28/28/39/34/36/42/41/10 — `scenario`
+- `SYL p.89` f47 **[PNJ·neuf]** Ranolf Quickfingers, mutant voleur (Bronze 3), Doigts distendus (`present` au catalogue) — 4/28/33/37/28/35/32/53/30/29/33/9 — `scenario`
+- `SYL p.91` f48 **[PNJ·neuf]** Otto et Hendrik Vogel, marchand (Bronze 5) — 4/30/38/33/33/31/32/32/35/30/36/12 — `scenario`
+- `SYL p.91` f49 **[PNJ·neuf]** Erich Frohlich, maître-chien (Bronze 3) — 4/31/24/38/37/32/37/26/38/31/32/12 — `scenario`
+- `SYL p.92` f50 **[PNJ·neuf]** Seiren Walburg, prêtresse de Morr (Argent 2) — 4/28/30/30/28/31/28/24/42/38/40/12 ; Miracles `aneantir-les-morts-vivants`, `condamne`, `rites-funeraires` — `scenario`
+- `SYL p.93` f51 **[PNJ·neuf]** Emil Hartwig, maître des quais (Argent 3) — 4/46/22/46/47/36/36/32/27/26/40/16 — `scenario`
+- `SYL p.94` f52 **[PNJ·neuf]** Andrei van Hal, sentinelle (Bronze 5) — 4/35/36/33/25/40/31/29/32/23/32/11 — `scenario`
+- `SYL p.95` f53 **[PNJ·neuf]** Grimes, chef de bande (Argent 3) — 4/44/25/45/37/44/35/28/36/37/36/13 — `scenario`
+- Accroches associées (Common Folk, Some of 'Em Charms, Broken Bow, Stare into the Fire, Old Ink, Templehof Pilgrimage, Holy Disagreements, Light Fingered, Rabid Dogs, Hooked, Protect and Serve, Above His Station) — `scenario`
+
+### Transversal (profils)
+- `SYL p.9-96` **[trait·republie]** Grim — Élan à la fin de son tour (définition au CRB, pas dans SYL) — `donnee-vo` (CRB 115 l.120 ; absent de `traits.json`) ; employé p.50
+- `SYL p.85-89` **[talent·republie]** Supportive — `donnee-vo` (CRB 021 l.670 ; absent de `talents.json` à la sonde des notes CRB et du texte)
+- `SYL p.89` **[talent·republie]** Stone Soup — `present:talents.json#brouet`
+- `SYL p.15-84` **[compétence·neuf]** Spécialisations Savoir (Sylvanie, Bylorak, Drakenhof, Marais) et Langue (Sylvanien, Hattennaff) — `donnee-vo` (sonde `skills.json` : aucune Sylvanie)
+- Autres talents, traits, sorts et possessions des profils : noms LDB/CRB (SUPPOSÉ, seuls ceux cités ci-dessus sont sondés).
+
+### Comptes
+91 lignes d'entité : `present` 11 · `variante` 5 · `systeme-manquant` 0 · `donnee-vo` 25 · `scenario` 50. Une ligne « Accroches » compte pour une ; les lignes de récit n'en comptent pas.
+
+### Imprimé tel quel par le livre
+- p. 9 : le profil d'Alberich a une rubrique « Armour » sans armure, avec un Bonus d'Endurance de 2.
+- p. 11 : pas de Richesse pour Swartzhafen.
+- p. 20 et 32 : « Scare » pour *Scarce* ; chambre privée à « 1/10 ».
+- p. 32 : renvoi « page 49 » pour Ranolf, qui est p. 89.
+- p. 40 : aucun dégât pour le Catechist Stake.
+- p. 80 à 90 : Bonus d'Endurance 3 pour une Endurance de 24 à 28 (von Stolpe, Jimmi, Sihastrul, Ranolf).
+- p. 91 : « Toughness Bonus » sans valeur (Frohlich).
+
+### Non vérifié
+- Sondes faites sur les `id`/libellés de `src/data`, `git grep` sur `src/data` et `projets`, et `rg`-équivalent sur les dossiers VF de `Source/` ; une entité saisie sous un tout autre nom français peut m'échapper.
+- `docs/raw/` : sondé pour la Sylvanie et le cannibalisme, pas relu topic par topic ; `src/engine` non sondé (aucun système candidat).
+- Profils HCVM et PDB non comparés valeur par valeur aux profils SYL (noms seulement).
+- Feast of Blood (VO, aventure vampirique) non comparé.
