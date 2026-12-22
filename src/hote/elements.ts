@@ -252,6 +252,9 @@ export interface Bouton {
   page?: Entite;
   /** l'entrée du catalogue qu'il nomme, montrée au survol, son refus au pied (`Puce.apercu`). */
   apercu?: ChampDuKit<Apercu>;
+  /** la rubrique et la valeur que son libellé dit ensemble, que le kit dessine à part (un fait de la fiche du
+   *  Compendium dont la valeur se suit). */
+  couple?: ChampDuKit<{ rubrique: string; valeur: string }>;
   /** la place de la barre de l'actif où se dessine l'offre qu'il joue : l'un de ses trois onglets, ses outils, une
    *  pastille posée sur le champ, un État de l'actif, la fin du tour ; à l'accueil, `outils` range l'entrée parmi les
    *  outils ; à l'exploration, une chose de la scène (`champ`), un geste du groupe (`gestes`), un écran à ouvrir
@@ -287,6 +290,8 @@ export interface Choix {
   page?: Entite;
   /** l'entrée du catalogue qu'il règle, montrée au survol (`Puce.apercu`) ; absent : il n'en règle aucune. */
   apercu?: ChampDuKit<Apercu>;
+  /** la famille de la catégorie dont il liste les entrées, qui la précède au fil du Compendium. */
+  famille?: ChampDuKit<string>;
   /** la place de la barre de l'actif où se dessine l'offre qu'il choisit (`Bouton.place`). */
   place?: ChampDuKit<NonNullable<Bouton['place']>>;
 }

@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { file as fichierDesCompetences } from '../data/schemas/defs/skills';
-import { compendium, ouvrirLeCompendium, type GesteDuCompendium, type SessionDuCompendium } from '../noyau/index';
+import { codexGroupLabel, compendium, ouvrirLeCompendium, type GesteDuCompendium, type SessionDuCompendium } from '../noyau/index';
 import { compendiumOuvert, zonesDuCompendium } from './compendium';
 import type { Bouton, Choix, Entite } from './elements';
 
@@ -17,6 +17,7 @@ const competence = (id: string, label: string, book: string, coeur?: '4e' | '5e'
 const CAT = catalogueDeTest({
   'books.json': [livre('livre-de-test', 'LDT'), livre('autre-livre', 'AL')],
   'characteristics.json': [{ id: 'force', type: 'characteristics', label: 'Force', desc: 'Caractéristique de fixture.', abr: 'F', nature: 'roll', source: { book: 'livre-de-test', page: 1 } }],
+  'talents.json': [{ id: 'negociateur', type: 'talents', label: 'Négociateur', desc: 'Talent de test.', source: { book: 'livre-de-test', page: 1 }, max: 1, test: { raw: 'Calibrage', matches: [{ skill: { id: 'calibrage' } }] } }],
   [fichierDesCompetences]: [
     competence('calibrage', 'Calibrage', 'livre-de-test'), competence('arrimage', 'Arrimage', 'livre-de-test'),
     competence('marchandage', 'Marchandage', 'autre-livre', '4e'), competence('marchandage-5e', 'Marchandage (5e)', 'autre-livre', '5e'),
@@ -54,6 +55,21 @@ describe('les zones du Compendium', () => {
     expect(tete.elements.find((x) => x.id === 'genre')).toMatchObject({ type: 'ligne', texte: 'Caractéristique' });
     expect(fiche.filter((e) => e.id.startsWith('section/')).flatMap(boutons)).toEqual([]);
     expect(boutons(fiche.find((e) => e.id === 'renvoi/skills')).map((b) => [b.libelle, b.detail])).toEqual([['Arrimage', null], ['Calibrage', null], ['Marchandage', 'AL']]);
+  });
+
+  it('chaque référence porte l’entrée qu’elle suit en aperçu ; un fait lié dit sa rubrique et sa valeur à part', () => {
+    const fiche = zonesDuCompendium(jouer({ geste: 'suivre', categorie: 'talents', id: 'negociateur' }))['compendium.fiche'];
+    expect(boutons(fiche.find((e) => e.id === 'tete'))).toEqual([expect.objectContaining({
+      libelle: 'Test : Calibrage', couple: { rubrique: 'Test', valeur: 'Calibrage' }, apercu: expect.objectContaining({ nom: 'Calibrage', texte: 'Compétence de test.', pied: 'LDT p.1' }),
+    })]);
+    const force = zonesDuCompendium(jouer({ geste: 'suivre', categorie: 'characteristics', id: 'force' }))['compendium.fiche'];
+    expect(boutons(force.find((e) => e.id === 'renvoi/skills')).map((b) => b.apercu?.nom)).toEqual(['Arrimage', 'Calibrage', 'Marchandage']);
+  });
+
+  it('une autre famille ouverte à l’Index laisse la liste et la fiche en place, sous la famille de leur catégorie', () => {
+    const z = zonesDuCompendium(jouer({ geste: 'suivre', categorie: 'skills', id: 'calibrage' }, { geste: 'famille', famille: 'tables' }));
+    expect(z['compendium.familles'].find((e): e is Choix => e.type === 'choix')!.valeurs.find((b) => b.presse)!.id).toBe('tables');
+    expect([z['compendium.liste'][0].famille, z['compendium.liste'][0].valeurs.find((b) => b.presse)!.id, z['compendium.fiche'][0].nom]).toEqual([codexGroupLabel('competences'), 'calibrage', 'Calibrage']);
   });
 
   it('l’historique en gestes, refusé à ses bords ; les familles et les catégories comptées ; le total des entrées', () => {

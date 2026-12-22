@@ -218,8 +218,8 @@ export type CodexSource = Pick<SourceRef, 'page'> & { book: string };
 export interface CodexFact {
   label: string;
   value: string;
-  /** Lien Codex du LIBELLÉ (facultatif) — même forme que `CodexRow['kv'].kref` : la bande statbloc
-   *  (profil M+carac+B) devient cliquable quand le fait référence une entité du Codex. */
+  /** L'entité du Codex que le fait référence (facultatif), même forme que `CodexRow['kv'].kref` : la bande statbloc
+   *  (profil M+carac+B), le Test d'un Talent. */
   kref?: { category: string; id: string; label: string };
 }
 /** Une ligne d'une section. */
@@ -364,6 +364,14 @@ export function depuisEnveloppe<E extends Partial<CodexItem>>(
 
 const fact = (label: string, value: unknown): CodexFact | null =>
   value == null || value === '' || value === '–' ? null : { label, value: String(value) };
+
+/** Le Test associé `test` d'un Talent, lié à sa Compétence quand il n'en désigne qu'une, sans condition à juger. */
+const testDuTalent = (test: EntreeDuDataset<'talents'>['test'], cat: Catalogue): CodexFact | null => {
+  const f = fact(tr('codex.fiche.test'), test?.raw ?? null);
+  const [seule, autre] = test?.matches ?? [];
+  return f && seule?.skill && !autre && !seule.manual
+    ? { ...f, kref: { category: 'skills', id: seule.skill.id, label: refLabelAuCatalogue('skills', { id: seule.skill.id }, undefined, cat) } } : f;
+};
 
 const facts = (...xs: (CodexFact | null)[]): CodexFact[] => xs.filter((x): x is CodexFact => x != null);
 
@@ -1660,7 +1668,7 @@ const CODEX_SPECS = {
   talents: {
     label: 'codex.fiche.talents', genre: 'codex.genre.talents', group: 'competences',
     build: (bibliotheque, cat) => collectionDuCatalogue('talents', cat).map((e) => depuisEnveloppe(e, {
-      meta: facts(fact(tr('codex.fiche.max'), talentMaxLabel(e.max)), fact(tr('codex.fiche.test'), e.test?.raw ?? null), fact(tr('codex.fiche.specialisations'), specsFact('talents', e, cat))),
+      meta: facts(fact(tr('codex.fiche.max'), talentMaxLabel(e.max)), testDuTalent(e.test, cat), fact(tr('codex.fiche.specialisations'), specsFact('talents', e, cat))),
       sections: sections(
         careerGrantSection(e.passive, undefined, cat),
         passiveSection(e.passive, undefined, cat),

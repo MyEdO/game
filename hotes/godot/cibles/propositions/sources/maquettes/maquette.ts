@@ -15,7 +15,7 @@ export interface Ecran {
 }
 
 export type Etat = EtatDeCombat<'fenetreDeCombat'> | EtatDeCombat<'combat'> | IssueDuCombat | EtatDuKit<'options', 'gestion'> | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'> | DepenseDExperience | ChangementDeCarriere
-  | EtatDuKit<'accueil', 'ouverture'> | EtatDuKit<'menu', 'ouverture'> | ChapitreAuKit | EtatDuKit<'seance', 'gestion'> | EtatDuKit<'sauvegardes', 'gestion'> | NouvellePartie | Compendium | EtatDuKit<'salon', 'gestion'> | EtatDEdition | EtatDuKit<'lieu'>;
+  | EtatDuKit<'accueil', 'ouverture'> | EtatDuKit<'menu', 'ouverture'> | ChapitreAuKit | EtatDuKit<'seance', 'gestion'> | EtatDuKit<'sauvegardes', 'gestion'> | NouvellePartie | CompendiumAuKit | EtatDuKit<'salon', 'gestion'> | EtatDEdition | EtatDuKit<'lieu'>;
 
 /** Un état que le kit monte (`Kit.monterLeGabarit`, `monterAuKit` de `../rendu.js`) : son gabarit de maquette `G`, le
  *  gabarit du kit `kit` qui le monte sur les zones `zones` que l'hôte projette, sous la tenue de vue `tenue` (le contrôle
@@ -1114,65 +1114,6 @@ export interface NouvellePartie {
   coeur?: { valeurs: string[]; tenue: number };
 }
 
-/** Une entrée d'une liste du Compendium : son nom, le sigle de son livre ; `pointee`, celle dont la fiche est lue. */
-export interface EntreeDuCompendium {
-  nom: string;
-  livre: string;
-  pointee?: true;
-}
-
-/** Une catégorie du Codex : son nom, son nombre d'entrées. */
-export interface CategorieDuCompendium {
-  nom: string;
-  entrees: number;
-}
-
-/** Une famille du Codex ouverte à l'Index : ses catégories, puis ses sous-groupes et les leurs. */
-export interface FamilleDeLIndex {
-  nom: string;
-  categories: CategorieDuCompendium[];
-  groupes: { nom: string; categories: CategorieDuCompendium[] }[];
-}
-
-/** Un groupe de renvois de la fiche : sa rubrique (l'onglet), ce qui précise son ordre, toutes les entrées qui
- *  désignent celle-ci (leur nombre fait le compte de l'onglet), chacune et sa note (rang, livre). */
-export interface GroupeDeRenvois {
-  rubrique: string;
-  note?: string;
-  noms: { nom: string; note?: string }[];
-}
-
-/** Un champ du formulaire de l'atelier : son libellé, sa valeur ; `long`, sur plusieurs lignes ; `saisi`, le curseur y
- *  est ; son aide, et ce à quoi elle renvoie. */
-export interface ChampDeFormulaire {
-  libelle: string;
-  valeur: string;
-  long?: true;
-  saisi?: true;
-  aide?: { texte: string; lien?: string };
-}
-
-/** Le Compendium, plein écran de consultation : le titre, le fil (famille, catégorie ; l'entrée lue le clôt) ; la
- *  catégorie ouverte et son compte, les livres de ses entrées (leur compte), sa liste (les lettres du rail, les
- *  entrées) ; l'entrée lue et ses renvois (l'onglet ouvert, les groupes) ; sa fiche (ses puces, `lien` : la valeur
- *  renvoie à une entrée ; sa description, les mots qui y renvoient à une entrée) et le renvoi survolé avec son aperçu ; ou l'atelier (ses champs par paires,
- *  les champs qu'elle ne porte pas, la raison qui ferme « Supprimer ») ; l'Index posé par-dessus (les familles et leur
- *  nombre de catégories, l'ouverte, le total des entrées) ; la recherche dans tout le Compendium et ses résultats,
- *  groupés par catégorie, à la place de la liste. */
-export interface Compendium {
-  nom: string;
-  gabarit: 'consultation';
-  decor: 'table';
-  titre: string;
-  fil: [string, string];
-  categorie: CategorieDuCompendium;
-  livres: { sigle: string; entrees: number }[];
-  liste: { lettres: string; entrees: EntreeDuCompendium[] };
-  entree: { nom: string; genre: string; source: { livre: string; page: number } };
-  renvois: { onglet: string; groupes: GroupeDeRenvois[] };
-  fiche?: { puces: { rubrique: string; valeur: string; lien?: true }[]; description: string[]; liens: string[] };
-  survol?: { renvoi: string; nom: string; sous: string; texte: string; source: { livre: string; page: number } };
-  atelier?: { paires: ChampDeFormulaire[][]; absents: string[]; refus: string };
-  index?: { familles: { nom: string; categories: number }[]; ouverte: FamilleDeLIndex; entrees: number };
-  recherche?: { texte: string; groupes: { categorie: string; entrees: EntreeDuCompendium[] }[] };
-}
+/** Le Compendium au kit, plein écran de consultation ; sa liste n'écrit qu'un extrait de la catégorie : les initiales du
+ *  rail, et le compte de la catégorie entière hors d'une recherche (`extrait`). */
+export type CompendiumAuKit = EtatDuKit<'compendium', 'consultation'> & { extrait: { lettres: string; entrees?: number } };

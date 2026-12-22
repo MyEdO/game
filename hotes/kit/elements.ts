@@ -565,7 +565,7 @@ export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => vo
   racine.addEventListener('input', (ev) => { suivreLaPrise(ev.target); ecrireLeCode(ev.target); });
   // Un formulaire écrit (`data-a="ecrit"`) se joue dès que sa saisie est écrite : Entrée, ou le champ quitté.
   racine.addEventListener('change', (ev) => {
-    const ecrit = ev.target instanceof HTMLInputElement ? ev.target.closest<HTMLElement>('form[data-a="ecrit"]') : null;
+    const ecrit = ev.target instanceof HTMLInputElement || ev.target instanceof HTMLTextAreaElement ? ev.target.closest<HTMLElement>('form[data-a="ecrit"]') : null;
     const jeu = ecrit ? appelDuFormulaire(ecrit) : jeuDuCurseur(ev.target);
     if (jeu) jouer(jeu);
   });

@@ -431,7 +431,7 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même no
 | `Accueil` :1786 | `'accueil'` | `decor` `couchant` |
 | `MenuDeLaPartie` :1798 | `'menu'` | `decor` `jeu` d'`ouverture` |
 | `ChapitreAuKit` | `'chapitre'` | **forme** : `'kit' in e`, le gabarit `chapitre` du kit (`hotes/kit/chapitre.ts`) devant son `decor` |
-| `Compendium` :1953 | `'compendium'` | `gabarit` |
+| `CompendiumAuKit` | `'compendium'` | **forme** : `'kit' in e`, le gabarit `compendium` du kit (`hotes/kit/compendium.ts`), son `extrait` |
 
 Les unions internes sans littéral reçoivent le leur dans le lot de leur gabarit. `rendu.js` les teste par leur forme à 23 endroits : `R:191`, `R:227`, `R:252-257`, `R:302`, `R:337`, `R:351`, `R:352`, `R:388`, `R:543-545`, `R:826`, `R:872`, `R:881`, `R:896`, `R:978`, `R:1008`, `R:1051`, `R:1055`, `R:1121`, `R:1225`, `R:1226`, `R:1419`, `R:1562`, `R:1724`.
 
