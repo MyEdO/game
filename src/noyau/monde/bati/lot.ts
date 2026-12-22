@@ -11,8 +11,8 @@ import { comble } from './comble';
 export type Plan = [number, number];
 export type NiveauDeFacade = { anneau: Plan[]; bas: number; haut: number };
 
-/** `W`, `F`, `C`, `N`, `R` et `G` de `city.js`. */
-export const W = 0x5d3925, F = 0xf9dfaf, C = 0xa79c89, N = 0x312c29, R = 0x942e21, G = 0xd4a451;
+/** `W`, `F`, `C`, `N` et `G` de `city.js`. */
+export const W = 0x5d3925, F = 0xf9dfaf, C = 0xa79c89, N = 0x312c29, G = 0xd4a451;
 
 export const couleur = (hex: string) => {
   const [r, g, b] = parseHex(hex)!;

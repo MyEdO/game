@@ -7,14 +7,14 @@ const secteur = (id: string, reste: Partial<SecteurAuxIds> = {}): SecteurAuxIds 
 
 describe('doublonDeVille', () => {
   it.each([
-    ['secteur', [secteur('s1'), secteur('s1')], 's1', 's1'],
-    ['quai ou ponton', [secteur('s1', { quais: [{ id: 'x' }] }), secteur('s2', { pontons: [{ id: 'x' }] })], 'x', 's2'],
-    ['emprise', [secteur('s1', { emprises: [{ id: 'x' }] }), secteur('s2', { emprises: [{ id: 'x' }] })], 'x', 's2'],
-    ['décor', [secteur('s1', { decors: [{ id: 'x' }] }), secteur('s2', { decors: [{ id: 'x' }] })], 'x', 's2'],
-  ] as const)('espace %s : l’id et ses deux secteurs', (espace, secteurs, id, second) => {
+    ['secteur', [secteur('s1'), secteur('s1')], 's1', 's1', 'de secteur'],
+    ['ouvrageFluvial', [secteur('s1', { quais: [{ id: 'x' }] }), secteur('s2', { pontons: [{ id: 'x' }] })], 'x', 's2', 'de quai ou de ponton'],
+    ['emprise', [secteur('s1', { emprises: [{ id: 'x' }] }), secteur('s2', { emprises: [{ id: 'x' }] })], 'x', 's2', 'd’emprise'],
+    ['decor', [secteur('s1', { decors: [{ id: 'x' }] }), secteur('s2', { decors: [{ id: 'x' }] })], 'x', 's2', 'de décor'],
+  ] as const)('espace %s : l’id et ses deux secteurs', (espace, secteurs, id, second, nomme) => {
     const doublon = doublonDeVille(secteurs);
     expect(doublon).toEqual({ id, espace, premier: 's1', second });
-    expect(messageDuDoublon(doublon!)).toBe(`Identifiant ${espace === 'emprise' ? 'd’' : 'de '}${espace} en double : ${id}, dans les secteurs s1 et ${second}.`);
+    expect(messageDuDoublon(doublon!)).toBe(`Identifiant ${nomme} en double : ${id}, dans les secteurs s1 et ${second}.`);
   });
 
   it('un même id dans deux espaces distincts passe', () => {

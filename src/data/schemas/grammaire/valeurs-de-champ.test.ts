@@ -470,13 +470,13 @@ const NOMMES = [
   'naine|nordique',
   // `champsDesValeursDeMaison` : le genre, la couverture, la girouette et le remplissage d'ossature d'une maison marchande.
   'roc|bastion|taudis|quais|artisan|dawi|villas|place|marchand',
-  'planches|tuiles',
+  'planchesARecouvrement|tuiles',
   'cometeDoree|cometeBrunie',
   'fieldstone|clay|worn',
   // `tourelleDeToitSchema.coiffe` : la forme de la coiffe d'une tourelle de toit.
   'poivriere|coupole',
   // `batisseurSchema` : la nature d'une clôture.
-  'mur|muret|pilier',
+  'mur|muret|pilierDeCloture',
   // `variantesDAjout` : la matière d'une boîte et l'escalier de son accès, l'expression d'un mascaron, le montage d'une
   // enseigne suspendue, la découpe et l'orle d'une bannière murale, les parties d'un chantier.
   'stone',

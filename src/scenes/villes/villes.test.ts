@@ -10,7 +10,7 @@ const fichiers = listerDossier(import.meta.dirname).filter((f) => f.endsWith('.j
 
 describe.each(fichiers)('%s', (fichier) => {
   it('dessert par un escalier chaque maison à étages', () => {
-    const ville = lireVille(JSON.parse(readFileSync(`${import.meta.dirname}/${fichier}`, 'utf8')));
+    const ville = lireVille(JSON.parse(readFileSync(`${import.meta.dirname}/${fichier}`, 'utf8')), cat);
     const sansEscalier = ville.secteurs.flatMap(({ id }) => {
       let n = 0;
       const { scene } = scenarioDeVille(ville, id).construire(() => `e${n++}`, cat);

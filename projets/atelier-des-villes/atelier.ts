@@ -3,7 +3,7 @@
  *  la ville qu'il trace. */
 import type { FormulaireDuTrace, OperationsDuTrace } from '../../src/hote/traceDeVille';
 import {
-  axeDuPortail, completerParallelogramme, creerEmprise, ecritureDEmprise, empriseNeuve, fichierEnseigneSchema, formulaireDEmprise, guiderPoint, monteeDEmprise,
+  axeDuPortail, completerParallelogramme, creerEmprise, ecritureDEmprise, empriseNeuve, fichierEnseigneSchema, formulaireDEmprise, guiderPoint, libellesDesAjouts, monteeDEmprise,
   hauteurAuxNiveaux, lireEmprises, modifierContour, modifierTourelle, segmentsDeToit, toitAutomatique, tracerPans, tracerToit, trajetDeVis,
   verifierLargeurDesPortes,
 } from '../../src/noyau';
@@ -13,4 +13,4 @@ export const trace: OperationsDuTrace = {
   modifierTourelle, segmentsDeToit, toitAutomatique, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes,
 };
 
-export const formulaire: FormulaireDuTrace = { formulaireDEmprise, ecritureDEmprise, monteeDEmprise, empriseNeuve };
+export const formulaire: FormulaireDuTrace = { formulaireDEmprise, ecritureDEmprise, monteeDEmprise, empriseNeuve, libellesDesAjouts };

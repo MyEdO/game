@@ -230,11 +230,16 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'bitte-d-amarrage', 'grue-de-quai', 'statue-d-ancetre-nain', 'colonne', 'portail-de-tombeau', 'calvaire',
       'borne-milliaire', 'cairn', 'epouvantail', 'haie-vive', 'tronc-couche', 'tas-de-bois', 'bruyere',
       'oie', 'poule', 'meule-de-foin', 'tas-de-fumier', 'auge', 'linge-tendu', 'pilotis', 'filet',
+      // #7142 — l'étagère et le lampadaire d'Ubersreik.
+      'etagere-de-taverne', 'lampadaire-a-deux-lanternes',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
     ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte'], () => ({ ns: [2, 1], eo: [1, 2] })),
-    ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'saule'], () => ({ ns: [2, 2], eo: [2, 2] })),
+    ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'saule', 'table-ronde-2-bancs', 'statue-de-chien'], () => ({ ns: [2, 2], eo: [2, 2] })),
     ...tableTotale(['tribune', 'balustrade-bois'], () => ({ ns: [3, 1], eo: [1, 3] })),
+    // #7142 — les monuments d'Ubersreik : le socle de la statue d'Ulric, puis la halle de la Bourse aux grains (16,76 × 15,80 m).
+    'statue-d-ulric': { ns: [3, 3], eo: [3, 3] },
+    'bourse-aux-grains': { ns: [9, 8], eo: [8, 9] },
   };
 
   it('la liste des empreintes attendues couvre EXACTEMENT le catalogue des recettes', () => {

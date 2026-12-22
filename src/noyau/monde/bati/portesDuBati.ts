@@ -1,5 +1,6 @@
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
+import { porteeEnCases } from '../../../engine/grid';
 import { carreDeLaDistanceAuSegment, seCoupent } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { dansLeContour } from '../../decorDeCarte';
@@ -43,7 +44,7 @@ function rueDuPlateau(scene: Scene, cat: Catalogue, rez: Secteur['emprises']) {
   const { w, h } = scene.dimensions;
   const locaux: Secteur['emprises'] = [];
   const secteurs: Secteur[] = [{ x0: 0, y0: 0, x1: w, y1: h, emprises: locaux }];
-  const marge = Math.ceil((1 + RAYON_DE_L_OEIL_M) / sceneMetresPerTile(scene));
+  const marge = porteeEnCases(1 + RAYON_DE_L_OEIL_M, sceneMetresPerTile(scene));
   for (const e of [...rez, ...decors]) {
     const xs = e.contour.map((p) => Math.floor(p.x + 0.5)), ys = e.contour.map((p) => Math.floor(p.y + 0.5));
     const x0 = Math.min(...xs), y0 = Math.min(...ys), x1 = Math.max(...xs) + 1, y1 = Math.max(...ys) + 1;

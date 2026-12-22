@@ -27,9 +27,9 @@ function maison(id: string, points: number[][], ajouts?: Emprise['ajouts']): Emp
 
 function batir(coteM: number, emprises: Emprise[]) {
   const cote = Math.ceil(coteM / m);
-  const ville = { id: 'essai', label: 'Essai', scene: {
-    id: 'essai', label: 'Essai', desc: 'Essai du bâti.', size: [cote, cote] as [number, number], terrain: semence.terrain.id, ambiance: semence.ambiance, northDeg: 0,
-    origineDuReleve: rep.origineDuReleve, heroStart: [0, 0] as [number, number],
+  const ville = { type: 'ville' as const, id: 'essai', label: 'Essai', maison: 'Ville d’essai.', scene: {
+    id: 'essai', label: 'Essai', desc: 'Essai du bâti.', dimensions: { w: cote, h: cote }, terrain: semence.terrain.id, ambiance: semence.ambiance, northDeg: 0,
+    origineDuReleve: rep.origineDuReleve, heroStart: { x: 0, y: 0 },
   }, secteurs: [{ id: 'essai', emprises, decors: [] }] };
   let n = 0;
   return atelierDuMonde(scenarioDeVille(ville).construire(() => `e${n++}`, cat).scene, cat);

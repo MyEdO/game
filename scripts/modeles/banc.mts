@@ -8,6 +8,7 @@
  *  Commande : `npm run banc:modeles -- <sortie> [id…]`. */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { lancerLeNavigateurEpingle, pageServie } from '../recette/navigateur.mjs';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { sceneMetresPerTile } from '../../src/geometry/grid';
@@ -16,7 +17,7 @@ import type { VueDeLOeil } from '../../hotes/immersion/immersion';
 
 const [sortie, ...ids] = process.argv.slice(2);
 if (!sortie) throw new Error('Usage : npm run banc:modeles -- <sortie> [id…]');
-const RACINE = join(import.meta.dirname, '../..');
+const RACINE = fileURLToPath(new URL('../..', import.meta.url));
 const PLANCHE = join(RACINE, 'dist/immersion');
 const GPU = ['--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist', '--enable-gpu'];
 const VUE: [number, number] = [1280, 800];

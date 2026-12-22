@@ -7,6 +7,7 @@
  *  Commande : `npm run modeles:exemplaire -- --ville=val-des-aulnes --entree=m12 --pieces=a,b --facade=a:0`. */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { ecrireTexteAtomique } from '../guards/lib/ecritureJsonAtomique.mjs';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
@@ -18,7 +19,7 @@ import { lireEmprises } from '../../src/noyau/monde/bati/tracerEmprise';
 import { exemplaireDe } from '../../src/scenes/villes/banc';
 import { lireVille } from '../../src/scenes/villes/ville';
 
-const RACINE = join(import.meta.dirname, '../..');
+const RACINE = fileURLToPath(new URL('../..', import.meta.url));
 const CATALOGUE = join(RACINE, 'src/data/modeles-de-batiment.json');
 
 const { values: a } = parseArgs({ options: { ville: { type: 'string' }, emprises: { type: 'string' }, entree: { type: 'string' }, declinaison: { type: 'string' }, pieces: { type: 'string' }, facade: { type: 'string' } } });
@@ -29,7 +30,7 @@ const piece = ids.indexOf(pieceDeFacade);
 if (piece < 0 || !/^\d+$/.test(rang ?? '')) throw new Error(`--facade=${a.facade} : une pièce de --pieces, puis un rang de côté`);
 
 const cat = catalogueDuProcessus();
-const ville = lireVille(JSON.parse(readFileSync(join(RACINE, 'src/scenes/villes', `${a.ville}.json`), 'utf8')));
+const ville = lireVille(JSON.parse(readFileSync(join(RACINE, 'src/scenes/villes', `${a.ville}.json`), 'utf8')), cat);
 const rep = { origineDuReleve: ville.scene.origineDuReleve, metresPerTile: sceneMetresPerTile(cat['semences-de-scene.json']) };
 const brutes: unknown = a.emprises ? JSON.parse(readFileSync(a.emprises, 'utf8')) : ville.secteurs.flatMap((s) => s.emprises);
 const pieces = exemplaireDe(lireEmprises(brutes, rep, cat), ids, rep, cat);

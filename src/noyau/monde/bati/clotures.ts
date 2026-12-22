@@ -111,7 +111,7 @@ export function liaisonsDePortails(emprises: readonly Emprise[]) {
     const autre = parId.get(b.portailVers.pilier);
     if (!autre) return [];
     const cible = autre.batisseur;
-    if (e === autre || b.nature !== 'pilier' || cible?.type !== 'cloture' || cible.nature !== 'pilier')
+    if (e === autre || b.nature !== 'pilierDeCloture' || cible?.type !== 'cloture' || cible.nature !== 'pilierDeCloture')
       throw new Error(`Le portail de ${e.id} doit rejoindre un autre pilier.`);
     if (cible.portailVers?.pilier === e.id) throw new Error(`Portail en double entre ${e.id} et ${autre.id}.`);
     return [{ e, autre, portail: b.portailVers }];
@@ -218,7 +218,7 @@ export function poserClotures(atelier: AtelierDeBati, scene: Scene, emprises: Em
     const points = contour.map((p) => ({ x: (p.x - o.x) * m, y: (p.y - o.y) * m }));
     atelier.base(origine.x + o.x * m, origine.z + o.y * m);
     atelier.rattacher(id, null, 'masse');
-    const pilier = b.nature === 'pilier';
+    const pilier = b.nature === 'pilierDeCloture';
     if (b.bois) {
       palissade(atelier, points, b.h, pierre, couleur(b.bois), pilier, graine,
         contour.map((p, i) => hauteurs.get(cle(contour[(i + 1) % n], p)) ?? 0));

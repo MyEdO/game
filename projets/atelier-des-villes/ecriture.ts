@@ -4,6 +4,7 @@
  * à la fois (`hotes/godot/servir.mjs`, section « Villes »). La porte lui passe chaque nouvel état des secteurs dans le
  * tour du geste, puis appelle l'envoi après l'image ; la file rend son état, que la porte affiche.
  */
+import { tableTotale } from '../../src/lib/tableTotale';
 import type { EcritureDeLaVille, EtatDeLEcriture, SecteurEcrit } from '../../hotes/pions/pageDAtelierDeVille';
 
 /** Le délai avant de rejouer un envoi tombé en panne, en ms. */
@@ -75,7 +76,7 @@ export function fileDEcriture(id: string, empreintesLues: Record<string, number>
       const avant = courant.slice(0, rang).reverse().find((p) => places.has(p.id));
       return { apres: avant?.id ?? null, secteur: s };
     });
-    const attendues = Object.fromEntries([...ecrits.map((s) => s.id), ...retires].map((sid) => [sid, empreintes.get(sid) ?? null]));
+    const attendues = tableTotale([...ecrits.map((s) => s.id), ...retires], (sid) => empreintes.get(sid) ?? null);
     enVol = { ecrits, retires };
     publier();
     void poster({ id, secteurs, retires, attendues }).then(recevoir);

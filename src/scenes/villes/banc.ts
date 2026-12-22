@@ -121,18 +121,20 @@ export function villeDEssai(cat: Catalogue, ids?: string[]): Ville {
     y += profondeur + MARGE;
   }
   return {
+    type: 'ville',
     id: ID_DU_BANC,
     label: 'Banc des modèles',
+    maison: 'banc d’essai du catalogue des modèles — aucun livre ne publie cette ville',
     scene: {
       id: ID_DU_BANC,
       label: 'Banc des modèles',
       desc: 'Les modèles de bâtiment du catalogue, chacun posé par son exemplaire.',
-      size: [largeur, y],
+      dimensions: { w: largeur, h: y },
       terrain: semence.terrain.id,
       ambiance: semence.ambiance,
       northDeg: 0,
       origineDuReleve: rep.origineDuReleve,
-      heroStart: [0, 0],
+      heroStart: { x: 0, y: 0 },
     },
     secteurs,
   };

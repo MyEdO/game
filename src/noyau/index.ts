@@ -268,8 +268,7 @@ export {
   type ChoixDeDotation,
   type EmplacementDeDotation,
 } from '../engine/trappingChoices';
-export { empriseSchema, fichierEnseigneSchema, PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
-export { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';
+export { fichierEnseigneSchema, PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
 export { PARTS_RELIEF } from '../data/schemas/materials.types';
 export type { Cadence } from '../engine/cadence';
 export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engine/fabriqueDId';
@@ -431,12 +430,10 @@ export {
 export type { LotDeBati, PointDeBati } from './monde/bati/atelier';
 export { atelierDuMonde } from './monde/bati/atelierDuMonde';
 export { axeDuPortail } from './monde/bati/clotures';
-export type { VisExterieure } from './monde/bati/visExterieure';
 export type { Conduit } from './monde/bati/cheminees';
 export {
   completerParallelogramme, creerEmprise, guiderPoint, hauteurAuxNiveaux, lireEmprises, modifierContour, modifierTourelle, segmentsDeToit, toitAutomatique, tracerPans, tracerToit,
-  trajetDeVis, verifierLargeurDesPortes, verifierTourelles,
-  type GuideTrace, type PointTrace, type RepereTrace, type SegmentTrace, type TourelleDeToit,
+  trajetDeVis, verifierLargeurDesPortes,
 } from './monde/bati/tracerEmprise';
 export {
   coteDuPalier,
@@ -444,18 +441,16 @@ export {
   ligneDeFoulee,
   MARGE_SOUS_TOIT_M,
   SORTIE_DU_PALIER_M,
-  type EscalierDeTour,
   type EscalierDuBati,
 } from './monde/bati/escaliersDuBati';
 export { dansLeContour } from './decorDeCarte';
-export { abscisseSurLeSegment, carreDeLaDistanceAuSegment, contourDuNiveau, pointDEcartNul } from '../geometry/contour';
+export { carreDeLaDistanceAuSegment, contourDuNiveau } from '../geometry/contour';
 export { RETOUR_DE_POSE_M } from '../data/schemas/piecesDArete';
 export { cransDepuisCapIdentite } from '../data/schemas/props.types';
 export type { PorteDuBati } from './monde/bati/portesDuBati';
-export { NB_PANS_CINTRE } from './monde/bati/charniere';
 export { cotesDeMarchesDeLaCouche, cotesDeMarchesDeLaScene, type CoteDeMarches } from './monde/cotesDeMarches';
 export { piecesDeToitDeLaScene, type PieceDeToitPosee } from './monde/piecesDeToit';
-export type { Dialogue, DialogueChoice, DialogueNode, Emprise, Scene, SceneEntity } from './monde/scene';
+export type { Dialogue, DialogueChoice, DialogueNode, Scene, SceneEntity } from './monde/scene';
 export { emptyNarratif } from './monde/campaignNarratif';
 export { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
 export type { RectDeCases } from '../data/schemas/grammaire/valeurs';
@@ -473,7 +468,7 @@ export {
   type VolumeDuMonde,
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
-export { longueurSousLimon, obstaclesDeLaVolee, passageDeLOeil, passageEntreConduits, RAYON_DE_L_OEIL_M } from './monde/volume/partsDesCases';
+export { obstaclesDeLaVolee, passageDeLOeil, passageEntreConduits, RAYON_DE_L_OEIL_M } from './monde/volume/partsDesCases';
 export { battantDePorte, distanceAuDebattement, vantauxDePorte } from './monde/bati/charniere';
 export { buildRoofs } from './monde/volume/toits';
 export { cretesDesFacades } from './monde/volume/creneaux';
@@ -576,7 +571,7 @@ export {
 } from './codex/editFields';
 export { valeurNeuveDe, variantesAChoisir } from './valeursNeuves';
 export { type CheminsOfferts, type RefusDeValeur, type Segment } from './edition/formulaire';
-export { empriseNeuve, ecritureDEmprise, formulaireDEmprise, monteeDEmprise } from './edition/formulaireDEmprise';
+export { empriseNeuve, ecritureDEmprise, formulaireDEmprise, libellesDesAjouts, monteeDEmprise } from './edition/formulaireDEmprise';
 export {
   atelierIdentifiable,
   categorieOfferte,

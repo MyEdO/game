@@ -5,7 +5,7 @@
  * (`champsDesValeursDeMaison`) et ses fenêtres tracées seules ; d'une clôture, sa hauteur et ses teintes.
  */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { ajoutDEmpriseSchema, champsDesValeursDeMaison, empriseSchema, formeDEmprise } from '../../data/schemas/grammaire/bati';
+import { ajoutDEmpriseSchema, champsDesValeursDeCloture, champsDesValeursDeMaison, empriseSchema, formeDEmprise } from '../../data/schemas/grammaire/bati';
 import type { ModeleDeTrace } from '../monde/bati/tracerEmprise';
 import type { Emprise } from '../monde/scene';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
@@ -31,7 +31,7 @@ const SANS_SOURCE: SourceDeLEdition = { manifeste: null, chapitres: {} };
 /** Les champs du bâtisseur qu'offre le formulaire, par type de bâtisseur. */
 const CHAMPS_DU_BATISSEUR: Partial<Record<NonNullable<Emprise['batisseur']>['type'], readonly string[]>> = {
   maisonMarchande: [...Object.keys(champsDesValeursDeMaison), 'fenetresManuelles'],
-  cloture: ['h', 'pierre', 'bois'],
+  cloture: Object.keys(champsDesValeursDeCloture),
 };
 
 /** La forme du formulaire de l'emprise `e` : ses champs communs, puis ceux de son bâtisseur (`CHAMPS_DU_BATISSEUR`). */
@@ -74,6 +74,10 @@ const choixDe = (e: Emprise, cat: Catalogue): ChoixDuFormulaire => (chemin) =>
       return { valeur: posee, libelle, refus: refusDeLaPose(e, posee, cat) };
     })
     : undefined;
+
+/** Le libellé de chaque type d'ajout, tiré du schéma de ses variantes, sous le catalogue `cat`. */
+export const libellesDesAjouts = (cat: Catalogue): ReadonlyMap<string, string> =>
+  new Map(variantesAChoisir(ajoutDEmpriseSchema, undefined, cat)!.map(({ valeur, libelle }) => [(valeur as Ajout).type, libelle]));
 
 /** Ce dont un hôte tire les éléments du formulaire de l'emprise `e` (`elementsDuFormulaireTire`), sous le catalogue
  *  `cat` : ses champs décrits (`champsDuFormulaire`), sa donnée, le retrait de chaque champ, ses retraits déclarés, et

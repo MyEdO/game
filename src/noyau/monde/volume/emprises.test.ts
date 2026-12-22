@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { FACADES_DES_KITS, RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import type { Emprise, Scene } from '../scene';
+import { LIVRE_DE_SCENE } from '../sceneCatalogue.testkit';
 import { aretesDesEmprises, aveugles, caseMaitresse, casesCouvertes, empriseResolue, facesDeMasse, travees } from './emprises';
 import { EMPRISES_DU_TEMOIN, rectangle } from './emprises.testkit';
 import { partsDesCases } from './partsDesCases';
@@ -14,6 +15,7 @@ const [REZ, ETAGE, ENDUIT] = ['rez-du-banc', 'etage-du-banc', 'enduit-du-banc'].
 const apparence = (id: string, kit: 'colombage' | 'moellons' | 'enduit') =>
   ({ id, type: 'structureAppearance' as const, label: id, kit, face: '#776655', post: '#554433' });
 const CAT = catalogueDeTest({
+  'defauts-de-compilation.json': LIVRE_DE_SCENE['defauts-de-compilation.json'],
   'structureAppearance.json': [
     apparence('plain', 'colombage'), apparence(REZ, 'moellons'),
     apparence(ETAGE, 'colombage'), apparence(ENDUIT, 'enduit'),

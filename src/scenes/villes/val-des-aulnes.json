@@ -1,220 +1,687 @@
 {
+ "type": "ville",
+ "id": "val-des-aulnes",
+ "label": "Val des Aulnes",
+ "maison": "ville tracée à l’Atelier des villes d’après les plans des livres — son relevé en mètres n’est imprimé à aucun folio",
+ "scene": {
   "id": "val-des-aulnes",
   "label": "Val des Aulnes",
-  "scene": {
-    "id": "val-des-aulnes",
-    "label": "Val des Aulnes",
-    "desc": "Au nord de la place pavée, deux bancs attendent les voyageurs devant l’auberge. À l’est, la cour des charrons s’ouvre entre la grange et le logis de pierre.",
-    "size": [29, 25],
-    "terrain": "pave-de-ville",
-    "ambiance": "exterieur",
-    "northDeg": 0,
-    "origineDuReleve": { "x": -40, "z": 120 },
-    "heroStart": [14, 17]
+  "desc": "Au nord de la place pavée, deux bancs attendent les voyageurs devant l’auberge. À l’est, la cour des charrons s’ouvre entre la grange et le logis de pierre.",
+  "dimensions": {
+   "w": 29,
+   "h": 25
   },
-  "secteurs": [
+  "terrain": "pave-de-ville",
+  "ambiance": "exterieur",
+  "northDeg": 0,
+  "origineDuReleve": {
+   "x": -40,
+   "z": 120
+  },
+  "heroStart": {
+   "x": 14,
+   "y": 17
+  }
+ },
+ "secteurs": [
+  {
+   "id": "place-haute",
+   "emprises": [
     {
-      "id": "place-haute",
-      "emprises": [
+     "id": "auberge-des-aulnes",
+     "label": "Auberge des Aulnes",
+     "style": {
+      "id": "manoir"
+     },
+     "graine": 1701,
+     "contour": [
+      {
+       "x": 11,
+       "y": 3
+      },
+      {
+       "x": 17,
+       "y": 3
+      },
+      {
+       "x": 17,
+       "y": 10
+      },
+      {
+       "x": 11,
+       "y": 10
+      }
+     ],
+     "repere": {
+      "x": -12,
+      "z": 133,
+      "a": 0,
+      "w": 12,
+      "d": 14
+     },
+     "batisseur": {
+      "type": "maisonMarchande",
+      "genre": "marchand",
+      "floors": 2,
+      "story": 3.4,
+      "h": 7.1,
+      "rise": 4.5,
+      "couleurDuToit": "#515f78",
+      "enduit": "#f0dfc0",
+      "pierre": "#b6a48b",
+      "style": 1,
+      "cheminee": true,
+      "fenetresManuelles": true,
+      "toit": {
+       "pans": [
         {
-          "id": "auberge-des-aulnes",
-          "label": "Auberge des Aulnes",
-          "style": { "id": "manoir" },
-          "graine": 1701,
-          "contour": [
-            { "x": 11, "y": 3 }, { "x": 17, "y": 3 },
-            { "x": 17, "y": 10 }, { "x": 11, "y": 10 }
-          ],
-          "repere": { "x": -12, "z": 133, "a": 0, "w": 12, "d": 14 },
-          "batisseur": {
-            "type": "maisonMarchande",
-            "genre": "marchand",
-            "floors": 2,
-            "story": 3.4,
-            "h": 7.1,
-            "rise": 4.5,
-            "couleurDuToit": "#515f78",
-            "enduit": "#f0dfc0",
-            "pierre": "#b6a48b",
-            "style": 1,
-            "cheminee": true,
-            "fenetresManuelles": true,
-            "toit": {
-              "pans": [
-                { "sommets": [
-                  { "u": -6, "v": -7, "t": 0 }, { "u": 6, "v": -7, "t": 0 },
-                  { "u": 0, "v": -3, "t": 1 }
-                ] },
-                { "sommets": [
-                  { "u": 6, "v": -7, "t": 0 }, { "u": 6, "v": 7, "t": 0 },
-                  { "u": 0, "v": 3, "t": 1 }, { "u": 0, "v": -3, "t": 1 }
-                ] },
-                { "sommets": [
-                  { "u": 6, "v": 7, "t": 0 }, { "u": -6, "v": 7, "t": 0 },
-                  { "u": 0, "v": 3, "t": 1 }
-                ] },
-                { "sommets": [
-                  { "u": -6, "v": 7, "t": 0 }, { "u": -6, "v": -7, "t": 0 },
-                  { "u": 0, "v": -3, "t": 1 }, { "u": 0, "v": 3, "t": 1 }
-                ] }
-              ]
-            }
+         "sommets": [
+          {
+           "u": -6,
+           "v": -7,
+           "t": 0
           },
-          "ajouts": [
-            { "type": "porteCintree", "cote": 2, "x": 0, "z": 0.14, "r": 1, "naissance": 1.95, "couleur": "#c8b698", "teinte": "#65442d" },
-            { "type": "fenetre", "cote": 2, "x": -3.6, "y": 1.65, "z": 0.06, "w": 1.35, "h": 1.6, "couleur": "#435c55", "graine": 1711, "volets": true, "cintree": true },
-            { "type": "fenetre", "cote": 2, "x": 3.6, "y": 1.65, "z": 0.06, "w": 1.35, "h": 1.6, "couleur": "#435c55", "graine": 1712, "volets": true, "cintree": true },
-            { "type": "fenetre", "cote": 2, "x": -3.6, "y": 5.1, "z": 0.06, "w": 1.2, "h": 1.55, "couleur": "#435c55", "graine": 1713, "volets": true },
-            { "type": "fenetre", "cote": 2, "x": 0, "y": 5.1, "z": 0.06, "w": 1.2, "h": 1.55, "couleur": "#435c55", "graine": 1714, "volets": true },
-            { "type": "fenetre", "cote": 2, "x": 3.6, "y": 5.1, "z": 0.06, "w": 1.2, "h": 1.55, "couleur": "#435c55", "graine": 1715, "volets": true }
-          ]
+          {
+           "u": 6,
+           "v": -7,
+           "t": 0
+          },
+          {
+           "u": 0,
+           "v": -3,
+           "t": 1
+          }
+         ]
         },
         {
-          "id": "atelier-de-la-place",
-          "label": "Atelier de la place",
-          "style": { "id": "maison" },
-          "graine": 1702,
-          "contour": [
-            { "x": 4, "y": 10 }, { "x": 9, "y": 10 },
-            { "x": 9, "y": 16 }, { "x": 4, "y": 16 }
-          ],
-          "repere": { "x": -27, "z": 146, "a": 0, "w": 10, "d": 12 },
-          "batisseur": {
-            "type": "maisonMarchande",
-            "genre": "artisan",
-            "floors": 1,
-            "story": 3.6,
-            "h": 3.9,
-            "rise": 3.8,
-            "couleurDuToit": "#b3593f",
-            "enduit": "#dbaa60",
-            "pierre": "#aa967e",
-            "style": 2,
-            "cheminee": true,
-            "toit": {
-              "pans": [
-                { "sommets": [
-                  { "u": -5, "v": -6, "t": 0 }, { "u": 0, "v": -6, "t": 1 },
-                  { "u": 0, "v": 6, "t": 1 }, { "u": -5, "v": 6, "t": 0 }
-                ] },
-                { "sommets": [
-                  { "u": 0, "v": -6, "t": 1 }, { "u": 5, "v": -6, "t": 0 },
-                  { "u": 5, "v": 6, "t": 0 }, { "u": 0, "v": 6, "t": 1 }
-                ] }
-              ]
-            }
+         "sommets": [
+          {
+           "u": 6,
+           "v": -7,
+           "t": 0
           },
-          "ajouts": [
-            { "type": "porteCintree", "cote": 1, "x": 0, "z": 0.14, "r": 0.95, "naissance": 1.9, "couleur": "#d8bc8d", "teinte": "#63462f" }
-          ]
+          {
+           "u": 6,
+           "v": 7,
+           "t": 0
+          },
+          {
+           "u": 0,
+           "v": 3,
+           "t": 1
+          },
+          {
+           "u": 0,
+           "v": -3,
+           "t": 1
+          }
+         ]
+        },
+        {
+         "sommets": [
+          {
+           "u": 6,
+           "v": 7,
+           "t": 0
+          },
+          {
+           "u": -6,
+           "v": 7,
+           "t": 0
+          },
+          {
+           "u": 0,
+           "v": 3,
+           "t": 1
+          }
+         ]
+        },
+        {
+         "sommets": [
+          {
+           "u": -6,
+           "v": 7,
+           "t": 0
+          },
+          {
+           "u": -6,
+           "v": -7,
+           "t": 0
+          },
+          {
+           "u": 0,
+           "v": -3,
+           "t": 1
+          },
+          {
+           "u": 0,
+           "v": 3,
+           "t": 1
+          }
+         ]
         }
-      ],
-      "decors": [
-        { "id": "lampadaire-de-la-place", "kind": "prop", "decor": { "id": "lampadaire-a-deux-lanternes" }, "facing": "S", "pos": { "x": 11, "y": 15 } },
-        { "id": "table-de-lauberge", "kind": "prop", "decor": { "id": "table-ronde-2-bancs" }, "facing": "S", "pos": { "x": 11, "y": 11 } },
-        { "id": "tonneau-de-lauberge", "kind": "prop", "decor": { "id": "tonneau" }, "facing": "S", "pos": { "x": 16, "y": 10 } },
-        { "id": "etabli-de-lartisan", "kind": "prop", "decor": { "id": "etabli" }, "facing": "E", "pos": { "x": 5, "y": 11 } }
-      ]
+       ]
+      }
+     },
+     "ajouts": [
+      {
+       "type": "porteCintree",
+       "cote": 2,
+       "x": 0,
+       "z": 0.14,
+       "r": 1,
+       "naissance": 1.95,
+       "couleur": "#c8b698",
+       "teinte": "#65442d"
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": -3.6,
+       "y": 1.65,
+       "z": 0.06,
+       "w": 1.35,
+       "h": 1.6,
+       "couleur": "#435c55",
+       "graine": 1711,
+       "volets": true,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": 3.6,
+       "y": 1.65,
+       "z": 0.06,
+       "w": 1.35,
+       "h": 1.6,
+       "couleur": "#435c55",
+       "graine": 1712,
+       "volets": true,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": -3.6,
+       "y": 5.1,
+       "z": 0.06,
+       "w": 1.2,
+       "h": 1.55,
+       "couleur": "#435c55",
+       "graine": 1713,
+       "volets": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": 0,
+       "y": 5.1,
+       "z": 0.06,
+       "w": 1.2,
+       "h": 1.55,
+       "couleur": "#435c55",
+       "graine": 1714,
+       "volets": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": 3.6,
+       "y": 5.1,
+       "z": 0.06,
+       "w": 1.2,
+       "h": 1.55,
+       "couleur": "#435c55",
+       "graine": 1715,
+       "volets": true
+      }
+     ]
     },
     {
-      "id": "cour-des-charrons",
-      "emprises": [
+     "id": "atelier-de-la-place",
+     "label": "Atelier de la place",
+     "style": {
+      "id": "maison"
+     },
+     "graine": 1702,
+     "contour": [
+      {
+       "x": 4,
+       "y": 10
+      },
+      {
+       "x": 9,
+       "y": 10
+      },
+      {
+       "x": 9,
+       "y": 16
+      },
+      {
+       "x": 4,
+       "y": 16
+      }
+     ],
+     "repere": {
+      "x": -27,
+      "z": 146,
+      "a": 0,
+      "w": 10,
+      "d": 12
+     },
+     "batisseur": {
+      "type": "maisonMarchande",
+      "genre": "artisan",
+      "floors": 1,
+      "story": 3.6,
+      "h": 3.9,
+      "rise": 3.8,
+      "couleurDuToit": "#b3593f",
+      "enduit": "#dbaa60",
+      "pierre": "#aa967e",
+      "style": 2,
+      "cheminee": true,
+      "toit": {
+       "pans": [
         {
-          "id": "grange-des-charrons",
-          "label": "Grange des charrons",
-          "style": { "id": "maison" },
-          "graine": 1801,
-          "contour": [
-            { "x": 19, "y": 9 }, { "x": 24, "y": 9 },
-            { "x": 24, "y": 15 }, { "x": 19, "y": 15 }
-          ],
-          "repere": { "x": 3, "z": 144, "a": 0, "w": 10, "d": 12 },
-          "batisseur": {
-            "type": "maisonMarchande",
-            "genre": "quais",
-            "floors": 1,
-            "story": 4.5,
-            "h": 4.8,
-            "rise": 3.9,
-            "couleurDuToit": "#844739",
-            "enduit": "#c39a6f",
-            "pierre": "#9e907e",
-            "style": 0,
-            "cheminee": false,
-            "ossatureBois": "clay",
-            "sansFenetres": true,
-            "toit": {
-              "pans": [
-                { "sommets": [
-                  { "u": -5, "v": -6, "t": 0 }, { "u": 5, "v": -6, "t": 0 },
-                  { "u": 5, "v": 0, "t": 1 }, { "u": -5, "v": 0, "t": 1 }
-                ] },
-                { "sommets": [
-                  { "u": -5, "v": 0, "t": 1 }, { "u": 5, "v": 0, "t": 1 },
-                  { "u": 5, "v": 6, "t": 0 }, { "u": -5, "v": 6, "t": 0 }
-                ] }
-              ]
-            }
+         "sommets": [
+          {
+           "u": -5,
+           "v": -6,
+           "t": 0
           },
-          "ajouts": [
-            { "type": "portail", "cote": 3, "x": 0, "largeur": 4.4, "hauteur": 3.7, "teinte": "#765138" }
-          ]
+          {
+           "u": 0,
+           "v": -6,
+           "t": 1
+          },
+          {
+           "u": 0,
+           "v": 6,
+           "t": 1
+          },
+          {
+           "u": -5,
+           "v": 6,
+           "t": 0
+          }
+         ]
         },
         {
-          "id": "logis-des-charrons",
-          "label": "Logis des charrons",
-          "style": { "id": "maison" },
-          "graine": 1802,
-          "contour": [
-            { "x": 18, "y": 19 }, { "x": 23, "y": 19 },
-            { "x": 23, "y": 23 }, { "x": 18, "y": 23 }
-          ],
-          "repere": { "x": 1, "z": 162, "a": 0, "w": 10, "d": 8 },
-          "batisseur": {
-            "type": "maisonMarchande",
-            "genre": "roc",
-            "floors": 1,
-            "story": 3.1,
-            "h": 3.4,
-            "rise": 3.2,
-            "couleurDuToit": "#76605a",
-            "enduit": "#c4b397",
-            "pierre": "#aa9e89",
-            "style": 0,
-            "cheminee": true,
-            "toit": {
-              "pans": [
-                { "sommets": [
-                  { "u": -5, "v": -4, "t": 0 }, { "u": 5, "v": -4, "t": 0 },
-                  { "u": 5, "v": 0, "t": 1 }, { "u": -5, "v": 0, "t": 1 }
-                ] },
-                { "sommets": [
-                  { "u": -5, "v": 0, "t": 1 }, { "u": 5, "v": 0, "t": 1 },
-                  { "u": 5, "v": 4, "t": 0 }, { "u": -5, "v": 4, "t": 0 }
-                ] }
-              ]
-            }
+         "sommets": [
+          {
+           "u": 0,
+           "v": -6,
+           "t": 1
           },
-          "ajouts": [
-            { "type": "porteCintree", "cote": 0, "x": 0, "z": 0.14, "r": 0.9, "naissance": 1.8, "couleur": "#c6b8a0", "teinte": "#554535" }
-          ]
-        },
-        {
-          "id": "muret-de-la-cour",
-          "label": "Muret de la cour",
-          "style": { "id": "ouvrage" },
-          "graine": 1803,
-          "contour": [
-            { "x": 24, "y": 15 }, { "x": 24.25, "y": 15 },
-            { "x": 24.25, "y": 19 }, { "x": 24, "y": 19 }
-          ],
-          "batisseur": { "type": "cloture", "nature": "muret", "h": 0.9, "pierre": "#aa9e89" }
+          {
+           "u": 5,
+           "v": -6,
+           "t": 0
+          },
+          {
+           "u": 5,
+           "v": 6,
+           "t": 0
+          },
+          {
+           "u": 0,
+           "v": 6,
+           "t": 1
+          }
+         ]
         }
-      ],
-      "decors": [
-        { "id": "caisse-des-charrons", "kind": "prop", "decor": { "id": "caisse" }, "facing": "N", "pos": { "x": 22, "y": 15 } },
-        { "id": "tonneau-des-charrons", "kind": "prop", "decor": { "id": "tonneau" }, "facing": "S", "pos": { "x": 23, "y": 15 } }
-      ]
+       ]
+      }
+     },
+     "ajouts": [
+      {
+       "type": "porteCintree",
+       "cote": 1,
+       "x": 0,
+       "z": 0.14,
+       "r": 0.95,
+       "naissance": 1.9,
+       "couleur": "#d8bc8d",
+       "teinte": "#63462f"
+      }
+     ]
     }
-  ]
+   ],
+   "decors": [
+    {
+     "id": "lampadaire-de-la-place",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     },
+     "facing": "S",
+     "pos": {
+      "x": 11,
+      "y": 15
+     }
+    },
+    {
+     "id": "table-de-lauberge",
+     "kind": "prop",
+     "decor": {
+      "id": "table-ronde-2-bancs"
+     },
+     "facing": "S",
+     "pos": {
+      "x": 11,
+      "y": 11
+     }
+    },
+    {
+     "id": "tonneau-de-lauberge",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "facing": "S",
+     "pos": {
+      "x": 16,
+      "y": 10
+     }
+    },
+    {
+     "id": "etabli-de-lartisan",
+     "kind": "prop",
+     "decor": {
+      "id": "etabli"
+     },
+     "facing": "E",
+     "pos": {
+      "x": 5,
+      "y": 11
+     }
+    }
+   ]
+  },
+  {
+   "id": "cour-des-charrons",
+   "emprises": [
+    {
+     "id": "grange-des-charrons",
+     "label": "Grange des charrons",
+     "style": {
+      "id": "maison"
+     },
+     "graine": 1801,
+     "contour": [
+      {
+       "x": 19,
+       "y": 9
+      },
+      {
+       "x": 24,
+       "y": 9
+      },
+      {
+       "x": 24,
+       "y": 15
+      },
+      {
+       "x": 19,
+       "y": 15
+      }
+     ],
+     "repere": {
+      "x": 3,
+      "z": 144,
+      "a": 0,
+      "w": 10,
+      "d": 12
+     },
+     "batisseur": {
+      "type": "maisonMarchande",
+      "genre": "quais",
+      "floors": 1,
+      "story": 4.5,
+      "h": 4.8,
+      "rise": 3.9,
+      "couleurDuToit": "#844739",
+      "enduit": "#c39a6f",
+      "pierre": "#9e907e",
+      "style": 0,
+      "cheminee": false,
+      "ossatureBois": "clay",
+      "sansFenetres": true,
+      "toit": {
+       "pans": [
+        {
+         "sommets": [
+          {
+           "u": -5,
+           "v": -6,
+           "t": 0
+          },
+          {
+           "u": 5,
+           "v": -6,
+           "t": 0
+          },
+          {
+           "u": 5,
+           "v": 0,
+           "t": 1
+          },
+          {
+           "u": -5,
+           "v": 0,
+           "t": 1
+          }
+         ]
+        },
+        {
+         "sommets": [
+          {
+           "u": -5,
+           "v": 0,
+           "t": 1
+          },
+          {
+           "u": 5,
+           "v": 0,
+           "t": 1
+          },
+          {
+           "u": 5,
+           "v": 6,
+           "t": 0
+          },
+          {
+           "u": -5,
+           "v": 6,
+           "t": 0
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "ajouts": [
+      {
+       "type": "portail",
+       "cote": 3,
+       "x": 0,
+       "largeur": 4.4,
+       "hauteur": 3.7,
+       "teinte": "#765138"
+      }
+     ]
+    },
+    {
+     "id": "logis-des-charrons",
+     "label": "Logis des charrons",
+     "style": {
+      "id": "maison"
+     },
+     "graine": 1802,
+     "contour": [
+      {
+       "x": 18,
+       "y": 19
+      },
+      {
+       "x": 23,
+       "y": 19
+      },
+      {
+       "x": 23,
+       "y": 23
+      },
+      {
+       "x": 18,
+       "y": 23
+      }
+     ],
+     "repere": {
+      "x": 1,
+      "z": 162,
+      "a": 0,
+      "w": 10,
+      "d": 8
+     },
+     "batisseur": {
+      "type": "maisonMarchande",
+      "genre": "roc",
+      "floors": 1,
+      "story": 3.1,
+      "h": 3.4,
+      "rise": 3.2,
+      "couleurDuToit": "#76605a",
+      "enduit": "#c4b397",
+      "pierre": "#aa9e89",
+      "style": 0,
+      "cheminee": true,
+      "toit": {
+       "pans": [
+        {
+         "sommets": [
+          {
+           "u": -5,
+           "v": -4,
+           "t": 0
+          },
+          {
+           "u": 5,
+           "v": -4,
+           "t": 0
+          },
+          {
+           "u": 5,
+           "v": 0,
+           "t": 1
+          },
+          {
+           "u": -5,
+           "v": 0,
+           "t": 1
+          }
+         ]
+        },
+        {
+         "sommets": [
+          {
+           "u": -5,
+           "v": 0,
+           "t": 1
+          },
+          {
+           "u": 5,
+           "v": 0,
+           "t": 1
+          },
+          {
+           "u": 5,
+           "v": 4,
+           "t": 0
+          },
+          {
+           "u": -5,
+           "v": 4,
+           "t": 0
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "ajouts": [
+      {
+       "type": "porteCintree",
+       "cote": 0,
+       "x": 0,
+       "z": 0.14,
+       "r": 0.9,
+       "naissance": 1.8,
+       "couleur": "#c6b8a0",
+       "teinte": "#554535"
+      }
+     ]
+    },
+    {
+     "id": "muret-de-la-cour",
+     "label": "Muret de la cour",
+     "style": {
+      "id": "ouvrage"
+     },
+     "graine": 1803,
+     "contour": [
+      {
+       "x": 24,
+       "y": 15
+      },
+      {
+       "x": 24.25,
+       "y": 15
+      },
+      {
+       "x": 24.25,
+       "y": 19
+      },
+      {
+       "x": 24,
+       "y": 19
+      }
+     ],
+     "batisseur": {
+      "type": "cloture",
+      "nature": "muret",
+      "h": 0.9,
+      "pierre": "#aa9e89"
+     }
+    }
+   ],
+   "decors": [
+    {
+     "id": "caisse-des-charrons",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "facing": "N",
+     "pos": {
+      "x": 22,
+      "y": 15
+     }
+    },
+    {
+     "id": "tonneau-des-charrons",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "facing": "S",
+     "pos": {
+      "x": 23,
+      "y": 15
+     }
+    }
+   ]
+  }
+ ]
 }

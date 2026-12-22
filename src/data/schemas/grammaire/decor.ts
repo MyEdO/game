@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { listeCle } from './collection-cle';
 import { ref } from './ref';
-import { idDeMotifDeTraceSchema, idDeMotifDeZoneSchema, idDeMotifPoseSchema, pointDuPlanSchema } from './valeurs';
+import { cell2Schema, idDeMotifDeTraceSchema, idDeMotifDeZoneSchema, idDeMotifPoseSchema, pointDuPlanSchema } from './valeurs';
 import { structureDuDomaine } from './interne/domaine';
 import { contourSeCroise } from '../../../geometry/contour';
 
@@ -21,9 +21,9 @@ const DU_DECOR = { raison: 'le décor de la carte du monde et du plan de ses vil
  *  région (MyEdO/game#5490). */
 export const contourSchema = z.array(pointDuPlanSchema).min(3);
 
-/** Un contour fermé SIMPLE : `contourSchema`, refusé au parse quand deux de ses côtés non adjacents se coupent
+/** Un contour fermé SIMPLE, en cases de la grille d'une scène : au moins trois sommets, refusé au parse quand deux de ses côtés non adjacents se coupent
  *  (`contourSeCroise`). Celui d'une emprise de scène (`empriseSchema`). */
-export const contourSimpleSchema = contourSchema.refine((contour) => !contourSeCroise(contour), {
+export const contourSimpleSchema = z.array(cell2Schema).min(3).refine((contour) => !contourSeCroise(contour), {
   message: 'le contour se croise : deux de ses côtés non adjacents se coupent',
 });
 

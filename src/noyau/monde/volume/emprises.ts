@@ -505,18 +505,19 @@ function profondeursDesTableaux(cadre?: readonly [number, number]): [number, num
  *  pleine hauteur à l'apparence du dernier étage ; un côté libre, par étage, un pan à l'apparence de l'étage percé des
  *  baies de ses travées (`traveesDesEmprises`) : bandes pleines, allège, linteau (la tête d'une porte cintrée suit son
  *  `intrados`), puis les tableaux de chaque baie à la même matière, du contour à −`RETOUR_DE_POSE_M`, privés du `cadre`
- *  de sa fenêtre : deux joues, l'appui d'une fenêtre, le linteau ou l'intrados. Derrière, la coque (`prop--ombre`),
+ *  de sa fenêtre : deux joues, l'appui d'une fenêtre, le linteau ou l'intrados. Derrière, la coque (`defauts-de-compilation.json › enversDEmprise`),
  *  tournée vers le dedans, sur le contour reculé de `RETOUR_DE_POSE_M` (`contourRecule`, l'érosion par le disque) : une
  *  paroi par bord reculé du côté, percée de la part des mêmes baies qui tombe sur le bord, et une face pleine, du pied
  *  au sommet, par corde de l'arc d'un sommet rentrant, dans l'entrée du côté qui en part. Les planchers
- *  (`terrain--plancher`) couvrent chaque boucle du contour reculé, au pied de chaque étage, plus un plafond par boucle
+ *  (`plancherDEmprise`) couvrent chaque boucle du contour reculé, au pied de chaque étage, plus un plafond par boucle
  *  au haut du dernier. Une emprise sans case couverte n'émet rien. PUR. */
 export function facesDeMasse(scene: SceneDesEmprises, cat: Catalogue = catalogueDuProcessus()): FacesDeMasse[] {
   const mpc = sceneMetresPerTile(scene);
   const couvertes = casesCouvertes(scene);
   const travees = traveesDesEmprises(scene, cat);
-  const ombre: MaterialRef = { domain: 'prop', id: 'ombre' };
-  const plancher: MaterialRef = { domain: 'terrain', id: 'plancher' };
+  const { enversDEmprise, plancherDEmprise } = cat['defauts-de-compilation.json'];
+  const ombre: MaterialRef = { domain: 'prop', id: enversDEmprise.id };
+  const plancher: MaterialRef = { domain: 'terrain', id: plancherDEmprise.id };
   return (scene.emprises ?? AUCUNE_EMPRISE).flatMap((e) => {
     const cases = couvertes.get(e.id) ?? [];
     if (!cases.length) return [];

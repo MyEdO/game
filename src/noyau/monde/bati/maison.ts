@@ -325,7 +325,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
     for (const { pts, uv } of versants) local.face('roof', color, pts, 1, 1, 0, 0, uv);
     versants = local.pieces.flatMap((pan) => appliquer(pan, percements).fragments.flatMap((morceau) => morceau.faces));
   }
-  if (maison.couverture === 'planches') {
+  if (maison.couverture === 'planchesARecouvrement') {
     couvrirDePlanches(atelier, emprise.id, versants, color, i, h, rise, maison.ossatureBois ? ring : []);
   } else for (const { pts, uv } of versants) face('roof', color, pts, 1, 1, 0, 0, uv);
 }

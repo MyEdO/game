@@ -6587,6 +6587,8 @@ export const fr = {
   'codex.fiche.cheminDeRonde': 'Chemin de ronde',
   'codex.fiche.masseDUnMurPlein': 'Masse d’un mur plein',
   'codex.fiche.pontDeNavire': 'Pont de navire',
+  'codex.fiche.plancherDEmprise': 'Plancher d’un bâtiment tracé',
+  'codex.fiche.enversDEmprise': 'Paroi intérieure d’un bâtiment tracé',
   'codex.fiche.races': 'Banque de noms',
   'codex.fiche.prenomsMasculins': 'Prénoms masculins',
   'codex.fiche.prenomsFeminins': 'Prénoms féminins',

@@ -13,8 +13,10 @@ export interface SecteurAuxIds {
   decors?: readonly unknown[];
 }
 
+/** Chaque espace d'ids, et ce que son id identifie, dans le message d'un double. */
+const ESPACES = { secteur: 'de secteur', ouvrageFluvial: 'de quai ou de ponton', emprise: 'd’emprise', decor: 'de décor' } as const;
 /** L'espace d'ids où un id se trouve en double. */
-export type EspaceDIds = 'secteur' | 'quai ou ponton' | 'emprise' | 'décor';
+export type EspaceDIds = keyof typeof ESPACES;
 
 /** Un id en double : son espace, puis le secteur qui le porte en premier et celui qui le porte en second, dans l'ordre
  *  de la ville. */
@@ -32,14 +34,14 @@ const idDe = (x: unknown): string | undefined =>
  *  aucun. */
 export function doublonDeVille(secteurs: readonly SecteurAuxIds[]): DoublonDeVille | undefined {
   const vus: Record<EspaceDIds, Map<string, string>> = {
-    secteur: new Map(), 'quai ou ponton': new Map(), emprise: new Map(), décor: new Map(),
+    secteur: new Map(), ouvrageFluvial: new Map(), emprise: new Map(), decor: new Map(),
   };
   for (const secteur of secteurs) {
     const espaces: [EspaceDIds, readonly unknown[]][] = [
       ['secteur', [secteur]],
-      ['quai ou ponton', [...(secteur.quais ?? []), ...(secteur.pontons ?? [])]],
+      ['ouvrageFluvial', [...(secteur.quais ?? []), ...(secteur.pontons ?? [])]],
       ['emprise', secteur.emprises ?? []],
-      ['décor', secteur.decors ?? []],
+      ['decor', secteur.decors ?? []],
     ];
     for (const [espace, elements] of espaces) {
       for (const element of elements) {
@@ -56,4 +58,4 @@ export function doublonDeVille(secteurs: readonly SecteurAuxIds[]): DoublonDeVil
 
 /** Le message d'un id en double : l'id, son espace et ses deux secteurs. */
 export const messageDuDoublon = ({ id, espace, premier, second }: DoublonDeVille): string =>
-  `Identifiant ${espace === 'emprise' ? 'd’' : 'de '}${espace} en double : ${id}, dans les secteurs ${premier} et ${second}.`;
+  `Identifiant ${ESPACES[espace]} en double : ${id}, dans les secteurs ${premier} et ${second}.`;

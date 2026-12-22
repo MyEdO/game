@@ -12,4 +12,4 @@ export type OperationsDuTrace = Pick<typeof Noyau,
   | 'fichierEnseigneSchema' | 'lireEmprises' | 'hauteurAuxNiveaux'>;
 
 /** Le formulaire tiré du schéma d'une emprise : ses champs, l'écriture d'une valeur, la montée d'un élément de liste, et l'emprise neuve. */
-export type FormulaireDuTrace = Pick<typeof Noyau, 'formulaireDEmprise' | 'ecritureDEmprise' | 'monteeDEmprise' | 'empriseNeuve'>;
+export type FormulaireDuTrace = Pick<typeof Noyau, 'formulaireDEmprise' | 'ecritureDEmprise' | 'monteeDEmprise' | 'empriseNeuve' | 'libellesDesAjouts'>;

@@ -20,7 +20,15 @@ import { nommerChamps, metaDesChamps, nommerNoeud, type MetaDesChamps } from '..
  */
 import { tableTotale } from '../../../lib/tableTotale';
 import { z } from 'zod';
-import { OBJETS_DU_PROJET, ouReserve, qualiteDeReposSchema, rectDeCasesSchema, roleAmbiantSchema } from '../grammaire/valeurs';
+import {
+  ambianceSchema,
+  OBJETS_DU_PROJET,
+  ouReserve,
+  qualiteDeReposSchema,
+  rectDeCasesSchema,
+  roleAmbiantSchema,
+  tailleDeGrilleSchema,
+} from '../grammaire/valeurs';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { grappinsDeRencontreSchema, MEMBRES_DE_LA_RENCONTRE, moraleDeRencontreSchema } from '../grammaire/abordage';
 import {
@@ -483,13 +491,6 @@ export const reliefDefaultsSchema = nommerChamps(z.strictObject(
 /** `Scene.reliefDefaults` — la matière de chaque PARTIE de relief (#1691), clés = `PARTS_RELIEF`. */
 export type ReliefDefaults = z.infer<typeof reliefDefaultsSchema>;
 /**
- * AMBIANCE d'une scène — dedans/dehors, ce qui décide si l'éclairage suit l'horloge du monde.
- * Source UNIQUE de la liste : le champ `Scene.ambiance` ci-dessous ET la semence d'une scène neuve
- * (`schemas/defs/semences-de-scene.ts`) la lisent ici ; deux énumérations séparées laisseraient la
- * semence admettre une ambiance que la scène refuse.
- */
-export const ambianceSchema = z.enum(['interieur', 'exterieur']);
-/**
  * TOITURE PAR DÉFAUT de la scène (#1715) — les trois valeurs que la dérivation des masses LIT quand
  * ni le corps ni le TYPE de bâtiment ne les surchargent (`toitureEffective`, `noyau/sceneEdit.ts`).
  *
@@ -876,7 +877,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
    *  (`grammaire/document.ts`) : une prose ABSENTE est une CLÉ ABSENTE, jamais une chaîne vide (le
    *  troisième état, vu « présent » par les uns et « absent » par les autres). */
   desc: z.string().min(1).optional(),
-  dimensions: nommerChamps(z.strictObject({ w: z.number(), h: z.number() }), { w: { label: "largeur" }, h: { label: "hauteur" } }),
+  dimensions: tailleDeGrilleSchema,
   /** Échelle métrique d'une CASE (m/case) — défaut 2 ; ≥ 4 = Scène MER (`isMerScene`). */
   metresPerTile: z.number().optional(),
   ambiance: ambianceSchema.optional(),

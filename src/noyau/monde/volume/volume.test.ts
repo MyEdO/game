@@ -20,6 +20,7 @@ import { perimeterWallSegs } from '../../sceneEdit.testkit';
 import { canonEdge, emptyScene, parapetTilesAbove, setDoorOpen, setStructureDown, setTileCollapsed, type Scene } from '../scene';
 import { wallMatterM } from './montants';
 import { sceneMetresPerTile } from '../../../geometry/grid';
+import { LIVRE_DE_SCENE } from '../sceneCatalogue.testkit';
 import { decorDuTerrain, terrainAbsent } from '../terrain';
 import { paintTiles, setEdgeWall, setSceneEmprises } from '../../sceneEdit';
 import { collectionDuCatalogue, type Catalogue } from '../../../data/schemas/catalogue/catalogue';
@@ -103,6 +104,7 @@ describe('volumeDuMonde (#3476)', () => {
     const scene = marche();
     scene.entities.push({ id: 'table-du-banc', kind: 'prop', decor: { id: 'table' }, pos: { x: 0, y: 0 } });
     const catalogue = (color: string, hM: number) => catalogueDeTest({
+      'defauts-de-compilation.json': LIVRE_DE_SCENE['defauts-de-compilation.json'],
       'terrains.json': [
         ...collectionDuCatalogue('terrains', CAT).filter((t) => t.id !== 'plancher'),
         { id: 'plancher', type: 'terrains', label: 'Plancher du banc', maison: 'Sol du banc d’essai', swatch: '#111111', walkable: true, priority: 1, stops: {} },

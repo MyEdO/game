@@ -350,7 +350,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
       placer(ring);
       if (onglets) {
         detail.verge(len, comble.profil([u, v], [U, V]), h, color, seed, {
-          debut: onglets[j], fin: onglets[(j + 1) % ring.length], planches: maison.couverture === 'planches',
+          debut: onglets[j], fin: onglets[(j + 1) % ring.length], planches: maison.couverture === 'planchesARecouvrement',
         });
         if (court) continue;
       }

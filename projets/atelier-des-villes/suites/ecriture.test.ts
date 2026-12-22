@@ -2,6 +2,7 @@
  *  les secteurs changés partent, une écriture à la fois ; un refus ne retient que le secteur qu'il nomme, une panne se
  *  rejoue seule, un 409 bloque. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { tableTotale } from '../../../src/lib/tableTotale';
 import type { EtatDeLEcriture } from '../../../hotes/pions/pageDAtelierDeVille';
 import { fileDEcriture } from '../ecriture';
 
@@ -41,7 +42,7 @@ function ouvrir(...base: { id: string }[]) {
   file.suivre((e) => etats.push(e));
   return file;
 }
-const ok = (...ids: string[]) => ({ statut: 200, corps: { empreintes: Object.fromEntries(ids.map((id) => [id, 100])) } });
+const ok = (...ids: string[]) => ({ statut: 200, corps: { empreintes: tableTotale(ids, () => 100) } });
 
 describe('file d’écriture de l’Atelier des villes', () => {
   it('un geste rend l’état `en-cours` dans son tour, avant tout envoi ; après le 200, `a-jour`', async () => {
