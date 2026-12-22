@@ -109,7 +109,7 @@ import { touchActors } from './combatOrParty';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
-import { applyEffects, cloturer, comptePorteursDeSuite, confierLaSuite, MAIN_RENDUE, nePeutPasDifferer } from './combatEffects';
+import { applyEffects, cloturer, comptePorteursDeSuite, confierLaSuite, jouerFlowEntier, MAIN_RENDUE, nePeutPasDifferer, runFlow } from './combatEffects';
 import { issueEntiere, jouerPourLIA } from './cascade';
 import { acheteurDesPrises } from './merchantFlow';
 import { contratsOuverts, lieuxDeLObjet, lieuxDesContrats, offresDesObjets } from './lieuFlow';
@@ -131,6 +131,7 @@ import { cleDuNoeud, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
 import { battleOutcome, clampMight, mightReduction, puissancesDeDepart, type IssueDeLaBataille } from '../engine/massBattle';
 import { buildActorView } from '../engine/actorView';
+import { corruptionGain } from '../engine/corruption';
 import { fateSaveOrDie } from '../engine/fortune';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -1367,11 +1368,12 @@ const REGLE_DU_BRAS_DE_FER = { kind: 'regle', id: 'bras-de-fer-en-ville' } as co
 /** Le Test nommé de chaque camp d'un bras de fer, l'initiateur puis l'autre. LDB 09 l.273 ; CRB 028 l.158 */
 const TESTS_DU_BRAS_DE_FER = ['initier', 'tenir-tete'] as const;
 
-/** Les bras de fer du tour (`brasDeFerDuMonde`) ouverts en une séquence à la porte des jets (`openSequence`), puis la
- *  clôture du tour (`cloreLeTour`) qui leur est confiée (`cloturer`), jouée tout de suite sans eux : chacun deux étapes
+/** Les bras de fer du tour (`brasDeFerDuMonde`) ouverts en une séquence à la porte des jets (`openSequence`), puis ce
+ *  que rapporte chaque lieu (`rapporterLeLieu`), dans l'ordre de la carte, et la clôture du tour (`cloreLeTour`), qui leur
+ *  sont confiés (`cloturer`), joués tout de suite sans eux : chacun deux étapes
  *  de Test de groupe (`monoStep`), l'initiateur puis l'autre camp, chacun jeté par les membres debout de son camp
  *  (`membresDebout`) au Test nommé de la règle (`testDeRegle`), que l'applier du bras de fer conclut à l'étape du second.
- *  DSLF 060 l.49 ; LDB 12 l.187-206 ; MyEdO/game#7191 */
+ *  DSLF 060 l.49 ; LDB 12 l.187-206 ; MyEdO/game#7191 ; MyEdO/game#7431 */
 function cloreApresLesBrasDeFer(get: Get, set: Set): void {
   const s = get();
   const cat = catalogueDu(s);
@@ -1386,7 +1388,29 @@ function cloreApresLesBrasDeFer(get: Get, set: Set): void {
   }));
   const avant = comptePorteursDeSuite(get());
   if (steps.length) openSequence(get, set, { title: garanti(entreeDe('regles', REGLE_DU_BRAS_DE_FER.id, cat), REGLE_DU_BRAS_DE_FER.id, 'règle du bras de fer').label, purpose: 'test', steps });
-  cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'cloreLeTour' }]);
+  cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [
+    ...(s.worldMap?.places ?? []).flatMap((p) => (p.rapporte ? [{ verbe: 'rapporterLeLieu', lieu: p.id } as const] : [])),
+    { verbe: 'cloreLeTour' },
+  ]);
+}
+
+/** Ce que rapporte le lieu `lieu` (`MapPlace.rapporte`) à la bande qui le tient, présente ou non : parmi les compagnies que
+ *  désigne son tenant (`tenantDeLaCompagnie`) et qui ont un membre debout (`membresDebout`), celle qui se tient au lieu,
+ *  sinon la première ; fait `rapport` au journal, puis le Flow porté par son membre debout de moindre Corruption, le premier
+ *  à égalité, chaque Exposition qu'il doit encore (`pendingCorruption`, `corruptionQueue`) comptée à son pire gain
+ *  (`corruptionGain`). Sans elle, rien. MyEdO/game#7431 */
+function rapporterLeLieu(get: Get, set: Set, lieu: IdDeLieu): void {
+  const s = get();
+  const place = garanti(placeById(s.worldMap!, lieu), lieu, 'lieu qui rapporte');
+  const tenant = tenantDe(s, { lieu });
+  const tenantes = s.compagnies.filter((c) => tenantDeLaCompagnie(s, tenant, c) && aUnMembreDebout(s, c.id));
+  const c = tenantes.find((x) => x.position?.lieu === lieu) ?? tenantes[0];
+  if (!c) return;
+  journaliser(get, { genre: 'rapport', numero: s.tourDeCampagne!.numero, lieu: designeLeLieu(s.worldMap, lieu), compagnie: designeLaCompagnie(s, c.id) });
+  const dues = [...(s.pendingCorruption ? [s.pendingCorruption] : []), ...s.corruptionQueue];
+  const corruption = (h: Combatant) => dues.reduce((n, due) => (due.heroId === h.id && due.level ? n + corruptionGain(due.level, false, 0) : n), h.corruption ?? 0);
+  const porteur = membresDebout(s, c.id).reduce((moindre, h) => (corruption(h) < corruption(moindre) ? h : moindre));
+  jouerFlowEntier(runFlow(get, set, garanti(place.rapporte, lieu, 'ce que rapporte le lieu'), place.label, undefined, { heroId: porteur.id }));
 }
 
 /** Ce qui fait tenir une compagnie au monde `s` : une place, qu'elle tient un nœud de la carte
@@ -2038,6 +2062,8 @@ export const TABLES = {
   clotures: {
     /** La clôture du tour après ses bras de fer (`cloreApresLesBrasDeFer`) — verbe de CLÔTURE (#1508). MyEdO/game#7191 */
     cloreLeTour: (get, set) => cloreLeTour(get, set),
+    /** Ce que rapporte un lieu tenu, avant la clôture du tour — verbe de CLÔTURE (#1508). MyEdO/game#7431 */
+    rapporterLeLieu: (get, set, { lieu }) => rapporterLeLieu(get, set, lieu),
     /** Le pas du tour reprend APRÈS l'entretien de son temps — verbe de CLÔTURE (#1508). */
     reprendreLeTour: (get, set, { morts }) => reprendreLeTour(get, set, new Set(morts)),
     /** La fin d'un trajet du tour après la fin de sa dernière Étape — verbe de CLÔTURE (#1508) : tant qu'une séquence

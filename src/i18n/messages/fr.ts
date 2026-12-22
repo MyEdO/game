@@ -4636,6 +4636,7 @@ export const fr = {
   'tour.journal.griefDeplace': '{objet} passe de {de} à {a}, et son grief le suit.',
   'tour.journal.griefEteint': '{objet} revient à {compagnie}.',
   'tour.journal.reponseRentree': 'À {lieu}, {compagnie} rentre chez sa puissance.',
+  'tour.journal.rapport': '{lieu} rapporte à {compagnie}.',
   'tour.journal.brasDeFer': 'À {lieu}, {camp} toise{nt} {adverse} (DR {dr} contre DR {drAdverse}) : {perdant} cède{ntDuPerdant} la place.',
   'tour.journal.brasDeFerNul': 'À {lieu}, {camp} toise{nt} {adverse} (DR {dr} contre DR {drAdverse}) : aucun ne cède.',
   'tour.journal.contratOffert': 'À {lieu}, {etablissement} offre un contrat : « {contrat} ».',

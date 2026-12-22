@@ -1967,8 +1967,9 @@ function demanderLesVolontaires(
 ): boolean {
   if (!votants.length) { get().ecrireAuJournal(entreeDeSansObjet(dataLabel(question), { motif: 'sansVolontaire' })); return false; }
   const meta = { differeLaSuite: true as const, ...suite, flowLabel: label, ...(sl !== undefined ? { flowSl: sl } : {}), ...(maladresse ? { flowMaladresse: maladresse } : {}) };
+  const serie = idDansLaSequence(get, `volontaireDeFlux-${question}`, 'test');
   const etapes = votants.map((h, i) => choiceStep({
-    id: `volontaireDeFlux-${question}-${h.id}`, kind: 'volontaireDeFlux', actorId: h.id, icon: icon ?? 'interface/reflexion',
+    id: `${serie}-${h.id}`, kind: 'volontaireDeFlux', actorId: h.id, icon: icon ?? 'interface/reflexion',
     label: stepPrecision(dataLabel(question), nomDe(h)),
     options: [{ key: 'oui', label: dataLabel(question) }, { key: 'non', label: t('opt.renoncer') }],
     defaultChoice: 'non',
@@ -3027,13 +3028,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   corruptionExposure: {
     group: 'Afflictions', label: libelleEffet('corruptionExposure'), icon: 'navigation/mutation',
     make: () => ({ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: '' }),
-    refusDOuverture: (e, s: Jeu & Partial<CatalogueDeLaPartie>) => {
+    refusDOuverture: (e, s: Jeu & Partial<CatalogueDeLaPartie>, porteurId) => {
       const cat = catalogueDu(s);
-      return corruptionTarget(s, e.heroId, cat) ? null : { motif: 'aucuneCible' };
+      return corruptionTarget(s, e.heroId || porteurId, cat) ? null : { motif: 'aucuneCible' };
     },
     apply: (e, env) => {
       // LDB 19 l.29 ; VDM 05 l.269
-      const hero = corruptionTarget(env.get(), e.heroId, env.get().catalogue);
+      const hero = corruptionTarget(env.get(), e.heroId || env.porteurId, env.get().catalogue);
       if (!hero) return;
       const issue = applyLeafOps(env.get, env.set, hero, { type: 'ops', ops: [{ op: 'corruptionExposure', level: e.level, nature: e.nature }] },
         { idNeuf: env.get().forgerUnId, rng: battleRng(), auteurId: null });
