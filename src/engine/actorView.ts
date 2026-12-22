@@ -16,7 +16,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { type Combatant, CHAR_KEYS } from './types';
 import { effectiveChar } from './characteristics';
 import { SIZE_ORDER, cranDeTaille, effectiveSize } from './size';
-import { campOf } from './relations';
+import { campOf, estUnHeros } from './relations';
 import { aggregateCapabilities, chaosDomainOf } from './combatFeatures/dispatch';
 import { aPassifVisible } from './trauma';
 import { groupesDe } from './groups';
@@ -56,6 +56,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     psych: (c.psychState ?? []).filter((p) => (p.type === PSY.peur ? sousPeur(p) : p.active !== false)).map((p) => p.type),
     chars: tableTotale(CHAR_KEYS, (k) => effectiveChar(c, k, cat)),
     navire: estNavire(c, cat),
+    personnageJoueur: estUnHeros(c),
     horsDeSonTerrain: c.offTerrain === true,
   };
   // `aPassifVisible` rebalaie tout le collecteur `passiveMods` (séquelles, maladies, faim/soif, ivresse…).

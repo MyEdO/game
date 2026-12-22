@@ -58,6 +58,10 @@ Les branches conditionnelles de ce flux composent `Condition`. Ses feuilles méc
 variantes et les champs de ces mêmes schémas. Le catalogue est généré dans
 `docs/vocabulaire-mecanique.md`.
 
+**Ciblage à dé.** Un rayon à dé (`on.radiusMeters`) et une cible au hasard (`on.auHasard`) ouvrent leur dé à la porte de la
+cascade, au porteur de l'effet (étape `ciblesDeLEffet`, `ouvrirLeDeDuCiblage`) : l'effet se joue une fois, à la chute du
+dernier. Le schéma refuse ce ciblage à `onRoundEnd`, aux `DECLENCHEURS_SANS_STORE` et à une attaque gratuite.
+
 **Le bus** : `emitCombatEvent(event, ctx)` (`src/noyau/combatEvents.ts`) — à chaque moment canonique,
 (a) joue les abonnés MACHINERIE (table `crochetsDeCombat`, lue par `combatHooks`, ordonnés par `order`) PUIS (b) diffuse
 l'événement aux TRIGGERS DE DONNÉES de `ctx.audience` via `fireTriggers`. Les deux journalisent via le

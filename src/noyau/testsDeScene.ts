@@ -207,9 +207,10 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
             if (chute) branch = flowFromEffects([chute]);
           }
         }
+        const maladresse = isFumble(lance, pt.success) || undefined;
         const issue = pt.subi
-          ? reprendreTestSubi(get, set, pt, pt.success)
-          : runFlow(get, set, avecLesParticipants(branch ?? EMPTY_FLOW, participantsDuJet(pt)), pt.label, pt.sl, pt.porteur, isFumble(lance, pt.success) || undefined);
+          ? reprendreTestSubi(get, set, pt, pt.success, maladresse)
+          : runFlow(get, set, avecLesParticipants(branch ?? EMPTY_FLOW, participantsDuJet(pt)), pt.label, pt.sl, pt.porteur, maladresse);
         // CLÔTURES du Test (#1508) — elles suivent la branche, et attendent son dé s'il y en a un :
         //  · SEAM `onOwnTestFailed` (chemin modal JOUEUR — convergence des Tests de scène/compétence/combat,
         //    réf memory « JAMAIS rollTest inline chemin joueur ») : un Test RATÉ émet le trigger (Crampes

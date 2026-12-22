@@ -109,10 +109,17 @@ export function resolveFormula(
 
 /** Valeur d'une formule dont chaque terme `{dice}` vaut `de(spec, rang)`, `rang` comptant les termes de dés dans
  *  l'ordre d'évaluation : la valeur d'une définition liée sur les dés que la porte a posés. Hors Test, `{rolled}` et
- *  `{sl}` valent 0. PUR. */
-export function valeurAuxDes(f: Formula, ref: Combatant | Referent, de: (spec: DiceSpec, rang: number) => number, cat: Catalogue = catalogueDuProcessus()): number {
+ *  `{sl}` valent 0 ; `indice`, `stacks`, `gap`, `woundsDealt` et `drs` sont ceux de `resolveFormula`. PUR. */
+export function valeurAuxDes(
+  f: Formula, ref: Combatant | Referent, de: (spec: DiceSpec, rang: number) => number, cat: Catalogue = catalogueDuProcessus(),
+  indice: number | undefined = undefined,
+  stacks: number | undefined = undefined,
+  gap: number | undefined = undefined,
+  woundsDealt: number | undefined = undefined,
+  drs: DrsDuCtx = {},
+): number {
   let rang = 0;
-  return evaluer<TermeDeJet>(f, referentDe(ref, cat), (t) => valeurDuTerme(t, (spec) => de(spec, rang++)), undefined, undefined, undefined, undefined, cat);
+  return evaluer<TermeDeJet>(f, referentDe(ref, cat), (t) => valeurDuTerme(t, (spec) => de(spec, rang++), undefined, drs), indice, stacks, gap, woundsDealt, cat);
 }
 
 /** Le terme de jet `t`, son dé résolu par `de`. */

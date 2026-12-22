@@ -39,21 +39,21 @@ describe('effets onHit de manœuvre (data) appliqués par applyFreeAttackEffects
   it('Attaque caudale : cible PLUS PETITE → À Terre (compare Taille acteur-vs-acteur)', () => {
     const dragon = mk({ id: 'd', traits: [{ id: 'attaque-caudale', value: 9 }], size: 'enorme' });
     const prey = mk({ id: 'p', size: 'moyenne' });
-    applyFreeAttackEffects(get, dragon, prey, 'caudale', hit);
+    applyFreeAttackEffects(get, () => {}, dragon, prey, 'caudale', hit);
     expect(aTerre(prey)?.value).toBe(1);
   });
 
   it('Attaque caudale : cible AUSSI GRANDE ou plus → PAS d’À Terre', () => {
     const dragon = mk({ id: 'd', traits: [{ id: 'attaque-caudale', value: 9 }], size: 'moyenne' });
     const peer = mk({ id: 'p', size: 'grande' });
-    applyFreeAttackEffects(get, dragon, peer, 'caudale', hit);
+    applyFreeAttackEffects(get, () => {}, dragon, peer, 'caudale', hit);
     expect(aTerre(peer)).toBeUndefined();
   });
 
   it('Tentacules : à la touche causant des Dégâts → Empêtré (Force d’évasion = Force de l’attaquant)', () => {
     const kraken = mk({ id: 'k', traits: [{ id: 'tentacules', value: 6 }] });
     const foe = mk({ id: 'f' });
-    applyFreeAttackEffects(get, kraken, foe, 'tentacules', hit);
+    applyFreeAttackEffects(get, () => {}, kraken, foe, 'tentacules', hit);
     expect(empetre(foe)?.value).toBe(1);
     expect(empetre(foe)?.escapeStrength).toBe(kraken.characteristics.force);
   });
@@ -62,7 +62,7 @@ describe('effets onHit de manœuvre (data) appliqués par applyFreeAttackEffects
   it('Attaque caudale : touche sans Blessure perdue (woundsLost 0) sur une cible plus petite → PAS d’À Terre', () => {
     const dragon = mk({ traits: [{ id: 'attaque-caudale', value: 9 }], size: 'enorme' });
     const prey = mk({ size: 'petite' });
-    applyFreeAttackEffects(get, dragon, prey, 'caudale', { hit: true, woundsLost: 0 } as AttackResult);
+    applyFreeAttackEffects(get, () => {}, dragon, prey, 'caudale', { hit: true, woundsLost: 0 } as AttackResult);
     expect(aTerre(prey)).toBeUndefined();
   });
 
@@ -70,7 +70,7 @@ describe('effets onHit de manœuvre (data) appliqués par applyFreeAttackEffects
   it('Tentacules : touche sans Blessure perdue (woundsLost 0) → PAS d’Empêtré', () => {
     const kraken = mk({ id: 'k', traits: [{ id: 'tentacules', value: 6 }] });
     const foe = mk({ id: 'f' });
-    applyFreeAttackEffects(get, kraken, foe, 'tentacules', { hit: true, woundsLost: 0 } as AttackResult);
+    applyFreeAttackEffects(get, () => {}, kraken, foe, 'tentacules', { hit: true, woundsLost: 0 } as AttackResult);
     expect(empetre(foe)).toBeUndefined();
   });
 });

@@ -369,10 +369,10 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     const { battle, H, E } = ouvrirLeCombatDeTest();
     E.wounds.current = 0;
     engage(H, E);
-    const cibles = (catalogue: typeof cat) => ciblesDeLEffet(
+    const cibles = (catalogue: typeof cat) => (ciblesDeLEffet(
       () => ({ ...banc.getState(), battle, catalogue }), H,
       { trigger: 'onWoundLoss', on: 'engages', flow: EMPTY_FLOW }, 'onWoundLoss', {},
-    ).map((c) => c.id);
+    ) as { cibles: Combatant[] }).cibles.map((c) => c.id);
     expect([cibles(sansMortSubite), cibles(avecMortSubite), cibles(sansMortSubite)]).toEqual([[E.id], [], [E.id]]);
   });
 
