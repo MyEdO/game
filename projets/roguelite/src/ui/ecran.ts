@@ -14,4 +14,4 @@ const sousLeCatalogue = (cat: J.Catalogue) => aventure<J.Heros, Visee>({
 export const ecran = (cat: J.Catalogue, o: Parameters<ReturnType<typeof sousLeCatalogue>['ecran']>[0]) => sousLeCatalogue(cat).ecran(o);
 export const lieuDAventure = (cat: J.Catalogue, o: Parameters<ReturnType<typeof sousLeCatalogue>['lieuDAventure']>[0]) => sousLeCatalogue(cat).lieuDAventure(o);
 
-export const { taille, reglages } = preferencesDAventure('grisefosse-taille');
+export const { taille } = preferencesDAventure('grisefosse-taille');

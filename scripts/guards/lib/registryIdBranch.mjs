@@ -21,7 +21,7 @@ import { ast } from './dialecte.mjs';
 // n'est pas un critère de branchement ici : c'est le NOM du champ qui dit « identité ».
 // Le détail de ce que la garde ne voit pas est écrit noir sur blanc dans l'en-tête de
 // `scanRegistryIdBranch`.
-import * as tsModule from 'typescript/unstable/ast';
+import * as tsModule from 'typescript/ast';
 import { parUnitesDeCode } from './lister.mjs'
 import { estFichierVitest, estKitDeTest } from './fichierVitest.mjs';
 import { estTableTotale } from './canonUnique.mjs';
@@ -42,7 +42,7 @@ export const SCAN_DIRS = [...porteeDeGarde(['engine', 'noyau', 'data', ...ZONES_
 
 /** Arbre syntaxique d'un fichier, bâti à chaque appel : l'appelant qui passe les deux scans sur le
  *  même fichier le tient et le leur passe (`tsProgram.mjs`, en-tête, pour la durée de vie).
- *  @param {string} relPath @param {string} contenu @returns {import('typescript/unstable/ast').SourceFile} */
+ *  @param {string} relPath @param {string} contenu @returns {import('typescript/ast').SourceFile} */
 export function arbreDe(relPath, contenu) {
   return ast({ rel: relPath, text: contenu });
 }
@@ -324,7 +324,7 @@ function collectLiteralHolders(sf) {
  * Est en revanche SUIVI l'ALIAS d'identité (`const k = def.id; k === 'x'`, `switch (k)`), évasion la
  * plus probable en pratique : la liaison hérite le kind `IDENTITY`, indépendamment de son nom.
  * @param {string} relPath @param {string} contenu
- * @param {import('typescript/unstable/ast').SourceFile} [sf] arbre de `contenu` déjà bâti (`arbreDe`)
+ * @param {import('typescript/ast').SourceFile} [sf] arbre de `contenu` déjà bâti (`arbreDe`)
  * @returns {{ line: number, detail: string, rule: 'id-equality'|'id-switch'|'id-membership'|'id-record' }[]}
  */
 export function scanRegistryIdBranch(relPath, contenu, sf = arbreDe(relPath, contenu)) {
@@ -462,7 +462,7 @@ export function countRegistryIdBranch(rel, contenu) {
  * Compté par NŒUD et non par ligne (contrairement au garde principal) : `id === 'a' ? … : id === 'b'`
  * sur une seule ligne pèse deux comparaisons, et n'en éteindre qu'une doit se voir.
  * @param {string} relPath @param {string} contenu
- * @param {import('typescript/unstable/ast').SourceFile} [sf] arbre de `contenu` déjà bâti (`arbreDe`)
+ * @param {import('typescript/ast').SourceFile} [sf] arbre de `contenu` déjà bâti (`arbreDe`)
  * @returns {{ line: number, detail: string }[]}
  */
 export function scanRawIdEqualities(relPath, contenu, sf = arbreDe(relPath, contenu)) {

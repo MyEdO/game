@@ -65,37 +65,30 @@ const L = classe(LECTURE)
 
 /** La version de lean-ctx, et son tag, aux sources de laquelle `FAMILLES_LEAN_CTX` et `OPS_CTX_PATCH` sont
  *  audités ; le binaire de l'hôte y est confronté (`scripts/hooks/canal-outil-guard.test.mjs`). */
-export const LEAN_CTX_VERSION = Object.freeze({ version: '3.11.4', tag: '1074255e5' })
+export const LEAN_CTX_VERSION = Object.freeze({ version: '3.12.26', tag: '3ed4bc651' })
 
 /**
  * CLASSEMENT des outils de lean-ctx `LEAN_CTX_VERSION`, par nom nu :
  * la seule table. Un outil ABSENT n'est dans aucune famille gardée — la garde `canal-outil` le refuse.
  * LECTURE admet les outils qui n'écrivent que l'état interne de lean-ctx ; une action qui écrit hors de
  * lui, IMPORTE un fichier désigné dans cet état ou lance un programme est REFUSÉE. Sources au tag de
- * `LEAN_CTX_VERSION` : ctx_fill (`tools/ctx_fill.rs` l.31) et ctx_benchmark (`tools/ctx_benchmark.rs` l.12)
- * lisent un `path` comme ctx_read ; ctx_compress n'écrit que sa session (`tools/ctx_compress.rs`
- * l.205) ; ctx_verify que son index de sessions (`tools/ctx_verify.rs` l.1-40, `core/session/persistence.rs`
- * l.265-317) ; ctx_plan, ctx_response, ctx_discover n'écrivent rien.
+ * `LEAN_CTX_VERSION` : ctx_compress n'écrit que sa session (`tools/ctx_compress.rs` l.220-225) ; ctx_verify
+ * que son index de sessions (`tools/ctx_verify.rs` l.2-40, `core/session/persistence.rs` l.265-317) ;
+ * ctx_discover n'écrit rien.
  * Chaînes du binaire :
  * - ctx_knowledge : « export/import: bundle directory (OKF) or file path », « ERROR: import requires
  *   `path` (a file or an OKF directory) » ;
  * - ctx_session : « ctx_session.export », « Export write failed: », « ERROR: path is required for
  *   action=import » ;
- * - ctx_graph, ctx_index, ctx_impact, ctx_search : « graphs », « bm25_index.bin.zst » (`~/.config/lean-ctx/`) ;
- * - ctx_cache : « ANTIPATTERN: does NOT affect disk files ».
+ * - ctx_graph, ctx_index, ctx_search : « graphs », « bm25_index.bin.zst » (`~/.config/lean-ctx/`).
  */
 export const FAMILLES_LEAN_CTX = Object.freeze({
-  ctx_read: L, ctx_smart_read: L, ctx_multi_read: L, ctx_search: L, ctx_semantic_search: L, ctx_symbol: L,
-  ctx_glob: L, ctx_tree: L, ctx_compose: L, ctx_overview: L, ctx_repomap: L, ctx_outline: L, ctx_explore: L,
-  ctx_callgraph: L, ctx_graph: L, ctx_impact: L, ctx_architecture: L, ctx_routes: L, ctx_smells: L,
-  ctx_quality: L, ctx_review: L, ctx_expand: L, ctx_delta: L, ctx_retrieve: L, ctx_url_read: L,
+  ctx_read: L, ctx_search: L, ctx_glob: L, ctx_tree: L, ctx_compose: L, ctx_outline: L,
+  ctx_callgraph: L, ctx_graph: L, ctx_expand: L, ctx_delta: L, ctx_url_read: L,
   ctx_knowledge: classe(LECTURE, 'export', 'import'),
   ctx_session: classe(LECTURE, 'export', 'import'),
-  ctx_summary: L, ctx_memory: L, ctx_cache: L, ctx_index: L, ctx_context: L, ctx_metrics: L, ctx_gain: L,
-  ctx_heatmap: L, ctx_cost: L, ctx_perf: L,
-  ctx_verify: L,
-  ctx_compare: L, ctx_analyze: L, ctx_benchmark: L, ctx_discover: L, ctx_discover_tools: L,
-  ctx_load_tools: L, ctx_plan: L, ctx_fill: L, ctx_compress: L, ctx_response: L,
+  ctx_memory: L, ctx_index: L, ctx_context: L, ctx_metrics: L, ctx_gain: L, ctx_heatmap: L, ctx_cost: L,
+  ctx_verify: L, ctx_discover: L, ctx_discover_tools: L, ctx_load_tools: L, ctx_compress: L,
   ctx_patch: classe(EDITION),
   ctx_shell: classe(SHELL), shell: classe(SHELL),
   ctx_call: classe(PASSERELLE),
@@ -214,13 +207,13 @@ const opCtxPatch = (formes, { neuf = 'new_text', remplace = null, enLot = true, 
  * Les ops de `ctx_patch`, lean-ctx `LEAN_CTX_VERSION` : la seule déclaration de ses clés. `formes` :
  * les jeux de clés que l'op CONSOMME, hors `path` — une entrée porte les clés d'UNE forme ; `neuf`,
  * `remplace` : la clé de son texte posé, de son texte remplacé ; `enLot` : admise dans `ops[]`
- * (`registered/ctx_patch.rs` l.229-233 pour les refusées) ; `deleguee` : appliquée à l'état laissé par
- * les ops qui la précèdent (l.216-220, l.261-285), là où une op ANCRÉE se juge contre la préimage de son
- * run (`ctx_patch/apply.rs` l.127).
- * - schéma MCP, `registered/ctx_patch.rs` l.59-70 (`if`/`then`) ;
- * - set_line, replace_lines, insert_after, delete, create : `ctx_patch/anchors.rs` l.94-180 ;
- * - replace_symbol : `ctx_patch/symbol.rs` l.35-58 ;
- * - replace_unique : `registered/ctx_patch.rs` l.397-415 ; replace_all : l.661-695.
+ * (`registered/ctx_patch.rs` l.316-320 pour les refusées) ; `deleguee` : appliquée à l'état laissé par
+ * les ops qui la précèdent (l.303-307, l.367-398), là où une op ANCRÉE se juge contre la préimage de son
+ * run (`ctx_patch/apply.rs` l.138).
+ * - schéma MCP, `registered/ctx_patch.rs` l.85-96 (`if`/`then`) ;
+ * - set_line, replace_lines, insert_after, delete, create : `ctx_patch/anchors.rs` l.96-199 ;
+ * - replace_symbol : `ctx_patch/symbol.rs` l.36-59 ;
+ * - replace_unique : `registered/ctx_patch.rs` l.578-602 ; replace_all : l.856-890.
  */
 export const OPS_CTX_PATCH = Object.freeze({
   set_line: opCtxPatch([['line', 'hash', 'new_text']]),
@@ -234,7 +227,7 @@ export const OPS_CTX_PATCH = Object.freeze({
 })
 
 /** Les clés communes à toute op : `path` ; en tête seulement, `dry_run` (`registered/ctx_patch.rs`
- *  l.325-343 : l'élément délégué garde le sien sur celui de tête). */
+ *  l.472-490 : l'élément délégué garde le sien sur celui de tête). */
 const COMMUNES_OP = ['path']
 const COMMUNES_TETE = ['path', 'dry_run']
 
@@ -242,9 +235,9 @@ const opDe = (objet) => (typeof objet?.op === 'string' && Object.hasOwn(OPS_CTX_
 
 /** Le lot `ops` de `ctx_patch` est-il ambigu ? Oui s'il n'est pas un tableau, si l'un de ses éléments
  *  n'est pas un objet, s'il nomme plus d'un `path` (le sien, celui de tête à défaut) : lean-ctx groupe
- *  un lot par `path` BRUT (`registered/ctx_patch.rs` l.477, `group_ops_by_path`) et applique chaque
- *  groupe à l'état laissé par le précédent (l.152-171, `ctx_patch/mod.rs` l.112) : deux `path` d'un même
- *  fichier y font deux préimages ; ou si une op NON déléguée suit une op déléguée (l.261-285). */
+ *  un lot par `path` BRUT (`registered/ctx_patch.rs` l.669, `group_ops_by_path`) et applique chaque
+ *  groupe à l'état laissé par le précédent (l.190-219, `ctx_patch/mod.rs` l.119) : deux `path` d'un même
+ *  fichier y font deux préimages ; ou si une op NON déléguée suit une op déléguée (l.367-398). */
 export const lotAmbigu = (input) =>
   input?.ops !== undefined &&
   (!Array.isArray(input.ops) ||
@@ -253,7 +246,7 @@ export const lotAmbigu = (input) =>
     input.ops.some((op, i) => !opDe(op)?.deleguee && input.ops.slice(0, i).some((precedente) => opDe(precedente)?.deleguee)))
 
 /** Les clés de texte (`remplace`, `neuf`) d'une op DÉLÉGUÉE de `ops[]` qui la font échouer après l'écriture
- *  du run ancré qui la précède (`registered/ctx_patch.rs` l.269-281, l.398-406) : absente, non-chaîne,
+ *  du run ancré qui la précède (`registered/ctx_patch.rs` l.375-387, l.581-590) : absente, non-chaîne,
  *  ou `remplace` vide. */
 const textesInvalides = (objet, spec) =>
   [spec.remplace, spec.neuf].filter(Boolean).flatMap((cle) => {

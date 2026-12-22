@@ -9,8 +9,9 @@
 // tourne déjà ; sinon des HOOKS DE CHARGEMENT (`registerHooks`, `ereSousLesUrlsDuDepot`) la servent sous
 // les URL du dépôt marquées `?ere=<sha>`. `import.meta.url` d'un module d'ère est donc l'URL réelle du
 // dépôt plus la requête, que `fileURLToPath` ignore : toute racine qui en dérive (`RACINE` de
-// `bindingsVivants.mjs`, `sourceCorpus.mjs`, `RACINE_DU_CODE`) reste celle du dépôt, et un spécificateur
-// nu (`typescript`) s'y résout.
+// `bindingsVivants.mjs`, `sourceCorpus.mjs`, `RACINE_DU_CODE`) reste celle du dépôt. Un spécificateur nu
+// (`typescript`) s'y résout quand le verrou de l'ère y nomme la version installée, sinon dans le paquet que
+// ce verrou nomme (`paquetDeLEre`, #5544).
 //
 // Une ère SANS la porte au chemin de `module` (base antérieure à la porte, porte déplacée), une porte qui
 // ne se charge pas, à qui manque un export, ou dont la sonde de VIE échoue : `juge` nul et une NOTE,
@@ -21,8 +22,11 @@
 //   celle de son pre-commit, sous laquelle ses commits ont été acceptés ;
 // - le budget mesure l'ère contre `merge_group.base_sha` (file empilée), le tronc que SA plage exclut
 //   (`budget-contexte.mjs`, `controlerBudgetDeLaPlage`).
+import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { registerHooks } from 'node:module'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from 'node:fs'
+import { createRequire, isBuiltin, registerHooks } from 'node:module'
+import { homedir } from 'node:os'
 import { dirname, extname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { baseCommune, lireEnLot, listerImage } from './gitPorte.mjs'
@@ -140,9 +144,45 @@ function texteDeLEre(url, ere) {
   return texte
 }
 
+/** Le fichier qui fixe la version des paquets d'une ère. */
+const VERROU = 'package-lock.json'
+
+/** La version de chaque paquet que nomme le verrou de l'ère, par ère.
+ *  @type {Map<string, { racine: string, paquets: Record<string, { version?: string }> }>} */
+const VERROUS_DES_ERES = new Map()
+
+/**
+ * L'URL du spécificateur nu `specificateur` dans la version que nomme le verrou de l'ère, installée sous `~/.cache/wfrp-eres/` ; `null`
+ * quand ce verrou nomme la version du `node_modules` de `racine` ou se tait.
+ */
+function paquetDeLEre(ere, specificateur) {
+  const nom = specificateur.split('/').slice(0, specificateur.startsWith('@') ? 2 : 1).join('/')
+  const { racine, paquets } = VERROUS_DES_ERES.get(ere)
+  const version = isBuiltin(specificateur) ? undefined : paquets[`node_modules/${nom}`]?.version
+  if (!version || JSON.parse(readFileSync(join(racine, 'node_modules', nom, 'package.json'), 'utf8')).version === version) return null
+  const caches = join(homedir(), '.cache', 'wfrp-eres')
+  const cache = join(caches, `${nom.replace('/', '+')}@${version}`)
+  if (!existsSync(cache)) installerDansLeCache(`${nom}@${version}`, caches, cache)
+  return pathToFileURL(createRequire(join(cache, 'ere.mjs')).resolve(specificateur)).href
+}
+
+/** Installe `paquet` sous `cache`, posé d'un seul renommage : le perdant d'une course garde l'installation du gagnant. */
+function installerDansLeCache(paquet, caches, cache) {
+  mkdirSync(caches, { recursive: true })
+  const dossier = mkdtempSync(join(caches, 'pose-'))
+  try {
+    const vu = spawnSync('npm', ['install', '--prefix', dossier, '--no-save', '--ignore-scripts', '--no-audit', '--no-fund', '--prefer-offline', paquet],
+      { cwd: dossier, encoding: 'utf8', shell: process.platform === 'win32' })
+    if (vu.status !== 0) throw new Error(`\`${paquet}\` de l'ère ne s'installe pas (${vu.error?.message ?? vu.stderr.trim()})`)
+    try { renameSync(dossier, cache) } catch (e) { if (!existsSync(cache)) throw e }
+  } finally {
+    rmSync(dossier, { recursive: true, force: true })
+  }
+}
+
 /** Les hooks, posés une fois par processus : ils ne servent QUE les URL marquées `?ere=<sha>`. Une
  *  cible de fichier se résout par l'URL de son parent marqué (la résolution par défaut exige le fichier
- *  sur le disque) ; un spécificateur nu se résout depuis l'URL réelle, donc le `node_modules` du dépôt. */
+ *  sur le disque) ; un spécificateur nu se résout par `paquetDeLEre`, sinon depuis l'URL réelle. */
 let hooksPoses = false
 function ereSousLesUrlsDuDepot() {
   if (hooksPoses) return
@@ -151,7 +191,10 @@ function ereSousLesUrlsDuDepot() {
     resolve(specificateur, contexte, suivant) {
       const ere = ereDeLUrl(specificateur.startsWith('file:') ? specificateur : null) ?? ereDeLUrl(contexte.parentURL)
       if (!ere) return suivant(specificateur, contexte)
-      if (!estUnFichier(specificateur)) return suivant(specificateur, { ...contexte, parentURL: contexte.parentURL.split('?')[0] })
+      if (!estUnFichier(specificateur)) {
+        const url = paquetDeLEre(ere, specificateur)
+        return url ? { url, shortCircuit: true } : suivant(specificateur, { ...contexte, parentURL: contexte.parentURL.split('?')[0] })
+      }
       const url = new URL(specificateur, contexte.parentURL)
       url.search = `?ere=${ere}`
       texteDeLEre(url.href, ere)
@@ -168,8 +211,12 @@ function ereSousLesUrlsDuDepot() {
 }
 
 /** Sert la fermeture `textes` de l'ère `ere` sous les URL de `racine` ; rend l'URL marquée d'un membre. */
-function servirLEre(ere, racine, textes) {
+function servirLEre(depot, ere, racine, textes) {
   ereSousLesUrlsDuDepot()
+  if (!VERROUS_DES_ERES.has(ere)) {
+    const verrou = lireEnLot(depot, ere, [VERROU]).get(VERROU)
+    VERROUS_DES_ERES.set(ere, { racine, paquets: verrou ? JSON.parse(verrou).packages : {} })
+  }
   if (!TEXTES_DES_ERES.has(ere)) TEXTES_DES_ERES.set(ere, new Map())
   const servis = TEXTES_DES_ERES.get(ere)
   for (const [rel, texte] of textes) if (texte !== null) servis.set(join(racine, rel), texte)
@@ -234,8 +281,8 @@ async function chargerLaPorte(depot, ere, { racine, module, exports, vie }) {
   }
   if (!textes) return { juge: null, note: `${ere9} sans la porte \`${module}\` : jugé(s) par la porte actuelle`, source: null }
   const source = fermetureDuDisque(racine, module) === empreinteDe(textes) ? 'disque' : 'arbre'
-  const urlDe = source === 'disque' ? (rel) => pathToFileURL(join(racine, rel)).href : servirLEre(ere, racine, textes)
   try {
+    const urlDe = source === 'disque' ? (rel) => pathToFileURL(join(racine, rel)).href : servirLEre(depot, ere, racine, textes)
     const charger = (rel) => import(urlDe(rel))
     const juge = await charger(module)
     const manquants = exports.filter((nom) => typeof juge[nom] !== 'function')

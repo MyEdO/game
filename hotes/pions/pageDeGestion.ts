@@ -121,7 +121,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   document.addEventListener('keydown', (ev) => {
     if (ev.key !== 'Escape') return;
     if (combatOuvert()) return fermerLeCombat();
-    if (!pause.hidden) poserLaPause(false);
+    if (!pause.hidden) return poserLaPause(false);
+    if (!(ev.target as Element).closest('input, textarea, select')) vue.querySelector<HTMLElement>('[data-a="fermer-panneau"], [data-piece="fermer"]')?.click();
   });
 
   let negoce: { type: Commerce; page: Extract<Vue, { type: 'panneau' }>; selection: string } | undefined;

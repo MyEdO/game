@@ -33,7 +33,7 @@ import { analyserCorpus } from './dialecte.mjs';
  * la copie (`[...argv]`, `Array.from(argv)`) ;
  * `&&` ; une valeur terminale liée puis relue par son nom ; `import x = require(…)`.
  */
-import * as typescript from 'typescript/unstable/ast'
+import * as typescript from 'typescript/ast'
 const ts = typescript
 
 /**

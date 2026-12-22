@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 import { ast, avecAnalyse } from './dialecte.mjs';
 import * as canon from './canonUnique.mjs';
 

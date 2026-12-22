@@ -35,7 +35,7 @@ import { entreeDe, readCorpus } from '../../../../scripts/guards/lib/sourceCorpu
  */
 import { describe, it, expect } from 'vitest';
 import { dirname, resolve } from 'node:path';
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 import { effectSchema } from './effets';
 import { defDe, enfantsDe, ouverts } from '../grammaire/descente';
 

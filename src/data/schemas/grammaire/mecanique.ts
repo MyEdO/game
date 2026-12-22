@@ -346,7 +346,7 @@ export type TirageDeCible = z.infer<typeof tirageDeCibleSchema>;
  * la clé `<op>.<champ>` dans la famille qui construit le payload.
  */
 class ChampAChoixDeclare<T extends TypeEntite = TypeEntite> {
-  private declare readonly marqueNominale: true;
+  protected declare readonly marqueNominale: true;
   constructor(readonly cible: T) {}
 
   ouvrir(regime: RegimeDePorteur) {
@@ -368,7 +368,7 @@ export function aChoix<T extends TypeEntite>(cible: T): ChampAChoixDeclare<T> {
  * même clé `<op>.<champ>` calculée depuis la POSITION de la déclaration.
  */
 class ChampReserveDeclare<N extends z.ZodOptional = z.ZodOptional> {
-  private declare readonly marqueReserve: true;
+  protected declare readonly marqueReserve: true;
   constructor(readonly noeud: N) {}
 }
 
@@ -3760,7 +3760,7 @@ type ChampDuFlow<V, E, T, C, D> =
           : V extends typeof COUT_DU_FLOW ? C
             : V extends typeof CONDITION_DU_FLOW ? D
               : V;
-type FermerFlow<S, E, T, C, D> = { [K in keyof S]: ChampDuFlow<S[K], E, T, C, D> };
+type FermerFlow<S, out E, out T, out C, out D> = { [K in keyof S]: ChampDuFlow<S[K], E, T, C, D> };
 
 /** La sortie de la grammaire de Flow compose la feuille, le Test, le coût de choix et la Condition. */
 export type ArbreDeFlow<E, T, C, D = Condition> = FermerFlow<FormesDeFlow, E, T, C, D>;

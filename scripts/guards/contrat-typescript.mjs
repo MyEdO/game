@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { appliquerCorrectif, depotDe } from './lib/gitPorte.mjs';
 
 const racine = fileURLToPath(new URL('../../', import.meta.url));
-const empreintes = { '7.0.2': '93e6a612f8594b4bfa07af28548a182ce2e63ed22028316d7778c8643f9a760e' };
+const empreintes = { '7.1.2': '5cac1a058cbed9da9b138aaed91b0ead1bfd3a47f005501533d0297ad7483615' };
 
 export function verifierInstallation(root = racine) {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));

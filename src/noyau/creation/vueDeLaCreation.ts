@@ -148,7 +148,7 @@ export const nomsDesGestesDuBrouillon: readonly string[] = Object.keys(GESTES_DU
 type Gestes = typeof GESTES_DU_BROUILLON;
 type ArgumentsDu<N extends keyof Gestes> = Gestes[N] extends (d: CreatorDraft, cat: Catalogue, ...args: infer A) => CreatorDraft ? A : never;
 declare class MarqueDeGesteOffert {
-  private readonly marqueDeGesteOffert: never;
+  protected readonly marqueDeGesteOffert: never;
 }
 
 /** Un geste du brouillon : le nom d'une transition de `GESTES_DU_BROUILLON` et ses arguments. */

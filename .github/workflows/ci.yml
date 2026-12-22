@@ -93,7 +93,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: prologue
@@ -135,7 +135,7 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: prologue
@@ -178,7 +178,7 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: prologue
@@ -207,7 +207,7 @@ jobs:
       contents: read
       issues: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: prologue
@@ -250,7 +250,7 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: prologue
@@ -282,7 +282,7 @@ jobs:
       # Deux fils de rastérisation Mesa par recette, deux recettes de front sur quatre vCPU.
       LP_NUM_THREADS: '2'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: prologue
@@ -307,7 +307,7 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: prologue
@@ -331,7 +331,7 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: prologue
@@ -349,7 +349,8 @@ jobs:
   # recettes (`projets/roguelite/recette/lot.mjs`) dans le Chromium épinglé (scripts/recette/navigateur.mjs), la page
   # servie par interception, sans serveur ; ni Godot ni modèles, donc sans `caches-3d`. `chroniques:construire` (#5584) :
   # la page d'observation du projet chroniques sous `dist/chroniques/`, par la même construction commune ;
-  # `malepierre:construire` (#5205) : la page du projet malepierre sous `dist/malepierre/`, de même ;
+  # `malepierre:construire` (#5205) puis `malepierre:recette` : la page du projet malepierre sous `dist/malepierre/`, de
+  # même, et ses parties jouées à la souris (`scripts/recette/malepierre.mjs`) ;
   # `atelier-pnj:construire` (#5705) : la page de l'Atelier des PNJ sous `dist/atelier-pnj/`, de même ;
   # `ubersreik:construire` (#5994) : la page du projet ubersreik sous `dist/ubersreik/`, de même.
   roguelite-recette:
@@ -357,7 +358,7 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: prologue
@@ -377,14 +378,17 @@ jobs:
       - name: Ubersreik — construction
         if: ${{ !contains(steps.prologue.outputs.sautees, ' ubersreik:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run ubersreik:construire
-      - if: ${{ !contains(steps.prologue.outputs.sautees, ' roguelite:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ (!contains(steps.prologue.outputs.sautees, ' roguelite:recette ') || !contains(steps.prologue.outputs.sautees, ' malepierre:recette ')) && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npx playwright install chromium
       - name: Roguelite — recettes
         if: ${{ !contains(steps.prologue.outputs.sautees, ' roguelite:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run roguelite:recette
+      - name: Malepierre — recette
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' malepierre:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run malepierre:recette
       # Les captures d'une recette rouge, dont les images comparées à la référence (`dist/roguelite-recette/images/`).
       - if: ${{ failure() && steps.prologue.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: roguelite-recette
           path: dist/roguelite-recette
@@ -401,7 +405,7 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: prologue
@@ -416,7 +420,7 @@ jobs:
         run: npm run lustrie:recette
       # Les captures d'une recette rouge.
       - if: ${{ failure() && steps.prologue.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lustrie-recette
           path: dist/lustrie-recette
@@ -436,7 +440,7 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: prologue
@@ -458,7 +462,7 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: prologue
@@ -486,7 +490,7 @@ jobs:
     env:
       WFRP_TEST_PARTIE: ${{ matrix.partie }}/${{ strategy.job-total }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: prologue
@@ -522,7 +526,7 @@ jobs:
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: prologue
@@ -542,7 +546,7 @@ jobs:
         if: ${{ !contains(steps.prologue.outputs.sautees, ' personnage-3d:tests ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: node --input-type=module -e "import { PYTHON } from './scripts/personnage-3d/environnement.mjs'; console.log('version=' + PYTHON)" >> "$GITHUB_OUTPUT"
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' personnage-3d:tests ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ steps.python-3d.outputs.version }}
           cache: pip

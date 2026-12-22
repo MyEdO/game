@@ -3,7 +3,7 @@
 :where(#liste-du-compendium,#fiche-du-compendium) .facettes{display:flex;flex-wrap:wrap;gap:6px}
 /* la barre : le titre, retour et suivant, la recherche, le fil, sur deux lignes quand il est long, la bascule de
    l'atelier, la croix au bout */
-#barre-du-compendium{position:absolute;display:flex;align-items:center;gap:10px;padding:0 25px 0 6px;box-sizing:border-box;border-radius:3px;box-shadow:0 6px 16px rgba(0,0,0,.6),0 0 0 1px #0c0705,inset 0 0 0 1px rgba(226,192,106,.3)}
+#barre-du-compendium{position:absolute;display:flex;align-items:center;gap:10px;padding:0 25px 0 6px;box-sizing:border-box;border-radius:3px;box-shadow:0 6px 16px var(--ombre),0 0 0 1px #0c0705,inset 0 0 0 1px rgba(226,192,106,.3)}
 #barre-du-compendium .medaillon{flex:none}
 #barre-du-compendium .titre{margin-right:6px}
 #barre-du-compendium>.fond{width:440px;flex:none;background:none}
@@ -32,13 +32,13 @@
 :where(#liste-du-compendium) .groupe em{margin-left:auto;font-style:normal;font-size:11px;color:var(--creme-2)}
 :where(#liste-du-compendium) .rail{flex:none;width:18px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:4px 0 8px;font-size:10.5px;color:var(--creme-2)}
 :where(#liste-du-compendium) .rail b{font-weight:400;line-height:12px}
-:where(#liste-du-compendium) .rail b.la{color:#f3dc93}
+:where(#liste-du-compendium) .rail b.la{color:var(--or-eclat)}
 /* la fiche : la tête sur toute la largeur ; le corps à gauche, les renvois à droite, leurs onglets à la ligne quand un
    rang ne les tient pas ; le pied de l'atelier sous le corps */
 #fiche-du-compendium .fond{box-sizing:border-box}
 #fiche-du-compendium>.fond>.tete{position:absolute;left:22px;right:22px;top:14px;display:flex;align-items:baseline;gap:14px;white-space:nowrap}
-#fiche-du-compendium>.fond>.tete .source{font-size:13px;padding:1px 8px 2px;border:1px solid rgba(60,40,20,.55);border-radius:2px;color:#2a1d12}
-#fiche-du-compendium>.fond>.tete .epingle{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:13px;color:#5a130b}
+#fiche-du-compendium>.fond>.tete .source{font-size:13px;padding:1px 8px 2px;border:1px solid rgba(60,40,20,.55);border-radius:2px;color:var(--encre)}
+#fiche-du-compendium>.fond>.tete .epingle{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:13px;color:var(--cire-sombre)}
 #fiche-du-compendium>.fond>.filet{position:absolute;left:22px;right:22px;top:56px}
 :where(#fiche-du-compendium) .corps-de-fiche>.gauche{position:absolute;left:22px;top:78px;width:572px;bottom:14px;display:flex;flex-direction:column}
 :where(#fiche-du-compendium) .corps-de-fiche.atelier>.gauche{bottom:58px}
@@ -48,9 +48,9 @@
 :where(#fiche-du-compendium) .corps-de-fiche>.gauche>.defile>.rub{margin:10px 0 4px}
 :where(#fiche-du-compendium) .corps-de-fiche>.gauche>.defile>.noms{margin-bottom:10px}
 :where(#fiche-du-compendium) .corps-de-fiche .puces{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-:where(#fiche-du-compendium) .corps-de-fiche .puce{display:flex;gap:6px;align-items:baseline;padding:3px 10px 4px;border:1px solid rgba(60,40,20,.55);border-radius:2px;background:rgba(255,245,215,.3);font-size:14.5px;color:#2a1d12;white-space:nowrap}
-:where(#fiche-du-compendium) .corps-de-fiche .puce span{font-size:12.5px;color:#6b1c10}
-:where(#fiche-du-compendium) .corps-de-fiche p{margin:0 0 10px;font-size:16px;line-height:22px;color:#2a1d12}
+:where(#fiche-du-compendium) .corps-de-fiche .puce{display:flex;gap:6px;align-items:baseline;padding:3px 10px 4px;border:1px solid rgba(60,40,20,.55);border-radius:2px;background:rgba(255,245,215,.3);font-size:14.5px;color:var(--encre);white-space:nowrap}
+:where(#fiche-du-compendium) .corps-de-fiche .puce span{font-size:12.5px;color:var(--cire-encre)}
+:where(#fiche-du-compendium) .corps-de-fiche p{margin:0 0 10px;font-size:16px;line-height:22px;color:var(--encre)}
 :where(#fiche-du-compendium) .renvois{position:absolute;right:22px;top:78px;width:300px;bottom:14px;padding-left:16px;box-sizing:border-box;border-left:1px solid rgba(60,40,20,.3);display:flex;flex-direction:column}
 :where(#fiche-du-compendium) .onglets-comptes{display:flex;flex-wrap:wrap;gap:5px}
 :where(#fiche-du-compendium) .onglets-comptes b{display:flex;align-items:baseline;gap:5px;height:26px;line-height:26px;padding:0 8px;font-family:"Fell SC";font-weight:400;font-size:13px;letter-spacing:.4px;color:#3a2a18;border-radius:2px;box-shadow:0 0 0 1px rgba(60,40,20,.55);white-space:nowrap}
@@ -64,7 +64,7 @@
    colonne qui défile) */
 #fiche-du-compendium .apercu{right:334px;top:calc(101px + var(--rang) * 28px);--pointe:42px;z-index:3}
 #fiche-du-compendium .apercu p{margin:6px 0 0}
-#fiche-du-compendium .apercu .source-du-renvoi{margin-top:6px;font-size:12px;color:#6b1c10}
+#fiche-du-compendium .apercu .source-du-renvoi{margin-top:6px;font-size:12px;color:var(--cire-encre)}
 /* l'Index, par-dessus la liste et la fiche : sa tête, les familles, les catégories de l'ouverte sur trois colonnes */
 #index-du-compendium{z-index:4}
 #index-du-compendium .fond{box-sizing:border-box}
@@ -74,8 +74,8 @@
 :where(#index-du-compendium) .tete-d-index>.rubrique{font-size:12.5px;color:var(--creme-2);white-space:nowrap}
 #index-du-compendium .familles{position:absolute;left:14px;top:64px;width:220px}
 #index-du-compendium .categories{position:absolute;left:256px;right:18px;top:64px;bottom:12px;columns:3;column-gap:24px}
-:where(#index-du-compendium) .ligne-d-index{display:flex;align-items:baseline;gap:8px;padding:1px 0 2px;font-size:13px;line-height:15px;color:#f0e2c2;border-bottom:1px solid rgba(226,192,106,.14);break-inside:avoid}
-:where(#index-du-compendium) .ligne-d-index[aria-pressed=true]{color:#f3dc93}
+:where(#index-du-compendium) .ligne-d-index{display:flex;align-items:baseline;gap:8px;padding:1px 0 2px;font-size:13px;line-height:15px;color:var(--ivoire-doux);border-bottom:1px solid rgba(226,192,106,.14);break-inside:avoid}
+:where(#index-du-compendium) .ligne-d-index[aria-pressed=true]{color:var(--or-eclat)}
 :where(#index-du-compendium) .ligne-d-index em{margin-left:auto;flex:none;font-style:normal;font-size:11px;color:var(--creme-2)}
 :where(#index-du-compendium) .categories>.rub{padding:4px 0 1px;break-after:avoid}
 /* ce qui se presse s'éclaire au survol : un lien du fil, la tête de la liste, une lettre du rail, un onglet de renvois, une catégorie de l'Index */

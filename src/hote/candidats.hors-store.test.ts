@@ -12,7 +12,7 @@ import { deuxCompagnies } from '../noyau/compagnies.testkit';
 import { engage } from '../noyau/creation/engagement.testkit';
 import { creditBourse, drainGroup } from '../noyau/bourseFlow';
 import { placeDuHeros } from '../noyau/compagnies';
-import { creerPartie, formatMoney, type Jeu } from '../noyau/index';
+import { creerPartie, ficheDuCombattant, formatMoney, type Jeu } from '../noyau/index';
 import { gagesHebdo, semaineCourante } from '../engine/gages';
 import { bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
@@ -54,6 +54,11 @@ describe('la zone des candidats à engager à gages', () => {
       expect(engager(etat)).toMatchObject({
         libelle: t('ecran.aCout', { nom: t('ecran.groupe.engager'), prix: formatMoney(semaine) }), refus: null,
       });
+      const f = ficheDuCombattant(placeDuHeros(etat, 'm')!.heros, () => undefined)!;
+      const { apercu } = engager(etat);
+      expect(apercu!.nom, 'qui il est se lit au survol').toBe(m.nom);
+      expect(apercu!.faits).toContain(`${t('ecran.jauge.blessures')} ${f.blessures[1]}`);
+      expect(f.caracteristiques.filter((c) => !apercu!.texte!.includes(`${c.abrege} ${c.valeur}`))).toEqual([]);
     } finally {
       p.fermer();
     }

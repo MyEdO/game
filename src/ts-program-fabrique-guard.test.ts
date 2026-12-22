@@ -8,17 +8,17 @@ import {
   CONSTRUCTION_DE_PROGRAMME, constructionsReserveesDuCorpus, scanConstructionsReservees,
 } from '../scripts/guards/lib/canonUnique.mjs';
 import { corpusDesGardes } from '../scripts/guards/lib/commentPoison.mjs';
-import * as native from 'typescript/unstable/ast';
+import * as native from 'typescript/ast';
 import { origineImportee } from '../scripts/guards/lib/canonUnique.mjs';
 
 const PROGRAMME = { ...CONSTRUCTION_DE_PROGRAMME, foyer: 'scripts/guards/lib/tsProgram.mjs' };
 const EXPORT_AST = {
   nom: 'EXPORT_AST_NATIF',
-  indice: (texte: string) => texte.includes('typescript/unstable/ast'),
+  indice: (texte: string) => texte.includes('typescript/ast'),
   reconnait: (n: native.Node, sf: native.SourceFile, contexte: import('../scripts/guards/lib/canonUnique.mjs').ContexteImports) => {
     if (!native.isPropertyAccessExpression(n) && !native.isElementAccessExpression(n)) return null;
     const origine = origineImportee(n, sf, contexte);
-    return origine?.module === 'typescript/unstable/ast' && !Object.prototype.hasOwnProperty.call(native, origine.nom)
+    return origine?.module === 'typescript/ast' && !Object.prototype.hasOwnProperty.call(native, origine.nom)
       ? `Export AST natif absent : ${origine.nom}` : null;
   },
 };
@@ -28,9 +28,9 @@ const lignes = (text: string, rel = 'src/temoin.test.ts') =>
 describe('construction d’un `ts.Program` hors de `tsProgram.mjs`', () => {
   it('exports AST natifs : membre absent refusé, alias suivi et homonyme local neutre', () => {
     const scan = (text: string) => scanConstructionsReservees({ rel: 'src/native.test.ts', text }, [EXPORT_AST]);
-    expect(scan("import * as tsModule from 'typescript/unstable/ast'; const ts=tsModule; ts.nativeUnknownMember();")).toHaveLength(1);
-    expect(scan("import * as ts from 'typescript/unstable/ast'; ts.isIdentifier(node);")).toEqual([]);
-    expect(scan("import * as ts from 'typescript/unstable/ast'; function f(ts: unknown) { ts.nativeUnknownMember(); }")).toEqual([]);
+    expect(scan("import * as tsModule from 'typescript/ast'; const ts=tsModule; ts.nativeUnknownMember();")).toHaveLength(1);
+    expect(scan("import * as ts from 'typescript/ast'; ts.isIdentifier(node);")).toEqual([]);
+    expect(scan("import * as ts from 'typescript/ast'; function f(ts: unknown) { ts.nativeUnknownMember(); }")).toEqual([]);
   });
   it('témoin : appel membre, appel nu, fabriques incrémentale et de veille — vus ; texte d’un littéral et nom seul — non', () => {
     const texte = [
@@ -50,14 +50,14 @@ describe('construction d’un `ts.Program` hors de `tsProgram.mjs`', () => {
   /** La frontière de la garde est une DONNÉE : chaque forme, son verdict (`[2]` vue, `[]` non vue ou
    *  HORS DE PORTÉE, `CONSTRUCTION_DE_PROGRAMME`, JSDoc). */
   const FORMES: readonly (readonly [string, string, string, number[]])[] = [
-    ['vue', 'API native renommée', "import { API as Native } from 'typescript/unstable/sync';", 'new Native();'],
-    ['vue', 'API native alias local', "import { API } from 'typescript/unstable/sync';", 'const Native = API; new Native();'],
-    ['vue', 'API native alias affecté', "import { API } from 'typescript/unstable/sync';", 'let Native; Native = API; new Native();'],
-    ['vue', 'API native require destructuré', "const { API: Native } = require('typescript/unstable/sync');", 'new Native();'],
+    ['vue', 'API native renommée', "import { API as Native } from 'typescript/sync';", 'new Native();'],
+    ['vue', 'API native alias local', "import { API } from 'typescript/sync';", 'const Native = API; new Native();'],
+    ['vue', 'API native alias affecté', "import { API } from 'typescript/sync';", 'let Native; Native = API; new Native();'],
+    ['vue', 'API native require destructuré', "const { API: Native } = require('typescript/sync');", 'new Native();'],
     ['non vue', 'API métier', "import { API } from './metier';", 'new API();'],
-    ['non vue', 'paramètre masquant API', "import { API } from 'typescript/unstable/sync';", 'function f(API: unknown) { return new API(); }'],
-    ['non vue', 'fonction masquant API', "import { API } from 'typescript/unstable/sync';", 'function f() { function API() {} return new API(); }'],
-    ['non vue', 'classe masquant API', "import { API } from 'typescript/unstable/sync';", 'function f() { class API {} return new API(); }'],
+    ['non vue', 'paramètre masquant API', "import { API } from 'typescript/sync';", 'function f(API: unknown) { return new API(); }'],
+    ['non vue', 'fonction masquant API', "import { API } from 'typescript/sync';", 'function f() { function API() {} return new API(); }'],
+    ['non vue', 'classe masquant API', "import { API } from 'typescript/sync';", 'function f() { class API {} return new API(); }'],
     ['vue', 'import nommé renommé', "import { createProgram as fab } from 'typescript';", 'fab([], {});'],
     ['vue', 'import d’espace de noms', "import * as tsc from 'typescript';", 'tsc.createProgram([], {});'],
     ['vue', 'fabrique de LanguageService', "import ts from 'typescript';", 'ts.createLanguageService(hote);'],

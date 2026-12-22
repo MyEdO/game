@@ -62,7 +62,7 @@ export function hooksSdkSousWin32(racine) {
   const sources = new Map()
   return {
     resolve(specificateur, contexte, suivant) {
-      if (specificateur !== 'typescript/unstable/sync' || !estModuleDuDepot(contexte.parentURL, racineDuDepot)) {
+      if (specificateur !== 'typescript/sync' || !estModuleDuDepot(contexte.parentURL, racineDuDepot)) {
         return suivant(specificateur, contexte)
       }
       const reel = suivant(specificateur, contexte)
@@ -71,7 +71,7 @@ export function hooksSdkSousWin32(racine) {
         `import { API as APIHote } from ${JSON.stringify(reel.url)}`,
         `import { fsSousWin32 } from ${JSON.stringify(new URL('plateforme-win32-fs.mjs', import.meta.url).href)}`,
         'export class API extends APIHote {',
-        '  constructor(options = {}) { super({ ...options, fs: fsSousWin32(options.fs) }) }',
+        '  constructor(options = {}) { super({ ...options, fs: fsSousWin32() }) }',
         '}',
       ].join('\n')
       const adresse = new URL('./.wfrp-win32-sdk-bridge.mjs', reel.url).href

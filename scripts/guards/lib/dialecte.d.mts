@@ -1,5 +1,5 @@
-import type * as TS from 'typescript/unstable/ast';
-import type { Diagnostic, Checker } from 'typescript/unstable/sync';
+import type * as TS from 'typescript/ast';
+import type { Diagnostic, Checker } from 'typescript/sync';
 import type { CorpusFile } from './sourceCorpus.mjs';
 export type FichierSource = Pick<CorpusFile, 'rel' | 'text'>;
 export interface OptionsDialecte { inconnu?: 'TS' | 'refus' }
