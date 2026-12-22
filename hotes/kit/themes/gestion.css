@@ -15,6 +15,8 @@ main[data-theme="gestion"] :is(.vue, .navigation-colonie):has(> .coin-de-partie)
 .choix-du-chef .glose { margin: 0 0 14px; }
 .fondation .de-titre { grid-column: 1 / -1; }
 .fondation .recrutement { grid-row: span 2; }
+/* personne à recruter : le groupe tient toute la largeur */
+.fondation:not(:has(> .recrutement)) > :is(.effectif, .action-de-coin) { grid-column: 1 / -1; }
 .fondation .action-de-coin { position: static; width: auto; justify-self: end; align-self: end; }
 .fondation :is(.recrutement, .effectif) > .fond { overflow-y: auto; max-height: max(300px, calc(100dvh - 230px)); }
 .fondation .effectif > .fond { max-height: max(210px, calc(100dvh - 320px)); }

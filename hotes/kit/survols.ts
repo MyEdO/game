@@ -132,7 +132,7 @@ function brancherLeToucher(survols: Survols): () => 'jouer' | 'garder' | 'reteni
     }, APPUI_LONG.duree) };
   }, true);
   document.addEventListener('pointermove', (ev) => {
-    if (appui?.id === ev.pointerId && Math.hypot(ev.clientX - appui.x, ev.clientY - appui.y) > APPUI_LONG.glisse) lacher();
+    if (appui && appui.id === ev.pointerId && Math.hypot(ev.clientX - appui.x, ev.clientY - appui.y) > APPUI_LONG.glisse) lacher();
   }, true);
   document.addEventListener('pointercancel', lacher, true);
   document.addEventListener('pointerup', (ev) => {
