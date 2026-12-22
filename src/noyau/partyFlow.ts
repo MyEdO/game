@@ -3,7 +3,7 @@
  * `(get, set)` que combatFlow : équipement (équiper/transférer), avancement PX
  * (caractéristiques/compétences/talents/carrière, prothèses), consommables de fiche, butin.
  */
-import { entreeDeGeste, type Designe, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait, type RefusDuCanal } from '../engine/journal';
+import { entreeDeGeste, type Designe, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { Combatant, CharKey, ItemInstance, MAINS, type EffectSource, type Main } from '../engine/types';
 import type { PorteurDeStatut } from '../engine/social';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -541,7 +541,7 @@ export type GesteDAchatDeProgression<V extends VerbeDAchatDeProgression = VerbeD
 type ResolutionDAchat = {
   heros: Combatant; cout: number; acquis: FaitDAcquis; corruption?: number;
   mutation?: { carriere: string; niveau: number; risque: MutationDEntreeDeNiveau };
-} | { refus: RefusDuCanal };
+} | { refus: RaisonDuRefus };
 
 /** La remise de PX d'un achat, appliquée au seul sort (ACE 12 l.55). */
 type OptionsDAchat = { discountXp?: number };
@@ -572,7 +572,7 @@ function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste:
  *  se refuse, son Test n'étant pas simulé. LDB 19 l.70 */
 export function simulerAchatsDeProgression(
   s: EtatDAvancement, heros: Combatant, gestes: readonly GesteDAchatDeProgression[],
-): { heros: Combatant; couts: number[]; refus: RefusDuCanal | null } {
+): { heros: Combatant; couts: number[]; refus: RaisonDuRefus | null } {
   const cat = catalogueDu(s);
   let courant = heros;
   const couts: number[] = [];
@@ -594,7 +594,7 @@ export function simulerAchatsDeProgression(
  *  et ouvre le dé de la mutation de son Niveau neuf (`ouvrirLaMutationDEntreeDeNiveau`). Rend `true` quand il est fait. */
 export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDeProgression, opts: OptionsDAchat = {}): boolean {
   let acquis: FaitDAcquis | null = null;
-  let refus: RefusDuCanal | null = null;
+  let refus: RaisonDuRefus | null = null;
   let corruption = 0;
   let mutation: Extract<ResolutionDAchat, { heros: Combatant }>['mutation'];
   if (!depenserPx(get, set, geste.args[0], (heros) => {
@@ -804,11 +804,11 @@ function refusDuSortDuComposant(hero: Combatant, spellId: string, cat: Catalogue
 
 /** Refus d'acheter un composant pour `spellId` : la raison affichée, ou `null`. Verdict UNIQUE du geste
  *  `acheterLaComposante` et de la fiche. LDB 46 l.107-113 */
-export function refusAchatDeComposant(hero: Combatant, spellId: string, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
+export function refusAchatDeComposant(hero: Combatant, spellId: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const refus = refusDuSortDuComposant(hero, spellId, cat);
   if (refus) return refus;
   const sp = entreeDe('spells', spellId, cat)!;
-  return refusDeBourse(hero, coutDuComposant(sp, cat), 'pf.componentTooExpensive', { spell: sp.label });
+  return refusDeBourse(hero, coutDuComposant(sp, cat), (_, cout) => ({ motif: 'composantTropCher', sort: { id: sp.id }, cout }));
 }
 
 /** Refus de lier le composant `uid` du héros au Sort `spellId`, ou `null`. Verdict UNIQUE du geste
@@ -1252,7 +1252,7 @@ function entreeDuRecrute(s: EtatDeLEntree, heroId: string | undefined, compagnie
  *  décide (`decidingSeat`) : le refus de son entrée (`entreeDuRecrute`) du héros qu'il bâtira, puis la raison qui refuse
  *  l'engagement lui-même (`verdictDEngagement`) ; `null` s'il se recrute. Verdict UNIQUE de `recruterLeHeros` et des
  *  écrans qui l'offrent. */
-export function refusDeRecruter(s: EtatDeLEntree, heros: HerosEngage, compagnie?: IdDeCompagnie): RefusDuCanal | null {
+export function refusDeRecruter(s: EtatDeLEntree, heros: HerosEngage, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
   const recrue = recrutement(s, heros, compagnie);
   return 'refus' in recrue ? recrue.refus : null;
 }
@@ -1260,7 +1260,7 @@ export function refusDeRecruter(s: EtatDeLEntree, heros: HerosEngage, compagnie?
 /** Le recrutement de `heros` pour la compagnie `compagnie` par le siège qui décide : son entrée (`entreeDuRecrute`) et
  *  le héros engagé (`verdictDEngagement`), ou le refus de l'entrée puis celui de l'engagement. La résolution que
  *  `refusDeRecruter` et `recruterLeHeros` consomment. MyEdO/game#5251 */
-function recrutement(s: EtatDeLEntree, heros: HerosEngage, compagnie: IdDeCompagnie | undefined): { entree: EntreeDuRecrute; seat: number } | { refus: RefusDuCanal } {
+function recrutement(s: EtatDeLEntree, heros: HerosEngage, compagnie: IdDeCompagnie | undefined): { entree: EntreeDuRecrute; seat: number } | { refus: RaisonDuRefus } {
   const verdict = verdictDEngagement(s, heros);
   const seat = decidingSeat(s);
   const entree = entreeDuRecrute(s, 'refus' in verdict ? undefined : verdict.id, compagnie, seat);
@@ -1583,7 +1583,7 @@ export function mettreEnReserve(get: Get, set: Set, heroId: string): void {
 
 /** Le patch qui passe les héros engagés `ids` à la réserve de la compagnie du groupe, sans logement, leurs rangs
  *  (`net.rangs`) libérés. MyEdO/game#5251 ; MyEdO/game#5474 */
-function patchDeLaMiseEnReserve(s: Jeu, ids: readonly string[]): Pick<Jeu, 'party' | 'compagnies' | 'net'> {
+export function patchDeLaMiseEnReserve(s: Jeu, ids: readonly string[]): Pick<Jeu, 'party' | 'compagnies' | 'net'> {
   const sortants = s.party.filter((h) => ids.includes(h.id));
   const rangs = rangsDuGroupe(s);
   for (const id of ids) delete rangs[id];

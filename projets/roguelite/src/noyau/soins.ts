@@ -32,7 +32,7 @@ import {
   retraitParSoins,
   limiteDeCritiques,
   refusDeLActeALInfirmerie,
-  humanizeRefus, refusDit,
+  humanizeRefus,
 } from '../../../../src/noyau';
 import type { Visee } from './epreuve';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
@@ -103,10 +103,10 @@ export function soignerUnCompagnon(o: PartieAuGroupe, soigneur: Combatant, patie
   let refus: string | undefined;
   const { envoyer, pomper, jouerDansLaFenetre } = piloterLaPartie(o, (r) => {
     journal.push(...lignesDuJournal(r));
-    refus ??= refusDit(r.refus ?? null, o.partie.etat().catalogue) ?? undefined;
+    refus ??= humanizeRefus(r.refus ?? null, o.partie.etat().catalogue) ?? undefined;
   });
   const offre = gesteDeSoins(etat(), patient.id);
-  if (offre.refus) return { groupe: etat().party, journal, refus: refusDit(offre.refus, etat().catalogue) };
+  if (offre.refus) return { groupe: etat().party, journal, refus: humanizeRefus(offre.refus, etat().catalogue) };
   envoyer(offre.geste.verbe, offre.geste.args);
   const soin = etat().pendingHeal;
   if (!refus && soin && soin.healerId !== soigneur.id) envoyer(VERBE_DE_REGLAGE, ['soins', 'soigneur', soigneur.id]);
@@ -200,7 +200,7 @@ function aLaPlace(o: PartieAuGroupe, place: Place, jouer: (p: PartieEnAuto, refu
   let refus: string | undefined;
   const p = entrerEnAuto(o, { scene: sceneDeLaPlace(o.partie.etat().forgerUnId('scene'), place) }, (r) => {
     journal.push(...lignesDuJournal(r));
-    refus ??= refusDit(r.refus ?? null, o.partie.etat().catalogue) ?? undefined;
+    refus ??= humanizeRefus(r.refus ?? null, o.partie.etat().catalogue) ?? undefined;
   });
   refus ??= jouer(p, () => refus);
   return { journal, ...(refus ? { refus } : {}) };
@@ -210,7 +210,7 @@ function aLaPlace(o: PartieAuGroupe, place: Place, jouer: (p: PartieEnAuto, refu
 function jouerLAction(p: PartieEnAuto, entite: string, action: string): string | undefined {
   const offre = gesteSur(entite, action)(p.partie.etat());
   if (!offre) return `${entite} n’offre pas « ${action} ».`;
-  if (offre.refus) return refusDit(offre.refus, p.partie.etat().catalogue);
+  if (offre.refus) return humanizeRefus(offre.refus, p.partie.etat().catalogue);
   p.envoyer(offre.geste.verbe, offre.geste.args);
   p.pomper();
   return undefined;

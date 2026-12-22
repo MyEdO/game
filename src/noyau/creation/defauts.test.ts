@@ -19,7 +19,6 @@ import { magieMineureOuverte } from '../../engine/grimoire';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { rangee } from '../../data/schemas/defs/carrieres-aleatoires';
-import { t } from '../../i18n';
 import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
 import { verdictDEngagement } from './engagement';
 import { catalogueDuBanc, ouvrirLeBanc } from '../banc.testkit';
@@ -70,7 +69,7 @@ describe('la carrière du brouillon : celles qu’il offre au choix, sous l’un
 
   it('la validation admet une carrière de la portion avec ou sans le remplacement, refuse une carrière fermée à l’espèce', () => {
     for (const swap of [false, true]) expect(validateStep(withCareer(humain(swap), 'officier'), 'career', cat), `swap=${swap}`).toBeNull();
-    expect(validateStep(withCareer(humain(false), 'tueur'), 'career', cat)).toBe(t('crea.carriereHorsEspece'));
+    expect(validateStep(withCareer(humain(false), 'tueur'), 'career', cat)).toEqual({ motif: 'carriereHorsEspece' });
   });
 
   it('le défaut de recette choisit une carrière offerte, que la validation admet, sous l’un ou l’autre remplacement', () => {

@@ -5,7 +5,7 @@
  * qu'il fonde, et l'offre du verbe dans la fenêtre du jet (`fenetreDeDetermination`, lecteur PUR comme `fenetreDuButin`,
  * `reglages.ts`).
  */
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Combatant } from '../engine/types';
@@ -39,12 +39,12 @@ function jetDuPorteur(s: Jeu, id: IdDeCombattant): { psy: boolean; lance: boolea
 /** Le refus de l'immunité à la Psychologie de `porteur` (LDB 17 l.59) : sa dépense offerte par l'édition de la partie
  *  (`characteristics.options`) ; pendant son jet, contre la Psychologie de ce jet et avant lui ; sa réserve
  *  (`refusDeDetermination`) ; hors de tout jet, hors combat, où les Rounds ne courent pas. `undefined` : ouverte. */
-export function refusDImmunite(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant): RefusDuCanal | undefined {
+export function refusDImmunite(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant): RaisonDuRefus | undefined {
   if (!depenseOfferteDe('determination', 'immuniserALaPsychologie', catalogueDu(s))) return { motif: 'jetFerme', fermeture: 'nonOffert' };
   const jet = jetDuPorteur(s, porteur.id);
   if (jet?.lance) return { motif: 'jetFerme', fermeture: 'jetLance' };
-  if (jet && !jet.psy) return t('cs.determinationSansMalusPsy');
-  return refusDeDetermination(porteur, undefined, catalogueDu(s)) ?? (jet || s.battle ? undefined : t('cs.determinationHorsCombat'));
+  if (jet && !jet.psy) return { motif: 'determinationSansMalusPsy' };
+  return refusDeDetermination(porteur, undefined, catalogueDu(s)) ?? (jet || s.battle ? undefined : { motif: 'determinationHorsCombat' });
 }
 
 /** L'offre de la Détermination dans la fenêtre d'un jet où la Psychologie se joue : le porteur, chacun fermé par son

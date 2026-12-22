@@ -55,6 +55,14 @@ describe('op corruption — un montant en Formule', () => {
   });
 });
 
+describe('cransSousLaTaille — les crans de Taille du référent sous une autre (Lustria 83 l.114)', () => {
+  it.each([['moyenne', 3], ['petite', 4], ['monstrueuse', 0]] as const)('%s sous Monstrueuse : %i crans ; au-dessus de Minuscule, 0', (size, crans) => {
+    const c = combattantDeTest({ id: 'cible', size });
+    expect(resolveFormula({ cransSousLaTaille: 'monstrueuse' }, c, rng)).toBe(crans);
+    expect(resolveFormula({ cransSousLaTaille: 'minuscule' }, c, rng)).toBe(0);
+  });
+});
+
 describe('paPortes — les PA portés sommés sur les Localisations', () => {
   it('3 PA sur six Localisations : 18 PA, 9 tranches de 2', () => {
     const c = combattantDeTest({ id: 'cible', armour: tableTotale(LOCALISATIONS_DE_COUP, () => 3) });

@@ -36,7 +36,7 @@ import { nomDe } from '../engine/nom';
 import type { Camp } from '../engine/relations';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { GenreDeCascade } from './tablesPosees';
-import type { MapRoute, WorldMap } from './worldMap';
+import type { MapPlace, MapRoute, WorldMap } from './worldMap';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
@@ -476,6 +476,40 @@ it('la cale sèche applique le tarif, les Blessures et les heures du catalogue d
   } finally {
     des.mockRestore();
   }
+});
+
+describe('fleuve — la réparation à la cale sèche se refuse par la raison du lieu (MSRC 7 l.109-111)', () => {
+  const escale = lieuDeTest('A');
+  const lieuA = (patch: Partial<MapPlace>): WorldMap => ({ ...carteDuReik, places: carteDuReik.places.map((lieu) => (lieu.id === escale ? { ...lieu, ...patch } : lieu)) });
+  beforeEach(() => set({
+    ...avecLaPosition(get(), { lieu: escale }), pendingCascade: null, suspendedCascades: [],
+    party: tousLesHerosDeScenario(idsDeTest).slice(0, 1),
+    vessel: { uid: 'navire-cale', escale, vehicleId: 'barge-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, wounds: { current: 40, max: 70 }, reparationTemporaire: true },
+  }));
+
+  it.each([
+    ['aucune cale sèche', {}, 'reparerLeNavire', 'sansCaleSeche'],
+    ['cale sans constructeur', { amarrage: 'cale-seche', materiauxCaleSeche: true }, 'reparerLeNavire', 'sansConstructeur'],
+    ['cale sans matériaux pour le groupe', { amarrage: 'cale-seche', constructeurDeBateaux: 80 }, 'reparerParLeGroupe', 'sansMateriaux'],
+  ] as const)('%s', (_cas, patch, geste, motif) => {
+    set({ worldMap: lieuA(patch) });
+    get()[geste]();
+    expect(get().refus?.raison).toEqual({ motif });
+    expect(get().pendingCascade).toBeNull();
+  });
+
+  it('une réparation ouverte refuse la seconde ; le constructeur parti avant le Test, le chantier s’interrompt et rien n’est réparé ni payé', () => {
+    set({ worldMap: lieuA({ amarrage: 'cale-seche', constructeurDeBateaux: 80 }) });
+    creditBourse(get, set, get().party[0].id, { gold: 500, silver: 0, brass: 0 });
+    get().reparerLeNavire();
+    get().reparerLeNavire();
+    expect(get().refus?.raison).toEqual({ motif: 'reparationEnCours' });
+    const [coque, or, heure] = [get().vessel!.wounds, totalDesBourses(get().party), get().gameTime];
+    set({ worldMap: lieuA({ amarrage: 'cale-seche', materiauxCaleSeche: true }) });
+    draineCascade(get);
+    expect(get().journal).toContainEqual({ sorte: 'refus', raison: { motif: 'chantierInterrompu' } });
+    expect([get().vessel!.wounds, totalDesBourses(get().party), get().gameTime]).toEqual([coque, or, heure]);
+  });
 });
 
 describe('fleuve — le Test de réparation temporaire du gréement (MSRC 7 l.115)', () => {

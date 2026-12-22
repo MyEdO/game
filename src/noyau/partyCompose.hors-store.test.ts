@@ -51,7 +51,7 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
   it('recruterLeHeros : un brouillon incomplet est refusé par sa première étape invalide, rien n’entre', () => {
     banc.getState().recruterLeHeros({ brouillon: newDraft(4242), id: 'a' });
     const { party, refus } = banc.getState();
-    expect([party, refus?.raison]).toEqual([[], 'Choisissez votre race.']);
+    expect([party, refus?.raison]).toEqual([[], { motif: 'creationInachevee', reste: 'race' }]);
   });
 
   it('recruterLeHeros : un pré-tiré se désigne par son id, le noyau le bâtit de la donnée et tire sa Richesse au RNG du jeu', () => {

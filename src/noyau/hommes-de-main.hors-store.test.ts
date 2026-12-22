@@ -309,8 +309,8 @@ describe('la moitié des PX du patron (lot C)', () => {
     banc.setState((s) => ({ net: { ...s.net, gmSeat: 0 }, finDeSeance: { heros: { a: { ambitionPersonnelleCourte: true } }, groupe: { ambitionCourte: true } } }));
     const refus = (axe: AxeDuHerosDeLaSeance, id: string) =>
       reglageDuChoixDeFenetre(banc.getState(), 'finDeSeance', axe, id).valeurs?.map((v) => v.refus);
-    expect(refus('ambitionPersonnelleCourte', 'b')).toEqual([t('finDeSeance.refus.hommeDeMain'), t('finDeSeance.refus.hommeDeMain')]);
-    expect(refus('ambitionPersonnelleLongue', 'b')).toEqual([t('finDeSeance.refus.hommeDeMain'), t('finDeSeance.refus.hommeDeMain')]);
+    expect(refus('ambitionPersonnelleCourte', 'b')).toEqual([{ motif: 'hommeDeMainMoitieDesPx' }, { motif: 'hommeDeMainMoitieDesPx' }]);
+    expect(refus('ambitionPersonnelleLongue', 'b')).toEqual([{ motif: 'hommeDeMainMoitieDesPx' }, { motif: 'hommeDeMainMoitieDesPx' }]);
     expect(refus('motivation', 'b')).toEqual([null, null]);
     expect(refus('ambitionPersonnelleCourte', 'a')).toEqual([null, null]);
     const entrees = capterLesEntrees(banc);
@@ -328,7 +328,7 @@ describe('la moitié des PX du patron (lot C)', () => {
     banc.setState({ finDeSeance: { heros: { a: { ambitionPersonnelleProgres: true } }, groupe: {} } });
     const refus = (axe: AxeDuHerosDeLaSeance, id: string) =>
       reglageDuChoixDeFenetre(banc.getState(), 'finDeSeance', axe, id).valeurs?.map((v) => v.refus);
-    expect(refus('ambitionPersonnelleProgres', 'b')).toEqual([t('finDeSeance.refus.hommeDeMain'), t('finDeSeance.refus.hommeDeMain')]);
+    expect(refus('ambitionPersonnelleProgres', 'b')).toEqual([{ motif: 'hommeDeMainMoitieDesPx' }, { motif: 'hommeDeMainMoitieDesPx' }]);
     expect(gains(banc, () => banc.getState().fenetreValider('finDeSeance'))).toEqual({ a: 50, b: 25, c: 0, r: 0 });
   });
 

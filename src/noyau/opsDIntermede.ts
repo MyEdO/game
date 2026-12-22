@@ -10,9 +10,9 @@ import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
 import { activitesNettes, coutDeLActivite, modificateursDeLActivite, offreDe } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { nomDeSource, sourceDuLot } from '../engine/faits';
-import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { rangeesNommees } from '../data/effectTables';
-import { objetLePlusPrecieux, retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { objetLePlusPrecieux, prisesEntieres, retirerLesUnites } from '../engine/items';
 import { actorStatus } from '../engine/social';
 import { formatMoney, fromBrass, toBrass, toMoney } from '../engine/money';
 import { garanti } from '../lib/garanti';
@@ -170,7 +170,7 @@ function poserLeModificateurDuMarche(get: Get, set: Set, o: OpDuMarcheDIntermede
   const region = o.aLaRegionDuTirage ? regionOuSeTientLeGroupe(s)?.id : undefined;
   if (o.aLaRegionDuTirage && region === undefined) {
     const entree = entreeDeDonnee({ category: 'effectTableRows', id: source }, { nature: 'recolteSansRegion' });
-    pushReveal(set, { kind: 'effet', title: t('if.drawTitle'), lines: [entree] }, { purpose: 'interlude' });
+    pushReveal(get, set, { kind: 'effet', title: t('if.drawTitle'), lines: [entree] }, { purpose: 'interlude' });
     return [entree];
   }
   const { prixDesAlimentsPct, disponibiliteNonExotique } = o;
@@ -225,7 +225,7 @@ function pillerLesPlanques(get: Get, set: Set, heroIds: readonly string[], objet
     if (h && objet) {
       const vole = structuredClone(h);
       const faits: EntreeDuJournal[] = [];
-      retirerLesUnites(vole, { [objet.uid]: unitesDeLObjet(objet) }, faits, source, catalogue);
+      retirerLesUnites(vole, prisesEntieres(vole, [objet]), faits, source, catalogue);
       set(ecrireLesPorteurs(get(), { [id]: () => structuredClone(vole.items ?? []) }, catalogue));
       lignes.push(...faits);
     }
@@ -255,11 +255,11 @@ function verserSelonLEchelon(get: Get, set: Set, heroId: string, o: Extract<OpDI
 
 /** Dépense `n` Activités du groupe sur les budgets nets (`activitesNettes`), celles des héros `heroIds` d'abord, puis
  *  celles des autres participants dans leur ordre ; refusée, et dite, quand le groupe n'en a pas autant. CRB 047 l.85 */
-function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly string[]): string[] {
+function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly string[]): (string | EntreeDuJournal)[] {
   const perHero = get().interlude?.perHero ?? {};
   const ordre = [...heroIds.filter((id) => perHero[id]), ...Object.keys(perHero).filter((id) => !heroIds.includes(id))];
   const total = ordre.reduce((k, id) => k + activitesNettes(get(), id), 0);
-  if (total < n) return [t('if.activitesDuGroupeManquent', { n, total })];
+  if (total < n) return [entreeDeRefus({ motif: 'activitesDuGroupeManquantes', total, n })];
   let reste = n;
   for (const id of ordre) {
     const k = Math.min(reste, activitesNettes(get(), id));

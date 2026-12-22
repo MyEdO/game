@@ -21,7 +21,7 @@
  * s'accordent.
  */
 import type { IconId } from '../data/schemas/icons';
-import type { EntreeDuJournal, RefusDuCanal } from '../engine/journal';
+import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import type { PendingCascade } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -258,5 +258,5 @@ export interface SequenceAbandon {
   label: PlayerText;
   title: PlayerText;
   issue: string;
-  refus?: RefusDuCanal;
+  refus?: RaisonDuRefus;
 }

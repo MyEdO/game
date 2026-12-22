@@ -6,7 +6,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { t } from '../i18n';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { brancherLeCatalogue } from '../engine/policy';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -64,13 +63,13 @@ describe('sauter — LDB 15 l.76', () => {
     auBord(12);
     expect(banc.getState().sauter([{ x: 0, y: 1, z: 1 }, { x: 3, y: 1, z: 1 }], 1)).toBe(false);
     expect(banc.getState().partyPos).toMatchObject(depart);
-    expect(derniereLigne()).toBe(t('saut.horsDuGroupe'));
+    expect(derniereLigne()).toEqual({ motif: 'sautHorsDeLaCaseDuGroupe' });
   });
 
   it('un atterrissage hors de la portée tentable se refuse, et le dit', () => {
     auBord(6);
     expect(banc.getState().sauter([depart, { x: 4, y: 1, z: 1 }], 1)).toBe(false);
     expect(banc.getState().partyPos).toMatchObject(depart);
-    expect(derniereLigne()).toBe(t('saut.horsDePortee'));
+    expect(derniereLigne()).toEqual({ motif: 'aucunSautVersLaCase' });
   });
 });

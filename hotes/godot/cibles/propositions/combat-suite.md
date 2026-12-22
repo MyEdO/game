@@ -54,7 +54,7 @@ exemple.
 - Verbes : `jetRegler('incantation', 'effetCritique', 'critique' | 'puissance' | 'ineluctable')`, puis
   `jetValider('incantation')` ; `jetAjouterUnDR`, `jetPactiser` restent offerts. Le noyau ferme « Appliquer » tant
   qu'aucun effet n'est choisi (`refus.jetFerme.choixCritiqueDu`) et la carte « Incantation Critique » d'un Sort sans Dégâts
-  (`src/noyau/fenetreDIncantation.ts:107-113`, `incantation.refus.sansDegats`).
+  (`src/noyau/fenetreDIncantation.ts:120-125`, `refus.sortSansDegats`).
 - À valider : sous-titres des cartes (le jeu n'a que `incantation.puissanceTotale` et
   `incantation.critique.ineluctable`, en phrases de journal) ; le jet sur le Tableau des Incantations Imparfaites
   Mineures qu'un Critique impose sans Diction instinctive (l.28) n'est pas annoncé sur l'image ; le compteur « Jets

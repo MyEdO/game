@@ -9,7 +9,6 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { barterQuote, sellGain, sellRefusal, type MerchantState } from './merchantFlow';
 import { partyMoneyTotal } from './bourseFlow';
 import { troquer } from './marchand.testkit';
-import { t } from '../i18n';
 import { itemFromTrappingById } from '../engine/items';
 import { toBrass } from '../engine/money';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -56,7 +55,7 @@ describe('marchand.troquer', () => {
     banc.setState({ party: [hero], merchant: merchant([{ id: 'hallebarde', qty: 5 }]) });
     troquer(banc.getState, { giveHeroId: hero.id, giveArticle: 'dague', getStockId: 'hallebarde', getCount: 1 });
     expect((banc.getState().party[0].items ?? []).some((i) => i.trappingId === 'hallebarde')).toBe(false);
-    expect(banc.getState().refus?.raison).toMatch(/il faut \d+ × Dague à céder \(1 disponible/);
+    expect(banc.getState().refus?.raison).toMatchObject({ motif: 'trocExige', objet: 'Dague', dispo: 1 });
   });
 
   it('le troc conclu vide son brouillon ; sans bien cédé, l’échange ne s’offre pas', () => {
@@ -64,7 +63,7 @@ describe('marchand.troquer', () => {
     hero.items = [itemFromTrappingById('hallebarde', idsDeTest)!];
     banc.setState({ party: [hero], merchant: merchant([{ id: 'dague', qty: 5 }]) });
     banc.getState().fenetreChoisir('marchand', 'troquer', true);
-    expect(banc.getState().refus?.raison).toBe(t('choix.refus.valeur'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'choixFerme' });
     troquer(banc.getState, { giveHeroId: hero.id, giveArticle: 'hallebarde', getStockId: 'dague', getCount: 1 });
     expect(banc.getState().merchant!.troc).toBeNull();
   });

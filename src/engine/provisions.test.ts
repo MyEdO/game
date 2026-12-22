@@ -19,7 +19,6 @@ import {
   isStarving,
   hungerCharPenalties,
   rationCount,
-  isRation,
   dailyWaterUpkeep,
   applySoifTest,
   isThirsty,
@@ -32,6 +31,7 @@ import {
   donnerLesRations,
 } from './provisions';
 import type { Id } from '../data/schemas/grammaire/ref';
+import { isRation } from './items';
 import { lotsDeCale } from './caleDeTest.testkit';
 import { effectiveChar } from './characteristics';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
@@ -154,9 +154,9 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     const faim = { entite: { kind: 'regle', id: 'faim-et-soif' } } as const;
     const c = hero({ rations: 2 });
     const vivre = objetPossede(c.items![0]);
-    expect(dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue).log).toEqual([entreeDeFait(c, faitDePossession(c, vivre, -1), faim)]);
+    expect(dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue).vivres).toEqual([entreeDeFait(c, faitDePossession(c, vivre, -1), faim)]);
     const ogre = hero({ rations: 2, traits: [{ id: 'ogre' }] });
-    expect(dailyFoodUpkeep(ogre, rationsDuSac(ogre), 30, 3, makeRNG(1), undefined, catalogue).log).toEqual([entreeDeFait(ogre, faitDePossession(ogre, vivre, -2), faim)]);
+    expect(dailyFoodUpkeep(ogre, rationsDuSac(ogre), 30, 3, makeRNG(1), undefined, catalogue).vivres).toEqual([entreeDeFait(ogre, faitDePossession(ogre, vivre, -2), faim)]);
   });
 
   it('#513 — ogre (ADE II 2 l.751) : consomme 2 rations/jour, insuffisant si une seule dispo', () => {
@@ -188,6 +188,12 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     expect(isStarving(c)).toBe(true);
     const d2 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue);
     expect(d2.log).toContainEqual(expect.objectContaining({ sorte: 'jet', camp: expect.objectContaining({ sujet: RESISTANCE }), contexte: { id: 'faim', malus: 0 } }));
+  });
+
+  it('un seul Test par Étape de sept jours, quand le trajet éprouve la faim par Étape (Lustria 83 l.119)', () => {
+    const c = hero({ rations: 0 });
+    const jours = Array.from({ length: 14 }, () => dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue, 7));
+    expect(jours.flatMap((j, i) => (j.log.some((e) => e.sorte === 'jet') ? [i + 1] : []))).toEqual([7, 14]);
   });
 
   it('1ᵉʳ échec → −10 F et E (effectiveChar) ; 2ᵉ échec → dégâts ignorant les PA (min 1) + −10 ailleurs', () => {
@@ -225,7 +231,7 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     c.items!.push(neuve);
     const r = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue);
     expect(r.ate).toBe(true);
-    expect(faitsDe(r.log)).toEqual([faitDePossession(c, objetPossede(neuve), -1), faitDePrivation(c, 'faim', { valeur: -1 })]);
+    expect(faitsDe([...r.vivres, ...r.log])).toEqual([faitDePossession(c, objetPossede(neuve), -1), faitDePrivation(c, 'faim', { valeur: -1 })]);
     expect(isStarving(c)).toBe(false);
     expect(effectiveChar(c, 'force', catalogue)).toBe(30);
   });

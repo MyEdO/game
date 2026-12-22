@@ -12,6 +12,7 @@ import {
   reverseRoll, slTier, jetPose, ISSUE_AVANT_LE_JET, jeterLeDe, type TestResult,
 } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
+import { jetsEnVue } from './jetsEnVue';
 import { rollLine } from './ligneDeJet';
 import { applierDe, opposedCascadeRoll, oppositionDeLEtape } from './cascade';
 import { sequenceCumulsDeLaManche } from './sequenceCore';
@@ -245,7 +246,7 @@ describe('Localisation au 5e (CRB 036 l.19)', () => {
 
 describe('un jet relu garde le DR de sa Difficulté (CRB 024 l.58-63, l.67-75 ; CRB 076 l.91)', () => {
   /** Une Activité sous Difficile (−2 DR), valeur 50, d'un héros qui a 2 points de Fortune. */
-  const ouvrir = () => {
+  const annoncer = () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_5E });
     const ligne = rollLine({ valeur: 50, valeurEtrangere: true, difficulty: 'difficile' }, CAT_5E);
     banc.setState({
@@ -255,10 +256,20 @@ describe('un jet relu garde le DR de sa Difficulté (CRB 024 l.58-63, l.67-75 ; 
         roll: null, target: 0, ...ISSUE_AVANT_LE_JET, teste: { skill: { id: 'athletisme' } },
       },
     });
-    banc.getState().jetLancer('activite');
     return banc.getState;
   };
+  const ouvrir = () => {
+    const get = annoncer();
+    get().jetLancer('activite');
+    return get;
+  };
   const pose = (get: ReturnType<typeof ouvrir>) => get().pendingActivity!;
+
+  it('la ligne annonce avant le dé la cible que le jet affronte, et ses −2', () => {
+    const lue = (get: ReturnType<typeof ouvrir>) => jetsEnVue(get())[0].lignes[0];
+    expect(lue(annoncer())).toMatchObject({ cible: 50, jet: null, modsDR: [{ dr: -2 }] });
+    expect(lue(ouvrir())).toMatchObject({ cible: 50, modsDR: [{ dr: -2 }] });
+  });
 
   it('un jet rangé se réévalue sur sa cible avec ses −2 : 45 contre 50 reste −1', () => {
     const r = jetPose(jet(45, 50, 'difficile'));

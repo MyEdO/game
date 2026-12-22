@@ -10,7 +10,7 @@
  * tour »
  */
 import {
-  refusDit,
+  humanizeRefus,
   desFixes, gesteDeResoudreLeTour, membresDebout, ouDeLaRencontre, partieDeLaRencontre, plateauDeLaRencontre, rapportDeLaRencontre, refusDeLaRencontreDistante,
   rencontreAuxDesDuMonde, sceneAuteurDuRegistre, snapshotSave,
   type AdversaireDuCombat, type EntreeDuJournal, type Jeu, type OuDeLaRencontre, type RapportDeRencontre, type RencontreDuTour, type ResultatDeLAppel,
@@ -61,7 +61,7 @@ const engagees = (s: Jeu, camp: readonly string[]): AdversaireDuCombat[] =>
 export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>): PartieOuverte {
   const monde = o.partie.etat();
   const refus = refusDeLaRencontreDistante(monde);
-  if (refus) throw new ErreurDeGeste('regle', refusDit(refus, monde.catalogue));
+  if (refus) throw new ErreurDeGeste('regle', humanizeRefus(refus, monde.catalogue));
   const pilotage = rencontreAuxDesDuMonde(monde) ? { cadence: 'auto', desFixes: desFixes() } as const : undefined;
   const derivee = rouvrirLaSauvegarde(partieDeLaRencontre(snapshotSave(monde, new Date(0).toISOString())), jeu, () => {}, o.jetons.suivant(), pilotage);
   try {
@@ -103,7 +103,7 @@ export function rendreLeRapport(o: PartieAuGroupe, derivee: PartieAuGroupe, issu
     derivee.partie.fermer();
   }
   const resultat = o.partie.rendreLaRencontre(rapport);
-  if (resultat.refus !== undefined) throw new ErreurDeGeste('regle', `rapport refusé : ${refusDit(resultat.refus, o.partie.etat().catalogue)}`);
+  if (resultat.refus !== undefined) throw new ErreurDeGeste('regle', `rapport refusé : ${humanizeRefus(resultat.refus, o.partie.etat().catalogue)}`);
   return { rapport, resultat };
 }
 
@@ -159,7 +159,7 @@ export function jouerLeTourDeCampagne(o: PartieAuGroupe, jeu: JeuOuvert<Livre>, 
   if (!affaireEnAttente(o.partie.etat())) {
     const etat = o.partie.etat();
     const { geste, refus } = gesteDeResoudreLeTour(etat);
-    if (refus) throw new ErreurDeGeste('regle', refusDit(refus, etat.catalogue));
+    if (refus) throw new ErreurDeGeste('regle', humanizeRefus(refus, etat.catalogue));
     jouerJusquAuRepos(o, [o.partie.envoyer(intentionDuGeste(etat, { type: geste.verbe, args: [...geste.args] }))], journal);
   }
   const rencontres: RencontreJouee[] = [];
