@@ -268,8 +268,8 @@ export interface FaitDeDesignation extends FaitSurUneCible {
 }
 
 /** Ce qu'un achat de progression acquiert : une Augmentation de Caractéristique ou de Compétence, un Talent, un Sort (la
- *  remise de PX qu'il a reçue, ou inclus au Talent sans PX), un rang de rééducation de la main secondaire, un Niveau de
- *  carrière (son libellé à la naissance du fait) ou un palier d'entraînement d'une prothèse.
+ *  remise de PX qu'il a reçue, ou inclus au Talent sans PX), un rang de rééducation de la main secondaire, la maîtrise
+ *  d'une arme, un Niveau de carrière (son libellé à la naissance du fait) ou un palier d'entraînement d'une prothèse.
  *  LDB 07 l.91-148 ; LDB 09 l.40-44 ; LDB 46 l.14-20 ; ACE 12 l.55 ; CRB 038 l.280 ; LDB 73 l.19, l.23 */
 export type Acquis =
   | { quoi: 'caracteristique'; caracteristique: { id: CharKey } }
@@ -277,6 +277,7 @@ export type Acquis =
   | { quoi: 'talent'; talent: RefDesignee; sortsMineurs?: number }
   | { quoi: 'sort'; sort: { id: string }; remise?: number; inclus?: true }
   | { quoi: 'main' }
+  | { quoi: 'maitrise'; objet: ObjetTenu }
   | { quoi: 'carriere'; carriere: Designe; niveau: number }
   | { quoi: 'palier'; objet: ObjetTenu; palier: PlayerText };
 
@@ -578,9 +579,10 @@ export type FaitDOuvrage = FaitSurUneCible & { genre: 'ouvrage'; ouvrage: { id: 
   & ({ etape: 'plan'; valeur: 1; bonus: number } | { etape: 'plan'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee });
 
 /** Un dépôt de `montant` sous de cuivre posé (`valeur` 1), retiré (0) ou perdu (−1) ; un placement porte son `indice`
- *  d'intérêts. LDB 23 l.164-172 ; CRB 048 l.59, l.64 ; ACE 12 l.45-65 */
+ *  d'intérêts, une planque dessinée sur une carte sa `decouverte`, le seuil où elle est trouvée. LDB 23 l.164-172 ;
+ *  CRB 048 l.59, l.64 ; ACE 12 l.45-65 ; MDG 15 l.292 */
 export type FaitDeDepot = FaitSurUneCible & { genre: 'depot'; montant: number; valeur: 1 | 0 | -1 }
-  & ({ depot: 'investir'; indice: number } | { depot: Exclude<GenreDeDepot, 'investir'> });
+  & ({ depot: 'investir'; indice: number } | { depot: 'planque'; decouverte?: number } | { depot: Exclude<GenreDeDepot, 'investir' | 'planque'> });
 
 /** Le budget d'Activités de la période changé de `valeur`, signée. LDB 22 l.52 ; LDB 23 l.54-56 ; CRB 048 l.35 */
 export interface FaitDActivites extends FaitSurUneCible {

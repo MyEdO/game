@@ -92,7 +92,8 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { entreeDeDonnee, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import type { PlayerText } from '../i18n/playerText';
+import { entreeDeCompte, entreeDeDonnee, entreeDeRefus, entreeDeSansObjet, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 
 /** Une offre d'achat générée à l'escale (l.319-331) — Enc disponible + prix de base NOTÉ (le Vin fige son 3d10). */
 export interface PortOffer {
@@ -150,7 +151,7 @@ export function autrePortAuHasard(get: Get, rng: RNG): MapPlace | undefined {
 /** Résout l'op `marcheDuPort` sous la source `label`, ses quantités tirées par `quantite` ; rend les lignes du journal.
  *  Le port de l'escale est le lieu où le navire est à quai (`vessel.escale`) ; la Demande vise un autre port de la
  *  carte tiré au hasard. MDG 15 l.253, l.256, l.259, l.263 */
-export function alterLeMarche(get: Get, set: Set, o: Extract<GameOp, { op: 'marcheDuPort' }>, label: string, quantite: (f: Formula) => number, rng: RNG): string[] {
+export function alterLeMarche(get: Get, set: Set, o: Extract<GameOp, { op: 'marcheDuPort' }>, label: PlayerText, quantite: (f: Formula) => number, rng: RNG): EntreeDuJournal[] {
   const { gameTime: now, catalogue } = get();
   const season = currentSeason(now, catalogue);
   const escale = get().vessel?.escale;
@@ -158,21 +159,21 @@ export function alterLeMarche(get: Get, set: Set, o: Extract<GameOp, { op: 'marc
   const poser = (a: AlterationDuMarche): void => set({ alterationsDuMarche: [...get().alterationsDuMarche.filter((x) => x.jusqua === 'escale' || x.jusqua > now), a] });
   if (o.demande !== undefined) {
     const port = autrePortAuHasard(get, rng);
-    if (!port) return [t('eff.marcheSansAutrePort', { label })];
+    if (!port) return [entreeDeSansObjet(label, { op: 'marcheDuPort', cause: 'sansAutrePort' })];
     const cargo = rollRandomCargo(season, rng, catalogue);
     const jours = quantite(o.jours);
     poser({ placeId: port.id, jusqua: now + jours * MINUTES_PER_DAY, demande: { cargoId: cargo.id, delta: o.demande } });
-    return [t('eff.marcheDemande', { label, cargo: cargo.label, port: port.label, delta: avecSigne(o.demande), n: jours })];
+    return [entreeDeCompte({ flux: 'marche', quoi: 'demande', cargaison: { category: 'cargoes', id: cargo.id }, port: { id: port.id, nom: dataLabel(port.label) }, delta: o.demande, jours })];
   }
-  if (!ici || !portDuLieu(ici, conditionCtxDe(get()))) return [t('eff.marcheHorsPort', { label })];
+  if (!ici || !portDuLieu(ici, conditionCtxDe(get()))) return [entreeDeSansObjet(label, { op: 'marcheDuPort', cause: 'horsPort' })];
   if (o.colonnes !== undefined) {
     poser({ placeId: ici.id, jusqua: 'escale', colonnes: o.colonnes });
-    return [t(o.colonnes === 'penurie' ? 'eff.marchePenurie' : 'eff.marcheSaturation', { label, port: ici.label })];
+    return [entreeDeCompte({ flux: 'marche', quoi: o.colonnes, port: { id: ici.id, nom: dataLabel(ici.label) } })];
   }
   const cargo = rollRandomCargo(season, rng, catalogue);
   const enc = quantite(o.offre.enc);
   poser({ placeId: ici.id, jusqua: 'escale', offre: { cargoId: cargo.id, enc, remisePct: o.offre.remisePct } });
-  return [t('eff.marcheOffre', { label, enc, cargo: cargo.label, pct: o.offre.remisePct })];
+  return [entreeDeCompte({ flux: 'marche', quoi: 'offre', cargaison: { category: 'cargoes', id: cargo.id }, enc, remisePct: o.offre.remisePct })];
 }
 
 /** Prix d'un lot de l'offre `offre` en CO (MDG 15 l.319-349, l.256) : sa remise, puis `pct`, l'effet du Marchandage. */
@@ -801,10 +802,9 @@ export const TABLES = {
       const cale = lotALaCale(get(), lotId);
       if (!cale) return {};
       const { lot } = cale;
-      const label = findCargoById(lot.cargoId, get().catalogue)?.label ?? lot.cargoId;
       if (step.result.success) {
         chainStep(get, () => openPortSellBargainStep(get, set, lotId, sellEnc));
-        return attempt === 2 ? { applique: [ligneDeTexte(t('port.halfLot', { label, enc: sellEnc }))] } : {};
+        return {};
       }
       if (attempt === 1 && retryHalf) {
         const half = Math.max(1, Math.floor(lot.enc / 2));

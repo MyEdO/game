@@ -782,6 +782,8 @@ export type JalonDeFlux =
   | { flux: 'repos'; moment: 'ouverture'; jours: number }
   | { flux: 'voyage'; moment: 'depart'; vers: Designe; distance: Distance; moyen: MoyenDuDepart }
   | { flux: 'voyage'; moment: 'reprise' }
+  /** LDB 51 l.215 */
+  | { flux: 'voyage'; moment: 'retard' }
   | { flux: 'voyage'; moment: 'interruption'; vers: Designe; rapide?: true }
   | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux?: Extract<MilieuDeNavigation, 'fluvial'> }
   | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux: Extract<MilieuDeNavigation, 'maritime'>; jours?: number }
@@ -832,6 +834,14 @@ export type CompteDeFlux =
   | { flux: 'voyage'; quoi: 'rythmeForce'; m: number }
   /** Les `minutes` de travaux qui passent. MDG 13 l.643 ; MDG 15 l.255 ; MSRC 7 l.128 */
   | { flux: 'voyage'; quoi: 'travaux'; minutes: number }
+  /** Le bonus au prochain Test que valent à `par` ses échecs à apprendre `talent`. LDB 23 l.72 */
+  | { flux: 'interlude'; quoi: 'apprentissageRate'; par: Designe; talent: RefDesignee; bonus: number }
+  /** Les points de pourcentage que la recherche de `par` ajoute aux Tests de Disponibilité. LDB 59 l.50 */
+  | { flux: 'marche'; quoi: 'disponibilite'; par: Designe; pct: number }
+  /** L'altération du marché d'un port (`alterLeMarche`). MDG 15 l.253, l.256, l.259, l.263 */
+  | { flux: 'marche'; quoi: 'penurie' | 'saturation'; port: Designe }
+  | { flux: 'marche'; quoi: 'offre'; cargaison: CodexTarget; enc: number; remisePct: number }
+  | { flux: 'marche'; quoi: 'demande'; cargaison: CodexTarget; port: Designe; delta: number; jours: number }
   /** La réserve d'Avantage du `camp` que `par` alimente de `n`. MDG 16 l.13 */
   | { flux: 'combat'; quoi: 'reserveAlimentee'; par: Designe; camp: AdvantageCamp; n: number; total: number }
   /** L'Avantage de fin de Round du `camp` le plus nombreux, `pris` à l'autre réserve ou gagné ; `reserves`, après lui.
@@ -858,8 +868,9 @@ export type CompteDeFlux =
   | { flux: 'jeuDeTaverne'; quoi: 'tour'; jeu: CodexTarget; tour: number; dr: Readonly<TavernRoundOutcome['dr']>; but: Extract<CampDeTaverne, 'adversaire'>; adversaire: Designe }
   | { flux: 'jeuDeTaverne'; quoi: 'lancer'; lanceur: Designe; gain: number }
   | { flux: 'jeuDeTaverne'; quoi: 'lancer'; lanceur: Designe; depasse: number }
-  | { flux: 'jeuDeTaverne'; quoi: 'prises'; jeu: CodexTarget; prises: Readonly<Record<CampDeTaverne, { cote: Designe; prises: number }>> }
-  | { flux: 'jeuDeTaverne'; quoi: 'gorgee'; joueur: Designe }
+  | { flux: 'jeuDeTaverne'; quoi: 'prises'; jeu: CodexTarget; prises: Readonly<Record<CampDeTaverne, { cote: Designe; prises: number; critique?: true }>> }
+  | { flux: 'jeuDeTaverne'; quoi: 'gorgee' | 'sansMise'; joueur: Designe }
+  | { flux: 'jeuDeTaverne'; quoi: 'chouette'; joueur: Designe; dr: number }
   /** NADJ 16 l.111 */
   | { flux: 'jeuDeTaverne'; quoi: 'sanction'; jeu: CodexTarget; lanceur: Designe }
   | { flux: 'jeuDeTaverne'; quoi: 'balayage'; jeu: CodexTarget; sobres: Readonly<Record<CampDeTaverne, number>> }
@@ -894,7 +905,7 @@ export type GesteJoue =
   | { verbe: 'virerDeBord'; cap: Dir8 }
   | { verbe: 'avancer'; cases: number; cap: Dir8 }
   | { verbe: 'accepterLOffre'; offre: PlayerText; lieu?: PlayerText }
-  | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'continuerAPied' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' }
+  | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'continuerAPied' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' | 'refuserLeMarche' | 'renierLeMarche' }
   | { verbe: 'troquer'; objet: ObjetTenu; contre: readonly [ObjetTenu, ...ObjetTenu[]] }
   | { verbe: 'ranger'; objet: ObjetTenu; dans?: ObjetTenu }
   | { verbe: 'sortir'; objet: ObjetTenu }

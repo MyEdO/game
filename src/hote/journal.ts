@@ -262,7 +262,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'accepterLOffre': return g.lieu
       ? t('journal.geste.accepterLOffre.lieu', { name, offre: g.offre, lieu: g.lieu })
       : t('journal.geste.accepterLOffre', { name, offre: g.offre });
-    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'continuerAPied': case 'repasserAuPas': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette':
+    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'continuerAPied': case 'repasserAuPas': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette': case 'refuserLeMarche': case 'renierLeMarche':
       return t(`journal.geste.${g.verbe}`, { name });
     case 'troquer': return t('journal.geste.troquer', { name, objet: g.objet.nom, contre: listeEt(g.contre.map((o) => o.nom)) });
     case 'ranger': return g.dans
@@ -322,6 +322,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
             : t('journal.jalon.voyage.depart.mer.rapide', { ...params, navire: m.navire.nom, jours: m.jours });
         }
         case 'reprise': return t('journal.jalon.voyage.reprise');
+        case 'retard': return t('journal.jalon.voyage.retard');
         case 'interruption': return j.rapide ? t('journal.jalon.voyage.interruption.rapide') : t('journal.jalon.voyage.interruption', { vers: j.vers.nom });
         case 'arrivee': {
           const lieu = j.lieu.nom;
@@ -449,6 +450,15 @@ export function texteDuCompte(c: CompteDeFlux): string {
     case 'voyage': return c.quoi === 'travaux'
       ? t('journal.compte.voyage.travaux', { duree: texteDeDuree({ minutes: c.minutes }) })
       : t('journal.compte.voyage.rythmeForce', { m: c.m });
+    case 'interlude': return t('journal.compte.interlude.apprentissageRate', { name: c.par.nom, label: refLabel('talents', c.talent), bonus: c.bonus });
+    case 'marche':
+      switch (c.quoi) {
+        case 'disponibilite': return t('journal.compte.marche.disponibilite', { name: c.par.nom, pct: c.pct });
+        case 'penurie': case 'saturation': return t(`journal.compte.marche.${c.quoi}`, { port: c.port.nom });
+        case 'offre': return t('journal.compte.marche.offre', { cargo: refLabel(c.cargaison.category, { id: c.cargaison.id }), enc: c.enc, pct: c.remisePct });
+        case 'demande': return t('journal.compte.marche.demande', { cargo: refLabel(c.cargaison.category, { id: c.cargaison.id }), port: c.port.nom, delta: avecSigne(c.delta), n: c.jours, s: pluriel(c.jours) });
+        default: { const jamais: never = c; return jamais; }
+      }
     case 'combat':
       switch (c.quoi) {
         case 'reserveAlimentee': return t(`journal.compte.combat.reserveAlimentee.${c.camp}`, { name: c.par.nom, n: c.n, s: pluriel(c.n), total: c.total });
@@ -502,12 +512,15 @@ export function texteDuCompte(c: CompteDeFlux): string {
           : t('journal.compte.jeuDeTaverne.lancer', { who: c.lanceur.nom, gain: c.gain });
         case 'prises': {
           const { joueur, adversaire } = c.prises;
+          const critiques = [joueur, adversaire].filter((c2) => c2.critique).map((c2) => c2.cote.nom);
           return t('journal.compte.jeuDeTaverne.prises', {
             mien: joueur.cote.nom, prisesMien: joueur.prises, sien: adversaire.cote.nom, prisesSien: adversaire.prises,
             unite: uniteDeScore(garanti(entreeDe('tavernGames', c.jeu.id, catalogueDu({})), c.jeu.id, 'jeu de taverne'), joueur.prises),
+            critique: critiques.length ? t('journal.compte.jeuDeTaverne.prises.critique', { camps: listeEt(critiques) }) : '',
           });
         }
-        case 'gorgee': return t('journal.compte.jeuDeTaverne.gorgee', { who: c.joueur.nom });
+        case 'gorgee': case 'sansMise': return t(`journal.compte.jeuDeTaverne.${c.quoi}`, { who: c.joueur.nom });
+        case 'chouette': return t('journal.compte.jeuDeTaverne.chouette', { who: c.joueur.nom, dr: c.dr });
         case 'sanction': {
           const sanction = sanctionDuJeu(c.jeu);
           const points = sanction.points ?? 0;
@@ -1260,6 +1273,7 @@ function texteDAcquis(f: Extract<FaitApplique, { genre: 'acquis' }>, name: strin
     case 'sort': return a.inclus ? t('pf.spellGranted', { name, spell: refLabel('spells', a.sort) })
       : t('journal.acquis.sort', { name, spell: refLabel('spells', a.sort), remise: a.remise ? t('pf.fragSpellDiscount', { n: a.remise }) : '' });
     case 'main': return t('journal.acquis.main', { name });
+    case 'maitrise': return t('journal.acquis.maitrise', { name, item: a.objet.nom });
     case 'carriere': return t('journal.acquis.carriere', { name, career: a.carriere.nom, level: a.niveau });
     case 'palier': return t('journal.acquis.palier', { name, item: a.objet.nom, tier: a.palier });
   }
@@ -1386,7 +1400,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       if (f.valeur === 0) return t('journal.depot.solde', { name, montant });
       const issue = f.valeur === 1 ? 'pose' : 'perdu';
       if (f.depot === 'investir') return t(`journal.depot.${issue}.investir`, { name, montant, indice: f.indice, pct: tauxDInteretBancaire('investir', f.indice), seuil: seuilDePerteBancaire('investir', f.indice) });
-      if (f.depot === 'planque') return t(`journal.depot.${issue}.planque`, { name, montant, seuil: seuilDePerteBancaire('planque', 0) });
+      if (f.depot === 'planque') return t(`journal.depot.${issue}.planque`, { name, montant, seuil: f.decouverte ?? seuilDePerteBancaire('planque', 0) });
       if (issue === 'perdu') return t('journal.depot.perdu.mecenat', { name, montant });
       const essai = garanti(activiteDeMecenat(catalogueDu({}))?.tests?.[0], f.depot, 'Test de retrait du Mécénat');
       return t('journal.depot.pose.mecenat', { name, montant, test: libelleDuSujet({ teste: designeDe(essai), difficulte: essai.difficulty ?? DIFFICULTE_PAR_DEFAUT }) });

@@ -1536,6 +1536,7 @@ function puceDAcquis(a: Extract<FaitVisible, { genre: 'acquis' }>['acquis'], cle
     case 'talent': return puce(cle, refLabel('talents', a.talent), gain, null, ton);
     case 'sort': return puce(cle, refLabel('spells', a.sort), gain, null, ton);
     case 'main': return puce(cle, t('ecran.acquis.main'), gain, null, ton);
+    case 'maitrise': return puce(cle, a.objet.nom, t('ecran.acquis.maitrise'), null, ton);
     case 'carriere': return puce(cle, a.carriere.nom, t('ecran.acquis.niveau', { n: a.niveau }), null, ton);
     case 'palier': return puce(cle, a.objet.nom, a.palier, null, ton);
   }

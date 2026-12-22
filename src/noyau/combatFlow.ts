@@ -4783,8 +4783,8 @@ function oupsSansDe(c: Combatant, weapon: Weapon, r: OupsResolved, exposes: read
   return a;
 }
 
-/** Une touche qu'inflige l'Oups de `c` à `cible` : son coup, rattaché à la rangée, puis ce que ses Blessures font. LDB 14
- *  l.30, l.34 ; MDG 12 l.464 ; AA 10 l.264 */
+/** Une touche qu'inflige l'Oups de `c` à `cible` : son coup, rattaché à la rangée, puis ce que ses Blessures font.
+ *  LDB 14 l.30, l.34 ; MDG 12 l.464 ; AA 10 l.264 */
 function toucherDeLOups(c: Combatant, weapon: Weapon, cible: Combatant, lieu: HitLocation, degats: number, cat: Catalogue): Applique {
   const { entree, blessures } = coupSansJet(weapon, c, cible, lieu, degats, cat);
   const a: Applique = [{ ...entree, rattache: true }];

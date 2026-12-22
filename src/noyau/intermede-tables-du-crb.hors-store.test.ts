@@ -23,6 +23,7 @@ import { nomDe } from '../engine/nom';
 import { newDraft, withSpecies, withCareer, buildHero } from './creation/brouillon';
 import { brouillonAuxJets } from './creation/remplir.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { faitDArgent, faitsDe } from '../engine/faits';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe, type ChoisitCle } from './cascade.testkit';
 import { applyEffects } from './combatEffects';
 import { depenserDesActivites } from './opsDIntermede';
@@ -200,6 +201,9 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
     const { s } = intermede([heros('A', '5e'), heros('B', '5e')], { [REG]: calme(REGIONAUX), [ev('A')]: jetDe(r), [ev('B')]: calme(PERSONNAGE) }, () => 'oui');
     const n = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'activitesDuGroupe' }> => o.op === 'activitesDuGroupe')!.n;
     expect([s().interlude!.perHero.A.left, s().interlude!.perHero.B.left]).toEqual([Math.max(0, 3 - n), 3 - Math.max(0, n - 3)]);
+    expect(faitsDe(s().journal).filter((f) => f.genre === 'activites'), 'une dépense par héros qui paie').toEqual(
+      [['A', Math.min(3, n)], ['B', Math.max(0, n - 3)]].flatMap(([cible, k]) => (k ? [{ genre: 'activites', cible, camp: 'groupe', valeur: -Number(k) }] : [])),
+    );
   });
 
   it('défense sans Licence quand le groupe n’a pas les Activités : ni choix offert, ni dépense, ni Faveur (CRB 047 l.85, LDB 22 l.12)', () => {
@@ -387,8 +391,10 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     const sommeDe = (r: typeof versee) => toBrass(toMoney(opDe(r, 'argentParEchelon')!.parEchelon.find((p) => p.echelon === tier)!.montant));
     const a = unHeros5e(versee);
     expect(toBrass(bourseOf(a.h('A'))) - toBrass({ gold: 10, silver: 0, brass: 0 })).toBe(sommeDe(versee));
+    expect(faitsDe(a.s().journal).filter((f) => f.genre === 'argent')).toEqual([faitDArgent(a.h('A'), sommeDe(versee))]);
     const b = unHeros5e(differee);
     expect(b.s().interlude!.perHero.A.revenueBrass).toBe(sommeDe(differee));
+    expect(b.s().journal.filter((e) => e.sorte === 'differe')).toEqual([{ sorte: 'differe', deFixe: true, echeance: 'cloture', fait: faitDArgent(b.h('A'), sommeDe(differee)), nom: nomDe(b.h('A')) }]);
   });
 
   it('planque pillée sous le seuil : l’objet le plus précieux est volé (LDB 22 l.107)', () => {

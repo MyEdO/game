@@ -17,17 +17,11 @@ import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 const RESTANT: Record<string, number> = {
   'src/engine/ops.ts': 1,
   'src/noyau/activityIssue.ts': 2,
-  'src/noyau/combatEffects.ts': 5,
-  'src/noyau/interludeFlow.ts': 4,
-  'src/noyau/landMarketFlow.ts': 1,
+  'src/noyau/combatEffects.ts': 4,
+  'src/noyau/interludeFlow.ts': 2,
   'src/noyau/massBattleFlow.ts': 1,
-  'src/noyau/merchantFlow.ts': 3,
-  'src/noyau/portFlow.ts': 1,
-  'src/noyau/seaActivities.ts': 2,
   'src/noyau/seaVoyageFlow.ts': 1,
-  'src/noyau/tavernFlow.ts': 3,
   'src/noyau/testsDeScene.ts': 2,
-  'src/noyau/travelFlow.ts': 1,
 };
 
 function recensement(): Record<string, number> {

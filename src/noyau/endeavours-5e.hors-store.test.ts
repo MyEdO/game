@@ -235,7 +235,7 @@ describe('Training d’une Compétence avancée : l’expert, sauf Teacher, Teac
   it('sans expert : refusé', () => {
     const banc = bancDe(heros('soldat-5e', '5e'));
     ouvrir(banc);
-    expect(refusDEntrainement(banc.getState(), lui(banc).id, 'entrainement-5e', avancee(lui(banc)))).toEqual({ motif: 'expertRequis', qui: 'H', activite: 'Entraînement (5e)' });
+    expect(refusDEntrainement(banc.getState(), lui(banc).id, 'entrainement-5e', avancee(lui(banc)))).toEqual({ motif: 'expertRequis', qui: 'H', activite: entree5e((a) => a.id === 'entrainement-5e').label });
   });
 
   it('Teacher, Teacher! : la période lève l’expert', () => {

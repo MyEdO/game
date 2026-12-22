@@ -11,7 +11,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { creditBourse } from './bourseFlow';
 import { seedBattleRng } from './battleRng';
-import { entreeDeJalon, type CompteDeFlux, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeCompte, entreeDeJalon, type CompteDeFlux, type EntreeDuJournal } from '../engine/journal';
 import { dePoseDe } from '../engine/journal.testkit';
 import { t } from '../i18n';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
@@ -179,8 +179,11 @@ describe('jeu de mise : l’arrêt et le pot vide sont des jalons (C23, C24 ; NA
       flux: 'jeuDeTaverne', moment: 'cloture', jeu: { category: 'tavernGames', id: POT }, joueur: { id: 's0', nom: 'Siège zéro' },
       adversaire: { id: 's1', nom: 'Siège un' }, resultat: { winner: 'egalite', dr: { joueur: 0, adversaire: 0 }, rounds: 1 }, partie: { forme: 'pot', mise: 10 },
     } as const;
-    expect({ journal: get().journal.filter((e) => e.sorte !== 'ligne'), sequence: get().sequence, resultat: get().tavernGames?.result }).toEqual({
-      journal: [entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'plusDeMiseur' }), entreeDeJalon(cloture)],
+    expect({ journal: get().journal, sequence: get().sequence, resultat: get().tavernGames?.result }).toEqual({
+      journal: [
+        entreeDeCompte({ flux: 'jeuDeTaverne', quoi: 'sansMise', joueur: { id: 's1', nom: 'Siège un' } }),
+        entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'plusDeMiseur' }), entreeDeJalon(cloture),
+      ],
       sequence: null,
       resultat: cloture,
     });

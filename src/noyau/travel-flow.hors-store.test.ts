@@ -2579,7 +2579,7 @@ describe('Rencontre du jour : la table de l’édition, au lieu de la route, jou
       expect(draineEtJoueLeTest(pose, de).test?.success).toBe(de === 1);
       runToEnd();
       expect(positionDuGroupe(get())?.lieu).toBe('pb');
-      return { jours: dayIndex(get().gameTime) - depart, detour: get().journal.map((e) => texteDe(e)).filter((l) => l === t('tf.jourDeDetour')).length };
+      return { jours: dayIndex(get().gameTime) - depart, detour: get().journal.filter((e) => e.sorte === 'jalon' && e.jalon.moment === 'retard').length };
     };
     const reussi = jours(1);
     expect(jours(99)).toEqual({ jours: reussi.jours + 1, detour: 1 });

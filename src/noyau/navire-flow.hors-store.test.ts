@@ -50,7 +50,7 @@ import { metaDuPoste, nombreDInscrits, perdreUnMembreDuBord, posteDeLEtape, post
 import { t } from '../i18n';
 import { weeklyCrewWageBrass } from '../engine/crewMorale';
 import { applyOps, type GameOp } from '../engine/ops';
-import { entreeDeCompte } from '../engine/journal';
+import { entreeDeCompte, entreeDeSansObjet } from '../engine/journal';
 import { entreeDeFait, faitDAmelioration, faitDArgent, faitsDe, nomDeSource, type FaitApplique } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
@@ -68,6 +68,7 @@ import { NAVIRE_A_PORTE, navireAPorteDuLivreDeTest } from './navireDuLivreDeTest
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import { nomDe } from '../engine/nom';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { entreeDe, livreAugmente, regle } from '../data/schemas/catalogue/catalogue';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
@@ -1675,6 +1676,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     get().jetValider('test');
   };
   const profil = () => currentPort(get)!.port;
+  const ici = (id: string) => deuxPorts.places.find((p) => p.id === id)!;
   beforeEach(() => set({ worldMap: deuxPorts }));
 
   it('aucune rangée ne porte plus de genre ni de paramètres', () => {
@@ -1990,6 +1992,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     expect(positionDuGroupe(get())?.lieu).toBe('B');
     expect(profil().production).toEqual(['commerce-mer', 'vin']);
     expect(profil().surplus).toEqual({});
+    expect(get().journal.filter((e) => e.sorte === 'compte')).toEqual([entreeDeCompte({ flux: 'marche', quoi: 'penurie', port: { id: ici('B').id, nom: dataLabel(ici('B').label) } })]);
     get().partirEnVoyage('r1', 'mer');
     expect(get().alterationsDuMarche).toEqual([]);
   });
@@ -1998,6 +2001,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     escale('saturation-de-produits');
     expect(profil().production).toEqual(['commerce-mer']);
     expect(profil().surplus).toEqual({ 'bois-mer': 1, vin: 2 });
+    expect(get().journal.filter((e) => e.sorte === 'compte')).toEqual([entreeDeCompte({ flux: 'marche', quoi: 'saturation', port: { id: ici('B').id, nom: dataLabel(ici('B').label) } })]);
   });
 
   it('Pénuries : l’étal du port n’offre plus la Production, la cargaison de commerce comprise (l.253, l.321)', () => {
@@ -2014,6 +2018,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     escale('trop-beau-pour-etre-vrai');
     const [alteration] = get().alterationsDuMarche;
     expect(alteration).toMatchObject({ placeId: 'B', jusqua: 'escale', offre: { enc: 500, remisePct: 50 } });
+    expect(get().journal.filter((e) => e.sorte === 'compte')).toEqual([entreeDeCompte({ flux: 'marche', quoi: 'offre', cargaison: { category: 'cargoes', id: alteration.offre!.cargoId }, enc: 500, remisePct: 50 })]);
     ouvrirLePort(get, set);
     const offre = get().port!.offers.find((o) => o.remisePct === 50)!;
     expect(offre).toMatchObject({ cargoId: alteration.offre!.cargoId, enc: 500 });
@@ -2054,10 +2059,18 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     const jours = ((a.jusqua as number) - get().gameTime) / MINUTES_PER_DAY;
     expect(jours).toBeGreaterThanOrEqual(12);
     expect(jours).toBeLessThanOrEqual(30);
+    expect(get().journal.filter((e) => e.sorte === 'compte')).toEqual([entreeDeCompte({ flux: 'marche', quoi: 'demande', cargaison: { category: 'cargoes', id: a.demande!.cargoId }, port: { id: ici('A').id, nom: dataLabel(ici('A').label) }, delta: 2, jours })]);
     set(avecLaPosition(get(), { lieu: lieuDeTest('A') }));
     expect(profil().demande?.[a.demande!.cargoId]).toBe(2);
     set({ gameTime: a.jusqua as number });
     expect(profil().demande?.[a.demande!.cargoId]).toBeUndefined();
+  });
+
+  it('Rumeurs commerciales sur une carte au seul port de l’escale : nulle Demande ne change, et le journal le dit', () => {
+    escale(null);
+    set({ worldMap: { ...deuxPorts, places: [deuxPorts.places[1]], routes: [] }, journal: [] });
+    applyEffects(get, set, [{ type: 'ops', ops: [{ op: 'marcheDuPort', demande: 2, jours: 3 }] } as never]);
+    expect([get().alterationsDuMarche, get().journal]).toEqual([[], [entreeDeSansObjet(dataLabel(nomDeSource(undefined)), { op: 'marcheDuPort', cause: 'sansAutrePort' })]]);
   });
 
   it('Rumeurs commerciales : Ragot raté, rien ne change', () => {
@@ -2122,7 +2135,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   it('hors escale, les colonnes ne changent nulle part et le journal le dit', () => {
     applyEffects(get, set, [{ type: 'ops', ops: [{ op: 'marcheDuPort', colonnes: 'saturation' }] } as never]);
     expect(get().alterationsDuMarche).toEqual([]);
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain(t('eff.marcheHorsPort', { label: nomDeSource(undefined) }));
+    expect(get().journal).toEqual([entreeDeSansObjet(dataLabel(nomDeSource(undefined)), { op: 'marcheDuPort', cause: 'horsPort' })]);
   });
 
   it('la fiche Codex dit chaque altération', () => {

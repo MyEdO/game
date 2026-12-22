@@ -20,7 +20,6 @@ import { hashSeed } from '../engine/dice';
 import { avecLaCompagnie, compagnieParId, effectifDeLaCompagnie, estUnLieuDeSaFaction, membreParId, videeParLaMort } from './compagnies';
 import { jouerPourLIA } from './cascade';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
-import { entreesDesOpsDuMonde } from './combatEffects';
 import { surfaceTientLaMain } from './modalArbiter';
 import { battleRng } from './battleRng';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -169,7 +168,7 @@ function recompenser(get: Get, set: Set, compagnie: IdDeCompagnie, p: ProfilDeCo
     label: compagnieParId(get(), compagnie)?.label, rng: battleRng(),
     referent: () => (membres.length ? membreParId(get(), membres[0]) : undefined), heros: () => membres,
   });
-  for (const entree of entreesDesOpsDuMonde(lignes)) get().ecrireAuJournal(entree);
+  get().ecrireAuJournal(lignes);
 }
 
 /** Les tours dus des compagnies pilotées : pour chacune, un tour par période échue depuis `dernierTour`, qui avance d'une

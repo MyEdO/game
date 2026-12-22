@@ -138,7 +138,6 @@ import {
   entreeDeJalon,
   entreeDeRefus,
   entreeDeSansObjet,
-  ligneDeTexte,
   type EntreeDuJournal,
   type RaisonDuRefus,
   campDuJet,
@@ -1318,7 +1317,7 @@ export function travelArrivalCare(get: Get, set: Set, voyageurs: VoyageursDuTraj
  *  d'Exposition et de contagion s'ouvrent dans la séquence en cours avec l'entretien dû à minuit en 5e. LDB 51 l.215, CRB 038 l.13 */
 export function prendreUnJourDeRetard(get: Get, set: Set): EntreeDuJournal[] {
   for (const st of avancerLeTrajet(get, set, MINUTES_PER_DAY)) pushStep(set, st, purposeDeLaCascadeEnCours);
-  return [ligneDeTexte(t('tf.jourDeDetour'))];
+  return [entreeDeJalon({ flux: 'voyage', moment: 'retard' })];
 }
 
 /** Pourquoi la carte du monde ne s'ouvre pas : en combat, sans carte, ou le groupe ni à un lieu ni en route ; `null`

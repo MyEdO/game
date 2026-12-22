@@ -107,6 +107,7 @@ import { sansRabaisDIntermede } from './merchantFlow';
 import { refuseSi } from './verrousDeFiche';
 import { progresDActivite } from './progresEtendu';
 import {
+  bonusDesEchecs,
   activiteDeMecenat,
   activiteDuVerbe,
   inventionPlanifiee,
@@ -213,6 +214,7 @@ import { echoppesAchetables, offresDInterlude, refusDeLOffreDuService } from './
 import { libelleDAction } from './monde/usable';
 import { conclureLaPrise, offresDeCommerceDeScene } from './interactionsDExploration';
 import {
+  entreeDeCompte,
   entreeDeDonnee,
   entreeDeJalon,
   entreeDeNarration,
@@ -1110,7 +1112,6 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // en vain des PX et de l'argent » → argent du tuteur ET PX consommés MÊME sur échec.
       const talentId = pa.talent;
       if (!talentId) return { lines: [] };
-      const talentLabel = refLabel('talents', { id: talentId }, undefined, cat);
       // Tuteur payé dans TOUS les cas — débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit
       // sur l'acteur écrit (`actorIn`).
       const tuteur = garanti(prixDeLEtape(get(), pa, h.id), talentId, 'prix du tuteur');
@@ -1126,7 +1127,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       learnFails[talentId] = (learnFails[talentId] ?? 0) + 1; // clé = id stable du Talent, +10 à la reprise
       payerLePrix(get, set, tuteur, sourceDuTuteur);
       return {
-        lines: [ligneDeTexte(msg('if.learnTalentKo', { name: nomDe(h), label: talentLabel }))],
+        lines: [entreeDeCompte({ flux: 'interlude', quoi: 'apprentissageRate', par: { id: h.id, nom: nomDe(h) }, talent: { id: talentId }, bonus: bonusDesEchecs(learnFails[talentId]) })],
         patch: { learnFails },
       };
     }
@@ -1164,7 +1165,8 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
       if (!it?.trappingId) return { lines: [] };
       h.masteredWeapons = [...new Set([...(h.masteredWeapons ?? []), it.trappingId])];
-      return { lines: [ligneDeTexte(msg('if.masterWeapon', { name: nomDe(h), item: it.label }))] };
+      const activite = activitySource(pa);
+      return { lines: [entreeDeFait(h, faitDAcquis(h, { quoi: 'maitrise', objet: objetTenu(it) }, false), activite ? { entite: activite } : undefined)] };
     }
     case 'identifyByResearch': {
       // ACE 12 l.33-42 ; paliers du cœur, CRB 024 l.97-108

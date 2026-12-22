@@ -2,6 +2,7 @@
  * La boucle de jeu au banc du noyau : scène, combat, avancement par PX, fouille et butin, consommables, Chance,
  * Détermination, munitions, Destin et Résilience, horloge, marchand.
  */
+import { entreeDeGeste } from '../engine/journal';
 import { elanDe, poserLElan } from '../engine/elan';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -3392,6 +3393,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     banc.getState().fenetreChoisir('marchand', 'ajouterAuPanier', id);
     banc.setState((s) => ({ merchant: { ...s.merchant!, bargainBuy: { won: true, drNet: 2, negotiator: false } } })); // négocié
     banc.getState().fenetreFermer('marchand'); // quitte SANS payer
+    expect(banc.getState().journal.filter((e) => e.sorte === 'geste')).toEqual([entreeDeGeste(null, { verbe: 'renierLeMarche' })]);
     banc.getState().ouvrirLeMarchand('pnj'); // réouverture (même réassort)
     expect(banc.getState().merchant!.bargainLocked).toBe(true); // l'info est gardée
     banc.getState().fenetreChoisir('marchand', 'marchander', 'achat');
@@ -3406,6 +3408,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     banc.setState((s) => ({ merchant: { ...s.merchant!, bargainBuy: { won: true, drNet: 2, negotiator: false } } })); // négocié
     banc.getState().fenetreChoisir('marchand', 'refuser', 'achat');
     const st = banc.getState();
+    expect(banc.getState().journal.filter((e) => e.sorte === 'geste')).toEqual([entreeDeGeste(null, { verbe: 'refuserLeMarche' })]);
     expect(st.merchant!.cart).toEqual([]);
     expect(st.merchant!.bargainBuy ?? null).toBeNull(); // remise annulée
     expect(st.merchant!.bargainLocked).toBe(true);

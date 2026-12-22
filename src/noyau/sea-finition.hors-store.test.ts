@@ -17,6 +17,8 @@ import { devisDAchatEnPort } from './portFlow';
 import { activityById } from '../engine/activities';
 import { activityStakeRef } from '../data';
 import { toBrass, PA_PER_CO } from '../engine/money';
+import { entreeDeFait, faitDArgent } from '../engine/faits';
+import { campOf } from '../engine/relations';
 import { partyMoneyTotal, creditBourse, debitBourse } from './bourseFlow';
 import { bourseOf } from '../engine/bourse';
 import type { WorldMap } from './worldMap';
@@ -279,7 +281,10 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     expect(dep!.brass).toBe(50 * PA_PER_CO);
     expect(dep!.rate).toBe(50); // seuil de découverte MDG (au lieu de 10, ch.23 l.170)
     expect(toBrass(bourseOf(get().party[0]))).toBe(before - 50 * PA_PER_CO);
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toMatch(/Planque : 50 CO cachés sur la carte/);
+    const h = get().party[0];
+    const source = { entite: { kind: 'activite', id: 'cartographie' } } as const;
+    const planque = { genre: 'depot', cible: h.id, camp: campOf(h), depot: 'planque', montant: 50 * PA_PER_CO, valeur: 1, decouverte: 50 } as const;
+    expect(get().journal.slice(-2)).toEqual([entreeDeFait(h, faitDArgent(h, -50 * PA_PER_CO), source), entreeDeFait(h, planque, source)]);
   });
 
   it('Cartographie sans mise de Planque (stashGold absent) → aucun dépôt créé', async () => {
@@ -315,7 +320,28 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     expect(get().pendingExtendedTest).toBeNull();
     expect(get().pendingRest).toBeTruthy();
     expect(get().pendingSeaActivities).toBeNull();
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toMatch(/Commerce d'opportunité.*mise.*retour/);
+  });
+
+  it('Commerce d’opportunité : la mise prise à deux bourses, sa moitié rendue à chacune, l’autre à l’échec (MDG 15 l.284)', () => {
+    const [a, b] = get().party;
+    set({ party: [a, b], pendingSeaActivities: { picks: {}, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } }, journal: [] });
+    fund(a.id, { gold: 6, silver: 0, brass: 0 });
+    fund(b.id, { gold: 6, silver: 0, brass: 0 });
+    jouerLaSemaine(get, { [a.id]: { activityId: 'commerce-opportunite', investGold: 10 } });
+    const source = { entite: { kind: 'activite', id: 'commerce-opportunite' } } as const;
+    const argent = (h: Combatant, valeur: number) => entreeDeFait(h, faitDArgent(h, valeur), source);
+    const mises = get().party.map((h) => 6 * PA_PER_CO - toBrass(bourseOf(h)));
+    expect(mises.reduce((n, m) => n + m, 0)).toBe(10 * PA_PER_CO);
+    expect(mises.every((m) => m > 0)).toBe(true);
+    for (const dr of [2, 2, 1]) {
+      const p = get().pendingExtendedTest!;
+      const courant = p.rounds[p.rounds.length - 1];
+      set({ pendingExtendedTest: { ...p, rounds: [...p.rounds.slice(0, -1), { ...courant, result: { target: 50, roll: 10, sl: drFixe(dr), success: verdictFixe(true) } }] } });
+      get().jetValider('testEtendu');
+    }
+    const rendus = mises.map((m) => Math.floor(m / 2));
+    expect(get().journal.filter((e) => e.sorte === 'fait')).toEqual([argent(a, -mises[0]), argent(b, -mises[1]), argent(a, rendus[0]), argent(b, rendus[1])]);
+    expect(get().party.map((h) => toBrass(bourseOf(h)))).toEqual(mises.map((m, i) => 6 * PA_PER_CO - m + rendus[i]));
   });
 });
 

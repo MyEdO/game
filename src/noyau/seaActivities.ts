@@ -5,9 +5,10 @@ import { pushStep } from './cascade';
 import { peutTenter, refusNePeutTenter } from '../engine/skills';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { Applique } from '../engine/faits';
-import { toBrass, fromBrass, formatMoney, PA_PER_CO } from '../engine/money';
-import { payFromGroup, payWithAllocation, soloPayer, distributeCredit, totalDesBourses } from './bourseFlow';
+import { entreeDeFait, type Applique } from '../engine/faits';
+import { campOf } from '../engine/relations';
+import { toBrass, fromBrass, PA_PER_CO } from '../engine/money';
+import { faitsDuMouvement, payFromGroup, payWithAllocation, soloPayer, distributeCredit, totalDesBourses } from './bourseFlow';
 import { currentPort, refusAQuai } from './portFlow';
 import { refuserGeste } from './refusVisible';
 import { cargoTotalEnc, removeCargo } from '../engine/cargo';
@@ -50,7 +51,6 @@ import { progresDeLEtape } from './progresEtendu';
 import { TIME_COST } from '../engine/timeCost';
 import { marquerLaVoileImprovisee, noteDuCritiqueDeNavire, reparationDeVoile, voileImproviseeDuNavire } from '../engine/shipCritical';
 import {
-  ligneDeTexte,
   type SourceDuFait,
   entreeDeGeste,
   entreeDeRefus,
@@ -215,7 +215,10 @@ function openNextOpportunityTrade(get: Get, set: Set, hero: Combatant, pick: Sea
     continueSeaActivitiesAfterCascade(get, set);
     return;
   }
-  payFromGroup(get, set, fromBrass(invest * PA_PER_CO), { motif: 'commerce' });
+  const debits = garanti(payFromGroup(get, set, fromBrass(invest * PA_PER_CO), { motif: 'commerce' }), hero.id, 'mise que les bourses couvrent (`plafondDeMiseDOpportunite`)');
+  const mise = faitsDuMouvement(get(), debits, -1, { entite: { kind: 'activite', id: def.id } });
+  get().ecrireAuJournal(mise);
+  noteSeaLine(get, set, mise);
   const { catalogue, ouvrirLeTestEtendu } = get();
   const opportunite = commerceDOpportunite(catalogue);
   const test: RollRequest['test'] = { skill: opportunite.test.skill };
@@ -223,7 +226,7 @@ function openNextOpportunityTrade(get: Get, set: Set, hero: Combatant, pick: Sea
     actorId: hero.id, label: dataLabel(def.label), skillLabel: libelleDeRef('skills', opportunite.test.skill, undefined, catalogue), skill: opportunite.test.skill,
     ...effectiveTarget(hero, test, opportunite.test.difficulty), drCible: opportunite.drCible,
     tentativesMax: opportunite.tentativesMax,
-    outcome: { kind: 'merActiviteOpportunite', meta: { heroId: hero.id, investBrass: invest * PA_PER_CO } },
+    outcome: { kind: 'merActiviteOpportunite', meta: { activityId: def.id, mises: Object.fromEntries(Object.entries(debits).map(([id, part]) => [id, toBrass(part)])) } },
     stake: stakeRef('activite', def.id, undefined, catalogue),
   });
 }
@@ -706,24 +709,22 @@ export const TABLES = {
     'merActiviteCarte': (get, set, step, hero) => {
       if (!step.result || !hero) return;
       const stashGold = typeof step.meta?.stashGold === 'number' ? step.meta.stashGold : 0;
-      const j: string[] = [];
-      const carte: Applique = [];
+      const applique: Applique = [];
       if (step.result.success) {
         const def = garanti(typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined, String(step.meta?.activityId), 'Activité de cartographie en mer');
         const valeur = Math.max(0, step.result.sl);
-        carte.push(...appliquerLesOpsDeLActivite(get, hero, def, [{ op: 'giveTrapping', objet: { id: 'carte-marine' }, price: { gold: valeur, silver: 0, brass: 0 } }]));
-        // MDG 15
-        j.push(t('sact.chartOk', { name: nomDe(hero), gold: valeur }));
+        applique.push(...appliquerLesOpsDeLActivite(get, hero, def, [{ op: 'giveTrapping', objet: { id: 'carte-marine' }, price: { gold: valeur, silver: 0, brass: 0 } }]));
         if (stashGold > 0) {
           const stashBrass = stashGold * PA_PER_CO;
-          payWithAllocation(get, set, { debits: soloPayer(hero.id, fromBrass(stashBrass)), motif: 'planque' });
+          const debits = soloPayer(hero.id, fromBrass(stashBrass));
+          payWithAllocation(get, set, { debits, motif: 'planque' });
           set({ bank: [...get().bank, { uid: get().forgerUnId('it'), heroId: hero.id, kind: 'planque', brass: stashBrass, rate: 50, chartSecured: true }] });
-          // MDG 15 l.292
-          j.push(t('sact.stash', { name: nomDe(hero), money: formatMoney(fromBrass(stashBrass)) }));
+          const source: SourceDuFait = { entite: { kind: 'activite', id: def.id } };
+          applique.push(...faitsDuMouvement(get(), debits, -1, source), entreeDeFait(hero, { genre: 'depot', cible: hero.id, camp: campOf(hero), depot: 'planque', montant: stashBrass, valeur: 1, decouverte: 50 }, source));
         }
       }
       set({ party: [...get().party] });
-      return { applique: [...carte, ...j.map((x) => ligneDeTexte(x))] };
+      return { applique };
     },
     /** Chemin GÉNÉRIQUE data-driven (`merActiviteGenerique`) : recompose `travelActivitySpec` (déterministe,
      *  pas de RNG) depuis `meta.activityId` et applique l'issue de l'Activité au jet DÉJÀ résolu
@@ -742,17 +743,15 @@ export const TABLES = {
     /** Issue de DOMAINE du Commerce d'opportunité (#273 Étape 1, Test étendu 3 tentatives max) : % récupéré
      *  par la table verbatim (`opportunityTradePct`), qu'il ait atteint 10 DR ou buté sur `tentativesMax`. */
     'merActiviteOpportunite': (get, set, p, total) => {
-      const meta = p.outcome?.meta;
-      const heroId = String(meta?.heroId);
-      const investBrass = typeof meta?.investBrass === 'number' ? meta.investBrass : 0;
-      const hero = garanti(actorIn(get(), heroId), heroId, 'investisseur');
+      const { activityId, mises = {} } = p.outcome?.meta ?? {};
       const pct = opportunityTradePct(total, get().catalogue);
-      const back = Math.floor((investBrass * pct) / 100);
-      distributeCredit(get, set, fromBrass(back));
-      const line = ligneDeTexte(t('sact.tradeDone', { name: nomDe(hero), stake: formatMoney(fromBrass(investBrass)), back: formatMoney(fromBrass(back)), pct }));
-      noteSeaLine(get, set, [line]);
+      const rendus = Object.entries(mises).map(([id, mise]) => [id, Math.floor((mise * pct) / 100)] as const).filter(([, rendu]) => rendu > 0);
+      const credits = Object.fromEntries(rendus.map(([id, rendu]) => [id, fromBrass(rendu)]));
+      distributeCredit(get, set, fromBrass(rendus.reduce((n, [, rendu]) => n + rendu, 0)), credits);
+      const retour = faitsDuMouvement(get(), credits, 1, { entite: { kind: 'activite', id: String(activityId) } });
+      noteSeaLine(get, set, retour);
       continueSeaActivitiesAfterCascade(get, set);
-      return { applique: [line] };
+      return { applique: retour };
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,
 } satisfies FragmentDeTables;

@@ -130,13 +130,15 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
       const c = e.compte;
       if (c.flux === 'poursuite') return c.quoi === 'recalcul' ? c.sans.nom : '';
       if (c.flux === 'batailleDeMasse' || c.flux === 'voyage') return '';
+      if (c.flux === 'interlude') return c.par.nom;
+      if (c.flux === 'marche') return 'par' in c ? c.par.nom : 'port' in c ? c.port.nom : '';
       if (c.flux === 'combat') return c.quoi === 'reserveAlimentee' ? c.par.nom : '';
       switch (c.quoi) {
         case 'touche': return `${c.lanceur.nom} ${c.rangee}`;
         case 'tour': return 'adversaire' in c ? c.adversaire.nom : '';
         case 'lancer': return c.lanceur.nom;
         case 'prises': return `${c.prises.joueur.cote.nom} ${c.prises.adversaire.cote.nom}`;
-        case 'gorgee': case 'totalDuPot': case 'pot': return c.joueur.nom;
+        case 'gorgee': case 'sansMise': case 'chouette': case 'totalDuPot': case 'pot': return c.joueur.nom;
         case 'sanction': return c.lanceur.nom;
         case 'mise': case 'rendu': case 'balayage': return '';
         default: { const jamais: never = c; return jamais; }

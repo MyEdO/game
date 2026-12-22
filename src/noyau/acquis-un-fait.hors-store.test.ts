@@ -106,7 +106,7 @@ describe('l’Apprentissage particulier sans Test (CRB 048 l.224-226)', () => {
     const dxp = (banc.getState().party[0].xp ?? 0) - 2000;
     // La première entrée est la pose du dé du tuteur (`valeurLieeDe`), qui précède la résolution.
     expect([dxp < 0, toBrass(bourseOf(banc.getState().party[0])), entrees]).toEqual([true, 5000 - 240, [
-      expect.objectContaining({ sorte: 'ligne' }),
+      { sorte: 'dePose', nom: null, des: { n: 4, sides: 10 }, roll: 20 },
       entreeDeFait(h, { genre: 'px', ...H, valeur: dxp }, src),
       entreeDeFait(h, { genre: 'argent', ...H, valeur: -240 }, src),
       entreeDeFait(h, { genre: 'acquis', ...H, valeur: 1, acquis: { quoi: 'talent', talent: { id: TALENT } }, horsCarriere: true }, src),

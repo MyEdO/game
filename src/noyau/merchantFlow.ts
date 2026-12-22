@@ -161,8 +161,9 @@ import { noeudsDuLieu, tenantDe } from '../engine/factions';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import {
   campDuJet,
+  entreeDeCompte,
+  entreeDeGeste,
   entreeDeRefus,
-  ligneDeTexte,
   type Designe,
   type EntreeDuJournal,
   type RaisonDuRefus,
@@ -1042,6 +1043,10 @@ export function refusDeRecherche(s: Pick<Jeu, 'scene' | 'compagnieDuGroupe'>, m:
   return m.compagnie === s.compagnieDuGroupe ? refusDuRagotAuMarche(s, m, cat) : { motif: 'rechercheHorsDuGroupe' };
 }
 
+/** Qui marchande à l'échoppe `m` : le groupe (`null`), ou la compagnie de la visite. */
+const quiMarchande = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, m: MerchantState): Designe | null =>
+  (m.compagnie === s.compagnieDuGroupe ? null : designeLaCompagnie(s, m.compagnie));
+
 /** Quitte le marchand : un marché négocié non honoré verrouille la négociation jusqu'au réassort. */
 function quitterLeMarchand(get: Get, set: Set): void {
   const m = get().merchant;
@@ -1049,7 +1054,7 @@ function quitterLeMarchand(get: Get, set: Set): void {
   const renege = !!m && ((m.bargainBuy != null && !m.bargainPaid) || (m.bargainSell != null && !m.bargainSellUsed));
   if (m && renege) {
     set((s) => ({ merchantStocks: { ...s.merchantStocks, [m.entityId]: { ...s.merchantStocks[m.entityId], bargainLocked: true } } }));
-    get().ecrireAuJournal(ligneDeTexte(t('mf.marcheRenie')));
+    get().ecrireAuJournal(entreeDeGeste(quiMarchande(get(), m), { verbe: 'renierLeMarche' }));
   }
   if (repartirLesAchats(get, set)) set({ merchant: null });
 }
@@ -1075,7 +1080,7 @@ function refuserLeMarche(get: Get, set: Set, mode: ModeDeMarche): void {
     merchant: { ...s.merchant!, ...patch, bargainLocked: true },
     merchantStocks: { ...s.merchantStocks, [m.entityId]: { ...s.merchantStocks[m.entityId], bargainLocked: true } },
   }));
-  get().ecrireAuJournal(ligneDeTexte(t('mf.marcheRefuse')));
+  get().ecrireAuJournal(entreeDeGeste(quiMarchande(get(), m), { verbe: 'refuserLeMarche' }));
 }
 
 function payerLesAchats(get: Get, set: Set): void {
@@ -2041,13 +2046,9 @@ export const TABLES = {
       if (!m || m.entityId !== entityId) return {}; // visite fermée entre-temps
       const gossipDay = step.result.success;
       finalizeSearchAvailability(get, set, entityId, Number(meta.restockPeriod ?? MINUTES_PER_DAY), gossipDay);
-      return {
-        applique: [ligneDeTexte(stepDetail(
-          actor ? nomDe(actor) : t('eff.groupe'),
-          // LDB 59 l.50
-          estJete(step.result) ? t(gossipDay ? 'mf.rechercheReussie' : 'mf.rechercheRatee') : t('mf.rechercheSansJet'),
-        ))],
-      };
+      if (!gossipDay) return {};
+      const qui = garanti(actor, step.id, 'jeteur du Ragot réussi');
+      return { applique: [entreeDeCompte({ flux: 'marche', quoi: 'disponibilite', par: { id: qui.id, nom: nomDe(qui) }, pct: availabilitySearchBonus({ gossipDay }) })] };
     },
     [MERCHANT_BARGAIN_KIND]: (get, set, step) => (estJete(step.result) ? { applique: acquitterLeMarchandage(get, set, step) } : {}),
     [MERCHANT_APPRAISE_KIND]: (get, set, step) => {

@@ -238,11 +238,6 @@ const V8C1: Site[] = [
     avant: `${ACTIVITE} — ${OBJET}`,
     apres: stepDetail(dataLabel(ACTIVITE), dataLabel(OBJET)),
   },
-  {
-    site: 'merchantFlow.ts — recherche active (sujet + détail par `stepDetail`)',
-    avant: `${HEROS3} — recherche active : une journée aux marchés porte ses fruits (Disponibilité +10 %).`,
-    apres: stepDetail(dataLabel(HEROS3), t('mf.rechercheReussie')),
-  },
 ];
 
 /* ── V8c₂ : les cinq fichiers de la tranche 2 rendus au catalogue (invariant ZÉRO) ────────────────
@@ -393,11 +388,6 @@ const V8C4: Site[] = [
     apres: t('spellFmt.area', { span: t('spellFmt.spanRadius'), n: 6 }),
   },
   {
-    site: 'seaActivities.ts — Planque de Cartographie (≤ typographique, monnaie formatée)',
-    avant: `${HEROS3} — Planque : ${'12 CO'} cachés sur la carte — retrait libre, découverte sur ≤ 50.`,
-    apres: t('sact.stash', { name: HEROS3, money: '12 CO' }),
-  },
-  {
     site: 'portFlow.ts — cale surchargée (pourcentage, palier et deux malus signés)',
     avant: `Cale SURCHARGÉE (${130} % de la Contenance) : ${'Lourde'} — ${-1} M, ${-2} DR Manœuvre.`,
     apres: t('port.overloaded', { pct: 130, label: 'Lourde', m: -1, dr: -2 }),
@@ -510,12 +500,12 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(SEQUENCE.length, 'les 8 positions de séquence migrées (V8b)').toBe(8);
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂), panneau compris').toBe(9);
     expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(4);
-    expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(8);
+    expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse)').toBe(7);
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(10);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(5);
-    expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(11);
+    expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(10);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(12);
-    expect(TOUS.length).toBe(67);
+    expect(TOUS.length).toBe(65);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

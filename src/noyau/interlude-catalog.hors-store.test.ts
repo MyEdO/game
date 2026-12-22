@@ -8,6 +8,7 @@
  *  - Mécénat : dépôt ≥ 5 CO, retrait par Test d'Évaluation (bandes payoutPct) ;
  *  - Recherche universitaire : mémorisation avec remise (achat immédiat).
  */
+import { dataLabel } from '../data/schemas/dataLabel';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -158,8 +159,13 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     expect(pa?.kind).toBe('catalog');
     expect(pa?.skillLabel).toMatch(/Corps à corps/); // arme de mêlée → CC imposé (« selon la spécialisation de l'arme »)
     expect(pa?.difficulty).toBe('complexe'); // « Complexe (−10) »
+    const avant = banc.getState().journal.length;
     forceRoll(4, true, 2);
     expect(hero().masteredWeapons).toEqual(['couteau-de-harald']);
+    const arme = hero().items!.find((i) => i.uid === 'wm1')!;
+    expect(banc.getState().journal.slice(avant).filter((e) => e.sorte !== 'narration')).toEqual([entreeDeFait(hero(), {
+      genre: 'acquis', cible: hero().id, camp: 'groupe', valeur: 1, acquis: { quoi: 'maitrise', objet: { id: 'couteau-de-harald', nom: dataLabel(arme.label) } },
+    }, { entite: { kind: 'activite', id: 'entrainement-arme-inhabituelle' } })]);
     expect(st().left).toBe(2);
   });
 

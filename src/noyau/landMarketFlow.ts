@@ -75,7 +75,7 @@ import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { entreeDePiste, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { entreeDePiste, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 /** Une offre d'achat générée à l'étape (l.36-42) — Enc disponible + prix de base NOTÉ en CO par point d'Enc
@@ -638,10 +638,9 @@ export const TABLES = {
       const st = s.landMarket;
       const lot = lotDeCargaison(s, lotId, s.catalogue)?.lot;
       if (!st || !lot) return {};
-      const label = findCargoById(lot.cargoId, s.catalogue)?.label ?? lot.cargoId;
       if (step.result.success) {
         chainStep(get, () => ouvrirLeMarchandageDeVente(get, set, lotId, sellEnc));
-        return attempt === 2 ? { applique: [ligneDeTexte(t('lm.moitieTrouvePreneur', { label, enc: sellEnc }))] } : {};
+        return {};
       }
       if (attempt === 1 && retryHalf) {
         chainStep(get, () => ouvrirLEtape(get, set, etapeDeLaMoitie(get(), LAND_SELL_HALF_KIND, lotId, Math.max(1, Math.floor(lot.enc / 2))), t('port.buyerSearch')));

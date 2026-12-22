@@ -384,6 +384,9 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     banc.setState({ party, battle: { combatants: [npc], log: [] } as never });
     gainCorruption(banc.getState, banc.setState, npc, 1);
     expect(banc.getState().pendingCorruption).toBeNull();
+    draineCascade(banc.getState);
+    const [lui] = banc.getState().battle!.combatants;
+    expect([lui.mutations?.length, lui.damned, lui.outOfRencontre], 'sans place au groupe, il mute sans quitter la rencontre (LDB 19 l.87-89)').toEqual([1, undefined, undefined]);
   });
 });
 
