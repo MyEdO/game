@@ -77,6 +77,9 @@ export interface Noeud {
   source?: EffectSource;
 }
 
+/** Les racines de Flow, au milieu des autres objets à `kind` des datasets (une table, un prix). */
+const KINDS_DE_FLOW: Record<Flow['kind'], true> = { sequence: true, si: true, test: true, choix: true, effet: true };
+
 /** Tous les nœuds `kind:'test'` de la base app-owned, avec l'ENTRÉE qui les porte (id STABLE). Un Flow qui tire des
  *  valeurs liées les lie d'abord, comme `runFlow` au départ (`lierLesTirages`, chaque tirage à 1) : un nœud n'est
  *  jouable que dans la portée du Flow qui les tire. */
@@ -93,7 +96,7 @@ export function noeudsDeTest(): Noeud[] {
         if (Array.isArray(n)) { n.forEach((v, i) => walk(v, `${chemin}[${i}]`)); return; }
         if (!n || typeof n !== 'object') return;
         const brut = n as Record<string, unknown>;
-        const o = typeof brut.kind === 'string' && tiragesDuFlow(brut).definitions.size
+        const o = typeof brut.kind === 'string' && Object.hasOwn(KINDS_DE_FLOW, brut.kind) && tiragesDuFlow(brut).definitions.size
           ? lierLesTirages(brut as unknown as Flow, () => 1) as unknown as Record<string, unknown>
           : brut;
         if (o.kind === 'test' && o.test) {

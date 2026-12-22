@@ -26,7 +26,7 @@
     { "cle": "lustrie", "titre": "Campagne en Lustrie (Lustria)" },
     { "cle": "crime-organise", "titre": "Crime organisé (Deft Steps, Light Fingers)" },
     { "cle": "contacts", "titre": "Contacts criminels (Deft Steps, Light Fingers)" },
-    { "cle": "justice", "titre": "Justice : Guet, procès, peines, prison (Deft Steps, Light Fingers)" }
+    { "cle": "justice", "titre": "Justice (Guet, procès, peines, prison, pot-de-vin)" }
   ],
   "5e": [
     { "cle": "creation", "titre": "Création de Personnage" },

@@ -390,11 +390,9 @@ Trois listes par gravité, sans tirage : le MJ choisit. Texte de chaque ligne co
 
 **Heinous Crimes** (DSLF 090 l.35-47)
 
-> « Blinded. » — DSLF 090 l.37
+Les yeux crevés (*Blinded*, DSLF 090 l.37), le bûcher (*Burned at the stake*, DSLF 090 l.41), et :
 
 > « Sent to perform hard labour until death. » — DSLF 090 l.39
-
-> « Burned at the stake. » — DSLF 090 l.41
 
 > « Hung, drawn and quartered. » — DSLF 090 l.43
 
