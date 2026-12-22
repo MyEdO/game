@@ -7,6 +7,7 @@ import { capterLesEntrees, ouvrirLeBanc } from './banc.testkit';
 import { runFlow } from './combatEffects';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { CHUTE_DE_TEST } from '../engine/chute.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { nomDe } from '../engine/nom';
 import { COND } from '../engine/conditions';
@@ -17,6 +18,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 const source = { book: 'livre-de-base', page: 166 };
 const catalogue = catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'regles.json': [CHUTE_DE_TEST],
   'etats.json': [{ id: COND.aTerre, type: 'etats', label: 'Au sol (fixture)', desc: 'État du test.', marqueCouleur: '#ffffff', source }],
 });
 

@@ -18,13 +18,13 @@ import {
   TEINTE,
   type DessinsDeLHote,
 } from './elements';
-import { bandeauDuGroupe, caseDuHeros } from './bandeau';
+import { bandeauDesHeros } from './bandeau';
 import { carteIllustree, cartouche } from './figures';
 import type { Gabarit } from './gabarits';
 import { apercuDe, coins, croix, esc, jauge, moinsPlus, onglets, picto, plaque, rond, type Apercu, type Reglage } from './kit';
 import { ligneDeListe, puce as puceDeListe, separateur } from './listes';
 import { reserves, sceau } from './marques';
-import { defile } from './pages';
+import { defile, prose } from './pages';
 import { etiquette, glose, ligne, nom as nomme, rubrique } from './textes';
 
 /** Les Blessures `pv` sur `max`, en mesure du kit (`ligne`), et leur jauge, sous une racine sans boîte
@@ -208,7 +208,7 @@ function ouvertDu(o: Entite, d: DessinsDeLHote): string {
   const choisir = listes.map((l) => valeursDu(l, l.id === 'lier' ? MOTS.lier : '', d)).join('');
   return `<div class="ouvert">${cartouche({ icone: d.icone(icone ?? 'objet/divers'), nom: esc(o.page?.nom ?? o.nom), sous: esc(ligneDe(els, 'sous')?.texte ?? ''), cle: 'objet ouvert' })}
     ${faits.length ? `<div class="faits trois">${faits.map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>` : ''}
-    ${texte ? defile(`${texte.texte.split(/\n{2,}/).map((p) => `<p class="prose">${esc(p)}</p>`).join('')}${source ? glose({ texte: esc(source.texte) }) : ''}${choisir}`, { classe: 'livre', cle: 'texte du livre' }) : choisir}
+    ${texte ? defile(`${prose([texte.texte], 'texte du livre', { table: d.table })}${source ? glose({ texte: esc(source.texte) }) : ''}${choisir}`, { classe: 'livre', cle: 'texte du livre' }) : choisir}
     ${entrainement ? `<div class="tete-l">${rubrique({ texte: esc(entrainement.nom) })}${etiquette({ texte: esc(puceDe(entrainement.elements, 'reste')?.libelle ?? ''), variante: 'compte', teinte: 'or' })}</div>${entrainement.elements.filter((e): e is Bouton => e.type === 'bouton').map((x) => ligneDeListe({
       marque: x.presse ? rond(coche, 'Fait', '', 'menu', { arme: true, marque: true }) : '<i class="trou"></i>', nom: esc(x.libelle), cle: esc(x.libelle),
       fin: x.presse ? rubrique({ texte: `${esc(x.detail ?? '')}${separateur()}${MOTS.acquis}` }) : plaque('', gesteDe(x), { prix: esc(x.detail ?? ''), taille: 'petite', fermee: x.refus !== null }) })).join('')}` : ''}
@@ -370,7 +370,7 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
     fermer ? croix(d.icone('interface/fermer'), `data-piece="fermer" ${gesteDuBouton(fermer)}`) : '',
     o.avis ?? '',
     o.coin ? coins(o.coin, 'data-piece="coins"') : '',
-    heros.length ? bandeauDuGroupe(heros.map((e) => caseDuHeros(e, d))) : '',
+    heros.length ? bandeauDesHeros(heros, d) : '',
   ].join('');
   return ecran({ nom: porteur.nom, cadres });
 }

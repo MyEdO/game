@@ -274,7 +274,7 @@ describe('#1262 — hostStep : jamais de fenêtre sans la donnée qu’elle rend
   }
 
   it('jet:\'maladresse\' : aucun pending à attendre, sa charge vit SUR l’étape', () => {
-    const step = hostStep(banc.getState, { id: 'f', kind: 'jetDeMaladresse', jet: 'maladresse', actorId: 'H1', maladresse: { weapon: ARME, result: null } })!;
+    const step = hostStep(banc.getState, { id: 'f', kind: 'jetDeMaladresse', jet: 'maladresse', actorId: 'H1', maladresse: { weapon: ARME, tableau: 'oups', result: null } })!;
     expect(step.maladresse!.weapon.label).toBe('Épée');
   });
 
@@ -286,7 +286,7 @@ describe('#1262 — hostStep : jamais de fenêtre sans la donnée qu’elle rend
 
   it('une charge de Maladresse sur un AUTRE jet est inexprimable', () => {
     // @ts-expect-error — `maladresse` interdit hors de sa branche
-    const croise: HostSpec = { id: 'x', kind: 'k', jet: 'attaque', actorId: 'H1', maladresse: { weapon: ARME, result: null } };
+    const croise: HostSpec = { id: 'x', kind: 'k', jet: 'attaque', actorId: 'H1', maladresse: { weapon: ARME, tableau: 'oups', result: null } };
     expect(croise.jet).toBe('attaque');
   });
 

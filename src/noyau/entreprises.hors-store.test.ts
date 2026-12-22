@@ -456,8 +456,8 @@ describe('les établissements d’auteur et les niveaux à crédit (ADE3 08 l.5)
 });
 
 describe('les intérêts manqués et leur créancier (ADE3 07 l.23, l.27-29)', () => {
-  const precieux = () => ({ ...customTrapping('Bijou de fixture', idsDeTest), price: { gold: 10, silver: 0, brass: 0 } });
-  const moindre = () => ({ ...customTrapping('Breloque de fixture', idsDeTest), price: { gold: 0, silver: 0, brass: 1 } });
+  const precieux = () => ({ ...customTrapping('Bijou de fixture', idsDeTest), valeurDeMarche: { gold: 10, silver: 0, brass: 0 } });
+  const moindre = () => ({ ...customTrapping('Breloque de fixture', idsDeTest), valeurDeMarche: { gold: 0, silver: 0, brass: 1 } });
   const objets = (banc: Banc) => (banc.getState().party.find((h) => h.id === MENEUR)!.items ?? []).map((i) => i.label);
 
   it('trois impayés successifs jouent les trois paliers au « oui » : intérêt suivant triplé, Trapping le plus précieux saisi, Entreprise saisie', () => {

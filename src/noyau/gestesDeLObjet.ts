@@ -77,7 +77,7 @@ export function gestesDeLObjet(
   const cat = catalogueDu(s);
   const sur = (verbe: GesteDuNoyau['verbe'], args: unknown[], refus: string | null = null): GesteFermable => ({ geste: { verbe, args }, refus: refusDit(verrou, cat) ?? refus });
   const hero = porteur.kind === 'heros' ? porteur.hero : null;
-  const consommable = consommableDe(it, objetDuNarratif(s.campaignNarratif, cat));
+  const consommable = consommableDe(it, objetDuNarratif(s.campaignNarratif, cat), cat);
   const contenants = it.container || it.inside ? [] : items.filter((i) => i.container && canStow({ items }, it, i.uid, cat));
   const ici = porteurLocalise(s, porteur);
   const porteurs: Carrier[] = [

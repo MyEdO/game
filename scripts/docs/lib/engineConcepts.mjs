@@ -150,6 +150,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/qualities/ids.ts', 'Identifiants de qualités'],
   ['src/engine/qualities/types.ts', 'Types de qualités'],
   ['src/engine/relations.ts', 'Relations entre entités'],
+  ['src/engine/remedesDuCommerce.ts', 'Remèdes du commerce : groupe de symptômes, prix et Difficulté'],
   ['src/engine/repair.ts', 'Réparation'],
   ['src/engine/rest.ts', 'Repos'],
   ['src/engine/reverseToken.ts', "Jeton d'inversion (test)"],
