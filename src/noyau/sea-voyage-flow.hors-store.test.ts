@@ -3954,7 +3954,9 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
     e.sorte === 'fait' && e.fait.genre === 'blessures' && e.source?.libelle === libelle ? [e.fait.valeur] : []));
 
   // MDG 13 l.446, l.475-479
-  it('heurter un péril dit les Blessures que perd la coque du groupe, sous le péril', () => {
+  it('heurter un péril dit les Blessures que perd la coque du groupe, sous le péril ; la cargaison reste intacte', () => {
+    const cargo = [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 100, basePriceGold: 1 }];
+    set({ vessel: { ...get().vessel!, cargo } });
     set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])! });
     const coque = get().travelPlan!.vehicle!;
     const avant = coque.wounds.current;
@@ -3965,6 +3967,7 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
       sorte: 'fait', nom: nomDe(coque), source: { libelle: findSeaHazard('iceberg')!.label },
       fait: { genre: 'blessures', cible: get().vessel!.uid, camp: 'groupe', valeur: perte, mitigation: 'sans' },
     }]);
+    expect(get().vessel!.cargo).toEqual(cargo);
   });
 
   it('le dégât suit l’IC de la donnée : dix points d’IC de plus, dix Blessures de plus', () => {

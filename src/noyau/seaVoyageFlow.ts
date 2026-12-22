@@ -101,7 +101,7 @@ import { sceneDuRegistre } from './monde/registreDesScenes';
 import { vehicleCombatant } from '../engine/vehicle';
 import type { StakeRef, VoyageStakeId, SteamBreakdownEntry } from '../data';
 import { hullShipSize, profilNavalDe } from '../engine/coque';
-import { cargoTotalEnc, findCargoById, removeCargo, spoilCargoByEnc, spoilCargoByPct, type CargoLot } from '../engine/cargo';
+import { cargoTotalEnc, findCargoById, removeCargo, spoilCargoByPct, type CargoLot } from '../engine/cargo';
 import {
   installAmount,
   installCost,
@@ -118,7 +118,7 @@ import {
   type PropulsionDuNavire,
 } from '../engine/shipBuild';
 import { COMPETENCE_DU_MODE, estCompetenceDePropulsion, type PropulsionKind } from '../engine/propulsion';
-import { deMonde, formatDice, roll as rollDice, tirer, type RNG, type Tirage } from '../engine/dice';
+import { deMonde, formatDice, tirer, type RNG, type Tirage } from '../engine/dice';
 import { chebyshev } from '../engine/grid';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { rollTest, evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleBrute, auDRRequis } from '../engine/tests';
@@ -626,21 +626,6 @@ export function healVesselHull(get: Get, set: Set, hull: Combatant, amount: numb
   if (plan) set({ travelPlan: { ...plan } });
   persistHullWounds(get, set);
   return j;
-}
-
-/** VOIE D'EAU (lot D #327) : une coque percée/heurtée « gâte 1d10 Enc » de cargaison (MSRC 7 l.101 /
- *  MDG, cf. `engine/cargo.ts`). Route sur la SOURCE UNIQUE `vessel.cargo` via le tronc `spoilCargoByEnc`.
- *  Renvoie le journal (vide si rien à gâter). Câblé sur les avaries de coque EXISTANTES (collision maritime,
- *  coque percée fluviale) — jamais un mécanisme neuf. */
-export function spoilVesselCargoOnLeak(get: Get, set: Set): EntreeDuJournal[] {
-  const vessel = get().vessel;
-  if (!vessel?.cargo?.length) return [];
-  const enc = rollDice(1, 10, battleRng());
-  const r = spoilCargoByEnc(vessel.cargo, enc);
-  if (!r.pertes.length) return [];
-  set({ vessel: { ...vessel, cargo: r.lots } });
-  // MSRC 7 l.101
-  return faitsDeCargaison(get(), vessel.uid, r.pertes.map((p) => ({ ...p, enc: -p.enc })), cargoTotalEnc(r.lots), { libelle: t('sv.sourceVoieDEau') });
 }
 
 /** `propulsionDuNavire` MARITIME de la COQUE `hull` (au `mode` du jour d'un navire mixte), que le schéma
@@ -2630,7 +2615,7 @@ function resolveBoardEvent(get: Get, set: Set, event: SeaEventDef, tiree: Cascad
 }
 
 /** Le navire HEURTE le péril `hazardId` (op `perilDeMer`) : Dégâts = Indice de Collision du péril + M du
- *  navire − BE de coque, voie d'eau, puis empêtrement ou Échouage selon la donnée du péril ; un modificateur
+ *  navire − BE de coque, puis empêtrement ou Échouage selon la donnée du péril ; un modificateur
  *  du navire qui l'évite (`navireMod.evite`) l'écarte. Rend les lignes. MDG 13 l.446, l.471-499 ;
  *  MDG 15 l.181-183, l.229 */
 export function heurterLePeril(get: Get, set: Set, coque: Combatant, hazardId: string, rng: RNG): EntreeDuJournal[] {
@@ -2641,7 +2626,7 @@ export function heurterLePeril(get: Get, set: Set, coque: Combatant, hazardId: s
   const eff = effectiveSeaM(get);
   const dmg = Math.max(0, hazard.ic + (eff.m ?? 1) - Math.floor(effectiveChar(coque, 'endurance', get().catalogue) / 10));
   // MDG 13 l.446/475-499
-  const j = [...damageVesselHull(get, set, coque, dmg, { label: hazard.label }), ...spoilVesselCargoOnLeak(get, set)];
+  const j = damageVesselHull(get, set, coque, dmg, { label: hazard.label });
   // La DONNÉE du péril ouvre l'issue, jamais son id : `entangleChancePct` (l.485) côté empêtrement,
   // `strandChancePct` (l.497/499) côté Échouage — et le garde passe AVANT le dé, symétriquement,
   // pour qu'un péril sans chance n'en consomme aucun.

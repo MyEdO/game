@@ -3951,6 +3951,7 @@ export const fr = {
   'fleuve.malusDuCharpentier': 'Charpentier au lieu de Construction de bateaux',
   'fleuve.reparationDegats': 'Dégâts réparables',
   'fleuve.calfatageLabel': "calfatage d'urgence ({skill} {diff})",
+  'fleuve.voieDEau': 'Voie d’eau',
   'fleuve.voieDEauColmatee': "la voie d'eau est colmatée",
   'fleuve.calfatageRate': 'le calfatage ne tient pas',
   'fleuve.sourceEchouage': 'Échouage',
@@ -4059,7 +4060,6 @@ export const fr = {
   // L'ASPECT du vent, le CÔTÉ de dérive et les Compétences lancées (Voile/Ramer/Résistance) se lisent à la
   // donnée par `refLabel`. ──
   'sv.sourceRepasDeLEquipage': 'Repas de l’équipage',
-  'sv.sourceVoieDEau': "Voie d'eau",
   'sv.forcePace': 'Forcer le rythme',
   'sv.navigation': 'Navigation',
   'sv.progression': 'Progression',

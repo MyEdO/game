@@ -3,6 +3,7 @@ import { entreeDeDonnee, entreeDeJalon, entreeDeRefus, entreeDeSansObjet, ligneD
 import { redigerLEntree } from '../hote/journal';
 import { describe, it, expect, beforeEach, onTestFinished, vi } from 'vitest';
 import { setDesFixes } from '../engine/fixedDie';
+import { faitsDe } from '../engine/faits';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { fixtureText } from '../i18n/fixtureText';
@@ -1782,13 +1783,16 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
       ...get().catalogue['river-perils.json'],
       perils: get().catalogue['river-perils.json'].perils.map((p) => (p.id === 'rochers' ? { ...p, onHit: { hullDamage: 0, holeChancePct: 100 } } : p)),
     } }));
-    set({ party: get().party.map((h) => ({ ...h, aiControlled: true })) });
+    const lots = [{ uid: 'l1', cargoId: 'vin-eau-de-vie', enc: 5, basePriceGold: 1 }, { uid: 'l2', cargoId: 'laine-terre', enc: 7, basePriceGold: 1 }];
+    set({ party: get().party.map((h) => ({ ...h, aiControlled: true })), vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: lots } });
     seedBattleRng(8);
     const detect = {
       id: 'river-peril-0', kind: 'fleuveDetectionDePeril' as const, actorId: get().party[0].id, icon: 'nautique/louvoyage' as const, label: fixtureText('Détection'),
       result: rate, meta: { perilId: 'rochers' },
     };
     const issue = applierDe('fleuveDetectionDePeril')!(get, set, detect, undefined, { steps: [detect], index: 0 });
+    expect(get().vessel!.cargo, 'l’eau gâte la laine, pas le vin en tonneau (MSRC 7 l.105)').toEqual([lots[0]]);
+    expect(faitsDe(issue?.applique ?? []).filter((f) => f.genre === 'chargement')).toMatchObject([{ cible: 'navire-1', contenu: 'cargaison', valeur: -7, total: 5 }]);
     const breche = issue?.insert?.find((s) => s.kind === 'fleuveReparationDeBreche');
     expect(breche?.actorId).toBe(get().party[0].id);
     const [resolue] = runCascadeImmediate(get, set, [breche!]) ?? [];

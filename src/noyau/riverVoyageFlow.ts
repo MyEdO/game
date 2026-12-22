@@ -34,7 +34,6 @@ import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCam
 import {
   damageVesselHull,
   healVesselHull,
-  spoilVesselCargoOnLeak,
   reparationTemporaireFluviale,
   reparationTemporaireTient,
   appliquerLaReparationTemporaire,
@@ -58,6 +57,8 @@ import { RULE_REF } from '../engine/ruleRefs';
 import { deMonde, tirer, type RNG } from '../engine/dice';
 import { strandingPenaltyLine } from '../engine/seaPerils';
 import { effectiveChar } from '../engine/characteristics';
+import { faitsDeCargaison } from './carriers';
+import { cargoTotalEnc, gaterLesLotsNonEtanches } from '../engine/cargo';
 import {
   rollRiverWind, tickRiverWindDay, riverWindEffect, drDuSavoirFluvial,
   riverDayKm, riverDriftKm, navPenaltyMods,
@@ -628,10 +629,21 @@ const AGILITE: TestDesigne = { characteristic: 'agilite' };
 const VOIES_DU_CALFAT: readonly (VoieDuTest & { test: TestDesigne })[] = [SPEC.constructionBateaux, SPEC.charpentier]
   .map((spec) => ({ test: { skill: { id: 'metier', spec } } }));
 
+/** La cargaison non étanche du navire prend l'eau : d10 % de sa valeur d'origine à chaque Round de 6 secondes, donc toute sa
+ *  valeur en dix minutes au plus, avant la fin d'un calfatage de vingt minutes. MSRC 7 l.105, l.117 ; MyEdO/game#2150 */
+function gaterLaCargaison(get: Get, set: Set): Applique {
+  const { vessel, catalogue } = get();
+  if (!vessel?.cargo?.length) return [];
+  const { lots, pertes } = gaterLesLotsNonEtanches(vessel.cargo, catalogue);
+  if (!pertes.length) return [];
+  set({ vessel: { ...vessel, cargo: lots } });
+  return faitsDeCargaison(get(), vessel.uid, pertes.map((p) => ({ ...p, enc: -p.enc })), cargoTotalEnc(lots), { libelle: t('fleuve.voieDEau') });
+}
+
 /** Coque PERCÉE : la cargaison prend l'eau, puis la réparation temporaire de la brèche, étape tenue par qui peut la
  *  tenter ; sans personne, le bateau sombre. MSRC 07 l.101-105, l.113-117 */
 function holeBoat(get: Get, set: Set, tell: (l: EntreeDuJournal[]) => void, idPrefix: string): BuiltCascadeStep[] {
-  tell(spoilVesselCargoOnLeak(get, set));
+  tell(gaterLaCargaison(get, set));
   const { catalogue } = get();
   const minutes = holeSinkMinutes(effectiveChar(get().travelPlan!.vehicle!, 'endurance', catalogue));
   const st = monoStep({
