@@ -1,6 +1,6 @@
 /** La consultation des colonies et des Entreprises, commune à la carte, au lieu et à l'interlude.
  * MyEdO/game#5236, #5481, #6503 */
-import { domainesEnVue, formatMoney, fromBrass, libelleDuStatut, type IconId, type Jeu } from '../noyau/index';
+import { catalogueDu, humanizeRefus, type Catalogue, domainesEnVue, formatMoney, fromBrass, libelleDuStatut, type IconId, type Jeu } from '../noyau/index';
 
 interface FaitDuDomaine { libelle: string; valeur: string }
 export interface EtablissementEnVue { id: string; nom: string; sorte: string; icone?: IconId; vacant?: boolean; entreprise: boolean; faits: FaitDuDomaine[] }
@@ -13,7 +13,8 @@ const occupation = ({ tenant, factions }: { tenant: string | null; factions: str
   ...(factions.length ? [fait('Présences', factions.join(', '))] : []),
 ];
 
-export function domainesDeLaPartie(etat: Jeu): DomaineEnVue[] {
+export function domainesDeLaPartie(etat: Jeu & { readonly catalogue?: Catalogue }): DomaineEnVue[] {
+  const cat = catalogueDu(etat);
   return domainesEnVue(etat).map((lieu) => {
     const { colonie, taille, richesse } = lieu;
     const faits = occupation(lieu);
@@ -34,7 +35,7 @@ export function domainesDeLaPartie(etat: Jeu): DomaineEnVue[] {
       etablissements: lieu.etablissements.map(({ id, nom, sorte, icone, tenue, niveau, effectif, vacant, refus, desc, entreprise, offres }) => {
         const lignes = tenue ? occupation(tenue) : [];
         if (desc) lignes.push(fait('Description', desc));
-        if (refus) lignes.push(fait('Accès', refus));
+        if (refus) lignes.push(fait('Accès', humanizeRefus(refus, cat)));
         if (niveau !== undefined) lignes.push(fait('Niveau', niveau));
         if (effectif !== undefined && effectif !== niveau) lignes.push(fait('Niveau effectif', effectif));
         if (colonie || vacant) lignes.push(fait('Structure', vacant ? 'Vacante' : 'En fonction'));

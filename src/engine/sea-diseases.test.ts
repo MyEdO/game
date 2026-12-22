@@ -42,7 +42,7 @@ const catalogue = catalogueDeTest({
     {
       id: 'mal-de-mer', type: 'maladies', label: 'Mal de mer', source: mdg,
       contractDifficulty: 'complexe', incubation: zeroHeure, duration: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'days' },
-      symptoms: symptomes('malaise', 'nausee'), endTestDifficulty: 'intermediaire', apresGuerison: 'immunite',
+      symptoms: symptomes('malaise', 'nausee'), endTestDifficulty: 'intermediaire', apresGuerison: 'accoutumance',
     },
     {
       id: 'scorbut', type: 'maladies', label: 'Scorbut', source: mdg,

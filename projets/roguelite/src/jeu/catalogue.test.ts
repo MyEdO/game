@@ -23,7 +23,7 @@ import {
   VIVRES_DU_DEPART,
   voieDe,
 } from './index';
-import { sortsDeLaVoie, sortsDuPlan, porterAuNiveau, refLabel, voiesDuTestDeScene, JEU_DU_ROGUELITE } from '../noyau';
+import { sortsDeLaVoie, sortsDuPlan, porterAuNiveau, refLabel, voiesDuTestDeFlux, JEU_DU_ROGUELITE } from '../noyau';
 import { carriereSousLEdition, entreeDe, pasDuPlan, planDe, type Catalogue } from '../../../../src/noyau';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { poserLaBourse, poserLesTrophees } from './bourse.testkit';
@@ -50,7 +50,7 @@ const OFFRES: readonly (readonly [nom: string, cle: Parameters<typeof entreeDe>[
   ['VIVRES_DU_DEPART', 'trappings', VIVRES_DU_DEPART],
   ['DESTINATIONS', 'creatures', DESTINATIONS.flatMap((d) => [...d.meutes.flat(), ...d.elites.flat(), ...d.boss])],
   ['ACTIONS_A_JET (adversaires)', 'creatures', Object.values(ACTIONS_A_JET).flatMap((a) => a.consequence?.type === 'combat' ? a.consequence.adversaires : [])],
-  ['ACTIONS_A_JET (Compétences)', 'skills', Object.values(ACTIONS_A_JET).flatMap((a) => voiesDuTestDeScene(a.epreuve.flux.test, []).map((v) => v.skill?.id ?? '')).filter(Boolean)],
+  ['ACTIONS_A_JET (Compétences)', 'skills', Object.values(ACTIONS_A_JET).flatMap((a) => voiesDuTestDeFlux(a.epreuve.flux.test, []).map((v) => v.skill?.id ?? '')).filter(Boolean)],
   ['PRIERE_DE_SOIN', 'spells', [PRIERE_DE_SOIN]],
   ['MIRACLE_DE_L_HOSPICE', 'spells', [MIRACLE_DE_L_HOSPICE]],
   ['GROUPE_DES_REMEDES', 'weaponGroups', [GROUPE_DES_REMEDES]],

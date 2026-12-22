@@ -12,7 +12,8 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { crochetDuSol } from './objetsAuSol';
 import type { Get, PatchDeFlux, Set as SetFn } from './flowTypes';
 import { armChapterRecapIfDue } from './chapitreRecap';
-import { ouvrirLaFinDeSeance } from './partyFlow';
+import { franchirLEtape, passerLaSeance } from './partyFlow';
+import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import { tableTotale } from '../lib/tableTotale';
 import { tablesPosees, type ClotureApplier, type FragmentDeTables, type PartDeTable } from './tablesPosees';
 import type {
@@ -36,7 +37,7 @@ import type {
 import { WORLD_STEP_OWNER, type PorteurDuFlow } from './pendings';
 import { ouvrirDialogue } from './dialogue';
 import { revealToStep } from './revealStep';
-import { Combatant, type Difficulty, type DiseaseExposure, type LigneDeSource, type ModLine } from '../engine/types';
+import { Combatant, type Difficulty, type DiseaseExposure, type EffectSource, type LigneDeSource, type ModLine } from '../engine/types';
 import { RULE_REF } from '../engine/ruleRefs';
 import { battleRng } from './battleRng';
 import { d10, d100, type RNG } from '../engine/dice';
@@ -81,13 +82,13 @@ import {
   type TestDesigne,
 } from '../engine/skills';
 import { actorStatus, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux, tirerLaReactionAuStatut, type IssueDeReaction } from '../engine/social';
-import { cibleDe, cibleMesuree, probabiliteDeReussite, ISSUE_AVANT_LE_JET, auDRRequis } from '../engine/tests';
+import { cibleDe, cibleMesuree, estJete, probabiliteDeReussite, ISSUE_AVANT_LE_JET, auDRRequis } from '../engine/tests';
 import { constaterDeces, restoreFortune } from '../engine/fortune';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { acquisitionPsychoActive, CALME, calmeDAcquisition } from '../engine/psychology';
 import { ouvrirLeTrauma } from './cibleAcquise';
 import type { FabriqueDId } from '../engine/fabriqueDId';
-import { contexteDeNaissanceDObjet, itemFromGive, giveTrappingLabel, avecObjet, unitesDeLObjet, type TrappingResolver } from '../engine/items';
+import { contexteDeNaissanceDObjet, itemFromGive, giveTrappingLabel, avecObjet, objetsAPrix, unitesDeLObjet, type TrappingResolver } from '../engine/items';
 import type { IdDeCompagnie, IdDeLigneDeButin } from './designations';
 import type { TenantDAuteur } from '../data/schemas/grammaire/faction';
 import { ambitionDuNarratif, documentDuNarratif, indiceDuNarratif, objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
@@ -137,7 +138,8 @@ import { reporterALaProchaineAventure } from './opsDIntermede';
 import { leverAuLieu } from './etatsDesLieux';
 import { apresLaPrise, choixDeRecolte, herbesARecolter, RECOLTE, TERMINER, zonesDeRecolte, type EtatDeRecolte } from './recolte';
 import { AVAILABILITIES, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
-import { surLeDRDuJeteur } from './combat/triggeredTest';
+import { maxBy } from '../engine/pick';
+import { opposedAttackerFreeze, rollFrozenOpposedAttacker, sujetDeLOpposition, surLeDRDuJeteur } from './combat/triggeredTest';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
 import { refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
@@ -179,7 +181,7 @@ import { triggersEnJeu, type TriggerEnJeu } from './monde/decouvertePorteSecrete
 import { caseDuRegard, computeStateVisible, eclairagePourLePorteur } from './visionState';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import type { Pt } from './monde/path';
-import { placerLeCouple } from './monde/spawn';
+import { placerLeCouple, spawnEnemy } from './monde/spawn';
 import { refuserGeste } from './refusVisible';
 import { flowFromEffects } from './monde/flow';
 import {
@@ -218,6 +220,8 @@ import {
   idDeLEtapeEnValidation,
   libererLesPnjsHeberges,
   ancreDeLaCascade,
+  conduireLaSequenceSansSiege,
+  oppositionDeLEtape,
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
 import {
@@ -263,8 +267,8 @@ import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage, r
 import { espacesDEquipageOccupes } from './carriers';
 import { marinsDuRole } from '../engine/shipCritical';
 import { garanti } from '../lib/garanti';
-import { humanizeRefus, refusDit } from './codex/refus';
 import { humanizeFlowSentence } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { ajouterLaPossession } from './possessionsFlow';
 import { possessionLabel, type Possession, type PossessionInput, type PossessionLocation } from '../engine/possession';
 import { effectiveTalents } from '../engine/talentEffects';
@@ -291,6 +295,7 @@ import {
   herosPlaces,
   membreParId,
   placeDuHeros,
+  membresDeLaCompagnieDuGroupe,
   porteurDuFlow,
   positionDuGroupe,
   refusAutreLieu,
@@ -343,15 +348,19 @@ export const revealPurpose = (site: PendingCascade['purpose'], own: boolean) => 
  *  parquée puis reprise). Sous la séquence d'un pilote à contexte hors combat tenue au slot
  *  (`sequenceDuPiloteAContexteHorsCombat`, #4075), la révélation ouvre aussi la sienne : le pilote repris
  *  franchirait l'affichage sans fenêtre, alors qu'il la montre quand il joue l'étape lui-même (slot libre).
- *  ÉMETTEUR UNIQUE de toute révélation. */
+ *  Hors combat et hors de toute application, la séquence que la révélation OUVRE et qu'aucun siège ne tient se joue
+ *  d'office (`conduireLaSequenceSansSiege`, MyEdO/game#6612). ÉMETTEUR UNIQUE de toute révélation. */
 export function pushReveal(
+  get: Get,
   set: SetFn,
   entry: RevealEntry,
   opts?: { table?: CascadeTableDone; purpose?: PendingCascade['purpose']; own?: boolean; faits?: FaitApplique[] },
 ): void {
   const site = opts?.purpose ?? 'affichage';
+  const ouvre = !get().battle && !get().pendingCascade && idDeLEtapeEnValidation() === null;
   pushStep(set, (index) => revealToStep(entry, index, { table: opts?.table, faits: opts?.faits }),
     (s) => (sequenceDuPiloteAContexteHorsCombat(s) ? site : revealPurpose(site, !!opts?.own)(s)));
+  if (ouvre) conduireLaSequenceSansSiege(get, set);
 }
 
 /** Vide la file d'entrées de journal différées (`pendingLogQueue`) → événements de combat. SOURCE
@@ -542,7 +551,7 @@ export function pertesDuCombat(avant: AvantLesPertes, heros: readonly Combatant[
 export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[], destinataires: Readonly<Record<string, string>> = {}): SignalDeSuite {
   const parReceveur = new Map<string, { receveur: Combatant; transferts: NonNullable<LootGear['transfert']>[] }>();
   for (const g of lignes) {
-    const receveur = g.transfert ? choisirHeros(get(), destinataires[g.uid]) : null;
+    const receveur = g.transfert ? choisirHeros(get(), undefined, destinataires[g.uid]) : null;
     if (receveur) parReceveur.set(receveur.id, { receveur, transferts: [...(parReceveur.get(receveur.id)?.transferts ?? []), g.transfert!] });
   }
   for (const { receveur, transferts } of parReceveur.values()) {
@@ -557,11 +566,12 @@ export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[],
 /** applyEffects + fenêtre de loot : hors combat, l'équipement trouvé (giveTrapping sans heroId)
  *  devient ATTRIBUABLE dans `pendingLoot` au lieu d'aller en silence au 1er héros ; l'argent
  *  s'applique à la bourse ET s'affiche ; les textes `journal` du lot deviennent le texte
- *  d'ambiance de la fenêtre. Sans butin (ou en combat : Ramasser/victoire ont leurs flux),
- *  strictement équivalent à applyEffects. Fenêtre déjà ouverte → le butin s'y AJOUTE. */
+ *  d'ambiance de la fenêtre. Sans butin (ou en combat : Ramasser/victoire ont leurs flux, ou porté par
+ *  une compagnie hors du groupe, `porteurDuFlow` : MyEdO/game#7312), strictement équivalent à applyEffects. Fenêtre déjà ouverte → le butin s'y AJOUTE. */
 export function applyEffectsLoot(get: Get, set: SetFn, effects: Effect[], title: string, sl?: number, porteur?: PorteurDuFlow): SignalDeSuite {
   const etat = get();
   if (etat.battle) return applyEffects(get, set, effects, sl, undefined, porteur);
+  if (porteurDuFlow(etat, porteur?.heroId)) return applyEffects(get, set, effects, sl, title, porteur);
   const cat = etat.catalogue;
   const { gear, rest } = gearFromEffects(structuredClone(effects), objetDuNarratif(etat.campaignNarratif, cat), etat.forgerUnId, cat); // #2097
   // #2689
@@ -616,7 +626,7 @@ export function creaturesDeLaRecolte(s: Jeu, cat: Catalogue = catalogueDuProcess
 }
 
 /** Refus du dépeçage de la créature `creatureId` de la victoire : ses pièces sont déjà récoltées ; `null` sinon. */
-export const refusDeDepecer = (s: Jeu, creatureId: string): string | null => (s.pendingVictory?.harvested?.includes(creatureId) ? t('eff.dejaDepecee') : null);
+export const refusDeDepecer = (s: Jeu, creatureId: string): RaisonDuRefus | null => (s.pendingVictory?.harvested?.includes(creatureId) ? { motif: 'piecesDejaRecoltees' } : null);
 
 /** Les créatures que le choix `victoire.depecer` accepte : celles de la récolte que rien ne refuse. ZI 13 */
 export function creaturesADepecer(s: Jeu, cat: Catalogue = catalogueDuProcessus()): string[] {
@@ -702,7 +712,7 @@ function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEffect[])
 export function scheduleDelayedOps(
   get: Get, set: SetFn, target: Combatant,
   op: Extract<import('../engine/ops').GameOp, { op: 'delayed' }>,
-  base: { now: number; label?: string; catalogue?: Catalogue },
+  base: { now: number; label?: string; source?: EffectSource; catalogue?: Catalogue },
   cible: Pick<EffectOp, 'on' | 'heroId'> = { on: 'heros', heroId: target.id },
 ): void {
   const rng = battleRng();
@@ -719,6 +729,7 @@ export function scheduleDelayedOps(
     effet: {
       type: 'ops', ...cible, ops: op.ops,
       ...(base.label ? { label: base.label } : {}),
+      ...(base.source ? { source: base.source } : {}),
       ...(forMin > 0 ? { untilTime: executeAt + forMin } : {}),
     },
   };
@@ -809,7 +820,7 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
     onChoixDeTrait: crochetDuChoixDeTrait(get, set),
   }, e);
   const maintenant = reporterALaProchaineAventure(get, set, c.id, e.ops, ctx);
-  for (const o of maintenant) if (o.op === 'delayed') scheduleDelayedOps(get, set, c, o, { now, label: ctx.label, catalogue });
+  for (const o of maintenant) if (o.op === 'delayed') scheduleDelayedOps(get, set, c, o, { now, label: ctx.label, source: ctx.source, catalogue });
   const rest = maintenant.filter((o) => o.op !== 'delayed');
   if (!rest.length) return [];
   // CANAL op → applier (#1508) : les dés que ces ops DEMANDENT (`demandesDeDes`) passent par la porte
@@ -1340,6 +1351,7 @@ function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp 
     heros: () => env.targets(e.on === 'heros' ? 'heros' : 'groupe', e.heroId).map((c) => c.id),
     ...(cotisation !== undefined ? { cotisation } : {}),
     ...(env.source !== undefined ? { source: env.source } : {}),
+    ...(env.sl !== undefined ? { sl: env.sl } : {}),
   });
   for (const entree of entreesDesOpsDuMonde(lignes)) env.get().ecrireAuJournal(entree);
   return reste.length ? { ...e, ops: reste } : null;
@@ -1397,13 +1409,13 @@ function appliquerALEquipage(env: EffectEnv, equipage: PorteurABord, e: EffectOp
 /** Les `expositions` de l'équipage collectif `equipage` ouvrent chacune sa bande de Contraction. LDB 20 l.25/51 ; MDG 15 l.161 */
 function exposerLEquipage(get: Get, set: SetFn, equipage: PorteurABord, expositions: readonly DiseaseExposure[]): void {
   const cat = get().catalogue;
-  for (const d of contagionsDues(equipage.porteur, expositions, dayIndex(get().gameTime), cat)) {
+  for (const d of contagionsDues(equipage.porteur, expositions, dayIndex(get().gameTime), battleRng(), cat)) {
     openBand(get, set, {
       id: `${MALADIE_DE_L_EQUIPAGE}-${d.disease}`, kind: MALADIE_DE_L_EQUIPAGE, icon: 'medical/infection',
       label: d.label, menace: 'maladie', meta: { disease: d.disease, ...(d.instant ? { instant: true } : {}) },
       stake: combatStakeRef('combat-fin-maladie', { entryId: d.disease }, cat),
       difficulty: d.difficulty,
-      porteurs: [equipage.contraction(d.disease)],
+      porteurs: [equipage.contraction(d.disease, d.sujet)],
       title: d.label, purpose: 'test',
     });
   }
@@ -1483,13 +1495,16 @@ function statutDuTest(spec: FlowTest) {
 const reactionAuStatutActive = (statut: ReturnType<typeof statutDuTest>, cat: Catalogue): boolean =>
   statut !== undefined && regle('social-reaction-au-statut', cat);
 
+/** Une voie d'un Test de flux : le sujet complet de son jet, et sa Difficulté propre s'il en a une. */
+type VoieDeFlux = SujetDuJet & Pick<FlowTest, 'difficulty'>;
+
 /** Les voies du Test `test` : sa Compétence ou sa Caractéristique, puis chacune de ses voies au choix (`ou`), le Savoir
  *  du lieu (`duTrajet`) déplié en un Savoir par spécialisation `savoirs` du trajet (`TrajetEnLecture.savoirs`), chacune
- *  le sujet complet de son jet. EDOC 08 l.27, l.163 */
-export function voiesDuTestDeScene(test: Pick<FlowTest, 'skill' | 'characteristic' | 'ou'>, savoirs: readonly string[]): SujetDuJet[] {
-  return [{ skill: test.skill, characteristic: test.characteristic }, ...(test.ou ?? []).flatMap(({ duTrajet, skill, characteristic }) => (duTrajet
+ *  le sujet complet de son jet, à sa Difficulté quand elle en déclare une. EDOC 08 l.27, l.163 ; CRB 040 l.5 ; Lustria 83 l.117 */
+export function voiesDuTestDeFlux(test: Pick<FlowTest, 'skill' | 'characteristic' | 'ou'>, savoirs: readonly string[]): VoieDeFlux[] {
+  return [{ skill: test.skill, characteristic: test.characteristic }, ...(test.ou ?? []).flatMap(({ duTrajet, skill, characteristic, difficulty }) => (duTrajet
     ? savoirs.map((savoir) => ({ skill: { id: garanti(skill, 'duTrajet', 'Compétence de la voie du trajet').id, spec: savoir }, characteristic: undefined }))
-    : [{ skill, characteristic }]))];
+    : [{ skill, characteristic }]).map((voie) => (difficulty ? { ...voie, difficulty } : voie)))];
 }
 
 /** Les sources du Test à la vue des cases `regarde` pour `acteur`, qui les regarde de sa case (`caseDuRegard`) : aucune
@@ -1504,8 +1519,9 @@ function sourcesDuRegard(s: EtatDeJeu, regarde: readonly Pt[], acteur: Combatant
 
 function preparerLeTestDeScene(
   s: EtatDeJeu, spec: FlowTest, cc: ConditionCtx, parmi: readonly string[] | undefined, cat: Catalogue,
-  options?: { impose: Combatant | undefined; reaction: IssueDeReaction | undefined },
+  options?: { impose: Combatant | undefined; reaction: IssueDeReaction | undefined; groupe: readonly Combatant[] | undefined },
 ) {
+  const groupe = options?.groupe ?? groupeEnJeu(s);
   const imposed = options?.impose;
   if (imposed?.dead) return undefined;
   const groupes = isSocialTest(spec, cat) && spec.vsGroups?.length ? spec.vsGroups : undefined;
@@ -1528,20 +1544,24 @@ function preparerLeTestDeScene(
   if (imposed && !admis(imposed)) return undefined;
   // Sous `parmi` (la `gate` jugée par héros) comme sous un sujet imposé, la décision se lit sur chaque testeur, seul.
   // MDG 15 l.197 ; LDB 23 l.197
-  const commune = parmi || imposed ? undefined : resoudreFlowTest(spec, { cc, groupe: s.party, catalogue: cat });
-  if (commune && !commune.joue) return undefined;
-  const decisionDe = (acteur: Combatant) => commune
-    ?? resoudreFlowTest(spec, { cc: ccDuTesteur(cc, acteur, cat), ...(imposed ? { sujet: imposed } : {}), groupe: s.party, catalogue: cat });
-  const membres = groupeEnJeu(s).filter(admis);
+  const parTesteur = !!parmi || !!imposed;
+  const decisionDe = (acteur: Combatant, voie: FlowTest = spec) => resoudreFlowTest(voie, parTesteur
+    ? { cc: ccDuTesteur(cc, acteur, cat), ...(imposed ? { sujet: imposed } : {}), groupe, catalogue: cat }
+    : { cc, groupe, catalogue: cat });
+  if (!parTesteur && !resoudreFlowTest(spec, { cc, groupe, catalogue: cat }).joue) return undefined;
+  const membres = groupe.filter(admis);
   const acteurDe = (id: string): Combatant => garanti(imposed?.id === id ? imposed : membres.find((c) => c.id === id), id, 'candidat du Test de scène');
   // EDOC 08 l.27, l.163
-  const voies = voiesDuTestDeScene(spec, cc.monde?.trajet?.savoirs ?? []).map((sujet) => ({ test: { ...spec, ...sujet } }));
+  const voies = voiesDuTestDeFlux(spec, cc.monde?.trajet?.savoirs ?? []).map((sujet) => {
+    const test = { ...spec, ...sujet, monde: cc.monde };
+    return { test, difficulty: (acteur: Combatant) => decisionDe(acteur, test).difficulty };
+  });
   const { regarde } = spec;
-  const groupe = candidatsDuTest({
+  const jeu = candidatsDuTest({
     membres,
     ...(imposed ? { impose: imposed } : {}),
     // LDB 12 l.187-197
-    soutiens: (jeteur) => soutiensPossibles(s, jeteur),
+    soutiens: (jeteur) => soutiensPossibles(s, jeteur, groupe),
     eligible: (aidant, jeteur) => (adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true) && !interdit(aidant),
     ...(spec.noSupport ? { sansSoutien: true } : {}),
     dansLaValeur: lignesSociales,
@@ -1549,10 +1569,10 @@ function preparerLeTestDeScene(
     difficulty: (acteur) => decisionDe(acteur).difficulty,
     sources: (acteur: Combatant) => [...(regarde ? sourcesDuRegard(s, regarde, acteur, cat) : []), ...sociauxPsy(acteur).sources],
     surLeDR: (acteur: Combatant) => [...sociauxPsy(acteur).modsDR, ...surLeDRDuJeteur(spec).surLeDR ?? []],
-    sense: spec.sense, modificateurs: spec.modificateurs, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
+    sense: spec.sense, modificateurs: spec.modificateurs, groupes: spec.vsGroups, monde: cc.monde, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
   }, cat);
-  if (!groupe) return undefined;
-  const proposeDecision = decisionDe(groupe.acteur);
+  if (!jeu) return undefined;
+  const proposeDecision = decisionDe(jeu.acteur);
   if (!proposeDecision.joue) return undefined;
   // L'allègement se NOMME : la difficulté affichée porte ce qui l'a permise (compétence ou talent).
   const cause = proposeDecision.allegePar;
@@ -1570,10 +1590,10 @@ function preparerLeTestDeScene(
       ...(tool ? { itemUid: tool.uid } : {}),
     };
   };
-  const voie = groupe.voies && groupe.voie !== undefined
-    ? { voie: groupe.voie, voies: Object.fromEntries(Object.entries(groupe.voies).map(([cle, v]) => [cle, { ...v, candidats: v.candidats.map(habiller) }])) }
+  const voie = jeu.voies && jeu.voie !== undefined
+    ? { voie: jeu.voie, voies: Object.fromEntries(Object.entries(jeu.voies).map(([cle, v]) => [cle, { ...v, candidats: v.candidats.map(habiller) }])) }
     : {};
-  return { candidats: groupe.candidats.map(habiller), ...voie, propose: habiller(groupe.propose), easedBy };
+  return { candidats: jeu.candidats.map(habiller), ...voie, propose: habiller(jeu.propose), easedBy };
 }
 
 /** La ligne du jet que composent les `participants` (`composerLeJet`) et la probabilité (0 à 1) de réussite de son d100
@@ -1595,7 +1615,7 @@ export function previsualiserLeTest(
 }
 
 /** Ouvre la modale d'un Test de compétence — SOURCE UNIQUE (le nœud Flow `test` ET `Effect.test` y
- *  passent). `onSuccess`/`onFailure` = branches (Flows) ; `after` = continuation reprise APRÈS la
+ *  passent), jeté et soutenu par le groupe du Flow de son `porteur` (`effectifDuFlow`). `onSuccess`/`onFailure` = branches (Flows) ; `after` = continuation reprise APRÈS la
  *  branche (suite d'un `sequence`). Choix du meilleur PJ effectif (malus social compris), candidats,
  *  `easierIf`, outil. Retourne false si aucun héros vivant ne peut tenter (le flux continue sans Test). */
 export function openSkillTest(
@@ -1625,7 +1645,7 @@ export function openSkillTest(
   const capDR = capricieux?.dr ?? 0;
   const impose = opts?.actorId ? porteurParId(get(), opts.actorId) : undefined;
   if (opts?.actorId && !impose) return false;
-  const preparation = preparerLeTestDeScene(get(), spec, cc, opts?.parmi, cat, { impose, reaction });
+  const preparation = preparerLeTestDeScene(get(), spec, cc, opts?.parmi, cat, { impose, reaction, groupe: effectifDuFlow(get(), opts?.porteur?.heroId) });
   if (!preparation) return false;
   const { candidats, voie, voies, propose: def, easedBy } = preparation;
   // L'interlocuteur d'un dialogue déclare sur sa fiche ce qu'il est (amateur d'art, de théâtre) : ACE 12 l.60-62.
@@ -1719,12 +1739,12 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
   const lie = lierLaSuite(get, set, { verbe: 'reprendreFlow', flow: structuredClone(flow), label, ...(sl !== undefined ? { sl } : {}), ...suiteDuTest }); // #2097
   if (lie === MAIN_RENDUE) return MAIN_RENDUE;
   // Le Flow d'un porteur se juge sur lui seul (`ccDuTesteur`) : sa bourse, ses objets, ses compétences, sous le
-  // contexte de la compagnie de sa place (`conditionCtxDe`), ses drapeaux compris ; ses Tests aussi. MyEdO/game#7012 ;
-  // MyEdO/game#7105
+  // contexte de la compagnie de sa place (`conditionCtxDe`), ses drapeaux compris ; ses Tests aussi. Porté pour sa
+  // compagnie (`pourSaCompagnie`), il se juge sur elle. MyEdO/game#7012 ; MyEdO/game#7105
   const ccDuFlow = (): ConditionCtx => {
     const s = get();
     const place = porteur !== undefined ? placeDuHeros(s, porteur.heroId) : undefined;
-    return place ? ccDuHeros(s, place) : condCtx(get);
+    return !place ? condCtx(get) : porteur?.pourSaCompagnie ? conditionCtxDe(s, compagnieDeLaPlace(s, place)) : ccDuHeros(s, place);
   };
   /** Le groupe du Flow (`EffectEnv.targets`) : celui de la compagnie de son porteur. MyEdO/game#7105 */
   const groupeDuFlow = () => makeEffectEnv(get, set, sl, label, porteur).targets('groupe');
@@ -1741,7 +1761,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
         const after = reste();
         return ouvrir(() => demanderLesVolontaires(get, set, groupeDuFlow(), volontaires, {
           choiceYes: { kind: 'effet', effet: node.effet },
-          ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}),
+          ...(porteur !== undefined ? { flowPorteur: porteur } : {}),
         }, label, undefined, sl, maladresse), after, after);
       }
       batch.push(node.effet);
@@ -1756,12 +1776,16 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
       // Personne ne peut tenter : on reprend directement la continuation, comme le Test simple.
       if (node.test.chacun) return ouvrir(() => ouvrirLeTestDeChacun(get, set, node, label, ccDuFlow(), groupeDuFlow(), sl, porteur), after, after);
       // Test non joué ou personne ne peut tenter → on reprend directement la continuation. La `gate` et le `testeur`
-      // d'un Flow porté se jugent sur son porteur seul.
+      // d'un Flow porté se jugent sur son porteur seul, ou sur chaque membre de la compagnie pour qui il le porte.
       const cc = ccDuFlow();
-      const porteurEnJeu = porteur !== undefined ? membreParId(get(), porteur.heroId) : undefined;
-      const parmi = testeursAdmis(porteur === undefined ? get().party : porteurEnJeu ? [porteurEnJeu] : [], node.test, cc, get().catalogue);
-      if (porteur !== undefined && parmi && !parmi.includes(porteur.heroId)) return after;
-      const qui = porteur !== undefined ? { actorId: porteur.heroId, porteur } : parmi ? { parmi } : undefined;
+      if (node.test.opposed) return ouvrir(() => ouvrirLeTestOppose(get, set, node, label, cc, porteur), after, after);
+      const seul = porteur?.pourSaCompagnie ? undefined : porteur?.heroId;
+      const porteurEnJeu = seul !== undefined ? membreParId(get(), seul) : undefined;
+      const parmi = testeursAdmis(porteur === undefined ? get().party : seul === undefined ? groupeDuFlow() : porteurEnJeu ? [porteurEnJeu] : [], node.test, cc, get().catalogue);
+      if (seul !== undefined && parmi && !parmi.includes(seul)) return after;
+      // LDB 09 l.30 ; CRB 020 l.17
+      if (porteurEnJeu && !voiesDuTestDeFlux(node.test, cc.monde?.trajet?.savoirs ?? []).some((v) => !v.skill || possesses(porteurEnJeu, v.skill, get().catalogue))) return { kind: 'sequence', etapes: [node.echec, after] };
+      const qui = { ...(seul !== undefined ? { actorId: seul } : parmi ? { parmi } : {}), ...(porteur !== undefined ? { porteur } : {}) };
       return ouvrir(() => openSkillTest(get, set, node.test, cc, node.reussite, node.echec, qui), after, after);
     },
     choix: (node, reste) => {
@@ -1780,6 +1804,12 @@ const detailDeBranche = (f: Flow | undefined, cat: Catalogue): { detail?: string
   const detail = f ? humanizeFlowSentence(f, [], cat) : '';
   return detail ? { detail } : {};
 };
+
+/** La cause qui ferme la branche `f` à `decideur` : elle lui demande un bien de prix (`objetPerdu`), il n'en a aucun
+ *  (`objetsAPrix`). Lustria 83 l.116-117 */
+const refusDuBienALaisser = (f: Flow | undefined, decideur: Combatant, cat: Catalogue): { refus?: RaisonDuRefus } =>
+  (f?.kind === 'effet' && f.effet.type === 'ops' && f.effet.ops.some((o) => o.op === 'objetPerdu') && !objetsAPrix(decideur, cat).length
+    ? { refus: { motif: 'sansBienDePrix' } } : {});
 
 /**
  * Ouvre la DÉCISION d'un nœud `choix` d'un Flow de scène (`runFlow`) : une étape de choix `choixDeFlux`
@@ -1800,7 +1830,7 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
     const votants = herosPlaces(s).filter((h) => !h.dead && investi[h.id] !== undefined && (!s.interlude || s.interlude.perHero[h.id]));
     return demanderLesVolontaires(get, set, votants, node.invite, {
       choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowUnanime: true,
-      ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}),
+      ...(porteur !== undefined ? { flowPorteur: porteur } : {}),
     }, label, node.icon, sl, maladresse);
   }
   const decideur = porteur !== undefined ? membreParId(get(), porteur.heroId) : meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
@@ -1809,13 +1839,13 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
   if (prix && refusDuPrix(get(), prix)) return false;
   openChoice(get, set, {
     title: label, purpose: 'test', icon: node.icon ?? 'interface/reflexion',
-    id: `choixDeFlux-${node.invite}`, kind: 'choixDeFlux', actorId: decideur.id, label: dataLabel(node.invite),
+    id: idDansLaSequence(get, 'choixDeFlux', 'test'), kind: 'choixDeFlux', actorId: decideur.id, label: dataLabel(node.invite),
     options: [
       { key: 'oui', label: dataLabel(avecLeMontant(node.invite, prix?.montant)), ...detailDeBranche(node.oui, get().catalogue) },
-      { key: 'non', label: t('opt.renoncer'), ...detailDeBranche(node.non, get().catalogue) },
+      { key: 'non', label: t('opt.renoncer'), ...detailDeBranche(node.non, get().catalogue), ...refusDuBienALaisser(node.non, decideur, get().catalogue) },
     ],
     defaultChoice: 'oui',
-    meta: { differeLaSuite: true, choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowLabel: label, ...(prix ? metaDuPrix(prix) : {}), ...(sl !== undefined ? { flowSl: sl } : {}), ...(maladresse ? { flowMaladresse: maladresse } : {}), ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}) },
+    meta: { differeLaSuite: true, choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowLabel: label, ...(prix ? metaDuPrix(prix) : {}), ...(sl !== undefined ? { flowSl: sl } : {}), ...(maladresse ? { flowMaladresse: maladresse } : {}), ...(porteur !== undefined ? { flowPorteur: porteur } : {}) },
   });
   return true;
 }
@@ -1823,30 +1853,85 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
 /**
  * Ouvre le Test d'un nœud `test` que chaque héros fait (`chacun`) : une bande (`openBand`) d'une rangée par héros du
  * `groupe` du Flow qu'admet la `gate`, sous le contexte `cc` du Flow, chacune à la Difficulté que sa décision lui donne,
- * d'agrégat `tous` ; son applier `testDeChacun` joue la branche du verdict sous le `porteur` du Flow, porteuse de la
- * suite (`differeLaSuite`). `false` : personne ne peut tenter. EDOC 08 l.227 ; MyEdO/game#7105
+ * sur sa meilleure voie (`voieDuHeros`) ; son applier `testDeChacun` joue la branche du verdict commun (`tous`,
+ * `unSuffit`) sous le `porteur` du Flow, ou celle de chacun sous lui (`pourSoi`), porteuse de la suite (`differeLaSuite`).
+ * `false` : personne ne peut tenter. EDOC 08 l.227 ; Lustria 83 l.114-127 ; MyEdO/game#7105
  */
 function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], sl?: number, porteur?: PorteurDuFlow): boolean {
   const cat = get().catalogue;
   const parmi = testeursAdmis(groupe, node.test, cc, cat);
   const pont = activeSeaPrecipitation(get);
+  const voies = voiesDuTestDeFlux(node.test, cc.monde?.trajet?.savoirs ?? []);
   const porteurs = groupe.filter((h) => !parmi || parmi.includes(h.id)).flatMap((actor) => {
     const decision = resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, actor, cat), sujet: actor, catalogue: cat });
-    return decision.joue ? [{ actor, difficulty: decision.difficulty, ligne: { test: { ...decision.sujet, sense: node.test.sense, modificateurs: node.test.modificateurs }, pont, ...surLeDRDuJeteur(node.test) } }] : [];
+    if (!decision.joue) return [];
+    const { difficulty = decision.difficulty, ...sujet }: VoieDeFlux = voieDuHeros(actor, voies, decision.difficulty, node.test.sense, cat) ?? decision.sujet;
+    return [{ actor, difficulty, ligne: { test: { ...sujet, sense: node.test.sense, modificateurs: node.test.modificateurs, monde: cc.monde }, pont, ...surLeDRDuJeteur(node.test) } }];
   });
   if (!porteurs.length) return false;
   openBand(get, set, {
     id: idDansLaSequence(get, 'testDeChacun', 'test'), kind: 'testDeChacun', icon: 'navigation/des', label: dataLabel(node.test.label, testSkillLabel(node.test, cat) ?? label),
-    aggregate: 'tous', difficulty: resoudreFlowTest(node.test, { cc, catalogue: cat }).difficulty, porteurs,
+    aggregate: node.test.chacun === 'unSuffit' ? 'unSuffit' : node.test.chacun === 'pourSoi' ? 'none' : 'tous',
+    difficulty: resoudreFlowTest(node.test, { cc, catalogue: cat }).difficulty, porteurs,
     ...(node.test.stake ? { stake: node.test.stake } : {}),
     ...(node.test.requireSL ? { requireSL: node.test.requireSL } : {}),
     meta: {
       differeLaSuite: true, onSuccess: node.reussite, onFail: node.echec, flowLabel: label, ...(sl !== undefined ? { flowSl: sl } : {}),
-      ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}),
+      ...(porteur !== undefined ? { flowPorteur: porteur } : {}),
     },
     title: label, purpose: 'test',
   });
   return true;
+}
+
+/** La voie d'un Test au choix la plus sûre pour `heros` (`probabiliteDeReussite`) parmi celles qu'il peut tenter, sa Difficulté propre
+ *  ou `difficulty` comprise ; `undefined` sans choix, ou s'il n'en tente aucune. LDB 12 l.195 ; Lustria 83 l.117 */
+function voieDuHeros(heros: Combatant, voies: readonly VoieDeFlux[], difficulty: Difficulty, sense: FlowTest['sense'], cat: Catalogue): VoieDeFlux | undefined {
+  const chance = ({ difficulty: propre = difficulty, ...sujet }: VoieDeFlux) => probabiliteDeReussite(cibleDe(rollStep({ actor: heros, test: { ...sujet, sense }, difficulty: propre }, cat)), undefined, cat);
+  return voies.length > 1 ? maxBy(voies.filter((v) => peutTenter(heros, v, cat)), chance)?.item : undefined;
+}
+
+/**
+ * Ouvre le Test OPPOSÉ d'un nœud `test` hors combat (`FlowTest.opposed.adversaire`) : le porteur du Flow, sinon le meneur du
+ * groupe, jette contre la fiche de l'adversaire, dont le jet est figé (`rollFrozenOpposedAttacker`) sous ses
+ * `modificateurs` ; les `bonus` dont la Condition est vraie s'ajoutent à son DR. L'applier `testOppose` joue la branche du
+ * verdict au DR net, porteuse de la suite (`differeLaSuite`). `false` : le Test ne se joue pas. LDB 12 l.160-166 ;
+ * DSLF 060 l.51, l.55
+ */
+function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, porteur?: PorteurDuFlow): boolean {
+  const cat = get().catalogue;
+  const opp = garanti(node.test.opposed, label, 'opposition du Test');
+  const adversaire = garanti(opp.adversaire, label, 'adversaire du Test hors combat');
+  const hero = porteur !== undefined ? membreParId(get(), porteur.heroId) : meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
+  if (!hero || hero.dead) return false;
+  const siennes = ccDuTesteur(cc, hero, cat);
+  const decision = resoudreFlowTest(node.test, { cc: siennes, sujet: hero, catalogue: cat });
+  if (!decision.joue) return false;
+  const rival = spawnEnemy({ ref: adversaire.id }, get().forgerUnId('assaillant'), undefined, undefined, cat);
+  const vaut = ({ when }: { when?: Condition }) => !when || evalCondition(when, siennes, cat);
+  const ref = porteur?.source === undefined ? undefined : { category: 'effectTableRows', id: porteur.source } as const;
+  const surLaCible = (opp.modificateurs ?? []).filter(vaut).map((m) => ({ label: m.label, value: Math.round(valeurSansTirage(m.mod, rival, cat)), famille: 'circonstance' as const, ref }));
+  const bonusSL = (opp.bonus ?? []).filter(vaut).reduce((n, b) => n + b.dr, node.test.bonusSL ?? 0);
+  const aT = rollFrozenOpposedAttacker(rival, sujetDeLOpposition(opp), decision.declaree, opp.attackerBonusSL, cat, surLaCible.length ? { surLaCible } : {});
+  const skillLabel = testSkillLabel(node.test, cat) ?? label;
+  const etape = monoStep({
+    id: idDansLaSequence(get, 'testOppose', 'test'), kind: 'testOppose', icon: 'navigation/des', rollLabel: skillLabel,
+    actor: hero, ligne: { test: decision.sujet }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: node.test.stake,
+    meta: {
+      differeLaSuite: true, onSuccess: node.reussite, onFail: node.echec, flowLabel: label,
+      opposed: { aT, attackerName: nomDe(rival), ...opposedAttackerFreeze(opp), difficulty: decision.declaree, ...(bonusSL ? { bonusSL } : {}), ...(opp.defenderMustWin ? { defenderMustWin: true } : {}) },
+      ...(porteur !== undefined ? { flowPorteur: porteur } : {}),
+    },
+  }, cat);
+  if (!etape) return false;
+  openSequence(get, set, { title: label, icon: 'navigation/des', purpose: 'test', steps: [etape] });
+  return true;
+}
+
+/** Joue la branche `branche` d'un Test de Flow de l'étape `step`, sous le libellé et le porteur du Flow qui l'a ouvert, au DR
+ *  `sl`. */
+function jouerLaBranche(get: Get, set: SetFn, step: CascadeStep, branche: Flow | undefined, sl: number | undefined): void {
+  jouerFlowEntier(runFlow(get, set, branche ?? EMPTY_FLOW, step.meta?.flowLabel, sl, step.meta?.flowPorteur));
 }
 
 /** Les héros vivants de `heros` qui ouvrent la `gate` du Test, évaluée sur chacun seul. MDG 15 l.197, l.231 */
@@ -1877,7 +1962,7 @@ export function ccDuHeros(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, place: Pl
  */
 function demanderLesVolontaires(
   get: Get, set: SetFn, votants: readonly Combatant[], question: string,
-  suite: Pick<CascadeStepMeta, 'choiceYes' | 'choiceNo' | 'flowUnanime' | 'flowPorteur' | 'flowSource'>,
+  suite: Pick<CascadeStepMeta, 'choiceYes' | 'choiceNo' | 'flowUnanime' | 'flowPorteur'>,
   label: string, icon: IconId | undefined, sl?: number, maladresse?: true,
 ): boolean {
   if (!votants.length) { get().ecrireAuJournal(entreeDeSansObjet(dataLabel(question), { motif: 'sansVolontaire' })); return false; }
@@ -1917,7 +2002,7 @@ export interface EffectEnv {
   /** Cibles d'un effet `party`/`hero` (héros vivants concernés, bon ensemble) — `effectTargets`. */
   targets(on: 'groupe' | 'heros', heroId?: string): Combatant[];
   /**
-   * Héros choisi, lu là où le jeu le lit : chaque membre du groupe pris dans la file de combat en
+   * Héros choisi, lu là où le jeu le lit : chaque membre du groupe du Flow (`effectifDuFlow`) pris dans la file de combat en
    * combat (`inBattleId`), sinon au groupe. `heroId` désigne ; absent, `pick(heros)` rend l'index
    * (−1 = abandon), et sans `pick` le premier. `null` : aucun.
    */
@@ -1943,15 +2028,11 @@ function makeEffectEnv(get: Get, set: SetFn, sl?: number, label?: string, porteu
     label,
     ...(porteur?.source !== undefined ? { source: porteur.source } : {}),
     ...(porteur !== undefined ? { porteurId: porteur.heroId } : {}),
-    pushReveal: (entry) => pushReveal(set, entry),
-    // Le groupe d'un Flow porté par une compagnie de l'IA est son effectif vivant. MyEdO/game#7105
-    targets: (on, heroId) => {
-      const cotisation = on === 'groupe' ? porteurDuFlow(get(), porteur?.heroId) : undefined;
-      return cotisation ? porteursDeLaCotisation(get(), cotisation).filter((h) => !h.dead) : effectTargets(get(), on, heroId ?? porteur?.heroId);
-    },
-    hero: (heroId, pick) => choisirHeros(get(), heroId, pick),
+    pushReveal: (entry) => pushReveal(get, set, entry),
+    targets: (on, heroId) => ciblesDuFlow(get(), porteur?.heroId, on, heroId),
+    hero: (heroId, pick) => choisirHeros(get(), porteur?.heroId, heroId, pick),
     mutateHero: (heroId, mutate, pick) => {
-      const chosen = choisirHeros(get(), heroId, pick);
+      const chosen = choisirHeros(get(), porteur?.heroId, heroId, pick);
       if (chosen) set((s: Jeu) => ecrireActeur(s, chosen.id, mutate));
       return chosen;
     },
@@ -1969,11 +2050,23 @@ export function adjacentAuMeneur(s: Pick<EtatDeJeu, 'battle' | 'scene'>, meneur:
   };
 }
 
-/** Le héros d'un Effet : celui que désigne `heroId` (`membreParId`) ; sans lui, celui du groupe que `pick` choisit,
- *  le premier par défaut. */
-function choisirHeros(s: Jeu, heroId: string | undefined, pick?: (heros: Combatant[]) => number): Combatant | null {
+/** L'effectif vivant de la compagnie que sert un Flow porté par le héros `porteurId` (`porteurDuFlow`), qui en est le
+ *  groupe ; absent : le groupe de la partie. MyEdO/game#7105, MyEdO/game#7312 */
+function effectifDuFlow(s: Jeu, porteurId: string | undefined): Combatant[] | undefined {
+  const cotisation = porteurDuFlow(s, porteurId);
+  return cotisation && porteursDeLaCotisation(s, cotisation).filter((h) => !h.dead);
+}
+
+/** Les cibles `on` d'un Effet du Flow porté par le héros `porteurId` : le groupe du Flow (`effectifDuFlow`), ou le héros
+ *  désigné, son porteur par défaut (`effectTargets`). */
+const ciblesDuFlow = (s: Jeu, porteurId: string | undefined, on: 'groupe' | 'heros', heroId?: string): Combatant[] =>
+  (on === 'groupe' ? effectifDuFlow(s, porteurId) : undefined) ?? effectTargets(s, on, heroId ?? porteurId);
+
+/** Le héros d'un Effet : celui que désigne `heroId` (`membreParId`) ; sans lui, celui que `pick` choisit, le premier par
+ *  défaut, dans le groupe du Flow porté par `porteurId` (`effectifDuFlow`). */
+function choisirHeros(s: Jeu, porteurId: string | undefined, heroId: string | undefined, pick?: (heros: Combatant[]) => number): Combatant | null {
   if (heroId) return membreParId(s, heroId) ?? null;
-  const heros = s.party.map((h) => actorIn(s, h.id) ?? h);
+  const heros = effectifDuFlow(s, porteurId) ?? s.party.map((h) => actorIn(s, h.id) ?? h);
   return heros[pick ? pick(heros) : 0] ?? null;
 }
 
@@ -2071,8 +2164,9 @@ const sansRefus = (): null => null;
 /** Une affliction sans cible ne fait rien : son refus. PUR. */
 const refusSansCible = (cibles: readonly Combatant[]): RaisonDuRefus | null => (cibles.length ? null : { motif: 'aucuneCible' });
 
-/** Un effet sur le héros `heroId` (`choisirHeros`, celui que lit son `apply`) ne fait rien sans lui : son refus. PUR. */
-const refusSansHeros = (s: Jeu, heroId?: string): RaisonDuRefus | null => (choisirHeros(s, heroId) ? null : { motif: 'aucuneCible' });
+/** Un effet sur le héros `heroId`, dans un Flow porté par `porteurId` (`choisirHeros`, celui que lit son `apply`), ne
+ *  fait rien sans lui : son refus. PUR. */
+const refusSansHeros = (s: Jeu, porteurId: string | undefined, heroId: string | undefined): RaisonDuRefus | null => (choisirHeros(s, porteurId, heroId) ? null : { motif: 'aucuneCible' });
 
 /** Les cibles des ops `e`, le héros `heroId` pour `heros`, sinon celles du Flow (`cibles`, `EffectEnv.targets`) ; la
  *  compagnie se choisit explicitement pour un effet hors scène ; `porteurs`, les porteurs de la compagnie de la place du
@@ -2093,24 +2187,24 @@ function ciblesDesOperations(s: Jeu, on: 'groupe' | 'porteurs' | 'heros', e: Eff
 /** Le refus des ops de scène `e` : le refus déclaré d'une de ses ops du monde (`refusDOpDuMonde`) ; puis, quand aucune
  *  ne trouve sa cible : ni op du monde hors des héros visés (`seJoueSurLesHerosVises`) jouée sans référent
  *  (`exigeUnReferent`) ou avec le sien (`resoudreLesOpsDuMonde`), ni navire visé (`navireVise`), ni titulaire du rôle
- *  (`marinsDuRole`), ni groupe ou héros visé (`effectTargets`). PUR. */
-function refusDesOps(s: Jeu & Partial<CatalogueDeLaPartie>, e: EffectOp): RaisonDuRefus | null {
-  const refus = e.ops.map((o) => refusDOpDuMonde(s, o)).find((r) => r !== null);
+ *  (`marinsDuRole`), ni groupe ou héros visé par le Flow de `porteurId` (`ciblesDuFlow`). PUR. */
+function refusDesOps(s: Jeu & Partial<CatalogueDeLaPartie>, e: EffectOp, porteurId: string | undefined): RaisonDuRefus | null {
+  const refus = e.ops.map((o) => refusDOpDuMonde(s, o, porteurId)).find((r) => r !== null);
   if (refus !== undefined) return refus;
   if (e.ops.some((o) => estOpDuMonde(o) && !seJoueSurLesHerosVises(o) && (!exigeUnReferent(o) || referentDeScene(s, porteeDeLOpDuMonde(o))))) return null;
   const on = e.on ?? 'groupe';
   if (on === 'navire') return navireVise(s) ? null : { motif: 'sansNavire' };
   if (typeof on === 'object' && 'role' in on) return marinsDuRole(effectTargets(s, 'groupe'), on.role.id).length ? null : { motif: 'roleSansTitulaire', role: { id: on.role.id } };
-  return on === 'groupe' || on === 'porteurs' || on === 'heros' ? refusSansCible(ciblesDesOperations(s, on, e, e.heroId, (o, h) => effectTargets(s, o, h))) : null;
+  return on === 'groupe' || on === 'porteurs' || on === 'heros' ? refusSansCible(ciblesDesOperations(s, on, e, e.heroId, (o, h) => ciblesDuFlow(s, porteurId, o, h))) : null;
 }
 
 /** L'apprenti du sort de l'effet `learnSpell` (`verdictApprentissage`), ou la raison qu'il n'y en ait pas ; `null` sans
  *  sort au catalogue. LDB 46 l.14-20 ; PUR. */
-function apprentiDuSort(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'learnSpell' }>): { sp: SpellData; who: Combatant } | { refus: RaisonDuRefus } | null {
+function apprentiDuSort(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string | undefined, e: Extract<Effect, { type: 'learnSpell' }>): { sp: SpellData; who: Combatant } | { refus: RaisonDuRefus } | null {
   const cat = catalogueDu(s);
   const sp = entreeDe('spells', e.sort.id, cat);
   if (!sp) return null;
-  const who = choisirHeros(s, e.heroId, (heros) => heros.findIndex((h) => verdictApprentissage(h, sp, cat) === 'eligible'));
+  const who = choisirHeros(s, porteurId, e.heroId, (heros) => heros.findIndex((h) => verdictApprentissage(h, sp, cat) === 'eligible'));
   if (!who) return { refus: e.heroId ? { motif: 'herosInconnu', id: e.heroId } : { motif: 'sansApprenti', sort: { id: sp.id } } };
   const verdict = verdictApprentissage(who, sp, cat);
   if (verdict === 'eligible') return { sp, who };
@@ -2242,9 +2336,9 @@ const refusDuMissileHorsCombat = (s: Pick<Jeu, 'battle'>, spell: SpellData): Rai
   (!s.battle && isMagicMissile(spell) ? { motif: 'projectileSansCible', sort: { id: spell.id } } : null);
 
 /** Les soutiens possibles du meneur `a` : en bataille non terminée, son camp (`campOf`) ; après le report et hors
- *  combat, le groupe engagé (`groupeEnJeu`). LDB 12 l.187-196 ; PUR. */
-function soutiensPossibles(s: EtatDeJeu, a: Combatant): Combatant[] {
-  return s.battle && !s.battle.over ? acteursEnJeu(s).filter((c) => campOf(c) === campOf(a) && !c.dead) : groupeEnJeu(s);
+ *  combat, le `groupe` du Test, par défaut le groupe engagé (`groupeEnJeu`). LDB 12 l.187-196 ; PUR. */
+function soutiensPossibles(s: EtatDeJeu, a: Combatant, groupe: readonly Combatant[] = groupeEnJeu(s)): readonly Combatant[] {
+  return s.battle && !s.battle.over ? acteursEnJeu(s).filter((c) => campOf(c) === campOf(a) && !c.dead) : groupe;
 }
 
 /** Les candidats du Test étendu `e` dans le groupe engagé (`groupeEnJeu`), soutenus par `soutiensPossibles`, chacun à sa
@@ -2312,11 +2406,11 @@ function soigneurDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<
 
 /** Chaque acte du soin payant `e` sur le membre `patientId`, son tarif et son refus à l'infirmerie
  *  (`refusDeLActeALInfirmerie`), sans l'ouvrir ; sinon la raison que le soigneur ne soigne pas. PUR. */
-export function actesDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'medicalAid' }>, patientId: string): (MedicNpc['acts'][number] & { refus: string | null })[] | { refus: string } {
+export function actesDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'medicalAid' }>, patientId: string): (MedicNpc['acts'][number] & { refus: RaisonDuRefus | null })[] | { refus: RaisonDuRefus } {
   const npc = soigneurDuSoinPayant(s, e);
-  if ('refus' in npc) return { refus: humanizeRefus(npc.refus, catalogueDu(s)) };
+  if ('refus' in npc) return { refus: npc.refus };
   const infirmerie = { ...s, medic: { npc, patientId }, pendingSurgery: null };
-  return npc.acts.map((a) => ({ ...a, refus: refusDit(refusDeLActeALInfirmerie(infirmerie, a.act), catalogueDu(s)) }));
+  return npc.acts.map((a) => ({ ...a, refus: refusDeLActeALInfirmerie(infirmerie, a.act) }));
 }
 
 /**
@@ -2435,26 +2529,20 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         ...(montantAuSolde === undefined ? {} : { montantAuSolde }),
       };
       const tenue = e.pendantJours === undefined ? {} : { tenue: { minutes: e.pendantJours * MINUTES_PER_DAY } };
-      poserLObjectif(env, { id: e.id, titre: e.titre, text: texte, deadline, ...(e.quand ? { quand: e.quand } : {}), ...(porteur ? { porteur } : {}), ...paie, ...(e.auSolde ? { auSolde: e.auSolde } : {}), ...tenue });
+      poserLObjectif(env.get, env.set, { id: e.id, titre: e.titre, text: texte, deadline, ...(e.quand ? { quand: e.quand } : {}), ...(porteur ? { porteur } : {}), ...paie, ...(e.auSolde ? { auSolde: e.auSolde } : {}), ...tenue });
     },
   },
   poserAmbition: {
     group: 'Narration', label: libelleEffet('poserAmbition'), icon: 'outil-de-carte/depart',
     make: () => ({ type: 'poserAmbition', ambitionId: '' }),
     // Une Ambition de groupe va au porteur du Flow, la partie sans héros. LDB 05 l.816 ; MyEdO/game#7020
-    refusDOuverture: (e, s) => (ambitionDuNarratif(s.campaignNarratif)(e.ambitionId)?.groupe === undefined ? refusSansHeros(s, e.heroId) : null),
+    refusDOuverture: (e, s, porteurId) => (ambitionDuNarratif(s.campaignNarratif)(e.ambitionId)?.groupe === undefined ? refusSansHeros(s, porteurId, e.heroId) : null),
     apply: (e, env) => {
-      // Toutes les étapes d'un coup, la première au sommet de la pile : chacune se solde par son `quand`. MyEdO/game#7019
       const ambition = garanti(ambitionDuNarratif(env.get().campaignNarratif)(e.ambitionId), e.ambitionId, 'Ambition du narratif');
       const designe = e.heroId ?? env.porteurId;
       const heros = ambition.groupe === undefined ? env.hero(designe) : undefined;
       if (ambition.groupe === undefined && !heros) return;
-      const porteur = heros ? { heros: heros.id } : porteurDuFlow(env.get(), designe);
-      // Une étape n'a qu'une phrase : elle lui sert de titre et de texte. MyEdO/game#7024
-      for (const etape of [...ambition.etapes].reverse()) {
-        const texte = garanti(etape.desc, etape.id, 'texte de l’étape matérialisé');
-        poserLObjectif(env, { id: etape.id, titre: texte, text: texte, quand: structuredClone(etape.quand), ...(porteur ? { porteur } : {}) });
-      }
+      poserLesEtapes(env.get, env.set, ambition, heros ? { heros: heros.id } : porteurDuFlow(env.get(), designe));
     },
   },
   clearObjective: {
@@ -2520,7 +2608,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   giveTrapping: {
     group: 'Récompenses', label: libelleEffet('giveTrapping'), icon: 'objet/divers',
     make: () => ({ type: 'giveTrapping', custom: '' }),
-    refusDOuverture: (e, s) => refusSansHeros(s, e.heroId),
+    refusDOuverture: (e, s, porteurId) => refusSansHeros(s, porteurId, e.heroId),
     apply: (e, env) => {
       const destinataire = env.hero(e.heroId);
       const etat = env.get();
@@ -2544,7 +2632,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   givePossession: {
     group: 'Récompenses', label: libelleEffet('givePossession'), icon: 'objet/divers',
     make: (cat) => ({ type: 'givePossession', nature: 'bete', ref: { id: creatureSemee(cat), type: 'creature' } }),
-    refusDOuverture: (e, s) => refusSansHeros(s, e.heroId) ?? (e.auLieu && positionDuGroupe(s) === null ? { motif: 'horsDesLieux' } : null),
+    refusDOuverture: (e, s, porteurId) => refusSansHeros(s, porteurId, e.heroId) ?? (e.auLieu && positionDuGroupe(s) === null ? { motif: 'horsDesLieux' } : null),
     apply: (e, env) => {
       const owner = env.hero(e.heroId ?? env.porteurId);
       // Le navire au choix se résout à la composition de l'Activité (`flowDeLActivite`).
@@ -2587,10 +2675,10 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   learnSpell: {
     group: 'Récompenses', label: libelleEffet('learnSpell'), icon: 'magie/puissance',
     make: () => ({ type: 'learnSpell', sort: { id: '' }, heroId: '' }),
-    refusDOuverture: (e, s) => { const a = apprentiDuSort(s, e); return a && 'refus' in a ? a.refus : null; },
+    refusDOuverture: (e, s, porteurId) => { const a = apprentiDuSort(s, porteurId, e); return a && 'refus' in a ? a.refus : null; },
     apply: (e, env) => {
       // LDB 46 l.14-20, #1702, #2312.
-      const a = apprentiDuSort(env.get(), e);
+      const a = apprentiDuSort(env.get(), env.porteurId, e);
       if (!a) return;
       if ('refus' in a) return void env.get().ecrireAuJournal(entreeDeRefus(a.refus));
       const { sp, who } = a;
@@ -2620,7 +2708,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'sessionEnd' }),
     refusDOuverture: sansRefus,
     // La fin de séance est celle du porteur du Flow (`porteurDuFlow`) : seule la partie en a une. MyEdO/game#7093
-    apply: (_e, env) => { if (porteurDuFlow(env.get(), env.porteurId) === undefined) ouvrirLaFinDeSeance(env.set); },
+    apply: (_e, env) => { if (porteurDuFlow(env.get(), env.porteurId) === undefined) passerLaSeance(env.get, env.set); },
   },
   openCharacterCreator: {
     group: 'Récompenses', label: libelleEffet('openCharacterCreator'), icon: 'interface/ajouter',
@@ -2633,14 +2721,15 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'restoreFortune' }),
     refusDOuverture: sansRefus,
     apply: (_e, env) => {
-      // LDB 17 l.41
-      const { catalogue, party } = env.get();
+      // LDB 17 l.41 ; CRB 076 l.73
+      const { catalogue } = env.get();
       const source = { libelle: libelleEffet('restoreFortune') };
-      const faits = party.flatMap((h) => {
+      const membres = membresDeLaCompagnieDuGroupe(env.get());
+      const faits = membres.flatMap((h) => {
         const { fait } = restoreFortune(h, catalogue);
         return fait ? [entreeDeFait(h, fait, source)] : [];
       });
-      env.set((s: Jeu) => ecrireActeur(s, idsDuGroupe(s), (h) => restoreFortune(h, catalogue).heros));
+      env.set((s: Jeu) => ecrireActeur(s, membres.map((h) => h.id), (h) => restoreFortune(h, catalogue).heros));
       env.get().ecrireAuJournal(faits);
     },
   },
@@ -2674,7 +2763,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   ops: {
     group: 'Afflictions', label: libelleEffet('ops'), icon: 'mecanique/modificateur',
     make: () => ({ type: 'ops', on: 'groupe', ops: [{ op: 'wounds', amount: 5 }] }),
-    refusDOuverture: (e, s) => refusDesOps(s, e),
+    refusDOuverture: (e, s, porteurId) => refusDesOps(s, e, porteurId),
     apply: (feuilleAuthoree, env) => {
       // EffectOp : applique les GameOps (vocabulaire mécanique des sorts) à la cible de SCÈNE
       // (`party`/`hero`, défaut `party`). `applyLeafOps` = SOURCE UNIQUE : contexte de FEUILLE
@@ -2770,7 +2859,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // Hors combat, l'atterrissage du groupe est une POSE : `poserLeGroupe` (déclencheurs, cap du groupe).
       // Un `to` où le groupe ne se pose pas (faute d'authoring, levée par `refs`) REFUSE l'Effet entier.
       const refus = refusDeLaChute(env.get(), e);
-      if (refus) return void refuserGeste(env.get, env.set, humanizeRefus(refus, env.get().catalogue));
+      if (refus) return void refuserGeste(env.get, env.set, refus);
       const sc = env.get().scene;
       const surLaFile = !!env.get().battle && !apresLeReport(env.get());
       if (e.to && surLaFile && sc) for (const c of targets) placerLeCouple(env.get().battle, sc, c, e.to, env.get().catalogue);
@@ -2790,8 +2879,8 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   inflictDisease: {
     group: 'Afflictions', label: libelleEffet('inflictDisease'), icon: 'medical/infection',
     make: (cat) => ({ type: 'inflictDisease', disease: collectionDuCatalogue('maladies', cat)[0]?.id ?? '', heroId: '' }),
-    refusDOuverture: (e, s: Jeu & Partial<CatalogueDeLaPartie>) => {
-      const cible = choisirHeros(s, e.heroId);
+    refusDOuverture: (e, s: Jeu & Partial<CatalogueDeLaPartie>, porteurId) => {
+      const cible = choisirHeros(s, porteurId, e.heroId);
       if (!cible) return { motif: 'aucuneCible' };
       return porteLaMaladie(cible, e.disease) ? { motif: 'maladieDejaPortee', qui: nomDe(cible), maladie: { id: e.disease } } : null;
     },
@@ -2864,7 +2953,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   inflictTrauma: {
     group: 'Afflictions', label: libelleEffet('inflictTrauma'), icon: 'journal/critique',
     make: () => ({ type: 'inflictTrauma', kind: 'fracture', severity: 'mineur', location: 'brasD', heroId: '' }),
-    refusDOuverture: (e, s) => refusSansHeros(s, e.heroId),
+    refusDOuverture: (e, s, porteurId) => refusSansHeros(s, porteurId, e.heroId),
     apply: (e, env) => {
       // Blessure Critique posée rétroactivement par l'éditeur (LDB 18) : déchirure/fracture via `traumaAvecConvalescence`
       // (fiche `traumas.json` résolue par `dechirureFractureFicheId`, effets en-combat + convalescence),
@@ -2896,7 +2985,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   inflictNightmares: {
     group: 'Afflictions', label: libelleEffet('inflictNightmares'), icon: 'drapeau/peur',
     make: () => ({ type: 'inflictNightmares', heroId: '' }),
-    refusDOuverture: (e, s) => refusSansHeros(s, e.heroId),
+    refusDOuverture: (e, s, porteurId) => refusSansHeros(s, porteurId, e.heroId),
     apply: (e, env) => {
       // Trauma « Cauchemars » (LDB 21 l.95) posé sur un héros (défaut : le premier).
       const who = env.mutateHero(e.heroId, (h) => ({ ...h, nightmares: true }));
@@ -2906,8 +2995,8 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   ambitionLost: {
     group: 'Afflictions', label: libelleEffet('ambitionLost'), icon: 'journal/ambition-brisee',
     make: () => ({ type: 'ambitionLost', heroId: '' }),
-    refusDOuverture: (e, s: Jeu & Partial<CatalogueDeLaPartie>) =>
-      (acquisitionPsychoActive(catalogueDu(s)) ? refusSansHeros(s, e.heroId) : { motif: 'regleEteinte', regle: { id: 'psycho-acquisition-optionnelle' } }),
+    refusDOuverture: (e, s: Jeu & Partial<CatalogueDeLaPartie>, porteurId) =>
+      (acquisitionPsychoActive(catalogueDu(s)) ? refusSansHeros(s, porteurId, e.heroId) : { motif: 'regleEteinte', regle: { id: 'psycho-acquisition-optionnelle' } }),
     apply: (e, env) => {
       // ADE II 09 l.21
       const cible = env.hero(e.heroId);
@@ -2957,7 +3046,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   giveSin: {
     group: 'Afflictions', label: libelleEffet('giveSin'), icon: 'interface/balance',
     make: () => ({ type: 'giveSin', amount: 1, heroId: '' }),
-    refusDOuverture: (e, s) => refusSansHeros(s, e.heroId),
+    refusDOuverture: (e, s, porteurId) => refusSansHeros(s, porteurId, e.heroId),
     apply: (e, env) => {
       // Points de Péché (LDB 40 l.25) : sanction d'auteur, 1 à 3 selon la gravité — appliquée par
       // l'op `sinMod` (COUTURE UNIQUE du Péché, partagée avec les issues d'Activité ACE).
@@ -3292,7 +3381,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const { spell, target } = lancer;
       const forcer = e.mode === 'forcerLaReussite';
       const missile = forcer ? null : refusDuMissileHorsCombat(get(), spell);
-      if (missile) return void refuserGeste(get, set, humanizeRefus(missile, get().catalogue));
+      if (missile) return void refuserGeste(get, set, missile);
       // Le PNJ de scène incante hébergé : ses écritures et ses étapes le trouvent parmi les acteurs en jeu.
       const caster = hebergerLePnjGarde(get, set, get().scene?.id, lancer.caster);
       if (forcer) {
@@ -3311,11 +3400,11 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const cat = catalogueDu(ctx);
       const imprimes = sortsImprimes(npc.porteurDeFiche, cat);
       const refus = !imprimes
-        ? refusDit(refusDesSortsChoisis(npc, [e.sort.id], cat) ?? null, cat)
+        ? refusDesSortsChoisis(npc, [e.sort.id], cat) ?? null
         : imprimes.includes(e.sort.id)
           ? undefined
-          : t('sortsDuPnj.refus.horsImprimes', { sort: e.sort.id });
-      return refus ? [{ level: 'error', message: `Incanter → le PNJ « ${e.casterId} » : ${refus}` }] : [];
+          : { motif: 'horsImprimes', sort: { id: e.sort.id } } as const;
+      return refus ? [{ level: 'error', message: `Incanter → le PNJ « ${e.casterId} » : ${humanizeRefus(refus, cat)}` }] : [];
     },
   },
 
@@ -3426,13 +3515,25 @@ export function applyEffects(get: Get, set: SetFn, effects: Effect[], sl?: numbe
 /** ÉCRIVAIN UNIQUE de la pile des objectifs : pose `objectif` à sa clé (`memeCleDObjectif`), qu'il remplace et remonte en
  *  fin de pile, et le dit au journal, son porteur désigné (`designeLePorteur`) hors de la partie. Effets `setObjective` et
  *  `poserAmbition`. #238 ; MyEdO/game#7017 ; MyEdO/game#7019 ; MyEdO/game#7020 */
-function poserLObjectif(env: EffectEnv, objectif: Objective): void {
-  env.set((s: Jeu) => ({ objectives: [...s.objectives.filter((o) => !memeCleDObjectif(o, objectif)), objectif] }));
-  const s = env.get();
+function poserLObjectif(get: Get, set: SetFn, objectif: Objective): void {
+  set((s: Jeu) => ({ objectives: [...s.objectives.filter((o) => !memeCleDObjectif(o, objectif)), objectif] }));
+  const s = get();
   s.ecrireAuJournal(entreeDePiste({
     genre: 'objectif', issue: 'pose', objectif: { id: objectif.id, nom: objectif.text },
     ...(objectif.porteur ? { porteur: designeLePorteur(s, objectif.porteur) } : {}),
   }));
+}
+
+/** Pose à `porteur` (absent : la partie) les étapes de l'Ambition `ambition` qu'il n'a pas franchies
+ *  (`Jeu.etapesFranchies`), toutes d'un coup, la première au sommet de la pile : chacune se solde par son `quand`. Une
+ *  étape n'a qu'une phrase, son titre et son texte. L'Effet `poserAmbition` et le geste `fixerLAmbition`.
+ *  MyEdO/game#7019 ; MyEdO/game#7024 ; MyEdO/game#7315 */
+export function poserLesEtapes(get: Get, set: SetFn, ambition: Ambition, porteur: PorteurDObjectif | undefined): void {
+  const franchies = get().etapesFranchies;
+  for (const etape of ambition.etapes.filter((e) => !franchies.some((f) => memeCleDObjectif(f, { id: e.id, porteur }))).reverse()) {
+    const texte = garanti(etape.desc, etape.id, 'texte de l’étape matérialisé');
+    poserLObjectif(get, set, { id: etape.id, titre: texte, text: texte, quand: structuredClone(etape.quand), ...(porteur ? { porteur } : {}) });
+  }
 }
 
 /** Le héros vivant qui porte l'objectif `o` porté par un héros placé (`placeDuHeros`) ; `undefined` mort, sans place ou
@@ -3446,7 +3547,7 @@ const herosVivantDuPorteur = (s: Jeu, o: Objective): Combatant | undefined => {
  *  fois par clé (`memeCleDObjectif`), puis paie le `montantAuSolde` de chaque atteint : débité de la cotisation de son
  *  `poseur` qui le paie (`cotisationQuiPaieLeHeros`) à hauteur de ce qu'elle a (`payerUnHerosDeLaCompagnie`), crédité au héros porteur vivant (`herosVivantDuPorteur`), au
  *  premier membre vivant de la compagnie porteuse ; sans
- *  poseur, crédité sans débit. Puis joue l'`auSolde` de chaque atteint au contexte de son porteur : son héros, sinon le
+ *  poseur, crédité sans débit. Consigne chaque étape d'Ambition atteinte (`franchirLEtape`). Puis joue l'`auSolde` de chaque atteint au contexte de son porteur : son héros, sinon le
  *  premier de la cotisation de sa compagnie, le groupe pour la partie. Chaque solde se dit au journal : sous un tour de campagne ouvert, en fait du tour
  *  (`objectif-rempli`, `objectif-echoue`) ; sinon, en piste. Sans objectif soldé, l'état ne change pas.
  *  CRB 101 l.5 (maison) ; MyEdO/game#7017 */
@@ -3475,6 +3576,7 @@ function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], 
       : { genre: 'objectif-rempli', numero: tour.numero, objectif, paye, enEntier: paye >= (o.montantAuSolde ?? 0), ...porteur } });
   }
   if (echoue) return;
+  for (const o of soldes) franchirLEtape(get, set, o);
   for (const o of soldes) {
     if (!o.auSolde) continue;
     const s = get();
@@ -3495,23 +3597,25 @@ const designeLeHerosPorteur = (s: Pick<Jeu, 'party' | 'compagnies'>, id: string)
 export const designeLePorteur = (s: Pick<Jeu, 'party' | 'compagnies'>, p: PorteurDObjectif): Designe =>
   ('compagnie' in p ? designeLaCompagnie(s, p.compagnie) : designeLeHerosPorteur(s, p.heros));
 
-/** Relit chaque objectif de la pile au contexte de son porteur, dans l'ordre : son `quand` vrai, il est atteint, à tenue
+/** Le contexte de Condition du porteur `p` d'un objectif : celui d'une compagnie est le sien (`conditionCtxDe`, celle du
+ *  groupe pour la partie), celui d'un héros le sien seul (`ccDuHeros`), `undefined` sans place. MyEdO/game#7017 ; MyEdO/game#7019 */
+export const contexteDuPorteur = (s: Jeu, p: PorteurDObjectif | undefined): ConditionCtx | undefined => {
+  if (p === undefined || 'compagnie' in p) return conditionCtxDe(s, p?.compagnie);
+  const place = placeDuHeros(s, p.heros);
+  return place && ccDuHeros(s, place);
+};
+
+/** Relit chaque objectif de la pile au contexte de son porteur (`contexteDuPorteur`), dans l'ordre : son `quand` vrai, il est atteint, à tenue
  *  (`Objective.tenue`) seulement vrai à chaque relecture depuis au moins ses `minutes` ; son échéance passée, ou son
  *  porteur absent, il échoue. La minute `tenue.depuis` se pose à la première relecture vraie et s'efface à une fausse,
- *  l'état écrit seulement quand elle change, la pile dans son ordre. Le contexte d'une compagnie est le sien
- *  (`conditionCtxDe`), celui d'un héros le sien seul (`ccDuHeros`) ; une compagnie est absente hors des compagnies, un
+ *  l'état écrit seulement quand elle change, la pile dans son ordre. Une compagnie est absente hors des compagnies, un
  *  héros mort ou sans place. #5213 ; MyEdO/game#7017 ; MyEdO/game#7019 ; MyEdO/game#7216 */
 function solderLesObjectifsAtteints(get: Get, set: SetFn): void {
   const etat = get();
-  const contexte = (p: PorteurDObjectif | undefined): ConditionCtx | undefined => {
-    if (p === undefined || 'compagnie' in p) return conditionCtxDe(etat, p?.compagnie);
-    const place = placeDuHeros(etat, p.heros);
-    return place && ccDuHeros(etat, place);
-  };
   const present = (o: Objective) => o.porteur === undefined
     || ('compagnie' in o.porteur ? !!compagnieParId(etat, o.porteur.compagnie) : !!herosVivantDuPorteur(etat, o));
   const vrai = (o: Objective) => {
-    const cc = o.quand && contexte(o.porteur);
+    const cc = o.quand && contexteDuPorteur(etat, o.porteur);
     return !!o.quand && !!cc && evalCondition(o.quand, cc, etat.catalogue);
   };
   const relus = etat.objectives.map((o): { o: Objective; v: boolean } => {
@@ -3582,7 +3686,7 @@ function ouvrirLaRecolte(get: Get, set: SetFn, porteurId: string, r: EtatDeRecol
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'testDeChacun', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
+export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
 
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
@@ -3680,20 +3784,35 @@ export const TABLES = {
     choixDeFlux: (get, set, step) => {
       if (step.chosen !== 'oui' && step.chosen !== 'non') return;
       const porteur = step.meta?.flowPorteur;
-      const prix = step.chosen === 'oui' ? prixDeLEtape(get(), step.meta, porteur ?? step.actorId) : undefined;
+      const prix = step.chosen === 'oui' ? prixDeLEtape(get(), step.meta, porteur?.heroId ?? step.actorId) : undefined;
       const refus = prix ? payerLePrix(get, set, prix, { libelle: dataLabel(step.meta?.flowLabel ?? step.label) }) : null;
       if (refus) refuserGeste(get, set, refus);
       const branche = (step.chosen === 'oui' && !refus ? step.meta?.choiceYes : step.meta?.choiceNo) ?? EMPTY_FLOW;
-      jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl, porteur !== undefined ? { heroId: porteur, ...(step.meta?.flowSource !== undefined ? { source: step.meta.flowSource } : {}) } : undefined, step.meta?.flowMaladresse));
+      jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl, porteur, step.meta?.flowMaladresse));
       return { applique: [] };
     },
     /** Verdict du Test que chaque héros fait (`ouvrirLeTestDeChacun`) : la branche, sous le libellé et le DR du Flow qui l'a
-     *  ouvert. La continuation est la suite confiée à l'étape. EDOC 08 l.227 */
+     *  ouvert ; chacun pour soi, celle de chaque héros, portée par lui sous son DR, l'une après l'autre. La continuation est la
+     *  suite confiée à l'étape. EDOC 08 l.227 ; Lustria 83 l.114-127 */
     testDeChacun: (get, set, step) => {
+      const { meta } = step;
+      if (step.aggregate === 'none') {
+        jouerLesClotures(get, set, (step.participants ?? []).flatMap(({ id, result }): Suite => {
+          const flow = result && (auDRRequis(result, step.requireSL ?? 0) ? meta?.onSuccess : meta?.onFail);
+          return flow ? [{ verbe: 'reprendreFlow', flow, label: meta?.flowLabel, sl: result.sl, porteur: { heroId: id, ...(meta?.flowPorteur?.source !== undefined ? { source: meta.flowPorteur.source } : {}) } }] : [];
+        }));
+        return { applique: [] };
+      }
       if (!step.result) return;
-      const branche = (auDRRequis(step.result, step.requireSL ?? 0) ? step.meta?.onSuccess : step.meta?.onFail) ?? EMPTY_FLOW;
-      const porteur = step.meta?.flowPorteur;
-      jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl, porteur !== undefined ? { heroId: porteur, ...(step.meta?.flowSource !== undefined ? { source: step.meta.flowSource } : {}) } : undefined));
+      jouerLaBranche(get, set, step, auDRRequis(step.result, step.requireSL ?? 0) ? step.meta?.onSuccess : step.meta?.onFail, step.meta?.flowSl);
+      return { applique: [] };
+    },
+    /** Verdict du Test opposé hors combat (`ouvrirLeTestOppose`) : la branche, au DR net de l'opposition. LDB 12 l.160 */
+    testOppose: (get, set, step) => {
+      const jet = step.result;
+      const opposition = jet && estJete(jet) ? oppositionDeLEtape(step, jet) : undefined;
+      if (!jet) return;
+      jouerLaBranche(get, set, step, jet.success ? step.meta?.onSuccess : step.meta?.onFail, opposition?.netSL);
       return { applique: [] };
     },
     /** Réponse d'un votant à la question de `demanderLesVolontaires` : la dernière étape de la série joue la feuille
@@ -3714,7 +3833,7 @@ export const TABLES = {
       };
       const branche = meta.flowUnanime ? (voix.every((x) => x.chosen === 'oui') ? meta.choiceYes : meta.choiceNo) : feuilles(meta.choiceYes);
       const porteur = meta.flowPorteur;
-      jouerFlowEntier(runFlow(get, set, branche ?? EMPTY_FLOW, meta.flowLabel, meta.flowSl, porteur !== undefined ? { heroId: porteur, ...(meta.flowSource !== undefined ? { source: meta.flowSource } : {}) } : undefined, meta.flowMaladresse));
+      jouerFlowEntier(runFlow(get, set, branche ?? EMPTY_FLOW, meta.flowLabel, meta.flowSl, porteur, meta.flowMaladresse));
       return { applique: [] };
     },
     /** Contraction de l'équipage collectif (`appliquerALEquipage`) : le verdict de sa rangée. LDB 20 l.25 ; MDG 15 l.161 */

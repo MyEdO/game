@@ -15,7 +15,6 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { dayIndex } from '../engine/clock';
 import { fromBrass } from '../engine/money';
 import { fixtureText } from '../i18n/fixtureText';
-import { t } from '../i18n';
 import { pratiquer } from './interlude.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
@@ -24,6 +23,7 @@ import { applyEffects, applyEffectsLoot } from './combatEffects';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import type { LootGear } from './pendings';
+import { nomDe } from '../engine/nom';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
 const IDENTIFICATION = 'identification-6859';
@@ -210,12 +210,12 @@ describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE
     expect(jouerLActivite(banc, IDENTIFICATION, 50, 95)).toEqual([E(h, { issue: 'meprise', valeur: 0 }, SI)]);
   });
 
-  it('C9a — sans Savoir (Magie), l’Activité se refuse et nomme la Compétence (ADE II 04 l.41)', () => {
+  it('C9a — sans Savoir (Magie), l’Activité se refuse (ADE II 04 l.41)', () => {
     const h = { ...alma([art([Q0])]), skills: [] };
     const banc = intermede(h);
     pratiquer(banc.getState, 'a', IDENTIFICATION, { itemUid: 'art1' });
     expect(banc.getState().pendingActivity).toBeNull();
-    expect(banc.getState().refus?.texte).toMatch(/Savoir \(Magie\)/);
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'noSavoirMagie', qui: nomDe(h) });
   });
 
   it('C9b — un Test de Savoir (Magie) Intermédiaire, l’Activité consommée (ADE II 04 l.41)', () => {
@@ -300,7 +300,7 @@ describe('la Détection d’artefact, Intuition 50 (LDB 10 l.336)', () => {
     const { banc } = marche([], [art([])]);
     const faits = evaluer(banc, 'art1', 95, 'detection');
     expect([faits, deB(banc).detectTriedBy, gestesDeLObjet(banc.getState(), 'b', 'art1')!.detecter!.refus]).toEqual([
-      [], ['a'], t('mf.detectionDejaTentee', { label: 'Épée de fixture' })]);
+      [], ['a'], { motif: 'detectionDejaTentee', objet: 'Épée de fixture' }]);
   });
 });
 
@@ -331,7 +331,7 @@ describe('l’Évaluation, Évaluation 50 (LDB 59 l.41 ; LDB 12 l.94)', () => {
     const { banc } = marche([objet]);
     const faits = evaluer(banc, objet.uid, 95);
     expect([faits, deA(banc, objet.uid).appraiseTriedDay, gestesDeLObjet(banc.getState(), 'a', objet.uid)!.evaluer!.refus]).toEqual([
-      [], dayIndex(banc.getState().gameTime), t('mf.evaluationARetenter', { label: objet.label, jours: 1 })]);
+      [], dayIndex(banc.getState().gameTime), { motif: 'evaluationARetenter', objet: objet.label, jours: 1 }]);
   });
 
   describe('un objet de campagne s’évalue sur sa fiche de campagne, porté comme en ligne de butin (#2967)', () => {

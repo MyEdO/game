@@ -138,9 +138,9 @@ describe('roster — mise à jour d’une entrée (`rosterAvecLeHeros`)', () => 
     expect(apres?.[1]).toEqual(entry('h2'));
   });
 
-  it('héros 5e : le brouillon ne garde que l’Ambition à long terme, seul champ que son modèle ouvre (CRB 017 l.13 ; CRB 116 l.35)', () => {
+  it('héros 5e : le brouillon ne garde aucun champ d’historique que son modèle ferme (CRB 116 l.35 ; MyEdO/game#7315)', () => {
     const edited = { ...hero('h1'), progression: '5e', motivation: 'Foi', details: { ambitionShort: 'Survivre', ambitionLong: 'Régner' } } as unknown as HerosDuRoster;
-    expect(rosterAvecLeHeros([entry('h1')], edited)?.[0].draft).toMatchObject({ motivation: '', ambitionShort: '', ambitionLong: 'Régner' });
+    expect(rosterAvecLeHeros([entry('h1')], edited)?.[0].draft).toMatchObject({ motivation: '', ambitionShort: '', ambitionLong: '' });
   });
 
   it('un héros absent du roster n’y entre pas : `null`', () => {
@@ -163,9 +163,9 @@ describe('roster — export / import (portabilité, sous `FORMAT_EXPORT_HEROS`)'
     for (const autre of [{ ...doc, version: 'autre-format' }, { kind: 'wfrp4-hero', v: 8, hero: doc.hero, wealth: doc.wealth }]) {
       const res = rosterImport(JSON.stringify(autre), cat);
       expect(res.entry).toBeUndefined();
-      expect(res.error).toContain('autre format');
+      expect(res.error).toEqual({ motif: 'personnageDAutreFormat' });
     }
-    expect(rosterImport(JSON.stringify(entry('h2')), cat).error).toBe('Fichier de personnage invalide.');
+    expect(rosterImport(JSON.stringify(entry('h2')), cat).error).toEqual({ motif: 'personnageIllisible' });
   });
 
   it('héros qui porte un État hors du registre : importé sans cet État, retrait rendu (#1463 LD.1)', () => {
@@ -187,7 +187,7 @@ describe('roster — export / import (portabilité, sous `FORMAT_EXPORT_HEROS`)'
     ]) {
       const res = rosterImport(brut, cat);
       expect(res.entry, brut).toBeUndefined();
-      expect(res.error, brut).toBeTruthy();
+      expect(res.error, brut).toEqual({ motif: 'personnageIllisible' });
     }
   });
 });

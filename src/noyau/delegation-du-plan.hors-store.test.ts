@@ -18,9 +18,8 @@ import { jouerPourLIA } from './cascade';
 import { canalDuNoyau } from './delegationDuPlan';
 import { echoppesDInterlude } from './interludeFlow';
 import { nomDe } from '../engine/nom';
-import { t } from '../i18n';
-import { humanizeRefus } from './codex/refus';
 import { toMoney } from '../engine/money';
+import type { RaisonDuRefus } from '../engine/journal';
 
 let banc: Banc;
 let lu: BancDuPlan;
@@ -63,7 +62,7 @@ describe('le joueur délègue le plan de son héros (MyEdO/game#5601)', () => {
     expect(heros('a1').xp).toBe(avant.xp);
     expect(unites('a1')).toBe(0);
     expect(g().merchant).toBeNull();
-    expect(g().refus?.texte, 'le refus se dit au joueur').toMatch(/PX|XP/i);
+    expect(g().refus?.raison, 'le refus se dit au joueur').toEqual({ motif: 'pxInsuffisantsDuHeros', qui: 'Héros a1', cout: 25 });
   });
 
   it('l’objet hors stock est sauté, les PX se dépensent, et la boucle se termine', () => {
@@ -115,7 +114,7 @@ describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D
     g().suivreLePlanDuHeros('a1');
     expect(g().merchant?.cart).toEqual(panier);
     expect(heros('a1').xp, 'aucun PX dépensé').toBe(1000);
-    expect(g().refus?.texte).toBe(t('plan.refus.mainTenue'));
+    expect(g().refus?.raison).toEqual({ motif: 'mainTenue' });
   });
 
   it('en combat, la délégation est refusée et rien n’est acheté', () => {
@@ -126,7 +125,7 @@ describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D
     expect(g().battle, 'le combat est lancé').not.toBeNull();
     const [bourseAvant, stock] = [bourse('a1'), enStock()];
     g().suivreLePlanDuHeros('a1');
-    expect(g().refus?.texte).toBe(t('plan.refus.enCombat'));
+    expect(g().refus?.raison).toEqual({ motif: 'planEnCombat' });
     expect([heros('a1').xp, bourse('a1'), unites('a1'), enStock()]).toEqual([1000, bourseAvant, 0, stock]);
   });
 
@@ -135,11 +134,11 @@ describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Invité' }, connection: 'connecte', ownership: { a1: 1 }, slots: [1, 1, 0, 0] } });
     const ouvertures: boolean[] = [];
     const stop = banc.subscribe((s, p) => { if (!!s.merchant !== !!p.merchant) ouvertures.push(!!s.merchant); });
-    const refus: string[] = [];
+    const refus: RaisonDuRefus[] = [];
     const issue = appliquerLIntentionDUnSiege(g, 1, 'suivreLePlanDuHeros', ['a1'], (x) => refus.push(x));
     stop();
     expect(issue).toBe('appliquee');
-    expect(refus, 'les PX achetés, le refus de l’objet se dit au siège').toEqual([t('refus.decideParUnAutreSiege', { siege: 'Hôte' })]);
+    expect(refus, 'les PX achetés, le refus de l’objet se dit au siège').toEqual([{ motif: 'decideParUnAutreSiege', siege: 'Hôte' }]);
     expect(ouvertures, 'l’étal ne s’ouvre jamais').toEqual([]);
     expect(g().merchantStocks[ETAL], 'aucun stock tiré ni persisté').toBeUndefined();
     expect(unites('a1')).toBe(0);
@@ -150,7 +149,7 @@ describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D
     ouvrir(1000, false);
     banc.setState((s) => ({ net: { ...s.net, gmSeat: 2 } }));
     const refus = canalDuNoyau(g(), g, 'a1').acheter({ genre: 'objet', ref: REF_DE_L_ARTICLE });
-    expect(refus).toBe(t('plan.refus.tirageEnAttente'));
+    expect(refus).toEqual({ motif: 'tirageEnAttente' });
     expect(g().pendingCascade, 'la cascade du tirage attend').not.toBeNull();
     expect(unites('a1')).toBe(0);
   });
@@ -162,8 +161,7 @@ describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D
     banc.setState((s) => ecrireActeur(s, ['a1', 'h0'], (h) => withBourseMoney(h, { gold: h.id === 'h0' ? 100 : 0, silver: 0, brass: 0 }, idsDeTest)));
     const bourseH0 = bourse('h0');
     const refus = canalDuNoyau(g(), g, 'a1').acheter({ genre: 'objet', ref: REF_DE_L_ARTICLE });
-    expect(refus).toMatch(nomDe(heros('a1')));
-    expect(refus).not.toBe(t('plan.achatSansEffet', { name: nomDe(heros('a1')) }));
+    expect(refus).toEqual({ motif: 'bourseDuPayeurInsuffisante', qui: nomDe(heros('a1')), cout: { gold: 0, silver: 1, brass: 0 } });
     expect(bourse('h0'), 'la bourse de h0 est intacte').toBe(bourseH0);
     expect([unites('a1'), unites('h0')]).toEqual([0, 0]);
     expect(g().merchant).toBeNull();
@@ -177,7 +175,7 @@ describe('le canal du noyau (MyEdO/game#5214 D2)', () => {
     banc.setState((s) => ({ merchantStocks: { ...s.merchantStocks, [ETAL]: { ...s.merchantStocks[ETAL], stock: s.merchantStocks[ETAL].stock.map((l) => ({ ...l, qty: 0 })) } } }));
     const [bourseAvant, xp] = [bourse('a1'), heros('a1').xp];
     const refus = canalDuNoyau(g(), g, 'a1').acheter({ genre: 'objet', ref: REF_DE_L_ARTICLE });
-    expect(refus).toBe(t('plan.achatSansEffet', { name: nomDe(heros('a1')) }));
+    expect(refus).toEqual({ motif: 'achatSansEffet', qui: nomDe(heros('a1')) });
     expect([bourse('a1'), heros('a1').xp, unites('a1')]).toEqual([bourseAvant, xp, 0]);
     expect(g().merchant).toBeNull();
   });
@@ -188,7 +186,7 @@ describe('le canal du noyau (MyEdO/game#5214 D2)', () => {
     banc.setState((s) => ecrireActeur(s, 'a1', (h) => withBourseMoney(h, { gold: 0, silver: 0, brass: 0 }, idsDeTest)));
     const journal = g().journal.length;
     const refus = canalDuNoyau(g(), g, 'a1').acheter({ genre: 'objet', ref: REF_DE_L_ARTICLE });
-    expect(refus).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ silver: 1 }) }));
+    expect(refus).toEqual({ motif: 'bourseInsuffisante', cout: toMoney({ silver: 1 }) });
     expect(g().journal.slice(journal), 'le refus revient au canal ; le journal ne dit que la prise de l’offre d’achat (#5477)')
       .toEqual([PRISE_DE_L_OFFRE]);
     expect([unites('a1'), g().merchant]).toEqual([0, null]);
@@ -217,7 +215,7 @@ describe('le pilote IA suit le plan d’un héros de compagnie hors du groupe (M
     banc.setState((s) => ecrireActeur(s, 'b1', (h) => withBourseMoney(h, { gold: 0, silver: 0, brass: 0 }, idsDeTest)));
     const journal = g().journal.length;
     const refus = jouerPourLIA(g, 'b1', (a) => a.suivreLePlanDuHeros('b1'));
-    expect(refus).toMatch(/PX|XP/i);
+    expect(refus).toEqual({ motif: 'pxInsuffisantsDuHeros', qui: 'Héros b1', cout: 25 });
     expect(g().journal.length, 'le refus ne va pas au journal').toBe(journal);
     expect(g().merchant).toBeNull();
   });

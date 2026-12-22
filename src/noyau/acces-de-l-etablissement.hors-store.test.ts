@@ -16,16 +16,16 @@ import { refusDeLaBoutique } from './merchantFlow';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const MEMBRE = 'membre-du-club';
-const REFUS = 'Le portier ne laisse entrer que les membres du club.';
-const PARRAINE = 'Votre parrain attend à la porte de la forge.';
+const REFUS = { motif: 'accesReserve', texte: 'Le portier ne laisse entrer que les membres du club.' };
+const PARRAINE = { motif: 'accesReserve', texte: 'Votre parrain attend à la porte de la forge.' };
 
 const worldMap: WorldMap = {
   id: 'carte', label: 'Carte', routes: [],
   places: [{
     id: lieuDeTest('bourg'), label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'place' }, taille: 4,
     services: [
-      { id: etablissementDeTest('club'), kind: { id: 'auberge' }, label: 'Le Club des Gentilshommes', when: { kind: 'flag', expr: MEMBRE }, refus: { texte: REFUS } },
-      { id: etablissementDeTest('forge'), kind: { id: 'forgeron' }, label: 'La Forge des Pairs', when: { kind: 'flag', expr: MEMBRE }, refus: { texte: PARRAINE } },
+      { id: etablissementDeTest('club'), kind: { id: 'auberge' }, label: 'Le Club des Gentilshommes', when: { kind: 'flag', expr: MEMBRE }, refus: { texte: REFUS.texte } },
+      { id: etablissementDeTest('forge'), kind: { id: 'forgeron' }, label: 'La Forge des Pairs', when: { kind: 'flag', expr: MEMBRE }, refus: { texte: PARRAINE.texte } },
     ],
   }],
 };
@@ -33,7 +33,7 @@ const worldMap: WorldMap = {
 let banc: Banc;
 const g = () => banc.getState();
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
-const dernier = () => g().refus?.texte;
+const dernier = () => g().refus?.raison;
 const gestes = () => lieuEnVue(g())?.services.map((s) => [s.id, s.gestes.map((x) => [x.geste.verbe, ...x.geste.args, x.refus])]);
 
 beforeEach(() => {
@@ -62,7 +62,7 @@ describe('un club fermé tant que le groupe n’en est pas membre', () => {
     g().ouvrirLaBoutique('forge');
     expect([dernier(), g().merchant]).toEqual([PARRAINE, null]);
     expect([refusDuRepos(g(), 'club'), refusDeLaBoutique(g(), 'forge')])
-      .toEqual([{ motif: 'accesReserve', texte: REFUS }, { motif: 'accesReserve', texte: PARRAINE }]);
+      .toEqual([REFUS, PARRAINE]);
   });
 
   it('la Condition devenue vraie, il s’ouvre : ses gestes se jouent', () => {

@@ -15,7 +15,7 @@ import { condCtx } from './bourseFlow';
 import { visiblePlaces } from './worldMap';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
-import { ouvrirLaFinDeSeance, terminerLaSeance } from './partyFlow';
+import { ouvrirLaFinDeSeance, seanceEnFenetre, terminerLaSeance } from './partyFlow';
 import { nomDe } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -85,7 +85,7 @@ export function armChapterRecapIfDue(get: Get, set: SetFn): void {
   if (s.clotureConsommee) return;
   if (!evalCondition(cloture.when, condCtx(get))) return;
   const lieux = s.worldMap ? visiblePlaces(s.worldMap, condCtx(get)).map((p) => p.label) : [];
-  ouvrirLaFinDeSeance(set);
+  if (seanceEnFenetre(s)) ouvrirLaFinDeSeance(set);
   set({
     pendingChapterRecap: deriveChapterRecap({
       cloture,
@@ -98,8 +98,8 @@ export function armChapterRecapIfDue(get: Get, set: SetFn): void {
 }
 
 /** Les validations du cadre de campagne, gestes de l'HÔTE (`validation: 'hote'`, #717) : « Prendre la route » ferme
- *  l'ouverture et BORNE le chapitre (instantané PX/vivants/date) ; « Terminer la séance » termine la séance que le récap
- *  a ouverte (`terminerLaSeance`), ferme le récap, vide l'archive des soldes de la partie (`objectifsDeLaPartie`), ceux
+ *  l'ouverture et BORNE le chapitre (instantané PX/vivants/date) ; « Terminer la séance » termine la séance, à la
+ *  fenêtre que le récap a ouverte ou sans elle (`terminerLaSeance`), ferme le récap, vide l'archive des soldes de la partie (`objectifsDeLaPartie`), ceux
  *  d'un porteur restant, consomme la clôture et re-borne le chapitre suivant. MyEdO/game#7017 */
 export function validationsDuChapitre(get: Get, set: SetFn) {
   return {

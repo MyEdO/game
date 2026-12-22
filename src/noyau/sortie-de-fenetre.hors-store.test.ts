@@ -8,7 +8,6 @@ import { ouvrirLeBanc, refusAuSiegeDuMonde } from './banc.testkit';
 import { cascadeDeTest } from './cascade.testkit';
 import { fermeturesDeLaFenetre } from './verbesOuverts';
 import { intentAllowedFor } from './netOwnership';
-import { t } from '../i18n';
 import { cleDeFixture } from './noyau.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { CascadeStep } from './pendings';
@@ -24,7 +23,7 @@ describe('fenetreFermer', () => {
 
     banc.getState().fenetreFermer('cascade');
     expect(banc.getState().pendingCascade?.cursor, 'la séquence reste à sa première étape').toBe(0);
-    expect(banc.getState().refus?.texte).toBe(t('refus.jetFerme.etapesDues'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'jetFerme', fermeture: 'etapesDues' });
 
     banc.getState().jetLancer('cascade');
     expect(banc.getState().pendingCascade?.cursor, 'bilan').toBe(TROIS_ETAPES.length);
@@ -36,9 +35,9 @@ describe('fenetreFermer', () => {
   it('une fenêtre qui ne se ferme pas, ou qui n’est pas ouverte, se refuse et le dit', () => {
     const banc = ouvrirLeBanc();
     banc.getState().fenetreFermer('destin' as never);
-    expect(banc.getState().refus?.texte).toBe(t('sortie.refus.inconnue'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'fenetreSansSortie' });
     banc.getState().fenetreFermer('conseil');
-    expect(banc.getState().refus?.texte).toBe(t('sortie.refus.fermee'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'fenetreFermee' });
   });
 
   it('la sortie du monde suit le siège du monde : refusée dans l’état d’un invité qui ne le tient pas, et à son siège', () => {
@@ -46,7 +45,7 @@ describe('fenetreFermer', () => {
     banc.setState({ pendingChapterRecap: { titre: 'C', px: 0, objectifs: [], tombes: [], lieux: [] }, net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } });
     banc.getState().fenetreFermer('finDeChapitre');
     expect(banc.getState().pendingChapterRecap).not.toBeNull();
-    expect(banc.getState().refus?.texte).toBe(refusAuSiegeDuMonde(banc.getState()));
+    expect(banc.getState().refus?.raison).toEqual(refusAuSiegeDuMonde(banc.getState()));
 
     banc.setState({ net: { ...banc.getState().net, mode: 'hote', mySeat: 0 } });
     expect(intentAllowedFor(banc.getState(), 1, 'fenetreFermer', ['finDeChapitre'])).toBe(false);
@@ -61,7 +60,7 @@ describe('fenetreFermer', () => {
     expect(fermeturesDeLaFenetre(banc.getState()).get('fenetreFermer@infirmerie')).toBe('soinEnCours');
     banc.getState().fenetreFermer('infirmerie');
     expect(banc.getState().medic, 'l’infirmerie reste ouverte').not.toBeNull();
-    expect(banc.getState().refus?.texte).toBe(t('refus.jetFerme.soinEnCours'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'jetFerme', fermeture: 'soinEnCours' });
   });
 
   it('la sortie du propriétaire suit son siège : l’infirmerie, à tous, se ferme d’un invité ; une fenêtre inconnue, de personne', () => {

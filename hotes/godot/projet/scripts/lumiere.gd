@@ -31,7 +31,7 @@ extends Node3D
 @onready var sol_hors_carte: ShaderMaterial = _hors_carte.get_surface_override_material(0)
 
 ## La part de son énergie que garde le soleil sous le rendu de compatibilité : sa lumière, ombrée, s'y dessine en
-## passe à part, ajoutée à la passe de base en sRGB et non en lumière linéaire (« 3D lights and shadows », Godot 4.7,
+## passe à part, ajoutée à la passe de base en sRGB et non en lumière linéaire (« 3D lights and shadows », Godot 4.8,
 ## Compatibility) ; à pleine énergie, un albédo clair au soleil s'y écrête en blanc pur.
 @export var part_du_soleil_en_compatibilite := 1.0
 

@@ -26,7 +26,7 @@ function prendreLaCarriere(c: Combatant, carriere: string, cat: Catalogue): Comb
   const etat = { ...HORS_COMBAT, catalogue: cat };
   const cout = buildAdvancementView(etat, c).changeCostFor(carriere);
   const r = simulerAchatsDeProgression(etat, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: 'changerDeCarriere', args: [c.id, carriere, 1] }]);
-  if (r.refus !== null) throw new Error(`Fiche du brouillon : ${carriere} refusée (${r.refus})`);
+  if (r.refus !== null) throw new Error(`Fiche du brouillon : ${carriere} refusée (${JSON.stringify(r.refus)})`);
   return r.heros;
 }
 

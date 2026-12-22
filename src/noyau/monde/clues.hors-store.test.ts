@@ -12,7 +12,6 @@ import { withActingSeat } from '../netOwnership';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { entreeDePiste } from '../../engine/journal';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
-import { t } from '../../i18n';
 import { chargerSurLeBanc, sansLaCleDeJeu, sauverLeBanc } from '../persistance/save.testkit';
 
 let banc: Banc;
@@ -124,7 +123,7 @@ describe('clues — câblage noyau (#670)', () => {
     expect(banc.getState().clues['ind-lettre'].épinglé).toBe(false);
     banc.getState().epinglerLIndice('ind-mono', true);
     expect(banc.getState().clues['ind-mono']).toBeUndefined();
-    expect(banc.getState().refus?.texte).toBe(t('carnet.refus.indiceInconnu', { id: 'ind-mono' }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'indiceInconnu', id: 'ind-mono' });
   });
 
   describe('save/load RÉEL (chargerLaSave, #670)', () => {

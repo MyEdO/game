@@ -17,6 +17,7 @@ import {
   MINUTES_PER_DAY,
   minutesParSemaine,
   minutesUntilNext,
+  rangDuMois,
   scheduleAt,
   semainesCompletes,
   termineUneSemaine,
@@ -99,6 +100,13 @@ describe('calendrier impérial sous catalogue', () => {
     expect(formatImperial(midi, catB)).toBe('Fête B 2512 CI · 14:30');
     expect(formatJourImperial(midi, catA)).toBe('marche A · 1 Pluie A 2512 CI');
     expect(formatJourImperial(midi, catB)).toBe('Fête B 2512 CI');
+  });
+
+  it('compte les mois d’un rang continu, un jour intercalaire dans le mois qui le précède', () => {
+    const base = 2512 * 2;
+    const rangs = (cat: typeof catA, jours: number[]) => jours.map((j) => rangDuMois(j * jour, cat) - base);
+    expect(rangs(catA, [-1, 0, 1, 2, 3, 4, 6, 7, 8])).toEqual([-1, -1, 0, 0, 0, 1, 1, 1, 2]);
+    expect(rangs(catB, [0, 3, 4, 5, 8, 9])).toEqual([-1, 0, 0, 1, 1, 1]);
   });
 
   it('programme une date absolue dans l’année courante du catalogue', () => {

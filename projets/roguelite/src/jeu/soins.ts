@@ -3,7 +3,7 @@
  * Shallya qu'elle prie. MyEdO/game#5122
  */
 import {
-  actesALaPlace, chirurgienDeLHospice, ID_DE_LA_SOEUR, ID_DU_CHIRURGIEN, prierParUnPnj, prixALaCompagnie, refusDit, refusDuMontant, sequelles,
+  actesALaPlace, chirurgienDeLHospice, ID_DE_LA_SOEUR, ID_DU_CHIRURGIEN, prierParUnPnj, prixALaCompagnie, humanizeRefus, refusDuMontant, sequelles,
   soeurDeShallya, soignerParUnPnj, toBrass, type FlowDeScene, type Money, type Place,
 } from '../noyau';
 
@@ -69,7 +69,7 @@ function hospice(e: PartieDuRoguelite, pour?: string): Place {
 export function refusDeLHospice(e: PartieDuRoguelite, h: Heros, acte: ActeDeLHospice): string | null {
   if (tarifDeLActe(e, acte) == null) return 'L’hospice ne pratique pas encore cet acte.';
   const actes = actesALaPlace(e.etat, hospice(e), soinVendu(e, soigneurDe(acte)), h.c.id);
-  return 'refus' in actes ? actes.refus : actes.find((a) => a.act === acte)?.refus ?? null;
+  return humanizeRefus('refus' in actes ? actes.refus : actes.find((a) => a.act === acte)?.refus ?? null, e.etat.catalogue);
 }
 
 /** Confie le héros au soigneur de l'acte : la compagnie le paie au lancer ; opéré, il reste une semaine à l'hospice. */
@@ -89,7 +89,7 @@ export function confierALHospice(e: PartieDuRoguelite, id: string, acte: ActeDeL
 export function refusDesLarmes(e: PartieDuRoguelite, h: Heros): string | null {
   const prix = prixDesLarmes(e);
   if (prix == null) return 'Les Larmes de Shallya ne sont pas encore offertes ici.';
-  return sequelles(h.c).length ? refusDit(refusDuMontant(e.etat, prix, 'compagnie')) : 'Aucune séquelle.';
+  return sequelles(h.c).length ? humanizeRefus(refusDuMontant(e.etat, prix, 'compagnie')) : 'Aucune séquelle.';
 }
 
 /** La compagnie paie les Larmes de Shallya, puis la sœur les prie sur le héros. LDB 43 l.93-97 */

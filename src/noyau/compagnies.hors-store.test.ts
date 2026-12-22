@@ -10,7 +10,6 @@ import { engage } from './creation/engagement.testkit';
 import { deuxCompagnies } from './compagnies.testkit';
 import { effectifDeLaCompagnie, herosPlaces, placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
-import { nomDe } from '../engine/nom';
 import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
 import { etatInitialDuJeu } from './etat';
 import { t } from '../i18n';
@@ -55,7 +54,7 @@ describe('les compagnies', () => {
     const { banc, bande } = bancADeuxCompagnies(12);
     for (const id of ids(13, 'b')) banc.getState().recruterLeHeros(engage(id));
     banc.getState().engagerLeHeros('b13');
-    expect(banc.getState().refus?.texte).toBe(t('refus.partyFull', { max: 12 }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'partyFull', max: 12 });
     banc.getState().mettreEnReserve('b3');
     banc.getState().engagerLeHeros('b13');
     const s = banc.getState();
@@ -72,7 +71,7 @@ describe('les compagnies', () => {
     const s = banc.getState();
     expect(s.party.map((h) => h.id)).toEqual(['a']);
     expect(herosPlaces(s).filter((h) => h.id === 'x')).toHaveLength(1);
-    expect(s.refus?.texte).toBe(t('refus.partyDuplicate', { qui: nomDe(placeDuHeros(s, 'x')!.heros) }));
+    expect(s.refus?.raison).toEqual({ motif: 'partyDuplicate', qui: 'Héros x' });
   });
 
   it('mettre en réserve le meneur choisi le rend à l’élection', () => {
@@ -88,12 +87,12 @@ describe('les compagnies', () => {
   it('un jeu sans réserve refuse la recrue au groupe plein et la mise en réserve', () => {
     const seul = ouvrirLeBanc({ etat: { tailleDuGroupe: 2 } });
     for (const id of ids(3, 'h')) seul.getState().recruterLeHeros(engage(id));
-    expect(seul.getState().refus?.texte).toBe(t('refus.partyFull', { max: 2 }));
+    expect(seul.getState().refus?.raison).toEqual({ motif: 'partyFull', max: 2 });
     seul.getState().mettreEnReserve('h1');
     const s = seul.getState();
     expect(s.party.map((h) => h.id)).toEqual(ids(2, 'h'));
     expect(herosPlaces(s).map((h) => h.id)).toEqual(ids(2, 'h'));
-    expect(s.refus?.texte).toBe(t('refus.sansReserve'));
+    expect(s.refus?.raison).toEqual({ motif: 'sansReserve' });
   });
 
   it('un jeu sans réserve refuse qu’un héros d’une autre compagnie passe dans la réserve de la compagnie du groupe', () => {
@@ -104,7 +103,7 @@ describe('les compagnies', () => {
     seul.getState().changerDeCompagnie('c1', seul.getState().compagnieDuGroupe);
     const s = seul.getState();
     expect(placeDuHeros(s, 'c1')).toMatchObject({ ou: 'reserve', compagnie: autre });
-    expect(s.refus?.texte).toBe(t('refus.sansReserve'));
+    expect(s.refus?.raison).toEqual({ motif: 'sansReserve' });
   });
 
   it('un héros recruté en réserve reçoit sa Richesse de départ ; la bourse de la compagnie est la somme de son effectif', () => {

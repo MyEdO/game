@@ -13,7 +13,6 @@ import { favorRequiredActivities, NIVEAUX_DE_FAVEUR, type Favor, type FavorLevel
 import { t } from '../i18n';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { refusDeRompreUneFaveur, refuseSi } from './verrousDeFiche';
-import { refusDit } from './codex/refus';
 import { activiteDuVerbe, refusDAcquitterUneFaveur } from './verdictsDInterlude';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { actorStatus } from '../engine/social';
@@ -110,7 +109,7 @@ export function resetInterruptedFavorProgress(get: Get, set: Set): void {
  *  règle maison `faveur-rumeur-se-repand` (#509) [entériné 2026-08-03]. Rend au journal la rupture, puis le Niveau de
  *  carrière perdu. LDB 23 l.141 ; CRB 048 l.206 */
 export function breakFavor(get: Get, set: Set, heroId: string, favorId: string): void {
-  if (refuseSi(get, set, (s) => refusDit(refusDeRompreUneFaveur(s)))) return;
+  if (refuseSi(get, set, (s) => refusDeRompreUneFaveur(s))) return;
   const favor = (get().favors ?? []).find((f) => f.id === favorId && f.heroId === heroId && f.sens === 'due');
   const h = get().party.find((x) => x.id === heroId);
   if (!favor || !h) return;

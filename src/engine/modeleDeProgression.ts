@@ -8,7 +8,7 @@
 import type { z } from 'zod';
 import { garanti } from '../lib/garanti';
 import type { coeurSchema } from '../data/schemas/grammaire/valeurs';
-import { t } from '../i18n';
+import type { FauteDeDonnee } from './fauteDeDonnee';
 import type { Combatant } from './types';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { RegleOptionnelleId } from './policy';
@@ -142,9 +142,13 @@ export interface ModeleDeProgression {
   voyage: { tablesDuJour: Readonly<Partial<Record<LieuDuJour, readonly IdsParEspace['tables.json'][]>>>; cadence: PorteurDeDe & { regle?: RegleOptionnelleId } };
   /** Le barème de récompense en PX de l'édition. */
   recompenses: Readonly<Partial<Record<PosteDeRecompense, Recompense>>>;
+  /** Ce que rapporte l'Ambition accomplie, personnelle ou de groupe, au solde de sa dernière étape ; une partie de cette
+   *  édition passe alors ses séances sans fenêtre. Absent : la fin de séance la récompense, à sa fenêtre.
+   *  MyEdO/game#7315 */
+  accomplissement?: Readonly<{ personnelle: RecompenseDeSeance; groupe: RecompenseDeSeance }>;
   /** Les cases que la fin de séance ouvre au héros, et ce que chacune lui rapporte ; une case absente est fermée. */
   finDeSeance: Readonly<Partial<Record<AxeDuGroupe | AxeDuHerosDeLaSeance, RecompenseDeSeance>>>;
-  /** La case du groupe que remplit une Ambition de groupe accomplie, selon son terme (`Ambition.groupe`). */
+  /** La case du groupe d'une Ambition de groupe, selon son terme (`Ambition.groupe`) : le groupe en porte une par case. */
   caseDuTermeDeGroupe: Readonly<Record<AxeDuGroupe, AxeDuGroupe>>;
 }
 
@@ -187,9 +191,8 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     intermede: { soinComplet: true, pieceSansRevenus: true, devoirsDuPouvoir: { type: 'testDeGain' }, tableDuPersonnage: 'evenements-de-personnage', tableRegionale: 'evenements-regionaux', faveurRompue: 'echelon', devoirElfique: 'toujours' }, // CRB 044 l.19, l.21-22 ; CRB 046 l.5 ; CRB 047 l.5 ; CRB 048 l.19, l.35, l.176, l.206
     voyage: { tablesDuJour: { route: ['rencontres-de-route'], riviere: ['rencontres-de-riviere'] }, cadence: { die: { n: 1, sides: 10 }, regle: 'voyage-rencontres-du-jour' } }, // CRB 076 l.183
     recompenses: RECOMPENSES_5E,
-    finDeSeance: {
-      ambitionPersonnelleProgres: { bareme: 'ambition/progres' }, ambitionPersonnelleLongue: { bareme: 'ambition/accomplie' }, ambitionLongue: { destin: 1 },
-    }, // CRB 017 l.23, l.25, l.70 ; CRB 116 l.35
+    accomplissement: { personnelle: { bareme: 'ambition/accomplie' }, groupe: { destin: 1 } }, // CRB 017 l.25, l.70
+    finDeSeance: { ambitionPersonnelleProgres: { bareme: 'ambition/progres' } }, // CRB 017 l.23
     caseDuTermeDeGroupe: { ambitionCourte: 'ambitionLongue', ambitionLongue: 'ambitionLongue' }, // CRB 017 l.68, l.70 ; MyEdO/game#7020
   },
 };
@@ -231,12 +234,12 @@ const recompenseDuPoste = (bareme: PosteDeRecompense): Recompense =>
 
 /** Ce qui refuse le terme de barème `terme` : une `valeur` posée sur un poste fixe, ou absente, non entière ou hors de la
  *  fourchette du poste ; `null` s'il est admis. */
-export function refusDuTermeDeBareme(terme: TermeDeBareme): string | null {
+export function refusDuTermeDeBareme(terme: TermeDeBareme): FauteDeDonnee | null {
   const r = recompenseDuPoste(terme.bareme);
-  if (typeof r === 'number') return terme.valeur === undefined ? null : t('bareme.posteFixe', { poste: terme.bareme, px: r });
+  if (typeof r === 'number') return terme.valeur === undefined ? null : { motif: 'baremePosteFixe', poste: terme.bareme, px: r };
   return terme.valeur !== undefined && Number.isInteger(terme.valeur) && terme.valeur >= r[0] && terme.valeur <= r[1]
     ? null
-    : t('bareme.horsFourchette', { poste: terme.bareme, min: r[0], max: r[1] });
+    : { motif: 'baremeHorsFourchette', poste: terme.bareme, min: r[0], max: r[1] };
 }
 
 /** Les PX du terme de barème `t` pour `hero` : le poste lu sur son modèle, sa `valeur` choisie s'il est une fourchette ; un

@@ -237,6 +237,7 @@ const projet = (map: unknown) => ({
 describe('le statut du groupe est lu dans le catalogue de la partie', () => {
   const seuil: Condition = { kind: 'status', atLeast: { tier: 'argent', standing: 1 } };
   const raison = 'La route est réservée aux bateliers de rang Argent.';
+  const refus = { motif: 'accesReserve', texte: raison };
   const carteAuStatut = parseProject(projet({
     ...carteGatee,
     places: carteGatee.places.map((p) => p.id === 'bogenhafen' ? { ...p, when: seuil } : p),
@@ -260,7 +261,7 @@ describe('le statut du groupe est lu dans le catalogue de la partie', () => {
   });
 
   it('offre le retour en Argent et expose son refus en Bronze même quand les deux extrémités restent visibles', () => {
-    expect(contextes.map((c) => refusDAcces(verrou, c))).toEqual([null, raison, null]);
+    expect(contextes.map((c) => refusDAcces(verrou, c))).toEqual([null, refus, null]);
     expect(contextes.map((c) => routesEtat(carteAuStatut, depart, c))).toEqual([
       [{ route: carteAuStatut.routes[0], ouverte: true }, { route: verrou, ouverte: true }],
       [{ route: carteAuStatut.routes[0], ouverte: true }, { route: verrou, ouverte: false }],
@@ -277,7 +278,7 @@ describe('le statut du groupe est lu dans le catalogue de la partie', () => {
   it('conserve le contexte littéral et l’ouverture de la carte sans contexte', () => {
     const litteral: ConditionCtx = { ...ctx(), party: [heros] };
     expect(visiblePlaces(carteAuStatut, litteral).map((p) => p.id)).toEqual(['auberge', 'altdorf']);
-    expect(refusDAcces(verrou, litteral)).toBe(raison);
+    expect(refusDAcces(verrou, litteral)).toEqual(refus);
     expect(visiblePlaces(carteAuStatut)).toEqual(carteAuStatut.places);
     expect(routesFrom(carteAuStatut, depart)).toEqual(carteAuStatut.routes);
   });
