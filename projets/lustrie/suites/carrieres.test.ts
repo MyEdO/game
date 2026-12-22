@@ -1,6 +1,6 @@
 /** Les six carrières de la tranche de Skeggi et Pahuax : un héros du joueur, créé sous le cœur 5e, prend la place qu'une
  *  compagnie de sa faction lui offre à son lieu, payé de ses gages par elle, et y fait son affaire ; ou il mène le groupe,
- *  payé de ses Revenus au travail. L'annonce de l'Ambition « Find a map » au tableau de la tour d'Eriksson.
+ *  payé de ses Revenus au travail. Les contrats du tableau d'annonces de la tour d'Eriksson.
  *  Lustria 81 l.11-27 ; LDB 75 ; CRB 048 l.143 ; MyEdO/game#7021 */
 import { afterAll, describe, expect, it } from 'vitest';
 import {
@@ -16,13 +16,12 @@ import { bourseOf } from '../../../src/engine/bourse';
 import { faitsDe } from '../../../src/engine/faits';
 import type { EntreeDuJournal } from '../../../src/engine/journal';
 import { gagesHebdo } from '../../../src/engine/gages';
-import { t } from '../../../src/i18n';
 import { ouvrirLaRencontre } from '../../../src/hote/tour';
 import { RATION } from '../colons';
 import { contenu, partie } from '../skeggi';
 
 /** La graine de la partie, et celle des brouillons de ses héros. */
-const GRAINE = 2;
+const GRAINE = 1;
 const GRAINE_DES_HEROS = 7;
 /** Le paquet de la partie. */
 const PAQUET = paquetDuJeu(contenu.campagnes[0]);
@@ -57,7 +56,7 @@ function ouvrir(): Partie {
 /** Le verbe `type` envoyé à `x`, exigé appliqué. */
 function jouer(x: Partie, type: string, ...args: unknown[]): void {
   const r = x.partie.envoyer({ type, args } as never);
-  expect([r.issue, x.partie.etat().refus?.texte ?? null], type).toEqual(['appliquee', null]);
+  expect([r.issue, x.partie.etat().refus?.raison ?? null], type).toEqual(['appliquee', null]);
 }
 
 /** Le brouillon de rang `rang` d'un héros de la carrière `carriere` de `x`, sous l'édition de la partie, d'une espèce
@@ -81,7 +80,7 @@ function leverLeHeros(x: Partie, carriere: string): string {
 }
 
 /** Un tour de `x` (`partie.jouerLeTour`) ; la séquence qui l'arrête, l'Étape d'un trajet ou l'Entretien d'un jour, drainée,
- *  chaque dé de table d'effets posé sur sa rangée sans effet (`poseSansEffet`), les Tests tirés. MyEdO/game#7221 */
+ *  chaque dé de table d'effets qui a une rangée sans effet posé sur elle (`poseSansEffet`), les autres et les Tests tirés. MyEdO/game#7221 */
 function jouerUnTour(x: Partie): void {
   try {
     partie.jouerLeTour(x);
@@ -240,7 +239,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
       jouer(d, 'entrerAuSite');
       const fouilles = siteEnVue(d.partie.etat())!.fouilles.map((f) => ({ defense: !!activityById(f.activite)?.defense, refus: f.gestes.find((g) => g.heros === h)!.refus }));
       expect(fouilles.some((f) => f.defense), 'le site a ses défenses').toBe(true);
-      expect(fouilles).toEqual(fouilles.map(({ defense }) => ({ defense, refus: defense ? null : t('site.refus.defense') })));
+      expect(fouilles).toEqual(fouilles.map(({ defense }) => ({ defense, refus: defense ? null : { motif: 'defensesAFranchir' } })));
     } finally {
       d.partie.fermer();
     }

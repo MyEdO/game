@@ -21,7 +21,7 @@ import {
 } from '../partie';
 import { livrerBataille } from '../bataille';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
-import { bourg } from '../bourg';
+import { sceneDuPaquet } from '../contenu';
 import { vueDeGestion } from '../../../hotes/pions/partieDeGestion';
 import { demarrer } from '../page';
 import { entreeDeLAccueil, quitterLAccueil } from '../../../hotes/pions/accueil.testkit';
@@ -63,7 +63,7 @@ function page(stockage: Stockage) {
   const mener = (jusqua?: string) => {
     for (let n = 0; n < 40; n++) {
       if (jusqua && $(jusqua)) return;
-      const armee = $('.vue [data-zone="fenetre.gestes"] .plaque.armee, .vue [data-zone="fenetre.corps"] .plaque.armee, .vue .ecran-plein.lieu [data-zone="fenetre.gestes"] [data-jeu]');
+      const armee = $('.vue [data-zone="fenetre.gestes"] .plaque.armee, .vue [data-zone="fenetre.corps"] .plaque.armee, .vue .ecran-plein.lieu [data-zone="fenetre.gestes"] [data-jeu], .vue .ecran-plein.lieu [data-place$="/geste"] .plaque.armee[data-jeu]');
       if (!armee) return;
       cliquer(armee);
     }
@@ -305,7 +305,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   it('la bataille contre une bande adverse levée se joue dans l’écran de combat et se solde ; le mort du groupe renvoyé, son bien à la compagnie ; puis une nuit', () => {
     let mort = '';
     const stockage = stockageDUneBande(1, MEMBRES_POUR_LIVRER + 1, (o) => {
-      expect(o.partie.entrer({ scene: bourg() }).issue).toBe('appliquee');
+      expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
       const h = o.partie.etat().party[1]!;
       mort = h.id;
       const coups = Array.from({ length: (h.fate ?? 0) + 1 }, () => ({ op: 'kill' as const }));
@@ -332,7 +332,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(apres.party.map((h) => xp(apres, h.id) > xp(avant, h.id)), 'le solde de la bataille aux survivants').toEqual(apres.party.map(() => true));
 
     p.geste('dormir');
-    expect(p.$('[data-zone="fenetre.gestes"]'), 'la fenêtre du repos').toBeTruthy();
+    expect(p.$('.vue .ecran-plein.lieu #dortoir'), 'la nuit s’ouvre').toBeTruthy();
     const refus = gesteDuRepos(p.gardee()).refus;
     expect(refus, 'le repos ouvert se refuse').not.toBeNull();
     expect(p.$('[data-geste="dormir"]'), 'la fenêtre remplace les commandes du camp').toBeNull();
@@ -563,7 +563,7 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     const o = ouvrir(3);
     leverLaBande(o, MEMBRES_POUR_LIVRER);
     expect(refusDeLivrer(o.partie.etat()), 'cinq membres valides').toBeNull();
-    expect(o.partie.entrer({ scene: bourg() }).issue).toBe('appliquee');
+    expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
     const h = o.partie.etat().party[1]!;
     o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: h.id, ops: [{ op: 'wounds', amount: 999, ignoreTB: true, ignoreAP: true, jusquAZero: true }] }]) });
     const touche = o.partie.etat().party.find((x) => x.id === h.id)!;
@@ -575,7 +575,7 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
   it('au bourg, la tavernière vend une ration à la bande (#5742)', () => {
     const o = ouvrir(3);
     leverLaBande(o, MEMBRES_POUR_LIVRER);
-    expect(o.partie.entrer({ scene: bourg() }).issue).toBe('appliquee');
+    expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
     jouerLeJeu(o, { type: 'jouerAction', args: ['taverniere', 'commercer'] }, null);
     const etal = marchandEnVue(o.partie.etat())!;
     expect(etal.marchand, 'l’échoppe de la tavernière').toBe('taverniere');
@@ -707,9 +707,14 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
 
-  /** La page d'une bande prête, la bataille livrée ; `remontes`, les clics de l'écran de combat que la page a reçus. */
-  function livree() {
-    const stockage = stockageDUneBande(11, MEMBRES_POUR_LIVRER);
+  /** La graine où la bataille menée au clic est la plus courte, mesurées de 1 à 7 et 11. */
+  const GRAINE_COURTE = 2;
+  /** Une graine où la bataille basculée en auto ne laisse aucun mort au groupe. */
+  const GRAINE_SANS_MORT = 11;
+
+  /** La page d'une bande prête à la graine `graine`, la bataille livrée ; `remontes`, les clics de l'écran de combat que la page a reçus. */
+  function livree(graine: number) {
+    const stockage = stockageDUneBande(graine, MEMBRES_POUR_LIVRER);
     const p = page(stockage);
     const avant = p.gardee();
     p.geste('bataille');
@@ -727,7 +732,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
   };
 
   it('la bataille s’ouvre dans l’écran de combat, la main posée ; chaque geste pressé la mène à son issue sans qu’aucun clic ne remonte à la page ; puis elle se solde aux survivants et la bande adverse quitte le monde', () => {
-    const { p, avant, combat, racine, remontes } = livree();
+    const { p, avant, combat, racine, remontes } = livree(GRAINE_COURTE);
     vi.runAllTimers();
     expect([combat.hidden, mainPosee(racine)], 'l’écran de combat ouvert, la main posée').toEqual([false, true]);
     const compte = jouerAuClic(combat, () => combat.hidden === true);
@@ -743,7 +748,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
   }, 60_000);
 
   it('pendant la bataille, Au bourg est inaccessible : la bataille va à son issue et se solde', () => {
-    const { p, avant, combat, racine } = livree();
+    const { p, avant, combat, racine } = livree(GRAINE_COURTE);
     expect(p.$('[data-geste="bourg"]')).toBeNull();
     vi.runAllTimers();
     expect([combat.hidden, mainPosee(racine)], 'l’écran de combat reste ouvert').toEqual([false, true]);
@@ -753,7 +758,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
   }, 60_000);
 
   it('basculée en auto en plein combat, la bataille pose ses pas un à un jusqu’à la fenêtre de fin, puis se solde ; les options de la page offrent le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre la main posée', () => {
-    const { p, avant, combat, racine, remontes, stockage } = livree();
+    const { p, avant, combat, racine, remontes, stockage } = livree(GRAINE_SANS_MORT);
     vi.runAllTimers();
     jouerAuClic(combat, () => !!racine.querySelector('.pion.actif.camp-heros'));
     basculer(racine, 'auto');

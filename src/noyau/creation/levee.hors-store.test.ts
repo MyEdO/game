@@ -6,7 +6,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc } from '../banc.testkit';
-import { entreeDeDonnee } from '../../engine/journal';
+import { entreeDeDonnee, type RaisonDuRefus } from '../../engine/journal';
 import { garanti } from '../../lib/garanti';
 import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
@@ -17,8 +17,8 @@ import { brouillonDeLaPartie, rubriquesDeLaPage } from './vueDeLaCreation';
 import { variantesDuSigneAuJet } from '../../engine/creation';
 import { brouillonAuxJets } from './remplir.testkit';
 
-const leve = (d: CreatorDraft | { refus: string }): CreatorDraft => {
-  if ('refus' in d) throw new Error(d.refus);
+const leve = (d: CreatorDraft | { refus: RaisonDuRefus }): CreatorDraft => {
+  if ('refus' in d) throw new Error(JSON.stringify(d.refus));
   return d;
 };
 
@@ -76,7 +76,7 @@ describe('la levée d’un brouillon sans siège (#6118)', () => {
     const ratier = recrue(3, 'ratier');
     const d = leve(banc.getState().leverLeBrouillon(ratier, 'species'));
     expect(especesQuiOffrent(ratier, 'ratier', cat).map((s) => s.id)).toContain(d.speciesId);
-    expect(banc.getState().leverLeBrouillon(recrue(4, 'carriere-inexistante'), 'species')).toMatchObject({ refus: expect.any(String) });
+    expect(banc.getState().leverLeBrouillon(recrue(4, 'carriere-inexistante'), 'species')).toMatchObject({ refus: { motif: 'aucuneEspece', carriere: { id: 'carriere-inexistante' } } });
     expect(banc.getState().levee).toBeNull();
   });
 

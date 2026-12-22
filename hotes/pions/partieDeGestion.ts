@@ -4,7 +4,7 @@ import { zonesDeLArrivee } from '../../src/hote/arrivee';
 import { zonesDuCommerce, type TenueAuCommerce } from '../../src/hote/commerce';
 import { refaireLesZones, zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
 import { bouton, choix, type Element, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
-import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { jouerLeJeu, jouerLeResultat, refusDesResultats, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { fenetreADessiner } from '../../src/hote/gestes';
@@ -205,7 +205,8 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     ouvrirLeCombat(combat, {
       partie: o, recus: [rencontre.entree], dessins, stockage,
       fin: () => tenter(() => rencontre.terminer((r) => {
-        if (r.refus) throw new Error(r.refus);
+        const refusee = refusDesResultats(o, [r]);
+        if (refusee) throw new Error(refusee);
         poser(jouerLeResultat(o, r, panneau));
       })),
     });
@@ -263,7 +264,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
       if (action) {
         const resultat = action.jouer(o);
         const coup = 'issue' in resultat ? jouerLeResultat(o, resultat, panneau) : jouerLeJeu(o, resultat, panneau);
-        const raison = coup.resultats.find((r) => r.refus)?.refus;
+        const raison = refusDesResultats(o, coup.resultats);
         if (raison) throw new Error(raison);
         poser(coup);
       }

@@ -30,6 +30,7 @@ import { makeRNG } from '../engine/dice';
 import { cleDeProgression } from '../engine/modeleDeProgression';
 import { poserLeLancement } from './lancementDeScenario';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
+import type { RaisonDuRefus } from '../engine/journal';
 
 const SOURCE = { book: 'livre-de-base' as const, page: 1 };
 const CATALOGUE = catalogueDeTest({
@@ -71,8 +72,8 @@ const PROFIL: ProfilDeCompagnie = { effectif: 1, recrues: [RECRUE], periode: 7 *
 const derniere = (s: Pick<EtatDeJeu, 'compagnies'>) => s.compagnies[s.compagnies.length - 1];
 const avec = (recrue: Partial<RecrueDuProfil>): ProfilDeCompagnie => ({ ...PROFIL, recrues: [{ ...RECRUE, ...recrue }] });
 /** Le refus du budget `px`, `or`, `argent`, `cuivre` de la recrue chasseur. */
-const budgetRefuse = (px: number, or: number, argent: number, cuivre: number) =>
-  `carrière « chasseur » : ${t('refus.budgetInvalide', { px, or, argent, cuivre })}`;
+const budgetRefuse = (px: number, or: number, argent: number, cuivre: number): RaisonDuRefus =>
+  ({ motif: 'budgetDeLaRecrue', carriere: { id: 'chasseur' }, raison: { motif: 'budgetInvalide', px, argent: { gold: or, silver: argent, brass: cuivre } } });
 
 describe('la frontière du profil de compagnie', () => {
   it('admet un profil dont recrues, période et récompense tiennent', () => {
@@ -80,29 +81,29 @@ describe('la frontière du profil de compagnie', () => {
   });
 
   it.each([
-    ['carrière inconnue', avec({ carriere: 'agitateur', plan: undefined }), 'carrière inconnue : agitateur'],
-    ['espèce inconnue', avec({ espece: 'humains-tileens' }), 'espèce inconnue : humains-tileens'],
-    ['carrière hors de la colonne privée', avec({ carriere: 'alchimiste', plan: undefined }), 'l\'espèce « humains-reiklander » n\'offre pas la carrière « alchimiste »'],
-    ['plan inconnu', avec({ plan: 'chamane' }), 'plan de carrière inconnu : chamane'],
-    ['plan d’une autre carrière', avec({ plan: 'alchimiste' }), 'le plan « alchimiste » ne vise pas la carrière « chasseur »'],
+    ['carrière inconnue', avec({ carriere: 'agitateur', plan: undefined }), { motif: 'carriereInconnue', id: 'agitateur' }],
+    ['espèce inconnue', avec({ espece: 'humains-tileens' }), { motif: 'especeInconnue', id: 'humains-tileens' }],
+    ['carrière hors de la colonne privée', avec({ carriere: 'alchimiste', plan: undefined }), { motif: 'especeSansCarriere', espece: { id: 'humains-reiklander' }, carriere: { id: 'alchimiste' } }],
+    ['plan inconnu', avec({ plan: 'chamane' }), { motif: 'planInconnu' }],
+    ['plan d’une autre carrière', avec({ plan: 'alchimiste' }), { motif: 'planHorsCarriere', plan: { id: 'alchimiste' }, carriere: { id: 'chasseur' } }],
     ['PX négatifs', avec({ budget: { px: -1, argent: { gold: 0, silver: 0, brass: 0 } } }), budgetRefuse(-1, 0, 0, 0)],
     ['argent négatif', avec({ budget: { px: 0, argent: { gold: 0, silver: 0, brass: -1 } } }), budgetRefuse(0, 0, 0, -1)],
     ['PX fractionnaires', avec({ budget: { px: 300.5, argent: { gold: 0, silver: 0, brass: 0 } } }), budgetRefuse(300.5, 0, 0, 0)],
     ['or fractionnaire', avec({ budget: { px: 0, argent: { gold: 0.5, silver: 0, brass: 0 } } }), budgetRefuse(0, 0.5, 0, 0)],
     ['PX non numériques', avec({ budget: { px: NaN, argent: { gold: 0, silver: 0, brass: 0 } } }), budgetRefuse(NaN, 0, 0, 0)],
-    ['effectif non entier', { ...PROFIL, effectif: 0.5 }, 'effectif hors de 1 à 1 recrues ou non entier : 0.5'],
-    ['effectif nul', { ...PROFIL, effectif: 0 }, 'effectif hors de 1 à 1 recrues ou non entier : 0'],
-    ['effectif négatif', { ...PROFIL, effectif: -3 }, 'effectif hors de 1 à 1 recrues ou non entier : -3'],
-    ['effectif infini', { ...PROFIL, effectif: Infinity }, 'effectif hors de 1 à 1 recrues ou non entier : Infinity'],
-    ['effectif au-delà des recrues', { ...PROFIL, effectif: 2 }, 'effectif hors de 1 à 1 recrues ou non entier : 2'],
-    ['période nulle', { ...PROFIL, periode: 0 }, 'période non entière ou non positive : 0'],
-    ['période non entière', { ...PROFIL, periode: 0.5 }, 'période non entière ou non positive : 0.5'],
-    ['période infinie', { ...PROFIL, periode: Infinity }, 'période non entière ou non positive : Infinity'],
-    ['valeur hors de la fourchette', { ...PROFIL, recompense: { bareme: 'bonus', valeur: 60 } }, 'le poste « bonus » exige une valeur entière entre 25 et 50 PX.'],
-    ['valeur non entière', { ...PROFIL, recompense: { bareme: 'bonus', valeur: 30.5 } }, 'le poste « bonus » exige une valeur entière entre 25 et 50 PX.'],
-    ['valeur sur un poste fixe', { ...PROFIL, recompense: { bareme: 'survie', valeur: 50 } }, 'le poste « survie » vaut 50 PX : aucune valeur à choisir.'],
+    ['effectif non entier', { ...PROFIL, effectif: 0.5 }, { motif: 'profilEffectif', recrues: 1, effectif: 0.5 }],
+    ['effectif nul', { ...PROFIL, effectif: 0 }, { motif: 'profilEffectif', recrues: 1, effectif: 0 }],
+    ['effectif négatif', { ...PROFIL, effectif: -3 }, { motif: 'profilEffectif', recrues: 1, effectif: -3 }],
+    ['effectif infini', { ...PROFIL, effectif: Infinity }, { motif: 'profilEffectif', recrues: 1, effectif: Infinity }],
+    ['effectif au-delà des recrues', { ...PROFIL, effectif: 2 }, { motif: 'profilEffectif', recrues: 1, effectif: 2 }],
+    ['période nulle', { ...PROFIL, periode: 0 }, { motif: 'profilPeriode', periode: 0 }],
+    ['période non entière', { ...PROFIL, periode: 0.5 }, { motif: 'profilPeriode', periode: 0.5 }],
+    ['période infinie', { ...PROFIL, periode: Infinity }, { motif: 'profilPeriode', periode: Infinity }],
+    ['valeur hors de la fourchette', { ...PROFIL, recompense: { bareme: 'bonus', valeur: 60 } }, { motif: 'baremeHorsFourchette', poste: 'bonus', min: 25, max: 50 }],
+    ['valeur non entière', { ...PROFIL, recompense: { bareme: 'bonus', valeur: 30.5 } }, { motif: 'baremeHorsFourchette', poste: 'bonus', min: 25, max: 50 }],
+    ['valeur sur un poste fixe', { ...PROFIL, recompense: { bareme: 'survie', valeur: 50 } }, { motif: 'baremePosteFixe', poste: 'survie', px: 50 }],
   ] as const)('refuse %s', (_cas, profil, refus) => {
-    expect(refusDuProfil(profil, CATALOGUE, null)).toBe(refus);
+    expect(refusDuProfil(profil, CATALOGUE, null)).toEqual(refus);
   });
 
   /** Le profil de base, à l'allure `heuresParJour`. */
@@ -115,25 +116,25 @@ describe('la frontière du profil de compagnie', () => {
     ['non entière', 7.5],
     ['au-delà de la marche forcée de la carte', 11],
   ] as const)('refuse sur une carte de plafond 10 une allure %s', (_cas, heures) => {
-    expect(refusDuProfil(allure(heures), CATALOGUE, carte(10))).toBe(t('profil.allure', { heures }));
+    expect(refusDuProfil(allure(heures), CATALOGUE, carte(10))).toEqual({ motif: 'ordresAllure', heures });
   });
 
   it('juge l’allure aux bornes de la carte (`forcedMaxHours`) : 11 h admises sous 12, 8 h refusées sous 7 (MyEdO/game#5803)', () => {
     expect(refusDuProfil(allure(11), CATALOGUE, carte(12))).toBeNull();
-    expect(refusDuProfil(allure(8), CATALOGUE, carte(7))).toBe(t('profil.allure', { heures: 8 }));
+    expect(refusDuProfil(allure(8), CATALOGUE, carte(7))).toEqual({ motif: 'ordresAllure', heures: 8 });
   });
 
   /** Le profil de base aux ordres `ordres`. MyEdO/game#5956 */
   const ordonne = (ordres: NonNullable<ProfilDeCompagnie['ordres']>): ProfilDeCompagnie => ({ ...PROFIL, ordres });
 
   it.each([
-    ['une portée nulle', { buts: { conquerir: 1 }, portee: 0 }, t('profil.portee', { portee: 0 })],
-    ['une portée négative', { buts: { conquerir: 1 }, portee: -5 }, t('profil.portee', { portee: -5 })],
-    ['une portée infinie', { buts: { conquerir: 1 }, portee: Infinity }, t('profil.portee', { portee: Infinity })],
-    ['un poids négatif', { buts: { conquerir: 1, chasser: -0.5 }, portee: 10 }, t('profil.poids', { but: 'chasser', poids: '-0.5' })],
-    ['un poids non fini', { buts: { defendre: NaN }, portee: 10 }, t('profil.poids', { but: 'defendre', poids: 'NaN' })],
+    ['une portée nulle', { buts: { conquerir: 1 }, portee: 0 }, { motif: 'ordresPortee', portee: 0 }],
+    ['une portée négative', { buts: { conquerir: 1 }, portee: -5 }, { motif: 'ordresPortee', portee: -5 }],
+    ['une portée infinie', { buts: { conquerir: 1 }, portee: Infinity }, { motif: 'ordresPortee', portee: Infinity }],
+    ['un poids négatif', { buts: { conquerir: 1, chasser: -0.5 }, portee: 10 }, { motif: 'ordresPoids', but: 'chasser', poids: -0.5 }],
+    ['un poids non fini', { buts: { defendre: NaN }, portee: 10 }, { motif: 'ordresPoids', but: 'defendre', poids: NaN }],
   ] as const)('refuse des ordres à %s (MyEdO/game#5956)', (_cas, ordres, refus) => {
-    expect(refusDuProfil(ordonne(ordres), CATALOGUE, null)).toBe(refus);
+    expect(refusDuProfil(ordonne(ordres), CATALOGUE, null)).toEqual(refus);
   });
 
   it('admet des ordres à poids nuls ou positifs et à portée positive (MyEdO/game#5956)', () => {
@@ -163,7 +164,7 @@ describe('la frontière du profil de compagnie', () => {
       } finally { partie.fermer(); }
     };
     expect(() => charger(12)).not.toThrow();
-    expect(() => charger(10)).toThrow(`chargerLeProjet : profil de compagnie « errants » refusé : ${t('profil.allure', { heures: 11 })}`);
+    expect(() => charger(10)).toThrow(`chargerLeProjet : profil de compagnie « errants » refusé : ${JSON.stringify({ motif: 'ordresAllure', heures: 11 })}`);
   });
 
   it('la sauvegarde rouverte juge l’allure sur la carte de la save : 11 h refusées sous 10, et ferme la partie (MyEdO/game#5803)', () => {
@@ -176,7 +177,7 @@ describe('la frontière du profil de compagnie', () => {
     } finally { partie.fermer(); }
     expect(save.data.worldMap?.params?.forcedMaxHours, 'la save garde la carte').toBe(10);
     expect(() => rouvrirLaSauvegarde(save, jeuDeclarant(allure(11)), () => {}))
-      .toThrow(`profil de compagnie « errants » refusé : ${t('profil.allure', { heures: 11 })}`);
+      .toThrow(`profil de compagnie « errants » refusé : allure hors des heures de route par jour de la carte ou non entière : 11`);
     expect(jeuBranche()).toBeNull();
   });
 
@@ -188,12 +189,12 @@ describe('la frontière du profil de compagnie', () => {
   it('l’ouverture juge l’offre sous les règles de la partie', () => {
     const blaireau = avec({ carriere: 'chevaucheur-de-blaireau', espece: undefined, plan: undefined });
     ouvrirLeJeu(blaireau, { 'creation-chevaucheur-de-blaireau': true })().partie.fermer();
-    expect(ouvrirLeJeu(blaireau)).toThrow('profil de compagnie « errants » refusé : aucune espèce n\'offre la carrière « Chevaucheur de blaireau »');
+    expect(ouvrirLeJeu(blaireau)).toThrow('profil de compagnie « errants » refusé : aucune espèce n’offre la carrière « Chevaucheur de blaireau »');
   });
 
   it.each([
-    ['dont aucune espèce n’offre la carrière', { ...PROFIL, recrues: [{ ...RECRUE, carriere: CARRIERE_FERMEE, espece: undefined, plan: undefined }] }, 'aucune espèce n\'offre la carrière « Carrière fermée »'],
-    ['dont l’espèce fixée n’offre pas la carrière', avec({ carriere: 'tueur', plan: undefined }), 'l\'espèce « humains-reiklander » n\'offre pas la carrière « tueur »'],
+    ['dont aucune espèce n’offre la carrière', { ...PROFIL, recrues: [{ ...RECRUE, carriere: CARRIERE_FERMEE, espece: undefined, plan: undefined }] }, 'aucune espèce n’offre la carrière « Carrière fermée »'],
+    ['dont l’espèce fixée n’offre pas la carrière', avec({ carriere: 'tueur', plan: undefined }), 'l’espèce « Humains (Reiklander) » n’offre pas la carrière « Tueur »'],
   ] as const)('l’ouverture de la partie refuse une recrue %s, sous la procédure de création de la partie', (_cas, profil, refus) => {
     expect(ouvrirLeJeu(profil)).toThrow(`profil de compagnie « errants » refusé : ${refus}`);
   });
@@ -215,7 +216,7 @@ describe('le pilotage d’une compagnie', () => {
     const avant = banc.getState().compagnies;
     banc.getState().creerLaCompagnie('Bande', 'inconnu');
     const s = banc.getState();
-    expect([s.compagnies, s.refus?.texte]).toEqual([avant, t('refus.profilInconnu')]);
+    expect([s.compagnies, s.refus?.raison]).toEqual([avant, { motif: 'profilInconnu' }]);
   });
 
   it('la sauvegarde rouverte perd le pilotage d’un profil que le jeu ne déclare plus, le reste de la compagnie intact, et le nomme dans ses retraits', () => {
@@ -257,14 +258,14 @@ describe('la fiche d’un PNJ, engagée sous le cœur de la partie (CRB 116 l.7,
   /** Le profil d'une seule recrue engagée par la fiche `fiche`. */
   const deLaFiche = (fiche: FicheDeCreature): ProfilDeCompagnie<Livre> => ({ ...PROFIL, recrues: [{ fiche }] } as ProfilDeCompagnie<Livre>);
   /** Le refus de recruter la fiche `fiche` dans une partie du banc sous le cœur 5e. */
-  const refusDeLaRecrueAuBanc = (fiche: FicheDeCreature): string | null => {
+  const refusDeLaRecrueAuBanc = (fiche: FicheDeCreature): RaisonDuRefus | null => {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUE_5E });
     return refusDeRecruter(banc.getState(), { fiche });
   };
 
   it.each([
     ['une fiche de créature sans parcours s’engage sous le cœur 5e', { ref: BETE_DE_FIXTURE }, null],
-    ['une fiche inconnue est refusée comme telle', { ref: 'bete-absente' }, t('refus.ficheInconnue', { id: 'bete-absente' })],
+    ['une fiche inconnue est refusée comme telle', { ref: 'bete-absente' }, { motif: 'ficheInconnue', id: 'bete-absente' }],
     ['une fiche à parcours de carrière s’engage sous le cœur 5e', { ref: BETE_DE_FIXTURE, parcours: { carrieres: { chasseur: 1 } } }, null],
   ] as const)('%s : même verdict au recrutement et à l’ouverture', (_cas, fiche, refus) => {
     expect([refusDeLaRecrueAuBanc(fiche), refusDuProfil(deLaFiche(fiche), CATALOGUE_5E, null)]).toEqual([refus, refus]);

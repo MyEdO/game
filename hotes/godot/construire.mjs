@@ -262,17 +262,17 @@ function ecartsDesOctets(pont, monde) {
  *  entrées qu'on en tire et celle qu'on lance (la console, sous Windows). `modeles` : l'archive des modèles d'export
  *  de la même version, et la somme SHA-256 de chaque modèle qu'on en tire, par entrée (#2943). */
 const EDITEUR = {
-  version: '4.7-stable',
+  version: '4.8-stable',
   plateformes: {
-    linux: { archive: 'Godot_v4.7-stable_linux.x86_64.zip', sha256: '0b1a6c54c2c619c12e169fe9241edda4b81080b519451cec2984bf0d2c6cb73c', entrees: ['Godot_v4.7-stable_linux.x86_64'] },
-    win32: { archive: 'Godot_v4.7-stable_win64.exe.zip', sha256: '02a5312236f4e0209c78bcb2f52135b1963e6b8888c873c9cee81459e60bcd71', entrees: ['Godot_v4.7-stable_win64.exe', 'Godot_v4.7-stable_win64_console.exe'] },
+    linux: { archive: 'Godot_v4.8-stable_linux.x86_64.zip', sha256: 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893', entrees: ['Godot_v4.8-stable_linux.x86_64'] },
+    win32: { archive: 'Godot_v4.8-stable_win64.exe.zip', sha256: 'a7e86c1dcbf8a1846f5f26c3d35a2bdd222459b5fc74c52f13f4422941e38001', entrees: ['Godot_v4.8-stable_win64.exe', 'Godot_v4.8-stable_win64_console.exe'] },
   },
   modeles: {
-    archive: 'Godot_v4.7-stable_export_templates.tpz',
+    archive: 'Godot_v4.8-stable_export_templates.tpz',
     sha256: {
-      'templates/web_nothreads_release.zip': '6e1d01e7d8995a2dfec8b33dc530f02c034906267ec441288c2a3318d49e00b9',
-      'templates/linux_release.x86_64': '3154bb4465f616e24b811dd576e9230022872cd80f8d5ab854efed2716b926d4',
-      'templates/windows_release_x86_64.exe': 'c42eb5d17f683eb8bcd52c19a9f36ebf811b1788623878d5276a7d9ffc09f95c',
+      'templates/web_nothreads_release.zip': 'db4f4b1b66353f7e33e0f190dc2e608e50970a1995e8ad9628e8d2852e57105a',
+      'templates/linux_release.x86_64': 'b82e14a8372e07ac58abf333459175bbe2c156e2c66258390dcc7adb4900a535',
+      'templates/windows_release_x86_64.exe': '582330ed96d4981bc408e6db5cf2c46033c5e46c43254f229a6ab1ee1711f9eb',
     },
   },
 }
@@ -405,7 +405,7 @@ function reglerLePreset(copie, preset, reecrire) {
 }
 
 /** Le modèle d'export Web que le préréglage `cfg` consomme en release : son entrée dans l'archive des modèles, au nom
- *  que Godot cherche (`platform/web/export/export_plugin.h`, `_get_template_name`, Godot 4.7-stable). */
+ *  que Godot cherche (`platform/web/export/export_plugin.h`, `_get_template_name`, Godot 4.8-stable). */
 function modeleDuPreset(cfg) {
   const option = (nom) => {
     const valeur = cfg.match(new RegExp(`^variant/${nom}=(true|false)\\r?$`, 'm'))?.[1]
@@ -417,7 +417,7 @@ function modeleDuPreset(cfg) {
 
 /** Le préréglage d'export de bureau de chaque plateforme (`export_presets.cfg`), son modèle d'export en release dans
  *  l'archive des modèles (`platform/linuxbsd/export/export_plugin.cpp`, `platform/windows/export/export_plugin.cpp`,
- *  Godot 4.7-stable), l'exécutable qu'il écrit, le nom sous lequel il cherche le Node du noyau embarqué
+ *  Godot 4.8-stable), l'exécutable qu'il écrit, le nom sous lequel il cherche le Node du noyau embarqué
  *  (`projet/scripts/transport_du_processus.gd`), et le `LICENSE` de la distribution de Node de la plateforme, relatif
  *  au dossier de son exécutable (archives `node-v<version>-linux-x64.tar.xz`, `bin/node`, et
  *  `node-v<version>-win-x64.zip`, `node.exe`, que pose aussi `actions/setup-node`). */

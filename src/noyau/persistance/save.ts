@@ -34,17 +34,25 @@ import {
   parseSceneDeProjet,
   type EtatDuLieuDuGroupe,
   type Region,
+  type PlaceService,
 } from '../worldMap';
-import { allureRefusee } from '../tourDeCampagne';
+import { allureRefusee, type OrdreDeCampagne } from '../tourDeCampagne';
 import { z } from 'zod';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
-import { fauteDeLaBenediction, fauteDuNiveau, fauteDuRavitaillementEnPlus, niveauAtteintSchema } from '../../data/schemas/defs-scenes/worldmap';
+import {
+  fauteDeLaBenediction,
+  fauteDuNiveau,
+  fauteDuRavitaillementEnPlus,
+  niveauAtteintSchema,
+} from '../../data/schemas/defs-scenes/worldmap';
+import { listeCle } from '../../data/schemas/grammaire/collection-cle';
 import { cleDuNoeud, refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
 import { refOuSpec, refs } from '../../data/schemas/grammaire/ref';
 import { coeurSchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
 import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique';
+import { marqueDeLaSorte } from '../../engine/croissances';
 import { noeudDe } from '../../engine/factions';
 import { BUTS_DE_CAMPAGNE, type FaitDuTour } from '../../engine/journal';
 import { siteDuLieuSchema } from '../../data/schemas/grammaire/sites';
@@ -291,6 +299,26 @@ const lieuxDuMembreSchema = z.object({
 }).refine(({ sejoursPasses = [], lieu }) => sejoursPasses.every((sejour, i) =>
   (i === 0 || sejoursPasses[i - 1].jusqua <= sejour.depuis) && (!lieu || sejour.jusqua <= lieu.depuis)));
 
+/** Ce que la partie écrit d'un établissement (`EtatDeLEtablissement`) à la frontière de la save. DSLF 060 ;
+ *  DSLF 061 l.11 ; DSLF 066 l.31-35 */
+const etatDeLEtablissementSchema = z.object({
+  marques: listeCle(z.strictObject({ id: z.string(), compte: z.int().min(1).optional(), reste: z.int().min(1).optional(), attente: z.literal(true).optional() }), 'id').optional(),
+  dernierCout: z.int().nonnegative().optional(),
+  membres: listeCle(z.strictObject({ id: z.string(), quota: z.int() }), 'id').optional(),
+  recels: listeCle(z.strictObject({ id: z.string(), mois: z.int(), brass: z.int().min(1) }), 'id').optional(),
+});
+
+/** L'état de l'établissement `service` est-il hors de sa forme, ou porte-t-il une marque que sa sorte ne déclare pas
+ *  (`marqueDeLaSorte`), un membre d'une sorte sans quota, ou un recel d'une sorte sans receleur ? DSLF 060 ; DSLF 061 l.11 ;
+ *  DSLF 066 l.31-35 */
+function etatDEtablissementRefuse(service: PlaceService, cat: Catalogue): boolean {
+  if (!etatDeLEtablissementSchema.safeParse(service).success) return true;
+  const sorte = entreeDe('lieuxServices', service.kind.id, cat);
+  return !!service.marques?.some((m) => !marqueDeLaSorte(service.kind.id, m.id, cat))
+    || (service.membres !== undefined && !sorte?.quotaParNiveau)
+    || (service.recels !== undefined && !sorte?.niveaux?.some((n) => n.recel));
+}
+
 /** Le travail d'une compagnie (`Compagnie.travail`) à la frontière de la save. MyEdO/game#5906 */
 const travailSchema = z.strictObject({
   semaine: z.int().nonnegative(), depuis: z.record(z.string(), z.int().nonnegative()),
@@ -466,12 +494,16 @@ function entreprisesDeDepartRefusees(data: DonneesDeSave, cat: Catalogue): boole
   return portes.some(({ entrepriseDeDepart: e }) => e !== undefined && (!entrepriseDeDepartSchema.safeParse(e).success || refusDeLEntrepriseDeDepart(e, cat) !== null));
 }
 
+const bienDInterludeSchema = z.strictObject({ bienEnJeu: refDeLieuEtatSchema.optional(), biensTires: z.array(z.string()).optional() });
+
 /** L'événement tiré d'un héros d'intermède (`InterludeHeroState.evenement`) à la frontière de la save : sa table, au
  *  catalogue de la partie, et son jet, un entier dans les faces du dé de la table ; et le héros qui a inversé son jet cet
- *  interlude (`InterludeState.inversion`), un héros de l'intermède. Lustria 86 l.100 ; Lustria 87 l.7 ; MyEdO/game#5480 */
+ *  interlude (`InterludeState.inversion`), un héros de l'intermède ; l'établissement dont l'Événement se joue (`bienEnJeu`) et
+ *  les clés de ceux qui en ont tiré un (`biensTires`). Lustria 86 l.100 ; Lustria 87 l.7 ; MyEdO/game#5480 ; DSLF 060 l.5 */
 function evenementsDInterludeRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
   const inversion = data.interlude?.inversion;
   if (inversion !== undefined && !Object.prototype.hasOwnProperty.call(data.interlude?.perHero ?? {}, inversion)) return true;
+  if (!bienDInterludeSchema.safeParse({ bienEnJeu: data.interlude?.bienEnJeu, biensTires: data.interlude?.biensTires }).success) return true;
   return Object.values(data.interlude?.perHero ?? {}).some((st) => {
     const ev = st?.evenement;
     if (!ev) return false;
@@ -489,9 +521,11 @@ const champsDeLEtatDEtape = {
   stage: z.strictObject({
     index: z.int().nonnegative(), weather: z.string(), season: z.string(), livingIds: z.array(z.string()),
     results: z.array(z.looseObject({ activityId: z.string(), actorId: z.string() })), relevesDuCamp: z.array(z.string()),
+    ravitailles: z.record(z.string(), z.array(z.string())),
   }).optional(),
   extendedProgress: z.number().nonnegative().optional(),
   diseasesAtStart: z.array(z.string()).optional(),
+  vivresGates: z.literal(true).optional(),
 };
 
 /** L'état des Étapes `e` est-il incohérent : plus d'Étapes ouvertes que d'Étapes, une Étape en cours qui n'est pas ouverte,
@@ -515,15 +549,19 @@ function etatsDEtapeRefuses(data: DonneesDeSave): boolean {
   return Object.entries(data.tourDeCampagne?.trajets ?? {}).some(([compagnie, tr]) => tr !== undefined && etatDEtapeIncoherent(tr, effectif(compagnie)));
 }
 
+/** Un ordre du tour (`OrdreDeCampagne`) à la frontière de la save, un schéma par verbe. MyEdO/game#5753 */
+const ORDRES_DU_TOUR = {
+  tenir: z.strictObject({ verbe: z.literal('tenir') }),
+  travailler: z.strictObject({ verbe: z.literal('travailler') }),
+  deplacer: z.strictObject({ verbe: z.literal('deplacer'), route: z.string(), vers: refDeLieuEtatSchema, mode: z.string(), heuresParJour: z.int().positive().optional() }),
+} satisfies { [V in OrdreDeCampagne['verbe']]: z.ZodType<{ verbe: V }> };
+
 /** Le tour de campagne (`EtatDeJeu.tourDeCampagne`) à la frontière de la save. MyEdO/game#5753 */
 const tourDeCampagneSchema = z.strictObject({
   numero: z.int().positive(),
   debut: z.number(),
   graine: z.int().nonnegative(),
-  ordres: z.record(z.string(), z.union([
-    z.strictObject({ verbe: z.literal('tenir') }),
-    z.strictObject({ verbe: z.literal('deplacer'), route: z.string(), vers: refDeLieuEtatSchema, mode: z.string(), heuresParJour: z.int().positive().optional() }),
-  ])),
+  ordres: z.record(z.string(), z.discriminatedUnion('verbe', [ORDRES_DU_TOUR.tenir, ORDRES_DU_TOUR.travailler, ORDRES_DU_TOUR.deplacer])),
   trajets: z.record(z.string(), z.strictObject({
     route: z.string(), mode: z.string(), depuis: refDeLieuEtatSchema, vers: refDeLieuEtatSchema, depart: z.number(), heures: z.number().positive(), H: z.number().positive(), arrivee: z.number(),
     aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(), faitDuDepart: z.int().nonnegative(), ...champsDeLEtatDEtape,
@@ -629,6 +667,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   if (!repos.every((rest) => parserSousCatalogue(reposDAubergeSchema, rest, cat).success)) return true;
   if (services.some((sv) => sv.niveau !== undefined && (!niveauAtteintSchema.safeParse(sv.niveau).success || fauteDuNiveau(sv, cat) !== null))) return true;
   if (services.some((sv) => sv.ravitaillementEnPlus !== undefined && (sv.ravitaillementEnPlus !== 1 || fauteDuRavitaillementEnPlus(sv, cat) !== null))) return true;
+  if (services.some((sv) => etatDEtablissementRefuse(sv, cat))) return true;
   if (services.some((sv) => fauteDeLaBenediction(sv, cat) !== null)) return true;
   const resolu = (ref: RefDeLieu) => noeudDe(data.worldMap, ref) !== undefined;
   const factions = [
@@ -748,19 +787,21 @@ export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcess
 export const estUnPointDeReprise = (e: Evenement): boolean => e.type === 'emis' && e.evt === EVT.ARRIVEE_EN_SCENE && !e.payload.neuve;
 
 /** Pourquoi une save ne s'écrit pas : en combat ou pendant une série d'attaques subies (`serieSubie`) — l'état
- *  tactique suspendu n'est pas un point de reprise sûr —, ou demandée par un autre siège que celui de l'hôte (0,
+ *  tactique suspendu n'est pas un point de reprise sûr —, le groupe anéanti hors combat (`partyWiped`, que la save ne
+ *  porte pas), ou demandée par un autre siège que celui de l'hôte (0,
  *  `NetState`), chez qui la save vit. */
-export type RefusDeSauvegarde = 'combat' | 'invite';
+export type RefusDeSauvegarde = 'combat' | 'aneanti' | 'invite';
 
 /** La raison de ne pas écrire la save de `etat` à la demande du siège `siege`, `null` si elle s'écrit. */
-export function refusDeSauvegarde(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie'>, siege: number): RefusDeSauvegarde | null {
+export function refusDeSauvegarde(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'partyWiped'>, siege: number): RefusDeSauvegarde | null {
   if (rencontreEngagee(etat)) return 'combat';
+  if (etat.partyWiped) return 'aneanti';
   return siege === 0 ? null : 'invite';
 }
 
 /** Si le point de reprise de `etat` se garde pour le siège `siege` : la partie d'une campagne lancée
  *  (`CampaignDoc.projet`), jamais celle d'un scénario de test ni d'un essai, et que rien ne refuse d'écrire
  *  (`refusDeSauvegarde`). */
-export function pointDeRepriseAGarder(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'campaignDoc'>, siege: number): boolean {
+export function pointDeRepriseAGarder(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'partyWiped' | 'campaignDoc'>, siege: number): boolean {
   return etat.campaignDoc?.projet != null && refusDeSauvegarde(etat, siege) === null;
 }

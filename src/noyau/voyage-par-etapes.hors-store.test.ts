@@ -58,6 +58,7 @@ import { entreeDeRefus } from '../engine/journal';
 import { itemLabel } from '../engine/items';
 import { evalCondition } from '../engine/flowCore';
 import { conditionCtxDe } from './bourseFlow';
+import { previsualiserLeTest } from './combatEffects';
 import { refusDOpDuMonde } from './opsDuMonde';
 import { mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
 import { testeDeLaCle } from '../engine/skills';
@@ -524,6 +525,19 @@ describe('une carte du trajet rend le Test d’Orientation au départ Accessible
     partir();
     expect([avant, evalCondition(cond, conditionCtxDe(get()), get().catalogue)]).toEqual([false, true]);
   });
+
+  it('un modificateur de situation à la carte du trajet s’ajoute au Test de son porteur, sur cette route seule (Lustria 83 l.17)', () => {
+    const modificateurs = [{ when: { kind: 'hasItem', objet: { id: CARTE_DE_FIXTURE }, duTrajet: true }, mod: 20, label: 'Carte' }] as const;
+    const lignes = ([{ trajet: 'r1' }, { trajet: 'r2' }] as const).map((naissance) => {
+      poser(enEtapes(3), true, {}, ORIENTATION_A_LA_CARTE);
+      donnerLaCarte(naissance);
+      partir();
+      const vue = previsualiserLeTest(get(), ['h'], { test: { skill: { id: 'orientation' }, difficulty: 'complexe', modificateurs: [...modificateurs] } });
+      return garanti(vue, 'orientation', 'ligne du Test').ligne;
+    });
+    expect(lignes.map((l) => (l.mods ?? []).filter((m) => m.label === 'Carte').map((m) => m.value))).toEqual([[20], []]);
+    expect(lignes[0].target! - lignes[1].target!).toBe(20);
+  });
 });
 
 describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur la seule voie que le groupe retient ; EDOC 08 l.27, l.163 ; LDB 12 l.195', () => {
@@ -641,7 +655,7 @@ describe('l’op `etapes` du trajet terrestre en cours ; EDOC 08 l.27', () => {
     expect([0, -1, 2].map((n) => mecaniqueDe(REGIMES_DE_SCENE).flow.safeParse(flow(n)).success)).toEqual([false, true, true]);
   });
 
-  it('refusée sans trajet, sans Étapes au trajet (règle éteinte), puis une Étape ouverte', () => {
+  it('refusée sans trajet, sans Étapes au trajet (règle éteinte), puis, à la baisse, une Étape ouverte', () => {
     poser(enEtapes(3), false);
     const sansTrajet = refusDOpDuMonde(get(), op);
     partir();
@@ -656,5 +670,6 @@ describe('l’op `etapes` du trajet terrestre en cours ; EDOC 08 l.27', () => {
     expect([sansTrajet, sansEtapes, auDepart, refusDOpDuMonde(get(), op)]).toEqual([
       { motif: 'horsDuTrajetParEtapes' }, { motif: 'horsDuTrajetParEtapes' }, null, { motif: 'etapeDejaOuverte' },
     ]);
+    expect(refusDOpDuMonde(get(), { op: 'etapes', n: 1 }), 'une Étape de plus se joue en route (Lustria 83 l.122, l.127)').toBeNull();
   });
 });

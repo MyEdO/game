@@ -73,6 +73,9 @@ export const gestesAuCoin = (gestes: readonly Bouton[], avis: string, d: Dessins
     + actionDeCoin([...(principal ? [principal] : []), ...gestes.filter((b) => b !== principal)].map((b) => bouton({ ...b, focus: b === principal }, d)).join(''), `data-piece="action-de-coin" ${place(CADRES['action-de-coin'])}`);
 };
 
+/** Les héros qui tiennent de front ; au-delà, leurs feuillets ou leurs colonnes défilent (`nombreux`). */
+const HEROS_DE_FRONT = 4;
+
 /** Les champs d'historique du héros `h`. */
 const champsDe = (h: Entite): Entite[] => h.elements.filter((x): x is Entite => x.type === 'entite');
 
@@ -92,7 +95,7 @@ export function finDeSeance(z: ZonesDeSeance & Partial<Pick<ZonesDeLEcran, 'fene
     cadres: [
       cartoucheAuTitre({ icone: d.icone(SEANCE.titre.icone), nom: esc(titre), sous: quand, cle: 'titre', attrs: 'id="titre" data-piece="cartouche"' }),
       fermer ? croix(d.icone('interface/fermer'), `data-piece="fermer" ${gesteDuBouton(fermer)}`) : '',
-      `<div id="feuillets" class="${heros.length > 4 ? 'nombreux' : ''}" data-piece="feuillets-de-seance" ${place(CADRES['feuillets-de-seance'])}>${heros.map((h) =>
+      `<div id="feuillets" class="${heros.length > HEROS_DE_FRONT ? 'nombreux' : ''}" data-piece="feuillets-de-seance" ${place(CADRES['feuillets-de-seance'])}>${heros.map((h) =>
         cadre(`${teteDuHeros(h, d)}${champsDe(h).map((c) => champDuHeros(c, d, enSaisie)).join('')}`, { fond: 'parchemin', classe: 'seance-heros', attrs: designe('entite', h.id) })).join('')}</div>`,
       cadre(`<div class="cases">${groupe.map((b) => caseDeSeance(b, d)).join('')}</div><p${releve('chance')}>${MOTS.chance}</p>`, { fond: 'bois', ruban: SEANCE.cadres[2].ruban, attrs: `id="groupe" data-piece="groupe-de-seance" ${place(CADRES['groupe-de-seance'])}` }),
       gestesAuCoin(gestes.filter((b) => b !== fermer), avis, d),
@@ -107,5 +110,5 @@ export function seanceDuChapitre(z: ZonesDeSeance, d: DessinsDeLHote): string {
   const colonne = (h: Entite) => `<div class="col" ${designe('entite', h.id)}>${teteDuHeros(h, d, 'petit')}${champsDe(h).flatMap((c) => boutonsDe(c.elements)).map((b) => caseDeSeance(b, d)).join('')}</div>`;
   return cadre(`${heros.map(colonne).join('')}
     <div class="col groupe"><div class="tete"><div class="qui">${nom({ texte: SEANCE.cadres[2].ruban })}${sousTitre({ texte: MOTS.chanceDuChapitre, cle: 'chance' })}</div></div>${(z['seance.groupe'] ?? []).map((b) => caseDeSeance(b, d)).join('')}</div>
-  `, { fond: 'bois', ruban: 'Fin de séance', attrs: `id="seance" data-piece="seance-du-chapitre" ${place(CADRES['seance-du-chapitre'])}` });
+  `, { fond: 'bois', ruban: 'Fin de séance', classe: heros.length > HEROS_DE_FRONT ? 'nombreux' : '', attrs: `id="seance" data-piece="seance-du-chapitre" ${place(CADRES['seance-du-chapitre'])}` });
 }

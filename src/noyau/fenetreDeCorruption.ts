@@ -3,10 +3,10 @@
  * source ne l'impose pas (LDB 19 l.29) : chaque nature offerte avec la cible du Test qu'elle ouvre, montée par la
  * ligne que le résolveur jette (`ligneDuTestNomme`), et la raison qui la ferme. Lecteur PUR.
  */
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import { gesteDuReglage, type ChoixNomme } from './reglages';
 import { actorIn } from './monde/combatants';
-import { libelleDeLaFermeture } from './codex/refus';
 import { libelleDuReglage } from './libelles';
 import { fermetureDuReglage, ligneDuTestNomme } from './rollFlowSpecs';
 import { NATURES_D_INFLUENCE, type NatureDInfluence } from '../data/schemas/grammaire/valeurs';
@@ -16,7 +16,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
 /** Une nature offerte : la valeur du choix, la cible de son Test (`ligneDuTestNomme`) et la Compétence qu'il teste. */
-export type OptionDeNature = { valeur: NatureDInfluence; libelle: string; refus: string | null; cible: number; competence: string };
+export type OptionDeNature = { valeur: NatureDInfluence; libelle: string; refus: RaisonDuRefus | null; cible: number; competence: string };
 
 /** Le choix de la nature de l'Influence, chaque option avec sa cible. */
 export type ChoixDeNature = Omit<ChoixNomme<NatureDInfluence>, 'options'> & { options: OptionDeNature[] };
@@ -24,9 +24,9 @@ export type ChoixDeNature = Omit<ChoixNomme<NatureDInfluence>, 'options'> & { op
 /** Pourquoi la nature de l'exposition en attente ne se règle plus, `null` si elle s'offre. La fermeture est celle que
  *  `jetRegler` applique (`fermetureDuReglage`). Le choix n'existe qu'en exposition à nature ouverte
  *  (`fenetreDeCorruption`). */
-export function refusDeLaNature(s: Jeu): string | null {
+export function refusDeLaNature(s: Jeu): RaisonDuRefus | null {
   const f = fermetureDuReglage(() => s, 'corruption', 'nature');
-  return f ? libelleDeLaFermeture(f) : null;
+  return f ? { motif: 'jetFerme', fermeture: f } : null;
 }
 
 /** La fenêtre de l'exposition en attente : le choix de la nature (`jetRegler('corruption', 'nature', …)`), `null` au seuil, sous une

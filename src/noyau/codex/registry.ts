@@ -133,7 +133,8 @@ import { damageString } from '../../engine/items';
 import { rangeSpecLabel, ammoRangeModLabel, conditionalDamageNote } from '../../engine/weaponStats';
 import { formatSpellRange, formatSpellTarget, formatSpellDuration } from '../../engine/spellRangeFormat';
 import { talentMaxLabel } from '../../engine/careerSlots';
-import { AVAILABILITIES, montantAffiche } from '../../engine/types';
+import { AVAILABILITIES, montantAffiche, type Difficulty } from '../../engine/types';
+import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique';
 import { weatherAttackLine, type Weather } from '../../engine/travelStages';
 import { rangeesEnVigueur } from '../../engine/reglesChiffrees';
 import { testsDeLActivite } from '../../engine/activities';
@@ -851,6 +852,10 @@ function consequencesDeCritique(flow: Flow | undefined, title: string, afficherS
   const rows = flow ? lignesDeConsequences(flow, afficherSuite, cat) : [];
   return rows.length ? { title, layout: 'list', rows } : null;
 }
+
+/** Un Test en clair : ce qu'il teste, puis sa Difficulté. */
+const epreuveDite = (sujet: SujetDuJet, difficulty: Difficulty, cat: Catalogue): string =>
+  [testSkillLabelAuCatalogue(sujet, cat), libelleDeDifficulte(difficulty, coeurDeLaPartie(cat))].join(' ');
 
 function libelleDeJet({ test }: FlowTestNode, cat: Catalogue): string {
   const sujet = testSkillLabelAuCatalogue(test, cat) ?? tr('codex.fiche.jet');
@@ -1772,11 +1777,15 @@ const CODEX_SPECS = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('maladies', cat).map((m) => depuisEnveloppe(m, {
       sub: m.symptoms.map((s) => refLabelAuCatalogue('symptoms', { id: s.symptomId }, undefined, cat)).join(', '),
       meta: facts(
-        fact(tr('codex.fiche.contraction'), [testSkillLabelAuCatalogue(sujetDeContraction(m.id, cat), cat), libelleDeDifficulte(m.contractDifficulty, coeurDeLaPartie(cat))].join(' ')),
+        fact(tr('codex.fiche.contraction'), m.contractDifficulty ? epreuveDite(sujetDeContraction(m.id, cat), m.contractDifficulty, cat) : null),
+        fact(tr('codex.fiche.epreuveTiree'), m.epreuveTiree?.entries.map((r) => tr('codex.fiche.rangeeDEpreuve', {
+          tirage: fourchette(r.min, r.max), epreuve: epreuveDite(r.test, r.test.difficulty, cat),
+        })).join(' ; ') ?? null),
         fact(tr('codex.fiche.incubation'), formatDiseaseTime(m.incubation)),
         fact(tr('codex.fiche.duree'), formatDiseaseTime(m.duration)),
         fact(tr('codex.fiche.traitement'), m.traitement ? [refLabelAuCatalogue('skills', { id: HEAL_SKILL }, undefined, cat), libelleDeDifficulte(m.traitement, coeurDeLaPartie(cat))].join(' ') : null),
         fact(tr('codex.fiche.neToucheQue'), m.neToucheQue ? humanizeCondition(m.neToucheQue, [], false, cat) : null),
+        fact(tr('codex.fiche.epargne'), m.epargne ? humanizeCondition(m.epargne, [], false, cat) : null),
         fact(tr('codex.fiche.phasesSuivantes'), m.suite?.map((p) => tr('codex.fiche.phase', {
           symptomes: p.symptoms.map((id) => refLabelAuCatalogue('symptoms', { id }, undefined, cat)).join(', '),
           duree: formatDiseaseTime(p.duree),

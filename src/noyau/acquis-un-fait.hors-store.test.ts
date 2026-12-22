@@ -11,8 +11,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, objetTenu } from '../engine/items';
 import { entreeDeFait, faitDAcquis, faitDePx } from '../engine/faits';
 import { fixtureText } from '../i18n/fixtureText';
-import { t } from '../i18n';
-import { nomDe } from '../engine/nom';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
@@ -75,7 +73,7 @@ describe('l’entraînement d’une prothèse (LDB 73 l.19, l.23)', () => {
     banc.setState({ party: [h], battle: null });
     const entrees = capterLesEntrees(banc);
     banc.getState().entrainerLaProthese(objet.uid);
-    expect([entrees, banc.getState().refus?.texte]).toEqual([[], t('refus.prosthesisTrained', { qui: nomDe(h), objet: objet.label })]);
+    expect([entrees, banc.getState().refus?.raison]).toEqual([[], { motif: 'prosthesisTrained', qui: 'Hardi', objet: 'Prothèse du banc' }]);
   });
 });
 

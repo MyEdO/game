@@ -76,7 +76,7 @@ export function jouerLesAchatsAuNoyau(c: Combatant, etapes: readonly SerieDAchat
         const avant = heros().xp ?? 0;
         const { verbe, args } = offre.geste;
         partie.envoyer({ type: verbe, args } as unknown as Intention);
-        const refus = partie.etat().refus?.texte ?? null;
+        const refus = partie.etat().refus?.raison ?? null;
         if (avant === (heros().xp ?? 0)) {
           if (refus === null) throw new Error(`Achat sans débit ni refus : ${JSON.stringify(achat)}`);
           if (depart !== avant) couts.push(depart - avant);

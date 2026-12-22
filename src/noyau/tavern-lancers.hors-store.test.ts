@@ -347,7 +347,7 @@ describe('Les fléchettes — le total EXACT, et le dépassement qui TERMINE LE 
     }
     const gain = courant();
     expect(gain?.kind).toBe('taverneLancerGain');
-    expect(sequenceAbandonEtatOf(get)?.refus).toBe('Répondez d’abord au choix en cours.');
+    expect(sequenceAbandonEtatOf(get)?.refus).toEqual({ motif: 'abandonChoixEnCours' });
     get().jetRegler('cascade', 'abandon', true);
     expect(get().sequence?.abandon, 'aucune demande posée tant que le gain est dû').toBeUndefined();
     expect(courant()?.id, 'la même étape reste ouverte').toBe(gain?.id);

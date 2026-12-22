@@ -108,6 +108,7 @@
 /* la surincantation : le sort, les pas à répartir par axe, les cibles désignées */
 #verdict.surinc{display:grid;grid-template-columns:minmax(0,1fr) 192px;column-gap:12px;height:auto;padding:0 6px 0 10px;text-align:left}
 .surinc .sort .sous-titre{margin-bottom:4px}
+.surinc .sort .titre{line-height:30px;margin:-2px 0 0;white-space:normal;overflow-wrap:anywhere}
 .axes .t{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--encre-3);padding-bottom:0;border-bottom:1px solid rgba(60,40,20,.4);margin-bottom:3px}
 .axes .t .nom-propre{white-space:nowrap}
 .axe{display:grid;grid-template-columns:52px 40px 1fr 40px;align-items:center;height:20px;font-size:12.5px;color:var(--encre)}
@@ -207,6 +208,7 @@
   .scene-fixe>#jet>.fond>[data-place="fenetre/droite"]{grid-column:2}
   .scene-fixe>#jet :is(#suites,.place){position:static !important;width:auto !important;height:auto !important}
   .scene-fixe>#jet .place:has(>.grille){display:none}
+  #jet #verdict.surinc{grid-template-columns:minmax(0,1fr);row-gap:8px}
   .scene-fixe>#jet .camp:has(>.place){display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;align-items:start}
   .scene-fixe>#jet .camp:is(.droite,.cible):has(>.place){grid-template-columns:minmax(0,1fr) auto}
   .scene-fixe>#jet .camp:is(.droite,.cible)>[data-place$="-portrait"]{order:1}

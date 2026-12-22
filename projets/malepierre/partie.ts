@@ -92,7 +92,7 @@ export const ouvrirLInterlude = (o: PartieDeLHote): ResultatDeLAppel => o.partie
  *  (`Partie.leverLeBrouillon`). #6118 */
 export function brouillonLeve(o: PartieDeLHote, d: CreatorDraft): CreatorDraft {
   const leve = o.partie.leverLeBrouillon(d, 'presentation');
-  if ('refus' in leve) throw new Error(leve.refus);
+  if ('refus' in leve) throw new Error(humanizeRefus(leve.refus, o.partie.etat().catalogue));
   return leve;
 }
 

@@ -11,7 +11,6 @@ import { applyEffects } from './combatEffects';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { createHero } from '../engine/character';
 import type { Combatant } from '../engine/types';
-import { humanizeRefus } from './codex/refus';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { file as fichierDesSorts } from '../data/schemas/defs/spells';
@@ -48,7 +47,7 @@ describe('acheterLeSort', () => {
     expect(after.xp).toBe(10);
     banc.getState().acheterLeSort(w.id, 'eblouissant'); // 3 connus → bande ×2 : 100 PX > 10 restants
     expect(banc.getState().party[0].spells).not.toContain('eblouissant');
-    expect(banc.getState().refus?.texte).toBe(humanizeRefus({ motif: 'pxInsuffisantsDuHeros', qui: nomDe(w), cout: 100 }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'pxInsuffisantsDuHeros', qui: nomDe(w), cout: 100 });
   });
 
   it('Bénédictions du culte : 0 PX (incluses au Talent Béni)', () => {
@@ -193,7 +192,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     banc.setState({ party: [w] as Combatant[] });
     banc.getState().incanterLeSort(w.id, 'arme-aethyrique', w.id, true);
     expect(banc.getState().pendingCast).toBeNull();
-    expect(banc.getState().refus?.texte).toMatch(/grimoire/);
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'grimoireRefuse', qui: 'Sorcier', sort: { id: 'arme-aethyrique' } });
   });
 
   it('avec grimoire porté + Domaine : pendingCast.grimoire posé', () => {

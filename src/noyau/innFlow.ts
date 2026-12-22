@@ -11,7 +11,6 @@ import { lieuDuGroupe } from './worldMap';
 import { hebergementsDuLieu, refusDuServiceFerme } from './lieuFlow';
 import type { Jeu } from './etat';
 import { refuserGeste } from './refusVisible';
-import { refusDit } from './codex/refus';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -32,7 +31,7 @@ export function refusDesRumeurs(s: Jeu, hebergementId: string): RaisonDuRefus | 
  *  l'offre `informations` joue et dont elle porte le temps (#5477). Silence attendu si aucun
  *  héros n'a la Compétence (`openRoll` : garde de la porte sans candidat, D3). */
 export function recueillirLesRumeurs(get: Get, set: Set, hebergementId: string): void {
-  const refus = refusDit(refusDesRumeurs(get(), hebergementId), get().catalogue);
+  const refus = refusDesRumeurs(get(), hebergementId);
   if (refus) return void refuserGeste(get, set, refus);
   const cat = get().catalogue;
   const def = activityById(ACTIVITY_ID, cat);

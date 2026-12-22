@@ -14,7 +14,6 @@ import type { WorldMap } from './worldMap';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { lieuEnVue } from './lieuEnVue';
 import { DESIGNATIONS } from './designations';
-import { t } from '../i18n';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -53,7 +52,7 @@ const worldMap: WorldMap = {
 let banc: Banc;
 const g = () => banc.getState();
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
-const dernier = () => g().refus?.texte;
+const dernier = () => g().refus?.raison;
 
 describe('le choix `ecranDuLieu.entrer`', () => {
   beforeEach(() => {
@@ -71,7 +70,7 @@ describe('le choix `ecranDuLieu.entrer`', () => {
   it('l’écran du lieu projette chaque entrée en geste, fermée par sa raison', () => {
     expect(lieuEnVue(g())?.pointsDInteret.map((p) => [p.id, p.geste.geste, p.geste.refus])).toEqual([
       ['poi-cave', { verbe: 'fenetreChoisir', args: ['ecranDuLieu', 'entrer', 'poi-cave'] }, null],
-      ['poi-perdu', { verbe: 'fenetreChoisir', args: ['ecranDuLieu', 'entrer', 'poi-perdu'] }, t('lieu.pointSansScene', { poi: 'Le puits' })],
+      ['poi-perdu', { verbe: 'fenetreChoisir', args: ['ecranDuLieu', 'entrer', 'poi-perdu'] }, { motif: 'pointSansScene', lieu: 'Le puits' }],
       ['poi-chais', { verbe: 'fenetreChoisir', args: ['ecranDuLieu', 'entrer', 'poi-chais'] }, null],
     ]);
     expect(lieuEnVue(g())?.pointsDInteret.find((p) => p.id === 'poi-chais')?.nom).toBe('Le chais');
@@ -88,10 +87,10 @@ describe('le choix `ecranDuLieu.entrer`', () => {
   });
 
   it.each([
-    ['un id hors des entrées du lieu', 'nulle-part', () => t('choix.refus.valeur')],
-    ['un point qui mène à un service, pas à une scène', 'poi-auberge', () => t('choix.refus.valeur')],
-    ['un point qui vise un établissement sans scène', 'poi-atelier', () => t('choix.refus.valeur')],
-    ['un point vers une scène absente du registre', 'poi-perdu', () => t('lieu.pointSansScene', { poi: 'Le puits' })],
+    ['un id hors des entrées du lieu', 'nulle-part', () => ({ motif: 'choixFerme' })],
+    ['un point qui mène à un service, pas à une scène', 'poi-auberge', () => ({ motif: 'choixFerme' })],
+    ['un point qui vise un établissement sans scène', 'poi-atelier', () => ({ motif: 'choixFerme' })],
+    ['un point vers une scène absente du registre', 'poi-perdu', () => ({ motif: 'pointSansScene', lieu: 'Le puits' })],
   ] as const)('refuse et le dit : %s', (_cas, poi, raison) => {
     g().fenetreChoisir('ecranDuLieu', 'entrer', poi);
     expect([g().scene?.id, g().lieuOuvert, dernier()]).toEqual(['poi-place', true, raison()]);
@@ -100,12 +99,12 @@ describe('le choix `ecranDuLieu.entrer`', () => {
   it('refuse et le dit l’écran du lieu fermé', () => {
     g().fenetreFermer('ecranDuLieu');
     g().fenetreChoisir('ecranDuLieu', 'entrer', 'poi-cave');
-    expect([g().scene?.id, dernier()]).toEqual(['poi-place', t('choix.refus.fermee')]);
+    expect([g().scene?.id, dernier()]).toEqual(['poi-place', { motif: 'fenetreFermee' }]);
   });
 
   it('refuse et le dit sous un autre écran : la carte du monde ouverte par-dessus', () => {
     banc.setState({ worldMapOpen: true });
     g().fenetreChoisir('ecranDuLieu', 'entrer', 'poi-cave');
-    expect([g().scene?.id, g().lieuOuvert, dernier()]).toEqual(['poi-place', true, t('lieu.horsDeLEcran')]);
+    expect([g().scene?.id, g().lieuOuvert, dernier()]).toEqual(['poi-place', true, { motif: 'ecranDuLieuFerme' }]);
   });
 });

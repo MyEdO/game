@@ -55,10 +55,10 @@ describe('dé — forme UNIQUE dans la donnée authorée (#1463)', () => {
 
     expect(offenders, 'dé(s) portant une clé HORS `DiceSpec` — ce que le RAW ajoute au dé est un terme de formule').toEqual([]);
 
-    // Les SIGNATURES écrites sont les trois formes du `DiceSpec`, et rien d'autre. Aucun compte n'est
+    // Les SIGNATURES écrites sont les quatre formes du `DiceSpec`, et rien d'autre. Aucun compte n'est
     // figé ici : un dé authoré de plus est une donnée neuve, pas une régression — le cardinal, lui,
     // est asserté par la migration (`scripts/migrations/2026-09-01-1463-de-sin-points.mjs`).
-    expect(Object.keys(signatures).sort(), 'signatures de dé observées').toEqual(['fois,n,plus,sides', 'n,plus,sides', 'n,sides']);
+    expect(Object.keys(signatures).sort(), 'signatures de dé observées').toEqual(['fois,n,plus,sides', 'fois,n,sides', 'n,plus,sides', 'n,sides']);
     expect(
       Object.values(signatures).reduce((a, b) => a + b, 0),
       'le corpus de dés a FONDU sous la mesure de référence (134) : la sonde ne mesure plus ce qu’elle croit.',

@@ -211,7 +211,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
 - Même écran que `postes-de-bord` : même navire, les postes sont les Activités de la semaine ; chaque héros se
   presse au bandeau puis son Activité. « Aucune Activité » tient Bjorn et Greta, Mira est au « Commerce
   d'opportunité », Aldric à la « Cartographie ». « Entraînement d'équipage » est fermé, sa raison au survol
-  (`sact.crewIsPlayers`, verbatim).
+  (`refus.aucunMarinAEntrainer`, verbatim).
 - Panneau « La semaine » : la mise de Mira (−, +, « Plafond de la mise », « Enc libre du navire »), la planque
   d'Aldric, puis « Valider la semaine », seule plaque pleine. Billet du Commerce d'opportunité : Test étendu et ses
   quatre issues.

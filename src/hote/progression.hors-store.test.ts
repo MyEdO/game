@@ -32,6 +32,8 @@ import { zonesDeLEtat } from './ecran.testkit';
 import type { Bouton, Choix, Element, Entite, FicheOuverte, Puce } from './elements';
 import { jouerLeJeu, type PartieDeLHote } from './jouerLeJeu';
 import { tenueDesJetons } from './partie';
+import type { RaisonDuRefus } from '../engine/journal';
+import { humanizeRefus } from '../noyau/codex/refus';
 
 const ID = 'heros';
 const { carriere: CARRIERE, talent: TALENT } = poserLaCarriereDeTest('progression');
@@ -125,8 +127,8 @@ describe('la fiche d’un membre du groupe ouvre toute chose au volet (#7066)', 
         const b = e.type === 'puce' && e.page ? boutonDe(e.page.elements, 'acheter') : undefined;
         return b ? [{ id: e.id, jeu: b.jeu, refus: b.refus, detail: b.detail }] : [];
       });
-      const attendues = (prefixe: string, offres: { ref: { id: string; spec?: string }; cout: number | null; geste: { verbe: string; args: unknown[] }; refus: string | null }[]) =>
-        offres.map((x) => ({ id: `${prefixe}/${refKey(x.ref.id, x.ref.spec)}`, jeu: { type: x.geste.verbe, args: x.geste.args }, refus: x.refus, detail: x.cout === null ? null : t('ecran.px', { px: x.cout }) }));
+      const attendues = (prefixe: string, offres: { ref: { id: string; spec?: string }; cout: number | null; geste: { verbe: string; args: unknown[] }; refus: RaisonDuRefus | null }[]) =>
+        offres.map((x) => ({ id: `${prefixe}/${refKey(x.ref.id, x.ref.spec)}`, jeu: { type: x.geste.verbe, args: x.geste.args }, refus: humanizeRefus(x.refus), detail: x.cout === null ? null : t('ecran.px', { px: x.cout }) }));
       expect(lues('competences').sort((a, b) => a.id.localeCompare(b.id))).toEqual(attendues('competence', offresDeCompetence(vue)).sort((a, b) => a.id.localeCompare(b.id)));
       expect(lues('talents')).toEqual(attendues('talent', offresDeTalent(vue)));
       expect(section(etat, 'talents').find((e) => e.id === 'groupe/offerts'), 'les Talents à apprendre sous leur intertitre').toMatchObject({ type: 'ligne', texte: t('ecran.progression.offertes') });
@@ -141,7 +143,7 @@ describe('la fiche d’un membre du groupe ouvre toute chose au volet (#7066)', 
     try {
       const refus = offresDeCarac(buildAdvancementView(o.partie.etat(), o.partie.etat().party[0])).find((x) => x.id === carac.id)!.refus;
       expect(refus, 'le noyau la refuse').not.toBeNull();
-      expect(boutonDe(volet(o.partie.etat(), `carac/${carac.id}`).elements, 'augmenter')?.refus).toBe(refus);
+      expect(boutonDe(volet(o.partie.etat(), `carac/${carac.id}`).elements, 'augmenter')?.refus).toBe(humanizeRefus(refus));
     } finally { o.partie.fermer(); }
   });
 
@@ -191,7 +193,7 @@ describe('le volet de la carrière : le niveau suivant et le changement de carri
       const career = premiere.id.split('/')[1];
       const ouvert = volet(etat, premiere.id);
       const attendu = changementVers(etat, membre, vue, career, 1);
-      expect(boutonDe(ouvert.elements, 'devenir')).toMatchObject({ jeu: { type: 'changerDeCarriere', args: [ID, career, 1] }, refus: attendu.refus });
+      expect(boutonDe(ouvert.elements, 'devenir')).toMatchObject({ jeu: { type: 'changerDeCarriere', args: [ID, career, 1] }, refus: humanizeRefus(attendu.refus) });
       expect(attendu.refus, 'sans PX, le noyau refuse').not.toBeNull();
       expect(ouvert.page!.elements.some((e) => e.type === 'entite' && e.id.startsWith('apport/')), 'il montre ce que le niveau donne').toBe(true);
       expect(boutonDe(ouvert.elements, 'carriere')?.jeu, 'et ramène à la carrière tenue').toEqual(fiche('carriere'));
@@ -207,7 +209,7 @@ describe('le volet de la carrière : le niveau suivant et le changement de carri
       expect(boutonDe(v.elements, 'niveau')?.jeu).toEqual({ type: 'changerDeCarriere', args: [ID, 'sorcier', 3] });
       const devenir = (n: number) => boutonDe(volet(o.partie.etat(), `niveau/sorcier/${n}`).elements, 'devenir');
       expect(devenir(2), 'il tient déjà ce niveau').toBeUndefined();
-      expect(devenir(4)?.refus).toBe(changementVers(o.partie.etat(), o.partie.etat().party[0], buildAdvancementView(o.partie.etat(), o.partie.etat().party[0]), 'sorcier', 4).refus);
+      expect(devenir(4)?.refus).toBe(humanizeRefus(changementVers(o.partie.etat(), o.partie.etat().party[0], buildAdvancementView(o.partie.etat(), o.partie.etat().party[0]), 'sorcier', 4).refus));
       expect(devenir(4)?.refus?.includes(t('refus.jumpNeedsGm')) ?? false).toBe(!saut);
     } finally { o.partie.fermer(); }
   });
@@ -254,7 +256,7 @@ describe('ce que le héros sait déjà : le composant d’un sort, l’emplaceme
       expect(achats.filter(Boolean)).toHaveLength(1);
       const vendu = lignes[achats.findIndex(Boolean)];
       const auVolet = boutonDe(volet(etat, vendu.id).elements, 'composant')!;
-      expect([auVolet.jeu, auVolet.refus]).toEqual([{ type: 'acheterLaComposante', args: [ID, 'mur-de-feu'] }, offres[0].refus]);
+      expect([auVolet.jeu, auVolet.refus]).toEqual([{ type: 'acheterLaComposante', args: [ID, 'mur-de-feu'] }, humanizeRefus(offres[0].refus)]);
     } finally { o.partie.fermer(); }
   });
 

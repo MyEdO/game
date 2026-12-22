@@ -11,7 +11,7 @@
  */
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
-import type { PlayerText } from '../i18n/playerText';
+import type { NomDeDonnee } from '../i18n/playerText';
 import { porteeDeTir, type TrappingResolver } from '../engine/items';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -58,7 +58,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { drDuSoin } from './drDuSoin';
 import { bandageSeul, HEAL_SKILL, IDS_DU_TEST_DE_SOIN, type TestDeSoin } from '../engine/healing';
-import type { FermetureDuJet } from '../engine/journal';
+import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, fluxAccepte, rangeeFacultative, viseUneRangee, type FlowKey, type FluxDuVerbe, type RollVerb } from './flowVerbs';
 import { refuserGeste } from './refusVisible';
@@ -221,8 +221,6 @@ import {
   castInfo,
   type CastResult,
 } from '../engine/magic';
-import { t } from '../i18n';
-import { libelleDeLaFermeture, refusDit } from './codex/refus';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { estOperation, soinSansAcces } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
@@ -407,9 +405,9 @@ function deDuSoin<P extends PendingBase & { roll: number | null; target: number;
 }
 
 /** Le nom de l'acteur `id` du jet tel que le groupe le connaît (`nomEnVue`, #4017). */
-const nomDeLActeur = (s: Jeu, id: string): PlayerText => garanti(nomEnVue(s, id), id, 'acteur du jet');
+const nomDeLActeur = (s: Jeu, id: string): NomDeDonnee => garanti(nomEnVue(s, id), id, 'acteur du jet');
 /** Le nom en vue du porteur `id`, ou son absence nommée quand il n'est plus au combat. */
-const nomDuPorteurOuAbsence = (s: Jeu, id: string): PlayerText => (actorIn(s, id) ? nomDeLActeur(s, id) : nomOuAbsence(undefined, 'combattant', id));
+const nomDuPorteurOuAbsence = (s: Jeu, id: string): NomDeDonnee => (actorIn(s, id) ? nomDeLActeur(s, id) : nomOuAbsence(undefined, 'combattant', id));
 
 /** Opposition FIGÉE de l'étape de cascade COURANTE (celle dont le flux `cascadeEnBande` lance les
  *  rangées) — la lecture, jamais une seconde source : `stepOpposedFreeze` (noyau/cascade.ts) décide
@@ -475,10 +473,10 @@ function auJetDu(h: RollFlowHandlers, flux: FlowKey, get: Get, set: Set, pid?: s
 /** Ce qui refuse le geste de jet `verbe` venu d'une frontière (JSON d'un hôte, intention d'un siège) : un flux qui
  *  ne l'accepte pas, une rangée absente sur un flux à plusieurs jets (hors `rangeeFacultative`), ou posée sur un flux à
  *  un jet ; `null` : il se joue. */
-function refusDuGesteDeJet(verbe: RollVerb, flux: unknown, pid: unknown): string | null {
-  if (!fluxAccepte(flux, verbe)) return t('jet.refus.gesteAbsent');
-  if (typeof pid === 'string') return viseUneRangee(flux, verbe) ? null : t('jet.refus.rangee');
-  return !viseUneRangee(flux, verbe) || rangeeFacultative(flux, verbe) ? null : t('jet.refus.rangee');
+function refusDuGesteDeJet(verbe: RollVerb, flux: unknown, pid: unknown): RaisonDuRefus | null {
+  if (!fluxAccepte(flux, verbe)) return { motif: 'gesteAbsent' };
+  if (typeof pid === 'string') return viseUneRangee(flux, verbe) ? null : { motif: 'gesteHorsDeSaRangee' };
+  return !viseUneRangee(flux, verbe) || rangeeFacultative(flux, verbe) ? null : { motif: 'gesteHorsDeSaRangee' };
 }
 
 /** Les verbes de jet du noyau sur `get`/`set` : chacun refuse, et le dit, le geste que son flux n'accepte pas
@@ -509,7 +507,7 @@ export function creerVerbesDeJet(get: Get, set: Set, clotures: CloturesDuJet): V
     [NOM_DU_VERBE_DE_JET.valider]: (flux) => jouer('valider', flux, undefined, (h) => {
       const fermeture = h.fermetures(get).valider;
       if (!fermeture) clotures[flux]();
-      else if (FERMETURES_DITES.has(fermeture)) refuserGeste(get, set, libelleDeLaFermeture(fermeture));
+      else if (FERMETURES_DITES.has(fermeture)) refuserGeste(get, set, { motif: 'jetFerme', fermeture });
     }),
   };
 }
@@ -647,8 +645,8 @@ const resultRollLens = <P extends import('./rollFlowFactory').PendingBase & { re
 });
 
 /** L'action engagée (le Test opposé qui EST l'Action, ou la Fuite) ne se renonce plus : le refus dit qui l'a engagée. */
-const refusDeRenoncer = (s: Jeu, porteurId: string): string =>
-  t('jet.refus.renoncerEngage', { name: nomDuPorteurOuAbsence(s, porteurId) });
+const refusDeRenoncer = (s: Jeu, porteurId: string): RaisonDuRefus =>
+  ({ motif: 'renoncementEngage', qui: nomDuPorteurOuAbsence(s, porteurId) });
 
 /** Fabrique PARTAGÉE des Tests opposés BINAIRES (issue success/tie/fail) où SEUL le jet de l'ACTEUR se
  *  (re)joue tandis que le foe reste FIGÉ — le jet de l'acteur est l'« attaquant » du Test opposé
@@ -850,10 +848,10 @@ function paresseux<T extends Record<string, () => unknown>>(fabriques: T): { rea
 /** Pourquoi l'Annuler d'avant le jet est refusé, `null` s'il est offert : la 2ᵉ frappe d'un Maniement de deux armes
  *  (LDB 10 l.767-773) ; une Charge dont la cible a répondu (LDB 15 l.35 ; LDB 10 l.500). Lu par `refusDAnnuler` et par
  *  la fenêtre (`fenetreDAttaque`). */
-export function refusDAnnulerLAttaque(pa: PendingAttack): string | null {
+export function refusDAnnulerLAttaque(pa: PendingAttack): RaisonDuRefus | null {
   if (pa.result) return null;
-  if (pa.dualSecond) return t('cs.secondCoupImpose');
-  if (pa.fromCharge && !pa.chargeUndo) return t('cs.chargeEngagee');
+  if (pa.dualSecond) return { motif: 'secondCoupImpose' };
+  if (pa.fromCharge && !pa.chargeUndo) return { motif: 'chargeEngagee' };
   return null;
 }
 
@@ -1106,7 +1104,7 @@ export const FLOWS = paresseux({
     onRoll: lancerLIncantation,
     onCancel: renoncerALIncantation,
     // LDB 46 l.24 (#1031)
-    refusDAnnuler: (s, p) => (p.result ? t('cs.castCancelLocked', { name: nomDuPorteurOuAbsence(s, p.casterId) }) : null),
+    refusDAnnuler: (s, p) => (p.result ? { motif: 'castCancelLocked', qui: nomDuPorteurOuAbsence(s, p.casterId) } : null),
     rolled: (p) => !!p.result,
     // Sort non lancé malgré un jet propre réussi (DR sous le NI) : la Résilience s'y ouvre. LDB 17 l.68, l.75
     perdu: (p) => !!p.result && !p.result.cast,
@@ -2005,11 +2003,11 @@ export const oppositionsEnAttente = (p: PendingCastOpposition): OppositionPartic
 /** Ce qui refuse le réglage venu d'une frontière (JSON d'un hôte, intention d'un siège) : un réglage que son flux ne
  *  déclare pas (`REGLAGES_DU_JET`), une rangée absente d'un réglage de rangée, ou posée sur un réglage de fenêtre, le
  *  réglage du monde au siège qui ne le tient pas (`refusDeDecisionDeGroupe`) ; `null` : il se joue. */
-function refusDuReglage(s: Jeu, flux: unknown, reglage: unknown, pid: unknown): string | null {
+function refusDuReglage(s: Jeu, flux: unknown, reglage: unknown, pid: unknown): RaisonDuRefus | null {
   const declaration = declarationDuReglage(flux, reglage);
-  if (!declaration) return t('jet.refus.reglageAbsent');
-  if (typeof pid === 'string' ? declaration.portee !== 'rangee' : declaration.portee === 'rangee') return t('jet.refus.rangee');
-  return declaration.qui === 'monde' ? refusDit(refusDeDecisionDeGroupe(s)) : null;
+  if (!declaration) return { motif: 'reglageAbsent' };
+  if (typeof pid === 'string' ? declaration.portee !== 'rangee' : declaration.portee === 'rangee') return { motif: 'gesteHorsDeSaRangee' };
+  return declaration.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
 }
 
 /** Ce qui ferme maintenant le réglage `reglage` du flux `flux`, sur la rangée `pid` d'un réglage de rangée : sa phase
@@ -2023,7 +2021,7 @@ export function fermetureDuReglage(get: Get<Jeu>, flux: FluxRegle, reglage: Regl
 }
 
 /** Le verbe qui règle un jet sur `get`/`set` : il refuse, et le dit, le réglage que son flux ne déclare pas
- *  (`refusDuReglage`) ou que sa phase ferme (`fermetureDuReglage`, `libelleDeLaFermeture`), sinon joue son corps
+ *  (`refusDuReglage`) ou que sa phase ferme (`fermetureDuReglage`), sinon joue son corps
  *  (`corps`). */
 export function creerReglageDuJet(get: Get, set: Set, corps: CorpsDesReglages): VerbeDeReglage {
   return {
@@ -2031,7 +2029,7 @@ export function creerReglageDuJet(get: Get, set: Set, corps: CorpsDesReglages): 
       const refus = refusDuReglage(get(), flux, reglage, pid);
       if (refus) { refuserGeste(get, set, refus); return; }
       const fermeture = fermetureDuReglage(get, flux, reglage, pid);
-      if (fermeture) { refuserGeste(get, set, libelleDeLaFermeture(fermeture)); return; }
+      if (fermeture) { refuserGeste(get, set, { motif: 'jetFerme', fermeture }); return; }
       const corpsDuFlux = corps[flux] as unknown as Readonly<Record<string, (v: unknown, rangee?: string) => void>>;
       corpsDuFlux[reglage](valeur, pid);
     },

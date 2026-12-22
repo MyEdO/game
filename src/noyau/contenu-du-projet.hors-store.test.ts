@@ -10,7 +10,6 @@ import { instantaneDeLaCoop } from './coop';
 import { refusDeLIntention } from './intentionsDeSiege';
 import { exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { rouvrirParLeJeu } from '../hote/sauvegardes.testkit';
-import { t } from '../i18n';
 
 const FORMAT = 'format-du-projet';
 const DONNEES: ValeurJson = { jour: 3, batiments: ['forge'], tutoriel: { vus: [] } };
@@ -55,7 +54,7 @@ describe('le contenu du projet', () => {
     const journal = capterLeJournal(banc);
     banc.getState().poserLeContenuDuProjet(DONNEES);
     expect(banc.getState().contenuDuProjet).toBeNull();
-    expect([journal, banc.getState().refus?.texte]).toEqual([[], t('refus.sansFormat')]);
+    expect([journal, banc.getState().refus?.raison]).toEqual([[], { motif: 'sansFormat' }]);
   });
 
   it('l’instantané coop le diffuse, sans le format que chaque client tient de son jeu ; un invité ne le pose pas', () => {

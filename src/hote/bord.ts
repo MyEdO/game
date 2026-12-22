@@ -1,7 +1,15 @@
 /** Le bord et la semaine. Chaque rangée appartient à un héros et conserve ses propres bornes. MyEdO/game#5236. */
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
-import { bordEnVue, coeurDeLaPartie, libelleDeDifficulte, type Jeu } from '../noyau/index';
+import {
+  bordEnVue,
+  coeurDeLaPartie,
+  libelleDeDifficulte,
+  type Jeu,
+  catalogueDu,
+  humanizeRefus,
+  type Catalogue,
+} from '../noyau/index';
 import { bouton, ligne, puce, type Apercu, type Element, type Entite, type Formulaire, type Saisie } from './elements';
 import { NOM_DE_VERBE } from './verbes.generated';
 
@@ -32,7 +40,8 @@ function apercuDeLActivite({ libelle, desc, etendu }: Activite): Apercu {
   ] };
 }
 
-export function bord(etat: Jeu, semaine: boolean, jour: number | null): Entite[] {
+export function bord(etat: Jeu & { readonly catalogue?: Catalogue }, semaine: boolean, jour: number | null): Entite[] {
+  const cat = catalogueDu(etat);
   const b = bordEnVue(etat, semaine);
   if (!b) return [];
   const demande = ({ valeur, test }: Activite) => (valeur === null ? t('ecran.bord.semainePasse')
@@ -53,7 +62,7 @@ export function bord(etat: Jeu, semaine: boolean, jour: number | null): Entite[]
     const elements: Element[] = semaine ? [
       ...h.activites.map((a) => ({
         ...bouton('activite/' + (a.valeur ?? 'repos'), a.libelle,
-          { type: NOM_DE_VERBE.fenetreChoisir, args: ['activitesEnMer', 'activite', a.valeur, h.id] }, a.presse, a.refus),
+          { type: NOM_DE_VERBE.fenetreChoisir, args: ['activitesEnMer', 'activite', a.valeur, h.id] }, a.presse, humanizeRefus(a.refus, cat)),
         detail: a.desc ?? null, apercu: apercuDeLActivite(a), dessin: a.icone ?? b.repos.icon, exige: demande(a) ?? undefined,
       })),
       ...h.quantites.map(({ axe, libelle, bornes, courant }): Formulaire => ({

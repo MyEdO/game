@@ -13,6 +13,7 @@ import { buildSeaPlan } from './seaVoyageFlow';
 import { encEmbarquable, encLibreNominale } from './carriers';
 import { cargoOverload } from '../engine/seaVoyage';
 import { seaActivityBlocked } from './seaActivities';
+import { devisDAchatEnPort } from './portFlow';
 import { activityById } from '../engine/activities';
 import { activityStakeRef } from '../data';
 import { toBrass, PA_PER_CO } from '../engine/money';
@@ -246,7 +247,23 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
 
   it('Entraînement d’équipage est BLOQUÉ (équipage PNJ abstrait, MDG 14 l.39)', () => {
     const def = activityById('entrainement-equipage')!;
-    expect(seaActivityBlocked(get(), def)).toMatch(/équipage/i);
+    expect(seaActivityBlocked(get(), def)).toEqual({ motif: 'aucunMarinAEntrainer' });
+  });
+
+  it('Commerce d’opportunité sans Enc libre : l’Activité se refuse ; Entretien sans navire : refusé', () => {
+    set({ vessel: { ...get().vessel!, cargo: [{ uid: 'plein', cargoId: 'bois-mer', enc: 100000, basePriceGold: 1 }] } });
+    expect(seaActivityBlocked(get(), activityById('commerce-opportunite')!)).toEqual({ motif: 'navireSansEncLibre' });
+    expect(seaActivityBlocked({ ...get(), vessel: null }, { ...activityById('commerce-opportunite')!, resolver: 'shipMaintenance' })).toEqual({ motif: 'entretienSansNavire' });
+  });
+
+  it('Commerce d’opportunité sans mise : le récit du jour le dit, aucun Test étendu, aucune dépense', () => {
+    set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!, pendingSeaActivities: { picks: {}, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } } });
+    const [h] = get().party;
+    const avant = toBrass(partyMoneyTotal(get));
+    jouerLaSemaine(get, { [h.id]: { activityId: 'commerce-opportunite', investGold: 0 } });
+    expect(get().travelPlan?.log?.flatMap((jour) => jour.lines.map((l) => l.entree))).toEqual([{ sorte: 'refus', raison: { motif: 'sansMise', qui: h.label } }]);
+    expect(get().pendingExtendedTest).toBeNull();
+    expect(toBrass(partyMoneyTotal(get))).toBe(avant);
   });
 
   it('Cartographie réussie + stashGold → Planque gratuite (MDG 15 l.292, découverte ≤ 50)', async () => {
@@ -412,7 +429,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     get().fenetreChoisir('port', 'offre', offer.cargoId);
     const plafond = Math.min(offer.enc, 142); // plafond dur : 450 − (290 + 18 Enc des 3 héros en surnombre des 15 inscrits, MDG 12 l.21-33)
     expect(reglageDuChoixDeFenetre(get(), 'port', 'encombrement').bornes?.max, 'l’Enc se borne au plafond dur').toBe(plafond);
-    expect(acheterAuMarche(get, 'port', get().vessel!.uid, offer.cargoId, plafond + 1), 'au-delà du plafond dur').toBe(t('choix.refus.bornes'));
+    expect(acheterAuMarche(get, 'port', get().vessel!.uid, offer.cargoId, plafond + 1), 'au-delà du plafond dur').toEqual({ motif: 'choixHorsBornes' });
     acheterAuMarche(get, 'port', get().vessel!.uid, offer.cargoId, plafond);
     await drainPortSellCascade(); // #266 — Marchandage d'achat SURFACÉ (cascade openRoll)
     const charge = (get().vessel!.cargo ?? []).reduce((s, l) => s + l.enc, 0) + 18;
@@ -443,6 +460,16 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     expect(partyMoneyTotal(get).gold - before).toBe(35 + 5); // ¼ × 10 × 2 : la perte ne frappe qu'une fois
   });
 
+  it('devis d’achat au port : l’offre absente avant le porteur, puis le porteur qui n’est pas le navire', () => {
+    seedBattleRng(2);
+    get().ouvrirLePort();
+    const { uid } = get().vessel!;
+    const [offre] = get().port!.offers;
+    expect(devisDAchatEnPort(get(), uid, 'cargaison-absente').refus).toEqual({ motif: 'offreRetiree' });
+    expect(devisDAchatEnPort(get(), 'pos-mule', offre.cargoId).refus).toEqual({ motif: 'horsDuNavire' });
+    expect(devisDAchatEnPort({ ...get(), vessel: null }, uid, offre.cargoId).refus).toEqual({ motif: 'horsDuNavire' });
+  });
+
   it('l’achat de cargaison au port : seule la cale du navire se négocie, un autre porteur est refusé en le disant', () => {
     seedBattleRng(2);
     set({ possessions: [{ uid: 'pos-mule', ownerId: get().party[0].id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] }] });
@@ -452,7 +479,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     acheterAuMarche(get, 'port', 'pos-mule', offer.cargoId, Math.min(10, offer.enc));
     expect(get().vessel!.cargo ?? []).toEqual([]);
     expect(partyMoneyTotal(get).gold).toBe(before);
-    expect(get().refus?.texte).toBe(t('port.horsDuNavire'));
+    expect(get().refus?.raison).toEqual({ motif: 'horsDuNavire' });
   });
 
   it('le bradage de cargaison au port : deux lots du même bien, seul le lot désigné quitte la cale, à SON prix', () => {

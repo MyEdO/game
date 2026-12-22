@@ -47,7 +47,6 @@ import type { Jeu } from '../etat';
 import type { GesteFermable } from '../actionsDuNoyau';
 import { gesteDAchatDuSort, type GesteDAchatDeProgression } from '../partyFlow';
 import { refusDuChangementDeCarriere, type EtatDeChangement } from '../verdictsDInterlude';
-import { refusDit } from '../codex/refus';
 import type { RaisonDuRefus } from '../../engine/journal';
 
 /** Chaque rangée achetable est le geste de son achat (`geste`) et son refus (`refus`), celui que rend le verbe. */
@@ -61,7 +60,7 @@ export interface CharAdvanceRow extends GesteFermable {
   /** Coût de la prochaine Augmentation ; `null` au-delà de la table du modèle. */
   nextCost: number | null;
   /** Refus de l'achat (`refusDAugmentation`) — le même que rend `acheterLaCaracteristique`. */
-  refus: string | null;
+  refus: RaisonDuRefus | null;
 }
 export interface SkillAdvanceRow extends GesteFermable {
   geste: GesteDAchatDeProgression<'acheterLaCompetence'>;
@@ -79,7 +78,7 @@ export interface SkillAdvanceRow extends GesteFermable {
   /** Coût de la prochaine Augmentation ; `null` au-delà de la table du modèle. */
   nextCost: number | null;
   /** Refus de l'achat (`refusDAugmentation`) — le même que rend `acheterLaCompetence`. */
-  refus: string | null;
+  refus: RaisonDuRefus | null;
 }
 /** Une Compétence proposée par un emplacement à désigner : `skill` sa référence STABLE, `display` le texte montré
  *  (résolu via `refLabel`, jamais l'id brut), `geste` son achat (`acheterLaCompetence`), qui désigne un emplacement
@@ -92,7 +91,7 @@ export interface OptionDeCompetence extends GesteFermable {
   ownedAdvances: number;
   /** Coût de la prochaine Augmentation ; `null` au-delà de la table du modèle. */
   nextCost: number | null;
-  refus: string | null;
+  refus: RaisonDuRefus | null;
 }
 /** Emplacement de Compétence à désigner (« (Au choix) », « A ou B ») non désigné : ce sont ses `options` qui portent
  *  l'achat. */
@@ -156,7 +155,7 @@ export interface CareerTarget extends GesteFermable {
   ok: boolean;
   reason?: RaisonDuRefus;
   /** Refus du changement (`refusDuChangementDeCarriere`) — le même que rend `changerDeCarriere`. */
-  refus: string | null;
+  refus: RaisonDuRefus | null;
 }
 export interface AdvancementView {
   /** Rachat du prochain DR de mêlée après perte de la main principale. CRB 038 l.280 */
@@ -195,7 +194,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
   /** Prochaine Augmentation de `cible` : son coût, et son refus (`refusDAugmentation`). */
   const augmentation = (cible: CibleDAugmentation, inCareer: boolean, discount = 0) => {
     const c = coutDeLAugmentation(hero, cible, inCareer, discount, cat);
-    return { nextCost: c.ok ? c.cout : null, refus: refusDit(refusDAugmentation(s, hero, cible, inCareer, discount), cat) };
+    return { nextCost: c.ok ? c.cout : null, refus: refusDAugmentation(s, hero, cible, inCareer, discount) };
   };
   const talentRef = (id: string, spec: string | undefined): GesteDAchatDeProgression<'acheterLeTalent'> =>
     ({ verbe: 'acheterLeTalent', args: [hero.id, { id, ...(spec != null ? { spec } : {}) }] });
@@ -287,7 +286,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
       const label = refLabel('talents', ref, undefined, cat);
       const times = hero.talents.find((t) => t.talentId === ref!.id && memeSpecialisation(t.spec, ref!.spec))?.times ?? 0;
       const nextCost = coutDuTalent(hero, ref.id, ref.spec, cat);
-      return { slotKey: slot.key, entry: slot.entry, duNiveau, talentId: ref.id, spec: ref.spec, label, times, nextCost, maxReached: talentMaxReached(hero, ref.id, ref.spec, cat), geste: talentRef(ref.id, ref.spec), refus: refusDit(refusDeTalent(ref.id, ref.spec, nextCost), cat) };
+      return { slotKey: slot.key, entry: slot.entry, duNiveau, talentId: ref.id, spec: ref.spec, label, times, nextCost, maxReached: talentMaxReached(hero, ref.id, ref.spec, cat), geste: talentRef(ref.id, ref.spec), refus: refusDeTalent(ref.id, ref.spec, nextCost) };
     }
     const pris = slot.needsChoice ? prisParLesAutres(slot, [...sSlots, ...tSlots], designations) : undefined;
     const options = candidatsDuSlot(slot, cat).filter((rk) => !pris?.has(rk)).map((rk): OptionDeTalent => {
@@ -302,7 +301,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
         nextCost,
         maxReached: talentMaxReached(hero, id, spec, cat),
         geste: talentRef(id, spec),
-        refus: refusDit(refusDeTalent(id, spec, nextCost), cat),
+        refus: refusDeTalent(id, spec, nextCost),
       };
     });
     return {
@@ -320,7 +319,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     const label = refLabel('talents', add, undefined, cat);
     const times = hero.talents.find((t) => t.talentId === add.id && memeSpecialisation(t.spec, add.spec))?.times ?? 0;
     const nextCost = coutDuTalent(hero, add.id, add.spec, cat);
-    talents.push({ slotKey: `add:${rk}`, entry: label, duNiveau: false, talentId: add.id, spec: add.spec, label, times, nextCost, maxReached: talentMaxReached(hero, add.id, add.spec, cat), geste: talentRef(add.id, add.spec), refus: refusDit(refusDeTalent(add.id, add.spec, nextCost), cat) });
+    talents.push({ slotKey: `add:${rk}`, entry: label, duNiveau: false, talentId: add.id, spec: add.spec, label, times, nextCost, maxReached: talentMaxReached(hero, add.id, add.spec, cat), geste: talentRef(add.id, add.spec), refus: refusDeTalent(add.id, add.spec, nextCost) });
   }
 
   const completed = cur
@@ -348,7 +347,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
   const main = entrainementDeLaMain(hero, cat);
   return {
     mainSecondaire: main ? { geste: { verbe: 'entrainerLaMainSecondaire', args: [hero.id] },
-      cout: main.cout, rang: main.rang, refus: refusDit(refus ?? main.refus, cat) } : null,
+      cout: main.cout, rang: main.rang, refus: refus ?? main.refus } : null,
     xp,
     career,
     careerLevel,
