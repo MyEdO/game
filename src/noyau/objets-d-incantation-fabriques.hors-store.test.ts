@@ -1,5 +1,6 @@
-/** Fabriquer un parchemin, une baguette ou un bâton par l'Artisanat d'interlude : son coût, le Sort qu'il porte, qui le
- *  lie, et l'objet qui naît. ADE II 04 l.31-33, l.92-104, l.400 ; VDM 12 l.71-73 ; MyEdO/game#741 */
+/** Fabriquer un parchemin, une baguette, un bâton ou un anneau par l'Artisanat d'interlude : son coût, le Sort qu'il porte, qui le
+ *  lie, la créature qu'il vise, et l'objet qui naît. ADE II 04 l.31-34, l.92-104, l.400, l.465-468 ; VDM 12 l.71-73 ;
+ *  MyEdO/game#741 #742 */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -16,6 +17,7 @@ import { pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const [PARCHEMIN, BAGUETTE, BATON] = ['parchemin-de-test', 'baguette-de-test', 'baton-de-test'];
+const [AU_SORT_CONNU, AU_SORT_INCONNU, CONTRE_UN_GROUPE] = ['anneau-au-sort-connu', 'anneau-au-sort-inconnu', 'anneau-contre-un-groupe'];
 const [CONNU, INCONNU, RITUEL] = ['sort-connu-de-test', 'sort-inconnu-de-test', 'rituel-de-test'];
 const genre = (id: string, autre: object) => ({ id, type: 'artefacts', label: id, source: LIVRE, availability: 'commune', ...autre }) as never;
 const objet = (id: string, autre: object) => ({
@@ -26,6 +28,9 @@ const CAT = catalogueAvec({
   'trappings.json': [
     objet(PARCHEMIN, { artefact: { id: 'genre-a-sort' }, specsSource: 'sorts' }), objet(BAGUETTE, { artefact: { id: 'genre-sans-sort' } }),
     objet(BATON, { artefact: { id: 'genre-au-prix' }, price: { gold: 8, silver: 0, brass: 0 } }),
+    objet(AU_SORT_CONNU, { artefact: { id: 'genre-sans-sort' }, lecture: { sansTest: true, sort: { id: CONNU } } }),
+    objet(AU_SORT_INCONNU, { artefact: { id: 'genre-sans-sort' }, lecture: { sansTest: true, sort: { id: INCONNU } } }),
+    objet(CONTRE_UN_GROUPE, { artefact: { id: 'genre-sans-sort' }, specsSource: 'groupesDAppartenance' }),
   ],
   'spells.json': [{ ...SORT_COMMUN, id: CONNU, label: CONNU, cn: 6 }, { ...SORT_COMMUN, id: INCONNU, label: INCONNU, cn: 2 }, { ...SORT_COMMUN, id: RITUEL, label: RITUEL, cn: 4, isRitual: true }],
 });
@@ -52,7 +57,7 @@ function interludeDe(...party: Combatant[]): Banc {
   return banc;
 }
 const heros = (banc: Banc, id: string): Combatant => banc.getState().party.find((h) => h.id === id)!;
-const composer = (banc: Banc, axe: 'activite' | 'ouvrage' | 'associe' | 'sort', valeur: string) => banc.actions.fenetreChoisir('interlude', axe, valeur, 'A');
+const composer = (banc: Banc, axe: 'activite' | 'ouvrage' | 'associe' | 'sort' | 'groupe', valeur: string) => banc.actions.fenetreChoisir('interlude', axe, valeur, 'A');
 const sorts = (banc: Banc) => reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'sort', 'A').valeurs!.map((v) => v.valeur);
 const cout = (banc: Banc, ouvrage: string) => COUTS_DE_L_INTERLUDE.ouvrage!(banc.getState(), 'A').get(ouvrage);
 const conclure = (banc: Banc) => refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, 'A');
@@ -119,5 +124,24 @@ describe('une baguette, un bâton', () => {
     composer(banc, 'activite', ARTISANAT);
     composer(banc, 'ouvrage', ouvrage);
     expect(conclure(banc)).toMatchObject({ motif: 'noSavoirMagie' });
+  });
+});
+
+describe('un anneau', () => {
+  it('au Sort de sa fiche, coûte le NI de ce Sort, que son créateur connaît', () => {
+    expect(engager(interludeDe(createur('A')), { ouvrage: AU_SORT_CONNU })).toBe((6 * 7) / 4);
+    const banc = interludeDe(createur('A'));
+    composer(banc, 'activite', ARTISANAT);
+    expect(refusDuChoix(banc.getState(), 'interlude', 'ouvrage', AU_SORT_INCONNU, 'A')).toMatchObject({ motif: 'spellUnknown', sort: { id: INCONNU } });
+  });
+
+  it('qui vise une créature la demande à son créateur, et naît avec elle', () => {
+    const banc = interludeDe(createur('A'));
+    composer(banc, 'activite', ARTISANAT);
+    composer(banc, 'ouvrage', CONTRE_UN_GROUPE);
+    expect(conclure(banc)).toEqual({ motif: 'choixAFaire', choix: 'groupe' });
+    const [groupe] = reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'groupe', 'A').valeurs!.map((v) => v.valeur as string);
+    expect(engager(banc, { ouvrage: CONTRE_UN_GROUPE, groupId: groupe })).toBe((3 * 7) / 4);
+    expect(heros(banc, 'A').craft).toMatchObject({ trappingId: CONTRE_UN_GROUPE, spec: groupe });
   });
 });

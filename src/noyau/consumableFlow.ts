@@ -17,14 +17,13 @@
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
 import {
-  cleDeDose, consommableDe, consumableUntilTime, bakeConsumableFlow, doseDejaPrise, pouvoirDeLObjet, prendreLaDose, usageConsommeLObjet, type PeriodeDeDose,
+  cleDeDose, consommableDe, consumableUntilTime, bakeConsumableFlow, doseDejaPrise, pouvoirDeLObjet, prendreLaDose, refusDUsage, usageConsommeLObjet, type PeriodeDeDose,
 } from '../engine/consumables';
-import { decharger, rechargeA } from '../engine/recharge';
-import { objetAgissant } from '../engine/passifsDObjet';
+import { decharger } from '../engine/recharge';
 import type { Applique } from '../engine/faits';
 import { entiteDAction } from './combatLog';
 import { catalogueDu } from '../engine/catalogueDu';
-import { ficheDObjetPorte, isWearable, retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { ficheDObjetPorte, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import { evalCondition, executerFlow, type ArretDeFlow, type ConditionCtx, type FlowTest } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -156,8 +155,8 @@ export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant
   return s.party.some((h) => h.id === hero.id) ? { motif: 'consommableHorsRencontre', qui: nomDe(hero) } : { motif: 'objetHorsDesHeros' };
 }
 
-/** Refus de consommer `item` quand `hero` n'est pas en jeu (`refusHorsDuJeu`), quand il ne porte pas l'objet qui se porte
- *  (ADE II 04 l.467) ou ne tient pas en main principale celui qui l'exige (ADE II 04 l.442), quand le pouvoir de l'objet se recharge (`rechargeA`, ADE II 04 l.465-468), quand il en a déjà pris sa dose dans
+/** Refus de consommer `item` quand `hero` n'est pas en jeu (`refusHorsDuJeu`), quand l'objet n'est ni porté, ni tenu, ni
+ *  chargé (`refusDUsage`), quand il en a déjà pris sa dose dans
  *  la période en cours (LDB 72 l.22-30), quand son Flow ne lui poserait rien (ses conditions jugées sur lui), ou quand
  *  son effet réussi n'aurait rien à lui changer (`reussiteSansObjet`, jugée avant le Test au boire) : l'objet n'est pas
  *  perdu pour rien. Verdict UNIQUE d'`utiliserLObjet` et de son offre (`gestesDeLObjet`), avant toute consommation.
@@ -165,11 +164,8 @@ export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant
 export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, flow: Flow): RaisonDuRefus | null {
   const horsDuJeu = refusHorsDuJeu(s, hero);
   if (horsDuJeu) return horsDuJeu;
-  if (isWearable(item, catalogueDu(s)) && !item.equipped) return { motif: 'objetNonPorte', qui: nomDe(hero), objet: dataLabel(item.label) };
-  if (item.enMainPrincipale && !objetAgissant(hero, item)) return { motif: 'objetHorsDeLaMainPrincipale', qui: nomDe(hero), objet: dataLabel(item.label) };
-  const pouvoir = pouvoirDeLObjet(item, objetDuNarratif(s.campaignNarratif, catalogueDu(s)));
-  const prete = pouvoir && rechargeA(item, pouvoir, s.gameTime);
-  if (prete != null) return { motif: 'objetEnRecharge', objet: dataLabel(item.label), heures: Math.ceil((prete - s.gameTime) / 60) };
+  const usage = refusDUsage(hero, item, s.gameTime, objetDuNarratif(s.campaignNarratif, catalogueDu(s)), catalogueDu(s));
+  if (usage) return usage;
   const dose = doseDe(s, item);
   if (dose && doseDejaPrise(hero, dose.cle, dose.periode, dose.jour)) return { motif: 'doseDejaPrise', qui: nomDe(hero), objet: dataLabel(item.label), periode: dose.periode };
   const cc = drinkerCtx(s, hero);

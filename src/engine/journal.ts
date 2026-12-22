@@ -423,7 +423,7 @@ export type RaisonDuRefus =
       | 'noSpellToMemorize' | 'spellNotTarget' | 'aucunAnimalADresser' | 'depotRestreint' | 'depositPurseKo' | 'bankTierKo'
       | 'mecenatDepotKo' | 'faveurNonDue'; qui: NomDeDonnee }
   | { motif: 'choixAFaire'; choix: 'ouvrage' | 'batiment' | 'dieu' | 'benediction' | 'etablissement' | 'vehicule' | 'creancier'
-      | 'sourceARelever' | 'depot' | 'sort' | 'talent' | 'entrainement' | 'animal' | 'discipline' }
+      | 'sourceARelever' | 'depot' | 'sort' | 'groupe' | 'talent' | 'entrainement' | 'animal' | 'discipline' }
   | { motif: 'montantAChoisir'; min: number; max: number }
   | { motif: 'specialisationDOuvrageAChoisir'; source: NomDeDonnee }
   | { motif: 'activiteFermee' | 'activiteHorsCatalogue' | 'activiteSansCompetence' | 'activiteSansVoie' | 'activiteDUnAutreLieu'; activite: NomDeDonnee }
@@ -440,7 +440,7 @@ export type RaisonDuRefus =
   | { motif: 'bankIndiceHorsBornes'; indice: number }
   | { motif: 'craftBusy'; qui: NomDeDonnee; ouvrage: { id: string } }
   | { motif: 'outilManquant'; qui: NomDeDonnee; objet: { id: string } }
-  | { motif: 'equipementInconnu' | 'inventionSansRecette' | 'ouvrageHorsDuRegistre'; objet: { id: string } }
+  | { motif: 'equipementInconnu' | 'inventionSansRecette' | 'ouvrageHorsDuRegistre' | 'artefactSansCeGroupe'; objet: { id: string } }
   | { motif: 'ingredientsSansEmplacement' | 'ingredientsLoin'; objet: NomDeDonnee }
   | { motif: 'orderInShops'; objet: NomDeDonnee; disponibilite: Availability }
   | { motif: 'talentNonApprenable' | 'talentManquant'; qui: NomDeDonnee; talent: { id: string } }

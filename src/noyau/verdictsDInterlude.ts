@@ -47,7 +47,7 @@ import { refusDAccesDuPreneur, refusDeLOffre } from './interactionsDExploration'
 import type { ModificateurDIntermede } from './opsDIntermede';
 import { t } from '../i18n';
 import type {
-  CleDEtablissement, IdDActivite, IdDeDepot, IdDeQualiteDArtisanat, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeDieu, IdDeVehicule, IdDePossession, IdDeDisciplineDeDressage, IdDeHeros, IdDeCreancier,
+  CleDEtablissement, IdDActivite, IdDeDepot, IdDeQualiteDArtisanat, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeDieu, IdDeGroupe, IdDeVehicule, IdDePossession, IdDeDisciplineDeDressage, IdDeHeros, IdDeCreancier,
 } from './designations';
 import {
   entrepriseDe,
@@ -83,7 +83,7 @@ import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../eng
 import { ETAPES_D_INVENTION, type CharKey, type Combatant, type Difficulty, type ItemInstance } from '../engine/types';
 import { favorRequiredActivities } from '../engine/favor';
 import { learnableSpells } from '../engine/grimoire';
-import { sortsLiables } from '../engine/lecture';
+import { sortDeLaFiche, sortsLiables } from '../engine/lecture';
 import { reussiteSansObjet, type GameOp } from '../engine/ops';
 import type { PsychTrait } from '../engine/psychology';
 import { identiteDeCiblage, refDeCible, type RefDeCible } from '../engine/psych/ciblage';
@@ -91,7 +91,7 @@ import { actorStatus, statutDesGains } from '../engine/social';
 import { isTradable } from '../engine/disponibilite';
 import { fromBrass, toBrass, toMoney, priceToMoney, enPieces, gainDeStatut, type Status } from '../engine/money';
 import {
-  RESOLVER_OWNER, activityAvailableAt, activityById, activityRolls, classGatedDifficulty, cleDEntrainement, creationDArtefact, estUnArtefact, porteUnSort, entrainementOptions, learnOptionOf, metierOf, ouvrageDArtisanat, orderBlockOf, statusIncome, statusIncomeMax, travelActivitySpec,
+  RESOLVER_OWNER, activityAvailableAt, activityById, activityRolls, classGatedDifficulty, cleDEntrainement, creationDArtefact, estUnArtefact, porteUnSort, viseUnGroupe, entrainementOptions, learnOptionOf, metierOf, ouvrageDArtisanat, orderBlockOf, statusIncome, statusIncomeMax, travelActivitySpec,
   type ActivityDef, type EntrainementOption, type GenreDeDepot, type LearnOption, type ResolverOf, type TravelActivitySpec, type VoieDActivite,
   sansMalusDeClasse,
   subitLeMalusDeClasse,
@@ -523,6 +523,22 @@ export const creeUnArtefact = (h: Combatant, c: Pick<CompositionDActivite, 'ouvr
 export const sortDeLOuvrage = (c: Pick<CompositionDActivite, 'ouvrage' | 'cibles'>, cat: Catalogue): IdDeSort | undefined =>
   (porteUnSort(entreeDe('trappings', c.ouvrage, cat)) ? c.cibles.spellId : undefined);
 
+/** Le Groupe que vise l'ouvrage composé `c` (`viseUnGroupe`). ADE II 04 l.468 */
+export const groupeDeLOuvrage = (c: Pick<CompositionDActivite, 'ouvrage' | 'cibles'>, cat: Catalogue): IdDeGroupe | undefined =>
+  (viseUnGroupe(entreeDe('trappings', c.ouvrage, cat)) ? c.cibles.groupId : undefined);
+
+/** Les Groupes que peut viser l'ouvrage `ouvrage` (`viseUnGroupe`), aucun d'un autre. ADE II 04 l.468 */
+export function groupesAViser(ouvrage: string | undefined, cat: Catalogue): IdDeGroupe[] {
+  const t = entreeDe('trappings', ouvrage, cat);
+  return t?.specsSource && viseUnGroupe(t) ? poolDeSpecs({ specsSource: t.specsSource }, cat) : [];
+}
+
+/** Refus du Groupe `groupe` que vise l'ouvrage `ouvrage` : à choisir quand la composition se conclut, puis hors de
+ *  `groupesAViser`. */
+const refusDuGroupeAViser = (ouvrage: string, groupe: IdDeGroupe | undefined, conclue: boolean, cat: Catalogue): RaisonDuRefus | null =>
+  (groupe === undefined ? conclue ? { motif: 'choixAFaire', choix: 'groupe' } : null
+    : groupesAViser(ouvrage, cat).includes(groupe) ? null : { motif: 'artefactSansCeGroupe', objet: { id: ouvrage } });
+
 /** Les Sorts que `h`, ou l'associé `associe`, peut lier à un ouvrage : ceux de qui tient le Savoir (Magie) de l'artefact
  *  (`sortsLiables`). VDM 12 l.71-73 ; ADE II 04 l.400 */
 export function sortsALier(h: Combatant, associe: Combatant | undefined, cat: Catalogue): EntreeDuDataset<'spells'>[] {
@@ -530,10 +546,9 @@ export function sortsALier(h: Combatant, associe: Combatant | undefined, cat: Ca
   return [...new Set(savants.flatMap((x) => sortsLiables(x, cat)))];
 }
 
-/** Refus du Sort que porte l'ouvrage composé `c` par `h` : à choisir quand la composition se conclut, puis hors de
+/** Refus du Sort `spellId` que porte l'ouvrage composé `c` par `h` : à choisir quand la composition se conclut, puis hors de
  *  `sortsALier`. */
-function refusDuSortALier(s: EtatDInterlude, h: Combatant, c: Pick<CompositionDActivite, 'cibles' | 'associe'>, conclue: boolean): RaisonDuRefus | null {
-  const { spellId } = c.cibles;
+function refusDuSortALier(s: EtatDInterlude, h: Combatant, spellId: IdDeSort | undefined, c: Pick<CompositionDActivite, 'associe'>, conclue: boolean): RaisonDuRefus | null {
   if (spellId === undefined) return conclue ? { motif: 'choixAFaire', choix: 'sort' } : null;
   const associe = c.associe === undefined ? undefined : herosDe(s, c.associe);
   return sortsALier(h, associe, catalogueDu(s)).some((x) => x.id === spellId) ? null : { motif: 'spellUnknown', qui: nomDe(h), sort: { id: spellId } };
@@ -597,8 +612,10 @@ export function refusDArtisanat(
   if (!tr) return { motif: 'equipementInconnu', objet: { id: c.ouvrage } };
   const spec = ouvrageDArtisanat(tr, { ...c, sort: sortDeLOuvrage(c, cat) }, h.size, cat);
   if (!spec) return { motif: 'craftRefused', raison: outOfTradeReason(tr.label) };
-  const sort = porteUnSort(tr) ? refusDuSortALier(s, h, c, conclue) : null;
-  if (sort || spec.materialsBrass === null) return sort;
+  const sortImpose = sortDeLaFiche(tr);
+  const cible = sortImpose || porteUnSort(tr) ? refusDuSortALier(s, h, sortImpose ?? c.cibles.spellId, c, conclue)
+    : viseUnGroupe(tr) ? refusDuGroupeAViser(c.ouvrage, c.cibles.groupId, conclue, cat) : null;
+  if (cible || spec.materialsBrass === null) return cible;
   return refusDeBourse(h, fromBrass(spec.materialsBrass), (qui, cout) => ({ motif: 'craftMaterialsKo', qui, cout }));
 }
 
@@ -773,7 +790,7 @@ function refusDeDepot(s: EtatDeDepot, heroId: string, kind: GenreDeDepot, montan
 
 /** Les cibles reçues par l'ouverture d'une Activité du catalogue : objet, sort, dépôt, Talent, instance de
  *  Trait psychologique, Source de revenu de l'Entreprise du héros (ADE3 06 l.40, l.46). */
-export interface CiblesChoisies { itemUid?: IdDObjet; spellId?: IdDeSort; depotId?: IdDeDepot; talentId?: IdDeTalent; traitPsy?: IdDeTraitPsyPorte; animalUid?: IdDePossession; disciplineId?: IdDeDisciplineDeDressage; sourceId?: IdDeSource }
+export interface CiblesChoisies { itemUid?: IdDObjet; spellId?: IdDeSort; groupId?: IdDeGroupe; depotId?: IdDeDepot; talentId?: IdDeTalent; traitPsy?: IdDeTraitPsyPorte; animalUid?: IdDePossession; disciplineId?: IdDeDisciplineDeDressage; sourceId?: IdDeSource }
 
 /** Une instance de Trait psychologique visée : son type, et sa Cible si elle en porte une. */
 export interface TraitPsyVise { type: string; cible?: RefDeCible }
@@ -1435,7 +1452,7 @@ export const brouillonDe = (c: CompositionDActivite | undefined, activite: IdDAc
 
 /** Où chaque axe de la composition pose sa valeur dans le brouillon : une cible, l'option d'Entraînement, l'ouvrage, la
  *  structure à bâtir. */
-const POSE_DE_L_AXE = { talent: 'talentId', objet: 'itemUid', sort: 'spellId', traitPsychologique: 'traitPsy', animal: 'animalUid', discipline: 'disciplineId', source: 'sourceId', entrainement: null, ouvrage: null, batiment: null, dieu: null, benediction: null, etablissement: null, vehicule: null, associe: null, creancier: null } as const;
+const POSE_DE_L_AXE = { talent: 'talentId', objet: 'itemUid', sort: 'spellId', groupe: 'groupId', traitPsychologique: 'traitPsy', animal: 'animalUid', discipline: 'disciplineId', source: 'sourceId', entrainement: null, ouvrage: null, batiment: null, dieu: null, benediction: null, etablissement: null, vehicule: null, associe: null, creancier: null } as const;
 /** Un axe de la composition qui pose une valeur dans le brouillon. */
 export type AxeDuBrouillon = keyof typeof POSE_DE_L_AXE;
 

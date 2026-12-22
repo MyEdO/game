@@ -42,7 +42,9 @@ import type {
   RaisonDuRetrait,
   Weapon,
 } from '../engine/types';
-import { CHAR_LABELS, sommeDesModificateursDR } from '../engine/types';
+import { CHAR_LABELS, locationLabel, sommeDesModificateursDR } from '../engine/types';
+import { hitLocationByShape } from '../engine/localisationDuCoup';
+import { garanti } from '../lib/garanti';
 import type { Status } from '../engine/money';
 import type { UniteDElan } from '../engine/elan';
 import type { TestNomme } from '../engine/reglesChiffrees';
@@ -59,6 +61,7 @@ import {
   type OrigineDuJet,
   palierDuJet,
   type TestResult,
+  reverseRoll,
   bumpSL,
   cibleBrute,
   cibleMesuree,
@@ -1016,13 +1019,20 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const revele = jetFigeRevele(s, JET_FIGE.incantation(s, pc, contreSortAttendu(s, pc)));
     const annonce = !r || revele ? fenetreDIncantation(s)?.ligne : undefined;
     const sort = effectiveSpellOf(pc, cat);
+    if (sort && castInfo(sort).sansTest) {
+      if (!pc.missile) return vue('incantation', []);
+      const forme = garanti(actorIn(s, pc.targetId), pc.targetId, 'cible du Projectile').bodyShape;
+      const effectif = r && reverseRoll(r.roll);
+      return vue('incantation', [{ genre: 'table', qui: pc.casterId, table: t('step.localisation'),
+        jet: r && effectif ? { d100: r.roll, effectif, ligne: locationLabel(hitLocationByShape(effectif, forme, cat), forme) } : null }]);
+    }
     return vue('incantation', [ligne(pc.casterId, sort ? libelleDuLancement(sort) : '', r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce?.target, {
       masque: revele ? undefined : 'roll',
       critique: !!r && !!sort && incantationCritique(r, sort),
       ...referencesDIncantation(sort, pc.spellId),
       mods: annonce?.mods,
       modsDR: surLeDR(s, pc.casterId, { difficulty: annonce?.difficulty }, r, cat),
-      composition: annonce && compositionDuJet(annonce),
+      composition: annonce ? compositionDuJet(annonce) : undefined,
     }, cat)]);
   },
   opposition: (s, cat) => {

@@ -136,9 +136,12 @@
     },
     "cout": {
       "base": "ni",
-      "facteur": 200
+      "facteur": 200,
+      "ni": 5
     },
-    "semaines": 4
+    "semaines": 4,
+    "availability": "commune",
+    "maison": "Le livre ne dit pas la monnaie du coût : il se compte en couronnes, comme celui des armes. Un anneau sans Sort (ADE II 04 l.466, l.468) compte pour un NI de 5, la moyenne du Tableau des parchemins (l.404-416). La rareté qui fixe la Difficulté du Métier (l.94) est celle des Bijoux, Commune (LDB 65 l.10)."
   },
   {
     "id": "talisman",
@@ -149,7 +152,9 @@
       "page": 51,
       "note": "ADE II 04 l.35"
     },
-    "semaines": 8
+    "semaines": 8,
+    "availability": "commune",
+    "maison": "Le livre n’imprime aucun coût (ADE II 04 l.35) : la création ne demande que ses matériaux, au plus bas prix. La rareté qui fixe la Difficulté du Métier (l.94) est celle de l’Amulette, Commune (LDB 65 l.9)."
   },
   {
     "id": "objet-insolite",

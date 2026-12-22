@@ -118,7 +118,7 @@ describe('lire un parchemin', () => {
 describe('la langue du parchemin (ADE II 04 l.420 ; VDM 12 l.63-65)', () => {
   it('en Magick, Test Intermédiaire ; dans une autre langue, Difficile, et tout Personnage parle reikspiel', () => {
     const enMagick = parchemin(SORT);
-    expect(lire(lecteur(enMagick), enMagick, 6).fenetre.ligne.difficulty).toBe('intermediaire');
+    expect(lire(lecteur(enMagick), enMagick, 6).fenetre.ligne!.difficulty).toBe('intermediaire');
     const enReikspiel = parchemin(SORT, DE_TOUS);
     const h = lecteur(enReikspiel, { magick: 0 });
     const { fenetre } = lire(h, enReikspiel, 98);

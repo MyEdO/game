@@ -344,9 +344,9 @@ const GROUPES_TIRABLES: Readonly<Record<TableDeCibles, (cat: Catalogue) => reado
   obsessions: (cat) => collectionDuCatalogue('obsessions', cat).map((e) => e.id),
   'creature-aleatoire': (cat) => entreeDe('effectTables', 'creature-aleatoire', cat)?.entries.flatMap((e) => e.id ?? []) ?? [],
 };
-/** Le premier Groupe que le tirage `cible` peut rendre et que `specAuCatalogue` refuse à l'entrée `id`. */
-const groupeTirableRefuse = (cible: TirageDeCible, id: string, specAuCatalogue: (id: string, spec: string) => boolean, cat: Catalogue): string | undefined =>
-  GROUPES_TIRABLES[cible.table.id](cat).find((g) => !specAuCatalogue(id, g));
+/** Le premier Groupe que la table de Cibles `table` peut rendre et que `specAuCatalogue` refuse à l'entrée `id`. */
+const groupeTirableRefuse = (table: TableDeCibles, id: string, specAuCatalogue: (id: string, spec: string) => boolean, cat: Catalogue): string | undefined =>
+  GROUPES_TIRABLES[table](cat).find((g) => !specAuCatalogue(id, g));
 /** Tirage d'une Cible (`grantTrait.cible`, `poserDesQualites.cible`) : `pick` tirages sur une table de Cibles. */
 const tirageDeCibleSchema = tirageSurTable(tableDeCiblesSchema);
 export type TirageDeCible = z.infer<typeof tirageDeCibleSchema>;
@@ -1170,7 +1170,7 @@ const DECLARATIONS_D_OPS = {
         ctx.addIssue({ code: 'custom', path: ['cible'], message: 'La Cible tirée est l’argument d’une seule Qualité, posée sans argument.' });
         return;
       }
-      const refuse = groupeTirableRefuse(cible, q.id, specAuCatalogue, cat());
+      const refuse = groupeTirableRefuse(cible.table.id, q.id, specAuCatalogue, cat());
       if (refuse) ctx.addIssue({ code: 'custom', path: ['cible'], message: `Qualité « ${q.id} » : la table de Cibles « ${cible.table.id} » tire un Groupe absent de sa source d’arguments (« ${refuse} »…).` });
     };
   }), { op: { label: "opération" }, qualites: { label: "Qualités posées" }, cible: { label: "Cible tirée" }, auChoix: { label: "Qualité au choix" } }),
@@ -1657,7 +1657,7 @@ const DECLARATIONS_D_OPS = {
       if (arg !== undefined) {
         ctx.addIssue({ code: 'custom', path: ['cible'], message: `Trait « ${id} » : sa Cible est posée (« trait.arg ») ou tirée (« cible »), jamais les deux.` });
       }
-      const refuse = groupeTirableRefuse(cible, id, specAuCatalogue, cat());
+      const refuse = groupeTirableRefuse(cible.table.id, id, specAuCatalogue, cat());
       if (refuse) {
         ctx.addIssue({ code: 'custom', path: ['cible'], message: `Trait « ${id} » : la table de Cibles « ${cible.table.id} » tire un Groupe absent du catalogue de spécialisations de ce Trait (« ${refuse} »…).` });
       }
@@ -1902,16 +1902,29 @@ const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération"  }, days: { label: "jours" }, dice: { label: "dés" }, disease: { label: "maladie", texte: { regime: "technique"} }, oncePerDisease: { label: "une fois par maladie" }, daysPerSL: { label: "jours par DR" } }),
   diseaseTestMod: nommerChamps(z.strictObject({ op: z.literal('diseaseTestMod'), diseases: refs('maladie').optional(), amount: z.number() }), { op: { label: "opération"  }, diseases: { label: "maladies" , texte: { regime: "technique"} }, amount: { label: "quantité" } }),
   suppressSymptom: nommerChamps(z.strictObject({ op: z.literal('suppressSymptom'), symptom: ref(ouReserve(idDe('symptome', undefined, { nue: true }), ARG_TEMPLATE)) }), { op: { label: "opération"  }, symptom: { label: "symptôme" , texte: { regime: "technique"} } }),
-  giveTrapping: nommerChamps(avecApparenceDObjetDonne(z.strictObject({
+  giveTrapping: nommerChamps(avecApparenceDObjetDonne(affinerAvecCatalogues(z.strictObject({
     op: z.literal('giveTrapping'),
     apparence: ref('apparence').optional(),
     objet: objetDonneSpecialisableSchema.optional(),
     sortTire: sortTireSchema.optional(),
+    cible: tableDeCiblesSchema.optional(),
     custom: z.string().optional(),
     count: formulaSchema.optional(),
     perSL: perSLSchema.optional(),
     price: nommerChamps(z.strictObject({ gold: formulaSchema, silver: formulaSchema, brass: formulaSchema }), { gold: { label: "couronnes d’or" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, silver: { label: "pistoles d’argent" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, brass: { label: "sous de cuivre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }).optional(),
-  })), { op: { label: "opération"  }, apparence: { label: "apparence" }, objet: { label: "objet" }, sortTire: { label: "Sort tiré que porte l’objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, price: { label: "prix" } }),
+  }), (lire) => {
+    const { specAuCatalogue } = lire.specialisations('trapping');
+    const cat = lire.catalogueLu('trapping', 'obsessions.json', 'tables.json');
+    return ({ objet, sortTire, cible }, ctx) => {
+      if (!cible) return;
+      if (!objet || objet.spec !== undefined || sortTire) {
+        ctx.addIssue({ code: 'custom', path: ['cible'], message: 'La Cible tirée est la spécialisation d’un objet donné sans spécialisation ni Sort tiré.' });
+        return;
+      }
+      const refuse = groupeTirableRefuse(cible.id, objet.id, specAuCatalogue, cat());
+      if (refuse) ctx.addIssue({ code: 'custom', path: ['cible'], message: `Objet « ${objet.id} » : la table de Cibles « ${cible.id} » tire un Groupe absent de ses spécialisations (« ${refuse} »…).` });
+    };
+  })), { op: { label: "opération"  }, apparence: { label: "apparence" }, objet: { label: "objet" }, sortTire: { label: "Sort tiré que porte l’objet" }, cible: { label: "Cible tirée que porte l’objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, price: { label: "prix" } }),
   summon: nommerChamps(z.strictObject({
     op: z.literal('summon'),
     creature: ref('creature'),
@@ -4349,20 +4362,31 @@ export const perteLocaliseeSchema = structureDuDomaine(nommerChamps(z.strictObje
  *  feuille et les ops des héros visés s'y jouent sur son buveur (`applyLeafOps`), en combat comme en scène, et son Test
  *  porte des voies au choix. #2967 #5676 */
 export const flowDeConsommableSchema: z.ZodType<FlowDeConsommableAuteur> = mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, opsDifferees: 'admis', voiesDuTest: 'admis' }).flow;
-/** ADE II 04 l.418-422 ; VDM 12 l.61-67 */
-export const lectureDeSortSchema = nommerChamps(z.strictObject({
+const effetsDeLaLectureSchema = flowDeConsommableSchema.optional();
+const metaDesEffetsDeLaLecture = { effets: { label: 'Effets à l’usage réussi' } };
+/** Le Sort que lance un objet : lu par un Test de Langue (parchemin), ou lancé `sansTest` (anneau de sort), celui de sa fiche
+ *  (`sort`) ou de sa spécialisation. ADE II 04 l.418-422, l.459-467 ; VDM 12 l.61-67 */
+export const lectureDeSortSchema = z.union([variante('Lu par un Test', nommerChamps(z.strictObject({
   talent: ref('talent'),
   langue: specDe('skill', 'langue'),
   difficulte: difficultySchema,
   difficulteDesAutresLangues: difficultySchema,
-  effets: flowDeConsommableSchema.optional(),
+  effets: effetsDeLaLectureSchema,
 }), {
   talent: { label: 'Talent requis', hint: 'Talent sans lequel personne ne lit l’objet' },
   langue: { label: 'Langue des mots de commande', texte: { regime: 'technique' }, hint: 'Spécialisation de Langue de l’objet qui n’en nomme pas une autre' },
   difficulte: { label: 'Difficulté du Test' },
   difficulteDesAutresLangues: { label: 'Difficulté dans une autre langue', hint: 'Quand l’exemplaire est écrit dans une autre langue' },
-  effets: { label: 'Effets à l’usage réussi' },
-});
+  ...metaDesEffetsDeLaLecture,
+})), variante('Lancé sans Test', nommerChamps(z.strictObject({
+  sansTest: z.literal(true),
+  sort: ref('spell').optional(),
+  effets: effetsDeLaLectureSchema,
+}), {
+  sansTest: { label: 'Sans Test', hint: 'Le Sort part à +0 DR' },
+  sort: { label: 'Sort de l’objet', hint: 'Sans lui, le Sort est la spécialisation de l’exemplaire' },
+  ...metaDesEffetsDeLaLecture,
+}))]);
 /** VDM 12 l.75-79 */
 export const ecritureDeSortSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   talent: ref('talent'),

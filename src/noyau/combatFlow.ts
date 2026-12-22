@@ -415,7 +415,7 @@ import {
   incomingAttackLines,
 } from '../engine/ops';
 import { applySummon } from './summonFlow';
-import { runConsumable } from './consumableFlow';
+import { payerLUsage, runConsumable } from './consumableFlow';
 import type { ConjureForm } from '../engine/conjuredWeapons';
 import { faitDuGainDeCorruption, gainCorruption, testDExposition, crochetsDeCorruption } from './corruptionFlow';
 import { corruptionGain, EXPOSURE_LADDER, recoitLaCorruption, type ExposureLevel } from '../engine/corruption';
@@ -1997,10 +1997,11 @@ export function ligneDeDefense(
   };
 }
 
-/** Ce qui se lance : la Prière, la lecture d'un parchemin, ou l'Incantation et son NI `ni`. LDB 40 l.13 ; LDB 46 l.24 ;
- *  ADE II 04 l.420 */
+/** Ce qui se lance : la Prière, la lecture d'un parchemin, le Sort sans Test d'un anneau, ou l'Incantation et son NI `ni`.
+ *  LDB 40 l.13 ; LDB 46 l.24 ; ADE II 04 l.420, l.459 */
 export const libelleDuLancement = (spell: SpellLike, ni = spell.cn ?? 0): string =>
-  castInfoIsPrayer(spell) ? tr('cf.libelleDeLaPriere') : spell.lecture ? tr('cf.libelleDeLaLecture') : tr('cf.libelleDuSort', { ni });
+  castInfoIsPrayer(spell) ? tr('cf.libelleDeLaPriere') : !spell.lecture ? tr('cf.libelleDuSort', { ni })
+    : tr('sansTest' in spell.lecture ? 'cf.libelleSansTest' : 'cf.libelleDeLaLecture');
 
 /** Pré-jet d'INCANTATION pour le panneau de jet (même rôle que previewAttack/previewDefense) : valeur
  *  du Test = compétence nue + Avantage (LDB 46 l.123-125) / Contrecoup actif en chips = cible. La fenêtre
@@ -6682,6 +6683,14 @@ export function jetNaturelDIncantation(
   return { difficulty: discreetPrayerDifficulty(castInfo(spell).difficulte ?? DIFFICULTE_PAR_DEFAUT, discreet), ward: ctx.total + windsMagicModOf(s.battle, lanceur, spell), missile };
 }
 
+/** Pose l'issue du Sort en attente qui se lance sans Test, quand sa fenêtre n'a rien à jeter (`FLOWS.incantation.sansJet`) :
+ *  celle d'un Projectile en jette la Localisation. ADE II 04 l.459, l.465 */
+function lancerSansTest(get: Get, set: SetFn): void {
+  const { pendingCast: pc, catalogue } = get();
+  const spell = pc && effectiveSpellOf(pc, catalogue);
+  if (spell && !pc.missile && castInfo(spell).sansTest) lancerLIncantation(get, set);
+}
+
 /** Test d'Incantation (verbe `lancer` du flux `incantation`, `FLOWS.incantation.onRoll`). */
 export function lancerLIncantation(get: Get, set: SetFn): void {
   const { pendingCast: pc } = get();
@@ -6733,7 +6742,7 @@ function refusDIncanter(caster: Combatant, spell: SpellData, cat: Catalogue): Ra
 
 /** L'objet `uid` de `lanceur` où il lit `spell`, ou ce qui l'en empêche : son grimoire (`canCastFromGrimoire`,
  *  LDB 47 l.21), un parchemin (`lectureDe`, ADE II 04 l.420), ou l'écrit à achever où il l'inscrit (VDM 12 l.75-79). */
-export function supportDuSort(s: JeuAvecCatalogue & Pick<Jeu, 'campaignNarratif'>, lanceur: Combatant, spell: SpellData, uid: string): { support: SupportDuSort } | { refus: RaisonDuRefus } {
+export function supportDuSort(s: JeuAvecCatalogue & Pick<Jeu, 'campaignNarratif' | 'gameTime'>, lanceur: Combatant, spell: SpellData, uid: string): { support: SupportDuSort } | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
   const item = lanceur.items?.find((i) => i.uid === uid && !i.destroyed);
   if (!item || itemCapability(item, 'isGrimoire')) {
@@ -6744,7 +6753,7 @@ export function supportDuSort(s: JeuAvecCatalogue & Pick<Jeu, 'campaignNarratif'
     const refus = refusDInventaire(s) ?? refusDeLier(lanceur, spell.id, cat);
     return refus ? { refus } : { support: { uid, grimoire: canCastFromGrimoire(lanceur, spell, cat), inscription: true } };
   }
-  const lue = lectureDe(lanceur, item, spell.id, objetDuNarratif(s.campaignNarratif, cat), cat);
+  const lue = lectureDe(lanceur, item, spell.id, s.gameTime, objetDuNarratif(s.campaignNarratif, cat), cat);
   return 'refus' in lue ? lue : { support: lue.lecture };
 }
 
@@ -6805,6 +6814,7 @@ export function castSpell(
       result: null, ...poseDuSupport(get(), caster, spell, supportUid),
     },
   });
+  lancerSansTest(get, set);
   openCastCascade(get, set, caster); // « Une situation = une modale » : hôte la situation d'incantation dans la cascade
   // Lanceur PILOTÉ PAR L'IA : le MOTEUR roule l'incantation (plus de « Lancer » joueur — on ne lance pas
   // le dé d'un combattant automate) ; son « Valider » cède ensuite la main au Contre-sort comme pour tout lanceur.
@@ -6828,7 +6838,7 @@ export function castSpell(
  */
 export function isDispellableCast(pc: PendingCast, spell: SpellLike, cat: Catalogue): boolean {
   // Un refus d'incanter n'a pas de Test d'Incantation à opposer. LDB 46 l.156
-  if (!pc.result || pc.result.dispelled || pc.result.target <= 0) return false;
+  if (!pc.result || pc.result.dispelled || (pc.result.target <= 0 && !pc.result.sansTest)) return false;
   if (!isDispellableSpell(spell)) return false;
   const ineluctable = pc.critChoice === 'ineluctable'
     && (regle('magie-vdm-incantation', cat) === true || pc.result.cast);
@@ -7053,6 +7063,7 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
       zone: { center: null },
     },
   });
+  lancerSansTest(get, set);
   openCastCascade(get, set, caster); // hôte la situation d'incantation (jet → pose de zone → effets) dans la cascade
   return true;
 }
@@ -8139,10 +8150,10 @@ export function applyCast(
   // (`TrappingData.consumable`) — MÊME chemin d'exécution qu'un consommable bu (`runConsumable`),
   // jamais un second chemin ad hoc.
   if (malepierreItem) runConsumable(get, set, caster, malepierreItem);
-  // ADE II 04 l.418, l.422 ; VDM 12 l.61, l.67
+  // ADE II 04 l.418, l.422, l.465 ; VDM 12 l.61, l.67
   const parchemin = spell.lecture && (res.cast || res.dispelled) ? caster.items?.find((i) => i.uid === spell.lecture!.uid) : undefined;
   if (parchemin) {
-    retirerLesUnites(caster, { [parchemin.uid]: 1 }, logLines, { entite: { kind: 'sort', id: spell.id } }, get().catalogue);
+    logLines.push(...payerLUsage(get(), caster, parchemin));
     const effets = effetsDeLaLecture(parchemin, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue);
     if (effets) runConsumable(get, set, caster, parchemin, effets);
   }
@@ -8156,7 +8167,7 @@ export function applyCast(
   // fumble est SUBSUMÉE (`malevolentHandled`), sinon on l'appliquerait en double.
   const jetReussi = evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(get().catalogue)).success;
   const echecApresFocalisation = reserveServie && incantationFocaliseeEchouee(res, get().catalogue);
-  const malevolent = malevolentInfluenceSeverity(res.roll, jetReussi, nearCorruption, res.isFumble, get().catalogue);
+  const malevolent = res.sansTest ? null : malevolentInfluenceSeverity(res.roll, jetReussi, nearCorruption, res.isFumble, get().catalogue);
   const malevolentHandled = malevolent !== null;
   /** Contrecoup de CE lancement : les cibles de l'incantation reçoivent les `targetOps` de la ligne
    *  tirée (« vos cibles », LDB 40 l.64), sous la divinité de la Prière (`diviniteDeLaPriere`, #6733). */

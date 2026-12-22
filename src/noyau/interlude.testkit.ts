@@ -54,6 +54,7 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ...(c.qualites ?? []).map((q): ArgumentsDuChoix => ['interlude', 'ajouterLaQualite', q, heroId]),
     ...(c.associe === undefined ? [] : [['interlude', 'associe', c.associe, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.spellId === undefined ? [] : [['interlude', 'sort', c.spellId, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.groupId === undefined ? [] : [['interlude', 'groupe', c.groupId, heroId]] satisfies ArgumentsDuChoix[]),
     ['interlude', 'pratiquer', true, heroId],
   ];
   for (const args of choix) {

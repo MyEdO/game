@@ -95,7 +95,8 @@ export interface FenetreDIncantation {
    *  de `largeur` cases sur `longueur` ; et s'il reste à poser. LDB 47 l.15, l.28 ; LRCC 23 l.191, l.381 */
   zone: { forme: { kind: 'disque'; cote: number } | { kind: 'ligne'; largeur: number; longueur: number }; aPoser: boolean } | null;
   jete: boolean;
-  ligne: LigneDIncantation;
+  /** Le Test du lanceur ; `null` quand le Sort part sans Test. ADE II 04 l.459, l.465 */
+  ligne: LigneDIncantation | null;
   ton: ChoixNomme<boolean> | null;
   /** L'effet retenu d'un Sort dont l'effet racine est un `choix`, nommé par son invite (`effetAuChoix`). VDM 09 l.311 */
   effet: ChoixNomme<boolean> | null;
@@ -260,7 +261,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const zoneNonResolue = !!pc.zone && !pc.zone.center;
   const forme = pc.zone ? formeDuLancer(s, pc, sort, lanceur, cat) : null;
   const zoneAPoser = zoneNonResolue && ancreDeLaZdE(sort) === 'point';
-  const apercu = previewCast(lanceur, sort, { missile: pc.missile, difficulty: jetNaturelDIncantation(s, pc, lanceur, cible, sort, cat).difficulty, jete: !!res, ctx: { s, target: cible, skipWard: zoneNonResolue } }, cat);
+  const apercu = castInfo(sort).sansTest ? null : previewCast(lanceur, sort, { missile: pc.missile, difficulty: jetNaturelDIncantation(s, pc, lanceur, cible, sort, cat).difficulty, jete: !!res, ctx: { s, target: cible, skipWard: zoneNonResolue } }, cat);
   const formes = conjureFormOptions(lanceur, cat);
   const optionsDeCibles = choixDeCiblesEnAttente(s);
   const valeurDeCibles = choixDeCiblesRetenu(optionsDeCibles, pc.choixDeCibles)?.id ?? null;
@@ -279,7 +280,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     surSoi: lanceur.id === cible.id,
     zone: forme ? { forme: forme.kind === 'disque' ? { kind: 'disque', cote: forme.rayon * 2 + 1 } : forme, aPoser: zoneAPoser } : null,
     jete: !!res,
-    ligne: {
+    ligne: apercu && {
       label: libelleDuLancement(sort),
       base: apercu.base,
       mods: apercu.mods,
@@ -358,7 +359,7 @@ function issueDeLIncantation(s: EtatDIncantation, sort: SpellLike): IssueDuLance
   const res = pc?.result;
   if (!pc || !res) return null;
   const primaire = s.pendingCastOpposition?.participants.find((p) => p.id === pc.targetId);
-  const annule = res.cast && (
+  const annule = res.dispelled || res.cast && (
     contreSortAttendu(s, pc).length > 0
     || (!!primaire && (!primaire.result || primaire.result.resisted)));
   if (annule) return null;

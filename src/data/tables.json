@@ -19564,5 +19564,142 @@
         ]
       }
     ]
+  },
+  {
+    "id": "anneaux-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Anneaux magiques",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.463-468 (p.66)"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 37,
+        "id": "anneau-magique-de-sort",
+        "label": "Anneau de sort",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-anneaux",
+              "secOcc": 1,
+              "row": "01–37",
+              "col": "Capacité",
+              "sum": "9ce3ef272ec578fa"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "anneau-de-sort"
+            },
+            "sortTire": {
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 38,
+        "max": 64,
+        "id": "anneau-magique-de-coups",
+        "label": "Anneau de coups",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-anneaux",
+              "secOcc": 1,
+              "row": "38–64",
+              "col": "Capacité",
+              "sum": "e3cde414ed7578eb"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "anneau-de-coups"
+            }
+          }
+        ]
+      },
+      {
+        "min": 65,
+        "max": 81,
+        "id": "anneau-magique-rubis-de-ruine",
+        "label": "Anneau rubis de ruine",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-anneaux",
+              "secOcc": 1,
+              "row": "65–81",
+              "col": "Capacité",
+              "sum": "eb0285685b7333bb"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "anneau-rubis-de-ruine"
+            }
+          }
+        ]
+      },
+      {
+        "min": 82,
+        "max": 100,
+        "id": "anneau-magique-de-protection",
+        "label": "Anneau de protection",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-anneaux",
+              "secOcc": 1,
+              "row": "82–00",
+              "col": "Capacité",
+              "sum": "c136fca72b7120c2"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "anneau-de-protection"
+            },
+            "cible": {
+              "id": "creature-aleatoire"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

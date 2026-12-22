@@ -356,6 +356,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   equipementInconnu: [{ objet: { id: 'corde' } }],
   inventionSansRecette: [{ objet: { id: 'corde' } }],
   ouvrageHorsDuRegistre: [{ objet: { id: 'corde' } }],
+  artefactSansCeGroupe: [{ objet: { id: 'anneau-de-protection' } }],
   orderInShops: [{ objet: DAGUE, disponibilite: 'commune' }],
   rituelNoFormula: [{ sort: { id: 'drain' } }],
   rituelNonAppris: [{ sort: { id: 'drain' } }],

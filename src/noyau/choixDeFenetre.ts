@@ -6,6 +6,7 @@
  * noyau (`reglagesDesChoix`) ; son corps vit dans la table totale `CorpsDesChoix`, assemblée par `fabriquesDuNoyau.ts`.
  */
 import type { RaisonDuRefus } from '../engine/journal';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { nomDuMembre, nomEnVue } from './visionDuGroupe';
@@ -33,6 +34,7 @@ import {
   cleDEntrainement,
   craftCatalog,
   porteUnSort,
+  viseUnGroupe,
   entrainementOptions,
   learnableTalents,
   type ActivityDef,
@@ -47,7 +49,7 @@ import { bourseOf } from '../engine/bourse';
 import { entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
 import { interludeCatalog } from './interludeFlow';
 import {
-  activiteDuVerbe, brouillonDe, capacitesDeLOuvrage, ciblesDActivite, creeUnArtefact, sortDeLOuvrage, sortsALier, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, divinitesABatir, etablissementsAViser, viseUnEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon, type EtablissementVise,
+  activiteDuVerbe, brouillonDe, capacitesDeLOuvrage, ciblesDActivite, creeUnArtefact, sortDeLOuvrage, groupesAViser, sortsALier, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, divinitesABatir, etablissementsAViser, viseUnEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon, type EtablissementVise,
   type CompositionDActivite,
 } from './verdictsDInterlude';
 import {
@@ -250,6 +252,8 @@ const aEngager: LueDeLaComposition = (d, h) => d.resolver === 'craftExtended' &&
 const enCreation: LueDeLaComposition = (d, h, cat, c) => d.resolver === 'craftExtended' && !h.craft?.etape && creeUnArtefact(h, c, cat);
 /** L'ouvrage d'Artisanat à engager qui porte un Sort (`porteUnSort`). ADE II 04 l.400 */
 const aLier: LueDeLaComposition = (d, h, cat, c) => aEngager(d, h, cat, c) && porteUnSort(entreeDe('trappings', c.ouvrage, cat));
+/** L'artefact à engager qui vise un Groupe (`viseUnGroupe`). ADE II 04 l.468 */
+const aViser: LueDeLaComposition = (d, h, cat, c) => aEngager(d, h, cat, c) && viseUnGroupe(entreeDe('trappings', c.ouvrage, cat));
 /** L'invention à planifier, le héros n'ayant pas d'Artisanat en cours. CRB 048 l.163 */
 const aPlanifier: LueDeLaComposition = (d, h) => d.resolver === 'invention' && !h.craft;
 /** L'objet que donne le Flow de l'Activité, à spécialiser (`objetASpecialiser`). VDM 12 l.364 */
@@ -618,6 +622,10 @@ export const OUVERTS_DU_CHOIX = {
     objet: cibleDuCatalogue('objet', 'itemUid', { liste: (h, def, _s, _c, cat) => { const { armes, artefacts } = ciblesDActivite(h, def, cat); return [...armes, ...artefacts]; }, valeur: (i) => i.uid, libelle: (i) => i.label }),
     sort: reglage('interlude', 'sort', (s, pid, cat) => [...valeursDeLaCible('sort', SORT)(s, pid, cat), ...valeursDeLaCible('sort', SORT_LIE)(s, pid, cat)],
       (s, pid, cat) => composee(s, pid, (...lu) => duCatalogue(...lu) || aLier(...lu), cat)?.c.cibles.spellId ?? null),
+    // ADE II 04 l.468
+    groupe: reglage('interlude', 'groupe', valeursDeLaCible('groupe', {
+      lue: aViser, liste: (_h, _activite, _s, c, cat) => groupesAViser(c.ouvrage, cat), valeur: (id) => id, libelle: (id, cat) => refLabel('groups', { id }, undefined, cat),
+    }), (s, pid, cat) => composee(s, pid, aViser, cat)?.c.cibles.groupId ?? null),
     traitPsychologique: cibleDuCatalogue('traitPsychologique', 'traitPsy', {
       liste: (h, def, _s, _c, cat) => ciblesDActivite(h, def, cat).traitsPsy,
       valeur: (x) => x.cle, libelle: (x, cat) => libelleDePsy(x.trait.type, x.trait.cible, undefined, cat),

@@ -28957,5 +28957,151 @@
         }
       ]
     }
+  },
+  {
+    "id": "anneau-de-sort",
+    "type": "trappings",
+    "label": "Anneau de sort",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "anneau"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "specsSource": "sorts",
+    "lecture": {
+      "sansTest": true,
+      "effets": {
+        "kind": "si",
+        "condition": {
+          "kind": "domaineDeLObjet",
+          "parmi": [
+            "demonologie",
+            "necromancie",
+            "dhar"
+          ]
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "moderee"
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "sorcellerie",
+              "magie-naturelle"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "level": "mineure"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "recharge": {
+      "heures": 24
+    },
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.465) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27). Il expose à la Corruption comme le parchemin, dont il fonctionne « de la même façon » (ADE II 04 l.418, l.465).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.465"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-anneaux",
+          "secOcc": 1,
+          "row": "01–37",
+          "col": "Capacité",
+          "sum": "9ce3ef272ec578fa"
+        }
+      ]
+    }
+  },
+  {
+    "id": "anneau-rubis-de-ruine",
+    "type": "trappings",
+    "label": "Anneau rubis de ruine",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "anneau"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "lecture": {
+      "sansTest": true,
+      "sort": {
+        "id": "grands-feux-d-u-zhul"
+      }
+    },
+    "recharge": {
+      "heures": 24,
+      "usages": 3
+    },
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.467) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.467"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-anneaux",
+          "secOcc": 1,
+          "row": "65–81",
+          "col": "Capacité",
+          "sum": "eb0285685b7333bb"
+        }
+      ]
+    }
   }
 ]

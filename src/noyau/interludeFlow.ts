@@ -174,6 +174,7 @@ import {
   periodeDuFlow,
   rolesDeLArtefact,
   sortDeLOuvrage,
+  groupeDeLOuvrage,
   savoirDeLaMagie,
 } from './verdictsDInterlude';
 import { resetInterruptedFavorProgress } from './favorFlow';
@@ -850,6 +851,7 @@ function craftStart(get: Get, set: Set, heroId: string, def: ActivityDef, c: Com
   const t = entreeDe('trappings', trappingId, cat);
   // Cotation PARTAGÉE avec le catalogue de l'écran (`ouvrageDArtisanat`).
   const sort = sortDeLOuvrage(c, cat);
+  const spec = sort ?? groupeDeLOuvrage(c, cat);
   const ouvrage = t && ouvrageDArtisanat(t, { atouts, defauts, sort }, h?.size, cat);
   if (!st || !h || !metier || !id || !ouvrage) return;
   const { tier, avail, materialsBrass: materials, dr, difficulty } = ouvrage;
@@ -858,7 +860,7 @@ function craftStart(get: Get, set: Set, heroId: string, def: ActivityDef, c: Com
   // `payWithAllocation` remplace l'entrée `party` du héros débité (nouvelle référence) — re-résoudre
   // AVANT de muter `craft`, sinon la mutation porterait sur l'objet PÉRIMÉ (perdue au `set` suivant).
   const h2 = get().party.find((x) => x.id === heroId)!;
-  h2.craft = { trappingId: id, ...(sort === undefined ? {} : { spec: sort }), tier, avail, atouts, defauts, drDone: 0, drTarget: dr, difficulty };
+  h2.craft = { trappingId: id, ...(spec === undefined ? {} : { spec }), tier, avail, atouts, defauts, drDone: 0, drTarget: dr, difficulty };
   set({ party: [...get().party] });
   for (const e of journaliserLOuvrage(get, h2, metier, debits, source)) get().ecrireAuJournal(e);
 }
@@ -2065,6 +2067,7 @@ export function choixDInterlude(get: Get, set: Set) {
       },
       objet: poser('objet'),
       sort: poser('sort'),
+      groupe: poser('groupe'),
       traitPsychologique: poser('traitPsychologique'),
       animal: poser('animal'),
       discipline: poser('discipline'),

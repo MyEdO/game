@@ -444,7 +444,7 @@ const doc = document(
     saisons: { label: 'Saisons', hint: 'Les saisons où l’herbe se récolte ; hors saison, sa Disponibilité baisse d’un cran' },
     difficulteDesIngredients: { label: 'Difficulté des ingrédients', hint: 'Le modificateur du Test de Savoir (Herbes) qui réunit les ingrédients d’une cuvée' },
     specsSource: { label: 'Registre de spécialisations', hint: 'Les entrées que désigne la spécialisation de l’objet' },
-    lecture: { label: 'Lecture du Sort', hint: 'Le Test qui lance le Sort que l’objet porte ; réussi, il détruit l’objet' },
+    lecture: { label: 'Lecture du Sort', hint: 'Le Test qui lance le Sort que l’objet porte, ou aucun ; le Sort lancé détruit l’objet, ou dépense sa recharge' },
     ecriture: { label: 'Écriture en cours de partie', hint: 'Le Test étendu qui prépare l’objet ; lancer ensuite son Sort l’y inscrit' },
     remplace: {
       label: 'Types d’armure remplacés',
@@ -492,8 +492,8 @@ const doc = document(
           // Le TYPE est la matière ; la SILHOUETTE est sa forme, racine du catalogue des apparences (#2948).
           if (e.shape === undefined && formes.some(({ categorie }) => categorie === 'armor'))
             ctx.addIssue({ code: 'custom', path: ['shape'], message: `${e.id} : une armure porte sa forme (\`shape\`, racine de apparences.json)` });
-          if (e.lecture && e.specsSource !== 'sorts')
-            ctx.addIssue({ code: 'custom', path: ['lecture'], message: `${e.id} : un objet se lit quand sa spécialisation désigne un Sort (\`specsSource\` « sorts »)` });
+          if (e.lecture && ('sort' in e.lecture && e.lecture.sort ? e.specsSource !== undefined : e.specsSource !== 'sorts'))
+            ctx.addIssue({ code: 'custom', path: ['lecture'], message: `${e.id} : l'objet qui lance un Sort le tient de sa fiche (\`lecture.sort\`) ou de sa spécialisation (\`specsSource\` « sorts »), jamais des deux` });
           if (e.ecriture && !e.lecture)
             ctx.addIssue({ code: 'custom', path: ['ecriture'], message: `${e.id} : un objet s’écrit quand il se lit (\`lecture\`)` });
           affinerLesQualites(e, e, ctx);

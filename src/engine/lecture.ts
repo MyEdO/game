@@ -1,13 +1,14 @@
 /**
- * Lecture d'un parchemin de sort (`TrappingData.lecture`) : le Test que le lecteur y joue et ce que son usage lui fait.
- * ADE II 04 l.418-424 ; VDM 12 l.61-69. Et son écriture en cours de partie (`TrappingData.ecriture`) : VDM 12 l.71-79
+ * Le Sort que porte un objet (`TrappingData.lecture`) : le Test que le lecteur d'un parchemin y joue, ou aucun à l'anneau,
+ * et ce que son usage lui fait. ADE II 04 l.418-424, l.465-467 ; VDM 12 l.61-69. Et son écriture en cours de partie
+ * (`TrappingData.ecriture`) : VDM 12 l.71-79
  */
 import type { Combatant, Difficulty, ItemInstance } from './types';
 import type { Flow } from './flowCore';
 import { avecLArgument } from './flowCore';
 import type { RaisonDuRefus } from './journal';
 import type { TrappingData } from '../data/schemas/trappings.types';
-import type { SortTire } from '../data/schemas/grammaire/valeurs';
+import type { SortTire, SortTireDeRangee } from '../data/schemas/grammaire/valeurs';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { garanti } from '../lib/garanti';
@@ -15,6 +16,7 @@ import { rollDice, tirerUn, type RNG } from './dice';
 import { findTableEntry } from './tables';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { argumentDeLObjet } from './argumentDeLObjet';
+import { refusDUsage } from './consumables';
 import { ficheDObjetPorte, type TrappingResolver } from './items';
 import { hasTalent } from './magic';
 import { possesses, refusNePeutTenter } from './skills';
@@ -22,20 +24,23 @@ import { canCastFromGrimoire } from './grimoire';
 import { sortsConnus } from './sortsDuPnj';
 import { nomDe } from './nom';
 
-/** Le parchemin (`uid`) que lit un lanceur : la spécialisation de Langue de ses mots de commande et la Difficulté de leur Test. */
-export interface LectureDeSort {
-  uid: string;
-  langue: string;
-  difficulte: Difficulty;
-}
+/** L'objet (`uid`) dont un porteur lance le Sort : la spécialisation de Langue de ses mots de commande et la Difficulté de
+ *  leur Test (parchemin), ou `sansTest` (anneau de sort). ADE II 04 l.420, l.465 */
+export type LectureDeSort = { uid: string; langue: string; difficulte: Difficulty } | { uid: string; sansTest: true };
 
-/** La fiche de lecture de l'objet `item` et le Sort qu'il porte ; `null` s'il n'est pas un parchemin écrit, ou s'il reste
- *  à achever (`ebauche`). */
+/** Le Sort que la fiche `t` porte elle-même, `undefined` sans lui. ADE II 04 l.467 */
+export const sortDeLaFiche = (t: Pick<TrappingData, 'lecture'> | undefined): string | undefined =>
+  (t?.lecture && 'sort' in t.lecture ? t.lecture.sort?.id : undefined);
+
+/** La fiche de lecture de l'objet `item` et le Sort qu'il porte, celui de sa fiche ou de sa spécialisation ; `null` s'il n'en
+ *  porte aucun, ou s'il reste à achever (`ebauche`). */
 export function parcheminDe(
   item: Pick<ItemInstance, 'trappingId' | 'spec' | 'ebauche'>, resoudre: TrappingResolver,
 ): { sort: string; lecture: NonNullable<TrappingData['lecture']> } | null {
-  const lecture = ficheDObjetPorte(item, resoudre)?.lecture;
-  return lecture && item.spec !== undefined && !item.ebauche ? { sort: item.spec, lecture } : null;
+  const fiche = ficheDObjetPorte(item, resoudre);
+  const lecture = fiche?.lecture;
+  const sort = sortDeLaFiche(fiche) ?? item.spec;
+  return lecture && sort !== undefined && !item.ebauche ? { sort, lecture } : null;
 }
 
 /** Un parchemin porté et le Sort qu'il porte. */
@@ -48,12 +53,16 @@ export const parcheminsDe = (c: Pick<Combatant, 'items'>, resoudre: TrappingReso
     return p ? [{ item, sort: p.sort }] : [];
   });
 
-/** La lecture par `c` du Sort `sort` sur `item`, ou ce qui la refuse. ADE II 04 l.420 ; VDM 12 l.63-65 ; LDB 10 l.650 */
+/** La lecture par `c` du Sort `sort` sur `item` à l'heure `maintenant`, ou ce qui la refuse. ADE II 04 l.420, l.465-467 ;
+ *  VDM 12 l.63-65 ; LDB 10 l.650 */
 export function lectureDe(
-  c: Combatant, item: ItemInstance, sort: string, resoudre: TrappingResolver, cat: Catalogue,
+  c: Combatant, item: ItemInstance, sort: string, maintenant: number, resoudre: TrappingResolver, cat: Catalogue,
 ): { lecture: LectureDeSort } | { refus: RaisonDuRefus } {
   const p = parcheminDe(item, resoudre);
   if (p?.sort !== sort) return { refus: { motif: 'supportSansCeSort', qui: nomDe(c), sort: { id: sort } } };
+  const refus = refusDUsage(c, item, maintenant, resoudre, cat);
+  if (refus) return { refus };
+  if ('sansTest' in p.lecture) return { lecture: { uid: item.uid, sansTest: true } };
   const { talent, langue: magique, difficulte, difficulteDesAutresLangues } = p.lecture;
   if (!hasTalent(c, talent.id, cat)) return { refus: { motif: 'talentManquant', qui: nomDe(c), talent } };
   const langue = item.langue ?? magique;
@@ -98,7 +107,7 @@ export function refusDEcrire(c: Combatant, { talent, outil, test: { skill } }: N
 
 /** Les Sorts de `tire` au Niveau d'Incantation le plus proche de `ni` sans le dépasser, au plus bas quand tous le dépassent ;
  *  jamais un Rituel. ADE II 04 l.402 */
-export function sortsAuNi(tire: Pick<SortTire, 'famille' | 'domaine'>, ni: number, cat: Catalogue): EntreeDuDataset<'spells'>[] {
+export function sortsAuNi(tire: Pick<SortTireDeRangee, 'famille' | 'domaine'>, ni: number, cat: Catalogue): EntreeDuDataset<'spells'>[] {
   const sorts = collectionDuCatalogue('spells', cat).flatMap((s) => (s.family === tire.famille && s.cn !== null && !s.isRitual
     && (tire.domaine ? s.domainId?.id === tire.domaine.id : s.family !== 'arcane' || !!s.commun) ? [{ s, cn: s.cn }] : []));
   const atteints = sorts.filter(({ cn }) => cn <= ni);
@@ -106,11 +115,14 @@ export function sortsAuNi(tire: Pick<SortTire, 'famille' | 'domaine'>, ni: numbe
   return sorts.filter(({ cn }) => cn === retenu).map(({ s }) => s);
 }
 
-/** Tire le Sort de `tire` : le second jet donne le Niveau d'Incantation au plus, puis l'un des Sorts à ce Niveau.
- *  ADE II 04 l.402-416 */
+/** Tire le Sort de `tire` : le premier jet donne sa famille et son Domaine, quand `tire` ne les nomme pas ; le second, le Niveau
+ *  d'Incantation au plus ; puis l'un des Sorts à ce Niveau. ADE II 04 l.402-416, l.465 */
 export function tirerLeSort(tire: SortTire, rng: RNG, cat: Catalogue): string {
   const { id } = tire.table;
-  const { ops } = findTableEntry(findEffectTableById(id, cat).entries, rollDice(effectTableDie(id, cat), rng));
-  const ni = garanti(ops.flatMap((o) => (o.op === 'giveTrapping' && o.sortTire ? [o.sortTire.ni] : []))[0], id, 'Niveau d’Incantation de la rangée tirée');
-  return garanti(tirerUn(sortsAuNi(tire, ni, cat), rng), tire.domaine?.id ?? tire.famille, 'Sort tiré').id;
+  const rangee = (): SortTireDeRangee => {
+    const { ops } = findTableEntry(findEffectTableById(id, cat).entries, rollDice(effectTableDie(id, cat), rng));
+    return garanti(ops.flatMap((o) => (o.op === 'giveTrapping' && o.sortTire && 'ni' in o.sortTire ? [o.sortTire] : []))[0], id, 'Sort de la rangée tirée');
+  };
+  const porte = 'ni' in tire ? tire : rangee();
+  return garanti(tirerUn(sortsAuNi(porte, rangee().ni, cat), rng), porte.domaine?.id ?? porte.famille, 'Sort tiré').id;
 }

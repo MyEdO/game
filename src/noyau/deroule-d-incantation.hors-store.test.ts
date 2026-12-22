@@ -415,7 +415,7 @@ describe('aura anti-Sort (LDB 43 l.139-145)', () => {
     const capte = capterLesEntrees(banc);
     banc.setState({ pendingCast: { casterId: H.id, targetId: X.id, spellId: S, missile: false, result: null } });
     const t = tranche(() => get().jetLancer('incantation'));
-    return { mods: fenetreDIncantation(get())!.ligne.mods, entrees: [...t, ...capte] };
+    return { mods: fenetreDIncantation(get())!.ligne!.mods, entrees: [...t, ...capte] };
   }
 
   it('C15 : l’aura est un modificateur nommé du jet, jamais une ligne', () => {

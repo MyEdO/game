@@ -34,6 +34,7 @@ import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
 import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT } from './types';
 import { isTradable } from './disponibilite';
+import { sortDeLaFiche } from './lecture';
 import { genreDArtefactDe, prixDeLaFiche } from './qualities/craftEconomy';
 import { garanti } from '../lib/garanti';
 import { facteurDePrixALaNaissance, type SizeCategory } from './size';
@@ -788,12 +789,15 @@ export const estUnArtefact = (t: Pick<TrappingData, 'artefact'> | undefined, ato
 /** L'ouvrage `t` porte-t-il un Sort que choisit son créateur ? ADE II 04 l.400 */
 export const porteUnSort = (t: Pick<TrappingData, 'specsSource'> | undefined): boolean => t?.specsSource === 'sorts';
 
+/** L'artefact `t` vise-t-il un Groupe que choisit son créateur ? ADE II 04 l.468 */
+export const viseUnGroupe = (t: Pick<TrappingData, 'specsSource' | 'artefact'> | undefined): boolean => !!t?.artefact && t.specsSource === 'groupesDAppartenance';
+
 /** L'ouvrage `t` à ce qu'il vise, coté pour l'artisan de Taille `artisan` (`craftSpecOf`, `craftTarget`) ; `null` : non
  *  fabricable. D'un artefact (`estUnArtefact`), les DR sont ceux de la fiche, et le prix, celui de l'objet ou le NI du Sort
  *  en couronnes, est multiplié par le coût de son genre ; ses capacités magiques ne comptent pas parmi les Atouts d'objet.
- *  Sans le Sort qu'il porte, il n'a pas encore de prix (`null`). LDB 23 l.76-95 ; ADE II 04 l.25-36, l.94 */
+ *  Le Sort est celui de sa fiche (`sortDeLaFiche`), ou celui que choisit son créateur (`porteUnSort`), sans lequel il n'a pas encore de prix (`null`). LDB 23 l.76-95 ; ADE II 04 l.25-36, l.94 */
 export function ouvrageDArtisanat(
-  t: Pick<TrappingData, 'price' | 'availability' | 'categorie' | 'shield' | 'subType' | 'sizeFor' | 'artefact' | 'specsSource'>, { atouts, defauts, sort }: OuvrageVise,
+  t: Pick<TrappingData, 'price' | 'availability' | 'categorie' | 'shield' | 'subType' | 'sizeFor' | 'artefact' | 'specsSource' | 'lecture'>, { atouts, defauts, sort }: OuvrageVise,
   artisan?: SizeCategory, cat: Catalogue = catalogueDuProcessus(),
 ) {
   const genre = genreDArtefactDe(t, cat);
@@ -801,7 +805,8 @@ export function ouvrageDArtisanat(
   const artefact = !!t.artefact || capacites.length > 0;
   const cout = artefact ? genre?.cout : undefined;
   const parNI = cout?.base === 'ni';
-  const ni = porteUnSort(t) ? entreeDe('spells', sort, cat)?.cn ?? null : cout?.ni ?? null;
+  const porte = porteUnSort(t) ? sort : sortDeLaFiche(t);
+  const ni = porteUnSort(t) || porte ? entreeDe('spells', porte, cat)?.cn ?? null : cout?.ni ?? null;
   const fiche = {
     price: parNI ? { gold: ni ?? 0, silver: 0, brass: 0 } : t.price,
     availability: t.availability ?? (artefact ? genre?.availability : undefined) ?? null,

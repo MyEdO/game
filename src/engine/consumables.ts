@@ -5,18 +5,21 @@
  * Tests au boire (LDB 71 ; LDB 72 ; CRB 031 l.87-98), résolus CADENCE-AWARE par le runner state (`noyau/consumableFlow.runConsumable`) — jamais un jet
  * silencieux de héros. Ce module ne porte que le PUR : prédicat, durée, bake.
  */
+import type { RaisonDuRefus } from './journal';
 import { Combatant, ItemInstance, type EffectSource } from './types';
 import { avecLArgument, type Flow, type EffectOp, walkFlow } from './flowCore';
 import { resolveFormula, type Formula, type GameOp, type OpPassive } from './ops';
 import { RNG } from './dice';
-import { ficheDObjetPorte, type TrappingResolver } from './items';
+import { ficheDObjetPorte, isWearable, type TrappingResolver } from './items';
+import { nomDe } from './nom';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { argumentDeLObjet } from './argumentDeLObjet';
 import { refKey } from './careerSlots';
-import { estCharge, type PouvoirRechargeable } from './recharge';
-import { passifsDeFicheDesObjets, type PorteurDObjets } from './passifsDObjet';
+import { estCharge, rechargeA, type PouvoirRechargeable } from './recharge';
+import { objetAgissant, passifsDeFicheDesObjets, type PorteurDObjets } from './passifsDObjet';
 
 /** Durée d'HORLOGE des effets durables d'un consommable (LDB 71/72 « Durée : … ») — UNE durée par objet
  *  (une drogue a UNE durée, pas une par op). Résolue AU BOIRE (`consumableUntilTime`), avec dés
@@ -99,6 +102,17 @@ export function usageConsommeLObjet(item: Pick<ItemInstance, 'trappingId'>, reso
 export function pouvoirDeLObjet(item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): PouvoirRechargeable | null {
   const fiche = ficheDObjetPorte(item, resolveTrapping);
   return fiche?.recharge ? { src: { kind: 'objet', id: fiche.id }, recharge: fiche.recharge } : null;
+}
+
+/** Refus d'user de `item` par `c` à l'heure `maintenant` : l'objet qui se porte ne l'est pas (ADE II 04 l.467), celui qui exige la
+ *  main principale n'y est pas (ADE II 04 l.442), ou son pouvoir se recharge (`rechargeA`, ADE II 04 l.465-468). */
+export function refusDUsage(c: Combatant, item: ItemInstance, maintenant: number, resoudre: TrappingResolver, cat: Catalogue): RaisonDuRefus | null {
+  const objet = dataLabel(item.label);
+  if (isWearable(item, cat) && !item.equipped) return { motif: 'objetNonPorte', qui: nomDe(c), objet };
+  if (item.enMainPrincipale && !objetAgissant(c, item)) return { motif: 'objetHorsDeLaMainPrincipale', qui: nomDe(c), objet };
+  const pouvoir = pouvoirDeLObjet(item, resoudre);
+  const prete = pouvoir && rechargeA(item, pouvoir, maintenant);
+  return prete === null ? null : { motif: 'objetEnRecharge', objet, heures: Math.ceil((prete - maintenant) / 60) };
 }
 
 /** L'objet de `c` qui agit sur lui et dont la fiche porte l'op passive `nom`, chargé à l'heure `maintenant`, avec l'op et le

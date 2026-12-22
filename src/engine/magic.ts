@@ -17,12 +17,13 @@
  * normalement par le Bonus d'Endurance et les PA (p.238).
  */
 import { blessuresInfligeesPar, reductionDesDegats } from './mitigation';
-import type { RNG } from './dice';
+import { d100, type RNG } from './dice';
 import {
   rollTest,
   resolveOpposed,
   isDoubleRoll,
   evaluateTest,
+  issueAgregee,
   cibleDuTest,
   cibleBrute,
   cibleMesuree,
@@ -122,7 +123,7 @@ export interface SpellLike {
   breathAttack?: true;
   /** LDB 51 l.17 */
   breathType?: { id: string };
-  /** Le Sort est lu sur un parchemin. ADE II 04 l.420 ; VDM 12 l.63-69 */
+  /** Le Sort est lu sur un parchemin, ou lancé par un anneau. ADE II 04 l.420, l.465 ; VDM 12 l.63-69 */
   lecture?: LectureDeSort;
 }
 
@@ -149,6 +150,8 @@ export interface CastInfo extends TestDIncantation {
   difficulte?: Difficulty;
   /** Le sort dont c'est le Test de lancement (id), lu par `castPenaltyMod`. */
   sort?: string;
+  /** Le Sort se lance sans Test, à +0 DR. ADE II 04 l.459, l.465 */
+  sansTest?: true;
 }
 
 /** Le Test d'Incantation arcanique, Langue (Magick) (LDB 46 l.22-24) — aussi celui de la Dissipation. */
@@ -168,6 +171,7 @@ export function castInfo(spell: SpellLike): CastInfo {
   const sort = spell.id === undefined ? {} : { sort: spell.id };
   if (spell.lecture) {
     const arcane = incantationArcane();
+    if ('sansTest' in spell.lecture) return { ...arcane, requireNI: false, sansTest: true, ...sort };
     const { langue, difficulte } = spell.lecture;
     return { ...(langue === arcane.skill.spec ? arcane : { skill: { id: 'langue', spec: langue } }), requireNI: false, difficulte, ...sort };
   }
@@ -764,6 +768,9 @@ export interface CastResult extends CibleMesuree {
    *  RÉDUIT par cible (Résistance à la Magie) se re-confronte au MÊME NI, sans re-dériver le contexte
    *  de NI (lieu/porteur) au site de résolution. Lu par `spellLandsOn`. */
   niRequired?: number;
+  /** Le Sort est parti sans Test, à +0 DR : `target` est nulle, et `roll`, tiré pour un Projectile seul, n'en donne que la
+   *  Localisation. ADE II 04 l.459, l.465 */
+  sansTest?: true;
   /** NI du Sort dont le lancement n'exige aucun NI (parchemin) : seuil de sa Surincantation. LDB 47 l.17 */
   niDeReference?: number;
   /** Modificateur de DR le plus fort du TALENT Résistance à la Magie dans la ZONE des cibles de ce
@@ -922,6 +929,9 @@ export function resolveCasting(
   cat: Catalogue = catalogueDuProcessus(),
 ): CastResult {
   const info = castInfo(spell);
+  if (info.sansTest) {
+    return { cast: true, sansTest: true, roll: toucheParLIncantation(spell) ? d100(rng) : 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
+  }
   if (!knowsCastingSkill(caster, info.skill, cat)) {
     return { cast: false, roll: 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
   }
@@ -952,7 +962,7 @@ export function castTestTarget(
   cat: Catalogue = catalogueDuProcessus(),
 ): Cible | null {
   const info = castInfo(spell);
-  if (!knowsCastingSkill(caster, info.skill, cat)) return null;
+  if (info.sansTest || !knowsCastingSkill(caster, info.skill, cat)) return null;
   return cibleDuTest(castingValue(caster, info, cat), difficulty, extraMod, getTestPolicy(cat));
 }
 
@@ -964,6 +974,7 @@ export function castTestTarget(
  */
 export function castLandProbability(caster: Combatant, spell: SpellLike, wind: WindContext = {}, env: MagicEnvironment = {}, niMods: readonly CastingNumberMod[] = [], cat: Catalogue = catalogueDuProcessus()): number {
   const info = castInfo(spell);
+  if (info.sansTest) return 1;
   if (!knowsCastingSkill(caster, info.skill, cat)) return 0;
   const policy = getTestPolicy(cat);
   const value = castingValue(caster, info, cat);
@@ -1128,8 +1139,8 @@ export const DIFFICULTE_DU_CONTRE_SORT: Difficulty = 'intermediaire';
 /** Reconstruit le Test d'Incantation FIGÉ d'un résultat d'incantation, pour l'opposition du
  *  Contre-sort (LDB 46 l.156). Source unique. La valeur NUE (`base`) traverse : c'est elle que le
  *  départage à DR égal compare (LDB 12 l.160). */
-export function castTestOf(res: Pick<CastResult, 'roll' | 'sl' | 'base'> & CibleMesuree, cat: Catalogue = catalogueDuProcessus()): TestResult {
-  const success = evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(cat)).success;
+export function castTestOf(res: Pick<CastResult, 'roll' | 'sl' | 'base' | 'sansTest'> & CibleMesuree, cat: Catalogue = catalogueDuProcessus()): TestResult {
+  const { success } = res.sansTest ? issueAgregee(res.sl, true) : evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(cat));
   return { roll: res.roll, ...cibleMesuree(res), success, sl: res.sl, isDouble: isDoubleRoll(res.roll), ...(res.base != null ? { base: res.base } : {}) };
 }
 
@@ -1461,9 +1472,10 @@ export const entreeDIncantation = (lanceur: Combatant, sort: SortNomme, issue: I
   ({ sorte: 'incantation', lanceur: nomDe(lanceur), sort: { id: sort.id }, issue });
 
 /** L'issue du jet d'incantation `res` de `sort`, lue sur le résultat seul : le refus sans la Compétence (aucun Test, cible
- *  nulle), l'échec, la réussite sous le NI, le Sort lancé, avec l'effet `critique` choisi s'il en porte un.
- *  LDB 46 l.22-24, l.28-32 ; LDB 09 l.17 */
+ *  nulle), l'échec, la réussite sous le NI, le Sort lancé, avec l'effet `critique` choisi s'il en porte un, ou sans Test.
+ *  LDB 46 l.22-24, l.28-32 ; LDB 09 l.17 ; ADE II 04 l.465 */
 export function issueDuJetDIncantation(sort: SpellLike, res: CastResult, critique?: CritChoice, cat: Catalogue = catalogueDuProcessus()): Exclude<IssueDeLIncantation, { id: 'puissanceTotale' }> {
+  if (res.sansTest) return { id: 'lance', dr: res.sl };
   if (res.target <= 0) return { id: 'nonMaitrisee', competence: { skill: castInfo(sort).skill } };
   if (!evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(cat)).success) return { id: 'echec' };
   if (!res.cast) return { id: 'sousLeNi', dr: res.sl, ni: garanti(res.niRequired, sort.id, 'NI d’un Sort incanté sous son NI') };
