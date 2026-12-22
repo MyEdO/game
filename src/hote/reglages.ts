@@ -55,7 +55,7 @@ export interface ZonesDesReglages {
    * puis ses feuillets (`feuillet/<domaine>/<n>`).
    */
   'reglages.regles': Entite[];
-  /** les règles maison que le registre a refusées à leur chargement, dites une fois. */
+  /** ce qui ferme les règles maison (`verrou`) ; celles que le registre a refusées à leur chargement, dites une fois. */
   'reglages.avis': Ligne[];
   /** « Fermer », dont le `jeu` `{ reglages: false }` ferme le panneau que `{ reglages: true }` ouvre. */
   'reglages.gestes': Bouton[];
@@ -230,7 +230,10 @@ export function zonesDesReglages(stockage: Stockage | null, regles: Readonly<Rec
   return {
     'reglages.preferences': PREFERENCES.flatMap(preferenceEnElements),
     'reglages.regles': groupes.map((groupe) => domaineEnEntite(groupe, offertes, surcharges, refus, etat === null)),
-    'reglages.avis': retraits ? [ligne('retraits', t('houseRules.retirees', { liste: nommerLesRetraits(retraits) }), 'alerte')] : [],
+    'reglages.avis': [
+      ...(refus === null ? [] : [ligne('verrou', refus)]),
+      ...(retraits ? [ligne('retraits', t('houseRules.retirees', { liste: nommerLesRetraits(retraits) }), 'alerte')] : []),
+    ],
     'reglages.gestes': [{ type: 'bouton', id: 'fermer', libelle: t('ecran.reglages.fermer'), jeu: { reglages: false }, presse: false, focus: false, detail: null, touche: null, refus: null, icone: 'interface/fermer' }],
   };
 }
