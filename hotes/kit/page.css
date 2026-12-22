@@ -1,6 +1,9 @@
 /* Le kit dans une page web libre, lu après `kit.css` : ses pièces remises dans le flux de la page, la matière
    parchemin (le rond et ses gestes : `ronds.css`, la plaque : `plaques.css`, le signet : `onglets.css`), la case
    d'objet, le panneau et ses onglets, le carton, et la bulle et l'aperçu des survols (`survols.ts`). */
+/* toute écriture qu'aucune pièce ne nomme se lit dans la police du livre, champs et boutons compris */
+body { font-family: "Spectral", Georgia, serif; }
+:where(button, input, select, textarea) { font-family: inherit; }
 .cadre { position: relative; padding: 9px; }
 .cadre > .fond { height: auto; padding: 22px 18px 18px; }
 .cadre:where(:not(.scene-fixe > [data-piece])) > .fond:not(.parchemin) { background: radial-gradient(130% 120% at 50% 0%, rgba(59,39,24,.75), rgba(13,8,6,.94)); }

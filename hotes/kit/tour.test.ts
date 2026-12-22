@@ -5,7 +5,7 @@ import { bouton, choix, jauge, ligne, puce, type Bouton, type Element, type Enti
 import { CADRES } from './ecran';
 import { brancherLesElements, jeuDuClic, type DessinsDeLHote } from './elements';
 import { monterLeGabarit } from './gabarits';
-import { tourDeCombat } from './tour';
+import { fenetreEnBandeau, tourDeCombat } from './tour';
 
 const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: (id, taille) => `<i data-portrait="${id}" data-taille="${taille ?? ''}"></i>`,
@@ -179,7 +179,7 @@ describe('les variantes du jet de combat', () => {
     expect(figure.querySelector('[data-partie="tete"]')?.classList.contains('choisie')).toBe(true);
     const hasard = page.querySelector('[data-place="fenetre/reglage-ligne-2"] [data-primitive="rond"]')!;
     expect([...figure.querySelectorAll('[data-jeu]'), hasard].map(jeuDuClic)).toEqual(reglage.valeurs.map((b) => b.jeu));
-    expect(page.querySelector('[data-place="fenetre/reglage-sous"]')?.textContent).toBe('Bâton de combat · Cible adverse');
+    expect(page.querySelector('[data-place="fenetre/reglage-sous"]')?.textContent).toBe('Bâton de combat · Cible adverse · Dégâts +6');
   });
 
   it('après le dé, localise un critique sans proposer le hasard et respecte le refus', () => {
@@ -426,6 +426,12 @@ describe('la fenêtre place par place', () => {
     expect(page.querySelector('[data-place="fenetre/large"] .defile p')?.textContent).toBe('Tirez.');
   });
 
+  it('pose un dé sans seuil au large, ce qu’il lit et ce que l’étape en dit à côté (#7160)', () => {
+    const page = places([mira([ligne('motif', 'Dégâts')]), { ...table([puce('de', 'Dégâts', '7'), ligne('lu', 'Sept'), ligne('dit/0', 'Trois Blessures.')]), id: 'tirage' }]);
+    const de = page.querySelector('[data-place="fenetre/large"] .de-seul')!;
+    expect([de.querySelector('[data-primitive="d10"]')!.textContent, ...[...de.querySelectorAll('.nom-propre, .glose')].map((e) => e.textContent)]).toEqual(['7', 'Sept', 'Trois Blessures.']);
+  });
+
   it('pose le testeur d’un jet à seuil à gauche, ses dés avant le sceau vide, et la consigne au centre', () => {
     const page = places([{ ...avant, cible: '≤ 21', resultat: '02' }, ligne('consigne', 'Cliquez un adversaire.')]);
     const camp = page.querySelector('[data-place="fenetre/gauche"] [data-primitive="camp"]')!;
@@ -562,5 +568,17 @@ describe('la fenêtre place par place', () => {
     const page = places([mira([]), ligne('horsDeLaTable', 'Sans place')]);
     expect(page.querySelector('[data-place="fenetre/gauche"] .camp')).not.toBeNull();
     expect(page.querySelector('[data-place="fenetre/droite"] [data-id="horsDeLaTable"]')?.textContent).toBe('Sans place');
+  });
+});
+
+describe('la fenêtre au bandeau', () => {
+  const autres = ['a', 'b', 'c'].map((id): Jet => ({ ...jet, id: `jets/0/${id}`, qui: id }));
+  const bandeau = (corps: Element[]) => { const page = document.createElement('div'); page.innerHTML = fenetreEnBandeau({ ...zones, 'fenetre.corps': corps, 'fenetre.reglages': [] }, dessins); return page; };
+
+  it('des jets qui ne se répondent pas se lisent en liste, jamais en deux camps ; une opposition garde ses camps (#7160)', () => {
+    const page = bandeau(autres);
+    expect([...page.querySelectorAll('.jets-en-liste .ligne-de-liste')].map((l) => l.querySelector('.nom-propre')!.textContent)).toEqual(['a', 'b', 'c']);
+    expect(page.querySelector('[data-primitive="camp"]')).toBeNull();
+    expect(bandeau([{ ...autres[0], id: 'jets/0/fige' }, { ...autres[1], id: 'jets/0/reponse' }]).querySelector('.jets-en-liste')).toBeNull();
   });
 });

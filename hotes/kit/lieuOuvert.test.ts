@@ -45,6 +45,20 @@ describe('lieuOuvert', () => {
     expect(fermes.querySelector('[data-jeu*="partirEnVoyage"]')).toBeNull();
     const ouverts = poser([trajet('a', 'Le port', '2 km', [bouton('pied', 'À pied', 'partirEnVoyage')]), trajet('b', 'Le moulin', '4 km', [bouton('pied', 'À pied', 'partirEnVoyage', 'La herse est baissée.')])]);
     expect([...ouverts.querySelectorAll<HTMLButtonElement>('[data-jeu*="partirEnVoyage"]')].map((b) => b.disabled)).toEqual([false, true]);
+    expect([...ouverts.querySelectorAll('[data-entite] > .rang > .qui')].map((q) => q.textContent!.includes('Le port') || q.textContent!.includes('Le moulin')), 'l’entité à son rang, dont les gestes passent sous le nom (MyEdO/game#7392)').toEqual([true, true]);
+  });
+
+  it('le rôle de marche de chaque membre se dit sous son nom et se déplie sur ceux qui s’offrent, les Compétences à pratiquer sous leur titre', () => {
+    const choix = (id: string, libelle: string, valeurs: Bouton[]): Element => ({ type: 'choix', id, ton: 'neutre', focus: false, refus: null, libelle, valeurs });
+    const page = poser([entite('marche/hilda', 'Hilda', [
+      choix('role', 'Au mieux : Guet', [bouton('au-mieux', 'Au mieux : Guet', 'affecterAuRoleDeMarche'), bouton('camp', 'Monter un camp', 'affecterAuRoleDeMarche', 'Exténuée.')]),
+      choix('pratique', 'Pratiquer une Compétence', [bouton('calme', 'Calme', 'affecterAuRoleDeMarche')]),
+    ])]);
+    const role = page.querySelector<HTMLElement>('details[data-id="marche/hilda"]')!;
+    expect(['Hilda', 'Au mieux : Guet'].every((x) => role.querySelector('summary')!.textContent!.includes(x))).toBe(true);
+    expect([...role.querySelectorAll<HTMLButtonElement>('[data-jeu*="affecterAuRoleDeMarche"]')].map((b) => [b.textContent!.trim(), b.disabled]))
+      .toEqual([['Au mieux : Guet', false], ['Monter un camp', true], ['Calme', false]]);
+    expect(role.textContent).toContain('Pratiquer une Compétence');
   });
 
   it('la carte s’ouvre d’un rond, sauf quand la page pose sa sortie', () => {

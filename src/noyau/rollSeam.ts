@@ -1809,7 +1809,7 @@ export function worldStep(spec: WorldStepSpec): BuiltCascadeStep {
     label: spec.label,
     ...(spec.icon ? { icon: spec.icon } : {}),
     ...(spec.worldOwner ? { worldOwner: true } : { actorId: spec.actorId }),
-    ...(spec.rollLabel ? { rollLabel: spec.rollLabel } : {}),
+    rollLabel: spec.rollLabel ?? spec.label,
     base: spec.cible,
     target: spec.cible,
     evaluation: 'seuil',

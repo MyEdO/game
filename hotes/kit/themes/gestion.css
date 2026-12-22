@@ -40,7 +40,7 @@ main[data-theme="gestion"] :is(.vue, .navigation-colonie):has(> .coin-de-partie)
 .vue :is(.compagnie, .fondation) .plaque:not(.carte, .petite) { max-width: 100%; height: auto; }
 .vue :is(.compagnie, .fondation) .plaque:not(.carte, .petite) > div { min-height: inherit; white-space: normal; }
 .vue .etapes .gestes { margin-block: 6px 12px; }
-.vue > .cadre:has([data-zone="journal.lignes"]) > .fond { max-height: 260px; overflow-y: auto; }
+.vue > .cadre [data-zone="journal.lignes"] > .defile { max-height: 228px; }
 @media (max-width: 899px) {
   .fondation, .vue > .compagnie { grid-template-columns: minmax(0, 1fr); }
   .fondation .recrutement { grid-row: auto; }

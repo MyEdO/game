@@ -929,7 +929,7 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
     pendingActivity: {
       heroId, kind: 'catalog', activityId, label: def.label,
       skillLabel: testSkillLabel(preJet.test, cat), skillValue: preJet.value, ligne: preJet.ligne,
-      roll: null, target: 0, ...ISSUE_AVANT_LE_JET,
+      roll: null, target: preJet.ligne.target, ...ISSUE_AVANT_LE_JET,
       ...ligneDeMod,
       ...(dr ? { dr } : {}),
       teste: structuredClone(preJet.test), // #2097

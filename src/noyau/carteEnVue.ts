@@ -1,7 +1,8 @@
 /**
  * LA CARTE DU MONDE EN VUE (#3328) — ce qu'un hôte montre de la carte qui tient la main : son plan, et chaque trajet
  * que la carte trace depuis le lieu du groupe (`routesCliquables`), sa destination, sa longueur et chacun de ses modes
- * de voyage, écrit en verbe du noyau (`partirEnVoyage`, sous les ordres par défaut, `DEFAULT_VOYAGE_ORDERS`) avec ce qui le ferme maintenant (`refusDeDepart`) et la durée que
+ * de voyage, écrit en verbe du noyau (`partirEnVoyage`, sous les ordres par défaut, `DEFAULT_VOYAGE_ORDERS` ; sous un tour
+ * de campagne, `ordonner`, `gesteDeMarcher`, MyEdO/game#7024) avec ce qui le ferme maintenant (`refusDeDepart`, ou le refus de l'ordre) et la durée que
  * son devis prévoit (`devisDeTrajet`) ; un voyage interrompu se reprend (`reprendreLeVoyage`). Le monde de la carte (`mondeEnVue`,
  * #5583), hors de toute fenêtre, que le groupe soit à un lieu, en route ou hors de la carte : son plan mis en page, le nom de
  * chaque lieu montré posé sans chevauchement à chaque niveau de zoom (`placerLesEtiquettes`, #5651) et le plan cadré sur
@@ -41,7 +42,9 @@ import { villeDe, villesParentesDe } from '../data/schemas/grammaire/region';
 import { PAS_DE_LA_MER, decorDuPlan, merDuDecor, symboleDuMotif, traceDansLaMer, type DecorDuPlan, type MerDuDecor } from './decorDeCarte';
 import { hash32 } from '../lib/hash';
 import { devisDeTrajet, refusDeDepart } from './travelFlow';
+import { gesteDeMarcher } from './tourDeCampagne';
 import { condCtx } from './bourseFlow';
+import type { Money } from '../engine/money';
 import { partyFullyMounted } from '../engine/mountTravel';
 import { distanceDeRoute, travelModeLabels, type Distance, type TravelMode } from '../engine/travel';
 import { rule } from '../engine/policy';
@@ -62,9 +65,10 @@ export function modeEnVue(mode: TravelMode): ModeEnVue {
 }
 
 /** Un mode de voyage d'un trajet : son id et son nom, le verbe qui part (`geste`, sans cadence : la traversée prend les ordres
- *  par défaut et se règle en route, `fixerLaCadence`), pourquoi il ne part pas maintenant (`refus`, `null` s'il part)
- *  et les jours de route que son devis prévoit (`null` : aucun plan, en mer). */
-export interface ModeDuTrajet { mode: ModeEnVue; geste: GesteDuNoyau; refus: RefusDuCanal | null; jours: number | null }
+ *  par défaut et se règle en route, `fixerLaCadence`), pourquoi il ne part pas maintenant (`refus`, `null` s'il part),
+ *  les jours de route que son devis prévoit (`null` : aucun plan, en mer, ou un pas dans la ville au tour de campagne), et,
+ *  au tour de campagne, le prix du passage pour tous les voyageurs (`prix`, `null` : aucun) et l'ordre déjà reçu (`donne`). */
+export interface ModeDuTrajet { mode: ModeEnVue; geste: GesteDuNoyau; refus: RefusDuCanal | null; jours: number | null; prix: Money | null; donne: boolean }
 
 /** Un trajet depuis le lieu du groupe : sa route, sa destination (`destination`, son id ; `vers`, son nom), sa
  *  longueur (`distanceDeRoute`), et chacun de ses modes. */
@@ -237,7 +241,7 @@ export function modesDuTrajet(modes: readonly TravelMode[], groupeMonte: boolean
 }
 
 /** Chaque trajet que la carte trace depuis le lieu `ici` (`routesCliquables`), dans l'ordre de ses routes, et ses modes, chacun refusé par la raison
- *  de son départ (`refusDeDepart`). PUR. */
+ *  de son départ (`refusDeDepart`) ; sous un tour de campagne, l'ordre de la compagnie du groupe (`gesteDeMarcher`). PUR. */
 export function trajetsDepuis(s: Jeu, map: WorldMap, ici: MapPlace): TrajetEnVue[] {
   const groupeMonte = !!rule('voyage-allures') && partyFullyMounted(s.party, s.possessions);
   return routesCliquables(map, ici.id, condCtx(() => s)).map(({ route }): TrajetEnVue => ({
@@ -245,12 +249,18 @@ export function trajetsDepuis(s: Jeu, map: WorldMap, ici: MapPlace): TrajetEnVue
     destination: otherEnd(route, ici.id),
     vers: garanti(placeById(map, otherEnd(route, ici.id)), route.id, 'destination du trajet').label,
     distance: distanceDeRoute(route.km, route.sea),
-    modes: modesDuTrajet(route.modes, groupeMonte).map((mode) => ({
-      mode: modeEnVue(mode),
-      geste: { verbe: 'partirEnVoyage', args: [route.id, mode] },
-      refus: refusDeDepart(s, route.id, mode),
-      jours: devisDeTrajet(s, 'groupe', route, ici.id, mode).plan?.days ?? null,
-    })),
+    modes: modesDuTrajet(route.modes, groupeMonte).map((mode) => {
+      const ordre = s.tourDeCampagne && gesteDeMarcher(s, s.compagnieDuGroupe, route, ici.id, mode);
+      const { plan, passage } = devisDeTrajet(s, ordre ? { compagnie: s.compagnieDuGroupe } : 'groupe', route, ici.id, mode);
+      return {
+        mode: modeEnVue(mode),
+        geste: ordre ? ordre.geste : { verbe: 'partirEnVoyage', args: [route.id, mode] },
+        refus: ordre ? ordre.refus : refusDeDepart(s, route.id, mode),
+        jours: ordre?.surLeChamp ? null : plan?.days ?? null,
+        prix: (ordre && passage?.cost) || null,
+        donne: ordre?.donne ?? false,
+      };
+    }),
   }));
 }
 
