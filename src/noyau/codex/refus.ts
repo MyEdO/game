@@ -13,6 +13,7 @@ import { careerLabelFor, refLabel, testSkillLabel } from '../../data/schemas/cat
 import { libelleEffet } from '../../data/schemas/defs-scenes/effets';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { acteDeDeverrouillageSchema } from '../../data/schemas/grammaire/valeurs';
+import { humanizeSansObjet } from './humanize';
 import { deElide, t, type MsgKey, type Trous } from '../../i18n';
 import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';
 
@@ -80,6 +81,9 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
     case 'defenseNonGagnee': return `refus.defenseNonGagnee.${r.geste}`;
     case 'elanInsuffisant': return `refus.elanInsuffisant.${uniteDElan(cat)}`;
     case 'noFocusSkill': return ventRefuse(r, cat) ? 'refus.noFocusSkill.vent' : 'refus.noFocusSkill';
+    case 'plafondDElan': case 'reglesVerrouilleesEnCombat': return `refus.${r.motif}.${uniteDElan(cat)}`;
+    case 'doseDejaPrise': return `refus.doseDejaPrise.${r.periode}`;
+    case 'preparationRequise': return `refus.preparationRequise.${r.prerequis}`;
     default: return `refus.${r.motif}`;
   }
 }
@@ -120,7 +124,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
       return { sort: refLabel('spells', r.sort, undefined, cat) };
     case 'componentAlreadyBound': return { objet: r.objet, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'quota': return { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n };
-    case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': case 'spellUnknown':
+    case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': case 'spellUnknown': case 'sortIndisponible':
       return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'sortHorsDePortee': case 'zoneHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: r.portee };
     case 'enCombat': return { effet: libelleEffet(r.effet) };
@@ -149,6 +153,15 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
       return { id: r.id };
     case 'valeurNonConforme': return { id: r.id, valeur: r.valeur };
     case 'membreHorsReserve': return { id: r.id, compagnie: r.compagnie };
+    case 'autreEtape': return { vise: r.vise, etape: r.etape, id: r.id, attendu: t(`cascade.attend.${r.attendu}`) };
+    case 'pasCetteInteraction': return { etape: r.etape, id: r.id, attendu: t(`cascade.attend.${r.attendu}`), sert: t(`cascade.attend.${r.sert}`) };
+    case 'choixInconnu': return { cle: r.cle, etape: r.etape, voies: r.voies.join(', ') };
+    case 'plafondDElan': return { n: r.n };
+    case 'reglesVerrouilleesEnCombat': case 'preparationRequise': return {};
+    case 'doseDejaPrise': return { qui: r.qui, objet: r.objet };
+    case 'consommableSansObjet': return { raison: humanizeSansObjet(r.sansObjet, r.qui, cat), objet: r.objet };
+    case 'postedCannot': return { qui: r.qui.join(', '), action: r.action };
+    case 'bourseDuHerosInsuffisante': return { qui: r.qui, cout: formatMoney(r.cout) };
     default: { r.motif satisfies SansCase<typeof r.motif>; return r; }
   }
 }

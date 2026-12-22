@@ -186,7 +186,7 @@ describe('victory.depecer : le dépeçage est un choix de la victoire, au siège
   it('une créature sans profil de récolte est hors de l’offre : refusée, et le refus se dit', () => {
     banc.setState({ party: [heros('a')], pendingVictory: ecran() } as never);
     g().fenetreChoisir('victoire', 'depecer', 'humain');
-    expect([dernier(), g().pendingVictory?.harvested]).toEqual([t('choix.refus.valeur'), []]);
+    expect([dernier(), g().pendingVictory?.harvested]).toEqual([{ motif: 'choixFerme' }, []]);
   });
 
   it('une créature déjà dépecée reste offerte, refusée avec sa raison, et le refus se dit', () => {

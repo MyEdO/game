@@ -33,7 +33,7 @@ import type { Get, Set as SetFn } from './flowTypes';
 import { t } from '../i18n';
 import { reussiteSansObjet, type GameOp } from '../engine/ops';
 import { nomDe } from '../engine/nom';
-import { humanizeSansObjet } from './codex/humanize';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { dayIndex } from '../engine/clock';
 import type { Jeu } from './etat';
 import { acteursEnJeu } from './monde/combatants';
@@ -133,7 +133,7 @@ function doseDe(s: EtatDeConsommation, item: ItemInstance): { trappingId: string
  *  rencontre, ou en réserve d'une compagnie ; `null` s'il est en jeu. MyEdO/game#5251 */
 export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant): RefusDuCanal | null {
   if (acteursEnJeu(s).some((c) => c.id === hero.id)) return null;
-  return s.party.some((h) => h.id === hero.id) ? t('cs.consommableHorsRencontre', { name: nomDe(hero) }) : t('pf.objetHorsDesHeros');
+  return s.party.some((h) => h.id === hero.id) ? { motif: 'consommableHorsRencontre', qui: nomDe(hero) } : t('pf.objetHorsDesHeros');
 }
 
 /** Refus de consommer `item` quand `hero` n'est pas en jeu (`refusHorsDuJeu`), quand il en a déjà pris sa dose dans
@@ -145,13 +145,13 @@ export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: I
   const horsDuJeu = refusHorsDuJeu(s, hero);
   if (horsDuJeu) return horsDuJeu;
   const dose = doseDe(s, item);
-  if (dose && doseDejaPrise(hero, dose.trappingId, dose.periode, dose.jour)) return t(`cs.doseDejaPrise.${dose.periode}`, { name: nomDe(hero), item: item.label });
+  if (dose && doseDejaPrise(hero, dose.trappingId, dose.periode, dose.jour)) return { motif: 'doseDejaPrise', qui: nomDe(hero), objet: dataLabel(item.label), periode: dose.periode };
   const cc = drinkerCtx(s, hero);
-  if (opsAtteintes(flow, cc, 'toutes')?.length === 0) return t('cs.consommableSansEffet', { name: nomDe(hero), item: item.label });
+  if (opsAtteintes(flow, cc, 'toutes')?.length === 0) return { motif: 'consommableSansEffet', qui: nomDe(hero), objet: dataLabel(item.label) };
   const ops = opsAtteintes(flow, cc, 'reussite');
   const source: EffectSource | undefined = item.trappingId ? { kind: 'objet', id: item.trappingId } : undefined;
-  const raison = ops ? reussiteSansObjet(hero, ops, { catalogue: catalogueDu(s), avantLeJet: true, ...(source ? { source } : {}) }) : null;
-  return raison ? t('cs.consommableSansObjet', { raison: humanizeSansObjet(raison, nomDe(hero), catalogueDu(s)), item: item.label }) : null;
+  const sansObjet = ops ? reussiteSansObjet(hero, ops, { catalogue: catalogueDu(s), avantLeJet: true, ...(source ? { source } : {}) }) : null;
+  return sansObjet && { motif: 'consommableSansObjet', qui: nomDe(hero), objet: dataLabel(item.label), sansObjet };
 }
 
 /** Consigne sur `hero` la dose de `item` qu'il prend, quand sa fiche en porte une. LDB 72 l.22-30 */

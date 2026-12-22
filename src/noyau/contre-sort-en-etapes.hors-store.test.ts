@@ -648,7 +648,7 @@ describe('#6586 — une option refusée ne se choisit pas', () => {
     expect(refus, 'prémisse : « S’unir » naît refusé').toEqual({ motif: 'sansPartenaire' });
     g().jetRegler('cascade', 'choix', 'soutenu', courante().id);
     expect(courante().chosen, 'le choix refusé n’est pas posé').toBeUndefined();
-    expect(g().refus?.raison).toBe(refus);
+    expect(g().refus?.raison).toEqual(refus);
   });
 });
 
@@ -826,7 +826,7 @@ describe('#6586 — Contre-sort en étapes : plusieurs jeteurs', () => {
     contrer(['w1', 'w2', 'w3']);
     declarer('soutenu');
     declarer('soutenu');
-    expect(courante().options!.find((o) => o.key === 'soutenu')!.refus).toBe(t('jet.refus.participants.plafond', { jeteur: nomDe(combattant('w1')), n: 1 }));
+    expect(courante().options!.find((o) => o.key === 'soutenu')!.refus).toEqual({ motif: 'tropDAidants', jeteur: nomDe(combattant('w1')), n: 1 });
   });
 
   it('le meneur des unis est celui que le jet classe le plus fort, Avantage compris (LDB 46 l.125)', () => {

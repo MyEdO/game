@@ -66,7 +66,7 @@ import {
   roulerDe,
 } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
-import { campDuJet, type EntreeDuJournal, type RefusNonTentable, type RefusDuCanal } from '../engine/journal';
+import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type RefusNonTentable, type RefusDuCanal } from '../engine/journal';
 import type { VainqueurOppose } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
@@ -736,26 +736,26 @@ export function candidatsDuTest(
  *  participants ne composent pas le jet. `porteur` nomme un participant. LDB 12 l.189, l.195-198 ; CRB 024 l.144-146 ; CRB 076 l.115 */
 export function composerLeJet(
   candidats: readonly CandidatDuTest[], participants: readonly string[], porteur: (id: string) => Combatant | undefined,
-): JetDuGroupe | { refus: RefusDuCanal } {
+): JetDuGroupe | { refus: RaisonDuRefus } {
   const nom = (id: string) => nomOuAbsence(porteur(id), 'heros', id);
   const retenus = new Set(participants);
   const jeteur = maxBy(candidats.filter((c) => retenus.has(c.id)), (c) => c.chance)?.item;
   if (!jeteur) return { refus: { motif: 'sansJeteur' } };
   const autre = [...retenus].find((id) => id !== jeteur.id && !jeteur.eligibles.some((a) => a.id === id));
-  if (autre !== undefined) return { refus: t('jet.refus.participants.pasAidant', { name: nom(autre), jeteur: nom(jeteur.id) }) };
+  if (autre !== undefined) return { refus: { motif: 'pasAidant', qui: nom(autre), jeteur: nom(jeteur.id) } };
   const aidants = jeteur.eligibles.filter((a) => retenus.has(a.id));
   // LDB 12 l.189
   const plusFort = aidants.find((a) => a.valeur > jeteur.valeur);
-  if (plusFort) return { refus: t('jet.refus.participants.plusFort', { name: nom(plusFort.id), jeteur: nom(jeteur.id) }) };
+  if (plusFort) return { refus: { motif: 'aidantPlusFort', qui: nom(plusFort.id), jeteur: nom(jeteur.id) } };
   const { lignes, eligibles: _eligibles, chance: _chance, valeur: _valeur, aidants: etendus, aidantsMax, ...fiche } = jeteur;
   const ids = aidants.map((a) => a.id);
   // MDG 12 l.462
-  if (aidantsMax !== undefined && ids.length > aidantsMax) return { refus: t('jet.refus.participants.plafond', { jeteur: nom(jeteur.id), n: aidantsMax }) };
+  if (aidantsMax !== undefined && ids.length > aidantsMax) return { refus: { motif: 'tropDAidants', jeteur: nom(jeteur.id), n: aidantsMax } };
   // CRB 024 l.144 ; CRB 076 l.115
   const aideParAvantage = !!etendus || !!lignes[1]?.support?.avantage;
   const ligneDuCran = lignes[aideParAvantage ? Math.min(ids.length, 1) : ids.length];
   // LDB 12 l.198
-  if (!ligneDuCran) return { refus: t('jet.refus.participants.plafond', { jeteur: nom(jeteur.id), n: lignes.length - 1 }) };
+  if (!ligneDuCran) return { refus: { motif: 'tropDAidants', jeteur: nom(jeteur.id), n: lignes.length - 1 } };
   const { support: soutienDuCran, ...auCran } = ligneDuCran;
   const mods = auCran.mods?.map((m) => (memeSource(m.ref, refDeRegle('soutien')) ? { ...m, by: ids.map((id) => ({ id })) } : m));
   // CRB 076 l.115

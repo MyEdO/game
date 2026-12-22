@@ -2854,10 +2854,10 @@ export const TABLES = {
         // NADJ 16 l.17
         if (p.pot !== undefined && p.target != null) return { ...abandon, refus: t('tavern.abandonEntreDeuxManches') };
         if (p.combined?.echeances?.length || (seq.parametres.combined && manche.entamee)) {
-          return { ...abandon, refus: t('seq.abandonEntreDeuxTests') };
+          return { ...abandon, refus: { motif: 'abandonEntreDeuxTests' } };
         }
         if (manche.participants.some((s) => s.kind === TAVERN_ERASE_KIND && s.committed && s.chosen === 'efface')) {
-          return { ...abandon, refus: t('seq.abandonChoixEnCours') };
+          return { ...abandon, refus: { motif: 'abandonChoixEnCours' } };
         }
         return abandon;
       },

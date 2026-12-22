@@ -31,7 +31,6 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { chebyshev } from '../engine/grid';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { t } from '../i18n';
 import { avanceEtapeCascade } from './cascade.testkit';
 
 let banc: Banc;
@@ -81,7 +80,7 @@ describe('(A) RÉ-ENTRÉE — un geste ARMÉ puis DIFFÉRÉ par un gate se comme
   it('SANS armement, le même Test réussi ne commet PAS l’approche (le gate ne fabrique pas le geste)', () => {
     const { H, E } = setup({ peur: true });
     cliquerSurLeCombattant(get, E.id, { confirm: true }); // aucune case armée → refus immédiat
-    expect(get().refus?.raison ?? '', 'le refus n’a pas été dit').toContain('Charge');
+    expect(get().refus?.raison, 'le refus n’a pas été dit').toEqual({ motif: 'approcheNonArmee', qui: E.label });
     expect(etapeDApproche(), 'un gate s’est ouvert pour un geste refusé').toBeUndefined();
     expect(get().battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual({ x: 10, y: 10 });
   });
@@ -101,7 +100,7 @@ describe('(A) RÉ-ENTRÉE — un geste ARMÉ puis DIFFÉRÉ par un gate se comme
     banc.setState({ pendingMountTarget: { riderId: H.id, mountId: E.id } });
     get().fenetreChoisir('cibleDeMonture', 'cible', E.id);
     banc.reprendreLesEnAttente();
-    expect(get().refus?.raison ?? '', 'le refus n’a pas été dit').toContain('Charge');
+    expect(get().refus?.raison, 'le refus n’a pas été dit').toEqual({ motif: 'approcheNonArmee', qui: E.label });
     expect(get().battle!.combatants.find((c) => c.id === H.id)!.pos, 'la modale a déplacé un héros qui n’avait rien armé').toEqual({ x: 10, y: 10 });
   });
 });
@@ -176,7 +175,7 @@ describe('(B) COOP — l’intention part de l’ÉMETTEUR dans les args, l’h�
       const refus = vi.fn();
       appliquerLIntentionDUnSiege(banc.getState, 1, 'cliquerLaCase', [{ x: 10 + 6, y: 10 }, undefined, { confirm: true }], refus);
       banc.reprendreLesEnAttente();
-      expect(refus.mock.calls).toEqual([[t('cs.refusCourseNonArmee')]]);
+      expect(refus.mock.calls).toEqual([[{ motif: 'courseNonArmee' }]]);
       expect(get().refus).toBeNull();
       expect(get().localIntent, 'le clic d’un autre siège a dissous l’intention de l’hôte').toEqual({ actionId: 'course' });
       expect(get().pendingCascade, 'le siège a couru sur la case de l’hôte').toBeNull();

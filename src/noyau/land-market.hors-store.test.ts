@@ -1,6 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { acheterAuMarche, deDuMarchandeur, marchander, marchanderEtLire, ouvrirLeMarchandageDeVente, poserLeDeDuMarchandeur } from './cargaison.testkit';
-import { t } from '../i18n';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { Combatant } from '../engine/types';
 import { emptyScene } from './monde/scene';
@@ -160,7 +159,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     get().ouvrirLeMarche();
     const offer = get().landMarket!.offers[0];
     const before = partyMoneyTotal(get).gold;
-    expect(acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, offer.cargoId, 20), 'aucun porteur à désigner').toBe(t('choix.refus.valeur'));
+    expect(acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, offer.cargoId, 20), 'aucun porteur à désigner').toEqual({ motif: 'choixFerme' });
     get().fenetreChoisir('marcheDeTerre', 'acheter', true);
     expect(partyMoneyTotal(get).gold).toBe(before);
     expect(get().refus?.raison).toMatch(/Aucune bête de somme ni véhicule/);

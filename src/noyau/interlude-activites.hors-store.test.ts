@@ -161,7 +161,7 @@ describe('menerLActionDeBataille — la préparation de bataille est MENÉE par 
     banc.actions.amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3 });
     expect(peutTenterAction(banc.getState().party[0], battleActivityById('planification')!), 'témoin : sans Savoir (Guerre)').toBe(false);
     expect(ditParLeGeste(banc, () => banc.actions.menerLActionDeBataille(heroId, 'planification')))
-      .toEqual({ journal: [], refus: 'Aucun Personnage désigné (Vétéran) ne peut tenter « Planification ».' });
+      .toEqual({ journal: [], refus: { motif: 'postedCannot', qui: ['Vétéran'], action: 'Planification' } });
     expect(banc.getState().pendingCascade).toBeNull();
   });
 });

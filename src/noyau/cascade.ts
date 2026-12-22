@@ -15,7 +15,7 @@
  *  - IMMÉDIAT (`runCascadeImmediate`) — repos de plusieurs jours, reprise auto, triche de recette :
  *    on lance chaque étape (RNG, sans influence) et on applique sa conséquence, sans modale.
  */
-import { campDuJet, entreeDeRefus, type EntreeDuJournal, type RefusDuCanal } from '../engine/journal';
+import { campDuJet, entreeDeRefus, type AttenteDEtape, type EntreeDuJournal, type RaisonDuRefus, type RefusDuCanal } from '../engine/journal';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import type { IconId } from '../data/schemas/icons';
@@ -59,7 +59,7 @@ import type {
 } from './pendings';
 import type { RollParticipant } from './rollFlowFactory';
 import { formatWardSave } from '../engine/traits/dispatch';
-import { t, type MsgKey } from '../i18n';
+import { t } from '../i18n';
 import { refuserGeste } from './refusVisible';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglages';
@@ -79,6 +79,7 @@ import {
 } from './rollSeam';
 import { rangeesDuRound, roundsOuverts } from './progresEtendu';
 import { garanti } from '../lib/garanti';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { aiDriven, canFixDie, decidingSeat, influencesLocally, intentAllowedFor, withActingSeat } from './netOwnership';
 import { WORLD_STEP_OWNER } from './pendings';
 import { hoteOrphelin, hoteEnAttente, PENDING_BY_JET, slotHote } from './slotsDeJet';
@@ -923,13 +924,8 @@ function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean
   return out;
 }
 
-type InteractionDEtape = ReturnType<typeof stepInteraction>;
-
-/** Ce qu'attend une étape, par son interaction : le nom qu'un refus donne à l'étape attendue. */
-const ATTENTE_DE_L_ETAPE: Record<InteractionDEtape, MsgKey> = {
-  jet: 'cascade.attend.jet', table: 'cascade.attend.table', de: 'cascade.attend.de', batch: 'cascade.attend.batch',
-  quantite: 'cascade.attend.quantite', choix: 'cascade.attend.choix', affichage: 'cascade.attend.affichage',
-};
+/** Le nom de l'étape `st` : son libellé, à défaut son id. */
+const nomDeLEtape = (st: CascadeStep): PlayerText => st.label ?? dataLabel(st.id);
 
 /**
  * GARDE D'ÉTAPE des verbes d'étape (`jetRegler('cascade', 'choix' | 'quantite')`, `jetLancer('cascadeTirage')` et
@@ -937,18 +933,18 @@ const ATTENTE_DE_L_ETAPE: Record<InteractionDEtape, MsgKey> = {
  * `stepInteraction`), ou, pour une re-pose de dé (`repose`), une étape dont ce dé est déjà tombé. Rend le refus qui
  * nomme l'étape attendue et ce qu'elle attend, `null` si l'étape est servie.
  */
-function refusDEtape(p: PendingCascade | null | undefined, stepId: string, sert: InteractionDEtape, repose?: (cur: CascadeStep) => boolean): RefusDuCanal | null {
-  if (!p) return t('cascade.refus.aucuneSequence');
+function refusDEtape(p: PendingCascade | null | undefined, stepId: string, sert: AttenteDEtape, repose?: (cur: CascadeStep) => boolean): RaisonDuRefus | null {
+  if (!p) return { motif: 'aucuneSequence' };
   const cur = p.participants[p.cursor];
-  if (!cur) return t('cascade.refus.bilan');
-  const attendue = { etape: cur.label ?? cur.id, id: cur.id, attendu: t(ATTENTE_DE_L_ETAPE[stepInteraction(cur)]) };
-  if (cur.id !== stepId) return t('cascade.refus.autreEtape', { pid: stepId, ...attendue });
-  if (stepInteraction(cur) !== sert && !repose?.(cur)) return t('cascade.refus.pasCetteInteraction', { ...attendue, sert: t(ATTENTE_DE_L_ETAPE[sert]) });
+  if (!cur) return { motif: 'sequenceAuBilan' };
+  const attendue = { etape: nomDeLEtape(cur), id: cur.id, attendu: stepInteraction(cur) };
+  if (cur.id !== stepId) return { motif: 'autreEtape', vise: stepId, ...attendue };
+  if (stepInteraction(cur) !== sert && !repose?.(cur)) return { motif: 'pasCetteInteraction', ...attendue, sert };
   return null;
 }
 
 /** L'étape servie (`refusDEtape`), ou `null` après avoir refusé le geste (`refuserGeste`). */
-function etapeServie(get: Get, set: Set, stepId: string, sert: InteractionDEtape, repose?: (cur: CascadeStep) => boolean): CascadeStep | null {
+function etapeServie(get: Get, set: Set, stepId: string, sert: AttenteDEtape, repose?: (cur: CascadeStep) => boolean): CascadeStep | null {
   const p = get().pendingCascade;
   const refus = refusDEtape(p, stepId, sert, repose);
   if (refus) {
@@ -959,7 +955,7 @@ function etapeServie(get: Get, set: Set, stepId: string, sert: InteractionDEtape
 }
 
 /** Le refus du jet de l'étape `stepId` (`refusDEtape`), `null` s'il se joue maintenant. Garde des verbes du flux `cascade`. */
-export function refusDuJetDEtape(s: Pick<Jeu, 'pendingCascade'>, stepId: string): RefusDuCanal | null {
+export function refusDuJetDEtape(s: Pick<Jeu, 'pendingCascade'>, stepId: string): RaisonDuRefus | null {
   return refusDEtape(s.pendingCascade, stepId, 'jet');
 }
 
@@ -977,7 +973,7 @@ export function setCascadeChoice(get: Get, set: Set, stepId: string, key: string
   if (!cur) return;
   const option = cur.options?.find((o) => o.key === key);
   if (!option) {
-    refuserGeste(get, set, t('cascade.refus.choixInconnu', { cle: key, etape: cur.label ?? cur.id, voies: (cur.options ?? []).map((o) => o.key).join(', ') }));
+    refuserGeste(get, set, { motif: 'choixInconnu', cle: key, etape: nomDeLEtape(cur), voies: (cur.options ?? []).map((o) => o.key) });
     return;
   }
   // Une option que l'étape refuse (`refus`) ne se choisit pas, et le refus se dit.
@@ -1007,7 +1003,7 @@ const estUneMaladresse = (st: CascadeStep): st is CascadeStep & { maladresse: No
 
 /** Le refus d'un geste sur l'étape `stepId` qui n'est pas l'étape COURANTE (`refusDEtape`), `null` si elle l'est. Garde
  *  des verbes du flux `maladresse`, dont l'étape ne sert aucune interaction de cascade. */
-export function refusHorsDeLEtapeCourante(s: Pick<Jeu, 'pendingCascade'>, stepId: string): RefusDuCanal | null {
+export function refusHorsDeLEtapeCourante(s: Pick<Jeu, 'pendingCascade'>, stepId: string): RaisonDuRefus | null {
   const p = s.pendingCascade;
   const cur = p?.participants[p.cursor];
   return refusDEtape(p, stepId, cur ? stepInteraction(cur) : 'jet');
@@ -1018,7 +1014,7 @@ const porteurDuDe = (cur: CascadeStep): 'table' | 'de' | null => (cur.de ? 'de' 
 
 /** Le refus du dé de l'étape `stepId` (`refusDEtape`) : l'étape COURANTE attend son dé, ou l'a déjà tiré (un dé posé
  *  se re-pose tant que l'étape est courante) ; `null` s'il se joue. Garde des verbes du flux `cascadeTirage`. */
-export function refusDuDeDEtape(s: Pick<Jeu, 'pendingCascade'>, stepId: string): RefusDuCanal | null {
+export function refusDuDeDEtape(s: Pick<Jeu, 'pendingCascade'>, stepId: string): RaisonDuRefus | null {
   const p = s.pendingCascade;
   const cur = p?.participants[p.cursor];
   const sert = (cur && porteurDuDe(cur)) ?? 'table';
@@ -2042,7 +2038,7 @@ function etapeDuReglage(get: Get, stepId: string | undefined): { pc: PendingCasc
 export function poserLesParticipants(get: Get, set: Set, participants: readonly string[], stepId?: string): void {
   const lue = etapeDuReglage(get, stepId);
   if (!lue || !candidatsDeLEtape(lue.etape)) {
-    refuserGeste(get, set, t('jet.refus.reglageAbsent'));
+    refuserGeste(get, set, { motif: 'reglageAbsent' });
     return;
   }
   poserLeJetDuGroupe(get, set, lue, participants);
@@ -2054,7 +2050,7 @@ export function poserLaVoie(get: Get, set: Set, voie: IdDeVoie, stepId?: string)
   const lue = etapeDuReglage(get, stepId);
   const equipe = lue?.etape.voies?.[voie]?.equipe;
   if (!lue || !equipe) {
-    refuserGeste(get, set, t('jet.refus.reglageAbsent'));
+    refuserGeste(get, set, { motif: 'reglageAbsent' });
     return;
   }
   poserLeJetDuGroupe(get, set, { ...lue, etape: { ...lue.etape, voie } }, equipe);
@@ -2114,13 +2110,13 @@ export function fenetreDesParticipants(s: Jeu & Partial<CatalogueDeLaPartie>): {
     },
   } : null;
   if (!offert('participants')) return voie;
-  const refus = (ids: readonly string[]): RefusDuCanal | null => {
+  const refus = (ids: readonly string[]): RaisonDuRefus | null => {
     const jet = composerLeJet(candidats, ids, (id) => porteurParId(s, id));
     return 'refus' in jet ? jet.refus : null;
   };
   const choisies = participantsDuJet(porteurDuJetDeGroupe(s, etape));
   const membres = [...new Set(candidats.flatMap((c) => [c.id, ...c.eligibles.map((a) => a.id)]))];
-  const optionDe = (x: string): { valeur: string[]; refus: RefusDuCanal | null } => {
+  const optionDe = (x: string): { valeur: string[]; refus: RaisonDuRefus | null } => {
     if (choisies.includes(x)) {
       const sans = choisies.filter((id) => id !== x);
       return { valeur: sans, refus: refus(sans) };

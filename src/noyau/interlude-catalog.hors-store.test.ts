@@ -66,7 +66,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     const journal = banc.getState().journal.length;
     pratiquer(banc.getState, hero().id, 'penitence');
     expect(banc.getState().pendingActivity).toBeNull();
-    expect([banc.getState().journal.map((e) => texteDe(e)).slice(journal), banc.getState().refus?.raison]).toEqual([[], t('choix.refus.valeur')]);
+    expect([banc.getState().journal.map((e) => texteDe(e)).slice(journal), banc.getState().refus?.raison]).toEqual([[], { motif: 'choixFerme' }]);
   });
 
   it('Pénitence — succès : −1 Péché (−2 dès +4 DR), Activité consommée, note VERBATIM à l’écran', () => {

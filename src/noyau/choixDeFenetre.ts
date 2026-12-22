@@ -145,10 +145,10 @@ const activiteChoisie = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
 const caseOuverte = (axe: AxeDuGroupe | AxeDuHerosDeLaSeance) => (s: Jeu, pid: IdDeHeros | undefined): boolean =>
   !!s.finDeSeance && herosDeLaSeance(s).some((h) => (pid === undefined || h.id === pid) && recompenseDeLaSeance(h, axe) !== null);
 /** La raison de fermer une case de la fin de séance : sans siège MJ (#5295). */
-const refusDeLaSeance = (s: Jeu): RefusDuCanal | null => (s.net.gmSeat === undefined ? t('finDeSeance.refus.sansMJ') : null);
+const refusDeLaSeance = (s: Jeu): RaisonDuRefus | null => (s.net.gmSeat === undefined ? { motif: 'seanceSansMJ' } : null);
 /** La raison de fermer une case d'Ambition personnelle : celle de la séance, ou un Homme de main. LDB 75 l.11 ; CRB 101 l.17 */
-const refusDAmbitionPersonnelle = (s: Jeu, _v: boolean, _cat: Catalogue, pid: IdDeHeros | undefined): RefusDuCanal | null => refusDeLaSeance(s)
-  ?? (pid !== undefined && s.party.find((h) => h.id === pid)?.patron !== undefined ? t('finDeSeance.refus.hommeDeMain') : null);
+const refusDAmbitionPersonnelle = (s: Jeu, _v: boolean, _cat: Catalogue, pid: IdDeHeros | undefined): RaisonDuRefus | null => refusDeLaSeance(s)
+  ?? (pid !== undefined && s.party.find((h) => h.id === pid)?.patron !== undefined ? { motif: 'hommeDeMainMoitieDesPx' } : null);
 /** Les cases que le jeu constate au héros `pid` du groupe (`casesConstatees`), sous son modèle. */
 const constateesDuHeros = (s: Jeu, pid: IdDeHeros | undefined) => {
   const h = pid === undefined ? undefined : herosDeLaSeance(s).find((x) => x.id === pid);
@@ -162,17 +162,17 @@ const constateesDuGroupe = (s: Jeu, axe: AxeDuGroupe) => {
 };
 /** La raison de fermer une case d'Ambition personnelle que le jeu constate chez un héros à étapes (`casesConstatees`) : le
  *  scénario en décide ; sinon celle d'une case d'Ambition personnelle. MyEdO/game#7019 */
-const refusDAmbitionConstatee = (s: Jeu, v: boolean, cat: Catalogue, pid: IdDeHeros | undefined): RefusDuCanal | null =>
-  (constateesDuHeros(s, pid) ? t('finDeSeance.refus.sansMJ') : refusDAmbitionPersonnelle(s, v, cat, pid));
+const refusDAmbitionConstatee = (s: Jeu, v: boolean, cat: Catalogue, pid: IdDeHeros | undefined): RaisonDuRefus | null =>
+  (constateesDuHeros(s, pid) ? { motif: 'caseConstateeParLeScenario' } : refusDAmbitionPersonnelle(s, v, cat, pid));
 /** La case `axe` du groupe de la fin de séance ; constatée à la partie (`constateesDuGroupe`), le scénario en décide :
  *  sa valeur est le constat, chaque valeur fermée ; sinon la cochée, fermée par la raison de la séance. MyEdO/game#7020 */
-const caseDuGroupe = (axe: AxeDuGroupe) => reglage('finDeSeance', axe, ouiNon(caseOuverte(axe), (s) => (axe in (constateesDuGroupe(s, axe) ?? {}) ? t('finDeSeance.refus.sansMJ') : refusDeLaSeance(s))), (s) => {
+const caseDuGroupe = (axe: AxeDuGroupe) => reglage('finDeSeance', axe, ouiNon(caseOuverte(axe), (s) => (axe in (constateesDuGroupe(s, axe) ?? {}) ? { motif: 'caseConstateeParLeScenario' } : refusDeLaSeance(s))), (s) => {
   const constatees = constateesDuGroupe(s, axe);
   return constatees && axe in constatees ? constatees[axe]! : s.finDeSeance?.groupe[axe] ?? false;
 });
 /** La case `axe` du héros `pid` de la fin de séance, chaque valeur fermée par la raison de `refus` ; sa valeur, celle que
  *  le jeu constate chez un héros à étapes (`casesConstatees`), sinon la cochée. */
-const caseDuHeros = (axe: AxeDuHerosDeLaSeance, refus: (s: Jeu, v: boolean, cat: Catalogue, pid: IdDeHeros | undefined) => RefusDuCanal | null = refusDeLaSeance) =>
+const caseDuHeros = (axe: AxeDuHerosDeLaSeance, refus: (s: Jeu, v: boolean, cat: Catalogue, pid: IdDeHeros | undefined) => RaisonDuRefus | null = refusDeLaSeance) =>
   reglage('finDeSeance', axe, ouiNon(caseOuverte(axe), refus), (s, pid) => {
     if (pid === undefined) return null;
     const constatees = constateesDuHeros(s, pid);
@@ -772,7 +772,7 @@ export function refusDuChoix(
 ): RefusDuCanal | null {
   return estFenetreAChoix(fenetre) && estAxeDe(fenetre, axe)
     ? refusDuChoixNomme(s, fenetre, axe, valeur, typeof pid === 'string' ? pid : undefined, cat)
-    : t('choix.refus.inconnu');
+    : { motif: 'choixNonDeclare' };
 }
 
 /** Ce qui refuse le choix `axe` de la fenêtre `fenetre` à la valeur `valeur`, sur la rangée `pid` d'un choix de rangée
@@ -781,16 +781,16 @@ export function refusDuChoixNomme(
   s: Jeu & Partial<CatalogueDeLaPartie>, fenetre: FenetreAChoix, axe: AxeDuChoix, valeur: unknown, pid?: IdDeRangee, cat: Catalogue = catalogueDu(s),
 ): RefusDuCanal | null {
   const declaration = garanti(declarationDuChoixNomme(fenetre, axe), `${fenetre}.${axe}`, 'choix déclaré');
-  if (!garanti(fenetreDuRegistre(fenetre), fenetre, 'fenêtre à choix').ouverte(s)) return t('choix.refus.fermee');
-  if ((pid !== undefined) !== (declaration.portee === 'rangee')) return t('choix.refus.rangee');
+  if (!garanti(fenetreDuRegistre(fenetre), fenetre, 'fenêtre à choix').ouverte(s)) return { motif: 'fenetreFermee' };
+  if ((pid !== undefined) !== (declaration.portee === 'rangee')) return { motif: 'choixHorsDeSaRangee' };
   const duMonde = declaration.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
   if (duMonde) return duMonde;
-  if (declaration.portee === 'rangee' && declaration.qui === 'proprietaire' && !seatOwns(s, decidingSeat(s), pid as IdDeHeros)) return t('choix.refus.autreSiege');
+  if (declaration.portee === 'rangee' && declaration.qui === 'proprietaire' && !seatOwns(s, decidingSeat(s), pid as IdDeHeros)) return { motif: 'heroOfAnotherSeat' };
   const lu = reglageDuChoixDeFenetre(s, fenetre, axe, pid, cat);
-  if (lu.texteLibre) return typeof valeur === 'string' && valeur.trim() ? null : t('choix.refus.valeur');
-  if (lu.bornes) return dansLesBornes(valeur, lu.bornes) ? null : t('choix.refus.bornes');
+  if (lu.texteLibre) return typeof valeur === 'string' && valeur.trim() ? null : { motif: 'choixFerme' };
+  if (lu.bornes) return dansLesBornes(valeur, lu.bornes) ? null : { motif: 'choixHorsBornes' };
   const lue = lu.valeurs?.find((v) => v.valeur === valeur);
-  return lue ? lue.refus : t('choix.refus.valeur');
+  return lue ? lue.refus : { motif: 'choixFerme' };
 }
 
 /** Le verbe de choix du noyau sur `get`/`set` : il refuse, et le dit, le choix que `refusDuChoix` refuse, sinon joue le

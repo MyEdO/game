@@ -185,7 +185,7 @@ const doc = document(
     unavailableIfExtenue: z.boolean().optional(),
     // ── Bataille de masse (ADE II 8) ──
     assisted: z.boolean().optional(),
-    requires: z.array(z.string()).optional(),
+    requires: z.array(z.enum(['planned', 'scouted'])).optional(),
     grantsFlag: z.string().optional(),
     /** Réservoir de modificateur d'armée CONSOMMÉ par le Test de cette Activité (miroir de
      *  `ActivityDef.testModFrom`) — Planification dépense `planningBonus` (ADE II 8 l.75/100). */

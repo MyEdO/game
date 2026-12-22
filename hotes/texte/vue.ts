@@ -185,7 +185,7 @@ const ligneDeVerbes = (f: NonNullable<Projection['fenetre']>): string[] => {
   const fermes = Object.entries(f.fermes);
   return [
     ...(ouverts.length ? replier(`verbes${f.pid ? ` (pid ${f.pid})` : ''} : ${ouverts.map(signatureDuGeste).join(' · ')}`) : []),
-    ...(fermes.length ? replier(`fermés : ${fermes.map(([v, raison]) => `${v} (${raison})`).join(' · ')}`) : []),
+    ...(fermes.length ? replier(`fermés : ${fermes.map(([v, raison]) => `${v} (${refusDit(raison)})`).join(' · ')}`) : []),
   ];
 };
 

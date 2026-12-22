@@ -1,6 +1,6 @@
 import type { IconId } from '../data/schemas/icons';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
-import type { FaitApplique, ObjetTenu } from './faits';
+import type { FaitApplique, FaitDeDureeDeMaladie, ObjetTenu } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import { palierDuJet, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
@@ -14,12 +14,13 @@ import type { CritiqueDeStructure } from './structureCritical';
 import type { FavorLevel } from './favor';
 import type { Money, Status } from './money';
 import type { RaisonSansObjet } from './ops';
+import type { PeriodeDeDose } from './consumables';
 import type { Distance, TravelMode } from './travel';
 import type { MilieuDeNavigation } from './shipBuild';
 import type { Allure } from './mountTravel';
 import type { IssueDePoursuite, RoleDansLaPoursuite } from './pursuit';
 import type { IssueDeLaBataille } from './massBattle';
-import type { BattleOutcome, BattleOutcomeTarget, BattleTestModPool } from './activities';
+import type { BattleOutcome, BattleOutcomeTarget, BattleTestModPool, PrerequisDeBataille } from './activities';
 import type { Equipe } from './relations';
 import type { CampDeTaverne, TavernGameResult, TavernRoundOutcome } from './tavernGame';
 import type { SeaWeather, WindDirection } from './seaWeather';
@@ -278,6 +279,8 @@ export type FermetureDuJet =
 
 /** Ce que nomme un refus de tentative : le Test d'une Compétence ou d'une Caractéristique, ou une action. */
 export type QuoiRefuse = TestDesigne | { action: NomDeDonnee };
+/** Ce qu'une étape de cascade attend, par son interaction (`stepInteraction`). */
+export type AttenteDEtape = 'jet' | 'table' | 'de' | 'batch' | 'quantite' | 'choix' | 'affichage';
 /** Un refus adressé à l'auteur : il cite par son `id` une désignation que la donnée ou l'état ne suit pas, sans libellé à
  *  dire. Un geste du joueur n'en rend un que s'il désigne ce que l'écran ne lui offre pas. #6853 */
 type RefusPourLAuteur =
@@ -287,7 +290,10 @@ type RefusPourLAuteur =
       | 'rencontreInconnue' | 'adversaireAttendu' | 'adversaireSansEmplacement' | 'regleOptionnelleInconnue' | 'ficheInconnue'
       | 'pretireInconnu'; id: string }
   | { motif: 'valeurNonConforme'; id: string; valeur: string }
-  | { motif: 'membreHorsReserve'; id: string; compagnie: string };
+  | { motif: 'membreHorsReserve'; id: string; compagnie: string }
+  | { motif: 'autreEtape'; vise: string; etape: PlayerText; id: string; attendu: AttenteDEtape }
+  | { motif: 'pasCetteInteraction'; etape: PlayerText; id: string; attendu: AttenteDEtape; sert: AttenteDEtape }
+  | { motif: 'choixInconnu'; cle: string; etape: PlayerText; voies: readonly string[] };
 /** Pourquoi un geste, un Test ou une étape de flux n'a pas lieu, rédigée par `humanizeRefus`. `qui` : le sujet nommé du
  *  refus (personne, compagnie, établissement, indice, Test authoré), figé à sa naissance ; absent (`null`) : personne
  *  dans le groupe. Un champ de nom est un `NomDeDonnee`, jamais une phrase composée. `jetFerme` : ce qui ferme le verbe
@@ -442,7 +448,38 @@ export type RaisonDuRefus =
   | { motif: 'rienATraiter'; acte: HealMode }
   | { motif: 'verrouParActe' | 'verrouJusquALaFinDeLaRencontre'; acte: ConditionUnlock }
   | { motif: 'verrouDeLEtat'; etat: { id: string } }
-  | { motif: 'determinationSansFenetre'; etat: { id: string }; source: CodexTarget };
+  | { motif: 'determinationSansFenetre'; etat: { id: string }; source: CodexTarget }
+  | { motif: 'horsDuTour' | 'consommableHorsDuTour' | 'ramasserHorsDuTour' | 'siegeSansCible' | 'patientHorsDeContact' | 'bandagesAbsents'
+      | 'soigneurPnj' | 'consommableHorsRencontre' | 'corpsImmobile' | 'renoncementEngage' | 'castCancelLocked'; qui: NomDeDonnee }
+  | { motif: 'caseHorsDAtteinte' | 'caseSansChemin' | 'courseNonArmee' | 'determinationHorsCombat' | 'determinationSansMalusPsy'
+      | 'soinNonArme' | 'cannotDispel' | 'cibleRepetee' | 'cibleIneligible' | 'plusEnMain' }
+  | { motif: 'frenesieDoitCharger'; qui: NomDeDonnee; cible: NomDeDonnee }
+  | { motif: 'sortIndisponible'; qui: NomDeDonnee; sort: { id: string } }
+  | { motif: 'navireAmarre' | 'bordeeSansNavire'; navire: NomDeDonnee }
+  | { motif: 'tirArmeDeMelee'; arme: NomDeDonnee }
+  | { motif: 'objetNonConsommable'; objet: NomDeDonnee }
+  | { motif: 'ciblesAuDela'; cap: number }
+  | { motif: 'plafondDElan'; n: number }
+  | { motif: 'sortSansDegats' | 'formeNonOfferte' | 'choixDeCiblesNonOffert' | 'capDePousseeNonOffert' | 'axeFerme' | 'aucunPasARendre'
+      | 'surincantationEpuisee' | 'sortNonLance' | 'aucunJetADecliner' | 'tousLesJetsFaits' }
+  | { motif: 'bandagesConditionDeLaDexterite' | 'bandagesSansEffet' | 'bandagesHorsContact' | 'soigneurEnCombat' }
+  | { motif: 'consommableSansEffet'; qui: NomDeDonnee; objet: NomDeDonnee }
+  | { motif: 'doseDejaPrise'; qui: NomDeDonnee; objet: NomDeDonnee; periode: PeriodeDeDose }
+  | { motif: 'consommableSansObjet'; qui: NomDeDonnee; objet: NomDeDonnee; sansObjet: RaisonSansObjet | FaitDeDureeDeMaladie }
+  | { motif: 'prepDone' | 'allActed' | 'sceneHorsSituation' | 'roundJoue' | 'sceneResolue' | 'rallyHorsPhase' | 'rallyNobody' | 'aleaHorsRound' }
+  | { motif: 'preparationRequise'; prerequis: PrerequisDeBataille }
+  | { motif: 'postedCannot'; qui: readonly NomDeDonnee[]; action: NomDeDonnee }
+  | { motif: 'aucunPoste'; action: NomDeDonnee }
+  | { motif: 'positionDejaRompue'; scene: NomDeDonnee }
+  | { motif: 'aleaDejaPose'; alea: NomDeDonnee }
+  | { motif: 'bourseDuHerosInsuffisante'; qui: NomDeDonnee; cout: Money }
+  | { motif: 'aucuneSequence' | 'sequenceAuBilan' | 'reglageAbsent' | 'gesteAbsent' | 'gesteHorsDeSaRangee' | 'secondCoupImpose' | 'chargeEngagee' }
+  | { motif: 'pasAidant' | 'aidantPlusFort'; qui: NomDeDonnee; jeteur: NomDeDonnee }
+  | { motif: 'tropDAidants'; jeteur: NomDeDonnee; n: number }
+  | { motif: 'choixNonDeclare' | 'fenetreFermee' | 'choixHorsDeSaRangee' | 'choixFerme' | 'choixHorsBornes' | 'seanceSansMJ'
+      | 'caseConstateeParLeScenario' | 'hommeDeMainMoitieDesPx' | 'fenetreSansSortie' | 'fenetreSansValidation' }
+  | { motif: 'abandonDemande' | 'abandonChoixEnCours' | 'abandonEntreDeuxTests' | 'armeDEnfoncementIndisponible' }
+  | { motif: 'reglesALHote' | 'reglesVerrouilleesEnCombat' };
 /** Un refus : sa raison typée, ou sa phrase. #6853 */
 export type RefusDuCanal = RaisonDuRefus | string;
 /** Le refus nommé d'une ligne non tentable (`RollLineBase.refus`, `ligneSansJet`). */

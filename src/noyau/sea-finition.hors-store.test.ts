@@ -412,7 +412,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     get().fenetreChoisir('port', 'offre', offer.cargoId);
     const plafond = Math.min(offer.enc, 142); // plafond dur : 450 − (290 + 18 Enc des 3 héros en surnombre des 15 inscrits, MDG 12 l.21-33)
     expect(reglageDuChoixDeFenetre(get(), 'port', 'encombrement').bornes?.max, 'l’Enc se borne au plafond dur').toBe(plafond);
-    expect(acheterAuMarche(get, 'port', get().vessel!.uid, offer.cargoId, plafond + 1), 'au-delà du plafond dur').toBe(t('choix.refus.bornes'));
+    expect(acheterAuMarche(get, 'port', get().vessel!.uid, offer.cargoId, plafond + 1), 'au-delà du plafond dur').toEqual({ motif: 'choixHorsBornes' });
     acheterAuMarche(get, 'port', get().vessel!.uid, offer.cargoId, plafond);
     await drainPortSellCascade(); // #266 — Marchandage d'achat SURFACÉ (cascade openRoll)
     const charge = (get().vessel!.cargo ?? []).reduce((s, l) => s + l.enc, 0) + 18;

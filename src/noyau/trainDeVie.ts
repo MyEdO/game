@@ -15,7 +15,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
 import { choiceStep } from './rollSeam';
 import { startCascade } from './cascade';
-import { debitBourse, refusDeBourse } from './bourseFlow';
+import { debitBourse, bourseCouvre } from './bourseFlow';
 import { ecrireActeur } from './monde/combatants';
 import { membreParId } from './compagnies';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -81,12 +81,11 @@ function etapeDuTrainDeVie(h: Combatant): BuiltCascadeStep | undefined {
   const tete = h.trainDeVie?.jugees?.[0];
   if (h.dead || !trainDeVieCompte(h) || tete?.manque === undefined) return undefined;
   const cout = fromBrass(tete.manque);
-  const refus = refusDeBourse(h, cout, 'trainDeVie.refusBourse');
   return choiceStep({
     id: `${REGLEMENT}-${h.id}-${tete.semaine}`, kind: REGLEMENT, actorId: h.id, icon: 'ressource/bourse',
     label: t('step.reglementDuTrainDeVie', { name: nomDe(h) }),
     options: [
-      { key: 'completer', label: t('opt.completerLeTrainDeVie', { cost: formatMoney(cout) }), ...(refus ? { refus } : {}) },
+      { key: 'completer', label: t('opt.completerLeTrainDeVie', { cost: formatMoney(cout) }), ...(bourseCouvre([h], cout) ? {} : { refus: { motif: 'bourseDuHerosInsuffisante', qui: nomDe(h), cout } }) },
       { key: 'renoncer', label: t('opt.renoncer') },
     ],
     meta: { semaineARegler: tete.semaine },

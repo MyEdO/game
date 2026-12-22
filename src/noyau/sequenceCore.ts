@@ -524,13 +524,12 @@ export function sequenceAbandonEtatOf(get: Get<Jeu>): SequenceAbandon | null {
   const entamee = mancheEntamee(pc);
   const abandon = sequenceDefOf(seq)?.abandon?.(seq, { participants: pc.participants, entamee });
   if (!abandon) return null;
-  if (seq.abandon !== undefined) return { ...abandon, refus: t('seq.abandonDemande') };
+  if (seq.abandon !== undefined) return { ...abandon, refus: { motif: 'abandonDemande' } };
   if (abandon.refus !== undefined) return abandon;
   const due = pc.participants.find((s) => !stepReady(s, get()));
   if (!due || !entamee) return abandon;
   const interaction = stepInteraction(due);
-  const refus = interaction === 'choix' || interaction === 'quantite' ? t('seq.abandonChoixEnCours') : t('seq.abandonEntreDeuxTests');
-  return { ...abandon, refus };
+  return { ...abandon, refus: { motif: interaction === 'choix' || interaction === 'quantite' ? 'abandonChoixEnCours' : 'abandonEntreDeuxTests' } };
 }
 
 /** L'abandon OFFERT (`sequenceAbandonEtatOf` ouvert), `null` sinon. */

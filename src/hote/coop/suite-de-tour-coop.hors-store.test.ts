@@ -377,7 +377,7 @@ describe('#3235 — le verdict de l’hôte revient au siège qui a joué', () =
     };
 
     const course = { x: 4, y: 10 };
-    const refusCourse = t('cs.refusCourseNonArmee');
+    const refusCourse = t('refus.courseNonArmee');
     auteur.cliquer(course, undefined, { confirm: true });
     verifier([refusCourse], []);
     auteur.cliquer(course, undefined, { confirm: true });
@@ -409,7 +409,7 @@ describe('#3235 — le verdict de l’hôte revient au siège qui a joué', () =
 
     banc.setState({ net: { ...get().net, ownership: { [h.id]: 0 } } });
     get().cliquerLaCase(loin.pos!, loin.id, { confirm: true });
-    expect(get().refus?.raison).toBe(refusAttaque);
+    expect(get().refus?.raison).toEqual({ motif: 'frenzyMustAttack', qui: nomDe(h), cible: nomDe(proche) });
     host.broadcastSnapshot();
     expect([auteur.recus, tiers.recus]).toEqual([pourLAuteur, [refusPossession]]);
     expect([auteur.etat().refus, tiers.etat().refus]).toEqual([null, null]);

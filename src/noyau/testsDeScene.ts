@@ -76,7 +76,7 @@ export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglag
         const part = p?.participants.find((x) => x.id === heroId);
         const actor = part ? porteurParId(get(), part.id) : undefined;
         if (!p || !part || !actor || (armeUid && !armeDEnfoncement(actor, { armeUid }))) {
-          refuserGeste(get, set, t('store.armeDEnfoncementIndisponible'));
+          refuserGeste(get, set, { motif: 'armeDEnfoncementIndisponible' });
           return;
         }
         const { armeUid: _ancienne, ...reste } = part;

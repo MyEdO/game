@@ -5,7 +5,6 @@ import { createHero } from '../engine/character';
 import { zonesDeLEcran } from '../hote/ecran';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
-import { t } from '../i18n';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { TOUT_RESOUDRE } from './combatAuto';
 import { cleDuGeste, modalOwnerOf } from './modalArbiter';
@@ -75,7 +74,7 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     get().enfoncerLaPorte({ label: 'Porte de la cave', doorBE: 0, doorB: 1, heroIds: [a.id, b.id], flag: 'cave_ouverte' });
     const cle = cleDuGeste(TOUT_RESOUDRE);
     const motif = { motif: 'jetFerme', fermeture: 'etapeHoteEnAttente' };
-    const nonOffert = t('refus.jetFerme.nonOffert');
+    const nonOffert = { motif: 'jetFerme', fermeture: 'nonOffert' };
 
     const verifierLeRefus = () => {
       const avant = get();
@@ -83,7 +82,7 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
         const etat = { ...avant, net: { ...avant.net, mySeat: siege } };
         const fenetre = fenetreADessiner(etat);
         const projection = projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
-        expect(projection.fenetre?.fermes[cle], 'une seule étape : non offert').toBe(nonOffert);
+        expect(projection.fenetre?.fermes[cle], 'une seule étape : non offert').toEqual(nonOffert);
         expect(fenetre?.gestes.find((geste) => geste.cle === cle)?.ouvert).toBe(false);
         expect(zonesDeLEcran(etat, projection, fenetre, null, null, [])['fenetre.gestes'].some((geste) => geste.id === cle), 'aucun bouton').toBe(false);
       }

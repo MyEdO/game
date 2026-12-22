@@ -154,16 +154,16 @@ describe('marchand.reparer : chaque refus est dit', () => {
   };
   it('sans marchand', () => {
     avec(objet({ uid: 'm', kind: 'armor', usure: { corps: 2 } }), false);
-    expect(dernier()).toBe(t('choix.refus.fermee'));
+    expect(dernier()).toEqual({ motif: 'fenetreFermee' });
   });
   it('un objet intact : l’échoppe ne l’offre pas', () => {
     avec(objet({ uid: 'm', label: 'Maille', kind: 'armor' }));
-    expect(dernier()).toBe(t('choix.refus.valeur'));
+    expect(dernier()).toEqual({ motif: 'choixFerme' });
   });
   it('un objet que personne ne porte : l’échoppe ne l’offre pas', () => {
     avec(objet({ uid: 'm', label: 'Maille', kind: 'armor', usure: { corps: 2 } }));
     g().fenetreChoisir('marchand', 'reparer', 'personne');
-    expect(dernier()).toBe(t('choix.refus.valeur'));
+    expect(dernier()).toEqual({ motif: 'choixFerme' });
   });
   it('un objet qui ne se répare pas', () => {
     avec(objet({ uid: 'm', label: 'Corde', kind: 'misc', damageTaken: 1 }));
@@ -268,13 +268,13 @@ describe('utiliserLObjet : chaque refus est dit', () => {
   it('hors combat, un objet qui ne s’utilise pas', () => {
     banc.setState({ party: [heros('a', { items: [objet({ uid: 'corde', label: 'Corde' })] })] });
     g().utiliserLObjet('corde');
-    expect(dernier()).toBe(t('cs.objetNonConsommable', { item: 'Corde' }));
+    expect(dernier()).toEqual({ motif: 'objetNonConsommable', objet: 'Corde' });
   });
 
   it('en combat, le porteur n’est pas l’actif', () => {
     enBataille([heros('a', { wounds: blessuresDeBase(12, 6) }), heros('b', { wounds: blessuresDeBase(12, 6), items: [potion('pb')] })]);
     g().utiliserLObjet('pb');
-    expect([refus(), g().battle!.combatants[1].items!.length]).toEqual([t('cs.consommableHorsDuTour', { name: 'B' }), 1]);
+    expect([refus(), g().battle!.combatants[1].items!.length]).toEqual([{ motif: 'consommableHorsDuTour', qui: 'B' }, 1]);
   });
 
   it('en combat, l’actif n’est pas piloté, et hors de vue il n’est pas nommé', () => {
@@ -334,6 +334,6 @@ describe('un héros hors de la rencontre, pendant un combat : son porteur se lit
   it('utiliserLObjet est refusé : son porteur n’est pas dans la rencontre', () => {
     enCombatSans(heros('c', { items: [objet({ uid: 'pc', label: 'Potion de guérison', trappingId: 'potion-de-guerison' })], outOfRencontre: true } as Partial<Combatant>));
     g().utiliserLObjet('pc');
-    expect([g().refus?.raison, objetDe('c', 'pc')?.uid]).toEqual([t('cs.consommableHorsRencontre', { name: 'C' }), 'pc']);
+    expect([g().refus?.raison, objetDe('c', 'pc')?.uid]).toEqual([{ motif: 'consommableHorsRencontre', qui: 'C' }, 'pc']);
   });
 });

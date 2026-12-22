@@ -29,6 +29,7 @@ import {
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { t } from '../i18n';
+import { garanti } from '../lib/garanti';
 import type { Stockage } from '../lib/stockage';
 import { entite, ligne, type Bouton, type Element, type Entite, type Ligne, type Ton, type ZoneDuKit } from './elements';
 import { reglerUnePreference } from './preferences';
@@ -270,8 +271,10 @@ export function jouerUnReglage<R>(
   if (refus !== null) return refuser('validation', refus);
   const conforme = valeurConforme(regle, valeur);
   if (geste.type === 'regle' && !conforme) return refuser('validation', t('refus.valeurNonConforme', { valeur: JSON.stringify(valeur), id: regle.id }));
+  const verrou = reglesMaisonMutables(partie?.etat() ?? { battle: null, net: initialNet() });
+  if (!verrou.mutable) return refuser('regle', refusDit(verrou.reason, partie?.etat().catalogue));
   const reglees = geste.type === 'retablir'
     ? remettreUneRegleMaison(stockage, regles, partie, regle.id)
     : reglerUneRegleMaison(stockage, regles, partie, regle.id, valeur as RuleValue);
-  return { regles: reglees ?? refuser('regle', refusDit(reglesMaisonMutables(partie?.etat() ?? { battle: null, net: initialNet() }).reason, partie?.etat().catalogue)), reprise: null };
+  return { regles: garanti(reglees, regle.id, 'règles réglées'), reprise: null };
 }
