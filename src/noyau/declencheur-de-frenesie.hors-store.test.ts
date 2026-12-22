@@ -1,0 +1,95 @@
+/**
+ * Déclencheur de Frénésie (EERC p.20) : l’offre au porteur, le toucher, le Test de la cible, l’IA. Trait, mutation et
+ * manœuvre sont des fixtures de même forme que la donnée, posées au seam des datasets.
+ */
+import { describe, it, expect, beforeEach } from 'vitest';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
+import { deDeCombat, jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
+import { draineCascade } from './cascade.testkit';
+import { offresDeLActif } from './actionRegistry';
+import { cliquerSurLeCombattant } from './combatOrParty';
+import { tientLeTour } from './monde/combatants';
+import { testScene } from '../scenes/test-fixture';
+import { attachMutation } from '../engine/corruption';
+import { isFrenzied } from '../engine/psychology';
+import { makeRNG } from '../engine/dice';
+import type { Combatant } from '../engine/types';
+
+const source = { book: 'livre-de-test', page: 1 };
+const rien = { kind: 'sequence', etapes: [] };
+const ops = (o: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
+const TOUCHER = 'toucher-de-test';
+const MUTATION = {
+  id: 'declencheur-de-test', type: 'mutations', label: 'Déclencheur de test', desc: 'Texte.', kind: 'physique', source,
+  passive: [{ op: 'grantTrait', trait: { id: TOUCHER } }],
+} as never;
+
+poserLeDataset('maneuvers', (livre) => [...livre, {
+  id: TOUCHER, type: 'maneuvers', label: 'Toucher de test', kind: 'etreinte', activation: 'action', coutEnAvantage: 0, stat: 'capacite-de-combat',
+  defense: 'auto', ciblage: 'melee', source, rendu: null,
+  effects: [{ trigger: 'onHit', on: 'victime', flow: {
+    kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'difficile' },
+    reussite: rien, echec: ops([{ op: 'beginPsych', type: { id: 'frenesie' } }]),
+  } }],
+} as never]);
+poserLeDataset('traits', (livre) => [...livre, { id: TOUCHER, type: 'traits', label: 'Toucher de test', desc: 'Texte.', source, grantsManeuvers: [{ id: TOUCHER }] } as never]);
+
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
+const g = () => banc.getState();
+
+/** Les arguments des offres ouvertes à `active`, qui tient le tour. */
+const offertes = (active: Combatant) =>
+  offresDeLActif({ active, battle: g().battle!, scene: g().scene, netMode: g().net.mode, gameTime: g().gameTime, state: g() }).flatMap((o) => (o.gate.ok ? [o.args] : []));
+
+describe('Déclencheur de Frénésie (EERC p.20)', () => {
+  /** Les Blessures perdues, contre le maximum : le Bonus de Force de la Frénésie relève les deux. LDB 21 l.33 */
+  const perdues = (c: Combatant) => c.wounds.max - c.wounds.current;
+  function duel(porteur: 'H' | 'E') {
+    const { H, E } = heroFaceAUnEnnemi(banc, testScene());
+    const P = porteur === 'H' ? H : E;
+    P.traits = [];
+    attachMutation(P, MUTATION, makeRNG(1), g().catalogue);
+    banc.setState({ battle: { ...g().battle! } });
+    return { H, E };
+  }
+  /** Le héros porteur touche l'ennemi au contact au d100 `toucher` ; tous les dés de l'ennemi à `de`. */
+  function toucher(toucherAu: number, de: number) {
+    const { H, E } = duel('H');
+    const avant = perdues(E);
+    g().armerLAttaque(TOUCHER);
+    cliquerSurLeCombattant(banc.getState, E.id);
+    deDeCombat(de);
+    expect(draineCascade(g, 200, (e) => (e.kind === 'manoeuvre' ? toucherAu : undefined))).toContain('manoeuvre');
+    const cible = reluDans(g, E);
+    return { frenetique: isFrenzied(cible), perdues: perdues(cible) - avant, acted: g().battle!.acted, porteurFrenetique: isFrenzied(reluDans(g, H)) };
+  }
+
+  it('la mutation offre la manœuvre à son porteur', () => {
+    const { H } = duel('H');
+    expect(offertes(H).some((a) => a.attackId === TOUCHER)).toBe(true);
+  });
+
+  it('touchée, la cible qui rate son Test entre en Frénésie sans perdre de Blessure, l’Action prise', () => {
+    expect(toucher(1, 99)).toEqual({ frenetique: true, perdues: 0, acted: true, porteurFrenetique: false });
+  });
+
+  it('le toucher manqué : ni Test ni Frénésie', () => {
+    expect(toucher(99, 1)).toEqual({ frenetique: false, perdues: 0, acted: true, porteurFrenetique: false });
+  });
+
+  /** L'IA porteuse touche le héros, dont la défense est perdue et le Test de Force Mentale tombe à `test`. */
+  it.each([[1, false], [99, true]])('l’IA porteuse touche le héros : Test à %i, Frénésie = %s, aucune Blessure', (test, frenetique) => {
+    const { H, E } = duel('E');
+    const avant = perdues(H);
+    deDeCombat(1);
+    jouerLeTourDeLIA(banc, H.id, E.id);
+    const joues = draineCascade(g, 200, (e) => (e.kind === 'defenseDeManoeuvre' ? 99 : e.kind === 'testDeclenche' ? test : undefined));
+    expect(joues.slice(-2)).toEqual(['defenseDeManoeuvre', 'testDeclenche']);
+    expect(isFrenzied(reluDans(g, H))).toBe(frenetique);
+    expect(perdues(reluDans(g, H))).toBe(avant);
+    expect(tientLeTour(g().battle, H.id)).toBe(false);
+  });
+});

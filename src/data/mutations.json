@@ -2352,6 +2352,14 @@
     "source": {
       "book": "empire-en-ruine-compagnon",
       "page": 20
-    }
+    },
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "declencheur-de-frenesie"
+        }
+      }
+    ]
   }
 ]
