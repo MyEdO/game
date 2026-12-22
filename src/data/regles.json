@@ -669,6 +669,227 @@
     }
   },
   {
+    "id": "incantation",
+    "type": "regles",
+    "label": "Test d'Incantation",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "test-d-incantation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "555eca2d00d5e1e4"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 234,
+      "note": "LDB 46 « Test d'Incantation »"
+    },
+    "puissanceTotale": "lance",
+    "forceIneluctableExigeLeNi": true,
+    "magieMineureSimple": false,
+    "composant": {
+      "partDuNi": 1
+    },
+    "malepierreEpuisable": false,
+    "armureDuChaosExempte": false,
+    "drApresContreSort": "net",
+    "niDuGrimoire": [
+      {
+        "multiply": 2,
+        "scope": {
+          "kinds": [
+            "sort"
+          ]
+        },
+        "source": {
+          "book": "livre-de-base",
+          "page": 238
+        },
+        "desc": "Si vous n'avez pas encore mémorisé un Sort, vous pouvez utiliser le Grimoire pour le lancer en utilisant vos deux mains. Cela double le NI du Sort et expose votre Grimoire à des dégâts potentiels ou au vol."
+      },
+      {
+        "multiply": 4,
+        "scope": {
+          "kinds": [
+            "rituel"
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 27
+        },
+        "desc": "Le NI du Rituel est alors quatre fois ce qu'il serait en temps normal."
+      }
+    ],
+    "grimoireSurincante": true,
+    "influenceCorruptrice": "unitesA8",
+    "variants": [
+      {
+        "when": {
+          "rule": "magie-vdm-incantation"
+        },
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "test-d-incantation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "2bc4ceef78192a32"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 20,
+          "note": "VDM 02 « Test d'Incantation »"
+        },
+        "puissanceTotale": "lanceEtDizaines",
+        "forceIneluctableExigeLeNi": false,
+        "malepierreEpuisable": true,
+        "armureDuChaosExempte": true,
+        "influenceCorruptrice": "testRate"
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "casting-test",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "8c5f310b92bec7f4"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 235,
+          "note": "CRB 070 « Casting Test »"
+        },
+        "puissanceTotale": "lanceEtDizaines",
+        "forceIneluctableExigeLeNi": false,
+        "magieMineureSimple": true,
+        "composant": {
+          "prixSansNi": 10,
+          "partDuNi": 0.5
+        },
+        "malepierreEpuisable": true,
+        "armureDuChaosExempte": true,
+        "drApresContreSort": "incantation",
+        "niDuGrimoire": [],
+        "grimoireSurincante": false
+      }
+    ]
+  },
+  {
+    "id": "surincantation",
+    "type": "regles",
+    "label": "Surincantation",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "surincantation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "45006ff3fa79d7dc"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 238,
+      "note": "LDB 47 « Surincantation »"
+    },
+    "maison": "Le CRB note l’Aire d’Effet d’un Sort « AoE (X yards) » sans dire si X est un rayon ou un diamètre. Le jeu lit un diamètre pour tout Sort et tout Miracle du CRB, par la règle voisine de *Blast*, « within a diameter of Rating yards » (CRB 086 l.212) ; un « within X yards » écrit en toutes lettres est un rayon.",
+    "variants": [
+      {
+        "when": {
+          "rule": "magie-vdm-incantation"
+        },
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "surincantation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "60133be258d1109f"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 23,
+          "note": "VDM 02 « Surincantation »"
+        },
+        "table": {
+          "id": "surincantation"
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "overcasting",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "e225e53de095bc04"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 236,
+          "note": "CRB 070 « Overcasting »"
+        },
+        "table": {
+          "id": "surincantation-crb"
+        },
+        "plafond": {
+          "sum": [
+            {
+              "bonusOf": "intelligence"
+            },
+            {
+              "bonusOf": "force-mentale"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
     "id": "focalisation-etendue",
     "type": "regles",
     "label": "Test de Focalisation (étendu)",
@@ -690,7 +911,62 @@
       "book": "livre-de-base",
       "page": 237,
       "note": "LDB 9 « Test de Focalisation »"
-    }
+    },
+    "reserve": "parSort",
+    "variants": [
+      {
+        "when": {
+          "rule": "magie-vdm-incantation"
+        },
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "test-de-focalisation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 5,
+              "sum": "2921a7c9389eafc0"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 22,
+          "note": "VDM 02 « Test de Focalisation »"
+        },
+        "reserve": "parVentAuNi"
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "channelling",
+              "secOcc": 1,
+              "b0": 0,
+              "finSec": "critical-and-fumbled-channelling",
+              "finSecOcc": 1,
+              "b1": 1,
+              "sum": "9e0f8ba8700af7f3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 236,
+          "note": "CRB 070 « Channelling »"
+        },
+        "reserve": "parVentAuDr"
+      }
+    ]
   },
   {
     "id": "lecture-au-grimoire",
@@ -4543,7 +4819,64 @@
       "book": "livre-de-base",
       "page": 237,
       "note": "LDB 46 l.156-162"
-    }
+    },
+    "drDeSonPropreSort": 0,
+    "variants": [
+      {
+        "when": {
+          "rule": "magie-vdm-incantation"
+        },
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "dissipation",
+              "secOcc": 1,
+              "b0": 0,
+              "finSec": "dissiper-des-sorts-permanents",
+              "finSecOcc": 1,
+              "b1": 2,
+              "sum": "29121e7ee93bb801"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 23,
+          "note": "VDM 02 « Dissipation »"
+        },
+        "drDeSonPropreSort": 1
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "dispelling",
+              "secOcc": 1,
+              "b0": 0,
+              "finSec": "dispelling-persistent-spells",
+              "finSecOcc": 1,
+              "b1": 1,
+              "sum": "7fb4876d302061e6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 237,
+          "note": "CRB 070 « Dispelling »"
+        },
+        "drDeSonPropreSort": 1
+      }
+    ]
   },
   {
     "id": "au-contact",
@@ -4758,7 +5091,49 @@
       "book": "livre-de-base",
       "page": 236,
       "note": "LDB 46 l.85"
-    }
+    },
+    "tables": {
+      "mineure": {
+        "id": "miscast-mineure"
+      },
+      "majeure": {
+        "id": "miscast-majeure"
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "magie-vdm-incantation"
+        },
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "incantations-imparfaites",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "9878225df1890038"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 20,
+          "note": "VDM 02 l.58"
+        },
+        "tables": {
+          "mineure": {
+            "id": "miscast-mineure-vdm"
+          },
+          "majeure": {
+            "id": "miscast-majeure-vdm"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "interruption-de-focalisation",

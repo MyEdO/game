@@ -45,6 +45,7 @@ import type { CriticalResolved, OrigineCritique } from '../engine/critical';
 import type { OupsResolved, TableauDeMaladresse } from '../engine/oups';
 import type { StakeRef, SpellData } from '../data';
 import type { CastResult, CritChoice, MissileResult, IncantationDuProjectile } from '../engine/magic';
+import type { AllocationDeSurincantation } from '../engine/overcast';
 import type { HealMode, TestDeSoin } from '../engine/healing';
 import type { TypeAcquis } from '../engine/psychology';
 import type { CiblePsy } from '../engine/psych/ciblage';
@@ -300,7 +301,7 @@ export interface PendingTest extends CibleMesuree {
    *  franchissent pas la modale : leur porte est `bandeTriggeredTest`, qui les tient au site. Une
    *  branche qui les exige (op `fall` d'un Critique de coque) lève à la reprise plutôt que de tirer
    *  une hauteur sur une coque absente. */
-  subi?: Pick<OpsCtxGele, 'critiqueId' | 'origineDuCoup' | 'location'> & { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null; drDIncantation?: number };
+  subi?: Pick<OpsCtxGele, 'critiqueId' | 'origineDuCoup' | 'location'> & { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null; drDIncantation?: number; drDeSurincantation?: number };
   /** Branches du Test : des FLOWS (le nœud `test` du Flow ; `Effect.test` y est normalisé). */
   onSuccess?: Flow;
   onFailure?: Flow;
@@ -800,6 +801,7 @@ export interface ToucheDeProjectile {
   critLocation?: HitLocation;
   overcastDamageSteps: number;
   overcastDurationSteps: number;
+  drDeSurincantation: number;
   chosenTableRolls?: number;
   conjureForm?: ConjureForm;
   /** Les Blessures critiques de la touche déjà tranchées à leur fenêtre, dans l'ordre (#1426 ; LDB 63 l.30) —
@@ -953,6 +955,7 @@ export interface SortSurLaCible {
   marge?: number;
   duree: Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'>;
   overcastDurationSteps: number;
+  drDeSurincantation: number;
   chosenTableRolls?: number;
   conjureForm?: ConjureForm;
   sourceSpell?: OpsCtx['sourceSpell'];
@@ -1256,9 +1259,9 @@ export interface PendingCast {
    *  LDB 47 l.13-17 / 42 l.7-13) ; Bénédiction : +6 m Portée / +1 Cible / +6 Rounds (FIXE,
    *  LDB 41 l.21-27, pas de ZdE). `range`/`zone`/`duration` étendent Portée/gabarit/durée ; `targets` débloque
    *  des cibles SUPPLÉMENTAIRES (`extraTargetIds`, capacité = `extraTargetCapacity`). `damage` regagne
-   *  des Dégâts au Projectile magique sous le Tableau de Surincantation VDM (`VDM 02 l.198`) —
-   *  absent des sources non-missile / hors option (`overcastAxes` ne l'expose alors pas). */
-  overcast?: { range: number; zone: number; duration: number; targets: number; damage: number };
+   *  des Dégâts au Projectile magique sous un Tableau de Surincantation (`VDM 02 l.198` ; `CRB 070 l.77`) ; `option`
+   *  verse des DR à l'option décrite au Sort (`CRB 070 l.77`). Axes offerts : `castOvercastAxes`. */
+  overcast?: AllocationDeSurincantation;
   /** Jets sur le Tableau CHOISIS par le lanceur, borné aux pas alloués à `overcast.duration`
    *  (EDOC 13 l.276 : « vous POUVEZ » — le jet sur le Tableau est déclinable, jamais forcé). Absent = tous les pas
    *  (le paquet complet reste le geste zéro-clic) — clampé par réglage `cast.surincantation*` si la Durée redescend. */

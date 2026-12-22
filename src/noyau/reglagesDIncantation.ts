@@ -94,7 +94,7 @@ export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, regla
   const ops = spellEffectOps(sort.effects);
   const offert = {
     // LDB 46 l.26-32
-    effetCritique: () => !!jet && incantationCritique(jet, sort),
+    effetCritique: () => !!jet && incantationCritique(jet, sort, cat),
     // LDB 47
     formeConjuree: () => ops.some((o) => o.op === 'grantWeapon' && o.chooseForm) && conjureFormOptions(lanceur, cat).length > 0,
     choixDeCibles: () => choixDeCiblesEnAttente(s).length > 0,

@@ -10,8 +10,9 @@ import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
 import type { Formula, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeJet, TermeLie } from './ops';
 
-/** Les DR qu'une Formule ou une échelle `PerSL` peut lire : celui du Test courant et celui du Test d'Incantation. */
-export type DrsDuCtx = Pick<OpsCtx, 'sl' | 'drDIncantation'>;
+/** Les DR qu'une Formule ou une échelle `PerSL` peut lire : celui du Test courant, celui du Test d'Incantation et celui que
+ *  le lanceur verse à l'option du Sort. */
+export type DrsDuCtx = Pick<OpsCtx, 'sl' | 'drDIncantation' | 'drDeSurincantation'>;
 
 /** Lecture d'une valeur par Caractéristique : le profil d'un porteur au statbloc (`traitsDuPorteur`). */
 export type LectureDeCarac = (k: CharKey) => number;
@@ -119,15 +120,22 @@ export function valeurAuxDes(f: Formula, ref: Combatant | Referent, de: (spec: D
 const valeurDuTerme = (t: TermeDeJet, de: (spec: DiceSpec) => number, rolled?: number, drs: DrsDuCtx = {}): number =>
   ('rolled' in t ? rolled ?? 0 : 'sl' in t ? drLu(drs, t.sl === 'incantation' ? 'incantation' : undefined) ?? 0 : 'tire' in t ? valeurNonLiee(t) : de(t.dice));
 
-/** Le DR que lit un terme `{ sl }` ou une échelle `PerSL` : celui du Test courant, ou celui du Test d'Incantation (`de`). LRCC 23 l.235 */
+/** Le DR que lit un terme `{ sl }` ou une échelle `PerSL` : celui du Test courant, ou celui que nomme
+ *  `de`. LRCC 23 l.235 ; CRB 070 l.77 */
 function drLu(drs: DrsDuCtx, de: PerSL['de']): number | undefined {
-  if (de !== 'incantation') return drs.sl;
-  return drs.drDIncantation ?? drDIncantationNonLie();
+  if (de === 'incantation') return drs.drDIncantation ?? drDIncantationNonLie();
+  if (de === 'surincantation') return drs.drDeSurincantation ?? drDeSurincantationNonLie();
+  return drs.sl;
 }
 
 /** Un DR d'Incantation lu hors d'un contexte de lancer qui le pose : anomalie de portée, jamais un 0 muet. */
 export function drDIncantationNonLie(): never {
   throw new Error(`#5363 — DR du Test d'Incantation lu hors du contexte d'un lancer qui le pose (OpsCtx.drDIncantation, ctxDuLancer).`);
+}
+
+/** Un DR versé en Surincantation lu hors d'un contexte de lancer qui le pose : anomalie de portée, jamais un 0 muet. */
+function drDeSurincantationNonLie(): never {
+  throw new Error(`#7377 — DR versé à l'option d'un Sort lu hors du contexte d'un lancer qui le pose (OpsCtx.drDeSurincantation, ctxDuLancer).`);
 }
 
 /** Un terme `surLaCible` évalué sans référent de cible : anomalie de portée, jamais un 0 muet. #6215 */

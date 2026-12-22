@@ -8,7 +8,14 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { catalogueDeTest, MAINS_NUES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import {
+  catalogueDeTest,
+  MAINS_NUES_DE_TEST,
+  REGLES_DE_MAGIE,
+  REGLES_DES_FLUX,
+  TABLES_DE_SURINCANTATION,
+  type LivreDeTest,
+} from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ETATS_DU_COMBAT, LOCALISATION_DU_COMBAT } from '../engine/armesDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -77,6 +84,8 @@ const CAT = catalogueDeTest({
     drapeau('combat-plafond-avantage-bi', 'LDB 14 l.197'),
     { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', ref: 'LDB 14 l.198', group: 'Combat', kind: 'param', default: 10, min: 1, max: 20 },
     { type: 'reglesOptionnelles', id: 'priere-repetee-peche', label: 'Péché d’une Prière répétée', ref: 'LDB 41 l.17', maison: 'fixture', group: 'Prières', kind: 'param', default: 1, min: 0, max: 3 }],
+  'regles.json': REGLES_DE_MAGIE,
+  'surincantation.json': TABLES_DE_SURINCANTATION,
   'localisation.json': LOCALISATION_DU_COMBAT,
   'etats.json': [...ETATS_DU_COMBAT, { id: 'a-terre', type: 'etats', label: 'À terre', marqueCouleur: '#6a6a90', source: SOURCE }],
   'stakes.json': [enjeu('colere-des-dieux', 'combat'), enjeu('incantation-imparfaite-table', 'combat'), enjeu('focalisation-test', 'flux')],
@@ -365,7 +374,7 @@ describe('Surincantation en Durée (LDB 47 l.28-31)', () => {
     const H = pion('h', 'heros', 0, [LANCEUR]);
     const A = pion('a', 'heros', 1);
     combat([H, A, pion('e', 'ennemi', 8)]);
-    const t = lancer(H, A, S, jet({ sl: 4, niRequired: 2 }), { overcast: { range: 0, zone: 0, duration: 1, targets: 0, damage: 0 } } as Partial<PendingCast>);
+    const t = lancer(H, A, S, jet({ sl: 4, niRequired: 2 }), { overcast: { range: 0, zone: 0, duration: 1, targets: 0, damage: 0, option: 0 } } as Partial<PendingCast>);
     expect(t).toEqual([INC(H, S, { id: 'lance', dr: 4 }), EFF(relu(A.id), S, { rounds: 6 })]);
   });
 });

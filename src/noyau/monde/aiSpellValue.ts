@@ -20,7 +20,8 @@ import { bonus, effectiveChar, forceDuPorteur } from '../../engine/characteristi
 import { armourPhysiqueAt } from '../../engine/armourBypass';
 import { attackTestOf, combatValue, attackModifiers, combineMods, psychDRAdjust, woundsFromHit, type AttackModOpts } from '../../engine/combat';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
-import { missileDamage } from '../../engine/magic';
+import { degatsDuProjectile, missileDamage } from '../../engine/magic';
+import { overcastSourceOf } from '../../engine/overcast';
 import { formulaExpectation, applyOps, opSansObjet, type GameOp } from '../../engine/ops';
 import { slBonus, type DrsDuCtx } from '../../engine/formule';
 import { makeRNG } from '../../engine/dice';
@@ -42,7 +43,7 @@ type SpellData = EntreeDuDataset<'spells'>;
 const AVG_DR = 1;
 /** DR MÉDIAN supposé pour l'échelle « +N DR » d'une op de sort scorée hors jet (PerSL), quel que soit le Test qu'elle lit. */
 const MED_DR = 2;
-const DRS_MEDIANS: DrsDuCtx = { sl: MED_DR, drDIncantation: MED_DR };
+const DRS_MEDIANS: DrsDuCtx = { sl: MED_DR, drDIncantation: MED_DR, drDeSurincantation: 0 };
 /** Graine du RNG de `cloneSousLesOps`, semé à neuf à chaque clone : le score d'un buff ne dépend ni de
  *  l'ordre des évaluations, ni des dés de la partie. */
 const GRAINE_DU_CLONE = 1;
@@ -118,13 +119,12 @@ const bodyPA = (target: Combatant, cat: Catalogue): number => Math.max(0, armour
 /** Blessures réellement RÉCUPÉRABLES par un soin (PB manquants, ≥0). */
 const missingWounds = (c: Combatant): number => Math.max(0, c.wounds.max - c.wounds.current);
 
-/** Composante de Projectile magique (flag `missile`, hors `GameOp`) : `Dégâts + BFM + DR moyen`, mitigée
- *  BE/PA selon `ignoreBE/ignorePA` (LDB 46 l.99-101), plancher 0. 0 si non-missile (ou pas de cible). */
+/** Composante de Projectile magique (flag `missile`, hors `GameOp`) : ses Dégâts au DR moyen, sans Surincantation
+ *  (`degatsDuProjectile`), mitigés BE/PA selon `ignoreBE/ignorePA` (LDB 46 l.99-101), plancher 0. 0 si non-missile (ou pas de cible). */
 function missileComponent(caster: Combatant, target: Combatant | null, spell: SpellData, cat: Catalogue): number {
   const md = missileDamage(spell);
   if (!md) return 0;
-  const bfm = finite(bonus(effectiveChar(caster, 'force-mentale', cat)), 0);
-  let dmg = md.damage + bfm + AVG_DR;
+  let dmg = finite(degatsDuProjectile(caster, md.damage, AVG_DR, 0, overcastSourceOf(spell), cat), md.damage);
   if (target) dmg -= (md.ignoreBE ? 0 : finite(bonus(effectiveChar(target, 'endurance', cat)), 0)) + (md.ignorePA ? 0 : bodyPA(target, cat));
   return Math.max(0, dmg);
 }

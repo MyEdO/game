@@ -215,7 +215,7 @@ import {
   incantationArcane,
   knowsCastingSkill,
 } from '../engine/magic';
-import { type OvercastAxis, overcastSourceOf, extraTargetCapacity, overcastDurationParts } from '../engine/overcast';
+import { type OvercastAxis, SANS_SURINCANTATION, overcastSourceOf, extraTargetCapacity, overcastDurationParts } from '../engine/overcast';
 import { ligneSansJet, cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { dispellableSpellsOn } from '../engine/dispel';
 import { type Applique, type FaitApplique, entreeDeFait } from '../engine/faits';
@@ -2604,7 +2604,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
     const pc = garanti(get().pendingCast, 'pendingCast', 'Surincantation');
     const spell = garanti(entreeDe('spells', pc.spellId, get().catalogue), pc.spellId, 'Surincantation');
     const source = overcastSourceOf(spell);
-    const oc = pc.overcast ?? { range: 0, zone: 0, duration: 0, targets: 0, damage: 0 };
+    const oc = pc.overcast ?? SANS_SURINCANTATION;
     const next = { ...oc, [axis]: pas };
     // Cible RÉDUITE : on élague les désignations au-delà de la nouvelle capacité (alloc ⊥ désignation).
     const caster = actorIn(get(), pc.casterId);
@@ -2800,6 +2800,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       surincantationDuree: surincantation('duration'),
       surincantationCibles: surincantation('targets'),
       surincantationDegats: surincantation('damage'),
+      surincantationOption: surincantation('option'),
       /** Les cibles ÉLIGIBLES (portée surincantée comprise, éveillées, LDB 47), dans la capacité SOURCE-AWARE : pas ×
        *  cible initiale (×initial arcane/miracle) ; pas × 1 (bénédiction). Une liste hors de ces bornes est refusée. */
       ciblesSupplementaires: (ids) => {
@@ -3322,6 +3323,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
           durationBonusRounds: ocDur.bonusRounds,
           overcastDurationSteps: pc.overcast?.duration ?? 0,
           overcastDamageSteps: pc.overcast?.damage ?? 0,
+          drDeSurincantation: pc.overcast?.option ?? 0,
           overcastZoneSteps: pc.overcast?.zone ?? 0,
           chosenTableRolls: pc.chosenTableRolls,
           conjureForm: pc.conjureForm,

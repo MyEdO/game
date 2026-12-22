@@ -159,6 +159,13 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     });
   });
 
+  it('SURINCANTATION — la catégorie Codex des lignes de chaque table vient de l’exposition', () => {
+    const tables = catalogueDuProcessus()['surincantation.json'];
+    expect(Object.fromEntries(tables.map((t) => [t.id, categorieDeLaNiche('surincantation.json', suiteDesEntrees(t.id))]))).toEqual({
+      surincantation: 'surincantation', 'surincantation-crb': 'surincantationCrb',
+    });
+  });
+
   it('INCIDENTS DE MONTE — chaque suite mécanique porte exactement les entrées que le moteur nommait (EDOC 07)', () => {
     const incidents = collectionDuCatalogue('incidentsMonture', catalogueDuProcessus());
     const porteuses = (pred: (m: NonNullable<(typeof incidents)[number]['mount']>) => unknown): string[] =>

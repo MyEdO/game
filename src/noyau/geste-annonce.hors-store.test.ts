@@ -7,7 +7,14 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { elanFixe } from '../engine/elan.testkit';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { catalogueDeTest, MAINS_NUES_DE_TEST, REGLES_DE_GUERISON, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import {
+  catalogueDeTest,
+  MAINS_NUES_DE_TEST,
+  REGLES_DE_GUERISON,
+  type LivreDeTest,
+  REGLES_DE_MAGIE,
+  TABLES_DE_SURINCANTATION,
+} from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LOCALISATION_DU_COMBAT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
 import { depense, reserve } from '../data/catalogueAvec.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -51,7 +58,8 @@ const catalogue = catalogueDeTest({
     { type: 'reglesOptionnelles', id: 'combat-frappe-mortelle', label: 'Frappe Mortelle', ref: 'LDB 14 l.9', group: 'Combat', kind: 'flag', default: false },
     { type: 'reglesOptionnelles', id: 'magie-vdm-incantation', label: 'Incantation révisée', ref: 'VDM 02 l.5-7', group: 'Magie', kind: 'flag', default: false },
   ],
-  'regles.json': [...REGLES_DE_GUERISON,
+  'surincantation.json': TABLES_DE_SURINCANTATION,
+  'regles.json': [...REGLES_DE_GUERISON, ...REGLES_DE_MAGIE,
     { id: 'course', type: 'regles', label: 'Course', desc: 'Course de fixture.', source: SOURCE,
       tests: [{ id: 'courir', label: 'Course', source: SOURCE, test: { skill: { id: 'athletisme' }, difficulty: 'accessible' } }] },
   ],

@@ -18,7 +18,7 @@ import { emptyScene } from './monde/scene';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, REGLES_DE_MAGIE, TABLES_DE_SURINCANTATION } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import { selectedAttackOption } from './combatManeuvers';
 import type { ActiveEffect, Combatant, Weapon } from '../engine/types';
@@ -40,7 +40,9 @@ const CAT = catalogueDeTest({
     { id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation du test', ref: 'VDM 02 l.5-7',
       group: 'Magie', kind: 'flag', default: false },
   ],
+  'surincantation.json': TABLES_DE_SURINCANTATION,
   'regles.json': [
+    ...REGLES_DE_MAGIE,
     { id: 'avantage', type: 'regles', label: 'Avantage de test', desc: '', source: SOURCE,
       rangees: [{ id: 'par-point', label: 'Avantage', valeur: 10, famille: 'jet' }] },
     ...LIVRE_DES_COMPETENCES['regles.json'],

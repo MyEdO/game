@@ -23,8 +23,9 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import type { DifficultyShown } from '../engine/combat';
 import { ciblesBasculees } from './reglagesDuJet';
 import { attackTestLabel, attackTestOf, isHelplessTarget, rangeBandId } from '../engine/combat';
-import { castInfo, incantationArcane, isMagicMissile, missileDamage } from '../engine/magic';
-import { bonus, bonusDeForce, effectiveChar } from '../engine/characteristics';
+import { castInfo, degatsDuProjectile, incantationArcane, isMagicMissile, missileDamage } from '../engine/magic';
+import { overcastSourceOf } from '../engine/overcast';
+import { bonusDeForce } from '../engine/characteristics';
 import { effectiveRange } from '../engine/weaponDamage';
 import { isOutOfAction, refusVerrouDAction } from '../engine/conditions';
 import { refusActionDepensee, refusHorsDEtatDAgir, refusPriereImposee } from './refusDuTour';
@@ -39,7 +40,6 @@ import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { isInanimate, isStructure, structureImmune } from '../engine/structures';
-import { overcastSourceOf } from '../engine/overcast';
 import { tileKey, type Pt } from './monde/path';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { distanceDeCombat, distanceDeContact } from './monde/footprint';
@@ -334,8 +334,8 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
     skill: testSkillLabel(castInfo(spell), cat),
     base: pv.base,
     mod: pv.target - pv.base,
-    // Dégâts d'un Projectile AVANT DR (evaluateMissile : sort + DR + BFM) — parité arme (Force incluse).
-    dmg: dmg ? dmg.damage + bonus(effectiveChar(active, 'force-mentale', cat)) : null,
+    // Dégâts d'un Projectile AVANT DR et Surincantation — parité arme (Force incluse).
+    dmg: dmg ? degatsDuProjectile(active, dmg.damage, 0, 0, overcastSourceOf(spell), cat) : null,
   };
 }
 

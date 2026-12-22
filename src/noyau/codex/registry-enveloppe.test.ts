@@ -193,6 +193,7 @@ const CLES: Record<string, string> = {
   "obsessions": '06f42ede145518a6',
   "reglesOptionnelles": '1c5ecb5575a73f57',
   "surincantation": '865800cac699c951',
+  "surincantationCrb": '865800cac699c951',
   "structureCriticals": 'ed935a21da6026cc',
   "artilleryMisfire": 'ed935a21da6026cc',
   "riverPerils": '8d0caf6fd088004a',
@@ -351,6 +352,7 @@ const FORME: Record<string, string> = {
   "obsessions": 'id label sub',
   "reglesOptionnelles": 'desc id label maison meta source sub',
   "surincantation": 'id label meta source sub',
+  "surincantationCrb": 'id label meta source sub',
   "structureCriticals": 'desc id label meta sub',
   "artilleryMisfire": 'desc id label meta sub',
   "riverPerils": 'id label source sub',
@@ -396,6 +398,7 @@ const PARTIELS: string[] = [
   "sea-perils.json#1",
   "sea-perils.json#2",
   "sea-weather.json#2",
+  "surincantation.json#0",
   "water-exposure.json#0",
 ];
 

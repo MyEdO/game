@@ -169,11 +169,11 @@ import sizesRawJson from './sizes.json';
 // que `sizes`/`waterExposure`) : le document que lit `data/arcanePhenomena.ts` (lu par
 // `engine/magicEnvironment.ts`), sans index précalculé — une édition Compendium reste visible en direct.
 import { arcanePhenomenaData } from './arcanePhenomena';
-// V9 #1318 : registre des règles optionnelles (`engine/policy.ts`, tableau RACINE) et Tableau de
-// Surincantation (VDM 02, tableau NICHÉ dans `{source,ref,table}`) — importés comme les autres
+// V9 #1318 : registre des règles optionnelles (`engine/policy.ts`, tableau RACINE) et Tableaux de
+// Surincantation (VDM 02, CRB 070, rangées NICHÉES sous `entries`) — importés comme les autres
 // datasets migrés du CODE en donnée, MÊME module JSON singleton que leur lecteur moteur.
 import { OPTIONAL_RULES } from '../engine/policy';
-import { VDM_OVERCAST } from './surincantation';
+import { SURINCANTATION_CRB, SURINCANTATION_VDM } from './surincantation';
 import { ARTILLERY_MISFIRE } from './artilleryMisfire';
 import ventsJson from './vents-tourbillonnants.json';
 import type * as vents from './schemas/defs/vents-tourbillonnants';
@@ -322,11 +322,12 @@ const ARRAYS = {
   // offre au type `regle` (#2820).
   regles,
   // V9 #1318 : registre des RÈGLES OPTIONNELLES (tableau RACINE de `reglesOptionnelles.json`) —
-  // MÊME référence que `engine/policy.ts::OPTIONAL_RULES` (singleton JSON) ; Tableau de
-  // Surincantation (VDM 02) NICHÉ dans `surincantation.json` (sous `entries`, même patron que
-  // `drivingMishap`/`drunkenness`), MÊME référence que celle lue par `engine/overcast.ts`.
+  // MÊME référence que `engine/policy.ts::OPTIONAL_RULES` (singleton JSON) ; Tableaux de
+  // Surincantation (VDM 02, CRB 070) : les rangées des documents de `surincantation.json`, adressées par leur id
+  // (patron de `imparfaiteMineure`), MÊME référence que celle lue par `engine/overcast.ts`.
   reglesOptionnelles: OPTIONAL_RULES,
-  surincantation: VDM_OVERCAST,
+  surincantation: SURINCANTATION_VDM,
+  surincantationCrb: SURINCANTATION_CRB,
   // #1467 L1b V-FLIP-TABLE : deux tableaux déjà EXPOSÉS au Codex (`artilleryMisfire`,
   // `ventsTourbillonnants`) qui n'étaient pas ÉDITABLES — même couture que leurs 13 frères, aucun
   // régime à part. La collection des Vents est celle du document que la composition du jeu reçoit.

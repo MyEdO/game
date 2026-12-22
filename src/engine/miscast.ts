@@ -18,7 +18,7 @@
  * chargement + résolution. Ajouter/régler une entrée = éditer le JSON, jamais ce fichier.
  */
 import { findTableEntry, tableOuverte, type DeDeTable } from './tables';
-import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { categorieDeLaNiche } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
@@ -30,6 +30,7 @@ import { poserEnjeu, type Flow } from './flowCore';
 import { deDeTirageDe, type RangeeDe } from '../data/schemas/rangees';
 import type * as miscastDef from '../data/schemas/defs/miscast';
 import { garanti } from '../lib/garanti';
+import { politiqueDIncantation } from './politiqueDIncantation';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { MsgKey } from '../i18n';
 import type { CodexTarget } from './ruleRefs';
@@ -101,9 +102,6 @@ function lierLesOps(ops: readonly OpAuPeche[], sin: number, cat: Catalogue): Gam
 const FICHIER_DES_MISCAST: typeof miscastDef.file = 'miscast.json';
 export const miscastTables = (cat: Catalogue) => cat[FICHIER_DES_MISCAST] ?? [];
 
-const TABLE_IDS_LDB = { mineure: 'miscast-mineure', majeure: 'miscast-majeure' } as const;
-const TABLE_IDS_VDM = { mineure: 'miscast-mineure-vdm', majeure: 'miscast-majeure-vdm' } as const;
-
 /** Catégorie Codex des LIGNES d'une table déclarée : celle de la niche `[id].entries` de son document
  *  (`categorieDeLaNiche`, dérivée de l'exposition) ; `undefined` pour une table que le Codex n'expose pas. */
 export const categorieDesLignesDeLaTable = (tableId: string): string | undefined =>
@@ -116,7 +114,7 @@ const rangeeDe = (tableId: string, rowId: string): CodexTarget =>
 /** LDB 46 l.34-80 · LDB 40 l.52-89 · VDM 02 l.218-263 */
 export function miscastTableId(severity: MiscastSeverity, cat: Catalogue): string {
   if (severity === 'colere') return 'miscast-colere';
-  return (regle('magie-vdm-incantation', cat) ? TABLE_IDS_VDM : TABLE_IDS_LDB)[severity];
+  return politiqueDIncantation('tables', cat)[severity].id;
 }
 
 /** Le dé de tirage d'une table déclarée — le `die` VIVANT de son document. */

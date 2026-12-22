@@ -1179,6 +1179,23 @@ function fichesDeTableMiscast(
   return rangees.map((e) => miscastRowItem(e, de, cat));
 }
 
+/** Les paliers de la table de Surincantation `tableId`. VDM 02 l.205-215 ; CRB 070 l.81-91 */
+function fichesDeSurincantation(tableId: string, cat: Catalogue): CodexItem[] {
+  const table = cat[surincantation.file]?.find((t) => t.id === tableId);
+  if (!table) return [];
+  return table.entries.map((r) => ({
+    id: r.id, label: r.label, sub: tr('codex.fiche.drDepensesSurUneColonne'),
+    meta: facts(
+      fact(tr('codex.fiche.cibleAdditionnelle'), `+${r.targets}`),
+      fact(tr('codex.fiche.degatEnPlus'), `+${r.damage}`),
+      fact(tr('codex.fiche.porteeEtendue'), tr('codex.fiche.portee2', { range: r.range })),
+      fact(tr('codex.fiche.zdeEtendue'), r.zone === 1 ? tr('codex.fiche.zdeListee') : `${r.zone} × ZdE`),
+      fact(tr('codex.fiche.dureeProlongee'), r.duration === 1 ? tr('codex.fiche.dureeListee') : tr('codex.fiche.duree2', { duration: r.duration })),
+    ),
+    source: src(table.source, cat),
+  }));
+}
+
 /** Portée d'un modificateur de Test/NI environnemental (Domaines/Vent dominant/Magie du Chaos/Sorts
  *  nommés…) → texte compact, liens Domaine/Sort résolus par `refLabel`. */
 function phenomenonScopeLabel(scope: PhenomenonScope | CastingNumberScope | undefined, cat: Catalogue): string | undefined {
@@ -3074,21 +3091,11 @@ const CODEX_SPECS = {
   },
   surincantation: {
     label: 'codex.fiche.tableauDeSurincantationVdm', group: 'tables', sourceRef: 'VDM 02',
-    build: (_bibliotheque, cat) => {
-      const tableau = cat[surincantation.file];
-      if (!tableau) return [];
-      return rangeesDe<typeof surincantation>(tableau).map((r) => ({
-        id: r.id, label: r.label, sub: tr('codex.fiche.drDepensesSurUneColonne'),
-        meta: facts(
-          fact(tr('codex.fiche.cibleAdditionnelle'), `+${r.targets}`),
-          fact(tr('codex.fiche.degatEnPlus'), `+${r.damage}`),
-          fact(tr('codex.fiche.porteeEtendue'), tr('codex.fiche.portee2', { range: r.range })),
-          fact(tr('codex.fiche.zdeEtendue'), r.zone === 1 ? tr('codex.fiche.zdeListee') : `${r.zone} × ZdE`),
-          fact(tr('codex.fiche.dureeProlongee'), r.duration === 1 ? tr('codex.fiche.dureeListee') : tr('codex.fiche.duree2', { duration: r.duration })),
-        ),
-        source: src(tableau.source, cat),
-      }));
-    },
+    build: (_bibliotheque, cat) => fichesDeSurincantation('surincantation', cat),
+  },
+  surincantationCrb: {
+    label: 'codex.fiche.tableauDeSurincantationCrb', group: 'tables', sourceRef: 'CRB 070',
+    build: (_bibliotheque, cat) => fichesDeSurincantation('surincantation-crb', cat),
   },
   structureCriticals: {
     ordre: 'livre', label: 'codex.fiche.critiquesDeStructure', genre: 'codex.genre.critiquesDeStructure', group: 'effets',

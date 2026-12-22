@@ -755,9 +755,9 @@ describe('Magie — compétences Avancées (gating)', () => {
     const chanteur = caster({ intelligence: 40 }, [{ id: 'langue', spec: 'magick', characteristic: 'intelligence' as const, advances: 10 }]);
     const castT = { roll: 40, target: 50, base: 50, success: verdictFixe(true), sl: drFixe(1), isDouble: false };
     const gagne = counterspellOutcomeFrom(chanteur, { roll: 10, target: 80, success: verdictFixe(true), sl: drFixe(7), isDouble: false }, castT);
-    expect([gagne.dispelled, gagne.casterNetSL]).toEqual([true, -6]);
+    expect([gagne.dispelled, gagne.drDuSort]).toEqual([true, -6]);
     const perdu = counterspellOutcomeFrom(chanteur, { roll: 90, target: 40, success: verdictFixe(false), sl: drFixe(-5), isDouble: false }, castT);
-    expect([perdu.dispelled, perdu.casterNetSL], '« le DR du Test opposé »').toEqual([false, 6]);
+    expect([perdu.dispelled, perdu.drDuSort], '« le DR du Test opposé »').toEqual([false, 6]);
   });
 
   it('Dissipation : seul un SORT se dissipe — pas une Prière (LDB 46 « Si un Sort vous cible »)', () => {

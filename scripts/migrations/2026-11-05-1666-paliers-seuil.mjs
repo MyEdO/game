@@ -6,7 +6,7 @@
  * GESTE : dans chaque palier de `CIBLES`, la clé d'avant devient `seuil`, à la même position, valeur
  * inchangée.
  *
- * ENTRÉES : `src/data/surincantation.json`, `src/data/calendarPhases.json`,
+ * ENTRÉES : `src/data/calendarPhases.json`,
  * `projets/jeu-de-role/campagnes/diligence/diligence-projet.json` (les seules données lues et écrites).
  * IDEMPOTENT : un palier qui porte déjà `seuil` sans la clé d'avant n'a aucun geste ; rejouée sur
  * l'état final, rien ne s'écrit.
@@ -27,7 +27,6 @@ const serialiserProjet = (doc) => `${JSON.stringify(doc, null, 1)}\n`;
 
 /** Fichier → clé d'avant, paliers du document, cardinal imprimé par le livre (table close), sérialiseur. */
 const CIBLES = [
-  { rel: 'src/data/surincantation.json', avant: 'dr', paliers: (d) => d.entries, cardinal: { n: 7, ref: 'VDM 02 l.209-215' }, serialiser: serializeDataset },
   { rel: 'src/data/calendarPhases.json', avant: 'start', paliers: (d) => d, serialiser: serializeDataset },
   {
     rel: 'projets/jeu-de-role/campagnes/diligence/diligence-projet.json',

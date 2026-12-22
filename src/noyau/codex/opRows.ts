@@ -51,14 +51,17 @@ const textRow = (o: GameOp | OpAppliquee, cat: Catalogue): RangeeDOp => ({ t: 't
  */
 export type OpRowCtx = DrsDuCtx;
 
+/** Le DR du contexte que nomme `PerSL.de`. */
+const DR_DE = { incantation: 'drDIncantation', surincantation: 'drDeSurincantation' } as const satisfies Record<NonNullable<PerSL['de']>, keyof DrsDuCtx>;
+
 /** Quantité d'État telle qu'`applyOps` l'appliquera une fois le DR connu (`ops.ts` : `Math.max(1,
  *  value + slBonus(ctx, valuePerSL))`) — MÊME arithmétique, jamais une seconde. `undefined` quand
  *  le DR est inconnu ou que la base n'est pas un littéral (dé, Bonus de Caractéristique). */
 function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, ctx: OpRowCtx | undefined): number | undefined {
-  if (perSL == null || (perSL.de === 'incantation' ? ctx?.drDIncantation : ctx?.sl) == null) return undefined;
+  if (perSL == null || ctx?.[perSL.de ? DR_DE[perSL.de] : 'sl'] == null) return undefined;
   const base = value ?? 1;
   if (typeof base !== 'number') return undefined;
-  return Math.max(1, base + slBonus(ctx!, perSL));
+  return Math.max(1, base + slBonus(ctx, perSL));
 }
 
 /** Une op → SA ligne Codex. Ancre nominative quand un id résout dans une catégorie EXISTANTE, sinon

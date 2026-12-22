@@ -4,7 +4,7 @@
  * Un Rituel est un Sort ; il ne s'en distingue que par un TAG (`SpellData.isRitual`), lu pour
  * composer le `CastingNumberSubject.kind` que les portées `kinds:['sort'|'rituel']` départagent.
  * Deux modificateurs curés en dépendent :
- *  - grimoire — `GRIMOIRE_NI_MODS` (`src/noyau/combatFlow.ts`), `VDM 12 l.646-647` ;
+ *  - grimoire — `niDuGrimoire` de la règle `incantation`, `VDM 12 l.646-647` ;
  *  - complexe Cairnapan — `arcane-phenomena.json`, `VDM 14 l.489`.
  *
  * Le piège que ce test ferme : le tag vivait dans l'interface TS SANS exister au `strictObject` du
@@ -17,7 +17,7 @@ import { spells } from './index';
 import { arcanePhenomena } from './arcanePhenomena';
 import { castingNumberOf } from '../engine/magic';
 import { effectiveCastingNumber, type CastingNumberMod } from '../engine/castingNumber';
-import { GRIMOIRE_NI_MODS } from '../engine/grimoire';
+import { politiqueDIncantation } from '../engine/politiqueDIncantation';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
@@ -50,8 +50,9 @@ describe('NI — une portée `kinds:[\'rituel\']` MORD sur une entrée taguée',
 
   it('grimoire (`VDM 12 l.646-647`) : ×2 pour un Sort, ×4 pour un Rituel', () => {
     const base = asRituel().cn as number;
-    expect(castingNumberOf(sort(), {}, GRIMOIRE_NI_MODS)).toBe(base * 2);
-    expect(castingNumberOf(asRituel(), {}, GRIMOIRE_NI_MODS)).toBe(base * 4);
+    const auGrimoire = politiqueDIncantation('niDuGrimoire', catalogueDuProcessus());
+    expect(castingNumberOf(sort(), {}, auGrimoire)).toBe(base * 2);
+    expect(castingNumberOf(asRituel(), {}, auGrimoire)).toBe(base * 4);
   });
 
   it('complexe Cairnapan (`VDM 14 l.489`) : le NI des Rituels de Ghyran est divisé, celui des Sorts NON', () => {
