@@ -276,7 +276,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
       ok: false,
       erreurs: expect.arrayContaining([
         expect.stringContaining('careerLevels.json'),
-        expect.stringContaining(`la carrière « ${id} » doit porter les niveaux 1, 2, 3 et 4 une fois chacun`),
+        expect.stringContaining(`la carrière « ${id} » n’a aucun niveau`),
       ]),
     });
     expect(carrieres).toEqual(existantes);

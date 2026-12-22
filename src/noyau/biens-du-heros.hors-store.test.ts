@@ -28,7 +28,7 @@ const ID_DE_SORTE = idDeFixtureSousCatalogue('serviceDeLieu', 'maison-de-test', 
 const sorte = () => ({ id: ID_DE_SORTE });
 const mention = (): MentionDuPorteur => ({ nature: 'immeuble', label: 'Maison de test', sorte: sorte(), nombre: 1 });
 const CARRIERE = brouillonComplet().careerId;
-const NIVEAU_1 = collectionDuCatalogue('careerLevels', BASE).find((l) => l.career.id === CARRIERE && l.level === 1)!;
+const NIVEAU_1 = collectionDuCatalogue('careerLevels', BASE).find((l) => l.career?.id === CARRIERE && l.level === 1)!;
 const CATALOGUE = catalogueAvecDotations(BASE, CARRIERE, { niveau: [...NIVEAU_1.trappings, { label: 'Maison de test', nature: 'immeuble', sorte: sorte() }] });
 
 const BOURG = lieuDeTest('bourg');

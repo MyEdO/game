@@ -130,7 +130,7 @@ export function schemasDuChapitre(chapitre, { book, fichier }) {
       if (!estSchemaDeProgression(table)) continue
       const defaut = defautDeSchema(table)
       /** @type {Record<string, { col: string, characteristic: string }[]>} */
-      const lv = { 1: [], 2: [], 3: [], 4: [] }
+      const lv = { 1: [], 2: [], 3: [], 4: [], 5: [] }
       if (defaut == null) {
         const enTetes = lireEnTetes(table.headers)?.enTetes ?? []
         table.rows[0].forEach((cellule, i) => {
@@ -200,7 +200,8 @@ export function auditProgressionSchemas(sources = {}) {
   const schemas = sources.schemas ?? /** @type {NonNullable<typeof duSource>} */ (duSource).schemas
   const livres = sources.schemas ? [...new Set(schemas.map((s) => s.book))] : /** @type {NonNullable<typeof duSource>} */ (duSource).livres
   const careers = /** @type {any[]} */ (sources.careers ?? readJson('careers.json'))
-  const levels = /** @type {any[]} */ (sources.careerLevels ?? readJson('careerLevels.json'))
+  // Un niveau alternatif (`alternatifA`) n'est pas du Schéma de Progression de sa Carrière.
+  const levels = /** @type {any[]} */ (sources.careerLevels ?? readJson('careerLevels.json')).filter((l) => !l.alternatifA)
 
   /** @type {Map<string, string>} livre qui imprime les niveaux, donc le Schéma, de chaque Carrière */
   const livreDesNiveaux = new Map()
@@ -295,10 +296,11 @@ export function auditProgressionSchemas(sources = {}) {
     if (page !== s.page) {
       folioEcarts.push({ career: career.id, book: s.book, declare: page ?? null, imprime: s.page })
     }
-    for (const n of /** @type {const} */ ([1, 2, 3, 4])) {
+    for (const n of /** @type {const} */ ([1, 2, 3, 4, 5])) {
       const marques = s.lv[n]
       const source = marques.map((m) => m.characteristic).sort()
       const lvl = levelOf.get(`${career.id}::${n}`)
+      if (lvl == null && marques.length === 0) continue // niveau que ni le schéma ni la donnée ne portent
       const json = lvl ? [...(lvl.characteristics ?? [])].sort() : null
       if (json != null && json.join('|') === source.join('|')) continue
       violations.push({

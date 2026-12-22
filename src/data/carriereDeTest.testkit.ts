@@ -6,6 +6,42 @@
 import { poserLeDataset } from './datasetDeTest.testkit';
 import { idDeFixture } from './idDeFixture.testkit';
 import type { Status } from '../engine/money';
+import { CHAR_KEYS } from '../engine/types';
+import type { LivreDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
+import type { Id } from './schemas/grammaire/ref';
+
+type NiveauDeTest = NonNullable<LivreDeTest['careerLevels.json']>[number];
+const SOURCE = { book: 'livre-de-base', page: 1 };
+
+/** Les niveaux propres `premier` à `dernier` de la carrière `carriere`, au Schéma de Progression, sans contenu, chacun au
+ *  Standing de son rang. */
+export const niveauxDeTest = (carriere: Id<'career'>, premier: number, dernier: number): NiveauDeTest[] =>
+  Array.from({ length: dernier - premier + 1 }, (_, i) => premier + i).map((level) => ({
+    id: `${carriere}-${level}`, type: 'careerLevels', label: `Rang ${level}`, career: { id: carriere }, level, skills: [], talents: [], trappings: [],
+    characteristics: level === premier ? CHAR_KEYS.slice(0, premier + 2) : [CHAR_KEYS[level + 1]], status: { tier: 'bronze', standing: level }, source: SOURCE,
+  }));
+
+/** Un niveau alternatif des niveaux `alternatifA`, sans contenu. */
+export const alternatifDeTest = (id: string, alternatifA: readonly string[], champs: Partial<NiveauDeTest> = {}): NiveauDeTest => ({
+  id, type: 'careerLevels', label: 'Variante', alternatifA: [...alternatifA], skills: [], talents: [], trappings: [],
+  status: { tier: 'argent', standing: 1 }, source: SOURCE, ...champs,
+} as NiveauDeTest);
+
+/** Trois carrières de fixture : `etude` aux niveaux 1 à 5, `suite` aux niveaux 3 à 5 qui la prolonge, `autre` aux niveaux 1 à 4 ;
+ *  `variante`, alternatif du niveau 2 de `etude` et de `autre`. */
+export function lignesDeTest() {
+  const [etude, suite, autre] = ['etude-de-test', 'suite-de-test', 'autre-de-test'].map((nom) => idDeFixture('career', nom));
+  const variante = 'variante-de-test';
+  const carriere = (id: string, champs: object = {}) => ({ id, type: 'careers' as const, label: id, desc: 'Carrière de test.', class: { id: 'lettres' as const }, source: SOURCE, ...champs });
+  const livre = {
+    'careers.json': [carriere(etude), carriere(suite, { prolonge: { id: etude } }), carriere(autre)],
+    'careerLevels.json': [
+      ...niveauxDeTest(etude, 1, 5), ...niveauxDeTest(suite, 3, 5), ...niveauxDeTest(autre, 1, 4),
+      alternatifDeTest(variante, [`${etude}-2`, `${autre}-2`], { races: ['nain'] }),
+    ],
+  } satisfies LivreDeTest;
+  return { etude, suite, autre, variante, livre };
+}
 
 /** Pose pour chaque test du fichier la carrière de fixture `nom`, un niveau par Statut de `statuts` (par défaut, un seul
  *  niveau, Bronze 1), sa Compétence, de gain, et son Talent ; rend l'id de la carrière et celui du Talent. */
@@ -13,13 +49,12 @@ export function poserLaCarriereDeTest(nom: string, statuts: readonly Status[] = 
   const carriere = idDeFixture('career', nom);
   const competence = idDeFixture('skill', `${nom}-competence`);
   const talent = idDeFixture('talent', `${nom}-talent`);
-  const source = { book: 'livre-de-base', page: 1 };
-  poserLeDataset('skills', (livre) => [...livre, { id: competence, type: 'skills', label: `${nom} compétence`, characteristic: 'sociabilite', acces: 'base', specs: [], source }]);
-  poserLeDataset('talents', (livre) => [...livre, { id: talent, type: 'talents', label: `${nom} talent`, max: 1, test: null, specs: [], source }]);
-  poserLeDataset('careers', (livre) => [...livre, { id: carriere, type: 'careers', label: nom, class: { id: livre[0].class.id }, source }]);
+  poserLeDataset('skills', (livre) => [...livre, { id: competence, type: 'skills', label: `${nom} compétence`, characteristic: 'sociabilite', acces: 'base', specs: [], source: SOURCE }]);
+  poserLeDataset('talents', (livre) => [...livre, { id: talent, type: 'talents', label: `${nom} talent`, max: 1, test: null, specs: [], source: SOURCE }]);
+  poserLeDataset('careers', (livre) => [...livre, { id: carriere, type: 'careers', label: nom, class: { id: livre[0].class.id }, source: SOURCE }]);
   poserLeDataset('careerLevels', (livre) => [...livre, ...statuts.map((status, i) => ({
     id: `${carriere}-${i + 1}`, type: 'careerLevels' as const, label: nom, career: { id: carriere }, level: i + 1, skills: [{ id: competence }], talents: [{ id: talent }],
-    trappings: [], characteristics: ['sociabilite' as const], status, source, ...(i === 0 ? { gain: { id: competence } } : {}),
+    trappings: [], characteristics: ['sociabilite' as const], status, source: SOURCE, ...(i === 0 ? { gain: { id: competence } } : {}),
   }))]);
   return { carriere, talent };
 }

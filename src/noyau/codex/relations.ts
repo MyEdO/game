@@ -27,6 +27,7 @@ import { ouverts, pasDeDonnee } from '../../data/schemas/grammaire/descente';
 import { espaceDe, reperesDuParse, TYPES, type TypeEntite } from '../../data/schemas/grammaire/ref';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue, type CleDeListe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { libelleDAuteur } from '../../data/schemas/catalogue/libelles';
+import { projectionsDuNiveau } from '../../data/schemas/catalogue/porteurs';
 import type { SourceRef } from '../../data/schemas/grammaire/valeurs';
 import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -129,14 +130,15 @@ const sourcesDesReferences = SCHEMA_DEFS.flatMap(({ file, famille, schema, meta 
   return [{ categorie, fichier: file, schema: entree }];
 });
 
-function referantDe(categorie: string, entree: EntreeNommee, cat: Catalogue): Referrer | undefined {
-  if (categorie === 'careerLevels') {
-    const niveau = entree as EntreeDuDataset<'careerLevels'>;
-    const carriere = entreeDe('careers', niveau.career.id, cat);
-    return carriere && { category: 'careers', id: carriere.id, label: carriere.label, detail: `N${niveau.level}` };
-  }
+/** Les référents de l'entrée `entree` : un par carrière d'un Niveau (`projectionsDuNiveau`), elle-même ailleurs. */
+function referantsDe(categorie: string, entree: EntreeNommee, cat: Catalogue): Referrer[] {
+  if (categorie === 'careerLevels')
+    return projectionsDuNiveau(entree as EntreeDuDataset<'careerLevels'>, cat).flatMap(({ career, level }) => {
+      const carriere = entreeDe('careers', career.id, cat);
+      return carriere ? [{ category: 'careers', id: carriere.id, label: carriere.label, detail: `N${level}` }] : [];
+    });
   const label = categorie === 'siegeEngines' ? libelleDUnEnginAuCodex(entree.id, cat) : entree.label;
-  return { category: categorie, id: entree.id, label };
+  return [{ category: categorie, id: entree.id, label }];
 }
 
 /** États INFLIGÉS — ops `condition` des effets (Sort = Flow ; Trait/Qualité/Talent/Domaine =
@@ -165,9 +167,8 @@ const graph = memoDuCodex((bibliotheque, cat) => {
       ?? ((bibliotheque[fichier] as readonly EntreeNommee[] | undefined) ?? []).map((e) => effectiveDans(categorie, e, cat));
     const ciblesParEntree = projeterInversesCodex(schema, entrees, cat);
     ciblesParEntree.forEach((cibles, rang) => {
-      const by = referantDe(categorie, entrees[rang], cat);
-      if (!by) return;
-      for (const { type, id, detail } of cibles) inverser(type, id, by, detail);
+      for (const by of referantsDe(categorie, entrees[rang], cat))
+        for (const { type, id, detail } of cibles) inverser(type, id, by, detail);
     });
   }
 
@@ -178,7 +179,7 @@ const graph = memoDuCodex((bibliotheque, cat) => {
 
   for (const [category, objets] of Object.entries(equipements)) {
     for (const t of objets) {
-      const by = referantDe(category, t, cat)!;
+      const [by] = referantsDe(category, t, cat);
       for (const q of resolveQualities({ qualities: t.qualities, subType: t.subType?.id }, cat)) inverser('quality', q.id, by);
     }
   }

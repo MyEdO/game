@@ -35,7 +35,7 @@ import { mutationsAtSpawn } from './traits/dispatch';
 import { tableDeTalents } from '../data/schemas/catalogue/creation';
 import { poolDeSpecs, refLueSous } from '../data/schemas/catalogue/ids';
 import type { AdvancementRef } from '../data/schemas/catalogue/libelles';
-import { levelsForCareer, tailleDuTalent } from '../data/schemas/catalogue/porteurs';
+import { levelsForCareer, tailleDuTalent, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { especeDApparence } from './authoringAppearance';
 import type { RefDesignee, RefASpecialisation } from '../data/schemas/grammaire/ref';
 import {
@@ -72,7 +72,6 @@ import { variationAleatoire, variationTiree, type VariationDeCaracteristique } f
 import { cocherLaDotationDeRang } from './casesDeCarriere';
 
 type SpeciesData = EntreeDuDataset<'species'>;
-type CareerLevelData = EntreeDuDataset<'careerLevels'>;
 
 /** Caractéristique d'une Compétence (skills.json) par `id` STABLE — LDB 09 : valeur de Test =
  *  Caractéristique + avances. (≠ re-lookup par libellé — multilangue-safe.) */
@@ -251,7 +250,7 @@ export interface CompetenceDeCarriere {
 
 /** Les Compétences de carrière de départ (LDB 05 l.535) : un emplacement par entrée du Niveau 1, puis les
  *  ajouts des Talents (LDB 10 l.70, l.745, l.891 ; LDB 11 l.204) qu'aucune entrée ne tient déjà (`cle`). */
-export function competencesDeCarriere(level: CareerLevelData | undefined, hero: Combatant, specChoices: Record<AdresseDeCreation, string> = {}, cat: Catalogue = catalogueDuProcessus()): CompetenceDeCarriere[] {
+export function competencesDeCarriere(level: NiveauDeCarriere | undefined, hero: Combatant, specChoices: Record<AdresseDeCreation, string> = {}, cat: Catalogue = catalogueDuProcessus()): CompetenceDeCarriere[] {
   const out: CompetenceDeCarriere[] = [];
   const refs = level?.skills ?? [];
   const slots = level ? skillSlots([level], level.level, cat) : [];
@@ -484,7 +483,7 @@ const fluxDuNiveau = (seed: number, niveau: number, quoi: string): RNG => fluxDe
 
 /** Désigne l'emplacement du Niveau `niveau` que tient le Talent de carrière `ref` de `hero`, ou refuse un Talent qu'aucun
  *  emplacement libre du Niveau ne couvre. LDB 05 l.535 ; LDB 10 l.17 */
-function designerLeTalentDeCarriere(hero: Combatant, careerId: string, levels: readonly CareerLevelData[], niveau: number, { id: talentId, spec }: RefDesignee, cat: Catalogue): void {
+function designerLeTalentDeCarriere(hero: Combatant, careerId: string, levels: readonly NiveauDeCarriere[], niveau: number, { id: talentId, spec }: RefDesignee, cat: Catalogue): void {
   const tSlots = talentSlots(levels, niveau, cat);
   const all = [...skillSlots(levels, niveau, cat), ...tSlots];
   const designations = designationsFor(hero, careerId, cat);
@@ -514,7 +513,7 @@ function designerLeJoker(hero: Combatant, careerId: string, slot: CareerSlot, sl
  *  les plus augmentées d'abord, jusqu'à `CAREER_SKILLS_ADVANCED` (un emplacement à choix non désigné est désigné au dé,
  *  `designerLeJoker`) ; faute d'en tenir un, un Talent du Niveau tiré au dé (`talentTire`). Chaque tirage prend son flux
  *  de la graine `seed` (`fluxDuNiveau`). Mute `hero`. */
-function acheverLeNiveau(hero: Combatant, sp: Pick<SpeciesData, 'baseChar'>, careerId: string, levels: readonly CareerLevelData[], niveau: number, seed: number, cat: Catalogue): void {
+function acheverLeNiveau(hero: Combatant, sp: Pick<SpeciesData, 'baseChar'>, careerId: string, levels: readonly NiveauDeCarriere[], niveau: number, seed: number, cat: Catalogue): void {
   const req = careerCompletionAdvances(niveau);
   const caracs = caracteristiquesDeLEspece(sp);
   for (const k of new Set(availableChars(levels, niveau).filter((k) => caracs.includes(k)))) {

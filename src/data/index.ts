@@ -1275,7 +1275,7 @@ export type { PorteurDeSexe } from './schemas/catalogue/libelles';
 export function careerLabelFor(c: { career?: string } & PorteurDeSexe): PlayerText {
   return careerLabelForSousCatalogue(c, catalogueDuProcessus());
 }
-export function levelsForCareer(careerId: string): readonly CareerLevelData[] {
+export function levelsForCareer(careerId: string): readonly porteursSousCatalogue.NiveauDeCarriere[] {
   return porteursSousCatalogue.levelsForCareer(careerId, catalogueDuProcessus());
 }
 export function skillIdByLabel(label: string, cat: Catalogue): string {

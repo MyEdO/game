@@ -961,7 +961,7 @@ export { catalogueDu } from '../engine/catalogueDu';
 export { tailleEcrite } from '../engine/croissances';
 export { coeurDeLaPartie, entreeDe, regleDuPanneau, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
 export { blessuresAuxArmesOffertes, regimeDesBlessures } from '../engine/regimeDesBlessures';
-export { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+export { alternatifsDe, levelsForCareer, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 export { libelleDeCouleur } from '../data/schemas/catalogue/creation';
 export { choixDeLaSpec } from '../data/schemas/catalogue/choix';
 export { estSpecialisable } from '../data/schemas/catalogue/ids';

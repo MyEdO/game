@@ -20,11 +20,11 @@
 import { CHAR_LABELS, type CharKey, type Combatant } from './types';
 import { bonus } from './characteristics';
 import { advancementLabel, refLabel, type AdvancementRef } from '../data/schemas/catalogue/libelles';
-import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { levelsForCareer, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
 import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, refLueSous, refusDeSpec, specsLuesSous } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { domainSpellsKnown } from './grimoire';
@@ -114,9 +114,7 @@ export function slotOptionsFromRef(category: 'skills' | 'talents', a: Advancemen
 }
 
 /** Ce que les emplacements d'un Niveau de Carrière lisent : son rang, ses Compétences et ses Talents. */
-type CareerLevelData = EntreeDuDataset<'careerLevels'>;
-
-export type EmplacementsDuNiveau = Pick<CareerLevelData, 'level' | 'skills' | 'talents'>;
+export type EmplacementsDuNiveau = Pick<NiveauDeCarriere, 'level' | 'skills' | 'talents'>;
 
 function slotsOfLevel(level: EmplacementsDuNiveau, kind: 'skill' | 'talent', cat: Catalogue): CareerSlot[] {
   const refs = kind === 'skill' ? level.skills : level.talents;
@@ -165,7 +163,7 @@ export function talentSlotsUpTo(levels: readonly EmplacementsDuNiveau[], level: 
 }
 
 /** Caractéristiques de carrière disponibles : cumul des niveaux ≤ courant (LDB 07 l.43). */
-export function availableChars(levels: readonly Pick<CareerLevelData, 'level' | 'characteristics'>[], level: number): CharKey[] {
+export function availableChars(levels: readonly Pick<NiveauDeCarriere, 'level' | 'characteristics'>[], level: number): CharKey[] {
   return levels.filter((l) => l.level <= level).flatMap((l) => l.characteristics);
 }
 

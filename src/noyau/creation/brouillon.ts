@@ -110,7 +110,7 @@ import { procedureDe, type CharMode, type Gain, type MethodeTenue } from './proc
 import { type RefDesignee, type RefASpecialisation, memeSpecialisation } from '../../data/schemas/grammaire/ref';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { advancementLabel, refLabel, trappingRefLabel, type AdvancementRef } from '../../data/schemas/catalogue/libelles';
-import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
+import { levelsForCareer, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import {
   coeurDeLaPartie,
@@ -136,7 +136,6 @@ import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
 
 type SpeciesData = EntreeDuDataset<'species'>;
 type CareerData = EntreeDuDataset<'careers'>;
-type CareerLevelData = EntreeDuDataset<'careerLevels'>;
 /** Le jet de carrière puis son second lancer si une variante a été tirée. AA 02 l.109-113 ; VDM 03 l.17-19 */
 interface JetDeCarriere { roll: number; id: string; second?: { roll: number; id: string } }
 
@@ -355,11 +354,11 @@ export const draftPorteur = (d: CreatorDraft, cat: Catalogue = catalogueDuProces
   return sp ? porteurDeLEspece(sp, cat) : {};
 };
 /** Le niveau `niveau` de la carrière du brouillon, le premier par défaut. */
-export const draftLevel = (d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): CareerLevelData | undefined =>
+export const draftLevel = (d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): NiveauDeCarriere | undefined =>
   levelsForCareer(d.careerId, cat).find((l) => l.level === niveau);
 /** Caractéristiques de carrière du Niveau 1 (clés `CharKey` stables) sur lesquelles se répartissent
  *  les 5 Augmentations gratuites de création (LDB 05 l.459). La donnée EST déjà en `CharKey`
- *  (« CT », « F »… ; cf. le champ characteristics de CareerLevelData). SOURCE UNIQUE
+ *  (« CT », « F »… ; cf. le champ characteristics de NiveauDeCarriere). SOURCE UNIQUE
  *  partagée par la grille d'allocation et `validateStep` (plus de re-dérivation divergente). */
 export const careerCharKeys = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CharKey[] => {
   const niveau = draftLevel(d, 1, cat);

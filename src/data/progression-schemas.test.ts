@@ -172,6 +172,21 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
     expect(ko.violations.map((v) => `${v.career} ${v.level} ${v.motif}`)).toEqual(['arpenteur 4 affectation-divergente']);
   });
 
+  it('la table d’origine se compare aux niveaux déclarés, alternatifs écartés', () => {
+    const lieu = { book: LIVRE, page: 76 };
+    const [schema] = schemasDuChapitre(parseChapitre(bloc(76, 'ARPENTEUR').join('\n')), { book: LIVRE, fichier: FICHIER });
+    const marque = (characteristic: string) => ({ col: characteristic, characteristic });
+    const auditer = (cinquieme: string) => auditProgressionSchemas({
+      schemas: [{ ...schema, lv: { ...schema.lv, 5: [marque('dexterite')] } }],
+      careers: [{ id: 'arpenteur', label: 'Arpenteur', source: lieu }],
+      careerLevels: [
+        ...[...NIVEAUX, [cinquieme]].map((characteristics, i) => ({ career: { id: 'arpenteur' }, level: i + 1, source: lieu, characteristics })),
+        { id: 'variante', alternatifA: ['arpenteur-2'], source: { book: 'autre-livre', page: 3 }, characteristics: ['sociabilite'] },
+      ],
+    }).violations.map((v) => `${v.career} ${v.level} ${v.motif}`);
+    expect([auditer('dexterite'), auditer('intelligence')]).toEqual([[], ['arpenteur 5 affectation-divergente']]);
+  });
+
   it('le CLI est vert sur une donnée déclarée fidèle à sa table', () => {
     const r = cliSur(donneeDeFixture());
     expect([r.status, r.stderr]).toEqual([0, '']);
