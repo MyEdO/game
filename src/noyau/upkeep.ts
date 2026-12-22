@@ -102,6 +102,7 @@ import { fireClockTriggers } from './clockHooks';
 import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { bus, EVT } from './bus';
+import { harmoniserLesBetes } from './dressageDInterlude';
 import { compagnieAuMonde, compagnieParId, herosPlaces, reserveDuGroupe, reserveSoumiseALEntretien } from './compagnies';
 import { lieuALaBorne, noteDuService, sceneDuLogement, sejourClos, sejourEnAttente, serviceDuLieu, type ServiceDuLieu } from './lieuDeLaReserve';
 import { cotisationDeLaCompagnie, faitsDuMouvement, payFromGroup, refusDuMontant, type Cotisation } from './bourseFlow';
@@ -764,6 +765,7 @@ export function runDailyUpkeep(
         lines.push(...lignesDEntretien(lignes, b.id));
       }
       set({ possessions: possessionsDesBetesTouchees(get()) });
+      lines.push(...harmoniserLesBetes(get, set));
       for (const { entree, heros, lieu: borne, services } of reserveDuJour) {
         const h = quotidien ? inBattleId(etat.battle, heros.id) ?? heros : heros;
         if (h.dead) continue;

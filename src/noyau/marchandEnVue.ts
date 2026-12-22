@@ -15,8 +15,8 @@ import { isShieldTrapping } from '../engine/items';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
+import { catalogEntryOf } from '../engine/articles';
 import {
-  catalogEntryOf,
   ficheDeLArticle,
   contexteDAchat,
   devisDeVente,

@@ -18,7 +18,7 @@
 import { INDICE_TEMPLATE } from '../../engine/indiceDeLInstance';
 import { dureeEnJours } from '../../engine/clock';
 import { avecSigne } from '../../lib/avecSigne';
-import type { Flow } from '../../data/schemas/defs-scenes/effets';
+import { libelleEffet, type Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Condition, EffectOp, PartySelector } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { donneDuTalentSchema } from '../../data/schemas/defs/talents';
@@ -1065,9 +1065,9 @@ export const dureeDeLaFeuille = (e: EffectOp, cat: Catalogue = catalogueDuProces
 export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): string {
   switch (f.kind) {
     case 'effet': {
-      const e = f.effet as EffectOp;
-      if (e && e.type === 'ops') return `${e.ops.map((op) => humanizeOp(op, cat)).filter(Boolean).join(' ; ')}${dureeDeLaFeuille(e, cat)}`;
-      return (f.effet as { type?: string }).type ?? '';
+      const e = f.effet;
+      if (e.type === 'ops') return `${e.ops.map((op) => humanizeOp(op, cat)).filter(Boolean).join(' ; ')}${dureeDeLaFeuille(e, cat)}`;
+      return libelleEffet(e.type);
     }
     case 'sequence': return f.etapes.map((s) => humanizeFlow(s, etats, cat)).filter(Boolean).join(' ; ');
     case 'si': {

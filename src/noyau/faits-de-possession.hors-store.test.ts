@@ -195,7 +195,7 @@ describe('les entrées dites par un fait (P2)', () => {
 
   it('la commande livrée à l’ouverture de l’intermède dit +1 de l’objet commandé, sous « Passer commande » (LDB 23 l.182)', () => {
     enScene([heros('a', 'Anna')]);
-    set({ pendingOrders: [{ heroId: 'a', trappingId: OBJET }] } as never);
+    set({ pendingOrders: [{ heroId: 'a', articleId: OBJET }] } as never);
     const entrees = ajoutees(() => get().ouvrirLInterlude(1));
     expect(possessions(entrees)).toEqual([{ cible: 'a', valeur: 1, objet: { trapping: OBJET, nom: nomDe(OBJET) } }]);
     expect(entrees.find((e) => e.sorte === 'fait')).toMatchObject({ source: { libelle: 'Passer commande' } });
