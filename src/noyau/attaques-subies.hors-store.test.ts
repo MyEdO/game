@@ -43,6 +43,7 @@ import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { critiquesDe, texteDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
+import type { EntreeDuJournal } from '../engine/journal';
 import { navireVise } from './navireOps';
 import { membreDuBord } from './shipCrew';
 import { composerLeJeu } from '../hote/catalogue';
@@ -683,15 +684,16 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id });
   });
 
-  /** La ligne d'Oups ! de `nom` pour l'entrée `effet` du Tableau des Oups !. */
-  const ligneDOups = (nom: string, effet: string) => (l: string) => l.startsWith(t('cf.oups', { name: nom, effet: '' })) && l.includes(effet.slice(0, 20));
+  /** L'entrée est-elle la rangée `id` du Tableau des Oups !, tirée par `nom` ? */
+  const rangeeDOups = (nom: string, id: string) => (e: EntreeDuJournal) => e.sorte === 'donnee' && e.cible.category === 'oups' && e.cible.id === id && e.detail?.nature === 'maladresse' && e.detail.nom === nom;
+  const PERD_SON_ACTION = 'vous-lachez-ou-ratez-vous-perdez-votre-prochaine-action';
 
   it('Maladresse de l’assaillant (66, double raté), Oups ! 75 : son attaque suivante est décomptée sans jet : LDB 14 l.19, l.28', () => {
     const { banc } = serieOuverte([66, 23, 75], 3);
     defendre(banc, 5);
     const s = banc.getState();
     const nom = nomDe(s.serieSubie!.assaillant);
-    const oups = s.journal.findIndex((e) => ligneDOups(nom, 'Vous ne tenez pas votre arme')(texteDe(e)));
+    const oups = s.journal.findIndex(rangeeDOups(nom, PERD_SON_ACTION));
     expect(oups, s.journal.map((e) => texteDe(e)).join(' | ')).toBeGreaterThanOrEqual(0);
     const assaillant = s.serieSubie!.assaillant;
     expect(s.journal.slice(oups + 1), 'après la rangée, la pose du tour perdu, puis rien : l’attaque décomptée se tait').toEqual([{
@@ -707,7 +709,8 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const { banc } = serieOuverte([66, 23, 95], 3);
     defendre(banc, 5);
     const s = banc.getState();
-    expect(s.journal.map((e) => texteDe(e))).toContain(t('cf.maladresseSeSonne'));
+    expect(faitsDe(s.journal)).toContainEqual(expect.objectContaining({ genre: 'etat', id: 'sonne', valeur: 1 }));
+    expect(s.journal.find((e) => e.sorte === 'fait' && e.fait.genre === 'etat')).toMatchObject({ source: { entite: { kind: 'regle', id: 'maladresse-tableau-des-oups' } } });
     expect(s.serieSubie!.assaillant.conditions).toContainEqual({ id: 'sonne', value: 1 });
     expect(s.serieSubie).toMatchObject({ restantes: 2 });
   });
@@ -725,7 +728,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const { banc, H } = serieOuverte([20, 23, 75], 3);
     maladresseDuHeros(banc);
     const s = banc.getState();
-    expect(s.journal.map((e) => texteDe(e)).some(ligneDOups(H.label, 'Vous ne tenez pas votre arme')), s.journal.map((e) => texteDe(e)).join(' | ')).toBe(true);
+    expect(s.journal.some(rangeeDOups(H.label, PERD_SON_ACTION)), s.journal.map((e) => texteDe(e)).join(' | ')).toBe(true);
     expect(s.party[0].loseNextAction).toEqual({ kind: 'regle', id: 'maladresse-tableau-des-oups', cause: 'perdue' });
     expect(s.serieSubie).toMatchObject({ restantes: 2 });
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });

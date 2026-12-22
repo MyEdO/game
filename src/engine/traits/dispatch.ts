@@ -217,6 +217,17 @@ export interface SourceDeSauvegarde {
   id: string;
 }
 
+/** Le seuil d'une sauvegarde « 1d10 ≥ Indice » : l'Indice, ce qui l'offre, et si un Dôme l'octroie. LDB 85 l.98, l.278 ;
+ *  LDB 47 l.410 ; LDB 60 l.30 */
+export interface SeuilDeSauvegarde {
+  indice: number;
+  source: SourceDeSauvegarde;
+  dome: boolean;
+}
+
+/** Le `total` d'un dé atteint-il l'Indice du `seuil` : la sauvegarde tient. LDB 85 l.98, l.278 ; LDB 47 l.410 ; LDB 60 l.30 */
+export const seuilAtteint = (seuil: Pick<SeuilDeSauvegarde, 'indice'>, total: number): boolean => total >= seuil.indice;
+
 /** LDB 47 l.410 ; LDB 60 l.30-32 */
 export function formatWardSave(source: SourceDeSauvegarde, indice: number | string, cat: Catalogue = catalogueDuProcessus()): string {
   const label = source.kind === 'trait' ? traitLabelById(source.id, cat) : (entreeDe('qualities', source.id, cat)?.label ?? source.id);

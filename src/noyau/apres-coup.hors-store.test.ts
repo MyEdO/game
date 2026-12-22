@@ -27,12 +27,15 @@ import { makeRNG } from '../engine/dice';
 import type { Combatant, Weapon } from '../engine/types';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const g = () => banc.getState();
+/** Les Maladresses au journal de combat, du porteur nommé `nom`. */
+const maladressesDe = (nom: string): number =>
+  g().battle!.log.filter(({ entree }) => entree.sorte === 'donnee' && entree.detail?.nature === 'maladresse' && entree.detail.nom === nom).length;
 const CH = { 'capacite-de-combat': 45, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const arme = (uid: string, label: string, qualities: { id: string; value?: number }[] = []): Weapon =>
   ({ uid, name: label, label, type: 'melee', damage: { plusBF: true, flat: 4 }, qualities }) as unknown as Weapon;
@@ -186,8 +189,7 @@ describe('après-coup — le cas suspendu rejoint le témoin (#1508 T3b-4)', () 
     monte('maladresseEnnemiMJ', null);
     const trace = jouer();
     expect(trace.filter((t) => t.startsWith('jetDeMaladresse:')), trace.join(' | ')).toEqual(['jetDeMaladresse:e(Dague)']);
-    const log = g().battle!.log.map((l) => texteDe(l.entree));
-    expect(log.filter((l) => l.startsWith('e — Maladresse !')), log.join(' | ')).toHaveLength(1);
+    expect(maladressesDe('e')).toBe(1);
   });
 
   it('réaction de Porte-Bouclier sur un coup suspendu : jouée APRÈS l’application, le repoussé reste désengagé', () => {
@@ -243,8 +245,7 @@ describe('Maladresse de l’ATTAQUANT : une écriture, au temps `oupsAttaquant` 
     g().jetLancer('maladresse');
     g().jetValider('maladresse');
     expect(g().battle!.acted, 'la suite (Action de la manœuvre gratuite rendue) joue après la Maladresse').toBe(false);
-    const log = g().battle!.log.map((l) => texteDe(l.entree));
-    expect(log.filter((l) => l.startsWith('h — Maladresse !')), log.join(' | ')).toHaveLength(1);
+    expect(maladressesDe('h')).toBe(1);
   });
 });
 
@@ -422,6 +423,6 @@ describe('deux Maladresses du même porteur dans une séquence', () => {
       avanceEtapeCascade(g);
       expect(g().pendingCascade?.participants.find((s) => s.id === attendu)?.committed ?? true, `${attendu} résolue`).toBe(true);
     }
-    expect(g().battle!.log.filter((l) => texteDe(l.entree).startsWith('e — Maladresse !'))).toHaveLength(2);
+    expect(maladressesDe('e')).toBe(2);
   });
 });

@@ -25,7 +25,7 @@ const GESTES: readonly GesteJoue[] = [
   { verbe: 'placerUnCritique', cible: F, circonstance: 'enDefense' }, { verbe: 'placerUnCritique', cible: F, circonstance: 'malgreLaDefaite' },
   { verbe: 'placerUnCritique', cible: F, circonstance: 'enDefense', piege: { parade: P, lame: O } },
   { verbe: 'auContact', cible: F, choix: 'contact' }, { verbe: 'auContact', cible: F, choix: 'normal' }, { verbe: 'auContact', cible: F, choix: null },
-  { verbe: 'agirEnPremier' }, { verbe: 'agirEnPremier', rapide: true },
+  { verbe: 'agirEnPremier' }, { verbe: 'agirEnPremier', rapide: true }, { verbe: 'agirEnDernier' },
   { verbe: 'franchir', passage: 'escalade' }, { verbe: 'franchir', passage: 'rebord' },
   { verbe: 'virerDeBord', cap: 'NE' }, { verbe: 'avancer', cases: 2, cap: 'S' },
   { verbe: 'accepterLOffre', offre: fixtureText('Offre') }, { verbe: 'accepterLOffre', offre: fixtureText('Offre'), lieu: fixtureText('Échoppe') },

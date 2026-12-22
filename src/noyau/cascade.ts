@@ -55,11 +55,8 @@ import type {
   Cloture,
   Suite,
   StepEvaluation,
-  SeuilDeSauvegarde,
 } from './pendings';
 import type { RollParticipant } from './rollFlowFactory';
-import { formatWardSave } from '../engine/traits/dispatch';
-import { t } from '../i18n';
 import { refuserGeste } from './refusVisible';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglages';
@@ -448,29 +445,6 @@ function lireLaTable(def: TableStepDef, decl: CascadeTableDecl, de: CascadeDeRes
   }
   const row = findTableEntry(def.rows, die);
   return { roll: de.roll, die, id: row.id, lines: def.lines(die, ctx) };
-}
-
-/**
- * LA LECTURE EN SEUIL d'un dé déjà tombé (#1508) — JUMELLE de `lireEnTable` : même tirage (`roulerDe`),
- * troisième lecture. Ici le total est confronté à un INDICE déclaré SUR l'étape (`CascadeDeDecl.seuil`) :
- * `total ≥ indice` → sauvé (`LDB 85 l.98`, `LDB 85 l.278`, `LDB 47 l.410`). Le TOTAL est le dé EFFECTIF,
- * comme il l'est pour le lookup d'une table — la même convention pour les trois lectures.
- *
- * La LIGNE de journal est rendue ICI, à l'unique graphie du seuil (`formatWardSave`) : un dé JETÉ s'ÉCRIT,
- * qu'il sauve ou non — sans la ligne du raté, le porteur voit ses Blessures tomber sous sa propre
- * protection sans que rien ne le lui explique. PURE (aucun état lu).
- */
-export function lireEnSeuil(seuil: SeuilDeSauvegarde, de: CascadeDeResult, nom: PlayerText): { sauve: boolean; ligne: string } {
-  const sauve = de.total >= seuil.indice;
-  return {
-    sauve,
-    ligne: t(sauve ? 'cf.sauvegardeReussie' : 'cf.sauvegardeRatee', {
-      name: nom,
-      roll: de.total,
-      trait: formatWardSave(seuil.source, seuil.indice),
-      src: seuil.dome ? t('cf.sauvegardeDuDome') : '',
-    }),
-  };
 }
 
 /**
@@ -919,7 +893,8 @@ function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean
   // journal pour SEULE surface. Le total (et son unité) y figure : c'est lui qui fait la conséquence.
   if (unwitnessed && !step.participants && step.de?.result) {
     const { roll, total } = step.de.result;
-    out.push({ sorte: 'de', nom: nomDuPas, ...(step.label ? { libelle: step.label } : {}), roll, total, ...(step.de.unite ? { unite: step.de.unite } : {}) });
+    const { unite, seuil } = step.de;
+    out.push({ sorte: 'de', nom: nomDuPas, ...(step.label ? { libelle: step.label } : {}), roll, total, ...(unite ? { unite } : {}), ...(seuil ? { seuil } : {}) });
   }
   return out;
 }

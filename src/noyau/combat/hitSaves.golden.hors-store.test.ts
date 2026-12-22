@@ -80,23 +80,21 @@ describe('GOLDEN — sauvegardes post-touche (applyAttackResult)', () => {
     const suspended = applyAttackResult(banc.getState, banc.setState, atk, demon, atk.weapons?.[0] ?? ({ label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as Weapon), meleeHit());
     const draine = draineEtLit(banc.getState); // la fenêtre est jouée : c'est LÀ que le 1d10 tombe
     const after = banc.getState().battle!;
-    expect(draine.slice(after.log.length), 'la fenêtre ne dit rien que le journal ne dise').toEqual([]);
+    expect(draine.slice(after.log.length), 'la rangée du dé dit son verdict').toEqual(['8 ≥ Démoniaque (8+)']);
     const lues = after.log.map((l) => redigerLEntree(l.entree));
     const e = after.combatants.find((c) => c.id === 'e1')!;
-    const lines = after.log.map((l) => `${l.kind}:${l.entree.sorte === 'ligne' ? l.entree.texte : l.entree.sorte === 'coup' ? redigerLEntree(l.entree) : Object.values(l.entree).join(' ')}`);
+    const lines = after.log.map((l) => `${l.kind}:${l.entree.sorte}`);
     const rngProbe = battleRng().int(1, 100);
     expect({ suspended: suspended === MAIN_RENDUE, before, woundsAfter: e.wounds.current, lines, lues, rngProbe }).toMatchInlineSnapshot(`
       {
         "before": 20,
         "lines": [
-          "information:de Démon Sauvegarde 8 8",
-          "attaque:Hardi touche le Démon (Corps).",
-          "information:Démon ignore le coup — sauvegarde 1d10 : 8 ≥ Démoniaque (8+).",
+          "information:de",
+          "attaque:coup",
         ],
         "lues": [
-          "Démon — Sauvegarde : dé 8, soit 8.",
-          "Hardi touche le Démon (Corps).",
-          "Démon ignore le coup — sauvegarde 1d10 : 8 ≥ Démoniaque (8+).",
+          "Démon — Sauvegarde : dé 8, soit 8 ≥ Démoniaque (8+).",
+          "Hardi touche le Démon, mais la sauvegarde ignore le coup.",
         ],
         "rngProbe": 33,
         "suspended": true,
@@ -117,21 +115,19 @@ describe('GOLDEN — sauvegardes post-touche (applyAttackResult)', () => {
     const suspended = applyAttackResult(banc.getState, banc.setState, shooter, target, bow, meleeHit());
     const draine = draineEtLit(banc.getState); // la fenêtre est jouée : c'est LÀ que le 1d10 tombe
     const after = banc.getState().battle!;
-    expect(draine.slice(after.log.length), 'la fenêtre ne dit rien que le journal ne dise').toEqual([]);
+    expect(draine.slice(after.log.length), 'la rangée du dé dit son verdict').toEqual(['7 ≥ Protection (6+) du Dôme']);
     const lues = after.log.map((l) => redigerLEntree(l.entree));
     const t = after.combatants.find((c) => c.id === 'h1')!;
-    const lines = after.log.map((l) => `${l.kind}:${l.entree.sorte === 'ligne' ? l.entree.texte : l.entree.sorte === 'coup' ? redigerLEntree(l.entree) : Object.values(l.entree).join(' ')}`);
+    const lines = after.log.map((l) => `${l.kind}:${l.entree.sorte}`);
     const rngProbe = battleRng().int(1, 100);
     expect({ suspended: suspended === MAIN_RENDUE, before, woundsAfter: t.wounds.current, lines, lues, rngProbe }).toMatchInlineSnapshot(`
       {
         "before": 15,
         "lines": [
-          "tir:Hardi touche le Démon (Corps).",
-          "information:Couvert ignore le coup — sauvegarde 1d10 : 7 ≥ Protection (6+) du Dôme.",
+          "tir:coup",
         ],
         "lues": [
-          "Hardi touche le Démon (Corps).",
-          "Couvert ignore le coup — sauvegarde 1d10 : 7 ≥ Protection (6+) du Dôme.",
+          "Hardi touche le Démon, mais la sauvegarde ignore le coup.",
         ],
         "rngProbe": 1,
         "suspended": true,

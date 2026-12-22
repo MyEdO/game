@@ -9,6 +9,7 @@ import type { CascadeApplier } from './cascade';
 import type { Applique } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { recapDe } from './recapLine';
+import { lectureDuTotal } from './jetsEnVue';
 import type { Jeu } from './etat';
 import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings';
 import { modificateurDeDifficulte, type Difficulty } from '../engine/types';
@@ -130,8 +131,8 @@ function jetteLeDe(get: () => Jeu, cur: CascadeStep, poser?: PoseDe): void {
  * JOUE UNE ÉTAPE de la cascade active, comme un joueur : elle est LANCÉE (bande → chaque rangée non
  * roulée ; table ou dé nu → son dé ; jet → son dé — chacun POSÉ par `poser` s'il le fixe), TRANCHÉE
  * (choix → `choisir`, sinon son défaut authoré), puis VALIDÉE ; une Maladresse ou un Test de scène se tire et
- * s'applique par les verbes de son flux (`jetLancer(jet)`, `jetValider(jet)`). Rend le `kind` de l'étape jouée
- * (`undefined` si aucune cascade active).
+ * s'applique par les verbes de son flux (`jetLancer(jet)`, `jetValider(jet)`). `auDeTombe` lit la fenêtre entre les dés et
+ * la validation. Rend le `kind` de l'étape jouée (`undefined` si aucune cascade active).
  *
  * Pilote CANONIQUE de la cascade en test (#1426) : une copie par fichier dérive, et c'est ainsi qu'un
  * flux refondu se voit reproché SA refonte par un pilote périmé. Les copies qui restent sont MESURÉES
@@ -142,7 +143,7 @@ function jetteLeDe(get: () => Jeu, cur: CascadeStep, poser?: PoseDe): void {
  * se présente ici en `'affichage'` : rien à lancer, on valide — le kit n'a AUCUNE branche pour la
  * politique du socle, il joue ce que la fenêtre offre.
  */
-export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: ChoisitCle): string | undefined {
+export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: ChoisitCle, auDeTombe?: () => void): string | undefined {
   const p = get().pendingCascade;
   if (!p) return undefined;
   const cur = p.participants[p.cursor];
@@ -173,6 +174,7 @@ export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: Cho
     const apres = get().pendingCascade?.participants[get().pendingCascade!.cursor];
     if (apres?.options && apres.chosen == null) get().jetRegler('cascade', 'choix', choisir?.(apres) ?? apres.defaultChoice ?? apres.options[0].key, apres.id);
   }
+  auDeTombe?.();
   if (cur) get().jetValider('cascade');
   else get().fenetreFermer('cascade');
   return cur?.kind;
@@ -214,8 +216,8 @@ export function draineCascade(get: () => Jeu, max = 200, poser?: PoseDe, choisir
  * le `journal` d'exploration ET le `battle.log` (un combat ouvert route là ses conséquences,
  * `combatLog.journaliser` : c'est la surface que le joueur regarde en combat, le journal d'exploration
  * n'y étant pas ouvrable) — ENTIERS (les lignes d'avant la séquence comptent : un flux en écrit avant
- * d'ouvrir), ET celles que portent ses ÉTAPES — conséquences (`outcome`) et charge de révélation
- * (`reveal.lines`). Ce qu'une fenêtre montre ne passe pas par le journal : une révélation
+ * d'ouvrir), ET celles que portent ses ÉTAPES — le dé lu contre son seuil, conséquences (`outcome`) et charge de
+ * révélation (`reveal.lines`). Ce qu'une fenêtre montre ne passe pas par le journal : une révélation
  * porte SES lignes sur SON étape, et les lire au journal ne prouverait rien de ce que le joueur voit.
  *
  * Les étapes sont relues à CHAQUE pas (une étape apparaît en cours de route, une autre reçoit sa
@@ -228,12 +230,12 @@ export function draineEtLit(get: () => Jeu, lire: (e: EntreeDuJournal) => string
     for (const s of get().pendingCascade?.participants ?? []) {
       // Une révélation porte SES lignes deux fois (charge `reveal` + conséquence rendue) : c'est UN
       // rendu, pas deux — sans quoi « combien de fois le joueur l'a-t-il lu ? » compterait faux.
-      const lignes = [...new Set([...(s.outcome ?? []).map((l) => lire(l.entree)), ...(s.reveal?.lines ?? []).map((l) => lire(l))])];
+      const lignes = [...new Set([...(s.de?.seuil && s.de.result ? [lectureDuTotal(s.de, s.de.result.total)] : []), ...(s.outcome ?? []).map((l) => lire(l.entree)), ...(s.reveal?.lines ?? []).map((l) => lire(l))])];
       if (lignes.length) parEtape.set(s.id, lignes);
     }
   };
   capte();
-  for (let i = 0; i < max && get().pendingCascade; i++) { avanceEtapeCascade(get); capte(); }
+  for (let i = 0; i < max && get().pendingCascade; i++) { avanceEtapeCascade(get, undefined, undefined, capte); capte(); }
   return [...get().journal.map((e) => lire(e)), ...(get().battle?.log ?? []).map((e) => lire(e.entree)), ...[...parEtape.values()].flat()];
 }
 

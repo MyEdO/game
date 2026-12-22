@@ -270,7 +270,7 @@ describe('Incident de tir d’une Arme d’équipe (MDG 12 l.464) — tous les s
     const get = () => banc.getState();
     const set = ((patch: never) => banc.setState(patch)) as never;
     const gun = chef.weapons.find((w) => w.uid === 'canon')! as Weapon;
-    applyOups(get, set, chef, gun, { roll: 42, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 2 } });
+    applyOups(get, set, chef, gun, { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 42, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 2 } });
     expect(chef.wounds.current).toBeLessThan(12); // le tireur encaisse (Bras principal)
     expect(aide.wounds.current).toBeLessThan(12); // « tous les membres de son équipage sont affectés » (l.464)
   });
@@ -289,7 +289,7 @@ describe('Incident de tir d’une Arme d’équipe (MDG 12 l.464) — tous les s
     const get = () => banc.getState();
     const set = ((patch: never) => banc.setState(patch)) as never;
     const gun = chef.weapons.find((w) => w.uid === 'canon')! as Weapon;
-    applyOups(get, set, chef, gun, { roll: 42, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 2 } });
+    applyOups(get, set, chef, gun, { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 42, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 2 } });
     expect(chef.wounds.current).toBeLessThan(12);
     expect(aide.wounds.current).toBe(12);
   });

@@ -42,6 +42,7 @@ import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, LignesDe
 import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CriticalResolved, OrigineCritique } from '../engine/critical';
 import type { OupsResolved, TableauDeMaladresse } from '../engine/oups';
+import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
 import type { StakeRef, SpellData } from '../data';
 import type { CastResult, CritChoice, MissileResult, IncantationDuProjectile } from '../engine/magic';
 import type { HealMode, TestDeSoin } from '../engine/healing';
@@ -2012,17 +2013,6 @@ export interface CascadeDeDecl extends CascadeDeTirage {
   seuil?: SeuilDeSauvegarde;
 }
 
-/** LE SEUIL d'une sauvegarde « 1d10 ≥ Indice » (Démoniaque `LDB 85 l.98`, Protection `LDB 85 l.278`, le
- *  Trait qu'un Dôme octroie `LDB 47 l.410`, la QUALITÉ Solide d'un objet `LDB 60 l.30`) : l'Indice à
- *  atteindre, CE QUI l'offre (`SourceDeSauvegarde` — id stable + son dataset, la graphie étant rendue
- *  par `formatWardSave`) et sa PROVENANCE (le porteur, ou la zone qui le lui octroie).
- *  JSON-sérialisable : il voyage sur l'étape. */
-export interface SeuilDeSauvegarde {
-  indice: number;
-  source: import('../engine/traits/dispatch').SourceDeSauvegarde;
-  dome: boolean;
-}
-
 /** Issue d'un dé NU (posée par `roulerDe`) : le dé NATUREL (celui qu'un siège pose, celui que la
  *  rangée montre) et le TOTAL qui fait la conséquence (`totalDuDe(spec, naturel) + mod`). */
 export interface CascadeDeResult {
@@ -2222,7 +2212,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  poser ; l'applier construit le Critique sur le dé posé et rejoue `applyAttackResult`. */
   critSeverity?: PendingCritSeverity;
   /** Étape de SAUVEGARDE « 1d10 ≥ Indice » (#1508) : les seuils restants + la suite du coup suspendu.
-   *  L'applier lit le dé (`cascade.lireEnSeuil`) puis RÉ-ENTRE dans le site d'origine — patron de
+   *  L'applier lit le dé (`seuilAtteint`) puis RÉ-ENTRE dans le site d'origine — patron de
    *  `critSeverity`, dont la charge rejoue `applyAttackResult` avec le Critique construit. */
   wardSave?: PendingWardSave;
   /** Étape de la GRAPPE de dés d'une CASSE D'ARME (#1508 T3b-4) — Sauvegarde Solide (étape à DÉ lu en

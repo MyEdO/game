@@ -17,7 +17,6 @@ import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../../e
 import { donneeDe, faitDEtat, faitDePerte, TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { faitsDe } from '../../engine/faits';
 import { critEntryCodexCategory } from '../../engine/critical';
-import { texteRedige } from '../../hote/journal.testkit';
 import { faitsDuJournal } from '../combatLog.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
@@ -132,19 +131,18 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     seedBattleRng(1);
     const h = combattant({ id: 'h1', label: 'Hardi', kind: 'heros', wounds: blessuresDeBase(15, 2), advantage: elanFixe(2), weapons: [PISTOLET] });
     combat([h, combattant({ id: 'e1', label: 'Brigand', kind: 'ennemi', pos: { x: 5, y: 0 } } as Partial<Combatant>)]);
-    applyOups(banc.getState, banc.setState, h, PISTOLET, { roll: 88, kind: 'misfire', label: 'Incident de Tir', explosion: { dr: 8 } }, new Map([['sauvegarde', 1], ['casse', 1]]));
+    applyOups(banc.getState, banc.setState, h, PISTOLET, { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 88, kind: 'misfire', label: 'Incident de Tir', explosion: { dr: 8 } }, new Map([['sauvegarde', 1], ['casse', 1]]));
     const journal = banc.getState().battle!.log.map((l) => l.entree);
     const iPerte = journal.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'blessures');
     expect(faitsDe(journal).filter((f) => f.genre === 'blessures'), 'la perte réelle, une fois').toEqual([{ genre: 'blessures', cible: h.id, camp: 'groupe', valeur: -2 }]);
-    expect(texteRedige(journal[iPerte - 1]), 'le fait suit la ligne de sa cause').toContain('Incident de Tir au Bras principal.');
-    expect(journal.filter((e) => e.sorte === 'ligne').map((e) => texteRedige(e)).filter((l) => /\d+ Blessure/.test(l))).toEqual([]);
+    expect(journal[iPerte - 1], 'le fait suit le coup qui le cause').toMatchObject({ sorte: 'coup', issue: { surSoi: true }, chiffres: { lieu: 'brasD' } });
   });
 
   it('Oups ! « se blesse » : la Blessure perdue emporte l’Avantage (LDB 14 l.219)', () => {
     seedBattleRng(1);
     const h = hardi(3);
     combat([h, gobelinSaignant()]);
-    applyOups(banc.getState, banc.setState, h, GRIFFES, { roll: 5, kind: 'selfWound', label: 'Blessé' });
+    applyOups(banc.getState, banc.setState, h, GRIFFES, { id: 'vous-vous-blessez-en-attaquant-perdez-1-blessure-ignore-be-pa', roll: 5, kind: 'selfWound', label: 'Blessé' });
     expect(h.wounds.current).toBe(14);
     expect(h.advantage).toBe(0);
     expect(faitsDe(banc.getState().battle!.log.map((l) => l.entree)).filter((f) => f.genre === 'blessures'), 'LDB 14 l.24').toEqual([faitDePerte(h.id, 1, 'sans')]);

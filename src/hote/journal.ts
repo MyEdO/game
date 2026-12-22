@@ -58,6 +58,7 @@ import {
   rangeeDIvresse,
   humanizeLevee,
   humanizeOp,
+  lectureDuTotal,
   humanizeRefus,
   humanizeSansObjet,
   libelleDeLEntite,
@@ -218,7 +219,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
       ...(e.nom != null ? { who: e.nom } : {}),
       label: e.libelle ?? t('casc.dieTraceLabel'),
       roll: e.roll,
-      total: e.unite ? `${e.total} ${e.unite}` : e.total,
+      total: lectureDuTotal(e, e.total),
     });
   }
 }
@@ -248,6 +249,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
       ? t('journal.geste.placerUnCritique.piege', { name, cible: g.cible.nom, parade: g.piege.parade.nom, lame: g.piege.lame.nom })
       : t(`journal.geste.placerUnCritique.${g.circonstance}`, { name, cible: g.cible.nom });
     case 'auContact': return t(`journal.geste.auContact.${g.choix ?? 'aucun'}`, { name, cible: g.cible.nom });
+    case 'agirEnDernier': return t('journal.geste.agirEnDernier', { name });
     case 'agirEnPremier': return t(g.rapide ? 'journal.geste.agirEnPremier.rapide' : 'journal.geste.agirEnPremier', { name });
     case 'franchir': return t(`journal.geste.franchir.${g.passage}`, { name });
     case 'virerDeBord': return t('journal.geste.virerDeBord', { name, cap: g.cap });
@@ -895,7 +897,8 @@ function libelleDeMitigation(touche: ToucheDuCoup): string {
 function phraseDeTouche(touche: ToucheDuCoup, chiffres: Extract<EntreeDuCoup, { chiffres: unknown }>['chiffres'], sansPrise: Extract<EntreeDuCoup, { chiffres: unknown }>['sansPrise'], transferee: boolean): string {
   if (sansPrise === 'ethere') return t('touche.ethere', { attaquant: touche.attaquant, cible: touche.cible });
   if (sansPrise === 'bouclier-anti-fleches') return t('cf.bouclierAntiFlechesDesagrege', { name: touche.cible });
-  const tete = touche.sort ? t('touche.teteDuSort', { attaquant: touche.attaquant, sort: refLabel('spells', touche.sort), cible: touche.cible }) : t('touche.tete', { attaquant: touche.attaquant, cible: touche.cible });
+  const tete = touche.surSoi ? t('touche.teteSurSoi', { attaquant: touche.attaquant }) : touche.sort ? t('touche.teteDuSort', { attaquant: touche.attaquant, sort: refLabel('spells', touche.sort), cible: touche.cible }) : t('touche.tete', { attaquant: touche.attaquant, cible: touche.cible });
+  if (sansPrise === 'sauvegarde') return t('touche.sauvegarde', { tete });
   if (touche.coque) return t('touche.sansEffetCoque', { tete, raison: t(touche.coque === 'petites-armes' ? 'touche.coquePetitesArmes' : 'touche.coqueTropPetit') });
   const nomme = chiffres.lieu ? locationLabel(chiffres.lieu, touche.forme) : '';
   const localisee = nomme ? t('touche.localisee', { tete, lieu: chiffres.relance ? t('touche.nouvelleLocalisation', { lieu: nomme }) : nomme }) : tete;
@@ -972,6 +975,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
       ? t('sv.orientationAuPhare', { dr: avecSigne(detail.dr), signal: libelleDeValeur(signalDuPortSchema, detail.phare.signal), bonus: detail.phare.dr, repere: detail.repere })
       : t('sv.orientation', { dr: avecSigne(detail.dr), repere: detail.repere });
     case 'changementDeCap': return t('sv.courseChange', { side: t(`bord.${detail.cote}`), desc: detail.rangee });
+    case 'maladresse': return t('journal.maladresse', { name: detail.nom, jet: detail.jet, effet: detail.libelle });
     case 'evenementDuHeros': return t('if.eventLine', { name: detail.nom, label: libelle() });
     case 'aleaDeBataille': return t('mbf.hazard', { label: libelle() });
     case 'modDeLaPeriode': {

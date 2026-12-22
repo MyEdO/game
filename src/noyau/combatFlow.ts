@@ -117,7 +117,6 @@ import {
   hitLocationByShape,
   locationLabel,
   lancerDeLaSecondeMain,
-  woundsFromHit,
   compteDuCoup,
   profilDuCoup,
   apresDeviations,
@@ -151,6 +150,7 @@ import {
   attackHandGate,
   canFireWhileEngaged,
   coupApplique,
+  coupSansJet,
   type IncidentDuCoup,
   type IssueDuGroupe,
   freeAttackWeapon,
@@ -293,6 +293,8 @@ import {
 import {
   runMultiplier,
   isSkittishMount, immuneToSpellDomain, traitALaCapacite,
+  seuilAtteint,
+  type SeuilDeSauvegarde,
 } from '../engine/traits/dispatch';
 import { isRation } from '../engine/provisions';
 import {
@@ -613,7 +615,6 @@ import {
   desDeBrisDeLame,
   casseSurMaladresse,
   CLE_SOLIDE,
-  ligneDeSolide,
   armeAPoudre,
   type OupsResolved,
   type DemandeDeCasse,
@@ -623,7 +624,6 @@ import { lireSalveMisfire, TABLE_SALVE_MISFIRE } from '../engine/artilleryMisfir
 import { artilleryMisfireDie } from '../data/schemas/catalogue/artilleryMisfire';
 import {
   traumaAvecConvalescence,
-  avecSequelles,
   dechirureFractureFicheId,
   poserLesSequelles,
   maxFingersLostForWeapon,
@@ -944,7 +944,6 @@ import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import {
   runCascadeImmediate,
   rollTableStep,
-  lireEnSeuil,
   pushStep,
   drDuJetDeCascade,
   sortirDeLHote,
@@ -970,7 +969,6 @@ import type {
   EnchainementDuCoup,
   TirsDeBordee,
   RebondDeChaine,
-  SeuilDeSauvegarde,
   SauvegardeSuite,
   SortSurLaCible,
   SuiteDeCoup,
@@ -1030,6 +1028,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import {
   campDuJet,
   entreeDeConsequencePerdue,
+  entreeDeDonnee,
   entreeDEtapeDuSort,
   entreeDeGeste,
   entreeDeSansObjet,
@@ -4699,7 +4698,7 @@ function usure(c: Combatant, weapon: Weapon, destroy: boolean, deSolide: number 
       throw new Error(`#1508 — « ${weapon.label} » est Solide (${thr}+) et sa destruction est demandée sans le dé de Sauvegarde `
         + '(engine/oups.desDOups) : la sauvegarde se joue à la porte, elle ne se saute pas.');
     }
-    if (deSolide >= thr) return 'sauvee';
+    if (seuilAtteint({ indice: thr }, deSolide)) return 'sauvee';
   }
   if (it) {
     it.destroyed = true;
@@ -4764,26 +4763,30 @@ function exposesDeLOups(s: Jeu, c: Combatant, weapon: Weapon, r: OupsResolved, c
  *  (`applyOups`) et la prévision (`faitsPrevusDeLOups`). */
 function oupsSansDe(c: Combatant, weapon: Weapon, r: OupsResolved, exposes: readonly Combatant[], cat: Catalogue): Applique {
   const a: Applique = [];
-  const blessuresDuTir = (cible: Combatant) => woundsFromHit(weapon, cible, brasDeLaMain('main'), effectiveWeaponDamage(weapon, forceDuPorteur(c, cat), cat) + (r.explosion?.dr ?? 0), 0, 1, c.size, cat);
   switch (r.kind) {
     case 'selfWound':
-      loseWounds(c, 1, c.id, a, 'sans', cat);
+      loseWounds(c, 1, c.id, a, 'sans', cat, undefined, { entite: OUPS });
       break;
     case 'hitAlly':
       if (exposes.length) break;
-      a.push(ligneDeTexte(tr('cf.maladresseSeSonne'), { rattache: true }));
-      a.push(...poserLEtat(c, COND.sonne, 1, cat));
+      a.push(...poserLEtat(c, COND.sonne, 1, cat, { source: { entite: OUPS } }));
       break;
-    case 'misfire':
+    case 'misfire': {
       if (!r.explosion) break;
-      a.push(ligneDeTexte(tr('cf.maladresseRateLeTir'), { rattache: true }));
-      loseWounds(c, blessuresDuTir(c), c.id, a, null, cat);
-      for (const servant of exposes) {
-        a.push(ligneDeTexte(tr('cf.maladresseRateLeTirEquipage', { name: nomDe(servant) }), { rattache: true }));
-        loseWounds(servant, blessuresDuTir(servant), c.id, a, null, cat);
-      }
+      const degats = effectiveWeaponDamage(weapon, forceDuPorteur(c, cat), cat) + r.explosion.dr;
+      for (const cible of [c, ...exposes]) a.push(...toucherDeLOups(c, weapon, cible, brasDeLaMain('main'), degats, cat));
       break;
+    }
   }
+  return a;
+}
+
+/** Une touche qu'inflige l'Oups de `c` à `cible` : son coup, rattaché à la rangée, puis ce que ses Blessures font. LDB 14
+ *  l.30, l.34 ; MDG 12 l.464 ; AA 10 l.264 */
+function toucherDeLOups(c: Combatant, weapon: Weapon, cible: Combatant, lieu: HitLocation, degats: number, cat: Catalogue): Applique {
+  const { entree, blessures } = coupSansJet(weapon, c, cible, lieu, degats, cat);
+  const a: Applique = [{ ...entree, rattache: true }];
+  loseWounds(cible, blessures, c.id, a, null, cat);
   return a;
 }
 
@@ -4819,12 +4822,11 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
     ouvrirDeDeCasse(set, c, reste[0], { des: [...des], reprise: { mode: 'oups', actorId: c.id, weapon, r, ...(coup ? { coup } : {}) } }, catalogue);
     return MAIN_RENDUE;
   }
-  const log: EntreeDuJournal[] = [ligneDeTexte(tr('cf.oups', { name: nomDe(c), effet: r.label }))];
+  const log: EntreeDuJournal[] = [entreeDeDonnee({ category: 'oups', id: r.id }, { nature: 'maladresse', nom: nomDe(c), jet: r.roll, libelle: dataLabel(r.label) })];
   // UNE Sauvegarde Solide par Maladresse (`engine/oups.desDOups`, #1764) : l'issue se DÉCIDE une fois,
   // et chaque cause de cassure la LIT — Bâclé (LDB 60 l.50), Incident de tir (LDB 14 l.34), Salve.
-  const { casse: faitDeCasse, faits } = usureDeLOups(c, weapon, r, des, catalogue);
+  const { faits } = usureDeLOups(c, weapon, r, des, catalogue);
   log.push(...faits.map((f) => entreeDeFait(c, f)));
-  const casse = faitDeCasse?.issue;
   const force = forceDuPorteur(c, catalogue);
   const units = r.roll % 10;
   const exposes = exposesDeLOups(get(), c, weapon, r, catalogue);
@@ -4843,18 +4845,14 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
     case 'trauma': {
       c.criticalWounds = (c.criticalWounds ?? 0) + 1; // LDB 14 l.29
       const leg = jambeAuHasard(); // LDB 14 l.29
-      c.traumas = avecSequelles(c.traumas, [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', leg), { be: bonus(effectiveChar(c, 'endurance', catalogue)), d10: undefined }, leg, catalogue)]);
-      log.push(ligneDeTexte(tr('cf.maladresseDechirure', { leg: leg === 'jambeG' ? tr('cf.jambeGauche') : tr('cf.jambeDroite') }), { rattache: true }));
+      log.push(...poserLesSequelles(c, [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', leg), { be: bonus(effectiveChar(c, 'endurance', catalogue)), d10: undefined }, leg, catalogue)]));
       break;
     }
     case 'hitAlly': {
       if (exposes.length) {
         const ally = exposes[battleRng().int(0, exposes.length - 1)];
         const loc = hitLocationByShape(reverseRoll(r.roll), ally.bodyShape, catalogue);
-        const lost = woundsFromHit(weapon, ally, loc, effectiveWeaponDamage(weapon, force, catalogue) + units, 0, 1, c.size, catalogue); // LDB 13 l.159
-        const consequences: Applique = [];
-        loseWounds(ally, lost, c.id, consequences, null, catalogue);
-        log.push(ligneDeTexte(tr('cf.maladresseToucheUnAllie', { name: nomDe(ally), loc: locationLabel(loc, ally.bodyShape) }), { rattache: true }), ...consequences);
+        log.push(...toucherDeLOups(c, weapon, ally, loc, effectiveWeaponDamage(weapon, force, catalogue) + units, catalogue)); // LDB 13 l.159
       }
       break;
     }
@@ -4862,21 +4860,14 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
       // AA 10 l.264, l.270-277
       if (hasQuality(weapon, 'salve', catalogue)) {
         const salve = lireSalveMisfire(des.get('salve-table')!, loadRegister(c, weapon).chambered ?? 0, catalogue);
-        log.push(ligneDeTexte(tr('cf.salveDArtillerieIncident', { entry: salve.label }), { rattache: true }));
-        // « La pièce d'artillerie est détruite » (AA 10 l.274-276) : la Sauvegarde Solide de la Maladresse
-        // qui a tenu la couvre (#1508, 2026-09-26 ; #1764, 2026-09-27).
-        if (salve.destroyed && (casse === 'sauvee' || casse === 'imperdable')) log.push(ligneDeTexte(tr('cf.salveDArtillerieCouverte', { weapon: weapon.label }), { rattache: true }));
+        log.push({ ...entreeDeDonnee({ category: 'artilleryMisfire', id: salve.id }, { nature: 'prose' }), rattache: true });
         const salveCrew = [c, ...exposedCrew(exposes)];
         for (let i = 0; i < salve.hits; i++) {
           for (const s of salveCrew) {
             const loc: HitLocation = salve.entry.location === 'brasPrincipal' ? brasDeLaMain('main') : hitLocationByShape(reverseRoll(battleRng().int(1, 100)), s.bodyShape, catalogue);
-            const sLost = woundsFromHit(weapon, s, loc, effectiveWeaponDamage(weapon, force, catalogue) + battleRng().int(0, 9), 0, 1, c.size, catalogue);
-            const deLaSalve: Applique = [];
-            loseWounds(s, sLost, c.id, deLaSalve, null, catalogue);
-            log.push(ligneDeTexte(tr('cf.salveDArtillerieTouche', { name: nomDe(s), loc: locationLabel(loc, s.bodyShape) }), { rattache: true }), ...deLaSalve);
+            log.push(...toucherDeLOups(c, weapon, s, loc, effectiveWeaponDamage(weapon, force, catalogue) + battleRng().int(0, 9), catalogue));
           }
         }
-        if (salve.entry.strayFire) log.push(ligneDeTexte(tr('cf.salveDArtilleriePerdue', { note: salve.note }), { rattache: true }));
       }
       if (!r.explosion) unloadWeapon(c, weapon); // CRB 036 l.112
       else if (tableDIncidentDeTir(catalogue)) effrayerDuBruit(get, set, (entree) => log.push(entree));
@@ -9538,7 +9529,7 @@ export function franchirLeTour(get: Get, set: SetFn): void {
         battle.baseOrder = combatOrder(battle.combatants, isMerScene(get().scene), battleRng(), get().catalogue);
         battle.order = ordreDuRound(battle.baseOrder, battle.combatants, catalogue);
       }
-      for (const c of battle.combatants) if (c.actLastNextRound) { c.actLastNextRound = false; battle.log = prolonger(get(), battle.log, [ev('detail', ligneDeTexte(tr('cf.agitEnDernier', { name: nomDe(c) })), c.id)]); }
+      for (const c of battle.combatants) if (c.actLastNextRound) { c.actLastNextRound = false; battle.log = prolonger(get(), battle.log, [evDuGeste('detail', { id: c.id, nom: nomDe(c) }, { verbe: 'agirEnDernier' }, OUPS)]); }
       const reprise = { round, lignes: [] as EntreeDuJournal[] };
       jouerLesCrochetsDuRound(get, set, reprise.lignes, { avant: ORDRE_MORTALITE });
       if (!ouvrirLesTestsDuRound(get, set, reprise)) reprendreLaMortaliteDuRound(get, set, reprise);
@@ -11780,8 +11771,7 @@ export const TABLES = {
       return brise.length ? { applique: brise, dejaDites: true } : undefined;
     },
     /**
-     * APPLIER de l'étape de SAUVEGARDE (#1508) : le dé est tombé (lancé ou POSÉ). La lecture est celle du
-     * socle (`cascade.lireEnSeuil`), qui écrit AUSSI la ligne — un dé jeté s'écrit, qu'il sauve ou non.
+     * APPLIER de l'étape de SAUVEGARDE (#1508) : le dé est tombé (lancé ou POSÉ), lu par `seuilAtteint`.
      *  - RATÉ et un seuil reste → le dé suivant de la grappe s'ouvre (patron `ouvrirDesDOps`) ;
      *  - sinon → la suite du coup RÉ-ENTRE à son site d'origine avec la sauvegarde décidée, jamais une
      *    application parallèle (patron de l'applier `deviation`, qui rejoue `applyAttackResult`).
@@ -11791,66 +11781,48 @@ export const TABLES = {
       if (!ws || !step.de?.result) return;
       // Porteur introuvable = conséquence PERDUE : elle se DIT (patron `operationsDe`/`chuteDe`).
       if (!porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-      const { sauve, ligne } = lireEnSeuil(ws.seuils[0], step.de.result, nomDe(porteur));
+      const sauve = seuilAtteint(ws.seuils[0], step.de.result.total);
       const reste = ws.seuils.slice(1);
       if (!sauve && reste.length) {
         pousserSauvegarde(set, porteur.id, reste, ws.suite);
-        return { applique: [ligneDeTexte(ligne)] };
+        return;
       }
-      return { applique: [ligneDeTexte(ligne), ...reprendreApresSauvegarde(get, set, ws.suite, { sauvegarde: { sauve } })] };
+      return { applique: reprendreApresSauvegarde(get, set, ws.suite, { sauvegarde: { sauve } }) };
     },
     /**
      * APPLIER d'une étape de la grappe de CASSE D'ARME (#1508 T3b-4) : le dé est tombé (lancé ou POSÉ),
      * qu'il soit lu en SEUIL (Sauvegarde Solide) ou en TABLE (Incidents par Salve). Le dé rejoint les dés
      * de la grappe et le point d'application est RE-JOUÉ avec eux — c'est lui qui ouvre le dé suivant s'il
      * en reste un (patron de l'applier `operationsDe`), ou qui applique enfin la Maladresse / le Piège-lame.
-     *
-     * Un dé LU EN SEUIL s'écrit, qu'il sauve ou non, par l'écriture unique des lignes de Solide (`engine/oups.ligneDeSolide`) :
-     * sans cette ligne, l'arme casserait sous sa propre protection sans que rien ne l'explique.
      */
     casseDArme: (get, set, step, porteur) => {
       const casse = step.casse;
       if (!casse) return;
-      const de = step.de?.result;
-      const tirage = de?.total ?? step.table?.result?.die;
+      const tirage = step.de?.result?.total ?? step.table?.result?.die;
       if (tirage == null) return; // aucun résultat sur l'étape : elle est ouverte, le goulot repassera
       // Porteur introuvable = conséquence PERDUE : elle se DIT (patron `sauvegarde`/`operationsDe`).
       if (!porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-      const arme = armeDeLaCasse(get, casse);
-      if (!arme) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!armeDeLaCasse(get, casse)) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const des = new Map(casse.des);
-      const lignes: EntreeDuJournal[] = [];
-      const seuil = step.de?.seuil;
-      if (de && seuil) lignes.push(ligneDeTexte(ligneDeSolide(arme.label, seuil, de.total, get().catalogue)));
-      // Le dé qui DÉCIDE s'écrit avant ce qu'il a décidé : la reprise ci-dessous (`applyOups`,
-      // `applyBladeTrap`) journalise ses propres lignes PENDANT cet applier, donc le goulot — qui écrit
-      // après lui — les placerait derrière. `dejaDites` dit au goulot que c'est fait (l'étape les affiche).
-      journaliser(get, set, lignes, 'information', { actorId: step.actorId });
-      // `faits` : ceux que la reprise a déjà journalisés à son application (`applyOups`). L'étape à TABLE sans ligne de
-      // seuil ni fait n'a rien à désigner : sa conclusion est la ligne tirée, écrite par l'application.
-      const dit = (extra: EntreeDuJournal[] = [], faits: FaitApplique[] = []): { applique?: Applique; dejaDites?: true } => {
-        journaliser(get, set, extra, 'information', { actorId: step.actorId });
-        const applique: Applique = [...lignes, ...extra, ...entreesDesFaits(get(), faits)];
-        return applique.length ? { applique, dejaDites: true } : {};
-      };
       const demande = demandesDeLaCasse(get, casse).filter((d) => !des.has(d.cle))[0];
-      if (!demande) return dit(); // la grappe a changé sous le dé : rien n'est appliqué au hasard
+      if (!demande) return; // la grappe a changé sous le dé : rien n'est appliqué au hasard
       des.set(demande.cle, tirage);
       if (casse.reprise.mode === 'piegeALame') {
         const defenseur = porteurParId(get(), casse.reprise.defenderId);
-        if (!defenseur) return dit([entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')]);
+        if (!defenseur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
         // Le seul dé du Piège-lame vient de tomber : l'application n'a plus rien à ouvrir — et si elle le
         // faisait, le fail-fast le dirait plutôt que de laisser la conséquence jouer devant un dé.
         nePeutPasDifferer(applyBladeTrap(get, set, defenseur, casse.reprise.bt, casse.reprise.defenderSL, des), 'reprise du dé de Sauvegarde Solide (Piège-lame)');
-        return dit();
+        return;
       }
       const c = porteurParId(get(), casse.reprise.actorId);
-      if (!c) return dit([entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')]);
+      if (!c) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const issue = applyOups(get, set, c, casse.reprise.weapon, casse.reprise.r, des, casse.reprise.coup);
       // La Maladresse appliquée, l'APRÈS-COUP du coup reprend au temps que le dé avait suspendu.
       // Rien ne suit que la conclusion du dé de casse : un après-coup qui tient la main emporte sa queue.
       if (issue !== MAIN_RENDUE && casse.reprise.coup) jouerFlowEntier(jouerLApresCoup(get, set, casse.reprise.coup) ? MAIN_RENDUE : undefined);
-      return dit([], issue === MAIN_RENDUE ? [] : issue.faits);
+      // La reprise a journalisé ces faits à son application (`applyOups`) : `dejaDites`.
+      return issue === MAIN_RENDUE || !issue.faits.length ? undefined : { applique: entreesDesFaits(get(), issue.faits), dejaDites: true };
     },
     /** Le dé de direction de la Dispersion est tombé : la rangée qui décale ouvre le dé de distance, sinon ce qui tombe se
      *  pose ; le dé de distance tombé, borné au plafond, pose ce qui tombe. LDB 14 l.142-151 ; CRB 021 l.195 */
