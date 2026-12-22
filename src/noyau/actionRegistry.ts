@@ -335,10 +335,11 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
    *  offerte si et seulement si `tenterDeDistraire` a un adversaire à traiter. */
   'distraire-cible-eligible': (ctx) =>
     distraireFoes(ctx.scene, ctx.active, ctx.battle, catalogueDu(ctx)).some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noDistraireTarget' }),
-  /** Focalisation (`LDB 46`) : le Sort visé vient des ARGS de l'alvéole ; verdict de `refusDeFocalisation`. */
+  /** Focalisation (`LDB 46`) : le Sort visé vient des ARGS de l'alvéole ; verdict de `refusDeFocalisation` ; un
+   *  Rituel ne se joue pas en combat (`4e/magie#rituels-liste-vdm`, `raw.manifest.json`). */
   'sort-focalisable': (ctx) => {
     const spell = entreeDe('spells', ctx.args?.spellId, catalogueDu(ctx));
-    const refus = spell ? refusDeFocalisation(ctx.active, spell, catalogueDu(ctx)) : { motif: 'spellNotFocusable' as const };
+    const refus = spell?.isRitual ? { motif: 'rituelEnCombat' as const, sort: { id: spell.id } } : spell ? refusDeFocalisation(ctx.active, spell, catalogueDu(ctx)) : { motif: 'spellNotFocusable' as const };
     return refus ? no(refus) : ok;
   },
   coop: ({ netMode }) => (netMode && netMode !== 'local' ? ok : no({ motif: 'localGame' })),

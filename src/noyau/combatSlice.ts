@@ -395,6 +395,7 @@ import {
   reprendreLePilote,
   bornerLaSequenceOuverte,
 } from './cascade';
+import { ouvrirLeRituel, refusDuRituel } from './rituelFlow';
 import { abandonSequence, closeSequenceRound, pasVersLAbandon } from './sequenceCore';
 import { checkPartyWiped } from './partyWipe';
 import {
@@ -446,24 +447,39 @@ export function refusDePrendreLaPanoplie(s: Jeu & Partial<CatalogueDeLaPartie>, 
 /** Refus d'incanter `spell` de `lanceur`. En combat : le tour (`refusDuTourDe`), l'Action dépensée, le sort de
  *  Domaine indisponible ; la cible s'y désigne au clic. Hors combat : un Projectile magique, le sort de Domaine
  *  indisponible hors grimoire, la cible `cibleId` qui n'est pas un héros du groupe (absente : le lanceur), puis
- *  `refusDuLancer`. Verdict UNIQUE d'`incanterLeSort` et de son offre (`gesteDIncantation`). LDB 46 */
+ *  `refusDuLancer`, ou `refusDuRituel` pour un Rituel, qui ne se joue pas en combat. Verdict UNIQUE d'`incanterLeSort` et de son offre (`gesteDIncantation`). LDB 46 */
 function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: SpellData, cibleId: string | undefined, fromGrimoire = false): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   if (s.battle) {
-    return refusDuTourDe(s, lanceur.id, { motif: 'horsDuTour', qui: nomDe(lanceur) }) ?? refusActionDepensee(s.battle) ?? refusDuSortDeDomaine(lanceur, spell, cat);
+    return refusDuTourDe(s, lanceur.id, { motif: 'horsDuTour', qui: nomDe(lanceur) }) ?? refusActionDepensee(s.battle) ?? (spell.isRitual ? { motif: 'rituelEnCombat', sort: { id: spell.id } } : refusDuSortDeDomaine(lanceur, spell, cat));
   }
+  const occupe = refusDuLanceurOccupe(s, lanceur);
+  if (occupe) return occupe;
   if (isMagicMissile(spell)) return { motif: 'projectileSansCible', sort: { id: spell.id } };
-  const domaine = fromGrimoire ? null : refusDuSortDeDomaine(lanceur, spell, cat);
+  const domaine = fromGrimoire || spell.isRitual ? null : refusDuSortDeDomaine(lanceur, spell, cat);
   if (domaine) return domaine;
   const cible = cibleId === undefined ? lanceur : s.party.find((c) => c.id === cibleId);
-  return cible ? refusDuLancer(s, lanceur, cible, spell, fromGrimoire) : { motif: 'cibleAbsente', id: cibleId! };
+  if (!cible) return { motif: 'cibleAbsente', id: cibleId! };
+  return spell.isRitual ? refusDuRituel({ ...s, catalogue: cat }, lanceur, spell, cible) : refusDuLancer(s, lanceur, cible, spell, fromGrimoire);
 }
+
+/** Refus de tout geste de magie hors combat (incanter, focaliser, évacuer) du lanceur `lanceur` tant qu'une étape à venir,
+ *  au slot ou parquée, l'attend, de quelque flux qu'elle soit. La boucle de son Rituel en dépend. VDM 02 l.129-141 */
+function refusDuLanceurOccupe(s: Jeu, lanceur: Combatant): RaisonDuRefus | null {
+  return etapesQuiAttendent(s, lanceur).length ? { motif: 'mainTenue' } : null;
+}
+
+/** Les étapes à venir, au slot ou parquées, dont `acteur` décide ou lance. */
+const etapesQuiAttendent = (s: Jeu, acteur: Combatant) =>
+  [...(s.pendingCascade ? [s.pendingCascade] : []), ...s.suspendedCascades].flatMap((c) => c.participants.slice(c.cursor)).filter((e) => e.actorId === acteur.id);
 
 /** Refus de dépenser la Détermination de `porteur` pour `option` (l'État `etat` à retirer) : verdict UNIQUE du verbe
  *  `depenserLaDetermination` et de son offre `gesteDeDetermination`, d'abord l'offre de la dépense par l'édition de la
- *  partie (`characteristics.options`). LDB 17 l.59-61 ; CRB 025 l.11 */
+ *  partie (`characteristics.options`), puis le choix dû qui attend `porteur` (`CascadeStepMeta.alternative`), dont il est
+ *  peut-être le prix. LDB 17 l.59-61 ; CRB 025 l.11 ; VDM 02 l.612 */
 function refusDeDepenserLaDetermination(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, option: OptionDeDetermination, etat?: string): RaisonDuRefus | null {
   if (!depenseOfferteDe('determination', option, catalogueDu(s))) return { motif: 'jetFerme', fermeture: 'nonOffert' };
+  if (etapesQuiAttendent(s, porteur).some((e) => e.meta?.alternative)) return { motif: 'mainTenue' };
   return (option === 'immuniserALaPsychologie' ? refusDImmunite(s, porteur)
     : refusDeDetermination(porteur, option === 'retirerUnEtat' ? etat : undefined, catalogueDu(s))
       ?? (option === 'retirerUnEtat' ? (etat ? undefined : { motif: 'etatNonPorte' }) : s.battle ? undefined : { motif: 'determinationHorsCombat' })) ?? null;
@@ -2338,6 +2354,7 @@ export function createCombatSlice(get: Get, set: Set) {
         return;
       }
       const cible = cibleId === undefined ? lanceur : s.party.find((c) => c.id === cibleId)!;
+      if (spell.isRitual) return void ouvrirLeRituel(get, set, lanceur, spell, { cible });
       castSpell(get, set, lanceur, cible, spellId, fromGrimoire); // pose `pendingCast` (missile:false)
     },
 
@@ -2379,7 +2396,7 @@ export function createCombatSlice(get: Get, set: Set) {
     /** Focalise le sort d'Arcane ou de Domaine `spellId` de `lanceurId` (Test étendu de Focalisation, LDB 46) : OUVRE
      *  son étape (`etapeDeFocalisation`). En combat, l'actif à sa barre, au verdict de l'entrée `focalisation` ; hors combat,
      *  un lanceur du groupe, au verdict `refusDeFocalisation`, le sort de Domaine indisponible lu au grimoire
-     *  (`canCastFromGrimoire`, LDB 47 l.21). */
+     *  (`canCastFromGrimoire`, LDB 47 l.21) ; un Rituel s'y ouvre entier (`ouvrirLeRituel`). */
     focaliserLeSort: (lanceurId: string, spellId: string) => {
       const s = get();
       const battle = s.battle;
@@ -2392,8 +2409,9 @@ export function createCombatSlice(get: Get, set: Set) {
         // Action, sort focalisable, Compétence, contrecoup (LDB 46/40) : le verdict de l'entrée `focalisation`.
         if (refuseParSonEntree(get, set, 'focalisation', lanceur, battle, { spellId })) return;
       } else {
-        const refusDuLanceur = refusDeFocalisation(lanceur, spell, s.catalogue);
+        const refusDuLanceur = refusDuLanceurOccupe(s, lanceur) ?? (spell.isRitual ? refusDuRituel(s, lanceur, spell) : refusDeFocalisation(lanceur, spell, s.catalogue));
         if (refusDuLanceur) return void refuserGeste(get, set, refusDuLanceur);
+        if (spell.isRitual) return void ouvrirLeRituel(get, set, lanceur, spell);
       }
       const refus = !battle && canCastFromGrimoire(lanceur, spell, s.catalogue) ? null : refusDuSortDeDomaine(lanceur, spell, s.catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
@@ -2412,7 +2430,10 @@ export function createCombatSlice(get: Get, set: Set) {
         const refus = refusDuTourDe(s, lanceur.id, { motif: 'horsDuTour', qui: nomDe(lanceur) });
         if (refus) return void refuserGesteDuSiege(get, set, refus);
         if (refuseParSonEntree(get, set, 'evacuation-de-l-energie', lanceur, battle)) return;
-      } else if (!reserveAEvacuer(lanceur, s.catalogue)) return void refuserGeste(get, set, { motif: 'noReserveToVent' });
+      } else {
+        const refus = refusDuLanceurOccupe(s, lanceur) ?? (reserveAEvacuer(lanceur, s.catalogue) ? null : { motif: 'noReserveToVent' });
+        if (refus) return void refuserGeste(get, set, refus);
+      }
       const { spell, dr } = garanti(lanceur.focus, lanceur.id, 'réserve de Focalisation');
       lanceur.focus = undefined;
       const ligne: EntreeDuJournal = { sorte: 'focalisation', lanceur: nomDe(lanceur), sort: { id: spell }, issue: { id: 'evacuee', dr } };
@@ -3325,6 +3346,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
           chosenTableRolls: pc.chosenTableRolls,
           conjureForm: pc.conjureForm,
           opposedOutcome: pc.opposedOutcome,
+          rituel: pc.rituel,
         });
       });
     },

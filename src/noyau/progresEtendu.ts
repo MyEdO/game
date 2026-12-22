@@ -68,8 +68,8 @@ export function progresDeDissipation(
   return extendedTestStep(Math.max(0, ...cumuls), { success: jet.success, sl, isDouble: jet.isDouble }, sort.ni, getTestPolicy(cat));
 }
 
-/** Progrès d'une Activité à Test étendu (Artisanat, Rituel) après son jet, `null` sans cible. Lu par le
- *  résolveur (`interludeFlow`), la narration et la fenêtre. LDB 23 l.78, l.102 ; VDM 02 l.777 ; LDB 12 l.170-185 */
+/** Progrès d'une Activité à Test étendu (Artisanat) après son jet, `null` sans cible. Lu par le
+ *  résolveur (`interludeFlow`), la narration et la fenêtre. LDB 23 l.78, l.102 ; LDB 12 l.170-185 */
 export function progresDActivite(pa: PendingActivity, cat: Catalogue = catalogueDuProcessus()): (ReturnType<typeof extendedTestStep> & { cible: number }) | null {
   if (pa.drTarget == null) return null;
   return { ...extendedTestStep(pa.drBefore ?? 0, { success: !!pa.success, sl: pa.sl, isDouble: pa.roll != null && isDoubleRoll(pa.roll) }, pa.drTarget, getTestPolicy(cat)), cible: pa.drTarget };

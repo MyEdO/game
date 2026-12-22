@@ -296,7 +296,6 @@ import {
   resolveCasting,
   issueDuJetDIncantation,
   resolveMagicMissile,
-  resolveFocus,
   castTestTalentDR,
   counterspellOutcomeFrom,
   isDispellableSpell,
@@ -605,15 +604,6 @@ describe('Magie — Projectile magique', () => {
   });
 });
 
-describe('Magie — Focalisation', () => {
-  it('cumule un DR positif sur réussite', () => {
-    const c = caster({ 'force-mentale': 90 }, [{ id: 'focalisation', spec: 'Aqshy', characteristic: 'force-mentale', advances: 1 }]);
-    const res = resolveFocus(c, ARCANE, makeRNG(4));
-    expect(res.dr).toBeGreaterThanOrEqual(0);
-    if (res.roll <= 90) expect(res.dr).toBe(Math.max(0, Math.floor(90 / 10) - Math.floor(res.roll / 10)));
-  });
-});
-
 describe('Magie — effets actifs (buffs temporisés)', () => {
   it('effectiveChar applique le meilleur bonus, sans cumul entre Sorts (LDB 46 l.119)', () => {
     const c = caster({ 'capacite-de-combat': 35 });
@@ -736,19 +726,6 @@ describe('Magie — compétences Avancées (gating)', () => {
     const c = caster({ intelligence: 80 });
     c.talents = [{ talentId: 'linguistique', times: 3 }]; // test data : « Langue (Toutes) » ? — ne doit pas matcher Magick
     expect(castTestTalentDR(c, { id: 'langue', spec: 'magick' })).toBe(0);
-  });
-
-  it('Harmonisation aethyrique ×N : +N DR aux Tests de Focalisation réussis (LDB 10 l.19)', () => {
-    const skills = [{ id: 'focalisation', spec: 'Aqshy', characteristic: 'force-mentale' as const, advances: 5 }];
-    const sans = caster({ 'force-mentale': 85 }, skills);
-    const avec = caster({ 'force-mentale': 85 }, skills);
-    avec.talents = [{ talentId: 'harmonisation-aethyrique', times: 3 }];
-    for (let seed = 1; seed <= 6; seed++) {
-      const a = resolveFocus(sans, ARCANE, makeRNG(seed));
-      const b = resolveFocus(avec, ARCANE, makeRNG(seed));
-      if (evaluateTest(a.roll, cibleDuTest(a.target ?? 0)).success) expect(b.dr).toBe(a.dr + 3);
-      else expect(b.dr).toBe(a.dr); // échec : pas de bonus (« utilisation réussie »)
-    }
   });
 
   it('Dissipation (LDB 46 l.156) : Test opposé — gagné → dissipé ; perdu → le Sort garde le DR NET', () => {

@@ -8,9 +8,11 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { runCombatFlow } from './combat/triggeredTest';
+import { refusDeLaBranche, runFlow } from './combatEffects';
+import { gesteDeDetermination } from './combatSlice';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
-import type { SpellData } from '../data';
+import { findSpellById, type SpellData } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { drFixe } from '../engine/tests.testkit';
@@ -61,5 +63,107 @@ describe('choix à coût d’Avantage hors combat (LDB 14 l.219)', () => {
     const heros = banc.getState().party[0];
     expect(heros.conditions.map((c) => c.id).sort()).toEqual(['aveugle', 'sonne']);
     expect(heros.advantage).toBe(avantages);
+  });
+});
+
+describe('choix dû (`alternative`) : une branche se paie, sans renoncer (VDM 02 l.612, l.505)', () => {
+  const perdre = (resource: 'fortune' | 'determination' | 'fate', on: 'caster' | 'heros'): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops: [{ op: 'gainResource', resource, amount: -1 }] } });
+  const du = (on: 'caster' | 'heros'): Flow => ({ kind: 'choix', invite: 'Sacrifice', alternative: true, oui: perdre('fortune', on), non: { kind: 'choix', invite: 'Sacrifice', alternative: true, oui: perdre('determination', on), non: perdre('fate', on) } });
+  const ouvrir = (reserves: { fortune: number; resolve: number; fate: number }, scene: boolean) => {
+    const [h] = groupeDeScenario(idsDeTest, 'soldat');
+    const banc = ouvrirLeBanc({ graine: 7, etat: { party: [Object.assign(h, reserves)] } });
+    const H = banc.getState().party[0];
+    if (scene) runFlow(banc.getState, banc.setState, du('heros'), 'Fixture', undefined, { heroId: H.id });
+    else runCombatFlow({ get: banc.getState, set: banc.setState, target: H, caster: H, label: 'Fixture' }, du('caster'));
+    return banc;
+  };
+
+  it.each([false, true])('les trois options s’offrent ensemble, chacune son refus, la première payable d’avance (Flow de scène : %s)', (scene) => {
+    const banc = ouvrir({ fortune: 0, resolve: 1, fate: 2 }, scene);
+    const etape = banc.getState().pendingCascade!.participants[0]!;
+    expect(etape.options?.map((o) => [o.key, o.refus?.motif])).toEqual([['oui', 'reserveInsuffisante'], ['non.oui', undefined], ['non.non', undefined]]);
+    expect(etape.defaultChoice).toBe('non.oui');
+    draineEtapes(banc.getState, 5, undefined, () => 'non.non');
+    const h = banc.getState().party[0];
+    expect([h.fortune, h.resolve, h.fate]).toEqual([0, 1, 1]);
+  });
+
+  it.each([false, true])('une réserve dépensée fenêtre ouverte : la branche impayable ne se joue pas, le choix se repose (Flow de scène : %s)', (scene) => {
+    const banc = ouvrir({ fortune: 1, resolve: 1, fate: 2 }, scene);
+    const premiere = banc.getState().pendingCascade!.participants[0]!;
+    banc.getState().jetRegler('cascade', 'choix', 'non.oui', premiere.id);
+    banc.setState({ party: banc.getState().party.map((h) => ({ ...h, resolve: 0 })) });
+    banc.getState().jetValider('cascade');
+    const p = banc.getState().pendingCascade!;
+    const reposee = p.participants[p.cursor]!;
+    expect(reposee.id).not.toBe(premiere.id);
+    expect(reposee.options?.map((o) => [o.key, o.refus?.motif])).toEqual([['oui', undefined], ['non.oui', 'reserveInsuffisante'], ['non.non', undefined]]);
+    draineEtapes(banc.getState, 5, undefined, () => 'oui');
+    const h = banc.getState().party[0];
+    expect([h.fortune, h.resolve, h.fate]).toEqual([0, 0, 2]);
+  });
+
+  it.each([false, true])('après le « non » d’un choix ordinaire, un choix dû s’ouvre à son tour (Flow de scène : %s)', (scene) => {
+    const [h] = groupeDeScenario(idsDeTest, 'soldat');
+    const banc = ouvrirLeBanc({ graine: 7, etat: { party: [Object.assign(h, { fortune: 1, resolve: 1, fate: 1 })] } });
+    const H = banc.getState().party[0];
+    const flux: Flow = { kind: 'choix', invite: 'Prendre', oui: poser('sonne'), non: du(scene ? 'heros' : 'caster') };
+    if (scene) runFlow(banc.getState, banc.setState, flux, 'Fixture', undefined, { heroId: H.id });
+    else runCombatFlow({ get: banc.getState, set: banc.setState, target: H, caster: H, label: 'Fixture' }, flux);
+    const vues = draineEtapes(banc.getState, 5, undefined, (e) => (e.options!.length === 2 ? 'non' : 'non.oui'));
+    expect(vues.map((v) => v.options?.map((o) => o.key))).toEqual([['oui', 'non'], ['oui', 'non.oui', 'non.non']]);
+    const apres = banc.getState().party[0];
+    expect([apres.fortune, apres.resolve, apres.fate]).toEqual([1, 0, 1]);
+  });
+
+  it('la Détermination ne se dépense pas ailleurs tant que le choix attend', () => {
+    const banc = ouvrir({ fortune: 0, resolve: 1, fate: 0 }, true);
+    const h = banc.getState().party[0];
+    const refus = () => gesteDeDetermination(banc.getState(), h.id, 'retirerUnEtat', 'sonne')!.refus;
+    expect(refus()).toEqual({ motif: 'mainTenue' });
+    banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'sonne');
+    expect(banc.getState().party[0].resolve).toBe(1);
+    draineEtapes(banc.getState, 5, undefined, () => 'non.oui');
+    expect(banc.getState().party[0].resolve).toBe(0);
+    expect(refus()).not.toEqual({ motif: 'mainTenue' });
+  });
+
+  it('se refuse d’avance quand aucune branche ne se paie', () => {
+    const banc = ouvrir({ fortune: 1, resolve: 1, fate: 1 }, false);
+    const h = banc.getState().party[0];
+    const cat = banc.getState().catalogue;
+    expect(refusDeLaBranche(du('caster'), h, cat)).toBeNull();
+    expect(refusDeLaBranche(du('caster'), { ...h, fortune: 0, resolve: 0, fate: 0 }, cat)).toMatchObject({ motif: 'reserveInsuffisante', reserve: 'fortune', n: 1, stock: 0 });
+  });
+});
+
+describe('le choix qu’un Sort impose n’offre pas « Renoncer »', () => {
+  const premierChoix = (f: Flow): Flow | undefined => (f.kind === 'choix' ? f
+    : f.kind === 'sequence' ? f.etapes.map(premierChoix).find(Boolean) : f.kind === 'si' ? premierChoix(f.alors) : undefined);
+  /** Les options de chaque fenêtre de choix du Sort `sort`, `premiere` jouée à la première, la dernière voie ensuite. */
+  const fenetres = (sort: string, premiere?: string) => {
+    const banc = ouvrirLeBanc({ graine: 7, etat: { party: groupeDeScenario(idsDeTest, 'sorcier') } });
+    const H = banc.getState().party[0];
+    runCombatFlow({ get: banc.getState, set: banc.setState, target: H, caster: H, label: 'Fixture' }, premierChoix(findSpellById(sort)!.effects!)!);
+    return draineEtapes(banc.getState, 5, undefined, (e) => (e.options!.some((o) => o.key === premiere) && e.options!.length === 2 ? premiere! : e.options![e.options!.length - 1].key)).filter((v) => v.kind === 'choixDeclenche').map((v) => v.options!);
+  };
+
+  it.each([
+    ['malediction-de-douleur-paralysante', 4], // LDB 49 l.43-48
+    ['menace-rampante', 3], // LDB 49 l.85
+    ['premonition', 3], // VDM 07 l.439
+    ['chut', 3], // VDM 08 l.299
+  ] as const)('%s : ses %i voies dans une seule fenêtre, chacune nommée', (sort, n) => {
+    const vues = fenetres(sort);
+    expect(vues.map((o) => o.length)).toEqual([n]);
+    expect(vues[0].map((o) => o.key)).not.toContain('non');
+    expect(new Set(vues[0].map((o) => o.label)).size).toBe(n);
+    expect(vues[0].every((o) => o.label.length > 0)).toBe(true);
+  });
+
+  it('Destruction de Démon Mineur : « vous pouvez » se refuse, puis les dix Caractéristiques s’offrent ensemble (LDB 50 l.21)', () => {
+    const [offre, voies] = fenetres('destruction-de-demon-mineur', 'oui');
+    expect(offre.map((o) => o.key)).toEqual(['oui', 'non']);
+    expect(voies).toHaveLength(10);
   });
 });

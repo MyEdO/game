@@ -24,6 +24,7 @@ import { TABLES as riverVoyageFlow } from './riverVoyageFlow';
 import { TABLES as travelFlow } from './travelFlow';
 import { TABLES as rencontresDeVoyage } from './rencontresDeVoyage';
 import { TABLES as restFlow } from './restFlow';
+import { TABLES as rituelFlow } from './rituelFlow';
 import { TABLES as seaVoyageFlow } from './seaVoyageFlow';
 import { TABLES as combatManeuvers } from './combatManeuvers';
 import { TABLES as encounterPsychFlow } from './encounterPsychFlow';
@@ -91,13 +92,13 @@ function uniques<T extends CombatHook | HitModifier>(table: string, liste: reado
 
 function assembler() {
   const appliers = disjointes('appliers', authorPerils.appliers, merchantFlow.appliers, massBattleFlow.appliers, travelPostes.appliers, rencontresDeVoyage.appliers, triggeredTest.appliers,
-    riverVoyageFlow.appliers, travelFlow.appliers, restFlow.appliers, seaVoyageFlow.appliers,
+    riverVoyageFlow.appliers, travelFlow.appliers, restFlow.appliers, rituelFlow.appliers, seaVoyageFlow.appliers,
     combatManeuvers.appliers, encounterPsychFlow.appliers, tavernFlow.appliers, pursuitFlow.appliers, combatEffects.appliers,
     corruptionFlow.appliers, shipwreck.appliers, roundHooks.appliers, initiativeDeCombat.appliers, turnHooks.appliers, combatFlow.appliers, combatSlice.appliers,
     seaActivities.appliers, interludeFlow.appliers, portFlow.appliers, landMarketFlow.appliers, lieuFlow.appliers,
     innFlow.appliers, trainDeVie.appliers, gages.appliers, travailDesCompagnies.appliers, deroute.appliers, sites.appliers, instructionDeDestinee.appliers, creationEnCours.appliers, rollSeam.appliers, gesteDArete.appliers, tourDeCampagne.appliers);
   const clotures = disjointes('clotures', combatEffects.clotures, combatFlow.clotures, conversation.clotures, horloge.clotures,
-    interactionsDExploration.clotures, interludeFlow.clotures, issueDeCombat.clotures, combatSlice.clotures, medicFlow.clotures, restFlow.clotures, seaVoyageFlow.clotures, testsDeScene.clotures, tourDeCampagne.clotures, travailDesCompagnies.clotures) satisfies { readonly [K in Cloture['verbe']]: ClotureApplier<K> };
+    interactionsDExploration.clotures, interludeFlow.clotures, issueDeCombat.clotures, combatSlice.clotures, medicFlow.clotures, restFlow.clotures, rituelFlow.clotures, seaVoyageFlow.clotures, testsDeScene.clotures, tourDeCampagne.clotures, travailDesCompagnies.clotures) satisfies { readonly [K in Cloture['verbe']]: ClotureApplier<K> };
   const generateursDEtal = disjointes('generateursDEtal', portFlow.generateursDEtal, landMarketFlow.generateursDEtal) satisfies TablesDuJeu['generateursDEtal'];
   return {
     appliers,

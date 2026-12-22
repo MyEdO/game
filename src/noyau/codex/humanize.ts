@@ -38,11 +38,11 @@ import {
   capaciteDeCombatSchema,
   domaineDuChaosSchema,
   loseTurnWhatSchema,
-  ressourceDeDestinSchema,
+  reserveVarieeSchema,
   tablesDeCiblesSchema,
   zoneShapeSchema,
 } from '../../data/schemas/grammaire/mecanique';
-import { type ActorRef, type CompareOp, type CompareSubject } from '../../engine/flowCore';
+import { branchesDuChoix, type ActorRef, type CompareOp, type CompareSubject } from '../../engine/flowCore';
 import {
   DIFFICULTE_DE_LA_GARDE_PAR_FM,
   type GameOp,
@@ -626,7 +626,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'corruption': return t('codex.op.corruption', { n: formuleSignee(o.amount, cat) });
     case 'sinMod': return t(o.amount >= 0 ? 'codex.op.peche.gagne' : 'codex.op.peche.perd', { n: Math.abs(o.amount) });
     case 'corruptionExposure': return o.easeSteps != null ? t('codex.op.abriDeLaCorruption', { n: o.easeSteps, s: pluriel(o.easeSteps) }) : t('codex.op.expositionALaCorruption');
-    case 'gainResource': return `${t(o.amount >= 0 ? 'codex.op.gainDeRessource.gagne' : 'codex.op.gainDeRessource.perd', { n: Math.abs(o.amount), res: libelleDeValeur(ressourceDeDestinSchema, o.resource) })}${o.temporary ? t('codex.op.gainDeRessource.temporaire') : ''}`;
+    case 'gainResource': return `${t(o.amount >= 0 ? 'codex.op.gainDeRessource.gagne' : 'codex.op.gainDeRessource.perd', { n: Math.abs(o.amount), res: libelleDeValeur(reserveVarieeSchema, o.resource) })}${o.temporary ? t('codex.op.gainDeRessource.temporaire') : ''}`;
     case 'gainAdvantage': return libelleDElan('gain', { n: humanizeFormula(o.amount, cat) }, cat);
     case 'topUpAdvantage': return libelleDElan('aLaHauteur', { n: o.amount === INDICE_TEMPLATE ? t('codex.f.indice') : humanizeFormula(o.amount, cat) }, cat);
     case 'castPenalty': return effetDeContrecoup(o, cat) + (o.sort ? t('codex.op.malusDIncantation.ouvert') : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
@@ -1073,6 +1073,7 @@ export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalo
       return t(f.test.opposed ? 'codex.flow.jetOppose' : f.test.chacun ? `codex.flow.jetChacun.${f.test.chacun}` as const : 'codex.flow.jet', { sujet, ok: humanizeFlow(f.reussite, etats, cat) || t('codex.flow.rien'), ko: humanizeFlow(f.echec, etats, cat) || t('codex.flow.rien') });
     }
     case 'choix': {
+      if (f.alternative) return t('codex.flow.alternative', { branches: branchesDuChoix(f).map((b) => humanizeFlow(b.flow, etats, cat) || t('codex.flow.rien')).join(t('codex.flow.alternative.ou')) });
       const cout = coutAvantageTexte(f.coutEnAvantage);
       return t('codex.flow.choix', {
         cout: cout ? t('codex.flow.choix.cout', { cout: libelleDElan('coutEnToutesLettres', { cout }, cat) }) : '',

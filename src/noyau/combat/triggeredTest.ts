@@ -53,6 +53,7 @@ import {
   flowHasTest,
   poserEnjeu,
   EMPTY_FLOW,
+  branchesDuChoix,
   tiragesDuFlow,
 } from '../../engine/flowCore';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
@@ -61,7 +62,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze, BladeTrapFreeze, BatchParticipant, OpposedFreeze, PendingTest, Cloture } from '../pendings';
 import { battleRng } from '../battleRng';
 import { openSkillTest, applyLeafOps, voiesDuTestDeFlux, drainPendingLog, enfilerAuJournal,
-  confierLaSuite, porterOpsCtx, ctxRepris, comptePorteursDeSuite, lierLaSuite, MAIN_RENDUE, type SignalDeSuite } from '../combatEffects';
+  brancheDeLEtape, optionsDuChoixDu, confierLaSuite, porterOpsCtx, ctxRepris, comptePorteursDeSuite, lierLaSuite, MAIN_RENDUE, type SignalDeSuite } from '../combatEffects';
 import { journaliser } from '../combatLog';
 import { refuserGeste } from '../refusVisible';
 import { ancreDeLaCascade, pushStep, resoudreOppositionDeCascade } from '../cascade';
@@ -800,8 +801,10 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
       kind: 'choixDeclenche', actorId: decider.id, icon: node.icon ?? 'interface/reflexion', label: dataLabel(node.invite),
       options: [{ key: 'oui', label: dataLabel(yesLabel), ...(abordable ? {} : { refus: { motif: 'elanInsuffisant', qui: nomDe(decider), cout: cout ?? 0, avantage: spendableAdvantage(ctx.get().battle, decider) } }) }, { key: 'non', label: t('opt.renoncer') }],
       defaultChoice: 'non',
+      ...(node.alternative ? optionsDuChoixDu(node, decider, cat) : {}),
       meta: {
         choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, after, differeLaSuite: true,
+        ...(node.alternative ? { alternative: true } : {}),
         ...(cout != null ? { coutEnAvantage: cout } : {}),
         ...(prix ? metaDuPrix(prix) : {}),
         ...(branchTargetId ? { choiceTargetId: branchTargetId } : {}),
@@ -812,6 +815,12 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
         ...(ctx.freeAttack ? { freeAttack: ctx.freeAttack } : {}),
       },
     }), ancreDuDeclencheur);
+    return;
+  }
+  if (node.alternative && decider) {
+    const { defaultChoice } = optionsDuChoixDu(node, decider, cat);
+    runCombatFlow({ ...ctx }, branchesDuChoix(node).find((b) => b.cle === defaultChoice)?.flow ?? EMPTY_FLOW);
+    if (after !== EMPTY_FLOW) runCombatFlow({ ...ctx }, after);
     return;
   }
   // Ennemi / héros rapide-auto : décision INLINE (oui si payable). Dépense le coût puis joue la branche.
@@ -1086,8 +1095,6 @@ export const TABLES = {
       if (!hero) return;
       const yes = step.chosen === 'oui';
       const cost = typeof step.meta?.coutEnAvantage === 'number' ? step.meta.coutEnAvantage : undefined;
-      const yesFlow = step.meta?.choiceYes;
-      const noFlow = step.meta?.choiceNo;
       const fa = step.meta?.freeAttack;
       const freeAttack = fa && typeof fa === 'object' && 'targetId' in fa ? fa : undefined;
       const prix = yes ? prixDeLEtape(get(), step.meta, hero.id) : undefined;
@@ -1101,7 +1108,7 @@ export const TABLES = {
       const oc = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
       if (!oc) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
       const ctx: ExecCtx = { get, set, target: branchTarget, caster: hero, label: step.label ?? 'Réaction', opsCtx: oc, ...(freeAttack ? { freeAttack } : {}) };
-      const branche = can ? (yesFlow ?? EMPTY_FLOW) : (noFlow ?? EMPTY_FLOW);
+      const branche = (yes && !can ? step.meta?.choiceNo : brancheDeLEtape(step, hero, get().catalogue)) ?? EMPTY_FLOW;
       runCombatFlow(ctx, { kind: 'sequence', etapes: [branche, step.meta?.after ?? EMPTY_FLOW] });
       if (prixRefuse) refuserGeste(get, set, prixRefuse);
       return { applique: drainPendingLog(get, set).map((e) => e.entree) };

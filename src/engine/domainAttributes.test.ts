@@ -19,7 +19,7 @@ import {
   domainSeaWidensCritFumble,
   domainWindDR,
 } from './domainAttributes';
-import { resolveFocus, resolveCasting, castLandProbability } from './magic';
+import { castTestDRModsInconditionnels, resolveCasting, castLandProbability } from './magic';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
@@ -333,18 +333,10 @@ describe('Magie des mers (MDG 02 l.178-186) — 4 Domaines, seaModifier (DomainD
 
   it('Feu (Aqshy, l.182) : « Les Tests de Focalisation pour ce Domaine subissent -1 DR »', () => {
     expect(domainSeaFocalisationDR(feuSpell, true, CATALOGUE)).toBe(-1);
-    const w = caster('feu');
-    const off = resolveFocus(w, feuSpell, seq([21]), 'intermediaire', false, undefined, undefined, undefined, CATALOGUE); // 21 : succès non-double, DR 2
-    const sea = resolveFocus(w, feuSpell, seq([21]), 'intermediaire', true, undefined, undefined, undefined, CATALOGUE);
-    expect(sea.dr).toBe(Math.max(0, off.dr - 1));
   });
 
   it("Vie (Ghyran, l.186) : « Les DR des Tests de Focalisation sont doublés sur les mers »", () => {
     expect(domainSeaFocalisationDoubled(vieSpell, true, CATALOGUE)).toBe(true);
-    const w = caster('vie');
-    const off = resolveFocus(w, vieSpell, seq([21]), 'intermediaire', false, undefined, undefined, undefined, CATALOGUE);
-    const sea = resolveFocus(w, vieSpell, seq([21]), 'intermediaire', true, undefined, undefined, undefined, CATALOGUE);
-    expect(sea.dr).toBe(off.dr * 2);
   });
 
   it("Vie (Ghyran, l.186) : « une Focalisation Critique donne une Incantation Imparfaite Majeure au lieu de Mineure »", () => {
@@ -438,15 +430,11 @@ describe('Rubrique de VENT du Domaine (VDM 04 l.48-56, folio 55) — windModifie
     expect(assiste.sl).toBe(temoin.sl);
   });
 
-  it("CÂBLAGE — resolveFocus : même morsure sur le DR de Focalisation", () => {
-    const hyshW = wizard('lumiere');
-    const metalW = wizard('metal');
-    const temoin = resolveFocus(metalW, metalSpell, seq([21]), 'intermediaire', false, undefined, undefined, undefined, CATALOGUE);
-    const hysh = resolveFocus(hyshW, hyshSpell, seq([21]), 'intermediaire', false, undefined, undefined, undefined, CATALOGUE);
-    expect(temoin.dr).toBeGreaterThan(0);
-    expect(hysh.dr).toBe(temoin.dr - 1);
-    const assiste = resolveFocus(hyshW, hyshSpell, seq([21]), 'intermediaire', false, 0, { circumstances: ['assistance-chantee'] }, undefined, CATALOGUE);
-    expect(assiste.dr).toBe(temoin.dr);
+  it('CÂBLAGE — le Test de Focalisation : même morsure du Vent, levée par la circonstance', () => {
+    const dr = (domaine: string, spell: typeof hyshSpell, wind = {}) => castTestDRModsInconditionnels(wizard(domaine), 'focalisation', { spell, wind }, CATALOGUE);
+    expect(dr('metal', metalSpell)).toBe(0);
+    expect(dr('lumiere', hyshSpell)).toBe(-1);
+    expect(dr('lumiere', hyshSpell, { circumstances: ['assistance-chantee'] })).toBe(0);
   });
 
   it("CÂBLAGE — castLandProbability suit le même DR (un Sort de NI 2 ne passe plus au jet qui le passait)", () => {

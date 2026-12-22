@@ -14,7 +14,8 @@ import { describe, it, expect } from 'vitest';
 import { spells, domains } from './index';
 import { schema as spellsSchema } from './schemas/defs/spells';
 import { versDisque } from './schemas/grammaire/prose';
-import { arcaneDomainsOf, eligibleTalent, learnableSpells, spellCost } from '../engine/grimoire';
+import { arcaneDomainsOf, eligibleTalent, learnableSpells, rituelJouable, spellCost } from '../engine/grimoire';
+import rawManifest from './raw.manifest.json';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -57,6 +58,15 @@ describe('donnée — les Rituels de VDM portent leur anatomie', () => {
     expect(parserSousCatalogue(spellsSchema, [base], catalogueDuProcessus()).success).toBe(true);
     const inconnue = { ...base, ritual: { ...base.ritual, sacrificeOps: [] } };
     expect(parserSousCatalogue(spellsSchema, [inconnue], catalogueDuProcessus()).success).toBe(false);
+  });
+});
+
+describe('Rituel jouable : ses effets et ses conséquences déclarés', () => {
+  it('« Imprégner un bâton » seul ; les autres sont nommés au manifeste', () => {
+    expect(RITUELS.filter(rituelJouable).map((r) => r.id)).toEqual(['impregner-un-baton']);
+    const dette = rawManifest.find((e) => e.id === '4e/magie#rituels-liste-vdm')?.bloque ?? '';
+    const plat = (texte: string) => texte.replace(/’/g, "'");
+    expect(RITUELS.filter((r) => !rituelJouable(r) && !plat(dette).includes(plat(r.label))).map((r) => r.id)).toEqual([]);
   });
 });
 

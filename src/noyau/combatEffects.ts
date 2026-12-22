@@ -197,6 +197,7 @@ import {
   leafOpsCtx,
   lierLesTirages,
   EMPTY_FLOW,
+  branchesDuChoix,
   testFlow,
   type ArretDeFlow,
   type ResteDuFlow,
@@ -272,7 +273,7 @@ import { humanizeFlowSentence } from './codex/humanize';
 import { humanizeRefus } from './codex/refus';
 import { ajouterLaPossession } from './possessionsFlow';
 import { possessionLabel, type Possession, type PossessionInput, type PossessionLocation } from '../engine/possession';
-import { effectiveTalents } from '../engine/talentEffects';
+import { effectiveTalents, valeurDeLaReserve } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
 import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
 import { metaDesVoyageurs, voyageursDuHeros } from './voyageursDuTrajet';
@@ -1830,11 +1831,43 @@ const detailDeBranche = (f: Flow | undefined, cat: Catalogue): { detail?: string
   return detail ? { detail } : {};
 };
 
-/** La cause qui ferme la branche `f` à `decideur` : elle lui demande un bien de prix (`objetPerdu`), il n'en a aucun
- *  (`objetsAPrix`). Lustria 83 l.116-117 */
-const refusDuBienALaisser = (f: Flow | undefined, decideur: Combatant, cat: Catalogue): { refus?: RaisonDuRefus } =>
-  (f?.kind === 'effet' && f.effet.type === 'ops' && f.effet.ops.some((o) => o.op === 'objetPerdu') && !objetsAPrix(decideur, cat).length
-    ? { refus: { motif: 'sansBienDePrix' } } : {});
+/** Ce qui empêche `decideur` de payer la branche `f`, `null` s'il le peut : un bien de prix (`objetPerdu`) qu'il n'a pas
+ *  (`objetsAPrix`), ou plus de points d'une réserve (`gainResource` négatif) qu'il n'en a (`valeurDeLaReserve`). Un choix dû
+ *  se paie dès qu'une de ses branches se paie. Lustria 83 l.116-117 ; VDM 02 l.612 */
+export function refusDeLaBranche(f: Flow | undefined, decideur: Combatant, cat: Catalogue): RaisonDuRefus | null {
+  if (f?.kind === 'sequence') return f.etapes.map((s) => refusDeLaBranche(s, decideur, cat)).find((r) => r !== null) ?? null;
+  if (f?.kind === 'choix' && f.alternative) {
+    const refus = branchesDuChoix(f).map((b) => refusDeLaBranche(b.flow, decideur, cat));
+    return refus.includes(null) ? null : refus[0] ?? null;
+  }
+  if (f?.kind !== 'effet' || f.effet.type !== 'ops') return null;
+  if (f.effet.ops.some((o) => o.op === 'objetPerdu') && !objetsAPrix(decideur, cat).length) return { motif: 'sansBienDePrix' };
+  for (const o of f.effet.ops) {
+    const stock = o.op === 'gainResource' && !o.perSL ? valeurDeLaReserve(decideur, o.resource) : Infinity;
+    if (o.op === 'gainResource' && stock < -o.amount) return { motif: 'reserveInsuffisante', qui: nomDe(decideur), reserve: o.resource, n: -o.amount, stock };
+  }
+  return null;
+}
+
+/** Les options d'un choix dû (`alternative`) : chaque branche nommée par ce qu'elle fait, son refus sur elle. */
+export const optionsDuChoixDu = (node: Extract<Flow, { kind: 'choix' }>, decideur: Combatant, cat: Catalogue): Pick<BuiltCascadeStep, 'options' | 'defaultChoice'> => {
+  const options = branchesDuChoix(node).map(({ cle, flow }) => {
+    const refus = refusDeLaBranche(flow, decideur, cat);
+    return { key: cle, label: dataLabel(humanizeFlowSentence(flow, [], cat)), ...(refus ? { refus } : {}) };
+  });
+  return { options, defaultChoice: options.find((o) => !o.refus)?.key ?? 'non' };
+};
+
+/** Ce que joue une étape de choix de Flow : la branche que choisit sa clé `chosen` (`branchesDuChoix`), `undefined` sans clé
+ *  connue. Un choix dû dont cette branche ne se paie plus (`refusDeLaBranche`, jugé sur `decideur` au moment de jouer) se
+ *  repose tant qu'une autre se paie. VDM 02 l.612 */
+export function brancheDeLEtape(step: Pick<BuiltCascadeStep, 'chosen' | 'label' | 'icon' | 'meta'>, decideur: Combatant | undefined, cat: Catalogue): Flow | undefined {
+  const { choiceYes: oui = EMPTY_FLOW, choiceNo: non = EMPTY_FLOW, alternative } = step.meta ?? {};
+  const noeud: Extract<Flow, { kind: 'choix' }> = { kind: 'choix', invite: step.label ?? '', oui, non, ...(step.icon ? { icon: step.icon } : {}), ...(alternative ? { alternative } : {}) };
+  const choisie = branchesDuChoix(noeud).find((b) => b.cle === step.chosen)?.flow;
+  const seRepose = alternative && decideur && refusDeLaBranche(choisie, decideur, cat) && !refusDeLaBranche(noeud, decideur, cat);
+  return seRepose ? noeud : choisie;
+}
 
 /**
  * Ouvre la DÉCISION d'un nœud `choix` d'un Flow de scène (`runFlow`) : une étape de choix `choixDeFlux`
@@ -1862,15 +1895,17 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
   if (node.coutEnAvantage != null || !decideur) return false;
   const prix = node.prix && resoudreLePrix(get(), node.prix, decideur.id);
   if (prix && refusDuPrix(get(), prix)) return false;
+  const refusDuNon = refusDeLaBranche(node.non, decideur, get().catalogue);
   openChoice(get, set, {
     title: label, purpose: 'test', icon: node.icon ?? 'interface/reflexion',
     id: idDansLaSequence(get, 'choixDeFlux', 'test'), kind: 'choixDeFlux', actorId: decideur.id, label: dataLabel(node.invite),
     options: [
       { key: 'oui', label: dataLabel(avecLeMontant(node.invite, prix?.montant)), ...detailDeBranche(node.oui, get().catalogue) },
-      { key: 'non', label: t('opt.renoncer'), ...detailDeBranche(node.non, get().catalogue), ...refusDuBienALaisser(node.non, decideur, get().catalogue) },
+      { key: 'non', label: t('opt.renoncer'), ...detailDeBranche(node.non, get().catalogue), ...(refusDuNon ? { refus: refusDuNon } : {}) },
     ],
     defaultChoice: 'oui',
-    meta: { differeLaSuite: true, choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowLabel: label, ...(prix ? metaDuPrix(prix) : {}), ...(sl !== undefined ? { flowSl: sl } : {}), ...(maladresse ? { flowMaladresse: maladresse } : {}), ...(porteur !== undefined ? { flowPorteur: porteur } : {}) },
+    ...(node.alternative ? optionsDuChoixDu(node, decideur, get().catalogue) : {}),
+    meta: { differeLaSuite: true, choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, ...(node.alternative ? { alternative: true } : {}), flowLabel: label, ...(prix ? metaDuPrix(prix) : {}), ...(sl !== undefined ? { flowSl: sl } : {}), ...(maladresse ? { flowMaladresse: maladresse } : {}), ...(porteur !== undefined ? { flowPorteur: porteur } : {}) },
   });
   return true;
 }
@@ -3824,13 +3859,14 @@ export const TABLES = {
     },
     /** Décision d'un nœud `choix` de `runFlow` (`ouvrirLeChoixDuFlow`) : la branche choisie, sous le libellé et le DR
      *  du Flow qui l'a ouverte. La continuation est la suite confiée à l'étape (`apresSuite`). */
-    choixDeFlux: (get, set, step) => {
-      if (step.chosen !== 'oui' && step.chosen !== 'non') return;
+    choixDeFlux: (get, set, step, decideur) => {
+      const choisie = brancheDeLEtape(step, decideur, get().catalogue);
+      if (!choisie) return;
       const porteur = step.meta?.flowPorteur;
       const prix = step.chosen === 'oui' ? prixDeLEtape(get(), step.meta, porteur?.heroId ?? step.actorId) : undefined;
       const refus = prix ? payerLePrix(get, set, prix, { libelle: dataLabel(step.meta?.flowLabel ?? step.label) }) : null;
       if (refus) refuserGeste(get, set, refus);
-      const branche = (step.chosen === 'oui' && !refus ? step.meta?.choiceYes : step.meta?.choiceNo) ?? EMPTY_FLOW;
+      const branche = refus ? step.meta?.choiceNo ?? EMPTY_FLOW : choisie;
       jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl, porteur, step.meta?.flowMaladresse));
       return { applique: [] };
     },

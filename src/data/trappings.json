@@ -21395,6 +21395,18 @@
       "book": "vents-de-la-magie",
       "page": 152
     },
+    "specsSource": "arcaneDomains",
+    "niMods": [
+      {
+        "delta": -1,
+        "min": 0,
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 152
+        },
+        "desc": "Tant qu'un lanceur de sorts porte un bâton enchanté, il réduit de 1 le NI des Sorts du Domaine associé, jusqu'à un minimum de 0. Ceci s'applique également à n'importe quel Sort d'Arcane qu'il lance."
+      }
+    ],
     "shape": {
       "id": "baton"
     },

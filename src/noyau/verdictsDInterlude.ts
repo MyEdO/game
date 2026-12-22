@@ -37,7 +37,7 @@ import { facesDuDe, findTableEntry } from '../engine/tables';
 import { evalCondition, lierLesTirages, poserEnjeu, reecrireFlow, walkFlow, type Flow } from '../engine/flowCore';
 import { reverseRoll } from '../engine/tests';
 import type { Flow as FlowDeScene } from '../data/schemas/defs-scenes/effets';
-import { activityStakeRef } from '../data';
+import { activityStakeRef, type SpellData } from '../data';
 import { valeurAuxDes, valeurSansTirage } from '../engine/formule';
 import { totalDuDe } from '../engine/dice';
 import type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
@@ -75,12 +75,12 @@ import { rollLine, type RollLineParts } from './ligneDeJet';
 import { buildWeapon } from '../engine/items';
 import { classesDeCarriere } from '../engine/groups';
 import { combatValue, weaponSkillId, type ModLine } from '../engine/combat';
-import { focusSkillFor, focusValueOf } from '../engine/magic';
 import { RULE_REF, type CodexTarget } from '../engine/ruleRefs';
 import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { ETAPES_D_INVENTION, type CharKey, type Combatant, type Difficulty, type ItemInstance } from '../engine/types';
 import { favorRequiredActivities } from '../engine/favor';
-import { learnableSpells } from '../engine/grimoire';
+import { canCastFromGrimoire, learnableSpells, rituelJouable } from '../engine/grimoire';
+import { refusDuRituel } from './rituelFlow';
 import { reussiteSansObjet, type GameOp } from '../engine/ops';
 import type { PsychTrait } from '../engine/psychology';
 import { identiteDeCiblage, refDeCible, type RefDeCible } from '../engine/psych/ciblage';
@@ -711,13 +711,14 @@ export interface TraitPsyVise { type: string; cible?: RefDeCible }
 export interface TraitPsyChoisissable { cle: string; trait: PsychTrait; vise: TraitPsyVise }
 
 /** Les cibles qu'une Activité du catalogue offre au héros : armes inhabituelles non maîtrisées
- *  (ACE 12 l.17-21), objets non identifiés (ADE II 4 l.41, ACE 12 l.33-42), sorts payants à mémoriser (ACE 12 l.55),
+ *  (ACE 12 l.17-21), objets non identifiés (ADE II 4 l.41, ACE 12 l.33-42), sorts payants à mémoriser (ACE 12 l.55), sinon Rituels appris ou qu'un grimoire
+ *  porté rend jouables (VDM 02 l.369, l.777),
  *  Traits psychologiques portés quand la réussite en retire un au choix (ADE II 09 l.33). Listes UNIQUES du
  *  volet et du geste, vides hors de leur Activité. */
 export interface CiblesDActivite {
   armes: ItemInstance[];
   artefacts: ItemInstance[];
-  sorts: ReturnType<typeof learnableSpells>;
+  sorts: { spell: SpellData; cost?: number }[];
   traitsPsy: TraitPsyChoisissable[];
 }
 
@@ -728,7 +729,9 @@ export function ciblesDActivite(h: Combatant, def: ActivityDef, cat: Catalogue =
       ? items.filter((i) => (i.kind === 'melee' || i.kind === 'distance') && i.requiresMastery && i.trappingId && !(h.masteredWeapons ?? []).includes(i.trappingId))
       : [],
     artefacts: def.resolver === 'identify' || def.resolver === 'identifyByResearch' ? items.filter((i) => i.identified === false) : [],
-    sorts: def.resolver === 'memorizeDiscount' ? learnableSpells(h, cat).filter((x) => x.cost > 0) : [],
+    sorts: def.resolver === 'memorizeDiscount' ? learnableSpells(h, cat).filter((x) => x.cost > 0)
+      : def.resolver === 'ritualFocus' ? collectionDuCatalogue('spells', cat).filter((spell) => spell.isRitual && (h.spells?.includes(spell.id) || (rituelJouable(spell) && canCastFromGrimoire(h, spell, cat)))).map((spell) => ({ spell }))
+        : [],
     traitsPsy: retireUnTraitAuChoix(def) ? traitsPsyChoisissables(h) : [],
   };
 }
@@ -1223,6 +1226,11 @@ function refusDeCibleDuResolveur(s: EtatDeComposition, h: Combatant, def: Activi
         ?? (savoirDeLaMagie(h, catalogueDu(s)) ? null : { motif: 'noSavoirMagie', qui: nomDe(h) });
     case 'identifyByResearch': return refusDeCible(cibles.artefacts.map((i) => i.uid), opts.itemUid, { motif: 'noArtefact', qui: nomDe(h) }, { motif: 'artefactNotTarget', qui: nomDe(h) }, choisie);
     case 'memorizeDiscount': return refusDeCible(cibles.sorts.map((x) => x.spell.id), opts.spellId, { motif: 'noSpellToMemorize', qui: nomDe(h) }, { motif: 'spellNotTarget', qui: nomDe(h) }, choisie);
+    case 'ritualFocus': {
+      const rituel = cibles.sorts.find((x) => x.spell.id === opts.spellId)?.spell;
+      return refusDeCible(cibles.sorts.map((x) => x.spell.id), opts.spellId, { motif: 'rituelNoSelection', qui: nomDe(h) }, opts.spellId === undefined ? { motif: 'rituelNoSelection', qui: nomDe(h) } : { motif: 'rituelNonAppris', sort: { id: opts.spellId } }, choisie)
+        ?? (choisie && rituel ? refusDuRituel(s, h, rituel) : null);
+    }
     case 'mecenat': {
       const dep = (s.bank ?? []).find((d) => d.uid === opts.depotId);
       return dep?.kind === 'mecenat' && dep.heroId === h.id ? null : { motif: 'mecenatDepotKo', qui: nomDe(h) };
@@ -1603,12 +1611,6 @@ function voiesDuTest(
           ? savoirs.map((k) => ({ test: { skill: { id: k.id, ...(k.spec ? { spec: k.spec } : {}) } } }))
           : [{ test: { characteristic: 'intelligence' }, difficulty: 'complexe' }],
       };
-    }
-    case 'ritualFocus': {
-      const sp = entreeDe('spells', cibles.spellId ?? h.ritual?.spellId, cat);
-      const sk = sp ? focusSkillFor(h, sp) : undefined;
-      const valeur = sp ? focusValueOf(h, sp, cat) : null;
-      return sk && valeur != null ? { voies: [{ test: { skill: { id: 'focalisation', ...(sk.spec ? { spec: sk.spec } : {}) } }, valeur }] } : undefined;
     }
     default:
       return {};

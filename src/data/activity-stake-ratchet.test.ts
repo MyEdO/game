@@ -20,13 +20,6 @@ import {
 /** Activités à JET encore SANS enjeu — chacune motivée. Retirer un id d'ici est le geste de solde. */
 const SANS_ENJEU: Record<string, string> = {};
 
-/** Activités à JET dont la dette `blocked` retire l'entrée de tous les catalogues jouables : leur
- *  issue n'est pas écrite, donc rien de mécanique à mettre en jeu. Elles reviennent avec leur
- *  résolveur — l'enjeu naîtra avec lui. */
-const BLOQUEES_SANS_ISSUE = [
-  'accomplir-un-rituel',
-];
-
 describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {
   const aJet = ACTIVITIES.filter((a) => activityRolls(a));
   const jouables = aJet.filter((a) => !a.blocked);
@@ -42,11 +35,6 @@ describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {
     expect(neufs, 'Activité à jet SANS enjeu — le joueur doit savoir ce que son Test met en jeu (`stake`, activities.json)').toEqual([]);
     const perimes = Object.keys(SANS_ENJEU).filter((id) => !sans.includes(id));
     expect(perimes, 'stock PÉRIMÉ : ces Activités ont désormais leur enjeu — retirer leur ligne').toEqual([]);
-  });
-
-  it('les Activités à jet SANS enjeu bloquées sont EXACTEMENT celles énumérées', () => {
-    const bloquees = aJet.filter((a) => a.blocked && !a.stake).map((a) => a.id).sort();
-    expect(bloquees).toEqual([...BLOQUEES_SANS_ISSUE].sort());
   });
 
   it('aucune Activité SANS Test ne porte d’enjeu (pas de zone muette au pied du volet)', () => {

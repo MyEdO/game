@@ -118,6 +118,7 @@ import {
 } from './faits';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf } from './relations';
+import { arcaneDomainOf } from './combatFeatures/dispatch';
 import { classesDeCarriere } from './groups';
 import { cocherLaDotation } from './casesDeCarriere';
 import type { InventaireDAuteur } from '../data/schemas/defs-scenes/scene';
@@ -151,17 +152,19 @@ export interface ContexteDeNaissanceDObjet {
   espece?: string;
   classe?: string;
   taille?: SizeCategory;
+  domaine?: string;
   trajet?: { route: string; jour: number };
 }
 
 /** Contexte du destinataire au moment de la naissance, sans lecture d’état global : sa Taille de naissance (`size`), jamais
  *  celle qu'une forme du moment lui prête. */
 export function contexteDeNaissanceDObjet(
-  porteur: Pick<Combatant, 'species' | 'career' | 'size'>,
+  porteur: Pick<Combatant, 'species' | 'career' | 'size' | 'talents'>,
   cat: Catalogue = catalogueDuProcessus(),
 ): ContexteDeNaissanceDObjet {
   const [classe] = classesDeCarriere(porteur, undefined, cat);
-  return { espece: porteur.species, classe, ...(porteur.size ? { taille: porteur.size } : {}) };
+  const domaine = arcaneDomainOf(porteur, cat);
+  return { espece: porteur.species, classe, ...(porteur.size ? { taille: porteur.size } : {}), ...(domaine ? { domaine } : {}) };
 }
 
 /** Ce que le contexte `contexte` fixe à la naissance de `objet` : son sujet (`sujetALaNaissance`), puis son apparence. */
@@ -187,12 +190,14 @@ export function objetALaTaille<T extends GabaritDObjet>(objet: T, taille: SizeCa
 }
 
 /** L'objet `objet` sans sujet qui naît en route prend pour sujet la route du trajet (`ContexteDeNaissanceDObjet.trajet`)
- *  et pour date son jour (`ItemInstance.jourDuSujet`) quand son trapping déclare une source de lieux. EDOC 08 l.161 ;
- *  MDG 15 l.290 ; MyEdO/game#7023 */
+ *  et pour date son jour (`ItemInstance.jourDuSujet`) quand son trapping déclare une source de lieux ; un objet lié à un
+ *  Domaine prend le premier que pratique son destinataire. EDOC 08 l.161 ; MDG 15 l.290 ; VDM 12 l.48 ; MyEdO/game#7023 */
 function sujetALaNaissance<T extends GabaritDObjet>(objet: T, contexte: ContexteDeNaissanceDObjet | undefined, resoudre: TrappingResolver): T {
-  const trajet = contexte?.trajet;
-  if (objet.spec !== undefined || !trajet || !objet.trappingId) return objet;
-  return sourceDeLieux(resoudre(objet.trappingId)?.specsSource) ? { ...objet, spec: trajet.route, jourDuSujet: trajet.jour } : objet;
+  if (objet.spec !== undefined || !contexte || !objet.trappingId) return objet;
+  const { trajet, domaine } = contexte;
+  const source = resoudre(objet.trappingId)?.specsSource;
+  if (domaine && source === 'arcaneDomains') return { ...objet, spec: domaine };
+  return trajet && sourceDeLieux(source) ? { ...objet, spec: trajet.route, jourDuSujet: trajet.jour } : objet;
 }
 
 function deciderApparenceALaNaissance<T extends GabaritDObjet>(

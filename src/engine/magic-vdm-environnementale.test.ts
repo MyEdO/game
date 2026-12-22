@@ -13,7 +13,7 @@ import {
   findArcanePhenomenonById, findSaturationLevelById, type ArcaneData, type ArcanePhenomenon,
   type PhenomenonTest, type PhenomenonTestMod, type SaturationLevel,
 } from '../data/schemas/catalogue/arcanePhenomena';
-import { resolveCasting, resolveFocus, castLandProbability } from './magic';
+import { castTestDRModsInconditionnels, resolveCasting, castLandProbability } from './magic';
 import type { Combatant } from './types';
 import { makeRNG } from './dice';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -294,10 +294,10 @@ describe('sites arcaniques nommés (folios 200-204)', () => {
 });
 
 /**
- * CÂBLAGE réel : le delta ne vaut que s'il atteint `resolveCasting` / `resolveFocus`. Le jet est
+ * CÂBLAGE réel : le delta ne vaut que s'il atteint les Tests. Le jet est
  * figé (RNG déterministe), seul le contexte de lieu change — la preuve est le DELTA de DR.
  */
-describe('câblage — resolveCasting / castLandProbability / resolveFocus lisent le lieu', () => {
+describe('câblage — l’Incantation, son estimation et la Focalisation lisent le lieu', () => {
 
   const mk = (p: Partial<Combatant> = {}): Combatant =>
     (blessuresSurLeProfil({
@@ -331,10 +331,8 @@ describe('câblage — resolveCasting / castLandProbability / resolveFocus lisen
     expect(castLandProbability(mk(), spellNI, {}, lieu, undefined, ON)).toBeGreaterThan(castLandProbability(mk(), spellNI, {}, undefined, undefined, ON));
   });
 
-  it('resolveFocus : le lieu entre dans le DR de Focalisation', () => {
-    const sansLieu = resolveFocus(mk(), feu, makeRNG(7), undefined, undefined, undefined, undefined, undefined, ON);
-    const avecLieu = resolveFocus(mk(), feu, makeRNG(7), 'intermediaire', false, 0, {}, lieu, ON);
-    expect(avecLieu.roll).toBe(sansLieu.roll);
-    expect(avecLieu.dr - sansLieu.dr).toBe(1);
+  it('le lieu entre dans le DR du Test de Focalisation', () => {
+    const dr = (env = {}, cat = ON) => castTestDRModsInconditionnels(mk(), 'focalisation', { spell: feu, env }, cat);
+    expect([dr(), dr(lieu), dr(lieu, OFF)]).toEqual([0, 1, 0]);
   });
 });

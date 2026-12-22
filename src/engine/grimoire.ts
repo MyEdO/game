@@ -26,6 +26,7 @@ import { effectiveTalents } from './talentEffects';
 import type { CastingKind } from './combatFeatures/types';
 import { itemCapability } from './capabilities';
 import type { CastingNumberMod } from './castingNumber';
+import { flowPorteUneOp } from './flowCore';
 import { groupesDe, groupMatch } from './groups';
 import { sortsDisponibles } from './sortsDuPnj';
 
@@ -173,6 +174,12 @@ export function eligibleTalent(c: Combatant, spell: SpellData, cat: Catalogue = 
   return casterTalents(c, cat).find((t) => talentOuvre(t, spell, cat));
 }
 
+/** Le Rituel `spell` se joue-t-il : il déclare ses effets et ses conséquences (`ritual.echec`, séquence vide quand le
+ *  livre n'en imprime aucune). Sinon sa dette est au manifeste. VDM 02 l.391-393 */
+export function rituelJouable(spell: SpellData): boolean {
+  return spell.ritual?.echec !== undefined && spell.effects !== undefined && flowPorteUneOp(spell.effects, () => true);
+}
+
 /** Valeur réduite d'un Rituel (`SpellData['ritual']['reduced']`) et la clause qui l'ouvre. */
 export type RitualReduced = NonNullable<NonNullable<SpellData['ritual']>['reduced']>;
 
@@ -285,5 +292,16 @@ export const GRIMOIRE_NI_MODS: CastingNumberMod[] = [
     scope: { kinds: ['rituel'] },
     source: { book: 'vents-de-la-magie', page: 164 },
     desc: "Dans le cas d'un Rituel, son NI est quadruplé.",
+  },
+];
+
+/** NI d'un Rituel accompli entre deux aventures. VDM 02 l.777 */
+export const ACTIVITE_NI_MODS: CastingNumberMod[] = [
+  {
+    divide: 2,
+    round: 'superieur',
+    scope: { kinds: ['rituel'] },
+    source: { book: 'vents-de-la-magie', page: 34 },
+    desc: "le NI du Rituel est réduit de moitié (arrondi à l'entier supérieur)",
   },
 ];

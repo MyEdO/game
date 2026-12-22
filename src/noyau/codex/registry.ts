@@ -1713,6 +1713,7 @@ const CODEX_SPECS = {
             idRefRow('qualities', id, undefined, qualityRefLabel(t.qualities.find((q) => q.id === id)!, cat), cat))),
           props.length ? { title: tr('codex.fiche.proprietes'), layout: 'list', rows: [{ t: 'text', text: props.join(' · ') }] } : null,
           prixParSujetSection(t, cat),
+          t.niMods ? { title: tr('codex.fiche.modificateursDeNiveauDIncantation'), layout: 'list', rows: t.niMods.map((m) => niModRow(m, cat)) } : null,
           passiveSection(t.passifDArme, undefined, cat),
           effectsSection(t.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
           ...reverseSections('trappings', t.id, bibliotheque, cat),
