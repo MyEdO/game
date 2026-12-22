@@ -32,7 +32,7 @@
 /* un héros et ses Activités restantes */
 .interlude .habitant { display: block; width: 100%; padding: 0; background: none; color: inherit; font: inherit; text-align: left; border: 0; border-radius: 3px; cursor: pointer; }
 .interlude .habitant:hover { background: rgba(255,214,140,.09); }
-.interlude .habitant .r { padding: 0 3px; }
+.interlude .habitant .r { margin-left: auto; padding: 0 6px 0 3px; }
 .interlude .habitant .pas { gap: 7px; }
 .interlude .habitant .pas > i { background: linear-gradient(135deg, #f0e4c6, #b9a57b); box-shadow: 0 0 0 1px #1a1005, 0 1px 2px rgba(0,0,0,.8); }
 .interlude .habitant .pas > i.vide { background: #120b07; box-shadow: 0 0 0 1px rgba(201,185,149,.4), inset 0 1px 2px #000; }
