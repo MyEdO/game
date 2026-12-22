@@ -1934,7 +1934,7 @@ export function porteursDeLEtape(st: CascadeStep): string[] {
  * TABLE **ET** JET (#1479) : une étape MONO qu'aucun humain ne tient bloquait la séquence net — aucune
  * fenêtre ne la lançait, `stepReady` la refusait, `jetValider('cascade')` restait fermé pour toujours. Les BANDES
  * n'en sont pas (leurs rangées naissent déjà témoins-roulées, `rollSeam.surfaceRow`), les CHOIX non plus
- * (une décision ne se tire pas : `runCascadeImmediate` exige un défaut authoré).
+ * (une décision ne se tire pas : `choixSansSiege`).
  */
 function tirageSansSiege(get: Get, st: CascadeStep | undefined): boolean {
   if (!st) return false;
@@ -1942,6 +1942,13 @@ function tirageSansSiege(get: Get, st: CascadeStep | undefined): boolean {
   if (interaction !== 'table' && interaction !== 'de' && interaction !== 'jet') return false;
   if (interaction === 'jet' && (st.result || st.target == null)) return false;
   return !surfaceOf(get, porteurDe(st));
+}
+
+/** Le CHOIX que l'étape `st` prend d'office : son défaut authoré, quand personne ne tient son porteur, hors cadence
+ *  (`rollSeam.openChoice`) ; `undefined` : il se tranche dans sa fenêtre. MyEdO/game#7452 */
+function choixSansSiege(get: Get, st: CascadeStep | undefined): string | undefined {
+  if (!st || st.chosen != null || stepInteraction(st) !== 'choix' || tenuParUnHumain(get(), porteurDe(st))) return undefined;
+  return st.defaultChoice;
 }
 
 /**
@@ -1999,8 +2006,8 @@ function annoncerALArrivee(get: Get, p: PendingCascade): PendingCascade {
  *
  * EXCEPTION UNIQUE, et elle n'est pas une exception au porteur : AUCUN siège humain ne tient l'étape
  * (`tirageSansSiege`, donc `rollSeam.surfaceOf`) — cadence déférée à un automate, héros conduit par l'IA,
- * ennemi sans siège MJ, porteur introuvable. Le socle tire l'étape ICI — TABLE comme JET (#1479) — et
- * `advanceCascade` la FRANCHIT dans le même geste.
+ * ennemi sans siège MJ, porteur introuvable. Le socle tire l'étape ICI — TABLE comme JET (#1479) —, prend le défaut
+ * d'un CHOIX (`choixSansSiege`), et `advanceCascade` la FRANCHIT dans le même geste.
  *
  * Résolveur et composition sont ceux de la modale (`liveTableDecl` + `rollTableStep` +
  * `tableStepResolved`, calque `runCascadeImmediate` ; `roulerDeEtape` pour un jet) : le dé est consommé
@@ -2009,6 +2016,9 @@ function annoncerALArrivee(get: Get, p: PendingCascade): PendingCascade {
 function poserLeCurseur(get: Get, p: PendingCascade, arrivee = true): PendingCascade {
   const pose = arrivee ? annoncerALArrivee(get, franchirLesHotesOrphelins(get, p)) : p;
   const st = pose.participants[pose.cursor];
+  const remplacee = (etape: CascadeStep): PendingCascade => ({ ...pose, participants: pose.participants.map((x, k) => (k === pose.cursor ? etape : x)) });
+  const chosen = choixSansSiege(get, st);
+  if (chosen !== undefined) return remplacee({ ...st, chosen });
   if (!tirageSansSiege(get, st)) return pose;
   let resolue: CascadeStep;
   const interaction = stepInteraction(st);
@@ -2021,7 +2031,7 @@ function poserLeCurseur(get: Get, p: PendingCascade, arrivee = true): PendingCas
   } else if (st.target != null) {
     resolue = { ...st, result: roulerDeEtape(st, battleRng()) };
   } else return pose;
-  return { ...pose, participants: pose.participants.map((x, k) => (k === pose.cursor ? resolue : x)) };
+  return remplacee(resolue);
 }
 
 /**
