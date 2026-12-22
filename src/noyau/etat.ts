@@ -64,7 +64,7 @@ import type {
   PendingEtalLot,
   PendingHeal,
   PendingSurgery,
-  PendingCorruption,
+  PendingCorruption, ExpositionDUnLie,
   PendingCastOpposition,
   PendingCascade,
   ScheduledEffect,
@@ -820,6 +820,9 @@ export interface EtatDeJeu {
    *  la MÊME bande de fin de combat) y ferait sinon tomber tous les suivants sur le repli auto-résolu :
    *  un Test RAW roulé en silence. Vidée un à un par `releaseCorruptionSlot` (`corruptionFlow`). */
   corruptionQueue: PendingCorruption[];
+  /** Les Expositions à la Corruption de l'instant courant chez un maître et ses bêtes liées, une par porteur et par source
+   *  (`crochetsDeCorruption`). ADE3 70 l.47 */
+  expositionsDesLies: ExpositionDUnLie[];
   pendingAttack: PendingAttack | null;
   /** Test de Dextérité PAR ACTION de « Main ensanglantée » (AA 07 l.117) — interposé AVANT l'attaque quand
    *  l'arme employée est tenue dans une main gatée (`attackHandGate`). Modale influençable. */

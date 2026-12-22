@@ -653,7 +653,7 @@ function resoudreAchatDeCompetence(s: EtatDAvancement, heros: Combatant, skill: 
   const refus = refusDAugmentation(s, heros, cible, inC, discount);
   if (refus) return { refus };
   const clone = structuredClone(heros);
-  if (!known) clone.skills.push({ id: skillId, spec, characteristic: skillCharacteristicById(skillId, cat), advances: 0 });
+  if (!known) clone.skills.push({ id: skillId, spec, characteristic: skillCharacteristicById(skillId, cat, clone.species), advances: 0 });
   const r = engineBuySkillAdvance(clone, skill, inC, discount, cat);
   if (!r.ok) return { refus: { motif: 'progressionRefusee', qui: nomDe(clone), quoi: cible, raison: r.reason } };
   if (status === 'free') {

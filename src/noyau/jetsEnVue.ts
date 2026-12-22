@@ -1101,7 +1101,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
   corruption: (s, cat) => {
     const p = s.pendingCorruption;
     if (!p) return null;
-    const hero = actorIn(s, p.heroId);
+    const hero = porteurParId(s, p.heroId);
     const gain = gainDeLExposition(p);
     const fait = hero && gain > 0 ? faitDuGainDeCorruption(s, hero, gain, cat) : null;
     const libelle = refLabel('skills', p.test.skill, undefined, cat);

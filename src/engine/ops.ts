@@ -722,6 +722,14 @@ export interface PerteHorsCoup {
   source?: SourceDuFait;
 }
 
+/** La source d'une Exposition corruptrice : son niveau avant tout abri de la cible, l'entité et l'auteur de l'op qui
+ *  l'impose. ADE3 70 l.47 */
+export interface SourceDExposition {
+  niveau: ExposureLevel;
+  entite?: EffectSource;
+  auteurId: string | null;
+}
+
 export interface OpsCtx {
   rng: RNG;
   /** Le catalogue de la partie (#5069), lu par `catalogueDu`. */
@@ -767,9 +775,9 @@ export interface OpsCtx {
   /** Forme choisie par le lanceur pour une arme invoquée à forme libre (op `grantWeapon` +
    *  `chooseForm`) — fixe Groupe/allonge/mains. Défaut (absent) : la 1ʳᵉ forme proposée. */
   conjureForm?: ConjureForm;
-  /** EXPOSITION corruptrice (op `corruptionExposure`) de `cible`, au niveau déjà atténué — fourni par
+  /** EXPOSITION corruptrice (op `corruptionExposure`) de `cible`, au niveau déjà atténué, et sa `source` — fourni par
    *  `noyau/corruptionFlow.crochetsDeCorruption`. Sans crochet, l'op dit le Test dû (jalon `corruption`) sans le jouer. */
-  onCorruptionExposure?: (cible: Combatant, level: ExposureLevel, nature?: NatureDInfluence, difficulty?: Difficulty) => EntreeDuJournal[];
+  onCorruptionExposure?: (cible: Combatant, level: ExposureLevel, source: SourceDExposition, nature?: NatureDInfluence, difficulty?: Difficulty) => EntreeDuJournal[];
   /** Libellé de la source (sort/table) — ActiveEffect.label + journal ; se LIT par `nomDeSource`. */
   label?: string;
   /** ENTITÉ SOURCE des ops en cours (sort, talent, trait, objet, maladie, mutation…) — marquée sur TOUT
@@ -1875,12 +1883,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           break;
         }
         // LDB 19 l.29 ; VDM 05 l.269
-        const level = easeExposure(o.level ?? 'mineure', corruptionEaseSteps(target));
+        const niveau = o.level ?? 'mineure';
+        const level = easeExposure(niveau, corruptionEaseSteps(target));
         if (level == null) {
           if (recoitLaCorruption(target, cat)) emettre(target, { genre: 'corruption', ...sur(target), valeur: 0, contre: 'protection' });
           break;
         }
-        if (ctx.onCorruptionExposure) lines.push(...ctx.onCorruptionExposure(target, level, o.nature, o.difficulty));
+        if (ctx.onCorruptionExposure) lines.push(...ctx.onCorruptionExposure(target, level, { niveau, entite: ctx.source, auteurId: ctx.auteurId }, o.nature, o.difficulty));
         else lines.push(entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: target.id, nom: nomDe(target) }, test: 'exposition', niveau: level }));
         break;
       }

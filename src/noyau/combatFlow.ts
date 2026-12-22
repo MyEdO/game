@@ -413,7 +413,7 @@ import {
 import { applySummon } from './summonFlow';
 import { runConsumable } from './consumableFlow';
 import type { ConjureForm } from '../engine/conjuredWeapons';
-import { faitDuGainDeCorruption, gainCorruption, testDExposition, crochetsDeCorruption } from './corruptionFlow';
+import { faitDuGainDeCorruption, gainCorruption, liesParLaCorruption, testDExposition, crochetsDeCorruption } from './corruptionFlow';
 import { corruptionGain, EXPOSURE_LADDER, recoitLaCorruption, type ExposureLevel } from '../engine/corruption';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { critTableSchema } from '../data/schemas/defs/criticals';
@@ -8824,6 +8824,7 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
     }
   }
   inlineLines.push(...drainPendingLog(get, set).map((e) => e.entree));
+  const exposes = new Map<string, Combatant>();
   for (const c of combattants) {
     if (c.dead || !(followsCharacterRules(c) || possessionEnJeu(get(), c.id)?.nature === 'bete')) continue; // LDB 18 l.5 ; LDB 20 l.14, l.25, l.206 ; #143 ; #6306
     const decided = decideCombatEndHeroTests(c, corr?.level ?? null, dayIndex(get().gameTime), get().catalogue);
@@ -8841,28 +8842,37 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
       }, get().catalogue);
       pousseSi(monos, step);
     }
-    if (decided.corruption && corr) {
-      const { test } = testDExposition('physique', undefined, get().catalogue);
-      const step = monoStep({
-        id: `corruptionDeFinDeCombat-${c.id}`, kind: 'corruptionDeFinDeCombat', actor: c, icon: 'navigation/mutation',
-        difficulty: test.difficulty,
-        ligne: { test: { skill: test.skill }, combat: { kind: 'test' } },
-        label: stepPrecision(tr('step.expoCorruption'), dataLabel(corr.label)), meta: { level: corr.level },
-        // L'enjeu DIT le coût de l'échec, lu à l'applier : `corruptionGain(niveau, false, …)` est constant
-        // par niveau (1/2/3) — la valeur interpolée vient donc du MÊME calcul que la conséquence.
-        stake: combatStakeRef('combat-fin-corruption', { values: { niveau: corr.label, gainEchec: corruptionGain(corr.level, false, 0) } }, get().catalogue),
-        menace: 'corruption', // Test d'Exposition = « résister à la Corruption » (Résistance (Menace), LDB 10)
-      }, get().catalogue);
-      pousseSi(monos, step);
-    }
+    if (decided.corruption) exposes.set(c.id, c);
+  }
+  // ADE3 70 l.47
+  for (const c of [...exposes.values()]) for (const lie of liesParLaCorruption(get(), c)) if (!exposes.has(lie.id)) exposes.set(lie.id, lie);
+  if (corr) for (const c of exposes.values()) {
+    const { test } = testDExposition('physique', undefined, get().catalogue);
+    const step = monoStep({
+      id: `corruptionDeFinDeCombat-${c.id}`, kind: 'corruptionDeFinDeCombat', actor: c, icon: 'navigation/mutation',
+      difficulty: test.difficulty,
+      ligne: { test: { skill: test.skill }, combat: { kind: 'test' } },
+      label: stepPrecision(tr('step.expoCorruption'), dataLabel(corr.label)), meta: { level: corr.level },
+      // L'enjeu DIT le coût de l'échec, lu à l'applier : `corruptionGain(niveau, false, …)` est constant
+      // par niveau (1/2/3) — la valeur interpolée vient donc du MÊME calcul que la conséquence.
+      stake: combatStakeRef('combat-fin-corruption', { values: { niveau: corr.label, gainEchec: corruptionGain(corr.level, false, 0) } }, get().catalogue),
+      menace: 'corruption', // Test d'Exposition = « résister à la Corruption » (Résistance (Menace), LDB 10)
+    }, get().catalogue);
+    pousseSi(monos, step);
   }
   // Rangée qui rejoint la cascade influençable : porteur SURFACÉ (#1262 — le héros d'un autre siège en
   // est, c'est SON joueur qui roule) et pas hors d'action. `isOutOfAction` est le critère MÉTIER du
   // site : ici il fait tomber le Test dans la voie RÉSOLUE D'OFFICE (il est jeté), là où la fin de Round
   // le SAUTE tout court (`openRoundEndCascade`) — divergence MESURÉE (#1265).
   const manual = (id: string) => { const c = actorIn(get(), id); return !!c && surfaceOf(get, c.id) && !isOutOfAction(c, get().catalogue); };
+  // Le dé d'entretien appartient aussi au héros du groupe resté hors de la file (#253, CRB 038 l.13), celui d'une
+  // Exposition partagée au lié qui n'est pas de la rencontre (ADE3 70 l.47).
+  const pilote = (id: string) => {
+    const c = porteurParId(get(), id);
+    return !!c && surfaceOf(get, id) && !isOutOfAction(c, get().catalogue);
+  };
   if (inlineLines.length) get().ecrireAuJournal(inlineLines);
-  for (const band of combatEndBands(monos)) routeBandByPilot(get, set, band, steps, manual);
+  for (const band of combatEndBands(monos)) routeBandByPilot(get, set, band, steps, pilote);
   // Tests d'entretien du FRANCHISSEMENT DE JOUR mis en file pendant le combat (#253) : consommés ICI, à la
   // MÊME cadence-awareness que les jets de fin de combat — la file porte des BANDES (#1117 L3), scindées
   // par le MÊME routage. 3ᵉ des TROIS bâtisseurs à passer par la fabrique — une file écrite par un build
@@ -8870,11 +8880,6 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
   // La file est VIDÉE (jamais rejouée) ; `lastUpkeepDay` garde l'anti-double-résolution.
   const queued = get().deferredUpkeepQueue;
   if (queued.length) {
-    // Le dé d'entretien appartient aussi au héros du groupe resté hors de la file (#253, CRB 038 l.13).
-    const pilote = (id: string) => {
-      const c = porteurParId(get(), id);
-      return !!c && surfaceOf(get, id) && !isOutOfAction(c, get().catalogue);
-    };
     // Jusqu'au dernier jet d'office, la file retient les PNJ hébergés pour plusieurs Tests (#5350).
     const pilotage = momentDeLaRecuperation(get().catalogue) === 'finDuJour' ? pilote : manual;
     for (const st of nightBands(queued)) routeBandByPilot(get, set, st, steps, pilotage);

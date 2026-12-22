@@ -7,7 +7,7 @@ import type { CodexTarget } from './ruleRefs';
 import { penalitesDeCarac, passiveCharLines, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
 import type { PassiveMod } from './ops';
 import { traitCharMods, traitCapability, isSwarm } from './traits/dispatch';
-import { SizeCategory, woundsForSize, tailleCourante } from './size';
+import { BLESSURES_PAR_TAILLE, SizeCategory, woundsForSize, tailleCourante } from './size';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
@@ -202,7 +202,7 @@ export function effectiveArmourAt(
 }
 
 /** Points de Blessure d'un profil (`woundsForSize`) : LDB 05 l.365, LDB 85 l.393-401 ; `traits` : LDB 85 l.142
- *  (Fabriqué), LDB 85 l.130 (Endurant). */
+ *  (Fabriqué), LDB 85 l.130 (Endurant), ADE3 68 l.9, l.35, l.37 (`bonusWoundsBFM`). */
 export function maxWounds(
   chars: Characteristics, size: SizeCategory = 'moyenne', traits: TraitList | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): number {
@@ -213,7 +213,10 @@ export function maxWounds(
 function blessuresDesBonus(b: (k: CharKey) => number, size: SizeCategory, traits: TraitList | undefined, cat: Catalogue): number {
   const be = b('endurance');
   const bfm = traitCapability(traits, 'woundsUseForce', cat) ? b('force') : b('force-mentale');
-  return woundsForSize(b('force'), be, bfm, size, traitCapability(traits, 'bonusWoundsBE', cat) ? be : 0);
+  const { termes } = BLESSURES_PAR_TAILLE[size];
+  const sansBfm = termes.some((t) => t.bonus) && !termes.some((t) => t.bonus === 'force-mentale');
+  const avantTaille = (traitCapability(traits, 'bonusWoundsBE', cat) ? be : 0) + (sansBfm && traitCapability(traits, 'bonusWoundsBFM', cat) ? bfm : 0);
+  return woundsForSize(b('force'), be, bfm, size, avantTaille);
 }
 
 /** Parts du maximum des Blessures (LDB 05 l.1001, LDB 10 l.384, LDB 48 l.23, LDB 71 l.20, LDB 85 l.253) :

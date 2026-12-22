@@ -3,7 +3,6 @@
  * `ecrireLeCorpsDeLaBete`), sauvegarde comprise. Joué sur toute créature à espèce de naissance. ADE3 68 l.5-41, l.89-94 ; #7465
  */
 import { describe, expect, it } from 'vitest';
-import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import { randomSpeciesTable } from '../../engine/creation';
@@ -13,6 +12,7 @@ import { cleDeProgression } from '../../engine/modeleDeProgression';
 import { ecrireLeCorpsDeLaBete, ownEnc, profilDeLaBete, type Possession } from '../../engine/possession';
 import { sizeFromTraits } from '../../engine/size';
 import { isOptionalNote } from '../../engine/statEntry';
+import { effectiveSkillCharKey } from '../../engine/skills';
 import { fortuneMax, resolveMax } from '../../engine/talentEffects';
 import { CHAR_KEYS } from '../../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc } from '../banc.testkit';
@@ -22,16 +22,9 @@ import { projeterLaBete } from './spawn';
 
 type Bete = Possession & { nature: 'bete' };
 
-const LIEN = 'lien-de-la-fixture';
-const base = catalogueDuBanc();
-/** Le catalogue du banc, et un Trait de lien qui ajoute le BFM aux Blessures. ADE3 68 l.9 */
-const cat = catalogueDeTest({
-  ...livreDe(base),
-  'traits.json': [...base['traits.json'], {
-    id: LIEN, type: 'traits', label: 'Lien de la fixture', source: { book: 'livre-de-base', page: 1 },
-    passive: [{ op: 'attrMod', attr: 'wounds', mod: { bonusOf: 'force-mentale' } }],
-  }],
-});
+const cat = catalogueDuBanc();
+/** Le Trait du lien, qui ajoute le BFM aux Blessures. ADE3 68 l.9 */
+const LIEN = collectionDuCatalogue('traits', cat).find((t) => t.capabilities?.bonusWoundsBFM)!.id;
 
 const FICHES = collectionDuCatalogue('creatures', cat).flatMap((fiche) => {
   const espece = entreeDe('species', fiche.especeDeNaissance?.id, cat);
@@ -90,6 +83,17 @@ describe.each(FICHES)('$id : naissance en Personnage', (f) => {
       const nee = naitre(f, {}, { plus5: [prise, autres[0]], plus3: [autres[1], autres[2]] });
       const attendue = f.espece.caracteristiquesDesCompetences?.find((x) => x.id === a.id)?.characteristic ?? entreeDe('skills', a.id, cat)!.characteristic;
       expect(nee.corps!.skills!.find((s) => s.id === a.id)?.characteristic).toBe(attendue);
+    }
+  });
+
+  it('teste sans Augmentation une Compétence sur la Caractéristique de son espèce (l.89-94)', () => {
+    const c = projeterLaBete(naitre(f), undefined, cat);
+    c.skills = [];
+    const propres = f.espece.caracteristiquesDesCompetences ?? [];
+    expect(propres.length).toBeGreaterThan(0);
+    for (const { id, characteristic } of propres) {
+      expect(effectiveSkillCharKey(c, { skill: { id } }, undefined, cat), id).toBe(characteristic);
+      expect(effectiveSkillCharKey({ ...c, species: undefined }, { skill: { id } }, undefined, cat), id).toBe(entreeDe('skills', id, cat)!.characteristic);
     }
   });
 
@@ -158,8 +162,8 @@ const VARIABLES = FICHES.flatMap((f) => f.fiche.optionals.flatMap((o) => {
 
 it('au moins une fiche offre une Taille facultative', () => expect(VARIABLES.length).toBeGreaterThan(0));
 
-it.each(VARIABLES)('$id à la Taille $taille : mêmes Caractéristiques, 2 × BE + BFM, sa Taille lue partout (l.33-37)', (f) => {
-  const nee = naitre(f, {}, { taille: f.taille }, deMax);
+it.each(VARIABLES)('$id à la Taille $taille : mêmes Caractéristiques, 2 × BE + BFM, sa Taille lue partout le BFM une seule fois même liée (l.33-37)', (f) => {
+  const nee = naitre(f, { learnedTraits: [LIEN] }, { taille: f.taille }, deMax);
   expect(nee.charsRolled).toEqual(naitre(f, {}, {}, deMax).charsRolled);
   const c = projeterLaBete(nee, undefined, cat);
   const { endurance, 'force-mentale': fm } = c.characteristics;

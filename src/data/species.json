@@ -4159,6 +4159,9 @@
     "label": "Blaireaux",
     "refChar": "blaireau",
     "horsDeLaCreation": true,
+    "mutationsDeLaRace": {
+      "id": "humain"
+    },
     "movement": 4,
     "fate": {
       "fate": 1,
@@ -4263,6 +4266,9 @@
     "label": "Chats",
     "refChar": "chat-sauvage",
     "horsDeLaCreation": true,
+    "mutationsDeLaRace": {
+      "id": "humain"
+    },
     "movement": 5,
     "fate": {
       "fate": 2,
@@ -4370,6 +4376,9 @@
     "label": "Corbeaux",
     "refChar": "corbeau",
     "horsDeLaCreation": true,
+    "mutationsDeLaRace": {
+      "id": "humain"
+    },
     "movement": 2,
     "fate": {
       "fate": 1,
@@ -4477,6 +4486,9 @@
     "label": "Renards",
     "refChar": "renard",
     "horsDeLaCreation": true,
+    "mutationsDeLaRace": {
+      "id": "humain"
+    },
     "movement": 5,
     "fate": {
       "fate": 2,
@@ -4581,6 +4593,9 @@
     "label": "Hiboux",
     "refChar": "heomreth-hibou-geant",
     "horsDeLaCreation": true,
+    "mutationsDeLaRace": {
+      "id": "humain"
+    },
     "movement": 2,
     "fate": {
       "fate": 2,
@@ -4686,6 +4701,9 @@
     "label": "Hermines",
     "refChar": "hermine",
     "horsDeLaCreation": true,
+    "mutationsDeLaRace": {
+      "id": "humain"
+    },
     "movement": 6,
     "fate": {
       "fate": 2,

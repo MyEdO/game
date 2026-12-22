@@ -65,15 +65,16 @@ function altCharKey(c: Combatant, skillId: string, ck: CharKey, cat: Catalogue):
   return Array.isArray(pick) ? (maxBy(pick, (k) => effectiveChar(c, k, cat))?.item ?? ck) : pick;
 }
 
-/** Caractéristique (CharKey STABLE) d'une compétence par son `id`. `SkillData.characteristic` EST
- *  une CharKey ('dexterite'…), multilangue-safe — jamais une conversion par libellé. */
-export function skillCharKeyById(skillId: string, cat: Catalogue = catalogueDuProcessus()): CharKey | undefined {
-  return entreeDe('skills', skillId, cat)?.characteristic;
+/** Caractéristique (CharKey STABLE) d'une compétence par son `id` : celle que lui donne l'espèce `espece`
+ *  (`caracteristiquesDesCompetences`), sinon `SkillData.characteristic`. SOURCE UNIQUE. ADE3 68 l.91-94 */
+export function skillCharKeyById(skillId: string, cat: Catalogue = catalogueDuProcessus(), espece?: string): CharKey | undefined {
+  const deLEspece = entreeDe('species', espece, cat)?.caracteristiquesDesCompetences?.find((c) => c.id === skillId);
+  return deLEspece?.characteristic ?? entreeDe('skills', skillId, cat)?.characteristic;
 }
 
 /** Caractéristique EFFECTIVE d'un Test de compétence — POINT UNIQUE (consommé par `testValue` ET
  *  `castingValue`) : explicite > carac de l'INSTANCE possédée (défaut DATA-DRIVEN : un statbloc peut
- *  porter une carac alternative) > carac de la Compétence (JSON, par id) > repli ; PUIS surcharge par
+ *  porter une carac alternative) > carac de la Compétence chez l'espèce du porteur (`skillCharKeyById`) > repli ; PUIS surcharge par
  *  règle optionnelle « caractéristique alternative » (`altCharKey` : Métier/Intimidation/Magie ogre), et enfin la
  *  Caractéristique qu'un Trait du porteur y substitue (`caracteristiqueSubstituee`). CRB 115 l.70 */
 export function effectiveSkillCharKey(
@@ -85,7 +86,7 @@ export function effectiveSkillCharKey(
   const { skill: ref, characteristic: explicit } = sujet;
   if (explicit) return caracteristiqueSubstituee(c.traits, explicit, cat);
   const sk = ref ? c.skills.find((s) => refCouvre(ref, s)) : undefined;
-  let ck: CharKey = sk?.characteristic ?? (ref ? skillCharKeyById(ref.id, cat) : undefined) ?? fallback;
+  let ck: CharKey = sk?.characteristic ?? (ref ? skillCharKeyById(ref.id, cat, c.species) : undefined) ?? fallback;
   if (ref) ck = altCharKey(c, ref.id, ck, cat);
   return caracteristiqueSubstituee(c.traits, ck, cat);
 }
@@ -347,15 +348,16 @@ export function isSocialTest(sujet: SujetDuJet, cat: Catalogue = catalogueDuProc
   return caracteristiqueDuSujet(sujet, cat) === 'sociabilite';
 }
 
-/** La Caractéristique d'un Test : la sienne, ou celle de sa Compétence ; `undefined` sans l'une ni l'autre. */
-function caracteristiqueDuSujet({ skill, characteristic }: SujetDuJet, cat: Catalogue): CharKey | undefined {
-  return characteristic ?? (skill ? skillCharKeyById(skill.id, cat) : undefined);
+/** La Caractéristique d'un Test : la sienne, ou celle de sa Compétence chez l'espèce `espece` ; `undefined` sans l'une ni
+ *  l'autre. */
+function caracteristiqueDuSujet({ skill, characteristic }: SujetDuJet, cat: Catalogue, espece?: string): CharKey | undefined {
+  return characteristic ?? (skill ? skillCharKeyById(skill.id, cat, espece) : undefined);
 }
 
 /** Vrai quand un effet actif interdit à `c` toute Chance, ou celle des Tests de la Caractéristique de `sujet`
  *  (`ActiveEffect.chanceInterdite`) ; sans `sujet`, la dépense n'est pas celle d'un Test. Lustria 83 l.126 ; CRB 047 l.77 */
 export function chanceInterdite(c: Combatant, sujet: SujetDuJet | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const car = sujet && caracteristiqueDuSujet(sujet, cat);
+  const car = sujet && caracteristiqueDuSujet(sujet, cat, c.species);
   return (c.activeEffects ?? []).some((e) => e.chanceInterdite === 'toute' || (car !== undefined && e.chanceInterdite === car));
 }
 

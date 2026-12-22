@@ -20,7 +20,7 @@ import type { Dir8 } from '../../geometry/dir8';
 import type { Pt } from './path';
 import { tablesPosees } from '../tablesPosees';
 import { herosPlaces } from '../compagnies';
-import { ecrireLeCorpsDeLaBete } from '../../engine/possession';
+import { ecrireLeCorpsDeLaBete, partageLaCorruption } from '../../engine/possession';
 import { entreeDeFait, type FaitApplique } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { garanti } from '../../lib/garanti';
@@ -180,12 +180,17 @@ export function betesALEntretien(s: Parameters<typeof betesHorsRencontre>[0], vo
   return betes.map((p) => inBattleId(s.battle, p.uid) ?? tablesPosees().projeterLaBeteHorsRencontre(p, s.catalogue));
 }
 
-/** Les bêtes à l'entretien du groupe (`betesALEntretien`), puis celles des voyageurs de chaque trajet du tour de campagne
- *  (`TourDeCampagne.trajets`) : les bêtes qu'un porteur résout (`porteurParId`) et dont `touchActors` écrit le corps.
+/** Les bêtes à l'entretien du groupe (`betesALEntretien`), celles des voyageurs de chaque trajet du tour de campagne
+ *  (`TourDeCampagne.trajets`), puis, où qu'elles soient, celles qu'un lien expose avec leur propriétaire
+ *  (`partageLaCorruption`, ADE3 70 l.47, distance maison) : les bêtes qu'un porteur résout (`porteurParId`) et dont `touchActors` écrit le corps.
  *  MyEdO/game#7127 */
 function betesSuivies(s: Parameters<typeof betesHorsRencontre>[0] & Pick<Jeu, 'tourDeCampagne'>): Combatant[] {
   const compagnies = Object.keys(s.tourDeCampagne?.trajets ?? {});
-  return [...betesALEntretien(s), ...compagnies.flatMap((compagnie) => betesALEntretien(s, { compagnie }))];
+  const liees = s.possessions.filter((p): p is Possession & { nature: 'bete' } => p.nature === 'bete' && partageLaCorruption(p, catalogueDu(s)));
+  return [
+    ...betesALEntretien(s), ...compagnies.flatMap((compagnie) => betesALEntretien(s, { compagnie })),
+    ...liees.map((p) => inBattleId(s.battle, p.uid) ?? tablesPosees().projeterLaBeteHorsRencontre(p, s.catalogue)),
+  ];
 }
 
 /** Les porteurs de la compagnie `compagnie` : hors rencontre, ses membres (`effectifDeLaCompagnie`), puis les bêtes qui la

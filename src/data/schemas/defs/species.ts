@@ -33,6 +33,8 @@ const doc = document(
     refCareer: idDe('carrieresAleatoires', 'colonne').optional(),
     /** ADE3 68 l.5 */
     horsDeLaCreation: z.literal(true).optional(),
+    /** ADE3 70 l.47 ; LDB 19 l.76-81 */
+    mutationsDeLaRace: ref('race').optional(),
     movement: z.number(),
     fate: nommerChamps(z.strictObject({ fate: z.number(), resilience: z.number(), extra: z.number() }), {
       fate: { label: 'Destin' },
@@ -71,6 +73,7 @@ const doc = document(
     },
     refCareer: { label: 'Colonne du Tableau des Carrières' },
     horsDeLaCreation: { label: 'Hors de la création', hint: 'Jamais offerte à la création ni aux tirages d’espèce : un animal y naît en Personnage à son lien' },
+    mutationsDeLaRace: { label: 'Mutations de la race', hint: 'Race dont une espèce sans race suit le tableau « corps ou esprit »' },
     movement: { label: 'Mouvement' },
     fate: { label: 'Destin / Résilience' },
     baseChar: { label: 'Caractéristiques de base' },
@@ -104,9 +107,11 @@ const doc = document(
     affinerEntree: (entree) => affinerAvecCatalogues(entree, (lire) => {
       const races = lire.catalogue('race');
       return (e, ctx) => {
+        const estUneRace = [...races.ids()].includes(String(e.refChar));
+        if (estUneRace === (e.mutationsDeLaRace !== undefined)) ctx.addIssue({ code: 'custom', path: ['mutationsDeLaRace'], message: 'Une espèce mute selon sa race ; une espèce sans race, et elle seule, nomme celle dont elle suit le tableau.' });
         if (e.horsDeLaCreation) return;
         if (typeof e.refCareer !== 'string') ctx.addIssue({ code: 'custom', path: ['refCareer'], message: 'Une espèce offerte à la création nomme sa colonne du Tableau des Carrières.' });
-        if (![...races.ids()].includes(String(e.refChar))) ctx.addIssue({ code: 'custom', path: ['refChar'], message: 'Une espèce offerte à la création nomme sa race.' });
+        if (!estUneRace) ctx.addIssue({ code: 'custom', path: ['refChar'], message: 'Une espèce offerte à la création nomme sa race.' });
         if (estObjet(e.baseChar) && Object.values(e.baseChar).some(estObjet)) ctx.addIssue({ code: 'custom', path: ['baseChar'], message: 'Une espèce offerte à la création porte des bases en nombres.' });
       };
     }),

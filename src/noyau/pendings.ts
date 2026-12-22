@@ -595,6 +595,15 @@ export interface RevealEntry {
   /** D'où naît la Blessure critique révélée (`estUnCoupCritique`) : titre, Seconde main (LDB 10 l.767-773). */
   origine?: OrigineCritique;
 }
+/** Ce qu'un porteur lié (`liesParLaCorruption`) doit à la source `origine` à l'instant `moment` : les Expositions qu'il en a
+ *  subies lui-même et les Tests qu'il a joués, les siens comme ceux de ses liés. ADE3 70 l.47 */
+export interface ExpositionDUnLie {
+  porteurId: string;
+  origine: string;
+  moment: string;
+  subies: number;
+  tests: number;
+}
 /** Exposition à une Influence corruptrice (LDB 19 l.23-75) ou seuil « Corrompu » (LDB 19 l.70). Lancer →
  *  Chance → Appliquer (gainCorruption). */
 export interface PendingCorruption extends Pick<CibleMesuree, 'sources'> {

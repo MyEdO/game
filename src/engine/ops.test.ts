@@ -936,7 +936,7 @@ describe("op:'corruptionExposure' — Test d'Exposition (LDB 19 l.29)", () => {
     const c = hero();
     const seen: unknown[] = [];
     const lines = applyOps(c, [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest,
-      onCorruptionExposure: (cible, level, nature) => { seen.push([cible, level, nature]); return [ligneDeTexte('ouvert')]; },
+      onCorruptionExposure: (cible, level, _source, nature) => { seen.push([cible, level, nature]); return [ligneDeTexte('ouvert')]; },
     });
     expect(seen).toEqual([[c, 'mineure', 'physique']]);
     expect(lines).toEqual([ligneDeTexte('ouvert')]);

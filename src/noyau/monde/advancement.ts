@@ -248,7 +248,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     const cle = refKey(skill.id, skill.spec);
     if (refsProjetees.has(cle)) continue;
     refsProjetees.add(cle);
-    skills.push(rangDeCompetence(skill, skillCharacteristicById(skill.id, cat), 0, false));
+    skills.push(rangDeCompetence(skill, skillCharacteristicById(skill.id, cat, hero.species), 0, false));
   }
   // Emplacements de Compétence à désigner, non désignés → leurs Compétences (`candidatsDuSlot`), chacune achetable.
   const skillSlotsOpen: SkillSlotRow[] = [];
@@ -264,7 +264,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
         return {
           skill,
           display,
-          characteristic: skillCharacteristicById(skill.id, cat),
+          characteristic: skillCharacteristicById(skill.id, cat, hero.species),
           ownedAdvances: hero.skills.find((s) => s.id === skill.id && memeSpecialisation(s.spec, skill.spec))?.advances ?? 0,
           geste: { verbe: 'acheterLaCompetence', args: [hero.id, skill] },
           ...augmentation({ kind: 'competence', competence: skill }, true, remise),

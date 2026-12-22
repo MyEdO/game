@@ -16,7 +16,7 @@ const fautes = (plus: object): string[] => {
   const r = parserSousCatalogue(schema, [{ ...ESPECE, ...plus }], catalogueDuProcessus());
   return r.success ? [] : r.error.issues.map((i) => i.path.join('.')).sort();
 };
-const ANIMALE = { refChar: 'renard', baseChar: bases({ des: 1, fixe: 5 }) };
+const ANIMALE = { refChar: 'renard', mutationsDeLaRace: { id: 'humain' }, baseChar: bases({ des: 1, fixe: 5 }) };
 
 describe('species.json — espèce hors de la création', () => {
   it('REFUSE à une espèce offerte un plan de bestiaire pour race, une colonne absente et une variation', () => {
@@ -26,5 +26,10 @@ describe('species.json — espèce hors de la création', () => {
   it('accepte les mêmes champs hors de la création, et une espèce offerte complète', () => {
     expect(fautes({ ...ANIMALE, horsDeLaCreation: true })).toEqual([]);
     expect(fautes({ refChar: 'humain', refCareer: 'humain', baseChar: bases(20) })).toEqual([]);
+  });
+
+  it('une espèce sans race nomme celle dont elle suit les mutations, une espèce à race jamais (ADE3 70 l.47)', () => {
+    expect(fautes({ ...ANIMALE, horsDeLaCreation: true, mutationsDeLaRace: undefined })).toEqual(['0.mutationsDeLaRace']);
+    expect(fautes({ refChar: 'humain', refCareer: 'humain', baseChar: bases(20), mutationsDeLaRace: { id: 'nain' } })).toEqual(['0.mutationsDeLaRace']);
   });
 });

@@ -61,6 +61,7 @@ import { adresseDeCreation, type AdresseDeCreation } from './adresseDeCreation';
 import { appliquerAcquisitions, fortuneMax, resolveMax, careerSkillAdditions } from './talentEffects';
 import { applyStarOps, pettySpellQuotaFor } from './creation';
 import { sizeFromTalents, type SizeCategory } from './size';
+import { skillCharKeyById } from './skills';
 import { cleDuTrait, facultatifsOfferts, traitsDuPorteur } from './statEntry';
 import { indiceSurLeProfil } from './formule';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
@@ -78,8 +79,7 @@ type CareerLevelData = EntreeDuDataset<'careerLevels'>;
  *  Caractéristique + avances. (≠ re-lookup par libellé — multilangue-safe.) L'espèce `espece` (id de `species.json`) la
  *  remplace par celle qu'elle déclare (`caracteristiquesDesCompetences`). ADE3 68 l.89-94 */
 export function skillCharacteristicById(id: string, cat: Catalogue = catalogueDuProcessus(), espece?: string): CharKey {
-  const deLEspece = entreeDe('species', espece, cat)?.caracteristiquesDesCompetences?.find((c) => c.id === id);
-  return deLEspece?.characteristic ?? entreeDe('skills', id, cat)?.characteristic ?? 'dexterite'; // CharKey stable portée par la donnée (repli prudent)
+  return skillCharKeyById(id, cat, espece) ?? 'dexterite'; // CharKey stable portée par la donnée (repli prudent)
 }
 
 /** `adv` Augmentations à la Compétence `ref` de `skills` : l'instance de même (id, spec) les gagne, sinon une instance

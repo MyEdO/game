@@ -39,6 +39,10 @@ export const famille = 'entite';
 /** Source du type des capacités et des clés de `suppressesCapabilities`. */
 export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   bonusWoundsBE: z.boolean().optional(),
+  /** ADE3 68 l.9, l.35 */
+  bonusWoundsBFM: z.boolean().optional(),
+  /** ADE3 70 l.47 */
+  corruptionPartagee: z.boolean().optional(),
   mutationAtSpawn: mutationKindSchema.optional(),
   /** EDOC 13 l.522-524 */
   markMutations: nommerChamps(z.strictObject({
@@ -141,6 +145,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   castingHunger: z.boolean().optional(),
 }), {
   bonusWoundsBE: { label: 'Bonus de Blessures par Bonus d’Endurance' },
+  bonusWoundsBFM: { label: 'Bonus de Force Mentale aux Blessures', hint: 'Ajouté quand les Blessures de la Taille se calculent sur des Bonus sans celui de Force Mentale' },
+  corruptionPartagee: { label: 'Expositions à la Corruption partagées', hint: 'Une Influence corruptrice qui expose la bête ou son propriétaire expose les deux' },
   mutationAtSpawn: { label: 'Mutations à l’apparition' },
   markMutations: { label: 'Marquer les mutations' },
   swarm: { label: 'Nuée' },

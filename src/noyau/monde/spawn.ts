@@ -85,7 +85,7 @@ import { traitCharMods, traitPassiveMods, mutationsAtSpawn, markMutationsAtSpawn
 import { rollMutation, mutationById } from '../../data/schemas/catalogue/mutations';
 import { makeRNG, type RNG } from '../../engine/dice';
 import { alignementDesTablesEdoc, mutationTableIdFor } from '../corruptionFlow';
-import type { Mutation } from '../../engine/corruption';
+import { poserLesTraitsDeLaMutation, type Mutation } from '../../engine/corruption';
 import { heroDeFiche } from '../../engine/heroDeFiche';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { partDeLaFiche, possessionsAuxDes, quantiteImprimee, type FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
@@ -797,7 +797,7 @@ export function spawnEnemy(
   return structuredClone(c); // #2097
 }
 
-/** `b`, bête née en Personnage : son Trait de Taille dit la Taille de son corps, ses armes et son armure suivent ses
+/** `b`, bête née en Personnage : son Trait de Taille dit la Taille de son corps, ses Traits, ses armes et son armure suivent ses
  *  `mutations`, et ses Blessures se calculent sur son profil, ses Talents et ses Traits (`blessuresPosees`), sans l'écart
  *  imprimé au bestiaire. Mute `b`. ADE3 68 l.9, l.31, l.33-37 */
 function poserLePersonnage(b: Combatant, cat: Catalogue): void {
@@ -805,7 +805,10 @@ function poserLePersonnage(b: Combatant, cat: Catalogue): void {
   const { mutations } = b;
   if (mutations?.length) {
     b.mutations = [];
-    rapprocherDesMutations(b, () => { b.mutations = mutations; }, [], cat);
+    rapprocherDesMutations(b, () => {
+      b.mutations = mutations;
+      for (const m of mutations) poserLesTraitsDeLaMutation(b, m, cat);
+    }, [], cat);
   }
   b.wounds = blessuresPosees(b, undefined, undefined, cat);
 }

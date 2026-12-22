@@ -28,17 +28,22 @@ import { attacherLaMutation } from '../engine/items';
 import { basculerHorsDeCombat } from '../engine/conditions';
 import {
   corruptionThresholdExceeded,
+  corruptionEaseSteps,
   corruptionGain,
+  easeExposure,
   recoitLaCorruption,
   mutationLimitExceeded,
   limitesDeMutation,
   tablesDeCiblesDe,
   type ChaosAlign,
+  type ExposureLevel,
   type Mutation,
 } from '../engine/corruption';
 import {
   mutationTableIds, mutationAt, mutationOfRow, mutationSubTableFor, mutationTableDie, mutationTablePlayerLabel, mutationTableRows,
 } from '../data/schemas/catalogue/mutations';
+import { catalogueDu } from '../engine/catalogueDu';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, depenseOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
@@ -53,10 +58,12 @@ import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { pushStep, type TableStepDef } from './cascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { touchActors } from './combatOrParty';
-import { actorIn, groupeEnJeu, inBattleId, porteurParId } from './monde/combatants';
+import { groupeEnJeu, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
 import type { ColonnesDeMutation, PendingCascade, PendingCorruption, PendingMutationStep } from './pendings';
 import { testValue } from '../engine/skills';
-import type { OpsCtx } from '../engine/ops';
+import type { OpsCtx, SourceDExposition } from '../engine/ops';
+import { partageLaCorruption } from '../engine/possession';
+import { placeDuHeros } from './compagnies';
 import { type Applique, type FaitDeCorruption, entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
@@ -115,26 +122,76 @@ function poseCorruptionPending(get: Get, set: Set, pending: PendingCorruption): 
  *
  * L'exposition d'un porteur éligible tenu par un siège humain ouvre la modale de Corruption
  * (file #1282) ; sans siège, le Test passe par la porte sans pilote et sa ligne de dé va au journal.
- * LDB 19 l.29 ; LDB 19 l.70
+ * L'exposition d'un maître ou de sa bête liée s'ouvre aussi chez l'autre (`liesParLaCorruption`), au niveau de la source.
+ * LDB 19 l.29 ; LDB 19 l.70 ; ADE3 70 l.47
  */
 export function crochetsDeCorruption(get: Get, set: Set): Required<Pick<OpsCtx, 'onCorruption' | 'onCorruptionExposure'>> {
   return {
     onCorruption: (cible, n, align) => gainCorruption(get, set, cible, n, align),
-    onCorruptionExposure: (cible, level, nature, difficulty) => {
+    onCorruptionExposure: (cible, level, source, nature, difficulty) => {
       const { catalogue: cat } = get();
       if (!recoitLaCorruption(cible, cat)) return [];
-      if (tenuParUnHumain(get(), cible.id)) {
-        poseCorruptionPending(get, set, expositionPending(cible.id, level, nature, difficulty, cat));
-        return [entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: cible.id, nom: nomDe(cible) }, test: 'exposition', niveau: level })];
+      const lies = liesParLaCorruption(get(), cible);
+      if (!lies.length) return ouvrirLExposition(get, set, cible, level, nature, difficulty);
+      const dus = new Set(testsDusParLesLies(get, set, cible, lies, source));
+      const sortie = dus.has(cible.id) ? ouvrirLExposition(get, set, cible, level, nature, difficulty) : [];
+      for (const lie of lies.filter((c) => dus.has(c.id))) {
+        const niveau = easeExposure(source.niveau, corruptionEaseSteps(lie));
+        if (niveau) sortie.push(...ouvrirLExposition(get, set, lie, niveau, nature, difficulty));
+        else sortie.push(entreeDeFait(lie, { genre: 'corruption', cible: lie.id, camp: campOf(lie), valeur: 0, contre: 'protection' }));
       }
-      const { test } = testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat);
-      const tst = rollSansPilote(get, cible, { skill: test.skill }, testValue(cible, test, undefined, cat), test.difficulty, battleRng());
-      return [
-        { sorte: 'jet', camp: campDuJet(nomDe(cible), { teste: { skill: test.skill }, difficulte: test.difficulty }, tst), reussi: tst.success },
-        ...denouementDExposition(get, set, cible, corruptionGain(level, tst.success, tst.sl)),
-      ];
+      return sortie;
     },
   };
+}
+
+/** Le Test d'Exposition de `cible` au niveau `level` : sa modale s'il est tenu par un siège humain, sinon joué par la porte
+ *  sans pilote. LDB 19 l.29 */
+function ouvrirLExposition(get: Get, set: Set, cible: Combatant, level: ExposureLevel, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined): EntreeDuJournal[] {
+  const { catalogue: cat } = get();
+  if (tenuParUnHumain(get(), cible.id)) {
+    poseCorruptionPending(get, set, expositionPending(cible.id, level, nature, difficulty, cat));
+    return [entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: cible.id, nom: nomDe(cible) }, test: 'exposition', niveau: level })];
+  }
+  const { test } = testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat);
+  const tst = rollSansPilote(get, cible, { skill: test.skill }, testValue(cible, test, undefined, cat), test.difficulty, battleRng());
+  return [
+    { sorte: 'jet', camp: campDuJet(nomDe(cible), { teste: { skill: test.skill }, difficulte: test.difficulty }, tst), reussi: tst.success },
+    ...denouementDExposition(get, set, cible, corruptionGain(level, tst.success, tst.sl)),
+  ];
+}
+
+/** Ceux qu'une Exposition de `c` expose aussi, vivants et qui reçoivent la Corruption : le propriétaire de la bête liée
+ *  `c`, ou les bêtes liées du héros `c` (`partageLaCorruption`), en combat comme hors combat, où qu'elles soient (distance
+ *  maison). Jamais les autres bêtes d'un même maître. ADE3 70 l.47 */
+export function liesParLaCorruption(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): Combatant[] {
+  const cat = catalogueDu(s);
+  const bete = possessionEnJeu(s, c.id);
+  const ids = s.possessions.flatMap((p) =>
+    (p.nature === 'bete' && (bete ? p === bete : p.ownerId === c.id) && partageLaCorruption(p, cat) ? [bete ? p.ownerId : p.uid] : []));
+  return ids.flatMap((id) => {
+    const lie = porteurParId(s, id) ?? placeDuHeros(s, id)?.heros;
+    return lie && !lie.dead && recoitLaCorruption(lie, cat) ? [lie] : [];
+  });
+}
+
+/** Compte l'Exposition de `cible` à `source` et rend les ids, parmi elle et ses `lies`, qui lui doivent un Test : à une même
+ *  source au même instant (Round en combat, minute sinon), chacun en joue autant que l'a subie le plus exposé de son
+ *  lien. ADE3 70 l.47 */
+function testsDusParLesLies(get: Get, set: Set, cible: Combatant, lies: readonly Combatant[], source: SourceDExposition): string[] {
+  const { battle, gameTime, expositionsDesLies } = get();
+  const moment = battle ? `round:${battle.round}` : `minute:${gameTime}`;
+  const origine = JSON.stringify([source.entite?.kind ?? null, source.entite?.id ?? null, source.auteurId]);
+  const courantes = expositionsDesLies.filter((e) => e.moment === moment);
+  const compteDe = (porteurId: string) => courantes.find((e) => e.porteurId === porteurId && e.origine === origine) ?? { porteurId, origine, moment, subies: 0, tests: 0 };
+  const subies = compteDe(cible.id).subies + 1;
+  const dus = [cible.id, ...lies.map((c) => c.id)].filter((id) => compteDe(id).tests < subies);
+  const comptes = [cible.id, ...lies.map((c) => c.id)].map((id) => {
+    const compte = compteDe(id);
+    return { ...compte, subies: id === cible.id ? subies : compte.subies, tests: compte.tests + (dus.includes(id) ? 1 : 0) };
+  });
+  set({ expositionsDesLies: [...courantes.filter((e) => e.origine !== origine || !comptes.some((c) => c.porteurId === e.porteurId)), ...comptes] });
+  return dus;
 }
 
 /** DÉNOUEMENT d'un Test d'Exposition joué : les `gain` Points dus (`corruptionGain`), puis le seuil
@@ -479,7 +536,7 @@ export function releaseCorruptionSlot(get: Get, set: Set): void {
   const s = get();
   if (!s.corruptionQueue.length || s.pendingCorruption || s.pendingRenounce) return;
   const prochain = s.corruptionQueue.findIndex(({ heroId }) => {
-    const acteur = actorIn(s, heroId);
+    const acteur = porteurParId(s, heroId);
     return acteur !== undefined && recoitLaCorruption(acteur, s.catalogue);
   });
   if (prochain === -1) {
@@ -497,7 +554,7 @@ export function releaseCorruptionSlot(get: Get, set: Set): void {
  * est la suite — le store ne fait que déléguer et rendre le slot au suivant.
  */
 export function resolveCorruptionPending(get: Get, set: Set, pc: PendingCorruption): void {
-  const hero = actorIn(get(), pc.heroId);
+  const hero = porteurParId(get(), pc.heroId);
   if (!hero || !recoitLaCorruption(hero, get().catalogue) || pc.roll == null) return;
   if (pc.kind === 'seuil') {
     const renier = !!depenseOfferteDe('resilience', 'je-te-renie', get().catalogue);
@@ -517,7 +574,7 @@ export function resolveCorruptionPending(get: Get, set: Set, pc: PendingCorrupti
  *  `outOfRencontre` lu sur la file (`inBattleId`). #4860 */
 export function corruptionTarget(s: Jeu, heroId: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
   if (heroId) {
-    const actor = actorIn(s, heroId);
+    const actor = porteurParId(s, heroId);
     return actor && recoitLaCorruption(actor, cat) ? actor : undefined;
   }
   return groupeEnJeu(s).find((c) => !(inBattleId(s.battle, c.id) ?? c).outOfRencontre && recoitLaCorruption(c, cat));

@@ -1448,7 +1448,7 @@ function entrainementStart(get: Get, set: Set, heroId: string, def: ActivityDef,
     if (kind === 'caracteristique') r = engineBuyCharAdvance(entraine, id, false, cat);
     else {
       if (!entraine.skills.some((k) => k.id === id && memeSpecialisation(k.spec, spec))) {
-        entraine.skills.push({ id: id, spec, characteristic: skillCharacteristicById(id, cat), advances: 0 });
+        entraine.skills.push({ id: id, spec, characteristic: skillCharacteristicById(id, cat, entraine.species), advances: 0 });
       }
       r = engineBuySkillAdvance(entraine, { id, spec }, false, undefined, cat);
     }

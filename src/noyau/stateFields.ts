@@ -36,6 +36,7 @@ const STATE_FIELDS = {
   // combat quitté (`quitterLaScene` → `cloreLeCombatQuitte`) les ouvre avant la transition, la scène d'arrivée les joue. #5612
   pendingCorruption: { init: null, resetOn: [] },
   corruptionQueue: { init: [], resetOn: [] },
+  expositionsDesLies: { init: [], resetOn: ['combatStart'] },
   pendingAttack: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingHandGate: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingSiegeAim: { init: null, resetOn: ['scene', 'combatStart'] },

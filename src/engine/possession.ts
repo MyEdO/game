@@ -18,6 +18,7 @@ import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { tableTotale } from '../lib/tableTotale';
 import { sizeShipboardEnc, type SizeCategory } from './size';
 import type { TraitsDesignes } from './statEntry';
+import { traitCapability } from './traits/dispatch';
 import type { RaisonDuRefus } from './journal';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -145,6 +146,11 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Ca
     creatureId: 'id' in p.ref ? p.ref.id : undefined,
   };
 }
+
+/** La bête `p` partage-t-elle avec son propriétaire toute Exposition à la Corruption (Trait `corruptionPartagee`) ?
+ *  ADE3 70 l.47 */
+export const partageLaCorruption = (p: Possession & { nature: 'bete' }, cat: Catalogue): boolean =>
+  !p.destroyed && traitCapability(profilDeLaBete(p, cat).traits, 'corruptionPartagee', cat);
 
 /** Les champs de l'état de corps que garde une bête possédée d'une rencontre à l'autre, comme le héros du groupe
  *  (`REPORT_DE_COMBATTANT`) : ses États, ses Blessures critiques et ce qu'elles posent, ses maladies et ses immunités,
