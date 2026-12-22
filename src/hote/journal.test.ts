@@ -548,15 +548,15 @@ describe('le journal rédige un tirage d’Incantation Imparfaite ou de Colère 
   });
 
   it('une rangée que le Codex ne connaît plus se dit par son id, et un tirage est au ton neutre', () => {
-    const orpheline: EntreeDuJournal = { sorte: 'fiasco', tirage: { gravite: 'mineure', jet: 7, rangee: { category: 'imparfaiteMineure', id: 'rangee-supprimee' } } };
+    const orpheline: EntreeDuJournal = { sorte: 'fiasco', tirage: { gravite: 'mineure', jet: 7, rangee: { category: 'imparfaiteRows', id: 'rangee-supprimee' } } };
     expect(redigerLEntree(orpheline)).toBe('Incantation Imparfaite Mineure (7) : rangee-supprimee');
     expect(tonDeLEntree(orpheline)).toBe('neutre');
   });
 
   it('la forme refuse une gravité hors vocabulaire, une rangée sans sa table, une chaîne en entrée rédigée', () => {
     // @ts-expect-error une gravité hors du vocabulaire fermé
-    const gravite: TirageDeFiasco = { gravite: 'critique', jet: 7, rangee: { category: 'imparfaiteMineure', id: 'mineure-lait-caille' } };
-    // @ts-expect-error une rangée se désigne dans la catégorie de sa table, jamais par son seul id
+    const gravite: TirageDeFiasco = { gravite: 'critique', jet: 7, rangee: { category: 'imparfaiteRows', id: 'mineure-lait-caille' } };
+    // @ts-expect-error une rangée se désigne dans sa catégorie Codex, jamais par son seul id
     const rangee: TirageDeFiasco = { gravite: 'mineure', jet: 7, rangee: 'mineure-lait-caille' };
     // @ts-expect-error une phrase composée ne se pose pas sur une entrée `fiasco`
     const phrase: EntreeDuJournal = { sorte: 'fiasco', tirage: 'Incantation Imparfaite Mineure (7) : Lait caillé' };
@@ -611,7 +611,7 @@ describe('le journal rédige la Blessure critique d’un combattant (#4574)', ()
   });
 
   it('la forme refuse une rangée sans sa table et une phrase à la place de la Blessure', () => {
-    // @ts-expect-error une rangée se désigne dans la catégorie de sa table, jamais par son seul id
+    // @ts-expect-error une rangée se désigne dans sa catégorie Codex, jamais par son seul id
     const rangee: CritiqueDuCombattant = { localisation: 'corps', rangee: 'rangee-de-test', mortelle: false };
     // @ts-expect-error une phrase composée ne se pose pas sur une entrée `critique`
     const phrase: EntreeDuJournal = { sorte: 'critique', critique: 'Blessure critique (Corps) — Entaille.' };
@@ -691,7 +691,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
     // @ts-expect-error un Critique de coque ne nomme aucun marin
     const coqueEtMarin: CritiqueDuNavire = { localisation: 'coque', rangee: { category: coqueMaritime, id: 'rangee-de-test' }, marin: fixtureText('Marin') };
     expect([marinEtRangee, coqueEtMarin]).toHaveLength(2);
-    // @ts-expect-error une rangée se désigne dans la catégorie de sa table, jamais par son seul id
+    // @ts-expect-error une rangée se désigne dans sa catégorie Codex, jamais par son seul id
     const rangee: CritiqueDuNavire = { localisation: 'coque', rangee: 'rangee-de-test' };
     // @ts-expect-error une phrase composée ne se pose pas sur une entrée `critiqueDeNavire`
     const phrase: EntreeDuJournal = { sorte: 'critiqueDeNavire', critique: 'Critique navire (coque) : Coque abîmée.' };
@@ -719,7 +719,7 @@ describe('le journal rédige un Critique de Structure (#4574)', () => {
   });
 
   it('la forme refuse une rangée sans sa table et une phrase à la place du Critique', () => {
-    // @ts-expect-error une rangée se désigne dans la catégorie de sa table, jamais par son seul id
+    // @ts-expect-error une rangée se désigne dans sa catégorie Codex, jamais par son seul id
     const rangee: CritiqueDeStructure = { rangee: 'secouee' };
     // @ts-expect-error une phrase composée ne se pose pas sur une entrée `critiqueDeStructure`
     const phrase: EntreeDuJournal = { sorte: 'critiqueDeStructure', critique: 'Critique de Structure : Secouée.' };

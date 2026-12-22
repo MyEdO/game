@@ -17,9 +17,14 @@
  *  - retirer l'entrée `mendier-ennuis` de `tables.json` → la non-vacuité tombe.
  */
 import { describe, it, expect } from 'vitest';
-import { CODEX } from './registry';
+import { CODEX, categoryByKey, codexLookupById } from './registry';
 import { effectTables, rangeesNommees } from '../../data/effectTables';
 import { resolveStake } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { bibliothequeDe } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { refLabel } from '../../data/schemas/catalogue/libelles';
+import { rollMiscast } from '../../engine/miscast';
 import { reecrireFlow } from '../../engine/flowCore';
 import { consequenceDeLaRangee } from '../verdictsDInterlude';
 
@@ -79,5 +84,42 @@ describe('Codex — les rangées tirées ont leur fiche, et l’enjeu de leurs T
     }
     expect(renvois.length, 'non-vacuité : des rangées portent un Test').toBeGreaterThan(0);
     expect(renvois.filter(([id, rule]) => rule?.category !== 'effectTableRows' || rule.id !== id)).toEqual([]);
+  });
+});
+
+describe('Codex — les tables d’Incantations Imparfaites et de Colère des dieux (#7422)', () => {
+  it('chaque rangée a sa fiche, groupée par sa table, dite avec son livre', () => {
+    const { items } = categoryByKey('imparfaiteRows')!;
+    const groupes = ['Incantations Imparfaites Mineures (LDB)', 'Incantations Imparfaites Majeures (LDB)',
+      'Incantations Imparfaites Mineures (VDM)', 'Incantations Imparfaites Majeures (VDM)', 'Colère des dieux (LDB)'];
+    const attendu = catalogueDuProcessus()['miscast.json'].flatMap((t, k) => t.entries.map((r) => `${groupes[k]} › ${r.id}`));
+    expect(items.map((i) => `${i.group} › ${i.id}`)).toEqual(attendu);
+  });
+
+  it('chaque table a sa fiche : ses rangées, sa gravité, et la table qu’elle remplace avec sa Condition', () => {
+    const tables = catalogueDuProcessus()['miscast.json'];
+    expect(categoryByKey('imparfaites')!.items.map((i) => i.id)).toEqual(tables.map((t) => t.id));
+    const fiche = (id: string) => codexLookupById('imparfaites', id)!;
+    const refs = (id: string) => fiche(id).sections!.flatMap((s) => s.rows).flatMap((r) => (r.t === 'ref' ? [`${r.category} › ${r.id}`] : []));
+    for (const t of tables) expect(refs(t.id), t.id).toEqual([...(t.remplace?.tables ?? []).map((id) => `imparfaites › ${id}`), ...t.entries.map((r) => `imparfaiteRows › ${r.id}`)]);
+    expect(fiche('miscast-colere').meta).toEqual([{ label: 'Gravité', value: 'Colère des dieux' }]);
+    const [remplace] = fiche('miscast-mineure-vdm').sections!;
+    expect(remplace).toMatchObject({ title: 'Tables remplacées', rows: [{ show: 'Incantations Imparfaites Mineures (LDB)' }, { t: 'kv', k: 'Quand', v: expect.stringContaining('Règles d\'incantation révisées (VDM)') }] });
+  });
+
+  it('une table ajoutée à id neuf se tire, et sa rangée a sa fiche et son nom', () => {
+    const base = catalogueDuProcessus();
+    const [mineure] = base['miscast.json'];
+    const ajoutee = {
+      ...mineure, id: 'table-de-fixture', label: 'Table de fixture', gravite: undefined,
+      remplace: { tables: ['miscast-mineure' as const], quand: { kind: 'regle' as const, regle: { id: 'magie-vdm-incantation' as const }, valeur: true } },
+      entries: [{ id: 'rangee-de-fixture', label: 'Rangée de fixture', min: 1, max: 100, source: mineure.source }],
+    };
+    const cat = catalogueDeTest({ ...livreDe(base), 'miscast.json': [...base['miscast.json'], ajoutee] });
+    const { rangee } = rollMiscast('mineure', 0, undefined, { tableId: ajoutee.id, roll: 42 }, cat).tirage;
+    expect(rangee.id).toBe('rangee-de-fixture');
+    expect(refLabel(rangee.category, { id: rangee.id }, undefined, cat)).toBe('Rangée de fixture');
+    expect(codexLookupById(rangee.category, rangee.id, bibliothequeDe(cat), cat)).toMatchObject({ label: 'Rangée de fixture', group: 'Table de fixture (LDB)', sub: '1d100 01–00' });
+    expect(categoryByKey(rangee.category, bibliothequeDe(cat), cat)?.items.filter((i) => i.group === 'Table de fixture (LDB)')).toHaveLength(1);
   });
 });

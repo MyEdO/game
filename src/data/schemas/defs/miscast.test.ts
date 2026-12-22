@@ -106,15 +106,20 @@ describe('miscast.json — gravité, remplacement et relance d’une table', () 
     const remplace = (tables: string[], quand: unknown = VDM) => refus(modifie((t) => t.id === 'miscast-mineure-vdm' ? { ...t, remplace: { tables, quand } } : t));
     expect(refus(modifie((t) => t.id === 'miscast-mineure-vdm' ? { ...t, remplace: { tables: ['miscast-mineure', 'miscast-majeure-vdm'], quand: VDM } }
       : t.id === 'miscast-majeure-vdm' ? { ...t, remplace: { tables: ['miscast-majeure', 'miscast-mineure-vdm'], quand: VDM } } : t))).toContain('elle se remplace elle-même');
-    expect(remplace(['inconnue'])).toContain('n\'est aucune table');
+    expect(remplace(['inconnue'])).toContain('tables d’Incantations Imparfaites');
     expect(remplace(['miscast-colere'])).toContain('ne se remplace pas');
     expect(remplace(['miscast-mineure'], { kind: 'flag', expr: 'x' })).toContain('n\'est pas évaluable au tirage');
   });
 
   it('deux remplaçantes d’une même table sans que l’une remplace l’autre sont REFUSÉES', () => {
-    const autre = (tables: string[]) => [...miscastJson, { ...miscastJson[0], id: 'autre', gravite: undefined, remplace: { tables, quand: VDM } }];
+    const autre = (tables: string[]) => [...miscastJson, { ...miscastJson[0], id: 'autre', gravite: undefined, remplace: { tables, quand: VDM }, entries: miscastJson[0].entries.map((r) => ({ ...r, id: `autre-${r.id}` })) }];
     expect(refus(autre(['miscast-mineure']))).toContain('l\'une des deux remplace l\'autre');
     expect(parserSousCatalogue(schema, autre(['miscast-mineure', 'miscast-mineure-vdm']), catalogueDuProcessus()).success).toBe(true);
+  });
+
+  it('un id que portent deux rangées de deux tables est REFUSÉ en le nommant', () => {
+    const { id } = miscastJson[0].entries[0];
+    expect(refus(modifie((t) => t.id === 'miscast-majeure' ? { ...t, entries: t.entries.map((r, i) => (i === 0 ? { ...(r as object), id } : r)) } : t))).toContain(`« ${id} » désigne plusieurs`);
   });
 
   it('une rangée à table du Domaine sans relance est REFUSÉE (VDM 02 l.238)', () => {

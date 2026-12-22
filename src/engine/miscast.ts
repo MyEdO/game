@@ -19,13 +19,11 @@
  */
 import { findTableEntry, tableOuverte, type DeDeTable } from './tables';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { categorieDeLaNiche } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
 import type { GameOp } from './ops';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { CATEGORY_BY_SOURCE_KIND, type EffectSource, type EffectSourceKind } from './types';
+import { CATEGORY_BY_SOURCE_KIND, type EffectSource } from './types';
 import { conditionCtx, poserEnjeu, tableQuiRemplace, type Flow } from './flowCore';
 import { deDeTirageDe, type RangeeDe } from '../data/schemas/rangees';
 import type { EntreeDe } from '../data/schemas/datasets';
@@ -45,7 +43,7 @@ export const LIBELLE_DE_GRAVITE: Readonly<Record<MiscastSeverity, MsgKey>> = {
 };
 
 /** Un tirage sur une table d'Incantation Imparfaite ou de Colère des dieux : sa gravité, son jet effectif (Péché compris),
- *  la rangée atteinte, désignée dans la catégorie Codex de la table du jet. LDB 46 l.34-80 ; LDB 40 l.46 */
+ *  la rangée atteinte, désignée dans la catégorie Codex des rangées. LDB 46 l.34-80 ; LDB 40 l.46 */
 export interface TirageDeFiasco { gravite: MiscastSeverity; jet: number; rangee: CodexTarget }
 
 export interface MiscastResult {
@@ -99,15 +97,6 @@ function lierLesOps(ops: readonly OpAuPeche[], sin: number, cat: Catalogue): Gam
 const FICHIER_DES_MISCAST: typeof miscastDef.file = 'miscast.json';
 export const miscastTables = (cat: Catalogue) => cat[FICHIER_DES_MISCAST] ?? [];
 
-/** Catégorie Codex des LIGNES d'une table déclarée : celle de la niche `[id].entries` de son document
- *  (`categorieDeLaNiche`, dérivée de l'exposition) ; `undefined` pour une table que le Codex n'expose pas. */
-export const categorieDesLignesDeLaTable = (tableId: string): string | undefined =>
-  categorieDeLaNiche(FICHIER_DES_MISCAST, suiteDesEntrees(tableId));
-
-/** La rangée `rowId` de la table `tableId`, désignée dans la catégorie Codex des lignes de cette table. */
-const rangeeDe = (tableId: string, rowId: string): CodexTarget =>
-  ({ category: garanti(categorieDesLignesDeLaTable(tableId), tableId, 'catégorie Codex des lignes de la table'), id: rowId });
-
 /** La table que tire la gravité `severity` : celle qui la déclare (`gravite`) sans en remplacer aucune, ou la table qui la
  *  remplace (`tableQuiRemplace`), les tables `levees` n'en remplaçant aucune. LDB 46 l.34-80 · LDB 40 l.52-89 · VDM 02 l.218-263 */
 export function miscastTableId(severity: MiscastSeverity, cat: Catalogue, levees?: readonly string[]): string {
@@ -121,20 +110,9 @@ export function miscastDie(tableId: string, cat: Catalogue): DeDeTable {
   return deDeTirageDe<typeof miscastDef>(cat['miscast.json'] ?? [], tableId);
 }
 
-/** ENTITÉ SOURCE des effets posés par une rangée tirée (`OpsCtx.source` → `ActiveEffect.source`) : la
- *  RANGÉE elle-même, dans la catégorie Codex de SA table (`categorieDeLaNiche`, dérivée de
- *  l'exposition). Une table de plus n'ajoute aucune ligne ici. Absente quand la table n'expose pas ses lignes
- *  (aucune fiche à viser : une pastille reliée à rien ne promet rien, arbitrage user 2026-07-18). */
-export function miscastRowSource(tableId: string, rowId: string): EffectSource | undefined {
-  const categorie = categorieDesLignesDeLaTable(tableId);
-  return categorie && estSourceKind(categorie) ? { kind: categorie, id: rowId } : undefined;
-}
-
-/** La catégorie déclarée est-elle un `kind` de source ? Lu dans la table TOTALE `CATEGORY_BY_SOURCE_KIND`
- *  (`engine/types.ts`), jamais dans une liste parallèle. */
-function estSourceKind(categorie: string): categorie is EffectSourceKind {
-  return categorie in CATEGORY_BY_SOURCE_KIND;
-}
+/** ENTITÉ SOURCE des effets posés par la rangée tirée `rowId` (`OpsCtx.source` → `ActiveEffect.source`) : la rangée
+ *  elle-même, dont la fiche Codex se lit par son id. */
+export const miscastRowSource = (rowId: string): EffectSource => ({ kind: 'imparfaite', id: rowId });
 
 /** Ligne atteinte par un dé EFFECTIF sur une table déclarée (lookup partagé `findTableEntry`) —
  *  SOURCE UNIQUE du texte rendu par l'étape à table. */
@@ -164,7 +142,7 @@ const doOps = (ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', o
  *  exige ce Test : sa fiche est le foyer, et l'issue se lit aux chips d'ops de la branche d'échec —
  *  l'entrée de catalogue ne porte donc aucun gabarit. Forme DÉJÀ EMPLOYÉE par d'autres entrées de
  *  `stakes.json` (incantation-imparfaite-ligne-test, embuscade-reperer, embuscade-vigilance). */
-function mkTest(t: NestedTest, rowId: string, tableId: string, cat: Catalogue): Flow {
+function mkTest(t: NestedTest, rowId: string, cat: Catalogue): Flow {
   const fail: Flow = t.onFailHard
     ? {
         kind: 'sequence',
@@ -176,7 +154,7 @@ function mkTest(t: NestedTest, rowId: string, tableId: string, cat: Catalogue): 
     : doOps(t.onFail);
   return {
     kind: 'test',
-    test: poserEnjeu(t.test, combatStakeRef('incantation-imparfaite-ligne-test', { entryId: rowId, entryCategory: categorieDesLignesDeLaTable(tableId) }, cat)),
+    test: poserEnjeu(t.test, combatStakeRef('incantation-imparfaite-ligne-test', { entryId: rowId, entryCategory: CATEGORY_BY_SOURCE_KIND.imparfaite }, cat)),
     reussite: { kind: 'sequence', etapes: [] },
     echec: fail,
   };
@@ -229,7 +207,7 @@ export function rollMiscast(
   const { tableId } = pose;
   const roll = severity === 'colere' ? pose.roll + sinPoints * 10 : pose.roll;
   const row = miscastRowAt(tableId, roll, cat);
-  const tirage: TirageDeFiasco = { gravite: severity, jet: roll, rangee: rangeeDe(tableId, row.id) };
+  const tirage: TirageDeFiasco = { gravite: severity, jet: roll, rangee: { category: CATEGORY_BY_SOURCE_KIND.imparfaite, id: row.id } };
   const tableDuDomaine = domainRowTable(row, domainId, cat);
 
   // La table de Marques du Domaine prime sur la relance de sa rangée. VDM 02 l.238
@@ -237,6 +215,6 @@ export function rollMiscast(
 
   const ops = rowOps(row, sinPoints, tableDuDomaine, cat);
   const targetOps = lierLesOps(row.targetOps ?? [], sinPoints, cat);
-  const testFlow = row.test ? mkTest(row.test, row.id, tableId, cat) : undefined;
+  const testFlow = row.test ? mkTest(row.test, row.id, cat) : undefined;
   return { tirage, ops, targetOps, ...(testFlow ? { testFlow } : {}) };
 }

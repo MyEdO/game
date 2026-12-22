@@ -195,6 +195,10 @@ export function entreeDuCodex(category: string, id: string, cat: Catalogue): { i
       const rangee = rangeesNommees(cat).find((r) => r.rangee.id === id)?.rangee;
       return rangee && typeof rangee.label === 'string' ? { id, label: rangee.label } : undefined;
     }
+    case 'imparfaiteRows': {
+      const rangee = collectionDuCatalogue('imparfaites', cat).flatMap((table) => table.entries).find((r) => r.id === id);
+      return rangee && { id, label: rangee.label };
+    }
   }
   const entree = entreeDeLaCategorie(category, id, cat);
   return entree && typeof entree.label === 'string' ? { id: entree.id, label: entree.label } : undefined;

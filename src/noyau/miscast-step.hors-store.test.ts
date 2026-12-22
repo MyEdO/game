@@ -157,7 +157,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
       const cat = banc.getState().catalogue;
       const remplacante = 'miscast-majeure-vdm';
       const tables = miscastTables(cat).map((t) => t.id === remplacante ? {
-        ...t, gravite: undefined, remplace: { tables: ['miscast-mineure', 'miscast-majeure'], quand: JAMAIS_FAUSSE },
+        ...t, gravite: undefined, remplace: { tables: ['miscast-mineure' as const, 'miscast-majeure' as const], quand: JAMAIS_FAUSSE },
         entries: [{ id: 'relance-normale', label: 'Relance normale', min: 1, max: 100, relance: { fois: 2, sansRemplacement: true as const } }],
       } : t);
       banc.recomposer(catalogueDeTest({ ...livreDe(cat), 'miscast.json': tables }));
@@ -203,7 +203,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
       poser(stepAt(0).id, 2);
       expect(stepAt(0).table?.result).toMatchObject({ id: rowId, lines: [label] });
       suivant();
-      expect(banc.getState().journal, 'le journal désigne la rangée de la table du jet').toContainEqual(expect.objectContaining({ sorte: 'fiasco', tirage: expect.objectContaining({ rangee: { category: 'imparfaiteMineureVdm', id: rowId } }) }));
+      expect(banc.getState().journal, 'le journal désigne la rangée de la table du jet').toContainEqual(expect.objectContaining({ sorte: 'fiasco', tirage: expect.objectContaining({ rangee: { category: 'imparfaiteRows', id: rowId } }) }));
     } finally {
       brancherLeCatalogue(() => banc.getState().catalogue);
       resetDesFixes();
@@ -213,7 +213,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
   it('`rollMiscast` : le dé POSÉ résout la ligne et s’ARRÊTE avant la relance', () => {
     const casc = tirerAuDe('mineure', 96);
     expect(casc.relance, 'la relance a été jouée d’office au lieu d’être rendue').toEqual({ gravite: 'majeure' });
-    expect(casc.tirage, 'le tirage arrêté ne porte que sa rangée').toEqual({ gravite: 'mineure', jet: 96, rangee: { category: 'imparfaiteMineure', id: 'mineure-chaos-en-cascade' } });
+    expect(casc.tirage, 'le tirage arrêté ne porte que sa rangée').toEqual({ gravite: 'mineure', jet: 96, rangee: { category: 'imparfaiteRows', id: 'mineure-chaos-en-cascade' } });
     expect(casc.ops, 'une ligne à relance n’applique RIEN').toEqual([]);
     // 91-95 : la MULTIPLICATION est rendue de la même façon (deux lancers à piloter).
     expect(tirerAuDe('mineure', 91).relance).toEqual({ fois: 2, relancerDes: 91 });
