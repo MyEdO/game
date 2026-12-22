@@ -51,6 +51,6 @@ export function traitOctroye(op: OpDe<'grantPsychTrait'>): Pick<PsychTrait, 'typ
 export function libelleDuTraitOctroye(op: OpDe<'grantPsychTrait'>, cat: Catalogue = catalogueDuProcessus()): PlayerText {
   const { type, cible } = traitOctroye(op);
   return op.envers
-    ? t('step.sujetPrecision', { sujet: libelleDePsy(type, undefined, undefined, cat), precision: t('cible.personneChoisie') })
+    ? t('step.sujetPrecision', { sujet: libelleDePsy(type, undefined, undefined, cat), precision: t(op.envers === 'porteur' ? 'cible.porteur' : 'cible.personneChoisie') })
     : libelleDePsy(type, cible, undefined, cat);
 }

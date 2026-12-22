@@ -210,6 +210,8 @@ export interface BattleState {
   action: BattleActionMode | null;
   /** Sort sélectionné pour l'action d'incantation en cours (id STABLE — le libellé se résout à l'affichage). */
   selectedSpellId: string | null;
+  /** L'objet porté où se lit le sort élu (`supportDuSort`), posé et retiré avec `selectedSpellId`. */
+  selectedSupportUid?: string;
   /** Attaque ARMÉE pour le clic-ennemi (id d'`AttackOption` : 'arme' | 'morsure' | … — cf. `availableAttacks`).
    *  Défaut 'arme' ; vivante seulement quand `action===null`. Source UNIQUE qui remplace l'attaque d'arme
    *  implicite + le mode manœuvre/tentacule armé. */
@@ -241,6 +243,8 @@ export interface BattleState {
   /** Les tireurs déjà passés de la boucle des Tirs rapides de l'IA (`runPreemptShots`) que le Destin suspend, repris par
    *  `reprendreLesTirsRapides`. LDB 11 l.97-103 ; LDB 17 l.29-32 */
   tirsRapidesSuspendus?: string[];
+  /** Les Actions de plus déjà prises ce Tour (`prendreLActionDePlus`). ADE II 04 l.238 */
+  actionsDePlus?: number;
   /** Le set d'armes a-t-il déjà été changé ce Tour ? Plafond MAISON 1×/tour (dégainer = Action gratuite,
    *  cadence laissée au MJ, LDB 13 l.106). Reset au tour. */
   loadoutSwapped?: boolean;

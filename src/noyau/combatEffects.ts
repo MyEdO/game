@@ -35,7 +35,7 @@ import type {
   JetDuGroupe,
 } from './pendings';
 import { WORLD_STEP_OWNER, type ObjetEnJeu, type PorteurDuFlow } from './pendings';
-import { ouvrirDialogue } from './dialogue';
+import { entiteInterlocutrice, ouvrirDialogue } from './dialogue';
 import { revealToStep } from './revealStep';
 import { Combatant, type Difficulty, type DiseaseExposure, type EffectSource, type LigneDeSource, type ModLine } from '../engine/types';
 import { RULE_REF } from '../engine/ruleRefs';
@@ -43,6 +43,7 @@ import { battleRng } from './battleRng';
 import { d10, d100, type RNG } from '../engine/dice';
 import { petitePriereAnswered } from '../engine/prayer';
 import { applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets, seJoueSurLesHerosVises, tirerLaTable,
+  incomingTestLines,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
 import { referentDuLancer, valeurAuxDes, valeurSansTirage, type Referent } from '../engine/formule';
 import {
@@ -57,7 +58,7 @@ import {
   type FaitApplique,
 } from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
-import { resoudreLeChoixDuTrait } from '../engine/traitOctroye';
+import { estOpAChoix, resoudreLeChoixDOp, type OpAChoix } from '../engine/opAChoix';
 import { corruptionTarget, crochetsDeCorruption } from './corruptionFlow';
 import { verdictApprentissage } from '../engine/grimoire';
 import { isMagicMissile } from '../engine/magic';
@@ -81,7 +82,14 @@ import {
   refusNePeutTenter,
   type TestDesigne,
 } from '../engine/skills';
-import { actorStatus, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux, tirerLaReactionAuStatut, type IssueDeReaction } from '../engine/social';
+import {
+  estUneCompetenceDeStatut,
+  ligneDeStatut,
+  statutPourLInterlocuteur,
+  tirerLeCapricieux,
+  tirerLaReactionAuStatut,
+  type IssueDeReaction,
+} from '../engine/social';
 import { cibleDe, cibleMesuree, estJete, probabiliteDeReussite, ISSUE_AVANT_LE_JET, auDRRequis } from '../engine/tests';
 import { constaterDeces, restoreFortune } from '../engine/fortune';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -275,7 +283,6 @@ import {
 import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage, referentDeScene } from './navireOps';
 import { espacesDEquipageOccupes } from './carriers';
 import { marinsDuRole } from '../engine/shipCritical';
-import { fabricationAtoutQuality } from '../data/schemas/catalogue/objets';
 import { garanti } from '../lib/garanti';
 import { humanizeFlowSentence } from './codex/humanize';
 import { humanizeRefus } from './codex/refus';
@@ -809,7 +816,7 @@ export function nePeutPasDifferer(applique: SignalDeSuite, site: string): void {
 /** Applique les ops d'UNE feuille EffectOp à `c` — SOURCE UNIQUE des exécuteurs d'EffectOp (handler de
  *  scène `ops`, `runCombatFlow`, runner de consommable) : pendant un interlude, celles « pendant la prochaine aventure »
  *  partent à la clôture (`reporterALaProchaineAventure`), les `delayed` sont PROGRAMMÉES
- *  (`scheduleDelayedOps`), les `zone` qui portent leur durée posées (`crochetDeZone`), les invocations jouées (`crochetsDInvocation`), les poussées (`crochetDePoussee`) et les téléportations (`crochetDeTeleportation`), le reste passe par `applyOps` avec le contexte de la FEUILLE (`leafOpsCtx` —
+ *  (`scheduleDelayedOps`), celles des héros visés jouées d'abord sur `c` (`jouerLesOpsDuMonde`), les `zone` qui portent leur durée posées (`crochetDeZone`), les invocations jouées (`crochetsDInvocation`), les poussées (`crochetDePoussee`) et les téléportations (`crochetDeTeleportation`), le reste passe par `applyOps` avec le contexte de la FEUILLE (`leafOpsCtx` —
  *  untilTime/label bakés priment, sinon le contexte appelant). Renvoie le journal, ou `MAIN_RENDUE`
  *  si les dés de la feuille sont partis à la porte (l'appelant confie alors SA SUITE à l'étape ouverte,
  *  cf. `confierLaSuite`).
@@ -818,7 +825,7 @@ export function nePeutPasDifferer(applique: SignalDeSuite, site: string): void {
  *  inconnue, coque absente au contexte) AVANT qu'aucune op de la feuille ne s'applique — une feuille
  *  qu'on ne sait pas annoncer entièrement ne s'applique pas à moitié. Même politique que le `case`
  *  correspondant du moteur, qui levait déjà au même endroit. */
-export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: EffectOp, base: OpsCtx): EntreeDuJournal[] | typeof MAIN_RENDUE {
+export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: EffectOp, base: OpsCtx): EntreeDuJournal[] | typeof MAIN_RENDUE {
   const e = structuredClone(feuille); // #2097
   const etat = get();
   const catalogue = base.catalogue ?? etat.catalogue;
@@ -827,12 +834,16 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
     ...base, now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...crochetDeZone(get), ...crochetsDInvocation(get, set), ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set),
-    onChoixDeTrait: crochetDuChoixDeTrait(get, set), onChoixDeQualite: crochetDuChoixDeQualite(get, set),
+    onChoixDOp: crochetDuChoixDOp(get, set),
   }, e);
-  const maintenant = reporterALaProchaineAventure(get, set, c.id, e.ops, ctx);
-  for (const o of maintenant) if (o.op === 'delayed') scheduleDelayedOps(get, set, c, o, { now, label: ctx.label, source: ctx.source, catalogue });
-  const rest = maintenant.filter((o) => o.op !== 'delayed');
-  if (!rest.length) return [];
+  const maintenant = reporterALaProchaineAventure(get, set, visee.id, e.ops, ctx);
+  for (const o of maintenant) if (o.op === 'delayed') scheduleDelayedOps(get, set, visee, o, { now, label: ctx.label, source: ctx.source, catalogue });
+  const avant = comptePorteursDeSuite(get());
+  const { reste: rest, lignes: duMonde } = jouerLesOpsDuMonde(get, set, maintenant.filter((o) => o.op !== 'delayed'), {
+    label: ctx.label, rng: ctx.rng, referent: () => visee, heros: () => [visee.id], ...(ctx.sl !== undefined ? { sl: ctx.sl } : {}),
+  });
+  const lignes = entreesDesOpsDuMonde(duMonde);
+  const c = apresLesOpsDuMonde(get, visee, maintenant);
   // CANAL op → applier (#1508) : les dés que ces ops DEMANDENT (`demandesDeDes`) passent par la porte
   // avant que quoi que ce soit ne s'applique — une étape à dé nu par dé, appendue à la séquence en vol,
   // affichable/lançable/posable comme un Critique. La feuille s'applique à la RÉSOLUTION du dernier dé
@@ -840,10 +851,10 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
   const demandes = demandesDeDes(rest, c, ctx);
   if (demandes.length) {
     ouvrirDesDOps(set, c, rest, ctx, demandes[0]);
+    if (lignes.length) journaliser(get, set, lignes, 'etat', { actorId: c.id });
     return MAIN_RENDUE;
   }
-  const avant = comptePorteursDeSuite(get());
-  const lignes = applyOps(c, rest, ctx);
+  if (rest.length) lignes.push(...applyOps(c, rest, ctx));
   // La touche de la feuille se lit aux nœuds suivants du Flow, comme au marcheur pur (`runPureFlowLines`).
   base.woundsDealt = ctx.woundsDealt;
   base.blessuresRecues = ctx.blessuresRecues;
@@ -854,36 +865,28 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
   return MAIN_RENDUE;
 }
 
-/** EDOC 13 l.245, l.276 ; LDB 85 l.207 */
-function crochetDuChoixDeTrait(get: Get, set: SetFn): NonNullable<OpsCtx['onChoixDeTrait']> {
-  return (cible, op, options, ctx) => {
-    if (!tenuParUnHumain(get(), cible.id)) return false;
-    const trait = refLabel('traits', op.trait, undefined, ctx.catalogue ?? get().catalogue);
-    pushStep(set, (index) => choiceStep({
-      id: `choixDeTrait-${cible.id}-${index}`,
-      kind: 'choixDeTrait',
-      actorId: cible.id,
-      label: t('step.choixDeTrait', { trait }),
-      icon: 'magie/puissance',
-      options,
-      meta: { differeLaSuite: true, operationsDe: [op], opsDeCtx: porterOpsCtx(ctx) },
-    }), revealPurpose('sequence', false));
-    return true;
-  };
+/** L'acteur `c` relu de l'état quand une op de `ops` s'est jouée sur les héros visés, dont le geste écrit un acteur neuf
+ *  (`ecrireActeur`) ; `c` sinon. */
+export const apresLesOpsDuMonde = <C extends Combatant | undefined>(get: Get, c: C, ops: readonly GameOp[]): C =>
+  (c && ops.some(seJoueSurLesHerosVises) ? (actorIn(get(), c.id) as C | undefined) ?? c : c);
+
+/** L'invite et l'icône du choix que laisse l'op `o`. */
+function inviteDuChoixDOp(o: OpAChoix, cat: Catalogue): Pick<Parameters<typeof choiceStep>[0], 'label' | 'icon'> {
+  if (o.op === 'grantTrait') return { label: t('step.choixDOp.trait', { trait: refLabel('traits', o.trait, undefined, cat) }), icon: 'magie/puissance' };
+  if (o.op === 'augmentWeapon') return { label: t('step.choixDOp.arme'), icon: 'objet/arme' };
+  return { label: t(o.auChoix === 'atout' ? 'step.choixDOp.atout' : 'step.choixDOp.defaut'), icon: 'objet/divers' };
 }
 
-/** ADE II 04 l.109, l.113 */
-function crochetDuChoixDeQualite(get: Get, set: SetFn): NonNullable<OpsCtx['onChoixDeQualite']> {
+/** EDOC 13 l.245, l.276 ; LDB 85 l.207 ; ADE II 04 l.109, l.113, l.249 */
+function crochetDuChoixDOp(get: Get, set: SetFn): NonNullable<OpsCtx['onChoixDOp']> {
   return (cible, op, options, ctx) => {
     if (!tenuParUnHumain(get(), cible.id)) return false;
-    const cat = ctx.catalogue ?? get().catalogue;
     pushStep(set, (index) => choiceStep({
-      id: `choixDeQualite-${cible.id}-${index}`,
-      kind: 'choixDeQualite',
+      id: `choixDOp-${cible.id}-${index}`,
+      kind: 'choixDOp',
       actorId: cible.id,
-      label: t(op.auChoix === 'atout' ? 'step.choixDeQualite.atout' : 'step.choixDeQualite.defaut'),
-      icon: 'objet/divers',
-      options: options.map((id) => ({ key: id, label: refLabel('qualities', { id }, undefined, cat) })),
+      ...inviteDuChoixDOp(op, ctx.catalogue ?? get().catalogue),
+      options,
       meta: { differeLaSuite: true, operationsDe: [op], opsDeCtx: porterOpsCtx(ctx) },
     }), revealPurpose('sequence', false));
     return true;
@@ -1062,8 +1065,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     ...crochetsDInvocation(get, set),
     ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set),
-    onChoixDeTrait: crochetDuChoixDeTrait(get, set),
-    onChoixDeQualite: crochetDuChoixDeQualite(get, set),
+    onChoixDOp: crochetDuChoixDOp(get, set),
     ...(porte.creditAdverse && caster ? { onOpposingAdvantage: (n: number) => creditOpposingAdvantage(get, caster, n) } : {}),
     ...(hull ? { hull } : {}),
     ...(caster ? { caster } : {}),
@@ -1559,7 +1561,7 @@ function preparerLeTestDeScene(
   const statut = statutDuTest(spec);
   // ADE3 17 l.33
   const ligneStatut = (acteur: Combatant) => {
-    const ligne = statut && ligneDeStatut(statut.competence, actorStatus(acteur, cat), statut.target, { ...statut, reaction: options?.reaction }, cat);
+    const ligne = statut && ligneDeStatut(statut.competence, statutPourLInterlocuteur(acteur, statut.competence, statut.target, cat), statut.target, { ...statut, reaction: options?.reaction }, cat);
     return ligne && ligne.value < 0 && hasActiveFlag(acteur, 'penalitesDeStatutIgnorees') ? { ...ligne, value: 0 } : ligne || undefined;
   };
   // LDB 21 ; LDB 08 ; CRB 041 l.17 ; CRB 115 l.15
@@ -1805,6 +1807,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
         return ouvrir(() => ouvrirLeTestDEquipage(get, set, node, label, sl), after, { kind: 'sequence', etapes: [node.echec, after] });
       }
       // Personne ne peut tenter : on reprend directement la continuation, comme le Test simple.
+      if (node.test.interlocuteur) return ouvrir(() => ouvrirLeTestDeLInterlocuteur(get, set, node, label, ccDuFlow(), groupeDuFlow(), sl, porteur), after, after);
       if (node.test.chacun) return ouvrir(() => ouvrirLeTestDeChacun(get, set, node, label, ccDuFlow(), groupeDuFlow(), sl, porteur), after, after);
       // Test non joué ou personne ne peut tenter → on reprend directement la continuation. La `gate` et le `testeur`
       // d'un Flow porté se jugent sur son porteur seul, ou sur chaque membre de la compagnie pour qui il le porte.
@@ -1853,7 +1856,7 @@ const refusDuBienALaisser = (f: Flow | undefined, decideur: Combatant, cat: Cata
  * à chaque investisseur vivant de l'Entreprise du porteur, héros placé (`herosPlaces`), qui participe à l'interlude
  * ouvert (`perHero`), dans l'ordre des héros placés. ADE3 09 l.139
  */
-function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: 'choix' }>, label: string, sl?: number, porteur?: PorteurDuFlow, maladresse?: true): boolean {
+export function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: 'choix' }>, label: string, sl?: number, porteur?: PorteurDuFlow, maladresse?: true): boolean {
   if (node.unanime) {
     const s = get();
     const ref = porteur && entrepriseDuHeros(s, porteur.heroId);
@@ -1886,9 +1889,10 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
  * `groupe` du Flow qu'admet la `gate`, sous le contexte `cc` du Flow, chacune à la Difficulté que sa décision lui donne,
  * sur sa meilleure voie (`voieDuHeros`) ; son applier `testDeChacun` joue la branche du verdict commun (`tous`,
  * `unSuffit`) sous le `porteur` du Flow, ou celle de chacun sous lui (`pourSoi`), porteuse de la suite (`differeLaSuite`).
- * `false` : personne ne peut tenter. EDOC 08 l.227 ; Lustria 83 l.114-127 ; MyEdO/game#7105
+ * `surLaCible` : ce que l'autre camp impose à leur cible. `false` : personne ne peut tenter. EDOC 08 l.227 ;
+ * Lustria 83 l.114-127 ; MyEdO/game#7105
  */
-function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], sl?: number, porteur?: PorteurDuFlow): boolean {
+function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], sl?: number, porteur?: PorteurDuFlow, surLaCible: ModLine[] = []): boolean {
   const cat = get().catalogue;
   const parmi = testeursAdmis(groupe, node.test, cc, cat);
   const pont = activeSeaPrecipitation(get);
@@ -1897,7 +1901,7 @@ function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 
     const decision = resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, actor, cat), sujet: actor, catalogue: cat });
     if (!decision.joue) return [];
     const { difficulty = decision.difficulty, ...sujet }: VoieDeFlux = voieDuHeros(actor, voies, decision.difficulty, node.test.sense, cat) ?? decision.sujet;
-    return [{ actor, difficulty, ligne: { test: { ...sujet, sense: node.test.sense, modificateurs: node.test.modificateurs, monde: cc.monde }, pont, ...surLeDRDuJeteur(node.test) } }];
+    return [{ actor, difficulty, ligne: { test: { ...sujet, sense: node.test.sense, modificateurs: node.test.modificateurs, monde: cc.monde }, pont, surLaCible, ...surLeDRDuJeteur(node.test) } }];
   });
   if (!porteurs.length) return false;
   openBand(get, set, {
@@ -1922,6 +1926,18 @@ function voieDuHeros(heros: Combatant, voies: readonly VoieDeFlux[], difficulty:
   return voies.length > 1 ? maxBy(voies.filter((v) => peutTenter(heros, v, cat)), chance)?.item : undefined;
 }
 
+/** Ouvre le Test que fait l'interlocuteur du dialogue (`FlowTest.interlocuteur`), à sa fiche de scène : une rangée de
+ *  `ouvrirLeTestDeChacun`, sous ce que le membre du `groupe` qui le sert le mieux lui impose (`incomingTestLines`).
+ *  `false` : aucun interlocuteur à fiche. ADE II 04 l.498 */
+function ouvrirLeTestDeLInterlocuteur(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], sl?: number, porteur?: PorteurDuFlow): boolean {
+  const entite = entiteInterlocutrice(get());
+  const pnj = entite && ficheDuPnjDeScene(get(), entite.id);
+  if (!pnj) return false;
+  const subies = groupe.filter((h) => !h.dead).map((h) => incomingTestLines(h, node.test, get().scene?.environment, get().catalogue));
+  const total = (lignes: readonly ModLine[]) => lignes.reduce((n, l) => n + l.value, 0);
+  return ouvrirLeTestDeChacun(get, set, node, label, cc, [pnj], sl, porteur, maxBy(subies, (l) => -total(l))?.item);
+}
+
 /**
  * Ouvre le Test OPPOSÉ d'un nœud `test` hors combat (`FlowTest.opposed.adversaire`) : le porteur du Flow, sinon le meneur du
  * groupe, jette contre la fiche de l'adversaire, dont le jet est figé (`rollFrozenOpposedAttacker`) sous ses
@@ -1941,13 +1957,14 @@ function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { kind: 't
   const rival = spawnEnemy({ ref: adversaire.id }, get().forgerUnId('assaillant'), undefined, undefined, cat);
   const vaut = ({ when }: { when?: Condition }) => !when || evalCondition(when, siennes, cat);
   const ref = porteur?.source === undefined ? undefined : { category: 'effectTableRows', id: porteur.source } as const;
-  const surLaCible = (opp.modificateurs ?? []).filter(vaut).map((m) => ({ label: m.label, value: Math.round(valeurSansTirage(m.mod, rival, cat)), famille: 'circonstance' as const, ref }));
+  const surLaCible: ModLine[] = [...(opp.modificateurs ?? []).filter(vaut).map((m) => ({ label: m.label, value: Math.round(valeurSansTirage(m.mod, rival, cat)), famille: 'circonstance' as const, ref })),
+    ...incomingTestLines(hero, { ...sujetDeLOpposition(opp), contexte: node.test.contexte }, get().scene?.environment, cat)];
   const bonusSL = (opp.bonus ?? []).filter(vaut).reduce((n, b) => n + b.dr, node.test.bonusSL ?? 0);
-  const aT = rollFrozenOpposedAttacker(rival, sujetDeLOpposition(opp), decision.declaree, opp.attackerBonusSL, cat, surLaCible.length ? { surLaCible } : {});
+  const aT = rollFrozenOpposedAttacker(rival, sujetDeLOpposition(opp), decision.declaree, opp.attackerBonusSL, cat, { surLaCible });
   const skillLabel = testSkillLabel(node.test, cat) ?? label;
   const etape = monoStep({
     id: idDansLaSequence(get, 'testOppose', 'test'), kind: 'testOppose', icon: 'navigation/des', rollLabel: skillLabel,
-    actor: hero, ligne: { test: decision.sujet }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: node.test.stake,
+    actor: hero, ligne: { test: decision.sujet, surLaCible: incomingTestLines(rival, decision.sujet, get().scene?.environment, cat) }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: node.test.stake,
     meta: {
       differeLaSuite: true, onSuccess: node.reussite, onFail: node.echec, flowLabel: label,
       opposed: { aT, attackerName: nomDe(rival), ...opposedAttackerFreeze(opp), difficulty: decision.declaree, ...(bonusSL ? { bonusSL } : {}), ...(opp.defenderMustWin ? { defenderMustWin: true } : {}) },
@@ -3406,7 +3423,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const lancer = lancerDeLEffet(s, e);
       if ('refus' in lancer) return lancer.refus;
       if (e.mode === 'forcerLaReussite') return null;
-      return refusDuMissileHorsCombat(s, lancer.spell) ?? refusDuLancer(s, lancer.caster, lancer.target, lancer.spell, false);
+      return refusDuMissileHorsCombat(s, lancer.spell) ?? refusDuLancer(s, lancer.caster, lancer.target, lancer.spell);
     },
     apply: (e, env) => {
       const { get, set } = env;
@@ -3720,7 +3737,7 @@ function ouvrirLaRecolte(get: Get, set: SetFn, porteurId: string, r: EtatDeRecol
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'choixDeTrait', 'choixDeQualite', 'chuteDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
+export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'choixDOp', 'chuteDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
 
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
@@ -3804,23 +3821,14 @@ export const TABLES = {
       jouerLesClotures(get, set, [lie]);
       return { applique: [] };
     },
-    choixDeTrait: (get, set, step, cible) => {
+    choixDOp: (get, set, step, cible) => {
       const op = opsDeLEtape(step)?.[0];
       const choix = step.options?.find(({ key }) => key === step.chosen);
-      if (op?.op !== 'grantTrait' || !choix) return;
+      if (!op || !estOpAChoix(op) || !choix) return;
       if (!cible || cible.dead) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
       if (!ctx) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
-      return appliquerLesOpsReprises(get, set, cible, [resoudreLeChoixDuTrait(op, choix.key)], ctx);
-    },
-    choixDeQualite: (get, set, step, cible) => {
-      const op = opsDeLEtape(step)?.[0];
-      const choix = step.options?.find(({ key }) => key === step.chosen);
-      if (op?.op !== 'poserDesQualites' || !choix) return;
-      if (!cible || cible.dead) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-      const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
-      if (!ctx) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
-      return appliquerLesOpsReprises(get, set, cible, [{ op: op.op, qualites: fabricationAtoutQuality(choix.key, 1, get().catalogue) }], ctx);
+      return appliquerLesOpsReprises(get, set, cible, [resoudreLeChoixDOp(op, choix.key, get().catalogue)], ctx);
     },
     /** Décision d'un nœud `choix` de `runFlow` (`ouvrirLeChoixDuFlow`) : la branche choisie, sous le libellé et le DR
      *  du Flow qui l'a ouverte. La continuation est la suite confiée à l'étape (`apresSuite`). */

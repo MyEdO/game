@@ -38,9 +38,10 @@ import { groupMatch, groupesDe, groupesPercus, racesDe, selonLOrdreDesGroupes, t
 import { campOf, relationBetween } from './relations';
 import { bellicosePsychImmune, immunitesPsyAvecElan, traitCapability } from './traits/dispatch';
 import { elanDe } from './elan';
-import { featuresOf } from './combatFeatures/dispatch';
+import { featuresOf, talentFearIndice } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
 import { traitsConferes, varierLaReserve } from './talentEffects';
+import { passiveMods } from './trauma';
 import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
 import type { Flow } from './flowCore';
@@ -217,7 +218,8 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
     const size = agressifEnvers(foe, self) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
     if (size) cands.push(size);
     if (foe.causesTerreur) cands.push({ kind: PSY.terreur, indice: foe.causesTerreur });
-    if (foe.causesPeur) cands.push({ kind: PSY.peur, indice: foe.causesPeur });
+    const peur = Math.max(foe.causesPeur ?? 0, talentFearIndice(foe, cat));
+    if (peur) cands.push({ kind: PSY.peur, indice: peur });
   }
   // Trait psy ciblé `targetCauses` de l'observateur. LDB 21 l.87
   cands.push(...targetCausedSourcesFor(self, s, cat));
@@ -277,7 +279,8 @@ export function psychImmuneToFrom(self: Combatant, s: SourcePsy, channel: Id<'ps
   }
   // CRB 115 l.19 ; CRB 021 l.258
   if (elanDe(self) > 0 && immunitesPsyAvecElan(self.traits, cat).includes(channel)) return true;
-  if (featuresOf(self, cat).some(({ def, ctx }) => def.immunitePsyEnvers?.includes(channel) && specVise(ctx.spec, s, self, cat))) return true;
+  // ADE II 04 l.484 ; CRB 021 l.258
+  if (passiveMods(self, cat).some((m) => m.op.op === 'immunitePsy' && m.op.psych.includes(channel) && specVise(m.spec, s, self, cat))) return true;
   return traitsToujoursEnvers(self, s, cat).some((d) => d.immuneToFromTarget?.includes(channel));
 }
 

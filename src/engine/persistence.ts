@@ -115,7 +115,8 @@ export const REPORT_DE_COMBATTANT = {
   soinRencontreUtilise: { sort: true, entree: false }, // LDB 09 l.260
   perteDePBDansLaRencontre: rencontre(REGLE), // CRB 038 l.17
   dosesDeRencontre: { sort: true, entree: [] }, // LDB 72 l.24, l.30
-  premiersGainsDeRencontre: { sort: true, entree: [] }, // CRB 021 l.624
+  premiersDeRencontre: { sort: true, entree: [] }, // CRB 021 l.624
+  premiersDuJour: PERSISTE, // ADE II 04 l.485, l.503
   prieresDeRencontre: { sort: true, entree: {} }, // LDB 41 l.17
   marquesDeDose: PERSISTE, // LDB 72 l.22, l.28
   dead: PERSISTE, deces: PERSISTE, slainNotified: { sort: true, raison: SUIT_LA_BASCULE }, important: PERSISTE,

@@ -5,10 +5,9 @@ import type { Disease } from './disease';
 import type { PassiveMod } from './ops';
 import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
-import { resolveQualities } from './qualities/dispatch';
+import { passifsDesObjetsPortes } from './passifsDObjet';
 import { sourceSuspended } from './suspension';
-import type { ActiveEffect, CharKey, Combatant, ItemInstance, TalentInstance, Weapon } from './types';
-import { isHeld } from './weaponLoad';
+import type { ActiveEffect, CharKey, Combatant, ItemInstance, TalentInstance, Weapon, WeaponLoadout } from './types';
 
 /**
  * Valeur « base + bonus permanents de talents » pour une CharKey, SANS les modificateurs
@@ -40,6 +39,7 @@ export interface PorteurDeTalents<T extends Pick<TalentInstance, 'talentId' | 's
   traits?: readonly Pick<TraitInstance, 'id'>[];
   items?: readonly ItemInstance[];
   weapons?: readonly Pick<Weapon, 'uid'>[];
+  loadouts?: readonly WeaponLoadout[];
   activeEffects?: readonly ActiveEffect[];
   diseases?: readonly Disease[];
 }
@@ -51,11 +51,11 @@ function talentsSuspendusParLesMaladies(c: Pick<PorteurDeTalents, 'diseases' | '
 }
 
 /** Talents possédés par l'op passive STRUCTURELLE `grantTalent` (≠ `grantCareerTalent`) d'un Trait porté, lu DIRECT sur
- *  `c.traits`, ou d'une Qualité d'un objet porté ou tenu (`isHeld`). MDG 07 l.250 ; ADE II 04 l.228 */
-export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons'>, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
+ *  `c.traits`, ou d'un objet porté ou tenu, par sa fiche ou ses Qualités (`passifsDesObjetsPortes`). MDG 07 l.250 ; ADE II 04 l.228 */
+export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons' | 'loadouts'>, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
   const passifs = [
     ...(c.traits ?? []).map((tr) => entreeDe('traits', tr.id, cat)?.passive),
-    ...(c.items ?? []).flatMap((it) => (isHeld(c, it) ? resolveQualities(it, cat).map((q) => q.data?.passive) : [])),
+    ...passifsDesObjetsPortes(c, cat).map((p) => p.ops),
   ];
   return passifs.flatMap((ops) => (ops ?? []).flatMap((op) => (op.op === 'grantTalent' ? [{ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}) }] : [])));
 }
@@ -77,7 +77,7 @@ function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): RefDe
 }
 
 /** Talents EFFECTIFS d'un combattant : `c.talents` (structurel) + ceux OCTROYÉS par un Trait porté ou
- *  la Qualité d'un objet porté ou tenu (`talentsOctroyes`, MDG 07 l.250 ; ADE II 04 l.228) + ceux
+ *  un objet porté ou tenu (`talentsOctroyes`, MDG 07 l.250 ; ADE II 04 l.228) + ceux
  *  octroyés par un effet ACTIF (`effectGrantedTalents`), MOINS ceux qu'un effet actif SUSPEND (op
  *  `suppressTalents`, source `talents` suspendue : `sourceSuspended`, LDB 40 l.80, l.82) ou qu'un symptôme déclaré
  *  suspend (`suppressTalents` passif, CRB 039 l.187) —
@@ -123,7 +123,7 @@ export function talentPassiveMods(c: Combatant, cat: Catalogue = catalogueDuProc
     const ops = entreeDe('talents', t.talentId, cat)?.passive;
     // `src` = LE talent émetteur : il NOMME la composante d'un détail de jet et ouvre sa fiche
     // (patron des traits/mutations) — jamais le repli de famille (`passivePartLine`).
-    if (ops) for (let i = 0; i < (t.times ?? 1); i++) for (const op of ops) out.push({ op, kind: 'intrinseque', src: { category: 'talents', id: t.talentId } });
+    if (ops) for (let i = 0; i < (t.times ?? 1); i++) for (const op of ops) out.push({ op, kind: 'intrinseque', src: { category: 'talents', id: t.talentId }, ...(t.spec ? { spec: t.spec } : {}) });
   }
   return out;
 }

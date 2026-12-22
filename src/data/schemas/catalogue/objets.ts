@@ -158,10 +158,10 @@ export function trappingDesObjetsPuisDuCatalogue(
   return objets.get(id) ?? entreeDe('trappings', id, typeof cat === 'function' ? cat() : cat);
 }
 
-/** ZI 13 l.862 ; VDM 12 l.3 */
+/** ZI 13 l.862 ; VDM 12 l.3 ; ADE II 04 l.490 */
 export const armesChoisissables = memoParIdentite((cat: Catalogue) => trappingsEnVente(cat)
   .filter((t) => (t.categorie === 'melee' || t.categorie === 'distance') && t.damage != null && !t.unarmed)
-  .filter((t) => !t.qualities.some((r) => estQualiteMagique(entreeDe('qualities', r.id, cat))))
+  .filter((t) => !t.artefact && !t.qualities.some((r) => estQualiteMagique(entreeDe('qualities', r.id, cat))))
   .map((t: TrappingData) => ({ id: t.id, label: t.label, groupe: groupeDeLArme(t, cat), sizeFor: t.sizeFor, reserveeA: t.reserveeA?.id }))
   .sort((a, b) => parLibelle(a.label, b.label)));
 

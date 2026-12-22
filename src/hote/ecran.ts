@@ -467,20 +467,22 @@ function texteDuLancer(i: IssueDuLancer): string {
 }
 
 /** Le corps de la fenêtre d'incantation (`fenetreDIncantation`) : le NI effectif au-dessus du Sort et de sa cible, la
- *  Zone d'Effet, la ligne du lanceur (à jeter ou tombée), les pas de Surincantation qui restent, les cibles
+ *  Zone d'Effet, la ligne du lanceur (à jeter ou tombée) ou l'absence de Test, les pas de Surincantation qui restent, les cibles
  *  supplémentaires à désigner sur la carte, l'issue. */
-function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: FenetreDIncantation, l: LigneDeTest | undefined): Element[] {
+function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: FenetreDIncantation, l: LigneDeJet | undefined): Element[] {
   const cible = f.surSoi ? t('ecran.incantation.surSoi') : garanti(nomEnVue(etat, f.cibleId), f.cibleId, 'cible de l’incantation');
   const avantLeJet = l?.etat === 'aJouer';
-  const revele = l?.etat === 'revele';
+  const revele = l ? l.etat === 'revele' : f.jete;
   const s = revele ? f.surincantation : null;
   const elements: (Element | null)[] = [
     f.ni === null ? null : ligne('ni', t('ecran.incantation.ni', { ni: f.ni })),
     ligne('sort', t('ecran.incantation.sort', { sort: f.sort, cible })),
     f.zone && (avantLeJet || revele) ? puce('zone', t('ecran.incantation.zone'), f.zone.forme.kind === 'disque' ? t('ecran.incantation.cote', { cote: f.zone.forme.cote }) : t('ecran.incantation.ligne', { largeur: f.zone.forme.largeur, longueur: f.zone.forme.longueur }), null, f.zone.aPoser ? 'alerte' : 'neutre') : null,
-    l ? {
+    f.ligne ? null : ligne('sansTest', t('cf.libelleSansTest')),
+    l && l.genre !== 'test' ? jetDeLaLigne(etat, 'jet', l) : null,
+    l?.genre === 'test' ? {
       ...jetDeLaLigne(etat, 'jet', l),
-      libelle: f.priere ? l.test : refLabel('skills', { id: 'langue', spec: 'magick' }),
+      libelle: !f.priere && l.reference?.genre === 'competence' ? refLabel('skills', l.reference) : l.test,
       modificateurs: puces('jet', catalogueDu(etat), l.mods, l.modsDR, l.sources),
     } : null,
     s ? puce('surincantation', t('ecran.incantation.surincantation'), t('ecran.incantation.pas', { restant: s.restant, budget: s.budget })) : null,
@@ -645,7 +647,7 @@ function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   const attaque = jetDeLEtape === 'attaque' ? fenetreDAttaque(etat) : null;
   if (attaque) return corpsDeLAttaque(etat, attaque, jets.find((j) => j.flux === 'attaque'));
   const incantation = jetDeLEtape === 'incantation' ? fenetreDIncantation(etat) : null;
-  if (incantation) return corpsDeLIncantation(etat, incantation, jets.find((j) => j.flux === 'incantation')?.lignes.find((l) => l.genre === 'test'));
+  if (incantation) return corpsDeLIncantation(etat, incantation, jets.find((j) => j.flux === 'incantation')?.lignes[0]);
   const defense = jetDeLEtape === 'defense' ? fenetreDeDefense(etat) : null;
   const defenseVisible = jets.find((j) => j.flux === 'defense')?.lignes.every((l) => l.etat === 'revele');
   const nom = (id: string) => garanti(nomEnVue(etat, id), id, 'combattant de la Défense');

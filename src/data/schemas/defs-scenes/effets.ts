@@ -50,7 +50,7 @@ import {
   PARTICIPANTS_HORS_DU_TEST,
 } from '../grammaire/mecanique';
 import { designerHerosSchema, documentSchema, poserEtatSchema, revealClueSchema } from '../grammaire/campagne';
-import { idDActeur, idDe, recordDIds, ref, refs, refOuSpec, refTypee } from '../grammaire/ref';
+import { idDActeur, idDe, recordDIds, ref, refs, refOuSpec, refTypee, specDe } from '../grammaire/ref';
 import { typeDePossessionSchema } from '../grammaire/reference';
 import { LIEUX_DU_PROJET } from '../grammaire/route';
 import {
@@ -162,6 +162,8 @@ export const giveTrappingSchema = nommerChamps(avecApparenceDObjetDonne(z.strict
   /** Unités du lot donné (`ItemInstance.qty`). */
   qty: z.number().int().positive().optional(),
   custom: z.string().optional(),
+  /** ADE II 04 l.420 ; VDM 12 l.63-65 */
+  langue: specDe('skill', 'langue').optional(),
   heroId: z.string().optional(),
   qualities: z.array(idDe('quality', undefined, { nue: true })).optional(),
   identified: z.literal(false).optional(),
@@ -175,7 +177,7 @@ export const giveTrappingSchema = nommerChamps(avecApparenceDObjetDonne(z.strict
   appraiseTriedDay: z.number().optional(),
   /** Valeur de marché propre posée sur l'instance (ex. pièces de monstre récoltées, `ZI`). */
   price: moneyPartialSchema.optional(),
-})), { type: { label: "type"  }, objet: { label: "objet" }, qty: { label: "quantité" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, heroId: { label: "héros" , texte: { regime: "technique"} }, qualities: { label: "qualités" , texte: { regime: "technique"} }, identified: { label: "identifié", hint: "Ne se pose qu’à « faux » : l’objet arrive non identifié ; retirer le champ le donne identifié" }, apparence: { label: "apparence" }, teinte: { label: "teinte", texte: { regime: 'technique', usage: 'couleurs de la palette de rendu' } }, magicKnown: { label: "magie connue" }, detectTriedBy: { label: "détection tentée par", texte: { regime: "technique"} }, appraiseTriedDay: { label: "jour de la dernière évaluation" }, price: { label: "prix" } });
+})), { type: { label: "type"  }, objet: { label: "objet" }, qty: { label: "quantité" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, langue: { label: "langue de l’écrit", texte: { regime: 'technique' }, hint: "Langue de CET exemplaire quand ce n’est pas celle de sa fiche" }, heroId: { label: "héros" , texte: { regime: "technique"} }, qualities: { label: "qualités" , texte: { regime: "technique"} }, identified: { label: "identifié", hint: "Ne se pose qu’à « faux » : l’objet arrive non identifié ; retirer le champ le donne identifié" }, apparence: { label: "apparence" }, teinte: { label: "teinte", texte: { regime: 'technique', usage: 'couleurs de la palette de rendu' } }, magicKnown: { label: "magie connue" }, detectTriedBy: { label: "détection tentée par", texte: { regime: "technique"} }, appraiseTriedDay: { label: "jour de la dernière évaluation" }, price: { label: "prix" } });
 
 /** Donne une POSSESSION (bête/serviteur/véhicule/navire — le SOCLE POSSESSIONS #615, registre
  *  `GameState.possessions`) à un héros propriétaire (défaut : le héros qui porte le Flow, sinon le premier — même patron
@@ -285,12 +287,15 @@ export const ouvrirLEtablissementSchema = nommerChamps(z.strictObject({
 }), { type: { label: "type"  }, ecran: { label: "écran" }, etablissement: { label: "établissement" , texte: { regime: "technique"} }, compagnie: { label: "compagnie" } });
 
 /** Ce que des héros investissent dans l'Entreprise que bâtit ou développe un Effet : leurs apports, en sous de cuivre, par
- *  héros, et le créancier qui prête le reste du coût du niveau (`entrepriseInvestie`, `noyau/entreprises.ts`). Seule la
- *  composition de l'interlude le pose (`flowDeLActivite`), sur l'Effet qu'elle réécrit. ADE3 06 l.24 ; ADE3 08 l.7 */
+ *  héros, le créancier qui prête le reste du coût du niveau, et la Compétence de l'atelier qu'il ouvre
+ *  (`entrepriseInvestie`, `noyau/entreprises.ts`). Seule la
+ *  composition de l'interlude le pose (`flowDeLActivite`), sur l'Effet qu'elle réécrit. ADE3 06 l.24 ; ADE3 08 l.7 ;
+ *  ADE3 11 l.19 */
 const entrepriseDeLEffetSchema = nommerChamps(z.strictObject({
   apports: z.record(z.string().min(1), z.number().int().min(0)),
   creancier: z.string().min(1).optional(),
-}), { apports: { label: "apports", texte: { regime: "technique" } }, creancier: { label: "créancier", texte: { regime: "designation" } } });
+  competence: refOuSpec('skill').optional(),
+}), { apports: { label: "apports", texte: { regime: "technique" } }, creancier: { label: "créancier", texte: { regime: "designation" } }, competence: { label: "Compétence de l’atelier", texte: { regime: "technique" } } });
 
 /** Monte d'un niveau l'établissement `cible`, sur le prérequis du niveau suivant de sa sorte, sans rien payer : l'offre qui
  *  le développe en a payé le coût (`placeServices`). L'Activité qui développe une Entreprise l'écrit sans `cible`, que sa

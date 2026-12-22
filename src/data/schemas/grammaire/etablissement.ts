@@ -43,10 +43,20 @@ const releveDeSourceSchema = structureDuDomaine(nommerChamps(z.strictObject({ id
   { id: metaDeSourceNeuve.id, statut: metaDeSourceNeuve.statut }), ADMISSION);
 export type SourceDeRevenu = z.output<typeof sourceDeRevenuSchema>;
 
+/** L'atelier qu'ouvre un niveau à ses investisseurs : les Compétences dont ils choisissent une Spécialisation, le modificateur
+ *  des Tests de celle-ci dans la ville de l'établissement, et les Compétences dont elle y fournit les matériaux.
+ *  ADE3 11 l.19 */
+const atelierDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  competences: refs('skill', { min: 1 }),
+  mod: z.number().int(),
+  materiauxOfferts: refs('skill', { min: 1 }).optional(),
+}), { competences: { label: 'Compétences au choix', texte: { regime: 'technique' } }, mod: { label: 'modificateur' }, materiauxOfferts: { label: 'matériaux offerts à', texte: { regime: 'technique' } } }), ADMISSION);
+
 /** Ce qu'un niveau fixe sur l'établissement qui l'atteint : la qualité de son repos, son apport au ravitaillement du
  *  lieu (`ravitaillementDuLieu`, positif s'il nourrit, négatif s'il consomme), ce que vaut un séjour au lieu
  *  (`auSejour`), les Sources de revenu qu'il ouvre (`sources`) ou relève (`releves`), et le Statut auquel il relève une Source au
- *  choix de qui le développe (`releveAuChoix`). Lustria 86 l.30, l.82, l.90, l.100 ; ADE3 06 l.40, l.46 */
+ *  choix de qui le développe (`releveAuChoix`), et l'atelier qu'il ouvre (`atelier`). Lustria 86 l.30, l.82, l.90, l.100 ;
+ *  ADE3 06 l.40, l.46 ; ADE3 11 l.19 */
 const apportDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
   rest: structureDuDomaine(nommerChamps(z.strictObject({ quality: qualiteDeReposSchema }), { quality: { label: 'qualité' } }), ADMISSION).optional(),
   ravitaillement: z.number().int().optional(),
@@ -54,7 +64,8 @@ const apportDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
   sources: listeCle(sourceDeRevenuSchema, 'id', { min: { taille: 1, message: 'un niveau qui déclare des Sources en déclare au moins une.' } }).optional(),
   releves: listeCle(releveDeSourceSchema, 'id', { min: { taille: 1, message: 'un niveau qui déclare des relevés en déclare au moins un.' } }).optional(),
   releveAuChoix: statutSchema.optional(),
-}), { rest: { label: 'repos' }, ravitaillement: { label: 'ravitaillement' }, auSejour: { label: 'au séjour' }, sources: { label: 'Sources de revenu' }, releves: { label: 'relève des Sources' }, releveAuChoix: { label: 'relève une Source au choix' } }), ADMISSION);
+  atelier: atelierDuNiveauSchema.optional(),
+}), { rest: { label: 'repos' }, ravitaillement: { label: 'ravitaillement' }, auSejour: { label: 'au séjour' }, sources: { label: 'Sources de revenu' }, releves: { label: 'relève des Sources' }, releveAuChoix: { label: 'relève une Source au choix' }, atelier: { label: 'atelier' } }), ADMISSION);
 export type ApportDuNiveau = z.output<typeof apportDuNiveauSchema>;
 
 /** Le crédit d'un niveau, en sous de cuivre : l'apport minimal des héros qui empruntent le reste de son coût à un

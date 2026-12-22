@@ -35,7 +35,7 @@ const fixtures = {
   'weaponGroups.json': [HAST_FX],
   'qualities.json': [
     QUALITE_SANGLE_FX,
-    qualiteDeFixture(DEFENSIVE, { bonusDOpposition: true }),
+    qualiteDeFixture(DEFENSIVE, { bonusDOpposition: 1 }),
     qualiteDeFixture(POUSSEE, { pushback: true }, { capabilities: {} }),
     qualiteDeFixture(DESEQUILIBREE, {}, { capabilities: { beats: [DEFENSIVE] } }),
   ],
@@ -87,7 +87,7 @@ describe('Shield au cœur 5e (CRB 087 l.32-40)', () => {
   });
 
   it('seul le bouclier qui a frappé cesse de compter : l’autre bouclier tenu reste', () => {
-    expect(bouclierQuiCompte(defenseur([bouclier(3, { hand: 'main' }), bouclier(2)], { bouclierAFrappe: 'bouclier-3' }), undefined, CAT_5E)?.pa).toBe(2);
+    expect(bouclierQuiCompte(defenseur([bouclier(3, { hand: 'main' }), bouclier(2)], { bouclierAFrappe: 'bouclier-3' }), undefined, 'melee', CAT_5E)?.pa).toBe(2);
   });
 
   it('une défense sociale n’est ni Esquive ni Corps à corps : ni +1 DR ni PA (CRB 087 l.34)', () => {
@@ -102,7 +102,7 @@ describe('Shield au cœur 5e (CRB 087 l.32-40)', () => {
     expect({
       tenu: paDuBouclier(defenseur([bouclier(2)]), CAT_5E),
       frappe: paDuBouclier(defenseur([bouclier(2)], { bouclierAFrappe: 'bouclier-2' }), CAT_5E),
-      binome: bouclierQuiCompte(defenseur([EPEE]), bouclier(3), CAT_5E)?.pa,
+      binome: bouclierQuiCompte(defenseur([EPEE]), bouclier(3), 'melee', CAT_5E)?.pa,
       quatrieme: paDuBouclier(defenseur([bouclier(2)]), CAT_4E),
     }).toEqual({ tenu: 2, frappe: 0, binome: 3, quatrieme: 0 });
   });

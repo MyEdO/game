@@ -199,7 +199,7 @@ describe('la livraison (ADE II 04 l.102-115)', () => {
     expect(tests.every((e) => e.target! > 40)).toBe(true);
   });
 
-  const choix = (cle: string): ChoisitCle => (e) => (e.kind === 'choixDeQualite' ? cle : undefined);
+  const choix = (cle: string): ChoisitCle => (e) => (e.kind === 'choixDOp' ? cle : undefined);
 
   it.each<[string, number, string[], ChoisitCle?]>([
     ['+6 : Incassable', 15, [...COMMANDEES, 'incassable']],

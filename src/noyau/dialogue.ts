@@ -21,7 +21,7 @@ import { fromBrass, toBrass, type Money } from '../engine/money';
 import { evalCondition } from '../engine/flowCore';
 import { resoudreFlowTest, type ContexteDuTest } from '../engine/decisionDuTest';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { speakerEntity, type Dialogue, type DialogueChoice } from './monde/scene';
+import { speakerEntity, type Dialogue, type DialogueChoice, type SceneEntity } from './monde/scene';
 import { nomDEntite } from './monde/sceneNpc';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -204,12 +204,18 @@ export interface ConversationEnVue {
   reponses: ReponseEnVue[];
 }
 
-/** L'interlocuteur du nœud courant : l'entité du nœud, à défaut celle de la conversation (`speakerEntity`), son id et
- *  son nom (`nomDEntite`) ; `undefined` hors dialogue ou sans interlocuteur nommé. */
-function interlocuteur(s: Jeu & Partial<CatalogueDeLaPartie>): { id: string; nom: string } | undefined {
+/** L'entité qui parle au nœud courant : celle du nœud, à défaut celle de la conversation (`speakerEntity`) ;
+ *  `undefined` hors dialogue ou sans interlocuteur. */
+export function entiteInterlocutrice(s: Pick<Jeu, 'dialogue' | 'scene'>): SceneEntity | undefined {
   const etat = s.dialogue;
   const node = etat?.dialogue.nodes.find((n) => n.id === etat.nodeId);
-  const locuteur = etat && node && speakerEntity(s.scene?.entities ?? [], node, etat);
+  return etat && node ? speakerEntity(s.scene?.entities ?? [], node, etat) : undefined;
+}
+
+/** L'interlocuteur du nœud courant (`entiteInterlocutrice`), son id et son nom (`nomDEntite`) ; `undefined` sans
+ *  interlocuteur nommé. */
+function interlocuteur(s: Jeu & Partial<CatalogueDeLaPartie>): { id: string; nom: string } | undefined {
+  const locuteur = entiteInterlocutrice(s);
   const nom = locuteur && nomDEntite(locuteur, presetDuNarratif(s.campaignNarratif), catalogueDu(s));
   return locuteur && nom ? { id: locuteur.id, nom } : undefined;
 }

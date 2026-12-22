@@ -100,7 +100,7 @@ function hitSecondary(
   get: Get, set: SetFn, hit: AreaHit, victim: Combatant, damage: number, qualite: string, rng: RNG,
 ): EntreeDuJournal[] {
   const cat = get().catalogue;
-  const wl = woundsFromHit(hit.weapon, victim, hit.location, damage, 0, 0, hit.attacker.size, cat); // plancher 0 (navire/ricochet)
+  const wl = woundsFromHit(hit.weapon, victim, hit.location, damage, 0, 0, hit.attacker, cat); // plancher 0 (navire/ricochet)
   const lines: EntreeDuJournal[] = [];
   loseWounds(victim, wl, hit.attacker.id, lines, null, cat, undefined, { entite: { kind: 'qualite', id: qualite } });
   // États « infligés par l'arme » via le MÊME dispatcher que le tir individuel (Empêtré, En flammes, Venin…),
@@ -138,7 +138,7 @@ export function resolveWeaponArea(
       // on applique le SURCROÎT de Blessures dû à `damage + indice` (woundsFromHit est monotone). Sans primaire
       // (pilonnage indirect d'une case) il n'y a PAS de « cible seule » de Bout portant → on retombe sur la branche
       // d'aire (les N plus proches autour de la case), via la condition `&& target`.
-      const extra = woundsFromHit(weapon, target, hit.location, hit.damage + indice, 0, 0, hit.attacker.size, cat) - woundsFromHit(weapon, target, hit.location, hit.damage, 0, 0, hit.attacker.size, cat);
+      const extra = woundsFromHit(weapon, target, hit.location, hit.damage + indice, 0, 0, hit.attacker, cat) - woundsFromHit(weapon, target, hit.location, hit.damage, 0, 0, hit.attacker, cat);
       if (!isOutOfAction(target, cat)) loseWounds(target, extra, hit.attacker.id, lines, null, cat, undefined, { entite: { kind: 'qualite', id: tz.id } });
     } else {
       // Courte-Longue : cible + Indice plus proches VISIBLES du tireur. Extrême : idem mais −Indice aux Dégâts. AA 08 l.93 ; MDG 12 l.471

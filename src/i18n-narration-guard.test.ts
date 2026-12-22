@@ -385,7 +385,6 @@ const STOCK_FORMES_TARDIVES: EntreeDeSite[] = [
   { fichier: 'src/noyau/cascade.ts', ref: 'affectation:`(slot \\`${String(PENDING_BY_JET[st.jet!])}\\`, acteurs, donnée d\'étape) — la fenêtre n\'aurait aucun ', occurrence: 1 },
   { fichier: 'src/noyau/cascade.ts', ref: 'affectation:`[cascade] pilote immédiat allé au bout avec des bornes collectées (${perdues.join(\', \')}) — `', occurrence: 1 },
   { fichier: 'src/noyau/combatFlow.ts', ref: 'affectation:`[combat] défense déjà ouverte : ${attacker.label} déclare une frappe sur ${target.label} `', occurrence: 1 },
-  { fichier: 'src/noyau/jetsEnVue.ts', ref: 'return:\'Prière\'', occurrence: 1 },
   { fichier: 'src/noyau/mapSpec.ts', ref: 'affectation:`arête (${seg.x},${seg.y},${seg.side}) z${seg.z ?? 0}`', occurrence: 1 },
   { fichier: 'src/noyau/monde/seating.ts', ref: 'affectation:`Héros ${rang}`', occurrence: 1 },
   { fichier: 'src/noyau/ligneDeJet.ts', ref: 'affectation:`[seam] rollLine : la combinaison plafonnée (${combine}) n\'est pas séparable — circonstances ${circC', occurrence: 1 },
