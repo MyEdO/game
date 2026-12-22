@@ -98,7 +98,7 @@ const NOMMES = [
   'N|NE|E|SE|S|SO|O|NO',
   // `capDuDessin` (MyEdO/game#6461, #6491, #6522) : les caps dessinés d'un corps, `vehicles.json` › `dessins`, et `vues` (`grammaire/vues.ts`).
   'S|N',
-  'aRejoindre|enDette',
+  'aRejoindre|enDette|membre',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
   'accuse-de-sorcellerie|bande-du-recherche|battue|camp-menace|chasseur-aux-trousses|distrait|gros-bras|menace-sur-la-route',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.

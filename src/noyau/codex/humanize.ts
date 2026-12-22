@@ -764,7 +764,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'defricher': return t('codex.op.defricher');
     case 'tirageCommun': return t(o.cible === undefined ? 'codex.op.tirageCommun' : `codex.op.tirageCommun.${o.cible}`, { table: o.table ? refLabel('effectTables', o.table, undefined, cat) : t('codex.op.tirageCommun.evenements') });
     case 'confisquer': return t(o.tout ? 'codex.op.confisquer.tout' : 'codex.op.confisquer');
-    case 'delit': return t(o.flagrant ? 'codex.op.delit.flagrant' : 'codex.op.delit', { gravite: libelleDeValeur(graviteSchema, o.gravite).toLowerCase() });
+    case 'delit': return !o.gravite ? t('codex.op.delit.prison') : t(o.flagrant ? 'codex.op.delit.flagrant' : 'codex.op.delit', { gravite: libelleDeValeur(graviteSchema, o.gravite).toLowerCase() });
     case 'delitSolde': return t(`codex.op.delitSolde.${o.issue}`);
     case 'horsLaLoi': return t('codex.op.horsLaLoi');
     case 'etablirUnContact': return t('codex.op.etablirUnContact', { sortes: o.sortes.map((id) => refLabel('contacts', { id }, undefined, cat)).join(t('codex.ou')) });
@@ -775,7 +775,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       ...(o.depart === undefined ? [] : [t(`codex.op.contactEvolue.${o.depart}`)]),
     ].join(', ') });
     case 'liberer': return t(o.auTerme ? 'codex.op.liberer.auTerme' : 'codex.op.liberer');
-    case 'mandat': return t(o.mort ? 'codex.op.mandat.mortOuVif' : 'codex.op.mandat', { vivant: humanizeFormula(o.vivant.brass, cat), mort: o.mort ? humanizeFormula(o.mort.brass, cat) : '' });
+    case 'mandat': return t(o.mort ? 'codex.op.mandat.mortOuVif' : 'codex.op.mandat', { vivant: humanizeFormula(o.vivant.brass, cat), mort: o.mort ? humanizeFormula(o.mort.brass, cat) : '' }) + (o.placarde ? t('codex.op.mandat.placarde') : '');
     case 'pister': return t('codex.op.pister');
     case 'leverDesCompagnies': return t(o.countPerSL ? 'codex.op.leverDesCompagnies.parDR' : 'codex.op.leverDesCompagnies', { n: o.count, faction: refLabel('factions', o.faction, undefined, cat) });
     case 'rangeeDeTable': return t('codex.op.rangeeDeTable', { valeur: o.valeur, table: refLabel('effectTables', o.table, undefined, cat) });

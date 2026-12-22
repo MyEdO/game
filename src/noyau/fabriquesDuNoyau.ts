@@ -237,7 +237,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'patient' | 'pause' | 'pave' | 'payer' | 'payeur' | 'peche' | 'penalites' | 'pendant' | 'penurie' | 'perce' | 'perception' | 'perd' | 'perdants' | 'perdu'
   | 'perdue' | 'perdus' | 'peril' | 'permanente' | 'persistance' | 'persistante' | 'personne' | 'personnelle' | 'perte'
   | 'peur' | 'phare' | 'phase' | 'physique' | 'piece' | 'pied' | 'piege' | 'pietinement' | 'pillee' | 'pirates' | 'pire' | 'pires' | 'pitance'
-  | 'pister' | 'pivot' | 'place' | 'plaie' | 'plancher' | 'planque' | 'plateau' | 'plein' | 'plus' | 'pnj' | 'polymorphie' | 'port'
+  | 'pister' | 'pivot' | 'placarde' | 'place' | 'plaie' | 'plancher' | 'planque' | 'plateau' | 'plein' | 'plus' | 'pnj' | 'polymorphie' | 'port'
   | 'porte' | 'portee' | 'porteur' | 'porteurs' | 'pose' | 'possession' | 'possible' | 'poste' | 'posture' | 'pot' | 'pour' | 'pourcentage' | 'poursuite' | 'pouvoir'
   | 'poursuivre' | 'poussee' | 'pratiquer' | 'precedente' | 'precieux' | 'preparation' | 'presence' | 'present' | 'prevention' | 'priere' | 'prise' | 'prix'
   | 'prochain' | 'prochaine' | 'production' | 'profil' | 'progres' | 'progression' | 'prolonge' | 'promouvoir' | 'protecteur' | 'protection' | 'provisions' | 'provisoire'

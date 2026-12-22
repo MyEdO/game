@@ -39,7 +39,7 @@ import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import type { TravelMode } from '../engine/travel';
 import type { EtatDeLEtablissement } from '../engine/croissances';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
-import { ligneeDeRegion, villesDe, villesParentesDe, type regionSchema } from '../data/schemas/grammaire/region';
+import { ligneeDeRegion, villeDe, villesDe, villesParentesDe, type regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
@@ -487,6 +487,10 @@ export function regionDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | 
   const id = noeud?.region?.id;
   return id === undefined ? undefined : carte.regions?.find((r) => r.id === id);
 }
+
+/** L'id de la ville du lieu `lieu` sur la carte `carte` (`villeDe`) ; `undefined` : il n'est dans aucune ville. */
+export const villeDuLieu = (carte: WorldMap | null | undefined, lieu: IdDeLieu): string | undefined =>
+  villeDe(carte?.regions ?? [], regionDe(carte, { lieu }))?.id;
 
 /** La région `region` puis ses régions parentes, de la plus interne à la plus large. */
 export function lignee(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): Region[] {

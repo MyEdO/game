@@ -1102,7 +1102,7 @@ const DECLARATIONS_D_OPS = {
   /** Ops du MONDE de la JUSTICE (`OPS_DE_LA_JUSTICE`, `engine/faitsDOp.ts`), jouées sur chaque héros visé
    *  (`noyau/justiceFlow.ts`). `delit` — il répond d'un délit de cette gravité (`Combatant.casier`), le pire gardé ;
    *  `flagrant`, commis au grand jour. DSLF 084 l.37-41 ; DSLF 090 */
-  delit: nommerChamps(z.strictObject({ op: z.literal('delit'), gravite: graviteSchema, flagrant: z.literal(true).optional() }), { op: { label: "opération" }, gravite: { label: "gravité" }, flagrant: { label: "au grand jour" } }),
+  delit: nommerChamps(z.strictObject({ op: z.literal('delit'), gravite: graviteSchema.optional(), flagrant: z.literal(true).optional() }), { op: { label: "opération" }, gravite: { label: "gravité" }, flagrant: { label: "au grand jour" } }),
   /** `delitSolde` — il ne répond plus de son délit, à l'`issue` dite : `coupable`, compté à ses condamnations ;
    *  `acquitte`, nul lieu ne le tient plus hors la loi. DSLF 085 l.11 ; DSLF 088 l.19 ; DSLF 097 l.9 */
   delitSolde: nommerChamps(z.strictObject({ op: z.literal('delitSolde'), issue: issueDuDelitSchema }), { op: { label: "opération" }, issue: { label: "issue" } }),
@@ -1111,9 +1111,9 @@ const DECLARATIONS_D_OPS = {
   /** `liberer` — sorti de sa geôle, rendu à sa compagnie ; `auTerme`, si sa détention est échue, et sauf une autre à purger. DSLF 095 l.15 */
   liberer: nommerChamps(z.strictObject({ op: z.literal('liberer'), auTerme: z.literal(true).optional() }), { op: { label: "opération" }, auTerme: { label: "si sa détention est échue" } }),
   /** `mandat` — recherché contre une prime : `vivant`, et `mort` s'il peut être rendu mort, à toucher au lieu du tableau
-   *  d'annonces le plus proche par les routes, pour le délit dont il répond ; `poseur`, la faction qui paie, sans délit ; sans tableau
-   *  joignable, ou sans délit ni poseur, rien. DSLF 102 l.21-25 ; DSLF 104 l.67-90 ; MyEdO/game#7467 */
-  mandat: nommerChamps(z.strictObject({ op: z.literal('mandat'), vivant: montantSansTirageSchema, mort: montantSansTirageSchema.optional(), poseur: ref('faction').optional() }), { op: { label: "opération" }, vivant: { label: "prime, vivant" }, mort: { label: "prime, mort", hint: 'Absente : dû vivant' }, poseur: { label: "poseur", hint: 'Absent : le tribunal' } }),
+   *  d'annonces le plus proche par les routes, pour le délit dont il répond ; `poseur`, la faction qui paie, sans délit ; `placarde`, un avis affiché à
+   *  tous ; sans tableau joignable, ou sans délit ni poseur, rien. DSLF 102 l.9, l.21-25 ; DSLF 104 l.67-90 ; MyEdO/game#7467 */
+  mandat: nommerChamps(z.strictObject({ op: z.literal('mandat'), vivant: montantSansTirageSchema, mort: montantSansTirageSchema.optional(), poseur: ref('faction').optional(), placarde: z.literal(true).optional() }), { op: { label: "opération" }, vivant: { label: "prime, vivant" }, mort: { label: "prime, mort", hint: 'Absente : dû vivant' }, poseur: { label: "poseur", hint: 'Absent : le tribunal' }, placarde: { label: "placardé", hint: 'Avis affiché à tous, que la guilde de la ville réserve aux siens ; absent, un mandat remis au chasseur' } }),
   /** `pister` — sa compagnie avance d'un pas la chasse qu'elle joue ce tour contre un recherché caché (`Compagnie.cachee`) :
    *  elle apprend sa cachette, puis l'en débusque (`noyau/chasse.ts`). DSLF 104 l.7-13 ; MyEdO/game#7467 */
   pister: nommerChamps(z.strictObject({ op: z.literal('pister') }), { op: { label: "opération" } }),
@@ -2706,8 +2706,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Attitude d’une faction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('attitude'), faction: ref('faction'), relation: relationSchema }), { kind: { label: "type" }, faction: { label: "faction" }, relation: { label: "relation" } }), 'conditionDe', 'condition.attitude')),
     variante('Position de la compagnie du groupe', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('position'), lieu: refDeLieuSchema }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.position')),
     // Lustria 86 l.30, l.64, l.74, l.98 ; DSLF 059 l.5, l.29 ; DSLF 060 ; DSLF 061 l.11 ; DSLF 099 l.43
-    variante('Établissements bâtis d’un lieu ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('etablissements'), lieu: refDeLieuSchema.optional(), sortes: refs('serviceDeLieu', { min: 1 }), min: z.number().int().min(1), enFonction: z.literal(true).optional(), duHeros: z.literal(true).optional(), partout: z.literal(true).optional(), adhesion: enumNomme({ aRejoindre: 'que le héros peut rejoindre', enDette: 'dont le héros doit le quota' }).optional(), niveau: z.number().int().min(1).optional(), pour: ref('activity').optional(), marque: marqueLueSchema.optional() }).superRefine((v, ctx) => {
-      if (v.duHeros && v.adhesion) ctx.addIssue({ code: 'custom', path: ['adhesion'], message: 'un héros n’est pas membre de l’établissement qu’il tient : `duHeros` ou `adhesion`.' });
+    variante('Établissements bâtis d’un lieu ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('etablissements'), lieu: refDeLieuSchema.optional(), sortes: refs('serviceDeLieu', { min: 1 }), min: z.number().int().min(1), enFonction: z.literal(true).optional(), duHeros: z.literal(true).optional(), partout: z.literal(true).optional(), adhesion: enumNomme({ aRejoindre: 'que le héros peut rejoindre', enDette: 'dont le héros doit le quota', membre: 'dont le héros est, sans quota dû' }).optional(), niveau: z.number().int().min(1).optional(), pour: ref('activity').optional(), marque: marqueLueSchema.optional() }).superRefine((v, ctx) => {
+      if (v.duHeros && v.adhesion) ctx.addIssue({ code: 'custom', path: ['adhesion'], message: '`duHeros` et `adhesion` choisissent chacun les établissements comptés : l’un ou l’autre.' });
       if (v.partout && !v.duHeros) ctx.addIssue({ code: 'custom', path: ['partout'], message: '`partout` étend `duHeros` à toute la carte.' });
       if (v.pour && v.niveau === undefined) ctx.addIssue({ code: 'custom', path: ['pour'], message: '`pour` nomme l’Activité pour laquelle `niveau` se lit.' });
     }).check(raffinementDeCatalogue((lire) => {

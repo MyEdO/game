@@ -346,6 +346,7 @@ type RefusPourLAuteur =
   | { motif: 'profilPeriode'; periode: number }
   | { motif: 'ordresPortee'; portee: number }
   | { motif: 'ordresSeuilDeRepli'; seuil: number }
+  | { motif: 'ordresContratMin'; montant: number }
   | { motif: 'ordresPesentReplier' }
   | { motif: 'ordresPoids'; but: string; poids: number }
   | { motif: 'ordresAllure'; heures: number };

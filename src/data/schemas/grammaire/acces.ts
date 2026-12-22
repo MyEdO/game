@@ -20,10 +20,11 @@ export const champsDAcces = {
 /** Les libellés des champs d'un accès réservé (`champsDAcces`). */
 export const META_DE_L_ACCES = { when: { label: 'condition' }, refus: { label: 'refus' } } as const;
 
-/** Refuse un accès réservé muet : `when` posé sans `refus`, le joueur ne saurait pas pourquoi `porteur` lui est fermé. */
-export function refuserLAccesMuet(acces: { when?: unknown; refus?: { texte: string } }, ctx: z.RefinementCtx, porteur: string): void {
+/** Refuse un accès réservé muet : `when` posé sans `refus`, le joueur ne saurait pas pourquoi `porteur` lui est fermé ; `cles`,
+ *  les champs qui les portent. */
+export function refuserLAccesMuet(acces: { when?: unknown; refus?: { texte: string } }, ctx: z.RefinementCtx, porteur: string, cles = { when: 'when', refus: 'refus' }): void {
   if (acces.when !== undefined && !acces.refus?.texte.trim()) {
-    ctx.addIssue({ code: 'custom', path: ['refus'], message: `« when » posé sans « refus » — ${porteur} fermable doit dire au JOUEUR pourquoi il l'est.` });
+    ctx.addIssue({ code: 'custom', path: [cles.refus], message: `« ${cles.when} » posé sans « ${cles.refus} » — ${porteur} fermable doit dire au JOUEUR pourquoi il l'est.` });
   }
 }
 

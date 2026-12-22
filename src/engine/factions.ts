@@ -78,6 +78,8 @@ export function memeVille(monde: Pick<MondeEnLecture, 'villeDuLieu'>, a: IdDeLie
   return a === b || (ville !== undefined && ville === monde.villeDuLieu(b));
 }
 
+/** Ce qui dit si un tenant est la compagnie évaluée (`tenuParLeGroupe`). */
+type VueDuGroupe = Pick<MondeEnLecture, 'compagnies' | 'compagnieDuGroupe' | 'attitudes' | 'cat'>;
 type VilleEnLecture = Pick<MondeEnLecture, 'worldMap' | 'tenants' | 'cat' | 'villeDuLieu'>;
 
 /** Les établissements bâtis de l'une des `sortes`, sur toute la carte ou dans la ville du lieu `lieu` (`memeVille`). */
@@ -103,15 +105,21 @@ export const etablissementsDesSiens = (monde: VilleEnLecture, heroId: string, mo
   batisDeLaCarte(monde, collectionDuCatalogue('lieuxServices', monde.cat).filter((s) => s.niveaux).map((s) => s.id), lieu)
     .filter(({ ref, service }) => tenuParUnHeros(monde, ref, [heroId]) || !!service.membres?.some((m) => m.id === heroId && m.quota >= mois));
 
-/** Ce que l'adhésion d'un héros à un établissement lui ouvre : le rejoindre, ou y travailler pour un quota resté dû. */
-export type Adhesion = 'aRejoindre' | 'enDette';
+/** Ce que l'adhésion d'un héros à un établissement lui ouvre : le rejoindre, y travailler pour un quota resté dû, ou les
+ *  droits d'un membre. */
+export type Adhesion = 'aRejoindre' | 'enDette' | 'membre';
 
 /** Les établissements bâtis de l'une des `sortes`, dans la ville du lieu `lieu`, que le héros `heroId` peut rejoindre, sans
- *  en tenir aucun de ces sortes ni en être membre, ou dont il est membre et doit le quota au mois `mois` (`rangDuMois`).
- *  PUR. DSLF 061 l.11 ; MCLB 06 l.88 */
-export function etablissementsDeLAdhesion(monde: VilleEnLecture, heroId: string, sortes: readonly string[], lieu: IdDeLieu, adhesion: Adhesion, mois: number): RefDeLieu[] {
+ *  en tenir aucun de ces sortes ni en être membre, dont il est membre et doit le quota au mois `mois` (`rangDuMois`), ou
+ *  dont il est : des siens (`etablissementsDesSiens`), ou tenus par la faction de sa compagnie (`tenuParLeGroupe`).
+ *  PUR. DSLF 061 l.11 ; MCLB 06 l.88 ; DSLF 104 l.39 */
+export function etablissementsDeLAdhesion(monde: VilleEnLecture & VueDuGroupe, heroId: string, sortes: readonly string[], lieu: IdDeLieu, adhesion: Adhesion, mois: number): RefDeLieu[] {
   const enVille = batisDeLaCarte(monde, sortes, lieu);
   const quota = ({ membres }: EtablissementCompte) => membres?.find((m) => m.id === heroId)?.quota;
+  if (adhesion === 'membre') {
+    const siens = etablissementsDesSiens(monde, heroId, mois, lieu).map(({ ref }) => cleDuNoeud(ref));
+    return enVille.map(({ ref }) => ref).filter((ref) => siens.includes(cleDuNoeud(ref)) || tenuParLeGroupe(monde, tenantDe(monde, ref)));
+  }
   if (adhesion === 'enDette') return enVille.filter(({ service }) => (quota(service) ?? mois) < mois).map(({ ref }) => ref);
   if (batisDeLaCarte(monde, sortes).some(({ ref }) => tenuParUnHeros(monde, ref, [heroId]))) return [];
   return enVille.filter(({ service }) => quota(service) === undefined).map(({ ref }) => ref);
@@ -193,7 +201,7 @@ export function lieuDeLaFaction(monde: Pick<MondeEnLecture, 'worldMap' | 'tenant
 /** Le tenant `tenant` est-il le groupe : la compagnie du groupe (`compagnieDuGroupe`), sa faction, ou une faction qui la
  *  tient pour alliée (`attitudeEnvers`, `allie`) ? Sans faction du groupe, seule sa compagnie l'est.
  *  Lustria 86 l.100 ; Lustria 87 l.139 */
-export function tenuParLeGroupe(monde: Pick<MondeEnLecture, 'compagnies' | 'compagnieDuGroupe' | 'attitudes' | 'cat'>, tenant: Tenant | null): boolean {
+export function tenuParLeGroupe(monde: VueDuGroupe, tenant: Tenant | null): boolean {
   if (tenant !== null && 'compagnie' in tenant) return tenant.compagnie.id === monde.compagnieDuGroupe;
   const groupe = monde.compagnies.find((c) => c.id === monde.compagnieDuGroupe)?.faction;
   return groupe !== undefined && tenant !== null && 'faction' in tenant && (tenant.faction.id === groupe || attitudeEnvers(monde, tenant.faction.id, groupe) === 'allie');

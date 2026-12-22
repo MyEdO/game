@@ -43424,7 +43424,72 @@
       "id": "taverne",
       "kind": {
        "id": "taverne"
-      }
+      },
+      "offres": [
+       {
+        "id": "verre-a-brunner",
+        "label": "Offrir un verre à Brunner",
+        "prendLeTour": true,
+        "when": {
+         "kind": "presente",
+         "lieu": {
+          "lieu": {
+           "id": "altdorf"
+          }
+         },
+         "faction": {
+          "id": "brunner"
+         }
+        },
+        "refus": {
+         "texte": "Brunner n’est pas en ville."
+        },
+        "flow": {
+         "kind": "test",
+         "test": {
+          "skill": {
+           "id": "savoir",
+           "spec": "region"
+          },
+          "difficulty": "intermediaire",
+          "label": "Reconnaître Brunner",
+          "stake": {
+           "authored": "Le reconnaître sous son heaume, et savoir ce qui le fait parler ; raté, la journée est perdue."
+          }
+         },
+         "reussite": {
+          "kind": "choix",
+          "invite": "Lui offrir un verre de schnaps",
+          "prix": {
+           "montant": {
+            "brass": 4
+           },
+           "payeur": "groupe"
+          },
+          "oui": {
+           "kind": "effet",
+           "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+             {
+              "op": "leverDesCompagnies",
+              "faction": {
+               "id": "recherches"
+              },
+              "count": 1
+             }
+            ]
+           }
+          }
+         },
+         "echec": {
+          "kind": "sequence",
+          "etapes": []
+         }
+        }
+       }
+      ]
      },
      {
       "id": "forgeron",
@@ -43519,6 +43584,13 @@
       "profil": "chasseurs-de-primes",
       "faction": {
        "id": "chasseurs-de-primes"
+      }
+     },
+     {
+      "label": "Brunner",
+      "profil": "brunner",
+      "faction": {
+       "id": "brunner"
       }
      }
     ],
@@ -44399,7 +44471,72 @@
       "id": "taverne",
       "kind": {
        "id": "taverne"
-      }
+      },
+      "offres": [
+       {
+        "id": "verre-a-brunner",
+        "label": "Offrir un verre à Brunner",
+        "prendLeTour": true,
+        "when": {
+         "kind": "presente",
+         "lieu": {
+          "lieu": {
+           "id": "nuln"
+          }
+         },
+         "faction": {
+          "id": "brunner"
+         }
+        },
+        "refus": {
+         "texte": "Brunner n’est pas en ville."
+        },
+        "flow": {
+         "kind": "test",
+         "test": {
+          "skill": {
+           "id": "savoir",
+           "spec": "region"
+          },
+          "difficulty": "intermediaire",
+          "label": "Reconnaître Brunner",
+          "stake": {
+           "authored": "Le reconnaître sous son heaume, et savoir ce qui le fait parler ; raté, la journée est perdue."
+          }
+         },
+         "reussite": {
+          "kind": "choix",
+          "invite": "Lui offrir un verre de schnaps",
+          "prix": {
+           "montant": {
+            "brass": 4
+           },
+           "payeur": "groupe"
+          },
+          "oui": {
+           "kind": "effet",
+           "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+             {
+              "op": "leverDesCompagnies",
+              "faction": {
+               "id": "recherches"
+              },
+              "count": 1
+             }
+            ]
+           }
+          }
+         },
+         "echec": {
+          "kind": "sequence",
+          "etapes": []
+         }
+        }
+       }
+      ]
      },
      {
       "id": "forgeron",
@@ -44420,6 +44557,19 @@
        "id": "tableau-d-annonces"
       },
       "label": "Tableau d’annonces"
+     },
+     {
+      "id": "guilde-des-chasseurs",
+      "kind": {
+       "id": "guilde-de-chasseurs-de-primes"
+      },
+      "label": "Guilde tiléenne des chasseurs de primes",
+      "niveau": 1,
+      "tenant": {
+       "faction": {
+        "id": "chasseurs-de-primes"
+       }
+      }
      }
     ],
     "presences": [

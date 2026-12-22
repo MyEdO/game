@@ -3682,5 +3682,48 @@
       }
     ],
     "quotaParNiveau": 1
+  },
+  {
+    "id": "guilde-de-chasseurs-de-primes",
+    "type": "lieux-services",
+    "label": "Guilde de chasseurs de primes",
+    "icon": "fichier/note",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 108,
+      "note": "DSLF 104 l.31-41"
+    },
+    "maison": "Un membre doit ce que vaut un gang, une pièce de son Échelon par niveau et par mois : le livre ne chiffre pas l’appartenance. La guilde se réserve la prise d’un avis placardé, là où le livre réserve la prime ; un mandat non placardé reste ouvert à l’indépendant, que le livre laisse enchérir (DSLF 104 l.39 ; MyEdO/game#7467).",
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "payeur": "heros"
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 108,
+          "note": "DSLF 104 l.33"
+        }
+      }
+    ],
+    "quotaParNiveau": 1,
+    "avisSous": {
+      "kind": "etablissements",
+      "sortes": [
+        "guilde-de-chasseurs-de-primes"
+      ],
+      "min": 1,
+      "adhesion": "membre"
+    },
+    "refusDesAvis": {
+      "texte": "En cette ville, la guilde des chasseurs de primes réserve les avis placardés à ses membres à jour de leur quota.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 108
+      }
+    }
   }
 ]

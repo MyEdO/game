@@ -18,7 +18,11 @@ import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { compagnieDeLaPlace, compagnieParId, designeLaCompagnie, herosPlaces, placeDuHeros } from './compagnies';
 import { etablissementDuLieu } from './justiceFlow';
-import { designeLeLieu } from './worldMap';
+import { designeLeLieu, villeDuLieu } from './worldMap';
+import { memeVille } from '../engine/factions';
+import { etablissementsBatis } from '../engine/croissances';
+import { catalogueDu } from '../engine/catalogueDu';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Le mandat `mandat` contre le héros `cible`, membre de la compagnie `compagnie`. */
 export interface MandatDuMonde { cible: Combatant; compagnie: IdDeCompagnie; mandat: Mandat }
@@ -84,7 +88,7 @@ export const compagniesQuiRefusent = (s: EtatDesMandats & Pick<Jeu, 'objectives'
   chassesDe(s, compagnie).filter(({ objectif, vise }) => objectif.mandat.refus && !vise.cible.dead).map(({ vise }) => vise.compagnie);
 
 /** Les lieux de la carte dont le tableau d'annonces affiche un mandat ouvert (`mandatsOuverts`). */
-export const lieuxDesMandats = (s: EtatDesMandats & Pick<Jeu, 'worldMap'> & Partial<CatalogueDeLaPartie>): IdDeLieu[] =>
+export const lieuxDesMandats = (s: EtatDesAffiches): IdDeLieu[] =>
   [...new Set(mandatsOuverts(s).map(({ mandat }) => mandat.lieu))].filter((l) => etablissementDuLieu(s, l, (sorte) => sorte.affiche === true) !== undefined);
 
 /** Le récit du mandat `m` : sa mise à prix, avec la compagnie de sa cible et le lieu où elle fut vue ; cachée
@@ -102,14 +106,27 @@ export function recitDuMandat(s: EtatDesMandats & Pick<Jeu, 'worldMap'>, { cible
   }) + (ou === undefined ? '' : t(cachee ? 'mandat.cachette' : 'mandat.vu', { lieu: designeLeLieu(s.worldMap, ou).nom }));
 }
 
+/** Ce que lit l'affiche d'un lieu : les mandats du monde, la carte et le catalogue de la partie. */
+type EtatDesAffiches = EtatDesMandats & Pick<Jeu, 'worldMap'> & Partial<CatalogueDeLaPartie>;
+
+/** L'accès réservé des avis placardés du lieu `lieu` : celui de la première sorte à `avisSous` bâtie dans sa ville
+ *  (`memeVille`) ; `undefined` : ils sont à tous. DSLF 104 l.39 */
+function accesDesAvis(s: EtatDesAffiches, lieu: IdDeLieu): Pick<OffreDEtablissement, 'when' | 'refus'> | undefined {
+  const cat = catalogueDu(s);
+  const ville = { villeDuLieu: (l: IdDeLieu) => villeDuLieu(s.worldMap, l) };
+  const batie = (id: string): boolean => (s.worldMap?.places ?? []).some((p) => memeVille(ville, p.id, lieu) && etablissementsBatis(p, [id], cat).length > 0);
+  const sorte = collectionDuCatalogue('lieuxServices', cat).find((x) => x.avisSous && batie(x.id));
+  return sorte?.avisSous && { when: sorte.avisSous, refus: garanti(sorte.refusDesAvis, sorte.id, 'refus des avis') };
+}
+
 /** L'offre du mandat `m` : un contrat qui pose l'objectif de la chasse, son récit (`recitDuMandat`), sa prime vivant au
- *  solde. DSLF 102 l.9 */
-function offreDuMandat(s: EtatDesMandats & Pick<Jeu, 'worldMap'>, m: MandatDuMonde): OffreDEtablissement {
+ *  solde, sous l'accès réservé de la ville quand il est placardé (`accesDesAvis`). DSLF 102 l.9 ; DSLF 104 l.39 */
+function offreDuMandat(s: EtatDesAffiches, m: MandatDuMonde): OffreDEtablissement {
   const { cible, mandat } = m;
   const id = `mandat-${mandat.lieu}-${cible.id}`;
   const titre = t('mandat.prime', { nom: nomDe(cible) });
   return {
-    id, label: titre, when: { kind: 'all', of: [] },
+    id, label: titre, when: { kind: 'all', of: [] }, ...(mandat.placarde ? accesDesAvis(s, mandat.lieu) : undefined),
     flow: { kind: 'effet', effet: {
       type: 'setObjective', id, titre, desc: recitDuMandat(s, m), montantAuSolde: { brass: mandat.vivant }, mandat: { cible: cible.id, lieu: mandat.lieu },
       ...(mandat.poseur ? { poseur: { faction: { id: mandat.poseur } } } : {}),
@@ -119,6 +136,6 @@ function offreDuMandat(s: EtatDesMandats & Pick<Jeu, 'worldMap'>, m: MandatDuMon
 
 /** Les offres du tableau d'annonces du lieu `lieu` à la compagnie `compagnie` : une par mandat ouvert de ce lieu
  *  (`mandatsOuverts`), hors ceux de ses membres et ceux que pose sa faction. DSLF 102 l.9 */
-export const offresDesMandats = (s: EtatDesMandats & Pick<Jeu, 'worldMap'>, lieu: IdDeLieu, compagnie: IdDeCompagnie): OffreDEtablissement[] =>
+export const offresDesMandats = (s: EtatDesAffiches, lieu: IdDeLieu, compagnie: IdDeCompagnie): OffreDEtablissement[] =>
   mandatsOuverts(s).filter((m) => m.mandat.lieu === lieu && m.compagnie !== compagnie && (m.mandat.poseur === undefined || compagnieParId(s, compagnie)?.faction !== m.mandat.poseur))
     .map((m) => offreDuMandat(s, m));

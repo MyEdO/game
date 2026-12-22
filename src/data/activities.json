@@ -11041,6 +11041,94 @@
     "maison": "DSLF 061 ne donne aucun Test pour rejoindre un gang : celui de Ragot Facile est celui qui approche les Petits Rois (MCLB 06 l.80). Aucun droit d’entrée : « This might be a one-off payment » (DSLF 061 l.9) n’a pas de montant. Un héros est d’un seul gang."
   },
   {
+    "id": "rejoindre-la-guilde-des-chasseurs",
+    "type": "activities",
+    "label": "Rejoindre la guilde des chasseurs de primes",
+    "icon": "fichier/note",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "104",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bounty-hunter-guilds",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "c498b34ce70f3069"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 108,
+      "note": "DSLF 104 l.31-39"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "facile"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "adherer",
+              "sorte": {
+                "id": "guilde-de-chasseurs-de-primes"
+              }
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le héros est de la guilde : une pièce de son Échelon par niveau et par mois, et les avis placardés de la ville lui sont ouverts."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "la guilde ne vous reçoit pas."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "guilde-de-chasseurs-de-primes"
+      ],
+      "min": 1,
+      "adhesion": "aRejoindre"
+    },
+    "refus": {
+      "texte": "Aucune guilde de chasseurs de primes ne peut vous accueillir ici, ou vous en êtes déjà.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 108
+      }
+    },
+    "maison": "DSLF 104 ne donne aucun Test pour entrer à la guilde, ni droit d’entrée : celui de Ragot Facile est celui qui approche un gang (MyEdO/game#7467). Un héros n’est que d’une guilde."
+  },
+  {
     "id": "ranconner-pour-son-gang",
     "type": "activities",
     "label": "Rançonner pour son gang",

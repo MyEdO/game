@@ -18966,19 +18966,177 @@
     "type": "tables",
     "kind": "parValeur",
     "label": "L’avis de recherche",
-    "maison": "Un hors-la-loi vaut une prime au tableau d’annonces le plus proche, vivant : 5, 8 ou 10 couronnes d’or selon que son délit est Modéré, Grave ou Odieux, les primes que le livre donne aux fugitifs dus à la justice ; un délit Mineur n’en vaut aucune.",
+    "maison": "Un hors-la-loi vaut une prime au tableau d’annonces le plus proche, vivant : 5, 8 ou 10 couronnes d’or selon que son délit est Modéré, Grave ou Odieux, les primes que le livre donne aux fugitifs dus à la justice ; un délit Mineur n’en vaut aucune. Son avis est placardé, ouvert à tous. Un évadé en vaut 8, 10 ou 15, mort ou vif, selon que le délit qui le tenait en geôle est Modéré, Grave ou Odieux. Qui mène une bande vaut 40 couronnes, qui règne sur un fief 80, mort ou vif, sous un mandat remis aux chasseurs et non placardé : le livre les donne au chef notoire et au roi des bandits (MyEdO/game#7467).",
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 109,
-      "note": "DSLF 104 l.83-85 ; DSLF 102 l.21"
+      "note": "DSLF 104 l.83-90 ; DSLF 102 l.9, l.21"
     },
-    "borneHauteOuverte": true,
     "entries": [
       {
         "id": "recherche",
         "min": 1,
-        "max": null,
+        "max": 1,
         "label": "Recherché",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "casier",
+                "gravite": "modere"
+              },
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "bande-de-hors-la-loi"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "partout": true,
+                "niveau": 2
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "mandat",
+                  "vivant": {
+                    "brass": 19200
+                  },
+                  "mort": {
+                    "brass": 19200
+                  }
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "casier",
+                  "gravite": "modere"
+                },
+                {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "bande-de-hors-la-loi"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "partout": true
+                }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "mandat",
+                    "vivant": {
+                      "brass": 9600
+                    },
+                    "mort": {
+                      "brass": 9600
+                    }
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "casier",
+                "gravite": "odieux"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "mandat",
+                      "vivant": {
+                        "brass": 2400
+                      },
+                      "placarde": true
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "si",
+                "condition": {
+                  "kind": "casier",
+                  "gravite": "grave"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "mandat",
+                        "vivant": {
+                          "brass": 1920
+                        },
+                        "placarde": true
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "casier",
+                    "gravite": "modere"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "mandat",
+                          "vivant": {
+                            "brass": 1200
+                          },
+                          "placarde": true
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "evade-recherche",
+        "min": 2,
+        "max": 2,
+        "label": "Évadé",
         "ops": [],
         "consequence": {
           "kind": "si",
@@ -18995,8 +19153,12 @@
                 {
                   "op": "mandat",
                   "vivant": {
-                    "brass": 2400
-                  }
+                    "brass": 3600
+                  },
+                  "mort": {
+                    "brass": 3600
+                  },
+                  "placarde": true
                 }
               ]
             }
@@ -19016,8 +19178,12 @@
                   {
                     "op": "mandat",
                     "vivant": {
-                      "brass": 1920
-                    }
+                      "brass": 2400
+                    },
+                    "mort": {
+                      "brass": 2400
+                    },
+                    "placarde": true
                   }
                 ]
               }
@@ -19037,8 +19203,12 @@
                     {
                       "op": "mandat",
                       "vivant": {
-                        "brass": 1200
-                      }
+                        "brass": 1920
+                      },
+                      "mort": {
+                        "brass": 1920
+                      },
+                      "placarde": true
                     }
                   ]
                 }
@@ -19058,7 +19228,7 @@
     "type": "tables",
     "kind": "tiree",
     "label": "Un mandat du tribunal",
-    "maison": "Les conditions de la récompense, tirées au D10 du livre. Le délit d’un recherché à interroger, ou pris pour l’exemple, que le livre ne classe pas, est Modéré, celui que sa prime de cinq couronnes paie ailleurs ; celui d’un chef de bande et d’un roi des bandits est Odieux. Leur bande se bat à leurs côtés : deux hors-la-loi pour le chef (DSLF 099 l.43), un chef de bande et quatre hors-la-loi pour le roi (DSLF 100 l.5), au premier combat qu’on leur livre (MyEdO/game#7467).",
+    "maison": "Les conditions de la récompense, tirées au D10 du livre. Le délit d’un recherché à interroger, ou pris pour l’exemple, que le livre ne classe pas, est Modéré, celui que sa prime de cinq couronnes paie ailleurs ; celui d’un chef de bande et d’un roi des bandits est Odieux. Leur bande se bat à leurs côtés : deux hors-la-loi pour le chef (DSLF 099 l.43), un chef de bande et quatre hors-la-loi pour le roi (DSLF 100 l.5), au premier combat qu’on leur livre (MyEdO/game#7467). Les évadés sont placardés : l’agent des rangées 6 à 8 « can post wanted bills » ; les autres mandats se remettent au chasseur.",
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 109,
@@ -19179,7 +19349,8 @@
             },
             "mort": {
               "brass": 1920
-            }
+            },
+            "placarde": true
           }
         ]
       },
@@ -19200,7 +19371,8 @@
             },
             "mort": {
               "brass": 2400
-            }
+            },
+            "placarde": true
           }
         ]
       },
@@ -19221,7 +19393,8 @@
             },
             "mort": {
               "brass": 3600
-            }
+            },
+            "placarde": true
           }
         ]
       },
@@ -23294,7 +23467,7 @@
     "type": "tables",
     "kind": "parValeur",
     "label": "L’évasion",
-    "maison": "L’évadé est hors la loi au lieu de sa geôle. Un complice y est reconnu, et mis hors la loi avec lui, quand un Round au moins a échoué. Un complice arrêté répond d’un délit Grave commis au grand jour.",
+    "maison": "L’évadé est hors la loi au lieu de sa geôle, et recherché pour le délit qui l’y tenait. Un complice y est reconnu, et mis hors la loi avec lui, quand un Round au moins a échoué. Un complice arrêté répond d’un délit Grave commis au grand jour.",
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 98,
@@ -23306,14 +23479,59 @@
         "min": 1,
         "max": 1,
         "label": "Évadé",
-        "ops": [
-          {
-            "op": "horsLaLoi"
-          },
-          {
-            "op": "liberer"
-          }
-        ]
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "avis-de-recherche"
+                    },
+                    "valeur": 2
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delitSolde",
+                    "issue": "ignore"
+                  },
+                  {
+                    "op": "horsLaLoi"
+                  },
+                  {
+                    "op": "liberer"
+                  }
+                ]
+              }
+            }
+          ]
+        }
       },
       {
         "id": "complice-reconnu",
@@ -23418,10 +23636,11 @@
               "on": "heros",
               "ops": [
                 {
-                  "op": "horsLaLoi"
-                },
-                {
-                  "op": "liberer"
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "evasion"
+                  },
+                  "valeur": 1
                 }
               ]
             }

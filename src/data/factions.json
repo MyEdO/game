@@ -608,6 +608,16 @@
     }
   },
   {
+    "id": "brunner",
+    "type": "factions",
+    "label": "Brunner",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 110,
+      "note": "DSLF 105"
+    }
+  },
+  {
     "id": "recherches",
     "type": "factions",
     "label": "Les recherchés",
