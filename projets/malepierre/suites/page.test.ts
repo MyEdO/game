@@ -196,19 +196,53 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     depuisLeMenu('.vue .parcours-par-etapes');
   });
 
-  it('le rang de chaque membre se prépare sans changer le meneur et se retire après rechargement (#4990)', () => {
+  it('le rang de chaque membre, devant tant que rien n’est choisi, se prépare sans changer le meneur et se retrouve après rechargement (#4990, MyEdO/game#7160)', () => {
     const stockage = stockageDUneBande(12, MEMBRES_POUR_LIVRER);
     const p = page(stockage);
     const ids = p.gardee().party.map((h) => h.id);
     const rang = (i: number, choix: string) => `.vue [data-id="rang/${ids[i]}/${choix}"]`;
+    const presses = (q: typeof p, i: number) => (['devant', 'derriere'] as const).filter((r) => q.$(rang(i, r))?.getAttribute('aria-pressed') === 'true');
+    expect([0, 1].map((i) => presses(p, i)), 'le rang que la bataille prend se lit avant tout choix').toEqual([['devant'], ['devant']]);
     p.cliquer(p.$(rang(0, 'derriere')));
     p.cliquer(p.$(rang(1, 'devant')));
     const reprise = page(stockage);
     expect(reprise.gardee().party.map((h) => h.id)).toEqual(ids);
     expect(reprise.gardee().party.slice(0, 2).map((h) => h.rangDeCombat)).toEqual(['derriere', 'devant']);
-    expect(reprise.$(rang(0, 'derriere'))?.getAttribute('aria-pressed')).toBe('true');
-    reprise.cliquer(reprise.$(rang(0, 'derriere')));
-    expect(reprise.gardee().party[0].rangDeCombat).toBeUndefined();
+    expect(presses(reprise, 0)).toEqual(['derriere']);
+    reprise.cliquer(reprise.$(rang(0, 'devant')));
+    expect([presses(reprise, 0), reprise.gardee().party[0].rangDeCombat]).toEqual([['devant'], 'devant']);
+  });
+
+  it('« Quitter la partie » rend l’écran titre et garde la bande ; « Continuer » la rouvre (MyEdO/game#7160)', () => {
+    const stockage = stockageDUneBande(1, MEMBRES_POUR_LIVRER);
+    const bande = () => stockage.getItem(cleDEmplacement(JEU, AUTO_SLOT));
+    const p = page(stockage);
+    const avant = bande();
+    p.cliquer(p.$('.vue [data-geste="menu"]'));
+    p.cliquer(p.$('.pause [data-id="quitter"]'));
+    expect([!!p.$('[data-piece="titre-libre"]'), bande() === avant]).toEqual([true, true]);
+    entreeDeLAccueil(p.racine, 'continuer')!.click();
+    expect(p.racine.querySelectorAll('[data-zone="groupe.heros"] > *')).toHaveLength(MEMBRES_POUR_LIVRER);
+  });
+
+  it('Échap ferme la fiche ouverte, puis les options, et ne fait rien d’un champ en saisie (MyEdO/game#7160)', () => {
+    const p = page(stockageDUneBande(1, MEMBRES_POUR_LIVRER));
+    const echap = (de: Element = document.body) => de.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    const ouvrirLesOptions = () => {
+      p.cliquer(p.$('.vue [data-geste="menu"]'));
+      p.cliquer(p.$('.pause [data-id="reglages"]'));
+    };
+    const options = () => !!p.$('.vue [data-piece="registre"]');
+    const fiche = () => !!p.$('.vue [data-piece="sections-du-heros"]');
+    p.cliquer(p.jouant((jeu) => 'fiche' in jeu && jeu.fiche !== null)[0]);
+    ouvrirLesOptions();
+    const champ = p.$('.vue')!.appendChild(document.createElement('input'));
+    echap(champ);
+    expect(options(), 'une saisie garde son écran').toBe(true);
+    echap();
+    expect([options(), fiche()], 'les options d’abord').toEqual([false, true]);
+    echap();
+    expect([options(), fiche()], 'puis la fiche').toEqual([false, false]);
   });
 
   it('la bande se crée par la création générique, chef puis membres à gages liés à lui ; rouverte, un membre ouvre sa fiche', () => {
@@ -458,7 +492,7 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(livrer(p)?.disabled).toBe(false);
     expect(p.$('.pause [data-piece="entrees"]'), 'le menu de la partie reste fermé').toBeNull();
     p.cliquer(p.$('.vue .coin-de-partie [data-geste="menu"]'));
-    expect([...p.racine.querySelectorAll('.pause [data-piece="entrees"] button')].map((b) => b.textContent), 'le menu de la partie voile la page : reprendre, puis ce que la page sert').toEqual([t('ecran.partie.reprendre'), t('ecran.partie.sauvegardes'), t('ecran.partie.reglages')]);
+    expect([...p.racine.querySelectorAll('.pause [data-piece="entrees"] button')].map((b) => b.textContent), 'le menu de la partie voile la page : reprendre, puis ce que la page sert').toEqual([t('ecran.partie.reprendre'), t('ecran.partie.sauvegardes'), t('ecran.partie.reglages'), t('ecran.partie.quitter')]);
     p.cliquer(p.$('.pause [data-id="sauvegardes"]'));
     expect(p.$('.pause [data-piece="entrees"]'), 'un geste joué referme le menu').toBeNull();
     p.cliquer(p.$('.vue [data-id="sauvegarder/2"]'));

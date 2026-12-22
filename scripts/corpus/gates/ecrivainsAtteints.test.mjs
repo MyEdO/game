@@ -975,8 +975,9 @@ const ATTENDU = {
   // feuilles sous `dist/chroniques/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
   'chroniques:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
   // #5205, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page du projet malepierre et
-  // ses feuilles sous `dist/malepierre/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
+  // ses feuilles sous `dist/malepierre/` (`ecritFerme`), que git ignore et que lit la seule `malepierre:recette`, sans écrivain.
   'malepierre:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
+  'malepierre:recette': [],
   // #5705, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page de l'Atelier des PNJ et
   // ses feuilles sous `dist/atelier-pnj/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
   // +2 le 2026-12-09 (#6549) : `construire.mjs` écrit `paquets.json` (`lireLesPaquets`) sous le même `dist/atelier-pnj/`
@@ -1005,6 +1006,10 @@ const ATTENDU = {
 }
 
 for (const gate of GATES) ATTENDU[gate].push('scripts/guards/lib/controleEcritures.mjs')
+
+// #5544, ECRIT_LU (`ERE_HORS_ARBRE`, `scripts/gates/toutes.mjs`) : la porte d'une ère installe ses paquets sous
+// `~/.cache/wfrp-eres/`, hors de l'arbre.
+for (const gate of ['test:hooks', 'test:runner', 'test:corpus', 'test:corpus-isole']) ATTENDU[gate].push('scripts/guards/lib/porteDEre.mjs')
 
 test('aucune gate n’acquiert un module ÉCRIVAIN sans que ÉCRIT/LU soit re-mesurée', () => {
   const mesure = MESURE

@@ -56,7 +56,7 @@ import habillage  # noqa: E402
 import maille  # noqa: E402
 import tissu  # noqa: E402
 from entrees import glb_locaux, ids_lus  # noqa: E402
-from glb import lire_glb  # noqa: E402
+from glb import exporter_glb, lire_glb  # noqa: E402
 from formes import noms_des_cles  # noqa: E402
 from production import CACHE_DES_MODELES, MODELES, dossier_de_sortie, ecrire_le_dossier  # noqa: E402
 
@@ -160,11 +160,10 @@ def exporter(chemin, rig, objets, skinne):
     for objet in objets:
         objet.select_set(True)
     bpy.context.view_layer.objects.active = rig
-    bpy.ops.export_scene.gltf(filepath=str(chemin), export_format="GLB", use_selection=True, export_animations=False,
-                              export_skins=True, export_morph=skinne, export_morph_normal=False, export_extras=True,
-                              export_yup=True, export_apply=False, export_texcoords=True, export_normals=True,
-                              export_tangents=True, export_materials="EXPORT", export_cameras=False,
-                              export_lights=False)
+    exporter_glb(chemin, use_selection=True, export_animations=False, export_skins=True, export_morph=skinne,
+                 export_morph_normal=False, export_extras=True, export_yup=True, export_apply=False,
+                 export_texcoords=True, export_normals=True, export_tangents=True, export_materials="EXPORT",
+                 export_cameras=False, export_lights=False)
     return chemin.read_bytes()
 
 

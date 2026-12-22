@@ -744,7 +744,7 @@
     "id": "animaux-et-vehicules",
     "type": "weaponGroups",
     "label": "Animaux et véhicules",
-    "icon": "voyage/charrette",
+    "icon": "voyage/fer-a-cheval",
     "kind": "inventory",
     "source": {
       "book": "livre-de-base",

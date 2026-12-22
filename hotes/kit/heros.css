@@ -1,127 +1,127 @@
 /* La fiche du héros du kit (`ficheDuHeros`, `fiche.ts`), sur la scène fixe qui porte son identité : l'identité et son
-   profil, la page et son volet, les possessions, la chose ouverte, les Attaques, les termes. Le mur, les panneaux et
-   leurs pièces sont ceux du kit (`pieces.css`). Hors de cette scène, aucune règle. */
+   profil, la page et son volet, les possessions, la chose ouverte, les Attaques, les termes, chacun à sa pièce dans tout
+   panneau (`.panneau-de-pieces`). Le mur, les panneaux et leurs pièces sont ceux du kit (`pieces.css`). */
 /* les panneaux */
-.scene-fixe:has(#identite) .pan:has(>.onglets)>.fond{padding-top:26px}
-.scene-fixe:has(#identite) .tete-l>.plaque{flex:none}
-.scene-fixe:has(#identite) .trou{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--trait-encre);background:rgba(60,40,20,.08)}
+.sections:has(>.onglets)>.fond{padding-top:26px}
+.panneau-de-pieces .tete-l>.plaque{flex:none}
+.panneau-de-pieces .ligne-de-liste .trou{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--trait-encre);background:rgba(60,40,20,.08)}
 /* l'identité : le portrait et, à côté de lui, les réserves l'une sous l'autre ; le nom et ce qu'il est ; les mesures ;
    la bourse et les PX sur un rang, les États dessous ; le profil, six cases par rang */
-.scene-fixe:has(#identite) .identite-du-heros .l{font-family:"Fell SC";font-size:12.5px;line-height:19px;letter-spacing:1px;color:var(--rouille);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.scene-fixe:has(#identite) .identite-du-heros [data-place$="/nom"]{display:flex;flex-direction:column;justify-content:center}
-.scene-fixe:has(#identite) .identite-du-heros [data-place$="/reserves"]{display:flex;align-items:center;justify-content:center}
-.scene-fixe:has(#identite) .identite-du-heros .en-reserve{display:grid;grid-template-columns:66px;align-content:space-evenly;justify-content:center;height:100%;gap:0}
-.scene-fixe:has(#identite) .identite-du-heros [data-place$="/etats"]{display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:5px 6px}
-.scene-fixe:has(#identite) .identite-du-heros .avoirs{flex:0 0 100%;display:flex;align-items:center;gap:6px}
-.scene-fixe:has(#identite) .identite-du-heros [data-place$="/profil"]{display:flex;flex-direction:column;gap:3px}
-.scene-fixe:has(#identite) .identite-du-heros .profil-en-cases{flex:1;grid-auto-rows:1fr}
-.scene-fixe:has(#identite) .identite-du-heros .profil-en-cases .carac{justify-content:center}
+.identite-du-heros .l{font-family:"Fell SC";font-size:12.5px;line-height:19px;letter-spacing:1px;color:var(--rouille);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.identite-du-heros [data-place$="/nom"]{display:flex;flex-direction:column;justify-content:center}
+.identite-du-heros [data-place$="/reserves"]{display:flex;align-items:center;justify-content:center}
+.identite-du-heros .en-reserve{display:grid;grid-template-columns:66px;align-content:space-evenly;justify-content:center;height:100%;gap:0}
+.identite-du-heros [data-place$="/etats"]{display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:5px 6px}
+.identite-du-heros .avoirs{flex:0 0 100%;display:flex;align-items:center;gap:6px}
+.identite-du-heros [data-place$="/profil"]{display:flex;flex-direction:column;gap:3px}
+.identite-du-heros .profil-en-cases{flex:1;grid-auto-rows:1fr}
+.identite-du-heros .profil-en-cases .carac{justify-content:center}
 
 /* les possessions */
-.scene-fixe:has(#identite) .sections>.fond{display:flex;flex-direction:column}
-.scene-fixe:has(#identite) .tenue{min-width:0}
-.scene-fixe:has(#identite) .tenue .aide+.sets{margin-top:8px}
-.scene-fixe:has(#identite) .sets{display:flex;flex-direction:column;gap:8px}
-.scene-fixe:has(#identite) .set{position:relative;flex:none;min-width:0;display:grid;grid-template-columns:1fr 1fr;height:46px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3);box-shadow:0 2px 5px var(--brou)}
-.scene-fixe:has(#identite) .set.en-main{border:2px solid var(--laiton);background:linear-gradient(180deg,rgba(255,246,208,.9),rgba(228,203,134,.8));box-shadow:0 0 0 1px var(--contour),0 2px 5px var(--brou)}
-.scene-fixe:has(#identite) .set.neuf{height:24px;display:grid;grid-template-columns:none;place-items:center;border:1.5px dashed var(--trait-encre);background:none;box-shadow:none;color:var(--encre-2)}
-.scene-fixe:has(#identite) .main{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:6px;padding:0 9px;min-width:0;color:var(--encre)}
-.scene-fixe:has(#identite) .main+.main{border-left:1px solid var(--filet-encre)}
-.scene-fixe:has(#identite) .main i{grid-column:1 / -1;font-family:"Fell SC";font-style:normal;font-size:10px;line-height:13px;letter-spacing:.9px;color:var(--rouille);white-space:nowrap}
-.scene-fixe:has(#identite) .main b{font-family:"Fell";font-weight:400;font-size:14px;line-height:18px;white-space:nowrap;overflow:hidden}
-.scene-fixe:has(#identite) .main.vide b{grid-column:1 / -1;font-style:italic;color:rgba(42,29,18,.5)}
-.scene-fixe:has(#identite) .main.refusee i{color:rgba(90,58,28,.55)}
-.scene-fixe:has(#identite) .set .oter{position:absolute;right:-8px;top:-9px}
-.scene-fixe:has(#identite) .set .oter .bulle-refus{left:auto;right:-50px;bottom:calc(100% + 5px);transform:none}
-.scene-fixe:has(#identite) .set .oter .bulle-refus::before{left:auto;right:55px}
+.sections>.fond{display:flex;flex-direction:column}
+.panneau-de-pieces .tenue{min-width:0}
+.panneau-de-pieces .tenue .aide+.sets{margin-top:8px}
+.panneau-de-pieces .sets{display:flex;flex-direction:column;gap:8px}
+.panneau-de-pieces .set{position:relative;flex:none;min-width:0;display:grid;grid-template-columns:1fr 1fr;height:46px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3);box-shadow:0 2px 5px var(--brou)}
+.panneau-de-pieces .set.en-main{border:2px solid var(--laiton);background:var(--choisi);box-shadow:0 0 0 1px var(--contour),0 2px 5px var(--brou)}
+.panneau-de-pieces .set.neuf{height:24px;display:grid;grid-template-columns:none;place-items:center;border:1.5px dashed var(--trait-encre);background:none;box-shadow:none;color:var(--encre-2)}
+.panneau-de-pieces .set>.main{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:6px;padding:0 9px;min-width:0;color:var(--encre)}
+.panneau-de-pieces .set>.main+.main{border-left:1px solid var(--filet-encre)}
+.panneau-de-pieces .set>.main i{grid-column:1 / -1;font-family:"Fell SC";font-style:normal;font-size:10px;line-height:13px;letter-spacing:.9px;color:var(--rouille);white-space:nowrap}
+.panneau-de-pieces .set>.main b{font-family:"Fell";font-weight:400;font-size:14px;line-height:18px;white-space:nowrap;overflow:hidden}
+.panneau-de-pieces .set>.main.vide b{grid-column:1 / -1;font-style:italic;color:rgba(42,29,18,.5)}
+.panneau-de-pieces .set>.main.refusee i{color:rgba(90,58,28,.55)}
+.panneau-de-pieces .set .oter{position:absolute;right:-8px;top:-9px}
+.panneau-de-pieces .set .oter .bulle-refus{left:auto;right:-50px;bottom:calc(100% + 5px);transform:none}
+.panneau-de-pieces .set .oter .bulle-refus::before{left:auto;right:55px}
 /* une page et son volet : la page à gauche, la colonne du volet à droite, de largeur fixe ; le volet tient sa place
    ouvert comme fermé, sous ce que la page pose en tête de colonne (les panoplies) */
-.scene-fixe:has(#identite) .feuillet{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 20px}
-.scene-fixe:has(#identite) .page-de-fiche,.scene-fixe:has(#identite) .colonne-du-volet{min-width:0;min-height:0;display:flex;flex-direction:column}
-.scene-fixe:has(#identite) .page-de-fiche>.defile{flex:1;padding-right:6px}
-.scene-fixe:has(#identite) .colonne-du-volet>.ouvert{flex:1;min-height:0}
-.scene-fixe:has(#identite) .colonne-du-volet>.tenue+.ouvert{margin-top:12px}
+.panneau-de-pieces .page-a-volet{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 20px}
+.panneau-de-pieces .page-de-fiche,.panneau-de-pieces .colonne-du-volet{min-width:0;min-height:0;display:flex;flex-direction:column}
+.panneau-de-pieces .page-de-fiche>.defile{flex:1;padding-right:6px}
+.panneau-de-pieces .colonne-du-volet>.chose-ouverte{flex:1;min-height:0}
+.panneau-de-pieces .colonne-du-volet>.tenue+.chose-ouverte{margin-top:12px}
 /* les possessions : l'armure, dessous la liste */
-.scene-fixe:has(#identite) .inventaire{flex:1;min-height:0;display:flex;flex-direction:column}
-.scene-fixe:has(#identite) .inventaire>.liste{flex:1;padding-right:6px}
-.scene-fixe:has(#identite) .inventaire>.armure+.liste{margin-top:10px}
-.scene-fixe:has(#identite) .inventaire .groupe{margin-bottom:8px}
+.panneau-de-pieces .inventaire{flex:1;min-height:0;display:flex;flex-direction:column}
+.panneau-de-pieces .inventaire>.liste{flex:1;padding-right:6px}
+.panneau-de-pieces .inventaire>.armure+.liste{margin-top:10px}
+.panneau-de-pieces .inventaire .groupe{margin-bottom:8px}
 /* l'armure portée : une rangée par localisation, une colonne par couche, les Points d'Armure au bout */
-.scene-fixe:has(#identite) .armure{min-width:0}
-.scene-fixe:has(#identite) .armure .table{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr)) 28px;margin-top:4px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3)}
-.scene-fixe:has(#identite) .armure .table>*{height:21px;line-height:21px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.scene-fixe:has(#identite) .armure .table>:not(:nth-child(-n+5)){border-top:1px solid var(--filet-encre)}
-.scene-fixe:has(#identite) .armure .table>:not(b,i:first-child){border-left:1px solid var(--filet-encre)}
-.scene-fixe:has(#identite) .armure .table>i{height:17px;line-height:17px;font-family:"Fell SC";font-style:normal;font-size:10px;letter-spacing:.9px;color:var(--rouille)}
-.scene-fixe:has(#identite) .armure .table>b{font-family:"Fell SC";font-weight:400;font-size:11px;letter-spacing:.5px;color:var(--rouille)}
-.scene-fixe:has(#identite) .armure .couche{font-family:"Fell";font-size:12.5px;color:var(--encre)}
-.scene-fixe:has(#identite) .armure .couche.sans{color:rgba(42,29,18,.4)}
-.scene-fixe:has(#identite) .armure .couche.large{grid-column:span 3}
-.scene-fixe:has(#identite) .armure .couche.choisie{background:linear-gradient(180deg,rgba(255,246,208,.9),rgba(228,203,134,.8));box-shadow:inset 0 0 0 2px var(--laiton)}
-.scene-fixe:has(#identite) .armure .pa{text-align:center;padding:0;min-width:0}
-.scene-fixe:has(#identite) .ouvert{display:flex;flex-direction:column;gap:4px;padding:9px 12px 10px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.34);box-shadow:0 2px 6px var(--brou);min-width:0}
-.scene-fixe:has(#identite) .ouvert .deux{column-gap:8px}
-.scene-fixe:has(#identite) .ouvert .ligne-de-liste>.plaque{flex:none;width:76px}
-.scene-fixe:has(#identite) .ouvert .nature{font-style:italic;margin:0}
-.scene-fixe:has(#identite) .ouvert.sans{align-items:center;justify-content:center;text-align:center;border-style:dashed;border-color:var(--trait-encre);background:none;box-shadow:none}
-.scene-fixe:has(#identite) .ouvert>.livre{flex:1;min-height:40px;padding-right:6px}
-.scene-fixe:has(#identite) .ouvert>.livre>.glose{display:block;margin-top:6px}
+.panneau-de-pieces .armure{min-width:0}
+.panneau-de-pieces .armure .table{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr)) 28px;margin-top:4px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3)}
+.panneau-de-pieces .armure .table>*{height:21px;line-height:21px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panneau-de-pieces .armure .table>:not(:nth-child(-n+5)){border-top:1px solid var(--filet-encre)}
+.panneau-de-pieces .armure .table>:not(b,i:first-child){border-left:1px solid var(--filet-encre)}
+.panneau-de-pieces .armure .table>i{height:17px;line-height:17px;font-family:"Fell SC";font-style:normal;font-size:10px;letter-spacing:.9px;color:var(--rouille)}
+.panneau-de-pieces .armure .table>b{font-family:"Fell SC";font-weight:400;font-size:11px;letter-spacing:.5px;color:var(--rouille)}
+.panneau-de-pieces .armure .couche{font-family:"Fell";font-size:12.5px;color:var(--encre)}
+.panneau-de-pieces .armure .couche.sans{color:rgba(42,29,18,.4)}
+.panneau-de-pieces .armure .couche.large{grid-column:span 3}
+.panneau-de-pieces .armure .couche.choisie{background:var(--choisi);box-shadow:inset 0 0 0 2px var(--laiton)}
+.panneau-de-pieces .armure .pa{text-align:center;padding:0;min-width:0}
+.panneau-de-pieces .chose-ouverte{display:flex;flex-direction:column;gap:4px;padding:9px 12px 10px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.34);box-shadow:0 2px 6px var(--brou);min-width:0}
+.panneau-de-pieces .chose-ouverte .deux{column-gap:8px}
+.panneau-de-pieces .chose-ouverte .ligne-de-liste>.plaque{flex:none;width:76px}
+.panneau-de-pieces .chose-ouverte .nature{font-style:italic;margin:0}
+.panneau-de-pieces .chose-ouverte.sans{align-items:center;justify-content:center;text-align:center;border-style:dashed;border-color:var(--trait-encre);background:none;box-shadow:none}
+.panneau-de-pieces .chose-ouverte>.livre{flex:1;min-height:40px;padding-right:6px}
+.panneau-de-pieces .chose-ouverte>.livre>.glose{display:block;margin-top:6px}
 /* les gestes de la chose ouverte : deux par rang, à parts égales ; celui qui porte un prix, ou que son libellé ne laisse
    pas tenir à côté d'un autre, seul sur son rang */
-.scene-fixe:has(#identite) .gestes-o{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px}
-.scene-fixe:has(#identite) .gestes-o>.plaque{flex:1 1 calc(50% - 3px);min-width:max-content}
-.scene-fixe:has(#identite) .gestes-o>.plaque:has(.prix){flex-basis:100%}
-.scene-fixe:has(#identite) .gestes-o .bulle-refus{left:auto;right:0;transform:none}
-.scene-fixe:has(#identite) .gestes-o .bulle-refus::before{left:auto;right:60px}
-.scene-fixe:has(#identite) .cout{margin-left:auto;font-family:"Chiffres";font-size:11.5px;font-weight:600;color:var(--encre-2)}
-.scene-fixe:has(#identite) .ligne-de-liste.choisie .cout{color:var(--encre)}
+.panneau-de-pieces .gestes-o{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px}
+.panneau-de-pieces .gestes-o>.plaque{flex:1 1 calc(50% - 3px);min-width:max-content}
+.panneau-de-pieces .gestes-o>.plaque:has(.prix){flex-basis:100%}
+.panneau-de-pieces .gestes-o .bulle-refus{left:auto;right:0;transform:none}
+.panneau-de-pieces .gestes-o .bulle-refus::before{left:auto;right:60px}
+.panneau-de-pieces .cout{margin-left:auto;font-family:"Chiffres";font-size:11.5px;font-weight:600;color:var(--encre-2)}
+.panneau-de-pieces .ligne-de-liste.choisie .cout{color:var(--encre)}
 
 /* les Attaques : chaque arme en carte illustrée (`carteIllustree`), l'une sous l'autre */
-.scene-fixe:has(#identite) .attaques{display:grid;gap:12px;align-content:start}
-.scene-fixe:has(#identite) .attaques .arme{display:flex;gap:12px;padding:10px;min-width:0;border:1px solid rgba(60,40,20,.45);background:rgba(255,245,215,.22);box-shadow:inset 0 0 14px rgba(120,90,40,.25)}
-.scene-fixe:has(#identite) .attaques .vignette{flex:none;width:84px;height:84px;padding:3px;box-shadow:0 2px 5px rgba(0,0,0,.5),0 0 0 1px #1a1005}
-.scene-fixe:has(#identite) .attaques .vignette>div{height:100%;padding:12px;color:var(--or-moyen);background:radial-gradient(circle at 50% 40%,#4a3020,#1b100a 80%);box-shadow:inset 0 0 0 1px #000}
-.scene-fixe:has(#identite) .attaques .vignette svg{display:block;width:100%;height:100%}
-.scene-fixe:has(#identite) .attaques .mesures{display:flex;align-items:center;gap:8px;margin-top:5px}
-.scene-fixe:has(#identite) .attaques .mesures .rub{margin-right:8px}
-.scene-fixe:has(#identite) .attaques .mesures .m{margin-right:8px}
-.scene-fixe:has(#identite) .attaques .mesures .m>span{display:block;font-size:12px;line-height:14px;color:#5a4530}
-.scene-fixe:has(#identite) .attaques .mesures .m b{font-weight:600;font-size:15px;line-height:21px;color:#2a1d12;white-space:nowrap}
-.scene-fixe:has(#identite) .attaques .atouts{display:flex;gap:6px;margin-top:7px;height:24px}
+.panneau-de-pieces .attaques{display:grid;gap:12px;align-content:start}
+.panneau-de-pieces .attaques .arme{display:flex;gap:12px;padding:10px;min-width:0;border:1px solid var(--filet-encre);background:rgba(255,245,215,.22);box-shadow:inset 0 0 14px rgba(120,90,40,.25)}
+.panneau-de-pieces .attaques .vignette{flex:none;width:84px;height:84px;padding:3px;box-shadow:0 2px 5px rgba(0,0,0,.5),0 0 0 1px #1a1005}
+.panneau-de-pieces .attaques .vignette>div{height:100%;padding:12px;color:var(--or-moyen);background:radial-gradient(circle at 50% 40%,#4a3020,var(--chene-nuit) 80%);box-shadow:inset 0 0 0 1px var(--noir)}
+.panneau-de-pieces .attaques .vignette svg{display:block;width:100%;height:100%}
+.panneau-de-pieces .attaques .mesures{display:flex;align-items:center;gap:8px;margin-top:5px}
+.panneau-de-pieces .attaques .mesures .rub{margin-right:8px}
+.panneau-de-pieces .attaques .mesures .m{margin-right:8px}
+.panneau-de-pieces .attaques .mesures .m>span{display:block;font-size:12px;line-height:14px;color:var(--encre-2)}
+.panneau-de-pieces .attaques .mesures .m b{font-weight:600;font-size:15px;line-height:21px;color:var(--encre);white-space:nowrap}
+.panneau-de-pieces .attaques .atouts{display:flex;gap:6px;margin-top:7px;height:24px}
 /* une section de termes : ses lignes l'une sous l'autre ; ce qui compose un terme en colonnes (sa Caractéristique, ses
    Augmentations, sa valeur), titrées en tête, puis le geste qui l'achète */
-.scene-fixe:has(#identite) .termes>.rub{display:block;margin:10px 0 2px}
-.scene-fixe:has(#identite) .termes>.rub:first-child{margin-top:0}
-.scene-fixe:has(#identite) .termes :is(.de,.aug){flex:none;font-family:"Chiffres";font-size:12.5px;color:var(--encre-2)}
-.scene-fixe:has(#identite) .termes .de{width:54px}
-.scene-fixe:has(#identite) .termes .aug{width:34px;text-align:right}
-.scene-fixe:has(#identite) .termes.composes .val{flex:none;width:34px;text-align:right}
-.scene-fixe:has(#identite) .termes .plaque{flex:none}
-.scene-fixe:has(#identite) .termes.composes :is(.plaque,.sans-achat){flex:none;width:92px}
-.scene-fixe:has(#identite) .termes.achetes .ligne-de-liste:not(.a-deux-lignes){height:34px}
-.scene-fixe:has(#identite) .tete-de-table{display:flex;align-items:center;justify-content:flex-end;gap:8px;height:18px;padding:0 10px;border-bottom:1px solid var(--filet-encre)}
-.scene-fixe:has(#identite) .tete-de-table :is(.de,.aug){font-family:"Fell SC";font-size:10px;letter-spacing:.9px;color:var(--rouille)}
-.scene-fixe:has(#identite) .termes.composes.achetes .tete-de-table{padding-right:110px}
+.panneau-de-pieces .termes>.rub{display:block;margin:10px 0 2px}
+.panneau-de-pieces .termes>.rub:first-child{margin-top:0}
+.panneau-de-pieces .termes :is(.de,.aug){flex:none;font-family:"Chiffres";font-size:12.5px;color:var(--encre-2)}
+.panneau-de-pieces .termes .de{width:54px}
+.panneau-de-pieces .termes .aug{width:34px;text-align:right}
+.panneau-de-pieces .termes.composes .val{flex:none;width:34px;text-align:right}
+.panneau-de-pieces .termes .plaque{flex:none}
+.panneau-de-pieces .termes.composes :is(.plaque,.sans-achat){flex:none;width:92px}
+.panneau-de-pieces .termes.achetes .ligne-de-liste:not(.a-deux-lignes){height:34px}
+.panneau-de-pieces .tete-de-table{display:flex;align-items:center;justify-content:flex-end;gap:8px;height:18px;padding:0 10px;border-bottom:1px solid var(--filet-encre)}
+.panneau-de-pieces .tete-de-table :is(.de,.aug){font-family:"Fell SC";font-size:10px;letter-spacing:.9px;color:var(--rouille)}
+.panneau-de-pieces .termes.composes.achetes .tete-de-table{padding-right:110px}
 /* les onglets qui se partagent la largeur du cadre */
-.scene-fixe:has(#identite) .sections>.onglets:has([data-onglet="partage"]){left:17px;right:17px;gap:4px}
-.scene-fixe:has(#identite) .sections>.onglets [data-onglet="partage"]{flex:1 1 0;min-width:0;height:32px}
-.scene-fixe:has(#identite) .sections>.onglets [data-onglet="partage"] :is(.plaque,.ruban){min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap;overflow:hidden}
+.sections>.onglets:has([data-onglet="partage"]){left:17px;right:17px;gap:4px}
+.sections>.onglets [data-onglet="partage"]{flex:1 1 0;min-width:0;height:32px}
+.sections>.onglets [data-onglet="partage"] :is(.plaque,.ruban){min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap;overflow:hidden}
 /* sur un écran étroit : l'identité en une colonne, le portrait et ses réserves côte à côte en tête ; la page puis le
    volet de la chose ouverte dessous, dans le flux ; un terme composé, ce qui le compose sous son nom, au bout du rang ; le
    geste qui achète un terme, au bout d'un second rang quand la ligne ne le tient pas ; les mesures d'une attaque à la
    ligne, ses atouts aussi */
 @media (max-width:899px){
-  .scene-fixe:has(#identite) .identite-du-heros>.fond{display:grid;grid-template-columns:136px minmax(0,1fr);gap:8px 12px;align-items:start}
-  .scene-fixe:has(#identite) .identite-du-heros>.fond>.place:not([data-place$="/portrait"],[data-place$="/reserves"]){grid-column:1 / -1}
-  .scene-fixe:has(#identite) .identite-du-heros>.fond>.place:is([data-place$="/portrait"],[data-place$="/reserves"]){height:168px !important}
-  .scene-fixe:has(#identite) .identite-du-heros .en-reserve{grid-template-columns:repeat(2,66px)}
-  .scene-fixe:has(#identite) .feuillet{grid-template-columns:minmax(0,1fr);gap:14px 0}
-  .scene-fixe:has(#identite) .termes.termes .ligne-de-liste.ligne-de-liste{flex-wrap:wrap;row-gap:2px;height:auto;min-height:28px;padding-block:3px}
-  .scene-fixe:has(#identite) .termes .ligne-de-liste>.n{flex:1 0 auto;max-width:100%}
-  .scene-fixe:has(#identite) .termes .ligne-de-liste>.plaque{margin-left:auto}
-  .scene-fixe:has(#identite) .termes.composes .ligne-de-liste>.n{flex-basis:100%}
-  .scene-fixe:has(#identite) .termes.composes .ligne-de-liste>.n+*{margin-left:auto}
-  .scene-fixe:has(#identite) .attaques .mesures{flex-wrap:wrap;row-gap:4px}
-  .scene-fixe:has(#identite) .attaques .atouts{flex-wrap:wrap;height:auto}
-  .scene-fixe:has(#identite) .ouvert .sous-titre{white-space:normal}
+  .identite-du-heros>.fond{display:grid;grid-template-columns:136px minmax(0,1fr);gap:8px 12px;align-items:start}
+  .identite-du-heros>.fond>.place:not([data-place$="/portrait"],[data-place$="/reserves"]){grid-column:1 / -1}
+  .identite-du-heros>.fond>.place:is([data-place$="/portrait"],[data-place$="/reserves"]){height:168px !important}
+  .identite-du-heros .en-reserve{grid-template-columns:repeat(2,66px)}
+  .panneau-de-pieces .page-a-volet{grid-template-columns:minmax(0,1fr);gap:14px 0}
+  .panneau-de-pieces .termes.termes .ligne-de-liste.ligne-de-liste{flex-wrap:wrap;row-gap:2px;height:auto;min-height:28px;padding-block:3px}
+  .panneau-de-pieces .termes .ligne-de-liste>.n{flex:1 0 auto;max-width:100%}
+  .panneau-de-pieces .termes .ligne-de-liste>.plaque{margin-left:auto}
+  .panneau-de-pieces .termes.composes .ligne-de-liste>.n{flex-basis:100%}
+  .panneau-de-pieces .termes.composes .ligne-de-liste>.n+*{margin-left:auto}
+  .panneau-de-pieces .attaques .mesures{flex-wrap:wrap;row-gap:4px}
+  .panneau-de-pieces .attaques .atouts{flex-wrap:wrap;height:auto}
+  .panneau-de-pieces .chose-ouverte .sous-titre{white-space:normal}
 }

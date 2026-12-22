@@ -100,9 +100,9 @@ const fuit = (ts, parents, n) => {
  * renommé ou déstructuré, liaison de chargeur qui fuit, `vi` renommé, atteint par un espace, déstructuré ou qui fuit) rend un
  * site `chargeur`, de nature `nonSuivi`, sans acquisition.
  * @param {string} fichier
- * @param {string | import('typescript/unstable/ast').SourceFile} source
- * @param {readonly import('typescript/unstable/sync').Diagnostic[]} [diagnostics] diagnostics de l'arbre fourni
- * @param {import('typescript/unstable/sync').Checker} [checker] session vivante de l'arbre fourni, pour lier les références à Vitest
+ * @param {string | import('typescript/ast').SourceFile} source
+ * @param {readonly import('typescript/sync').Diagnostic[]} [diagnostics] diagnostics de l'arbre fourni
+ * @param {import('typescript/sync').Checker} [checker] session vivante de l'arbre fourni, pour lier les références à Vitest
  */
 export function sitesDeModule(fichier, source, diagnostics, checker) {
   if (typeof source === 'string') {
@@ -286,7 +286,7 @@ export const specificateursDe = (fichier, source, diagnostics) => litterauxDe(si
  * Les motifs LITTÉRAUX des appels `import.meta.glob(…)` d'un arbre (Vite, « Glob Import ») : une chaîne
  * ou un tableau de chaînes, `!` d'exclusion compris. Un argument calculé n'est pas un motif : il ne rend
  * rien.
- * @param {import('typescript/unstable/ast').SourceFile} arbre
+ * @param {import('typescript/ast').SourceFile} arbre
  * @returns {{ motifs: string[], ligne: number }[]}
  */
 export function globsDe(arbre) {
@@ -393,8 +393,8 @@ export function resolveImport(fromFile, spec, existe = fichierExiste, alias = al
  * Les ARCS d'un module : ses spécificateurs (`specificateursDe`) résolus (`resolveImport`) contre
  * l'arbre que disent `existe` et `alias` (le disque et les alias du répertoire courant par défaut). Un
  * spécificateur qui ne se résout pas (paquet npm, fichier absent) ne fait pas d'arc.
- * @param {string} abs chemin absolu du module @param {string | import('typescript/unstable/ast').SourceFile} texte
- * @param {{ existe?: (abs: string) => boolean, alias?: readonly { prefixe: string, vers: string }[], diagnostics?: readonly import('typescript/unstable/sync').Diagnostic[] }} [options]
+ * @param {string} abs chemin absolu du module @param {string | import('typescript/ast').SourceFile} texte
+ * @param {{ existe?: (abs: string) => boolean, alias?: readonly { prefixe: string, vers: string }[], diagnostics?: readonly import('typescript/sync').Diagnostic[] }} [options]
  * @returns {Arc[]}
  */
 export function arcsDe(abs, texte, { existe = fichierExiste, alias = aliasDuDepot(), diagnostics } = {}) {
@@ -445,7 +445,7 @@ const arbreDesCaches = new WeakMap();
  * `porte` : la passe de la porte des projets (`porteDesProjets.mjs`, #5037) qu'exige une racine ou un module atteint sous
  * `projets/` de ce dépôt, vérifiée avant le mémo (`cache`).
  * @param {string[]} roots
- * @param {{ racine?: string, retenir?: (abs: string) => boolean, cache?: Map<string, Arc[]|null>, typesEffaces?: boolean, dynamiques?: boolean, surSites?: (abs: string, sites: ReturnType<typeof sitesDeModule>, arbre: import('typescript/unstable/ast').SourceFile) => void,
+ * @param {{ racine?: string, retenir?: (abs: string) => boolean, cache?: Map<string, Arc[]|null>, typesEffaces?: boolean, dynamiques?: boolean, surSites?: (abs: string, sites: ReturnType<typeof sitesDeModule>, arbre: import('typescript/ast').SourceFile) => void,
  *   arbre?: { existe: (abs: string) => boolean, lire: (abss: string[]) => Map<string, string | null>, fichiers?: readonly string[] },
  *   tailleLot?: number, analyser?: typeof analyserEnLots, specificateurs?: { lire: (abs: string, texte: string) => SiteNonResolu[] | undefined, ecrire: (abs: string, texte: string, sites: SiteNonResolu[]) => void }, porte?: object }} [options]
  * @returns {Set<string>} chemins POSIX relatifs à `racine`
@@ -582,8 +582,8 @@ export function closureOf(roots, { racine, cache } = {}) {
  * se résout, le répertoire courant par défaut : un hook s'exécute ailleurs que dans l'arbre jugé.
  * `existe` et `alias` : l'arbre contre lequel résoudre (`resolveImport`) ; par défaut les alias du
  * disque de `racine` (`aliasDuDepot`).
- * @param {string} fromFile @param {string | import('typescript/unstable/ast').SourceFile} contenu
- * @param {{ racine?: string, existe?: (abs: string) => boolean, alias?: readonly { prefixe: string, vers: string }[], diagnostics?: readonly import('typescript/unstable/sync').Diagnostic[] }} [options]
+ * @param {string} fromFile @param {string | import('typescript/ast').SourceFile} contenu
+ * @param {{ racine?: string, existe?: (abs: string) => boolean, alias?: readonly { prefixe: string, vers: string }[], diagnostics?: readonly import('typescript/sync').Diagnostic[] }} [options]
  * @returns {string[]}
  */
 export function directImportsOf(fromFile, contenu, { racine = '.', existe, alias = aliasDuDepot(racine), diagnostics } = {}) {

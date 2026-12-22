@@ -17,7 +17,7 @@
 import { readFileSync, existsSync } from 'node:fs'
 import { listerArbre } from '../guards/lib/lister.mjs'
 import { estModule } from '../guards/lib/importGraph.mjs'
-import * as ts from 'typescript/unstable/ast'
+import * as ts from 'typescript/ast'
 import {
   loadSource,
   jsdocRole,
@@ -228,7 +228,7 @@ function rendu() {
     for (const clause of decl.heritageClauses ?? []) {
       if (clause.token !== ts.SyntaxKind.ExtendsKeyword) continue
       for (const t of clause.types) {
-        const parent = t.expression.getText(SF)
+        const parent = (ts.isTypeReferenceNode(t) ? t.typeName : t.expression).getText(SF)
         const locale = interfaceDe(SF, parent)
         const herites = locale
           ? champsInterface(parent)

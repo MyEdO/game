@@ -39,6 +39,8 @@ export default defineConfig({
     environment: 'node',
     include: RACINES_DE_LA_SUITE.map(({ motif }) => motif),
     exclude: [...EXCLUSIONS_DE_LA_SUITE],
+    // `proseSource()` matérialise la prose de Source/, hors de la clé de ce cache (#5544).
+    fsModuleCache: false,
     isolate: false,
     restoreMocks: true,
     pool: 'forks',

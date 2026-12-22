@@ -1,4 +1,4 @@
-import type { Node, SourceFile, TypeAliasDeclaration, VariableDeclaration, VariableStatement } from 'typescript/unstable/ast';
+import type { Node, SourceFile, TypeAliasDeclaration, VariableDeclaration, VariableStatement } from 'typescript/ast';
 
 export interface ProprieteZod {
   nom?: string;

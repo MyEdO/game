@@ -2,7 +2,7 @@
 // viennent des nœuds exécutés par leur parse dans la grammaire.
 // Les mesures du switch d'applyOps, des résolveurs et des usages en donnée sont indépendantes.
 // Le lexique indexe chaque op par son nom, ses champs et son libellé.
-import * as ts from 'typescript/unstable/ast'
+import * as ts from 'typescript/ast'
 import { readFileSync } from 'node:fs'
 import { parLibelle, listerArbre } from '../guards/lib/lister.mjs'
 import { estFichierVitest, estKitDeTest } from '../guards/lib/fichierVitest.mjs'

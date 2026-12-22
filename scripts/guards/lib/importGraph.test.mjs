@@ -20,8 +20,8 @@
 //   7. la marche rend des chemins RELATIFS à `racine`, et un membre hors de `racine` lève ;
 //   8. un ENSEMBLE de fichiers (`arbre`) remplace le disque : résolution, lecture, motifs d'`import.meta.glob` ;
 //      les spécificateurs non résolus se mémoïsent (`specificateurs`), et le graphe INVERSE se lit sur le cache.
-import { test, mock } from 'node:test'
-import { API } from 'typescript/unstable/sync'
+import { test } from 'node:test'
+import { API } from 'typescript/sync'
 import assert from 'node:assert/strict'
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
@@ -48,16 +48,15 @@ import {
   sourceALExecution,
 } from './importGraph.mjs'
 import { ast, analyserTexte, analyserCorpus } from './dialecte.mjs'
+import { espionner } from './apiTypeScript.testkit.mjs'
 
 const RACINE = fileURLToPath(new URL('../../..', import.meta.url))
 
 test('un AST fourni sans diagnostics conserve ses nœuds sans ouvrir de session', () => {
   const rel = 'reutilise.ts'
   const { sourceFile } = analyserTexte({ rel, text: "import { valeur as locale } from './cible';" })
-  const close = API.prototype.close
-  const update = API.prototype.updateSnapshot
-  const fermeture = mock.method(API.prototype, 'close', function () { return close.call(this) })
-  const snapshot = mock.method(API.prototype, 'updateSnapshot', function (...args) { return update.apply(this, args) })
+  const fermeture = espionner(API.prototype, 'close')
+  const snapshot = espionner(API.prototype, 'createSnapshot')
   try {
     for (const diagnostics of [undefined, []]) {
       const [site] = sitesDeModule(rel, sourceFile, diagnostics)
@@ -79,10 +78,8 @@ test('les diagnostics explicites refusent un AST malformé sans ouvrir de sessio
   const rel = 'malforme.ts'
   const { sourceFile, diagnostics } = analyserTexte({ rel, text: "import './cible';\nconst valeur = ;" })
   assert.ok(diagnostics.length > 0)
-  const close = API.prototype.close
-  const update = API.prototype.updateSnapshot
-  const fermeture = mock.method(API.prototype, 'close', function () { return close.call(this) })
-  const snapshot = mock.method(API.prototype, 'updateSnapshot', function (...args) { return update.apply(this, args) })
+  const fermeture = espionner(API.prototype, 'close')
+  const snapshot = espionner(API.prototype, 'createSnapshot')
   try {
     for (const lire of [sitesDeModule, liaisonsDe, chargementsDe, specificateursDe]) {
       assert.throws(() => lire(rel, sourceFile, diagnostics), /sitesDeModule : malforme\.ts ne se parse pas, ligne 2/)
@@ -95,8 +92,7 @@ test('les diagnostics explicites refusent un AST malformé sans ouvrir de sessio
 
 test('directImportsOf : AST et diagnostics préparés gardent les arcs sans session supplémentaire', () => {
   const racine = mkdtempSync(join(tmpdir(), 'imports-prepares-'))
-  const close = API.prototype.close
-  const spy = mock.method(API.prototype, 'close', function () { return close.call(this) })
+  const spy = espionner(API.prototype, 'close')
   try {
     const rel = 'src/noyau/A.tsx'
     const text = "import {\n  X,\n} from '@/noyau/Cible';\nimport './Cible';\nconst faux = './Faux';\n"
@@ -138,8 +134,7 @@ test('effacement bundler : TSX/mts/cts, config héritée et erreurs refusées', 
 
 test('frontières : une session par niveau manquant, cycles et cache partagé sans reparse', () => {
   const racine = mkdtempSync(join(tmpdir(), 'imports-batch-'))
-  const close = API.prototype.close
-  const spy = mock.method(API.prototype, 'close', function () { return close.call(this) })
+  const spy = espionner(API.prototype, 'close')
   try {
     for (const [nom, texte] of Object.entries({
       'a.ts': "import './b'; import './c';",

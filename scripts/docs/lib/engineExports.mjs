@@ -5,7 +5,7 @@ import { ast, analyserCorpus } from '../../guards/lib/dialecte.mjs';
 // `src/data/index-moteur-ratchet.test.ts` (cliquet de la dette de JSDoc) — UNE seule mesure, jamais
 // deux comptages qui pourraient diverger. Même socle JSDoc que `lib/jsdocUnion.mjs` (`jsdocBody`/
 // `firstSentence`), réutilisé tel quel (générique, pas spécifique aux unions).
-import * as ts from 'typescript/unstable/ast'
+import * as ts from 'typescript/ast'
 import { readFileSync } from 'node:fs'
 import { listerArbre } from '../../guards/lib/lister.mjs'
 import { estModule } from '../../guards/lib/importGraph.mjs'

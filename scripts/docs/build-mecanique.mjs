@@ -23,7 +23,7 @@
  */
 import { readFileSync, existsSync } from 'node:fs'
 import { listerDossier } from '../guards/lib/lister.mjs'
-import * as ts from 'typescript/unstable/ast'
+import * as ts from 'typescript/ast'
 import { loadSource, firstSentence, jsdocBody, readSchemaUnionMembers } from './lib/jsdocUnion.mjs'
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 import { champsDuSchemaObjet, schemaInfere } from './lib/canauxMecaniques.mjs'
