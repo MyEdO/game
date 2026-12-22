@@ -21,6 +21,7 @@ export function qualityInstance(q: QualiteDObjetRef): QualityInstance {
   return {
     id: q.id,
     ...(q.value != null ? { value: q.value } : {}),
+    ...(q.arg !== undefined ? { arg: q.arg } : {}),
   };
 }
 

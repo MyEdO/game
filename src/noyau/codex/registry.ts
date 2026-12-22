@@ -1771,6 +1771,7 @@ const CODEX_SPECS = {
       sub: join(
         refLabelAuCatalogue('qualityTypes', { id: q.polarite }, undefined, cat),
         q.subType ? refLabelAuCatalogue('qualitySubtypes', { id: q.subType }, undefined, cat) : '',
+        traitArgSkeleton({ specsSource: q.specsSource }) ?? '',
       ),
       sections: sections(chips(tr('codex.fiche.qualitesConferees'), (q.confere ?? []).map((c) => idRefRow('qualities', c.id, undefined, qualityRefLabel(c, cat), cat))), passiveSection(q.passive, undefined, cat), effectsSection(q.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat), ...reverseSections('qualities', q.id, bibliotheque, cat)),
     }, cat)),

@@ -329,16 +329,20 @@ export const sensDuJetonSchema = enumNomme({ avantage: 'Avantage', desavantage: 
 const sensPairs = { vue: 'la vue', ouie: "l'ouïe" };
 export const senseSchema = enumNomme({ ...sensPairs, odorat: "l'odorat" });
 
-/** Les tables de CIBLES : chaque rangée désigne un Groupe (`groups.json`), la Cible tirée d'un Trait ciblé.
- *  EDOC 12 l.170. */
-export const tablesDeCiblesSchema = enumNomme({ obsessions: 'le Tableau des Obsessions' });
+/** Les tables de CIBLES : chaque rangée désigne un Groupe (`groups.json`), la Cible tirée d'un Trait ciblé ou d'une
+ *  Qualité à argument. EDOC 12 l.170 ; ADE II 04 l.118-133 */
+export const tablesDeCiblesSchema = enumNomme({ obsessions: 'le Tableau des Obsessions', 'creature-aleatoire': 'le Tableau de créature aléatoire' });
 export type TableDeCibles = z.infer<typeof tablesDeCiblesSchema>;
 const tableDeCiblesSchema = nommerChamps(ref(tablesDeCiblesSchema), { id: { label: 'table' } });
 /** Les Groupes que chaque table de Cibles de `cat` peut tirer : ses rangées. */
 const GROUPES_TIRABLES: Readonly<Record<TableDeCibles, (cat: Catalogue) => readonly string[]>> = {
   obsessions: (cat) => collectionDuCatalogue('obsessions', cat).map((e) => e.id),
+  'creature-aleatoire': (cat) => entreeDe('effectTables', 'creature-aleatoire', cat)?.entries.flatMap((e) => e.id ?? []) ?? [],
 };
-/** Tirage d'une Cible (`grantTrait.cible`) : `pick` tirages sur une table de Cibles. */
+/** Le premier Groupe que le tirage `cible` peut rendre et que `specAuCatalogue` refuse à l'entrée `id`. */
+const groupeTirableRefuse = (cible: TirageDeCible, id: string, specAuCatalogue: (id: string, spec: string) => boolean, cat: Catalogue): string | undefined =>
+  GROUPES_TIRABLES[cible.table.id](cat).find((g) => !specAuCatalogue(id, g));
+/** Tirage d'une Cible (`grantTrait.cible`, `poserDesQualites.cible`) : `pick` tirages sur une table de Cibles. */
 const tirageDeCibleSchema = tirageSurTable(tableDeCiblesSchema);
 export type TirageDeCible = z.infer<typeof tirageDeCibleSchema>;
 
@@ -1092,12 +1096,25 @@ const DECLARATIONS_D_OPS = {
     encGarde: z.number().int().min(0).optional(),
   }).refine((o) => (o.tirage === 'plusLourds') === (o.encGarde !== undefined), { path: ['encGarde'], message: '`encGarde` va avec le tirage `plusLourds`, et lui seul.' }),
   { op: { label: "opération" }, tirage: { label: "objet perdu" }, encGarde: { label: "Encombrement gardé" } }),
-  /** `poserDesQualites` — les Qualités posées sur l'objet en jeu (`OpsCtx.objet`), ou, sous `auChoix`, celle de cette
-   *  polarité que le porteur choisit parmi celles d'un ouvrage d'Artisanat (`qualitesDArtisanat`) qu'il n'a pas.
-   *  ADE II 04 l.109, l.113, l.150-183 */
-  poserDesQualites: nommerChamps(z.strictObject({ op: z.literal('poserDesQualites'), qualites: listeSansCle(z.array(qualityRefSchema).min(1)).optional(), auChoix: polariteSchema.optional() })
-    .refine((o) => (o.qualites === undefined) !== (o.auChoix === undefined), { message: 'poserDesQualites : exactement l’une de `qualites` ou `auChoix`.' }),
-  { op: { label: "opération" }, qualites: { label: "Qualités posées" }, auChoix: { label: "Qualité au choix" } }),
+  /** `poserDesQualites` — les Qualités posées sur l'objet en jeu (`OpsCtx.objet`), l'argument de la seule Qualité posé
+   *  (`arg`) ou TIRÉ (`cible`, une pose par tirage, comme `grantTrait.cible`) ; ou, sous `auChoix`, celle de cette polarité
+   *  que le porteur choisit parmi celles d'un ouvrage d'Artisanat (`qualitesDArtisanat`) qu'il n'a pas.
+   *  ADE II 04 l.109, l.113, l.118-133, l.150-183 */
+  poserDesQualites: nommerChamps(affinerAvecCatalogues(z.strictObject({ op: z.literal('poserDesQualites'), qualites: listeSansCle(z.array(qualityRefSchema).min(1)).optional(), cible: tirageDeCibleSchema.optional(), auChoix: polariteSchema.optional() })
+    .refine((o) => (o.qualites === undefined) !== (o.auChoix === undefined), { message: 'poserDesQualites : exactement l’une de `qualites` ou `auChoix`.' }), (lire) => {
+    const { specAuCatalogue } = lire.specialisations('quality');
+    const cat = lire.catalogueLu('quality', 'obsessions.json', 'tables.json');
+    return ({ qualites, cible }, ctx) => {
+      if (!cible) return;
+      const [q, ...autres] = qualites ?? [];
+      if (!q || autres.length || q.arg !== undefined) {
+        ctx.addIssue({ code: 'custom', path: ['cible'], message: 'La Cible tirée est l’argument d’une seule Qualité, posée sans argument.' });
+        return;
+      }
+      const refuse = groupeTirableRefuse(cible, q.id, specAuCatalogue, cat());
+      if (refuse) ctx.addIssue({ code: 'custom', path: ['cible'], message: `Qualité « ${q.id} » : la table de Cibles « ${cible.table.id} » tire un Groupe absent de sa source d’arguments (« ${refuse} »…).` });
+    };
+  }), { op: { label: "opération" }, qualites: { label: "Qualités posées" }, cible: { label: "Cible tirée" }, auChoix: { label: "Qualité au choix" } }),
   /** `payerEnObjets` — paiement en objets du groupe, tout ou rien : `count` unités du trapping `objet` prises dans les
    *  inventaires des héros (`payerEnObjets`, `noyau/bourseFlow.ts`). */
   payerEnObjets: nommerChamps(z.strictObject({ op: z.literal('payerEnObjets'), objet: objetDonneSchema, count: z.number().int().min(1), portee: porteeDeCotisationSchema.optional() }), { op: { label: "opération"  }, objet: { label: "objet" }, count: { label: "nombre" }, ...metaDeLaCotisation }),
@@ -1567,7 +1584,7 @@ const DECLARATIONS_D_OPS = {
     durationHours: formulaSchema.optional(),
   }, { op: { label: "opération" }, trait: { label: "Trait" }, choix: { label: "Choisir la spécialisation" }, cible: { label: "Cible tirée" }, indicePerSL: { label: "Indice par DR" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationMinutes: { label: "durée en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationHours: { label: "durée en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }, raffinementDeCatalogue((lire) => {
     const { specAuCatalogue } = lire.specialisations('trait');
-    const cat = lire.catalogueLu('trait', 'obsessions.json');
+    const cat = lire.catalogueLu('trait', 'obsessions.json', 'tables.json');
     const lireLeTrait = (id: string) => entreeDe('traits', id, cat());
     return (o, ctx) => {
       const { id, arg } = o.trait as Pick<TraitPose, 'id' | 'arg'>;
@@ -1579,9 +1596,9 @@ const DECLARATIONS_D_OPS = {
       if (arg !== undefined) {
         ctx.addIssue({ code: 'custom', path: ['cible'], message: `Trait « ${id} » : sa Cible est posée (« trait.arg ») ou tirée (« cible »), jamais les deux.` });
       }
-      const absents = GROUPES_TIRABLES[cible.table.id](cat()).filter((g) => !specAuCatalogue(id, g));
-      if (absents.length) {
-        ctx.addIssue({ code: 'custom', path: ['cible'], message: `Trait « ${id} » : la table de Cibles « ${cible.table.id} » tire un Groupe absent du catalogue de spécialisations de ce Trait (« ${absents[0]} »…).` });
+      const refuse = groupeTirableRefuse(cible, id, specAuCatalogue, cat());
+      if (refuse) {
+        ctx.addIssue({ code: 'custom', path: ['cible'], message: `Trait « ${id} » : la table de Cibles « ${cible.table.id} » tire un Groupe absent du catalogue de spécialisations de ce Trait (« ${refuse} »…).` });
       }
     };
   })),

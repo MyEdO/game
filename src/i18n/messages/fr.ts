@@ -5114,6 +5114,7 @@ export const fr = {
   'specSrc.potion': 'Potion',
   'specSrc.symptome': 'Symptôme',
   'specSrc.poison': 'Poison',
+  'specSrc.astre': 'Astre',
   'specSrc.lieu': 'Lieu de la carte',
   'traitArg.range': 'Portée',
   'traitArg.paren': '({what})',

@@ -129,7 +129,7 @@ import {
   fateSaveOrDie,
   constaterDeces,
 } from './fortune';
-import { acquerirTalent } from './careerSlots';
+import { acquerirTalent, refKey } from './careerSlots';
 import {
   contexteDeNaissanceDObjet,
   damageLeatherArmour,
@@ -1953,10 +1953,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const objet = garanti(target.items?.find((it) => it.uid === ctx.objet), ctx.objet ?? o.op, 'objet en jeu');
         const options = o.auChoix ? qualitesAuChoix(o.auChoix, objet, cat) : [];
         if (options.length && ctx.onChoixDeQualite?.(target, o, options, ctx)) break;
-        const lues = new Set(resolveQualities(objet, cat).map((r) => r.id));
-        const posees = (o.qualites ?? options.slice(0, 1).flatMap((id) => fabricationAtoutQuality(id, 1, cat))).filter((q) => {
-          if (lues.has(q.id) && !entreeDe('qualities', q.id, cat)?.capabilities?.repetable) return false;
-          lues.add(q.id);
+        const lues = new Set(resolveQualities(objet, cat).map((r) => refKey(r.id, r.instance.arg)));
+        const nommees = o.qualites ?? options.slice(0, 1).flatMap((id) => fabricationAtoutQuality(id, 1, cat));
+        const tirees = o.cible ? tablesDuTirage(o).map((table) => ({ ...nommees[0], arg: tirerUneCible(table, rng, cat) })) : nommees;
+        const posees = tirees.filter((q) => {
+          const cle = refKey(q.id, q.arg);
+          if (lues.has(cle) && !entreeDe('qualities', q.id, cat)?.capabilities?.repetable) return false;
+          lues.add(cle);
           return true;
         });
         if (!posees.length) break;

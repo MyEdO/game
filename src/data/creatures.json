@@ -856,7 +856,9 @@
     },
     "grantGroups": [
       "bete",
-      "predateur"
+      "predateur",
+      "araignees",
+      "araignees-geantes"
     ],
     "milieux": [
       "foret",
@@ -2010,7 +2012,8 @@
     "grantGroups": [
       "bete",
       "monstres",
-      "predateur"
+      "predateur",
+      "griffons-hippogriffes-et-demigriffons"
     ],
     "milieux": [
       "foret",
@@ -2140,7 +2143,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "dragons"
     ],
     "milieux": [
       "montagne"
@@ -2323,7 +2327,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "geants"
     ],
     "milieux": [
       "montagne",
@@ -2425,7 +2430,8 @@
     "grantGroups": [
       "bete",
       "monstres",
-      "predateur"
+      "predateur",
+      "griffons-hippogriffes-et-demigriffons"
     ],
     "competenceDuCavalier": {
       "id": "chevaucher",
@@ -2532,7 +2538,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "griffons-hippogriffes-et-demigriffons"
     ],
     "competenceDuCavalier": {
       "id": "chevaucher",
@@ -2736,7 +2743,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "jabberslythes"
     ],
     "milieux": [
       "foret"
@@ -2838,7 +2846,8 @@
     "grantGroups": [
       "bete",
       "monstres",
-      "predateur"
+      "predateur",
+      "manticores-et-chimeres"
     ],
     "milieux": [
       "montagne"
@@ -2918,7 +2927,8 @@
     "grantGroups": [
       "bete",
       "monstres",
-      "sujets-de-dressage"
+      "sujets-de-dressage",
+      "pegases"
     ],
     "milieux": [
       "montagne"
@@ -3242,7 +3252,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "montagne",
@@ -3444,7 +3455,8 @@
       "armurePortee": true
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -3537,7 +3549,8 @@
       "armurePortee": true
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -3621,7 +3634,8 @@
       "tenue": "nu"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -3691,7 +3705,8 @@
       "armurePortee": true
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne",
@@ -3917,7 +3932,8 @@
       "species": "banshee"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -4112,7 +4128,8 @@
       "species": "fantome"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -4377,7 +4394,8 @@
       "species": "spectre-de-cairn"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere"
@@ -4470,7 +4488,8 @@
       "species": "squelette"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "cimetiere",
@@ -4697,7 +4716,8 @@
       "tenue": "mendiant"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "cimetiere",
@@ -5428,7 +5448,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "source": {
@@ -5510,7 +5531,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "source": {
@@ -5737,7 +5759,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -5831,7 +5854,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -5925,7 +5949,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ]
   },
   {
@@ -6025,7 +6050,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ]
   },
   {
@@ -10826,7 +10852,8 @@
     "grantGroups": [
       "predateur",
       "bete",
-      "monstres"
+      "monstres",
+      "manticores-et-chimeres"
     ],
     "milieux": [
       "montagne"
@@ -13732,7 +13759,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Middenheim ne place pas le spectre ; esprit mort-vivant, rangé comme le fantôme."
-    }
+    },
+    "grantGroups": [
+      "morts-vivants-etheres"
+    ]
   },
   {
     "id": "loup-blanc",
@@ -14627,7 +14657,10 @@
     },
     "appearance": {
       "species": "babrakkos"
-    }
+    },
+    "grantGroups": [
+      "morts-vivants-etheres"
+    ]
   },
   {
     "id": "grain-d-achillee",
@@ -19938,7 +19971,10 @@
         "page": 145,
         "note": "MDG 16 l.197"
       }
-    }
+    },
+    "grantGroups": [
+      "morts-vivants-etheres"
+    ]
   },
   {
     "id": "hydre-d-os",
@@ -25611,7 +25647,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ]
   },
   {
@@ -25692,7 +25729,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ]
   },
   {
@@ -49922,7 +49960,8 @@
     },
     "grantGroups": [
       "bete",
-      "predateur"
+      "predateur",
+      "araignees"
     ],
     "milieux": [
       "foret",
@@ -50075,7 +50114,9 @@
     },
     "grantGroups": [
       "bete",
-      "predateur"
+      "predateur",
+      "araignees",
+      "araignees-geantes"
     ],
     "milieux": [
       "foret",
@@ -50231,7 +50272,9 @@
     },
     "grantGroups": [
       "bete",
-      "predateur"
+      "predateur",
+      "araignees",
+      "araignees-geantes"
     ],
     "milieux": [
       "foret",
@@ -50413,7 +50456,9 @@
     },
     "grantGroups": [
       "bete",
-      "predateur"
+      "predateur",
+      "araignees",
+      "araignees-geantes"
     ],
     "milieux": [
       "foret",
@@ -55530,7 +55575,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -55666,7 +55712,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -55805,7 +55852,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -55953,7 +56001,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -56104,7 +56153,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -56243,7 +56293,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -56400,7 +56451,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -56565,7 +56617,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -56739,7 +56792,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -56913,7 +56967,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -57017,7 +57072,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -57120,7 +57176,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -57242,7 +57299,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -57389,7 +57447,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -57545,7 +57604,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -57712,7 +57772,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -57879,7 +57940,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -57991,7 +58053,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58107,7 +58170,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58245,7 +58309,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58380,7 +58445,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58532,7 +58598,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58696,7 +58763,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -58857,7 +58925,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -59019,7 +59088,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -66401,7 +66471,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -66581,7 +66652,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -66762,7 +66834,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -66946,7 +67019,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -67129,7 +67203,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -67339,7 +67414,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -67617,7 +67693,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -67848,7 +67925,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -68123,7 +68201,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -68311,7 +68390,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -68540,7 +68620,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -68846,7 +68927,8 @@
       "species": "snotling"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -69030,7 +69112,8 @@
       "species": "snotling"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -69194,7 +69277,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -69380,7 +69464,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -69571,7 +69656,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -69749,7 +69835,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -69985,7 +70072,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -70260,7 +70348,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -70460,7 +70549,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -70680,7 +70770,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -71081,7 +71172,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "montagne",
@@ -71265,7 +71357,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "montagne",
@@ -71483,7 +71576,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "montagne",
@@ -71716,7 +71810,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "montagne",
@@ -71946,7 +72041,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "marais"
@@ -72202,7 +72298,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "marais"
@@ -72485,7 +72582,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "marais"
@@ -74572,7 +74670,8 @@
       "species": "zombie"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "cimetiere",
@@ -74701,7 +74800,8 @@
       "species": "zombie"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "cimetiere",
@@ -74841,7 +74941,8 @@
       "species": "zombie"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "cimetiere",
@@ -74978,7 +75079,8 @@
       "species": "zombie"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "cimetiere",
@@ -75173,7 +75275,8 @@
       "species": "squelette"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "cimetiere",
@@ -75382,7 +75485,8 @@
       "species": "squelette"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "cimetiere",
@@ -75727,7 +75831,8 @@
       "species": "fantome"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -75899,7 +76004,8 @@
       "species": "fantome"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -76101,7 +76207,8 @@
       "species": "spectre-middenheim"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -76276,7 +76383,8 @@
       "species": "banshee"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -76499,7 +76607,8 @@
       "species": "spectre-middenheim"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ],
     "milieux": [
       "cimetiere",
@@ -76809,7 +76918,8 @@
       "species": "cheval"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "provenanceDesMilieux": {
       "maison": "Monture morte-vivante menée par son cavalier : jamais rencontrée au hasard."
@@ -78813,7 +78923,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "tigres-a-dents-de-sabre",
@@ -79073,7 +79186,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "skinks",
@@ -79156,7 +79272,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "cameleons",
@@ -79248,7 +79367,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "slann",
@@ -79318,7 +79440,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "terradons",
@@ -81445,7 +81570,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Homme-lézard de Lustrie, de la jungle (Lustria 82 l.9)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "momies",
@@ -82647,7 +82775,8 @@
       "species": "homme-arbre"
     },
     "grantGroups": [
-      "monstres"
+      "monstres",
+      "farfadets-dryades-lemures-et-hommes-arbres"
     ],
     "milieux": [
       "foret"
@@ -83236,7 +83365,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -83320,7 +83450,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -83419,7 +83550,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -83516,7 +83648,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -83617,7 +83750,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -83709,7 +83843,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -83793,7 +83928,8 @@
     },
     "grantGroups": [
       "demon",
-      "slaanesh"
+      "slaanesh",
+      "demons-de-slaanesh"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -83971,7 +84107,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -84078,7 +84215,8 @@
     },
     "grantGroups": [
       "demon",
-      "khorne"
+      "khorne",
+      "demons-de-khorne"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -84183,7 +84321,8 @@
     },
     "grantGroups": [
       "demon",
-      "tzeentch"
+      "tzeentch",
+      "demons-de-tzeentch"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
@@ -85803,7 +85942,8 @@
       "species": "choses-du-bois-mort"
     },
     "grantGroups": [
-      "monstres"
+      "monstres",
+      "farfadets-dryades-lemures-et-hommes-arbres"
     ],
     "milieux": [
       "foret"
@@ -87198,7 +87338,8 @@
       "species": "farfadet"
     },
     "grantGroups": [
-      "monstres"
+      "monstres",
+      "farfadets-dryades-lemures-et-hommes-arbres"
     ],
     "milieux": [
       "foret"
@@ -87281,7 +87422,8 @@
       "species": "zombie"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies"
     ],
     "milieux": [
       "souterrain"
@@ -87571,7 +87713,9 @@
       "species": "dragon"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "squelettes-et-zombies",
+      "dragons"
     ],
     "provenanceDesMilieux": {
       "maison": "Monture morte-vivante d’un seigneur vampire : jamais rencontrée au hasard."
@@ -90734,7 +90878,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "jungle",
@@ -91251,7 +91396,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Garde d’une cité-temple de la jungle lustrienne (Lustria 82 l.9)."
-    }
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "lockhund-du-hochland",
@@ -96387,7 +96535,8 @@
       "species": "banshee"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "morts-vivants-etheres"
     ]
   },
   {
@@ -96602,7 +96751,10 @@
     "appearance": {
       "species": "skink"
     },
-    "followsCharacterRules": true
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "crotaz-l",
@@ -96778,7 +96930,10 @@
     "appearance": {
       "species": "homme-lezard"
     },
-    "followsCharacterRules": true
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "serpents-de-sotek",
@@ -96992,7 +97147,8 @@
     },
     "grantGroups": [
       "demon",
-      "nurgle"
+      "nurgle",
+      "demons-de-nurgle"
     ]
   },
   {
@@ -98904,7 +99060,10 @@
     "appearance": {
       "species": "skink"
     },
-    "followsCharacterRules": true
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "hommes-lezards"
+    ]
   },
   {
     "id": "tlat-l",
@@ -99357,7 +99516,9 @@
       "species": "araignee-geante"
     },
     "grantGroups": [
-      "bete"
+      "bete",
+      "araignees",
+      "araignees-geantes"
     ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."

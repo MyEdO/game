@@ -16102,14 +16102,151 @@
         },
         "ops": [
           {
-            "op": "poserDesQualites",
-            "qualites": [
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 9
+            },
+            "entries": [
               {
-                "id": "rites-miraculeux"
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "rites-miraculeux",
+                        "arg": "manann"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "rites-miraculeux",
+                        "arg": "morr"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 3,
+                "max": 3,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "rites-miraculeux",
+                        "arg": "myrmidia"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 4,
+                "max": 4,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "rites-miraculeux",
+                        "arg": "ranald"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 5,
+                "max": 5,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "rites-miraculeux",
+                        "arg": "rhya"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 6,
+                "max": 6,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "rites-miraculeux",
+                        "arg": "sigmar"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 7,
+                "max": 7,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "rites-miraculeux",
+                        "arg": "taal"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 8,
+                "max": 8,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "rites-miraculeux",
+                        "arg": "ulric"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 9,
+                "max": 9,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "rites-miraculeux",
+                        "arg": "verena"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
-        ]
+        ],
+        "maison": "Le livre laisse le choix du dieu : il se tire à parts égales parmi les dieux des cultes de l’Empire, ceux que tire Grand Procession (CRB 046 l.9), sans Shallya (ADE II 04 l.159). Lecture révisable."
       },
       {
         "min": 36,
@@ -16349,10 +16486,56 @@
         },
         "ops": [
           {
-            "op": "poserDesQualites",
-            "qualites": [
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 10
+            },
+            "entries": [
               {
-                "id": "puissance-d-un-astre"
+                "min": 1,
+                "max": 6,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "puissance-d-un-astre",
+                        "arg": "soleil"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 7,
+                "max": 9,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "puissance-d-un-astre",
+                        "arg": "mannslieb"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 10,
+                "max": 10,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "puissance-d-un-astre",
+                        "arg": "morrslieb"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -16657,6 +16840,261 @@
             ]
           }
         ]
+      }
+    ]
+  },
+  {
+    "id": "creature-aleatoire",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Créature aléatoire",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tableau-de-creature-aleatoire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "c17a3dd134a96906"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 19,
+        "id": "gobelins-et-snotlings",
+        "label": "Gobelins et snotlings",
+        "ops": []
+      },
+      {
+        "min": 20,
+        "max": 29,
+        "id": "orcs",
+        "label": "Orcs",
+        "ops": []
+      },
+      {
+        "min": 30,
+        "max": 32,
+        "id": "demons-de-tzeentch",
+        "label": "Démons de Tzeentch",
+        "ops": []
+      },
+      {
+        "min": 33,
+        "max": 35,
+        "id": "demons-de-nurgle",
+        "label": "Démons de Nurgle",
+        "ops": []
+      },
+      {
+        "min": 36,
+        "max": 38,
+        "id": "demons-de-khorne",
+        "label": "Démons de Khorne",
+        "ops": []
+      },
+      {
+        "min": 39,
+        "max": 40,
+        "id": "demons-de-slaanesh",
+        "label": "Démons de Slaanesh",
+        "ops": []
+      },
+      {
+        "min": 41,
+        "max": 55,
+        "id": "demon",
+        "label": "Démons (Tous)",
+        "ops": []
+      },
+      {
+        "min": 56,
+        "max": 58,
+        "id": "homme-bete",
+        "label": "Hommes-bêtes",
+        "ops": []
+      },
+      {
+        "min": 59,
+        "max": 62,
+        "id": "squelettes-et-zombies",
+        "label": "Squelettes et zombies",
+        "ops": []
+      },
+      {
+        "min": 63,
+        "max": 65,
+        "id": "morts-vivants-etheres",
+        "label": "Morts-vivants éthérés",
+        "ops": []
+      },
+      {
+        "min": 66,
+        "max": 69,
+        "id": "skaven",
+        "label": "Skavens et leurs infâmes semblables",
+        "ops": []
+      },
+      {
+        "min": 70,
+        "max": 73,
+        "id": "vampires",
+        "label": "Vampires",
+        "ops": []
+      },
+      {
+        "min": 74,
+        "max": 75,
+        "id": "hommes-lezards",
+        "label": "Hommes-lézards",
+        "ops": []
+      },
+      {
+        "min": 76,
+        "max": 78,
+        "id": "trolls",
+        "label": "Trolls",
+        "ops": []
+      },
+      {
+        "min": 79,
+        "max": 81,
+        "id": "humain",
+        "label": "Humains",
+        "ops": []
+      },
+      {
+        "min": 82,
+        "max": 82,
+        "id": "halfling",
+        "label": "Halflings",
+        "ops": []
+      },
+      {
+        "min": 83,
+        "max": 83,
+        "id": "ogre",
+        "label": "Ogres",
+        "ops": []
+      },
+      {
+        "min": 84,
+        "max": 84,
+        "id": "nain",
+        "label": "Nains",
+        "ops": []
+      },
+      {
+        "min": 85,
+        "max": 85,
+        "id": "elfe",
+        "label": "Elfes",
+        "ops": []
+      },
+      {
+        "min": 86,
+        "max": 86,
+        "id": "geants",
+        "label": "Géants",
+        "ops": []
+      },
+      {
+        "min": 87,
+        "max": 88,
+        "id": "farfadets-dryades-lemures-et-hommes-arbres",
+        "label": "Farfadets, dryades, lémures, hommes arbres",
+        "ops": []
+      },
+      {
+        "min": 89,
+        "max": 90,
+        "id": "sans-raison",
+        "label": "Bêtes",
+        "ops": []
+      },
+      {
+        "min": 91,
+        "max": 91,
+        "id": "araignees",
+        "label": "Araignées",
+        "ops": []
+      },
+      {
+        "min": 92,
+        "max": 92,
+        "id": "mutants",
+        "label": "Mutants",
+        "ops": []
+      },
+      {
+        "min": 93,
+        "max": 93,
+        "id": "veritables-fideles",
+        "label": "Véritables fidèles",
+        "ops": []
+      },
+      {
+        "min": 94,
+        "max": 94,
+        "id": "lanceurs-de-sorts",
+        "label": "Lanceurs de sorts",
+        "ops": []
+      },
+      {
+        "min": 95,
+        "max": 95,
+        "id": "araignees-geantes",
+        "label": "Araignées géantes",
+        "ops": []
+      },
+      {
+        "min": 96,
+        "max": 96,
+        "id": "manticores-et-chimeres",
+        "label": "Manticores, chimères",
+        "ops": []
+      },
+      {
+        "min": 97,
+        "max": 97,
+        "id": "pegases",
+        "label": "Pégases",
+        "ops": []
+      },
+      {
+        "min": 98,
+        "max": 98,
+        "id": "griffons-hippogriffes-et-demigriffons",
+        "label": "Griffons, hippogriffes, demigriffons",
+        "ops": []
+      },
+      {
+        "min": 99,
+        "max": 99,
+        "id": "dragons",
+        "label": "Dragons",
+        "ops": []
+      },
+      {
+        "min": 100,
+        "max": 100,
+        "id": "jabberslythes",
+        "label": "Jabberslythes",
+        "ops": []
       }
     ]
   }

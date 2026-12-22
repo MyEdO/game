@@ -152,8 +152,8 @@ const NOMMES = [
   // `structureAppearance.dessins` (#6457) : la pièce d'arête dessinée, et sa place dans une ouverture de plusieurs arêtes.
   'mur|mur--gauche|mur--milieu|mur--droite|porte-fermee|porte-fermee--gauche|porte-fermee--milieu|porte-fermee--droite|porte-ouverte|porte-ouverte--gauche|porte-ouverte--milieu|porte-ouverte--droite|fenetre|fenetre--gauche|fenetre--milieu|fenetre--droite|fenetre-close|fenetre-close--gauche|fenetre-close--milieu|fenetre-close--droite|breche|breche--gauche|breche--milieu|breche--droite|echelle|echelle--gauche|echelle--milieu|echelle--droite',
   'nord|sud|est|ouest',
-  // `tablesDeCiblesSchema` : les tables de Cibles d'un Trait octroyé (EDOC 12 l.170).
-  'obsessions',
+  // `tablesDeCiblesSchema` : les tables de Cibles d'un Trait octroyé ou d'une Qualité (EDOC 12 l.170 ; ADE II 04 l.118-133).
+  'obsessions|creature-aleatoire',
   // `windAspectSchema` (MDG 13 l.267-270).
   'arriere|lateral|face',
   'atout|defaut',
@@ -376,7 +376,7 @@ const NOMMES = [
   'noise|magic',
   'soi|allie|adversaire|groupe|neutre|hostile',
   'target|caster',
-  'weaponGroupsMelee|weaponGroupsRanged|winds|arcaneDomains|cultBlessings|cultMiracles|cultChaos|seaShanties|ciblesPsy|groupesDAppartenance|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|potions|remedes|poisons|lieuxDeLaCarte',
+  'weaponGroupsMelee|weaponGroupsRanged|winds|arcaneDomains|cultBlessings|cultMiracles|cultChaos|seaShanties|ciblesPsy|groupesDAppartenance|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|astres|potions|remedes|poisons|lieuxDeLaCarte',
   'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre|joursSansManger',
   'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onDayStart|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed',
   'soi|victime|engages|empoigne',
