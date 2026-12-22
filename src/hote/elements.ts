@@ -195,6 +195,8 @@ export interface Entite {
   charge?: ChampDuKit<Jauge>;
   /** les contenances nommées d'une chose : ce qu'elle compte, avec son nom ; absent : elle n'en a pas. */
   compteurs?: ChampDuKit<Puce[]>;
+  /** le Test spectaculaire d'une armée ce Round, et la Puissance qu'il ôte à l'autre ; absent : à jouer. */
+  choc?: ChampDuKit<{ jet: Jet; ote: string }>;
   /** l'id de son dessin au registre des icônes (`src/data/schemas/icons`), absent sans dessin. */
   icone?: ChampDuKit<string>;
   /** le lieu de la ville où elle se joue (`LieuDuGeste`) ; absent : aucun en particulier. */
@@ -290,7 +292,7 @@ export interface Bouton {
    *  (`ecrans`) ou le retour au lieu (`retour`). Le kit le rend, Godot non (`ChampDuKit`). */
   place?: ChampDuKit<'action' | 'situation' | 'gestes' | 'outils' | 'champ' | 'etat' | 'fin' | 'ecrans' | 'retour'>;
   /** l'id de ce où s'ancre l'offre qu'il joue : l'entité du champ de sa pastille (`place` `champ`), l'État de l'actif
-   *  (`place` `etat`), le lieu de la carte où mène un départ. Le kit le rend, Godot non (`ChampDuKit`). */
+   *  (`place` `etat`), le lieu de la carte où mène un départ, le héros qu'il poste ou qui le joue à la bataille. Le kit le rend, Godot non (`ChampDuKit`). */
   sur?: ChampDuKit<string>;
   /** le lieu de la ville où l'interlude le joue (`LieuDuGeste`). */
   lieu?: ChampDuKit<LieuDuGeste>;

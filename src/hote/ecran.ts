@@ -991,9 +991,10 @@ const TON_DE_L_ISSUE = { allie: 'reussite', ennemi: 'echec' } as const satisfies
  *  de ses Tests ce Round, son terrain et sa Menace, puis chaque Scène en entité, son effet (sa description au détail),
  *  sa position, ses postes en choix (chaque PJ libre pressé quand il y est posté) et son engagement fermé avec sa
  *  raison ; l'aléa du Round, ou les gestes qui le tirent ; les gestes du Round ; l'issue. */
-function champDeBataille(etat: Jeu): Element[] {
+function champDeBataille(etat: Jeu & { readonly catalogue?: Catalogue }): Element[] {
   const b = batailleEnVue(etat);
   if (!b) return [];
+  const cat = catalogueDu(etat);
   return [
     ...(b.round ? [ligne('bataille/round', b.round)] : []),
     ...b.armees.map((a): Entite => ({
@@ -1002,17 +1003,21 @@ function champDeBataille(etat: Jeu): Element[] {
         jauge('puissance', t('ecran.bataille.puissance'), [a.puissance, a.max], t('ecran.bataille.depart', { puissance: a.puissance, depart: a.depart })),
         ...(a.bonus ? [puce('bonus', t('ecran.bataille.bonus'), avecSigne(a.bonus))] : []),
       ],
+      ...(a.choc ? { choc: { ote: String(a.choc.ote), jet: jet('choc', {
+        libelle: t('ecran.bataille.puissance'), cible: t('ecran.jet.cible', { cible: a.choc.puissance }), resultat: String(a.choc.jet), dr: t('ecran.jet.dr', { dr: avecSigne(a.choc.dr) }),
+        ...verdictDuTest(a.choc.reussi), modificateurs: a.choc.bonus ? [puce('bonus', t('ecran.bataille.bonus'), avecSigne(a.choc.bonus))] : [],
+      }) } } : {}),
     })),
     ...(b.terrain ? [ligne('bataille/terrain', b.terrain)] : []),
     ...(b.menace ? [ligne('bataille/menace', t('ecran.bataille.menace', { penalite: b.menace }), 'alerte')] : []),
     ...b.scenes.map((sc): Entite => ({
-      type: 'entite', id: `scene/${sc.id}`, ton: sc.resolue ? 'reussite' : 'neutre', nom: sc.libelle,
+      type: 'entite', id: `scene/${sc.id}`, ton: sc.resolue ? 'reussite' : 'neutre', nom: sc.libelle, icone: sc.icone,
       elements: [
-        puce('effet', sc.effet, null, sc.desc),
+        { ...puce('effet', sc.effet, null, sc.desc), apercu: apercuDuRenvoyable(renvoyable('activities', sc.id, sc.libelle, cat), cat) },
         ...(sc.position ? [puce('position', sc.position, null)] : []),
         ...(sc.postes ? [{
           type: 'choix', id: 'postes', ton: 'neutre', libelle: t('ecran.bataille.postes'), focus: false, refus: null,
-          valeurs: sc.postes.map((p, i): Bouton => ({ type: 'bouton', id: String(i), libelle: p.nom, jeu: { type: p.geste.verbe, args: p.geste.args }, presse: p.poste, focus: false, detail: null, touche: null, refus: null })),
+          valeurs: sc.postes.map((p, i): Bouton => ({ type: 'bouton', id: String(i), libelle: p.nom, jeu: { type: p.geste.verbe, args: p.geste.args }, presse: p.poste, focus: false, detail: null, touche: null, refus: null, sur: p.id, ...(p.test ? { exige: `${p.test.test} · ${t('ecran.jet.cible', { cible: p.test.cible })}` } : {}) })),
         } satisfies Choix] : []),
         boutonDuNoyau('engager', sc.engager),
       ],
@@ -1021,10 +1026,10 @@ function champDeBataille(etat: Jeu): Element[] {
     ...(b.tirerAlea ? [boutonDuNoyau('bataille/tirerAlea', b.tirerAlea)] : []),
     ...(b.choisirAlea.length ? [{
       type: 'liste', id: 'bataille/choisirAlea', ton: 'neutre', libelle: t('ecran.bataille.choisirAlea'), focus: false, refus: null,
-      valeurs: b.choisirAlea.map((g, i) => boutonDuNoyau(String(i), g)),
+      valeurs: b.choisirAlea.map((g, i): Bouton => ({ ...boutonDuNoyau(String(i), g), apercu: { nom: g.libelle, nature: t('ecran.bataille.facteur'), texte: g.texte } })),
     } satisfies Choix] : []),
-    ...b.gestes.map((g, i) => boutonDuNoyau(`bataille/geste/${i}`, g)),
-    ...(b.issue ? [ligne('bataille/issue', b.issue.texte, b.issue.gagnant ? TON_DE_L_ISSUE[b.issue.gagnant] : 'neutre')] : []),
+    ...b.gestes.map((g, i): Bouton => ({ ...boutonDuNoyau(`bataille/geste/${i}`, g), ...(g.heros ? { sur: g.heros } : {}) })),
+    ...(b.issue ? [ligne('bataille/issue', b.issue.texte, b.issue.gagnant ? TON_DE_L_ISSUE[b.issue.gagnant] : 'neutre', b.issue.rounds)] : []),
   ];
 }
 

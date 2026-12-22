@@ -22,6 +22,7 @@ import { auxSeparateurs, separateur } from './listes';
 import { d10 } from './marques';
 import { defile } from './pages';
 import { calque } from './paysage';
+import { recitDeLaScene } from './scene';
 import { ligne, rubrique, sousTitre, titre } from './textes';
 import { carteDeLaValeur, fenetreDeCombat } from './tour';
 
@@ -80,8 +81,7 @@ export function recitDeLaJournee(corps: Corps, avis = ''): string {
   const dernier = textes[textes.length - 1];
   const temps = lignes.filter((l) => l.id === 'mer/temps' || l.id.startsWith('fleuve/'));
   const [sur, dits] = dernier ? [ligneDe(corps, dernier.id.replace(/\/texte$/, '')), [dernier]] : [undefined, temps];
-  if (!dits.length && !avis) return '';
-  return `<div id="recit" data-piece="recit" ${place(CADRES.recit)}>${avis}${dits.length ? `${rubrique({ texte: sur ? auxSeparateurs(sur.evenement?.titre ?? sur.texte) : MOTS.journee })}${dits.map((l) => `<p class="ombre" data-texte="recit">${esc(l.texte)}</p>`).join('')}` : ''}</div>`;
+  return recitDeLaScene({ sur: sur?.evenement?.titre ?? sur?.texte ?? MOTS.journee, textes: dits.map((l) => l.texte), avis });
 }
 
 /** Les points de la frise du trajet (`voyage/frise`), chacun sa part de la route. */

@@ -63,8 +63,6 @@
 
   /* ───────── les mots et les valeurs ───────── */
   const echapper = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  /* un d100 sur deux chiffres, `00` pour cent */
-  const d100 = (n) => String(n % 100).padStart(2, '0');
   const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
   /* ───────── le combat ───────── */
@@ -72,117 +70,6 @@
   /* le camp d'un combattant : l'ennemi se passe, le héros ou le PNJ suit son buste (`CAMP`, `gestes.js`) */
   const campDe = (id) => (qui(id).ennemi ? 'ennemi' : undefined);
   const portraitDe = (id, taille = 'grand', choisi = false) => portraitDuBuste(qui(id).buste, { camp: campDe(id), taille, choisi });
-
-  /* le camp d'un testeur, à gauche ou en miroir à droite : son poste, son Test et son seuil, ses dés posés ou tombés */
-  const testeur = (t, cote = '') => {
-    const des = t.jet?.des ?? t.des;
-    const faces = des ? des.map(String) : ['', ''];
-    const sens = t.jet?.reussite ? 'reussite' : 'echec';
-    return Kit.campDuTesteur({
-      cote, portrait: portraitDe(t.qui), nom: echapper(qui(t.qui).nom), ligne: `${t.poste ? `${echapper(t.poste)}${Kit.separateur()}` : ''}${echapper(t.test)}`, seuil: `≤ ${t.seuil ?? '?'}`,
-      des: cote ? faces.reverse() : faces,
-      total: t.jet ? d100(t.jet.des[0] + t.jet.des[1]) : null, dr: t.jet ? `DR ${Kit.avecSigne(t.jet.dr)}` : '',
-      sens, mot: MOT_DU_VERDICT[sens],
-    });
-  };
-  /* le héros qui choisit sans dé : ce qui le met en jeu */
-  const MISES = {
-    decidePour: (m) => `décide pour ${echapper(m.decidePour)}`,
-    testeur: () => 'Portera le Test',
-  };
-  const sansDe = (h) => {
-    const mise = Object.keys(MISES).find((k) => k in h.mise);
-    return `<div class="camp">${portraitDe(h.qui)}<div>${Kit.nom({ texte: echapper(qui(h.qui).nom) })}${Kit.sousTitre({ texte: MISES[mise](h.mise) })}</div></div>`;
-  };
-  const HEROS = { testeur: (h) => testeur(h), heros: sansDe };
-  /* à droite : l'autre camp, ce que le jet vise */
-  const AUTRES = {
-    testeur: (a) => testeur(a, 'droite'),
-  };
-
-  /* une carte de choix : son nom ou le combattant qu'elle nomme, son détail ligne à ligne (une ligne en liste quand il y tient), sa marque */
-  const ligneDeCarte = (l) => (typeof l === 'string' ? echapper(l)
-    : 'seuil' in l ? `${echapper(l.test)}${Kit.separateur()}≤&nbsp;${l.seuil}`
-      : 'prix' in l ? prix(l.prix)
-        : `${echapper(l.mesure)} ${l.valeur} / ${l.sur}`);
-  const carteDe = (c) => {
-    const lignes = c.detail.map(ligneDeCarte);
-    const marque = c.marque ? echapper(c.marque.nom) : '';
-    return Kit.carte({ nom: echapper(c.nom ?? qui(c.qui).nom), sous: lignes.join(`${Kit.separateur()}<br>`), attrs: '', armee: !!c.choisie, fermee: !!c.refus, bulle: c.refus && c.survol ? raison(echapper(c.refus)) : '', funeste: !!c.funeste, marque, portrait: c.qui ? portraitDuBuste(qui(c.qui).buste, { camp: campDe(c.qui) }) : '' });
-  };
-  /* au-delà de trois cartes, la liste se pagine par trois, à la page de la carte choisie (`../dispositions.md`, « Débordement ») */
-  const PAR_PAGE = 3;
-  const cartesDu = (g) => Kit.cartesPaginees(g.cartes.map(carteDe), g.cartes.findIndex((c) => c.choisie), PAR_PAGE, { precedent: dessin('gauche'), suivant: dessin('droite') });
-  /* le mot générique de l'issue d'un jet tombé, du point de vue de celui qui agit (`../combat.md`, « À valider ») */
-  const MOT_DU_VERDICT = { reussite: 'Réussite', echec: 'Échec' };
-  /* le pictogramme qui identifie chaque genre de conséquence ; un genre sans pictogramme écrit son nom et le signale
-     (`../combat.md`, « À valider ») */
-  const PICTO_DE_LA_CONSEQUENCE = { retard: 'sablier' };
-  const NOM_DE_LA_CONSEQUENCE = { etat: 'État', retard: 'Retard' };
-  const UNITE_DE_LA_CONSEQUENCE = { retard: ' j' };
-  /* une conséquence en pièce du kit : le pictogramme de son genre, sa valeur signée ; son nom (celui de l'État qu'elle
-     pose) et son détail au survol */
-  const consequenceDe = (c, k, survol) => {
-    const icone = PICTO_DE_LA_CONSEQUENCE[c.genre];
-    const valeur = `${Kit.avecSigne(c.valeur)}${UNITE_DE_LA_CONSEQUENCE[c.genre] ?? ''}`;
-    const nom = c.detail && c.genre === 'etat' ? echapper(c.detail) : NOM_DE_LA_CONSEQUENCE[c.genre];
-    return { icone: icone ? Kit.picto(dessin(icone), 17, '', 1.8) : null, nom, valeur, ton: c.ton ?? '',
-      bulle: survol === k ? raison([nom, c.genre !== 'etat' && c.detail && echapper(c.detail)].filter(Boolean).join(Kit.separateur())) : '' };
-  };
-  const jourDuVoyage = () => (etat.titre?.jourDeVoyage ? `${Kit.separateur()}${jourDe(etat.titre.jourDeVoyage, etat.decor)}` : '');
-  /* le centre de la fenêtre, et ce qu'il demande à sa mise en page (`combat/combat.css`, `combat-suite/suite.css`) */
-  const CENTRES = {
-    /* un jet tombé : son verdict, l'autre camp à droite quand la fenêtre le porte */
-    issue: (c) => Kit.verdict({
-      sous: `${echapper(c.sur)}${jourDuVoyage()}`,
-      mot: MOT_DU_VERDICT[c.verdict], sens: c.verdict, consequences: Kit.consequences(c.consequences.map((x, k) => consequenceDe(x, k, c.survol))),
-      dr: c.drNet === undefined ? `DR ${Kit.avecSigne(c.dr)}` : `DR net ${Kit.avecSigne(c.drNet)}`,
-      phrase: echapper(c.phrase),
-    }),
-    choix: (c, f) => {
-      /* une carte par emplacement, ce que le choix vise à la place du troisième ; au-delà, la liste paginée tient la
-         place des emplacements */
-      const cartes = c.groupes.flatMap((g) => g.cartes.map(carteDe));
-      const lieu = cartes.length + (f.autre ? 1 : 0) > PAR_PAGE ? { large: cartesDu(c.groupes[0]) }
-        : Object.fromEntries([...(f.autre ? [['cible', AUTRES[f.autre.role](f.autre, 'cible')]] : []), ...cartes.map((html, k) => [`carte-${k + 1}`, html])]);
-      return { ...lieu, droite: undefined };
-    },
-    consigne: (c) => Kit.glose({ texte: echapper(c.consigne), variante: 'consigne', cle: 'consigne' }),
-    tests: (c) => {
-      const nom = (l) => `${echapper(qui(l.qui).nom)}${l.poste ? `, ${echapper(l.poste)}` : ''}${Kit.separateur()}${echapper(l.test)} ≤ ${l.seuil}${l.de === undefined ? '' : `${Kit.separateur()}dé ${l.de}`}`;
-      const issue = (l) => (l.dr !== undefined
-        ? `${l.de !== undefined && l.dr < 0 ? `échec${Kit.separateur()}` : ''}${Kit.avecSigne(l.dr)} DR${l.double ? `, compte double : ${Kit.avecSigne(2 * l.dr)}` : ''}`
-        : [l.attente && echapper(l.attente), l.double && 'compte double', l.bonus && `Mouvement ${l.bonus.mouvement} : ${Kit.avecSigne(l.bonus.dr)} DR`].filter(Boolean).join(Kit.separateur()));
-      const somme = c.lignes.reduce((t, l) => t + (l.dr ?? 0) * (l.double ? 2 : 1), 0);
-      /* un lanceur par case fixe : son portrait, son seuil, son DR (ou ce qu'il attend) ; qui, son poste, son Test et
-         le détail de l'issue dans la bulle du survol (fiche `user-doctrine-icone-identifie-survol-detaille`) */
-      const bref = (l) => (l.dr !== undefined ? `${Kit.avecSigne(l.dr)} DR${l.double ? ' ×2' : ''}` : `${l.attente ? echapper(l.attente) : ''}${l.double ? ' ×2' : ''}`);
-      return { large: `<div id="verdict" class="tests"><div class="tete">${Kit.titre({ texte: echapper(c.nom) })}${Kit.sousTitre({ texte: echapper(c.test) })}</div>
-        <div class="lanceurs">${c.lignes.map((l) => `<div class="lanceur${l.courant ? ' courant en-cours' : ''}">${portraitDe(l.qui, 'menu')}<div><b class="gothique">≤ ${l.seuil}</b><span>${bref(l)}</span></div>${raison(`${nom(l)} : ${issue(l)}`, { survolee: false })}</div>`).join('')}</div>
-        <table>${c.regle ? Kit.ligne({ libelle: echapper(c.regle.texte), valeur: echapper(c.regle.effet), variante: 'tabulaire' }) : ''}${c.somme ? Kit.ligne({ libelle: 'Somme', valeur: `${Kit.avecSigne(somme)} DR`, variante: 'tabulaire', format: 'nombre', etat: 'somme' }) : ''}</table></div>` };
-    },
-    /* le Test simple avant le dé : ce qui le pose et le jour du voyage où il tombe, ce qu'il décide */
-    simple: (c) => Kit.reglage({ sous: `${echapper(c.sur)}${jourDuVoyage()}`, mot: 'Test simple', phrase: echapper(c.phrase) }),
-  };
-  /* le pictogramme qui identifie chaque réserve d'un héros, et l'Expérience (`../combat.md`, « À valider ») */
-  const PICTO_DE_LA_RESERVE = { destin: 'noeud', chance: 'etoile', resilience: 'coeur', determination: 'poing', experience: 'livre' };
-  /* le jeton d'une réserve : son pictogramme ; son nom au survol, sa bulle ouverte quand le survol est figé */
-  const jetonDe = (r) => ({ valeur: r.valeur, icone: Kit.picto(dessin(PICTO_DE_LA_RESERVE[r.id]), 20, '', 1.8), nom: echapper(r.nom), bulle: r.survol ? raison(`${echapper(r.nom)} : ${r.valeur}`) : '' });
-  /* les gestes : la réserve dépensée à gauche, la plaque principale en premier, la raison d'un refus au survol */
-  const gestesDe = (f) => [f.gestes.map((g) => Kit.plaque(echapper(g.libelle), '', { armee: !!g.principal, fermee: !!g.refus, taille: 'geste', bulle: g.refus && g.survol ? raison(echapper(g.refus)) : '' })),
-    `${f.reserves.length ? Kit.reserves(f.reserves.map(jetonDe)) : ''}`];
-  /* les héros qui peuvent porter le Test, au bout des gestes, celui qui le porte choisi */
-  const testeursDu = (h) => Kit.testeurs('Testeur', h.parmi.map((id) => ({ portrait: portraitDuBuste(qui(id).buste, { taille: 'menu', choisi: id === h.qui }), choisi: id === h.qui })));
-  /* la fenêtre : le héros à gauche, ce que le centre pose (le centre seul, ou ses places), l'autre camp à droite, les
-     héros parmi lesquels le testeur se désigne au bout des gestes */
-  const fenetre = (f) => {
-    const centre = CENTRES[f.centre.role](f.centre, f);
-    const lieu = typeof centre === 'string' ? { centre } : centre;
-    if (f.autre && (lieu.droite || lieu.large)) throw new Error(`fenêtre ${f.centre.role} : la droite est prise`);
-    const [plaques, reserve] = gestesDe(f);
-    return Kit.fenetreDuBas(echapper(f.titre), { gauche: f.heros && HEROS[f.heros.role](f.heros), droite: f.autre && AUTRES[f.autre.role](f.autre), ...lieu,
-      testeurs: f.heros?.parmi && testeursDu(f.heros) }, plaques, { reserve });
-  };
 
   /* ───────── la nouvelle partie ───────── */
   /* la nouvelle partie, dans la salle commune : recruter (l'onglet, les voyageurs dans la salle, en créer, en importer) ;
@@ -246,10 +133,6 @@
   /* le groupe du bandeau */
   const bandeauDu = (groupe) => bandeau(Object.fromEntries(groupe.map((h) => { const d = h.dit ? ditDe(h.dit) : {}; return [h.id, { ...d, choisi: !!h.choisi, html: d.html ?? '' }]; })),
     { groupe: groupe.map((h) => ({ id: h.id, nom: echapper(h.nom), car: echapper(h.carriere), pv: h.blessures, max: h.max })) });
-  /* le jour d'un voyage, compté selon ce qu'on y fait */
-  const NOM_DU_JOUR = { route: 'de route', fleuve: 'de descente', traversee: 'en mer', mer: 'en mer', bord: 'en mer' };
-  const jourDe = (n, decor) => `${n === 1 ? '1ᵉʳ' : `${n}ᵉ`} jour ${NOM_DU_JOUR[decor]}`;
-  const recitDu = (r) => `<div id="recit" data-piece="recit">${Kit.rubrique({ texte: echapper(r.rubrique) })}<p class="ombre" data-texte="recit">${echapper(r.texte)}</p></div>`;
 
   /* ───────── le voyage ───────── */
   /* le décor de la journée : la route devant le pont effondré, le Reik et son barrage, la mer et la cogue (à vapeur, au
@@ -269,50 +152,6 @@
     el(S, 'rect', { width: W, height: H, fill: '#080504', opacity: 0.34 });
     fermer();
   };
-
-  /* la bataille de masse : la Puissance des deux armées, ce que le Round joue, les Scènes sur le champ, le carton */
-  const PICTO_DE_LA_SCENE = { pluie: 'arc', tenez: 'bouclier', motivation: 'couronne' };
-  const prenom = (id) => echapper(qui(id).nom.split(' ')[0]);
-  const quiJoue = (j) => (j.qui === 'groupe' ? 'Tout le groupe' : j.qui.map(prenom).join(', '));
-  const ceQueJoue = (j) => (j.echec ? 'échouée, aucun effet' : [j.ote && `Horde ${Kit.avecSigne(-j.ote)}`, j.rupture && `rupture ${j.rupture.points}/${j.rupture.sur}`].filter(Boolean).join(Kit.separateur()));
-  const armeeDu = (a, bonus, teinte) => `${Kit.ligne({ libelle: echapper(a.nom), valeur: `${a.puissance}${Kit.separateur()}départ ${a.depart}`, variante: 'mesure', format: 'nombre', dessous: Kit.jauge(a.puissance / 100, { teinte, taille: 'forte' }) })}${bonus ? Kit.ligne({ libelle: 'Tests de Puissance ce Round', valeur: Kit.avecSigne(bonus), format: 'nombre' }) : ''}`;
-  /* les gestes de la Puissance : le premier au pied, les autres au bas du corps */
-  const gesteDeLaPuissance = (g, k) => Kit.plaque(echapper(g.libelle), '', { armee: !!g.principal, icone: dessin(k ? 'des' : 'epee') });
-  const puissance = (b) => Kit.cadre(Kit.colonneAuxPlaces('colonne-droite', { corps: `${armeeDu(b.armees.allies, b.bonus, 'or')}${armeeDu(b.armees.ennemis, 0, 'cire')}${Kit.filet({ fondu: true })}
-    ${b.jeu ? `${Kit.rubrique({ texte: `Ce que le Round ${b.jeu.joue ? 'a joué' : 'jouera'}` })}${b.jeu.scenes.map((j) => Kit.ligneDeListe({ marque: Kit.rond(dessin(PICTO_DE_LA_SCENE[j.scene]), echapper(j.nom), '', 'menu', { arme: true, marque: true }), nom: echapper(j.nom), fin: `<span class="rubrique">${b.jeu.joue ? ceQueJoue(j) : quiJoue(j)}</span>` })).join('')}` : ''}
-    ${b.rounds ? `${Kit.rubrique({ texte: 'Ce que la bataille a joué' })}${b.rounds.map((r, k) => Kit.ligne({ libelle: `Round ${k + 1}`, valeur: `${r.allies} contre ${r.ennemis}` })).join('')}` : ''}
-    ${(b.gestes ?? []).slice(1).map((g, k) => gesteDeLaPuissance(g, k + 1)).join('')}`, geste: b.gestes?.length && gesteDeLaPuissance(b.gestes[0], 0) }), { fond: 'bois', ruban: 'Puissance', classe: 'bord armees', attrs: pose('panneau', { piece: 'colonne-droite' }) });
-  /* une Scène sur son emplacement du champ : ses postés (ou son pictogramme), la place offerte, son effet, son geste */
-  const EMPLACEMENTS = [[180, 280], [470, 280], [760, 280]];
-  const sceneDu = (sc, [cx, y]) => `<div class="poste scene ${sc.postes.length ? 'occupe' : 'vide'}${sc.visee ? ' vise' : ''}" data-piece="scène ${sc.id}"${mobile('scene')} style="left:${cx}px;top:${y}px">
-    <div class="postes-de-scene">${sc.postes.length ? sc.postes.map((id) => portraitDuBuste(qui(id).buste)).join('') : Kit.medaillon(dessin(PICTO_DE_LA_SCENE[sc.id]), { taille: 'moyen', vise: !!sc.visee })}${sc.place ? Kit.medaillon(dessin('plus'), { taille: 'petit', vise: !!sc.visee }) : ''}</div>
-    <div class="et bois">${Kit.nom({ texte: echapper(sc.nom), taille: 'petit' })}<span class="rubrique">${echapper(sc.effet)}</span>${sc.rupture ? `<span class="rubrique position">Point de rupture ${sc.rupture.points}/${sc.rupture.sur}</span>` : ''}${Kit.plaque(echapper(sc.geste), '', { armee: !!sc.visee, taille: 'petite' })}</div></div>`;
-  const apercuDeLaScene = (a, scenes) => {
-    const k = scenes.findIndex((sc) => sc.id === a.scene), [cx, y] = EMPLACEMENTS[k];
-    return `<div id="apercu-scene">${apercuSurvole({ nom: echapper(scenes[k].nom), nature: 'Postés', vers: 'bas', style: `left:${cx - 90}px;top:${y - 8}px;translate:0 -100%;--pointe:90px`,
-      corps: Kit.tableDApercu(`${a.lignes.map((l) => Kit.ligne({ libelle: echapper(qui(l.qui).nom), valeur: echapper(l.comment), variante: 'tabulaire' })).join('')}${a.regles.map((r) => Kit.ligne({ libelle: echapper(r.libelle), valeur: echapper(r.texte), variante: 'tabulaire' })).join('')}`) })}</div>`;
-  };
-  /* le carton : les deux armées de part et d'autre de ce qui les départage, ses gestes */
-  const ost = (o, a, bonus, cote) => ('issue' in o
-    ? `<div class="ost ${cote}">${Kit.sceau(a.puissance, 'maitre', { etat: o.gagne ? 'reussite' : '', de: 'Puiss.' })}<div>${Kit.nom({ texte: echapper(a.nom) })}${Kit.sousTitre({ texte: `départ ${a.depart}` })}<div class="issue${o.gagne ? ' reussite' : ''}"><b>${echapper(o.issue)}</b></div></div></div>`
-    : `<div class="ost ${cote}">${Kit.sceau(o.jet, 'maitre', { etat: o.dr > 0 ? 'reussite' : '', de: 'd100' })}<div>${Kit.nom({ texte: echapper(a.nom) })}${Kit.sousTitre({ texte: `Puissance ≤ ${o.seuil}${bonus ? ` + ${bonus}` : ''}` })}<div class="issue${o.dr > 0 ? ' reussite' : ''}"><b>${o.dr > 0 ? 'Réussite' : 'Échec'}${Kit.separateur()}DR ${Kit.avecSigne(o.dr)}</b>${Kit.separateur()}ôte ${o.ote}</div></div></div>`);
-  const carton = (b) => {
-    const c = b.carton, { allies, ennemis } = b.armees, issue = 'issue' in c.allies;
-    const milieu = issue
-      ? `${Kit.sousTitre({ texte: `Après ${b.rounds.length} Rounds de bataille` })}<div class="dr">${echapper((c.allies.gagne ? allies : ennemis).nom)} l’emporte</div><p data-texte="phrase d'issue">${echapper(c.phrase)}</p>`
-      : `${Kit.sousTitre({ texte: `Round de bataille ${b.round.rang} / ${b.round.sur}` })}<div class="dr">${allies.puissance} contre ${ennemis.puissance}</div><p data-texte="phrase d'issue">Les Personnages réduisent l’ennemi de ${c.allies.ote}, l’ennemi réduit les Personnages de ${c.ennemis.ote}.</p>`;
-    return Kit.cadre(`${ost(c.allies, allies, b.bonus, '')}<div class="milieu">${milieu}</div>${ost(c.ennemis, ennemis, 0, 'droite')}
-      <div class="gestes">${c.gestes.map((g) => Kit.plaque(echapper(g.libelle), g.libelle.length > 14 ? 'data-large' : '', { armee: !!g.principal })).join('')}</div>`, { fond: 'parchemin', ruban: echapper(c.titre), classe: issue ? 'issue' : '', attrs: pose('epreuve', { piece: 'carton' }) });
-  };
-  const bataille = (b) => [
-    Kit.cartouche({ icone: dessin('epee'), nom: 'Bataille de masse', sous: b.round ? `Round de bataille ${b.round.rang} / ${b.round.sur}` : 'La bataille est terminée', taille: 'titre', cle: 'titre', attrs: AU_TITRE }),
-    /* le carton tient le milieu de l'écran : le récit et la colonne qu'il croiserait ne se posent pas */
-    ...(b.carton ? [] : [...(b.terrain ? [recitDu({ rubrique: 'Le terrain', texte: b.terrain })] : []), puissance(b)]),
-    ...(b.scenes ? [`<div>${b.scenes.map((sc, k) => sceneDu(sc, EMPLACEMENTS[k])).join('')}</div>`] : []),
-    ...(b.apercu ? [apercuDeLaScene(b.apercu, b.scenes)] : []),
-    ...(b.carton ? [carton(b)] : []),
-    ...(b.fenetre ? [fenetre(b.fenetre)] : [bandeauDu(b.groupe)]), coinsHorsCombat(),
-  ];
 
   /* ───────── les lieux : leur titre, leurs services, leur argent ───────── */
   /* une somme en sous de cuivre : couronnes d'or, pistoles, sous (1 CO = 20/– = 240 sc) */
@@ -426,14 +265,14 @@
       return t.innerHTML;
     }
     /* le Test tombé d'un héros du bandeau, en aperçu au-dessus de sa case */
-    if (e.type === 'entite' && b.dataset.apercu) {
+    if (b.matches('.case-du-heros') && b.dataset.apercu) {
       const a = JSON.parse(b.dataset.apercu), k = [...t.content.querySelectorAll('.case-du-heros')].indexOf(b);
       t.content.querySelector('.scene-fixe').insertAdjacentHTML('beforeend', `<div data-survol>${apercuSurvole({ nom: echapper(a.nom), nature: echapper(a.nature), vers: 'bas', corps: a.corps, style: `left:${160 + 240 * k + 24}px;bottom:166px;--pointe:60px` })}</div>`);
       return t.innerHTML;
     }
     /* ce que demande un poste de la scène, en aperçu au-dessus de lui */
     if (b.matches('.poste') && b.dataset.apercu) {
-      const a = JSON.parse(b.dataset.apercu), [cx, y] = [parseFloat(b.style.left), parseFloat(b.style.top)], gauche = Math.max(24, cx - 150);
+      const a = JSON.parse(b.dataset.apercu), [cx, y] = b.style.left ? [parseFloat(b.style.left), parseFloat(b.style.top)] : [180 + 290 * [...b.parentElement.children].indexOf(b), 280], gauche = Math.max(24, cx - 150);
       t.content.querySelector('.scene-fixe').insertAdjacentHTML('beforeend', `<div data-survol>${apercuSurvole({ nom: echapper(a.nom), nature: echapper(a.nature), vers: 'bas', corps: Kit.lignesDApercu(a.lignes), style: `left:${gauche}px;top:${y - 14}px;translate:0 -100%;--pointe:${cx - gauche - 8}px` })}</div>`);
       return t.innerHTML;
     }
@@ -525,8 +364,8 @@
      combat naval (`voyage/navale.js`) */
   const NAVALE = etat.cour && 'navires' in etat.cour;
   const COUR = NAVALE
-    ? { feuilles: ['combat/combat.css', 'combat-suite/suite.css', 'voyage/navale.css'], scripts: ['combat/socle.js', 'voyage/navale.js'], tracer: (e) => merDuCombat(e.cour) }
-    : { feuilles: ['combat/combat.css', 'combat-suite/suite.css'], scripts: ['combat/socle.js', 'combat/cour.js'], tracer: () => poserSurLeChamp() };
+    ? { feuilles: ['combat/combat.css', 'voyage/navale.css'], scripts: ['combat/socle.js', 'voyage/navale.js'], tracer: (e) => merDuCombat(e.cour) }
+    : { feuilles: ['combat/combat.css'], scripts: ['combat/socle.js', 'combat/cour.js'], tracer: () => poserSurLeChamp() };
   const GABARITS = {
     /* 6. Fenêtre de combat du kit (`GABARITS.fenetreDeCombat`), posée sur le tour qui se joue ou, hors combat, seule sur
        la cour */
@@ -546,10 +385,9 @@
     : { feuilles: ['lieux-et-nuit/commun.css', 'heros/heros.css', '../../../../kit/heros.css', '../../../../kit/parcours.css'], scripts: ['lieux-et-nuit/bustes.js', 'lieux-et-nuit/commun.js', 'heros/heros.js'], poser: (e) => HEROS_EN_FICHE(e)[0](e), tracer: (e) => HEROS_EN_FICHE(e)[1]?.() };
   /* 4. Lieu et voyage : un décor par lieu, ses feuilles et ses scripts */
   const LIEU = { feuilles: ['lieux-et-nuit/commun.css'], scripts: ['lieux-et-nuit/bustes.js', 'lieux-et-nuit/commun.js'] };
-  const ROUTE = { feuilles: [...LIEU.feuilles, 'voyage/voyage.css', 'combat-suite/suite.css'], scripts: [...LIEU.scripts, 'voyage/voyage.js', 'combat-suite/decors.js'] };
-  const VOYAGE = { ...ROUTE, feuilles: [...LIEU.feuilles, '../../../../kit/trajet.css'], scripts: [...LIEU.scripts, 'voyage/voyage.js'], poser: (e) => poserAuKit(e), tracer: peindreLeVoyage };
+  const VOYAGE = { feuilles: [...LIEU.feuilles, '../../../../kit/trajet.css'], scripts: [...LIEU.scripts, 'voyage/voyage.js'], poser: (e) => poserAuKit(e), tracer: peindreLeVoyage };
   /* la poursuite : la mer sous la chasse, ou la forêt, dont le décor suit la Distance (`combat-suite/decors.js`) */
-  const CHASSE = { feuilles: VOYAGE.feuilles, scripts: ROUTE.scripts, poser: VOYAGE.poser };
+  const CHASSE = { feuilles: VOYAGE.feuilles, scripts: [...VOYAGE.scripts, 'combat-suite/decors.js'], poser: VOYAGE.poser };
   const NUIT = { feuilles: [...LIEU.feuilles, '../../../../kit/commerce.css', '../../../../kit/nuit.css'], poser: poserAuKit };
   const EXPLORER = { feuilles: [...LIEU.feuilles, 'exploration-et-recit/recit.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/scene.js'], poser: poserAuKit, tracer: peindreLExploration };
   const COMMERCE = { feuilles: [...LIEU.feuilles, '../../../../kit/commerce.css'], scripts: [...LIEU.scripts, 'commerce/commerce.js'], poser: poserAuKit, tracer: peindreLeCommerce };
@@ -562,14 +400,14 @@
     cabinet: { feuilles: [...LIEU.feuilles, '../../../../kit/soins.css'], scripts: [...LIEU.scripts, 'lieux-et-nuit/cabinet.js'], poser: soins },
     halle: COMMERCE,
     quai: etat.kit === 'escale' ? ESCALE : COMMERCE,
-    relais: { ...ESCALE, feuilles: [...ESCALE.feuilles, 'voyage/voyage.css'], scripts: [...ESCALE.scripts, 'voyage/voyage.js'] },
+    relais: { ...ESCALE, scripts: [...ESCALE.scripts, 'voyage/voyage.js'] },
     route: VOYAGE,
     fleuve: VOYAGE,
     traversee: VOYAGE,
     bord: { ...VOYAGE, feuilles: [...VOYAGE.feuilles, '../../../../kit/bord.css'], tracer: peindreLeBord },
     mer: CHASSE,
     foret: CHASSE,
-    champ: { ...ROUTE, poser: bataille },
+    champ: { feuilles: [...LIEU.feuilles, '../../../../kit/bataille.css'], scripts: CHASSE.scripts, poser: poserAuKit },
     ville: { feuilles: [...LIEU.feuilles, '../../../../kit/lieu.css'], scripts: [...LIEU.scripts, 'lieux-et-nuit/carte-de-la-ville.js'], poser: poserAuKit, tracer: () => nommerLaVille(document.querySelector('#carte svg')) },
     /* les soins entre héros, dans la salle qui recule derrière eux */
     salle: { ...EXPLORER, feuilles: [...EXPLORER.feuilles, '../../../../kit/soins.css'], poser: soins, tracer: () => sceneAuberge({ groupe: 'entree', sombre: RECULE }) },

@@ -12,6 +12,9 @@ chacun la liste de ses états au format de `sources/maquettes/maquette.ts`, dess
 `meuble-piece-de-bord`), `dossier` (`dossier-du-navire`, `dossier-du-navire-cargaison`, `dossier-de-la-bete`,
 `dossier-du-vehicule`) et `arrivee` (`arrivee-aucune`, `arrivee-palissade`, `arrivee-rempart`). La compagnie est celle de `sources/maquettes/compagnie.ts`.
 Premières maquettes : chaque « choix à valider » attend l'utilisateur.
+Depuis #7160, la route, le fleuve, la mer, les poursuites et le bord montent les gabarits du kit (`hotes/kit/trajet.ts`,
+`hotes/kit/bord.ts`) sur les zones que l'hôte projette : là où une section décrit une pièce que le jeu ne montre pas, la
+liste des états changés sur https://github.com/MyEdO/game/issues/7160 dit ce qui l'a remplacée.
 - À valider (#4585) : la table d'un aperçu garde la hauteur commune de 125 ; un aperçu plus court laisse 14 px de
   blanc sous elle, le prix de la boîte fixe.
 - À valider (#4585) : l'état du navire (coque, Moral, eau douce, vivres) sur deux colonnes, toutes ses valeurs visibles
@@ -24,8 +27,7 @@ Pièces : le voyage, le bord et l'arrivée sont des lieux (`sources/lieux-et-nui
 pastilles, compagnie, `toile()`) ; le combat naval prend le socle du combat (`sources/combat/` :
 grille, ordre, journal, meuble de l'actif, bandeau du jet). `sources/voyage/voyage.js` porte les décors de la famille
 (route, relais, fleuve, mer, peints en 1707 × 780 et rognés par `toile()`), l'objet du temps, la carte du trajet et les
-vignettes des arrêts ; `sources/voyage/navale.js` la mer du combat et les voiles. La frise, le billet du jet et le
-contenant d'événement sont posés par `sources/rendu.js`. Le dossier est celui du kit (`hotes/kit/dossier.ts`, ses
+vignettes des arrêts ; `sources/voyage/navale.js` la mer du combat et les voiles. Le dossier est celui du kit (`hotes/kit/dossier.ts`, ses
 silhouettes, sa feuille `dossier.css`), sur l'entité `dossier/<uid>` que l'hôte ouvre à la fiche (`fiche.objet`,
 `dossierDeLaFiche` de `src/hote/fiche.ts`), le groupe au bandeau du kit (`hotes/kit/bandeau.ts`).
 

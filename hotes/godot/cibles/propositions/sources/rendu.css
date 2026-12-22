@@ -7,28 +7,6 @@
    centré à 8 du bas */
 .paysage{width:100%;height:100%}
 
-/* 4. Lieu, la bataille : le panneau de la Puissance au coin haut-droit, les Scènes sur leurs emplacements du champ, le
-   carton du Test de Puissance ou de l'issue au-dessus du bandeau (gabarit 7) */
-.poste.scene{width:230px}
-.scene .postes-de-scene{align-self:stretch;min-height:58px;display:flex;justify-content:center;align-items:center;gap:6px;z-index:1}
-.scene .et{width:100%;padding:8px 12px 9px}
-.scene .et span.position{color:var(--or)}
-.scene .et .plaque{margin-top:7px;width:100%}
-#epreuve .fond{display:grid;grid-template-columns:1fr 360px 1fr;padding:22px 20px 0}
-.ost{display:flex;align-items:center;gap:14px;height:108px}
-.ost.droite{flex-direction:row-reverse;text-align:right}
-.ost .nom-propre{white-space:nowrap}
-.ost .sous-titre{white-space:nowrap}
-.ost .issue{margin-top:5px;font-size:13px;color:#7c1f14;white-space:nowrap}
-.ost .issue.reussite{color:#2f5a26}
-.ost .issue b{font-family:"Fell SC";font-weight:400;letter-spacing:1px}
-#epreuve .milieu{text-align:center;padding:0 14px;border-left:1px solid rgba(60,40,20,.4);border-right:1px solid rgba(60,40,20,.4);height:108px}
-#epreuve .milieu .dr{font-family:"Grenze Gotisch";font-weight:600;font-size:24px;line-height:32px;color:#3a1a10;white-space:nowrap}
-#epreuve .milieu p{margin:3px 0 0;font-style:italic;font-size:12.5px;line-height:16px;color:#2a1d12}
-#epreuve .gestes{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:9px}
-#epreuve .gestes .plaque{flex:none;width:190px}
-#epreuve .gestes .plaque[data-large]{width:230px}
-
 #ecran[data-fond="chene"]{background:#140c07}
 /* la fiche d'un combattant, ouverte au clic de son rang : au gabarit de la fiche, à ses rects, posée sur le tour */
 #fiche-lue .ecran-plein{background:none}

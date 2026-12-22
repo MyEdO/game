@@ -1992,7 +1992,7 @@
     "id": "motivation",
     "type": "activities",
     "label": "Motivation",
-    "icon": "caracteristique/soc",
+    "icon": "objet/couronne",
     "contexts": [
       "bataille-round"
     ],
@@ -2048,7 +2048,7 @@
     "id": "pluie-de-fleches",
     "type": "activities",
     "label": "Pluie de flèches",
-    "icon": "action/roulade",
+    "icon": "action/tirer",
     "contexts": [
       "bataille-round"
     ],
@@ -2112,7 +2112,7 @@
     "id": "tenez-votre-position",
     "type": "activities",
     "label": "Tenez votre position",
-    "icon": "scenario/siege",
+    "icon": "objet/bouclier",
     "contexts": [
       "bataille-round"
     ],

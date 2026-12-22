@@ -175,6 +175,12 @@
 #critique p{margin:5px 0 0;max-width:640px;font-size:15.5px;line-height:21px;color:var(--encre)}
 #critique p.note{font-style:italic;font-size:14px;line-height:19px;color:var(--encre-3);margin-top:3px}
 #jet .tirage{display:flex;align-items:center;gap:10px;font-size:12px;line-height:15px;color:var(--rouille)}
+/* la relance : le premier jet reste lisible */
+.relance{color:var(--rouille);white-space:nowrap}
+.relance s{text-decoration-thickness:1.5px}
+/* la réserve du testeur, ses pas sous lui */
+.camp .points{margin-top:14px;width:196px}
+.points .pas{margin-left:5px}
 #verdict.sort .dr{font-size:32px}
 #jet .visee .pv{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:2px;height:100%}
 #jet .visee .pv b{font-weight:400;font-size:13.5px;white-space:nowrap}

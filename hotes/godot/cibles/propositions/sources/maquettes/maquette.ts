@@ -68,120 +68,6 @@ export interface MerDuCombat {
   batterie: Case[];
 }
 
-/** Les deux d10 : la dizaine, l'unité. */
-export type Des = [number, number];
-
-/** Un jet tombé : ses dés, son DR, réussi ou non. */
-export interface JetTombe {
-  des: Des;
-  dr: number;
-  reussite: boolean;
-}
-
-/** Celui qui teste : le combattant, le poste qu'il tient, son Test et son seuil (`null`, masqué au joueur) ; tombé, son
- *  jet ; les dés déjà posés d'un jet que l'on reprend ; `parmi`, les héros qui peuvent porter le Test, à désigner. */
-export interface Testeur {
-  role: 'testeur';
-  qui: string;
-  poste?: string;
-  test: string;
-  seuil: number | null;
-  jet?: JetTombe;
-  des?: Des;
-  parmi?: string[];
-}
-
-/** Le héros d'une fenêtre sans dé : celui pour qui il décide. */
-export interface HerosSansDe {
-  role: 'heros';
-  qui: string;
-  mise: { decidePour: string };
-}
-
-/** Une ligne du détail d'une carte : des mots, un Test et son seuil, un prix, une mesure sur son maximum. */
-export type LigneDeCarte = string | { test: string; seuil: number } | { prix: Sous } | { mesure: string; valeur: number; sur: number };
-
-/** Une carte de choix : son nom, ou le combattant qu'elle nomme ; son détail ligne à ligne et sa marque ; choisie ou
- *  non, sa raison de refus, lue au survol ; `funeste`, celle qui condamne. */
-export interface Carte {
-  nom?: string;
-  qui?: string;
-  detail: LigneDeCarte[];
-  marque?: { nom: string };
-  choisie?: true;
-  refus?: string;
-  funeste?: true;
-  survol?: true;
-}
-
-/** Un groupe de cartes. */
-export interface GroupeDeCartes {
-  cartes: Carte[];
-}
-
-/** Le verdict d'un Test, du point de vue de celui qui agit (LDB 12 l.105-117, l.124-127). */
-export type Verdict = 'reussite' | 'echec';
-
-/** La sorte d'un Test : simple (LDB 12 l.5-7), opposé (LDB 12 l.152-169), étendu (LDB 12 l.171-180). */
-export type SorteDeTest = 'simple' | 'oppose' | 'etendu';
-
-/** Ce qu'une conséquence change : un État, un retard en jours. */
-export type GenreDeConsequence = 'etat' | 'retard';
-
-/** Une conséquence d'un jet tombé, la forme que le noyau projette (#4574) : son genre, sa valeur signée, son ton pour
- *  celui qui agit, son détail (le nom de l'État qu'elle pose), lu au survol. */
-export interface Consequence {
-  genre: GenreDeConsequence;
-  valeur: number;
-  ton?: 'gain' | 'perte';
-  detail?: string;
-}
-
-/** Un jet tombé au centre : la sorte du Test, sur quoi il porte ; le verdict de celui qui agit, son DR, le DR net d'un
- *  Test opposé de son point de vue ; ses conséquences, la phrase d'issue ; `survol`, le rang de la conséquence sous le
- *  curseur. */
-export interface IssueDuJet {
-  role: 'issue';
-  sorte: SorteDeTest;
-  sur: string;
-  verdict: Verdict;
-  dr: number;
-  drNet?: number;
-  consequences: Consequence[];
-  phrase: string;
-  survol?: number;
-}
-
-/** Le centre d'une fenêtre, selon ce qu'elle résout. */
-export type Centre =
-  /** Un jet tombé, quelle que soit la situation qui l'ouvre. */
-  | IssueDuJet
-  /** Un choix en cartes. */
-  | { role: 'choix'; groupes: GroupeDeCartes[] }
-  /** La consigne d'un geste à poser sur le champ. */
-  | { role: 'consigne'; consigne: string }
-  /** Les Tests de plusieurs testeurs, ligne à ligne : leur nom, leur Test commun, chaque ligne, la règle qui les départage ;
-   *  `somme`, le cumul de leurs DR. */
-  | { role: 'tests'; nom: string; test: string; lignes: LigneDeTest[]; regle?: { texte: string; effet: string }; somme?: true }
-  /** Un Test simple avant le dé : ce qui le pose, la phrase de ce qu'il décide. */
-  | { role: 'simple'; sur: string; phrase: string }
-  /** Les réponses d'un dialogue, la première en tête. */;
-
-/** Une ligne d'un Test à plusieurs : le testeur, son poste, son Test et son seuil ; tombé, son dé et son DR ; sinon ce
- *  qu'il attend ; `double`, un DR qui compte double ; le bonus qu'un Mouvement lui donne ; `courant`, celui qui lance. */
-export interface LigneDeTest {
-  qui: string;
-  poste?: string;
-  test: string;
-  seuil: number;
-  de?: number;
-  dr?: number;
-  attente?: string;
-  double?: true;
-  bonus?: { mouvement: number; dr: number };
-  courant?: true;
-}
-
 /** Un geste de la fenêtre : son libellé ; `principal`, celui qui la fait avancer ; sa raison de refus, lue au survol. */
 export interface Geste {
   libelle: string;
@@ -199,17 +85,6 @@ export interface Reserve {
   nom: string;
   valeur: number;
   survol?: true;
-}
-
-/** Une fenêtre du bas : son titre, le héros à gauche, l'autre à droite, son centre, ses gestes et les réserves qu'ils
- *  dépensent. */
-export interface Fenetre {
-  titre: string;
-  heros?: Testeur | HerosSansDe;
-  autre?: Testeur;
-  centre: Centre;
-  gestes: Geste[];
-  reserves: Reserve[];
 }
 
 /** Un état du combat que le kit monte sur son décor : le tour de l'actif (`GABARITS.combat`, `hotes/kit/gabarits.ts`)
@@ -270,73 +145,8 @@ export interface Voyage extends EtatDuKit<'trajet', 'lieu-et-voyage'> {
 /** Le bord au kit : les postes, la station du héros choisi, ou les Activités de la semaine. */
 export type Bord = EtatDuKit<'bord', 'lieu-et-voyage'> & { decor: 'bord' };
 
-/** Une Scène de bataille : son id (son pictogramme), son nom, son effet, son point de rupture ; les héros postés ; son
- *  geste ; `visee`, celle que le joueur regarde ; `place`, elle offre une place au héros choisi. */
-export interface SceneDeBataille {
-  id: string;
-  nom: string;
-  effet: string;
-  rupture?: { points: number; sur: number };
-  postes: string[];
-  geste: string;
-  visee?: true;
-  place?: true;
-}
-
-/** Ce que le Round de bataille jouera, ou a joué, sur une Scène : la Scène (son id), son nom ; qui la joue (tout le
- *  groupe, ou ses postés) ; joué, la Puissance qu'elle ôte à la horde et le point de rupture qu'elle atteint, ou son
- *  échec. */
-export interface JeuDuRound {
-  scene: string;
-  nom: string;
-  qui: 'groupe' | string[];
-  ote?: number;
-  rupture?: { points: number; sur: number };
-  echec?: true;
-}
-
-/** Une armée : son nom, sa Puissance au départ et maintenant. */
-export interface Armee {
-  nom: string;
-  depart: number;
-  puissance: number;
-}
-
-/** Une armée au Test spectaculaire de Puissance : son seuil, son dé, son DR, ce qu'elle ôte à l'autre ; à l'issue, ce
- *  qu'elle devient, `gagne`. */
-export type Ost = { seuil: number; jet: number; dr: number; ote: number } | { issue: string; gagne?: true };
-
-/** Le carton de la bataille : son titre, les deux armées, la phrase de l'issue, ses gestes. */
-export interface CartonDeBataille {
-  titre: string;
-  allies: Ost;
-  ennemis: Ost;
-  phrase?: string;
-  gestes: Geste[];
-}
-
-/** La bataille de masse : le round (son rang sur ses rounds, ou `null`, terminée), le terrain, les deux armées, le
- *  bonus du round aux Tests de Puissance ; ce que le round jouera ou a joué, ou les rounds joués ; les
- *  Scènes, l'aperçu de la Scène visée, le carton, les gestes du panneau, les combattants que la fenêtre nomme, le groupe,
- *  la fenêtre. */
-export interface BatailleDeMasse {
-  nom: string;
-  gabarit: 'lieu-et-voyage';
-  decor: 'champ';
-  round: { rang: number; sur: number } | null;
-  terrain?: string;
-  armees: { allies: Armee; ennemis: Armee };
-  bonus?: number;
-  jeu?: { joue: boolean; scenes: JeuDuRound[] };
-  rounds?: { allies: number; ennemis: number }[];
-  scenes?: SceneDeBataille[];
-  apercu?: { scene: string; lignes: { qui: string; comment: string }[]; regles: { libelle: string; texte: string }[] };
-  carton?: CartonDeBataille;
-  gestes?: Geste[];
-  combattants: Record<string, Combattant>;
-  groupe?: HerosDuGroupe[];
-  fenetre?: Fenetre;
-}
+/** La bataille de masse au kit : les Scènes et leurs postés, le Test spectaculaire, l'issue. */
+export type BatailleDeMasse = EtatDuKit<'bataille', 'lieu-et-voyage'> & { decor: 'champ' };
 
 /** L'interlude en ville au gabarit `lieu` du kit, les noms de la ville sur son plan. */
 export type Interlude = EtatDuKit<'lieu', 'lieu-et-voyage'> & { decor: 'ville' };

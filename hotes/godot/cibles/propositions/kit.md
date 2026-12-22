@@ -152,11 +152,9 @@ Signature : `carte({ nom, sous, attrs, portrait, corps, marque, titre, bulle, ap
 | `carte` 92 px | fenêtre du bas ; `hotes/kit/plaques.css` | C |
 | `courte` 26 px | réglage d'un jet, lots en cale ; `hotes/kit/plaques.css` | C |
 | `liste` | choix en liste ; `hotes/kit/plaques.css` | C |
-| `evenement` 76 px | arrêt du voyage ; `S/voyage/voyage.css:31` | P |
-| `paie` | arrêt à parts ; `S/voyage/voyage.css:36` | P |
 | `navale` 70 px | dossier ; `S/voyage/navale.css:24` | P |
 
-Variantes : **6 aujourd'hui** (3 propres). **Cible : 3.**
+Variantes : **4 aujourd'hui** (1 propre). **Cible : 3.**
 
 #### Jauges, pas, réglette et segments : `jauge`, `rangDePas`, `reglette`, `segments`
 
@@ -527,8 +525,8 @@ pictogramme tant que la classe n'est pas renommée `.compteur`.
   `#coins`, `.poste`, `.onglet`, `.jouera .pst`), `.page .filet` (l.111), `.jauge` (l.139-141), `.oui-non`,
   `.reglette`, `.segments` (l.144-164). Restent `#recit`, `#bandeau`, `.heros`, `#coins` (placement), `.poste`,
   `.apercu`, `.hote`, `.pointe`, `#rail`, `.page`, `.onglets`, `.soin`, `.compte`, `.jouera`.
-- **Feuilles et scripts de page** : le `.filet` en dégradé de `voyage.css:21-22`, `#feuille .filet` (`recit.css:103-105`), `.filet-l`
-  (`systeme.css:18-20`), `.losange` (`heros.css:45`), `.jauge` de `commerce.css:21-23` et `voyage.css:18-20`, `jauge()`
+- **Feuilles et scripts de page** : `#feuille .filet` (`recit.css:103-105`), `.filet-l`
+  (`systeme.css:18-20`), `.losange` (`heros.css:45`), `.jauge` de `commerce.css:21-23`, `jauge()`
   de `commerce.js:32` et `voyage.js:211`, `cadre()` de `heros.js:46`, toutes les tailles locales de `.sceau`,
   `.portrait`, `.medaillon`, `.bouton-rond`, `.pst`.
 - **`gestes.css`** : la classe `.vie` (l.40-42) disparaît avec la dernière page migrée ; d'ici là elle partage la

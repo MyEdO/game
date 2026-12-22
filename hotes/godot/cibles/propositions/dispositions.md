@@ -400,7 +400,7 @@ Le moteur marque en plus chaque cadre du littéral de l'alternative qui l'a émi
 
 ### Discriminant de chaque type d'état
 
-Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même nom que dans les unions internes (`Centre` `M:281`, `HerosSansDe` `M:108`). `gabarit` continue de nommer la table des cadres, `decor` le peintre de `#scene`. Aujourd'hui `gabarit` et `decor` ne suffisent pas pour douze types, que le rendu reconnaît à leur forme.
+Choix d'ingénierie, révisable : un champ `role` au premier niveau. `gabarit` continue de nommer la table des cadres, `decor` le peintre de `#scene`. Aujourd'hui `gabarit` et `decor` ne suffisent pas pour douze types, que le rendu reconnaît à leur forme.
 
 | Type (`M`) | `role` proposé | Reconnu aujourd'hui par |
 |---|---|---|
@@ -409,7 +409,7 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même no
 | `EtatDEdition` :516 | `'edition'` | `gabarit` |
 | `Voyage`, poursuites comprises | `'voyage'` | **forme** : `'kit' in e`, le gabarit `trajet` du kit (`hotes/kit/trajet.ts`) devant son `decor` |
 | `Bord` | `'bord'` | **forme** : `'kit' in e`, le gabarit `bord` du kit (`hotes/kit/bord.ts`) devant son `decor` |
-| `BatailleDeMasse` :780 | `'bataille'` | `decor` `champ` |
+| `BatailleDeMasse` | `'bataille'` | **forme** : `'kit' in e`, le gabarit `bataille` du kit (`hotes/kit/bataille.ts`) devant son `decor` `champ` |
 | `Interlude` | `'interlude'` | **forme** : `'kit' in e`, le gabarit `lieu` du kit (`hotes/kit/lieu.ts`), `decor` `ville` |
 | `Nuit` | `'nuit'` | **forme** : `'kit' in e`, le gabarit `nuit` du kit (`hotes/kit/nuit.ts`), `decor` `auberge`, `taverne`, `bivouac` |
 | `Soins` | `'soins'` | **forme** : `'kit' in e`, le gabarit `soins` du kit (`hotes/kit/soins.ts`), `decor` `cabinet`, `salle` |

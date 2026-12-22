@@ -31,6 +31,7 @@ import { nuitDuPanneau, type TenueDeLaNuit } from '../kit/nuit';
 import type { CadrageDeLaCarte, TenueDeLaCarte } from '../kit/carteDuMonde';
 import { trajetDuPanneau } from '../kit/trajet';
 import { bordDuPanneau } from '../kit/bord';
+import { batailleDuPanneau } from '../kit/bataille';
 import { etapeDuComptoir } from '../kit/comptoir';
 import { decisionEnScene, PAYSAGE_DU_SOIR } from '../kit/decision';
 import { tracerLaFrise } from '../kit/etapes';
@@ -136,6 +137,10 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   let postes = false;
   let marin = '';
   let station = false;
+  // La disposition du dernier trajet, bord, nuit ou bataille dessiné, dont l'écran garde son défilement.
+  let trajetMontre = '';
+  // La Scène de la bataille de masse dont on règle les postes, ou son facteur à choisir.
+  let scene = '';
   // La carte du monde ouverte : sa vue, ce que l'on y a choisi.
   let surLeMonde: { vue: Extract<Vue, { type: 'panneau' }>; tenue: Pick<TenueDeLaCarte, 'choisi' | 'moyen' | 'classe'> } | undefined;
   // La table de jeu ouverte à la taverne et celui qui y joue.
@@ -237,6 +242,13 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       afficher(escale);
       return;
     }
+    const auChamp = (ev.target as Element).closest<HTMLElement>('[data-bataille]')?.dataset.bataille;
+    if (auChamp !== undefined && escale) {
+      scene = scene === auChamp ? '' : auChamp;
+      afficher(escale);
+      if (scene) vue.querySelector('[data-piece="fenetre"]')?.scrollIntoView({ block: 'nearest' });
+      return;
+    }
     const jeu = (ev.target as Element).closest<HTMLElement>('[data-nuit-table], [data-nuit-joueur]');
     if (jeu && escale) {
       const { nuitTable: table, nuitJoueur: joueur } = jeu.dataset;
@@ -290,6 +302,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     escale = v.type === 'panneau' ? v : undefined;
     if (escale?.disposition !== 'voyage') postes = station = false;
     if (escale?.disposition !== 'jeuxDeTaverne') tableDeJeu = {};
+    if (escale?.disposition !== 'batailleDeMasse') scene = '';
     // La carte reste ouverte sous la fenêtre d'un départ qui attend l'aube.
     if (escale?.disposition !== 'carteDuMonde' && escale?.disposition !== 'depart') surLeMonde = undefined;
     if (!escale) marin = '';
@@ -399,15 +412,20 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       if (v.type === 'panneau') {
         const disposition = v.disposition ?? '';
         const trajet = bordDuPanneau(v.zones, dessins, disposition, message, { postes, membre: marin, station })
+          || batailleDuPanneau(v.zones, dessins, disposition, message, { ouverte: scene })
           || nuitDuPanneau(v.zones, dessins, v.disposition, message, tableDeJeu)
           || trajetDuPanneau(v.zones, dessins, disposition, message);
-        if (trajet) {
-          // Les couchages gardent leur défilement d'un réglage à l'autre.
+        if (!trajet) trajetMontre = '';
+        else {
+          // L'écran et ses couchages gardent leur défilement d'un réglage à l'autre.
+          const hauteur = disposition === trajetMontre ? vue.querySelector('.ecran-plein')?.scrollTop ?? 0 : 0;
+          trajetMontre = disposition;
           const couchages = () => vue.querySelector<HTMLElement>('#dortoir [data-defile]');
           const haut = couchages()?.scrollTop ?? 0;
           vue.innerHTML = trajet;
           poserLEcranPlein();
           if (haut) couchages()?.scrollTo(0, haut);
+          vue.querySelector('.ecran-plein')!.scrollTop = hauteur;
           return;
         }
         if (carnet.ouvert) {

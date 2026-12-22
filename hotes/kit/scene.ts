@@ -4,16 +4,29 @@
  * `scene.css`. MyEdO/game#7160
  */
 import { cartouche } from './figures';
-import { cadre, medaillon, type DessinDIcone } from './kit';
+import { CADRES, place } from './ecran';
+import { cadre, esc, medaillon, type DessinDIcone } from './kit';
+import { auxSeparateurs } from './listes';
 import { defile } from './pages';
-import { nom } from './textes';
+import { nom, rubrique } from './textes';
+
+/** Ce que la scène raconte, sous le cartouche : sa rubrique `sur` et ses `textes` ; `avis` de l'hôte (HTML rendu) en
+ *  tête ; `lieu`, la description d'un lieu, plus serrée ; rien à dire, rien de posé. */
+export const recitDeLaScene = ({ sur = '', textes = [], avis = '', lieu = false }: { sur?: string; textes?: readonly string[]; avis?: string; lieu?: boolean }): string => (textes.length || avis
+  ? `<div id="recit"${lieu ? ' class="lieu"' : ''} data-piece="recit" ${place(CADRES.recit)}>${avis}${textes.length ? `${sur ? rubrique({ texte: auxSeparateurs(sur) }) : ''}${textes.map((t) => `<p class="ombre" data-texte="recit">${esc(t)}</p>`).join('')}` : ''}</div>`
+  : '');
 
 /** Le poste de la scène où l'on se tient : ses `tenants` (portraits rendus), sinon le dessin de ce qu'on y fait ; `plus`,
- *  la place qu'il offre encore, à ce dessin ; son nom et sa ligne `sous` en étiquette ; `attrs`, ceux de sa racine. */
-export const poste = ({ nom: nomme, sous = '', icone, tenants = [], plus, ferme = false, vise = false, attrs = '' }: { nom: string; sous?: string; icone: DessinDIcone; tenants?: readonly string[]; plus?: DessinDIcone; ferme?: boolean; vise?: boolean; attrs?: string }): string =>
-  `<div class="poste ${tenants.length ? 'occupe' : 'vide'} ${ferme ? 'ferme' : ''} ${vise ? 'vise' : ''}" ${attrs} data-primitive="poste">
-  ${tenants.length ? `<div class="tenants">${tenants.join('')}${plus ? medaillon(plus, { taille: 'petit', vise }) : ''}</div>` : medaillon(icone, { taille: 'moyen', ferme, vise })}
-  <div class="et bois">${nom({ texte: nomme, taille: 'petit' })}${sous ? `<span class="rubrique">${sous}</span>` : ''}</div></div>`;
+ *  la place qu'il offre encore, à ce dessin ; son nom, sa ligne `sous` et où il en est (`etat`, en or) en étiquette ;
+ *  `geste`, celui de son étiquette (HTML rendu) ; `tete`, les attributs du bouton que font ses tenants ; `attrs`, ceux de
+ *  sa racine. */
+export const poste = ({ nom: nomme, sous = '', etat = '', icone, tenants = [], plus, ferme = false, vise = false, geste = '', tete = '', attrs = '' }: { nom: string; sous?: string; etat?: string; icone: DessinDIcone; tenants?: readonly string[]; plus?: DessinDIcone; ferme?: boolean; vise?: boolean; geste?: string; tete?: string; attrs?: string }): string => {
+  const place = plus ? medaillon(plus, { taille: 'petit', vise }) : '';
+  const enTete = tenants.length ? tenants.join('') + place : medaillon(icone, { taille: 'moyen', ferme, vise }) + place;
+  return `<div class="poste ${tenants.length ? 'occupe' : 'vide'} ${ferme ? 'ferme' : ''} ${vise ? 'vise' : ''}" ${attrs} data-primitive="poste">
+  ${tete ? `<button type="button" class="tenants" ${tete}>${enTete}</button>` : tenants.length || geste ? `<div class="tenants">${enTete}</div>` : enTete}
+  <div class="et bois">${nom({ texte: nomme, taille: 'petit' })}${sous ? `<span class="rubrique">${sous}</span>` : ''}${etat ? `<span class="rubrique etat">${etat}</span>` : ''}${geste}</div></div>`;
+};
 
 /** La marque d'une chose à portée, au-dessus d'elle : le dessin du geste qu'elle offre ; `attrs`, ceux de sa racine. */
 export const marqueDeScene = (icone: DessinDIcone, attrs: string): string =>

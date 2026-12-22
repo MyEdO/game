@@ -13,7 +13,8 @@ import type { Gabarit } from './gabarits';
 import { cadre, esc, ouvrir, picto, plaque, retour } from './kit';
 import { auxSeparateurs } from './listes';
 import { defile } from './pages';
-import { nom, rubrique } from './textes';
+import { recitDeLaScene } from './scene';
+import { nom } from './textes';
 
 /** Le gabarit de l'escale. */
 export const ESCALE = {
@@ -52,7 +53,7 @@ export function escale(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, { avis = ''
     cadres: [
       cartoucheAuTitre({ icone: d.icone(lieu.icone ?? ESCALE.titre.icone), nom: esc(lieu.nom), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"',
         sous: [auxSeparateurs(ligneDe(lieu, 'sous')?.texte ?? ''), ...(ciel ? [`${ciel.icone ? picto(d.icone(ciel.icone), 13, '#c9b995') : ''} ${esc(ciel.libelle)}`] : [])] }),
-      recit || avis ? `<div id="recit"${recit?.detail ? ' class="lieu"' : ''} data-piece="recit" ${place(CADRES.recit)}>${avis}${recit ? `${rubrique({ texte: auxSeparateurs(recit.detail ?? '') })}<p class="ombre" data-texte="recit">${esc(recit.texte)}</p>` : ''}</div>` : '',
+      recitDeLaScene({ avis, ...(recit ? { sur: recit.detail ?? '', textes: [recit.texte], lieu: !!recit.detail } : {}) }),
       services.length ? `<div id="scene-du-commerce"${serre === 'hotes' ? '' : ' class="en-deux"'} data-piece="${serre}" ${place(CADRES[serre])}>${defile(services.map((e) => hoteDuLieu(e, d)).join(''), { liste: true })}</div>` : '',
       carte ? cadre(carte.dessin, { fond: 'parchemin', ...(carte.ruban ? { ruban: esc(carte.ruban) } : {}), attrs: `id="carte-du-lieu" data-piece="vignette" ${place(CADRES.vignette)}` }) : '',
       laCarte ? ouvrir(esc(laCarte.libelle), d.icone(laCarte.icone ?? 'interface/rechercher'), `data-piece="ouvrir-1" ${place(CADRES['ouvrir-1'])} ${gesteDuBouton(laCarte)}`) : '',

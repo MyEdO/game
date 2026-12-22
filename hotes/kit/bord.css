@@ -20,7 +20,7 @@
 @media (max-width:899px){
   .bord-du-navire .scene-fixe{display:flex;flex-direction:column;gap:12px}
   .bord-du-navire .scene-fixe>*{flex:none;min-width:0;max-width:100%}
-  .mer-du-bord{position:fixed;order:-3}
+  .mer-du-bord{position:fixed;z-index:-1}
   /* qui l'on affecte d'abord, puis où */
   .bord-du-navire .place-cadre:has(>#titre){order:-2}
   .bord-du-navire #bandeau{order:-1}

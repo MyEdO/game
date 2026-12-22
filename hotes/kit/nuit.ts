@@ -28,7 +28,7 @@ import { cadre, esc, moinsPlus, picto, plaque, retour, rond } from './kit';
 import { auxSeparateurs, filet } from './listes';
 import { sceau } from './marques';
 import { segments } from './saisies';
-import { poste } from './scene';
+import { poste, recitDeLaScene } from './scene';
 import { glose, ligne, nom, rubrique, sousTitre, titre } from './textes';
 import { friseDuTrajet } from './trajet';
 
@@ -229,7 +229,7 @@ export function nuit(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', jeux 
     cadres: [
       cartoucheAuTitre({ icone: d.icone(couches.includes('halte-feu') ? 'temps/nuit' : 'repos/lit'), nom: esc(nomme), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"',
         sous: [auxSeparateurs(date), ...(ciel ? [`${ciel.icone ? picto(d.icone(ciel.icone), 13, '#c9b995') : ''} ${esc(ciel.libelle)}`] : [])] }),
-      moment && !gauche ? `<div id="recit" data-piece="recit" ${place(CADRES.recit)}>${moment.detail ? rubrique({ texte: auxSeparateurs(moment.detail) }) : ''}<p class="ombre" data-texte="recit">${esc(moment.texte)}</p></div>` : '',
+      moment && !gauche ? recitDeLaScene({ sur: moment.detail ?? '', textes: [moment.texte] }) : '',
       gauche, soiree(corps, aTable ? 'table' : 'salle', d), friseDuTrajet(corps),
       aTable ? partie(z, tenue, avis, d) : dortoir(z, avis, d),
       bandeauDesHeros(heros, d, '', (h) => ({ ...ditDuHeros(lieu, h, d), ...(joueur ? { choisi: portraitDe(h) === joueur } : {}), ...(heros.length > CASES ? {} : { suite: surSaCase(h, d) }) })),

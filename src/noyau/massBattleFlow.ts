@@ -54,7 +54,7 @@ import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catal
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
-import { jeterLeDe, cibleDuTest, isAstoundingSuccess, estJete, cibleMesuree } from '../engine/tests';
+import { jeterLeDe, cibleDuTest, isAstoundingSuccess, estJete, cibleMesuree, type TestResult } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
   activityById, activitiesFor, activityModLines, testsDeLActivite, matchBattleOutcomes, battleOutcomeAmount, campDeLIssue,
@@ -144,6 +144,10 @@ export interface MassBattleCombatScene {
   hitters: string[];
 }
 
+/** Le Test de Puissance d'une armée au Test spectaculaire d'un Round : sa `puissance` et le `bonus` du Test, le dé, ses
+ *  DR, sa réussite, et la Puissance qu'il ôte à l'adversaire. ADE II 08 l.120 */
+export interface ChocDUneArmee { puissance: number; bonus: number; jet: number; dr: number; reussi: boolean; ote: number }
+
 /** État runtime d'une bataille de masse. */
 export interface MassBattleState {
   allie: MassBattleArmy;
@@ -198,6 +202,8 @@ export interface MassBattleState {
   ralliedHeroes: string[];
   /** Post-clash : en attente du Rassemblement / passage au Round suivant. */
   awaitingNext?: boolean;
+  /** Le Test spectaculaire joué CE Round, gardé jusqu'au suivant. ADE II 08 l.120 */
+  choc?: Readonly<Record<'allie' | 'ennemi', ChocDUneArmee>>;
   /** Issue finale (phase 'over'). */
   outcome?: IssueDeLaBataille;
   /** Scène de combat tactique en attente de reprise (lancerLeCombat). */
@@ -554,6 +560,15 @@ export function openMassBattleActivity(get: Get, set: Set, heroId: string, activ
 /** Les PJ vivants qui n'ont pas encore agi ce Round. ADE II 8 l.116-118 */
 export const herosLibres = (mb: MassBattleState, party: readonly Combatant[]): Combatant[] => party.filter((h) => !h.dead && !mb.actedHeroes.includes(h.id));
 
+/** Le Test que `hero` ferait posté à la Scène `def` : celle de ses voies qu'il réussit le mieux et la cible de son dé, la
+ *  Menace comptée ; `null` : il n'en tente aucune. ADE II 08 l.116-118, l.219 */
+export function testDuPoste(mb: MassBattleState, hero: Combatant, def: ActivityDef, cat: Catalogue): { test: string; cible: number } | null {
+  const tests = testsDeLActivite(def), choisi = meilleurTestDe(hero, tests, undefined, cat);
+  if (!choisi) return null;
+  const ligne = rollStep({ actor: hero, test: choisi.test, difficulty: battleActivityDifficulty(def, mb, tests, choisi.test), surLaCible: activityModLines(massBattleThreatPenalty(mb, cat), t('mbf.modThreat')) }, cat);
+  return { test: libelleDuTeste(choisi.test, cat), cible: ligne.target };
+}
+
 /** Raison du refus d'engager la Scène `sceneId`, ou `null` — verdict UNIQUE du choix `batailleDeMasse.scene` et
  *  de ce qu'un hôte montre : une Scène de la situation du Round, ni déjà résolue, ni après le Test spectaculaire ; une
  *  Scène de combat engage tout le groupe ; une autre attend un PJ libre qui puisse la tenter, et une position
@@ -600,7 +615,7 @@ function openMassBattleScene(get: Get, set: Set, sceneId: string): void {
 // ── Rassemblement (ADE II 08 l.122) ──────────────────────────────────────────────────────────────
 
 /** Le prochain PJ du Rassemblement : vivant, qui ne l'a pas tenté ce Round. ADE II 08 l.122 */
-function heroDuRassemblement(mb: MassBattleState, party: readonly Combatant[]): Combatant | undefined {
+export function heroDuRassemblement(mb: MassBattleState, party: readonly Combatant[]): Combatant | undefined {
   return party.find((h) => !h.dead && !mb.ralliedHeroes.includes(h.id));
 }
 
@@ -912,7 +927,10 @@ function jouerLeTestSpectaculaire(get: Get, set: Set): void {
   const lines: EntreeDuJournal[] = [
     entreeDeCompte({ flux: 'batailleDeMasse', quoi: 'choc', round: mb.round, pertes: { allie: clash.allyLoss, ennemi: clash.enemyLoss } }),
   ];
-  let next: MassBattleState = { ...mb, allie: ally, ennemi: enemy };
+  const joue = ({ roll, sl, success }: TestResult, armee: MassBattleArmy, bonusDuTest: number, ote: number): ChocDUneArmee => ({ puissance: armyMight(armee), bonus: bonusDuTest, jet: roll, dr: sl, reussi: success, ote });
+  let next: MassBattleState = {
+    ...mb, allie: ally, ennemi: enemy, choc: { allie: joue(clash.allyTest, mb.allie, allyMod, clash.enemyLoss), ennemi: joue(clash.enemyTest, mb.ennemi, 0, clash.allyLoss) },
+  };
   const destroyed = isDestroyed(armyMight(ally)) || isDestroyed(armyMight(enemy));
   if (destroyed || mb.round >= mb.plannedRounds) {
     const outcome = battleOutcome(armyMight(ally), armyMight(enemy));
@@ -947,7 +965,7 @@ function passerAuRoundSuivant(get: Get, set: Set): void {
     ...advanced,
     situation, activeThreats, imposed,
     resolvedScenes: [], actedHeroes: [], assignment: {}, ralliedHeroes: [],
-    hazard: undefined, awaitingNext: false,
+    hazard: undefined, awaitingNext: false, choc: undefined,
   };
   set({ massBattle: next });
 }

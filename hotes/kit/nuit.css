@@ -1,8 +1,5 @@
 /* La nuit au kit (`nuit`, `nuit.ts`) : la carte de la maison, qui dort où, la partie d'un jeu de la salle, ce que chacun mange
    au bandeau. MyEdO/game#7160, #4411, #6497 */
-.nuit #recit p{margin:0;font-style:italic;font-size:17px;line-height:25px;color:#efe4c8}
-.nuit #recit .rub{height:16px;margin-bottom:3px}
-@media (min-width:900px){.nuit #recit{position:absolute}}
 .nuit .poste .rubrique{white-space:nowrap}
 
 /* la carte de la maison : qui reçoit, ses offres et ses avis */
