@@ -62,7 +62,7 @@ export function mouvementDeVol(c: Combatant, cat: Catalogue = catalogueDuProcess
  *  Court sur pattes −1, kind `intrinseque`) + sort actif (kind `magique`) — sommés avant tout demi-Mouvement.
  *  HORS de son terrain (op `offTerrainMod`, gaté par `c.offTerrain`) : le M est REMPLACÉ (Créature marine
  *  « son M tombe à 1 » MDG 16 l.17 ; Aquatique → 0, MSRC 15 l.139) — les gates/demi-Mouvement s'appliquent dessus. */
-const mouvementSansCharge = (c: Combatant, cat: Catalogue): number =>
+export const mouvementSansCharge = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): number =>
   offTerrainMoveCap(c, cat) ?? Math.max(0, c.movement + passiveMoveMod(c, cat));
 
 /** Malus d'Encombrement du Mouvement de `c`, borné par le plancher du palier (`moveFloor`). LDB 61 l.38-40 ; CRB 085 l.41-43 */

@@ -100,7 +100,7 @@ import type { CascadeStep, CascadeStepMeta, Cloture, PendingCascade } from './pe
 import { isRation, feedFromMeal, applyFaimTest, applySoifTest, donnerLesRations, jourSansSoins } from '../engine/provisions';
 import { forageYield } from '../engine/travelStages';
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
-import { condCtx, payFromGroup, totalDesBourses } from './bourseFlow';
+import { bourseCouvre, condCtx, payFromGroup } from './bourseFlow';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
@@ -911,10 +911,13 @@ export function nourrituresDeTroupe(p: Pick<PendingRest, 'places' | 'couchages'>
   return [...pitancesDuLieu(p), 'rien'];
 }
 
+/** Ce que la note d'une nuit lit d'elle. */
+type PartsDeLaNuit = Pick<PendingRest, 'couchages' | 'quality' | 'perHero' | 'days'>;
+
 /** Part de chaque héros vivant réglé dans la note du repos, par nuit × days, au prix de chaque couchage pris
  *  (`prixDuCouchage`) ; d'une chambre partagée, un sou du reste à chacun de ses premiers occupants (ingénierie). La somme
  *  des parts EST `restCost`. LDB 66 l.12-16, l.28 */
-export function partsDuRepos(p: Pick<PendingRest, 'couchages' | 'quality' | 'perHero' | 'days'>, party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Record<string, Money> {
+export function partsDuRepos(p: PartsDeLaNuit, party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Record<string, Money> {
   const prixDe = (id: CouchageDuRepos['id']) => toBrass(prixDuCouchage(garanti(couchageDuRepos(p, id), id, 'couchage de la nuit'), p.quality, 1, cat));
   const enChambre = new Map<string, number>();
   for (const c of chambresDuRepos(p, party)) {
@@ -931,7 +934,7 @@ export function partsDuRepos(p: Pick<PendingRest, 'couchages' | 'quality' | 'per
 }
 
 /** Coût total du repos : la somme des `partsDuRepos`. */
-export function restCost(p: PendingRest, party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Money {
+export function restCost(p: PartsDeLaNuit, party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Money {
   return fromBrass(Object.values(partsDuRepos(p, party, cat)).reduce((n, m) => n + toBrass(m), 0));
 }
 
@@ -1001,6 +1004,24 @@ export function gesteDuRepos(s: Jeu): GesteFermable {
   return { geste: { verbe: 'ouvrirLeRepos', args: [] }, refus: refusDit(refusDuRepos(s)) };
 }
 
+/** Le réglage que la nuit propose à chaque héros vivant de `party`, le premier dont les bourses couvrent la note : sous un
+ *  toit d'abord, la chambre de troupe puis les couchages sans chambre, dehors en dernier ; sous chacun, la première
+ *  pitance offerte, puis la suivante. LDB 66 l.12-16, l.28 */
+function nuitParDefaut(nuit: Omit<PartsDeLaNuit, 'perHero'> & Pick<PendingRest, 'places'>, party: Combatant[], cat?: Catalogue): PendingRest['perHero'] {
+  const vivants = party.filter((h) => !h.dead);
+  const chambre = chambreDeTroupe(nuit);
+  const chambres = chambre && appariementEnChambres(vivants, chambre);
+  const sansChambre = lodgingOptions(nuit);
+  const toits: ((h: Combatant) => RestLodging)[] = [
+    ...(chambres ? [(h: Combatant) => chambres[h.id]] : []), ...sansChambre.filter((c) => c !== 'dehors').map((c) => () => c),
+  ];
+  const pitances = vivants.map((h) => foodOptions(nuit, h));
+  const rangs = [...Array(Math.max(1, ...pitances.map((p) => p.length))).keys()];
+  const nuits = [toits, sansChambre.filter((c) => c === 'dehors').map((c) => () => c)].flatMap((couchages) => rangs.flatMap((k) => couchages.map((couchage) =>
+    Object.fromEntries(vivants.map((h, i) => [h.id, { lodging: couchage(h), food: pitances[i][Math.min(k, pitances[i].length - 1)] }])))));
+  return nuits.find((perHero) => bourseCouvre(party, restCost({ ...nuit, perHero }, party, cat))) ?? nuits[nuits.length - 1];
+}
+
 /** Ouvre la modale de Repos avec une OFFRE de lieux (effet, halte de voyage, bouton de Repos).
  *  LDB 22 l.64 ; CRB 046 l.89 ; LDB 66 l.12-16 */
 export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
@@ -1018,20 +1039,15 @@ export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
       : facteurAliments === 1 ? couchages
       : couchages.map((couchage) => couchage === repas ? { ...couchage, prix: prixDuCouchage(couchage, quality, facteurAliments, st.catalogue) } : couchage),
   };
-  // Le couchage par défaut : la chambre de troupe si la nuit en offre une, sinon le premier couchage hors chambre.
-  const couchage = chambreDeTroupe(nuit);
-  const chambres = couchage ? appariementEnChambres(st.party, couchage) : {};
-  const perHero: PendingRest['perHero'] = {};
-  for (const h of st.party.filter((x) => !x.dead)) {
-    perHero[h.id] = { lodging: chambres[h.id] ?? lodgingOptions(nuit)[0], food: foodOptions(nuit, h)[0] };
-  }
+  const days = Math.max(1, opts.days ?? 1);
+  const perHero = nuitParDefaut({ ...nuit, quality, days }, st.party, st.catalogue);
   // CHRONIQUE de voyage (#333) : une halte de voyage porte le jour FINALISÉ — on l'accumule sur le plan
   // (même `set` que la nuit à régler) pour que le trajet en vue (`voyageEnVue`) en tienne le journal (une journée par
   // jour passé), source unique (STRUCTURE `TravelRecapDay`, jamais une chaîne recomposée). No-op hors halte.
   const logPatch = opts.travelDay && st.travelPlan
     ? { travelPlan: { ...st.travelPlan, log: [...(st.travelPlan.log ?? []), opts.travelDay] } }
     : {};
-  set({ ...logPatch, pendingRest: { ...nuit, lieu: opts.lieu, quality, days: Math.max(1, opts.days ?? 1), perHero, phase: 'setup', travelHalt: opts.travelHalt, travelMarch: opts.travelMarch } });
+  set({ ...logPatch, pendingRest: { ...nuit, lieu: opts.lieu, quality, days, perHero, phase: 'setup', travelHalt: opts.travelHalt, travelMarch: opts.travelMarch } });
   if (repasRefuse) get().ecrireAuJournal(repasRefuse.entree);
 }
 
@@ -1055,7 +1071,7 @@ export function choixDuRepos(get: Get, set: Set) {
 
 /** Les bourses du groupe couvrent-elles la note de la halte réglée (`restCost`) ? Vrai sans halte. LDB 66 */
 export function noteDAubergeCouverte(s: Pick<Jeu, 'pendingRest' | 'party'>, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !s.pendingRest || toBrass(restCost(s.pendingRest, s.party, cat)) <= toBrass(totalDesBourses(s.party));
+  return !s.pendingRest || bourseCouvre(s.party, restCost(s.pendingRest, s.party, cat));
 }
 
 /** Les risques d'exposition des couchages que prend un dormeur réglé `cfg` : le `risque` de chaque couchage pris

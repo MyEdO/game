@@ -61,7 +61,7 @@ import { caseACocher, champ, codeEnCases, installerLesListesAChoisir, listeAChoi
 import { installerLesSurvols } from './survols';
 import { cliquerAuClavier, flecheDeSortie, pointeDeFleche } from './elements';
 import { dialogue } from './dialogues';
-import { ecran, fenetreAuRole, fenetreDuBas, fondDeCarton, issueAuxPlaces, rondDeFin } from './ecran';
+import { avisDeLaScene, ecran, fenetreAuRole, fenetreDuBas, fondDeCarton, issueAuxPlaces, rondDeFin } from './ecran';
 import { encadreImprime } from './encadreImprime';
 import { entrees, titreLibre } from './ouverture';
 import { fiche, figure } from './fiche';
@@ -333,6 +333,7 @@ const jets = (D: Dessins) => {
     piece('fenetreAuRole(fenetreDuBas(…))', reduite('Au rôle', fenetreAuRole(fenetreDuBas('Race', {
       gauche: rubrique({ texte: 'Tableau des Races aléatoires' }), centre: glose({ texte: 'Un d100 : la rangée atteinte est la race du personnage.' }),
     }, [plaque('Lancer le dé', '', { taille: 'geste', armee: true })]))), 640)),
+    piece('avisDeLaScene(texte)', reduite('Avis', avisDeLaScene('Engagé : se désengager avant de rejoindre une autre cible.')), 640),
     suite(piece('bascule(libelle, allumee)', `${jet.bascule('Charge', true)}${jet.bascule('Riposte')}`),
       piece("silhouette(86, { tete: 'choisie', brasD: 'touchee' })", jet.silhouette(86, { tete: 'choisie', brasD: 'touchee' })),
       piece('consequences(liste)', `<div id="jet">${jet.consequences(touches)}</div>`)));

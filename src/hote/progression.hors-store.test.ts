@@ -11,7 +11,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { malusDAgiliteDEncombrement } from '../engine/characteristics';
-import { chargeSurLeMouvement, effectiveMovement } from '../engine/encumbrance';
+import { chargeSurLeMouvement, effectiveMovement, mouvementSansCharge } from '../engine/encumbrance';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { avecSigne } from '../lib/avecSigne';
 import { t } from '../i18n';
@@ -100,7 +100,7 @@ describe('la fiche d’un membre du groupe ouvre toute chose au volet (#7066)', 
       expect(malus).toBeLessThan(0);
       expect(faits('carac/agilite')).toContainEqual([expect.any(String), avecSigne(malus)]);
       expect(faits('profil/m')).toEqual([
-        [t('ecran.fiche.auProfil'), String(h.movement)], [t('ecran.bien.encombrement'), avecSigne(chargeSurLeMouvement(h, etat.catalogue))], [t('ecran.fiche.actuel'), String(effectiveMovement(h, etat.catalogue))],
+        [t('ecran.fiche.sansCharge'), String(mouvementSansCharge(h, etat.catalogue))], [t('ecran.bien.encombrement'), avecSigne(chargeSurLeMouvement(h, etat.catalogue))], [t('ecran.fiche.actuel'), String(effectiveMovement(h, etat.catalogue))],
       ]);
     } finally { o.partie.fermer(); }
   });
