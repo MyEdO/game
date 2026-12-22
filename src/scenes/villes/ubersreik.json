@@ -4460,7 +4460,7 @@
      },
      "facing": "E",
      "pos": {
-      "x": 6.465,
+      "x": 6.365,
       "y": -2.74
      }
     },
@@ -122159,8 +122159,8 @@
      "facing": "N",
      "biaisDeg": -15.5,
      "pos": {
-      "x": -201.752,
-      "y": -72.128
+      "x": -202.003,
+      "y": -72.084
      }
     },
     {
@@ -122169,24 +122169,11 @@
      "decor": {
       "id": "chaise"
      },
-     "facing": "E",
-     "biaisDeg": -23.8,
-     "pos": {
-      "x": -202.089,
-      "y": -72.034
-     }
-    },
-    {
-     "id": "lieu-21-table-tabouret",
-     "kind": "prop",
-     "decor": {
-      "id": "tabouret"
-     },
      "facing": "O",
      "biaisDeg": -23.8,
      "pos": {
-      "x": -201.425,
-      "y": -72.219
+      "x": -201.68,
+      "y": -72.174
      }
     },
     {
@@ -122508,12 +122495,12 @@
      "decor": {
       "id": "coffre"
      },
-     "facing": "N",
+     "facing": "S",
      "biaisDeg": -15.5,
      "z": 1,
      "pos": {
-      "x": -201.118,
-      "y": -70.199
+      "x": -201.961,
+      "y": -72.173
      }
     },
     {
@@ -122537,10 +122524,10 @@
    "emprises": [
     {
      "id": "lieu-29",
+     "label": "Auberge de la Lune Rouge",
      "style": {
       "id": "maison"
      },
-     "graine": 13300,
      "contour": [
       {
        "x": -174.1796875,
@@ -122571,6 +122558,7 @@
        "y": -77.29140625
       }
      ],
+     "graine": 13300,
      "repere": {
       "x": 704.5917312776415,
       "z": 709.3898585970684,
@@ -122579,13 +122567,6 @@
       "d": 9.337509410041239
      },
      "batisseur": {
-      "retraitsDeNiveau": [
-       {
-        "niveau": 0,
-        "cote": 0,
-        "retraitM": 0.55
-       }
-      ],
       "type": "maisonMarchande",
       "genre": "quais",
       "floors": 2,
@@ -122597,6 +122578,9 @@
       "pierre": "#aaa08a",
       "style": 1,
       "cheminee": false,
+      "sansFenetres": false,
+      "ossatureBois": "worn",
+      "soubassementM": 3.3,
       "toit": {
        "pans": [
         {
@@ -122665,11 +122649,14 @@
        ]
       },
       "fenetresManuelles": true,
-      "sansFenetres": false,
-      "ossatureBois": "worn",
-      "soubassementM": 3.3
+      "retraitsDeNiveau": [
+       {
+        "niveau": 0,
+        "cote": 0,
+        "retraitM": 0.55
+       }
+      ]
      },
-     "label": "Auberge de la Lune Rouge",
      "cotesAveugles": [
       2,
       3,
@@ -122885,10 +122872,10 @@
     },
     {
      "id": "lune-rouge-chambres",
+     "label": "Chambres sur l’arrière de la Lune Rouge",
      "style": {
       "id": "maison"
      },
-     "graine": 13301,
      "contour": [
       {
        "x": -173.0015625,
@@ -122907,6 +122894,7 @@
        "y": -73.4171875
       }
      ],
+     "graine": 13301,
      "repere": {
       "x": 707.9701331122375,
       "z": 713.5051667389168,
@@ -122926,6 +122914,9 @@
       "pierre": "#aaa08a",
       "style": 0,
       "cheminee": false,
+      "sansFenetres": false,
+      "ossatureBois": "worn",
+      "soubassementM": 3.3,
       "toit": {
        "pans": [
         {
@@ -122978,12 +122969,8 @@
         }
        ]
       },
-      "fenetresManuelles": true,
-      "sansFenetres": false,
-      "ossatureBois": "worn",
-      "soubassementM": 3.3
+      "fenetresManuelles": true
      },
-     "label": "Chambres sur l’arrière de la Lune Rouge",
      "cotesAveugles": [
       0,
       3
@@ -122992,17 +122979,7 @@
       {
        "type": "porteCintree",
        "cote": 1,
-       "x": 0,
-       "z": 0.1,
-       "r": 0.78,
-       "naissance": 1.75,
-       "couleur": "#aaa08a",
-       "teinte": "#68462e"
-      },
-      {
-       "type": "porteCintree",
-       "cote": 2,
-       "x": 0,
+       "x": -1.15,
        "z": 0.1,
        "r": 0.78,
        "naissance": 1.75,
@@ -123104,10 +123081,10 @@
     },
     {
      "id": "lune-rouge-cuisine",
+     "label": "Cuisine de la Lune Rouge",
      "style": {
       "id": "maison"
      },
-     "graine": 13302,
      "contour": [
       {
        "x": -174.5421875,
@@ -123126,6 +123103,7 @@
        "y": -73.009375
       }
      ],
+     "graine": 13302,
      "repere": {
       "x": 703.29453125,
       "z": 714.9421875,
@@ -123145,6 +123123,9 @@
       "pierre": "#aaa08a",
       "style": 2,
       "cheminee": true,
+      "sansFenetres": false,
+      "ossatureBois": "worn",
+      "soubassementM": 3.2,
       "toit": {
        "pans": [
         {
@@ -123197,12 +123178,8 @@
         }
        ]
       },
-      "fenetresManuelles": true,
-      "sansFenetres": false,
-      "ossatureBois": "worn",
-      "soubassementM": 3.2
+      "fenetresManuelles": true
      },
-     "label": "Cuisine de la Lune Rouge",
      "cotesAveugles": [
       0,
       1,
@@ -123223,10 +123200,10 @@
     },
     {
      "id": "lune-rouge-voisine",
+     "label": "Aile de l’entrée de la Lune Rouge",
      "style": {
       "id": "maison"
      },
-     "graine": 13303,
      "contour": [
       {
        "x": -177.60078125,
@@ -123249,6 +123226,7 @@
        "y": -72.26171875
       }
      ],
+     "graine": 13303,
      "repere": {
       "x": 698.8992187499999,
       "z": 712.8124999999999,
@@ -123264,10 +123242,11 @@
       "h": 6.72,
       "rise": 2.54,
       "couleurDuToit": "#4c4652",
-      "enduit": "#caa984",
+      "enduit": "#997456",
       "pierre": "#aaa08a",
       "style": 2,
       "cheminee": true,
+      "sansFenetres": false,
       "toit": {
        "pans": [
         {
@@ -123326,9 +123305,9 @@
        ]
       },
       "fenetresManuelles": true,
-      "sansFenetres": false
+      "ossatureBois": "worn",
+      "soubassementM": 3.2
      },
-     "label": "Maison du passeur",
      "cotesAveugles": [
       1,
       2
@@ -123488,10 +123467,10 @@
     },
     {
      "id": "lune-rouge-aviron",
+     "label": "Remise aux avirons",
      "style": {
       "id": "maison"
      },
-     "graine": 13304,
      "contour": [
       {
        "x": -168.44765625,
@@ -123510,6 +123489,7 @@
        "y": -69.746875
       }
      ],
+     "graine": 13304,
      "repere": {
       "x": 717.8182820533418,
       "z": 715.2875923843188,
@@ -123585,7 +123565,6 @@
       },
       "fenetresManuelles": true
      },
-     "label": "Remise aux avirons",
      "ajouts": [
       {
        "type": "portail",
@@ -123613,10 +123592,10 @@
     },
     {
      "id": "lune-rouge-voiles",
+     "label": "Séchoir à voiles du débarcadère",
      "style": {
       "id": "maison"
      },
-     "graine": 13305,
      "contour": [
       {
        "x": -166.58984375,
@@ -123635,6 +123614,7 @@
        "y": -70.22265625
       }
      ],
+     "graine": 13305,
      "repere": {
       "x": 721.6304376544668,
       "z": 713.9096403835952,
@@ -123710,7 +123690,6 @@
       },
       "fenetresManuelles": true
      },
-     "label": "Séchoir à voiles du débarcadère",
      "ajouts": [
       {
        "type": "portail",
@@ -123737,7 +123716,1274 @@
      ]
     }
    ],
-   "decors": []
+   "batiments": [
+    {
+     "id": "auberge-de-la-lune-rouge",
+     "label": "Auberge de la Lune Rouge",
+     "emprises": [
+      "lieu-29",
+      "lune-rouge-chambres",
+      "lune-rouge-cuisine",
+      "lune-rouge-voisine"
+     ],
+     "cloison": {
+      "matiere": "worn",
+      "epaisseurM": 0.08
+     },
+     "pieces": [
+      {
+       "id": "salle-commune",
+       "label": "Grande salle commune",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 701.704,
+         "z": 707.384
+        },
+        {
+         "x": 708.399,
+         "z": 705.595
+        },
+        {
+         "x": 709.842,
+         "z": 710.955
+        },
+        {
+         "x": 703.997,
+         "z": 712.586
+        },
+        {
+         "x": 700.916,
+         "z": 713.719
+        },
+        {
+         "x": 699.647,
+         "z": 708.644
+        },
+        {
+         "x": 701.822,
+         "z": 708.417
+        }
+       ]
+      },
+      {
+       "id": "allee-des-box",
+       "label": "Allée des box",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 703.997,
+         "z": 712.586
+        },
+        {
+         "x": 705.45,
+         "z": 712.18
+        },
+        {
+         "x": 706.005,
+         "z": 714.257
+        },
+        {
+         "x": 707.377,
+         "z": 713.89
+        },
+        {
+         "x": 709.038,
+         "z": 713.446
+        },
+        {
+         "x": 711.011,
+         "z": 712.919
+        },
+        {
+         "x": 711.972,
+         "z": 714.534
+        },
+        {
+         "x": 705.673,
+         "z": 716.166
+        }
+       ]
+      },
+      {
+       "id": "box-1",
+       "label": "Box à rideau 1",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 705.45,
+         "z": 712.18
+        },
+        {
+         "x": 706.818,
+         "z": 711.799
+        },
+        {
+         "x": 707.377,
+         "z": 713.89
+        },
+        {
+         "x": 706.005,
+         "z": 714.257
+        }
+       ]
+      },
+      {
+       "id": "box-2",
+       "label": "Box à rideau 2",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 706.818,
+         "z": 711.799
+        },
+        {
+         "x": 708.475,
+         "z": 711.336
+        },
+        {
+         "x": 709.038,
+         "z": 713.446
+        },
+        {
+         "x": 707.377,
+         "z": 713.89
+        }
+       ]
+      },
+      {
+       "id": "box-3",
+       "label": "Box à rideau 3",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 708.475,
+         "z": 711.336
+        },
+        {
+         "x": 709.842,
+         "z": 710.955
+        },
+        {
+         "x": 711.011,
+         "z": 712.919
+        },
+        {
+         "x": 709.038,
+         "z": 713.446
+        }
+       ]
+      },
+      {
+       "id": "cuisine",
+       "label": "Cuisine",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 700.916,
+         "z": 713.719
+        },
+        {
+         "x": 703.997,
+         "z": 712.586
+        },
+        {
+         "x": 705.673,
+         "z": 716.166
+        },
+        {
+         "x": 703,
+         "z": 716.981
+        }
+       ]
+      },
+      {
+       "id": "entree-des-chambres",
+       "label": "Entrée des chambres",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 694.798,
+         "z": 708.644
+        },
+        {
+         "x": 699.647,
+         "z": 708.644
+        },
+        {
+         "x": 700.916,
+         "z": 713.719
+        },
+        {
+         "x": 701.273,
+         "z": 714.278
+        },
+        {
+         "x": 697.27,
+         "z": 715.348
+        }
+       ]
+      },
+      {
+       "id": "cellier",
+       "label": "Cellier",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 697.27,
+         "z": 715.348
+        },
+        {
+         "x": 701.273,
+         "z": 714.278
+        },
+        {
+         "x": 703,
+         "z": 716.981
+        },
+        {
+         "x": 698.423,
+         "z": 718.477
+        }
+       ]
+      },
+      {
+       "id": "palier",
+       "label": "Palier",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 699.647,
+         "z": 708.644
+        },
+        {
+         "x": 701.822,
+         "z": 708.417
+        },
+        {
+         "x": 702.612,
+         "z": 711.126
+        },
+        {
+         "x": 705.288,
+         "z": 710.411
+        },
+        {
+         "x": 709.4,
+         "z": 709.313
+        },
+        {
+         "x": 709.842,
+         "z": 710.955
+        },
+        {
+         "x": 703.997,
+         "z": 712.586
+        },
+        {
+         "x": 700.916,
+         "z": 713.719
+        }
+       ]
+      },
+      {
+       "id": "chambre-du-quai",
+       "label": "Chambre du quai",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 701.641,
+         "z": 706.831
+        },
+        {
+         "x": 704.153,
+         "z": 706.16
+        },
+        {
+         "x": 705.288,
+         "z": 710.411
+        },
+        {
+         "x": 702.612,
+         "z": 711.126
+        },
+        {
+         "x": 701.822,
+         "z": 708.417
+        }
+       ]
+      },
+      {
+       "id": "chambre-du-pont",
+       "label": "Chambre du pont",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 704.153,
+         "z": 706.16
+        },
+        {
+         "x": 708.256,
+         "z": 705.064
+        },
+        {
+         "x": 709.4,
+         "z": 709.313
+        },
+        {
+         "x": 705.288,
+         "z": 710.411
+        }
+       ]
+      },
+      {
+       "id": "chambre-de-la-cour",
+       "label": "Chambre de la cour",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 703.997,
+         "z": 712.586
+        },
+        {
+         "x": 706.799,
+         "z": 711.804
+        },
+        {
+         "x": 707.816,
+         "z": 715.611
+        },
+        {
+         "x": 705.673,
+         "z": 716.166
+        }
+       ]
+      },
+      {
+       "id": "chambre-des-avirons",
+       "label": "Chambre des avirons",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 706.799,
+         "z": 711.804
+        },
+        {
+         "x": 709.842,
+         "z": 710.955
+        },
+        {
+         "x": 711.972,
+         "z": 714.534
+        },
+        {
+         "x": 707.816,
+         "z": 715.611
+        }
+       ]
+      },
+      {
+       "id": "haut-de-l-escalier",
+       "label": "Haut de l’escalier",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 694.798,
+         "z": 708.644
+        },
+        {
+         "x": 699.647,
+         "z": 708.644
+        },
+        {
+         "x": 700.002,
+         "z": 710.064
+        },
+        {
+         "x": 700.916,
+         "z": 713.719
+        },
+        {
+         "x": 699.664,
+         "z": 714.157
+        },
+        {
+         "x": 698.666,
+         "z": 710.42
+        },
+        {
+         "x": 695.741,
+         "z": 711.202
+        }
+       ]
+      },
+      {
+       "id": "chambre-de-la-proprietaire",
+       "label": "Chambre de la propriétaire",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 695.741,
+         "z": 711.202
+        },
+        {
+         "x": 698.666,
+         "z": 710.42
+        },
+        {
+         "x": 699.664,
+         "z": 714.157
+        },
+        {
+         "x": 700.916,
+         "z": 713.719
+        },
+        {
+         "x": 703,
+         "z": 716.981
+        },
+        {
+         "x": 698.423,
+         "z": 718.477
+        }
+       ]
+      }
+     ],
+     "passages": [
+      {
+       "type": "baie",
+       "id": "de-l-allee-des-box",
+       "niveau": 0,
+       "x": 704.68,
+       "z": 712.395,
+       "largeurM": 1.1,
+       "hauteurM": 2.1
+      },
+      {
+       "type": "baie",
+       "id": "du-box-1",
+       "niveau": 0,
+       "x": 706.691,
+       "z": 714.073,
+       "largeurM": 1.1,
+       "hauteurM": 2.05
+      },
+      {
+       "type": "baie",
+       "id": "du-box-2",
+       "niveau": 0,
+       "x": 708.207,
+       "z": 713.668,
+       "largeurM": 1.1,
+       "hauteurM": 2.05
+      },
+      {
+       "type": "baie",
+       "id": "du-box-3",
+       "niveau": 0,
+       "x": 709.792,
+       "z": 713.245,
+       "largeurM": 1.1,
+       "hauteurM": 2.05
+      },
+      {
+       "type": "baie",
+       "id": "de-la-cuisine",
+       "niveau": 0,
+       "x": 703.345,
+       "z": 712.825,
+       "largeurM": 1.2,
+       "hauteurM": 2.05,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "de-l-entree-des-chambres",
+       "niveau": 0,
+       "x": 699.82,
+       "z": 709.336,
+       "largeurM": 0.95,
+       "hauteurM": 2.05,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "du-cellier",
+       "niveau": 0,
+       "x": 699.029,
+       "z": 714.878,
+       "largeurM": 0.95,
+       "hauteurM": 2.05,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "du-palier",
+       "niveau": 1,
+       "x": 699.82,
+       "z": 709.336,
+       "largeurM": 0.95,
+       "hauteurM": 2.05
+      },
+      {
+       "type": "baie",
+       "id": "de-la-chambre-du-quai",
+       "niveau": 1,
+       "x": 704.419,
+       "z": 710.643,
+       "largeurM": 0.95,
+       "hauteurM": 2.05,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "de-la-chambre-du-pont",
+       "niveau": 1,
+       "x": 706.061,
+       "z": 710.205,
+       "largeurM": 0.95,
+       "hauteurM": 2.05,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "de-la-chambre-de-la-cour",
+       "niveau": 1,
+       "x": 705.835,
+       "z": 712.073,
+       "largeurM": 0.95,
+       "hauteurM": 2.05,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "de-la-chambre-des-avirons",
+       "niveau": 1,
+       "x": 708.051,
+       "z": 711.455,
+       "largeurM": 0.95,
+       "hauteurM": 2.05,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "de-la-proprietaire",
+       "niveau": 1,
+       "x": 697.507,
+       "z": 710.73,
+       "largeurM": 0.95,
+       "hauteurM": 2.05,
+       "battant": "ferme"
+      },
+      {
+       "type": "volee",
+       "id": "escalier-des-chambres",
+       "niveau": 0,
+       "trajet": [
+        {
+         "x": 700.168,
+         "z": 713.642
+        },
+        {
+         "x": 699.252,
+         "z": 710.212
+        }
+       ],
+       "largeurM": 0.9
+      },
+      {
+       "type": "volee",
+       "id": "echelle-du-comble",
+       "niveau": 1,
+       "trajet": [
+        {
+         "x": 700.724,
+         "z": 710.492
+        },
+        {
+         "x": 701.163,
+         "z": 712.134
+        }
+       ],
+       "largeurM": 0.75,
+       "trappe": true
+      },
+      {
+       "type": "volee",
+       "id": "echelle-du-grenier",
+       "niveau": 1,
+       "trajet": [
+        {
+         "x": 707.631,
+         "z": 712.787
+        },
+        {
+         "x": 708.118,
+         "z": 714.417
+        }
+       ],
+       "largeurM": 0.75,
+       "trappe": true
+      }
+     ]
+    }
+   ],
+   "decors": [
+    {
+     "id": "lieu-29-comptoir-1",
+     "kind": "prop",
+     "decor": {
+      "id": "comptoir-de-boutique"
+     },
+     "facing": "N",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -174.293,
+      "y": -75.699
+     }
+    },
+    {
+     "id": "lieu-29-comptoir-2",
+     "kind": "prop",
+     "decor": {
+      "id": "comptoir-de-boutique"
+     },
+     "facing": "N",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -173.544,
+      "y": -75.899
+     }
+    },
+    {
+     "id": "lieu-29-etagere-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere-de-taverne"
+     },
+     "facing": "E",
+     "biaisDeg": -14,
+     "pos": {
+      "x": -174.414,
+      "y": -75.178
+     }
+    },
+    {
+     "id": "lieu-29-table-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-ronde-4-tabourets"
+     },
+     "facing": "S",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -171.25,
+      "y": -76.512
+     }
+    },
+    {
+     "id": "lieu-29-table-2",
+     "kind": "prop",
+     "decor": {
+      "id": "table"
+     },
+     "facing": "S",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -173.707,
+      "y": -76.994
+     }
+    },
+    {
+     "id": "lieu-29-table-2-chaise-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     },
+     "facing": "E",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -174.094,
+      "y": -76.891
+     }
+    },
+    {
+     "id": "lieu-29-table-2-chaise-2",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     },
+     "facing": "O",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -173.321,
+      "y": -77.098
+     }
+    },
+    {
+     "id": "lieu-29-table-3",
+     "kind": "prop",
+     "decor": {
+      "id": "table"
+     },
+     "facing": "S",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -171.3,
+      "y": -78.155
+     }
+    },
+    {
+     "id": "lieu-29-table-3-tabouret",
+     "kind": "prop",
+     "decor": {
+      "id": "tabouret"
+     },
+     "facing": "E",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -171.638,
+      "y": -78.065
+     }
+    },
+    {
+     "id": "lieu-29-table-3-chaise",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     },
+     "facing": "O",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -171.001,
+      "y": -78.235
+     }
+    },
+    {
+     "id": "lieu-29-applique-1",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "N",
+     "biaisDeg": -15.6,
+     "pos": {
+      "x": -172.159,
+      "y": -75.722
+     }
+    },
+    {
+     "id": "lieu-29-box-1-table",
+     "kind": "prop",
+     "decor": {
+      "id": "table"
+     },
+     "facing": "S",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -171.755,
+      "y": -75.187
+     }
+    },
+    {
+     "id": "lieu-29-box-1-banc-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "facing": "E",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -172.074,
+      "y": -75.102
+     }
+    },
+    {
+     "id": "lieu-29-box-1-rideau",
+     "kind": "prop",
+     "decor": {
+      "id": "rideau-de-box"
+     },
+     "facing": "S",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -171.633,
+      "y": -74.381
+     }
+    },
+    {
+     "id": "lieu-29-box-2-table",
+     "kind": "prop",
+     "decor": {
+      "id": "table"
+     },
+     "facing": "S",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -171.083,
+      "y": -75.366
+     }
+    },
+    {
+     "id": "lieu-29-box-2-banc-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "facing": "E",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -171.388,
+      "y": -75.285
+     }
+    },
+    {
+     "id": "lieu-29-box-2-rideau",
+     "kind": "prop",
+     "decor": {
+      "id": "rideau-de-box"
+     },
+     "facing": "S",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -170.874,
+      "y": -74.584
+     }
+    },
+    {
+     "id": "lieu-29-box-2-banc-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "facing": "O",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -170.779,
+      "y": -75.448
+     }
+    },
+    {
+     "id": "lieu-29-box-3-table",
+     "kind": "prop",
+     "decor": {
+      "id": "table"
+     },
+     "facing": "S",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -170.291,
+      "y": -75.578
+     }
+    },
+    {
+     "id": "lieu-29-box-3-banc-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "facing": "E",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -170.595,
+      "y": -75.497
+     }
+    },
+    {
+     "id": "lieu-29-box-3-rideau",
+     "kind": "prop",
+     "decor": {
+      "id": "rideau-de-box"
+     },
+     "facing": "S",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -170.082,
+      "y": -74.795
+     }
+    },
+    {
+     "id": "lieu-29-box-3-banc-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "facing": "O",
+     "biaisDeg": -15,
+     "pos": {
+      "x": -169.987,
+      "y": -75.659
+     }
+    },
+    {
+     "id": "lieu-29-applique-2",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "N",
+     "biaisDeg": -14.5,
+     "pos": {
+      "x": -171.747,
+      "y": -73.804
+     }
+    },
+    {
+     "id": "lieu-29-cuisine-atre",
+     "kind": "prop",
+     "decor": {
+      "id": "cheminee-interieure"
+     },
+     "facing": "E",
+     "biaisDeg": -32.6,
+     "pos": {
+      "x": -174.164,
+      "y": -74.574
+     }
+    },
+    {
+     "id": "lieu-29-cuisine-etagere-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     },
+     "facing": "O",
+     "biaisDeg": -25.1,
+     "pos": {
+      "x": -172.862,
+      "y": -74.378
+     }
+    },
+    {
+     "id": "lieu-29-cuisine-sacs",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-grain"
+     },
+     "facing": "E",
+     "biaisDeg": -32.6,
+     "pos": {
+      "x": -174.087,
+      "y": -74.504
+     }
+    },
+    {
+     "id": "lieu-29-entree-banc",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "facing": "E",
+     "biaisDeg": -20.2,
+     "pos": {
+      "x": -176.945,
+      "y": -76.034
+     }
+    },
+    {
+     "id": "lieu-29-entree-coffre",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "E",
+     "biaisDeg": -20.2,
+     "pos": {
+      "x": -176.528,
+      "y": -75.122
+     }
+    },
+    {
+     "id": "lieu-29-entree-applique",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "E",
+     "biaisDeg": -20.2,
+     "pos": {
+      "x": -176.725,
+      "y": -75.583
+     }
+    },
+    {
+     "id": "lieu-29-cellier-fut-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fut-en-perce"
+     },
+     "facing": "E",
+     "biaisDeg": -20.2,
+     "pos": {
+      "x": -175.802,
+      "y": -73.338
+     }
+    },
+    {
+     "id": "lieu-29-cellier-tonneaux",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "facing": "N",
+     "biaisDeg": -18.1,
+     "pos": {
+      "x": -175.437,
+      "y": -72.715
+     }
+    },
+    {
+     "id": "lieu-29-cellier-caisse",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "facing": "O",
+     "biaisDeg": -32.6,
+     "pos": {
+      "x": -174.531,
+      "y": -73.936
+     }
+    },
+    {
+     "id": "lieu-29-quai-lit",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "facing": "S",
+     "biaisDeg": -15,
+     "z": 1,
+     "pos": {
+      "x": -173.892,
+      "y": -77.85
+     }
+    },
+    {
+     "id": "lieu-29-quai-coffre",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "E",
+     "biaisDeg": -15,
+     "z": 1,
+     "pos": {
+      "x": -173.703,
+      "y": -77.073
+     }
+    },
+    {
+     "id": "lieu-29-quai-chaise",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     },
+     "facing": "O",
+     "biaisDeg": -15,
+     "z": 1,
+     "pos": {
+      "x": -172.857,
+      "y": -77.299
+     }
+    },
+    {
+     "id": "lieu-29-pont-lit-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "facing": "S",
+     "biaisDeg": -15,
+     "z": 1,
+     "pos": {
+      "x": -171.936,
+      "y": -78.372
+     }
+    },
+    {
+     "id": "lieu-29-pont-lit-2",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "facing": "N",
+     "biaisDeg": -15,
+     "z": 1,
+     "pos": {
+      "x": -171.57,
+      "y": -77
+     }
+    },
+    {
+     "id": "lieu-29-pont-coffre",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "O",
+     "biaisDeg": -15,
+     "z": 1,
+     "pos": {
+      "x": -170.894,
+      "y": -77.798
+     }
+    },
+    {
+     "id": "lieu-29-pont-chaise",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     },
+     "facing": "E",
+     "biaisDeg": -15,
+     "z": 1,
+     "pos": {
+      "x": -172.579,
+      "y": -78.098
+     }
+    },
+    {
+     "id": "lieu-29-palier-armoire",
+     "kind": "prop",
+     "decor": {
+      "id": "armoire"
+     },
+     "facing": "N",
+     "biaisDeg": -15,
+     "z": 1,
+     "pos": {
+      "x": -174.079,
+      "y": -74.996
+     }
+    },
+    {
+     "id": "lieu-29-cour-lit",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "facing": "N",
+     "biaisDeg": -14.5,
+     "z": 1,
+     "pos": {
+      "x": -172.064,
+      "y": -73.996
+     }
+    },
+    {
+     "id": "lieu-29-cour-coffre",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "O",
+     "biaisDeg": -15,
+     "z": 1,
+     "pos": {
+      "x": -171.603,
+      "y": -74.736
+     }
+    },
+    {
+     "id": "lieu-29-avirons-lit",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "facing": "N",
+     "biaisDeg": -14.5,
+     "z": 1,
+     "pos": {
+      "x": -170.37,
+      "y": -74.435
+     }
+    },
+    {
+     "id": "lieu-29-avirons-coffre",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "O",
+     "biaisDeg": -30.7,
+     "z": 1,
+     "pos": {
+      "x": -170.077,
+      "y": -75.442
+     }
+    },
+    {
+     "id": "lieu-29-patronne-lit",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "facing": "N",
+     "biaisDeg": -18.1,
+     "z": 1,
+     "pos": {
+      "x": -175.679,
+      "y": -72.892
+     }
+    },
+    {
+     "id": "lieu-29-patronne-armoire",
+     "kind": "prop",
+     "decor": {
+      "id": "armoire"
+     },
+     "facing": "E",
+     "biaisDeg": -20.2,
+     "z": 1,
+     "pos": {
+      "x": -176.695,
+      "y": -75.487
+     }
+    },
+    {
+     "id": "lieu-29-patronne-coffre",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "E",
+     "biaisDeg": -20.2,
+     "z": 1,
+     "pos": {
+      "x": -176.425,
+      "y": -74.841
+     }
+    },
+    {
+     "id": "lieu-29-patronne-bureau",
+     "kind": "prop",
+     "decor": {
+      "id": "bureau"
+     },
+     "facing": "O",
+     "biaisDeg": -32.6,
+     "z": 1,
+     "pos": {
+      "x": -174.434,
+      "y": -73.849
+     }
+    },
+    {
+     "id": "lieu-29-patronne-chaise",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     },
+     "facing": "E",
+     "biaisDeg": -15,
+     "z": 1,
+     "pos": {
+      "x": -174.764,
+      "y": -73.685
+     }
+    }
+   ]
   },
   {
    "id": "entre-deux-pontons",
@@ -128042,13 +129288,13 @@
      "id": "lieu-17-conseil-banc",
      "kind": "prop",
      "decor": {
-      "id": "banc-de-pierre"
+      "id": "banc"
      },
-     "facing": "O",
-     "biaisDeg": -23.6,
+     "facing": "N",
+     "biaisDeg": -25.8,
      "pos": {
-      "x": -215.851,
-      "y": -30.862
+      "x": -215.78,
+      "y": -30.245
      }
     },
     {
