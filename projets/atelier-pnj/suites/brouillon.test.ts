@@ -29,6 +29,8 @@ const IMPORTANT = { important: true } as const;
 const VIDE: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS };
 const auNiveau1 = (d: CreatorDraft) => faconPJ(VIDE, { brouillon: d }, { [d.careerId]: 1 });
 const D = brouillonDuPJ(ESPECE, CARRIERE, GRAINE_TENUE, IMPORTANT);
+/** `ent` suivi du brouillon `de` au brouillon `vers`, sans divinité à part. */
+const suivre = (ent: SceneEntity, de: CreatorDraft, vers: CreatorDraft) => selonLeBrouillon(ent, { brouillon: de }, { brouillon: vers });
 /** Le premier brouillon des couples d'espèce et de carrière qui passe `test`. */
 function brouillonOu<T>(test: (d: CreatorDraft) => T | undefined): [CreatorDraft, T] {
   for (const [espece, carriere] of COUPLES) {
@@ -62,9 +64,9 @@ describe('l’importance', () => {
   it('la fiche suivie la perd et la reprend avec le brouillon, son Destin et sa Résilience avec elle', () => {
     const important = auNiveau1(D);
     const sans = brouillonDuPJ(ESPECE, CARRIERE, GRAINE_TENUE, {});
-    const ordinaire = selonLeBrouillon(important, D, sans);
+    const ordinaire = suivre(important, D, sans);
     expect(['important' in ordinaire, ordinaire.heros!.fate, ordinaire.heros!.resilience]).toEqual([false, 0, 0]);
-    expect(selonLeBrouillon(ordinaire, sans, D)).toEqual(important);
+    expect(suivre(ordinaire, sans, D)).toEqual(important);
   });
 
   it('elle part avec la fiche quand le PNJ quitte la façon PJ', () => {
@@ -88,7 +90,7 @@ describe('la fiche qui suit l’écart de deux brouillons', () => {
     };
     const attendue = contenu(auNiveau1(apres));
     expect(attendue.listes.slice(0, 2)).not.toEqual(contenu(auNiveau1(D)).listes.slice(0, 2));
-    expect(contenu(selonLeBrouillon(auNiveau1(D), D, apres))).toEqual(attendue);
+    expect(contenu(suivre(auNiveau1(D), D, apres))).toEqual(attendue);
   });
 
   it('une Augmentation de Caractéristique déplacée se déplace, celles que l’auteur ajoute restent', () => {
@@ -98,7 +100,7 @@ describe('la fiche qui suit l’écart de deux brouillons', () => {
     const ent = auNiveau1(D);
     const avances = ent.heros!.charAdvances;
     const ecrit = aLAugmentationDeCaracteristique(ent, de, (avances[de] ?? 0) + 7);
-    const suivi = selonLeBrouillon(ecrit, D, apres).heros!;
+    const suivi = suivre(ecrit, D, apres).heros!;
     expect([suivi.charAdvances[de], suivi.charAdvances[vers]]).toEqual([(avances[de] ?? 0) + 6, (avances[vers] ?? 0) + 1]);
   });
 
@@ -106,7 +108,7 @@ describe('la fiche qui suit l’écart de deux brouillons', () => {
     const apres: CreatorDraft = { ...D, charFaces: D.charFaces.map((f, i) => (i === 0 ? (f % 10) + 1 : f)) };
     const attendue = auNiveau1(apres);
     expect(attendue.heros!.initiales).not.toEqual(auNiveau1(D).heros!.initiales);
-    expect(selonLeBrouillon(auNiveau1(D), D, apres)).toEqual(attendue);
+    expect(suivre(auNiveau1(D), D, apres)).toEqual(attendue);
   });
 
   it('une possession changée au choix de la création change, celle que l’auteur ajoute reste', () => {
@@ -116,7 +118,7 @@ describe('la fiche qui suit l’écart de deux brouillons', () => {
       .find((y) => refusDuBrouillon(y, cat) === null && possessions(y) !== possessions(x)));
     const [ent, attendue] = [auNiveau1(d), auNiveau1(apres)];
     const deLAuteur = { text: 'Objet de l’auteur' };
-    const suivi = selonLeBrouillon({ ...ent, heros: { ...ent.heros!, trappings: [...ent.heros!.trappings, deLAuteur] } }, d, apres).heros!.trappings;
+    const suivi = suivre({ ...ent, heros: { ...ent.heros!, trappings: [...ent.heros!.trappings, deLAuteur] } }, d, apres).heros!.trappings;
     expect(tries(suivi)).toEqual(tries([...attendue.heros!.trappings, deLAuteur]));
   });
 
@@ -124,7 +126,7 @@ describe('la fiche qui suit l’écart de deux brouillons', () => {
     const [d, [retire]] = brouillonOu((x) => (x.pettySpells.length ? x.pettySpells : undefined));
     const ent = auNiveau1(d);
     const ajoute = entreesDuCodex('spells').find((s) => !ent.heros!.spells.some((x) => x === s.id))!.id;
-    const suivi = selonLeBrouillon(avecLesSorts(ent, [ajoute]), d, { ...d, pettySpells: d.pettySpells.filter((x) => x !== retire) });
+    const suivi = suivre(avecLesSorts(ent, [ajoute]), d, { ...d, pettySpells: d.pettySpells.filter((x) => x !== retire) });
     expect([...suivi.heros!.spells].sort()).toEqual([...ent.heros!.spells.filter((x) => x !== retire), ajoute].sort());
   });
 
@@ -132,7 +134,7 @@ describe('la fiche qui suit l’écart de deux brouillons', () => {
     const autre = COUPLES.find(([sp, c]) => sp === ESPECE && c !== CARRIERE)![1];
     const apres = brouillonDuPJ(ESPECE, autre, GRAINE_TENUE, IMPORTANT);
     const ent = faconPJ(VIDE, { brouillon: D }, { [CARRIERE]: 2 });
-    expect(selonLeBrouillon(ent, D, apres)).toEqual(auNiveau1(apres));
+    expect(suivre(ent, D, apres)).toEqual(auNiveau1(apres));
   });
 });
 

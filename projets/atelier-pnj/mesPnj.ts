@@ -245,6 +245,11 @@ function aLaLigne(notes: string, prefixe: string, texte: string): string {
   return lignes.join('\n');
 }
 
+/** Le brouillon `d` au sexe et au nom de `ent`, que l'atelier a pu changer : la création reprise s'ouvre sur le personnage
+ *  montré. MyEdO/game#7427 */
+export const aLIdentiteDe = (d: CreatorDraft, ent: SceneEntity): CreatorDraft =>
+  ({ ...d, label: ent.label ?? d.label, apparence: { ...d.apparence, sex: ent.appearance?.sex ?? d.apparence.sex } });
+
 /** Le personnage `ent`, sous l'enveloppe `enveloppe`, à l'identité du brouillon `apres` : son sexe, son nom, son physique
  *  (l'apparence de l'encadré), sa bourse tirée, sa motivation et ses ambitions (`LIGNES_DES_NOTES`). Neuf (`avant`
  *  absent), tout ce que le brouillon en porte ; repris, chaque trait changé entre `avant` et `apres`, les autres

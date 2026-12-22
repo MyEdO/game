@@ -229,6 +229,11 @@ export function leve(depart: CreatorDraft, jusqua: StepId): CreatorDraft {
   }
 }
 
+/** La partie jetable de graine `graine` où un personnage se crée pas à pas hors du groupe, à la cadence et aux dés fixés
+ *  des préférences (`entreesDuJeu`) ; son hôte la ferme à la sortie de la création. MyEdO/game#7427 */
+export const partieDeCreation = (graine: number): PartieDeLHote =>
+  ({ ...ouvrirAuGroupe(entreesDuJeu(graine, JEU_DE_L_ATELIER.composition.regles), JEU_DE_L_ATELIER, () => {}), lignes: 0, jour: null });
+
 /** Le brouillon de création d'un personnage créé façon PJ, de graine `graine`, à l'espèce `espece` et à la carrière
  *  `carriere`, PNJ ou Personnage Joueur (`CreatorDraft.pnj`), levé jusqu'à sa présentation (`leve`) : les restrictions
  *  d'espèce levées si sa carrière n'est pas ouverte à son espèce (`carrieresOuvertes`). MyEdO/game#7427 */
@@ -311,19 +316,19 @@ function decalees<T>(tenus: readonly T[], de: readonly T[], vers: readonly T[], 
   });
 }
 
-/** `ent` créé façon PJ dont la fiche suit le brouillon passé de `avant` à `apres`, sous la divinité `divinite` : chaque
+/** `ent` créé façon PJ dont la fiche suit le brouillon passé de `avant` à `apres`, chacun sous sa divinité : chaque
  *  valeur que le brouillon décide changée de l'écart des deux fiches (`ficheALaDivinite`), ce que l'auteur y a écrit
  *  gardé ; d'une autre espèce ou d'une autre première carrière, sa fiche refaite (`faconPJ`), la carrière neuve à son
  *  Niveau 1. Son importance suit `apres` (`selonSonImportance`). Lève si une fiche se refuse. MyEdO/game#5815 ;
  *  MyEdO/game#7427 */
-export function selonLeBrouillon(ent: SceneEntity, avant: CreatorDraft, apres: CreatorDraft, divinite?: string): SceneEntity {
+export function selonLeBrouillon(ent: SceneEntity, avant: BrouillonSuivi, apres: BrouillonSuivi): SceneEntity {
   const heros = ent.heros!;
-  if (avant.speciesId !== apres.speciesId || avant.careerId !== apres.careerId) {
+  const { speciesId, careerId } = apres.brouillon;
+  if (avant.brouillon.speciesId !== speciesId || avant.brouillon.careerId !== careerId) {
     const [premiere, ...suivantes] = Object.entries(heros.carrieres);
-    return faconPJ(ent, { brouillon: apres, ...(divinite === undefined ? {} : { divinite }) },
-      Object.fromEntries([premiere[0] === apres.careerId ? premiere : [apres.careerId, 1], ...suivantes]));
+    return faconPJ(ent, apres, Object.fromEntries([premiere[0] === careerId ? premiere : [careerId, 1], ...suivantes]));
   }
-  const [a, b] = [avant, apres].map((d) => ficheALaDivinite(d, heros.carrieres, divinite));
+  const [a, b] = [avant, apres].map((s) => ficheALaDivinite(s.brouillon, heros.carrieres, s.divinite));
   const designation = (x: { id: string; spec?: string }) => refKey(x.id, x.spec);
   const { variante: tenue, ...reste } = heros;
   const variante = JSON.stringify(a.variante) === JSON.stringify(b.variante) ? tenue : b.variante;
@@ -338,7 +343,7 @@ export function selonLeBrouillon(ent: SceneEntity, avant: CreatorDraft, apres: C
     fate: decale(heros.fate, a.fate, b.fate),
     resilience: decale(heros.resilience, a.resilience, b.resilience),
     ...(variante ? { variante } : {}),
-  } }, apres);
+  } }, apres.brouillon);
 }
 
 /** La divinité du brouillon suivi `s` : celle de son Talent de carrière (`diviniteDuTalentDeCarriere`), ou la sienne. */

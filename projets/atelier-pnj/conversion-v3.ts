@@ -1,7 +1,8 @@
 /** Le convertisseur du document de l'Atelier des PNJ de la version 3, où un PNJ créé façon PJ garde les choix d'espèce et
  *  le Talent de carrière de son brouillon, en document brut de la version 4, où il garde ce brouillon entier et sa
  *  divinité : appelé par la lecture du document (`lireLeDocument`), qui juge le brouillon rebâti. Des choix illisibles ou
- *  qui ne rebâtissent aucun brouillon laissent le PNJ sans lui, et c'est dit (`brouillonPerdu`).
+ *  qui ne rebâtissent aucun brouillon laissent le PNJ sans lui, et c'est dit (`brouillonPerdu`). Né avec son Destin et sa
+ *  Résilience, il reste important. LDB 18 l.46
  *  À retirer le 2027-06-03. MyEdO/game#7427 */
 import { z } from 'zod';
 import { estObjet } from '../../src/lib/objet.mjs';
@@ -34,7 +35,7 @@ function brouillonRepris({ species, carrieres }: NonNullable<SceneEntity['heros'
 }
 
 /** Le document de la version 3 `brut` en document brut de la version 4 : le brouillon de chaque PNJ rebâti de ses choix
- *  (`brouillonRepris`), et ce que dit chaque brouillon perdu ; un PNJ que le noyau refuse passe tel quel, la lecture
+ *  (`brouillonRepris`) et écrit important, et ce que dit chaque brouillon perdu ; un PNJ que le noyau refuse passe tel quel, la lecture
  *  l'écarte et le dit ; un document qui n'est pas de la version 3 est refusé entier. */
 export function convertirLeDocumentV3(brut: unknown): Conversion {
   const doc = z.strictObject({ format: z.literal(FORMAT), version: z.literal(3), pnj: z.array(z.unknown()), rencontres: z.array(z.unknown()) }).safeParse(brut);
@@ -42,9 +43,12 @@ export function convertirLeDocumentV3(brut: unknown): Conversion {
   const refus: string[] = [];
   const pnj = doc.data.pnj.map((x) => {
     if (!estObjet(x)) return x;
-    const { brouillon: choix, ...enveloppe } = x;
-    if (choix === undefined || fautesDuPersonnage(enveloppe.entite).length) return enveloppe;
-    const ent = enveloppe.entite as SceneEntity;
+    const { brouillon: choix, ...reste } = x;
+    if (fautesDuPersonnage(reste.entite).length) return reste;
+    const lue = reste.entite as SceneEntity;
+    const ent: SceneEntity = lue.heros ? { ...lue, important: true } : lue;
+    const enveloppe = { ...reste, entite: ent };
+    if (choix === undefined) return enveloppe;
     const perdu = (raison: string) => {
       refus.push(brouillonPerdu(ent, raison));
       return enveloppe;

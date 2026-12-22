@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 /** Le convertisseur du document de la version 3 (MyEdO/game#7427) : au chargement de ses clés comme à l'import, les choix
- *  du brouillon d'un PNJ créé façon PJ deviennent son brouillon entier, sa fiche inchangée ; des choix abîmés laissent le
+ *  du brouillon d'un PNJ créé façon PJ deviennent son brouillon entier, sa fiche inchangée, lui important (LDB 18 l.46) ; des choix abîmés laissent le
  *  PNJ sans brouillon, et c'est dit ; un document de la version 2 y passe par la version 3. */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { careersForSpecies, especesOffertes, newDraft, refusDuBrouillon } from '../../../src/noyau';
-import { brouillonDuPJ, faconPJ, ficheALaDivinite, type SceneEntity } from '../atelier';
+import { brouillonDuPJ, faconPJ, ficheALaDivinite, personnageDuProfil, profilsDuBestiaire, type SceneEntity } from '../atelier';
 import { CLE_DU_PNJ_EN_COURS_V2, CLE_DU_STOCKAGE_V2 } from '../conversion-v2';
 import { CLE_DU_PNJ_EN_COURS_V3, CLE_DU_STOCKAGE_V3 } from '../conversion-v3';
 import { chargerLePnjEnCours, chargerMesPnj, CLE_DU_PNJ_EN_COURS, CLE_DU_STOCKAGE, FORMAT, lireLeDocument } from '../mesPnj';
@@ -22,6 +22,8 @@ const CHOIX = {
 };
 /** L'entité de la version 3, sans importance écrite, sa fiche celle de ses choix au Niveau 2. */
 const { important: _i, ...ENTITE } = { ...faconPJ({ id: 'pnj-0', kind: 'personnage', pos: POS }, { brouillon: { ...D, speciesPlus5: PLUS5, speciesPlus3: PLUS3 } }, { [CARRIERE]: 2 }), label: 'Ancien' } satisfies SceneEntity;
+/** La même entité convertie. */
+const CONVERTIE: SceneEntity = { ...ENTITE, important: true };
 const documentDe = (version: 2 | 3, brouillon: unknown, rencontre?: string): string =>
   JSON.stringify({ format: FORMAT, version, pnj: [{ entite: ENTITE, ...(rencontre ? { rencontre } : {}), brouillon }], ...(version === 3 ? { rencontres: [] } : {}) });
 
@@ -36,7 +38,7 @@ describe('le document de la version 3', () => {
       const enCours = chargerLePnjEnCours();
       expect([mes.refus, enCours.refus]).toEqual([[], []]);
       for (const p of [mes.pnj[0], enCours.pnj!]) {
-        expect(p.entite).toEqual(ENTITE);
+        expect(p.entite).toEqual(CONVERTIE);
         const d = p.brouillon!;
         expect([d.pnj, d.speciesPlus5, d.speciesPlus3, refusDuBrouillon(d, cat)]).toEqual([{ important: true }, PLUS5, PLUS3, null]);
         expect(ficheALaDivinite(d, ENTITE.heros!.carrieres, p.divinite)).toEqual(ENTITE.heros);
@@ -46,11 +48,18 @@ describe('le document de la version 3', () => {
       expect(chargerMesPnj().pnj).toEqual(JSON.parse(JSON.stringify(mes.pnj)));
     });
 
-  it('un document de la version 2 passe de version en version : son PNJ façon PJ et sa rencontre posée', () => {
+  it('un document de la version 2 passe de version en version : son PNJ façon PJ, et sa rencontre, dont le pion posé reste tel quel', () => {
     const lu = lireLeDocument(documentDe(2, CHOIX, 'Embuscade'));
     if ('erreur' in lu) throw new Error(lu.erreur);
-    expect([lu.refus, lu.pnj[0].entite, !!lu.pnj[0].brouillon]).toEqual([[], ENTITE, true]);
+    expect([lu.refus, lu.pnj[0].entite, !!lu.pnj[0].brouillon]).toEqual([[], CONVERTIE, true]);
+    expect(lu.rencontres[0].scene.entities.filter((x) => x.heros).map((x) => 'important' in x)).toEqual([false]);
     expect(lu.rencontres.map((r) => [r.nom, r.scene.encounters.find((x) => x.id === r.combat)!.members!.length])).toEqual([['Embuscade', 1]]);
+  });
+
+  it('sans choix, un PNJ façon PJ devient important, un autre reste tel quel', () => {
+    const autre = personnageDuProfil(profilsDuBestiaire()[0].id, 'pnj-1');
+    const document = JSON.stringify({ format: FORMAT, version: 3, pnj: [{ entite: ENTITE }, { entite: autre }], rencontres: [] });
+    expect(lireLeDocument(document)).toEqual({ pnj: [{ entite: CONVERTIE }, { entite: autre }], rencontres: [], refus: [] });
   });
 
   it.each<[string, unknown]>([
@@ -58,7 +67,7 @@ describe('le document de la version 3', () => {
   ])('des choix abîmés (%s) laissent le PNJ sans brouillon, sa fiche inchangée, et la page le dit une fois', (_, choix) => {
     for (const cle of [CLE_DU_STOCKAGE_V3, CLE_DU_PNJ_EN_COURS_V3]) localStorage.setItem(cle, documentDe(3, choix));
     const racine = recharger();
-    expect(JSON.parse(localStorage.getItem(CLE_DU_STOCKAGE)!).pnj).toEqual([{ entite: ENTITE }]);
+    expect(JSON.parse(localStorage.getItem(CLE_DU_STOCKAGE)!).pnj).toEqual([{ entite: CONVERTIE }]);
     expect(racine.querySelector('.message[role="status"]')!.textContent!.match(/Ancien : sa création pas à pas ne se reprend pas \(/g)).toHaveLength(1);
   });
 });

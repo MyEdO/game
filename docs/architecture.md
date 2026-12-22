@@ -832,6 +832,8 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             L'Atelier déclare ses données de saisie (`saisieDAtelier.ts`), ses listes (`catalogueDAtelier.ts`)
                             et ses dialogues (`dialoguesDAtelier.ts`). Les sélecteurs et les événements de la page sont
                             interprétés par `gestesDAtelier.ts` qui fournit au projet les valeurs et la ligne touchée.
+                            La création pas à pas s'y ouvre dans une partie jetable, par la page des jeux de gestion
+                            (`creationDAtelier.ts`, `monterLaGestion`), et rend son brouillon au projet.
                             Les fiches de PNJ et du catalogue (`hotes/pions/ficheDePnj.ts`) rendent le profil et les
                             sections. Le texte, le Markdown et la vue imprimée lisent les mêmes données de la fiche
                             (`src/hote/ficheDePnj.ts`). L'Atelier (`hotes/pions/pageDAtelier.ts`) affiche l'encadré en
