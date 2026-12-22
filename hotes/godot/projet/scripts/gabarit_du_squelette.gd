@@ -1,6 +1,6 @@
 ## Le gabarit d'une base (`hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ») posé sur la pose de son squelette à
 ## chaque mise à jour, après le clip : un `SkeletonModifier3D` enfant du `Skeleton3D` modifie la pose que l'`AnimationMixer`
-## a jouée (classe `SkeletonModifier3D`, Godot 4.7), et le squelette restaure la pose non modifiée après le skinning
+## a jouée (classe `SkeletonModifier3D`, Godot 4.8), et le squelette restaure la pose non modifiée après le skinning
 ## (`Skeleton3D::_notification`, `NOTIFICATION_UPDATE_SKELETON`, `bones_backup`) : rien ne s'accumule d'une image à
 ## l'autre, au repos comme pendant un clip. Le gabarit posé se mesure une fois au repos, à la première mise à jour qui
 ## suit : seule la pose modifiée y donne la place des os. Sur un clip planté engagé au `lecteur`, les jambes se plient
@@ -28,7 +28,7 @@ extends SkeletonModifier3D
 ## vaut ainsi bind et clés quels que soient ses poids ; une pièce rigide suit son os. Une pièce dessinée seule
 ## reçoit une copie de son skin, celui du GLB restant aux lecteurs du bind d'origine (recette
 ## `projet/recettes/os-deplaces-du-gabarit.gd`).
-## `TwoBoneIK3D` mesure les os sur leurs positions de pose sans l'échelle de pose de leurs parents (Godot 4.7) : sa
+## `TwoBoneIK3D` mesure les os sur leurs positions de pose sans l'échelle de pose de leurs parents (Godot 4.8) : sa
 ## cible se pose à l'échelle de cette mesure autour de la hanche (`MiseEnPage.visee_de_l_ik`). Le lot GD devra
 ## remplacer (1) par le minimum des copies `appuis.plusBas` skinnées sans gabarit et sans clés `gabarit_*`, (2) par la
 ## même mesure avec les binds compensés et les formes au gabarit, et (3) par la translation vers `sl` fois le minimum
@@ -208,7 +208,7 @@ func porter_au_sol(squelette: Skeleton3D) -> void:
 ## translatée du déplacement de son pied sous les seules translations (`deplacementsMondeDesOs`), puis la racine
 ## montée et les jambes à plier (`poserLeGabarit`). `TwoBoneIK3D` mesure les os de
 ## la jambe sur ses positions de pose et ses bases de repos, sans l'échelle de pose de leurs parents
-## (`TwoBoneIK3D::_get_bone_global_rest`, Godot 4.7) : sa cible se pose à l'échelle de cette mesure autour de la hanche
+## (`TwoBoneIK3D::_get_bone_global_rest`, Godot 4.8) : sa cible se pose à l'échelle de cette mesure autour de la hanche
 ## (`MiseEnPage.visee_de_l_ik`), le triangle de la jambe restant semblable, et l'orientation du pied reste celle de sa
 ## visée.
 func _poser_sur(squelette: Skeleton3D, plante: bool) -> void:

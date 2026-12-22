@@ -8,7 +8,8 @@
  *    déclencheurs, actions d'entité, choix de dialogue, `onVictory`) et l'arbre entier par `walkFlow` —
  *    `condition` des `si`, `gate` et `difficultyBy[].cond` des `test`, feuilles `effet` et les Flows qu'elles
  *    PORTENT (`carriedFlows`) ; `crossTest` des zones d'effet ;
- *  - carte du monde : `when` des lieux et des routes, Effects des péripéties de route ;
+ *  - carte du monde : `when` des lieux, de leurs établissements, des offres de ceux-ci et des routes, Flow des offres,
+ *    Effects des péripéties de route ;
  *  - narratif : `when` de la clôture, `quand` des étapes d'Ambition.
  * Chaque site rend son CHEMIN complet (renommage, fautes), son LIEU lisible (messages de garde) et son
  * PORTEUR (la liste à clé du document et l'id de l'élément — portée d'une faute de `validateScene`). La
@@ -137,7 +138,17 @@ export function sitesDeLaCarte(worldMap: unknown, chemin: Chemin = []): SitesDuP
   const carte = objet(worldMap);
   liste(carte.places).forEach((l, i) => {
     const id = idDe(objet(l));
-    pousseCondition(out, objet(l).when, [...chemin, 'places', i, 'when'], { lieu: `carte › lieu ${id}`, porteur: { liste: 'places', id } });
+    const ou = { lieu: `carte › lieu ${id}`, porteur: { liste: 'places', id } };
+    pousseCondition(out, objet(l).when, [...chemin, 'places', i, 'when'], ou);
+    liste(objet(l).services).forEach((s, j) => {
+      const service = [...chemin, 'places', i, 'services', j];
+      pousseCondition(out, objet(s).when, [...service, 'when'], ou);
+      liste(objet(s).offres).forEach((o, k) => {
+        const { when, flow } = objet(o);
+        pousseCondition(out, when, [...service, 'offres', k, 'when'], ou);
+        if (isFlowNode(flow)) sitesDeFlow(flow, [...service, 'offres', k, 'flow'], ou, out);
+      });
+    });
   });
   liste(carte.routes).forEach((r, i) => {
     const id = idDe(objet(r));
