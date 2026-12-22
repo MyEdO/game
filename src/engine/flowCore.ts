@@ -29,6 +29,7 @@ import type {
   ArbreDeFlow,
   EffetDeclencheMoteur,
   JetDecidable,
+  Opposition,
   Condition,
   effectTargetingSchema,
   effectTriggerSchema,
@@ -38,7 +39,7 @@ import type {
   testDeSceneSchema,
 } from '../data/schemas/grammaire/mecanique';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
-import { toDate } from './clock';
+import { rangDuMois, toDate } from './clock';
 import type { CharKey, Difficulty, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { classesDeCarriere, groupMatch } from './groups';
@@ -68,8 +69,9 @@ import {
   type MondeEnLecture,
   type TrajetEnLecture,
   etablissementsDesHeros,
+  etablissementsDeLAdhesion,
 } from './factions';
-import { croissanceDuLieu, etablissementsBatis, niveauEnVue, ravitaillementDuLieu, structuresVacantes } from './croissances';
+import { croissanceDuLieu, etablissementsBatis, marquesActives, niveauEnVue, niveauPour, ravitaillementDuLieu, structuresVacantes } from './croissances';
 import { faveursDuesDe } from './favor';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -444,13 +446,17 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const monde = ctx.monde;
       const lieu = lieuDeLaCondition(cond.lieu, monde);
       if (!lieu || !monde) return false;
-      const duHeros = cond.duHeros && etablissementsDesHeros(monde, (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id])), cond.sortes, lieu.id).map(cleDuNoeud);
-      const lieux = duHeros ? (monde.worldMap?.places ?? []) : [lieu];
+      const { adhesion, sortes } = cond;
+      const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
+      const siens = (cond.duHeros ? etablissementsDesHeros(monde, heros, sortes, lieu.id)
+        : adhesion && heros.flatMap((id) => etablissementsDeLAdhesion(monde, id, sortes, lieu.id, adhesion, rangDuMois(ctx.gameTime, monde.cat))))?.map(cleDuNoeud);
+      const lieux = siens ? (monde.worldMap?.places ?? []) : [lieu];
       return lieux.flatMap((l) => {
         const vacants = cond.enFonction ? structuresVacantes(l, monde) : new Set<string>();
         return etablissementsBatis(l, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id)
-          && (!duHeros || duHeros.includes(cleDuNoeud({ lieu: l.id, etablissement: s.id })))
-          && (cond.niveau === undefined || (niveauEnVue(monde, l.id, s) ?? 0) >= cond.niveau));
+          && (!siens || siens.includes(cleDuNoeud({ lieu: l.id, etablissement: s.id })))
+          && (cond.niveau === undefined || niveauPour(monde, l.id, s, cond.pour?.id) >= cond.niveau)
+          && (!cond.marque || marquesActives(s).some((m) => m.id === cond.marque?.id && (m.compte ?? 0) >= (cond.marque.min ?? 0))));
       }).length >= cond.min;
     }
     case 'croissance': {
@@ -595,8 +601,9 @@ export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: numb
  *  (`data/schemas/grammaire/mecanique.ts`), sans les branches (portées par le nœud Flow `test`), dont l'enjeu
  *  s'élargit aux formes du MOTEUR (`StakeRef` : valeurs calculées, enjeu dérivé du porteur). Sa décision
  *  comporte les Conditions que le moteur évalue (`JetDecidable`). */
-export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' | keyof JetDecidable>, JetDecidable {
+export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' | 'opposed' | keyof JetDecidable>, JetDecidable {
   stake?: StakeRef;
+  opposed?: Opposition;
   /** L'identifiant du héros choisi pour une action de scène. MyEdO/game#5251 */
   testeur?: z.output<typeof testDeSceneSchema>['testeur'];
   /** Chaque héros vivant admis fait le Test (`runFlow`). EDOC 08 l.227 */

@@ -13,7 +13,6 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { idDEtiquetteDObjet } from '../lib/entityId';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 
 const CAT = catalogueDuBanc();
@@ -91,7 +90,7 @@ describe('Approche sous Peur (store)', () => {
     expect(banc.getState().battle!.fearGate).toBe('failed');
     banc.getState().cliquerLaCase({ x: 11, y: 10 }, undefined, { confirm: true });
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)?.pos).toEqual({ x: 10, y: 10 });
-    expect(banc.getState().refus?.raison).toBe(t('cs.fearNoApproach', { name: nomDe(H), feared: sceau.label }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'fearNoApproach', qui: nomDe(H), source: sceau.label });
   });
 
   it('le déplacement du porteur ouvre une seule bande et cesse d’en ouvrir le symbole rangé', () => {

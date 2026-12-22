@@ -20,7 +20,13 @@ import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { bandStep, monoStep, rollStep } from './rollSeam';
 import { combatStakeRef } from '../data';
-import { CHAR_LABELS, type Combatant } from '../engine/types';
+import { CHAR_LABELS, type Combatant, type Weapon } from '../engine/types';
+import { attackPlan, firedAttackBlock, heldGroundStanceBlock } from './combatFlow';
+import { refusActionDepensee, refusEngage, refusSetDejaChange } from './refusDuTour';
+import { refusDEmpoignade, refusDuPrixDeLEmpoignade, selectedAttackOption } from './combatManeuvers';
+import { refusDAttaque } from './targetingModes';
+import { setEngaged } from '../engine/engagement';
+import { cleDeLaPriseResolue } from '../engine/grapple';
 import { applyEffects } from './combatEffects';
 import { amorcerLaBataille } from './massBattleFlow';
 import { startGroundPursuit } from './pursuitFlow';
@@ -38,7 +44,9 @@ import { refusComposition, refusDeLancer, refusDeMettreEnReserve } from './party
 import { refusDuBudget } from './creation/engagement';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { nomDuSiege, refusDAttribuerLeHeros, refusDuSiegeMJ } from './sieges';
-import { ACTION_GATES, refusDeFocalisation } from './actionRegistry';
+import { ACTION_GATES, actionGate, etatDeLaBarre, refusDeFocalisation, refusDuGeste } from './actionRegistry';
+import { nomEnVue } from './visionDuGroupe';
+import type { GesteDuNoyau } from './actionsDuNoyau';
 import { focusWindLabel, isArcaneSpell } from '../engine/magic';
 import { garanti } from '../lib/garanti';
 
@@ -193,6 +201,12 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   grimoireRefuse: [{ qui: HILDA, sort: { id: 'drain' } }],
   spellUnknown: [{ qui: HILDA, sort: { id: 'drain' } }],
   sortHorsDePortee: [{ sort: { id: 'drain' }, portee: 12 }],
+  zoneHorsDePortee: [{ sort: { id: 'drain' }, portee: 6 }],
+  binomeAuBouclier: [{ bouclier: DAGUE, tientLeBouclier: true }, { bouclier: DAGUE, tientLeBouclier: false }],
+  defenseNonGagnee: [{ geste: 'riposte' }, { geste: 'degats' }, { geste: 'repousser' }],
+  elanInsuffisant: [{ qui: HILDA, cout: 2, avantage: 1 }],
+  bordeeNoArc: [{ navire: MULE, cote: 'babord' }],
+  tirHorsArc: [{ arme: DAGUE, cote: 'babord' }],
   enCombat: [{ effet: 'startMassBattle' }],
   regleEteinte: [{ regle: { id: 'interlude-actif' } }],
   poseurAbsent: [{ faction: { id: 'main-pourpre' } }],
@@ -229,6 +243,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   regleOptionnelleInconnue: [{ id: 'absent' }],
   ficheInconnue: [{ id: 'absent' }],
   pretireInconnu: [{ id: 'absent' }],
+  actionInconnue: [{ id: 'absent' }],
   valeurNonConforme: [{ id: 'absent', valeur: '« 7 »' }],
   membreHorsReserve: [{ id: 'absent', compagnie: 'autre' }],
 };
@@ -500,5 +515,107 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
       t('refus.mouvementEntrelace', { qui: HILDA }),
       t('refus.noTrample'),
     ]);
+  });
+});
+
+describe('la barre et les offres du registre rendent leur raison typée', () => {
+  const HEROS = { id: 'h', label: 'Hilda', kind: 'heros' as const };
+  const ENNEMI = { id: 'e', label: 'Gorbad', kind: 'ennemi' as const };
+
+  it('`etatDeLaBarre` : personne n’agit, l’actif n’est pas piloté, une fenêtre tient la main', () => {
+    const [heros, ennemi] = [combattantDeTest(HEROS), combattantDeTest(ENNEMI)];
+    const barre = () => etatDeLaBarre(banc.getState());
+    const formes = [barre()];
+    poserLeCombat(banc, [ennemi, heros], ennemi.id);
+    formes.push(barre());
+    const qui = garanti(nomEnVue(banc.getState(), ennemi.id), ennemi.id, 'nom de l’ennemi');
+    poserLeCombat(banc, [heros, ennemi], heros.id);
+    banc.setState({ pendingDualStrike: { attackerId: heros.id } as never });
+    formes.push(barre());
+    expect(formes).toEqual([
+      { forme: 'spectatrice', raison: { motif: 'personneNAgit' } },
+      { forme: 'spectatrice', raison: { motif: 'nonPilote', qui } },
+      { forme: 'tenue', raison: { motif: 'mainTenue' } },
+    ]);
+  });
+
+  it('une action inconnue, un geste qu’aucune offre ne déclare, et les gates de la barre', () => {
+    const heros = combattantDeTest(HEROS);
+    poserLeCombat(banc, [heros, combattantDeTest(ENNEMI)], heros.id);
+    const battle = banc.getState().battle!;
+    const ctx = { active: heros, battle, scene: null, gameTime: 0 };
+    expect([
+      actionGate('action-inexistante', ctx),
+      refusDuGeste(banc.getState(), { verbe: 'verbe-inexistant', args: [] } as unknown as GesteDuNoyau),
+      ACTION_GATES.monte(ctx),
+      ACTION_GATES['pause-de-round'](ctx),
+      ACTION_GATES['reaction-de-bouclier-disponible']({ ...ctx, active: { ...heros, usedShieldReactionRound: true } }),
+    ]).toEqual([
+      { ok: false, reason: { motif: 'actionInconnue', id: 'action-inexistante' } },
+      { refus: { motif: 'sansEntree' } },
+      { ok: false, reason: { motif: 'notMounted' } },
+      { ok: false, reason: { motif: 'notRoundStart' } },
+      { ok: false, reason: { motif: 'bouclierUtilise' } },
+    ]);
+  });
+});
+
+describe('le tir, l’attaque et les postures de tir rendent leur raison typée', () => {
+  const ARC = { uid: 'arc', label: 'Arc court', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 50, qualities: [] } as unknown as Weapon;
+  const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
+
+  it('`heldGroundStanceBlock` : l’arme qui ne tire pas, l’arsenal sans tir, le Mouvement entamé, rien à céder', () => {
+    const heros = combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', weapons: [ARC] });
+    poserLeCombat(banc, [heros, combattantDeTest({ id: 'e', kind: 'ennemi' })], heros.id);
+    const battle = banc.getState().battle!;
+    expect([
+      heldGroundStanceBlock(battle, heros, 2, EPEE),
+      heldGroundStanceBlock(battle, { ...heros, weapons: [EPEE] }, 2),
+      heldGroundStanceBlock({ ...battle, movementUsed: 1 }, heros, 2, ARC),
+      heldGroundStanceBlock(battle, { ...heros, movement: 0 }, 2, ARC),
+    ]).toEqual([{ motif: 'stanceNotAShot' }, { motif: 'noRangedWeapon' }, { motif: 'movementStarted' }, { motif: 'stanceNoMovementToYield' }]);
+  });
+
+  it('`firedAttackBlock` : l’arme à Recharge vide, puis les armes à distance bannies de la rencontre', () => {
+    const heros = combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [{ ...ARC, reload: 1 } as Weapon] });
+    const cible = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 4, y: 0 } });
+    poserLeCombat(banc, [heros, cible], heros.id);
+    const vide = firedAttackBlock(banc.getState, heros, cible, ARC.uid);
+    banc.setState({ battle: { ...banc.getState().battle!, banRanged: true } });
+    expect([vide, firedAttackBlock(banc.getState, heros, cible, ARC.uid)]).toEqual([
+      { motif: 'armeARecharger', qui: nomDe(heros), arme: dataLabel(ARC.label) },
+      { motif: 'armesADistanceBannies', arme: dataLabel(ARC.label) },
+    ]);
+  });
+});
+
+describe('les refus du tour, de l’Empoignade et de l’attaque rendent leur raison typée', () => {
+  const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
+
+  it('le tour : l’Action dépensée, le set changé, déjà Engagé ; l’Empoignade : hors de prise, puis la prise déjà résolue', () => {
+    const heros = combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [EPEE] });
+    const ennemi = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    poserLeCombat(banc, [heros, ennemi], heros.id);
+    const battle = banc.getState().battle!;
+    const libre = [refusActionDepensee(battle), refusSetDejaChange(battle), refusEngage(battle.combatants, heros), refusDEmpoignade(battle, heros, ennemi, undefined)];
+    setEngaged(heros, ennemi);
+    heros.freeAttacksThisTurn = { [cleDeLaPriseResolue(ennemi)]: 1 };
+    expect([libre, [
+      refusActionDepensee({ acted: true }), refusSetDejaChange({ loadoutSwapped: true }), refusEngage(battle.combatants, heros),
+      refusDEmpoignade(battle, heros, ennemi, undefined), refusDuPrixDeLEmpoignade(battle, heros, ennemi, undefined),
+    ]]).toEqual([[null, null, null, { motif: 'sansCandidatDuContexte' }], [
+      { motif: 'actionSpent' }, { motif: 'loadoutSwapped' }, { motif: 'alreadyEngaged' }, { motif: 'sansCandidatDuContexte' }, { motif: 'grappleResolved' },
+    ]]);
+  });
+
+  it('`refusDAttaque` : la cible hors d’Allonge sans Charge armée, nommée ; la Charge armée l’ouvre', () => {
+    const heros = combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [EPEE] });
+    const ennemi = combattantDeTest({ id: 'e', label: 'Gobelin', kind: 'ennemi', pos: { x: 3, y: 0 } });
+    poserLeCombat(banc, [heros, ennemi], heros.id);
+    const s = banc.getState();
+    const option = garanti(selectedAttackOption(s.scene, heros, s.battle!, s.catalogue), heros.id, 'attaque d’arme');
+    const plan = attackPlan(banc.getState, heros, ennemi);
+    expect([refusDAttaque(banc.getState, heros, ennemi, option, plan, { approche: false }), refusDAttaque(banc.getState, heros, ennemi, option, plan, { approche: true })])
+      .toEqual([{ reason: 'approche-non-armee', raison: { motif: 'approcheNonArmee', qui: nomDe(ennemi) } }, null]);
   });
 });

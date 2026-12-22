@@ -298,6 +298,6 @@ describe('approvisionnerLArme : une munition que le porteur de l’arme ne porte
     const H = archer();
     g().approvisionnerLArme(uid);
     const h = g().battle!.combatants.find((c) => c.id === H.id)!;
-    expect([g().refus?.raison, ranged(h).ammoUid]).toEqual([t('offre.sansCandidatDuContexte'), 'am1']);
+    expect([g().refus?.raison, ranged(h).ammoUid]).toEqual([{ motif: 'sansCandidatDuContexte' }, 'am1']);
   });
 });

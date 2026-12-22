@@ -182,15 +182,15 @@ function peutAgirHorsEmpoignade(ctx: ActionCtx): ActionGate {
  *  verrouillée par un État (`horsVerrouDEtat`), ou due à une Prière (`prierePourLAction`). La Frénésie est
  *  un gate à part (`action-libre-hors-frenesie`). */
 function actionLibre(ctx: ActionCtx): ActionGate {
-  return verdict(refusActionDepensee(ctx.battle) ?? refusHorsDEtatDAgir(ctx.active, catalogueDu(ctx)) ?? refusVerrouDAction(ctx.active, catalogueDu(ctx)) ?? prierePourLAction(ctx));
+  const cat = catalogueDu(ctx);
+  return verdict(refusActionDepensee(ctx.battle) ?? refusHorsDEtatDAgir(ctx.active, cat) ?? refusVerrouDAction(ctx.active, cat) ?? prierePourLAction(ctx));
 }
 
 /** L'Action est due à une Prière (`refusPriereImposee`) : seule la case d'un sort qui EST une Prière y
  *  satisfait. LDB 40 l.74 */
 function prierePourLAction(ctx: ActionCtx): RaisonDuRefus | null {
   const sort = entreeDe('spells', ctx.args?.spellId, catalogueDu(ctx));
-  const { active } = ctx;
-  return sort && castInfoIsPrayer(sort) ? null : refusPriereImposee(active);
+  return sort && castInfoIsPrayer(sort) ? null : refusPriereImposee(ctx.active);
 }
 
 /** Désengagement (LDB 15 l.43-49 ; CRB 035 l.45-51) : ouvert si l'UNE de ses options l'est (`noyau/combat/desengagement.ts`) —
@@ -396,46 +396,46 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'aucuneArmeADesarmer' }),
   /** Un adversaire en vue à intimider (`adversairesAIntimider`). CRB 037 l.33 */
   'adversaire-a-intimider': (ctx) => adversairesAIntimider(ctx.battle, ctx.scene, ctx.active, catalogueDu(ctx))
-    .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no(t('agate.noIntimiderTarget')),
+    .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noIntimiderTarget' }),
   /** Une Compétence possédée dont la substitution en combat tient à la Peur que cause cette action. LDB 09 l.204-207 ;
    *  CRB 020 l.61-65 */
   'dressage-en-combat': (ctx) => (ctx.active.skills.some((s) => {
     const cause = entreeDe('skills', s.id, catalogueDu(ctx))?.combatSubstitute?.peurDeLAction;
     return cause !== undefined && cause.id === ctx.def?.id && possesses(ctx.active, { id: s.id, spec: s.spec }, catalogueDu(ctx));
-  }) ? ok : no(t('agate.noDressageEnCombat'))),
+  }) ? ok : no({ motif: 'noDressageEnCombat' })),
   /** Un animal en vue à dresser (`animauxADresser`). LDB 09 l.204 */
   'animal-a-dresser': (ctx) => animauxADresser(ctx.battle, ctx.scene, ctx.active, catalogueDu(ctx))
-    .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no(t('agate.noDresserTarget')),
-  engage: (ctx) => (adversairesEngages(ctx, catalogueDu(ctx)).length ? ok : no(t('agate.notEngaged'))),
+    .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noDresserTarget' }),
+  engage: (ctx) => (adversairesEngages(ctx, catalogueDu(ctx)).length ? ok : no({ motif: 'notEngaged' })),
   'battement-connu': (ctx) => (hasBattement(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noBattement' })),
-  'distraire-connu': (ctx) => (meilleurTestDuDistraire(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noDistraire'))),
-  'frenesie-possible': (ctx) => (isFrenzyCapable(ctx.active, catalogueDu(ctx)) && !isFrenzied(ctx.active) ? ok : no(t('agate.noFrenzy'))),
-  'equipe-a-aider': ({ active, battle, scene }) => (canAidTeam(scene, active, battle.combatants) ? ok : no(t('agate.noTeamToAid'))),
-  monte: ({ active }) => (active.mountId ? ok : no(t('agate.notMounted'))),
-  'poste-servi': ({ active }) => (active.mannedPoste ? ok : no(t('agate.noPosteManned'))),
+  'distraire-connu': (ctx) => (meilleurTestDuDistraire(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDistraire' })),
+  'frenesie-possible': (ctx) => (isFrenzyCapable(ctx.active, catalogueDu(ctx)) && !isFrenzied(ctx.active) ? ok : no({ motif: 'noFrenzy' })),
+  'equipe-a-aider': ({ active, battle, scene }) => (canAidTeam(scene, active, battle.combatants) ? ok : no({ motif: 'noTeamToAid' })),
+  monte: ({ active }) => (active.mountId ? ok : no({ motif: 'notMounted' })),
+  'poste-servi': ({ active }) => (active.mannedPoste ? ok : no({ motif: 'noPosteManned' })),
   /** La barre : le BARREUR la tient (`shipOfCrew`), et la COQUE elle-même (`manoeuvrerLeNavire` accepte l'un ou l'autre). */
   'a-la-barre': (ctx) => {
     const { active, battle } = ctx;
-    return estNavire(active, catalogueDu(ctx)) || shipOfCrew(battle.combatants, active.id) ? ok : no(t('agate.notAtHelm'));
+    return estNavire(active, catalogueDu(ctx)) || shipOfCrew(battle.combatants, active.id) ? ok : no({ motif: 'notAtHelm' });
   },
-  navire: (ctx) => (estNavire(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.notAVessel'))),
-  vehicule: ({ active }) => (isVehicle(active) ? ok : no(t('agate.notAVehicle'))),
+  navire: (ctx) => (estNavire(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'notAVessel' })),
+  vehicule: ({ active }) => (isVehicle(active) ? ok : no({ motif: 'notAVehicle' })),
   /** La pause de début de Round (`LDB 17 l.25`) : personne n'agit encore (`turn: -1`, `enterRoundStartPause`). */
-  'pause-de-round': ({ battle }) => (battle.turn < 0 ? ok : no(t('agate.notRoundStart'))),
+  'pause-de-round': ({ battle }) => (battle.turn < 0 ? ok : no({ motif: 'notRoundStart' })),
   /** Une réserve de Focalisation à évacuer (`reserveAEvacuer`), prédicat de `quitterLaFocalisation`. VDM 02 l.141 */
-  'reserve-a-evacuer': (ctx) => (reserveAEvacuer(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noReserveToVent'))),
+  'reserve-a-evacuer': (ctx) => (reserveAEvacuer(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noReserveToVent' })),
   /** Aucun Mouvement parcouru ce Tour (`movedPreAction`), un Mouvement perdu ou absent (Empoigné) n'en étant pas un. VDM 02 l.141 */
-  'mouvement-non-entame': ({ battle }) => (battle.movedPreAction ? no(t('agate.movementStarted')) : ok),
+  'mouvement-non-entame': ({ battle }) => (battle.movedPreAction ? no({ motif: 'movementStarted' }) : ok),
   /** L'actif a de l'élan à transférer. LDB 09 l.128 ; CRB 037 l.29 */
   'momentum-transmissible': (ctx) => (spendableAdvantage(ctx.battle, ctx.active) > 0 ? ok : no(libelleDElan('manque', { n: 1, dispo: 0 }, catalogueDu(ctx)))),
   /** L'actif a le Momentum, et des alliés du rang à qui le donner (`alliesDuRang`). CRB 021 l.228 */
-  'rang-a-transmettre': (ctx) => (spendableAdvantage(ctx.battle, ctx.active) > 0 && alliesDuRang(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx)).length ? ok : no(t('agate.noRank'))),
+  'rang-a-transmettre': (ctx) => (spendableAdvantage(ctx.battle, ctx.active) > 0 && alliesDuRang(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx)).length ? ok : no({ motif: 'noRank' })),
   /** La réaction de Porte-Bouclier qui prête les PA du bouclier, bouclier en main. CRB 021 l.592 */
-  'porte-bouclier-du-crb': (ctx) => (reactionDeBouclierPortee(ctx.active, bouclierUtilisable(ctx.active, catalogueDu(ctx)), 'porteBouclierPreteSesPa', catalogueDu(ctx)) ? ok : no(t('agate.noShieldsman'))),
+  'porte-bouclier-du-crb': (ctx) => (reactionDeBouclierPortee(ctx.active, bouclierUtilisable(ctx.active, catalogueDu(ctx)), 'porteBouclierPreteSesPa', catalogueDu(ctx)) ? ok : no({ motif: 'noShieldsman' })),
   /** La réaction de ce Round libre et payable. CRB 021 l.592 */
   'reaction-de-bouclier-disponible': (ctx) => {
-    if (ctx.active.usedShieldReactionRound) return no(t('defense.refus.bouclierUtilise'));
-    return prixDeLaReaction(spendableAdvantage(ctx.battle, ctx.active), ctx.active, bouclierUtilisable(ctx.active, catalogueDu(ctx)), 'porteBouclierPreteSesPa', catalogueDu(ctx)) !== null ? ok : no(t('agate.noMomentum'));
+    if (ctx.active.usedShieldReactionRound) return no({ motif: 'bouclierUtilise' });
+    return prixDeLaReaction(spendableAdvantage(ctx.battle, ctx.active), ctx.active, bouclierUtilisable(ctx.active, catalogueDu(ctx)), 'porteBouclierPreteSesPa', catalogueDu(ctx)) !== null ? ok : no({ motif: 'noMomentum' });
   },
 };
 
@@ -481,7 +481,7 @@ export function remedes(cat: Catalogue = catalogueDuProcessus()): ActionDef[] {
  *  fabriquée). Une condition de plus sur une action = une ligne de JSON, jamais un gate composé à la main. */
 export function actionGate(actionId: string, ctx: ActionCtx): ActionGate {
   const def = entreeDe('actions', actionId, catalogueDu(ctx));
-  if (!def) return no(`action inconnue : ${actionId}`);
+  if (!def) return no({ motif: 'actionInconnue', id: actionId });
   const noms = Array.isArray(def.gate) ? def.gate : [def.gate];
   return et(...noms.map((g) => ACTION_GATES[g]))({ ...ctx, def });
 }
@@ -1017,7 +1017,7 @@ function gesteSurLActif(etat: Jeu & Partial<CatalogueDeLaPartie>, active: Combat
 export function refusDeLOffreHorsDuTour(s: Jeu & Partial<CatalogueDeLaPartie>, actionId: string): RefusDuCanal | null {
   const b = s.battle && !s.battle.over ? s.battle : undefined;
   const active = b && (activeCombatant(b) ?? b.combatants[0]);
-  if (!b || !active) return t('barre.personneNAgit');
+  if (!b || !active) return { motif: 'personneNAgit' };
   const gate = actionGate(actionId, { active, battle: b, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, catalogue: s.catalogue, campaignNarratif: s.campaignNarratif });
   return gate.ok ? null : garanti(gate.reason, actionId, 'raison du refus de l’offre');
 }
@@ -1069,22 +1069,22 @@ const verifierLesClesDesignables = memoParIdentite((cat: Catalogue) => collectio
  *  - Une entrée à sélecteur : un candidat existe ; avec un porteur, l'un d'eux est désigné (`designe`), comme l'offre les
  *    énumère (`offresDeLActif`).
  *  - Toute autre clé posée est lue par un préalable de l'entrée, ou vaut le défaut du corps : son seul candidat. */
-function refusDeDesignation(def: ActionDef, lecture: LectureDuVerbe, ctx: ActionSelectorCtx, args: ContexteDOffre): RefusDuCanal | null {
+function refusDeDesignation(def: ActionDef, lecture: LectureDuVerbe, ctx: ActionSelectorCtx, args: ContexteDOffre): RaisonDuRefus | null {
   const cat = catalogueDuSelecteur(ctx);
   verifierLesClesDesignables(cat);
-  if ((lecture.requis ?? []).some((cle) => args[cle] === undefined)) return t('offre.sansCandidat');
+  if ((lecture.requis ?? []).some((cle) => args[cle] === undefined)) return { motif: 'sansCandidat' };
   const selecteur = def.candidates ? ACTION_CANDIDATES[def.candidates] : undefined;
   const porteur = def.candidates ? ACTION_PORTEURS[def.candidates] : undefined;
   const candidats = selecteur ? selecteur(ctx) : [];
   const porteurs = porteur ? candidats.flatMap((c) => { const p = porteur(c, cat); return p ? [p] : []; }) : [];
-  if (selecteur && !(porteur ? porteurs : candidats).length) return t('offre.sansCandidat');
-  if (porteur && !porteurs.some((p) => designe(p.args, args))) return t('offre.sansCandidatDuContexte');
+  if (selecteur && !(porteur ? porteurs : candidats).length) return { motif: 'sansCandidat' };
+  if (porteur && !porteurs.some((p) => designe(p.args, args))) return { motif: 'sansCandidatDuContexte' };
   const { porteur: parLesCandidats, prealables } = clesJugees(def);
   const defauts = contexteDesArguments({ args: (lecture.args ?? []).filter((a) => !('entree' in a) && a.defaut) }, [], ctx);
   const poses = args as Record<string, unknown>;
   const horsCandidat = (Object.keys(poses) as (keyof ContexteDOffre)[]).some((k) => !parLesCandidats.has(k) && !prealables.has(k)
     && poses[k] !== (defauts as Record<string, unknown>)[k]);
-  return horsCandidat ? t('offre.sansCandidatDuContexte') : null;
+  return horsCandidat ? { motif: 'sansCandidatDuContexte' } : null;
 }
 
 /**
@@ -1104,11 +1104,11 @@ function refusDeDesignation(def: ActionDef, lecture: LectureDuVerbe, ctx: Action
 export function refusDuGeste(s: Jeu & Partial<CatalogueDeLaPartie>, g: GesteDuNoyau): { def: ActionDef; args: ContexteDOffre } | { refus: RefusDuCanal } {
   const barre = etatDeLaBarre(s);
   if (barre.forme !== 'ouverte') return { refus: barre.raison };
-  if (!estVerbeDeLaBarre(g.verbe)) return { refus: t('offre.sansEntree') };
+  if (!estVerbeDeLaBarre(g.verbe)) return { refus: { motif: 'sansEntree' } };
   const lecture: LectureDuVerbe = ARGUMENTS_DE_LA_BARRE[g.verbe];
   const base: ActionSelectorCtx = { active: barre.active, battle: barre.battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s, catalogue: s.catalogue, campaignNarratif: s.campaignNarratif };
   const defs = collectionDuCatalogue('actions', catalogueDu(s)).filter((def) => def.run === g.verbe && entreeDesignee(lecture, def, g.args));
-  if (!defs.length) return { refus: t('offre.sansEntree') };
+  if (!defs.length) return { refus: { motif: 'sansEntree' } };
   const pertinentes = defs.filter((def) => pertinente(def, base));
   if (!pertinentes.length) return { refus: garanti(actionGate(defs[0].id, base).reason, defs[0].id, 'raison de la pertinence') };
   const args = contexteDesArguments(lecture, g.args, base);
@@ -1258,9 +1258,9 @@ export type EtatDeLaBarre =
 export function etatDeLaBarre(s: Jeu): EtatDeLaBarre {
   const battle = s.battle;
   const active = battle && !battle.over ? activeCombatant(battle) : undefined;
-  if (!battle || !active) return { forme: 'spectatrice', raison: t('barre.personneNAgit') };
-  if (!controlsCombatant(s, active)) return { forme: 'spectatrice', raison: t('barre.nonPilote', { name: garanti(nomEnVue(s, active.id), active.id, 'nom de l’actif') }) };
-  if (surfaceTientLaMain(s)) return { forme: 'tenue', raison: t('barre.mainTenue') };
+  if (!battle || !active) return { forme: 'spectatrice', raison: { motif: 'personneNAgit' } };
+  if (!controlsCombatant(s, active)) return { forme: 'spectatrice', raison: { motif: 'nonPilote', qui: garanti(nomEnVue(s, active.id), active.id, 'nom de l’actif') } };
+  if (surfaceTientLaMain(s)) return { forme: 'tenue', raison: { motif: 'mainTenue' } };
   return { forme: 'ouverte', active, battle };
 }
 

@@ -124,7 +124,7 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
     expect(drDe(attaque(mk('t', 5), mk('c', 25), ARC, { scene: scene({ weather: { id: 'pluie-diluvienne' } }) }), 'tir-sous-la-pluie-diluvienne')).toBe(-2);
     expect(attaque(mk('t', 5), mk('c', 6), EPEE, { scene: scene({ weather: { id: 'blizzard' } }) }).modsDR, 'mêlée sous le blizzard').toEqual([]);
     const blizzard = (() => ({ scene: scene({ weather: { id: 'blizzard' } }), battle: { combatants: [mk('t', 5), mk('c', 25)], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue: CAT_5E })) as unknown as Get;
-    expect(attackEnv(blizzard, mk('t', 5), mk('c', 25), ARC).blocked, 'tir sous le blizzard').toBe(true);
+    expect(attackEnv(blizzard, mk('t', 5), mk('c', 25), ARC).blocked, 'tir sous le blizzard').toBe('temps');
   });
 
   it('témoin 4e : « Météo : Pluie » précède le couvert et l’obscurité (LDB 14 l.75 ; EDOC 08 l.76, l.82)', () => {
@@ -347,7 +347,7 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     const autour = [[14, 5], [16, 5], [15, 4], [15, 6], [14, 4]].map(([x, y], i) => mk(`g${i}`, x, { pos: { x, y } }));
     const posture = (n: number) => intoCrowdStanceBlock(scene(), { combatants: [tireur, c, ...autour.slice(0, n)] } as unknown as BattleState, tireur, ARC, c, CAT_5E);
     expect(posture(5), 'six').toBeNull();
-    expect(posture(4), 'cinq').toBe(t('agate.stanceNoCrowd'));
+    expect(posture(4), 'cinq').toEqual({ motif: 'stanceNoCrowd' });
   });
 
   it('le Désengagement en Surnombre se jette avec Désavantage (CRB 035 l.49)', () => {
@@ -377,7 +377,7 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
       expect(deLaRegle(env, 'tir-dans-un-combat-au-corps-a-corps'), `ni −20 ni Désavantage ${coeurDeLaPartie(cat)}`).toEqual([]);
       expect(deLaRegle(env, 'tirer-dans-le-tas'), `deux combattants, aucun bonus de groupe ${coeurDeLaPartie(cat)}`).toEqual([]);
     }
-    expect(intoCrowdStanceBlock(scene(), { combatants: [tireur, mk('seule', 9)] } as unknown as BattleState, tireur, ARC, mk('seule', 9), CAT_4E), 'cible seule').toBe(t('agate.stanceNoCrowd'));
+    expect(intoCrowdStanceBlock(scene(), { combatants: [tireur, mk('seule', 9)] } as unknown as BattleState, tireur, ARC, mk('seule', 9), CAT_4E), 'cible seule').toEqual({ motif: 'stanceNoCrowd' });
   });
 
   it('au 4e, la mêlée de deux tirée en groupe touche l’un des deux au hasard (LDB 14 l.106, l.116)', () => {

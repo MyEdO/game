@@ -227,12 +227,6 @@
     "ticket": "#5358"
   },
   {
-    "id": "4e/crime-organise",
-    "type": "raw.manifest",
-    "label": "Atlas RAW — Crime organisé (Deft Steps, Light Fingers)",
-    "ticket": "#5361"
-  },
-  {
     "id": "5e/bestiaire#gabarits-de-troll",
     "type": "raw.manifest",
     "label": "Gabarits de Troll",
