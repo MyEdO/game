@@ -841,6 +841,32 @@
     ]
   },
   {
+    "id": "dresse-dompte",
+    "type": "traits",
+    "label": "Dressé (Dompté)",
+    "icon": "voyage/dresse",
+    "desc": "L'animal est entraîné à ignorer son Trait Bestial. Il reçoit 2d10 en Sociabilité.",
+    "disciplineDeDressage": true,
+    "bonusDeCaracteristiqueAppris": {
+      "sociabilite": {
+        "n": 2,
+        "sides": 10
+      }
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 339
+    },
+    "suppressesCapabilities": [
+      "bestial"
+    ],
+    "capabilities": {
+      "grantGroups": [
+        "animaux-domestiques"
+      ]
+    }
+  },
+  {
     "id": "dresse-guerre",
     "type": "traits",
     "label": "Dressé (Guerre)",
@@ -893,32 +919,6 @@
     }
   },
   {
-    "id": "dresse-dompte",
-    "type": "traits",
-    "label": "Dressé (Dompté)",
-    "icon": "voyage/dresse",
-    "desc": "L'animal est entraîné à ignorer son Trait Bestial. Il reçoit 2d10 en Sociabilité.",
-    "disciplineDeDressage": true,
-    "bonusDeCaracteristiqueAppris": {
-      "sociabilite": {
-        "n": 2,
-        "sides": 10
-      }
-    },
-    "source": {
-      "book": "livre-de-base",
-      "page": 339
-    },
-    "suppressesCapabilities": [
-      "bestial"
-    ],
-    "capabilities": {
-      "grantGroups": [
-        "animaux-domestiques"
-      ]
-    }
-  },
-  {
     "id": "dresse-monture",
     "type": "traits",
     "label": "Dressé (Monture)",
@@ -940,14 +940,16 @@
     "id": "dresse-garde",
     "type": "traits",
     "label": "Dressé (Garde)",
-    "desc": "L'animal est entraîné à rester à la même place ou à patrouiller autour comme un garde. Il gagne le Trait de créature Territorial.",
+    "desc": "L'animal est entraîné à rester à la même place ou à patrouiller autour comme un garde. Elle gagne le Trait Territorial.",
     "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
       "page": 339
     },
+    "confereTrait": {
+      "id": "territorial"
+    },
     "capabilities": {
-      "territorial": true,
       "grantGroups": [
         "animaux-domestiques"
       ]
@@ -5098,8 +5100,8 @@
         }
       ]
     },
-    "capabilities": {
-      "psychImmune": true
+    "confereTrait": {
+      "id": "immunite-psychologique"
     }
   },
   {
@@ -5140,6 +5142,13 @@
           "sum": "b00c2911abbef4a2"
         }
       ]
+    },
+    "disciplineDeDressage": true,
+    "disciplineDeChasse": {
+      "specialisations": [
+        "chien"
+      ],
+      "difficulty": "complexe"
     },
     "capabilities": {
       "grantGroups": [
@@ -5186,6 +5195,13 @@
         }
       ]
     },
+    "disciplineDeDressage": true,
+    "disciplineDeChasse": {
+      "specialisations": [
+        "chien"
+      ],
+      "difficulty": "complexe"
+    },
     "capabilities": {
       "grantGroups": [
         "animaux-domestiques"
@@ -5230,6 +5246,13 @@
           "sum": "b00c2911abbef4a2"
         }
       ]
+    },
+    "disciplineDeDressage": true,
+    "disciplineDeChasse": {
+      "specialisations": [
+        "chien"
+      ],
+      "difficulty": "complexe"
     },
     "capabilities": {
       "grantGroups": [
@@ -5276,6 +5299,13 @@
         }
       ]
     },
+    "disciplineDeDressage": true,
+    "disciplineDeChasse": {
+      "specialisations": [
+        "chien"
+      ],
+      "difficulty": "complexe"
+    },
     "capabilities": {
       "grantGroups": [
         "animaux-domestiques"
@@ -5321,6 +5351,13 @@
         }
       ]
     },
+    "disciplineDeDressage": true,
+    "disciplineDeChasse": {
+      "specialisations": [
+        "chien"
+      ],
+      "difficulty": "complexe"
+    },
     "capabilities": {
       "grantGroups": [
         "animaux-domestiques"
@@ -5357,6 +5394,16 @@
           "sum": "1d70926c75dda935"
         }
       ]
+    },
+    "disciplineDeDressage": true,
+    "disciplineDeChasse": {
+      "specialisations": [
+        "chien"
+      ],
+      "difficulty": "complexe"
+    },
+    "confereTrait": {
+      "id": "pisteur"
     },
     "capabilities": {
       "grantGroups": [
@@ -5403,6 +5450,13 @@
         }
       ]
     },
+    "disciplineDeDressage": true,
+    "disciplineDeChasse": {
+      "specialisations": [
+        "faucon"
+      ],
+      "difficulty": "difficile"
+    },
     "capabilities": {
       "grantGroups": [
         "animaux-domestiques"
@@ -5448,6 +5502,13 @@
         }
       ]
     },
+    "disciplineDeDressage": true,
+    "disciplineDeChasse": {
+      "specialisations": [
+        "faucon"
+      ],
+      "difficulty": "difficile"
+    },
     "capabilities": {
       "grantGroups": [
         "animaux-domestiques"
@@ -5484,6 +5545,13 @@
           "sum": "cd05c6547e7177c1"
         }
       ]
+    },
+    "disciplineDeDressage": true,
+    "disciplineDeChasse": {
+      "specialisations": [
+        "faucon"
+      ],
+      "difficulty": "difficile"
     },
     "capabilities": {
       "grantGroups": [

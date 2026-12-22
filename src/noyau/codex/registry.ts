@@ -722,14 +722,18 @@ export function creatureStatblock(c: EntreeDuDataset<'creatures'>, cat: Catalogu
 /** Fiche d'un Trait, projetée par DEUX catégories (`traits` et le filtre `psychologie`). */
 const traitItem = (t: EntreeDuDataset<'traits'>, bibliotheque: BibliothequeDuCodex, cat: Catalogue): CodexItem => {
   const cap = t.capabilities;
+  const chasse = t.disciplineDeChasse;
   return depuisEnveloppe(t, {
     sub: traitArgSkeleton(t),
     meta: facts(
       cap?.psychType ? fact(tr('codex.fiche.psychologie'), refLabelAuCatalogue('psychologies', { id: cap.psychType }, undefined, cat)) : null,
       cap?.psychIndice != null ? fact(tr('codex.fiche.indice'), cap.psychIndice) : null,
+      chasse ? fact(tr('codex.fiche.difficulte'), libelleDeDifficulte(chasse.difficulty, coeurDeLaPartie(cat))) : null,
     ),
     sections: sections(
+      chips(tr('codex.fiche.competence'), (chasse?.specialisations ?? []).map((spec) => idRefRow('skills', 'dressage', spec, undefined, cat))),
       chips(tr('codex.fiche.manoeuvresConferees'), (t.grantsManeuvers ?? []).map((r) => idRefRow('maneuvers', r.id, undefined, undefined, cat))),
+      chips(tr('codex.fiche.traitConfere'), t.confereTrait ? [idRefRow('traits', t.confereTrait.id, undefined, undefined, cat)] : []),
       passiveSection(t.passive, undefined, cat), effectsSection(t.effects, ETATS_DU_CODEX, undefined, cat),
       ...reverseSections('traits', t.id, bibliotheque, cat), // Créatures ayant ce trait · Mutations le conférant
     ),

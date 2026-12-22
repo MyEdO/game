@@ -6577,6 +6577,7 @@ export const fr = {
   'codex.fiche.test2': 'Test {v}',
   'codex.fiche.modificateurs2': 'Modificateurs ({v})',
   'codex.fiche.cycleQuotidien': 'Cycle quotidien',
+  'codex.fiche.traitConfere': 'Trait conféré',
   'codex.fiche.traitement': 'Traitement',
   'codex.fiche.incision': 'Incision par un chirurgien',
   'codex.fiche.incisionRatee': 'Ratée, contracte',
