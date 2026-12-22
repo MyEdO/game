@@ -61,7 +61,7 @@ describe('IA : la Focalisation est prête au NI sans réserve (LDB 46 l.128, l.1
 
   it('DR égaux au NI imprimé → prêt ; un DR de moins → pas prêt', () => {
     const coeurs = findSpellById('coeurs-ardents')!;
-    expect(niSansFocalisation(coeurs, sorciere())).toBe(coeurs.cn);
+    expect(niSansFocalisation(coeurs, sorciere(), {})).toBe(coeurs.cn);
     expect(pretPour(coeurs.cn!)).toBe('ready');
     expect(pretPour(coeurs.cn! - 1)).not.toBe('ready');
   });
@@ -76,7 +76,7 @@ describe('IA : Rounds de Focalisation espérés jusqu’au NI 0 (LDB 46 l.130, l
     reglerLaPartie('magie-vdm-incantation', option);
     const { lanceur } = auCombat(focus);
     const coeurs = buildAiInput(lanceur, banc.getState).spells.find((s) => s.id === 'coeurs-ardents')!;
-    return { focusState: coeurs.focusState, parRound: focusDRExpectation(lanceur, coeurs.data)! };
+    return { focusState: coeurs.focusState, parRound: focusDRExpectation(lanceur, coeurs.data, {})! };
   }
 
   it('option active : 2 DR sur Cautériser, Cœurs ardents (NI 8) reste à 6', () => {
@@ -210,9 +210,9 @@ describe('Focalisation d’un Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21)',
   it('option désactivée : aboutie au NI doublé, puis lancée au grimoire à NI 0', () => {
     reglerLaPartie('magie-vdm-incantation', false);
     expect(canCastFromGrimoire(lectrice(), coeurs)).toBe(true);
-    expect(focalisationAboutie(focaliserPuisLire(lectrice(), coeurs.id, coeurs.cn!), coeurs)).toBe(false);
+    expect(focalisationAboutie(focaliserPuisLire(lectrice(), coeurs.id, coeurs.cn!), coeurs, {})).toBe(false);
     const w = focaliserPuisLire(lectrice(), coeurs.id, 2 * coeurs.cn!);
-    expect(focalisationAboutie(w, coeurs)).toBe(true);
+    expect(focalisationAboutie(w, coeurs, {})).toBe(true);
     banc.getState().incanterLeSort(w.id, coeurs.id, w.id, true);
     expect(banc.getState().pendingCast?.grimoire).toBe(true);
     banc.getState().jetLancer('incantation');

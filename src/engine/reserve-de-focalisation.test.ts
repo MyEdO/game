@@ -61,12 +61,12 @@ describe('option désactivée — LDB 46 l.132, inchangé', () => {
 
   it('échec du jet → perte ; réussite sous un DR abaissé → pas de perte', () => {
     const c = wiz({ spell: 'cauteriser', dr: 4 });
-    expect(incantationFocaliseeEchouee(evaluateCasting(c, CAUTERISER, jet(-2, false)))).toBe(true);
-    expect(incantationFocaliseeEchouee({ ...evaluateCasting(c, CAUTERISER, jet(1)), sl: drFixe(-1), cast: false })).toBe(false);
+    expect(incantationFocaliseeEchouee(evaluateCasting(c, CAUTERISER, jet(-2, false), undefined, {}))).toBe(true);
+    expect(incantationFocaliseeEchouee({ ...evaluateCasting(c, CAUTERISER, jet(1), undefined, {}), sl: drFixe(-1), cast: false })).toBe(false);
   });
 
   it('budget de Surincantation sur NI 0', () => {
-    const res = evaluateCasting(wiz({ spell: 'cauteriser', dr: 4 }), CAUTERISER, jet(3));
+    const res = evaluateCasting(wiz({ spell: 'cauteriser', dr: 4 }), CAUTERISER, jet(3), undefined, {});
     expect(res.niRequired).toBe(0);
   });
 });
@@ -88,12 +88,12 @@ describe('option VDM — réserve du Vent (VDM 02 l.131-133)', () => {
 
   it('une Prière ne consomme pas la réserve', () => {
     setRule(RULE, true);
-    expect(reserveDeFocalisation(wiz({ spell: 'cauteriser', dr: 2 }, {}), sort('benediction-de-bataille'))).toBe(0);
+    expect(reserveDeFocalisation(wiz({ spell: 'cauteriser', dr: 2 }, {}), sort('benediction-de-bataille'), {})).toBe(0);
   });
 
   it('Surincantation : budget sur le NI réduit, la réserve jamais ajoutée au DR (l.137)', () => {
     setRule(RULE, true);
-    const res = evaluateCasting(wiz({ spell: 'cauteriser', dr: 3 }), COEURS, jet(7));
+    const res = evaluateCasting(wiz({ spell: 'cauteriser', dr: 3 }), COEURS, jet(7), undefined, {});
     expect(res.niRequired).toBe(5);
     expect(res.sl).toBe(7);
     expect(castOvercastBudget(COEURS, res, undefined)).toBe(overcastBudget(overcastSourceOf(COEURS), 7, 5));
@@ -101,7 +101,7 @@ describe('option VDM — réserve du Vent (VDM 02 l.131-133)', () => {
 
   it('Surincantation : la réserve au-delà du NI est perdue, jamais versée au budget (l.133, l.137)', () => {
     setRule(RULE, true);
-    const res = evaluateCasting(wiz({ spell: 'cauteriser', dr: 12 }), COEURS, jet(7));
+    const res = evaluateCasting(wiz({ spell: 'cauteriser', dr: 12 }), COEURS, jet(7), undefined, {});
     expect(res.niRequired).toBe(0);
     expect(castOvercastBudget(COEURS, res, undefined)).toBe(7);
   });
@@ -109,26 +109,26 @@ describe('option VDM — réserve du Vent (VDM 02 l.131-133)', () => {
   it('échec du jet, puis réussite au DR sous le NI réduit : perte et Imparfaite Mineure (l.48, l.135)', () => {
     setRule(RULE, true);
     const c = wiz({ spell: 'cauteriser', dr: 3 });
-    expect(incantationFocaliseeEchouee(evaluateCasting(c, COEURS, jet(-2, false)))).toBe(true);
-    const sous = evaluateCasting(c, COEURS, jet(4));
+    expect(incantationFocaliseeEchouee(evaluateCasting(c, COEURS, jet(-2, false), undefined, {}))).toBe(true);
+    const sous = evaluateCasting(c, COEURS, jet(4), undefined, {});
     expect(sous.cast).toBe(false);
     expect(incantationFocaliseeEchouee(sous)).toBe(true);
-    expect(incantationFocaliseeEchouee(evaluateCasting(c, COEURS, jet(5)))).toBe(false);
+    expect(incantationFocaliseeEchouee(evaluateCasting(c, COEURS, jet(5), undefined, {}))).toBe(false);
   });
 
   it('rejeu Chance et probabilité relisent le NI réduit', () => {
     setRule(RULE, true);
     const c = wiz({ spell: 'cauteriser', dr: 3 });
-    const cur: CastResult = evaluateCasting(c, COEURS, jet(4));
-    expect(rederiveCastSL(c, c, COEURS, cur, false, 1).cast).toBe(true);
-    expect(castLandProbability(c, COEURS)).toBeGreaterThan(castLandProbability(wiz(), COEURS));
+    const cur: CastResult = evaluateCasting(c, COEURS, jet(4), undefined, {});
+    expect(rederiveCastSL(c, c, COEURS, cur, false, 1, {}).cast).toBe(true);
+    expect(castLandProbability(c, COEURS, undefined, {})).toBeGreaterThan(castLandProbability(wiz(), COEURS, undefined, {}));
   });
 
   it('accumulation et dissipation : NI sans réserve ; aboutie contre ce NI', () => {
     setRule(RULE, true);
     const c = wiz({ spell: 'coeurs-ardents', dr: 8 });
-    expect(niSansFocalisation(COEURS, c)).toBe(8);
-    expect(focalisationAboutie(c, COEURS)).toBe(true);
+    expect(niSansFocalisation(COEURS, c, {})).toBe(8);
+    expect(focalisationAboutie(c, COEURS, {})).toBe(true);
     expect(castingNumberOf(COEURS, {}, [], c)).toBe(0);
   });
 });

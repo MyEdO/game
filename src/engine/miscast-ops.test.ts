@@ -79,12 +79,12 @@ describe('castPenalty — pénalités/blocages temporisés', () => {
     applyOps(c, [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, days: 7 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Pensez à vos actes', now: 0 });
     expect(prayerMaxZeroDR(c, cat)).toBe(true);
     const prayer = { label: 'Bénédiction de Guérison', ecole: 'Béni', family: 'beni' as const, cn: null, desc: 'soin' };
-    const res = evaluateCasting(c, prayer, { roll: 5, target: 55, success: verdictFixe(true), sl: drFixe(5), isDouble: false }, undefined, undefined, undefined, cat);
+    const res = evaluateCasting(c, prayer, { roll: 5, target: 55, success: verdictFixe(true), sl: drFixe(5), isDouble: false }, undefined, {}, undefined, cat);
     expect(res.cast).toBe(true);
     expect(res.sl).toBe(0); // plafonné
     // Un SORT (Langue) n'est pas plafonné.
     const sort = { label: 'X', ecole: 'Magie mineure', cn: 0, desc: 'x' };
-    expect(evaluateCasting(c, sort, { roll: 5, target: 50, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, undefined, undefined, undefined, cat).sl).toBe(4);
+    expect(evaluateCasting(c, sort, { roll: 5, target: 50, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, undefined, {}, undefined, cat).sl).toBe(4);
   });
 });
 

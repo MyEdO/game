@@ -16,6 +16,7 @@ import { capsDePousseeEnAttente, choixDeCiblesEnAttente, choixDeCiblesRetenu, es
 import { acteursEnJeu, actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
+import { magieDuLieu } from './magieDuLieu';
 import { fermetureDuReglage } from './rollFlowSpecs';
 import { ancreDeLaZdE, castOvercastAxes, contreSortAttendu, effectiveSpellOf, formeDuLancer, overcastTargetCandidates, previewCast } from './combatFlow';
 import { libelleDuReglage } from './libelles';
@@ -26,7 +27,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { evaluateTest, cibleBrute } from '../engine/tests';
 import {
-  castAfterCrit, castInfoIsPrayer, incantationCritique, castingNumberOf, castOvercastBudget, issueDuJetDIncantation, sortInfligeDesDegats, spellTargetCount,
+  castAfterCrit, castInfoIsPrayer, incantationCritique, castingNumberOf, castOvercastBudget, niSansFocalisation, issueDuJetDIncantation, sortInfligeDesDegats, spellTargetCount,
   type CritChoice, type SpellLike,
 } from '../engine/magic';
 import type { TestDesigne } from '../engine/skills';
@@ -255,12 +256,12 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     sort: sort.label,
     priere,
     intitule: t(priere ? 'incantation.titrePriere' : 'incantation.titre'),
-    ni: priere ? null : res?.niRequired ?? castingNumberOf(effectiveSpellOf(pc, cat) ?? sort, {}, [], lanceur, cat),
+    ni: priere ? null : res?.niRequired ?? castingNumberOf(effectiveSpellOf(pc, cat) ?? sort, magieDuLieu(s), [], lanceur, cat),
     surSoi: lanceur.id === cible.id,
     zone: forme ? { forme: forme.kind === 'disque' ? { kind: 'disque', cote: forme.rayon * 2 + 1 } : forme, aPoser: zoneAPoser } : null,
     jete: !!res,
     ligne: {
-      label: priere ? t('cf.libelleDeLaPriere') : t('cf.libelleDuSort', { ni: sort.cn ?? 0 }),
+      label: priere ? t('cf.libelleDeLaPriere') : t('cf.libelleDuSort', { ni: niSansFocalisation(sort, lanceur, magieDuLieu(s), cat) }),
       base: apercu.base,
       mods: apercu.mods,
       target: apercu.target,

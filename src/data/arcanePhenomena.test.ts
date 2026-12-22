@@ -142,7 +142,7 @@ describe('lieux magiques sous les règles de base (EER p.69, p.149-159) — #742
   const sort = (id: string) => entreeDe('spells', id, CAT)!;
   const auDomaine = (id: string) => ({ domainId: { id } });
   const dr = (id: string, s: Parameters<typeof environmentTestDR>[0], test: PhenomenonTest, part: 'toujours' | 'reussite' = 'toujours', c = lanceur(), cat = CAT) =>
-    environmentTestDR(s, test, { phenomena: [{ id }] }, c, cat, part);
+    environmentTestDR(s, test, part, { phenomena: [{ id }] }, c, cat);
   const TESTS = ['incantation', 'focalisation', 'dissipation'] as const;
 
   it('option des Vents de Magie inactive : aucune de ses 30 entrées ne joue', () => {
@@ -152,7 +152,7 @@ describe('lieux magiques sous les règles de base (EER p.69, p.149-159) — #742
       ...arcanePhenomena.filter((p) => p.gatedByRule).map((p) => ({ phenomena: [{ id: p.id }] })),
     ];
     const joue = (cat: typeof CAT) => envs.filter((env) => domaines.some((d) => TESTS.some((test) =>
-      environmentTestDR({ ...auDomaine(d), family: 'chaos' }, test, env, undefined, cat) !== 0))).length;
+      environmentTestDR({ ...auDomaine(d), family: 'chaos' }, test, 'toujours', env, undefined, cat) !== 0))).length;
     expect([envs.length, joue(CAT)]).toEqual([30, 0]);
     expect(joue(VDM)).toBeGreaterThan(15);
   });

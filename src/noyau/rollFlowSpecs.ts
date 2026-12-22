@@ -87,6 +87,7 @@ import { battleRng } from './battleRng';
 import { d100 } from '../engine/dice';
 import { rollOups } from '../engine/oups';
 import { touchActors, seaMagicContext } from './combatOrParty';
+import { magieDuLieu } from './magieDuLieu';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
@@ -820,11 +821,11 @@ function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p: Pendin
   const cat = catalogueDu(s);
   const t = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, cat);
   if (!t || !spell || !p.result) return null;
-  const adj = withCastTestDRMods(actor, 'incantation', tr, { spell, sea: seaMagicContext(s) }, cat);
+  const adj = withCastTestDRMods(actor, 'incantation', tr, { spell, sea: seaMagicContext(s), env: magieDuLieu(s) }, cat);
   const malepierreConsumed = adj.success ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(actor, cat)) : 0;
   const jet = malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat)) : adj;
-  const plancher = resilience ? Math.max(0, castingNumberOf(spell, {}, [], actor, cat) - jet.sl) : 0;
-  return castRelance(s, p, rederiveCastSL(actor, t, spell, { ...p.result, ...cibleMesuree(jet), roll: jet.roll, sl: jet.sl, malepierreConsumed }, jetNaturelDIncantation(s, p, actor, t, spell, cat).missile, plancher, cat));
+  const plancher = resilience ? Math.max(0, castingNumberOf(spell, magieDuLieu(s), [], actor, cat) - jet.sl) : 0;
+  return castRelance(s, p, rederiveCastSL(actor, t, spell, { ...p.result, ...cibleMesuree(jet), roll: jet.roll, sl: jet.sl, malepierreConsumed }, jetNaturelDIncantation(s, p, actor, t, spell, cat).missile, plancher, magieDuLieu(s), cat));
 }
 
 /** Table dont chaque entrée se CONSTRUIT au premier accès, puis se fige à sa valeur. `FLOWS`
@@ -1148,14 +1149,14 @@ export const FLOWS = paresseux({
       const { difficulty, ward, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
       if (forced) {
         // — Résilience « Je ne faillirai pas ! » (LDB 17 l.68) —
-        const ni = castingNumberOf(spell, {}, [], actor, catalogueDu(s));
+        const ni = castingNumberOf(spell, magieDuLieu(s), [], actor, catalogueDu(s));
         const cible = p.result && p.result.target <= 0 ? null : castTestTarget(actor, spell, difficulty, ward, catalogueDu(s));
         if (!cible) return null; // Compétence d'incantation non maîtrisée : rien à forcer
         const tgt = clampTarget(cible).target;
         // Dé PAR DÉFAUT = LE MEILLEUR (LDB 17 l.68 « vous choisissez le résultat »), jamais le dé raté
         // courant — plancher conservé : le sort PART (DR ≥ NI).
         const cDie = bestForcedRoll(tgt);
-        const dr = withCastTestDRMods(actor, 'incantation', evaluateTest(cDie, cible), { spell, sea: seaMagicContext(s) }, catalogueDu(s)).sl;
+        const dr = withCastTestDRMods(actor, 'incantation', evaluateTest(cDie, cible), { spell, sea: seaMagicContext(s), env: magieDuLieu(s) }, catalogueDu(s)).sl;
         // Le jet posé (s'il existe) reste la base du re-dérivé — malepierre déjà consommée comprise. Sans jet posé, la
         // Malepierre se compte sur le DR du dé choisi, comme au jet. LDB 46 l.173
         const malepierreConsumed = p.result ? undefined : malepierreDR(Math.max(0, dr), malepierreReserveOf(actor, catalogueDu(s)));
@@ -1163,12 +1164,12 @@ export const FLOWS = paresseux({
         const cur = p.result ?? { cast: false, roll: force.roll, target: tgt, sl: force.sl, isCritical: false, isFumble: false, malepierreConsumed };
         // `Math.max(0, …)` : le DR du MEILLEUR dé suffit — un +1 fantôme au-dessus du maximum
         // nourrirait la Surincantation (LDB 47) sans rien dans la source pour le justifier.
-        return castRelance(s, p, rederiveCastSL(actor, target, spell, { ...cur, ...cibleMesuree(force), roll: force.roll, sl: force.sl }, missile, Math.max(0, ni - force.sl), catalogueDu(s)));
+        return castRelance(s, p, rederiveCastSL(actor, target, spell, { ...cur, ...cibleMesuree(force), roll: force.roll, sl: force.sl }, missile, Math.max(0, ni - force.sl), magieDuLieu(s), catalogueDu(s)));
       }
       // — Jet NORMAL (relance Chance/Pacte) : re-jet complet. LDB 17 l.23 —
       const res = missile
-        ? resolveMagicMissile(actor, target, spell, battleRng(), ward, seaMagicContext(s), undefined, undefined, catalogueDu(s))
-        : resolveCasting(actor, spell, battleRng(), difficulty, ward, seaMagicContext(s), undefined, undefined, undefined, catalogueDu(s));
+        ? resolveMagicMissile(actor, target, spell, battleRng(), ward, seaMagicContext(s), undefined, magieDuLieu(s), catalogueDu(s))
+        : resolveCasting(actor, spell, battleRng(), difficulty, ward, seaMagicContext(s), undefined, magieDuLieu(s), undefined, catalogueDu(s));
       return castRelance(s, p, res);
     },
     // Issue CANONIQUE = d100 propre réussi (LDB 12 l.25-28) — relance/Pacte alignés sur le jet propre.
@@ -1193,7 +1194,7 @@ export const FLOWS = paresseux({
         const courant = p.result!;
         // Un refus d'incanter n'a pas de Test auquel ajouter le DR. LDB 17 l.24
         if (!target || !spell || courant.target <= 0) return null;
-        const result = rederiveCastSL(actor, target, spell, courant, jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s)).missile, 1, catalogueDu(s));
+        const result = rederiveCastSL(actor, target, spell, courant, jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s)).missile, 1, magieDuLieu(s), catalogueDu(s));
         return castRelance(s, p, courant.slPropre == null ? result : { ...result, slPropre: courant.slPropre + 1 });
       },
     },
@@ -1824,7 +1825,7 @@ export const FLOWS = paresseux({
         if (forced || !actor) return null;
         const spell = entreeDe('spells', p.ritualSpell, catalogueDu(s));
         if (!spell) return null;
-        const res = resolveFocus(actor, spell, battleRng(), p.difficulty, undefined, undefined, undefined, undefined, catalogueDu(s));
+        const res = resolveFocus(actor, spell, battleRng(), p.difficulty, undefined, undefined, undefined, magieDuLieu(s), catalogueDu(s));
         return { roll: res.roll, target: res.target ?? effTarget, ...issueAgregee(res.success ? res.dr : res.sl ?? 0, res.success), ...(res.malepierreConsumed ? { malepierreConsumed: res.malepierreConsumed } : {}) };
       }
       const jet: JetDeTest = { porteur: p.heroId, teste: p.teste };

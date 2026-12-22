@@ -349,7 +349,6 @@ import {
   consumeMalepierre,
   sorceryMandatoryMiscast,
   castOvercastBudget,
-  castingNumberOf,
   focalisationAboutie,
   niSansFocalisation,
   reserveDeFocalisation,
@@ -787,6 +786,8 @@ import { appliquerLaBrancheDePsychologie } from './encounterPsychFlow';
 import { opPsy } from '../engine/psych/opsPsy';
 import { estCibleType, identiteDeCiblage, libelleDePsy, type CiblePsy } from '../engine/psych/ciblage';
 import { jourDeVoyageActif, meteoDuLieu } from './meteoDuLieu';
+import { magieDuLieu } from './magieDuLieu';
+import { lignesDuLieu } from '../engine/magicEnvironment';
 import {
   weatherRangedUseless,
   weatherPowderUseless,
@@ -1018,6 +1019,7 @@ import {
   ouvrirLEtape,
   type ChoiceSpec,
   type HostSpec,
+  type LigneDuGroupe,
   type TableSpec,
 } from './rollSeam';
 import { rollLine, type RollLineParts } from './ligneDeJet';
@@ -1986,15 +1988,13 @@ export function previewCast(
     ctx?: { s: Jeu; target: Combatant; skipWard?: boolean };
   } | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-): { label: string; base: number; target: number; mods: ModLine[] } {
+): { base: number; target: number; mods: ModLine[] } {
   const ci = castInfo(spell);
   const target = castingValue(caster, ci, cat);
   const advLine = advantageModLine(caster, cat); // Tests d'Incantation
   const penLine = castPenaltyLine(caster, ci.skill.id, ci.sort, cat); // contrecoups actifs (Imparfaite/Colère), sort ouvert
   const windsLine = opts?.ctx ? ventsAnnonces(opts.ctx.s.battle, !!opts.jete) : null;
   const windsMod = windsLine?.value ?? 0;
-  const isPrayer = !ci.requireNI; // la branche de résolution, pas un proxy sur `cn`
-  const ni = castingNumberOf(spell, {}, [], caster, cat);
   const ctx = opts?.ctx ? castContextMods(opts.ctx.s, caster, opts.ctx.target, spell, { skipWard: opts.ctx.skipWard }, cat) : null;
   const mods: ModLine[] = [
     // LDB 16 l.13
@@ -2005,7 +2005,6 @@ export function previewCast(
     ...(windsLine ? [windsLine] : []),
   ];
   return {
-    label: isPrayer ? tr('cf.libelleDeLaPriere') : tr('cf.libelleDuSort', { ni }), // le test reste Langue (Magick) — « Projectile magique » ne change QUE Localisation/Dégâts après réussite (LDB 46 l.101)
     base: castingBaseValue(caster, ci, cat),
     target: target + windsMod + (ctx?.total ?? 0),
     mods,
@@ -6610,8 +6609,8 @@ export function lancerLIncantation(get: Get, set: SetFn): void {
   if (!caster || !target || !spell) return;
   const { difficulty, ward, missile } = jetNaturelDIncantation(get(), pc, caster, target, spell, get().catalogue);
   const res = missile
-    ? resolveMagicMissile(caster, target, spell, battleRng(), ward, seaMagicContext(get()), undefined, undefined, get().catalogue)
-    : resolveCasting(caster, spell, battleRng(), difficulty, ward, seaMagicContext(get()), undefined, undefined, undefined, get().catalogue);
+    ? resolveMagicMissile(caster, target, spell, battleRng(), ward, seaMagicContext(get()), undefined, magieDuLieu(get()), get().catalogue)
+    : resolveCasting(caster, spell, battleRng(), difficulty, ward, seaMagicContext(get()), undefined, magieDuLieu(get()), undefined, get().catalogue);
   // Lanceur conduit par le moteur : sa Surincantation se planifie (`aiOvercastPlan`). LDB 47 l.13-17 ; LDB 41 l.21-27 ; LDB 42 l.9-13
   // Lanceur CONDUIT PAR LE MOTEUR (IA, cadence auto) : il n'a pas de modale pour trancher son
   // Incantation Critique — sa politique (`defaultCritChoice`) est son CHOIX, et elle s'ÉCRIT ici
@@ -6760,14 +6759,14 @@ function contreLanceurDOffice(membres: readonly Combatant[], cat: Catalogue): Co
 
 /** Le jet du Contre-sort uni que composent les `participants` parmi `membres` (`composerLeJet`), ou son refus : aidants du
  *  même Domaine non hostiles (`soutenuPartners`), sans l'adjacence de LDB 12 l.196, arbitrage [entériné 2026-08-04] #1042.
- *  LDB 12 l.187-198 ; LDB 46 l.162 */
-function contreSortUni(membres: readonly Combatant[], participants: readonly string[], cat: Catalogue): JetDuGroupe | { refus: RefusDuCanal } {
+ *  `surLeDR` : les lignes au DR de chaque jeteur ; aucune n'entre dans un refus. LDB 12 l.187-198 ; LDB 46 l.162 */
+function contreSortUni(membres: readonly Combatant[], participants: readonly string[], cat: Catalogue, surLeDR?: LigneDuGroupe['surLeDR']): JetDuGroupe | { refus: RefusDuCanal } {
   const porte = candidatsDuTest({
     membres,
     eligible: (aidant, jeteur) => soutenuPartners(jeteur, [aidant], cat).length > 0,
     tenter: tenteLeContreSort(cat),
     dansLaValeur: lignesDuContreSort(cat),
-  }, voieDuContreSort(cat), { difficulty: DIFFICULTE_DU_CONTRE_SORT }, cat);
+  }, voieDuContreSort(cat), { difficulty: DIFFICULTE_DU_CONTRE_SORT, ...(surLeDR ? { surLeDR } : {}) }, cat);
   if (!porte) return { refus: { motif: 'sansJeteur' } };
   return composerLeJet(porte.candidats, participants, (id) => membres.find((c) => c.id === id));
 }
@@ -7174,13 +7173,14 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     enemy,
   );
   // Sorts connus, résolus + enrichis (portée en cases, forme, fiabilité d'incantation, Focalisation, Unicité).
+  const lieu = magieDuLieu(get());
   const spells: CastableSpell[] = [];
   for (const id of sortsDisponibles(enemy, get().catalogue)) {
     const data = resolveSpell(id, get().catalogue);
     if (!data) continue;
     const cn = data.cn ?? 0;
-    const ready = focalisationAboutie(enemy, data, get().catalogue);
-    const landProb = castLandProbability(enemy, data, undefined, undefined, undefined, get().catalogue);
+    const ready = focalisationAboutie(enemy, data, lieu, get().catalogue);
+    const landProb = castLandProbability(enemy, data, undefined, lieu, undefined, get().catalogue);
     // Un sort dont le payload est une INVOCATION alliée (`op:summon on:caster`) est routé 'self' (et JAMAIS
     // 'focusable' : on ne focalise pas une invocation, on la LANCE) AVANT toute logique de zone — la machinerie
     // `castArea` = zone de DÉGÂTS (centre sur un paquet d'ennemis) ne convient pas (un summon sans ennemi dans
@@ -7188,9 +7188,9 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     // et pose `spell.id` sur le lien → Unicité (plus de re-invocation en boucle). La `target.kind='area'` d'un
     // tel sort (Réanimation) est COSMÉTIQUE — `applySummon` place les invoqués près du lanceur.
     const hasAllySummon = spellOps(data.effects, 'caster').some((o) => o.op === 'summon' && o.allyOfCaster !== false);
-    const drParRound = !ready && !hasAllySummon && !refusDeFocalisation(enemy, data, get().catalogue) ? focusDRExpectation(enemy, data, get().catalogue) : null;
+    const drParRound = !ready && !hasAllySummon && !refusDeFocalisation(enemy, data, get().catalogue) ? focusDRExpectation(enemy, data, lieu, get().catalogue) : null;
     const focusState: CastableSpell['focusState'] = ready ? 'ready'
-      : drParRound ? { rounds: Math.ceil(niRestantAFocaliser(enemy, data, get().catalogue) / drParRound), landProbNI0: castLandProbability({ ...enemy, focus: { spell: data.id, dr: niSansFocalisation(data, enemy, get().catalogue) } }, data, undefined, undefined, undefined, get().catalogue) }
+      : drParRound ? { rounds: Math.ceil(niRestantAFocaliser(enemy, data, lieu, get().catalogue) / drParRound), landProbNI0: castLandProbability({ ...enemy, focus: { spell: data.id, dr: niSansFocalisation(data, enemy, lieu, get().catalogue) } }, data, undefined, lieu, undefined, get().catalogue) }
         : 'none';
     const forme = hasAllySummon || ancreDeLaZdE(data) === 'target' ? null : formeDeLaZdE(data, enemy, SANS_PALIER, sceneMetresPerTile(scene), get().catalogue);
     const shape: CastableSpell['shape'] = hasAllySummon ? 'self'
@@ -7407,7 +7407,7 @@ export function applyCounterspellOutcome(get: Get, set: SetFn, counter: Combatan
   if (out.dispelled) {
     next = { ...res, cast: false, dispelled: true, hit: false, damage: undefined, woundsLost: undefined, defenderDefeated: false };
   } else {
-    next = rederiveCastSL(caster, target, spell, res, jetNaturelDIncantation(get(), pc, caster, target, spell, catalogue).missile, out.casterNetSL - res.sl, catalogue);
+    next = rederiveCastSL(caster, target, spell, res, jetNaturelDIncantation(get(), pc, caster, target, spell, catalogue).missile, out.casterNetSL - res.sl, magieDuLieu(get()), catalogue);
   }
   next = { ...next, slPropre: res.slPropre ?? res.sl };
   // Surincantation : le surplus a changé — re-plan IA (lanceur ennemi), remise à zéro sinon.
@@ -7467,7 +7467,7 @@ function appliquerLaDeclarationDeContreSort(get: Get, set: SetFn, step: CascadeS
 
 /** La bande des jeteurs du Contre-sort que déclarent les `candidats` : une rangée par candidat qui contre seul, une pour
  *  le meneur des unis avec son Soutien (`contreSortUni`), chacune opposée au Test d'Incantation figé et portant les DR
- *  de Dissipation, ceux de tout jet (`castTestDRModsInconditionnels`) et ceux d'une réussite (`castTestDRModsSurReussite`) ;
+ *  de Dissipation, les lignes du lieu sur tout jet (`lignesDuLieu`) et ceux d'une réussite (`castTestDRModsSurReussite`) ;
  *  l'essai du Round consommé par chaque engagé. Aucun jeteur, aucune bande. LDB 46 l.156, l.162 ; LDB 12 l.189 ; LDB 10 l.19 */
 function pousserLaBandeDuContreSort(get: Get, set: SetFn, candidats: readonly DeclarationDeContreSort[]): void {
   const s = get();
@@ -7479,8 +7479,9 @@ function pousserLaBandeDuContreSort(get: Get, set: SetFn, candidats: readonly De
   const porteur = (id: string): Combatant => garanti(porteurParId(s, id), id, 'jeteur du Contre-sort');
   const seuls = candidats.filter((d) => d.choix === 'solo').map((d) => [porteur(d.id)]);
   const unis = candidats.filter((d) => d.choix === 'soutenu').map((d) => porteur(d.id));
+  const env = magieDuLieu(s);
   const jets = [...seuls, ...(unis.length ? [unis] : [])].flatMap((membres) => {
-    const jet = contreSortUni(membres, membres.map((c) => c.id), cat);
+    const jet = contreSortUni(membres, membres.map((c) => c.id), cat, (c) => lignesDuLieu({}, 'dissipation', 'toujours', env, c, cat));
     return 'refus' in jet ? [] : [{ jet, membres }];
   });
   if (!jets.length) return;
@@ -7490,12 +7491,10 @@ function pousserLaBandeDuContreSort(get: Get, set: SetFn, candidats: readonly De
     id: `${CONTRE_SORT_KIND}-${caster.id}-${index}`, kind: CONTRE_SORT_KIND,
     meta: { opposed: { aT: castTestOf(res, cat), attackerId: caster.id, attackerName: nomDe(caster), test: { skill: castInfo(spell).skill } } },
     rows: jets.map(({ jet }) => {
-      const toujours = castTestDRModsInconditionnels(porteur(jet.id), 'dissipation', {}, cat);
-      const bonus = castTestDRModsSurReussite(porteur(jet.id), 'dissipation', {}, cat);
+      const bonus = castTestDRModsSurReussite(porteur(jet.id), 'dissipation', { env }, cat);
       return {
-        id: jet.id, result: null, base: jet.base, ...(jet.mods ? { mods: jet.mods } : {}), ...cibleMesuree(jet), difficulty: jet.difficulty,
+        id: jet.id, result: null, base: jet.base, ...(jet.mods ? { mods: jet.mods } : {}), ...(jet.modsDR ? { modsDR: jet.modsDR } : {}), ...cibleMesuree(jet), difficulty: jet.difficulty,
         teste: garanti(jet.teste, jet.id, 'ce que teste le Contre-sort'), ...(bonus ? { bonusSlOnSuccess: bonus } : {}),
-        ...(toujours ? { meta: { modificateurDR: toujours } } : {}),
       };
     }),
   }));
@@ -7536,11 +7535,11 @@ function dureeDuLancer(get: Get, caster: Combatant, spell: SortJoue, sl: number,
 /** L'identité DISSIPABLE d'un lancement, Sorts seulement, marquée sur ses ActiveEffect durables. Elle
  *  porte la ZdE RÉSOLUE, lue par une aura de garde (Dôme, Bouclier anti-flèches) au lieu de la
  *  re-déclarer. LDB 46 l.158-160. */
-function sourceDissipableDe(spell: SortJoue, caster: Combatant, cat: Catalogue): OpsCtx['sourceSpell'] {
+function sourceDissipableDe(s: Jeu, spell: SortJoue, caster: Combatant, cat: Catalogue): OpsCtx['sourceSpell'] {
   if (castInfoIsPrayer(spell)) return undefined;
   const zdeDiam = zdeDiameterMeters(spell.target, caster, cat);
   return {
-    spellId: spell.id, ni: niSansFocalisation(spell, caster, cat), casterId: caster.id, label: spell.label,
+    spellId: spell.id, ni: niSansFocalisation(spell, caster, magieDuLieu(s), cat), casterId: caster.id, label: spell.label,
     ...(zdeDiam != null ? { zde: { diametreM: zdeDiam, rayonM: zoneRadiusMeters(spell, caster, cat)! } } : {}),
   };
 }
@@ -7587,8 +7586,8 @@ function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Co
   const lu = resolveSpell(spellId, get().catalogue);
   if (!lu) return [];
   const spell = choixDuLanceur(lu);
-  const sl = spell.cn ?? 0;
-  const sourceSpell = sourceDissipableDe(spell, caster, get().catalogue);
+  const sl = niSansFocalisation(spell, caster, magieDuLieu(get()), get().catalogue);
+  const sourceSpell = sourceDissipableDe(get(), spell, caster, get().catalogue);
   const affects = filtreHorsPoseDuSort(spell);
   const cibleAdmise = !affects || evalCondition(affects, combatConditionCtx(target, { caster, now: get().gameTime, sl }));
   const centreDirect = centreDirectDeLaZone(spell, caster, target);
@@ -7934,7 +7933,7 @@ export function applyCast(
   },
 ) {
   const battle = get().battle; // null = incantation HORS COMBAT (couture D) : même applyCast, sortie journal
-  const reserveServie = reserveDeFocalisation(caster, spell, get().catalogue) > 0;
+  const reserveServie = reserveDeFocalisation(caster, spell, magieDuLieu(get()), get().catalogue) > 0;
   // La réserve servie est consommée au lancement, avant toute touche. LDB 46 l.132 ; VDM 02 l.133
   if (reserveServie) caster.focus = undefined;
   const affects = extras?.pose ? undefined : filtreHorsPoseDuSort(spell);
@@ -7972,7 +7971,7 @@ export function applyCast(
   const slFor = (t: Combatant): number => drDuSortContre(portee, t, get().catalogue);
 
   const isSort = !castInfoIsPrayer(spell);
-  const sourceSpell = sourceDissipableDe(spell, caster, get().catalogue);
+  const sourceSpell = sourceDissipableDe(get(), spell, caster, get().catalogue);
   // LDB 46 l.28-32, l.156 ; VDM 02 l.52-56
   const critique = incantationCritique(res, spell);
   const effetCritique = critique && !res.dispelled ? critChoice : undefined;
@@ -10462,6 +10461,7 @@ export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Dispella
       tenter: tenteLeContreSort(cat),
     },
     test: voieDuContreSort(cat),
+    ligne: { surLeDR: (jeteur) => lignesDuLieu({}, 'dissipation', 'toujours', magieDuLieu(s), jeteur, cat) },
     extendedDrTarget: cible.ni,
     meta: { lanceur: lanceur.id, sort: cible.spellId, lanceurDuSort: cible.casterId, libelle: cible.label, source: entiteDAction('dissipation-sort') },
     annulable: {},
@@ -10502,8 +10502,9 @@ export function etapeDeFocalisation(get: Get, lanceur: Combatant, spell: SpellDa
   const s = get();
   const cat = s.catalogue;
   const skill = garanti(focalisationTestee(lanceur, spell), lanceur.id, 'Compétence Focalisation du lanceur');
-  const ni = niSansFocalisation(spell, lanceur, cat);
-  const ctx = { spell, sea: { atSea: seaMagicContext(s).atSea } };
+  const env = magieDuLieu(s);
+  const ni = niSansFocalisation(spell, lanceur, env, cat);
+  const ctx = { spell, sea: { atSea: seaMagicContext(s).atSea }, env };
   const toujours = castTestDRModsInconditionnels(lanceur, 'focalisation', ctx, cat);
   const nommees = [castPenaltyLine(lanceur, 'focalisation', undefined, cat), ventsAnnonces(s.battle, false)].filter((l): l is ModLine => l !== null);
   return monoStep({

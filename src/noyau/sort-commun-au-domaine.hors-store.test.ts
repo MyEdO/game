@@ -102,7 +102,7 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
     const { mage } = duel(...domaines);
     mage.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     mage.items = [];
-    return castTestDRModsInconditionnels(mage, kind, { spell: sort(id), sea });
+    return castTestDRModsInconditionnels(mage, kind, { spell: sort(id), sea, env: {} });
   };
 
   it('Vent de la Lumière : -1 DR (VDM 04 l.50)', () => {
@@ -121,7 +121,7 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
   });
 
   it('en mer, Bête : Incantation critique sur un 0 (MDG 02 l.180)', () => {
-    const critique = (...domaines: string[]) => evaluateCasting(duel(...domaines).mage, sort('carreau'), evaluateTest(20, cibleDuTest(70)), true).isCritical;
+    const critique = (...domaines: string[]) => evaluateCasting(duel(...domaines).mage, sort('carreau'), evaluateTest(20, cibleDuTest(70)), true, {}).isCritical;
     expect([critique('bete'), critique('feu'), critique()]).toEqual([true, false, false]);
   });
 
@@ -130,7 +130,7 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
       const { mage } = duel(...domaines);
       mage.characteristics['force-mentale'] = 60;
       mage.skills = [{ id: 'focalisation', spec: domaines[0], characteristic: 'force-mentale', advances: 10 }];
-      return resolveFocus(mage, sort('carreau'), desEnSuite([20]), undefined, true).isCritical;
+      return resolveFocus(mage, sort('carreau'), desEnSuite([20]), undefined, true, undefined, undefined, {}).isCritical;
     };
     expect([critique('bete'), critique('feu')]).toEqual([true, false]);
   });
@@ -138,9 +138,9 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
   it('un DR lié à un Domaine vaut pour le sort commun de ce Domaine', () => {
     const bonus = (...domaines: string[]) => {
       const { mage } = duel(...domaines);
-      const avant = castTestDRModsSurReussite(mage, 'incantation', { spell: sort('carreau') });
+      const avant = castTestDRModsSurReussite(mage, 'incantation', { spell: sort('carreau'), env: {} });
       applyOps(mage, [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: 'feu' }, bonus: -2 }], { rng: desEnSuite([]), idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1 });
-      return castTestDRModsSurReussite(mage, 'incantation', { spell: sort('carreau') }) - avant;
+      return castTestDRModsSurReussite(mage, 'incantation', { spell: sort('carreau'), env: {} }) - avant;
     };
     expect([bonus('feu'), bonus('metal')]).toEqual([-2, 0]);
   });

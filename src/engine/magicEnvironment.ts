@@ -105,8 +105,8 @@ function modsOf(env: MagicEnvironment, cat: Catalogue): { porteur: SaturationLev
 export function lignesDuLieu(
   spell: SpellDomainRef,
   test: PhenomenonTest,
-  part: 'toujours' | 'reussite' = 'toujours',
-  env: MagicEnvironment = {},
+  part: 'toujours' | 'reussite',
+  env: MagicEnvironment,
   caster: Combatant | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): LigneDeDR[] {
@@ -128,10 +128,10 @@ export function lignesDuLieu(
 export function environmentTestDR(
   spell: SpellDomainRef,
   test: PhenomenonTest,
-  env: MagicEnvironment = {},
+  part: 'toujours' | 'reussite',
+  env: MagicEnvironment,
   caster: Combatant | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-  part: 'toujours' | 'reussite' = 'toujours',
 ): number {
   return lignesDuLieu(spell, test, part, env, caster, cat).reduce((somme, l) => somme + l.dr, 0);
 }
@@ -140,7 +140,7 @@ export function environmentTestDR(
  * Modificateurs de NIVEAU D'INCANTATION apportés par le LIEU (`VDM 14 l.353`, l.437, l.489) : les `niMods` des
  * phénomènes présents que leur règle ouvre. Le calcul lui-même vit dans `effectiveCastingNumber`.
  */
-export function environmentNIMods(env: MagicEnvironment = {}, cat: Catalogue = catalogueDuProcessus()): CastingNumberMod[] {
+export function environmentNIMods(env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): CastingNumberMod[] {
   return (env.phenomena ?? []).flatMap((occ) => {
     const phenomene = findArcanePhenomenonById(occ.id, cat);
     return phenomene && ouvertParSaRegle(phenomene, cat) ? phenomene.niMods ?? [] : [];
@@ -149,7 +149,7 @@ export function environmentNIMods(env: MagicEnvironment = {}, cat: Catalogue = c
 
 /** L'Incantation Critique est-elle ÉLARGIE aux réussites finissant par 0 (Jonction saturée,
  *  `VDM 14` folio 198) par l'un des phénomènes présents que sa règle ouvre ? */
-export function environmentWidensCrit(env: MagicEnvironment = {}, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function environmentWidensCrit(env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): boolean {
   return (env.phenomena ?? []).some((occ) => {
     const phenomene = findArcanePhenomenonById(occ.id, cat);
     return phenomene?.critOnTens === true && ouvertParSaRegle(phenomene, cat);

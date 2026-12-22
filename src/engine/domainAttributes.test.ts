@@ -334,16 +334,16 @@ describe('Magie des mers (MDG 02 l.178-186) — 4 Domaines, seaModifier (DomainD
   it('Feu (Aqshy, l.182) : « Les Tests de Focalisation pour ce Domaine subissent -1 DR »', () => {
     expect(domainSeaFocalisationDR(feuSpell, true, CATALOGUE)).toBe(-1);
     const w = caster('feu');
-    const off = resolveFocus(w, feuSpell, seq([21]), 'intermediaire', false, undefined, undefined, undefined, CATALOGUE); // 21 : succès non-double, DR 2
-    const sea = resolveFocus(w, feuSpell, seq([21]), 'intermediaire', true, undefined, undefined, undefined, CATALOGUE);
+    const off = resolveFocus(w, feuSpell, seq([21]), 'intermediaire', false, undefined, undefined, {}, CATALOGUE); // 21 : succès non-double, DR 2
+    const sea = resolveFocus(w, feuSpell, seq([21]), 'intermediaire', true, undefined, undefined, {}, CATALOGUE);
     expect(sea.dr).toBe(Math.max(0, off.dr - 1));
   });
 
   it("Vie (Ghyran, l.186) : « Les DR des Tests de Focalisation sont doublés sur les mers »", () => {
     expect(domainSeaFocalisationDoubled(vieSpell, true, CATALOGUE)).toBe(true);
     const w = caster('vie');
-    const off = resolveFocus(w, vieSpell, seq([21]), 'intermediaire', false, undefined, undefined, undefined, CATALOGUE);
-    const sea = resolveFocus(w, vieSpell, seq([21]), 'intermediaire', true, undefined, undefined, undefined, CATALOGUE);
+    const off = resolveFocus(w, vieSpell, seq([21]), 'intermediaire', false, undefined, undefined, {}, CATALOGUE);
+    const sea = resolveFocus(w, vieSpell, seq([21]), 'intermediaire', true, undefined, undefined, {}, CATALOGUE);
     expect(sea.dr).toBe(off.dr * 2);
   });
 
@@ -357,10 +357,10 @@ describe('Magie des mers (MDG 02 l.178-186) — 4 Domaines, seaModifier (DomainD
     expect(domainSeaIncantationDR(cieuxSpell, true, 'calme-plat', CATALOGUE)).toBe(-1);
     expect(domainSeaIncantationDR(cieuxSpell, true, 'legere-brise', CATALOGUE)).toBe(0); // vent neutre : silence RAW
     const w = caster('cieux');
-    const off = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, {}, undefined, undefined, undefined, CATALOGUE);
-    const storm = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, { atSea: true, wind: 'violente-tempete' }, undefined, undefined, undefined, CATALOGUE);
+    const off = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
+    const storm = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, { atSea: true, wind: 'violente-tempete' }, undefined, {}, undefined, CATALOGUE);
     expect(storm.sl).toBe(off.sl + 1);
-    const calm = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, { atSea: true, wind: 'calme-plat' }, undefined, undefined, undefined, CATALOGUE);
+    const calm = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, { atSea: true, wind: 'calme-plat' }, undefined, {}, undefined, CATALOGUE);
     expect(calm.sl).toBe(off.sl - 1);
   });
 
@@ -368,9 +368,9 @@ describe('Magie des mers (MDG 02 l.178-186) — 4 Domaines, seaModifier (DomainD
     expect(domainSeaWidensCritFumble(beteSpell, true, CATALOGUE)).toBe(true);
     const w = caster('bete');
     // 40 (succès, pas un double) : Critique seulement si widen (Bête + mer).
-    const off = resolveCasting(w, beteSpell, seq([40]), 'intermediaire', 0, {}, undefined, undefined, undefined, CATALOGUE);
+    const off = resolveCasting(w, beteSpell, seq([40]), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
     expect(off.isCritical).toBe(false);
-    const sea = resolveCasting(w, beteSpell, seq([40]), 'intermediaire', 0, { atSea: true }, undefined, undefined, undefined, CATALOGUE);
+    const sea = resolveCasting(w, beteSpell, seq([40]), 'intermediaire', 0, { atSea: true }, undefined, {}, undefined, CATALOGUE);
     expect(sea.isCritical).toBe(true);
   });
 });
@@ -431,31 +431,31 @@ describe('Rubrique de VENT du Domaine (VDM 04 l.48-56, folio 55) — windModifie
 
   it("CÂBLAGE — resolveCasting : le lanceur de Hysh perd 1 DR par rapport au MÊME jet d'un autre Domaine, et le récupère quand l'assistant chante", () => {
     const w = wizard('lumiere');
-    const temoin = resolveCasting(w, metalSpell, seq([21]), 'intermediaire', 0, {}, undefined, undefined, undefined, CATALOGUE);
-    const hysh = resolveCasting(w, hyshSpell, seq([21]), 'intermediaire', 0, {}, undefined, undefined, undefined, CATALOGUE);
+    const temoin = resolveCasting(w, metalSpell, seq([21]), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
+    const hysh = resolveCasting(w, hyshSpell, seq([21]), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
     expect(hysh.sl).toBe(temoin.sl - 1);
-    const assiste = resolveCasting(w, hyshSpell, seq([21]), 'intermediaire', 0, {}, { circumstances: ['assistance-chantee'] }, undefined, undefined, CATALOGUE);
+    const assiste = resolveCasting(w, hyshSpell, seq([21]), 'intermediaire', 0, {}, { circumstances: ['assistance-chantee'] }, {}, undefined, CATALOGUE);
     expect(assiste.sl).toBe(temoin.sl);
   });
 
   it("CÂBLAGE — resolveFocus : même morsure sur le DR de Focalisation", () => {
     const hyshW = wizard('lumiere');
     const metalW = wizard('metal');
-    const temoin = resolveFocus(metalW, metalSpell, seq([21]), 'intermediaire', false, undefined, undefined, undefined, CATALOGUE);
-    const hysh = resolveFocus(hyshW, hyshSpell, seq([21]), 'intermediaire', false, undefined, undefined, undefined, CATALOGUE);
+    const temoin = resolveFocus(metalW, metalSpell, seq([21]), 'intermediaire', false, undefined, undefined, {}, CATALOGUE);
+    const hysh = resolveFocus(hyshW, hyshSpell, seq([21]), 'intermediaire', false, undefined, undefined, {}, CATALOGUE);
     expect(temoin.dr).toBeGreaterThan(0);
     expect(hysh.dr).toBe(temoin.dr - 1);
-    const assiste = resolveFocus(hyshW, hyshSpell, seq([21]), 'intermediaire', false, 0, { circumstances: ['assistance-chantee'] }, undefined, CATALOGUE);
+    const assiste = resolveFocus(hyshW, hyshSpell, seq([21]), 'intermediaire', false, 0, { circumstances: ['assistance-chantee'] }, {}, CATALOGUE);
     expect(assiste.dr).toBe(temoin.dr);
   });
 
   it("CÂBLAGE — castLandProbability suit le même DR (un Sort de NI 2 ne passe plus au jet qui le passait)", () => {
     const w = wizard('lumiere');
     const ni2 = { ...hyshSpell, cn: 2 };
-    const temoin = castLandProbability(w, { ...metalSpell, cn: 2 }, undefined, undefined, undefined, CATALOGUE);
-    const hysh = castLandProbability(w, ni2, undefined, undefined, undefined, CATALOGUE);
+    const temoin = castLandProbability(w, { ...metalSpell, cn: 2 }, undefined, {}, undefined, CATALOGUE);
+    const hysh = castLandProbability(w, ni2, undefined, {}, undefined, CATALOGUE);
     expect(hysh).toBeLessThan(temoin);
-    expect(castLandProbability(w, ni2, { circumstances: ['assistance-chantee'] }, undefined, undefined, CATALOGUE)).toBe(temoin);
+    expect(castLandProbability(w, ni2, { circumstances: ['assistance-chantee'] }, {}, undefined, CATALOGUE)).toBe(temoin);
   });
 
   it("l'annulation est de la DONNÉE : la rubrique déclare la Compétence exigée et le Test de l'assistant", () => {
