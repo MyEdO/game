@@ -72,7 +72,8 @@ import { entreeDe, livreAugmente, regle } from '../data/schemas/catalogue/catalo
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
-import { issueDeMarge } from '../engine/issueDeTest';
+import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
+import { cibleBrute, evaluateTest } from '../engine/tests';
 
 /** Une op de navire ne s'exprime que dans la famille mécanique de scène. #5663 */
 const opDeScene = mecaniqueDe(REGIMES_DE_SCENE).gameOp;
@@ -302,6 +303,38 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 15)', () => {
     jour('ouragan');
     expect(etape('testDEquipage')).toBeUndefined();
     expect(get().vessel!.criticals).toHaveLength(3);
+  });
+
+  describe('la branche d’un Test d’équipage lit l’issue de ce Test (#6204 ; MDG 14 l.13)', () => {
+    const si = (condition: object, flag: string): Flow => ({ kind: 'si', condition, alors: drapeau(flag) }) as Flow;
+    const lit = (nom: string): Flow => ({ kind: 'sequence', etapes: [
+      drapeau(nom), si({ kind: 'maladresse' }, `${nom}-maladresse`), si({ kind: 'slThreshold', op: '<=', value: -4 }, `${nom}-dr`),
+    ] });
+    /** Joue le Test d'équipage de l'Ouragan puis `lit('suite')` sous un parent maladroit à DR −4, chaque marin au dé `de` ;
+     *  rend les drapeaux levés. */
+    function sousUnParentMaladroit(de: number, echec: Flow = lit('echec')): string[] {
+      const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0], { cadence: 'jourParJour' })!;
+      set({ travelPlan: plan });
+      const { test } = seaEvents.boardEvents.entries.find((e) => e.id === 'ouragan')!.consequence as Extract<Flow, { kind: 'test' }>;
+      const parent = issueDeTest(evaluateTest(66, cibleBrute({ roll: 66, target: 20 })), { requis: 0 }, get().catalogue);
+      runFlow(get, set, { kind: 'sequence', etapes: [{ kind: 'test', test, reussite: lit('reussite'), echec }, lit('suite')] }, 'Parent', undefined, parent);
+      while (get().pendingCascade) avanceEtapeCascade(get, () => de, () => 'oui');
+      return Object.keys(get().flags).sort();
+    }
+    const SUITE = ['suite', 'suite-dr', 'suite-maladresse'];
+
+    it('réussi, ou raté de loin sur des doubles : son total, jamais une Maladresse ; la suite garde le parent', () => {
+      expect(sousUnParentMaladroit(1)).toEqual(['reussite', ...SUITE]);
+      etatFrais();
+      expect(sousUnParentMaladroit(99)).toEqual(['echec', 'echec-dr', ...SUITE]);
+    });
+
+    it('sans marin apte : échec à DR 0, sans Maladresse ; la suite garde le parent, même derrière un choix de la branche', () => {
+      set({ party: get().party.map((h) => ({ ...h, outOfRencontre: true })) });
+      expect(sousUnParentMaladroit(1)).toEqual(['echec', ...SUITE]);
+      set({ flags: {} });
+      expect(sousUnParentMaladroit(1, { kind: 'choix', invite: 'Tenir', oui: lit('echec') })).toEqual(['echec', ...SUITE]);
+    });
   });
 
   it('Crabes boxeurs : M −1 et Man −1 DR jusqu’au carénage (l.184-185)', () => {

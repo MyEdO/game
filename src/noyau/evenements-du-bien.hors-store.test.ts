@@ -17,6 +17,7 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { cibleDuTest, evaluateTest } from '../engine/tests';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { effectTableDie } from '../data/schemas/catalogue/effectTables';
@@ -105,7 +106,7 @@ const CATALOGUE = catalogueAvec({
 
 const heros = (id: string) => withBourseMoney(combattantDeTest({ id, label: id, kind: 'heros' }), fromBrass(BOURSE), idsDeTest);
 
-interface Monte { rangee?: Rangee; puis?: number; niveau?: number; marques?: object[]; dernierCout?: number; ici?: typeof VILLE; groupe?: string[]; choix?: 'oui' | 'non'; test?: number; mort?: boolean }
+interface Monte { rangee?: Rangee; puis?: number; niveau?: number; marques?: object[]; dernierCout?: number; ici?: typeof VILLE; groupe?: string[]; choix?: 'oui' | 'non'; test?: number; mort?: boolean; genre?: string }
 
 /** Un interlude s'ouvre : l'Événement de chaque héros est tiré sans effet, celui du repaire tombe sur `rangee`, tout autre
  *  dé sur `puis`, les choix tranchés par `choix`, les Tests au dé `test`. Rend les étapes jouées. */
@@ -124,12 +125,12 @@ function ouvrir(banc: Banc, { rangee = 'calme', puis = 1, choix, test }: Monte =
 }
 /** Le Boss, d'autres héros et un repaire de niveau `niveau` au Boss en ville, le groupe au lieu `ici`, un interlude ouvert. */
 function monter(m: Monte = {}): { banc: Banc; etapes: CascadeStep[] } {
-  const { niveau = 2, marques, dernierCout, ici = VILLE, groupe = [BOSS, AUTRE], mort } = m;
+  const { niveau = 2, marques, dernierCout, ici = VILLE, groupe = [BOSS, AUTRE], mort, genre = REPAIRE } = m;
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE, graine: 3, desFixes: true, etat: { party: groupe.map(heros).map((h) => (mort && h.id === BOSS ? { ...h, dead: true } : h)) } });
   const lieu = (id: typeof VILLE) => ({ id, label: id, pos: { x: 0, y: 0 }, scene: { id } });
   banc.setState((s) => ({
     worldMap: { id: 'w', label: 'W', routes: [], regions: [], places: [
-      { ...lieu(VILLE), services: [{ id: BIEN, kind: sorte, niveau, ...(marques ? { marques } : {}), ...(dernierCout ? { dernierCout } : {}) }] }, lieu(CAMPAGNE),
+      { ...lieu(VILLE), services: [{ id: BIEN, kind: { id: genre }, niveau, ...(marques ? { marques } : {}), ...(dernierCout ? { dernierCout } : {}) }] }, lieu(CAMPAGNE),
     ] } as never,
     tenants: { [cleDuNoeud({ lieu: VILLE, etablissement: BIEN })]: { heros: { id: BOSS } } } as never,
     ...avecLaPosition(s, { lieu: ici }),
@@ -257,6 +258,15 @@ describe('le Test opposé hors combat', () => {
     const { banc, etape, rival } = oppose({ test: 95 });
     const sien = Math.floor(etape.target! / 10) - 9 + rival.bonusSL!;
     expect(marques(banc)).toEqual([['guerre', undefined], ['perdu', rival.aT.sl - sien]]);
+  });
+
+  it.each([[1, 1], [95, -1]])('la guerre ouverte des gangs (`crime-guerre-ouverte`) marque l’écart des DR, gagnée ou perdue : dé %i', (test, sens) => {
+    const { banc, etapes } = monter({ genre: 'gang', marques: [{ id: 'guerre' }], test });
+    const etape = etapes.find((e) => e.kind === 'testOppose')!;
+    const { aT, bonusSL } = etape.meta!.opposed as { aT: { sl: number }; bonusSL: number };
+    const sien = evaluateTest(test, cibleDuTest(etape.target!)).sl + bonusSL;
+    expect(Math.sign(sien - aT.sl)).toBe(sens);
+    expect(marques(banc).filter(([id]) => id !== 'guerre')).toEqual([[expect.any(String), Math.abs(sien - aT.sl)]]);
   });
 
   it('ses conditions changent la Difficulté du jeteur, la cible de l’adversaire et les DR ajoutés', () => {

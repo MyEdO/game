@@ -4,7 +4,7 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { heroFaceAUnEnnemi } from '../combatDeTest.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
 import { testScene } from '../../scenes/test-fixture';
-import { bandeTriggeredTest, resolveFlowTest, surLeDRDuJeteur } from './triggeredTest';
+import { bandeTriggeredTest, frozenOpposedBatchStep, resolveFlowTest, rollFrozenOpposedAttacker, sujetDeLOpposition, surLeDRDuJeteur } from './triggeredTest';
 import { runFlow } from '../combatEffects';
 import { startCascade } from '../cascade';
 import { EMPTY_FLOW, type FlowTest } from '../../engine/flowCore';
@@ -110,5 +110,40 @@ describe('Bonus de DR du jeteur (`FlowTest.bonusSL`) : chaque voie l’ajoute à
     const effet: TriggeredEffect = { trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'test', test: BONUS, reussite: REUSSITE, echec: EMPTY_FLOW } as never };
     applyTriggeredEffects(banc.getState, E, [effet], 'onRoundEnd', { rng: { int: () => 75 }, set: banc.setState, deferInteractiveTest: true });
     expect(hasCondition(E, MARQUE, banc.getState().catalogue), 'branche réussite jouée').toBe(true);
+  });
+});
+
+describe('Test opposé : la branche lit le DR net et la Maladresse du jet propre, par les trois voies (LDB 12 l.164 ; LDB 14 l.15)', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+  const OPPOSE: FlowTest = { characteristic: 'force', opposed: { attacker: 'force' }, stake: { from: { kind: 'etat', id: MARQUE } } };
+  const siMarque = (...conditions: object[]) => conditions.reduceRight<object>((alors, condition) => ({ kind: 'si', condition, alors }), ECHEC) as Flow;
+  /** Pose l'État au DR net −2 exactement ; à la réussite maladroite. */
+  const A_MOINS_DEUX = siMarque({ kind: 'slThreshold', op: '<=', value: -2 }, { kind: 'slThreshold', op: '>=', value: -2 });
+  const MALADROITE = siMarque({ kind: 'maladresse' }, { kind: 'slThreshold', op: '>=', value: 3 });
+
+  /** Le Test opposé des deux camps à Force 50, le porteur au dé `sien`, l'attaquant au dé `autre`, par la `voie`. */
+  function marqueApres(voie: 'étape' | 'bande' | 'sans fenêtre', sien: number, autre: number, branches: { reussite: Flow; echec: Flow }): boolean {
+    const { H, E } = heroFaceAUnEnnemi(banc, testScene());
+    for (const c of [H, E]) c.characteristics.force = 50;
+    const [porteur, adverse] = voie === 'sans fenêtre' ? [E, H] : [H, E];
+    imposerLesD100(autre, sien);
+    if (voie === 'bande') {
+      const aT = rollFrozenOpposedAttacker(adverse, sujetDeLOpposition(OPPOSE.opposed!), 'intermediaire', undefined, CAT);
+      const step = frozenOpposedBatchStep([porteur], OPPOSE, { onSuccess: branches.reussite, onFail: branches.echec }, EMPTY_FLOW, adverse, aT, CAT)!;
+      startCascade(banc.getState, banc.setState, { title: 'Opposé', purpose: 'test', steps: [step] });
+    } else {
+      resolveFlowTest({ get: banc.getState, set: banc.setState, target: porteur, caster: adverse, label: 'Opposé' }, { kind: 'test', test: OPPOSE, ...branches }, EMPTY_FLOW);
+    }
+    if (voie !== 'sans fenêtre') expect(avanceEtapeCascade(banc.getState, () => sien)).toBe(voie === 'bande' ? 'testDeclencheEnBande' : 'testDeclenche');
+    return marque(porteur);
+  }
+
+  it.each(['étape', 'bande', 'sans fenêtre'] as const)('%s : perdu à DR +1 contre +3, elle lit −2', (voie) => {
+    expect(marqueApres(voie, 40, 20, { reussite: EMPTY_FLOW, echec: A_MOINS_DEUX })).toBe(true);
+  });
+
+  it.each(['étape', 'bande', 'sans fenêtre'] as const)('%s : un 66 raté qui l’emporte est une réussite et une Maladresse', (voie) => {
+    expect(marqueApres(voie, 66, 95, { reussite: MALADROITE, echec: EMPTY_FLOW })).toBe(true);
+    expect(marqueApres(voie, 65, 95, { reussite: MALADROITE, echec: EMPTY_FLOW })).toBe(false);
   });
 });

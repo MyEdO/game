@@ -221,7 +221,7 @@ describe('#1262 lot 5b — AFFICHAGES : une conséquence sans dé ne se rend pas
     const attaquant = E[0];
     attaquant.weapons = [{ ...hache, uid: 'lame-visee' } as Weapon];
     applyBladeTrap(banc.getState, banc.setState, defenseur,
-      { attackerId: attaquant.id, weaponUid: 'lame-visee', defSL: 0, attackerSL: 0, mode: { regime: 'opposeDeForce' } }, 2);
+      { attackerId: attaquant.id, weaponUid: 'lame-visee', mode: { regime: 'opposeDeForce' } }, 2);
 
     const st = parKind('issueDuPiegeALame')!;
     expect(st, 'la conséquence est EMPILÉE comme étape propre').toBeTruthy();

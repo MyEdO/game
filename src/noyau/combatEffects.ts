@@ -82,8 +82,8 @@ import {
   type TestDesigne,
 } from '../engine/skills';
 import { actorStatus, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux, tirerLaReactionAuStatut, type IssueDeReaction } from '../engine/social';
-import { cibleDe, cibleMesuree, estJete, probabiliteDeReussite, ISSUE_AVANT_LE_JET, auDRRequis } from '../engine/tests';
-import { issueDeMarge, type IssueDeTest } from '../engine/issueDeTest';
+import { cibleDe, cibleMesuree, probabiliteDeReussite, ISSUE_AVANT_LE_JET, ECHEC_SANS_JET } from '../engine/tests';
+import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { constaterDeces, restoreFortune } from '../engine/fortune';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { acquisitionPsychoActive, CALME, calmeDAcquisition } from '../engine/psychology';
@@ -139,7 +139,7 @@ import { reporterALaProchaineAventure } from './opsDIntermede';
 import { leverAuLieu } from './etatsDesLieux';
 import { apresLaPrise, choixDeRecolte, herbesARecolter, RECOLTE, TERMINER, zonesDeRecolte, type EtatDeRecolte } from './recolte';
 import { AVAILABILITIES, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
-import { opposedAttackerFreeze, rollFrozenOpposedAttacker, sujetDeLOpposition, surLeDRDuJeteur } from './combat/triggeredTest';
+import { issueDeLEtape, opposedAttackerFreeze, rollFrozenOpposedAttacker, sujetDeLOpposition, surLeDRDuJeteur } from './combat/triggeredTest';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
 import { refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
@@ -220,7 +220,6 @@ import {
   idDeLEtapeEnValidation,
   libererLesPnjsHeberges,
   ancreDeLaCascade,
-  oppositionDeLEtape,
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
 import {
@@ -1652,7 +1651,7 @@ export function openSkillTest(
       actorId: def.id, label, skill, skillValue: def.value, difficulty: def.difficulty,
       sujet: sujetDeLaVoie(def.teste, { skill: spec.skill && structuredClone(spec.skill), characteristic: spec.characteristic }), // #2097 ; réf structurée pour talentTestSLBonus (LDB 10)
       requireSL: spec.requireSL ?? 0, ...cibleMesuree(def), base: def.base, mods: def.mods, ...(def.modsDR ? { modsDR: def.modsDR } : {}), psychMod: def.psychMod, psychDetail: def.psychDetail,
-      itemUid: def.itemUid, isDouble: false, roll: null, ...ISSUE_AVANT_LE_JET,
+      itemUid: def.itemUid, roll: null, ...ISSUE_AVANT_LE_JET,
       support: def.support, easedBy,
       capriciousRoll, capriciousDR: capDR || undefined,
       ...(contrepartie ? { contexte: contrepartie } : {}),
@@ -1762,11 +1761,14 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
     test: (node, reste) => {
       const after = reste();
       if (node.test.crewTestType) {
-        // Aucun marin apte à bord : aucun DR au total, échec. MDG 14 l.13
-        return ouvrir(() => ouvrirLeTestDEquipage(get, set, node, label, issue && issueDeMarge(issue.sl)), after, { kind: 'sequence', etapes: [node.echec, after] });
+        return ouvrir(() => {
+          // Aucun marin apte à bord : aucun DR au total, échec. MDG 14 l.13
+          if (!ouvrirLeTestDEquipage(get, set, node, label, porteur)) jouerLaBranche(get, set, metaDeBranche(node, label, porteur), issueDeTest(ECHEC_SANS_JET, { requis: 0 }, get().catalogue));
+          return true;
+        }, after, after);
       }
       // Personne ne peut tenter : on reprend directement la continuation, comme le Test simple.
-      if (node.test.chacun) return ouvrir(() => ouvrirLeTestDeChacun(get, set, node, label, ccDuFlow(), groupeDuFlow(), porteur, issue && issueDeMarge(issue.sl)), after, after);
+      if (node.test.chacun) return ouvrir(() => ouvrirLeTestDeChacun(get, set, node, label, ccDuFlow(), groupeDuFlow(), porteur), after, after);
       // Test non joué ou personne ne peut tenter → on reprend directement la continuation. La `gate` et le `testeur`
       // d'un Flow porté se jugent sur son porteur seul.
       const cc = ccDuFlow();
@@ -1839,7 +1841,7 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
  * d'agrégat `tous` ; son applier `testDeChacun` joue la branche du verdict sous le `porteur` du Flow, porteuse de la
  * suite (`differeLaSuite`). `false` : personne ne peut tenter. EDOC 08 l.227 ; MyEdO/game#7105
  */
-function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], porteur?: PorteurDuFlow, issue?: IssueDeTest): boolean {
+function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], porteur?: PorteurDuFlow): boolean {
   const cat = get().catalogue;
   const parmi = testeursAdmis(groupe, node.test, cc, cat);
   const pont = activeSeaPrecipitation(get);
@@ -1853,10 +1855,7 @@ function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 
     aggregate: 'tous', difficulty: resoudreFlowTest(node.test, { cc, catalogue: cat }).difficulty, porteurs,
     ...(node.test.stake ? { stake: node.test.stake } : {}),
     ...(node.test.requireSL ? { requireSL: node.test.requireSL } : {}),
-    meta: {
-      differeLaSuite: true, onSuccess: node.reussite, onFail: node.echec, flowLabel: label, ...(issue !== undefined ? { issue } : {}),
-      ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}),
-    },
+    meta: metaDeBranche(node, label, porteur),
     title: label, purpose: 'test',
   });
   return true;
@@ -1889,9 +1888,8 @@ function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { kind: 't
     id: idDansLaSequence(get, 'testOppose', 'test'), kind: 'testOppose', icon: 'navigation/des', rollLabel: skillLabel,
     actor: hero, ligne: { test: decision.sujet }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: node.test.stake,
     meta: {
-      differeLaSuite: true, onSuccess: node.reussite, onFail: node.echec, flowLabel: label,
+      ...metaDeBranche(node, label, porteur),
       opposed: { aT, attackerName: nomDe(rival), ...opposedAttackerFreeze(opp), difficulty: decision.declaree, ...(bonusSL ? { bonusSL } : {}), ...(opp.defenderMustWin ? { defenderMustWin: true } : {}) },
-      ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}),
     },
   }, cat);
   if (!etape) return false;
@@ -1899,11 +1897,18 @@ function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { kind: 't
   return true;
 }
 
-/** Joue la branche `branche` d'un Test de Flow de l'étape `step`, sous le libellé et le porteur du Flow qui l'a ouvert, et
- *  l'`issue`. */
-function jouerLaBranche(get: Get, set: SetFn, step: CascadeStep, branche: Flow | undefined, issue: IssueDeTest | undefined): void {
-  const porteur = step.meta?.flowPorteur;
-  jouerFlowEntier(runFlow(get, set, branche ?? EMPTY_FLOW, step.meta?.flowLabel, porteur !== undefined ? { heroId: porteur, ...(step.meta?.flowSource !== undefined ? { source: step.meta.flowSource } : {}) } : undefined, issue));
+/** Ce qu'une étape garde du nœud `test` qui l'ouvre, et que `jouerLaBranche` lit : ses deux branches, le libellé et le
+ *  porteur de son Flow. L'issue du Flow parent n'y entre pas : sa suite la garde (`ouvrirEtConfier`). */
+export const metaDeBranche = (node: Extract<Flow, { kind: 'test' }>, label: string, porteur?: PorteurDuFlow) => ({
+  differeLaSuite: true as const, onSuccess: node.reussite, onFail: node.echec, flowLabel: label,
+  ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}),
+});
+
+/** LA PORTE des branches d'un Test de Flow de scène : des deux branches de `meta`, joue celle que l'`issue` du Test
+ *  désigne, sous cette issue, le libellé et le porteur de son Flow. #6204 */
+export function jouerLaBranche(get: Get, set: SetFn, meta: Pick<CascadeStepMeta, 'onSuccess' | 'onFail' | 'flowLabel' | 'flowPorteur' | 'flowSource'> | undefined, issue: IssueDeTest): void {
+  const porteur = meta?.flowPorteur;
+  jouerFlowEntier(runFlow(get, set, (issue.reussi ? meta?.onSuccess : meta?.onFail) ?? EMPTY_FLOW, meta?.flowLabel, porteur !== undefined ? { heroId: porteur, ...(meta?.flowSource !== undefined ? { source: meta.flowSource } : {}) } : undefined, issue));
 }
 
 /** Les héros vivants de `heros` qui ouvrent la `gate` du Test, évaluée sur chacun seul. MDG 15 l.197, l.231 */
@@ -3758,19 +3763,16 @@ export const TABLES = {
       jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, porteur !== undefined ? { heroId: porteur, ...(step.meta?.flowSource !== undefined ? { source: step.meta.flowSource } : {}) } : undefined, step.meta?.issue));
       return { applique: [] };
     },
-    /** Verdict du Test que chaque héros fait (`ouvrirLeTestDeChacun`) : la branche, sous le libellé et l'issue du Flow qui l'a
-     *  ouvert. La continuation est la suite confiée à l'étape. EDOC 08 l.227 */
+    /** Verdict du Test que chaque héros fait (`ouvrirLeTestDeChacun`) : sa branche. La continuation est la suite confiée à l'étape. EDOC 08 l.227 */
     testDeChacun: (get, set, step) => {
       if (!step.result) return;
-      jouerLaBranche(get, set, step, auDRRequis(step.result, step.requireSL ?? 0) ? step.meta?.onSuccess : step.meta?.onFail, step.meta?.issue);
+      jouerLaBranche(get, set, step.meta, issueDeLEtape(step, step.result, get().catalogue));
       return { applique: [] };
     },
     /** Verdict du Test opposé hors combat (`ouvrirLeTestOppose`) : la branche, au DR net de l'opposition. LDB 12 l.160 */
     testOppose: (get, set, step) => {
-      const jet = step.result;
-      const opposition = jet && estJete(jet) ? oppositionDeLEtape(step, jet) : undefined;
-      if (!jet) return;
-      jouerLaBranche(get, set, step, jet.success ? step.meta?.onSuccess : step.meta?.onFail, opposition && issueDeMarge(opposition.netSL));
+      if (!step.result) return;
+      jouerLaBranche(get, set, step.meta, issueDeLEtape(step, step.result, get().catalogue));
       return { applique: [] };
     },
     /** Réponse d'un votant à la question de `demanderLesVolontaires` : la dernière étape de la série joue la feuille

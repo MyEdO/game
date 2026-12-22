@@ -34,9 +34,25 @@ describe('issueDeTest', () => {
     expect(issueDeTest(ECHEC_SANS_JET, { requis: 0 }, cat)).toEqual({ reussi: false, sl: 0, maladresse: false });
   });
 
-  it('sous le verdict tranché par l’appelant, la Maladresse se lit au dé', () => {
-    expect(issueDeTest({ ...jet(22, 50), success: verdictFixe(false) }, { branche: false }, cat)).toMatchObject({ reussi: false, maladresse: false });
-    expect(issueDeTest(jet(66, 40), { branche: true }, cat)).toMatchObject({ reussi: true, maladresse: true });
+  it('opposé : le verdict et le DR net de l’opposition, la Maladresse au dé du jeteur', () => {
+    expect(issueDeTest({ ...jet(22, 50), success: verdictFixe(false) }, { gagne: false, net: -2 }, cat)).toEqual({ reussi: false, sl: -2, maladresse: false });
+    expect(issueDeTest(jet(66, 40), { gagne: true, net: 3 }, cat)).toEqual({ reussi: true, sl: 3, maladresse: true });
+  });
+
+  it('opposé en 5e : le bonus de DR qui sauve le double raté lève la Maladresse', () => {
+    const cinq = composer(LIVRE_D_EXPOSITION, { coeur: '5e', regles: {} });
+    const policy = getTestPolicy(cinq);
+    const rate = jetPose(evaluateTest(66, cibleBrute({ roll: 66, target: 60 }), undefined, policy, cinq));
+    expect(issueDeTest(rate, { gagne: true, net: 1 }, cinq)).toMatchObject({ maladresse: true });
+    expect(issueDeTest(bumpSL(rate, 1, policy), { gagne: true, net: 2 }, cinq)).toMatchObject({ maladresse: false });
+  });
+
+  it('de groupe : une Maladresse d’un seul suffit, le total sans rangée n’en est jamais une', () => {
+    const total = { roll: 0, target: 0, success: verdictFixe(false), sl: drFixe(-2) };
+    const lue = (...rangees: Parameters<typeof jet>[]) => issueDeTest(total, { requis: 0, rangees: rangees.map((r) => jet(...r)) }, cat);
+    expect(lue([65, 40], [10, 40])).toEqual({ reussi: false, sl: -2, maladresse: false });
+    expect(lue([66, 40], [10, 40])).toEqual({ reussi: false, sl: -2, maladresse: true });
+    expect(lue()).toEqual({ reussi: false, sl: -2, maladresse: false });
   });
 
   it('la marge d’une touche garde son DR, sans Maladresse', () => {

@@ -1,11 +1,13 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { parseQualityInstance } from '../../data/refFormatLivre';
 import { isUnarmed } from '../../engine/items';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { proposerLePiegeALame } from '../combatFlow';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
+import { imposerLesD100 } from '../battleRng.testkit';
+import { avanceEtapeCascade } from '../cascade.testkit';
 import { resolveOpposed } from '../../engine/tests';
 import { jete } from '../../engine/tests.testkit';
 import { skillBaseValue } from '../../engine/skills';
@@ -90,10 +92,9 @@ describe('Piège-lame — Test opposé de Force CADENCE-AWARE (op breakBlade, d�
     expect(step.meta?.opposed).toBeTruthy();
     expect(step.meta?.opposed?.bonusSL).toBe(2);
     expect(typeof step.meta?.opposed?.aT.sl).toBe('number');
-    // Contexte de la conséquence : la lame visée + le DR figé de l'attaquant.
+    // Contexte de la conséquence : la lame visée.
     expect(step.meta?.piegeALame?.attackerId).toBe(A.id);
     expect(step.meta?.piegeALame?.weaponUid).toBe('atk-blade');
-    expect(step.meta?.piegeALame?.attackerSL).toBe(step.meta?.opposed?.aT.sl); // pas de re-jet de l'attaquant
   });
 
   it('héros gagne (Force écrasante) : l’adversaire est désarmé ; BRISÉE ssi marge nette ≥ 6 (Stupéfiant)', () => {
@@ -142,6 +143,28 @@ describe('Piège-lame — Test opposé de Force CADENCE-AWARE (op breakBlade, d�
     expect(a.weapons.find((w) => w.uid === 'atk-blade')).toBeUndefined(); // retirée du loadout
     expect(a.weapons.map(isUnarmed), 'BRISÉE : les Mains nues la remplacent').toEqual([true]);
     expect(issues(outcome), 'brisée, puis tombée des mains').toEqual(['brisee', 'lachee']);
+  });
+
+  // `force` des deux camps ; `sien` et `autre` : les dés du piégeur et de l'attaquant. LDB 12 l.164 ; LDB 62 l.280
+  it.each<[string, number, number, number, number, string[]]>([
+    ['net 5 : arrachée', 60, 30, 50, 3, ['lachee']],
+    ['net 6 : brisée', 60, 30, 50, 4, ['brisee', 'lachee']],
+    ['propre −6, parade +1, attaquant −6 : net 1, arrachée', 35, 95, 95, 1, ['lachee']],
+  ])('la brisure se lit au DR net seul, %s', (_, force, sien, autre, parade, attendues) => {
+    for (const manuel of [true, false]) {
+      banc = ouvrirLeBanc({ catalogue: CAT });
+      const { H, A } = setup();
+      setCadence(manuel ? 'manuel' : 'auto');
+      for (const c of [H, A]) c.characteristics.force = force;
+      const weapon = bladedWeapon('atk-blade');
+      A.weapons = [weapon];
+      imposerLesD100(autre, sien);
+      openTrapChoice(H, A, weapon, parade);
+      if (manuel) avanceEtapeCascade(banc.getState, () => sien);
+      vi.restoreAllMocks();
+      const issue = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'issueDuPiegeALame');
+      expect(issues(issue?.outcome ?? []), manuel ? 'à la fenêtre' : 'sans fenêtre').toEqual(attendues);
+    }
   });
 
   it('Succès Stupéfiant sur une lame INCASSABLE : NON brisée (arrachée seulement)', () => {
