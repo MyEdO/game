@@ -7,7 +7,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refKey } from './careerSlots';
 import type { OpPassive } from './ops';
-import { resolveQualities } from './qualities/dispatch';
+import { passifsDeLInstance, resolveQualities } from './qualities/dispatch';
 import type { EffectSource, ItemInstance } from './types';
 import { isHeld } from './weaponLoad';
 
@@ -24,10 +24,11 @@ export interface PassifsDObjet {
   ops: readonly OpPassive[];
 }
 
-/** Les passifs de fiche des objets portés ou tenus de `c`, un par objet du catalogue. */
+/** Les passifs de fiche des objets portés ou tenus de `c`, un par objet du catalogue, leurs gabarits lus sur sa
+ *  spécialisation. ADE II 04 l.468 */
 export const passifsDeFicheDesObjets = (c: PorteurDObjets): PassifsDObjet[] =>
   (c.items ?? []).flatMap((objet) => (objet.trappingId && objet.passive?.length && isHeld(c, objet)
-    ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.passive }] : []));
+    ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.spec === undefined ? objet.passive : passifsDeLInstance(objet.passive, { arg: objet.spec }) }] : []));
 
 /** Les passifs des Qualités des objets portés ou tenus de `c`, chaque Qualité une fois par argument. LDB 60 l.54 ;
  *  CRB 084 l.47 ; ADE II 04 l.216 */

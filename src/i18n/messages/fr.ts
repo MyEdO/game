@@ -5917,6 +5917,7 @@ export const fr = {
   'codex.op.attenuationSubie': "annule les Dégâts qu'il subit",
   'codex.op.attenuationSubie.magie': ' (sauf attaques magiques)',
   'codex.op.attenuationSubie.degats': 'réduit de {n} les Dégâts de toute attaque subie',
+  'codex.op.attenuationSubie.creature': 'divise par {n} les Blessures infligées par : {nom}',
   'codex.op.attenuationSubie.blessures': 'retire {de} Blessures de la première attaque subie',
   'codex.op.echecDuSortHostile': 'un Sort hostile qui le vise échoue sur 1d100 de {n} ou moins',
   'codex.op.briseALaPlaceDeLArmure': 'se brise à la place de la première pièce d’armure portée qui serait endommagée',

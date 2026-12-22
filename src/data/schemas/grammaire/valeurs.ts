@@ -200,7 +200,7 @@ export const maniementSchema = enumNomme({
 export type Maniement = z.infer<typeof maniementSchema>;
 
 /** Les libellés des sources de spécialisations d'un objet (`specsSourceDObjetSchema`). */
-const LIBELLES_DES_SOURCES_D_OBJET = { potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', lieuxDeLaCarte: 'Routes et régions de la carte du monde' } as const;
+const LIBELLES_DES_SOURCES_D_OBJET = { potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', lieuxDeLaCarte: 'Routes et régions de la carte du monde', groupesDAppartenance: 'Groupes d’appartenance (hors Groupes relatifs)' } as const;
 
 /**
  * Registre d'où DÉRIVE le pool de spécialisations d'une def (`SpecsSource` ;
@@ -221,7 +221,6 @@ export const specsSourceSchema = enumNomme({
   cultChaos: 'Magie du Chaos (dieux)',
   seaShanties: 'Chansons de marin',
   ciblesPsy: 'Cibles psychologiques (Groupes, personnes)',
-  groupesDAppartenance: 'Groupes d’appartenance (hors Groupes relatifs)',
   diseases: 'Maladies',
   sizes: 'Tailles',
   mutations: 'Mutations',
@@ -235,8 +234,8 @@ export const specsSourceSchema = enumNomme({
   ...LIBELLES_DES_SOURCES_D_OBJET,
 });
 /** Les sources de spécialisations d'un objet (`trappings.specsSource`) : un objet de `trappings.json`, que lisent l'axe
- *  `ouvrage` et le Flow de l'Activité, un symptôme que soigne un remède, le poison que combat un antidote, ou un lieu de la carte du monde, posé à la naissance de l'objet. VDM 12 l.364 ; CRB 097 l.37 ;
- *  ZI 13 l.548 ; EDOC 08 l.161 ; MDG 15 l.290 */
+ *  `ouvrage` et le Flow de l'Activité, un symptôme que soigne un remède, le poison que combat un antidote, un lieu de la carte du monde, posé à la naissance de l'objet, ou le Groupe que vise son pouvoir. VDM 12 l.364 ; CRB 097 l.37 ;
+ *  ZI 13 l.548 ; EDOC 08 l.161 ; MDG 15 l.290 ; ADE II 04 l.468 */
 export const specsSourceDObjetSchema = enumNomme(LIBELLES_DES_SOURCES_D_OBJET);
 /** Registre partagé qui DÉRIVE le pool d'ids d'une `specs[]` (résolu en libellé par `specLabel`, énuméré
  *  par `wildcardSpecs`) — chaque valeur pointe UNE entrée du catalogue `SPEC_SOURCES` (SSOT, fin des

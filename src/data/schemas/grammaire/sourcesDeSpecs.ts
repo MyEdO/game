@@ -55,7 +55,6 @@ export const SOURCES_DE_SPECS = {
   cultChaos: { univers: 'gods.json', pool: 'gods.json?chaosSpells', libelle: LIBELLE_AU_LABEL },
   seaShanties: { univers: 'sea-shanties.json', libelle: LIBELLE_AU_LABEL },
   ciblesPsy: { univers: 'groups.json', libelle: LIBELLE_AU_LABEL },
-  groupesDAppartenance: { univers: cleFiltree('groups.json', CIBLE_D_APPARTENANCE), libelle: LIBELLE_AU_LABEL },
   diseases: { univers: 'maladies.json', libelle: LIBELLE_AU_LABEL },
   sizes: { univers: 'sizes.json#cranCRB', libelle: { vocabulaire: 'tailles' } },
   mutations: { univers: 'mutations.json', libelle: LIBELLE_AU_LABEL },
@@ -70,6 +69,7 @@ export const SOURCES_DE_SPECS = {
   remedes: { univers: 'symptoms.json?groupeDeRemede', libelle: LIBELLE_AU_LABEL },
   poisons: { univers: 'trappings.json', libelle: LIBELLE_AU_LABEL },
   lieuxDeLaCarte: { lieuxDeLaCarte: true },
+  groupesDAppartenance: { univers: cleFiltree('groups.json', CIBLE_D_APPARTENANCE), libelle: LIBELLE_AU_LABEL },
 } as const satisfies Record<SpecsSource, SourceDeSpecs>;
 
 /** Les sources dont l'univers est un espace du catalogue. */

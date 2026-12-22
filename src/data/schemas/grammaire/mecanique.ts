@@ -542,8 +542,8 @@ const modDesBlessuresExecuteSchema = variante('Blessures', nommerChamps(
 /** Les environnements de Scène où l'op joue, tous sans eux. ADE II 04 l.504 */
 const champsDuMilieu = { environments: z.array(environnementSchema).min(1).optional() };
 const META_DU_MILIEU = { environments: { label: 'environnements', hint: 'Absents : partout' } };
-/** Ce que le porteur retranche d'une touche subie : tout (LDB 85 l.134), des Dégâts, ou des Blessures une fois comptées.
- *  ADE II 04 l.481, l.483 */
+/** Ce que le porteur retranche d'une touche subie : tout (LDB 85 l.134), des Dégâts, des Blessures une fois comptées, ou une
+ *  part des Blessures qu'inflige un membre d'un Groupe. ADE II 04 l.468, l.481, l.483 */
 const champsDeLAttenuation = { op: z.literal('mitigateIncoming') };
 const metaDeLAttenuation = { op: { label: 'opération' }, mode: { label: 'mode' } } as const;
 const attenuationSubieSchema = z.discriminatedUnion('mode', [
@@ -556,6 +556,9 @@ const attenuationSubieSchema = z.discriminatedUnion('mode', [
   variante('Blessures en moins', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('blessures'), dice: diceSpecSchema,
   }), { ...metaDeLAttenuation, dice: { label: 'Blessures en moins' } })),
+  variante('Blessures divisées', nommerChamps(z.strictObject({
+    ...champsDeLAttenuation, mode: z.literal('diviser'), par: z.int().min(2), groupe: ref(ouReserve(idDe('groupe', CIBLE_D_APPARTENANCE, { nue: true }), ARG_TEMPLATE)),
+  }), { ...metaDeLAttenuation, par: { label: 'Blessures divisées par' }, groupe: { label: 'infligées par' } })),
 ]);
 /** Le premier État gagné, ou la première Blessure Critique subie, de la période : un de moins. CRB 021 l.624 ;
  *  ADE II 04 l.485, l.503 */

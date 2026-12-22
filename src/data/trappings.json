@@ -28408,5 +28408,57 @@
         }
       ]
     }
+  },
+  {
+    "id": "anneau-de-protection",
+    "type": "trappings",
+    "label": "Anneau de protection",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "anneau"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "specsSource": "groupesDAppartenance",
+    "passive": [
+      {
+        "op": "mitigateIncoming",
+        "mode": "diviser",
+        "par": 2,
+        "groupe": {
+          "id": "$arg"
+        }
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.468) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27). La division s’arrondit au supérieur ; deux anneaux contre la même créature ne se cumulent pas.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.468"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-anneaux",
+          "secOcc": 1,
+          "row": "82–00",
+          "col": "Capacité",
+          "sum": "c136fca72b7120c2"
+        }
+      ]
+    }
   }
 ]

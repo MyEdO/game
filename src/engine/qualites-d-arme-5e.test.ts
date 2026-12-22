@@ -59,7 +59,7 @@ const arme = (uid: string, qualites: string[], over: Partial<Weapon> = {}): Weap
 const ARMURE_DU_CORPS = { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 };
 /** Endurance 30 : Bonus d'Endurance 3. */
 const cible = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id: 'cible', armour: ARMURE_DU_CORPS, ...over });
-const blessures = (w: Weapon, degats: number, coeur: '4e' | '5e'): number => woundsFromHit(w, cible(), 'corps', degats, 0, 1, 'moyenne', CAT[coeur]);
+const blessures = (w: Weapon, degats: number, coeur: '4e' | '5e'): number => woundsFromHit(w, cible(), 'corps', degats, 0, 1, undefined, CAT[coeur]);
 const lignesDeRegle = (m: ModificateursDuTest, regle: string): unknown[] =>
   [...m.mods, ...m.modsDR].filter((l) => l.ref && 'category' in l.ref && l.ref.category === 'regles' && l.ref.id === regle);
 

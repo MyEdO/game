@@ -1949,12 +1949,12 @@ export function compteDuCoup(
   const devie = apresDeviations(cible, lieu, n, undefined, cat);
   let blessures = coup.prise ? (res.woundsLost ?? 0) : 0;
   if (relance && !lieuDuDouble) {
-    blessures = woundsAtCritLocation(res, arme, apresDeviations(cible, lieu, n, { casse: true }, cat), lieu, cat);
+    blessures = woundsAtCritLocation(res, arme, attaquant, apresDeviations(cible, lieu, n, { casse: true }, cat), lieu, cat);
   } else if (coup.prise && n > 0 && !res.degatsTransferes) {
     const dmg = res.damage ?? 0;
     const pa = paExterneA(res.paExterne, lieu);
-    const apres = woundsFromHit(arme, devie, lieu, dmg, pa, 1, attaquant.size, cat);
-    const avant = woundsFromHit(arme, cible, lieu, dmg, pa, 1, attaquant.size, cat);
+    const apres = woundsFromHit(arme, devie, lieu, dmg, pa, 1, attaquant, cat);
+    const avant = woundsFromHit(arme, cible, lieu, dmg, pa, 1, attaquant, cat);
     blessures += Math.max(0, apres - avant);
   }
   blessures = blessuresApresAbsorption(blessures, res);
@@ -2157,7 +2157,7 @@ function applyHit(
   const woundsLost = hullBlocked || sansDegats ? 0
     : isObjet(defender) ? degatsDEnfoncement(attacker, armeDeBris, dr, bonus(effectiveChar(defender, 'endurance', cat)))
     // MDG 13 l.614, l.618-637 ; LDB 13 l.159-163.
-    : woundsFromHit(weapon, defender, hullAdj ? 'corps' : loc, damage - (hullAdj && 'extraTB' in hullAdj ? hullAdj.extraTB : 0), paExterneA(paExterne, hullAdj ? 'corps' : loc) - ignoredAP, hullAdj ? 0 : 1, attacker.size, cat); // MDG 12 l.232
+    : woundsFromHit(weapon, defender, hullAdj ? 'corps' : loc, damage - (hullAdj && 'extraTB' in hullAdj ? hullAdj.extraTB : 0), paExterneA(paExterne, hullAdj ? 'corps' : loc) - ignoredAP, hullAdj ? 0 : 1, attacker, cat); // MDG 12 l.232
   const newWounds = defender.wounds.current - woundsLost;
   const defeated = newWounds <= 0;
   // LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544.
@@ -2186,17 +2186,16 @@ function applyHit(
 /** Blessures non critiques à la Localisation relancée (`CompteDesCritiques.relance`) ; queue d'`applyHit`.
  *  LDB 18 l.53, l.55 ; LDB 62 l.135 ; LDB 63 l.86, l.90. */
 export function woundsAtCritLocation(
-  res: AttackResult, weapon: Weapon, defender: Combatant, location: HitLocation, cat: Catalogue = catalogueDuProcessus(),
+  res: AttackResult, weapon: Weapon, attaquant: Combatant | undefined, defender: Combatant, location: HitLocation, cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  // AA 10 l.105 — ce site re-tire une Localisation : une Structure ne peut pas y passer, et la Taille de
-  // l'attaquant (`AA 10 l.98`) n'y a donc aucun terme à compter (passée `undefined`, jamais omise).
+  // AA 10 l.105
   if (isStructure(defender)) throw new Error(`woundsAtCritLocation : ${defender.label} est une Structure — AA 10 l.105.`);
   if (res.degatsTransferes) return 0;
   const profil = profilDuCoup(weapon, !!res.retenu, cat);
   const ignoredAP = ignoredArmourAP(defender, location, {
     roll: res.attackerRoll, critical: true, empaleuse: hasQuality(profil, 'empaleuse', cat),
   }, cat);
-  return woundsFromHit(profil, defender, location, res.damage ?? 0, paExterneA(res.paExterne, location) - ignoredAP, 1, undefined, cat);
+  return woundsFromHit(profil, defender, location, res.damage ?? 0, paExterneA(res.paExterne, location) - ignoredAP, 1, attaquant, cat);
 }
 
 

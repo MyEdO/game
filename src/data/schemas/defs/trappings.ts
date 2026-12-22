@@ -32,7 +32,7 @@ import {
   weaponRangeSpecSchema,
 } from '../grammaire/valeurs';
 import { RANGEES_DE_REGLE } from '../../../engine/ruleRefs';
-import { DECLENCHEURS_DE_L_HORLOGE, flowHasFreeAttack, flowHasTest } from '../../../engine/flowCore';
+import { ARG_TEMPLATE, DECLENCHEURS_DE_L_HORLOGE, flowHasFreeAttack, flowHasTest, litLArgumentDeLInstance } from '../../../engine/flowCore';
 import { hasQuality } from '../../../engine/qualities/dispatch';
 import { estObjet } from '../../../lib/objet.mjs';
 import { effetsDArmeDe, flowDeConsommableSchema, mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, triggeredEffectSchema } from '../grammaire/mecanique';
@@ -188,6 +188,7 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   shape?: { id: string };
   gatedByRule?: { id: string };
   remplace?: readonly string[];
+  specsSource?: string;
   variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace'>>)[];
 };
 
@@ -467,6 +468,8 @@ const doc = document(
             const refus = subType === null ? 'aucun type d’armure' : refusDeLEntree('armour', subType);
             if (refus !== null) ctx.addIssue({ code: 'custom', path: [...chemin, 'subType'], message: `${e.id} : une armure porte un type d'armure — ${refus}` });
           }
+          if (!e.specsSource && litLArgumentDeLInstance(v))
+            ctx.addIssue({ code: 'custom', path: ['specsSource'], message: `${e.id} : un effet lit la spécialisation de l’exemplaire (${ARG_TEMPLATE}) ; l’objet déclare sa « specsSource ».` });
           // Le TYPE est la matière ; la SILHOUETTE est sa forme, racine du catalogue des apparences (#2948).
           if (e.shape === undefined && formes.some(({ categorie }) => categorie === 'armor'))
             ctx.addIssue({ code: 'custom', path: ['shape'], message: `${e.id} : une armure porte sa forme (\`shape\`, racine de apparences.json)` });

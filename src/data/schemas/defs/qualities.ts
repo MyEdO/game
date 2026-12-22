@@ -6,7 +6,7 @@ import { qualityRefSchema } from '../grammaire/reference';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { passifsDe, triggeredEffectSchema } from '../grammaire/mecanique';
-import { ARG_TEMPLATE } from '../../../engine/flowCore';
+import { ARG_TEMPLATE, litLArgumentDeLInstance } from '../../../engine/flowCore';
 import {
   enumNomme,
   polariteSchema,
@@ -197,7 +197,7 @@ const doc = document(
           const { variants, capabilities, confere } = v as { variants?: readonly { when?: { coeur?: string } }[]; capabilities?: QualityCapabilities; confere?: readonly { id: string }[] };
           if (!v.indice && litLIndiceDeLInstance([v.effects, variants]))
             ctx.addIssue({ code: 'custom', path: ['indice'], message: `Qualité « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; la Qualité déclare son « indice ».` });
-          if (!v.specsSource && JSON.stringify([v.effects, v.passive, variants]).includes(`"${ARG_TEMPLATE}"`))
+          if (!v.specsSource && litLArgumentDeLInstance([v.effects, v.passive, variants]))
             ctx.addIssue({ code: 'custom', path: ['specsSource'], message: `Qualité « ${v.id} » : un effet lit l’argument de l’instance (${ARG_TEMPLATE}) ; la Qualité déclare sa « specsSource ».` });
           if (v.artefacts && !capabilities?.objetMagique)
             ctx.addIssue({ code: 'custom', path: ['artefacts'], message: `Qualité « ${v.id} » : seule une capacité magique (« objetMagique ») nomme des genres d’artefact.` });

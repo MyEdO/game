@@ -4800,7 +4800,7 @@ function exposesDeLOups(s: Jeu, c: Combatant, weapon: Weapon, r: OupsResolved, c
  *  (`applyOups`) et la prévision (`faitsPrevusDeLOups`). */
 function oupsSansDe(c: Combatant, weapon: Weapon, r: OupsResolved, exposes: readonly Combatant[], cat: Catalogue): Applique {
   const a: Applique = [];
-  const blessuresDuTir = (cible: Combatant) => woundsFromHit(weapon, cible, brasDeLaMain('main'), effectiveWeaponDamage(weapon, forceDuPorteur(c, cat), cat) + (r.explosion?.dr ?? 0), 0, 1, c.size, cat);
+  const blessuresDuTir = (cible: Combatant) => woundsFromHit(weapon, cible, brasDeLaMain('main'), effectiveWeaponDamage(weapon, forceDuPorteur(c, cat), cat) + (r.explosion?.dr ?? 0), 0, 1, c, cat);
   switch (r.kind) {
     case 'selfWound':
       loseWounds(c, 1, c.id, a, 'sans', cat);
@@ -4887,7 +4887,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
       if (exposes.length) {
         const ally = exposes[battleRng().int(0, exposes.length - 1)];
         const loc = hitLocationByShape(reverseRoll(r.roll), ally.bodyShape, catalogue);
-        const lost = woundsFromHit(weapon, ally, loc, effectiveWeaponDamage(weapon, force, catalogue) + units, 0, 1, c.size, catalogue); // LDB 13 l.159
+        const lost = woundsFromHit(weapon, ally, loc, effectiveWeaponDamage(weapon, force, catalogue) + units, 0, 1, c, catalogue); // LDB 13 l.159
         const consequences: Applique = [];
         loseWounds(ally, lost, c.id, consequences, null, catalogue);
         log.push(ligneDeTexte(tr('cf.maladresseToucheUnAllie', { name: nomDe(ally), loc: locationLabel(loc, ally.bodyShape) }), { rattache: true }), ...consequences);
@@ -4906,7 +4906,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
         for (let i = 0; i < salve.hits; i++) {
           for (const s of salveCrew) {
             const loc: HitLocation = salve.entry.location === 'brasPrincipal' ? brasDeLaMain('main') : hitLocationByShape(reverseRoll(battleRng().int(1, 100)), s.bodyShape, catalogue);
-            const sLost = woundsFromHit(weapon, s, loc, effectiveWeaponDamage(weapon, force, catalogue) + battleRng().int(0, 9), 0, 1, c.size, catalogue);
+            const sLost = woundsFromHit(weapon, s, loc, effectiveWeaponDamage(weapon, force, catalogue) + battleRng().int(0, 9), 0, 1, c, catalogue);
             const deLaSalve: Applique = [];
             loseWounds(s, sLost, c.id, deLaSalve, null, catalogue);
             log.push(ligneDeTexte(tr('cf.salveDArtillerieTouche', { name: nomDe(s), loc: locationLabel(loc, s.bodyShape) }), { rattache: true }), ...deLaSalve);

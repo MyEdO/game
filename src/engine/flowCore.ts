@@ -645,6 +645,8 @@ export type Flow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Co
  *  `exposeDisease{disease: ARG_TEMPLATE}`), substitué par `avecLArgument` (`engine/flowCore`) avant
  *  exécution. Même mécanisme qu'`INDICE_TEMPLATE`, pour l'arg au lieu de l'Indice. */
 export const ARG_TEMPLATE = '$arg';
+/** Une donnée (effets, passifs, variantes) lit-elle l'argument de son instance (`ARG_TEMPLATE`) quelque part ? */
+export const litLArgumentDeLInstance = (donnee: unknown): boolean => JSON.stringify(donnee ?? null).includes(`"${ARG_TEMPLATE}"`);
 
 /** Le NŒUD `test` seul — la forme UNIQUE du jet en donnée (jet + conséquence des deux branches), telle
  *  qu'un porteur l'épingle hors d'un Flow complet (rangée de Critique, cycle de maladie). */
@@ -1080,6 +1082,9 @@ export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, valeur, diffic
     }
     if (op.op === 'leverLEffetDurable' && op.origine && designeLArgument(op.origine)) {
       return arg === undefined ? null : { ...op, origine: { id: arg } };
+    }
+    if (op.op === 'mitigateIncoming' && op.mode === 'diviser' && designeLArgument(op.groupe)) {
+      return arg === undefined ? null : { ...op, groupe: { id: arg } };
     }
     if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
       return valeur === undefined ? null : { ...op, amount: valeur };

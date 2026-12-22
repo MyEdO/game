@@ -1,12 +1,13 @@
 /**
  * L'ATTÉNUATION des Dégâts subis (op passive `mitigateIncoming`), par les Traits du porteur comme par ses objets portés :
- * SEULE lecture, partagée par le coup d'arme (`woundsFromHit`), le Projectile magique (`evaluateMissile`), l'attaque
- * annulée (`incomingDamageNullified`) et l'absorption d'une touche (`hitModifiers`). Module FEUILLE : aucune dépendance
- * vers `ops`/`combat`. LDB 85 l.134 ; ADE II 04 l.481, l.483
+ * SEULE lecture, partagée par le coup d'arme (`woundsFromHit`), le Projectile magique (`evaluateMissile`), l'op `wounds`,
+ * l'attaque annulée (`incomingDamageNullified`) et l'absorption d'une touche (`hitModifiers`). Module FEUILLE : aucune
+ * dépendance vers `ops`/`combat`. LDB 85 l.134 ; ADE II 04 l.468, l.481, l.483
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { talentDamageReduction } from './combatFeatures/dispatch';
+import { groupesDe, groupMatch } from './groups';
 import type { OpPassive } from './ops';
 import { passifsDesObjetsPortes } from './passifsDObjet';
 import type { Combatant, ItemInstance } from './types';
@@ -33,3 +34,12 @@ export function attenuationsSubies<M extends Mode>(c: Combatant, mode: M, cat: C
  *  ADE II 04 l.483 */
 export const reductionDesDegats = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): number =>
   attenuationsSubies(c, 'degats', cat).reduce((s, { op }) => s + op.amount, talentDamageReduction(c, cat));
+
+/** Les `blessures` que `auteur` inflige à `c`, divisées par la plus forte de ses atténuations qui visent un Groupe de
+ *  l'auteur, arrondies au supérieur. ADE II 04 l.468 */
+export function blessuresInfligeesPar(auteur: Combatant | undefined, c: Combatant, blessures: number, cat: Catalogue = catalogueDuProcessus()): number {
+  if (!auteur || auteur.id === c.id) return blessures;
+  const par = attenuationsSubies(c, 'diviser', cat)
+    .reduce((max, { op }) => (op.par > max && groupMatch(op.groupe.id, groupesDe(auteur, cat), cat) ? op.par : max), 1);
+  return Math.ceil(blessures / par);
+}

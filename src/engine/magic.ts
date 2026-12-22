@@ -16,7 +16,7 @@
  * et les Dégâts = Dégâts du Sort + DR + Bonus de Force Mentale, réduits
  * normalement par le Bonus d'Endurance et les PA (p.238).
  */
-import { reductionDesDegats } from './mitigation';
+import { blessuresInfligeesPar, reductionDesDegats } from './mitigation';
 import type { RNG } from './dice';
 import {
   rollTest,
@@ -1287,7 +1287,7 @@ export function evaluateMissile(
   // Certains Projectiles ignorent le Bonus d'Endurance et/ou les PA (p.238 + sorts).
   const tb = spellDmg?.ignoreBE ? 0 : bonus(effectiveChar(target, 'endurance', cat));
   const ap = spellDmg?.ignorePA ? 0 : Math.max(0, totalAP - dom.apIgnored);
-  const woundsLost = Math.max(1, damage - reductionDesDegats(target, cat) - (tb + ap));
+  const woundsLost = blessuresInfligeesPar(caster, target, Math.max(1, damage - reductionDesDegats(target, cat) - (tb + ap)), cat);
   const defeated = target.wounds.current - woundsLost <= 0;
   const touche: ToucheDuCoup = {
     id: 'touche', attaquant: nomDe(caster), cible: nomDe(target), forme: target.bodyShape,

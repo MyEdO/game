@@ -22,10 +22,9 @@ import type { GameOp, OpPassive } from '../ops';
 import { loadRegister, weaponLoaded } from '../weaponLoad';
 import { versionDeLInstance, type SizeCategory } from '../size';
 import { refKey } from '../careerSlots';
-import { avecLArgument, flowFromEffects, spellEffectOps } from '../flowCore';
+import { avecLArgument, flowFromEffects, spellEffectOps, type ArgumentDInstance } from '../flowCore';
 
 type QualityData = EntreeDuDataset<'qualities'>;
-type PassifsDeQualite = NonNullable<QualityData['passive']>;
 
 /** Tout porteur de qualités (Weapon ou ItemInstance) — seul `qualities` est requis ; `weaponGroup`/
  *  `subType` (`groupeDeLArme` = Groupe d'objet) donnent accès aux qualités de FAMILLE.
@@ -61,9 +60,10 @@ export interface ResolvedQuality {
 /** Ops passives de la qualité `id`, sans instance (lecture par id dans la donnée). */
 const passiveOf = (id: string, cat: Catalogue): GameOp[] => entreeDe('qualities', id, cat)?.passive ?? [];
 
-/** Les passifs `passive` d'une Qualité, leurs gabarits lus sur l'instance `q` (`avecLArgument`). ADE II 04 l.118-133 */
-const passifsDeLInstance = (passive: PassifsDeQualite, q: QualityInstance): PassifsDeQualite =>
-  spellEffectOps(avecLArgument(flowFromEffects([{ type: 'ops', ops: [...passive] }]), { arg: q.arg, valeur: q.value })) as PassifsDeQualite;
+/** Les passifs `passive` d'une Qualité ou d'un objet, leurs gabarits lus sur l'instance `p` (`avecLArgument`).
+ *  ADE II 04 l.118-133, l.468 */
+export const passifsDeLInstance = <P extends GameOp>(passive: readonly P[], p: ArgumentDInstance): P[] =>
+  spellEffectOps(avecLArgument(flowFromEffects([{ type: 'ops', ops: [...passive] }]), p)) as P[];
 
 /** SOURCE UNIQUE des ops PASSIVES d'ARME à consulter : celles des qualités présentes (`resolveQualities`),
  *  celles conférées par une ALTÉRATION de l'arme (`Weapon.passive`, op `augmentWeapon.passive` — VDM 05
@@ -89,7 +89,7 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
   const lues = new Set<string>();
   const retenir = (q: QualityInstance): void => {
     const fiche = entreeDe('qualities', q.id, cat);
-    const data: QualityData | undefined = fiche?.passive && q.arg !== undefined ? { ...fiche, passive: passifsDeLInstance(fiche.passive, q) } : fiche;
+    const data: QualityData | undefined = fiche?.passive && q.arg !== undefined ? { ...fiche, passive: passifsDeLInstance(fiche.passive, { arg: q.arg, valeur: q.value }) } : fiche;
     if (removedIds?.has(q.id) || (data?.polarite != null && removedTypes?.has(data.polarite))) return;
     const cle = refKey(q.id, q.arg);
     if (lues.has(cle) && !data?.capabilities?.repetable) return; // LDB 60 l.26 ; ADE II 04 l.216
