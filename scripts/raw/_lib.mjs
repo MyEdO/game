@@ -11,7 +11,7 @@
 import { existsSync } from 'node:fs'
 import { arbrePrincipal, depotDe } from '../guards/lib/gitPorte.mjs'
 import { listerArbre, listerDossier } from '../guards/lib/lister.mjs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import chapitresData from './chapitres.json' with { type: 'json' }
 import domainesData from './domaines.json' with { type: 'json' }
@@ -25,7 +25,7 @@ import { fichierDuChapitre, graphieDeChapitre, largeurDeChapitre, numeroDuFichie
 import { nomAscii } from '../source/nom-ascii.mjs'
 import { readText } from '../source/lecteur-fs.mjs'
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
-import { livreExtraitDe, REGISTRE_LIVRES } from '../source/registre-livres.mjs'
+import { estUneDescription, livreExtraitDe, REGISTRE_LIVRES } from '../source/registre-livres.mjs'
 // « Livre EXTRAIT » : définition UNIQUE app/outillage, `src/data/schemas/source/livre-extrait.ts` (#1739).
 import { estLivreExtrait } from '../../src/data/schemas/source/livre-extrait.ts'
 import { alternationDe } from '../../src/lib/regex.ts'
@@ -44,10 +44,11 @@ export const BOOKS = booksDe(REGISTRE_LIVRES)
 /** Note que la découpe (`marker-split.mjs`) pose dans un fichier BOUCHON, chapitre dont la page vit au
  *  chapitre voisin. SEULE lecture du dépôt : `coverage.mjs`, `check-folio-continuity.mjs`. */
 export const NOTE_DE_PAGE_PARTAGEE = /page \d+ partagée avec un chapitre voisin/i
-/** L'entrée du registre d'un livre EXTRAIT par son SIGLE — ou `null`. SEULE résolution sigle → livre
- *  de l'outillage, pour les outils qui reçoivent un sigle (ligne de commande, réf `<ABRÉV> <ch>`). */
+/** L'entrée du registre d'un livre EXTRAIT par son SIGLE — ou `null` ; la description d'un livre hors registre se
+ *  résout comme par `livreExtraitDe`. SEULE résolution sigle → livre de l'outillage, pour les outils qui
+ *  reçoivent un sigle (ligne de commande, réf `<ABRÉV> <ch>`). */
 export const livreDuSigle = (abbr, registre = REGISTRE_LIVRES) =>
-  registre.find((b) => b.abbr === abbr && estLivreExtrait(b)) ?? null
+  estUneDescription(abbr) ? livreExtraitDe(abbr, registre) : registre.find((b) => b.abbr === abbr && estLivreExtrait(b)) ?? null
 /** L'entrée du registre d'un livre EXTRAIT par son DOSSIER `Source/…` (séparateurs `\` ou `/`, barre
  *  finale indifférente) — ou `null`. SEULE résolution dossier → livre de l'outillage. */
 export function livreDuDossier(dir, registre = REGISTRE_LIVRES) {
@@ -205,16 +206,21 @@ export const DECOUPES_DIR = join(ICI_RAW, 'decoupes')
 export const livresDecoupes = (dir = DECOUPES_DIR) =>
   listerDossier(dir, { absent: 'vide' }).filter((n) => n.endsWith('.json')).map((n) => n.slice(0, -5))
 
+/** Chemin de la liste de découpe d'un livre : `<dir>/<id>.json`, ou le champ `decoupe` de la description d'un livre
+ *  hors registre. Python l'obtient par `scripts/raw/pdf-de.mjs --decoupe`. @param {string} bookId @param {string} [dir] */
+export const cheminDeDecoupe = (bookId, dir = DECOUPES_DIR) =>
+  estUneDescription(bookId) ? livreExtraitDe(bookId).decoupe : join(dir, `${bookId}.json`)
+
 /**
  * La liste de découpe d'UN livre, `[{ titre, ouverture?, page, pageFin, chapitre? }]`, dans l'ORDRE DU FICHIER — celui
  * des fichiers à écrire. LÈVE en NOMMANT la cause : une liste absente ou vide ferait écrire un livre
  * à zéro fichier, ou découper à l'aveugle.
- * @param {string} bookId id STABLE du livre @param {string} [dir]
+ * @param {string} bookId id STABLE du livre, ou chemin de sa description @param {string} [dir]
  * @returns {{ titre: string, ouverture?: string, page: number, pageFin: number, chapitre?: string }[]}
  */
 export function decoupeDe(bookId, dir = DECOUPES_DIR) {
   const dits = livresDecoupes(dir).join(', ') || '(aucun)'
-  const chemin = join(dir, `${bookId}.json`)
+  const chemin = cheminDeDecoupe(bookId, dir)
   let brut
   try { brut = JSON.parse(readText(chemin)) } catch {
     throw new Error(`_lib: aucune liste de découpe pour le livre « ${bookId} » (${chemin}) — livres découpés : ${dits}`)
@@ -233,16 +239,16 @@ export const nomsDeLaListe = (liste) => {
 /** Les ONGLETS DE CHAPITRE d'un livre, `[{ chiffre, pages: [a, b] }]`, ou `null` déclaré pour un livre
  *  qui n'en imprime aucun — champ `onglets` de sa liste de découpe, lu ICI et nulle part ailleurs.
  *  @param {string} bookId @param {string} [dir] @returns {{ chiffre: string, pages: [number, number] }[] | null} */
-export const ongletsDe = (bookId, dir = DECOUPES_DIR) => JSON.parse(readText(join(dir, `${bookId}.json`))).onglets
+export const ongletsDe = (bookId, dir = DECOUPES_DIR) => JSON.parse(readText(cheminDeDecoupe(bookId, dir))).onglets
 
 /** Le GABARIT des titres d'entrée d'un livre, `{ titre, accompagnement, encadre, capitales, exclusions }` (typographies
  *  `{ police, taille? }`), ou `null` déclaré — champ `gabaritTitre` de sa liste de découpe, lu ICI et
  *  nulle part ailleurs. @param {string} bookId @param {string} [dir] */
-export const gabaritTitreDe = (bookId, dir = DECOUPES_DIR) => JSON.parse(readText(join(dir, `${bookId}.json`))).gabaritTitre
+export const gabaritTitreDe = (bookId, dir = DECOUPES_DIR) => JSON.parse(readText(cheminDeDecoupe(bookId, dir))).gabaritTitre
 
 /** Le livre DÉCLARE-t-il n'imprimer AUCUN folio ? Champ `sansFolio` de sa liste de découpe (`true`, ou
  *  absent), lu ICI et nulle part ailleurs. @param {string} bookId @param {string} [dir] @returns {boolean} */
-export const sansFolioDe = (bookId, dir = DECOUPES_DIR) => JSON.parse(readText(join(dir, `${bookId}.json`))).sansFolio === true
+export const sansFolioDe = (bookId, dir = DECOUPES_DIR) => JSON.parse(readText(cheminDeDecoupe(bookId, dir))).sansFolio === true
 
 /** Indice (0-based) de la 1re ligne de CONTENU d'un chapitre — 1re ligne non blanche après sa ligne 1 —,
  *  ou `-1` : chapitre SANS ligne de contenu. Définition UNIQUE (#5224), lue par la pose d'ancres
@@ -274,7 +280,8 @@ function sourceDeLArbrePrincipal() {
 
 /**
  * Chemin ABSOLU du PDF officiel d'un livre extrait : `Source/<pdf>` de l'arbre principal, `pdf` étant
- * le champ du registre (`src/data/books.json`). `null` si le livre n'en déclare aucun.
+ * le champ du registre (`src/data/books.json`) ; le chemin déclaré par la description d'un livre hors registre.
+ * `null` si le livre n'en déclare aucun.
  * LÈVE, nommée, sur un id inconnu du registre et sur un `pdf` déclaré dont le fichier manque.
  * @param {string} id id STABLE du livre
  * @param {{ registre?: object[], source?: () => string }} [options] injectables (fixture)
@@ -285,7 +292,7 @@ export function pdfDe(id, { registre = REGISTRE_LIVRES, source = sourceDeLArbreP
   if (!livre) throw new Error(`_lib: aucun livre extrait d'id « ${id} » au registre src/data/books.json`)
   if (!livre.pdf) return null
   const racine = source()
-  const chemin = join(racine, livre.pdf)
+  const chemin = resolve(racine, livre.pdf)
   if (!existsSync(chemin)) {
     throw new Error(`_lib: PDF du livre « ${id} » introuvable — chemin tenté : ${chemin} (Source/ de l'arbre principal : ${racine})`)
   }
@@ -314,16 +321,18 @@ export function pdfDuSigle(abbr, options = {}) {
 export const markerDe = (relatif, { source = sourceDeLArbrePrincipal } = {}) => join(source(), '_marker', relatif)
 
 /**
- * Dossier de SORTIE Marker d'un livre, `Source/_marker/full/<id>` de l'arbre principal — SEUL nom de
- * sortie de l'outillage. `exiger` (défaut) : un LECTEUR lève, nommé, si le dossier manque, en citant
+ * Dossier de SORTIE Marker d'un livre, `Source/_marker/full/<id>` de l'arbre principal, ou le champ `marker` de la
+ * description d'un livre hors registre — SEUL nom de sortie de l'outillage. `exiger` (défaut) : un LECTEUR lève, nommé, si le dossier manque, en citant
  * les dossiers de `full/` qui ne portent l'id d'aucun livre (sorties historiques à renommer).
  * @param {string} id @param {{ exiger?: boolean, registre?: object[], source?: () => string }} [options]
  * @returns {string}
  */
 export function sortieMarkerDe(id, { exiger = true, registre = REGISTRE_LIVRES, source } = {}) {
-  if (!livreExtraitDe(id, registre)) throw new Error(`_lib: aucun livre extrait d'id « ${id} » au registre src/data/books.json`)
-  const sortie = markerDe(join('full', id), { source })
+  const livre = livreExtraitDe(id, registre)
+  if (!livre) throw new Error(`_lib: aucun livre extrait d'id « ${id} » au registre src/data/books.json`)
+  const sortie = livre.marker ?? markerDe(join('full', id), { source })
   if (!exiger || existsSync(sortie)) return sortie
+  if (livre.marker) throw new Error(`_lib: sortie Marker du livre « ${id} » introuvable : ${sortie} (champ \`marker\` de sa description)`)
   const ids = new Set(registre.map((b) => b.id))
   const historiques = listerDossier(dirname(sortie), { absent: 'vide' }).filter((d) => !ids.has(d))
   throw new Error(`_lib: sortie Marker du livre « ${id} » introuvable : ${sortie}` +
@@ -334,10 +343,11 @@ export function sortieMarkerDe(id, { exiger = true, registre = REGISTRE_LIVRES, 
  * COPIE DE TRAVAIL du PDF d'un livre pour Marker, `Source/_marker/<id>` + extension : le nom officiel dépasse
  * MAX_PATH dans l'arborescence de sortie de Marker (docs/ajouter-un-livre-source.md, « Découpage en
  * tranches »). Chemin SEUL : ce module n'écrit rien ; la copie se pose par la CLI
- * `node scripts/raw/pdf-de.mjs --copie-marker <id>`.
+ * `node scripts/raw/pdf-de.mjs --copie-marker <id>`. Un livre hors registre n'a pas de copie : Marker lit son PDF.
  * @param {string} id @param {{ source?: () => string }} [options] @returns {string}
  */
 export function copieMarkerDe(id, options = {}) {
+  if (estUneDescription(id)) return pdfRequisDe(id, options)
   return markerDe(`${id}.pdf`, options)
 }
 
