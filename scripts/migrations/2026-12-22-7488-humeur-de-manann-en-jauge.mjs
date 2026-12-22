@@ -55,7 +55,7 @@ if (manann) {
   };
   ecritures.push([CATALOGUE, serializeDataset([jauge])]);
 }
-const facteurs = new Set((jauge ?? JSON.parse(lire(CATALOGUE)).find((j) => j.id === HUMEUR)).facteurs.map((f) => f.id));
+const facteurs = new Set((jauge ?? JSON.parse(lire(CATALOGUE)).find((j) => j.id === HUMEUR))?.facteurs.map((f) => f.id));
 
 /** Le nœud `noeud` migré, au chemin `ou` : l'op `manann`, et la clé `manann` de la racine de `sea-events.json`. */
 function migre(noeud, ou) {
