@@ -149,8 +149,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   // Les entrées du carnet de la dernière vue, et celles que la vue montrée y ajoute, dites au lieu.
   let inscrites: ReadonlySet<string> | undefined;
   let neuves: Entite[] = [];
-  // Le Compendium montré, ce que la page en tient (l'Index ouvert, l'onglet de renvois, la facette dépliée) et l'id de l'entrée lue.
-  let codex: { vue: Vue; tenue: TenueDuCompendium; lue: string } | undefined;
+  // Le Compendium montré, ce que la page en tient (l'Index ouvert, l'onglet de renvois, la facette dépliée), l'entrée lue et ce que la liste montre.
+  let codex: { vue: Vue; tenue: TenueDuCompendium; lue: string; liste: string } | undefined;
   const taille = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => ajusterLaScene(720));
   vue.addEventListener('click', (ev) => {
     if (combatOuvert()) return;
@@ -312,18 +312,21 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       presseeAuDossier: auDossier && fiche?.porteur === porteur ? fiche.presseeAuDossier : '' } : undefined;
     const etape = zones?.['creation.titre'].flatMap((l) => l.etapes ?? []).find((b) => b.presse)?.id;
     parcours = zones && !fiche && etape ? { vue: v, etape, pressee: parcours?.etape === etape ? parcours.pressee : '' } : undefined;
-    const lue = zones?.['compendium.liste']?.[0]?.valeurs.find((b) => b.presse)?.id ?? '';
-    const relue = codex?.lue === lue;
-    codex = zones?.['compendium.familles'] ? { vue: v, tenue: codex?.tenue ?? {}, lue } : undefined;
+    const lue = JSON.stringify(zones?.['compendium.fiche']?.[0] ?? null);
+    const listee = (zones?.['compendium.liste'] ?? []).flatMap((c) => [c.id, ...c.valeurs.map((b) => b.id)]).join();
+    const [relue, memeListe, ouvert] = [codex?.lue === lue, codex?.liste === listee, !!codex];
+    codex = zones?.['compendium.familles'] ? { vue: v, tenue: codex?.tenue ?? {}, lue, liste: listee } : undefined;
     if (zones && codex) {
-      // La liste garde son défilement d'une vue à l'autre, le corps de la fiche tant que la même entrée est lue.
-      const defiles = () => ['[data-piece="liste-du-compendium"] [data-defile]', ...(relue ? ['[data-piece="fiche-du-compendium"] .gauche > [data-defile]'] : [])].map((s) => vue.querySelector<HTMLElement>(s));
+      // La liste garde son défilement tant qu'elle montre les mêmes entrées, le corps de la fiche tant que la même est lue.
+      const defiles = () => [...(memeListe ? ['[data-piece="liste-du-compendium"] [data-defile]'] : []), ...(relue ? ['[data-piece="fiche-du-compendium"] .gauche > [data-defile]'] : [])].map((s) => vue.querySelector<HTMLElement>(s));
       const hauts = defiles().map((e) => e?.scrollTop ?? 0);
       vue.innerHTML = monterLeGabarit('compendium', zones, dessins, codex.tenue);
       defiles().forEach((e, k) => { if (e) e.scrollTop = hauts[k]; });
-      vue.querySelector('[data-piece="liste-du-compendium"] .choisie')?.scrollIntoView({ block: 'nearest' });
       taille?.observe(vue.querySelector('.ecran-plein')!);
-      return poserLaVue(vue, 720);
+      poserLaVue(vue, 720);
+      // Sur une colonne, ce que le geste vient de changer vient en vue : l'entrée lue, sinon la liste.
+      if (ouvert && window.innerWidth < 900 && !(relue && memeListe)) vue.querySelector(`[data-piece="${relue ? 'liste' : 'fiche'}-du-compendium"]`)?.scrollIntoView({ block: 'start' });
+      return;
     }
     if (zones && (fiche || parcours)) {
       vue.innerHTML = (fiche ? monterLeGabarit('fiche', zones, dessins, { pressee: auDossier ? fiche.presseeAuDossier : fiche.pressee, avis: message, coin })
