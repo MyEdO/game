@@ -100,7 +100,7 @@ import { sleepParty } from './restFlow';
 import { reglerLesGages } from './gages';
 import { dayIndex } from '../engine/clock';
 import { purgeAdventureEffects } from './upkeep';
-import { tomberLesRuines } from './developpement';
+import { dechoir, tomberLesRuines } from './developpement';
 import { effetActif } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
 import { sansRabaisDIntermede } from './merchantFlow';
@@ -124,6 +124,7 @@ import {
   benedictionDeLaComposition,
   flowDeLActivite,
   prixDeLaComposition,
+  etablissementADevelopper,
   niveauAFinancer,
   apportsDeLaComposition,
   specialisationChoisie,
@@ -248,6 +249,9 @@ export interface InterludeHeroState {
   /** Les Sources de revenu par lesquelles le héros a pris ses Revenus cet interlude, lues à la clôture pour le repos de
    *  celles d'un interlude sur deux (`entreprisesAuRepos`). ADE3 18 l.27 ; ADE3 19 l.25 */
   sourcesDeRevenus?: IdDeSource[];
+  /** Les Activités que le héros a prises cet interlude, dans l'ordre (`depenserDesActivites`), lues à la clôture pour
+   *  l'entretien de ses établissements (`entretiensManques`). DSLF 058 l.7 */
+  activitesPrises?: ActivityDef['id'][];
   /** Fonds retirés d'un dépôt pendant l'interlude, remis APRÈS le gaspillage — en sous de cuivre. LDB 23 l.172 ;
    *  CRB 048 l.64 */
   retraitsBrass?: number;
@@ -1693,9 +1697,9 @@ function cloreLesEntreprises(get: Get, set: Set): void {
 }
 
 /** Applique au groupe le devis `devis` de la clôture de son interlude : les rétrogradations, à chaque copie du héros
- *  (`ecrireActeur`), les intérêts de ses Entreprises avant le gaspillage (`reglerLesInterets`), le gaspillage, puis les
+ *  (`ecrireActeur`), le niveau perdu des établissements sans entretien (`dechoir`), les intérêts de ses Entreprises avant le gaspillage (`reglerLesInterets`), le gaspillage, puis les
  *  sommes remises. Rend les entrées du journal qui le disent et les impayés des intérêts manqués. LDB 23 l.15, l.33,
- *  l.191 ; CRB 044 l.25 ; CRB 048 l.53, l.176 ; ADE3 07 l.19 */
+ *  l.191 ; CRB 044 l.25 ; CRB 048 l.53, l.176 ; ADE3 07 l.19 ; DSLF 058 l.7 */
 function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture): { lignes: EntreeDuJournal[]; impayes: SuiteDuReposDInterlude['impayes'] } {
   const lines: EntreeDuJournal[] = [];
   for (const { heroId, niveau } of devis.retrogradations) {
@@ -1703,6 +1707,7 @@ function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture): { lignes: 
     const h = garanti(membreParId(get(), heroId), heroId, 'membre rétrogradé');
     lines.push(entreeDeFait(h, { genre: 'niveauDeCarriere', cible: h.id, camp: campOf(h), valeur: -1, niveau, raison: 'sansRevenus' }));
   }
+  for (const ref of devis.entretiensManques) lines.push(...dechoir(get, set, ref));
   const interets = reglerLesInterets(get, set, devis.interets);
   lines.push(...interets.lignes);
   for (const g of devis.gaspillages) debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage' });
@@ -1801,6 +1806,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     const benediction = benedictionDeLaComposition(get(), def, c);
     const prix = prixDeLaComposition(get(), heroId, def, c);
     const finance = niveauAFinancer(get(), heroId, def, c);
+    const developpe = etablissementADevelopper(get(), heroId, def);
     conclureLaPrise(get, set, {
       offre: prix && !('debits' in prix) ? { ...def, prix } : def,
       ...(prix && 'debits' in prix ? { debits: prix.debits } : {}),
@@ -1811,7 +1817,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
         ...benediction,
         ...(taille === undefined ? {} : { taille }),
         ...(finance ? { entreprise: { apports: apportsDeLaComposition(heroId, c), ...(c.creancier === undefined ? {} : { creancier: c.creancier }) } } : {}),
-        ...(finance?.entreprise ? { cible: finance.entreprise } : {}),
+        ...(developpe ? { cible: developpe } : {}),
         ...(finance?.entreprise && c.cibles.sourceId !== undefined ? { releve: c.cibles.sourceId } : {}),
       }),
       nom: undefined, libelle: def.label, clotures: [], preneur: { heroId, activite: def.id },
