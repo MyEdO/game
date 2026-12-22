@@ -70,6 +70,12 @@ describe('le gabarit de la gestion', () => {
     expect(cadreAuRole(page, 'campagnes')).not.toBeNull();
   });
 
+  it('sans personne à recruter, la composition d’une compagnie ne pose que le groupe (#7525)', () => {
+    const rubans = (zones: typeof ZONES) => [...poser(zones, { compagnie: { titre: 'Votre groupe', aide: '', raccourci: null }, geste: bouton('partir', 'Partir', { type: 'x', args: [] }) }).querySelectorAll('.fondation > .cadre > .ruban')].map((r) => r.textContent);
+    expect(rubans(ZONES)).toEqual(['Recruter', 'Votre groupe']);
+    expect(rubans({ ...ZONES, 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.heros': [] } as never)).toEqual(['Votre groupe']);
+  });
+
   it('une liste toute fermée de la même raison la dit une fois au-dessus d’elle ; une entité offerte, ou deux raisons, ne disent rien (MyEdO/game#7400)', () => {
     const pretire = (id: string, refus: string | null) => entite(`pretire/${id}`, id, [bouton(`recruter/${id}`, 'Recruter', { type: 'recruter', args: [id] }, refus), bouton(`voir/${id}`, 'Voir', { type: 'voir', args: [id] })]);
     const dites = (...refus: (string | null)[]) => {
