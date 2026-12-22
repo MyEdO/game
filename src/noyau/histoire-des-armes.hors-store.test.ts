@@ -18,13 +18,15 @@ import { emptyScene } from './monde/scene';
 
 const JETE = 'groupe-fx', AUTRE = 'autre-groupe-fx';
 const qualite = (id: string, champs: object) => ({ ...qualiteDeFixture(id, {}), subType: 'particularite', auFourreau: true, ...champs });
+const haine = (test: object) => [{ trigger: 'onCombatStart', on: 'temoins', flow: { kind: 'test',
+  test: { skill: { id: 'savoir', spec: 'histoire' }, difficulty: 'difficile', label: 'Reconnaître', ...test },
+  reussite: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'grantPsychTrait', psychType: { id: 'haine' }, envers: 'porteur' }] } },
+  echec: { kind: 'sequence', etapes: [] } } }];
 const livre = {
   'groups.json': [JETE, AUTRE].map((id) => ({ id, type: 'groups', label: id })),
   'qualities.json': [
-    qualite('honnie-fx', { effects: [{ trigger: 'onCombatStart', on: 'temoins', flow: { kind: 'test',
-      test: { skill: { id: 'savoir', spec: 'histoire' }, difficulty: 'difficile', label: 'Reconnaître', onlyGroups: [JETE] },
-      reussite: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'grantPsychTrait', psychType: { id: 'haine' }, envers: 'porteur' }] } },
-      echec: { kind: 'sequence', etapes: [] } } }] }),
+    qualite('honnie-fx', { effects: haine({ onlyGroups: [JETE] }) }),
+    qualite('honnie-de-fx', { specsSource: 'groupesDAppartenance', effects: haine({ argGroup: true }) }),
     qualite('glorieuse-fx', { capabilities: { echelonAuDessus: ['charme'] } }),
   ],
 } as never; // ids de fixture hors de l'index des ids (`catalogueAvec`)
@@ -34,11 +36,11 @@ const arme = (uid: string, ...ids: string[]) => ({ uid, label: uid, kind: 'melee
 const rngAvant = battleRng();
 afterEach(() => poserBattleRng(rngAvant));
 
-/** Le héros `h` porte `honnie-fx`, en main ou rangée ; tout d100 tombe sur `d100`. Rend les Traits psychologiques de `temoin` après
+/** Le héros `h` porte la Qualité `honnie`, en main ou rangée ; tout d100 tombe sur `d100`. Rend les Traits psychologiques de `temoin` après
  *  `combats` ouvertures. */
-function reactions(cat: Catalogue, temoin: Partial<Combatant>, { d100 = 5, rangee = false, mur = false, combats = 1 } = {}) {
+function reactions(cat: Catalogue, temoin: Partial<Combatant>, { d100 = 5, rangee = false, mur = false, combats = 1, honnie = { id: 'honnie-fx' } as object } = {}) {
   const banc = ouvrirLeBanc({ catalogue: cat });
-  const h = combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 1, y: 1 }, items: [arme('honnie', 'honnie-fx'), arme('nue')],
+  const h = combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 1, y: 1 }, items: [{ ...arme('honnie'), qualities: [honnie] } as ItemInstance, arme('nue')],
     loadouts: [{ id: 'main', main: rangee ? 'nue' : 'honnie' }, { id: 'autre', main: rangee ? 'honnie' : 'nue' }] as Combatant['loadouts'], activeLoadoutId: 'main' });
   recomputeLoadout(h, cat);
   const t = combattantDeTest({ id: 't', kind: 'ennemi', pos: { x: 5, y: 1 }, groups: [JETE], ...temoin });
@@ -60,6 +62,10 @@ describe.each(COEURS)('les adversaires qui reconnaissent l’arme (l.256, l.270)
   it('au fourreau aussi', () => expect(reactions(cat, {}, { rangee: true })).toEqual([HAINE]));
   it('qui rate son Test ne la reconnaît pas', () => expect(reactions(cat, {}, { d100: 95 })).toEqual([]));
   it('d’un autre Groupe, il ne tente rien', () => expect(reactions(cat, { groups: [AUTRE] })).toEqual([]));
+  it('le Groupe que nomme l’argument de la Qualité tente seul le Test (l.267, l.270)', () => {
+    const honnie = { id: 'honnie-de-fx', arg: AUTRE };
+    expect([reactions(cat, { groups: [AUTRE] }, { honnie }), reactions(cat, {}, { honnie })]).toEqual([[HAINE], []]);
+  });
   it('un compagnon du porteur, qui le connaît, ne réagit pas', () => expect(reactions(cat, { kind: 'heros' })).toEqual([]));
   it('derrière un mur, il ne la voit pas', () => expect(reactions(cat, {}, { mur: true })).toEqual([]));
   it('au combat suivant, il ne hait pas deux fois', () => expect(reactions(cat, {}, { combats: 2 })).toEqual([HAINE]));

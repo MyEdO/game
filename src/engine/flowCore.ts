@@ -1067,8 +1067,8 @@ export interface ArgumentDInstance {
 const designeLArgument = (r: { readonly id: string }): boolean => r.id === ARG_TEMPLATE;
 
 /** Le Flow `flow` paramétré par l'instance `p` : chaque gabarit d'op reçoit l'argument ou l'Indice de l'instance, chaque
- *  Test et État `argDifficulty` la Difficulté résolue ; un gabarit de champ requis sans sa valeur omet son op. Immuable.
- *  LDB 85 l.423-425 ; AA 08 l.87 ; CRB 097 l.37 */
+ *  Test et État `argDifficulty` la Difficulté résolue, chaque Test `argGroup` le Groupe qui le tente ; un gabarit de champ requis sans sa valeur omet son op. Immuable.
+ *  LDB 85 l.423-425 ; AA 08 l.87 ; CRB 097 l.37 ; ADE II 04 l.245, l.267 */
 export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, valeur, difficulte }: ArgumentDInstance): Flow<E> {
   const substOp = (op: GameOp): GameOp | null => {
     if (op.op === 'condition' && Object.is(op.escapeStrength, INDICE_TEMPLATE)) {
@@ -1082,6 +1082,9 @@ export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, valeur, diffic
     if (op.op === 'exposeDisease' && 'id' in op.disease && designeLArgument(op.disease)) {
       return arg === undefined ? null : { ...op, disease: { id: arg } };
     }
+    if (op.op === 'multiplieLesBlessures' && designeLArgument(op.envers)) {
+      return arg === undefined ? null : { ...op, envers: { id: arg } };
+    }
     if (op.op === 'suppressSymptom' && designeLArgument(op.symptom)) {
       return arg === undefined ? null : { ...op, symptom: { id: arg } };
     }
@@ -1094,7 +1097,11 @@ export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, valeur, diffic
     return op;
   };
   const visit = (f: Flow<E>): Flow<E> => {
-    if (f.kind === 'test') return f.test.argDifficulty && difficulte ? { ...f, test: { ...f.test, difficulty: difficulte } } : f;
+    if (f.kind === 'test') {
+      const parDifficulte = f.test.argDifficulty && difficulte ? { difficulty: difficulte } : undefined;
+      const parGroupe = f.test.argGroup && arg !== undefined ? { onlyGroups: [arg as Id<'groupe'>] } : undefined;
+      return parDifficulte || parGroupe ? { ...f, test: { ...f.test, ...parDifficulte, ...parGroupe } } : f;
+    }
     if (f.kind === 'choix') return f.coutEnAvantage === INDICE_TEMPLATE && valeur !== undefined ? { ...f, coutEnAvantage: valeur } : f;
     return f;
   };

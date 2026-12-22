@@ -3146,6 +3146,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'weaponDamageMod':
       case 'armourPierce':
       case 'critOnRoll':
+      case 'multiplieLesBlessures':
       case 'offTerrainMod':
       case 'jetDeTraitDivise':
       case 'visionNocturne':

@@ -1103,7 +1103,7 @@ export function aPassifVisible(c: Combatant, cat: Catalogue = catalogueDuProcess
 }
 
 /** Les ops passives de l'ARME, lues par `weaponPassiveOps`. */
-const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll']);
+const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll', 'multiplieLesBlessures']);
 
 /** Les ops de PORTEUR des Qualités des objets portés ou tenus (`passifsDesQualitesPortees`). LDB 60 l.54 ;
  *  CRB 084 l.47 ; ADE II 04 l.216 */

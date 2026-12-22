@@ -5,7 +5,7 @@
  * mutation. Accepte tout porteur de `qualities` (Weapon ou ItemInstance).
  *
  * La MÉCANIQUE de chaque qualité vit dans `qualities.json`, lue PAR ID —
- * `passive: OpPassive[]` (weaponRollMod/weaponDamageMod/armourPierce/critOnRoll/testMod) pour les
+ * `passive: OpPassive[]` (weaponRollMod/weaponDamageMod/armourPierce/critOnRoll/multiplieLesBlessures/testMod) pour les
  * modificateurs, `capabilities` pour les drapeaux irréductibles.
  */
 import { partieDuBrasInutilisable } from '../bras';

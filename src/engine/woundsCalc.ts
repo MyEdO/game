@@ -9,6 +9,7 @@ import { bonus, bonusDeForce, effectiveChar, effectiveArmourAt, forceDuPorteur }
 import { effectiveWeaponDamage } from './weaponDamage';
 import { bypassedAP } from './armourBypass';
 import { qualitySum, qualityArmourBypasses, weaponPassiveOps } from './qualities/dispatch';
+import { groupMatch, groupesDe } from './groups';
 import type { GameOp } from './ops';
 import { talentDamageReduction } from './combatFeatures/dispatch';
 import { degatsAttenues, typesDeLArme } from './typesDeDegats';
@@ -46,7 +47,8 @@ export function woundsFromHit(
     minWounds = 0;
   }
   // LDB 62 l.327 ; CRB 086 l.304
-  const dommages = weaponPassiveOps(weapon, cat).filter((op): op is Extract<GameOp, { op: 'weaponDamageMod' }> => op.op === 'weaponDamageMod');
+  const passifs = weaponPassiveOps(weapon, cat);
+  const dommages = passifs.filter((op): op is Extract<GameOp, { op: 'weaponDamageMod' }> => op.op === 'weaponDamageMod');
   if (dommages.some((op) => op.sansMinimumDeBlessure)) minWounds = 0;
   if (location && weapon) totalDamage = degatsAttenues(target, location, typesDeLArme(weapon, cat), totalDamage, cat);
   // Robuste (LDB 10) : « Vous réduisez tous les Dégâts subis de 1 par niveau […] toujours un minimum de 1 Blessure ».
@@ -66,7 +68,8 @@ export function woundsFromHit(
   }
   if (weapon) ap = Math.max(0, ap - qualitySum(weapon, 'armourReduction', cat));
   const effAP = dommages.some((op) => op.armureDoublee) ? ap * 2 : ap; // LDB 62 l.327 ; CRB 086 l.304
-  return Math.max(minWounds, totalDamage - (tb + effAP));
+  const facteur = passifs.reduce((n, op) => (op.op === 'multiplieLesBlessures' && groupMatch(op.envers.id, groupesDe(target, cat), cat) ? n * op.facteur : n), 1); // ADE II 04 l.245
+  return facteur * Math.max(minWounds, totalDamage - (tb + effAP));
 }
 
 /** Les Blessures qu'inflige `actor` à un objet noté BE et B (une porte, une corde) au DR `sl`, au plancher 0 : le Bonus de

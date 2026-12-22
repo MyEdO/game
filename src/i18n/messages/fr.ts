@@ -5748,6 +5748,8 @@ export const fr = {
   'codex.op.protectionParFM.trait': "ne peut être attaqué par une créature {trait} qu'après un Test de Force Mentale {difficulte} réussi",
   'codex.op.actionSupplementaire': 'une Action de plus au Round {n} de chaque combat',
   'codex.op.armeAugmentee.auChoix': 'au choix : {noms}',
+  'codex.op.multiplieLesBlessures': 'inflige {n} fois les Blessures à une cible du Groupe {groupe}',
+  'codex.op.multiplieLesBlessures.cible': 'inflige {n} fois les Blessures au type de créature désigné',
   'codex.op.avantageCompte': 'compte {n} Avantage de plus face à une créature Instable',
   'codex.op.protectionParFM': "ne peut être attaqué qu'après un Test de Force Mentale {difficulte} réussi",
   'codex.op.martyr': 'voit les Dégâts qu’il subit reçus à sa place par le lanceur',

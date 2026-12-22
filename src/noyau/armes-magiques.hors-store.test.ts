@@ -15,6 +15,7 @@ import { difficulteDeLaGardeParFM } from '../engine/ops';
 import { fearSourceFor, isFrenzied, psychImmuneToFrom, sourceCombattant } from '../engine/psychology';
 import { hasQuality, qualityDamageStep } from '../engine/qualities/dispatch';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { woundsFromHit } from '../engine/woundsCalc';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { etatDeTourNeuf } from './combatFlow';
 import { rollInitiative } from './combatSetup';
@@ -43,6 +44,7 @@ const livre = {
     qualite('salee-fx', { auFourreau: true, passive: [{ op: 'actionSupplementaire', round: 1 }] }),
     qualite('lourde-fx', {}),
     qualite('changeante-fx', { effects: [{ trigger: 'onRoundStart', on: 'soi', flow: ops({ op: 'augmentWeapon', auChoix: ['prompte-fx', 'lourde-fx'], durationRounds: 1 }) }] }),
+    qualite('fleau-fx', { specsSource: 'groupesDAppartenance', passive: [{ op: 'multiplieLesBlessures', facteur: 2, envers: { id: '$arg' } }] }),
     qualite('plus-un-fx', { passive: [{ op: 'weaponDamageMod', flat: 1 }] }),
   ],
   'talents.json': [{ id: PEUR, type: 'talents', label: PEUR, max: null, test: null, specs: [], desc: 'Talent de fixture.', source: { book: 'livre-de-base', page: 1 }, combat: { causesFear: true } }],
@@ -138,6 +140,13 @@ it('contre l’arme qui ignore les armures non magiques, la pièce magique prot�
 
 it('les Dégâts fixes d’une Qualité s’ajoutent au coup (l.284)', () => {
   expect(qualityDamageStep({ qualities: [{ id: 'plus-un-fx' }] }, { effDR: 2, units: 7 }, [], CAT_4E)).toEqual({ dmgDR: 2, bonus: 1 });
+});
+
+it('les Blessures d’une arme de fléau doublent contre la créature nommée, elle seule (l.245)', () => {
+  const lame = { ...porteur(CAT_4E, arme('f', 'melee')).weapons[0], qualities: [{ id: 'fleau-fx', arg: 'fimir' }] } as Combatant['weapons'][number];
+  const pertes = (degats: number, ...groups: string[]) => woundsFromHit(lame, ennemi({ groups }), 'corps', degats, 0, 1, undefined, CAT_4E);
+  const nue = pertes(12);
+  expect([pertes(12, 'fimir'), pertes(12, 'nain'), pertes(0, 'fimir')]).toEqual([nue * 2, nue, 2]);
 });
 
 describe.each(COEURS)('ce que l’arme change au tour, cœur %s', (_nom, cat) => {

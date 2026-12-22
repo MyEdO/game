@@ -1,4 +1,4 @@
-/** Les tableaux d'armes et de munitions magiques, tirés sur l'objet en jeu. ADE II 04 l.189-287 */
+/** Les tableaux d'armes et de munitions magiques et de l'histoire d'une arme, tirés sur l'objet en jeu. ADE II 04 l.189-287 */
 import { describe, expect, it } from 'vitest';
 import { effectTables, qualities } from './index';
 import { applyOps, type GameOp } from '../engine/ops';
@@ -18,11 +18,17 @@ function tirer(table: IdDeTable, id: string, des: number[]): ItemInstance[] {
   return c.items!;
 }
 const poses = (table: IdDeTable, id: string, des: number[]) => tirer(table, id, des)[0].qualities.map((q) => q.id);
+const instances = (table: IdDeTable, des: number[]) => tirer(table, 'arme-simple', des)[0].qualities;
 const rangees = (id: string) => effectTables.find((t) => t.id === id)!.entries;
 
 describe('Atouts d’armes magiques (ADE II 04 l.220-251)', () => {
   it.each([[19, ['magique']], [20, ['dissimulee-dans-l-ombre']], [39, ['taillee-dans-la-rage']], [66, ['d-habilite-et-de-ruse']], [87, ['du-bord-le-plus-tranchant']], [98, ['d-apparence-evolutive']], [99, ['lame-du-givre']]])(
     '%i pose %j', (jet, ids) => expect(poses(ATOUTS, 'arme-simple', [jet])).toEqual(ids));
+
+  it('de fléau : la créature affectée se tire, et deux fléaux de deux créatures se gardent (l.245, l.251)', () => {
+    expect(instances(ATOUTS, [88, 42])).toEqual([{ id: 'de-fleau', arg: 'demon' }]);
+    expect(instances(ATOUTS, [100, 90, 25, 89, 100, 88, 25]).map((q) => q.arg)).toEqual(['orcs', 'jabberslythes']);
+  });
 
   it('légendaire : deux autres lancers, les doublons perdus (l.251)', () => {
     expect(poses(ATOUTS, 'arme-simple', [100, 22, 50])).toEqual(['dissimulee-dans-l-ombre', 'de-colere-implacable']);
@@ -50,6 +56,31 @@ describe('Atouts d’armes magiques (ADE II 04 l.220-251)', () => {
 describe('Atouts des munitions magiques (ADE II 04 l.284-287)', () => {
   it.each([[54, 'fleche-magique'], [55, 'fleche-de-puissance'], [91, 'fleche-de-vol-infaillible'], [92, 'fleches-de-grele-funeste']])('%i pose %s', (jet, id) =>
     expect(poses('atouts-de-munition-magique', 'fleche', [jet])).toEqual([id]));
+});
+
+describe('L’histoire des armes magiques (ADE II 04 l.263-273)', () => {
+  const HISTOIRES = 'histoires-d-arme-magique';
+  it.each<[string, number[], object[]]>([
+    ['aucune importance', [17], []],
+    ['usée', [18, 3], [{ id: 'peu-fiable' }]],
+    ['de main de maître', [37, 4], [{ id: 'solide', value: 1 }]],
+    ['brandie par un tyran', [38], [{ id: 'brandie-par-un-tyran' }]],
+    ['hérétique', [51, 2], [{ id: 'heretique', arg: 'ulricain' }]],
+    ['ensorcelée, source de Corruption', [52, 1], [{ id: 'source-de-corruption-mineure' }]],
+    ['ensorcelée, crainte', [56, 6], [{ id: 'ensorcelee' }]],
+    ['prête au combat', [57], [{ id: 'prete-au-combat' }]],
+    ['tristement célèbre, les dragons', [74, 3], [{ id: 'tristement-celebre', arg: 'dragons' }]],
+    ['tristement célèbre, les fidèles de Nurgle', [80, 6, 2], [{ id: 'tristement-celebre', arg: 'fideles-mortels-de-nurgle' }]],
+    ['héritage', [89], [{ id: 'heritage' }]],
+    ['recherchée', [96], [{ id: 'recherchee' }]],
+    ['chargée d’histoire', [97, 38, 100, 81, 90], [{ id: 'brandie-par-un-tyran' }, { id: 'heritage' }, { id: 'recherchee' }]],
+  ])('%s', (_nom, des, attendues) => expect(instances(HISTOIRES, des)).toEqual(attendues));
+
+  it('ensorcelée, 2 à 5 : une Particularité, tirée à +40 (l.268)', () => {
+    const tiree = (d100: number) => tirer(HISTOIRES, 'arme-simple', [54, 3, d100, 1])[0].qualities;
+    expect(tiree(1)).toEqual(tirer('particularites-et-maledictions', 'arme-simple', [41, 1])[0].qualities);
+    expect(tiree(1)).not.toEqual([]);
+  });
 });
 
 describe('le type d’arme (ADE II 04 l.189-203 ; Archives of the Empire II 06 l.204-212)', () => {

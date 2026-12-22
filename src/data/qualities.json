@@ -3471,6 +3471,48 @@
     ]
   },
   {
+    "id": "de-fleau",
+    "type": "qualities",
+    "label": "De fléau",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "88–90",
+          "col": "Capacité",
+          "sum": "5ec9b572bc5b0f69"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.245"
+    },
+    "passive": [
+      {
+        "op": "multiplieLesBlessures",
+        "facteur": 2,
+        "envers": {
+          "id": "$arg"
+        }
+      }
+    ],
+    "specsSource": "groupesDAppartenance",
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
     "id": "de-coupure-infinie",
     "type": "qualities",
     "label": "De coupure infinie",
@@ -5538,6 +5580,76 @@
     "auFourreau": true
   },
   {
+    "id": "heretique",
+    "type": "qualities",
+    "label": "Hérétique",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "l-histoire-des-armes-magiques",
+          "secOcc": 1,
+          "row": "45–51",
+          "col": "Historique de l'arme",
+          "sum": "6b333f39a552eabe"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.267"
+    },
+    "maison": "Le livre laisse au MJ qui reconnaît l’arme (ADE II 04 l.256-258) : à l’ouverture d’un combat, chaque adversaire qui voit le porteur tente le Test de Savoir (Histoire) Difficile (–20) que le livre donne au possesseur, sur son Intelligence s’il n’a pas la Compétence.",
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "temoins",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "histoire"
+            },
+            "difficulty": "difficile",
+            "label": "Reconnaître l’arme",
+            "argGroup": true,
+            "exceptGroups": [
+              "sans-raison"
+            ]
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantPsychTrait",
+                  "psychType": {
+                    "id": "animosite"
+                  },
+                  "envers": "porteur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "specsSource": "groupesDAppartenance",
+    "auFourreau": true
+  },
+  {
     "id": "ensorcelee",
     "type": "qualities",
     "label": "Ensorcelée",
@@ -5685,6 +5797,76 @@
         "charme"
       ]
     },
+    "auFourreau": true
+  },
+  {
+    "id": "tristement-celebre",
+    "type": "qualities",
+    "label": "Tristement célèbre",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "l-histoire-des-armes-magiques",
+          "secOcc": 1,
+          "row": "74–80",
+          "col": "Historique de l'arme",
+          "sum": "5f8620869f34b7a7"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.270"
+    },
+    "maison": "Le livre laisse au MJ qui reconnaît l’arme (ADE II 04 l.256-258) : à l’ouverture d’un combat, chaque adversaire qui voit le porteur tente le Test de Savoir (Histoire) Difficile (–20) que le livre donne au possesseur, sur son Intelligence s’il n’a pas la Compétence.",
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "temoins",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "histoire"
+            },
+            "difficulty": "difficile",
+            "label": "Reconnaître l’arme",
+            "argGroup": true,
+            "exceptGroups": [
+              "sans-raison"
+            ]
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantPsychTrait",
+                  "psychType": {
+                    "id": "haine"
+                  },
+                  "envers": "porteur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "specsSource": "groupesDAppartenance",
     "auFourreau": true
   },
   {

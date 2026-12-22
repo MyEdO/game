@@ -19033,6 +19033,42 @@
         ]
       },
       {
+        "min": 88,
+        "max": 90,
+        "id": "atout-arme-de-fleau",
+        "label": "De fléau",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "88–90",
+              "col": "Capacité",
+              "sum": "5ec9b572bc5b0f69"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "de-fleau"
+              }
+            ],
+            "cible": {
+              "table": {
+                "id": "creature-aleatoire"
+              },
+              "pick": 1
+            }
+          }
+        ]
+      },
+      {
         "min": 91,
         "max": 92,
         "id": "atout-arme-de-coupure-infinie",
@@ -19364,6 +19400,692 @@
                 "id": "fleches-de-grele-funeste"
               }
             ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "histoires-d-arme-magique",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Histoire d’une arme magique",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.253-273"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 17,
+        "id": "histoire-aucune",
+        "label": "Aucune importance",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "01–17",
+              "col": "Historique de l'arme",
+              "sum": "4424da32032abb53"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 18,
+        "max": 29,
+        "id": "histoire-usee",
+        "label": "Usée",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "18–29",
+              "col": "Historique de l'arme",
+              "sum": "f724af681baee241"
+            }
+          ]
+        },
+        "maison": "Le livre laisse le choix du Défaut (ADE II 04 l.264) : il se tire à parts égales. Lecture révisable.",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 3
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "bacle"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "laid"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 3,
+                "max": 3,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "peu-fiable"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 30,
+        "max": 37,
+        "id": "histoire-forgee-de-main-de-maitre",
+        "label": "Forgée de main de maître",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "30–37",
+              "col": "Historique de l'arme",
+              "sum": "5ad19aeb341ca0e4"
+            }
+          ]
+        },
+        "maison": "Le livre laisse le choix de l’Atout et ne dit pas l’Indice de Solide (ADE II 04 l.265) : l’Atout se tire à parts égales, Solide à l’Indice 1. Lecture révisable.",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 4
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "leger"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "pratique"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 3,
+                "max": 3,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "raffine"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 4,
+                "max": 4,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "solide",
+                        "value": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 38,
+        "max": 44,
+        "id": "histoire-brandie-par-un-tyran",
+        "label": "Brandie par un tyran",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "38–44",
+              "col": "Historique de l'arme",
+              "sum": "3142ce9067f5c617"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "brandie-par-un-tyran"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 45,
+        "max": 51,
+        "id": "histoire-heretique",
+        "label": "Hérétique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "45–51",
+              "col": "Historique de l'arme",
+              "sum": "6b333f39a552eabe"
+            }
+          ]
+        },
+        "maison": "Le livre laisse le choix de la foi offensée (ADE II 04 l.267) : il se tire à parts égales. Lecture révisable.",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 2
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "heretique",
+                        "arg": "sigmarite"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "heretique",
+                        "arg": "ulricain"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 52,
+        "max": 56,
+        "id": "histoire-ensorcelee",
+        "label": "Ensorcelée",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "52–56",
+              "col": "Historique de l'arme",
+              "sum": "55cb2a87804da488"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 10
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "source-de-corruption-mineure"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 5,
+                "ops": [
+                  {
+                    "op": "rollTable",
+                    "table": {
+                      "id": "particularites-et-maledictions"
+                    },
+                    "mod": 40
+                  }
+                ]
+              },
+              {
+                "min": 6,
+                "max": 10,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "ensorcelee"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 57,
+        "max": 73,
+        "id": "histoire-prete-au-combat",
+        "label": "Prête au combat",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "57–73",
+              "col": "Historique de l'arme",
+              "sum": "ca30c1e67d1fff25"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "prete-au-combat"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 74,
+        "max": 80,
+        "id": "histoire-tristement-celebre",
+        "label": "Tristement célèbre",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "74–80",
+              "col": "Historique de l'arme",
+              "sum": "5f8620869f34b7a7"
+            }
+          ]
+        },
+        "maison": "Le livre laisse le choix du dieu du Chaos (ADE II 04 l.270) : il se tire à parts égales. Lecture révisable.",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 10
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "tristement-celebre",
+                        "arg": "fimir"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "tristement-celebre",
+                        "arg": "elfe-noir"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 3,
+                "max": 3,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "tristement-celebre",
+                        "arg": "dragons"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 4,
+                "max": 4,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "tristement-celebre",
+                        "arg": "demon"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 5,
+                "max": 6,
+                "ops": [
+                  {
+                    "op": "rollTable",
+                    "die": {
+                      "n": 1,
+                      "sides": 4
+                    },
+                    "entries": [
+                      {
+                        "min": 1,
+                        "max": 1,
+                        "ops": [
+                          {
+                            "op": "poserDesQualites",
+                            "qualites": [
+                              {
+                                "id": "tristement-celebre",
+                                "arg": "fideles-mortels-de-khorne"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "min": 2,
+                        "max": 2,
+                        "ops": [
+                          {
+                            "op": "poserDesQualites",
+                            "qualites": [
+                              {
+                                "id": "tristement-celebre",
+                                "arg": "fideles-mortels-de-nurgle"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "min": 3,
+                        "max": 3,
+                        "ops": [
+                          {
+                            "op": "poserDesQualites",
+                            "qualites": [
+                              {
+                                "id": "tristement-celebre",
+                                "arg": "fideles-mortels-de-slaanesh"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "min": 4,
+                        "max": 4,
+                        "ops": [
+                          {
+                            "op": "poserDesQualites",
+                            "qualites": [
+                              {
+                                "id": "tristement-celebre",
+                                "arg": "fideles-mortels-de-tzeentch"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 7,
+                "max": 8,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "tristement-celebre",
+                        "arg": "vampires-et-necromanciens"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 9,
+                "max": 10,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "tristement-celebre",
+                        "arg": "nain"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 81,
+        "max": 89,
+        "id": "histoire-heritage",
+        "label": "Héritage",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "81–89",
+              "col": "Historique de l'arme",
+              "sum": "24850a87345f78ce"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "heritage"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 90,
+        "max": 96,
+        "id": "histoire-recherchee",
+        "label": "Recherchée",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "90–96",
+              "col": "Historique de l'arme",
+              "sum": "6cab1c6c33c6008f"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "recherchee"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 97,
+        "max": 100,
+        "id": "histoire-chargee-d-histoire",
+        "label": "Chargée d’histoire",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "97–00",
+              "col": "Historique de l'arme",
+              "sum": "cb90666b7ac9c5c2"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "histoires-d-arme-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "histoires-d-arme-magique"
+            }
           }
         ]
       }
