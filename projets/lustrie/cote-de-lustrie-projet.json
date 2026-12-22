@@ -4616,7 +4616,13 @@
          }
         ],
         "graine": 70243,
-        "densite": 70
+        "densite": 70,
+        "milieu": {
+         "id": "marais"
+        },
+        "provenanceDuMilieu": {
+         "maison": "Un marais de Lustrie n’est pas tempéré, MyEdO/game#7466."
+        }
        },
        {
         "id": "marais-de-swamp-town",
@@ -4692,7 +4698,13 @@
          }
         ],
         "graine": 70245,
-        "densite": 70
+        "densite": 70,
+        "milieu": {
+         "id": "marais"
+        },
+        "provenanceDuMilieu": {
+         "maison": "Un marais de Lustrie n’est pas tempéré, MyEdO/game#7466."
+        }
        },
        {
         "id": "ilot-de-port-reaver",
@@ -11657,7 +11669,13 @@
       }
      ],
      "graine": 34387,
-     "densite": 70
+     "densite": 70,
+     "milieu": {
+      "id": "marais"
+     },
+     "provenanceDuMilieu": {
+      "maison": "Un marais de Lustrie n’est pas tempéré, MyEdO/game#7466."
+     }
     },
     {
      "id": "tourbieres-mordantes",
@@ -11705,7 +11723,13 @@
       }
      ],
      "graine": 2067,
-     "densite": 70
+     "densite": 70,
+     "milieu": {
+      "id": "marais"
+     },
+     "provenanceDuMilieu": {
+      "maison": "Un marais de Lustrie n’est pas tempéré, MyEdO/game#7466."
+     }
     },
     {
      "id": "bourbier-puant",
@@ -11753,7 +11777,13 @@
       }
      ],
      "graine": 17377,
-     "densite": 70
+     "densite": 70,
+     "milieu": {
+      "id": "marais"
+     },
+     "provenanceDuMilieu": {
+      "maison": "Un marais de Lustrie n’est pas tempéré, MyEdO/game#7466."
+     }
     },
     {
      "id": "marais-des-piranhas",
@@ -11801,7 +11831,13 @@
       }
      ],
      "graine": 36872,
-     "densite": 70
+     "densite": 70,
+     "milieu": {
+      "id": "marais"
+     },
+     "provenanceDuMilieu": {
+      "maison": "Un marais de Lustrie n’est pas tempéré, MyEdO/game#7466."
+     }
     },
     {
      "id": "marais-des-moustiques",
@@ -11849,7 +11885,13 @@
       }
      ],
      "graine": 9737,
-     "densite": 70
+     "densite": 70,
+     "milieu": {
+      "id": "marais"
+     },
+     "provenanceDuMilieu": {
+      "maison": "Un marais de Lustrie n’est pas tempéré, MyEdO/game#7466."
+     }
     },
     {
      "id": "marais-de-la-verole",
@@ -11897,7 +11939,13 @@
       }
      ],
      "graine": 3140,
-     "densite": 70
+     "densite": 70,
+     "milieu": {
+      "id": "marais"
+     },
+     "provenanceDuMilieu": {
+      "maison": "Un marais de Lustrie n’est pas tempéré, MyEdO/game#7466."
+     }
     },
     {
      "id": "marais-de-sang",
@@ -11945,7 +11993,13 @@
       }
      ],
      "graine": 75670,
-     "densite": 70
+     "densite": 70,
+     "milieu": {
+      "id": "marais"
+     },
+     "provenanceDuMilieu": {
+      "maison": "Un marais de Lustrie n’est pas tempéré, MyEdO/game#7466."
+     }
     },
     {
      "id": "tourbieres-de-feu",
@@ -11993,7 +12047,13 @@
       }
      ],
      "graine": 7448,
-     "densite": 70
+     "densite": 70,
+     "milieu": {
+      "id": "marais"
+     },
+     "provenanceDuMilieu": {
+      "maison": "Un marais de Lustrie n’est pas tempéré, MyEdO/game#7466."
+     }
     },
     {
      "id": "marais-tourbillonnants",
@@ -12041,7 +12101,13 @@
       }
      ],
      "graine": 79899,
-     "densite": 70
+     "densite": 70,
+     "milieu": {
+      "id": "marais"
+     },
+     "provenanceDuMilieu": {
+      "maison": "Un marais de Lustrie n’est pas tempéré, MyEdO/game#7466."
+     }
     },
     {
      "id": "bassins-de-xlaxgot",
