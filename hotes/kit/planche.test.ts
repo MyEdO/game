@@ -17,7 +17,7 @@ const OUTILS = new Set([
   'commerce', 'lieuDeCommerce', 'suiteDuCommerce', 'contexteDuMarche', 'repriseDuMarche',
   'enTeteDuComptoir', 'pagesDuComptoir', 'tableauDuComptoir', 'etapeDuComptoir', 'decorDuMarche', 'pagesDeLEchoppe',
   'halle', 'marchandage', 'halteDeNuit', 'pagesDuPort', 'routeDeVoyage',
-  'decisionDuGroupe', 'vignette', 'frise', 'arrivee', 'bordDuNavire', 'dossier', 'carnet', 'offresDe', 'annoncesDuService', 'sauvegardes', 'menuDeLaPartie', 'ecranTitre', 'instantRepris', 'rondDuMenu', 'ecranDesOptions', 'feuilletDuClic', 'suivreLaPrise', 'pageDuClic', 'repartirLesRegles', 'auxSeparateurs', 'pionDuDecor',
+  'decisionDuGroupe', 'vignette', 'frise', 'arrivee', 'bordDuNavire', 'dossier', 'carnet', 'offresDe', 'annoncesDuService', 'sauvegardes', 'salon', 'ecrireLeCode', 'menuDeLaPartie', 'ecranTitre', 'instantRepris', 'rondDuMenu', 'ecranDesOptions', 'feuilletDuClic', 'suivreLaPrise', 'pageDuClic', 'repartirLesRegles', 'auxSeparateurs', 'pionDuDecor',
   'filtrerLesDomaines', 'filtrerLeVolet', 'pourLeFiltre',
   'barreDEdition', 'voletsDEdition', 'logiqueDuVoletDeCarte', 'inspecteurDEdition',
   'echelleDeLaScene', 'ancrerLeCadre', 'estUnePlanche', 'choisirUnePlanche', 'choisirUnFichier',

@@ -3,7 +3,7 @@ import { domainesDeLaPartie } from '../../src/hote/domaines';
 import { motifsDesPlans, type Entite, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { quandDuMonde } from '../../src/hote/projection';
-import { jouerLeJeu, type CoupJoue } from '../../src/hote/jouerLeJeu';
+import { jouerLeJeu, refusDesResultats, type CoupJoue } from '../../src/hote/jouerLeJeu';
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { coeurARouvrir } from '../../src/hote/groupe';
 import { ouvrirLaPartieJoueur } from '../../src/hote/joueurDeCampagne';
@@ -124,7 +124,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const poserLeCoup = (c: CoupJoue) => {
       panneau = c.panneau;
       journal.push(...c.journal);
-      for (const r of c.resultats) if (r.refus) throw new Error(r.refus);
+      const raison = refusDesResultats(o, c.resultats);
+      if (raison) throw new Error(raison);
     };
     /** Joue la première rencontre du tour en attente, aux dés du monde ou, le groupe s'y battant, dans l'écran de combat,
      *  qui en rend l'issue au monde. MyEdO/game#7024 */

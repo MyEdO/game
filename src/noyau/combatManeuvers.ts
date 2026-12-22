@@ -114,8 +114,7 @@ import { groupAdvantage } from '../engine/advantagePool';
 import { bus, EVT } from './bus';
 import { t } from '../i18n';
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
-import { campDuJet, entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
-import { refusDit } from './codex/refus';
+import { campDuJet, entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, type RefusDuCanal } from '../engine/journal';
 import type { TrappingResolver } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
@@ -258,16 +257,16 @@ export function gratuiteDeLaPrise(battle: BattleState, c: Combatant, foe: Combat
 /** Pourquoi `c` ne peut pas payer le Test opposé de l'Empoignade avec `foe` : la prise déjà résolue ce tour
  *  (`cleDeLaPriseResolue`), l'Action (`refusActionIndisponible`, `refusPriereImposee`), ou la gratuite `membre` du
  *  Tentacule qui le tient (`gratuiteDeLaPrise`). LDB 14 l.161 ; LDB 40 l.74 ; LDB 85 l.405 */
-export function refusDuPrixDeLEmpoignade(battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusDuPrixDeLEmpoignade(battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   if (c.freeAttacksThisTurn?.[cleDeLaPriseResolue(foe)]) return t('agate.grappleResolved');
-  if (!membre) return refusActionIndisponible(battle, c, cat) ?? refusDit(refusPriereImposee(c), cat);
+  if (!membre) return refusActionIndisponible(battle, c, cat) ?? refusPriereImposee(c);
   return gratuiteDeLaPrise(battle, c, foe, cat)?.kind === membre ? refusHorsDEtatDAgir(c, cat) : t('offre.sansCandidatDuContexte');
 }
 
 /** Pourquoi `c` ne peut pas ouvrir l'Empoignade avec `foe` par l'offre `membre` : `foe` n'est pas son partenaire
  *  (`grappleActionEligible`), ou ni briser (`voieDEmpoignade`) ni le prix du Test (`refusDuPrixDeLEmpoignade`) ne lui
  *  sont ouverts. Verdict de l'offre, du survol et du clic. LDB 14 l.161 ; CRB 036 l.225 */
-export function refusDEmpoignade(battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusDEmpoignade(battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   if (!grappleActionEligible(c, foe, cat)) return t('offre.sansCandidatDuContexte');
   return voieDEmpoignade(c, foe, !!refusActionDepensee(battle), false, cat) ? null : refusDuPrixDeLEmpoignade(battle, c, foe, membre, cat);
 }

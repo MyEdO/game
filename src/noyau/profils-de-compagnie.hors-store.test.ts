@@ -30,6 +30,7 @@ import { makeRNG } from '../engine/dice';
 import { cleDeProgression } from '../engine/modeleDeProgression';
 import { poserLeLancement } from './lancementDeScenario';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
+import type { RefusDuCanal, RaisonDuRefus } from '../engine/journal';
 
 const SOURCE = { book: 'livre-de-base' as const, page: 1 };
 const CATALOGUE = catalogueDeTest({
@@ -71,8 +72,8 @@ const PROFIL: ProfilDeCompagnie = { effectif: 1, recrues: [RECRUE], periode: 7 *
 const derniere = (s: Pick<EtatDeJeu, 'compagnies'>) => s.compagnies[s.compagnies.length - 1];
 const avec = (recrue: Partial<RecrueDuProfil>): ProfilDeCompagnie => ({ ...PROFIL, recrues: [{ ...RECRUE, ...recrue }] });
 /** Le refus du budget `px`, `or`, `argent`, `cuivre` de la recrue chasseur. */
-const budgetRefuse = (px: number, or: number, argent: number, cuivre: number) =>
-  `carrière « chasseur » : ${t('refus.budgetInvalide', { px, or, argent, cuivre })}`;
+const budgetRefuse = (px: number, or: number, argent: number, cuivre: number): RaisonDuRefus =>
+  ({ motif: 'budgetDeLaRecrue', carriere: { id: 'chasseur' }, raison: { motif: 'budgetInvalide', px, argent: { gold: or, silver: argent, brass: cuivre } } });
 
 describe('la frontière du profil de compagnie', () => {
   it('admet un profil dont recrues, période et récompense tiennent', () => {
@@ -102,7 +103,7 @@ describe('la frontière du profil de compagnie', () => {
     ['valeur non entière', { ...PROFIL, recompense: { bareme: 'bonus', valeur: 30.5 } }, 'le poste « bonus » exige une valeur entière entre 25 et 50 PX.'],
     ['valeur sur un poste fixe', { ...PROFIL, recompense: { bareme: 'survie', valeur: 50 } }, 'le poste « survie » vaut 50 PX : aucune valeur à choisir.'],
   ] as const)('refuse %s', (_cas, profil, refus) => {
-    expect(refusDuProfil(profil, CATALOGUE, null)).toBe(refus);
+    expect(refusDuProfil(profil, CATALOGUE, null)).toEqual(refus);
   });
 
   /** Le profil de base, à l'allure `heuresParJour`. */
@@ -163,7 +164,7 @@ describe('la frontière du profil de compagnie', () => {
       } finally { partie.fermer(); }
     };
     expect(() => charger(12)).not.toThrow();
-    expect(() => charger(10)).toThrow(`chargerLeProjet : profil de compagnie « errants » refusé : ${t('profil.allure', { heures: 11 })}`);
+    expect(() => charger(10)).toThrow(`chargerLeProjet : profil de compagnie « errants » refusé : ${JSON.stringify(t('profil.allure', { heures: 11 }))}`);
   });
 
   it('la sauvegarde rouverte juge l’allure sur la carte de la save : 11 h refusées sous 10, et ferme la partie (MyEdO/game#5803)', () => {
@@ -215,7 +216,7 @@ describe('le pilotage d’une compagnie', () => {
     const avant = banc.getState().compagnies;
     banc.getState().creerLaCompagnie('Bande', 'inconnu');
     const s = banc.getState();
-    expect([s.compagnies, s.refus?.texte]).toEqual([avant, t('refus.profilInconnu')]);
+    expect([s.compagnies, s.refus?.raison]).toEqual([avant, { motif: 'profilInconnu' }]);
   });
 
   it('la sauvegarde rouverte perd le pilotage d’un profil que le jeu ne déclare plus, le reste de la compagnie intact, et le nomme dans ses retraits', () => {
@@ -257,14 +258,14 @@ describe('la fiche d’un PNJ, engagée sous le cœur de la partie (CRB 116 l.7,
   /** Le profil d'une seule recrue engagée par la fiche `fiche`. */
   const deLaFiche = (fiche: FicheDeCreature): ProfilDeCompagnie<Livre> => ({ ...PROFIL, recrues: [{ fiche }] } as ProfilDeCompagnie<Livre>);
   /** Le refus de recruter la fiche `fiche` dans une partie du banc sous le cœur 5e. */
-  const refusDeLaRecrueAuBanc = (fiche: FicheDeCreature): string | null => {
+  const refusDeLaRecrueAuBanc = (fiche: FicheDeCreature): RefusDuCanal | null => {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUE_5E });
     return refusDeRecruter(banc.getState(), { fiche });
   };
 
   it.each([
     ['une fiche de créature sans parcours s’engage sous le cœur 5e', { ref: BETE_DE_FIXTURE }, null],
-    ['une fiche inconnue est refusée comme telle', { ref: 'bete-absente' }, t('refus.ficheInconnue', { id: 'bete-absente' })],
+    ['une fiche inconnue est refusée comme telle', { ref: 'bete-absente' }, { motif: 'ficheInconnue', id: 'bete-absente' }],
     ['une fiche à parcours de carrière s’engage sous le cœur 5e', { ref: BETE_DE_FIXTURE, parcours: { carrieres: { chasseur: 1 } } }, null],
   ] as const)('%s : même verdict au recrutement et à l’ouverture', (_cas, fiche, refus) => {
     expect([refusDeLaRecrueAuBanc(fiche), refusDuProfil(deLaFiche(fiche), CATALOGUE_5E, null)]).toEqual([refus, refus]);

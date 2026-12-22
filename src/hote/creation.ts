@@ -687,7 +687,7 @@ export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] &
   const bloquante = atteignables[atteignables.length - 1];
   let profil: Puce[] | undefined;
   const faits = () => (profil ??= pucesDuProfil(faitsDuProfil(brouillon, cat), cat));
-  const etapes = pages.map((p) => bouton(p, t(`crea.page.${p}`), { geste: 'page', args: [p] }, atteignables.includes(p) ? null : refusDeLaPage(brouillon, bloquante, cat), p === page));
+  const etapes = pages.map((p) => bouton(p, t(`crea.page.${p}`), { geste: 'page', args: [p] }, refusDit(atteignables.includes(p) ? null : refusDeLaPage(brouillon, bloquante, cat), cat), p === page));
   return {
     'groupe.gestes': [{ ...creer, page: herosEnCreation(brouillon, page, cat) }],
     'creation.titre': [{ ...ligne('page', t('ecran.creation.page', { page: t(`crea.page.${page}`), rang: rang + 1, total: pages.length })), etapes }],
@@ -695,8 +695,8 @@ export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] &
     'creation.gestes': [
       ...(precedente ? [bouton('precedente', t('ecran.creation.precedent'), { geste: 'page', args: [precedente] })] : []),
       suivante
-        ? bouton('suivante', t('ecran.creation.suivant'), { geste: 'page', args: [suivante] }, refus, false, refus === null)
-        : bouton('engager', t('ecran.creation.engager'), { geste: 'engager', args: [] }, refus, false, refus === null),
+        ? bouton('suivante', t('ecran.creation.suivant'), { geste: 'page', args: [suivante] }, refusDit(refus, cat), false, refus === null)
+        : bouton('engager', t('ecran.creation.engager'), { geste: 'engager', args: [] }, refusDit(refus, cat), false, refus === null),
     ],
   };
 }

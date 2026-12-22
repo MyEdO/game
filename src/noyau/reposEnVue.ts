@@ -5,6 +5,7 @@
  * l'attend cette nuit ; enfin la note de la halte et la bourse qui la paie. Lecteur PUR, lu par la projection des hôtes
  * (`hote/projection.ts`).
  */
+import type { RefusDuCanal } from '../engine/journal';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
@@ -28,7 +29,7 @@ import type { ValeurDuReglage } from './reglages';
 
 /** Une valeur d'un choix d'un dormeur : son id, son libellé (une chambre nomme ceux qui y dorment avec lui), le geste qui
  *  la prend, si c'est la sienne et la raison qui la ferme. */
-interface ValeurDeRepos { valeur: ValeurDuReglage['valeur']; libelle: string; geste: GesteDuNoyau; choisie: boolean; refus: string | null }
+interface ValeurDeRepos { valeur: ValeurDuReglage['valeur']; libelle: string; geste: GesteDuNoyau; choisie: boolean; refus: RefusDuCanal | null }
 
 /** Un choix d'un dormeur : son nom, puis chaque valeur que le lieu lui offre. */
 interface ChoixDeRepos<V extends ValeurDeRepos = ValeurDeRepos> { libelle: string; valeurs: V[] }

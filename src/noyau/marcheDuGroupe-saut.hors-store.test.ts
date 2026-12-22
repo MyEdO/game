@@ -31,7 +31,7 @@ function auBord(m: number) {
 }
 const depart = { x: 1, y: 1, z: 1 };
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
-const derniereLigne = () => banc.getState().refus?.texte;
+const derniereLigne = () => banc.getState().refus?.raison;
 
 describe('sauter — LDB 15 l.76', () => {
   it('dans la portée libre (Mouvement/3 m) : le groupe franchit d’office, sans Test', () => {

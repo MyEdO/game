@@ -11,7 +11,7 @@ import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone, type portrait a
 import { mention, separateur, type GenreDeChose } from './listes';
 import { d10, sceau, suivreLaPrise, type Reserve } from './marques';
 import { defile, type LecteurDeTable } from './pages';
-import { champ, segments } from './saisies';
+import { champ, ecrireLeCode, segments } from './saisies';
 import { etiquette, glose, ligne, nom, rubrique } from './textes';
 import { sensDuJet } from './jet';
 
@@ -552,7 +552,7 @@ export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => vo
     ev.preventDefault();
     if (form.querySelector('[data-a="formulaire"]:enabled')) jouer(appelDuFormulaire(form));
   });
-  racine.addEventListener('input', (ev) => suivreLaPrise(ev.target));
+  racine.addEventListener('input', (ev) => { suivreLaPrise(ev.target); ecrireLeCode(ev.target); });
   // Un formulaire écrit (`data-a="ecrit"`) se joue dès que sa saisie est écrite : Entrée, ou le champ quitté.
   racine.addEventListener('change', (ev) => {
     const ecrit = ev.target instanceof HTMLInputElement ? ev.target.closest<HTMLElement>('form[data-a="ecrit"]') : null;

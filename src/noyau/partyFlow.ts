@@ -3,7 +3,7 @@
  * `(get, set)` que combatFlow : équipement (équiper/transférer), avancement PX
  * (caractéristiques/compétences/talents/carrière, prothèses), consommables de fiche, butin.
  */
-import { entreeDeGeste, type Designe, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { entreeDeGeste, type Designe, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait, type RefusDuCanal } from '../engine/journal';
 import { Combatant, CharKey, ItemInstance, MAINS, type EffectSource, type Main } from '../engine/types';
 import type { PorteurDeStatut } from '../engine/social';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -134,7 +134,6 @@ import {
   soloPayer,
   totalDesBourses,
 } from './bourseFlow';
-import { humanizeRefus, refusDit } from './codex/refus';
 import { gagesHebdo, semaineCourante } from '../engine/gages';
 import { entreeDeFait, faitDAcquis, faitDArgent, faitDeGages, faitDePossession, faitDePx, objetPossede, type FaitDAcquis } from '../engine/faits';
 import { ensureBourse, bourseOf, withBourseMoney } from '../engine/bourse';
@@ -272,12 +271,12 @@ export function refusDePorter(c: Combatant, uid: string, cat: Catalogue = catalo
  *  (`recomputeLoadout`, réservé aux Combatant : une possession n'a pas de loadout d'arme). Une arme se tient en main
  *  par `garnirLaPanoplie`. */
 export function equiperLObjet(get: Get, set: Set, uid: string, porte: boolean): void {
-  if (refuseSi(get, set, (s) => refusDit(refusDInventaire(s)))) return;
+  if (refuseSi(get, set, (s) => refusDInventaire(s))) return;
   const carrierId = porteurDuGroupe(get, set, uid);
   if (!carrierId) return;
   const etat = get();
   const porteur = resolveCarrier(etat, carrierId);
-  if (porte && porteur?.kind === 'heros' && refuseSi(get, set, () => refusDit(refusDePorter(porteur.hero, uid, etat.catalogue), etat.catalogue))) return;
+  if (porte && porteur?.kind === 'heros' && refuseSi(get, set, () => refusDePorter(porteur.hero, uid, etat.catalogue))) return;
   let msg: EntreeDuJournal | null = null;
   set((s: Jeu & Partial<CatalogueDeLaPartie>) => {
     const carrier = resolveCarrier(s, carrierId);
@@ -325,7 +324,7 @@ function applyStow(
 
 /** Même patron qu'`equiperLObjet` (clone + recomputeLoadout réservé au héros) — porteur héros OU possession. */
 export function rangerLObjet(get: Get, set: Set, uid: string, containerUid: string | null): void {
-  if (refuseSi(get, set, (s) => refusDit(refusDInventaire(s)))) return;
+  if (refuseSi(get, set, (s) => refusDInventaire(s))) return;
   const carrierId = porteurDuGroupe(get, set, uid);
   if (!carrierId) return;
   let r: ReturnType<typeof applyStow> | null = null;
@@ -354,7 +353,7 @@ export function rangerLObjet(get: Get, set: Set, uid: string, containerUid: stri
   });
   const issue = r as ReturnType<typeof applyStow> | null;
   if (issue?.moved) get().ecrireAuJournal(issue.msg);
-  else if (issue?.refus) refuserGeste(get, set, humanizeRefus(issue.refus, get().catalogue));
+  else if (issue?.refus) refuserGeste(get, set, issue.refus);
 }
 
 /** Applique une mutation de loadout à un héros (clone + recompute), même pattern qu'equiperLObjet. */
@@ -370,7 +369,7 @@ function mutLoadout(set: Set, heroId: string, fn: (c: Combatant, cat: Catalogue)
 
 /** Applique `fn` au loadout du héros, sauf refus d'inventaire (`refusDInventaire`), qui se DIT. */
 function gesteDeSet(get: Get, set: Set, heroId: string, fn: (c: Combatant, cat: Catalogue) => void): void {
-  if (refuseSi(get, set, (s) => refusDit(refusDInventaire(s)))) return;
+  if (refuseSi(get, set, (s) => refusDInventaire(s))) return;
   mutLoadout(set, heroId, fn);
 }
 
@@ -394,7 +393,7 @@ export function refusDeSupprimerSet(s: Pick<Jeu, 'battle'> & Partial<CatalogueDe
 export function supprimerLaPanoplie(get: Get, set: Set, heroId: string, id: string): void {
   const hero = membreParId(get(), heroId);
   const refus: RaisonDuRefus | null = hero ? refusDeSupprimerSet(get(), hero, id) : { motif: 'horsDesPlaces' };
-  if (refus) return void refuserGeste(get, set, humanizeRefus(refus, get().catalogue));
+  if (refus) return void refuserGeste(get, set, refus);
   mutLoadout(set, heroId, (c) => loadoutDelete(c, id));
 }
 /** Refus de tenir `uid` (ou de vider l'emplacement, `null`) dans la main `slot` du set `loadoutId` : la
@@ -428,7 +427,7 @@ export function refusEmplacementDeMain(
 export function garnirLaPanoplie(get: Get, set: Set, heroId: string, id: string, slot: Main, uid: string | null): void {
   const hero = membreParId(get(), heroId);
   const refus: RaisonDuRefus | null = hero ? refusEmplacementDeMain(get(), hero, id, slot, uid) : { motif: 'horsDesPlaces' };
-  if (refus) return void refuserGeste(get, set, humanizeRefus(refus, get().catalogue));
+  if (refus) return void refuserGeste(get, set, refus);
   mutLoadout(set, heroId, (c, cat) => loadoutSetSlot(c, id, slot, uid, cat));
 }
 
@@ -437,7 +436,7 @@ export function garnirLaPanoplie(get: Get, set: Set, heroId: string, id: string,
  *  reste réservé aux Combatant (armes actives) — une possession n'a pas de loadout. En combat, rien ne
  *  change de mains (`refusDInventaire`) : un don à sa mule contournerait le verrou d'`equiperLObjet`. */
 export function transmettreLObjet(get: Get, set: Set, uid: string, toCarrierId: string): void {
-  if (refuseSi(get, set, (s) => refusDit(refusDInventaire(s)))) return;
+  if (refuseSi(get, set, (s) => refusDInventaire(s))) return;
   const fromCarrierId = porteurDuGroupe(get, set, uid);
   if (!fromCarrierId) return;
   const state = get();
@@ -446,11 +445,11 @@ export function transmettreLObjet(get: Get, set: Set, uid: string, toCarrierId: 
   const to = resolveCarrier(state, toCarrierId);
   const fromItems = from.kind === 'heros' ? (from.hero.items ?? []) : from.possession.items;
   const item = fromItems.find((i) => i.uid === uid)!;
-  if (!to) return void refuserGeste(get, set, humanizeRefus({ motif: 'giveNotFound' }, cat));
+  if (!to) return void refuserGeste(get, set, { motif: 'giveNotFound' });
   const objet = dataLabel(item.label);
-  if (fromCarrierId === toCarrierId) return void refuserGeste(get, set, humanizeRefus({ motif: 'giveSelf', porteur: nomDuPorteur(from, cat), objet }, cat));
+  if (fromCarrierId === toCarrierId) return void refuserGeste(get, set, { motif: 'giveSelf', porteur: nomDuPorteur(from, cat), objet });
   if (!carriersColocated(porteurLocalise(state, from), porteurLocalise(state, to))) {
-    return void refuserGeste(get, set, humanizeRefus({ motif: 'giveNotColocated', porteur: nomDuPorteur(from, cat), destinataire: nomDuPorteur(to, cat), objet }, cat));
+    return void refuserGeste(get, set, { motif: 'giveNotColocated', porteur: nomDuPorteur(from, cat), destinataire: nomDuPorteur(to, cat), objet });
   }
   const { patch, faits } = patchDuTransfert(state, [{ de: fromCarrierId, vers: toCarrierId, lot: lotDeLObjet(fromItems, uid) }], cat, { libelle: t('pf.don') });
   set(patch);
@@ -467,7 +466,7 @@ export function poserLApparence(get: Get, set: Set, uid: string, apparence: stri
   const cat = catalogueDu(etat);
   const resolveTrapping = objetDuNarratif(etat.campaignNarratif, cat);
   const it = membreParId(etat, heroId)!.items!.find((i) => i.uid === uid)!;
-  if (!it.trappingId) return void refuserGeste(get, set, humanizeRefus({ motif: 'apparenceSansCatalogue', objet: dataLabel(it.label) }, cat));
+  if (!it.trappingId) return void refuserGeste(get, set, { motif: 'apparenceSansCatalogue', objet: dataLabel(it.label) });
   const proposition = { ...it };
   const choixAdmis = choisirApparenceDObjet(proposition, apparence, resolveTrapping, cat);
   const formeActuelle = it.shape?.id;
@@ -477,7 +476,7 @@ export function poserLApparence(get: Get, set: Set, uid: string, apparence: stri
     entreeDe('apparences', formeProposee, cat)?.formeFixeeALaNaissance
   );
   if (!choixAdmis || changementDeFormeFixee) {
-    return void refuserGeste(get, set, humanizeRefus({ motif: 'apparenceNonAdmise', objet: dataLabel(it.label) }, cat));
+    return void refuserGeste(get, set, { motif: 'apparenceNonAdmise', objet: dataLabel(it.label) });
   }
   mutLoadout(set, heroId, (c) => {
     choisirApparenceDObjet(c.items!.find((i) => i.uid === uid)!, apparence, resolveTrapping, cat);
@@ -516,7 +515,7 @@ export function crediterLesPx(get: Get, set: Set, ids: readonly string[], montan
  *  refus. */
 export function depenserPx(get: Get, set: Set, heroId: string, depense: (h: Combatant) => Combatant, source: SourceDuFait | undefined): boolean {
   const refus = refusDepensePx(get());
-  if (refus) return !refuserGeste(get, set, humanizeRefus(refus, get().catalogue));
+  if (refus) return !refuserGeste(get, set, refus);
   const avant = membreParId(get(), heroId)?.xp ?? 0;
   set((s) => ecrireActeur(s, heroId, depense));
   const apres = membreParId(get(), heroId);
@@ -536,22 +535,22 @@ export type GesteDAchatDeProgression<V extends VerbeDAchatDeProgression = VerbeD
 type ResolutionDAchat = {
   heros: Combatant; cout: number; acquis: FaitDAcquis; corruption?: number;
   mutation?: { carriere: string; niveau: number; risque: MutationDEntreeDeNiveau };
-} | { refus: string };
+} | { refus: RefusDuCanal };
 
 /** La remise de PX d'un achat, appliquée au seul sort (ACE 12 l.55). */
 type OptionsDAchat = { discountXp?: number };
 
 function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste: GesteDAchatDeProgression, opts: OptionsDAchat = {}): ResolutionDAchat {
   const refus = refusDepensePx(s);
-  if (refus) return { refus: humanizeRefus(refus, catalogueDu(s)) };
+  if (refus) return { refus };
   switch (geste.verbe) {
     case 'acheterLaCaracteristique': return resoudreAchatDeCaracteristique(s, heros, geste.args[1]);
     case 'acheterLaCompetence': return resoudreAchatDeCompetence(s, heros, geste.args[1]);
     case 'acheterLeTalent': return resoudreAchatDeTalent(heros, geste.args[1], catalogueDu(s));
     case 'entrainerLaMainSecondaire': {
       const offre = entrainementDeLaMain(heros, catalogueDu(s));
-      if (!offre) return { refus: humanizeRefus({ motif: 'mainSansEntrainement', qui: nomDe(heros) }, catalogueDu(s)) };
-      if (offre.refus) return { refus: humanizeRefus(offre.refus, catalogueDu(s)) };
+      if (!offre) return { refus: { motif: 'mainSansEntrainement', qui: nomDe(heros) } };
+      if (offre.refus) return { refus: offre.refus };
       const { perte, cout, rang } = offre;
       const apres = { ...heros };
       acheterLaReeducation(apres, perte, rang, cout);
@@ -567,7 +566,7 @@ function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste:
  *  se refuse, son Test n'étant pas simulé. LDB 19 l.70 */
 export function simulerAchatsDeProgression(
   s: EtatDAvancement, heros: Combatant, gestes: readonly GesteDAchatDeProgression[],
-): { heros: Combatant; couts: number[]; refus: string | null } {
+): { heros: Combatant; couts: number[]; refus: RefusDuCanal | null } {
   const cat = catalogueDu(s);
   let courant = heros;
   const couts: number[] = [];
@@ -577,7 +576,7 @@ export function simulerAchatsDeProgression(
     if ('refus' in achat) return { heros: courant, couts, refus: achat.refus };
     const corruption = achat.corruption && recoitLaCorruption(achat.heros, cat) ? achat.corruption : 0;
     const apres = corruption ? { ...achat.heros, corruption: (achat.heros.corruption ?? 0) + corruption } : achat.heros;
-    if (corruption && corruptionThresholdExceeded(apres, cat)) return { heros: courant, couts, refus: humanizeRefus({ motif: 'seuilDeCorruption', qui: nomDe(courant) }, cat) };
+    if (corruption && corruptionThresholdExceeded(apres, cat)) return { heros: courant, couts, refus: { motif: 'seuilDeCorruption', qui: nomDe(courant) } };
     courant = apres;
     courant.wounds = blessuresReconciliees(courant, cat);
     couts.push(achat.cout);
@@ -589,7 +588,7 @@ export function simulerAchatsDeProgression(
  *  et ouvre le dé de la mutation de son Niveau neuf (`ouvrirLaMutationDEntreeDeNiveau`). Rend `true` quand il est fait. */
 export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDeProgression, opts: OptionsDAchat = {}): boolean {
   let acquis: FaitDAcquis | null = null;
-  let refus: string | null = null;
+  let refus: RefusDuCanal | null = null;
   let corruption = 0;
   let mutation: Extract<ResolutionDAchat, { heros: Combatant }>['mutation'];
   if (!depenserPx(get, set, geste.args[0], (heros) => {
@@ -624,10 +623,10 @@ function resoudreAchatDeCaracteristique(s: EtatDAvancement, heros: Combatant, ch
   const inC = inCareerChar(careerCtx(heros, cat).careerChars, char);
   const cible = { kind: 'caracteristique', char } as const;
   const refus = refusDAugmentation(s, heros, cible, inC);
-  if (refus) return { refus: humanizeRefus(refus, cat) };
+  if (refus) return { refus };
   const clone = structuredClone(heros);
   const r = engineBuyCharAdvance(clone, char, inC, cat);
-  if (!r.ok) return { refus: humanizeRefus({ motif: 'progressionRefusee', qui: nomDe(clone), quoi: cible, raison: r.reason }, cat) };
+  if (!r.ok) return { refus: { motif: 'progressionRefusee', qui: nomDe(clone), quoi: cible, raison: r.reason } };
   return { heros: clone, cout: r.cost, acquis: faitDAcquis(clone, { quoi: 'caracteristique', caracteristique: { id: char } }, !inC) };
 }
 
@@ -643,14 +642,14 @@ function resoudreAchatDeCompetence(s: EtatDAvancement, heros: Combatant, skill: 
   const known = heros.skills.some((sk) => sk.id === skillId && memeSpecialisation(sk.spec, spec));
   const { statut: status, remise: discount } = competenceEnCarriere(heros, ctx.sSlots, ctx.designations, skillId, spec, cat);
   const inC = status != null;
-  if (!known && !inC) return { refus: humanizeRefus({ motif: 'skillNotAcquirable', qui: nomDe(heros), competence: skill }, cat) };
+  if (!known && !inC) return { refus: { motif: 'skillNotAcquirable', qui: nomDe(heros), competence: skill } };
   const cible = { kind: 'competence', competence: skill } as const;
   const refus = refusDAugmentation(s, heros, cible, inC, discount);
-  if (refus) return { refus: humanizeRefus(refus, cat) };
+  if (refus) return { refus };
   const clone = structuredClone(heros);
   if (!known) clone.skills.push({ id: skillId, spec, characteristic: skillCharacteristicById(skillId, cat), advances: 0 });
   const r = engineBuySkillAdvance(clone, skill, inC, discount, cat);
-  if (!r.ok) return { refus: humanizeRefus({ motif: 'progressionRefusee', qui: nomDe(clone), quoi: cible, raison: r.reason }, cat) };
+  if (!r.ok) return { refus: { motif: 'progressionRefusee', qui: nomDe(clone), quoi: cible, raison: r.reason } };
   if (status === 'free') {
     const slots = [...ctx.sSlots, ...ctx.tSlots];
     const slot = freeSlotFor(ctx.sSlots, ctx.designations, skillId, spec, slots, cat);
@@ -697,7 +696,7 @@ export function designerLeCreneau(get: Get, set: Set, heroId: string, slotKey: s
     return verdict.heros;
   }));
   if (msg) get().ecrireAuJournal(msg);
-  if (refus) refuserGeste(get, set, humanizeRefus(refus, cat));
+  if (refus) refuserGeste(get, set, refus);
 }
 
 export function acheterLeTalent(get: Get, set: Set, heroId: string, talent: RefDesignee): void {
@@ -710,13 +709,13 @@ function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catal
   const ctx = careerCtx(heros, cat);
   const slots = [...ctx.sSlots, ...ctx.tSlots];
   const status = talentEnCarriere(heros, ctx.tSlots, ctx.designations, talentId, spec, slots, cat);
-  if (!status) return { refus: humanizeRefus({ motif: 'talentOutOfCareer', qui: nomDe(heros), talent }, cat) };
+  if (!status) return { refus: { motif: 'talentOutOfCareer', qui: nomDe(heros), talent } };
   const refus = refusDAcquerirLeTalent(heros, talentId, spec, cat) ?? refusDePx(heros, coutDuTalent(heros, talentId, spec, cat));
-  if (refus) return { refus: humanizeRefus(refus, cat) };
+  if (refus) return { refus };
   const clone = structuredClone(heros);
   const maximaAvant = maximaDesReserves(clone, cat);
   const r = engineBuyTalent(clone, talentId, spec, cat);
-  if (!r.ok) return { refus: humanizeRefus({ motif: 'progressionRefusee', qui: nomDe(clone), quoi: { talent }, raison: r.reason }, cat) };
+  if (!r.ok) return { refus: { motif: 'progressionRefusee', qui: nomDe(clone), quoi: { talent }, raison: r.reason } };
   if (status === 'free') {
     const slot = freeSlotFor(ctx.tSlots, ctx.designations, talentId, spec, slots, cat);
     if (slot) designateSlot(clone, ctx.career, slot, talentId, spec, slots, cat);
@@ -731,7 +730,7 @@ function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catal
 /** LDB 46 l.14-20 ; LDB 10 l.704-708, l.714 ; ACE 12 l.55 */
 function resoudreAchatDuSort(heros: Combatant, spellId: string, opts: OptionsDAchat, cat: Catalogue): ResolutionDAchat {
   const refus = refusDAchatDuSort(heros, spellId, opts, cat);
-  if (refus) return { refus: humanizeRefus(refus, cat) };
+  if (refus) return { refus };
   const sp = entreeDe('spells', spellId, cat)!;
   const clone: Combatant = structuredClone(heros);
   const { full, cout } = prixDuSort(clone, sp, opts, cat)!;
@@ -747,7 +746,7 @@ function resoudreAchatDuSort(heros: Combatant, spellId: string, opts: OptionsDAc
  *  toute dépense de PX (`refusDepensePx`), puis `refusDAchatDuSort`. PUR. */
 export function gesteDAchatDuSort(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string, spellId: string): GesteFermable | null {
   const hero = membreParId(s, heroId);
-  return hero ? { geste: { verbe: 'acheterLeSort', args: [heroId, spellId] }, refus: refusDit(refusDepensePx(s) ?? refusDAchatDuSort(hero, spellId, undefined, catalogueDu(s)), catalogueDu(s)) } : null;
+  return hero ? { geste: { verbe: 'acheterLeSort', args: [heroId, spellId] }, refus: refusDepensePx(s) ?? refusDAchatDuSort(hero, spellId, undefined, catalogueDu(s)) } : null;
 }
 
 /** Achète un composant d'incantation lié à un Sort d'Arcane/Domaine CONNU du héros, payé sur sa Bourse
@@ -756,7 +755,7 @@ export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId:
   const etat = get();
   const cat = etat.catalogue;
   const hero = membreParId(etat, heroId);
-  if (!hero) return void refuserGeste(get, set, humanizeRefus({ motif: 'horsDesPlaces' }, cat));
+  if (!hero) return void refuserGeste(get, set, { motif: 'horsDesPlaces' });
   const refus = refusAchatDeComposant(hero, spellId, cat);
   if (refus) return void refuserGeste(get, set, refus);
   const sp = entreeDe('spells', spellId, cat)!;
@@ -799,9 +798,9 @@ function refusDuSortDuComposant(hero: Combatant, spellId: string, cat: Catalogue
 
 /** Refus d'acheter un composant pour `spellId` : la raison affichée, ou `null`. Verdict UNIQUE du geste
  *  `acheterLaComposante` et de la fiche. LDB 46 l.107-113 */
-export function refusAchatDeComposant(hero: Combatant, spellId: string, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusAchatDeComposant(hero: Combatant, spellId: string, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   const refus = refusDuSortDuComposant(hero, spellId, cat);
-  if (refus) return humanizeRefus(refus, cat);
+  if (refus) return refus;
   const sp = entreeDe('spells', spellId, cat)!;
   return refusDeBourse(hero, coutDuComposant(sp, cat), 'pf.componentTooExpensive', { spell: sp.label });
 }
@@ -823,7 +822,7 @@ export function designerLeComposant(get: Get, set: Set, uid: string, spellId: st
   const cat = etat.catalogue;
   const hero = membreParId(etat, heroId)!;
   const refus = refusDeDesignation(hero, uid, spellId, cat);
-  if (refus) return void refuserGeste(get, set, humanizeRefus(refus, cat));
+  if (refus) return void refuserGeste(get, set, refus);
   mutLoadout(set, heroId, (c) => {
     c.items!.find((i) => i.uid === uid)!.sortLie = spellId;
   });
@@ -862,11 +861,11 @@ export function gestesDeLaDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, heroId
   const prediction = heros.destinee;
   const decision = (texte: string, accord: boolean): GesteFermable => ({
     geste: { verbe: 'fixerLaDestinee', args: [heroId, texte, accord] },
-    refus: refusDit(refusDeFixerLaDestinee(s, heros), catalogueDu(s)),
+    refus: refusDeFixerLaDestinee(s, heros),
   });
   return {
     proposer: prediction === undefined
-      ? { geste: { verbe: 'ecrireLHistorique', args: [heroId] }, refus: refusDit(refusDeProposerLaDestinee(s, heroId, heros), catalogueDu(s)) }
+      ? { geste: { verbe: 'ecrireLHistorique', args: [heroId] }, refus: refusDeProposerLaDestinee(s, heroId, heros) }
       : null,
     decision: prediction?.nature === 'proposee'
       ? { accepter: decision(prediction.texte, true), refuser: decision(prediction.texte, false) }
@@ -876,20 +875,20 @@ export function gestesDeLaDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, heroId
 
 /** LDB 05 ; CRB 021 l.203 */
 export function ecrireLHistorique(get: Get, set: Set, heroId: string, patch: Parameters<ActionsDuNoyau['ecrireLHistorique']>[1]): void {
-  if (refuseSi(get, set, (s) => refusDit(refusDuBackground(s)))) return;
+  if (refuseSi(get, set, (s) => refusDuBackground(s))) return;
   const texte = patch.destinee === undefined ? undefined : normaliserLeTexteDeLaDestinee(patch.destinee);
   if (texte !== undefined) {
     const s = get();
-    if (refuseSi(get, set, () => refusDit(refusDeProposerLaDestinee(s, heroId, placeDuHeros(s, heroId)?.heros), catalogueDu(s)))) return;
+    if (refuseSi(get, set, () => refusDeProposerLaDestinee(s, heroId, placeDuHeros(s, heroId)?.heros))) return;
     if (!texte || texte.length > LONGUEUR_DE_LA_DESTINEE) {
-      refuserGeste(get, set, humanizeRefus({ motif: 'predictionHorsLongueur', max: LONGUEUR_DE_LA_DESTINEE }, catalogueDu(s)));
+      refuserGeste(get, set, { motif: 'predictionHorsLongueur', max: LONGUEUR_DE_LA_DESTINEE });
       return;
     }
   }
   const membre = membreParId(get(), heroId);
   const ferme = membre && (Object.keys(CASE_DU_CHAMP_D_HISTORIQUE) as ChampDHistorique[])
     .find((champ) => patch[champ] !== undefined && !champDHistoriqueOuvert(membre, champ));
-  if (ferme) return void refuserGeste(get, set, humanizeRefus({ motif: 'champFerme' }, get().catalogue));
+  if (ferme) return void refuserGeste(get, set, { motif: 'champFerme' });
   set((s) => ecrireActeur(s, heroId, (h) => ({
     ...h,
     motivation: patch.motivation ?? h.motivation,
@@ -904,10 +903,10 @@ export function ecrireLHistorique(get: Get, set: Set, heroId: string, patch: Par
 function fixerLaDestinee(get: Get, set: Set, heroId: string, texteAttendu: string, accord: boolean): void {
   const s = get();
   const heros = placeDuHeros(s, heroId)?.heros;
-  if (refuseSi(get, set, () => refusDit(refusDeFixerLaDestinee(s, heros), catalogueDu(s)))) return;
+  if (refuseSi(get, set, () => refusDeFixerLaDestinee(s, heros))) return;
   const prediction = heros?.destinee;
   if (prediction?.nature !== 'proposee' || prediction.texte !== normaliserLeTexteDeLaDestinee(texteAttendu)) {
-    refuserGeste(get, set, humanizeRefus({ motif: 'jetFerme', fermeture: 'choixAReprendre' }, s.catalogue));
+    refuserGeste(get, set, { motif: 'jetFerme', fermeture: 'choixAReprendre' });
     return;
   }
   set((etat) => ecrireActeur(etat, heroId, (h) => ({
@@ -1115,7 +1114,7 @@ export function entrainerLaProthese(get: Get, set: Set, uid: string): void {
     return clone;
   }, undefined)) return;
   if (acquis) get().ecrireAuJournal(entreeDeFait(garanti(membreParId(get(), heroId), heroId, 'porteur de la prothèse'), acquis));
-  if (refus) refuserGeste(get, set, humanizeRefus(refus, get().catalogue));
+  if (refus) refuserGeste(get, set, refus);
 }
 
 /** Change la carrière de `heroId` ; dans l'interlude, l'Activité qui porte le changement (`activiteDuChangement`) est
@@ -1137,7 +1136,7 @@ function resoudreChangementDeCarriere(s: EtatDAvancement, heros: Combatant, newC
   if (refus) return { refus };
   const risque = niveauNeuf(clone, newCareer, newLevel) ? entreeDe('careers', newCareer, cat)?.mutationALEntreeDeNiveau : undefined;
   const r = engineChangeCareer(clone, newCareer, newLevel, contexteDeChangement(clone, newCareer, newLevel, completed, cat));
-  if (!r.ok) return { refus: humanizeRefus({ motif: 'careerRefused', qui: nomDe(clone), raison: r.reason }, cat) };
+  if (!r.ok) return { refus: { motif: 'careerRefused', qui: nomDe(clone), raison: r.reason } };
   const carriere = { id: newCareer, nom: careerLabelFor({ career: newCareer, appearance: clone.appearance }, cat) };
   return { heros: clone, cout: r.cost, ...(risque ? { mutation: { carriere: newCareer, niveau: newLevel, risque } } : {}), acquis: faitDAcquis(clone, { quoi: 'carriere', carriere, niveau: newLevel }, false) };
 }
@@ -1146,7 +1145,7 @@ function resoudreChangementDeCarriere(s: EtatDAvancement, heros: Combatant, newC
  *  combat, le groupe est la file de combat, et `finalizeBattle` y reporte chaque combattant
  *  (`REPORT_DE_COMBATTANT`, #2312) — la composition ne change pas. Dit le refus, rend `true` s'il tombe. */
 function compositionRefusee(get: Get, set: Set, refus: RaisonDuRefus | null = refusComposition(get())): boolean {
-  return refus !== null && refuserGesteDuSiege(get, set, humanizeRefus(refus, get().catalogue));
+  return refus !== null && refuserGesteDuSiege(get, set, refus);
 }
 
 /** Raison du refus de composition (`compositionRefusee`), ou `null` — lue par l'écran d'équipe. */
@@ -1212,7 +1211,7 @@ function entreeDuRecrute(s: EtatDeLEntree, heroId: string | undefined, compagnie
  *  décide (`decidingSeat`) : le refus de son entrée (`entreeDuRecrute`) du héros qu'il bâtira, puis la raison qui refuse
  *  l'engagement lui-même (`verdictDEngagement`) ; `null` s'il se recrute. Verdict UNIQUE de `recruterLeHeros` et des
  *  écrans qui l'offrent. */
-export function refusDeRecruter(s: EtatDeLEntree, heros: HerosEngage, compagnie?: IdDeCompagnie): string | null {
+export function refusDeRecruter(s: EtatDeLEntree, heros: HerosEngage, compagnie?: IdDeCompagnie): RefusDuCanal | null {
   const recrue = recrutement(s, heros, compagnie);
   return 'refus' in recrue ? recrue.refus : null;
 }
@@ -1220,11 +1219,11 @@ export function refusDeRecruter(s: EtatDeLEntree, heros: HerosEngage, compagnie?
 /** Le recrutement de `heros` pour la compagnie `compagnie` par le siège qui décide : son entrée (`entreeDuRecrute`) et
  *  le héros engagé (`verdictDEngagement`), ou le refus de l'entrée puis celui de l'engagement. La résolution que
  *  `refusDeRecruter` et `recruterLeHeros` consomment. MyEdO/game#5251 */
-function recrutement(s: EtatDeLEntree, heros: HerosEngage, compagnie: IdDeCompagnie | undefined): { entree: EntreeDuRecrute; seat: number } | { refus: string } {
+function recrutement(s: EtatDeLEntree, heros: HerosEngage, compagnie: IdDeCompagnie | undefined): { entree: EntreeDuRecrute; seat: number } | { refus: RefusDuCanal } {
   const verdict = verdictDEngagement(s, heros);
   const seat = decidingSeat(s);
   const entree = entreeDuRecrute(s, 'refus' in verdict ? undefined : verdict.id, compagnie, seat);
-  if ('refus' in entree) return { refus: humanizeRefus(entree.refus, catalogueDu(s)) };
+  if ('refus' in entree) return { refus: entree.refus };
   return 'refus' in verdict ? verdict : { entree, seat };
 }
 
@@ -1410,17 +1409,17 @@ export type PorteeDeSuccession = PorteeDeCotisation | 'groupe';
 
 export function renvoyerLesHeros(
   get: Get, set: SetDesClesReservees, ids: readonly string[], portee: PorteeDeSuccession,
-): string | null {
+): RaisonDuRefus | null {
   const s = get();
   const places: PlaceDuHeros[] = [];
   let compagnie: IdDeCompagnie | undefined;
   for (const id of new Set(ids)) {
     const refus = refusDeRenvoyer(s, id);
-    if (refus) return humanizeRefus(refus, s.catalogue);
+    if (refus) return refus;
     const place = placeDuHeros(s, id);
-    if (!place) return humanizeRefus({ motif: 'horsDesPlaces' }, s.catalogue);
+    if (!place) return { motif: 'horsDesPlaces' };
     const compagnieDuPartant = compagnieDeLaPlace(s, place);
-    if (compagnie !== undefined && compagnie !== compagnieDuPartant) return humanizeRefus({ motif: 'jetFerme', fermeture: 'horsSiege' }, s.catalogue);
+    if (compagnie !== undefined && compagnie !== compagnieDuPartant) return { motif: 'jetFerme', fermeture: 'horsSiege' };
     compagnie = compagnieDuPartant;
     places.push(place);
   }

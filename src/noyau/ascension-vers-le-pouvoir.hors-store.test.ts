@@ -20,6 +20,7 @@ import { newDraft, withCareer, withSpecies } from './creation/brouillon';
 import { brouillonAuxJets } from './creation/remplir.testkit';
 import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
+import type { RefusDuCanal } from '../engine/journal';
 
 const ELU = 'carriere-d-ascension-de-fixture';
 const AUTRE = 'carriere-sans-ascension-de-fixture';
@@ -62,7 +63,7 @@ function bancDu(party: Combatant[], catalogue: Catalogue = CATALOGUE): Banc {
 }
 
 const membre = (banc: Banc, id: string): Combatant => banc.getState().party.find((h) => h.id === id)!;
-const refusDit = (banc: Banc): string | undefined => banc.getState().refus?.texte;
+const refusDit = (banc: Banc): RefusDuCanal | undefined => banc.getState().refus?.raison;
 const refusDOffrande = (h: Combatant): string => t('refus.careerRefused', { qui: nomDe(h), raison: t('adv.offrandeExigee') });
 
 describe('l’Ascension vers le pouvoir (MSRC 17 l.303)', () => {
@@ -111,6 +112,6 @@ describe('l’Ascension vers le pouvoir (MSRC 17 l.303)', () => {
     const banc = bancDu([]);
     const brouillon = brouillonAuxJets(withCareer(withSpecies(newDraft(1, CATALOGUE), HUMAIN), ELU), 'presentation', CATALOGUE);
     banc.getState().recruterLeHeros({ brouillon, id: 'ne', niveau: 2 });
-    expect(membre(banc, 'ne')?.careerLevel, refusDit(banc)).toBe(2);
+    expect(membre(banc, 'ne')?.careerLevel, JSON.stringify(refusDit(banc))).toBe(2);
   });
 });

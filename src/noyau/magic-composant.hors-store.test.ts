@@ -27,8 +27,6 @@ import { traitALaCapacite } from '../engine/traits/dispatch';
 import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { entreeDEtapeDuSort, type EntreeDuJournal } from '../engine/journal';
-import { t } from '../i18n';
-import { humanizeRefus } from './codex/refus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nomDe } from '../engine/nom';
 import { drFixe } from '../engine/tests.testkit';
@@ -200,8 +198,8 @@ describe('liaison par le joueur (arbitrage #4132 « Choisi à l’acquisition »
     expect(refusDeDesignation(h, a.uid, 'chute')).toEqual({ motif: 'componentAlreadyBound', objet: dataLabel(a.label), sort: { id: 'envol' } });
     banc.setState({ party: [h] });
     banc.getState().designerLeComposant(a.uid, 'chute');
-    expect(banc.getState().refus?.texte, 'le geste dit le refus de son verdict')
-      .toBe(t('refus.componentAlreadyBound', { objet: a.label, sort: findSpellById('envol')!.label }));
+    expect(banc.getState().refus?.raison, 'le geste dit le refus de son verdict')
+      .toEqual({ motif: 'componentAlreadyBound', objet: 'Composant d’incantation', sort: { id: 'envol' } });
   });
 
   it('acheter un composant pour un héros ni au groupe ni en réserve : refusé, rien n’est payé', () => {
@@ -209,7 +207,7 @@ describe('liaison par le joueur (arbitrage #4132 « Choisi à l’acquisition »
     const avant = banc.getState().party;
     banc.getState().acheterLaComposante('heros-absent', SPELL);
     expect(banc.getState().party).toBe(avant);
-    expect(banc.getState().refus?.texte).toBe(humanizeRefus({ motif: 'horsDesPlaces' }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'horsDesPlaces' });
   });
 });
 

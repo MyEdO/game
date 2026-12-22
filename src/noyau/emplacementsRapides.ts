@@ -4,6 +4,7 @@
  * pure : rien ne s'écrit ici. Une case pleine sans offre reste à son rang, refusée (fiche
  * `user-arbitrage-barre-materialisee-et-sans-pages`).
  */
+import type { RefusDuCanal } from '../engine/journal';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
@@ -28,7 +29,7 @@ export interface EmplacementRapide {
   sort: string | null;
   icon: IconId;
   geste: GesteDuNoyau | null;
-  refus: string | null;
+  refus: RefusDuCanal | null;
   armee: boolean;
 }
 

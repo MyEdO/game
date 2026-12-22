@@ -81,7 +81,7 @@ describe('(A) RÉ-ENTRÉE — un geste ARMÉ puis DIFFÉRÉ par un gate se comme
   it('SANS armement, le même Test réussi ne commet PAS l’approche (le gate ne fabrique pas le geste)', () => {
     const { H, E } = setup({ peur: true });
     cliquerSurLeCombattant(get, E.id, { confirm: true }); // aucune case armée → refus immédiat
-    expect(get().refus?.texte ?? '', 'le refus n’a pas été dit').toContain('Charge');
+    expect(get().refus?.raison ?? '', 'le refus n’a pas été dit').toContain('Charge');
     expect(etapeDApproche(), 'un gate s’est ouvert pour un geste refusé').toBeUndefined();
     expect(get().battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual({ x: 10, y: 10 });
   });
@@ -101,7 +101,7 @@ describe('(A) RÉ-ENTRÉE — un geste ARMÉ puis DIFFÉRÉ par un gate se comme
     banc.setState({ pendingMountTarget: { riderId: H.id, mountId: E.id } });
     get().fenetreChoisir('cibleDeMonture', 'cible', E.id);
     banc.reprendreLesEnAttente();
-    expect(get().refus?.texte ?? '', 'le refus n’a pas été dit').toContain('Charge');
+    expect(get().refus?.raison ?? '', 'le refus n’a pas été dit').toContain('Charge');
     expect(get().battle!.combatants.find((c) => c.id === H.id)!.pos, 'la modale a déplacé un héros qui n’avait rien armé').toEqual({ x: 10, y: 10 });
   });
 });
@@ -233,7 +233,7 @@ describe('(C) le REFUS est un canal LOCAL — et ne se tait jamais', () => {
   it('HORS COMBAT, il se dit à l’écran comme en combat, hors du journal de partie', () => {
     banc.setState({ battle: null, refus: null, journal: [] } as never);
     refuserGeste(get, banc.setState, 'Geste impossible ici.');
-    expect([get().refus, get().journal]).toEqual([{ texte: 'Geste impossible ici.', nonce: 1 }, []]);
+    expect([get().refus, get().journal]).toEqual([{ raison: 'Geste impossible ici.', nonce: 1 }, []]);
   });
 
   it('EN COMBAT, il ne touche NI le journal de partie NI le journal de combat', () => {
@@ -241,7 +241,7 @@ describe('(C) le REFUS est un canal LOCAL — et ne se tait jamais', () => {
     const journalAvant = get().journal.length;
     const logAvant = get().battle!.log.length;
     refuserGeste(get, banc.setState, 'Trop loin.');
-    expect(get().refus?.texte).toBe('Trop loin.');
+    expect(get().refus?.raison).toBe('Trop loin.');
     expect(get().journal.length, 'le refus a pollué le journal de partie').toBe(journalAvant);
     expect(get().battle!.log.length, 'le refus a persisté dans le journal de COMBAT (et voyagerait aux invités)').toBe(logAvant);
   });
@@ -252,7 +252,7 @@ describe('(C) le REFUS est un canal LOCAL — et ne se tait jamais', () => {
     expect('refus' in instantaneDeLaCoop(get()), 'le refus de l’hôte part chez ses invités').toBe(false);
     const snap = JSON.parse(JSON.stringify({ ...instantaneDeLaCoop(get()) })) as Record<string, unknown>;
     banc.setState(appliquerLInstantane(snap, banc.getState()).etat);
-    expect(get().refus?.texte, 'un snapshot de l’hôte a effacé le refus du client').toBe('Trop loin.');
+    expect(get().refus?.raison, 'un snapshot de l’hôte a effacé le refus du client').toBe('Trop loin.');
   });
 
   it('son extinction ne coupe QUE le refus visé (un refus survenu depuis garde sa durée)', () => {
@@ -261,7 +261,7 @@ describe('(C) le REFUS est un canal LOCAL — et ne se tait jamais', () => {
     const premier = get().refus!;
     refuserGeste(get, banc.setState, 'Second.');
     eteindreRefus(get, banc.setState, premier); // la minuterie du PREMIER arrive en retard
-    expect(get().refus?.texte, 'la minuterie du refus précédent a mangé le suivant').toBe('Second.');
+    expect(get().refus?.raison, 'la minuterie du refus précédent a mangé le suivant').toBe('Second.');
     eteindreRefus(get, banc.setState, get().refus!);
     expect(get().refus).toBeNull();
   });
@@ -275,7 +275,7 @@ describe('(C) le REFUS est un canal LOCAL — et ne se tait jamais', () => {
     refuserGeste(get, banc.setState, 'Troisième.');
     refuserGeste(get, banc.setState, 'Quatrième.'); // même nonce que `second`
     eteindreRefus(get, banc.setState, second);
-    expect(get().refus?.texte, 'la minuterie d’un refus remplacé a éteint le refus neuf').toBe('Quatrième.');
+    expect(get().refus?.raison, 'la minuterie d’un refus remplacé a éteint le refus neuf').toBe('Quatrième.');
   });
 
   it('le CADRE l’efface : le combat SUIVANT ne s’ouvre pas sur le refus du précédent', () => {

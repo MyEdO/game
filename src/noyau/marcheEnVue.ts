@@ -8,6 +8,7 @@
  * sont les réglages de la fenêtre (`OUVERTS_DU_CHOIX`). Prix en `Money`, ids de cargaison. Lecteur PUR, lu par la
  * projection des hôtes (`hote/projection.ts`).
  */
+import type { RefusDuCanal } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { fromBrass, PA_PER_CO, type Money } from '../engine/money';
@@ -30,7 +31,7 @@ export interface PorteurEnVue { id: string; nom: string; libre: number; capacite
 
 /** L'achat d'une offre : son geste en compose l'achat (`offre`) ; `compose` : l'achat en composition est le sien ;
  *  l'estimation avant Marchandage de son achat ; `surcharge` : il fait entrer la cale en surcharge (MDG 12 l.70-75). */
-export interface AchatEnVue { geste: GesteDuNoyau; compose: boolean; enc: number; estimation: Money; surcharge: boolean; refus: string | null }
+export interface AchatEnVue { geste: GesteDuNoyau; compose: boolean; enc: number; estimation: Money; surcharge: boolean; refus: RefusDuCanal | null }
 
 /** Une offre du marché : son id de cargaison, son nom, son Enc disponible, son prix de base par Enc, la qualité révélée
  *  de son vin évalué (`LandOffer.vinEvalue` : son rang au barème du tirage et son nom ; `fiable` : le Test d'Évaluation

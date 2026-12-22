@@ -615,7 +615,7 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
       banc.setState({ refus: null });
       geste();
       expect({ verbe, cast: g().pendingCast, fortune: combattant('h').fortune, resilience: combattant('h').resilience }, `${verbe} ne change pas le jet figé`).toEqual({ verbe, ...avant });
-      expect(g().refus?.texte, `${verbe} : le refus se dit`).toBe(t('refus.jetFerme.jetFige'));
+      expect(g().refus?.raison, `${verbe} : le refus se dit`).toEqual({ motif: 'jetFerme', fermeture: 'jetFige' });
     }
     g().jetValider('incantation');
     expect(g().pendingCast).toBeNull();
@@ -648,7 +648,7 @@ describe('#6586 — une option refusée ne se choisit pas', () => {
     expect(refus, 'prémisse : « S’unir » naît refusé').toBe(t('cs.refus.sansPartenaire'));
     g().jetRegler('cascade', 'choix', 'soutenu', courante().id);
     expect(courante().chosen, 'le choix refusé n’est pas posé').toBeUndefined();
-    expect(g().refus?.texte).toBe(refus);
+    expect(g().refus?.raison).toBe(refus);
   });
 });
 

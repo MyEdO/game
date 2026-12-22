@@ -14,8 +14,7 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { ecrireActeur, meneurDuMonde } from './monde/combatants';
 import { ecrireLesPorteurs } from './monde/carrier';
-import type { EntreeDuJournal, RaisonDuRefus, SourceDuFait } from '../engine/journal';
-import { humanizeRefus, refusDit } from './codex/refus';
+import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type RefusDuCanal, type SourceDuFait } from '../engine/journal';
 import {
   compagnieParId,
   effectifDeLaCompagnie,
@@ -50,7 +49,7 @@ const ZERO_MONEY: Money = Object.freeze({ gold: 0, silver: 0, brass: 0 }); // #2
 /** Refus d'une dépense de `cout` que la bourse PERSONNELLE du héros ne couvre pas : le message `cle` du
  *  geste (paramètres `name`, `cost`, et ceux que le geste ajoute), ou `null`. Verdict UNIQUE des dépenses
  *  sur la bourse d'un héros. */
-export function refusDeBourse(hero: Combatant, cout: Money, cle: MsgKey, params?: Parameters<typeof t>[1]): string | null {
+export function refusDeBourse(hero: Combatant, cout: Money, cle: MsgKey, params?: Parameters<typeof t>[1]): RefusDuCanal | null {
   return bourseCouvre([hero], cout) ? null : t(cle, { ...params, name: nomDe(hero), cost: formatMoney(cout) });
 }
 
@@ -118,10 +117,10 @@ export function refusDuMontant(s: EtatDesCompagnies, montant: Money, cotisation?
 /** Paie `montant` de gages par le groupe, au seul motif des gages, ou rend son refus sans rien débiter : la solde d'un
  *  équipage (`shipCrew.ts`), qu'aucun héros ne reçoit ; les gages d'un héros passent par `payerUnHerosDeLaCompagnie`.
  *  MDG 14 l.143 */
-export function payerLesGages(get: Get, set: Set, montant: Money): string | null {
+export function payerLesGages(get: Get, set: Set, montant: Money): RaisonDuRefus | null {
   const refus = refusDuMontant(get(), montant);
   if (!refus) payFromGroup(get, set, montant, { motif: 'gages' });
-  return refusDit(refus);
+  return refus;
 }
 
 /** Ce que tout prix paie, au seul motif des prix. MyEdO/game#5468 */
@@ -164,16 +163,16 @@ export const prixHorsChoix = (s: Jeu, prix: Prix, preneurId?: string): PrixResol
 /** Pourquoi le prix résolu ne se paie pas : son montant (`refusDuMontant`), puis le premier de ses objets que les
  *  inventaires de ses porteurs ne couvrent pas (`refusDesObjets`), puis son fret que le lieu du groupe ne tient pas
  *  (`refusDuFret`) ; `null` s'il se paie. */
-export function refusDuPrix(s: EtatDesCompagnies & EtatDesObjets & EtatDuFret, prix: PrixResolu): string | null {
+export function refusDuPrix(s: EtatDesCompagnies & EtatDesObjets & EtatDuFret, prix: PrixResolu): RefusDuCanal | null {
   const refus = refusDuMontant(s, prix.montant, prix.cotisation);
-  if (refus) return humanizeRefus(refus);
+  if (refus) return refus;
   const porteurs = porteursDeLaCotisation(s, prix.cotisation);
   return prix.objets.map((o) => refusDesObjets(s, porteurs, o.objet, o.nombre)).find((r) => r !== null) ?? refusDuFret(s, prix.fret);
 }
 
 /** Paie le prix résolu, son montant, ses objets (le journal dit le fait d'argent et de possession de chaque payeur, sous
  *  `source`, ce qui le fait payer) puis son fret, ou rend son refus sans rien débiter. MyEdO/game#6850 */
-export function payerLePrix(get: Get, set: Set, prix: PrixResolu, source: SourceDuFait | undefined): string | null {
+export function payerLePrix(get: Get, set: Set, prix: PrixResolu, source: SourceDuFait | undefined): RefusDuCanal | null {
   const refus = refusDuPrix(get(), prix);
   if (refus) return refus;
   const debits = payFromGroup(get, set, prix.montant, { motif: MOTIF_DU_PRIX }, prix.cotisation);
@@ -381,10 +380,10 @@ export function debitsDesPorteurs(porteurs: readonly Combatant[], aDebiter: numb
  *  inventaires des héros, dans l'ORDRE du groupe, chacun jusqu'à son stock, TOUT ou RIEN : un stock court refuse, sans
  *  AUCUNE mutation. Rend ce que le journal en dit : le refus, l'objet nommé par la campagne (`objetDuNarratif`), ou le
  *  fait de possession de chaque payeur, sous `source`. */
-export function payerEnObjets(get: Get, set: Set, objet: string, nombre: number, source: SourceDuFait | undefined, cotisation?: Cotisation): (string | EntreeDuJournal)[] {
+export function payerEnObjets(get: Get, set: Set, objet: string, nombre: number, source: SourceDuFait | undefined, cotisation?: Cotisation): EntreeDuJournal[] {
   const porteurs = porteursDeLaCotisation(get(), cotisation);
   const refus = refusDesObjets(get(), porteurs, objet, nombre);
-  return refus ? [refus] : prendreLesObjets(get, set, porteurs, objet, nombre, source);
+  return refus ? [entreeDeRefus(refus)] : prendreLesObjets(get, set, porteurs, objet, nombre, source);
 }
 
 /** L'objet `objet` nommé par la campagne (`objetDuNarratif`). */
@@ -395,7 +394,7 @@ const nomDeLObjet = (s: EtatDesObjets, objet: string): string =>
 type EtatDesObjets = Pick<Jeu, 'campaignNarratif'> & Partial<CatalogueDeLaPartie>;
 
 /** Pourquoi les inventaires de `porteurs` ne paient pas `nombre` unités du trapping `objet` ; `null` s'ils les paient. */
-function refusDesObjets(s: EtatDesObjets, porteurs: readonly Combatant[], objet: string, nombre: number): string | null {
+function refusDesObjets(s: EtatDesObjets, porteurs: readonly Combatant[], objet: string, nombre: number): RefusDuCanal | null {
   const stock = unitesDuTrapping(porteurs, objet);
   return stock < nombre ? t('eff.paiementEnObjetsRefuse', { item: nomDeLObjet(s, objet), n: nombre, stock }) : null;
 }

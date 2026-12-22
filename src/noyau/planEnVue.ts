@@ -5,6 +5,7 @@
  * (`lignesDuLieu`) ; et le geste qui le lui fait suivre (`suivreLePlanDuHeros`). Lecteur PUR, lu par héros comme les
  * gestes d'un objet (`gestesDeLObjet`).
  */
+import type { RefusDuCanal } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
 import { equipementManquant, planDuNiveau, type EtapeDuPlan, type ObjetDuPlan } from './monde/planDuNiveau';
@@ -19,7 +20,7 @@ import { t } from '../i18n';
 
 /** Ce qui refuse un objet au lieu : aucune échoppe ouverte du lieu ne le porte (`horsDuLieu`), ou la ligne de l'étal qui
  *  le porte le refuse (`etal`, le refus de `lignesDAchat`). */
-export type RefusAuLieu = { genre: 'horsDuLieu' } | { genre: 'etal'; refus: string };
+export type RefusAuLieu = { genre: 'horsDuLieu' } | { genre: 'etal'; refus: RefusDuCanal };
 
 /** Une étape du plan : son genre, la Caractéristique ou la référence qu'elle achète, son nom, combien de fois, les points
  *  qu'elle ajoute (Augmentations) et son coût en PX. */

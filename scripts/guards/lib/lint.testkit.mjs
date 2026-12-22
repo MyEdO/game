@@ -48,7 +48,7 @@ export function configPourFichier(fichier) {
   return {rules}
 }
 /** Les blocs de la config qui activent `regle` : leurs `files` et les options de la règle. @param {string} regle */
-export const blocsDeRegle = (regle) => configLint.overrides.filter((b) => b.rules && regle in b.rules).map((b) => ({ files: b.files ?? [], options: [].concat(b.rules[regle]).slice(1) }))
+export const blocsDeRegle = (regle) => configLint.overrides.filter((b) => b.rules && regle in b.rules).map((b) => ({ files: b.files ?? [], excludeFiles: b.excludeFiles ?? [], options: [].concat(b.rules[regle]).slice(1) }))
 /** Les `fixtures` jugées en une passe d'oxlint sur leur dossier, un chemin chacune. @param {{filePath:string,code:string}[]} fixtures @param {object} [configuration] */
 export function lintFixtures(fixtures, configuration) {
   const chemins = fixtures.map(f=>relative(RACINE,resolve(RACINE,f.filePath)).replaceAll('\\','/'))

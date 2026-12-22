@@ -14,7 +14,6 @@ import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene } from './monde/scene';
 import { OFFRE_QUI_DEVELOPPE, placeServices, type WorldMap } from './worldMap';
 import { niveauDe, refusDeDevelopper } from './developpement';
-import { humanizeRefus } from './codex/refus';
 import { fixtureText } from '../i18n/fixtureText';
 import { refusDePrendreLOffre } from './lieuFlow';
 import { runFlow } from './combatEffects';
@@ -96,7 +95,7 @@ describe('le niveau d’un établissement, monté par l’offre qui le développ
   it('un prérequis faux refuse l’offre avant tout paiement ; vrai, le coût court en objets la refuse encore, tout ou rien', () => {
     const banc = monter(1);
     developper(banc);
-    expect(refusDePrendreLOffre(banc.getState(), RELAIS, OFFRE_QUI_DEVELOPPE)).toBe(humanizeRefus({ motif: 'prerequisNonRempli' }));
+    expect(refusDePrendreLOffre(banc.getState(), RELAIS, OFFRE_QUI_DEVELOPPE)).toEqual({ motif: 'prerequisNonRempli' });
     developper(banc);
     expect([niveauDe(banc.getState(), REF), bourse(banc), bois(banc)]).toEqual([1, 380, 1]);
     banc.setState((s) => ({ flags: { ...s.flags, [CHARTE]: true } }));

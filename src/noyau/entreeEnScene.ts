@@ -9,7 +9,6 @@ import { etatInitialDuJeu, type Jeu } from './etat';
 import * as possessionsFlow from './possessionsFlow';
 import { bus, EVT } from './bus';
 import { entreeDeNarration, type RaisonDuRefus } from '../engine/journal';
-import { humanizeRefus } from './codex/refus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { openEncounterPsych } from './encounterPsychFlow';
 import { pushReveal } from './combatEffects';
@@ -115,14 +114,14 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       const entry = scenes.find((s) => s.id === entryId);
       if (!entry) throw new Error(`chargerLeProjet : scène d’entrée « ${entryId} » absente (${scenes.map((s) => s.id).join(', ')})`);
       const refusDesCompagnies = worldMap ? refusDesCompagniesDeDepart(worldMap, get().profilsDeCompagnie, narratif?.ambitions ?? []) : null;
-      if (refusDesCompagnies) throw new Error(`chargerLeProjet : ${refusDesCompagnies}`);
+      if (refusDesCompagnies) throw new Error(`chargerLeProjet : ${JSON.stringify(refusDesCompagnies)}`);
       for (const [id, profil] of Object.entries(get().profilsDeCompagnie)) {
         const refus = refusDuProfil(profil, get().catalogue, worldMap ?? null);
-        if (refus) throw new Error(`chargerLeProjet : profil de compagnie « ${id} » refusé : ${refus}`);
+        if (refus) throw new Error(`chargerLeProjet : profil de compagnie « ${id} » refusé : ${JSON.stringify(refus)}`);
       }
       const { reglageDuTour } = get();
       const refusDuReglage = reglageDuTour && refusDuReglageDuTour(reglageDuTour, { worldMap: worldMap ?? null, profilsDeCompagnie: get().profilsDeCompagnie, catalogue: get().catalogue }, (id) => scenes.find((s) => s.id === id));
-      if (refusDuReglage) throw new Error(`chargerLeProjet : ${refusDuReglage}`);
+      if (refusDuReglage) throw new Error(`chargerLeProjet : ${JSON.stringify(refusDuReglage)}`);
       const cat = get().catalogue;
       for (const s of scenes) registerScene(s, cat);
       get().lancerLaScene(entry, narratif);
@@ -153,7 +152,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
      *  `pos` force la case d'arrivée (utilisé par `transitionBack`). */
     quitterLaScene: (sceneId, entry, pos) => {
       const refus = refusDeQuitterLaScene(sceneId);
-      if (refus) return void refuserGeste(get, set, humanizeRefus(refus, get().catalogue));
+      if (refus) return void refuserGeste(get, set, refus);
       const target = garanti(sceneDuRegistre(sceneId), sceneId, 'scène d’arrivée');
       const heroStart = target.entities.find((e) => e.kind === 'heroStart');
       const start = pos || (entry && target.entryPoints?.[entry]) || startOf(target) || findFreeTile(target);

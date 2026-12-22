@@ -10,6 +10,7 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { TOUT_RESOUDRE } from './combatAuto';
 import { cleDuGeste, modalOwnerOf } from './modalArbiter';
 import { drFixe } from '../engine/tests.testkit';
+import type { RefusDuCanal } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -73,7 +74,7 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     banc.setState({ net: { ...get().net, mode: 'hote', ownership: { [a.id]: 0, [b.id]: 1 }, slots: [0, 1, 0, 0] } });
     get().enfoncerLaPorte({ label: 'Porte de la cave', doorBE: 0, doorB: 1, heroIds: [a.id, b.id], flag: 'cave_ouverte' });
     const cle = cleDuGeste(TOUT_RESOUDRE);
-    const motif = t('refus.jetFerme.etapeHoteEnAttente');
+    const motif = { motif: 'jetFerme', fermeture: 'etapeHoteEnAttente' };
     const nonOffert = t('refus.jetFerme.nonOffert');
 
     const verifierLeRefus = () => {
@@ -87,8 +88,8 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
         expect(zonesDeLEcran(etat, projection, fenetre, null, null, [])['fenetre.gestes'].some((geste) => geste.id === cle), 'aucun bouton').toBe(false);
       }
       get().jetLancer('cascade');
-      expect(get().refus?.texte, 'refus local').toBe(motif);
-      const refus: string[] = [];
+      expect(get().refus?.raison, 'refus local').toEqual(motif);
+      const refus: RefusDuCanal[] = [];
       appliquerLIntentionDUnSiege(get, 1, 'jetLancer', ['cascade'], (texte) => refus.push(texte));
       expect(refus, 'refus rendu à l’invité').toEqual([motif]);
       expect(get().pendingCascade).toBe(avant.pendingCascade);
@@ -115,16 +116,16 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     get().ouvrirLeTestEtendu({ actorId: a.id, label: 'Test étendu', skillLabel: 'Force', characteristic: 'force', target: 70, drCible: 15 });
     const avant = get();
     const cle = cleDuGeste(TOUT_RESOUDRE);
-    const motifDeSiege = t('refus.jetFerme.horsSiege');
-    const motifDAttente = t('refus.jetFerme.etapeHoteEnAttente');
+    const motifDeSiege = { motif: 'jetFerme', fermeture: 'horsSiege' };
+    const motifDAttente = { motif: 'jetFerme', fermeture: 'etapeHoteEnAttente' };
     const invite = { ...avant, net: { ...avant.net, mySeat: 1 } };
     expect([avant, invite].map((etat) => fenetreADessiner(etat)?.gestes.find((geste) => geste.cle === cle)?.ouvert), 'une seule étape : non offert aux deux sièges').toEqual([false, false]);
     get().jetLancer('cascade');
-    expect(get().refus?.texte, 'refus de l’appel local direct').toBe(motifDeSiege);
-    const refusLocal: string[] = [];
+    expect(get().refus?.raison, 'refus de l’appel local direct').toEqual({ motif: 'jetFerme', fermeture: 'horsSiege' });
+    const refusLocal: RefusDuCanal[] = [];
     expect(appliquerLIntentionDUnSiege(get, 0, 'jetLancer', ['cascade'], (texte) => refusLocal.push(texte))).toBe('refusee');
     expect(refusLocal, 'refus rendu au siège local').toEqual([motifDeSiege]);
-    const refus: string[] = [];
+    const refus: RefusDuCanal[] = [];
     appliquerLIntentionDUnSiege(get, 1, 'jetLancer', ['cascade'], (texte) => refus.push(texte));
     expect(refus).toEqual([motifDAttente]);
     expect(get().pendingCascade).toBe(avant.pendingCascade);
