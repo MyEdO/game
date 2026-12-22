@@ -258,7 +258,7 @@ describe('CADENCE — aucun jet authoré sous `onWake` tant que le canal DIFFÉR
     expect(horloge.length, 'aucun effet d’horloge trouvé dans les données : la marche a divergé.').toBeGreaterThanOrEqual(2);
   });
 
-  it('aucun nœud `test` sous `onWake` : `fireClockTriggers` est appelé SANS canal `onDeferTest` (upkeep.ts)', () => {
+  it('aucun nœud `test` sous `onWake` : `fireWakeTriggers` est appelé SANS canal `onDeferTest` (upkeep.ts)', () => {
     const fautifs = documents().flatMap((d) =>
       effetsDeclenches(d.json)
         .filter((e) => e.trigger === 'onWake' && flowHasTest(e.flow as Parameters<typeof flowHasTest>[0]))
@@ -267,7 +267,7 @@ describe('CADENCE — aucun jet authoré sous `onWake` tant que le canal DIFFÉR
     expect(
       fautifs,
       'un Test authoré sous `onWake` serait PRÉ-RÉSOLU inline (témoin), ce que la cascade ' +
-        'de nuit interdit (upkeep.ts, `onDeferTest`) : ouvrir le canal différé à `fireClockTriggers` avant ' +
+        'de nuit interdit (upkeep.ts, `onDeferTest`) : ouvrir le canal différé à `fireWakeTriggers` avant ' +
         'de poser ce jet en donnée.',
     ).toEqual([]);
   });

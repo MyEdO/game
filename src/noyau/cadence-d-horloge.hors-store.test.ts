@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -23,6 +23,11 @@ import { draineCascade } from './cascade.testkit';
 import { clore, tirerSansEffet } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { emptyScene } from './monde/scene';
+import { emptyNarratif } from './monde/campaignNarratif';
+import { applyEffects } from './combatEffects';
+import { finalizeBattle } from './combatFlow';
+import { testScene } from '../scenes/test-fixture';
+import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { WorldMap } from './worldMap';
@@ -206,6 +211,41 @@ describe('un effet d’une heure à cadence de dix minutes, dans un saut de dix 
     expect(pertes(entrees)).toEqual(['h:1', 'h:2']);
   });
 
+  it('le retrait d’un effet ne change pas le compte d’un autre de même fin', () => {
+    const banc = ouvrir([heros('h')]);
+    const entrees = capterLesEntrees(banc);
+    const t0 = banc.getState().gameTime;
+    const poser = () => applyOps(banc.getState().party[0], [{ op: 'effetsDeclenches', effects: [cadence({ minutes: 20 }, perte(1))] }],
+      { auteurId: null, label: 'Une heure', rng: makeRNG(1), idNeuf: idsDeTest, now: banc.getState().gameTime, defaultUntilTime: t0 + 60 });
+    poser();
+    banc.getState().avancerLHorloge(15);
+    poser();
+    banc.getState().avancerLHorloge(1);
+    banc.getState().party[0].activeEffects!.shift();
+    const minutes: number[] = [];
+    for (let m = 17; m <= 60; m++) {
+      const avant = combien(entrees, 'h:1');
+      banc.getState().avancerLHorloge(1);
+      if (combien(entrees, 'h:1') > avant) minutes.push(m);
+    }
+    expect(minutes).toEqual([35, 55]);
+  });
+
+  it('deux effets de même libellé et de même fin, d’ids différents : le retrait de l’un pendant le Test laisse à l’autre ses échéances', () => {
+    const banc = ouvrir([heros('h')]);
+    const t0 = banc.getState().gameTime;
+    for (const [effet, blessures] of [['battue', 1], ['distrait', 2]] as const) {
+      applyOps(banc.getState().party[0], [{ op: 'effetsDeclenches', effet, effects: [cadence({ minutes: 20 }, testPuis(perte(blessures)))] }],
+        { auteurId: null, label: 'Même libellé', rng: makeRNG(1), idNeuf: idsDeTest, now: t0, defaultUntilTime: t0 + 60 });
+    }
+    const entrees = capterLesEntrees(banc);
+    banc.getState().avancerLHorloge(60);
+    const h = banc.getState().party[0];
+    h.activeEffects = h.activeEffects!.filter((e) => e.effectId !== 'battue');
+    draineCascade(banc.getState);
+    expect(pertes(entrees)).toEqual(['h:1', 'h:2', 'h:2', 'h:2']);
+  });
+
   it('à Test : six Tests l’un après l’autre, puis l’effet part', () => {
     const h = heros('h');
     const banc = ouvrir([h]);
@@ -238,6 +278,70 @@ describe('une échéance à Test', () => {
     expect(draineCascade(banc.getState).filter((k) => k === 'testDeclenche')).toHaveLength(6);
     expect(100_000 - banc.getState().party[0].wounds.current).toBe(24);
     expect(banc.getState().party[0].activeEffects ?? []).toHaveLength(0);
+  });
+});
+
+describe('les échéances franchies pendant un combat', () => {
+  /** Le héros `h`, de Trait `idDuTrait`, en combat 5 minutes après la pose de son repère. */
+  const enCombat = (idDuTrait: string) => {
+    const banc = ouvrir([heros('h', idDuTrait)]);
+    banc.getState().lancerLaScene(testScene());
+    banc.getState().avancerLHorloge(5);
+    banc.getState().lancerLeCombat('enc-mutants', undefined, { noSurprise: true });
+    banc.getState().fenetreValider('debutDuRound');
+    banc.abandonner();
+    const perdues = (h: Combatant) => h.wounds.max - h.wounds.current;
+    return {
+      banc,
+      enJeu: () => perdues(banc.getState().battle!.combatants.find((c) => c.id === 'h')!),
+      auGroupe: () => perdues(banc.getState().party[0]),
+      rentrer: () => {
+        finalizeBattle(banc.getState, banc.setState);
+        banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [] });
+      },
+    };
+  };
+
+  it.each([['dix-minutes', 1], ['eprouvant', 4]])('%s : jouées sur la copie en jeu, la suivante à son heure après le retour', (idDuTrait, blessures) => {
+    const { banc, enJeu, auGroupe, rentrer } = enCombat(idDuTrait);
+    banc.getState().avancerLHorloge(20);
+    draineCascade(banc.getState);
+    expect([enJeu(), auGroupe()]).toEqual([2 * blessures, 0]);
+    rentrer();
+    expect(auGroupe()).toBe(2 * blessures);
+    banc.getState().avancerLHorloge(4);
+    draineCascade(banc.getState);
+    expect(auGroupe(), 'avant son heure').toBe(2 * blessures);
+    banc.getState().avancerLHorloge(1);
+    draineCascade(banc.getState);
+    expect(auGroupe(), 'à son heure').toBe(3 * blessures);
+  });
+});
+
+describe('un objet de campagne à cadence quotidienne', () => {
+  it.each([
+    ['testDeclenche', testPuis(perte(4))],
+    ['choixDeclenche', { kind: 'choix', invite: 'Boire ?', oui: perte(4) }],
+  ])('%s : ses fenêtres l’une après l’autre, puis l’entretien', (fenetre, flow) => {
+    const banc = ouvrirLeBanc();
+    const objet = objetDeCampagne({
+      id: 'manteau-du-projet', categorie: 'trapping', subType: { id: 'vetements-et-accessoires' }, effects: [cadence({ jours: 1 }, flow)],
+    } as Parameters<typeof objetDeCampagne>[0], catalogueDuBanc());
+    const scene = { ...emptyScene('scene-test', 6, 6), id: 'camp' };
+    banc.setState({ party: [heros('h')] });
+    banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'camp', narratif: { ...emptyNarratif(), objets: [objet] }, projet: null });
+    applyEffects(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: objet.id }, heroId: 'h' }]);
+    banc.getState().equiperLObjet(banc.getState().party[0].items!.find((i) => i.trappingId === objet.id)!.uid, true);
+    const jour = banc.getState().lastUpkeepDay;
+    const entrees = capterLesEntrees(banc);
+    banc.getState().avancerLeTemps(3 * MINUTES_PER_DAY);
+    expect(banc.getState().pendingCascade?.participants.map((s) => s.kind), 'une seule fenêtre à la fois').toEqual([fenetre]);
+    expect(banc.getState().lastUpkeepDay, 'l’entretien attend les fenêtres').toBe(jour);
+    const kinds = draineCascade(banc.getState, 200, undefined, (e) => (e.kind === 'choixDeclenche' ? 'oui' : undefined));
+    expect(kinds.slice(0, 3)).toEqual([fenetre, fenetre, fenetre]);
+    expect(kinds.slice(3)).not.toContain(fenetre);
+    expect(combien(entrees, 'h:4')).toBe(3);
+    expect(banc.getState().lastUpkeepDay).toBe(jour! + 3);
   });
 });
 

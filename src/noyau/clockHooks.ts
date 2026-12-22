@@ -21,14 +21,19 @@ import type { Combatant } from '../engine/types';
 /** Une échéance d'effet `onHorloge` : l'effet de rang `rang` de la source `cle` du héros `porteur`, due à `minute`. */
 export interface EcheanceDHorloge { minute: number; porteur: string; cle: string; rang: number }
 
-/** Les sources d'effets `onHorloge` de `h`, par clé propre à chaque instance : un effet actif se reconnaît à son échéance,
- *  deux instances d'une même clé à leur ordre. */
+/** Les sources d'effets `onHorloge` de `h`, par clé propre à chaque instance : un effet actif se reconnaît à son id, à sa
+ *  provenance, à son échéance et à son repère, deux instances d'une même clé à leur ordre. */
 function sourcesACadence(get: Get, h: Combatant): Map<string, TriggerSource> {
   const { campaignNarratif, catalogue } = get();
   const parCle = new Map<string, TriggerSource>();
   for (const s of effectSourcesOf(h, objetDuNarratif(campaignNarratif, catalogue), undefined, catalogue)) {
     if (!s.effects.some((e) => e.trigger === 'onHorloge')) continue;
-    const base = s.actif ? `actif:${s.label}:${s.actif.duration.scale === 'clock' ? s.actif.duration.until : s.actif.duration.scale}` : s.key;
+    let base = s.key;
+    if (s.actif) {
+      const { effectId, duration, cadenceDepuis } = s.actif;
+      const { source } = s.effects[0];
+      base = JSON.stringify(['actif', effectId, source?.kind, source?.id, duration.scale === 'clock' ? duration.until : duration.scale, cadenceDepuis]);
+    }
     let cle = base;
     for (let n = 2; parCle.has(cle); n++) cle = `${base}#${n}`;
     parCle.set(cle, s);
@@ -40,15 +45,18 @@ function sourcesACadence(get: Get, h: Combatant): Map<string, TriggerSource> {
 const porteursDeLHorloge = (get: Get): Combatant[] =>
   [...get().party, ...reserveSoumiseALEntretien(get()).map((m) => m.heros)].map((h) => porteurParId(get(), h.id) ?? h);
 
-/** Tient `Combatant.cadences` à jour de l'heure courante : la source en minutes jamais vue s'y pose, celle qui a disparu
- *  en sort. */
+/** Pose à l'heure courante le repère de chaque source en minutes jamais vue : un effet actif le porte
+ *  (`ActiveEffect.cadenceDepuis`), une source du corps le tient dans `Combatant.cadences`, d'où sort celle qui a disparu. */
 export function releverLesCadences(get: Get): void {
   const { gameTime } = get();
   for (const h of porteursDeLHorloge(get)) {
-    const cadences = [...sourcesACadence(get, h)]
-      .filter(([, s]) => s.effects.some(({ tousLes }) => estPeriodeDHorloge(tousLes) && 'minutes' in tousLes))
-      .map(([cle]) => [cle, h.cadences?.[cle] ?? gameTime] as const);
-    if (cadences.length) h.cadences = Object.fromEntries(cadences);
+    const cadences: Record<string, number> = {};
+    for (const [cle, { actif, effects }] of sourcesACadence(get, h)) {
+      if (!effects.some(({ tousLes }) => estPeriodeDHorloge(tousLes) && 'minutes' in tousLes)) continue;
+      if (actif) actif.cadenceDepuis ??= gameTime;
+      else cadences[cle] = h.cadences?.[cle] ?? gameTime;
+    }
+    if (Object.keys(cadences).length) h.cadences = cadences;
     else delete h.cadences;
   }
 }
@@ -59,9 +67,9 @@ export function echeancesDuPas(get: Get, minutes: number): EcheanceDHorloge[] {
   releverLesCadences(get);
   const { gameTime, catalogue } = get();
   return porteursDeLHorloge(get).filter((h) => !h.dead).flatMap((h) =>
-    [...sourcesACadence(get, h)].flatMap(([cle, { effects }]) => effects.flatMap(({ trigger, tousLes }, rang) =>
+    [...sourcesACadence(get, h)].flatMap(([cle, { actif, effects }]) => effects.flatMap(({ trigger, tousLes }, rang) =>
       (trigger === 'onHorloge' && estPeriodeDHorloge(tousLes)
-        ? echeancesFranchies(gameTime, gameTime + minutes, tousLes, h.cadences?.[cle], catalogue).map((minute) => ({ minute, porteur: h.id, cle, rang }))
+        ? echeancesFranchies(gameTime, gameTime + minutes, tousLes, actif ? actif.cadenceDepuis : h.cadences?.[cle], catalogue).map((minute) => ({ minute, porteur: h.id, cle, rang }))
         : [])))).sort((a, b) => a.minute - b.minute);
 }
 
@@ -79,13 +87,13 @@ export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { cle, rang }
  * déclencheur (coût nul pour la quasi-totalité des héros — patron `fireOwnTestFailed`).
  * Renvoie les lignes produites, que l'appelant range dans le bilan du jour.
  */
-export function fireClockTriggers(get: Get, trigger: 'onWake', ctx: { rng: RNG }, porteurs: readonly Combatant[]): { entree: EntreeDuJournal; actorId: string }[] {
+export function fireWakeTriggers(get: Get, ctx: { rng: RNG }, porteurs: readonly Combatant[]): { entree: EntreeDuJournal; actorId: string }[] {
   const lines: { entree: EntreeDuJournal; actorId: string }[] = [];
   const resolveTrapping = objetDuNarratif(get().campaignNarratif);
   for (const h of porteurs) {
     if (h.dead) continue;
-    if (!effectSourcesOf(h, resolveTrapping).some((s) => s.effects.some((e) => e.trigger === trigger))) continue;
-    lines.push(...fireTriggers(get, h, trigger, ctx).map((entree) => ({ entree, actorId: h.id })));
+    if (!effectSourcesOf(h, resolveTrapping).some((s) => s.effects.some((e) => e.trigger === 'onWake'))) continue;
+    lines.push(...fireTriggers(get, h, 'onWake', ctx).map((entree) => ({ entree, actorId: h.id })));
   }
   return lines;
 }
