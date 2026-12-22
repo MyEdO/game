@@ -1322,7 +1322,8 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *    Événements d'Entreprise, `mecaniqueDe(REGIMES_DES_HEROS_VISES).flow` à la température) n'en prouve pas le placement ;
  *  - `offre` : `conclureLaPrise` (`interactionsDExploration.ts`) sur le `flow` d'une entrée d'offre de `activities.json`
  *    (`pratiquer`, `interludeFlow.ts`) et sur celui d'une offre de sorte d'établissement de `lieux-services.json`
- *    (`prendreLOffre`, `lieuFlow.ts`), prises par la même queue — le marcheur de scène sous son porteur
+ *    (`prendreLOffre`, `lieuFlow.ts`), prises par la même queue, et `runFlow` sur la `suiteDesRevenus` d'une carrière
+ *    (`appliquerLActivite`, `interludeFlow.ts`) — le marcheur de scène sous son porteur
  *    (`makeEffectEnv`), dont la grammaire (`sceneFlowSchema`) prouve le placement des participants.
  */
 export const CIBLES_PAR_RACINE = {
