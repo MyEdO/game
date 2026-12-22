@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 /** La mise en page de l'atelier : la saisie sous ses onglets, chacun ses blocs ; « Garder » au premier clic après une
- *  saisie ; « Vider la saisie » qui repart d'un PNJ vierge ; le focus gardé sur la liste après un choix ; l'impression hors
+ *  saisie ; « Partir de rien » qui ouvre les réglages d'une fiche vierge ; le focus gardé sur la liste après un choix ; l'impression hors
  *  de la vue. MyEdO/game#5814 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { profilsDuBestiaire } from '../atelier';
-import { auNomDuNoyau, choisir, cles, ecrite, gardes, page, POS, presser } from './page.testkit';
+import { choisir, cles, ecrite, garder, gardes, page, POS, presser } from './page.testkit';
 
 const profils = profilsDuBestiaire();
 beforeEach(() => localStorage.clear());
@@ -15,11 +15,12 @@ const blocs = (racine: HTMLElement) => [...racine.querySelectorAll('.saisie .blo
 describe('la mise en page de l’atelier', () => {
   it('chaque onglet de la saisie ne montre que ses blocs, l’onglet ouvert en ruban', () => {
     const racine = page();
-    expect(blocs(racine)).toEqual(['Profil', 'Aides de création', 'Gabarits de créature']);
-    presser(racine, 'onglet', 'identite');
-    expect(blocs(racine)).toEqual(['Identité']);
+    presser(racine, 'modifier');
+    expect(blocs(racine), 'les réglages s’ouvrent sur Identité').toEqual(['Identité']);
+    presser(racine, 'onglet', 'origine');
+    expect(blocs(racine)).toEqual(['Profil', 'Variation', 'Aides de création', 'Gabarits de créature']);
     presser(racine, 'onglet', 'caracteristiques');
-    expect([racine.querySelector('.saisie .onglets .ruban')!.textContent, blocs(racine)]).toEqual(['Caractéristiques', ['Caractéristiques', 'Variation', 'Compétences']]);
+    expect([racine.querySelector('.onglets-des-reglages .ruban')!.textContent, blocs(racine)]).toEqual(['Caractéristiques', ['Caractéristiques', 'Compétences']]);
     presser(racine, 'onglet', 'equipement');
     expect(blocs(racine)).toEqual(['Possessions', 'Bourse']);
     presser(racine, 'mode', 'statbloc');
@@ -29,33 +30,36 @@ describe('la mise en page de l’atelier', () => {
     expect(blocs(racine)).toEqual(['Magie et foi']);
   });
 
-  it('« Garder » au premier clic, après une saisie que le clic fait quitter', () => {
+  it('« Terminé » au premier clic, après une saisie que le clic fait quitter', () => {
     const racine = page();
+    garder(racine);
     presser(racine, 'onglet', 'identite');
-    const garder = racine.querySelector<HTMLElement>('button[data-a="garder"]')!;
+    const terminer = racine.querySelector<HTMLElement>('button[data-a="terminer"]')!;
     const nom = racine.querySelector<HTMLInputElement>('[data-a="nom"]')!;
     nom.focus();
     nom.value = 'Nom de test';
     nom.dispatchEvent(new Event('change', { bubbles: true }));
-    garder.click();
-    expect(gardes().map((p) => p.entite.label)).toEqual(['Nom de test']);
+    expect(racine.contains(terminer), 'le bouton pressé reste en place').toBe(true);
+    terminer.click();
+    expect([gardes().map((p) => p.entite.label), !!racine.querySelector('button[data-a="modifier"]')]).toEqual([['Nom de test'], true]);
   });
 
-  it('« Vider la saisie » repart d’un PNJ vierge, sous un id libre, sans nom, notes ni possessions', () => {
+  it('« Partir de rien » ouvre les réglages d’une fiche vierge, sous un id libre, sans rien du précédent', () => {
     const racine = page();
-    choisir(racine, 'profil', profils[1].id);
     choisir(racine, 'nom', 'Nom de test');
     choisir(racine, 'notes', 'Note de test');
     choisir(racine, 'ajouterPossession', cles(racine, 'ajouterPossession')[0]);
-    presser(racine, 'garder');
-    presser(racine, 'nouveau');
-    presser(racine, 'onglet', 'identite');
-    expect([racine.querySelector<HTMLInputElement>('[data-a="nom"]')!.value, racine.querySelector<HTMLTextAreaElement>('[data-a="notes"]')!.value]).toEqual(['', '']);
-    expect(ecrite(racine)).toEqual(auNomDuNoyau({ id: 'pnj-1', kind: 'personnage', pos: POS, creature: { id: profils[0].id } }));
+    garder(racine);
+    presser(racine, 'partirDeRien');
+    expect(racine.querySelector('.atelier-corps')!.getAttribute('data-onglet')).toBe('identite');
+    expect(racine.querySelector<HTMLTextAreaElement>('[data-a="notes"]')!.value).toBe('');
+    expect(gardes()).toHaveLength(1);
+    expect(ecrite(racine)).toEqual({ id: 'pnj-1', kind: 'personnage', pos: POS, label: 'PNJ', statblock: { type: 'statblock', label: 'PNJ', char: {} } });
   });
 
   it('le focus reste sur la liste après un choix au clavier, qui porte le nom choisi', () => {
     const racine = page();
+    presser(racine, 'onglet', 'origine');
     const champ = () => racine.querySelector<HTMLInputElement>('.atelier-corps .liste-a-choisir [data-filtre]')!;
     champ().focus();
     champ().value = profils[1].label;
@@ -66,21 +70,21 @@ describe('la mise en page de l’atelier', () => {
     expect(ecrite(racine).creature).toEqual({ id: profils[1].id });
   });
 
-  it('Mes PNJ garde le focus et signale une erreur de lecture dans le dialogue ouvert', async () => {
+  it('un dialogue garde le focus et le rend au menu qui l’a ouvert ; une erreur de lecture s’y signale', async () => {
     const racine = page();
-    const bouton = racine.querySelector<HTMLButtonElement>('[data-a="voirMesPnj"]')!;
+    const menu = racine.querySelector<HTMLElement>('.encadre .autres-gestes > summary')!;
     const vue = racine.querySelector<HTMLElement>('.vue')!;
-    bouton.focus();
-    bouton.click();
+    menu.focus();
+    racine.querySelector<HTMLElement>('[data-a="troupe"]')!.click();
     expect(vue.inert).toBe(true);
-    expect(document.activeElement).toBe(racine.querySelector('[data-a="fermerDialogue"]'));
+    expect(document.activeElement).toBe(racine.querySelector('.dialogues .fermer'));
     const fichier = racine.querySelector<HTMLInputElement>('[data-a="importer"]')!;
     Object.defineProperty(fichier, 'files', { value: [{ text: async () => { throw new Error('Lecture impossible'); } }] });
     fichier.dispatchEvent(new Event('change', { bubbles: true }));
     await expect.poll(() => racine.querySelector('[role="dialog"] [role="status"]')?.textContent).toBe('La lecture du fichier a échoué.');
     document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(vue.inert).toBe(false);
-    expect(document.activeElement).toBe(bouton);
+    expect(document.activeElement).toBe(menu);
   });
 
   it('l’impression se pose hors de la vue, que l’impression masque, sur le parchemin de l’atelier qui donne ses encres à la fiche', () => {

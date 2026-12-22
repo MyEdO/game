@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-/** Les bases du PNJ dans la saisie de l'atelier : le segment des bases et la glose de celle choisie en tête de chaque
- *  onglet hors de l'encadré ; l'onglet Base ne montre que les blocs et les champs de la base choisie ; aucun bloc ne
+/** Les bases du PNJ dans la saisie de l'atelier : le segment des bases et la glose de celle choisie en tête du seul
+ *  onglet Origine, qui ne montre que les blocs et les champs de la base choisie ; aucun bloc ne
  *  paraît pour seulement dire qu'il est sans objet ; l'onglet Identité porte les champs de l'identité. MyEdO/game#6541 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { careersForSpecies, entreeDe, especesOffertes, newDraft } from '../../../src/noyau';
 import { profilsDuBestiaire } from '../atelier';
+import { LONGUEURS, SORTES_DE_DESCRIPTIONS } from '../../../src/hote/ficheDePnj';
 import { cat, choisir, page, presser } from './page.testkit';
 
 beforeEach(() => localStorage.clear());
@@ -16,11 +17,11 @@ const profilDEspece = profilsDuBestiaire().find((p) => {
   return sp && careersForSpecies(sp, false, cat).length;
 })!.id;
 
-/** Les onglets de la saisie, l'encadré compris. */
-const ONGLETS = ['base', 'identite', 'caracteristiques', 'talents', 'equipement', 'magie', 'encadre'];
+/** Les onglets des réglages. */
+const ONGLETS = ['identite', 'caracteristiques', 'talents', 'equipement', 'magie', 'origine'];
 /** Les intertitres des blocs de la saisie. */
 const blocs = (racine: HTMLElement) => [...racine.querySelectorAll('.saisie .bloc > .rub')].map((r) => r.textContent);
-/** Les gestes de l'onglet Base qui ne sont pas ceux de toute base. */
+/** Les gestes de l'onglet Origine qui ne sont pas ceux de toute base. */
 const GESTES_DE_BASE = ['profil', 'espece', 'ignorer', 'carriere', 'niveau', 'ajouterCarriere', 'talentsDeCarriere', 'retirer', 'aide', 'ajouterGabarit'] as const;
 /** Les gestes de `GESTES_DE_BASE` que montre l'onglet courant de la saisie, champ, bouton ou liste à choisir. */
 const gestes = (racine: HTMLElement) => GESTES_DE_BASE.filter((a) => racine.querySelector(`.saisie [data-a="${a}"]`)
@@ -32,32 +33,32 @@ function enTete(racine: HTMLElement): [string, string] | undefined {
 }
 
 describe('les bases du PNJ', () => {
-  it('chaque base ne montre dans l’onglet Base que ses blocs et ses champs', () => {
+  it('chaque base ne montre dans l’onglet Origine que ses blocs et ses champs', () => {
     const racine = page();
     choisir(racine, 'profil', profilDEspece);
     const vus = (['profil', 'carriere', 'heros', 'statbloc'] as const).map((mode) => {
       presser(racine, 'mode', mode);
-      presser(racine, 'onglet', 'base');
-      return [mode, blocs(racine), gestes(racine), !!racine.querySelector('.saisie .cadenas-de-carriere')];
+      presser(racine, 'onglet', 'origine');
+      return [mode, blocs(racine), gestes(racine), !!racine.querySelector('.saisie .cadenas')];
     });
     expect(vus).toEqual([
-      ['profil', ['Profil', 'Aides de création', 'Gabarits de créature'], ['profil', 'aide', 'ajouterGabarit'], false],
-      ['carriere', ['Profil et carrière'], ['profil', 'espece', 'ignorer', 'carriere', 'niveau', 'ajouterCarriere', 'talentsDeCarriere'], true],
-      ['heros', ['Espèce et carrière'], ['espece', 'ignorer', 'carriere', 'niveau', 'ajouterCarriere', 'retirer'], true],
-      ['statbloc', ['Profil', 'Aides de création', 'Gabarits de créature'], ['profil', 'aide', 'ajouterGabarit'], false],
+      ['profil', ['Profil', 'Variation', 'Aides de création', 'Gabarits de créature'], ['profil', 'aide', 'ajouterGabarit'], false],
+      ['carriere', ['Profil et carrière', 'Variation'], ['profil', 'espece', 'ignorer', 'carriere', 'niveau', 'ajouterCarriere', 'talentsDeCarriere'], false],
+      ['heros', ['Espèce et carrière'], ['espece', 'ignorer', 'carriere', 'niveau', 'ajouterCarriere', 'retirer'], false],
+      ['statbloc', ['Profil', 'Variation', 'Aides de création', 'Gabarits de créature'], ['profil', 'aide', 'ajouterGabarit'], false],
     ]);
   });
 
-  it('la base choisie et sa glose en tête de chaque onglet, hors de l’encadré', () => {
+  it('la base choisie et sa glose en tête d’Origine, et là seulement', () => {
     const racine = page();
     presser(racine, 'mode', 'carriere');
     const vus = ONGLETS.map((k) => {
       presser(racine, 'onglet', k);
       return [k, enTete(racine)];
     });
-    const base = ['PNJ de carrière', 'Un profil du bestiaire qui gagne les Niveaux d’une ou de plusieurs carrières.'];
+    const base = ['Carrière', 'Un profil du bestiaire qui gagne les Niveaux d’une ou de plusieurs carrières.'];
     expect(vus).toEqual([
-      ['base', base], ['identite', base], ['caracteristiques', base], ['talents', base], ['equipement', base], ['magie', base], ['encadre', undefined],
+      ['identite', undefined], ['caracteristiques', undefined], ['talents', undefined], ['equipement', undefined], ['magie', undefined], ['origine', base],
     ]);
   });
 
@@ -74,13 +75,17 @@ describe('les bases du PNJ', () => {
     expect(vides).toEqual([]);
   });
 
-  it('l’onglet Identité porte les champs de l’identité, que l’onglet Base n’a pas', () => {
+  it('l’onglet Identité porte les champs de l’identité, qu’Origine n’a pas ; ce que la fiche imprime se règle sous elle', () => {
     const racine = page();
-    const champs = ['nom', 'tirerNom', 'sexe', 'sousTitre', 'apparence', 'tirerApparence', 'apparenceDansLEncadre', 'description', 'notes', 'notesDansLEncadre', 'rencontre'];
+    presser(racine, 'onglet', 'origine');
+    const champs = ['nom', 'tirerNom', 'sexe', 'sousTitre', 'apparence', 'tirerApparence', 'description', 'notes', 'rencontre'];
     const presents = () => champs.filter((a) => racine.querySelector(`.saisie [data-a="${a}"]`));
     const peuple = () => [...racine.querySelectorAll<HTMLElement>('.saisie .liste-a-choisir')].some((l) => l.dataset.attrs!.includes('data-a="peuple"'));
     expect([presents(), peuple()]).toEqual([[], false]);
     presser(racine, 'onglet', 'identite');
     expect([blocs(racine), presents(), peuple()]).toEqual([['Identité'], champs, true]);
+    expect([...racine.querySelectorAll<HTMLElement>('.options-de-la-fiche [data-a]')].map((x) => [x.dataset.a, x.dataset.k].filter(Boolean).join(' '))).toEqual([
+      'apparenceDansLEncadre', 'notesDansLEncadre', 'bourseDansLEncadre', ...SORTES_DE_DESCRIPTIONS.map(([k]) => `descriptionDe ${k}`), ...LONGUEURS.map(([k]) => `longueur ${k}`),
+    ]);
   });
 });

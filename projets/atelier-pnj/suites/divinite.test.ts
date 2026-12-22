@@ -17,7 +17,7 @@ import {
   tirageDuHasard,
 } from '../atelier';
 import { chargerLePnjEnCours, ecrireLeDocument, lireLeDocument, type PnjGarde } from '../mesPnj';
-import { cat, choisir, ecrite, page, presser } from './page.testkit';
+import { cat, choisir, page, presser } from './page.testkit';
 
 /** Les carrières de création qui offrent un dieu, chacune avec une espèce qui y accède. */
 const AUX_DIEUX = especesOffertes(newDraft(0), cat).flatMap((sp) => careersForSpecies(sp, false, cat).map((c) => ({ espece: sp.id, carriere: c.id })))
@@ -100,21 +100,23 @@ describe('la divinité d’un PNJ créé façon PJ', () => {
     expect(offerts).toContain(diviniteDuSuivi(suiviALaDivinite(brouillon, 'dieu-hors-de-la-carriere')));
   });
 
-  it('la page offre le champ Dieu à cadenas : choisi, il fait la fiche ; figé, « PNJ au hasard » le garde, et le cadenas se garde', () => {
+  it('la page offre le champ Dieu à cadenas : choisi, il fait la fiche ; figé, « Un autre » le garde, et le cadenas reste au personnage neuf', () => {
     const { espece, carriere } = AUX_DIEUX[0];
     const [, dieu] = divinitesOffertes(carriere);
     let graine = 1;
     const racine = page(undefined, () => graine++);
+    presser(racine, 'auHasard');
     presser(racine, 'mode', 'heros');
     choisir(racine, 'espece', espece);
     choisir(racine, 'carriere', carriere);
     presser(racine, 'cadenas', 'carriere');
     presser(racine, 'onglet', 'magie');
     choisir(racine, 'dieu', dieu.id);
-    expect(ecrite(racine).heros).toEqual(faconPJ(ecrite(racine), brouillonSuiviNeuf(espece, carriere, 0, IMPORTANT, dieu.id), { [carriere]: 1 }).heros);
+    const { entite, brouillon } = chargerLePnjEnCours().pnj!;
+    expect(entite.heros).toEqual(faconPJ(entite, brouillonSuiviNeuf(espece, carriere, brouillon!.seed, IMPORTANT, dieu.id), { [carriere]: 1 }).heros);
     presser(racine, 'cadenas', 'dieu');
     for (let k = 0; k < 3; k++) {
-      presser(racine, 'auHasard');
+      presser(racine, 'unAutre');
       expect(diviniteGardee(chargerLePnjEnCours().pnj), `tirage ${k}`).toBe(dieu.id);
     }
     expect(chargerLePnjEnCours().pnj?.cadenas).toEqual(['carriere', 'dieu']);

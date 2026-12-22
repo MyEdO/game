@@ -164,13 +164,12 @@ export function possessions(tables: Tableau[], offerts: ListeDAtelier): string {
 }
 
 interface Monnaie { cle: string; sorte: Parameters<typeof piece>[0]; abr: string; nom: string; valeur: string; attente: string }
-export function bourse(pieces: Monnaie[], refus: string | undefined, dansLEncadre: boolean): string {
+export function bourse(pieces: Monnaie[], refus: string | undefined): string {
   const champs = pieces.map((p) => `<span class="champ-de-piece">${champ('', `data-a="bourse" data-k="${esc(p.cle)}" min="0" aria-label="${esc(p.nom)}"`, { valeur: p.valeur, attente: p.attente, nature: 'nombre' })}${piece(p.sorte, esc(p.abr))}</span>`);
   return section('bourse-du-pnj', 'Bourse', barre(
     ...champs,
     // EDO 11 l.44
     plaque('Tirer', 'data-a="tirerBourse"', { taille: 'petite', fermee: !!refus, titre: esc(refus ?? 'La somme que le noyau tire selon le Statut du Niveau de carrière.') }),
-    coche('Dans l’encadré', 'data-a="bourseDansLEncadre"', dansLEncadre),
   ));
 }
 
@@ -192,7 +191,7 @@ export function magie(m: Magie): string {
     m.tenus.map((t) => tableau('sort', t)).join('') || message('Aucun sort connu.'),
     ...m.reserves.map(reserve),
     m.offerts ? choix('', 'data-a="ajouterSort" data-codex="spells"', m.offerts, '', 'Ajouter un sort ou une prière')
-      : glose({ texte: 'Ce profil du bestiaire imprime ses sorts : passez-le en Statbloc pour les changer.' }),
+      : glose({ texte: 'Ce profil du bestiaire imprime ses sorts : passez-le en « Saisi à la main » (onglet Origine) pour les changer.' }),
   ].join(''));
 }
 

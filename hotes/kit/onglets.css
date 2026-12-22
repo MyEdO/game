@@ -3,6 +3,7 @@
 .onglets{position:absolute;left:30px;top:-9px;display:flex;align-items:center;gap:9px;z-index:2}
 .onglets .ruban{position:static;transform:none}
 .onglets .plaque{flex:none}
+.onglets em{font-style:normal;font-size:.8em}
 /* l'onglet à sa place (`onglets`, `place`) : la largeur de la place, actif ou non */
 .onglets .place{display:flex;align-items:center}
 .onglets .place>:is(.ruban,.plaque){width:100%;text-align:center}

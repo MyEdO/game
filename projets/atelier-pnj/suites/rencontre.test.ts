@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** Les rencontres de l'atelier : une rencontre est une scène du document, nommée comme l'étiquette de ses PNJ, née sur
- *  l'arène vide quand on range sous un nom neuf ; sa composition choisit son plateau tant que rien n'y est enrôlé (l'arène
+ *  l'arène vide quand le champ Rencontre d'un personnage écrit un nom neuf ; sa composition choisit son plateau tant que rien n'y est enrôlé (l'arène
  *  ou un plateau des projets, par la page des plateaux), y pose ses PNJ par l'éditeur du plateau, chaque personnage neuf
  *  sélectionné enrôlé aux ennemis dans la rencontre qu'on lance, jamais réenrôlé une fois retiré ; « Jouer » ouvre le
  *  combat vivant dans l'écran des pions et rend la main à la composition avec son bilan, « Mesurer » le joue N fois ; tous
@@ -15,7 +15,7 @@ import { RENCONTRE_DE_L_ARENE } from '../../../src/hote/combat';
 import { documentDeProjet, emptyNarratif, emptyScene } from '../../../src/noyau';
 import { auProfil, auStatblocDuProfil, carrieresOuvertes, especeDuPersonnage, personnageDuProfil, profilsDuBestiaire, type SceneEntity } from '../atelier';
 import { ecrireLeDocument, type PnjGarde, type RencontreGardee } from '../mesPnj';
-import { cat, choisir, gardes, page, presser, recharger, rencontreComposee, rencontresGardees } from './page.testkit';
+import { cat, choisir, garder, gardes, ouvrir, page, presser, recharger, rencontreComposee, rencontresGardees } from './page.testkit';
 
 const profils = profilsDuBestiaire();
 /** Un profil du bestiaire dont l'espèce ouvre des carrières. */
@@ -35,8 +35,8 @@ const range = (entite: SceneEntity, rencontre: string): PnjGarde => ({ entite, r
 /** La page dont le document garde `pnj` et `rencontres`, la rencontre `nom` ouverte à sa composition. */
 function composition(pnj: readonly PnjGarde[], rencontres: readonly RencontreGardee[], nom: string): HTMLElement {
   const racine = page(ecrireLeDocument(pnj, rencontres));
-  presser(racine, 'voirRencontres');
-  racine.querySelector<HTMLElement>(`.dialogues .une-rencontre[data-rencontre="${nom}"] [data-a="ouvrirLaRencontre"]`)!.click();
+  presser(racine, 'lieu', 'rencontres');
+  racine.querySelector<HTMLElement>(`.une-rencontre[data-rencontre="${nom}"] [data-a="ouvrirLaRencontre"]`)!.click();
   return racine;
 }
 /** La tête de la composition ouverte. */
@@ -78,25 +78,25 @@ class ObservateurImmediat {
   unobserve() {}
 }
 
-describe('une rencontre naît du rangement, sur l’arène vide', () => {
+describe('une rencontre naît de son nom, sur l’arène vide', () => {
   beforeEach(() => localStorage.clear());
 
-  it('ranger sous un nom neuf crée la rencontre sur l’arène vide, ce que dit l’attente du champ ; Rencontres la montre, gardée au document', () => {
-    const racine = page(ecrireLeDocument([{ entite: STATBLOC }, { entite: PROFIL }], []));
-    expect(racine.querySelector('button[data-a="voirRencontres"]')!.textContent).toBe('Rencontres (0)');
-    presser(racine, 'voirMesPnj');
-    expect(racine.querySelector<HTMLElement>('.liste-a-choisir[data-attrs*="rangement"] [data-filtre]')!.getAttribute('placeholder')).toBe('Rencontre (un nom neuf la crée)');
-    presser(racine, 'toutChoisir');
-    choisir(racine, 'rangement', 'Embuscade');
-    presser(racine, 'ranger');
+  it('un nom neuf au champ Rencontre crée la rencontre sur l’arène vide, ce que dit son attente ; Rencontres la montre, gardée au document', () => {
+    const racine = page(ecrireLeDocument([{ entite: STATBLOC }], []));
+    const compte = (r: HTMLElement) => r.querySelector('.atelier-tete [data-a="lieu"][data-k="rencontres"] em')!.textContent;
+    expect(compte(racine)).toBe('0');
+    ouvrir(racine);
+    presser(racine, 'modifier');
+    expect(racine.querySelector<HTMLInputElement>('[data-a="rencontre"]')!.placeholder).toBe('Rencontre (un nom neuf la crée)');
+    choisir(racine, 'rencontre', 'Embuscade');
     expect(rencontresGardees().map((r) => [r.nom, r.scene.id, r.combat, r.scene.entities.filter((x) => x.kind === 'personnage').length])).toEqual([['Embuscade', 'arene', RENCONTRE_DE_L_ARENE, 0]]);
-    presser(racine, 'voirRencontres');
-    expect([...racine.querySelectorAll<HTMLElement>('.dialogues .une-rencontre')].map((s) => [s.dataset.rencontre, !!s.querySelector('[data-a="ouvrirLaRencontre"]')])).toEqual([['Embuscade', true]]);
-    expect(recharger().querySelector('button[data-a="voirRencontres"]')!.textContent).toBe('Rencontres (1)');
+    presser(racine, 'lieu', 'rencontres');
+    expect([...racine.querySelectorAll<HTMLElement>('.une-rencontre')].map((x) => [x.dataset.rencontre, !!x.querySelector('[data-a="ouvrirLaRencontre"]')])).toEqual([['Embuscade', true]]);
+    expect(compte(recharger())).toBe('1');
   });
 
   it('une rencontre nommée sans scène au document (import, conversion) naît par la même règle', () => {
-    presser(page(ecrireLeDocument([range(STATBLOC, 'Duel')], [])), 'garder');
+    garder(page(ecrireLeDocument([range(STATBLOC, 'Duel')], [])));
     expect(rencontresGardees().map((r) => [r.nom, r.scene.id, r.combat])).toEqual([['Duel', 'arene', RENCONTRE_DE_L_ARENE]]);
   });
 });
@@ -132,13 +132,13 @@ describe('la composition d’une rencontre', () => {
     }
   });
 
-  it('ranger, choisir un plateau, poser, régler le camp, lancer : le combat se joue jusqu’à son issue et la main revient à la composition avec son bilan', async () => {
+  it('nommer, choisir un plateau, poser, régler le camp, lancer : le combat se joue jusqu’à son issue et la main revient à la composition avec son bilan', async () => {
     const racine = page(ecrireLeDocument([{ entite: CARRIERE }, { entite: PROFIL }], []));
-    presser(racine, 'voirMesPnj');
-    presser(racine, 'toutChoisir');
-    choisir(racine, 'rangement', 'Embuscade');
-    presser(racine, 'ranger');
-    presser(racine, 'voirRencontres');
+    for (const rang of [0, 1]) {
+      ouvrir(racine, rang);
+      choisir(racine, 'rencontre', 'Embuscade');
+    }
+    presser(racine, 'lieu', 'rencontres');
     racine.querySelector<HTMLElement>('[data-a="ouvrirLaRencontre"]')!.click();
     expect([racine.querySelector<HTMLElement>('.vue')!.hidden, racine.querySelector<HTMLElement>('.composition')!.hidden]).toEqual([true, false]);
     expect(lancement(racine)).toEqual([true, true, 'Ajoutez au moins un PNJ à chaque camp pour lancer la rencontre.']);
@@ -198,6 +198,7 @@ describe('la composition d’une rencontre', () => {
     tete(vide).querySelector<HTMLButtonElement>('[data-a="fermer-panneau"]')!.click();
     expect(vide.querySelector('.editeur-de-la-rencontre')!.childElementCount).toBe(0);
     expect(vide.querySelector<HTMLElement>('.vue')!.hidden).toBe(false);
+    expect(vide.querySelector('.atelier-tete .ruban')!.textContent, 'l’éditeur revient à Rencontres').toContain('Rencontres');
   });
 
   it('chaque zone du placement à sa place : nom, plateau, Jouer et Mesurer en barre de tête ; PNJ à poser aux volets ; pion choisi à l’inspecteur ; refus au pied (#6787)', () => {
@@ -311,7 +312,7 @@ describe('le document gardé', () => {
   it('la rencontre composée revient au rechargement, sa scène et sa rencontre à lancer', () => {
     const r = rencontreComposee('Duel', [[CARRIERE, 'allie'], [PROFIL, 'ennemi']]);
     page(ecrireLeDocument([range(CARRIERE, 'Duel')], [r]));
-    presser(recharger(), 'garder');
+    garder(recharger());
     expect(rencontresGardees()).toEqual([JSON.parse(JSON.stringify(r))]);
     expect(gardes().map((p) => p.rencontre)).toEqual(['Duel', undefined]);
   });

@@ -1,27 +1,42 @@
-/* La page de l'atelier (`page.ts`, MyEdO/game#5814) : en tête, le titre et ses gestes ; dessous, la saisie sous ses
-   onglets à gauche et l'encadré collant à droite ; sous 900 px, une colonne, l'encadré sous son onglet. Le kit n'a ni
-   tableau de profil, ni pièces de monnaie (`formatMoney` en texte, #4217), ni mise en page d'impression : le profil est
-   une rangée de colonnes centrées, une pièce est un disque teint de son métal, l'impression ne montre que les encadrés
-   choisis ; la rencontre se compose dans le gabarit d'édition. */
+/* La page de l'atelier (`page.ts`, MyEdO/game#5814, MyEdO/game#7507) : en tête, le titre, ses deux lieux et ses fichiers ;
+   dessous, la liste ou les réglages à gauche et la fiche collante à droite ; sous 900 px, une seule de ces vues. Le kit
+   n'a ni tableau de profil, ni pièces de monnaie (`formatMoney` en texte, #4217), ni mise en page d'impression : le profil
+   est une rangée de colonnes centrées, une pièce est un disque teint de son métal, l'impression ne montre que les fiches
+   choisies ; la rencontre se compose dans le gabarit d'édition. */
 body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(--ivoire); }
 main:is([data-theme="atelier"], [data-theme="atelier-classique"]) { --bandeau: 0px; max-width: 1280px; margin: 0 auto; padding: 18px 16px 40px; }
-.atelier-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
-.atelier-tete .titre { font-size: 34px; color: var(--or-eclat); }
-.atelier .gestes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.atelier .atelier-corps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 20px; align-items: start; }
-.atelier .saisie { margin-top: 14px; }
-.atelier .saisie { display: flex; flex-direction: column; }
-.atelier .saisie > .onglets { position: relative; order: -1; top: auto; left: auto; flex-wrap: wrap; gap: 4px; margin: -20px 0 8px 10px; }
-.atelier .saisie > .onglets > button { white-space: nowrap; }
-.atelier .saisie > .fond { padding-top: 18px; }
-/* MyEdO/game#6541 : la base du PNJ en tête de la saisie, hors des onglets, sa glose dessous. */
+.atelier-tete { display: flex; align-items: center; gap: 8px 18px; margin-bottom: 18px; border-bottom: 1px solid var(--filet-or); }
+.atelier-tete .titre { font-size: 26px; color: var(--or-eclat); }
+.atelier-tete > .autres-gestes { margin-left: auto; }
+.atelier :is(.atelier-tete, .onglets-des-reglages) > .onglets { position: static; gap: 4px; }
+.atelier :is(.atelier-tete, .onglets-des-reglages) .onglets > * { flex: none; white-space: nowrap; }
+.atelier .gestes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.atelier .atelier-corps { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 22px; align-items: start; }
+.atelier .atelier-corps .cadre.saisie + .saisie { margin-top: 14px; }
+.atelier .tete-des-reglages { display: flex; align-items: center; gap: 8px; min-height: 40px; margin-bottom: 12px; }
+.atelier .tete-des-reglages > .qui { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.atelier .tete-des-reglages b { min-width: 0; overflow-wrap: anywhere; }
+.atelier .onglets-des-reglages { overflow-x: auto; scrollbar-width: none; }
+.atelier .onglets-des-reglages > .onglets { gap: 0; }
+.atelier :is(button, summary, [role="button"], label.case-a-cocher):not(:disabled) { cursor: pointer; }
+/* Mes personnages : chacun sa ligne, son nom sur son sous-titre et sa valeur au bout */
+.atelier .bloc > .rub > .plaque { margin-left: auto; }
+.atelier .bloc > .rub:has(> .plaque) { display: flex; align-items: center; min-height: 32px; }
+.atelier .mes-personnages .ligne-de-liste.a-precision { height: auto; min-height: 54px; padding-block: 6px; }
+.atelier .mes-personnages .ligne-de-liste > em.chiffres { width: auto; font-size: 14px; }
+.atelier .mes-personnages .case-a-cocher { padding-left: 8px; }
+.atelier .compte-de-la-selection { align-self: center; color: var(--encre-2); }
+/* MyEdO/game#6541 : la base du PNJ en tête d'Origine, sa glose dessous. */
 .atelier .base-du-pnj { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--filet-encre); }
 .atelier .bloc + .bloc { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--filet-encre); }
 .atelier .bloc > * + * { margin-top: 10px; }
+.atelier .plaque + .bloc { margin-top: 14px; }
 .atelier .bloc > .rub { margin-bottom: 4px; }
 .atelier .segments { flex-wrap: wrap; }
 .atelier .barre { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
-.atelier .barre > .liste-a-choisir { flex: 1 1 200px; }
+.atelier .barre > :is(.liste-a-choisir, .champ:has(> [data-a="recherche"])) { flex: 1 1 200px; }
+.atelier .barre:has(> .autres-gestes) { position: relative; align-items: center; }
+.atelier .barre > .autres-gestes { position: static; }
 .atelier .nom-et-tirage { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
 .atelier .profil-du-statbloc > .champ { width: 58px; }
 .atelier .entree-du-statbloc { display: grid; grid-template-columns: minmax(0, 1fr) 130px 76px auto; gap: 6px; align-items: end; }
@@ -69,48 +84,44 @@ main:is([data-theme="atelier"], [data-theme="atelier-classique"]) { --bandeau: 0
 /* MyEdO/game#5817 : une puce longue passe à la ligne plutôt que d'élargir la page. */
 .atelier .puces > .plaque { max-width: 100%; height: auto; }
 .atelier .puces > .plaque > div { white-space: normal; text-align: left; padding: 3px 10px; line-height: 17px; }
-/* les cadenas de « PNJ au hasard » */
+/* les cadenas d'un personnage venu du hasard */
 .atelier .avec-cadenas { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: end; }
 .atelier .nom-et-tirage:has(.cadenas) { grid-template-columns: minmax(0, 1fr) auto auto; }
 .atelier .cadenas { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 3px; background: none; color: var(--encre); opacity: .35; cursor: pointer; }
 .atelier .cadenas.fige { opacity: 1; color: var(--rouille); box-shadow: inset 0 0 0 1px var(--trait-encre); }
 .atelier .cadenas-de-carriere { display: inline-flex; gap: 2px; align-self: end; }
-/* l'encadré : les groupes de ses termes, leurs descriptions, et ses options */
+/* la fiche : les groupes de ses termes, leurs descriptions, et ses options */
 .atelier .fiche .groupe-de-termes { margin: 4px 0; color: var(--encre); }
 .atelier .fiche .groupe-de-termes .description { margin: 2px 0 2px 14px; font-size: 14px; }
 .atelier .fiche .precision .description { font-style: normal; }
 .atelier .fiche .ligne-de-liste:has(.description) { height: auto; min-height: 44px; padding-block: 4px; white-space: normal; }
 .atelier .fiche .ligne-de-liste:has(.description) > .n > .precision { overflow: visible; }
-.atelier .descriptions-de-l-encadre { margin-top: 12px; padding: 8px 12px; border-radius: 3px; color: var(--encre); background: var(--parchemin); background-image: var(--tex-parchemin); background-blend-mode: multiply; }
-.atelier .descriptions-de-l-encadre > summary > * { display: inline-block; }
-/* Mes PNJ en dialogue */
+.atelier .options-de-la-fiche { margin-top: 12px; padding: 8px 12px; border-radius: 3px; color: var(--encre); background: var(--parchemin); background-image: var(--tex-parchemin); background-blend-mode: multiply; }
+.atelier .options-de-la-fiche > summary > * { display: inline-block; }
+.atelier .options-de-la-fiche > :not(summary) { margin-top: 8px; }
+/* les dialogues */
 .dialogues .voile-du-dialogue { grid-template-columns: minmax(0, 1fr); }
 .dialogues .dialogue > [role="status"] { max-height: 25vh; overflow-y: auto; overflow-wrap: anywhere; padding: 8px 16px; }
 .dialogues .dialogue > .repli { margin: 0 16px 8px; }
 .dialogues .dialogue { width: min(760px, 100%); }
-.dialogues .rencontre + .rencontre { margin-top: 12px; }
-.dialogues .compte-de-la-selection { align-self: center; color: var(--encre-2); }
-.dialogues .qui { display: flex; flex-direction: column; min-width: 0; flex: 1 1 200px; }
-.dialogues .qui small { color: var(--encre-2); padding-left: 26px; }
-.dialogues .bilan { margin-top: 8px; }
+.atelier .bilan { margin-top: 8px; }
 .atelier .talents-de-carriere, .atelier .genre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .atelier .fiche .apparence, .atelier .fiche .description { margin: 4px 0; color: var(--encre); }
 .atelier .tenu { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--filet-encre); }
 .atelier .encadre { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
-.atelier .encadre > .gestes { justify-content: flex-end; margin-bottom: 14px; }
+.atelier .encadre > .gestes { justify-content: flex-end; margin-bottom: 12px; }
+.atelier .encadre > .gestes:empty { display: none; }
+.atelier .encadre > .gestes > [data-a="liste"] { margin-right: auto; }
 .atelier .autres-gestes { position: relative; }
-.atelier .autres-gestes > summary { list-style: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 3px; font-size: 22px; color: var(--encre);
+.atelier .autres-gestes > summary { list-style: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 3px; font-size: 22px; color: var(--encre);
   background: linear-gradient(180deg, var(--or-eclat), var(--or-moyen) 60%, var(--laiton)); box-shadow: 0 0 0 1px var(--contour), 0 2px 4px var(--ombre); }
 .atelier .autres-gestes > summary::-webkit-details-marker { display: none; }
 .atelier .autres-gestes > .menu { position: absolute; z-index: 35; right: 0; top: calc(100% + 6px); display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 260px; padding: 12px; border-radius: 3px; color: var(--encre);
   background: var(--parchemin); background-image: var(--tex-parchemin); background-blend-mode: multiply; box-shadow: 0 12px 28px var(--ombre-forte), 0 0 0 1px var(--contour), 0 0 0 3px var(--laiton); }
-.atelier .autres-gestes .troupe { display: grid; grid-template-columns: 70px 1fr; gap: 8px; align-items: end; }
 .atelier .profil { width: 100%; margin: 10px 0; border-collapse: collapse; text-align: center; color: var(--encre); }
 .atelier .profil th { font-family: "Fell SC", serif; font-weight: 400; color: var(--rouille); }
 .atelier .fiche section { margin-top: 10px; }
-.atelier .mes { margin-top: 30px; }
-.atelier .mes > .fond { padding-top: 30px; }
-.dialogues .une-rencontre + .une-rencontre { margin-top: 14px; }
+.atelier .une-rencontre + .une-rencontre { margin-top: 14px; }
 /* La galerie reste au-dessus du plateau et de son écran de placement. MyEdO/game#6787 */
 .plateaux-a-choisir .voile-du-dialogue { grid-template-columns: minmax(0, 1fr); }
 .plateaux-a-choisir .dialogue { width: min(1420px, 100%); }
@@ -118,8 +129,6 @@ main:is([data-theme="atelier"], [data-theme="atelier-classique"]) { --bandeau: 0
 .plateaux-a-choisir .dialogue > .corps > .titre { display: none; }
 .plateaux-a-choisir .dialogue .projet-des-plateaux { margin-top: 26px; }
 .plateaux-a-choisir .plateau-de-projet { max-width: 100%; }
-.atelier .garde { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--filet-encre); }
-.atelier .garde > .gestes { gap: 6px; }
 .atelier .message { white-space: pre-line; }
 #toast { white-space: pre-line; }
 #toast[hidden] { display: none; }
@@ -134,21 +143,28 @@ main:is([data-theme="atelier"], [data-theme="atelier-classique"]) { --bandeau: 0
 .piece.cuivre { background: var(--rouille); color: var(--ivoire); }
 main:is([data-theme="atelier"], [data-theme="atelier-classique"]) > .impression { display: none; }
 main:is([data-theme="atelier"], [data-theme="atelier-classique"]) > .impression.a-mesurer { display: block; position: absolute; left: -10000px; top: 0; width: 196mm; padding: 0; border: 0; }
-@media (max-width: 900px) {
+@media (max-width: 899px) {
   .atelier .atelier-corps { grid-template-columns: minmax(0, 1fr); }
-  .atelier .atelier-corps:not([data-onglet="encadre"]) > .encadre { order: -1; }
-  .atelier .atelier-corps:not([data-onglet="encadre"]) > .encadre > :not(.gestes) { display: none; }
-  .atelier .atelier-corps[data-onglet="encadre"] > .saisie > .fond { display: none; }
-  .atelier .encadre { position: static; }
-  .atelier .encadre { max-height: none; overflow: visible; }
+  .atelier[data-vue="liste"] .encadre, .atelier[data-vue="fiche"] .atelier-corps > :first-child, .atelier[data-vue="reglages"] .encadre,
+  .atelier:is([data-vue="fiche"], [data-vue="reglages"]) > .atelier-tete { display: none; }
+  .atelier .encadre { position: static; max-height: none; overflow: visible; }
+  .atelier-tete .titre { display: none; }
   .atelier .entree-du-statbloc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .atelier .grille-des-caracteristiques { font-size: 13px; }
+  .atelier :is(button.plaque, .segments > button), .dialogues button.plaque { min-height: 40px; }
+  .atelier .cadenas, .dialogues .dialogue > .tete > .fermer { width: 40px; height: 40px; }
+  .atelier .case-a-cocher, .dialogues .case-a-cocher { min-height: 40px; }
+  .atelier details:not(.autres-gestes) > summary { line-height: 40px; }
+  :is(.atelier, .dialogues) .liste-a-choisir :is(.tete > button, .tete input) { height: 40px; }
+  :is(.atelier, .dialogues) .liste-a-choisir .deroulant :is(.entree, .ligne-groupe) { min-height: 40px; }
 }
 @media (max-width: 560px) {
+  .atelier-tete { column-gap: 8px; }
+  .atelier .atelier-tete .onglets > .ruban { padding-inline: 14px; }
   .atelier table.possessions :is(th, td) { padding-inline: 2px; overflow-wrap: anywhere; }
   .atelier .grilles { flex-direction: column; gap: 6px; }
   .atelier .grilles > table + table th:first-child { display: table-cell; }
 }
-@media (min-width: 901px) {
-  .atelier .saisie > .onglets > [data-k="encadre"] { display: none; }
+@media (min-width: 900px) {
+  .atelier .encadre > .gestes > [data-a="liste"] { display: none; }
 }

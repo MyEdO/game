@@ -6,9 +6,9 @@ import { stockageWeb } from '../../../src/hote/stockageWeb';
 import { emptyNarratif, fautesDeLEntite, ficheDuCombattant, ficheEditee, type FicheDuPorteur, type SceneEntity } from '../../../src/noyau';
 import type { ListeDAtelier as Branche } from '../../../hotes/pions/pageDAtelier';
 import { jouerDansLEdition } from '../../../src/hote/editeur';
-import { bonusDEndurance, catalogue, editionDeLaRencontre, sceneEditee, type Equipe } from '../atelier';
+import { bonusDEndurance, catalogue, editionDeLaRencontre, personnageDuProfil, profilsDuBestiaire, sceneEditee, type Equipe } from '../atelier';
 import { piecesDArmure } from '../listes';
-import { CLE_DU_STOCKAGE, rencontreNeuve, type PnjGarde, type RencontreGardee } from '../mesPnj';
+import { CLE_DU_STOCKAGE, chargerLePnjEnCours, garderLePnjEnCours, rencontreNeuve, type PnjGarde, type RencontreGardee } from '../mesPnj';
 import { demarrer } from '../page';
 
 /** Le catalogue de l'atelier, celui que lit sa page. */
@@ -20,14 +20,21 @@ export const GRAINE = 1;
 /** Le stockage du navigateur de la page (`stockageWeb`). */
 const stockage = (): Storage => stockageWeb('localStorage')!;
 
-/** La page démarrée sur un stockage qui porte `document`, ou vide, chaque graine tirée par `tirer` (`GRAINE`). */
+/** La page démarrée sur un stockage qui porte `document`, ou vide, chaque graine tirée par `tirer` (`GRAINE`), rien
+ *  d'ouvert. MyEdO/game#7507 */
+export function pageSansPersonnage(document_?: string, tirer: () => number = () => GRAINE): HTMLElement {
+  stockage().clear();
+  if (document_ !== undefined) stockage().setItem(CLE_DU_STOCKAGE, document_);
+  return recharger(tirer);
+}
+
+/** La même page, laissée sur un personnage neuf du premier profil du bestiaire, non gardé, comme un rechargement le
+ *  rouvre. */
 export function page(document_?: string, tirer: () => number = () => GRAINE): HTMLElement {
   stockage().clear();
   if (document_ !== undefined) stockage().setItem(CLE_DU_STOCKAGE, document_);
-  const racine = document.createElement('main');
-  document.body.replaceChildren(racine);
-  demarrer(racine, tirer);
-  return racine;
+  garderLePnjEnCours({ entite: personnageDuProfil(profilsDuBestiaire()[0].id, 'pnj-0') });
+  return recharger(tirer);
 }
 
 /** La page redémarrée sur le stockage tel que la précédente l'a laissé, comme un rechargement du navigateur
@@ -39,20 +46,24 @@ export function recharger(tirer: () => number = () => GRAINE): HTMLElement {
   return racine;
 }
 
-/** Le premier élément que `chercher` trouve sur la page, sous l'onglet courant ou, comme à la main, sous l'onglet de la
- *  saisie qui le montre. MyEdO/game#5814 */
+/** Le premier élément que `chercher` trouve sur la page : dans la vue courante ou, comme à la main, sous l'onglet des
+ *  réglages qui le montre, « Modifier » les ouvrant et « Terminé » les refermant. MyEdO/game#5814, MyEdO/game#7507 */
 function trouver<T extends Element>(racine: HTMLElement, chercher: () => T | null | undefined): T {
   const vu = chercher();
   if (vu) return vu;
+  const bouton = (a: string) => racine.querySelector<HTMLElement>(`.vue button[data-a="${a}"]`);
+  bouton('terminer')?.click();
+  const horsDesReglages = chercher();
+  if (horsDesReglages) return horsDesReglages;
+  bouton('modifier')?.click();
+  const ouverts = chercher();
+  if (ouverts) return ouverts;
   for (const k of [...racine.querySelectorAll<HTMLElement>('.onglets button[data-a="onglet"]')].map((b) => b.dataset.k!)) {
-    racine.querySelector<HTMLElement>(`.onglets button[data-a="onglet"][data-k="${k}"]`)!.click();
+    racine.querySelector<HTMLElement>(`.onglets button[data-a="onglet"][data-k="${k}"]`)?.click();
     const el = chercher();
     if (el) return el;
   }
-  racine.querySelector<HTMLElement>('button[data-a="voirMesPnj"]')!.click();
-  const dansMesPnj = chercher();
-  if (dansMesPnj) return dansMesPnj;
-  throw new Error('introuvable sous chaque onglet et dans Mes PNJ');
+  throw new Error('introuvable dans la page et sous chaque onglet des réglages');
 }
 
 /** La liste à choisir de geste `a` (de la sorte `sorte`), sa `rang`-ième. */
@@ -106,7 +117,15 @@ export function garderEnTroupe(racine: HTMLElement, nombre: number, { nomsDiffer
   presser(racine, 'garderLaTroupe');
 }
 /** Les PNJ du document gardé au stockage. */
-export const gardes = (): PnjGarde[] => JSON.parse(stockage().getItem(CLE_DU_STOCKAGE)!).pnj;
+export const gardes = (): PnjGarde[] => JSON.parse(stockage().getItem(CLE_DU_STOCKAGE)!)?.pnj ?? [];
+/** Garde le personnage ouvert : « Garder » s'il est neuf ; gardé, il s'enregistre seul. */
+export function garder(racine: HTMLElement): void {
+  if (!gardes().some((p) => p.entite.id === chargerLePnjEnCours().pnj!.entite.id)) presser(racine, 'garder');
+}
+/** Ouvre le personnage gardé de rang `rang` par sa ligne de Mes personnages. */
+export function ouvrir(racine: HTMLElement, rang = 0): void {
+  trouver(racine, () => racine.querySelector<HTMLElement>(`.mes-personnages [data-a="ouvrir"][data-i="${rang}"]`)).click();
+}
 /** Les rencontres du document gardé au stockage. MyEdO/game#6549 */
 export const rencontresGardees = (): RencontreGardee[] => JSON.parse(stockage().getItem(CLE_DU_STOCKAGE)!).rencontres;
 
@@ -129,11 +148,13 @@ export function rencontreComposee(nom: string, poses: readonly (readonly [SceneE
   });
   return { ...r, scene: sceneEditee(s) };
 }
-/** L'entité que la page a écrite : celle qu'elle garde. */
+/** L'entité que la page a écrite : celle du personnage ouvert, gardé, la page rendue à l'onglet où elle était. */
 export function ecrite(racine: HTMLElement): SceneEntity {
-  presser(racine, 'garder');
-  const tous = gardes();
-  return tous[tous.length - 1].entite;
+  const onglet = racine.querySelector<HTMLElement>('.atelier-corps')!.dataset.onglet;
+  garder(racine);
+  if (onglet && !racine.querySelector('[data-a="terminer"]')) presser(racine, 'modifier');
+  const { id } = chargerLePnjEnCours().pnj!.entite;
+  return gardes().find((p) => p.entite.id === id)!.entite;
 }
 
 /** La fiche que rend le noyau pour `ent`. */

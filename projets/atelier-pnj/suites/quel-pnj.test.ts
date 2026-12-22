@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-/** « Quel PNJ ? » : chaque PNJ que le champ offre se prend sans faute, au clavier comme au clic, sans toucher Mes PNJ ;
- *  un modèle pris change de Niveau comme à l'onglet Base ; le filtre de Mes PNJ ignore les accents. MyEdO/game#6554 */
+/** « Quel PNJ ? » : chaque PNJ que le champ offre se prend sans faute, au clavier comme au clic, sans toucher les gardés ;
+ *  un modèle pris change de Niveau comme à l'onglet Origine ; le filtre de Mes personnages ignore les accents. MyEdO/game#6554 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe, newDraft, parseRefKey, recrueDeLaCarriere } from '../../../src/noyau';
 import { replier } from '../../../src/lib/ordre.mjs';
@@ -11,7 +11,7 @@ import {
 import { arbreDesPnj, cleDAide } from '../listes';
 import { projetDeLAtelier } from '../page';
 import { chargerLePnjEnCours } from '../mesPnj';
-import { cat, choisir, cles, ecrite, gardes, GRAINE, montreLaFiche, page, presser } from './page.testkit';
+import { cat, choisir, cles, garder, garderEnTroupe, gardes, GRAINE, montreLaFiche, page, presser } from './page.testkit';
 
 beforeEach(() => localStorage.clear());
 
@@ -73,11 +73,10 @@ describe('« Quel PNJ ? »', () => {
     expect(carrieresOuvertes(entite.appearance!.species, false).map((c) => c.id)).toContain(carriere);
   });
 
-  it.each(['garde', 'capitaine', 'gobelin', 'pretre'])('« %s » puis Entrée : le premier résultat, qui commence par la saisie, devient le PNJ affiché ; Mes PNJ inchangé, le champ vidé', (mot) => {
+  it.each(['garde', 'capitaine', 'gobelin', 'pretre'])('« %s » puis Entrée : le premier résultat, qui commence par la saisie, devient le PNJ affiché, non gardé ; le champ vidé', (mot) => {
     const racine = page();
-    ecrite(racine);
+    garder(racine);
     const avant = gardes();
-    presser(racine, 'onglet', 'identite');
     taper(racine, mot);
     const { textContent: nom } = premier(racine).querySelector('.n > span') ?? premier(racine).querySelector('.n')!;
     expect(replier(nom!).startsWith(mot), nom!).toBe(true);
@@ -90,7 +89,7 @@ describe('« Quel PNJ ? »', () => {
     expect(gardes()).toEqual(avant);
     expect(avant.map((p) => p.entite.id)).not.toContain(entite.id);
     expect([champ(racine).value, document.activeElement === champ(racine)]).toEqual(['', true]);
-    expect(racine.querySelector('.atelier-corps')!.getAttribute('data-onglet')).toBe('base');
+    expect(racine.querySelector('.mes-personnages [aria-current="true"]')!.textContent).toContain('pas encore gardé');
   });
 
   it('la fiche de l’entrée tenue se lit à côté : profil, Niveau de carrière, modèle', () => {
@@ -107,7 +106,7 @@ describe('« Quel PNJ ? »', () => {
     }
   });
 
-  it('un modèle pris au clavier, puis appliqué au Niveau 2, a la fiche que l’onglet Base donne d’un seul geste', () => {
+  it('un modèle pris au clavier, puis appliqué au Niveau 2, a la fiche que l’onglet Origine donne d’un seul geste', () => {
     const modele = aidesDeCreation().find((a) => a.sorte === 'modele')!;
     const racine = page();
     taper(racine, `${modele.label} modeles`);
@@ -145,11 +144,11 @@ describe('« Quel PNJ ? »', () => {
     for (const p of [nomme, bete]) expect(prendre(p.id)).toEqual({ nom: p.label, sexe: undefined });
   });
 
-  it('« Mes PNJ » se filtre sans accents, d’un côté comme de l’autre', () => {
+  it('« Mes personnages » se filtre sans accents, d’un côté comme de l’autre', () => {
     const racine = page();
     choisir(racine, 'nom', 'Prêtre Ælfric');
-    ecrite(racine);
-    presser(racine, 'voirMesPnj');
+    garderEnTroupe(racine, 7);
+    garder(racine);
     for (const [mot, n] of [['pretre', 1], ['PRÊTRE aelfric', 1], ['licorne', 0]] as const) {
       const recherche = racine.querySelector<HTMLInputElement>('[data-a="recherche"]')!;
       recherche.value = mot;
