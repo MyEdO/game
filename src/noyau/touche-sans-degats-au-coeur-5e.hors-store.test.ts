@@ -280,7 +280,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       const { H: [H], E } = porteBouclier(DUEL_5E, 0);
       expect(maybeOpenDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE), 'la fenêtre s’ouvre').toBe(true);
       const repousser = fenetreDeDefense(banc.getState())?.porteBouclier?.options.find((o) => o.valeur === 'repousser');
-      expect(repousser?.refus).toBe(`Il faut 1 Momentum : ${vif(H).label} en a 0.`);
+      expect(repousser?.refus).toEqual({ motif: 'elanInsuffisant', cout: 1, qui: vif(H).label, avantage: 0 });
     });
 
     it.each<[string, 'parade' | 'esquive', string | undefined]>([['la Parade à l’épée', 'parade', 'epee'], ['l’Esquive', 'esquive', undefined]])('en défense, bouclier tenu, %s offre la réaction', (_nom, reaction, arme) => {

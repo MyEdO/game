@@ -72,10 +72,10 @@ describe('G5 — posture de tir pré-armée (`battle.stances`)', () => {
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: 1 } });
     const bouge = actionGate('posture-tir', ctx());
     expect(bouge.ok).toBe(false);
-    expect(bouge.reason).toBe('Mouvement déjà entamé ce tour');
+    expect(bouge.reason).toEqual({ motif: 'movementStarted' });
     armer();
     expect(posturee(H.id), 'le store refuse ce que le gate refuse').toBe(false);
-    expect(banc.getState().refus?.raison, 'et le dit, de la raison du gate').toBe(bouge.reason);
+    expect(banc.getState().refus?.raison, 'et le dit, de la raison du gate').toEqual(bouge.reason);
 
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: 0 } });
     (banc.getState().battle!.combatants.find((c) => c.id === H.id) as Combatant).weapons = [];
@@ -223,7 +223,7 @@ describe('G5 — posture « Dans le tas » (`dansLeTas`)', () => {
     const ctx = (id: string) => ({ scene: banc.getState().scene, active: banc.getState().battle!.combatants.find((c) => c.id === id)!, battle: banc.getState().battle!, gameTime: banc.getState().gameTime });
     const refus = actionGate('posture-tas', ctx(nu.H.id));
     expect(refus.ok).toBe(false);
-    expect(refus.reason).toBe('aucun groupe serré en vue');
+    expect(refus.reason).toEqual({ motif: 'stanceNoCrowd' });
 
     const tas = setup(true);
     expect(actionGate('posture-tas', ctx(tas.H.id)).ok, 'un groupe de 3 au contact ouvre la posture').toBe(true);
