@@ -169,9 +169,11 @@ import { completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, gagne
 // Type-only (effacé à la compilation) : la FORME unifiée des effets « à la touche » d'une arme
 // enchantée/invoquée = un `TriggeredEffect` (feuille EffectOp — noyau engine pur, jamais de transition),
 // dispatché par `noyau/triggeredEffects` (pas ici).
-import type { ActorView, TriggeredEffect } from './flowCore';
+import { reecrireFlow, type ActorView, type TriggeredEffect } from './flowCore';
+import { dosageDe } from './size';
 import {
   type ActiveEffect,
+  effectRef,
   EffectSource,
   CharKey,
   Combatant,
@@ -180,6 +182,7 @@ import {
   type LigneDeModificateur,
   HitLocation,
   ItemInstance,
+  WeaponEnchant,
   Weapon,
   type BodyShape,
 } from './types';
@@ -1042,7 +1045,7 @@ const ligneDeRefusSansDuree = (op: keyof typeof REFUS_SANS_DUREE, id: string): E
 /** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`),
  *  Flow d'expiration (`flowAtExpiry`) ou effets déclenchés (`effects`). Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
  *  de Durée incluse. Les ops récurrentes doivent être round-safe (valeurs littérales) — pas de résolution de formule/`perSL` au tick. */
-function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'effects'>, ctx: OpsCtx, duration?: Duration): void {
+function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'effects' | 'effectId'>, ctx: OpsCtx, duration?: Duration): void {
   target.activeEffects = target.activeEffects ?? [];
   target.activeEffects.push({
     label: nomDeSource(ctx), bonus: 0,
@@ -1066,6 +1069,26 @@ function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRoun
 function stampSource(effects: TriggeredEffect[], source?: EffectSource): TriggeredEffect[] {
   if (!source) return effects;
   return effects.map((e) => (e.source ? e : { ...e, source }));
+}
+
+/** Ajoute une dose à l'enchant que l'origine `origine` a posé sur `item`, quand un effet à la touche de cet enchant résiste à
+ *  la menace que dose le cœur de `cat` : chacun de ces Tests y gagne une dose. Rend cet enchant, rien sinon.
+ *  CRB 040 l.11 */
+function ajouterUneDose(item: ItemInstance, origine: CodexTarget | undefined, cat: Catalogue): WeaponEnchant | undefined {
+  const menace = dosageDe(cat)?.menace;
+  if (!menace || !origine) return undefined;
+  for (const enchant of item.enchants ?? []) {
+    let dose = false;
+    const onHitEffects = enchant.onHitEffects?.map((e) => (!memeSource(effectRef(e), origine) ? e : { ...e, flow: reecrireFlow(e.flow, (n) => {
+      if (n.kind !== 'test' || n.test.menace !== menace) return n;
+      dose = true;
+      return { ...n, test: { ...n.test, doses: (n.test.doses ?? 1) + 1 } };
+    }) }));
+    if (!dose) continue;
+    enchant.onHitEffects = onHitEffects;
+    return enchant;
+  }
+  return undefined;
 }
 
 /**
@@ -1918,6 +1941,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'augmentWeapon': {
         const dmg = o.damageBonus != null ? Math.max(0, formuleDuCtx(o.damageBonus, sujets, ctx)) : undefined;
         const item = armeAEnchanter(target, o, cat)!; // `opSansObjet` : une arme tenue l'admet
+        const { damageBonus: _bonus, ...enchant } = o;
+        const dosee = ajouterUneDose(item, effectRef(ctx), cat);
+        if (dosee) {
+          recomputeLoadout(target, cat);
+          const pose = target.activeEffects?.find((e) => e.enchantRef?.enchantId === dosee.id);
+          appliquer({ ...enchant, ...(dmg ? { damageBonus: dmg } : {}) }, pose?.duration, objetTenu(item));
+          break;
+        }
         const enchantId = ctx.idNeuf('it');
         item.enchants = [
           ...(item.enchants ?? []),
@@ -1941,7 +1972,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           enchantRef: { itemUid: item.uid, enchantId },
         });
         recomputeLoadout(target, cat); // replie l'enchant dans l'arme active (visible + appliqué)
-        const { damageBonus: _bonus, ...enchant } = o;
         appliquer({ ...enchant, ...(dmg ? { damageBonus: dmg } : {}) }, duree, objetTenu(item));
         break;
       }
@@ -2333,7 +2363,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'effetsDeclenches': {
-        poserUnPorteur(target, { effects: stampSource(o.effects, source ?? sourceDuCtx(ctx)) }, ctx);
+        if (o.effet) removeActiveEffects(target, (e) => e.effectId === o.effet, lines, cat);
+        poserUnPorteur(target, {
+          effects: stampSource(o.effects, source ?? sourceDuCtx(ctx)), ...(o.effet ? { effectId: o.effet } : {}),
+        }, ctx, o.pourLaProchaineAventure ? { scale: 'adventure' } : undefined);
         break;
       }
       case 'rollThreshold': {

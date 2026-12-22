@@ -411,12 +411,10 @@ function jetDuDuel(etat: Jeu, id: string, l: LigneDeTest, enPlus: readonly strin
 /** Le DR net d'un Test opposé tranché. */
 const drNet = (id: string, dr: number): Ligne => ligne(id, t('ecran.drNet', { dr: avecSigne(dr) }));
 
-/** Ce que dit une posture armée à la console que ce tir ne prend pas. */
-const POSTURE_SANS_OBJET = { tirDansLeTas: 'attaque.tas.noteSansObjet', tirImmobile: 'attaque.immobile.noteSansObjet' } as const;
-
-/** Une posture de tir, en lecture seule (son contrôle vit à la console) : son état, ce qu'elle change à la demande. */
-const posture = (id: keyof typeof POSTURE_SANS_OBJET, p: FenetreDAttaque['tirDansLeTas']): Puce | null =>
-  p && puce(id, p.etat, null, p.sansObjet ? t(POSTURE_SANS_OBJET[id], { raison: refusDit(p.sansObjet) }) : p.note, p.sansObjet ? 'alerte' : 'neutre');
+/** Une posture de tir, en lecture seule (son contrôle vit à la console) : son état, ce qu'elle change à la demande, ou
+ *  ce que dit une posture armée que ce tir ne prend pas. */
+const posture = (id: string, p: FenetreDAttaque['tirDansLeTas'], sansObjet: 'attaque.tas.noteSansObjet' | 'attaque.immobile.noteSansObjet'): Puce | null =>
+  p && puce(id, p.etat, null, p.sansObjet ? t(sansObjet, { raison: refusDit(p.sansObjet) }) : p.note, p.sansObjet ? 'alerte' : 'neutre');
 
 /** Le corps de la fenêtre d'attaque : l'arme, la cible, les Dégâts, les postures de tir, la ligne de l'attaquant et
  *  celle de la défense (à jeter ou tombées ; l'issue que l'inversion du dé donnerait au détail de l'attaquant), le DR
@@ -436,8 +434,8 @@ function corpsDeLAttaque(etat: Jeu, a: FenetreDAttaque, lecture: JetEnVue | unde
     ligne('cible', t('ecran.attaque.cible', { cible: cible.qui ?? '' })),
     a.sansEquipe === null ? null : ligne('sansEquipe', a.sansEquipe, 'alerte'),
     a.degats === null ? null : puce('degats', t('ecran.degats'), avecSigne(a.degats)),
-    posture('tirDansLeTas', a.tirDansLeTas),
-    posture('tirImmobile', a.tirImmobile),
+    posture('tirDansLeTas', a.tirDansLeTas, 'attaque.tas.noteSansObjet'),
+    posture('tirImmobile', a.tirImmobile, 'attaque.immobile.noteSansObjet'),
     a.bloque === null ? null : ligne('bloque', humanizeRefus(a.bloque), 'alerte'),
     jetDAttaque?.genre === 'test' ? jetDuDuel(etat, 'jet', jetDAttaque, detailDInversion) : null,
     defenseAnnoncee,
@@ -545,6 +543,17 @@ function termesDuJet(id: string, j: JetEnVue): Ligne[] {
   return lignes;
 }
 
+/** Les conséquences en vue des jets tombés de `j`, dans l'ordre de ses rangées : leur rang (après la méfiance du marchand), le
+ *  fait et sa puce sous l'espace `cle`. */
+export function faitsDuJet(etat: Jeu, cle: string, j: JetEnVue): { rang: number; fait: FaitVisible; puce: Puce }[] {
+  const depuis = j.marchandage?.mefiance ? 1 : 0;
+  return j.lignes.flatMap((l) => (l.etat !== 'revele' || l.porteurHorsDeVue ? [] : (l.consequences ?? []).flatMap((c) => {
+    // Inverse de consequenceEnVue : le détail porte toutes les données du fait sauf le
+    // camp privé, déjà traduit en ton. Jamais de relecture de l'état caché du jet.
+    return c.qui && !c.porteurHorsDeVue ? [{ fait: { ...c.detail, genre: c.genre, valeur: c.valeur, cible: c.qui } as FaitVisible, ton: c.ton }] : [];
+  }))).map(({ fait, ton }, i) => ({ rang: depuis + i, fait, puce: puceDuFait(etat, cle, fait, depuis + i, ton) }));
+}
+
 /** Le groupe est normalement la réponse. Quand son jet est figé et l'autre camp répond,
  * sa place et le verdict restent ceux du groupe, sans permuter les rangées du noyau. */
 function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnVue, i: number): Element[] {
@@ -569,22 +578,13 @@ function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnV
   // Une révélation porte déjà ses faits en puces dans revelationDeLEtape.
   const pc = etat.pendingCascade;
   if ((j.flux === 'cascade' || j.flux === 'cascadeEnBande') && pc?.participants[pc.cursor]?.reveal) return elements;
-  let n = 0;
-  if (j.marchandage?.mefiance) elements.push(ligne(`${id}/consequence/${n++}`, t('mefiance.marchand', { marchand: j.marchandage.mefiance }), 'echec'));
-  for (const l of j.lignes) {
-    if (l.etat !== 'revele' || l.porteurHorsDeVue) continue;
-    for (const c of l.consequences ?? []) {
-      if (!c.qui || c.porteurHorsDeVue) continue;
-      // Inverse de consequenceEnVue : le détail porte toutes les données du fait sauf le
-      // camp privé, déjà traduit en ton. Jamais de relecture de l'état caché du jet.
-      const fait = { ...c.detail, genre: c.genre, valeur: c.valeur, cible: c.qui } as FaitVisible;
-      const p = puceDuFait(etat, id, fait, n, c.ton);
-      const prix = fait.genre === 'prix' && fait.prix && { de: formatMoney(fait.prix.de), vers: formatMoney(fait.prix.vers) };
-      const qui = j.lignes.length > 1 && !duel ? nomEnVue(etat, c.qui) : null;
-      const libellePrix = [qui, p.libelle, p.valeur].filter(Boolean).join(t('ecran.separateur'));
-      const texte = [libellePrix, prix && t('ecran.jet.prix', prix)].filter(Boolean).join(t('ecran.separateur'));
-      elements.push({ ...ligne(`${id}/consequence/${n++}`, texte, c.ton, p.detail), ...(prix ? { prix, libellePrix } : {}) });
-    }
+  if (j.marchandage?.mefiance) elements.push(ligne(`${id}/consequence/0`, t('mefiance.marchand', { marchand: j.marchandage.mefiance }), 'echec'));
+  for (const { rang, fait, puce: p } of faitsDuJet(etat, id, j)) {
+    const prix = fait.genre === 'prix' && fait.prix && { de: formatMoney(fait.prix.de), vers: formatMoney(fait.prix.vers) };
+    const qui = j.lignes.length > 1 && !duel ? nomEnVue(etat, fait.cible) : null;
+    const libellePrix = [qui, p.libelle, p.valeur].filter(Boolean).join(t('ecran.separateur'));
+    const texte = [libellePrix, prix && t('ecran.jet.prix', prix)].filter(Boolean).join(t('ecran.separateur'));
+    elements.push({ ...ligne(`${id}/consequence/${rang}`, texte, p.ton, p.detail), ...(prix ? { prix, libellePrix } : {}) });
   }
   return elements;
 }
@@ -832,7 +832,7 @@ const saisieDeValeurs = (nom: string, libelle: string, valeurs: readonly { libel
 const typeDuChoix = (n: number): Choix['type'] => (n > CHOIX_EN_BOUTONS ? 'liste' : 'choix');
 
 /** L'interlude ouvert (`Projection.interlude`) : sa durée, son rythme au détail (`RYTHME_DES_ACTIVITES`), l'événement
- *  régional et la perte de la clôture ; chaque héros en entité, ses Activités restantes en jauge sur celles qu'il a
+ *  régional, la perte de la clôture et les établissements qui y perdraient un niveau ; chaque héros en entité, ses Activités restantes en jauge sur celles qu'il a
  *  reçues, ses PX, sa bourse et l'Événement de sa période en puces, l'Activité qu'il compose en entité à son nom, son
  *  icône et son enjeu, puis chaque choix de cette Activité, chaque valeur dite avec son coût, la sienne pressée et
  *  chacune fermée avec sa raison, et le bouton qui la pratique ; ses Activités jouées par leur verbe, un bouton sans
@@ -848,6 +848,7 @@ function herosDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pr
     })),
     ...(itl.regional ? [ligne('repit/regional', t('ecran.repit.regional', { evenement: itl.regional.nom }))] : []),
     ...(itl.gaspille ? [ligne('repit/cloture', t('ecran.repit.cloture', { montant: formatMoney(itl.gaspille) }), 'alerte')] : []),
+    ...itl.entretiensManques.map((e, i) => ligne(`repit/entretien/${i}`, t('ecran.repit.entretien', e), 'alerte')),
     ...(itl.achats ?? []).map((g) => boutonDuNoyau(`repit/achats/${g.id}`, g, cat)),
     ...itl.heros.map((h): Entite => ({
       type: 'entite', id: `repit/${h.id}`, ton: h.restantes ? 'neutre' : 'alerte', nom: h.nom,
@@ -1518,7 +1519,7 @@ function puceDAcquis(a: Extract<FaitVisible, { genre: 'acquis' }>['acquis'], cle
 }
 
 /** La puce d'un fait que révèle l'étape courante, sous l'espace `cle`, au ton de son fait (`tonDuFait`). */
-type FaitVisible<F = FaitApplique> = F extends FaitApplique ? Omit<F, 'camp'> : never;
+export type FaitVisible<F = FaitApplique> = F extends FaitApplique ? Omit<F, 'camp'> : never;
 function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton): Puce {
   switch (f.genre) {
     case 'localisation': return puce(`${cle}/localisation`, t('ecran.critique.localisation'), locationLabel(f.valeur, porteurParId(etat, f.cible)?.bodyShape), null, ton);
@@ -1611,7 +1612,7 @@ const proseDeLaRangee = (l: EntreeDuJournal): string | null => {
 };
 
 /** La rangée de table qu'une entrée de Critique désigne ; aucune pour le marin qui encaisse à l'Équipage (MDG 13 l.584). */
-function rangeeDuCritique(l: EntreeDuJournal) {
+export function rangeeDuCritique(l: EntreeDuJournal) {
   switch (l.sorte) {
     case 'critique': case 'critiqueDeStructure': return l.critique.rangee;
     case 'critiqueDeNavire': return 'rangee' in l.critique ? l.critique.rangee : null;

@@ -270,7 +270,7 @@ function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly st
 
 /** Dépense ce que coûte au héros `heroId` l'Activité `cout` (`coutDeLActivite`), prise par la Source `sourceId` de son
  *  Entreprise s'il y a lieu, ou `cout` Activités, `patch` fusionné dans la même écriture : POINT UNIQUE d'écriture du
- *  budget de downtime. L'Activité que la période lui offre consomme l'offre (`offreDe`) au lieu du budget. Un budget
+ *  budget de downtime et des Activités prises (`activitesPrises`). L'Activité que la période lui offre consomme l'offre (`offreDe`) au lieu du budget. Un budget
  *  insuffisant est refusé en amont par le verdict du geste (`refusDActivite`) ; arrivé ici, il crie. LDB 23 l.5 ;
  *  ADE II 8 l.65 ; CRB 047 l.45, l.49, l.57 ; ADE3 09 l.119 */
 export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: number | Pick<ActivityDef, 'id' | 'endeavours' | 'consultationLibre'> = 1, patch: Partial<InterludeHeroState> = {}, sourceId?: IdDeSource): void {
@@ -281,7 +281,10 @@ export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: n
   if (!itl || !st || disponible < n) throw new Error(`budget d'Activités insuffisant pour ${heroId} : ${disponible} < ${n}`);
   const offre = typeof cout === 'number' ? -1 : offreDe(get(), heroId, cout.id, sourceId);
   const modificateurs = offre >= 0 ? (st.modificateurs ?? []).filter((_, i) => i !== offre) : st.modificateurs;
-  set({ interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: { ...st, ...patch, left: st.left - n, ...(modificateurs ? { modificateurs } : {}) } } } });
+  set({ interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: {
+    ...st, ...patch, left: st.left - n, ...(modificateurs ? { modificateurs } : {}),
+    ...(typeof cout === 'number' ? {} : { activitesPrises: [...(st.activitesPrises ?? []), cout.id] }),
+  } } } });
 }
 
 /** L'op `o` n'agit-elle que pendant la prochaine aventure (`pourLaProchaineAventure` `pendant`) ? LDB 22 l.48 */

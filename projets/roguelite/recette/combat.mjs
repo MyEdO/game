@@ -45,8 +45,8 @@ if (await p.isVisible('#combat')) {
   constater(await jouerLeCombat(p), 'la rencontre jouée ensuite rend la main à la page');
 }
 // À 390 × 844 (#7166) : le chrome du combat et le tour de l'actif passent dans le flux de leur scène (la règle des scènes fixes du
-// kit, `ecran.css`), rien ne déborde en largeur, ni la page, ni l'écran du combat, ni l'une de ses deux scènes ; chaque duel de
-// la fenêtre tient sur une colonne (`pions.css`) ; les ronds du zoom restent en vue, hors du chrome et du tour.
+// kit, `ecran.css`), rien ne déborde en largeur, ni la page, ni l'écran du combat, ni l'une de ses deux scènes ; les gestes
+// de chaque fenêtre se pressent sans défiler (`jet.css`) ; les ronds du zoom restent en vue, hors du chrome et du tour.
 {
   const [l, h] = [390, 844];
   let m = await page(b, [l, h], fixe);
@@ -58,14 +58,16 @@ if (await p.isVisible('#combat')) {
     .filter((el) => el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > largeur + 1)
     .map((el) => `${el.id || el.className} ${el.scrollWidth}/${el.clientWidth}`), l);
   const fenetre = await m.waitForSelector('#combat .main [data-zone^="fenetre."]', { timeout: 30_000 }).then(() => larges(), () => null);
-  // Chaque fenêtre pressée jusqu'au tour d'un héros ; chaque duel posé en compte ses colonnes.
-  const colonnes = [];
+  // Chaque fenêtre pressée jusqu'au tour d'un héros, ses gestes à l'écran sans défiler.
+  const horsDeVue = [];
+  let fenetres = 0;
   for (let n = 0; n < 150 && !(await m.$('#combat .main > .scene-fixe #barre')); n++) {
-    const duel = await m.evaluate(() => {
-      const e = document.querySelector('#combat .fenetre-du-tour #jet > .duel');
-      return e && getComputedStyle(e).gridTemplateColumns.split(' ').length;
+    const gestes = await m.evaluate(() => {
+      const [jet, suites] = ['#combat .main #jet', '#combat .main #suites'].map((s) => document.querySelector(s)?.getBoundingClientRect());
+      return jet && suites && { titre: document.querySelector('#combat .main #jet > .ruban').textContent, tient: jet.left >= 0 && jet.right <= innerWidth && suites.top >= 0 && suites.bottom <= innerHeight };
     });
-    if (duel) colonnes.push(duel);
+    if (gestes) fenetres++;
+    if (gestes && !gestes.tient) horsDeVue.push(gestes.titre);
     const presse = (await fenetreDuCombat(m)) ?? (await m.$('#combat .main [data-zone^="fenetre."] [data-jeu]:not([disabled])'));
     if (presse) await presse.click();
     await m.waitForTimeout(400);
@@ -79,7 +81,7 @@ if (await p.isVisible('#combat')) {
   });
   await m.screenshot({ path: `${CAPTURES}/combat-${l}x${h}.png` });
   constater(fenetre?.length === 0, `${l} × ${h} : la fenêtre du combat posée, rien ne déborde en largeur${fenetre?.length ? ` → ${fenetre.join(', ')}` : ''}`);
-  constater(colonnes.length > 0 && colonnes.every((n) => n === 1), `${l} × ${h} : chaque duel de la fenêtre sur une seule colonne (${colonnes.join(', ') || 'aucun duel'})`);
+  constater(fenetres > 0 && !horsDeVue.length, `${l} × ${h} : les gestes de chaque fenêtre à l'écran sans défiler (${fenetres} fenêtre(s)${horsDeVue.length ? ` ; hors de vue : ${horsDeVue.join(', ')}` : ''})`);
   constater(zoom, `${l} × ${h} : les ronds du zoom en vue, hors du chrome et du tour`);
   constater(tour?.length === 0, `${l} × ${h} : le tour d'un héros posé, rien ne déborde en largeur${tour?.length ? ` → ${tour.join(', ')}` : ''}`);
   await m.context().close();

@@ -648,7 +648,7 @@ describe('#6586 — une option refusée ne se choisit pas', () => {
     expect(refus, 'prémisse : « S’unir » naît refusé').toEqual({ motif: 'sansPartenaire' });
     g().jetRegler('cascade', 'choix', 'soutenu', courante().id);
     expect(courante().chosen, 'le choix refusé n’est pas posé').toBeUndefined();
-    expect(g().refus?.raison).toBe(refus);
+    expect(g().refus?.raison).toEqual(refus);
   });
 });
 

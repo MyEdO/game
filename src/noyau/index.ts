@@ -88,7 +88,6 @@ export {
   type Designe,
   type EntreeDuCoup,
   type EntreeDuJournal,
-  type RaisonDuRefus,
   type RefusDuCanal,
   type EtapeDuSort,
   type EtenduAcheveParUnFait,
@@ -391,6 +390,7 @@ export {
 } from '../engine/combat';
 export { armeDefensiveAUneMain } from '../engine/weaponGroup';
 export { validTargets } from './targeting';
+export { freeActFirst } from './turnEconomy';
 export { endTurnArmed } from './endTurnGuard';
 export { quiTientLaMain, withActingSeat } from './netOwnership';
 export { fermerLeSiege, offreDuRoleDeMJ, siegeDe, siegesDeLaTable, siegesOfferts, type TableDesSieges } from './sieges';
