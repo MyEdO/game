@@ -30,6 +30,7 @@ import { cadre, croix, esc, jauge, plaque, reposerLesRondsDuZoom, rond, rondsDuZ
 import { ligneDeListe, puce } from '../kit/listes';
 import { glose, ligne, rubrique } from '../kit/textes';
 import { piedsDesPions, pointDeLaCompagnie, quandDuMonde, teintesDesFactions } from '../../src/hote/projection';
+import { dessinDeLIcone } from '../../src/hote/icones';
 import { deElide, enTete } from '../../src/i18n';
 
 /** Un panneau du projet, ouvert par son rond : son id, son nom, le dessin de son rond et son contenu (HTML du kit) ;
@@ -44,6 +45,7 @@ export type RencontreDeLaCarte = RencontreAMarquer & { geste: string };
  *  médaillon), le
  *  plan et ses dessins, les rencontres à marquer, ses panneaux, son appel du coin (`fermee` : il ne se presse pas) et ce
  *  qui l'avertit (`null` : rien),
+ *  les cartes de son socle (`socle`, HTML du kit ; sans elles, chaque compagnie du plan),
  *  et les dessins des gestes de l'écran (`DessinDIcone` : `interface/fermer`, `interface/zoom-avant`,
  *  `interface/zoom-arriere`, et celui qui centre la vue). */
 export interface EcranDeLaCarte {
@@ -54,8 +56,14 @@ export interface EcranDeLaCarte {
   panneaux: readonly PanneauDeLaCarte[];
   appel: { libelle: string; attrs: string; icone: DessinDIcone; fermee: boolean };
   avertissement: string | null;
+  socle?: string[];
   icones: { fermer: DessinDIcone; zoomAvant: DessinDIcone; zoomArriere: DessinDIcone; centrer: DessinDIcone };
 }
+
+/** Les dessins des gestes de l'écran, au jeu d'icônes de l'hôte. */
+export const ICONES_DE_LA_CARTE: EcranDeLaCarte['icones'] = {
+  fermer: dessinDeLIcone('interface/fermer'), zoomAvant: dessinDeLIcone('interface/zoom-avant'), zoomArriere: dessinDeLIcone('interface/zoom-arriere'), centrer: dessinDeLIcone('interface/oeil'),
+};
 
 /** Le choix du joueur : une compagnie, un lieu, ou un panneau du projet. */
 type Choix = { compagnie: string } | { lieu: string } | { panneau: string; fiche?: Consultation; filtre?: string } | null;
@@ -192,8 +200,8 @@ function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: TeinteDesFactions)
 export interface EcranDeLaCarteOuvert { redessiner(o?: { anime?: boolean }): void }
 
 /** Ouvre l'écran de la carte sous `racine`, écran à surface du kit (`.ecran-a-surface`, `ecran.css`), montrant ce que
- *  rend `modele`, relu à chaque redessin. */
-export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDeLaCarte): EcranDeLaCarteOuvert {
+ *  rend `modele`, relu à chaque redessin ; `compagnie` : celle que l'écran choisit et centre à son ouverture, quand son plan la montre. */
+export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDeLaCarte, compagnie?: string): EcranDeLaCarteOuvert {
   racine.innerHTML = '<div class="ecran-a-surface ecran-de-la-carte"><div class="surface-de-l-ecran fond-de-carte" tabindex="0" aria-label="Carte du monde : glisser pour la déplacer, molette, + et − pour la rapprocher ou l’éloigner, Échap pour lâcher le choix"></div><div class="hud"></div></div>';
   const fond = racine.querySelector<HTMLElement>('.fond-de-carte')!;
   const hud = racine.querySelector<HTMLElement>('.hud')!;
@@ -287,7 +295,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const haut = liste()?.scrollTop ?? 0;
     const ouvert = choix && 'panneau' in choix ? choix.panneau : null;
     const arme = (p: PanneauDeLaCarte) => (p.aGauche ? gauche.ouvert : p.id === ouvert);
-    const cartes = m.monde.compagnies.map((c) => carte({
+    const cartes = m.socle ?? m.monde.compagnies.map((c) => carte({
       nom: esc(c.nom), sous: esc('lieu' in c.ou ? `À ${nomDuLieu(m.monde, c.ou.lieu)}` : `Vers ${nomDuLieu(m.monde, c.ou.marche.vers)}`),
       attrs: `data-choisir-compagnie="${esc(c.id)}"`, apercu: apercuDeLaCompagnie(m.monde, c),
       portrait: `<div class="portrait-de-compagnie">${ecuDeLaCompagnie(t(c.faction), c.membres.length, 44, emblemeDeLaCompagnie(c, m.motifs.emblemes))}</div>`,
@@ -531,5 +539,6 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   };
   poserLaCarte(true);
   poserLeHud();
+  if (compagnie && m.monde.compagnies.some((c) => c.id === compagnie)) choisir({ compagnie }, true);
   return { redessiner };
 }
