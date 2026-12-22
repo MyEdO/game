@@ -119,6 +119,6 @@ describe('Consommable — un Test que son buveur ne joue pas', () => {
       return refusDeConsommer(etat, buveur, { uid: 'p', label: 'Fiole' } as ItemInstance, poison);
     };
     expect(refus('moyenne')).toBeNull();
-    expect(refus('grande')).toContain('Fiole n’aurait aucun effet');
+    expect(refus('grande')).toMatchObject({ motif: 'consommableSansEffet', objet: 'Fiole' });
   });
 });
