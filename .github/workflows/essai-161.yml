@@ -1,0 +1,58 @@
+name: Essai de Chromium 161
+on:
+  push:
+    branches: [chantier/project-thread-po4dqj]
+permissions:
+  contents: read
+jobs:
+  maquettes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        arbre: [main, branche]
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/../chromium-epingle
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.arbre == 'main' && 'main' || github.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          check-latest: true
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium
+      - run: npm run godot:maquettes
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: maquettes-${{ matrix.arbre }}
+          path: dist/maquettes-passe
+  recettes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        projet: [roguelite, malepierre, lustrie]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          check-latest: true
+          cache: npm
+      - run: npm ci
+      - run: for p in roguelite chroniques malepierre atelier-pnj ubersreik lustrie; do npm run $p:construire; done
+      - run: npx playwright install chromium
+      - run: npm run ${{ matrix.projet }}:recette
+      - if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.projet }}-161
+          path: dist/${{ matrix.projet }}-recette
