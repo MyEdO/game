@@ -182,7 +182,7 @@ import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt, 
 import { TIME_COST } from '../engine/timeCost';
 import { feedFromMeal, embarquerDesVivres, rationsDuVivre, retirerDuVivre, type Besoin } from '../engine/provisions';
 import { appliquerLEchecDePrivation } from './echecDePrivation';
-import { avecLeMontant, toBrass, fromBrass } from '../engine/money';
+import { formatMoney, toBrass, fromBrass } from '../engine/money';
 import {
   metaDuPrix,
   payerLePrix,
@@ -301,7 +301,7 @@ import { ev, journaliser, type CombatEvent } from './combatLog';
 import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
 import { metaDesVoyageurs, voyageursDuHeros } from './voyageursDuTrajet';
 import { t } from '../i18n';
-import { composerLeJet, stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
+import { composerLeJet, ouiOuNon, stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { actionsAuthorees, libelleDAction, objetDuSol, type Drapeaux } from './monde/usable';
 import type { SceneEntity } from './monde/scene';
@@ -1888,12 +1888,13 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
   if (node.coutEnAvantage != null || !decideur) return false;
   const prix = node.prix && resoudreLePrix(get(), node.prix, decideur.id);
   if (prix && refusDuPrix(get(), prix)) return false;
+  const [oui, non] = ouiOuNon(prix && formatMoney(prix.montant));
   openChoice(get, set, {
     title: label, purpose: 'test', icon: node.icon ?? 'interface/reflexion',
     id: idDansLaSequence(get, 'choixDeFlux', 'test'), kind: 'choixDeFlux', actorId: decideur.id, label: dataLabel(node.invite),
     options: [
-      { key: 'oui', label: dataLabel(avecLeMontant(node.invite, prix?.montant)), ...detailDeBranche(node.oui, get().catalogue) },
-      { key: 'non', label: t('opt.renoncer'), ...detailDeBranche(node.non, get().catalogue), ...refusDuBienALaisser(node.non, decideur, get().catalogue) },
+      { ...oui, ...detailDeBranche(node.oui, get().catalogue) },
+      { ...non, ...detailDeBranche(node.non, get().catalogue), ...refusDuBienALaisser(node.non, decideur, get().catalogue) },
     ],
     defaultChoice: 'oui',
     meta: { differeLaSuite: true, choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowLabel: label, ...(prix ? metaDuPrix(prix) : {}), ...(sl !== undefined ? { flowSl: sl } : {}), ...(maladresse ? { flowMaladresse: maladresse } : {}), ...(porteur !== undefined ? { flowPorteur: porteur } : {}) },
@@ -2028,7 +2029,7 @@ function demanderLesVolontaires(
   const etapes = votants.map((h, i) => choiceStep({
     id: `${serie}-${h.id}`, kind: 'volontaireDeFlux', actorId: h.id, icon: icon ?? 'interface/reflexion',
     label: stepPrecision(dataLabel(question), nomDe(h)),
-    options: [{ key: 'oui', label: dataLabel(question) }, { key: 'non', label: t('opt.renoncer') }],
+    options: ouiOuNon(),
     defaultChoice: 'non',
     ...(i === votants.length - 1 ? { meta } : {}),
   }));
