@@ -899,6 +899,9 @@ export interface SuiteDeCoup {
   reaction?: ReactionDeBouclier;
   /** Riposte du défenseur (LDB 10 l.1037) : `false` = refusée à sa fenêtre ; absente = déclarée. */
   riposte?: boolean;
+  /** Le nombre de projectiles d'une volée qui restent à résoudre après ce coup ; un projectile de la volée le porte à 0.
+   *  ADE II 04 l.287 */
+  volee?: { restantes: number };
 }
 
 /**
@@ -984,7 +987,7 @@ export interface PendingWardSave {
 /** L'APRÈS-COUP d'un coup appliqué (#1508 T3b-4) — UNE liste ordonnée de temps, jouée par
  *  `combatFlow.jouerLApresCoup` depuis le temps porté par la queue (`QueueDuCoup.depuis`). L'ordre est
  *  un choix `maison` (le livre est muet sur l'ordre) : `LDB 14 l.9`, `l.19` ; CRB 036 l.214. */
-export const APRES_COUP = ['oupsAttaquant', 'oupsDefenseur', 'reaction', 'suite', 'secondeArme'] as const;
+export const APRES_COUP = ['oupsAttaquant', 'oupsDefenseur', 'reaction', 'volee', 'suite', 'secondeArme'] as const;
 export type TempsDApresCoup = typeof APRES_COUP[number];
 
 /** LA QUEUE d'un coup appliqué (#1508 T3b-4) : ce qu'il faut pour rejouer son après-coup, et le TEMPS
@@ -1636,6 +1639,9 @@ export function referentDeLEtape(step: Pick<CascadeStep, 'meta'>): string | unde
 
 type IdentitesDuChoix = { sceneId: string | null; ids: string[] };
 
+/** ADE II 04 l.278 */
+export interface MunitionPerdue { objet: ItemInstance; pos: Pt }
+
 /** Ce qui tombe à la case d'arrivée d'une Dispersion (`combatFlow.ouvrirLaDispersion`) : l'objet d'une arme de jet ratée,
  *  déjà lâché par son lanceur ; ou l'objet qu'un désarmement a fait lâcher. LDB 14 l.142-151 ; CRB 021 l.195 */
 export type ChuteDispersee =
@@ -1677,7 +1683,7 @@ export interface CascadeStepMeta {
     | PendingHeal | PendingSurgery
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
-    | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | undefined;
+    | DispersionDifferee | DesarmementEnSuspens | QueueDuCoup | MunitionPerdue | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | undefined;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `testDeclenche`,
@@ -1696,6 +1702,10 @@ export interface CascadeStepMeta {
   dispersion?: DispersionDifferee;
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;
+  /** La queue du coup dont l'étape tire le nombre de projectiles de la volée, ou choisit la cible du suivant. ADE II 04 l.287 */
+  volee?: QueueDuCoup;
+  /** La munition magique qui a manqué sa cible, et la case où elle tombe si l'étape la retrouve. ADE II 04 l.278 */
+  munitionPerdue?: MunitionPerdue;
   /** Le rang, dans les jets de carrière du brouillon, du jet dont l'étape tire le second lancer. AA 02 l.109-113 */
   jetDeCarriere?: number;
   /** La demeure céleste (`id`) dont l'étape tire le signe. ADE II 03 l.514 */

@@ -9009,5 +9009,39 @@
       },
       "capacitesMax": 5
     }
+  },
+  {
+    "id": "recuperation-de-munition-magique",
+    "type": "regles",
+    "label": "Récupérer une munition magique",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fleches-et-carreaux-magiques",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "974ff5a524ddcaba"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 61,
+      "note": "ADE II 04 l.278"
+    },
+    "maison": "Le livre donne « 50 % ou moins » sur un terrain rocheux ou marécageux (ADE II 04 l.278) : le jeu retient 50 %, sur la roche, la boue et la tourbe, au sol de la case de la cible.",
+    "recuperationDeMunition": {
+      "chance": 90,
+      "chanceSurSolDefavorable": 50,
+      "solsDefavorables": [
+        "boue",
+        "roche",
+        "tourbe"
+      ]
+    }
   }
 ]

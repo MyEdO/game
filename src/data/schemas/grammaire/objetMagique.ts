@@ -7,9 +7,9 @@ import { listeSansCle } from './liste-sans-cle';
 import { passifsDe } from './mecanique';
 import { refs } from './ref';
 import { qualityRefSchema } from './reference';
-import { enumNomme, genreDArmeSchema } from './valeurs';
+import { diceSpecSchema, enumNomme, genreDArmeSchema } from './valeurs';
 
-const admission = (raison: string) => ({ raison, ticket: 740 });
+const admission = (raison: string, ticket = 740) => ({ raison, ticket });
 
 /** ADE II 04 l.393-394 */
 export const protectriceMajoreeSchema = structureDuDomaine(nommerChamps(z.strictObject({
@@ -32,6 +32,26 @@ export const sauvegardeDObjetSchema = structureDuDomaine(nommerChamps(z.strictOb
   indice: { label: 'Indice' },
   contre: { label: 'Contre', hint: 'Vide, contre toute attaque qui touche où la pièce est portée' },
 }), admission('le dé qui fait ignorer un coup : seule la capacité d’une Qualité le déclare'));
+
+/** ADE II 04 l.287 */
+export const voleeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  nombre: diceSpecSchema,
+  rayonMeters: z.number().positive(),
+}), {
+  nombre: { label: 'Projectiles de la volée' },
+  rayonMeters: { label: 'Rayon (m)', hint: 'Autour de la cible principale, les cibles secondaires possibles' },
+}), admission('la volée d’un projectile qui se divise : seule la capacité d’une Qualité la déclare', 739));
+
+/** ADE II 04 l.278 */
+export const recuperationDeMunitionSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  chance: z.number().int().min(1).max(100),
+  chanceSurSolDefavorable: z.number().int().min(1).max(100),
+  solsDefavorables: refs('terrain', { min: 1 }),
+}), {
+  chance: { label: 'Chance (%)' },
+  chanceSurSolDefavorable: { label: 'Chance sur un sol défavorable (%)' },
+  solsDefavorables: { label: 'Sols défavorables' },
+}), admission('la chance de retrouver intacte une munition magique qui a manqué sa cible : seule sa fiche de `regles.json` la déclare', 739));
 
 /** Ce qu'une Qualité donne à son objet, sans condition ou selon l'objet. ADE II 04 l.216, l.224, l.239 */
 export const donsDeLaQualite = () => ({

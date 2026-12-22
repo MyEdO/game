@@ -3878,6 +3878,45 @@
     ]
   },
   {
+    "id": "fleches-de-grele-funeste",
+    "type": "qualities",
+    "label": "Flèches de grêle funeste",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-des-munitions-magiques",
+          "secOcc": 1,
+          "row": "92–00",
+          "col": "Capacité",
+          "sum": "6fbe68bfd2ed6d3a"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 61,
+      "note": "ADE II 04 l.287"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "volee": {
+        "nombre": {
+          "n": 1,
+          "sides": 10
+        },
+        "rayonMeters": 1.5
+      }
+    },
+    "artefacts": [
+      "fleche"
+    ]
+  },
+  {
     "id": "infecte",
     "type": "qualities",
     "label": "Infecté",

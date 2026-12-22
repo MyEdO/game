@@ -254,6 +254,7 @@ import {
   hasBladeTrap,
   strikesLast,
   bouclierQuiCompte,
+  estUnObjetMagique,
   qualiteACapacite,
   resolveQualities,
   type ResolvedQuality,
@@ -843,7 +844,7 @@ import { massBattleTrackHit } from './massBattleFlow';
 // Géométrie de combat (`combatGeometry`) et gestes de placement (`combatPlacement`) — usage interne.
 import {
   occupied, moveEnv, inRect,
-  isFlankOrRear, smokeOf,
+  combatantsWithinRadius, isFlankOrRear, smokeOf,
 } from './monde/combatGeometry';
 import { displaceSmaller, garderLesFichesDesPnj, removeEntities, applyZoneCrossings } from './combatPlacement';
 import { releaseSeat, releaseUnavailableSeats } from './monde/seating';
@@ -999,7 +1000,7 @@ import type {
   Suite,
 } from './pendings';
 import { causeDuProjectile, recompteurDuCoup } from './combat/compteDuCoupSuspendu';
-import { APRES_COUP, type JetDuGroupe, type DispersionDifferee, type FuiteDuCRB, type IssueOpposee } from './pendings';
+import { APRES_COUP, type JetDuGroupe, type DispersionDifferee, type FuiteDuCRB, type IssueOpposee, type MunitionPerdue } from './pendings';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import {
   rollStep,
@@ -1013,6 +1014,7 @@ import {
   openSequence,
   openBand,
   pushHost,
+  worldStep,
   pushTableDone,
   pushTable,
   pushChoice,
@@ -4209,17 +4211,22 @@ function appliquerLaTouche(
   const cat = get().catalogue;
   const taille = entameLArmure(res, weapon, cat) ? damageArmour(target, lieu, cat) : null;
   if (taille) critLog.push(entreeDeFait(target, taille));
+  // Un projectile de volée naît du tir : il ne charge, ne décharge ni ne consomme rien. ADE II 04 l.287
+  const tire = weapon.type === 'distance' && !suite?.volee;
   // Munition du coup : CELLE QUI ÉTAIT DANS L'ARME (`loadedAmmo`), lue AVANT que le tir ne décharge.
-  const firedAmmo = weapon.type === 'distance' && tireSesMunitions(attacker) ? loadedAmmo(objetDuNarratif(get().campaignNarratif, cat), attacker, weapon, cat) : undefined;
+  const firedAmmo = tire && tireSesMunitions(attacker) ? loadedAmmo(objetDuNarratif(get().campaignNarratif, cat), attacker, weapon, cat) : undefined;
   // LDB 62 l.229, l.231, l.335 ; CRB 086 l.264-266, l.294-296 ; #126
-  if (weapon.type === 'distance' && (weapon.reload ?? 0) > 0 && !spendChamberedRound(attacker, weapon, cat)) {
+  if (tire && (weapon.reload ?? 0) > 0 && !spendChamberedRound(attacker, weapon, cat)) {
     const propre = attacker.weapons.find((w) => weapon.uid != null && w.uid === weapon.uid) ?? weapon;
     dechargerApresUsage(objetDuNarratif(get().campaignNarratif, cat), attacker, propre, attacker.mannedPoste?.item.uid === weapon.uid ? attacker.mannedPoste : undefined, get().battle?.combatants, cat);
   }
   // Munition + Salve du tireur qui tire ses munitions (`tireSesMunitions`) ; `consumeAmmo` = source unique du décrément
   // (stock du poste servi OU inventaire).
-  if (weapon.type === 'distance' && tireSesMunitions(attacker)) {
+  if (tire && tireSesMunitions(attacker)) {
     attacker.shotsThisTurn = (attacker.shotsThisTurn ?? 0) + 1; // Salve : compteur de tirs du tour (−10 cumulatif)
+    if (firedAmmo && !res.hit && target.pos && estUnObjetMagique(firedAmmo, cat)) {
+      ouvrirLaRecuperationDeMunition(get, set, attacker, { objet: { ...structuredClone(firedAmmo), uid: get().forgerUnId('it'), qty: 1 }, pos: { ...target.pos } });
+    }
     if (firedAmmo) consumeAmmo(attacker, firedAmmo, critLog, { libelle: dataLabel(weapon.label) }, cat);
   }
   // LDB 62 l.335 ; CRB 086 l.296
@@ -4364,6 +4371,11 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
           return jouerLaFrappePassive(get, set, attacker, target, q, suivant, { id: 'reactionDeBouclier' });
         if (q.res.suiteDuMode && SUITES_DU_MODE[q.res.suiteDuMode](get, set, attacker, target, q, suivant)) return true;
         break;
+      case 'volee': {
+        const issue = jouerLaVolee(get, set, attacker, target, q);
+        if (issue !== undefined) return issue;
+        break;
+      }
       case 'suite': {
         const avant = comptePorteursDeSuite(get());
         const suspendu = jouerLaSuiteDuCoup(get, set, attacker, target, q.weapon, q.res, q.suite);
@@ -4382,6 +4394,76 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
     }
   }
   return false;
+}
+
+/** Les cibles qu'un projectile de la volée peut toucher, la principale d'abord : elle, puis les adversaires du tireur à
+ *  `rayonMeters` d'elle et dans sa Ligne de vue. ADE II 04 l.287 */
+function ciblesDeLaVolee(get: Get, attacker: Combatant, principale: Combatant, rayonMeters: number): Combatant[] {
+  const { battle, scene, catalogue: cat } = get();
+  const depuis = attacker.pos;
+  if (!battle || !depuis || !principale.pos) return [];
+  return combatantsWithinRadius(
+    principale.pos, porteeEnCases(rayonMeters, sceneMetresPerTile(scene)), battle.combatants,
+    (c) => !isOutOfAction(c, cat) && (c === principale || campOf(c) !== campOf(attacker)) && !castTargetSightBlocked(get, depuis, c),
+    (_centre, c) => distanceDeCombat(scene, principale, c, cat),
+  );
+}
+
+/**
+ * LE TEMPS `volee` de l'après-coup : le tir d'une arme à volée ouvre le dé du nombre de ses projectiles, dont il est le
+ * premier ; chacun des suivants est un coup entier, dont l'enchaînement rejoue ce temps. Le tireur tenu par un siège
+ * humain désigne la cible de chacun quand il a le choix ; la principale, sinon la plus proche d'elle, à défaut.
+ * `undefined` quand il n'y a rien à jouer ; sinon, comme `jouerLApresCoup`. ADE II 04 l.287
+ */
+function jouerLaVolee(get: Get, set: SetFn, attacker: Combatant, target: Combatant, q: QueueDuCoup): boolean | undefined {
+  const cat = get().catalogue;
+  const volee = q.weapon.type === 'distance' && get().battle && !isOutOfAction(attacker, cat) ? qualiteACapacite(q.weapon, 'volee', cat)?.qualite.caps?.volee : undefined;
+  if (!volee) return undefined;
+  const reprise: QueueDuCoup = { ...q, depuis: 'volee' };
+  if (!q.suite?.volee) {
+    pushDie(set, {
+      id: `nombreDeLaVolee-${attacker.id}`, kind: 'nombreDeLaVolee', label: tr('step.nombreDeLaVolee'), icon: 'action/attaquer',
+      spec: structuredClone(volee.nombre), actorId: attacker.id, meta: { differeLaSuite: true, volee: reprise },
+    }, revealPurpose('sequence', false));
+    return true;
+  }
+  if (q.suite.volee.restantes <= 0) return undefined;
+  const cibles = ciblesDeLaVolee(get, attacker, target, volee.rayonMeters);
+  if (!cibles.length) return undefined;
+  if (cibles.length === 1 || !tenuParUnHumain(get(), attacker.id)) return tirerDeLaVolee(get, set, attacker, cibles[0], reprise);
+  pushChoice(set, (index) => ({
+    id: `cibleDeLaVolee-${attacker.id}-${index}`, kind: 'cibleDeLaVolee', actorId: attacker.id, icon: 'action/attaquer',
+    label: tr('step.cibleDeLaVolee', { restantes: q.suite!.volee!.restantes }),
+    options: cibles.map((c) => ({ key: c.id, label: nomDe(c) })),
+    defaultChoice: cibles[0].id,
+    meta: { differeLaSuite: true, volee: reprise },
+  }));
+  return true;
+}
+
+/** Résout sur `cible` le projectile suivant de la volée `q`, à l'arme du tir ; les autres le suivent. ADE II 04 l.287 */
+function tirerDeLaVolee(get: Get, set: SetFn, attacker: Combatant, cible: Combatant, q: QueueDuCoup): boolean {
+  const suivants: QueueDuCoup = { ...q, suite: { ...q.suite, volee: { restantes: (q.suite?.volee?.restantes ?? 0) - 1 } } };
+  const suite: SuiteDeCoup = { volee: { restantes: 0 }, enchainement: { mode: 'apresCoup', queue: suivants } };
+  if (maybeOpenDefense(get, set, attacker, cible, q.weapon, suite)) return true;
+  const r = resolveAttack(get, attacker, cible, q.weapon);
+  if (!r) return jouerLApresCoup(get, set, suivants);
+  return applyAttackResult(get, set, attacker, r.victim ?? cible, r.weapon, r.res, { sousAttaque: true, suite }) === MAIN_RENDUE;
+}
+
+/** Ouvre le dé qui dit si la munition magique `perdue`, tirée par `tireur` et qui a manqué sa cible, se retrouve intacte.
+ *  ADE II 04 l.278 */
+function ouvrirLaRecuperationDeMunition(get: Get, set: SetFn, tireur: Combatant, perdue: MunitionPerdue): void {
+  const { scene, catalogue: cat } = get();
+  const { chance, chanceSurSolDefavorable, solsDefavorables } = garanti(entreeDe('regles', 'recuperation-de-munition-magique', cat)?.recuperationDeMunition, 'recuperation-de-munition-magique', 'chance de retrouver une munition magique');
+  const sol = scene ? tileAt(scene, perdue.pos.x, perdue.pos.y, perdue.pos.z ?? 0, cat) : undefined;
+  pushStep(set, (index) => worldStep({
+    id: `recuperationDeMunition-${tireur.id}-${index}`, kind: 'recuperationDeMunition', actorId: tireur.id, icon: 'objet/arme',
+    label: tr('step.recuperationDeMunition', { item: perdue.objet.label }),
+    cible: solsDefavorables.some((t) => t === sol) ? chanceSurSolDefavorable : chance,
+    verdict: { reussite: tr('seuil.munitionRetrouvee'), echec: tr('seuil.munitionPerdue') },
+    meta: { differeLaSuite: true, munitionPerdue: perdue },
+  }), revealPurpose('sequence', false));
 }
 
 /** Ce que joue l'après-coup pour la conséquence que le mode de touche a déclarée (`AttackResult.suiteDuMode`) : `true`
@@ -11614,6 +11696,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
+  'nombreDeLaVolee', 'cibleDeLaVolee', 'recuperationDeMunition',
   'localisationDeCritique', 'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
@@ -11993,6 +12076,29 @@ export const TABLES = {
       if (!cible) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       jouerFlowEntier(ouvrirLaSerieSubie(get, set, cible, op, step.de.result.total, step.meta?.apresSuite));
       return { applique: [], suiteGardee: true };
+    },
+    /** Le nombre de projectiles de la volée est tombé, le tir compris : les autres se résolvent. ADE II 04 l.287 */
+    nombreDeLaVolee: (get, set, step) => {
+      const q = step.meta?.volee;
+      if (!q || !step.de?.result) return;
+      jouerFlowEntier(jouerLApresCoup(get, set, { ...q, suite: { ...q.suite, volee: { restantes: step.de.result.total - 1 } } }) ? MAIN_RENDUE : undefined);
+      return { applique: [] };
+    },
+    /** La cible du projectile suivant de la volée est désignée. ADE II 04 l.287 */
+    cibleDeLaVolee: (get, set, step) => {
+      const q = step.meta?.volee;
+      if (!q || step.chosen === undefined) return;
+      const tireur = porteurParId(get(), q.attackerId);
+      const cible = porteurParId(get(), step.chosen);
+      if (!tireur || !cible) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      jouerFlowEntier(tirerDeLaVolee(get, set, tireur, cible, q) ? MAIN_RENDUE : undefined);
+      return { applique: [] };
+    },
+    /** La munition retrouvée intacte gît à la case de la cible manquée. ADE II 04 l.278 */
+    recuperationDeMunition: (get, set, step) => {
+      const perdue = step.meta?.munitionPerdue;
+      if (perdue && step.result?.success) lacherAuSol(get, set, perdue.objet, perdue.pos);
+      return { applique: [] };
     },
     /** Applier UNIQUE de l'étape « Blessure critique » (#1426) : le Critique est celui que le PLI post-dé a
      *  posé (ou celui du mint quand aucune table n'est déclarée). L'étape offrait-elle ses voies ?

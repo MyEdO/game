@@ -6,7 +6,7 @@ import { document } from '../grammaire/document';
 import { triggeredEffectSchema } from '../grammaire/mecanique';
 import { enumNomme, sangleDeBouclierSchema } from '../grammaire/valeurs';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
-import { clauseDObjetDe, donsDeLaQualite, LIBELLES_DES_DONS, protectriceMajoreeSchema, sauvegardeDObjetSchema } from '../grammaire/objetMagique';
+import { clauseDObjetDe, donsDeLaQualite, LIBELLES_DES_DONS, protectriceMajoreeSchema, sauvegardeDObjetSchema, voleeSchema } from '../grammaire/objetMagique';
 import { affinerAvecCatalogues, refs } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 
@@ -43,6 +43,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   critiqueAuPlusBas: z.boolean().optional(),
   /** ADE II 04 l.248 */
   critiqueInversible: z.boolean().optional(),
+  /** ADE II 04 l.287 */
+  volee: voleeSchema.optional(),
   /** ADE II 04 l.231 */
   immunitePsyEnvers: refs('psychology').optional(),
   /** À Répétition : chargeur (Indice). */
@@ -129,6 +131,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansModificateurDePorteeAuContact: { label: 'Sans modificateur de portée au contact', hint: 'Au contact de la cible, le tir n’emploie pas le modificateur de sa bande de portée' },
   critiqueAuPlusBas: { label: 'Critique au plus bas', hint: 'La Blessure critique infligée par l’arme, ou subie où l’armure est portée, se tire deux fois, le résultat le plus bas gardé' },
   critiqueInversible: { label: 'Critique inversible', hint: 'Le porteur peut inverser les chiffres du jet de Blessure critique et garder l’un des deux résultats' },
+  volee: { label: 'Volée', hint: 'Le projectile tiré se divise en vol ; chacun a son jet d’attaque et de dégâts' },
   immunitePsyEnvers: { label: 'Immunités psychologiques', hint: 'Le porteur est immunisé contre ces états, quelle qu’en soit la source' },
   magazine: { label: 'Chargeur' },
   salvo: { label: 'Salve', hint: 'Pénalité de chaque tir suivant du Round' },

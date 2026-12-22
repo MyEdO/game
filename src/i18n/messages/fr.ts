@@ -3566,6 +3566,8 @@ export const fr = {
   'seuil.nonExpose': 'pas d’exposition',
   'seuil.survient': 'survient',
   'seuil.evite': 'évité',
+  'seuil.munitionRetrouvee': 'retrouvée intacte',
+  'seuil.munitionPerdue': 'perdue ou brisée',
   'seuil.sousLeSeuil': 'sous le seuil',
   'seuil.auDessus': 'au-dessus du seuil',
 
@@ -3606,6 +3608,9 @@ export const fr = {
   'step.blessuresCritiques': 'Blessures critiques',
   'step.sauvegarde': 'Sauvegarde',
   'step.nombreDAttaquesSubies': "Nombre d'attaques subies",
+  'step.nombreDeLaVolee': 'Projectiles de la volée',
+  'step.cibleDeLaVolee': 'Cible du projectile suivant ({restantes} à résoudre)',
+  'step.recuperationDeMunition': 'Retrouver intacte la munition « {item} »',
   'step.sauvegardeSolide': 'Sauvegarde Solide — {weapon}',
   'step.salveMisfire': 'Incident de Tir par Salve — {weapon}',
   'step.incantationImparfaiteMajeure': 'Incantation Imparfaite Majeure',
