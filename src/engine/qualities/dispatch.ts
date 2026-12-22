@@ -112,8 +112,8 @@ export function qualiteRefusee(w: QualityCarrier, id: string, cat: Catalogue): b
   return groupesExclus.some((g) => g === groupe) || (exclut.length > 0 && resolveQualities(w, cat).some((r) => exclut.some((e) => e === r.id)));
 }
 
-/** Les capacités magiques de `w` : ses Qualités propres d'objet magique qu'aucune autre des siennes ne confère. ADE II 04
- *  l.216, l.251, l.371 */
+/** Les capacités magiques de `w` : ses Qualités propres d'objet magique qu'aucune autre des siennes ne confère.
+ *  ADE II 04 l.216, l.251, l.371 */
 export function capacitesMagiques(w: QualityCarrier, cat: Catalogue): QualityInstance[] {
   const groupe = groupeDeLArme(w, cat);
   const propres = w.qualities ?? [];
