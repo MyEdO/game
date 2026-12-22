@@ -19055,7 +19055,7 @@
           "radiusM": 0.17,
           "longueurM": 0.7,
           "sides": 16,
-          "material": "toile-ecrue"
+          "material": "toile-de-jute"
         },
         {
           "kind": "cylinder",
@@ -19081,7 +19081,7 @@
           "radiusM": 0.09,
           "longueurM": 0.06,
           "sides": 8,
-          "material": "toile-ecrue"
+          "material": "toile-de-jute"
         },
         {
           "kind": "cylinder",
@@ -19094,7 +19094,7 @@
           "radiusM": 0.17,
           "longueurM": 0.7,
           "sides": 16,
-          "material": "toile-ecrue"
+          "material": "toile-de-jute"
         },
         {
           "kind": "cylinder",
@@ -19120,7 +19120,7 @@
           "radiusM": 0.09,
           "longueurM": 0.06,
           "sides": 8,
-          "material": "toile-ecrue"
+          "material": "toile-de-jute"
         },
         {
           "kind": "cylinder",
@@ -19133,7 +19133,7 @@
           "radiusM": 0.17,
           "longueurM": 0.68,
           "sides": 16,
-          "material": "toile-ecrue"
+          "material": "toile-de-jute"
         },
         {
           "kind": "cylinder",
@@ -19159,7 +19159,7 @@
           "radiusM": 0.09,
           "longueurM": 0.06,
           "sides": 8,
-          "material": "toile-ecrue"
+          "material": "toile-de-jute"
         }
       ]
     }
