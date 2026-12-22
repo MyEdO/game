@@ -146,7 +146,14 @@ Règle d'application des Traits Facultatifs modificateurs de profil (**Élite, C
 - Le **profil imprimé est final** pour les traits déjà inclus (« cuits »).
 - Un Trait Facultatif **ajouté par l'auteur** s'applique en DIRECT via `liveTraits` (collecteur passif), sans modifier `characteristics` (base bestiaire) → pas de double-compte.
 
+**Profil commun à ajuster — Fanatique religieux** (`EER 010 l.23-41`) : un seul profil (Bronze 1) vaut pour le pèlerin déterminé de n'importe quelle foi (`EER 010 l.25`), Fils d'Ulric du Middenland ou bandes de flagellants des terres sigmarites (`EER 010 l.23`). Deux ajustements imprimés :
+- **Fils d'Ulric** (`EER 010 l.39`) : Talent Assaut féroce, Corps à corps (Base) de 60.
+- **Flagellant** (`EER 010 l.41`) : Talent Charge berserk, Corps à corps (Base) devient Corps à corps (Fléau), Trait Arme (Fléau) +9.
+
+Code : `fanatique-religieux` (`src/data/creatures.json`) porte le profil de base ; les deux ajustements y sont en texte (`desc`).
+
 **Sources RAW** :
+- `EER 010 l.23-41` — Fanatique religieux, Fils d'Ulric, Flagellant.
 - `LDB 76 l.45` — « **Facultatif :** Traits de créature courants que vous pouvez ajouter si vous créez votre propre version. »
 - `LDB 85 l.339-340` — « Utiliser les Tailles » (si la Taille Facultative change la catégorie → ±10 F/E, ∓5 Ag).
 

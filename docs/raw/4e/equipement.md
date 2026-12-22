@@ -24,6 +24,7 @@
 - [Prothèses](#prothèses)
 - [Outils et nécessaires à effet mécanique](#outils-et-nécessaires-à-effet-mécanique)
 - [Possessions diverses à effet](#possessions-diverses-à-effet)
+- [Armes magiques nommées](#armes-magiques-nommées)
 - [Nourriture, boisson et hébergement](#nourriture-boisson-et-hébergement)
 - [Catalogue banal — à transcrire séparément](#catalogue-banal--à-transcrire-séparément)
 - [Voir aussi](#voir-aussi)
@@ -145,6 +146,23 @@ L'effet Encombrement des Atouts/Défauts est intégré ci-dessus (§ Objets port
 Toutes ces substances ont **Enc 0**.
 
 ### Drogues récréatives
+
+#### Amanite mauve (ni prix ni Disponibilité imprimés)
+Champignon souillé par la magie d'une caverne ; suscite des visions du passé et du futur
+(`EERC 033 l.15`).
+
+- Effet : 1d10 Rounds après l'ingestion, un Test « comme s'il avait consommé un morceau de
+  mystracine » (`EERC 033 l.15`). LDB 71 l.33 n'imprime aucun Test pour la mystracine ; VDM 03 l.579
+  donne un Test d'**Intelligence Difficile (−20)**, et VDM 03 l.583 en fait le minimum pour
+  l'amanite mauve.
+- S'il succombe : une vision au d100 (`EERC 033 l.17-28`), sans effet chiffré. 01-10 Les premiers ·
+  11-20 Les voyageurs épuisés · 21-30 La bataille finale commence · 31-40 Les ombres reviennent
+  (jet à refaire pour qui n'a pas joué *L'Ennemi dans l'Ombre*) · 41-50 Le grand vert ·
+  51-60 L'envol · 61-70 Le retour · 71-80 Les observateurs · 81-90 Le monde plié ·
+  91-00 Altdorf en flammes.
+- Code : `amanite-mauve` (`src/data/trappings.json`) et `visions-amanite-mauve-eerc`
+  (`src/data/tables.json`), en texte. Dette ouverte, #7384 : consommer le champignon n'ouvre ni le
+  Test ni le tirage.
 
 #### Bave (1 CO, Rare)
 Hallucinogène extrait d'oursins caméléons des marais. Donne des visions d'un désir profond
@@ -456,6 +474,31 @@ Le Talent **Vision nocturne** étend le rayon effectif de toute source de lumiè
 > LDB 74 l.45 : « couplé à une corde, il permet de gravir des surfaces inaccessibles. »
 
 Utilisé avec Corde (Enc 1, 8/4 la corde de 10 m). Test d'Athlétisme selon MJ.
+
+---
+
+## Armes magiques nommées
+
+Règle-cadre des armes magiques et Atouts tirés au d100 → [`combat.md`](combat.md#atouts-darme-magiques-ade-ii-4).
+
+| Arme | Porteur imprimé | Trait Arme | Règle propre |
+|---|---|---|---|
+| **Dague d'Emmanuelle** | Emmanuelle von Liebwitz | +5 (`EER 010 l.483`) | Chaque coup qui blesse inflige 1 État *Hémorragique* (`EER 010 l.487`) |
+| **Hache-marteau de Skoll** | Emil Valgeir, Ar-Ulric | +12 (`EER 010 l.645`) | Deux mains, magique. Levée volontairement par un disciple d'Ulric Béni : Test de **Prière Intermédiaire (+0)**, et par DR un Atout au choix parmi Dévastatrice, Empaleuse, Percutante, Perforante (`EER 010 l.651`) |
+| **Croc d'Horros** | Vieran Thugenheim | +12 (`EER 010 l.699`) | Magique, Raffiné, Incassable, Dévastatrice (`EER 010 l.705`) |
+
+**Dégâts au catalogue** : le Trait Arme imprimé moins le Bonus de Force du porteur, et moins 1 pour le Talent Coup puissant de Valgeir et de Thugenheim : +BF+2 pour la dague, +BF+6 pour les deux autres.
+
+**Ghal-Maraz, régénération** (`EER 093 l.129-137`) : placé dans le feu du temple, le marteau perd sa couche ternie, ses runes s'illuminent, et « le pouvoir de l'arme a été régénéré » (`EER 093 l.137`). Trois runes ne fonctionnent qu'ensuite (`EER 084 l.445`) :
+- **Rune de Feu** : toute cible touchée reçoit un État *En flammes* (`EER 084 l.451`).
+- **Rune de Courage** : +2 DR aux Tests de Calme pour résister à *Peur* et à *Terreur* (`EER 084 l.452`).
+- **Rune de Brise-Sort** : –2 DR au Test d'Incantation de tout sort nuisible qui vise le porteur ou l'inclut dans sa Zone d'Effet (`EER 084 l.453`).
+
+**État du code** : `dague-d-emmanuelle`, `hache-marteau-de-skoll`, `croc-d-horros`, `ghal-maraz` et `ghal-maraz-regenere` (`src/data/trappings.json`) ; le marteau régénéré est un objet distinct, qui porte les trois runes. Dettes ouvertes, #7422 : le choix d'Atouts de la Hache-marteau de Skoll et la Rune de Brise-Sort.
+
+**Sources RAW :** `EER 010 l.483-487`, `EER 010 l.645-651`, `EER 010 l.699-705`, `EER 084 l.445-453`, `EER 093 l.129-137`
+
+**Implémente :** [État calculé](../implemente.generated.md#4eequipementarmes-magiques-nommees)
 
 ---
 
