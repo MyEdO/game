@@ -920,7 +920,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     expect(degraded).toBe(true);
   });
 
-  it('bête morte ou à la patte brisée abandonnée sur la route : son propriétaire la perd au journal (EDOC 07 l.163)', () => {
+  it('bête morte ou à la patte brisée abandonnée sur la route : son propriétaire la perd au journal, sous ce qui l’a perdue (EDOC 07 l.146, l.163)', () => {
     reglerLaPartie('voyage-allures', true);
     let perdue = false;
     for (let seed = 1; seed <= 20 && !perdue; seed++) {
@@ -931,11 +931,13 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
       const journal = capterLesEntrees(banc);
       banc.getState().partirEnVoyage('r1', 'monture', { allure: 'galop' });
       draineCascade(banc.getState);
-      if (!banc.getState().possessions[0].destroyed) continue;
+      const apres = banc.getState().possessions[0];
+      if (!apres.destroyed) continue;
       perdue = true;
+      const morte = apres.nature === 'bete' && !!apres.corps?.dead;
       const proprietaire = banc.getState().party[0];
       expect(journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'possession')).toEqual([
-        entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: 'm1', nom: possessionLabel(bete, banc.getState().catalogue) } }, -1), { libelle: t('tf.abandonSurLaRoute') }),
+        entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: 'm1', nom: possessionLabel(bete, banc.getState().catalogue) } }, -1), { libelle: t(morte ? 'tf.morteDEpuisement' : 'tf.abandonSurLaRoute') }),
       ]);
     }
     expect(perdue).toBe(true);

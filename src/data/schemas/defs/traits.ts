@@ -43,6 +43,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   bonusWoundsBFM: z.boolean().optional(),
   /** ADE3 70 l.47 */
   corruptionPartagee: z.boolean().optional(),
+  /** ADE3 70 l.49 ; MyEdO/game#7465 */
+  lienDeVie: z.boolean().optional(),
   mutationAtSpawn: mutationKindSchema.optional(),
   /** EDOC 13 l.522-524 */
   markMutations: nommerChamps(z.strictObject({
@@ -146,6 +148,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
 }), {
   bonusWoundsBE: { label: 'Bonus de Blessures par Bonus d’Endurance' },
   bonusWoundsBFM: { label: 'Bonus de Force Mentale aux Blessures', hint: 'Ajouté quand les Blessures de la Taille se calculent sur des Bonus sans celui de Force Mentale' },
+  lienDeVie: { label: 'Vie liée à son propriétaire', hint: 'La bête ne se cède pas et part avec son propriétaire ; la mort de l’un vaut un Trauma à l’autre' },
   corruptionPartagee: { label: 'Expositions à la Corruption partagées', hint: 'Une Influence corruptrice qui expose la bête ou son propriétaire expose les deux' },
   mutationAtSpawn: { label: 'Mutations à l’apparition' },
   markMutations: { label: 'Marquer les mutations' },

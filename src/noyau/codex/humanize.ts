@@ -655,6 +655,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     }
     case 'grantTrait': return t('codex.op.octroiDeTrait', { trait: traitOctroyeLisible(o, humanizeFormula, cat), duree: pendant(o, cat) });
     case 'removeTrait': return t('codex.op.retraitDeTrait', { trait: traitLisible(o.trait, undefined, cat) });
+    case 'lierLaBete': return t('codex.op.lierLaBete', { trait: traitLisible(o.trait, undefined, cat) });
+    case 'desapprendreLeTrait': return t('codex.op.desapprendreLeTrait', { trait: traitLisible(o.trait, undefined, cat) });
     case 'grantPsychTrait': return `${t('codex.op.octroiDeTraitPsychologique', { nom: libelleDuTraitOctroye(o, cat), duree: pendant(o, cat) })}${o.resistanceSiAmis ? t('codex.op.octroiDeTraitPsychologique.amis') : ''}`;
     case 'removePsychTrait': return t('codex.op.perd', { quoi: o.psychType ? t('codex.op.psychologie', { nom: refLabel('psychologies', { id: o.psychType.id }, undefined, cat) }) : t('codex.op.psychologieAuChoix') });
     case 'grantTalent': return t('codex.op.octroiDeTalent', { nom: refLabel('talents', o.talent, undefined, cat) });

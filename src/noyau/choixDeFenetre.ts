@@ -40,7 +40,9 @@ import {
 import { describeQuality } from '../engine/qualities/describe';
 import { libelleDePsy } from '../engine/psych/ciblage';
 import { possessionLabel } from '../engine/possession';
+import type { SpellData } from '../data';
 import { ciblesDeDressage } from './dressageDInterlude';
+import { betesDuRituel, cibleDuRituel } from './rituelFlow';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
 import { entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
@@ -269,8 +271,12 @@ const valeursDeLaCible = <T>(axe: AxeDuBrouillon, c: CibleDeLaComposition<T>) =>
   });
 };
 /** Le choix de la cible `cle` de l'Activité composée du catalogue (`duCatalogue`). */
-const cibleDuCatalogue = <T>(axe: 'objet' | 'sort' | 'traitPsychologique' | 'animal' | 'discipline', cle: keyof CompositionDActivite['cibles'], c: Omit<CibleDeLaComposition<T>, 'lue'>) =>
+const cibleDuCatalogue = <T>(axe: 'objet' | 'sort' | 'traitPsychologique' | 'discipline', cle: keyof CompositionDActivite['cibles'], c: Omit<CibleDeLaComposition<T>, 'lue'>) =>
   reglage('interlude', axe, valeursDeLaCible(axe, { ...c, lue: duCatalogue }), (s, pid, cat) => composee(s, pid, duCatalogue, cat)?.c.cibles[cle] ?? null);
+
+/** Le Rituel choisi de l'Activité composée qui en accomplit un. VDM 02 l.777 */
+const rituelCompose = (def: ActivityDef, c: CompositionDActivite, cat: Catalogue): SpellData | undefined =>
+  (def.resolver === 'ritualFocus' && c.cibles.spellId !== undefined ? entreeDe('spells', c.cibles.spellId, cat) : undefined);
 
 /** Ce que coûte une valeur : des PX, ou un prix. */
 export type CoutDeLaValeur = { px: number } | { prix: Money };
@@ -612,9 +618,20 @@ export const OUVERTS_DU_CHOIX = {
       liste: (h, def, _s, _c, cat) => ciblesDActivite(h, def, cat).traitsPsy,
       valeur: (x) => x.cle, libelle: (x, cat) => libelleDePsy(x.trait.type, x.trait.cible, undefined, cat),
     }),
-    animal: cibleDuCatalogue('animal', 'animalUid', {
-      liste: (h, def, s) => (def.resolver === 'dressageAnimal' ? ciblesDeDressage(s, h, def).map((x) => x.bete) : []),
-      valeur: (bete) => bete.uid, libelle: possessionLabel,
+    // LDB 23 l.130 ; ADE3 70 l.17
+    animal: reglage('interlude', 'animal', valeursDeLaCible('animal', {
+      lue: duCatalogue, valeur: (bete) => bete.uid, libelle: possessionLabel,
+      liste: (h, def, s, c, cat) => {
+        if (def.resolver === 'dressageAnimal') return ciblesDeDressage(s, h, def).map((x) => x.bete);
+        const rituel = rituelCompose(def, c, cat);
+        return rituel ? betesDuRituel({ ...s, catalogue: cat }, h, rituel).map((x) => x.bete) : [];
+      },
+    }), (s, pid, cat) => {
+      const lu = composee(s, pid, duCatalogue, cat);
+      const rituel = lu && rituelCompose(lu.def, lu.c, cat);
+      if (!lu || !rituel?.ritual?.beteEnHarmonie || lu.c.cibles.animalUid) return lu?.c.cibles.animalUid ?? null;
+      const visee = cibleDuRituel({ ...s, catalogue: cat }, lu.h, rituel);
+      return 'cible' in visee ? visee.cible.id : null;
     }),
     discipline: cibleDuCatalogue('discipline', 'disciplineId', {
       liste: (h, def, s, c) => (def.resolver === 'dressageAnimal'

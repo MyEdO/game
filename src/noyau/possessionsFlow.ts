@@ -5,11 +5,12 @@
  * navires/engins) : aucun mirroir, aucune copie par kind.
  */
 import { membreParId, possessionLaOuEstLeGroupe, positionDuGroupe } from './compagnies';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
 import { findTraitById } from '../data';
 import type { Combatant } from '../engine/types';
-import { idDuCatalogue, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete } from '../engine/possession';
+import { idDuCatalogue, partageLaVie, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete } from '../engine/possession';
 import { betesQuiPeuventLePorter, heroCombatMount } from '../engine/mountTravel';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { possessionGrantsFromRefs } from '../engine/possessionGrants';
@@ -27,7 +28,7 @@ import type { CampaignVessel, Jeu } from './etat';
 import { refuserGeste } from './refusVisible';
 import { t } from '../i18n';
 import { makeRNG, hashSeed } from '../engine/dice';
-import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 
 
 /** Sème les Possessions de dotation (`{id, type}` des dotations de Classe/Carrière,
@@ -85,7 +86,7 @@ export type GesteDePossession =
 
 /** Tranche d'état que lit le verdict : le registre, le groupe (propriétaires), le lieu courant et la rencontre
  *  engagée (`rencontreEngagee`). */
-export type EtatDesPossessions = Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe' | 'battle' | 'serieSubie'>;
+export type EtatDesPossessions = Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe' | 'battle' | 'serieSubie'> & Partial<CatalogueDeLaPartie>;
 
 type Condition<G extends GesteDePossession> = (p: Possession, s: EtatDesPossessions, geste: G) => RaisonDuRefus | null;
 
@@ -123,7 +124,8 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
       p.location.kind === 'embarquee' ? null : p.location.kind === 'avec-son-proprietaire' ? { motif: 'dejaAvecLeGroupe' } : { motif: 'pasEmbarquee' },
     autreBout: hoteDe,
   },
-  abandonner: { condition: () => null },
+  // ADE3 70 l.49 ; MyEdO/game#7465
+  abandonner: { condition: (p, s) => (partageLaVie(p, catalogueDu(s)) && !proprietaire(p, s).dead ? { motif: 'lieeASonMaitre' } : null) },
   embarquer: {
     condition: (p, s, { hostUid }) => {
       if (p.location.kind !== 'avec-son-proprietaire') return { motif: 'pasAvecLeGroupe', geste: 'embarquer' };
@@ -268,10 +270,11 @@ export function cederLaPossession(get: Get, set: Set, uid: string): void {
 }
 
 /** La possession `uid` définitivement perdue, après verdict du geste ou de l'événement : marquée `destroyed`, et le fait de
- *  sa perte sur son propriétaire, sous `source`. Porte UNIQUE de la perte d'une possession du registre hors mort. */
-export function detruireLaPossession(get: Get, set: Set, uid: string, source: SourceDuFait | undefined): Applique {
+ *  sa perte sur son propriétaire, sous `source`. `mort` : la bête en meurt (`dead`), ce que constate
+ *  `constaterLesMisesHorsDeCombat`. Porte UNIQUE de la perte d'une possession du registre hors de ses Blessures. */
+export function detruireLaPossession(get: Get, set: Set, uid: string, source: SourceDuFait | undefined, mort = false): Applique {
   const perdue = garanti(get().possessions.find((p) => p.uid === uid), uid, 'possession détruite');
-  set((s) => ({ possessions: s.possessions.map((p) => (p.uid === uid ? { ...p, destroyed: true } : p)) }));
+  set((s) => ({ possessions: s.possessions.map((p) => (p.uid !== uid ? p : mort && p.nature === 'bete' ? { ...p, destroyed: true, corps: { ...p.corps, dead: true } } : { ...p, destroyed: true })) }));
   const proprietaire = garanti(membreParId(get(), perdue.ownerId), perdue.ownerId, 'propriétaire de la possession détruite');
   const nom = possessionLabel(perdue, catalogueDu(get()));
   return [entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: uid, nom } }, -1), source)];
@@ -297,6 +300,25 @@ export function apprendreLeTrait(_get: Get, set: Set, uid: string, traitId: stri
         ...p,
         learnedTraits: [...(p.learnedTraits ?? []), traitId],
         ...(tire && valeur !== undefined && { valeursDesTraitsAppris: { ...p.valeursDesTraitsAppris, [traitId]: valeur } }),
+      };
+    }),
+  }));
+}
+
+/** La bête `uid` perd le Trait appris `traitId` ; celui que l'harmonie apprend (`harmonie` du Trait) la remet à son premier
+ *  jour. ADE3 70 l.7, l.19 */
+export function desapprendreLeTrait(get: Get, set: Set, uid: string, traitId: string): void {
+  const parHarmonie = entreeDe('traits', traitId, get().catalogue)?.harmonie !== undefined;
+  set((s) => ({
+    possessions: s.possessions.map((p) => {
+      if (p.uid !== uid || p.nature !== 'bete' || !p.learnedTraits?.includes(traitId)) return p;
+      const { harmonie, valeursDesTraitsAppris, ...reste } = p;
+      const { [traitId]: _perdue, ...valeurs } = valeursDesTraitsAppris ?? {};
+      return {
+        ...reste,
+        learnedTraits: p.learnedTraits.filter((id) => id !== traitId),
+        ...(Object.keys(valeurs).length ? { valeursDesTraitsAppris: valeurs } : {}),
+        ...(harmonie && !parHarmonie ? { harmonie } : {}),
       };
     }),
   }));

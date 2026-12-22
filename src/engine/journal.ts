@@ -5,7 +5,7 @@ import type { FaitApplique, FaitDeDureeDeMaladie, ObjetTenu } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import { palierDuJet, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
-import type { Availability, CauseDuDeces, CharKey, ConditionUnlock, Difficulty, EffectSource, FireArc, HitLocation } from './types';
+import type { Availability, CauseDuDeces, Characteristics, CharKey, ConditionUnlock, Difficulty, EffectSource, FireArc, HitLocation } from './types';
 import type { IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
 import type { CritChoice } from './magic';
@@ -54,7 +54,9 @@ type DetailDeDonnee =
   | { nature: 'destinee'; nom: PlayerText }
   | { nature: 'prophetieDeDestinee'; prediction: string }
   | { nature: 'causeDeDestinee'; genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }
-  | { nature: 'disciplineApprise'; animal: PlayerText }
+  | { nature: 'disciplineApprise' | 'disciplinePerdue'; animal: PlayerText }
+  /** Une bête liée à `maitre` et née en Personnage, aux Caractéristiques tirées. ADE3 68 l.5-31 ; ADE3 70 l.11-23 */
+  | { nature: 'beteLiee'; animal: PlayerText; maitre: PlayerText; caracteristiques: Characteristics }
   | { nature: 'beteEnFuite'; animal: PlayerText; proprietaire: PlayerText }
   | { nature: 'sequelleDeMonte'; animal: PlayerText }
   | { nature: 'diviniteTiree'; devots: readonly PlayerText[] }
@@ -376,7 +378,7 @@ export type RaisonDuRefus =
       | 'loadoutWorn' | 'mainInutilisable' | 'offHandIneligible' | 'offHandTwoHanded' | 'sangleIncompatible' | 'ramasserInconnu'
       | 'ramasserSansHeros' }
   | { motif: 'possessionIntrouvable' | 'dejaAbandonnee' | 'possessionHorsDuGroupe' | 'dejaAvecLeGroupe' | 'reprendreEmbarquee' | 'pasEmbarquee'
-      | 'batailleEnCours' | 'pasMontable' | 'refuseLeCavalier' | 'pasMontee' | 'aucunNavire' | 'calesPleines' }
+      | 'batailleEnCours' | 'pasMontable' | 'refuseLeCavalier' | 'pasMontee' | 'aucunNavire' | 'calesPleines' | 'lieeASonMaitre' }
   | { motif: 'pasAvecLeGroupe'; geste?: 'embarquer' }
   | { motif: 'apparenceNonAdmise' | 'apparenceSansCatalogue' | 'poserConjure' | 'poserSansScene' | 'ramasserHorsDePortee'; objet: NomDeDonnee }
   | { motif: 'stowTooBig'; qui: NomDeDonnee; objet: NomDeDonnee }
@@ -446,6 +448,9 @@ export type RaisonDuRefus =
   | { motif: 'ingredientsSansEmplacement' | 'ingredientsLoin'; objet: NomDeDonnee }
   | { motif: 'orderInShops'; objet: NomDeDonnee; disponibilite: Availability }
   | { motif: 'talentNonApprenable'; qui: NomDeDonnee; talent: { id: string } }
+  | { motif: 'rituelSansBete'; sort: { id: string }; qui: NomDeDonnee }
+  | { motif: 'rituelBeteDejaLiee' | 'rituelBeteSansTrait'; animal: NomDeDonnee; trait: { id: string } }
+  | { motif: 'rituelBeteSansHarmonie'; animal: NomDeDonnee; qui: NomDeDonnee }
   | { motif: 'rituelNonAppris' | 'rituelNoFormula' | 'rituelNonJouable' | 'rituelEnCombat'; sort: { id: string } }
   | { motif: 'composantTropCher'; sort: { id: string }; cout: Money }
   | { motif: 'objetHorsDesHeros' | 'rienATransferer' | 'aucunPorteurColocalise' | 'quantiteNulle' | 'transfertNonRetenu' }

@@ -271,6 +271,7 @@ import { marinsDuRole } from '../engine/shipCritical';
 import { garanti } from '../lib/garanti';
 import { humanizeFlowSentence } from './codex/humanize';
 import { humanizeRefus } from './codex/refus';
+import { crochetDuLien } from './lienDeLaBete';
 import { ajouterLaPossession } from './possessionsFlow';
 import { possessionLabel, type Possession, type PossessionInput, type PossessionLocation } from '../engine/possession';
 import { effectiveTalents, valeurDeLaReserve } from '../engine/talentEffects';
@@ -818,7 +819,7 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
   const ctx = leafOpsCtx({
     ...base, now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...crochetDeZone(get), ...crochetsDInvocation(get, set), ...crochetDePoussee(get, set),
-    ...crochetDeTeleportation(get, set),
+    ...crochetDeTeleportation(get, set), ...crochetDuLien(get, set),
     onChoixDeTrait: crochetDuChoixDeTrait(get, set),
   }, e);
   const maintenant = reporterALaProchaineAventure(get, set, c.id, e.ops, ctx);
@@ -1060,6 +1061,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     ...crochetsDInvocation(get, set),
     ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set),
+    ...crochetDuLien(get, set),
     onChoixDeTrait: crochetDuChoixDeTrait(get, set),
     ...(porte.creditAdverse && caster ? { onOpposingAdvantage: (n: number) => creditOpposingAdvantage(get, caster, n) } : {}),
     ...(hull ? { hull } : {}),
@@ -1861,9 +1863,9 @@ export const optionsDuChoixDu = (node: Extract<Flow, { kind: 'choix' }>, decideu
 /** Ce que joue une étape de choix de Flow : la branche que choisit sa clé `chosen` (`branchesDuChoix`), `undefined` sans clé
  *  connue. Un choix dû dont cette branche ne se paie plus (`refusDeLaBranche`, jugé sur `decideur` au moment de jouer) se
  *  repose tant qu'une autre se paie. VDM 02 l.612 */
-export function brancheDeLEtape(step: Pick<BuiltCascadeStep, 'chosen' | 'label' | 'icon' | 'meta'>, decideur: Combatant | undefined, cat: Catalogue): Flow | undefined {
+export function brancheDeLEtape(step: Pick<BuiltCascadeStep, 'id' | 'chosen' | 'label' | 'icon' | 'meta'>, decideur: Combatant | undefined, cat: Catalogue): Flow | undefined {
   const { choiceYes: oui = EMPTY_FLOW, choiceNo: non = EMPTY_FLOW, alternative } = step.meta ?? {};
-  const noeud: Extract<Flow, { kind: 'choix' }> = { kind: 'choix', invite: step.label ?? '', oui, non, ...(step.icon ? { icon: step.icon } : {}), ...(alternative ? { alternative } : {}) };
+  const noeud: Extract<Flow, { kind: 'choix' }> = { kind: 'choix', invite: garanti(step.label, step.id, 'libellé de l’étape de choix'), oui, non, ...(step.icon ? { icon: step.icon } : {}), ...(alternative ? { alternative } : {}) };
   const choisie = branchesDuChoix(noeud).find((b) => b.cle === step.chosen)?.flow;
   const seRepose = alternative && decideur && refusDeLaBranche(choisie, decideur, cat) && !refusDeLaBranche(noeud, decideur, cat);
   return seRepose ? noeud : choisie;

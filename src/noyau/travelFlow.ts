@@ -1166,10 +1166,9 @@ function resolveMountedTravelDay(get: Get, set: Set, hoursToday: number, allure:
       if (inc.riderFallM) chutes.push({ hero: o.mount.hero, metres: inc.riderFallM });
       if (inc.injury) injuries.set(o.mount.possession.uid, inc.injury);
     }
-    // Bête morte (poussée jusqu'à la mort, l.146) ou Patte brisée (« peu d'espoir qu'elle y survive »,
-    // l.163) : marquée `destroyed` — abandonnée sur la route.
+    // EDOC 07 l.146 (morte), l.163 (abandonnée sur la route).
     const injury = injuries.get(o.mount.possession.uid) ?? o.mount.possession.mountInjury;
-    if (o.dead || injury === 'patte-brisee') lines.push(...detruireLaPossession(get, set, o.mount.possession.uid, { libelle: t('tf.abandonSurLaRoute') }));
+    if (o.dead || injury === 'patte-brisee') lines.push(...detruireLaPossession(get, set, o.mount.possession.uid, { libelle: t(o.dead ? 'tf.morteDEpuisement' : 'tf.abandonSurLaRoute') }, o.dead));
   }
   if (injuries.size) {
     set({

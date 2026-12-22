@@ -8,7 +8,7 @@
  *  - `grantFreeAttack` (`attaquesGratuites`) : effet déclenché à `onHit` ou `onCharged` (`resolveFreeAttacks`), passif
  *    de Psychologie (`sourcesDesGratuitesDArme`) ;
  *  - `interruptFocus`, `breakBlade` (`marqueursDeCombat`) : aucun conteneur d'auteur ;
- *  - `summon`, `scheduleRespawn` (`opsDuWalkerDeCombat`, #5698) : sort, effet déclenché d'une source que
+ *  - `summon`, `scheduleRespawn`, `lierLaBete`, `desapprendreLeTrait` (`opsDuWalkerDeCombat`, #5698, #7465) : sort, effet déclenché d'une source que
  *    `effectSourcesOf` énumère (crochets du walker de combat), hors des déclencheurs tirés sans store ;
  *  - `push` (`poussees`, #5698) : les mêmes, et la rangée d'une table de `tables.json`, que seul l'un d'eux tire ;
  *  - `teleport` (`teleportations`, #5698) : sort, dont le tour du lanceur garde ouvert le choix de la case d'arrivée ;
@@ -70,6 +70,8 @@ const GRATUITE = { op: 'grantFreeAttack', weapon: 'held', when: 'immediate' };
 const MARQUEURS = [{ op: 'interruptFocus' }, { op: 'breakBlade' }];
 const INVOCATION = { op: 'summon', creature: { id: CREATURE }, count: 1 };
 const RECONSTITUTION = { op: 'scheduleRespawn', creature: { id: 'self' }, delayDays: 1 };
+const LIEN = { op: 'lierLaBete', trait: { id: 'familier-lie' } };
+const DESAPPRENTISSAGE = { op: 'desapprendreLeTrait', trait: { id: 'dresse-magie' } };
 const POUSSEE = { op: 'push', meters: 2 };
 const TELEPORTATION = { op: 'teleport', meters: 2 };
 const REBOND = { op: 'chain', maxBounces: 1, hopMeters: 2 };
@@ -120,7 +122,7 @@ const OUVERTS: { op: string; temoin: (c: Conteneur) => unknown; ouverts: Contene
     op: 'grantFreeAttack', temoin: (c) => (c === 'passif d’un État psychologique' ? { ...GRATUITE, when: 'available' } : GRATUITE),
     ouverts: ['effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)', 'passif d’un État psychologique'],
   },
-  ...[INVOCATION, RECONSTITUTION].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: DU_WALKER })),
+  ...[INVOCATION, RECONSTITUTION, LIEN, DESAPPRENTISSAGE].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: DU_WALKER })),
   { op: 'push', temoin: () => POUSSEE, ouverts: [...DU_WALKER, 'rangée `ops` de `tables.json`'] },
   { op: 'teleport', temoin: () => TELEPORTATION, ouverts: ['sort (`spells.json` effects)'] },
   { op: 'chain', temoin: () => REBOND, ouverts: ['sort (`spells.json` effects)'] },

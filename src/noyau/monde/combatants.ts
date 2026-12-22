@@ -28,6 +28,7 @@ import {
   effectifDeLaCompagnie,
   effectifDesVoyageurs,
   membreSoumisALEntretien,
+  placeDuHeros,
   possessionLaOuEstLeGroupe,
   reserveDuHeros,
   type VoyageursDuTrajet,
@@ -42,15 +43,22 @@ export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
 /** Les combattants où se cherche un acteur, choisis par l'état : la file de combat ; après le report
  *  (`apresLeReport`), les héros placés (`herosPlaces` : le groupe, puis les réserves, #5252) et les combattants de la
  *  file hors d'eux (par id) ; hors combat, le groupe, les combattants de la série d'attaques subies
- *  (`combattantsDeLaSerie`) et les PNJ de scène hébergés (`pnjsHeberges`). Le pool de tous les lecteurs de héros ;
+ *  (`combattantsDeLaSerie`), les PNJ de scène hébergés (`pnjsHeberges`) et la bête que vise l'Incantation en cours
+ *  (`beteVisee`). Le pool de tous les lecteurs de héros ;
  *  `porteurParId` y ajoute les héros hors de la file. #4860 */
-export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'serieSubie' | 'pnjsHeberges'>>): readonly Combatant[] {
+export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'serieSubie' | 'pnjsHeberges' | 'pendingCast' | 'possessions'> & CatalogueDeLaPartie>): readonly Combatant[] {
   const party = s.party ?? [];
-  if (!s.battle) return [...party, ...combattantsDeLaSerie(s), ...(s.pnjsHeberges ?? []).map((h) => h.fiche)];
+  if (!s.battle) return [...party, ...combattantsDeLaSerie(s), ...(s.pnjsHeberges ?? []).map((h) => h.fiche), ...beteVisee(s)];
   if (!s.battle.over) return s.battle.combatants;
   const places = herosPlaces({ party, compagnies: s.compagnies ?? [] });
   const ids = new Set(places.map((h) => h.id));
   return [...places, ...s.battle.combatants.filter((c) => !ids.has(c.id))];
+}
+
+/** La bête possédée que vise l'Incantation en cours, hors combat. ADE3 70 l.11-17 */
+function beteVisee(s: Partial<Pick<Jeu, 'pendingCast' | 'possessions'> & CatalogueDeLaPartie>): Combatant[] {
+  const visee = s.pendingCast && s.possessions?.find((p): p is Possession & { nature: 'bete' } => p.nature === 'bete' && p.uid === s.pendingCast?.targetId);
+  return visee ? [tablesPosees().projeterLaBeteHorsRencontre(visee, s.catalogue)] : [];
 }
 
 /** Les membres vivants du groupe engagé (`party`), lus dans `acteursEnJeu` : en combat comme après le report, jamais une
@@ -180,13 +188,27 @@ export function betesALEntretien(s: Parameters<typeof betesHorsRencontre>[0], vo
   return betes.map((p) => inBattleId(s.battle, p.uid) ?? tablesPosees().projeterLaBeteHorsRencontre(p, s.catalogue));
 }
 
+/** Les vivants que la propriété lie à `c`, où qu'ils soient, en combat comme hors combat : le propriétaire de la bête `c`, ou
+ *  les bêtes du héros `c`, restreints aux bêtes que `lie` retient ; jamais les autres bêtes d'un même propriétaire.
+ *  Lecture UNIQUE de l'autre bout du lien d'un familier. ADE3 70 l.47-49 */
+export function autresDuLien(s: Jeu & Partial<CatalogueDeLaPartie>, c: Pick<Combatant, 'id'>, lie: (p: Possession & { nature: 'bete' }) => boolean = () => true): Combatant[] {
+  const possession = possessionEnJeu(s, c.id);
+  const ids = s.possessions.flatMap((p) =>
+    (p.nature === 'bete' && (possession ? p === possession : p.ownerId === c.id && !p.destroyed) && lie(p) ? [possession ? p.ownerId : p.uid] : []));
+  return ids.flatMap((id) => {
+    const autre = porteurParId(s, id) ?? placeDuHeros(s, id)?.heros;
+    return autre && !autre.dead ? [autre] : [];
+  });
+}
+
 /** Les bêtes à l'entretien du groupe (`betesALEntretien`), celles des voyageurs de chaque trajet du tour de campagne
  *  (`TourDeCampagne.trajets`), puis, où qu'elles soient, celles qu'un lien expose avec leur propriétaire
- *  (`partageLaCorruption`, ADE3 70 l.47, distance maison) : les bêtes qu'un porteur résout (`porteurParId`) et dont `touchActors` écrit le corps.
+ *  (`partageLaCorruption`, ADE3 70 l.47, distance maison) et les mortes que le balayage n'a pas notées
+ *  (`constaterLesMisesHorsDeCombat`) : les bêtes qu'un porteur résout (`porteurParId`) et dont `touchActors` écrit le corps.
  *  MyEdO/game#7127 */
-function betesSuivies(s: Parameters<typeof betesHorsRencontre>[0] & Pick<Jeu, 'tourDeCampagne'>): Combatant[] {
+export function betesSuivies(s: Parameters<typeof betesHorsRencontre>[0] & Pick<Jeu, 'tourDeCampagne'>): Combatant[] {
   const compagnies = Object.keys(s.tourDeCampagne?.trajets ?? {});
-  const liees = s.possessions.filter((p): p is Possession & { nature: 'bete' } => p.nature === 'bete' && partageLaCorruption(p, catalogueDu(s)));
+  const liees = s.possessions.filter((p): p is Possession & { nature: 'bete' } => p.nature === 'bete' && (partageLaCorruption(p, catalogueDu(s)) || (!!p.corps?.dead && !p.corps.mortNotifiee)));
   return [
     ...betesALEntretien(s), ...compagnies.flatMap((compagnie) => betesALEntretien(s, { compagnie })),
     ...liees.map((p) => inBattleId(s.battle, p.uid) ?? tablesPosees().projeterLaBeteHorsRencontre(p, s.catalogue)),
@@ -214,7 +236,7 @@ export function possessionsDesBetesTouchees(s: Pick<Jeu, 'battle' | 'party' | 'p
   if (!projections.size) return s.possessions;
   const suivantes = s.possessions.map((p) => {
     const c = p.nature === 'bete' ? projections.get(p.uid) : undefined;
-    return c && p.nature === 'bete' ? ecrireLeCorpsDeLaBete(p, c) : p;
+    return c && p.nature === 'bete' ? ecrireLeCorpsDeLaBete(p, c, catalogueDu(s)) : p;
   });
   return suivantes.some((p, i) => p !== s.possessions[i]) ? suivantes : s.possessions;
 }

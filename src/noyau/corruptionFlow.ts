@@ -58,12 +58,11 @@ import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { pushStep, type TableStepDef } from './cascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { touchActors } from './combatOrParty';
-import { groupeEnJeu, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
+import { autresDuLien, groupeEnJeu, inBattleId, porteurParId } from './monde/combatants';
 import type { ColonnesDeMutation, PendingCascade, PendingCorruption, PendingMutationStep } from './pendings';
 import { testValue } from '../engine/skills';
 import type { OpsCtx, SourceDExposition } from '../engine/ops';
 import { partageLaCorruption } from '../engine/possession';
-import { placeDuHeros } from './compagnies';
 import { type Applique, type FaitDeCorruption, entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
@@ -166,13 +165,7 @@ function ouvrirLExposition(get: Get, set: Set, cible: Combatant, level: Exposure
  *  maison). Jamais les autres bêtes d'un même maître. ADE3 70 l.47 */
 export function liesParLaCorruption(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): Combatant[] {
   const cat = catalogueDu(s);
-  const bete = possessionEnJeu(s, c.id);
-  const ids = s.possessions.flatMap((p) =>
-    (p.nature === 'bete' && (bete ? p === bete : p.ownerId === c.id) && partageLaCorruption(p, cat) ? [bete ? p.ownerId : p.uid] : []));
-  return ids.flatMap((id) => {
-    const lie = porteurParId(s, id) ?? placeDuHeros(s, id)?.heros;
-    return lie && !lie.dead && recoitLaCorruption(lie, cat) ? [lie] : [];
-  });
+  return autresDuLien(s, c, (p) => partageLaCorruption(p, cat)).filter((lie) => recoitLaCorruption(lie, cat));
 }
 
 /** Compte l'Exposition de `cible` à `source` et rend les ids, parmi elle et ses `lies`, qui lui doivent un Test : à une même

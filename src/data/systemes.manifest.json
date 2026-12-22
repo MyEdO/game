@@ -25,6 +25,7 @@
       "src/engine/grimoire.ts",
       "src/engine/dispel.ts",
       "src/noyau/rituelFlow.ts",
+      "src/noyau/lienDeLaBete.ts",
       "src/noyau/summonFlow.ts"
     ],
     "etat": "partiel",

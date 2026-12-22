@@ -1229,7 +1229,7 @@ function refusDeCibleDuResolveur(s: EtatDeComposition, h: Combatant, def: Activi
     case 'ritualFocus': {
       const rituel = cibles.sorts.find((x) => x.spell.id === opts.spellId)?.spell;
       return refusDeCible(cibles.sorts.map((x) => x.spell.id), opts.spellId, { motif: 'rituelNoSelection', qui: nomDe(h) }, opts.spellId === undefined ? { motif: 'rituelNoSelection', qui: nomDe(h) } : { motif: 'rituelNonAppris', sort: { id: opts.spellId } }, choisie)
-        ?? (choisie && rituel ? refusDuRituel(s, h, rituel) : null);
+        ?? (rituel && (choisie || opts.animalUid !== undefined) ? refusDuRituel(s, h, rituel, opts.animalUid) : null);
     }
     case 'mecenat': {
       const dep = (s.bank ?? []).find((d) => d.uid === opts.depotId);
@@ -1384,6 +1384,7 @@ export function poserDansLeBrouillon(c: CompositionDActivite, axe: AxeDuBrouillo
   if (cle === null) return { ...c, [axe]: valeur };
   const cibles = { ...c.cibles, [cle]: valeur };
   if (axe === 'animal') delete cibles.disciplineId;
+  if (axe === 'sort') delete cibles.animalUid;
   return { ...c, cibles };
 }
 

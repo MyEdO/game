@@ -258,7 +258,7 @@ describe('bâton enchanté porté : −1 au NI (VDM 12 l.48)', () => {
     expect(castingNumberOf({ ...ARME, cn: 0 }, {}, [], tenu('feu'))).toBe(0);
     expect(niSansFocalisation(COEURS, tenu('feu'))).toBe(7);
   });
-  it('au cœur 5e, un Sort d’Arcane commun ne le lit que du Domaine que pratique le lanceur (CRB 070 l.397 ; CRB 099 l.10)', () => {
+  it('au cœur 5e, un Sort d’Arcane commun ne le lit que du Domaine que pratique le lanceur (CRB 070 l.397 ; CRB 099 l.9)', () => {
     const cat = composer(BIBLIOTHEQUE, { coeur: '5e', regles: {} });
     const ni = (spec: string, catalogue = catalogueDuProcessus()) => castingNumberOf(ARME, {}, [], tenu(spec), catalogue);
     expect([ni('feu'), ni('ombres')], 'cœur 4e : n’importe quel Sort d’Arcane').toEqual([1, 1]);

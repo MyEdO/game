@@ -60,7 +60,7 @@
 
 1. **Apprivoiser** : Activité *Dressage*, par Dressage (briser) ou par **Emprise sur les animaux** (se lier d'amitié ; *Affinité avec les animaux* y réussit d'office). Une bête sauvage adulte se tient à Complexe (−10). L'animal gagne *Dressé (Dompté)*, qui annule *Bestial*.
 2. **S'harmoniser** : une semaine de proximité constante (2 à 4 mètres), sans Test. L'animal gagne *Dressé (Magie)*, qui annule *Nerveux*.
-3. **Se lier** : Rituel *Spirit-Bonding*, NI 30, tout Domaine, 150 PX d'apprentissage. Le NI double pour chaque familier animal déjà lié. Échec : l'animal perd *Dressé (Magie)* et une nouvelle semaine d'harmonisation est due.
+3. **Se lier** : Rituel *Spirit-Bonding* (nom maison en jeu : « Lien spirituel »), NI 30, tout Domaine, 150 PX d'apprentissage. Le NI double pour chaque familier animal déjà lié. Échec : l'animal perd *Dressé (Magie)* et une nouvelle semaine d'harmonisation est due.
 
 > **Verbatim** (`ADE3 70 l.5`) : « Befriending is resolved using the **Charm Animal** Skill instead of **Animal Training** (the *Animal Affinity* Talent grants autosuccess for befriending). Mature wild animals are harder to train; reduce **Animal Training** or **Charm Animal** Tests to **Difficult (–10)**. »
 > **Verbatim** (`ADE3 70 l.23`) : « the CN of the spirit-bonding ritual is doubled for every existing animal familiar the spellcaster has. »

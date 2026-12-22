@@ -13,6 +13,9 @@ import { itemsEncumbrance } from './items';
 import { mountProfileForCreature } from './mountTravel';
 import type { MountInjury } from './mountTravel';
 import { mountIncidentEffects } from './travelTables';
+import type { PsychTrait } from './psychology';
+import { parsePsychTraits } from './psych/registry';
+import { sansLeTraitPsy } from './grantedTraits';
 import type { CrewHire, ShipMoraleState } from './crewMorale';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { tableTotale } from '../lib/tableTotale';
@@ -152,14 +155,23 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Ca
 export const partageLaCorruption = (p: Possession & { nature: 'bete' }, cat: Catalogue): boolean =>
   !p.destroyed && traitCapability(profilDeLaBete(p, cat).traits, 'corruptionPartagee', cat);
 
+/** La vie de la possession `p` est-elle liée à celle de son propriétaire (Trait `lienDeVie`) ? ADE3 70 l.49 */
+export const partageLaVie = (p: Possession, cat: Catalogue): p is Possession & { nature: 'bete' } =>
+  p.nature === 'bete' && traitCapability(profilDeLaBete(p, cat).traits, 'lienDeVie', cat);
+
+/** La bête `p` sans les Traits appris qui la lient à la vie de son propriétaire (`lienDeVie`). ADE3 70 l.49 */
+export const sansLeLienDeVie = (p: Possession & { nature: 'bete' }, cat: Catalogue): Possession =>
+  ({ ...p, learnedTraits: p.learnedTraits?.filter((id) => !traitCapability([{ id }], 'lienDeVie', cat)) });
+
 /** Les champs de l'état de corps que garde une bête possédée d'une rencontre à l'autre, comme le héros du groupe
  *  (`REPORT_DE_COMBATTANT`) : ses États, ses Blessures critiques et ce qu'elles posent, ses maladies et ses immunités,
  *  les gardes de sa mise hors de combat (`slainNotified`, `mortNotifiee`, #5347), sa faim (`hunger`), ses effets actifs,
  *  dont `projeterLaBete` rejoue l'état accordé (`reposerLesEffetsActifs`), sa Chance et son Destin, et le soin de
- *  Blessures reçu depuis la rencontre (`soinRencontreUtilise`). Les Blessures courantes vivent à part (`blessures`).
+ *  Blessures reçu depuis la rencontre (`soinRencontreUtilise`), sa mort (`dead`), et ses Traits psychologiques acquis
+ *  (`traitsPsyAcquis`). Les Blessures courantes vivent à part (`blessures`).
  *  LDB 16 ; LDB 18 l.25, l.34, l.338 ; LDB 20 l.127-129 ; LDB 46 l.93 ; LDB 09 l.527 ; AA 09 l.13 ; CRB 070 l.27 ;
  *  CRB 038 l.31+92 ; CRB 039 l.175 ; CRB 042 l.55 ; #6143 ; #6145 ; #6146 ; #6159 ; #6306 */
-const CHAMPS_DU_CORPS_DE_LA_BETE = ['conditions', 'criticalWounds', 'critEntriesSuffered', 'critiquesEnCours', 'traumas', 'handGates', 'diseases', 'maladiesSurvecues', 'protectionsDeMaladie', 'finsDeSymptome', 'residualDiseaseTestMod', 'slainNotified', 'mortNotifiee', 'hunger', 'activeEffects', 'fortune', 'fate', 'soinRencontreUtilise',
+const CHAMPS_DU_CORPS_DE_LA_BETE = ['dead', 'psychTraits', 'conditions', 'criticalWounds', 'critEntriesSuffered', 'critiquesEnCours', 'traumas', 'handGates', 'diseases', 'maladiesSurvecues', 'protectionsDeMaladie', 'finsDeSymptome', 'residualDiseaseTestMod', 'slainNotified', 'mortNotifiee', 'hunger', 'activeEffects', 'fortune', 'fate', 'soinRencontreUtilise',
   'plaieOuverte', 'infectionsDePlaie', 'recuperationsEnAttente', 'roundsAvantMortParCritiques', 'hemorragieFatale'] as const satisfies readonly (keyof Combatant)[];
 
 /** Les champs que garde de plus une bête née en Personnage (`naitreEnPersonnage`) : espèce, Taille, Augmentations,
@@ -175,19 +187,30 @@ export const estNeeEnPersonnage = (p: Possession & { nature: 'bete' }): boolean 
 
 const porteUneValeur = (v: unknown): boolean => v !== undefined && v !== 0 && v !== false && !(Array.isArray(v) && v.length === 0);
 
-/** La bête `p` sous l'état de corps de `c`, sa projection (`projeterLaBete`) : morte, détruite ; sinon ses Blessures
+/** Les Traits psychologiques de `c` que ni ses Traits, ni une provenance (`PsychTrait.src`), ni un effet actif ne lui rendent à la
+ *  projection : ceux qu'il a acquis (`poserLeTraitAcquis`). LDB 21 l.93 ; ADE3 70 l.49 */
+function traitsPsyAcquis(c: Partial<Pick<Combatant, 'traits' | 'psychTraits' | 'activeEffects'>>, cat: Catalogue): PsychTrait[] {
+  const rendus = [
+    ...(parsePsychTraits((c.traits ?? []).filter((x) => !x.src), cat).psychTraits ?? []),
+    ...(c.activeEffects ?? []).flatMap((e) => (e.grantedPsychTrait && !e.grantedPsychTrait.src ? [e.grantedPsychTrait] : [])),
+  ];
+  return rendus.reduce<PsychTrait[]>((reste, x) => sansLeTraitPsy(reste, x) ?? reste, (c.psychTraits ?? []).filter((x) => !x.src));
+}
+
+/** La bête `p` sous l'état de corps de `c`, sa projection (`projeterLaBete`) : morte, détruite ; ses Blessures
  *  courantes, absentes au maximum du profil, et son corps (`CHAMPS_DU_CORPS_DE_LA_BETE`), réduit aux champs qui portent
  *  une valeur ; née en Personnage, ses champs de Personnage aussi (`CHAMPS_DU_PERSONNAGE_DE_LA_BETE`), tels quels. Seul écrivain de la bête depuis sa projection. Rend `p` inchangée quand rien ne bouge. #4804 #6143 */
-export function ecrireLeCorpsDeLaBete(p: Possession & { nature: 'bete' }, c: Pick<Combatant, 'wounds' | 'dead'> & CorpsDeLaBete): Possession & { nature: 'bete' } {
-  if (c.dead) return p.destroyed ? p : { ...p, destroyed: true };
+export function ecrireLeCorpsDeLaBete(p: Possession & { nature: 'bete' }, c: Pick<Combatant, 'wounds'> & Partial<Pick<Combatant, 'traits'>> & CorpsDeLaBete, cat: Catalogue = catalogueDuProcessus()): Possession & { nature: 'bete' } {
+  const portes = { ...c, psychTraits: traitsPsyAcquis(c, cat) };
   const corps = tableTotale([
-    ...CHAMPS_DU_CORPS_DE_LA_BETE.filter((k) => k === 'roundsAvantMortParCritiques' ? c[k] != null : porteUneValeur(c[k])),
+    ...CHAMPS_DU_CORPS_DE_LA_BETE.filter((k) => k === 'roundsAvantMortParCritiques' ? portes[k] != null : porteUneValeur(portes[k])),
     ...(estNeeEnPersonnage(p) ? CHAMPS_DU_PERSONNAGE_DE_LA_BETE.filter((k) => c[k] !== undefined) : []),
-  ], (k) => structuredClone(c[k])) as CorpsDeLaBete;
+  ], (k) => structuredClone(portes[k])) as CorpsDeLaBete;
   const blessures = c.wounds.current < c.wounds.max ? c.wounds.current : undefined;
   const { blessures: _b, corps: _c, ...reste } = p;
   const suivante: Possession & { nature: 'bete' } = {
     ...reste,
+    ...(c.dead ? { destroyed: true } : {}),
     ...(blessures !== undefined ? { blessures } : {}),
     ...(Object.keys(corps).length ? { corps } : {}),
   };

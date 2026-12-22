@@ -445,9 +445,9 @@ export function refusDePrendreLaPanoplie(s: Jeu & Partial<CatalogueDeLaPartie>, 
 }
 
 /** Refus d'incanter `spell` de `lanceur`. En combat : le tour (`refusDuTourDe`), l'Action dépensée, le sort de
- *  Domaine indisponible ; la cible s'y désigne au clic. Hors combat : un Projectile magique, le sort de Domaine
- *  indisponible hors grimoire, la cible `cibleId` qui n'est pas un héros du groupe (absente : le lanceur), puis
- *  `refusDuLancer`, ou `refusDuRituel` pour un Rituel, qui ne se joue pas en combat. Verdict UNIQUE d'`incanterLeSort` et de son offre (`gesteDIncantation`). LDB 46 */
+ *  Domaine indisponible ; la cible s'y désigne au clic. Hors combat : un Projectile magique, un Rituel
+ *  (`refusDuRituel`, qui ne se joue pas en combat), le sort de Domaine indisponible hors grimoire, la cible `cibleId` qui
+ *  n'est pas un héros du groupe (absente : le lanceur), puis `refusDuLancer`. Verdict UNIQUE d'`incanterLeSort` et de son offre (`gesteDIncantation`). LDB 46 */
 function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: SpellData, cibleId: string | undefined, fromGrimoire = false): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   if (s.battle) {
@@ -456,11 +456,12 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
   const occupe = refusDuLanceurOccupe(s, lanceur);
   if (occupe) return occupe;
   if (isMagicMissile(spell)) return { motif: 'projectileSansCible', sort: { id: spell.id } };
-  const domaine = fromGrimoire || spell.isRitual ? null : refusDuSortDeDomaine(lanceur, spell, cat);
+  if (spell.isRitual) return refusDuRituel({ ...s, catalogue: cat }, lanceur, spell, cibleId);
+  const domaine = fromGrimoire ? null : refusDuSortDeDomaine(lanceur, spell, cat);
   if (domaine) return domaine;
   const cible = cibleId === undefined ? lanceur : s.party.find((c) => c.id === cibleId);
   if (!cible) return { motif: 'cibleAbsente', id: cibleId! };
-  return spell.isRitual ? refusDuRituel({ ...s, catalogue: cat }, lanceur, spell, cible) : refusDuLancer(s, lanceur, cible, spell, fromGrimoire);
+  return refusDuLancer(s, lanceur, cible, spell, fromGrimoire);
 }
 
 /** Refus de tout geste de magie hors combat (incanter, focaliser, évacuer) du lanceur `lanceur` tant qu'une étape à venir,
@@ -2338,7 +2339,7 @@ export function createCombatSlice(get: Get, set: Set) {
     /** Incante le sort `spellId` de `lanceurId` (LDB 46). En combat, la cible se désigne au clic : le sort ARME le mode
      *  d'incantation de l'actif, et un sort de ZONE ouvre sa modale DIRECTEMENT (flux « jet puis pose », LDB 47 l.15).
      *  Hors combat, le lanceur du groupe cible `cibleId` (lui-même par défaut), un sort NON offensif : les Projectiles
-     *  magiques exigent une cible ennemie. */
+     *  magiques exigent une cible ennemie ; un Rituel vise la cible qu'il déclare (`cibleDuRituel`). */
     incanterLeSort: (lanceurId: string, spellId: string, cibleId?: string, fromGrimoire?: boolean) => {
       const s = get();
       const battle = s.battle;
@@ -2353,8 +2354,8 @@ export function createCombatSlice(get: Get, set: Set) {
         bus.emit(EVT.SCENE_DIRTY);
         return;
       }
+      if (spell.isRitual) return void ouvrirLeRituel(get, set, lanceur, spell, { cibleId });
       const cible = cibleId === undefined ? lanceur : s.party.find((c) => c.id === cibleId)!;
-      if (spell.isRitual) return void ouvrirLeRituel(get, set, lanceur, spell, { cible });
       castSpell(get, set, lanceur, cible, spellId, fromGrimoire); // pose `pendingCast` (missile:false)
     },
 

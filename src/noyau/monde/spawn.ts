@@ -820,8 +820,8 @@ export function projeterLaBete(p: Possession & { nature: 'bete' }, pos: { x: num
   const { charsRolled, learnedTraits, valeursDesTraitsAppris } = p;
   const c = spawnEnemy('id' in p.ref ? { ref: p.ref.id } : { statblock: p.ref.custom }, p.uid, pos, { charsRolled, charAdvances: p.corps?.charAdvances, learnedTraits, valeursDesTraitsAppris }, cat);
   c.kind = 'heros';
-  const { activeEffects, ...corps } = structuredClone(p.corps ?? {});
-  const b: Combatant = { ...c, ...corps };
+  const { activeEffects, psychTraits, ...corps } = structuredClone(p.corps ?? {});
+  const b: Combatant = { ...c, ...corps, ...(psychTraits ? { psychTraits: [...(c.psychTraits ?? []), ...psychTraits] } : {}) };
   if (estNeeEnPersonnage(p)) poserLePersonnage(b, cat);
   if (activeEffects) reposerLesEffetsActifs(b, activeEffects, cat);
   if (p.blessures !== undefined) b.wounds = { ...b.wounds, current: Math.min(p.blessures, b.wounds.max) };

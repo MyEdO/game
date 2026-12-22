@@ -1314,6 +1314,10 @@ export interface RituelEnCours {
   domaine?: string;
 }
 
+/** La naissance en cours d'une bête en Personnage (`lienDeLaBete.ts`) : la bête, le Trait du lien qu'elle apprendra, et les choix
+ *  déjà pris, dans l'ordre de ses emplacements. ADE3 68 l.33-41 */
+export interface NaissanceEnCours { bete: string; trait: string; pris: string[] }
+
 /** DÉCLARATION d'un candidat au Contre-sort : contrer SEUL, s'UNIR au Test Soutenu, ou PASSER. LDB 46 l.162 */
 export type CounterDeclaration = 'solo' | 'soutenu' | 'passer';
 
@@ -1702,7 +1706,7 @@ export interface CascadeStepMeta {
     | PendingHeal | PendingSurgery
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
-    | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | RituelEnCours | undefined;
+    | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | RituelEnCours | NaissanceEnCours | undefined;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `testDeclenche`,
@@ -1717,6 +1721,8 @@ export interface CascadeStepMeta {
   temperature?: Id<'temperature'>;
   /** Le Rituel dont l'étape pose un choix (`rituelFlow.ts`). VDM 02 l.129-141 */
   rituel?: RituelEnCours;
+  /** La naissance dont l'étape pose un choix (`lienDeLaBete.ts`). ADE3 68 l.33-41 */
+  naissance?: NaissanceEnCours;
   /** CRB 021 l.203 */
   defuntId?: string;
   /** LDB 14 l.142-151 ; CRB 021 l.195 */

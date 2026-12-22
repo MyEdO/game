@@ -47,7 +47,7 @@ import type { CombatFeature } from '../engine/combatFeatures/types';
 import { isOutOfAction, combatTestPenalty, pionsRetirables } from '../engine/conditions';
 import { valeurSansTirage } from '../engine/formule';
 import { surfaceOf } from './rollSeam';
-import { porteurParId, tientLeTour } from './monde/combatants';
+import { autresDuLien, porteurParId, possessionEnJeu, tientLeTour } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, isEngaged, resteEngageAuRoundSuivant } from '../engine/engagement';
 import { cranDeTaille } from '../engine/size';
@@ -201,6 +201,7 @@ export function freeAttackSourcesOf(
 function targetsFor(get: Get, actor: Combatant, on: TriggeredEffect['on'], victim: Combatant | undefined, cat: Catalogue): Combatant[] {
   if (on === 'soi') return [actor];
   if (on === 'victime') return victim ? [victim] : [];
+  if (on === 'maitre') return possessionEnJeu(get(), actor.id) ? autresDuLien(get(), actor) : [];
   const battle = get().battle;
   if (!battle) return [];
   if (on === 'empoigne') { // les adversaires EMPOIGNÉS par le porteur (`grapplingWith`) — la victime absorbée
@@ -490,7 +491,8 @@ export function ciblesDeLEffet(
     // SAUF le PORTEUR réagissant à SON PROPRE événement (`on:'self'`) : une unité doit pouvoir réagir à
     // sa propre chute (Démoniaque banni à 0 PB, futur « éclate/se dédouble à la mort »). Les déclencheurs
     // de FRONTIÈRE de round (`onRoundEnd`/`onRoundStart`) filtrent eux-mêmes les hors-combat côté appelant.
-    && !(isOutOfAction(t, cat) && t.id !== actor.id)
+    // Le `maitre` éprouvé l'est jusqu'à sa mort (`autresDuLien`). ADE3 70 l.49
+    && !(isOutOfAction(t, cat) && t.id !== actor.id && eff.on !== 'maitre')
     // Effet OPT-IN (`optional`, RAW « Vous pouvez… » — Contrôle de la Frénésie LDB 10) : seul un porteur
     // SURFACÉ décide (`surfaceOf` — le siège qui le tient, quel qu'il soit, en cadence manuelle ; fin de
     // Round : sauté par le bus, COLLECTÉ en étape de CHOIX par

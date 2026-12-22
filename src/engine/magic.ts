@@ -805,7 +805,7 @@ function niDuSort(spell: SpellLike, env: MagicEnvironment, niMods: readonly Cast
 
 /** Les modificateurs de NI des objets que `c` porte ou tient (`niMods` du trapping) ; un objet lié à un Domaine
  *  (`specsSource: 'arcaneDomains'`) sert les Sorts que son Domaine (`ItemInstance.spec`) ouvre et les Sorts
- *  d'Arcane communs, au cœur 5e du seul lanceur qui pratique ce Domaine. VDM 12 l.48 ; CRB 070 l.397 ; CRB 099 l.8-10, l.20 */
+ *  d'Arcane communs, au cœur 5e du seul lanceur qui pratique ce Domaine. VDM 12 l.48 ; CRB 070 l.397 ; CRB 099 l.9, l.20 */
 function niModsDesObjets(c: Combatant, spell: SpellLike, cat: Catalogue): CastingNumberMod[] {
   return (c.items ?? []).flatMap((it) => {
     const fiche = it.trappingId && !it.destroyed && isHeld(c, it) ? entreeDe('trappings', it.trappingId, cat) : undefined;

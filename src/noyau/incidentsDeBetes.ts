@@ -108,5 +108,5 @@ export const appliquerLeTestDeBete: CascadeApplier = (get, set, step, heros) => 
   const bete = betesVisees(get(), heros, incident, step.meta?.beteLiee)[0];
   if (!bete) return;
   // LDB 22 l.24 ; EDOC 08 l.233
-  return { applique: detruireLaPossession(get, set, bete.uid, { libelle: refLabel('effectTableRows', { id: rangee }, undefined, catalogueDu(get())) }) };
+  return { applique: detruireLaPossession(get, set, bete.uid, { libelle: refLabel('effectTableRows', { id: rangee }, undefined, catalogueDu(get())) }, incident.issue === 'morte') };
 };

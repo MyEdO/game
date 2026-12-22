@@ -468,6 +468,7 @@ import { structureCriticalsDie, tableDesCritiquesDeStructure } from '../data/sch
 import {
   actorIn,
   auContactDeLaSerie,
+  autresDuLien,
   choisitSaMontureHorsCombat,
   ecrireActeur,
   entreesDesFaits,
@@ -476,10 +477,11 @@ import {
   porteurParId,
   possessionEnJeu,
   acteursEnJeu,
-  betesHorsRencontre,
+  betesSuivies,
   corpsDuCouple,
 } from './monde/combatants';
-import { ecrireLeCorpsDeLaBete } from '../engine/possession';
+import { ecrireLeCorpsDeLaBete, partageLaVie } from '../engine/possession';
+import { detruireLaPossession } from './possessionsFlow';
 import { checkPartyWiped } from './partyWipe';
 import { choixDeCiblesDuSort, filtreDeCiblesDuSort } from './reglagesDIncantation';
 import { ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
@@ -582,6 +584,7 @@ import { domainOnHitEffects, domainCasterOps, isSorceryDomain, domainEnvironment
 import { decayZones, discTiles, entreeDeZone, wallTiles, clampZoneTiles, resolveZoneMeters, casesDeLaZdE, casesCouvrent, type BattleZone } from './monde/zones';
 import { carryOverState, entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
 import { auteurDeLaCause, constaterDeces } from '../engine/fortune';
+import { valeurDeLaReserve, varierLaReserve } from '../engine/talentEffects';
 import {
   expositionDue,
   applyContraction,
@@ -790,7 +793,7 @@ import {
   psychImmuneToFrom,
   sourceCombattant,
 } from '../engine/psychology';
-import { subirLaTerreur } from './cibleAcquise';
+import { ouvrirLeTrauma, subirLaTerreur } from './cibleAcquise';
 import { appliquerLaBrancheDePsychologie } from './encounterPsychFlow';
 import { opPsy } from '../engine/psych/opsPsy';
 import { estCibleType, identiteDeCiblage, libelleDePsy, type CiblePsy } from '../engine/psych/ciblage';
@@ -2747,12 +2750,39 @@ function crediterLAuteur(get: Get, set: SetFn, c: Combatant, auteurId: string | 
   parActeur.unshift({ actorId: auteur.id, lines: deLAuteur });
 }
 
+/** Ce que la mort de `c` fait à l'autre bout d'un lien de vie, son Test déclenché par `onDeath` joué : ses bêtes reçoivent
+ *  `onMortDuMaitre` ; puis chaque survivant lié (`partageLaVie`) reçoit son Trauma, et une bête qui garde un Point de Destin
+ *  choisit de vivre en esprit de la nature. Rend les entrées par acteur. ADE3 70 l.49 */
+function eprouverLeLien(get: Get, set: SetFn, c: Combatant): { actorId: string; lines: EntreeDuJournal[] }[] {
+  const cat = get().catalogue;
+  const estUneBete = !!possessionEnJeu(get(), c.id);
+  const parActeur: { actorId: string; lines: EntreeDuJournal[] }[] = [];
+  if (!estUneBete) {
+    emitCombatEvent('onMortDuMaitre', {
+      get, set, battle: get().battle, audience: autresDuLien(get(), c), triggerCtx: { rng: battleRng() },
+      sink: (entree, bete) => parActeur.push({ actorId: bete?.id ?? c.id, lines: [entree] }),
+    });
+  }
+  for (const survivant of autresDuLien(get(), c, (p) => partageLaVie(p, cat))) {
+    ouvrirLeTrauma(set, survivant, cat, estUneBete ? undefined : PSY.phobie);
+    if (!estUneBete && valeurDeLaReserve(survivant, 'fate') > 0) pushStep(set, (i) => choiceStep({
+      id: `destinDeLaSurvivante-${survivant.id}-${i}`,
+      kind: 'destinDeLaSurvivante', actorId: survivant.id, icon: 'mecanique/psychologie',
+      label: tr('step.destinDeLaSurvivante', { name: nomDe(survivant) }),
+      options: [{ key: 'esprit', label: tr('opt.espritDeLaNature') }, { key: 'rester', label: tr('opt.resterEnBete') }],
+      defaultChoice: 'rester',
+    }), revealPurpose('sequence', false));
+  }
+  return parActeur;
+}
+
 /** Émet le déclencheur `onSlain` UNE seule fois pour un combattant mis HORS DE COMBAT — effets de DONNÉE
  *  « à la mise hors de combat » (Démoniaque banni, LDB 85 l.98) — et `onKill` sur son auteur (`misHorsDeCombatPar`,
  *  `crediterLAuteur`). Atteignable par plusieurs chemins de bascule → garde d'unicité `slainNotified`, réarmée quand le
  *  combattant revient en action. Émet aussi `onDeath` UNE fois au passage à la mort (garde `mortNotifiee`), et `onKill`
  *  sur celui qui tue (`deces`) quand ce n'est pas l'auteur de la mise hors de combat : l'achèvement d'un Inconscient
- *  (LDB 85 l.17). Rend les entrées de journal par acteur : celles d'`onKill` sous l'auteur, les autres sous `c`. #5347 */
+ *  (LDB 85 l.17) ; l'autre bout de son lien est éprouvé (`eprouverLeLien`). Rend les entrées de journal par acteur : celles
+ *  d'`onKill` sous l'auteur, celles du lien sous l'éprouvé, les autres sous `c`. #5347 */
 function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lines: EntreeDuJournal[] }[] {
   const lines: EntreeDuJournal[] = [];
   const sink = (entree: EntreeDuJournal) => lines.push(entree);
@@ -2769,19 +2799,21 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
     const tueur = c.deces ? auteurDeLaCause(c.deces) : null;
     if (tueur !== c.misHorsDeCombatPar) crediterLAuteur(get, set, c, tueur, parActeur);
     emitCombatEvent('onDeath', { get, set, battle: get().battle, self: c, sink, triggerCtx: { rng: battleRng() } });
+    parActeur.push(...eprouverLeLien(get, set, c));
   }
   return parActeur;
 }
 
 /** Le BALAYAGE UNIQUE des mises hors de combat et des morts (#5347) : `notifySlain` sur chaque acteur en jeu
- *  (`acteursEnJeu`) et, hors combat, sur chaque bête qui suit le groupe (`betesHorsRencontre`, #6143), sauf le héros dont le Destin est en suspens (`pendingFateSave`, LDB 17 l.29), ses lignes au
+ *  (`acteursEnJeu`), sur chaque héros placé hors de la rencontre (`herosPlaces`) et sur chaque bête suivie (`betesSuivies`, #6143, #7465), sauf le héros dont le Destin est en suspens (`pendingFateSave`, LDB 17 l.29), ses lignes au
  *  journal. Appelé par `checkBattleOver`, qui suit chaque résolution de combat, et à la fin de chaque verbe de premier
  *  niveau (`partie.ts`, `appeler`), hors bataille compris (#3984), et en tête de `fermerLaSerieSubie`, dont la sortie
  *  de rencontre retire l'assaillant d'`acteursEnJeu` et efface `misHorsDeCombatPar` dans le même geste. L'invité n'a pas l'autorité du jeu. */
 export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
   if (get().net.mode === 'invite') return;
   let touche = false;
-  for (const c of [...acteursEnJeu(get()), ...betesHorsRencontre(get())]) {
+  const porteurs = new Map([...betesSuivies(get()), ...herosPlaces(get()), ...acteursEnJeu(get())].map((c) => [c.id, c]));
+  for (const c of porteurs.values()) {
     if ([get().pendingFateSave, ...get().fateSaveQueue].some((p) => p?.heroId === c.id)) continue;
     // CRB 042 l.55. Le d10 et le Destin de la fin de Round ont leur propre reprise.
     if ((c.fate ?? 0) > 0 && hemorragieImmediate(c, get().catalogue)) {
@@ -11587,7 +11619,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'localisationDeCritique', 'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'localisationDeCritique', 'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND, 'destinDeLaSurvivante',
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -12115,6 +12147,17 @@ export const TABLES = {
       }
       set(touchActors(get()));
       return {};
+    },
+    /** ADE3 70 l.49 : la bête qui survit à son maître dépense un Point de Destin, sort de la rencontre et quitte le groupe. */
+    destinDeLaSurvivante: (get, set, step, bete) => {
+      if (!bete || bete.dead || step.chosen !== 'esprit') return;
+      const depense = varierLaReserve(bete, 'fate', -1);
+      if (!depense) return;
+      const applique: Applique = [entreeDeFait(bete, depense)];
+      if (inBattleId(get().battle, bete.id)) sortirDeLaRencontre(bete, 'destin', null, applique, get().catalogue);
+      set(touchActors(get()));
+      applique.push(...detruireLaPossession(get, set, bete.id, { libelle: tr('opt.espritDeLaNature') }));
+      return { applique };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   plis: {

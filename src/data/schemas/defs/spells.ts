@@ -8,7 +8,7 @@ import { nommerChamps } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { enumNomme, formulaSchema, formuleSansTirageSchema, maisonSchema } from '../grammaire/valeurs';
+import { castingNumberModSchema, enumNomme, formulaSchema, formuleSansTirageSchema, maisonSchema } from '../grammaire/valeurs';
 import { conditionSchema, mecaniqueDe, objetsDuPrixSchema, REGIMES_DES_EFFETS_DECLENCHES, sujetDuJetSchema } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
 import { messagePorteSansDuree } from '../../../engine/ops';
@@ -110,14 +110,20 @@ const ritualSchema = nommerChamps(z.strictObject({
     cn: { label: 'Seuil d’incantation' },
     xp: { label: 'Points d’Expérience' },
   }).optional(),
-  /** Rubrique **Composants** (`l.385`) VERBATIM. */
-  components: z.string(),
+  /** Rubrique **Composants** (`l.385`) VERBATIM ; absente, comme les trois suivantes, d'un Rituel que rend son `descRef`. */
+  components: z.string().optional(),
   /** Rubrique **Conditions** (`l.387`) VERBATIM. */
-  conditions: z.string(),
+  conditions: z.string().optional(),
   /** Rubrique **Sacrifices** (`l.389`) VERBATIM. */
-  sacrifices: z.string(),
+  sacrifices: z.string().optional(),
   /** Rubrique **Conséquences** (`l.391`) VERBATIM. */
-  consequences: z.string(),
+  consequences: z.string().optional(),
+  /** Le Rituel vise une bête de son lanceur, en harmonie avec lui : celle que déclare l'`harmonie` de ce Trait (son Groupe,
+   *  son prérequis, sa durée). Absent : le Rituel vise son lanceur. ADE3 70 l.7, l.15 */
+  beteEnHarmonie: ref('trait').optional(),
+  /** Le modificateur du NI, appliqué une fois par bête vivante du lanceur qui porte déjà le Trait que lie le Rituel
+   *  (`lierLaBete`). ADE3 70 l.23 */
+  niParBeteLiee: castingNumberModSchema.optional(),
   /** VDM 02 l.385 */
   composants: objetsDuPrixSchema.optional(),
   /** VDM 02 l.389 */
@@ -136,6 +142,8 @@ const ritualSchema = nommerChamps(z.strictObject({
   conditions: { label: 'Conditions' },
   sacrifices: { label: 'Sacrifices' },
   consequences: { label: 'Conséquences' },
+  beteEnHarmonie: { label: 'Bête visée, par son Trait d’harmonie' },
+  niParBeteLiee: { label: 'Modificateur du NI par bête déjà liée' },
   composants: { label: 'Composants consommés' },
   sacrifice: { label: 'Sacrifice au début' },
   chaqueRound: { label: 'Épreuve de chaque Round' },
@@ -267,6 +275,13 @@ const doc = document(
         const e = v as { target?: z.output<typeof spellTargetSchema> | null; duration?: { kind?: string } | null; effects?: unknown };
         if ((v as { breathType?: unknown }).breathType !== undefined && !(v as { breathAttack?: true }).breathAttack) {
           ctx.addIssue({ code: 'custom', path: ['breathType'], message: 'un Type de Souffle fixé exige un Sort Souffle (« breathAttack »).' });
+        }
+        const { ritual, descRef } = v as { ritual?: z.output<typeof ritualSchema>; descRef?: unknown };
+        for (const rubrique of ['components', 'conditions', 'sacrifices', 'consequences'] as const) {
+          if (ritual && ritual[rubrique] === undefined && descRef === undefined) ctx.addIssue({ code: 'custom', path: ['ritual', rubrique], message: 'une rubrique ne manque qu’au Rituel que rend son « descRef ».' });
+        }
+        if (ritual?.niParBeteLiee && opsRetenues(e.effects, (n) => n.op === 'lierLaBete').next().done) {
+          ctx.addIssue({ code: 'custom', path: ['ritual', 'niParBeteLiee'], message: 'le NI par bête déjà liée exige l’op « lierLaBete » qui nomme le Trait du lien.' });
         }
         // MyEdO/game#5868
         const s = v as { commun?: true; family?: string; domainId?: unknown; ritual?: unknown };

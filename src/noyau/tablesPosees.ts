@@ -43,6 +43,7 @@ import type * as innFlow from './innFlow';
 import type * as interludeFlow from './interludeFlow';
 import type * as instructionDeDestinee from './instructionDeDestinee';
 import type * as landMarketFlow from './landMarketFlow';
+import type * as lienDeLaBete from './lienDeLaBete';
 import type * as lieuFlow from './lieuFlow';
 import type * as merchantFlow from './merchantFlow';
 import type * as massBattleFlow from './massBattleFlow';
@@ -108,6 +109,7 @@ export type GenreDEtape =
   | (typeof interludeFlow.GENRES_D_ETAPE)[number]
   | (typeof instructionDeDestinee.GENRES_D_ETAPE)[number]
   | (typeof landMarketFlow.GENRES_D_ETAPE)[number]
+  | (typeof lienDeLaBete.GENRES_D_ETAPE)[number]
   | (typeof lieuFlow.GENRES_D_ETAPE)[number]
   | (typeof merchantFlow.GENRES_D_ETAPE)[number]
   | (typeof massBattleFlow.GENRES_D_ETAPE)[number]

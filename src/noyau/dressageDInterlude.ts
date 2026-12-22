@@ -8,7 +8,7 @@ import { dureeEnJours } from '../engine/clock';
 import { groupMatch } from '../engine/groups';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { hasTalent } from '../engine/magic';
-import { possessionLabel, profilDeLaBete, type Possession } from '../engine/possession';
+import { estNeeEnPersonnage, possessionLabel, profilDeLaBete, type Possession } from '../engine/possession';
 import { peutTenter } from '../engine/skills';
 import type { Combatant } from '../engine/types';
 import type { CascadeApplier } from './cascade';
@@ -108,12 +108,12 @@ function remisee(s: Parameters<typeof hoteDe>[1], p: Possession): boolean {
 /** Un jour de plus passé par chaque bête auprès de son propriétaire lanceur de Sorts, pour le Trait que l'harmonie lui
  *  apprend (`harmonie` du Trait) : au dernier jour elle l'apprend, et son harmonie reste acquise à ce propriétaire ;
  *  avant, une séparation l'efface, et un autre propriétaire la recommence. La semaine du dressage (jours négatifs,
- *  `resoudreLeDressage`) passe d'abord, bête séparée ou non. Rend ce qui s'écrit au journal, par
- *  propriétaire. ADE3 70 l.7 */
+ *  `resoudreLeDressage`) passe d'abord, bête séparée ou non. Une bête née en Personnage n'en compte plus. Rend ce qui s'écrit au journal, par
+ *  propriétaire. ADE3 70 l.7, l.23 */
 export function harmoniserLesBetes(get: Get, set: Set): { entree: EntreeDuJournal; actorId: string }[] {
   const s = get();
   const cat = s.catalogue;
-  const betes = s.possessions.filter((p): p is BetePossedee => p.nature === 'bete' && !p.destroyed);
+  const betes = s.possessions.filter((p): p is BetePossedee => p.nature === 'bete' && !p.destroyed && !estNeeEnPersonnage(p));
   if (!betes.length) return [];
   const parHarmonie = collectionDuCatalogue('traits', cat).flatMap((t) => (t.harmonie ? [{ id: t.id, ...t.harmonie, jours: dureeEnJours(t.harmonie.duree, cat) }] : []));
   return betes.flatMap((bete) => {

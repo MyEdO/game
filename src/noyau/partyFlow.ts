@@ -40,7 +40,7 @@ import {
 import { attendUnPoison, estUnPoison } from '../engine/consumables';
 import { bouclierSangle, maniementAvecSangle, peutSeSangler } from '../engine/qualities/dispatch';
 import type { Possession } from '../engine/possession';
-import { possessionLabel } from '../engine/possession';
+import { partageLaVie, possessionLabel, sansLeLienDeVie } from '../engine/possession';
 import {
   resolveCarrier,
   porteurLocalise,
@@ -1434,7 +1434,8 @@ export function releaseHeroSeats<S extends Scene | null>(scene: S): S {
  *  SUCCESSION (§6/§19, décision №3, SOCLE POSSESSIONS #615) — jamais d'orphelin gelé : les
  *  Possessions du héros retiré ET sa Bourse passent à un héritier VIVANT de SA compagnie (`effectifDeLaCompagnie`,
  *  MyEdO/game#5251), défaut = le DOYEN (1er membre RESTANT qui n'est PAS mort — un héros mort reste dans `party`,
- *  idiome `party.filter(h => !h.dead)` du repo : un cadavre n'hérite pas). Aucun vivant restant
+ *  idiome `party.filter(h => !h.dead)` du repo : un cadavre n'hérite pas). Une bête liée à sa vie (`partageLaVie`) part avec
+ *  lui ; s'il est mort, elle passe à l'héritier sans ce lien (ADE3 70 l.49 ; MyEdO/game#7465). Aucun vivant restant
  *  (groupe vidé ou tout-morts) → repli : rien à hériter, la Bourse/les Possessions du partant
  *  restent SUR LUI (il quitte le groupe avec son bien, aucun héritier vivant à défausser dessus). */
 export function renvoyerLeHeros(get: Get, set: Set, heroId: string): void {
@@ -1486,7 +1487,12 @@ function patchDuRenvoi(
     // La compagnie du groupe qui perd son dernier vivant se refonde : sa richesse de départ lui est due à nouveau. MyEdO/game#5202
     ...(doyen || compagnie !== s.compagnieDuGroupe ? {} : { compagnies: avecLaCompagnie(retrait.compagnies, compagnie, ({ richesseVersee: _, ...c }) => c) }),
     possessions: doyen
-      ? s.possessions.map((p) => ids.has(p.ownerId) ? { ...p, ownerId: doyen.id } : p)
+      ? s.possessions.flatMap((p) => {
+          const partant = places.find((place) => place.heros.id === p.ownerId)?.heros;
+          if (!partant) return [p];
+          if (!partageLaVie(p, s.catalogue)) return [{ ...p, ownerId: doyen.id }];
+          return partant.dead ? [{ ...sansLeLienDeVie(p, s.catalogue), ownerId: doyen.id }] : [];
+        })
       : s.possessions,
   };
 }

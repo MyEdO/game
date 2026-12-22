@@ -42812,5 +42812,82 @@
       "page": 64,
       "note": "ADE3 56 l.159"
     }
+  },
+  {
+    "id": "lien-spirituel",
+    "type": "spells",
+    "label": "Lien spirituel",
+    "ecole": "Rituel",
+    "subType": null,
+    "cn": 30,
+    "range": null,
+    "target": null,
+    "duration": null,
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "lierLaBete",
+            "trait": {
+              "id": "familier-lie"
+            }
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 80
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "70",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "spirit-bonding-ritual",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "07ed17b9c6ce238e"
+        }
+      ]
+    },
+    "family": "arcane",
+    "isRitual": true,
+    "ritual": {
+      "type": "N'importe quel Domaine",
+      "domains": [],
+      "xp": 150,
+      "beteEnHarmonie": {
+        "id": "dresse-magie"
+      },
+      "niParBeteLiee": {
+        "multiply": 2,
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 80
+        },
+        "desc": "le NI du Rituel est doublé par familier animal que le lanceur a déjà"
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "desapprendreLeTrait",
+              "trait": {
+                "id": "dresse-magie"
+              }
+            }
+          ]
+        }
+      }
+    }
   }
 ]

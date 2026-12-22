@@ -245,8 +245,8 @@ const DISPATCH = new Set<string>([
   // Facilement confus (ADE3 90 l.35-37) : `effects` onCombatStart (Test d’Intelligence Facile → Sonné) et onTurnStart
   // (Test d’Intelligence Facile → retire 1 Sonné). Dispatché comme tout `effects`.
   'facilement-confus',
-  // Familier lié (ADE3 70 l.47 ; ADE3 68 l.9, l.35) : capabilities `corruptionPartagee` (`partageLaCorruption`,
-  // `engine/possession.ts`) et `bonusWoundsBFM` (`blessuresDesBonus`, `engine/characteristics.ts`).
+  // Familier lié (ADE3 70 l.47, l.49 ; ADE3 68 l.9, l.35) : `effects` onDeath et onMortDuMaitre, capabilities
+  // `corruptionPartagee` et `lienDeVie` (`partageLaCorruption`, `partageLaVie`, `engine/possession.ts`), `bonusWoundsBFM` (`blessuresDesBonus`, `engine/characteristics.ts`).
   'familier-lie',
 ]);
 

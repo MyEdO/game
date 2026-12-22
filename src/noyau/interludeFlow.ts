@@ -1870,7 +1870,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     dressageSansTest(get, set, heros, def, c.cibles);
   } else if (def.resolver === 'ritualFocus') {
     depenserDesActivites(get, set, heroId, def);
-    ouvrirLeRituel(get, set, heros, garanti(entreeDe('spells', c.cibles.spellId, get().catalogue), heroId, 'Rituel composé'), { entreDeuxAventures: true });
+    ouvrirLeRituel(get, set, heros, garanti(entreeDe('spells', c.cibles.spellId, get().catalogue), heroId, 'Rituel composé'), { entreDeuxAventures: true, cibleId: c.cibles.animalUid });
   } else {
     openCatalogActivity(get, set, heroId, def, c.cibles);
   }

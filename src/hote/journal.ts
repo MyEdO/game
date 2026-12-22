@@ -3,6 +3,7 @@ import { deElide, elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
+  CHAR_KEYS,
   CHAR_LABELS,
   conditionLabel,
   exposureFirstFailChars,
@@ -944,6 +945,11 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
       return t('instructionDestinee.cause', { cause });
     }
     case 'disciplineApprise': return t('if.disciplineApprise', { animal: detail.animal, discipline: libelle() });
+    case 'disciplinePerdue': return t('if.disciplinePerdue', { animal: detail.animal, discipline: libelle() });
+    case 'beteLiee': return t('if.beteLiee', {
+      animal: detail.animal, maitre: detail.maitre, lien: libelle(),
+      caracteristiques: CHAR_KEYS.filter((k) => detail.caracteristiques[k] > 0).map((k) => `${CHAR_LABELS[k]} ${detail.caracteristiques[k]}`).join(', '),
+    });
     case 'beteEnFuite': return t('if.montureEnFuite', { animal: detail.animal, proprietaire: detail.proprietaire });
     case 'sequelleDeMonte': return t('mt.incident', { mount: detail.animal, label: libelle() });
     case 'fretApporte': return t('op.fretApporte', { enc: detail.enc, cargo: libelle() });
