@@ -652,8 +652,8 @@ export interface MetierDeLOuvrage { metier: RefDesignee; mods: ModLine[]; materi
 /** Le Métier où `h` fait un ouvrage de `def` : des Compétences apprises que couvre l'Activité (`metiersAppris`), la meilleure
  *  (`meilleureVoie`) dont il a les outils, siens ou de l'atelier de son Entreprise (`atelierDuHeros`), et un atelier
  *  (celui-là, ou `atelierAccessible`) ; sinon le refus, qui nomme le meilleur Métier que l'atelier, puis les outils, lui
- *  ferment. SEULE lecture de l'outillage et du Métier d'un ouvrage. LDB 23 l.76 ; LDB 69 l.5-34 ; CRB 048 l.98-104 ;
- *  CRB 093 l.5-41 ; ADE3 11 l.19 */
+ *  ferment. SEULE lecture de l'outillage et du Métier d'un ouvrage. LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 048 l.98-104 ;
+ *  CRB 093 l.5-34 ; ADE3 11 l.19 */
 export function metierDeLOuvrage(s: EtatDeComposition, h: Combatant, def: Pick<ActivityDef, 'tests'>): MetierDeLOuvrage | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
   const siens = atelierDuHeros(s, h.id);

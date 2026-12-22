@@ -10733,7 +10733,7 @@
         "construction-de-bateaux"
       ]
     },
-    "maison": "Le livre ne nomme que le charpentier (LDB 69 l.5-34) : servir aussi le charpentier naval et le constructeur de navires ou de bateaux est une valeur maison révisable."
+    "maison": "Le livre ne nomme que le charpentier (LDB 69 l.5-30) : servir aussi le charpentier naval et le constructeur de navires ou de bateaux est une valeur maison révisable."
   },
   {
     "id": "atelier-forgeron",
@@ -10784,7 +10784,7 @@
         "marechal-ferrant"
       ]
     },
-    "maison": "Le livre ne nomme que le forgeron (LDB 69 l.5-34) : servir aussi l’armurier, le batteur d’armure, le ferronnier et le maréchal-ferrant est une valeur maison révisable."
+    "maison": "Le livre ne nomme que le forgeron (LDB 69 l.5-30) : servir aussi l’armurier, le batteur d’armure, le ferronnier et le maréchal-ferrant est une valeur maison révisable."
   },
   {
     "id": "atelier-graveur",
@@ -10878,7 +10878,7 @@
         "peintre"
       ]
     },
-    "maison": "Le livre ne nomme que l’artiste (LDB 69 l.5-34) : servir aussi le peintre est une valeur maison révisable."
+    "maison": "Le livre ne nomme que l’artiste (LDB 69 l.5-30) : servir aussi le peintre est une valeur maison révisable."
   },
   {
     "id": "atelier-herboriste",
@@ -11150,7 +11150,7 @@
         "construction-de-bateaux"
       ]
     },
-    "maison": "Le livre ne nomme que le charpentier (LDB 69 l.5-34) : servir aussi le charpentier naval et le constructeur de navires ou de bateaux est une valeur maison révisable."
+    "maison": "Le livre ne nomme que le charpentier (LDB 69 l.5-30) : servir aussi le charpentier naval et le constructeur de navires ou de bateaux est une valeur maison révisable."
   },
   {
     "id": "outils-professionnels-forgeron",
@@ -11201,7 +11201,7 @@
         "marechal-ferrant"
       ]
     },
-    "maison": "Le livre ne nomme que le forgeron (LDB 69 l.5-34) : servir aussi l’armurier, le batteur d’armure, le ferronnier et le maréchal-ferrant est une valeur maison révisable."
+    "maison": "Le livre ne nomme que le forgeron (LDB 69 l.5-30) : servir aussi l’armurier, le batteur d’armure, le ferronnier et le maréchal-ferrant est une valeur maison révisable."
   },
   {
     "id": "outils-professionnels-graveur",
@@ -11295,7 +11295,7 @@
         "peintre"
       ]
     },
-    "maison": "Le livre ne nomme que l’artiste (LDB 69 l.5-34) : servir aussi le peintre est une valeur maison révisable."
+    "maison": "Le livre ne nomme que l’artiste (LDB 69 l.5-30) : servir aussi le peintre est une valeur maison révisable."
   },
   {
     "id": "outils-professionnels-herboriste",

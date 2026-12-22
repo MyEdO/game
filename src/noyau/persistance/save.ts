@@ -487,7 +487,7 @@ function entreprisesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
 }
 
 /** L'Entreprise de départ d'un combattant (`Combatant.entrepriseDeDepart`) à la frontière de la save. ADE3 06 l.20, l.24 */
-const entrepriseDeDepartSchema = z.strictObject({ sorte: z.string().min(1), apport: z.int().nonnegative(), creancier: z.string().min(1).optional(), competence: z.strictObject({ id: z.string().min(1), spec: z.string().min(1).optional() }).optional() });
+const entrepriseDeDepartSchema = z.strictObject({ sorte: z.string().min(1), apport: z.int().nonnegative(), creancier: z.string().min(1).optional(), competence: refOuSpec('skill').optional() });
 
 /** Une Entreprise de départ que porte un combattant de `data` est-elle refusée : par sa porte (`entrepriseDeDepartSchema`),
  *  ou parce qu'elle ne se fonde pas sous `cat` (`refusDeLEntrepriseDeDepart`) ? ADE3 06 l.20, l.24 */
@@ -497,7 +497,7 @@ function entreprisesDeDepartRefusees(data: DonneesDeSave, cat: Catalogue): boole
     portes.push(c);
     return c;
   });
-  return portes.some(({ entrepriseDeDepart: e }) => e !== undefined && (!entrepriseDeDepartSchema.safeParse(e).success || refusDeLEntrepriseDeDepart(e, cat) !== null));
+  return portes.some(({ entrepriseDeDepart: e }) => e !== undefined && (!parserSousCatalogue(entrepriseDeDepartSchema, e, cat).success || refusDeLEntrepriseDeDepart(e, cat) !== null));
 }
 
 const bienDInterludeSchema = z.strictObject({ bienEnJeu: refDeLieuEtatSchema.optional(), biensTires: z.array(z.string()).optional() });

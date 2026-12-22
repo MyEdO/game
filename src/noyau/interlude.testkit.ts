@@ -98,7 +98,7 @@ export function horsComposition(i: InterludeState | null | undefined): Interlude
   })) };
 }
 
-/** Donne à `h` les outils (`role`) qui servent tout Métier, à la spécialisation `spec` s'il en est, et le rend. LDB 69 l.5-34 */
+/** Donne à `h` les outils (`role`) qui servent tout Métier, à la spécialisation `spec` s'il en est, et le rend. LDB 69 l.5-30 */
 export function outiller<T extends Combatant>(h: T, role: 'outils' | 'atelier' = 'outils', spec?: string): T {
   const { id } = garanti(trappingsInstanciables(catalogueDuProcessus()).find((x) => x.outillage?.role === role && !x.outillage.metiers), role, 'outillage générique');
   h.items = [...(h.items ?? []), { ...garanti(itemFromTrappingById(id, idsDeTest, undefined, contexteDeNaissanceDObjet(h)), id, 'objet d’outillage'), ...(spec === undefined ? {} : { spec }) }];

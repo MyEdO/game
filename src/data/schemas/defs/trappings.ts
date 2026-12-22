@@ -333,12 +333,12 @@ const doc = document(
     saisons: z.array(saisonSchema).min(1).optional(),
     /** VDM 12 l.149 */
     difficulteDesIngredients: z.int().multipleOf(10).optional(),
-    /** VDM 12 l.364 ; LDB 69 l.5-34 */
+    /** VDM 12 l.364 ; LDB 69 l.5-30 */
     specsSource: specsSourceDObjetSchema.optional(),
     /** ADE II 04 l.420-422 ; VDM 12 l.63-67 */
     lecture: lectureDeSortSchema.optional(),
     ecriture: ecritureDeSortSchema.optional(),
-    /** LDB 23 l.76 ; LDB 69 l.5-34 ; CRB 093 l.5-41 */
+    /** LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
     outillage: outillageSchema.optional(),
   },
   {
