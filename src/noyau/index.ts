@@ -74,7 +74,8 @@ export {
   type FaitDObjet,
   type IssueDObjet,
 } from '../engine/faits';
-export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeRefus, humanizeSansObjet, libelleDeLEntite, refusDit } from './codex/humanize';
+export { humanizeRefus, refusDit, libelleDeLaFermeture } from './codex/refus';
+export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeSansObjet, libelleDeLEntite } from './codex/humanize';
 export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export { idDeLaStructure } from '../engine/structures';
@@ -393,6 +394,7 @@ export {
 } from '../engine/combat';
 export { armeDefensiveAUneMain } from '../engine/weaponGroup';
 export { validTargets } from './targeting';
+export { freeActFirst } from './turnEconomy';
 export { endTurnArmed } from './endTurnGuard';
 export { quiTientLaMain, withActingSeat } from './netOwnership';
 export { fermerLeSiege, offreDuRoleDeMJ, siegeDe, siegesDeLaTable, siegesOfferts, type TableDesSieges } from './sieges';
@@ -805,7 +807,6 @@ export {
   libelleDuLitteral,
   libelleDeLaFenetre,
   libelleDuJet,
-  libelleDeLaFermeture,
 } from './libelles';
 export { argumentsPosesDuGeste, fermeturesDeLaFenetre } from './verbesOuverts';
 export { cleDuGeste, type GesteDuJeu } from './modalArbiter';

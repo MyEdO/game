@@ -6,7 +6,7 @@ import { fromBrass, toMoney } from '../engine/money';
 import { LITRES_PAR_TONNEAU, rationsDeCale } from '../engine/provisions';
 import { t } from '../i18n';
 import { nomDuNavire, postesRecrutables, recruesSansSurcharge, surchargeDuNavireDeCampagne } from './carriers';
-import { refusDit } from './codex/humanize';
+import { refusDit } from './codex/refus';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { devisDAvitaillement, refusAQuai, refusDeDebarquement, refusDEmbauche, refusDeGesteAQuai, rolesRecrutables } from './portFlow';

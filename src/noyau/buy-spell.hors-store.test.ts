@@ -11,7 +11,7 @@ import { applyEffects } from './combatEffects';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { createHero } from '../engine/character';
 import type { Combatant } from '../engine/types';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { file as fichierDesSorts } from '../data/schemas/defs/spells';

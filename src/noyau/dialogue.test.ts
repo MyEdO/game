@@ -24,7 +24,7 @@ import { catalogueDeTest, documentDeRaceDeTest, idDeFixtureSousCatalogue, livreD
 import { LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { CharKey, Combatant } from '../engine/types';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { toMoney } from '../engine/money';
 
 const source = { book: 'livre-de-base', page: 1 } as const;

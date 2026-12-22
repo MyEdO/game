@@ -132,7 +132,7 @@ import { findTableEntry } from '../../engine/tables';
 import { cleDuTrait } from '../../engine/statEntry';
 import type { TraitPose } from '../../data/schemas/grammaire/reference';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
-import { humanizeRefus } from '../codex/humanize';
+import { humanizeRefus } from '../codex/refus';
 
 type SpeciesData = EntreeDuDataset<'species'>;
 type CareerData = EntreeDuDataset<'careers'>;
@@ -1398,7 +1398,7 @@ function messageDesTalentsDeRace(d: CreatorDraft, cat: Catalogue): string | null
  *  LDB 05 l.535 ; CRB 015 l.12, l.29 */
 function messageDesCompetencesDeCarriere(d: CreatorDraft, cat: Catalogue): string | null {
   const prise = careerSkillEntries(d, cat).find((c) => c.ref.choix != null && c.designee?.spec != null && !c.libre(c.designee.spec));
-  if (prise?.designee) return t('crea.competencePrise', { nom: refLabel('skills', prise.designee, undefined, cat), raison: t('slot.takenByOther') });
+  if (prise?.designee) return t('crea.competencePrise', { nom: refLabel('skills', prise.designee, undefined, cat), raison: t('refus.takenByOther') });
   const { total, quota } = repartition(d, 'competence', cat);
   const { plafond, pas } = procedureDe(d).competencesDeCarriere;
   if (total !== quota) return t('crea.augmentationsDeCarriere', { n: quota / pas, actuel: total / pas });

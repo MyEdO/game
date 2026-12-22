@@ -22,7 +22,7 @@ import { t } from '../i18n';
 import type { CleDeProgression } from '../engine/modeleDeProgression';
 import type { ModificateurDIntermede } from './opsDIntermede';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 
 const source4e = { book: 'livre-de-base', page: 1 };
 const source5e = { book: 'core-rulebook-5e', page: 1 };

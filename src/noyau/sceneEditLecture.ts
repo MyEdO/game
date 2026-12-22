@@ -133,7 +133,7 @@ import { statblockDeLaCreature } from './monde/spawn';
 import { t } from '../i18n';
 import { mergeCreatureProfile, objetDuNarratif, objetInstanciableDuNarratif, presetDuNarratif, type ResolveurDePreset } from './monde/resolveursDuNarratif';
 import { entreesDeStades, entreesNarratives, type CleDeReferenceNarrative } from './codex/libellesNarratifs';
-import { refusDit } from './codex/humanize';
+import { refusDit } from './codex/refus';
 import { REFERENCES_NARRATIVES } from '../data/schemas/defs-scenes/registres-narratifs';
 import { SOUS_REFERENCES, type CleDeSousReference } from '../data/schemas/defs-scenes/refs-narratives';
 import { marcheNeuf, offreNeuve, peripetieNeuve, portNeuf } from './worldMapEdit';

@@ -12,7 +12,7 @@ import { openAttackCascade } from './combatFlow';
 import { tickCombatAuto } from './combatAuto';
 import { intentAllowedFor } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
-import { libelleDeLaFermeture } from './libelles';
+import { libelleDeLaFermeture } from './codex/refus';
 import { testScene } from '../scenes/test-fixture';
 import { emptyScene } from './monde/scene';
 import { t } from '../i18n';

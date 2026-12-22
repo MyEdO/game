@@ -9,7 +9,7 @@ import { etatInitialDuJeu, type Jeu } from './etat';
 import * as possessionsFlow from './possessionsFlow';
 import { bus, EVT } from './bus';
 import { entreeDeNarration, type RaisonDuRefus } from '../engine/journal';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { openEncounterPsych } from './encounterPsychFlow';
 import { pushReveal } from './combatEffects';

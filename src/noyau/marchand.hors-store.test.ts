@@ -23,7 +23,7 @@ import {
   catalogEntryOf, contexteDAchat, devisDuPanier, prixDeLigne, coutDeReparation, objetsAReparer, devisDeTroc, devisDeVente, sellGain,
 } from './merchantFlow';
 import { composerLeJeu } from '../hote/catalogue';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 
 const bourseDuGroupe = (p: Partie) => toBrass(p.etat().party.reduce((s, h) => moneyAdd(s, bourseOf(h)), fromBrass(0)));
 
@@ -333,7 +333,7 @@ describe('#3059 — l’échoppe au siège du monde : chez l’hôte, l’intent
         partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'vendre', true], siege: 1 }),
         partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'troquer', true], siege: 1 }),
       ].map((r) => r.refus);
-      expect(refus).toEqual(Array(6).fill(t('coop.intentRefused')));
+      expect(refus).toEqual(Array(6).fill(t('refus.jetFerme.horsSiege')));
       const apres = partie.etat();
       expect(apres.merchant!.cart).toEqual([]);
       expect(apres.merchant!.sellCart ?? []).toEqual([]);

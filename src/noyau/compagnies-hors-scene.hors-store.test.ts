@@ -29,7 +29,7 @@ import { reglagesDesChoix } from './choixDeFenetre';
 import { actesDuSoinPayant, messageOpHorsDeSaCible } from './combatEffects';
 import { gestesDExploration } from './gestesDExploration';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 /** Un banc à deux engagés et deux compagnies ; `r` passe à la réserve de la compagnie du groupe. */

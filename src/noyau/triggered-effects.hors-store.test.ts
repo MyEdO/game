@@ -40,7 +40,7 @@ const opsVers = <O extends GameOp>(on: 'target' | 'caster', op: O) => ({
 const poser = (id: string) => opsVers('target', { op: 'condition', id: { id } });
 const entraver = opsVers('target', { op: 'condition', id: { id: 'empetre' }, value: 1,
   unlessCondition: { id: 'empetre' }, escapeStrength: { charOf: 'force' } });
-const immunite = { ...trait, id: 'immunite', label: 'Immunité', specsSource: 'damageTypes', capabilities: { damageImmunity: true } } as const;
+const immunite = { ...trait, id: 'immunite', label: 'Immunité', specsSource: 'damageTypes', capabilities: { damageImmunityByArg: true } } as const;
 const cat = catalogueDeTest({
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
     { id: 'combat-frappe-mortelle', type: 'reglesOptionnelles', label: 'Frappe Mortelle', ref: 'LDB 14 l.9',

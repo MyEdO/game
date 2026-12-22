@@ -63,7 +63,7 @@ function bancDu(party: Combatant[], catalogue: Catalogue = CATALOGUE): Banc {
 
 const membre = (banc: Banc, id: string): Combatant => banc.getState().party.find((h) => h.id === id)!;
 const refusDit = (banc: Banc): string | undefined => banc.getState().refus?.texte;
-const refusDOffrande = (h: Combatant): string => t('pf.careerRefused', { name: nomDe(h), reason: t('adv.offrandeExigee') });
+const refusDOffrande = (h: Combatant): string => t('refus.careerRefused', { qui: nomDe(h), raison: t('adv.offrandeExigee') });
 
 describe('l’Ascension vers le pouvoir (MSRC 17 l.303)', () => {
   it('sans offrande, la montée au niveau suivant d’une carrière d’ascension est refusée', () => {

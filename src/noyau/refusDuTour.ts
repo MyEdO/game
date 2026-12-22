@@ -3,7 +3,7 @@
  * (`actionRegistry.ts`) et les verdicts de geste (`refusDeCourse`, `combat/desengagement.ts`) les composent :
  * chaque condition n'a qu'un site. Purs, ils ne lisent que l'acteur, son combat et sa scène ; imports du noyau :
  * `mount.ts` (`mountMovement`, `isControlledMount`), `monde/combatants.ts` (`inBattleId`), `combat/surnombre.ts`
- * (`bouclierDuBinome`), `codex/humanize.ts` (`refusDit`).
+ * (`bouclierDuBinome`), `codex/refus.ts` (`refusDit`).
  */
 import type { Combatant, EffectSource } from '../engine/types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -22,11 +22,11 @@ import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import type { RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { refusDit } from './codex/humanize';
+import { refusDit } from './codex/refus';
 
 /** L'Action du Tour est dépensée. */
 export function refusActionDepensee(battle: Pick<BattleState, 'acted'>): string | null {
-  return battle.acted ? t('agate.actionSpent') : null;
+  return battle.acted ? t('refus.actionSpent') : null;
 }
 
 /** Le set d'armes a déjà changé ce Tour (plafond MAISON de 1×/tour, `panoplie`, `actions.json`). */
@@ -36,7 +36,7 @@ export function refusSetDejaChange(battle: Pick<BattleState, 'loadoutSwapped'>):
 
 /** Le porteur ne peut pas effectuer d'Action (`canTakeAction`, LDB 16 l.125). */
 export function refusHorsDEtatDAgir(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
-  return canTakeAction(c, cat) ? null : t('agate.unableToAct');
+  return canTakeAction(c, cat) ? null : t('refus.unableToAct');
 }
 
 /** Les sources DONNÉE d'une attaque d'Arme gratuite « DISPONIBLE » (`grantFreeAttack when:'available'`) sur SON tour,

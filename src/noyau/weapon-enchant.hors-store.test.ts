@@ -4,7 +4,7 @@ import type { EntreeVivante } from '../data/schemas/datasets';
 import { setDataset } from '../data/overrides';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { ouvrirLeBanc } from './banc.testkit';
 import { applyEffects } from './combatEffects';

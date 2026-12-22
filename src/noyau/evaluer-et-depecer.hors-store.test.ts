@@ -76,7 +76,7 @@ describe('evaluerLObjet : chaque refus est dit, aucune évaluation ne s’ouvre'
   it('un uid qui ne désigne ni un objet porté ni une ligne en fenêtre', () => {
     banc.setState({ party: [heros('a')], pendingLoot: { title: 'Coffre', gear: [ligne('L0')] } } as never);
     g().evaluerLObjet('L9');
-    expect([dernier(), etapeDEvaluation()]).toEqual([t('pf.objetSansPorteur'), undefined]);
+    expect([dernier(), etapeDEvaluation()]).toEqual([t('refus.objetSansPorteur'), undefined]);
   });
 
   it('la Détection d’une ligne déjà tentée par le seul détecteur (LDB 10 l.336)', () => {

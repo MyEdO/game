@@ -234,7 +234,7 @@ describe('coûts et refus NOMMÉS (A4)', () => {
       const { H } = combat(c.scene(), c.de, { movementUsed: 4 });
       c.agir(c.vers);
       expect(aAgi(H.id, c.de), c.geste).toBe(false);
-      dit('geste.refus.mouvementEpuise', { name: H.label });
+      dit('refus.mouvementEpuise', { qui: H.label });
     }
   });
 

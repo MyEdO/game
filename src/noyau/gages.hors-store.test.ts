@@ -31,7 +31,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { EntreesDuBanc } from './banc.testkit';
 import type { CascadeStep } from './pendings';
 import type { IdDeCompagnie } from './designations';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { t } from '../i18n';
 
 const RICHE = 100_000;
@@ -321,7 +321,7 @@ describe('un héros du groupe engagé à gages chez une autre compagnie (`places
     const ia = dernier(banc.getState().compagnies)!.id;
     banc.getState().recruterLeHeros(engage('i1'), ia);
     banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === ia ? { ...c, pilotage: { profil: 'profil-de-fixture', dernierTour: 0 } } : c)) }));
-    const tenue = t('compagnie.tenueParLIA', { compagnie: 'Pilotée' });
+    const tenue = t('refus.tenueParLIA', { compagnie: 'Pilotée' });
     const p = creerPartie(banc.getState(), ENTREES_DU_BANC);
     try {
       p.envoyer({ type: 'changerDeCompagnie', args: ['c1', ia, { aGages: true }] });

@@ -69,7 +69,7 @@ import { catalogueDeLaPartie } from './contenu';
 import { redigerLEntree } from './journal';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from '../noyau/compagnies';
-import { humanizeRefus } from '../noyau/codex/humanize';
+import { humanizeRefus } from '../noyau/codex/refus';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 

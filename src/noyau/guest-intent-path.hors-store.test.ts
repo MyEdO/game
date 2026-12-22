@@ -121,7 +121,7 @@ describe('appliquerLIntentionDUnSiege — allowlist, possession, siège du trans
     banc.setState({ journal: [] });
     const refus = vi.fn();
     expect(appliquerLIntentionDUnSiege(banc.getState, 2, 'faireUnBattement', [], refus)).toBe('refusee');
-    expect(refus.mock.calls).toEqual([[t('coop.intentRefused')]]);
+    expect(refus.mock.calls).toEqual([[t('refus.jetFerme.horsSiege')]]);
     expect(banc.getState().journal).toEqual([]);
   });
 

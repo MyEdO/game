@@ -5,13 +5,14 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
-import { entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
-import { humanizeRefus } from './codex/humanize';
+import { entreeDeRefus, type FermetureDuJet, type RaisonDuRefus } from '../engine/journal';
+import { humanizeRefus, type MotifRedige, type RefusDuMotif } from './codex/refus';
 import { redigerLEntree } from '../hote/journal';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
+import { fr } from '../i18n/messages/fr';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { runCascadeImmediate, startCascade } from './cascade';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
@@ -72,22 +73,22 @@ describe('le moteur rend la raison, la table la rédige', () => {
       humanizeRefus({ motif: 'giveSelf', porteur, objet }),
       humanizeRefus({ motif: 'poserHorsDuGroupe', porteur, objet }),
       humanizeRefus({ motif: 'giveNotColocated', porteur, destinataire, objet }),
-      humanizeRefus({ motif: 'ailleurs', chose: porteur }),
+      humanizeRefus({ motif: 'possessionAilleurs', chose: porteur }),
       humanizeRefus({ motif: 'pasAvecLeGroupe' }),
       humanizeRefus({ motif: 'pasAvecLeGroupe', geste: 'embarquer' }),
-      humanizeRefus({ motif: 'embarquementNature', enfant: 'engin', hote: 'navire' }),
+      humanizeRefus({ motif: 'embarquementNature', enfant: porteur, hote: destinataire }),
       humanizeRefus({ motif: 'embarquementCapacite', used: 320, capacity: 300 }),
     ]).toEqual([
-      t('pf.poserConjure', { item: objet }),
-      t('pf.stowTooBig', { name: qui, item: objet }),
-      t('pf.giveSelf', { from: porteur, item: objet }),
-      t('pf.poserHorsDuGroupe', { from: porteur, item: objet }),
-      t('pf.giveNotColocated', { from: porteur, to: destinataire, item: objet }),
-      t('pos.ailleurs', { chose: porteur }),
-      t('pos.pasAvecLeGroupe'),
-      t('pos.embarquerPasAvecLeGroupe'),
-      t('pos.embarkNatureRefused', { childNature: 'engin', hostNature: 'navire' }),
-      t('pos.embarkCapacityRefused', { used: 320, capacity: 300 }),
+      t('refus.poserConjure', { objet: objet }),
+      t('refus.stowTooBig', { qui: qui, objet: objet }),
+      t('refus.giveSelf', { porteur: porteur, objet: objet }),
+      t('refus.poserHorsDuGroupe', { porteur: porteur, objet: objet }),
+      t('refus.giveNotColocated', { porteur: porteur, destinataire: destinataire, objet: objet }),
+      t('refus.possessionAilleurs', { chose: porteur }),
+      t('refus.pasAvecLeGroupe'),
+      t('refus.pasAvecLeGroupe.embarquer'),
+      t('refus.embarquementNature', { enfant: porteur, hote: destinataire }),
+      t('refus.embarquementCapacite', { used: 320, capacity: 300 }),
     ]);
   });
 
@@ -97,8 +98,8 @@ describe('le moteur rend la raison, la table la rédige', () => {
     const [savoir, lireEcrire, drain] = [refLabel('skills', { id: 'savoir' }, undefined, cat), refLabel('talents', { id: 'lire-ecrire' }, undefined, cat), refLabel('spells', { id: 'drain' }, undefined, cat)];
     const competence = { id: 'savoir' };
     expect([
-      humanizeRefus({ motif: 'figee' }),
-      humanizeRefus({ motif: 'texte', max: 200 }),
+      humanizeRefus({ motif: 'destineeFixee' }),
+      humanizeRefus({ motif: 'predictionHorsLongueur', max: 200 }),
       humanizeRefus({ motif: 'unknownSlot', qui }),
       humanizeRefus({ motif: 'pxInsuffisantsDuHeros', qui, cout: 25 }),
       humanizeRefus({ motif: 'charNeedsMentor', qui, quoi: { kind: 'caracteristique', char: 'capacite-de-combat' } }),
@@ -115,23 +116,23 @@ describe('le moteur rend la raison, la table la rédige', () => {
       humanizeRefus({ motif: 'componentNotAComponent', objet }),
       humanizeRefus({ motif: 'componentAlreadyBound', objet, sort: { id: 'drain' } }),
     ]).toEqual([
-      t('pf.destinee.figee'),
-      t('pf.destinee.texte', { max: 200 }),
-      t('pf.unknownSlot', { name: qui }),
-      t('pf.notEnoughXp', { name: qui, cost: 25 }),
-      t('pf.charNeedsMentor', { name: qui, what: CHAR_LABELS['capacite-de-combat'] }),
-      t('pf.advancedSkillOutOfCareer', { name: qui, what: savoir }),
-      t('pf.skillNotAcquirable', { name: qui, what: savoir }),
-      t('pf.talentOutOfCareer', { name: qui, label: lireEcrire }),
-      t('pf.refused', { name: qui, what: lireEcrire, reason: t('adv.talentMax') }),
-      t('pf.refused', { name: qui, what: savoir, reason: t('pf.notEnoughXp', { name: qui, cost: 10 }) }),
-      t('pf.careerRefused', { name: qui, reason: t('adv.talentMax') }),
-      t('pf.designateRefused', { name: qui, reason: humanizeRefus({ motif: 'alreadyDesignated' }) }),
-      t('pf.spellNotFound', { id: 'drain-inexistant' }),
-      t('pf.spellUnknown', { name: qui, spell: drain }),
-      t('pf.componentArcaneOnly', { spell: drain }),
-      t('pf.componentNotAComponent', { item: objet }),
-      t('pf.componentAlreadyBound', { item: objet, spell: drain }),
+      t('refus.destineeFixee'),
+      t('refus.predictionHorsLongueur', { max: 200 }),
+      t('refus.unknownSlot', { qui: qui }),
+      t('refus.pxInsuffisantsDuHeros', { qui: qui, cout: 25 }),
+      t('refus.charNeedsMentor', { qui: qui, quoi: CHAR_LABELS['capacite-de-combat'] }),
+      t('refus.advancedSkillOutOfCareer', { qui: qui, competence: savoir }),
+      t('refus.skillNotAcquirable', { qui: qui, competence: savoir }),
+      t('refus.talentOutOfCareer', { qui: qui, talent: lireEcrire }),
+      t('refus.progressionRefusee', { qui: qui, quoi: lireEcrire, raison: t('refus.talentMax') }),
+      t('refus.progressionRefusee', { qui: qui, quoi: savoir, raison: t('refus.pxInsuffisantsDuHeros', { qui: qui, cout: 10 }) }),
+      t('refus.careerRefused', { qui: qui, raison: t('refus.talentMax') }),
+      t('refus.designateRefused', { qui: qui, raison: humanizeRefus({ motif: 'alreadyDesignated' }) }),
+      t('refus.sortAbsent', { id: 'drain-inexistant' }),
+      t('refus.spellUnknown', { qui: qui, sort: drain }),
+      t('refus.componentArcaneOnly', { sort: drain }),
+      t('refus.componentNotAComponent', { objet: objet }),
+      t('refus.componentAlreadyBound', { objet: objet, sort: drain }),
     ]);
   });
 
@@ -141,10 +142,107 @@ describe('le moteur rend la raison, la table la rédige', () => {
   });
 });
 
+/** Les fermetures d'un jet, telles que le catalogue des textes les nomme. */
+const FERMETURES = Object.keys(fr).filter((cle) => cle.startsWith('refus.jetFerme.')).map((cle) => cle.slice('refus.jetFerme.'.length) as FermetureDuJet);
+/** Un refus au moins par motif que `trousDuRefus` rédige par un `case`, un par branche des motifs qui en ont plusieurs. */
+const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'>, ...Omit<RefusDuMotif<M>, 'motif'>[]] } = {
+  nonTentable: [{ qui: HILDA, quoi: { skill: { id: 'savoir' } } }, { qui: null, quoi: { action: CALFATAGE } }],
+  reparationNonTentable: [{ reparation: 'greement' }, { reparation: 'breche' }],
+  pose: [{ pose: 'horsDeLaZone', navire: MULE }, { pose: 'echouage', navire: MULE }, { pose: 'occupee', navire: MULE }, { pose: 'collision', navire: MULE }],
+  jetFerme: [{ fermeture: garanti(FERMETURES[0], 0, 'fermeture d’un jet') }, ...FERMETURES.slice(1).map((fermeture) => ({ fermeture }))],
+  bourseInsuffisante: [{ cout: { gold: 1, silver: 2, brass: 3 } }],
+  charNeedsMentor: [{ qui: HILDA, quoi: { kind: 'caracteristique', char: 'capacite-de-combat' } }],
+  progressionRefusee: [
+    { qui: HILDA, quoi: { talent: { id: 'lire-ecrire' } }, raison: { motif: 'talentMax' } },
+    { qui: HILDA, quoi: { kind: 'competence', competence: { id: 'savoir' } }, raison: { motif: 'pxInsuffisants' } },
+  ],
+  editionHorsCoeur: [{ edition: '4e', coeur: '5e' }],
+  careerRefused: [{ qui: HILDA, raison: { motif: 'sameLevel' } }],
+  designateRefused: [{ qui: HILDA, raison: { motif: 'alreadyDesignated' } }],
+  repartitionDesPoints: [{ raison: { motif: 'pointsManquants', car: 'force-mentale' } }],
+  advancedSkillOutOfCareer: [{ qui: HILDA, competence: { id: 'savoir' } }],
+  skillNotAcquirable: [{ qui: HILDA, competence: { id: 'savoir' } }],
+  talentOutOfCareer: [{ qui: HILDA, talent: { id: 'lire-ecrire' } }],
+  maxiAtteint: [{ talent: { id: 'lire-ecrire' } }],
+  budgetInvalide: [{ px: 1.5, argent: { gold: 2, silver: 3, brass: 4 } }],
+  niveauHorsCarriere: [{ carriere: { id: 'chasseur' }, niveau: 9 }],
+  planHorsCarriere: [{ plan: { id: 'alchimiste' }, carriere: { id: 'chasseur' } }],
+  aucuneEspece: [{ carriere: { id: 'chasseur' } }],
+  noFocusSkill: [{ qui: HILDA, sort: { id: 'drain' } }, { qui: HILDA, sort: { id: 'boule-de-feu' } }],
+  offreAbsente: [{ action: { id: 'pied-a-terre' } }],
+  pasAvecLeGroupe: [{}, { geste: 'embarquer' }],
+  pointsManquants: [{ car: 'force-mentale' }],
+  pointsSousLeMinimum: [{ car: 'force-mentale', min: 4 }],
+  pointsAuDelaDuMaximum: [{ car: 'force-mentale', max: 18 }],
+  stateLockFlee: [{ qui: HILDA, etat: { id: 'brise' } }],
+  componentArcaneOnly: [{ sort: { id: 'drain' } }],
+  horsListes: [{ sort: { id: 'drain' } }],
+  sansApprenti: [{ sort: { id: 'drain' } }],
+  projectileSansCible: [{ sort: { id: 'drain' } }],
+  sansLigneDeVue: [{ sort: { id: 'drain' } }],
+  componentAlreadyBound: [{ objet: DAGUE, sort: { id: 'drain' } }],
+  quota: [{ sort: { id: 'drain' }, liste: MULE, n: 3 }],
+  sortDejaConnu: [{ qui: HILDA, sort: { id: 'drain' } }],
+  sortInapprenable: [{ qui: HILDA, sort: { id: 'drain' } }],
+  grimoireRefuse: [{ qui: HILDA, sort: { id: 'drain' } }],
+  spellUnknown: [{ qui: HILDA, sort: { id: 'drain' } }],
+  sortHorsDePortee: [{ sort: { id: 'drain' }, portee: 12 }],
+  enCombat: [{ effet: 'startMassBattle' }],
+  regleEteinte: [{ regle: { id: 'interlude-actif' } }],
+  poseurAbsent: [{ faction: { id: 'main-pourpre' } }],
+  roleSansTitulaire: [{ role: { id: 'timonier' } }],
+  maladieDejaPortee: [{ qui: HILDA, maladie: { id: 'blessure-purulente' } }],
+  sansNiveau: [{ sorte: { id: 'auberge' } }],
+  talentDePriereManquant: [{ qui: HILDA, talent: 'beni' }, { qui: HILDA, talent: 'invocation' }],
+  talentRetireParLePeche: [{ qui: HILDA, talent: 'beni', culte: { id: 'asuryan' }, peche: 5, seuil: 4 }],
+  rienATraiter: [
+    { acte: 'blessures' }, { acte: 'traumatisme' }, { acte: 'chirurgie' }, { acte: 'reeducation' }, { acte: 'infection' }, { acte: 'bandage' },
+    { acte: 'empoisonne' },
+  ],
+  verrouParActe: [{ acte: 'medicalAid' }],
+  verrouJusquALaFinDeLaRencontre: [{ acte: 'surgery' }],
+  verrouDeLEtat: [{ etat: { id: 'a-terre' } }, { etat: { id: 'brise' } }],
+  determinationSansFenetre: [{ etat: { id: 'brise' }, source: { category: 'maladies', id: 'blessure-purulente' } }],
+  prevDomain: [{ domain: { id: 'lumiere' }, advances: 3, known: 2 }],
+  herosInconnu: [{ id: 'absent' }],
+  lanceurAbsent: [{ id: 'absent' }],
+  cibleAbsente: [{ id: 'absent' }],
+  sortAbsent: [{ id: 'absent' }],
+  medecinAbsent: [{ id: 'absent' }],
+  documentInconnu: [{ id: 'absent' }],
+  entiteAbsente: [{ id: 'absent' }],
+  sceneInconnue: [{ id: 'absent' }],
+  marchandAbsent: [{ id: 'absent' }],
+  lieuInconnu: [{ id: 'absent' }],
+  compagnieInconnue: [{ id: 'absent' }],
+  factionInconnue: [{ id: 'absent' }],
+  etablissementInconnu: [{ id: 'absent' }],
+  rencontreInconnue: [{ id: 'absent' }],
+  adversaireAttendu: [{ id: 'absent' }],
+  adversaireSansEmplacement: [{ id: 'absent' }],
+  regleOptionnelleInconnue: [{ id: 'absent' }],
+  ficheInconnue: [{ id: 'absent' }],
+  pretireInconnu: [{ id: 'absent' }],
+  valeurNonConforme: [{ id: 'absent', valeur: '« 7 »' }],
+  membreHorsReserve: [{ id: 'absent', compagnie: 'autre' }],
+};
+const RAISONS = Object.entries(ECHANTILLON).flatMap(([motif, cas]) => cas.map((champs) => ({ motif, ...champs }) as RaisonDuRefus));
+const NOMS: ReadonlySet<string> = new Set([HILDA, DAGUE, MULE, CHARRETTE, CALFATAGE]);
+/** Les chaînes d'un champ, à toute profondeur. */
+const chaines = (v: unknown): string[] => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(chaines) : []);
+
+describe('chaque motif à `case` remplit les trous de son texte et dit chaque nom qu’il porte (#6853)', () => {
+  it.each(RAISONS.map((r) => [JSON.stringify(r), r] as const))('%s', (_, r) => {
+    const texte = humanizeRefus(r, banc.getState().catalogue);
+    expect(texte).not.toMatch(/\{\w+\}/);
+    expect(chaines(r).filter((c) => NOMS.has(c) && !texte.includes(c))).toEqual([]);
+  });
+});
+
 describe('un champ de nom de la raison ne tient que le nom frappé par un minteur (`NomDeDonnee`, #6853)', () => {
   it('une phrase composée par `t()` ne compile ni dans `qui` ni dans `texte`', () => {
     // @ts-expect-error — une phrase composée n'est pas un nom de donnée
-    const r1: RaisonDuRefus = { motif: 'sansMise', qui: t('pf.refused', { name: 'X', what: 'Y', reason: 'Z' }) };
+    const r1: RaisonDuRefus = { motif: 'sansMise', qui: t('refus.progressionRefusee', { qui: 'X', quoi: 'Y', raison: 'Z' }) };
     // @ts-expect-error — une phrase composée n'est pas un nom de donnée
     const r2: RaisonDuRefus = { motif: 'accesReserve', texte: t('tour.refus.mainTenue') };
     expect([r1.motif, r2.motif]).toEqual(['sansMise', 'accesReserve']);
@@ -285,7 +383,7 @@ describe('la composition du groupe, la table et l’engagement rendent leur rais
       refusDeLancer({ ...etat(), party: [] }),
       refusComposition({ battle: {} as Jeu['battle'] }),
       refusDeMettreEnReserve({ ...etat(), party: [HEROS], tientUneReserve: true }, 'absent'),
-    ]).toEqual([{ motif: 'waiting' }, { motif: 'empty' }, { motif: 'partyInCombat' }, { motif: 'herosInconnu', id: 'absent' }]);
+    ]).toEqual([{ motif: 'lancementParLHote' }, { motif: 'groupeVide' }, { motif: 'partyInCombat' }, { motif: 'herosAbsentDuGroupe' }]);
   });
 
   it('`refusDeDecisionDeGroupe` nomme le siège qui décide ; `refusDAttribuerLeHeros`, `refusDuSiegeMJ` : héros absent, siège hors de la table', () => {
@@ -295,7 +393,7 @@ describe('la composition du groupe, la table et l’engagement rendent leur rais
       refusDeDecisionDeGroupe({ ...etat(), net: { ...net, mySeat: 1 } }),
       refusAttribution(net),
       refusDuSiegeMJ(net, 7),
-    ]).toEqual([{ motif: 'siege', siege: nomDuSiege(net, 0) }, { motif: 'herosAbsentDuGroupe' }, { motif: 'siegeHorsDeLaTable' }]);
+    ]).toEqual([{ motif: 'decideParUnAutreSiege', siege: nomDuSiege(net, 0) }, { motif: 'herosAbsentDuGroupe' }, { motif: 'siegeHorsDeLaTable' }]);
   });
 
   it('`refusDuBudget` : un budget non entier ou négatif', () => {
@@ -310,7 +408,7 @@ describe('la composition du groupe, la table et l’engagement rendent leur rais
       humanizeRefus({ motif: 'partyDuplicate', qui: HILDA }),
       humanizeRefus({ motif: 'prosthesisTrained', qui: HILDA, objet: DAGUE }),
       humanizeRefus({ motif: 'tenueParLIA', compagnie: MULE }),
-      humanizeRefus({ motif: 'siege', siege: CHARRETTE }),
+      humanizeRefus({ motif: 'decideParUnAutreSiege', siege: CHARRETTE }),
       humanizeRefus({ motif: 'creationDejaOuverte', siege: CHARRETTE }),
       humanizeRefus({ motif: 'budgetInvalide', px: 1.5, argent: { gold: 2, silver: 3, brass: 4 } }),
       humanizeRefus({ motif: 'editionHorsCoeur', edition: '5e', coeur: '4e' }),
@@ -318,17 +416,17 @@ describe('la composition du groupe, la table et l’engagement rendent leur rais
       humanizeRefus({ motif: 'repartitionDesPoints', raison: { motif: 'partyInCombat' } }),
       humanizeRefus({ motif: 'ficheInconnue', id: 'gobelin' }),
     ]).toEqual([
-      t('pf.partyFull', { max: 4 }),
-      t('pf.partyDuplicate', { name: HILDA }),
-      t('pf.prosthesisTrained', { name: HILDA, item: DAGUE }),
-      t('compagnie.tenueParLIA', { compagnie: MULE }),
-      t('groupe.refus.siege', { siege: CHARRETTE }),
-      t('creation.refus.ouverte', { siege: CHARRETTE }),
-      t('party.budgetInvalide', { px: 1.5, or: 2, argent: 3, cuivre: 4 }),
-      t('party.editionHorsCoeur', { edition: '5e', coeur: '4e' }),
-      t('parcours.refus.niveau', { carriere: careerLabelFor({ career: 'chasseur' }, cat), niveau: 9 }),
-      t('crea.repartitionDesPoints', { raison: t('pf.partyInCombat') }),
-      t('party.ficheInconnue', { id: 'gobelin' }),
+      t('refus.partyFull', { max: 4 }),
+      t('refus.partyDuplicate', { qui: HILDA }),
+      t('refus.prosthesisTrained', { qui: HILDA, objet: DAGUE }),
+      t('refus.tenueParLIA', { compagnie: MULE }),
+      t('refus.decideParUnAutreSiege', { siege: CHARRETTE }),
+      t('refus.creationDejaOuverte', { siege: CHARRETTE }),
+      t('refus.budgetInvalide', { px: 1.5, or: 2, argent: 3, cuivre: 4 }),
+      t('refus.editionHorsCoeur', { edition: '5e', coeur: '4e' }),
+      t('refus.niveauHorsCarriere', { carriere: careerLabelFor({ career: 'chasseur' }, cat), niveau: 9 }),
+      t('refus.repartitionDesPoints', { raison: t('refus.partyInCombat') }),
+      t('refus.ficheInconnue', { id: 'gobelin' }),
     ]);
   });
 });
@@ -386,15 +484,15 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
       humanizeRefus({ motif: 'mouvementEntrelace', qui: HILDA }),
       humanizeRefus({ motif: 'noTrample' }),
     ]).toEqual([
-      t('agate.noFocusSkillWind', { name: HILDA, wind: focusWindLabel(venteux, cat)! }),
-      t('agate.noFocusSkill', { name: HILDA }),
-      t('agate.focusBlocked', { reason: DAGUE }),
-      t('agate.reserveDUnAutreVent', { wind: MULE }),
-      t('jouerAction.refus.offreAbsente', { action: action.label }),
-      t('agate.actionSpent'),
-      t('geste.refus.mouvementEpuise', { name: HILDA }),
-      t('geste.refus.mouvementEntrelace', { name: HILDA }),
-      t('agate.noTrample'),
+      t('refus.noFocusSkill.vent', { qui: HILDA, vent: focusWindLabel(venteux, cat)! }),
+      t('refus.noFocusSkill', { qui: HILDA }),
+      t('refus.focusBlocked', { par: DAGUE }),
+      t('refus.reserveDUnAutreVent', { vent: MULE }),
+      t('refus.offreAbsente', { action: action.label }),
+      t('refus.actionSpent'),
+      t('refus.mouvementEpuise', { qui: HILDA }),
+      t('refus.mouvementEntrelace', { qui: HILDA }),
+      t('refus.noTrample'),
     ]);
   });
 });

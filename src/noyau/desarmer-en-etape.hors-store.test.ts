@@ -26,7 +26,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { actionGate, offresDeLActif } from './actionRegistry';
 import { glisseDeLaMain, runEnemyAI } from './combatFlow';
 import { draineCascade } from './cascade.testkit';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import type { CascadeStep } from './pendings';
 import type { Combatant } from '../engine/types';
 

@@ -20,6 +20,7 @@ import { sizeShipboardEnc, type SizeCategory } from './size';
 import type { TraitsDesignes } from './statEntry';
 import type { RaisonDuRefus } from './journal';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { tailleDuProfil } from '../data/schemas/catalogue/porteurs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
@@ -253,7 +254,7 @@ export function embarkedEnc(hostUid: string, all: Possession[], cat: Catalogue =
 export function refusDEmbarquer(
   child: Possession, host: Possession, all: Possession[], cat: Catalogue = catalogueDuProcessus(),
 ): Extract<RaisonDuRefus, { motif: 'embarquementNature' | 'embarquementCapacite' }> | null {
-  if (!canEmbark(child, host)) return { motif: 'embarquementNature', enfant: child.nature, hote: host.nature };
+  if (!canEmbark(child, host)) return { motif: 'embarquementNature', enfant: dataLabel(possessionLabel(child, cat)), hote: dataLabel(possessionLabel(host, cat)) };
   const capacity = possessionCapacity(host, cat);
   if (capacity == null) return null;
   const used = embarkedEnc(host.uid, all, cat) + possessionTotalEnc(child, all, cat);
