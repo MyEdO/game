@@ -40,10 +40,11 @@ Câblé par des **Effects** (`src/data/schemas/defs-scenes/effets.ts`), jamais e
   Manann, dégâts de coque et Moral accumulés — pour un patch, utiliser `adjustVessel`.
 - `adjustVessel` — patch INCRÉMENTAL (`name`/`morale`/`hullCurrent`/`saboteurDR`…) sans réinitialiser le
   reste (ex. `saboteurDR` remis à 0 quand un sabotage est levé, sans toucher la coque).
-- `ops` sur `on: 'navire'` — les ops de NAVIRE (`jauge`, `shipMorale`, `shipCritical`, `OPS_DU_NAVIRE`,
+- `ops` sur `on: 'navire'` — les ops de NAVIRE (`jauge`, `shipCritical`, `OPS_DU_NAVIRE`,
   `src/engine/faitsDOp.ts`) et les ops de coque (`wounds`) sur le navire de campagne (`src/noyau/navireOps.ts`).
   L'Humeur de Manann d'une campagne se décale par `{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, facteur: { id } }`,
-  un facteur RÉEL de cette jauge (`src/data/jauges.json`), jamais un delta brut anonyme.
+  un facteur RÉEL de cette jauge (`src/data/jauges.json`), jamais un delta brut anonyme ; celui du Moral
+  (`moral-d-equipage`, jauge à `cadence`) se note et se tire au recalcul de la semaine.
 - `saboteurDR` (dans `[-5,0]`) — malus discret aux Tests d'équipage de COMBAT ; s'authore SUR le
   `setVessel`. Effet de combat SEULEMENT : le pipeline de voyage ne lit aucun `GameOp`.
 - `crew` — roster SALARIÉ (`{ roleId, count }`, barème `wage`). `roleId` ∈ ids RÉELS de

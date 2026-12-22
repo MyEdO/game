@@ -22,6 +22,7 @@ import {
 } from './valeurs';
 import { proseNommee } from './prose';
 import { relationSchema, tenantDeFactionSchema } from './faction';
+import { facteurDeLaJaugeSchema, refuserLeFacteurInconnu } from './jauge';
 import { refDeLieuSchema } from './lieu';
 import { ptSchema } from '../defs-scenes/communs';
 import { declarerEnfants, defDe } from './descente';
@@ -707,8 +708,6 @@ export type PartDeLEntreprise = z.output<typeof montantDeLEntrepriseSchema>['deL
 export type Prix = Omit<PrixDuChoix, 'montant'> & { montant: Extract<PrixDuChoix['montant'], { brass: unknown }> };
 
 const nomDOpJauge = { op: z.literal('jauge') };
-/** Le facteur d'une op `jauge`, l'un de ceux de sa jauge : le formulaire les offre au point (`noeudDuChampAuPoint`). */
-export const facteurDeLaJaugeSchema = ref(z.string().min(1));
 const nomDOpCargaison = { op: z.literal('cargaison') };
 const nomDOpEquipage = { op: z.literal('equipage') };
 const nomDOpPerilDeMer = { op: z.literal('perilDeMer') };
@@ -1382,17 +1381,13 @@ const DECLARATIONS_D_OPS = {
   faveurRabaissee: nommerChamps(z.strictObject({ op: z.literal('faveurRabaissee') }), { op: { label: "opération" } }),
   /** Le modificateur `mod` posé aux Tests de gain par les Sources de l'Entreprise (`Entreprise.modDeGain`). ADE3 09 l.67 */
   modDeGain: nommerChamps(z.strictObject({ op: z.literal('modDeGain'), mod: z.number().int() }), { op: { label: "opération" }, mod: { label: "modificateur" } }),
-  /** Ops de NAVIRE (`OPS_DU_NAVIRE`, `engine/ops.ts`) : résolues sur la cible `navire` d'un EffectOp. */
-  shipMorale: nommerChamps(z.strictObject({ op: z.literal('shipMorale'), delta: effetSigneSchema }), { op: { label: "opération"  }, delta: { label: "variation" } }),
-  /** `jauge` — MDG 15 l.97-124 */
+  // Ops de NAVIRE (`OPS_DU_NAVIRE`, `engine/ops.ts`) : résolues sur la cible `navire` d'un EffectOp.
+  /** `jauge` — MDG 14 l.143-179 ; MDG 15 l.97-124 */
   jauge: z.union([
     nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge'), delta: effetSigneSchema }), { op: { label: "opération"  }, jauge: { label: "jauge" }, delta: { label: "variation" } }),
     nommerChamps(affinerAvecCatalogues(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge'), facteur: facteurDeLaJaugeSchema }), (lire) => {
       const cat = lire.catalogueLu('jauge');
-      return (o, ctx) => {
-        const jauge = entreeDe('jauges', o.jauge.id, cat());
-        if (jauge && !jauge.facteurs.some((f) => f.id === o.facteur.id)) ctx.addIssue({ code: 'custom', path: ['facteur', 'id'], message: `« ${o.facteur.id} » n’est pas un facteur de la jauge « ${jauge.label} ».` });
-      };
+      return (o, ctx) => refuserLeFacteurInconnu(o.jauge.id, o.facteur.id, cat(), ctx, ['facteur', 'id']);
     }), { op: { label: "opération"  }, jauge: { label: "jauge" }, facteur: { label: "facteur" , texte: { regime: "technique"} } }),
   ], {
     error: (iss) => {
@@ -1465,15 +1460,6 @@ const DECLARATIONS_D_OPS = {
         : undefined;
     },
   }),
-  /** `navireHostile` — MDG 15 l.150-151, l.171-173 */
-  navireHostile: nommerChamps(z.strictObject({
-    op: z.literal('navireHostile'),
-    navire: ref('vehicle'),
-    equipage: ref('creature', { nombre: nommerNoeud(z.number().int().min(1), { nom: 'effectif' }) }),
-    chef: ref('creature').optional(),
-    grandsCanons: z.number().int().min(1).optional(),
-    exigence: z.literal('fouille').optional(),
-  }), { op: { label: "opération"  }, navire: { label: "navire" , texte: { regime: "technique"} }, equipage: { label: "équipage" }, chef: { label: "chef" , texte: { regime: "technique"} }, grandsCanons: { label: "grands canons" }, exigence: { label: "exigence" } }),
   /** `attaquesSubies` — MDG 15 l.163-164, l.177-178 */
   attaquesSubies: nommerChamps(z.strictObject({
     op: z.literal('attaquesSubies'),
@@ -1660,6 +1646,11 @@ const DECLARATIONS_D_OPS = {
     testDR: z.number().optional(),
     suffocates: z.boolean().optional(),
   }), { op: { label: "opération"  }, terrain: { label: "terrain" , texte: { regime: "technique"} }, mSet: { label: "Mouvement imposé" }, testDR: { label: "DR de Test" }, suffocates: { label: "asphyxie" } }),
+  /** `desertionALaRelache` — passif : à la relâche accordée, chaque membre d'équipage tire 1d100 et ne revient pas à
+   *  `seuil` ou moins. MDG 14 l.196, l.202 */
+  desertionALaRelache: nommerChamps(z.strictObject({
+    op: z.literal('desertionALaRelache'), seuil: z.number().int().min(1).max(100),
+  }), { op: { label: 'opération' }, seuil: { label: 'part au d100, à ce jet ou moins' } }),
   /** `jetDeTraitDivise` — passif : le dé que lance le Trait `trait` (op `rollThreshold`) vaut ⌊dé / `parTranche`⌋ pour les
    *  ops de ses seuils, que le dé lui-même départage. TT 10 l.167 */
   jetDeTraitDivise: nommerChamps(z.strictObject({
@@ -1676,7 +1667,7 @@ const DECLARATIONS_D_OPS = {
   /** Cible EXCLUSIVE, `skill` OU `testType` (`engine/ops.ts`, union `skillDRBonus`). */
   skillDRBonus: z.union([
     nommerChamps(z.strictObject({ ...nomDOpSkillDRBonus, skill: refOuSpec('skill'), domaine: ref('domain').optional(), bonus: formuleSansTirageSchema, ...champsDuModExecute }), { op: { label: "opération"  }, skill: { label: "Compétence" }, domaine: { label: "Domaine du sort" }, bonus: { label: "bonus" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
-    nommerChamps(z.strictObject({ ...nomDOpSkillDRBonus, testType: ref('crewTestType'), bonus: formuleSansTirageSchema }), { op: { label: "opération"  }, testType: { label: "type de Test" , texte: { regime: "technique"} }, bonus: { label: "bonus" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
+    nommerChamps(z.strictObject({ ...nomDOpSkillDRBonus, testType: z.union([nommerNoeud(ref('crewTestType'), { label: 'Un type de Test d’équipage' }), nommerNoeud(enumNomme({ tous: 'Tous les Tests d’équipage' }), { label: 'Tous les Tests d’équipage' })]), bonus: formuleSansTirageSchema }), { op: { label: "opération"  }, testType: { label: "type de Test" , texte: { regime: "technique"} }, bonus: { label: "bonus" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   ], {
     error: (iss) => {
       const v = (iss.input ?? {}) as { skill?: unknown; testType?: unknown; bonus?: unknown };
@@ -2034,6 +2025,16 @@ const declarationsDOpsRecursives = <O, P, F, D, FS>(liens: LiensChampsDOps<O, P,
     repousseAPct: z.number().int().min(1).max(99).optional(),
     victoire: liens.flowJoueEnScene().optional(),
   }), { op: { label: "opération"  }, adversaire: { label: "adversaire" }, repousseAPct: { label: "repoussé à (% des Blessures)" }, victoire: { label: "sur la victoire" } }), 'declarationsDOpsRecursives', 'combatEnMer'),
+  /** `navireHostile` — MDG 15 l.150-151, l.171-173 ; `tributLivre` : MDG 14 l.172 */
+  navireHostile: marquerProduit(nommerChamps(z.strictObject({
+    op: z.literal('navireHostile'),
+    navire: ref('vehicle'),
+    equipage: ref('creature', { nombre: nommerNoeud(z.number().int().min(1), { nom: 'effectif' }) }),
+    chef: ref('creature').optional(),
+    grandsCanons: z.number().int().min(1).optional(),
+    exigence: z.literal('fouille').optional(),
+    tributLivre: liens.flowJoueEnScene().optional(),
+  }), { op: { label: "opération"  }, navire: { label: "navire" , texte: { regime: "technique"} }, equipage: { label: "équipage" }, chef: { label: "chef" , texte: { regime: "technique"} }, grandsCanons: { label: "grands canons" }, exigence: { label: "exigence" }, tributLivre: { label: "sur le tribut livré" } }), 'declarationsDOpsRecursives', 'navireHostile'),
   /** LDB 09 l.475 ; CRB 028 l.212 ; `ivre` : CRB 031 l.89, l.98 ; `reussi` : CRB 028 l.212-214 */
   intoxicate: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('intoxicate'),
@@ -3437,6 +3438,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   offTerrainMod: 'Hors de son terrain (M imposé, ±DR)',
   visionNocturne: 'Vision nocturne : voir clairement, étendre les lumières',
   jetDeTraitDivise: 'Dé d’un Trait divisé',
+  desertionALaRelache: 'Désertion à la relâche',
   crewTestMod: 'Modif. aux Tests individuels d’un Test d’équipage',
   incomingAttackMod: 'Modif. au toucher de l’attaquant',
   incomingAdvantage: 'Avantage donné à l’attaquant',
@@ -3623,7 +3625,6 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   charDamage: 'Perte permanente de Caractéristique',
   intoxicate: 'Ivresse (échec de Résistance à l’alcool, ou Ivre d’emblée)',
   narrative: 'Effet narratif (texte libre)',
-  shipMorale: 'Moral de l’équipage du navire',
   jauge: 'Jauge du navire',
   shipCritical: 'Coup critique au navire',
   navireMod: 'Modificateur du navire (M, Manœuvre)',

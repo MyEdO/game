@@ -13,7 +13,8 @@ import { itemsEncumbrance } from './items';
 import { mountProfileForCreature } from './mountTravel';
 import type { MountInjury } from './mountTravel';
 import { mountIncidentEffects } from './travelTables';
-import type { CrewHire, ShipMoraleState } from './crewMorale';
+import type { CrewHire } from './crewMorale';
+import type { JaugesPortees } from './jauges';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { tableTotale } from '../lib/tableTotale';
 import { sizeShipboardEnc, type SizeCategory } from './size';
@@ -41,11 +42,6 @@ interface PossessionCommon {
   items: ItemInstance[]; // LE système de sac unique — equipped/inside/contenants, primitives du héros
   cargo?: CargoLot[]; // vrac (tronc CargoCarrier)
   destroyed?: boolean; // perdue/morte — journal, filtrée partout
-}
-
-/** L'état naval PROPRE d'un navire possédé : le Moral de son équipage. MDG 14 */
-export interface NavalPossessionState {
-  morale: ShipMoraleState;
 }
 
 /** CORPS — union discriminée : zéro champ étranger à sa nature. */
@@ -83,7 +79,7 @@ export type Possession = PossessionCommon &
         wounds?: { current: number; max: number };
         upgrades?: NavalTraitRef[]; // MDG 12, MSRC 12
         crew?: CrewHire[]; // marins nommés #250 (individuation)
-        naval: NavalPossessionState;
+        jauges: JaugesPortees; // MDG 14 l.141-143
       }
     | {
         // Engin de siège possédé, servi en poste, jamais un objet de sac (#4143). AA 02 l.335-339

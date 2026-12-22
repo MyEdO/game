@@ -23,6 +23,7 @@ import type { CascadeStep } from './pendings';
 import { fixtureText } from '../i18n/fixtureText';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 // La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.
@@ -57,7 +58,7 @@ function freshSea() {
     battle: null, worldMap: seaMap, ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }), travelPlan: null, travelRecap: null,
     pendingRest: null,
     gameTime: 8 * 60, lastUpkeepDay: 0,
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() },
     journal: [], net: { ...banc.getState().net, mode: 'local' },
   } as never);
 }

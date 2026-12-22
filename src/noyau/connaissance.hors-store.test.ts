@@ -38,6 +38,7 @@ import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { ordreDeLIA } from './tourDeCampagne';
 import { C, D, E, ENTREES, JEU, carte, poser, sceneDu } from './tourDeCampagne.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const [ICI, CONNU, CACHE] = ['ici', 'connu', 'cache'].map((id) => lieuDeTest(`connaissance-${id}`));
 const [VERS_CONNU, DU_CONNU_AU_CACHE, VERS_LE_CACHE] = ['vers-connu', 'du-connu-au-cache', 'vers-le-cache'];
@@ -121,7 +122,7 @@ describe('le brouillard de chaque compagnie (MyEdO/game#7023)', () => {
   it('les tirages d’un lieu, rumeur de marché et autre port, ne tirent que dans le brouillard du groupe', () => {
     const tirages = (connaitLeCache: boolean) => {
       const banc = monter();
-      banc.setState({ flags: { [CONNAIT_CACHE]: connaitLeCache }, vessel: { uid: 'navire-1', vehicleId: 'coque', escale: ICI, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } as never });
+      banc.setState({ flags: { [CONNAIT_CACHE]: connaitLeCache }, vessel: { uid: 'navire-1', vehicleId: 'coque', escale: ICI, jauges: moralDeTest(), cargo: [] } as never });
       generateTradeRumour(banc.getState, banc.setState, ICI, makeRNG(1));
       return [banc.getState().tradeRumours.map((r) => [r.placeId, r.porteur]), autrePortAuHasard(banc.getState, makeRNG(1))?.id ?? null];
     };

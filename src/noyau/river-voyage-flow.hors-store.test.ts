@@ -61,6 +61,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLesTablesDuJour } from '../engine/profilsDeVoyageDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 /**
  * VOYAGE FLUVIAL (MSRC 7) — la descente du Reik en barge JOUÉE jour par jour. Depuis la Phase B, TOUS
@@ -172,7 +173,7 @@ describe('buildRiverPlan — la descente exige un batelier et une embarcation', 
   // MSRC 07 l.74, l.90
   it('coque à 0 Blessure + batelier → descente jouée ; sans batelier → repli', () => {
     const r = get().worldMap!.routes[0];
-    set({ vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, wounds: { current: 0, max: 60 } } });
+    set({ vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', jauges: moralDeTest(), wounds: { current: 0, max: 60 } } });
     try {
       expect(coqueDeDescente(get(), r, 'barge-fluviale', get().catalogue)).toMatchObject({ creatureId: 'barge-fluviale' });
       const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), r, 'barge-fluviale');
@@ -564,7 +565,7 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
     const effectifNominal = entreeDe('vehicles', vehicleId, get().catalogue)!.ship!.crew;
     set({
       party: [pilote],
-      vessel: { uid: 'navire-1', vehicleId, morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+      vessel: { uid: 'navire-1', vehicleId, jauges: moralDeTest() },
     });
     expect(shipboardSouls(get())).toEqual({ heroes: 1, crew: 0, total: 1 });
     expect(effectifNominal).toBeGreaterThan(1);

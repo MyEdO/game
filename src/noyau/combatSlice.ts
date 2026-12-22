@@ -303,9 +303,8 @@ import {
   crewTestContributors,
   navigationDuNavire,
   shipCrewAssignments,
-  shipMoraleScore,
+  drPlatsDEquipage,
   shipUndercrew,
-  shipSaboteurDR,
   applyShantyToCrew,
   quartIndex,
   quartChante,
@@ -341,7 +340,6 @@ import type { ShipManeuverParticipant } from './pendings';
 import { estNavire, isVehicle, milieuDeLaCoque } from '../engine/coque';
 import { estAmarree, poserLesGrappins } from './grappins';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
-import { navalTestTypeDR, hullNavalTraits } from '../engine/navalTraits';
 import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
 import { touchActors } from './combatOrParty';
@@ -531,13 +529,12 @@ function reprendreApresLeDestin(get: Get, set: Set, source: FateSaveSource): voi
 }
 
 /** OUVERTURE partagée d'un Test d'équipage MULTI (MDG 14) : contributeurs par rôle (`crewTestContributors` —
- *  UN jet par poste, PJ interactifs, l.9/39/41), Moral, Manque de bras (l.55) et SABOTAGE (l.45-47) dérivés du
+ *  UN jet par poste, PJ interactifs, l.9/39/41), Manque de bras (l.55) et DR plats (`drPlatsDEquipage`) dérivés du
  *  navire. SOURCE UNIQUE des flux jumeaux (manœuvre / bordée) — le pending appelant y ajoute ses champs propres
  *  (turnSteps, targetId+side). `null` si aucun rôle tenu. */
 function openCrewTestPending(get: Get, ship: Combatant, testTypeId: string): {
   participants: ShipManeuverParticipant[];
   essentialRoleId?: string;
-  moraleScore: number;
   undercrew: ReturnType<typeof shipUndercrew>;
   extraDR?: number;
 } | null {
@@ -562,13 +559,9 @@ function openCrewTestPending(get: Get, ship: Combatant, testTypeId: string): {
       ...(refus != null ? ligneSansJet(refus) : { result: null }),
     });
   });
-  const saboteur = shipSaboteurDR(ship); // MDG 14 l.45-47 : −1..−5 DR plats
-  // #221 : Traits/Améliorations navals ciblant CE type de Test d'équipage (op `skillDRBonus` à `testType`).
-  const traits = hullNavalTraits(ship, catalogue);
-  const extraDR = saboteur + navalTestTypeDR(traits, testTypeId, catalogue);
+  const extraDR = drPlatsDEquipage(get, ship, testTypeId);
   return {
     participants, essentialRoleId,
-    moraleScore: shipMoraleScore(get, ship),
     undercrew: shipUndercrew(get, ship, battle.combatants),
     ...(extraDR ? { extraDR } : {}),
   };
@@ -1479,12 +1472,11 @@ export function createCombatSlice(get: Get, set: Set) {
       const navigation = navigationDuNavire(get, ship);
       const assignments = shipCrewAssignments(ship, battle.combatants, 'batterie', navigation, get().catalogue); // équipage abstrait → rôles tenus (Artilleur ★)
       const undercrew = shipUndercrew(get, ship, battle.combatants);
-      const traits = hullNavalTraits(ship, get().catalogue);
       const visibilityDR = sommeDesModificateursDR(visibiliteDeLaBordee(get, ship, target));
-      const extraDR = shipSaboteurDR(ship) + navalTestTypeDR(traits, 'batterie', get().catalogue) + visibilityDR;
-      // DR partagé calé sur le chemin JOUEUR (`maneuverCrewTotal`) : Σ contributions (essentiel ×2) + Moral +
-      // Manque de bras (−2/tranche) + sabotage/traits ; plafonné à un Succès Minime dès qu'une tranche manque (l.55).
-      const crewTest = resolveCrewTestByRoles(assignments, 'batterie', 'intermediaire', shipMoraleScore(get, ship), navigation, battleRng(), {
+      const extraDR = drPlatsDEquipage(get, ship, 'batterie') + visibilityDR;
+      // DR partagé calé sur le chemin JOUEUR (`maneuverCrewTotal`) : Σ contributions (essentiel ×2) +
+      // Manque de bras (−2/tranche) + DR plats du navire ; plafonné à un Succès Minime dès qu'une tranche manque (l.55).
+      const crewTest = resolveCrewTestByRoles(assignments, 'batterie', 'intermediaire', navigation, battleRng(), {
         extraDR: undercrew.dr + extraDR,
         drParCompetence: (id) => drDuCritiqueDeNavire(ship.critEntriesSuffered, id, get().catalogue),
       }, get().catalogue);
@@ -3157,7 +3149,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!battle || !p) return;
       const ship = inBattleId(battle, p.shipId);
       if (!ship) return;
-      const total = maneuverCrewTotal(p.participants, p.essentialRoleId, p.moraleScore, p.undercrew, p.extraDR, get().catalogue); // Σ DR (essentiel ×2) + Moral + Manque de bras + sabotage
+      const total = maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR); // Σ DR (essentiel ×2) + Manque de bras + DR plats du navire
       const result = deriveManeuverFromCrew(ship, total, milieuDeLaCoque(ship, get().travelPlan, get().catalogue), get().catalogue); // virage si le Test d'équipage est réussi (MDG 14 l.13)
       set({ pendingShipManeuver: null, battle: { ...battle, log: prolonger(get(), battle.log, [evDuGeste('deplacement', { id: ship.id, nom: nomDe(ship) }, { verbe: 'joue', entite: { kind: 'action', id: 'manoeuvre-du-navire' } })]) } });
       applyShipManeuver(get, set, p.shipId, result, p.turnSteps); // vire (si succès) + avance ; logue ; Test de la réparation temporaire
@@ -3171,7 +3163,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const ship = inBattleId(battle, p.shipId);
       const target = inBattleId(battle, p.targetId);
       if (!ship || !target) { set({ pendingShipBattery: null }); return; }
-      const dr = maneuverCrewTotal(p.participants, p.essentialRoleId, p.moraleScore, p.undercrew, p.extraDR, get().catalogue); // DR PARTAGÉ (Σ, essentiel ×2, + Moral, + Manque de bras, + sabotage)
+      const dr = maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR); // DR PARTAGÉ (Σ, essentiel ×2, + Manque de bras, + DR plats du navire)
       set({ pendingShipBattery: null });
       const suspendu = applyBatteryVolley(get, set, ship, target, p.side, dr, crewTestSuccess(dr, get().catalogue)); // corps de bordée PARTAGÉ — cf. tirerLaBordee
       const bB = get().battle!;

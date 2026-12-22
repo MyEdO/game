@@ -26,6 +26,7 @@ import { partyMoneyTotal } from './bourseFlow';
 import { marcheEnVue } from './marcheEnVue';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const entrees: EntreesDeLaPartie = { graine: 3, catalogue: composerLeJeu({ regles: {} }), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
 
@@ -72,7 +73,7 @@ function marcheDeRecolte(voie: 'terre' | 'mer', regionConnue: boolean) {
     party: [h],
     modificateursDuMarcheDIntermede: [{ source: 'mauvaise-recolte', region: reikland, prixDesAlimentsPct: 100 }],
     ...(mer ? {
-      vessel: { uid: porteur, vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, escale: lieuDeTest('A'), cargo: [reserve] },
+      vessel: { uid: porteur, vehicleId: 'cogue', jauges: moralDeTest(), escale: lieuDeTest('A'), cargo: [reserve] },
       port: { placeId: lieuDeTest('A'), label: 'Marché', port: maritime, offers: [offre, autreOffre].map((o) => ({ ...o, surplus: false })) },
     } : {
       possessions: [{ uid: porteur, ownerId: h.id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [], cargo: [reserve] }],
@@ -104,7 +105,7 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
   });
 
   it('mer : un lot de 10 Enc d’un bien à P CO au livre coûte 10·P CO avant Marchandage (MDG 15 l.436)', () => {
-    const vessel = { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, escale: 'A' } as unknown as CampaignVessel;
+    const vessel = { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), escale: 'A' } as unknown as CampaignVessel;
     const p = partie({
       id: 'm', label: 'Mer', routes: [],
       places: [{ id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'lieu-a' }, port: { taille: 4, richesse: 4, production: ['sel', 'metaux', 'bois-mer'] } as never }],

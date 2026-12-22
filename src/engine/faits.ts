@@ -196,19 +196,19 @@ export interface FaitDePeche extends FaitSurUneCible {
   total: number;
 }
 
-/** Un score du navire qui varie : le Moral de l'équipage, l'Humeur de Manann, le niveau de Salissures. MDG 14 l.141-143 ;
- *  MDG 15 l.83-125 ; MDG 13 l.148 */
+/** Un score du navire qui varie : une de ses jauges, ou son niveau de Salissures. MDG 14 l.141-143 ; MDG 15 l.83-125 ;
+ *  MDG 13 l.148 */
 export interface FaitDeJauge extends FaitSurUneCible {
   genre: 'jauge';
-  /** Une jauge du catalogue (`jauges`), ou le Moral et les Salissures par leur clé. */
-  jauge: Designe | 'moral' | 'salissures';
+  /** Une jauge du catalogue (`jauges`), ou les Salissures par leur clé. */
+  jauge: Designe | 'salissures';
   /** Variation signée réelle ; jamais 0 (la borne se dit par `entreeSansObjet`). */
   valeur: number;
   /** La jauge après le fait. */
   total: number;
-  /** Le facteur qui a joué (`crewMoraleFactors`, ou les `facteurs` de la jauge). */
+  /** Le facteur de la jauge qui a joué. */
   facteur?: Designe;
-  /** La bande de Moral atteinte, quand le fait en change. */
+  /** Le palier de la jauge atteint, quand le fait en change. */
   bande?: Designe;
 }
 

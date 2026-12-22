@@ -21,7 +21,8 @@ import {
   type TypeEntite,
 } from '../../data/schemas/grammaire/ref';
 import { declarationProseNommee } from '../../data/schemas/grammaire/prose';
-import { declarationDeTestFixe, facteurDeLaJaugeSchema } from '../../data/schemas/grammaire/mecanique';
+import { declarationDeTestFixe } from '../../data/schemas/grammaire/mecanique';
+import { facteurDeLaJaugeSchema } from '../../data/schemas/grammaire/jauge';
 import { choixDeLaFeuilleDId, choixDeLaSpec } from '../../data/schemas/catalogue/choix';
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import { entreeOuverte } from '../../data/schemas/catalogue/marqueurs';

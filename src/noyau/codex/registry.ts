@@ -81,6 +81,8 @@ import { file as fichierPerilsMaritimes } from '../../data/schemas/defs/sea-peri
 import { file as fichierMeteoMaritime } from '../../data/schemas/defs/sea-weather';
 import { file as fichierExposition, waterTableSchema } from '../../data/schemas/defs/water-exposure';
 import { file as fichierCommerceTerrestre } from '../../data/schemas/defs/land-cargo';
+import { file as fichierMoral } from '../../data/schemas/defs/crew-morale';
+import { constatDuBordSchema } from '../../data/schemas/grammaire/moralDuBord';
 import { file as fichierCommerceMaritime, issueDuTestSchema } from '../../data/schemas/defs/sea-cargo';
 import { attackKindSchema } from '../../data/schemas/grammaire/valeurs';
 import { trappingCategorieSchema } from '../../data/schemas/defs/trappings';
@@ -163,6 +165,7 @@ import { dureeEnJours } from '../../engine/clock';
 import { formatDiseaseTime, sujetDeContraction } from '../../engine/disease';
 import { costPerEnc } from '../../engine/harvest';
 import { formatMoney, fromBrass, libelleDuStatut, memeStatut, priceToMoney, type Money } from '../../engine/money';
+import { libelleDePeriode } from './triggerLabels';
 import { passiveSection, effectsSection, careerGrantSection, spellFlowSection } from './describe';
 import { facesDeLaTable, opRows, tableRows } from './opRows';
 import { humanizeCastBonus, humanizeCondition, humanizeFormula, effetDeContrecoup } from './humanize';
@@ -970,14 +973,24 @@ function seaEventItem(e: EntreeDuDataset<'seaBoardEvents'>, faces: number | unde
   }, cat);
 }
 
-/** La fiche d'une jauge : sa base, puis chacun de ses facteurs, son effet et ceux avec qui il ne se cumule pas. MDG 15 l.85 */
+/** La fiche d'une jauge : sa base, chacun de ses facteurs, son effet et ceux avec qui il ne se cumule pas, puis chacun de ses
+ *  paliers et ses effets passifs. MDG 14 l.141-202 ; MDG 15 l.85 */
 function jaugeItem(j: EntreeDuDataset<'jauges'>, bibliotheque: BibliothequeDuCodex, cat: Catalogue): CodexItem {
   return depuisEnveloppe(j, {
-    meta: facts(fact(tr('codex.fiche.jaugeBase'), j.base), fact(tr('codex.fiche.jaugeUneFois'), j.uneFois ? tr('codex.fiche.oui') : null)),
+    meta: facts(
+      fact(tr('codex.fiche.jaugeBase'), j.base), fact(tr('codex.fiche.jaugeUneFois'), j.uneFois ? tr('codex.fiche.oui') : null),
+      fact(tr('codex.fiche.jaugeCadence'), j.cadence ? libelleDePeriode(j.cadence) : null),
+    ),
     sections: sections({
       title: tr('codex.fiche.jaugeFacteurs'), layout: 'list',
       rows: j.facteurs.map((f): CodexRow => ({ t: 'kv', k: f.label, v: `${formatEffetSigne(f.effect)}${f.groupe ? tr('codex.fiche.jaugeNonCumulatif') : ''}` })),
-    }, ...reverseSections('jauges', j.id, bibliotheque, cat)),
+    }, ...(j.paliers ?? []).map((p): CodexSection => ({
+      title: tr('codex.fiche.jaugePalier', { bande: fourchette(p.min, p.max), palier: p.label }), layout: 'list',
+      rows: [
+        { t: 'text', text: p.desc }, ...opRows(p.passive ?? [], undefined, cat),
+        ...(p.parRole ?? []).flatMap((r): CodexRow[] => [{ t: 'sub', label: refLabelAuCatalogue('crewRoles', r.role, undefined, cat) }, ...opRows(r.passive, undefined, cat)]),
+      ],
+    })), ...reverseSections('jauges', j.id, bibliotheque, cat)),
   }, cat);
 }
 
@@ -3148,19 +3161,27 @@ const CODEX_SPECS = {
     label: 'codex.fiche.perilsFluviaux', genre: 'codex.genre.perilsFluviaux', group: 'monde',
     build: (_bibliotheque, cat) => collectionDuCatalogue('riverPerils', cat).map((p) => depuisEnveloppe(p, { sub: p.kind }, cat)),
   },
-  crewMoraleFactors: {
-    label: 'codex.fiche.moralDEquipageFacteurs', group: 'tables', cluster: 'codex.fiche.equipageNavire',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('crewMoraleFactors', cat).map((f) => depuisEnveloppe(f, { desc: formatEffetSigne(f.effect) }, cat)),
-  },
-  crewMoraleBands: {
-    ordre: 'livre', label: 'codex.fiche.moralDEquipageEffets', group: 'tables', cluster: 'codex.fiche.equipageNavire',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('crewMoraleBands', cat).map((b) => depuisEnveloppe(b, {
-      sub: tr('codex.fiche.moral', { v: fourchette(b.min, b.max) }),
-      meta: facts(
-        fact(tr('codex.fiche.drCommandementCapitaine'), b.captainCmdDR), fact(tr('codex.fiche.drTestsEquipage'), b.crewTestDR),
-        fact(tr('codex.fiche.desertionSeuilD100'), b.desertionRoll ?? null),
-      ),
-    }, cat)),
+  crewMorale: {
+    label: 'codex.fiche.moralDEquipage', group: 'tables', cluster: 'codex.fiche.equipageNavire', sourceRef: 'MDG 14',
+    build: (_bibliotheque, cat) => {
+      const c = cat[fichierMoral];
+      if (!c) return [];
+      const facteur = (id: string): string => entreeDe('jauges', c.jauge.id, cat)?.facteurs.find((f) => f.id === id)?.label ?? id;
+      return [{
+        id: 'crewMorale', label: c.label, source: src(c.source, cat),
+        sections: sections(
+          { title: tr('codex.fiche.jauge'), layout: 'chips', rows: [idRefRow('jauges', c.jauge.id, undefined, undefined, cat)] },
+          { title: tr('codex.fiche.paies'), layout: 'list', rows: c.paies.map((p): CodexRow => ({ t: 'kv', k: facteur(p.facteur.id), v: `×${p.mul}${p.recommandee ? tr('codex.fiche.paieRecommandee') : ''}` })) },
+          {
+            title: tr('codex.fiche.constatsDuBord'), layout: 'list',
+            rows: c.circonstances.map(({ fait, facteur: f }): CodexRow => ({
+              t: 'kv', v: facteur(f.id),
+              k: typeof fait === 'string' ? libelleDeValeur(constatDuBordSchema, fait) : tr('codex.fiche.seulVivre', { vivre: refLabelAuCatalogue('trappings', fait.vivreSeul, undefined, cat) }),
+            })),
+          },
+        ),
+      }];
+    },
   },
   steamBreakdowns: {
     ordre: 'livre', label: 'codex.fiche.pannesDeNavireAVapeur', group: 'tables', cluster: 'codex.fiche.equipageNavire',

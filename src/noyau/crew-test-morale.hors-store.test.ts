@@ -83,14 +83,14 @@ describe('Sabotage des Tests d’équipage (MDG 14 l.45-47 : −1..−5 DR)', ()
     banc.getState().manoeuvrerLeNavire('ship');
     const p = banc.getState().pendingShipManeuver!;
     expect(p.extraDR).toBe(-3);
-    const sansSabotage = maneuverCrewTotal(p.participants, p.essentialRoleId, p.moraleScore, p.undercrew, 0);
-    expect(maneuverCrewTotal(p.participants, p.essentialRoleId, p.moraleScore, p.undercrew, p.extraDR)).toBe(sansSabotage - 3);
+    const sansSabotage = maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, 0);
+    expect(maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR)).toBe(sansSabotage - 3);
   });
 
   it('resolveCrewTestByRoles (résolveur PUR tout-PNJ) applique aussi extraDR', () => {
     const marin = { ...cook(), id: 'npc-cook', kind: 'pnj' } as Combatant;
-    const base = resolveCrewTestByRoles([{ crew: marin, roleId: 'cuisinier' }], 'rude-epreuve', 'intermediaire', 75, NAVIGATION, makeRNG(3));
-    const sabote = resolveCrewTestByRoles([{ crew: marin, roleId: 'cuisinier' }], 'rude-epreuve', 'intermediaire', 75, NAVIGATION, makeRNG(3), { extraDR: -2 });
+    const base = resolveCrewTestByRoles([{ crew: marin, roleId: 'cuisinier' }], 'rude-epreuve', 'intermediaire', NAVIGATION, makeRNG(3));
+    const sabote = resolveCrewTestByRoles([{ crew: marin, roleId: 'cuisinier' }], 'rude-epreuve', 'intermediaire', NAVIGATION, makeRNG(3), { extraDR: -2 });
     expect(sabote.total).toBe(base.total - 2);
   });
 });

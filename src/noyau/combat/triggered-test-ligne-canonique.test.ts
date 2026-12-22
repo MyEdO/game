@@ -156,7 +156,7 @@ describe('G1 — non-dérive de cible : chaque producteur rend la cible des jume
 
 describe('G2 — anti-piège de canal : la voie OPPOSÉE n’emprunte pas `combat:{kind:test}`', () => {
   it('porteur sous AURA seule : la cible opposée reste celle de `testValue`, pas celle du canal combat', () => {
-    const c = actor({ id: 'aura-seule', auraMods: [{ op: { op: 'testMod', amount: -20 } }] } as never);
+    const c = actor({ id: 'aura-seule', passifsProjetes: [{ op: { op: 'testMod', amount: -20 } }] } as never);
     // L'aura de combat (LDB 85 l.262) PÈSE dans le canal combat et PAS dans `testValue` — c'est ce qui
     // rend les deux conventions distinguables sur ce porteur, et donc la garde capable de mordre.
     const combat = rawCombatTestBase(c, { skill: { id: 'resistance' } }, undefined, cat) + combatTestPenalty(c, {}, cat);
@@ -293,7 +293,7 @@ describe('SONDE PROMUE — la matrice complète des postures × crans de Difficu
 
 describe('SONDE — le monteur canonique rend bien ce que les producteurs en attendent', () => {
   it('`rollStep` canal combat/test et `rollStep` hors canal diffèrent sur un porteur sous aura de combat', () => {
-    const c = actor({ id: 'sonde', auraMods: [{ op: { op: 'testMod', amount: -20 } }] } as never);
+    const c = actor({ id: 'sonde', passifsProjetes: [{ op: { op: 'testMod', amount: -20 } }] } as never);
     const combat = rollStep({ actor: c, test: { skill: { id: 'resistance' } }, difficulty: 'intermediaire', combat: { kind: 'test' } }, cat);
     const hors = rollStep({ actor: c, test: { skill: { id: 'resistance' } }, difficulty: 'intermediaire' }, cat);
     expect(combat.base, 'les deux canaux partent de la MÊME nue').toBe(hors.base);
