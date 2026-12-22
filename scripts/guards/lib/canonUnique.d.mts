@@ -1,5 +1,5 @@
-import type * as ts from 'typescript/unstable/ast';
-import type { Checker } from 'typescript/unstable/sync';
+import type * as ts from 'typescript/ast';
+import type { Checker } from 'typescript/sync';
 import type { CorpusFile } from './sourceCorpus.mjs';
 import type { sitesDeModule, liaisonsDe } from './importGraph.mjs';
 

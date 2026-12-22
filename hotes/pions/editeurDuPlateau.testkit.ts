@@ -1,7 +1,7 @@
 /**
  * Le pointeur sur le plateau de l'éditeur des pions (`editeurDuPlateau.ts`) sous jsdom, qui ne met rien en page : la
- * matrice d'écran du sol du plateau, posée en une translation connue, et le point du navigateur (`DOMPoint`) qui s'y
- * transforme ; un geste du pointeur au point du plateau visé, et le centre d'une case. MyEdO/game#6548, MyEdO/game#6549
+ * matrice d'écran du sol du plateau, posée en une translation connue, le point du navigateur (`DOMPoint`) qui s'y
+ * transforme, et la capture d'un pointeur que jsdom refuse à un événement fabriqué ; un geste du pointeur au point du plateau visé, et le centre d'une case. MyEdO/game#6548, MyEdO/game#6549
  */
 import { afterAll, beforeAll, vi } from 'vitest';
 import { tileCenter, type Dims } from '../../src/geometry/iso';
@@ -17,13 +17,16 @@ class PointDeTest {
 
 /** Pose la matrice d'écran et le point du navigateur autour de la suite qui l'appelle, et les retire après elle. */
 export function poserLePointeurDeJsdom(): void {
+  const { setPointerCapture } = Element.prototype;
   beforeAll(() => {
     vi.stubGlobal('DOMPoint', PointDeTest);
     (SVGElement.prototype as unknown as { getScreenCTM: () => unknown }).getScreenCTM = () => ({ inverse: () => ({ a: 1, b: 0, c: 0, d: 1, e: DX, f: DY }) });
+    Element.prototype.setPointerCapture = () => {};
   });
   afterAll(() => {
     vi.unstubAllGlobals();
     delete (SVGElement.prototype as unknown as { getScreenCTM?: unknown }).getScreenCTM;
+    Element.prototype.setPointerCapture = setPointerCapture;
   });
 }
 

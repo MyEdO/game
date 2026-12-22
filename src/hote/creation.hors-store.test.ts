@@ -422,8 +422,8 @@ describe('l’hôte compose la création depuis ses données', () => {
       return [p.libelle, p.valeur];
     };
     const libelles = (d: CreatorDraft, page: PageDeCreation, id: string) => de<Choix>(d, page, id).valeurs.map((b) => b.libelle);
-    expect(de<Bouton>(neuf, 'species', 'tirage').libelle).toBe(`Race au ${deDEspece(neuf)} (+1 Fortune)`);
-    expect(puce(garde, 'species', 'fortune')).toEqual(['Fortune de création', '+1 Fortune']);
+    expect(de<Bouton>(neuf, 'species', 'tirage').libelle).toBe(`Race au ${deDEspece(neuf)} (+1 Chance)`);
+    expect(puce(garde, 'species', 'fortune')).toEqual(['Chance de création', '+1 Chance']);
     expect(de<Bouton>(garde, 'career', 'relance').libelle).toBe('Deux jets de plus (1 dotation du niveau 2)');
     expect(de<Choix>(garde, 'career', 'dotationsDuNiveauSuivant').libelle).toBe('Dotations du niveau 2 (2 au choix)');
     expect(puce(garde, 'career', 'dotations')).toEqual(['Dotations du niveau 2', '2 dotations du niveau 2']);

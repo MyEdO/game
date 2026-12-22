@@ -7,7 +7,7 @@ import { ast } from './dialecte.mjs';
 // scène par spread (`set({ scene: { ...scene, champ: nouvelleValeur } })`). Module ESM pur, AST
 // réelle (compilateur TypeScript, pas un grep textuel) — consommé par
 // `src/scene-mutation-guard.test.ts`.
-import * as tsModule from 'typescript/unstable/ast';
+import * as tsModule from 'typescript/ast';
 
 // Liaison LOCALE de l'API du compilateur — FAIT mesuré 2026-08-23 : sous Vitest, ce module est
 // transformé par vite-node et chaque `ts.x` d'un visiteur AST se relit alors sur l'objet d'import du
@@ -20,7 +20,7 @@ export const MUTATING_ARRAY_METHODS = new Set([
   'push', 'pop', 'shift', 'unshift', 'splice', 'sort', 'reverse', 'fill', 'copyWithin',
 ]);
 
-/** Déroule les enrobages transparents (parenthèses, `!`, `as …`). @returns {import('typescript/unstable/ast').Expression} */
+/** Déroule les enrobages transparents (parenthèses, `!`, `as …`). @returns {import('typescript/ast').Expression} */
 function unwrap(expr) {
   let e = expr;
   for (;;) {
@@ -44,7 +44,7 @@ function isSceneRootName(name, scopeStack) {
  * `store.getState().scene` — l'ancre est le nom `scene`, jamais le receveur, donc `get()`/`this`/un
  * paramètre non typé n'ont pas besoin d'être eux-mêmes tracés ; soit (2) une racine identifiant qui
  * EST `scene`, ou un ALIAS tracé (déclaration `const s = scene`/`const { entities } = scene`,
- * paramètre annoté `: Scene`). @param {import('typescript/unstable/ast').Expression} expr @returns {boolean}
+ * paramètre annoté `: Scene`). @param {import('typescript/ast').Expression} expr @returns {boolean}
  */
 function isSceneRooted(expr, scopeStack) {
   let e = unwrap(expr);
@@ -61,7 +61,7 @@ function isSceneRooted(expr, scopeStack) {
 }
 
 /** Le type annoté d'un paramètre désigne-t-il `Scene` (directement ou dans une union) ?
- * @param {import('typescript/unstable/ast').TypeNode | undefined} t @returns {boolean} */
+ * @param {import('typescript/ast').TypeNode | undefined} t @returns {boolean} */
 function typeMentionsScene(t) {
   if (!t) return false;
   if (ts.isTypeReferenceNode(t)) return ts.isIdentifier(t.typeName) && t.typeName.text === 'Scene';

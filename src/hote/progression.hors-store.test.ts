@@ -10,7 +10,10 @@ import { emptyScene } from '../noyau/monde/scene';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { malusDAgiliteDEncombrement } from '../engine/characteristics';
+import { chargeSurLeMouvement, effectiveMovement, mouvementSansCharge } from '../engine/encumbrance';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { avecSigne } from '../lib/avecSigne';
 import { t } from '../i18n';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { composerLeJeu } from './catalogue';
@@ -85,6 +88,22 @@ describe('la fiche d’un membre du groupe ouvre toute chose au volet (#7066)', 
       const p = puceDe(zones(o.partie.etat())['fiche.profil'], id)!;
       expect([puceDe(p.page!.elements, 'initiale')?.valeur, puceDe(p.page!.elements, 'augmentations')?.valeur], 'ce qui la compose, relu')
         .toEqual([String(h.characteristics[carac.id] - h.charAdvances![carac.id]!), `+${h.charAdvances![carac.id]}`]);
+    } finally { o.partie.fermer(); }
+  });
+
+  it('la charge qui baisse l’Agilité et le Mouvement se dit à leur volet, au malus du noyau', () => {
+    const fardeau: ItemInstance = { uid: 'fardeau', label: 'Fardeau', kind: 'misc', qualities: [], enc: 8, equipped: false } as ItemInstance;
+    const o = partie(heros(0, [fardeau]));
+    try {
+      const etat = o.partie.etat();
+      const [h] = etat.party;
+      const faits = (id: string) => volet(etat, id).page!.elements.flatMap((e) => (e.type === 'puce' ? [[e.libelle, e.valeur]] : []));
+      const malus = malusDAgiliteDEncombrement(h, etat.catalogue);
+      expect(malus).toBeLessThan(0);
+      expect(faits('carac/agilite')).toContainEqual([expect.any(String), avecSigne(malus)]);
+      expect(faits('profil/m')).toEqual([
+        [t('ecran.fiche.sansCharge'), String(mouvementSansCharge(h, etat.catalogue))], [t('ecran.bien.encombrement'), avecSigne(chargeSurLeMouvement(h, etat.catalogue))], [t('ecran.fiche.actuel'), String(effectiveMovement(h, etat.catalogue))],
+      ]);
     } finally { o.partie.fermer(); }
   });
 

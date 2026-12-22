@@ -489,12 +489,12 @@ test('#2503 outillage en panne : l’API native de `typescript` irrésoluble lè
   };
   try {
     for (const [rel, texte] of fermetureSurDisque(module)) ecrire(rel, texte);
-    const ast = pathToFileURL(createRequire(import.meta.url).resolve('typescript/unstable/ast')).href;
-    ecrire('node_modules/typescript/package.json', JSON.stringify({ name: 'typescript', type: 'module', exports: { './unstable/ast': './ast.js' } }));
+    const ast = pathToFileURL(createRequire(import.meta.url).resolve('typescript/ast')).href;
+    ecrire('node_modules/typescript/package.json', JSON.stringify({ name: 'typescript', type: 'module', exports: { './ast': './ast.js' } }));
     ecrire('node_modules/typescript/ast.js', `export * from '${ast}';\n`);
     const isole = await import(pathToFileURL(join(hors, module)).href);
     const { diff, images } = temoinReel('2472-1befc7e36');
-    assert.throws(() => isole.bilanDesStocks(diff, images), /Package subpath '\.\/unstable\/\w+' is not defined by "exports"/);
+    assert.throws(() => isole.bilanDesStocks(diff, images), /Package subpath '\.\/\w+' is not defined by "exports"/);
   } finally {
     rmSync(hors, { recursive: true, force: true });
   }

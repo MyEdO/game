@@ -5,7 +5,7 @@
 // partie fixe (`partie-fixe.json`, que `lot.mjs` pose sous `dist/roguelite-recette/`).
 // Usage : npm run roguelite:recette, ou node projets/roguelite/recette/<script>.mjs <dossier-des-captures> <partie-fixe.json> [...]
 import { readFileSync } from 'node:fs';
-import { lancerSousLesPolices as lancer, pageServie, polices } from '../../../scripts/recette/navigateur.mjs';
+import { lancerSousLesPolices as lancer, pageServie, polices, presserSilEst } from '../../../scripts/recette/navigateur.mjs';
 import { SORTIE } from '../construire.mjs';
 
 /** L'origine sous laquelle la page se charge, servie par `route`. */
@@ -103,7 +103,7 @@ async function automatiser(p, vitesse) {
 
 /** Presse « Passer », au rond de la fin du tour tant que le combat se déroule. */
 async function passer(p) {
-  await p.evaluate(() => document.querySelector('#combat :is(.chrome-du-combat, .attente-du-tour) #fin [data-jeu]')?.click());
+  await presserSilEst(p, '#combat :is(.chrome-du-combat, .attente-du-tour) #fin [data-jeu]');
 }
 
 /** Joue jusqu'à son issue le combat ouvert dans l'écran vivant des pions (`#combat`) : la cadence `auto` pressée dans

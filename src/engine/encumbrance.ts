@@ -57,18 +57,26 @@ export function mouvementDeVol(c: Combatant, cat: Catalogue = catalogueDuProcess
   return metres * part;
 }
 
+/** Mouvement de `c` avant son Encombrement et ses États.
+ *  `moveMod` ADDITIF du collecteur passif unifié : mutation PERMANENTE (Pattes d'animaux +1 / Corpulent /
+ *  Court sur pattes −1, kind `intrinseque`) + sort actif (kind `magique`) — sommés avant tout demi-Mouvement.
+ *  HORS de son terrain (op `offTerrainMod`, gaté par `c.offTerrain`) : le M est REMPLACÉ (Créature marine
+ *  « son M tombe à 1 » MDG 16 l.17 ; Aquatique → 0, MSRC 15 l.139) — les gates/demi-Mouvement s'appliquent dessus. */
+export const mouvementSansCharge = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): number =>
+  offTerrainMoveCap(c, cat) ?? Math.max(0, c.movement + passiveMoveMod(c, cat));
+
+/** Malus d'Encombrement du Mouvement de `c`, borné par le plancher du palier (`moveFloor`). LDB 61 l.38-40 ; CRB 085 l.41-43 */
+export function chargeSurLeMouvement(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  const p = encumbrancePenalties(c, cat);
+  return malusAuPlancher(-(p.movePenalty ?? 0), p.moveFloor, mouvementSansCharge(c, cat));
+}
+
 /** Mouvement effectif après pénalité d'Encombrement (`malusAuPlancher`) ; 0 si immobilisé. LDB 61 l.38-40 ; CRB 085 l.41-43 */
 export function effectiveMovement(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const p = encumbrancePenalties(c, cat);
   const part = partSousLesEtats(c, 'marche', cat);
   if (p.immobile || part === 0) return 0;
-  // `moveMod` ADDITIF du collecteur passif unifié : mutation PERMANENTE (Pattes d'animaux +1 / Corpulent /
-  // Court sur pattes −1, kind `intrinseque`) + sort actif (kind `magique`) — sommés avant tout demi-Mouvement.
-  // HORS de son terrain (op `offTerrainMod`, gaté par `c.offTerrain`) : le M est REMPLACÉ (Créature marine
-  // « son M tombe à 1 » MDG 16 l.17 ; Aquatique → 0, MSRC 15 l.139) — les gates/demi-Mouvement s'appliquent dessus.
-  const mv = offTerrainMoveCap(c, cat) ?? Math.max(0, c.movement + passiveMoveMod(c, cat));
-  // `movePenalty` n'est null que sur le palier immobilisé (déjà court-circuité ci-dessus) → `?? 0` sûr.
-  const base = mv + malusAuPlancher(-(p.movePenalty ?? 0), p.moveFloor, mv);
+  const base = mouvementSansCharge(c, cat) + chargeSurLeMouvement(c, cat);
   // Demi-Mouvement : part des États (`partSousLesEtats`) OU traumatisme de jambe/torse (LDB 18 :
   // Déchirure/Fracture). Un seul halving (pas de cumul inventé). Fausse jambe PORTÉE mais pas encore
   // entraînée au Mouvement (100 PX, LDB 73 l.23) : +1 PM ignoré POST-halving (`prosthesisMoveRestore`) —

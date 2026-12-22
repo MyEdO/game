@@ -373,6 +373,7 @@ export const RENCONTRES: readonly SalleAJet[] = ['rencontre', 'autel', 'puits', 
 /** Valeurs d'adaptation : le camp, salle à choix ; le repos lève le camp. */
 export const CAMP = {
   titre: 'Un abri pour la nuit',
+  ventreVide: 'Sans vivres : ',
   annonce: 'Un abri se devine entre les arbres. Le groupe peut y passer la nuit.',
   reposer: { libelle: 'Se reposer', issue: 'Une nuit de repos pour tous, puis la route', recit: 'Le groupe établit un camp et monte la garde à tour de rôle.' },
 };

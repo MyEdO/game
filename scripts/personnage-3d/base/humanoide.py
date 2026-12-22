@@ -40,7 +40,7 @@ from seuils import TOLERANCE_JUMEAUX_POSITION_M
 import numpy as np  # noqa: E402
 from selection_appuis import etats_des_appuis, selectionner_appuis
 from porte_gabarit import verifier_gabarit  # noqa: E402
-from glb import souder_les_normales_des_cibles  # noqa: E402
+from glb import exporter_glb, souder_les_normales_des_cibles  # noqa: E402
 from reprises import Reprises, dossier_de_construction  # noqa: E402
 from materiaux_par_sexe import declarer_les_variantes, recoucher_les_variantes  # noqa: E402
 
@@ -467,10 +467,8 @@ def construire(args):
     declarer_les_variantes(bpy, [o for o in bpy.data.objects if o.type == 'MESH'], variantes)
     assign_action(squelette, clips[0])
     args.sortie.parent.mkdir(parents=True, exist_ok=True)
-    bpy.ops.export_scene.gltf(filepath=str(args.sortie), export_format='GLB', export_animations=True,
-                              export_animation_mode='ACTIONS', export_force_sampling=False,
-                              export_optimize_animation_size=False, export_extras=True,
-                              export_morph_normal=True)
+    exporter_glb(args.sortie, export_animations=True, export_animation_mode='ACTIONS', export_force_sampling=False,
+                 export_optimize_animation_size=False, export_extras=True, export_morph_normal=True)
     print('NORMALES_DES_CIBLES soudées aux coutures, écart corrigé', round(souder_les_normales_des_cibles(args.sortie), 2),
           '°', flush=True)
     filets = draper(args.sortie, nom_du_corps, manifeste['prises']['main'], set(declaration['clipsDeuxMains']['hampe'].values()))

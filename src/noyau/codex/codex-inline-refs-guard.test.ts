@@ -6,7 +6,7 @@ import { ast, analyserCorpus } from '../../../scripts/guards/lib/dialecte.mjs';
  * séparément et relève des gardes de domaine et de catalogue.
  */
 import { describe, it, expect } from 'vitest';
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 import { readCorpus } from '../../../scripts/guards/lib/sourceCorpus.mjs';
 import { dossierDe } from '../../../scripts/guards/lib/couches.mjs';
 import { codexLookupById } from './registry';

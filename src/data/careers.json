@@ -1873,8 +1873,8 @@
   {
     "id": "conseiller-5e",
     "type": "careers",
-    "label": "Conseiller (5e)",
-    "labelF": "Conseillère (5e)",
+    "label": "Conseiller",
+    "labelF": "Conseillère",
     "class": {
       "id": "courtisans"
     },
@@ -1922,8 +1922,8 @@
   {
     "id": "agitateur-5e",
     "type": "careers",
-    "label": "Agitateur (5e)",
-    "labelF": "Agitatrice (5e)",
+    "label": "Agitateur",
+    "labelF": "Agitatrice",
     "class": {
       "id": "citadins"
     },
@@ -1966,7 +1966,7 @@
   {
     "id": "apothicaire-5e",
     "type": "careers",
-    "label": "Apothicaire (5e)",
+    "label": "Apothicaire",
     "class": {
       "id": "lettres"
     },
@@ -2010,8 +2010,8 @@
   {
     "id": "artisan-5e",
     "type": "careers",
-    "label": "Artisan (5e)",
-    "labelF": "Artisane (5e)",
+    "label": "Artisan",
+    "labelF": "Artisane",
     "class": {
       "id": "citadins"
     },
@@ -2056,7 +2056,7 @@
   {
     "id": "artiste-5e",
     "type": "careers",
-    "label": "Artiste (5e)",
+    "label": "Artiste",
     "class": {
       "id": "courtisans"
     },
@@ -2101,7 +2101,7 @@
   {
     "id": "bailli-5e",
     "type": "careers",
-    "label": "Bailli (5e)",
+    "label": "Bailli",
     "class": {
       "id": "ruraux"
     },
@@ -2148,8 +2148,8 @@
   {
     "id": "mendiant-5e",
     "type": "careers",
-    "label": "Mendiant (5e)",
-    "labelF": "Mendiante (5e)",
+    "label": "Mendiant",
+    "labelF": "Mendiante",
     "class": {
       "id": "citadins"
     },
@@ -2200,8 +2200,8 @@
   {
     "id": "batelier-5e",
     "type": "careers",
-    "label": "Batelier (5e)",
-    "labelF": "Batelière (5e)",
+    "label": "Batelier",
+    "labelF": "Batelière",
     "class": {
       "id": "riverains"
     },
@@ -2245,8 +2245,8 @@
   {
     "id": "chasseur-de-primes-5e",
     "type": "careers",
-    "label": "Chasseur de primes (5e)",
-    "labelF": "Chasseuse de primes (5e)",
+    "label": "Chasseur de primes",
+    "labelF": "Chasseuse de primes",
     "class": {
       "id": "itinerants"
     },
@@ -2291,8 +2291,8 @@
   {
     "id": "cavalier-5e",
     "type": "careers",
-    "label": "Cavalier (5e)",
-    "labelF": "Cavalière (5e)",
+    "label": "Cavalier",
+    "labelF": "Cavalière",
     "class": {
       "id": "guerriers"
     },
@@ -2338,8 +2338,8 @@
   {
     "id": "charlatan-5e",
     "type": "careers",
-    "label": "Charlatan (5e)",
-    "labelF": "Charlatane (5e)",
+    "label": "Charlatan",
+    "labelF": "Charlatane",
     "class": {
       "id": "roublards"
     },
@@ -2382,8 +2382,8 @@
   {
     "id": "cocher-5e",
     "type": "careers",
-    "label": "Cocher (5e)",
-    "labelF": "Cochère (5e)",
+    "label": "Cocher",
+    "labelF": "Cochère",
     "class": {
       "id": "itinerants"
     },
@@ -2426,7 +2426,7 @@
   {
     "id": "duelliste-5e",
     "type": "careers",
-    "label": "Duelliste (5e)",
+    "label": "Duelliste",
     "class": {
       "id": "courtisans"
     },
@@ -2469,8 +2469,8 @@
   {
     "id": "ingenieur-5e",
     "type": "careers",
-    "label": "Ingénieur (5e)",
-    "labelF": "Ingénieure (5e)",
+    "label": "Ingénieur",
+    "labelF": "Ingénieure",
     "class": {
       "id": "lettres"
     },
@@ -2521,7 +2521,7 @@
   {
     "id": "saltimbanque-5e",
     "type": "careers",
-    "label": "Saltimbanque (5e)",
+    "label": "Saltimbanque",
     "class": {
       "id": "itinerants"
     },
@@ -2574,7 +2574,7 @@
   {
     "id": "emissaire-5e",
     "type": "careers",
-    "label": "Émissaire (5e)",
+    "label": "Émissaire",
     "class": {
       "id": "courtisans"
     },
@@ -2622,8 +2622,8 @@
   {
     "id": "receleur-5e",
     "type": "careers",
-    "label": "Receleur (5e)",
-    "labelF": "Receleuse (5e)",
+    "label": "Receleur",
+    "labelF": "Receleuse",
     "class": {
       "id": "roublards"
     },
@@ -2667,8 +2667,8 @@
   {
     "id": "flagellant-5e",
     "type": "careers",
-    "label": "Flagellant (5e)",
-    "labelF": "Flagellante (5e)",
+    "label": "Flagellant",
+    "labelF": "Flagellante",
     "class": {
       "id": "itinerants"
     },
@@ -2713,8 +2713,8 @@
   {
     "id": "pilleur-de-tombes-5e",
     "type": "careers",
-    "label": "Pilleur de tombes (5e)",
-    "labelF": "Pilleuse de tombes (5e)",
+    "label": "Pilleur de tombes",
+    "labelF": "Pilleuse de tombes",
     "class": {
       "id": "roublards"
     },
@@ -2756,7 +2756,7 @@
   {
     "id": "garde-5e",
     "type": "careers",
-    "label": "Garde (5e)",
+    "label": "Garde",
     "class": {
       "id": "guerriers"
     },
@@ -2805,8 +2805,8 @@
   {
     "id": "sorcier-de-village-5e",
     "type": "careers",
-    "label": "Sorcier de village (5e)",
-    "labelF": "Sorcière de village (5e)",
+    "label": "Sorcier de village",
+    "labelF": "Sorcière de village",
     "class": {
       "id": "ruraux"
     },
@@ -2850,7 +2850,7 @@
   {
     "id": "herboriste-5e",
     "type": "careers",
-    "label": "Herboriste (5e)",
+    "label": "Herboriste",
     "class": {
       "id": "ruraux"
     },
@@ -2895,8 +2895,8 @@
   {
     "id": "chasseur-5e",
     "type": "careers",
-    "label": "Chasseur (5e)",
-    "labelF": "Chasseuse (5e)",
+    "label": "Chasseur",
+    "labelF": "Chasseuse",
     "class": {
       "id": "ruraux"
     },
@@ -2941,8 +2941,8 @@
   {
     "id": "enqueteur-5e",
     "type": "careers",
-    "label": "Enquêteur (5e)",
-    "labelF": "Enquêtrice (5e)",
+    "label": "Enquêteur",
+    "labelF": "Enquêtrice",
     "class": {
       "id": "citadins"
     },
@@ -2986,8 +2986,8 @@
   {
     "id": "entremetteur-5e",
     "type": "careers",
-    "label": "Entremetteur (5e)",
-    "labelF": "Entremetteuse (5e)",
+    "label": "Entremetteur",
+    "labelF": "Entremetteuse",
     "class": {
       "id": "roublards"
     },
@@ -3030,8 +3030,8 @@
   {
     "id": "chevalier-5e",
     "type": "careers",
-    "label": "Chevalier (5e)",
-    "labelF": "Chevalière (5e)",
+    "label": "Chevalier",
+    "labelF": "Chevalière",
     "class": {
       "id": "guerriers"
     },
@@ -3078,7 +3078,7 @@
   {
     "id": "juriste-5e",
     "type": "careers",
-    "label": "Juriste (5e)",
+    "label": "Juriste",
     "class": {
       "id": "lettres"
     },
@@ -3126,8 +3126,8 @@
   {
     "id": "marchand-5e",
     "type": "careers",
-    "label": "Marchand (5e)",
-    "labelF": "Marchande (5e)",
+    "label": "Marchand",
+    "labelF": "Marchande",
     "class": {
       "id": "citadins"
     },
@@ -3171,8 +3171,8 @@
   {
     "id": "messager-5e",
     "type": "careers",
-    "label": "Messager (5e)",
-    "labelF": "Messagère (5e)",
+    "label": "Messager",
+    "labelF": "Messagère",
     "class": {
       "id": "itinerants"
     },
@@ -3217,8 +3217,8 @@
   {
     "id": "mineur-5e",
     "type": "careers",
-    "label": "Mineur (5e)",
-    "labelF": "Mineuse (5e)",
+    "label": "Mineur",
+    "labelF": "Mineuse",
     "class": {
       "id": "ruraux"
     },
@@ -3261,7 +3261,7 @@
   {
     "id": "mystique-5e",
     "type": "careers",
-    "label": "Mystique (5e)",
+    "label": "Mystique",
     "class": {
       "id": "ruraux"
     },
@@ -3304,7 +3304,7 @@
   {
     "id": "noble-5e",
     "type": "careers",
-    "label": "Noble (5e)",
+    "label": "Noble",
     "class": {
       "id": "courtisans"
     },
@@ -3353,7 +3353,7 @@
   {
     "id": "nonne-5e",
     "type": "careers",
-    "label": "Nonne (5e)",
+    "label": "Nonne",
     "class": {
       "id": "lettres"
     },
@@ -3398,7 +3398,7 @@
   {
     "id": "hors-la-loi-5e",
     "type": "careers",
-    "label": "Hors-la-loi (5e)",
+    "label": "Hors-la-loi",
     "class": {
       "id": "roublards"
     },
@@ -3446,8 +3446,8 @@
   {
     "id": "colporteur-5e",
     "type": "careers",
-    "label": "Colporteur (5e)",
-    "labelF": "Colporteuse (5e)",
+    "label": "Colporteur",
+    "labelF": "Colporteuse",
     "class": {
       "id": "itinerants"
     },
@@ -3490,7 +3490,7 @@
   {
     "id": "medecin-5e",
     "type": "careers",
-    "label": "Médecin (5e)",
+    "label": "Médecin",
     "class": {
       "id": "lettres"
     },
@@ -3534,8 +3534,8 @@
   {
     "id": "nautonier-5e",
     "type": "careers",
-    "label": "Nautonier (5e)",
-    "labelF": "Nautonière (5e)",
+    "label": "Nautonier",
+    "labelF": "Nautonière",
     "class": {
       "id": "riverains"
     },
@@ -3579,8 +3579,8 @@
   {
     "id": "gladiateur-5e",
     "type": "careers",
-    "label": "Gladiateur (5e)",
-    "labelF": "Gladiatrice (5e)",
+    "label": "Gladiateur",
+    "labelF": "Gladiatrice",
     "class": {
       "id": "guerriers"
     },
@@ -3625,8 +3625,8 @@
   {
     "id": "pretre-5e",
     "type": "careers",
-    "label": "Prêtre (5e)",
-    "labelF": "Prêtresse (5e)",
+    "label": "Prêtre",
+    "labelF": "Prêtresse",
     "class": {
       "id": "lettres"
     },
@@ -3671,8 +3671,8 @@
   {
     "id": "spadassin-5e",
     "type": "careers",
-    "label": "Spadassin (5e)",
-    "labelF": "Spadassine (5e)",
+    "label": "Spadassin",
+    "labelF": "Spadassine",
     "class": {
       "id": "guerriers"
     },
@@ -3716,8 +3716,8 @@
   {
     "id": "ranconneur-5e",
     "type": "careers",
-    "label": "Rançonneur (5e)",
-    "labelF": "Rançonneuse (5e)",
+    "label": "Rançonneur",
+    "labelF": "Rançonneuse",
     "class": {
       "id": "roublards"
     },
@@ -3762,8 +3762,8 @@
   {
     "id": "ratier-5e",
     "type": "careers",
-    "label": "Ratier (5e)",
-    "labelF": "Ratière (5e)",
+    "label": "Ratier",
+    "labelF": "Ratière",
     "class": {
       "id": "citadins"
     },
@@ -3806,8 +3806,8 @@
   {
     "id": "patrouilleur-fluvial-5e",
     "type": "careers",
-    "label": "Patrouilleur fluvial (5e)",
-    "labelF": "Patrouilleuse fluviale (5e)",
+    "label": "Patrouilleur fluvial",
+    "labelF": "Patrouilleuse fluviale",
     "class": {
       "id": "riverains"
     },
@@ -3854,7 +3854,7 @@
   {
     "id": "femme-du-fleuve-5e",
     "type": "careers",
-    "label": "Femme du fleuve (5e)",
+    "label": "Femme du fleuve",
     "class": {
       "id": "riverains"
     },
@@ -3897,8 +3897,8 @@
   {
     "id": "patrouilleur-routier-5e",
     "type": "careers",
-    "label": "Patrouilleur routier (5e)",
-    "labelF": "Patrouilleuse routière (5e)",
+    "label": "Patrouilleur routier",
+    "labelF": "Patrouilleuse routière",
     "class": {
       "id": "itinerants"
     },
@@ -3944,7 +3944,7 @@
   {
     "id": "marin-5e",
     "type": "careers",
-    "label": "Marin (5e)",
+    "label": "Marin",
     "class": {
       "id": "riverains"
     },
@@ -3988,8 +3988,8 @@
   {
     "id": "erudit-5e",
     "type": "careers",
-    "label": "Érudit (5e)",
-    "labelF": "Érudite (5e)",
+    "label": "Érudit",
+    "labelF": "Érudite",
     "class": {
       "id": "lettres"
     },
@@ -4034,8 +4034,8 @@
   {
     "id": "eclaireur-5e",
     "type": "careers",
-    "label": "Éclaireur (5e)",
-    "labelF": "Éclaireuse (5e)",
+    "label": "Éclaireur",
+    "labelF": "Éclaireuse",
     "class": {
       "id": "ruraux"
     },
@@ -4080,8 +4080,8 @@
   {
     "id": "serviteur-5e",
     "type": "careers",
-    "label": "Serviteur (5e)",
-    "labelF": "Servante (5e)",
+    "label": "Serviteur",
+    "labelF": "Servante",
     "class": {
       "id": "courtisans"
     },
@@ -4124,8 +4124,8 @@
   {
     "id": "tueur-5e",
     "type": "careers",
-    "label": "Tueur (5e)",
-    "labelF": "Tueuse (5e)",
+    "label": "Tueur",
+    "labelF": "Tueuse",
     "class": {
       "id": "guerriers"
     },
@@ -4166,8 +4166,8 @@
   {
     "id": "contrebandier-5e",
     "type": "careers",
-    "label": "Contrebandier (5e)",
-    "labelF": "Contrebandière (5e)",
+    "label": "Contrebandier",
+    "labelF": "Contrebandière",
     "class": {
       "id": "riverains"
     },
@@ -4211,8 +4211,8 @@
   {
     "id": "soldat-5e",
     "type": "careers",
-    "label": "Soldat (5e)",
-    "labelF": "Soldate (5e)",
+    "label": "Soldat",
+    "labelF": "Soldate",
     "class": {
       "id": "guerriers"
     },
@@ -4261,8 +4261,8 @@
   {
     "id": "espion-5e",
     "type": "careers",
-    "label": "Espion (5e)",
-    "labelF": "Espionne (5e)",
+    "label": "Espion",
+    "labelF": "Espionne",
     "class": {
       "id": "courtisans"
     },
@@ -4307,8 +4307,8 @@
   {
     "id": "debardeur-5e",
     "type": "careers",
-    "label": "Débardeur (5e)",
-    "labelF": "Débardeuse (5e)",
+    "label": "Débardeur",
+    "labelF": "Débardeuse",
     "class": {
       "id": "riverains"
     },
@@ -4351,8 +4351,8 @@
   {
     "id": "voleur-5e",
     "type": "careers",
-    "label": "Voleur (5e)",
-    "labelF": "Voleuse (5e)",
+    "label": "Voleur",
+    "labelF": "Voleuse",
     "class": {
       "id": "roublards"
     },
@@ -4396,8 +4396,8 @@
   {
     "id": "bourgeois-5e",
     "type": "careers",
-    "label": "Bourgeois (5e)",
-    "labelF": "Bourgeoise (5e)",
+    "label": "Bourgeois",
+    "labelF": "Bourgeoise",
     "class": {
       "id": "citadins"
     },
@@ -4441,8 +4441,8 @@
   {
     "id": "villageois-5e",
     "type": "careers",
-    "label": "Villageois (5e)",
-    "labelF": "Villageoise (5e)",
+    "label": "Villageois",
+    "labelF": "Villageoise",
     "class": {
       "id": "ruraux"
     },
@@ -4485,8 +4485,8 @@
   {
     "id": "intendant-5e",
     "type": "careers",
-    "label": "Intendant (5e)",
-    "labelF": "Intendante (5e)",
+    "label": "Intendant",
+    "labelF": "Intendante",
     "class": {
       "id": "courtisans"
     },
@@ -4534,8 +4534,8 @@
   {
     "id": "pretre-guerrier-5e",
     "type": "careers",
-    "label": "Prêtre guerrier (5e)",
-    "labelF": "Prêtresse guerrière (5e)",
+    "label": "Prêtre guerrier",
+    "labelF": "Prêtresse guerrière",
     "class": {
       "id": "guerriers"
     },
@@ -4580,8 +4580,8 @@
   {
     "id": "milicien-5e",
     "type": "careers",
-    "label": "Milicien (5e)",
-    "labelF": "Milicienne (5e)",
+    "label": "Milicien",
+    "labelF": "Milicienne",
     "class": {
       "id": "citadins"
     },
@@ -4629,8 +4629,8 @@
   {
     "id": "sorcier-dissident-5e",
     "type": "careers",
-    "label": "Sorcier dissident (5e)",
-    "labelF": "Sorcière dissidente (5e)",
+    "label": "Sorcier dissident",
+    "labelF": "Sorcière dissidente",
     "class": {
       "id": "roublards"
     },
@@ -4675,8 +4675,8 @@
   {
     "id": "repurgateur-5e",
     "type": "careers",
-    "label": "Répurgateur (5e)",
-    "labelF": "Répurgatrice (5e)",
+    "label": "Répurgateur",
+    "labelF": "Répurgatrice",
     "class": {
       "id": "itinerants"
     },
@@ -4720,8 +4720,8 @@
   {
     "id": "sorcier-5e",
     "type": "careers",
-    "label": "Sorcier (5e)",
-    "labelF": "Sorcière (5e)",
+    "label": "Sorcier",
+    "labelF": "Sorcière",
     "class": {
       "id": "lettres"
     },
@@ -4764,8 +4764,8 @@
   {
     "id": "naufrageur-5e",
     "type": "careers",
-    "label": "Naufrageur (5e)",
-    "labelF": "Naufrageuse (5e)",
+    "label": "Naufrageur",
+    "labelF": "Naufrageuse",
     "class": {
       "id": "riverains"
     },

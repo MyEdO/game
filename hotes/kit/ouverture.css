@@ -15,7 +15,7 @@
 [data-piece="entrees"] [data-place="entrees/autres"]>:not(.plaque){flex:none}
 [data-piece="entrees"] .plaque>div{justify-content:flex-start}
 [data-piece="entrees"] :is(.reprise,.dernier){font-style:italic;font-size:14px;line-height:18px;color:#e6dabd;white-space:nowrap}
-[data-piece="entrees"] .reprise .rubrique{font-style:normal;color:#f0e2c2}
+[data-piece="entrees"] .reprise .rubrique{font-style:normal;color:var(--ivoire-doux)}
 [data-piece="entrees"] .filet{margin:8px 0}
 [data-piece="entrees"] .dernier{margin:2px 0 0 4px;color:#cfc2a4}
 [data-piece="outils"]{display:flex;gap:6px;justify-content:flex-end}

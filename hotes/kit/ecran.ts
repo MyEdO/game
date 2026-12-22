@@ -245,9 +245,10 @@ export const issueAuxPlaces = (texte: string, { suite = '', geste = '' } = {}): 
   issue(texte, { cle: 'issue', attrs: `data-piece="issue" ${place(CADRES.issue)}`, geste: placesEmpilees('issue', { suite: suite && `<p class="ombre"${releve("suite de l'issue")}>${suite}</p>`, geste }, 'issueAuxPlaces') });
 
 /** Le geste qui fait avancer le combat ou le clôt : le rond maître de son dessin `trace` sous son libellé `texte`, posé
- *  au rôle `fin-du-tour` ; `ferme` : éteint, il ne se presse pas ; `attrs`, ceux du rond. */
-export const rondDeFin = (trace: DessinDIcone, texte: string, { ferme = false, attrs = '' } = {}): string =>
-  `<div id="fin" class="${ferme ? 'ferme' : ''}" data-piece="fin-du-tour" ${place(CADRES['fin-du-tour'])} data-primitive="rondDeFin">${rond(trace, texte, attrs, 'maitre', { ferme })}<span class="rubrique ombre">${texte}</span></div>`;
+ *  au rôle `fin-du-tour` ; `ferme` : éteint, il ne se presse pas ; `attrs`, ceux du rond ;
+ *  `bulle`, son aide au survol ; `avis`, la bulle que son geste armé pose. */
+export const rondDeFin = (trace: DessinDIcone, texte: string, { ferme = false, attrs = '', bulle = '', avis = '' } = {}): string =>
+  `<div id="fin" class="${ferme ? 'ferme' : ''}" data-piece="fin-du-tour" ${place(CADRES['fin-du-tour'])} data-primitive="rondDeFin">${rond(trace, texte, attrs, 'maitre', { ferme, bulle })}<span class="rubrique ombre">${texte}</span>${avis}</div>`;
 
 /** Le fond d'un carton (récit, confirmation) : sa `vignette` (HTML déjà rendu), son titre et son sur-titre ; `texte`
  *  défile entre le titre et les gestes, qui restent au pied. Sans sceau à droite, le texte prend la largeur du titre
