@@ -4,7 +4,8 @@ import type { DemandeDeBati, ReponseDeBati } from './batiEnFond';
 
 const repondre = (reponse: ReponseDeBati, transfert: Transferable[] = []) => postMessage(reponse, { transfer: transfert });
 
-addEventListener('message', ({ data }: MessageEvent<DemandeDeBati>) => {
+const fil = globalThis as { addEventListener?: (type: 'message', ecouteur: (message: MessageEvent<DemandeDeBati>) => void) => void };
+fil.addEventListener?.('message', ({ data }) => {
   const [scene, decors] = data;
   const bati = atelierDuMonde(scene, decors, (part) => repondre({ part }));
   const lots = [...bati.lots, ...bati.portes.flatMap((p) => p.vantail ?? [])];
