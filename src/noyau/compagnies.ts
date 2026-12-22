@@ -98,6 +98,10 @@ export function effectifDesVoyageurs(s: EtatDesCompagnies, voyageurs: VoyageursD
 export const membresDebout = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): Combatant[] =>
   effectifDeLaCompagnie(s, id).filter((h) => !isOutOfAction(h, catalogueDu(s)));
 
+/** La compagnie `c` est-elle en lice : un membre debout (`membresDebout`) et pas vaincue à son lieu
+ *  (`Compagnie.vaincue`) ; elle prend part aux rencontres, menace, prend un lieu. MyEdO/game#6081 */
+export const enLice = (s: Jeu, c: Compagnie): boolean => !c.vaincue && membresDebout(s, c.id).length > 0;
+
 /** Les membres à refaire de la compagnie `id` : son effectif vivant (`effectifDeLaCompagnie`) hors de combat
  *  (`isOutOfAction`) que le repos refuse de soigner pour privation (`refusDeRecuperation`), sous le catalogue de `s`.
  *  Lu par le repli du tour de campagne. LDB 18 l.338 ; MyEdO/game#6112 */

@@ -79,6 +79,7 @@ import {
 } from './rollSeam';
 import { rangeesDuRound, roundsOuverts } from './progresEtendu';
 import { garanti } from '../lib/garanti';
+import { getTestPolicy } from '../engine/testPolicy';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { aiDriven, canFixDie, decidingSeat, influencesLocally, intentAllowedFor, withActingSeat } from './netOwnership';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -618,6 +619,16 @@ export function secondReadOf(second: CascadeSecondRead | undefined, result: Casc
     sl: b.sl,
     success: b.success,
   };
+}
+
+/** Le Test opposé de deux étapes jetées, `attaque` contre `defense`, chacune son issue entière (`issueEntiere`) : le juge
+ *  (`resolveOpposed`) et les deux Tests qu'il a lus. LDB 12 l.160 ; CRB 024 l.83 */
+export function issueOpposee(attaque: CascadeStep, defense: CascadeStep, cat: Catalogue) {
+  const [a, d] = [attaque, defense].map((etape) => {
+    const r = issueEntiere(etape);
+    return hydrateTR({ ...garanti(estJete(r) ? r : undefined, etape.id, 'Test opposé jeté'), base: etape.base }, cat);
+  });
+  return { ...resolveOpposed(a, d, getTestPolicy(cat), 'attaquant'), a, d };
 }
 
 /** L'issue ENTIÈRE du jet d'une étape ou d'une rangée `p` : un Test combiné (`second`) n'est réussi que si ses deux

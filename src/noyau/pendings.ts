@@ -4,6 +4,7 @@
  * Le store les ré-exporte (les imports existants `from './store'` restent valides).
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
+import type { IdDeCompagnie } from './designations';
 import type { IconId } from '../data/schemas/icons';
 import type {
   CharKey,
@@ -1562,6 +1563,8 @@ export type Cloture =
   | { verbe: 'finirLeTrajet'; compagnie: string }
   /** La clôture du tour de campagne après ses bras de fer (`tourDeCampagne.ts`). MyEdO/game#7191 */
   | { verbe: 'cloreLeTour' }
+  /** Les chasses du tour (`noyau/chasse.ts`), des compagnies `chasseurs`, toutes par défaut. MyEdO/game#7467 */
+  | { verbe: 'chasserLeTour'; chasseurs?: readonly IdDeCompagnie[] }
   /** Les gestes de la justice du tour (`noyau/justiceDuTour.ts`), `gestes` absent : à relever, puis la clôture du tour.
    *  MyEdO/game#7420 */
   | { verbe: 'jugerLeTour'; gestes?: readonly import('./justiceDuTour').GesteDeJustice[] }
@@ -1681,7 +1684,7 @@ export interface CascadeStepMeta {
     | PendingHeal | PendingSurgery
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
-    | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | undefined;
+    | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | import('./chasse').ActeDeChasse | undefined;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `testDeclenche`,
@@ -1723,6 +1726,8 @@ export interface CascadeStepMeta {
   /** Les compagnies du camp dont l'étape jette le Test : un camp d'un bras de fer du tour (`tourDeCampagne.ts`).
    *  MyEdO/game#7191 */
   compagnies?: string[];
+  /** L'acte de la chasse que juge la paire de l'étape (`noyau/chasse.ts`). MyEdO/game#7467 */
+  chasse?: import('./chasse').ActeDeChasse;
   /** CRB 038 l.13. Les données de la journée restent propres au porteur. */
   journeeDeRepos?: boolean;
   repriseDuRepos?: import('./restFlow').RepriseDuRepos;

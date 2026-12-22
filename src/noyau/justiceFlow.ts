@@ -8,12 +8,14 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Compagnie, Detenu, Jeu, Peine } from './etat';
 import type { ScheduledEffect } from './pendings';
+import type { IdDeCompagnie } from './designations';
 import type { Combatant } from '../engine/types';
 import type { OpDeLaJustice } from '../engine/faitsDOp';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Geole } from '../data/schemas/grammaire/justice';
 import type { ContexteDuMonde } from './opsDuMonde';
-import { avecLeDelit, horsLaLoiAu, sansLeDelit, type Casier } from '../engine/justice';
+import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { avecLeDelit, avecLeMandat, horsLaLoiAu, sansLeDelit, type Casier } from '../engine/justice';
 import { entreeDeDonnee, type Designe, type EntreeDuJournal } from '../engine/journal';
 import { resolveFormula } from '../engine/formule';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -37,7 +39,7 @@ import {
 } from './compagnies';
 import { faitsDuMouvement, payFromGroup } from './bourseFlow';
 import { ecrireActeur } from './monde/combatants';
-import { arcsDesRoutes, designeLeLieu, distancesDepuis, placeById, routesFrom, type WorldMap } from './worldMap';
+import { arcsDesRoutes, designeLeLieu, distancesDepuis, placeById, routesFrom } from './worldMap';
 
 /** Où se tient le héros de la place `place` : la geôle d'un détenu, le lieu de sa compagnie, ou, en marche au tour de
  *  campagne, celui d'où elle est partie ; `undefined` hors de la carte. */
@@ -57,19 +59,28 @@ export function lieuDuHeros(s: Jeu & CatalogueDeLaPartie, heroId: string): RefDe
 export const patrouilleAuLieu = (s: Jeu & CatalogueDeLaPartie, lieu: RefDeLieu['lieu']): boolean => s.compagnies.some((c) =>
   c.position?.lieu === lieu && !c.vaincue && entreeDe('factions', c.faction, catalogueDu(s))?.justice !== undefined && membresDebout(s, c.id).length > 0);
 
-/** L'établissement du lieu `lieu` dont la sorte garde des prisonniers à la geôle `geole`. */
-function geoleDuLieu(s: Jeu & CatalogueDeLaPartie, carte: WorldMap, lieu: RefDeLieu['lieu'], geole: Geole): RefDeLieu | undefined {
-  const service = placeById(carte, lieu)?.services?.find((sv) => entreeDe('lieuxServices', sv.kind.id, catalogueDu(s))?.geole === geole);
-  return service && { lieu, etablissement: service.id };
+/** L'établissement du lieu `lieu` dont la sorte est de celles qu'admet `admet`. */
+export function etablissementDuLieu(s: Pick<Jeu, 'worldMap'> & Partial<CatalogueDeLaPartie>, lieu: RefDeLieu['lieu'], admet: (sorte: EntreeDuDataset<'lieuxServices'>) => boolean): Required<RefDeLieu> | undefined {
+  const service = s.worldMap && placeById(s.worldMap, lieu)?.services?.find((sv) => {
+    const sorte = entreeDe('lieuxServices', sv.kind.id, catalogueDu(s));
+    return sorte !== undefined && admet(sorte);
+  });
+  return service ? { lieu, etablissement: service.id } : undefined;
 }
 
-/** La geôle `geole` la plus proche de `depuis` par les routes de la carte (`distancesDepuis`), à égalité par id de lieu ; à
- *  défaut de prison, un poste ; à défaut, `depuis`. DSLF 085 l.11 */
-function geoleLaPlusProche(s: Jeu & CatalogueDeLaPartie, depuis: RefDeLieu, geole: Geole): RefDeLieu {
+/** L'établissement d'une sorte qu'admet `admet` le plus proche de `depuis` par les routes de la carte
+ *  (`distancesDepuis`), à égalité par id de lieu ; `undefined` sans lui. */
+function etablissementLePlusProche(s: Jeu & CatalogueDeLaPartie, depuis: RefDeLieu, admet: Parameters<typeof etablissementDuLieu>[2]): Required<RefDeLieu> | undefined {
   const carte = garanti(s.worldMap, depuis.lieu, 'carte du lieu');
   const { distance } = distancesDepuis(depuis.lieu, (l) => arcsDesRoutes(routesFrom(carte, l), l, (r) => r.km));
   const lieux = [...distance].sort(([a, x], [b, y]) => x - y || (a < b ? -1 : 1)).map(([l]) => l);
-  const trouvee = (g: Geole) => lieux.map((l) => geoleDuLieu(s, carte, l, g)).find((ref) => ref !== undefined);
+  return lieux.map((l) => etablissementDuLieu(s, l, admet)).find((ref) => ref !== undefined);
+}
+
+/** La geôle `geole` la plus proche de `depuis` (`etablissementLePlusProche`) ; à défaut de prison, un poste ; à défaut,
+ *  `depuis`. DSLF 085 l.11 */
+function geoleLaPlusProche(s: Jeu & CatalogueDeLaPartie, depuis: RefDeLieu, geole: Geole): RefDeLieu {
+  const trouvee = (g: Geole) => etablissementLePlusProche(s, depuis, (sorte) => sorte.geole === g);
   return trouvee(geole) ?? (geole === 'prison' ? trouvee('poste') : undefined) ?? depuis;
 }
 
@@ -151,8 +162,33 @@ export function liberer(get: Get, set: SetFn, detenu: Detenu): EntreeDuJournal[]
   return heros.dead ? [] : [entree({ nature: 'liberation', nom: nomDe(heros), lieu: designeLeLieu(s.worldMap, detenu.lieu.lieu).nom })];
 }
 
+/** Remet le héros `id` à la réserve de la compagnie `compagnie`, sans logement, où qu'il soit. DSLF 102 */
+export function remettreALaCompagnie(get: Get, set: SetFn, id: string, compagnie: IdDeCompagnie): void {
+  const { heros } = garanti(placeDuHeros(get(), id), id, 'héros remis');
+  const sans = sansSaPlace(get(), id);
+  set({ ...sans, compagnies: avecLaReserve(sans.compagnies, compagnie, (r) => [...r, { heros, lieu: null }]) });
+}
+
+/** L'op `mandat` `o` contre le héros de la place `place` : sous un `poseur`, ou pour le délit dont il répond, un mandat de
+ *  plus à son casier (`avecLeMandat`), au tableau d'annonces le plus proche (`etablissementLePlusProche`). DSLF 102 ;
+ *  DSLF 104 l.67-90 ; MyEdO/game#7467 */
+function rechercher(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'mandat' }>, place: PlaceDuHeros, ctx: ContexteDuMonde): EntreeDuJournal[] {
+  const s = get();
+  const { heros } = place;
+  const ici = lieuDeLaPlace(s, place);
+  const gravite = o.poseur ? undefined : heros.casier?.gravite;
+  const tableau = ici && etablissementLePlusProche(s, ici, (sorte) => sorte.affiche === true);
+  if (!tableau || (!o.poseur && !gravite)) return [];
+  const prime = (f: typeof o.vivant) => Math.max(1, Math.round(resolveFormula(f.brass, heros, ctx.rng)));
+  const vivant = prime(o.vivant);
+  ecrireLeCasier(get, set, heros, (c) => avecLeMandat(c, {
+    lieu: tableau.lieu, vivant, ...(o.mort ? { mort: prime(o.mort) } : {}), ...(gravite ? { gravite } : {}), ...(o.poseur ? { poseur: o.poseur.id } : {}),
+  }));
+  return [entree({ nature: 'mandat', nom: nomDe(heros), lieu: designeLeLieu(s.worldMap, tableau.lieu).nom, montant: vivant })];
+}
+
 /** Le casier du héros `heros` passé par `changer`. */
-const ecrireLeCasier = (get: Get, set: SetFn, heros: Combatant, changer: (c: Casier | undefined) => Casier): void =>
+export const ecrireLeCasier = (get: Get, set: SetFn, heros: Combatant, changer: (c: Casier | undefined) => Casier): void =>
   set(ecrireActeur(get(), heros.id, (h) => ({ ...h, casier: changer(h.casier) })));
 
 /** Le délit de l'op `o`, dont répond le héros de la place `place` : au tour de campagne, un fait du tour, qui ne nomme sa
@@ -194,6 +230,7 @@ export function jouerLOpDeLaJustice(get: Get, set: SetFn, o: OpDeLaJustice, hero
       return [entree({ nature: 'horsLaLoi', nom, lieu: designeLeLieu(s.worldMap, lieu).nom })];
     }
     case 'emprisonner': return emprisonner(get, set, o, place, ctx);
+    case 'mandat': return rechercher(get, set, o, place, ctx);
   }
 }
 

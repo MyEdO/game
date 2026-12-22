@@ -3774,7 +3774,7 @@
      {
       "id": "tableau-de-la-place",
       "kind": {
-       "id": "place"
+       "id": "tableau-d-annonces"
       },
       "label": "Le tableau de la place",
       "offres": [
@@ -3899,6 +3899,9 @@
        }
       ]
      }
+    ],
+    "presences": [
+     "deserteurs"
     ],
     "compagnies": [
      {

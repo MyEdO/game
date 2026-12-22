@@ -351,6 +351,10 @@ export interface Objective {
    *  minute de la première relecture vraie, effacée à une relecture fausse ; seul écrivain de `depuis`,
    *  `solderLesObjectifsAtteints`. Forme de la pose datée de `DureeDeLaPose`. MyEdO/game#7216 */
   tenue?: { minutes: number; depuis?: number };
+  /** La chasse à un recherché : le héros `cible` et le lieu `lieu` de son mandat (`Casier.mandats`), figés par l'Effet
+   *  `setObjective` ; `refus`, il ne s'est pas rendu et se bat (`noyau/chasse.ts`). Le mandat clos, l'objectif échoue.
+   *  MyEdO/game#7467 */
+  mandat?: { cible: IdDeHerosPlace; lieu: IdDeLieu; refus?: true };
 }
 
 /** Les objectifs `a` et `b` ont-ils la même clé : même porteur, de la même branche, même `id`. Égalité UNIQUE de la pile

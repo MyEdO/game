@@ -250,6 +250,13 @@ const LIVRE_TESTS: Required<TestsDuCoeur> = {
     initier: { skill: 'intimidation', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166' },
     'tenir-tete': { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166' },
   },
+  'chasse-a-l-homme': {
+    sommer: { skill: 'intimidation', difficulty: 'tresDifficile', ref: 'DSLF 104 l.19' },
+    'sommer-sous-termes-favorables': { skill: 'intimidation', difficulty: 'intermediaire', ref: 'DSLF 104 l.19' },
+    'refuser-de-se-rendre': { skill: 'calme', difficulty: 'intermediaire', ref: 'DSLF 104 l.19 ; LDB 12 l.166 (maison)' },
+    poursuivre: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'DSLF 104 l.17 ; LDB 12 l.166 (maison)' },
+    fuir: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'DSLF 104 l.17 ; LDB 12 l.166 (maison)' },
+  },
   'traitement-des-maladies': { 'protection-du-soignant': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 09 l.265, l.269 (maison)' } },
 };
 

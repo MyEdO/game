@@ -309,6 +309,18 @@
     "icon": "scenario/puits"
   },
   {
+    "id": "tableau-d-annonces",
+    "type": "lieux-services",
+    "label": "Tableau d’annonces",
+    "icon": "fichier/note",
+    "affiche": true,
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 106,
+      "note": "DSLF 102 l.9"
+    }
+  },
+  {
     "id": "ferme",
     "type": "lieux-services",
     "label": "Ferme",

@@ -1,17 +1,32 @@
 /**
  * LE CASIER D'UN HÉROS (`Combatant.casier`), en fonctions pures : le délit dont il répond, ses condamnations et les lieux
- * qui l'ont mis hors la loi. DSLF 085, 090, 095, 097 ; MyEdO/game#7420
+ * qui l'ont mis hors la loi, les mandats qui le recherchent. DSLF 085, 090, 095, 097, 102 ; MyEdO/game#7420 ;
+ * MyEdO/game#7467
  */
 import { graviteSchema, type Gravite, type IssueDuDelit } from '../data/schemas/grammaire/justice';
+import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
 
+/** Un mandat contre un héros : `lieu`, celui dont le tableau l'affiche et où sa prime se touche ; `vivant` et `mort`, la
+ *  prime en sous de cuivre selon l'état où il est rendu, dû vivant sans `mort` ; `gravite`, le délit dont il répondra pris ;
+ *  `poseur`, la faction qui paie, le tribunal sans elle. DSLF 102 l.21-25 ; DSLF 104 l.24 */
+export interface Mandat {
+  lieu: IdDeLieu;
+  vivant: number;
+  mort?: number;
+  gravite?: Gravite;
+  poseur?: Id<'faction'>;
+}
+
 /** Ce que la justice retient d'un héros. `gravite` : le délit dont il répond, absent s'il ne répond de rien ; `flagrant` :
- *  commis au grand jour ; `condamnations` : leur nombre ; `horsLaLoi` : les lieux qui l'ont mis hors la loi. */
+ *  commis au grand jour ; `condamnations` : leur nombre ; `horsLaLoi` : les lieux qui l'ont mis hors la loi ; `mandats` : ceux
+ *  qui courent contre lui, un par lieu. */
 export interface Casier {
   gravite?: Gravite;
   flagrant?: true;
   condamnations?: number;
   horsLaLoi?: readonly IdDeLieu[];
+  mandats?: readonly Mandat[];
 }
 
 /** Le rang de la gravité `g`, 1 pour la moindre. */
@@ -23,11 +38,13 @@ export const avecLeDelit = (c: Casier | undefined, gravite: Gravite, flagrant?: 
 });
 
 /** Le casier `c` dont le délit est soldé à l'issue `issue` : coupable, il compte une condamnation de plus ; acquitté, nul lieu
- *  ne le tient plus hors la loi. DSLF 085 l.11 ; DSLF 088 l.19 ; DSLF 097 l.9 */
+ *  ne le tient plus hors la loi ; jugé, coupable ou non, aucun mandat du tribunal ne court plus contre lui. DSLF 085 l.11 ;
+ *  DSLF 088 l.19 ; DSLF 097 l.9 */
 export function sansLeDelit(c: Casier | undefined, issue: IssueDuDelit): Casier {
-  const { gravite: _gravite, flagrant: _flagrant, horsLaLoi, ...reste } = c ?? {};
+  const { gravite: _gravite, flagrant: _flagrant, horsLaLoi, mandats, ...reste } = c ?? {};
+  const courent = issue === 'ignore' ? mandats : mandats?.filter((m) => m.poseur !== undefined);
   return {
-    ...reste, ...(horsLaLoi && issue !== 'acquitte' ? { horsLaLoi } : {}),
+    ...reste, ...(courent?.length ? { mandats: courent } : {}), ...(horsLaLoi && issue !== 'acquitte' ? { horsLaLoi } : {}),
     ...(issue === 'coupable' ? { condamnations: (reste.condamnations ?? 0) + 1 } : {}),
   };
 }
@@ -35,6 +52,18 @@ export function sansLeDelit(c: Casier | undefined, issue: IssueDuDelit): Casier 
 /** Le casier `c` mis hors la loi au lieu `lieu`. DSLF 095 l.17 */
 export const horsLaLoiAu = (c: Casier | undefined, lieu: IdDeLieu): Casier =>
   (c?.horsLaLoi?.includes(lieu) ? c : { ...c, horsLaLoi: [...c?.horsLaLoi ?? [], lieu] });
+
+/** Le casier `c` sous le mandat `mandat` : un seul par lieu, la prime la plus haute gardée. DSLF 102 */
+export function avecLeMandat(c: Casier | undefined, mandat: Mandat): Casier {
+  const ici = c?.mandats?.find((m) => m.lieu === mandat.lieu);
+  return ici && ici.vivant >= mandat.vivant ? c! : { ...c, mandats: [...c?.mandats?.filter((m) => m !== ici) ?? [], mandat] };
+}
+
+/** Le casier `c` d'un héros pris : il ne court plus de mandat contre lui. */
+export function sansMandat(c: Casier | undefined): Casier {
+  const { mandats: _mandats, ...reste } = c ?? {};
+  return reste;
+}
 
 /** Le casier `c` porte-t-il tout ce que nomme `lu` : un délit au moins de cette gravité, commis au grand jour, une
  *  condamnation. */

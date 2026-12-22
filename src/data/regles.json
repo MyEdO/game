@@ -8938,5 +8938,110 @@
       "note": "DSLF 085 « Caught by the Watch »"
     },
     "maison": "Un délit se paie : le Guet le voit ou non, interpelle, se laisse soudoyer ou non, punit dans la rue ou arrête, et le procès rend sa peine. Un détenu quitte sa compagnie jusqu’à sa libération ; il est gardé à la geôle la plus proche par les routes. Les tables de la justice (présence du Guet, interpellation, intégrité, sanction, procès, peines) portent chacune leurs valeurs maison (MyEdO/game#7420)."
+  },
+  {
+    "id": "chasse-a-l-homme",
+    "type": "regles",
+    "label": "La chasse à l’homme",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "104",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "capture",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "eb15a55aec64ced9"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 107,
+      "note": "DSLF 104 « Capture »"
+    },
+    "maison": "Au tour de campagne, la compagnie qui porte un mandat et se tient au lieu du recherché le somme de se rendre : Test opposé d’Intimidation contre Calme, chaque chasseur debout aidant au Test de groupe. Les termes sont favorables quand la charge est Modérée au plus, ou absente ; à ce même seuil, qui ne se rend pas fuit, et la poursuite est un Test opposé d’Athlétisme ; au-delà, il se bat au tour suivant. À terre sans compagnon debout, il est pris sans jet. Un captif est remis à la geôle la plus proche, ou à la compagnie qui paie ; la prime se touche au lieu du mandat. Tuer qui était dû vivant perd la prime et vaut une accusation de meurtre. Un visage détruit n’ôte pas la prime. Le dernier héros vivant du groupe n’est jamais pris (MyEdO/game#7467).",
+    "tests": [
+      {
+        "id": "sommer",
+        "label": "Sommer de se rendre",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.19"
+        },
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "tresDifficile"
+        }
+      },
+      {
+        "id": "sommer-sous-termes-favorables",
+        "label": "Sommer de se rendre, à des termes favorables",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.19"
+        },
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "refuser-de-se-rendre",
+        "label": "Refuser de se rendre",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.19"
+        },
+        "maison": "Le livre ne donne de difficulté qu’à l’Intimidation : le Calme qui s’y oppose est Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "poursuivre",
+        "label": "Rattraper le fuyard",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.17"
+        },
+        "maison": "Le livre dit la poursuite sans son Test : l’Athlétisme de la fuite devant le Guet (DSLF 084 l.45), Intermédiaire (+0) (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "fuir",
+        "label": "Semer les chasseurs",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.17"
+        },
+        "maison": "Le livre dit la poursuite sans son Test : l’Athlétisme de la fuite devant le Guet (DSLF 084 l.45), Intermédiaire (+0) (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
   }
 ]

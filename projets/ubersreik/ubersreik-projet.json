@@ -41817,6 +41817,13 @@
       "label": "Le Sprichstumpf"
      },
      {
+      "id": "tableau-de-la-marktplatz",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Le tableau de la Marktplatz"
+     },
+     {
       "id": "theatre-des-varietes",
       "kind": {
        "id": "spectacle"
@@ -41831,12 +41838,22 @@
       "label": "Le Poste du Guet"
      }
     ],
+    "presences": [
+     "chasseurs-de-primes"
+    ],
     "compagnies": [
      {
       "label": "La patrouille du poste de la Marktplatz",
       "profil": "patrouille-du-guet",
       "faction": {
        "id": "guet-d-ubersreik"
+      }
+     },
+     {
+      "label": "Les chasseurs de primes de la Marktplatz",
+      "profil": "chasseurs-de-primes",
+      "faction": {
+       "id": "chasseurs-de-primes"
       }
      }
     ],

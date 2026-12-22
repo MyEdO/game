@@ -267,6 +267,7 @@ import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage, r
 import { espacesDEquipageOccupes } from './carriers';
 import { marinsDuRole } from '../engine/shipCritical';
 import { garanti } from '../lib/garanti';
+import { chasseEncore } from './mandats';
 import { humanizeFlowSentence } from './codex/humanize';
 import { humanizeRefus } from './codex/refus';
 import { ajouterLaPossession } from './possessionsFlow';
@@ -2541,7 +2542,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         ...(montantAuSolde === undefined ? {} : { montantAuSolde }),
       };
       const tenue = e.pendantJours === undefined ? {} : { tenue: { minutes: e.pendantJours * MINUTES_PER_DAY } };
-      poserLObjectif(env.get, env.set, { id: e.id, titre: e.titre, text: texte, deadline, ...(e.quand ? { quand: e.quand } : {}), ...(porteur ? { porteur } : {}), ...paie, ...(e.auSolde ? { auSolde: e.auSolde } : {}), ...tenue });
+      poserLObjectif(env.get, env.set, { id: e.id, titre: e.titre, text: texte, deadline, ...(e.quand ? { quand: e.quand } : {}), ...(porteur ? { porteur } : {}), ...paie, ...(e.auSolde ? { auSolde: e.auSolde } : {}), ...tenue, ...(e.mandat ? { mandat: e.mandat } : {}) });
     },
   },
   poserAmbition: {
@@ -3526,8 +3527,8 @@ export function applyEffects(get: Get, set: SetFn, effects: Effect[], sl?: numbe
 
 /** ÉCRIVAIN UNIQUE de la pile des objectifs : pose `objectif` à sa clé (`memeCleDObjectif`), qu'il remplace et remonte en
  *  fin de pile, et le dit au journal, son porteur désigné (`designeLePorteur`) hors de la partie. Effets `setObjective` et
- *  `poserAmbition`. #238 ; MyEdO/game#7017 ; MyEdO/game#7019 ; MyEdO/game#7020 */
-function poserLObjectif(get: Get, set: SetFn, objectif: Objective): void {
+ *  `poserAmbition`, prime d'un mandat rempli. #238 ; MyEdO/game#7017 ; MyEdO/game#7019 ; MyEdO/game#7020 */
+export function poserLObjectif(get: Get, set: SetFn, objectif: Objective): void {
   set((s: Jeu) => ({ objectives: [...s.objectives.filter((o) => !memeCleDObjectif(o, objectif)), objectif] }));
   const s = get();
   s.ecrireAuJournal(entreeDePiste({
@@ -3618,8 +3619,8 @@ export const contexteDuPorteur = (s: Jeu, p: PorteurDObjectif | undefined): Cond
 };
 
 /** Relit chaque objectif de la pile au contexte de son porteur (`contexteDuPorteur`), dans l'ordre : son `quand` vrai, il est atteint, à tenue
- *  (`Objective.tenue`) seulement vrai à chaque relecture depuis au moins ses `minutes` ; son échéance passée, ou son
- *  porteur absent, il échoue. La minute `tenue.depuis` se pose à la première relecture vraie et s'efface à une fausse,
+ *  (`Objective.tenue`) seulement vrai à chaque relecture depuis au moins ses `minutes` ; son échéance passée, son
+ *  porteur absent, ou sa chasse finie (`chasseEncore`), il échoue. La minute `tenue.depuis` se pose à la première relecture vraie et s'efface à une fausse,
  *  l'état écrit seulement quand elle change, la pile dans son ordre. Une compagnie est absente hors des compagnies, un
  *  héros mort ou sans place. #5213 ; MyEdO/game#7017 ; MyEdO/game#7019 ; MyEdO/game#7216 */
 function solderLesObjectifsAtteints(get: Get, set: SetFn): void {
@@ -3637,7 +3638,7 @@ function solderLesObjectifsAtteints(get: Get, set: SetFn): void {
     return { o: { ...o, tenue: v ? { ...tenue, depuis: etat.gameTime } : tenue }, v };
   });
   if (relus.some(({ o }, i) => o !== etat.objectives[i])) set({ objectives: relus.map(({ o }) => o) });
-  const echoue = (o: Objective) => (o.deadline !== undefined && etat.gameTime > o.deadline) || !present(o);
+  const echoue = (o: Objective) => (o.deadline !== undefined && etat.gameTime > o.deadline) || !present(o) || !chasseEncore(etat, o);
   const atteints = relus.filter(({ o, v }) => v && (!o.tenue || etat.gameTime - o.tenue.depuis! >= o.tenue.minutes)).map(({ o }) => o);
   solderLesObjectifs(get, set, atteints);
   // Un `auSolde` joué ci-dessus a pu retirer un objectif de la pile. MyEdO/game#7093
@@ -3668,11 +3669,14 @@ function annoncerLesContrats(get: Get, set: SetFn): void {
 /** Couture UNIQUE des Conditions d'état authorées (#717, #5213) : le `quand` d'un objectif, les contrats ouverts au groupe
  *  (`annoncerLesContrats`) puis la CLÔTURE du chapitre se relisent à la fin de CHAQUE verbe de premier niveau
  *  (`partie.ts`, `appeler`), jamais par un branchement chez un écrivain de fait (un `when` peut porter sur l'horloge, la
- *  bourse, le groupe autant que sur un drapeau). L'invité n'a pas l'autorité du jeu. MyEdO/game#7018 */
+ *  bourse, le groupe autant que sur un drapeau). L'invité n'a pas l'autorité du jeu ; tant qu'une rencontre du tour attend, objectifs et contrats
+ *  se relisent à son issue, au monde et jamais dans sa partie dérivée (`partieDeLaRencontre`). MyEdO/game#7018 ; MyEdO/game#7467 */
 export function relireLesConditionsDEtat(get: Get, set: SetFn): void {
   if (get().net.mode === 'invite') return;
-  solderLesObjectifsAtteints(get, set);
-  annoncerLesContrats(get, set);
+  if (!get().tourDeCampagne?.rencontres.length) {
+    solderLesObjectifsAtteints(get, set);
+    annoncerLesContrats(get, set);
+  }
   armChapterRecapIfDue(get, set);
 }
 

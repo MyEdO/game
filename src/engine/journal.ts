@@ -87,6 +87,8 @@ type DetailDeDonnee =
   | { nature: 'liberation' | 'horsLaLoi'; nom: PlayerText; lieu: string }
   | { nature: 'acquittement'; nom: PlayerText }
   | { nature: 'condamnation'; nom: PlayerText; gravite: Gravite }
+  /** Le héros `nom` recherché contre une prime de `montant` sous de cuivre, affichée au lieu `lieu`. DSLF 102 */
+  | { nature: 'mandat'; nom: PlayerText; lieu: string; montant: number }
   /** Le héros `nom` rejoint un établissement, ou son quota : payé ou resté dû de `montant` sous de cuivre, ou acquitté par
    *  son travail. DSLF 061 l.11 ; MCLB 06 l.88 */
   | { nature: 'adhesion'; nom: PlayerText; lieu: PlayerText; fait: 'rejoint' | 'acquitte' }
@@ -277,6 +279,11 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'oubli'; compagnie: Designe; membres: readonly Designe[] }
   | { genre: 'reponse-rentree'; compagnie: Designe; lieu: Designe }
   | { genre: 'delit'; acte: Designe; lieu: Designe; auteur?: Designe }
+  /** La chasse de la compagnie `chasseur` au recherché `cible` (`noyau/chasse.ts`) : il est pris ; tué, la prime
+   *  due ; tué quand il était dû vivant ; enfui ; ou il se battra. `justice` : pris, il en répond à la justice ; perdu, son
+   *  meurtrier.
+   *  DSLF 102 l.21-25 ; DSLF 104 l.15-29 */
+  | { genre: 'chasse'; chasseur: Designe; cible: Designe; issue: 'pris' | 'mort' | 'perdu' | 'fuite' | 'refus'; justice?: true }
 );
 
 /** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */

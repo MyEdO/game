@@ -2670,6 +2670,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'horsLaLoi':
       case 'emprisonner':
       case 'liberer':
+      case 'mandat':
       case 'attaquesSubies':
       case 'perteDeBourse':
       case 'revenusDIntermede':

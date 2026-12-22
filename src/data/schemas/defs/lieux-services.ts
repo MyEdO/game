@@ -71,6 +71,9 @@ const doc = document(
     evenements: z.array(rangeeDuMonde).min(1).max(2).optional(),
     /** Ce qu'un établissement de cette sorte garde de prisonniers (op `emprisonner`). DSLF 085 l.11, l.15 */
     geole: geoleSchema.optional(),
+    /** Un établissement de cette sorte affiche les primes des mandats de son lieu (`offresDesMandats`, `noyau/mandats.ts`).
+     *  DSLF 102 l.9 */
+    affiche: z.literal(true).optional(),
   },
   {
     hostLine: { label: 'Réplique d’accueil', hint: 'Phrase dite par l’interlocuteur statique du service' },
@@ -89,6 +92,7 @@ const doc = document(
     siege: { label: 'Siège', hint: 'Qui tient un établissement de cette sorte en fonction dirige le lieu, tant que la condition y est vraie' },
     creanciers: { label: 'Créanciers', hint: 'Les créanciers au choix des héros qui empruntent sur le crédit d’un niveau', texte: { regime: 'designation' } },
     geole: { label: 'Geôle', hint: 'Les prisonniers que garde un établissement de cette sorte' },
+    affiche: { label: 'Affiche les primes', hint: 'Les mandats du lieu s’y prennent, chacun un contrat' },
     evenements: { label: 'Événements', hint: 'Les Événements de la sorte, joués à la place des Événements alternatifs d’une Entreprise' },
   },
   {

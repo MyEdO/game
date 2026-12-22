@@ -1,0 +1,323 @@
+/**
+ * LA CHASSE À L'HOMME (MyEdO/game#7467) : le mandat d'un recherché s'affiche au tableau d'annonces le plus proche, s'y prend
+ * en contrat, et à la clôture du tour la compagnie au lieu de sa cible la somme : elle se rend, fuit ou se bat ; prise ou
+ * tuée, la prime due se touche au lieu du mandat. DSLF 102 ; DSLF 104 l.15-29 ; LDB 12 l.160.
+ *
+ * Carte (`tourDeCampagne.testkit.ts`), sorte d'établissement et factions DÉCLARÉES ; l'issue des Tests posée par le
+ * modulateur des jets, qui fixe le d100 de chacun.
+ */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { auSiege } from '../hote/geste.testkit';
+import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
+import { ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe } from '../hote/partie';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { etablissementDeTest } from '../engine/lieuDeTest.testkit';
+import { factionDeTest } from '../engine/factionsDeTest.testkit';
+import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { fromBrass, toBrass } from '../engine/money';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { poserLesDes } from '../engine/desDesTests.testkit';
+import { garanti } from '../lib/garanti';
+import { chasserLeTour, remplirAuCombat } from './chasse';
+import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
+import { compagnieParId, ID_DE_LA_COMPAGNIE_DU_GROUPE, placeDuHeros } from './compagnies';
+import { engage } from './creation/engagement.testkit';
+import { contratsOuverts, lieuxDesContrats } from './lieuFlow';
+import { compagniesQuiRefusent, lieuxDeLaCible, mandatsOuverts } from './mandats';
+import { lancementDuProjet } from './lancementDeScenario';
+import { emptyNarratif } from './monde/campaignNarratif';
+import { ecrireActeur } from './monde/combatants';
+import { lireSave, snapshotSave } from './persistance/save';
+import { partieDeLaRencontre, premierTour } from './tourDeCampagne';
+import {
+  A,
+  B,
+  BATAILLE_DE_FIXTURE,
+  C,
+  CONQUERANTS,
+  ENTREES,
+  LIEUX,
+  REGLAGE,
+  carte,
+  enVilleSur,
+  faitsDuTour,
+  jeu,
+  poserSous,
+  sceneDu,
+} from './tourDeCampagne.testkit';
+import type { FaitDuTour } from '../engine/journal';
+import type { GameOp } from '../engine/ops';
+import type { Gravite } from '../data/schemas/grammaire/justice';
+import type { IdDeCompagnie } from './designations';
+import type { IdDeLieu } from '../lib/idDeLieu';
+import type { WorldMap } from './worldMap';
+
+const TABLEAU = 'panneau-de-fixture';
+const [LARRONS, LIMIERS, PAYEURS] = ['larrons-de-fixture', 'limiers-de-fixture', 'payeurs-de-fixture'].map(factionDeTest);
+const SOURCE = { book: 'livre-de-base', page: 1 };
+const LIVRE = {
+  'lieux-services.json': [{ id: TABLEAU, type: 'lieux-services', label: 'Panneau', affiche: true }],
+  'factions.json': [LARRONS, LIMIERS, PAYEURS].map((id) => ({ type: 'factions', id, label: id, source: SOURCE })),
+};
+const CATALOGUE = catalogueAvec(LIVRE as never);
+const PANNEAU = etablissementDeTest('panneau');
+const PRIME = 480;
+const DATE = '2026-12-22T00:00:00.000Z';
+
+/** La chaîne A-B-C-D-E, un panneau aux lieux `panneaux`. */
+const carteAPanneaux = (...panneaux: readonly IdDeLieu[]): WorldMap => {
+  const c = carte();
+  const services = [{ id: PANNEAU, kind: { id: idDeFixtureSousCatalogue('serviceDeLieu', TABLEAU, undefined, CATALOGUE) }, label: 'Panneau' }];
+  return { ...c, places: c.places.map(({ tenant: _tenant, ...p }) => (panneaux.includes(p.id) ? { ...p, services } : p)) };
+};
+
+type Troupe = readonly [faction: string, lieu: IdDeLieu, ...membres: string[]];
+
+/** Un banc au premier tour, et, par ligne de `troupes`, une compagnie de l'IA. */
+function ouvrir(worldMap: WorldMap, ...troupes: readonly Troupe[]): { banc: Banc; ids: IdDeCompagnie[] } {
+  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, cadence: 'auto', etat: {
+    tientUneReserve: true, tailleDuGroupe: 4, worldMap, profilsDeCompagnie: { troupe: CONQUERANTS }, reglageDuTour: { ...REGLAGE, rencontres: 'resumees' },
+  } });
+  banc.setState((s) => ({ tourDeCampagne: premierTour(s.gameTime, 7467) }));
+  const ids = troupes.map(([faction, lieu, ...membres]) => {
+    banc.getState().creerLaCompagnie(faction, 'troupe');
+    const { id } = banc.getState().compagnies.slice(-1)[0];
+    for (const m of membres) banc.getState().recruterLeHeros(engage(m), id);
+    banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === id ? { ...c, faction: factionDeTest(faction), position: { lieu } } : c)) }));
+    return id;
+  });
+  return { banc, ids };
+}
+const jouer = (banc: Banc, heroId: string, ...ops: GameOp[]) =>
+  applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId, ops }], undefined, undefined, { heroId });
+const placer = (banc: Banc, id: IdDeCompagnie, lieu: IdDeLieu) =>
+  banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === id ? { ...c, position: { lieu } } : c)) }));
+const heros = (banc: Banc, id: string) => garanti(placeDuHeros(banc.getState(), id), id, 'héros placé').heros;
+const chasses = (banc: Banc, id: IdDeCompagnie) => banc.getState().objectives.filter((o) => o.porteur && 'compagnie' in o.porteur && o.porteur.compagnie === id);
+/** L'offre du mandat contre `cible`, prise par `compagnie` au panneau de `lieu`. */
+const prendre = (banc: Banc, compagnie: IdDeCompagnie, lieu: IdDeLieu, cible: string) => {
+  placer(banc, compagnie, lieu);
+  banc.getState().prendreLOffre(PANNEAU, `mandat-${lieu}-${cible}`, compagnie);
+};
+
+/** Des larrons `membres` en A, `r1` recherché sous l'op `mandat`, et des limiers en A qui portent sa chasse, prise au panneau de B. */
+function traque(mandat: Partial<Extract<GameOp, { op: 'mandat' }>> = {}, gravite: 'modere' | 'odieux' = 'modere', ...compagnons: string[]) {
+  const { banc, ids: [larrons, limiers, payeurs] } = ouvrir(carteAPanneaux(B), [LARRONS, A, 'r1', ...compagnons], [LIMIERS, B, 'l1'], [PAYEURS, B, 'p1']);
+  jouer(banc, 'r1', { op: 'delit', gravite }, { op: 'mandat', vivant: { brass: PRIME }, ...mandat });
+  prendre(banc, limiers, B, 'r1');
+  placer(banc, limiers, A);
+  const entrees = capterLesEntrees(banc);
+  const issues = () => entrees.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'chasse' ? [e.fait] : [])).map((f: Extract<FaitDuTour, { genre: 'chasse' }>) => f.issue);
+  return { banc, larrons, limiers, payeurs, issues };
+}
+const jouerLeTour = (banc: Banc) => chasserLeTour(banc.getState, banc.setState);
+
+describe('le mandat et son affiche', () => {
+  it('s’affiche au tableau le plus proche du recherché, à la gravité de son délit ; un seul par lieu, le mieux payé', () => {
+    const { banc } = ouvrir(carteAPanneaux(B, C), [LARRONS, A, 'r1']);
+    jouer(banc, 'r1', { op: 'delit', gravite: 'grave' }, { op: 'mandat', vivant: { brass: 240 } }, { op: 'mandat', vivant: { brass: PRIME }, mort: { brass: 120 } }, { op: 'mandat', vivant: { brass: 12 } });
+    expect(heros(banc, 'r1').casier?.mandats).toEqual([{ lieu: B, vivant: PRIME, mort: 120, gravite: 'grave' }]);
+  });
+
+  it('sans tableau sur la carte, n’est posé nulle part', () => {
+    const { banc } = ouvrir(carteAPanneaux(), [LARRONS, A, 'r1']);
+    jouer(banc, 'r1', { op: 'delit', gravite: 'grave' }, { op: 'mandat', vivant: { brass: PRIME } });
+    expect(mandatsOuverts(banc.getState())).toEqual([]);
+  });
+
+  it('sans délit ni poseur, nul ne le recherche', () => {
+    const { banc } = ouvrir(carteAPanneaux(B), [LARRONS, A, 'r1']);
+    jouer(banc, 'r1', { op: 'mandat', vivant: { brass: PRIME } });
+    expect(mandatsOuverts(banc.getState())).toEqual([]);
+  });
+
+  it('est un contrat de son lieu pour tous, hors la compagnie du recherché et la faction qui paie', () => {
+    const { banc, ids: [larrons, limiers, payeurs] } = ouvrir(carteAPanneaux(B), [LARRONS, A, 'r1'], [LIMIERS, A, 'l1'], [PAYEURS, B, 'p1']);
+    expect(lieuxDesContrats(banc.getState())).toEqual([]);
+    jouer(banc, 'r1', { op: 'mandat', vivant: { brass: PRIME }, poseur: { id: PAYEURS } });
+    expect(lieuxDesContrats(banc.getState())).toEqual([B]);
+    expect([larrons, limiers, payeurs].map((c) => contratsOuverts(banc.getState(), B, c).length)).toEqual([0, 1, 0]);
+  });
+
+  it('pris, pose la chasse chez son preneur ; ses rivaux la prennent aussi ; close quand le mandat tombe', () => {
+    const { banc, ids: [, limiers, payeurs] } = ouvrir(carteAPanneaux(B), [LARRONS, A, 'r1'], [LIMIERS, B, 'l1'], [PAYEURS, B, 'p1']);
+    jouer(banc, 'r1', { op: 'delit', gravite: 'grave' }, { op: 'mandat', vivant: { brass: PRIME } });
+    for (const c of [limiers, payeurs]) prendre(banc, c, B, 'r1');
+    for (const c of [limiers, payeurs]) expect(chasses(banc, c)).toMatchObject([{ mandat: { cible: 'r1', lieu: B }, montantAuSolde: PRIME }]);
+    expect(lieuxDeLaCible(banc.getState(), chasses(banc, limiers)[0])).toEqual([A]);
+    relireLesConditionsDEtat(banc.getState, banc.setState);
+    expect(chasses(banc, limiers), 'ouverte tant que court le mandat').toHaveLength(1);
+    banc.setState((s) => ecrireActeur(s, 'r1', ({ casier: _casier, ...h }) => h));
+    relireLesConditionsDEtat(banc.getState, banc.setState);
+    expect([...chasses(banc, limiers), ...chasses(banc, payeurs)]).toEqual([]);
+  });
+
+  it('se garde à la sauvegarde, avec la chasse', () => {
+    const { banc } = traque({}, 'odieux');
+    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), DATE)), null, CATALOGUE);
+    expect(typeof lue === 'string' ? lue : (lue as { data: { objectives: unknown[] } }).data.objectives).toMatchObject([{ mandat: { cible: 'r1', lieu: B } }]);
+  });
+});
+
+describe('la sommation', () => {
+  it('gagnée, le recherché est pris : la prime se touche au lieu du mandat, il répond de son délit, plus aucun mandat ne court', () => {
+    const { banc, limiers, issues } = traque();
+    jouer(banc, 'r1', { op: 'delitSolde', issue: 'ignore' });
+    const jets = poserLesDes({ intimidation: [1], calme: [99] });
+    jouerLeTour(banc);
+    expect([jets, issues()]).toEqual([['intimidation', 'calme'], ['pris']]);
+    expect(heros(banc, 'r1').casier).toEqual({ gravite: 'modere' });
+    expect(chasses(banc, limiers)).toMatchObject([{ montantAuSolde: PRIME, quand: { kind: 'position', lieu: { lieu: { id: B } } } }]);
+    expect(chasses(banc, limiers)[0]).not.toHaveProperty('mandat');
+    banc.setState((s) => ecrireActeur(s, 'l1', (h) => withBourseMoney(h, fromBrass(0), idsDeTest)));
+    relireLesConditionsDEtat(banc.getState, banc.setState);
+    expect(toBrass(bourseOf(heros(banc, 'l1'))), 'pas encore au tableau').toBe(0);
+    placer(banc, limiers, B);
+    relireLesConditionsDEtat(banc.getState, banc.setState);
+    expect(toBrass(bourseOf(heros(banc, 'l1')))).toBe(PRIME);
+  });
+
+  it('perdue à charge légère, il fuit : rattrapé, il est pris ; semé, sa compagnie de l’IA gagne un lieu voisin', () => {
+    const rattrape = traque();
+    poserLesDes({ intimidation: [99], calme: [1], athletisme: [1, 99] });
+    jouerLeTour(rattrape.banc);
+    expect(rattrape.issues()).toEqual(['pris']);
+    const seme = traque();
+    poserLesDes({ intimidation: [99], calme: [1], athletisme: [99, 1] });
+    jouerLeTour(seme.banc);
+    expect(seme.issues()).toEqual(['fuite']);
+    expect(chasses(seme.banc, seme.limiers)[0].mandat, 'la chasse continue').toEqual({ cible: 'r1', lieu: B });
+  });
+
+  it('perdue à charge lourde, il refuse et se battra ; il n’est plus sommé tant que sa compagnie est en lice', () => {
+    const { banc, larrons, limiers, issues } = traque({}, 'odieux');
+    const jets = poserLesDes({ intimidation: [99, 1], calme: [1, 99] });
+    jouerLeTour(banc);
+    expect(issues()).toEqual(['refus']);
+    expect(compagniesQuiRefusent(banc.getState(), limiers)).toEqual([larrons]);
+    jouerLeTour(banc);
+    expect([jets.length, issues()]).toEqual([2, ['refus']]);
+  });
+
+  it('à terre sans compagnon debout, il est pris sans jet ; ses compagnons debout, eux, se battent', () => {
+    for (const compagnons of [[], ['r2']]) {
+      const { banc, issues } = traque({}, 'modere', ...compagnons);
+      banc.setState((s) => ecrireActeur(s, 'r1', (h) => ({ ...h, conditions: [{ id: 'inconscient', value: 1 }] })));
+      const jets = poserLesDes({ intimidation: [1], calme: [99] });
+      jouerLeTour(banc);
+      expect([jets, issues()]).toEqual([[], [compagnons.length ? 'refus' : 'pris']]);
+    }
+  });
+
+  it('sous un poseur, le captif lui est remis et ne répond d’aucun délit', () => {
+    const { banc, payeurs } = traque({ poseur: { id: PAYEURS } });
+    jouer(banc, 'r1', { op: 'delitSolde', issue: 'ignore' });
+    poserLesDes({ intimidation: [1], calme: [99] });
+    jouerLeTour(banc);
+    expect(placeDuHeros(banc.getState(), 'r1')).toMatchObject({ ou: 'reserve', compagnie: payeurs });
+    expect(heros(banc, 'r1').casier?.gravite).toBeUndefined();
+  });
+
+  it('hors du lieu de sa cible, nulle sommation', () => {
+    const { banc, limiers, issues } = traque();
+    placer(banc, limiers, C);
+    jouerLeTour(banc);
+    expect(issues()).toEqual([]);
+  });
+
+  it('le dernier héros vivant du groupe n’est jamais pris', () => {
+    const { banc, ids: [limiers] } = ouvrir(carteAPanneaux(B), [LIMIERS, B, 'l1']);
+    banc.getState().recruterLeHeros(engage('g1'));
+    placer(banc, ID_DE_LA_COMPAGNIE_DU_GROUPE, A);
+    jouer(banc, 'g1', { op: 'delit', gravite: 'grave' }, { op: 'mandat', vivant: { brass: PRIME } });
+    prendre(banc, limiers, B, 'g1');
+    placer(banc, limiers, A);
+    remplirAuCombat(banc.getState, banc.setState, [limiers], [ID_DE_LA_COMPAGNIE_DU_GROUPE], new Set());
+    expect(chasses(banc, limiers)).toMatchObject([{ mandat: { cible: 'g1' } }]);
+    expect(heros(banc, 'g1').casier?.mandats).toHaveLength(1);
+  });
+});
+
+describe('le combat', () => {
+  const tuer = (banc: Banc) => banc.setState((s) => ecrireActeur(s, 'r1', (h) => ({ ...h, dead: true })));
+
+  it('mort, la prime du mort est due ; dû vivant, le mandat est perdu', () => {
+    for (const [mort, issue] of [[{ brass: 240 }, 'mort'], [undefined, 'perdu']] as const) {
+      const { banc, larrons, limiers, issues } = traque(mort ? { mort } : {}, 'odieux');
+      tuer(banc);
+      remplirAuCombat(banc.getState, banc.setState, [limiers], [larrons], new Set());
+      expect(issues()).toEqual([issue]);
+      if (mort) expect(chasses(banc, limiers)).toMatchObject([{ montantAuSolde: 240 }]);
+      relireLesConditionsDEtat(banc.getState, banc.setState);
+      expect(chasses(banc, limiers)).toHaveLength(mort ? 1 : 0);
+    }
+  });
+
+  it('vivant, il est pris ; mort avant le combat, il ne compte pas ; le camp vaincu ne prend personne', () => {
+    const { banc, larrons, limiers, issues } = traque({}, 'odieux');
+    remplirAuCombat(banc.getState, banc.setState, [larrons], [limiers], new Set());
+    expect(issues()).toEqual([]);
+    remplirAuCombat(banc.getState, banc.setState, [limiers], [larrons], new Set(['r1']));
+    expect(issues()).toEqual([]);
+    remplirAuCombat(banc.getState, banc.setState, [limiers], [larrons], new Set());
+    expect(issues()).toEqual(['pris']);
+    expect(compagnieParId(banc.getState(), larrons)?.reserve.map((m) => m.heros.id)).toEqual(['r1']);
+  });
+});
+
+describe('au tour de campagne', () => {
+  let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
+  beforeAll(() => {
+    bibliotheque = bibliothequeDeLHote();
+    remplacerLaBibliotheque({ ...BIBLIOTHEQUE, ...Object.fromEntries(Object.entries(LIVRE).map(([f, ajouts]) => [f, [...(BIBLIOTHEQUE as Record<string, readonly unknown[]>)[f], ...ajouts]])), 'mass-battle.json': BATAILLE_DE_FIXTURE } as never);
+  });
+  afterAll(() => remplacerLaBibliotheque(bibliotheque));
+
+  /** Joue `corps` sur la partie lancée, un panneau en B, ses lieux tous en ville : les larrons, `r1` recherché en B pour le
+   *  délit `gravite`, au lieu `cible`, et les limiers au lieu `depart`. */
+  function surLaPartie(rencontres: 'jouees' | 'resumees', { gravite, cible, depart }: { gravite: Gravite; cible: IdDeLieu; depart: IdDeLieu }, corps: (o: PartieAuGroupe, larrons: string, limiers: string) => void): void {
+    const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
+    const profils = { servants: { ...CONQUERANTS, ordres: { buts: { servir: 1 }, portee: 10 } }, tapis: { ...CONQUERANTS, ordres: { buts: { defendre: 1 }, portee: 10 } } };
+    const jeuDuBanc = { ...jeu({ ...REGLAGE, rencontres }), profilsDeCompagnie: profils };
+    const o = ouvrirLeLancement(ENTREES, jeuDuBanc, () => lancementDuProjet({ scenes, worldMap: enVilleSur(carteAPanneaux(B)), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+    const larrons = poser(o, 'tapis', LARRONS, cible, 'r1');
+    const limiers = poser(o, 'servants', LIMIERS, depart, 'l1');
+    const save = snapshotSave(o.partie.etat(), DATE);
+    o.partie.fermer();
+    const compagnies = save.data.compagnies!.map((c) => (c.id === larrons ? { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, casier: { mandats: [{ lieu: B, vivant: PRIME, gravite }] } } })) } : c));
+    const p = rouvrirLaSauvegarde({ ...save, data: { ...save.data, compagnies } }, jeuDuBanc, () => {});
+    try { corps(p, larrons, limiers); } finally { p.partie.fermer(); }
+  }
+  const poser = (o: PartieAuGroupe, profil: 'servants' | 'tapis', faction: string, lieu: string, ...membres: string[]) => poserSous(o, profil, membres, lieu, faction, profil, o.partie.etat().catalogue);
+  const tour = (o: PartieAuGroupe) => auSiege(o, 'resoudreLeTour');
+  const issues = (o: PartieAuGroupe) => faitsDuTour(o).flatMap((f) => (f.genre === 'chasse' ? [f.issue] : []));
+
+  it('la compagnie de l’IA au but `servir` prend l’avis, gagne le lieu de sa cible, la prend et touche la prime', () => {
+    surLaPartie('resumees', { gravite: 'modere', cible: C, depart: A }, (o, larrons, limiers) => {
+      const or = () => toBrass(bourseOf(garanti(placeDuHeros(o.partie.etat(), 'l1'), 'l1', 'limier').heros));
+      const avant = or();
+      poserLesDes({ intimidation: [1], calme: [99] });
+      for (let n = 0; n < 12 && or() === avant; n++) tour(o);
+      expect(issues(o)).toEqual(['pris']);
+      expect(or() - avant).toBe(PRIME);
+      expect(o.partie.etat().objectives.filter((x) => x.porteur && 'compagnie' in x.porteur && x.porteur.compagnie === limiers)).toEqual([]);
+      expect(o.partie.etat().compagnies.some((c) => c.id === larrons), 'vidée, la compagnie du captif reste tant qu’il lui reviendra').toBe(o.partie.etat().detenus.length > 0);
+    });
+  });
+
+  it('qui refuse de se rendre est combattu au tour suivant, au lieu qui n’en change pas de main ; le vainqueur le prend', () => {
+    surLaPartie('jouees', { gravite: 'odieux', cible: B, depart: B }, (o, larrons, limiers) => {
+      poserLesDes({ intimidation: [99], calme: [1] });
+      for (let n = 0; n < 4 && !issues(o).length; n++) tour(o);
+      expect(issues(o)).toEqual(['refus']);
+      tour(o);
+      const { rencontres } = o.partie.etat().tourDeCampagne!;
+      expect(rencontres.map((x) => ('camps' in x ? x.camps.flat() : []).sort())).toEqual([[larrons, limiers].sort()]);
+      const derivee = partieDeLaRencontre(snapshotSave(o.partie.etat(), DATE));
+      expect(derivee.data.objectives, 'la chasse suit dans la partie de la rencontre').toMatchObject([{ mandat: { cible: 'r1', refus: true } }]);
+    });
+  });
+});

@@ -17455,20 +17455,41 @@
             }
           },
           "reussite": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "delitSolde",
-                  "issue": "ignore"
-                },
-                {
-                  "op": "horsLaLoi"
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rangeeDeTable",
+                      "table": {
+                        "id": "avis-de-recherche"
+                      },
+                      "valeur": 1
+                    }
+                  ]
                 }
-              ]
-            }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "delitSolde",
+                      "issue": "ignore"
+                    },
+                    {
+                      "op": "horsLaLoi"
+                    }
+                  ]
+                }
+              }
+            ]
           },
           "echec": {
             "kind": "effet",
@@ -17486,6 +17507,155 @@
               ]
             }
           }
+        }
+      }
+    ]
+  },
+  {
+    "id": "avis-de-recherche",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "L’avis de recherche",
+    "maison": "Un hors-la-loi vaut une prime au tableau d’annonces le plus proche, vivant : 5, 8 ou 10 couronnes d’or selon que son délit est Modéré, Grave ou Odieux, les primes que le livre donne aux fugitifs dus à la justice ; un délit Mineur n’en vaut aucune.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 109,
+      "note": "DSLF 104 l.83-85 ; DSLF 102 l.21"
+    },
+    "borneHauteOuverte": true,
+    "entries": [
+      {
+        "id": "recherche",
+        "min": 1,
+        "max": null,
+        "label": "Recherché",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "casier",
+            "gravite": "odieux"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "mandat",
+                  "vivant": {
+                    "brass": 2400
+                  }
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "casier",
+              "gravite": "grave"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "mandat",
+                    "vivant": {
+                      "brass": 1920
+                    }
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "casier",
+                "gravite": "modere"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "mandat",
+                      "vivant": {
+                        "brass": 1200
+                      }
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "meurtre-d-un-recherche",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Le meurtre d’un recherché dû vivant",
+    "maison": "Le chasseur qui tue une cible due vivante répond d’un meurtre, délit Odieux commis au grand jour, devant le Guet du lieu.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 106,
+      "note": "DSLF 102 l.21 ; DSLF 104 l.41"
+    },
+    "borneHauteOuverte": true,
+    "entries": [
+      {
+        "id": "meurtrier",
+        "min": 1,
+        "max": null,
+        "label": "Accusé de meurtre",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "odieux",
+                    "flagrant": true
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "presence-du-guet"
+                    },
+                    "cible": "heros"
+                  }
+                ]
+              }
+            }
+          ]
         }
       }
     ]
