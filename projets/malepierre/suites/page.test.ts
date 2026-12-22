@@ -63,7 +63,7 @@ function page(stockage: Stockage) {
   const mener = (jusqua?: string) => {
     for (let n = 0; n < 40; n++) {
       if (jusqua && $(jusqua)) return;
-      const armee = $('.vue [data-zone="fenetre.gestes"] .plaque.armee, .vue [data-zone="fenetre.corps"] .plaque.armee, .vue .ecran-plein.lieu [data-zone="fenetre.gestes"] [data-jeu]');
+      const armee = $('.vue [data-zone="fenetre.gestes"] .plaque.armee, .vue [data-zone="fenetre.corps"] .plaque.armee, .vue .ecran-plein.lieu [data-zone="fenetre.gestes"] [data-jeu], .vue .ecran-plein.lieu [data-place$="/geste"] .plaque.armee[data-jeu]');
       if (!armee) return;
       cliquer(armee);
     }
@@ -332,7 +332,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(apres.party.map((h) => xp(apres, h.id) > xp(avant, h.id)), 'le solde de la bataille aux survivants').toEqual(apres.party.map(() => true));
 
     p.geste('dormir');
-    expect(p.$('[data-zone="fenetre.gestes"]'), 'la fenêtre du repos').toBeTruthy();
+    expect(p.$('.vue .ecran-plein.lieu #dortoir'), 'la nuit s’ouvre').toBeTruthy();
     const refus = gesteDuRepos(p.gardee()).refus;
     expect(refus, 'le repos ouvert se refuse').not.toBeNull();
     expect(p.$('[data-geste="dormir"]'), 'la fenêtre remplace les commandes du camp').toBeNull();
