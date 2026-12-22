@@ -1219,8 +1219,7 @@ export function psychologyLabel(id: string): PlayerText {
   return refLabel('psychologies', { id });
 }
 /** ids d'États du catalogue, dans l'ordre du dataset — vue VIVANTE (`memoParVersion`), reconstruite
- *  après une édition au Codex. Consommée par le scan du journal (`engine/conditions.conditionIdInText`)
- *  qui itère des ids et n'obtient le libellé que pour le chercher dans un texte FRANÇAIS. */
+ *  après une édition au Codex. */
 export const conditionIds = memoParVersion('etats', () => etats.map((e) => e.id));
 const especeParId = indexParId('species', species);
 /** Résout une Espèce par son `id` STABLE (slug du libellé) — réf runtime/données (Combatant.species,

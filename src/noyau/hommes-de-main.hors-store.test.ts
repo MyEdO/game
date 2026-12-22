@@ -7,7 +7,7 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, expect, it } from 'vitest';
-import { candidatsDuTest, ouvrirLeBanc, capterLeJournal, capterLesEntrees, type Banc } from './banc.testkit';
+import { candidatsDuTest, ouvrirLeBanc, capterLesEntrees, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { deuxCompagnies } from './compagnies.testkit';
 import { placeDuHeros } from './compagnies';
@@ -44,6 +44,7 @@ import { constaterDeces } from '../engine/fortune';
 import { battleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
 import { participantsDuJet } from './rollSeam';
+import { capterLeJournal } from '../hote/journal.testkit';
 
 /** Un banc hôte à trois sièges d'un jeu qui tient une réserve, ses deux compagnies : `a`, `b`, `c` engagés au groupe (`a` et `b` au siège 1, `c`
  *  au siège 2), `r` dans la réserve des candidats, au siège 1. */

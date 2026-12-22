@@ -1,4 +1,3 @@
-import type { IconId } from '../data/schemas/icons';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import type { FauteDeDonnee } from './fauteDeDonnee';
 import type { FaitApplique, FaitDeDureeDeMaladie, ObjetTenu } from './faits';
@@ -698,7 +697,6 @@ type CumulDeLEtendu = { objet: PlayerText; cumul: number; cible: number };
  *  phase qu'un flux ouvre, titre ou clôt (`JalonDeFlux`). `etapeDuSort` : une étape du déroulé d'un Sort
  *  (`EtapeDuSort`). `piste` : une piste que le groupe suit (`Piste`). */
 export type EntreeDuJournal = HabitCommun & (
-  | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: SourceDuFait }
   | { sorte: 'donnee'; cible: CodexTarget; detail?: DetailDeDonnee }
   | { sorte: 'jet'; camp: CampDuJet; reussi: boolean; contexte?: ContexteDuJet }
@@ -962,21 +960,6 @@ export const entreeDeRefus = (raison: RaisonDuRefus): EntreeDuJournal => ({ sort
 
 /** Une entrée `coup` : un coup d'arme ou de Projectile que l'hôte rédige. */
 export type EntreeDuCoup = Extract<EntreeDuJournal, { sorte: 'coup' }>;
-
-/** Une entrée `ligne` : un texte que le noyau a rédigé. */
-export type EntreeLigne = Extract<EntreeDuJournal, { sorte: 'ligne' }>;
-
-/** L'habit qu'une entrée reçoit à sa naissance : ton, icône, rattachement à l'entrée précédente. */
-type HabitDeLEntree = { ton?: RecapTone; icone?: IconId; rattache?: true };
-
-/** L'entrée `ligne` de `texte`, habillée de `habit`. */
-export const ligneDeTexte = (texte: string, habit: HabitDeLEntree = {}): EntreeLigne => ({
-  sorte: 'ligne',
-  texte,
-  ...(habit.ton ? { ton: habit.ton } : {}),
-  ...(habit.icone ? { icone: habit.icone } : {}),
-  ...(habit.rattache ? { rattache: true } : {}),
-});
 
 /** L'entrée `narration` de la prose d'auteur `texte`, dite telle quelle. */
 export const entreeDeNarration = (texte: PlayerText): EntreeDuJournal => ({ sorte: 'narration', texte });

@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { entreeDeDonnee, entreeDeJalon, entreeDeRefus, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeDonnee, entreeDeJalon, entreeDeRefus, entreeDeSansObjet, entreeDeNarration, type EntreeDuJournal } from '../engine/journal';
 import { redigerLEntree } from '../hote/journal';
 import { describe, it, expect, beforeEach, onTestFinished, vi } from 'vitest';
 import { setDesFixes } from '../engine/fixedDie';
@@ -59,7 +59,8 @@ import { aucunDe, deFixe, desEnSuite } from '../engine/dice.testkit';
 import { garanti } from '../lib/garanti';
 import type { Possession } from '../engine/possession';
 import type { MapRoute, MapRouteTrace, WorldMap } from './worldMap';
-import { critiquesDeNavireDe, texteDe, jetDe } from '../engine/journal.testkit';
+import { critiquesDeNavireDe, jetDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLesTablesDuJour } from '../engine/profilsDeVoyageDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
@@ -725,7 +726,7 @@ describe('barrage fluvial (l.128) — forcer au bélier OU déblayer à la main'
     expect(cur.defaultChoice, 'MSRC 7 l.128 : le choix revient aux Personnages').toBeUndefined();
     expect(get().pendingRest || positionDuGroupe(get())?.lieu === 'B', 'le jour est suspendu au choix').toBeFalsy();
     drainChoosing('forcer');
-    expect(get().pendingRest || positionDuGroupe(get())?.lieu === 'B', `journal :\n${get().journal.map((e) => texteDe(e)).join('\n')}`).toBeTruthy();
+    expect(get().pendingRest || positionDuGroupe(get())?.lieu === 'B', `journal :\n${get().journal.map((e) => texteRedige(e)).join('\n')}`).toBeTruthy();
   });
 
   it('cadence COMMANDÉE (#2545) : après la décision, la suite du jour (Débris) se résout d’un bloc — aucun jet n’attend le joueur', () => {
@@ -739,7 +740,7 @@ describe('barrage fluvial (l.128) — forcer au bélier OU déblayer à la main'
     get().jetRegler('cascade', 'choix', 'forcer', choix.id);
     get().jetValider('cascade'); // « Valider » : le geste du joueur qui tranche
     const apres = get().pendingCascade;
-    expect(apres?.purpose ?? null, `la fenêtre du JOUR s’est refermée — journal :\n${get().journal.map((e) => texteDe(e)).join('\n')}`).not.toBe('travelDay');
+    expect(apres?.purpose ?? null, `la fenêtre du JOUR s’est refermée — journal :\n${get().journal.map((e) => texteRedige(e)).join('\n')}`).not.toBe('travelDay');
     expect(get().pendingRest || positionDuGroupe(get())?.lieu === 'B', 'le jour est allé à son terme').toBeTruthy();
   });
 
@@ -920,7 +921,7 @@ describe('entretien du jour de voyage — la Faim se résout À LA HALTE, après
     get().partirEnVoyage('r-reik', 'barge-fluviale');
     draineCascade(get); // draine la cascade du jour → halte de nuit
     expect(get().pendingRest).toBeTruthy();
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).not.toMatch(/Faim : Test de Résistance/);
+    expect(get().journal.map((e) => texteRedige(e)).join('\n')).not.toMatch(/Faim : Test de Résistance/);
     for (const h of get().party) expect(h.hunger?.days ?? 0).toBe(0);
   });
 
@@ -1566,7 +1567,7 @@ describe('chronique fluviale (#4574) : chaque jour clos pousse son `TravelRecapD
   function descendre(km: number, cadence: 'commande' | 'jourParJour', contagieux: boolean, trace: Partial<MapRouteTrace>) {
     launch(false, km, trace);
     if (contagieux) set({ party: get().party.map((h, k) => (k === 0 ? { ...h, diseases: [contractDisease('verole-urticante', deFixe(1) as never, { incubation: 0, duration: 5 })!] } : h)) });
-    get().ecrireAuJournal(Array.from({ length: 45 }, (_, i) => ligneDeTexte(`ligne antérieure ${i}`)));
+    get().ecrireAuJournal(Array.from({ length: 45 }, (_, i) => entreeDeNarration(fixtureText(`ligne antérieure ${i}`))));
     const clos: PendingCascade[] = [];
     const vents: { vent: { force: string; direction: string }; pourcentageDuVent: number; derive: boolean }[] = [];
     const avantLaFin = (done: PendingCascade | null | undefined) => {

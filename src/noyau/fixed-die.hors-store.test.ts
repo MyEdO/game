@@ -24,8 +24,9 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { deDeLaTableTiree } from '../engine/tables';
-import { ligneDeTexte } from '../engine/journal';
-import { dePoseDe, texteDe, MANQUE_DE_TEST } from '../engine/journal.testkit';
+import { entreeDeNarration } from '../engine/journal';
+import { dePoseDe, MANQUE_DE_TEST } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 
 let banc: Banc;
 /** Les entrées du journal de combat (`journaliser` : combat ouvert → `battle.log`). */
@@ -293,15 +294,15 @@ describe('journal — la mention « dé fixé » suit le jet jusqu’à sa ligne
     banc.getState().jetImposerLeResultat('attaque', 33); // double ≤ cible → touche + Critique
     banc.setState({ journal: [] });
     // Le pending est ENCORE ouvert pendant que l'applicateur compose : c'est la fenêtre du marquage.
-    banc.getState().ecrireAuJournal(ligneDeTexte('Att touche Cible à la tête · CRITIQUE !'));
-    expect(banc.getState().journal).toEqual([{ ...ligneDeTexte('Att touche Cible à la tête · CRITIQUE !'), deFixe: true }]);
+    banc.getState().ecrireAuJournal(entreeDeNarration(fixtureText('Att touche Cible à la tête · CRITIQUE !')));
+    expect(banc.getState().journal).toEqual([{ ...entreeDeNarration(fixtureText('Att touche Cible à la tête · CRITIQUE !')), deFixe: true }]);
   });
 
   it('un jet NATUREL ne marque rien', () => {
     setupAttack(); // aucun dé saisi
     banc.setState({ journal: [] });
-    banc.getState().ecrireAuJournal(ligneDeTexte('Att touche Cible à la tête · CRITIQUE !'));
-    expect(banc.getState().journal).toEqual([ligneDeTexte('Att touche Cible à la tête · CRITIQUE !')]);
+    banc.getState().ecrireAuJournal(entreeDeNarration(fixtureText('Att touche Cible à la tête · CRITIQUE !')));
+    expect(banc.getState().journal).toEqual([entreeDeNarration(fixtureText('Att touche Cible à la tête · CRITIQUE !'))]);
   });
 
   it('pending REFERMÉ (hors modale) : plus aucune ligne n’est marquée', () => {
@@ -309,8 +310,8 @@ describe('journal — la mention « dé fixé » suit le jet jusqu’à sa ligne
     setDesFixes(true);
     banc.getState().jetImposerLeResultat('attaque', 33);
     banc.setState({ pendingAttack: null, journal: [] });
-    banc.getState().ecrireAuJournal(ligneDeTexte('Le Gobelin se relève.'));
-    expect(banc.getState().journal).toEqual([ligneDeTexte('Le Gobelin se relève.')]);
+    banc.getState().ecrireAuJournal(entreeDeNarration(fixtureText('Le Gobelin se relève.')));
+    expect(banc.getState().journal).toEqual([entreeDeNarration(fixtureText('Le Gobelin se relève.'))]);
   });
 });
 
@@ -336,7 +337,7 @@ describe('journal — la marque appartient à l’ÉTAPE qui émet, pas au slot 
       die: deDeLaTableTiree({ die: { n: 1, sides: 100 } }),
       rows: [{ min: 1, max: 50, id: 'basse', label: 'Ligne basse' }, { min: 51, max: 100, id: 'haute', label: 'Ligne haute' }],
       lines: (die) => [`ligne (dé ${die})`],
-    } }, appliers: { ...tablesDuJeu().appliers, markSpy: spyApplier(applied, (s) => `conséquence de ${s.id} (dé ${s.table!.result!.roll})`, (s) => ({ applique: [ligneDeTexte(`conséquence de ${s.id} (dé ${s.table!.result!.roll})`)] })) } });
+    } }, appliers: { ...tablesDuJeu().appliers, markSpy: spyApplier(applied, (s) => `conséquence de ${s.id} (dé ${s.table!.result!.roll})`, (s) => ({ applique: [entreeDeNarration(fixtureText(`conséquence de ${s.id} (dé ${s.table!.result!.roll})`))] })) } });
   });
 
   it('E1 dé POSÉ + E2 dé NATUREL : seule la ligne d’E1 porte la mention', () => {
@@ -346,14 +347,14 @@ describe('journal — la marque appartient à l’ÉTAPE qui émet, pas au slot 
     banc.setState({ journal: [] });
     banc.getState().jetValider('cascade'); // conséquence d'E1 : dé SAISI
     const apresE1 = banc.getState().journal;
-    expect(apresE1.map((e) => texteDe(e)).join('\n')).toContain('conséquence de e1');
+    expect(apresE1.map((e) => texteRedige(e)).join('\n')).toContain('conséquence de e1');
     expect(apresE1.some((e) => e.deFixe), 'la ligne du dé posé a perdu sa provenance').toBe(true);
     banc.setState({ journal: [] });
     banc.getState().jetLancer('cascadeTirage', 'e2'); // dé NATUREL
     expect(banc.getState().pendingCascade!.participants[1].fixed).toBeUndefined();
     banc.getState().jetValider('cascade'); // conséquence d'E2
     const apresE2 = banc.getState().journal;
-    expect(apresE2.map((e) => texteDe(e)).join('\n')).toContain('conséquence de e2');
+    expect(apresE2.map((e) => texteRedige(e)).join('\n')).toContain('conséquence de e2');
     expect(apresE2.some((e) => e.deFixe), 'la marque d’E1 a contaminé la ligne d’E2').toBe(false);
   });
 
@@ -370,15 +371,15 @@ describe('journal — la marque appartient à l’ÉTAPE qui émet, pas au slot 
         ],
       } as never,
     });
-    banc.getState().ecrireAuJournal(ligneDeTexte('La porte cède.'));
-    expect(banc.getState().journal).toEqual([ligneDeTexte('La porte cède.')]);
+    banc.getState().ecrireAuJournal(entreeDeNarration(fixtureText('La porte cède.')));
+    expect(banc.getState().journal).toEqual([entreeDeNarration(fixtureText('La porte cède.'))]);
     // Le MONO reste le cas N=1 : seul participant, dé saisi → la ligne porte la mention.
     banc.setState({
       journal: [],
       pendingForceDoor: { participants: [{ id: 'A', interactive: true, fixed: true, result: { roll: 33, target: 45, sl: 1, success: true } }] } as never,
     });
-    banc.getState().ecrireAuJournal(ligneDeTexte('La porte cède.'));
-    expect(banc.getState().journal).toEqual([{ ...ligneDeTexte('La porte cède.'), deFixe: true }]);
+    banc.getState().ecrireAuJournal(entreeDeNarration(fixtureText('La porte cède.')));
+    expect(banc.getState().journal).toEqual([{ ...entreeDeNarration(fixtureText('La porte cède.')), deFixe: true }]);
     banc.setState({ pendingForceDoor: null });
   });
 });

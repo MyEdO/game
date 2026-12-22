@@ -84,7 +84,8 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneAllureForcee } from '../engine/vehicle';
 import { DEFAULT_VOYAGE_ORDERS } from './voyageCadence';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { texteDe, jetDe, faitDEtat, donneeDe } from '../engine/journal.testkit';
+import { jetDe, faitDEtat, donneeDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { entreeDeDonnee, entreeDeJalon, entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
 import { entreeDeFait, faitDePossession, faitsDe } from '../engine/faits';
 import { fixtureText } from '../i18n/fixtureText';
@@ -309,7 +310,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
     const st = get();
     expect(positionDuGroupe(st)?.lieu).toBe('pb');
     expect((st.party[0].items ?? []).length).toBe(1 + 7);
-    const j = st.journal.map((e) => texteDe(e)).join('\n');
+    const j = st.journal.map((e) => texteRedige(e)).join('\n');
     // Le jet est DÉJÀ affiché par la rangée de l'étape (CascadeModal) — succès sans effet PROPRE (le
     // gain de ration vient de l'agrégation de fin d'Étape) → aucune ligne de verdict (#295 Lot 5).
     expect(j).not.toContain('réussi (DR');

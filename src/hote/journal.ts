@@ -170,7 +170,6 @@ function texteDeLEtendu(e: Extract<EntreeDuJournal, { sorte: 'etendu' }>): strin
 
 function texteDeLEntree(e: EntreeDuJournal): string | null {
   switch (e.sorte) {
-    case 'ligne': return e.texte;
     case 'donnee': return texteDeDonnee(e);
     case 'fait': return texteDuFait(e.fait, e.nom, e.source);
     case 'jet': return texteDuJet(e);
@@ -1044,7 +1043,7 @@ export function texteDuVentDuFleuve({ force, direction }: { force: string; direc
   return t('fleuve.ventDuJour', { force: riverForceLabel(force, catalogueDu({})), dir });
 }
 
-/** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait, différé ou non (`tonDuFait`), neutre pour une donnée,
+/** LE ton d'une entrée : celui du camp que vise un fait, différé ou non (`tonDuFait`), neutre pour une donnée,
  *  pour un dé, pour un tirage, pour une Blessure critique, pour un Critique de coque, pour un Critique de Structure, pour
  *  un Effondrement, pour une chute de passerelle, pour une qualité jugée, pour une Faveur, pour un échange de ravitaillement, pour une op
  *  sans objet, pour une conséquence perdue, pour une narration, pour une zone, pour un geste, pour un jalon de flux, pour une piste, pour une étape de Sort et pour le Round d'un Test étendu qui tient ; l'échec du
@@ -1053,7 +1052,6 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
     case 'fait': case 'differe': return tonDuFait(e.fait);
     case 'plaie': return 'neutre';
-    case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'dePose': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
     case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': case 'zone': case 'geste': case 'jalon': case 'compte': case 'piste': case 'etapeDuSort': return 'neutre';
     case 'chirurgie': return 'neutre';

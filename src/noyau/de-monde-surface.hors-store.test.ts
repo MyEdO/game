@@ -51,7 +51,7 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { deFixe } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { deDeLaTableTiree } from '../engine/tables';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
@@ -506,7 +506,7 @@ describe('#1426 Q2 — le pourcentage d’auteur se lit « dé ≤ nombre visé 
       expect(st.result!.sl, 'et un seuil n’a aucun Degré de Réussite').toBe(0);
     }
     for (const l of get().journal) {
-      expect(texteDe(l)).not.toMatch(/\bDR\b/);
+      expect(texteRedige(l)).not.toMatch(/\bDR\b/);
       expect(l.sorte === 'jet' ? l.camp.dr : undefined, JSON.stringify(l)).toBeUndefined();
     }
   });

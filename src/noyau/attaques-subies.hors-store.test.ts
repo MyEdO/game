@@ -41,7 +41,8 @@ import type { CampaignVessel } from './etat';
 import { nomDe } from '../engine/nom';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { critiquesDe, texteDe } from '../engine/journal.testkit';
+import { critiquesDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { navireVise } from './navireOps';
@@ -694,7 +695,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const s = banc.getState();
     const nom = nomDe(s.serieSubie!.assaillant);
     const oups = s.journal.findIndex(rangeeDOups(nom, PERD_SON_ACTION));
-    expect(oups, s.journal.map((e) => texteDe(e)).join(' | ')).toBeGreaterThanOrEqual(0);
+    expect(oups, s.journal.map((e) => texteRedige(e)).join(' | ')).toBeGreaterThanOrEqual(0);
     const assaillant = s.serieSubie!.assaillant;
     expect(s.journal.slice(oups + 1), 'après la rangée, la pose du tour perdu, puis rien : l’attaque décomptée se tait').toEqual([{
       sorte: 'fait', nom, source: { entite: { kind: 'regle', id: 'maladresse-tableau-des-oups' } },
@@ -728,7 +729,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const { banc, H } = serieOuverte([20, 23, 75], 3);
     maladresseDuHeros(banc);
     const s = banc.getState();
-    expect(s.journal.some(rangeeDOups(H.label, PERD_SON_ACTION)), s.journal.map((e) => texteDe(e)).join(' | ')).toBe(true);
+    expect(s.journal.some(rangeeDOups(H.label, PERD_SON_ACTION)), s.journal.map((e) => texteRedige(e)).join(' | ')).toBe(true);
     expect(s.party[0].loseNextAction).toEqual({ kind: 'regle', id: 'maladresse-tableau-des-oups', cause: 'perdue' });
     expect(s.serieSubie).toMatchObject({ restantes: 2 });
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });

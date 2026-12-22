@@ -27,7 +27,7 @@ import { avanceEtapeCascade, cascadeDeTest, TESTE_DE_TEST } from './cascade.test
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { CascadeStep } from './pendings';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { humanizeRefus } from './codex/refus';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
@@ -387,7 +387,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     // jamais cassé.
     expect(get().pendingCascade).toBeNull();
     expect((get().vessel!.cargo ?? []).length).toBeLessThanOrEqual(cargoLen);
-    expect(get().journal.some((e) => (e.sorte === 'fait' && e.fait.genre === 'chargement' && e.fait.valeur < 0) || /intéressé|Ragot/.test(texteDe(e)))).toBe(true);
+    expect(get().journal.some((e) => (e.sorte === 'fait' && e.fait.genre === 'chargement' && e.fait.valeur < 0) || /intéressé|Ragot/.test(texteRedige(e)))).toBe(true);
   });
 
   it('#243 — headroom nominal vs plafond dur de surcharge (Cogue : Contenance 300, dur 450 ; 3 héros Moyens en surnombre, 18 Enc)', () => {

@@ -13,6 +13,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDe
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { redigerLEntree } from '../../hote/journal';
 import { fixtureText } from '../../i18n/fixtureText';
+import { texteRedige } from '../../hote/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -78,7 +79,7 @@ describe('GOLDEN — sauvegardes post-touche (applyAttackResult)', () => {
     setBattle([atk, demon]);
     const before = banc.getState().battle!.combatants.find((c) => c.id === 'e1')!.wounds.current;
     const suspended = applyAttackResult(banc.getState, banc.setState, atk, demon, atk.weapons?.[0] ?? ({ label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as Weapon), meleeHit());
-    const draine = draineEtLit(banc.getState); // la fenêtre est jouée : c'est LÀ que le 1d10 tombe
+    const draine = draineEtLit(banc.getState, texteRedige); // la fenêtre est jouée : c'est LÀ que le 1d10 tombe
     const after = banc.getState().battle!;
     expect(draine.slice(after.log.length), 'la rangée du dé dit son verdict').toEqual(['8 ≥ Démoniaque (8+)']);
     const lues = after.log.map((l) => redigerLEntree(l.entree));
@@ -113,7 +114,7 @@ describe('GOLDEN — sauvegardes post-touche (applyAttackResult)', () => {
     setBattle([warden, target, shooter]);
     const before = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!.wounds.current;
     const suspended = applyAttackResult(banc.getState, banc.setState, shooter, target, bow, meleeHit());
-    const draine = draineEtLit(banc.getState); // la fenêtre est jouée : c'est LÀ que le 1d10 tombe
+    const draine = draineEtLit(banc.getState, texteRedige); // la fenêtre est jouée : c'est LÀ que le 1d10 tombe
     const after = banc.getState().battle!;
     expect(draine.slice(after.log.length), 'la rangée du dé dit son verdict').toEqual(['7 ≥ Protection (6+) du Dôme']);
     const lues = after.log.map((l) => redigerLEntree(l.entree));

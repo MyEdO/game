@@ -206,7 +206,7 @@ describe('fenetreDAttaque.attente — l’attente de la Défense nomme sa cible 
   function attenteDeLaDefense(enVue: boolean): { attente: string | null; nom: string } {
     const s = siege();
     s.banc.getState().fenetreValider('debutDuRound');
-    draineEtLit(s.banc.getState);
+    draineCascade(s.banc.getState);
     const etat = s.banc.getState() as unknown as Jeu;
     const b = etat.battle!;
     const armes = b.combatants.filter((c) => c.kind === 'ennemi' && !isStructure(c) && c.weapons.some((w) => w.type === 'melee'));

@@ -692,10 +692,6 @@ function avancerLaNuitReglee(get: Get, set: Set, p: PendingRest, pas: PasDeNuit)
   return contagion;
 }
 
-/** La minute depuis laquelle la nuit réglée `p` se repose à son pas `pas` ; aucune pour la halte d'une journée de voyage.
- *  #6164 c.7655114408 */
-const reposDeLaNuit = (p: PendingRest, pas: PasDeNuit): number | undefined => (p.travelHalt ? undefined : pas.debut);
-
 /** LDB 18 l.202, l.342 ; LDB 20 l.110, l.135, l.162 */
 function effectuerLEntretienDeLaNuitReglee(
   get: Get, set: Set, p: PendingRest, pas: PasDeNuit, exposition: readonly ContagionSpec[], extraContagion: readonly ContagionSpec[],
@@ -704,7 +700,7 @@ function effectuerLEntretienDeLaNuitReglee(
   set({ lastNightDay: dayIndex(get().gameTime) });
   const contagion = [...exposition];
   const deferred: DeferredUpkeepTest[] = [];
-  runDailyUpkeep(get, set, { ...couvert, reposDepuis: reposDeLaNuit(p, pas), onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c) });
+  runDailyUpkeep(get, set, { ...couvert, reposDepuis: pas.debut, onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c) });
   const s = get();
   const { party, catalogue } = s;
   const steps: BuiltCascadeStep[] = [];
@@ -761,7 +757,7 @@ function construireLesEtapesDeLaNuitReglee(
         rollLabel: garanti(testSkillLabel(test, catalogue), spec.kind, 'compétence du Test du dormeur'), difficulty: garanti(spec.difficulty, spec.kind, 'Difficulté du Test du dormeur'),
         stake: stakeRef('nuit', spec.kind, undefined, catalogue),
         ligne: { test }, meta: spec.meta as CascadeStepMeta }, catalogue));
-    }, { jour: dayIndex(pas.fin) - 1, reposDepuis: reposDeLaNuit(p, pas) }, catalogue));
+    }, { jour: dayIndex(pas.fin) - 1, reposDepuis: pas.debut }, catalogue));
   }
 
   // BANDES (#1117 L3) : les Tests qui répondent à la MÊME entrée de règle le MÊME jour font UNE

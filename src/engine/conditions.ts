@@ -37,7 +37,6 @@ import {
 import { evalCondition, flowLitLaCondition, walkFlow } from './flowCore';
 import { conditionLockCtx } from './actorView';
 import { tickRound, tickTurn, type Duration } from './duration';
-import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
 import { collectionDuCatalogue, depenseOfferteDe, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -127,8 +126,7 @@ export function etatNonCumulable(id: string, cat: Catalogue = catalogueDuProcess
 
 /** Marqueurs NARRATIFS hors LDB 16 (PAS des États `etats.json`, cf. `data-wellformed.test`) : Pétrifié
  *  (LDB 85), sans entrée catalogue — REGISTRE UNIQUE de l'exception (libellé, sévérité, icone) : le
- *  résolveur `etatConnu`, le nom scanné dans le journal (`conditionIdInText`) et la référence d'État d'une
- *  op (`refDEtatSchema`, `data/schemas/grammaire/mecanique.ts`) le COMPOSENT, aucun n'en garde de copie. */
+ *  résolveur `etatConnu` et la référence d'État d'une op (`refDEtatSchema`, `data/schemas/grammaire/mecanique.ts`) le COMPOSENT, aucun n'en garde de copie. */
 export const NARRATIVE_MARKERS: readonly { id: string; label: string; severity: number; icon: IconId }[] = [
   { id: 'petrifie', label: 'Pétrifié', severity: 95, icon: 'etat/petrifie' },
 ];
@@ -158,18 +156,6 @@ export function etatsPortesInconnus(porteurs: unknown, cat: Catalogue): string[]
 /** Ids que `etatConnu` résout, catalogue vivant puis marqueurs — la liste rendue par un refus. */
 export function etatIdsConnus(cat: Catalogue): string[] {
   return [...collectionDuCatalogue('etats', cat).map((etat) => etat.id), ...NARRATIVE_MARKERS.map((marqueur) => marqueur.id)];
-}
-
-/** id de l'État NOMMÉ dans un texte de journal (jeu de noms FERMÉ : catalogue VIVANT + marqueurs
- *  narratifs), `undefined` sinon — la logique reste keyée par ID, le libellé n'est que le motif
- *  cherché dans un texte FRANÇAIS. SOURCE UNIQUE du scan, partagée par l'importance d'un évènement
- *  (`noyau/combatLog`) et son icone (`gameIso/combatNarration`) ; meurt avec le journal STRUCTURÉ (#1330). */
-export function conditionIdInText(text: string, cat: Catalogue): string | undefined {
-  for (const etat of collectionDuCatalogue('etats', cat)) {
-    if (text.includes(dataLabel(etat.label, etat.id))) return etat.id;
-  }
-  for (const marqueur of NARRATIVE_MARKERS) if (text.includes(marqueur.label)) return marqueur.id;
-  return undefined;
 }
 
 /** Sévérité d'un État par son id (`etats.json` : `severity`, sinon marqueur narratif) ; défaut 10 pour un État

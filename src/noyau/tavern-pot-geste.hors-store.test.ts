@@ -217,7 +217,7 @@ describe('jeu de mise : l’arrêt et le pot vide sont des jalons (C23, C24 ; NA
     const n = get().journal.length;
     get().jetRegler('cascade', 'abandon', true);
     expect(get().sequence, 'la partie est close').toBeNull();
-    return get().journal.slice(n).filter((e) => e.sorte !== 'ligne');
+    return get().journal.slice(n);
   }
   const cloturePot = entreeDeJalon({
     flux: 'jeuDeTaverne', moment: 'cloture', jeu: { category: 'tavernGames', id: POT }, joueur: { id: 's0', nom: 'Siège zéro' },

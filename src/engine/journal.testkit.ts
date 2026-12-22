@@ -13,26 +13,10 @@ import { campOf } from './relations';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
 
-/** La prose d'une entrée : le texte d'une `ligne` ou d'une `narration`, la chaîne vide pour les autres, qui n'en ont pas ;
- *  `undefined` sans entrée. Une entrée sans prose s'asserte sur sa donnée (`donneeDe`). */
-export function texteDe(e: EntreeDuJournal): string;
-export function texteDe(e: EntreeDuJournal | undefined): string | undefined;
-export function texteDe(e: EntreeDuJournal | undefined): string | undefined {
-  if (e === undefined) return undefined;
-  switch (e.sorte) {
-    case 'ligne': case 'narration': return e.texte;
-    case 'plaie': return '';
-    case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'dePose': case 'testDEquipage': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'etendu': case 'mefiance': case 'qualiteJugee': case 'recolteVide': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'differe': case 'refus': case 'consequencePerdue': case 'zone': case 'geste': case 'jalon': case 'compte': case 'piste': case 'etapeDuSort': return '';
-    case 'chirurgie': return '';
-    default: { const jamais: never = e; return jamais; }
-  }
-}
-
-/** Ce qu'une entrée porte : le texte d'une `ligne`, le fait d'une entrée `fait`, la cible d'une entrée `donnee`, la
+/** Ce qu'une entrée porte : le fait d'une entrée `fait`, la cible d'une entrée `donnee`, la
  *  Critique d'une entrée `critique`, `critiqueDeNavire` ou `critiqueDeStructure`, l'entrée elle-même pour un dé. */
-export const donneeDe = (e: EntreeDuJournal): string | FaitApplique | CodexTarget | CritiqueDuCombattant | CritiqueDuNavire | CritiqueDeStructure | EntreeDuJournal =>
-  (e.sorte === 'ligne' ? e.texte : e.sorte === 'fait' ? e.fait : e.sorte === 'donnee' ? e.cible : e.sorte === 'critique' || e.sorte === 'critiqueDeNavire' || e.sorte === 'critiqueDeStructure' ? e.critique : e);
+export const donneeDe = (e: EntreeDuJournal): FaitApplique | CodexTarget | CritiqueDuCombattant | CritiqueDuNavire | CritiqueDeStructure | EntreeDuJournal =>
+  (e.sorte === 'fait' ? e.fait : e.sorte === 'donnee' ? e.cible : e.sorte === 'critique' || e.sorte === 'critiqueDeNavire' || e.sorte === 'critiqueDeStructure' ? e.critique : e);
 
 /** L'op que pose une entrée `fait` de genre `effet` ; `undefined` pour toute autre entrée. */
 export const opPoseeDe = (e: EntreeDuJournal): OpAppliquee | undefined => (e.sorte === 'fait' && e.fait.genre === 'effet' && 'op' in e.fait && e.fait.valeur > 0 ? e.fait.op : undefined);
@@ -75,12 +59,12 @@ export const faitDeSequelle = (cible: string, fiches: readonly string[], localis
 export const entreeDeMaladie = (cible: string, id: string, nom: string) =>
   expect.objectContaining({ sorte: 'fait', nom, fait: expect.objectContaining({ genre: 'maladie', cible, id, valeur: 1 }) });
 
-/** Ce qu'une entrée écrit en clair, pour une garde d'absence (un nom, un mot) : le texte d'une `ligne` ou d'une `narration`, le nom que porte
+/** Ce qu'une entrée écrit en clair, pour une garde d'absence (un nom, un mot) : le texte d'une `narration`, le nom que porte
  *  un `fait`, l'id de la donnée d'une entrée `donnee`, l'acteur et la cible d'un `geste`, les désignés d'un `jalon`, d'un `compte` ou d'une `piste`, le lanceur ou la cible d'une `etapeDuSort`, les noms des camps d'un dé et ce
  *  qu'ils jettent, l'id de la rangée d'un tirage. */
 export function texteOuNomDe(e: EntreeDuJournal): string {
   switch (e.sorte) {
-    case 'ligne': case 'narration': return e.texte;
+    case 'narration': return e.texte;
     case 'fait': return e.nom;
     case 'donnee': return e.cible.id;
     case 'jet': return campEnClair(e.camp);

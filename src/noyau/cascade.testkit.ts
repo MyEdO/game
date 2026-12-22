@@ -15,7 +15,6 @@ import type { ModLine } from '../engine/combat';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { lignesDe } from '../engine/modLine.testkit';
 import type { TestDesigne } from '../engine/skills';
-import { texteDe } from '../engine/journal.testkit';
 import type { IdDeCombattant } from './designations';
 import { findEffectTableById } from '../data/effectTables';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -226,9 +225,9 @@ export function draineCascade(get: () => Jeu, max = 200, poser?: PoseDe, choisir
  *
  * Les étapes sont relues à CHAQUE pas (une étape apparaît en cours de route, une autre reçoit sa
  * conséquence à son commit) et indexées par id — jamais deux fois la même ligne. `lire` : le lecteur d'une entrée,
- * celui de l'hôte (`texteRedige`, `hote/journal.testkit.ts`) pour une entrée sans prose.
+ * celui de l'hôte (`texteRedige`, `hote/journal.testkit.ts`) pour ce que le joueur lit.
  */
-export function draineEtLit(get: () => Jeu, lire: (e: EntreeDuJournal) => string = texteDe, max = 200): string[] {
+export function draineEtLit(get: () => Jeu, lire: (e: EntreeDuJournal) => string, max = 200): string[] {
   const parEtape = new Map<string, string[]>();
   const capte = () => {
     for (const s of get().pendingCascade?.participants ?? []) {

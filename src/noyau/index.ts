@@ -84,7 +84,7 @@ export { idDeLaStructure } from '../engine/structures';
 export { noeudsDuLieu } from '../engine/factions';
 export { penaliteDIvresse, rangeeDIvresse } from '../engine/drunkenness';
 export {
-  ligneDeTexte,
+  entreeDeNarration,
   type CampDuJet,
   type ContexteDuJet,
   type Designe,

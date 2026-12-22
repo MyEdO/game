@@ -4,7 +4,7 @@ import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import type { BattleState } from '../etat';
 import { applyAttackResult, applyOups } from '../combatFlow';
 import { poserBattleRng, seedBattleRng } from '../battleRng';
-import { draineEtLit } from '../cascade.testkit';
+import { draineCascade } from '../cascade.testkit';
 import { applyOps, cleDeDe } from '../../engine/ops';
 import { suffocationTick } from '../../engine/suffocation';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -62,7 +62,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     combat([h, g]);
     const coup: AttackResult = { hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
     applyAttackResult(banc.getState, banc.setState, h, g, GRIFFES, coup);
-    draineEtLit(banc.getState);
+    draineCascade(banc.getState);
     expect(faitsDuJournal(banc.getState().battle!.log, 'etat').filter(({ fait }) => fait.cible === g.id)).toEqual([
       { kind: 'critique', fait: faitDEtat(g.id, 'a-terre') },
       { kind: 'critique', fait: faitDEtat(g.id, 'inconscient') },
@@ -77,7 +77,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     // Dé 33 : un double, Critique « Entaille douloureuse » dont le Test de Résistance raté pose l'Inconscient.
     const coup: AttackResult = { hit: true, attackerRoll: 33, netSL: 3, location: 'corps', damage: 6, woundsLost: 4, critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
     applyAttackResult(banc.getState, banc.setState, h, g, GRIFFES, coup);
-    draineEtLit(banc.getState);
+    draineCascade(banc.getState);
     const gobelin = banc.getState().battle!.combatants.find((c) => c.id === 'e1')!;
     expect(hasCondition(gobelin, 'inconscient')).toBe(true);
     expect(hasCondition(gobelin, 'a-terre'), 'À Terre posé malgré l’Inconscient').toBe(true);

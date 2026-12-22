@@ -20,7 +20,7 @@ import { hasCondition } from '../engine/conditions';
 import { devisDeCloture } from './verdictsDInterlude';
 import { refusDeLaValidationNommee } from './validationDeFenetre';
 import type { Combatant } from '../engine/types';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { garanti } from '../lib/garanti';
@@ -151,7 +151,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
     const avant = JSON.stringify([banc.getState().interlude, banc.getState().party, banc.getState().gameTime]);
     const journal = banc.getState().journal.length;
     banc.actions.fenetreValider('interlude');
-    expect([banc.getState().journal.map((e) => texteDe(e)).slice(journal), banc.getState().refus?.raison]).toEqual([[], refusAuSiegeDuMonde(banc.getState())]);
+    expect([banc.getState().journal.map((e) => texteRedige(e)).slice(journal), banc.getState().refus?.raison]).toEqual([[], refusAuSiegeDuMonde(banc.getState())]);
     expect(JSON.stringify([banc.getState().interlude, banc.getState().party, banc.getState().gameTime])).toBe(avant);
   });
 
@@ -163,7 +163,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
     const avant = JSON.stringify([banc.getState().interlude, banc.getState().party, banc.getState().gameTime]);
     const journal = banc.getState().journal.length;
     banc.actions.fenetreValider('interlude');
-    expect([banc.getState().journal.map((e) => texteDe(e)).slice(journal), banc.getState().refus?.raison]).toEqual([[], { motif: 'jetFerme', fermeture: 'evenementsATirer' }]);
+    expect([banc.getState().journal.map((e) => texteRedige(e)).slice(journal), banc.getState().refus?.raison]).toEqual([[], { motif: 'jetFerme', fermeture: 'evenementsATirer' }]);
     expect(JSON.stringify([banc.getState().interlude, banc.getState().party, banc.getState().gameTime])).toBe(avant);
   });
 

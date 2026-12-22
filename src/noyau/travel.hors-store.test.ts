@@ -33,7 +33,8 @@ import { placeById } from './worldMap';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { entreeDe, livreAugmente } from '../data/schemas/catalogue/catalogue';
 import { recitEnVue } from './recitEnVue';
-import { donneeDe, texteDe } from '../engine/journal.testkit';
+import { donneeDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { entreeDeGeste, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import type { CascadeStep } from './pendings';
@@ -375,7 +376,7 @@ describe('péripéties d’auteur — interruption et reprise', () => {
     drainCascade(); // péripétie narrative en cascade travelDay → drainer, puis arrivée
     const st = banc.getState();
     expect(positionDuGroupe(st)?.lieu).toBe('pb'); // arrivé malgré la péripétie
-    expect(st.journal.some((l) => texteDe(l).includes('Il vend des amulettes.'))).toBe(true);
+    expect(st.journal.some((l) => texteRedige(l).includes('Il vend des amulettes.'))).toBe(true);
   });
 });
 
@@ -587,8 +588,8 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     expect(st.gameTime - t0).toBe(180);
     expect(st.journal).toContainEqual(entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: { id: lieuDeTest('pb'), nom: 'Bourg B' } }));
     // Aucune trace du sous-système d'Étapes (la règle est éteinte → chemin court-circuité).
-    expect(st.journal.some((l) => texteDe(l).includes('Météo'))).toBe(false);
-    expect(st.journal.some((l) => texteDe(l).includes('Approvisionnement'))).toBe(false);
+    expect(st.journal.some((l) => texteRedige(l).includes('Météo'))).toBe(false);
+    expect(st.journal.some((l) => texteRedige(l).includes('Approvisionnement'))).toBe(false);
     expect(expose).toBe(false);
   });
 

@@ -4,7 +4,7 @@
  * mêlée se rédige dans son ordre.
  */
 import { describe, it, expect } from 'vitest';
-import { ligneDeTexte, type EntreeDuJournal, type FaitApplique } from '../noyau/index';
+import { entreeDeNarration, type EntreeDuJournal, type FaitApplique } from '../noyau/index';
 import { fixtureText } from '../i18n/fixtureText';
 import { redigerLEntree, tonDeLEntree } from './journal';
 import { revealToStep } from '../noyau/revealStep';
@@ -191,16 +191,16 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
 
   it('une application mêlée se rédige dans son ordre, prose et faits', () => {
     const application: EntreeDuJournal[] = [
-      ligneDeTexte('Cobaye tombe.'),
+      entreeDeNarration(fixtureText('Cobaye tombe.')),
       fait({ genre: 'blessures', ...sur, valeur: -3, mitigation: 'sans' }),
-      ligneDeTexte('Le sol tremble.'),
+      entreeDeNarration(fixtureText('Le sol tremble.')),
       fait({ genre: 'etat', ...sur, id: 'sonne', valeur: 1 }),
     ];
     expect(application.map((e) => redigerLEntree(e))).toEqual(['Cobaye tombe.', 'Cobaye subit 3 Blessure(s) (ignorant BE et PA).', 'Le sol tremble.', 'Cobaye reçoit 1 État Sonné.']);
   });
 
-  it('le ton d’une ligne est celui qu’elle porte, celui d’un fait se dérive de sa cible', () => {
-    expect([ligneDeTexte('x', { ton: 'echec' }), ligneDeTexte('y'), fait({ genre: 'blessures', ...sur, valeur: -3 })].map(tonDeLEntree)).toEqual(['echec', 'neutre', 'echec']);
+  it('une narration est neutre, le ton d’un fait se dérive de sa cible', () => {
+    expect([entreeDeNarration(fixtureText('y')), fait({ genre: 'blessures', ...sur, valeur: -3 })].map(tonDeLEntree)).toEqual(['neutre', 'echec']);
   });
 
   it('la forme refuse un nom brut et un ton sur un fait', () => {

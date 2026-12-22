@@ -139,7 +139,8 @@ import { RULE_REF } from '../engine/ruleRefs';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { entreeDeFait, faitDePossession, faitsDe, objetPossede, type FaitApplique } from '../engine/faits';
-import { texteDe, texteOuNomDe, jetDe, entreeDeMaladie } from '../engine/journal.testkit';
+import { texteOuNomDe, jetDe, entreeDeMaladie } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { avecLaPosition } from './compagnies';
@@ -1986,7 +1987,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     expect(resumesDR(jourClos.lines.map((l) => l.entree)), 'un Test d’équipage n’a pas son résumé DR aux lignes du jour clos, une fois').toEqual(auJournal);
     for (const e of jourClos.entries!) {
       const de = `${e.d!.roll}/${e.d!.target}`;
-      expect(get().journal.filter((l) => texteDe(l).includes(de)), `le dé d’une bande au compte rendu est redit au journal (${e.id}, ${de})`).toEqual([]);
+      expect(get().journal.filter((l) => texteRedige(l).includes(de)), `le dé d’une bande au compte rendu est redit au journal (${e.id}, ${de})`).toEqual([]);
     }
   });
 
@@ -2991,7 +2992,7 @@ describe('Cogue pirate (#327 A5.3) — l’op `navireHostile` PRÉSENTE les 3 ch
     expect(cur.options?.map((o) => o.key)).toEqual(['fuir', 'combattre', 'soumettre']); // les 3 choix présentés
     // Rien de tranché AVANT le choix : ni fuite (Poursuite), ni pillage — le joueur décide.
     expect(get().travelPlan!.sea!.crisis).toBeFalsy();
-    expect(get().journal.some((l) => texteDe(l).includes('prend la fuite'))).toBe(false);
+    expect(get().journal.some((l) => texteRedige(l).includes('prend la fuite'))).toBe(false);
   });
 
   it('branche PRÉSENTÉE « fuir » (défaut) → Poursuite (mute la crise, aucune perte silencieuse)', () => {
@@ -5040,7 +5041,7 @@ describe('aucun PJ apte : la journée se joue au plancher de Manque de bras (MDG
     expect(get().travelPlan, 'le voyage a survécu à la défaite').toBeNull();
     // La défaite PRÉCÈDE le dénouement du jour, comme à la clôture d'une cascade (`dispatchCascadeDone`) :
     // l'entretien du bord (`continueSeaDayAfterCascade`) n'est pas joué par un groupe qui n'est plus viable.
-    expect(get().journal.map((e) => texteDe(e)).join(' | '), 'l’entretien du jour s’est joué après la défaite').not.toMatch(/Résistance/);
+    expect(get().journal.map((e) => texteRedige(e)).join(' | '), 'l’entretien du jour s’est joué après la défaite').not.toMatch(/Résistance/);
   });
 });
 

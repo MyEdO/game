@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer } from '../data/schemas/catalogue/catalogue';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { combatReduit, heroDuDuel, heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
@@ -266,7 +266,7 @@ describe('au cœur 5e', () => {
     jouerLEmpoignade('grapple', E);
     draineCascade(g, 5);
     expect([g().battle!.acted, areGrappling(vif(E), vif(H)), elanDe(vif(E)), elanDe(vif(H))], 'le Test perdu prend l’Action, la prise tient').toEqual([true, true, 0, 0]);
-    expect(g().battle!.log.map((e) => texteDe(e.entree)).join('\n')).not.toMatch(/Avantage|Élan/);
+    expect(g().battle!.log.map((e) => texteRedige(e.entree)).join('\n')).not.toMatch(/Avantage|Élan/);
     expect(faitsDAvantage()).toEqual([]);
   });
 });

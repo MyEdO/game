@@ -59,7 +59,7 @@ function castMissile(caster: Combatant, target: Combatant): string[] {
   const spell = missileSpell();
   const mres = evaluateMissile(caster, target, spell, cr(4));
   applyCast(banc.getState, banc.setState, caster, [target], spell, mres, true, undefined, undefined);
-  return draineEtLit(banc.getState);
+  return draineEtLit(banc.getState, texteRedige);
 }
 
 /** Aura de Dôme portée par `warden`, d'Indice `indice` (la DONNÉE du sort, op `domeWard`). */

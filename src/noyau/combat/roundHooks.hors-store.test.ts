@@ -332,7 +332,6 @@ it('dissipe au round suivant selon la Mort Subite du catalogue de la bataille', 
     cadre.battle.baseOrder = [...cadre.battle.order];
     purge.run({ ...cadre, sink: (e) => { recu.push(e); } });
     expect(cadre.battle.round).toBe(1);
-    expect(recu.filter((e) => e.sorte === 'ligne')).toEqual([]);
     return {
       combattants: cadre.battle.combatants.map(({ id }) => id),
       ordre: cadre.battle.order,

@@ -9,7 +9,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { applyAttackResult, applyCast } from './combatFlow';
 import { inBattleId } from './monde/combatants';
-import { draineEtLit } from './cascade.testkit';
+import { draineCascade } from './cascade.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { campOf } from '../engine/relations';
@@ -93,7 +93,7 @@ describe('la déroute d’une bande adverse (MSRC 14 l.163-165 ; AU1 10 l.387)',
     jouerLaDeroute(banc, 100);
     expect(fuyards(banc)).toEqual(ids);
     expect(retraits(banc).map((r) => r.fait), 'un retrait par fuyard').toEqual(ids.map((cible) => ({ genre: 'presence', cible, camp: 'hostile', raison: 'fuite', valeur: -1 })));
-    draineEtLit(banc.getState);
+    draineCascade(banc.getState);
     expect(banc.getState().battle!.over).toBe('victoire');
   });
 
@@ -102,7 +102,7 @@ describe('la déroute d’une bande adverse (MSRC 14 l.163-165 ; AU1 10 l.387)',
     abattre(banc, mutants(banc)[0]!);
     jouerLaDeroute(banc, 1);
     expect(fuyards(banc)).toEqual([]);
-    draineEtLit(banc.getState);
+    draineCascade(banc.getState);
     expect(banc.getState().battle!.over).toBeNull();
   });
 
@@ -115,7 +115,7 @@ describe('la déroute d’une bande adverse (MSRC 14 l.163-165 ; AU1 10 l.387)',
     expect(etapeDeDeroute(banc)).toBeUndefined();
     expect(fuyards(banc)).toEqual([ids[2]]);
     expect(retraits(banc), 'le retrait du fuyard, au kind fuite').toEqual([{ kind: 'fuite', fait: { genre: 'presence', cible: ids[2], camp: 'hostile', raison: 'fuite', valeur: -1 } }]);
-    draineEtLit(banc.getState);
+    draineCascade(banc.getState);
     expect(banc.getState().battle!.over).toBe('victoire');
   });
 
@@ -216,7 +216,7 @@ describe('la bande du groupe', () => {
     abattre(banc, 'b2');
     jouerLaDeroute(banc, 100);
     expect(fuyards(banc)).toEqual(['b1', 'b2', 'b3', 'b4']);
-    draineEtLit(banc.getState);
+    draineCascade(banc.getState);
     expect(banc.getState().battle!.over).toBe('defaite');
   });
 });
