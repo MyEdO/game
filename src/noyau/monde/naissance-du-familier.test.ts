@@ -4,10 +4,17 @@
  */
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { mutationById } from '../../data/schemas/catalogue/mutations';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import { randomSpeciesTable } from '../../engine/creation';
 import { deMax, deMin, desDuTest } from '../../engine/dice.testkit';
 import { choixParDefaut, naitreEnPersonnage, type ChoixDeNaissance } from '../../engine/naissanceDuFamilier';
+import { grantPsychTrait } from '../../engine/grantedTraits';
+import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { attacherLaMutation } from '../../engine/items';
+import { applyOps } from '../../engine/ops';
+import { ciblePsy } from '../../engine/psych/ciblage';
+import { PSY } from '../../engine/psychology';
 import { cleDeProgression } from '../../engine/modeleDeProgression';
 import { ecrireLeCorpsDeLaBete, ownEnc, profilDeLaBete, type Possession } from '../../engine/possession';
 import { sizeFromTraits } from '../../engine/size';
@@ -143,6 +150,27 @@ describe.each(FICHES)('$id : naissance en Personnage', (f) => {
     for (const k of Object.keys(avancee.corps!) as (keyof typeof c)[]) expect(reprise[k], k).toEqual(c[k]);
     expect(reprise.characteristics).toEqual(c.characteristics);
     expect(ecrireLeCorpsDeLaBete(relue, reprise)).toBe(relue);
+  });
+
+  it('garde ses seuls Traits psychologiques acquis, sans doublon avec ceux que sa projection repose', () => {
+    const nee = naitre(f);
+    const c = projeterLaBete(nee, undefined, cat);
+    const { groupe } = ciblePsy;
+    const muta = mutationById(collectionDuCatalogue('mutations', cat).find((m) => m.passive?.some((op) => op.op === 'grantPsychTrait'))!.id, cat)!;
+    attacherLaMutation(c, muta, desDuTest, [], cat);
+    const ctx = { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, defaultDurationRounds: 5 };
+    applyOps(c, [{ op: 'grantTrait', trait: { id: 'haine', arg: 'elfe' } }], ctx);
+    c.activeEffects!.push({ label: 'Effet', bonus: 0, duration: { scale: 'rounds', left: 5 }, grantedPsychTrait: grantPsychTrait(c, PSY.animosite, groupe('nain')) });
+    grantPsychTrait(c, PSY.phobie, groupe('elfe'));
+    grantPsychTrait(c, PSY.haine, groupe('elfe'));
+    c.terreursSubies = [{ brise: 2, groupes: ['elfe'] }];
+    const ecrite = ecrireLeCorpsDeLaBete(nee, c, cat);
+    expect(ecrite.corps!.psychTraits).toEqual([{ type: PSY.haine, cible: groupe('elfe') }, { type: PSY.phobie, cible: groupe('elfe') }]);
+    const reprise = projeterLaBete(ecrite, undefined, cat);
+    const trie = (x: typeof c) => (x.psychTraits ?? []).map((p) => JSON.stringify([p.type, p.cible, p.src?.id])).sort();
+    expect(trie(reprise)).toEqual(trie(c));
+    expect(reprise.terreursSubies).toEqual(c.terreursSubies);
+    expect(ecrireLeCorpsDeLaBete(ecrite, reprise, cat)).toBe(ecrite);
   });
 
   it('sans lien, n’écrit aucun champ de Personnage, même portés par sa projection', () => {

@@ -932,11 +932,11 @@ describe("op:'sinMod' — Points de Péché ±, EXACTEMENT le fait de la variati
 });
 
 describe("op:'corruptionExposure' — Test d'Exposition (LDB 19 l.29)", () => {
-  it('avec ctx.onCorruptionExposure : le hook reçoit la CIBLE de l’op, le niveau et la nature', () => {
-    const c = hero();
+  it('avec ctx.onCorruptionExposure : le hook reçoit la CIBLE de l’op, le niveau de la source avant tout abri et la nature', () => {
+    const c = hero({ activeEffects: [{ label: 'Abri', bonus: 0, duration: { scale: 'permanent' }, corruptionEase: 1 }] });
     const seen: unknown[] = [];
     const lines = applyOps(c, [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest,
-      onCorruptionExposure: (cible, level, _source, nature) => { seen.push([cible, level, nature]); return [ligneDeTexte('ouvert')]; },
+      onCorruptionExposure: (cible, { niveau }, nature) => { seen.push([cible, niveau, nature]); return [ligneDeTexte('ouvert')]; },
     });
     expect(seen).toEqual([[c, 'mineure', 'physique']]);
     expect(lines).toEqual([ligneDeTexte('ouvert')]);

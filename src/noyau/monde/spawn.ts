@@ -815,16 +815,19 @@ function poserLePersonnage(b: Combatant, cat: Catalogue): void {
 
 /** Une bête possédée en combattant allié, à l'id de sa possession (`Possession.uid`) : son tirage figé et ses
  *  Augmentations, ses Traits appris, ses Blessures courantes bornées au maximum du profil, son état de corps (`corps`),
- *  et son Personnage si elle y est née (`poserLePersonnage`). Source unique de la rencontre et du repos. #4804 #6143 #7465 */
+ *  et son Personnage si elle y est née (`poserLePersonnage`) ; détruite, elle est morte. Source unique de la rencontre et du
+ *  repos. #4804 #6143 #7465 */
 export function projeterLaBete(p: Possession & { nature: 'bete' }, pos: { x: number; y: number; z?: number } | undefined, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const { charsRolled, learnedTraits, valeursDesTraitsAppris } = p;
   const c = spawnEnemy('id' in p.ref ? { ref: p.ref.id } : { statblock: p.ref.custom }, p.uid, pos, { charsRolled, charAdvances: p.corps?.charAdvances, learnedTraits, valeursDesTraitsAppris }, cat);
   c.kind = 'heros';
-  const { activeEffects, psychTraits, ...corps } = structuredClone(p.corps ?? {});
-  const b: Combatant = { ...c, ...corps, ...(psychTraits ? { psychTraits: [...(c.psychTraits ?? []), ...psychTraits] } : {}) };
+  const { activeEffects, psychTraits: acquis, ...corps } = structuredClone(p.corps ?? {});
+  const b: Combatant = { ...c, ...corps };
+  if (acquis) b.psychTraits = [...(b.psychTraits ?? []), ...acquis];
   if (estNeeEnPersonnage(p)) poserLePersonnage(b, cat);
   if (activeEffects) reposerLesEffetsActifs(b, activeEffects, cat);
   if (p.blessures !== undefined) b.wounds = { ...b.wounds, current: Math.min(p.blessures, b.wounds.max) };
+  if (p.destroyed) b.dead = true;
   return b;
 }
 

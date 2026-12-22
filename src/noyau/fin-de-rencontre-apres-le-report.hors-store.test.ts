@@ -9,11 +9,25 @@ import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { applyCast, checkBattleOver } from './combatFlow';
+import { applyCast, checkBattleOver, constaterLesMisesHorsDeCombat } from './combatFlow';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { initialNet } from './etat';
-import { corruptionThreshold } from '../engine/corruption';
+import { corruptionThreshold, limitesDeMutation } from '../engine/corruption';
+import { deMax, desDuTest } from '../engine/dice.testkit';
+import { attacherLaMutation } from '../engine/items';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
+import { ecrireLeCorpsDeLaBete, type Possession } from '../engine/possession';
+import { grantPsychTrait } from '../engine/grantedTraits';
+import { ciblePsy } from '../engine/psych/ciblage';
+import { PSY } from '../engine/psychology';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { mutationById, mutationTableRows } from '../data/schemas/catalogue/mutations';
+import { projeterLaBete } from './monde/spawn';
+import { touchActors } from './combatOrParty';
+import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { purgeClockEffects } from './upkeep';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { bus, EVT } from './bus';
 import { effetsDeLAppel } from './effetsDeLAppel';
@@ -42,7 +56,11 @@ interface Fixture {
   allieHorsGroupe?: boolean;
   /** Une Zone `noCorruption` couvre la case du premier héros. LDB 48 l.393 */
   zoneSansCorruption?: boolean;
+  /** La bête que possède le premier héros. */
+  bete?: (maitre: Combatant) => Bete;
 }
+
+type Bete = Possession & { nature: 'bete' };
 
 /** Combat réel sur la scène de test, siège humain (hôte, siège 0) tenant tous les héros ; ennemis tués. */
 function rencontre(f: Fixture): { H: Combatant[]; allie?: Combatant } {
@@ -50,11 +68,12 @@ function rencontre(f: Fixture): { H: Combatant[]; allie?: Combatant } {
     createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: `H${i}`, seed: i + 1 }));
   banc.setState({ party });
   g().lancerLaScene(testScene());
+  if (f.bete) banc.setState({ possessions: [f.bete(party[0])] });
   g().lancerLeCombat('enc-mutants');
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;
-  const H = b.combatants.filter((c) => c.kind === 'heros');
+  const H = b.combatants.filter((c) => c.kind === 'heros' && party.some((h) => h.id === c.id));
   const E = b.combatants.filter((c) => c.kind === 'ennemi');
   E.forEach((e) => {
     e.traits = f.corrupteur ? [{ id: 'corruption', arg: 'mineure' }] as Combatant['traits'] : (e.traits ?? []).filter((t) => t.id !== 'corruption');
@@ -341,5 +360,108 @@ describe('#4860 — les champs de rencontre se lisent sur la file après le repo
     expect(deTerrain(H[0].id).dead, 'chemin : la copie de terrain le croit vivant').toBeFalsy();
     applyEffects(g, banc.setState, [{ type: 'corruptionExposure', level: 'majeure', nature: 'physique', heroId: '' }] as Effect[]);
     expect(g().pendingCorruption?.heroId).toBe(H[1].id);
+  });
+});
+
+describe('#7465 — après le report, la bête possédée se lit et s’écrit par sa possession', () => {
+  const lienDeCorruption = () => collectionDuCatalogue('traits', g().catalogue).find((x) => x.capabilities?.corruptionPartagee)!.id;
+  const SITUATIONS = { engagée: { kind: 'avec-son-proprietaire' }, 'laissée à un lieu': { kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } } } as const satisfies Record<string, Possession['location']>;
+
+  /** Une bête liée au seuil de Corruption ; `auxLimites` : à une mutation de la damnation (LDB 19 l.87). */
+  const naitre = (maitre: Combatant, location: Possession['location'], resilience: number, auxLimites: boolean): Bete => {
+    const cat = g().catalogue;
+    const fiche = collectionDuCatalogue('creatures', cat).find((c) => c.especeDeNaissance)!;
+    const nee = naitreEnPersonnage(
+      { uid: 'pos-a', nature: 'bete', ownerId: maitre.id, items: [], ref: { id: fiche.id }, learnedTraits: ['dresse-dompte', 'dresse-magie', lienDeCorruption()], location },
+      choixParDefaut(entreeDe('species', fiche.especeDeNaissance!.id, cat)!, cat), deMax, cat);
+    const c = projeterLaBete(nee, undefined, cat);
+    if (auxLimites) for (const [table, porte, limite] of [['physique', 'phys', 'limitePhys'], ['mentale', 'ment', 'limiteMent']] as const) {
+      const sansPassif = mutationTableRows(table, cat).map((r) => mutationById(r.id, cat)!).filter((m) => !m.passive?.length);
+      while (limitesDeMutation(c, cat)[porte] < limitesDeMutation(c, cat)[limite]) attacherLaMutation(c, sansPassif[0], desDuTest, [], cat);
+    }
+    return ecrireLeCorpsDeLaBete(nee, { ...c, resilience, corruption: corruptionThreshold(c, cat) }, cat);
+  };
+  const possession = () => g().possessions.find((p) => p.uid === 'pos-a') as Bete;
+  const vue = () => { const c = porteurParId(g(), 'pos-a')!; return { mutations: c.mutations ?? [], resilience: c.resilience, corruption: c.corruption }; };
+  const ecrit = () => { const c = possession().corps!; return { mutations: c.mutations ?? [], resilience: c.resilience, corruption: c.corruption }; };
+
+  /** La fin de rencontre jusqu'au Test de seuil raté de la bête, le report fait. */
+  const jusquAuSeuilRate = (location: Possession['location'], resilience: number, auxLimites = false) => {
+    rencontre({ auSeuil: 0, resilience: 0, corrupteur: true, bete: (maitre) => naitre(maitre, location, resilience, auxLimites) });
+    expect(!!inBattleId(g().battle, 'pos-a'), 'chemin : la bête engagée est dans la file').toBe(location.kind === 'avec-son-proprietaire');
+    checkBattleOver(g, banc.setState);
+    jouerLaBande(false);
+    expect(g().battle!.over).toBe('victoire');
+    expect(g().pendingCorruption).toMatchObject({ heroId: 'pos-a', kind: 'seuil' });
+    seuilRate();
+  };
+  /** Ferme l'écran de victoire, puis sauvegarde et recharge ; `verifier` à chaque pas. */
+  const jusquALaReprise = (verifier: () => void) => {
+    verifier();
+    g().fenetreFermer('victoire');
+    expect(g().battle).toBeNull();
+    verifier();
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    verifier();
+  };
+
+  describe.each(Object.entries(SITUATIONS))('%s', (_cas, location) => {
+    it('la mutation acceptée et la Corruption débitée restent', () => {
+      jusquAuSeuilRate(location, 2);
+      const avant = vue().corruption!;
+      g().fenetreChoisir('renier', 'renier', false);
+      draineCascade(g);
+      const { mutations, corruption } = vue();
+      expect(mutations).toHaveLength(1);
+      expect(corruption).toBeLessThan(avant);
+      jusquALaReprise(() => { expect(vue()).toEqual({ mutations, corruption, resilience: 2 }); expect(ecrit()).toEqual(vue()); });
+    });
+
+    it('« Je te renie ! » : la Résilience dépensée le reste, aucune mutation', () => {
+      jusquAuSeuilRate(location, 2);
+      g().fenetreChoisir('renier', 'renier', true);
+      draineCascade(g);
+      jusquALaReprise(() => { expect(vue()).toMatchObject({ mutations: [], resilience: 1 }); expect(ecrit()).toEqual(vue()); });
+    });
+
+    it('la damnation la détruit : morte dans la rencontre finie, puis hors du jeu', () => {
+      jusquAuSeuilRate(location, 0, true);
+      draineCascade(g);
+      constaterLesMisesHorsDeCombat(g, banc.setState);
+      jusquALaReprise(() => {
+        expect(possession().destroyed).toBe(true);
+        expect(porteurParId(g(), 'pos-a')?.dead).toBe(inBattleId(g().battle, 'pos-a') ? true : undefined);
+      });
+    });
+  });
+
+  it('une bête sans lien, engagée : un effet joué après le report va à sa possession', () => {
+    rencontre({ auSeuil: 0, resilience: 0, corrupteur: false, bete: (maitre) => ({ ...naitre(maitre, SITUATIONS.engagée, 0, false), learnedTraits: ['dresse-dompte', 'dresse-magie'] }) });
+    checkBattleOver(g, banc.setState);
+    expect(g().battle!.over).toBe('victoire');
+    poserLEtat(actorIn(g(), 'pos-a')!, COND.extenue, 1, g().catalogue);
+    banc.setState(touchActors(g()));
+    expect(possession().corps!.conditions).toMatchObject([{ id: COND.extenue }]);
+  });
+
+  it('un effet d’horloge échu entre le report et la sortie de l’écran quitte la bête et le héros', () => {
+    const { H } = rencontre({ auSeuil: 0, resilience: 0, corrupteur: false, bete: (maitre) => naitre(maitre, SITUATIONS.engagée, 0, false) });
+    const effet = () => ({ label: 'Effet', bonus: 0, duration: { scale: 'clock' as const, until: g().gameTime + 5 } });
+    for (const id of [H[0].id, 'pos-a']) inBattleId(g().battle, id)!.activeEffects = [effet()];
+    checkBattleOver(g, banc.setState);
+    expect(possession().corps!.activeEffects, 'chemin : l’effet est reporté').toHaveLength(1);
+    banc.setState({ gameTime: g().gameTime + 10 });
+    purgeClockEffects(g, banc.setState);
+    expect(possession().corps!.activeEffects ?? []).toEqual([]);
+    expect(duGroupe(H[0].id).activeEffects ?? []).toEqual([]);
+  });
+
+  it('une Phobie et des Terreurs subies en rencontre lui restent, une seule fois', () => {
+    rencontre({ auSeuil: 0, resilience: 0, corrupteur: false, bete: (maitre) => naitre(maitre, SITUATIONS.engagée, 0, false) });
+    const c = inBattleId(g().battle, 'pos-a')!;
+    grantPsychTrait(c, PSY.phobie, ciblePsy.groupe('elfe'));
+    c.terreursSubies = [{ brise: 1, groupes: [] }];
+    checkBattleOver(g, banc.setState);
+    jusquALaReprise(() => expect(porteurParId(g(), 'pos-a')).toMatchObject({ psychTraits: [{ type: PSY.phobie, cible: ciblePsy.groupe('elfe') }], terreursSubies: [{ brise: 1, groupes: [] }] }));
   });
 });

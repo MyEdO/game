@@ -9101,7 +9101,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
       if (!c) return p;
       if (c.dead) { changed = true; return { ...p, destroyed: true }; }
       if (p.nature === 'bete') {
-        const suivante = ecrireLeCorpsDeLaBete(p, { ...c, ...carryOverState(c, sortieDuReport, cat) });
+        const suivante = ecrireLeCorpsDeLaBete(p, { ...c, ...carryOverState(c, sortieDuReport, cat) }, cat);
         if (suivante !== p) changed = true;
         return suivante;
       }

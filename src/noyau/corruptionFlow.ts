@@ -121,27 +121,29 @@ function poseCorruptionPending(get: Get, set: Set, pending: PendingCorruption): 
  *
  * L'exposition d'un porteur éligible tenu par un siège humain ouvre la modale de Corruption
  * (file #1282) ; sans siège, le Test passe par la porte sans pilote et sa ligne de dé va au journal.
- * L'exposition d'un maître ou de sa bête liée s'ouvre aussi chez l'autre (`liesParLaCorruption`), au niveau de la source.
+ * L'exposition d'un maître ou de sa bête liée s'ouvre aussi chez l'autre (`liesParLaCorruption`), au niveau de la source ;
+ * chacun n'a que son propre abri (`exposerSousAbri`).
  * LDB 19 l.29 ; LDB 19 l.70 ; ADE3 70 l.47
  */
 export function crochetsDeCorruption(get: Get, set: Set): Required<Pick<OpsCtx, 'onCorruption' | 'onCorruptionExposure'>> {
   return {
     onCorruption: (cible, n, align) => gainCorruption(get, set, cible, n, align),
-    onCorruptionExposure: (cible, level, source, nature, difficulty) => {
+    onCorruptionExposure: (cible, source, nature, difficulty) => {
       const { catalogue: cat } = get();
       if (!recoitLaCorruption(cible, cat)) return [];
       const lies = liesParLaCorruption(get(), cible);
-      if (!lies.length) return ouvrirLExposition(get, set, cible, level, nature, difficulty);
-      const dus = new Set(testsDusParLesLies(get, set, cible, lies, source));
-      const sortie = dus.has(cible.id) ? ouvrirLExposition(get, set, cible, level, nature, difficulty) : [];
-      for (const lie of lies.filter((c) => dus.has(c.id))) {
-        const niveau = easeExposure(source.niveau, corruptionEaseSteps(lie));
-        if (niveau) sortie.push(...ouvrirLExposition(get, set, lie, niveau, nature, difficulty));
-        else sortie.push(entreeDeFait(lie, { genre: 'corruption', cible: lie.id, camp: campOf(lie), valeur: 0, contre: 'protection' }));
-      }
-      return sortie;
+      const dus = lies.length ? new Set(testsDusParLesLies(get, set, cible, lies, source)) : new Set([cible.id]);
+      return [cible, ...lies].filter((c) => dus.has(c.id)).flatMap((c) => exposerSousAbri(get, set, c, source.niveau, nature, difficulty));
     },
   };
+}
+
+/** L'Exposition de `c` au niveau `niveau` de la source, que son abri atténue (`corruptionEaseSteps`) : son Test, ou le fait
+ *  de sa protection quand l'abri l'annule. VDM 05 l.269 */
+function exposerSousAbri(get: Get, set: Set, c: Combatant, niveau: ExposureLevel, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined): EntreeDuJournal[] {
+  const level = easeExposure(niveau, corruptionEaseSteps(c));
+  if (level) return ouvrirLExposition(get, set, c, level, nature, difficulty);
+  return [entreeDeFait(c, { genre: 'corruption', cible: c.id, camp: campOf(c), valeur: 0, contre: 'protection' })];
 }
 
 /** Le Test d'Exposition de `cible` au niveau `level` : sa modale s'il est tenu par un siège humain, sinon joué par la porte

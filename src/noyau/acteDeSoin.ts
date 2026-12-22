@@ -226,7 +226,7 @@ const ID_DE_PLAIE_DU_MONDE = /^plaie-[1-9]\d*$/;
  *  (`ecrireLeCorpsDeLaBete`). #6145 */
 function ecrireLePatient(s: EtatDesPatients, patient: Combatant, suivant: Combatant): Partial<Pick<Jeu, 'party' | 'compagnies' | 'battle' | 'possessions'>> {
   if (placeDuHeros(s, patient.id)) return ecrireActeur(s, patient.id, () => suivant);
-  return { possessions: s.possessions.map((p) => (p.uid === patient.id && p.nature === 'bete' ? ecrireLeCorpsDeLaBete(p, suivant) : p)) };
+  return { possessions: s.possessions.map((p) => (p.uid === patient.id && p.nature === 'bete' ? ecrireLeCorpsDeLaBete(p, suivant, catalogueDu(s)) : p)) };
 }
 
 export function stabiliserLesPlaiesDuPatient(
