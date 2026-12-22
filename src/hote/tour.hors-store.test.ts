@@ -455,7 +455,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
       expect(o.partie.envoyer({ type: 'ordonner', args: [anna, { verbe: 'tenir' }], siege: 1 } as never).issue).toBe('appliquee');
       o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
       expect(o.partie.etat().tourDeCampagne?.rencontres, 'la bande d’Anna attend sa rencontre').toHaveLength(1);
-      expect(() => ouvrirLaRencontre(o, JEU_DU_GROUPE)).toThrow(t('tour.refus.siegeDistant', { sieges: 'Anna' }));
+      expect(() => ouvrirLaRencontre(o, JEU_DU_GROUPE)).toThrow(t('refus.siegeDistant', { sieges: 'Anna' }));
     } finally {
       o.partie.fermer();
     }

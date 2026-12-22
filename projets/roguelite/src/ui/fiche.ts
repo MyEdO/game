@@ -118,7 +118,7 @@ function planConseille(e: J.PartieDuRoguelite, h: J.Heros) {
   const argent = fromBrass(objets.reduce((s, o) => s + toBrass(o.prix), 0));
   const xp = h.c.xp ?? 0;
   const ligne = (x: EtapeDuPlan) => `${x.genre === 'carac' ? libelleDeCarac(x.id).abr : x.label}${x.genre === 'carac' || x.genre === 'competence' ? ` +${x.points}` : ''} · ${x.cout} PX`;
-  const refusDesEtapes = etapes[0] && xp < etapes[0].cout ? t('plan.refus.premiereEtape', { px: etapes[0].cout }) : '';
+  const refusDesEtapes = etapes[0] && xp < etapes[0].cout ? t('refus.pxDeLaPremiereEtape', { px: etapes[0].cout }) : '';
   const refus = !objets[0] || objets[0].refus ? (etapes[0] ? refusDesEtapes : objets[0].refus) : '';
   const nature = [
     objets.length ? t('plan.objets', { n: objets.length, s: objets.length > 1 ? 's' : '', prix: ditLePrix(argent) }) : '',

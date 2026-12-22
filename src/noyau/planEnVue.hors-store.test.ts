@@ -50,7 +50,7 @@ describe('le plan conseillé d’un héros en vue (MyEdO/game#5214 D2)', () => {
   it('sous un étal ouvert, le geste se ferme sur le refus du verbe', () => {
     const lu = ouvrirLeBancDuPlan(1000, false);
     lu.banc.getState().ouvrirLaBoutique(ECHOPPE);
-    expect(garanti(planEnVue(lu.banc.getState(), 'a1'), 'a1', 'plan en vue').suivre.refus).toBe(t('plan.refus.mainTenue'));
+    expect(garanti(planEnVue(lu.banc.getState(), 'a1'), 'a1', 'plan en vue').suivre.refus).toEqual({ motif: 'mainTenue' });
   });
 
   it('l’objet que la bourse du héros ne paie pas est refusé à l’étal, par le refus de la ligne', () => {
@@ -66,6 +66,6 @@ describe('le plan conseillé d’un héros en vue (MyEdO/game#5214 D2)', () => {
     const lu = ouvrirLeBancDuPlan(0, true);
     const vue = garanti(planEnVue(lu.banc.getState(), 'a1'), 'a1', 'plan en vue');
     expect(vue.objets).toEqual([{ ...ARTICLE, refus: { genre: 'horsDuLieu' } }]);
-    expect(vue.suivre.refus).toBe(t('plan.refus.premiereEtape', { px: vue.etapes[0].cout }));
+    expect(vue.suivre.refus).toEqual({ motif: 'pxDeLaPremiereEtape', px: vue.etapes[0].cout });
   });
 });

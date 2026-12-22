@@ -229,7 +229,7 @@ describe('l’oubli d’une compagnie de l’IA qui ne tient plus rien (MyEdO/ga
       o.partie.fermer();
     }
     for (const oubli of [0, 1.5, { semaines: 0 }]) {
-      expect(() => lancerLOubli(carte(), oubli), `oubli ${JSON.stringify(oubli)}`).toThrow(t('tour.reglage.oubli', { oubli: typeof oubli === 'number' ? oubli : 0 }));
+      expect(() => lancerLOubli(carte(), oubli), `oubli ${JSON.stringify(oubli)}`).toThrow(t('refus.delaiDOubliNonEntier', { oubli: typeof oubli === 'number' ? oubli : 0 }));
     }
   });
 

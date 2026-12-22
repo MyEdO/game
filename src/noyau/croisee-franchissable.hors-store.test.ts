@@ -12,7 +12,6 @@ import { GUEST_INTENTS } from './intentionsDeSiege';
 import { avecRencontres } from './monde/encounterAuthoring';
 import { flowFromEffects } from './monde/flow';
 import { finalizeBattle } from './combatFlow';
-import { t } from '../i18n';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { buildScene } from './mapSpec';
@@ -167,7 +166,7 @@ describe('enjamber la croisée de plain-pied — exploration', () => {
     explorer(sc, { ...dedans, z: 0 });
     banc.getState().franchirLArete(dehors, 'enjamber');
     expect(banc.getState().partyPos).toEqual({ ...dedans, z: 0 });
-    expect(refusDit()).toBe(t('franchir.refus.muree'));
+    expect(refusDit()).toEqual({ motif: 'passageMure' });
   });
 
   it('aucun héros debout → refus NOMMÉ, rien ne bouge (`meneurDeboutDuMonde`)', () => {
@@ -176,7 +175,7 @@ describe('enjamber la croisée de plain-pied — exploration', () => {
     banc.setState({ party: [blessuresSurLeProfil({ ...h, wounds: { ...h.wounds, current: 0 } })] });
     banc.getState().franchirLArete(dehors, 'enjamber');
     expect(banc.getState().partyPos).toEqual({ ...dedans, z: 0 });
-    expect(refusDit()).toBe(t('geste.refus.personne'));
+    expect(refusDit()).toEqual({ motif: 'personneNePeutAgir' });
   });
 
   it('dialogue ouvert → rien ne bouge (garde de `stepPartyDir`)', () => {
@@ -232,7 +231,7 @@ describe('enjamber la croisée — combat', () => {
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.pos).toMatchObject({ x: 1, y: 1 });
     expect(b.movementUsed).toBe(3);
-    expect(refusDit()).toBe(t('enjamber.mouvementInsuffisant', { name: nomDe(H), cout: 2 }));
+    expect(refusDit()).toEqual({ motif: 'mouvementInsuffisant', qui: nomDe(H), cout: 2, geste: 'enjamber' });
   });
 
   it('Mouvement → Action → enjamber : refus NOMMÉ (`refusDuMouvement`, `gesteDArete`), rien ne bouge', () => {
@@ -241,7 +240,7 @@ describe('enjamber la croisée — combat', () => {
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.pos).toMatchObject({ x: 1, y: 1 });
     expect(b.movementUsed).toBe(1);
-    expect(refusDit()).toBe(t('refus.mouvementEntrelace', { qui: nomDe(H) }));
+    expect(refusDit()).toEqual({ motif: 'mouvementEntrelace', qui: nomDe(H) });
   });
 
   it('case d’arrivée occupée → refus NOMMÉ, rien ne bouge', () => {
@@ -252,7 +251,7 @@ describe('enjamber la croisée — combat', () => {
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.pos).toMatchObject({ x: 1, y: 1 });
     expect(b.movementUsed).toBe(0);
-    expect(refusDit()).toBe(t('franchir.caseOccupee', { name: nomDe(H) }));
+    expect(refusDit()).toEqual({ motif: 'arriveeOccupee', qui: nomDe(H) });
   });
 });
 

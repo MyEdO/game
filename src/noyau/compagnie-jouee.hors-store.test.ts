@@ -28,7 +28,6 @@ import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { pushReveal } from './combatEffects';
 import { suspendActiveCascade } from './cascade';
 import { fenetreDuJeu } from './combatAuto';
-import { t } from '../i18n';
 
 const SORTE = 'sorte-de-test';
 const CATALOGUE = catalogueAvec({ 'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Sorte de test' }] });
@@ -112,11 +111,11 @@ describe('jouer une autre compagnie depuis l’écran du lieu', () => {
   it('offre EXACTEMENT les compagnies autres que celle du groupe, celle hors des lieux refusée', () => {
     poser(B, null);
     expect(reglageDuChoixDeFenetre(g(), 'ecranDuLieu', 'jouer').valeurs?.map((v) => [v.valeur, v.refus])).toEqual([
-      [B, t('pf.compagnieHorsDesLieux', { nom: 'Bande du bourg' })],
+      [B, { motif: 'compagnieHorsDesLieux', compagnie: 'Bande du bourg' }],
       [C, null],
     ]);
     g().fenetreChoisir('ecranDuLieu', 'jouer', B);
-    expect([g().compagnieDuGroupe, dernier()]).toEqual([A, t('pf.compagnieHorsDesLieux', { nom: 'Bande du bourg' })]);
+    expect([g().compagnieDuGroupe, dernier()]).toEqual([A, { motif: 'compagnieHorsDesLieux', compagnie: 'Bande du bourg' }]);
     expect(refusDuChoix(g(), 'ecranDuLieu', 'jouer', A)).toEqual({ motif: 'choixFerme' });
   });
 
@@ -143,7 +142,7 @@ describe('jouer une autre compagnie depuis l’écran du lieu', () => {
   it('refuse une compagnie tenue par un autre siège que celui du monde, le siège de ses membres inchangé (MyEdO/game#5221)', () => {
     banc.setState({ net: { ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Anna' } } });
     g().affecterLaCompagnieAuSiege(C, 1);
-    const refus = t('pf.compagnieDUnSiege', { nom: 'Bande du hameau', siege: 'Anna' });
+    const refus = { motif: 'compagnieDUnSiege', compagnie: 'Bande du hameau', siege: 'Anna' };
     expect(reglageDuChoixDeFenetre(g(), 'ecranDuLieu', 'jouer').valeurs?.map((v) => [v.valeur, v.refus])).toEqual([[B, null], [C, refus]]);
     g().fenetreChoisir('ecranDuLieu', 'jouer', C);
     expect([g().compagnieDuGroupe, dernier(), siegeDe(g(), 'c1')]).toEqual([A, refus, 1]);

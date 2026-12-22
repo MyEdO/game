@@ -19,7 +19,6 @@ import { poserLEtat } from '../engine/conditions';
 import { itemFromTrappingById } from '../engine/items';
 import { resetRule, rule, setRule } from '../engine/policy';
 import { fixtureText } from '../i18n/fixtureText';
-import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { EtatDeJeu } from './etat';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -75,7 +74,7 @@ describe('le repos en vue', () => {
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Le relais') }, places: { auberge: true } });
     const carl = reposEnVue(banc.getState())!.dormeurs.find((d) => d.id === party[2].id)!;
     expect(carl.couchage.valeurs.slice(0, 2).map((v) => [v.valeur, v.chambre, v.refus]), 'la chambre des deux autres, pleine ; la sienne').toEqual([
-      ['chambre-1', { couchage: 'chambre', numero: 1, lits: 2, occupants: [party[0].id, party[1].id], pleine: true }, t('rf.chambrePleine')],
+      ['chambre-1', { couchage: 'chambre', numero: 1, lits: 2, occupants: [party[0].id, party[1].id], pleine: true }, { motif: 'chambrePleine' }],
       ['chambre-2', { couchage: 'chambre', numero: 2, lits: 2, occupants: [party[2].id], pleine: false }, null],
     ]);
   });

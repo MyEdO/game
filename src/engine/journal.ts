@@ -288,12 +288,26 @@ type RefusPourLAuteur =
       | 'documentInconnu' | 'entiteAbsente' | 'sceneInconnue' | 'marchandAbsent'
       | 'lieuInconnu' | 'compagnieInconnue' | 'factionInconnue' | 'etablissementInconnu'
       | 'rencontreInconnue' | 'adversaireAttendu' | 'adversaireSansEmplacement' | 'regleOptionnelleInconnue' | 'ficheInconnue'
-      | 'pretireInconnu' | 'jeuInconnu'; id: string }
+      | 'pretireInconnu' | 'jeuInconnu' | 'rangeeInconnue' | 'indiceInconnu'; id: string }
   | { motif: 'valeurNonConforme'; id: string; valeur: string }
   | { motif: 'membreHorsReserve'; id: string; compagnie: string }
   | { motif: 'autreEtape'; vise: string; etape: PlayerText; id: string; attendu: AttenteDEtape }
   | { motif: 'pasCetteInteraction'; etape: PlayerText; id: string; attendu: AttenteDEtape; sert: AttenteDEtape }
-  | { motif: 'choixInconnu'; cle: string; etape: PlayerText; voies: readonly string[] };
+  | { motif: 'choixInconnu'; cle: string; etape: PlayerText; voies: readonly string[] }
+  | { motif: 'leveeFactionInconnue'; faction: string }
+  | { motif: 'leveeProfilInconnu'; faction: string; profil: string }
+  | { motif: 'leveeRythmeNonEntier'; faction: string; rythme: number }
+  | { motif: 'leveePlafondNonEntier'; faction: string; plafond: number }
+  | { motif: 'reponseActiviteInconnue'; activite: string }
+  | { motif: 'reponseProfilInconnu'; activite: string; profil: string }
+  | { motif: 'routeSansPlateau' | 'billetASuite'; route: string }
+  | { motif: 'plateauDeRouteAbsent'; route: string; scene: string }
+  | { motif: 'routeSansRencontre'; route: string; scene: string; rencontre: string }
+  | { motif: 'sceneDeLieuAbsente'; lieu: NomDeDonnee; scene: string }
+  | { motif: 'sceneSansRencontre'; lieu: NomDeDonnee; scene: string; rencontre: string }
+  | { motif: 'departProfilInconnu'; lieu: NomDeDonnee; compagnie: NomDeDonnee; profil: string }
+  | { motif: 'ambitionInconnue' | 'ambitionPersonnelle'; lieu: NomDeDonnee; compagnie: NomDeDonnee; ambition: string }
+  | { motif: 'ambitionSansOrdres'; lieu: NomDeDonnee; compagnie: NomDeDonnee; ambition: string; profil: string };
 /** Pourquoi un geste, un Test ou une étape de flux n'a pas lieu, rédigée par `humanizeRefus`. `qui` : le sujet nommé du
  *  refus (personne, compagnie, établissement, indice, Test authoré), figé à sa naissance ; absent (`null`) : personne
  *  dans le groupe. Un champ de nom est un `NomDeDonnee`, jamais une phrase composée. `jetFerme` : ce qui ferme le verbe
@@ -416,7 +430,7 @@ export type RaisonDuRefus =
   | { motif: 'noFocusSkill'; qui: NomDeDonnee; sort: { id: string } }
   | { motif: 'focusBlocked'; par: NomDeDonnee }
   | { motif: 'reserveDUnAutreVent'; vent: NomDeDonnee }
-  | { motif: 'offreAbsente'; action: { id: string } }
+  | { motif: 'offreAbsente'; action: { id: string } | NomDeDonnee | null }
   | { motif: 'componentArcaneOnly'; sort: { id: string } }
   | { motif: 'componentNotAComponent'; objet: NomDeDonnee }
   | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }
@@ -498,7 +512,46 @@ export type RaisonDuRefus =
   | { motif: 'choixNonDeclare' | 'fenetreFermee' | 'choixHorsDeSaRangee' | 'choixFerme' | 'choixHorsBornes' | 'seanceSansMJ'
       | 'caseConstateeParLeScenario' | 'hommeDeMainMoitieDesPx' | 'fenetreSansSortie' | 'fenetreSansValidation' }
   | { motif: 'abandonDemande' | 'abandonChoixEnCours' | 'abandonEntreDeuxTests' | 'armeDEnfoncementIndisponible' }
-  | { motif: 'reglesALHote' | 'reglesVerrouilleesEnCombat' };
+  | { motif: 'reglesALHote' | 'reglesVerrouilleesEnCombat' }
+  | { motif: 'sansScene' | 'dialogueEnCours' | 'personneNePeutAgir' | 'niExplorationNiCombat' | 'combatTermine' | 'actionArmee'
+      | 'aucunActif' | 'caseNonVoisine' | 'sansReceptionDuSaut' | 'passageMure' | 'simplePas' | 'franchissementNonOffert' }
+  | { motif: 'pasLaMain' | 'doitSeDesengager' | 'paroiTropDifficile' | 'sommetInaccessible' | 'arriveeOccupee' | 'sauteurPasDebout'
+      | 'meneurPasDebout'; qui: NomDeDonnee }
+  | { motif: 'piedATerreRequis'; action: { id: string } }
+  | { motif: 'mouvementInsuffisant'; qui: NomDeDonnee; cout: number; geste: 'grimper' | 'enjamber' | 'sauter' | 'seSuspendre' }
+  | { motif: 'testSansAction'; qui: NomDeDonnee; test: 'escalade' | 'chute' }
+  | { motif: 'horsDePas' | 'formationAvantLeCombat' | 'herosVivantAttendu' | 'meneurEnCombat' | 'sautHorsDeLaCaseDuGroupe'
+      | 'aucunSautVersLaCase' | 'accesHorsDePortee' | 'accesDejaOuvert' }
+  | { motif: 'autreEtage'; etage: number }
+  | { motif: 'tempsEnRounds' | 'tempsParLeTour' | 'dureeNonEntiere' }
+  | { motif: 'planEnCombat' | 'tirageEnAttente' | 'echoppesSansObjet' }
+  | { motif: 'achatNonOffert' | 'achatSansEffet'; qui: NomDeDonnee }
+  | { motif: 'pxDeLaPremiereEtape'; px: number }
+  | { motif: 'actionDExploration' | 'sansPlaceLibre' | 'placeHorsDeLAbord' | 'apportsHorsBourse' | 'fouilleHorsExploration'
+      | 'horsPiece' | 'testHorsExploration' }
+  | { motif: 'actionHorsDePortee'; action: NomDeDonnee }
+  | { motif: 'aucunChemin'; x: number; y: number; etage: number | null }
+  | { motif: 'figurantMuet'; qui: NomDeDonnee }
+  | { motif: 'propInerte' | 'toutTrouve'; objet: NomDeDonnee | null }
+  | { motif: 'modificateurDuSite' | 'poursuivantsASemer' | 'fouilleEnCours' | 'horsSite' | 'autreSite' | 'autreRangee' | 'horsPiste'
+      | 'fouilleClose' | 'defensesAFranchir' | 'siteDejaOuvert' }
+  | { motif: 'fouilleAbsente'; rangee: NomDeDonnee }
+  | { motif: 'horsDEtat'; qui: NomDeDonnee }
+  | { motif: 'ecranDuLieuFerme' | 'chambrePleine' | 'piecesDejaRecoltees' | 'equipageComplet' | 'vivresSansSuivi' }
+  | { motif: 'pointSansScene'; lieu: NomDeDonnee }
+  | { motif: 'fretInsuffisant'; cargo: { id: string }; n: number; stock: number }
+  | { motif: 'lieuHorsCarte' | 'routeAbsente' | 'departEnCombat' | 'deplacementParOrdre' | 'routeASensUnique'
+      | 'destinationInconnue' | 'portBloque' }
+  | { motif: 'posteNonTenu'; poste: { id: string } }
+  | { motif: 'aucunTour' | 'tourRevele' | 'ordreNonOffert' | 'tourApresLeCombat' | 'groupeEnScene' | 'sansRencontre'
+      | 'autreRencontre' | 'autresCompagnies' | 'autresMembres' | 'autrePossession' }
+  | { motif: 'compagnieEnRoute' | 'compagnieSansVivant' | 'compagnieHorsCarte' | 'compagnieHorsDesLieux' | 'horsAgglomeration'
+      | 'retenueAuTravail'; compagnie: NomDeDonnee }
+  | { motif: 'compagnieDUnSiege'; compagnie: NomDeDonnee; siege: NomDeDonnee }
+  | { motif: 'allureRefusee'; heures: number; max: number }
+  | { motif: 'ordresAttendus' | 'siegeDistant'; sieges: readonly NomDeDonnee[] }
+  | { motif: 'dureeDuTourNonEntiere'; duree: number }
+  | { motif: 'delaiDOubliNonEntier'; oubli: number };
 /** Un refus : sa raison typée, ou sa phrase. #6853 */
 export type RefusDuCanal = RaisonDuRefus | string;
 /** Le refus nommé d'une ligne non tentable (`RollLineBase.refus`, `ligneSansJet`). */

@@ -422,7 +422,7 @@ describe('un Flow porté par une compagnie hors du groupe paie, encaisse et se j
     cleChez(B, 'B');
     expect(refusDeLOffreDuService(g(), GUICHET, 'reservee', B), 'clé chez la compagnie').toBeNull();
     cleChez(B, 'groupe');
-    expect(refusDeLOffreDuService(g(), GUICHET, 'reservee', B), 'clé chez le groupe').toBe('Réservée aux porteurs de la clé.');
+    expect(refusDeLOffreDuService(g(), GUICHET, 'reservee', B), 'clé chez le groupe').toEqual({ motif: 'accesReserve', texte: 'Réservée aux porteurs de la clé.' });
   });
 
   it('la `gate` d’un Test du Flow de la compagnie se juge sur son porteur, et le Test se joue chez elle', () => {

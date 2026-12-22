@@ -18,7 +18,6 @@ import { jouerPourLIA } from './cascade';
 import { canalDuNoyau } from './delegationDuPlan';
 import { echoppesDInterlude } from './interludeFlow';
 import { nomDe } from '../engine/nom';
-import { t } from '../i18n';
 import { toMoney } from '../engine/money';
 import type { RefusDuCanal } from '../engine/journal';
 
@@ -115,7 +114,7 @@ describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D
     g().suivreLePlanDuHeros('a1');
     expect(g().merchant?.cart).toEqual(panier);
     expect(heros('a1').xp, 'aucun PX dépensé').toBe(1000);
-    expect(g().refus?.raison).toBe(t('plan.refus.mainTenue'));
+    expect(g().refus?.raison).toEqual({ motif: 'mainTenue' });
   });
 
   it('en combat, la délégation est refusée et rien n’est acheté', () => {
@@ -126,7 +125,7 @@ describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D
     expect(g().battle, 'le combat est lancé').not.toBeNull();
     const [bourseAvant, stock] = [bourse('a1'), enStock()];
     g().suivreLePlanDuHeros('a1');
-    expect(g().refus?.raison).toBe(t('plan.refus.enCombat'));
+    expect(g().refus?.raison).toEqual({ motif: 'planEnCombat' });
     expect([heros('a1').xp, bourse('a1'), unites('a1'), enStock()]).toEqual([1000, bourseAvant, 0, stock]);
   });
 
@@ -150,7 +149,7 @@ describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D
     ouvrir(1000, false);
     banc.setState((s) => ({ net: { ...s.net, gmSeat: 2 } }));
     const refus = canalDuNoyau(g(), g, 'a1').acheter({ genre: 'objet', ref: REF_DE_L_ARTICLE });
-    expect(refus).toBe(t('plan.refus.tirageEnAttente'));
+    expect(refus).toEqual({ motif: 'tirageEnAttente' });
     expect(g().pendingCascade, 'la cascade du tirage attend').not.toBeNull();
     expect(unites('a1')).toBe(0);
   });
@@ -163,7 +162,7 @@ describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D
     const bourseH0 = bourse('h0');
     const refus = canalDuNoyau(g(), g, 'a1').acheter({ genre: 'objet', ref: REF_DE_L_ARTICLE });
     expect(refus).toMatch(nomDe(heros('a1')));
-    expect(refus).not.toBe(t('plan.achatSansEffet', { name: nomDe(heros('a1')) }));
+    expect(refus).not.toEqual({ motif: 'achatSansEffet', qui: nomDe(heros('a1')) });
     expect(bourse('h0'), 'la bourse de h0 est intacte').toBe(bourseH0);
     expect([unites('a1'), unites('h0')]).toEqual([0, 0]);
     expect(g().merchant).toBeNull();
@@ -177,7 +176,7 @@ describe('le canal du noyau (MyEdO/game#5214 D2)', () => {
     banc.setState((s) => ({ merchantStocks: { ...s.merchantStocks, [ETAL]: { ...s.merchantStocks[ETAL], stock: s.merchantStocks[ETAL].stock.map((l) => ({ ...l, qty: 0 })) } } }));
     const [bourseAvant, xp] = [bourse('a1'), heros('a1').xp];
     const refus = canalDuNoyau(g(), g, 'a1').acheter({ genre: 'objet', ref: REF_DE_L_ARTICLE });
-    expect(refus).toBe(t('plan.achatSansEffet', { name: nomDe(heros('a1')) }));
+    expect(refus).toEqual({ motif: 'achatSansEffet', qui: nomDe(heros('a1')) });
     expect([bourse('a1'), heros('a1').xp, unites('a1')]).toEqual([bourseAvant, xp, 0]);
     expect(g().merchant).toBeNull();
   });

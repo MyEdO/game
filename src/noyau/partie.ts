@@ -54,7 +54,7 @@ import type { GesteDuBrouillon } from './creation/vueDeLaCreation';
 
 function refusDeGererUnLieuDeReserve(s: Jeu): RefusDuCanal | null {
   if (!detientLAutoriteDuJeu(s)) return { motif: 'jetFerme', fermeture: 'horsSiege' };
-  if (surfaceTientLaMain(s)) return t('jouerAction.refus.mainTenue');
+  if (surfaceTientLaMain(s)) return { motif: 'mainTenue' };
   return refusComposition(s) ?? refusDEntretienDu(s);
 }
 
@@ -394,8 +394,8 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       const resultat = appeler('jouerLeFlowDeScene', () => {
         const s = get();
         if (!detientLAutoriteDuJeu(s)) refus = { motif: 'jetFerme', fermeture: 'horsSiege' };
-        else if (surfaceTientLaMain(s)) refus = t('jouerAction.refus.mainTenue');
-        else if (s.battle || s.mode !== 'exploration') refus = t('jouerAction.refus.enCombat');
+        else if (surfaceTientLaMain(s)) refus = { motif: 'mainTenue' };
+        else if (s.battle || s.mode !== 'exploration') refus = { motif: 'actionDExploration' };
         else if (!s.scene || s.dialogue) refus = t('refus.offreAbsente', { action: label ?? t('eff.titreDeFlux') });
         else refus = refusDOuvrirLeFlow(s, flow) ?? (prix ? refusDuPrix(s, prixHorsChoix(s, prix)) : null);
         if (refus) return 'refusee';
@@ -439,7 +439,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       const resultat = appeler('remettreLesDotations', () => {
         const s = get();
         if (!detientLAutoriteDuJeu(s)) refus = { motif: 'jetFerme', fermeture: 'horsSiege' };
-        else if (surfaceTientLaMain(s)) refus = t('jouerAction.refus.mainTenue');
+        else if (surfaceTientLaMain(s)) refus = { motif: 'mainTenue' };
         else refus = refusComposition(s) ?? (!s.scene || s.mode !== 'exploration' ? { motif: 'jetFerme', fermeture: 'horsSiege' } : null);
         if (refus) return 'refusee';
 
