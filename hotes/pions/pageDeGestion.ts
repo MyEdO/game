@@ -153,6 +153,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   const taille = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => ajusterLaScene(720));
   vue.addEventListener('click', (ev) => {
     if (combatOuvert()) return;
+    // L'Ambition choisie s'ouvre à la vue que rend son geste.
+    const choisie = carnet.ouvert && (ev.target as Element).closest('[data-id="choisir"]')?.closest<HTMLElement>('[data-id^="ambition/"]');
+    if (choisie) carnet.pressee = choisie.dataset.id ?? '';
     const auCarnet = escale && (ev.target as Element).closest<HTMLElement>(carnet.ouvert ? '[data-a="fermer-panneau"], [data-a="presse"]' : '[data-a="carnet"]');
     if (escale && auCarnet) {
       ev.stopPropagation();

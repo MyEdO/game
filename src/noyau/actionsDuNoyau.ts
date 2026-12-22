@@ -20,7 +20,7 @@ import type { Pt } from './monde/path';
 import type { GesteDeplacant } from './aretes';
 import type {
   IdDeCombattant, IdDeHeros, IdDeMembre, IdDePatient, IdDeHerosPlace, IdDeCompagnie, IdDeProfil, IdDePorteur, IdDePossession, IdDObjet,
-  IdDEntiteDeScene, IdDuClic, IdDePorte, IdDIndice, IdDIntention, IdDIntimidation, IdDeLigneDeButin,
+  IdDEntiteDeScene, IdDuClic, IdDePorte, IdDIndice, IdDAmbition, IdDIntention, IdDIntimidation, IdDeLigneDeButin,
   IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison, IdDeDepot, IdDeSort, IdDePanoplie, IdDeCondition, IdDeFaveur,
   IdDActivite, IdDObjetDuCatalogue, IdDApparence, IdDeTalent, IdDeCarriere, IdDeCreneau,
   IdDeCompetenceOuDeTalent, IdDActionDEntite, IdDEchoppeDuLieu, IdDHebergementDuLieu, IdDeServiceDuLieu, IdDOffreDuService, IdDeRoute,
@@ -179,6 +179,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Épingle (`epingle`) ou désépingle un indice du carnet (suivi joueur) ; refusé, et dit, si l'indice est encore
    *  caché (`indiceInconnu`). */
   epinglerLIndice: (indiceId: IdDIndice, epingle: boolean) => void;
+  /** Donne à `membreId`, ou au groupe sans membre, l'Ambition `ambitionId` parmi celles de son emplacement
+   *  (`emplacementsDAmbition`), à la place de celle qu'il porte ; refusé, et dit, en combat, d'une Ambition que
+   *  l'emplacement n'offre pas, ou d'une qui a avancé depuis la dernière séance. CRB 017 l.13, l.68 ; MyEdO/game#7315 */
+  fixerLAmbition: (ambitionId: IdDAmbition, membreId?: IdDeMembre) => void;
   /** Marque VUS par son siège les indices affichés au Carnet, tels qu'affichés (`marquerVus`, #2415). */
   marquerLesIndices: (affiches: readonly IndiceAffiché[]) => void;
   /** Coop : pose (`levee`) ou retire la demande de pause du prochain début de Round (fenêtre Chance), du siège qui

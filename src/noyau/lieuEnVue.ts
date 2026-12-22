@@ -39,21 +39,18 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { montantAuSoldeDeLObjectif } from './combatEffects';
 import { referentDeScene } from './navireOps';
-import { ambitionDuNarratif } from './monde/resolveursDuNarratif';
 import { walkFlow } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 
 /** Ce qu'une offre engage, lu sur l'effet de son Flow : l'objectif que pose `setObjective`, son récit (`desc`), la faction de son poseur
- *  désignée, son délai en jours (`afterDays`) et son montant au solde en sous (`montantAuSoldeDeLObjectif`) ; ou
- *  l'Ambition que pose `poserAmbition`, désignée comme au carnet (`carnetEnVue`). MyEdO/game#7024 */
-export type EngagementDeLOffre =
-  | { nature: 'objectif'; recit?: string; poseur?: Designe; delaiJours?: number; montantAuSolde?: number }
-  | { nature: 'ambition'; ambition: Designe };
+ *  désignée, son délai en jours (`afterDays`) et son montant au solde en sous (`montantAuSoldeDeLObjectif`).
+ *  MyEdO/game#7024 */
+export interface EngagementDeLOffre { recit?: string; poseur?: Designe; delaiJours?: number; montantAuSolde?: number }
 
 /** Ce qu'on fait à un service : son nom, son verbe, pourquoi il ne se joue pas maintenant (`null` : il se joue), et ce
- *  qu'il engage le groupe à tenir quand c'est une offre qui pose un objectif ou une Ambition. */
+ *  qu'il engage le groupe à tenir quand c'est une offre qui pose un objectif. */
 export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; engage?: EngagementDeLOffre }
 
 /** Un service du lieu et ce qu'on y fait ; l'id de son icône (`serviceIcon`), celui de son fond d'ambiance et le
@@ -104,8 +101,8 @@ export function accueilDeLArrivee(s: Jeu & Partial<CatalogueDeLaPartie>, r: Reci
   };
 }
 
-/** Ce qu'engage le Flow `flow` d'une offre prise par le groupe : le premier objectif (`setObjective`) ou la première
- *  Ambition (`poserAmbition`) qu'il pose ; `undefined` : il n'en pose aucun. Le montant se lit comme le lit l'Effet pris
+/** Ce qu'engage le Flow `flow` d'une offre prise par le groupe : le premier objectif (`setObjective`) qu'il pose ;
+ *  `undefined` : il n'en pose aucun. Le montant se lit comme le lit l'Effet pris
  *  sans preneur (`conclureLaPrise`), sur le référent de la scène : sans personne pour le lire, l'offre le tait. PUR.
  *  MyEdO/game#7024 */
 function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): EngagementDeLOffre | undefined {
@@ -116,15 +113,11 @@ function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): En
     if (e.type === 'setObjective') {
       const montantAuSolde = referentDeScene(s) && montantAuSoldeDeLObjectif(s, e, undefined);
       engage = {
-        nature: 'objectif',
         ...(e.desc ? { recit: e.desc } : {}),
         ...(e.poseur ? { poseur: { id: e.poseur.faction.id, nom: garanti(entreeDe('factions', e.poseur.faction.id, catalogueDu(s)), e.poseur.faction.id, 'faction du poseur').label } } : {}),
         ...(e.afterDays === undefined ? {} : { delaiJours: e.afterDays }),
         ...(montantAuSolde === undefined ? {} : { montantAuSolde }),
       };
-    } else if (e.type === 'poserAmbition') {
-      const ambition = s.campaignNarratif && ambitionDuNarratif(s.campaignNarratif)(e.ambitionId);
-      engage = { nature: 'ambition', ambition: { id: e.ambitionId, nom: ambition?.desc ?? e.ambitionId } };
     }
   });
   return engage;

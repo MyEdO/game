@@ -322,16 +322,14 @@ describe('la moitié des PX du patron (lot C)', () => {
     ]);
   });
 
-  it('fin de séance 5e : l’Ambition de groupe accomplie donne +1 Destin à chaque héros, pas à l’Homme de main ; ses cases d’Ambition fermées (CRB 017 l.70 ; CRB 101 l.17)', () => {
+  it('fin de séance 5e : le progrès du patron rapporte la moitié à son Homme de main, dont la case est fermée (CRB 017 l.23 ; CRB 101 l.17)', () => {
     const banc = lie();
-    banc.setState((s) => ({ ...ecrireActeur(s, ['a', 'b', 'c'], (h) => ({ ...h, progression: '5e', fate: 2 })), net: { ...s.net, gmSeat: 0 } }));
-    banc.setState({ finDeSeance: { heros: { a: { ambitionPersonnelleProgres: true } }, groupe: { ambitionLongue: true } } });
+    banc.setState((s) => ({ ...ecrireActeur(s, ['a', 'b', 'c'], (h) => ({ ...h, progression: '5e' })), net: { ...s.net, gmSeat: 0 } }));
+    banc.setState({ finDeSeance: { heros: { a: { ambitionPersonnelleProgres: true } }, groupe: {} } });
     const refus = (axe: AxeDuHerosDeLaSeance, id: string) =>
       reglageDuChoixDeFenetre(banc.getState(), 'finDeSeance', axe, id).valeurs?.map((v) => v.refus);
     expect(refus('ambitionPersonnelleProgres', 'b')).toEqual([{ motif: 'hommeDeMainMoitieDesPx' }, { motif: 'hommeDeMainMoitieDesPx' }]);
-    expect(refus('ambitionPersonnelleLongue', 'b')).toEqual([{ motif: 'hommeDeMainMoitieDesPx' }, { motif: 'hommeDeMainMoitieDesPx' }]);
     expect(gains(banc, () => banc.getState().fenetreValider('finDeSeance'))).toEqual({ a: 50, b: 25, c: 0, r: 0 });
-    expect(['a', 'b', 'c'].map((id) => membreParId(banc.getState(), id)?.fate)).toEqual([3, 2, 3]);
   });
 
   it('fin de séance : un patron mort ne reçoit rien de l’Ambition du groupe, ni son Homme de main', () => {

@@ -64,6 +64,7 @@ const activityContextSchema = enumNomme({
   auberge: 'Auberge (hub de ville)',
 });
 
+const preparationDeBatailleSchema = enumNomme({ planned: 'Planification réussie', scouted: 'Repérage réussi' });
 export const battleOutcomeTargetSchema = enumNomme({
   might: 'Puissance courante',
   startMight: 'Puissance de départ',
@@ -185,7 +186,7 @@ const doc = document(
     unavailableIfExtenue: z.boolean().optional(),
     // ── Bataille de masse (ADE II 8) ──
     assisted: z.boolean().optional(),
-    requires: z.array(z.enum(['planned', 'scouted'])).optional(),
+    requires: z.array(preparationDeBatailleSchema).optional(),
     grantsFlag: z.string().optional(),
     /** Réservoir de modificateur d'armée CONSOMMÉ par le Test de cette Activité (miroir de
      *  `ActivityDef.testModFrom`) — Planification dépense `planningBonus` (ADE II 8 l.75/100). */

@@ -57,8 +57,10 @@ export const indiceSchema = nommerChamps(z.strictObject({
   stades: listeCle(indiceStadeSchema, 'id'),
   /** Autres indices (ids) que celui-ci recoupe/débloque. */
   refs: z.array(z.string()).optional(),
+  /** L'Ambition que cet indice révèle : elle ne se choisit pas tant qu'il est caché (`emplacementsDAmbition`). MyEdO/game#7312 */
+  ambitionId: z.string().optional(),
   couvre: couvreSchema.optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, affaireId: { label: "affaire" , texte: { regime: "technique"} }, kind: { label: "type"  }, titre: { label: "titre" , texte: { regime: "designation"} }, stades: { label: "stades" }, refs: { label: "renvois" , texte: { regime: "technique"} }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, affaireId: { label: "affaire" , texte: { regime: "technique"} }, kind: { label: "type"  }, titre: { label: "titre" , texte: { regime: "designation"} }, stades: { label: "stades" }, refs: { label: "renvois" , texte: { regime: "technique"} }, ambitionId: { label: "Ambition révélée" , texte: { regime: "technique"} }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
 
 /** Une affaire (fil d'enquête) de la campagne. */
 export const affaireSchema = nommerChamps(z.strictObject({

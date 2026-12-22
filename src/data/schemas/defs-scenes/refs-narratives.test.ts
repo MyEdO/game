@@ -124,6 +124,16 @@ describe('fautes — la FK de la porte lit le MÊME visiteur', () => {
     expect(renommeRef(p, { registre: 'ambitions', id: 'huatl' }, 'huatl-2', []).worldMap.places[0].compagnies[0].ambitionId).toBe('huatl-2');
   });
 
+  it('l’établissement d’un lieu et ses offres : condition d’accès et Flow, sites à leur chemin, renommés avec leur entrée', () => {
+    const revele = { type: 'revealClue', indiceId: 'ind', stade: 's1' };
+    const offre = { id: 'carte', label: 'La carte', when: { kind: 'clue', indiceId: 'ind' }, flow: { kind: 'effet', effet: revele } };
+    const p = { ...projet(), worldMap: { places: [{ id: 'cap', services: [{ id: 'atelier', when: { kind: 'clue', indiceId: 'ind' }, offres: [offre] }] }] } };
+    const service = 'worldMap.places.0.services.0';
+    expect(sitesDuProjet(p).filter((x) => x.cle === 'indiceId').map((x) => x.chemin.join('.')))
+      .toEqual(expect.arrayContaining([`${service}.when`, `${service}.offres.0.when`, `${service}.offres.0.flow.effet`]));
+    expect(renommeRef(p, { registre: 'indices', id: 'ind' }, 'ind-2', []).worldMap.places[0].services[0].offres[0].flow.effet.indiceId).toBe('ind-2');
+  });
+
   it('stade inconnu de son indice', () => {
     const p = projet();
     effet(p, 1).stade = 'brulee';

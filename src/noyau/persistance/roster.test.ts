@@ -138,9 +138,9 @@ describe('roster — mise à jour d’une entrée (`rosterAvecLeHeros`)', () => 
     expect(apres?.[1]).toEqual(entry('h2'));
   });
 
-  it('héros 5e : le brouillon ne garde que l’Ambition à long terme, seul champ que son modèle ouvre (CRB 017 l.13 ; CRB 116 l.35)', () => {
+  it('héros 5e : le brouillon ne garde aucun champ d’historique que son modèle ferme (CRB 116 l.35 ; MyEdO/game#7315)', () => {
     const edited = { ...hero('h1'), progression: '5e', motivation: 'Foi', details: { ambitionShort: 'Survivre', ambitionLong: 'Régner' } } as unknown as HerosDuRoster;
-    expect(rosterAvecLeHeros([entry('h1')], edited)?.[0].draft).toMatchObject({ motivation: '', ambitionShort: '', ambitionLong: 'Régner' });
+    expect(rosterAvecLeHeros([entry('h1')], edited)?.[0].draft).toMatchObject({ motivation: '', ambitionShort: '', ambitionLong: '' });
   });
 
   it('un héros absent du roster n’y entre pas : `null`', () => {
