@@ -176,6 +176,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'financerUneExpedition': return { op: 'financerUneExpedition', table: { id: '' }, bornes: { min: 1, max: 20 } };
     case 'tirageCommun': return { op: 'tirageCommun', table: { id: collectionDuCatalogue('effectTables', cat)[0]?.id ?? '' } };
     case 'poserDesQualites': return { op: 'poserDesQualites', qualites: [{ id: '' }] };
+    case 'taillerLObjet': return { op: 'taillerLObjet', pour: 'moyenne' };
     case 'statusMod': return { op: 'statusMod', amount: 1 };
     case 'grantReverseToken': return { op: 'grantReverseToken' };
     case 'castWard': return { op: 'castWard', radius: 5, mod: 0 };

@@ -168,7 +168,8 @@ export function purgeClockEffects(get: Get, set: Set, ecoulees = 0): LigneDEntre
   for (const h of pool) {
     const purge = purgerLHorlogeDuPorteur(get, set, h, now);
     expiredLog.push(...lignesDEntretien(purge.lignes, h.id));
-    mute ||= purge.mute || (nouveauJour && rendreLePremierDegat(h));
+    const rendu = nouveauJour && rendreLePremierDegat(h);
+    mute ||= purge.mute || rendu;
   }
   if (expiredLog.length || mute) {
     set({ party: [...get().party], compagnies: ecrireActeur(get(), reserve.map((h) => h.id), (h) => h).compagnies, possessions: possessionsDesBetesTouchees(get()) });

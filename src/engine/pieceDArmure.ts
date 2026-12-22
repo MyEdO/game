@@ -5,8 +5,9 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { QualityCapabilities } from '../data/schemas/defs/qualities';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { resolveQualities, type QualityCarrier, type ResolvedQuality } from './qualities/dispatch';
+import { isHeld } from './weaponLoad';
 
-type Porteur = { items?: readonly ItemInstance[] };
+type Porteur = { items?: readonly ItemInstance[]; weapons?: readonly { uid?: string }[] };
 type Piece = QualityCarrier & Pick<ItemInstance, 'pa' | 'usure'>;
 
 /** Les PA de la pièce neuve : ceux de sa fiche et la variation de ses Qualités (`paDelta`). SEULE somme des PA d'une
@@ -49,8 +50,8 @@ export function qualitesEnVigueur(c: Porteur, it: ItemInstance, cat: Catalogue =
 export const capacitesDeLArmureA = (c: Porteur, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): QualityCapabilities[] =>
   piecesPorteesA(c, loc, cat).flatMap((i) => qualitesEnVigueur(c, i, cat).flatMap((q) => q.caps ?? []));
 
-/** Les objets que `c` tient ou porte en service, hors les pièces d'armure. */
-const objetsTenus = (c: Porteur): ItemInstance[] => (c.items ?? []).filter((i) => i.equipped && !i.destroyed && i.kind !== 'armor');
+/** Les objets que `c` tient ou porte en service (`isHeld`), hors les pièces d'armure. */
+const objetsTenus = (c: Porteur): ItemInstance[] => (c.items ?? []).filter((i) => isHeld(c, i) && !i.destroyed && i.kind !== 'armor');
 
 /** Le DR que `c` gagne à dissiper un Projectile magique : le meilleur des objets qu'il tient. ADE II 04 l.395 */
 export const drContreLesProjectilesMagiques = (c: Porteur, cat: Catalogue = catalogueDuProcessus()): number =>

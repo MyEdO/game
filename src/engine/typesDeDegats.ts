@@ -28,7 +28,7 @@ export function typesDuSort(sortId: string | undefined, domaine: string | undefi
 export const typeAttenueA = (c: Combatant, loc: HitLocation, types: readonly string[], cat: Catalogue = catalogueDuProcessus()): boolean =>
   types.length > 0 && capacitesDeLArmureA(c, loc, cat).some(({ attenue }) => attenue?.some((type) => types.includes(type)));
 
-/** Les Dégâts `degats` de ces Types à `loc`, divisés par 2 par l'armure qui les atténue, arrondis au supérieur (valeur
- *  maison). ADE II 04 l.366 */
+/** Les Dégâts `degats` de ces Types à `loc`, divisés par 2 par l'armure qui les atténue, arrondis au supérieur (`maison`,
+ *  `tables.json`). ADE II 04 l.366 */
 export const degatsAttenues = (c: Combatant, loc: HitLocation, types: readonly string[], degats: number, cat: Catalogue = catalogueDuProcessus()): number =>
   (typeAttenueA(c, loc, types, cat) ? Math.ceil(degats / 2) : degats);
