@@ -117,6 +117,7 @@ import { creerLaCompagnie, objectifsEnCours, poserLOffrande, type OptionsDeCreat
 import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
 import { finirLaVisite, siteAFouiller, siteIci, visiterLeSite, type EtatDuSite } from './sites';
 import { surfaceTientLaMain } from './modalArbiter';
+import { clotureDue } from './chapitreRecap';
 import { refuserGeste } from './refusVisible';
 import { battleRng } from './battleRng';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -489,7 +490,8 @@ export function siegesEnAttente(s: Jeu): number[] {
 export const ordresDuSiege = (s: Jeu, siege: number): { compagnie: IdDeCompagnie; offre: OrdreDeCampagne[]; ordre?: OrdreDeCampagne }[] =>
   compagniesDuSiege(s, siege).map((c) => ({ compagnie: c.id, offre: offreDOrdres(s, c.id), ordre: s.tourDeCampagne?.ordres[c.id] }));
 
-/** Refus du verbe `resoudreLeTour` : aucun tour déclaré, en combat, sous une fenêtre autre que l'écran du lieu qui tient
+/** Refus du verbe `resoudreLeTour` : aucun tour déclaré, en combat, une fin de campagne due, consommée ou
+ *  non, sans rencontre en attente (`clotureDue`, MyEdO/game#7432), sous une fenêtre autre que l'écran du lieu qui tient
  *  la main (`surfaceTientLaMain`, MyEdO/game#5221, plan du lot B § « Ronde 2 du juge », G11), tour déjà révélé, la
  *  compagnie du groupe sur la carte avec un membre vivant hors de l'écran de son lieu (`lieuOuvert`, plan du lot B
  *  § « Rencontre du groupe (G3) »), un siège dont une compagnie attend son ordre (`siegesEnAttente`), ou une compagnie dont le
@@ -499,8 +501,10 @@ function refusDeResoudreLeTour(s: Jeu): RaisonDuRefus | null {
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
   if (s.battle) return { motif: 'tourApresLeCombat' };
+  const rencontreEnAttente = s.tourDeCampagne!.rencontres.length > 0;
+  if (!rencontreEnAttente && clotureDue(s)) return { motif: 'campagneFinie' };
   if (surfaceTientLaMain(s, 'ecranDuLieu')) return { motif: 'mainTenue' };
-  if (s.tourDeCampagne!.rencontres.length) return { motif: 'tourRevele' };
+  if (rencontreEnAttente) return { motif: 'tourRevele' };
   const groupe = compagnieParId(s, s.compagnieDuGroupe);
   if (groupe?.position && aUnMembreVivant(s, s.compagnieDuGroupe) && !s.lieuOuvert) return { motif: 'groupeEnScene' };
   const enAttente = siegesEnAttente(s);

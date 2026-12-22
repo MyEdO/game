@@ -575,8 +575,8 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
 function ecrituresDeLaCloture(): EcritureJouee[] {
   const out: EcritureJouee[] = [];
   const narratif = presser(presser(narratifMisEnPlace(), 'document/scene'), 'document/narratif');
-  const cloture = jouerLInspecteur(narratif, out, ['valeur/cloture/ajouter']);
-  const when = 'valeur/cloture/when/';
+  const cloture = ajouter(narratif, 'clotures', out);
+  const when = 'valeur/when/';
   const condition = gesteDuChoix(cloture, `${when}kind`, (v) => estObjet(v) && v.kind === 'etat');
   jouerLInspecteur(jouer(cloture, condition), out, [`${when}etat`, `${when}value`]);
   return out;
@@ -836,7 +836,7 @@ function ecrituresDesRegions(s: SessionDEdition, out: EcritureJouee[]): SessionD
 }
 
 /** Les registres du narratif, chacun ajouté à la zone Logique et joué à son inspecteur. */
-const REGISTRES = ['affaires', 'documents', 'presetsPnj', 'indices', 'etats', 'ambitions'] as const;
+const REGISTRES = ['affaires', 'documents', 'presetsPnj', 'indices', 'etats', 'ambitions', 'clotures'] as const;
 
 /** Les choix d'union d'un PNJ et d'un objet du narratif, chacun joué variante par variante (`jouerLesVariantes`) après
  *  les boutons qui l'offrent : l'option d'un profil (« swap »), la forme d'une dotation de lot, la portée d'une arme et
