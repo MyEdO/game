@@ -19,7 +19,7 @@ import { horsComposition, pratiquer, tirerSansEffet } from './interlude.testkit'
 import { t } from '../i18n';
 import { FIN } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { humanizeRefus } from './codex/refus';
+import type { RefusDuCanal, RaisonDuRefus } from '../engine/journal';
 
 /** Le Talent appris : 100 PX à la première acquisition, tuteur de 2 à 20 pa. */
 const TALENT = 'chanceux';
@@ -49,13 +49,13 @@ const empreinte = (banc: Banc) => {
 
 /** Joue `geste` sur un RNG réensemencé : les lignes qu'il ajoute au journal, le refus qu'il dit, et si un dé s'est ouvert
  *  à la porte. */
-function jouer(banc: Banc, geste: () => void): { journal: string[]; refus: string | null; deOuvert: boolean } {
+function jouer(banc: Banc, geste: () => void): { journal: string[]; refus: RefusDuCanal | null; deOuvert: boolean } {
   banc.actions.ensemencerLeTirage(GRAINE_DU_GESTE);
   return { ...ditParLeGeste(banc, geste), deOuvert: banc.getState().pendingCascade !== null };
 }
 
 /** Le refus d'un prix de `sous` sous de cuivre (`refusDuPrix`). */
-const refusDuMontant = (sous: number) => humanizeRefus({ motif: 'bourseInsuffisante', cout: fromBrass(sous) });
+const refusDuMontant = (sous: number): RaisonDuRefus => ({ motif: 'bourseInsuffisante', cout: fromBrass(sous) });
 
 /** Vide la bourse du héros par la couture de débit. */
 function viderLaBourse(banc: Banc, heroId: string): void {
@@ -75,7 +75,7 @@ describe('Apprentissage particulier — PX et tuteur', () => {
     const { banc, heroId } = apresLeTirage(50, { gold: 20, silver: 0, brass: 0 });
     const avant = empreinte(banc);
     const r = jouer(banc, () => pratiquer(banc.getState, heroId, 'learn', { talentId: TALENT }));
-    expect([r.journal, r.refus]).toEqual([[], 'Vétéran : PX insuffisants (100).']);
+    expect([r.journal, r.refus]).toEqual([[], { motif: 'pxInsuffisantsDuHeros', qui: 'Vétéran', cout: 100 }]);
     expect(r.deOuvert, 'le dé du tuteur s’est ouvert').toBe(false);
     expect(empreinte(banc)).toBe(avant);
   });
@@ -93,7 +93,7 @@ describe('Apprentissage particulier — PX et tuteur', () => {
     const { banc, heroId } = apresLeTirage(300, fromBrass(24));
     const avant = empreinte(banc);
     const r = jouer(banc, () => pratiquer(banc.getState, heroId, 'learn', { talentId: TALENT, tuteur: 7 }));
-    expect(r.refus, 'dit après la pose du dé').toBe(refusDuMontant(84));
+    expect(r.refus, 'dit après la pose du dé').toEqual(refusDuMontant(84));
     expect(empreinte(banc)).toBe(avant);
   });
 
@@ -126,7 +126,7 @@ describe('Entraînement — PX et tuteur', () => {
     const opt = entrainementOptions(banc.getState().party[0]).find((o) => o.kind === 'caracteristique')!;
     const avant = empreinte(banc);
     const r = jouer(banc, () => pratiquer(banc.getState, heroId, 'entrainement', { entrainement: cleDEntrainement(opt) }));
-    expect([r.journal, r.refus]).toEqual([[], `Vétéran : PX insuffisants (${opt.xpCost}).`]);
+    expect([r.journal, r.refus]).toEqual([[], { motif: 'pxInsuffisantsDuHeros', qui: 'Vétéran', cout: 50 }]);
     expect(r.deOuvert, 'le dé du tuteur s’est ouvert').toBe(false);
     expect(empreinte(banc)).toBe(avant);
   });
@@ -177,7 +177,7 @@ describe('Apprentissage particulier — l’achat jugé avant tout débit', () =
     banc.setState((s) => ({ party: s.party.map((h) => (h.id === heroId ? { ...h, xp: 0 } : h)) }));
     const horsDuJet = () => JSON.stringify([banc.getState().interlude, banc.getState().party.map((h) => [h.xp, h.talents, bourseOf(h)])]);
     const avant = horsDuJet();
-    expect(ditParLeGeste(banc, () => confirmerReussi(banc))).toEqual({ journal: [], refus: 'Vétéran : PX insuffisants (100).' });
+    expect(ditParLeGeste(banc, () => confirmerReussi(banc))).toEqual({ journal: [], refus: { motif: 'pxInsuffisantsDuHeros', qui: 'Vétéran', cout: 100 } });
     expect(horsDuJet(), 'Talent, bourse ou Activité dépensés').toBe(avant);
   });
 });

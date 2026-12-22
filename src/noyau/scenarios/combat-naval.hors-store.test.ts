@@ -190,7 +190,7 @@ describe('combat-naval — bordée de la barge sur un pirate, par la porte du jo
     const logAvant = banc.getState().battle!.log.length;
     banc.getState().ouvrirLaBordee(BARGE, PIRATE);
     const p = banc.getState().pendingShipBattery;
-    expect(p, `bordée refusée : ${banc.getState().refus?.texte}`).not.toBeNull();
+    expect(p, `bordée refusée : ${JSON.stringify(banc.getState().refus?.raison)}`).not.toBeNull();
     for (const x of p!.participants) if (!x.result) banc.getState().jetLancer('tirDeBatterie', x.id);
     expect(() => banc.getState().jetValider('tirDeBatterie')).not.toThrow();
     draineCascade(banc.getState);

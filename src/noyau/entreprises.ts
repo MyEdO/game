@@ -6,6 +6,7 @@
  * lectures pures, et les écritures pures que les Effets `batir` et `developper`, les ops de l'Entreprise et la clôture de
  * l'interlude composent. ADE3 06 ; ADE3 07 ; ADE3 08 ; ADE3 09
  */
+import type { RefusDuCanal } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -107,7 +108,7 @@ export function niveauACredit(sorte: EntreeDuDataset<'lieuxServices'>, niveau: N
 /** Refus des apports `somme`, en sous de cuivre, au niveau à crédit `niveau`, sous le créancier `creancier` : au-delà du
  *  coût ; puis, les apports conclus (`conclus`), sous l'apport minimal, ou un créancier hors de ceux de la sorte quand ils
  *  ne couvrent pas le coût ; `null` : ils financent le niveau. PUR. ADE3 06 l.24 ; ADE3 07 l.7 */
-export function refusDesApports(niveau: NiveauACredit, somme: number, creancier: string | undefined, conclus = true): string | null {
+export function refusDesApports(niveau: NiveauACredit, somme: number, creancier: string | undefined, conclus = true): RefusDuCanal | null {
   if (somme > niveau.cout) return t('entreprise.apportAuDela', { cout: formatMoney(fromBrass(niveau.cout)) });
   if (!conclus) return null;
   if (somme < niveau.credit.minimum) return t('entreprise.apportMinimal', { minimum: formatMoney(fromBrass(niveau.credit.minimum)) });
@@ -117,7 +118,7 @@ export function refusDesApports(niveau: NiveauACredit, somme: number, creancier:
 /** Refus de l'Entreprise de départ `e` sous `cat` : un apport qui n'est pas un entier positif ou nul, une sorte dont le
  *  niveau 1 ne porte pas de crédit, ou son apport refusé (`refusDesApports`) ; `null` : elle se fonde. PUR.
  *  ADE3 06 l.20, l.24 */
-export function refusDeLEntrepriseDeDepart(e: EntrepriseDeDepart, cat: Catalogue): string | null {
+export function refusDeLEntrepriseDeDepart(e: EntrepriseDeDepart, cat: Catalogue): RefusDuCanal | null {
   if (!Number.isInteger(e.apport) || e.apport < 0) return t('entreprise.apportInvalide');
   const sorte = entreeDe('lieuxServices', e.sorte, cat);
   const niveau = sorte && niveauACredit(sorte, niveauQuiSuit({}, sorte.niveaux));

@@ -46,7 +46,6 @@ import { ditParLAppel, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { dayIndex } from '../engine/clock';
 import { t } from '../i18n';
-import { humanizeRefus } from './codex/refus';
 import { nomDe } from '../engine/nom';
 import { baseWithTalents, determinationDe, varierLaReserve } from '../engine/talentEffects';
 import { HORS_COMBAT } from './monde/planDuNiveau';
@@ -230,7 +229,7 @@ describe('simulerAchatsDeProgression', () => {
       const refusDuMaxi = offresApres.talents.find((r) => r.talentId === 'guerrier-ne')!.refus;
       expect(refusDuMaxi).not.toBeNull();
       expect(offresApres.chars.find((r) => r.key === 'endurance')!.refus).toBeNull();
-      expect(simule.refus).toBe(refusDuMaxi);
+      expect(simule.refus).toEqual(refusDuMaxi);
       expect(ditParLAppel(partie, jouer(partie, talent.geste))).toEqual({ journal: [], refus: refusDuMaxi });
       expect(simule.heros).toEqual(partie.etat().party[0]);
     });
@@ -274,7 +273,7 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
   it('PX insuffisants, sort déjà connu, sort introuvable : le refus de l’offre est celui du verbe', () => {
     avecGroupe([sorcier(10)], (partie) => {
       const w = partie.etat().party[0];
-      expect(gesteDAchatDuSort(partie.etat(), w.id, 'drain')!.refus).toBe(humanizeRefus({ motif: 'pxInsuffisantsDuHeros', qui: nomDe(w), cout: 50 }));
+      expect(gesteDAchatDuSort(partie.etat(), w.id, 'drain')!.refus).toEqual({ motif: 'pxInsuffisantsDuHeros', qui: nomDe(w), cout: 50 });
       for (const sort of ['drain', 'choc', 'sort-inconnu']) refuseCommeLeVerbe(partie, gesteDAchatDuSort(partie.etat(), w.id, sort));
       expect(partie.etat().party[0].spells).toEqual(['flechette', 'choc']);
     });
@@ -292,7 +291,7 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
       expect(partie.etat().party[0].spells, 'témoin : la 1re prise est apprise').toEqual([horsDomaine]);
       const xp = partie.etat().party[0].xp;
       const offre = gesteDAchatDuSort(partie.etat(), w.id, domaine[0])!;
-      expect(offre.refus).toBe(t('refus.talentMax'));
+      expect(offre.refus).toEqual({ motif: 'talentMax' });
       refuseCommeLeVerbe(partie, offre);
       expect(partie.etat().party[0].xp).toBe(xp);
       expect(partie.etat().party[0].spells).not.toContain(domaine[0]);
@@ -474,7 +473,7 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
       for (const offre of [gesteDuRepos(partie.etat()), gesteDeLaisserPasserLeTemps(partie.etat(), MINUTES_PER_DAY)]) {
         expect(offre.refus, 'l’offre ne refuse pas').toBeTruthy();
         jouer(partie, offre.geste);
-        expect(partie.etat().refus?.texte, 'l’offre et le verbe ne disent pas la même chose').toBe(offre.refus);
+        expect(partie.etat().refus?.raison, 'l’offre et le verbe ne disent pas la même chose').toEqual(offre.refus);
       }
       expect(partie.etat().pendingRest).toBeFalsy();
       expect(partie.etat().gameTime).toBe(heure);

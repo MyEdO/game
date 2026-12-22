@@ -63,7 +63,7 @@ import { t } from '../i18n';
 import type { GameOp } from '../engine/ops';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { skillCharacteristicById } from '../engine/character';
-import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
+import type { EntreeDuJournal, FaitDuTour, RefusDuCanal } from '../engine/journal';
 import { faitsDe } from '../engine/faits';
 import type { CompagnieDeDepart, WorldMap } from './worldMap';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
@@ -191,14 +191,14 @@ const ou = (o: PartieAuGroupe, id: string) => compagnieParId(o.partie.etat(), id
 const marche = (route: number, vers: string): OrdreDeCampagne => ({ verbe: 'deplacer', route: `route-${route}`, vers: { lieu: vers as never }, mode: 'pied' });
 /** Le refus que le siège de l'hôte reçoit du verbe `type`, dit à l'écran (`refuserGeste`), le tour et le journal
  *  inchangés ; `null` : le verbe ne refuse rien. */
-function refusAuSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): string | null {
+function refusAuSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): RefusDuCanal | null {
   const avant = o.partie.etat();
   auSiege(o, type, args);
   const apres = o.partie.etat();
   if (apres.refus === avant.refus) return null;
   expect(apres.tourDeCampagne, `${type} refusé change le tour`).toBe(avant.tourDeCampagne);
   expect(apres.lignesAuJournal, `${type} refusé écrit au journal`).toBe(avant.lignesAuJournal);
-  return apres.refus!.texte;
+  return apres.refus!.raison;
 }
 
 describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
@@ -325,10 +325,10 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     expect(ordonnerAuSiege(o, h, marche(2, C)).issue).toBe('appliquee');
     const r = inconscients(o, ['h1']);
     try {
-      const sansMembreDebout = t('tour.refus.ordreRefuse', { compagnie: 'Errants', refus: t('tour.refus.sansMembreDebout') });
-      expect(refusAuSiege(r, 'resoudreLeTour'), 'son seul membre inconscient').toBe(sansMembreDebout);
+      const sansMembreDebout = { motif: 'ordreRefuse', compagnie: 'Errants', raison: { motif: 'sansMembreDebout' } };
+      expect(refusAuSiege(r, 'resoudreLeTour'), 'son seul membre inconscient').toEqual(sansMembreDebout);
       r.partie.etat().renvoyerLeHeros('h1');
-      expect(refusAuSiege(r, 'resoudreLeTour'), 'son seul membre renvoyé').toBe(sansMembreDebout);
+      expect(refusAuSiege(r, 'resoudreLeTour'), 'son seul membre renvoyé').toEqual(sansMembreDebout);
     } finally {
       r.partie.fermer();
     }
@@ -2560,7 +2560,7 @@ describe('les modes de voyage des compagnies (MyEdO/game#5894 ; plan § 3.18 ; L
     try {
       expect(modesOfferts(p, c), 'sans le sou').toEqual(['pied']);
       expect(refusAuSiege(p, 'ordonner', [c, parXY(Y, undefined, COCHE)]), '12 km à 1 sou de cuivre')
-        .toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: fromBrass(12) }));
+        .toEqual({ motif: 'bourseInsuffisante', cout: fromBrass(12) });
     } finally {
       p.partie.fermer();
     }
@@ -2722,7 +2722,7 @@ describe('les modes de voyage des compagnies (MyEdO/game#5894 ; plan § 3.18 ; L
       expect(ordonnerAuSiege(r, c, parXY(Y, undefined, BATEAU)).issue, 'deux passagers, 48 sous de cuivre').toBe('appliquee');
       r.partie.etat().recruterLeHeros(engage('m3'), c);
       expect(refusAuSiege(r, 'resoudreLeTour'), 'trois passagers')
-        .toBe(t('tour.refus.ordreRefuse', { compagnie: 'Bateliers', refus: humanizeRefus({ motif: 'bourseInsuffisante', cout: fromBrass(3 * 12 * 2) }) }));
+        .toEqual({ motif: 'ordreRefuse', compagnie: 'Bateliers', raison: { motif: 'bourseInsuffisante', cout: { gold: 0, silver: 6, brass: 0 } } });
     } finally {
       r.partie.fermer();
     }

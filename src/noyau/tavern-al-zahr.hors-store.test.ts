@@ -328,7 +328,7 @@ describe('Al-zahr — la partie au store', () => {
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100 });
     expect(get().sequence).toBeNull();
     expect(get().pendingCascade).toBeNull();
-    expect(get().refus?.texte).toContain('aucune partie');
+    expect(get().refus?.raison).toContain('aucune partie');
   });
 
   it('ÉLIMINÉ (2) : le joueur ne relance plus de la manche — les autres, si', async () => {

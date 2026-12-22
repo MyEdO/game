@@ -89,6 +89,7 @@ export {
   type Designe,
   type EntreeDuCoup,
   type EntreeDuJournal,
+  type RefusDuCanal,
   type EtapeDuSort,
   type EtenduAcheveParUnFait,
   type FaitDuGrappin,

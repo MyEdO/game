@@ -70,7 +70,7 @@ const heros = (label: string, seed: number, extra: Partial<Combatant> = {}): Com
 const aTerre = (h: Combatant): Combatant => blessuresSurLeProfil({ ...h, wounds: { ...h.wounds, current: 0 } });
 const courante = (): CascadeStep => { const p = g().pendingCascade!; return p.participants[p.cursor]; };
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
-const dernierRefus = () => g().refus?.texte;
+const dernierRefus = () => g().refus?.raison;
 /** Le tombant de l'étape courante déclare la voie `cle`. */
 function declarer(cle: string): void {
   g().jetRegler('cascade', 'choix', cle, courante().id);
@@ -330,7 +330,7 @@ describe.each(FALAISES)('franchirLArete, chute — combat, $arete', ({ climb }) 
     expect(g().pendingCascade).toBeNull();
     const plan = planFranchissement(cliffScene(climb), foot, top);
     if (plan.kind !== 'none') throw new Error('le sens ascendant doit être un plan `none`');
-    expect(g().refus?.texte, 'combat : la bannière (`refuserGeste`)').toBe(t(REFUS_FRANCHISSEMENT[plan.raison]));
+    expect(g().refus?.raison, 'combat : la bannière (`refuserGeste`)').toBe(t(REFUS_FRANCHISSEMENT[plan.raison]));
   });
 });
 

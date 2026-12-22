@@ -3,7 +3,7 @@ import { contenu } from '../../src/scenes/fixtures/contenuDuCommun';
 import { lancementDuScenario } from '../../src/scenes/test-scenarios/_shared';
 import { scenario } from '../../src/scenes/test-scenarios/colonie-de-lustrie';
 import { nouvellesEntrees, ouvrirLeLancement } from '../../src/hote/partie';
-import { jouerLeJeu, jouerLeResultat, type CoupJoue } from '../../src/hote/jouerLeJeu';
+import { jouerLeJeu, jouerLeResultat, refusDesResultats, type CoupJoue } from '../../src/hote/jouerLeJeu';
 import { domainesDeLaPartie } from '../../src/hote/domaines';
 import { dessinsDeLaPage, racineDeLaPage } from '../../hotes/pions/page';
 import { monterLaGestion } from '../../hotes/pions/pageDeGestion';
@@ -19,7 +19,7 @@ function rendre() {
   lignes.push(...coup.journal);
   const { zones, lieu, monde } = vueDeGestion(o, coup.panneau, () => null);
   afficher({ type: lieu ? 'lieu' : 'panneau', monde, zones: { ...zones, 'journal.lignes': lignes },
-    refus: coup.resultats.find((r) => r.refus)?.refus ?? null });
+    refus: refusDesResultats(o, coup.resultats) });
 }
 brancher((jeu) => {
   coup = jouerLeJeu(o, jeu, coup.panneau);

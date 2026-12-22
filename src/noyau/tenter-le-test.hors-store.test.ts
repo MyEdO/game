@@ -9,8 +9,6 @@ import { testScene } from '../scenes/test-fixture';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { refusNePeutTenter } from '../engine/skills';
-import { humanizeRefus } from './codex/refus';
 import { ouvrirLeBanc } from './banc.testkit';
 import { runFlow } from './combatEffects';
 import { testFlow } from './monde/flow';
@@ -21,6 +19,7 @@ import type { Combatant } from '../engine/types';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
+import { nomDe } from '../engine/nom';
 
 /** Trois héros sans Compétence acquise ; C voit le mieux (Initiative 90), A ouvre le groupe. */
 const groupe = (): Combatant[] => ['A', 'B', 'C'].map((label, i) => {
@@ -82,9 +81,9 @@ describe('tenterLeTest : un Test de Compétence par un verbe public', () => {
     const party = groupe();
     avecUnePartie(party, 'auto', (partie) => {
       expect([lignesDuJournal(partie.envoyer({ type: 'tenterLeTest', args: [PERCEPTION, 'intermediaire', 'inconnu'] })), partie.etat().refus])
-        .toEqual([[], { texte: t('tenterLeTest.refus.horsDuGroupe', { id: 'inconnu' }), nonce: 1 }]);
+        .toEqual([[], { raison: t('tenterLeTest.refus.horsDuGroupe', { id: 'inconnu' }), nonce: 1 }]);
       expect([lignesDuJournal(partie.envoyer({ type: 'tenterLeTest', args: [{ id: 'crochetage' }, 'difficile', party[0].id] })), partie.etat().refus])
-        .toEqual([[], { texte: humanizeRefus(refusNePeutTenter(party[0], { skill: { id: 'crochetage' } })), nonce: 2 }]);
+        .toEqual([[], { raison: { motif: 'nonTentable', qui: nomDe(party[0]), quoi: { skill: { id: 'crochetage' } } }, nonce: 2 }]);
       expect(partie.etat().pendingTest).toBeNull();
     });
   });
@@ -94,7 +93,7 @@ describe('tenterLeTest : un Test de Compétence par un verbe public', () => {
     avecUnePartie(party, 'manuel', (partie) => {
       partie.envoyer({ type: 'tenterLeTest', args: [PERCEPTION, 'facile', party[0].id] });
       const second = partie.envoyer({ type: 'tenterLeTest', args: [PERCEPTION, 'difficile', party[1].id] });
-      expect([lignesDuJournal(second), partie.etat().refus?.texte]).toEqual([[], t('tenterLeTest.refus.mainTenue')]);
+      expect([lignesDuJournal(second), partie.etat().refus?.raison]).toEqual([[], t('tenterLeTest.refus.mainTenue')]);
       expect(partie.etat().pendingTest?.actorId).toBe(party[0].id);
     });
   });
@@ -102,7 +101,7 @@ describe('tenterLeTest : un Test de Compétence par un verbe public', () => {
   it('refus dit en combat : le combat a ses Actions', () => {
     avecUnePartie(groupe(), 'manuel', (partie) => {
       partie.envoyer({ type: 'tenterLeTest', args: [PERCEPTION, 'intermediaire'] });
-      expect(partie.etat().refus?.texte).toBe(t('tenterLeTest.refus.horsExploration'));
+      expect(partie.etat().refus?.raison).toBe(t('tenterLeTest.refus.horsExploration'));
       expect(partie.etat().pendingTest).toBeNull();
     }, { combatDirect: 'enc-mutants' });
   });

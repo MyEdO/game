@@ -14,7 +14,6 @@ import { ECHEC_SANS_JET } from '../engine/tests';
 import { activityById, applyTravelActivityResult, travelActivitySpec } from '../engine/activities';
 import { activiteMer, avecActivite } from '../engine/activiteMer.testkit';
 import { refusNePeutTenter } from '../engine/skills';
-import { humanizeRefus } from './codex/refus';
 import { datasetFile, datasetSerializeRoot, setDataset } from '../data/overrides';
 import { validateDataset } from '../data/schemas/validate';
 import { hasCondition } from '../engine/conditions';
@@ -124,7 +123,7 @@ describe('Activités en mer non tentables', () => {
     const sans = heros();
     const avec = heros({ id: 'c', skills: [{ id: 'metier', spec: 'cartographe', advances: 10 }] as Combatant['skills'] });
     const carto = activityById('cartographie')!;
-    expect(seaActivityRefus(sans, carto)).toBe(humanizeRefus(refusNePeutTenter(sans, { skill: { id: 'metier', spec: 'cartographe' } })));
+    expect(seaActivityRefus(sans, carto)).toEqual(refusNePeutTenter(sans, { skill: { id: 'metier', spec: 'cartographe' } }));
     expect(seaActivityRefus(avec, carto)).toBeUndefined();
   });
 

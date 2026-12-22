@@ -33,7 +33,6 @@ import { bus, EVT } from './bus';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { NomDeDonnee } from '../i18n/playerText';
-import { humanizeRefus } from './codex/refus';
 
 /** Le décor qui montre un objet posé au sol : le petit sac du catalogue des décors (`props.json`), non bloquant. */
 const DECOR_DE_L_OBJET_AU_SOL = 'bourse';
@@ -93,7 +92,7 @@ export function poserLObjet(get: Get, set: Set, uid: string): void {
   if (s.battle && barre.forme !== 'ouverte') return void refuserGeste(get, set, barre.raison);
   const actif = barre.forme === 'ouverte' ? barre.active : undefined;
   const refus = s.battle ? refusDePoserEnCombat(actif!, uid, s.catalogue) : refusDePoser(s, uid);
-  if (refus) return void refuserGeste(get, set, humanizeRefus(refus, s.catalogue));
+  if (refus) return void refuserGeste(get, set, refus);
   const porteur: Carrier = actif ? { kind: 'heros', hero: actif } : resolveCarrier(s, porteurDeLObjet(s, uid)!)!;
   const porteurId = porteur.kind === 'heros' ? porteur.hero.id : porteur.possession.uid;
   const [objet, ...contenu] = lotDeLObjet(objetsDe(porteur), uid);
@@ -157,6 +156,6 @@ export function refusDeRamasserHorsCombat(s: Pick<Jeu, 'scene' | 'objetsAuSol' |
 export function ramasserHorsCombat(get: Get, set: Set, entityId: string, key: string, heroId?: string): void {
   const receveurId = heroId ?? meneurDuMonde(get())?.id;
   const refus = refusDeRamasserHorsCombat(get(), entityId, key, receveurId);
-  if (refus) return void refuserGeste(get, set, humanizeRefus(refus, get().catalogue));
+  if (refus) return void refuserGeste(get, set, refus);
   get().ecrireAuJournal(ramasserDuSol(get, set, entityId, receveurId!));
 }

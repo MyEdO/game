@@ -159,8 +159,8 @@ import {
   type EntreeDuJournal,
   type JalonDeFlux,
   type RaisonDuRefus,
+  type RefusDuCanal,
 } from '../engine/journal';
-import { humanizeRefus, refusDit } from './codex/refus';
 
 /**
  * Adversaire d'une partie — TROIS formes, chacune JOUE une fiche (`tavernGameValue`) :
@@ -260,7 +260,7 @@ export function refusDOuvrirLaTaverne(cat: Catalogue = catalogueDuProcessus()): 
 /** OUVRE la table. `entityId` = le PNJ qui PROPOSE la partie (son dialogue vient de l'ouvrir) : la
  *  modale s'ouvre sur SON offre. GÉNÉRIQUE — tout PNJ à `tavernGame` en hérite, aucun n'est nommé. */
 export function ouvrirLesJeux(get: Get, set: Set, entityId?: string): void {
-  if (refuseSi(get, set, () => refusDit(refusDOuvrirLaTaverne(get().catalogue), get().catalogue))) return;
+  if (refuseSi(get, set, () => refusDOuvrirLaTaverne(get().catalogue))) return;
   set({ tavernGames: { result: null, ...(entityId ? { npcId: entityId } : {}) } });
 }
 
@@ -448,7 +448,7 @@ interface PartiePrete {
  *  oppose la salle au groupe entier, aucun compagnon d'en face, aucun PNJ de la scène qui joue ; `null` s'il
  *  l'est. Lu par `preparerLaPartie` et par le choix d'adversaire de la modale. Un PNJ `designe` (le geste)
  *  se juge à sa présence dans la scène (`tavern.adversaireAbsent`), pas aux offres de la salle. */
-export function refusDAdversaire(s: Jeu, gameId: string, challengerId: string, kind: TavernOpponent['kind'], designe?: string, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusDAdversaire(s: Jeu, gameId: string, challengerId: string, kind: TavernOpponent['kind'], designe?: string, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   if (kind === 'profil') return null;
   if (findTavernGameById(gameId, cat)?.team) return t('tavern.equipeContreLaSalle');
   if (kind === 'heros') return s.party.some((h) => !h.dead && h.id !== challengerId) ? null : t('tavern.aucunCompagnon');
@@ -461,7 +461,7 @@ export function refusDAdversaire(s: Jeu, gameId: string, challengerId: string, k
  * d'équipe, genre de vis-à-vis non offert (`refusDAdversaire`), vis-à-vis absent, profil de coéquipier inconnu, mise absente d'un jeu de pot. SOURCE
  * UNIQUE de `refusDeJouer` et de `jouerALaTaverne`.
  */
-function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Catalogue): PartiePrete | { refus: string } {
+function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Catalogue): PartiePrete | { refus: RefusDuCanal } {
   // RÉ-ENTRÉE REFUSÉE : `startSequence` ÉCRASE `state.sequence` — une partie en cours disparaîtrait
   // sans verdict, sa mise engagée perdue.
   if (s.sequence) return { refus: t('tavern.dejaEnCours') };
@@ -480,7 +480,7 @@ function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Ca
   }
   const allie = opts.allyProfil === undefined ? undefined : pnjAuProfil(opts.allyProfil, HABITUE, cat);
   if (!opponentActor) return { refus: t('tavern.adversaireAbsent', { jeu: game.label }) };
-  if (!peutTenter(opponentActor, undefined, cat)) return { refus: humanizeRefus(refusNePeutTenter(opponentActor, { action: dataLabel(game.label) }), cat) };
+  if (!peutTenter(opponentActor, undefined, cat)) return { refus: refusNePeutTenter(opponentActor, { action: dataLabel(game.label) }) };
   if (opts.allyProfil !== undefined && !allie) return { refus: t('tavern.coequipierSansProfil', { jeu: game.label, profil: opts.allyProfil }) };
   // MISE : celle d'un jeu de POT (« chaque joueur ajoute une mise égale au pot », l.17), qui sort de la
   // bourse du CHALLENGER (il paie s'il perd, encaisse s'il gagne) : plafonnée à SA bourse.
@@ -493,7 +493,7 @@ function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Ca
 
 /** Pourquoi la partie réglée par `opts`, que défie `heroId`, ne s'ouvre pas, ou `null` — verdict UNIQUE de `jouerALaTaverne`
  *  et de la modale (`preparerLaPartie`). */
-export function refusDeJouer(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusDeJouer(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   const p = preparerLaPartie(s, heroId, opts, cat);
   return 'refus' in p ? p.refus : null;
 }

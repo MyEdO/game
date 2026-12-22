@@ -16,6 +16,7 @@ import {
   type GesteDuJeu,
   type ResultatDeLAppel,
   humanizeRefus,
+  refusDit,
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
@@ -194,6 +195,10 @@ function sousLHorloge(o: PartieDeLHote, jouer: (hote: HoteDuPanneau) => PanneauD
     resultats,
   };
 }
+
+/** Le premier refus de `resultats`, rédigé sous le catalogue de la partie de `o` ; `null` sans refus. #6853 */
+export const refusDesResultats = (o: PartieDeLHote, resultats: readonly ResultatDeLAppel[]): string | null =>
+  refusDit(resultats.find((r) => r.refus)?.refus ?? null, o.partie.etat().catalogue);
 
 /** Joue sur `o` le jeu `jeu` d'un élément, sous le panneau `panneau`, en hôte sans stockage (`sousLHorloge`) : rend le
  *  panneau suivant (`panneauApres`) et les lignes du journal que ses appels écrivent ; `ecouter` reçoit chaque résultat

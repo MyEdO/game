@@ -159,6 +159,12 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   editionHorsCoeur: [{ edition: '4e', coeur: '5e' }],
   careerRefused: [{ qui: HILDA, raison: { motif: 'sameLevel' } }],
   designateRefused: [{ qui: HILDA, raison: { motif: 'alreadyDesignated' } }],
+  sellRefused: [{ raison: { motif: 'talentMax' } }],
+  barterRefused: [{ raison: { motif: 'talentMax' } }],
+  craftRefused: [{ raison: { motif: 'talentMax' } }],
+  orderRefused: [{ raison: { motif: 'talentMax' } }],
+  ordreRefuse: [{ compagnie: MULE, raison: { motif: 'groupeTropCharge' } }],
+  budgetDeLaRecrue: [{ carriere: { id: 'chasseur' }, raison: { motif: 'budgetInvalide', px: 1, argent: { gold: 0, silver: 0, brass: 0 } } }],
   repartitionDesPoints: [{ raison: { motif: 'pointsManquants', car: 'force-mentale' } }],
   advancedSkillOutOfCareer: [{ qui: HILDA, competence: { id: 'savoir' } }],
   skillNotAcquirable: [{ qui: HILDA, competence: { id: 'savoir' } }],
@@ -464,7 +470,7 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
     poserLeCombat(banc, [navire], navire.id);
     const battle = { ...banc.getState().battle!, acted: true };
     expect(ACTION_GATES['navire-action']({ active: navire, battle, scene: null, gameTime: 0 }))
-      .toEqual({ ok: false, reason: humanizeRefus({ motif: 'actionSpent' }) });
+      .toEqual({ ok: false, reason: { motif: 'actionSpent' } });
   });
 
   it('la table rédige les raisons du registre, la clé de Focalisation choisie par le Vent du sort', () => {
