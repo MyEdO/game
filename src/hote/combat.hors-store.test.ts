@@ -335,10 +335,10 @@ describe('le combat de « La salle et le réduit » joué par `jouerLeCombat`, �
   it('en cadence auto, chaque graine mène à sa victoire en son nombre de pas', () => {
     expect([1, 3, 7, 11, 19].map((g) => jouer(g, 'auto'))).toEqual([
       { issue: 'victoire', pas: 17, vidages: [1, 71, 1] },
-      { issue: 'victoire', pas: 21, vidages: [1, 88, 1] },
+      { issue: 'victoire', pas: 20, vidages: [1, 83, 1] },
       { issue: 'victoire', pas: 14, vidages: [1, 56, 1] },
       { issue: 'victoire', pas: 7, vidages: [1, 25, 1] },
-      { issue: 'victoire', pas: 27, vidages: [1, 110, 1] },
+      { issue: 'victoire', pas: 26, vidages: [1, 105, 1] },
     ]);
   });
 

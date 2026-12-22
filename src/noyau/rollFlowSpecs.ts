@@ -85,7 +85,6 @@ import { TestOutcome } from '../engine/testOutcome';
 import type { RollBreakdown } from '../engine/combat';
 import { battleRng } from './battleRng';
 import { d100 } from '../engine/dice';
-import { rollOups } from '../engine/oups';
 import { touchActors, seaMagicContext } from './combatOrParty';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
@@ -176,10 +175,8 @@ import { rollCrewRole, forceCrewRole } from './shipManeuver';
 import { drDuCritiqueDeNavire } from '../engine/shipCritical';
 import {
   deDEtape,
-  maladresseCourante,
   poserLeDeDEtape,
   refusDuDeDEtape,
-  refusHorsDeLEtapeCourante,
   tirerLeDeDEtape,
   refusDuJetDEtape,
   toutResoudre,
@@ -1507,18 +1504,6 @@ export const FLOWS = paresseux({
       const de = deDEtape(st, catalogueDu(s));
       return sealOutcome(true, 0, de?.roll ?? 0, de?.max ?? 0);
     },
-  }),
-
-  /** MALADRESSE (LDB 14) de l'étape COURANTE (`jet:'maladresse'`) : le tirage sur le Tableau des Oups !, sans cible ni
-   *  influence ; sa clôture applique les Oups ! (`jetValider('maladresse')`). */
-  maladresse: () => makeRollFlow<PendingCascade, CascadeStep>({
-    key: 'pendingCascade',
-    multi: { slots: (p) => { const m = maladresseCourante(p); return m ? [m] : []; }, idOf: (st) => st.id, replace: remplacerLEtape, refusDuSlot: refusHorsDeLEtapeCourante },
-    cloture: (p) => (maladresseCourante(p) ? null : 'sansJet'),
-    rolled: (st) => !!st.maladresse?.result,
-    actor: (s, st) => (st.actorId ? porteurParId(s, st.actorId) : undefined),
-    resolve: (s, st) => (st.maladresse ? { maladresse: { ...st.maladresse, result: rollOups(battleRng(), catalogueDu(s), st.maladresse.tableau) } } : null),
-    outcome: (st) => sealOutcome(true, 0, st.maladresse?.result?.roll ?? 0, 100),
   }),
 
   /**

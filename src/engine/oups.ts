@@ -1,8 +1,8 @@
 /**
  * Maladresses — LDB 14 l.19 (Tableau des Oups !, LDB 14 l.21-30) ; Incident de Tir, LDB 14 l.34 ; CRB 036 l.102-113.
  */
-import { rollDice, RNG, type DiceSpec } from './dice';
-import { deDeLaTableTiree, findTableEntry } from './tables';
+import type { DiceSpec } from './dice';
+import { findTableEntry } from './tables';
 import { garanti } from '../lib/garanti';
 import { isDoubleRoll } from './tests';
 import { Combatant, Weapon } from './types';
@@ -10,7 +10,7 @@ import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { groupeAPoudre } from './weaponGroup';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { oupsTable, oupsMisfire, oupsDie, incidentDeTirDuCoeur, tableDIncidentDeTir, type OupsKind } from '../data/schemas/catalogue/oups';
+import { oupsTable, oupsMisfire, incidentDeTirDuCoeur, tableDIncidentDeTir, type OupsKind } from '../data/schemas/catalogue/oups';
 import { resolveQualities, hasQuality, isUnbreakable } from './qualities/dispatch';
 import { solideSaveThreshold, sauvegardeImperdable } from './weaponDamage';
 import { TABLE_SALVE_MISFIRE } from './artilleryMisfire';
@@ -52,7 +52,7 @@ export function armeAPoudre(w: Weapon, cat: Catalogue = catalogueDuProcessus()):
 }
 
 /** L'Incident de Tir que cause ce jet de Maladresse sous le cœur de `cat` : résolu par le jet même, ou `aTirer` sur sa
- *  table (`rollOups`) ; `null` hors incident. LDB 14 l.19, l.34 ; CRB 036 l.102 */
+ *  table (`desDOups`) ; `null` hors incident. LDB 14 l.19, l.34 ; CRB 036 l.102 */
 export function incidentDeTir(arme: Weapon, jetDeMaladresse: number, cat: Catalogue = catalogueDuProcessus()): OupsResolved | 'aTirer' | null {
   if (!armeAPoudre(arme, cat)) return null;
   const { jets } = incidentDeTirDuCoeur(cat);
@@ -62,17 +62,28 @@ export function incidentDeTir(arme: Weapon, jetDeMaladresse: number, cat: Catalo
   return { id, roll: jetDeMaladresse, kind: 'misfire', label, explosion: { dr: jetDeMaladresse % 10 } };
 }
 
-/** Tire sur le Tableau des Oups !, ou sur la table de l'Incident de Tir. LDB 14 l.21-30 ; CRB 036 l.102-113 */
-export function rollOups(rng: RNG, cat: Catalogue = catalogueDuProcessus(), tableau: TableauDeMaladresse = 'oups'): OupsResolved {
+/** Ce que lit le dé `die` tombé sur `tableau`. LDB 14 l.21-30 ; CRB 036 l.108-113 */
+export function lireLesOups(die: number, tableau: TableauDeMaladresse, cat: Catalogue): OupsResolved {
   if (tableau === 'incidentDeTir') {
     const table = garanti(tableDIncidentDeTir(cat), 'oups.json', 'table de l’Incident de Tir');
-    const jet = rollDice(deDeLaTableTiree(table), rng);
-    const { id, label, explosion } = findTableEntry(table.entries, jet);
-    return { id, roll: jet, kind: 'misfire', label, ...(explosion ? { explosion } : {}) };
+    const { id, label, explosion } = findTableEntry(table.entries, die);
+    return { id, roll: die, kind: 'misfire', label, ...(explosion ? { explosion } : {}) };
   }
-  const roll = rollDice(oupsDie(cat), rng);
-  const entry = findTableEntry(oupsTable(cat), roll);
-  return { id: entry.id, roll, kind: entry.kind, label: entry.label, ...(entry.mod !== undefined ? { mod: entry.mod } : {}) };
+  const entry = findTableEntry(oupsTable(cat), die);
+  return { id: entry.id, roll: die, kind: entry.kind, label: entry.label, ...(entry.mod !== undefined ? { mod: entry.mod } : {}) };
+}
+
+/** Ce que joue une Maladresse : la table qu'elle tire, ou l'Incident de Tir que son jet a déjà résolu (`incidentDeTir`). */
+export type Maladresse = TableauDeMaladresse | OupsResolved;
+
+/** La clé du dé de la table de la Maladresse, le premier de sa grappe (`desDOups`). */
+export const CLE_TIRAGE = 'tirage';
+
+/** Ce que la Maladresse `m` a tiré, `null` tant que son dé n'est pas tombé (`des`). */
+export function oupsTire(m: Maladresse, des: ReadonlyMap<string, number>, cat: Catalogue): OupsResolved | null {
+  if (typeof m !== 'string') return m;
+  const die = des.get(CLE_TIRAGE);
+  return die === undefined ? null : lireLesOups(die, m, cat);
 }
 
 /** LA LECTURE que la porte fera du dé demandé par la grappe (#1508 T3b-4) : un SEUIL « 1d10 ≥ Indice »
@@ -110,9 +121,9 @@ const deSolide = (cle: string, indice: number, arme: string): DemandeDeCasse =>
   ({ cle, spec: D10_SOLIDE, libelle: t('step.sauvegardeSolide', { weapon: arme }), lecture: { kind: 'seuil', indice, source: SOURCE_SOLIDE } });
 
 /**
- * LES DÉS QUE CETTE MALADRESSE DEMANDE À LA PORTE (#1508 T3b-4) — PURE et ORDONNÉE ; toutes ses
- * demandes sont connaissables d'emblée, aucune ne dépend d'un dé déjà tombé.
+ * LES DÉS QUE CETTE MALADRESSE DEMANDE ENCORE À LA PORTE (#1508 T3b-4) — PURE et ORDONNÉE, `des` les dés déjà tombés.
  *
+ *  - `tirage`      : la table de la Maladresse (LDB 14 l.21-30 ; CRB 036 l.102) ; les suivants dépendent de sa rangée ;
  *  - `solide`      : la Sauvegarde Solide (`LDB 60 l.30`), dès qu'une cause au moins casse l'arme —
  *                    Bâclé (`LDB 60 l.50`), Incident de tir (`LDB 14 l.34`) ;
  *  - `salve-table` : une arme à Atout *Salve* tire EN PLUS sur sa table (`AA 10 l.264`).
@@ -121,14 +132,16 @@ const deSolide = (cle: string, indice: number, arme: string): DemandeDeCasse =>
  * compris, `AA 10 l.274-276`) : #1508, commentaire du 2026-09-26, « Une sauvegarde par Incident
  * (Recommended) » ; #1764, commentaire du 2026-09-27, « Une par événement (Recommended) ».
  *
- * L'applier prend la PREMIÈRE non servie par les dés tombés ; toutes servies, la Maladresse s'applique.
+ * L'applier sert la PREMIÈRE ; aucune, la Maladresse s'applique.
  */
-export function desDOups(c: Combatant, weapon: Weapon, r: OupsResolved, cat: Catalogue = catalogueDuProcessus()): DemandeDeCasse[] {
+export function desDOups(c: Combatant, weapon: Weapon, m: Maladresse, des: ReadonlyMap<string, number>, cat: Catalogue): DemandeDeCasse[] {
+  if (typeof m === 'string' && !des.has(CLE_TIRAGE)) return [{ cle: CLE_TIRAGE, libelle: t('step.maladresse'), lecture: { kind: 'table', tableId: m } }];
+  const r = garanti(oupsTire(m, des, cat), c.id, 'tirage de la Maladresse');
   const out: DemandeDeCasse[] = [];
   const indice = casseSurMaladresse(weapon, r, cat) ? seuilSolide(c, weapon, cat) : null;
   if (indice != null) out.push(deSolide(CLE_SOLIDE, indice, weapon.label));
   if (r.kind === 'misfire' && hasQuality(weapon, 'salve', cat)) out.push({ cle: 'salve-table', libelle: t('step.salveMisfire', { weapon: weapon.label }), lecture: { kind: 'table', tableId: TABLE_SALVE_MISFIRE } });
-  return out;
+  return out.filter((d) => !des.has(d.cle));
 }
 
 /** La clé de LA Sauvegarde Solide d'une Maladresse — celle que chaque cause de cassure lit. */

@@ -83,8 +83,6 @@ import {
   resumeSuspendedAI,
   resumeManeuverDefense,
   attackerFumbled,
-  applyOups,
-  jouerLApresCoup,
   ciblesDuBalayage,
   ciblesDeLaDoubleFrappe,
   resolveDualSecond,
@@ -179,7 +177,6 @@ import { lacherLeBouclierDuBinome, ramasserDuSol, ramasserHorsCombat } from './o
 import {
   nePeutPasDifferer,
   jouerFlowEntier,
-  MAIN_RENDUE,
   entityPickables,
   cleFeuilleRamassee,
   applyEffects,
@@ -372,7 +369,6 @@ import { bus, EVT } from './bus';
 import {
   advanceCascade,
   parqueeHorsDeSaScene,
-  maladresseCourante,
   finalizeCascade,
   setCascadeChoice,
   setCascadeAmount,
@@ -398,7 +394,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { actionsAuthorees } from './monde/usable';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { varierLaReserve } from '../engine/talentEffects';
-import { campDuJet, entreeDeConsequencePerdue, entreeDeGeste, entreeDeJalon, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { campDuJet, entreeDeGeste, entreeDeJalon, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -2977,32 +2973,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
   return {
     // Valider l'étape courante de la cascade, quelle que soit son interaction.
     cascade: () => validerLEtape(get, set),
-    // Maladresse (LDB 14) : les Oups ! tirés sur l'étape COURANTE (`step.maladresse`) s'appliquent.
-    maladresse: () => {
-      const step = maladresseCourante(get().pendingCascade);
-      if (!step) return;
-      const oups = garanti(step.maladresse.result, step.actorId, 'tirage des Oups !');
-      const c = step.actorId ? porteurParId(get(), step.actorId) : undefined;
-      // La queue du coup dont cette Maladresse est un temps d'après-coup (#1508 T3b-4) : elle reprend
-      // une fois la Maladresse appliquée — ou voyage avec le dé de casse qui la diffère.
-      const coup = step.maladresse.coup;
-      if (!c) journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(step.maladresse.weapon.label) }, 'cible')], 'information');
-      // Une casse d'arme peut partir à la porte (#1508 T3b-4) : la Maladresse n'est alors PAS appliquée,
-      // son dé l'appliquera. L'étape de casse s'APPEND DERRIÈRE cette étape (`cascade.pushStep`), donc
-      // le curseur y ARRIVE — la suite de ce verbe est le curseur, jamais une application.
-      const issue = c ? applyOups(get, set, c, step.maladresse.weapon, oups, new Map(), coup) : undefined;
-      const differee = issue === MAIN_RENDUE;
-      const suite = get().pendingCascade;
-      // Fail-fast : une casse différée sans étape derrière elle ferait FERMER la cascade au curseur
-      // (`advanceCascade`, curseur au bout) — le dé en vol serait perdu avec sa Maladresse.
-      if (differee && (suite ? suite.participants.length - (suite.cursor + 1) : 0) <= 0) {
-        throw new Error('#1508 — casse d’arme différée sans étape derrière la Maladresse : le curseur fermerait la cascade sur un dé jamais servi.');
-      }
-      // L'après-coup qui tient la main a poussé ses étapes DERRIÈRE celle-ci : la suite est le curseur.
-      if (!differee && coup) jouerFlowEntier(jouerLApresCoup(get, set, coup) ? MAIN_RENDUE : undefined);
-      // La Maladresse est l'étape COURANTE de la cascade combat → enchaîner le curseur (sa clôture reprend l'IA).
-      validerLEtape(get, set);
-    },
     // LDB 15 l.49
     desengagement: () => {
       const { battle, scene, pendingDisengage: pd } = get();

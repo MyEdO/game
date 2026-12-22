@@ -7,7 +7,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDeCibleInconsciente, horsBataille } from './coupHorsBataille.testkit';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, jouerLaMaladresse } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { applyEffects, rendreALEquipage } from './combatEffects';
@@ -720,9 +720,8 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   function maladresseDuHeros(banc: Banc) {
     defendre(banc, 99);
     const pc = banc.getState().pendingCascade!;
-    expect(pc.participants[pc.cursor]).toMatchObject({ jet: 'maladresse', actorId: banc.getState().party[0].id });
-    banc.getState().jetLancer('maladresse');
-    banc.getState().jetValider('maladresse');
+    expect(pc.participants[pc.cursor]).toMatchObject({ kind: 'jetDeMaladresse', actorId: banc.getState().party[0].id });
+    jouerLaMaladresse(banc.getState);
   }
 
   it('Maladresse du héros sur sa Défense (99, double raté), Oups ! 75 : la ligne s’applique, la série se poursuit : LDB 14 l.13, l.28', () => {

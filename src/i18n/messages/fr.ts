@@ -591,7 +591,6 @@ export const fr = {
   // Le titre d'une étape-jet de la séquence (`libelleDuJet`, `noyau/libelles.ts`), par son `jet`.
   'jet.attaque': 'Attaque',
   'jet.defense': 'Défense',
-  'jet.maladresse': 'Maladresse',
   'jet.incantation': 'Incantation',
   'jet.test': 'Test',
   'jet.testEtendu': 'Test étendu',
@@ -3626,6 +3625,8 @@ export const fr = {
   'step.sauvegarde': 'Sauvegarde',
   'step.nombreDAttaquesSubies': "Nombre d'attaques subies",
   'step.sauvegardeSolide': 'Sauvegarde Solide — {weapon}',
+  'step.maladresse': 'Maladresse',
+  'step.incidentDeTir': 'Incident de Tir',
   'step.salveMisfire': 'Incident de Tir par Salve — {weapon}',
   'step.incantationImparfaiteMajeure': 'Incantation Imparfaite Majeure',
   'step.incantationImparfaiteMineure': 'Incantation Imparfaite Mineure',

@@ -777,8 +777,8 @@ export type SignalDeSuite = typeof MAIN_RENDUE | undefined;
  * - la suite d'une sortie d'hôte (`cascade.sortirDeLHote`, `jetValider('attaque')` et `jetValider('defense')`,
  *   #5636) : un coup suspendu sur une ÉTAPE (sauvegarde, Déviation) l'a poussée dans la fenêtre d'insertion de
  *   l'hôte, et le curseur avance DESSUS.
- * - la validation qui clôt l'étape COURANTE (`jetValider('maladresse')`, la Maladresse) : l'après-coup qui tient
- *   la main a poussé ses étapes DERRIÈRE elle, et le curseur avance dessus.
+ * - l'applier du dernier dé d'une Maladresse (`combatFlow.appliquerLeDeDeLaCasse`) : l'après-coup qui tient
+ *   la main a poussé ses étapes DERRIÈRE la sienne, et le curseur avance dessus.
  *
  * Ce qui suit AILLEURS (horloge, dialogue, retrait de décor, seam de Test raté) n'est PAS exempté :
  * c'est une `Cloture`, confiée avec la suite.

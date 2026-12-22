@@ -616,12 +616,13 @@ import {
   type CriticalResolved,
   type CritTableKey,
 } from '../engine/critical';
-import { facesDuDe, findTableEntry } from '../engine/tables';
+import { deDeLaTableTiree, facesDuDe, findTableEntry } from '../engine/tables';
 import {
   isFumble,
   incidentDeTir,
-  type TableauDeMaladresse,
-  rollOups,
+  oupsTire,
+  CLE_TIRAGE,
+  type Maladresse,
   desDOups,
   desDeBrisDeLame,
   casseSurMaladresse,
@@ -630,7 +631,7 @@ import {
   type OupsResolved,
   type DemandeDeCasse,
 } from '../engine/oups';
-import { tableDIncidentDeTir } from '../data/schemas/catalogue/oups';
+import { documentDesOups, oupsDie, oupsTable, tableDIncidentDeTir } from '../data/schemas/catalogue/oups';
 import { lireSalveMisfire, TABLE_SALVE_MISFIRE } from '../engine/artilleryMisfire';
 import { artilleryMisfireDie } from '../data/schemas/catalogue/artilleryMisfire';
 import {
@@ -4411,22 +4412,14 @@ function jouerLaFrappePassive(get: Get, set: SetFn, attacker: Combatant, defense
 }
 
 /** ÉCRIT la Maladresse de `porteur` sur `arme` (LDB 14 l.19) — ÉCRITURE UNIQUE des deux temps de
- *  Maladresse d'un coup. `incident` = l'Incident de Tir déjà résolu du tir qui l'a produite (`incidentDeTir`,
- *  LDB 14 l.34), `null` pour un jet de défense : il s'applique sur place, aucun dé à ouvrir ; `aTirer` sur sa table
- *  (CRB 036 l.102), il se tire comme le Tableau des Oups ! ; sinon, partagée par la
- *  SURFACE du porteur (`jetSurfaced` — qui tient le jet joue son Oups !) : surfacé, une étape de
- *  Maladresse portant la queue ; sinon, la Maladresse appliquée sur place. Rend `true` quand une fenêtre
- *  tient la main (l'étape, ou le dé de casse de l'arme). */
+ *  Maladresse d'un coup. `incident` = l'Incident de Tir du tir qui l'a produite (`incidentDeTir`) : déjà résolu
+ *  (LDB 14 l.34), ou `aTirer` sur sa table (CRB 036 l.102) ; `null` pour un jet de défense. Rend `true` quand un dé de sa
+ *  grappe tient la main (`applyOups`). */
 function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arme: Weapon, incident: ReturnType<typeof incidentDeTir>, suivant: QueueDuCoup): boolean {
   const ignoree = maladresseIgnoree(get, set, porteur);
   if (ignoree) { journaliser(get, set, [ignoree], 'information', { actorId: porteur.id }); return false; }
-  if (incident && incident !== 'aTirer') return applyOups(get, set, porteur, arme, incident, new Map(), suivant) === MAIN_RENDUE;
-  const tableau: TableauDeMaladresse = incident ? 'incidentDeTir' : 'oups';
-  if (jetSurfaced(get(), porteur)) {
-    pushHost(get, set, (index) => ({ id: `cons-maladresse-${porteur.id}-${index}`, kind: 'jetDeMaladresse', jet: 'maladresse', actorId: porteur.id, maladresse: { weapon: arme, tableau, result: null, coup: suivant } }));
-    return true;
-  }
-  return applyOups(get, set, porteur, arme, rollOups(battleRng(), get().catalogue, tableau), new Map(), suivant) === MAIN_RENDUE;
+  const maladresse = incident === 'aTirer' ? 'incidentDeTir' : incident ?? 'oups';
+  return applyOups(get, set, porteur, arme, maladresse, new Map(), suivant) === MAIN_RENDUE;
 }
 
 /** CRB 047 l.21 */
@@ -4735,14 +4728,14 @@ function usure(c: Combatant, weapon: Weapon, destroy: boolean, deSolide: number 
  */
 function ouvrirDeDeCasse(set: SetFn, porteur: Combatant, demande: DemandeDeCasse, casse: PendingCasseDArme, cat: Catalogue): void {
   const id = `casse-${porteur.id}-${demande.cle}`;
-  const commun = { kind: 'casseDArme' as const, label: demande.libelle, actorId: porteur.id, casse };
+  const commun = { kind: demande.cle === CLE_TIRAGE ? 'jetDeMaladresse' as const : 'casseDArme' as const, label: demande.libelle, actorId: porteur.id, casse };
   if (!demande.spec) {
     // MÊME séquence d'accueil que le dé en seuil (`pushDie` ci-dessous) : la grappe ne se scinde pas
     // en deux fenêtres — d'où l'append direct plutôt que `pushTable` (qui vise la séquence 'combat').
     pushStep(set, (index) => tableStep({
       ...commun, id: `${id}-${index}`, icon: 'objet/arme',
       table: { tableId: demande.lecture.tableId },
-      stake: combatStakeRef('artillerie-salve-incident', undefined, cat),
+      stake: combatStakeRef(demande.cle === CLE_TIRAGE ? 'maladresse' : 'artillerie-salve-incident', undefined, cat),
     }), revealPurpose('sequence', false));
     return;
   }
@@ -4810,12 +4803,17 @@ function toucherDeLOups(c: Combatant, weapon: Weapon, cible: Combatant, lieu: Hi
  *  (`usureDeLOups`) puis ce que l'Oups fait au porteur et à ses exposés (`oupsSansDe`), sur une copie du porteur, de
  *  l'arme et des exposés ; aucun tant qu'un dé de sa grappe reste à jeter (`desDOups`). Les faits qu'un dé décide à
  *  l'application (`trauma`, un allié touché, la Salve d'un Incident de tir) n'en sont pas. */
-export function faitsPrevusDeLOups(s: Jeu, porteurId: string | undefined, weapon: Weapon, r: OupsResolved, cat: Catalogue): FaitApplique[] {
-  const c = porteurId ? porteurParId(s, porteurId) : undefined;
-  if (!c || desDOups(c, weapon, r, cat).length) return [];
+function faitsPrevusDeLOups(s: Jeu, step: CascadeStep, cat: Catalogue): Applique {
+  const c = step.actorId ? porteurParId(s, step.actorId) : undefined;
+  const die = step.table?.result?.die;
+  if (!c || die === undefined || step.casse?.reprise.mode !== 'oups') return [];
+  const { weapon, maladresse } = step.casse.reprise;
+  const des = new Map(step.casse.des).set(CLE_TIRAGE, die);
+  if (desDOups(c, weapon, maladresse, des, cat).length) return [];
+  const r = garanti(oupsTire(maladresse, des, cat), c.id, 'tirage de la Maladresse');
   const copie = structuredClone({ c, weapon, exposes: exposesDeLOups(s, c, weapon, r, cat) });
   const { faits } = usureDeLOups(copie.c, copie.weapon, r, new Map(), cat);
-  return [...faits, ...faitsDe(sansReactionAuxEtats(() => oupsSansDe(copie.c, copie.weapon, r, copie.exposes, cat)))];
+  return [...faits.map((f) => entreeDeFait(c, f)), ...sansReactionAuxEtats(() => oupsSansDe(copie.c, copie.weapon, r, copie.exposes, cat))];
 }
 
 /** La règle d'une Maladresse, cause du Mouvement ou de l'Action qu'elle fait perdre. LDB 14 l.27-28 */
@@ -4826,18 +4824,19 @@ const OUPS = { kind: 'regle', id: 'maladresse-tableau-des-oups' } as const;
  * Le chiffre des unités du jet sert de DR pour les touches (l.30).
  *
  * POINT D'APPLICATION (#1508 T3b-4) : tant qu'un dé de sa grappe reste à jeter (`engine/oups.desDOups`
- * — Sauvegarde Solide de l'arme, table des Incidents par Salve), RIEN n'est appliqué : l'étape s'ouvre
+ * — la table de la Maladresse, Sauvegarde Solide de l'arme, table des Incidents par Salve), RIEN n'est appliqué : l'étape s'ouvre
  * avec sa charge de reprise et la fonction rend `MAIN_RENDUE`. Ses appelants CONSOMMENT ce retour.
  * `des` = les dés DÉJÀ TOMBÉS de la grappe, par clé ; `coup` = la queue du coup qui l'a déclenchée,
  * emportée par la charge pour être jouée à la reprise (le site appelant l'a rendue suspendue).
  */
-export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r: OupsResolved, des: Map<string, number> = new Map(), coup?: QueueDuCoup): typeof MAIN_RENDUE | { faits: FaitDObjet[] } {
+export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, maladresse: Maladresse, des: Map<string, number> = new Map(), coup?: QueueDuCoup): typeof MAIN_RENDUE | { faits: FaitDObjet[] } {
   const { catalogue } = get();
-  const reste = desDOups(c, weapon, r, catalogue).filter((d) => !des.has(d.cle));
-  if (reste.length) {
-    ouvrirDeDeCasse(set, c, reste[0], { des: [...des], reprise: { mode: 'oups', actorId: c.id, weapon, r, ...(coup ? { coup } : {}) } }, catalogue);
+  const [reste] = desDOups(c, weapon, maladresse, des, catalogue);
+  if (reste) {
+    ouvrirDeDeCasse(set, c, reste, { des: [...des], reprise: { mode: 'oups', actorId: c.id, weapon, maladresse, ...(coup ? { coup } : {}) } }, catalogue);
     return MAIN_RENDUE;
   }
+  const r = garanti(oupsTire(maladresse, des, catalogue), c.id, 'tirage de la Maladresse');
   const log: EntreeDuJournal[] = [entreeDeDonnee({ category: 'oups', id: r.id }, { nature: 'maladresse', nom: nomDe(c), jet: r.roll, libelle: dataLabel(r.label) })];
   // UNE Sauvegarde Solide par Maladresse (`engine/oups.desDOups`, #1764) : l'issue se DÉCIDE une fois,
   // et chaque cause de cassure la LIT — Bâclé (LDB 60 l.50), Incident de tir (LDB 14 l.34), Salve.
@@ -4906,7 +4905,7 @@ function armeDeLaCasse(get: Get, casse: PendingCasseDArme): Weapon | undefined {
   return porteur?.weapons.find((w) => w.uid === reprise.bt.weaponUid);
 }
 
-/** LES DEMANDES de la grappe — LECTURE UNIQUE par mode de reprise : c'est
+/** LES DEMANDES en attente de la grappe — LECTURE UNIQUE par mode de reprise : c'est
  *  elle qui dit quelle demande CETTE étape sert (la première non servie, comme à l'ouverture). */
 function demandesDeLaCasse(get: Get, casse: PendingCasseDArme): DemandeDeCasse[] {
   const reprise = casse.reprise;
@@ -4914,10 +4913,10 @@ function demandesDeLaCasse(get: Get, casse: PendingCasseDArme): DemandeDeCasse[]
   if (reprise.mode === 'piegeALame') {
     const porteur = porteurParId(get(), reprise.bt.attackerId);
     const lame = porteur?.weapons.find((w) => w.uid === reprise.bt.weaponUid);
-    return porteur && lame ? desDeBrisDeLame(porteur, lame, catalogue) : [];
+    return porteur && lame ? desDeBrisDeLame(porteur, lame, catalogue).filter((d) => !casse.des.some(([cle]) => cle === d.cle)) : [];
   }
   const c = porteurParId(get(), reprise.actorId);
-  return c ? desDOups(c, reprise.weapon, reprise.r, catalogue) : [];
+  return c ? desDOups(c, reprise.weapon, reprise.maladresse, new Map(casse.des), catalogue) : [];
 }
 
 /**
@@ -11562,9 +11561,45 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
   }
 }
 
+/**
+ * APPLIER d'une étape de la grappe d'une Maladresse ou d'une CASSE D'ARME (#1508 T3b-4) : le dé est tombé (lancé ou POSÉ),
+ * qu'il soit lu en SEUIL (Sauvegarde Solide) ou en TABLE (Oups !, Incidents). Le dé rejoint les dés
+ * de la grappe et le point d'application est RE-JOUÉ avec eux — c'est lui qui ouvre le dé suivant s'il
+ * en reste un (patron de l'applier `operationsDe`), ou qui applique enfin la Maladresse / le Piège-lame.
+ */
+const appliquerLeDeDeLaCasse: CascadeApplier = (get, set, step, porteur) => {
+  const casse = step.casse;
+  if (!casse) return;
+  const tirage = step.de?.result?.total ?? step.table?.result?.die;
+  if (tirage == null) return; // aucun résultat sur l'étape : elle est ouverte, le goulot repassera
+  // Porteur introuvable = conséquence PERDUE : elle se DIT (patron `sauvegarde`/`operationsDe`).
+  if (!porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+  if (!armeDeLaCasse(get, casse)) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+  const des = new Map(casse.des);
+  const [demande] = demandesDeLaCasse(get, casse);
+  if (!demande) return; // la grappe a changé sous le dé : rien n'est appliqué au hasard
+  des.set(demande.cle, tirage);
+  if (casse.reprise.mode === 'piegeALame') {
+    const defenseur = porteurParId(get(), casse.reprise.defenderId);
+    if (!defenseur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+    // Le seul dé du Piège-lame vient de tomber : l'application n'a plus rien à ouvrir — et si elle le
+    // faisait, le fail-fast le dirait plutôt que de laisser la conséquence jouer devant un dé.
+    nePeutPasDifferer(applyBladeTrap(get, set, defenseur, casse.reprise.bt, casse.reprise.defenderSL, des), 'reprise du dé de Sauvegarde Solide (Piège-lame)');
+    return;
+  }
+  const c = porteurParId(get(), casse.reprise.actorId);
+  if (!c) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+  const issue = applyOups(get, set, c, casse.reprise.weapon, casse.reprise.maladresse, des, casse.reprise.coup);
+  // La Maladresse appliquée, l'APRÈS-COUP du coup reprend au temps que le dé avait suspendu.
+  // Rien ne suit que la conclusion du dé de casse : un après-coup qui tient la main emporte sa queue.
+  if (issue !== MAIN_RENDUE && casse.reprise.coup) jouerFlowEntier(jouerLApresCoup(get, set, casse.reprise.coup) ? MAIN_RENDUE : undefined);
+  // La reprise a journalisé ces faits à son application (`applyOups`) : `dejaDites`.
+  return issue === MAIN_RENDUE || !issue.faits.length ? undefined : { applique: entreesDesFaits(get(), issue.faits), dejaDites: true };
+};
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
+  'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'jetDeMaladresse', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
   'localisationDeCritique', 'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
@@ -11573,7 +11608,7 @@ export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_E
 /** Les genres d'étape dont le jet peut être critique que ce module déclare (table `critiques`). */
 export const CRITIQUES = [FOCALISATION_KIND] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
-export const GENRES_HOTES = ['jetDAttaque', 'jetDeDefense', 'jetDeMaladresse', 'desengagement', 'incantation'] as const;
+export const GENRES_HOTES = ['jetDAttaque', 'jetDeDefense', 'desengagement', 'incantation'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -11816,41 +11851,8 @@ export const TABLES = {
       }
       return { applique: reprendreApresSauvegarde(get, set, ws.suite, { sauvegarde: { sauve } }) };
     },
-    /**
-     * APPLIER d'une étape de la grappe de CASSE D'ARME (#1508 T3b-4) : le dé est tombé (lancé ou POSÉ),
-     * qu'il soit lu en SEUIL (Sauvegarde Solide) ou en TABLE (Incidents par Salve). Le dé rejoint les dés
-     * de la grappe et le point d'application est RE-JOUÉ avec eux — c'est lui qui ouvre le dé suivant s'il
-     * en reste un (patron de l'applier `operationsDe`), ou qui applique enfin la Maladresse / le Piège-lame.
-     */
-    casseDArme: (get, set, step, porteur) => {
-      const casse = step.casse;
-      if (!casse) return;
-      const tirage = step.de?.result?.total ?? step.table?.result?.die;
-      if (tirage == null) return; // aucun résultat sur l'étape : elle est ouverte, le goulot repassera
-      // Porteur introuvable = conséquence PERDUE : elle se DIT (patron `sauvegarde`/`operationsDe`).
-      if (!porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-      if (!armeDeLaCasse(get, casse)) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-      const des = new Map(casse.des);
-      const demande = demandesDeLaCasse(get, casse).filter((d) => !des.has(d.cle))[0];
-      if (!demande) return; // la grappe a changé sous le dé : rien n'est appliqué au hasard
-      des.set(demande.cle, tirage);
-      if (casse.reprise.mode === 'piegeALame') {
-        const defenseur = porteurParId(get(), casse.reprise.defenderId);
-        if (!defenseur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-        // Le seul dé du Piège-lame vient de tomber : l'application n'a plus rien à ouvrir — et si elle le
-        // faisait, le fail-fast le dirait plutôt que de laisser la conséquence jouer devant un dé.
-        nePeutPasDifferer(applyBladeTrap(get, set, defenseur, casse.reprise.bt, casse.reprise.defenderSL, des), 'reprise du dé de Sauvegarde Solide (Piège-lame)');
-        return;
-      }
-      const c = porteurParId(get(), casse.reprise.actorId);
-      if (!c) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-      const issue = applyOups(get, set, c, casse.reprise.weapon, casse.reprise.r, des, casse.reprise.coup);
-      // La Maladresse appliquée, l'APRÈS-COUP du coup reprend au temps que le dé avait suspendu.
-      // Rien ne suit que la conclusion du dé de casse : un après-coup qui tient la main emporte sa queue.
-      if (issue !== MAIN_RENDUE && casse.reprise.coup) jouerFlowEntier(jouerLApresCoup(get, set, casse.reprise.coup) ? MAIN_RENDUE : undefined);
-      // La reprise a journalisé ces faits à son application (`applyOups`) : `dejaDites`.
-      return issue === MAIN_RENDUE || !issue.faits.length ? undefined : { applique: entreesDesFaits(get(), issue.faits), dejaDites: true };
-    },
+    casseDArme: appliquerLeDeDeLaCasse,
+    jetDeMaladresse: appliquerLeDeDeLaCasse,
     /** Le dé de direction de la Dispersion est tombé : la rangée qui décale ouvre le dé de distance, sinon ce qui tombe se
      *  pose ; le dé de distance tombé, borné au plafond, pose ce qui tombe. LDB 14 l.142-151 ; CRB 021 l.195 */
     dispersionDe: (get, set, step) => {
@@ -12113,7 +12115,8 @@ export const TABLES = {
       const brise = sansReactionAuxEtats(() => poserLeBrise(structuredClone(fuite.mover), f.broken, cat));
       return [entreeDeGeste({ id: fuite.mover.id, nom: nomDe(fuite.mover) }, { verbe: 'seDesengager', voie: 'fuite', cible: { id: fuite.foe.id, nom: nomDe(fuite.foe) } }), ...brise];
     },
-  } satisfies PartDeTable<'annonces', readonly ['mouvementDeFuite']>,
+    jetDeMaladresse: faitsPrevusDeLOups,
+  } satisfies PartDeTable<'annonces', readonly ['mouvementDeFuite', 'jetDeMaladresse']>,
   tablesTirables: {},
   famillesTirables: [
     memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
@@ -12151,6 +12154,11 @@ export const TABLES = {
           entryCategory: 'artilleryMisfire',
         });
       }
+      const incident = tableDIncidentDeTir(cat);
+      for (const { id, label, die, rows } of [
+        { id: 'oups', label: documentDesOups(cat).label, die: oupsDie(cat), rows: oupsTable(cat) },
+        ...(incident ? [{ id: 'incidentDeTir', label: tr('step.incidentDeTir'), die: deDeLaTableTiree(incident), rows: incident.entries }] : []),
+      ]) tables.set(id, { label: dataLabel(label), die, rows, lines: (jet) => [findTableEntry(rows, jet).label], entryCategory: 'oups' });
       return tables;
     }),
     memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(

@@ -20,6 +20,16 @@ import { findEffectTableById } from '../data/effectTables';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
+/** Joue l'étape de Maladresse courante : son dé, tiré ou posé à `die`, puis sa validation. LDB 14 l.21-30 */
+export function jouerLaMaladresse(get: () => Jeu, die?: number): void {
+  const p = get().pendingCascade;
+  const st = p?.participants[p.cursor];
+  if (st?.kind !== 'jetDeMaladresse') throw new Error(`l’étape courante « ${st?.kind} » n’est pas une Maladresse`);
+  if (die !== undefined) get().jetImposerLeResultat('cascadeTirage', die, st.id);
+  else if (!st.table?.result) get().jetLancer('cascadeTirage', st.id);
+  get().jetValider('cascade');
+}
+
 /** Retient les participants du Test de l'étape courante (réglage `participants`). LDB 12 l.193-198 */
 export function retenirLesParticipants(get: () => Jeu, ids: readonly IdDeCombattant[]): void {
   const p = get().pendingCascade;
@@ -150,7 +160,7 @@ export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: Cho
   const p = get().pendingCascade;
   if (!p) return undefined;
   const cur = p.participants[p.cursor];
-  if (cur?.jet === 'maladresse' || cur?.jet === 'test') {
+  if (cur?.jet === 'test') {
     get().jetLancer(cur.jet);
     get().jetValider(cur.jet);
     return cur.kind;

@@ -61,7 +61,7 @@ const ATTAQUE: PendingAttack = { attackerId: H.id, targetId: E.id, location: nul
 
 /** Une cascade d'une étape. */
 const cascade = (step: CascadeStep, cursor = 0): PendingCascade => ({ title: 'Témoin', cursor, seq: 1, purpose: 'combat', participants: [step] });
-const etapeHote = (jetHote: HostJet, extra: Pick<CascadeStep, 'maladresse' | 'groupOwner'> = {}): CascadeStep => ({ id: `hote-${jetHote}`, kind: 'testDeclenche', actorId: H.id, jet: jetHote, label: fixtureText(`hote-${jetHote}`), ...extra });
+const etapeHote = (jetHote: HostJet, extra: Pick<CascadeStep, 'groupOwner'> = {}): CascadeStep => ({ id: `hote-${jetHote}`, kind: 'testDeclenche', actorId: H.id, jet: jetHote, label: fixtureText(`hote-${jetHote}`), ...extra });
 
 /** `patch` en thunk quand il lit une table du jeu, posée à l'ouverture de la partie. */
 interface Fixture { patch: Partial<Jeu> | (() => Partial<Jeu>); flux: readonly JetEnVue['flux'][]; oppose?: true }
@@ -103,7 +103,6 @@ const ETAPES_HOTES: Record<HostJet, Fixture> = {
     flux: ['defense'],
     oppose: true,
   },
-  maladresse: { patch: { pendingCascade: cascade(etapeHote('maladresse', { maladresse: { weapon: H.weapons[0], tableau: 'oups', result: { id: 'vous-vous-blessez-en-attaquant-perdez-1-blessure-ignore-be-pa', roll: 42, kind: 'selfWound', label: 'Coup à soi' } } })) }, flux: ['maladresse'] },
   incantation: {
     patch: {
       pendingCascade: cascade(etapeHote('incantation')),

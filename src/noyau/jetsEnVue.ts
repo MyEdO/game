@@ -77,10 +77,10 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
 import { MODAL_DEFS, type ModalDef } from './modalArbiter';
-import { attackWeaponOf, contreSortAttendu, faitsPrevusDeLaRangee, faitsPrevusDeLOups, faitsPrevusDuCritique } from './combatFlow';
+import { attackWeaponOf, contreSortAttendu, faitsPrevusDeLaRangee, faitsPrevusDuCritique } from './combatFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FENETRE_DU_JET, fenetreDuJeu } from './combatAuto';
-import { faitsAnnonces, maladresseCourante, resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, tableStepDef } from './cascade';
+import { faitsAnnonces, resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, tableStepDef } from './cascade';
 import { tablesPosees } from './tablesPosees';
 import { opposedAttackerLabel, stepPrecision } from './rollSeam';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -735,8 +735,6 @@ const TESTS_FIXES = {
   'force-mentale': testFixeDeCaracteristique('force-mentale'),
   dexterite: testFixeDeCaracteristique('dexterite'),
   initiative: testFixeDeCaracteristique('initiative'),
-  oups: { libelle: () => 'Tableau des Oups !', reference: null },
-  incidentDeTir: { libelle: () => 'Incident de Tir', reference: null },
 } as const;
 export type TestFixe = keyof typeof TESTS_FIXES;
 
@@ -1054,13 +1052,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const cur = etapeCourante(s);
     return cur && !cur.jet && (cur.table || cur.de) ? lireEtape(s, cur, true, cat)[0] ?? null : null;
   },
-  maladresse: (s, cat) => {
-    const m = maladresseCourante(s.pendingCascade);
-    if (!m) return null;
-    const r = m.maladresse.result;
-    return vue('maladresse', [{ genre: 'table', qui: m.actorId ?? null, table: libelleDeTest(m.maladresse.tableau, cat), jet: r ? { d100: r.roll, effectif: r.roll, ligne: r.label } : null,
-      ...faitsPublies(s, m, faitsDeLEtape(s, m)) }]);
-  },
   cascadeEnBande: (s, cat) => {
     const cur = etapeCourante(s);
     if (!cur?.participants) return null;
@@ -1151,7 +1142,6 @@ function etapeCourante(s: Jeu): CascadeStep | undefined {
 export function faitsDeLEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep): FaitApplique[] {
   if (step.faits || step.committed) return step.faits ?? [];
   if (step.deviation && step.options) return faitsPrevusDuCritique(s, step.deviation);
-  if (step.maladresse?.result) return faitsPrevusDeLOups(s, step.actorId, step.maladresse.weapon, step.maladresse.result, catalogueDu(s));
   return faitsAnnonces(s, step, catalogueDu(s));
 }
 

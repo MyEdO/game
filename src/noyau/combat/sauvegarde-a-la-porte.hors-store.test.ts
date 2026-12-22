@@ -35,7 +35,7 @@ import type { CascadeStep } from '../pendings';
 import { CHAR_KEYS, type Combatant, type Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { MAIN_RENDUE } from '../combatEffects';
-import { avanceEtapeCascade, cascadeDeTest } from '../cascade.testkit';
+import { avanceEtapeCascade, cascadeDeTest, jouerLaMaladresse } from '../cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
@@ -734,8 +734,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     expect(etapes.filter((s) => s.kind === 'jetDeMaladresse' && s.actorId === h1.id),
       `la Maladresse de h1 est poussée — étapes vues : ${etapes.map((s) => s.kind).join(', ')}`).toHaveLength(1);
     // La chaîne est la SUITE du coup : elle vient APRÈS la Maladresse du défenseur (`APRES_COUP`).
-    banc.getState().jetLancer('maladresse');
-    banc.getState().jetValider('maladresse');
+    jouerLaMaladresse(banc.getState);
     const coups = (banc.getState().battle?.log ?? []).map((l) => texteRedige(l.entree)).filter((x) => /^ogre touche/.test(x));
     expect(coups.filter((x) => /h2/.test(x)).length, `la chaîne reprend tout de même sur h2 — ${coups.join(' | ')}`).toBe(1);
   });

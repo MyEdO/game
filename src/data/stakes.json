@@ -2926,6 +2926,21 @@
     }
   },
   {
+    "id": "maladresse",
+    "type": "stakes",
+    "label": "Maladresse",
+    "cascade": "combat",
+    "rule": {
+      "id": "maladresse-tableau-des-oups",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 160,
+      "note": "LDB 14 l.17-30"
+    }
+  },
+  {
     "id": "artillerie-salve-incident",
     "type": "stakes",
     "label": "Incident de Tir par Salve",

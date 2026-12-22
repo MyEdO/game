@@ -13,7 +13,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { resetFields } from './stateFields';
 import { acheterAuPanier } from './marchand.testkit';
 import type { BattleState } from './etat';
-import { avanceEtapeCascade, draineCascade, cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, cascadeDeTest, jouerLaMaladresse, TESTE_DE_TEST } from './cascade.testkit';
 import { effetDArgentDuGroupe, flowFromEffects, testFlow } from './monde/flow';
 import { flowEffects, EMPTY_FLOW } from '../engine/flowCore';
 import { buildAdvancementView } from './monde/advancement';
@@ -25,7 +25,7 @@ import { modificateurDeDifficulte, type Combatant, type ItemInstance, type Weapo
 import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
 import { CAP_GROUPE, capDuGroupe } from './monde/combatants';
 import { fleeBackstab, fleeTouche } from './pendings';
-import { applyAttackResult, computeMoveReach, advanceTurn, activeCombatant } from './combatFlow';
+import { applyAttackResult, applyOups, computeMoveReach, advanceTurn, activeCombatant } from './combatFlow';
 import { mountUp } from './mount';
 import { combatValue, resolveMeleePassive } from '../engine/combat';
 import { seedBattleRng } from './battleRng';
@@ -422,7 +422,7 @@ describe('Boucle de jeu (store)', () => {
     expect(heroes[0].label).toBe('A');
   });
 
-  it('Maladresse — la clôture du flux `maladresse` applique l’auto-blessure (Oups! 01-20)', () => {
+  it('Maladresse — le dé de sa table applique l’auto-blessure (Oups! 01-20)', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());
@@ -432,8 +432,8 @@ describe('Boucle de jeu (store)', () => {
     const b = banc.getState().battle!;
     const h = b.combatants.find((c) => c.kind === 'heros')!;
     h.wounds.current = 10;
-    banc.setState({ battle: { ...b }, pendingCascade: cascadeDeTest([{ id: `cons-maladresse-${h.id}`, kind: 'jetDeMaladresse', jet: 'maladresse', actorId: h.id, maladresse: { weapon: h.weapons[0], tableau: 'oups', result: { id: 'vous-vous-blessez-en-attaquant-perdez-1-blessure-ignore-be-pa', roll: 11, kind: 'selfWound', label: 'x' } } }], { title: '', purpose: 'combat' }) });
-    banc.getState().jetValider('maladresse');
+    applyOups(banc.getState, banc.setState, h, h.weapons[0], 'oups');
+    jouerLaMaladresse(banc.getState, 11);
     const after = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
     expect(after.wounds.current).toBe(9); // -1, ignore BE+PA
     expect(banc.getState().pendingCascade).toBeNull(); // l'étape Maladresse unique se ferme (donnée portée par l'étape)
@@ -448,8 +448,8 @@ describe('Boucle de jeu (store)', () => {
     banc.abandonner();
     const b = banc.getState().battle!;
     const h = b.combatants.find((c) => c.kind === 'heros')!;
-    banc.setState({ battle: { ...b }, pendingCascade: cascadeDeTest([{ id: `cons-maladresse-${h.id}`, kind: 'jetDeMaladresse', jet: 'maladresse', actorId: h.id, maladresse: { weapon: h.weapons[0], tableau: 'oups', result: { id: 'vous-vous-tordez-la-cheville-dechirure-musculaire-mineure-compte-comme-blessure-critique', roll: 85, kind: 'trauma', label: 'x' } } }], { title: '', purpose: 'combat' }) });
-    banc.getState().jetValider('maladresse');
+    applyOups(banc.getState, banc.setState, h, h.weapons[0], 'oups');
+    jouerLaMaladresse(banc.getState, 85);
     const after = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
     expect(after.criticalWounds).toBe(1);
     expect(after.traumas?.[0]?.ops?.some((o) => o.op === 'moveScale')).toBe(true); // jambe → Mouvement ÷2
@@ -475,7 +475,7 @@ describe('Boucle de jeu (store)', () => {
     expect(st.battle!.acted).toBe(true); // l'Action est consommée d'office
   });
 
-  it('Maladresse — fumble du DÉFENSEUR héros (défense ratée + double) → étape jet:maladresse de la cascade', () => {
+  it('Maladresse — fumble du DÉFENSEUR héros (défense ratée + double) → son dé dans la cascade', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());
@@ -508,13 +508,13 @@ describe('Boucle de jeu (store)', () => {
     });
     banc.getState().jetValider('defense');
     const st = banc.getState();
-    // La Maladresse est l'étape COURANTE de la cascade combat ; sa donnée (arme/résultat) vit SUR l'étape.
+    // La Maladresse est l'étape COURANTE de la cascade combat ; sa charge vit SUR l'étape.
     const cur = st.pendingCascade?.participants[st.pendingCascade!.cursor];
-    expect(cur?.jet).toBe('maladresse');
+    expect(cur?.kind).toBe('jetDeMaladresse');
     expect(cur?.actorId).toBe(h.id);
-    expect(cur?.maladresse?.weapon).toBeTruthy();
+    expect(cur?.casse?.reprise).toMatchObject({ mode: 'oups', actorId: h.id, maladresse: 'oups' });
     // Identité de l'étape poussée = compteur `seq` de la séquence (#1508) : une fixture sans `seq` donne `…-undefined`.
-    expect(cur?.id).toBe(`cons-maladresse-${h.id}-1`);
+    expect(cur?.id).toBe(`casse-${h.id}-tirage-1`);
     expect(st.pendingCascade!.seq).toBe(2);
   });
 
@@ -594,8 +594,8 @@ describe('Boucle de jeu (store)', () => {
     const witem = h.items!.find((i) => (i.kind === 'melee' || i.kind === 'distance') && h.weapons.some((w) => w.uid === i.uid))!;
     const weapon = h.weapons.find((w) => w.uid === witem.uid) ?? h.weapons[0];
     // (1) Maladresse 21-40 → 1 Dégât d'arme, écrit sur l'ItemInstance source.
-    banc.setState({ battle: { ...b }, pendingCascade: cascadeDeTest([{ id: `cons-maladresse-${h.id}`, kind: 'jetDeMaladresse', jet: 'maladresse', actorId: h.id, maladresse: { weapon, tableau: 'oups', result: { id: 'arme-abimee-1-degat-vous-agirez-en-dernier-au-prochain-round', roll: 25, kind: 'weaponDamageActLast', label: 'x' } } }], { title: '', purpose: 'combat' }) });
-    banc.getState().jetValider('maladresse');
+    applyOups(banc.getState, banc.setState, h, weapon, 'oups');
+    jouerLaMaladresse(banc.getState, 25);
     const hMid = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
     expect(hMid.items!.find((i) => i.label === witem.label)!.damageTaken).toBe(1);
     // (2) Fin de combat (victoire) → writeback vers le groupe.

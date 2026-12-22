@@ -81,7 +81,7 @@ function deroule(): { issue: string; ouverts?: string[]; doubleMain: string[] } 
       continue;
     }
     if (cur?.jet === 'attaque' && s.pendingAttack) { if (!s.pendingAttack.result) g().jetLancer('attaque'); else g().jetValider('attaque'); continue; }
-    if (cur?.jet === 'maladresse') { avanceEtapeCascade(g); continue; }
+    if (cur?.kind === 'jetDeMaladresse') { avanceEtapeCascade(g); continue; }
     if (c && !cur?.jet) { avanceEtapeCascade(g); banc.avancer(50); continue; }
     if (actif && (actif.kind === 'heros' || s.net.gmSeat != null) && !ouverts().length && s.battle.turn >= 0) {
       const t = !s.battle.acted && s.battle.combatants.find((x) => campOf(x) !== campOf(actif) && vivant(x) && adj(actif, x));

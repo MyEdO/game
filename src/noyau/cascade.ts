@@ -183,15 +183,15 @@ export type CascadeApplier = (
 
 /** Ce qu'une étape dira en se validant, quand son monteur ne pouvait pas le poser d'avance, lu sur l'état que les
  *  étapes d'avant ont laissé : pour une étape d'AFFICHAGE, à l'arrivée du curseur, ses lignes posées en `outcome` ;
- *  pour une étape-JET, une fois son jet posé (`step.result`). Ses faits sont prévus à la lecture (`faitsAnnonces`).
+ *  pour une étape à dé, une fois son jet ou sa table tirés. Ses faits sont prévus à la lecture (`faitsAnnonces`).
  *  Déclarer une annonce engage le `kind` à appliquer le MÊME calcul, sans tirer de dé : la fenêtre annonce ce que
  *  « Continuer » applique. */
 export type AnnonceDEtape = (s: Jeu, step: CascadeStep, cat: Catalogue) => Applique;
 
-/** Les faits que l'annonce d'une étape prévoit (`AnnonceDEtape`) : une étape d'affichage, ou une étape dont le jet est
- *  posé ; aucun pour une autre étape. */
+/** Les faits que l'annonce d'une étape prévoit (`AnnonceDEtape`) : une étape d'affichage, ou une étape dont le jet ou la
+ *  table est tiré ; aucun pour une autre étape. */
 export function faitsAnnonces(s: Jeu, step: CascadeStep, cat: Catalogue = catalogueDuProcessus()): FaitApplique[] {
-  const lisible = stepInteraction(step) === 'affichage' || estJete(step.result);
+  const lisible = stepInteraction(step) === 'affichage' || estJete(step.result) || !!step.table?.result;
   return lisible ? faitsDe(tablesPosees().annonces[step.kind]?.(s, step, cat) ?? []) : [];
 }
 
@@ -967,22 +967,6 @@ export function setCascadeAmount(get: Get, set: Set, stepId: string, n: number):
   const cur = etapeServie(get, set, stepId, 'quantite');
   if (!cur?.quantity) return;
   poserLaCourante(get, set, { ...cur, amount: clampStepAmount(cur.quantity, n) });
-}
-
-/** La Maladresse (LDB 14) que joue l'étape COURANTE de `p` (`jet:'maladresse'`), absente sinon : la rangée du flux `maladresse`. */
-export function maladresseCourante(p: PendingCascade | null | undefined): (CascadeStep & { maladresse: NonNullable<CascadeStep['maladresse']> }) | undefined {
-  const cur = p?.participants[p.cursor];
-  return cur && estUneMaladresse(cur) ? cur : undefined;
-}
-
-const estUneMaladresse = (st: CascadeStep): st is CascadeStep & { maladresse: NonNullable<CascadeStep['maladresse']> } => st.jet === 'maladresse' && !!st.maladresse;
-
-/** Le refus d'un geste sur l'étape `stepId` qui n'est pas l'étape COURANTE (`refusDEtape`), `null` si elle l'est. Garde
- *  des verbes du flux `maladresse`, dont l'étape ne sert aucune interaction de cascade. */
-export function refusHorsDeLEtapeCourante(s: Pick<Jeu, 'pendingCascade'>, stepId: string): RaisonDuRefus | null {
-  const p = s.pendingCascade;
-  const cur = p?.participants[p.cursor];
-  return refusDEtape(p, stepId, cur ? stepInteraction(cur) : 'jet');
 }
 
 /** Le porteur du dé de l'étape `cur` : sa table ou son dé nu (une étape n'a jamais les deux), `null` sans dé. */
