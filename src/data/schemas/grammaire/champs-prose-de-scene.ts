@@ -8,7 +8,7 @@ export const PROSES_NOMMEES = {
   'acces.refus.texte': { champ: 'texte', label: 'raison du refus', regime: 'narration', presence: 'requis', porteur: 'folio' },
   'worldMap.places[].prose': { champ: 'prose', label: 'description', regime: 'narration', presence: 'optionnel', porteur: 'folio' },
   'narratif.ouverture.sousTitre.texte': { champ: 'texte', label: 'sous-titre', regime: 'narration', presence: 'requis', porteur: 'folio' },
-  'narratif.cloture.sousTitre.texte': { champ: 'texte', label: 'sous-titre', regime: 'narration', presence: 'requis', porteur: 'folio' },
+  'narratif.clotures[].sousTitre.texte': { champ: 'texte', label: 'sous-titre', regime: 'narration', presence: 'requis', porteur: 'folio' },
   'setObjective.desc': { champ: 'desc', label: 'objectif', regime: 'narration', presence: 'requis', porteur: 'adresse' },
   'narratif.ambitions[].desc': { champ: 'desc', label: 'ambition', regime: 'narration', presence: 'requis', porteur: 'adresse' },
   'narratif.ambitions[].etapes[].desc': { champ: 'desc', label: 'étape', regime: 'narration', presence: 'requis', porteur: 'adresse' },

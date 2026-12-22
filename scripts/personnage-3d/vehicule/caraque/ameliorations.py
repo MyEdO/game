@@ -90,22 +90,6 @@ def ancre(D):
     return {"montage": "ancrages"}
 
 
-def loft(maille, sections, mat):
-    """Volume fermé par des sections [(y, [(x, z), …])] de même nombre de points, bouts fermés en éventail."""
-    sommets, rangs = [], []
-    for yy, pts in sections:
-        debut = len(sommets)
-        sommets.extend((x, yy, z) for x, z in pts)
-        rangs.append(list(range(debut, debut + len(pts))))
-    n = len(sections[0][1])
-    faces = [[a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]] for a, b in zip(rangs, rangs[1:]) for k in range(n)]
-    for rang, (yy, pts) in ((rangs[0], sections[0]), (rangs[-1], sections[-1])):
-        centre = len(sommets)
-        sommets.append((sum(x for x, _ in pts) / n, yy, sum(z for _, z in pts) / n))
-        faces.extend([[rang[k], rang[(k + 1) % n], centre] for k in range(n)])
-    maille.ajouter(sommets, faces, mat)
-
-
 def octogone(largeur, hauteur, z=0.0, crete=0.0):
     """Section octogonale `largeur` × `hauteur` centrée en z, son sommet relevé de `crete` (arête du dessus)."""
     l, h = largeur / 2, hauteur / 2
@@ -118,10 +102,10 @@ def belier(D):
     l'étrave jusque sous la figure de proue, encastré dans le bordé à l'arrière."""
     mats = habillage.materiaux(D["MATERIAUX_DES_AMELIORATIONS"])
     m = Maille(list(mats.values()))
-    loft(m, [(1.2, octogone(1.1, 1.7, 0.0, 0.0)), (0.2, octogone(1.0, 1.5, 0.0, 0.12)), (-1.2, octogone(0.75, 0.95, -0.05, 0.22)),
+    N.loft(m, [(1.2, octogone(1.1, 1.7, 0.0, 0.0)), (0.2, octogone(1.0, 1.5, 0.0, 0.12)), (-1.2, octogone(0.75, 0.95, -0.05, 0.22)),
              (-2.6, octogone(0.42, 0.5, -0.1, 0.12)), (-3.4, octogone(0.14, 0.2, -0.12, 0.02))], "bronze")
     for t in (0.0, -0.9):   # colliers
-        loft(m, [(t + 0.12, octogone(1.16, 1.62, -0.02, 0.1)), (t - 0.12, octogone(1.1, 1.5, -0.03, 0.12))], "bronze")
+        N.loft(m, [(t + 0.12, octogone(1.16, 1.62, -0.02, 0.1)), (t - 0.12, octogone(1.1, 1.5, -0.03, 0.12))], "bronze")
     poutre(m, Vector((0, 0.15, 0.55)), Vector((0, -0.45, 1.1)), 0.55, 0.12, (0, -1, 0.4), "bronze")   # coiffe d'étrave, sous la figure
     objet("belier", m, (0, 0, 0), D["ANGLE_LISSE"])
     return {"montage": "ancrages"}

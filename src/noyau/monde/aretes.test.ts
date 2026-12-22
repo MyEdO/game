@@ -1,12 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import {
-  areteDessinee, aretesDeLaCouche, aretesDeLaScene, masqueDuRegard, paletteDeLApparence,
+  areteDessinee, aretesDeLaCouche, aretesDeLaScene, cleDInstance, masqueDuRegard, paletteDeLApparence,
   plateauDeLaScene, regardDuJeu, REGARDS, type AreteDessinee, type Regard,
 } from './aretes';
+import { aretesDesEmprises } from './volume/emprises';
+import { edgeKey } from './facades';
 import { EYE_H } from './iso';
 import type { Pt } from './path';
 import { emptyScene, heightAt, isWalkable, setDoorOpen, setDoorRevealed, setStructureDown, setTileCollapsed, type Scene, type WallSeg } from './scene';
-import { volumeDepuis, volumeDuMonde } from './volume/volume';
+import { blocDeLaCase, volumeDepuis, volumeDuMonde } from './volume/volume';
 import { casesMontrees } from './volume/volume.testkit';
 import { depuisBase64 } from '../../lib/base64';
 import { METRES_PER_LEVEL } from './relief';
@@ -16,7 +18,7 @@ import { estAbsent, terrainAbsent } from './terrain';
 import { BARGE, bargeDuLivreDeTest } from '../navireDuLivreDeTest.testkit';
 import { poserLesNavires, provenanceDesNavires } from '../planDeNavire';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { addLayer, paintHeight } from '../sceneEdit';
+import { addLayer, paintHeight, setSceneEmprises } from '../sceneEdit';
 import { meteoDuLieu } from '../meteoDuLieu';
 import { voyageSous } from '../meteoDuLieu.testkit';
 import type { Jeu } from '../etat';
@@ -721,5 +723,88 @@ describe('plateauDeLaScene — le regard tactique coupe le navire qui surplombe 
     const { coupes, montrees } = lu([{ x: 12, y: 3, z: 1 }], s, deuxSols);
     expect(coupes).toEqual({ barge: 2.2 });
     expect(montrees.has(cleToit), 'le toit de la cabine, hors de sa colonne, est retiré').toBe(false);
+  });
+});
+
+describe('aretesDeLaScene — les arêtes des emprises (#7142)', () => {
+  const CAT_DES_EMPRISES = catalogueDeTest({
+    ...livreDe(CAT),
+    'buildings.json': [...(livreDe(CAT)['buildings.json'] ?? []), {
+      id: 'maison-a-etages', type: 'buildings', label: 'Maison à étages du banc', maison: 'Type à recette de test.',
+      etages: { min: 2, max: 2 }, hauteurDEtageM: 3, apparenceDuRez: { id: 'mur-en-pierre' },
+      apparencesDesEtages: ['mur-a-ossature-en-bois'], pitchDeg: { min: 40, max: 50 },
+    }],
+  });
+  /** Le rectangle de cases de (`x0`, `y0`) à (`x1`, `y1`), coins aux bords des cases. */
+  const rect = (x0: number, y0: number, x1: number, y1: number) => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+  /** Deux maisons à étages accolées, sur une scène de 14 × 10 cases de 2 m que borde un mur au nord-ouest. */
+  const quartier = (): Scene => setSceneEmprises({
+    ...emptyScene('quartier', 14, 10, CAT_DES_EMPRISES), metresPerTile: 2,
+    walls: [{ x: 0, y: 0, side: 'N', structure: 'mur-en-pierre' }],
+  }, [
+    { id: 'a', style: { id: 'maison-a-etages' }, graine: 3, contour: rect(1.5, 2.5, 5.5, 6.5) },
+    { id: 'b', style: { id: 'maison-a-etages' }, graine: 4, contour: rect(5.5, 2.5, 9.5, 6.5) },
+  ]);
+
+  it('suivent celles des segments, chacune sans son apparence ni son dehors, de la palette de son apparence, du bloc de son dehors et de sa pose sur la masse : sa menuiserie, le bois d’un colombage, la porte à la hauteur de son modèle', () => {
+    const s = quartier();
+    const aretes = aretesDeLaScene(s, CAT_DES_EMPRISES);
+    const desEmprises = aretesDesEmprises(s, CAT_DES_EMPRISES);
+    expect(desEmprises.length, 'des arêtes d’emprise').toBeGreaterThan(0);
+    expect(aretes.map((a) => a.cle)).toEqual([edgeKey(s.walls![0]), ...desEmprises.map((a) => a.cle)]);
+    const apparences = new Set(desEmprises.map((a) => a.apparence));
+    expect([...apparences].sort(), 'le rez et l’étage').toEqual(['mur-a-ossature-en-bois', 'mur-en-pierre']);
+    expect(new Set(desEmprises.map((a) => a.piece)), 'des portes et d’autres pièces').toContain('porte-fermee');
+    const duMur = ['corps', 'bois', 'joint', 'gravats'];
+    desEmprises.forEach(({ apparence, dehors, ...arete }, i) => {
+      const { surLaMasse, ...dessinee } = aretes[i + 1];
+      const palette = paletteDeLApparence(livreDe(CAT_DES_EMPRISES)['structureAppearance.json']?.find((a) => a.id === apparence), undefined, CAT_DES_EMPRISES);
+      expect(Object.keys(palette).length, arete.cle).toBeGreaterThan(0);
+      expect(dessinee, arete.cle).toEqual({ ...arete, palette, bloc: blocDeLaCase(dehors) });
+      const gardes = Object.keys(palette).filter((emplacement) => !duMur.includes(emplacement) || (emplacement === 'bois' && arete.famille === 'colombage'));
+      expect([...surLaMasse!.emplacements].sort(), arete.cle).toEqual(gardes.sort());
+      expect(surLaMasse!.aLaHauteurDuModele, arete.cle).toBe(arete.piece === 'porte-fermee');
+    });
+  });
+
+  it('entrent dans l’empreinte des arêtes : une emprise posée change la clé des arêtes', () => {
+    const avec = quartier();
+    const sans = setSceneEmprises(avec, []);
+    const cle = (s: Scene) => plateauDeLaScene(s, {}, [], 'immersion', CAT_DES_EMPRISES).cleDesAretes;
+    expect(cle(avec)).not.toBe(cle(sans));
+  });
+});
+
+describe('cleDInstance (#7142)', () => {
+  const pan = (sens: Pt, champs: Partial<AreteDessinee> = {}) => ({
+    catalogue: 'aretes', famille: 'colombage' as const, piece: 'fenetre' as const, position: 'seule' as const,
+    sens, hauteurM: 3, ecart: 0, palette: { corps: '#776655', bois: '#554433' }, ...champs,
+  });
+
+  it('deux pans de même kit et de même longueur, de sens opposés, ont la même clé ; ni la place ni le bloc n’y entrent', () => {
+    expect(cleDInstance(pan({ x: 0.6, y: 0.8 }), 2)).toBe(cleDInstance(pan({ x: -0.6, y: -0.8 }), 2));
+    expect(cleDInstance(pan({ x: 1, y: 0 }), 2)).toBe(cleDInstance(pan({ x: 0, y: -1 }), 2));
+  });
+
+  it('l’étirement, la longueur du pan sur `LONGUEUR_DE_PAN_M`, se quantifie au seizième', () => {
+    const cle = (longueurM: number) => cleDInstance(pan({ x: longueurM / 2, y: 0 }), 2);
+    expect(cle(2), 'à 1,5 % près, le même groupe').toBe(cle(2 * 1.015));
+    expect(cle(2), 'au-delà d’un demi-seizième, un autre').not.toBe(cle(2 * 1.04));
+    expect(cle(2)).toBe(cleDInstance(pan({ x: 2 / 1.5, y: 0 }), 1.5));
+  });
+
+  it('l’étirement vertical, la hauteur sur `METRES_PER_LEVEL`, se quantifie au seizième', () => {
+    const cle = (hauteurM: number) => cleDInstance(pan({ x: 1, y: 0 }, { hauteurM }), 2);
+    expect(cle(3), 'à un huitième de mètre près, le même groupe').toBe(cle(3 + METRES_PER_LEVEL / 40));
+    expect(cle(3), 'au-delà d’un demi-seizième d’étage, un autre').not.toBe(cle(3 + METRES_PER_LEVEL / 24));
+  });
+
+  it('la palette, la hauteur, l’écart, la pièce et le catalogue séparent les groupes ; l’ordre des teintes, non', () => {
+    const base = cleDInstance(pan({ x: 1, y: 0 }), 2);
+    expect(cleDInstance(pan({ x: 1, y: 0 }, { palette: { bois: '#554433', corps: '#776655' } }), 2)).toBe(base);
+    for (const autre of [
+      pan({ x: 1, y: 0 }, { palette: { corps: '#000000', bois: '#554433' } }), pan({ x: 1, y: 0 }, { hauteurM: 3.2 }),
+      { ...pan({ x: 1, y: 0 }), ecart: 0.5 }, pan({ x: 1, y: 0 }, { piece: 'mur' }), { ...pan({ x: 1, y: 0 }), catalogue: 'toits' },
+    ]) expect(cleDInstance(autre, 2)).not.toBe(base);
   });
 });

@@ -3,7 +3,7 @@
  * Chaînes HTML que dessine `pages.css`, mises en page par `page.css`.
  */
 import type { tableDuLivre } from '../../src/hote/texteDuLivre';
-import { esc } from './kit';
+import { esc, picto, type DessinDIcone } from './kit';
 import { releve } from './textes';
 
 /** Ce qui défile dans sa place, qui garde sa taille (`data-defile`) : `classe` le nomme à sa feuille, `liste` en fait une
@@ -45,3 +45,63 @@ export const colonne = ({ tete = '', corps = '', pied = '', geste = '', note = '
  *  sa sortie (`geste`, une plaque d'appel) ; `attrs` la nomme à sa place. */
 export const issue = (texte: string, { suite = '', geste = '', cle = '', attrs = '' } = {}) =>
   `<div class="issue-du-combat"${attrs ? ` ${attrs}` : ''} data-primitive="issue"><div class="banniere"><span class="gothique"${releve(cle)}>${texte}</span></div>${suite ? `<p class="ombre">${suite}</p>` : ''}${geste}</div>`;
+
+/** Les pas d'une page à l'autre de ce qui se pagine (`data-pagine`), de part et d'autre de la page lue (`lue`, que
+ *  `paginer` écrit pour un texte) ; `classe` les nomme à leur feuille, `dessins` leurs flèches. */
+export const pasDePage = (dessins: { precedent: DessinDIcone; suivant: DessinDIcone }, { lue = '', classe = '' } = {}): string => {
+  const pas = (sens: '-1' | '1', dessin: DessinDIcone, libelle: string) =>
+    `<button type="button" class="pas" data-tourner="${sens}" aria-label="${libelle}">${picto(dessin, 13, 'var(--encre-2)', 2)}</button>`;
+  return `<span class="pas-a-pas${classe ? ` ${classe}` : ''}" data-primitive="pasDePage">${pas('-1', dessins.precedent, 'Page précédente')}<b class="rubrique">${lue}</b>${pas('1', dessins.suivant, 'Page suivante')}</span>`;
+};
+
+/** Les cartes `cartes` (HTML) d'un choix, en liste ; au-delà de `parPage`, paginées à la page de la carte `choisie`. */
+export const cartesPaginees = (cartes: readonly string[], choisie: number, parPage: number, dessins: Parameters<typeof pasDePage>[0]): string => {
+  const debut = parPage * Math.floor(Math.max(0, choisie) / parPage), fin = Math.min(debut + parPage, cartes.length);
+  return `<div class="cartes liste paginee" data-pagine="${parPage}" data-primitive="cartesPaginees">${cartes.map((c, k) => (k >= debut && k < fin ? c : c.replace('<button ', '<button hidden ')))
+    .join('')}${pasDePage(dessins, { lue: `${debut + 1}-${fin} sur ${cartes.length}`, classe: 'page-de-liste' })}</div>`;
+};
+
+/** La page lue d'un texte paginé `d` et leur nombre, à son folio (`pasDePage`), caché sur une seule page. */
+const direLaPage = (d: HTMLElement): void => {
+  const folio = d.closest('[data-pagine]')?.querySelector<HTMLElement>('.folio');
+  if (!folio) return;
+  const n = Math.ceil(d.scrollHeight / d.clientHeight);
+  folio.querySelector('b')!.textContent = `Page ${Math.round(d.scrollTop / d.clientHeight) + 1} sur ${n}`;
+  folio.hidden = n < 2;
+};
+
+/** Pagine chaque texte de `racine` (`defile` de classe `pages`) : sa page tient un nombre entier de ses lignes, la suite est
+ *  aux pages suivantes, que son folio compte (`direLaPage`). */
+export function paginer(racine: ParentNode): void {
+  racine.querySelectorAll<HTMLElement>('.defile.pages').forEach((d) => {
+    d.style.height = '';
+    d.style.flex = '';
+    const interligne = parseFloat(getComputedStyle(d).lineHeight);
+    const hauteur = Math.floor(d.clientHeight / interligne) * interligne;
+    if (!(hauteur > 0)) return;
+    Object.assign(d.style, { flex: 'none', height: `${hauteur}px` });
+    direLaPage(d);
+  });
+}
+
+/** Tourne la page que le pas `cible` désigne (`pasDePage`) : le texte paginé avance d'une page, la liste de cartes montre
+ *  les suivantes ; vrai si `cible` est un pas. */
+export function tournerLaPage(cible: EventTarget | null): boolean {
+  const pas = cible instanceof Element ? cible.closest<HTMLElement>('[data-tourner]') : null;
+  const pagine = pas?.closest<HTMLElement>('[data-pagine]');
+  if (!pas || !pagine) return false;
+  const sens = Number(pas.dataset.tourner);
+  const texte = pagine.querySelector<HTMLElement>('.defile.pages');
+  if (texte) {
+    texte.scrollTop += sens * texte.clientHeight;
+    direLaPage(texte);
+    return true;
+  }
+  const parPage = Number(pagine.dataset.pagine);
+  const cartes = [...pagine.querySelectorAll<HTMLElement>(':scope > .carte')];
+  const page = Math.min(Math.ceil(cartes.length / parPage) - 1, Math.max(0, Math.floor(cartes.findIndex((c) => !c.hidden) / parPage) + sens));
+  const debut = page * parPage, fin = Math.min(debut + parPage, cartes.length);
+  cartes.forEach((c, k) => { c.hidden = k < debut || k >= fin; });
+  pagine.querySelector('.page-de-liste b')!.textContent = `${debut + 1}-${fin} sur ${cartes.length}`;
+  return true;
+}

@@ -12,8 +12,9 @@ type Tableau = (typeof TABLEAUX)[number];
 /** `[debut, fin]` : les bornes d'un tableau dans le tampon, en octets, `fin` exclu. */
 export type BornesEnOctets = [number, number];
 
-/** Une géométrie dont chaque tableau est remplacé par ses bornes dans le tampon. */
-export type GeometrieEnOctets<G extends Record<Tableau, number[]>> = Omit<G, Tableau> & Record<Tableau, BornesEnOctets>;
+/** Une géométrie dont chaque tableau est remplacé par ses bornes dans le tampon, sans ses UV (`uv`), que Godot ne lit
+ *  pas : il projette les siennes. */
+export type GeometrieEnOctets<G extends Record<Tableau | 'uv', number[]>> = Omit<Omit<G, 'uv'>, Tableau> & Record<Tableau, BornesEnOctets>;
 
 /**
  * @contrat Monde
@@ -38,7 +39,7 @@ export function enOctets(reponse: MorceauxDuPont): { entete: EnteteDesMorceaux; 
   const geometries = [...reponse.volume, ...reponse.toits, ...reponse.couronnes];
   const tampon = new Float32Array(geometries.reduce((n, g) => TABLEAUX.reduce((m, champ) => m + g[champ].length, n), 0));
   let rang = 0;
-  const borner = <G extends Record<Tableau, number[]>>(g: G): GeometrieEnOctets<G> => {
+  const borner = <G extends Record<Tableau | 'uv', number[]>>({ uv: _uv, ...g }: G): GeometrieEnOctets<G> => {
     const bornes = {} as Record<Tableau, BornesEnOctets>;
     for (const champ of TABLEAUX) {
       tampon.set(g[champ], rang);

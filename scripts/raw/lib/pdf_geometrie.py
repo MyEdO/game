@@ -6,15 +6,25 @@
 # police, de la taille, de la position ou du rendu passe ICI.
 # Le chemin du PDF ne se construit pas ici : `pdfs_de` le demande à la CLI de la couture `pdfDe`
 # (`scripts/raw/pdf-de.mjs`).
+# Lancé seul, il imprime en JSON les signets d'un PDF (`signets`), pour `scripts/raw/liste-des-signets.mjs` :
+#   python scripts/raw/lib/pdf_geometrie.py <pdf>
 # Import depuis un script du dépôt : `sys.path` posé depuis `__file__` sur `scripts/raw/lib/`, puis
 # `import pdf_geometrie`.
+import json
 import logging
 import os
 import subprocess
+import sys
 from collections import namedtuple
 
 from pdfminer.high_level import extract_pages
 from pdfminer.layout import LAParams, LTChar, LTCurve, LTRect
+from pdfminer.pdfdocument import PDFDestinationNotFound, PDFDocument
+from pdfminer.pdfpage import PDFPage
+from pdfminer.pdfparser import PDFParser
+from pdfminer.pdftypes import resolve1
+from pdfminer.psparser import PSLiteral
+from pdfminer.utils import decode_text
 
 PDF_DE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pdf-de.mjs")
 
@@ -47,6 +57,37 @@ def pdfs_de(ids):
     if vu.returncode != 0:
         raise SystemExit(f"pdf-de : {vu.stderr.strip()}")
     return vu.stdout.splitlines()
+
+
+def signets(pdf_path):
+    """Les signets (plan embarqué) du PDF, dans l'ordre : `[(niveau, titre, page)]`, niveau et page PDF 1-based ;
+    `page` vaut `None` quand aucune destination ne mène à une page du document. `[]` sans plan. Le plan se parcourt
+    ici, pas par `PDFDocument.get_outlines`, qui tait un signet sans destination."""
+    with open(pdf_path, "rb") as f:
+        document = PDFDocument(PDFParser(f))
+        numeros = {p.pageid: n for n, p in enumerate(PDFPage.create_pages(document), 1)}
+
+        def page_de(signet):
+            cible = resolve1(signet.get("Dest") or (resolve1(signet.get("A")) or {}).get("D"))
+            if isinstance(cible, PSLiteral):
+                cible = cible.name
+            if isinstance(cible, (bytes, str)):
+                try:
+                    cible = resolve1(document.get_dest(cible))
+                except PDFDestinationNotFound:
+                    return None
+            if isinstance(cible, dict):
+                cible = resolve1(cible.get("D"))
+            return numeros.get(getattr(cible[0], "objid", None)) if cible else None
+
+        def parcourir(noeud, niveau):
+            enfant = resolve1((resolve1(noeud) or {}).get("First"))
+            while enfant:
+                yield niveau, decode_text(resolve1(enfant["Title"])), page_de(enfant)
+                yield from parcourir(enfant, niveau + 1)
+                enfant = resolve1(enfant.get("Next"))
+
+        return list(parcourir(document.catalog.get("Outlines"), 1))
 
 
 def walk(o):
@@ -221,3 +262,8 @@ def rendu_composite(pdf_path):
         return oui, non, sans
 
     return imprimes
+
+
+if __name__ == "__main__":
+    # ASCII seul (échappements JSON) : la console Windows est cp1252.
+    print(json.dumps(signets(sys.argv[1])))
