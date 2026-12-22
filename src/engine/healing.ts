@@ -19,7 +19,7 @@ import {
   raisonVerrouDe,
 } from './conditions';
 import { fractureEndDifficulty, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
-import { applyContraction, infectionsActives } from './disease';
+import { applyContraction, infectionsActives, maladieATraiter, symptomeAInciser } from './disease';
 import { isAstoundingFailure, isDoubleRoll } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { t } from '../i18n';
@@ -186,14 +186,14 @@ export function soinMagiqueOperant(c: Combatant, cat: Catalogue = catalogueDuPro
 
 /** `reeducation` = Test ÉTENDU de Guérison qui rend l'usage d'un membre désactivé (« Épaule luxée »/« Genou
  *  démis », LDB 18 l.120/179), après Aide Médicale — hors combat, cf. `medicFlow`. */
-export type ActeDuCorps = 'blessures' | 'traumatisme' | 'chirurgie' | 'reeducation' | 'infection' | 'bandage';
+export type ActeDuCorps = 'blessures' | 'traumatisme' | 'chirurgie' | 'reeducation' | 'infection' | 'maladie' | 'incision' | 'bandage';
 /** L'acte qui retire l'État qu'il nomme, que la donnée de l'État déclare (`EtatData.retireParSoins`). */
 export type ActeDEtat = Id<'etat'>;
 /** Un acte de soin : un acte du corps, ou l'id de l'État que l'acte retire. */
 export type HealMode = ActeDuCorps | ActeDEtat;
 
 /** Les actes du corps, dans l'ordre où l'infirmerie les présente ; les actes d'État suivent les Blessures (`actesDeSoin`). */
-export const HEAL_MODES: readonly ActeDuCorps[] = ['blessures', 'traumatisme', 'chirurgie', 'reeducation', 'infection', 'bandage'];
+export const HEAL_MODES: readonly ActeDuCorps[] = ['blessures', 'traumatisme', 'chirurgie', 'reeducation', 'infection', 'maladie', 'incision', 'bandage'];
 
 /** `mode` est-il un acte du corps (`HEAL_MODES`), et non l'acte d'un État ? */
 export const estActeDuCorps = (mode: HealMode): mode is ActeDuCorps => (HEAL_MODES as readonly string[]).includes(mode);
@@ -232,6 +232,8 @@ export function besoinDuMode(target: Combatant, mode: HealMode, cat: Catalogue =
     // CRB 038 l.31, CRB 042 l.57
     case 'bandage': return plaiesOuvertesActives(cat) && !!target.plaieOuverte && !actesDeSoin(cat).some((acte) => retraitParSoins(acte, cat)?.bandage && besoinDuMode(target, acte, cat));
     case 'infection': return plaiesOuvertesActives(cat) && infectionsDePlaie(target) > 0; // CRB 038 l.31
+    case 'maladie': return maladieATraiter(target, cat) !== undefined; // CRB 039 l.67
+    case 'incision': return symptomeAInciser(target, cat) !== undefined; // CRB 039 l.153
   }
 }
 
@@ -255,13 +257,15 @@ export function availableHealModes(target: Combatant, cat: Catalogue = catalogue
  *  posée (`ConditionInstance.difficulte`), sinon celle de `retireParSoins`. LDB 16 l.70 ; CRB 042 l.105 */
 export function healDifficulty(mode: HealMode, cat: Catalogue = catalogueDuProcessus(), patient?: Combatant): Difficulty {
   if (mode === 'infection') return 'complexe'; // CRB 038 l.31
+  const traitement = mode === 'maladie' && patient ? maladieATraiter(patient, cat) : undefined;
+  if (traitement) return garanti(entreeDe('maladies', traitement.id, cat)?.traitement, traitement.id, 'Difficulté du traitement');
   const retrait = retraitParSoins(mode, cat);
   if (!retrait) return 'intermediaire';
   return patient?.conditions.find((c) => c.id === mode)?.difficulte ?? retrait.difficulty;
 }
 
 /** Actes IMMÉDIATS (un jet, une Action) : seuls offerts en combat et pendant une opération armée ; `traumatisme`,
- *  `chirurgie` et `reeducation` sont des actes au long cours. SOURCE UNIQUE du partage. */
+ *  `chirurgie`, `reeducation`, `maladie` et `incision` sont des actes au long cours. SOURCE UNIQUE du partage. */
 const ACTES_IMMEDIATS: readonly ActeDuCorps[] = ['infection', 'blessures', 'bandage'];
 export const estActeImmediat = (mode: HealMode): boolean => !estActeDuCorps(mode) || ACTES_IMMEDIATS.includes(mode);
 
@@ -387,7 +391,7 @@ export function resolveSoinDEtat(target: Combatant, etat: HealMode, sl: number, 
 /** CRB 038 l.19+27. Le double se lit sur le d100 validé, après les influences. */
 export function exigeLeDeDeMaladresse(soin: { test?: TestDeSoin; roll: number | null; success: boolean }, acte: HealMode, cat: Catalogue): boolean {
   return !soin.success && soin.test !== 'dexterite' && soin.roll != null && isDoubleRoll(soin.roll)
-    && (acte === 'chirurgie' || acte === 'infection'
+    && (acte === 'chirurgie' || acte === 'infection' || acte === 'maladie' || acte === 'incision'
       ? entreeDe('regles', 'guerison-des-blessures', cat)?.maladresseDuSoin === true
       : regimeDesBlessures(cat).regime === 'crb');
 }

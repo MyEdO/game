@@ -387,6 +387,6 @@ test('garde positive reprise serveur : main seul, bornes, signal, pas de code PR
 
 test('un second checkout même vers main fait refuser la garde', () => {
   const yaml = readFileSync(new URL('../../.github/workflows/reprise-file.yml', import.meta.url), 'utf8')
-  const mute = yaml.replace('    steps:', '    steps:\n      - uses: actions/checkout@v4\n        with:\n          ref: main')
+  const mute = yaml.replace('    steps:', '    steps:\n      - uses: actions/checkout@v7\n        with:\n          ref: main')
   assert.throws(() => verifierCheckoutMain(mute))
 })

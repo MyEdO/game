@@ -178,6 +178,24 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect([!!racine.querySelector('.lieu-ouvert'), note()], 'une autre partie ouverte').toEqual([true, null]);
   });
 
+  it('au lieu, le panneau garde son défilement d’un dessin à l’autre ; il repart du haut à un autre volet et à un autre lieu (MyEdO/game#7392)', () => {
+    const { racine, page, lieu } = pageDuLieu();
+    const panneau = () => racine.querySelector<HTMLElement>('.sur-place > .fond')!;
+    const haut = (dessiner: () => void) => {
+      const avant = panneau();
+      avant.scrollTop = 120;
+      dessiner();
+      expect(panneau(), 'témoin : redessiné').not.toBe(avant);
+      return panneau().scrollTop;
+    };
+    page.afficher(lieu());
+    expect(haut(() => page.afficher(lieu())), 'même lieu, même volet').toBe(120);
+    expect(haut(() => racine.querySelector<HTMLElement>('[data-volet="journal"]')!.click()), 'un autre volet').toBe(0);
+    expect(haut(() => page.afficher(lieu())), 'le journal, redessiné').toBe(120);
+    const [titre] = lieu().zones['fenetre.titre'];
+    expect(haut(() => page.afficher(lieu({ 'fenetre.titre': [{ ...titre, texte: 'Le port' }] }))), 'un autre lieu').toBe(0);
+  });
+
   it('au lieu, la consigne de l’étape et les gestes de la page restent à l’écran (#7025)', () => {
     const { racine, page, lieu } = pageDuLieu();
     page.afficher({ ...lieu(), etape: { objectif: 'Tenir la côte', aide: 'Envoyez vos colons.' }, auLieu: { sortie: '<button data-page>Sortir</button>' } });

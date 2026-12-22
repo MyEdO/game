@@ -68,7 +68,7 @@ type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'gestion'; avis?: string; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
   | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; retour?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
-  | { type: 'panneau'; disposition?: string; monde: MondeAMontrer | null; auLieu?: Omit<PagesDuLieu, 'volet'>; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
+  | { type: 'panneau'; disposition?: string; monde: MondeAMontrer | null; surLaCarte?: true; auLieu?: Omit<PagesDuLieu, 'volet'>; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
   | {
     type: 'onglets';
     ouvrir: Bouton;
@@ -144,6 +144,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   let tableau: { service: string; pressee: string } | undefined;
   // Ce que montre le panneau de l'écran du lieu.
   let volet: VoletDuLieu = 'surPlace';
+  // Le lieu et le volet au dernier dessin, dont le panneau garde son défilement. MyEdO/game#7392
+  let panneauDuLieu = '';
   // Les entrées du carnet de la dernière vue, et celles que la vue montrée y ajoute, dites au lieu.
   let inscrites: ReadonlySet<string> | undefined;
   let neuves: Entite[] = [];
@@ -366,9 +368,15 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
         const ici = v.monde?.lieux.find((l) => l.ici);
         const auMonde = v.disposition === 'carteDuMonde';
         if (v.disposition === 'ecranDuLieu' || auMonde || (!disposition && !v.etape && ici && !v.zones['dialogue.orateur'].length)) {
+          const avant = panneauDuLieu;
+          panneauDuLieu = JSON.stringify([ici?.id, auMonde, v.zones['fenetre.titre'][0]?.texte, volet]);
+          const defile = () => vue.querySelector<HTMLElement>('.sur-place > .fond');
+          const haut = panneauDuLieu === avant ? defile()?.scrollTop ?? 0 : 0;
           vue.innerHTML = lieuOuvert(v.zones, dessins, v.monde ? carteFigee(v.monde, ici && !auMonde ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, ici?.id) : '', {
             ...v.auLieu, nom: ici?.nom, volet, avis: message + noteDuCarnet(neuves, dessins) + (v.etape ? texteDeLaConsigne(v.etape) : '') + (v.auLieu?.avis ?? ''),
           });
+          const fond = defile();
+          if (fond) fond.scrollTop = haut;
           return poserLEcranPlein();
         }
         const o = { avis: message, decor: dessins.paysage(PAYSAGE_DU_SOIR) };
@@ -377,7 +385,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
           vue.innerHTML = seance;
           return poserLEcranPlein();
         }
-        const decision = v.etape ? '' : decisionEnScene(v.zones, dessins, disposition, message);
+        const decision = v.etape ? '' : decisionEnScene(v.zones, dessins, disposition, message, v.surLaCarte);
         if (decision) {
           vue.innerHTML = decision;
           return poserLEcranPlein();

@@ -1007,6 +1007,10 @@ const ATTENDU = {
 
 for (const gate of GATES) ATTENDU[gate].push('scripts/guards/lib/controleEcritures.mjs')
 
+// #5544, ECRIT_LU (`ERE_HORS_ARBRE`, `scripts/gates/toutes.mjs`) : la porte d'une ère installe ses paquets sous
+// `~/.cache/wfrp-eres/`, hors de l'arbre.
+for (const gate of ['test:hooks', 'test:runner', 'test:corpus', 'test:corpus-isole']) ATTENDU[gate].push('scripts/guards/lib/porteDEre.mjs')
+
 test('aucune gate n’acquiert un module ÉCRIVAIN sans que ÉCRIT/LU soit re-mesurée', () => {
   const mesure = MESURE
   assert.deepEqual(Object.keys(mesure).sort(), Object.keys(ATTENDU).sort(), 'les gates de ci.yml ont changé')

@@ -13,22 +13,22 @@ const RACINE = fileURLToPath(new URL('../../../', import.meta.url))
 test('le hook SDK cible le spécificateur exact depuis le dépôt, hors SDK et adaptateur', () => {
   const depot = urlDuDepot(RACINE)
   const parentURL = new URL('src/fixture.mjs', depot).href
-  const reel = { url: import.meta.resolve('typescript/unstable/sync'), format: 'module' }
+  const reel = { url: import.meta.resolve('typescript/sync'), format: 'module' }
   const hook = hooksSdkSousWin32(RACINE)
   const appels = []
   const suivant = (specificateur, contexte) => { appels.push([specificateur, contexte.parentURL]); return reel }
-  const bridge = hook.resolve('typescript/unstable/sync', { parentURL }, suivant)
+  const bridge = hook.resolve('typescript/sync', { parentURL }, suivant)
   assert.equal(new URL(bridge.url).protocol, 'file:')
   assert.equal(bridge.url, new URL('./.wfrp-win32-sdk-bridge.mjs', reel.url).href)
   assert.equal(bridge.format, 'module')
   assert.equal(bridge.shortCircuit, true)
-  assert.deepEqual(hook.resolve('typescript/unstable/sync', { parentURL }, suivant), bridge)
+  assert.deepEqual(hook.resolve('typescript/sync', { parentURL }, suivant), bridge)
   const attendu = [
     `export * from ${JSON.stringify(reel.url)}`,
     `import { API as APIHote } from ${JSON.stringify(reel.url)}`,
     `import { fsSousWin32 } from ${JSON.stringify(new URL('./plateforme-win32-fs.mjs', import.meta.url).href)}`,
     'export class API extends APIHote {',
-    '  constructor(options = {}) { super({ ...options, fs: fsSousWin32(options.fs) }) }',
+    '  constructor(options = {}) { super({ ...options, fs: fsSousWin32() }) }',
     '}',
   ].join('\n')
   assert.deepEqual(hook.load(bridge.url, {}, () => assert.fail('le bridge possède sa source')), { source: attendu, format: 'module', shortCircuit: true })
@@ -47,9 +47,9 @@ test('le hook SDK cible le spécificateur exact depuis le dépôt, hors SDK et a
   }
   for (const adresse of [new URL('node_modules/tiers/index.mjs', depot).href, new URL('./plateforme-win32-fs.mjs', import.meta.url).href]) {
     assert.equal(estModuleDuDepot(adresse, depot), false)
-    assert.equal(hook.resolve('typescript/unstable/sync', { parentURL: adresse }, suivant), reel)
+    assert.equal(hook.resolve('typescript/sync', { parentURL: adresse }, suivant), reel)
   }
-  assert.equal(hook.resolve('typescript/unstable/async', { parentURL }, suivant), reel)
+  assert.equal(hook.resolve('typescript/async', { parentURL }, suivant), reel)
   assert.equal(appels.length, 5)
 })
 
@@ -61,7 +61,7 @@ test('le hook SDK refuse une URL virtuelle déjà présente sur disque avant d�
     writeFileSync(fileURLToPath(adresse), 'export const reel = true')
     const hook = hooksSdkSousWin32(RACINE)
     const parentURL = new URL('src/fixture.mjs', urlDuDepot(RACINE)).href
-    assert.throws(() => hook.resolve('typescript/unstable/sync', { parentURL }, () => ({ url: reel })), /URL virtuelle déjà présente sur disque/)
+    assert.throws(() => hook.resolve('typescript/sync', { parentURL }, () => ({ url: reel })), /URL virtuelle déjà présente sur disque/)
     const hote = { source: 'source réelle', format: 'module' }
     assert.equal(hook.load(adresse, {}, () => hote), hote)
   } finally {
@@ -76,11 +76,11 @@ test('le hook SDK refuse deux sources pour la même URL virtuelle et conserve la
     const second = pathToFileURL(path.join(racine, 'apiB.js')).href
     const hook = hooksSdkSousWin32(RACINE)
     const parentURL = new URL('src/fixture.mjs', urlDuDepot(RACINE)).href
-    const bridge = hook.resolve('typescript/unstable/sync', { parentURL }, () => ({ url: premier }))
+    const bridge = hook.resolve('typescript/sync', { parentURL }, () => ({ url: premier }))
     const source = hook.load(bridge.url, {}, () => assert.fail('source enregistrée'))
-    assert.throws(() => hook.resolve('typescript/unstable/sync', { parentURL }, () => ({ url: second })), /sources différentes pour la même URL virtuelle/)
+    assert.throws(() => hook.resolve('typescript/sync', { parentURL }, () => ({ url: second })), /sources différentes pour la même URL virtuelle/)
     assert.deepEqual(hook.load(bridge.url, {}, () => assert.fail('source conservée')), source)
-    assert.deepEqual(hook.resolve('typescript/unstable/sync', { parentURL }, () => ({ url: premier })), bridge)
+    assert.deepEqual(hook.resolve('typescript/sync', { parentURL }, () => ({ url: premier })), bridge)
   } finally {
     rmSync(racine, { recursive: true, force: true })
   }
@@ -93,18 +93,18 @@ for (const ordre of ['require-first', 'import-first']) {
       mkdirSync(path.join(racine, 'src'))
       mkdirSync(path.join(racine, 'node_modules', 'tiers'), { recursive: true })
       symlinkSync(path.join(RACINE, 'node_modules', 'typescript'), path.join(racine, 'node_modules', 'typescript'), 'junction')
-      writeFileSync(path.join(racine, 'node_modules', 'tiers', 'sdk.mjs'), "export * from 'typescript/unstable/sync'\n")
+      writeFileSync(path.join(racine, 'node_modules', 'tiers', 'sdk.mjs'), "export * from 'typescript/sync'\n")
       const source = [
         "import { registerHooks, createRequire } from 'node:module'",
         `import { hooksSdkSousWin32 } from ${JSON.stringify(new URL('./plateforme-win32-hooks.mjs', import.meta.url).href)}`,
         'const require = createRequire(import.meta.url)',
         'const inscription = registerHooks(hooksSdkSousWin32(process.cwd()))',
         'try {',
-        ordre === 'require-first' ? "  const premier = require('typescript/unstable/sync')" : "  const premier = await import('typescript/unstable/sync')",
-        ordre === 'require-first' ? "  const second = await import('typescript/unstable/sync')" : "  const second = require('typescript/unstable/sync')",
+        ordre === 'require-first' ? "  const premier = require('typescript/sync')" : "  const premier = await import('typescript/sync')",
+        ordre === 'require-first' ? "  const second = await import('typescript/sync')" : "  const second = require('typescript/sync')",
         "  const tiers = await import('../node_modules/tiers/sdk.mjs')",
         "  const tiersCjs = require('../node_modules/tiers/sdk.mjs')",
-        `  const hote = await import(${JSON.stringify(import.meta.resolve('typescript/unstable/sync'))})`,
+        `  const hote = await import(${JSON.stringify(import.meta.resolve('typescript/sync'))})`,
         '  const autresExports = Object.keys(hote).filter(k => k !== "API").every(k => premier[k] === hote[k] && second[k] === hote[k])',
         '  const tiersHote = Object.keys(hote).every(k => tiers[k] === hote[k] && tiersCjs[k] === hote[k])',
         '  console.log(JSON.stringify({ memeAPI: premier.API === second.API, apiAdaptee: premier.API !== hote.API, autresExports, tiersHote }))',
@@ -316,24 +316,25 @@ test('SDK natif sous win32 : identité ESM/CJS, tiers hôte, configuration disqu
     symlinkSync(path.join(RACINE, 'node_modules', 'typescript'), path.join(racine, 'node_modules', 'typescript'), 'junction')
     writeFileSync(path.join(racine, 'tsconfig.json'), JSON.stringify({ compilerOptions: { strict: true, noLib: true, types: [] }, include: ['src/*.ts'] }))
     writeFileSync(path.join(racine, 'src', 'fixture.ts'), texte)
-    writeFileSync(path.join(racine, 'node_modules', 'tiers', 'sdk.mjs'), "export * from 'typescript/unstable/sync'\n")
+    writeFileSync(path.join(racine, 'node_modules', 'tiers', 'sdk.mjs'), "export * from 'typescript/sync'\n")
     const source = [
-      "import * as sdk from 'typescript/unstable/sync'",
+      "import * as sdk from 'typescript/sync'",
       "import * as tiers from '../node_modules/tiers/sdk.mjs'",
+      "import { createFileSystemLayer } from 'typescript/fs'",
       "import { createRequire } from 'node:module'",
       "import path from 'node:path'",
       `import { libererSessions } from ${JSON.stringify(new URL('../../guards/lib/tsProgram.mjs', import.meta.url).href)}`,
-      "const cjs = createRequire(import.meta.url)('typescript/unstable/sync')",
+      "const cjs = createRequire(import.meta.url)('typescript/sync')",
       "const config = path.join(process.cwd(), 'tsconfig.json')",
       "const nom = path.join(process.cwd(), 'src', 'fixture.ts')",
-      'function lire(fs) {',
-      '  const api = new sdk.API({ cwd: process.cwd(), fs })',
+      'function lire(fileSystem) {',
+      '  const api = new sdk.API({ cwd: process.cwd() })',
       '  let snapshot',
       '  let erreur',
       '  try {',
       '    const parsed = api.parseConfigFile(config)',
-      '    snapshot = api.updateSnapshot({ openProjects: [config] })',
-      '    const projet = snapshot.getProject(config)',
+      '    snapshot = api.createSnapshot({ fileSystem, openProjects: [config] })',
+      '    const projet = snapshot.getConfiguredProject(config)',
       '    const sf = projet.program.getSourceFile(nom)',
       '    const diagnostic = projet.program.getSemanticDiagnostics(nom).find(d => d.code === 2322)',
       '    return { files: parsed.fileNames, fileName: sf.fileName, text: sf.text, debut: sf.statements[0].getStart(sf),',
@@ -345,16 +346,9 @@ test('SDK natif sous win32 : identité ESM/CJS, tiers hôte, configuration disqu
       '  }',
       '}',
       'const disque = lire()',
-      'const demandes = []',
-      'const norm = p => p.replaceAll("\\\\", "/")',
-      `const brut = ${JSON.stringify(texte)}`,
-      'const callback = lire({ readFile: f => {',
-      '  if (norm(f) !== norm(nom)) return undefined',
-      '  demandes.push(f)',
-      '  return brut',
-      '} })',
+      `const recouvrement = lire(createFileSystemLayer([[nom, ${JSON.stringify(texte)}]]))`,
       'const autresExports = Object.keys(tiers).filter(k => k !== "API").every(k => sdk[k] === tiers[k] && cjs[k] === sdk[k])',
-      'console.log(JSON.stringify({ memeAPI: sdk.API === cjs.API, apiTiersIdentique: sdk.API === tiers.API, autresExports, disque, callback, demandes }))',
+      'console.log(JSON.stringify({ memeAPI: sdk.API === cjs.API, apiTiersIdentique: sdk.API === tiers.API, autresExports, disque, recouvrement }))',
     ].join('\n')
     writeFileSync(path.join(racine, 'src', 'entree.mjs'), source)
     const vu = JSON.parse(sousWin32(t, racine, [path.join(racine, 'src', 'entree.mjs')]))
@@ -362,7 +356,7 @@ test('SDK natif sous win32 : identité ESM/CJS, tiers hôte, configuration disqu
     assert.equal(vu.memeAPI, true)
     assert.equal(vu.apiTiersIdentique, HOTE_WIN32)
     assert.equal(vu.autresExports, true)
-    for (const [branche, contenu, decalage] of [[vu.disque, texte.slice(1), 1], [vu.callback, texte, 0]]) {
+    for (const [branche, contenu, decalage] of [[vu.disque, texte.slice(1), 1], [vu.recouvrement, texte, 0]]) {
       assert.ok(branche.files.some((f) => f.replaceAll('\\', '/') === nom))
       assert.equal(branche.fileName.replaceAll('\\', '/'), nom)
       assert.equal(branche.text, contenu)
@@ -372,8 +366,6 @@ test('SDK natif sous win32 : identité ESM/CJS, tiers hôte, configuration disqu
       assert.deepEqual(branche.position, { line: 1, character: 6 })
       assert.deepEqual(branche.diagnostic, { code: 2322, pos: texte.indexOf('faute') - decalage, end: texte.indexOf('faute') + 5 - decalage })
     }
-    assert.ok(vu.demandes.length > 0)
-    for (const demande of vu.demandes) assert.equal(demande.replaceAll('\\', '/'), nom)
     const fixtures = [
       { nom: 'valide.TS', texte: '\uFEFFexport const marque="é😀";\r\n', valide: true },
       { nom: 'invalide.TS', texte: '\uFEFFexport const marque="é😀";\r\nconst faute=;\r\n', valide: false },

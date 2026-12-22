@@ -120,7 +120,8 @@ export type IdDIntention = string;
 /** Une offre du registre des actions qui intimide (`run: tenterDIntimider`, `actions.json`), par son `id`. LDB 09 l.204,
  *  l.273 */
 export type IdDIntimidation = ActionId;
-/** Un article du stock du marchand ouvert, par l'id de son entrée de catalogue (`catalogEntryOf`, `merchantFlow.ts`). */
+/** Un article du stock du marchand ouvert, par sa clé : l'id de son entrée de catalogue (`catalogEntryOf`, `merchantFlow.ts`)
+ *  et sa spécialisation, `refKey` (`engine/careerSlots.ts`). CRB 097 l.15-17 */
 export type IdDArticle = string;
 /** Un article visé par le geste d’achat de l’échoppe ouverte (`lignesDAchat`). */
 export type IdDArticleAAcheter = string;

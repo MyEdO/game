@@ -13,7 +13,7 @@
 // La lecture du corpus n'est PAS ici : elle vit dans `sourceCorpus.mjs` (`readCorpus`). Ce module
 // reçoit UN fichier (`rel`, `contenu`) et les RÈGLES (signatures + alias, dérivées par l'appelant
 // des schémas eux-mêmes — aucune liste de clés n'est recopiée ici) et rend des trouvailles.
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 import { avecAnalyse } from './dialecte.mjs';
 import { contexteImports, liaisonImportee } from './canonUnique.mjs';
 

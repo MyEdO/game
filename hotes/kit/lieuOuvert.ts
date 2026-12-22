@@ -34,7 +34,7 @@ function departs(ts: readonly Entite[], d: DessinsDeLHote): string {
   const choix = (t: Entite) => t.elements.flatMap((x) => (x.type === 'choix' ? [x] : []));
   const [raison, ...autres] = new Set(ts.flatMap(choix).flatMap((c) => c.valeurs.map((v) => v.refus)));
   if (raison && !autres.length) return glose({ texte: esc(raison) });
-  return ts.map((t) => `<div ${designe('entite', t.id, t.ton)}>${rang({
+  return ts.map((t) => `<div ${designe('entite', t.id, t.ton)} data-entite>${rang({
     portrait: '', nom: esc(t.nom), gothique: 'petit', sous: choix(t).map((c) => esc(c.libelle)).join(' · '), fin: `<div class="modes">${choix(t).map((c) => dessinerLesElements(c.valeurs, d)).join('')}</div>`,
   })}</div>`).join('');
 }
