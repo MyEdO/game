@@ -16,7 +16,9 @@ import { AUTO_SLOT, avisDesRetraits, ecrireLaSauvegarde, lireLaSauvegarde, type 
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import type { Stockage } from '../../src/lib/stockage';
 import { dessinerLesElements } from '../kit/elements';
-import { cadre, esc, plaque } from '../kit/kit';
+import { ajusterLaScene } from '../kit/ecran';
+import { monterLeGabarit } from '../kit/gabarits';
+import { esc, plaque } from '../kit/kit';
 import { cartesDesHeros } from '../kit/lieuOuvert';
 import { glose, nom as nomDuKit } from '../kit/textes';
 import { dessinsDeLaPage, type installerLaPage } from './page';
@@ -327,11 +329,12 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const reprise = memoire ?? lireLaSauvegarde(stockage, projet, AUTO_SLOT);
     if (!reprise) return session(section, depart, retour, null);
     const accueil = document.createElement('div');
-    accueil.innerHTML = cadre(glose({ texte: 'La partie joueur est distincte de votre observation. Un nouveau départ remplacera sa sauvegarde au lancement du groupe.' })
-      + '<div class="gestes">' + plaque('Reprendre', 'data-reprendre', { armee: true })
-      + plaque(esc('Nouvelle partie à ' + nom), 'data-nouvelle') + plaque('Retour à la carte', 'data-observer') + '</div>',
-    { ruban: 'Partie joueur', fond: 'parchemin' });
+    accueil.innerHTML = monterLeGabarit('annonce', {
+      titre: 'Partie joueur', texte: 'La partie joueur est distincte de votre observation. Un nouveau départ remplacera sa sauvegarde au lancement du groupe.',
+      reponses: [{ nom: 'Reprendre', attrs: 'data-reprendre' }, { nom: 'Nouvelle partie à ' + nom, attrs: 'data-nouvelle' }, { nom: 'Retour à la carte', attrs: 'data-observer' }],
+    }, dessinsDeLaPage(() => { throw new Error('annonce : aucune partie'); }));
     section.append(accueil);
+    ajusterLaScene(720);
     accueil.addEventListener('click', (e) => {
       const cible = e.target as Element;
       if (cible.closest('[data-observer]')) retour();

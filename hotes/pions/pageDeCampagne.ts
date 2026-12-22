@@ -18,7 +18,9 @@ import { ecrireLeTexte, lireDictionnaire, type Stockage } from '../../src/lib/st
 import { dessinsDeLaPage, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
 import { monterLaGestion, vueDeLAccueil } from './pageDeGestion';
 import { PAYSAGE_DU_SOIR } from '../kit/decision';
-import { ajusterLaScene, cadreA, CADRES, ecran as ecranDuKit } from '../kit/ecran';
+import type { VueDeLAnnonce } from '../kit/annonce';
+import { ajusterLaScene } from '../kit/ecran';
+import { monterLeGabarit } from '../kit/gabarits';
 import { esc, jauge, plaque } from '../kit/kit';
 import { glose } from '../kit/textes';
 import { ligneDeListe, puce } from '../kit/listes';
@@ -240,17 +242,14 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     ecran.redessiner({ anime: true });
   };
   const dessins = dessinsDeLaPage(() => { throw new Error('écran titre : aucune partie'); });
-  /** Ce que la page dit hors de la partie, `texte` et ses `gestes`, dans un cadre devant le paysage du titre. */
-  const dire = (dans: HTMLElement, texte: string, gestes: readonly string[], role: 'alert' | 'status' | null) => {
-    dans.innerHTML = `<div${role ? ` role="${role}"` : ''}>${ecranDuKit({
-      nom: titre, classe: 'lieu', decor: dessins.paysage(PAYSAGE_DU_SOIR),
-      cadres: cadreA(CADRES.issue, glose({ texte: esc(texte), variante: role === 'alert' ? 'avertissement' : 'courante' }) + (gestes.length ? `<div class="gestes">${gestes.join('')}</div>` : ''),
-        { ruban: esc(titre), classe: 'annonce-de-campagne' }),
-    })}</div>`;
+  /** L'annonce `vue` hors de la partie, dans le conteneur `dans`. */
+  const dire = (dans: HTMLElement, vue: Omit<VueDeLAnnonce, 'titre'>) => {
+    dans.innerHTML = monterLeGabarit('annonce', { titre, ...vue }, dessins);
     ajusterLaScene(720);
   };
-  const attendre = (echec: boolean) => dire(racine, echec ? 'La campagne n’a pas pu démarrer.' : 'Ouverture de la campagne…',
-    echec ? [plaque('Réessayer', 'data-recommencer', { armee: true })] : [], echec ? 'alert' : 'status');
+  const attendre = (echec: boolean) => dire(racine, echec
+    ? { role: 'alert', texte: 'La campagne n’a pas pu démarrer.', reponses: [{ nom: 'Réessayer', attrs: 'data-recommencer' }] }
+    : { role: 'status', texte: 'Ouverture de la campagne…', reponses: [] });
   const interrompre = () => {
     interrompue = true;
     racine.removeAttribute('aria-busy');
@@ -286,7 +285,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   };
   /** Une partie neuve s'annonce quand elle prendra la place de la sauvegarde. */
   const annoncer = ({ texte, remplacer }: NonNullable<ReturnType<typeof avisDeRemplacement>>) => dire(
-    seuil.querySelector<HTMLElement>('.vue')!, texte, [plaque(esc(remplacer), 'data-remplacer', { armee: true }), plaque(t('verbe.annuler'), 'data-accueil')], null);
+    seuil.querySelector<HTMLElement>('.vue')!, { texte, reponses: [{ nom: remplacer, attrs: 'data-remplacer' }, { nom: t('verbe.annuler'), attrs: 'data-accueil' }] });
   brancher((jeu) => {
     if ('accueil' in jeu) {
       const avis = avisDeRemplacement(stockage, joueur);

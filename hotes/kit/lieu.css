@@ -111,6 +111,11 @@
   .decision-du-groupe.butin > .fond:has(.faits):has([data-zone="fenetre.reglages"]) { grid-template-columns:1fr 2fr; }
   .decision-du-groupe.butin [data-zone="fenetre.gestes"] { grid-column:1/-1; }
 }
+/* Une annonce hors de la partie (`annonce`), son texte et ses réponses au milieu de leur cadre, qui grandit avec eux. */
+.place-cadre:has(> .annonce-de-la-page) { height: auto !important; min-height: 150px; }
+.place-cadre > .cadre.annonce-de-la-page > .fond { padding: 30px 22px 18px; display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; }
+.annonce-de-la-page .glose { font-size: 17px; }
+.annonce-de-la-page .gestes { justify-content: center; }
 /* La décision hors de tout lieu (`decisionEnScene`) : la fenêtre au pied, qui défile quand son dossier la dépasse. */
 .fenetre-au-role.decision-en-scene { flex-direction: column; align-items: stretch; gap: 10px; }
 .fenetre-au-role.decision-en-scene > * { flex: none; }

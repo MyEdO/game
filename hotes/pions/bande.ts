@@ -1,15 +1,6 @@
-/**
- * LA BANDE (#5205, #5220), écran de gestion au kit commun : sa composition, chaque membre à son rang (portrait, nom,
- * Blessures), la bourse de chacun et ses séquelles. L'écran ne fait que présenter les porteurs que le projet lit au
- * noyau par sa porte, et n'offre aucun geste.
- */
-import { apparenceDuCombattant, horsCombat } from '../../src/hote/projection';
-import { cadre, esc, portrait } from '../kit/kit';
-import { mesureDesBlessures } from '../kit/fiche';
-import { rang } from '../kit/figures';
-import { mention } from '../kit/listes';
-import { ligne, rubrique } from '../kit/textes';
-import { buste } from './figures';
+/** LA BANDE (#5205, #5220) : ce que chaque porteur que le projet lit au noyau par sa porte montre à l'écran de la bande. */
+import { horsCombat, type apparenceDuCombattant } from '../../src/hote/projection';
+import type { Entite, Puce } from '../../src/hote/elements';
 
 /** Un membre de la bande : le porteur du noyau, tel que l'hôte le lit (`apparenceDuCombattant`). */
 export type Membre = Parameters<typeof apparenceDuCombattant>[0];
@@ -28,20 +19,16 @@ export function sequellesDe(c: Membre): SequelleEnVue[] {
   }));
 }
 
-/** Ce que l'écran de la bande montre : ses `membres`, et la bourse de chacun telle que le noyau l'écrit (`bourseDe`). */
-export interface BandeAMontrer { membres: readonly Membre[]; bourseDe: (c: Membre) => string }
-
-/** Un membre à son rang : portrait, nom, Blessures, bourse et séquelles, éteint s'il est hors du combat. */
-function membre(c: Membre, bourseDe: BandeAMontrer['bourseDe']): string {
-  const sequelles = sequellesDe(c);
-  return `<li class="membre" data-id="${esc(c.id)}">${rang({
-    portrait: portrait(buste(apparenceDuCombattant(c), 'heros'), 'heros', { taille: 'moyen' }), nom: esc(c.label), gothique: 'petit',
-    corps: `${mesureDesBlessures(Math.max(0, c.wounds.current), c.wounds.max)}${ligne({ libelle: 'Bourse', valeur: esc(bourseDe(c)), format: 'nombre' })}${sequelles.length
-      ? `<div class="etats" aria-label="Séquelles">${sequelles.map((s) => mention({ genre: 'sequelle', nom: `${esc(s.label)}${s.n > 1 ? ` ×${s.n}` : ''} · ${s.issue}` })).join('')}</div>` : ''}`,
-    classe: horsCombat(c) ? 'hors' : '',
-  })}</li>`;
-}
-
-/** L'écran de la bande, dans un cadre de parchemin : sa composition (le nombre de ses membres), puis chaque membre. */
-export const ecranDeLaBande = ({ membres, bourseDe }: BandeAMontrer): string =>
-  cadre(`${rubrique({ texte: 'Composition', note: `${membres.length} membre${membres.length > 1 ? 's' : ''}` })}<ol class="bande">${membres.map((c) => membre(c, bourseDe)).join('')}</ol>`, { fond: 'parchemin', ruban: 'La bande', classe: 'ecran-de-la-bande' });
+/** La zone des `membres` que le kit montre à la bande (`GABARITS.bande`) : chacun son portrait, ses Blessures, sa bourse
+ *  telle que le noyau l'écrit (`bourseDe`) et ses séquelles, fermé s'il est hors du combat. */
+export const zoneDeLaBande = (membres: readonly Membre[], bourseDe: (c: Membre) => string): Entite[] => membres.map((c) => {
+  const pv = Math.max(0, c.wounds.current);
+  return {
+    type: 'entite', id: c.id, nom: c.label, ton: horsCombat(c) ? 'ferme' : 'neutre', elements: [
+      { type: 'portrait', id: 'portrait', combattant: c.id },
+      { type: 'jauge', id: 'blessures', ton: 'neutre', libelle: 'Blessures', courant: pv, max: c.wounds.max, texte: `${pv} / ${c.wounds.max}` },
+      { type: 'ligne', id: 'bourse', ton: 'neutre', texte: bourseDe(c), detail: null, touche: null },
+      ...sequellesDe(c).map((s, k): Puce => ({ type: 'puce', id: `sequelle/${k}`, ton: 'neutre', libelle: `${s.label}${s.n > 1 ? ` ×${s.n}` : ''}`, valeur: s.issue, detail: null, jeu: null })),
+    ],
+  };
+});

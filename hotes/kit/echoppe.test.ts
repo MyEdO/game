@@ -80,7 +80,7 @@ it('la négociation conserve le prix, les répartitions et la validation de la f
 });
 
 it('un service sans libellé se nomme de son seul geste', () => {
-  const [sansNom] = zones['fenetre.reglages'].filter((r) => r.id === prix) as Choix[];
+  const [sansNom] = zones['fenetre.reglages']!.filter((r) => r.id === prix) as Choix[];
   const el = document.createElement('main');
   el.innerHTML = echoppe({ ...zones, 'fenetre.reglages': [{ ...sansNom, libelle: '', valeurs: [bouton('marchander', 'Marchander', geste('marchander', true))] }] }, d, { choisi: prix });
   expect(el.querySelector(`[data-commerce-choisi="${prix}"]`)?.textContent?.trim()).toBe('Marchander');

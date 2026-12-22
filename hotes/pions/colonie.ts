@@ -12,7 +12,8 @@ import { avisDeRemplacement, type AnySlot } from '../../src/hote/sauvegardes';
 import { t } from '../../src/i18n';
 import type { Stockage } from '../../src/lib/stockage';
 import { lieuDesigne } from '../kit/elements';
-import { enTeteDuComptoir, pagesDuComptoir, tableauDuComptoir } from '../kit/comptoir';
+import { enTeteDuComptoir, pagesDuComptoir } from '../kit/comptoir';
+import { monterLeGabarit } from '../kit/gabarits';
 import { rondDuMenu } from '../kit/ouverture';
 import { carteFigee, viewBoxDeLaVue, VUE_D_ENSEMBLE, type MondeAMontrer } from './carte';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
@@ -117,7 +118,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     const vise = destination !== undefined && monde ? lieuDesigne(monde.lieux, destination) : destination;
     const lieu = carte ? domaines.find((d) => d.id === vise) ?? ici : base;
     const plan = carte && monde ? carteDeLaPartie(monde, lieu?.id) : undefined;
-    tableau.innerHTML = tableauDuComptoir({
+    tableau.innerHTML = monterLeGabarit('comptoir', {
       nom: config.titre, introduction: config.introduction, avis: accueil ? avisDeRemplacement(stockage, config.jeu) : null, aide, accueil, fondee, fin, jouer, page, depart,
       plan, base, ici, lieu, carte: !!carte, batiment, commandes, lignes, heros: zones['groupe.heros'], refus,
     }, dessins);

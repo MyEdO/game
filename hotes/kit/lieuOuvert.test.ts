@@ -26,7 +26,7 @@ const poser = (corps: Element[], o: PagesDuLieu = {}) => {
   page.innerHTML = lieuOuvert({
     'fenetre.titre': [ligne('titre', 'Le bourg')], 'fenetre.corps': [ligne('lieu/date', '3 Jahrdrung'), ...corps],
     'fenetre.gestes': [bouton('sortir', 'Explorer', 'fenetreFermer')], 'groupe.heros': [], 'carnet.titre': [], 'journal.lignes': [ligne('journal/0', 'Il pleut.')],
-  }, dessins, '<svg data-carte></svg>', o);
+  }, dessins, { surface: '<svg data-carte></svg>', ...o });
   return page;
 };
 
@@ -80,7 +80,7 @@ describe('lieuOuvert', () => {
     const zones = { 'fenetre.gestes': [], 'groupe.heros': [], 'carnet.titre': [], 'exploration.gestes': [bouton('exploration/0', 'Le lieu', 'ouvrirLeLieu')], 'groupe.gestes': [bouton('creation', 'Nouveau héros', 'creer')] };
     const page = document.createElement('main');
     const montre = (z: Parameters<typeof lieuOuvert>[0]) => {
-      page.innerHTML = lieuOuvert(z, dessins, '', { nom: 'Le bourg' });
+      page.innerHTML = lieuOuvert(z, dessins, { nom: 'Le bourg' });
       return [page.querySelector('.de-titre .gothique')!.textContent, [...page.querySelectorAll('.sur-place button')].map((b) => b.textContent!.trim())];
     };
     expect(montre({ ...zones, 'fenetre.titre': [], 'fenetre.corps': [] })).toEqual(['Le bourg', ['Le lieu', 'Nouveau héros']]);

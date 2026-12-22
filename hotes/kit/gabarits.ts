@@ -1,7 +1,7 @@
 /**
  * LES GABARITS D'ÉCRAN DU KIT (#5236) : chaque gabarit est une table sérialisable, sans fonction, que Godot peut lire
  * aussi : le titre s'il en a un (son icône, la zone qui le nomme, au cartouche ou en bannière d'issue), ses cadres à
- * leur rôle de `CADRES`, chacun son ruban, son fond, sa rangée et les zones qu'il porte dans leur ordre ou, place par
+ * leur rôle (`RECTS`), chacun son ruban, son fond, sa rangée et les zones qu'il porte dans leur ordre ou, place par
  * place (`PLACES`), sa zone, sa rubrique et ce qu'elle dit vide, les zones de son socle et celle du geste qui le ferme. `monterLeGabarit` en est le
  * seul interprète ; le geste qui avance, propre à l'écran que le projet monte, lui est passé à part.
  * MyEdO/game#5236, MyEdO/game#5742
@@ -17,7 +17,7 @@ import type { ZonesDeLaPause, ZonesDesSauvegardes } from '../../src/hote/sauvega
 import { barreDEdition } from './barreDEdition';
 import { voletsDEdition } from './voletsDEdition';
 import { inspecteurDEdition } from './inspecteurDEdition';
-import { CADRES, cadreA, cartoucheAuTitre, ecran, fenetreDuBas, issueAuxPlaces, place, rondDeFin } from './ecran';
+import { CADRES, cadreA, cartoucheAuTitre, ecran, fenetreDuBas, issueAuxPlaces, place, PLACES_SUR_LA_SURFACE, rondDeFin } from './ecran';
 import {
   bouton,
   carteDeLEntite,
@@ -40,6 +40,13 @@ import { CARNET, carnet } from './carnet';
 import { SALON, salon } from './salon';
 import { SAUVEGARDES, sauvegardes } from './sauvegardes';
 import { COMMERCE, commerce, type TenueDuCommerce } from './commerce';
+import { ANNONCE, annonce, type VueDeLAnnonce } from './annonce';
+import { BANDE, bande, CAMPEMENT, campement, type TenueDuCampement } from './campement';
+import { COMPTOIR, ETAPE, etapeDuComptoir, tableauDuComptoir, type TenueDeLEtape, type VueDuComptoir } from './comptoir';
+import { PANNEAUX, panneaux } from './panneaux';
+import { ECHOPPE, echoppe, type TenueDeLEchoppe } from './echoppe';
+import { LIEU_OUVERT, lieuOuvert, type PagesDuLieu } from './lieuOuvert';
+import { DECISION, decisionEnScene } from './decision';
 import { ESCALE, escale, type CarteDeLEscale } from './escale';
 import { TRAJET, trajet } from './trajet';
 import { CARTE_DU_MONDE, carteDuMonde, type TenueDeLaCarte } from './carteDuMonde';
@@ -72,12 +79,15 @@ type Zone = keyof Zones;
  *  montre, `vide` ce qu'elle dit sans élément, `classe` qui la nomme à sa feuille (`recit.css`). */
 export interface PlaceDuGabarit { zone: Zone; ids?: readonly string[]; rang?: number; rubrique?: string; vide?: string; classe?: string }
 
+/** Le rect de chaque rôle qu'un cadre de gabarit peut tenir : ceux de la scène, et ceux d'un écran à surface. */
+const RECTS = { ...CADRES, ...PLACES_SUR_LA_SURFACE };
+
 /** Un cadre d'un gabarit : son rôle dans la scène fixe, son ruban (vide, aucun), son `fond` (`cadreA`), et les zones
  *  qu'il porte dans leur ordre, dans la rangée du kit (`.gestes`, `page.css`) s'il est `rangee` ; ou ses places
  *  (`<role>/<place>`), chacune ses éléments, et les zones qu'il porte hors d'elles (`zones`). */
 export type CadreDuGabarit =
-  | { role: keyof typeof CADRES; ruban: string; fond?: string; rangee?: true; zones: readonly Zone[] }
-  | { role: keyof typeof CADRES; ruban: string; places: Readonly<Record<string, PlaceDuGabarit>>; zones?: readonly Zone[] };
+  | { role: keyof typeof RECTS; ruban: string; fond?: string; rangee?: true; zones: readonly Zone[] }
+  | { role: keyof typeof RECTS; ruban: string; places: Readonly<Record<string, PlaceDuGabarit>>; zones?: readonly Zone[] };
 
 /** Un gabarit : le titre s'il en a un (l'id de son icône, la zone de l'entité qui le nomme, posé au cartouche,
  *  `au: 'issue'`, en bannière d'issue, ou, `au: 'libre'`, en grand titre libre, la zone du choix posé au bout de son cartouche, `fin`), ses cadres, les zones de son socle dans leur ordre, la zone du geste qui le
@@ -99,6 +109,8 @@ export interface Gabarit {
  *  sauvegarde (`sauvegardes`), un feuillet chacun. `salon` : le salon de la partie en ligne (`salon`), la tablée entre ses deux volets. `seance` : la fin de séance (`finDeSeance`), un feuillet par héros. `chapitre` : le chapitre qui s'ouvre ou se clôt (`chapitre`), sur son carton.
  *  `soins` : les soins hors combat (`soins`), le praticien, la page du patient et, le soin demandé (`auJet`), son jet.
  *  `commerce` : la halle, le port et ses services (`commerce`), la scène du service ouvert et la page de ce que l'on y compose ou traite.
+ *  `echoppe` : l'étal d'un marchand (`echoppe`), ses rayons, ses porteurs et le compte. `lieuOuvert` : le lieu où le groupe se tient, sur sa carte (`lieuOuvert`). `decision` : la fenêtre qui tient la main hors de tout lieu (`decisionEnScene`).
+ *  `panneaux` : les zones l'une sous l'autre (`panneaux`), quand aucun autre gabarit ne les montre. `etape` : une étape du jeu sous le comptoir d'une colonie (`etapeDuComptoir`). `campement` : la compagnie entre deux batailles (`campement`). `bande` : ses membres et ce qu'ils ont gardé des combats (`bande`).
  *  `escale` : le lieu où l'on arrive (`escale`), qui s'y tient, sa carte et ses départs. `trajet` : la journée de route, de descente ou en mer (`trajet`), son récit, sa carte, son navire, sa frise, et ce qui l'arrête. `carteDuMonde` : la carte ouverte (`carteDuMonde`), où aller, par quel moyen et à quel prix. `nuit` : la halte, l'auberge et les jeux de sa salle (`nuit`), qui dort où et ce que la nuit coûte. `bord` : les postes de bord et la semaine en mer (`bord`), qui l'on y affecte. `bataille` : la bataille de masse (`bataille`), ses Scènes, la Puissance de ses armées et le carton de son Test ou de son issue.
  *  `exploration` : le lieu où le groupe se tient (`exploration`), ce qu'il y a à portée, et ce qui tient la main : la conversation, un document, une fouille, un jet ou un choix. `accueil` : l'écran titre (`ecranTitre`), devant toute partie. `menu` : le menu de la partie (`menuDeLaPartie`), la pause sur le jeu. `options` : les options (`ecranDesOptions`), les
  *  préférences et le registre des règles maison.
@@ -117,6 +129,13 @@ const GABARITS_PAR_ZONES = {
   exploration: EXPLORATION,
   soins: SOINS,
   commerce: COMMERCE,
+  echoppe: ECHOPPE,
+  lieuOuvert: LIEU_OUVERT,
+  decision: DECISION,
+  panneaux: PANNEAUX,
+  etape: ETAPE,
+  campement: CAMPEMENT,
+  bande: BANDE,
   escale: ESCALE,
   trajet: TRAJET,
   carteDuMonde: CARTE_DU_MONDE,
@@ -172,8 +191,10 @@ const GABARITS_PAR_ZONES = {
   },
 } as const satisfies Record<string, Gabarit>;
 
-/** Les deux carnets d'aventure nomment leurs données propres dans chaque cadre. */
-export const GABARITS = { ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE };
+/** Les deux carnets d'aventure, le comptoir d'une colonie et une annonce nomment leurs données propres dans chaque
+ *  cadre (`VuesDuVoyage`, `VuesPropres`). */
+export const GABARITS = { ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE, comptoir: COMPTOIR, annonce: ANNONCE };
+interface VuesPropres { comptoir: VueDuComptoir; annonce: VueDeLAnnonce }
 type Gabarits = typeof GABARITS;
 /** Les zones d'un cadre `C`, en liste ou place par place. */
 type ZonesDuCadre<C> = (C extends { zones: readonly (infer Z)[] } ? Z : never) | (C extends { places: infer P } ? P[keyof P] extends infer Q ? Q extends { zone: infer Z } ? Z : never : never : never);
@@ -289,9 +310,14 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
   return `${picto(d.icone('outil-de-carte/' + icone), 16)}<div>${pointe}</div><span>${esc(plan.taille ?? '')}</span>`;
 }
 
+/** Ce que la page tient d'un écran, hors de ses zones ; `dessus`, ce qu'elle pose au-dessus de lui (le rond du menu, le
+ *  refus du dernier geste). */
+type Options = { compagnie?: { titre: string; aide: string; raccourci: string | null }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & TenueDeLaCompagnie & { carte?: CarteDeLEscale; postes?: boolean; surLaCarte?: boolean; dessus?: string; etape?: TenueDeLEtape; campement?: TenueDuCampement } & TenueDeLEchoppe & PagesDuLieu;
+
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
-  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string | null }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & TenueDeLaCompagnie & { carte?: CarteDeLEscale; postes?: boolean }];
+  : N extends keyof VuesPropres ? [nom: N, vue: VuesPropres[N], d: DessinsDeLHote]
+  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: Options];
 
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
  *  titre s'il en a un, au cartouche, ou en bannière d'issue (`issueAuxPlaces`) avec sa suite ; chaque cadre qui montre
@@ -304,9 +330,15 @@ export function monterLeGabarit<N extends keyof Gabarits>(...montage: Montage<N>
 export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (montage[0] === 'hameau') return hameauDuKit(montage[1], montage[2]);
   if (montage[0] === 'voyage') return voyageDuKit(montage[1], montage[2]);
+  if (montage[0] === 'comptoir') return tableauDuComptoir(montage[1], montage[2]);
+  if (montage[0] === 'annonce') return annonce(montage[1], montage[2]);
   const [nom, zones, d, o = {}] = montage;
-  const g: Gabarit = GABARITS[nom];
-  const lues: Partial<Zones> = zones;
+  return (o.dessus ?? '') + parZones(nom, zones, d, o);
+}
+
+/** L'écran du gabarit `nom`, sur les zones que l'hôte lui donne. */
+function parZones(nom: keyof typeof GABARITS_PAR_ZONES, lues: Partial<Zones>, d: DessinsDeLHote, o: Options): string {
+  const g: Gabarit = GABARITS_PAR_ZONES[nom];
   if (nom === 'lieu') return lieu(lues, d, o.selection, o.avis);
   if (nom === 'combat') return tourDeCombat(lues, d, o);
   if (nom === 'fenetreDeCombat') return fenetreDeCombat(lues, d, o);
@@ -321,6 +353,13 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (nom === 'exploration') return exploration(lues, d, o);
   if (nom === 'soins') return soins(lues, d, o);
   if (nom === 'commerce') return commerce(lues, d, o);
+  if (nom === 'echoppe') return echoppe(lues, d, o);
+  if (nom === 'lieuOuvert') return lieuOuvert(lues, d, o);
+  if (nom === 'decision') return decisionEnScene(lues, d, o);
+  if (nom === 'panneaux') return panneaux(lues, d, o);
+  if (nom === 'etape') return o.etape ? etapeDuComptoir(lues, d, o.etape, o.disposition) : '';
+  if (nom === 'campement') return o.campement ? campement(lues, d, o.campement, o.avis) : '';
+  if (nom === 'bande') return o.campement ? bande(lues, d, o.campement, o.avis) : '';
   if (nom === 'escale') return escale(lues, d, o);
   if (nom === 'trajet') return trajet(lues, d, o);
   if (nom === 'carteDuMonde') return carteDuMonde(lues, d, o);
@@ -366,7 +405,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
     }
     if (nom === 'edition' && o.plan) {
       const poser = (contenu: string, axes: string, classe: string) =>
-        `<div class="place-cadre ${classe}" ${place(CADRES[c.role])} data-extension="${axes}">${contenu}</div>`;
+        `<div class="place-cadre ${classe}" ${place(RECTS[c.role])} data-extension="${axes}">${contenu}</div>`;
       switch (c.role) {
         case 'barre-d-outils':
           return [poser(cadre(barreDEdition(lues, d), { classe: 'pan edition-barre-d-outils', fond: c.fond }), 'x', '')];
@@ -378,7 +417,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
       }
     }
     const corps = c.zones.map((z) => dessinerLaZone(zone(z), d)).join('');
-    return corps ? [cadreA(CADRES[c.role], c.rangee ? `<div class="gestes">${corps}</div>` : defile(corps, { liste: true }), { ruban: esc(c.ruban), ...(nom === 'edition' ? { classe: `edition-${c.role}` } : {}), ...(c.fond ? { fond: c.fond } : {}) })] : [];
+    return corps ? [cadreA(RECTS[c.role], c.rangee ? `<div class="gestes">${corps}</div>` : defile(corps, { liste: true }), { ruban: esc(c.ruban), ...(nom === 'edition' ? { classe: `edition-${c.role}` } : {}), ...(c.fond ? { fond: c.fond } : {}) })] : [];
   });
   return ecran({
     nom: titre.map((e) => e.nom).join(' '),

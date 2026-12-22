@@ -18,12 +18,14 @@ import { avisDeRemplacement, type AnySlot, type JeuQuiRelitSesSauvegardes } from
 import type { Stockage } from '../../src/lib/stockage';
 import { t, type MsgKey } from '../../src/i18n';
 import { dansLaCarte } from '../kit/elements';
-import type { BandeAMontrer } from './bande';
+import type { Entite } from '../../src/hote/elements';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
 import { dessinsDeLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
 import { monterLaGestion, vueDeLAccueil, vueDesSauvegardes } from './pageDeGestion';
 import { menuDeLaPage } from './pause';
 import { demarrerLaColonie, type Colonie } from './colonie';
+
+export { zoneDeLaBande } from './bande';
 
 type Resultat = Parameters<typeof jouerLeResultat>[1];
 type Partie = PartieDeLHote;
@@ -49,7 +51,7 @@ export interface GestionDeCompagnie {
   bataille: Action & { ouvrir: (o: Partie) => Rencontre };
   gestes: (Action & { jouer: (o: Partie) => Jeu | Resultat })[];
   onglets: { partie: MsgKey; bande: MsgKey };
-  bande: (etat: Etat) => BandeAMontrer;
+  bande: (etat: Etat) => Entite[];
   refusDuJeu: (etat: Etat, jeu: Jeu) => string | null;
   avantCreation: (o: Partie) => Jeu | null;
   apres: (o: Partie, jeu: Jeu) => { journal: Ligne[]; refus?: string };
@@ -131,7 +133,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
       return afficher({
         type: 'gestion', refus, avis: avis?.texte, menu, geste: geste(config.bataille), titre: t(config.onglets.bande),
         raccourcis: avis ? [{ id: 'remplacer', libelle: avis.remplacer, refus: null }, { id: 'annuler', libelle: t('verbe.annuler'), refus: null }]
-          : bande.membres.length || etat.creation ? [] : [{ id: config.composer.id, libelle: t(config.composer.titre), refus: null }],
+          : bande.length || etat.creation ? [] : [{ id: config.composer.id, libelle: t(config.composer.titre), refus: null }],
         zones: { ...z, 'groupe.titre': titres, ...(avis ? { 'groupe.gestes': [] } : {}) },
       });
     }
@@ -155,11 +157,12 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     });
     zones['exploration.gestes'] = exploration.filter((b) => !meneur(b));
     afficher({
-      type: 'onglets', refus, onglet, menu, formation,
-      ouvrir: bouton('recruter', t('ecran.groupe.recruter'), { creation: { geste: 'ouvrir', args: [] } }),
-      bataille: geste(config.bataille), gestes: config.gestes.map(geste),
-      onglets: Object.entries(config.onglets).map(([id, titre]) => [id, t(titre)]),
-      contenu: onglet === 'bande' ? bande : zones,
+      type: 'onglets', refus, menu, ...(onglet === 'bande' ? { bande } : { zones }),
+      campement: {
+        onglet, formation, bataille: geste(config.bataille), gestes: config.gestes.map(geste),
+        ouvrir: bouton('recruter', t('ecran.groupe.recruter'), { creation: { geste: 'ouvrir', args: [] } }),
+        onglets: Object.entries(config.onglets).map(([id, titre]) => [id, t(titre)] as const),
+      },
     });
   };
   const poser = (coup: CoupJoue): void => {
@@ -256,7 +259,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
       const reponse = REPONSES_A_L_AVIS.find((r) => r.id === id);
       if (reponse) { accepte = reponse.accepte; accueil = !accepte; return; }
       if (id === config.bataille.id) return livrer();
-      if (id === config.composer.id && fonder && !o.partie.etat().creation && !config.bande(o.partie.etat()).membres.length) {
+      if (id === config.composer.id && fonder && !o.partie.etat().creation && !config.bande(o.partie.etat()).length) {
         lignes.push(...config.composer.jouer(o));
         return;
       }

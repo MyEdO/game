@@ -1,11 +1,15 @@
 /** Le comptoir, la carte de la partie et la compagnie. Le jeu ne livre que des données et ses actions. MyEdO/game#5236, #6508 */
 import type { DomaineEnVue } from '../../src/hote/domaines';
+import type { ZonesDeLaSuite, ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Entite, Ligne } from '../../src/hote/elements';
 import { panoramaDeLaColonie } from './cote';
+import type { CADRES } from './ecran';
 import { champ } from './saisies';
 import { type DessinsDeLHote, type GesteDePage, carteDeLEntite, dansLaCarte, dessinerLesElements } from './elements';
 import { cartouche, choixDesRegles } from './figures';
+import type { Gabarit } from './gabarits';
 import { cadre, esc, onglets, plaque } from './kit';
+import { panneaux, PANNEAUX } from './panneaux';
 import { glose, ligne, rubrique } from './textes';
 
 const lien = (id: string, nom: string, actif = false) => plaque(esc(nom), `data-colonie="${esc(id)}" aria-pressed="${actif}"`, { taille: 'petite', armee: actif });
@@ -43,7 +47,8 @@ export function enTeteDuComptoir({ titre, menu, fondee, accueil, journal, object
 }
 
 interface Action { choix?: { activite: string; membre: string }; id: string; titre: string; destination?: string; refus: string | null }
-interface Tableau {
+/** Ce que le tableau du comptoir montre de la colonie. */
+export interface VueDuComptoir {
   nom: string;
   introduction: string;
   /** Ce que la partie neuve remplacera et le geste qui l'accepte (`avisDeRemplacement`), `null` si rien. */
@@ -68,10 +73,20 @@ interface Tableau {
   refus: string | null;
 }
 
+/** Le comptoir en table : le paysage de la colonie ou la carte de la partie, ce que l'on y décide, la compagnie. */
+export const COMPTOIR = {
+  cadres: [
+    { role: 'page', ruban: '', zones: ['plan', 'base', 'lignes'] },
+    { role: 'colonne-droite', ruban: '', zones: ['lieu', 'aide', 'commandes'] },
+    { role: 'socle', ruban: 'La compagnie', zones: ['heros'] },
+  ] satisfies { role: keyof typeof CADRES; ruban: string; zones: (keyof VueDuComptoir)[] }[],
+  socle: [],
+} as const;
+
 export function tableauDuComptoir({
   nom, introduction, avis, aide, accueil, fondee, fin, jouer, page, depart, plan, base, ici, lieu, carte,
   batiment, commandes, lignes, heros, refus,
-}: Tableau, dessins: DessinsDeLHote) {
+}: VueDuComptoir, dessins: DessinsDeLHote): string {
   const service = !carte && lieu?.etablissements.find((e) => e.id === batiment);
   const dessin = plan ?? (base ? panoramaDeLaColonie(base, batiment) : '');
   const action = (c: Action) => plaque(esc(c.titre), `data-commande="${esc(c.id)}"`, { fermee: c.refus !== null, titre: esc(c.refus ?? '') })
@@ -111,13 +126,20 @@ export function tableauDuComptoir({
     + (cartes ? cadre('<div class="colons">' + cartes + '</div>', { ruban: 'La compagnie', fond: 'bois' }) : '');
 }
 
-/** Les événements gardent la vue du lieu. La main reste jouable pendant les étapes de route. `aide` : ce que l'étape
- *  attend du joueur, en tête de ses décisions. */
-export function etapeDuComptoir(panneaux: string, heros: Entite[], dessins: DessinsDeLHote, fond?: DomaineEnVue, aide = '') {
+/** L'étape du jeu en table : les panneaux de ce qui tient la main, puis la compagnie. */
+export const ETAPE = { cadres: PANNEAUX.cadres, socle: ['groupe.heros'] } as const satisfies Gabarit;
+
+/** Ce que la page dit de l'étape : le domaine dont la vue reste sous elle (`fond`), et ce qu'elle attend du joueur
+ *  (`aide`), en tête de ses décisions. */
+export interface TenueDeLEtape { fond?: DomaineEnVue; aide: string }
+
+/** L'étape du jeu sur ses zones `z`, à la `disposition` de sa fenêtre. */
+export function etapeDuComptoir(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: DessinsDeLHote, { fond, aide }: TenueDeLEtape, disposition = ''): string {
   const decor = fond ? cadre(panoramaDeLaColonie(fond, undefined, () => 'data-colonie="colonie"'), {
     ruban: esc(fond.nom), fond: 'bois',
   }) : '';
-  const main = heros.length ? cadre(`<div data-zone="groupe.heros" class="cartes-du-groupe">${heros.map((h) =>
-    carteDeLEntite(h, dessins)).join('')}</div>`, { ruban: 'La compagnie', fond: 'bois' }) : '';
-  return `<div class="etape-comptoir">${decor}<div class="decision">${aide ? glose({ texte: esc(aide) }) : ''}${panneaux}</div></div>${main}`;
+  const heros = z['groupe.heros'] ?? [];
+  const compagnie = heros.length ? cadre(`<div data-zone="groupe.heros" class="cartes-du-groupe">${heros.map((h) =>
+    carteDeLEntite(h, d)).join('')}</div>`, { ruban: 'La compagnie', fond: 'bois' }) : '';
+  return `<div class="etape-comptoir">${decor}<div class="decision">${aide ? glose({ texte: esc(aide) }) : ''}${panneaux({ ...z, 'groupe.heros': [] }, d, { disposition })}</div></div>${compagnie}`;
 }

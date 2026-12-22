@@ -2,12 +2,25 @@
  * Seul le rayon ou le porteur consulté est local à cette page. MyEdO/game#4411, #6506 */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Entite } from '../../src/hote/elements';
+import type { Gabarit } from './gabarits';
 import { bandeauDesHeros } from './bandeau';
 import { CADRES, cadreA, cartoucheAuTitre, ecran, place } from './ecran';
 import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
 import { esc, plaque, retour, rond } from './kit';
 import { filet, ligneDeListe, puce } from './listes';
 import { glose, ligne, rubrique, titre } from './textes';
+
+/** L'échoppe (`fenetre.*` à la disposition `marchand`) en table : ses rayons, ses porteurs et ses services au rail, le
+ *  rayon ouvert, le compte. */
+export const ECHOPPE = {
+  titre: { icone: 'ressource/bourse', zone: 'fenetre.titre' },
+  cadres: [
+    { role: 'colonne-gauche', ruban: 'Services', zones: ['fenetre.corps', 'fenetre.reglages'] },
+    { role: 'hotes', ruban: '', zones: ['fenetre.corps', 'fenetre.reglages'] },
+    { role: 'page', ruban: 'Le compte', zones: ['fenetre.etape', 'fenetre.corps', 'fenetre.reglages'] },
+  ],
+  socle: ['groupe.heros'], geste: 'fenetre.gestes', classe: 'lieu',
+} as const satisfies Gabarit;
 
 const articles = (e: Entite) => e.elements.filter((b): b is Bouton => b.type === 'bouton');
 
@@ -28,12 +41,14 @@ function article(b: Bouton, d: DessinsDeLHote, sens: 'achat' | 'vente' | 'retrai
   });
 }
 
-type Zones = Pick<ZonesDeLEcran, 'fenetre.corps' | 'fenetre.titre' | 'fenetre.etape' | 'fenetre.reglages' | 'fenetre.gestes' | 'groupe.heros'>;
+type Zones = Partial<ZonesDeLEcran>;
+/** Ce que l'échoppe tient hors de la partie : le rayon, le porteur ou le service `choisi`, et la fenêtre `jet` qui en décide. */
+export interface TenueDeLEchoppe { choisi?: string; jet?: string }
 
 /** L'échoppe sur ses zones `z` : ses rayons et les porteurs au rail, le rayon `choisi`, le compte à la page ; la fenêtre
  *  `jet` qui en décide prend la place du groupe. */
-export function echoppe(z: Zones, d: DessinsDeLHote, { choisi = '', avis = '', decor = '', jet = '' }: { choisi?: string; avis?: string; decor?: string; jet?: string } = {}): string {
-  const corps = z['fenetre.corps'];
+export function echoppe(z: Zones, d: DessinsDeLHote, { choisi = '', avis = '', decor = '', jet = '' }: TenueDeLEchoppe & { avis?: string; decor?: string } = {}): string {
+  const corps = z['fenetre.corps'] ?? [], gestes = z['fenetre.gestes'] ?? [];
   const bourse = corps.find((e) => e.type === 'puce' && e.id === 'bourse');
   const groupes = corps.filter((e): e is Entite => e.type === 'entite');
   const rayons = groupes.filter((e) => e.id.startsWith('etal/'));
@@ -43,8 +58,8 @@ export function echoppe(z: Zones, d: DessinsDeLHote, { choisi = '', avis = '', d
   const payer = panier?.elements.find((e) => e.id === 'payer');
   const vendre = corps.find((e) => e.id === 'vendre');
   const lot = porteurs.flatMap(articles).filter((b) => b.presse);
-  const reglages = z['fenetre.reglages'];
-  const quitter = z['fenetre.gestes'].find((e): e is Bouton => e.type === 'bouton' && e.id.startsWith('fenetreFermer'));
+  const reglages = z['fenetre.reglages'] ?? [];
+  const quitter = gestes.find((e): e is Bouton => e.type === 'bouton' && e.id.startsWith('fenetreFermer'));
   const repartition = reglages.filter((e) => e.id.startsWith('fenetreChoisir@marchand#repartition'));
   const services = reglages.filter((e) => !repartition.includes(e));
   const service = services.find((e) => e.id === choisi);
@@ -79,14 +94,14 @@ export function echoppe(z: Zones, d: DessinsDeLHote, { choisi = '', avis = '', d
     + dessinerLesElements(repartition, d)
     + (vente ? panierDeVente + (achats.length ? filet({ losange: true }) + panierDAchat : '')
       : panierDAchat + (lot.length ? filet({ losange: true }) + panierDeVente : ''))
-    + dessinerLesElements(z['fenetre.gestes'].filter((e) => e !== quitter), d);
-  const nom = z['fenetre.titre'][0]?.texte || 'L’échoppe';
-  return `<div class="echoppe">${ecran({ nom, classe: 'lieu', decor, cadres: [
-    cartoucheAuTitre({ icone: d.icone('ressource/bourse'), nom: esc(nom), sous: esc((service && nomDuService(service)) ?? (vente ? 'Vendre les possessions' : 'Acheter à l’étal')) }),
-    cadreA(CADRES['colonne-gauche'], rail, { ruban: 'Services', fond: 'bois', classe: 'services' }),
+    + dessinerLesElements(gestes.filter((e) => e !== quitter), d);
+  const nom = z['fenetre.titre']?.[0]?.texte || 'L’échoppe';
+  return `<div class="echoppe">${ecran({ nom, classe: ECHOPPE.classe, decor, cadres: [
+    cartoucheAuTitre({ icone: d.icone(ECHOPPE.titre.icone), nom: esc(nom), sous: esc((service && nomDuService(service)) ?? (vente ? 'Vendre les possessions' : 'Acheter à l’étal')) }),
+    cadreA(CADRES['colonne-gauche'], rail, { ruban: ECHOPPE.cadres[0].ruban, fond: 'bois', classe: 'services' }),
     cadreA(CADRES.hotes, centre, { fond: 'bois', classe: 'negociants' }),
-    cadreA(CADRES.page, avis + dessinerLesElements(z['fenetre.etape'], d) + detail, { ruban: 'Le compte', classe: 'compte' }),
+    cadreA(CADRES.page, avis + dessinerLesElements(z['fenetre.etape'] ?? [], d) + detail, { ruban: ECHOPPE.cadres[2].ruban, classe: 'compte' }),
     quitter ? retour(esc(quitter.libelle), d.icone('interface/revenir'), `${place(CADRES.retour)} ${gesteDuBouton(quitter)}${quitter.refus ? ' disabled' : ''}`) : '',
-    jet || bandeauDesHeros(z['groupe.heros'], d),
+    jet || bandeauDesHeros(z['groupe.heros'] ?? [], d),
   ].join('') })}</div>`;
 }
