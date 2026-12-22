@@ -53,6 +53,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'noBreath': case 'noHunger': case 'subsisterAvecPeu': case 'nourriParLeFourrage': case 'weatherWard': case 'deathWard': case 'castWard': case 'arrowWard':
     case 'domeWard': case 'attackWardFM': case 'martyr': case 'giveTrapping':
     case 'lifeSteal': case 'grantFreeAttack': case 'mitigateIncoming': case 'removePsychTrait':
+    case 'echecDuSortHostile': case 'briseALaPlaceDeLArmure': case 'immunitePsy': case 'premierEvite':
     case 'grantCareerSkill': case 'grantCareerTalent':
       return true;
     case 'poserDesQualites': return op.qualites.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');

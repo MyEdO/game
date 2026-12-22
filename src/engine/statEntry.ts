@@ -193,20 +193,20 @@ export interface PorteurDeTraits {
   indice: (f: FormuleSansTirage) => number;
 }
 
-/** Les poses tirées pour `porteur` : fourchette tirée sur la graine `graine:id#rang`, Indice formulé évalué,
- *  Traits conférés tirés à leur tour sous la graine de l'attaque qui les confère. */
-function poserPour(poses: readonly TraitPose[], porteur: PorteurDeTraits, graine: string, dejaPortes: TraitsDesignes): PoseTiree[] {
+/** Les poses tirées pour `porteur` : fourchette lue par `lire` sur la graine `graine:id#rang`, Indice formulé évalué,
+ *  Traits conférés posés à leur tour sous la graine de l'attaque qui les confère. */
+function poserPour(poses: readonly TraitPose[], porteur: PorteurDeTraits, graine: string, dejaPortes: TraitsDesignes, lire: (plage: Plage, ici: string) => number): PoseTiree[] {
   const rangs = new Map<string, number>();
   for (const t of dejaPortes) rangs.set(t.id, (rangs.get(t.id) ?? 0) + 1);
   return poses.map(({ plage, value, confere, ...pose }) => {
     const rang = rangs.get(pose.id) ?? 0;
     rangs.set(pose.id, rang + 1);
     const ici = `${graine}:${pose.id}#${rang}`;
-    const indice = plage ? tirerLaFourchette(plage, ici) : value === undefined ? undefined : porteur.indice(value);
+    const indice = plage ? lire(plage, ici) : value === undefined ? undefined : porteur.indice(value);
     return {
       ...pose,
       ...(indice === undefined ? {} : { value: indice }),
-      ...(confere ? { confere: poserPour(confere, porteur, ici, []) } : {}),
+      ...(confere ? { confere: poserPour(confere, porteur, ici, [], lire) } : {}),
     };
   });
 }
@@ -218,7 +218,14 @@ function poserPour(poses: readonly TraitPose[], porteur: PorteurDeTraits, graine
  * de celui qu'il a déjà. `src` = la provenance d'un Trait ACCORDÉ (`resoudreTrait`).
  */
 export function traitsDuPorteur(poses: readonly TraitPose[], porteur: PorteurDeTraits, dejaPortes: TraitsDesignes = [], { src }: { src?: EffectSource } = {}): TraitInstance[] {
-  return poserPour(poses, porteur, porteur.id, dejaPortes).map((pose) => resoudreTrait(pose, { src }));
+  return poserPour(poses, porteur, porteur.id, dejaPortes, (plage, ici) => tirerLaFourchette(plage, ici)).map((pose) => resoudreTrait(pose, { src }));
+}
+
+/** Les Traits posés `poses` tels que `porteur` les reçoit sans dé : une fourchette y est refusée. ADE II 04 l.482 */
+export function traitsSansTirage(poses: readonly TraitPose[], porteur: PorteurDeTraits, src: EffectSource, cat: Catalogue): TraitInstance[] {
+  return poserPour(poses, porteur, porteur.id, [], (_plage, ici) => {
+    throw new Error(`« ${ici} » : la fourchette d'un Trait conféré par « ${src.id} » se tire.`);
+  }).map((pose) => resoudreTrait(pose, { src }, cat));
 }
 
 /**

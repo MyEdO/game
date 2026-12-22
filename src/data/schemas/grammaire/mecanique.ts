@@ -102,6 +102,7 @@ import {
   genreDArmeSchema,
   hitLocationSchema,
   mainSchema,
+  periodeDuPremierEviteSchema,
   messageDeTermeDeJet,
   maisonSchema,
   moneySchema,
@@ -532,6 +533,33 @@ const modDesBlessuresExecuteSchema = variante('Blessures', nommerChamps(
   z.strictObject({ ...formeDuModDesBlessures, ...champsDuModExecute, auTotal: z.literal(true).optional() }),
   { ...metaDuModExecute, auTotal: { label: 'au total de Blessures' } },
 ));
+/** Ce que le porteur retranche d'une touche subie : tout (LDB 85 l.134), des Dégâts, ou des Blessures une fois comptées.
+ *  ADE II 04 l.481, l.483 */
+const champsDeLAttenuation = { op: z.literal('mitigateIncoming') };
+const metaDeLAttenuation = { op: { label: 'opération' }, mode: { label: 'mode' } } as const;
+const attenuationSubieSchema = z.discriminatedUnion('mode', [
+  variante('Annuler', nommerChamps(z.strictObject({
+    ...champsDeLAttenuation, mode: z.literal('nullify'), unlessKeyword: motCleDAttaqueSchema.optional(),
+  }), { ...metaDeLAttenuation, unlessKeyword: { label: 'sauf mot-clé' } })),
+  variante('Dégâts en moins', nommerChamps(z.strictObject({
+    ...champsDeLAttenuation, mode: z.literal('degats'), amount: z.int().min(1),
+  }), { ...metaDeLAttenuation, amount: { label: 'Dégâts en moins' } })),
+  variante('Blessures en moins', nommerChamps(z.strictObject({
+    ...champsDeLAttenuation, mode: z.literal('blessures'), dice: diceSpecSchema,
+  }), { ...metaDeLAttenuation, dice: { label: 'Blessures en moins' } })),
+]);
+/** Le premier État gagné, ou la première Blessure Critique subie, de la période : un de moins. CRB 021 l.624 ;
+ *  ADE II 04 l.485, l.503 */
+const champsDuPremierEvite = { op: z.literal('premierEvite'), periode: periodeDuPremierEviteSchema };
+const metaDuPremierEvite = { op: { label: 'opération' }, quoi: { label: 'ce qui est évité' }, periode: { label: 'période' } } as const;
+const premierEviteSchema = z.discriminatedUnion('quoi', [
+  variante('État', nommerChamps(z.strictObject({
+    ...champsDuPremierEvite, quoi: z.literal('etat'), etat: ref('etat'),
+  }), { ...metaDuPremierEvite, etat: { label: 'État' } })),
+  variante('Blessure Critique', nommerChamps(z.strictObject({
+    ...champsDuPremierEvite, quoi: z.literal('blessureCritique'),
+  }), metaDuPremierEvite)),
+]);
 const modDAttributPassifSchema = z.discriminatedUnion('attr', [...autresModsDAttribut, modDesBlessuresPassifSchema]);
 const modDAttributExecuteSchema = z.discriminatedUnion('attr', [...autresModsDAttributExecutes, modDesBlessuresExecuteSchema]);
 
@@ -835,11 +863,21 @@ const DECLARATIONS_D_OPS = {
     perChargerOncePerRound: { label: "une fois par chargeur et par Round" },
     label: { label: "libellé", texte: { regime: "designation" } },
   }),
-  mitigateIncoming: nommerChamps(z.strictObject({
-    op: z.literal('mitigateIncoming'),
-    mode: enumNomme({ nullify: 'annuler' }),
-    unlessKeyword: motCleDAttaqueSchema.optional(),
-  }), { op: { label: "opération" }, mode: { label: "mode" }, unlessKeyword: { label: "sauf mot-clé" } }),
+  mitigateIncoming: attenuationSubieSchema,
+  /** Un Sort hostile qui vise le porteur échoue sur 1d100 inférieur ou égal à `chance`. ADE II 04 l.479 */
+  echecDuSortHostile: nommerChamps(z.strictObject({
+    op: z.literal('echecDuSortHostile'),
+    chance: z.int().min(1).max(99),
+  }), { op: { label: "opération" }, chance: { label: "chance sur 100" } }),
+  /** L'objet se brise à la place de la pièce d'armure portée qui allait être endommagée. ADE II 04 l.480 */
+  briseALaPlaceDeLArmure: nommerChamps(z.strictObject({ op: z.literal('briseALaPlaceDeLArmure') }), { op: { label: "opération" } }),
+  /** Le porteur est immunisé à ces Traits Psychologiques : ceux du groupe que nomme la spécialisation de son Talent, d’où
+   *  qu’ils viennent sans spécialisation. ADE II 04 l.484 ; CRB 021 l.258 */
+  immunitePsy: nommerChamps(z.strictObject({
+    op: z.literal('immunitePsy'),
+    psych: refs('psychology', { min: 1 }),
+  }), { op: { label: "opération" }, psych: { label: "Traits Psychologiques", texte: { regime: "technique" } } }),
+  premierEvite: premierEviteSchema,
   teamCommander: nommerChamps(z.strictObject({
     op: z.literal('teamCommander'),
     commanderId: z.string(),
@@ -1756,7 +1794,7 @@ const DECLARATIONS_D_OPS = {
   }).refine((o) => o.days === undefined || o.weeks === undefined, { path: ['weeks'], message: 'Une durée de contrecoup s’exprime en jours ou en semaines.' }), { op: { label: "opération"  }, skill: { label: "Compétence" }, mod: { label: "modificateur" }, blocked: { label: "bloqué" }, maxZeroDR: { label: "plafond de zéro DR" }, sort: { label: "sorts visés" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, rounds: { label: "Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, minutes: { label: "minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, hours: { label: "heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, days: { label: "jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, weeks: { label: "semaines", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   grantCareerSkill: declarerPayload({ op: z.literal('grantCareerSkill'), skill: aChoix('skill') }, { op: { label: "opération" }, skill: { label: "Compétence" } }),
   grantCareerTalent: declarerPayload({ op: z.literal('grantCareerTalent'), talent: aChoix('talent') }, { op: { label: "opération" }, talent: { label: 'Talent' } }),
-  grantTalent: declarerPayload({ op: z.literal('grantTalent'), talent: aChoix('talent') }, { op: { label: "opération" }, talent: { label: 'Talent' } }),
+  grantTalent: declarerPayload({ op: z.literal('grantTalent'), talent: aChoix('talent'), jusquALaFinDuTourDuPorteur: z.literal(true).optional() }, { op: { label: "opération" }, talent: { label: 'Talent' }, jusquALaFinDuTourDuPorteur: { label: 'jusqu’à la fin du Tour du porteur' } }),
   suppressTalents: suspensionDeTalentsExecuteeSchema,
   deityBan: nommerChamps(z.strictObject({ op: z.literal('deityBan'), durationDays: formulaSchema }), { op: { label: "opération" }, durationDays: { label: 'durée en jours', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   prayerForAction: nommerChamps(z.strictObject({ op: z.literal('prayerForAction'), durationRounds: formulaSchema }), { op: { label: "opération" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
@@ -2908,10 +2946,12 @@ const champsDuTestApresLaDecision = {
   noSupport: z.boolean().optional(),
   /** Tag MENACE du talent « Résistance (Menace) » (LDB 10 l.1016-1020). */
   menace: menaceSchema.optional(),
+  /** Le contexte du Test, qui borne un `testMod`. ADE II 04 l.483 */
+  contexte: contexteDeTestSchema.optional(),
 };
 
 const metaDuTestAvantLaDecision: MetaDesChamps<typeof champsDuTestAvantLaDecision> = { ...metaDesChamps(jetSchema, { exigees: true }), sense: { label: "sens"  }, crewTestType: { label: "Test d’équipage" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, requireSL: { label: "DR requis" }, label: { label: "libellé" , texte: { regime: "designation"} }, tool: { label: "outil" , texte: { regime: "technique"} }, vsGroups: { label: "contre les groupes" , texte: { regime: "technique"} }, vsStatus: { label: "contre le statut" }, avisSurLeStatut: { label: "avis de l’interlocuteur sur le Statut" }, begging: { label: "mendicité" }, vsCapricieux: { label: "contre Capricieux" } };
-const metaDuTestApresLaDecision: MetaDesChamps<typeof champsDuTestApresLaDecision> = { noSupport: { label: "sans assistance" }, menace: { label: "menace" , texte: { regime: "technique"} } };
+const metaDuTestApresLaDecision: MetaDesChamps<typeof champsDuTestApresLaDecision> = { noSupport: { label: "sans assistance" }, menace: { label: "menace" , texte: { regime: "technique"} }, contexte: { label: "contexte" } };
 
 /** UN JET NOMME CE QU'IL TESTE (#1657 B3-3). Sans `skill` ni `characteristic`, la porte n'a rien à
  *  calculer : `testValue` rend 0 et le jet devient un auto-échec SILENCIEUX, sur une cible qui n'est
@@ -3443,7 +3483,11 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   removeShipPoste: 'Retirer un poste de navire (Canon perdu)',
   teamCommander: 'Commandé par un allié (Test de Commandement de combat réussi)', // posé par « Diriger l'équipe », « Encourager » et « Transmettre le Momentum » ; hors palette d'auteur (commanderId interne)
   attackKeyword: 'Mot-clé d’attaque (ex. magique)',
-  mitigateIncoming: 'Mitige les Dégâts entrants (Éthéré)',
+  mitigateIncoming: 'Atténue les touches subies',
+  echecDuSortHostile: 'Un Sort hostile échoue (chance sur 100)',
+  briseALaPlaceDeLArmure: 'Se brise à la place de l’armure portée',
+  immunitePsy: 'Immunité à un Trait Psychologique',
+  premierEvite: 'Premier État ou Critique évité (rencontre ou jour)',
   ignoreStatePenalties: 'Ignore les pénalités d’État',
   freeReroll: 'Relance gratuite',
   critTwice: 'Deux lancers de Critique (meilleur)',

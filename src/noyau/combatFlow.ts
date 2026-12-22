@@ -79,7 +79,6 @@ import {
 } from './combatLog';
 import { discreetPrayerDifficulty } from '../engine/prayer';
 import { t as tr } from '../i18n';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import {
   entreeDeFait,
   faitsDe,
@@ -293,6 +292,7 @@ import {
 import {
   runMultiplier,
   isSkittishMount, immuneToSpellDomain, traitALaCapacite,
+  deDeSauvegarde,
 } from '../engine/traits/dispatch';
 import {
   toucheParLIncantation,
@@ -449,7 +449,7 @@ import {
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { effectiveChar, bonus, bonusDe, bonusDeForce, forceDuPorteur } from '../engine/characteristics';
-import { membreAuTest, testValue, type TestDesigne } from '../engine/skills';
+import { membreAuTest, testValue, type SujetContextualise, type TestDesigne } from '../engine/skills';
 import { libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -824,7 +824,9 @@ import {
 import { HORIZON_DE_BENEFICE, cloneSousLesOps, spellActionValue } from './monde/aiSpellValue';
 import { spellIsOffensive } from '../engine/polariteDesOps';
 import { chargeReach, testDuCavalier } from '../engine/movement';
-import type { DiceSpec, RNG } from '../engine/dice';
+import { formatDice, type DiceSpec, type RNG } from '../engine/dice';
+import { decharger } from '../engine/recharge';
+import { pouvoirDeLObjet } from '../engine/consumables';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
 import { peserLesBandes } from './deroute';
@@ -910,6 +912,8 @@ import {
 // des sauvegardes de touche (applyAttackResult, applyCast), et leur prévision (`faitsAuJet`).
 import {
   destinAvantLesDegats,
+  seuilsContreLeSort,
+  type AbsorptionDUnObjet,
   issueNiee,
   ouvrirLaFenetreDuDestin,
   runHitModifiers,
@@ -3555,8 +3559,8 @@ export function siegeBlastRadiusTiles(resolveTrapping: TrappingResolver, gunner:
 }
 
 /**
- * POUSSE l'étape de SAUVEGARDE « 1d10 ≥ Indice » (#1508) — FABRIQUE UNIQUE des deux chemins de touche
- * (coup physique et Projectile magique) : même étape, même lecture, un seul endroit à changer.
+ * POUSSE l'étape de SAUVEGARDE (#1508) — FABRIQUE UNIQUE des chemins de touche
+ * (coup physique, Projectile magique et Sort non projectile, ADE II 04 l.479) : même étape, même lecture, un seul endroit à changer.
  *
  * AUCUNE gate de possession sur le TIRAGE, comme pour la table d'un Critique : l'étape est poussée pour
  * TOUT porteur (héros, PNJ, démon) et c'est le SOCLE qui décide de la fenêtre — un porteur qu'aucun siège
@@ -3571,23 +3575,32 @@ function pousserSauvegarde(set: SetFn, porteurId: string, seuils: SeuilDeSauvega
     kind: 'sauvegarde',
     label: tr('step.sauvegarde'),
     icon: 'journal/critique',
-    spec: { n: 1, sides: 10 },
+    spec: deDeSauvegarde(seuils[0]),
     actorId: porteurId,
     seuil: seuils[0],
     wardSave: { seuils, suite },
   }, revealPurpose('sequence', false));
 }
 
-/** RÉ-ENTRE dans le site qu'une fenêtre de la cible (sauvegarde, Destin avant les Dégâts) avait suspendu, avec sa
+/** POUSSE l'étape du dé que l'objet porté `absorption.objet` retranche des Blessures du coup de `suite`, tiré par son
+ *  porteur. ADE II 04 l.481 */
+function pousserAbsorption(set: SetFn, porteurId: string, { objet, dice }: AbsorptionDUnObjet, suite: SauvegardeSuite): void {
+  pushDie(set, {
+    id: `absorption-${porteurId}`, kind: 'absorption', label: tr('step.absorption'), icon: 'journal/critique',
+    spec: dice, actorId: porteurId, absorption: { objet, suite },
+  }, revealPurpose('sequence', false));
+}
+
+/** RÉ-ENTRE dans le site qu'une fenêtre de la cible (sauvegarde, Destin avant les Dégâts, absorption) avait suspendu, avec sa
  *  décision. La décision voyage sur la TOUCHE elle-même (`AttackResult.sauvegarde`, `AttackResult.destin`, et leurs jumeaux
  *  `ToucheDeProjectile.sauvegarde`, `ToucheDeProjectile.destin`, jumeaux des
  *  `critiques: DecisionDeCritique[]` de la ré-entrée) : elle survit ainsi à la fenêtre SUIVANTE (Déviation Critique), qui
  *  repasse par le registre sans rejouer de dé ni de choix. */
-export function reprendreApresSauvegarde(get: Get, set: SetFn, suite: SauvegardeSuite, decision: Pick<AttackResult, 'sauvegarde' | 'destin'>): EntreeDuJournal[] {
+export function reprendreApresSauvegarde(get: Get, set: SetFn, suite: SauvegardeSuite, decision: Pick<AttackResult, 'sauvegarde' | 'destin' | 'absorption'>): EntreeDuJournal[] {
   if (suite.mode === 'sort') {
     const [caster, cible] = [actorIn(get(), suite.sort.casterId), actorIn(get(), suite.sort.targetId)];
     if (!caster || !cible) return [entreeDeConsequencePerdue({ entite: { kind: 'sort', id: suite.sort.spell.id } }, 'cible')];
-    return appliquerLeSortSurCible(get, set, caster, cible, { ...suite.sort, ...(decision.destin ? { destin: decision.destin } : {}) });
+    return appliquerLeSortSurCible(get, set, caster, cible, { ...suite.sort, ...(decision.sauvegarde ? { sauvegarde: decision.sauvegarde } : {}), ...(decision.destin ? { destin: decision.destin } : {}) });
   }
   if (suite.mode === 'manoeuvre') return appliquerLaManoeuvreSurCible(get, set, { ...suite.touche, ...(decision.destin ? { destin: decision.destin } : {}) });
   if (suite.mode === 'projectile') {
@@ -4036,7 +4049,7 @@ function appliquerLaTouche(
   clearActorAim(get, set, attacker.id);
   // Sauvegardes SYNCHRONES « après la touche » en registre ordonné (noyau/combat/hitModifiers) :
   // 5 réveil d'un dormeur → 8 Bouclier anti-flèches → 10 sauvegarde « 1d10 ≥ Indice », UNIQUE (traits
-  // propres ET Trait octroyé par un Dôme, RNG) → 20 Destin avant les Dégâts → 40 Martyr → 50 mode de touche.
+  // propres ET Trait octroyé par un Dôme, RNG) → 20 Destin avant les Dégâts → 30 absorption d'un objet → 40 Martyr → 50 mode de touche.
   // Chaque modifier RE-TESTE l'état courant de `res` et le TRANSFORME — ordre encodé par `order`.
   // Un modifier ne suspend RIEN lui-même : il DÉCLARE (`ouvrirSauvegarde`, `ouvrirLeDestin`), c'est ICI que la
   // fenêtre s'ouvre et la résolution se suspend, AUCUNE mutation de la cible avant (ni Empoignade, ni mort-auto, ni
@@ -4055,6 +4068,7 @@ function appliquerLaTouche(
     attaque: weapon.type === 'melee' ? 'melee' : 'distance',
     encaisse: (c) => { checkFocusInterruption(get, set, c); },
     ouvrirSauvegarde: (seuils, courant) => { pousserSauvegarde(set, target.id, seuils, laSuite(courant)); },
+    ouvrirAbsorption: (absorption, courant) => { pousserAbsorption(set, target.id, absorption, laSuite(courant)); },
     ouvrirLeDestin: (courant) => {
       ouvrirLaFenetreDuDestin(get, set, { heroId: target.id, source: 'avantLesDegats', suite: laSuite(courant), cause: { genre: 'coup', assaillantId: attacker.id } });
     },
@@ -6739,9 +6753,9 @@ export function contreSortAttendu(s: JeuAvecCatalogue, pc: PendingCast): Combata
 
 /** Le Test de Contre-sort de chaque contre-lanceur : Langue (Magick) sur sa Caractéristique d'incantation. LDB 46 l.156 ;
  *  ADE II 2 l.771 */
-const voieDuContreSort = (cat: Catalogue) => (c: Combatant): SujetDuJet => {
+const voieDuContreSort = (cat: Catalogue) => (c: Combatant): SujetContextualise => {
   const test = incantationArcane();
-  return { skill: test.skill, characteristic: castingCharKey(c, test, cat) };
+  return { skill: test.skill, characteristic: castingCharKey(c, test, cat), contexte: 'dissipation' };
 };
 
 /** Qui peut jeter le Test de Contre-sort ou de dissipation : la définition de l'incantation. LDB 46 l.156, l.160 ;
@@ -7492,13 +7506,13 @@ function pousserLaBandeDuContreSort(get: Get, set: SetFn, candidats: readonly De
   for (const { membres } of jets) for (const c of membres) c.dispelledThisRound = true;
   set(touchActors(get()));
   pushBand(get, set, (index) => ({
-    id: `${CONTRE_SORT_KIND}-${caster.id}-${index}`, kind: CONTRE_SORT_KIND,
+    id: `${CONTRE_SORT_KIND}-${caster.id}-${index}`, kind: CONTRE_SORT_KIND, contexte: 'dissipation',
     meta: { opposed: { aT: castTestOf(res, cat), attackerId: caster.id, attackerName: nomDe(caster), test: { skill: castInfo(spell).skill } } },
     rows: jets.map(({ jet }) => {
       const toujours = castTestDRModsInconditionnels(porteur(jet.id), 'dissipation', {}, cat);
       const bonus = castTestDRModsSurReussite(porteur(jet.id), 'dissipation', {}, cat);
       return {
-        id: jet.id, result: null, base: jet.base, ...(jet.mods ? { mods: jet.mods } : {}), ...cibleMesuree(jet), difficulty: jet.difficulty,
+        id: jet.id, result: null, base: jet.base, ...(jet.mods ? { mods: jet.mods } : {}), ...(jet.modsDR ? { modsDR: jet.modsDR } : {}), ...cibleMesuree(jet), difficulty: jet.difficulty,
         teste: garanti(jet.teste, jet.id, 'ce que teste le Contre-sort'), ...(bonus ? { bonusSlOnSuccess: bonus } : {}),
         ...(toujours ? { meta: { modificateurDR: toujours } } : {}),
       };
@@ -7701,13 +7715,16 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     // Sauvegardes « après la touche » — MÊME registre ordonné que le coup physique
     // (`noyau/combat/hitModifiers`), et c'est SON site unique : Démoniaque/Protection (LDB 85 l.98),
     // Dôme (LDB 47 l.410, qui nomme les attaques magiques), Martyr.
-    // La décision d'une fenêtre déjà tranchée voyage sur la touche (`ch.sauvegarde`, `ch.destin`), que la fenêtre suivante
+    // La décision d'une fenêtre déjà tranchée voyage sur la touche (`ch.sauvegarde`, `ch.destin`, `ch.absorption`), que la fenêtre suivante
     // emporte : aucun dé ni choix ne se rejoue à la reprise.
     const apresModifiers = runHitModifiers({
       get, set, attacker: caster, target: cible, attaque: 'magique', differe: false,
-      res: { ...coup, ...(ch.sauvegarde ? { sauvegarde: ch.sauvegarde } : {}), ...(ch.destin ? { destin: ch.destin } : {}) },
+      res: { ...coup, ...(ch.sauvegarde ? { sauvegarde: ch.sauvegarde } : {}), ...(ch.destin ? { destin: ch.destin } : {}),
+        ...(ch.absorption !== undefined ? { absorption: ch.absorption } : {}) },
       encaisse: (c) => { checkFocusInterruption(get, set, c); },
       ouvrirSauvegarde: (seuils) => { pousserSauvegarde(set, cible.id, seuils, { mode: 'projectile', touche: ch }); },
+      ouvrirAbsorption: (absorption) => { pousserAbsorption(set, cible.id, absorption, { mode: 'projectile', touche: ch }); },
+      seuilsDuSort: seuilsContreLeSort(cible, spell, get().catalogue),
       ouvrirLeDestin: () => {
         ouvrirLaFenetreDuDestin(get, set, { heroId: cible.id, source: 'avantLesDegats', suite: { mode: 'projectile', touche: ch }, cause: { genre: 'coup', assaillantId: caster.id } });
       },
@@ -7845,13 +7862,20 @@ function riderDuDomaine(get: Get, set: SetFn, caster: Combatant, spell: SpellDat
 
 /**
  * UN SORT NON PROJECTILE APPLIQUÉ À UNE CIBLE qu'il atteint (`atteinteDuSort`), jumeau d'`appliquerToucheDeProjectile` :
- * RÉ-ENTRANT, la reprise du Destin le rappelle avec la décision (`SortSurLaCible.destin`). Un sort offensif
+ * RÉ-ENTRANT, la reprise du dé qui le fait échouer (ADE II 04 l.479) et celle du Destin le rappellent avec leur décision
+ * (`SortSurLaCible.sauvegarde`, `SortSurLaCible.destin`). Un sort offensif
  * (`spellIsOffensive`) est une attaque contre la cible : son Destin s'offre avant les effets, et nié le sort n'en a aucun
  * sur elle. Puis les effets `target`, le Coup Critique d'une Incantation critique et le rider de Domaine.
  * CRB 025 l.25 ; CRB 071 l.153 ; CRB 067 l.13 ; LDB 46 l.30 ; LDB 18 l.21 ; #6166
  */
 function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant, cible: Combatant, s: SortSurLaCible): EntreeDuJournal[] {
   const spell = s.spell;
+  if (s.sauvegarde?.sauve) return [];
+  const seuils = s.sauvegarde ? [] : seuilsContreLeSort(cible, spell, get().catalogue);
+  if (seuils.length) {
+    pousserSauvegarde(set, cible.id, seuils, { mode: 'sort', sort: s });
+    return [];
+  }
   if (spellIsOffensive(spell, get().catalogue)) {
     const destin = destinAvantLesDegats(cible, s.destin, get().catalogue);
     if (destin === 'offert') {
@@ -10457,7 +10481,7 @@ export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Dispella
   const battle = s.battle;
   const partenaires = soutenuPartners(lanceur, battle ? battle.combatants : s.party, cat).filter((c) => !battle || aUneActionADonner(battle, c));
   return monoStep({
-    id: idDansLaSequence(get, DISSIPATION_KIND), kind: DISSIPATION_KIND, label: dataLabel(cible.label), difficulty: 'intermediaire',
+    id: idDansLaSequence(get, DISSIPATION_KIND), kind: DISSIPATION_KIND, label: dataLabel(cible.label), difficulty: 'intermediaire', contexte: 'dissipation',
     stake: stakeRef('flux', 'dissipation-test', { values: { ni: cible.ni } }, cat),
     groupe: {
       membres: [lanceur, ...partenaires],
@@ -11563,7 +11587,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
+  'mouvementDeFuite', 'sauvegarde', 'absorption', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
   'localisationDeCritique', 'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
@@ -11815,6 +11839,19 @@ export const TABLES = {
         return { applique: [ligneDeTexte(ligne)] };
       }
       return { applique: [ligneDeTexte(ligne), ...reprendreApresSauvegarde(get, set, ws.suite, { sauvegarde: { sauve } })] };
+    },
+    /** L'objet qui absorbe se décharge, et la suite du coup RÉ-ENTRE à son site d'origine avec les Blessures retranchées.
+     *  ADE II 04 l.481 */
+    absorption: (get, set, step, porteur) => {
+      const a = step.absorption;
+      const de = step.de;
+      if (!a || !de?.result) return;
+      const objet = porteur?.items?.find((it) => it.uid === a.objet);
+      if (!porteur || !objet) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      const pouvoir = pouvoirDeLObjet(objet, objetDuNarratif(get().campaignNarratif, get().catalogue));
+      if (pouvoir) decharger(objet, pouvoir, get().gameTime);
+      const ligne = tr('cf.absorption', { objet: dataLabel(objet.label), name: nomDe(porteur), n: de.result.total, de: formatDice(de.spec) });
+      return { applique: [ligneDeTexte(ligne), ...reprendreApresSauvegarde(get, set, a.suite, { absorption: de.result.total })] };
     },
     /**
      * APPLIER d'une étape de la grappe de CASSE D'ARME (#1508 T3b-4) : le dé est tombé (lancé ou POSÉ),

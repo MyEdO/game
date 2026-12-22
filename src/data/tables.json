@@ -16653,5 +16653,218 @@
         ]
       }
     ]
+  },
+  {
+    "id": "talismans-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Talismans magiques",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.471-485 (p.66)"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 30,
+        "id": "talisman-pierre-d-obsidienne",
+        "label": "Pierre d’obsidienne",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "01–30",
+              "col": "Capacité",
+              "sum": "697f213388f2e91e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "pierre-d-obsidienne"
+            }
+          }
+        ]
+      },
+      {
+        "min": 31,
+        "max": 45,
+        "id": "talisman-pierre-de-l-aube",
+        "label": "Pierre de l’aube",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "31–45",
+              "col": "Capacité",
+              "sum": "c4168d06fe7a847f"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "pierre-de-l-aube"
+            }
+          }
+        ]
+      },
+      {
+        "min": 46,
+        "max": 58,
+        "id": "talisman-amulette-d-opale",
+        "label": "Amulette d’opale",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "46–58",
+              "col": "Capacité",
+              "sum": "3fa05584d8966707"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "amulette-d-opale"
+            }
+          }
+        ]
+      },
+      {
+        "min": 59,
+        "max": 65,
+        "id": "talisman-graine-de-renaissance",
+        "label": "Graine de renaissance",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "59–65",
+              "col": "Capacité",
+              "sum": "b3924e97d9956dfc"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "graine-de-renaissance"
+            }
+          }
+        ]
+      },
+      {
+        "min": 66,
+        "max": 73,
+        "id": "talisman-amulette-de-cuivre-trois-fois-beni",
+        "label": "Amulette de cuivre trois-fois-béni",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "66–73",
+              "col": "Capacité",
+              "sum": "917f74309ebe1ce5"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "amulette-de-cuivre-trois-fois-beni"
+            }
+          }
+        ]
+      },
+      {
+        "min": 74,
+        "max": 82,
+        "id": "talisman-amulette-d-argent-vertueux",
+        "label": "Amulette d’argent vertueux",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "74–82",
+              "col": "Capacité",
+              "sum": "a16721a20f4884c3"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "amulette-d-argent-vertueux"
+            }
+          }
+        ]
+      },
+      {
+        "min": 83,
+        "max": 100,
+        "id": "talisman-charme-du-voyageur",
+        "label": "Charme du voyageur",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "83–00",
+              "col": "Capacité",
+              "sum": "45a0548e63f12cc5"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "charme-du-voyageur"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

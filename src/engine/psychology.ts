@@ -41,6 +41,7 @@ import { elanDe } from './elan';
 import { featuresOf } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
 import { traitsConferes, varierLaReserve } from './talentEffects';
+import { passiveMods } from './trauma';
 import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
 import type { Flow } from './flowCore';
@@ -277,7 +278,8 @@ export function psychImmuneToFrom(self: Combatant, s: SourcePsy, channel: Id<'ps
   }
   // CRB 115 l.19 ; CRB 021 l.258
   if (elanDe(self) > 0 && immunitesPsyAvecElan(self.traits, cat).includes(channel)) return true;
-  if (featuresOf(self, cat).some(({ def, ctx }) => def.immunitePsyEnvers?.includes(channel) && specVise(ctx.spec, s, self, cat))) return true;
+  // ADE II 04 l.484 ; CRB 021 l.258
+  if (passiveMods(self, cat).some((m) => m.op.op === 'immunitePsy' && m.op.psych.includes(channel) && specVise(m.spec, s, self, cat))) return true;
   return traitsToujoursEnvers(self, s, cat).some((d) => d.immuneToFromTarget?.includes(channel));
 }
 

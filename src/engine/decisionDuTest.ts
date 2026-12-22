@@ -18,7 +18,7 @@ import { peutLancerLeTest } from './structures';
 import { dosageDe, dosesALaTaille } from './size';
 
 /** Ce que la décision lit d'un Test : le jet et sa décision, son soutien, sa menace et ses doses. */
-type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport' | 'menace' | 'doses'>;
+type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport' | 'menace' | 'doses' | 'contexte'>;
 
 /** Ce que la décision lit hors du Test. */
 export interface ContexteDuTest {
@@ -45,8 +45,8 @@ export interface DecisionDuTest {
   /** Difficulté DÉCLARÉE (LDB 12 l.166) : celle de l'attaquant figé d'un Test opposé. */
   declaree: Difficulty;
   allegePar?: CauseDAllegement;
-  /** Ce que le jet teste (LDB 12 l.7). */
-  sujet: SujetDuJet;
+  /** Ce que le jet teste (LDB 12 l.7), et son contexte. */
+  sujet: SujetDuJet & Pick<FlowTest, 'contexte'>;
 }
 
 /** Ceux dont la possession allège : le sujet seul sur un Test subi (LDB 12 l.197), sinon le groupe vivant. */
@@ -95,6 +95,6 @@ export function resoudreFlowTest(ft: TestAResoudre, ctx: ContexteDuTest): Decisi
     difficulty: allegePar ? easeDifficulty(dynamique, ft.easierIf?.steps ?? 1) : dynamique,
     declaree,
     ...(allegePar ? { allegePar } : {}),
-    sujet: { ...(ft.skill ? { skill: structuredClone(ft.skill) } : {}), ...(ft.characteristic ? { characteristic: ft.characteristic } : {}) }, // #2097
+    sujet: { ...(ft.skill ? { skill: structuredClone(ft.skill) } : {}), ...(ft.characteristic ? { characteristic: ft.characteristic } : {}), ...(ft.contexte ? { contexte: ft.contexte } : {}) }, // #2097
   };
 }

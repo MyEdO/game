@@ -664,7 +664,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const label = dataLabel(ft.label, skillLabel);
   // Test SIMPLE : `combatTestPenalty` (sur le `base` BRUT → −10 d'État compté une fois). Test OPPOSÉ : 0
   // (l'op `opposedTest` jetait `testValue` brut des deux côtés ; `testValue` porte déjà la pénalité d'État).
-  const penalty = opp ? 0 : combatTestPenalty(c, { characteristic: effectiveSkillCharKey(c, ft, undefined, cat) }, cat);
+  const penalty = opp ? 0 : combatTestPenalty(c, { skill: ft.skill?.id, characteristic: effectiveSkillCharKey(c, ft, undefined, cat), contexte: ft.contexte }, cat);
   // Test OPPOSÉ : PRÉ-JET de l'attaquant (porteur), FIGÉ, AVANT le jet du défenseur — même ordre RNG que
   // `opposedTest()` (attaquant puis défenseur). Référent = `ctx.caster` (Force du porteur).
   const attacker = opp ? ctx.caster : undefined;

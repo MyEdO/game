@@ -104,6 +104,7 @@ import { armesDuProfil, profilDArmeDuTrait, uidDeLArmeDuTrait } from './creature
 import { armourPhysiqueAt, sourceDuTraitA, userLePADuTrait } from './armourBypass';
 import { removeGrantedTrait, sameInstance } from './grantedTraits';
 import { synchroniserLesTraitsDesObjets } from './traitsDesObjets';
+import { passifsDesObjetsPortes } from './passifsDObjet';
 import { finDEffet, reconcilierLesBlessures, removeActiveEffects } from './conditions';
 import type { SourceDuFait } from './journal';
 import {
@@ -2068,13 +2069,26 @@ export function piecesPorteesA(c: Combatant, loc: HitLocation): ItemInstance[] {
   return (c.items ?? []).filter((i) => i.equipped && i.kind === 'armor' && (i.pa ?? 0) > 0 && !!i.locs?.includes(loc) && armureUtilisableA(i, loc));
 }
 
+/** Le dommage `endommager` subi par la pièce portée `piece` à `loc`, sauf si un objet porté se brise à sa place
+ *  (`briseALaPlaceDeLArmure`) : rend le fait de ce qui l'a pris. ADE II 04 l.480 */
+function subirLeDommage(c: Combatant, piece: ItemInstance, loc: HitLocation, endommager: () => void, cat: Catalogue): FaitDObjet {
+  const protecteur = passifsDesObjetsPortes(c, cat).find(({ objet, ops }) => objet !== piece && ops.some((o) => o.op === 'briseALaPlaceDeLArmure'))?.objet;
+  if (protecteur) {
+    protecteur.destroyed = true;
+    protecteur.equipped = false;
+    return faitDObjet(c, objetTenu(protecteur), 'brisee');
+  }
+  endommager();
+  return faitDObjet(c, { armure: loc }, armureUtilisableA(piece, loc) ? 'usee' : 'brisee');
+}
+
 /** Rend le fait de la pièce Bâclée brisée à `loc`. LDB 60 l.50 ; LDB 63 l.21. */
 export function casserLaPieceBaclee(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
   const piece = piecesPorteesA(c, loc).find((i) => hasQuality(i, 'bacle', cat));
   if (!piece) return null;
-  piece.usure = tableTotale(piece.locs ?? [], () => (piece.pa ?? 0) + 1);
+  const fait = subirLeDommage(c, piece, loc, () => { piece.usure = tableTotale(piece.locs ?? [], () => (piece.pa ?? 0) + 1); }, cat);
   recomputeLoadout(c, cat);
-  return faitDObjet(c, { armure: loc }, 'brisee');
+  return fait;
 }
 
 /** LDB 63 l.19, l.21, l.30 · EDO App.2 l.196 */
@@ -2087,9 +2101,9 @@ export function damageArmour(c: Combatant, loc: HitLocation, cat: Catalogue = ca
   const pieces = piecesPorteesA(c, loc);
   if (pieces.length) {
     const piece = pieces.sort((a, b) => paNette(b, loc) - paNette(a, loc))[0];
-    endommagerLaPieceA(piece, loc);
+    const fait = subirLeDommage(c, piece, loc, () => endommagerLaPieceA(piece, loc), cat);
     recomputeLoadout(c, cat);
-    return faitDObjet(c, { armure: loc }, armureUtilisableA(piece, loc) ? 'usee' : 'brisee');
+    return fait;
   }
   return userLArmureSansPiece(c, loc, cat) ? faitDObjet(c, { armure: loc }, 'usee') : null;
 }
@@ -2120,7 +2134,7 @@ function userLArmureSansPiece(c: Combatant, loc: HitLocation, cat: Catalogue): b
   return true;
 }
 
-/** Rend un fait par pièce d'armure et par Localisation endommagées, par Localisation usée d'une mutation ou d'un Trait,
+/** Rend un fait par pièce d'armure et par Localisation endommagées, par objet brisé à leur place, par Localisation usée d'une mutation ou d'un Trait,
  *  par arme portée entamée ou brisée. LDB 85 l.325, l.447 */
 export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FaitDObjet[] {
   const faits: FaitDObjet[] = [];
@@ -2128,8 +2142,7 @@ export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalo
   const portees = locs.map((loc) => ({ loc, pieces: piecesPorteesA(c, loc) }));
   for (const { loc, pieces } of portees) {
     for (const piece of pieces) {
-      endommagerLaPieceA(piece, loc);
-      faits.push(faitDObjet(c, { armure: loc }, armureUtilisableA(piece, loc) ? 'usee' : 'brisee'));
+      faits.push(subirLeDommage(c, piece, loc, () => endommagerLaPieceA(piece, loc), cat));
     }
   }
   const pieces = new Set(portees.flatMap((x) => x.pieces));
@@ -2207,11 +2220,14 @@ export function cuirAUser(c: Combatant, cat: Catalogue = catalogueDuProcessus())
 export function damageLeatherArmour(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
   const cuir = cuirAUser(c, cat);
   if (!cuir) return null;
-  if (cuir.piece) {
-    endommagerLaPieceA(cuir.piece, cuir.loc);
-    recomputeLoadout(c, cat);
-  } else userLePADuTrait(c, cuir.loc, cat);
-  return faitDObjet(c, { armure: cuir.loc }, 'usee');
+  const { piece, loc } = cuir;
+  if (!piece) {
+    userLePADuTrait(c, loc, cat);
+    return faitDObjet(c, { armure: loc }, 'usee');
+  }
+  const fait = subirLeDommage(c, piece, loc, () => endommagerLaPieceA(piece, loc), cat);
+  recomputeLoadout(c, cat);
+  return fait;
 }
 
 /** Score de dégâts approximatif pour le tri (composante fixe ; « Spécial » → 0). */

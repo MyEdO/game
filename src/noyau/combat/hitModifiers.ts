@@ -14,13 +14,13 @@
  * RE-TESTANT le `res` COURANT (`toucher`) puis écrivant ce qu'il a réécrit (`ecrire`) avant que le suivant
  * lise (un modifier qui annule déjà les Dégâts fait court-circuiter les suivants via leur propre garde
  * `res.woundsLost`). Renvoie le `res` final ; `toucheAuJet` rend le même sans rien écrire. Un modifier ne suspend
- * qu'en le DÉCLARANT (`IssueDuModifier.seuils`, `IssueDuModifier.destin`) : l'appelant ouvre la fenêtre et la chaîne
+ * qu'en le DÉCLARANT (`IssueDuModifier.seuils`, `IssueDuModifier.destin`, `IssueDuModifier.absorption`) : l'appelant ouvre la fenêtre et la chaîne
  * s'arrête ; autoKill et l'offre de Déviation Critique restent INLINE dans `applyAttackResult`, APRÈS cette chaîne.
  *
  * ORDRE (encodé par `order`, figé par `hitSaves.golden.hors-store.test`) :
  *   5 Réveil d'un dormeur → 8 Bouclier anti-flèches (le projectile est détruit AVANT d'être un coup
- *   reçu) → 10 sauvegarde « 1d10 ≥ Indice » (traits propres + Trait octroyé par un Dôme) → 20 Destin avant
- *   les Dégâts → 40 Martyr → 50 mode de touche (Perturbante, Porte-Bouclier, Beat Blade, Disarm).
+ *   reçu) → 10 sauvegarde (Sort que déjoue un objet, traits propres, Trait octroyé par un Dôme) → 20 Destin
+ *   avant les Dégâts → 30 absorption d'un objet porté → 40 Martyr → 50 mode de touche (Perturbante, Porte-Bouclier, Beat Blade, Disarm).
  */
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Jeu } from '../etat';
@@ -41,6 +41,14 @@ import { tablesPosees } from '../tablesPosees';
 import { canPushback, isMagicWeapon } from '../../engine/qualities/dispatch';
 import { COND, isOutOfAction, loseWounds, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
 import type { Applique } from '../../engine/faits';
+import type { DiceSpec } from '../../engine/dice';
+import type { SpellData } from '../../data';
+import { isDispellableSpell } from '../../engine/magic';
+import { spellIsOffensive } from '../../engine/polariteDesOps';
+import { attenuationsSubies } from '../../engine/mitigation';
+import { passifsDesObjetsPortes } from '../../engine/passifsDObjet';
+import { pouvoirDeLObjet } from '../../engine/consumables';
+import { estCharge } from '../../engine/recharge';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import { woundsFromHit } from '../../engine/woundsCalc';
 import { distanceDeCombat } from '../monde/footprint';
@@ -190,6 +198,25 @@ export function organicProjectile(w: Weapon): boolean {
   return !!w.organicProjectile;
 }
 
+/** Les seuils des objets portés de `cible` qui font échouer sur elle le Sort hostile `sort` : une Prière n'est pas un
+ *  Sort. ADE II 04 l.479 */
+export function seuilsContreLeSort(cible: Combatant, sort: SpellData, cat: Catalogue): SeuilDeSauvegarde[] {
+  if (!spellIsOffensive(sort, cat) || !isDispellableSpell(sort)) return [];
+  return passifsDesObjetsPortes(cible, cat).flatMap(({ src, ops }) => ops.flatMap((op) => (op.op === 'echecDuSortHostile'
+    ? [{ indice: op.chance, chance: true as const, source: { kind: src.kind, id: src.id }, dome: false }] : [])));
+}
+
+/** L'objet porté de `cible`, chargé, qui retranche un dé des Blessures de l'attaque qu'elle subit. ADE II 04 l.481 */
+function absorptionDeLaCible(etat: LectureDeTouche['etat'], cible: Combatant, cat: Catalogue): AbsorptionDUnObjet | undefined {
+  const resoudre = objetDuNarratif(etat.campaignNarratif, cat);
+  for (const { op, objet } of attenuationsSubies(cible, 'blessures', cat)) {
+    if (!objet) continue;
+    const pouvoir = pouvoirDeLObjet(objet, resoudre);
+    if (!pouvoir || estCharge(objet, pouvoir, etat.gameTime)) return { objet: objet.uid, dice: op.dice };
+  }
+  return undefined;
+}
+
 // ── Mode de touche ────────────────────────────────────────────────────────────────────────────────
 
 /** Ce que fait la touche réussie d'un mode : son issue, et ce qu'elle écrit ; `null` quand le mode ne joue pas sur elle
@@ -272,10 +299,18 @@ export interface HitModifierCtx {
   /** LA PORTE du choix du Destin avant les Dégâts (CRB 025 l.25) : l'appelant ouvre la fenêtre de Destin de la cible sur
    *  la touche `res` et SUSPEND sa résolution avant toute mutation. Canal REQUIS, comme `ouvrirSauvegarde`. #6166 */
   ouvrirLeDestin: (res: AttackResult) => void;
+  /** LA PORTE du dé que l'objet de la cible retranche des Blessures (ADE II 04 l.481) : l'appelant pousse l'étape de dé
+   *  sur la touche `res` et SUSPEND sa résolution. Canal REQUIS, comme `ouvrirSauvegarde`. */
+  ouvrirAbsorption: (absorption: AbsorptionDUnObjet, res: AttackResult) => void;
+  /** Les seuils qui font échouer le Sort de cette touche sur la cible (`seuilsContreLeSort`), avant les siens. */
+  seuilsDuSort?: readonly SeuilDeSauvegarde[];
   /** Un TIERS a encaissé à la place de la cible (Martyr) — l'appelant en tire ce qui ne relève pas des
    *  modificateurs (l'interruption de Focalisation vit dans `combatFlow`, que ce module n'importe pas). */
   encaisse?: (c: Combatant, pb: number) => void;
 }
+
+/** L'objet (uid) d'une cible et le dé qu'il retranche des Blessures d'une touche. */
+export interface AbsorptionDUnObjet { objet: string; dice: DiceSpec }
 
 /** Les natures d'attaque qu'une sauvegarde peut distinguer — union FERMÉE : le corps à corps, le tir,
  *  et le Projectile magique (LDB 46), qui n'est porté par aucune arme. */
@@ -283,7 +318,7 @@ export type TypeDAttaque = 'melee' | 'distance' | 'magique';
 
 /** Ce qu'un modifier lit d'une touche, sans rien écrire : l'état, les protagonistes, l'arme, la nature de l'attaque et
  *  le `res` COURANT. */
-export type LectureDeTouche = Pick<HitModifierCtx, 'attacker' | 'target' | 'weapon' | 'attaque' | 'res' | 'differe'>
+export type LectureDeTouche = Pick<HitModifierCtx, 'attacker' | 'target' | 'weapon' | 'attaque' | 'res' | 'differe' | 'seuilsDuSort'>
   & { etat: Jeu & Partial<CatalogueDeLaPartie> };
 
 /** Ce qu'un modifier fait d'une touche : le `res` réécrit ; les seuils d'une sauvegarde, ou le choix du Destin de la
@@ -293,6 +328,7 @@ export interface IssueDuModifier {
   res: AttackResult;
   seuils?: SeuilDeSauvegarde[];
   destin?: true;
+  absorption?: AbsorptionDUnObjet;
   encaisse?: { porteur: Combatant; pb: number };
   ecrire?: (ctx: Pick<HitModifierCtx, 'get' | 'set'>) => EntreeDuJournal[];
 }
@@ -300,7 +336,8 @@ export interface IssueDuModifier {
 /** Un modifier de touche = une sauvegarde NOMMÉE qui TRANSFORME `res`. `order` fixe sa position dans la séquence
  *  (l'ordre RAW est encodé par `order`). `toucher` RE-TESTE `res` et le réécrit, PUR : l'application (`runHitModifiers`)
  *  joue son écriture, la prévision (`toucheAuJet`) ne la joue pas. Un modifier ne suspend RIEN lui-même : quand il lui
- *  faut un dé, il en rend les seuils ; un choix du Destin, il le déclare (`destin`). */
+ *  faut un dé, il en rend les seuils ; un choix du Destin, il le déclare (`destin`), comme le dé d'une
+ *  `absorption`. */
 export interface HitModifier {
   id: string;
   order: number;
@@ -333,16 +370,17 @@ export interface ToucheApresModifiers {
 }
 
 /** Enchaîne les modifiers dans l'ordre `order`, chacun lisant le `res` laissé par le précédent ; `surIssue` reçoit
- *  chaque issue sans suspension et rend le `res` que lit le suivant. Un seuil ou un choix du Destin rendu ARRÊTE la
+ *  chaque issue sans suspension et rend le `res` que lit le suivant. Un seuil, un choix du Destin ou une absorption rendu ARRÊTE la
  *  chaîne et la rend suspendue. */
 function enchainer(
   lire: () => LectureDeTouche['etat'], l: Omit<LectureDeTouche, 'etat'>, surIssue: (issue: IssueDuModifier) => AttackResult,
-): { res: AttackResult; suspendu: boolean; seuils?: SeuilDeSauvegarde[]; destin?: true } {
+): { res: AttackResult; suspendu: boolean } & Pick<IssueDuModifier, 'seuils' | 'destin' | 'absorption'> {
   let res = l.res;
   for (const h of modifiersPoses()) {
     const issue = h.toucher({ ...l, etat: lire(), res });
     if (issue.seuils) return { res, suspendu: true, seuils: issue.seuils };
     if (issue.destin) return { res, suspendu: true, destin: true };
+    if (issue.absorption) return { res, suspendu: true, absorption: issue.absorption };
     res = surIssue(issue);
   }
   return { res, suspendu: false };
@@ -364,6 +402,7 @@ export function runHitModifiers(ctx: HitModifierCtx): ToucheApresModifiers {
   });
   if (fin.seuils) ctx.ouvrirSauvegarde(fin.seuils, fin.res);
   if (fin.destin) ctx.ouvrirLeDestin(fin.res);
+  if (fin.absorption) ctx.ouvrirAbsorption(fin.absorption, fin.res);
   return { res: fin.res, suspendu: fin.suspendu, consequences };
 }
 
@@ -415,15 +454,15 @@ export const TABLES = {
       // par les modificateurs après une autre fenêtre (Déviation Critique).
       id: 'ward-saves',
       order: 10,
-      toucher: ({ etat, attacker, target, weapon, attaque, res }) => {
+      toucher: ({ etat, attacker, target, weapon, attaque, res, seuilsDuSort = [] }) => {
         if (!toucheAvecPrise(res)) return { res }; // LDB 85 l.98, l.278 : « après chaque coup reçu »
         // Sauvegarde déjà tombée : on APPLIQUE son issue. « le coup est ignoré, même s'il s'agit d'un
         // critique » (LDB 85 l.98) — la ligne du dé, elle, est écrite par la porte (`cascade.lireEnSeuil`).
         if (res.sauvegarde) return { res: res.sauvegarde.sauve ? toucheSauvee(res) : res };
         const cat = catalogueDu(etat);
         const coupMagique = attaque === 'magique' || isMagicWeapon(weapon, cat) || attackHasKeyword(attacker, 'magic', cat);
-        const seuils = seuilsDeSauvegarde(etat.battle?.combatants ?? [], attacker, target, attaque, etat.scene, coupMagique, cat)
-          .map(({ thr, trait, dome }) => ({ indice: thr, source: { kind: 'trait' as const, id: trait.id }, dome }));
+        const seuils = [...seuilsDuSort, ...seuilsDeSauvegarde(etat.battle?.combatants ?? [], attacker, target, attaque, etat.scene, coupMagique, cat)
+          .map(({ thr, trait, dome }) => ({ indice: thr, source: { kind: 'trait' as const, id: trait.id }, dome }))];
         // GRAPPE DÉPENDANTE : les seuils partent ENSEMBLE à la porte, qui n'en ouvre qu'UN à la fois — le
         // suivant n'existe que si le précédent a raté, aucun dé n'est minté d'avance.
         return seuils.length ? { res, seuils } : { res };
@@ -457,6 +496,18 @@ export const TABLES = {
         if (destin === 'garde') return { res };
         const sort = 'cible' in res.issue ? res.issue.sort : undefined;
         return { res: { ...toucheSauvee(res), sansPrise: 'destin', advantageTo: null, issue: issueNiee(attacker, target, sort) } };
+      },
+    },
+    {
+      // ADE II 04 l.481 : la touche qui inflige des Blessures à la cible. Avant Martyr et le mode de touche, qui écrivent ;
+      // l'objet ne se dépense que sur la touche qu'ils laissent passer.
+      id: 'absorption-d-un-objet',
+      order: 30,
+      toucher: (l) => {
+        const { etat, target, res } = l;
+        if (res.absorption !== undefined || !toucheAvecPrise(res) || !res.woundsLost || res.autoKill || res.degatsTransferes) return { res };
+        const absorption = absorptionDeLaCible(etat, target, catalogueDu(etat));
+        return absorption && !martyrGuardOf(etat, target) && !modeDeLaTouche(l)?.() ? { res, absorption } : { res };
       },
     },
     {

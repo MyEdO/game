@@ -58,7 +58,7 @@ import type {
   SeuilDeSauvegarde,
 } from './pendings';
 import type { RollParticipant } from './rollFlowFactory';
-import { formatWardSave } from '../engine/traits/dispatch';
+import { formatWardSave, seuilAtteint } from '../engine/traits/dispatch';
 import { t } from '../i18n';
 import { refuserGeste } from './refusVisible';
 import { libelleDuReglage } from './libelles';
@@ -453,7 +453,7 @@ function lireLaTable(def: TableStepDef, decl: CascadeTableDecl, de: CascadeDeRes
 /**
  * LA LECTURE EN SEUIL d'un dé déjà tombé (#1508) — JUMELLE de `lireEnTable` : même tirage (`roulerDe`),
  * troisième lecture. Ici le total est confronté à un INDICE déclaré SUR l'étape (`CascadeDeDecl.seuil`) :
- * `total ≥ indice` → sauvé (`LDB 85 l.98`, `LDB 85 l.278`, `LDB 47 l.410`). Le TOTAL est le dé EFFECTIF,
+ * `seuilAtteint` → sauvé (`LDB 85 l.98`, `LDB 85 l.278`, `LDB 47 l.410`, `ADE II 04 l.479`). Le TOTAL est le dé EFFECTIF,
  * comme il l'est pour le lookup d'une table — la même convention pour les trois lectures.
  *
  * La LIGNE de journal est rendue ICI, à l'unique graphie du seuil (`formatWardSave`) : un dé JETÉ s'ÉCRIT,
@@ -461,13 +461,13 @@ function lireLaTable(def: TableStepDef, decl: CascadeTableDecl, de: CascadeDeRes
  * protection sans que rien ne le lui explique. PURE (aucun état lu).
  */
 export function lireEnSeuil(seuil: SeuilDeSauvegarde, de: CascadeDeResult, nom: PlayerText): { sauve: boolean; ligne: string } {
-  const sauve = de.total >= seuil.indice;
+  const sauve = seuilAtteint(seuil, de.total);
   return {
     sauve,
-    ligne: t(sauve ? 'cf.sauvegardeReussie' : 'cf.sauvegardeRatee', {
+    ligne: t(seuil.chance ? (sauve ? 'cf.sortDejoue' : 'cf.sortNonDejoue') : sauve ? 'cf.sauvegardeReussie' : 'cf.sauvegardeRatee', {
       name: nom,
       roll: de.total,
-      trait: formatWardSave(seuil.source, seuil.indice),
+      trait: formatWardSave(seuil),
       src: seuil.dome ? t('cf.sauvegardeDuDome') : '',
     }),
   };

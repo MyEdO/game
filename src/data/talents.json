@@ -1087,11 +1087,17 @@
           "note": "CRB 021 l.624"
         },
         "test": null,
-        "combat": {
-          "premierGainReduit": [
-            "brise"
-          ]
-        }
+        "combat": {},
+        "passive": [
+          {
+            "op": "premierEvite",
+            "quoi": "etat",
+            "etat": {
+              "id": "brise"
+            },
+            "periode": "rencontre"
+          }
+        ]
       }
     ]
   },
@@ -5364,11 +5370,15 @@
           "note": "CRB 021 l.258"
         },
         "test": null,
-        "combat": {
-          "immunitePsyEnvers": [
-            "peur"
-          ]
-        }
+        "combat": {},
+        "passive": [
+          {
+            "op": "immunitePsy",
+            "psych": [
+              "peur"
+            ]
+          }
+        ]
       }
     ]
   },

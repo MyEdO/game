@@ -15,7 +15,7 @@ import { resolveQualities, hasQuality, isUnbreakable } from './qualities/dispatc
 import { solideSaveThreshold, sauvegardeImperdable } from './weaponDamage';
 import { TABLE_SALVE_MISFIRE } from './artilleryMisfire';
 import type { DemandeDe } from './ops';
-import { formatWardSave, type SourceDeSauvegarde } from './traits/dispatch';
+import { formatWardSave, seuilAtteint, type SourceDeSauvegarde } from './traits/dispatch';
 import { t } from '../i18n';
 import { objetSourceDeLArme } from './weaponLoad';
 
@@ -108,8 +108,8 @@ const deSolide = (cle: string, indice: number, arme: string): DemandeDeCasse =>
 
 /** LDB 60 l.30 */
 export function ligneDeSolide(arme: string, seuil: { indice: number; source: SourceDeSauvegarde }, de: number, cat: Catalogue = catalogueDuProcessus()): string {
-  const trait = formatWardSave(seuil.source, seuil.indice, cat);
-  return t(de >= seuil.indice ? 'cf.solideResiste' : 'cf.solideSeBrise', { weapon: arme, roll: de, trait });
+  const trait = formatWardSave(seuil, cat);
+  return t(seuilAtteint(seuil, de) ? 'cf.solideResiste' : 'cf.solideSeBrise', { weapon: arme, roll: de, trait });
 }
 
 /**

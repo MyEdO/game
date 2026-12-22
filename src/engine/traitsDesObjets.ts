@@ -8,7 +8,7 @@ import { grantTrait, removeGrantedTrait } from './grantedTraits';
 import { groupesDe, groupMatch } from './groups';
 import { passifsDesObjetsPortes } from './passifsDObjet';
 import type { TraitInstance } from './statEntry';
-import { tablesDuTirage, traitsOctroyes } from './traitOctroye';
+import { traitsConferes } from './traitOctroye';
 import type { Combatant } from './types';
 
 /** Ce qu'un Trait dit de lui-même, sans son donneur. */
@@ -25,8 +25,7 @@ function traitsConferesParLesObjets(c: Combatant, cat: Catalogue): TraitInstance
   return passifsDesObjetsPortes(c, cat).flatMap(({ objet, src, ops }) => ops.flatMap((op) => {
     if (op.op !== 'grantTrait') return [];
     if (op.onlyGroups && !op.onlyGroups.some((g) => groupMatch(g, groupesDe(porteur, cat), cat))) return [];
-    if (tablesDuTirage(op).length) throw new Error(`« ${src.id} » : le Trait d'un objet porté ne tire pas sa Cible.`);
-    return traitsOctroyes(op, { lanceur: porteur, porteur, cibles: [], src }, cat).flatMap((t) => {
+    return traitsConferes(op, porteur, src, cat).flatMap((t) => {
       const cle = cleDuTrait(t);
       if (vus.has(cle)) return [];
       vus.add(cle);
