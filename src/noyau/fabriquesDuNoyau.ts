@@ -144,7 +144,7 @@ import type { sequenceCumulsDeLaManche } from './sequenceCore';
 
 /** Les actions du lexique des verbes (#3371 §3.1) : un verbe manuscrit se nomme `<action>` ou `<action><Complément>`, ou
  *  à la forme pronominale (`seRelever`). */
-type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'aider' | 'annuler' | 'approvisionner'
+type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'affronter' | 'aider' | 'annuler' | 'approvisionner'
   | 'armer' | 'asperger' | 'avancer' | 'avitailler' | 'basculer' | 'carener' | 'ceder' | 'changer' | 'chanter'
   | 'cliquer' | 'commander' | 'creer' | 'debarquer' | 'depenser' | 'deplacer' | 'deposer' | 'desarmer' | 'designer'
   | 'dissiper' | 'ecrire' | 'effacer' | 'embarquer' | 'encourager' | 'engager' | 'entrainer' | 'entrer' | 'epingler' | 'equiper'

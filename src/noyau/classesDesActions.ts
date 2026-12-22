@@ -90,6 +90,8 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   affecterAuPatron: 'invité',
   // La fouille d'un site (Lustria 84 l.44) : le siège qui tient le héros qui fouille (1ᵉʳ argument).
   fouillerLeSite: 'invité',
+  // L'infirmerie : le siège du monde ; au Test de sortie d'un État, aussi celui de son porteur (1ᵉʳ argument).
+  ouvrirLeMedecin: 'invité',
   // ═══ invité : INTERLUDE (LDB 23) — chaque Activité vise un héros (1er argument ou pending/dépôt),
   // possession validée par `intentAllowedFor`. Composer et pratiquer une Activité : `fenetreChoisir('interlude', …)`. ═══
   commanderLObjet: 'invité', deposerALaBanque: 'invité', retirerDeLaBanque: 'invité', solderLaFaveur: 'invité',
@@ -121,13 +123,13 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   reprendreLeVoyage: 'monde', fixerLaCadence: 'monde', fouillerLaPiece: 'monde', jouerAction: 'monde',
   tenterLeTest: 'monde', actionnerLaPorte: 'monde', avancerDUnPas: 'monde', pivoterLeGroupe: 'monde',
   designerLeMeneur: 'monde', fixerLaDestinee: 'monde',
-  // L'entrée du groupe sur un site et sa sortie (Lustria 84 l.9-11).
-  entrerAuSite: 'monde', quitterLeSite: 'monde',
+  // L'entrée du groupe sur un site, sa sortie (Lustria 84 l.9-11) et son combat contre la garde (Lustria 84 l.44-51).
+  entrerAuSite: 'monde', quitterLeSite: 'monde', affronterLaGarde: 'monde',
   // La création d'une compagnie (MyEdO/game#5251), le passage d'un héros d'une compagnie à une autre (#5303) et le lieu
   // de la réserve (MyEdO/game#5302) : des décisions de groupe, celles du siège du monde.
   creerLaCompagnie: 'monde', changerDeCompagnie: 'monde', installerLeMembre: 'monde',
   // Lieu et bourse du groupe : médecin, échoppe, marché terrestre, cale, port, navire.
-  ouvrirLeMedecin: 'monde', ouvrirLaBoutique: 'monde', ouvrirLeMarche: 'monde', evaluerLeVin: 'monde',
+  ouvrirLaBoutique: 'monde', ouvrirLeMarche: 'monde', evaluerLeVin: 'monde',
   deplacerLaCargaison: 'monde', ouvrirLePort: 'monde', ouvrirEntretienDuNavire: 'monde', reparerLeNavire: 'monde',
   reparerParLeGroupe: 'monde', carenerLeNavire: 'monde', installerLAmelioration: 'monde', recruterLEquipage: 'monde',
   renvoyerLEquipage: 'monde', avitaillerLeNavire: 'monde',

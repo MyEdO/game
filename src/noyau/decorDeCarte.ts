@@ -58,7 +58,7 @@ export function dansLeContour(p: Point, sommets: readonly Point[]): boolean {
 }
 
 /** Où le segment `a`–`b` croise le segment `c`–`d` : la fraction de `a` vers `b`, `undefined` sans croisement. */
-function croisement(a: Point, b: Point, c: Point, d: Point): number | undefined {
+export function croisement(a: Point, b: Point, c: Point, d: Point): number | undefined {
   if (Math.max(c.x, d.x) < Math.min(a.x, b.x) || Math.min(c.x, d.x) > Math.max(a.x, b.x) || Math.max(c.y, d.y) < Math.min(a.y, b.y) || Math.min(c.y, d.y) > Math.max(a.y, b.y)) return undefined;
   const det = (b.x - a.x) * (d.y - c.y) - (b.y - a.y) * (d.x - c.x);
   if (det === 0) return undefined;
@@ -257,7 +257,7 @@ const cercle = (c: Point, r: number) => `M${n(c.x - r)} ${n(c.y)}A${n(r)} ${n(r)
 
 /** L'enveloppe convexe des points `points` (chaîne monotone), ses sommets dans le sens des angles croissants du cadre,
  *  sans sommet aligné ni doublon : un seul sommet pour des points confondus. */
-function enveloppeConvexe(points: readonly Point[]): Point[] {
+export function enveloppeConvexe(points: readonly Point[]): Point[] {
   const tries = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
   const croix = (o: Point, a: Point, b: Point) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
   const demi = (suite: readonly Point[]) => suite.reduce<Point[]>((h, p) => {

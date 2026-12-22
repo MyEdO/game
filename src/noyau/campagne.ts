@@ -311,7 +311,7 @@ export function chapitreEnVue(s: Jeu, cle: FenetreDuJeu['cle']) {
     case 'finDeChapitre': {
       const r = s.pendingChapterRecap;
       return r && { genre: 'bilan' as const, titre: r.titre, sousTitre: r.sousTitre, px: r.px,
-        objectifs: r.objectifs, tombes: r.tombes.map((h) => h.label), lieux: r.lieux };
+        objectifs: r.objectifs, tombes: r.tombes.map((h) => h.label), lieux: r.lieux, campagne: s.campaignNarratif?.ouverture ?? null };
     }
     default: return null;
   }

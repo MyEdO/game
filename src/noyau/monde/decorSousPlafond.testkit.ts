@@ -20,7 +20,7 @@ function plafondM(scene: Scene, x: number, y: number, z: number): number | undef
   for (const zz of dessus) if (tileAt(scene, x, y, zz) !== 'vide') return heightAt(scene, x, y, zz);
   let toit: number | undefined;
   for (const nappe of resolveNappes(scene).values()) {
-    if (!massCovers(nappe.mass, nappe.cells, x, y, z)) continue;
+    if (!massCovers(nappe, nappe.cells, x, y, z)) continue;
     const coins = [{ x, y }, { x: x + 1, y }, { x, y: y + 1 }, { x: x + 1, y: y + 1 }];
     toit = Math.min(toit ?? Infinity, ...coins.map((v) => fieldHeightAt(nappe.field, v)));
   }

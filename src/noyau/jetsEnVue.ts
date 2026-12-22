@@ -936,7 +936,7 @@ function opposeBinaire(
 /** La cible qu'annonce, avant le jet, le lecteur de ligne que le résolveur jette (`ligneDuTestNomme`)
  *  sur l'acteur `id` ; `null` sans lui. */
 function cibleDuLecteur(s: Jeu, id: string, lire: (c: Combatant) => { target: number }): number | null {
-  const c = actorIn(s, id);
+  const c = porteurParId(s, id);
   return c ? lire(c).target : null;
 }
 
@@ -1103,7 +1103,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
   corruption: (s, cat) => {
     const p = s.pendingCorruption;
     if (!p) return null;
-    const hero = actorIn(s, p.heroId);
+    const hero = porteurParId(s, p.heroId);
     const gain = gainDeLExposition(p);
     const fait = hero && gain > 0 ? faitDuGainDeCorruption(s, hero, gain, cat) : null;
     const libelle = refLabel('skills', p.test.skill, undefined, cat);

@@ -353,7 +353,7 @@
     "label": "Utiliser un objet",
     "icon": "action/consommer",
     "surface": "gestes",
-    "gate": "toujours",
+    "gate": "consommable-prenable",
     "run": "utiliserLObjet",
     "candidates": "consommables",
     "coutAction": "gratuit",

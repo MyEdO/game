@@ -171,18 +171,18 @@ describe('Condition de possession d’un objet', () => {
     const scene = addTrigger(sceneNeuve, { x: 0, y: 0, w: 1, h: 1 }).scene;
     const when = condition(objet.id);
     const declencheur = { ...scene.triggers[0], when };
-    const narratif = { ...emptyNarratif(), objets: [objet], cloture: { when, titre: 'Fin du chapitre' } };
+    const narratif = { ...emptyNarratif(), objets: [objet], clotures: [{ id: 'fin-du-chapitre', when, titre: 'Fin du chapitre' }] };
     const projet = { type: 'projet', id: 'sonde', label: 'Projet de sonde', maison: 'Sonde', versionContenu: 1, scenes: [{ ...scene, triggers: [declencheur] }], narratif };
     const cadre = { scene, projet, source: { manifeste: null, chapitres: {} }, catalogue: CAT };
 
     expect(parserSousCatalogue(projetSchema, projet, CAT).error?.issues).toBeUndefined();
     expect(jugerSousCatalogue(CAT, () => mesureDuParse(projetSchema, projet)).reperes.filter((r) => r.type === 'local:narratif.objets').map((r) => r.path)).toEqual([
       ['scenes', 0, 'triggers', 0, 'when', 'objet', 'id'],
-      ['narratif', 'cloture', 'when', 'objet', 'id'],
+      ['narratif', 'clotures', 0, 'when', 'objet', 'id'],
     ]);
     expect(parserSousCatalogue(projetSchema, { ...projet, narratif: { ...narratif, objets: [] } }, CAT).error?.issues).toEqual([
       expect.objectContaining({ path: ['scenes', 0, 'triggers', 0, 'when', 'objet', 'id'] }),
-      expect.objectContaining({ path: ['narratif', 'cloture', 'when', 'objet', 'id'] }),
+      expect.objectContaining({ path: ['narratif', 'clotures', 0, 'when', 'objet', 'id'] }),
     ]);
 
     const chemin = ['when', 'objet', 'id'];

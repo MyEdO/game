@@ -1,6 +1,6 @@
 /**
  * Les saisies du kit (#5220) : le choix parmi quelques valeurs nommées, le champ de texte, la liste à choisir et la case
- * à cocher (MyEdO/game#5805). Chaînes HTML que dessinent `kit.css` et, pour la dernière, `page.css`.
+ * à cocher (MyEdO/game#5805). Chaînes HTML que dessine `saisies.css`.
  */
 import { esc, picto, type DessinDIcone } from './kit';
 import { ligneDeListe, puce } from './listes';
@@ -12,13 +12,13 @@ export const segments = (options: (readonly [string, string, (string | null)?])[
 
 /** Saisir un texte : le libellé de rubrique s'il y en a un, le champ, sa `valeur` ou l'`attente` d'un champ vide ;
  *  `nature` : un texte d'une ligne, un nombre, ou un texte sur plusieurs `lignes` ; `enSaisie` : l'état que dessinent
- *  les maquettes d'un champ d'une ligne qu'on est en train de remplir, un curseur fixe au bout de sa valeur (le jeu a
- *  le curseur natif). */
+ *  les maquettes d'un champ d'une ligne qu'on est en train de remplir, un curseur fixe au bout de sa valeur ou de son
+ *  attente (le jeu a le curseur natif). */
 export const champ = (libelle: string, attrs: string, { valeur = '', attente = '', nature = 'texte' as 'texte' | 'nombre' | 'lignes', enSaisie = false } = {}) =>
   `<label class="champ${enSaisie ? ' en-saisie' : ''}" data-primitive="champ">${libelle ? `<span class="rubrique">${libelle}</span>` : ''}${nature === 'lignes'
     ? `<textarea ${attrs} placeholder="${esc(attente)}">${esc(valeur)}</textarea>`
     : `<input type="${nature === 'nombre' ? 'number' : 'text'}" ${attrs} value="${esc(valeur)}" placeholder="${esc(attente)}">`}${
-    enSaisie ? `<span class="valeur-saisie" aria-hidden="true">${esc(valeur)}<i class="curseur-texte"></i></span>` : ''}</label>`;
+    enSaisie ? `<span class="valeur-saisie${valeur ? '' : ' attente'}" aria-hidden="true">${esc(valeur || attente)}<i class="curseur-texte"></i></span>` : ''}</label>`;
 
 /** Écrire un code de `n` caractères : son `libelle`, une case par caractère de sa `valeur`, sur le champ qui le porte et
  *  que son étiquette vise au clic (`ecrireLeCode`). */
@@ -205,7 +205,7 @@ function choisirLe(liste: HTMLElement, bouton: HTMLElement): void {
 }
 
 /** Choisit au clavier la ligne tenue : une entrée, ou un groupe qu'elle ouvre ; sans ligne tenue, la saisie d'une liste
- *  `libre`, ou le premier résultat du filtre. */
+ *  `libre` (l'entrée qu'elle nomme, sinon son texte), ou le premier résultat du filtre. */
 function valider(d: Deroulee): void {
   const l = lignes(d, d.colonne)[d.rang];
   if (l && 'groupe' in l) return entrer(d);
@@ -213,8 +213,9 @@ function valider(d: Deroulee): void {
   if (l) return void panneau.querySelector<HTMLElement>(`.entree[data-col="${d.colonne}"][data-ligne="${d.rang}"]`)!.click();
   const texte = champDe(d.liste).value.trim();
   if (d.liste.hasAttribute('data-libre') && texte) {
-    panneau.insertAdjacentHTML('beforeend', `<button type="button" hidden data-libre ${d.liste.dataset.attrs} data-k="${esc(texte)}"></button>`);
-    return void panneau.querySelector<HTMLElement>('[data-libre]')!.click();
+    const nommee = aPlat(d.arbre, []).find((x) => pourLeFiltre(x.entree.nom) === pourLeFiltre(texte))?.entree;
+    panneau.insertAdjacentHTML('beforeend', `<button type="button" hidden ${nommee ? nommee.attrs ?? '' : 'data-libre'} ${d.liste.dataset.attrs} data-k="${esc(nommee?.cle ?? texte)}"></button>`);
+    return void (panneau.lastElementChild as HTMLElement).click();
   }
   if (d.filtre && lignes(d, 0).length) {
     tenir(d, 0, 0, false);
@@ -312,7 +313,7 @@ export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElem
   addEventListener('resize', () => replier(true));
 }
 
-/** Cocher : la case du kit, son `libelle` à côté, `attrs` sur la case native (cachée), `cochee` son état, `coche` le
- *  dessin `interface/fait`. */
-export const caseACocher = (libelle: string, attrs: string, { cochee = false, coche }: { cochee?: boolean; coche: DessinDIcone }) =>
-  `<label class="case-a-cocher" data-primitive="caseACocher"><input type="checkbox" ${attrs}${cochee ? ' checked' : ''}><i class="trou">${picto(coche, 14)}</i><span>${libelle}</span></label>`;
+/** Une case à cocher : son `libelle`, ses `attrs` sur la case native, cochée ou non, le dessin de sa `coche`
+ *  (`interface/fait`) ; `gain` : ce qu'elle octroie, au bout ; `refus` : fermée, sa raison en bulle. */
+export const caseACocher = (libelle: string, attrs: string, { cochee = false, coche, gain = '', refus = '' }: { cochee?: boolean; coche: DessinDIcone; gain?: string; refus?: string }) =>
+  `<label class="case-a-cocher" data-primitive="caseACocher"${refus ? ` data-bulle="${refus}"` : ''}><input type="checkbox" ${attrs}${cochee ? ' checked' : ''}${refus ? ' disabled' : ''}><i class="trou">${picto(coche, 13, '', 2.8)}</i><span>${libelle}</span>${gain ? `<b class="chiffres">${gain}</b>` : ''}</label>`;

@@ -8,21 +8,20 @@
  * Le moteur garde son contrat (`engine/conditions.ts`, « Absent ⇒ aucune réaction ») : c'est le noyau
  * qui garantit la pose, ici.
  */
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Get, Set } from './flowTypes';
-import type { Jeu } from './etat';
-import { sequellesDuTest } from '../engine/sequellesDuTest';
-import { effectiveSkillCharKey } from '../engine/skills';
-import { setConditionGainedHook, drDesTestsBruts, activeDRDuBras, finDEffet, removeActiveEffects } from '../engine/conditions';
+import {
+  setConditionGainedHook,
+  finDEffet,
+  removeActiveEffects,
+} from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
 import { nomDuSujetDeCarte } from './worldMap';
 import { poserLeLecteurDeFaction } from '../engine/groups';
-import { avecSource, poserLObservateurDesJets, poserLeModulateurDesJets, type JetDeTest, type Cible, type ModulateurDesJets } from '../engine/tests';
+import { poserLObservateurDesJets, poserLeModulateurDesJets, type JetDeTest, type Cible, type ModulateurDesJets } from '../engine/tests';
 import { avantageDuTest } from '../engine/reverseToken';
-import { sommeDesModificateursDR, type ReverseQuery } from '../engine/types';
-import { ecrireActeur, porteurParId } from './monde/combatants';
+import { ecrireActeur } from './monde/combatants';
 import { bus, EVT } from './bus';
 import { chargeDuJet } from './jetsEnVue';
 import { nomEnVue } from './visionDuGroupe';
@@ -30,9 +29,8 @@ import { factionDuMembre } from './compagnies';
 import { setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
 import { handleConditionGained } from './combat/triggeredTest';
+import { apportsDuPorteur, porteurDuJet } from './soldeDuJet';
 import { poserLesTables, retirerLesTables, type TablesDuJeu } from './tablesPosees';
-import { sourcesDeMonture } from './mount';
-import { drDuPorteur } from './ligneDeJet';
 
 /** Un propriétaire branché : son état, et ce qui garde et retire les singletons qu'il a posés hors du branchement. */
 export interface Branchement {
@@ -58,34 +56,18 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   setClotureDeCascade((done) => dispatchCascadeDone(get, set, done));
 }
 
-/** L'Activité d'interlude que le héros `heroId` jette : celle du porteur de son jet d'Activité ou du Flow qu'il porte. */
-const activiteJetee = (s: Jeu, heroId: string): string | undefined =>
-  [{ heroId: s.pendingActivity?.heroId, activite: s.pendingActivity?.activityId }, s.pendingTest?.porteur].find((p) => p?.heroId === heroId)?.activite;
-
-/** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), lus sur l'état sous son catalogue : entre
- *  deux aventures tant qu'un intermède est ouvert, sur l'Activité que le porteur jette, et les sources que porte la
- *  cible, celles de sa monture comprises (`sourcesDeMonture`), seules comptées quand le porteur n'est pas résolu ; les
- *  jetons à usage unique qui ont servi lui sont retirés (`removeActiveEffects`), leur fin dite au journal. Les sources
- *  de la monture restent sur le jet, même à solde nul.
- *  Les DR des États et des passifs d'un Test hors attaque et parade (`drDuPorteur`), que leur composition range
- *  sinon. CRB 024 l.50-54, l.140 ; CRB 037 l.13 ; CRB 032 l.55 ; CRB 042 l.13 ; CRB 087 l.85 */
+/** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), et ce qu'il y apporte (`apportsDuPorteur`),
+ *  lus sur l'état sous son catalogue ; les jetons à usage unique qui ont servi lui sont retirés (`removeActiveEffects`),
+ *  leur fin dite au journal. Les sources du porteur restent sur le jet, même à solde nul. CRB 024 l.50-54 */
 function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible): ReturnType<ModulateurDesJets> {
-  if ('puissance' in jet.teste) return undefined;
+  const { teste } = jet;
+  if ('puissance' in teste) return undefined;
   const s = get();
-  const c = jet.porteur === null ? null : porteurParId(s, jet.porteur) ?? null;
+  const c = porteurDuJet(s, jet);
   if (!c && !cible.sources.length) return undefined;
-  const atteintes = c?.traumas?.some((t) => t.crb) || c?.activeEffects?.some((e) => e.testModHand && e.testModDR);
-  const carac = c ? effectiveSkillCharKey(c, jet.teste, undefined, s.catalogue) : undefined;
-  const effets = c && atteintes ? sequellesDuTest(c, entreeDe('skills', jet.teste.skill?.id, s.catalogue), carac, cible.combat) : undefined;
-  const cibleM = c ? [...sourcesDeMonture(s, c, s.catalogue), ...(effets?.sources ?? [])].reduce(avecSource, cible) : cible;
+  const { cible: cibleM, q, dr, echec } = apportsDuPorteur(s, { ...jet, teste }, c, cible);
   const sources = cibleM === cible ? {} : { sources: cibleM.sources };
-  const activite = c ? activiteJetee(s, c.id) : undefined;
-  const q: ReverseQuery = { ...jet.teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) };
-  if (effets?.echec) return { roll, dr: 0, solde: 0, echec: true, ...sources };
-  const bras = effets?.prise;
-  const dr = (c ? drDesTestsBruts(c, q) : 0) + (effets?.dr ?? 0)
-    + (c && (bras?.weaponHand || bras?.deuxMains) ? activeDRDuBras(c, bras) : 0)
-    + (c && !cible.combat ? sommeDesModificateursDR(drDuPorteur(c, { ...jet, teste: jet.teste }, s.catalogue)) : 0);
+  if (echec) return { roll, dr: 0, solde: 0, echec: true, ...sources };
   const m = avantageDuTest(c, q, roll, cibleM, s.catalogue);
   if (!m) return cibleM === cible && !dr ? undefined : { roll, dr: 0, sequelles: dr, solde: 0, ...sources };
   const consommes = new Set(m.consommes.map((e) => (c?.activeEffects ?? []).indexOf(e)));

@@ -28,6 +28,7 @@
 import { estObjet } from '../../../src/lib/objet.mjs';
 import { NOMS_DES_FORMES_DE_TETE, type FormeDeTete } from '../../../src/lib/formesDeTete.ts';
 import { parseHex } from '../../../src/lib/couleurHex.ts';
+import { NOEUD_SELON } from '../../../src/lib/variantesDeModele.ts';
 import {
   ecartsDeCleDElement,
   emplacementDePiece,
@@ -131,14 +132,6 @@ type DomaineSelon = 'ameliorations' | 'saisons';
 /** Par domaine de `selon`, ce qu'une de ses clés change dans l'élément, outre ses nœuds : les postes qu'offre une
  *  Amélioration (si l'élément offre des postes), la palette d'une saison. */
 const EFFETS_SELON: Readonly<Record<DomaineSelon, readonly string[]>> = { ameliorations: ['postes'], saisons: ['palette'] };
-
-/** Les nœuds d'un élément qui changent selon une clé de `selon` : montrés seulement `avec` elle active (Amélioration
- *  montée, saison du jeu), ou `sans`. */
-const GENRES_SELON = ['avec', 'sans'] as const;
-type GenreSelon = (typeof GENRES_SELON)[number];
-/** Le nom du nœud de genre `genre` selon la clé `cle` de `selon`. */
-export const noeudSelon = (genre: GenreSelon, cle: string): string => `${genre}-${cle}`;
-const NOEUD_SELON = new RegExp(`^(${GENRES_SELON.join('|')})-(.+)$`);
 
 type Rien = Record<never, never>;
 type Liste = readonly string[];

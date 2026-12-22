@@ -18,7 +18,7 @@ import type { CibleMesuree } from '../engine/tests';
 import type { Scene } from './monde/scene';
 import type { Pt } from './monde/path';
 import type { CampsDeLaRencontre } from './compagnies';
-import type { IdDeCombattant, IdDeHeros, IdDePossession, IdDEntiteDeScene, IdDeTireurRapide, IdDIntention } from './designations';
+import type { IdDeCombattant, IdDeHeros, IdDePossession, IdDEntiteDeScene, IdDeFouille, IdDeTireurRapide, IdDIntention } from './designations';
 import type { OpenRestOpts } from './restFlow';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { BattleClickOpts, OptionsDuClic } from './targetingModes';
@@ -56,8 +56,9 @@ export interface MachinerieDuNoyau {
   avancerLeTemps: (minutes: number) => void;
   // ── Lancement de scène ──
   /** `narratif` : couche narrative du projet, posée AVANT l'entrée en scène — la Psychologie à la
-   *  rencontre y résout les presets de PNJ (#1882). Absente = couche vidée. */
-  lancerLaScene: (scene: Scene, narratif?: NarratifBlock) => void;
+   *  rencontre y résout les presets de PNJ (#1882). Absente = couche vidée. `heure` : minute du jour où l'état neuf
+   *  s'ouvre, le jour de `campaignStart` ; absente = l'heure de `campaignStart`. */
+  lancerLaScene: (scene: Scene, narratif?: NarratifBlock, heure?: number) => void;
   /** Enregistre plusieurs scènes (projet multi-scènes) puis démarre l'entrée. `worldMap` = carte du
    *  monde du projet (#T2, projet v2) — null/absent : pas de voyage dans ce projet. */
   chargerLeProjet: (paquet: PaquetALancer) => void;
@@ -92,6 +93,9 @@ export interface MachinerieDuNoyau {
   /** Lance le combat de la rencontre `encounterId` ; `opts.camps`, les compagnies qui en tiennent les camps (#5252,
    *  MyEdO/game#5753). */
   lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: { noSurprise?: boolean | 'groupe'; camps?: CampsDeLaRencontre }) => void;
+  /** La garde ou les poursuivants de l'Activité `fouille` sont franchis (Effet `franchirLaGarde`) : une poursuite répondue, ou
+   *  la voie du site libre jusqu'à la vague suivante. Lustria 84 l.44-51, 85 l.27-51 ; MyEdO/game#7442 */
+  franchirLaGarde: (fouille: IdDeFouille) => void;
   /** Amorce une bataille de masse et bascule sur sa vue. */
   amorcerLaBataille: (spec: MassBattleSpec) => void;
   /** Passe de la phase pré-bataille (Discours/Planification) aux Rounds de bataille. */
