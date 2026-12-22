@@ -39,7 +39,7 @@
 // l'utilisateur (identité, signature, proxy, identifiants) fait foi.
 import { etatDuDemiRetire, mesurerProtectionWorktree, relierFichierGit, retirerResiduelVide } from './protectionWorktree.mjs'
 import { natureDuChemin } from './natureDuChemin.mjs'
-import { MARQUE_RACINE_MESUREE, normaliserRequeteMesuree, porteUnControle, verifierRequeteMesuree } from './requeteMesuree.mjs'
+import { MARQUE_RACINE_MESUREE, environnementDeLecture, normaliserRequeteMesuree, porteUnControle, verifierRequeteMesuree } from './requeteMesuree.mjs'
 import { Buffer } from 'node:buffer'
 import { spawn as spawnAsync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
@@ -372,7 +372,7 @@ export function relireRequeteMesuree(depot, requete) {
   if (rel === '..' || rel.startsWith('../') || rel.startsWith('..\\') || isAbsolute(rel)) throw new TypeError('requête Git mesurée : cwd hors racine')
   const args = requete.args.map((a) => a.replaceAll(MARQUE_RACINE_MESUREE, resolve(hote.cwd).replace(/\\/g, '/')))
   const env = typeof hote.env === 'function' ? hote.env() : hote.env
-  const vu = feinteDeGit(env ?? process.env, args, 'relireRequeteMesuree') ?? lancer('git', args, { ...hote, cwd, env, timeout: 60_000 })
+  const vu = feinteDeGit(env ?? process.env, args, 'relireRequeteMesuree') ?? lancer('git', args, { ...hote, cwd, env: environnementDeLecture(env ?? process.env), timeout: 60_000 })
   if (vu.error || vu.signal || vu.status === null) throw new GitIndisponible(indisponible('requête Git mesurée sans résultat', { diagnostic: vu }))
   return normaliserRequeteMesuree(hote.cwd, { ...requete, status: vu.status, stdout: vu.stdout, stderr: requete.canal === 'stdout' ? '' : vu.stderr })
 }
@@ -447,7 +447,7 @@ function interroger(depot, args, { entree, timeout, options = OPTIONS_DE_L_HOTE,
   const { cwd, spawn, attendre } = lanceurDe(depot)
   const argv = [...options, ...args]
   const site = `git ${args[0]}`
-  const envDeBase = { ...(environnement ?? process.env), LC_ALL: 'C' }
+  const envDeBase = environnementDeLecture(environnement ?? process.env)
   const envDeLaCommande = index === undefined ? envDeBase
     : index === INDEX_DU_DEPOT ? sansIndexEmprunte(envDeBase)
     : { ...envDeBase, GIT_INDEX_FILE: index }
