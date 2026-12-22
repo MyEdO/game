@@ -25,7 +25,17 @@ import {
 } from './visionDuGroupe';
 import type { NomDIndividu } from '../engine/psych/ciblage';
 import type { ChampDeReserve } from '../engine/faits';
-import { CHAR_KEYS, CHAR_LABELS, LOCALISATIONS_DE_COUP, locationLabel, type CharKey, type Combatant, type Destinee, type HitLocation, type ItemInstance } from '../engine/types';
+import {
+  CHAR_KEYS,
+  CHAR_LABELS,
+  LOCALISATIONS_DE_COUP,
+  locationLabel,
+  type CharKey,
+  type Combatant,
+  type Destinee,
+  type HitLocation,
+  type ItemInstance,
+} from '../engine/types';
 import { caracInitiale, charModLines, effectiveArmourAt, effectiveChar, forceDuPorteur } from '../engine/characteristics';
 import { chargeSurLeMouvement, effectiveMovement, mouvementSansCharge } from '../engine/encumbrance';
 import { isVehicle } from '../engine/coque';
