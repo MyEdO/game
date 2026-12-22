@@ -189,12 +189,13 @@ describe('Panne de Vapeur — chaque dé est une étape de la journée (MDG 12 l
     expect(perdus, 'la journée entière').toBe(MILLES);
   });
 
-  it('personne ne sait relancer le moteur : le refus est dit, le moteur reste arrêté (LDB 09 l.30)', () => {
-    jusquALaPanne('perte-de-pression', 'mer-panne-de-vapeur');
+  it.each(['perte-de-pression', 'feu-eteint'])('« %s », personne ne sait relancer le moteur : le refus est dit, le moteur reste arrêté (LDB 09 l.30)', (id) => {
+    jusquALaPanne(id, 'mer-panne-de-vapeur');
     const plan = get().travelPlan!;
     set({ party: get().party.map((h) => ({ ...h, skills: (h.skills ?? []).filter((s) => s.id !== 'metier') })), travelPlan: { ...plan, sea: { ...plan.sea!, milesToday: MILLES } } });
     const depuis = get().journal.length;
     avanceEtapeCascade(get, () => 1);
+    while (get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind === 'mer-redemarrage') avanceEtapeCascade(get, () => 1);
     expect(get().journal.slice(depuis)).toContainEqual(expect.objectContaining({ sorte: 'refus', raison: refusPersonneNePeutTenter({ skill: { id: 'metier', spec: 'ingenieur' } }) }));
     expect(get().travelPlan!.sea!.milesToday).toBe(0);
   });
