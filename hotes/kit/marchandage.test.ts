@@ -57,7 +57,7 @@ it('le marchand peut réussir son jet sans que le panneau tranche le duel, et le
     ...z, 'fenetre.corps': [adversaire, testeur, ligne('jets/0/drNet', 'DR net +1')],
   }, d, { lot: 'Laine <fine>', prix: '2 CO' }));
   expect(page.textContent).toContain('Laine <fine>');
-  expect(page.textContent).toContain('Soutien');
+  expect(page.querySelector('.seuil-du-jet [data-bulle]')?.getAttribute('data-bulle')).toBe('Soutien +1');
   expect(page.querySelector('[data-place="fenetre/centre"]')?.textContent).toContain('DR net +1');
   expect([...page.querySelectorAll('[data-primitive="sceau"]')].map((e) => e.textContent)).toEqual(['05', '23']);
   expect([...page.querySelectorAll('#suites [data-jeu]')].map(jeuDuClic)).toEqual(gestes.map((g) => g.jeu));

@@ -260,7 +260,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
       expect(offres(H, 'intimider').map((o) => o.gate.ok), 'prémisse : ouvert').toEqual([true]);
       vif(E).dead = true;
-      expect(offres(H, 'intimider').map((o) => o.gate)).toEqual([{ ok: false, reason: 'aucun adversaire en vue à intimider' }]);
+      expect(offres(H, 'intimider').map((o) => o.gate)).toEqual([{ ok: false, reason: { motif: 'noIntimiderTarget' } }]);
     });
   });
 });

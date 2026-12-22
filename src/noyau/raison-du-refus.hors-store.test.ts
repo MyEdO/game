@@ -20,7 +20,13 @@ import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { bandStep, monoStep, rollStep } from './rollSeam';
 import { combatStakeRef } from '../data';
-import { CHAR_LABELS, type Combatant } from '../engine/types';
+import { CHAR_LABELS, type Combatant, type Weapon } from '../engine/types';
+import { attackPlan, firedAttackBlock, heldGroundStanceBlock } from './combatFlow';
+import { refusActionDepensee, refusEngage, refusSetDejaChange } from './refusDuTour';
+import { refusDEmpoignade, refusDuPrixDeLEmpoignade, selectedAttackOption } from './combatManeuvers';
+import { refusDAttaque } from './targetingModes';
+import { setEngaged } from '../engine/engagement';
+import { cleDeLaPriseResolue } from '../engine/grapple';
 import { applyEffects } from './combatEffects';
 import { amorcerLaBataille } from './massBattleFlow';
 import { startGroundPursuit } from './pursuitFlow';
@@ -38,7 +44,9 @@ import { refusComposition, refusDeLancer, refusDeMettreEnReserve } from './party
 import { refusDuBudget } from './creation/engagement';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { nomDuSiege, refusDAttribuerLeHeros, refusDuSiegeMJ } from './sieges';
-import { ACTION_GATES, refusDeFocalisation } from './actionRegistry';
+import { ACTION_GATES, actionGate, etatDeLaBarre, refusDeFocalisation, refusDuGeste } from './actionRegistry';
+import { nomEnVue } from './visionDuGroupe';
+import type { GesteDuNoyau } from './actionsDuNoyau';
 import { focusWindLabel, isArcaneSpell } from '../engine/magic';
 import { garanti } from '../lib/garanti';
 
@@ -136,6 +144,11 @@ describe('le moteur rend la raison, la table la rédige', () => {
     ]);
   });
 
+  it('les Compétences d’espèce à choisir se disent sans leur second quota quand il est nul', () => {
+    expect([humanizeRefus({ motif: 'competencesDEspece', plus5: 3, plus3: 3 }), humanizeRefus({ motif: 'competencesDEspece', plus5: 3, plus3: 0 })])
+      .toEqual([t('refus.competencesDEspece', { plus5: 3, plus3: 3 }), t('refus.competencesDEspece.a5', { plus5: 3 })]);
+  });
+
   it('le grappin retenu rédige sa raison de pose par la même table', () => {
     const fait = { genre: 'retenue', coque: nomDe(combattantDeTest({ id: 'aigle', label: 'L’Aigle' })), refus: 'echouage' } as const;
     expect(redigerLEntree({ sorte: 'grappin', fait })).toBe('L’Aigle reste en place au bout de ses lignes de grappin : L’Aigle ne passe pas : sa coque s’échouerait.');
@@ -164,6 +177,21 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   craftRefused: [{ raison: { motif: 'talentMax' } }],
   orderRefused: [{ raison: { motif: 'talentMax' } }],
   ordreRefuse: [{ compagnie: MULE, raison: { motif: 'groupeTropCharge' } }],
+  bourseSousPlancher: [{ plancher: { gold: 88, silver: 0, brass: 0 } }],
+  bradageRefuse: [{ cargaison: { id: 'bois-mer' } }],
+  dumpRefused: [{ cargaison: { id: 'bois-mer' } }],
+  vivreHorsVente: [{ vivre: { id: 'biere-chope' } }],
+  roleSansSolde: [{ role: { id: 'timonier' } }],
+  aucunABord: [{ role: { id: 'timonier' } }],
+  upgradeIsTrait: [{ amelioration: { id: 'ancre' } }],
+  upgradeNoPrice: [{ amelioration: { id: 'ancre' } }],
+  upgradeEmbedded: [{ amelioration: { id: 'ancre' } }],
+  upgradeNeedsShipyard: [{ amelioration: { id: 'ancre' } }],
+  challengerAbsent: [{ jeu: { id: 'dominos' } }],
+  adversaireAbsent: [{ jeu: { id: 'dominos' } }],
+  equipeSansCoequipier: [{ jeu: { id: 'dominos' } }],
+  coequipierHorsEquipe: [{ jeu: { id: 'dominos' } }],
+  coequipierSansProfil: [{ jeu: { id: 'dominos' }, profil: { id: 'humain' } }],
   budgetDeLaRecrue: [{ carriere: { id: 'chasseur' }, raison: { motif: 'budgetInvalide', px: 1, argent: { gold: 0, silver: 0, brass: 0 } } }],
   repartitionDesPoints: [{ raison: { motif: 'pointsManquants', car: 'force-mentale' } }],
   advancedSkillOutOfCareer: [{ qui: HILDA, competence: { id: 'savoir' } }],
@@ -175,7 +203,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   planHorsCarriere: [{ plan: { id: 'alchimiste' }, carriere: { id: 'chasseur' } }],
   aucuneEspece: [{ carriere: { id: 'chasseur' } }],
   noFocusSkill: [{ qui: HILDA, sort: { id: 'drain' } }, { qui: HILDA, sort: { id: 'boule-de-feu' } }],
-  offreAbsente: [{ action: { id: 'pied-a-terre' } }],
+  offreAbsente: [{ action: { id: 'pied-a-terre' } }, { action: CALFATAGE }, { action: null }],
   pasAvecLeGroupe: [{}, { geste: 'embarquer' }],
   pointsManquants: [{ car: 'force-mentale' }],
   pointsSousLeMinimum: [{ car: 'force-mentale', min: 4 }],
@@ -183,6 +211,23 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   stateLockFlee: [{ qui: HILDA, etat: { id: 'brise' } }],
   componentArcaneOnly: [{ sort: { id: 'drain' } }],
   horsListes: [{ sort: { id: 'drain' } }],
+  horsImprimes: [{ sort: { id: 'drain' } }],
+  parcoursNiveauInconnu: [{ carriere: 'medecin', niveau: 5 }],
+  parcoursTalentsHorsParcours: [{ carriere: 'medecin' }],
+  parcoursCompetencesHorsParcours: [{ carriere: 'medecin' }],
+  parcoursTalentNonOffert: [{ ref: 'chirurgie', carriere: 'medecin' }],
+  parcoursCompetenceSansEmplacement: [{ competence: 'savoir', carriere: 'medecin' }],
+  parcoursDotationSansEmplacement: [{ adresse: 'dotation/0', carriere: 'medecin', niveau: 1 }],
+  parcoursDotationHorsValeurs: [{ valeur: 'rapiere', adresse: 'dotation/0' }, { valeur: 3, adresse: 'dotation/0' }],
+  ficheEspeceInconnue: [{ espece: 'absente' }],
+  ficheVarianteNonOfferte: [{ variante: 'absente' }],
+  ficheTalentAuDelaDuMaxi: [{ ref: 'petit' }],
+  baremePosteFixe: [{ poste: 'survie', px: 50 }],
+  baremeHorsFourchette: [{ poste: 'bonus', min: 25, max: 50 }],
+  carriereInconnue: [{ id: 'absente' }],
+  especeInconnue: [{ id: 'absente' }],
+  especeSansCarriere: [{ espece: { id: 'humains-reiklander' }, carriere: { id: 'alchimiste' } }],
+  ordresPoids: [{ but: 'chasser', poids: -0.5 }],
   sansApprenti: [{ sort: { id: 'drain' } }],
   projectileSansCible: [{ sort: { id: 'drain' } }],
   sansLigneDeVue: [{ sort: { id: 'drain' } }],
@@ -193,6 +238,12 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   grimoireRefuse: [{ qui: HILDA, sort: { id: 'drain' } }],
   spellUnknown: [{ qui: HILDA, sort: { id: 'drain' } }],
   sortHorsDePortee: [{ sort: { id: 'drain' }, portee: 12 }],
+  zoneHorsDePortee: [{ sort: { id: 'drain' }, portee: 6 }],
+  binomeAuBouclier: [{ bouclier: DAGUE, tientLeBouclier: true }, { bouclier: DAGUE, tientLeBouclier: false }],
+  defenseNonGagnee: [{ geste: 'riposte' }, { geste: 'degats' }, { geste: 'repousser' }],
+  elanInsuffisant: [{ qui: HILDA, cout: 2, avantage: 1 }],
+  bordeeNoArc: [{ navire: MULE, cote: 'babord' }],
+  tirHorsArc: [{ arme: DAGUE, cote: 'babord' }],
   enCombat: [{ effet: 'startMassBattle' }],
   regleEteinte: [{ regle: { id: 'interlude-actif' } }],
   poseurAbsent: [{ faction: { id: 'main-pourpre' } }],
@@ -229,8 +280,97 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   regleOptionnelleInconnue: [{ id: 'absent' }],
   ficheInconnue: [{ id: 'absent' }],
   pretireInconnu: [{ id: 'absent' }],
+  jeuInconnu: [{ id: 'absent' }],
+  actionInconnue: [{ id: 'absent' }],
   valeurNonConforme: [{ id: 'absent', valeur: '« 7 »' }],
   membreHorsReserve: [{ id: 'absent', compagnie: 'autre' }],
+  autreEtape: [{ vise: 'suite', etape: HILDA, id: 'deviation', attendu: 'table' }],
+  pasCetteInteraction: [{ etape: HILDA, id: 'deviation', attendu: 'jet', sert: 'choix' }],
+  choixInconnu: [{ cle: 'fuir', etape: HILDA, voies: ['devier', 'subir'] }],
+  sortIndisponible: [{ qui: HILDA, sort: { id: 'drain' } }],
+  plafondDElan: [{ n: 3 }],
+  reglesVerrouilleesEnCombat: [{}],
+  doseDejaPrise: [
+    { qui: HILDA, objet: DAGUE, periode: 'rencontre' }, { qui: HILDA, objet: DAGUE, periode: 'jour' }, { qui: HILDA, objet: DAGUE, periode: 'blessureCritique' },
+  ],
+  consommableSansObjet: [{ qui: HILDA, objet: DAGUE, sansObjet: { op: 'augmentWeapon' } }],
+  preparationRequise: [{ prerequis: 'planned' }, { prerequis: 'scouted' }],
+  postedCannot: [{ qui: [HILDA, MULE], action: CALFATAGE }],
+  bourseDuHerosInsuffisante: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
+  piedATerreRequis: [{ action: { id: 'pied-a-terre' } }],
+  mouvementInsuffisant: [
+    { qui: HILDA, cout: 2, geste: 'grimper' }, { qui: HILDA, cout: 2, geste: 'enjamber' },
+    { qui: HILDA, cout: 2, geste: 'sauter' }, { qui: HILDA, cout: 2, geste: 'seSuspendre' },
+  ],
+  testSansAction: [{ qui: HILDA, test: 'escalade' }, { qui: HILDA, test: 'chute' }],
+  aucunChemin: [{ x: 3, y: 4, etage: null }, { x: 3, y: 4, etage: 1 }],
+  propInerte: [{ objet: CHARRETTE }, { objet: null }],
+  toutTrouve: [{ objet: CHARRETTE }, { objet: null }],
+  fretInsuffisant: [{ cargo: { id: 'cereales' }, n: 5, stock: 2 }],
+  posteNonTenu: [{ poste: { id: 'pratiquer-competence' } }],
+  ordresAttendus: [{ sieges: [HILDA, MULE] }],
+  siegeDistant: [{ sieges: [HILDA] }],
+  rangeeInconnue: [{ id: 'absent' }],
+  indiceInconnu: [{ id: 'absent' }],
+  leveeFactionInconnue: [{ faction: 'absente' }],
+  leveeProfilInconnu: [{ faction: 'main-pourpre', profil: 'absent' }],
+  leveeRythmeNonEntier: [{ faction: 'main-pourpre', rythme: 1.5 }],
+  leveePlafondNonEntier: [{ faction: 'main-pourpre', plafond: 0 }],
+  reponseActiviteInconnue: [{ activite: 'absente' }],
+  reponseProfilInconnu: [{ activite: 'absente', profil: 'absent' }],
+  routeSansPlateau: [{ route: 'absente' }],
+  billetASuite: [{ route: 'absente' }],
+  plateauDeRouteAbsent: [{ route: 'absente', scene: 'absente' }],
+  routeSansRencontre: [{ route: 'absente', scene: 'absente', rencontre: 'absente' }],
+  sceneDeLieuAbsente: [{ lieu: MULE, scene: 'absente' }],
+  sceneSansRencontre: [{ lieu: MULE, scene: 'absente', rencontre: 'absente' }],
+  departProfilInconnu: [{ lieu: MULE, compagnie: HILDA, profil: 'absent' }],
+  ambitionInconnue: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente' }],
+  ambitionPersonnelle: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente' }],
+  ambitionSansOrdres: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente', profil: 'absent' }],
+  choixAFaire: [
+    { choix: 'ouvrage' }, { choix: 'batiment' }, { choix: 'dieu' }, { choix: 'benediction' }, { choix: 'etablissement' }, { choix: 'vehicule' },
+    { choix: 'creancier' }, { choix: 'sourceARelever' }, { choix: 'depot' }, { choix: 'talent' }, { choix: 'entrainement' }, { choix: 'animal' },
+    { choix: 'discipline' },
+  ],
+  creationInachevee: [
+    { reste: 'race' }, { reste: 'variante' }, { reste: 'mutation' }, { reste: 'carriere' }, { reste: 'caracteristiques' }, { reste: 'talents' },
+    { reste: 'talentDeCarriere' }, { reste: 'bourse' }, { reste: 'nom' },
+  ],
+  reussiteSansObjet: [{ qui: HILDA, activite: CALFATAGE, sansObjet: { op: 'removeCondition' } }],
+  incomeBlocked: [{ qui: HILDA }, { qui: HILDA, evenement: { category: 'maladies', id: 'blessure-purulente' } }],
+  sourceInterdite: [{ source: DAGUE }, { source: DAGUE, evenement: { category: 'maladies', id: 'blessure-purulente' } }],
+  apportHorsBourse: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
+  reputationPurseKo: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
+  craftMaterialsKo: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
+  bourseDuPayeurInsuffisante: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
+  orderTooExpensive: [{ cout: { gold: 1, silver: 2, brass: 3 } }],
+  apportHorsRichesse: [{ cout: { gold: 1, silver: 2, brass: 3 } }],
+  apportAuDela: [{ cout: { gold: 1, silver: 2, brass: 3 } }],
+  apportMinimal: [{ minimum: { gold: 1, silver: 2, brass: 3 } }],
+  mecenatMin: [{ min: { gold: 1, silver: 2, brass: 3 } }],
+  craftBusy: [{ qui: HILDA, ouvrage: { id: 'corde' } }],
+  equipementInconnu: [{ objet: { id: 'corde' } }],
+  inventionSansRecette: [{ objet: { id: 'corde' } }],
+  ouvrageHorsDuRegistre: [{ objet: { id: 'corde' } }],
+  orderInShops: [{ objet: DAGUE, disponibilite: 'commune' }],
+  rituelNoFormula: [{ sort: { id: 'drain' } }],
+  rituelNonAppris: [{ sort: { id: 'drain' } }],
+  rituelAlreadyStarted: [{ qui: HILDA, sort: { id: 'drain' } }],
+  composantTropCher: [{ sort: { id: 'drain' }, cout: { gold: 1, silver: 2, brass: 3 } }],
+  ecartDeTailleImpayable: [{ objet: DAGUE, cout: { gold: 1, silver: 2, brass: 3 } }],
+  ecartDeTailleIrremboursable: [{ objet: DAGUE, cout: { gold: 1, silver: 2, brass: 3 } }],
+  contrepartieInsolvable: [{ compagnie: MULE, montant: { gold: 1, silver: 2, brass: 3 } }],
+  dotationsDuNiveauSuivant: [{ n: 1, actuel: 2 }],
+  competencePrise: [{ competence: { id: 'savoir' }, raison: { motif: 'takenByOther' } }],
+  utilisationDuTalent: [{ talent: { id: 'lire-ecrire' } }],
+  utilisationDuTalentTire: [{ talent: { id: 'lire-ecrire' } }],
+  talentCarriereAbsent: [{ talent: { id: 'lire-ecrire' } }],
+  talentCarriereSansSpec: [{ talent: { id: 'lire-ecrire' } }],
+  talentCarriereNonCouvert: [{ talent: { id: 'lire-ecrire' } }],
+  talentNonApprenable: [{ qui: HILDA, talent: { id: 'lire-ecrire' } }],
+  etablissementSansCredit: [{ sorte: { id: 'auberge' } }],
+  archetypeInconnu: [{ id: 'absent' }],
 };
 const RAISONS = Object.entries(ECHANTILLON).flatMap(([motif, cas]) => cas.map((champs) => ({ motif, ...champs }) as RaisonDuRefus));
 const NOMS: ReadonlySet<string> = new Set([HILDA, DAGUE, MULE, CHARRETTE, CALFATAGE]);
@@ -250,7 +390,7 @@ describe('un champ de nom de la raison ne tient que le nom frappé par un minteu
     // @ts-expect-error — une phrase composée n'est pas un nom de donnée
     const r1: RaisonDuRefus = { motif: 'sansMise', qui: t('refus.progressionRefusee', { qui: 'X', quoi: 'Y', raison: 'Z' }) };
     // @ts-expect-error — une phrase composée n'est pas un nom de donnée
-    const r2: RaisonDuRefus = { motif: 'accesReserve', texte: t('tour.refus.mainTenue') };
+    const r2: RaisonDuRefus = { motif: 'accesReserve', texte: t('refus.mainTenue') };
     expect([r1.motif, r2.motif]).toEqual(['sansMise', 'accesReserve']);
   });
 });
@@ -500,5 +640,107 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
       t('refus.mouvementEntrelace', { qui: HILDA }),
       t('refus.noTrample'),
     ]);
+  });
+});
+
+describe('la barre et les offres du registre rendent leur raison typée', () => {
+  const HEROS = { id: 'h', label: 'Hilda', kind: 'heros' as const };
+  const ENNEMI = { id: 'e', label: 'Gorbad', kind: 'ennemi' as const };
+
+  it('`etatDeLaBarre` : personne n’agit, l’actif n’est pas piloté, une fenêtre tient la main', () => {
+    const [heros, ennemi] = [combattantDeTest(HEROS), combattantDeTest(ENNEMI)];
+    const barre = () => etatDeLaBarre(banc.getState());
+    const formes = [barre()];
+    poserLeCombat(banc, [ennemi, heros], ennemi.id);
+    formes.push(barre());
+    const qui = garanti(nomEnVue(banc.getState(), ennemi.id), ennemi.id, 'nom de l’ennemi');
+    poserLeCombat(banc, [heros, ennemi], heros.id);
+    banc.setState({ pendingDualStrike: { attackerId: heros.id } as never });
+    formes.push(barre());
+    expect(formes).toEqual([
+      { forme: 'spectatrice', raison: { motif: 'personneNAgit' } },
+      { forme: 'spectatrice', raison: { motif: 'nonPilote', qui } },
+      { forme: 'tenue', raison: { motif: 'mainTenue' } },
+    ]);
+  });
+
+  it('une action inconnue, un geste qu’aucune offre ne déclare, et les gates de la barre', () => {
+    const heros = combattantDeTest(HEROS);
+    poserLeCombat(banc, [heros, combattantDeTest(ENNEMI)], heros.id);
+    const battle = banc.getState().battle!;
+    const ctx = { active: heros, battle, scene: null, gameTime: 0 };
+    expect([
+      actionGate('action-inexistante', ctx),
+      refusDuGeste(banc.getState(), { verbe: 'verbe-inexistant', args: [] } as unknown as GesteDuNoyau),
+      ACTION_GATES.monte(ctx),
+      ACTION_GATES['pause-de-round'](ctx),
+      ACTION_GATES['reaction-de-bouclier-disponible']({ ...ctx, active: { ...heros, usedShieldReactionRound: true } }),
+    ]).toEqual([
+      { ok: false, reason: { motif: 'actionInconnue', id: 'action-inexistante' } },
+      { refus: { motif: 'sansEntree' } },
+      { ok: false, reason: { motif: 'notMounted' } },
+      { ok: false, reason: { motif: 'notRoundStart' } },
+      { ok: false, reason: { motif: 'bouclierUtilise' } },
+    ]);
+  });
+});
+
+describe('le tir, l’attaque et les postures de tir rendent leur raison typée', () => {
+  const ARC = { uid: 'arc', label: 'Arc court', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 50, qualities: [] } as unknown as Weapon;
+  const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
+
+  it('`heldGroundStanceBlock` : l’arme qui ne tire pas, l’arsenal sans tir, le Mouvement entamé, rien à céder', () => {
+    const heros = combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', weapons: [ARC] });
+    poserLeCombat(banc, [heros, combattantDeTest({ id: 'e', kind: 'ennemi' })], heros.id);
+    const battle = banc.getState().battle!;
+    expect([
+      heldGroundStanceBlock(battle, heros, 2, EPEE),
+      heldGroundStanceBlock(battle, { ...heros, weapons: [EPEE] }, 2),
+      heldGroundStanceBlock({ ...battle, movementUsed: 1 }, heros, 2, ARC),
+      heldGroundStanceBlock(battle, { ...heros, movement: 0 }, 2, ARC),
+    ]).toEqual([{ motif: 'stanceNotAShot' }, { motif: 'noRangedWeapon' }, { motif: 'movementStarted' }, { motif: 'stanceNoMovementToYield' }]);
+  });
+
+  it('`firedAttackBlock` : l’arme à Recharge vide, puis les armes à distance bannies de la rencontre', () => {
+    const heros = combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [{ ...ARC, reload: 1 } as Weapon] });
+    const cible = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 4, y: 0 } });
+    poserLeCombat(banc, [heros, cible], heros.id);
+    const vide = firedAttackBlock(banc.getState, heros, cible, ARC.uid);
+    banc.setState({ battle: { ...banc.getState().battle!, banRanged: true } });
+    expect([vide, firedAttackBlock(banc.getState, heros, cible, ARC.uid)]).toEqual([
+      { motif: 'armeARecharger', qui: nomDe(heros), arme: dataLabel(ARC.label) },
+      { motif: 'armesADistanceBannies', arme: dataLabel(ARC.label) },
+    ]);
+  });
+});
+
+describe('les refus du tour, de l’Empoignade et de l’attaque rendent leur raison typée', () => {
+  const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
+
+  it('le tour : l’Action dépensée, le set changé, déjà Engagé ; l’Empoignade : hors de prise, puis la prise déjà résolue', () => {
+    const heros = combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [EPEE] });
+    const ennemi = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    poserLeCombat(banc, [heros, ennemi], heros.id);
+    const battle = banc.getState().battle!;
+    const libre = [refusActionDepensee(battle), refusSetDejaChange(battle), refusEngage(battle.combatants, heros), refusDEmpoignade(battle, heros, ennemi, undefined)];
+    setEngaged(heros, ennemi);
+    heros.freeAttacksThisTurn = { [cleDeLaPriseResolue(ennemi)]: 1 };
+    expect([libre, [
+      refusActionDepensee({ acted: true }), refusSetDejaChange({ loadoutSwapped: true }), refusEngage(battle.combatants, heros),
+      refusDEmpoignade(battle, heros, ennemi, undefined), refusDuPrixDeLEmpoignade(battle, heros, ennemi, undefined),
+    ]]).toEqual([[null, null, null, { motif: 'sansCandidatDuContexte' }], [
+      { motif: 'actionSpent' }, { motif: 'loadoutSwapped' }, { motif: 'alreadyEngaged' }, { motif: 'sansCandidatDuContexte' }, { motif: 'grappleResolved' },
+    ]]);
+  });
+
+  it('`refusDAttaque` : la cible hors d’Allonge sans Charge armée, nommée ; la Charge armée l’ouvre', () => {
+    const heros = combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [EPEE] });
+    const ennemi = combattantDeTest({ id: 'e', label: 'Gobelin', kind: 'ennemi', pos: { x: 3, y: 0 } });
+    poserLeCombat(banc, [heros, ennemi], heros.id);
+    const s = banc.getState();
+    const option = garanti(selectedAttackOption(s.scene, heros, s.battle!, s.catalogue), heros.id, 'attaque d’arme');
+    const plan = attackPlan(banc.getState, heros, ennemi);
+    expect([refusDAttaque(banc.getState, heros, ennemi, option, plan, { approche: false }), refusDAttaque(banc.getState, heros, ennemi, option, plan, { approche: true })])
+      .toEqual([{ reason: 'approche-non-armee', raison: { motif: 'approcheNonArmee', qui: nomDe(ennemi) } }, null]);
   });
 });

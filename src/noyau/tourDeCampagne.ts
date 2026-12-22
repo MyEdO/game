@@ -26,7 +26,6 @@ import {
   type EntreeDuJournal,
   type FaitDuTour,
   type OuDuFait,
-  type RefusDuCanal,
   type RaisonDuRefus,
 } from '../engine/journal';
 import type { IssueDuGroupe } from '../engine/combat';
@@ -56,6 +55,7 @@ import {
   avecLaReserve,
   compagnieParId,
   compagniesQuiTiennent,
+  detachesDeLaCompagnie,
   estUnePlaceDeLaCompagnie,
   tenantDeLaCompagnie,
   compagnieTenante,
@@ -69,7 +69,8 @@ import {
   type EtatDesCompagnies,
   membresARefaire,
 } from './compagnies';
-import { detachesDeLaCompagnie, estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, siegesDeLaRencontre, tenuParUnHumain, worldSeat } from './sieges';
+import { checkPartyWiped } from './partyWipe';
+import { estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, siegesDeLaRencontre, tenuParUnHumain, worldSeat } from './sieges';
 import {
   arcsDesRoutes,
   cadreDe,
@@ -98,7 +99,7 @@ import {
   travelArrivalCare,
   type DevisDeTrajet,
 } from './travelFlow';
-import { etatInitialDEtape, marcheursDe, trajetDEtape, type EtatDEtape } from './voyageursDuTrajet';
+import { etatInitialDEtape, marcheursDe, minuteDeMarche, trajetDEtape, type EtatDEtape } from './voyageursDuTrajet';
 import { applyTravelFatigue, travelModeLabels, type TravelMode } from '../engine/travel';
 import { toBrass, type Money } from '../engine/money';
 import { libelleDuTeste, monoStep, openSequence } from './rollSeam';
@@ -229,37 +230,37 @@ export const premierTour = (debut: number, graineDeLaPartie: number): TourDeCamp
  *  (MyEdO/game#5959), une réponse d'une activité absente du catalogue ou sans poursuite, ou d'un profil que le jeu ne
  *  déclare pas (MyEdO/game#6501), un délai d'oubli non entier ou nul (MyEdO/game#7022) ; `null` s'il est admis. Jugé à l'ouverture d'une partie
  *  (`ouvrirAuGroupe`, son registre des scènes) et au lancement d'un projet (`chargerLeProjet`, ses scènes). */
-export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' | 'profilsDeCompagnie'> & { readonly catalogue?: Catalogue }, sceneDe: (id: string) => Scene | undefined): RefusDuCanal | null {
+export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' | 'profilsDeCompagnie'> & { readonly catalogue?: Catalogue }, sceneDe: (id: string) => Scene | undefined): RaisonDuRefus | null {
   const entier = (n: number) => Number.isInteger(n) && n > 0;
   const duree = dureeDuTour(r, catalogueDu(s));
-  if (!entier(duree)) return t('tour.reglage.duree', { duree });
+  if (!entier(duree)) return { motif: 'dureeDuTourNonEntiere', duree };
   for (const [faction, { profil, rythme: declare, plafond }] of leveesDu(r)) {
     const rythme = dureeEnJours(declare, catalogueDu(s));
-    if (!entreeDe('factions', faction, catalogueDu(s))) return t('tour.reglage.leveeFactionInconnue', { faction });
-    if (!Object.keys(s.profilsDeCompagnie).includes(profil)) return t('tour.reglage.leveeProfilInconnu', { faction, profil });
-    if (!entier(rythme)) return t('tour.reglage.leveeRythme', { faction, rythme });
-    if (!entier(plafond)) return t('tour.reglage.leveePlafond', { faction, plafond });
+    if (!entreeDe('factions', faction, catalogueDu(s))) return { motif: 'leveeFactionInconnue', faction };
+    if (!Object.keys(s.profilsDeCompagnie).includes(profil)) return { motif: 'leveeProfilInconnu', faction, profil };
+    if (!entier(rythme)) return { motif: 'leveeRythmeNonEntier', faction, rythme };
+    if (!entier(plafond)) return { motif: 'leveePlafondNonEntier', faction, plafond };
   }
   const oubli = r.oubli === undefined ? undefined : dureeEnJours(r.oubli, catalogueDu(s));
-  if (oubli !== undefined && !entier(oubli)) return t('tour.reglage.oubli', { oubli });
+  if (oubli !== undefined && !entier(oubli)) return { motif: 'delaiDOubliNonEntier', oubli };
   for (const [activite, { profil }] of reponsesDu(r)) {
-    if (!entreeDe('activities', activite, catalogueDu(s))?.poursuite) return t('tour.reglage.reponseActiviteInconnue', { activite });
-    if (!Object.keys(s.profilsDeCompagnie).includes(profil)) return t('tour.reglage.reponseProfilInconnu', { activite, profil });
+    if (!entreeDe('activities', activite, catalogueDu(s))?.poursuite) return { motif: 'reponseActiviteInconnue', activite };
+    if (!Object.keys(s.profilsDeCompagnie).includes(profil)) return { motif: 'reponseProfilInconnu', activite, profil };
   }
   const porte = (doc: Scene, rencontre: string) => doc.encounters?.some((e) => e.id === rencontre && e.adversaire !== undefined);
   for (const route of s.worldMap?.routes ?? []) {
-    if (!route.ambush) return t('tour.reglage.routeSansPlateau', { route: route.id });
+    if (!route.ambush) return { motif: 'routeSansPlateau', route: route.id };
     const { scene: { id: scene }, encounter: rencontre } = route.ambush;
     const doc = sceneDe(scene);
-    if (!doc) return t('tour.reglage.plateauDeRouteAbsent', { route: route.id, scene });
-    if (!porte(doc, rencontre)) return t('tour.reglage.routeSansRencontre', { route: route.id, scene, rencontre });
-    if (Object.values(route.billets ?? {}).some((b) => b?.suite?.length)) return t('tour.reglage.billetASuite', { route: route.id });
+    if (!doc) return { motif: 'plateauDeRouteAbsent', route: route.id, scene };
+    if (!porte(doc, rencontre)) return { motif: 'routeSansRencontre', route: route.id, scene, rencontre };
+    if (Object.values(route.billets ?? {}).some((b) => b?.suite?.length)) return { motif: 'billetASuite', route: route.id };
   }
   for (const lieu of s.worldMap?.places ?? []) {
     const doc = sceneDe(lieu.scene.id);
-    if (!doc) return t('tour.reglage.sceneAbsente', { lieu: lieu.label, scene: lieu.scene.id });
+    if (!doc) return { motif: 'sceneDeLieuAbsente', lieu: dataLabel(lieu.label), scene: lieu.scene.id };
     if (!porte(doc, r.rencontre)) {
-      return t('tour.reglage.sansRencontre', { lieu: lieu.label, scene: lieu.scene.id, rencontre: r.rencontre });
+      return { motif: 'sceneSansRencontre', lieu: dataLabel(lieu.label), scene: lieu.scene.id, rencontre: r.rencontre };
     }
   }
   return null;
@@ -269,15 +270,15 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
  *  déclare et les Ambitions `ambitions` du narratif : une compagnie d'un profil qu'il ne déclare pas ; une Ambition
  *  (`CompagnieDeDepart.ambitionId`) que le narratif ne déclare pas, personnelle, ou donnée sous un profil sans ordres ;
  *  `null` si elles sont admises. MyEdO/game#7020 */
-export function refusDesCompagniesDeDepart(carte: Pick<WorldMap, 'places'>, profils: ProfilsDeCompagnie<Livre>, ambitions: readonly Pick<Ambition, 'id' | 'groupe'>[]): RefusDuCanal | null {
+export function refusDesCompagniesDeDepart(carte: Pick<WorldMap, 'places'>, profils: ProfilsDeCompagnie<Livre>, ambitions: readonly Pick<Ambition, 'id' | 'groupe'>[]): RaisonDuRefus | null {
   for (const lieu of carte.places) {
     for (const { label: compagnie, profil, ambitionId: ambition } of lieu.compagnies ?? []) {
-      if (!Object.keys(profils).includes(profil)) return t('tour.depart.profilInconnu', { lieu: lieu.label, compagnie, profil });
+      if (!Object.keys(profils).includes(profil)) return { motif: 'departProfilInconnu', lieu: dataLabel(lieu.label), compagnie: dataLabel(compagnie), profil };
       if (ambition === undefined) continue;
       const entree = ambitions.find((a) => a.id === ambition);
-      if (!entree) return t('tour.depart.ambitionInconnue', { lieu: lieu.label, compagnie, ambition });
-      if (entree.groupe === undefined) return t('tour.depart.ambitionPersonnelle', { lieu: lieu.label, compagnie, ambition });
-      if (!profils[profil]!.ordres) return t('tour.depart.ambitionSansOrdres', { lieu: lieu.label, compagnie, ambition, profil });
+      if (!entree) return { motif: 'ambitionInconnue', lieu: dataLabel(lieu.label), compagnie: dataLabel(compagnie), ambition };
+      if (entree.groupe === undefined) return { motif: 'ambitionPersonnelle', lieu: dataLabel(lieu.label), compagnie: dataLabel(compagnie), ambition };
+      if (!profils[profil]!.ordres) return { motif: 'ambitionSansOrdres', lieu: dataLabel(lieu.label), compagnie: dataLabel(compagnie), ambition, profil };
     }
   }
   return null;
@@ -416,7 +417,7 @@ const memeOrdre = (a: OrdreDeCampagne, b: OrdreDeCampagne): boolean =>
     : b.verbe === 'deplacer' && a.route === b.route && a.mode === b.mode && a.vers.lieu === b.vers.lieu && a.vers.etablissement === b.vers.etablissement;
 
 /** Le tour déclaré : un réglage et un tour ; sinon le refus. */
-const refusSansTour = (s: Jeu): RefusDuCanal | null => (s.reglageDuTour && s.tourDeCampagne ? null : t('tour.refus.aucunTour'));
+const refusSansTour = (s: Jeu): RaisonDuRefus | null => (s.reglageDuTour && s.tourDeCampagne ? null : { motif: 'aucunTour' });
 
 /** L'allure `heures` est-elle refusée sur la carte `carte` : un entier hors de [1, `maxHoursPerDay`]. LDB 51 l.195 */
 export const allureRefusee = (heures: number, carte: WorldMap | null): boolean =>
@@ -429,27 +430,27 @@ export const allureRefusee = (heures: number, carte: WorldMap | null): boolean =
  *  est retenue au travail (`retenueAuTravail`), allure refusée (`allureRefusee`), marche refusée par une route connue de
  *  son lieu (`routesConnues`, `refusDeLaMarche`, passage compris), ou ordre hors de l'offre (`ordresPossibles`) ;
  *  `null` : l'ordre est donné. PUR. MyEdO/game#7147 */
-function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): RefusDuCanal | null {
+function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): RaisonDuRefus | null {
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
-  if (s.battle) return t('tour.refus.enCombat');
-  if (surfaceTientLaMain(s, 'ecranDuLieu', 'carteDuMonde')) return t('tour.refus.mainTenue');
-  if (s.tourDeCampagne!.rencontres.length) return t('tour.refus.revele');
+  if (s.battle) return { motif: 'tourApresLeCombat' };
+  if (surfaceTientLaMain(s, 'ecranDuLieu', 'carteDuMonde')) return { motif: 'mainTenue' };
+  if (s.tourDeCampagne!.rencontres.length) return { motif: 'tourRevele' };
   const c = compagnieParId(s, compagnie);
-  if (!c) return t('tour.refus.compagnieInconnue', { compagnie });
-  if (s.tourDeCampagne!.trajets[compagnie]) return t('tour.refus.enRoute', { compagnie: c.label });
-  if (!aUnMembreVivant(s, compagnie)) return t('tour.refus.sansMembre', { compagnie: c.label });
-  if (!c.position || !noeudDe(s.worldMap, c.position)) return t('tour.refus.horsCarte', { compagnie: c.label });
-  if (ordre.verbe === 'travailler' && !estUneAgglomeration(garanti(lieuDuGroupe(s, compagnie), compagnie, 'lieu de la compagnie'))) return t('tour.refus.horsAgglomeration', { compagnie: c.label });
-  if (ordre.verbe !== 'travailler' && retenueAuTravail(s, compagnie)) return t('tour.refus.auTravail', { compagnie: c.label });
+  if (!c) return { motif: 'compagnieHorsDeLaPartie' };
+  if (s.tourDeCampagne!.trajets[compagnie]) return { motif: 'compagnieEnRoute', compagnie: dataLabel(c.label) };
+  if (!aUnMembreVivant(s, compagnie)) return { motif: 'compagnieSansVivant', compagnie: dataLabel(c.label) };
+  if (!c.position || !noeudDe(s.worldMap, c.position)) return { motif: 'compagnieHorsCarte', compagnie: dataLabel(c.label) };
+  if (ordre.verbe === 'travailler' && !estUneAgglomeration(garanti(lieuDuGroupe(s, compagnie), compagnie, 'lieu de la compagnie'))) return { motif: 'horsAgglomeration', compagnie: dataLabel(c.label) };
+  if (ordre.verbe !== 'travailler' && retenueAuTravail(s, compagnie)) return { motif: 'retenueAuTravail', compagnie: dataLabel(c.label) };
   if (ordre.verbe === 'deplacer' && ordre.heuresParJour !== undefined && allureRefusee(ordre.heuresParJour, s.worldMap)) {
-    return t('tour.refus.allure', { heures: ordre.heuresParJour, max: maxHoursPerDay(s.worldMap) });
+    return { motif: 'allureRefusee', heures: ordre.heuresParJour, max: maxHoursPerDay(s.worldMap) };
   }
   const lieu = c.position.lieu;
   const route = ordre.verbe === 'deplacer' && s.worldMap ? routesConnues(s.worldMap, lieu, conditionCtxDe(s, compagnie)).find((r) => r.id === ordre.route) : undefined;
   const refus = route && ordre.verbe === 'deplacer' ? refusDeLaMarche(s, compagnie, route, lieu, ordre.mode, ordre.heuresParJour) : null;
   if (refus) return refus;
-  return ordresPossibles(s, compagnie).some((o) => memeOrdre(o, ordre)) ? null : t('tour.refus.horsOffre');
+  return ordresPossibles(s, compagnie).some((o) => memeOrdre(o, ordre)) ? null : { motif: 'ordreNonOffert' };
 }
 
 /** L'offre d'ordres de la compagnie `compagnie` : chaque ordre possible (`ordresPossibles`) que `refusDOrdonner` admet ;
@@ -493,16 +494,16 @@ export const ordresDuSiege = (s: Jeu, siege: number): { compagnie: IdDeCompagnie
  *  § « Rencontre du groupe (G3) »), un siège dont une compagnie attend son ordre (`siegesEnAttente`), ou une compagnie dont le
  *  marche ordonnée est refusée (`refusDeLaMarche`, passage compris : ses bourses ont pu se vider depuis l'ordre), nommée
  *  avec son refus ; `null` : le tour se résout. Verdict UNIQUE du verbe et de son offre (`gesteDeResoudreLeTour`). PUR. */
-function refusDeResoudreLeTour(s: Jeu): RefusDuCanal | null {
+function refusDeResoudreLeTour(s: Jeu): RaisonDuRefus | null {
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
-  if (s.battle) return t('tour.refus.enCombat');
-  if (surfaceTientLaMain(s, 'ecranDuLieu')) return t('tour.refus.mainTenue');
-  if (s.tourDeCampagne!.rencontres.length) return t('tour.refus.revele');
+  if (s.battle) return { motif: 'tourApresLeCombat' };
+  if (surfaceTientLaMain(s, 'ecranDuLieu')) return { motif: 'mainTenue' };
+  if (s.tourDeCampagne!.rencontres.length) return { motif: 'tourRevele' };
   const groupe = compagnieParId(s, s.compagnieDuGroupe);
-  if (groupe?.position && aUnMembreVivant(s, s.compagnieDuGroupe) && !s.lieuOuvert) return t('tour.refus.groupeEnScene');
+  if (groupe?.position && aUnMembreVivant(s, s.compagnieDuGroupe) && !s.lieuOuvert) return { motif: 'groupeEnScene' };
   const enAttente = siegesEnAttente(s);
-  if (enAttente.length) return t('tour.refus.ordresAttendus', { sieges: enAttente.map((siege) => nomDuSiege(s.net, siege)).join(', ') });
+  if (enAttente.length) return { motif: 'ordresAttendus', sieges: enAttente.map((siege) => nomDuSiege(s.net, siege)) };
   const { ordres } = s.tourDeCampagne!;
   for (const c of s.compagnies) {
     const ordre = ordres[c.id];
@@ -854,13 +855,6 @@ function brasDeFerDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): { lieu: IdDeLi
 const heuresMarchees = (tau: number, H: number): number =>
   Math.floor(tau / MINUTES_PER_DAY) * H + Math.min(tau % MINUTES_PER_DAY, 60 * H) / 60;
 
-/** La minute, comptée du départ, où les heures marchées (`heuresMarchees`) à `H` heures par jour atteignent `heures` :
- *  l'arrivée d'un départ et celle du vaincu qui rebrousse chemin. PUR. */
-function minuteDeMarche(heures: number, H: number): number {
-  const jours = Math.max(0, Math.ceil(heures / H - 1e-9) - 1);
-  return jours * MINUTES_PER_DAY + Math.round((heures - jours * H) * 60);
-}
-
 /** La part de sa route que le trajet `tr` a faite depuis `depuis` à la minute `t`. PUR. */
 const partFaite = (tr: TrajetDuTour, t: number): number =>
   1 - (heuresMarchees(tr.arrivee - tr.depart, tr.H) - heuresMarchees(t - tr.depart, tr.H)) / tr.heures;
@@ -1080,11 +1074,12 @@ function journaliserLOrdre(get: Get, id: IdDeCompagnie, ordre: OrdreDeCampagne):
 }
 
 /** La compagnie `id` fait sur-le-champ sa marche `marche` dans sa ville (`marcheSurLeChamp`), sans prendre le tour : elle
- *  quitte son travail et son logement, paie son passage, sort de son lieu, le groupe de sa scène et de la carte, et entre
+ *  vend ses prises (`vendreSesPrises`), quitte son travail et son logement, paie son passage, sort de son lieu, le groupe de sa scène et de la carte, et entre
  *  au lieu où mène `ordre` (`entrerAuLieu`), l'ordre qu'elle avait reçu retiré ; l'ordre se dit au journal avec le motif
- *  gardé de sa compagnie (`Compagnie.pilotage.motif`). MyEdO/game#7024 */
+ *  gardé de sa compagnie (`Compagnie.pilotage.motif`). MyEdO/game#7024, MyEdO/game#7402 */
 function traverserLaVille(get: Get, set: Set, id: IdDeCompagnie, ordre: Extract<OrdreDeCampagne, { verbe: 'deplacer' }>, marche: NonNullable<ReturnType<typeof marcheOrdonnee>>): void {
   const { cost } = marche.devis.passage ?? {};
+  vendreSesPrises(get, id);
   quitterLeTravail(get, set, id);
   if (cost) payerLePassage(get, set, id, cost);
   quitterLeLogement(get, set, id);
@@ -1135,12 +1130,14 @@ function payerLePassage(get: Get, set: Set, id: IdDeCompagnie, cout: Money): voi
   get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('tour.journal.passage') }));
 }
 
-/** La compagnie `id` vend à l'étal de son lieu qui en prend (`acheteurDesPrises`) les prises qu'il prend, sous un seul
- *  geste de l'IA (`jouerPourLIA`) et par les verbes du joueur : elle ouvre l'étal, y met chacune en vente, vend et ferme
- *  l'étal ; sans étal qui en prenne, rien. MyEdO/game#7016 ; MyEdO/game#7129 */
+/** La compagnie `id`, pilotée et en lice (`enLice`), dont le profil pèse `commercer` (`ordres.buts`), vend à l'étal de son
+ *  lieu qui en prend (`acheteurDesPrises`) les prises qu'il prend, quel que soit le motif de son ordre, sous un seul geste de l'IA (`jouerPourLIA`) et par les verbes du joueur : elle ouvre l'étal, y met chacune en vente, vend et ferme
+ *  l'étal ; sans étal qui en prenne, rien. MyEdO/game#7016 ; MyEdO/game#7129 ; MyEdO/game#7346 */
 function vendreSesPrises(get: Get, id: IdDeCompagnie): void {
-  const lieu = compagnieParId(get(), id)?.position?.lieu;
-  const vente = lieu === undefined ? undefined : acheteurDesPrises(get(), id, lieu);
+  const s = get();
+  const compagnie = compagnieParId(s, id);
+  if (!compagnie?.pilotage || !compagnie.position || !enLice(s, compagnie) || !((s.profilsDeCompagnie[compagnie.pilotage.profil]?.ordres?.buts.commercer ?? 0) > 0)) return;
+  const vente = acheteurDesPrises(s, id, compagnie.position.lieu);
   if (!vente) return;
   jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => {
     actions.ouvrirLaBoutique(vente.etal.id, id);
@@ -1163,8 +1160,7 @@ function prendreUneOffre(get: Get, id: IdDeCompagnie): void {
 }
 
 /** Étape 2 : chaque ordre révélé s'écrit au journal, avec le motif gardé de sa compagnie (`Compagnie.pilotage.motif`) ;
- *  chaque compagnie en lice (`enLice`) dont le profil pèse `commercer` (`ordres.buts`) vend ses prises à l'étal de son lieu
- *  (`vendreSesPrises`), avant tout départ et quel que soit son motif ; chaque compagnie qui tient ou travaille au lieu de
+ *  chaque compagnie vend ses prises à l'étal de son lieu (`vendreSesPrises`), avant tout départ ; chaque compagnie qui tient ou travaille au lieu de
  *  son motif `servir` y prend une offre (`prendreUneOffre`), au lieu de son motif `explorer` sans expédition en cours y
  *  part en expédition (`partirEnExpedition`, à l'origine de son ordre) et visite son site (`visiterOuAttendre`, au rang
  *  de son fait `expedition-partie`) ; à l'ordre `travailler`, elle se met au travail
@@ -1186,7 +1182,7 @@ function revelerEtPartir(get: Get, set: Set): void {
     const pilotage = compagnie?.pilotage;
     const motif = pilotage?.motif;
     const faitDeLOrdre = journaliserLOrdre(get, id, ordre);
-    if (pilotage && compagnie && enLice(s, compagnie) && (s.profilsDeCompagnie[pilotage.profil]?.ordres?.buts.commercer ?? 0) > 0) vendreSesPrises(get, id);
+    vendreSesPrises(get, id);
     if (ordre.verbe !== 'deplacer') {
       const auLieuDuMotif = motif?.cible.lieu === compagnieParId(s, id)?.position?.lieu;
       if (auLieuDuMotif && motif?.but === 'servir') prendreUneOffre(get, id);
@@ -1544,11 +1540,13 @@ function leverLesReponses(get: Get, set: Set): void {
   }
 }
 
-/** Étape 6, la clôture du tour : les compagnies libres datées (`daterLesCompagniesLibres`), celles que la mort a vidées,
+/** Étape 6, la clôture du tour : le groupe jugé anéanti s'il n'a plus un engagé vivant (`checkPartyWiped`, avant que ses
+ *  morts ne se dissolvent), les compagnies libres datées (`daterLesCompagniesLibres`), celles que la mort a vidées,
  *  les réponses rentrées et celles que le jeu oublie dissoutes (`dissoudreLesCompagnies`), puis les levées échues (`leverLesCompagnies`) et les
  *  réponses aux griefs (`leverLesReponses`), numéro suivant, début à `gameTime`, ordres vidés, graine de reprise du
  *  tirage. */
 function cloreLeTour(get: Get, set: Set): void {
+  if (get().party.every((h) => h.dead)) checkPartyWiped(get, set);
   daterLesCompagniesLibres(get, set);
   dissoudreLesCompagnies(get, set);
   leverLesCompagnies(get, set);
@@ -1668,10 +1666,10 @@ export const rencontreAuxDesDuMonde = (s: Jeu, compagnies: readonly IdDeCompagni
 /** Refus d'ouvrir la première affaire en attente de `s` à une table à room (`net.roomCode`) : un siège présent autre que
  *  celui du monde qui la tient (`siegesDeLaRencontre`) et que le siège 0 local ; `null` sinon. PUR. MyEdO/game#5221,
  *  plan du lot B § « Siège distant (G6) » ; MyEdO/game#7015 */
-export function refusDeLaRencontreDistante(s: Jeu): RefusDuCanal | null {
+export function refusDeLaRencontreDistante(s: Jeu): RaisonDuRefus | null {
   const rencontre = garanti(s.tourDeCampagne?.rencontres[0], 'rencontres', 'rencontre en attente du tour');
   const distants = s.net.roomCode === null ? [] : siegesDeLaRencontre(s, compagniesDe(rencontre)).filter((siege) => siege !== 0);
-  return distants.length ? t('tour.refus.siegeDistant', { sieges: distants.map((siege) => nomDuSiege(s.net, siege)).join(', ') }) : null;
+  return distants.length ? { motif: 'siegeDistant', sieges: distants.map((siege) => nomDuSiege(s.net, siege)) } : null;
 }
 
 /** `a` et `b` désignent-ils le même endroit : le même lieu, ou la même route. */
@@ -1691,28 +1689,28 @@ const memesIds = (a: readonly string[], b: readonly string[]): boolean => {
  *  une compagnie dont la réserve rendue ne porte pas exactement ses membres (un membre passé d'une compagnie à l'autre ou
  *  en double compris), un groupe engagé rendu qui ne porte pas exactement celui du monde quand la compagnie du groupe en
  *  est, aucun sinon ; ou une possession d'un autre propriétaire ; `null` : le rapport est rendu. PUR. MyEdO/game#5221 */
-function refusDeRendreLaRencontre(s: Jeu, rapport: RapportDeRencontre): RefusDuCanal | null {
+function refusDeRendreLaRencontre(s: Jeu, rapport: RapportDeRencontre): RaisonDuRefus | null {
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
-  if (s.battle) return t('tour.refus.enCombat');
-  if (surfaceTientLaMain(s, 'ecranDuLieu')) return t('tour.refus.mainTenue');
+  if (s.battle) return { motif: 'tourApresLeCombat' };
+  if (surfaceTientLaMain(s, 'ecranDuLieu')) return { motif: 'mainTenue' };
   const rencontre = s.tourDeCampagne!.rencontres[0];
-  if (!rencontre) return t('tour.refus.sansRencontre');
-  if (rapport.numero !== s.tourDeCampagne!.numero || !memeEndroit(rapport, rencontre)) return t('tour.refus.autreRencontre');
+  if (!rencontre) return { motif: 'sansRencontre' };
+  if (rapport.numero !== s.tourDeCampagne!.numero || !memeEndroit(rapport, rencontre)) return { motif: 'autreRencontre' };
   if ('visite' in rencontre) {
-    if (!('site' in rapport) || rapport.site.lieu !== rencontre.lieu.lieu) return t('tour.refus.autreRencontre');
+    if (!('site' in rapport) || rapport.site.lieu !== rencontre.lieu.lieu) return { motif: 'autreRencontre' };
     const vivants = effectifDeLaCompagnie(s, rencontre.visite).filter((h) => !h.dead).map((h) => h.id);
-    if (!memesIds(rapport.party.map((h) => h.id), vivants)) return t('tour.refus.autresMembres');
-    return rapport.possessions.every((p) => vivants.includes(p.ownerId)) ? null : t('tour.refus.autrePossession');
+    if (!memesIds(rapport.party.map((h) => h.id), vivants)) return { motif: 'autresMembres' };
+    return rapport.possessions.every((p) => vivants.includes(p.ownerId)) ? null : { motif: 'autrePossession' };
   }
-  if ('site' in rapport) return t('tour.refus.autreRencontre');
+  if ('site' in rapport) return { motif: 'autreRencontre' };
   const ids = compagniesDe(rencontre);
-  if (!memesIds(rapport.compagnies.map((c) => c.id), ids)) return t('tour.refus.autresCompagnies');
-  if (rapport.compagnies.some((c) => !memesIds(idsDesMembres(c), idsDesMembres(compagnieParId(s, c.id)!)))) return t('tour.refus.autresMembres');
+  if (!memesIds(rapport.compagnies.map((c) => c.id), ids)) return { motif: 'autresCompagnies' };
+  if (rapport.compagnies.some((c) => !memesIds(idsDesMembres(c), idsDesMembres(compagnieParId(s, c.id)!)))) return { motif: 'autresMembres' };
   const party = ids.includes(s.compagnieDuGroupe) ? s.party : [];
-  if (!memesIds(rapport.party.map((h) => h.id), party.map((h) => h.id))) return t('tour.refus.autresMembres');
+  if (!memesIds(rapport.party.map((h) => h.id), party.map((h) => h.id))) return { motif: 'autresMembres' };
   const membres = membresDe({ ...rapport, compagnieDuGroupe: s.compagnieDuGroupe }, ids);
-  return rapport.possessions.every((p) => membres.has(p.ownerId)) ? null : t('tour.refus.autrePossession');
+  return rapport.possessions.every((p) => membres.has(p.ownerId)) ? null : { motif: 'autrePossession' };
 }
 
 /** Le lieu `ref`, pris par les compagnies `preneuses`, passe à la faction `faction` (op `changerDeTenant`), fait `prise`
@@ -1889,7 +1887,7 @@ function resumerLaRencontre(get: Get, set: Set): void {
  *  leurs membres (`membresDe`) remplacés, le compteur d'ids avancé, son journal ajouté, puis la suite de son issue
  *  (`suivreLIssue`). Rend le refus (`refusDeRendreLaRencontre`), sans rien écrire ; `null` : le rapport est rendu.
  *  MyEdO/game#5221 */
-export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontre): RefusDuCanal | null {
+export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontre): RaisonDuRefus | null {
   const refus = refusDeRendreLaRencontre(get(), rapport);
   if (refus) return refus;
   const { rencontres: [rencontre] } = get().tourDeCampagne!;

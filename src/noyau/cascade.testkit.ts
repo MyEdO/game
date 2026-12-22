@@ -98,17 +98,23 @@ export type PoseDe = (etape: CascadeStep, rangee?: BatchParticipant) => number |
 export const poseSurDeNonTombe = (valeur: number): PoseDe => (etape) =>
   ((etape.table && !etape.table.result) || (etape.de && !etape.de.result) ? valeur : undefined);
 
-/** Le dé de la première rangée SANS EFFET (ni op ni conséquence) de la table d'effets `tableId`, lue dans la donnée. */
+/** Le dé de la première rangée SANS EFFET (ni op ni conséquence) de la table d'effets `tableId`, lue dans la donnée ;
+ *  `undefined` : chaque rangée a le sien. */
+const rangeeSansEffet = (tableId: string): number | undefined =>
+  findEffectTableById(tableId).entries.find((e) => e.ops.length === 0 && !('consequence' in e && e.consequence))?.min;
+
+/** `rangeeSansEffet` d'une table qui en a une ; lève sinon. */
 export function jetSansEffet(tableId: string): number {
-  const r = findEffectTableById(tableId).entries.find((e) => e.ops.length === 0 && !('consequence' in e && e.consequence));
-  if (!r) throw new Error(`${tableId} : aucune rangée sans effet`);
-  return r.min;
+  const n = rangeeSansEffet(tableId);
+  if (n === undefined) throw new Error(`${tableId} : aucune rangée sans effet`);
+  return n;
 }
 
 /** Pose, sur chaque dé de table non tombé dont les rangées déclarent leurs effets (une table d'effets du catalogue), la
- *  rangée sans effet de sa table (`jetSansEffet`) ; le dé d'une autre table est lancé. */
+ *  rangée sans effet de sa table (`rangeeSansEffet`) ; le dé d'une autre table, ou d'une table dont chaque rangée a son
+ *  effet, est lancé. */
 export const poseSansEffet: PoseDe = (e) =>
-  (e.table && !e.table.result && entreeDe('effectTables', e.table.tableId, catalogueDuProcessus()) ? jetSansEffet(e.table.tableId) : undefined);
+  (e.table && !e.table.result && entreeDe('effectTables', e.table.tableId, catalogueDuProcessus()) ? rangeeSansEffet(e.table.tableId) : undefined);
 
 /** Clé que le banc TRANCHE sur une étape de choix — le geste d'un joueur. `undefined` = le défaut
  *  authoré (`defaultChoice`, sinon la première option). */

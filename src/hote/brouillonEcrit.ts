@@ -4,7 +4,7 @@
  */
 import { z } from 'zod';
 import {
-  apercuDuHeros, champsDeChoix, pagesDeCreation, parserSousCatalogue, parseRefKey, refusDeLEdition, refusDit, refusDuBrouillon, rubriquesDeLaPage,
+  apercuDuHeros, champsDeChoix, pagesDeCreation, parserSousCatalogue, parseRefKey, humanizeRefus, refusDeLEdition, refusDuBrouillon, rubriquesDeLaPage,
   type CreatorDraft,
 } from '../noyau/index';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -24,7 +24,7 @@ export function brouillonALaForme(brut: unknown, cat: Catalogue): { brouillon: C
   const brouillon = lu.valeur as CreatorDraft;
   let refus: string | null = null;
   try {
-    refus = refusDit(refusDeLEdition(brouillon.procedure, cat) ?? refusDuBrouillon(brouillon, cat), cat);
+    refus = humanizeRefus(refusDeLEdition(brouillon.procedure, cat) ?? refusDuBrouillon(brouillon, cat), cat);
   } catch {
     // sans phrase de jeu : l'écart se lit ci-dessous
   }

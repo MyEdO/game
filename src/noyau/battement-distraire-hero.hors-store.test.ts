@@ -5,7 +5,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { actionGate } from './actionRegistry';
-import { t } from '../i18n';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { engage } from '../engine/engagement';
@@ -85,6 +84,6 @@ describe('Battement & Distraire — le verdict d’offre porte la condition de C
     // … et la 2ᵉ condition reste mesurée quand la 1re passe : le Mouvement se dit avant la cible.
     const b2 = banc.getState().battle!;
     banc.setState({ battle: { ...b2, movementUsed: 1 } });
-    expect(actionGate('distraire', ctx(H)).reason, 'le Mouvement entamé se dit AVANT la cible').toBe(t('agate.movementStarted'));
+    expect(actionGate('distraire', ctx(H)).reason, 'le Mouvement entamé se dit AVANT la cible').toEqual({ motif: 'movementStarted' });
   });
 });

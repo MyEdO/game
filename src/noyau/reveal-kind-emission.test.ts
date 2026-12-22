@@ -47,7 +47,7 @@ describe('garde-fou RevealEntry — un kind déclaré = un kind émis (#942 L0)'
 
   it('les trois formes de production sont couvertes (fail-closed du scanner)', () => {
     const found = (src: string) => scanRevealProducers('src/x.ts', src).map((p) => `${p.forme}:${p.kind}`);
-    expect(found("pushReveal(set, {\n  kind: 'round', title: 'A', lines: [],\n});")).toEqual(['1:round']);
+    expect(found("pushReveal(get, set, {\n  kind: 'round', title: 'A', lines: [],\n});")).toEqual(['1:round']);
     expect(found("env.pushReveal({ kind: 'effet', title: 'A', lines: [] });")).toEqual(['1:effet']);
     expect(found("const r: RevealEntry = { kind: 'incantationImparfaite', title: 'A', lines: [] };")).toEqual(['2:incantationImparfaite']);
     expect(found("export function f(t: X): RevealEntry {\n  return { kind: 'critique', lines: [] };\n}")).toEqual(['3:critique']);
@@ -68,13 +68,13 @@ describe('garde-fou RevealEntry — un kind déclaré = un kind émis (#942 L0)'
     // FLÈCHE annotée.
     expect(found("const g = (t: X): RevealEntry => ({ kind: 'critique', lines: [] });")).toEqual(['3:critique']);
     // Un appel par VARIABLE n'est pas un producteur (c'est la variable annotée qui l'est).
-    expect(found('pushReveal(set, entry);')).toEqual([]);
+    expect(found('pushReveal(get, set, entry);')).toEqual([]);
   });
 
   it('ANGLE MORT ÉNONCÉ (fail-open) : shorthand et littéral non annoté ne sont PAS vus — la garde ne vaut jamais permis de purge à elle seule', () => {
     const found = (src: string) => scanRevealProducers('src/x.ts', src).map((p) => `${p.forme}:${p.kind}`);
-    expect(found("const kind = 'round' as const;\npushReveal(set, { kind, title: 'A', lines: [] });")).toEqual([]);
-    expect(found("const e = { kind: 'round' as const, lines: [] };\npushReveal(set, e);")).toEqual([]);
+    expect(found("const kind = 'round' as const;\npushReveal(get, set, { kind, title: 'A', lines: [] });")).toEqual([]);
+    expect(found("const e = { kind: 'round' as const, lines: [] };\npushReveal(get, set, e);")).toEqual([]);
     // Ces deux formes sont documentées en tête de `scripts/guards/lib/revealKindEmission.mjs` : un « 0
     // producteur » exige une recherche MANUELLE du kind avant toute suppression d'un membre d'union.
   });

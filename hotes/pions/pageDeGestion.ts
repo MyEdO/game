@@ -266,7 +266,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     }
     montree = v;
     if (v.type !== 'panneau' || !v.zones['carnet.titre'].length) carnet.ouvert = false;
-    if (v.type !== 'panneau' || v.disposition !== 'ecranDuLieu') volet = 'surPlace';
+    if (v.type !== 'panneau' || (v.disposition ?? 'ecranDuLieu') !== 'ecranDuLieu') volet = 'surPlace';
     const annonces = tableau && v.type === 'panneau' ? annoncesDe(v.zones, tableau.service) : undefined;
     if (!annonces) tableau = undefined;
     escale = v.type === 'panneau' ? v : undefined;
@@ -366,22 +366,25 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
           || routeDeVoyage(v.zones, dessins, v.disposition ?? '', message);
         if (trajet) {
           vue.innerHTML = trajet;
-          return poserLEcranPlein();
+          poserLEcranPlein();
+          return vue.querySelector('.choix-de-nuit [aria-pressed=true]')?.scrollIntoView?.({ block: 'center' });
         }
         if (carnet.ouvert) {
           vue.innerHTML = message + monterLeGabarit('carnet', v.zones, dessins, { fermer: true, pressee: carnet.pressee });
           return poserLEcranPlein();
         }
-        if (v.disposition === 'ecranDuLieu') {
-          const ici = v.monde?.lieux.find((l) => l.ici);
+        const ici = v.monde?.lieux.find((l) => l.ici);
+        const auMonde = v.disposition === 'carteDuMonde';
+        if (v.disposition === 'ecranDuLieu' || auMonde || (!disposition && !v.etape && ici && !v.zones['dialogue.orateur'].length)) {
           const avant = panneauDuLieu;
-          panneauDuLieu = JSON.stringify([v.zones['fenetre.titre'][0]?.texte, volet]);
+          panneauDuLieu = JSON.stringify([ici?.id, auMonde, v.zones['fenetre.titre'][0]?.texte, volet]);
           const defile = () => vue.querySelector<HTMLElement>('.sur-place > .fond');
           const haut = panneauDuLieu === avant ? defile()?.scrollTop ?? 0 : 0;
-          vue.innerHTML = lieuOuvert(v.zones, dessins, v.monde ? carteFigee(v.monde, ici ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, ici?.id) : '', {
-            ...v.auLieu, volet, avis: message + noteDuCarnet(neuves, dessins) + (v.etape ? texteDeLaConsigne(v.etape) : '') + (v.auLieu?.avis ?? ''),
+          vue.innerHTML = lieuOuvert(v.zones, dessins, v.monde ? carteFigee(v.monde, ici && !auMonde ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, ici?.id) : '', {
+            ...v.auLieu, nom: ici?.nom, volet, avis: message + noteDuCarnet(neuves, dessins) + (v.etape ? texteDeLaConsigne(v.etape) : '') + (v.auLieu?.avis ?? ''),
           });
-          defile()!.scrollTop = haut;
+          const fond = defile();
+          if (fond) fond.scrollTop = haut;
           return poserLEcranPlein();
         }
         const decision = v.etape ? '' : decisionEnScene(v.zones, dessins, disposition, message, v.surLaCarte);

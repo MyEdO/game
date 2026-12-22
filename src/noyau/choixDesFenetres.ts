@@ -14,10 +14,9 @@ import type {
   IdDeChoixDePaie, IdDeCombattantPromouvable, IdDeCreatureADepecer, IdDeHeros, IdDeMembre, IdDePatient, IdDeLigneDeButin, IdDeRangee, IdDeLigneDeRepartition, IdDePlaieDeLOperation,
   IdDeQualiteDArtisanat, IdDeReponseDeDialogue, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTireurRapide, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeDieu, IdDeVehicule, IdDeCreancier, IdDeSourceDeRevenu, IdDuCoupleMonte,
   IdDePosteDeBataille, IdDeSceneDeBataille, IdDeGesteDeCreation,
-  IdDOffreDeCargaison, IdDePorteurDeCargaison, IdDeCargaison, IdDePointDInteret, IdDeCouchage, IdDePossession, IdDeDisciplineDeDressage, IdDeCompagnie,
+  CleDEtablissement, IdDOffreDeCargaison, IdDePorteurDeCargaison, IdDeCargaison, IdDePointDInteret, IdDeCouchage, IdDePossession, IdDeDisciplineDeDressage, IdDeCompagnie,
 } from './designations';
 import type { RefusDeLaDette } from './entreprises';
-import type { IdDEtablissement } from '../lib/idDeLieu';
 import type { RestFood } from './restFlow';
 import type { ModeDeMarche } from './merchantFlow';
 import type { FlowKey } from './flowVerbs';
@@ -168,8 +167,8 @@ export interface ChoixDesFenetres {
     dieu: IdDeDieu;
     /** Lustria 86 l.82 : la Bénédiction de la structure que bâtit l'Activité. */
     benediction: IdDeSort;
-    /** Lustria 88 l.27 : l'établissement dont l'Activité vise la Bénédiction. */
-    etablissement: IdDEtablissement;
+    /** Lustria 88 l.27 ; DSLF 061 l.11 : l'établissement que vise l'Activité. */
+    etablissement: CleDEtablissement;
     /** Lustria 88 l.33 : le bateau que construit l'Activité. */
     vehicule: IdDeVehicule;
     /** Lustria 88 l.33, l.76 : le Timber pris au lieu, ou la mise de l'expédition en couronnes d'or ; ADE3 07 l.15 : la
@@ -211,6 +210,10 @@ export interface ChoixDesFenetres {
     entrer: IdDePointDInteret;
     /** La compagnie à jouer : elle devient la compagnie du groupe (`jouerLaCompagnie`). */
     jouer: IdDeCompagnie;
+    /** La compagnie avec laquelle le groupe part (`rejoindreLaCompagnie`). */
+    rejoindre: IdDeCompagnie;
+    /** La compagnie que le groupe quitte (`quitterLaCompagnie`). */
+    quitter: IdDeCompagnie;
   };
   creation: {
     /** Un geste offert du brouillon en cours (`gestesOfferts`). #6048 */
@@ -323,7 +326,7 @@ export const CHOIX_DES_FENETRES = {
   // La bourse, la cale et les porteurs du groupe sont au siège du monde.
   port: marche,
   marcheDeTerre: marche,
-  ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde },
+  ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde, rejoindre: reprenableParLeMonde, quitter: reprenableParLeMonde },
   creation: { jouer: reprenable, renommer: reprenable },
   finDeSeance: { ambitionCourte: reprenableParLeMonde, ambitionLongue: reprenableParLeMonde, ambitionPersonnelleCourte: duHerosParLeMonde, ambitionPersonnelleProgres: duHerosParLeMonde, ambitionPersonnelleLongue: duHerosParLeMonde, motivation: duHerosParLeMonde },
 } as const satisfies { [F in FenetreAChoix]: { [A in AxeDe<F>]: DeclarationDuChoix } };

@@ -362,7 +362,7 @@ describe('le pont rejoint un salon', () => {
     const { appel } = invite();
     const ws = await assis(appel);
     suiteDe(appel('nouvelles'));
-    const texte = t('cs.refusCourseNonArmee');
+    const texte = t('refus.courseNonArmee');
     const autre = t('refus.jetFerme.horsSiege');
     const verdicts = [texte, autre, texte];
     for (const verdict of verdicts) {
@@ -443,7 +443,7 @@ describe('le pont rejoint un salon', () => {
     suiteDe(appel('nouvelles'));
     const avant = [...stockage.contenu];
     expect(erreurDe(appel('lancer', { lancer: campagneDeTest.id }))).toEqual({ categorie: 'regle', message: t('refus.lancementParLHote') });
-    expect(erreurDe(appel('reglages', { type: 'regle', args: [PLAFOND.id, 3] }))).toEqual({ categorie: 'regle', message: t('houseRules.lockedForGuest') });
+    expect(erreurDe(appel('reglages', { type: 'regle', args: [PLAFOND.id, 3] }))).toEqual({ categorie: 'regle', message: t('refus.reglesALHote') });
     expect(plafondDe(appel), 'les règles de l’hôte ont changé').toBe(12);
     expect([...stockage.contenu], 'le stockage du joueur a changé').toEqual(avant);
   });

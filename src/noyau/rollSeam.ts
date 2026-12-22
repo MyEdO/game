@@ -46,7 +46,7 @@ import type {
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
 import { enchainementOuvert, PENDING_BY_JET, type HostJet } from './slotsDeJet';
-import { designeDuSujet, rollLine, type RollLineDecl, type RollLineSpec } from './ligneDeJet';
+import { designeDuSujet, rollLine, type RollLineCombat, type RollLineDecl, type RollLineSpec } from './ligneDeJet';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
 import type { ModLine } from '../engine/combat';
@@ -65,7 +65,7 @@ import {
   roulerDe,
 } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
-import { campDuJet, type EntreeDuJournal, type RefusNonTentable, type RefusDuCanal } from '../engine/journal';
+import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type RefusNonTentable } from '../engine/journal';
 import type { VainqueurOppose } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
@@ -101,10 +101,12 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
 import {
   clampTarget,
+  cibleDe,
   cibleDuTest,
   cibleMesuree,
   rollTest,
   ligneSansJet,
+  probabiliteDeReussite,
   refusSansJet,
   type CeQueTeste,
   type CibleMesuree,
@@ -629,22 +631,27 @@ export interface GroupeDuTest extends Omit<OptionsDuGroupe, 'extraMod' | 'sense'
 }
 
 /** Ce que la ligne de chaque candidat déclare : sa Difficulté, la même pour tous ou la sienne, le sens sollicité, les
- *  modificateurs du Test, ceux posés sur la cible, ses sources d'Avantage et de Désavantage et le pont (`RollLineSpec`). */
+ *  modificateurs du Test et le monde où ils se jugent, ceux posés sur la cible, ses sources d'Avantage et de Désavantage et le pont (`RollLineSpec`). */
 export interface LigneDuGroupe {
   difficulty: Difficulty | ((actor: Combatant) => Difficulty);
   sources?: (actor: Combatant) => readonly LigneDeSource[];
   surLeDR?: (actor: Combatant) => readonly LigneDeDR[];
   sense?: PairedSense;
   modificateurs?: SujetContextualise['modificateurs'];
+  monde?: SujetContextualise['monde'];
+  groupes?: SujetContextualise['groupes'];
   surLaCible?: ModLine[];
   pont?: string;
+  /** Le canal de combat du Test d'un jeteur SEUL : sa valeur suit le canal, qu'aucun Soutien ne fond. */
+  combat?: Extract<RollLineCombat, { kind: 'test' }>;
 }
 
 /** LA PORTE du Test de groupe (#6561) : les membres qui peuvent jeter `test`, chacun avec sa ligne montée et son
  *  Soutien, et le proposé (`acteur`, sa fiche) ; `null` si personne ne peut tenter. Toute désignation du jeteur d'un
  *  Test du groupe en part. Un Test à plusieurs voies se jette sur une seule : les candidats de chaque voie qu'au moins
  *  un membre peut tenter (`voies`, par `cleDuTeste`), celles que l'imposé peut tenter s'il en est, et la voie retenue
- *  (`voie`), celle du proposé de plus forte chance, dont sont le proposé et les candidats ; l'imposé qui n'en peut tenter
+ *  (`voie`), la plus sûre pour son proposé (`probabiliteDeReussite`, chaque voie à sa Difficulté), puis celle de plus
+ *  forte chance, dont sont le proposé et les candidats ; l'imposé qui n'en peut tenter
  *  aucune subit le Test sur la seule voie retenue.
  *  LDB 12 l.187-200 ; LDB 12 l.195 ; EDOC 08 l.27 */
 export function candidatsDuTest(
@@ -663,7 +670,8 @@ export function candidatsDuTest(
     }
     const chanceDuPropose = (jeu: NonNullable<ReturnType<typeof candidatsDuTest>>): number =>
       garanti(jeu.candidats.find((c) => c.id === jeu.acteur.id), jeu.acteur.id, 'proposé du Test').chance;
-    const retenue = maxBy([...parVoie], ([, jeu]) => chanceDuPropose(jeu))?.item;
+    const parChance = [...parVoie].sort(([, a], [, b]) => chanceDuPropose(b) - chanceDuPropose(a));
+    const retenue = maxBy(parChance, ([, jeu]) => probabiliteDeReussite(cibleDe(jeu.propose), undefined, cat))?.item;
     if (!retenue) return null;
     const [voie, jeu] = retenue;
     const voiesDuJeu = Object.fromEntries([...parVoie].map(([cle, j]) => [cle, { candidats: j.candidats, equipe: [j.propose.id, ...(j.propose.support?.ids ?? [])] }]));
@@ -676,12 +684,13 @@ export function candidatsDuTest(
   }, cat);
   if (!resultat) return null;
   const monter = ({ actor, voie, valeur, chance, eligibles, support }: (typeof resultat.candidats)[number]): CandidatDuTest => {
-    const difficulty = typeof ligne.difficulty === 'function' ? ligne.difficulty(actor) : ligne.difficulty;
+    const declaree = voie.difficulty ?? ligne.difficulty;
+    const difficulty = typeof declaree === 'function' ? declaree(actor) : declaree;
     const sources = ligne.sources?.(actor) ?? [];
     const surLeDR = ligne.surLeDR?.(actor) ?? [];
     const fondues = lignes(actor);
     const { test } = voie;
-    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs };
+    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, groupes: ligne.groupes, monde: ligne.monde };
     const surLaCible = [...(ligne.surLaCible ?? []), ...(voie.surLaCible ?? [])];
     const teste = designeDuSujet(test);
     const auCran = (s: SupportDetail | undefined): LigneDuCran => {
@@ -691,9 +700,11 @@ export function candidatsDuTest(
         actor,
         test: sujet,
         difficulty,
-        valeur: value,
-        ...(soutien ? { soutien } : {}),
-        ...(fondues.length ? { dansLaValeur: fondues } : {}),
+        ...(ligne.combat ? { combat: ligne.combat } : {
+          valeur: value,
+          ...(soutien ? { soutien } : {}),
+          ...(fondues.length ? { dansLaValeur: fondues } : {}),
+        }),
         ...(surLaCible.length ? { surLaCible } : {}),
         ...(sources.length ? { sources } : {}),
         ...(surLeDR.length ? { surLeDR: [...surLeDR] } : {}),
@@ -735,26 +746,26 @@ export function candidatsDuTest(
  *  participants ne composent pas le jet. `porteur` nomme un participant. LDB 12 l.189, l.195-198 ; CRB 024 l.144-146 ; CRB 076 l.115 */
 export function composerLeJet(
   candidats: readonly CandidatDuTest[], participants: readonly string[], porteur: (id: string) => Combatant | undefined,
-): JetDuGroupe | { refus: RefusDuCanal } {
+): JetDuGroupe | { refus: RaisonDuRefus } {
   const nom = (id: string) => nomOuAbsence(porteur(id), 'heros', id);
   const retenus = new Set(participants);
   const jeteur = maxBy(candidats.filter((c) => retenus.has(c.id)), (c) => c.chance)?.item;
-  if (!jeteur) return { refus: t('jet.refus.participants.sansJeteur') };
+  if (!jeteur) return { refus: { motif: 'sansJeteur' } };
   const autre = [...retenus].find((id) => id !== jeteur.id && !jeteur.eligibles.some((a) => a.id === id));
-  if (autre !== undefined) return { refus: t('jet.refus.participants.pasAidant', { name: nom(autre), jeteur: nom(jeteur.id) }) };
+  if (autre !== undefined) return { refus: { motif: 'pasAidant', qui: nom(autre), jeteur: nom(jeteur.id) } };
   const aidants = jeteur.eligibles.filter((a) => retenus.has(a.id));
   // LDB 12 l.189
   const plusFort = aidants.find((a) => a.valeur > jeteur.valeur);
-  if (plusFort) return { refus: t('jet.refus.participants.plusFort', { name: nom(plusFort.id), jeteur: nom(jeteur.id) }) };
+  if (plusFort) return { refus: { motif: 'aidantPlusFort', qui: nom(plusFort.id), jeteur: nom(jeteur.id) } };
   const { lignes, eligibles: _eligibles, chance: _chance, valeur: _valeur, aidants: etendus, aidantsMax, ...fiche } = jeteur;
   const ids = aidants.map((a) => a.id);
   // MDG 12 l.462
-  if (aidantsMax !== undefined && ids.length > aidantsMax) return { refus: t('jet.refus.participants.plafond', { jeteur: nom(jeteur.id), n: aidantsMax }) };
+  if (aidantsMax !== undefined && ids.length > aidantsMax) return { refus: { motif: 'tropDAidants', jeteur: nom(jeteur.id), n: aidantsMax } };
   // CRB 024 l.144 ; CRB 076 l.115
   const aideParAvantage = !!etendus || !!lignes[1]?.support?.avantage;
   const ligneDuCran = lignes[aideParAvantage ? Math.min(ids.length, 1) : ids.length];
   // LDB 12 l.198
-  if (!ligneDuCran) return { refus: t('jet.refus.participants.plafond', { jeteur: nom(jeteur.id), n: lignes.length - 1 }) };
+  if (!ligneDuCran) return { refus: { motif: 'tropDAidants', jeteur: nom(jeteur.id), n: lignes.length - 1 } };
   const { support: soutienDuCran, ...auCran } = ligneDuCran;
   const mods = auCran.mods?.map((m) => (memeSource(m.ref, refDeRegle('soutien')) ? { ...m, by: ids.map((id) => ({ id })) } : m));
   // CRB 076 l.115
@@ -1146,7 +1157,7 @@ export interface ChoiceSpec {
   /** Les VOIES offertes. `label` est du TEXTE JOUEUR marqué (#1318 V8a₁) : un bouton de choix est lu
    *  par le joueur au même titre que le titre de l'étape — le murage vaut donc aussi pour lui. `refus` =
    *  la cause qui FERME cette voie, recopiée sur l'étape (`CascadeStep.options`). */
-  options: readonly { key: string; label: PlayerText; detail?: string; refus?: RefusDuCanal }[];
+  options: readonly { key: string; label: PlayerText; detail?: string; refus?: RaisonDuRefus }[];
   /** Clé retenue d'office par une résolution IMMÉDIATE (`runCascadeImmediate`) — l'une des `options`. */
   defaultChoice?: string;
   /** Enjeu annoncé avant le choix, lorsque les options modifient un test à venir. */

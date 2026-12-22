@@ -181,6 +181,11 @@ export const facesDuD100 = (resultat: string | null): string[] => {
   return resultat === null ? ['', ''] : [String(n - (n % 10)), String(n % 10)];
 };
 
+/** Le seuil du jet `j` : survolé, il montre ce qui pèse sur le jet, une influence par ligne. */
+export const seuilDuJet = (j: Pick<Jet, 'cible' | 'modificateurs'>): string => (j.modificateurs.length
+  ? `<span tabindex="0" data-bulle="${esc(j.modificateurs.map((m) => [m.libelle, m.valeur].filter(Boolean).join(' ')).join('\n'))}">${esc(j.cible ?? '')}</span>`
+  : esc(j.cible ?? ''));
+
 /** À gauche le premier testeur, à droite son opposant. Le dé masqué, les tables et les dés autres que
  *  le d100 gardent la lecture que sert la projection. */
 export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
@@ -196,8 +201,8 @@ export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
   return `<div class="camp-du-jet" data-element="jet" data-id="${esc(j.id)}" data-ton="${esc(j.ton)}"${j.detail ? ` data-bulle="${esc(j.detail)}"` : ''}>
     ${j.combattant ? d.portrait(j.combattant) : marchand ? d.pnj?.('marchand') ?? '' : ''}
     <div class="lecture-du-jet"${apercuDe(j.apercu)}>${qui}${rubrique({ texte: esc(j.libelle) })}
-      <div class="des-du-jet chiffres">${j.cible ? `<span class="seuil-du-jet">${esc(j.cible)}</span>` : ''}${resultat}</div></div>
-    <div class="issue-du-jet">${esc([marchand && !resultat && de, j.verdict, j.dr].filter(Boolean).join(' · '))}${dessinerLesElements(j.modificateurs, d)}</div>
+      <div class="des-du-jet chiffres">${j.cible ? `<span class="seuil-du-jet">${seuilDuJet(j)}</span>` : ''}${resultat}</div></div>
+    <div class="issue-du-jet">${esc([marchand && !resultat && de, j.verdict, j.dr].filter(Boolean).join(' · '))}</div>
   </div>`;
 }
 
@@ -362,19 +367,28 @@ function partsDeLEntite(e: Entite, d: DessinsDeLHote) {
 export const dansLaCarte = (e: Element) => e.type === 'portrait' || e.type === 'ligne' || e.type === 'jauge'
   || (e.type === 'puce' && !e.jeu) || (e.type === 'bouton' && 'fiche' in e.jeu);
 
+/** Les puces `puces` sur une seule ligne : la première, puis le compte des autres, nommées au survol. */
+export function pucesEnLigne(puces: readonly Puce[], d: DessinsDeLHote): string {
+  if (!puces.length) return '';
+  const autres = puces.slice(1);
+  const compte = autres.length
+    ? `<span class="autres" data-bulle="${esc(autres.map((p) => [p.libelle, p.valeur].filter(Boolean).join(' ')).join(', '))}">${etiquette({ texte: `+${autres.length}`, variante: 'compte' })}</span>` : '';
+  return `<div class="puces-en-ligne">${dessinerLesElements(puces.slice(0, 1), d)}${compte}</div>`;
+}
+
 /** L'entité `e` en `carte` du kit, suivie de ses autres gestes : son premier bouton est le geste de la carte (son jeu,
  *  pressé, fermé de son refus en bulle) ; son portrait ou son icône au portrait, ses lignes en sous-titre, ses autres
  *  éléments au corps ; ses boutons suivants en plaques petites, hors de la carte. MyEdO/game#5236 */
 export function carteDeLEntite(e: Entite, d: DessinsDeLHote): string {
   // Une puce interactive est elle-même un bouton. Dans le bouton de la carte, le navigateur
   // fermerait le socle prématurément. Les gestes annexes se posent à côté de la carte.
-  const puces = e.elements.filter((x) => x.type === 'puce' && x.jeu);
-  const elements = e.elements.filter((x) => !puces.includes(x));
+  const puces = e.elements.filter((x): x is Puce => x.type === 'puce' && x.jeu !== null);
+  const elements = e.elements.filter((x) => !puces.some((p) => p === x));
   const { boutons: [principal, ...autres], portrait, sous, corps } = partsDeLEntite({ ...e, elements }, d);
   const geste = principal
     ? { attrs: gesteDuBouton(principal), armee: principal.presse, fermee: principal.refus !== null, titre: esc(principal.refus ?? principal.detail ?? '') }
     : { attrs: '' };
-  return `<div ${designe('entite', e.id, e.ton)} data-entite>${carte({ nom: esc(e.nom), sous, portrait, corps, ...geste })}${autres.map((b) => bouton(b, d, 'petite')).join('')}${dessinerLesElements(puces, d)}</div>`;
+  return `<div ${designe('entite', e.id, e.ton)} data-entite>${carte({ nom: esc(e.nom), sous, portrait, corps, ...geste })}${autres.map((b) => bouton(b, d, 'petite')).join('')}${pucesEnLigne(puces, d)}</div>`;
 }
 
 /** L'entité `e` au `rang` du kit, une ligne compacte : son portrait ou son icône, son nom, ses lignes en sous-titre, ses

@@ -39,6 +39,16 @@ describe('heaviestPossession — Possession lourde (LDB 18 l.332)', () => {
     ]);
     expect(heaviestPossession(c)?.uid).toBe('b');
   });
+
+  it('compte ce que l’objet pèse au porteur : l’armure portée un de moins, le contenu d’un sac rien (LDB 61 l.29 ; LDB 64 l.5)', () => {
+    const c = dummy([
+      { uid: 'armure', label: 'Armure', kind: 'armor', qualities: [], equipped: true, enc: 3 },
+      { uid: 'enclume', label: 'Enclume', kind: 'misc', qualities: [], equipped: false, enc: 5, inside: 'sac' },
+      { uid: 'hallebarde', label: 'Hallebarde', kind: 'melee', qualities: [], equipped: false, enc: 3 },
+      { uid: 'sac', label: 'Sac', kind: 'misc', qualities: [], equipped: false, enc: 1 },
+    ]);
+    expect(heaviestPossession(c)?.uid).toBe('hallebarde');
+  });
 });
 
 describe('dropHeaviestPossession — se débarrasser (LDB 18 l.332)', () => {
@@ -61,5 +71,15 @@ describe('dropHeaviestPossession — se débarrasser (LDB 18 l.332)', () => {
     expect(faitsDe(a)).toEqual([expect.objectContaining({ genre: 'possession', cible: c.id, objet: { custom: 'Armure lourde' }, valeur: -1 })]);
     expect(a[0]).toMatchObject({ source });
     expect(c.items?.map((it) => it.uid)).toEqual(['a']); // seule la légère reste
+  });
+
+  it('un contenant part avec son contenu (LDB 64 l.5)', () => {
+    const c = dummy([
+      { uid: 'malle', label: 'Malle', kind: 'misc', qualities: [], equipped: false, enc: 4 },
+      { uid: 'corde', label: 'Corde', kind: 'misc', qualities: [], equipped: false, enc: 1, inside: 'malle' },
+      { uid: 'gourde', label: 'Gourde', kind: 'misc', qualities: [], equipped: false, enc: 1 },
+    ]);
+    dropHeaviestPossession(c, [], source, catalogueDuProcessus());
+    expect(c.items?.map((it) => it.uid)).toEqual(['gourde']);
   });
 });
