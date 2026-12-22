@@ -56,7 +56,7 @@ export { avecLeMontant, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatu
 export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
 export { uniteDeScore } from '../engine/tavernGame';
 export { texteDeLIssueDuPot } from './sequenceCore';
-export { activiteDeMecenat, libelleDeLEvenement } from './verdictsDInterlude';
+export { activiteDeMecenat } from './verdictsDInterlude';
 export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export {
@@ -75,7 +75,7 @@ export {
   type IssueDObjet,
 } from '../engine/faits';
 export { humanizeRefus, refusDit, libelleDeLaFermeture } from './codex/refus';
-export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeSansObjet, libelleDeLEntite } from './codex/humanize';
+export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeSansObjet, libelleDeLEntite, libelleDeLEvenement } from './codex/humanize';
 export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export { idDeLaStructure } from '../engine/structures';

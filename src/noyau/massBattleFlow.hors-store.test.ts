@@ -1360,7 +1360,7 @@ describe('Budget PARTAGÉ (C2b) — ADE II 8 l.65 : « comme à l\'accoutumée, 
     expect(etape()).toBeNull();
     pratiquer(banc.getState, hero, 'exercice-au-camp');
     expect(banc.getState().pendingActivity).toBeNull();
-    expect(derniereLigne()).toBe(`${banc.getState().party[0].label} n’a plus d’Activité d’interlude.`);
+    expect(derniereLigne()).toEqual({ motif: 'noActivityLeft', qui: banc.getState().party[0].label });
   });
 
   it('les Scènes de Round ne consomment PAS le budget d\'interlude', () => {

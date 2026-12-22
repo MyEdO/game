@@ -531,7 +531,7 @@ export type GesteDAchatDeProgression<V extends VerbeDAchatDeProgression = VerbeD
 type ResolutionDAchat = {
   heros: Combatant; cout: number; acquis: FaitDAcquis; corruption?: number;
   mutation?: { carriere: string; niveau: number; risque: MutationDEntreeDeNiveau };
-} | { refus: RefusDuCanal };
+} | { refus: RaisonDuRefus };
 
 /** La remise de PX d'un achat, appliquée au seul sort (ACE 12 l.55). */
 type OptionsDAchat = { discountXp?: number };
@@ -562,7 +562,7 @@ function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste:
  *  se refuse, son Test n'étant pas simulé. LDB 19 l.70 */
 export function simulerAchatsDeProgression(
   s: EtatDAvancement, heros: Combatant, gestes: readonly GesteDAchatDeProgression[],
-): { heros: Combatant; couts: number[]; refus: RefusDuCanal | null } {
+): { heros: Combatant; couts: number[]; refus: RaisonDuRefus | null } {
   const cat = catalogueDu(s);
   let courant = heros;
   const couts: number[] = [];
@@ -584,7 +584,7 @@ export function simulerAchatsDeProgression(
  *  et ouvre le dé de la mutation de son Niveau neuf (`ouvrirLaMutationDEntreeDeNiveau`). Rend `true` quand il est fait. */
 export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDeProgression, opts: OptionsDAchat = {}): boolean {
   let acquis: FaitDAcquis | null = null;
-  let refus: RefusDuCanal | null = null;
+  let refus: RaisonDuRefus | null = null;
   let corruption = 0;
   let mutation: Extract<ResolutionDAchat, { heros: Combatant }>['mutation'];
   if (!depenserPx(get, set, geste.args[0], (heros) => {
@@ -794,11 +794,11 @@ function refusDuSortDuComposant(hero: Combatant, spellId: string, cat: Catalogue
 
 /** Refus d'acheter un composant pour `spellId` : la raison affichée, ou `null`. Verdict UNIQUE du geste
  *  `acheterLaComposante` et de la fiche. LDB 46 l.107-113 */
-export function refusAchatDeComposant(hero: Combatant, spellId: string, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
+export function refusAchatDeComposant(hero: Combatant, spellId: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const refus = refusDuSortDuComposant(hero, spellId, cat);
   if (refus) return refus;
   const sp = entreeDe('spells', spellId, cat)!;
-  return refusDeBourse(hero, coutDuComposant(sp, cat), 'pf.componentTooExpensive', { spell: sp.label });
+  return refusDeBourse(hero, coutDuComposant(sp, cat), (_, cout) => ({ motif: 'composantTropCher', sort: { id: sp.id }, cout }));
 }
 
 /** Refus de lier le composant `uid` du héros au Sort `spellId`, ou `null`. Verdict UNIQUE du geste

@@ -54,6 +54,7 @@ import {
 } from '../../engine/ops';
 import type { FaitDeDureeDeMaladie, OpAppliquee, OpLevable } from '../../engine/faits';
 import type { Camp, Relation } from '../../engine/relations';
+import type { CodexTarget } from '../../engine/ruleRefs';
 import {
   CATEGORY_BY_SOURCE_KIND,
   CHAR_LABELS,
@@ -1115,6 +1116,10 @@ export function humanizeSansObjet(r: RaisonSansObjet | FaitDeDureeDeMaladie, nam
   if ('genre' in r) return t('rest.diseaseUnchanged', { name, disease: refLabel('maladies', { id: r.id }, undefined, cat) });
   return 'motif' in r ? sansObjetDuFlux(r, name, cat) : sansObjetDeLOp(r, name, cat);
 }
+
+/** Le libellé de la rangée d'intermède `rangee`, sinon l'Événement générique. LDB 22 l.5 */
+export const libelleDeLEvenement = (rangee?: CodexTarget, cat: Catalogue = catalogueDuProcessus()): PlayerText =>
+  rangee ? refLabel(rangee.category, { id: rangee.id }, undefined, cat) : t('if.eventGeneric');
 
 /** La phrase d'une op restée sans objet (`humanizeSansObjet`). */
 function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: PlayerText, cat: Catalogue): string {

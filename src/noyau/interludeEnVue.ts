@@ -7,7 +7,7 @@
  * banque et leur retrait. Lecteur PUR de données : coûts, bourses et montants en nombres et en `Money`, que l'hôte
  * compose (`Projection.interlude`).
  */
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus, RefusDuCanal } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -54,7 +54,7 @@ export interface ChoixDInterlude {
 
 /** Un dépôt en banque à faire : son verbe et le héros qu'il pose, ce qui le ferme, chaque genre de dépôt fermé par sa
  *  raison, et le montant que la bourse couvre au plus, en sous de cuivre, par pas d'une pistole. */
-export interface DepotAFaire { geste: GesteDuNoyau; refus: RefusDuCanal | null; genres: { valeur: GenreDeDepot; refus: RefusDuCanal | null }[]; max: number; pas: number }
+export interface DepotAFaire { geste: GesteDuNoyau; refus: RaisonDuRefus | null; genres: { valeur: GenreDeDepot; refus: RaisonDuRefus | null }[]; max: number; pas: number }
 
 /** Un dépôt en banque : son héros, son genre, son montant, ce que rend un investissement et à quel Indice (`null` hors
  *  d'un investissement), le verbe qui le retire et ce qui ferme ce retrait. */
@@ -116,7 +116,7 @@ function compositionDuHeros(s: Jeu, h: Combatant): Pick<HerosDInterlude, 'compos
 function activitesDuHeros(s: Etat, h: Combatant): ActiviteEnVue[] {
   const cat = catalogueDu(s);
   const ferme = refusDActivite(s, h.id);
-  const parCible = (id: string, libelle: string, gestes: GesteDInterlude[]): ActiviteEnVue => ({ id, libelle, refus: gestes.length ? ferme : ferme ?? t('interlude.sansCible'), cible: true, gestes });
+  const parCible = (id: string, libelle: string, gestes: GesteDInterlude[]): ActiviteEnVue => ({ id, libelle, refus: gestes.length ? ferme : ferme ?? { motif: 'activiteSansCible' }, cible: true, gestes });
   const favors = (s.favors ?? []).filter((f) => f.heroId === h.id && f.sens === 'due');
   const invention = inventionPlanifiee(h, cat)?.resultat;
   const inventee = invention ? garanti(entreeDe('trappings', invention, cat), invention, 'invention planifiée') : undefined;

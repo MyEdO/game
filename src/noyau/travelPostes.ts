@@ -41,7 +41,6 @@ import { recapDe } from './recapLine';
 import {
   entreeDeGeste,
   entreeDeRefus,
-  type RaisonDuRefus,
   type RefusNonTentable,
 } from '../engine/journal';
 import { jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';

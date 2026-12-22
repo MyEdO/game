@@ -138,7 +138,7 @@ describe('Réputation — la dépense débitée à la confirmation', () => {
     expect(banc.getState().pendingActivity?.costBrass, 'témoin : la dépense est chiffrée à l’ouverture').toBeGreaterThan(0);
     viderLaBourse(banc, heroId);
     const avant = JSON.stringify([banc.getState().interlude, banc.getState().party[0].activeEffects]);
-    expect(ditParLeGeste(banc, () => confirmerReussi(banc))).toEqual({ journal: [], refus: 'Vétéran : la bourse ne couvre pas la dépense de Réputation requise (10/–).' });
+    expect(ditParLeGeste(banc, () => confirmerReussi(banc))).toEqual({ journal: [], refus: { motif: 'reputationPurseKo', qui: 'Vétéran', cout: { gold: 0, silver: 10, brass: 0 } } });
     expect(JSON.stringify([banc.getState().interlude, banc.getState().party[0].activeEffects]), 'Statut ou Activité dépensés').toBe(avant);
     expect(banc.getState().pendingActivity).toBeNull();
   });
@@ -163,7 +163,7 @@ describe('Apprentissage particulier — seul un Talent de la liste du volet s’
     const horsDuJet = () => JSON.stringify([banc.getState().interlude, banc.getState().party.map((h) => [h.xp, h.talents, bourseOf(h)])]);
     const avant = horsDuJet();
     expect(ditParLeGeste(banc, () => confirmerReussi(banc)))
-      .toEqual({ journal: [], refus: 'Vétéran ne peut pas apprendre Chanceux par Apprentissage particulier (Talent de carrière, au Maxi, ou à spécialisation).' });
+      .toEqual({ journal: [], refus: { motif: 'talentNonApprenable', qui: 'Vétéran', talent: { id: TALENT } } });
     expect(horsDuJet(), 'bourse, PX ou Activité dépensés').toBe(avant);
   });
 });
@@ -186,7 +186,7 @@ describe('Mécénat — hors de son lieu', () => {
     const { banc, heroId } = apresLeTirage(0, { gold: 20, silver: 0, brass: 0 });
     const avant = JSON.stringify([empreinte(banc), banc.getState().bank]);
     const r = jouer(banc, () => banc.actions.deposerALaBanque(heroId, 'mecenat', 1200));
-    expect([r.journal, r.refus]).toEqual([[], 'Le Mécénat ne se pratique pas ici.']);
+    expect([r.journal, r.refus]).toEqual([[], { motif: 'mecenatHorsLieu' }]);
     expect(JSON.stringify([empreinte(banc), banc.getState().bank])).toBe(avant);
   });
 });

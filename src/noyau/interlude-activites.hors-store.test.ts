@@ -14,10 +14,10 @@ import { withBourseMoney } from '../engine/bourse';
 import { battleActivityById, peutTenterAction } from './massBattleFlow';
 import { pratiquer } from './interlude.testkit';
 
-/** Texte FIGÉ du refus « plus d'Activité » du héros de ce banc. */
-const PLUS_D_ACTIVITE = 'Vétéran n’a plus d’Activité d’interlude.';
-/** Texte FIGÉ du refus « tirage en attente » du héros de ce banc. */
-const TIRAGE_EN_ATTENTE = 'Vétéran ne peut rien entreprendre tant que les Événements de la période ne sont pas tirés.';
+/** Le refus « plus d'Activité » du héros de ce banc. */
+const PLUS_D_ACTIVITE = { motif: 'noActivityLeft', qui: 'Vétéran' };
+/** Le refus « tirage en attente » du héros de ce banc. */
+const TIRAGE_EN_ATTENTE = { motif: 'drawPending', qui: 'Vétéran' };
 
 /** Le héros du banc, riche et à Métier (l'Artisanat lui est ouvert). */
 function veteran() {

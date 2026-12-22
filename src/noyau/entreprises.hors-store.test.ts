@@ -41,7 +41,7 @@ import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeT
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
-import { formatMoney, fromBrass, toBrass } from '../engine/money';
+import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { avecLaCompagnie, avecLaPosition } from './compagnies';
@@ -75,7 +75,6 @@ import { conditionCtxDe } from './bourseFlow';
 import { evalCondition } from '../engine/flowCore';
 import { niveauxDEtablissementSchema } from '../data/schemas/grammaire/etablissement';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
-import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { PlaceService } from './worldMap';
 import { hasCondition } from '../engine/conditions';
@@ -343,7 +342,7 @@ describe('fonder une Entreprise (ADE3 06 l.22-24 ; ADE3 07 l.13)', () => {
     const avant = restantes(banc);
     fonder(banc, [[MENEUR, N1.minimum - 1]]);
     expect([bourse(banc, MENEUR), restantes(banc), batis(banc), banc.getState().entreprises]).toEqual([2400, avant, [], {}]);
-    expect(refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, MENEUR)).toBe(t('entreprise.apportMinimal', { minimum: formatMoney(fromBrass(N1.minimum)) }));
+    expect(refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, MENEUR)).toEqual({ motif: 'apportMinimal', minimum: fromBrass(N1.minimum) });
   });
 
   it('deux associés qui paient tout le coût : chacun investit son apport, sans dette ni créancier à choisir', () => {
@@ -359,7 +358,7 @@ describe('fonder une Entreprise (ADE3 06 l.22-24 ; ADE3 07 l.13)', () => {
     fonder(banc, [[MENEUR, N1.minimum]]);
     pratiquer(banc.getState, MENEUR, FONDER, { batiment: sorte(BANDE), creancier: PRETEUR });
     const offerte = (reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'batiment', MENEUR).valeurs ?? []).find((v) => v.valeur === BANDE);
-    expect([offerte?.refus, batis(banc)]).toEqual([t('entreprise.dejaInvestisseur', { name: 'Meneur' }), [[ENTREPRISE, 1]]]);
+    expect([offerte?.refus, batis(banc)]).toEqual([{ motif: 'dejaInvestisseur', qui: 'Meneur' }, [[ENTREPRISE, 1]]]);
   });
 
   it('une Bande à l’apport minimal nul : le meneur en est investisseur à 0, tout le coût est la dette', () => {
@@ -427,7 +426,7 @@ describe('rembourser la dette, puis développer l’Entreprise (ADE3 07 l.15 ; A
     const avant = restantes(banc);
     pratiquer(banc.getState, MENEUR, DEVELOPPER, { apports: [[MENEUR, N2.minimum]], creancier: PRETEUR });
     expect([refusDuChoix(banc.getState(), 'interlude', 'activite', DEVELOPPER, MENEUR), restantes(banc), batis(banc), bourse(banc, MENEUR)])
-      .toEqual([t('entreprise.detteEnCours'), avant, [[ENTREPRISE, 1]], 4800 - N1.minimum]);
+      .toEqual([{ motif: 'detteEnCours' }, avant, [[ENTREPRISE, 1]], 4800 - N1.minimum]);
     pratiquer(banc.getState, MENEUR, REMBOURSER, { montant: N1.cout - N1.minimum });
     pratiquer(banc.getState, MENEUR, DEVELOPPER, { apports: [[MENEUR, N2.minimum]], creancier: PRETEUR });
     expect([batis(banc), bourse(banc, MENEUR), entreprise(banc), interetDu(banc.getState(), entrepriseDuHeros(banc.getState(), MENEUR)!)]).toEqual([
@@ -565,8 +564,8 @@ describe('l’Entreprise de départ, à l’Étape 5 de la création (ADE3 06 l.
       refus(depart(BANDE, APPORT, PRETEUR)), refus(depart(BANDE, RICHESSE + 1, PRETEUR)), refus(depart(ENTREPRISE, RICHESSE, PRETEUR)),
       refus(depart(BANDE, APPORT)), refus(depart(BANDE, APPORT, 'Inconnu de fixture')), refus(depart(BANDE, -1, PRETEUR)), refus(depart(TAVERNE, 0)),
     ]).toEqual([
-      null, t('entreprise.apportHorsRichesse', { cost: formatMoney(fromBrass(RICHESSE + 1)) }), t('entreprise.apportMinimal', { minimum: formatMoney(fromBrass(N1.minimum)) }),
-      t('interlude.choisir.creancier'), t('interlude.choisir.creancier'), t('entreprise.apportInvalide'), t('entreprise.sansCredit', { sorte: 'Taverne de fixture' }),
+      null, { motif: 'apportHorsRichesse', cout: fromBrass(RICHESSE + 1) }, { motif: 'apportMinimal', minimum: fromBrass(N1.minimum) },
+      { motif: 'choixAFaire', choix: 'creancier' }, { motif: 'choixAFaire', choix: 'creancier' }, { motif: 'apportInvalide' }, { motif: 'etablissementSansCredit', sorte: { id: sorte(TAVERNE) } },
     ]);
   });
 
@@ -660,7 +659,7 @@ describe('les Sources de revenu d’une Entreprise (ADE3 06 l.40, l.46 ; ADE3 09
     const banc = monter({ meneur: 2 * N1.cout }, [], { meneur: rentier() });
     fonderSourcee(banc);
     pratiquer(banc.getState, MENEUR, DEVELOPPER, { apports: [[MENEUR, N1.cout]] });
-    expect([refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, MENEUR), batis(banc)]).toEqual([t('interlude.choisir.sourceARelever'), [[SOURCEE, 1]]]);
+    expect([refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, MENEUR), batis(banc)]).toEqual([{ motif: 'choixAFaire', choix: 'sourceARelever' }, [[SOURCEE, 1]]]);
     pratiquer(banc.getState, MENEUR, DEVELOPPER, { apports: [[MENEUR, N1.cout]], sourceId: S_ALTERNE });
     expect([batis(banc), entreprise(banc)?.relevesChoisis, sources(banc)]).toEqual([
       [[SOURCEE, 2]], { 2: S_ALTERNE }, [[S_OR, 'or', 2], [S_BRONZE, 'argent', 1], [S_ALTERNE, 'or', 4]],
@@ -685,7 +684,7 @@ describe('les Sources de revenu d’une Entreprise (ADE3 06 l.40, l.46 ; ADE3 09
     rouvrir(banc);
     banc.actions.fenetreChoisir('interlude', 'activite', revenus(banc), MENEUR);
     expect([reposee, valeursDeLaSource(banc).find(([v]) => v === S_ALTERNE), entreprise(banc)?.dernieresPrises]).toEqual([
-      [S_ALTERNE, t('entreprise.sourceEnRepos', { source: `Source ${S_ALTERNE}` })], [S_ALTERNE, null], undefined,
+      [S_ALTERNE, { motif: 'sourceEnRepos', source: `Source ${S_ALTERNE}` }], [S_ALTERNE, null], undefined,
     ]);
   });
 
@@ -891,7 +890,7 @@ describe('les Événements d’Entreprise (ADE3 09)', () => {
     const avant = restantes(banc);
     pratiquer(banc.getState, MENEUR, DEVELOPPER, { apports: [[MENEUR, N2.minimum]], creancier: PRETEUR });
     expect([associe, batis(banc), restantes(banc), entreprise(banc)?.dette?.montant, offreDe(banc.getState(), MENEUR, DEVELOPPER)]).toEqual([
-      [t('entreprise.detteEnCours'), [[ENTREPRISE, 1]]], [[ENTREPRISE, 2]], avant, N1.cout - 2 * N1.minimum + N2.cout - N2.minimum, -1,
+      [{ motif: 'detteEnCours' }, [[ENTREPRISE, 1]]], [[ENTREPRISE, 2]], avant, N1.cout - 2 * N1.minimum + N2.cout - N2.minimum, -1,
     ]);
   });
 
@@ -1166,7 +1165,7 @@ describe('les Événements des sortes et leurs suites (ADE3 10-19)', () => {
     clore(exigeant);
     evenement(exigeant, 'client-exigeant-de-fixture', repond('oui'));
     expect([avant, apres, refusDuChoix(exigeant.getState(), 'interlude', 'activite', SALAIRE, MENEUR), offreDe(exigeant.getState(), MENEUR, revenus(exigeant)) >= 0]).toEqual([
-      null, [true, true, true], t('if.revenusObliges', { name: 'Meneur' }), true,
+      null, [true, true, true], { motif: 'revenusObliges', qui: 'Meneur' }, true,
     ]);
   });
 

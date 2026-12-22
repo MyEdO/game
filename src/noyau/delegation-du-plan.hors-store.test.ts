@@ -161,8 +161,7 @@ describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D
     banc.setState((s) => ecrireActeur(s, ['a1', 'h0'], (h) => withBourseMoney(h, { gold: h.id === 'h0' ? 100 : 0, silver: 0, brass: 0 }, idsDeTest)));
     const bourseH0 = bourse('h0');
     const refus = canalDuNoyau(g(), g, 'a1').acheter({ genre: 'objet', ref: REF_DE_L_ARTICLE });
-    expect(refus).toMatch(nomDe(heros('a1')));
-    expect(refus).not.toEqual({ motif: 'achatSansEffet', qui: nomDe(heros('a1')) });
+    expect(refus).toEqual({ motif: 'bourseDuPayeurInsuffisante', qui: nomDe(heros('a1')), cout: { gold: 0, silver: 1, brass: 0 } });
     expect(bourse('h0'), 'la bourse de h0 est intacte').toBe(bourseH0);
     expect([unites('a1'), unites('h0')]).toEqual([0, 0]);
     expect(g().merchant).toBeNull();

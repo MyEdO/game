@@ -3,7 +3,6 @@ import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/sche
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { ciblePsy, identiteDeCiblage } from '../engine/psych/ciblage';
-import { t } from '../i18n';
 import { ouvrirLeBanc } from './banc.testkit';
 import { refusDuChoixNomme, reglageDuChoixDeFenetre, semaineAReprendre } from './choixDeFenetre';
 import { DESIGNATIONS } from './designations';
@@ -285,12 +284,12 @@ it('compose et confirme l’activité locale de l’interlude sous le catalogue 
         interlude: { ...interludeCompose, perHero: { ...interludeCompose.perHero, [heros.id]: { ...st, left: 1 } } },
         pendingActivity: resultat,
       });
-      const refus = t('if.noActivityLeft', { name: nomDe(heros) });
-      expect(refusDeConfirmerLActivite(get(), resultat)).toBe(refus);
+      const refus = { motif: 'noActivityLeft', qui: nomDe(heros) };
+      expect(refusDeConfirmerLActivite(get(), resultat)).toEqual(refus);
       confirmer();
       expect(get().pendingActivity).toBeNull();
       expect(get().interlude?.perHero[heros.id]?.left).toBe(1);
-      expect(get().refus?.raison).toBe(refus);
+      expect(get().refus?.raison).toEqual(refus);
     }
     banc.setState({ interlude: interludeCompose, pendingActivity: resultat });
     confirmer();

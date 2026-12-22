@@ -28,6 +28,7 @@ import type { Combatant } from '../engine/types';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { faitsDe } from '../engine/faits';
 import { composerLeJeu } from '../hote/catalogue';
+import { nomDe } from '../engine/nom';
 
 const PISTOLE = 12;
 const REGLE: JeuDeRegles = { 'conserver-les-apparences': true };
@@ -116,7 +117,7 @@ describe('conserver les apparences — la semaine de 8 jours (LDB 57 l.36, EDO 1
     achat(b, 'a', 5 * PISTOLE);
     jours(b, 8);
     const [offre] = offres(b);
-    expect(offre.options?.[0].refus).toContain(formatMoney(fromBrass(11 * PISTOLE)));
+    expect(offre.options?.[0].refus).toEqual({ motif: 'bourseDuHerosInsuffisante', qui: nomDe(heroDe(b, 'a')), cout: fromBrass(11 * PISTOLE) });
     expect(offre.options?.[1].refus).toBeUndefined();
     expect(offre.chosen).toBeUndefined();
   });

@@ -144,6 +144,11 @@ describe('le moteur rend la raison, la table la rédige', () => {
     ]);
   });
 
+  it('les Compétences d’espèce à choisir se disent sans leur second quota quand il est nul', () => {
+    expect([humanizeRefus({ motif: 'competencesDEspece', plus5: 3, plus3: 3 }), humanizeRefus({ motif: 'competencesDEspece', plus5: 3, plus3: 0 })])
+      .toEqual([t('refus.competencesDEspece', { plus5: 3, plus3: 3 }), t('refus.competencesDEspece.a5', { plus5: 3 })]);
+  });
+
   it('le grappin retenu rédige sa raison de pose par la même table', () => {
     const fait = { genre: 'retenue', coque: nomDe(combattantDeTest({ id: 'aigle', label: 'L’Aigle' })), refus: 'echouage' } as const;
     expect(redigerLEntree({ sorte: 'grappin', fait })).toBe('L’Aigle reste en place au bout de ses lignes de grappin : L’Aigle ne passe pas : sa coque s’échouerait.');
@@ -306,6 +311,49 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   ambitionInconnue: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente' }],
   ambitionPersonnelle: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente' }],
   ambitionSansOrdres: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente', profil: 'absent' }],
+  choixAFaire: [
+    { choix: 'ouvrage' }, { choix: 'batiment' }, { choix: 'dieu' }, { choix: 'benediction' }, { choix: 'etablissement' }, { choix: 'vehicule' },
+    { choix: 'creancier' }, { choix: 'sourceARelever' }, { choix: 'depot' }, { choix: 'talent' }, { choix: 'entrainement' }, { choix: 'animal' },
+    { choix: 'discipline' },
+  ],
+  creationInachevee: [
+    { reste: 'race' }, { reste: 'variante' }, { reste: 'mutation' }, { reste: 'carriere' }, { reste: 'caracteristiques' }, { reste: 'talents' },
+    { reste: 'talentDeCarriere' }, { reste: 'bourse' }, { reste: 'nom' },
+  ],
+  reussiteSansObjet: [{ qui: HILDA, activite: CALFATAGE, sansObjet: { op: 'removeCondition' } }],
+  incomeBlocked: [{ qui: HILDA }, { qui: HILDA, evenement: { category: 'maladies', id: 'blessure-purulente' } }],
+  sourceInterdite: [{ source: DAGUE }, { source: DAGUE, evenement: { category: 'maladies', id: 'blessure-purulente' } }],
+  apportHorsBourse: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
+  reputationPurseKo: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
+  craftMaterialsKo: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
+  bourseDuPayeurInsuffisante: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
+  orderTooExpensive: [{ cout: { gold: 1, silver: 2, brass: 3 } }],
+  apportHorsRichesse: [{ cout: { gold: 1, silver: 2, brass: 3 } }],
+  apportAuDela: [{ cout: { gold: 1, silver: 2, brass: 3 } }],
+  apportMinimal: [{ minimum: { gold: 1, silver: 2, brass: 3 } }],
+  mecenatMin: [{ min: { gold: 1, silver: 2, brass: 3 } }],
+  craftBusy: [{ qui: HILDA, ouvrage: { id: 'corde' } }],
+  equipementInconnu: [{ objet: { id: 'corde' } }],
+  inventionSansRecette: [{ objet: { id: 'corde' } }],
+  ouvrageHorsDuRegistre: [{ objet: { id: 'corde' } }],
+  orderInShops: [{ objet: DAGUE, disponibilite: 'commune' }],
+  rituelNoFormula: [{ sort: { id: 'drain' } }],
+  rituelNonAppris: [{ sort: { id: 'drain' } }],
+  rituelAlreadyStarted: [{ qui: HILDA, sort: { id: 'drain' } }],
+  composantTropCher: [{ sort: { id: 'drain' }, cout: { gold: 1, silver: 2, brass: 3 } }],
+  ecartDeTailleImpayable: [{ objet: DAGUE, cout: { gold: 1, silver: 2, brass: 3 } }],
+  ecartDeTailleIrremboursable: [{ objet: DAGUE, cout: { gold: 1, silver: 2, brass: 3 } }],
+  contrepartieInsolvable: [{ compagnie: MULE, montant: { gold: 1, silver: 2, brass: 3 } }],
+  dotationsDuNiveauSuivant: [{ n: 1, actuel: 2 }],
+  competencePrise: [{ competence: { id: 'savoir' }, raison: { motif: 'takenByOther' } }],
+  utilisationDuTalent: [{ talent: { id: 'lire-ecrire' } }],
+  utilisationDuTalentTire: [{ talent: { id: 'lire-ecrire' } }],
+  talentCarriereAbsent: [{ talent: { id: 'lire-ecrire' } }],
+  talentCarriereSansSpec: [{ talent: { id: 'lire-ecrire' } }],
+  talentCarriereNonCouvert: [{ talent: { id: 'lire-ecrire' } }],
+  talentNonApprenable: [{ qui: HILDA, talent: { id: 'lire-ecrire' } }],
+  etablissementSansCredit: [{ sorte: { id: 'auberge' } }],
+  archetypeInconnu: [{ id: 'absent' }],
 };
 const RAISONS = Object.entries(ECHANTILLON).flatMap(([motif, cas]) => cas.map((champs) => ({ motif, ...champs }) as RaisonDuRefus));
 const NOMS: ReadonlySet<string> = new Set([HILDA, DAGUE, MULE, CHARRETTE, CALFATAGE]);

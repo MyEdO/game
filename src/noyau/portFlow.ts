@@ -661,7 +661,7 @@ export function recruterLEquipage(get: Get, set: Set, roleId: string, count = 1)
   const solde = soldeDuRole(role, etat.catalogue);
   if (count <= 0 || !solde) return [];
   const recrute = inscrireLesRecrues(etat, roleId, count, etat.catalogue);
-  if (!recrute.admis) { refuserGeste(get, set, t('eff.equipageComplet')); return []; }
+  if (!recrute.admis) { refuserGeste(get, set, { motif: 'equipageComplet' }); return []; }
   set({ vessel: recrute.vessel });
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de l’embauche');
   const lines = [entreeDeFait(coque, faitDEquipage(coque, 'recrue', recrute.admis, espacesDEquipageOccupes(get(), recrute.vessel, etat.catalogue), effectifNominal(recrute.vessel, etat.catalogue), {
@@ -721,7 +721,7 @@ export function devisDAvitaillement(s: Jeu & Partial<CatalogueDeLaPartie>, quant
   const refus = refusDeGesteAQuai(s) ?? (!vessel ? { motif: 'sansNavire' }
     : [tonneaux, ...demandes.map(({ n }) => n)].some((n) => !Number.isInteger(n) || n < 0) || rations + tonneaux === 0 ? { motif: 'avitaillementVide' }
     : horsVente !== undefined ? { motif: 'vivreHorsVente', vivre: { id: horsVente } }
-    : rations > 0 && vessel.provisions == null ? t('port.vivresSansSuivi')
+    : rations > 0 && vessel.provisions == null ? { motif: 'vivresSansSuivi' }
     : tonneaux > 0 && vessel.waterLitres == null ? { motif: 'eauSansSuivi' }
     : refusAliments ?? refusDuMontant(s, total));
   return { vivres, tonneau, total, refus };

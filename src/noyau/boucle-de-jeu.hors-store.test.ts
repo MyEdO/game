@@ -46,7 +46,6 @@ import { ensureBourse, bourseInstanceOf, bourseOf, withBourseMoney } from '../en
 import { findTrappingById, talentConcrete } from '../data';
 import { baseWithTalents } from '../engine/talentEffects';
 import { entityPickables, MAIN_RENDUE, applyEffects, applyEffectsLoot, runFlow } from './combatEffects';
-import { t } from '../i18n';
 import { humanizeRefus } from './codex/refus';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -1995,7 +1994,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     expect([line.effect!.detectTriedBy, line.effect!.identified]).toEqual([['a'], false]);
     banc.getState().evaluerLObjet(uid, 'detection');
     expect(etapeDuGenre(banc.getState, 'marchand-evaluation')).toBeUndefined();
-    expect(banc.getState().refus?.raison).toBe(t('mf.detectionDejaTentee', { label: line.label }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'detectionDejaTentee', objet: line.label });
   });
 
   it('Détection d’artefact (LDB 10 l.336) : un second détecteur tente le même artefact ; DR≥1 → identifié', () => {

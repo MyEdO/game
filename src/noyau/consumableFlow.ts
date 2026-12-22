@@ -30,7 +30,6 @@ import { openSkillTest, runFlow, applyLeafOps, confierLaSuite, ouvrirEtConfier, 
 import { touchActors } from './combatOrParty';
 import { battleRng } from './battleRng';
 import type { Get, Set as SetFn } from './flowTypes';
-import { t } from '../i18n';
 import { reussiteSansObjet, type GameOp } from '../engine/ops';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -133,7 +132,7 @@ function doseDe(s: EtatDeConsommation, item: ItemInstance): { cle: string; perio
  *  rencontre, ou en réserve d'une compagnie ; `null` s'il est en jeu. MyEdO/game#5251 */
 export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant): RefusDuCanal | null {
   if (acteursEnJeu(s).some((c) => c.id === hero.id)) return null;
-  return s.party.some((h) => h.id === hero.id) ? { motif: 'consommableHorsRencontre', qui: nomDe(hero) } : t('pf.objetHorsDesHeros');
+  return s.party.some((h) => h.id === hero.id) ? { motif: 'consommableHorsRencontre', qui: nomDe(hero) } : { motif: 'objetHorsDesHeros' };
 }
 
 /** Refus de consommer `item` quand `hero` n'est pas en jeu (`refusHorsDuJeu`), quand il en a déjà pris sa dose dans

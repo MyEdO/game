@@ -4,7 +4,7 @@ import type { FaitApplique, FaitDeDureeDeMaladie, ObjetTenu } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import { palierDuJet, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
-import type { CauseDuDeces, CharKey, ConditionUnlock, Difficulty, EffectSource, FireArc, HitLocation } from './types';
+import type { Availability, CauseDuDeces, CharKey, ConditionUnlock, Difficulty, EffectSource, FireArc, HitLocation } from './types';
 import type { IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
 import type { CritChoice } from './magic';
@@ -288,7 +288,7 @@ type RefusPourLAuteur =
       | 'documentInconnu' | 'entiteAbsente' | 'sceneInconnue' | 'marchandAbsent'
       | 'lieuInconnu' | 'compagnieInconnue' | 'factionInconnue' | 'etablissementInconnu'
       | 'rencontreInconnue' | 'adversaireAttendu' | 'adversaireSansEmplacement' | 'regleOptionnelleInconnue' | 'ficheInconnue'
-      | 'pretireInconnu' | 'jeuInconnu' | 'rangeeInconnue' | 'indiceInconnu'; id: string }
+      | 'pretireInconnu' | 'jeuInconnu' | 'rangeeInconnue' | 'indiceInconnu' | 'archetypeInconnu'; id: string }
   | { motif: 'valeurNonConforme'; id: string; valeur: string }
   | { motif: 'membreHorsReserve'; id: string; compagnie: string }
   | { motif: 'autreEtape'; vise: string; etape: PlayerText; id: string; attendu: AttenteDEtape }
@@ -394,6 +394,63 @@ export type RaisonDuRefus =
   | { motif: 'maxiAtteint'; talent: RefDesignee }
   | { motif: 'repartitionDesPoints'; raison: RaisonDuRefus }
   | { motif: 'sellRefused' | 'barterRefused' | 'craftRefused' | 'orderRefused'; raison: RaisonDuRefus }
+  | { motif: 'offrandeExigee' | 'achatsOuverts' | 'activiteSansCible' | 'detteEnCours' | 'financementInterdit' | 'apportInvalide'
+      | 'talentInconnu' | 'sansMaisonDeBanque' | 'mecenatHorsLieu' | 'bankIndiceHorsPlacement' | 'faveurDueAuHeros'
+      | 'faveurImportanteHorsActivite' }
+  | { motif: 'drawPending' | 'deEnAttente' | 'noActivityLeft' | 'revenusObliges' | 'dissensionNotReady' | 'sansCompetenceDeGain'
+      | 'sourceSansCompetenceDeGain' | 'sourceInconnue' | 'sansEntreprise' | 'sansDetteDEntreprise' | 'dejaInvestisseur'
+      | 'craftNoSkill' | 'craftNone' | 'inventionNonPlanifiee' | 'entrainementUnknown' | 'rituelNoSelection' | 'noSavoirMagie'
+      | 'noPsychTrait' | 'psychTraitNotTarget' | 'noWeaponToMaster' | 'weaponNotTarget' | 'noArtefact' | 'artefactNotTarget'
+      | 'noSpellToMemorize' | 'spellNotTarget' | 'aucunAnimalADresser' | 'depotRestreint' | 'depositPurseKo' | 'bankTierKo'
+      | 'mecenatDepotKo' | 'faveurNonDue'; qui: NomDeDonnee }
+  | { motif: 'choixAFaire'; choix: 'ouvrage' | 'batiment' | 'dieu' | 'benediction' | 'etablissement' | 'vehicule' | 'creancier'
+      | 'sourceARelever' | 'depot' | 'talent' | 'entrainement' | 'animal' | 'discipline' }
+  | { motif: 'montantAChoisir'; min: number; max: number }
+  | { motif: 'specialisationDOuvrageAChoisir'; source: NomDeDonnee }
+  | { motif: 'activiteFermee' | 'activiteHorsCatalogue' | 'activiteSansCompetence' | 'activiteSansVoie' | 'activiteDUnAutreLieu'; activite: NomDeDonnee }
+  | { motif: 'changementALIntermede' | 'expertRequis'; qui: NomDeDonnee; activite: NomDeDonnee }
+  | { motif: 'reussiteSansObjet'; qui: NomDeDonnee; activite: NomDeDonnee; sansObjet: RaisonSansObjet | FaitDeDureeDeMaladie }
+  | { motif: 'incomeBlocked'; qui: NomDeDonnee; evenement?: CodexTarget }
+  | { motif: 'sourceInterdite'; source: NomDeDonnee; evenement?: CodexTarget }
+  | { motif: 'sourceEnRepos'; source: NomDeDonnee }
+  | { motif: 'apportHorsBourse' | 'reputationPurseKo' | 'craftMaterialsKo' | 'bourseDuPayeurInsuffisante'; qui: NomDeDonnee; cout: Money }
+  | { motif: 'orderTooExpensive' | 'apportHorsRichesse' | 'apportAuDela'; cout: Money }
+  | { motif: 'apportMinimal'; minimum: Money }
+  | { motif: 'mecenatMin'; min: Money }
+  | { motif: 'etablissementSansCredit'; sorte: { id: string } }
+  | { motif: 'bankIndiceHorsBornes'; indice: number }
+  | { motif: 'craftBusy'; qui: NomDeDonnee; ouvrage: { id: string } }
+  | { motif: 'equipementInconnu' | 'inventionSansRecette' | 'ouvrageHorsDuRegistre'; objet: { id: string } }
+  | { motif: 'ingredientsSansEmplacement' | 'ingredientsLoin'; objet: NomDeDonnee }
+  | { motif: 'orderInShops'; objet: NomDeDonnee; disponibilite: Availability }
+  | { motif: 'talentNonApprenable'; qui: NomDeDonnee; talent: { id: string } }
+  | { motif: 'rituelNonAppris' | 'rituelNoFormula'; sort: { id: string } }
+  | { motif: 'rituelAlreadyStarted'; qui: NomDeDonnee; sort: { id: string } }
+  | { motif: 'composantTropCher'; sort: { id: string }; cout: Money }
+  | { motif: 'objetHorsDesHeros' | 'rienATransferer' | 'aucunPorteurColocalise' | 'quantiteNulle' | 'transfertNonRetenu' }
+  | { motif: 'ciblePleine'; porteur: NomDeDonnee }
+  | { motif: 'paiementEnObjetsRefuse'; objet: NomDeDonnee; n: number; stock: number }
+  | { motif: 'horsDesAchatsDInterlude' | 'panierVide' | 'panierFige' | 'rienAVendre' | 'repartitionSansMembre' | 'trocSansPrix'
+      | 'trocSansStock' | 'rechercheSansDisponibilite' | 'rechercheHorsDuGroupe' | 'aucunMarcheARefuser' | 'marchandageOte'
+      | 'marchandMefiant' | 'marchandageVerrouille' | 'dejaMarchande' | 'sansNegociateur' }
+  | { motif: 'stockEpuise' | 'sansPrix' | 'irreparable' | 'bourseInsuffisantePourLaReparation' | 'detectionDejaTentee'; objet: NomDeDonnee }
+  | { motif: 'evaluationARetenter'; objet: NomDeDonnee; jours: number }
+  | { motif: 'trocExige'; n: number; objet: NomDeDonnee; dispo: number }
+  | { motif: 'ecartDeTailleImpayable' | 'ecartDeTailleIrremboursable'; objet: NomDeDonnee; cout: Money }
+  | { motif: 'contrepartieInsolvable'; compagnie: NomDeDonnee; montant: Money }
+  | { motif: 'creationInachevee'; reste: 'race' | 'variante' | 'mutation' | 'carriere' | 'caracteristiques' | 'talents' | 'talentDeCarriere'
+      | 'bourse' | 'nom' }
+  | { motif: 'carriereSansNiveau1' | 'carriereHorsEspece' | 'reassignationUnique' | 'competenceDEspeceDouble' }
+  | { motif: 'dotationsDuNiveauSuivant' | 'augmentationsDeCaracteristiques' | 'bonusDeCaracteristiques' | 'destinEtResilience'
+      | 'augmentationsDeCarriere' | 'sortsDeMagieMineure'; n: number; actuel: number }
+  | { motif: 'optionAChoisir'; option: NomDeDonnee }
+  | { motif: 'competencesDEspece'; plus5: number; plus3: number }
+  | { motif: 'specialisationAChoisir'; competence: NomDeDonnee }
+  | { motif: 'maxAugmentationsParCompetence'; competence: NomDeDonnee; max: number }
+  | { motif: 'augmentationsParPas'; competence: NomDeDonnee; pas: number }
+  | { motif: 'competencePrise'; competence: RefDesignee; raison: RaisonDuRefus }
+  | { motif: 'utilisationDuTalent' | 'utilisationDuTalentTire' | 'talentCarriereAbsent' | 'talentCarriereSansSpec'
+      | 'talentCarriereNonCouvert'; talent: RefDesignee }
   | { motif: 'ordreRefuse'; compagnie: NomDeDonnee; raison: RaisonDuRefus }
   | { motif: 'budgetDeLaRecrue'; carriere: { id: string }; raison: RaisonDuRefus }
   | { motif: 'modeNonDesservi' | 'groupeNonMonte' | 'passageSansTarif' | 'groupeTropCharge' | 'sansMembreDebout' | 'prixDesAlimentsRegionInconnue' }
