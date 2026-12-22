@@ -412,7 +412,7 @@ func projectile_de(nom: String, teinte: Color) -> Node3D:
 ## L'une des variantes du son `son` (`{ id, fichiers, volume, canal }`), celui de ses fichiers de `res://sons/` (Ogg
 ## Vorbis, ou MP3 pour une musique) qui vient à son tour (`au_tour`), en boucle avec `boucle`. Un flux de fichier se
 ## joue en échantillon sous le Web, par le navigateur et hors de l'image (`AudioStreamPlayer.playback_type`, Godot
-## 4.7) ; un flux composé (`AudioStreamRandomizer`, `AudioStreamSynchronized`) se mixe à chaque image et saccade dès
+## 4.8) ; un flux composé (`AudioStreamRandomizer`, `AudioStreamSynchronized`) se mixe à chaque image et saccade dès
 ## qu'une image tarde.
 static func variante_du_son(son: Dictionary, boucle: bool) -> AudioStream:
 	var flux: AudioStream = load("res://sons/%s" % au_tour(son.fichiers))

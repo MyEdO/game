@@ -1,7 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { elanFixe } from '../engine/elan.testkit';
-import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc, partieDuBanc } from './banc.testkit';
@@ -568,7 +567,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     banc.setState({ mode: 'exploration', battle: null, party: [doc, patient], pendingHeal: null, pendingSurgery: null, medic: null });
     banc.getState().ouvrirLeMedecin('p');
     expect(banc.getState().medic, 'aucun acte ne s’offre : l’infirmerie ne s’ouvre pas').toBeNull();
-    expect(banc.getState().refus?.texte, 'le refus dit l’Aide Médicale requise').toBe(t('refus.aideMedicaleRequise'));
+    expect(banc.getState().refus?.raison, 'le refus dit l’Aide Médicale requise').toEqual({ motif: 'aideMedicaleRequise' });
   });
 
   it('acte ammo hors combat : proposé seulement si munition logée, retire au succès (LDB 62 l.250, #494)', () => {

@@ -164,6 +164,6 @@ describe('interagirAvecLEntite — un décor aux actions toutes jouées (#4574)'
     banc.setState({ flags: { [cleActionJouee('coffre-1', FOUILLE.id)]: true } });
     const avant = banc.getState().journal;
     banc.getState().interagirAvecLEntite('coffre-1');
-    expect([banc.getState().refus?.texte, banc.getState().journal]).toEqual([t('store.searchedAlready', { what: 'Le coffre' }), avant]);
+    expect([banc.getState().refus?.raison, banc.getState().journal]).toEqual([t('store.searchedAlready', { what: 'Le coffre' }), avant]);
   });
 });

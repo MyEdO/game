@@ -79,7 +79,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     jouerLOpDIntermede(banc.getState, banc.setState, { op: 'revenusInterdits' }, [hero().id]);
     pratiquer(banc.getState, hero().id, 'revenus');
     expect(banc.getState().pendingActivity).toBeNull();
-    expect(banc.getState().refus?.texte).toMatch(/ne peut pas entreprendre Revenus/);
+    expect(banc.getState().refus?.raison).toMatch(/ne peut pas entreprendre Revenus/);
   });
 
   it('dépense des Activités : N retirées en une écriture avec le patch, un budget insuffisant crie (LDB 23 l.5)', () => {
@@ -199,7 +199,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     const r = openRitualFocus(banc.getState, banc.setState, h, 'les-faux-croisees');
     expect(r).toBeUndefined();
-    expect(banc.getState().refus?.texte).toMatch(/Incantation indéterminé/);
+    expect(banc.getState().refus?.raison).toMatch(/Incantation indéterminé/);
     expect(st().left).toBe(3); // refus AVANT le jet — aucun créneau consommé
     expect(hero().ritual).toBeUndefined();
   });
@@ -225,7 +225,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     hero().careerLevel = 1;
     banc.getState().deposerALaBanque(hero().id, 'investir', 120);
     expect(banc.getState().bank).toHaveLength(0);
-    expect(banc.getState().refus?.texte).toMatch(/investir en banque exige le Statut Argent ou Or/);
+    expect(banc.getState().refus?.raison).toMatch(/investir en banque exige le Statut Argent ou Or/);
     const before = toBrass(partyMoneyTotal(banc.getState));
     banc.getState().deposerALaBanque(hero().id, 'planque', 120);
     expect(banc.getState().bank).toHaveLength(1);
@@ -260,7 +260,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const refuse = (indice: number | undefined, texte: string) => {
       const solde = bourse();
       banc.getState().deposerALaBanque(hero().id, 'investir', 120, indice as never);
-      expect([banc.getState().pendingCascade, banc.getState().bank.length, bourse(), banc.getState().refus?.texte], `refus « ${texte} » : ni dé ni débit`).toEqual([null, 2, solde, texte]);
+      expect([banc.getState().pendingCascade, banc.getState().bank.length, bourse(), banc.getState().refus?.raison], `refus « ${texte} » : ni dé ni débit`).toEqual([null, 2, solde, texte]);
     };
     refuse(11, t('if.bankIndiceHorsBornes', { indice: 11 }));
     hero().career = 'Agitateur';
@@ -343,7 +343,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
     banc.getState().commanderLObjet(h.id, 'dague'); // Commune → refus
     expect(banc.getState().pendingOrders).toHaveLength(0);
-    expect(banc.getState().refus?.texte).toMatch(/s’achète chez un marchand|s'achète chez un marchand/);
+    expect(banc.getState().refus?.raison).toMatch(/s’achète chez un marchand|s'achète chez un marchand/);
     const exotic = findTrappingById('long-fusil-d-hochland'); // l'exemple du LDB (Exotique)
     if (!exotic || exotic.availability !== 'exotique') return; // garde : données absentes → couvert par le refus ci-dessus
     banc.getState().commanderLObjet(h.id, exotic.id);

@@ -38,8 +38,7 @@ import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIs
 import { rollStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
-import { entreeDeGeste, entreeDeRefus, type RefusNonTentable } from '../engine/journal';
-import { humanizeRefus } from './codex/refus';
+import { entreeDeGeste, entreeDeRefus, type RefusDuCanal, type RefusNonTentable } from '../engine/journal';
 import { jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
@@ -298,13 +297,12 @@ function posteDeCle(cle: string): StagePosting {
 /** Chaque poste d'Activité de voyage offert au héros `hero` : les Activités du catalogue, une fois par Compétence offerte à
  *  Pratiquer une Compétence, chacun fermé par la raison qui empêche `hero` de le tenter (`refusCandidatActivite`,
  *  `competencesAPratiquer`). PUR. EDOC 08 l.131, l.172, l.176 */
-function postesOfferts(hero: Combatant, cat: Catalogue): { poste: StagePosting; label: PlayerText; refus: string | null }[] {
+function postesOfferts(hero: Combatant, cat: Catalogue): { poste: StagePosting; label: PlayerText; refus: RefusNonTentable | null }[] {
   return activitiesFor('voyage', cat).flatMap((def): ReturnType<typeof postesOfferts> => {
-    const dit = (refus: RefusNonTentable | undefined) => (refus ? humanizeRefus(refus, cat) : null);
-    if (!def.freeSkill) return [{ poste: { activityId: def.id }, label: dataLabel(def.label), refus: dit(refusCandidatActivite(hero, def, cat)) }];
+    if (!def.freeSkill) return [{ poste: { activityId: def.id }, label: dataLabel(def.label), refus: refusCandidatActivite(hero, def, cat) ?? null }];
     return competencesAPratiquer(hero, def, cat).map(({ ref, refus }) => ({
       poste: { activityId: def.id, freeSkill: ref },
-      label: t('tp.supplementPratiquer', { activite: def.label, competence: refLabel('skills', ref, undefined, cat) }), refus: dit(refus),
+      label: t('tp.supplementPratiquer', { activite: def.label, competence: refLabel('skills', ref, undefined, cat) }), refus: refus ?? null,
     }));
   });
 }
@@ -343,7 +341,7 @@ function choixDActiviteSupplementaire(s: Jeu & { catalogue: Catalogue }, voyageu
   const heroId = heros[index];
   if (!stage || heroId === undefined) return undefined;
   const hero = garanti(porteurParId(s, heroId), heroId, 'héros de l’Activité supplémentaire');
-  const options: { key: string; label: PlayerText; refus?: string }[] = postesOfferts(hero, s.catalogue)
+  const options: { key: string; label: PlayerText; refus?: RefusDuCanal }[] = postesOfferts(hero, s.catalogue)
     .filter(({ poste }) => !(activityById(poste.activityId, s.catalogue)!.unavailableIfExtenue && aSouffertDExtenue(hero, stage)))
     .map(({ poste, label, refus }) => ({ key: cleDuPoste(poste), label, ...(refus === null ? {} : { refus }) }));
   options.push({ key: RENONCER, label: t('tp.supplementRenoncer') });

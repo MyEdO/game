@@ -38,7 +38,7 @@ function relais(silver = 12) {
   const banc = ouvrirLeBanc({ graine: 7, etat: { party: [a, b] } });
   banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Le relais') }, places: { auberge: true } });
   const vue = () => reposEnVue(banc.getState())!;
-  const dernier = () => banc.getState().refus?.texte;
+  const dernier = () => banc.getState().refus?.raison;
   return { banc, a, b, vue, dernier };
 }
 

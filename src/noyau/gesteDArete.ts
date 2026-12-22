@@ -7,7 +7,7 @@
  * PRÉFIXE du déplacement (`combatFlow.ts:mobileDuTour`, celui de `resolveMovement`), sa case `pos`.
  * Le coût propre à chaque geste (Mouvement, Action du Test) reste au geste.
  */
-import { entreeDeSansObjet } from '../engine/journal';
+import { entreeDeSansObjet, type RefusDuCanal } from '../engine/journal';
 import type { Jeu, BattleState } from './etat';
 import type { Combatant } from '../engine/types';
 import type { Pt } from './monde/path';
@@ -82,7 +82,7 @@ const REFUS_DU_TOUR: Readonly<Record<RefusDuTour, MsgKey>> = {
   designation: 'geste.refus.ciblage',
   sansActeur: 'geste.refus.aucunActif',
   nonControle: 'geste.refus.pasLaMain',
-  montureEnFuite: 'agate.montureEmportee',
+  montureEnFuite: 'refus.montureEmportee',
   engage: 'geste.refus.engage',
   mouvementEpuise: 'refus.mouvementEpuise',
   mouvementEntrelace: 'refus.mouvementEntrelace',
@@ -221,7 +221,7 @@ function voiesDuTombant(s: Jeu, chute: ChuteVolontaire, id: string) {
 }
 
 /** La voie dominante ouverte d'une liste de voies (`VOIES_DE_CHUTE`) : « sauter » n'est jamais refusé. */
-const voieDominante = <V extends { refus?: string }>(voies: readonly V[]): V => garanti(voies.find((v) => !v.refus), 'chute', 'voie ouverte');
+const voieDominante = <V extends { refus?: RefusDuCanal }>(voies: readonly V[]): V => garanti(voies.find((v) => !v.refus), 'chute', 'voie ouverte');
 
 /** L'étape suivante de la chaîne de la chute, en fabrique indexée : la déclaration du premier tombant qui n'a pas déclaré
  *  (son « Annuler » sur la seule étape de l'initiateur), sinon la bande de ceux qui tentent le Test ; `null` s'il n'y a

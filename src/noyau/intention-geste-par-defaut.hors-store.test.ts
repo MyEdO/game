@@ -15,6 +15,7 @@
  * L'approche vers l'ennemi cliqué s'arme donc par la CHARGE : sans elle le clic ne s'approche plus,
  * avec elle la case Charge garde son effet (une affordance qui ne fait rien serait morte).
  */
+import { nomDe } from '../engine/nom';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -82,8 +83,8 @@ describe('(a) le clic-SOL au-delà de la Marche exige la Course ARMÉE', () => {
     expect(get().battle!.combatants.find((c) => c.id === H.id)!.pos, 'le héros a bougé sur un refus').toEqual({ x: 6, y: 10 });
     const refus = refusAffiche();
     expect(refus, 'le refus est MUET — rien dans le canal visible').not.toBeNull();
-    expect(refus!.texte, 'le refus ne dit pas COMMENT le débloquer').toContain('Course');
-    expect(get().battle!.log.filter((e) => texteDe(e.entree) === refus!.texte), 'un refus a persisté dans le journal de COMBAT').toEqual([]);
+    expect(refus!.raison, 'le refus ne dit pas COMMENT le débloquer').toContain('Course');
+    expect(get().battle!.log.filter((e) => texteDe(e.entree) === refus!.raison), 'un refus a persisté dans le journal de COMBAT').toEqual([]);
   });
 
   it('Course ARMÉE : la même case commet bien la Course', () => {
@@ -128,7 +129,7 @@ describe('(c) le clic-ENNEMI frappe à PORTÉE, et ne s’approche que si la Cha
     cliquerSurLeCombattant(get, E.id, { confirm: true });
     expect(get().battle!.combatants.find((c) => c.id === H.id)!.pos, 'le héros s’est approché tout seul').toEqual(depart);
     expect(get().pendingAttack, 'une attaque s’est ouverte hors de portée').toBeNull();
-    expect(refusAffiche()?.texte, 'le refus est MUET').toContain('Charge');
+    expect(refusAffiche()?.raison, 'le refus est MUET').toEqual({ motif: 'approcheNonArmee', qui: nomDe(E) });
   });
 
   it('LE MÊME clic, Charge ARMÉE : l’approche se fait (l’affordance de la case Charge reste vivante)', () => {

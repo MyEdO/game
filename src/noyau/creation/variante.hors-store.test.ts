@@ -124,7 +124,7 @@ describe('la variante d’espèce par la porte des jets (#6048)', () => {
     const avant = banc.getState().pendingCascade;
     const journal = capterLeJournal(banc);
     banc.getState().fenetreChoisir('creation', 'jouer', cle);
-    expect([journal, banc.getState().refus?.texte, banc.getState().pendingCascade], 'le second tirage refusé et dit, l’étape seule').toEqual([[], t('choix.refus.fermee'), avant]);
+    expect([journal, banc.getState().refus?.raison, banc.getState().pendingCascade], 'le second tirage refusé et dit, l’étape seule').toEqual([[], t('choix.refus.fermee'), avant]);
     for (const [action, args] of [['fenetreValider', ['creation']], ['fenetreFermer', ['creation']]] as const) {
       expect(appliquerLIntentionDUnSiege(banc.getState, HOTE, action, args), action).toBe('refusee');
     }

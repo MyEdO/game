@@ -7,7 +7,7 @@
  */
 import { collectionDuCatalogue, entreeDe, regle, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
-import type { ApportDuNiveau, NiveauDEtablissement, SourceDeRevenu } from '../data/schemas/grammaire/etablissement';
+import type { ApportDuNiveau, MarqueDeSorte, NiveauDEtablissement, SourceDeRevenu } from '../data/schemas/grammaire/etablissement';
 import { statusMeets } from './social';
 import type { Status } from './money';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
@@ -15,8 +15,44 @@ import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import type { GameOp } from './ops';
 
 /** Un établissement d'un lieu, tel qu'une lecture de croissance le compte : son id, sa sorte, son niveau atteint et le
- *  ravitaillement qu'il apporte en plus de son niveau (`ravitaillementEnPlus`). Lustria 87 l.127 */
-export interface EtablissementCompte { readonly id: IdDEtablissement; readonly kind: { readonly id: string }; readonly niveau?: number; readonly ravitaillementEnPlus?: 1 }
+ *  ravitaillement qu'il apporte en plus de son niveau (`ravitaillementEnPlus`), ses marques et ses membres.
+ *  Lustria 87 l.127 ; DSLF 060 ; DSLF 061 */
+export interface EtablissementCompte extends Pick<EtatDeLEtablissement, 'marques' | 'membres'> { readonly id: IdDEtablissement; readonly kind: { readonly id: string }; readonly niveau?: number; readonly ravitaillementEnPlus?: 1 }
+
+/** Ce que la partie seule écrit d'un établissement de sa carte (`PlaceService`), jamais le document d'auteur : ses
+ *  `marques`, que ses Événements ont posées ; `dernierCout`, le dernier coût payé pour le bâtir ou le développer, en sous
+ *  de cuivre ; `membres`, les héros qui lui doivent un quota sans le tenir ; `recels`, ce que son receleur a écoulé dans le
+ *  mois pour chacun des siens. DSLF 060 ; DSLF 061 l.11 ; DSLF 066 l.31-35 */
+export interface EtatDeLEtablissement { readonly marques?: readonly MarquePosee[]; readonly dernierCout?: number; readonly membres?: readonly Membre[]; readonly recels?: readonly Recel[] }
+
+/** Une marque posée sur un établissement (`EtatDeLEtablissement.marques`) : son compte, ce qui en reste, `attente` tant qu'elle
+ *  n'agit pas. DSLF 060 */
+export interface MarquePosee { id: string; compte?: number; reste?: number; attente?: true }
+
+/** Un héros membre d'un établissement (`EtatDeLEtablissement.membres`), `quota` : le rang du mois jusqu'où son quota est
+ *  payé (`rangDuMois`). DSLF 061 l.11 */
+export interface Membre { id: string; quota: number }
+
+/** Ce que le receleur d'un établissement a écoulé pour un des siens (`EtatDeLEtablissement.recels`) : la valeur des biens
+ *  passés au mois `mois` (`rangDuMois`), en sous de cuivre. DSLF 066 l.31-35 */
+export interface Recel { id: string; mois: number; brass: number }
+
+/** La marque `id` que déclare la sorte `sorte`. */
+export const marqueDeLaSorte = (sorte: string, id: string, cat: Catalogue): MarqueDeSorte | undefined =>
+  entreeDe('lieuxServices', sorte, cat)?.marques?.find((m) => m.id === id);
+
+/** Les marques de l'établissement `s` qui agissent. DSLF 060 */
+export const marquesActives = (s: Pick<EtablissementCompte, 'marques'>): readonly MarquePosee[] => (s.marques ?? []).filter((m) => !m.attente);
+
+/** Le niveau `niveau` de l'établissement `s` sous l'écart de ses marques agissantes : celles de tout son niveau, ou celles
+ *  de la seule Activité `pour` ; jamais sous 1 pour un établissement bâti. PUR. DSLF 060 l.11, l.25 */
+export function niveauSousLesMarques(s: Pick<EtablissementCompte, 'kind' | 'marques'>, niveau: number, cat: Catalogue, pour?: string): number {
+  const ecart = marquesActives(s).reduce((n, { id }) => {
+    const effet = marqueDeLaSorte(s.kind.id, id, cat)?.niveau;
+    return effet && (pour === undefined ? !effet.pour : effet.pour?.some((a) => a === pour)) ? n + effet.ecart : n;
+  }, 0);
+  return niveau <= 0 || ecart === 0 ? niveau : Math.max(1, niveau + ecart);
+}
 
 /** Ce que lit le ravitaillement d'un lieu hors de sa carte : le catalogue de la partie (l'ordre de vacance) et l'échange
  *  de ravitaillement de chaque lieu (`EtatDeJeu.ravitaillementEchange`), signé. */
@@ -128,10 +164,17 @@ export function avecLaBenediction<O extends GameOp>(ops: readonly O[], benedicti
 }
 
 /** Le niveau dont l'établissement `s` du lieu `lieu` a les avantages dans la vue `vue` : celui que le noyau en dérive
- *  pour une Entreprise (`niveauxEffectifs`), sinon son niveau bâti. SEULE lecture du niveau d'un apport. ADE3 09 l.11,
+ *  pour une Entreprise ou sous des marques (`niveauxEffectifs`), sinon son niveau bâti. SEULE lecture du niveau d'un apport. ADE3 09 l.11,
  *  l.115 */
 export const niveauEnVue = (vue: Pick<VueDuRavitaillement, 'niveauxEffectifs'>, lieu: IdDeLieu, s: Pick<EtablissementCompte, 'id' | 'niveau'>): number | undefined =>
   vue.niveauxEffectifs?.[cleDuNoeud({ lieu, etablissement: s.id })] ?? s.niveau;
+
+/** Le niveau de l'établissement `s` du lieu `lieu` dans la vue (`niveauEnVue`), sous l'écart que ses marques lui donnent
+ *  pour l'Activité `pour` ; 0 non bâti. DSLF 060 l.11 */
+export function niveauPour(vue: Pick<VueDuRavitaillement, 'niveauxEffectifs' | 'cat'>, lieu: IdDeLieu, s: EtablissementCompte, pour?: string): number {
+  const niveau = niveauEnVue(vue, lieu, s) ?? 0;
+  return pour === undefined ? niveau : niveauSousLesMarques(s, niveau, vue.cat, pour);
+}
 
 /** L'apport du niveau `niveau` (par défaut le bâti) de l'établissement `s` au ravitaillement de son lieu
  *  (`apportAtteint`) ; 0 sans. Lustria 86 l.30 */

@@ -26,7 +26,6 @@ import { cliquerSurLeCombattant } from '../combatOrParty';
 import { effectifAuContactParmi } from '../combat/surnombre';
 import { isStructure } from '../../engine/structures';
 import { chebyshev } from '../../engine/grid';
-import { t } from '../../i18n';
 import { ligneDe } from '../../engine/modLine.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 
@@ -99,7 +98,7 @@ describe('#4105 — la coque de la barge d’embuscade-fluviale', () => {
     expect(banc.getState().battle!.action, 'le Soin armé par sa case').toBe('soins');
     banc.getState().ouvrirLaGuerison(H2.id);
     expect(banc.getState().pendingHeal).toBeFalsy();
-    expect(banc.getState().refus?.texte).toBe(t('cf.horsDePortee'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'cibleHorsDePortee' });
     expect(banc.getState().battle!.action, 'le refus laisse le Soin armé').toBe('soins');
     poser(H2, { x: 5, y: 9, z: 0 });
     expect(contact(H, H2), 'la case voisine de la cale est au contact').toBe(1);
@@ -232,7 +231,7 @@ describe('#4105 lot 3 — la herse baissée sépare pour le corps à corps', () 
     const { H, E } = herse();
     expect(lineOfSightCover(banc.getState().scene!, HAUT, BAS, []).blocked).toBe(false);
     const tir = attackEnv(banc.getState, H, E, ARC);
-    expect(tir.blocked).toBe(false);
+    expect(tir.blocked).toBeNull();
     expect(ligneDe(tir.env, refDeRegle('cible-sous-couverture'))).toBeUndefined();
   });
 

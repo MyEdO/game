@@ -107,7 +107,6 @@ const LIBELLES_DE_L_ELAN = {
   coutEnToutesLettres: { avantage: 'elan.coutEnToutesLettres.avantage', momentum: 'elan.cout.momentum' },
   enTeteDeCout: { avantage: 'codex.fiche.coutAv', momentum: 'codex.fiche.coutMomentum' },
   manque: { avantage: 'opt.avantageInsuffisant', momentum: 'opt.momentumInsuffisant' },
-  manqueALaDefense: { avantage: 'defense.refus.avantages', momentum: 'defense.refus.momentum' },
   auPlafond: { avantage: 'agate.advantageCapped', momentum: 'agate.momentumCapped' },
   depense: { avantage: 'codex.op.depenseDAvantage', momentum: 'codex.op.depenseDeMomentum' },
   depenseTotale: { avantage: 'codex.op.depenseDAvantage.tout', momentum: 'codex.op.depenseDeMomentum.tout' },

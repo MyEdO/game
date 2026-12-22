@@ -11,7 +11,6 @@ import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import type { GameOp } from '../engine/ops';
 import type { Combatant } from '../engine/types';
-import { t } from '../i18n';
 import { auSiege } from '../hote/geste.testkit';
 import { ouvrirLeLancement, type PartieAuGroupe } from '../hote/partie';
 import { trajetsDepuis } from './carteEnVue';
@@ -135,6 +134,6 @@ describe('le départ qu’offre la carte, au tour de campagne (`trajetsDepuis`, 
     expect(offre(o, 'route-0')).toMatchObject({ donne: true, refus: null });
     presser(o, 'route-0');
     expect(ordreDe(o, compagnieDuGroupe!)).toEqual({ verbe: 'tenir' });
-    expect(offre(o, 'route-0')).toMatchObject({ donne: false, refus: t('tour.refus.sansMembreDebout') });
+    expect(offre(o, 'route-0')).toMatchObject({ donne: false, refus: { motif: 'sansMembreDebout' } });
   }, [heros('meneur', 40, [])]));
 });

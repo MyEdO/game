@@ -141,7 +141,7 @@ describe('#4106 — la coque se vise au pont le plus haut de son empreinte', () 
     for (let i = 0; i < 8 && !g().pendingRoundStart; i++) advanceTurn(g, banc.setState);
     expect(g().pendingRoundStart).toBeTruthy();
     g().declencherLeTirPreventif(H.id, coque.id);
-    expect(g().refus?.texte).toBeUndefined();
+    expect(g().refus?.raison).toBeUndefined();
     expect(g().pendingAttack?.targetId).toBe(coque.id);
   });
 

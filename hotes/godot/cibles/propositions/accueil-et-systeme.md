@@ -116,8 +116,8 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 - Règles : les cases d'un héros, et ce que chacune lui octroie, sont celles de son modèle de progression
   (`ModeleDeProgression.finDeSeance`, `src/engine/modeleDeProgression.ts`, lu par `recompenseDeLaSeance`,
   `src/engine/session.ts`) : en 4e, Ambitions personnelles et de groupe à court et à long terme, Motivation
-  (LDB 05 l.795-799, l.837-841 ; LDB 17 l.81) ; en 5e, progrès réel vers l'Ambition, Ambition accomplie, Ambition de
-  groupe accomplie, sans Motivation (CRB 017 l.23-25, l.70 ; CRB 116 l.35). La Chance revient à la séance suivante
+  (LDB 05 l.795-799, l.837-841 ; LDB 17 l.81) ; en 5e, le progrès réel vers l'Ambition,
+  constaté par le jeu : une partie 5e passe ses séances sans cette fenêtre (CRB 017 l.23 ; #7315). La Chance revient à la séance suivante
   (LDB 17 l.41). Libellés des cases : `verbe.finDeSeance.*`.
 - Ouverte par le scénario (Effet `sessionEnd`, récap de chapitre, #5295). Verbes : `fenetreChoisir('finDeSeance', axe, booléen, heroId?)` par case, au siège MJ,
   `fenetreValider('finDeSeance')` sur « Terminer la séance », `fenetreFermer('finDeSeance')` sur la croix,

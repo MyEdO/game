@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { boiteDeLaMarque, boitesAuNiveau, carteEnVue, coupe, lieuDuPlan, mondeEnVue, montreAuNiveau, motifDuLieu, trajetsDepuis } from './carteEnVue';
 import { boutonsDuVerbe } from '../hote/ecran.testkit';
 import { initialNet } from './etat';
@@ -93,9 +93,9 @@ describe('la reprise d’un voyage interrompu, à l’écran : refusée au sièg
   }
 
   it('chez l’hôte, le siège MJ tenant le monde : le geste offert, refusé en nommant le siège MJ', () => {
-    const { s, reprendre, boutons } = reprise(0);
+    const { reprendre, boutons } = reprise(0);
     expect(reprendre).toEqual({ verbe: 'reprendreLeVoyage', args: [] });
-    expect(boutons.map((b) => b.refus)).toEqual([refusAuSiegeDuMonde(s)]);
+    expect(boutons.map((b) => b.refus)).toEqual(['Meneuse décide pour le groupe.']);
   });
 
   it('au siège MJ : le geste offert, sans refus', () => {

@@ -33,7 +33,7 @@ import {
   type RefDeLieu,
   type ReposDAuberge,
   type WorldMap,
-  type PrixSansTirage,
+  type PrixSansTirage, refusDit,
 } from '../../../../src/noyau';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
 import { entrerEnAuto, lignesDuJournal, piloterLaPartie, type PartieEnAuto, type Resultat } from './partie';
@@ -247,12 +247,13 @@ export function agirAuComptoir(o: PartieAuGroupe, flow: FlowDeScene, label?: str
   pomper();
   const resultat = partie.jouerLeFlowDeScene({ flow, label, prix });
   recevoir(resultat);
-  if (resultat.refus) journal.push(resultat.refus);
+  const refus = refusDit(resultat.refus ?? null, partie.etat().catalogue);
+  if (refus) journal.push(refus);
   else {
     pomper();
     fermerLesFenetresCachees(partie.etat, jouerDansLaFenetre, pomper);
   }
-  return { groupe: partie.etat().party.map((c) => structuredClone(c)), journal, ...(resultat.refus ? { refus: resultat.refus } : {}) };
+  return { groupe: partie.etat().party.map((c) => structuredClone(c)), journal, ...(refus ? { refus } : {}) };
 }
 
 export const releverLeHameau = (journal: string[]) => (r: Resultat): void => { journal.push(...lignesDuJournal(r)); };
@@ -261,7 +262,7 @@ export function jouerAuHameau({ partie, envoyer, pomper, jouerDansLaFenetre }: P
   pomper();
   for (const g of gestes) {
     const offre = g(partie.etat());
-    if (offre?.refus) journal.push(offre.refus);
+    if (offre?.refus) journal.push(refusDit(offre.refus, partie.etat().catalogue));
     else if (offre) envoyer(offre.geste.verbe, offre.geste.args);
     pomper();
     fermerLesFenetresCachees(partie.etat, jouerDansLaFenetre, pomper);

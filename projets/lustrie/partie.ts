@@ -1,6 +1,6 @@
 /** La partie de Lustrie (MyEdO/game#6497, #6502, #6503, #6504). La carte, l'équipage,
  * les réserves et la tenue de la colonie vivent dans la sauvegarde du noyau. */
-import { jouerLeResultat, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { jouerLeResultat, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../../src/hote/partie';
 import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde, type AnySlot, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
@@ -48,7 +48,8 @@ export const ouvrirLInterlude = (o: PartieDeLHote): ResultatDeLAppel =>
 
 /** Joue toutes les reprises du lancement et s'arrête à la première décision du joueur. */
 function jouer(o: PartieDeLHote, resultat: ResultatDeLAppel): void {
-  for (const r of jouerLeResultat(o, resultat, null).resultats) if (r.refus) throw new Error(r.refus);
+  const refus = refusDesResultats(o, jouerLeResultat(o, resultat, null).resultats);
+  if (refus) throw new Error(refus);
 }
 
 /** La colonie neuve à la graine `graine`, sous le cœur de règles `coeur` que le joueur a choisi (absent : celui du jeu),

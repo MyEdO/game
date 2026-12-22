@@ -41,7 +41,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
     /** Résout le tour de campagne (`gesteDeResoudreLeTour`), ses fenêtres laissées au joueur ; lève son refus. MyEdO/game#7024 */
     tourSuivant(panneau: PanneauDeLHote): CoupJoue {
       const { geste, refus } = gesteDeResoudreLeTour(etat());
-      if (refus) throw new Error(refus);
+      if (refus) throw new Error(refusDit(refus, etat().catalogue));
       return jouerLeJeu(o, { type: geste.verbe, args: [...geste.args] }, panneau);
     },
     /** Joue les fenêtres de cascade qu'aucun siège humain ne tient (`surfaceDesEtapes` : l'étape au curseur, au bilan
