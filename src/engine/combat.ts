@@ -625,13 +625,17 @@ export interface RollBreakdown extends JetPose {
  *  LDB 85 l.134 ; LDB 14 l.159 ; LDB 62 l.76, AA 10 l.192, #4202 ; CRB 025 l.25, #6166. */
 export type SansPrise = 'coque-bloquee' | 'structure-immune' | 'sauvegarde' | 'bouclier-anti-fleches' | 'ethere' | 'empoignade' | 'sans-degats' | 'destin';
 
-/** Le RNG du tirage de la Localisation relancée, et la Localisation figée d'une re-dérivation du même jet.
- *  LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544. */
+/** Le RNG du tirage de la Localisation relancée, la Localisation figée d'une re-dérivation du même jet, et si le coup
+ *  vient de face. LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; ADE3 27 l.15 ; #1595 c.6226467544. */
 export interface TirageDeLocalisation {
   rng: RNG;
   fige?: HitLocation;
+  deFace?: boolean;
   catalogue?: Catalogue;
 }
+
+/** Le tirage d'une touche qui peut être un tir : son auteur dit s'il vient de face. ADE3 27 l.15 */
+export type TirageDuTir = TirageDeLocalisation & Required<Pick<TirageDeLocalisation, 'deFace'>>;
 
 /** Un terme de PA externe d'un coup : son montant, aux `localisations` qu'il couvre (absentes : toutes). Donnée
  *  sérialisable, voyage avec la touche. LDB 62 l.296 ; CRB 087 l.34, l.38 */
@@ -651,6 +655,8 @@ export interface AttackResult {
    *  `localisationRelanceeDe` seul ; absente = Localisation de touche.
    *  LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; LDB 17 l.68 ; #1595 c.6226467544. */
   critLocation?: HitLocation;
+  /** Le coup est un tir venu de face : relu à la Localisation du Critique (`woundsAtCritLocation`). ADE3 27 l.15 */
+  tirDeFace?: true;
   damage?: number; // dégâts bruts (avant mitigation)
   woundsLost?: number; // Blessures du coup, non plafonnées aux PB — LDB 13 l.159
   /** Dégâts de la touche encaissés par un TIERS (Martyr, LDB 43 l.107) : la cible n'en reçoit aucun, ni à la
@@ -1740,7 +1746,8 @@ export function resolveRanged(
   metresPerTile: number,
   withhold = false, // LDB 18 l.30 ; AA 07 l.59
   modsDR: LigneDeDR[] | undefined = undefined,
-  jetImpose: number | undefined = undefined, // LDB 10 l.773
+  jetImpose: number | undefined, // LDB 10 l.773
+  deFace: boolean, // ADE3 27 l.15
   cat: Catalogue = catalogueDuProcessus(),
 ): AttackResult {
   weapon = appliquerAtoutOptionnel(weapon, undefined, cat);
@@ -1758,9 +1765,9 @@ export function resolveRanged(
   // Test OPPOSÉ, cœur partagé avec la mêlée (`combineOpposed`). L'Inconscient ne se défend pas.
   if (defense && !isHelplessTarget(defender, cat)) {
     const def = rollMeleeDefender(defender, defense.mode, rng, defense.defenseEnv, defense.parryWeapon ?? defaultParryWeapon(defender, cat), weapon, undefined, cat);
-    return combineOpposed(attacker, defender, weapon, atk, def, defense.mode, atkBd, { rng, catalogue: cat }, { location, parryWeapon: defense.parryWeapon, defenseEnv: defense.defenseEnv, withhold, bouclierDuBinome: defense.bouclierDuBinome }, cat);
+    return combineOpposed(attacker, defender, weapon, atk, def, defense.mode, atkBd, { rng, deFace, catalogue: cat }, { location, parryWeapon: defense.parryWeapon, defenseEnv: defense.defenseEnv, withhold, bouclierDuBinome: defense.bouclierDuBinome }, cat);
   }
-  const res = passiveOutcome(attacker, defender, weapon, atk, atkBd, 'distance', { rng, catalogue: cat }, location, undefined, withhold);
+  const res = passiveOutcome(attacker, defender, weapon, atk, atkBd, 'distance', { rng, deFace, catalogue: cat }, location, undefined, withhold);
   if (res.hit && tueDOffice(defender, portee, cat)) res.autoKill = true;
   return res;
 }
@@ -1804,7 +1811,7 @@ export function finishRanged(
   atk: TestResult,
   def: TestResult,
   defenseMode: DefenseMode, // le tir n'ouvre que Parade/Esquive (cf. rangedDefenseModes) — 'social' n'y parvient jamais
-  tirage: TirageDeLocalisation,
+  tirage: TirageDuTir,
   distanceTiles: number | undefined,
   location: HitLocation | undefined,
   env: LigneDeModificateur[] | undefined,
@@ -1831,7 +1838,7 @@ export function resolveStrayRangedHit(
   victim: Combatant,
   weapon: Weapon,
   atk: TestResult,
-  tirage: TirageDeLocalisation,
+  tirage: TirageDuTir,
   /** Ligne du tir d'ORIGINE : sa Difficulté est TRANSPORTÉE (c'est le même jet), et ce qui sépare
    *  la cible de `atk` de la cible d'origine devient une ligne NOMMÉE — sans quoi la touche déviée
    *  afficherait une cible chargée sans rien pour l'expliquer (#1153 L4). */
@@ -1856,7 +1863,7 @@ export function resolveStrayRangedHit(
  * Touche dont le jet pour toucher est DÉJÀ POSÉ (`atkBd`) : tir dévié (LDB 14 l.136), pièce d'une bordée
  * (MDG 14 l.128). Réussi → `applyHit` ; Critique : LDB 13 l.183, MDG 13 l.656.
  */
-export function toucheAuJetPose(attacker: Combatant, defender: Combatant, weapon: Weapon, atkBd: RollBreakdown | JetDePiece, dr: number, tirage: TirageDeLocalisation, withhold = false, dmgProxy?: AttackOptions['dmgProxy']): AttackResult {
+export function toucheAuJetPose(attacker: Combatant, defender: Combatant, weapon: Weapon, atkBd: RollBreakdown | JetDePiece, dr: number, tirage: TirageDuTir, withhold = false, dmgProxy?: AttackOptions['dmgProxy']): AttackResult {
   // Arbitrage A6 du 2026-10-13 (#1765, commentaire 6142721431).
   if (!atkBd.success) return { hit: false, attackerRoll: atkBd.roll, ...detailDuJet(atkBd), netSL: dr, critical: false, advantageTo: null, defenderDefeated: false, issue: { id: 'manque', attaquant: nomDe(attacker), cible: nomDe(defender) } };
   return applyHit(attacker, defender, weapon, atkBd, dr, isDoubleRoll(atkBd.roll), tirage, undefined, dmgProxy, undefined, withhold);
@@ -1881,14 +1888,15 @@ export function causeDuCoupCritique(res: Pick<AttackResult, 'critical' | 'attack
   return isDoubleRoll(res.attackerRoll) ? 'double' : 'empaleuse';
 }
 
-/** La cible après `n` Déviations à `loc`, puis sa pièce Bâclée cassée sous `casse`, sur une COPIE.
- *  LDB 63 l.19, l.21, l.32 ; LDB 60 l.50 ; #1595 c.6228496170 Q1. */
+/** La cible après `n` Déviations à `loc`, puis sa pièce Bâclée cassée sous `casse`, sur une COPIE. Sous `usee`, chaque
+ *  Déviation use sa pièce, même menacée d’un dé. LDB 63 l.19, l.21, l.32 ; LDB 60 l.50 ; ADE3 27 l.25 ;
+ *  #1595 c.6228496170 Q1. */
 export function apresDeviations(
-  cible: Combatant, loc: HitLocation, n: number, opts: { casse?: boolean } = {}, cat: Catalogue = catalogueDuProcessus(),
+  cible: Combatant, loc: HitLocation, n: number, opts: { casse?: boolean; usee?: boolean } = {}, cat: Catalogue = catalogueDuProcessus(),
 ): Combatant {
   if (n === 0 && !opts.casse) return cible;
   const copie = structuredClone(cible);
-  for (let i = 0; i < n; i++) damageArmour(copie, loc, cat);
+  for (let i = 0; i < n; i++) damageArmour(copie, loc, cat, opts.usee);
   if (opts.casse) casserLaPieceBaclee(copie, loc, cat);
   return copie;
 }
@@ -1929,21 +1937,21 @@ export function lieuxDuCoup(location: HitLocation | undefined, relancee: HitLoca
   return { lieu: relancee ?? location ?? 'corps' };
 }
 
-/** Le compte d'une touche d'arme après `n` Déviations, au jet comme à l'application ; ne tire rien.
+/** Le compte d'une touche d'arme après `n` Déviations (`usee` : `apresDeviations`), au jet comme à l'application ; ne tire rien.
  *  LDB 18 l.44, l.53, l.55 ; LDB 63 l.19, l.21, l.30, l.32, l.78 ; LDB 60 l.50 ; AA 07 l.65 ;
  *  #1595 c.6221792068 Q3, c.6228496170 Q1. */
 export function compteDuCoup(
-  res: AttackResult, arme: Weapon, attaquant: Combatant, cible: Combatant, n: number, cat: Catalogue = catalogueDuProcessus(),
+  res: AttackResult, arme: Weapon, attaquant: Combatant, cible: Combatant, n: number, cat: Catalogue = catalogueDuProcessus(), usee = false,
 ): CompteDuCoup {
   const coup = { coupCritique: causeDuCoupCritique(res), prise: toucheAvecPrise(res), current: cible.wounds.current };
   const relancee = localisationRelanceeDe(res);
   const relance = relancee !== undefined;
   const lieux = lieuxDuCoup(res.location, relancee, cat);
   const { lieu, lieuDuDouble } = lieux;
-  const devie = apresDeviations(cible, lieu, n, undefined, cat);
+  const devie = apresDeviations(cible, lieu, n, { usee }, cat);
   let blessures = coup.prise ? (res.woundsLost ?? 0) : 0;
   if (relance && !lieuDuDouble) {
-    blessures = woundsAtCritLocation(res, arme, apresDeviations(cible, lieu, n, { casse: true }, cat), lieu, cat);
+    blessures = woundsAtCritLocation(res, arme, apresDeviations(cible, lieu, n, { casse: true, usee }, cat), lieu, cat);
   } else if (coup.prise && n > 0 && !res.degatsTransferes) {
     const dmg = res.damage ?? 0;
     const pa = paExterneA(res.paExterne, lieu);
@@ -2131,8 +2139,9 @@ function applyHit(
   // LDB 85 l.361 ; ordre vis-à-vis de l'encaisse : séquence LDB 13 l.149-163 (étape 3 Dégâts, étape 4 encaisse).
   if (!noSize) damage *= sizeDamageMultiplier(dmgSize, defender.size, cat);
   // LDB 63 l.86, l.90 ; LDB 63 l.78 ; #1595 c.6225326419 R2.
+  const tirDeFace = weapon.type === 'distance' && !!tirage.deFace; // ADE3 27 l.15
   const ignoredAP = loc ? ignoredArmourAP(defender, loc, {
-    roll: atkBd.roll, critical: isCritical, empaleuse: hasQuality(weapon, 'empaleuse', cat),
+    roll: atkBd.roll, critical: isCritical, empaleuse: hasQuality(weapon, 'empaleuse', cat), tirDeFace,
   }, cat) : 0;
   // Tir sûr (LDB 10) : ignore niveau PA de la cible au tir.
   const sureShot = weapon.type === 'distance' ? talentRangedAPIgnore(attacker, cat) : 0;
@@ -2166,6 +2175,7 @@ function applyHit(
     damage: sansDegats ? 0 : damage,
     woundsLost,
     ...(paExterne.length ? { paExterne } : {}),
+    ...(tirDeFace ? { tirDeFace } : {}),
     critical: isCritical,
     ...(withholding ? { retenu: true as const } : {}),
     ...(dmgProxy ? { dmgProxy } : {}),
@@ -2187,7 +2197,7 @@ export function woundsAtCritLocation(
   if (res.degatsTransferes) return 0;
   const profil = profilDuCoup(weapon, !!res.retenu, cat);
   const ignoredAP = ignoredArmourAP(defender, location, {
-    roll: res.attackerRoll, critical: true, empaleuse: hasQuality(profil, 'empaleuse', cat),
+    roll: res.attackerRoll, critical: true, empaleuse: hasQuality(profil, 'empaleuse', cat), tirDeFace: res.tirDeFace,
   }, cat);
   return woundsFromHit(profil, defender, location, res.damage ?? 0, paExterneA(res.paExterne, location) - ignoredAP, 1, undefined, cat);
 }
@@ -2241,13 +2251,13 @@ export function combatOpening(combatants: Combatant[], cat: Catalogue = catalogu
  * — pour la Chance « +1 DR » (ch.17 l.26) : le DR voulu est porté par `atk.sl`, on NE relance PAS
  * le d100 (le succès reste celui du jet propre) et on recalcule uniquement les Dégâts.
  */
-export function rederivePassiveAttack(
+export function rederivePassiveAttack<K extends 'melee' | 'distance'>(
   attacker: Combatant,
   defender: Combatant,
   weapon: Weapon,
   atk: TestResult,
-  kind: 'melee' | 'distance',
-  tirage: TirageDeLocalisation,
+  kind: K,
+  tirage: [K] extends ['melee'] ? TirageDeLocalisation : TirageDuTir,
   location?: HitLocation,
   withhold = false, // LDB 18 l.30 ; AA 07 l.59
   compo?: AttackComposition, // Difficulté FIGÉE par la résolution d'origine (#1153 L4)

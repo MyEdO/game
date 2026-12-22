@@ -58,6 +58,8 @@ import {
   type ModeDeMarche,
 } from './merchantFlow';
 import { creerActionsDuPlan } from './delegationDuPlan';
+import { creerActionsDeReparation } from './reparationFlow';
+import { creerActionsDuMecanisme } from './usureDArmure';
 import { creerActionsDeTaverne, sortiesDeLaTaverne, type TavernOpponent } from './tavernFlow';
 import { creerActionsDesDes } from './battleRng';
 import { choixDuButin, creerActionsDIssueDeCombat, sortiesDIssueDeCombat } from './issueDeCombat';
@@ -146,7 +148,7 @@ type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'aider' | 'annuler
   | 'armer' | 'asperger' | 'avancer' | 'avitailler' | 'basculer' | 'carener' | 'ceder' | 'changer' | 'chanter'
   | 'cliquer' | 'commander' | 'creer' | 'debarquer' | 'depenser' | 'deplacer' | 'deposer' | 'desarmer' | 'designer'
   | 'dissiper' | 'ecrire' | 'effacer' | 'embarquer' | 'encourager' | 'engager' | 'entrainer' | 'entrer' | 'epingler' | 'equiper'
-  | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'fouiller' | 'franchir' | 'gagner' | 'garnir'
+  | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'forcer' | 'fouiller' | 'franchir' | 'gagner' | 'garnir'
   | 'incanter' | 'installer' | 'intimider' | 'jouer' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'manoeuvrer' | 'marchander' | 'marquer'
   | 'mener' | 'mettre' | 'monter' | 'ordonner' | 'ouvrir' | 'partir' | 'pivoter' | 'poser' | 'pousser'
   | 'prendre' | 'quitter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
@@ -205,7 +207,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'contractee' | 'coques' | 'contre' | 'controle' | 'convalescence' | 'copier' | 'corde' | 'cornes' | 'corps' | 'correct'
   | 'corruption' | 'couchage' | 'coucher' | 'coup' | 'coups' | 'course' | 'courte' | 'cout' | 'creation' | 'creature' | 'crenelage' | 'critique'
   | 'creancier' | 'critiques' | 'cumuls' | 'curseur' | 'd' | 'dans' | 'de' | 'debout' | 'debris' | 'debut' | 'decaler' | 'declaration'
-  | 'declenche' | 'declenches' | 'decor' | 'defaite' | 'defense' | 'defricher' | 'defenseur' | 'defensive' | 'definition' | 'degagement' | 'degats' | 'dehors'
+  | 'declenche' | 'declenches' | 'deblocage' | 'decor' | 'defaite' | 'defense' | 'defricher' | 'defenseur' | 'defensive' | 'definition' | 'degagement' | 'degats' | 'dehors'
   | 'deja' | 'delestage' | 'demande' | 'depart' | 'depecer' | 'depense' | 'deplacement' | 'depot' | 'depots' | 'derive' | 'deroute' | 'derriere' | 'des'
   | 'desarmement' | 'destructions' | 'desavantage' | 'desengagement' | 'desertion' | 'designation' | 'dessoulage' | 'destin' | 'destinee' | 'detail' | 'dette' | 'detection' | 'devant' | 'devoirs'
   | 'determination' | 'deux' | 'deviation' | 'dexterite' | 'dialogue' | 'dieu' | 'dieux' | 'differe' | 'direction' | 'discipline' | 'discret' | 'dispersion' | 'disponibilite'
@@ -214,7 +216,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'egalite' | 'eligible' | 'eloigne' | 'embuscade' | 'empetrer' | 'emplacement' | 'empoignade' | 'empoigne' | 'empoigner' | 'en' | 'encaisse'
   | 'encombrement' | 'endommage' | 'endommagee' | 'energie' | 'engage' | 'engages' | 'enjamber' | 'ennemi' | 'ennemis' | 'ensanglantee' | 'entite' | 'entrainement' | 'entrelace' | 'entree' | 'entreprise'
   | 'entretien' | 'epargne' | 'epreuve' | 'epuise' | 'epuisement' | 'equipage' | 'equipe' | 'equipement' | 'escalade' | 'escale' | 'escalier' | 'escarmouche' | 'espace'
-  | 'espece' | 'esquive' | 'et' | 'etablissement' | 'etal' | 'etape' | 'etapes' | 'etat' | 'etendu' | 'etendue' | 'etreinte' | 'evacuation' | 'evaluation' | 'evenement' | 'evenements'
+  | 'espece' | 'esquive' | 'essayage' | 'et' | 'etablissement' | 'etal' | 'etape' | 'etapes' | 'etat' | 'etendu' | 'etendue' | 'etreinte' | 'evacuation' | 'evaluation' | 'evenement' | 'evenements'
   | 'eviter' | 'exact' | 'exclusion' | 'expedition' | 'expert' | 'exploration' | 'expose' | 'exposition' | 'extermination' | 'f' | 'facade' | 'facteur' | 'faction' | 'facultatifs'
   | 'faillite' | 'faim' | 'fatigue' | 'faveur' | 'feinte' | 'fer' | 'feu' | 'file' | 'fin' | 'financee' | 'financement' | 'financer' | 'fini' | 'fixe' | 'fleches' | 'fleuve' | 'flux' | 'focalisation' | 'fois' | 'force'
   | 'forcee' | 'forcer' | 'forme' | 'fortune' | 'fouille' | 'foule' | 'fourrage' | 'fracture' | 'frappe' | 'frenesie' | 'fuir'
@@ -228,7 +230,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'langue' | 'le' | 'les' | 'levee' | 'liberation' | 'liberer' | 'liee' | 'lieu' | 'lieux' | 'ligne' | 'local' | 'localisation' | 'localisee' | 'longue' | 'lot' | 'lourds'
   | 'lumiere' | 'm' | 'magie' | 'magique' | 'main' | 'mains' | 'maison' | 'maj' | 'majeure' | 'majore' | 'mal' | 'maladie'
   | 'maladresse' | 'malgre' | 'malus' | 'manann' | 'manche' | 'manches' | 'manoeuvre' | 'marchand' | 'marchandage' | 'marche' | 'marin' | 'martyr'
-  | 'masse' | 'materiaux' | 'max' | 'mecenat' | 'mecene' | 'medicale' | 'melee' | 'membre' | 'menu' | 'mer' | 'mes' | 'metal' | 'meteo' | 'mineure' | 'mise' | 'mod'
+  | 'masse' | 'materiaux' | 'max' | 'mecanisme' | 'mecenat' | 'mecene' | 'medicale' | 'melee' | 'membre' | 'menu' | 'mer' | 'mes' | 'metal' | 'meteo' | 'mineure' | 'mise' | 'mod'
   | 'mode' | 'modificateur' | 'moitie' | 'momentum' | 'monde' | 'montant' | 'monte' | 'monture' | 'moral' | 'morsure' | 'mort' | 'morte' | 'mortelle' | 'mot' | 'motif'
   | 'motivation' | 'mouvement' | 'multiplie' | 'munition' | 'mur' | 'mutation' | 'narratif' | 'natation' | 'nature' | 'naturelle' | 'naufrage'
   | 'navigation' | 'navire' | 'negatifs' | 'neglige' | 'neutre' | 'niveau' | 'nocturne' | 'nombre' | 'nommee' | 'non' | 'normal' | 'nourri' | 'objet' | 'obliges' | 'obstacle'
@@ -258,7 +260,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'temporaire' | 'tenant' | 'tenir' | 'tentacules' | 'tenue' | 'terrain' | 'terre' | 'terreur' | 'test' | 'testeur' | 'tests' | 'tete' | 'tir' | 'tirage' | 'tire' | 'tiree' | 'tireur' | 'toit'
   | 'tonneau' | 'touche' | 'tour' | 'tourbillon' | 'tous' | 'tout' | 'toutes' | 'trace' | 'train' | 'trait' | 'trajet' | 'transformation' | 'travail' | 'travailler' | 'traumatisme'
   | 'tribut' | 'troc' | 'troquer' | 'trot' | 'trouve' | 'tuteur' | 'un' | 'unanime' | 'une' | 'unique' | 'unites' | 'usage' | 'usure' | 'utile' | 'vainqueurs' | 'validation' | 'valeur' | 'vapeur' | 'variable' | 'vdm' | 'vehicule' | 'vendre'
-  | 'vendu' | 'vent' | 'vente' | 'victime' | 'victoire' | 'vider' | 'vie' | 'vin' | 'virage' | 'virement' | 'visee' | 'viser' | 'vision' | 'vivres' | 'voie' | 'vol'
+  | 'vendu' | 'vent' | 'vente' | 'victime' | 'victoire' | 'vider' | 'vie' | 'vin' | 'virage' | 'virement' | 'visee' | 'viser' | 'visiere' | 'vision' | 'vivres' | 'voie' | 'vol'
   | 'volontaire' | 'volontaires' | 'vomi' | 'vote' | 'voyage' | 'vue' | 'zero' | 'zone';
 /** Une clé de libellé, ses segments joints par des tirets. */
 export type Segments<S extends string> = S extends `${infer A}.${infer B}` ? `${A}-${Segments<B>}` : S;
@@ -477,6 +479,8 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDInteraction(get, set),
     ...creerActionsDuMarchand(get, set),
     ...creerActionsDuPlan(get, set),
+    ...creerActionsDeReparation(get, set),
+    ...creerActionsDuMecanisme(get, set),
     ...creerActionsDeTaverne(get, set),
     ...creerActionsDesDes(get, set),
     ...creerActionsDIssueDeCombat(get, set),

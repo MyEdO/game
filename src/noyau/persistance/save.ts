@@ -50,7 +50,7 @@ import { listeCle } from '../../data/schemas/grammaire/collection-cle';
 import { cleDuNoeud, refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
 import { refOuSpec, refs } from '../../data/schemas/grammaire/ref';
-import { coeurSchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
+import { coeurSchema, essaiDArmureSchema, sizeCategorySchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
 import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique';
 import { marqueDeLaSorte } from '../../engine/croissances';
 import { noeudDe } from '../../engine/factions';
@@ -364,21 +364,28 @@ const griefSchema = z.strictObject({
   levees: z.int().nonnegative().optional(), auteur: z.string().min(1).optional(),
 });
 
+/** Pour qui l'armure est faite (`ItemInstance.mesures`) à la frontière de la save. ADE3 22 l.11-33 */
+const mesuresSchema = z.strictObject({
+  pour: z.strictObject({ id: z.string().min(1), taille: sizeCategorySchema }).optional(), essais: z.record(z.string().min(1), essaiDArmureSchema),
+  ouvrage: z.int().positive().optional(),
+});
+
 /** Un jour de campagne (`dayIndex`) persisté : un entier positif ou nul. MyEdO/game#7023 */
 const jourSchema = z.int().nonnegative();
 
-/** Un objet d'un combattant ou d'une possession de `data` est-il refusé : son grief par sa porte (`griefSchema`), une
+/** Un objet d'un combattant, d'une possession ou du sol de `data` est-il refusé : son grief par sa porte (`griefSchema`), une
  *  puissance lésée absente du catalogue, une activité sans poursuite, ou un site hors de la carte de l'état ; le jour de
- *  son sujet (`ItemInstance.jourDuSujet`) par sa porte (`jourSchema`), sans sujet ou après le jour de la save ?
- *  Lustria 85 l.23-51 ; MyEdO/game#6501 ; MyEdO/game#7023 */
+ *  son sujet (`ItemInstance.jourDuSujet`) par sa porte (`jourSchema`), sans sujet ou après le jour de la save ; ses
+ *  mesures par la leur (`mesuresSchema`) ? Lustria 85 l.23-51 ; MyEdO/game#6501 ; MyEdO/game#7023 */
 function objetsRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
   const portes: Combatant[] = [];
   combattantsReecrits(data, (c) => {
     portes.push(c);
     return c;
   });
-  const objets = [...portes.flatMap((c) => c.items ?? []), ...(data.possessions ?? []).flatMap((p) => p.items)];
-  return objets.some(({ grief, spec, jourDuSujet }) => {
+  const objets = [...portes.flatMap((c) => c.items ?? []), ...(data.possessions ?? []).flatMap((p) => p.items), ...Object.values(data.objetsAuSol ?? {}).flat()];
+  return objets.some(({ grief, spec, jourDuSujet, mesures }) => {
+    if (mesures !== undefined && !mesuresSchema.safeParse(mesures).success) return true;
     if (jourDuSujet !== undefined && (!jourSchema.safeParse(jourDuSujet).success || spec === undefined || jourDuSujet > dayIndex(data.gameTime))) return true;
     if (grief === undefined) return false;
     const lu = griefSchema.safeParse(grief);

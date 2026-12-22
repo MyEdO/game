@@ -8,7 +8,15 @@ import type { Combatant, GriefDeLObjet, ItemInstance } from '../../engine/types'
 import type { Possession } from '../../engine/possession';
 import type { PorteurLocalise } from '../../engine/cargo';
 import type { Jeu } from '../etat';
-import { armuresRapides, cocherLesDotationsRecues, porteurALEquipementEffectif, recomputeLoadout, unitesDeLObjet } from '../../engine/items';
+import {
+  armuresSansLeurDoublure,
+  armuresSousLesRegles,
+  cocherLesDotationsRecues,
+  porteurALEquipementEffectif,
+  quitterSonPorteur,
+  recomputeLoadout,
+  unitesDeLObjet,
+} from '../../engine/items';
 import { BOURSE_TRAPPING_ID, bourseOf } from '../../engine/bourse';
 import { entreeDeFait, faitDArgent, faitDePossession, objetPossede } from '../../engine/faits';
 import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../../engine/journal';
@@ -29,6 +37,9 @@ export function resolveCarrier(state: Pick<Jeu, 'party' | 'compagnies' | 'posses
   const possession = state.possessions.find((p) => p.uid === carrierId);
   return possession ? { kind: 'possession', possession } : undefined;
 }
+
+/** Les objets du porteur `c`. */
+export const objetsDuPorteur = (c: Carrier): ItemInstance[] => (c.kind === 'heros' ? (c.hero.items ?? []) : c.possession.items);
 
 /** L'id du porteur de l'objet `uid` : le combattant (bataille, groupe, puis réserves des compagnies, MyEdO/game#5251) ou
  *  la possession qui l'a dans ses `items`, `undefined` si personne ne le porte. Un uid n'a qu'un porteur (#2907). */
@@ -86,8 +97,15 @@ function avecLeLot(items: readonly ItemInstance[], lot: readonly ItemInstance[],
   return [...items.map((i) => (i === bourse ? { ...i, money: fromBrass(brass) } : i)), ...contenu.map((i) => ({ ...i, equipped: false, inside: bourse.uid }))];
 }
 
-/** Le patch d'état qui réécrit les objets de chaque porteur de `ecritures` (son id, puis ce qu'il porte ensuite), ses
- *  armures fondues (`armuresRapides`) : une possession dans `possessions` ; sinon un combattant par `ecrireActeur`, ses
+/** Les objets `ecrits` d'un porteur qui avait `avant` : l'armure qui exigeait la doublure sortie s'ôte
+ *  (`armuresSansLeurDoublure`), puis la passe des règles en vigueur (`armuresSousLesRegles`). ADE3 25 l.46 */
+function objetsEcrits(avant: readonly ItemInstance[], ecrits: ItemInstance[], cat: Catalogue): ItemInstance[] {
+  const otees = new Set(armuresSansLeurDoublure(avant, ecrits, cat));
+  return armuresSousLesRegles(ecrits.map((i) => (otees.has(i) ? { ...i, equipped: false } : i)), cat);
+}
+
+/** Le patch d'état qui réécrit les objets de chaque porteur de `ecritures` (son id, puis ce qu'il porte ensuite), par
+ *  `objetsEcrits` : une possession dans `possessions` ; sinon un combattant par `ecrireActeur`, ses
  *  armes re-dérivées (`recomputeLoadout`) et la dotation de carrière de chaque objet reçu cochée
  *  (`cocherLesDotationsRecues`). */
 export function ecrireLesPorteurs(
@@ -102,14 +120,14 @@ export function ecrireLesPorteurs(
       const c: Combatant = structuredClone(h);
       const avant = new Set((c.items ?? []).map((i) => i.uid));
       const ecrits = ecritures[h.id](c.items ?? []);
-      c.items = armuresRapides(ecrits, cat);
+      c.items = objetsEcrits(h.items ?? [], ecrits, cat);
       recomputeLoadout(c, cat);
       cocherLesDotationsRecues(c, ecrits.filter((it) => !avant.has(it.uid)), cat);
       return c;
     })
     : {};
   if (!Object.keys(ecritures).some(estPossession)) return patch;
-  return { ...patch, possessions: s.possessions.map((p) => (p.uid in ecritures ? { ...structuredClone(p), items: armuresRapides(ecritures[p.uid](structuredClone(p.items)), cat) } : p)) };
+  return { ...patch, possessions: s.possessions.map((p) => (p.uid in ecritures ? { ...structuredClone(p), items: objetsEcrits(p.items, ecritures[p.uid](structuredClone(p.items)), cat) } : p)) };
 }
 
 /** La faction du porteur `id` : celle dont est membre le héros, ou le propriétaire d'une possession (`factionDuMembre`). */
@@ -119,25 +137,41 @@ function factionDuPorteur(s: Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 
 }
 
 /** Le lot `lot` rendu au porteur `vers` : chaque objet dont le grief désigne lésée la faction de ce porteur
- *  (`factionDuPorteur`) le perd. Seul lieu de l'extinction d'un grief. Lustria 85 l.23-51 ; MyEdO/game#6501 */
+ *  (`factionDuPorteur`) le perd ; l'armure faite pour son propriétaire, que personne n'a essayée, perd ses mesures. Seul
+ *  lieu de l'extinction d'un grief. Lustria 85 l.23-51 ; ADE3 22 l.11 ; MyEdO/game#6501 */
 function renduAuPorteur(s: Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, vers: string, lot: readonly ItemInstance[]): ItemInstance[] {
   const faction = factionDuPorteur(s, vers);
-  return lot.map(({ grief, ...objet }) => (grief && (grief.lese === undefined || grief.lese !== faction) ? { ...objet, grief } : objet));
+  const c = resolveCarrier(s, vers);
+  const proprietaire = c?.kind === 'heros' ? c.hero.id : c?.possession.ownerId;
+  return lot.map(({ grief, mesures, ...objet }) => ({
+    ...objet,
+    ...(grief && (grief.lese === undefined || grief.lese !== faction) ? { grief } : {}),
+    ...(mesures && (mesures.pour === undefined || mesures.pour.id !== proprietaire || Object.keys(mesures.essais).length) ? { mesures } : {}),
+  }));
 }
 
 /** Le patch qui fait passer chaque lot (`lotDeLObjet`) de `mouvements` de son porteur `de` (`sansLeLot` ; sans lui, le
  *  sol ou un porteur hors des héros) à son porteur `vers` (`avecLeLot`, son grief éteint s'il est rendu à sa puissance
- *  lésée, `renduAuPorteur` ; sans lui, le sol), et les faits de ce transfert, sous `source`, sur le propriétaire de chaque
+ *  lésée, l'armure rendue à qui elle va, `renduAuPorteur` ; sans lui, le sol), et les faits de ce transfert, sous `source`, sur le propriétaire de chaque
  *  porteur (le héros, ou celui d'une possession) : `possession` ± les unités de l'objet de tête de chaque lot, sauf entre
  *  deux porteurs d'un même propriétaire ; d'une Bourse versée dans celle du receveur, le receveur ne gagne que son
  *  contenu ; `argent`, l'écart de la bourse de chaque héros touché sur tout le transfert ; et les faits du tour de ses
- *  griefs déplacés ou éteints (`faitsDesGriefs`). LDB 58 l.9 ; MyEdO/game#6501 */
+ *  griefs déplacés ou éteints (`faitsDesGriefs`) ; et les lots de `mouvements`, l'armure que son propriétaire quitte
+ *  faite pour lui (`quitterSonPorteur`). LDB 58 l.9 ; ADE3 22 l.11 ; MyEdO/game#6501 */
 export function patchDuTransfert(
   s: Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'>,
-  mouvements: readonly { de?: string; vers?: string; lot: readonly ItemInstance[] }[],
+  transferts: readonly { de?: string; vers?: string; lot: readonly ItemInstance[] }[],
   cat: Catalogue,
   source?: SourceDuFait,
-): { patch: Partial<Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies'>>; faits: EntreeDuJournal[] } {
+): { patch: Partial<Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies'>>; faits: EntreeDuJournal[]; lots: ItemInstance[][] } {
+  const proprietaire = (etat: typeof s, id: string | undefined): Combatant | undefined => {
+    const c = id === undefined ? undefined : resolveCarrier(etat, id);
+    return c?.kind === 'heros' ? c.hero : c && placeDuHeros(etat, c.possession.ownerId)?.heros;
+  };
+  const mouvements = transferts.map((m) => {
+    const quitte = proprietaire(s, m.de) ?? s.battle?.combatants.find((c) => c.id === m.de);
+    return quitte && proprietaire(s, m.vers)?.id !== quitte.id ? { ...m, lot: m.lot.map((i) => quitterSonPorteur(i, quitte, cat)) } : m;
+  });
   const ecritures: Record<string, (items: ItemInstance[]) => ItemInstance[]> = {};
   for (const id of new Set(mouvements.flatMap((m) => [m.de, m.vers].filter((x) => x !== undefined)))) {
     const sortants = mouvements.filter((m) => m.de === id).flatMap((m) => m.lot);
@@ -147,10 +181,6 @@ export function patchDuTransfert(
   }
   const patch = ecrireLesPorteurs(s, ecritures, cat);
   const apres = { ...s, ...patch };
-  const proprietaire = (etat: typeof s, id: string | undefined): Combatant | undefined => {
-    const c = id === undefined ? undefined : resolveCarrier(etat, id);
-    return c?.kind === 'heros' ? c.hero : c && placeDuHeros(etat, c.possession.ownerId)?.heros;
-  };
   const bourses = (etat: typeof s, id: string) => {
     const c = resolveCarrier(etat, id);
     return (c?.kind === 'heros' ? c.hero.items ?? [] : c?.possession.items ?? []).filter((i) => i.trappingId === BOURSE_TRAPPING_ID).length;
@@ -180,7 +210,7 @@ export function patchDuTransfert(
     const ecart = toBrass(bourseOf(h)) - toBrass(bourseOf(avant));
     if (ecart) faits.push(entreeDeFait(h, faitDArgent(h, ecart), source));
   }
-  return { patch, faits: [...faits, ...faitsDesGriefs(s, apres)] };
+  return { patch, faits: [...faits, ...faitsDesGriefs(s, apres)], lots: mouvements.map((m) => [...m.lot]) };
 }
 
 /** Le patch qui réécrit, chez son porteur (`ecrireLesPorteurs`), le grief de chaque objet de `detenus` en
@@ -193,7 +223,7 @@ export function patchDesGriefs(
   return ecrireLesPorteurs(s, tableTotale([...new Set(detenus.map((g) => g.porteur))], () => ecrire), cat);
 }
 
-/** Reprojette l'équipement des porteurs (`porteurALEquipementEffectif`, `armuresRapides`) lorsqu'une règle d'équipement
+/** Reprojette l'équipement des porteurs (`porteurALEquipementEffectif`, `armuresSousLesRegles`) lorsqu'une règle d'équipement
  *  ou l'état chargé change. Les armes déjà capturées par un jet restent dans ses pendings. AA 02 l.17, l.21 ; AA 08 l.65 ;
  *  #4208 */
 export function patchDeLEquipement(
@@ -202,7 +232,7 @@ export function patchDeLEquipement(
   const ids = [...herosPlaces(s), ...(s.battle?.combatants ?? [])].filter((c) => porteurALEquipementEffectif(c) !== c).map((c) => c.id);
   const acteurs = ids.length ? ecrireActeur(s, ids, porteurALEquipementEffectif) : undefined;
   const possessions = s.possessions.map((p) => {
-    const items = armuresRapides(p.items);
+    const items = armuresSousLesRegles(p.items);
     return items === p.items ? p : { ...p, items };
   });
   const sansSerie = possessions.some((p, i) => p !== s.possessions[i]) ? { ...acteurs, possessions } : acteurs;

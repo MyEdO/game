@@ -53,7 +53,7 @@ import { profilDuPorteur, randomizeChars, type PorteurDeFiche, CustomStatblock }
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import {
   apparencesObjetsDe,
-  armuresRapides,
+  armuresSousLesRegles,
   contexteDeNaissanceDObjet,
   deciderApparencesDesArmes,
   equipConflicts,
@@ -715,7 +715,7 @@ function equiperDeLInventaire(
   for (const o of [...auteurSeul, ...redefinis]) {
     if (o.equipped) for (const x of equipConflicts({ items: dotations }, o, cat)) x.equipped = false;
   }
-  c.items = armuresRapides([...dotations, ...auteurSeul], cat);
+  c.items = armuresSousLesRegles([...dotations, ...auteurSeul], cat);
   const deLaFiche = new Set(fiche.items.map((o) => o.uid));
   ajusterTraitsDuProfil(c, c.items.filter((o) => deLaFiche.has(o.uid)), c.items.filter((o) => !deLaFiche.has(o.uid)), { armureDecriteParLeTrait: armureDecriteParLeTrait.size > 0, traitsImprimes }, cat);
   const armeDEquipe = fiche.items.find((o) => o.bouclierDEquipe && objetDeSlot(c, o.uid, cat));

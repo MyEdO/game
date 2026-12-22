@@ -38,9 +38,9 @@ function combat(current: number): { H: Combatant; cible: Combatant } {
 }
 
 const producteurs: readonly (readonly [string, (H: Combatant, cible: Combatant) => AttackResult, Weapon])[] = [
-  ['tir dévié (resolveStrayRangedHit)', (H, cible) => resolveStrayRangedHit(H, cible, arc, evaluateTest(37, cibleDuJetDeCombat(90)), { rng: battleRng() }, tirDOrigine(37, 90)), arc],
+  ['tir dévié (resolveStrayRangedHit)', (H, cible) => resolveStrayRangedHit(H, cible, arc, evaluateTest(37, cibleDuJetDeCombat(90)), { rng: battleRng(), deFace: false }, tirDOrigine(37, 90)), arc],
   ['Riposte (toucheDuTestDeDefense)', (H, cible) => toucheDuTestDeDefense(H, cible, epee, jet, 1, { rng: battleRng() }), epee],
-  ['jet posé, bordée et marin (toucheAuJetPose)', (H, cible) => toucheAuJetPose(H, cible, epee, jet, 1, { rng: battleRng() }), epee],
+  ['jet posé, bordée et marin (toucheAuJetPose)', (H, cible) => toucheAuJetPose(H, cible, epee, jet, 1, { rng: battleRng(), deFace: false }), epee],
 ];
 
 describe('le verdict de relance naît sur la cible au compte, pour chaque producteur', () => {

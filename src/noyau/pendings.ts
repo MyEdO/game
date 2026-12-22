@@ -1431,6 +1431,9 @@ export interface PendingExtendedTest extends PendingBase, Omit<CibleMesuree, 'fo
    *  qu'il ait ATTEINT sa cible ou buté sur `tentativesMax`. `meta` = paramètres sérialisables (jamais de
    *  closure — coop). Absent ⇒ le `flag`, à la réussite seule. */
   outcome?: { kind: IssueDeTestEtendu; meta?: CascadeStepMeta };
+  /** Le temps que prend chaque Round, en minutes, compté à la clôture ; l'arrêt en joue alors l'issue et le temps.
+   *  ADE3 24 l.17 */
+  minutesParRound?: number;
 }
 
 /** Jet ATTAQUANT FIGÉ d'une étape `testDeclenche` OPPOSÉE (Assommante : Force du porteur vs Résistance

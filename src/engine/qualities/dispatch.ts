@@ -32,7 +32,7 @@ type QualityData = EntreeDuDataset<'qualities'>;
  *  VDM 05 *Défaut*) — retirées APRÈS la fusion de famille ; `passive` : ops passives conférées par cette
  *  même altération, lues au MÊME point que le `passive` d'un Atout de registre (`weaponPassiveOps`). */
 export type QualityCarrier = { qualities: QualityInstance[]; weaponGroup?: string | null; subType?: string | null; noFamilyQualities?: boolean;
-  removedQualities?: string[]; removedTypes?: ('atout' | 'defaut')[]; passive?: OpPassive[]; passifDArme?: OpPassive[] };
+  removedQualities?: string[]; removedTypes?: ('atout' | 'defaut')[]; passive?: OpPassive[]; passifDArme?: OpPassive[]; visiereOuverte?: true };
 
 /** Un objet qui nomme les lignes de DR de ses passifs : son libellé et son trapping de catalogue. */
 type ObjetALignes = QualityCarrier & { label: string; trappingId?: string };
@@ -67,13 +67,18 @@ export function weaponPassiveOps(w: QualityCarrier | undefined, cat: Catalogue =
   return [...resolveQualities(w, cat).flatMap((r) => passiveOf(r.id, cat)), ...(w.passive ?? []), ...(w.passifDArme ?? [])];
 }
 
-/** Qualités présentes sur l'objet, avec sa définition du catalogue si elle existe. LDB 62 l.302, l.323 */
+/** Qualités présentes sur l'objet, celles qu'il gagne visière ouverte comprises, avec sa définition du catalogue si elle
+ *  existe. LDB 62 l.302, l.323 ; ADE3 25 l.34 */
 export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] {
   if (!w) return [];
   const own = w.qualities ?? [];
   const ownIds = new Set(own.map((q) => q.id));
   const familyQualities = w.noFamilyQualities ? [] : (entreeDe('weaponGroups', groupeDeLArme(w, cat), cat)?.qualities ?? []);
   const merged = [...own, ...familyQualities.filter((q) => !ownIds.has(q.id)).map(qualityInstance)];
+  if (w.visiereOuverte) {
+    const gagnees = merged.flatMap((q) => entreeDe('qualities', q.id, cat)?.capabilities?.visiere?.qualites ?? []);
+    merged.push(...gagnees.filter((id) => !merged.some((q) => q.id === id)).map((id) => qualityInstance({ id })));
+  }
   // VDM 05 ; ZI 13 l.224, l.240
   const removedIds = w.removedQualities?.length ? new Set(w.removedQualities) : undefined;
   const removedTypes = w.removedTypes?.length ? new Set(w.removedTypes) : undefined;

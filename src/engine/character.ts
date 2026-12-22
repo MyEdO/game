@@ -22,7 +22,7 @@ import { ELAN_NUL } from './elan';
 import { RNG, rollDice, fluxDerive, tirerUn } from './dice';
 import { findTableEntry } from './tables';
 import { garanti } from '../lib/garanti';
-import { armuresRapides, attacherLaMutation, contexteDeNaissanceDObjet, recomputeLoadout, emptyArmour } from './items';
+import { armuresSousLesRegles, attacherLaMutation, contexteDeNaissanceDObjet, recomputeLoadout, emptyArmour } from './items';
 import { doterLePorteur } from './bourse';
 import { groupsFor } from './groups';
 import { magieMineureOuverte } from './grimoire';
@@ -738,7 +738,7 @@ export function tailleDuHeros(talents: readonly { talentId: string }[], variante
 }
 
 /** Le héros des valeurs résolues `r`, sans tirage hors la pose de la mutation d'une variante (`HerosResolu.variante`) : Traits d'espèce, Taille, Blessures, effets d'acquisition des
- *  Talents, Chance et Détermination, sorts, armures d'une pièce (`armuresRapides`), loadout. */
+ *  Talents, Chance et Détermination, sorts, armures d'une pièce (`armuresSousLesRegles`), loadout. */
 export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const sp = r.espece;
   // Trait RACIAL de l'espèce (#572) — Ogre `{id:'ogre'}` (encombrance/consommation ×2, ADE II 02 l.751) : résolu et posé sur `Combatant.traits` (MÊME résolution
@@ -771,7 +771,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
     conditions: [],
     weapons: [],
     armour: emptyArmour(),
-    items: armuresRapides(r.items, cat),
+    items: armuresSousLesRegles(r.items, cat),
     ...(r.mentions ? { mentions: r.mentions } : {}),
     skills: r.skills,
     talents,

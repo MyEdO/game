@@ -2289,6 +2289,74 @@
     }
   },
   {
+    "id": "essayage-d-armure",
+    "type": "stakes",
+    "label": "Essayage d’une armure",
+    "cascade": "flux",
+    "template": "L’armure va, gêne ou ne va pas. Mal ajustée, elle pèse tout son Encombrement même portée. Un seul essai par héros.",
+    "form": "descripteur",
+    "rule": {
+      "id": "armure-recuperee",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 34,
+      "note": "ADE3 22 l.11-33"
+    }
+  },
+  {
+    "id": "usure-d-armure",
+    "type": "stakes",
+    "label": "Usure d’une armure",
+    "cascade": "flux",
+    "template": "La pièce perd son Point d’Armure, y résiste, ou voit son mécanisme d’ouverture se bloquer.",
+    "form": "descripteur",
+    "rule": {
+      "id": "degats-de-l-armet",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 38,
+      "note": "ADE3 27 l.21-28"
+    }
+  },
+  {
+    "id": "deblocage-du-mecanisme",
+    "type": "stakes",
+    "label": "Déblocage d’un mécanisme",
+    "cascade": "flux",
+    "template": "Réussite : le mécanisme est réparé et la pièce s’ôte de nouveau. Échec : il reste bloqué. L’essai prend une heure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "degats-de-l-armet",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 38,
+      "note": "ADE3 27 l.28"
+    }
+  },
+  {
+    "id": "reparation-d-armure",
+    "type": "stakes",
+    "label": "Réparation ou ajustement d’une armure",
+    "cascade": "flux",
+    "template": "Chaque Test prend une heure et son DR s’ajoute au total ; un total passé sous 0 repart de zéro. À la cible ou à l’arrêt, chaque tranche entière du DR que demande 1 PA en paie un : rendu à l’armure abîmée, ou gagné sur l’ajustement d’une armure mal ajustée. Les heures passées comptent, même sans PA.",
+    "form": "descripteur",
+    "rule": {
+      "id": "reparer-une-armure-par-le-metier",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 35,
+      "note": "ADE3 24 l.17-24"
+    }
+  },
+  {
     "id": "perception-detecter",
     "type": "stakes",
     "label": "Détection",

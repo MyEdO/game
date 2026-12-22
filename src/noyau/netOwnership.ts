@@ -790,6 +790,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // Les gestes d'un PORTEUR, en combat comme hors combat : le siège du porteur de l'objet, lu dans l'état.
     ['utiliserLObjet', PAR_PORTEUR_DE_L_OBJET],
     ['poserLObjet', PAR_PORTEUR_DE_L_OBJET],
+    ['basculerLaVisiere', PAR_PORTEUR_DE_L_OBJET],
     // Ce que possède un héros (#5287) : sa progression, son historique, ses faveurs et ses panoplies (le héros, 1ᵉʳ
     // argument), ses objets (leur porteur ; le donneur transmet) et ses possessions (leur propriétaire, `siegeDe` ;
     // l'embarquée décide de son embarquement, dont l'hôte, 2ᵉ argument, est aussi le sujet), au siège de son propriétaire.
@@ -803,6 +804,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ] as const).map((a) => [a, PAR_ARG0] as const),
     ...([
       'equiperLObjet', 'rangerLObjet', 'verserLaDose', 'poserLApparence', 'designerLeComposant', 'entrainerLaProthese', 'transmettreLObjet',
+      'reparerParLeMetier', 'reparerLeMecanisme', 'forcerLeMecanisme',
     ] as const).map((a) => [a, PAR_PORTEUR_DE_L_OBJET] as const),
     // L'évaluation d'un objet porté : son porteur ; d'une ligne de butin en fenêtre de partage (à tous), tout siège, le
     // corps refusant une ligne absente (`cibleAEvaluer`).

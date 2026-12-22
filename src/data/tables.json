@@ -16037,5 +16037,328 @@
         "maison": "Le mécène se montre généreux : la faveur que demande le mécène est une Faveur Mineure due par le tireur (M32, #5481)"
       }
     ]
+  },
+  {
+    "id": "essayage-cuir",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Essayage : cuir et doublure",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 34,
+      "note": "ADE3 22 l.13-19"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "bien",
+        "min": 1,
+        "max": 6,
+        "label": "Bien ajustée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "suitable-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bd38eab933014d8c"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mal",
+        "min": 7,
+        "max": 8,
+        "label": "Mal ajustée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "poor-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f8fc58c629a0be71"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "non",
+        "min": 9,
+        "max": 10,
+        "label": "Ne va pas",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "won-t-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "382599d1cadafa5e"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "essayage-mailles",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Essayage : brigandine et mailles",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 34,
+      "note": "ADE3 22 l.13-19"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "bien",
+        "min": 1,
+        "max": 4,
+        "label": "Bien ajustée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "suitable-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bd38eab933014d8c"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mal",
+        "min": 5,
+        "max": 8,
+        "label": "Mal ajustée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "poor-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f8fc58c629a0be71"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "non",
+        "min": 9,
+        "max": 10,
+        "label": "Ne va pas",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "won-t-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "382599d1cadafa5e"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "essayage-plate",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Essayage : plate",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 34,
+      "note": "ADE3 22 l.13-19"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "bien",
+        "min": 1,
+        "max": 2,
+        "label": "Bien ajustée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "suitable-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bd38eab933014d8c"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mal",
+        "min": 3,
+        "max": 6,
+        "label": "Mal ajustée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "poor-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f8fc58c629a0be71"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "non",
+        "min": 7,
+        "max": 10,
+        "label": "Ne va pas",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "won-t-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "382599d1cadafa5e"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "degats-de-l-armet",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Dégâts de l’armet",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 38,
+      "note": "ADE3 27 l.21-28"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "usee",
+        "min": 1,
+        "max": 5,
+        "label": "Abîmé",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "27",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "armet",
+              "secOcc": 1,
+              "row": "1-5",
+              "col": "Effect",
+              "table": "armet damage#1",
+              "sum": "45e78cf8cf912f57"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "intacte",
+        "min": 6,
+        "max": 9,
+        "label": "Épargné",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "27",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "armet",
+              "secOcc": 1,
+              "row": "6-9",
+              "col": "Effect",
+              "table": "armet damage#1",
+              "sum": "0b1871724575fc85"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "bloquee",
+        "min": 10,
+        "max": 10,
+        "label": "Mécanisme bloqué",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "27",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "armet",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Effect",
+              "table": "armet damage#1",
+              "sum": "78c0e2683609a3f1"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
   }
 ]

@@ -492,13 +492,59 @@
     }
   },
   {
+    "id": "doublure",
+    "type": "weaponGroups",
+    "label": "Doublure",
+    "icon": "objet/armure",
+    "kind": "armour",
+    "couche": 0,
+    "rangDePort": "souple",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 36,
+      "note": "ADE3 25 l.56"
+    },
+    "reparation": {
+      "metier": {
+        "id": "metier",
+        "spec": "forgeron"
+      },
+      "drParPA": 10,
+      "when": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "hasItem",
+            "objet": {
+              "id": "outils-professionnels"
+            },
+            "portee": "compagnie"
+          },
+          {
+            "kind": "hasItem",
+            "objet": {
+              "id": "outils-professionnels-forgeron"
+            },
+            "portee": "compagnie"
+          }
+        ]
+      },
+      "refus": {
+        "texte": "Réparer cette armure demande des Outils professionnels de forgeron, que personne ne porte dans la compagnie."
+      }
+    },
+    "essayage": {
+      "id": "essayage-cuir"
+    }
+  },
+  {
     "id": "cuir-souple",
     "type": "weaponGroups",
     "label": "Cuir souple",
     "icon": "objet/armure",
     "kind": "armour",
     "matiere": "leather",
-    "couche": 0,
+    "couche": 1,
     "seuil": 0,
     "source": {
       "book": "livre-de-base",
@@ -512,7 +558,41 @@
         "id": "brassards-cloutes"
       }
     },
-    "sousToute": true
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 36,
+          "note": "ADE3 25 l.58"
+        },
+        "rangDePort": "flexible"
+      }
+    ],
+    "rangDePort": "souple",
+    "reparation": {
+      "metier": {
+        "id": "metier",
+        "spec": "tailleur"
+      },
+      "drParPA": 5,
+      "when": {
+        "kind": "hasItem",
+        "objet": {
+          "id": "outils-professionnels"
+        },
+        "portee": "compagnie"
+      },
+      "refus": {
+        "texte": "Réparer cette armure demande des Outils professionnels, que personne ne porte dans la compagnie."
+      }
+    },
+    "essayage": {
+      "id": "essayage-cuir"
+    }
   },
   {
     "id": "cuir-bouilli",
@@ -521,7 +601,7 @@
     "icon": "objet/armure",
     "kind": "armour",
     "matiere": "leather",
-    "couche": 1,
+    "couche": 2,
     "source": {
       "book": "livre-de-base",
       "page": 300
@@ -533,6 +613,40 @@
       "brassards": {
         "id": "brassards-cloutes"
       }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 36,
+          "note": "ADE3 25 l.58"
+        },
+        "rangDePort": "flexible"
+      }
+    ],
+    "reparation": {
+      "metier": {
+        "id": "metier",
+        "spec": "tailleur"
+      },
+      "drParPA": 5,
+      "when": {
+        "kind": "hasItem",
+        "objet": {
+          "id": "outils-professionnels"
+        },
+        "portee": "compagnie"
+      },
+      "refus": {
+        "texte": "Réparer cette armure demande des Outils professionnels, que personne ne porte dans la compagnie."
+      }
+    },
+    "essayage": {
+      "id": "essayage-cuir"
     }
   },
   {
@@ -542,7 +656,7 @@
     "icon": "objet/armure",
     "kind": "armour",
     "matiere": "metal",
-    "couche": 2,
+    "couche": 3,
     "seuil": 2,
     "source": {
       "book": "livre-de-base",
@@ -570,6 +684,18 @@
     "variants": [
       {
         "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 36,
+          "note": "ADE3 25 l.60"
+        },
+        "rangDePort": "flexible"
+      },
+      {
+        "when": {
           "coeur": "5e"
         },
         "source": {
@@ -587,7 +713,82 @@
           }
         ]
       }
-    ]
+    ],
+    "reparation": {
+      "metier": {
+        "id": "metier",
+        "spec": "forgeron"
+      },
+      "drParPA": 10,
+      "when": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "hasItem",
+            "objet": {
+              "id": "outils-professionnels"
+            },
+            "portee": "compagnie"
+          },
+          {
+            "kind": "hasItem",
+            "objet": {
+              "id": "outils-professionnels-forgeron"
+            },
+            "portee": "compagnie"
+          }
+        ]
+      },
+      "refus": {
+        "texte": "Réparer cette armure demande des Outils professionnels de forgeron, que personne ne porte dans la compagnie."
+      }
+    },
+    "essayage": {
+      "id": "essayage-mailles"
+    }
+  },
+  {
+    "id": "brigandine",
+    "type": "weaponGroups",
+    "label": "Brigandine",
+    "icon": "objet/armure",
+    "kind": "armour",
+    "matiere": "metal",
+    "couche": 4,
+    "rangDePort": "rigide",
+    "variantesPieces": {
+      "plastron": {
+        "id": "plastron-en-cuir"
+      },
+      "brassards": {
+        "id": "brassards-cloutes"
+      }
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 36,
+      "note": "ADE3 25 l.62"
+    },
+    "reparation": {
+      "metier": {
+        "id": "metier",
+        "spec": "tailleur"
+      },
+      "drParPA": 7,
+      "when": {
+        "kind": "hasItem",
+        "objet": {
+          "id": "outils-professionnels"
+        },
+        "portee": "compagnie"
+      },
+      "refus": {
+        "texte": "Réparer cette armure demande des Outils professionnels, que personne ne porte dans la compagnie."
+      }
+    },
+    "essayage": {
+      "id": "essayage-mailles"
+    }
   },
   {
     "id": "plate",
@@ -596,7 +797,7 @@
     "icon": "objet/armure",
     "kind": "armour",
     "matiere": "metal",
-    "couche": 3,
+    "couche": 5,
     "seuil": 4,
     "source": {
       "book": "livre-de-base",
@@ -624,6 +825,20 @@
     "variants": [
       {
         "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 36,
+          "note": "ADE3 25 l.64"
+        },
+        "dessousAdmis": [
+          "souple"
+        ]
+      },
+      {
+        "when": {
           "coeur": "5e"
         },
         "source": {
@@ -641,7 +856,70 @@
           }
         ]
       }
-    ]
+    ],
+    "reparation": {
+      "metier": {
+        "id": "metier",
+        "spec": "forgeron"
+      },
+      "drParPA": 15,
+      "when": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels"
+                },
+                "portee": "compagnie"
+              },
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels-forgeron"
+                },
+                "portee": "compagnie"
+              }
+            ]
+          },
+          {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "atelier"
+                },
+                "portee": "compagnie"
+              },
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "atelier-forgeron"
+                },
+                "portee": "compagnie"
+              },
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "forgeron"
+                ],
+                "min": 1
+              }
+            ]
+          }
+        ]
+      },
+      "refus": {
+        "texte": "Réparer une armure de plate demande des Outils professionnels de forgeron et un atelier : celui que porte la compagnie, ou un forgeron au lieu."
+      }
+    },
+    "essayage": {
+      "id": "essayage-plate"
+    }
   },
   {
     "id": "armure-du-chaos",
@@ -650,7 +928,7 @@
     "icon": "objet/armure",
     "kind": "armour",
     "matiere": "chaos",
-    "couche": 4,
+    "couche": 6,
     "source": {
       "book": "vents-de-la-magie",
       "page": 22,

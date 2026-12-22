@@ -2,7 +2,9 @@
  * LES GESTES D'UN OBJET (#3328) — ce qu'un porteur peut faire d'un de ses objets depuis sa fiche, chaque geste écrit en
  * verbe du noyau, et ce qui le ferme maintenant : le porter (`equiperLObjet`), le tenir dans une main du set désigné ou actif
  * (`garnirLaPanoplie`), le ranger dans un contenant ou l'en sortir (`rangerLObjet`), y verser une dose de poison (`verserLaDose`), le donner à un porteur à ses côtés
- * (`transmettreLObjet`), le poser au sol (`poserLObjet`), l'utiliser (`utiliserLObjet`), l'évaluer ou le détecter (`evaluerLObjet`). Chaque refus est le verdict
+ * (`transmettreLObjet`), le poser au sol (`poserLObjet`), l'utiliser (`utiliserLObjet`), l'évaluer ou le détecter (`evaluerLObjet`), le réparer
+ * soi-même ou l'ajuster à son porteur (`reparerParLeMetier`), en réparer ou en forcer le mécanisme bloqué (`reparerLeMecanisme`,
+ * `forcerLeMecanisme`), en ouvrir ou fermer la visière (`basculerLaVisiere`). Chaque refus est le verdict
  * que le verbe applique. Lecteur PUR, lu par la fiche de personnage et par les
  * hôtes du noyau (`hote/ecran.ts`). Prendre un set d'armes (`prendreLaPanoplie`) s'offre par `gesteDeLaPanoplie`.
  */
@@ -11,7 +13,9 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { ItemInstance, Main } from '../engine/types';
-import { canStow, isWearable, itemLabel } from '../engine/items';
+import { armuresSansLeurDoublure, canStow, isWearable, itemLabel, refusDOter, refusDuMecanisme, visiereEstOuverte } from '../engine/items';
+import { qualiteACapacite } from '../engine/qualities/dispatch';
+import { reparationParUnHeros } from '../engine/repair';
 import { attendUnPoison, consommableDe } from '../engine/consumables';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { carriersColocated } from '../engine/cargo';
@@ -20,11 +24,13 @@ import { refusDInventaire } from './verrousDeFiche';
 import { dosesAVerser, refusDePorter, refusDeVerser, refusEmplacementDeMain } from './partyFlow';
 import { refusDeConsommer } from './consumableFlow';
 import { refusDEvaluation } from './merchantFlow';
+import { refusDeReparerParLeMetier } from './reparationFlow';
+import { refusDeForcerLeMecanisme, refusDeReparerLeMecanisme } from './usureDArmure';
 import { dayIndex } from '../engine/clock';
 import { nomDuPorteur, refusDePoser } from './objetsAuSol';
 import { actorIn } from './monde/combatants';
 import { herosHorsScene } from './compagnies';
-import { refusDePrendreLaPanoplie } from './combatSlice';
+import { refusDeBasculerLaVisiere, refusDePrendreLaPanoplie } from './combatSlice';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
 import type { RaisonDuRefus } from '../engine/journal';
 
@@ -57,12 +63,22 @@ export interface GestesDeLObjet {
   evaluer: GesteFermable | null;
   /** Un objet non identifié d'un héros, jamais détecté (LDB 10 l.336). */
   detecter: GesteFermable | null;
+  /** Une armure abîmée qu'un héros sait réparer (`reparationParUnHeros`). LDB 63 l.66 */
+  reparer: GesteFermable | null;
+  /** Une armure qui va mal au héros qui la porte, qu'un héros sait lui ajuster (`reparationParUnHeros`). ADE3 22 l.27 */
+  ajuster: GesteFermable | null;
+  /** Une pièce au mécanisme bloqué, portée ou non (`refusDuMecanisme`) : le réparer, le forcer. ADE3 27 l.28 */
+  mecanisme: { reparer: GesteFermable; forcer: GesteFermable } | null;
+  /** Un casque à visière : si elle est ouverte (`visiereEstOuverte`). ADE3 25 l.34 */
+  visiere: (GesteFermable & { ouverte: boolean }) | null;
+  /** Les armures portées qui s'ôtent avec cet objet quand il sort du port (`armuresSansLeurDoublure`). ADE3 25 l.46 */
+  emporte: ItemInstance[];
 }
 
 /** Les gestes de l'objet `uid` du porteur `porteurId` (`resolveCarrier` : un membre de la compagnie du groupe ou une possession),
  *  `null` sans lui ou sans l'objet ; `mains` vise le set `setId`, à défaut le set actif. PUR. */
 export function gestesDeLObjet(
-  s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions' | 'gameTime' | 'scene' | 'campaignNarratif' | 'flags' | 'etats'> & Partial<CatalogueDeLaPartie>,
+  s: Jeu & Partial<CatalogueDeLaPartie>,
   porteurId: string, uid: string, setId?: string,
 ): GestesDeLObjet | null {
   const porteur = resolveCarrier(s, porteurId);
@@ -90,18 +106,27 @@ export function gestesDeLObjet(
     const vise = tenue ? null : uid;
     return { tenue, geste: { verbe: 'garnirLaPanoplie', args: [porteurId, set!.id, slot, vise] }, refus: refusEmplacementDeMain(s, hero!, set!.id, slot, vise) };
   };
+  const retenu = refusDOter(it, cat);
   const inconnu = hero && it.identified === false;
   return {
-    porter: isWearable(it, cat) && !consommable ? { ...sur('equiperLObjet', [uid, !it.equipped], hero && !it.equipped ? refusDePorter(hero, uid, cat) : null), porte: it.equipped } : null,
+    porter: isWearable(it, cat) && !consommable ? { ...sur('equiperLObjet', [uid, !it.equipped], it.equipped ? retenu : hero ? refusDePorter(hero, uid, cat) : refusDuMecanisme(it, cat)), porte: it.equipped } : null,
     mains: set ? { set: set.id, main: main('main'), secondaire: main('secondaire') } : null,
-    ranger: contenants.length ? { refus: verrou, choix: contenants.map((c) => ({ cible: c, libelle: itemLabel(c, cat), geste: { verbe: 'rangerLObjet', args: [uid, c.uid] } })) } : null,
+    ranger: contenants.length ? { refus: verrou ?? retenu, choix: contenants.map((c) => ({ cible: c, libelle: itemLabel(c, cat), geste: { verbe: 'rangerLObjet', args: [uid, c.uid] } })) } : null,
     verser: hero && attendUnPoison(it, resoudre) ? { refus: verrou ?? refusDeVerser(hero, it, undefined, resoudre), choix: dosesAVerser(hero, it, resoudre).map((d) => ({ cible: d, libelle: itemLabel(d, cat), geste: { verbe: 'verserLaDose', args: [uid, d.uid] } })) } : null,
     sortir: it.inside ? sur('rangerLObjet', [uid, null]) : null,
-    donner: porteurs.length ? { refus: verrou, choix: porteurs.map((c) => ({ cible: c, libelle: nomDuPorteur(c, cat), geste: { verbe: 'transmettreLObjet', args: [uid, c.kind === 'heros' ? c.hero.id : c.possession.uid] } })) } : null,
+    donner: porteurs.length ? { refus: verrou ?? retenu, choix: porteurs.map((c) => ({ cible: c, libelle: nomDuPorteur(c, cat), geste: { verbe: 'transmettreLObjet', args: [uid, c.kind === 'heros' ? c.hero.id : c.possession.uid] } })) } : null,
     poser: { geste: { verbe: 'poserLObjet', args: [uid] }, refus: refusDePoser(s, uid) },
     utiliser: hero && consommable ? sur('utiliserLObjet', [uid], refusDeConsommer(s, hero, it, consommable)) : null,
     evaluer: inconnu ? sur('evaluerLObjet', [uid], refusDEvaluation(s.party, it, 'evaluation', dayIndex(s.gameTime))) : null,
     detecter: inconnu ? sur('evaluerLObjet', [uid, 'detection'], refusDEvaluation(s.party, it, 'detection', dayIndex(s.gameTime))) : null,
+    reparer: reparationParUnHeros(it, cat) ? { geste: { verbe: 'reparerParLeMetier', args: [uid] }, refus: refusDeReparerParLeMetier(s, uid) } : null,
+    ajuster: hero && reparationParUnHeros(it, cat, hero) ? { geste: { verbe: 'reparerParLeMetier', args: [uid, true] }, refus: refusDeReparerParLeMetier(s, uid, true) } : null,
+    mecanisme: refusDuMecanisme(it, cat) ? {
+      reparer: { geste: { verbe: 'reparerLeMecanisme', args: [uid] }, refus: refusDeReparerLeMecanisme(s, uid) },
+      forcer: { geste: { verbe: 'forcerLeMecanisme', args: [uid] }, refus: refusDeForcerLeMecanisme(s, uid) },
+    } : null,
+    visiere: qualiteACapacite(it, 'visiere', cat) ? { geste: { verbe: 'basculerLaVisiere', args: [uid] }, refus: refusDeBasculerLaVisiere(s, uid), ouverte: visiereEstOuverte(it, cat) } : null,
+    emporte: it.equipped ? armuresSansLeurDoublure(items, items.filter((i) => i !== it), cat) : [],
   };
 }
 

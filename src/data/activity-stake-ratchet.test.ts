@@ -76,10 +76,11 @@ describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {
     const creuses = ACTIVITIES.filter((a) => a.stake && !a.rule && !a.desc).map((a) => a.id);
     expect(creuses, 'enjeu renvoyant à une fiche d’Activité SANS desc verbatim — le ⓘ n’ouvrirait sur aucune règle').toEqual([]);
     // Les foyers DÉPORTÉS mesurés : l'Augure, dont la règle jouée est la table des Symboles ; chaque fouille d'une rangée
-    // de site, dont la règle jouée est la table des défenses et du butin (Lustria 84 l.40-51).
+    // de site, dont la règle jouée est la table des défenses et du butin (Lustria 84 l.40-51) ; la réparation d'une
+    // armure, dont la règle est au livre en VO seule (ADE3 24 l.26-30).
     const fouilles = new Set(rangeesDesSites.flatMap((r) => r.fouilles));
     expect(ACTIVITIES.flatMap((a) => (a.rule ? [`${a.id} → ${a.rule.type}:${a.rule.id}`] : [])).sort())
-      .toEqual(['augure → regle:tableau-augure', ...[...fouilles].map((id) => `${id} → regle:defenses-et-butin-des-cites-temples`)].sort());
+      .toEqual(['augure → regle:tableau-augure', 'reparer-une-armure → regle:reparer-une-armure-en-activite', ...[...fouilles].map((id) => `${id} → regle:defenses-et-butin-des-cites-temples`)].sort());
   });
 
   it('FAIL-CLOSED : la porte refuse une Activité sans enjeu et un id inconnu', () => {

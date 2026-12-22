@@ -12,9 +12,8 @@ import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { itemLabel } from '../engine/items';
-import { etatInitialDuJeu, type Jeu } from './etat';
-
-const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
+import { ouvrirLeBanc } from './banc.testkit';
+import type { Jeu } from './etat';
 
 /** Deux pré-tirés hors combat, au jour 3 ; `rosa`, la seconde, porte un objet non identifié (`inconnu`). */
 function partie(inconnu: { appraiseTriedDay?: number; detectTriedBy?: string[] } = {}) {
@@ -22,7 +21,7 @@ function partie(inconnu: { appraiseTriedDay?: number; detectTriedBy?: string[] }
   const rosa = party[1];
   const pilon = rosa.items!.find((i) => i.label === 'Pilon et Mortier')!;
   Object.assign(pilon, { identified: false, ...inconnu });
-  const s: Parameters<typeof gestesDeLObjet>[0] = { battle: null, party, compagnies, compagnieDuGroupe, possessions: [], gameTime: 3 * MINUTES_PER_DAY + 10, scene: null, campaignNarratif: null, flags: {}, etats: {} };
+  const s: Jeu = { ...ouvrirLeBanc().getState(), party, gameTime: 3 * MINUTES_PER_DAY + 10 };
   return { s, rosa, uid: (label: string) => rosa.items!.find((i) => i.label === label)!.uid };
 }
 

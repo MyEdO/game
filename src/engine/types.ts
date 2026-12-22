@@ -17,7 +17,7 @@ import type { CodexTarget, ModProvenance, RangeeDe } from './ruleRefs';
 import type { WallSide as WallSideCanon } from '../data/schemas/grammaire/arete';
 import type { ArmourBypass, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
-import type { CibleEtendue, ModeDeTouche, NatureDeMention } from '../data/schemas/grammaire/valeurs';
+import type { CibleEtendue, EssaiDArmure, ModeDeTouche, NatureDeMention } from '../data/schemas/grammaire/valeurs';
 import type { GenreDeDeuxJets } from './combatFeatures/types';
 import type { DotationDeMention } from '../data/schemas/grammaire/reference';
 import type { StagePosting } from './activities';
@@ -1270,6 +1270,15 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   damageTaken?: number;
   /** PA perdus par une pièce d'ARMURE, par Emplacement endommagé. LDB 63 l.19, l.21 */
   usure?: Partial<Record<HitLocation, number>>;
+  /** Pour qui cette ARMURE est faite, quand un autre l'a portée : `pour`, le porteur qu'elle a quitté le premier et sa
+   *  Taille, absent d'un butin sans porteur connu ; `essais`, l'issue de l'essayage de chaque héros, par son id ;
+   *  `ouvrage`, les PA déjà gagnés sur son ajustement à son porteur (`paARendre`), perdus quand elle le quitte. Absent :
+   *  elle est faite pour son porteur. ADE3 22 l.11-33 */
+  mesures?: { pour?: { id: string; taille: import('./size').SizeCategory }; essais: Record<string, EssaiDArmure>; ouvrage?: number };
+  /** La visière de ce casque est ouverte (capacité `visiere` de ses Qualités). ADE3 25 l.34 */
+  visiereOuverte?: true;
+  /** Le mécanisme de fermeture de cette pièce est bloqué. ADE3 27 l.28 */
+  mecanismeBloque?: true;
   /** Arme détruite (Incident de Tir) : non équipable. */
   destroyed?: boolean;
   /** Réserve de NI d'énergie magique RESTANTE sur CET objet (`VDM 02 l.165` : « garder une trace du

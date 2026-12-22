@@ -1161,8 +1161,9 @@ function texteDIvresse(f: FaitDIvresse, name: string): string {
 /** La phrase d'un objet tenu par l'issue d'un fait d'objet ; `null` : un objet sauvé par son dé, que sa rangée dit. */
 const TEXTE_DE_L_OBJET_TENU = {
   usee: 'journal.objet.usee', brisee: 'journal.objet.brisee', lachee: 'journal.objet.lachee', perdue: 'journal.objet.perdue',
-  intacte: 'journal.objet.intacte', sauvee: null, imperdable: 'journal.objet.imperdable', reparee: 'mf.reparationFaite',
-} as const satisfies Record<IssueDObjet | 'reparee', MsgKey | null>;
+  intacte: 'journal.objet.intacte', sauvee: null, imperdable: 'journal.objet.imperdable',
+  bloquee: 'journal.objet.bloquee', debloquee: 'journal.objet.debloquee',
+} as const satisfies Record<IssueDObjet, MsgKey | null>;
 
 /** La phrase d'un fait d'objet : la pièce d'armure par sa Localisation, l'objet tenu par son nom ; `null` pour un objet
  *  sauvé par son dé. */
@@ -1174,11 +1175,20 @@ function texteDObjet(f: FaitDObjet, name: string): string | null {
     case 'evaluee': return f.estimation
       ? t('journal.objet.evaluee', { name, objet, estimation: texteDeLEstimation(f.estimation) })
       : t('journal.objet.evaluee.sansPrix', { name, objet });
+    case 'menacee': return t('journal.objet.menacee', { name, objet, lieu: locationLabel(f.lieu) });
     case 'magique': return t('journal.objet.magique', { name, objet });
     case 'sansAura': return t('journal.objet.sansAura', { name, objet });
     case 'meprise': return f.soupcons
       ? t('journal.objet.meprise.soupcons', { name, objet, soupcons: texteDesSoupcons(f.soupcons) })
       : t('journal.objet.meprise', { name, objet });
+    case 'bien': return t('journal.objet.bien', { name, objet });
+    case 'mal': return t('journal.objet.mal', { name, objet });
+    case 'non': return t('journal.objet.non', { name, objet });
+    case 'reparee': return f.pa === undefined ? t('mf.reparationFaite', { name, objet }) : t('journal.objet.reparee', { name, objet, n: f.pa });
+    case 'ajustee':
+      if (f.pa === undefined) return t('mf.ajustementFait', { name, objet });
+      if (f.reste !== undefined) return t('journal.objet.ajustement', { name, objet, n: f.pa, reste: f.reste });
+      return f.pour === undefined ? t('journal.objet.ajustee', { name, objet }) : t('journal.objet.ajustee.pour', { name, objet, pour: f.pour });
     default: {
       const cle = TEXTE_DE_L_OBJET_TENU[f.issue];
       return cle && t(cle, { name, objet });

@@ -6247,6 +6247,30 @@
     }
   },
   {
+    "id": "degats-de-l-armet",
+    "type": "regles",
+    "label": "Dégâts de l’armet",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armet",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "316db2f22075187b"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 38,
+      "note": "ADE3 27 l.19-28"
+    }
+  },
+  {
     "id": "armure-recuperee-bien-ajustee",
     "type": "regles",
     "label": "Armure récupérée : bien ajustée",

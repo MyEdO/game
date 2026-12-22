@@ -41,7 +41,7 @@ import { describeQuality } from '../engine/qualities/describe';
 import { libelleDePsy } from '../engine/psych/ciblage';
 import { possessionLabel } from '../engine/possession';
 import { ciblesDeDressage } from './dressageDInterlude';
-import { fromBrass, toBrass, type Money } from '../engine/money';
+import { formatMoney, fromBrass, toBrass, type Money } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
 import { entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
 import { interludeCatalog } from './interludeFlow';
@@ -59,7 +59,7 @@ import { casesConstatees, herosDeLaSeance } from './partyFlow';
 import { modeleDe, type AxeDuGroupe, type AxeDuHerosDeLaSeance } from '../engine/modeleDeProgression';
 import { recompenseDeLaSeance } from '../engine/session';
 import {
-  BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, catalogEntryOf, ficheDeLArticle, contexteDAchat, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer,
+  BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, catalogEntryOf, ficheDeLArticle, contexteDAchat, coutDeReparation, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer,
   articlesAuRabaisDIntermede, lignesDAchat, optionsDeTroc, titulairesDuRabaisDIntermede, refusDeMarchandage, refusDuPayeur, refusDeRecherche, refusDeRefusDuMarche, refusDuBienDeTroc, sellRefusal, type MerchantState, type ModeDeMarche,
 } from './merchantFlow';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -531,7 +531,13 @@ export const OUVERTS_DU_CHOIX = {
     refuser: aLEchoppe('refuser', (_s, m) => MODES_DE_MARCHE.map((mode) => duMarche(mode, refusDeRefusDuMarche(m, mode)))),
     marchander: aLEchoppe('marchander', (s, m, cat) => MODES_DE_MARCHE.map((mode) => duMarche(mode, refusDeMarchandage(s, m, mode, cat)))),
     chercher: aLEchoppe('chercher', (s, m, cat) => [ouverte(true, libelleDuChoix('marchand', 'chercher'), refusDeRecherche(s, m, cat))]),
-    reparer: aLEchoppe('reparer', (s, m, cat) => objetsAReparer(s, m, objetDuNarratif(s.campaignNarratif, cat), cat).map((o) => ouverte(o.item.uid, `${o.item.label} · ${nomDuMembre(s, o.hero)}`, o.refus))),
+    reparer: aLEchoppe('reparer', (s, m, cat) => {
+      const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
+      return objetsAReparer(s, m, resolveTrapping, cat).map(({ cle, item, hero, pour, refus }) => ouverte(cle, t(
+        pour ? 'mf.ajuster' : refus?.motif === 'irreparable' ? 'mf.irreparable' : 'mf.reparer',
+        { objet: item.label, qui: nomDuMembre(s, hero), prix: formatMoney(coutDeReparation(item, resolveTrapping, cat, pour)) },
+      ), refus));
+    }),
     // LDB 59 l.64-76
     trocCeder: aLEchoppe('trocCeder', (s, m, cat) => optionsDeTroc(s, m, objetDuNarratif(s.campaignNarratif, cat), cat).map((o) => {
       const hero = garanti(membreParId(s, o.heroId), o.heroId, 'héros cédant');
@@ -602,7 +608,10 @@ export const OUVERTS_DU_CHOIX = {
       (s, pid, cat) => composee(s, pid, (d, h, c) => [aEngager, aPlanifier, aSpecialiser].some((lue) => lue(d, h, c)), cat)?.c.ouvrage ?? null),
     ajouterLaQualite: qualitesDeLOuvrage('ajouterLaQualite', (c, q) => !visee(c, q)),
     retirerLaQualite: qualitesDeLOuvrage('retirerLaQualite', visee),
-    objet: cibleDuCatalogue('objet', 'itemUid', { liste: (h, def, _s, _c, cat) => { const { armes, artefacts } = ciblesDActivite(h, def, cat); return [...armes, ...artefacts]; }, valeur: (i) => i.uid, libelle: (i) => i.label }),
+    objet: cibleDuCatalogue('objet', 'itemUid', { liste: (h, def, _s, _c, cat) => {
+      const { armes, artefacts, armures } = ciblesDActivite(h, def, cat);
+      return [...[...armes, ...artefacts].map((item) => ({ cle: item.uid, item, pour: undefined })), ...armures];
+    }, valeur: (x) => x.cle, libelle: ({ item, pour }) => (pour ? t('ajustement.titre', { objet: item.label }) : item.label) }),
     sort: cibleDuCatalogue('sort', 'spellId', SORT),
     traitPsychologique: cibleDuCatalogue('traitPsychologique', 'traitPsy', {
       liste: (h, def, _s, _c, cat) => ciblesDActivite(h, def, cat).traitsPsy,

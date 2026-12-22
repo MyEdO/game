@@ -12,7 +12,7 @@ import type { FateSaveOption } from '../engine/fortune';
 import type {
   IdDActivite, IdDActiviteEnMer, IdDAleaDeBataille, IdDArticle, IdDArticleAAcheter,
   IdDeChoixDePaie, IdDeCombattantPromouvable, IdDeCreatureADepecer, IdDeHeros, IdDeMembre, IdDePatient, IdDeLigneDeButin, IdDeRangee, IdDeLigneDeRepartition, IdDePlaieDeLOperation,
-  IdDeQualiteDArtisanat, IdDeReponseDeDialogue, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTireurRapide, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeDieu, IdDeVehicule, IdDeCreancier, IdDeSourceDeRevenu, IdDuCoupleMonte,
+  IdDeQualiteDArtisanat, IdDeReponseDeDialogue, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTireurRapide, IdDeTraitPsyPorte, IdDeTravail, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeDieu, IdDeVehicule, IdDeCreancier, IdDeSourceDeRevenu, IdDuCoupleMonte,
   IdDePosteDeBataille, IdDeSceneDeBataille, IdDeGesteDeCreation,
   CleDEtablissement, IdDOffreDeCargaison, IdDePorteurDeCargaison, IdDeCargaison, IdDePointDInteret, IdDeCouchage, IdDePossession, IdDeDisciplineDeDressage, IdDeCompagnie,
 } from './designations';
@@ -107,8 +107,8 @@ export interface ChoixDesFenetres {
     marchander: ModeDeMarche;
     /** LDB 59 l.50 */
     chercher: true;
-    /** LDB 63 l.64, LDB 62 l.135 */
-    reparer: IdDObjet;
+    /** Le travail d'un artisan, par sa clé (`objetsAReparer`, `merchantFlow.ts`). LDB 63 l.64, LDB 62 l.135 ; ADE3 22 l.27 */
+    reparer: IdDeTravail;
     /** Un exemplaire du bien cédé, chez son porteur (LDB 59 l.64). */
     trocCeder: IdDObjet;
     trocRecevoir: IdDArticle;
@@ -153,7 +153,7 @@ export interface ChoixDesFenetres {
     /** LDB 23 l.95 */
     retirerLaQualite: IdDeQualiteDArtisanat;
     /** L'arme à maîtriser ou l'artefact à étudier. */
-    objet: IdDObjet;
+    objet: IdDObjet | IdDeTravail;
     /** Le sort à mémoriser. */
     sort: IdDeSort;
     /** Le Trait psychologique à éliminer. */

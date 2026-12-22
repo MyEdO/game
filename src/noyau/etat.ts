@@ -71,6 +71,7 @@ import type {
   EtatDialogue,
   SauvegardeSuite,
   Suite,
+  DeviationCtx,
 } from './pendings';
 import type { MedicState } from './acteDeSoin';
 import type { PendingRest } from './restFlow';
@@ -165,9 +166,10 @@ export type SerieSubie = { assaillant: Combatant; cibleId: string; restantes: nu
 /** Un membre de l'équipage que la série d'attaques subies héberge : son combattant, au profil de son rôle, et son poste. */
 export interface MembreDuBord { combattant: Combatant; poste: PosteDuBord }
 
-/** Une Blessure critique suspendue à son étape (`etapeId`, Déviation `self` ou Piège-à-lame) : `avantLeCoup`, le porteur
- *  tel qu'avant le coup (`instantaneAvantLeCoup`), lu et retiré par l'applier de l'étape. LDB 17 l.32 */
-export interface CritiqueSuspendu { etapeId: string; porteurId: string; avantLeCoup: Combatant }
+/** Une Blessure critique suspendue à son étape (`etapeId`, Déviation `self`, Piège-à-lame ou dé de la pièce que le coup menace) :
+ *  `avantLeCoup`, le porteur tel qu'avant le coup (`instantaneAvantLeCoup`), lu et retiré par l'applier de l'étape ; `ctx`,
+ *  le coup dévié, que le dé de la pièce recompte. LDB 17 l.32 ; LDB 63 l.32 ; ADE3 27 l.25 */
+export interface CritiqueSuspendu { etapeId: string; porteurId: string; avantLeCoup: Combatant; ctx?: DeviationCtx }
 
 /** Une bande de la rencontre : ses membres présents au début du combat, et ceux déjà comptés tués ou réduits à 0
  *  Blessure. MSRC 14 l.163-165 */

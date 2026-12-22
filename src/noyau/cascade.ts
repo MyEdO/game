@@ -115,7 +115,7 @@ import { battleRng } from './battleRng';
 import { piloteInterrompu } from './partyWipe';
 import { type AuteurDuGeste, journaliser } from './combatLog';
 import { tablesPosees } from './tablesPosees';
-import { cloturer, comptePorteursDeSuite, confierAuGeste, gesteOuvert, MAIN_RENDUE } from './combatEffects';
+import { cloturer, comptePorteursDeSuite, confierAuGeste, confierLaSuite, gesteOuvert, MAIN_RENDUE } from './combatEffects';
 import { siegeDe, tenuParUnHumain } from './sieges';
 import { voyageursDuMeta } from './voyageursDuTrajet';
 import { FENETRE_DU_JET, jouerLaPaireDuJet, jouerLeDrive, prendreLesReglagesDeLaDecision, TOUT_RESOUDRE } from './combatAuto';
@@ -1860,9 +1860,26 @@ export function sortirDeLHote(get: Get, set: Set, libere: PatchDeFlux, suite: ()
 export function annulerLEtapeCourante(get: Get, set: Set): void {
   const p = garanti(get().pendingCascade, 'cascade', 'séquence de l’étape annulée');
   const { remplacement = [] } = garanti(p.participants[p.cursor]?.annulable, p.cursor, 'étape annulable');
+  sauterLEtapeCourante(get, set, remplacement.length ? () => remplacement.forEach((st) => pushStep(set, st, p.purpose)) : undefined);
+}
+
+/** L'étape courante, validée sans jet, ce que `suite` pousse posé derrière elle ; la séquence continue ou se dénoue. */
+function sauterLEtapeCourante(get: Get, set: Set, suite?: () => void): void {
   rendreLHoteAuCurseur(set, {});
-  clotureDeCascade(avancerDepuis(get, set, remplacement.length ? () => remplacement.forEach((st) => pushStep(set, st, p.purpose)) : undefined));
+  clotureDeCascade(avancerDepuis(get, set, suite));
   reprendreLaPile(get, set);
+}
+
+/** Les étapes `ids`, à jouer, tombent sans jet : sorties de la séquence ouverte, leur suite confiée à ce qui attend encore
+ *  (`confierLaSuite`) ; l'étape courante se saute (`sauterLEtapeCourante`). */
+export function laisserTomberLesEtapes(get: Get, set: Set, ids: readonly string[]): void {
+  const p = get().pendingCascade;
+  if (!p) return;
+  const courante = p.participants[p.cursor];
+  const tombees = p.participants.filter((st) => st !== courante && ids.includes(st.id));
+  if (tombees.length) set({ pendingCascade: { ...p, participants: p.participants.filter((st) => !tombees.includes(st)) } });
+  confierLaSuite(set, tombees.flatMap((st) => st.meta?.apresSuite ?? []));
+  if (courante && ids.includes(courante.id)) sauterLEtapeCourante(get, set);
 }
 
 /**

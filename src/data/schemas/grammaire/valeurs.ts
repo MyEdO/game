@@ -109,7 +109,7 @@ export function enumNomme<const V extends Readonly<Record<string, string>>>(
 }
 
 /** Un cœur de règles : celui d'une partie (`coeurDeLaPartie`), d'un livre (`books.coeur`), d'une règle optionnelle
- *  (`reglesOptionnelles.coeur`), d'une carrière (`careers.coeur`) ou d'une variante (`variantWhenSchema`). #1816 #6161
+ *  (`reglesOptionnelles.coeur`), d'une carrière (`careers.coeur`), d'une Activité (`activities.coeur`) ou d'une variante (`variantWhenSchema`). #1816 #6161
  *  #6168 */
 export const coeurSchema = enumNomme({ '4e': '4e édition', '5e': '5e édition' });
 
@@ -1486,6 +1486,19 @@ export const hitLocationSchema = z.enum(LOCALISATIONS_DE_COUP);
 const LIBELLES_DES_MATIERES = { metal: 'métal', leather: 'cuir', chaos: 'armure du Chaos', peau: 'peau' } as const;
 export const matiereDArmureSchema = enumNomme(LIBELLES_DES_MATIERES);
 export type MatiereDArmure = z.infer<typeof matiereDArmureSchema>;
+
+/** Couche d'une armure portée, de l'intérieure à l'extérieure : `weaponGroups.rangDePort`, `weaponGroups.dessousAdmis`
+ *  et la table de la fiche. LDB 63 l.60, l.74 ; ADE3 25 l.56-64 */
+export const coucheDArmureSchema = enumNomme({ souple: 'souple', flexible: 'flexible', rigide: 'rigide' });
+export type CoucheDArmure = z.infer<typeof coucheDArmureSchema>;
+
+/** L'issue de l'essayage d'une armure faite pour un autre : l'id de rangée d'une table `weaponGroups.essayage`, et l'essai
+ *  que garde l'exemplaire (`ItemInstance.mesures`). ADE3 22 l.13-33 */
+export const essaiDArmureSchema = z.enum(['bien', 'mal', 'non']);
+export type EssaiDArmure = z.infer<typeof essaiDArmureSchema>;
+
+/** L'issue du dé qui menace un PA d'une pièce : l'id de rangée d'une table `trappings.avantagesDuModele.usure`. ADE3 27 l.21-28 */
+export const issueDUsureSchema = z.enum(['usee', 'intacte', 'bloquee']);
 
 /** Le marqueur de Groupe d'arme (`weaponGroups.json`) de l'arme du coup, testé par la Condition `armeDuGroupe` : à poudre
  *  (`groupeAPoudre`), lancée (`groupeLance`). CRB 086 l.232-234 */

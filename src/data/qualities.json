@@ -2095,6 +2095,35 @@
         "capabilities": {
           "apIgnoredOnEvenLocation": true
         }
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "25",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "partial",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "773982373e307422"
+            }
+          ]
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 36,
+          "note": "ADE3 25 l.42"
+        },
+        "capabilities": {
+          "apIgnoredOnEvenLocation": true,
+          "apIgnoredOnCrit": true
+        }
       }
     ]
   },
@@ -2124,6 +2153,136 @@
         }
       }
     ]
+  },
+  {
+    "id": "pardessus",
+    "type": "qualities",
+    "label": "Pardessus",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "overcoat",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4ca701c6efdeeed1"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 36,
+      "note": "ADE3 25 l.26"
+    },
+    "capabilities": {
+      "pardessus": true
+    }
+  },
+  {
+    "id": "renforcee",
+    "type": "qualities",
+    "label": "Renforcée",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reinforced",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9baa47fba611c9d6"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 36,
+      "note": "ADE3 25 l.30"
+    },
+    "capabilities": {
+      "combleLesPointsFaibles": [
+        "plate"
+      ]
+    }
+  },
+  {
+    "id": "visiere",
+    "type": "qualities",
+    "label": "Visière",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "visor",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6cba6c73787b49cc"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 36,
+      "note": "ADE3 25 l.34"
+    },
+    "capabilities": {
+      "visiere": {
+        "qualites": [
+          "partielle"
+        ],
+        "penalitesDePort": [
+          {
+            "competence": {
+              "id": "perception"
+            },
+            "valeur": -10
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "doublure-requise",
+    "type": "qualities",
+    "label": "Doublure requise",
+    "polarite": "defaut",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "requires-kit",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8c2738ae5657d27b"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 36,
+      "note": "ADE3 25 l.46"
+    },
+    "capabilities": {
+      "dessousRequis": "souple"
+    }
   },
   {
     "id": "leger",

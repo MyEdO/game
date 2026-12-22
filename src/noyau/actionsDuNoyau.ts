@@ -252,6 +252,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   poserLeContenuDuProjet: (donnees: HorsDesignation<ValeurJson>) => void;
   /** Porte (`porte`) ou ôte un objet de son porteur ; rejoué, il ne change rien (`partyFlow.equiperLObjet`). */
   equiperLObjet: (uid: IdDObjet, porte: boolean) => void;
+  /** Ouvre ou ferme la visière du casque `uid` de son porteur : en combat, au prix de l'Action de l'actif qui le porte
+   *  (`visiere` de `actions.json`). ADE3 25 l.34 */
+  basculerLaVisiere: (uid: IdDObjet) => void;
   /** Range (`containerUid`) ou sort (null) un objet de son porteur d'un contenant (LDB 64). */
   rangerLObjet: (uid: IdDObjet, containerUid: IdDObjet | null) => void;
   /** Verse dans le solvant `uid` d'un héros une dose de son poison `doseUid`, dont il devient l'antidote. ZI 13 l.548 */
@@ -363,6 +366,14 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  L'objet est porté (`IdDObjet`) ou une ligne d'un butin encore en fenêtre (`IdDeLigneDeButin`) ; chaque refus est
    *  dit (`refusDEvaluation`, `merchantFlow.ts`). */
   evaluerLObjet: (aEvaluer: IdDObjet | IdDeLigneDeButin, mode?: ModeDEvaluation) => void;
+  /** Un héros du groupe répare lui-même l'armure `uid` d'un membre ou d'une possession de sa compagnie : en entier, à ses
+   *  heures, ou par un Test étendu d'une heure par Round sous la règle `armures-ade3` ; `ajuster` : il ajuste au héros qui la
+   *  porte l'armure qui lui va mal. LDB 63 l.66 ; ADE3 22 l.27 ; ADE3 24 l.11-24 */
+  reparerParLeMetier: (uid: IdDObjet, ajuster?: boolean) => void;
+  /** Un héros du groupe répare en une heure le mécanisme bloqué de la pièce `uid`, d'un Test de Métier. ADE3 27 l.28 */
+  reparerLeMecanisme: (uid: IdDObjet) => void;
+  /** La pièce `uid`, forcée, se brise et libère qui la porte. ADE3 27 l.28 */
+  forcerLeMecanisme: (uid: IdDObjet) => void;
 
   /** INFIRMERIE (hors combat, noyau/medicFlow) : modale de soins persistante — patients (`fenetreChoisir('infirmerie', …)`),
    *  actes (`jetRegler('soins', 'mode', …)` sur le brouillon du soin, joué par `jetLancer('soins')`) ; le PNJ payant

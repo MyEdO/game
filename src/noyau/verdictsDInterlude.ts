@@ -4,7 +4,7 @@
  * Le geste applique le verdict en tête (`refuseSi`) ; l'écran le lit sans le recalculer.
  */
 import { positionDuGroupe } from './compagnies';
-import { auNouveauMonde, lieuDuGroupe, milieuxDe, niveauQuiSuit, ouSeTient, regionDe, trouveDans, type PlaceService } from './worldMap';
+import { auNouveauMonde, lieuDuGroupe, milieuxDe, niveauQuiSuit, ouSeTient, refusDAcces, regionDe, trouveDans, type PlaceService } from './worldMap';
 import { avecLaBenediction, etablissementsBatis, laisseLaBenediction, litLaBenediction, structuresVacantes } from '../engine/croissances';
 import { biensDesHeros, refusDeBatir, refusDeDevelopper } from './developpement';
 import { refusDeLaMarque } from './marques';
@@ -46,7 +46,7 @@ import { refusDAccesDuPreneur, refusDeLOffre } from './interactionsDExploration'
 import type { ModificateurDIntermede } from './opsDIntermede';
 import { t } from '../i18n';
 import type {
-  CleDEtablissement, IdDActivite, IdDeDepot, IdDeQualiteDArtisanat, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeDieu, IdDeVehicule, IdDePossession, IdDeDisciplineDeDressage, IdDeHeros, IdDeCreancier,
+  CleDEtablissement, IdDActivite, IdDeDepot, IdDeQualiteDArtisanat, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTraitPsyPorte, IdDeTravail, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeDieu, IdDeVehicule, IdDePossession, IdDeDisciplineDeDressage, IdDeHeros, IdDeCreancier,
 } from './designations';
 import {
   entrepriseDe,
@@ -70,10 +70,11 @@ import {
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { SourceAtteinte } from '../engine/croissances';
 import { etablissementDe, memeVille } from '../engine/factions';
-import { possesses, testValue, type TestDesigne } from '../engine/skills';
+import { peutTenter, possesses, refusNePeutTenter, testValue, type TestDesigne } from '../engine/skills';
 import { maxBy } from '../engine/pick';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { buildWeapon } from '../engine/items';
+import { cleDuTravail, reparationParUnHeros } from '../engine/repair';
 import { classesDeCarriere } from '../engine/groups';
 import { combatValue, weaponSkillId, type ModLine } from '../engine/combat';
 import { focusSkillFor, focusValueOf } from '../engine/magic';
@@ -690,7 +691,7 @@ function refusDeDepot(s: EtatDeDepot, heroId: string, kind: GenreDeDepot, montan
 
 /** Les cibles reçues par l'ouverture d'une Activité du catalogue : objet, sort, dépôt, Talent, instance de
  *  Trait psychologique, Source de revenu de l'Entreprise du héros (ADE3 06 l.40, l.46). */
-export interface CiblesChoisies { itemUid?: IdDObjet; spellId?: IdDeSort; depotId?: IdDeDepot; talentId?: IdDeTalent; traitPsy?: IdDeTraitPsyPorte; animalUid?: IdDePossession; disciplineId?: IdDeDisciplineDeDressage; sourceId?: IdDeSource }
+export interface CiblesChoisies { itemUid?: IdDObjet | IdDeTravail; spellId?: IdDeSort; depotId?: IdDeDepot; talentId?: IdDeTalent; traitPsy?: IdDeTraitPsyPorte; animalUid?: IdDePossession; disciplineId?: IdDeDisciplineDeDressage; sourceId?: IdDeSource }
 
 /** Une instance de Trait psychologique visée : son type, et sa Cible si elle en porte une. */
 export interface TraitPsyVise { type: string; cible?: RefDeCible }
@@ -700,12 +701,14 @@ export interface TraitPsyVise { type: string; cible?: RefDeCible }
 export interface TraitPsyChoisissable { cle: string; trait: PsychTrait; vise: TraitPsyVise }
 
 /** Les cibles qu'une Activité du catalogue offre au héros : armes inhabituelles non maîtrisées
- *  (ACE 12 l.17-21), objets non identifiés (ADE II 4 l.41, ACE 12 l.33-42), sorts payants à mémoriser (ACE 12 l.55),
+ *  (ACE 12 l.17-21), objets non identifiés (ADE II 4 l.41, ACE 12 l.33-42), armures abîmées
+ *  qu'un héros sait réparer, ou qu'il sait s'ajuster (`pour`), chacune sous la clé de son travail, `cleDuTravail` (ADE3 24 l.26-30 ; ADE3 22 l.27), sorts payants à mémoriser (ACE 12 l.55),
  *  Traits psychologiques portés quand la réussite en retire un au choix (ADE II 09 l.33). Listes UNIQUES du
  *  volet et du geste, vides hors de leur Activité. */
 export interface CiblesDActivite {
   armes: ItemInstance[];
   artefacts: ItemInstance[];
+  armures: { cle: string; item: ItemInstance; pour?: Combatant }[];
   sorts: ReturnType<typeof learnableSpells>;
   traitsPsy: TraitPsyChoisissable[];
 }
@@ -717,6 +720,9 @@ export function ciblesDActivite(h: Combatant, def: ActivityDef, cat: Catalogue =
       ? items.filter((i) => (i.kind === 'melee' || i.kind === 'distance') && i.requiresMastery && i.trappingId && !(h.masteredWeapons ?? []).includes(i.trappingId))
       : [],
     artefacts: def.resolver === 'identify' || def.resolver === 'identifyByResearch' ? items.filter((i) => i.identified === false) : [],
+    armures: def.resolver === 'reparationDArmure'
+      ? items.flatMap((item) => [{ cle: cleDuTravail(item.uid, false), item }, { cle: cleDuTravail(item.uid, true), item, pour: h }].filter((x) => reparationParUnHeros(item, cat, x.pour) !== undefined))
+      : [],
     sorts: def.resolver === 'memorizeDiscount' ? learnableSpells(h, cat).filter((x) => x.cost > 0) : [],
     traitsPsy: retireUnTraitAuChoix(def) ? traitsPsyChoisissables(h) : [],
   };
@@ -1209,6 +1215,9 @@ function refusDeCibleDuResolveur(s: EtatDeComposition, h: Combatant, def: Activi
       return refusDeCible(cibles.artefacts.map((i) => i.uid), opts.itemUid, { motif: 'noArtefact', qui: nomDe(h) }, { motif: 'artefactNotTarget', qui: nomDe(h) }, choisie)
         ?? (savoirDeLaMagie(h, catalogueDu(s)) ? null : { motif: 'noSavoirMagie', qui: nomDe(h) });
     case 'identifyByResearch': return refusDeCible(cibles.artefacts.map((i) => i.uid), opts.itemUid, { motif: 'noArtefact', qui: nomDe(h) }, { motif: 'artefactNotTarget', qui: nomDe(h) }, choisie);
+    case 'reparationDArmure':
+      return refusDeCible(cibles.armures.map((x) => x.cle), opts.itemUid, { motif: 'noArmourToRepair', qui: nomDe(h) }, { motif: 'armourNotTarget', qui: nomDe(h) }, choisie)
+        ?? refusDuTravail(s, h, cibles.armures.find((x) => x.cle === opts.itemUid));
     case 'memorizeDiscount': return refusDeCible(cibles.sorts.map((x) => x.spell.id), opts.spellId, { motif: 'noSpellToMemorize', qui: nomDe(h) }, { motif: 'spellNotTarget', qui: nomDe(h) }, choisie);
     case 'mecenat': {
       const dep = (s.bank ?? []).find((d) => d.uid === opts.depotId);
@@ -1220,6 +1229,13 @@ function refusDeCibleDuResolveur(s: EtatDeComposition, h: Combatant, def: Activi
     }
     default: return null;
   }
+}
+
+/** Pourquoi `h` ne peut pas faire le travail `travail` sur une armure (`ciblesDActivite`) : son Métier, qu'il ne peut pas tenter, puis ses outils et son atelier. LDB 63 l.66 */
+function refusDuTravail(s: EtatDeComposition, h: Combatant, travail: CiblesDActivite['armures'][number] | undefined): RaisonDuRefus | null {
+  const reparation = travail && reparationParUnHeros(travail.item, catalogueDu(s), travail.pour);
+  if (!reparation) return null;
+  return peutTenter(h, { skill: reparation.metier }, catalogueDu(s)) ? refusDAcces(reparation, conditionCtxDe(s)) : refusNePeutTenter(h, { skill: reparation.metier });
 }
 
 function refusDeDressage(s: EtatDeComposition, h: Combatant, opts: CiblesChoisies, choisie: boolean): RaisonDuRefus | null {
@@ -1241,6 +1257,7 @@ const OUVERTURE: Record<ResolverOf<'interlude'>, Exclude<OuvertureDActivite, 'sa
   mecenat: 'voie', ritualFocus: 'derivee', masterWeapon: 'derivee', identifyByResearch: 'voie', memorizeDiscount: 'voie',
   combatTraining: 'voie', punchausen: 'voie', knowledgeResearch: 'derivee', reputation: 'derivee', wrathOfTheGods: 'horsCatalogue',
   dissensionScout: 'voie', dissensionEmeute: 'voie', contremaitre: 'voie', invention: 'voie', dressageAnimal: 'derivee',
+  reparationDArmure: 'derivee',
   passageDeNiveau: 'horsCatalogue', changementDeCarriere: 'horsCatalogue', commande: 'horsCatalogue', rachatDeFaveur: 'horsCatalogue',
 };
 
@@ -1303,9 +1320,9 @@ export function refusDOuvertureDActivite(s: EtatDeComposition, heroId: string, d
 
 /** L'Activité `def` lit-elle une cible (objet, sort, Trait psychologique, Source de revenu sans Compétence de gain de carrière) absente d'`opts` ? */
 function cibleAChoisir(h: Combatant, def: ActivityDef, opts: CiblesChoisies, cat: Catalogue): boolean {
-  const { armes, artefacts, sorts, traitsPsy } = ciblesDActivite(h, def, cat);
+  const { armes, artefacts, armures, sorts, traitsPsy } = ciblesDActivite(h, def, cat);
   return (def.resolver === 'dressageAnimal' && opts.animalUid === undefined)
-    || ((armes.length > 0 || artefacts.length > 0) && opts.itemUid === undefined)
+    || ((armes.length > 0 || artefacts.length > 0 || armures.length > 0) && opts.itemUid === undefined)
     || (sorts.length > 0 && opts.spellId === undefined)
     || (traitsPsy.length > 0 && opts.traitPsy === undefined)
     || (def.resolver === 'income' && !def.tests?.length && opts.sourceId === undefined && !voiesDeGain(h, cat).length);
@@ -1573,6 +1590,11 @@ function voiesDuTest(
     case 'identify': {
       const savoir = savoirDeLaMagie(h, cat);
       return savoir ? { voies: [{ test: { skill: { id: savoir.id, ...(savoir.spec ? { spec: savoir.spec } : {}) } } }] } : undefined;
+    }
+    case 'reparationDArmure': {
+      const travail = ciblesDActivite(h, def, cat).armures.find((x) => x.cle === cibles.itemUid);
+      const reparation = travail && reparationParUnHeros(travail.item, cat, travail.pour);
+      return reparation ? { voies: [{ test: { skill: reparation.metier } }] } : undefined;
     }
     case 'knowledgeResearch': {
       const savoirs = h.skills.filter((k) => k.id === 'savoir' && (k.advances ?? 0) > 0);

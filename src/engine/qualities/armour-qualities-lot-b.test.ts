@@ -12,7 +12,7 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
  */
 const source = { book: 'livre-de-base', page: 299 } as const;
 const CAT = catalogueDeTest({
-  'weaponGroups.json': [{ id: 'cuir-souple', type: 'weaponGroups', label: 'Cuir souple', kind: 'armour', matiere: 'leather', couche: 0, sousToute: true, source }],
+  'weaponGroups.json': [{ id: 'cuir-souple', type: 'weaponGroups', label: 'Cuir souple', kind: 'armour', matiere: 'leather', couche: 0, rangDePort: 'souple', source }],
   'qualities.json': [
     { id: 'flexible', type: 'qualities', label: 'Flexible', polarite: 'atout', subType: 'armure', source, capabilities: { layerable: true } },
     { id: 'impenetrable', type: 'qualities', label: 'Impénétrable', polarite: 'atout', subType: 'armure', source },

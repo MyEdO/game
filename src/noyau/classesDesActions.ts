@@ -58,7 +58,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   annulerLeDeplacement: 'invité', terminerLeTour: 'invité', desarmerLeMode: 'invité',
   // Les gestes d'un lanceur et d'un porteur, en combat comme hors combat : `netOwnership.ROUTES`.
   incanterLeSort: 'invité', focaliserLeSort: 'invité', quitterLaFocalisation: 'invité', dissiperLeSort: 'invité', utiliserLObjet: 'invité', poserLObjet: 'invité',
-  prendreLaPanoplie: 'invité', depenserLaDetermination: 'invité',
+  prendreLaPanoplie: 'invité', basculerLaVisiere: 'invité', depenserLaDetermination: 'invité',
   // Le franchissement d'une arête (escalade, chute volontaire, enjambement d'une croisée #700) : la possession de l'actif
   // (repli universel) ; la DÉCLARATION de rangée d'une chute est routée par le siège du tombant (`netOwnership`).
   franchirLArete: 'invité',
@@ -105,7 +105,8 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   suivreLePlanDuHeros: 'invité',
   rompreLaFaveur: 'invité', creerLaPanoplie: 'invité', supprimerLaPanoplie: 'invité', garnirLaPanoplie: 'invité',
   equiperLObjet: 'invité', rangerLObjet: 'invité', verserLaDose: 'invité', transmettreLObjet: 'invité', poserLApparence: 'invité',
-  designerLeComposant: 'invité', entrainerLaProthese: 'invité', evaluerLObjet: 'invité',
+  designerLeComposant: 'invité', entrainerLaProthese: 'invité', evaluerLObjet: 'invité', reparerParLeMetier: 'invité',
+  reparerLeMecanisme: 'invité', forcerLeMecanisme: 'invité',
   cederLaPossession: 'invité', renommerLaPossession: 'invité', recupererLaPossession: 'invité',
   remiserLaPossession: 'invité', embarquer: 'invité', debarquer: 'invité', monterLaBete: 'invité', quitterLaSelle: 'invité',
   // L'approvisionnement d'une pièce, geste de combat comme `approvisionnerLArme` : la possession de l'actif (repli

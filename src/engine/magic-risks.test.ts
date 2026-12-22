@@ -44,7 +44,7 @@ const catalogueDIncantation = (regles: LivreDeTest['regles'] = {}) => catalogueD
   })),
   'qualities.json': [{ id: 'flexible', type: 'qualities', label: 'Flexible', polarite: 'atout', subType: 'armure', source: SOURCE, capabilities: { layerable: true } }],
   'weaponGroups.json': [
-    { id: 'cuir-souple', label: 'Cuir souple', type: 'weaponGroups', kind: 'armour', matiere: 'leather', couche: 0, sousToute: true },
+    { id: 'cuir-souple', label: 'Cuir souple', type: 'weaponGroups', kind: 'armour', matiere: 'leather', couche: 0, rangDePort: 'souple' },
     { id: 'cuir-bouilli', label: 'Cuir bouilli', type: 'weaponGroups', kind: 'armour', matiere: 'leather', couche: 1 },
     { id: 'mailles', label: 'Mailles', type: 'weaponGroups', kind: 'armour', matiere: 'metal', couche: 2 },
     { id: 'armure-du-chaos', label: 'Armure du Chaos', type: 'weaponGroups', kind: 'armour', matiere: 'chaos', couche: 4 },

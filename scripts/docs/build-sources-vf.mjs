@@ -197,9 +197,10 @@ Au moindre doute, **lire le \`.md\` et citer**
   texte ANGLAIS verbatim, extraction Marker paginée, découpe \`scripts/raw/decoupes/<id>.json\`.
   - **${abbr('archives-de-l-empire-3')}** (*Archives of the Empire, Volume III*) = \`${dir('archives-de-l-empire-3')}\` —
     périmètre : **Entreprises** (ch.I, fichiers 05-21 : fondation, créanciers, intérêts, Expansion, table
-    d'Événements d'Entreprise, types dont *Criminal Gang* et ses *Turf Wars*) — Atlas \`docs/raw/4e/entreprises.md\`.
-    Le reste (ch.II armures, ch.III-V cultes de Handrich, dieux mineurs et Rhya, ch.VI familiers, ch.VII Altdorf,
-    ch.VIII canalisation alternative, ch.IX PNJ) = hors périmètre de #5224, citable par passage.
+    d'Événements d'Entreprise, types dont *Criminal Gang* et ses *Turf Wars*) — Atlas \`docs/raw/4e/entreprises.md\` ;
+    **armures** (ch.II, fichiers 22-27, #7468) — Atlas \`docs/raw/4e/combat.md\`. Le reste (ch.III-V cultes de
+    Handrich, dieux mineurs et Rhya, ch.VI familiers, ch.VII Altdorf, ch.VIII canalisation alternative, ch.IX PNJ)
+    = hors périmètre de #5224, citable par passage.
   - **${abbr('deft-steps-light-fingers')}** (*Deft Steps, Light Fingers*) = \`${dir('deft-steps-light-fingers')}\` —
     périmètre : **crime organisé** (ch.IV « Organised Crime », fichiers 056-067 : *Running a Gang*, *Criminal Events*, *Large Scale Crime*) —
     Atlas \`docs/raw/4e/crime-organise.md\`. Le reste (ch.I Ranald, ch.II cambriolage et escroquerie, ch.III

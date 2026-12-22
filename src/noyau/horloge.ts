@@ -107,9 +107,9 @@ function terminerLePasDHorloge(get: Get, set: Set, minutes: number): void {
 
 /** Refus du verbe `laisserPasserLeTemps` : en combat (le temps s'y compte en Rounds), sous un tour de campagne (le temps
  *  y passe par `resoudreLeTour`, plan § 3.12), sous une fenêtre qui tient la main (`surfaceTientLaMain`), ou une durée qui
- *  n'est pas un nombre entier de minutes, au moins une ; `null` : le temps passe. Verdict UNIQUE du verbe et de son offre
- *  (`gesteDeLaisserPasserLeTemps`). PUR. */
-function refusDeLaisserPasserLeTemps(s: Jeu, minutes: number): RaisonDuRefus | null {
+ *  n'est pas un nombre entier de minutes, au moins une ; `null` : le temps passe. Verdict UNIQUE du verbe, de son offre
+ *  (`gesteDeLaisserPasserLeTemps`) et de la réparation par un héros (`refusDeReparerParLeMetier`). PUR. */
+export function refusDeLaisserPasserLeTemps(s: Jeu, minutes: number): RaisonDuRefus | null {
   if (s.battle) return { motif: 'tempsEnRounds' };
   if (s.tourDeCampagne) return { motif: 'tempsParLeTour' };
   if (surfaceTientLaMain(s)) return { motif: 'mainTenue' };

@@ -8,6 +8,8 @@ import { tableTotale } from '../../../lib/tableTotale';
  * engine) et d'un inventaire EXHAUSTIF par script (histogramme de TOUTES les entrées du dataset).
  */
 import { z } from 'zod';
+import { avantagesDuModeleSchema } from '../grammaire/casque';
+import { entreeDe } from '../catalogue/catalogue';
 import { document } from '../grammaire/document';
 import { restreindreSousPortee } from '../grammaire/collection-cle';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
@@ -19,6 +21,7 @@ import {
   contenantSchema,
   entrainementDeProtheseSchema,
   enumNomme,
+  issueDUsureSchema,
   itemCapabilitiesSchema,
   matiereDArmureSchema,
   moneySchema,
@@ -192,6 +195,7 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   subType: { id: string } | null;
   shape?: { id: string };
   gatedByRule?: { id: string };
+  avantagesDuModele?: { usure?: { table: { id: string } } };
   remplace?: readonly string[];
   variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace'>>)[];
 };
@@ -307,6 +311,8 @@ const doc = document(
     licenceDeGuilde: z.literal(true).optional(),
     /** LDB 63 l.95-103 ; #4208 */
     gatedByRule: ref('regleOptionnelle').optional(),
+    /** ADE3 27 l.5-34 */
+    avantagesDuModele: avantagesDuModeleSchema.optional(),
     /** LDB 63 l.97 ; #4208 */
     remplace: refs('weaponGroup', { sousListe: 'armour' }).optional(),
     /** Lustria 85 l.7, l.15-21 */
@@ -425,6 +431,7 @@ const doc = document(
     saisons: { label: 'Saisons', hint: 'Les saisons où l’herbe se récolte ; hors saison, sa Disponibilité baisse d’un cran' },
     difficulteDesIngredients: { label: 'Difficulté des ingrédients', hint: 'Le modificateur du Test de Savoir (Herbes) qui réunit les ingrédients d’une cuvée' },
     specsSource: { label: 'Registre de spécialisations', hint: 'Les entrées que désigne la spécialisation de l’objet' },
+    avantagesDuModele: { label: 'Avantages du modèle', hint: 'Ce que ce modèle de casque apporte à qui le porte, visière fermée' },
     remplace: {
       label: 'Types d’armure remplacés',
       hint: 'Quand sa règle est active, cette armure remplace en vente les pièces de ces types',
@@ -450,6 +457,7 @@ const doc = document(
       affinerAvecCatalogues(entree, (lire) => {
         const estGroupeDeSiege = lireLesGroupesDeSiege(lire);
         const { refusDeLEntree } = lire.catalogue('weaponGroup');
+        const cat = lire.catalogueLu('table');
         return (v, ctx) => {
           const e = v as EntreeDePossessionAAffiner;
           const formes = [{ categorie: e.categorie, subType: e.subType, chemin: [] as (string | number)[] }, ...(e.variants ?? []).flatMap((variante, i) =>
@@ -474,6 +482,10 @@ const doc = document(
             qualities: variante.qualities ?? e.qualities,
             qualitesAuChoix: variante.qualitesAuChoix ?? e.qualitesAuChoix,
           }, ctx, ['variants', i]));
+          // ADE3 27 l.21-28
+          const usure = entreeDe('effectTables', e.avantagesDuModele?.usure?.table.id, cat());
+          if (usure?.entries.some((r) => !issueDUsureSchema.safeParse(r.id).success))
+            ctx.addIssue({ code: 'custom', path: ['avantagesDuModele', 'usure'], message: `${e.id} : une rangée de « ${usure.id} » n’est pas une issue d’usure (${issueDUsureSchema.options.join(', ')})` });
           const remplaceHorsDArmure = (r: unknown, categorie: string | undefined) => r !== undefined && (e.gatedByRule === undefined || categorie !== 'armor');
           if (remplaceHorsDArmure(e.remplace, e.categorie) || e.variants?.some((v) => remplaceHorsDArmure(v.remplace, v.categorie ?? e.categorie)))
             ctx.addIssue({ code: 'custom', path: ['remplace'], message: `${e.id} : seule une armure gardée par une règle optionnelle (\`gatedByRule\`) remplace des types d'armure` });

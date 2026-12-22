@@ -96,7 +96,7 @@ describe('Bordée sur un porteur tenu : la fenêtre de Déviation s’ouvre (LDB
     const tir2 = 20 - pbApres([coupSimple()], 'subir');
     expect(tir2).toBeGreaterThan(0);
     seedBattleRng(424242);
-    const coup = toucheAuJetPose(mk('heros', 'tireur'), brute(), canon, coupCritique(), 4, { rng: battleRng() });
+    const coup = toucheAuJetPose(mk('heros', 'tireur'), brute(), canon, coupCritique(), 4, { rng: battleRng(), deFace: false });
     expect(coup.woundsLost, '8 + DR 4 − BE 4 − PA 3').toBe(5);
     const recompte = coup.woundsLost! + 1;
     const devie = pbApres([coupCritique(), coupSimple()], 'devier');
@@ -156,7 +156,7 @@ const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: true, f
 /** CC réussi, DR 2, 44 en double : Coup Critique (LDB 13). */
 const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 44, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const };
 const marinHeros = (pb = 20): Combatant => mk('heros', 'marin', { pos: { x: 6, y: 5 }, armour: { ...PA3 }, items: [piece()], wounds: blessuresDeBase(20, pb) });
-const contre = (att: Combatant, marin: Combatant): AttackResult => toucheAuJetPose(att, structuredClone(marin), hache, jet, 2, { rng: makeRNG(1595) }, false);
+const contre = (att: Combatant, marin: Combatant): AttackResult => toucheAuJetPose(att, structuredClone(marin), hache, jet, 2, { rng: makeRNG(1595), deFace: false }, false);
 
 /** Le Critique de coque à l'Équipage, porté par un coup de hache sur le navire du marin. */
 function critiqueDEquipage(marin: Combatant): { att: Combatant; nav: Combatant } {
@@ -165,7 +165,7 @@ function critiqueDEquipage(marin: Combatant): { att: Combatant; nav: Combatant }
   nav.crewIds = [marin.id];
   poser([att, nav, marin]);
   seedBattleRng(1);
-  const coup: CoupDeTouche = { mode: 'melee', weapon: hache, res: toucheAuJetPose(att, nav, hache, jet, 2, { rng: makeRNG(1595) }, false) };
+  const coup: CoupDeTouche = { mode: 'melee', weapon: hache, res: toucheAuJetPose(att, nav, hache, jet, 2, { rng: makeRNG(1595), deFace: false }, false) };
   const log: EntreeDuJournal[] = [];
   applyHullCriticalToTarget(nav, 'voile', log, banc.setState, {
     get: banc.getState, forcedLocRoll: 5, suppressReveal: true,
@@ -185,7 +185,7 @@ describe('Marin tenu d’un Critique d’Équipage : sa fenêtre suspend son seu
     const lieu = touche.location as HitLocation;
     const abime = structuredClone(marin);
     damageArmour(abime, lieu);
-    const recompte = toucheAuJetPose(att, abime, hache, jet, 2, { rng: makeRNG(1595) }, false).woundsLost ?? 0;
+    const recompte = toucheAuJetPose(att, abime, hache, jet, 2, { rng: makeRNG(1595), deFace: false }, false).woundsLost ?? 0;
     expect(recompte).toBe((touche.woundsLost ?? 0) + 1);
     expect(draineCascade(banc.getState, 200, undefined, choix('devier'))).toEqual(['deviation']);
     const m = enJeu('marin');

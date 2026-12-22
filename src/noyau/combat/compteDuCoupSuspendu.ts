@@ -15,7 +15,7 @@ export const causeDuProjectile = (t: Pick<ToucheDeProjectile, 'critWound'>): Cau
 
 /** Le compte d'une touche de Projectile sur la cible après `n` Déviations, ses Blessures relues à PA−n à sa
  *  Localisation : LDB 63 l.30, l.32 ; LDB 18 l.53 ; LDB 63 l.78. */
-function compterLesCritiquesDuProjectile(touche: ToucheDeProjectile, caster: Combatant, cible: Combatant, n: number, cat: Catalogue): CompteDuCoup {
+function compterLesCritiquesDuProjectile(touche: ToucheDeProjectile, caster: Combatant, cible: Combatant, n: number, cat: Catalogue, usee: boolean): CompteDuCoup {
   const { mres, spell, overcastDamageSteps } = touche;
   // CRB 070 l.15+31
   const relancee = jeuDeCritique(false, cat) === 'crb' ? undefined : localisationRelanceeDe({ hit: !!mres.hit, critLocation: touche.critLocation });
@@ -24,7 +24,7 @@ function compterLesCritiquesDuProjectile(touche: ToucheDeProjectile, caster: Com
   const aPleinesPA = (): number => evaluateMissile(caster, cible, spell, mres, loc, overcastDamageSteps, cat).woundsLost ?? 0;
   let blessures = relance && !mres.degatsTransferes ? aPleinesPA() : (mres.woundsLost ?? 0);
   if ((n !== 0 || relance) && !mres.degatsTransferes) {
-    const devie = apresDeviations(cible, loc, n, { casse: relance }, cat);
+    const devie = apresDeviations(cible, loc, n, { casse: relance, usee }, cat);
     const recalculees = evaluateMissile(caster, devie, spell, mres, loc, overcastDamageSteps, cat).woundsLost ?? 0;
     blessures += Math.max(0, recalculees - aPleinesPA());
   }
@@ -32,16 +32,16 @@ function compterLesCritiquesDuProjectile(touche: ToucheDeProjectile, caster: Com
     coupCritique: causeDuProjectile(touche), prise: true, current: cible.wounds.current, touche: true, relance, blessures,
   }, undefined, cat);
   return {
-    compte: relance ? sansLeCoupCritiqueIgnore(compte, mres.roll ?? 0, apresDeviations(cible, loc, n, undefined, cat), loc, cat) : compte,
+    compte: relance ? sansLeCoupCritiqueIgnore(compte, mres.roll ?? 0, apresDeviations(cible, loc, n, { usee }, cat), loc, cat) : compte,
     lieu: loc, coupCritique: compte.critiques.some((c) => estUnCoupCritique(c.origine)),
   };
 }
 
 /** Le compte d'un coup suspendu après `n` Déviations, relu sur la cible intacte : arme, Projectile, ou coup du marin
- *  (MDG 13 l.584). */
-export function recompteurDuCoup(attaquant: Combatant, cible: Combatant, coup: CoupSuspendu, cat: Catalogue): (n: number) => CompteDuCoup {
+ *  (MDG 13 l.584). Sous `usee`, chacune a usé sa pièce (`apresDeviations`). */
+export function recompteurDuCoup(attaquant: Combatant, cible: Combatant, coup: CoupSuspendu, cat: Catalogue): (n: number, usee?: boolean) => CompteDuCoup {
   const touche = coup.mode === 'marin' ? coup.coupDuMarin : coup;
   return touche.mode === 'melee'
-    ? (n) => compteDuCoup(touche.res, touche.weapon, attaquant, cible, n, cat)
-    : (n) => compterLesCritiquesDuProjectile(touche.touche, attaquant, cible, n, cat);
+    ? (n, usee) => compteDuCoup(touche.res, touche.weapon, attaquant, cible, n, cat, usee)
+    : (n, usee = false) => compterLesCritiquesDuProjectile(touche.touche, attaquant, cible, n, cat, usee);
 }

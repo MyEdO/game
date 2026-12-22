@@ -18,6 +18,7 @@ import {
   objetPossede,
   type Applique,
   type ConnaissanceDObjet,
+  faitDObjet,
 } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
@@ -94,7 +95,9 @@ import {
   recevoirLObjet,
   revelerLObjet,
   unitesDeLObjet,
+  recomputeLoadout,
 } from '../engine/items';
+import { paARendre, remettreEnEtat } from '../engine/repair';
 import type { IdDeDepot } from './designations';
 import { sleepParty } from './restFlow';
 import { reglerLesGages } from './gages';
@@ -964,10 +967,12 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
     extra.xpCost = xpCost;
     Object.assign(extra, metaDuPrix(tuteur));
     extra.label = stepDetail(dataLabel(def.label), dataLabel(refLabel('talents', { id: talent.id }, undefined, cat)));
-  } else if (def.resolver === 'identify') {
-    const item = ciblesDActivite(h, def, cat).artefacts.find((i) => i.uid === opts.itemUid);
+  } else if (def.resolver === 'identify' || def.resolver === 'reparationDArmure') {
+    const { artefacts, armures } = ciblesDActivite(h, def, cat);
+    const travail = armures.find((x) => x.cle === opts.itemUid);
+    const item = travail?.item ?? artefacts.find((i) => i.uid === opts.itemUid);
     if (!item) return ouverteSansCible(def);
-    extra.label = stepDetail(dataLabel(def.label), dataLabel(item.label));
+    extra.label = stepDetail(dataLabel(def.label), travail?.pour ? t('ajustement.titre', { objet: item.label }) : dataLabel(item.label));
   } else if (def.resolver === 'reputation') {
     // Réputation (LDB 23 l.228-234) : coût = « le maximum de vos revenus standards », dépensé DANS TOUS
     // LES CAS (même sur échec).
@@ -1185,6 +1190,22 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
         lines: [ligneDeTexte(msg('if.learnTalentKo', { name: nomDe(h), label: talentLabel }))],
         patch: { learnFails },
       };
+    }
+    case 'reparationDArmure': {
+      // ADE3 24 l.26-30 ; ADE3 22 l.27
+      const def = garanti(activityById(garanti(pa.activityId, resolver, 'Activité du catalogue'), cat), resolver, 'Activité du catalogue');
+      const travail = ciblesDActivite(h, def, cat).armures.find((x) => x.cle === pa.itemUid);
+      if (!travail || !pa.success || pa.sl <= 0) return { lines: [] };
+      const { item, pour } = travail;
+      const total = paARendre(item, pour);
+      const pointsRendus = Math.min(total, pa.sl);
+      remettreEnEtat(item, pointsRendus, pour);
+      recomputeLoadout(h, cat);
+      const activite = activitySource(pa);
+      const fait = pour
+        ? faitDObjet(h, objetTenu(item), 'ajustee', pointsRendus, pointsRendus < total ? { reste: total - pointsRendus } : {})
+        : faitDObjet(h, objetTenu(item), 'reparee', pointsRendus);
+      return { lines: [entreeDeFait(h, fait, activite ? { entite: activite } : undefined)] };
     }
     case 'identify': {
       // ADE II 04 l.43-52 ; paliers du cœur, CRB 024 l.97-108

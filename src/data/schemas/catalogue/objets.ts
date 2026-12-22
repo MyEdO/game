@@ -107,6 +107,10 @@ export function bandesDe(trappingId: string, cat: Catalogue): readonly TrappingD
   return bandesActives(cat).filter((b) => types.every((t) => (b.remplace as readonly string[]).includes(t))).sort((a, b) => a.remplace!.length - b.remplace!.length);
 }
 
+/** Les Qualités qu'imprime la fiche `fiche`, toutes variantes comprises. ADE3 26 l.5-33 */
+export const qualitesImprimees = (fiche: Pick<TrappingData, 'qualities' | 'variants'>): ReadonlySet<string> =>
+  new Set([fiche, ...(fiche.variants ?? [])].flatMap((f) => (f.qualities ?? []).map((q) => q.id)));
+
 const qualitesDesPiecesParLivre = memoParIdentite((cat: Catalogue) => {
   const parLivreEtType = new Map<string, Set<string>>();
   for (const entree of collectionDuCatalogue('trappings', cat)) {
@@ -114,7 +118,7 @@ const qualitesDesPiecesParLivre = memoParIdentite((cat: Catalogue) => {
     if (piece?.categorie !== 'armor' || piece.remplace || !piece.subType) continue;
     const cle = `${piece.source.book}:${piece.subType.id}`;
     const qualites = parLivreEtType.get(cle) ?? new Set<string>();
-    for (const q of piece.qualities ?? []) qualites.add(q.id);
+    for (const q of qualitesImprimees(piece)) qualites.add(q);
     parLivreEtType.set(cle, qualites);
   }
   return parLivreEtType;
