@@ -105,7 +105,7 @@ function refusDeChangerDeSite(s: Jeu): RaisonDuRefus | null {
 // Le maître vaincu laisse passer le groupe pour cette fouille. Les vagues suivantes reviennent
 // à la défense déclarée par la rangée. MyEdO/game#6505
 const MAITRE_VAINCU = '__maitreDuSiteVaincu';
-type EtatDeFouille = Pick<Jeu, 'site' | 'party' | 'battle' | 'possessions' | 'flags' | 'sitesVisites'> & EtatDuLieuDuGroupe;
+type EtatDeFouille = Pick<Jeu, 'site' | 'party' | 'detenus' | 'battle' | 'possessions' | 'flags' | 'sitesVisites'> & EtatDuLieuDuGroupe;
 
 /** Le site du lieu `ici`, par défaut celui du groupe (`lieuDuGroupe`) : sa rangée, connue par l'auteur (`MapPlace.site`)
  *  ou découverte au cours d'une visite antérieure du groupe ou d'une compagnie (`sitesVisites`), sa piste et ses fouilles

@@ -1,0 +1,132 @@
+# Le Guet, le procès, la prison, les Contacts (MyEdO/game#7420)
+
+Ticket: #7420
+
+Atlas : `docs/raw/4e/justice.md` (DSLF 082 à 097, LDB 04 l.32-38), `docs/raw/4e/contacts.md` (DSLF 040 à 055),
+`docs/raw/4e/crime-organise.md` (gang). Lieux : BI 03 à 05 (Ubersreik).
+
+## Cadrage
+
+Verbatims de laurent (2026-12-22, fil « Construire les gangs du jeu ») :
+
+1. « Donc tu n as pas fini. Je parle surtout du premier point » (Contacts, avocats du gang, Guet corrompu).
+2. « Mettre ça en place va être un sacré plus pour Ubersreik et chronique si les IA qui ne cherchent pas la destruction de
+   la civilisation agissent (dans l ombre ou ouvertement) et que le guet fasse des prisonniers avec procès ».
+3. « Et donc aussi des prisons ».
+
+- **But réel** : le crime a des suites. Un héros, ou un membre d'une compagnie de l'IA, pris par le Guet est jugé, puni,
+  détenu, et peut s'évader ; les factions du crime agissent chaque tour, cachées ou au grand jour ; un gang donne ses
+  Contacts et son avocat.
+- **Critère de fini** : (a) un parcours de noyau d'Ubersreik, déterministe à graine, où des délits se commettent et des
+  membres sont pris, jugés, détenus, rendus ; (b) un parcours d'interlude où un héros est pris, jugé, détenu, évadé ;
+  (c) un Contact établi, qui évolue et rend son service.
+- **Ne change pas** : aucun écran neuf (séquence de jets, carte, journal) ; les factions sans délits (cultes, hommes-bêtes,
+  gobelins) se battent comme avant et ne sont jamais jugées.
+- **Irréversible** : rien.
+
+## Modèle
+
+Deux juges neufs ont relu la première version le 2026-12-22 (plan, audit du neuf). Ce qui suit en tient compte.
+
+**Le casier** (`Combatant.casier`) : `delit`, celui dont le personnage répond (gravité `mineur | modere | grave | odieux`,
+`flagrant`, commis au grand jour, 084 l.37-39), `condamnations`, ce qui fait la récidive (085 l.11), et `horsLaLoi`, les
+lieux qui l'ont mis hors la loi (097 l.17). La Condition `casier` le lit.
+
+**Le détenu a une troisième place** : `EtatDeJeu.detenus`, ni `party` ni une réserve. `{ heros, compagnie (d'origine),
+lieu, depuis, terme?, amende?, ensuite? }`. Tout lecteur d'une réserve l'exclut par construction ; `placeDuHeros` rend
+`ou: 'geole'`, que chaque lecteur traite à la compilation ; `herosPlaces` et `touchActors` le couvrent. Deux peines se
+purgent l'une après l'autre (`ensuite`).
+
+**Les ops** : `delit` (gravité, flagrance), `delitSolde` (`ignore`, `coupable`, `acquitte`), `horsLaLoi`, `emprisonner`
+(`geole`, et un `terme` : des `jours` avec les ops `puis` jouées à leur bout, ou une `amende` ; sans terme, à vie),
+`liberer`, `confisquer`, `blessureCritique`, `tirageCommun` et `rangeeDeTable` (une table d'une seule rangée partage une suite entre plusieurs).
+
+**Le terme** passe par la file `scheduledEffects` : l'entrée porte le détenu, et tout changement de sa détention la retire.
+
+**La procédure est de la donnée** (`tables.json`), des Flows que joue `jouerLaRangee` ; aucun code ne la récite :
+
+1. `presence-du-guet`, D10 plus la présence du Guet au lieu (`MapPlace.presenceDuGuet`, 084 l.15-33). Rangées 1-5 : rien.
+   6-10 : un délit flagrant est vu d'office ; sinon Test opposé de Discrétion contre la Perception de la patrouille ;
+2. `interpellation` : Athlétisme opposé (J6). Enfui, il est hors la loi en ce lieu ; rattrapé, il passe au suivant ;
+3. `integrite-du-guet`, D10 (096 l.16-18), puis `pot-de-vin` : l'IA paie dès que sa bourse le permet ;
+4. `sanction-du-guet` : noble, relâché (086 l.9) ; délit Modéré ou pire, ou récidive, un jour au poste et six en
+   prison jusqu'au procès (085 l.11, J3) ; sinon amende ou correction (085 l.7-9, J2) ;
+5. `proces` : un Test (Charme, Divertissement (Comédie) ou Commandement, 088 l.11), puis `audience` et `verdict` ;
+6. `peines-moderees`, `peines-graves`, `peines-odieuses` : les listes de 090, en ops ;
+7. `hors-la-loi-reconnu` : une fois par tour au lieu qui l'a mis hors la loi (097 l.17).
+
+**La geôle** est un champ `geole` de la sorte d'établissement (`lieux-services.json`) : `poste` sur `poste-du-guet`,
+`prison` sur `prison`. L'arrêté va à la geôle la plus proche par les routes, à défaut de prison au poste, à défaut au lieu.
+
+**Qui fait la loi, qui la viole** (`factions.json`) : `justice`, la table par laquelle elle arrête ses vaincus (Guet,
+patrouilleurs, patrouille fluviale, armée) ; `delits`, la table que tire la faction quand elle sévit. Une faction sans
+`delits` n'est jamais jugée.
+
+## Lots, une PR chacun
+
+### Lot 1 — Le monde : agir, être pris, jugé, détenu
+
+Le noyau ci-dessus, et son producteur réel, l'IA :
+
+- but de campagne `sevir` : candidats, les agglomérations où une compagnie d'une faction à `delits` peut agir ; moins de
+  valeur où se tient la justice ; compagnie sans le sou admise, comme `commercer` ;
+- à la clôture du tour, après les bras de fer, chaque compagnie que son motif tient à sa cible tire un délit de sa table
+  par ses membres, chacun leur tour. Dans l'ombre et non vu, le journal dit l'acte sans son auteur ; vu, ou au grand jour, il
+  le nomme ;
+- une rencontre qu'une faction à `delits` perd contre une faction de `justice` : ses vaincus vivants sont pris ;
+- l'amende d'un membre de l'IA se paie sur les bourses de sa compagnie à la clôture ;
+- la carte montre le détenu à sa prison, jamais avec sa compagnie ;
+- contenu : Ubersreik (région en ville, ses paires restent hostiles et ne se battent plus dans la rue, #7195 ; poste et
+  cellules à la caserne du Guet, BI 05 l.194 ; la Marktplatz n'a pas de cellules, BI 04 l.293) et Chroniques (geôles des villes, prison d'Altdorf, 095 l.25).
+
+### Lot 2 — L'interlude en prison
+
+- participants : `party` et les détenus de la compagnie du groupe ; Événements de 093, Activités de 094 ; Activités
+  illicites qui portent leur délit ; `evasion` (095) ; rangée 81-84 et *Resolve Legal Issues* (059 l.47) ; protecteur
+  contre une Faveur importante (092 l.9-11) ; paiement d'une amende.
+
+### Lot 3 — Contacts et avocat du gang
+
+- état `contacts` (héros, sorte, lieu, relation 1 à 5, dates) ; `etablir-un-contact` ; qualité (052), évolution (053) ;
+  services en ops ; Contacts et avocat ouverts par le niveau du gang (066 l.31-35).
+
+## Arbitrages (valeurs maison, consignés au ticket)
+
+- J1. Deux peines tirées sur la table de la gravité, une si la clémence est obtenue (089 l.7) ; clémence : le premier Test
+  en justice expéditive, les deux en audience équitable (088 l.19) ; acquitté si les deux sont des Réussites
+  stupéfiantes, ce que l'avocat à 55 n'atteint pas. Un délit Mineur jugé en récidive se tire, dans les mêmes nombres, sur
+  la table des modérées.
+- J2. Le Guet règle dans la rue le délit Mineur, larcin d'une pistole au plus ou tapage (085 l.7) : correction sous
+  l'Échelon Argent, amende au-dessus (082 l.11, 085 l.7-9), qui saisit la bourse et l'objet le plus précieux. Modéré ou
+  pire, ou en récidive, il arrête (085 l.11).
+- J3. Un jour au poste, six en prison, puis le procès.
+- J4. Présence : grande ville (Altdorf, Nuln) +1, bourgade −1 ; à l'échelle du quartier, quartier riche (Richesse 4 et
+  plus) ou marché +1, geôle au lieu +1, quartier pauvre −1, lieu tenu par une faction à `delits` −3. Le poste d'une ville
+  entière n'est pas en vue de chaque délit : il ne compte pas. L'heure ne compte pas pour un acte de fin de tour.
+- J5. Le dernier héros vivant du groupe n'est jamais emprisonné : la partie a toujours un groupe.
+- J6. Fuir : Athlétisme opposé à celui du Guet, avant toute subornation. Une patrouille compte un sergent et deux à cinq
+  hommes (084 l.45) : trois d'entre eux soutiennent celui qui jette (+30), en Perception comme en Athlétisme, la limite de
+  son Bonus (LDB 12 l.187-200).
+- J7. Une peine de mort s'exécute trente jours après le verdict : le temps d'un interlude, donc d'une évasion ou d'un
+  protecteur (092 l.5). Un Point de Destin y soustrait le condamné, qui s'échappe hors la loi (095 l.17). Une peine à terme se purge avant la
+  détention à vie.
+- J8. Le Guet prend le prix de Statut moyen de son rang Argent 1 (LDB 08 l.114-118) multiplié par la gravité (096 l.17).
+- J9. Se battre contre le Guet est un délit Grave, au grand jour ; le vaincu à terre est pris, le vaincu debout peut fuir.
+- J10. Le délit du tour est commis par un membre debout de la compagnie, chacun son tour ; la gravité de chaque délit est
+  celle de 091 pour l'acte et son butin (plus d'une couronne volée : Odieux ; une pistole au plus : Mineur, J2) ; l'extorsion, absente de la liste, vaut les
+  délits Modérés du racketteur. Le gain et la part de chaque rangée sont maison. Recel, contrebande, extorsion et épave
+  ne se voient pas d'eux-mêmes (084 l.37-41) : le Guet n'en cherche l'auteur que si son sergent réussit son Savoir (Loi)
+  à 40.
+- J11. Une faction de justice est appelée quatre tours durant là où un délit s'est commis, reconnu ou non par son sergent :
+  la victime s'en plaint (084 l.37) ; sous les yeux d'une patrouille
+  présente au lieu, le délit est au plus haut de la table de présence.
+- J12. Une compagnie dont un détenu reviendra n'est pas dissoute par la mort des siens. Dissoute, elle laisse ses détenus
+  à une autre compagnie de sa faction ; sans elle, ils quittent le jeu.
+- J13. Seul l'acquittement lève la mise hors la loi, et partout (097 l.9) ; le coupable et le noble relâché restent hors la loi.
+- J14. La prison nourrit ses détenus : ils ne comptent pas dans l'entretien de leur compagnie et ne touchent pas de solde.
+  Ils guérissent, saignent et tombent malades comme les autres (LDB 18 l.296).
+- J15. L'amende se paie de la bourse du détenu, puis de celles de sa compagnie.
+- J16. Peines sans chiffre au livre : le pouce marqué, 1 Blessure ; le marteau de Sigmar, une Blessure critique à un membre ;
+  les membres brisés, deux ; la roue, trois ; le masque de fer et la pancarte, un rang de Standing pendant un mois ; le front
+  marqué, un rang pendant une année.
+- J17. Le hors-la-loi reconnu répond d'un délit Grave au grand jour (097 l.17).

@@ -21,6 +21,7 @@ import { avecSigne } from '../../lib/avecSigne';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Condition, EffectOp, PartySelector } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
+import { graviteSchema } from '../../data/schemas/grammaire/justice';
 import {
   armeAdverseSchema,
   marqueurDeGroupeSchema,
@@ -448,6 +449,10 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       return t(cle, { sujet: sujetDuGroupe(undefined), classes: c.classes.map((id) => refLabel('classes', { id }, undefined, cat)).join(t('codex.ou')) });
     }
     case 'expertConnu': return t(neg ? 'codex.c.expertConnu.non' : 'codex.c.expertConnu', { sujet: sujetDuGroupe(undefined) });
+    case 'casier': return t(neg ? 'codex.c.casier.non' : 'codex.c.casier', { sujet: sujetDuGroupe(undefined), lus: [
+      ...(c.gravite ? [t('codex.c.casier.gravite', { gravite: libelleDeValeur(graviteSchema, c.gravite).toLowerCase() })] : []),
+      ...(c.flagrant ? [t('codex.c.casier.flagrant')] : []), ...(c.condamne ? [t('codex.c.casier.condamne')] : []),
+    ].join(', ') });
     case 'effetDurable': return t(neg ? 'codex.c.effetDurable.non' : 'codex.c.effetDurable', { sujet: sujetDuGroupe(undefined), effet: libelleDeValeur(effetDurableSchema, c.id) });
     case 'status': {
       const cle = c.carriere === 'entree' ? (neg ? 'codex.c.status.entree.non' : 'codex.c.status.entree') : (neg ? 'codex.c.status.non' : 'codex.c.status');
@@ -638,7 +643,10 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       if (o.groupe) return `${t(debit ? 'codex.op.argent.groupe.perd' : 'codex.op.argent.groupe.gagne', { valeur: t('codex.op.argent.enSous', { valeur }) })}${note}`;
       return `${t(debit ? 'codex.op.argent.perd' : 'codex.op.argent.gagne', { valeur })}${note}${o.pourLaProchaineAventure ? t('codex.op.auDebutDeLAventure') : ''}`;
     }
-    case 'statusMod': return typeof o.amount === 'number' && o.amount < 0 ? t('codex.op.statut.perd', { n: -o.amount }) : t('codex.op.statut.gagne', { n: formuleSignee(o.amount, cat) });
+    case 'statusMod': {
+      const duree = o.durationDays == null ? t('codex.op.pourLaProchaineAventure') : pendant(o, cat);
+      return typeof o.amount === 'number' && o.amount < 0 ? t('codex.op.statut.perd', { n: -o.amount, duree }) : t('codex.op.statut.gagne', { n: formuleSignee(o.amount, cat), duree });
+    }
     case 'grantReverseToken': {
       const quoi = o.movementOnly ? t('op.sensDeTest.deplacement') : o.activite ? t('op.sensDeTest.activite', { activite: refLabel('activities', o.activite, undefined, cat) })
         : o.skill ? refLabel('skills', o.skill, undefined, cat) : o.characteristic ? t('codex.op.jetonDInversion.car', { car: deElide(CHAR_LABELS[o.characteristic]) }) : t('codex.op.jetonDInversion.cible');
@@ -742,6 +750,15 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'jungleQuiAvance': return t('codex.op.jungleQuiAvance', { n: o.deforestations });
     case 'defricher': return t('codex.op.defricher');
     case 'tirageCommun': return t(o.cible === undefined ? 'codex.op.tirageCommun' : `codex.op.tirageCommun.${o.cible}`, { table: o.table ? refLabel('effectTables', o.table, undefined, cat) : t('codex.op.tirageCommun.evenements') });
+    case 'confisquer': return t(o.tout ? 'codex.op.confisquer.tout' : 'codex.op.confisquer');
+    case 'delit': return t(o.flagrant ? 'codex.op.delit.flagrant' : 'codex.op.delit', { gravite: libelleDeValeur(graviteSchema, o.gravite).toLowerCase() });
+    case 'delitSolde': return t(`codex.op.delitSolde.${o.issue}`);
+    case 'horsLaLoi': return t('codex.op.horsLaLoi');
+    case 'liberer': return t(o.auTerme ? 'codex.op.liberer.auTerme' : 'codex.op.liberer');
+    case 'rangeeDeTable': return t('codex.op.rangeeDeTable', { valeur: o.valeur, table: refLabel('effectTables', o.table, undefined, cat) });
+    case 'emprisonner': return t(`codex.op.emprisonner.${o.geole}`) + (o.terme === undefined ? '' : 'jours' in o.terme
+      ? t('codex.op.emprisonner.jours', { jours: humanizeFormula(o.terme.jours, cat), ops: o.terme.puis.map((op) => humanizeOp(op, cat)).join(' ; ') })
+      : t('codex.op.emprisonner.amende', { montant: humanizeFormula(o.terme.amende.brass, cat) }));
     case 'giveTrapping': return t('codex.op.remiseDObjet', { fois: o.count === undefined || o.count === 1 ? '' : `${humanizeFormula(o.count, cat)}× `, objet: giveTrappingLabel(o, (id) => entreeDe('trappings', id, cat)) });
     case 'grantWeapon': return t('codex.op.octroiDArme', { nom: o.label, bf: o.plusBF ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) });
     case 'grantNaturalWeapon': return t('codex.op.octroiDArmeNaturelle', { nom: o.label, bf: o.plusBF !== false ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) });

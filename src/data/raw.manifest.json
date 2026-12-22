@@ -280,5 +280,117 @@
     "label": "Format d'une fiche d'Entreprise",
     "ticket": "#5481",
     "bloque": "Lot F : l’Événement alternatif 2 du Temple (ADE3 13 l.31) lit le dieu que fixe la consécration (ADE3 13 l.19) et accorde la Bénédiction pour la prochaine aventure : prose et `ops: []`. Le bonus de +20 aux interactions avec les criminels du lieu de l’Événement alternatif 1 de la Bande (ADE3 12 l.35) attend le ciblage social par groupe du même lot. Omission documentée : le +20 aux Tests sociaux envers « the grateful lay-person » de l’Événement alternatif 1 du Temple (ADE3 13 l.29) vise un PNJ que choisit le MJ, sans entité en jeu."
+  },
+  {
+    "id": "4e/contacts#contact-occasionnel-et-contact-durable-criminal-contacts",
+    "type": "raw.manifest",
+    "label": "Contact occasionnel et Contact durable",
+    "ticket": "#7420",
+    "bloque": "Lot 3 : aucun Contact à l’état du héros."
+  },
+  {
+    "id": "4e/contacts#sortes-de-contacts-et-profils",
+    "type": "raw.manifest",
+    "label": "Sortes de Contacts et profils",
+    "ticket": "#7420",
+    "bloque": "Lot 3 : les profils du livre servent au bestiaire et au Guet, aucune sorte de Contact ne les désigne."
+  },
+  {
+    "id": "4e/contacts#etablir-un-contact-establishing-a-contact",
+    "type": "raw.manifest",
+    "label": "Établir un Contact",
+    "ticket": "#7420",
+    "bloque": "Lot 3 : aucune Activité ne l’ouvre."
+  },
+  {
+    "id": "4e/contacts#qualite-du-contact-contact-quality",
+    "type": "raw.manifest",
+    "label": "Qualité du Contact",
+    "ticket": "#7420",
+    "bloque": "Lot 3 : la table est en prose."
+  },
+  {
+    "id": "4e/contacts#evolution-du-contact-keeping-contact",
+    "type": "raw.manifest",
+    "label": "Évolution du Contact",
+    "ticket": "#7420",
+    "bloque": "Lot 3 : la table est en prose."
+  },
+  {
+    "id": "4e/contacts#contacts-en-exemple-example-contacts",
+    "type": "raw.manifest",
+    "label": "Contacts en exemple",
+    "ticket": "#7420",
+    "bloque": "Lot 3 : attend l’état des Contacts."
+  },
+  {
+    "id": "4e/contacts#august-sternwachter-comme-contact",
+    "type": "raw.manifest",
+    "label": "August Sternwachter comme Contact",
+    "ticket": "#7420",
+    "bloque": "Lot 3 : son profil est au bestiaire, ses services attendent l’état des Contacts."
+  },
+  {
+    "id": "4e/contacts#contacts-en-aventure-contacts-and-the-gm",
+    "type": "raw.manifest",
+    "label": "Contacts en aventure",
+    "ticket": "#7420",
+    "bloque": "Lot 3 : attend l’état des Contacts."
+  },
+  {
+    "id": "4e/contacts#avantages-de-gang-et-autres-emplois-des-contacts",
+    "type": "raw.manifest",
+    "label": "Avantages de gang et autres emplois des Contacts",
+    "ticket": "#7420",
+    "bloque": "Lot 3 : le Contact et l’avocat que le gang offre à ses membres (DSLF 066 l.9, l.25-35)."
+  },
+  {
+    "id": "4e/justice#infraction-les-trois-questions-du-mj-breaking-the-law",
+    "type": "raw.manifest",
+    "label": "Infraction : les trois questions du MJ",
+    "ticket": "#7420",
+    "bloque": "Lot 2 : seules les compagnies de l’IA commettent un délit que le jeu juge ; le groupe du joueur n’en porte pas encore."
+  },
+  {
+    "id": "4e/justice#qui-fait-la-loi-who-makes-the-law",
+    "type": "raw.manifest",
+    "label": "Qui fait la loi",
+    "ticket": "#7420",
+    "bloque": "Lot 2 : une faction de justice répond partout de la même procédure ; le statut du lieu ne la change pas."
+  },
+  {
+    "id": "4e/justice#liberer-un-prisonnier-du-poste-liberating-a-prisoner",
+    "type": "raw.manifest",
+    "label": "Libérer un prisonnier du poste",
+    "ticket": "#7420",
+    "bloque": "Lot 2 : aucun verbe ne vise un détenu."
+  },
+  {
+    "id": "4e/justice#condamnes-protecteurs-et-temps-de-peine-convicted-characters",
+    "type": "raw.manifest",
+    "label": "Condamnés : protecteurs et temps de peine",
+    "ticket": "#7420",
+    "bloque": "Lot 2 : le temps de peine court, aucun protecteur n’intercède (DSLF 092 l.5-11)."
+  },
+  {
+    "id": "4e/justice#evenements-en-prison-events-in-gaol",
+    "type": "raw.manifest",
+    "label": "Événements en prison",
+    "ticket": "#7420",
+    "bloque": "Lot 2 : l’interlude ne joue pas pour un détenu."
+  },
+  {
+    "id": "4e/justice#activites-en-prison-endeavours-in-gaol",
+    "type": "raw.manifest",
+    "label": "Activités en prison",
+    "ticket": "#7420",
+    "bloque": "Lot 2 : l’interlude ne joue pas pour un détenu."
+  },
+  {
+    "id": "4e/justice#evasion-et-prisons-notoires-gaol-break",
+    "type": "raw.manifest",
+    "label": "Évasion et prisons notoires",
+    "ticket": "#7420",
+    "bloque": "Lot 2 : aucun verbe d’évasion."
   }
 ]

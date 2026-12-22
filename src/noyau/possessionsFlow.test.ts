@@ -40,7 +40,7 @@ function makeHarness(party: Combatant[], possessions: Possession[] = []): { get:
   let state = {
     party,
     possessions,
-    compagnieDuGroupe: initial.compagnieDuGroupe,
+    compagnieDuGroupe: initial.compagnieDuGroupe, detenus: initial.detenus,
     ...avecLaPosition(initial, { lieu: lieuDeTest('lieu-1') }),
     flags: {},
     gameTime: 0,

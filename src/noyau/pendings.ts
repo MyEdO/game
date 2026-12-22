@@ -120,6 +120,8 @@ export interface ScheduledEffect {
   flow?: Flow;
   cancelFlag?: string;
   respawn?: ScheduledRespawn;
+  /** Le détenu dont l'effet est le terme : retiré avec sa détention (`noyau/justiceFlow.ts`). MyEdO/game#7420 */
+  detenu?: string;
 }
 /** Récompenses capturées à la victoire (pour l'écran de fin de combat) : PX gagnés par héros, or récupéré,
  *  butin (noms d'objets, dans l'inventaire de groupe, assignables à un héros), ennemis vaincus (groupés). */
@@ -1560,6 +1562,9 @@ export type Cloture =
   | { verbe: 'finirLeTrajet'; compagnie: string }
   /** La clôture du tour de campagne après ses bras de fer (`tourDeCampagne.ts`). MyEdO/game#7191 */
   | { verbe: 'cloreLeTour' }
+  /** Les gestes de la justice du tour (`noyau/justiceDuTour.ts`), `gestes` absent : à relever, puis la clôture du tour.
+   *  MyEdO/game#7420 */
+  | { verbe: 'jugerLeTour'; gestes?: readonly import('./justiceDuTour').GesteDeJustice[] }
   /** La paie de la compagnie au travail `compagnie` après les Tests de Revenus d'une semaine
    *  (`travailDesCompagnies.ts`). MyEdO/game#7147 */
   | { verbe: 'poursuivreLaPaie'; compagnie: string }

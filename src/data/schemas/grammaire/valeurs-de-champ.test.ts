@@ -141,6 +141,10 @@ const NOMMES = [
   'heroStart|personnage|prop',
   'hip|gable|shed|flat',
   'mineure|majeure|importante',
+  // `graviteSchema`, `issueDuDelitSchema`, `geoleSchema` (#7420) : un délit, son issue et où il se purge. DSLF 084 l.37-41 ; DSLF 085 l.11
+  'mineur|modere|grave|odieux',
+  'ignore|coupable|acquitte',
+  'poste|prison',
   'mineure|moderee|majeure',
   // `palierDeBandeSchema` (#5274) : le palier du jet qui ouvre une bande d'issue d'Activité (`activities.outcomes[].palier`).
   'minime|normal|impressionnant|stupefiant',
@@ -313,6 +317,8 @@ const NOMMES = [
   'might|startMight|allyTestMod|firstRoundBonus|planningBonus',
   'plus2|plus1|normal|minus1|half',
   'premier|courant|extreme',
+  // `modDuLieu` d'une table (#7420) : le trait du lieu qu'ajoute son jet. DSLF 084 l.13-22
+  'presenceDuGuet',
   'psych|perilDesEaux|bandages|amateurDArt|amateurDeTheatre',
   // `localisationsSchema` (#5414) : la table de Localisation d'une espèce du plan de bestiaire, LDB 76 l.15-29.
   'humanoide|quadrupede|oiseau|serpent|araignee',
@@ -345,7 +351,7 @@ const NOMMES = [
   // `maladies.duration` (#6280) : la maladie qui dure jusqu’au traitement.
   'jusquAuTraitement',
   // `lieu` d'une Blessure critique de la chute (`chute.ts`, #7368). CRB 037 l.45
-  'jambe|aleatoire',
+  'jambe|membre|aleatoire',
   // `revenusInterdits.pourLaProchaineAventure`, `statutDeSource.jusqua`, `choix.unanime` (#5481) : la durée d'un effet
   // posé sur une Entreprise et le vote de ses investisseurs (ADE3 09).
   'jusquALaFin',
@@ -471,7 +477,7 @@ const NOMMES = [
   // `pourLaProchaineAventure` (`champsDuModExecute`, #5480) : pendant la prochaine aventure ou jusqu'à sa fin, LDB 23 l.124.
   'pendant|jusquALaFin',
   // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie, et l'axe de groupe d'une Ambition.
-  'conquerir|defendre|chasser|explorer|commercer|servir',
+  'conquerir|defendre|chasser|explorer|commercer|servir|sevir',
   'ambitionCourte|ambitionLongue',
   // Capacité `penalitesDePort` d'une qualité (#6816) : l'artisanat qui module les pénalités de port, LDB 60 l.22, l.58 ; CRB 084 l.27, l.51.
   'reduitesDUnNiveau|doublees',

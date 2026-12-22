@@ -107,6 +107,8 @@ const doc = document(
     borneHauteOuverte: z.boolean().optional(), enjeu: catalogStakeSchema.optional(),
     remplace: remplacementDeTableSchema.optional(),
     auChoix: remplacementDeTableSchema.optional(),
+    /** Le trait du lieu du héros visé qui s'ajoute au dé du `tirageCommun`, le total borné aux rangées. DSLF 084 l.13-22 */
+    modDuLieu: enumNomme({ presenceDuGuet: 'La présence du Guet' }).optional(),
     nature: enumNomme({ rencontre: 'Rencontre de voyage' }).optional(),
     lieu: ref('milieu').optional(),
     categorie: enumNomme({ positives: 'Positives', fortuites: 'Fortuites', dangereuses: 'Dangereuses' }).optional(),
@@ -116,6 +118,7 @@ const doc = document(
     borneHauteOuverte: { label: 'Borne haute ouverte' }, enjeu: { label: 'Enjeu du tirage', hint: 'Ce que le tirage de la table met en jeu, et la règle où il renvoie' },
     remplace: { label: 'Remplace', hint: 'Les tables d’intermède qu’elle remplace pour un héros, quand la condition est vraie au lieu du groupe' },
     auChoix: { label: 'Au choix', hint: 'Les tables d’intermède à la place desquelles un héros peut la tirer, quand la condition est vraie pour lui' },
+    modDuLieu: { label: 'Modificateur du lieu', hint: 'Le trait du lieu où se tient le héros visé, ajouté au dé' },
     nature: { label: 'Nature de la table', hint: 'Rencontre de voyage : une scène du groupe, tirée par une Étape ou un jour de trajet' },
     lieu: { label: 'Lieu', hint: 'Le milieu où la rencontre se tire ; vide, en tout lieu' },
     categorie: { label: 'Catégorie de rencontre', hint: 'La catégorie que tirent les Activités de l’Étape ; vide, tirée à chaque Étape' },

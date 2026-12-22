@@ -144,6 +144,8 @@ export interface MapPlace extends ChampsDAmarrage {
   croissance?: { id: Id<'croissance'> };
   /** Site à fouiller, connu ou à découvrir. Lustria 84 l.9-11, l.44 */
   site?: z.output<typeof mapPlaceSchema>['site'];
+  /** Ce que le lieu ajoute à la présence du Guet. DSLF 084 l.13-22 */
+  presenceDuGuet?: number;
 }
 
 /** Une région de la carte (`regionSchema`). MyEdO/game#5490 */

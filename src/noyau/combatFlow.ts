@@ -954,6 +954,7 @@ import {
   runCascadeImmediate,
   rollTableStep,
   lireEnSeuil,
+  ancreDeLaCascade,
   pushStep,
   drDuJetDeCascade,
   sortirDeLHote,
@@ -3119,7 +3120,8 @@ export function applyCriticalToTarget(
   // déviation l'a déjà affichée — la déviation fusionne choix ET révélation sur une seule modale.)
   // SEULEMENT si un héros est concerné — il le SUBIT ou l'INFLIGE (arbitrage 2026-06-11, spec coop
   // §4bis) ; un critique purement ennemi↔ennemi reste au journal/bandeau (les lignes sont déjà dans `log`).
-  const heroConcerned = target.kind === 'heros' || ctx?.attackerKind === 'heros';
+  // Hors bataille, un héros qu'aucun siège ne tient (compagnie de l'IA) y reste aussi. MyEdO/game#7420
+  const heroConcerned = (target.kind === 'heros' || ctx?.attackerKind === 'heros') && (!!get().battle || tenuParUnHumain(get(), target.id));
   if (!suppressReveal && heroConcerned) {
     pushReveal(get, set, {
       kind: 'critique', title: tr(estUnCoupCritique(origine) ? 'step.coupCritique' : 'step.blessureCritique'), dice: crit.roll, lines: revealLines, subjectId: target.id,
@@ -3838,6 +3840,8 @@ function encaisserLeCoup(e: EncaissementDuCoup): { lancerDuTableau?: number; inf
 
 /** Une jambe tirée. LDB 14 l.29 ; CRB 037 l.45 */
 const jambeAuHasard = (): HitLocation => (battleRng().int(0, 1) === 0 ? 'jambeG' : 'jambeD');
+/** Un bras ou une jambe, tiré. DSLF 090 l.11, l.31 */
+const membreAuHasard = (): HitLocation => (['brasG', 'brasD', 'jambeG', 'jambeD'] as const)[battleRng().int(0, 3)];
 
 /** La perte `perte` hors d'un coup, puis ses Blessures critiques à sa Localisation, sans Déviation ; rend les Blessures
  *  perdues. #5173 c.7261759180 Q1 ; LDB 18 l.17, l.53 ; LDB 63 l.30 ; CRB 038 l.9. `avantLeCoup` : le porteur avant
@@ -3858,22 +3862,26 @@ export function perdreDesBlessures(
   return perdues;
 }
 
-/** La Blessure critique qu'une règle impose à `porteur` hors d'un coup, sans Déviation : à une jambe tirée, ou à une
- *  Localisation tirée. CRB 037 l.45 ; LDB 63 l.30 */
+/** La Blessure critique qu'une règle impose à `porteur` hors d'un coup, sans Déviation : à une jambe ou un membre tirés, ou à une
+ *  Localisation tirée, dont l'étape rejoint la séquence en vol (`ancreDeLaCascade`) ou ouvre la sienne (`openSequence`).
+ *  CRB 037 l.45 ; LDB 63 l.30 */
 export function subirUneBlessureCritique(
   get: Get, set: SetFn, porteur: Combatant, lieu: Extract<GameOp, { op: 'blessureCritique' }>['lieu'], log: EntreeDuJournal[],
 ): void {
   if (porteur.dead) return;
-  if (lieu === 'jambe') {
-    applyCritAndFinalize(get, set, porteur, jambeAuHasard(), 0, 'imposee', log, {}, undefined, instantaneAvantLeCoup(porteur));
+  if (lieu !== 'aleatoire') {
+    applyCritAndFinalize(get, set, porteur, lieu === 'jambe' ? jambeAuHasard() : membreAuHasard(), 0, 'imposee', log, {}, undefined, instantaneAvantLeCoup(porteur));
     return;
   }
   const cat = get().catalogue;
-  pushStep(set, (index) => tableStep({
+  const tirage = (index: number) => tableStep({
     id: `localisationDeCritique-${porteur.id}-${index}`, kind: 'localisationDeCritique', label: tr('step.localisation'), icon: 'journal/critique',
     actorId: porteur.id, table: { tableId: tableDeLocalisation(porteur.bodyShape ?? 'humanoide', cat) },
     stake: combatStakeRef('critique-localisation', undefined, cat),
-  }), revealPurpose('sequence', false));
+  });
+  const ancre = ancreDeLaCascade(get()) ?? (get().battle ? 'combat' : undefined);
+  if (ancre) pushStep(set, tirage, ancre);
+  else openSequence(get, set, { title: tr('step.localisation'), purpose: 'sequence', steps: [garanti(tirage(0), porteur.id, 'tirage de la Localisation')] });
 }
 
 /** Coup finalisé : Premier sang (#471), 0 PB → À Terre (LDB 18 l.15), puis levée des liens d'une cible hors

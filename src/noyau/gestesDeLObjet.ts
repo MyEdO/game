@@ -62,7 +62,7 @@ export interface GestesDeLObjet {
 /** Les gestes de l'objet `uid` du porteur `porteurId` (`resolveCarrier` : un membre de la compagnie du groupe ou une possession),
  *  `null` sans lui ou sans l'objet ; `mains` vise le set `setId`, à défaut le set actif. PUR. */
 export function gestesDeLObjet(
-  s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions' | 'gameTime' | 'scene' | 'campaignNarratif' | 'flags' | 'etats'> & Partial<CatalogueDeLaPartie>,
+  s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions' | 'gameTime' | 'scene' | 'campaignNarratif' | 'flags' | 'etats'> & Partial<CatalogueDeLaPartie>,
   porteurId: string, uid: string, setId?: string,
 ): GestesDeLObjet | null {
   const porteur = resolveCarrier(s, porteurId);

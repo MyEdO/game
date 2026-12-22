@@ -11,7 +11,7 @@ import { possessionLaOuEstLeGroupe } from './compagnies';
 import { pushDie, stepDetail } from './rollSeam';
 import type { CibleDeDressage } from './verdictsDInterlude';
 
-export type EtatDesBetesDInterlude = Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>;
+export type EtatDesBetesDInterlude = Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>;
 
 type BetePossedee = Extract<Possession, { nature: 'bete' }>;
 

@@ -3,6 +3,8 @@ import type { DocumentRemis } from './campagne';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { Geole } from '../data/schemas/grammaire/justice';
+import type { GameOp } from '../engine/ops';
 import type { PlayerText } from '../i18n/playerText';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
@@ -593,6 +595,28 @@ export interface Compagnie {
   readonly flags?: Record<string, boolean>;
 }
 
+/** Un héros détenu, ni engagé au groupe ni en réserve : la compagnie d'où il vient, la geôle qui le garde, la minute de son
+ *  entrée, et ce qui l'en sort : son `terme` (minute de jeu) ou le paiement de son `amende` (sous de cuivre) ; sans l'un ni
+ *  l'autre, rien ; `ensuite` : les peines qu'il purge après elle. Posé et retiré par `noyau/justiceFlow.ts`. DSLF 085 l.11 ; DSLF 090 ; MyEdO/game#7420 */
+export interface Detenu {
+  readonly heros: Combatant;
+  readonly compagnie: IdDeCompagnie;
+  readonly lieu: RefDeLieu;
+  readonly depuis: number;
+  readonly terme?: number;
+  readonly amende?: number;
+  readonly ensuite?: readonly Peine[];
+}
+
+/** Une peine de détention : sa geôle, et ses `jours`, au bout desquels se jouent les ops `puis`, ou son `amende` (sous de
+ *  cuivre) ; sans l'un ni l'autre, à vie. DSLF 090 ; MyEdO/game#7420 */
+export interface Peine {
+  readonly geole: Geole;
+  readonly jours?: number;
+  readonly amende?: number;
+  readonly puis?: readonly GameOp[];
+}
+
 /** La fiche gardée d'un PNJ de scène (`EtatDeJeu.fichesDesPnj`) : la scène où il vit et sa fiche, à l'id de son entité. */
 export interface FicheDePnjGardee {
   sceneId: string;
@@ -623,8 +647,10 @@ export interface EtatDeJeu {
    *  lecture d'une save juge à son format (`lireSave`) ; `null` tant que le projet n'en a posé aucun. MyEdO/game#5300 */
   contenuDuProjet: ContenuDuProjet | null;
   /** Les compagnies de la partie : chacune tient sa réserve, des héros hors du groupe engagé (`party`). Un héros n'a
-   *  qu'une place, `party` ou une réserve (`placeDuHeros`). MyEdO/game#5251 */
+   *  qu'une place, `party`, une réserve ou une geôle (`placeDuHeros`). MyEdO/game#5251 */
   compagnies: Compagnie[];
+  /** Les héros détenus, hors du groupe et de toute réserve (`placeDuHeros`). MyEdO/game#7420 */
+  detenus: Detenu[];
   /** La compagnie dont le groupe engagé (`party`) fait partie, née avec l'état (`ID_DE_LA_COMPAGNIE_DU_GROUPE`) ; sa
    *  `position` est celle du groupe (`positionDuGroupe`). MyEdO/game#5251 ; MyEdO/game#5474 */
   compagnieDuGroupe: IdDeCompagnie;

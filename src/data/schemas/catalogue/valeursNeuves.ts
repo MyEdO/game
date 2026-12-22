@@ -74,6 +74,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       return id === undefined ? undefined : { kind, classes: [id] };
     }
     case 'expertConnu': return { kind: 'expertConnu' };
+    case 'casier': return cond.kind === 'casier' ? cond : { kind: 'casier', condamne: true };
     case 'effetDurable': return cond.kind === 'effetDurable' ? cond : { kind: 'effetDurable', id: 'accuse-de-sorcellerie' };
     case 'status': return cond.kind === 'status' ? cond : { kind: 'status', atLeast: { tier: 'bronze', standing: 1 }, who: HEROS };
     case 'tenant': {

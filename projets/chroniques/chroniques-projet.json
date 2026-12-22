@@ -43431,6 +43431,20 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
+     },
+     {
+      "id": "donjon-mundsen",
+      "kind": {
+       "id": "prison"
+      },
+      "label": "Donjon Mundsen"
      }
     ],
     "presences": [
@@ -43489,7 +43503,8 @@
        "id": "main-pourpre"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": 1
    },
    {
     "id": "schilderheim",
@@ -43520,8 +43535,16 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
-    ]
+    ],
+    "presenceDuGuet": 0
    },
    {
     "id": "essel",
@@ -43552,8 +43575,16 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
-    ]
+    ],
+    "presenceDuGuet": 0
    },
    {
     "id": "holthusen",
@@ -43584,6 +43615,13 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
     ],
     "presences": [
@@ -43597,7 +43635,8 @@
        "id": "hommes-betes"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": 0
    },
    {
     "id": "tour-noire",
@@ -43652,8 +43691,16 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
-    ]
+    ],
+    "presenceDuGuet": 0
    },
    {
     "id": "wheburg",
@@ -43684,6 +43731,13 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
     ],
     "presences": [
@@ -43697,7 +43751,8 @@
        "id": "armee-reguliere-du-reikland"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": 0
    },
    {
     "id": "helmgart",
@@ -43728,6 +43783,13 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
     ],
     "presences": [
@@ -43741,7 +43803,8 @@
        "id": "armee-reguliere-du-reikland"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": 0
    },
    {
     "id": "bogenhafen",
@@ -43772,6 +43835,13 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
     ],
     "presences": [
@@ -43785,7 +43855,8 @@
        "id": "service-imperial-des-patrouilleurs-routiers"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": 0
    },
    {
     "id": "tahme",
@@ -43816,6 +43887,13 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
     ],
     "presences": [
@@ -43829,7 +43907,8 @@
        "id": "mutants-hors-la-loi"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": 0
    },
    {
     "id": "fielbach",
@@ -43860,8 +43939,16 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
-    ]
+    ],
+    "presenceDuGuet": 0
    },
    {
     "id": "grunburg",
@@ -43892,8 +43979,16 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
-    ]
+    ],
+    "presenceDuGuet": 0
    },
    {
     "id": "auerswald",
@@ -43924,8 +44019,16 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
-    ]
+    ],
+    "presenceDuGuet": 0
    },
    {
     "id": "ubersreik",
@@ -43956,6 +44059,13 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
     ],
     "presences": [
@@ -43969,7 +44079,8 @@
        "id": "service-imperial-des-patrouilleurs-routiers"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": 0
    },
    {
     "id": "stimmigen",
@@ -44000,6 +44111,13 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
     ],
     "presences": [
@@ -44013,7 +44131,8 @@
        "id": "service-imperial-des-patrouilleurs-routiers"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": 0
    },
    {
     "id": "dunkelberg",
@@ -44044,6 +44163,13 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
     ],
     "presences": [
@@ -44057,7 +44183,8 @@
        "id": "gobelins-des-forets"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": 0
    },
    {
     "id": "kemperbad",
@@ -44088,6 +44215,13 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
     ],
     "presences": [
@@ -44117,7 +44251,8 @@
        "id": "couronne-rouge"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": 0
    },
    {
     "id": "nuln",
@@ -44148,6 +44283,13 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
     ],
     "presences": [
@@ -44161,7 +44303,8 @@
        "id": "patrouille-fluviale-imperiale"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": 1
    },
    {
     "id": "carroburg",
@@ -44192,8 +44335,16 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
-    ]
+    ],
+    "presenceDuGuet": 0
    },
    {
     "id": "schadelheim",
@@ -44219,7 +44370,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "uhland",
@@ -44245,7 +44397,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "geetberg",
@@ -44271,7 +44424,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "pfront",
@@ -44297,7 +44451,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "garmdek",
@@ -44323,7 +44478,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "mellerfelden",
@@ -44349,7 +44505,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "penzkirchen",
@@ -44375,7 +44532,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "zahnstadt",
@@ -44401,7 +44559,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "hallt",
@@ -44427,7 +44586,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "worlin",
@@ -44451,7 +44611,8 @@
        "id": "hommes-betes"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "prie",
@@ -44477,7 +44638,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "kalegan",
@@ -44515,7 +44677,8 @@
        "id": "pirates-des-rivieres"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "walfen",
@@ -44553,7 +44716,8 @@
        "id": "pirates-des-rivieres"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "gient",
@@ -44591,7 +44755,8 @@
        "id": "hommes-betes"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "skaggerdorf",
@@ -44629,7 +44794,8 @@
        "id": "hommes-betes"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "gerlbach",
@@ -44655,7 +44821,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "drakenburg",
@@ -44693,7 +44860,8 @@
        "id": "bandits"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "bogensee",
@@ -44719,7 +44887,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "schrabwald",
@@ -44757,7 +44926,8 @@
        "id": "bandits"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "jettenberg",
@@ -44795,7 +44965,8 @@
        "id": "gobelins-des-forets"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "havelfurt",
@@ -44833,7 +45004,8 @@
        "id": "mutants-hors-la-loi"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "siedlung",
@@ -44871,7 +45043,8 @@
        "id": "bandits"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "weissbruck",
@@ -44909,7 +45082,8 @@
        "id": "patrouille-fluviale-imperiale"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "blutroch",
@@ -44947,7 +45121,8 @@
        "id": "mutants-hors-la-loi"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "bruckthin",
@@ -44973,7 +45148,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "prieze",
@@ -44999,7 +45175,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "badenborn",
@@ -45025,7 +45202,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "buxhead",
@@ -45051,7 +45229,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "diesdorf",
@@ -45089,7 +45268,8 @@
        "id": "pirates-des-rivieres"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "mackenstein",
@@ -45115,7 +45295,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "rottfurt",
@@ -45141,7 +45322,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "stromdorf",
@@ -45179,7 +45361,8 @@
        "id": "bandits"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "oberwald",
@@ -45205,7 +45388,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "stirgau",
@@ -45231,7 +45415,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "grissenwald-hameau",
@@ -45255,7 +45440,8 @@
        "id": "couronne-rouge"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "chateau-grauenberg",
@@ -45301,7 +45487,8 @@
        "id": "armee-reguliere-du-reikland"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "chateau-drachenfels",
@@ -45345,8 +45532,16 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
-    ]
+    ],
+    "presenceDuGuet": 0
    },
    {
     "id": "chateau-wittgenstein",
@@ -45497,8 +45692,16 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
-    ]
+    ],
+    "presenceDuGuet": 0
    },
    {
     "id": "montfort",
@@ -45529,8 +45732,16 @@
       "kind": {
        "id": "forgeron"
       }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
      }
-    ]
+    ],
+    "presenceDuGuet": 0
    },
    {
     "id": "karak-ziflin",
@@ -45580,7 +45791,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "wallenholt",
@@ -45606,7 +45818,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "kotzdam",
@@ -45632,7 +45845,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "lussen",
@@ -45658,7 +45872,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "maisberg",
@@ -45684,7 +45899,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "lechheim",
@@ -45710,7 +45926,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "amchensee",
@@ -45736,7 +45953,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "schwachhof",
@@ -45762,7 +45980,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "gramdorf",
@@ -45788,7 +46007,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "midfurt",
@@ -45814,7 +46034,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "grosslin",
@@ -45840,7 +46061,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "dabernick",
@@ -45866,7 +46088,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "onling",
@@ -45892,7 +46115,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "lengern",
@@ -45918,7 +46142,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "oberonl",
@@ -45944,7 +46169,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "waldenhof",
@@ -45970,7 +46196,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "achern",
@@ -46008,7 +46235,8 @@
        "id": "pirates-des-rivieres"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "haal",
@@ -46034,7 +46262,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "hupeberg",
@@ -46060,7 +46289,8 @@
        "id": "taverne"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "lilahalle",
@@ -46098,7 +46328,8 @@
        "id": "gobelins-des-forets"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "konigsdorf",
@@ -46136,7 +46367,8 @@
        "id": "gobelins-des-forets"
       }
      }
-    ]
+    ],
+    "presenceDuGuet": -1
    },
    {
     "id": "graumarkschlosse",

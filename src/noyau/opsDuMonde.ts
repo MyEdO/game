@@ -29,6 +29,8 @@ import {
   estOpDuTrajet,
   estOpDesLieux,
   estOpDeTirageCommun,
+  estOpDeLaJustice,
+  estOpDeRangeeDeTable,
   resolveFormula,
   type DemandeDe,
   type GameOp,
@@ -47,6 +49,8 @@ import type { PlayerText } from '../i18n/playerText';
 import { detruireLaPossession } from './possessionsFlow';
 import { fromBrass } from '../engine/money';
 import { bienDuHeros, creditBourse, faitsDuMouvement, mouvementDeLaBourseDuGroupe, payerEnObjets, type Cotisation } from './bourseFlow';
+import { jouerLOpDeLaJustice, lieuDuHeros, patrouilleAuLieu } from './justiceFlow';
+import { placeById } from './worldMap';
 import { alterLeMarche } from './portFlow';
 import { demarquer, marquer } from './marques';
 import { acquitterLeQuota, adherer } from './adhesions';
@@ -283,6 +287,11 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDuRavitaillementDuLieu(o)) return echangerDuRavitaillement(get, set, o.n);
   if (estOpDesLieux(o)) return jouerLOpDesLieux(get, set, o, ctx);
   if (estOpDeTirageCommun(o)) return jouerLeTirageCommun(get, set, o, ctx);
+  if (estOpDeLaJustice(o)) return ctx.heros().flatMap((id) => jouerLOpDeLaJustice(get, set, o, id, ctx));
+  if (estOpDeRangeeDeTable(o)) {
+    const rangee = findTableEntry(findEffectTableById(o.table.id, catalogueDu(get())).entries, o.valeur);
+    return jouerLaRangee(get, set, rangee, ctx.heros().flatMap((id) => membreParId(get(), id) ?? []), 'chaqueHeros');
+  }
   if (!estOpDeLaBourseDuGroupe(o)) return [];
   const montant = Math.round(resolveFormula(o.montant.brass, ref, ctx.rng));
   const allocation = mouvementDeLaBourseDuGroupe(get, set, montant, ctx.cotisation ?? (o.groupe === 'compagnie' ? o.groupe : undefined));
@@ -574,7 +583,17 @@ function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDesLieu
   }
 }
 
-/** UN tirage sur la table de l'op (son dé à la porte, clé `cleDeDe(0, 'tirage')`), puis les ops de la rangée tirée sur
+/** Le dé `jet` d'une table qui ajoute le trait `modDuLieu` du lieu où se tient le héros `heroId` (`lieuDuHeros`), borné à ses
+ *  rangées, la dernière quand une patrouille s'y tient (`patrouilleAuLieu`). DSLF 084 l.13-33 */
+function auTraitDuLieu(s: Jeu & CatalogueDeLaPartie, table: ReturnType<typeof findEffectTableById>, heroId: string, jet: number): number {
+  const lieu = lieuDuHeros(s, heroId)?.lieu;
+  const { max } = table.entries[table.entries.length - 1];
+  if (lieu === undefined || !table.modDuLieu || !s.worldMap) return jet;
+  if (patrouilleAuLieu(s, lieu)) return max;
+  return Math.max(table.entries[0].min, Math.min(jet + (placeById(s.worldMap, lieu)?.[table.modDuLieu] ?? 0), max));
+}
+
+/** UN tirage sur la table de l'op (son dé à la porte, son total au trait du lieu, `auTraitDuLieu`, clé `cleDeDe(0, 'tirage')`), puis les ops de la rangée tirée sur
  *  chaque porteur de la compagnie du héros visé (`on: 'porteurs'`), ou la rangée entière jouée pour ce héros
  *  (`jouerLaRangee`) sous la cible `heros`, sans table sur celle de ses Événements (`tableDuHeros`), pour un autre participant vivant de l'interlude sous `autreHeros`, tiré au dé
  *  (clé `cleDeDe(0, 'autreHeros')`) quand ils sont plusieurs, rien quand il est seul. Lustria 87 l.51 ; ADE3 18 l.31 ;
@@ -590,13 +609,13 @@ function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirag
     if (rang === undefined) return lignesOuDe(get, set, o, ctx, { cle: cleDuHeros, spec: { n: 1, sides: autres.length }, libelle: t('op.tirageCommun.autreHeros.de') });
   }
   const heroId = o.cible === 'autreHeros' ? garanti(autres[garanti(rang, o.op, 'rang tiré') - 1], o.op, 'autre héros tiré').id : vise;
-  const tableId = o.table?.id ?? tableDuHeros(garanti(get().party.find((h) => h.id === heroId), heroId, 'héros visé'), get());
+  const tableId = o.table?.id ?? tableDuHeros(garanti(membreParId(get(), heroId), heroId, 'héros visé'), get());
   const cle = cleDeDe(0, 'tirage');
   const jet = ctx.des?.get(cle);
   const table = findEffectTableById(tableId, cat);
   if (jet === undefined) return lignesOuDe(get, set, o, ctx, { cle, spec: effectTableDie(tableId, cat), libelle: t('op.tirageCommun.de', { table: dataLabel(table.label) }) });
-  const rangee = findTableEntry(table.entries, jet);
-  if (o.cible) for (const e of jouerLaRangee(get, set, rangee, get().party.filter((h) => h.id === heroId), 'chaqueHeros')) get().ecrireAuJournal(e);
+  const rangee = findTableEntry(table.entries, auTraitDuLieu(get(), table, heroId, jet));
+  if (o.cible) for (const e of jouerLaRangee(get, set, rangee, [garanti(membreParId(get(), heroId), heroId, 'héros visé')], 'chaqueHeros')) get().ecrireAuJournal(e);
   else jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'porteurs', heroId, ops: rangee.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId, ...(ctx.source ? { source: ctx.source } : {}) }));
   return [entreeDeDonnee({ category: 'effectTableRows', id: garanti(rangee.id, tableId, 'id de rangée') }, { nature: 'rangeeCommune', jet, libelle: dataLabel(garanti(rangee.label, tableId, 'libellé de rangée')) })];
 }

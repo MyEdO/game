@@ -253,6 +253,8 @@ export {
   estOpDuRavitaillementDuLieu,
   estOpDesLieux,
   estOpDeTirageCommun,
+  estOpDeLaJustice,
+  estOpDeRangeeDeTable,
   estOpDuTrajet,
   differeesDeRangeeInertes,
   estTableDuNavire,
@@ -1928,11 +1930,18 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (perdus.length) retirerLesUnites(target, prisesEntieres(target, perdus), sortie, sourceDuLot(ctx), cat);
         break;
       }
+      case 'confisquer': {
+        const objets = o.tout ? (target.items ?? []).filter((i) => i.money === undefined) : [objetLePlusPrecieux(target, cat)].filter((i) => i !== undefined);
+        const bourse = bourseBrass(target);
+        if (bourse > 0) { setBourseBrass(target, 0, ctx.idNeuf, cat); emettre(target, faitDArgent(target, -bourse)); }
+        retirerLesUnites(target, prisesEntieres(target, objets), sortie, sourceDuLot(ctx), cat);
+        break;
+      }
       case 'statusMod': {
         const n = formuleDuCtx(o.amount, sujets, ctx);
         if (n === 0) break;
         target.activeEffects = target.activeEffects ?? [];
-        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: { scale: 'adventure' }, statusMod: n });
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: o.durationDays == null ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets), statusMod: n });
         appliquer({ op: 'statusMod', amount: n });
         break;
       }
@@ -2655,6 +2664,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'jungleQuiAvance':
       case 'defricher':
       case 'tirageCommun':
+      case 'rangeeDeTable':
+      case 'delit':
+      case 'delitSolde':
+      case 'horsLaLoi':
+      case 'emprisonner':
+      case 'liberer':
       case 'attaquesSubies':
       case 'perteDeBourse':
       case 'revenusDIntermede':

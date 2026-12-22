@@ -41310,6 +41310,9 @@
      "faction": {
       "id": "armee-reguliere-du-reikland"
      }
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -41370,9 +41373,16 @@
      {
       "id": "caserne-du-guet",
       "kind": {
-       "id": "caserne"
+       "id": "poste-du-guet"
       },
       "label": "La Caserne du Guet"
+     },
+     {
+      "id": "cellules-du-guet",
+      "kind": {
+       "id": "prison"
+      },
+      "label": "Les cellules du Guet"
      }
     ],
     "tenant": {
@@ -41395,7 +41405,11 @@
        "id": "guet-d-ubersreik"
       }
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 1
    },
    {
     "id": "wandiene",
@@ -41408,7 +41422,11 @@
     "motif": "lieu/hameau",
     "scene": {
      "id": "rencontre-wandiene"
-    }
+    },
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": -1
    },
    {
     "id": "artisans",
@@ -41479,7 +41497,11 @@
       },
       "label": "L’honorable Guilde des Couteliers"
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 0
    },
    {
     "id": "teubrucke",
@@ -41585,7 +41607,11 @@
        "id": "doigts-crochus"
       }
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 0
    },
    {
     "id": "dunkelfeucht",
@@ -41619,7 +41645,11 @@
        "id": "gangs-du-baron"
       }
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": -4
    },
    {
     "id": "schwarzehalle",
@@ -41650,7 +41680,11 @@
        "id": "clan-havrebas"
       }
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": -1
    },
    {
     "id": "dawihafen",
@@ -41707,7 +41741,11 @@
       },
       "label": "Les Fournitures d’Expédition Nordwander & Fils"
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 0
    },
    {
     "id": "marktplatz",
@@ -41801,7 +41839,11 @@
        "id": "guet-d-ubersreik"
       }
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 1
    },
    {
     "id": "marchands",
@@ -41902,7 +41944,11 @@
        "id": "clan-havrebas"
       }
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 1
    },
    {
     "id": "morgenseite",
@@ -41981,7 +42027,11 @@
       },
       "label": "L’Auld Odenhaus Pantera"
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 1
    },
    {
     "id": "marche-aux-bestiaux",
@@ -42003,7 +42053,11 @@
       },
       "label": "Le Marché aux Bestiaux"
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 1
    },
    {
     "id": "champ-de-morr",
@@ -42025,7 +42079,11 @@
       },
       "label": "Le Champ de Morr"
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 0
    },
    {
     "id": "eperon-d-etain",
@@ -42047,7 +42105,11 @@
       },
       "label": "L’Éperon d’Étain"
      }
-    ]
+    ],
+    "region": {
+     "id": "ubersreik"
+    },
+    "presenceDuGuet": 0
    }
   ],
   "routes": [
@@ -42073,6 +42135,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42097,6 +42162,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42121,6 +42189,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42145,6 +42216,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42169,6 +42243,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42193,6 +42270,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42217,6 +42297,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42241,6 +42324,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42265,6 +42351,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42289,6 +42378,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42313,6 +42405,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42337,6 +42432,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42361,6 +42459,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42385,6 +42486,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42409,6 +42513,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42433,6 +42540,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42457,6 +42567,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    },
    {
@@ -42481,6 +42594,9 @@
       "id": "combat-rue"
      },
      "encounter": "rencontre"
+    },
+    "region": {
+     "id": "ubersreik"
     }
    }
   ],
@@ -80873,6 +80989,21 @@
      "largeur": 0.22
     }
    ]
-  }
+  },
+  "regions": [
+   {
+    "id": "ubersreik",
+    "label": "Ubersreik",
+    "milieux": [
+     "ville"
+    ],
+    "provenanceDesMilieux": {
+     "source": {
+      "book": "boite-d-initiation",
+      "page": 14
+     }
+    }
+   }
+  ]
  }
 }

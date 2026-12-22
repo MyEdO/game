@@ -23,6 +23,7 @@
  * délègue (appliquer une feuille, ouvrir une modale de Test, suspendre, reprendre) vit chez ses hôtes
  * du noyau (`runFlow`, `runCombatFlow`…).
  */
+import { casierPorte, type Casier } from './justice';
 import { INDICE_TEMPLATE, type IndiceTemplate } from './indiceDeLInstance';
 import type { z } from 'zod';
 import type {
@@ -234,6 +235,8 @@ export interface ConditionCtx {
     careerHistory?: Readonly<Record<string, number>>;
     /** Le héros connaît un expert (`expertConnu`), comme `Combatant.expertConnu`. */
     expertConnu?: true;
+    /** Ce que la justice retient de lui, comme `Combatant.casier`. */
+    casier?: Casier;
     /** Effets actifs (`statusMod` : Standing temporaire lu par `actorStatus` ; `effectId` : l'effet durable lu par la
      *  Condition `effetDurable`). */
     activeEffects?: readonly (NonNullable<PorteurDeStatut['activeEffects']>[number] & { effectId?: string })[] }[];
@@ -580,6 +583,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const siennes = classesDeCarriere(m, cond.depuis, cat);
       return cond.classes.some((c) => siennes.has(c));
     });
+    case 'casier': return matchParty(ctx, 'any', (m) => casierPorte(m.casier, cond));
     case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu === true);
     case 'effetDurable': return matchParty(ctx, 'any', (m) => (m.activeEffects ?? []).some((e) => e.effectId === cond.id));
     case 'talent': return matchParty(ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));

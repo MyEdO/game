@@ -175,6 +175,13 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'defricher': return { op: 'defricher' };
     case 'financerUneExpedition': return { op: 'financerUneExpedition', table: { id: '' }, bornes: { min: 1, max: 20 } };
     case 'tirageCommun': return { op: 'tirageCommun', table: { id: collectionDuCatalogue('effectTables', cat)[0]?.id ?? '' } };
+    case 'confisquer': return { op: 'confisquer' };
+    case 'delit': return { op: 'delit', gravite: 'mineur' };
+    case 'delitSolde': return { op: 'delitSolde', issue: 'acquitte' };
+    case 'horsLaLoi': return { op: 'horsLaLoi' };
+    case 'liberer': return { op: 'liberer' };
+    case 'rangeeDeTable': return { op: 'rangeeDeTable', table: { id: '' }, valeur: 1 };
+    case 'emprisonner': return { op: 'emprisonner', geole: 'poste' };
     case 'statusMod': return { op: 'statusMod', amount: 1 };
     case 'grantReverseToken': return { op: 'grantReverseToken' };
     case 'castWard': return { op: 'castWard', radius: 5, mod: 0 };

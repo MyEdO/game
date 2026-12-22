@@ -271,6 +271,20 @@
     "icon": "objet/bouclier"
   },
   {
+    "id": "poste-du-guet",
+    "type": "lieux-services",
+    "label": "Poste du Guet",
+    "icon": "objet/bouclier",
+    "geole": "poste"
+  },
+  {
+    "id": "prison",
+    "type": "lieux-services",
+    "label": "Prison",
+    "icon": "interface/verrou",
+    "geole": "prison"
+  },
+  {
     "id": "hospice",
     "type": "lieux-services",
     "label": "Hospice",

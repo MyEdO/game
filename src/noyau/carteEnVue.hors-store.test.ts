@@ -3,7 +3,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { boiteDeLaMarque, boitesAuNiveau, carteEnVue, coupe, lieuDuPlan, mondeEnVue, montreAuNiveau, motifDuLieu, trajetsDepuis } from './carteEnVue';
 import { boutonsDuVerbe } from '../hote/ecran.testkit';
-import { initialNet } from './etat';
+import { initialNet, type Detenu } from './etat';
 import { placeById, type MapPlace, type WorldMap } from './worldMap';
 import { scenario as maritime } from '../scenes/test-scenarios/14-voyage-maritime';
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';
@@ -122,11 +122,11 @@ describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, le t
 
   /** Le monde d'une partie dont le groupe n'a aucune position ni trajet, aucune fenêtre ouverte, la bande au col, le col
    *  tenu par elle. */
-  function monde() {
+  function monde(detenus: Detenu[] = []) {
     const banc = ouvrirLeBanc({ catalogue: bibliothequeAvecLesFactions() });
     const s = banc.getState();
     banc.setState({
-      worldMap: carte(), mode: 'exploration', battle: null, worldMapOpen: false, travelPlan: null,
+      detenus, worldMap: carte(), mode: 'exploration', battle: null, worldMapOpen: false, travelPlan: null,
       compagnies: [...avecLaPosition(s, null).compagnies, { id: 'bande', label: 'La bande', reserve: [], position: { lieu: COL } }],
       tenants: { [cleDuNoeud({ lieu: COL })]: { compagnie: { id: 'bande' } } },
     });
@@ -150,6 +150,12 @@ describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, le t
   it('les établissements de chaque lieu (`placeServices`), par leur nom : l’auberge et la taverne du bourg, aucun au col ni à la ferme (#5906)', () => {
     const nom = (id: 'auberge' | 'taverne') => bibliothequeAvecLesFactions()['lieux-services.json']!.find((d) => d.id === id)!.label;
     expect(monde()?.lieux.map((l) => [l.id, l.etablissements])).toEqual([[BOURG, [nom('auberge'), nom('taverne')]], [COL, []], [FERME, []]]);
+  });
+  it('un établissement nomme les détenus qu’il garde (MyEdO/game#7420)', () => {
+    const { id } = carte().places.find((p) => p.id === BOURG)!.services![0];
+    const nu = monde()!.lieux.find((l) => l.id === BOURG)!.etablissements[0];
+    const detenu = (nom: string): Detenu => ({ heros: combattantDeTest({ id: nom, label: nom, kind: 'heros' }), compagnie: 'bande', lieu: { lieu: BOURG, etablissement: id }, depuis: 0 });
+    expect(monde([detenu('Ulla'), detenu('Rolf')])?.lieux.find((l) => l.id === BOURG)?.etablissements[0]).toBe(`${nu} (en cellule : Ulla, Rolf)`);
   });
 });
 
