@@ -328,32 +328,14 @@ const V8C2: Site[] = [
 /* ── V8c₃ : les cinq fichiers de la tranche 3 rendus au catalogue (invariant ZÉRO) ────────────────
  * `seaVoyageFlow` (`sv.*`), `engine/healing` (`heal.*`), `engine/rest` (`rest.*`), `noyau/restFlow`
  * (`rf.*`), `noyau/shipCrew` (`crew.*`), plus `engine/trauma` (`tra.*`, ramené à son seul id de type).
- * Trois oracles portent le TEXTE CORRIGÉ, pas le texte d'avant : la LOCALISATION d'impact, la MALADIE
- * citée et l'ASPECT du vent étaient rendus en ID brut (« la déchirure (jambeG) », « la durée de
- * « peste-noire » », « vent arriere ») — la parité avec un bug n'est pas un abri (précédent V8c₂). */
+ * Deux oracles portent le TEXTE CORRIGÉ, pas le texte d'avant : la MALADIE citée et l'ASPECT du vent
+ * étaient rendus en ID brut (« la durée de « peste-noire » », « vent arriere ») — la parité avec un bug n'est pas un abri (précédent V8c₂). */
 
 const V8C3: Site[] = [
-  {
-    // CORRIGÉ : `${t.location}` rendait l'id d'impact. La localisation vient de `locationLabel`.
-    site: 'trauma.ts — déchirure en rémission partielle (LOCALISATION lue au catalogue, U+2212)',
-    avant: 'la déchirure (Jambe gauche) entre en rémission partielle (−10).',
-    apres: t('tra.tornRemission', { loc: locationLabel('jambeG') }),
-  },
   {
     site: 'trauma.ts — LIBELLÉ de la séquelle de fracture (porté par le Combattant, vu en fiche)',
     avant: 'Fracture mal ressoudée (Tête)',
     apres: t('tra.fractureSequelaLabel', { loc: locationLabel('tete') }),
-  },
-  {
-    // La FORME DU CORPS traverse jusqu'ici : une jument opérée ne parle pas de « bras droit ».
-    site: 'trauma.ts — chirurgie réussie (localisation par FORME DE CORPS)',
-    avant: `${HEROS3} : ${'Fracture (Majeure)'} (Membre antérieur droit) réparée par chirurgie.`,
-    apres: t('tra.surgeryDone', { name: HEROS3, label: 'Fracture (Majeure)', loc: locationLabel('brasD', 'quadrupede') }),
-  },
-  {
-    site: 'trauma.ts — diagnostic de déchirure (localisation + jours restants)',
-    avant: `${HEROS3} : la Guérison diagnostique la déchirure (Jambe droite) — ${12} jour(s) avant de pouvoir réutiliser ce membre.`,
-    apres: t('tra.tornDiagnosed', { name: HEROS3, loc: locationLabel('jambeD'), days: 12 }),
   },
   {
     site: 'rest.ts — aucune maladie à soulager (DEUX fragments optionnels enchaînés)',
@@ -573,10 +555,10 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(5);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(9);
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(11);
-    expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(9);
+    expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(6);
     expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(12);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(15);
-    expect(TOUS.length).toBe(78);
+    expect(TOUS.length).toBe(75);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

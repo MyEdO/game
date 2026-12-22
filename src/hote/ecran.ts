@@ -83,8 +83,8 @@ import {
   porteurParId,
   locationLabel,
   refLabel,
-  libelleDeSequelle,
   traumaFicheById,
+  type EtapeDeConvalescence,
   penaliteDIvresse,
   codexLookupById,
   TITRE_DE_LA_NUIT,
@@ -149,6 +149,7 @@ import {
   libelleDeLaSource,
   libelleDeLObjetPossede,
   libelleDuStupefiant,
+  libelleDuTraumatisme,
   redigerLEntree,
   redigerSansRattache,
   texteDeDuree,
@@ -1540,6 +1541,12 @@ function puceDAcquis(a: Extract<FaitVisible, { genre: 'acquis' }>['acquis'], cle
   }
 }
 
+/** La valeur d'une étape de convalescence sur sa puce. LDB 18 l.204, l.222, l.231 */
+const texteDeLEtape = (e: EtapeDeConvalescence): string =>
+  (e.etape === 'raccourcie' ? t('ecran.convalescence.raccourcie', { jours: e.jours, reste: e.reste })
+    : e.etape === 'diagnostiquee' ? t('ecran.convalescence.diagnostiquee', { reste: e.reste })
+    : t(`ecran.convalescence.${e.etape}`));
+
 /** La puce d'un fait que révèle l'étape courante, sous l'espace `cle`, au ton de son fait (`tonDuFait`). */
 export type FaitVisible<F = FaitApplique> = F extends FaitApplique ? Omit<F, 'camp'> : never;
 function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton): Puce {
@@ -1556,9 +1563,11 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
         : 'roundsAvantMort' in f ? t('ecran.privation.roundsAvantMort', { n: f.roundsAvantMort, s: pluriel(f.roundsAvantMort) })
         : avecSigne(f.valeur), null, ton);
     case 'sequelle': {
-      const fiches = f.fiches.map(({ fiche }) => traumaFicheById(fiche));
-      const detail = fiches.flatMap((x) => (x.desc ? [x.desc] : [])).join('\n\n');
-      return puce(`${cle}/sequelle/${i}`, listeEt(fiches.map(libelleDeSequelle)), locationLabel(f.localisation, f.forme), (f.valeur > 0 && detail) || null, ton);
+      const localisation = locationLabel(f.localisation, f.forme);
+      const libelle = listeEt(f.fiches.map(libelleDuTraumatisme));
+      if ('convalescence' in f) return puce(`${cle}/sequelle/${i}`, t('tra.locSuffix', { label: libelle, loc: localisation }), texteDeLEtape(f.convalescence), null, ton);
+      const detail = f.valeur > 0 ? f.fiches.flatMap((x) => ('fiche' in x ? traumaFicheById(x.fiche).desc ?? [] : [])).join('\n\n') : '';
+      return puce(`${cle}/sequelle/${i}`, libelle, localisation, detail || null, ton);
     }
     case 'maladie': return puce(`${cle}/maladie/${f.id}/${i}`, refLabel('maladies', { id: f.id }),
       f.issue === 'perteLocalisee' && f.perdue ? t('ecran.maladie.perteLocalisee.perdue')

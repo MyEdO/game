@@ -666,7 +666,7 @@ function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuR
   }
   // POINT UNIQUE de retrait d'État → une Blessure critique dont tous les États associés sont tombés
   // est GUÉRIE (LDB 18 l.304) : octroie la cicatrice post-guérison (Blessure spectaculaire / Nez cassé, l.61/72).
-  settleHealedCriticals(c, cat);
+  a.push(...settleHealedCriticals(c, cat));
   solderLesCritiques(c, cat);
 }
 
@@ -703,7 +703,7 @@ function purgerEtats(c: Combatant, pred: (x: ConditionInstance) => boolean, a: A
   const avant = new Set(c.conditions.map((x) => x.id));
   inscriptible(c).conditions = c.conditions.filter((x) => !pred(x));
   sortirEtats(c, sortis, avant, (x) => !pred(x), a, cat);
-  settleHealedCriticals(c, cat);
+  a.push(...settleHealedCriticals(c, cat));
   solderLesCritiques(c, cat);
 }
 

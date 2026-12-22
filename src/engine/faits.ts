@@ -449,19 +449,43 @@ export interface FicheDeSequelle {
   unites: number;
 }
 
-/** Les séquelles posées ou guéries, à une Localisation. LDB 18 l.233-285 */
-export interface FaitDeSequelle extends FaitSurUneCible {
-  genre: 'sequelle';
-  /** Les fiches posées ou guéries, dans leur ordre ; jamais vide. */
+/** La séquelle d'un critique sans fiche de Traumatisme, par son libellé en donnée : membre désactivé, plaie qui se
+ *  rouvre (`criticals.json`). LDB 18 l.101, l.120, l.179 */
+export interface MarqueDeCritique {
+  marque: string;
+}
+
+/** Ce qui arrive à la convalescence d'une séquelle portée, en jours. */
+export type EtapeDeConvalescence =
+  /** LDB 18 l.231 ; `crb`, CRB 038 l.240 */
+  | { etape: 'remission'; crb?: true }
+  /** LDB 18 l.204 */
+  | { etape: 'reduite' }
+  /** LDB 18 l.222 */
+  | { etape: 'raccourcie'; jours: number; reste: number }
+  /** LDB 18 l.231 */
+  | { etape: 'diagnostiquee'; reste: number }
+  /** LDB 18 l.222 */
+  | { etape: 'soinManque' };
+
+/** Une pose : `fiches`, dans leur ordre, `valeur` leur nombre ; `cumul`, l'escalade : `nombre` unités de la fiche `de`
+ *  atteintes. LDB 18 l.251, l.273, l.277 */
+export interface PoseDeSequelle {
   fiches: readonly [FicheDeSequelle, ...FicheDeSequelle[]];
+  valeur: number;
+  cumul?: { nombre: number; de: string };
+}
+
+/** Les séquelles posées, guéries ou en convalescence, à une Localisation. LDB 18 l.192-285 */
+export type FaitDeSequelle = FaitSurUneCible & {
+  genre: 'sequelle';
   localisation: HitLocation;
   /** La silhouette de la cible, qui nomme sa Localisation. */
   forme?: BodyShape;
-  /** + le nombre de fiches posées, − le nombre de fiches guéries. */
-  valeur: number;
-  /** L'escalade : `nombre` unités de la fiche `de` atteintes. LDB 18 l.251, l.273, l.277 */
-  cumul?: { nombre: number; de: string };
-}
+} & (
+  | PoseDeSequelle
+  | { fiches: readonly [FicheDeSequelle | MarqueDeCritique]; valeur: -1 }
+  | { fiches: readonly [FicheDeSequelle | MarqueDeCritique]; valeur: 0; convalescence: EtapeDeConvalescence });
 
 /** Ce qui arrive à une maladie portée ; `vers`, id de la maladie qui la remplace (`maladies.json`). */
 export type IssueDeMaladie =

@@ -67,6 +67,7 @@ export {
   type FaitApplique,
   type ObjetPossede,
   type FaitDeBlessures,
+  type EtapeDeConvalescence,
   type FaitDeSequelle,
   type FaitDeDureeDeMaladie,
   type FaitDIvresse,

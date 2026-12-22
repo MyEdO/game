@@ -3032,7 +3032,7 @@ function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladresse?: num
     } else if (ph.mode === 'maladie') log.push(...traiterLaMaladie(target, ph.success, st.catalogue));
     else if (ph.mode === 'incision') log.push(...inciserLeSymptome(target, ph.success, battleRng(), st.catalogue));
     else {
-      log.push(...treatTrauma(target, dr, ph.success, st.catalogue).map((l) => ligneDeTexte(l)));
+      log.push(...treatTrauma(target, dr, ph.success, st.catalogue));
       if (ph.success) log.push(...panserLaPlaie(target)); // CRB 038 l.31
     }
     if (deMaladresse !== undefined) maladresseDeSoin(target, deMaladresse, log, st.catalogue);

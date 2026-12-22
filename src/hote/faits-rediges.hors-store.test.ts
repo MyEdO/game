@@ -67,6 +67,15 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'main-bras-ampute', unites: 1 }], localisation: 'brasD', valeur: 1, cumul: { nombre: 4, de: 'doigt-ampute' } }, 'Cobaye : Main/bras amputé (Bras droit) — plus d’arme à deux mains (4 × Doigts amputés).'],
   // LDB 18 l.222 ; LDB 43 l.97
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', forme: 'humanoide', valeur: -1 }, 'Cobaye guérit de : Déchirure musculaire (Mineure) (Bras gauche).'],
+  // LDB 18 l.120, l.179
+  [{ genre: 'sequelle', ...sur, fiches: [{ marque: 'Genou démis' }], localisation: 'jambeD', valeur: -1 }, 'Cobaye guérit de : Genou démis (Jambe droite).'],
+  // LDB 18 l.204, l.222, l.231 ; CRB 038 l.240
+  [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-jambe-majeure', unites: 1 }], localisation: 'jambeD', valeur: 0, convalescence: { etape: 'remission' } }, 'Cobaye : Déchirure musculaire (Majeure) (Jambe droite) entre en rémission partielle (−10).'],
+  [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-jambe-majeure', unites: 1 }], localisation: 'jambeD', valeur: 0, convalescence: { etape: 'remission', crb: true } }, 'Cobaye : Déchirure musculaire (Majeure) (Jambe droite) entre en rémission partielle (−1 DR aux Tests sollicitant la zone).'],
+  [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'fracture-bras-mineure', unites: 1 }], localisation: 'brasD', forme: 'quadrupede', valeur: 0, convalescence: { etape: 'reduite' } }, 'Cobaye : Fracture (Mineure) (Membre antérieur droit) est réduite et bandée, elle se ressoudera proprement.'],
+  [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', valeur: 0, convalescence: { etape: 'raccourcie', jours: 1, reste: 22 } }, 'Cobaye : la Guérison raccourcit de 1 jour la convalescence de Déchirure musculaire (Mineure) (Bras gauche), reste 22.'],
+  [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-jambe-majeure', unites: 1 }], localisation: 'jambeD', valeur: 0, convalescence: { etape: 'diagnostiquee', reste: 40 } }, 'Cobaye : Déchirure musculaire (Majeure) (Jambe droite) demande encore 40 jours avant de pouvoir réutiliser ce membre.'],
+  [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', valeur: 0, convalescence: { etape: 'soinManque' } }, 'Cobaye : le traitement de Déchirure musculaire (Mineure) (Bras gauche) échoue, le mal suivra son cours.'],
   // EDOC 08 l.104
   [{ genre: 'effet', ...sur, op: { op: 'aggravateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' }, severity: 'grave' }, valeur: 1 }, 'Cobaye voit le symptôme Fièvre devenir Grave (Pneumonie).', 'Pneumonie'],
   // LDB 18 l.305-311 ; AA 07 l.125
@@ -217,6 +226,7 @@ describe('le ton d’une conséquence de maladie, de soin, d’alcool, de chute 
     ['ivresse dissipée', { genre: 'ivresse', ...sur, valeur: -1, duree: { minutes: 420 } }, 'reussite'],
     ['séquelle posée', sequelle(1), 'echec'],
     ['séquelle guérie', sequelle(-1), 'reussite'],
+    ['convalescence raccourcie', { genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasD', valeur: 0, convalescence: { etape: 'raccourcie', jours: 2, reste: 20 } }, 'neutre'],
     ['Aide Médicale reçue', { genre: 'aideMedicale', ...sur, valeur: 1 }, 'reussite'],
     ['chute', { genre: 'chute', ...sur, valeur: 4 }, 'echec'],
     ['objet réparé', { genre: 'objet', ...sur, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'reparee', valeur: 1 }, 'reussite'],
@@ -260,6 +270,8 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
       { genre: 'ivresse', ...lui, valeur: 1, total: 4 },
       { genre: 'ivresse', ...lui, valeur: -1, duree: { minutes: 420 } },
       { genre: 'sequelle', ...lui, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', forme: 'humanoide', valeur: -1 },
+      { genre: 'sequelle', ...lui, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', valeur: 0, convalescence: { etape: 'raccourcie', jours: 4, reste: 22 } },
+      { genre: 'sequelle', ...lui, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', valeur: 0, convalescence: { etape: 'soinManque' } },
       { genre: 'privation', ...lui, besoin: 'froid', valeur: 1, aggrave: true },
       { genre: 'privation', ...lui, besoin: 'air', valeur: 0, souffle: 10 },
       { genre: 'privation', ...lui, besoin: 'air', valeur: 1 },
@@ -286,6 +298,8 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
       ['Ivresse', '−30', null, 'echec'],
       ['Ivresse', 'dissipée dans 7 heures', null, 'reussite'],
       ['Déchirure musculaire (Mineure)', 'Bras gauche', null, 'reussite'],
+      ['Déchirure musculaire (Mineure) (Bras gauche)', '−4 j (reste 22 j)', null, 'neutre'],
+      ['Déchirure musculaire (Mineure) (Bras gauche)', 'soin manqué', null, 'neutre'],
       ['Exposition (froid)', '+1', null, 'echec'],
       ['Suffocation', '10 s d’air', null, 'neutre'],
       ['Suffocation', '+1', null, 'echec'],

@@ -4,7 +4,7 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 import { desDuTest } from './dice.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
-import { removeSurgicalTrauma } from './trauma';
+import { removeSurgicalTrauma, surgeryTraumas } from './trauma';
 
 const source = { book: 'core-rulebook-5e', page: 175 };
 const catalogue = catalogueDeTest({
@@ -21,7 +21,7 @@ it('la perte bilatérale laisse une seule plaie au Corps, distincte des séquell
   const c = combattantDeTest();
   applyOps(c, [{ op: 'amputer', sequels, loc: 'corps', partieDeJambe: 'jambe', deuxJambes: true }], contexte);
   expect(c.traumas?.filter((t) => t.needsSurgery)).toMatchObject([{ location: 'corps' }]);
-  removeSurgicalTrauma(c);
+  removeSurgicalTrauma(c, surgeryTraumas(c)[0].uid);
   expect(c.traumas).toMatchObject([{ location: 'jambeG', partieDeJambe: 'jambe' }, { location: 'jambeD', partieDeJambe: 'jambe' }]);
 });
 
@@ -30,7 +30,7 @@ it('la perte du pied se distingue de celle de la jambe au même endroit', () => 
   for (const partieDeJambe of ['pied', 'jambe'] as const) {
     const c = combattantDeTest();
     applyOps(c, [{ op: 'amputer', sequels, loc: 'jambeG', partieDeJambe }], contexte);
-    removeSurgicalTrauma(c);
+    removeSurgicalTrauma(c, surgeryTraumas(c)[0].uid);
     expect(c.traumas).toMatchObject([{ location: 'jambeG', partieDeJambe }]);
   }
 });

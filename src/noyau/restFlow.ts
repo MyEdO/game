@@ -1459,11 +1459,9 @@ export const TABLES = {
     }),
     // LDB 09 l.485 ; #253 ; #6849
     dessoulage: bandeDeNuit((get, _set, _band, row, hero) => ({ applique: dessouler(hero, get().gameTime, row.result!.sl, get().catalogue) })),
-    'convalescence-fracture': bandeDeNuit((get, _set, _band, row, hero) => {
-      const applique: Applique = [];
-      const lignes = applyFractureEnd(hero, row.result!.success, String(row.meta?.severity ?? 'mineur'), String(row.meta?.location ?? ''), String(row.meta?.traumaLabel ?? t('rf.fractureFallback')), get().catalogue, applique, row.meta?.crb === true ? true : undefined);
-      return { applique: [...applique, ...lignes.map((x) => ligneDeTexte(x))] };
-    }),
+    'convalescence-fracture': bandeDeNuit((get, _set, _band, row, hero) => ({
+      applique: applyFractureEnd(hero, row.result!.success, String(row.meta?.severity ?? 'mineur'), String(row.meta?.location ?? ''), get().catalogue, row.meta?.crb === true ? true : undefined),
+    })),
     'plaie-ouverte': bandeDeNuit(denouerLaPlaie),
     'infection-plaie': bandeDeNuit(denouerLaPlaie),
     'duree-infection': (get, _set, step, hero, ctx) => {

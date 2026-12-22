@@ -46,6 +46,7 @@ import {
   type FaitApplique,
   type ObjetPossede,
   type FaitDeBlessures,
+  type EtapeDeConvalescence,
   type FaitDeSequelle,
   type FaitDeDureeDeMaladie,
   type FaitDIvresse,
@@ -1075,13 +1076,29 @@ function effetDeLaFiche(fiche: string): string {
   return [...chiffres, ...autres].join(' · ');
 }
 
+/** Le libellé de ce qu'un fait de séquelle nomme : sa fiche, ou la marque de son critique. */
+export const libelleDuTraumatisme = (x: FaitDeSequelle['fiches'][number]): string =>
+  ('marque' in x ? x.marque : libelleDeSequelle(traumaFicheById(x.fiche)));
+
+/** La phrase d'une étape de convalescence. LDB 18 l.204, l.222, l.231 ; CRB 038 l.240 */
+function texteDeConvalescence(e: EtapeDeConvalescence, de: { name: string; label: string; loc: string }): string {
+  switch (e.etape) {
+    case 'remission': return t(e.crb ? 'tra.remissionCrb' : 'tra.remission', de);
+    case 'reduite': return t('tra.fractureSet', de);
+    case 'raccourcie': return t('tra.recoveryShortened', { ...de, jours: e.jours, s: pluriel(e.jours), reste: e.reste });
+    case 'diagnostiquee': return t('tra.tornDiagnosed', { ...de, reste: e.reste, s: pluriel(e.reste) });
+    case 'soinManque': return t('tra.treatFailed', de);
+  }
+}
+
 /** La phrase d'une pose de séquelles, ses fiches jointes, chacune précédée de ses unités au-delà d'une ; d'une escalade,
  *  la séquelle atteinte, son effet et ce qui l'atteint (LDB 18 l.251, l.273, l.277). */
 function texteDeSequelle(f: FaitDeSequelle, name: string): string {
   const loc = locationLabel(f.localisation, f.forme);
-  if (f.valeur < 0) return t('tra.recovered', { name, label: listeEt(f.fiches.map(({ fiche }) => libelleDeSequelle(traumaFicheById(fiche)))), loc });
-  if (!f.cumul) {
-    const label = listeEt(f.fiches.map(({ fiche, unites }) => `${unites > 1 ? t('op.sequelle.unites', { n: unites }) : ''}${libelleDeSequelle(traumaFicheById(fiche))}`));
+  if ('convalescence' in f) return texteDeConvalescence(f.convalescence, { name, label: libelleDuTraumatisme(f.fiches[0]), loc });
+  if (f.valeur < 0) return t('tra.recovered', { name, label: listeEt(f.fiches.map(libelleDuTraumatisme)), loc });
+  if (!('cumul' in f && f.cumul)) {
+    const label = listeEt(f.fiches.map((x) => `${'unites' in x && x.unites > 1 ? t('op.sequelle.unites', { n: x.unites }) : ''}${libelleDuTraumatisme(x)}`));
     return t('op.sequelle', { name, label, loc });
   }
   const [{ fiche: atteinte }] = f.fiches;

@@ -11,7 +11,7 @@
  * pistoles) : débit au lancer ; arrêter une opération jamais commencée rembourse.
  */
 import { drDuSoin } from './drDuSoin';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
 import { locationLabel, type Combatant } from '../engine/types';
 import type { IdDePlaieDeLOperation } from './designations';
 import { garanti } from '../lib/garanti';
@@ -199,8 +199,8 @@ function poursuivreLOperation(get: Get, set: Set): void {
   const log: EntreeDuJournal[] = [];
   set({ medic: { ...m, surgery: undefined } });
   if (sg.kind === 'reeducation') {
-    const { critiqueId, penalty, log: recLog } = recoverDisabledLimb(patient, sg.traumaUid);
-    log.push(...recLog.map((l) => ligneDeTexte(l)));
+    const { critiqueId, penalty, log: recLog } = recoverDisabledLimb(patient, garanti(sg.traumaUid, patient.id, 'membre de la rééducation'));
+    log.push(...recLog);
     // `defaultUntilTime` : la même échéance à toutes les ops sans durée propre.
     if (penalty.length) {
       const { gameTime: now, forgerUnId: idNeuf, catalogue } = get();
@@ -223,7 +223,7 @@ function reparerLaPlaie(get: Get, patient: Combatant, sg: NonNullable<MedicState
   const critiqueId = sg.traumaUid
     ? patient.traumas?.find((t) => t.uid === sg.traumaUid)?.critiqueId ?? null
     : undefined;
-  if (sg.traumaUid) log.push(...removeSurgicalTrauma(patient, sg.traumaUid, get().catalogue).map((l) => ligneDeTexte(l)));
+  if (sg.traumaUid) log.push(...removeSurgicalTrauma(patient, sg.traumaUid, get().catalogue));
   log.push(...releaseConditionLocks(patient, 'surgery', get().catalogue, critiqueId)); // LDB 18
 }
 

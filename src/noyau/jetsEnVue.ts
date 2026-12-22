@@ -105,6 +105,7 @@ import {
   type PrixDuNegoce,
   type RaisonDEquipage,
   type FaitDeChute,
+  type EtapeDeConvalescence,
 } from '../engine/faits';
 import type { SensDuPrix } from '../engine/bargain';
 import { faitDuGainDeCorruption, gainDeLExposition } from './corruptionFlow';
@@ -365,17 +366,20 @@ export interface DetailDePrivation {
 
 /**
  * @contrat Vue
- * Le détail d'une conséquence de genre `sequelle`. LDB 18 l.233-285
+ * Le détail d'une conséquence de genre `sequelle`. LDB 18 l.192-285
  */
 export interface DetailDeSequelle {
-  /** Les fiches de Traumatisme posées ou guéries, dans leur ordre, et leurs unités. */
-  fiches: readonly { fiche: string; unites: number }[];
+  /** Les fiches de Traumatisme posées, guéries ou en convalescence, dans leur ordre, et leurs unités ; `marque` : le libellé
+   *  d'une séquelle de critique sans fiche. */
+  fiches: readonly ({ fiche: string; unites: number } | { marque: string })[];
   /** La Localisation de la séquelle. */
   localisation: HitLocation;
   /** La silhouette du porteur, qui nomme la Localisation. */
   forme?: BodyShape;
   /** L'escalade qui la pose : `nombre` unités de la fiche `de` atteintes. */
   cumul?: { nombre: number; de: string };
+  /** L'étape de sa convalescence, `jours` ôtés et `reste` à courir. LDB 18 l.204, l.222, l.231 */
+  convalescence?: { etape: EtapeDeConvalescence['etape']; jours?: number; reste?: number; crb?: true };
 }
 
 /**
@@ -653,7 +657,7 @@ export interface ConsequenceEnVue {
    *  points de pourcentage d'un prix, −1 d'un objet entamé, brisé ou perdu, +1 d'un objet réparé, nombre d'objets reçus,
    *  +1 d'une affliction psychologique où il tombe ou d'un trauma subi et −1 de celle dont il sort,
    *  +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort,
-   *  +N fiches d'une pose de séquelles et −N fiches guéries, +1 d'une maladie contractée, +1 d'une mutation acquise,
+   *  +N fiches d'une pose de séquelles, −N fiches guéries et 0 d'une étape de convalescence, +1 d'une maladie contractée, +1 d'une mutation acquise,
    *  +1 d'un cavalier qui enfourche sa monture et −1 de celui qui la quitte, jours signés de la Durée d'une
    *  maladie allongée ou raccourcie, +1 d'une Aide Médicale reçue, +1 d'un Test de Résistance à l'alcool raté, −1 d'une
    *  ivresse dissipée, −1 d'un effet actif qui prend fin, 0 d'un effet prolongé, mètres d'une chute), ou l'id de ce que

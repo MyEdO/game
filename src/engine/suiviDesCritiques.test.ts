@@ -82,7 +82,7 @@ describe('Guérison par occurrence de Blessure critique', () => {
     ], critiqueId);
     poserLEtat(c, 'cumulable', 1, cat, { pose: { critiqueId } });
     cloreLeCritique(c, critiqueId, cat);
-    removeSurgicalTrauma(c, c.traumas?.[0].uid, cat);
+    removeSurgicalTrauma(c, c.traumas![0].uid, cat);
     tickTraumaRecovery(c, 1, () => { throw new Error('Test inattendu'); }, cat);
     expect(c.criticalWounds).toBe(5);
     retirerLEtat(c, 'cumulable', 1, cat);
@@ -98,7 +98,7 @@ describe('Guérison par occurrence de Blessure critique', () => {
     const id = ouvrirLeCritique(c, 'rang', jeu);
     poserLesSequelles(c, [{ label: 'Bras', location: 'brasG', drCible: 2, recoveryPenalty: [{ op: 'testMod', amount: -10 }] }], id);
     cloreLeCritique(c, id, cat);
-    const { critiqueId, penalty } = recoverDisabledLimb(c);
+    const { critiqueId, penalty } = recoverDisabledLimb(c, c.traumas![0].uid);
     applyOps(c, penalty, { ...ctx, critiqueId, defaultDurationRounds: 2 });
     solderLesCritiques(c, cat);
     expect(c.criticalWounds).toBe(5);
