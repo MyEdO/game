@@ -164,7 +164,7 @@ async function interlude(page, clic) {
     await clic('.vue [data-zone="fenetre.gestes"] .plaque.armee, .vue [data-zone="fenetre.corps"] .plaque.armee')
   }
   await clic('[data-id^="repit/achats/"]')
-  await clic('[data-zone="fenetre.gestes"] [data-id^="fenetreFermer"]')
+  await clic('.vue [data-id^="fenetreFermer"]')
   await clic(avancer)
   await page.locator('.case-du-heros[data-membre-du-lieu]').first().click()
   await clic('[data-service="banque"]')
