@@ -12,7 +12,7 @@ import { clouer, sceau } from './marques';
 import { etiquette, nom, sousTitre } from './textes';
 
 /** Une case du bandeau : le `portrait` d'un héros (rendu), son nom, ce qu'il est (`sous`), ses Blessures (leur `texte`
- *  et leur `part`) ; `choisi` : sa fiche est ouverte ; `marques` : ce qui l'affecte (`pucesEnLigne`), sous ses Blessures, ou, les cases serrées ou `enTete`, à la place de `sous` ; `bourse`, sa bourse sous elles ; `suite` : ce que l'écran dit de lui ensuite (HTML
+ *  et leur `part`) ; `choisi` : sa fiche est ouverte ; `marques` : ce qui l'affecte (`pucesEnLigne`), sous ses Blessures, ou, les cases serrées ou `enTete`, à la place de `sous` ; `bourse`, sa bourse sous elles, ou, les cases serrées et rien ne l'affectant, à la place de `sous` ; `suite` : ce que l'écran dit de lui ensuite (HTML
  *  rendu) ; `dit`, ce que le héros fait (HTML), sous son dessin s'il en a un, ou, `mal`, ce dont il souffre, sous son sceau ; `attrs` : ceux de la case, son geste ; `apercu` : ce que son survol montre, à la place de son nom entier. */
 interface CaseDuBandeau { portrait: string; nom: string; sous: string; blessures?: { texte: string; part: number }; choisi?: boolean; marques?: string; enTete?: boolean; bourse?: Puce; dit?: { icone?: DessinDIcone; texte: string; mal?: true }; suite?: string; attrs?: string; apercu?: Apercu }
 
@@ -25,11 +25,12 @@ const CASES = 4;
  *  rangées de cases serrées, et le reste en défilant ; `ruban`, son titre. */
 export const bandeauDuGroupe = (cases: readonly CaseDuBandeau[], { ruban: titre = '' } = {}): string => {
   const serrees = cases.length > CASES;
+  const enBourse = (b: Puce) => `<div class="bourse"><span class="rubrique">${esc(b.libelle)}</span><b class="chiffres">${esc(b.valeur ?? '')}</b></div>`;
   const heros = cases.map((c) => `
   <div class="case-du-heros${c.choisi ? ' choisi' : ''}${c.enTete ? ' en-tete' : ''}"${c.attrs ? ` ${c.attrs}` : ''}${apercuDe(c.apercu)} data-primitive="bandeauDuGroupe">${c.portrait}
     <div class="qui"${c.apercu ? '' : ` data-bulle="${c.nom}"`}>${nom({ texte: c.nom, cle: `héros ${c.nom}` })}
-      <div class="l2">${((serrees || c.enTete) && c.marques) || sousTitre({ texte: c.sous })}${c.blessures ? `<span class="pv chiffres">${c.blessures.texte}</span>` : ''}</div>
-      ${c.blessures ? jauge(c.blessures.part) : ''}${(!serrees && !c.enTete && c.marques) || ''}${c.bourse ? `<div class="bourse"><span class="rubrique">${esc(c.bourse.libelle)}</span><b class="chiffres">${esc(c.bourse.valeur ?? '')}</b></div>` : ''}${c.dit ? `<div class="dit">${c.dit.icone ? (c.dit.mal ? sceau(c.dit.icone) : rond(c.dit.icone, c.dit.texte, '', 'menu', { arme: true, marque: true })) : ''}<p>${c.dit.texte}</p></div>` : ''}${c.suite ?? ''}
+      <div class="l2">${((serrees || c.enTete) && c.marques) || (serrees && c.bourse ? enBourse(c.bourse) : sousTitre({ texte: c.sous }))}${c.blessures ? `<span class="pv chiffres">${c.blessures.texte}</span>` : ''}</div>
+      ${c.blessures ? jauge(c.blessures.part) : ''}${(!serrees && !c.enTete && c.marques) || ''}${c.bourse && (!serrees || c.marques) ? enBourse(c.bourse) : ''}${c.dit ? `<div class="dit">${c.dit.icone ? (c.dit.mal ? sceau(c.dit.icone) : rond(c.dit.icone, c.dit.texte, '', 'menu', { arme: true, marque: true })) : ''}<p>${c.dit.texte}</p></div>` : ''}${c.suite ?? ''}
     </div>
   </div>`);
   const rangee = serrees
@@ -52,7 +53,7 @@ const caseDuHeros = (e: Entite, d: DessinsDeLHote, taille: 'grand' | 'petit', ic
   const fiche = e.elements.find((x) => x.type === 'bouton' && x.id.startsWith('fiche/'));
   const choisi = ici.choisi ?? (fiche?.type === 'bouton' && fiche.presse);
   const joueur = e.elements.find((x): x is Ligne => x.type === 'ligne' && !!x.joueur)?.joueur;
-  const bourse = e.elements.find((x): x is Puce => x.type === 'puce' && x.id === 'bourse');
+  const bourse = e.elements.find((x): x is Puce => x.type === 'puce' && x.id === 'bourse') ?? e.bourse;
   const attend = role?.texte ?? ici.attend;
   const suite = e.elements.filter((x) => dansLaCarte(x) && x.type !== 'puce' && x !== visage && x !== carriere && x !== role && x !== blessures && x !== fiche && !('joueur' in x));
   return {

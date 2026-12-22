@@ -183,6 +183,8 @@ export interface Jet {
  *  champs, Godot non (`ChampDuKit`). */
 export interface Entite {
   type: 'entite'; id: string; ton: Ton; nom: string; elements: Element[]; page?: Entite;
+  /** sa bourse et ce qu'elle contient ; absente : l'écran ne la montre pas, ou elle est à ses éléments. */
+  bourse?: ChampDuKit<Puce>;
   /** les armes qu'il tient, une puce par main ; absent : il n'en tient aucune. */
   arme?: ChampDuKit<Puce[]>;
   /** les réserves qu'il peut dépenser sur un Test (`Jet.reserves`). */
@@ -288,7 +290,7 @@ export interface Bouton {
    *  (`ecrans`) ou le retour au lieu (`retour`). Le kit le rend, Godot non (`ChampDuKit`). */
   place?: ChampDuKit<'action' | 'situation' | 'gestes' | 'outils' | 'champ' | 'etat' | 'fin' | 'ecrans' | 'retour'>;
   /** l'id de ce où s'ancre l'offre qu'il joue : l'entité du champ de sa pastille (`place` `champ`), l'État de l'actif
-   *  (`place` `etat`). Le kit le rend, Godot non (`ChampDuKit`). */
+   *  (`place` `etat`), le lieu de la carte où mène un départ. Le kit le rend, Godot non (`ChampDuKit`). */
   sur?: ChampDuKit<string>;
   /** le lieu de la ville où l'interlude le joue (`LieuDuGeste`). */
   lieu?: ChampDuKit<LieuDuGeste>;
@@ -298,6 +300,8 @@ export interface Bouton {
   exige?: ChampDuKit<string>;
   /** le prix de ce qu'il choisit. */
   prix?: ChampDuKit<string>;
+  /** les classes de place d'un départ payant, un départ chacune, son `prix` par tête, de la moins chère à la plus chère. */
+  classes?: ChampDuKit<Bouton[]>;
   /** la charge du porteur qu'il choisit, sa place libre en texte. */
   jauge?: ChampDuKit<Jauge>;
 }
@@ -415,6 +419,10 @@ export interface PointDuPlan {
   /** La direction unitaire où sort le bout d'une route posé au bord du plan (`LieuDuPlan.sortie`), en flèche à la
    *  place d'un symbole ; absente : un lieu. MyEdO/game#7024 */
   sortie?: LieuDuPlan['sortie'];
+  /** Le dessin du lieu au registre des icônes, celui de son premier établissement. */
+  dessin?: ChampDuKit<string>;
+  /** Ce qu'est le lieu : le libellé de sa Taille, sinon son premier établissement ; vide sans l'un ni l'autre. */
+  nature?: ChampDuKit<string>;
 }
 
 /** Ce qu'un point du plan montre à un niveau de zoom : l'échelle de son symbole, en largeurs de `Plan.symbole`
@@ -446,6 +454,8 @@ export interface TraitDuPlan { id: string; de: string; vers: string; trace: Rout
 export interface Plan {
   type: 'plan';
   id: string;
+  /** Le nom de la carte. */
+  nom?: ChampDuKit<string>;
   points: PointDuPlan[];
   traits: TraitDuPlan[];
   unites?: number;

@@ -6,7 +6,7 @@
  * joue (`../../outils.md`, section `coop-la-main`).
  */
 import type { Bouton, Element, Entite, JoueurDuSalon } from '../../../../../../src/hote/elements.ts';
-import { groupeAuBandeau, type Id } from './compagnie.ts';
+import { BOURSES, groupeAuBandeau, type Id } from './compagnie.ts';
 import { bouton, choix, entite, ligne, puce } from './elements.ts';
 import { achat, brouillon, cargaison, commerce, offre, parts, porteur, voie } from './negoce.ts';
 import type { Commerce, Ecran } from './maquette.ts';
@@ -55,7 +55,6 @@ const LOT: Entite = {
   ]),
 };
 const JOUEURS: Record<Id, Partial<JoueurDuSalon>> = { bjorn: { nom: 'Karl', hote: true }, mira: { nom: 'Lena', vous: true }, aldric: { nom: 'Karl', hote: true }, greta: { nom: 'Otto', absent: true } };
-const BOURSES: Record<Id, string> = { bjorn: '14/–', mira: '9/– 4 sc', aldric: '2 CO 6/–', greta: '1 CO 3/–' };
 
 export default {
   etats: [

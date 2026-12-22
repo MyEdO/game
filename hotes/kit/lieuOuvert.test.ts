@@ -76,7 +76,7 @@ describe('lieuOuvert', () => {
     expect(ouvert.querySelector('[data-volet="journal"]')!.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('la fenêtre du lieu fermée, le groupe sur place garde le nom du lieu et ses gestes ; la carte du monde ne montre que les départs', () => {
+  it('la fenêtre du lieu fermée, le groupe sur place garde le nom du lieu et ses gestes, et sans eux aucun panneau vide', () => {
     const zones = { 'fenetre.gestes': [], 'groupe.heros': [], 'carnet.titre': [], 'exploration.gestes': [bouton('exploration/0', 'Le lieu', 'ouvrirLeLieu')], 'groupe.gestes': [bouton('creation', 'Nouveau héros', 'creer')] };
     const page = document.createElement('main');
     const montre = (z: Parameters<typeof lieuOuvert>[0]) => {
@@ -85,8 +85,7 @@ describe('lieuOuvert', () => {
     };
     expect(montre({ ...zones, 'fenetre.titre': [], 'fenetre.corps': [] })).toEqual(['Le bourg', ['Le lieu', 'Nouveau héros']]);
     expect(page.textContent).not.toContain('Aucun service');
-    expect(montre({ ...zones, 'fenetre.titre': [ligne('titre', 'Carte du monde')], 'fenetre.corps': [trajet('a', 'Le port', '2 km', [bouton('pied', 'À pied', 'partirEnVoyage')])] })).toEqual(['Carte du monde', ['À pied']]);
-    expect(montre({ ...zones, 'fenetre.titre': [ligne('titre', 'Carte du monde')], 'fenetre.corps': [] })).toEqual(['Carte du monde', []]);
-    expect(page.querySelector('.sur-place'), 'sans départ, aucun panneau vide').toBeNull();
+    expect(montre({ ...zones, 'exploration.gestes': [], 'groupe.gestes': [], 'fenetre.titre': [], 'fenetre.corps': [] })).toEqual(['Le bourg', []]);
+    expect(page.querySelector('.sur-place'), 'sans geste, aucun panneau vide').toBeNull();
   });
 });

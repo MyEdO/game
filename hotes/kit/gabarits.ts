@@ -42,6 +42,7 @@ import { SAUVEGARDES, sauvegardes } from './sauvegardes';
 import { COMMERCE, commerce, type TenueDuCommerce } from './commerce';
 import { ESCALE, escale, type CarteDeLEscale } from './escale';
 import { TRAJET, trajet } from './trajet';
+import { CARTE_DU_MONDE, carteDuMonde, type TenueDeLaCarte } from './carteDuMonde';
 import { NUIT, nuit, type TenueDeLaNuit } from './nuit';
 import { BORD, bord, type TenueDuBord } from './bord';
 import { SOINS, soins } from './soins';
@@ -96,7 +97,7 @@ export interface Gabarit {
  *  sauvegarde (`sauvegardes`), un feuillet chacun. `salon` : le salon de la partie en ligne (`salon`), la tablée entre ses deux volets. `seance` : la fin de séance (`finDeSeance`), un feuillet par héros. `chapitre` : le chapitre qui s'ouvre ou se clôt (`chapitre`), sur son carton.
  *  `soins` : les soins hors combat (`soins`), le praticien, la page du patient et, le soin demandé (`auJet`), son jet.
  *  `commerce` : la halle, le port et ses services (`commerce`), la scène du service ouvert et la page de ce que l'on y compose ou traite.
- *  `escale` : le lieu où l'on arrive (`escale`), qui s'y tient, sa carte et ses départs. `trajet` : la journée de route, de descente ou en mer (`trajet`), son récit, sa carte, son navire, sa frise, et ce qui l'arrête. `nuit` : la halte, l'auberge et les jeux de sa salle (`nuit`), qui dort où et ce que la nuit coûte. `bord` : les postes de bord et la semaine en mer (`bord`), qui l'on y affecte.
+ *  `escale` : le lieu où l'on arrive (`escale`), qui s'y tient, sa carte et ses départs. `trajet` : la journée de route, de descente ou en mer (`trajet`), son récit, sa carte, son navire, sa frise, et ce qui l'arrête. `carteDuMonde` : la carte ouverte (`carteDuMonde`), où aller, par quel moyen et à quel prix. `nuit` : la halte, l'auberge et les jeux de sa salle (`nuit`), qui dort où et ce que la nuit coûte. `bord` : les postes de bord et la semaine en mer (`bord`), qui l'on y affecte.
  *  `exploration` : le lieu où le groupe se tient (`exploration`), ce qu'il y a à portée, et ce qui tient la main : la conversation, un document, une fouille, un jet ou un choix. `accueil` : l'écran titre (`ecranTitre`), devant toute partie. `menu` : le menu de la partie (`menuDeLaPartie`), la pause sur le jeu. `options` : les options (`ecranDesOptions`), les
  *  préférences et le registre des règles maison.
  *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
@@ -116,6 +117,7 @@ const GABARITS_PAR_ZONES = {
   commerce: COMMERCE,
   escale: ESCALE,
   trajet: TRAJET,
+  carteDuMonde: CARTE_DU_MONDE,
   nuit: NUIT,
   bord: BORD,
   accueil: ACCUEIL,
@@ -286,7 +288,7 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
-  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string | null }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & { carte?: CarteDeLEscale; postes?: boolean }];
+  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string | null }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaCarte & { carte?: CarteDeLEscale; postes?: boolean }];
 
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
  *  titre s'il en a un, au cartouche, ou en bannière d'issue (`issueAuxPlaces`) avec sa suite ; chaque cadre qui montre
@@ -317,6 +319,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (nom === 'commerce') return commerce(lues, d, o);
   if (nom === 'escale') return escale(lues, d, o);
   if (nom === 'trajet') return trajet(lues, d, o);
+  if (nom === 'carteDuMonde') return carteDuMonde(lues, d, o);
   if (nom === 'nuit') return nuit(lues, d, o);
   if (nom === 'bord') return bord(lues, d, o);
   if (nom === 'accueil') return ecranTitre(lues, d);

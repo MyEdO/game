@@ -5,14 +5,14 @@
 import type { Reserves } from './dome.ts';
 import type { Entite } from '../../../../../../src/hote/elements.ts';
 import { herosDuBandeau, ligne } from './elements.ts';
-import type { Combattant, Dit, HerosDuGroupe, Sous } from './maquette.ts';
+import type { Combattant, Dit, HerosDuGroupe } from './maquette.ts';
 
 export type Id = 'bjorn' | 'mira' | 'aldric' | 'greta';
-const HEROS: Record<Id, { nom: string; carriere: string; blessures: number; max: number; reserves: Reserves; bourse: Sous }> = {
-  bjorn: { nom: 'Bjorn', carriere: 'Chasseur', blessures: 16, max: 16, reserves: { chance: 3, resilience: 1, determination: 1 }, bourse: 168 },
-  mira: { nom: 'Mira', carriere: 'Éclaireuse', blessures: 11, max: 11, reserves: { chance: 2, resilience: 2, determination: 2 }, bourse: 112 },
-  aldric: { nom: 'Aldric', carriere: 'Érudit', blessures: 12, max: 12, reserves: { chance: 2, resilience: 1, determination: 1 }, bourse: 552 },
-  greta: { nom: 'Greta Hartmann', carriere: 'Soldate', blessures: 8, max: 14, reserves: { chance: 1, resilience: 2, determination: 2 }, bourse: 276 },
+const HEROS: Record<Id, { nom: string; carriere: string; blessures: number; max: number; reserves: Reserves }> = {
+  bjorn: { nom: 'Bjorn', carriere: 'Chasseur', blessures: 16, max: 16, reserves: { chance: 3, resilience: 1, determination: 1 } },
+  mira: { nom: 'Mira', carriere: 'Éclaireuse', blessures: 11, max: 11, reserves: { chance: 2, resilience: 2, determination: 2 } },
+  aldric: { nom: 'Aldric', carriere: 'Érudit', blessures: 12, max: 12, reserves: { chance: 2, resilience: 1, determination: 1 } },
+  greta: { nom: 'Greta Hartmann', carriere: 'Soldate', blessures: 8, max: 14, reserves: { chance: 1, resilience: 2, determination: 2 } },
 };
 const IDS: Id[] = ['bjorn', 'mira', 'aldric', 'greta'];
 
@@ -20,7 +20,7 @@ const IDS: Id[] = ['bjorn', 'mira', 'aldric', 'greta'];
 export const RESERVES = { bjorn: HEROS.bjorn.reserves, mira: HEROS.mira.reserves, aldric: HEROS.aldric.reserves, greta: HEROS.greta.reserves };
 
 /** La bourse de chaque héros. */
-export const BOURSES = { bjorn: HEROS.bjorn.bourse, mira: HEROS.mira.bourse, aldric: HEROS.aldric.bourse, greta: HEROS.greta.bourse };
+export const BOURSES: Record<Id, string> = { bjorn: '14/–', mira: '9/– 4 sc', aldric: '2 CO 6/–', greta: '1 CO 3/–' };
 
 /** Un héros comme les fenêtres le nomment. */
 const combattant = (id: Id): Combattant => ({ nom: HEROS[id].nom, buste: id, ennemi: false, blessures: HEROS[id].blessures, max: HEROS[id].max, etats: [] });

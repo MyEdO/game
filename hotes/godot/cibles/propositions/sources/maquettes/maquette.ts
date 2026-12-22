@@ -238,15 +238,14 @@ export type EtatDEdition = EtatDuKit<'edition'> & { zones: Pick<ZonesDeLEditeur,
  *  ou ce qui l'attend (une marque à poser), `sombre` quand rien ne le presse. */
 export type Dit = { id?: string; texte: string; mal?: true } | { attend: string; sombre?: true };
 
-/** Un héros du bandeau : son id (son buste), son nom, sa carrière, ses Blessures (sans elles, il se crée encore), sa
- *  bourse quand le lieu la montre, ce qu'il dit ; `choisi`. */
+/** Un héros du bandeau : son id (son buste), son nom, sa carrière, ses Blessures (sans elles, il se crée encore),
+ *  ce qu'il dit ; `choisi`. */
 export interface HerosDuGroupe {
   id: string;
   nom: string;
   carriere: string;
   blessures?: number;
   max?: number;
-  bourse?: Sous;
   dit?: Dit;
   choisi?: true;
 }
@@ -347,14 +346,6 @@ export type Interlude = EtatDuKit<'lieu', 'lieu-et-voyage'> & { decor: 'ville' }
 /** Une somme, en sous de cuivre (une couronne d'or vaut vingt pistoles, une pistole douze sous). */
 export type Sous = number;
 
-/** Le titre d'un lieu : son nom, ce qu'on y vit ; la date et le temps d'une halte. */
-export interface TitreDuLieu {
-  nom: string;
-  sous: string;
-  date?: { jour: number; mois: string };
-  meteo?: { temps: 'gel' | 'beau'; ciel: string };
-}
-
 /** Le rail des services d'un lieu : son titre, chaque service (son id, son nom), celui qui est ouvert, ce qu'il dit au
  *  pied. */
 export interface Rail {
@@ -417,41 +408,8 @@ export interface DecorDeScene {
 /** Une scène explorée, et ce qui s'y pose, au gabarit `exploration` du kit, sur son décor peint. */
 export type Exploration = EtatDuKit<'exploration', 'lieu-et-voyage'> & { decor: DecorDeScene };
 
-/** Un lieu connu sur la carte du monde : son id (son emplacement), son nom, ce qu'il est, sa distance ; `ici`, le groupe
- *  s'y tient ; `choisi`, la destination. */
-export interface LieuDuMonde {
-  id: string;
-  nom: string;
-  nature: string;
-  distance?: number;
-  ici?: true;
-  choisi?: true;
-}
-
-/** Un moyen d'aller à la destination : son id (son pictogramme), ses jours, ses nuits et où elles se passent, le prix d'une
- *  place dehors et dedans, par tête ; `pris`. */
-export interface MoyenDeVoyage {
-  id: 'diligence' | 'pied';
-  jours: number;
-  nuits: { nombre: number; a: 'auberge' | 'route' };
-  place?: { dehors: Sous; dedans: Sous };
-  pris?: true;
-}
-
-/** La carte du monde : le titre, les lieux connus, la destination (son nom, sa voie, son texte, ses étapes et la distance
- *  de chacune depuis la précédente, ses moyens, le geste qui part), le retour ; le groupe et ses bourses, ou la fenêtre qui
- *  prend sa place. */
-export interface CarteDuMonde {
-  nom: string;
-  gabarit: 'lieu-et-voyage';
-  decor: 'reikland';
-  titre: TitreDuLieu;
-  lieux: LieuDuMonde[];
-  destination: { nom: string; par: string; texte: string; etapes: { nom: string; km?: number }[]; moyens: MoyenDeVoyage[]; geste: Geste };
-  retour: string;
-  groupe: HerosDuGroupe[];
-  fenetre?: Fenetre;
-}
+/** La carte du monde au kit, sur le Reikland à l'encre. */
+export type CarteDuMonde = EtatDuKit<'carteDuMonde', 'lieu-et-voyage'> & { decor: 'reikland' };
 
 /* ───────── le héros : sa création, sa fiche, sa progression ───────── */
 

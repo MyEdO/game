@@ -407,16 +407,15 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même no
 | `EtatDeCombat<'combat'>` | `'tour'` | `gabarit` |
 | `IssueDuCombat` :505 | `'issue'` | `gabarit` |
 | `EtatDEdition` :516 | `'edition'` | `gabarit` |
-| `Poursuite` :601 | `'poursuite'` | `decor` `mer`, `foret` |
-| `Voyage` :669 | `'voyage'` | `decor` `route`, `fleuve`, `traversee` |
-| `Bord` :716 | `'bord'` | `decor` `bord` |
+| `Voyage`, poursuites comprises | `'voyage'` | **forme** : `'kit' in e`, le gabarit `trajet` du kit (`hotes/kit/trajet.ts`) devant son `decor` |
+| `Bord` | `'bord'` | **forme** : `'kit' in e`, le gabarit `bord` du kit (`hotes/kit/bord.ts`) devant son `decor` |
 | `BatailleDeMasse` :780 | `'bataille'` | `decor` `champ` |
 | `Interlude` | `'interlude'` | **forme** : `'kit' in e`, le gabarit `lieu` du kit (`hotes/kit/lieu.ts`), `decor` `ville` |
-| `Nuit` :997 | `'nuit'` | `decor` `auberge`, `taverne`, `bivouac` |
+| `Nuit` | `'nuit'` | **forme** : `'kit' in e`, le gabarit `nuit` du kit (`hotes/kit/nuit.ts`), `decor` `auberge`, `taverne`, `bivouac` |
 | `Soins` | `'soins'` | **forme** : `'kit' in e`, le gabarit `soins` du kit (`hotes/kit/soins.ts`), `decor` `cabinet`, `salle` |
 | `Commerce` | `'commerce'` | **forme** : `'kit' in e`, les gabarits `commerce` et `escale` du kit (`hotes/kit/commerce.ts`, `hotes/kit/escale.ts`), `decor` `halle`, `quai`, `relais` |
 | `Exploration` | `'exploration'` | **forme** : `'kit' in e`, le gabarit `exploration` du kit (`hotes/kit/exploration.ts`) devant son `decor` |
-| `CarteDuMonde` :1333 | `'carte-du-monde'` | `decor` `reikland` |
+| `CarteDuMonde` | `'carte-du-monde'` | **forme** : `'kit' in e`, le gabarit `carteDuMonde` du kit (`hotes/kit/carteDuMonde.ts`), `decor` `reikland` |
 | `EtatDuKit<'fiche'>`, dossier | `'dossier'` | **zones** : une entité `dossier/<uid>` dans `fiche.objet` (`GABARITS.fiche`), le dossier du kit (`hotes/kit/dossier.ts`) |
 | `EtatDuKit<'fiche'>` | `'fiche-du-heros'` | **forme** : `'kit' in e` (`HEROS_EN_FICHE`), le gabarit `fiche` du kit (`hotes/kit/fiche.ts`) |
 | `EtatDuKit<'parcours', 'fiche'>` | `'creation'` | **forme** : `'kit' in e` (`HEROS_EN_FICHE`), le gabarit `parcours` du kit (`hotes/kit/parcours.ts`) sur la table `CREATION` (`hotes/kit/creation.ts`) |

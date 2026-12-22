@@ -70,6 +70,7 @@ import {
   pursuitOf,
   taverneEnVue,
   fromBrass,
+  totalDesBourses,
   libelleDuStatut,
   faitsDeLEtape,
   tonDuFait,
@@ -720,11 +721,23 @@ export const libelleDuMode = (m: TrajetEnVue['modes'][number]): string =>
   [m.jours === null ? m.mode.nom : t('ecran.carte.mode', { mode: m.mode.nom, jours: m.jours }), ...(m.prix ? [formatMoney(m.prix)] : [])].join(' · ');
 
 /** Le départ d'un trajet, un choix (`id` : la route) titré de sa longueur : chacun de ses modes (`libelleDuMode`), pressé
- *  quand son ordre est déjà donné, fermé avec sa raison (`trajetEnEntite`). */
+ *  quand son ordre est déjà donné, fermé avec sa raison (`trajetEnEntite`) ; au kit, le lieu où il mène, son dessin, sa
+ *  durée et les classes de place qui s'y achètent. */
 const departDuTrajet = (tr: TrajetEnVue): Choix => ({
   type: 'choix', id: tr.route, ton: 'neutre', focus: false, refus: null, libelle: libelleDeDistance(tr.distance),
-  valeurs: tr.modes.map((m) => boutonDeGeste(m.mode.id, libelleDuMode(m), m.geste, m.refus, m.donne)),
+  valeurs: tr.modes.map((m) => ({
+    ...boutonDeGeste(m.mode.id, libelleDuMode(m), m.geste, m.refus, m.donne),
+    sur: tr.destination, dessin: m.mode.icone, couple: { rubrique: m.mode.nom, valeur: dureeDuMode(tr, m) },
+    ...(m.prix && { prix: formatMoney(m.prix) }),
+    ...(m.classes.length && { classes: m.classes.map((c) => ({ ...boutonDeGeste(c.id, c.nom, c.geste, c.refus), prix: formatMoney(c.prix) })) }),
+  })),
 });
+/** Les jours de route du mode `m` et les nuits qu'ils laissent en chemin, à l'auberge ou dehors ; vide sans devis. */
+function dureeDuMode(tr: TrajetEnVue, { jours }: TrajetEnVue['modes'][number]): string {
+  if (jours === null) return '';
+  const nuits = jours - 1;
+  return [t('ecran.carte.jours', { n: jours, s: pluriel(jours) }), ...(nuits ? [t(tr.auberges ? 'ecran.carte.nuitsALAuberge' : 'ecran.carte.nuitsEnRoute', { n: nuits, s: pluriel(nuits) })] : [])].join(' · ');
+}
 
 /** Le lieu `l` du plan `plan` en point du plan, sous l'`id` et le `nom` de son plan, à son `ton`, `elements` sous lui :
  *  sa position, son symbole ou sa sortie, et le rang du cartouche de son nom quand il porte un nom ; mis en page, à chaque niveau, son
@@ -738,6 +751,7 @@ const pointDuLieu = (plan: PlanDeLaCarte | PlanMisEnPage, l: LieuDuPlan | LieuMi
     ...(l.bandeau && nom && { bandeau: l.bandeau }),
     ...(l.embleme && { embleme: l.embleme }),
     ...(l.sortie && { sortie: l.sortie }),
+    ...('etablissements' in l && { ...(l.icone && { dessin: l.icone }), nature: l.taille ?? l.etablissements[0] ?? '' }),
     ...('echelleSansNom' in plan && 'apparition' in l && {
       auNiveau: plan.niveaux.map((_, n) => ({ echelle: marqueAuNiveau(plan, l, n)?.echelle ?? 1, etiquette: nom ? etiquetteAuNiveau(l, n) : null })),
     }),
@@ -790,7 +804,7 @@ function trajetsDeLaCarte(p: Projection): Element[] {
   const c = p.carte;
   if (!c) return [];
   return [
-    planDeLaCarte('carte/plan', c.plan),
+    { ...planDeLaCarte('carte/plan', c.plan), nom: c.nom },
     ...c.trajets.map(trajetEnEntite),
     ...(c.reprendre ? [boutonDeGeste('carte/reprendre', t('ecran.carte.reprendre'), c.reprendre, null)] : []),
   ];
@@ -1503,6 +1517,7 @@ function marche(p: Projection): Element[] {
 export function refaire(e: Element, f: (x: Element) => Element): Element {
   const parEnfant = (x: Element) => refaire(x, f);
   if (e.type === 'entite') return f({ ...e, elements: e.elements.map(parEnfant) });
+  if (e.type === 'bouton' && e.classes) return f({ ...e, classes: e.classes.map(parEnfant).filter((x): x is Bouton => x.type === 'bouton') });
   if (e.type === 'choix' || e.type === 'liste') return f({ ...e, valeurs: e.valeurs.map(parEnfant).filter((x): x is Bouton => x.type === 'bouton') });
   if (e.type === 'plan') return f({ ...e, points: e.points.map((p) => ({ ...p, elements: p.elements.map(parEnfant) })) });
   return f(e);
@@ -2043,12 +2058,13 @@ function gestesDesCartes(etat: Jeu, p: Projection, gestes: (Bouton | Choix | For
  *  en jauge, le bouton qui ouvre sa fiche, pressé quand elle est ouverte, qui la ferme alors, ses États en puces, ou sa mort, puis
  *  ce que la fenêtre dit de lui (`surLesCartes`) et les gestes qui le désignent (`gestesDesCartes`), `gestes` ; en `alerte` quand l'un d'eux a le
  *  focus : c'est à lui d'agir ; tant qu'aucune partie n'est en cours (`partieEnCours`), hors du repos, le bouton qui le renvoie,
- *  refusé par `refusDeRenvoyer`. */
-function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, ouverte: FicheOuverte | null, gestes: Map<string, Bouton[]>, parHeros: Map<string, Element[]>): Entite[] {
+ *  refusé par `refusDeRenvoyer` ; `bourses`, chacun porte la sienne. */
+function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, ouverte: FicheOuverte | null, gestes: Map<string, Bouton[]>, parHeros: Map<string, Element[]>, bourses: boolean): Entite[] {
   return etat.party.map((h): Entite => {
     const f = garanti(enTeteDuPorteur(etat, h.id), h.id, 'héros du groupe');
     const presse = ouverte?.porteur === h.id;
     return {
+      ...(bourses && { bourse: puce('bourse', t('ecran.bourse'), formatMoney(totalDesBourses([h]))) }),
       type: 'entite', id: `heros/${h.id}`, ton: (gestes.get(h.id) ?? []).some((g) => g.focus) ? 'alerte' : 'neutre', nom: f.nom,
       elements: [
         { type: 'portrait', id: 'portrait', combattant: h.id },
@@ -2184,7 +2200,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     ...zonesDuCarnet(etat),
     ...zonesDeLaSeance(etat),
     ...zonesDuChapitre(etat, fenetreDuJeu(etat)?.cle),
-    'groupe.heros': c ? [] : herosDuGroupe(etat, fiche, gestesSurLesCartes, jetsSurLesCartes),
+    'groupe.heros': c ? [] : herosDuGroupe(etat, fiche, gestesSurLesCartes, jetsSurLesCartes, !!p.carte),
     ...zonesDeLaFiche(etat, fiche),
     ...zonesDeLaCreation(etat, panneau && 'creation' in panneau ? panneau.creation : null),
     ...(panneau && 'compendium' in panneau ? {

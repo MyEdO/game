@@ -38,5 +38,13 @@
 .case-du-heros .bourse{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;font-size:11px;line-height:13px;color:var(--creme-2);white-space:nowrap}
 .case-du-heros .bourse b{font-weight:400;color:var(--or)}
 .case-du-heros .bourse+.dit{margin-top:4px}
+.case-du-heros .l2>.bourse{flex:1 0 auto;gap:6px;justify-content:flex-start;margin-top:0}
 /* qui le joue, à plusieurs */
 .case-du-heros .joue{display:flex;align-items:center;gap:6px;margin-top:9px}
+/* serrées sur une colonne : deux par rangée, toutes en vue */
+@media (max-width:899px){
+  .cases-du-bandeau{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;height:auto}
+  .cases-du-bandeau .case-du-heros .l2{flex-wrap:wrap;row-gap:0}
+  .cases-du-bandeau>.place:nth-child(2n+1)>.case-du-heros{border-left:0;box-shadow:none}
+  .cases-du-bandeau>.place:nth-child(n+3)>.case-du-heros{border-top:1px solid var(--ombre)}
+}

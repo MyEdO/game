@@ -243,9 +243,9 @@
   };
   const ditDe = (d) => ('attend' in d ? { html: Kit.etiquette({ texte: echapper(d.attend), teinte: d.sombre ? '' : 'or' }) }
     : d.mal ? { texte: echapper(d.texte), icone: 'goutte', mal: true } : { texte: echapper(d.texte), icone: PICTO_DU_ROLE[d.id] });
-  /* le groupe du bandeau ; ses bourses, quand le lieu les montre */
+  /* le groupe du bandeau */
   const bandeauDu = (groupe) => bandeau(Object.fromEntries(groupe.map((h) => { const d = h.dit ? ditDe(h.dit) : {}; return [h.id, { ...d, choisi: !!h.choisi, html: d.html ?? '' }]; })),
-    { groupe: groupe.map((h) => ({ id: h.id, nom: echapper(h.nom), car: echapper(h.carriere), pv: h.blessures, max: h.max, bourse: h.bourse === undefined ? '' : prix(h.bourse) })), bourses: groupe.some((h) => h.bourse !== undefined) });
+    { groupe: groupe.map((h) => ({ id: h.id, nom: echapper(h.nom), car: echapper(h.carriere), pv: h.blessures, max: h.max })) });
   /* le jour d'un voyage, compté selon ce qu'on y fait */
   const NOM_DU_JOUR = { route: 'de route', fleuve: 'de descente', traversee: 'en mer', mer: 'en mer', bord: 'en mer' };
   const jourDe = (n, decor) => `${n === 1 ? '1ᵉʳ' : `${n}ᵉ`} jour ${NOM_DU_JOUR[decor]}`;
@@ -320,10 +320,6 @@
     const a = Math.abs(n), co = Math.floor(a / 240), p = Math.floor((a % 240) / 12), sc = a % 12;
     return `${n < 0 ? '−' : ''}${[co && `${String(co).replace(/\B(?=(\d{3})+$)/g, ' ')} CO`, p && `${p}/–`, sc && `${sc} sc`].filter(Boolean).join(' ') || '0'}`;
   };
-  const PICTO_DU_TEMPS = { gel: 'flocon', beau: 'soleil', vent: 'vent' };
-  /* le cartouche du lieu : son nom, sa date et ce qu'on y vit, son temps en troisième ligne */
-  const titreDuLieu = (t, icone) => Kit.cartouche({ icone: dessin(icone), nom: echapper(t.nom), taille: 'titre', cle: 'titre', attrs: AU_TITRE,
-    sous: [[t.date && `${t.date.jour} ${echapper(t.date.mois)}`, echapper(t.sous)].filter(Boolean).join(Kit.separateur()), t.meteo && `${Kit.picto(dessin(PICTO_DU_TEMPS[t.meteo.temps]), 13, '#c9b995')} ${echapper(t.meteo.ciel)}`] });
   const PICTO_DU_SERVICE = {
     auberge: 'lit', marche: 'panier', forgeron: 'enclume', temple: 'livre', port: 'ancre', taverne: 'chope', joailliers: 'balance', medecins: 'soin', guet: 'bouclier',
     nuit: 'lit', salle: 'bulle', jeux: 'des', barbier: 'soin', ecurie: 'fer_a_cheval',
@@ -384,27 +380,8 @@
     else sceneAuberge({ groupe: d.groupeEn ?? 'entree', survol: d.survol ?? null, trajet: !!d.trajet, avis: !!d.avis, sombre: d.recule ? RECULE : 0, colonne: !!d.colonne, dague: !!d.dague, croisee: !!d.croisee });
     poserSurLaScene(e);
   };
-  /* la carte du monde : le Reikland à l'encre et les lieux connus (`exploration-et-recit/carte.js`), le groupe sur le
-     sien ; la destination au coin haut-droit, ses étapes, ses moyens et ce qu'ils coûtent, le geste qui part */
-  const PICTO_DU_MOYEN_DE_VOYAGE = { diligence: 'roue', pied: 'botte' };
-  const NOM_DU_MOYEN = { diligence: 'En diligence', pied: 'À pied' };
-  const NUITS = { auberge: 'à l’auberge', route: 'en route' };
-  const moyenDu = (m) => `<div class="transport${m.pris ? ' pris' : ''}">${Kit.medaillon(dessin(PICTO_DU_MOYEN_DE_VOYAGE[m.id]), { taille: 'moyen' })}<div class="q">${Kit.nom({ texte: NOM_DU_MOYEN[m.id] })}${Kit.sousTitre({ texte: `${pluriel(m.jours, 'jour')}${Kit.separateur()}${pluriel(m.nuits.nombre, 'nuit')} ${NUITS[m.nuits.a]}` })}</div>
-    <div class="px chiffres">${m.place ? `${prix(m.place.dehors)} dehors<br>${prix(m.place.dedans)} dedans<small>par tête</small>` : 'sans frais'}</div></div>`;
-  const destinationDu = (d) => Kit.cadre(Kit.colonneAuxPlaces('colonne-droite', { tete: `${Kit.titre({ texte: echapper(d.nom), cle: 'destination' })}
-    ${Kit.sousTitre({ texte: `Par ${echapper(d.par)}${Kit.separateur()}${d.etapes.reduce((t, x) => t + (x.km ?? 0), 0)} km` })}`, corps: `<p data-texte="prose du lieu">${echapper(d.texte)}</p>
-    <div class="etapes">${d.etapes.map((x, k) => `${x.km ? `<div class="t"><u></u><span class="chiffres">${x.km} km</span></div>` : ''}<div class="e${k ? '' : ' ici'}"><i></i><span class="rubrique">${echapper(x.nom)}</span></div>`).join('')}</div>
-    ${d.moyens.map(moyenDu).join('')}`, geste: Kit.plaque(echapper(d.geste.libelle), '', { armee: !!d.geste.principal, icone: dessin('route') }) }), { fond: 'bois', ruban: 'Destination', attrs: pose('destination', { piece: 'colonne-droite' }) });
-  const lieuDuMonde = (l, groupe) => { const { x, y, icone } = LIEUX_DU_REIKLAND[l.id];
-    return `<div class="lieu bois${l.choisi ? ' choisi' : ''}${l.ici ? ' sous' : ''}" style="left:${(100 * x) / 1225}%;top:${(100 * y) / 572}%">${Kit.medaillon(dessin(icone), { taille: 'petit' })}<div>${Kit.nom({ texte: echapper(l.nom), taille: 'petit' })}<span class="rubrique">${[echapper(l.nature), l.distance && `${l.distance} km`, l.ici && 'le groupe est ici'].filter(Boolean).join(Kit.separateur())}</span></div>${l.ici ? `<div class="ici">${groupe.map((h) => portraitDuBuste(h.id, { taille: 'menu' })).join('')}</div>` : ''}</div>`; };
-  const carteDuMonde = (c) => [
-    titreDuLieu(c.titre, 'carte'),
-    Kit.cadre(`<svg viewBox="0 0 1225 572" preserveAspectRatio="none"></svg>${c.lieux.map((l) => lieuDuMonde(l, c.groupe)).join('')}`, { fond: 'parchemin', attrs: pose('reikland', { piece: 'carte-du-monde' }) }),
-    destinationDu(c.destination),
-    ...(c.fenetre ? [fenetre(c.fenetre)] : [bandeauDu(c.groupe)]),
-    Kit.retour(echapper(c.retour), dessin('porte'), 'data-piece="retour"'), coinsHorsCombat(),
-  ];
-  const tracerLeReikland = (c) => dessinerLeReikland(document.querySelector('#reikland svg'), c.lieux.find((l) => l.ici)?.id);
+  /* la carte du monde : le Reikland à l'encre (`exploration-et-recit/carte.js`) sous les étiquettes du kit */
+  const carteDuMonde = (c) => poserAuKit({ ...c, tenue: { ...c.tenue, feuille: () => '<svg viewBox="0 0 1225 572" preserveAspectRatio="none"></svg>' } });
 
   /* ───────── le héros : sa création, sa fiche, sa progression ───────── */
   /* la Caractéristique d'une ligne ; le nom d'une Compétence et sa précision */
@@ -596,7 +573,7 @@
     ville: { feuilles: [...LIEU.feuilles, '../../../../kit/lieu.css'], scripts: [...LIEU.scripts, 'lieux-et-nuit/carte-de-la-ville.js'], poser: poserAuKit, tracer: () => nommerLaVille(document.querySelector('#carte svg')) },
     /* les soins entre héros, dans la salle qui recule derrière eux */
     salle: { ...EXPLORER, feuilles: [...EXPLORER.feuilles, '../../../../kit/soins.css'], poser: soins, tracer: () => sceneAuberge({ groupe: 'entree', sombre: RECULE }) },
-    reikland: { feuilles: [...LIEU.feuilles, 'exploration-et-recit/carte.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/carte.js'], poser: carteDuMonde, tracer: tracerLeReikland },
+    reikland: { feuilles: [...LIEU.feuilles, '../../../../kit/carteDuMonde.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/carte.js'], poser: carteDuMonde, tracer: () => dessinerLeReikland(document.querySelector('.feuille-de-la-carte>svg'), 'diligence') },
   };
   GABARITS['lieu-et-voyage'] = etat.kit === 'exploration' ? EXPLORER : DECORS[etat.decor];
   /* le jeu en cours, flouté et assombri sous l'écran posé dessus (`accueil-et-systeme/systeme.css`) */

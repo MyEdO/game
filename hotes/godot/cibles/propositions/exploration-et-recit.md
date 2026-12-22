@@ -10,7 +10,7 @@ format de `sources/maquettes/maquette.ts`, dessinés par `sources/rendu.html`
 (`soins-entre-heros`). Les décors peints vivent dans `sources/exploration-et-recit/` : la salle de La Diligence sous
 ses trois regards et la route d'Altdorf (`scene.js`), le Reikland (`carte.js`) ; le reste vient du gabarit
 `exploration` du kit (`hotes/kit/exploration.ts`, `hotes/kit/scene.ts`) sur les zones `exploration.*`, `dialogue.*` et
-`fenetre.*`, et `carte.css` garde ce qui est propre à la carte. Les valeurs affichées sont des exemples non relus au livre. Premières maquettes : rien
+`fenetre.*`, et du gabarit `carteDuMonde` (`hotes/kit/carteDuMonde.ts`) sur `fenetre.corps`. Les valeurs affichées sont des exemples non relus au livre. Premières maquettes : rien
 n'est validé.
 
 Pièces : la fenêtre du bas du kit pour le dialogue, le jet, le butin, la désignation et le départ de nuit ; le
@@ -158,10 +158,11 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
   montré.
 
 ## carte-du-monde
-- La carte du Reikland à la plume (Reik, Talabec, Drakwald, Reikwald), les lieux connus en étiquettes, le groupe sur
-  son lieu ; au coin haut-droit la destination avec ses étapes et distances, les moyens (diligence au prix par tête, à
-  pied) et « Prendre la route » ; bandeau des héros et leur bourse ; « Revenir à l'auberge ».
-- À valider : distances, durées et tarifs d'exemple, non relus au livre ; seuls les lieux connus du groupe montrés ;
+- La carte du Reikland à la plume (Reik, Talabec, Drakwald, Reikwald), les lieux où mènent les routes d'ici en
+  étiquettes, le groupe sur son lieu ; au coin haut-droit la destination, sa route et sa distance, les moyens et chaque
+  classe de place à son prix par tête, et « Prendre la route » ; bandeau des héros et leur bourse ; « Fermer la carte ».
+- Au jeu, la carte se cadre sur le groupe et les lieux où mènent ses routes ; les autres gardent leur nom à la carte.
+- À valider : seuls les lieux connus du groupe montrés ;
   la carte ouverte depuis le lieu, pas depuis la route ; « Reprendre le voyage » (`carteEnVue.reprendre`) non dessiné.
-- À valider (#4585) : la destination sur la grille commune des colonnes : son nom et sa route en tête ; la prose, les
-  étapes et les moyens dans le corps qui défile ; « Partir » au pied fixe.
+- À valider (#4585) : la destination sur la grille commune des colonnes : son nom en tête ; sa route et les moyens dans
+  le corps qui défile ; « Prendre la route » au pied fixe.

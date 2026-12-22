@@ -52,11 +52,10 @@ const fermer = () => { // le fond se ferme : coins, bas sous l'interface
 
 /* ───────── l'interface ───────── */
 /* le bandeau du groupe (`Kit.bandeauDuGroupe`) ; `groupe` : ses héros, une place sans `id` est libre ; `dits` : par id,
-   { texte, icone, mal, choisi, html } ; `bourses` : la bourse de chacun ; `ruban` : son titre */
-const bandeau = (dits = {}, { groupe = HEROS, bourses = false, ruban = '' } = {}) => Kit.bandeauDuGroupe(groupe.map((h) => { const d = dits[h.id ?? 'libre'] ?? {}; return {
+   { texte, icone, mal, choisi, html } ; `ruban` : son titre */
+const bandeau = (dits = {}, { groupe = HEROS, ruban = '' } = {}) => Kit.bandeauDuGroupe(groupe.map((h) => { const d = dits[h.id ?? 'libre'] ?? {}; return {
   portrait: portraitDuBuste(h.id, { taille: 'grand', choisi: d.choisi }), nom: h.nom, sous: h.car, choisi: d.choisi, ...(h.max ? { blessures: { texte: `${h.pv} / ${h.max}`, part: h.pv / h.max } } : {}),
-  suite: `${bourses ? `<div class="bourse"><span class="rubrique">Bourse</span><b class="chiffres">${h.bourse}</b></div>` : ''}
-      ${d.texte ? `<div class="dit">${d.mal ? Kit.sceau(dessin(d.icone)) : d.icone ? Kit.rond(dessin(d.icone), 'Activité', '', 'menu', { arme: true, marque: true }) : ''}<p>${d.texte}</p></div>` : ''}
+  suite: `${d.texte ? `<div class="dit">${d.mal ? Kit.sceau(dessin(d.icone)) : d.icone ? Kit.rond(dessin(d.icone), 'Activité', '', 'menu', { arme: true, marque: true }) : ''}<p>${d.texte}</p></div>` : ''}
       ${d.html ?? ''}`,
 }; }), { ruban });
 /* l'hôte posé dans la scène : (x, y) son coin, `l` sa largeur, `pointe` l'abscisse de sa pointe depuis son bord gauche ;

@@ -28,6 +28,7 @@ import { sceau } from '../kit/marques';
 import { decorDuMarche } from '../kit/decorDuMarche';
 import { echoppe } from '../kit/echoppe';
 import { nuitDuPanneau, type TenueDeLaNuit } from '../kit/nuit';
+import type { CadrageDeLaCarte, TenueDeLaCarte } from '../kit/carteDuMonde';
 import { trajetDuPanneau } from '../kit/trajet';
 import { bordDuPanneau } from '../kit/bord';
 import { etapeDuComptoir } from '../kit/comptoir';
@@ -135,6 +136,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   let postes = false;
   let marin = '';
   let station = false;
+  // La carte du monde ouverte : sa vue, ce que l'on y a choisi.
+  let surLeMonde: { vue: Extract<Vue, { type: 'panneau' }>; tenue: Pick<TenueDeLaCarte, 'choisi' | 'moyen' | 'classe'> } | undefined;
   // La table de jeu ouverte à la taverne et celui qui y joue.
   let tableDeJeu: TenueDeLaNuit = {};
   let selection: { membre?: string; service?: string } = {};
@@ -241,6 +244,13 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       afficher(escale);
       return;
     }
+    const surLaCarte = surLeMonde && (ev.target as Element).closest<HTMLElement>('.carte-ouverte :is([data-carte-lieu], [data-lieu], [data-carte-moyen])');
+    if (surLeMonde && surLaCarte && !surLaCarte.matches('[data-jeu]') && montree) {
+      const { carteLieu = surLaCarte.dataset.lieu, carteMoyen: moyen, carteClasse: classe } = surLaCarte.dataset;
+      const { tenue } = surLeMonde;
+      surLeMonde.tenue = moyen ? { ...tenue, moyen, classe } : { choisi: surLeMonde.vue.monde?.lieux.find((l) => l.id === carteLieu)?.sortie?.lieu ?? carteLieu };
+      return afficher(montree);
+    }
     if (negoce) {
       const cible = (ev.target as Element).closest<HTMLElement>('[data-commerce-service], [data-commerce-choisi], [data-commerce-voie]');
       if (!cible || cible.closest('[inert]')) return;
@@ -280,6 +290,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     escale = v.type === 'panneau' ? v : undefined;
     if (escale?.disposition !== 'voyage') postes = station = false;
     if (escale?.disposition !== 'jeuxDeTaverne') tableDeJeu = {};
+    // La carte reste ouverte sous la fenêtre d'un départ qui attend l'aube.
+    if (escale?.disposition !== 'carteDuMonde' && escale?.disposition !== 'depart') surLeMonde = undefined;
     if (!escale) marin = '';
     if (!escale?.zones['fenetre.corps'].some((e) => e.type === 'jet' && e.resultat === null)) soinAuJet = false;
     if (v.type === 'onglets' || v.type === 'gestion') selection = {};
@@ -403,13 +415,27 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
           return poserLEcranPlein();
         }
         const ici = v.monde?.lieux.find((l) => l.ici);
-        const auMonde = v.disposition === 'carteDuMonde';
-        if (v.disposition === 'ecranDuLieu' || auMonde || (!disposition && !v.etape && ici && !v.zones['dialogue.orateur'].length)) {
+        if (disposition === 'carteDuMonde') surLeMonde = { vue: v, tenue: surLeMonde?.tenue ?? {} };
+        if (surLeMonde) {
+          const { vue: { monde, zones: ouverte }, tenue } = surLeMonde;
+          const feuille = (cadrage: CadrageDeLaCarte, tus: ReadonlySet<string>) => (monde ? carteFigee(monde, { ...VUE_D_ENSEMBLE, ...cadrage }, { choisi: tenue.choisi ?? null, tus }) : '');
+          // Sur une colonne, la carte garde son défilement d'un geste à l'autre ; ouverte, elle se défile sur le groupe.
+          const sousLeDoigt = () => vue.querySelector<HTMLElement>('#monde > .fond');
+          const avant = sousLeDoigt();
+          const defile = avant && { left: avant.scrollLeft, top: avant.scrollTop };
+          vue.innerHTML = monterLeGabarit('carteDuMonde', ouverte, dessins, { ...tenue, feuille, avis: message, ...(v === surLeMonde.vue ? {} : { fenetre: v.zones }) });
+          poserLEcranPlein();
+          const carte = sousLeDoigt(), groupe = carte?.querySelector<HTMLElement>('.lieu-de-la-carte.ici');
+          if (carte && defile) carte.scrollTo(defile);
+          else if (carte && groupe) carte.scrollTo(groupe.offsetLeft - carte.clientWidth / 2, groupe.offsetTop - carte.clientHeight / 2);
+          return;
+        }
+        if (v.disposition === 'ecranDuLieu' || (!disposition && !v.etape && ici && !v.zones['dialogue.orateur'].length)) {
           const avant = panneauDuLieu;
-          panneauDuLieu = JSON.stringify([ici?.id, auMonde, v.zones['fenetre.titre'][0]?.texte, volet]);
+          panneauDuLieu = JSON.stringify([ici?.id, v.zones['fenetre.titre'][0]?.texte, volet]);
           const defile = () => vue.querySelector<HTMLElement>('.sur-place > .fond');
           const haut = panneauDuLieu === avant ? defile()?.scrollTop ?? 0 : 0;
-          vue.innerHTML = lieuOuvert(v.zones, dessins, v.monde ? carteFigee(v.monde, ici && !auMonde ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, ici?.id) : '', {
+          vue.innerHTML = lieuOuvert(v.zones, dessins, v.monde ? carteFigee(v.monde, ici ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, { choisi: ici?.id ?? null }) : '', {
             ...v.auLieu, nom: ici?.nom, volet, avis: message + noteDuCarnet(neuves, dessins) + (v.etape ? texteDeLaConsigne(v.etape) : '') + (v.auLieu?.avis ?? ''),
           });
           const fond = defile();
