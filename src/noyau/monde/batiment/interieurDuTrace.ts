@@ -7,7 +7,7 @@ import { atelierDuMonde } from '../bati/atelierDuMonde';
 import type { RepereTrace } from '../bati/tracerEmprise';
 import { emptyScene, type Emprise } from '../scene';
 import { PlanRefuse, type PlanDuBatiment } from './plan';
-import { signalementsDuBatiment } from './verifications';
+import { maisonsVoisines, signalementsDuBatiment } from './verifications';
 
 /** Jusqu'où (m) une emprise voisine compte : ses murs bouchent portes et fenêtres. */
 const VOISINAGE_M = 4;
@@ -38,14 +38,14 @@ export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, rep:
   });
   const scene = { ...emptyScene('trace', 1, 1, cat), ...rep, emprises: voisines, batiments: [b] };
   try {
-    const { batiments, plans, sansAcces, conduits } = atelierDuMonde(scene, []);
+    const { batiments, plans, sansAcces, conduits } = atelierDuMonde(scene, { auSol: [], foyers: [] });
     const rang = batiments.findIndex((x) => x.emprises.includes(siennes[0].id));
     const isoles = sansAcces.filter((s) => b.emprises.includes(s.emprise)).flatMap((s) => {
       const { batisseur } = siennes.find((e) => e.id === s.emprise)!;
       return s.niveaux.map((n) => batisseur?.type === 'maisonMarchande' && n >= batisseur.floors ? t('bati.signalement.comble-sans-escalier') : t('bati.signalement.etage-sans-escalier', { niveau: n }));
     });
     if (rang < 0) return { signalements: isoles };
-    return { plan: plans[rang], batiment: batiments[rang], signalements: [...isoles, ...signalementsDuBatiment(batiments[rang], plans[rang], conduits)] };
+    return { plan: plans[rang], batiment: batiments[rang], signalements: [...isoles, ...signalementsDuBatiment(batiments[rang], plans[rang], [...conduits, ...maisonsVoisines(scene, b)])] };
   } catch (e) {
     if (e instanceof PlanRefuse) return { refus: e.message, signalements: [] };
     throw e;

@@ -1,8 +1,10 @@
-/** Ce qui cloche dans un bâtiment dont le plan se tient (`plan.ts`) : pièces qu'on n'atteint pas, passages qu'un meuble ou un conduit gêne, logements traversés, sol sans pièce. MyEdO/game#7260 */
+/** Ce qui cloche dans un bâtiment dont le plan se tient (`plan.ts`) : pièces qu'on n'atteint pas, passages gênés, logements traversés, sol sans pièce. MyEdO/game#7260 */
 import { aireOrientee, resteSansConvexes } from '../../../geometry/contour';
 import type { Batiment } from '../../../data/schemas/grammaire/batiment';
 import { t } from '../../../i18n';
 import { espaceLibre, type MilieuDesBatiments } from './espaceLibre';
+import { emprisesDuBati } from '../bati/angles';
+import type { Scene } from '../scene';
 import { convexesDe, entrePoints, type PlanDuBatiment, type Point } from './plan';
 
 /** Le pas (m) des nœuds d'un parcours. */
@@ -60,6 +62,10 @@ export function atteindre(plan: PlanDuBatiment, { interdite = () => false, plein
   }
   return { pieces, passages: passages.map(({ id, chaine, cotes }) => ({ id, foules: chaine.map((p, i) => [-0.01, 0.01].some((e) => vus.has(cle(p, cotes[i] + e)))) })) };
 }
+
+/** Les maisons de `scene` hors du bâtiment `b`, pleines jusqu'à leur corniche. */
+export const maisonsVoisines = (scene: Pick<Scene, 'emprises' | 'metresPerTile' | 'origineDuReleve'>, b: Pick<Batiment, 'emprises'>): NonNullable<MilieuDesBatiments['obstacles']> =>
+  [...emprisesDuBati(scene).values()].filter((e) => !b.emprises.includes(e.id)).map(({ anneau, h }) => ({ bas: 0, haut: h, contour: anneau.map(([x, y]) => ({ x, y })) }));
 
 /** Les signalements d'un bâtiment, en français, prêts pour l'Atelier ; sans pièce, son dedans n'est pas décrit. */
 export function signalementsDuBatiment(b: Batiment, plan: PlanDuBatiment, pleins?: MilieuDesBatiments['obstacles']): string[] {

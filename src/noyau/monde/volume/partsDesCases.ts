@@ -69,23 +69,43 @@ export const toucheLaVis = ({ x, z, rayon }: Pick<EscalierDuBati, 'x' | 'z' | 'r
   carreDeLaDistanceAuSegment({ x, y: z }, de, vers) < (rayon + 0.3) ** 2;
 
 export type ContourDeDecor = Point[] & { sommetM: number };
+/** Ceux que contournent portes et âtres, et les départs de fumée que relient les cheminées. */
+export interface DecorsDuBati { auSol: readonly ContourDeDecor[]; foyers: readonly ContourDeDecor[] }
 
-/** Contours de la vue au sol, préparés une seule fois. Chaque primitive solide est projetée séparément jusqu'à hauteur d'œil. */
-export function contoursDesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: number): ContourDeDecor[] {
+/** Les faces de chaque primitive des décors solides posés au niveau `z`. */
+function* primitivesDesDecors(scene: Scene, cat: Catalogue, z: number) {
   const mpc = sceneMetresPerTile(scene);
-  const contours: ContourDeDecor[] = [];
   for (const e of scene.entities) {
     if (e.kind !== 'prop' || (e.z ?? 0) !== z || !aUnCorpsSolide(scene, e, cat)) continue;
     const decor = decorEnVolume(e.decor?.id, e.facing, cat);
     if (!decor) continue;
     const { prop, cap } = decor;
     const ancrage = { ancre: ancreDuDecor(e, mpc, cat), facing: cap, baseHeightM: piedDuDecor(scene, e, cat) };
-    const sol = heightAt(scene, e.pos.x, e.pos.y, z), haut = sol + oeilM;
-    for (const primitive of prop.volume.primitives) {
-      const corps = { ...prop, volume: { ...prop.volume, primitives: [primitive] } };
+    yield {
+      prop, sol: heightAt(scene, e.pos.x, e.pos.y, z),
+      primitives: prop.volume.primitives.map((primitive) => buildPropVolumes({ ...prop, volume: { ...prop.volume, primitives: [primitive] } }, ancrage, mpc)),
+    };
+  }
+}
+
+/** Le départ de fumée de chaque foyer à conduit posé au sol (`PropData.conduit`) : le contour et la cote de sa primitive la plus haute. */
+export function departsDeFumee(scene: Scene, cat: Catalogue): ContourDeDecor[] {
+  return [...primitivesDesDecors(scene, cat, 0)].filter(({ prop }) => prop.conduit).map(({ sol, primitives }) => {
+    const sommets = primitives.map((faces) => Math.max(...faces.flatMap(({ poly }) => poly.map((p) => p.h))));
+    const haut = Math.max(...sommets);
+    return Object.assign(enveloppeConvexe(primitives[sommets.indexOf(haut)].flatMap(({ poly }) => poly.map(({ x, y }) => ({ x, y })))), { sommetM: haut - sol });
+  });
+}
+
+/** Contours de la vue au sol, préparés une seule fois. Chaque primitive solide est projetée séparément jusqu'à hauteur d'œil. */
+export function contoursDesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: number): ContourDeDecor[] {
+  const contours: ContourDeDecor[] = [];
+  for (const { sol, primitives } of primitivesDesDecors(scene, cat, z)) {
+    const haut = sol + oeilM;
+    for (const faces of primitives) {
       const points: Point[] = [];
       let sommet = -Infinity;
-      for (const { poly } of buildPropVolumes(corps, ancrage, mpc)) {
+      for (const { poly } of faces) {
         for (const [i, a] of poly.entries()) {
           sommet = Math.max(sommet, a.h);
           if (a.h <= haut) points.push(a);

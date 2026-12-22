@@ -4,7 +4,7 @@ import { sceneMetresPerTile } from '../../../geometry/grid';
 import { scenarioDeVille } from '../../../scenes/villes/ville';
 import type { Emprise } from '../scene';
 import { atelierDeBati } from './atelier';
-import { atelierDuMonde, decorsAuSol } from './atelierDuMonde';
+import { atelierDuMonde, decorsDuBati } from './atelierDuMonde';
 import { poserArchesFluviales } from './archesFluviales';
 import type { TraveeDeRonde } from './ronde';
 import { creerEmprise, modifierContour } from './tracerEmprise';
@@ -25,15 +25,15 @@ function maison(id: string, points: number[][], ajouts?: Emprise['ajouts']): Emp
   return ajouts ? { ...e, ajouts } : e;
 }
 
-function batir(coteM: number, emprises: Emprise[]) {
+function batir(coteM: number, emprises: Emprise[], decors: Parameters<typeof scenarioDeVille>[0]['secteurs'][number]['decors'] = []) {
   const cote = Math.ceil(coteM / m);
   const ville = { type: 'ville' as const, id: 'essai', label: 'Essai', maison: 'Ville d’essai.', scene: {
     id: 'essai', label: 'Essai', desc: 'Essai du bâti.', dimensions: { w: cote, h: cote }, terrain: semence.terrain.id, ambiance: semence.ambiance, northDeg: 0,
     origineDuReleve: rep.origineDuReleve, heroStart: { x: 0, y: 0 },
-  }, secteurs: [{ id: 'essai', emprises, decors: [] }] };
+  }, secteurs: [{ id: 'essai', emprises, decors }] };
   let n = 0;
   const { scene } = scenarioDeVille(ville).construire(() => `e${n++}`, cat);
-  return atelierDuMonde(scene, decorsAuSol(scene, cat));
+  return atelierDuMonde(scene, decorsDuBati(scene, cat));
 }
 
 describe('les escaliers des maisons', () => {
@@ -51,6 +51,28 @@ describe('les escaliers des maisons', () => {
     const { batiments, escaliers } = batir(40, [tour]);
     expect(batiments).toEqual([]);
     expect(escaliers.map((s) => s.emprise)).toEqual(['tour']);
+  });
+});
+
+describe('poserLesCheminees', () => {
+  const aCheminee = () => {
+    const e = maison('fournil', rectangle(10, 10, 20, 18));
+    if (e.batisseur?.type === 'maisonMarchande') Object.assign(e.batisseur, { cheminee: true, floors: 1, h: 3.52 });
+    return e;
+  };
+  const four = (id: string, x: number, y: number) => ({ id, kind: 'prop' as const, decor: { id: 'four-a-pain' as const }, facing: 'N' as const, pos: { x: x / m, y: y / m } });
+
+  it('relie à une seule cheminée les foyers à conduit posés dans la maison, sans bâtir d’âtre', () => {
+    const { conduits, cheminees } = batir(30, [aCheminee()], [four('ouest', 13, 13), four('est', 15, 13)]);
+    const pieds = conduits.filter((c) => c.bas === 2.8), tetes = new Set(conduits.filter((c) => c.haut === Math.max(...conduits.map((q) => q.haut))).map((c) => JSON.stringify(c.contour)));
+    expect(cheminees).toHaveLength(1);
+    expect(pieds).toHaveLength(2);
+    expect(tetes.size).toBe(1);
+    expect(Math.min(...conduits.map((c) => c.bas))).toBe(2.8);
+  });
+
+  it('bâtit un âtre au pied de la cheminée d’une maison sans foyer', () => {
+    expect(Math.min(...batir(30, [aCheminee()]).conduits.map((c) => c.bas))).toBe(0);
   });
 });
 

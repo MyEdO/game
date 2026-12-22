@@ -2,7 +2,7 @@ import { sceneMetresPerTile } from '../../../geometry/grid';
 import { seCoupent } from '../../../geometry/contour';
 import { dansLeContour, enveloppeConvexe } from '../../decorDeCarte';
 import type { Scene } from '../scene';
-import type { ContourDeDecor } from '../volume/partsDesCases';
+import type { DecorsDuBati } from '../volume/partsDesCases';
 import { emprisesDuBati, normaleDehors, planAuNiveau, type Emprise3 } from './angles';
 import { atelierDeBati, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import { combleHabitable } from './combleHabitable';
@@ -75,7 +75,7 @@ function atre(a: AtelierDeBati, f: FoyerDuBati, hauteur: number) {
 function trajet(s: Souche, f: FoyerDuBati, redresser = false) {
   const { emprise, x, z, largeur } = f;
   const g = dimensionsDeGaine(f);
-  const gaine = contourDuFoyer(x, z, f.a, g.largeur, g.profondeur);
+  const gaine = f.departM === undefined ? contourDuFoyer(x, z, f.a, g.largeur, g.profondeur) : f.contour;
   const sortie = contourDuFoyer(...s.centre, s.a, s.w, s.d);
   const decalage = Math.round((f.a - s.a) / (Math.PI / 2));
   const sommet = sortie.map((_, i) => sortie[((i + decalage) % 4 + 4) % 4]);
@@ -103,9 +103,9 @@ function trajet(s: Souche, f: FoyerDuBati, redresser = false) {
     sections.unshift({ contour, y });
   }
   const depart = sections[0].y;
-  const hotte = Math.min(2.07, 1.12 + largeur * 0.61, depart * 0.91);
+  const hotte = f.departM ?? Math.min(2.07, 1.12 + largeur * 0.61, depart * 0.91);
   const conduits: Conduit[] = [
-    { emprise, contour: f.contour, bas: 0, haut: hotte },
+    ...(f.departM === undefined ? [{ emprise, contour: f.contour, bas: 0, haut: hotte }] : []),
     { emprise, contour: gaine, bas: hotte, haut: depart },
   ];
   for (let i = 1; i < sections.length; i++) {
@@ -119,8 +119,8 @@ function trajet(s: Souche, f: FoyerDuBati, redresser = false) {
 function raccorder(a: AtelierDeBati, { f, s, sections, gaine, hotte, depart, pas }: ReturnType<typeof trajet>) {
   const { emprise, x, z, largeur, profondeur } = f;
   a.rattacher(emprise, null, 'masse');
-  const linteau = hotte * 0.64;
-  atre(a, f, linteau);
+  const linteau = hotte * 0.64, aBatir = f.departM === undefined;
+  if (aBatir) atre(a, f, linteau);
   a.base(x, z);
   const point = (p: Point, y: number): PointDeBati => [p.x - x, y, p.y - z];
   function maconner(bas: number, pied: Point[], haut: number, tete: Point[], mat: string, teinte: number, trajet = 0, origine = 0) {
@@ -135,7 +135,7 @@ function raccorder(a: AtelierDeBati, { f, s, sections, gaine, hotte, depart, pas
     }
     return origine + longueurPan;
   }
-  maconner(linteau, contourDuFoyer(x, z, f.a, largeur * 0.88, profondeur * 0.8), hotte, gaine, 'fieldstone', 0x998874);
+  if (aBatir) maconner(linteau, contourDuFoyer(x, z, f.a, largeur * 0.88, profondeur * 0.8), hotte, gaine, 'fieldstone', 0x998874);
   maconner(hotte, gaine, depart, gaine, 'brick', 0x995f4d);
   let origine = 0;
   for (let i = 1; i < sections.length; i++) {
@@ -143,6 +143,20 @@ function raccorder(a: AtelierDeBati, { f, s, sections, gaine, hotte, depart, pas
     origine = maconner(bas.y, bas.contour, haut.y, haut.contour, s.finish, s.tint, pas, origine);
   }
 }
+
+/** Le foyer d'un décor à conduit (`PropData.conduit`), de son départ de fumée. */
+function foyerDeDecor(emprise: string, depart: readonly Point[], departM: number): FoyerDuBati {
+  const xs = depart.map((p) => p.x), ys = depart.map((p) => p.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const x = (x0 + x1) / 2, z = (y0 + y1) / 2, largeur = x1 - x0, profondeur = y1 - y0;
+  return { emprise, x, z, a: 0, largeur, profondeur, contour: contourDuFoyer(x, z, 0, largeur, profondeur), departM };
+}
+
+const milieuDesFoyers = (foyers: readonly FoyerDuBati[]): FoyerDuBati => ({
+  ...foyers[0],
+  x: foyers.reduce((t, f) => t + f.x, 0) / foyers.length,
+  z: foyers.reduce((t, f) => t + f.z, 0) / foyers.length,
+});
 
 function* positions(s: Souche, plan: Emprise3, aFuir?: Point, foyer?: FoyerDuBati) {
   if (!foyer) yield s;
@@ -186,26 +200,42 @@ function redresserConduit(initial: ReturnType<typeof trajet>, plan: Emprise3,
   return meilleur;
 }
 
-export function poserLesCheminees(scene: Scene, decors: readonly ContourDeDecor[], souches: Souche[], pieces: PieceDeBati[],
+export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: Souche[], pieces: PieceDeBati[],
   portes: readonly PorteDuBati[], escaliers: readonly EscalierDuBati[], interieurs: readonly PlanDuBatiment[]) {
   const conduits: Conduit[] = [], cheminees: PointDeBati[] = [];
   if (!souches.length) return { conduits, cheminees };
   const plans = emprisesDuBati(scene), atelier = atelierDeBati();
   const fenetres = releverLesVitres(pieces, plans);
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 }, m = sceneMetresPerTile(scene);
-  const obstacles = decors.map((contour) =>
-    contour.map((p) => ({ x: origine.x + p.x * m, y: origine.z + p.y * m })));
+  const auReleve = (contour: readonly Point[]) => contour.map((p) => ({ x: origine.x + p.x * m, y: origine.z + p.y * m }));
+  const obstacles = decors.auSol.map(auReleve);
+  const foyers = decors.foyers.map((d) => ({ contour: auReleve(d), departM: d.sommetM }));
   const parMaison = new Map(escaliers.filter((e) => e.baseM === undefined).map((e) => [e.emprise, e]));
   const planDe = new Map(interieurs.flatMap((plan) => plan.planchers.flatMap((c) => c.emprise ? [[c.emprise, plan] as const] : [])));
-  const emprises = new Map(scene.emprises?.map((e) => [e.id, e]));
+  const emprises = new Map(scene.emprises?.map((e) => [e.id, e])), reliees = new Set<string>();
   for (const [indice, initiale] of souches.entries()) {
     const id = initiale.emprise, plan = plans.get(id)!, vis = parMaison.get(id), interieur = planDe.get(id);
     const dedans: DedansDeMaison = { vis, plan: interieur, tourelles: escaliers.filter((e) => e.emprise === id && e.baseM !== undefined) };
-    const rez = planAuNiveau(plan, 0), libre = passageDuConduit(plan, dedans);
+    const rez = planAuNiveau(plan, 0), mur = rez.anneau.map(([x, y]) => ({ x, y })), libre = passageDuConduit(plan, dedans);
     const comble = (vis?.comble ?? interieur?.volees.some((v) => v.haut === plan.h)) ? combleHabitable(emprises.get(id)!, scene) : undefined;
     const proche = interieur?.volees.map((v) => boutsDeVolee(v).pied)[0], aFuir = vis ? { x: vis.x, y: vis.z } : proche;
     let assemblage: ReturnType<Souche['dessiner']> | undefined;
-    for (const s of positions(initiale, plan, aFuir)) {
+    const siens = reliees.has(id) ? [] : foyers.map(({ contour, departM }) => foyerDeDecor(id, contour, departM)).filter((f) => dansLeContour({ x: f.x, y: f.z }, mur));
+    if (siens.length) for (const s of positions(initiale, plan, undefined, milieuDesFoyers(siens))) {
+      const chemins = siens.map((f) => trajet(s, f));
+      if (chemins.some((c) => c.depart < c.hotte) || !libre(chemins.flatMap((c) => c.conduits))) continue;
+      const dessin = s.dessiner();
+      if (initiale.horsDesTours && !initiale.horsDesTours(dessin.pieces)) continue;
+      souches[indice] = s;
+      reliees.add(id);
+      for (const chemin of chemins) {
+        raccorder(atelier, chemin);
+        conduits.push(...chemin.conduits);
+      }
+      assemblage = dessin;
+      break;
+    }
+    else for (const s of positions(initiale, plan, aFuir)) {
       const sommet = { emprise: id, contour: contourDuFoyer(...s.centre, s.a, s.w, s.d), bas: s.low, haut: s.high };
       if (!libre([sommet])) continue;
       let retenu: ReturnType<typeof trajet> | undefined;

@@ -1,7 +1,7 @@
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { EYE_H } from '../iso';
 import type { Scene } from '../scene';
-import { contoursDesDecors, type ContourDeDecor } from '../volume/partsDesCases';
+import { contoursDesDecors, departsDeFumee, type DecorsDuBati } from '../volume/partsDesCases';
 import { atelierDeBati, flush } from './atelier';
 import { merchantHouse } from './maison';
 import { couleur, lotDe } from './lot';
@@ -22,8 +22,8 @@ import { portailsDesClotures, poserClotures } from './clotures';
 import { batirLeDedans, portesDuDedans } from '../batiment/batir';
 import { dedansDesMaisons } from '../batiment/corps';
 
-/** Les décors du sol que contournent les portes et les foyers de `atelierDuMonde`. */
-export const decorsAuSol = (scene: Scene, cat: Catalogue) => contoursDesDecors(scene, cat, 0, EYE_H);
+/** Les décors du sol que lit `atelierDuMonde`. */
+export const decorsDuBati = (scene: Scene, cat: Catalogue): DecorsDuBati => ({ auSol: contoursDesDecors(scene, cat, 0, EYE_H), foyers: departsDeFumee(scene, cat) });
 
 type Batisseur = NonNullable<NonNullable<Scene['emprises']>[number]['batisseur']>;
 /** Ce que bâtit `atelierDuMonde` ; les autres emprises vont au volume et aux toits. */
@@ -40,7 +40,7 @@ const ETAPES = 10;
 
 /** Les lots des maisons, leurs portes et leurs escaliers. Ni catalogue en entrée ni fonction en sortie : le bâti se
  *  calcule dans un fil de fond (`hotes/immersion/batiEnFond.ts`) et passe d'un fil à l'autre. */
-export function atelierDuMonde(scene: Scene, decors: readonly ContourDeDecor[], avancer?: (part: number) => void) {
+export function atelierDuMonde(scene: Scene, decors: DecorsDuBati, avancer?: (part: number) => void) {
   const marchandes = (scene.emprises ?? []).filter((e) => e.batisseur?.type === 'maisonMarchande');
   const deLieu = (scene.emprises ?? []).filter((e) => e.batisseur?.type === 'maisonDeLieu');
   const clotures = (scene.emprises ?? []).filter((e) => e.batisseur?.type === 'cloture');
@@ -75,7 +75,7 @@ export function atelierDuMonde(scene: Scene, decors: readonly ContourDeDecor[], 
   etape(null);
   // `masonry` (`city.js`)
   const angles = etape(reglerLesAngles(atelier.pieces, scene));
-  const portes = etape(portesDuBati(scene, angles.pieces, decors));
+  const portes = etape(portesDuBati(scene, angles.pieces, decors.auSol));
   const croisees = etape(poserLesCroisees(angles.pieces, scene, atelier, devanture.menuiserie, portes));
   const dehors = atelierDeBati();
   poserClotures(dehors, scene, clotures);

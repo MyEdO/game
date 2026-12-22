@@ -142,7 +142,7 @@ describe('signalementsDuBatiment', () => {
     const b = avec({ locaux: undefined, pieces: MAISON.pieces!.map(({ local: _, ...p }) => p) });
     const plan = batir(b, undefined, [RUE, { id: 'porte-du-logis', x: 7.5, z: 8, largeur: 1, hauteur: 2.1 }]);
     const armoire = (x: number) => [{ bas: 0, haut: 2, contour: rectangle(x, 5, x + 0.6, 7.8) }];
-    expect(signalementsDuBatiment(b, plan, armoire(4.2))).toEqual(['Un meuble ou un conduit gêne le passage « essai|arriere-boutique ».']);
+    expect(signalementsDuBatiment(b, plan, armoire(4.2))).toEqual(['Un meuble, un conduit ou une maison voisine gêne le passage « essai|arriere-boutique ».']);
     expect(signalementsDuBatiment(b, plan, armoire(0.3))).toEqual([]);
   });
 

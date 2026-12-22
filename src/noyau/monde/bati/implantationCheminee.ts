@@ -24,6 +24,8 @@ export interface FoyerDuBati extends Dimensions {
   x: number;
   z: number;
   a: number;
+  /** Cote (m) où sa fumée sort d'un décor déjà posé, `contour` étant cette sortie ; absente d'un âtre que bâtit l'atelier. */
+  departM?: number;
 }
 
 export function dimensionsDeGaine({ largeur, profondeur }: Dimensions) {
