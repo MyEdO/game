@@ -44,6 +44,7 @@ import {
 import { schema as activitesSchema } from '../data/schemas/defs/activities';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { qualitesDArtisanat } from './activities';
 import { skillInstanceLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
@@ -133,6 +134,17 @@ describe('craftTarget — Artisanat (LDB 23 l.68-85)', () => {
     expect(craftTarget('bronze', 'limitee', 0, 0).difficulty).toBe('intermediaire');
     expect(craftTarget('bronze', 'rare', 0, 0).difficulty).toBe('complexe');
     expect(craftTarget('bronze', 'exotique', 0, 0).difficulty).toBe('tresDifficile');
+  });
+});
+
+describe('qualitesDArtisanat — Atouts de Fabrication et Défauts d’Objet (LDB 60 l.9-62)', () => {
+  it('écarte l’Atout d’objet magique', () => {
+    const qualite = (id: string, over: Partial<NonNullable<LivreDeTest['qualities.json']>[number]> = {}): NonNullable<LivreDeTest['qualities.json']>[number] =>
+      ({ id, type: 'qualities', label: id, polarite: 'atout', subType: 'objet', source, ...over });
+    const qualites = catalogueDeTest({ 'qualities.json': [
+      qualite('atout-d-objet'), qualite('atout-magique', { capabilities: { objetMagique: true } }), qualite('defaut-d-objet', { polarite: 'defaut' }),
+    ] });
+    expect(qualitesDArtisanat(qualites)).toEqual({ atouts: ['atout-d-objet'], defauts: ['defaut-d-objet'] });
   });
 });
 

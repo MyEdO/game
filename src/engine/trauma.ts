@@ -53,7 +53,8 @@ import { sourceSuspended } from './suspension';
 import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './passifsDePrivation';
 import { drunkCharPenalties } from './passifsDIvresse';
 import { hasActiveFlag } from './activeFlags';
-import { wornSocialMods, qualityWearMods, horsDeSaTailleMods } from './wearPenalty';
+import { qualityWearMods, horsDeSaTailleMods } from './wearPenalty';
+import { resolveQualities } from './qualities/dispatch';
 import type { GameOp, OpPassive, PairedSense, PassiveKind, PassiveMod } from './ops';
 import { resolveFormula, valeurSansTirage, type LectureDeCarac, type Referent } from './formule';
 import type { EntreeDe } from '../data/schemas/datasets';
@@ -1102,6 +1103,18 @@ export function aPassifVisible(c: Combatant, cat: Catalogue = catalogueDuProcess
   return passiveMods(c, cat).some((m) => m.visible === true);
 }
 
+/** Les ops passives de l'ARME, lues par `weaponPassiveOps`. */
+const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll']);
+
+/** Les ops de PORTEUR des Qualités des objets portés ou tenus (`isHeld`), chaque Qualité une fois. LDB 60 l.54 ;
+ *  CRB 084 l.47 ; ADE II 04 l.216 */
+function qualitesPorteesMods(c: Combatant, cat: Catalogue): PassiveMod[] {
+  const portees = new Map((c.items ?? []).filter((it) => isHeld(c, it)).flatMap((it) => resolveQualities(it, cat).map((q) => [q.id, q.data] as const)));
+  return [...portees].flatMap(([id, data]) => (data?.passive ?? [])
+    .filter((op) => !OPS_DE_L_ARME.has(op.op))
+    .map((op): PassiveMod => ({ op, kind: 'intrinseque', src: { category: 'qualities', id } })));
+}
+
 /**
  * Collecteur UNIQUE des ops PASSIVES (`charMod`/`skillMod`/`moveScale`/`maxWeaponHands`/`senseLoss`) de TOUTES
  * les sources — POINT DE LECTURE pour effectiveChar/testValue/defenseValue/effectiveMovement/recomputeLoadout
@@ -1154,8 +1167,8 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // `label` : une mutation MAISON (hors `mutations.json`) n'a pas de fiche — elle se nomme par son
   // libellé propre plutôt que par son id brut (arbitrage hors-catalogue, cf. `passivePartLine`).
   for (const m of c.mutations ?? []) for (const op of m.passive ?? []) out.push({ op, kind: 'intrinseque', src: { category: 'mutations', id: m.id }, label: m.label });
-  // LDB 60 l.22, l.54, l.58 ; LDB 63 l.12, l.92
-  out.push(...wornSocialMods(c, cat));
+  out.push(...qualitesPorteesMods(c, cat));
+  // LDB 60 l.22, l.58 ; LDB 63 l.12, l.92
   out.push(...qualityWearMods(c, cat));
   out.push(...horsDeSaTailleMods(c, cat)); // ADE II 02 l.753
   // Objets PORTÉS (equipped) ou TENUS (arme du loadout actif `c.weapons`) : leur `passive: OpPassive[]`

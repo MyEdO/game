@@ -198,17 +198,6 @@ export function craftTestDRAdjust(w: ObjetALignes | undefined, success: boolean,
   return lignesDuTestRateALObjet(w, success, cat).reduce((n, l) => n + l.dr, 0);
 }
 
-/** Les modificateurs de Sociabilité des qualités du porteur, en pourcentage ou en DR (Laid, LDB 60 l.54 ; CRB 084 l.47) —
- *  lus dans la DONNÉE éditable (`qualities.json` → `QualityData.passive`, op `testMod{Soc}`), extraits comme `traitCharMods`. */
-export function qualitySocMods(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): { id: string; amount: number; unite?: 'dr' }[] {
-  const out: { id: string; amount: number; unite?: 'dr' }[] = [];
-  for (const r of resolveQualities(w, cat))
-    for (const op of passiveOf(r.id, cat))
-      if (op.op === 'testMod' && op.characteristic === 'sociabilite' && op.unite !== 'avantage' && op.unite !== 'desavantage')
-        out.push({ id: r.id, amount: op.amount, ...(op.unite ? { unite: op.unite } : {}) });
-  return out;
-}
-
 /** Indice d'équipage requis d'une Arme d'équipe (la valeur de la qualité `crewedTeam`), 0 si l'arme n'en a
  *  pas. PUR. Quand l'équipage RÉEL est modélisé (poste servi), `crewedFireWeapon` bake les Défauts effectifs
  *  et RETIRE la qualité → ces helpers ne voient plus d'Indice ici (déficit déjà appliqué). À défaut d'équipage

@@ -27,7 +27,7 @@ import { collectionDuCatalogue, entreeDe, entreeDeLEdition, type Catalogue, type
 import { poolDeSpecs, specCatalogOf } from '../data/schemas/catalogue/ids';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
-import { trappingsEnVente } from '../data/schemas/catalogue/objets';
+import { fabricationAtouts, trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions, skillSlots, availableChars, refKey } from './careerSlots';
 import { coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
@@ -647,15 +647,12 @@ export function prixDuTuteur(hero: Combatant, demande: DemandeAuTuteur): Prix {
 /** Tranches de `parTranche` PX d'un Talent à `xpCost` PX (`null` : une seule). LDB 23 l.72 ; CRB 048 l.226 */
 const tranchesDuTuteur = (parTranche: number | null, xpCost: number): number => (parTranche === null ? 1 : Math.max(1, Math.ceil(xpCost / parTranche)));
 
-/** Atouts et Défauts qu'un ouvrage d'Artisanat peut viser : les qualités d'Objet de la donnée (`qualities.json`), par
- *  polarité. LDB 60 l.9-62, LDB 23 l.78 */
-export const qualitesDArtisanat = memoParIdentite((cat: Catalogue) => {
-  const qualites = collectionDuCatalogue('qualities', cat);
-  return {
-    atouts: qualites.filter((q) => q.polarite === 'atout' && q.subType === 'objet').map((q) => q.id),
-    defauts: qualites.filter((q) => q.polarite === 'defaut' && q.subType === 'objet').map((q) => q.id),
-  };
-});
+/** Atouts et Défauts qu'un ouvrage d'Artisanat peut viser : les Atouts de Fabrication (`fabricationAtouts`) et
+ *  les Défauts d'Objet de la donnée (`qualities.json`). LDB 60 l.9-62, LDB 23 l.78 */
+export const qualitesDArtisanat = memoParIdentite((cat: Catalogue) => ({
+  atouts: fabricationAtouts(cat),
+  defauts: collectionDuCatalogue('qualities', cat).filter((q) => q.polarite === 'defaut' && q.subType === 'objet').map((q) => q.id),
+}));
 
 export type EntrainementOption = EntrainementCommun & (
   | { kind: 'caracteristique'; id: CharKey; spec?: undefined }

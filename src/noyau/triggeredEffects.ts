@@ -25,7 +25,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { auteurDeLEffet, type OpsCtx } from '../engine/ops';
 import { nomDeSource } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
-import { resolveQualities } from '../engine/qualities/dispatch';
+import { resolveQualities, type ResolvedQuality } from '../engine/qualities/dispatch';
 import {
   avecLArgument,
   type EffectTrigger,
@@ -99,9 +99,16 @@ function withArg(effects: TriggeredEffect[], arg?: string, value?: number): Trig
   return effects.map((eff) => ({ ...eff, flow: avecLArgument(eff.flow, instance) }));
 }
 
+/** Les déclencheurs qui reçoivent l'arme du coup (`TriggerCtx.weapon`). */
+const DECLENCHEURS_DU_COUP: ReadonlySet<EffectTrigger> = new Set(['onHit', 'onCrit', 'onAttackResolved']);
+
+/** La source d'effet déclenché de la Qualité `q`, réduite à `effects`, paramétrée par son Indice (`withArg`). */
+const sourceDeQualite = ({ id, indice, def }: ResolvedQuality, effects: TriggeredEffect[]): TriggerSource =>
+  ({ effects: withSource(withArg(effects, undefined, indice), { kind: 'qualite', id }), cap: 1, key: `qual:${id}`, label: def.key });
+
 /**
  * SOURCE UNIQUE d'énumération des sources d'effet DÉCLENCHÉ d'un combattant — TOUS les KINDS en UN endroit :
- * Atouts d'arme (`weapon.onHitEffects`), objets portés ou tenus (`TrappingData.effects`), Traits, Qualités d'arme, Talents, symptômes, MUTATIONS,
+ * Atouts d'arme (`weapon.onHitEffects`), objets portés ou tenus (`TrappingData.effects`) et leurs Qualités, Traits, Qualités de l'arme du coup, Talents, symptômes, MUTATIONS,
  * effets actifs (`ActiveEffect.effects`), ÉTATS,
  * états PSY. Chaque source
  * est taguée `key`/`cap`/`label` (+ `stacks` pour les statuts, pions réduits d'une capacité de la cible).
@@ -109,7 +116,7 @@ function withArg(effects: TriggeredEffect[], arg?: string, value?: number): Trig
  * `fireConditionEffects`/`firePsychEffects`), `resolveFreeAttacks` (via `freeAttackSourcesOf`), et le
  * COLLECTEUR jumeau de fin de Round (`collectRoundEndTestSteps`, combat/triggeredTest — les Tests d'un
  * héros MANUEL deviennent des étapes de cascade au lieu d'être joués inline). AJOUTER UN
- * KIND = ICI seulement. Ordre FIGÉ (enchant → objets portés → traits → atouts → talents → symptômes → mutations →
+ * KIND = ICI seulement. Ordre FIGÉ (enchant → objets portés et leurs Qualités → traits → atouts → talents → symptômes → mutations →
  * effets actifs → États → psy) = déroulé RNG déterministe. */
 export function effectSourcesOf(
   actor: Combatant, resolveTrapping: TrappingResolver, weapon: Weapon | undefined = undefined,
@@ -117,17 +124,20 @@ export function effectSourcesOf(
 ): TriggerSource[] {
   const out: TriggerSource[] = [];
   if (weapon?.onHitEffects?.length) { const wid = weaponIdentity(weapon); out.push({ effects: withSource(weapon.onHitEffects, { kind: 'objet', id: wid }), cap: 1, key: `weapon:${wid}`, label: weapon.label }); }
-  // #4202 ; #2967
-  const qualitesDArmure = new Set<string>();
+  const qualitesDeLArme = resolveQualities(weapon, cat).filter((q) => q.data?.effects?.length);
+  // #4202 ; #2967 ; ADE II 04 l.216
+  const qualitesLues = new Set(qualitesDeLArme.map((q) => q.id));
   for (const it of actor.items ?? []) {
     if (!isHeld(actor, it)) continue;
     const d = ficheDObjetPorte(it, resolveTrapping);
     if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'objet', id: d.id }), cap: 1, key: `item:${it.uid}`, label: d.label });
-    if (it.kind !== 'armor' || !it.equipped || !armureUtilisable(it)) continue;
-    for (const { id, data, indice } of resolveQualities(it, cat)) {
-      if (data?.subType !== 'armure' || !data.effects?.length || qualitesDArmure.has(id)) continue;
-      qualitesDArmure.add(id);
-      out.push({ effects: withSource(withArg(data.effects, undefined, indice), { kind: 'qualite', id }), cap: 1, key: `qual-armor:${id}`, label: data.label });
+    if (it.kind === 'armor' && !armureUtilisable(it)) continue;
+    const estUneArme = it.kind === 'melee' || it.kind === 'distance';
+    for (const q of resolveQualities(it, cat)) {
+      const effects = (q.data?.effects ?? []).filter((e) => !estUneArme || !DECLENCHEURS_DU_COUP.has(e.trigger));
+      if (!effects.length || qualitesLues.has(q.id)) continue;
+      qualitesLues.add(q.id);
+      out.push(sourceDeQualite(q, effects));
     }
   }
   // Traits du porteur, puis ceux que confère l'attaque de la touche (`Weapon.traitsConferes`, ZI 03 l.75, l.77) :
@@ -135,9 +145,7 @@ export function effectSourcesOf(
   out.push(...effetsDesTraits([...(actor.traits ?? []), ...(weapon?.traitsConferes ?? [])], cat));
   // L'Indice de l'instance (`Taillade (1A)` → 1) PARAMÈTRE les effets de la qualité comme l'arg/l'Indice
   // d'un Trait paramètre les siens — MÊME `withArg`, même convention `$indice`, aucune voie parallèle.
-  if (weapon) for (const { id, indice, data } of resolveQualities(weapon, cat)) {
-    if (data?.effects?.length) out.push({ effects: withSource(withArg(data.effects, undefined, indice), { kind: 'qualite', id }), cap: 1, key: `qual:${id}`, label: data.label ?? id });
-  }
+  for (const q of qualitesDeLArme) out.push(sourceDeQualite(q, q.data?.effects ?? []));
   for (const t of effectiveTalents(actor, cat)) { const d = entreeDe('talents', t.talentId, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'talent', id: t.talentId }), cap: t.times ?? 1, key: t.talentId, label: d.label ?? t.talentId }); }
   // Symptômes ACTIFS, de maladie ou octroyés (Crampes abdominales `onOwnTestFailed`, MSRC 16) — insérés APRÈS les
   // Talents et AVANT les États : ils composent comme un Trait/passif du CORPS (source NON-statut, sans
