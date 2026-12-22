@@ -75,7 +75,7 @@ export type VerdictDuSoin = { soigneur: string; patient: string; acte: HealMode;
 export type IssueDuSoin = { groupe: Combatant[]; journal: string[] } & VerdictDuSoin;
 
 /** Le soin que la fenêtre de l'infirmerie tiendrait sur son brouillon, sans ouvrir de partie ni tirer de dé, ou son refus. */
-function soinEnVue(soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>): NonNullable<Jeu['pendingHeal']> | { refus: string } {
+function soinEnVue(soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions' | 'flags' | 'gameTime'>): NonNullable<Jeu['pendingHeal']> | { refus: string } {
   const refus = refusDuPatient(monde, patient.id);
   if (refus) return { refus: humanizeRefus(refus) };
   const { pendingHeal: soin } = brouillonTenu({ ...monde, battle: null, medic: { patientId: patient.id }, pendingHeal: null, pendingSurgery: null });

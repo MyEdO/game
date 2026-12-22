@@ -7,6 +7,9 @@ export const porteUnControle = (texte) => [...texte].some((c) => c < ' ' || c ==
 
 export const MARQUE_RACINE_MESUREE = '<RACINE>'
 
+/** L'environnement d'une lecture de git : `LC_ALL=C`, ses messages non traduits. Une requête mesurée se rejoue sous lui. */
+export const environnementDeLecture = (env) => ({ ...env, LC_ALL: 'C' })
+
 export function normaliserRequeteMesuree(racine, requete) {
   const base = resolve(racine).replace(/\\/g, '/').replace(/\/$/, '')
   const motif = new RegExp(base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=/|$|[\\s\'"\\x00])', process.platform === 'win32' ? 'gi' : 'g')

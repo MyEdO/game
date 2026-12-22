@@ -56,7 +56,7 @@ describe('la mise en page de l’atelier', () => {
 
   it('le focus reste sur la liste après un choix au clavier, qui porte le nom choisi', () => {
     const racine = page();
-    const champ = () => racine.querySelector<HTMLInputElement>('.liste-a-choisir [data-filtre]')!;
+    const champ = () => racine.querySelector<HTMLInputElement>('.atelier-corps .liste-a-choisir [data-filtre]')!;
     champ().focus();
     champ().value = profils[1].label;
     champ().dispatchEvent(new Event('input', { bubbles: true }));

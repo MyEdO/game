@@ -1785,6 +1785,8 @@ export interface CascadeStepMeta {
   /** La suite dont l'étape `valeurLieeDe` tire un dé de valeur liée (`combatEffects.lierLaSuite`), NON liée, jouée liée
    *  à la chute du dernier dé de sa grappe par `jouerLesClotures`. MDG 15 l.245 */
   valeursALier?: [ClotureALier];
+  /** Le don dont l'étape `possessionDe` tire la chance, l'espèce ou l'âge (`EFFECT_HANDLERS.givePossession`). ADE3 69 l.5-11 */
+  possessionATirer?: Flow;
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combatFlow.ouvrirLeNombreDAttaquesSubies`),
    *  relue par son applier pour ouvrir la série. */
   attaquesSubies?: [Extract<GameOp, { op: 'attaquesSubies' }>];
@@ -2487,8 +2489,6 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
  *  (combat ⇄ groupe, cf. combatOrParty). `intBonus` figé à l'ouverture. La CHIRURGIE n'est pas un
  *  mode de pendingHeal : c'est une opération « armée » sur l'infirmerie (noyau/medicFlow). */
 export interface PendingHeal extends Pick<CibleMesuree, 'sources'> {
-  /** Dé dont le joueur retient les unités au lieu du DR. CRB 021 l.680 */
-  unitesDuJet?: number;
   healerId: string;
   healerName: PlayerText;
   targetId: string;
@@ -2519,8 +2519,6 @@ export interface PendingHeal extends Pick<CibleMesuree, 'sources'> {
 
 /** CRB 038 l.27+88 ; LDB 10 l.184. Le Test simple n’a pas de cumul. */
 export interface PendingSurgery extends PendingBase, Pick<CibleMesuree, 'sources'> {
-  /** Dé dont le joueur retient les unités au lieu du DR. CRB 021 l.680 */
-  unitesDuJet?: number;
   test?: TestDeSoin;
   healerId: string; // chirurgien (héros → influence ; PNJ → no-op)
   targetId: string; // patient opéré

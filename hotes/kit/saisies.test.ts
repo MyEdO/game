@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// MyEdO/game#5805, MyEdO/game#5814
+// MyEdO/game#5805, MyEdO/game#5814, MyEdO/game#6554
 import { beforeEach, describe, expect, it } from 'vitest';
 import { caseACocher, installerLesListesAChoisir, listeAChoisir, type Branche } from './saisies';
 
@@ -14,9 +14,9 @@ const ARBRE: Branche = {
 
 /** Les choix que la page reçoit, par le clic sur un bouton à sa clé. */
 let choix: string[] = [];
-/** La page : la liste, choisie `la`, dans un hôte qui écoute les clics comme une page. */
-function monter(la = '', o: { libre?: boolean } = {}): HTMLElement {
-  document.body.innerHTML = `<main>${listeAChoisir(ARBRE, la, 'data-a="objet"', { libelle: 'Objet', coche: { trace: '<path/>' }, ...o })}</main><button id="ailleurs">ailleurs</button>`;
+/** La page : la liste d'arbre `arbre`, choisie `la`, dans un hôte qui écoute les clics comme une page. */
+function monter(la = '', { arbre = ARBRE, ...o }: { libre?: boolean; arbre?: Branche } = {}): HTMLElement {
+  document.body.innerHTML = `<main>${listeAChoisir(arbre, la, 'data-a="objet"', { libelle: 'Objet', coche: { trace: '<path/>' }, ...o })}</main><button id="ailleurs">ailleurs</button>`;
   choix = [];
   document.querySelector('main')!.addEventListener('click', (ev) => {
     const b = (ev.target as Element).closest<HTMLElement>('button[data-a]');
@@ -71,6 +71,25 @@ describe('la liste à choisir', () => {
     expect(colonnes()).toEqual([['Arc court']]);
     taper('licorne');
     expect(deroulant().querySelector('.aucun')!.textContent).toBe('Aucun résultat');
+  });
+
+  it('la frappe range les plus proches d’abord : le nom qui commence par la saisie, celui qui la contient, le reste ; les groupes par leur meilleure entrée, à égalité l’ordre de l’arbre', () => {
+    monter('', { arbre: { groupes: [
+      { nom: 'Lointains', entrees: [{ cle: 'reste', nom: 'Veilleur', precision: 'Garde' }, { cle: 'contient', nom: 'Jeune gardé' }, { cle: 'contient-2', nom: 'Vieux garde' }] },
+      { nom: 'Proches', groupes: [{ nom: 'Nord', entrees: [{ cle: 'nord', nom: 'Avant-garde' }] }, { nom: 'Sud', entrees: [{ cle: 'sergent', nom: 'Sergent de la garde' }, { cle: 'garde', nom: 'Garde du sud' }] }] },
+    ] } });
+    taper('garde');
+    expect(colonnes()).toEqual([['Garde du sud', 'Sergent de la garde', 'Avant-garde', 'Jeune gardé', 'Vieux garde', 'Veilleur']]);
+    expect([...deroulant().querySelectorAll('.en-tete')].map((e) => e.textContent)).toEqual(['Proches › Sud', 'Proches › Nord', 'Lointains']);
+    touche('Enter');
+    expect(choix).toEqual(['garde']);
+  });
+
+  it('le plafond des résultats se prend après le classement', () => {
+    const lointains = Array.from({ length: 700 }, (_, i) => ({ cle: `l${i}`, nom: `Vieux garde ${i}` }));
+    monter('', { arbre: { groupes: [{ nom: 'Un', entrees: [...lointains, { cle: 'proche', nom: 'Garde' }] }] } });
+    taper('garde');
+    expect(colonnes()[0][0]).toBe('Garde');
   });
 
   it('au clavier : ↓ déroule et parcourt, → entre dans un groupe, ← remonte, Entrée choisit, Échap replie', () => {

@@ -1220,6 +1220,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
   } as const satisfies { [O in Extract<RaisonSansObjet, { op: string }>['op']]: readonly (readonly [RaisonSansObjet & { op: O }, string])[] };
   const sort = (id: string) => refLabel('spells', { id });
   const MOTIFS = {
+    dispenseDuTest: [[{ motif: 'dispenseDuTest', talent: 'talent-du-banc' }, `Cobaye n’a pas à tenter ce Test (${refLabel('talents', { id: 'talent-du-banc' })}).`]],
     sansRecuperation: [
       [{ motif: 'sansRecuperation', cause: 'instable' }, `Cobaye ne récupère aucune Blessure : ${t('rest.refus.instable')}.`],
       [{ motif: 'sansRecuperation', cause: 'soinBloque' }, `Cobaye ne récupère aucune Blessure : ${t('rest.refus.soinBloque')}.`],

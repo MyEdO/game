@@ -94,7 +94,7 @@ describe('conversationRepond — une surface qui tient la main suspend la conver
   });
 
   it('file de journal ou commande d’interlude en souffrance : aucune surface, elle répond', () => {
-    temoin({ pendingLogQueue: [{ entree: entreeDeNarration(fixtureText('x')) }], pendingOrders: [{ genre: 'commande', heroId: 'h', trappingId: 't' }] });
+    temoin({ pendingLogQueue: [{ entree: entreeDeNarration(fixtureText('x')) }], pendingOrders: [{ genre: 'commande', heroId: 'h', articleId: 't' }] });
     expect(repond()).toBe(true);
   });
 });

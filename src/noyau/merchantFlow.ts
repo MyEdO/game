@@ -80,18 +80,17 @@ import {
 import { actorStatus } from '../engine/social';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { idDObjet, trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { parseRefKey, refKey } from '../engine/careerSlots';
+import { catalogEntryOf, cleDeLUnite, unitIdsOfKind, type UniteVendue } from '../engine/articles';
 import { sujetDeLObjet } from '../engine/remedesDuCommerce';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { QualityRef } from '../data/schemas/grammaire/reference';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import type { MerchantArchetypeDef } from '../data/schemas/merchants.types';
-import type { UniteAchetable } from '../data/schemas/merchants.types';
 import { oppositionDeLEtape, startCascade } from './cascade';
 import {
   choiceStep,
@@ -132,6 +131,7 @@ import {
 import { echoppesAchetables, echoppesDuLieu, refusDuService, type Echoppe } from './lieuFlow';
 import { facteurDuPrixDesAliments, modificateursDuMarche, refusDuPrixDesAliments } from './opsDIntermede';
 import { ajouterLaPossession } from './possessionsFlow';
+import { resoudreLeDressage } from './dressageDInterlude';
 import { refuserGeste } from './refusVisible';
 import { fenetreDuJeu } from './combatAuto';
 
@@ -239,7 +239,7 @@ export interface PrixPaye { facteur: number; taille?: SizeCategory }
 export type LigneDeRepartition = { uid: IdDeLigneDeRepartition; heroId: IdDeHeros } & ({ item: ItemInstance; prix: PrixPaye } | { unit: UniteVendue });
 
 /** Le nom d'une ligne de la répartition : son objet, ou l'unité de son catalogue. */
-export const libelleDeLaRepartition = (d: LigneDeRepartition, cat: Catalogue = catalogueDuProcessus()): string => ('item' in d ? d.item.label : catalogEntryOf(d.unit.id, cat)?.label ?? d.unit.id);
+export const libelleDeLaRepartition = (d: LigneDeRepartition, cat: Catalogue = catalogueDuProcessus()): string => ('item' in d ? d.item.label : catalogEntryOf(cleDeLUnite(d.unit), cat)?.label ?? d.unit.id);
 
 /** Stock PERSISTANT par marchand (la déplétion survit aux visites ; réassort par l'horloge, #T3). */
 interface StockPersiste {
@@ -263,24 +263,6 @@ const listedBrassOf = (t: Parameters<typeof prixDeLaFiche>[0], cat: Catalogue): 
 const prixListeDuBien = (t: TrappingData, spec: string | undefined, cat: Catalogue): number =>
   listedBrassOf({ price: prixDeFicheDeLObjet({ spec }, t, cat), qualities: t.qualities }, cat);
 
-/** Ligne de catalogue GÉNÉRALISÉE (#619 Lot A) — trapping OU UNITÉ vendue par archétype (`unitKinds`,
- *  véhicule `vehicles.json` / créature-monture `creatures.json`, facette `purchase`).
- *  SOURCE UNIQUE du triplet label/prix/Disponibilité, réutilisée par le STOCK (`computeFreshStockLines`)
- *  ET le PAIEMENT (`payerLesAchats`) — jamais un lookup de prix dupliqué par site. `unit` absent =
- *  trapping ordinaire (achat → objet de sac) ; présent = achat → POSSESSION (`kind`/id du catalogue).
- *  EXPORTÉE : `MerchantPanel` (UI) résout AUSSI label/prix/Dispo/famille d'une ligne de stock par cette
- *  SOURCE UNIQUE — jamais un `findTrappingById` nu qui présumerait une ligne trapping. */
-export interface CatalogEntry {
-  label: string;
-  price: Partial<Money> | null;
-  availability: Availability | null;
-  qualities?: QualityRef[];
-  unit?: UniteVendue;
-}
-
-/** Unité vendue : sa catégorie ACHETABLE (`unitKinds`) et son id de catalogue. */
-export interface UniteVendue { kind: UniteAchetable; id: string }
-
 /** La fiche d'objet de l'article `cle` (`IdDArticle`), `undefined` pour une unité. */
 export const ficheDeLArticle = (cle: IdDArticle, cat: Catalogue): TrappingData | undefined => entreeDe('trappings', parseRefKey(cle).id, cat);
 
@@ -290,37 +272,6 @@ function objetDeLArticle(cle: IdDArticle, idNeuf: Parameters<typeof itemFromTrap
   const { id, spec } = parseRefKey(cle);
   const objet = idDObjet(id, cat);
   return objet ? itemFromTrappingRef({ id: objet, ...(spec ? { spec } : {}) }, idNeuf, undefined, contexte, cat) : null;
-}
-
-/** L'entrée de catalogue de l'article `cle` (`IdDArticle`) : un objet, à sa spécialisation et au prix qu'elle lui fixe
- *  (`sujetDeLObjet`), ou une unité. CRB 097 l.15-17 */
-export function catalogEntryOf(cle: IdDArticle, cat: Catalogue = catalogueDuProcessus()): CatalogEntry | undefined {
-  const { id, spec } = parseRefKey(cle);
-  // La donnée porte AUSSI les marques du livre hors des 4 classes (`'ND'`) : `isTradable` est la SEULE
-  // conversion vers la classe jouable — jamais un `as Availability` qui ferait passer une marque pour
-  // une classe. Non-classe → `null` : le stock l'exclut (sauf `curated`), le commerce la refuse.
-  const classOf = (av: unknown): Availability | null => (isTradable(av) ? av : null);
-  // Même couture pour le PRIX : la colonne Prix porte aussi une marque (`'ND'`, LDB 62 l.28/l.31,
-  // LDB 68 l.11) — elle n'est pas un montant, donc elle n'entre pas dans une ligne de commerce.
-  const moneyOf = (p: TrappingData['price']): CatalogEntry['price'] => (typeof p === 'object' ? p : null);
-  const t = entreeDe('trappings', id, cat);
-  if (t) {
-    return { label: spec ? refLabel('trappings', { id, spec }, undefined, cat) : t.label, price: moneyOf(prixDeFicheDeLObjet({ spec }, t, cat)), availability: classOf(t.availability), qualities: t.qualities };
-  }
-  const veh = entreeDe('vehicles', id, cat);
-  if (veh?.purchase && !veh.ship) return { label: veh.label, price: veh.purchase.price, availability: classOf(veh.purchase.availability), unit: { kind: 'vehicule-terrestre', id } };
-  const cre = entreeDe('creatures', id, cat);
-  if (cre?.purchase) return { label: cre.label, price: cre.purchase.price, availability: classOf(cre.purchase.availability), unit: { kind: 'bete', id } };
-  return undefined;
-}
-
-/** Ids de catalogue vendus pour UNE catégorie d'unité (#619 Lot A) — DÉRIVÉS du dataset (`purchase`
- *  chiffré), jamais une liste en dur : une monture/un véhicule neuf à facette `purchase` apparaît
- *  AUTOMATIQUEMENT chez tout archétype portant sa catégorie. SOURCE UNIQUE de cette dérivation. */
-function unitIdsOfKind(kind: UniteAchetable, cat: Catalogue): string[] {
-  if (kind === 'bete') return collectionDuCatalogue('creatures', cat).filter((c) => c.purchase).map((c) => c.id);
-  // `vehicule-terrestre` = sans coque (`!v.ship`, #748).
-  return collectionDuCatalogue('vehicles', cat).filter((v) => v.purchase && !v.ship).map((v) => v.id);
 }
 
 /** Meilleur seuil « Tenir les comptes » du groupe (LDB 59 l.9-11) : le plus haut budget de Statut
@@ -1059,11 +1010,17 @@ function quitterLeMarchand(get: Get, set: Set): void {
   if (repartirLesAchats(get, set)) set({ merchant: null });
 }
 
-/** La Possession d'une UNITÉ achetée (#619, #760), au propriétaire `ownerId`, qui le suit. */
-function possessionDUnite(unit: UniteVendue, ownerId: string): Parameters<typeof ajouterLaPossession>[2] {
-  return unit.kind === 'bete'
-    ? { nature: 'bete', ref: { id: unit.id }, ownerId, location: { kind: 'avec-son-proprietaire' }, items: [] }
-    : { nature: 'vehicule', vehicleId: unit.id, ownerId, location: { kind: 'avec-son-proprietaire' }, items: [] };
+/** Livre l'UNITÉ `unit` achetée ou commandée (#619, #760) à `ownerId`, qu'elle suit : sa Possession, puis les Traits que
+ *  la vente lui a déjà appris (`purchase.dresse`), leur dé ouvert dans la fenêtre `purpose`. Rend son uid et ce qu'elle a
+ *  appris sans dé. ADE3 69 l.13 */
+export function livrerLUnite(get: Get, set: Set, unit: UniteVendue, ownerId: string, purpose: Parameters<typeof resoudreLeDressage>[4]): { uid: string; appris: EntreeDuJournal[] } {
+  const commun = { ownerId, location: { kind: 'avec-son-proprietaire' } as const, items: [] };
+  const uid = ajouterLaPossession(get, set, unit.kind === 'bete'
+    ? { nature: 'bete', ref: { id: unit.id }, ...(unit.jeune ? { jeune: true as const } : {}), ...commun }
+    : { nature: 'vehicule', vehicleId: unit.id, ...commun });
+  const proprietaire = garanti(membreParId(get(), ownerId), ownerId, 'propriétaire de l’unité livrée');
+  const dresse = unit.kind === 'bete' ? entreeDe('creatures', unit.id, get().catalogue)?.purchase?.dresse ?? [] : [];
+  return { uid, appris: dresse.flatMap((disciplineId) => resoudreLeDressage(get, set, proprietaire, { animalUid: uid, disciplineId }, purpose)) };
 }
 
 /** Ce qui refuse de refuser le marché `mode` de l'échoppe `m` : aucun marché négocié de ce côté ; `null` : il se
@@ -1225,6 +1182,7 @@ function repartirLesAchats(get: Get, set: Set): boolean {
     return { ...ecrit, merchant: { ...mm, pendingDistribution: null } };
   });
   const recus = new Map<string, { heroId: string; objet: ObjetPossede; n: number }>();
+  const lecons: EntreeDuJournal[] = [];
   for (const d of dist) {
     if ('item' in d) {
       const cle = JSON.stringify([d.heroId, d.item.trappingId ?? d.item.label]);
@@ -1233,13 +1191,15 @@ function repartirLesAchats(get: Get, set: Set): boolean {
       else recus.set(cle, { heroId: d.heroId, objet: objetPossede(d.item), n: unitesDeLObjet(d.item) });
       continue;
     }
-    const uid = ajouterLaPossession(get, set, possessionDUnite(d.unit, d.heroId));
+    const { uid, appris } = livrerLUnite(get, set, d.unit, d.heroId, 'sequence');
+    lecons.push(...appris);
     recus.set(uid, { heroId: d.heroId, objet: { possession: { id: uid, nom: libelleDeLaRepartition(d, cat) } }, n: 1 });
   }
   for (const { heroId, objet, n } of recus.values()) {
     const heros = garanti(membreParId(get(), heroId), heroId, 'receveur d’un achat');
     get().ecrireAuJournal(entreeDeFait(heros, faitDePossession(heros, objet, n), { libelle: t('mf.achat') }));
   }
+  for (const e of lecons) get().ecrireAuJournal(e);
   return true;
 }
 

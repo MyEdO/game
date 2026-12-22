@@ -126,7 +126,7 @@ import type { CampaignVessel, NetState } from './etat';
 import { modalOwnerOf } from './modalArbiter';
 import { avancerLesMaladies, contagiousDiseases, contractDisease } from '../engine/disease';
 import { makeRNG } from '../engine/dice';
-import { ECHEC_SANS_JET, estJete, evaluateTest, cibleDuTest } from '../engine/tests';
+import { cibleDe, ECHEC_SANS_JET, estJete, evaluateTest, cibleDuTest } from '../engine/tests';
 import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { hullNavalTraits } from '../engine/navalTraits';
 import { applierQuiOuvre, avecLesTables, cleDeFixture } from './noyau.testkit';
@@ -3747,6 +3747,34 @@ describe('Mal de mer — #460 (MDG 14 l.211-222, câblage jamais branché, cycle
         mods: expect.arrayContaining([expect.objectContaining({ label: 'Effet contre le mal de mer', value: 7 })]),
       });
     }
+  });
+
+  it('le héros dispensé du premier jour n’y a pas de rangée, et le journal le dit ; la tempête l’appelle, avec l’Avantage (CRB 021 l.562)', () => {
+    const origine = get().catalogue;
+    banc.recomposer(catalogueDeTest({ ...livreDe(origine), 'talents.json': [...origine['talents.json'], {
+      id: 'marin-du-banc', type: 'talents', label: 'Marin du banc', source: { book: 'core-rulebook-5e', page: 1 }, max: 1,
+      test: { matches: [
+        { skill: { id: 'resistance' }, contexte: 'premierJourEnMer', donne: 'dispense' },
+        { skill: { id: 'resistance' }, contexte: 'tempeteEnMer', donne: 'avantage' },
+      ] },
+    }] }));
+    const [porteur, ...autres] = get().party;
+    const party = [{ ...porteur, talents: [...porteur.talents, { talentId: 'marin-du-banc', times: 1 }] }, ...autres];
+    const dit = [{ sorte: 'sansObjet', nom: porteur.label, raison: { motif: 'dispenseDuTest', talent: 'marin-du-banc' } }];
+    const jour = (vent: 'vent-modere' | 'vent-violent') => {
+      set({ net: mjAuSiege1(get().net), party, pendingCascade: null, journal: [] });
+      const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
+      set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 0, weather: { ...plan.sea!.weather, vent } } } });
+      continueSeaDayAfterCascade(get, set);
+      const bandes = get().pendingCascade!.participants.filter((s) => s.kind === 'mer-mal-de-mer');
+      return bandes.map((b) => b.participants!.map((r) => [r.id, cibleDe(r).sources.map((x) => [x.sens, x.cause])]));
+    };
+    const sans = autres.map((h) => [h.id, []]);
+    expect(jour('vent-modere')).toEqual([sans]);
+    expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual(dit);
+    const appele = [[porteur.id, [['avantage', 'talents/marin-du-banc']]], ...sans];
+    expect(jour('vent-violent')).toEqual([appele, appele]);
+    expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([]);
   });
 
   it('mauvais temps (Vent violent ou plus, l.218) → une bande `mer-mal-de-mer`, même hors 1er jour', () => {

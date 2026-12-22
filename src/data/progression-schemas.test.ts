@@ -172,6 +172,15 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
     expect(ko.violations.map((v) => `${v.career} ${v.level} ${v.motif}`)).toEqual(['arpenteur 4 affectation-divergente']);
   });
 
+  it('un schéma à cinq niveaux, ou ouvert au niveau 3, se compare niveau par niveau', () => {
+    const avec = (rangee: string) => bloc(76, 'ARPENTEUR').map((l) => (l === TABLE ? [...TABLE.split('\n').slice(0, 2), rangee].join('\n') : l));
+    const cinq = avec('| h |  | h | ② | ④ | ③ | ⑤ |  | h |  |');
+    expect(auditDeFixture(cinq, { niveaux: [...NIVEAUX, ['dexterite']] }).violations).toEqual([]);
+    expect(auditDeFixture(cinq).violations.map((v) => `${v.career} ${v.level} ${v.motif}`)).toEqual(['arpenteur 5 niveau-absent-de-la-donnee']);
+    const deTrois = auditDeFixture(avec('| ③ | ③ | ③ | ③ | ③ | ④ | ⑤ |  |  |  |'), { niveaux: [] });
+    expect([deTrois.horsForme, deTrois.bandesHorsDonnee.length]).toEqual([[], 1]);
+  });
+
   it('le CLI est vert sur une donnée déclarée fidèle à sa table', () => {
     const r = cliSur(donneeDeFixture());
     expect([r.status, r.stderr]).toEqual([0, '']);

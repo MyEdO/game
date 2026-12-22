@@ -66969,7 +66969,13 @@
      ],
      "largeur": 0.28
     }
-   ]
+   ],
+   "milieu": {
+    "id": "prairie-temperee"
+   },
+   "provenanceDuMilieu": {
+    "maison": "Le terrain nu du Reikland, hors de ses forêts, de ses reliefs et de ses marais, MyEdO/game#7466."
+   }
   }
  }
 }

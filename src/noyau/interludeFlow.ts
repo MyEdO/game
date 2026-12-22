@@ -41,7 +41,7 @@ import {
   lierLaSuite,
   MAIN_RENDUE,
 } from './combatEffects';
-import { appliquerLeBonusDeDressage, resoudreLeDressage } from './dressageDInterlude';
+import { appliquerLeBonusDeDressage, ciblesDeDressage, resoudreLeDressage } from './dressageDInterlude';
 import { appliquerLeChoixDeBete, appliquerLeTestDeBete } from './incidentsDeBetes';
 import { jouerLaRangee } from './rangeesDeTable';
 import { depenserDesActivites, differerALaCloture, reporterALaProchaineAventure, type ModificateurDIntermede } from './opsDIntermede';
@@ -95,10 +95,10 @@ import {
   revelerLObjet,
   unitesDeLObjet,
 } from '../engine/items';
-import type { IdDeDepot } from './designations';
+import type { IdDArticle, IdDeDepot } from './designations';
 import { sleepParty } from './restFlow';
 import { reglerLesGages } from './gages';
-import { dayIndex } from '../engine/clock';
+import { dayIndex, joursParSemaine } from '../engine/clock';
 import { purgeAdventureEffects } from './upkeep';
 import { biensDesHeros, dechoir, noterLeCout, tomberLesRuines } from './developpement';
 import { userLesMarques } from './marques';
@@ -106,7 +106,8 @@ import { reglerLesQuotas } from './adhesions';
 import { etablissementDe } from '../engine/factions';
 import { effetActif } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
-import { sansRabaisDIntermede } from './merchantFlow';
+import { livrerLUnite, sansRabaisDIntermede } from './merchantFlow';
+import { catalogEntryOf, cleDeLUnite, type UniteVendue } from '../engine/articles';
 import { refuseSi } from './verrousDeFiche';
 import { progresDActivite } from './progresEtendu';
 import {
@@ -549,17 +550,22 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   // Passer commande (LDB 23 l.182) : « L'objet sera achevé après votre prochaine aventure » —
   // les commandes du cycle précédent sont livrées à l'ouverture de CET interlude.
   const expeditions: CascadeStep[] = [];
+  const unitesLivrees: { hero: Combatant; unit: UniteVendue; source: SourceDuFait }[] = [];
   for (const o of get().pendingOrders ?? []) {
     const hero = party.find((h) => h.id === o.heroId);
     if (o.genre === 'expedition') {
       if (hero) expeditions.push(etapeDeLExpedition(hero, o));
       continue;
     }
-    const it = hero ? itemFromTrappingById(o.trappingId, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat) : null;
-    if (hero && it) {
+    if (!hero) continue;
+    const commande = activiteDuVerbe(hero, 'commande', cat);
+    const source = commande ? { entite: { kind: 'activite', id: commande.id } } as const : { libelle: msg('interlude.commande') };
+    const unit = catalogEntryOf(o.articleId, cat)?.unit;
+    if (unit) { unitesLivrees.push({ hero, unit, source }); continue; }
+    const it = itemFromTrappingById(o.articleId, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat);
+    if (it) {
       recevoirLObjet(hero, it, cat);
-      const commande = activiteDuVerbe(hero, 'commande', cat);
-      lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it), unitesDeLObjet(it)), commande ? { entite: { kind: 'activite', id: commande.id } } : { libelle: msg('interlude.commande') }));
+      lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it), unitesDeLObjet(it)), source));
     }
   }
   const perHero: Record<string, InterludeHeroState> = {};
@@ -583,6 +589,12 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const suites = etapesDesSuites(get, set, party);
   const steps: CascadeStep[] = [...expeditions, ...(regional ? [regionalStep(regional.tableId, cat)] : []), ...suites, ...(premier ? [etapeDeLEvenement(premier, get())] : [])];
   startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
+  // Le dé de ce que la vente a appris à l'animal s'ajoute à la séquence ouverte (`resoudreLeDressage`). ADE3 69 l.13
+  for (const { hero, unit, source } of unitesLivrees) {
+    const { uid, appris } = livrerLUnite(get, set, unit, hero.id, INTERLUDE_PURPOSE);
+    const nom = dataLabel(garanti(catalogEntryOf(cleDeLUnite(unit), cat), unit.id, 'unité livrée').label);
+    for (const e of [entreeDeFait(hero, faitDePossession(hero, { possession: { id: uid, nom } }, 1), source), ...appris]) get().ecrireAuJournal(e);
+  }
   set({ party: [...get().party] });
 }
 
@@ -1095,6 +1107,15 @@ function reputationSansTest(get: Get, set: Set, heroId: string, def: ActivityDef
   for (const l of r.lines) get().ecrireAuJournal(l);
 }
 
+/** Dressage que le Talent du héros `h` réussit d'office (`voiesParGroupe`) : l'Activité dépensée, aucun dé de Test, l'effet
+ *  d'une réussite ; le choix `pratiquer` l'a jugé (`refusDeLaComposition`). ADE3 70 l.5 */
+function dressageSansTest(get: Get, set: Set, h: Combatant, def: ActivityDef, { animalUid, disciplineId }: CiblesChoisies): void {
+  if (animalUid === undefined || disciplineId === undefined) return ouverteSansCible(def);
+  const lines = resoudreLeDressage(get, set, h, { animalUid, disciplineId }, 'interlude', joursParSemaine(get().catalogue));
+  depenserDesActivites(get, set, h.id, def);
+  for (const l of lines) get().ecrireAuJournal(l);
+}
+
 /** Ce résolveur appartient-il à la famille INTERLUDE (`RESOLVER_OWNER`) ? */
 const ownedByInterlude = (r: ActivityResolver): r is ResolverOf<'interlude'> => RESOLVER_OWNER[r] === 'interlude';
 
@@ -1111,7 +1132,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
   switch (resolver) {
     case 'dressageAnimal': {
       if (!pa.success || !pa.dressage) return { lines: [] };
-      return { lines: resoudreLeDressage(get, set, h, pa.dressage) };
+      return { lines: resoudreLeDressage(get, set, h, pa.dressage, 'interlude', joursParSemaine(cat)) };
     }
     case 'income': {
       // Revenus : le gain du Statut à la part de la bande (`payoutPct`), crédité après le gaspillage ; une autre Activité
@@ -1336,25 +1357,25 @@ function falseQualities(item: { kind: string; qualities: QualityInstance[]; subT
 
 /** Passer commande (LDB 23 l.178-184 ; CRB 048 l.78-84) : marchandise chiffrée hors du stock ordinaire (`orderBlockOf`,
  *  porte d'entrée PARTAGÉE avec `orderCatalog`) payée MAINTENANT, « achevé après votre prochaine
- *  aventure » (livré à l'ouverture du prochain interlude). 1 objet par Activité, celle de l'édition du héros
- *  (`activiteDuVerbe`). */
-export function orderItem(get: Get, set: Set, heroId: string, trappingId: string): void {
+ *  aventure » (livré à l'ouverture du prochain interlude). 1 article par Activité, bêtes et véhicules vendus compris, celle de l'édition du héros
+ *  (`activiteDuVerbe`). ADE3 69 l.13 */
+export function orderItem(get: Get, set: Set, heroId: string, articleId: IdDArticle): void {
   const st = heroState(get(), heroId);
   const h = get().party.find((x) => x.id === heroId);
-  if (refuseSi(get, set, (s) => refusDeCommande(s, heroId, trappingId))) return;
+  if (refuseSi(get, set, (s) => refusDeCommande(s, heroId, articleId))) return;
   const cat = get().catalogue;
-  const t = entreeDe('trappings', trappingId, cat);
-  if (!st || !h || !t) return;
-  const price = prixDeLaCommande(h, t, cat);
-  const planifiee = inventionPlanifiee(h, cat)?.resultat === t.id;
+  const article = catalogEntryOf(articleId, cat);
+  if (!st || !h || !article) return;
+  const price = prixDeLaCommande(h, articleId, cat);
+  const planifiee = inventionPlanifiee(h, cat)?.resultat === articleId;
   const debits = soloPayer(heroId, fromBrass(price));
   payWithAllocation(get, set, { debits, motif: 'interlude' });
   if (planifiee) garanti(get().party.find((x) => x.id === heroId), heroId, 'héros de la commande').craft = undefined;
-  set({ party: [...get().party], pendingOrders: [...(get().pendingOrders ?? []), { genre: 'commande', heroId, trappingId: t.id }] });
+  set({ party: [...get().party], pendingOrders: [...(get().pendingOrders ?? []), { genre: 'commande', heroId, articleId }] });
   const commande = activiteDuVerbe(h, 'commande', cat);
   depenserDesActivites(get, set, heroId, commande);
   const source = commande ? { entite: { kind: 'activite', id: commande.id } } as const : { libelle: msg('interlude.commande') };
-  const differe: EntreeDuJournal = { sorte: 'differe', echeance: 'prochainInterlude', fait: faitDePossession(h, { trapping: t.id, nom: dataLabel(t.label) }, 1), nom: nomDe(h) };
+  const differe: EntreeDuJournal = { sorte: 'differe', echeance: 'prochainInterlude', fait: faitDePossession(h, article.unit ? { custom: dataLabel(article.label) } : { trapping: articleId, nom: dataLabel(article.label) }, 1), nom: nomDe(h) };
   for (const e of [...faitsDuMouvement(get(), debits, -1, source), differe]) get().ecrireAuJournal(e);
 }
 /** Acquiert le Talent `talentId` hors carrière pour `h` (PX du Talent, effets d'acquisition), puis paie le tuteur
@@ -1818,7 +1839,7 @@ export function creerActionsDInterlude(get: Get, set: Set) {
     ouvrirLInterlude: (weeks) => ouvrirLInterlude(get, set, weeks),
     deposerALaBanque: (heroId, kind, amountBrass, indice) => bankDeposit(get, set, heroId, kind, amountBrass, indice),
     retirerDeLaBanque: (depotId) => bankWithdraw(get, set, depotId),
-    commanderLObjet: (heroId, trapping) => orderItem(get, set, heroId, trapping),
+    commanderLObjet: (heroId, articleId) => orderItem(get, set, heroId, articleId),
   } satisfies FabriqueDuNoyau;
 }
 
@@ -1846,7 +1867,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
       ...(prix && 'debits' in prix ? { debits: prix.debits } : {}),
       flow: flowDeLActivite(def, viseDuTrait(heros, c.cibles.traitPsy), specialisationChoisie(def, c.ouvrage, cat), {
         ...(c.batiment === undefined ? {} : { batiment: c.batiment }),
-        ...(c.vehicule === undefined ? {} : { vehicule: c.vehicule }),
+        ...(c.possession === undefined ? {} : { possession: c.possession }),
         ...(c.montant === undefined ? {} : { montant: c.montant }),
         ...benediction,
         ...(taille === undefined ? {} : { taille }),
@@ -1875,6 +1896,8 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     prendreLeTuteur(get, set, heroId, def, { talent: garanti(c.cibles.talentId, heroId, 'Talent composé') });
   } else if (def.resolver === 'reputation' && !activityRolls(def)) {
     reputationSansTest(get, set, heroId, def);
+  } else if (def.resolver === 'dressageAnimal' && ciblesDeDressage(get(), heros, def).some((x) => x.dOffice && x.bete.uid === c.cibles.animalUid && x.voie?.discipline.id === c.cibles.disciplineId)) {
+    dressageSansTest(get, set, heros, def, c.cibles);
   } else {
     openCatalogActivity(get, set, heroId, def, c.cibles);
   }
@@ -1912,7 +1935,7 @@ export function choixDInterlude(get: Get, set: Set) {
       dieu: poser('dieu'),
       benediction: poser('benediction'),
       etablissement: poser('etablissement'),
-      vehicule: poser('vehicule'),
+      possession: poser('possession'),
       montant: (montant, pid) => composer(pid, { ...composee(pid), montant }),
       associe: poser('associe'),
       apport: (apport, pid) => {
