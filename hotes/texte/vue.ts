@@ -17,6 +17,7 @@ import { formeEcrite, signature, type ParametreDeVerbe } from '../../src/hote/fo
 import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
 import { libelleDuStupefiant, redigerLEntree } from '../../src/hote/journal';
+import { libelleDuMode } from '../../src/hote/ecran';
 import {
   apercuDe,
   combattantsTries,
@@ -471,8 +472,7 @@ function lignesDuTrajet(trajet: TrajetEnVue): string[] {
   return [
     `${trajet.route} · ${trajet.vers} (${trajet.destination}) · ${libelleDeDistance(trajet.distance)}`,
     ...trajet.modes.flatMap((mode) => {
-      const libelle = mode.jours === null ? mode.mode.nom : t('ecran.carte.mode', { mode: mode.mode.nom, jours: mode.jours });
-      const ligne = `  ${mode.mode.id} · ${libelle}`;
+      const ligne = `  ${mode.mode.id} · ${libelleDuMode(mode)}${mode.donne ? ' · ordre donné, ce geste le retire' : ''}`;
       return mode.refus === null
         ? [ligne, `  ${appelEcrit('jouer', { gestes: [mode.geste] })}`]
         : [`${ligne} · refus : ${mode.refus}`];

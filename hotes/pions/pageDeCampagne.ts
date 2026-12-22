@@ -5,7 +5,7 @@
  *  panneaux, la chronique de chaque tour joué dans la session (`dansLaChronique`), ses faits rédigés (`redigerLEntree`),
  *  et les rencontres jouées. Feuille : `pageDeCampagne.css`. */
 import { domainesDeLaPartie } from '../../src/hote/domaines';
-import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert, type RencontreDeLaCarte } from './ecranDeLaCarte';
+import { ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert, type RencontreDeLaCarte } from './ecranDeLaCarte';
 import { ouvrirLeCombat } from './ecranDeCombat';
 import { joueurDeCampagne } from './joueurDeCampagne';
 import type { JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
@@ -89,7 +89,7 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie }: Parti
       ],
       appel: { libelle: 'Tour suivant', attrs: 'data-tour', icone: dessinDeLIcone('interface/fin-du-tour'), fermee: false },
       avertissement: refus,
-      icones: { fermer: dessinDeLIcone('interface/fermer'), zoomAvant: dessinDeLIcone('interface/zoom-avant'), zoomArriere: dessinDeLIcone('interface/zoom-arriere'), centrer: dessinDeLIcone('interface/oeil') },
+      icones: ICONES_DE_LA_CARTE,
     };
   };
   return {

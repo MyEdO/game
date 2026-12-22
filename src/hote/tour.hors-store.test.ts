@@ -22,7 +22,8 @@ import { bibliothequeDeLHote, remplacerLaBibliotheque } from './catalogue';
 import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE, LIVRE_D_UNE_RECRUE } from './catalogue.testkit';
 import { affaireEnAttente, jouerLeTourDeCampagne, ouvrirLaRencontre, rendreLeRapport, type RencontreJouee } from './tour';
 import { jouerLeCombat } from './combat';
-import { compagniesDeLaRencontre } from './partieDeCampagne';
+import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
+import { compagniesDeLaRencontre, type PartieDeCampagne } from './partieDeCampagne';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -35,6 +36,7 @@ import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { lireSave, snapshotSave } from '../noyau/persistance/save';
 import { compagnieParId, placeDuHeros } from '../noyau/compagnies';
+import { draineCascade } from '../noyau/cascade.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from '../noyau/betesDeFixture.testkit';
 import { initialNet } from '../noyau/etat';
@@ -390,6 +392,32 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
       expect([o.partie.etat().scene?.id, compagnieParId(o.partie.etat(), groupe)!.position], 'la scène du monde et le lieu du groupe').toEqual([sceneAvant, { lieu: A }]);
     } finally {
       o.partie.fermer();
+    }
+  });
+
+  it('à la partie joueur, « Tour suivant » s’arrête sur la rencontre du groupe, qui s’ouvre dans sa partie dérivée ; son issue rendue, le tour se clôt (MyEdO/game#7024)', () => {
+    const { o } = partieDuGroupe();
+    const save = snapshotSave(o.partie.etat(), '2026-12-21T00:00:00.000Z');
+    o.partie.fermer();
+    const campagne = { contenu: JEU_DU_GROUPE, recharger: (s) => rouvrirLaSauvegarde(s, JEU_DU_GROUPE, () => {}) } satisfies Partial<PartieDeCampagne> as Partial<PartieDeCampagne> as PartieDeCampagne;
+    const joueur = ouvrirLaPartieJoueur(campagne, A, save);
+    const etat = () => joueur.o.partie.etat();
+    try {
+      const { numero } = etat().tourDeCampagne!;
+      if (!etat().lieuOuvert) etat().ouvrirLeLieu();
+      expect(joueur.rencontre(null), 'aucune avant le tour').toBeNull();
+      joueur.tourSuivant(null);
+      const r = joueur.rencontre(null);
+      if (!r || 'coup' in r) throw new Error('le groupe tenu par son siège se bat à l’écran');
+      expect(etat().tourDeCampagne!.numero, 'le tour attend l’issue').toBe(numero);
+      expect(() => joueur.tourSuivant(null)).toThrow(t('tour.refus.revele'));
+      const { issue } = jouerLeCombat(r.derivee, r.recus);
+      if (issue === 'impasse') throw new Error('le combat finit');
+      expect(r.rendre(issue, null).resultats.map((x) => x.issue)).not.toContain('refusee');
+      draineCascade(etat);
+      expect([joueur.rencontre(null), etat().tourDeCampagne!.numero]).toEqual([null, numero + 1]);
+    } finally {
+      joueur.o.partie.fermer();
     }
   });
 
