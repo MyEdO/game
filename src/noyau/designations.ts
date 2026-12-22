@@ -16,7 +16,11 @@ import { portesDuMobile } from './marcheDuGroupe';
 import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu, servicesDuLieu } from './lieuFlow';
 import { couchagesDeLaNuit } from './restFlow';
 import { libelleDuLitteral } from './libelles';
-import { itemLabel } from '../engine/items';
+import { ficheDObjetPorte, itemLabel } from '../engine/items';
+import { preparationsDe } from '../engine/consumables';
+import { rachatsPortes } from '../engine/rachat';
+import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { sourcesDuCatalogue } from '../engine/croissances';
@@ -143,10 +147,14 @@ export type IdDOffreDeCargaison = string;
 export type IdDeDepot = string;
 /** Un sort du catalogue (`spells.json`). */
 export type IdDeSort = string;
+/** Une préparation d'un objet que le jeu connaît (`preparationSchema`). MSRC 04 l.77-93 */
+export type IdDePreparation = PreparationId;
 /** Un set d'armes d'un combattant (`WeaponLoadout.id`). */
 export type IdDePanoplie = string;
 /** Un État du catalogue (`etats.json`). */
 export type IdDeCondition = string;
+/** Ce dont un combattant se remet (`seRemettre`) : un État du catalogue, ou la source d'un effet qu'il porte (`rachatsPortes`). */
+export type IdDAffliction = string;
 /** Un acte de soin de l'infirmerie : un acte du corps, ou l'État que l'acte retire (`actesDeSoin`). */
 export type IdDActeDeSoin = HealMode;
 /** Une Faveur due au groupe (`favors`), par son `id`. */
@@ -373,6 +381,11 @@ export const DESIGNATIONS = {
     },
   },
   IdDePossession: { mot: 'id de possession', lire: (s) => s.possessions.map((p) => p.uid), nom: nomDePossession },
+  IdDePreparation: {
+    mot: 'id de préparation',
+    lire: (s) => { const objetDe = objetDuNarratif(s.campaignNarratif, catalogueDu(s)); return sansDoublon(lesObjets(s).flatMap((i) => preparationsDe(ficheDObjetPorte(i, objetDe)))); },
+    nom: (_s) => (id) => libelleDeValeur(preparationSchema, id),
+  },
   IdDObjet: { mot: 'id d’objet', lire: (s) => lesObjets(s).map((i) => i.uid), nom: (s) => indexe(lesObjets(s), (i) => i.uid, itemLabel) },
   IdDEntiteDeScene: { mot: 'id d’entité de scène', lire: (s) => ids(s.scene?.entities ?? []), nom: (s) => parLabel(s.scene?.entities ?? []) },
   IdDuClic: {
@@ -455,6 +468,11 @@ export const DESIGNATIONS = {
   IdDeSort: { mot: 'id de sort', ...designationDeCollection('spells') },
   IdDePanoplie: { mot: 'id de panoplie', lire: (s) => sansDoublon(ids(lesPanoplies(s))), nom: (s) => parLabel(lesPanoplies(s)) },
   IdDeCondition: { mot: 'id d’État', ...designationDeCollection('etats') },
+  IdDAffliction: {
+    mot: 'id d’État ou d’effet porté',
+    lire: (s) => [...ids(collectionDuCatalogue('etats', catalogueDu(s))), ...sansDoublon(lesCombattants(s).flatMap((c) => ids(rachatsPortes(c))))],
+    nom: (s) => parLabel([...collectionDuCatalogue('etats', catalogueDu(s)), ...lesCombattants(s).flatMap(rachatsPortes).map((r) => ({ id: r.id, label: r.effet.label }))]),
+  },
   IdDActeDeSoin: {
     mot: 'id d’acte de soin',
     lire: (s) => actesDeSoinOfferts(catalogueDu(s)),

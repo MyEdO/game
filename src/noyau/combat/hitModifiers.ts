@@ -56,12 +56,13 @@ import { nomDe } from '../../engine/nom';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { emitCombatEvent } from '../combatEvents';
 import { battleRng } from '../battleRng';
+import { effetsAgissants } from '../../engine/suspension';
 
 // ── Helpers propres aux sauvegardes ──
 
 /** Martyr (LDB 43 l.99) : le prêtre (vivant, présent) qui encaisse à la place de `target`, ou null. */
 export function martyrGuardOf(etat: Jeu, target: Combatant): Combatant | null {
-  const id = (target.activeEffects ?? []).find((e) => e.martyrGuard)?.martyrGuard;
+  const id = effetsAgissants(target).find((e) => e.martyrGuard)?.martyrGuard;
   if (!id || id === target.id) return null;
   const priest = actorIn(etat, id);
   return priest && !isOutOfAction(priest) && !priest.dead ? priest : null;
@@ -81,7 +82,7 @@ function aurasCouvrant<T extends { radiusMeters: number }>(
   const out: T[] = [];
   for (const w of combatants) {
     if (isOutOfAction(w) || !w.pos) continue;
-    for (const e of w.activeEffects ?? []) {
+    for (const e of effetsAgissants(w)) {
       const aura = lire(e);
       if (!aura) continue;
       const r = porteeEnCases(aura.radiusMeters, sceneMetresPerTile(scene));

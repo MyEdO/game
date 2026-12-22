@@ -1562,6 +1562,8 @@ export type Cloture =
   | { verbe: 'finirLeTrajet'; compagnie: string }
   /** La clôture du tour de campagne après ses bras de fer (`tourDeCampagne.ts`). MyEdO/game#7191 */
   | { verbe: 'cloreLeTour' }
+  /** Ce que rapporte le lieu tenu `lieu` à la clôture du tour (`tourDeCampagne.ts`). MyEdO/game#7431 */
+  | { verbe: 'rapporterLeLieu'; lieu: IdDeLieu }
   /** La paie de la compagnie au travail `compagnie` après les Tests de Revenus d'une semaine
    *  (`travailDesCompagnies.ts`). MyEdO/game#7147 */
   | { verbe: 'poursuivreLaPaie'; compagnie: string }
@@ -1691,6 +1693,16 @@ export interface CascadeStepMeta {
   /** La température (`weather.json › temperatures[]`) qui impose le Test d'Exposition de l'étape, dont un échec joue la
    *  suite (`appliquerLEchecDExposition`). EDOC 08 l.90, l.92 ; LDB 18 l.328 */
   temperature?: Id<'temperature'>;
+  /** Le volet de l'échec d'Exposition que joue le dé de l'étape `expositionDe` (`appliquerLeDeDExposition`), et les
+   *  minutes déjà écoulées depuis cet échec. LDB 18 l.330, l.334 */
+  volet?: import('../engine/exposure').ExposureKind;
+  minutesEcoulees?: number;
+  /** La privation que joue le dé de l'étape `privationDe` (`appliquerLeDeDePrivation`) : le besoin, les jours imposés
+   *  restants, celui-ci compris (0 pour un Test raté), et l'Endurance que l'affamé tombé à zéro perd. LDB 18 l.340, l.342 ;
+   *  CRB 037 l.65-67 */
+  besoin?: import('../engine/provisions').Besoin;
+  joursImposes?: number;
+  enduranceEnJeu?: true;
   /** CRB 021 l.203 */
   defuntId?: string;
   /** LDB 14 l.142-151 ; CRB 021 l.195 */

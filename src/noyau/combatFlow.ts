@@ -1053,6 +1053,7 @@ import {
 } from '../engine/journal';
 import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
+import { effetsAgissants } from '../engine/suspension';
 import { chancesDuJet, conditionsTenues, soldeAttendu } from './soldeDuJet';
 
 /** L'Avantage que l'État du défenseur accorde à l'assaillant en mêlée, lu en DONNÉES (`incomingMeleeAdvantage` →
@@ -3900,8 +3901,8 @@ export function subirUneBlessureCritique(
   get: Get, set: SetFn, porteur: Combatant, lieu: Extract<GameOp, { op: 'blessureCritique' }>['lieu'], log: EntreeDuJournal[],
 ): void {
   if (porteur.dead) return;
-  if (lieu === 'jambe') {
-    applyCritAndFinalize(get, set, porteur, jambeAuHasard(), 0, 'imposee', log, {}, undefined, instantaneAvantLeCoup(porteur));
+  if (lieu !== 'aleatoire') {
+    applyCritAndFinalize(get, set, porteur, lieu === 'jambe' ? jambeAuHasard() : lieu, 0, 'imposee', log, {}, undefined, instantaneAvantLeCoup(porteur));
     return;
   }
   const cat = get().catalogue;
@@ -8708,7 +8709,7 @@ export function castWardLine(s: JeuAvecCatalogue, target: Combatant, spell: Spel
   let best: ModLine | null = null;
   for (const w of s.battle?.combatants ?? []) {
     if (isOutOfAction(w, cat) || !w.pos) continue;
-    for (const e of w.activeEffects ?? []) {
+    for (const e of effetsAgissants(w)) {
       if (!e.castWard) continue;
       if (distanceDeCombat(s.scene, w, target, cat) > porteeEnCases(e.castWard.radiusMeters, sceneMetresPerTile(s.scene))) continue;
       if (!best || Math.abs(e.castWard.mod) > Math.abs(best.value))
@@ -10397,15 +10398,23 @@ function applyAuContact(get: Get, set: SetFn, mover: Combatant, foe: Combatant, 
   return entreeDeGeste({ id: mover.id, nom: nomDe(mover) }, { verbe: 'auContact', cible: { id: foe.id, nom: nomDe(foe) }, choix });
 }
 
+/** `c` prend une Action : la visée de sa dernière Action est perdue. Mute `c`. LDB 14 l.61 ; CRB 036 l.175 */
+export function gacherLaVisee(c: Combatant | undefined): void {
+  if (c?.aiming) c.aiming = false;
+}
+
 /** Pose `acted` (Action du Tour consommée, ou tour d'une coque IA joué : MDG 14 l.37 ; #1852 ; #1595)
  *  et scelle du même geste les
  *  déplacements en attente de l'acteur — une Action prise interdit `annulerLeDeplacement`, donc le
- *  déplacement est irrévocable et son approche est due (LDB 21 l.27). Rend le `BattleState` à poser. */
+ *  déplacement est irrévocable et son approche est due (LDB 21 l.27). L'Action prise gâche sa visée
+ *  (`gacherLaVisee`). Rend le `BattleState` à poser. */
 export function markActed(get: Get, set: SetFn): BattleState {
   // L'acteur se lit dans l'état VIVANT : un effet joué avant (`ecrireActeur`, #2312) a pu remplacer son objet.
   const vivant = garanti(get().battle, 'battle', 'markActed');
   sealApproachMoves(get, set, inBattleId(vivant, vivant.order[vivant.turn]));
-  return { ...garanti(get().battle, 'battle', 'markActed'), acted: true }; // RE-LU après le scellement : ce qu'il a écrit ne se réverte pas
+  const scelle = garanti(get().battle, 'battle', 'markActed');
+  gacherLaVisee(activeCombatant(scelle));
+  return { ...scelle, acted: true }; // RE-LU après le scellement : ce qu'il a écrit ne se réverte pas
 }
 
 // ── La recharge et la dissipation : des Tests de groupe de la cascade (LDB 12 l.187-200) ───────────────────
@@ -10445,6 +10454,7 @@ function payerLesActions(get: Get, set: SetFn, aPayer: readonly string[], source
   for (const id of payeurs) {
     const c = inBattleId(battle, id);
     if (!c || id === activeCombatant(battle)?.id) continue;
+    gacherLaVisee(c);
     const coque = battle.order.includes(id) ? undefined : crewPosteOf(id, battle.combatants)?.hull;
     if (coque) crewActed = withCrewActed(crewActed, coque.id, [id]);
     else faits.push(...applyOps(c, [{ op: 'loseTurn', what: 'action', cause: 'prise' }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source }));
@@ -10504,17 +10514,16 @@ export function ouvrirLaRecharge(get: Get, set: SetFn, porteur: Combatant, arme:
   return ouvrirLEtape(get, set, step, tr('fenetre.rechargement')) ? 'resolue' : 'ouverte';
 }
 
-/** La recharge de `arme` par `porteur` portée à `avance` : la visée levée, l'arme chargée (`loadWeapon`) ou son cumul
+/** La recharge de `arme` par `porteur` portée à `avance` : l'arme chargée (`loadWeapon`) ou son cumul
  *  écrit (`setReloadProgress`), l'Action de chacun de `payeurs` (`payerLesActions`) et l'équipage sans tour propre de la
  *  pièce engagé sur sa coque (`crewActed`) ; rend l'entrée `etendu` de la recharge et les faits du paiement.
- *  LDB 14 l.61 ; MDG 12 l.442-458 ; MDG 14 l.39, l.53 */
+ *  MDG 12 l.442-458 ; MDG 14 l.39, l.53 */
 function finirLaRecharge(
   get: Get, set: SetFn, porteur: Combatant, arme: Weapon,
   avance: { cumul: number; indice: number; chargee: boolean; unite?: 'actions' }, payeurs: readonly string[], source: EffectSource | undefined,
 ): Applique {
   const cat = get().catalogue;
   const battle = garanti(get().battle, porteur.id, 'combat de la recharge');
-  porteur.aiming = false;
   if (avance.chargee) loadWeapon(objetDuNarratif(get().campaignNarratif, cat), porteur, arme, undefined, cat);
   else setReloadProgress(porteur, arme, avance.cumul);
   const faits = payerLesActions(get, set, payeurs, source);
@@ -11335,7 +11344,7 @@ function encouragementVoulu(get: Get, enemy: Combatant, input: EnemyTurnInput, b
   const depuis = enemy.pos;
   if (!depuis || battle.acted || !canTakeAction(enemy, cat) || stacks(enemy, COND.brise, cat)) return undefined;
   const sousLaPeur = alliesAPorteeDeVoix(scene, enemy, battle.combatants)
-    .filter((c) => c.pos && (c.psychState ?? []).some(sousPeur) && !(c.activeEffects ?? []).some((e) => e.testModContexte === 'psych'));
+    .filter((c) => c.pos && (c.psychState ?? []).some(sousPeur) && !effetsAgissants(c).some((e) => e.testModContexte === 'psych'));
   if (!sousLaPeur.length) return undefined;
   if (b.kind !== 'fin' && (b.kind !== 'deplacement' || frappeDeLAction(scene, battle, input, b, cat) > 0)) return undefined;
   return sousLaPeur.sort((a, b) => chebyshev(depuis, a.pos!) - chebyshev(depuis, b.pos!))[0];
@@ -11623,7 +11632,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       // reprend le tour à sa clôture.
       if (!canAct) return advanceTurn(get, set);
       const avant = etatDuGeste(get, enemy);
-      jouerSousLePiloteIA(get, enemy, (a) => a.seRemettreDeLEtat(action.state));
+      jouerSousLePiloteIA(get, enemy, (a) => a.seRemettre(enemy.id, action.state));
       if (combatAdvanceBlocked(get())) return;
       if (rienNaBouge(get, enemy, avant)) return advanceTurn(get, set);
       armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
@@ -11792,7 +11801,7 @@ export const TABLES = {
       resolveManeuver(get, set, attaquant, a.def, a.indice, hydrateTR(step.result, cat), Number(step.meta?.avantage), inBattleId(battle, String(step.meta?.cible)));
       const apres = inBattleId(get().battle, attaquant.id);
       if (apres && a.trigger === 'free') apres.freeAttacksThisTurn = { ...apres.freeAttacksThisTurn, [a.kind]: (apres.freeAttacksThisTurn?.[a.kind] ?? 0) + 1 };
-      set({ battle: { ...get().battle!, acted: a.trigger === 'action' ? true : prevActed } });
+      set({ battle: a.trigger === 'action' ? markActed(get, set) : { ...get().battle!, acted: prevActed } });
       checkBattleOver(get, set);
       return {};
     },

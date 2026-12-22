@@ -56,6 +56,8 @@ import {
   type Reglage,
   type ValeurDuReglage,
   humanizeRefus,
+  fenetreDesSoinsDuRound,
+  REGLAGES_DES_SOINS_DU_ROUND,
 } from '../noyau/index';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
@@ -173,6 +175,7 @@ const LECTEURS: readonly { lire: (s: Jeu) => object | null; regle?: (g: GesteDuJ
   { lire: fenetreDesParticipants, regle: duTestDeGroupe },
   { lire: fenetreDuButin, regle: parmi(REGLAGES_DU_BUTIN) },
   { lire: fenetreDeDetermination, regle: parmi(VERBES_DU_JET_PSY) },
+  { lire: fenetreDesSoinsDuRound, regle: parmi(REGLAGES_DES_SOINS_DU_ROUND) },
   // Le repos règle la nuit de ses dormeurs sur leurs cartes (`reposEnVue`) : il ne nomme aucun réglage, la fenêtre ne redit
   // pas ses choix.
   { lire: reposEnVue, regle: sesChoix },

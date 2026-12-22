@@ -6,13 +6,14 @@
 >
 > Rédigé pour #7336 ; chaque citation est recopiée de `Source/`.
 
-Cette fiche couvre le chapitre **Poisons** du CRB (`CRB 040 l.3-23`) : identification et antidote, Test d'Endurance, dosage selon la Taille et Traits immunisés. Le chapitre **Disease and Infection** (`CRB 039`) reste à extraire, porté par #1825.
+Cette fiche couvre le chapitre **Poisons** du CRB (`CRB 040 l.3-23`) : identification et antidote, Test d'Endurance, dosage selon la Taille et Traits immunisés, et la durée de la Blessure Purulente que soigne le gesundheit (`CRB 039 l.67`). Le reste du chapitre **Disease and Infection** (`CRB 039`) est à extraire, porté par #1825.
 
 Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en remet au GM est marqué **[au MJ]** et reçoit un arbitrage.
 
 ## Sommaire
 
 - [Identification et antidote](#identification-et-antidote)
+- [Blessure Purulente et cataplasme de gesundheit](#blessure-purulente-et-cataplasme-de-gesundheit)
 - [Le Test d'Endurance](#le-test-dendurance)
 - [Dosage selon la Taille](#dosage-selon-la-taille)
 - [Traits immunisés au poison](#traits-immunisés-au-poison)
@@ -29,9 +30,21 @@ Soigner un poison, c'est l'identifier puis administrer son antidote. L'identific
 
 **Portée.** L'antidote lève tout ce que ce poison a posé : les États, au premier rang desquels *Poisoned* (`CRB 040 l.7`), les Symptômes et les modificateurs. Le *Fatigued* dû au poison reste : il « requires a night's sleep » (`CRB 042 l.95`). Les États d'un autre poison ou d'une autre cause restent.
 
+**Plusieurs préparations.** Une plante peut être un poison sous une préparation et un remède sous une autre (la racine des tombes, `MSRC 04 l.223-225`). Arbitrage révisable : l'antidote ne lève que ce que ses préparations toxiques ont posé.
+
 **Poison qui n'a pas encore agi [lacune].** Ni `CRB 040` ni `ZI 13` n'en parlent. Arbitrage révisable : l'antidote n'annule pas un poison différé qui n'a pas agi.
 
 **Implémente :** [État calculé](../implemente.generated.md#5emaladiesidentification-et-antidote)
+
+## Blessure Purulente et cataplasme de gesundheit
+
+> « How long the Symptoms of the disease last if untreated. At the end of the duration, the disease will come to an end. » — `CRB 039 l.15`
+
+Celle de la Blessure Purulente est *Until cured* (`CRB 039 l.67`).
+
+**Le cataplasme [maison].** L'herbe retranche des jours à la Blessure Purulente (`MSRC 04 l.186`) ; celle du CRB n'en compte pas et dure jusqu'à son traitement. Lecture maison révisable : le même Test Accessible, une fois par jour, la guérit à 2 DR ou plus, au rythme moyen d'une durée de 1d10 jours réduite d'un jour par DR.
+
+**Implémente :** [État calculé](../implemente.generated.md#5emaladiesblessure-purulente-et-cataplasme-de-gesundheit)
 
 ## Le Test d'Endurance
 

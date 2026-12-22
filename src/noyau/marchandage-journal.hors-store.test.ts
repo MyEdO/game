@@ -142,7 +142,7 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
     const coque = garanti(navireVise(get()), NAVIRE_DE_TEST, 'navire du port de test').coque;
     const objet = { id: 'bois-mer', nom: garanti(findCargoById('bois-mer', get().catalogue), 'bois-mer', 'cargaison achetée').label };
     const source = { libelle: t('port.actionBuy') };
-    expect(redigerLEntree(entrees[0])).toContain(`dé à ${de}.`);
+    expect(redigerLEntree(entrees[0])).toContain(`d100 à ${de}.`);
     expect(entrees.slice(1)).toEqual([
       { ...entreeDeFait(coque, faitDeChargement(coque, 'cargaison', 20, 40, { objet }), source), deFixe: true },
       { ...entreeDeFait(H, faitDArgent(H, -toBrass(vers)), source), deFixe: true },
@@ -167,7 +167,7 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
     const coque = garanti(navireVise(get()), NAVIRE_DE_TEST, 'navire du port de test').coque;
     const objet = { id: 'bois-mer', nom: garanti(findCargoById('bois-mer', get().catalogue), 'bois-mer', 'cargaison vendue').label };
     const source = { libelle: t('port.actionSell') };
-    expect(entrees.slice(0, 2).map(redigerLEntree)).toEqual([expect.stringContaining('Dé à 1.'), expect.stringContaining(`${H.label} : dé à 1.`)]);
+    expect(entrees.slice(0, 2).map(redigerLEntree)).toEqual([expect.stringContaining('d100 à 1.'), expect.stringContaining(`${H.label} : d100 à 1.`)]);
     expect(entrees.slice(2)).toEqual([
       { ...entreeDeFait(H, faitDePrix(H, 20, 'vente', { de: avant, vers })), deFixe: true },
       { ...entreeDeFait(coque, faitDeChargement(coque, 'cargaison', -20, 0, { objet }), source), deFixe: true },

@@ -8,6 +8,7 @@ import type { AttackKind } from '../engine/creatureAttacks';
 import type { OptionDeDetermination } from './combatSlice';
 import type { OptionsDuClic } from './targetingModes';
 import type { IndiceAffiché } from './monde/clues';
+import type { CreatorDraft } from './creation/brouillon';
 import type { EntreeDeLEngagement, HerosEngage } from './creation/engagement';
 import type { OptionsDeCreationDeCompagnie, OptionsDeRecrutement } from './partyFlow';
 import type { VerbesDeJet } from './rollFlowSpecs';
@@ -21,11 +22,11 @@ import type { GesteDeplacant } from './aretes';
 import type {
   IdDeCombattant, IdDeHeros, IdDeMembre, IdDePatient, IdDeHerosPlace, IdDeCompagnie, IdDeProfil, IdDePorteur, IdDePossession, IdDObjet,
   IdDEntiteDeScene, IdDuClic, IdDePorte, IdDIndice, IdDAmbition, IdDIntention, IdDIntimidation, IdDeLigneDeButin,
-  IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison, IdDeDepot, IdDeSort, IdDePanoplie, IdDeCondition, IdDeFaveur,
+  IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison, IdDeDepot, IdDeSort, IdDePanoplie, IdDeCondition, IdDAffliction, IdDeFaveur,
   IdDActivite, IdDObjetDuCatalogue, IdDApparence, IdDeTalent, IdDeCarriere, IdDeCreneau,
   IdDeCompetenceOuDeTalent, IdDActionDEntite, IdDEchoppeDuLieu, IdDHebergementDuLieu, IdDeServiceDuLieu, IdDOffreDuService, IdDeRoute,
   IdDeModeDeVoyage, IdDeRoleABord, IdDeStation, IdDePoste, IdDeTraitNaval, IdDeCompetence, IdDAttaque, IdDeManoeuvre,
-  IdDObjetRamassable, IdDeRangeeDeSite, IdDeFouille,
+  IdDObjetRamassable, IdDePreparation, IdDeRangeeDeSite, IdDeFouille,
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
 import type { RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
@@ -80,8 +81,6 @@ export interface VerbesDeLaBarre {
   /** Action « cumuler l'Avantage » (LDB 09 l.305-308) : Test de la Compétence `skillId` (Intuition/
    *  Savoir/Survie/Prière) via la modale de Test standard ; sur réussite +1 Avantage plafonné. Coûte l'Action. */
   gagnerLAvantage: (skillId: IdDeCompetence) => void;
-  /** Se libérer (Empêtré, Test opposé de Force) / se rouler au sol (En flammes, Athlétisme) : OUVRE la modale (LDB 16 l.66/84). */
-  seRemettreDeLEtat: (etat: IdDeCondition) => void;
   /** Se relever d'À Terre (LDB 16 l.37) : consomme le Mouvement (pas l'Action) ; impossible à 0 PB (LDB 18 l.15). */
   seRelever: () => void;
   /** Battement `foeId` (`startBattement`) ; absent, l'adversaire se choisit parmi les éligibles (`battementFoes`).
@@ -155,10 +154,14 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   focaliserLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort) => void;
   /** Évacue la réserve de Focalisation de `lanceurId`, pour son Action, sans Test ni Incantation Imparfaite (VDM 02 l.141). */
   quitterLaFocalisation: (lanceurId: IdDeCombattant) => void;
+  /** `porteurId` tente de se remettre de `affliction` par un Test : un État qu'il porte, en combat (LDB 16 l.66, l.84), ou
+   *  un effet qui le permet (`rachatsPortes`), en combat pour son Action comme hors combat (MSRC 04 l.211). */
+  seRemettre: (porteurId: IdDeCombattant, affliction: IdDAffliction) => void;
   /** Dissipe le Sort permanent `spellId` que porte `porteurId`, pour l'Action de `lanceurId` (LDB 46 l.158-162). */
   dissiperLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, porteurId: IdDeCombattant) => void;
-  /** Le porteur du consommable `uid` (`porteurDeLObjet`) l'utilise, Action gratuite (LDB 13 l.106). */
-  utiliserLObjet: (uid: IdDObjet) => void;
+  /** Le porteur du consommable `uid` (`porteurDeLObjet`) l'utilise, sous sa préparation `preparation` ou celle par défaut,
+   *  Action gratuite (LDB 13 l.106). MSRC 04 l.77-93 */
+  utiliserLObjet: (uid: IdDObjet, preparation?: IdDePreparation) => void;
   /** Ramasse UN objet d'un décor à portée, sans l'équiper (`entityPickables`). En combat : le combattant actif, au prix de
    *  son Action (`ramassage` de `actions.json`), un objet posé au sol ou une feuille donneuse d'une action authorée (`key` =
    *  `<actionId>:eff:<index>`). Hors combat : un objet posé au sol seulement (un décor authoré se fouille,
@@ -166,7 +169,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   ramasserLObjet: (entityId: IdDEntiteDeScene, key: IdDObjetRamassable, heroId?: IdDeHeros) => void;
   /** Prend le set d'armes `loadoutId` de `heroId`, Action gratuite (LDB 13 l.106), 1×/tour en combat. */
   prendreLaPanoplie: (heroId: IdDeHeros, loadoutId: IdDePanoplie) => void;
-  /** Dépense un Point de Détermination de `combattantId` pour l'une de ses trois options, l'État `etat` pour le
+  /** Dépense un Point de Détermination de `combattantId` pour l'une de ses options, l'État `etat` pour le
    *  retrait (LDB 17 l.59-61). */
   depenserLaDetermination: (combattantId: IdDeCombattant, option: OptionDeDetermination, etat?: IdDeCondition) => void;
   /** Ferme la fenêtre `fenetre`, que son registre déclare se fermer (`sortie`, `modalArbiter.ts`) ; refusé, et dit,
@@ -208,11 +211,11 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  gages (`options.aGages`), sa première semaine se paie d'avance par la compagnie qu'il rejoint, refusé sinon.
    *  LDB 75 l.5 */
   recruterLeHeros: (heros: HerosEngage, compagnie?: IdDeCompagnie, options?: OptionsDeRecrutement) => void;
-  /** Ouvre la création en cours (`Jeu.creation`, #6048) sur le prochain brouillon de la partie, au siège qui décide, à
-   *  engager par `entree` (`intentionDEngagement`) ; refusée et dite quand une autre est en cours ou que l'entrée se
-   *  refuse (`refusDOuvrirLaCreation`). Ses gestes sont ceux de sa fenêtre (`fenetreChoisir`, `fenetreValider`,
+  /** Ouvre la création en cours (`Jeu.creation`, #6048) sur le prochain brouillon de la partie, ou sur `brouillon`, au
+   *  siège qui décide, à engager par `entree` (`intentionDEngagement`), ou hors du groupe ; refusée et dite quand une
+   *  autre est en cours, que l'entrée se refuse (`refusDOuvrirLaCreation`) ou l'édition de `brouillon`. Ses gestes sont ceux de sa fenêtre (`fenetreChoisir`, `fenetreValider`,
    *  `fenetreFermer`). */
-  ouvrirLaCreation: (entree: EntreeDeLEngagement) => void;
+  ouvrirLaCreation: (entree: EntreeDeLEngagement, brouillon?: HorsDesignation<CreatorDraft>) => void;
   /** Renvoie un héros du groupe ou de la réserve d'une compagnie (propriétaire seul). */
   renvoyerLeHeros: (herosPlaceId: IdDeHerosPlace) => void;
   /** Compagnies (#5251) : crée une compagnie, la première tenant le groupe, pilotée par un profil du jeu (#5214) ; engage au groupe un héros de la réserve
@@ -350,6 +353,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Le héros `heros` mène la fouille `fouille` du site où se tient le groupe (Lustria 84 l.44-51) ; refusé et dit par
    *  `refusDeFouillerLeSite` (`noyau/sites.ts`). */
   fouillerLeSite: (heros: IdDeHeros, fouille: IdDeFouille) => void;
+  /** Le groupe entier combat la garde ou les poursuivants de l'Activité `fouille` (`ActivityDef.adversaires`) ; la victoire la
+   *  franchit comme son Test réussi. Refusé et dit par `refusDAffronterLaGarde` (`noyau/sites.ts`). Lustria 84 l.44-51,
+   *  85 l.27-51 ; MyEdO/game#7442 */
+  affronterLaGarde: (fouille: IdDeFouille) => void;
   /** Marchand de LIEU (#369) — l'échoppe `echoppeId` du lieu où se tient la compagnie `compagnie`, par défaut celle du
    *  groupe (forgeron du hub de ville…) : même système marchand, keyé sur `placeServiceMerchantId` (`worldMap.ts`).
    *  MyEdO/game#5214 */

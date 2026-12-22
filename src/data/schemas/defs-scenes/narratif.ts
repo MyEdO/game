@@ -29,7 +29,7 @@ import { exclusiviteAdapteDe, refuserSansProvenance } from '../grammaire/documen
 import { fautesDeSites, sitesDuNarratif } from './refs-narratives';
 import type { FormeDEtatKind } from './formes-d-etat';
 
-export const CHAMPS_DE_POSSESSION_RESERVES_AU_CATALOGUE = ['variants', 'qualitesAuChoix'] as const;
+export const CHAMPS_DE_POSSESSION_RESERVES_AU_CATALOGUE = ['variants', 'qualitesAuChoix', 'preparation', 'preparations'] as const;
 
 /** Un stade RÉVÉLABLE d'un indice : la prose dévoilée à ce palier, le document qu'il croise
  *  (`narratif.documents`, #679), ou les deux — au moins l'un (`raffineNarratif`). */

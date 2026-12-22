@@ -424,7 +424,7 @@ describe('l’échec d’Exposition au froid se dit par son fait de privation, p
     banc.setState({ party: [h] });
     const H = { cible: h.id, camp: 'groupe' } as const;
     const E = (fait: FaitApplique) => ({ sorte: 'fait', fait, nom: nomDe(h) });
-    const de = ligneDeTexte(t('roll.dieFixedBy', { name: nomDe(h), n: 100 }));
+    const de = ligneDeTexte(t('roll.dieFixedBy', { name: nomDe(h), de: 'd100', n: 100 }));
     const entrees = capterLesEntrees(banc);
     froidDeScene(() => 100);
     const premier = entrees.splice(0);

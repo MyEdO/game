@@ -333,7 +333,6 @@ export const STRUCTURES_LOCALES = [
   { fichier: 'src/scenes#projet', ref: '.scenes[].dialogues[]', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].dialogues[].nodes[]', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].dialogues[].nodes[].choices[]', occurrence: 1 },
-  { fichier: 'src/scenes#projet', ref: '.scenes[].dimensions', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].effectZones[]', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].effectZones[].area|kind=disc', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].effectZones[].area|kind=rect', occurrence: 1 },

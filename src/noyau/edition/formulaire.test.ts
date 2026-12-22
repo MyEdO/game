@@ -92,10 +92,12 @@ import { choixDeLaSpec, choixDeLaFeuilleDId, creatureSemee, findCreatureById, se
 import { especeDApparenceSchema, tenueFermeeSchema } from '../../data/schemas/grammaire/valeurs';
 import { optionalEntrySchema } from '../../data/schemas/defs/creatures';
 import { trappingRefSchema } from '../../data/schemas/grammaire/reference';
+import { ajoutDEmpriseSchema } from '../../data/schemas/grammaire/bati';
 import { dialogueNodeSchema, dialogueSchema, encounterDefSchema, victoryConditionSchema } from '../../data/schemas/defs-scenes/scene';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { nommerChamps } from '../../data/schemas/grammaire/meta';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -302,6 +304,28 @@ describe('la valeur neuve d’un nœud', () => {
     expect(valeurNeuveDe(schema)).toEqual({ n: 0, borne: 3, t: '', b: false, l: [], e: 'a' });
     expect(valeurNeuveDe(flowTestSchema), 'un Test n’exige aucun champ').toEqual({});
     expect(valeurNeuveDe(refOuSpec('skill'))).toEqual({ id: choixDeLaFeuilleDId({ type: 'skill' })[0].id });
+  });
+
+  it('d’un nombre à borne exclue, un nombre que ses bornes admettent', () => {
+    const noeuds = [
+      z.number().positive(), z.number().gt(0).lte(0.5), z.number().gt(0).lt(1), z.number().min(-0.5).lt(0), z.number().negative(),
+      z.number().int().positive(), z.number().int().gt(3), z.number().int().negative(),
+    ];
+    for (const noeud of noeuds) expect(noeud.safeParse(valeurNeuveDe(noeud)).success).toBe(true);
+    expect(noeuds.map((n) => valeurNeuveDe(n))).toEqual([1, 0.25, 0.5, -0.25, -1, 1, 4, -1]);
+  });
+
+  it('d’un champ exigé dont la méta déclare une valeur de départ, celle-ci ; absent, il reste refusé', () => {
+    const schema = nommerChamps(z.strictObject({ w: z.number().positive(), o: z.number().optional() }), { w: { label: 'largeur', neuve: 1.41 }, o: { label: 'autre', neuve: 2 } });
+    expect(valeurNeuveDe(schema)).toEqual({ w: 1.41 });
+    expect(valeurNeuveDe(schema.optional())).toEqual({ w: 1.41 });
+    expect(schema.safeParse({}).success).toBe(false);
+  });
+
+  it('de chaque variante d’ajout d’une emprise, un ajout que son schéma admet', () => {
+    const variantes = variantesAChoisir(ajoutDEmpriseSchema, undefined, CAT)!;
+    expect(variantes.length).toBeGreaterThan(0);
+    for (const v of variantes) expect(parserSousCatalogue(ajoutDEmpriseSchema, v.valeur, CAT).error?.issues, v.cle).toBeUndefined();
   });
 });
 
@@ -1030,12 +1054,14 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     const lieuDeLaCarte = CARTE.places[0];
     const champsDuLieu = (lieu: MapPlace) => cles(formulaireDe('lieu', lieu, cadre));
     const champsDeBase = champsDuLieu(lieuDeLaCarte);
-    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'motif', 'embleme', 'taille', 'richesse', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'tenant', 'presences', 'compagnies', 'region', 'croissance', 'site', 'prose', 'source', 'adapteDe', 'poi']);
+    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'motif', 'embleme', 'taille', 'richesse', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'tenant', 'presences', 'compagnies', 'region', 'croissance', 'site', 'rapporte', 'prose', 'source', 'adapteDe', 'poi']);
     expect(champsDuLieu({ ...lieuDeLaCarte, amarrage: 'simple' })).toEqual(champsDeBase);
     const avecSite = { ...lieuDeLaCarte, site: {} };
     expect(avecLaValeurDuPorteur('lieu', lieuDeLaCarte, ['site'], {}, cadre)).toEqual({ ok: true, valeur: avecSite });
     expect(avecLaValeurDuPorteur('lieu', avecSite, ['site', 'surPiste'], true, cadre)).toEqual({ ok: true, valeur: { ...avecSite, site: { surPiste: true } } });
     expect(avecLaValeurDuPorteur('lieu', avecSite, ['site'], undefined, cadre)).toEqual({ ok: true, valeur: lieuDeLaCarte });
+    const rapporte = { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 240 } }] } };
+    expect(avecLaValeurDuPorteur('lieu', lieuDeLaCarte, ['rapporte'], rapporte, cadre), 'ce que le lieu rapporte (MyEdO/game#7431)').toEqual({ ok: true, valeur: { ...lieuDeLaCarte, rapporte } });
     const avecCale = champsDuLieu({ ...lieuDeLaCarte, amarrage: 'cale-seche' });
     expect(avecCale.filter((cle) => !champsDeBase.includes(cle))).toEqual(['constructeurDeBateaux', 'materiauxCaleSeche']);
     const lieu: MapPlace = { ...CARTE.places[0], services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }], poi: [POI, { id: 'forge', pos: { x: 2, y: 2 }, service: { id: 'auberge' } }] };

@@ -325,8 +325,9 @@ export type FaitDEffet = FaitSurUneCible & {
   | { op: OpAppliquee; valeur: 1 }
   | { op: OpLevable; valeur: -1 }
   /** Un effet actif ou un contrecoup d'incantation qui prend fin (échu, dissipé, interrompu, mis à l'abri, purgé), nommé
-   *  comme sa pastille : son libellé et l'entité qui l'a posé (`sourceDuLot`). */
-  | { effetActif: SourceDuFait; valeur: -1; duree?: never }
+   *  comme sa pastille : son libellé et l'entité qui l'a posé (`sourceDuLot`) ; `demeure` quand un autre effet de la
+   *  même entité tient encore. */
+  | { effetActif: SourceDuFait; valeur: -1; demeure?: true; duree?: never }
   /** Le même, prolongé de `duree`. LDB 47 l.311 ; LRCC 23 l.107 */
   | { effetActif: SourceDuFait; valeur: 0; duree: { rounds: number } }
 );
@@ -571,7 +572,17 @@ export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDe
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 
 /** Un bien entré : un objet reçu ou de l'argent gagné. */
-export const estUnGain = (f: FaitApplique): boolean => (f.genre === 'possession' || f.genre === 'argent') && f.valeur > 0;
+export const estUnGain = (f: FaitApplique): f is FaitDePossession | FaitDArgent => (f.genre === 'possession' || f.genre === 'argent') && f.valeur > 0;
+
+/** Les biens entrés de `faits` (`estUnGain`), sommés par cible et par objet, dans l'ordre où chacun est entré d'abord. */
+export function gainsSommes(faits: readonly FaitApplique[]): (FaitDePossession | FaitDArgent)[] {
+  const sommes = new Map<string, FaitDePossession | FaitDArgent>();
+  for (const f of faits.filter(estUnGain)) {
+    const cle = JSON.stringify([f.cible, f.genre === 'possession' ? f.objet : null]);
+    sommes.set(cle, { ...f, valeur: f.valeur + (sommes.get(cle)?.valeur ?? 0) });
+  }
+  return [...sommes.values()];
+}
 
 /** Le fait d'objet `issue` sur la pièce d'armure à la Localisation `objet.armure` de `cible`, ou sur son objet tenu
  *  `objet` ; une pièce d'armure ne se lâche pas. */

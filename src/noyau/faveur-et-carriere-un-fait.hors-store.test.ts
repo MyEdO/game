@@ -162,7 +162,7 @@ describe('À l’interlude : la Faveur avancée puis acquittée, et le Niveau de
   it('C15 — 5e, Standing 2 raté : le Standing perdu à sa raison ; Standing 1 raté : le Niveau de carrière à la sienne', () => {
     const h = auDernierNiveau('5e');
     const banc = aLaVille(h);
-    const pose = ligneDeTexte(t('roll.dieFixedBy', { name: nomDe(h), n: 100 }));
+    const pose = ligneDeTexte(t('roll.dieFixedBy', { name: nomDe(h), de: 'd100', n: 100 }));
     expect(rater(banc)).toEqual([pose, E(h, { genre: 'standing', ...sur(h), valeur: -1, raison: 'chargesDuPouvoir', statut: { tier: 'bronze', standing: 1 } })]);
     expect(rater(banc)).toEqual([pose, E(h, { genre: 'niveauDeCarriere', ...sur(h), valeur: -1, raison: 'chargesDuPouvoir', niveau: 2 })]);
   });

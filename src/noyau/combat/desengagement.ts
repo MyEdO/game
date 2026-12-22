@@ -24,6 +24,7 @@ import { combatValue, defenseTestOf, defenseValue } from '../../engine/combat';
 import { refusActionDepensee, refusDeLaMontureEmportee, refusDuBinome, refusHorsDEtatDAgir, refusPriereImposee } from '../refusDuTour';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { adversairesEngages, estEncerclee } from './surnombre';
+import { effetsAgissants } from '../../engine/suspension';
 
 /** Le porteur et son combat. */
 export interface CtxDeDesengagement {
@@ -117,7 +118,7 @@ export function refusDEsquiveDeDesengagement({ active, battle, scene }: CtxDeFui
 /** LDB 15 l.61 ; LDB 16 l.125 ; ZI 13 l.193 ; VDM 09 l.354 */
 export function peutFuir(ctx: CtxDeFuite): boolean {
   const { active, battle, scene } = ctx;
-  return !active.activeEffects?.some((effect) => effect.fleeForbidden)
+  return !effetsAgissants(active).some((effect) => effect.fleeForbidden)
     && adversairesEngages(ctx).length > 0
     && !refusDuMouvement(battle, active, sceneMetresPerTile(scene))
     && !refusDuBinome(scene, battle, active)

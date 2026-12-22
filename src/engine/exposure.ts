@@ -4,7 +4,6 @@
 import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { estLigneDeDR, CHAR_LABELS, type ActiveEffect, type LigneDeDR, type Combatant, type CharKey, type ItemInstance } from './types';
-import type { RNG } from './dice';
 import { COND, finDEffet, loseWounds, poserInconscientSiAbsent, poserLEtat, removeActiveEffects } from './conditions';
 import { fateSaveOrDie } from './fortune';
 import { bonusDe } from './characteristics';
@@ -12,13 +11,23 @@ import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
 import { applyActiveEffect } from './ops';
 import { hasCapability, itemCapability } from './capabilities';
-import { chuteSansCritique, degatsDePrivation, EFFET_D_EXPOSITION, penaliteDEchec, PREMIER_ECHEC } from './passifsDePrivation';
+import { garanti } from '../lib/garanti';
+import {
+  blessuresDExposition,
+  chuteSansCritique,
+  degatsDePrivation,
+  releverBlessuresDExposition,
+  EFFET_D_EXPOSITION,
+  penaliteDEchec,
+  PREMIER_ECHEC,
+} from './passifsDePrivation';
 import { encombrementPorte, estUneArmureDuPorteur, itemLabel, prisesEntieres, retirerLesUnites, unitesDeLObjet } from './items';
 import { t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
 import { nomDe } from './nom';
+import { effetsAgissants } from './suspension';
 
 export type ExposureSeverity = 'clement' | 'difficile' | 'extreme';
 
@@ -98,7 +107,7 @@ export function exposureTestCount(severity: ExposureSeverity, sheltered: boolean
 
 /** Protection magique contre les intempéries (op `weatherWard`) : aucun Test d'Exposition tant qu'elle dure. */
 export function isWeatherWarded(c: Combatant): boolean {
-  return (c.activeEffects ?? []).some((e) => e.weatherImmune);
+  return effetsAgissants(c).some((e) => e.weatherImmune);
 }
 
 /** Caractéristiques DU PREMIER échec d'Exposition (`PREMIER_ECHEC`), en libellés du catalogue — SOURCE
@@ -135,10 +144,10 @@ export function dropHeaviestPossession(c: Combatant, a: Applique, source: Source
 /**
  * Applique la `failures`-ième défaillance d'Exposition de genre `kind`, subie au Test de la minute `minuteDuTest`,
  * puis fixe l'échéance de toutes les pénalités d'Exposition de `c` (`fixerLEcheanceDExposition`). Mute `c` ;
- * renvoie le journal et les Blessures infligées. LDB 18 l.330, l.334
+ * renvoie le journal et les Blessures infligées, `jet` tenant le d10 qu'elle demande (`deDExposition`). LDB 18 l.330, l.334
  */
 export function applyExposureFailure(
-  c: Combatant, failures: number, rng: RNG, kind: ExposureKind, minuteDuTest: number, cat: Catalogue, minutesDejaEcoulees = 0,
+  c: Combatant, failures: number, jet: number | null, kind: ExposureKind, minuteDuTest: number, cat: Catalogue, minutesDejaEcoulees = 0,
 ): { log: EntreeDuJournal[]; wounds: number } {
   const log: EntreeDuJournal[] = [];
   const label = kind === 'froid' ? t('exp.labelFroid') : t('exp.labelChaleur');
@@ -163,9 +172,11 @@ export function applyExposureFailure(
     });
     log.push(penalite, ...pertes, ...extenue);
   } else {
-    wounds = degatsDePrivation(bonusDe(c, 'endurance', undefined, cat), rng); // LDB 18 l.330, l.334
+    wounds = degatsDePrivation(bonusDe(c, 'endurance', undefined, cat), garanti(jet, c.id, 'dé de l’Exposition')); // LDB 18 l.330, l.334
     const consequences: Applique = [];
+    const dues = blessuresDExposition(c, kind);
     loseWounds(c, wounds, null, consequences, { pa: 'ignores', be: 'deduit' }, cat, undefined, { entite: source, libelle: label });
+    releverBlessuresDExposition(c, kind, dues + avant - c.wounds.current); // MSRC 04 l.213
     log.push(...consequences);
   }
   const chute = avant > 0 && c.wounds.current <= 0;
