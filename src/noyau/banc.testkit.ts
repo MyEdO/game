@@ -35,6 +35,8 @@ import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
 import { patchDeLEquipement } from './monde/carrier';
+import { avecActivite } from '../engine/activiteMer.testkit';
+import type { ActivityDef } from '../engine/activities';
 
 /** Les entrées d'un banc : l'état de départ fusionné à `etatInitialDuJeu()` sur l'écran de la campagne, où se joue la
  *  partie, au groupe de `TAILLE_DU_GROUPE_DE_TEST` (la barre de l'actif n'est ouverte que là, `etatDeLaBarre`), et les entrées de D8 (`EntreesDeLaPartie`), par
@@ -98,6 +100,12 @@ export function capterLeJournal(banc: Pick<Banc, 'getState' | 'setState'>): stri
   banc.setState({ ecrireAuJournal: (msg) => { textes.push(...[msg].flat().map((e) => texteDe(e))); return puits(msg); } });
   return textes;
 }
+
+/** Exécute `fn` avec `def` posée au seam (`avecActivite`) et la partie de `banc` recomposée sur elle (`recomposerSurLaBase`). */
+export const avecActiviteRecomposee = <T>(banc: Pick<Banc, 'recomposerSurLaBase'>, def: ActivityDef, fn: () => T): T => avecActivite(def, () => {
+  banc.recomposerSurLaBase();
+  return fn();
+});
 
 /** Joue `corps` sur un banc ouvert HORS d'un test (à la collecte d'un `describe`), fermé à son retour, levée comprise. */
 export function surUnBancHorsTest<T>(corps: (banc: Banc) => T): T {
