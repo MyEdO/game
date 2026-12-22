@@ -8,12 +8,14 @@
  * arêtes de ses ponts dessinées.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { structureAppearances, terrains } from '../../src/data';
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import { coqueDesPonts } from '../../src/data/schemas/grammaire/carte-ascii';
 import { cadreDeLaCoque, cadreDeLEmpreinte } from '../../src/data/schemas/grammaire/svg';
 import { sousLaCadence } from '../../src/hote/cadence.testkit';
 import { casesAtteignables, cleDeLaCase, plateauEnVue, terrainEnVue, type TerrainEnVue } from '../../src/hote/projection';
 import { provenanceDesNavires, seMontreParLeMonde, tileFromKey } from '../../src/noyau/index';
+import { edgeKey } from '../../src/noyau/monde/facades';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import type { DessinsDeLHote } from '../kit/elements';
 import { ouvrirLeCombat, poserLePas } from './ecranDeCombat';
@@ -47,6 +49,25 @@ describe('le plateau d’une scène à barge, le groupe à bord (MyEdO/game#6461
           if (c?.z === 0) expect(ponts.some((p) => p.x === i % t.w && p.y === Math.floor(i / t.w)), `la case ${i} sous un pont montrée à l’eau`).toBe(false);
         });
       }
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('dessine chaque cloison nue des ponts dans la matière de la coque, et leurs échelles en échelles (MyEdO/game#7425)', () => {
+    const o = partieDuScenario('a-bord-de-la-barge', 3, 'auto');
+    try {
+      const etat = o.partie.etat();
+      const { aretes } = provenanceDesNavires(etat.scene!);
+      const nues = new Set(etat.scene!.walls!.filter((w) => aretes.has(edgeKey(w)) && !w.structure && !w.appearance).map(edgeKey));
+      const aBord = terrainEnVue(etat).aretes.filter((a) => nues.has(a.cle));
+      const { dessins } = structureAppearances.find((a) => a.id === terrains.find((t) => t.coqueDeNavire)!.appareil!.id)!;
+      const murs = aBord.filter((a) => a.piece === 'mur');
+      expect(murs.length, 'une cloison des ponts au plateau').toBeGreaterThan(0);
+      for (const a of murs) expect(a.dessin?.piece === dessins!.mur, a.cle).toBe(true);
+      const echelles = aBord.filter((a) => a.piece === 'echelle');
+      expect(echelles.length, 'une échelle des ponts au plateau').toBeGreaterThan(0);
+      for (const a of echelles) expect(a.dessin, a.cle).not.toBeNull();
     } finally {
       o.partie.fermer();
     }

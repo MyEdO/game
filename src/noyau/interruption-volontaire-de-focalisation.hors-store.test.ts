@@ -327,3 +327,32 @@ describe('option désactivée : LDB 46 l.128-146 inchangé', () => {
     expect(vivant(H.id).focus?.dr).toBe(2);
   });
 });
+
+describe('Chance « +1 DR » sur un Round de Focalisation raté (LDB 17 l.24 ; LDB 12 l.11, l.174 ; #5617)', () => {
+  /** Le Round de la sorcière, à 1 DR de réserve et 1 Point de Chance, jeté pour −1 DR. */
+  function focalisationRatee(): string {
+    regler(false);
+    const { H } = auCombat();
+    Object.assign(vivant(H.id), { focus: { spell: SORT_A.id, dr: 1 }, fortune: 1 });
+    g().focaliserLeSort(H.id, SORT_A.id);
+    g().jetLancer('cascade', etape().id);
+    g().jetImposerLeResultat('cascade', 75, etape().id);
+    return H.id;
+  }
+  const etape = () => garanti(g().pendingCascade?.participants.find((e) => e.kind === 'focalisation'), 'focalisation', 'étape');
+
+  it('sans Chance : l’échec retire son DR à la réserve', () => {
+    const id = focalisationRatee();
+    expect(etape().result).toMatchObject({ success: false, sl: -1 });
+    g().jetValider('cascade');
+    expect(vivant(id).focus?.dr).toBe(0);
+  });
+
+  it('avec Chance : la réserve garde ce DR, le Test reste un échec', () => {
+    const id = focalisationRatee();
+    g().jetAjouterUnDR('cascade', etape().id);
+    expect(etape().result).toMatchObject({ success: false, sl: 0 });
+    g().jetValider('cascade');
+    expect(vivant(id).focus?.dr).toBe(1);
+  });
+});
