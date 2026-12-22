@@ -542,6 +542,17 @@ function termesDuJet(id: string, j: JetEnVue): Ligne[] {
   return lignes;
 }
 
+/** Les conséquences en vue des jets tombés de `j`, dans l'ordre de ses rangées : leur rang (après la méfiance du marchand), le
+ *  fait et sa puce sous l'espace `cle`. */
+export function faitsDuJet(etat: Jeu, cle: string, j: JetEnVue): { rang: number; fait: FaitVisible; puce: Puce }[] {
+  const depuis = j.marchandage?.mefiance ? 1 : 0;
+  return j.lignes.flatMap((l) => (l.etat !== 'revele' || l.porteurHorsDeVue ? [] : (l.consequences ?? []).flatMap((c) => {
+    // Inverse de consequenceEnVue : le détail porte toutes les données du fait sauf le
+    // camp privé, déjà traduit en ton. Jamais de relecture de l'état caché du jet.
+    return c.qui && !c.porteurHorsDeVue ? [{ fait: { ...c.detail, genre: c.genre, valeur: c.valeur, cible: c.qui } as FaitVisible, ton: c.ton }] : [];
+  }))).map(({ fait, ton }, i) => ({ rang: depuis + i, fait, puce: puceDuFait(etat, cle, fait, depuis + i, ton) }));
+}
+
 /** Le groupe est normalement la réponse. Quand son jet est figé et l'autre camp répond,
  * sa place et le verdict restent ceux du groupe, sans permuter les rangées du noyau. */
 function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnVue, i: number): Element[] {
@@ -566,22 +577,13 @@ function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnV
   // Une révélation porte déjà ses faits en puces dans revelationDeLEtape.
   const pc = etat.pendingCascade;
   if ((j.flux === 'cascade' || j.flux === 'cascadeEnBande') && pc?.participants[pc.cursor]?.reveal) return elements;
-  let n = 0;
-  if (j.marchandage?.mefiance) elements.push(ligne(`${id}/consequence/${n++}`, t('mefiance.marchand', { marchand: j.marchandage.mefiance }), 'echec'));
-  for (const l of j.lignes) {
-    if (l.etat !== 'revele' || l.porteurHorsDeVue) continue;
-    for (const c of l.consequences ?? []) {
-      if (!c.qui || c.porteurHorsDeVue) continue;
-      // Inverse de consequenceEnVue : le détail porte toutes les données du fait sauf le
-      // camp privé, déjà traduit en ton. Jamais de relecture de l'état caché du jet.
-      const fait = { ...c.detail, genre: c.genre, valeur: c.valeur, cible: c.qui } as FaitVisible;
-      const p = puceDuFait(etat, id, fait, n, c.ton);
-      const prix = fait.genre === 'prix' && fait.prix && { de: formatMoney(fait.prix.de), vers: formatMoney(fait.prix.vers) };
-      const qui = j.lignes.length > 1 && !duel ? nomEnVue(etat, c.qui) : null;
-      const libellePrix = [qui, p.libelle, p.valeur].filter(Boolean).join(t('ecran.separateur'));
-      const texte = [libellePrix, prix && t('ecran.jet.prix', prix)].filter(Boolean).join(t('ecran.separateur'));
-      elements.push({ ...ligne(`${id}/consequence/${n++}`, texte, c.ton, p.detail), ...(prix ? { prix, libellePrix } : {}) });
-    }
+  if (j.marchandage?.mefiance) elements.push(ligne(`${id}/consequence/0`, t('mefiance.marchand', { marchand: j.marchandage.mefiance }), 'echec'));
+  for (const { rang, fait, puce: p } of faitsDuJet(etat, id, j)) {
+    const prix = fait.genre === 'prix' && fait.prix && { de: formatMoney(fait.prix.de), vers: formatMoney(fait.prix.vers) };
+    const qui = j.lignes.length > 1 && !duel ? nomEnVue(etat, fait.cible) : null;
+    const libellePrix = [qui, p.libelle, p.valeur].filter(Boolean).join(t('ecran.separateur'));
+    const texte = [libellePrix, prix && t('ecran.jet.prix', prix)].filter(Boolean).join(t('ecran.separateur'));
+    elements.push({ ...ligne(`${id}/consequence/${rang}`, texte, p.ton, p.detail), ...(prix ? { prix, libellePrix } : {}) });
   }
   return elements;
 }
@@ -1516,7 +1518,7 @@ function puceDAcquis(a: Extract<FaitVisible, { genre: 'acquis' }>['acquis'], cle
 }
 
 /** La puce d'un fait que révèle l'étape courante, sous l'espace `cle`, au ton de son fait (`tonDuFait`). */
-type FaitVisible<F = FaitApplique> = F extends FaitApplique ? Omit<F, 'camp'> : never;
+export type FaitVisible<F = FaitApplique> = F extends FaitApplique ? Omit<F, 'camp'> : never;
 function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton): Puce {
   switch (f.genre) {
     case 'localisation': return puce(`${cle}/localisation`, t('ecran.critique.localisation'), locationLabel(f.valeur, porteurParId(etat, f.cible)?.bodyShape), null, ton);
@@ -1609,7 +1611,7 @@ const proseDeLaRangee = (l: EntreeDuJournal): string | null => {
 };
 
 /** La rangée de table qu'une entrée de Critique désigne ; aucune pour le marin qui encaisse à l'Équipage (MDG 13 l.584). */
-function rangeeDuCritique(l: EntreeDuJournal) {
+export function rangeeDuCritique(l: EntreeDuJournal) {
   switch (l.sorte) {
     case 'critique': case 'critiqueDeStructure': return l.critique.rangee;
     case 'critiqueDeNavire': return 'rangee' in l.critique ? l.critique.rangee : null;

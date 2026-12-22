@@ -802,7 +802,43 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : un Talent, première prise (LDB 07 l.105), par chance sur 10 d’ignorer un coup ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "daemonic-rating",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "51dd339add22668b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.86-88 ; CRB 040 l.23"
+        },
+        "capabilities": {
+          "wardSave": true,
+          "wardSaveUnlessKeyword": "magic",
+          "grantGroups": [
+            "demon"
+          ],
+          "damageImmunity": [
+            "poison"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "dresse-guerre",
@@ -1086,7 +1122,49 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : cinq Talents, première prise (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "ethereal",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e3b4b6c7b90a963c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.100 ; CRB 040 l.23"
+        },
+        "passive": [
+          {
+            "op": "mitigateIncoming",
+            "mode": "nullify",
+            "unlessKeyword": "magic"
+          },
+          {
+            "op": "attackKeyword",
+            "keyword": "magic"
+          }
+        ],
+        "capabilities": {
+          "damageImmunity": [
+            "poison"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "etreinte-glaciale",
@@ -1171,7 +1249,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 357,
-          "note": "CRB 115 l.70"
+          "note": "CRB 115 l.70 ; CRB 040 l.23"
         },
         "capabilities": {
           "mindless": true,
@@ -1179,7 +1257,10 @@
           "substitueLaCaracteristique": {
             "de": "force-mentale",
             "par": "endurance"
-          }
+          },
+          "damageImmunity": [
+            "poison"
+          ]
         }
       }
     ]
@@ -1393,7 +1474,7 @@
       "page": 339
     },
     "capabilities": {
-      "damageImmunity": true
+      "damageImmunityByArg": true
     },
     "valeur": {
       "base": 100
@@ -1897,7 +1978,42 @@
       "grantGroups": [
         "mort-vivant"
       ]
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "undead",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ed293011d16bef10"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.358 ; CRB 040 l.23"
+        },
+        "capabilities": {
+          "undead": true,
+          "grantGroups": [
+            "mort-vivant"
+          ],
+          "damageImmunity": [
+            "poison"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "mutation",

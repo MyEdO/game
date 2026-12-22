@@ -389,7 +389,7 @@ function declarerPayload<C extends FormeDePayload>(champs: C, meta: MetaDesChamp
   return new PayloadDeclare(champs, meta, affinage);
 }
 
-const motCleDAttaqueSchema = enumNomme({ magic: 'magique' });
+export const motCleDAttaqueSchema = enumNomme({ magic: 'magique' });
 
 
 /** Prose du retrait du jeu (`banish`) : LDB 85 l.98, l.199. */
@@ -2872,8 +2872,11 @@ const ajoutDuTestDeFlux = {
   ...decisionDuTestSchema.shape, ...champsDeSituation, argDifficulty: z.boolean().optional(),
   /** Les DR que le jeteur ajoute à son Test, opposé ou non. LDB 62 l.280 ; CRB 086 l.272 */
   bonusSL: z.number().optional(),
+  /** Les doses de sa `menace` que le Test résiste, une seule sans lui, que `resoudreFlowTest` compte au dosage de la Taille du
+   *  sujet (`dosageDe`, `engine/size.ts`). CRB 040 l.11 */
+  doses: z.number().int().min(1).optional(),
 };
-const metaDeLAjoutDuTestDeFlux: MetaDesChamps<typeof ajoutDuTestDeFlux> = { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), ...metaDeSituation, argDifficulty: { label: "difficulté de l’argument" }, bonusSL: { label: "bonus de DR" } };
+const metaDeLAjoutDuTestDeFlux: MetaDesChamps<typeof ajoutDuTestDeFlux> = { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), ...metaDeSituation, argDifficulty: { label: "difficulté de l’argument" }, bonusSL: { label: "bonus de DR" }, doses: { label: "doses" } };
 
 /** Le Test de flux. */
 export const flowTestSchema = testDeDonnee(stakeRefSchema, ajoutDuTestDeFlux, metaDeLAjoutDuTestDeFlux);

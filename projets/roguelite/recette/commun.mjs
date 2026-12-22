@@ -85,9 +85,11 @@ const geste = (p, a, id) => p.evaluate(([x, i]) => document.querySelector(`butto
 const GESTE_DU_RECIT = '#combat .ecran-plein :is(#fin, [data-piece="issue"]) [data-jeu]';
 
 /** La plaque armée d'une fenêtre que la main du combat montre (la pause du premier Round), le geste qui ferme le récit
- *  de la fin (`GESTE_DU_RECIT`), sinon le premier geste de la fenêtre ; `null` sans fenêtre. */
+ *  de la fin (`GESTE_DU_RECIT`), sinon le premier geste de la fenêtre, sinon la première carte du choix
+ *  qu'elle laisse à trancher ; `null` sans fenêtre. */
 const fenetreDuCombat = async (p) => await p.$(`#combat .main [data-zone^="fenetre."] .plaque.armee[data-jeu]:not([disabled]), ${GESTE_DU_RECIT}:not([disabled])`)
-  ?? p.$('#combat .main [data-zone="fenetre.gestes"] [data-jeu]:not([disabled])');
+  ?? await p.$('#combat .main [data-zone="fenetre.gestes"] [data-jeu]:not([disabled])')
+  ?? p.$('#combat .main #jet [data-place^="fenetre/carte-"] [data-jeu]:not([disabled])');
 
 /** Règle la cadence `auto` aux options que le menu de la partie ouvre sur le combat, et la vitesse `vitesse` du combat
  *  quand elle est donnée, puis les referme par leur croix. */
