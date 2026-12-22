@@ -47,6 +47,7 @@ import { file as fichierNavigationFluviale } from '../../data/schemas/defs/river
 import { file as fichierEmpoignade } from '../../data/schemas/defs/grapple';
 import { file as fichierEnjeux } from '../../data/schemas/defs/stakes';
 import { file as fichierCompetences } from '../../data/schemas/defs/skills';
+import { baseDeCoutSchema } from '../../data/schemas/grammaire/creationDArtefact';
 import { file as fichierGroupesDArmes } from '../../data/schemas/defs/weaponGroups';
 import { file as fichierMutations } from '../../data/schemas/defs/mutations';
 import { file as fichierManoeuvres } from '../../data/schemas/defs/maneuvers';
@@ -1748,6 +1749,20 @@ const CODEX_SPECS = {
       }, cat));
     },
   },
+  artefacts: {
+    label: 'codex.fiche.artefacts', genre: 'codex.genre.artefacts', group: 'equipement',
+    // ADE II 04 l.25-36
+    build: (bibliotheque, cat) => collectionDuCatalogue('artefacts', cat).map((a) => depuisEnveloppe(a, {
+      meta: facts(
+        fact(tr('codex.fiche.coutDeFabrication'), a.cout
+          ? tr(a.cout.parCapacite ? 'codex.fiche.coutMultiplieParCapacite' : 'codex.fiche.coutMultiplie', { base: libelleDeValeur(baseDeCoutSchema, a.cout.base), facteur: a.cout.facteur })
+          : null),
+        fact(tr('codex.fiche.tempsDeCreation'), a.semaines ? tr('codex.fiche.semainesDeCreation', { n: a.semaines, s: pluriel(a.semaines) }) : null),
+        fact(tr('codex.fiche.unites'), a.unites),
+      ),
+      sections: sections(...reverseSections('artefacts', a.id, bibliotheque, cat)),
+    }, cat)),
+  },
   qualities: {
     label: 'codex.fiche.qualites', genre: 'codex.genre.qualites', group: 'equipement',
     build: (bibliotheque, cat) => collectionDuCatalogue('qualities', cat).map((q) => depuisEnveloppe(q, {
@@ -1755,7 +1770,7 @@ const CODEX_SPECS = {
         refLabelAuCatalogue('qualityTypes', { id: q.polarite }, undefined, cat),
         q.subType ? refLabelAuCatalogue('qualitySubtypes', { id: q.subType }, undefined, cat) : '',
       ),
-      sections: sections(passiveSection(q.passive, undefined, cat), effectsSection(q.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat), ...reverseSections('qualities', q.id, bibliotheque, cat)),
+      sections: sections(chips(tr('codex.fiche.qualitesConferees'), (q.confere ?? []).map((c) => idRefRow('qualities', c.id, undefined, qualityRefLabel(c, cat), cat))), passiveSection(q.passive, undefined, cat), effectsSection(q.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat), ...reverseSections('qualities', q.id, bibliotheque, cat)),
     }, cat)),
   },
   etats: {

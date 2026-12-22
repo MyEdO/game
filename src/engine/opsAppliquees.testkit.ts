@@ -149,6 +149,10 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'maladresseIgnoree', ops: [{ op: 'maladresseIgnoree' }], attendus: () => unique({ op: 'maladresseIgnoree' }) },
   { nom: 'expertTrouve', ops: [{ op: 'expertTrouve' }], attendus: () => unique({ op: 'expertTrouve' }) },
   {
+    nom: 'poserDesQualites', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid }, ops: [{ op: 'poserDesQualites', qualites: [{ id: 'solide', value: 1 }, { id: 'laid' }] }],
+    attendus: () => unique({ op: 'poserDesQualites', qualites: [{ id: 'solide', value: 1 }, { id: 'laid' }] }, undefined, objetTenu(EPEE)),
+  },
+  {
     nom: 'augmentWeapon', porteur: ARME, ctx: PENDANT_3_ROUNDS, ops: [{ op: 'augmentWeapon', addQualities: ['magique'], damageBonus: { bonusOf: 'force-mentale' } }],
     attendus: () => unique({ op: 'augmentWeapon', addQualities: ['magique'], damageBonus: 4 }, { rounds: 3 }, objetTenu(EPEE)),
   },

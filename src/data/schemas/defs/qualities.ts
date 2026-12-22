@@ -1,5 +1,7 @@
 import { INDICE_TEMPLATE, litLIndiceDeLInstance } from '../../../engine/indiceDeLInstance';
 import { nommerChamps } from '../grammaire/meta';
+import { listeSansCle } from '../grammaire/liste-sans-cle';
+import { qualityRefSchema } from '../grammaire/reference';
 /** LDB 62-63 ; AA ; MDG */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
@@ -144,7 +146,7 @@ const doc = document(
     /** LDB 60 l.9/l.40 ; LDB 62 l.217/l.309 ; LDB 63 l.68/l.80 */
     polarite: z.enum(['atout', 'defaut']),
     /** Id de `qualitySubtypes.json` ; `null` = aucun sous-type. */
-    subType: z.enum(['arme', 'armure', 'objet']).nullable(),
+    subType: z.enum(['arme', 'armure', 'objet', 'particularite']).nullable(),
     effects: z.array(triggeredEffectSchema).optional(),
     passive: passifsDe().optional(),
     capabilities: qualityCapabilitiesSchema.optional(),
@@ -152,10 +154,14 @@ const doc = document(
     indice: nommerChamps(z.strictObject({ label: z.string(), unite: z.string().optional() }), { label: { label: 'Libellé' }, unite: { label: 'Unité' } }).optional(),
     /** LDB 60 l.24 ; LDB 60 l.52 — marqueur de la sous-liste lue par `defs/apparences.ts`. */
     aspect: z.literal(true).optional(),
+    /** Les genres d'artefact qui peuvent recevoir la capacité magique. ADE II 04 l.25-36 */
+    artefacts: refs('artefact', { min: 1 }).optional(),
+    /** Les Qualités que celle-ci donne à l'objet, dépliées par `resolveQualities`. ADE II 04 l.216, l.239 */
+    confere: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
   },
   {
     polarite: { label: 'Polarité', hint: 'Atout ou Défaut' },
-    subType: { label: 'Sous-type', hint: 'Arme, armure ou objet' },
+    subType: { label: 'Sous-type', hint: 'Arme, armure, objet, ou Particularité et Malédiction d’un artefact' },
     effects: { label: 'Effets déclenchés' },
     passive: { label: 'Effets passifs' },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
@@ -164,6 +170,8 @@ const doc = document(
       hint: 'Descripteur : la Qualité est notée (valeur sur l’instance), avec son libellé affiché',
     },
     aspect: { label: 'Qualité d’aspect', hint: 'La Qualité se voit sur l’objet : une apparence peut naître d’elle' },
+    artefacts: { label: 'Genres d’artefact', inverseCodex: true, hint: 'Les genres d’artefact qui peuvent recevoir cette capacité magique' },
+    confere: { label: 'Qualités conférées', inverseCodex: { detail: 'Conférée' }, hint: 'Les Atouts et Défauts que cette Qualité donne à l’objet' },
   },
   {
     codex: { keys: ['qualities'] },
@@ -175,10 +183,17 @@ const doc = document(
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree, (lire) => {
         const cat = lire.catalogueLu('book');
+        const qualites = lire.catalogueLu('quality');
         return (v, ctx) => {
-          const variants = (v as { variants?: readonly { when?: { coeur?: string } }[] }).variants;
+          const { variants, capabilities, confere } = v as { variants?: readonly { when?: { coeur?: string } }[]; capabilities?: QualityCapabilities; confere?: readonly { id: string }[] };
           if (!v.indice && litLIndiceDeLInstance([v.effects, variants]))
             ctx.addIssue({ code: 'custom', path: ['indice'], message: `Qualité « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; la Qualité déclare son « indice ».` });
+          if (v.artefacts && !capabilities?.objetMagique)
+            ctx.addIssue({ code: 'custom', path: ['artefacts'], message: `Qualité « ${v.id} » : seule une capacité magique (« objetMagique ») nomme des genres d’artefact.` });
+          confere?.forEach((q, i) => {
+            if (entreeDe('qualities', q.id, qualites())?.confere)
+              ctx.addIssue({ code: 'custom', path: ['confere', i, 'id'], message: `Qualité « ${v.id} » : « ${q.id} » confère elle-même des Qualités, elle ne peut être conférée.` });
+          });
           // Clément, #1816, 2026-09-18 : « Le livre v5 remplace le LDB v4 si on choisi cette édition. »
           if (entreeDe('books', (v.source as { book: string }).book, cat())?.coeur === '4e' && !variants?.some((x) => x.when?.coeur === '5e'))
             ctx.addIssue({ code: 'custom', path: ['variants'], message: `Qualité « ${v.id} » du cœur 4e : sa variante du cœur 5e dit sa forme au CRB.` });

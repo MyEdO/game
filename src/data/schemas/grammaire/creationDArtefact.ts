@@ -1,0 +1,34 @@
+/**
+ * LA CRÉATION D'UN ARTEFACT (MyEdO/game#738) : le coût d'un genre d'artefact (`artefacts.json`) et les valeurs de la fiche
+ * de règle (`regles.json`). ADE II 04 l.25-36, l.92-100
+ */
+import { z } from 'zod';
+import { nommerChamps } from './meta';
+import { structureDuDomaine } from './interne/domaine';
+import { ref } from './ref';
+import { enumNomme } from './valeurs';
+
+const admission = (raison: string) => ({ raison, ticket: 738 });
+
+/** Ce que multiplie le coût d'un artefact. ADE II 04 l.27-34 */
+export const baseDeCoutSchema = enumNomme({ prix: 'Prix de l’objet', ni: 'NI du Sort' });
+
+/** Le coût de fabrication d'un genre d'artefact. ADE II 04 l.25-36 */
+export const coutDArtefactSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  base: baseDeCoutSchema,
+  facteur: z.number().int().positive(),
+  parCapacite: z.literal(true).optional(),
+}), {
+  base: { label: 'Base' },
+  facteur: { label: 'Facteur' },
+  parCapacite: { label: 'Par capacité', hint: 'Le coût se compte une fois par capacité magique' },
+}), admission('le coût d’un genre d’artefact : seul `artefacts.json` le déclare'));
+
+/** ADE II 04 l.94, l.98 ; ZI 13 l.878 */
+export const creationDArtefactSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  dr: z.number().int().positive(),
+  talent: ref('talent'),
+}), {
+  dr: { label: 'DR du Test étendu' },
+  talent: { label: 'Talent exigé' },
+}), admission('les valeurs de la création d’un artefact : seule sa fiche de `regles.json` les déclare'));

@@ -1,6 +1,7 @@
 /**
  * #6816 — une Qualité d'un livre du cœur 4e dit sa forme au cœur 5e par sa variante (CRB 086-087, CRB 084) ; le schéma
  * refuse au chargement celle qui ne la dit pas. Clément, #1816, 2026-09-18.
+ * #738 — `artefacts` et `confere` d'une capacité magique. ADE II 04 l.25-36, l.216
  */
 import { describe, expect, it } from 'vitest';
 import { schema } from './qualities';
@@ -30,5 +31,31 @@ describe('qualities.json — forme au cœur 5e d’une Qualité du cœur 4e (#68
   });
   it('une Qualité d’un supplément ou du cœur 5e n’a pas à la dire', () => {
     expect(messages([qualite(SUPPLEMENT.id), { ...qualite(LIVRE_5E.id), id: 'qualite-du-coeur-5e' }])).toEqual([]);
+  });
+});
+
+describe('qualities.json — genres d’artefact et Qualités conférées (ADE II 04 l.25-36, l.216, #738)', () => {
+  const q = (id: string, champs: object = {}) => ({ ...qualite(SUPPLEMENT.id), id, ...champs });
+  const avec = catalogueDeTest({
+    'books.json': [SUPPLEMENT],
+    'artefacts.json': [{ id: 'genre-738', type: 'artefacts', label: 'Genre', source: { book: SUPPLEMENT.id, page: 1 } }],
+    'qualities.json': [q('simple-738'), q('conferante-738', { confere: [{ id: 'simple-738' }] })] as never,
+  });
+  const refus = (doc: unknown[]): string[] => {
+    const r = parserSousCatalogue(schema, doc, avec);
+    return r.success ? [] : r.error.issues.map((i) => i.message);
+  };
+  const genres = { artefacts: ['genre-738'] };
+
+  it('`artefacts` sans la capacité `objetMagique` est refusé, avec elle admis', () => {
+    expect(refus([q('capacite-738', genres)])).toEqual(['Qualité « capacite-738 » : seule une capacité magique (« objetMagique ») nomme des genres d’artefact.']);
+    expect(refus([q('capacite-738', { ...genres, capabilities: { objetMagique: true } })])).toEqual([]);
+  });
+  it('un genre d’artefact inconnu est refusé', () => {
+    expect(refus([q('capacite-738', { artefacts: ['inconnu-738'], capabilities: { objetMagique: true } })])).toHaveLength(1);
+  });
+  it('une Qualité conférée qui en confère elle-même est refusée, une Qualité simple admise', () => {
+    expect(refus([q('capacite-738', { confere: [{ id: 'conferante-738' }] })])).toEqual(['Qualité « capacite-738 » : « conferante-738 » confère elle-même des Qualités, elle ne peut être conférée.']);
+    expect(refus([q('capacite-738', { confere: [{ id: 'simple-738' }] })])).toEqual([]);
   });
 });

@@ -1,6 +1,8 @@
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { ClasseDeQualite } from '../../data/schemas/grammaire/reference';
+import type { Id } from '../../data/schemas/grammaire/ref';
+import type { TrappingData } from '../../data/schemas/trappings.types';
 import { resolveQualities, type QualityCarrier } from './dispatch';
 import { AVAILABILITIES, type Availability, type QualityInstance } from '../types';
 import { fromBrass, priceToMoney, toBrass, type Money } from '../money';
@@ -50,6 +52,19 @@ export function shiftAvailability(
     if (base !== 'exotique') idx -= defauts;
   }
   return AVAILABILITIES[Math.max(0, Math.min(AVAILABILITIES.length - 1, idx))];
+}
+
+/** Le genre d'artefact (`artefacts.json`) dont relève l'objet `t` quand on l'enchante ; `undefined` : aucun de l'armement.
+ *  ADE II 04 l.25-36 */
+export function genreDArtefactDe(t: Pick<TrappingData, 'categorie' | 'shield'>): Id<'artefact'> | undefined {
+  if (t.shield) return 'bouclier';
+  switch (t.categorie) {
+    case 'melee':
+    case 'distance': return 'arme';
+    case 'ammunition': return 'fleche';
+    case 'armor': return 'armure';
+    case 'trapping': return undefined;
+  }
 }
 
 /** Le nombre minimal d'Atouts de Fabrication d'une Possession de la classe `classe` et d'Encombrement `enc`.

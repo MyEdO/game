@@ -190,7 +190,13 @@
             "qualityTypes.json",
             "qualitySubtypes.json"
           ],
-          "desc": "atout/defaut · arme/armure/objet"
+          "desc": "atout/defaut · arme/armure/objet/particularite"
+        },
+        {
+          "files": [
+            "artefacts.json"
+          ],
+          "desc": "Genres d'artefact magique (`cout`, `semaines`, `unites` : ce que demande leur création) ; désignés par `ref('artefact')` depuis les capacités magiques de `qualities.json`"
         },
         {
           "files": [

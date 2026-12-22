@@ -67,7 +67,8 @@ export function weaponPassiveOps(w: QualityCarrier | undefined, cat: Catalogue =
   return [...resolveQualities(w, cat).flatMap((r) => passiveOf(r.id, cat)), ...(w.passive ?? []), ...(w.passifDArme ?? [])];
 }
 
-/** Qualités présentes sur l'objet, avec sa définition du catalogue si elle existe. LDB 62 l.302, l.323 */
+/** Qualités présentes sur l'objet, propres, de famille et conférées (`confere`), chacune une fois sauf `repetable`, avec sa
+ *  définition du catalogue si elle existe. LDB 60 l.26 ; LDB 62 l.302, l.323 ; ADE II 04 l.216 */
 export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] {
   if (!w) return [];
   const own = w.qualities ?? [];
@@ -78,11 +79,16 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
   const removedIds = w.removedQualities?.length ? new Set(w.removedQualities) : undefined;
   const removedTypes = w.removedTypes?.length ? new Set(w.removedTypes) : undefined;
   const out: ResolvedQuality[] = [];
-  for (const q of merged) {
+  const lues = new Set<string>();
+  const retenir = (q: QualityInstance): void => {
     const data = entreeDe('qualities', q.id, cat);
-    if (removedIds?.has(q.id) || (data?.polarite != null && removedTypes?.has(data.polarite))) continue;
+    if (removedIds?.has(q.id) || (data?.polarite != null && removedTypes?.has(data.polarite))) return;
+    if (lues.has(q.id) && !data?.capabilities?.repetable) return; // LDB 60 l.26 ; ADE II 04 l.216
+    lues.add(q.id);
     out.push({ def: { key: data?.label ?? q.id }, id: q.id, data, caps: data?.capabilities, indice: q.value, instance: { ...q } });
-  }
+  };
+  merged.forEach(retenir);
+  for (const q of out.flatMap((r) => r.data?.confere ?? [])) if (!lues.has(q.id)) retenir(qualityInstance(q)); // ADE II 04 l.216
   const beaten = new Set<string>(out.flatMap((r) => r.caps?.beats ?? []));
   return beaten.size ? out.filter((r) => !beaten.has(r.id)) : out;
 }

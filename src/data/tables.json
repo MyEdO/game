@@ -16037,5 +16037,621 @@
         "maison": "Le mécène se montre généreux : la faveur que demande le mécène est une Faveur Mineure due par le tireur (M32, #5481)"
       }
     ]
+  },
+  {
+    "id": "particularites-et-maledictions",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Particularités et Malédictions",
+    "borneHauteOuverte": true,
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.152-183 (pp.56-57)"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 20,
+        "id": "particularite-aucune",
+        "label": "Aucune Particularité",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "01–20",
+              "col": "Effet",
+              "sum": "f5d871e1574ea4e6"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 21,
+        "max": 35,
+        "id": "particularite-rites-miraculeux",
+        "label": "Rites miraculeux",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "21–35",
+              "col": "Effet",
+              "sum": "5366656d3ac9bb4e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "rites-miraculeux"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 36,
+        "max": 40,
+        "id": "particularite-runes-naines",
+        "label": "Runes naines",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "36–40",
+              "col": "Effet",
+              "sum": "d355cb67bd3118e8"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "solide",
+                "value": 1
+              },
+              {
+                "id": "raffine"
+              },
+              {
+                "id": "runes-naines"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 41,
+        "max": 45,
+        "id": "particularite-mot-de-commande",
+        "label": "Mot de commande",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "41–45",
+              "col": "Effet",
+              "sum": "92807d915ee858fe"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "mot-de-commande"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 46,
+        "max": 50,
+        "id": "particularite-vents-etroitement-lies",
+        "label": "Vents étroitement liés",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "46–50",
+              "col": "Effet",
+              "sum": "39911f725eb2c605"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "vents-etroitement-lies"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 51,
+        "max": 63,
+        "id": "particularite-magie-ephemere",
+        "label": "Magie éphémère",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "51–63",
+              "col": "Effet",
+              "sum": "c419c3aa3cd5911d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "magie-ephemere"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 64,
+        "max": 69,
+        "id": "particularite-faim-anormale",
+        "label": "Faim anormale",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "64–69",
+              "col": "Effet",
+              "sum": "35000c2ccb394bff"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "faim-anormale"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 70,
+        "max": 75,
+        "id": "particularite-laid",
+        "label": "Laid",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "70–75",
+              "col": "Effet",
+              "sum": "e0ca911c52e37309"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "laid"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 76,
+        "max": 78,
+        "id": "particularite-poussiere-de-malepierre",
+        "label": "Poussière de malepierre",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "76–78",
+              "col": "Effet",
+              "sum": "11ceed2fba2d377a"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "poussiere-de-malepierre"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 79,
+        "max": 80,
+        "id": "particularite-puissance-d-un-astre",
+        "label": "Puissance d’un astre",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "79–80",
+              "col": "Effet",
+              "sum": "1ac63f7304b2f1b0"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "puissance-d-un-astre"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 81,
+        "max": 84,
+        "id": "particularite-nature-solitaire",
+        "label": "Nature solitaire",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "81–84",
+              "col": "Effet",
+              "sum": "f0db8ba6f4444697"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "nature-solitaire"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 85,
+        "max": 89,
+        "id": "particularite-vitalite-puisee",
+        "label": "Vitalité puisée",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "85–89",
+              "col": "Effet",
+              "sum": "c781daae8a764185"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "vitalite-puisee"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 90,
+        "max": 93,
+        "id": "particularite-peu-fiable",
+        "label": "Peu Fiable",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "90–93",
+              "col": "Effet",
+              "sum": "7bcdaea366e12636"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "peu-fiable"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 94,
+        "max": 97,
+        "id": "particularite-phare-des-vents",
+        "label": "Phare des Vents",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "94–97",
+              "col": "Effet",
+              "sum": "329bd0c51b85589e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "phare-des-vents"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 98,
+        "max": 99,
+        "id": "particularite-objet-vampirique",
+        "label": "Objet vampirique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "98–99",
+              "col": "Effet",
+              "sum": "a016ea8dfeb32094"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "objet-vampirique"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 100,
+        "max": 100,
+        "id": "particularite-farfadet-captif",
+        "label": "Farfadet captif",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "100",
+              "col": "Effet",
+              "sum": "19ca50764498df13"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "farfadet-captif"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 101,
+        "max": 111,
+        "id": "particularite-magie-faiblement-liee",
+        "label": "Magie faiblement liée",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "101–111",
+              "col": "Effet",
+              "sum": "0ceed16c87e8a741"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "magie-faiblement-liee"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 112,
+        "max": 129,
+        "id": "particularite-vents-tourbillonnants",
+        "label": "Vents tourbillonnants",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "112–129",
+              "col": "Effet",
+              "sum": "4b1cf538f0378ddf"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "vents-tourbillonnants"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 130,
+        "max": 137,
+        "id": "particularite-magie-a-peine-liee",
+        "label": "Magie à peine liée",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "130–137",
+              "col": "Effet",
+              "sum": "c374825253fdf9c1"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "magie-a-peine-liee"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 138,
+        "max": null,
+        "id": "particularite-morceau-de-malepierre",
+        "label": "Morceau de malepierre",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "138–140",
+              "col": "Effet",
+              "sum": "f531bcad81ba2ce6"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "morceau-de-malepierre"
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]
