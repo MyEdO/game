@@ -35,7 +35,7 @@ import { drFixe } from '../engine/tests.testkit';
 type Sort = EntreeDuDataset<'spells'>;
 const SOURCE = { book: 'livre-de-test', page: 1 };
 /** Immunité de test : la capacité de l'Immunité (Type), le Type en argument. */
-const IMMUNITE = { id: 'immunite-de-test', type: 'traits', label: 'Immunité de test', desc: 'Texte.', source: SOURCE, specsSource: 'damageTypes', capabilities: { damageImmunity: true } };
+const IMMUNITE = { id: 'immunite-de-test', type: 'traits', label: 'Immunité de test', desc: 'Texte.', source: SOURCE, specsSource: 'damageTypes', capabilities: { damageImmunityByArg: true } };
 /** Un Type de test rattaché au Domaine du Feu, comme la Magie flamboyante. ZI 08 l.28 */
 const FLAMBOYANCE = { id: 'flamboyance-de-test', type: 'damage-types', label: 'Flamboyance de test', source: SOURCE, domaine: { id: 'feu' } };
 const SORT = { type: 'spells', ecole: 'Magie des Arcanes', subType: 'Feu', cn: 6, range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' }, target: { kind: 'special', text: 'Spécial' }, desc: 'Texte.', source: SOURCE, domainId: { id: 'feu' }, family: 'arcane' } as const;
