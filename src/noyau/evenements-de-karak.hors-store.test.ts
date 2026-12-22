@@ -23,7 +23,18 @@ import { activityById } from '../engine/activities';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { accueilliAuLieu, blocageDeRevenus, evenementDuJet, refusDActivite, refusDeLActivite, refusDeRevenus, tableDIntermede } from './verdictsDInterlude';
+import { resetInterruptedFavorProgress } from './favorFlow';
+import {
+  accueilliAuLieu,
+  blocageDeRevenus,
+  evenementDuJet,
+  refusDActivite,
+  refusDeLaComposition,
+  type CompositionDActivite,
+  refusDeLActivite,
+  refusDeRevenus,
+  tableDIntermede,
+} from './verdictsDInterlude';
 import { coutDesMateriaux } from './opsDIntermede';
 import { refusGestePossession } from './possessionsFlow';
 import type { Combatant } from '../engine/types';
@@ -94,6 +105,18 @@ describe('la table et l’accueil du karak (LSS 40 l.7-11 ; LSS 41 l.7)', () => 
     expect(exceptions.activites.filter((id) => refusees.some((a) => a.id === id))).toEqual([]);
     expect(refusDActivite(s, 'Humain')?.motif).toBe('activiteHorsAccueil');
     expect(refusDActivite(s, 'Humain', exceptions.activites[0])).toBeNull();
+  });
+
+  it('sous la règle des exceptions, l’humain construit son invention et garde la progression de sa Faveur (LDB 23 l.149)', () => {
+    const { regle } = FACTION.accueil!.exceptions!;
+    const banc = auKarak(aLOp('attrMod'), [heros('Humain', 'humains-reiklander')], undefined, 50, ({ setState }) => setState({
+      favors: [{ id: 'f', heroId: 'Humain', level: 'majeure', sens: 'due', owedTo: 'X', desc: '', progress: 1 }],
+    }), catalogueDuBanc({ [regle.id]: true }));
+    const s = banc.getState();
+    const invention = s.party.map((x) => ({ ...x, craft: { trappingId: 'dague', tier: 'argent', avail: 'commune', atouts: [], defauts: [], drDone: 0, drTarget: 5, difficulty: 'intermediaire', etape: 'plan' } })) as unknown as Combatant[];
+    expect(refusDeLaComposition({ ...s, party: invention }, 'Humain', { activite: 'craft', cibles: {} } as CompositionDActivite)?.motif).toBe('inventionNonPlanifiee');
+    resetInterruptedFavorProgress(banc.getState, banc.setState);
+    expect(banc.getState().favors!.map((f) => f.progress)).toEqual([1]);
   });
 
   it('le bien qu’un héros tient ailleurs ne sort pas le suivant de la table du karak', () => {
@@ -195,7 +218,7 @@ describe('la bête malade (LSS 41 l.45)', () => {
 
   it('soignée, elle reste au karak et revient guérie à l’interlude suivant ; sinon elle meurt', () => {
     const banc = soignee(1);
-    expect(mule(banc)).toMatchObject({ location: { kind: 'au-lieu', ref: { lieu: ICI } }, convalescente: true });
+    expect(mule(banc)).toMatchObject({ location: { kind: 'au-lieu', ref: { lieu: ICI } }, convalescente: r().id });
     expect(refusGestePossession(banc.getState(), 'mule', { kind: 'reprendre' })).toEqual({ motif: 'beteConvalescente' });
     banc.setState({ interlude: null });
     banc.actions.ouvrirLInterlude(1);

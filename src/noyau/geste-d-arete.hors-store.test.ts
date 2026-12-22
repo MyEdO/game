@@ -20,7 +20,7 @@ import { climbMovementCost } from '../engine/movement';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { t } from '../i18n';
 import type { Pt } from './monde/path';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { humanizeRefus } from './codex/refus';
 import type { RaisonDuRefus } from '../engine/journal';
 
@@ -166,7 +166,7 @@ describe('#2190, #3611 — la case de départ se lit dans l’état : une destin
     expect(g().battle!.combatants.find((x) => x.id === H.id)!.pos).toMatchObject(c.vers);
     expect(recus).toEqual([LOIN]);
     expect(g().refus).toBeNull();
-    expect(g().journal.map((e) => texteDe(e))).not.toContain(t('refus.caseNonVoisine'));
+    expect(g().journal.map((e) => texteRedige(e))).not.toContain(t('refus.caseNonVoisine'));
   });
 });
 

@@ -1,0 +1,7 @@
+[
+  { "nom": "facade-de-la-chapelle", "regard": "immersion", "case": { "x": 4, "y": 7 }, "lacet": 340, "tangage": 8 },
+  { "nom": "rue-vers-l-est", "regard": "immersion", "case": { "x": 0, "y": 6 }, "lacet": 100, "tangage": -3 },
+  { "nom": "grange-close", "regard": "immersion", "case": { "x": 6, "y": 5 }, "lacet": 200, "tangage": -5 },
+  { "nom": "porte-de-la-nef", "regard": "immersion", "case": { "x": 2, "y": 6 }, "lacet": 0, "tangage": 0 },
+  { "nom": "pignon-est", "regard": "immersion", "case": { "x": 9, "y": 2 }, "lacet": 278, "tangage": 30 }
+]

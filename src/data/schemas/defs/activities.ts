@@ -31,6 +31,7 @@ import { sceneFlowSchema } from '../defs-scenes/effets';
 import { estOpDuMonde } from '../../../engine/faitsDOp';
 import type { GameOp } from '../../../engine/ops';
 import { recordDIds, refOuSpec, refs } from '../grammaire/ref';
+import { voieDeGroupeSchema } from '../grammaire/dressage';
 import type { SLTier } from '../../../engine/tests';
 
 type TestFixe = z.output<typeof testFixeSchema>;
@@ -105,7 +106,7 @@ const activityResolverSchema = z.enum([
   // Interlude — bespoke
   'ritualFocus', 'masterWeapon', 'identifyByResearch', 'memorizeDiscount', 'combatTraining',
   'punchausen', 'knowledgeResearch', 'reputation', 'wrathOfTheGods', 'dissensionScout',
-  'dissensionEmeute', 'contremaitre', 'invention', 'dressageAnimal',
+  'dissensionEmeute', 'invention', 'dressageAnimal',
   // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
   'passageDeNiveau', 'changementDeCarriere', 'commande', 'rachatDeFaveur',
   // Voyage (EDOC 8) · Mer (MDG)
@@ -163,6 +164,8 @@ const doc = document(
     failExtenue: z.boolean().optional(),
     weatherMod: recordDIds('weatherCondition', z.number()).optional(),
     resolver: activityResolverSchema.optional(),
+    /** Les voies de plus du Dressage, par Groupe de bêtes. ADE3 70 l.5 */
+    voiesParGroupe: z.array(voieDeGroupeSchema).min(1).optional(),
     onSuccess: executeesDe().optional(),
     outcomes: z.array(outcomeBandSchema).optional(),
     where: z.array(z.string()).optional(),
@@ -259,6 +262,7 @@ const doc = document(
     failExtenue: { label: 'Échec inflige Exténué' },
     weatherMod: { label: 'Modificateur météo', hint: 'Modificateur au Test, par météo' },
     resolver: { label: 'Résolveur dédié', hint: 'Logique de résolution dédiée, réutilisée plutôt que dupliquée' },
+    voiesParGroupe: { label: 'Voies par groupe de bêtes', hint: 'Compétence de plus pour apprendre une discipline aux bêtes d’un groupe' },
     onSuccess: { label: 'Effets de réussite' },
     outcomes: {
       label: 'Table d’issues',

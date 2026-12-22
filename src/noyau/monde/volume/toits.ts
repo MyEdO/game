@@ -16,7 +16,7 @@
  * 4-adjacentes), qui vaut l'emprise de la masse dès qu'elle est seule — au joint de deux masses d'un
  * groupe, le versant continue au lieu de retomber deux fois à l'égout. Une masse dont le profil
  * diffère de celui du groupe garde aussi le SIEN : sa hauteur est le plus haut des deux champs
- * (`RoofField.propre`), et la noue suit leur intersection.
+ * (`ChampDeCases.propre`), et la noue suit leur intersection.
  *
  * Les cellules coplanaires ADJACENTES fusionnent en UN polygone de pan, et les cellules-SELLES (non
  * planes, aux arêtiers/noues diagonaux) sont SCINDÉES en 2 triangles le long de la diagonale de crête,
@@ -46,7 +46,10 @@ import { memoByRef, memoByRefDeps } from '../sceneMemo';
 import { aretesA } from '../wallIndex';
 import { coursDe, effectiveArchitecture, localCrossSpans, penteDeComble, toitureEffective } from '../../sceneEdit';
 import { roofMaterial } from './matieres';
-import { massFootprintCells } from '../buildings';
+import { buildingRoofMaterial, massFootprintCells } from '../buildings';
+import { aveugles, casesCouvertes, empriseResolue } from './emprises';
+import { trianglesDuPolygone } from './worldTris';
+import { coupeSelonLEcart, pointDEcartNul } from '../../../geometry/contour';
 import { apparenceDArete, edgeKey, facadeEdges, facadeWallFeatureAppearance } from '../facades';
 import { WALL_H_M } from '../iso';
 import { roomTilesById, isRoomZone, occupiedRoomIds, roomTiles } from '../rooms';
@@ -158,7 +161,7 @@ function crossSpanAt(v: VXY, rows: Map<number, { lo: number; hi: number }>, axis
  *  profil : `hip` = distance de Tchebychev au bord ; `gable` = portée locale ⊥ `ridge`, DEUX côtés ; `shed` =
  *  portée locale ⊥ à l'axe d'égout déclaré, UN SEUL côté (0 à l'égout, montée vers l'intérieur), ou, d'égout `cour`,
  *  distance de Tchebychev au bord des cours de l'emprise (0 sans cour) ; `flat` = 0 partout. SOURCE UNIQUE — toute hauteur de toit y passe, par le champ d'une nappe (`fieldHeightAt`). */
-export function riseAt(v: VXY, cells: ReadonlySet<string>, shape: RoofShapeSpec, cache?: RoofField['cache']): number {
+export function riseAt(v: VXY, cells: ReadonlySet<string>, shape: RoofShapeSpec, cache?: ChampDeCases['cache']): number {
   if (shape.profile === 'flat') return 0;
   if (shape.profile === 'hip') return depthToEave(v, cache?.segs ?? boundarySegs(cells)) * shape.pitch;
   if (shape.profile === 'gable') {
@@ -189,11 +192,11 @@ export function riseAt(v: VXY, cells: ReadonlySet<string>, shape: RoofShapeSpec,
  *  `propre` = le champ SOLO d'une masse dont le profil diffère de celui de son groupe (un `gable` ou un
  *  `shed` dans un champ `hip`) : sur l'emprise de cette masse, la hauteur est le plus haut des deux
  *  champs — ses pignons montent à SA pente, et la noue suit l'intersection des deux nappes. */
-export interface RoofField {
+export interface ChampDeCases {
   domain: ReadonlySet<string>;
   shape: RoofShapeSpec;
   cache: { rows?: Map<number, { lo: number; hi: number }>; segs?: readonly BoundarySeg[] };
-  propre?: RoofField;
+  propre?: ChampDeCases;
   /** Le pavage RAFFINE-t-il au demi-pas (cf. `roofPans`) ? Décidé UNE fois pour tout le domaine : toutes les
    *  masses d'un groupe coupent leurs cases aux mêmes demi-sommets, sans quoi une arête commune ne serait
    *  vue que d'un côté (fente). */
@@ -218,20 +221,54 @@ function demiPasDu(profile: RoofShapeSpec['profile'], cells: Iterable<string>, h
 }
 
 /** Champ d'un domaine + d'une forme. */
-function roofField(domain: ReadonlySet<string>, shape: RoofShapeSpec): RoofField {
-  const cache: RoofField['cache'] = shape.profile === 'hip' ? { segs: boundarySegs(domain) }
+function roofField(domain: ReadonlySet<string>, shape: RoofShapeSpec): ChampDeCases {
+  const cache: ChampDeCases['cache'] = shape.profile === 'hip' ? { segs: boundarySegs(domain) }
     : shape.profile === 'gable' ? { rows: localCrossSpans(domain, shape.ridge) }
     : estDeCour(shape) ? { segs: segsDeCour(domain) }
     : shape.profile === 'shed' ? { rows: localCrossSpans(domain, shape.eaveSide === 'N' || shape.eaveSide === 'S' ? 'x' : 'y') }
     : {};
-  const field: RoofField = { domain, shape, cache, demiPas: false };
+  const field: ChampDeCases = { domain, shape, cache, demiPas: false };
   const h = (v: VXY) => fieldHeightAt(field, v);
   return { ...field, demiPas: demiPasDu(shape.profile, domain, () => h) };
 }
 
-/** La forme que SUIT la nappe d'une masse : la sienne quand elle garde son profil en enveloppe, celle du
- *  champ commun sinon — c'est elle que portent les éléments de toit et le cap d'un ornement de faîte. */
-export const formeDeLaNappe = (field: RoofField): RoofShapeSpec => (field.propre ?? field).shape;
+/** Forme d'un champ de CONTOUR : un pignon dont le faîte fait l'angle `faiteDeg` (°, de +x vers +y), à `pitch` mètres
+ *  de montée par case de distance au faîte, sur l'égout `eaveHeightM` (m). */
+export interface FormeDeContour {
+  profile: 'gable';
+  faiteDeg: number;
+  pitch: number;
+  eaveHeightM: number;
+}
+
+/** CHAMP DE CONTOUR d'une nappe d'emprise (`Scene.emprises`) : le contour de l'emprise et sa ligne de faîtage (de `de`
+ *  à `a`), au repère des coins de case, sa demi-portée (cases) et sa forme. La hauteur y est l'égout plus la pente fois
+ *  ce qui reste de la demi-portée à la distance de la ligne de faîtage (`fieldHeightAt`). */
+export interface ChampDeContour {
+  contour: readonly VXY[];
+  faite: { de: VXY; a: VXY };
+  demiPortee: number;
+  shape: FormeDeContour;
+}
+
+/** CHAMP DE HAUTEUR d'une nappe : de cases (`ChampDeCases`, une masse de corps) ou de contour (`ChampDeContour`, une
+ *  emprise). */
+export type RoofField = ChampDeCases | ChampDeContour;
+
+/** La forme que SUIT la nappe : celle d'un champ de contour ; sur un champ de cases, la sienne quand la masse garde son
+ *  profil en enveloppe, celle du champ commun sinon — c'est elle que portent les éléments de toit et le cap d'un
+ *  ornement de faîte. */
+export function formeDeLaNappe(field: ChampDeCases): RoofShapeSpec;
+export function formeDeLaNappe(field: RoofField): RoofShapeSpec | FormeDeContour;
+export function formeDeLaNappe(field: RoofField): RoofShapeSpec | FormeDeContour {
+  return 'contour' in field ? field.shape : (field.propre ?? field).shape;
+}
+
+/** Distance signée (cases) du point `v` à la ligne de faîtage `faite`, positive à gauche de `de` → `a`. */
+function auFaite(faite: ChampDeContour['faite'], v: VXY): number {
+  const [dx, dy] = [faite.a.x - faite.de.x, faite.a.y - faite.de.y];
+  return ((v.y - faite.de.y) * dx - (v.x - faite.de.x) * dy) / Math.hypot(dx, dy);
+}
 
 /** Le point `v` (repère des coins de case) touche-t-il une case de `cells` ? */
 const toucheLesCases = (cells: ReadonlySet<string>, v: VXY): boolean => {
@@ -241,19 +278,20 @@ const toucheLesCases = (cells: ReadonlySet<string>, v: VXY): boolean => {
 };
 
 /** Hauteur (m) du champ commun, sans le champ `propre` — l'une des deux nappes d'une enveloppe. */
-const heightOfBase = (field: RoofField, v: VXY): number =>
+const heightOfBase = (field: ChampDeCases, v: VXY): number =>
   field.shape.eaveHeightM + riseAt(v, field.domain, field.shape, field.cache);
 
 /** Hauteur (m) d'un point de grille DANS un champ — LA lecture unique des consommateurs de hauteur
  *  de toit (pavage, pignons, ornements de faîte `./ornements.ts`, décors posés sur le toit `../facades`). */
 export function fieldHeightAt(field: RoofField, v: VXY): number {
+  if ('contour' in field) return field.shape.eaveHeightM + field.shape.pitch * Math.max(0, field.demiPortee - Math.abs(auFaite(field.faite, v)));
   const base = heightOfBase(field, v);
   return field.propre && toucheLesCases(field.propre.domain, v) ? Math.max(base, fieldHeightAt(field.propre, v)) : base;
 }
 
 /** Écart (m) entre les deux nappes d'une enveloppe au point `v` — positif là où le champ commun domine.
  *  `undefined` hors enveloppe : le champ n'a qu'une nappe. */
-function ecartDEnveloppe(field: RoofField, v: VXY): number | undefined {
+function ecartDEnveloppe(field: ChampDeCases, v: VXY): number | undefined {
   return field.propre ? heightOfBase(field, v) - fieldHeightAt(field.propre, v) : undefined;
 }
 
@@ -290,7 +328,7 @@ function grad3(p0: VXY & { h: number }, p1: VXY & { h: number }, p2: VXY & { h: 
 
 /** Retire les sommets intermédiaires COLINÉAIRES d'une boucle (une arête d'égout de 4 crans devient un
  *  seul côté ; `h` suit automatiquement, linéaire sur le plan du pan). La colinéarité se juge à `EPS`
- *  près, en sinus : un sommet de noue est CALCULÉ (`pointDeNoue`), colinéaire à l'arrondi près. */
+ *  près, en sinus : un sommet de noue est CALCULÉ (`pointDEcartNul`), colinéaire à l'arrondi près. */
 function simplifyLoop(loop: VXY[]): VXY[] {
   const n = loop.length;
   const out: VXY[] = [];
@@ -304,33 +342,37 @@ function simplifyLoop(loop: VXY[]): VXY[] {
 
 type VXYH = VXY & { h: number };
 
-/** Le point de NOUE d'une arête `p`→`q` dont l'écart d'enveloppe (`ecartDEnveloppe`) change de signe :
- *  là où les deux nappes se croisent, par interpolation linéaire de l'écart. Les deux bouts se prennent
- *  dans un ordre CANONIQUE : les deux pièces qui partagent l'arête la parcourent en sens opposés, et
- *  doivent rendre le MÊME sommet au bit près — le pavage les recoud par la clé de ce sommet. */
-function pointDeNoue(p: VXY, dp: number, q: VXY, dq: number): VXY {
-  if (q.x < p.x || (q.x === p.x && q.y < p.y)) [p, dp, q, dq] = [q, dq, p, dp];
-  const t = dp / (dp - dq);
-  return { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t };
-}
-
-/** Coupe une pièce dont l'écart d'enveloppe `d` change de signe le long de la NOUE : la part où le
- *  champ commun domine, puis celle où domine le champ propre. Ordre horaire conservé ; un sommet sur
- *  la noue (écart nul) appartient aux deux parts. */
-function coupeALaNoue(pts: readonly VXY[], d: readonly number[]): VXY[][] {
-  const commun: VXY[] = [];
-  const propre: VXY[] = [];
-  pts.forEach((p, i) => {
-    const j = (i + 1) % pts.length;
-    if (d[i] >= -EPS) commun.push(p);
-    if (d[i] <= EPS) propre.push(p);
-    if ((d[i] > EPS && d[j] < -EPS) || (d[i] < -EPS && d[j] > EPS)) {
-      const c = pointDeNoue(p, d[i], pts[j], d[j]);
-      commun.push(c);
-      propre.push(c);
+/** Les BOUCLES DE BORD de pièces planes jointives parcourues dans un même sens : un côté que deux pièces partagent,
+ *  parcouru par elles en sens opposés, s'annule ; le reste se chaîne en boucles simplifiées (`simplifyLoop`). Une par
+ *  pan, plusieurs pour un pan annulaire pathologique (toit en anneau à plat), chacune devenant sa propre face. */
+function bouclesDuBord(pieces: readonly (readonly VXY[])[]): VXY[][] {
+  const dirSet = new Map<string, [VXY, VXY]>();
+  for (const pts of pieces)
+    pts.forEach((a, j) => {
+      const b = pts[(j + 1) % pts.length];
+      const rev = `${vk(b.x, b.y)}>${vk(a.x, a.y)}`;
+      if (dirSet.has(rev)) dirSet.delete(rev);
+      else dirSet.set(`${vk(a.x, a.y)}>${vk(b.x, b.y)}`, [a, b]);
+    });
+  const nextOf = new Map<string, VXY[]>();
+  for (const [a, b] of dirSet.values()) {
+    const ka = vk(a.x, a.y);
+    (nextOf.get(ka) ?? nextOf.set(ka, []).get(ka)!).push(b);
+  }
+  const loops: VXY[][] = [];
+  for (const [start, outs] of nextOf) {
+    while (outs.length) {
+      const loop: VXY[] = [];
+      let cur = outs.pop()!;
+      while (vk(cur.x, cur.y) !== start) {
+        loop.push(cur);
+        cur = nextOf.get(vk(cur.x, cur.y))!.pop()!;
+      }
+      loop.push(cur);
+      loops.push(simplifyLoop(loop));
     }
-  });
-  return [commun, propre];
+  }
+  return loops;
 }
 
 /** Fusionne les tronçons d'ÉGOUT CONTIGUS d'une même droite (bords de case : axe x ou y) — un égout de
@@ -376,7 +418,7 @@ export function roofPans(
   matId: string,
   eave: EaveSpec | undefined,
   shape: RoofShapeSpec,
-  field?: RoofField,
+  field?: ChampDeCases,
 ): { faces: Face[]; pans: RoofPanGeometry[] } {
   if (!cells.size) return { faces: [], pans: [] };
   const cellCoords = [...cells].map((key) => key.split(',').map(Number) as [number, number]);
@@ -478,7 +520,7 @@ export function roofPans(
     // ENTRE deux sommets : la nappe s'y aplatirait en une bande de cellules toutes plates, peinte comme
     // une face à part (#947). Le cas rectangulaire coupe déjà au vrai milieu (`splitX`/`splitY`) ; sur une emprise
     // irrégulière, on raffine au DEMI-PAS — sur TOUT le domaine du champ, décidé une fois pour toutes ses
-    // masses (`RoofField.demiPas`), pour qu'aucune arête de cellule ne reste face à deux demi-arêtes
+    // masses (`ChampDeCases.demiPas`), pour qu'aucune arête de cellule ne reste face à deux demi-arêtes
     // (T-jonction, donc fente).
     const halfStep = fld.demiPas;
     for (const k of cells) {
@@ -503,7 +545,7 @@ export function roofPans(
               : Math.abs(b0 - b2) >= Math.abs(b1 - b3) ? [[TL, TR, BR], [TL, BR, BL]] : [[TL, TR, BL], [TR, BR, BL]];
             for (const plan of plans) {
               const d = plan.map((p) => ecartDEnveloppe(fld, p)!);
-              const parts = d.some((e) => e > EPS) && d.some((e) => e < -EPS) ? coupeALaNoue(plan, d) : [plan];
+              const parts = d.some((e) => e > EPS) && d.some((e) => e < -EPS) ? coupeSelonLEcart(plan, d) : [plan];
               for (const part of parts) addPlanes(part.map(withH));
             }
           } else if (Math.abs(TL.h + BR.h - TR.h - BL.h) < EPS) {
@@ -547,37 +589,9 @@ export function roofPans(
   const faces: Face[] = [];
   const gradients = new Map<Face, { gx: number; gy: number }>();
   for (const members of groups.values()) {
-    const dirSet = new Map<string, [VXY, VXY]>();
-    for (const i of members)
-      pieces[i].pts.forEach((a, j) => {
-        const b = pieces[i].pts[(j + 1) % pieces[i].pts.length];
-        const rev = `${vk(b.x, b.y)}>${vk(a.x, a.y)}`;
-        if (dirSet.has(rev)) dirSet.delete(rev);
-        else dirSet.set(`${vk(a.x, a.y)}>${vk(b.x, b.y)}`, [a, b]);
-      });
-    const nextOf = new Map<string, VXY[]>();
-    for (const [a, b] of dirSet.values()) {
-      const ka = vk(a.x, a.y);
-      (nextOf.get(ka) ?? nextOf.set(ka, []).get(ka)!).push(b);
-    }
     const { gx, gy } = pieces[members[0]];
     const part = partOf(gx, gy);
-    // Boucles (une par pan ; un pan annulaire pathologique — toit en anneau à plat — en émettrait
-    // plusieurs, chacune devient sa propre face).
-    const loops: VXY[][] = [];
-    for (const [start, outs] of nextOf) {
-      while (outs.length) {
-        const loop: VXY[] = [];
-        let cur = outs.pop()!;
-        while (vk(cur.x, cur.y) !== start) {
-          loop.push(cur);
-          cur = nextOf.get(vk(cur.x, cur.y))!.pop()!;
-        }
-        loop.push(cur);
-        loops.push(simplifyLoop(loop));
-      }
-    }
-    for (const loop of loops) {
+    for (const loop of bouclesDuBord(members.map((i) => pieces[i].pts))) {
       const face: Face = { poly: loop.map(toGP), material: { domain: 'roof', id: matId, part }, oriented: false }; // nappe OUVERTE
       faces.push(face);
       gradients.set(face, { gx, gy });
@@ -730,7 +744,7 @@ export function roofPans(
  *  autant de fermetures qu'elle compte de tronçons ouverts contigus.
  *
  *  Une case couverte par une autre nappe (`voisine` rend son champ) n'est pas un joint muet : quand la nappe y monte
- *  plus haut que sa voisine (une masse qui garde son profil en enveloppe, `RoofField.propre`, ou le toit plus haut
+ *  plus haut que sa voisine (une masse qui garde son profil en enveloppe, `ChampDeCases.propre`, ou le toit plus haut
  *  d'un bâtiment mitoyen), la MARCHE entre les deux se ferme par un pignon ÉMERGENT, limité à l'écart — de la nappe
  *  voisine à la sienne. */
 export interface GableEnd {
@@ -759,8 +773,8 @@ export function gableEnds(
   cells: ReadonlySet<string>,
   shape: RoofShapeSpec,
   covered?: (x: number, y: number) => boolean,
-  field?: RoofField,
-  voisine?: (x: number, y: number) => RoofField | undefined,
+  field?: ChampDeCases,
+  voisine?: (x: number, y: number) => ChampDeCases | undefined,
 ): GableEnd[] {
   if (shape.profile !== 'gable' && shape.profile !== 'shed') return [];
   const coords = [...cells].map((key) => key.split(',').map(Number) as [number, number]);
@@ -819,7 +833,7 @@ export function gableEnds(
 
     // Tronçons contigus : OUVERTS (rien au-delà), ou JOINTIFS d'une nappe voisine (`voisine`). Une case couverte
     // par un volume sans nappe est une JOINTURE muette (aucun mur entre deux volumes).
-    const runs: { cols: number[]; bas?: RoofField }[] = [];
+    const runs: { cols: number[]; bas?: ChampDeCases }[] = [];
     for (const c of cols) {
       const o = outsideOf(c);
       const bas = covered?.(o.x, o.y) ? voisine?.(o.x, o.y) : undefined;
@@ -847,7 +861,7 @@ export function gableEnds(
       const a = run[0];
       const b = run[run.length - 1] + 1;
       // Échantillons : chaque sommet du pavage sur cette arête — sommets de grille, faîte, demi-pas, et
-      // points de NOUE des nappes en enveloppe (les mêmes que `roofPans`, `pointDeNoue`).
+      // points de NOUE des nappes en enveloppe (les mêmes que `roofPans`, `pointDEcartNul`).
       const ts = new Set<number>();
       for (let t = a; t <= b; t++) ts.add(t);
       if (fld.demiPas) for (let t = a; t < b; t++) ts.add(t + 0.5);
@@ -858,7 +872,7 @@ export function gableEnds(
           const p = pointAt(grille[k]), q = pointAt(grille[k + 1]);
           const dp = ecartDEnveloppe(f, p), dq = ecartDEnveloppe(f, q);
           if (dp === undefined || dq === undefined || !((dp > EPS && dq < -EPS) || (dp < -EPS && dq > EPS))) continue;
-          const c = pointDeNoue(p, dp, q, dq);
+          const c = pointDEcartNul(p, dp, q, dq);
           ts.add(ridge === 'x' ? c.y : c.x);
         }
       const echantillons = [...ts].sort((p, q) => p - q);
@@ -1031,7 +1045,7 @@ export function massCovers(mass: Pick<BuildingMass, 'z'>, cells: ReadonlySet<str
  *  même colonne : une masse basse posée sur une butte a son égout plus HAUT qu'une masse haute posée
  *  dans le creux. C'est l'égout qui ARRÊTE la pluie (`isSheltered`), donc c'est SA masse que la météo
  *  doit interroger — sinon la vue répond pour une autre nappe et la pluie s'arrête encore en l'air
- *  (#1247). `sectionId` est la MASSE (`mass.id`), la clé même des éléments de toit
+ *  (#1247). `sectionId` est la MASSE (`mass.id`), ou `toit` pour une emprise, la clé même des éléments de toit
  *  (`RoofEl.sectionId`) : aucun second verdict n'est reposé. */
 export interface ShelterColumn { topZ: number; ceilingM: number; sectionId: string }
 
@@ -1043,9 +1057,9 @@ function couvertDe(scene: Scene, cat: Catalogue): ReadonlyMap<string, ShelterCol
       const prev = out.get(key);
       const arreteLaPluie = !prev || nappe.shape.eaveHeightM > prev.ceilingM; // l'égout le plus HAUT
       out.set(key, {
-        topZ: Math.max(prev?.topZ ?? -Infinity, nappe.mass.z),
+        topZ: Math.max(prev?.topZ ?? -Infinity, nappe.z),
         ceilingM: Math.max(prev?.ceilingM ?? -Infinity, nappe.shape.eaveHeightM),
-        sectionId: arreteLaPluie ? nappe.mass.id : prev.sectionId,
+        sectionId: arreteLaPluie ? ('mass' in nappe ? nappe.mass.id : SECTION_D_EMPRISE) : prev.sectionId,
       });
     }
   return out;
@@ -1173,6 +1187,16 @@ export function resolveMass(scene: Pick<Scene, 'dimensions' | 'effectZones' | 'l
   return { cells, shape, roomZoneIds: massRoomZoneIds(scene, mass, cells) };
 }
 
+/** Ce que porte toute NAPPE : son niveau (`z`, la couche qu'elle coiffe), sa couverture (id du domaine `roof` de
+ *  `materials.json`), les cases qu'elle couvre et son groupe ; chaque porteur y ajoute sa forme (`shape`) et le champ de
+ *  hauteur qu'elle lit (`field`). */
+interface NappeCommune {
+  z: number;
+  couverture: string;
+  cells: Set<string>;
+  groupId: string;
+}
+
 /** NAPPE d'une masse : ce qu'elle PAVE (`cells`, sa forme propre — les traitements d'EXTRÉMITÉ, cf.
  *  `gableEnds`) et le CHAMP de hauteur qu'elle LIT, celui de son GROUPE. Un groupe réunit les masses
  *  d'un même corps, au même `z`, de même égout MESURÉ, dont les cellules sont 4-adjacentes et que
@@ -1180,18 +1204,27 @@ export function resolveMass(scene: Pick<Scene, 'dimensions' | 'effectZones' | 'l
  *  bien qu'au joint le versant CONTINUE (la noue s'ouvre à l'angle rentrant du domaine) au lieu de retomber deux fois à
  *  l'égout. Un groupe impose UNE pente, refittée sur la portée de l'union (`groupField`) : y entrer
  *  coûte sa pente propre, ce qu'une masse DÉRIVÉE peut payer et une masse AUTHORÉE non. Une masse dont
- *  le profil n'est pas celui du champ commun garde le sien en ENVELOPPE (`RoofField.propre`). Un
+ *  le profil n'est pas celui du champ commun garde le sien en ENVELOPPE (`ChampDeCases.propre`). Un
  *  groupe d'UNE masse : domaine = ses cellules, forme = la sienne — le champ est alors exactement
  *  `riseAt(v, cells, shape)`. */
-export interface MassNappe {
+export interface NappeDeCorps extends NappeCommune {
   bodyId: string;
   mass: BuildingMass;
-  cells: Set<string>;
   shape: RoofShapeSpec;
   roomZoneIds: string[];
-  field: RoofField;
-  groupId: string;
+  field: ChampDeCases;
 }
+
+/** NAPPE d'une emprise (`Scene.emprises`) : ses cases couvertes (`casesCouvertes`), un pignon sur le faîte de son
+ *  emprise résolue (`empriseResolue`), à l'égout du haut de son dernier étage, seule de son groupe. */
+export interface NappeDEmprise extends NappeCommune {
+  empriseId: string;
+  shape: FormeDeContour;
+  field: ChampDeContour;
+}
+
+/** NAPPE de toit, de son porteur : une masse d'un corps (`NappeDeCorps`) ou une emprise (`NappeDEmprise`). */
+export type MassNappe = NappeDeCorps | NappeDEmprise;
 
 type ResolvedMass = { mass: BuildingMass; cells: Set<string>; shape: RoofShapeSpec; roomZoneIds: string[] };
 
@@ -1201,7 +1234,7 @@ type ResolvedMass = { mass: BuildingMass; cells: Set<string>; shape: RoofShapeSp
  *  la borne de comble #947 est celle du corps, jamais une seconde copie ; sans arrondi, puisque rien ne l'écrit). La portée que cette borne lit
  *  est celle que la montée franchit à `portée/2` : la plus large tranche ⊥ au faîtage (`localCrossSpans`)
  *  pour un `gable`, `2 × profondeur` pour une croupe. */
-function groupField(scene: Pick<Scene, 'metresPerTile' | 'roofDefaults'>, body: ArchitectureBody, group: readonly ResolvedMass[], cat: Catalogue): RoofField {
+function groupField(scene: Pick<Scene, 'metresPerTile' | 'roofDefaults'>, body: ArchitectureBody, group: readonly ResolvedMass[], cat: Catalogue): ChampDeCases {
   const domain = new Set<string>();
   for (const r of group) for (const key of r.cells) domain.add(key);
   const ridge = group[0].shape.ridge;
@@ -1242,7 +1275,7 @@ const mayShareNappe = (a: ResolvedMass, b: ResolvedMass): boolean => {
   return a.mass.profile === b.mass.profile && a.mass.pitchDeg === b.mass.pitchDeg;
 };
 
-function nappesOfBody(scene: Pick<Scene, 'dimensions' | 'effectZones' | 'layers' | 'metresPerTile' | 'roofDefaults'>, body: ArchitectureBody, cat: Catalogue): MassNappe[] {
+function nappesOfBody(scene: Pick<Scene, 'dimensions' | 'effectZones' | 'layers' | 'metresPerTile' | 'roofDefaults'>, body: ArchitectureBody, cat: Catalogue): NappeDeCorps[] {
   const resolved: ResolvedMass[] = body.masses.map((mass) => ({ mass, ...resolveMass(scene, mass) }));
   const owner = new Map<string, number>();
   resolved.forEach((r, i) => { for (const key of r.cells) if (!owner.has(key)) owner.set(key, i); });
@@ -1265,24 +1298,25 @@ function nappesOfBody(scene: Pick<Scene, 'dimensions' | 'effectZones' | 'layers'
     const root = find(i);
     (comps.get(root) ?? comps.set(root, []).get(root)!).push(i);
   });
-  const out: MassNappe[] = [];
+  const out: NappeDeCorps[] = [];
+  const communs = (mass: BuildingMass) => ({ z: mass.z, couverture: mass.material.id });
   for (const members of comps.values()) {
     const group = members.map((i) => resolved[i]);
     const groupId = `${body.id}:${group.map((r) => r.mass.id).join('+')}`;
     if (group.length === 1) {
-      out.push({ bodyId: body.id, ...group[0], field: roofField(group[0].cells, group[0].shape), groupId });
+      out.push({ bodyId: body.id, ...communs(group[0].mass), ...group[0], field: roofField(group[0].cells, group[0].shape), groupId });
       continue;
     }
     const commun = groupField(scene, body, group, cat);
     const champs = group.map((r) => (r.shape.profile === commun.shape.profile ? commun : { ...commun, propre: roofField(r.cells, r.shape) }));
     // Le demi-pas se décide sur TOUT le domaine, chaque case sous la hauteur de la masse qui la pave.
-    const champDe = new Map<string, RoofField>();
+    const champDe = new Map<string, ChampDeCases>();
     group.forEach((r, i) => { for (const key of r.cells) if (!champDe.has(key)) champDe.set(key, champs[i]); });
     const demiPas = demiPasDu(commun.shape.profile, commun.domain, (key) => (v) => fieldHeightAt(champDe.get(key)!, v));
     const communRaffine = { ...commun, demiPas };
     group.forEach((r, i) => {
       const field = champs[i] === commun ? communRaffine : { ...communRaffine, propre: champs[i].propre };
-      out.push({ bodyId: body.id, ...r, field, groupId });
+      out.push({ bodyId: body.id, ...communs(r.mass), ...r, field, groupId });
     });
   }
   return out;
@@ -1293,16 +1327,56 @@ export const nappeKey = (bodyId: string, massId: string): string => `${bodyId}|$
 
 const nappesRetenues = memoByRefDeps<SceneDesToits, ReadonlyMap<string, MassNappe>>();
 
+/** Le porteur d'une nappe d'emprise au sens de `nappeKey` et des éléments de toit (`RoofEl.bodyId`), préfixé pour ne
+ *  jamais rencontrer un id de corps, et la section de sa nappe (`RoofEl.sectionId`). */
+const corpsDeLEmprise = (id: string): string => `emprise/${id}`;
+const SECTION_D_EMPRISE = 'toit';
+
 /** Nappes de la scène, par `nappeKey` — SOURCE UNIQUE de la hauteur de toit : `buildRoofs` (pans et
  *  pignons), `./ornements.ts` (ornements de faîte) et `../facades` (décors posés sur le toit) lisent LE MÊME champ.
- *  Mémoïsées par scène et catalogue. */
+ *  Une nappe par masse de corps (`nappesOfBody`), puis une par emprise qui couvre une case (`casesCouvertes`), sous la
+ *  clé `nappeKey('emprise/<id>', 'toit')`, au niveau 0 où se pose son sol (`empriseResolue`) : un pignon au faîte de son
+ *  emprise résolue, couvert de
+ *  la couverture de son type (`buildingRoofMaterial`), sinon de celle de la scène. Mémoïsées par scène et catalogue. */
 export function resolveNappes(scene: SceneDesToits, cat: Catalogue = catalogueDuProcessus()): ReadonlyMap<string, MassNappe> {
   return nappesRetenues(scene, [cat], () => {
     const out = new Map<string, MassNappe>();
     for (const body of effectiveArchitecture(scene, cat))
       for (const nappe of nappesOfBody(scene, body, cat)) out.set(nappeKey(body.id, nappe.mass.id), nappe);
+    const couvertes = casesCouvertes(scene);
+    const coin = (p: VXY): VXY => ({ x: p.x + 0.5, y: p.y + 0.5 });
+    for (const emprise of scene.emprises ?? []) {
+      const cases = couvertes.get(emprise.id) ?? [];
+      if (!cases.length) continue;
+      const { etages, penteDeg, faite } = empriseResolue(scene, emprise, cat);
+      const dernier = etages[etages.length - 1];
+      const shape: FormeDeContour = {
+        profile: 'gable',
+        faiteDeg: faite.angleDeg,
+        pitch: sceneMetresPerTile(scene) * Math.tan((penteDeg * Math.PI) / 180),
+        eaveHeightM: dernier.piedM + dernier.hauteurM,
+      };
+      const corps = corpsDeLEmprise(emprise.id);
+      out.set(nappeKey(corps, SECTION_D_EMPRISE), {
+        empriseId: emprise.id,
+        z: 0,
+        couverture: (buildingRoofMaterial(emprise.style, cat) ?? scene.roofDefaults.material).id,
+        cells: new Set(cases.map((c) => vk(c.x, c.y))),
+        shape,
+        field: { contour: emprise.contour.map(coin), faite: { de: coin(faite.de), a: coin(faite.a) }, demiPortee: faite.demiPortee, shape },
+        groupId: corps,
+      });
+    }
     return out;
   });
+}
+
+/** La nappe de corps de clé `cle` (`nappeKey`) de `nappes`. Une clé tirée d'un corps et de l'une de ses masses désigne
+ *  toujours une nappe de corps : toute autre est une erreur de l'appelant. */
+export function nappeDeCorps(nappes: ReadonlyMap<string, MassNappe>, cle: string): NappeDeCorps {
+  const nappe = nappes.get(cle);
+  if (!nappe || !('mass' in nappe)) throw new Error(`nappeDeCorps : aucune nappe de corps sous la clé ${cle}`);
+  return nappe;
 }
 
 /** Les pans de chaque nappe de `scene`, par `nappeKey` : `roofPans` de ses cellules sur le champ de son groupe, à
@@ -1318,26 +1392,154 @@ function calculerLesPans(scene: SceneDesToits, cat: Catalogue): ReadonlyMap<stri
   const out = new Map<string, RoofPanGeometry[]>();
   const nappes = resolveNappes(scene, cat);
   const parCase = nappesParCase(nappes);
-  for (const [cle, { cells, mass, field, shape }] of nappes) {
-    const def = roofMaterial(mass.material.id, cat);
+  for (const [cle, nappe] of nappes) {
+    const def = roofMaterial(nappe.couverture, cat);
+    const overhang = (def.eaveOverhangM ?? 0) / sceneMetresPerTile(scene);
+    const fasciaDrop = def.fasciaDropM ?? 0;
+    if (!('mass' in nappe)) {
+      const emprise = scene.emprises!.find((e) => e.id === nappe.empriseId)!;
+      out.set(cle, pansDuContour(nappe.field, nappe.couverture, { overhang, fasciaDrop }, aveugles(scene, emprise)));
+      continue;
+    }
     const eave = {
-      overhang: (def.eaveOverhangM ?? 0) / sceneMetresPerTile(scene),
-      fasciaDrop: def.fasciaDropM ?? 0,
+      overhang,
+      fasciaDrop,
       // Le toit voisin qui naît à son égout ou plus haut : son débord le percerait.
       mitoyen: (x: number, y: number) => {
-        const voisine = parCase.get(mass.z)?.get(vk(x, y));
-        return !!voisine && voisine.mass !== mass && voisine.shape.eaveHeightM >= shape.eaveHeightM - EPS;
+        const voisine = parCase.get(nappe.z)?.get(vk(x, y));
+        return !!voisine && voisine !== nappe && voisine.shape.eaveHeightM >= nappe.shape.eaveHeightM - EPS;
       },
     };
-    out.set(cle, roofPans(cells, mass.material.id, eave, field.shape, field).pans);
+    out.set(cle, roofPans(nappe.cells, nappe.couverture, eave, nappe.field.shape, nappe.field).pans);
   }
   return out;
 }
 
-/** Les pignons de chaque nappe de `scene`, par `nappeKey` : `gableEnds` de ses cellules sur le champ de son groupe, une
+/** Le point où le segment `p`→`q` croise la ligne de faîtage `faite`, ses deux bouts pris dans un ordre CANONIQUE : deux
+ *  pièces qui partagent le segment le parcourent en sens opposés et doivent rendre le MÊME point au bit près. */
+function coupeAuFaite(faite: ChampDeContour['faite'], p: VXY, q: VXY): VXY {
+  const [a, b] = q.x < p.x || (q.x === p.x && q.y < p.y) ? [q, p] : [p, q];
+  const [da, db] = [auFaite(faite, a), auFaite(faite, b)];
+  const t = da / (da - db);
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+}
+
+/** Les PANS d'un champ de contour (`ChampDeContour`), couverts de `matId` : le contour triangulé
+ *  (`trianglesDuPolygone`), chaque triangle coupé à la ligne de faîtage, les morceaux de chaque versant fusionnés en
+ *  boucles de bord (`bouclesDuBord`), levées par `fieldHeightAt`. Puis l'AVANT-TOIT de chaque côté du contour que
+ *  `aveugle` ne dit pas mitoyen, coupé au faîtage : un soffite qui prolonge le plan de son versant de `eave.overhang`
+ *  cases vers le dehors et sa fascia, servis avec le premier pan de ce versant. Comme pour `roofPans`, un bout de
+ *  soffite se prolonge le long de son côté à un angle saillant, reste à l'angle rentrant où son bord extérieur
+ *  s'arrête à l'onglet des deux débords, et ne se prolonge ni au faîtage ni contre un côté mitoyen. PUR. */
+function pansDuContour(field: ChampDeContour, matId: string, eave: Omit<EaveSpec, 'mitoyen'>, aveugle: readonly boolean[]): RoofPanGeometry[] {
+  const { contour, faite, shape } = field;
+  const d = (v: VXY) => auFaite(faite, v);
+  const long = Math.hypot(faite.a.x - faite.de.x, faite.a.y - faite.de.y);
+  const u = { x: (faite.a.x - faite.de.x) / long, y: (faite.a.y - faite.de.y) / long };
+  const VERSANTS = [1, -1] as const;
+  // Le versant `s` est le côté du faîte où `d` a le signe de `s` : h = égout + pente × (demi-portée − s × d).
+  const plan = (s: 1 | -1, v: VXY) => shape.eaveHeightM + shape.pitch * (field.demiPortee - s * d(v));
+  const gradient = (s: 1 | -1) => ({ gx: s * shape.pitch * u.y, gy: -s * shape.pitch * u.x });
+  const enEspace = contour.map((p) => ({ x: p.x, y: 0, z: p.y }));
+  const rang = new Map(enEspace.map((p, i) => [p, i]));
+  const morceaux = new Map<1 | -1, VXY[][]>(VERSANTS.map((s) => [s, []]));
+  for (const tri of trianglesDuPolygone(enEspace)) {
+    const pts = tri.map((p) => contour[rang.get(p)!]);
+    for (const s of VERSANTS) {
+      const morceau: VXY[] = [];
+      pts.forEach((p, l) => {
+        const q = pts[(l + 1) % 3];
+        if (s * d(p) >= 0) morceau.push(p);
+        if (d(p) * d(q) < 0) morceau.push(coupeAuFaite(faite, p, q));
+      });
+      if (morceau.length >= 3) morceaux.get(s)!.push(morceau);
+    }
+  }
+  const comptes = new Map<string, number>();
+  const pans = new Map<1 | -1, RoofPanGeometry[]>(VERSANTS.map((s) => {
+    const { gx, gy } = gradient(s);
+    const part = partOf(gx, gy);
+    return [s, bouclesDuBord(morceaux.get(s)!).map((loop): RoofPanGeometry => {
+      const n = comptes.get(part) ?? 0;
+      comptes.set(part, n + 1);
+      const face: Face = { poly: loop.map((v) => ({ x: v.x - 0.5, y: v.y - 0.5, h: fieldHeightAt(field, v) })), material: { domain: 'roof', id: matId, part }, oriented: false };
+      return { id: `${part.toLowerCase()}-${n}`, face, faces: [face], gx, gy };
+    })];
+  }));
+  const e = eave.overhang;
+  if (e > EPS) {
+    const nb = contour.length;
+    let aire = 0;
+    contour.forEach((p, k) => { const q = contour[(k + 1) % nb]; aire += p.x * q.y - q.x * p.y; });
+    const sens = Math.sign(aire);
+    const direction = (k: number) => {
+      const [p, q] = [contour[k], contour[(k + 1) % nb]];
+      const l = Math.hypot(q.x - p.x, q.y - p.y);
+      return { x: (q.x - p.x) / l, y: (q.y - p.y) / l };
+    };
+    const dehors = (t: VXY) => ({ x: sens * t.y, y: -sens * t.x });
+    // Ce dont le bord intérieur et le bord extérieur du soffite du côté `k` débordent son sommet `sommet` le long du
+    // côté : prolongés à un angle saillant, arrêtés au sommet contre un côté mitoyen, le bord extérieur reculé jusqu'à
+    // l'onglet des deux débords à un angle rentrant.
+    const auSommet = (k: number, sommet: number): [number, number] => {
+      const voisin = sommet === k ? (k + nb - 1) % nb : (k + 1) % nb;
+      if (aveugle[voisin]) return [0, 0];
+      const [t, tv] = [direction(k), direction(voisin)];
+      const [entrant, sortant] = sommet === k ? [tv, t] : [t, tv];
+      if (Math.sign(entrant.x * sortant.y - entrant.y * sortant.x) === sens) return [e, e];
+      const [n, nv] = [dehors(t), dehors(tv)];
+      const loin = sommet === k ? t : { x: -t.x, y: -t.y };
+      const croise = loin.x * nv.x + loin.y * nv.y;
+      return [0, Math.abs(croise) < EPS ? 0 : (-e * (1 - (n.x * nv.x + n.y * nv.y))) / croise];
+    };
+    contour.forEach((p, k) => {
+      if (aveugle[k]) return;
+      const q = contour[(k + 1) % nb];
+      const t = direction(k);
+      const n = dehors(t);
+      const bouts: { v: VXY; sommet?: number }[] = [{ v: p, sommet: k }];
+      if (d(p) * d(q) < 0) bouts.push({ v: coupeAuFaite(faite, p, q) });
+      bouts.push({ v: q, sommet: (k + 1) % nb });
+      for (let i = 0; i + 1 < bouts.length; i++) {
+        const [a, b] = [bouts[i], bouts[i + 1]];
+        const s: 1 | -1 = d({ x: (a.v.x + b.v.x) / 2, y: (a.v.y + b.v.y) / 2 }) >= 0 ? 1 : -1;
+        const porteur = pans.get(s)![0];
+        if (!porteur) continue;
+        const [ia, oa] = a.sommet === undefined ? [0, 0] : auSommet(k, a.sommet);
+        const [ib, ob] = b.sommet === undefined ? [0, 0] : auSommet(k, b.sommet);
+        const gp = (v: VXY): GP => ({ x: v.x - 0.5, y: v.y - 0.5, h: plan(s, v) });
+        const le = (v: VXY, l: number, large: number) => gp({ x: v.x + t.x * l + n.x * large, y: v.y + t.y * l + n.y * large });
+        const [a2, b2, aO, bO] = [le(a.v, -ia, 0), le(b.v, ib, 0), le(a.v, -oa, e), le(b.v, ob, e)];
+        porteur.faces.push({ poly: [a2, b2, bO, aO], material: { domain: 'roof', id: matId, part: 'soffite' }, oriented: false });
+        if (eave.fasciaDrop > EPS) {
+          const [aF, bF] = [{ ...aO, h: aO.h - eave.fasciaDrop }, { ...bO, h: bO.h - eave.fasciaDrop }];
+          porteur.faces.push({ poly: [aO, bO, bF, aF], material: { domain: 'roof', id: matId, part: 'fascia' }, oriented: false });
+        }
+      }
+    });
+  }
+  return [...pans.values()].flat();
+}
+
+/** Les PIGNONS d'un champ de contour : sur chaque côté du contour où la nappe monte au-dessus de l'égout, le mur
+ *  vertical de l'égout à la nappe, son profil haut levé par `fieldHeightAt` aux deux sommets et au faîtage qu'il
+ *  croise (repère des cases centrées). PUR. */
+function pignonsDuContour(field: ChampDeContour): GP[][] {
+  const { contour, faite, shape } = field;
+  const gp = (v: VXY, h: number): GP => ({ x: v.x - 0.5, y: v.y - 0.5, h });
+  return contour.flatMap((p, k) => {
+    const q = contour[(k + 1) % contour.length];
+    const profil = auFaite(faite, p) * auFaite(faite, q) < 0 ? [p, coupeAuFaite(faite, p, q), q] : [p, q];
+    const dessus = profil.map((v) => gp(v, fieldHeightAt(field, v)));
+    if (dessus.every((v) => Math.abs(v.h - shape.eaveHeightM) < EPS)) return [];
+    return [dedupeLoop([...dessus, gp(q, shape.eaveHeightM), gp(p, shape.eaveHeightM)])];
+  });
+}
+
+/** Les pignons de chaque nappe de corps de `scene`, par `nappeKey` : `gableEnds` de ses cellules sur le champ de son groupe, une
  *  extrémité jointive à un volume contigu de son niveau ne se fermant pas, celle qui bute sur une nappe voisine, de son
- *  groupe ou d'un autre bâtiment, ne fermant que la marche qui dépasse sa voisine (MyEdO/game#6515). SOURCE UNIQUE des pignons que dressent `buildRoofs` et que coiffent les ornements de faîte
- *  (`sommetDuPignon`). Mémoïsés par scène et catalogue. */
+ *  groupe ou d'un autre bâtiment, ne fermant que la marche qui dépasse sa voisine (MyEdO/game#6515). SOURCE UNIQUE des pignons de corps que dressent `buildRoofs` et que coiffent les ornements de faîte
+ *  (`sommetDuPignon`) ; ceux d'une nappe d'emprise suivent son contour (`pignonsDuContour`). Mémoïsés par scène et catalogue. */
 export function pignonsDesNappes(scene: SceneDesToits, cat: Catalogue = catalogueDuProcessus()): ReadonlyMap<string, GableEnd[]> {
   return pignonsRetenus(scene, [cat], () => calculerLesPignons(scene, cat));
 }
@@ -1349,7 +1551,7 @@ const pignonsRetenus = memoByRefDeps<SceneDesToits, ReadonlyMap<string, GableEnd
 function nappesParCase(nappes: ReadonlyMap<string, MassNappe>): Map<number, Map<string, MassNappe>> {
   const parNiveau = new Map<number, Map<string, MassNappe>>();
   for (const nappe of nappes.values()) {
-    const parCase = parNiveau.get(nappe.mass.z) ?? parNiveau.set(nappe.mass.z, new Map()).get(nappe.mass.z)!;
+    const parCase = parNiveau.get(nappe.z) ?? parNiveau.set(nappe.z, new Map()).get(nappe.z)!;
     for (const key of nappe.cells) if (!parCase.has(key)) parCase.set(key, nappe);
   }
   return parNiveau;
@@ -1368,10 +1570,12 @@ function calculerLesPignons(scene: SceneDesToits, cat: Catalogue): ReadonlyMap<s
       }
   const nappeAtZ = nappesParCase(nappes);
   const out = new Map<string, GableEnd[]>();
-  for (const [cle, { mass, cells, shape, field }] of nappes) {
-    const voisine = (x: number, y: number): RoofField | undefined => {
+  for (const [cle, nappe] of nappes) {
+    if (!('mass' in nappe)) continue;
+    const { mass, cells, shape, field } = nappe;
+    const voisine = (x: number, y: number): ChampDeCases | undefined => {
       const n = nappeAtZ.get(mass.z)?.get(vk(x, y));
-      return n && n.mass !== mass ? n.field : undefined;
+      return n && n !== nappe && 'mass' in n ? n.field : undefined;
     };
     out.set(cle, gableEnds(cells, shape, (x, y) => roofedAtZ.get(mass.z)?.has(vk(x, y)) ?? false, field, voisine));
   }
@@ -1389,7 +1593,7 @@ export function sommetDuPignon(
   const z = edge.z ?? 0;
   const nappes = resolveNappes(scene, cat);
   for (const [cle, pignons] of pignonsDesNappes(scene, cat)) {
-    const { mass } = nappes.get(cle)!;
+    const { mass } = nappeDeCorps(nappes, cle);
     if (z > mass.z || z < mass.z - mass.levels + 1) continue;
     const pignon = pignons.find((p) => p.edges.some((e) => e.x === edge.x && e.y === edge.y && e.side === edge.side));
     if (!pignon) continue;
@@ -1410,7 +1614,7 @@ function roofGeometry(scene: SceneDesToits, cat: Catalogue): Viewed<RoofEl, Clea
       for (const key of massSpaceCells(mass, massFootprintCells(mass.footprint))) bodySpace.add(key);
     for (const mass of body.masses) {
       // La masse PAVE ses cellules ; la HAUTEUR vient du champ de son groupe de nappe (`resolveNappes`).
-      const { cells, roomZoneIds, field } = nappes.get(nappeKey(body.id, mass.id))!;
+      const { cells, roomZoneIds, field } = nappeDeCorps(nappes, nappeKey(body.id, mass.id));
       const forme = formeDeLaNappe(field);
       // Le dégagement se décide au CONTEXTE (espace dégagé, résolu une fois par appel) et non par
       // case de brouillard : une nappe ne porte pas de voile, elle est peinte ou elle ne l'est pas.
@@ -1486,10 +1690,51 @@ function roofGeometry(scene: SceneDesToits, cat: Catalogue): Viewed<RoofEl, Clea
       });
     }
   }
+  // ── Les NAPPES D'EMPRISE : leurs pans, puis leurs pignons (`pignonsDuContour`) à la face de l'apparence de leur dernier
+  //    étage, sous la même règle de dégagement que leurs pans, sur l'espace de leurs cases couvertes.
+  for (const [cle, nappe] of nappes) {
+    if ('mass' in nappe) continue;
+    const corps = corpsDeLEmprise(nappe.empriseId);
+    const { etages } = empriseResolue(scene, scene.emprises!.find((e) => e.id === nappe.empriseId)!, cat);
+    const space = { roomZoneIds: [], cells: massSpaceCells({ z: nappe.z, levels: 1 }, nappe.cells) };
+    const rule: ViewRule<ClearedSpace> = { kind: 'contexte', truth: (cleared) => cutawayForSection(space, cleared) === 'hidden' };
+    const sectionCells = [...nappe.cells].map((key) => {
+      const [x, y] = key.split(',').map(Number);
+      return { x, y };
+    });
+    const element = (panId: string, face: Face, faces: Face[]): Viewed<RoofEl, ClearedSpace> => {
+      const cells = panCells(face, sectionCells);
+      return {
+        off: {
+          kind: 'roof',
+          key: `roof:${corps}:${SECTION_D_EMPRISE}:${panId}`,
+          bodyId: corps,
+          sectionId: SECTION_D_EMPRISE,
+          panId,
+          roomZoneIds: [],
+          profile: nappe.shape.profile,
+          pitch: nappe.shape.pitch,
+          eaveHeightM: nappe.shape.eaveHeightM,
+          cell: { x: Math.min(...cells.map((c) => c.x)), y: Math.min(...cells.map((c) => c.y)), z: nappe.z },
+          cells,
+          material: nappe.couverture,
+          faces,
+          states: { visible: true, roofOccupied: false },
+        },
+        rule,
+      };
+    };
+    for (const pan of pansDesNappes(scene, cat).get(cle)!) out.push(element(pan.id, pan.face, pan.faces));
+    const apparence = etages[etages.length - 1].apparence;
+    pignonsDuContour(nappe.field).forEach((poly, i) => {
+      const face: Face = { poly, material: { domain: 'structure', id: apparence, part: 'face' }, oriented: false };
+      out.push(element(`pignon-${i}`, face, [face]));
+    });
+  }
   return out;
 }
 
-/** Éléments `roof` de la scène, DÉRIVÉS des masses de bâtiment. Les corps se lisent par
+/** Éléments `roof` de la scène, DÉRIVÉS des masses de bâtiment et des emprises (`Scene.emprises`). Les corps se lisent par
  *  `effectiveArchitecture` (`noyau/sceneEdit.ts`) : les masses `derived` se RECALCULENT du plan à
  *  chaque construction — toute mutation de plan (pièce, case, étage, exclusion) fait suivre la
  *  toiture, sans qu'aucune mutation n'ait à la re-matérialiser ; les masses authorées passent

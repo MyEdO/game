@@ -78,7 +78,9 @@ if (process.argv.includes('--stock')) {
   const resolusTitre = stats['titre:titre-ok'] ?? 0;
   console.log(`\nRÉFUTÉES (voie desc) : ${violations.length} / ${total} scannées — dont ${
     rows.filter((r) => r.voie === 'hors-livre').length
-  } hors-livre, ${rows.filter((r) => r.voie === 'encadrement').length} par encadrement`);
+  } hors-livre, ${rows.filter((r) => r.voie === 'encadrement').length} par encadrement, ${
+    rows.filter((r) => r.voie === 'adresse').length
+  } par adresse`);
   console.log(`VOIE TITRE : ${resolusTitre} entrées confirmées, ${titleViolations.length} réfutées, ${noteAuthored.length} à note authored (jamais cliquetées), ${unresolved.length} irrésolues (ni desc ni titre).\n`);
   for (const r of rows) {
     const tag = r.cliquete ? '' : '  <= HORS CLIQUET (régression)';

@@ -33,14 +33,10 @@ export const sequelleDeMonteSchema = structureDuDomaine(nommerChamps(z.strictObj
   forcedAllure: z.enum(['pas', 'trot', 'galop']).optional(),
   preventsMount: z.boolean().optional(),
   notHealedByCare: z.boolean().optional(),
-  /** Fragment d'AFFICHAGE joueur accolé à la ligne de séquelle ; ce qui efface la séquelle reste `notHealedByCare` et
-   *  les soins d'étape. */
-  endCondition: z.string().optional(),
-  /** Fragment d'AFFICHAGE joueur, ligne propre au journal. */
-  outcome: z.string().optional(),
+  /** Menée à pied, la bête bride le groupe à la moitié de sa vitesse de marche. EDOC 07 l.159 */
+  halfWalkPace: z.boolean().optional(),
 }), {
   riderTest: { label: 'Test du cavalier' }, ridingPenalty: { label: 'malus de Chevaucher' }, forcedAllure: { label: 'allure imposée' },
   preventsMount: { label: 'monture inutilisable' }, notHealedByCare: { label: 'sans récupération par soins' },
-  endCondition: { label: 'condition de fin', texte: { regime: 'narration', horsContrat: { motif: 'catalogue', preuve: 'src/data/schemas/defs/incidents-monture.ts:schema' } } },
-  outcome: { label: 'issue', texte: { regime: 'narration', horsContrat: { motif: 'catalogue', preuve: 'src/data/schemas/defs/incidents-monture.ts:schema' } } },
+  halfWalkPace: { label: 'moitié de la vitesse de marche' },
 }), DE_LA_MONTE);

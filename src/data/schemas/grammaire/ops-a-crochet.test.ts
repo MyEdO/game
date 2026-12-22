@@ -4,7 +4,7 @@
  *  - `delayed` (`opsDifferees`) : feuille de scène, sort, consommable, que `applyLeafOps` programme, et rangée d'une
  *    table du navire, que `appliquerAuNavire` programme ;
  *  - `zone` (`zones`) : sort (sa zone, `placeSpellZone`), effet déclenché d'une source que `effectSourcesOf` énumère
- *    (crochet `onZone` du walker de combat), hors des déclencheurs tirés sans store (`DECLENCHEURS_SANS_STORE`) ;
+ *    (crochet `onZone` du walker de combat), hors des déclencheurs tirés hors du combat (`DECLENCHEURS_HORS_COMBAT`) ;
  *  - `grantFreeAttack` (`attaquesGratuites`) : effet déclenché à `onHit` ou `onCharged` (`resolveFreeAttacks`), passif
  *    de Psychologie (`sourcesDesGratuitesDArme`) ;
  *  - `interruptFocus`, `breakBlade` (`marqueursDeCombat`) : aucun conteneur d'auteur ;
@@ -14,7 +14,8 @@
  *  - `teleport` (`teleportations`, #5698) : sort, dont le tour du lanceur garde ouvert le choix de la case d'arrivée ;
  *  - `chain` (`rebonds`, #5698) : sort, que `applyCast` lit à la touche d'un Projectile magique.
  * Tout autre conteneur la refuse au parse, nommément. Un témoin par conteneur, avec son contrôle positif.
- * La fin d'un sort (`atExpiry`, #6043) ne s'écrit que dans un sort qui dure.
+ * La fin d'un sort (`atExpiry`, #6043) ne s'écrit que dans un sort qui dure, et ce qu'une op porte sans durée propre
+ * (`dureeDeLaSource`, #6723) dans une source qui la donne.
  */
 import { describe, expect, it } from 'vitest';
 import { executeesDe, flowSchema, passifsDe } from './mecanique';
@@ -22,6 +23,7 @@ import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/e
 import { rangee, schema as tablesSchema } from '../defs/tables';
 import { schema as psychologiesSchema } from '../defs/psychology';
 import { entree as sortEntree } from '../defs/spells';
+import { schema as trappingsSchema } from '../defs/trappings';
 import { noeudDuChamp } from '../validate';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueAvec } from '../../catalogueAvec.testkit';
@@ -76,7 +78,7 @@ const REBOND = { op: 'chain', maxBounces: 1, hopMeters: 2 };
 
 const feuille = (ops: readonly unknown[], on = 'caster') => ({ type: 'ops', on, ops });
 const effet = (ops: readonly unknown[], on?: string) => ({ kind: 'effet', effet: feuille(ops, on) });
-const declenche = (ops: readonly unknown[], trigger = 'onHit') => [{ trigger, on: 'soi', flow: effet(ops) }];
+const declenche = (ops: readonly unknown[], trigger = 'onHit') => [{ trigger, ...(trigger === 'onHorloge' ? { tousLes: { jours: 1 } } : {}), on: 'soi', flow: effet(ops) }];
 
 /** Les conteneurs d'auteur, chacun avec l'enveloppe qui pose une liste d'ops là où son exécuteur la lit. */
 const CONTENEURS = {
@@ -227,7 +229,7 @@ describe('#5676 — l’attaque gratuite d’un effet déclenché ne se joue qu�
   });
 });
 
-describe('#5676 #5699 — l’op à dé d’un effet déclenché, zone comprise, ne se tire pas d’un déclencheur sans store (`runPureFlowLines`)', () => {
+describe('#5676 #5699 — l’op à dé d’un effet déclenché, zone comprise, ne se tire pas d’un déclencheur hors du combat', () => {
   const effets = champ('traits.json', 'effects');
   const CHUTE = { op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } };
 
@@ -238,18 +240,18 @@ describe('#5676 #5699 — l’op à dé d’un effet déclenché, zone comprise,
     expect(fautes(effets, declenche([op], trigger))).toEqual([]);
   });
 
-  it.each(cas(['onDayStart', 'onWake', 'onOwnTestFailed']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
+  it.each(cas(['onHorloge', 'onWake', 'onOwnTestFailed']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
     expect(fautes(effets, declenche([op], trigger))).toEqual([
       `0.trigger op à dé au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun dé ne s’ouvre à la porte.`,
     ]);
   });
 
   it('une op sans dé à l’horloge : admise', () => {
-    expect(fautes(effets, declenche([JOUEE], 'onDayStart'))).toEqual([]);
+    expect(fautes(effets, declenche([JOUEE], 'onHorloge'))).toEqual([]);
   });
 });
 
-describe('#5698 — l’op d’un crochet du walker de combat ne se joue pas d’un déclencheur sans store (`runPureFlowLines`)', () => {
+describe('#5698 — l’op d’un crochet du walker de combat ne se joue pas d’un déclencheur hors du combat', () => {
   const effets = champ('traits.json', 'effects');
   const cas = (triggers: readonly string[]) => triggers.flatMap((trigger) => [INVOCATION, POUSSEE].map((op) => [op.op, trigger, op] as const));
 
@@ -257,10 +259,29 @@ describe('#5698 — l’op d’un crochet du walker de combat ne se joue pas d�
     expect(fautes(effets, declenche([op], trigger))).toEqual([]);
   });
 
-  it.each(cas(['onDayStart', 'onWake', 'onOwnTestFailed']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
+  it.each(cas(['onHorloge', 'onWake', 'onOwnTestFailed']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
     expect(fautes(effets, declenche([op], trigger))).toEqual([
-      `0.trigger op à crochet au déclencheur « ${trigger} » : ce déclencheur se tire sans store, où aucun crochet ne la joue.`,
+      `0.trigger op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.`,
     ]);
+  });
+});
+
+describe('la période `tousLes` : en Rounds à `onRoundEnd`, en temps à `onHorloge`', () => {
+  const effets = champ('traits.json', 'effects');
+  const periodique = (trigger: string, tousLes?: unknown) => fautes(effets, declenche([JOUEE], 'onHit').map((e) => ({ ...e, trigger, ...(tousLes === undefined ? {} : { tousLes }) })));
+
+  it.each([
+    ['onRoundEnd', 6], ['onRoundEnd', { bonusOf: 'endurance' }], ['onRoundEnd', undefined],
+    ['onHorloge', { minutes: 10 }], ['onHorloge', { jours: 1 }], ['onHorloge', { semaines: 2 }], ['onHorloge', { mois: 1 }],
+  ])('%s, %j : admise', (trigger, tousLes) => {
+    expect(periodique(trigger, tousLes)).toEqual([]);
+  });
+
+  it.each([
+    ['onRoundEnd', { minutes: 10 }], ['onHorloge', 6], ['onHorloge', { bonusOf: 'endurance' }], ['onHorloge', undefined],
+    ['onHorloge', { minutes: 0 }], ['onHit', 6], ['onWake', { jours: 1 }],
+  ])('%s, %j : refusée', (trigger, tousLes) => {
+    expect(periodique(trigger, tousLes)).not.toEqual([]);
   });
 });
 
@@ -341,5 +362,43 @@ describe('#6043 — la fin d’un sort (`atExpiry`) ne s’écrit que dans un so
 
   it('un sort instantané : refusé', () => {
     expect(fautes(sortEntree, sort({ kind: 'instant' }))).toEqual(['effects op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.']);
+  });
+});
+
+describe('#6723 — ce qu’une op porte a une durée, de l’op ou de sa source', () => {
+  const PORTEES = [
+    ['un État porté', { op: 'condition', id: { id: 'sonne' }, carried: true }],
+    ['un symptôme octroyé sans maladie', { op: 'grantSymptom', symptom: { id: 'nausee' } }],
+    ['une Ivresse d’emblée', { op: 'intoxicate', ivre: true }],
+  ] as const;
+  const source = { book: 'livre-de-base', page: 1 };
+  const refusee = (chemin: string) => [expect.stringMatching(new RegExp(`^${chemin}.*exige une durée`))];
+  const sort = (duration: unknown, op: unknown, variants?: unknown) => ({
+    id: 'sort-de-la-fixture-6723', type: 'spells', label: 'Sort', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
+    range: { kind: 'self' }, target: { kind: 'count', n: 1 }, duration, desc: 'Texte.', source, effects: effet([op], 'target'), ...(variants ? { variants } : {}),
+  });
+  const potion = (over: object) => [{ id: 'potion-de-la-fixture-6723', type: 'trappings', label: 'Potion', accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source, ...over }];
+
+  it.each(PORTEES)('%s sans durée : refusé d’un Flow de scène et d’une rangée de table, admis avec la sienne', (_cas, op) => {
+    expect(fautes(sceneFlowSchema, effet([op], 'groupe'))).toEqual(refusee('effet.ops.0'));
+    expect(fautes(rangee, { min: 1, max: 10, ops: [op] })).toEqual(refusee('ops.0'));
+    expect(fautes(sceneFlowSchema, effet([{ ...op, durationMinutes: 10 }], 'groupe'))).toEqual([]);
+  });
+
+  it.each(PORTEES)('%s sans durée, dans un Sort : la Durée du Sort la donne, sauf instantanée, spéciale ou absente, variante comprise', (_cas, op) => {
+    expect(fautes(sortEntree, sort({ kind: 'rounds', value: 3 }, op))).toEqual([]);
+    for (const duration of [{ kind: 'instant' }, { kind: 'special', text: 'Spéciale.' }, null]) expect(fautes(sortEntree, sort(duration, op))).toEqual(refusee('effects'));
+    expect(fautes(sortEntree, sort({ kind: 'rounds', value: 3 }, op, [{ when: { coeur: '5e' }, source, duration: { kind: 'instant' } }]))).toEqual(refusee('variants.0.effects'));
+  });
+
+  it.each(PORTEES)('%s sans durée, dans un consommable : `consumableDuration` la donne, variante comprise', (_cas, op) => {
+    const consumable = effet([op], 'caster');
+    expect(fautes(trappingsSchema, potion({ consumable, consumableDuration: { hours: 1 } }))).toEqual([]);
+    expect(fautes(trappingsSchema, potion({ consumable }))).toEqual(refusee('0.consumable'));
+    expect(fautes(trappingsSchema, potion({ variants: [{ when: { coeur: '5e' }, source, consumable }] }))).toEqual(refusee('0.variants.0.consumable'));
+  });
+
+  it('une durée de consommable sans aucune composante est refusée', () => {
+    expect(fautes(trappingsSchema, potion({ consumable: effet([JOUEE], 'caster'), consumableDuration: {} }))).toEqual([expect.stringContaining('0.consumableDuration')]);
   });
 });

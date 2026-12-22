@@ -58,7 +58,9 @@ import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items';
 import {
   attitudeEnvers,
+  enTeteDesLieux,
   factionsPresentes,
+  lieuxTenusParFaction,
   memeTenant,
   entrepriseGeree,
   etablissementDe,
@@ -251,7 +253,7 @@ export interface ConditionCtx {
   etats?: Record<string, string>;
   /** La vue du monde (carte, compagnies, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe et sa position), lue
    *  par les Conditions `tenant`, `dirigeant`, `presente`, `attitude`, `position`, `etablissements`, `croissance`, `ravitaillement`,
-   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `jungle`, `grief`, `faveurDue` et `gereUneEntreprise`.
+   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `jungle`, `grief`, `lieuxTenus`, `membresVivants`, `faveurDue` et `gereUneEntreprise`.
    *  Absente → elles sont fausses. #5473 ; #5474 ; MyEdO/game#5480 */
   monde?: MondeEnLecture;
   /** Le voyage en cours : le groupe en route (`GroupeEnRoute`, posé par `stageCount`), lu par les Conditions
@@ -505,6 +507,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const detenteurs = ctx.monde?.detenteursDuGrief(cond.lese.id) ?? [];
       return cond.detenu ? detenteurs.includes(ctx.monde!.compagnieDuGroupe) : detenteurs.length > 0;
     }
+    case 'lieuxTenus':
+      if (!ctx.monde) return false;
+      return cond.min === undefined ? enTeteDesLieux(ctx.monde, cond.faction.id) : (lieuxTenusParFaction(ctx.monde).get(cond.faction.id) ?? 0) >= cond.min;
+    case 'membresVivants': return !!ctx.monde && ctx.monde.membresVivants(cond.faction.id) >= cond.min;
     case 'regle': return regleActive(cond.regle.id, ctx.monde?.cat ?? cat) === cond.valeur;
     case 'etat': {
       const v = ctx.etats?.[cond.etat];
@@ -663,12 +669,9 @@ export type EffectTrigger = z.output<typeof effectTriggerSchema>;
 export const DECLENCHEURS_D_ATTAQUE_GRATUITE = ['onHit', 'onCharged'] as const satisfies readonly EffectTrigger[];
 export type DeclencheurDAttaqueGratuite = (typeof DECLENCHEURS_D_ATTAQUE_GRATUITE)[number];
 
-/** Les déclencheurs de l'HORLOGE de campagne, tirés hors combat et sans store par `fireClockTriggers`
- *  (`noyau/clockHooks.ts`). */
-export const DECLENCHEURS_DE_L_HORLOGE = ['onDayStart', 'onWake'] as const satisfies readonly EffectTrigger[];
-/** Les déclencheurs qu'un chemin tire sans store : l'horloge, et l'échec d'un Test qu'elle a tiré (`fireOwnTestFailed`
- *  depuis `resolveInlineFlowTest`). Leur Flow se joue par le chemin pur, qui ne pose aucune zone. #5676 */
-export const DECLENCHEURS_SANS_STORE = [...DECLENCHEURS_DE_L_HORLOGE, 'onOwnTestFailed'] as const satisfies readonly EffectTrigger[];
+/** Les déclencheurs qui se tirent hors du combat : l'horloge (`noyau/clockHooks.ts`), et l'échec d'un Test
+ *  (`fireOwnTestFailed`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
+export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onOwnTestFailed'] as const satisfies readonly EffectTrigger[];
 
 /** CIBLE(S) d'un effet déclenché : la sortie d'`effectTargetingSchema` (`data/schemas/grammaire/mecanique.ts`). */
 export type EffectTargeting = z.output<typeof effectTargetingSchema>;

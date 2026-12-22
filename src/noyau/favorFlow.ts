@@ -87,8 +87,8 @@ function retirerLaFaveur(get: Get, set: Set, favorId: string): void {
  *  (LDB 23 l.149) ; la rupture par CHOIX SEUL est maison (#509 ; arbitrage utilisateur 2026-08-03,
  *  verbatim au ticket #1040) [entériné 2026-08-03] : la chaîne ne casse que si le héros AVAIT au
  *  moins un emplacement d'Activité cet interlude (`InterludeHeroState.granted`) et ne l'a pas
- *  consacré à la Faveur. Un interlude qui ne lui en octroie AUCUN (événement, devoir elfique) ne
- *  rompt rien. */
+ *  consacré à la Faveur. Un interlude qui ne lui en octroie AUCUN (événement, devoir elfique), ou dont le lieu ne lui
+ *  ouvre pas ce rachat (`activitesPermises`), ne rompt rien. */
 export function resetInterruptedFavorProgress(get: Get, set: Set): void {
   const itl = get().interlude;
   if (!itl) return;
@@ -99,6 +99,8 @@ export function resetInterruptedFavorProgress(get: Get, set: Set): void {
     const st = itl.perHero[f.heroId];
     if (st?.favorProgress?.includes(f.id)) return f;
     if ((st?.granted ?? 0) <= 0) return f;
+    const h = get().party.find((x) => x.id === f.heroId);
+    if (h && st?.activitesPermises && !st.activitesPermises.some((id) => id === activiteDuVerbe(h, 'rachatDeFaveur')?.id)) return f;
     changed = true;
     return { ...f, progress: 0 };
   });

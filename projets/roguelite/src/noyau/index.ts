@@ -48,7 +48,6 @@ export {
   type RefDeLieu,
   previsualiserLeTest,
   priestCult,
-  probabiliteDeReussite,
   testSkillLabel,
   voiesDuTestDeFlux,
   formatMoney,

@@ -1362,11 +1362,11 @@
     "type": "reglesOptionnelles",
     "label": "Ingrédients à proximité (maison)",
     "ref": "VDM 02 l.800",
-    "maison": "VDM 02 l.800 laisse au MJ de juger qu’un lieu de récolte est « suffisamment proche ». Par défaut, il l’est quand l’un des milieux de la potion se trouve dans la région où se tient le groupe.",
+    "maison": "VDM 02 l.800 laisse au MJ de juger qu’un lieu de récolte est « suffisamment proche ». Par défaut, il l’est quand l’un des milieux de la potion se trouve là où se tient le groupe : ceux que déclare sa région, sinon ceux que dessine la carte.",
     "group": "Activités",
     "kind": "flag",
     "default": true,
-    "hint": "Une Activité qui donne les ingrédients d’une potion n’admet une potion que si l’un de ses milieux se trouve dans la région où se tient le groupe ; une potion dont l’emplacement n’est pas un milieu de la carte est refusée. Désactivez cette règle pour admettre toute potion."
+    "hint": "Une Activité qui donne les ingrédients d’une potion n’admet une potion que si l’un de ses milieux se trouve là où se tient le groupe ; une potion dont l’emplacement n’est pas un milieu de la carte est refusée. Désactivez cette règle pour admettre toute potion."
   },
   {
     "id": "colonies-hors-du-nouveau-monde",
@@ -1433,6 +1433,20 @@
     "max": 200,
     "step": 10,
     "hint": "Majoration, en pour cent, des prix d’achat au marché d’un lieu du Nouveau Monde (une région qui le déclare). 0 la désactive ; 50 est la valeur maison proposée."
+  },
+  {
+    "id": "remaniement-plafond",
+    "type": "reglesOptionnelles",
+    "label": "Remaniement du contremaître : prix maximal",
+    "ref": "AA 12 l.53",
+    "maison": "AA 12 l.53 limite « normalement » l’objet à 20 CO et laisse au MJ de lever cette limite : le plafond est laissé au réglage, à 20 par défaut.",
+    "group": "Activités",
+    "kind": "param",
+    "default": 20,
+    "min": 20,
+    "max": 500,
+    "step": 10,
+    "hint": "Prix maximal, en couronnes d’or, de l’objet que le Remaniement du contremaître peut viser, ses Atouts compris."
   },
   {
     "id": "ragot-selon-la-taille",

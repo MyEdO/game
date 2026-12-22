@@ -1,0 +1,17 @@
+import { BufferAttribute, BufferGeometry, type Material, Mesh } from 'three';
+import type { LotDeBati } from '../../src/noyau/index';
+
+/** Un lot de l'atelier a déjà ses couleurs linéaires et ses coordonnées dans son repère de pose. */
+export async function maillageDuLot(lot: LotDeBati, matiere: (nom: string) => Promise<Material>) {
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(lot.positions, 3));
+  g.setAttribute('normal', new BufferAttribute(lot.normales, 3));
+  g.setAttribute('uv', new BufferAttribute(lot.uv, 2));
+  g.setAttribute('color', new BufferAttribute(lot.couleurs, 3));
+  g.setIndex(new BufferAttribute(lot.indices, 1));
+  g.computeBoundingSphere();
+  const o = new Mesh(g, await matiere(lot.mat));
+  o.castShadow = lot.mat !== 'lattice' && lot.mat !== 'street';
+  o.receiveShadow = true;
+  return o;
+}

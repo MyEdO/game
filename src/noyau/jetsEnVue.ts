@@ -11,13 +11,12 @@ import { categorieDeLEntreeDeLEnjeu, interpolerLEnjeu, type IssuesDuJet } from '
 import type { Jeu } from './etat';
 import { marchandageEnVue, type MarchandageEnVue } from './marchandageEnVue';
 import { activityById, type GenreDeDepot } from '../engine/activities';
-import { drDuSoin } from './drDuSoin';
 import { bandageSeul, type HealMode, type TestDeSoin } from '../engine/healing';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FlowKey } from './flowVerbs';
 import type { HostJet } from './slotsDeJet';
 import type {
-  BatchParticipant, CascadeRoll, IssueOpposee, CascadeStep, PendingCastOpposition, PendingDefense, SeuilDeSauvegarde,
+  BatchParticipant, CascadeRoll, IssueOpposee, CascadeStep, PendingCastOpposition, PendingDefense,
 } from './pendings';
 import { fleeBackstab, fleeTouche } from './pendings';
 import {
@@ -39,6 +38,7 @@ import type {
   LigneDeDR,
   LigneDeSource,
   ModLine,
+  RaisonDeLEntree,
   RaisonDuRetrait,
   Weapon,
 } from '../engine/types';
@@ -69,7 +69,7 @@ import {
 import type { TestJete } from './bus';
 import { castInfo, castInfoIsPrayer, castTestOf, incantationCritique } from '../engine/magic';
 import { formatDice } from '../engine/dice';
-import { formatWardSave } from '../engine/traits/dispatch';
+import { formatWardSave, seuilAtteint, type SeuilDeSauvegarde } from '../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -106,6 +106,7 @@ import {
   type PrixDuNegoce,
   type RaisonDEquipage,
   type FaitDeChute,
+  type EtapeDeConvalescence,
 } from '../engine/faits';
 import type { SensDuPrix } from '../engine/bargain';
 import { faitDuGainDeCorruption, gainDeLExposition } from './corruptionFlow';
@@ -367,17 +368,20 @@ export interface DetailDePrivation {
 
 /**
  * @contrat Vue
- * Le détail d'une conséquence de genre `sequelle`. LDB 18 l.233-285
+ * Le détail d'une conséquence de genre `sequelle`. LDB 18 l.192-285
  */
 export interface DetailDeSequelle {
-  /** Les fiches de Traumatisme posées ou guéries, dans leur ordre, et leurs unités. */
-  fiches: readonly { fiche: string; unites: number }[];
+  /** Les fiches de Traumatisme posées, guéries ou en convalescence, dans leur ordre, et leurs unités ; `marque` : le libellé
+   *  d'une séquelle de critique sans fiche. */
+  fiches: readonly ({ fiche: string; unites: number } | { marque: string })[];
   /** La Localisation de la séquelle. */
   localisation: HitLocation;
   /** La silhouette du porteur, qui nomme la Localisation. */
   forme?: BodyShape;
   /** L'escalade qui la pose : `nombre` unités de la fiche `de` atteintes. */
   cumul?: { nombre: number; de: string };
+  /** L'étape de sa convalescence, `jours` ôtés et `reste` à courir. LDB 18 l.204, l.222, l.231 */
+  convalescence?: { etape: EtapeDeConvalescence['etape']; jours?: number; reste?: number; crb?: true };
 }
 
 /**
@@ -442,12 +446,13 @@ export interface DetailDeMort {
 
 /**
  * @contrat Vue
- * Le détail d'une conséquence de genre `retrait`. LDB 17 l.31 ; #215 ; #237
+ * Le détail d'une conséquence de genre `presence`. LDB 17 l.31 ; LDB 47 l.29 ; #215 ; #237
  */
-export interface DetailDuRetrait {
-  /** La raison de la sortie de rencontre : `reddition`, `prise`, `destin`, `naufrage`, `firstBlood`, `repousse`, `fuite`
-   *  ou `finDInvocation`. */
-  raison: RaisonDuRetrait;
+export interface DetailDePresence {
+  /** La raison de l'entrée dans la rencontre (`valeur` +1) : `invocation`, `reconstitution`, `renfort` ou `assailli` ; de la
+   *  sortie (`valeur` −1) : `reddition`, `prise`, `destin`, `naufrage`, `firstBlood`, `repousse`, `fuite`,
+   *  `finDInvocation`, `damnation` ou `retourABord`. */
+  raison: RaisonDeLEntree | RaisonDuRetrait;
 }
 
 /**
@@ -455,7 +460,7 @@ export interface DetailDuRetrait {
  * Le détail d'une conséquence de genre `jauge`. MDG 14 l.141-143 ; MDG 15 l.83-125 ; MDG 13 l.148
  */
 export interface DetailDeJauge {
-  /** Le score du navire : `moral`, `manann` ou `salissures`. */
+  /** Le score du navire : une jauge du catalogue, id et libellé, ou `moral`, `salissures`, `sabotage`. */
   jauge: FaitDeJauge['jauge'];
   /** La jauge après le fait. */
   total: number;
@@ -618,8 +623,8 @@ export type DetailDeConsequence =
   | DetailDIvresse
   /** Genre `mort`. */
   | DetailDeMort
-  /** Genre `retrait`. */
-  | DetailDuRetrait
+  /** Genre `presence`. */
+  | DetailDePresence
   /** Genre `jauge`. */
   | DetailDeJauge
   /** Genre `equipage`. */
@@ -655,7 +660,7 @@ export interface ConsequenceEnVue {
    *  points de pourcentage d'un prix, −1 d'un objet entamé, brisé ou perdu, +1 d'un objet réparé, nombre d'objets reçus,
    *  +1 d'une affliction psychologique où il tombe ou d'un trauma subi et −1 de celle dont il sort,
    *  +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort,
-   *  +N fiches d'une pose de séquelles et −N fiches guéries, +1 d'une maladie contractée, +1 d'une mutation acquise,
+   *  +N fiches d'une pose de séquelles, −N fiches guéries et 0 d'une étape de convalescence, +1 d'une maladie contractée, +1 d'une mutation acquise,
    *  +1 d'un cavalier qui enfourche sa monture et −1 de celui qui la quitte, jours signés de la Durée d'une
    *  maladie allongée ou raccourcie, +1 d'une Aide Médicale reçue, +1 d'un Test de Résistance à l'alcool raté, −1 d'une
    *  ivresse dissipée, −1 d'un effet actif qui prend fin, 0 d'un effet prolongé, mètres d'une chute), ou l'id de ce que
@@ -798,10 +803,9 @@ export const libelleDuSeuil = (seuil: SeuilDeSauvegarde, cat: Catalogue = catalo
 export const libelleDuDe = (s: CascadeStep): string => `${s.label ?? ''} (${s.de ? formatDice(s.de.spec) : ''})`.trim();
 
 /** Le total d'un dé nu, dans la lecture de l'étape : avec son unité, ou confronté à son seuil. */
-export function lectureDuTotal(s: CascadeStep, total: number, cat: Catalogue = catalogueDuProcessus()): string {
-  const seuil = s.de?.seuil;
-  if (seuil) return `${total} ${total >= seuil.indice ? '≥' : '<'} ${libelleDuSeuil(seuil, cat)}`;
-  return s.de?.unite ? `${total} ${s.de.unite}` : String(total);
+export function lectureDuTotal(de: { unite?: string; seuil?: SeuilDeSauvegarde }, total: number, cat: Catalogue = catalogueDuProcessus()): string {
+  if (de.seuil) return `${total} ${seuilAtteint(de.seuil, total) ? '≥' : '<'} ${libelleDuSeuil(de.seuil, cat)}`;
+  return de.unite ? `${total} ${de.unite}` : String(total);
 }
 
 /** Le nom de la table d'une étape à table, celui que sa définition porte. */
@@ -1090,12 +1094,12 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
   soins: (s, cat) => {
     const p = s.pendingHeal;
     if (p && bandageSeul(p.test, cat, p.roll, p.mode)) return vue('soins', [ligne(p.healerId, libelleDuSoin(p.test, cat, p.roll, p.mode), null, null, {}, cat)]);
-    return p && vue('soins', [ligneFixe(p.healerId, p.test, p.roll != null ? { ...cibleMesuree(p), roll: p.roll, sl: drDuSoin(p), success: p.success } : null, p.target, undefined, cat)]);
+    return p && vue('soins', [ligneFixe(p.healerId, p.test, p.roll != null ? { ...cibleMesuree(p), roll: p.roll, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);
   },
   chirurgie: (s, cat) => {
     const p = s.pendingSurgery;
     return p && vue('chirurgie', [ligneFixe(p.healerId, p.test ?? 'guerison', p.roll != null
-      ? { ...cibleMesuree(p), roll: p.roll, sl: drDuSoin(p), success: p.success } : null, p.target, undefined, cat)],
+      ? { ...cibleMesuree(p), roll: p.roll, sl: p.sl, success: p.success } : null, p.target, undefined, cat)],
     null, undefined, p.drCible == null ? 'simple' : 'etendu');
   },
   corruption: (s, cat) => {
@@ -1256,7 +1260,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
   }
   if (step.de) {
     const r = step.de.result;
-    return [vue('cascadeTirage', [{ genre: 'de', qui: step.actorId ?? null, de: libelleDuDe(step), jet: r ? { naturel: r.roll, total: r.total, lecture: lectureDuTotal(step, r.total, cat) } : null,
+    return [vue('cascadeTirage', [{ genre: 'de', qui: step.actorId ?? null, de: libelleDuDe(step), jet: r ? { naturel: r.roll, total: r.total, lecture: lectureDuTotal(step.de, r.total, cat) } : null,
       ...faitsPublies(s, step, faitsDeLEtape(s, step)) }])];
   }
   return [];

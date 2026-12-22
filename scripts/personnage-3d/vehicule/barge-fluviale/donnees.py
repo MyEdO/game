@@ -7,7 +7,7 @@ du Bérébéli, chaland de Josef (l.26 : profil, plan « Main Deck », intérieu
 Parties de la planche (fiche `user-doctrine-vehicule-assemblage-de-parties`) :
 - le bateau, modelé ici : coque à fond plat, préceinte et bandes de fer, pavois, pont, cale et cabines creusées, rouf (bloc
   avant et maison), ses hublots et fenêtres percés, garde-corps, plates-formes de proue et de poupe, passerelle, échelles,
-  écoutilles, mât, vergue et voile ferlée, haubans et étai, aviron de queue, perche de poupe et sa traverse ;
+  écoutilles, mât, vergue et voile au tiers (ferlée au repos, déployée en marche d’après ouverture.png), haubans et étai, aviron de queue, perche de poupe et sa traverse ;
 - le pavillon : la toile sous la tête de la perche, surface `blason` ;
 - l'armement : pièces de siège aux `postes` des plates-formes et du toit de la maison ;
 - les Améliorations : aucune n'a de pièce à sa taille (`caraque/ameliorations.py`) ;
@@ -142,6 +142,10 @@ BANDES = {"abscisses": (1.65, 2.85, 3.9, 4.35, 4.875, 5.475, 6.3), "z": -0.25, "
 # pied sur le garde-corps avant).
 MAT = {"abscisse": 3.34, "emplanture": -0.6, "tete": 10.0, "rayons": (0.17, 0.09)}
 VERGUE = {"de": (1.0, 4.4), "a": (5.8, 10.6), "rayons": (0.10, 0.06), "x": 0.25, "ferlee": (0.24, 0.12), "rabans": 9}
+# Voile au tiers : coins bas (x, abscisse en cases, hauteur), creux et rond de bordure, rayons des finitions.
+VOILE = {"amure": (0.46, 1.48, 3.02), "ecoute": (0.65, 6.14, 4.68), "creux": 0.53, "rond": 0.29,
+         "laizes": 11, "couture": 0.012, "ourlet": 0.032, "filin": 0.024, "oeil": 0.065,
+         "retrait": 0.5, "echelle_cachee": 0.001, "duree": 1.0}
 HAUBANS = {"capelage": 9.3, "cadenes": (2.95, 4.05)}
 ETAI = 3.9
 CORDAGE = {"hauban": 0.05, "etai": 0.06}

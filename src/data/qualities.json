@@ -2931,10 +2931,24 @@
     "label": "Rune de Tuegobelin",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "ajoutez l'Atout d'arme *Percutante* à l'arme si la cible est un orc, un gobelin, un snotling ou un hobgobelin.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "010",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "imitation-de-ghal-maraz",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "765fbe218094a520"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 27
+      "page": 27,
+      "note": "EER 010 l.539"
     },
     "alsoIn": [
       {
@@ -2949,10 +2963,24 @@
     "label": "Rune de Feu",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "les cibles touchées reçoivent un État *En flammes*.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "010",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "imitation-de-ghal-maraz",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "6fea6d759a29d2a8"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 27
+      "page": 27,
+      "note": "EER 010 l.541"
     },
     "alsoIn": [
       {
@@ -2989,10 +3017,24 @@
     "label": "Rune maîtresse de Bris de crânes de Smednir",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "ajoutez 40 au score de tout Coup Critique que vous portez à la tête.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-liberation-du-traitre",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "3218012f784f8f72"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 160
+      "page": 160,
+      "note": "EER 084 l.447"
     }
   },
   {
@@ -3001,10 +3043,24 @@
     "label": "Rune de Courage",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "le porteur de l'arme ajoute +2 DR à ses Tests de Calme pour résister à *Peur* et à *Terreur*.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-liberation-du-traitre",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "3218012f784f8f72"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 160
+      "page": 160,
+      "note": "EER 084 l.447"
     }
   },
   {
@@ -3013,10 +3069,24 @@
     "label": "Rune de Brise-Sort",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "tout sort nuisible qui prend pour cible le porteur de Ghal-Maraz ou l'inclut dans sa Zone d'Effet subit une pénalité de –2 DR sur son Test d'Incantation.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-liberation-du-traitre",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "3218012f784f8f72"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 160
+      "page": 160,
+      "note": "EER 084 l.447"
     }
   },
   {

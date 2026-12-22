@@ -101,7 +101,7 @@ Les rects sont ceux de `CADRES` ; cette table dit qui occupe chaque rôle.
 | `carte-du-monde`, `carte-de-la-ville` | les cartes d'un lieu |
 | `round`, `ordre`, `systeme`, `fin-du-tour`, `journal-entier` | la borne du round, l'ordre d'initiative (l'actif en bas), le système en combat, la fin du tour, le journal entier ouvert |
 | `identite`, `profil`, `figure`, `sections`, `progression-gauche`, `progression-droite` | la fiche et les dossiers : identité, bande du profil (ou chemin de carrière), silhouette, sections ; les deux panneaux de la progression |
-| `etapes`, `choix`, `detail`, `registre-des-etapes`, `pas-du-parcours`, `groupe-en-bande` | le parcours par étapes (`parcoursParEtapes`, la création d'un héros) : frise des étapes, choix de l'étape ouverte, détail, registre de ce que chaque étape a retenu, gestes de pas au coin, groupe en bande |
+| `etapes`, `choix`, `detail`, `registre-des-etapes`, `pas-du-parcours`, `groupe-en-bande` | le parcours par étapes (`parcoursParEtapes`, la création d'un héros) : frise des étapes, choix de l'étape ouverte, détail, registre de ce que chaque étape a retenu, gestes de pas au coin, groupe en bande (absent quand la création se dit hors du groupe, `creation.horsGroupe`, #7426) |
 | `fermer`, `colonne-gestion`, `registre`, `avis-du-registre`, `signets`, `affaire`, `emplacements`, `avis`, `feuillets-de-seance`, `groupe-de-seance`, `campagnes`, `tablee`, `volet-droit` | les écrans de gestion : croix, panneau de commande, registre et ses signets, affaire du carnet, sauvegardes, fin de séance, nouvelle partie, coop |
 | `titre-libre`, `entrees`, `outils`, `seance-du-chapitre` | l'ouverture : grand titre, colonne des entrées, outils de l'accueil, fin de séance d'un chapitre |
 | `barre-d-outils`, `volets`, `plan`, `pied`, `inspecteur` | l'outil d'édition |
@@ -415,7 +415,7 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même no
 | `Nuit` :997 | `'nuit'` | `decor` `auberge`, `taverne`, `bivouac` |
 | `Soins` :1017 | `'soins'` | **forme** : `'actes' in e` (`R:1764`), `decor` `salle` partagé |
 | `Commerce` :1155 | `'commerce'` | `decor` `halle`, `quai`, `relais` |
-| `Exploration` :1288 | `'exploration'` | **forme** : pas d'`actes` (`R:1764`) |
+| `Exploration` | `'exploration'` | **forme** : `'kit' in e`, le gabarit `exploration` du kit (`hotes/kit/exploration.ts`) devant son `decor` |
 | `CarteDuMonde` :1333 | `'carte-du-monde'` | `decor` `reikland` |
 | `EtatDuKit<'fiche'>`, dossier | `'dossier'` | **zones** : une entité `dossier/<uid>` dans `fiche.objet` (`GABARITS.fiche`), le dossier du kit (`hotes/kit/dossier.ts`) |
 | `EtatDuKit<'fiche'>` | `'fiche-du-heros'` | **forme** : `'kit' in e` (`HEROS_EN_FICHE`), le gabarit `fiche` du kit (`hotes/kit/fiche.ts`) |

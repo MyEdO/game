@@ -33,6 +33,8 @@ donc une ref de l'Atlas pointe le **même** endroit que le code.
 | **PDTP** | T3 — Prétirés | `Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Pretires/` | Deux prétirés (Erina Eberhauer, Golthog) |
 | **LRC** | T4 — Le Rat Cornu | `Warhammer v4 - 4.0 Le Rat Cornu/` | Scénario (L'Ennemi Intérieur, tome 4) |
 | **LRCC** | T4 — Compagnon | `Warhammer v4 - 4.0 Le Rat Cornu Compagnon/` | Skavens (histoire, clans, arsenal, magie, bestiaire), carrière Brise-fer, Croc Jaune, Montagnes du Milieu, aventures |
+| **EER** | T5 — L'Empire en Ruine | `Warhammer v4 - 5.0 L'Empire en Ruine/` | Scénario (L'Ennemi Intérieur, tome 5) ; par passage : créatures et profils génériques, Traits, objets, runes, sorts, dirigeable, *Le Carroburg* |
+| **EERC** | T5 — Compagnon | `Warhammer v4 - 5.0 L'Empire en Ruine Compagnon/` | Clan Jabo'fou, Ostlanders impériaux, Nordland, Changelin, aventures ; par passage : créatures, Traits, objets, sorts |
 | **ACE** | Aldorf, la Couronne de l'Empire | `Warhammer v4 - Aldorf la Couronne de l'Empire/` | Objets magiques, gangs, règles de cadre |
 | **AU1** | Aventures à Ubersreik | `Warhammer v4 - Aventures a Ubersreik/` | Contenu de cadre (peu de règles de combat) |
 | **AU2** | Aventures à Ubersreik II | `Warhammer v4 - Aventures a Ubersreik II/` | Scénario (aventures à Ubersreik), duché de Roche noire |
@@ -65,6 +67,7 @@ donc une ref de l'Atlas pointe le **même** endroit que le code.
 | **FOH** | *Forest of Hate* — **VO** (#5400) | `Forest of Hate/` | donnée seule : créatures, herbes, maladie |
 | **CCF** | *The Corsairs of Captain Flariel* — **VO** (#5400) | `The Corsairs of Captain Flariel/` | donnée seule : créatures et objets |
 | **TNP** | *The Night Parade* — **VO** (#5400) | `The Night Parade/` | donnée seule : créatures et objets |
+| **WBM** | *The Warband of Bayl of Many Eyes* — **VO** (#5400) | `The Warband of Bayl of Many Eyes/` | donnée seule : gabarits du Chaos, Destrier du Chaos, Marque de Nurgle |
 | **AU3** | *Ubersreik Adventures III* — **VO** (#5400) | `Ubersreik Adventures III/` | scénarios ; donnée par passage |
 | **FOB** | *Feast of Blood* — **VO** (#5400) | `Feast of Blood/` | scénario ; donnée par passage |
 | **SHP** | *Skarok and a Hard Place* — **VO** (#5400) | `Skarok and a Hard Place/` | scénario ; donnée par passage |

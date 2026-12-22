@@ -110,4 +110,6 @@ export const EXEMPTIONS_MOBILIER = [
   { fichier: 'Source/Skeleton Crew/22 - Black Sails Ahead.md', ancre: /\*You climb over the ship's rail and onto the/, jetons: 1, raison: PRONOM, date: '2026-12-22' },
   { fichier: 'Source/Salzenmund - City Of Salt & Silver/03 - Contents.md', ancre: /^I$/, jetons: 1, raison: 'numéro de chapitre « I » du sommaire imprimé', date: '2026-12-22' },
   { fichier: "Source/High Elf Player's Guide/01 - Cover.md", ancre: /^I$/, jetons: 1, raison: 'numéro de chapitre « I » du sommaire imprimé', date: '2026-12-22' },
+  { fichier: "Source/Warhammer v4 - 5.0 L'Empire en Ruine/043 - Les chambres des enseignants.md", ancre: /Visions vertueuses, volume V : Les Augures/, jetons: 1, raison: 'numéro de volume « V » imprimé', date: '2026-12-22' },
+  { fichier: "Source/Warhammer v4 - 5.0 L'Empire en Ruine Compagnon/042 - Les Ostlanders imperiaux.md", ancre: /l'empereur Dieter IV s'intéressait/, jetons: 1, raison: 'numéral du nom de règne « Dieter IV »', date: '2026-12-22' },
 ]

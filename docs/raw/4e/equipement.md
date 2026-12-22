@@ -24,6 +24,7 @@
 - [Prothèses](#prothèses)
 - [Outils et nécessaires à effet mécanique](#outils-et-nécessaires-à-effet-mécanique)
 - [Possessions diverses à effet](#possessions-diverses-à-effet)
+- [Armes magiques nommées](#armes-magiques-nommées)
 - [Nourriture, boisson et hébergement](#nourriture-boisson-et-hébergement)
 - [Catalogue banal — à transcrire séparément](#catalogue-banal--à-transcrire-séparément)
 - [Voir aussi](#voir-aussi)
@@ -146,6 +147,23 @@ Toutes ces substances ont **Enc 0**.
 
 ### Drogues récréatives
 
+#### Amanite mauve (ni prix ni Disponibilité imprimés)
+Champignon souillé par la magie d'une caverne ; suscite des visions du passé et du futur
+(`EERC 033 l.15`).
+
+- Effet : 1d10 Rounds après l'ingestion, un Test « comme s'il avait consommé un morceau de
+  mystracine » (`EERC 033 l.15`). LDB 71 l.33 n'imprime aucun Test pour la mystracine ; VDM 03 l.579
+  donne un Test d'**Intelligence Difficile (−20)**, et VDM 03 l.583 en fait le minimum pour
+  l'amanite mauve.
+- S'il succombe : une vision au d100 (`EERC 033 l.17-28`), sans effet chiffré. 01-10 Les premiers ·
+  11-20 Les voyageurs épuisés · 21-30 La bataille finale commence · 31-40 Les ombres reviennent
+  (jet à refaire pour qui n'a pas joué *L'Ennemi dans l'Ombre*) · 41-50 Le grand vert ·
+  51-60 L'envol · 61-70 Le retour · 71-80 Les observateurs · 81-90 Le monde plié ·
+  91-00 Altdorf en flammes.
+- Code : `amanite-mauve` (`src/data/trappings.json`) et `visions-amanite-mauve-eerc`
+  (`src/data/tables.json`), en texte. Dette ouverte, #7384 : consommer le champignon n'ouvre ni le
+  Test ni le tirage.
+
 #### Bave (1 CO, Rare)
 Hallucinogène extrait d'oursins caméléons des marais. Donne des visions d'un désir profond
 (amour perdu, ami décédé, enfant disparu).
@@ -206,6 +224,24 @@ Sève d'une plante des jungles des Terres du Sud. Utilisée pour enduire les lam
 - Effet : toute victime subissant au moins **1 Point de Blessure** d'une lame
   enduite reçoit immédiatement **2 États *Empoisonné***.
 - Antidote : Test de **Résistance Complexe (−10)**.
+
+#### Poisons du Zoo impérial (`ZI 13 l.470-515`)
+
+Vendus déjà préparés (`ZI 13 l.721-728`) : leur emploi n'exige pas la Compétence de préparation. L'onguent n'est pas un cataplasme (`ZI 13 l.451`) ; il enduit une arme.
+
+| Poison | Coût | Disponibilité | Forme | Effet | Réf |
+|---|---|---|---|---|---|
+| Baiser de la vouivre | 12 CO | Exotique | Onguent | sur Blessure : Résistance ou 5 Blessures qui ignorent Endurance et Armure ; l'arme s'emploie dans les 2+1d10 Rounds | `l.476` |
+| Boursoufleur | 3 CO | Rare | Potion | Résistance Difficile (–20) ou Blessure Critique au torse | `l.488` |
+| Boursoufleur | 3 CO | Rare | Onguent | sur Blessure : 1d10 Blessures de plus ; l'arme s'emploie dans l'heure | `l.486-488` |
+| Long sommeil | 3 CO | Rare | Potion | Résistance Difficile (–20), puis, endormi, une seconde ou la mort | `l.496`, `l.505` |
+| Sibilance | 1 CO 10/– | Rare | Potion | six heures : toute tâche physique inflige *Exténué* ; Résistance Intermédiaire (+0) à la fin de chaque heure pour y mettre fin | `l.513-515` |
+
+**[au MJ]**, valeurs maison révisables portées par chaque entrée : la Difficulté du Test du baiser de la vouivre (Intermédiaire), l'heure où s'endort la victime du long sommeil (8 heures après la prise), le compte d'*Exténué* de la sibilance (un par heure).
+
+Non modélisés : le Test de Corps à corps Intermédiaire (+0) pour enduire une lame en combat (`ZI 13 l.455`), la pénalité de détection (`l.496`), le doublement des *Exténué* d'autres causes sous sibilance (`l.513`).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eequipementpoisons-du-zoo-imperial-zi-13-l-470-515)
 
 ### État Empoisonné — mécanique (rappel, LDB 16)
 
@@ -456,6 +492,31 @@ Le Talent **Vision nocturne** étend le rayon effectif de toute source de lumiè
 > LDB 74 l.45 : « couplé à une corde, il permet de gravir des surfaces inaccessibles. »
 
 Utilisé avec Corde (Enc 1, 8/4 la corde de 10 m). Test d'Athlétisme selon MJ.
+
+---
+
+## Armes magiques nommées
+
+Règle-cadre des armes magiques et Atouts tirés au d100 → [`combat.md`](combat.md#atouts-darme-magiques-ade-ii-4).
+
+| Arme | Porteur imprimé | Trait Arme | Règle propre |
+|---|---|---|---|
+| **Dague d'Emmanuelle** | Emmanuelle von Liebwitz | +5 (`EER 010 l.483`) | Chaque coup qui blesse inflige 1 État *Hémorragique* (`EER 010 l.487`) |
+| **Hache-marteau de Skoll** | Emil Valgeir, Ar-Ulric | +12 (`EER 010 l.645`) | Deux mains, magique. Levée volontairement par un disciple d'Ulric Béni : Test de **Prière Intermédiaire (+0)**, et par DR un Atout au choix parmi Dévastatrice, Empaleuse, Percutante, Perforante (`EER 010 l.651`) |
+| **Croc d'Horros** | Vieran Thugenheim | +12 (`EER 010 l.699`) | Magique, Raffiné, Incassable, Dévastatrice (`EER 010 l.705`) |
+
+**Dégâts au catalogue** : le Trait Arme imprimé moins le Bonus de Force du porteur, et moins 1 pour le Talent Coup puissant de Valgeir et de Thugenheim : +BF+2 pour la dague, +BF+6 pour les deux autres.
+
+**Ghal-Maraz, régénération** (`EER 093 l.129-137`) : placé dans le feu du temple, le marteau perd sa couche ternie, ses runes s'illuminent, et « le pouvoir de l'arme a été régénéré » (`EER 093 l.137`). Trois runes ne fonctionnent qu'ensuite (`EER 084 l.445`) :
+- **Rune de Feu** : toute cible touchée reçoit un État *En flammes* (`EER 084 l.451`).
+- **Rune de Courage** : +2 DR aux Tests de Calme pour résister à *Peur* et à *Terreur* (`EER 084 l.452`).
+- **Rune de Brise-Sort** : –2 DR au Test d'Incantation de tout sort nuisible qui vise le porteur ou l'inclut dans sa Zone d'Effet (`EER 084 l.453`).
+
+**État du code** : `dague-d-emmanuelle`, `hache-marteau-de-skoll`, `croc-d-horros`, `ghal-maraz` et `ghal-maraz-regenere` (`src/data/trappings.json`) ; le marteau régénéré est un objet distinct, qui porte les trois runes. Dettes ouvertes, #7422 : le choix d'Atouts de la Hache-marteau de Skoll et la Rune de Brise-Sort.
+
+**Sources RAW :** `EER 010 l.483-487`, `EER 010 l.645-651`, `EER 010 l.699-705`, `EER 084 l.445-453`, `EER 093 l.129-137`
+
+**Implémente :** [État calculé](../implemente.generated.md#4eequipementarmes-magiques-nommees)
 
 ---
 

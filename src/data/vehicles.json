@@ -1293,11 +1293,24 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "empire-en-ruine",
-      "page": 113,
-      "note": "EER p.114"
+      "page": 114,
+      "note": "EER 066 l.91"
     },
-    "desc": "*Le Carroburg* rappelle le bateau de patrouille lourd qu'utilisent certains patrouilleurs fluviaux locaux, sauf qu'il est légèrement plus petit et manifestement taillé pour la vitesse, plus élancé, mais sans réel blindage. Il est garni de deux sabords de chaque côté (et de deux canons), avec huit pierriers répartis sur le pont. Les ennemis à l'avant du bateau pourraient être ciblés par quatre d'entre eux et les ennemis sur chaque flanc par quatre pierriers et un canon, prénommé Bernard par les marins, ou Bernie, quand Bauermann n'est pas là pour écouter). Les avirons sont disposés en deux rangées de sept de chaque côté, et la grand-voile arbore fièrement une tête de mort impériale dorée.",
-    "maison": "EER p.113 imprime un seul Mouvement, à l’échelle fluviale (EER p.112 renvoie à MSRC 07), et une seule longueur : la longueur maritime reprend les 35 m. Profil maritime, non imprimé : rangée « Moyenne » (21-35 m) de MDG 12 l.126, avirons principaux (M 5), voile secondaire (M 6 − 2 = 4 ; MDG 12 l.133), 8 membres d’équipage à la voile, Manœuvre sans modificateur. Avirons : les 28 rameurs du plein banc (EER p.112, p.113) valent équipage minimum et équipage du navire. Spécialisation de Voile « Chaland », celle du bateau de patrouille, pour « Voile (Bateau de patrouille) » (EER p.112). Empreinte de 4 cases, celle des navires de 35 m.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "066",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-carroburg",
+          "secOcc": 2,
+          "b0": 1,
+          "b1": 1,
+          "sum": "db64e0413403132e"
+        }
+      ]
+    },
+    "maison": "EER 066 l.89 imprime un seul Mouvement, à l’échelle fluviale (EER 066 l.7 renvoie à MSRC 07), et une seule longueur : la longueur maritime reprend les 35 m. Profil maritime, non imprimé : rangée « Moyenne » (21-35 m) de MDG 12 l.126, avirons principaux (M 5), voile secondaire (M 6 − 2 = 4 ; MDG 12 l.133), 8 membres d’équipage à la voile, Manœuvre sans modificateur. Avirons : les 28 rameurs du plein banc (EER 066 l.5, l.81) valent équipage minimum et équipage du navire. Spécialisation de Voile « Chaland », celle du bateau de patrouille, pour « Voile (Bateau de patrouille) » (EER 066 l.31). Empreinte de 4 cases, celle des navires de 35 m.",
     "hull": {
       "char": {
         "endurance": 60,

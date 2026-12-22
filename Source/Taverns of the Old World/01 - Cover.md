@@ -4,5 +4,5 @@
 
 # TAVERNS OF THE OLD WORLD
 
-- SLAUGHTER OF SPITTLEFELD • A Guide to the Dirty Dives, Homely Hostelries, and Up-Market Emporiums of the Empire and Beyond
+- A Guide to the Dirty Dives, Homely Hostelries, and Up-Market Emporiums of the Empire and Beyond
   - •

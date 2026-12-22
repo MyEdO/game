@@ -170,7 +170,7 @@ describe('bande d’un Test tagué MENACE — la construction n’est plus refus
     };
     const step = frozenOpposedBatchStep(
       [d1, d2], ft, { onSuccess: EMPTY_FLOW, onFail: EMPTY_FLOW }, EMPTY_FLOW, attaquant,
-      { roll: 40, target: 50, sl: drFixe(1), success: verdictFixe(true), isDouble: false },
+      { roll: 40, target: 50, sl: drFixe(1), success: verdictFixe(true), isDouble: false }, () => false,
     );
     expect(step).toBeTruthy();
     expect(step!.menace).toBe('maladie');

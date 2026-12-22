@@ -1,5 +1,5 @@
 """Données des petites choses vivantes du sol et des marais (#4335) : un GLB par décor `terrier`, `cocon`, `toile`,
-`champignon`, `nenuphars` et `roseaux` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa
+`champignon`, `nenuphars`, `roseaux` et `nid-de-rapace` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa
 recette (`gabarit.py`). Aucune illustration au corpus : proportions d'adaptation, chacune en fraction de la primitive
 de la recette qui la porte (`modele.py` lit ses cotes par `gabarit.py`), dans le repère de `gabarit.py` (x à l'est, le
 front de la recette vers -y, z vers le haut) ; un azimut est un angle en degrés autour de l'axe d'un cylindre de la
@@ -20,6 +20,7 @@ la recette, des primitives qu'elle lit.
   d'entre elles, une fleur de trois couronnes de pétales, de la plus ouverte à la plus dressée, autour d'un cœur.
 - `roseaux` : sept chaumes à nœuds, chacun sa massette et son épi ; au pied de chacun, des feuilles en lame qui
   montent vers le cœur de la touffe et retombent du bout.
+- `nid-de-rapace` : une corniche de roche, une aire de branches mortes croisées en rond, sa coupe, deux œufs.
 
 Écarts aux recettes. Le terrier pose son ombre au fond de la gueule du porche, en retrait du front où la recette la
 plaque. La toile fait des trois carrés le cadre et les tours de la spirale, et de la croix de la recette deux de ses
@@ -37,13 +38,14 @@ MATERIAUX = {
     "champignon": {"chair": ("corps", "chair-champignon"), "chapeau": ("vegetal", "chapeau-rouge")},
     "nenuphars": {"feuille": ("vegetal", "feuillage"), "fleur": ("corps", "petale")},
     "roseaux": {"roseau": ("vegetal", "roseau"), "massette": ("corps", "massette")},
+    "nid-de-rapace": {"pierre": ("corps", "pierre-atre"), "branches": ("bois", "bois-mort"), "os": ("vet1", "os")},
 }
 
 BUDGET_TRIANGLES = {"terrier": 1600, "cocon": 1400, "toile": 2500, "champignon": 2600, "nenuphars": 2900,
-                    "roseaux": 3900}
+                    "roseaux": 3900, "nid-de-rapace": 2600}
 
 ANGLE_LISSE = {"terre": 35, "ombre": 30, "chitine": 30, "soie": 50, "chair": 40, "chapeau": 50, "feuille": 30,
-               "fleur": 30, "roseau": 30, "massette": 50}
+               "fleur": 30, "roseau": 30, "massette": 50, "pierre": 20, "branches": 40, "os": 60}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : la terre, un limbe et un
 pétale gardent leurs arêtes, la soie, un chapeau et une massette sont ronds."""
 
@@ -210,4 +212,16 @@ ROSEAUX = {
     "epi": ((0.0, 0.4), (0.05, 0.92), (0.4, 1.0), (0.72, 0.95), (0.78, 0.5), (0.8, 0.2), (1.0, 0.12)),
     "cotes": 6, "ancrage": 0.03,
     "feuilles": 3, "ouverture": 70, "elevation": (72, 84), "longueur": (0.5, 0.85), "largeur": 0.6, "epais": 0.09,
+}
+
+# Nid de rapace : rangs de la corniche, de l'aire et des œufs. `corniche` : côtés, bosse (tirée), profil ; `coupe` : son
+# profil (part de la hauteur de l'aire, part de son apothème), `cotes` ; `branches` : leur nombre ; leur milieu : distance
+# à l'axe (part de l'apothème) et hauteur (parts de l'aire), tirées ; demi-longueur (part de l'apothème, tirée) ; ce dont
+# elles s'écartent de la tangente (degrés) et montent (parts de la hauteur) ; rayon (part de l'apothème, tiré) ; `pans` ;
+# `oeuf` : ses sections (part de la hauteur, part du rayon), sa tête, son penché (parts de la hauteur).
+NID = {
+    "corniche": 0, "aire": 1, "oeufs": (2, 3), "roche": (13, (0.86, 1.0), ((0.0, 1.0), (0.55, 0.96), (0.95, 0.80))),
+    "coupe": ((0.0, 0.62), (0.60, 0.78), (0.85, 0.80), (0.80, 0.62), (0.40, 0.46)), "cotes": 14,
+    "branches": (64, (0.60, 0.80), (0.12, 0.98), (0.30, 0.55), (-26, 26), (-0.16, 0.16), (0.020, 0.036), 4),
+    "oeuf": (((0.04, 0.45), (0.22, 0.86), (0.45, 1.0), (0.70, 0.82), (0.90, 0.45)), 10, 0.12),
 }
