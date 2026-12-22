@@ -65,10 +65,12 @@ export interface TestScenario {
    *  a une — le budget d'Activités (max 3) qu'il alloue est CELUI dans lequel puise la préparation (ADE II 8 l.65).
    *  Sans lui, une `massBattle` démarre au Round 1 sans préparation. Valeur = nombre de semaines. */
   interludeWeeks?: number;
+  /** Minute du jour où la partie du scénario s'ouvre ; absente = l'heure du début de campagne. */
+  heure?: number;
 }
 
 /** LE lancement d'un scénario (#2898), constructeur UNIQUE que partagent tous les
  *  hôtes du noyau : le contenu construit à neuf aux ids de la partie (`idNeuf`) sous son catalogue (`cat`), et les réglages de la fiche. */
 export function lancementDuScenario(sc: TestScenario, idNeuf: FabriqueDId, cat: Catalogue): LancementDeScenario {
-  return { ...sc.construire(idNeuf, cat), projet: null, bourse: sc.money, combatDirect: sc.autoCombat, semainesDInterlude: sc.interludeWeeks };
+  return { ...sc.construire(idNeuf, cat), projet: null, bourse: sc.money, combatDirect: sc.autoCombat, semainesDInterlude: sc.interludeWeeks, heure: sc.heure };
 }

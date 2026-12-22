@@ -152,7 +152,7 @@ const texteManifeste = (corpus) => JSON.stringify(manifesteDe(corpus), null, 1)
 /**
  * Sert la route `chemin` du `Source/` sur la réponse `res` : le manifeste (`ROUTE_MANIFESTE`), ou le texte d'un chapitre
  * (`ROUTE`), 404 et sa raison s'il n'existe pas. Le serveur de dev de Vite (`configureServer`) et celui de l'éditeur
- * Godot sous `--depot` (`hotes/godot/servir.mjs`) l'appellent, jamais un build : rien de `Source/` ne part en asset.
+ * Godot sous `--depot <racine>` (`hotes/godot/servir.mjs`) l'appellent, jamais un build : rien de `Source/` ne part en asset.
  * @param {string} chemin le chemin de l'URL, sans sa requête
  * @param {import('node:http').ServerResponse} res
  * @param {typeof CORPUS_DISQUE} [corpus]

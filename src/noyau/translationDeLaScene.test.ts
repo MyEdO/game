@@ -56,7 +56,14 @@ const TOUT_POSITIONNE: Scene = {
     masses: [{ id: 'toit', z: 0, footprint: [{ x: 2, y: 2, w: 3, h: 3 }], levels: 1, profile: 'flat', pitchDeg: 0, material: { id: 'ardoise' } }],
     roofExclusions: [{ z: 0, rect: { x: 3, y: 3, w: 1, h: 1 } }],
   }],
-} as Scene;
+  origineDuReleve: { x: -40, z: 120 },
+  emprises: [{
+    id: 'tour', contour: [{ x: 2, y: 2 }, { x: 5, y: 2 }, { x: 5, y: 6 }], repere: { x: -33, z: 128, a: 0, w: 6, d: 8 },
+    batisseur: { type: 'maisonMarchande', tourelles: [{ x: 3.5, y: 2.5, rayonM: 1, futM: 2, flecheM: 1 }] },
+    ajouts: [{ type: 'volet', cote: 0, x: 0.4, y: 1.2, z: 0, w: 0.45, h: 1.26 }],
+  }],
+  quais: [{ id: 'quai', bord: [{ x: -30, z: 140 }], arriere: [{ x: -30, z: 144 }] }],
+} as unknown as Scene;
 
 /** Chaque nombre de `v`, par son chemin. */
 function nombres(v: unknown, chemin = '', out = new Map<string, number>()): Map<string, number> {
@@ -92,6 +99,10 @@ const DECALES: readonly (readonly [string, string])[] = [
   ['.architecture.0.facades.0.features.0.edge.x', '.architecture.0.facades.0.features.0.edge.y'],
   ['.architecture.0.masses.0.footprint.0.x', '.architecture.0.masses.0.footprint.0.y'],
   ['.architecture.0.roofExclusions.0.rect.x', '.architecture.0.roofExclusions.0.rect.y'],
+  ['.emprises.0.contour.0.x', '.emprises.0.contour.0.y'],
+  ['.emprises.0.contour.1.x', '.emprises.0.contour.1.y'],
+  ['.emprises.0.contour.2.x', '.emprises.0.contour.2.y'],
+  ['.emprises.0.batisseur.tourelles.0.x', '.emprises.0.batisseur.tourelles.0.y'],
 ];
 
 describe('la translation de la scène suit tout ce que le schéma positionne (#4392)', () => {
@@ -109,7 +120,7 @@ describe('la translation de la scène suit tout ce que le schéma positionne (#4
     expect(atteints.size).toBe(POSITIONS_DE_CASE.size);
   });
 
-  it('décalée de (3, 2), chaque position bouge d’autant et rien d’autre ; décalée en retour, elle redevient l’originale', () => {
+  it('décalée de (3, 2), chaque position bouge d’autant, l’origine du relevé recule d’autant de mètres et rien d’autre ne bouge ; décalée en retour, elle redevient l’originale', () => {
     const avant = nombres(TOUT_POSITIONNE);
     const apres = nombres(translaterLaScene(TOUT_POSITIONNE, 3, 2));
     const attendu = new Map(avant);
@@ -117,6 +128,8 @@ describe('la translation de la scène suit tout ce que le schéma positionne (#4
       attendu.set(x, avant.get(x)! + 3);
       attendu.set(y, avant.get(y)! + 2);
     }
+    attendu.set('.origineDuReleve.x', -40 - 3 * 2);
+    attendu.set('.origineDuReleve.z', 120 - 2 * 2);
     expect(apres).toEqual(attendu);
     expect(translaterLaScene(translaterLaScene(TOUT_POSITIONNE, 3, 2), -3, -2)).toEqual(TOUT_POSITIONNE);
   });

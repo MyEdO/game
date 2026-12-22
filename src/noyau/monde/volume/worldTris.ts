@@ -5,7 +5,7 @@
  *
  * Cinq politiques y vivent :
  *  - ORIENTATION (`orienterPoly`) : le DEHORS d'une face, selon le régime qu'elle DÉCLARE — la
- *    cuisson en tire son sens de parcours, l'instrument de QC son cull ; une seule définition ;
+ *    volume du monde (`./volume`) en tire son sens de parcours ; une seule définition ;
  *  - TRIANGULATION par découpe d'OREILLES (`trianglesDuPolygone`) : une face du pivot est plane et simple, mais pas
  *    toujours convexe (un pan de toit fusionné) ;
  *  - VOLUME d'une face VERTICALE : une face du pivot est un plan d'épaisseur NULLE (l'affine peint des
@@ -120,8 +120,7 @@ const ORDRE_DIRECT = [0, 1, 2] as const;
 const ORDRE_RETOURNE = [0, 2, 1] as const;
 
 /** Les triangles de la géométrie `g` d'une face, chacun orienté par `orienterPoly` autour de `centre` : la SEULE
- *  boucle qui tire des triangles d'une face leur sens de parcours, lue par la cuisson web et par le volume du monde
- *  des hôtes. */
+ *  boucle qui tire des triangles d'une face leur sens de parcours, lue par le volume du monde des hôtes (`./volume`). */
 export function trianglesOrientes(g: FaceGeom, centre: CentreCarte): TriangleOriente[] {
   return g.tris.map((tri) => {
     const { versLExterieur, normale } = orienterPoly(tri, g.oriented, centre);
@@ -406,17 +405,12 @@ export function boxesOverlap(a: Bounds, b: Bounds): boolean {
   return axes >= 2;
 }
 
-/** Géométrie GPU d'une face : ses triangles et leurs DEUX jeux d'UV, sa normale, son rang coplanaire. */
+/** Géométrie d'une face : ses triangles et leurs UV planaires monde. */
 export interface FaceGeom {
-  /** UV PLANAIRES MONDE (mètres) des 3 sommets de chaque triangle, dans le plan de SON quad — de quoi
-   *  répéter une texture à l'échelle métrique, continue d'un quad à l'autre du même plan. */
+  /** UV PLANAIRES MONDE (mètres) des 3 sommets de chaque triangle, dans l'ordre de `tris`, dans le plan de SON quad
+   *  (`planarUV`) — de quoi répéter une texture à l'échelle métrique, continue d'un quad à l'autre du même plan. */
   uv: [UV, UV, UV][];
-  /** UV NORMALISÉES [0,1]² de la FACE d'origine des 3 sommets de chaque triangle — de quoi cuire un
-   *  ornement calé sur la face (colombage, accents), quel que soit le volume qu'elle a engendré. */
-  uv1: [UV, UV, UV][];
   tris: Tri[];
-  normal: Vec3 | null;
-  rank: number;
   /** Le sens de parcours des triangles porte déjà le DEHORS (cf. `faceQuadsOriented`). */
   oriented: boolean;
 }
@@ -450,7 +444,7 @@ export function faceQuadsOriented(face: Face, mpt: number, depthM?: number): { q
 }
 
 // ————————————————————————————————————————————————————————————————
-// UV — deux jeux : la MAILLE du monde (mètres) et la FACE d'origine ([0,1]²)
+// UV — la MAILLE du monde (mètres)
 // ————————————————————————————————————————————————————————————————
 
 /** Coordonnée de texture d'un sommet. */
@@ -460,7 +454,7 @@ export interface UV {
 }
 
 /** Repère orthonormé d'un plan. */
-export interface PlanarFrame {
+interface PlanarFrame {
   eu: Vec3;
   ev: Vec3;
 }
@@ -477,7 +471,7 @@ const cross = (a: Vec3, b: Vec3): Vec3 => ({
  *  reçoivent des UV qui se raccordent, sans couture au joint ni motif qui redémarre.
  *  Plan HORIZONTAL (ou normale indéterminée) : u = est, v = sud. Sinon : u = l'horizontale du plan
  *  (`up × n`), v descend (composante y ≤ 0), comme la convention de face des recettes de détail. */
-export function planarFrame(n: Vec3 | null): PlanarFrame {
+function planarFrame(n: Vec3 | null): PlanarFrame {
   if (!n || Math.abs(n.y) > 1 - 1e-9) return { eu: { x: 1, y: 0, z: 0 }, ev: { x: 0, y: 0, z: 1 } };
   const len = Math.hypot(n.z, n.x);
   const eu = { x: n.z / len, y: 0, z: -n.x / len };
@@ -488,68 +482,25 @@ export function planarFrame(n: Vec3 | null): PlanarFrame {
 /** UV PLANAIRES MONDE d'un point, en MÈTRES : sa projection sur les deux axes du repère du plan.
  *  L'application est une ISOMÉTRIE du plan — deux sommets distants d'un mètre le sont dans l'UV. Un
  *  déplacement le long de la normale (biais coplanaire, joue de mur) ne la change pas. */
-export function planarUV(p: Vec3, f: PlanarFrame): UV {
+function planarUV(p: Vec3, f: PlanarFrame): UV {
   return { u: dot(p, f.eu), v: dot(p, f.ev) };
 }
 
-/** Cadre d'une FACE dans son propre plan : le repère planaire + l'emprise de la face, de quoi
- *  normaliser un point en [0,1]². Une emprise dégénérée (face à 2 points : montant) vaut 1 — la
- *  division reste finie et l'UV se rabat sur le bord. */
-export interface FaceUvFrame extends PlanarFrame {
-  u0: number;
-  v0: number;
-  du: number;
-  dv: number;
-}
-
-export function faceUvFrame(poly: WorldPoly): FaceUvFrame {
-  const f = planarFrame(polyNormal(poly));
-  let u0 = Infinity, v0 = Infinity, u1 = -Infinity, v1 = -Infinity;
-  for (const p of poly) {
-    const uv = planarUV(p, f);
-    u0 = Math.min(u0, uv.u); u1 = Math.max(u1, uv.u);
-    v0 = Math.min(v0, uv.v); v1 = Math.max(v1, uv.v);
-  }
-  if (!poly.length) return { ...f, u0: 0, v0: 0, du: 1, dv: 1 };
-  return { ...f, u0, v0, du: u1 - u0 > 1e-9 ? u1 - u0 : 1, dv: v1 - v0 > 1e-9 ? v1 - v0 : 1 };
-}
-
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-
-/** UV NORMALISÉES [0,1]² d'un point dans le cadre de la face — u le long de la face, v du HAUT (0) vers
- *  le BAS (1), la convention des `DetailRecipe`. Un point hors de l'emprise (bras d'une croix de
- *  montant, chant d'une boîte de mur qui déborde du plan de face) se rabat sur le bord. */
-export function faceUv1(p: Vec3, f: FaceUvFrame): UV {
-  const uv = planarUV(p, f);
-  return { u: clamp01((uv.u - f.u0) / f.du), v: clamp01((uv.v - f.v0) / f.dv) };
-}
-
-/** La géométrie d'UNE face depuis ses quads orientés (`faceQuadsOriented`) et le rang de chacun de ses
- *  quads, dans leur ordre (`coplanarRanks`). Le `rank` rendu pour un montant est le PLUS HAUT de ses
- *  deux quads. */
+/** La géométrie d'UNE face depuis ses quads orientés (`faceQuadsOriented`), chacun biaisé de son rang, dans leur
+ *  ordre (`coplanarRanks`). */
 export function faceGeometry(
-  face: Face,
-  mpt: number,
   { quads: qs, oriented }: { quads: readonly WorldPoly[]; oriented: boolean },
   ranks: readonly number[],
 ): FaceGeom {
-  const faceFrame = faceUvFrame(facePoly(face, mpt));
   const tris: Tri[] = [];
   const uv: [UV, UV, UV][] = [];
-  const uv1: [UV, UV, UV][] = [];
-  let rank = 0;
-  let normal: Vec3 | null = null;
   qs.forEach((q, j) => {
-    const r = ranks[j];
-    rank = Math.max(rank, r);
-    const biased = biasPoly(q, r);
-    if (qs.length === 1) normal = polyNormal(biased); // une croix de montant n'a pas UNE normale
+    const biased = biasPoly(q, ranks[j]);
     const quadFrame = planarFrame(polyNormal(biased)); // chaque quad porte SA maille de monde
     for (const tri of trianglesDuPolygone(biased)) {
       tris.push(tri);
       uv.push(tri.map((p) => planarUV(p, quadFrame)) as [UV, UV, UV]);
-      uv1.push(tri.map((p) => faceUv1(p, faceFrame)) as [UV, UV, UV]);
     }
   });
-  return { tris, uv, uv1, normal, rank, oriented };
+  return { tris, uv, oriented };
 }

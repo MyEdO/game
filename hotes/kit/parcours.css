@@ -43,4 +43,5 @@
   .parcours-par-etapes #etapes .croix{top:12px}
   .parcours-par-etapes .place-cadre:has(>#pas){position:sticky;bottom:0;z-index:4;margin-bottom:0}
   .parcours-par-etapes #choix .tete-l{height:auto}
+  .parcours-par-etapes[inert]~.fenetre-au-role{position:sticky;bottom:0;z-index:5;margin-bottom:0}
 }

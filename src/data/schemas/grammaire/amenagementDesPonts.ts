@@ -10,7 +10,7 @@ import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { ref } from './ref';
 import { cleDArete, wallSegSchema } from './arete';
-import { kindDEntite, META_DE_PLACE, META_DE_POSE, PLACE_D_ENTITE, POSE_DU_DECOR } from './entiteDeScene';
+import { decorsPosesSchema } from './entiteDeScene';
 import { structureDuDomaine } from './interne/domaine';
 import { rectDeCasesSchema } from './valeurs';
 
@@ -23,14 +23,6 @@ const solDesPontsSchema = structureDuDomaine(nommerChamps(z.strictObject({
   z: z.number().int(),
   glyphe: z.string(),
 }), { rect: { label: 'rectangle de cases' }, z: { label: 'pont' }, glyphe: { label: 'glyphe de la hauteur' } }), DES_PONTS);
-
-/** Un décor posé à bord : la PLACE d'une entité de scène et la POSE d'un décor, sans ce qu'une entité de scène tient de la
- *  scène qui la porte (inventaire, rôle au combat…). */
-const decorABordSchema = structureDuDomaine(nommerChamps(z.strictObject({ ...PLACE_D_ENTITE, kind: kindDEntite('prop'), ...POSE_DU_DECOR }),
-  { ...META_DE_PLACE, kind: { label: 'type' }, ...META_DE_POSE }), DES_PONTS);
-
-/** Les décors posés à bord, sous leur id ; `sur` nomme un décor de la même liste. */
-const decorsDesPontsSchema = listeCle(decorABordSchema, 'id');
 
 /** Une pièce de la légende des cartes de pièces. */
 const pieceDesPontsSchema = structureDuDomaine(nommerChamps(z.strictObject({
@@ -46,7 +38,7 @@ const apportAuxPontsSchema = structureDuDomaine(nommerChamps(z.strictObject({
   releves: z.record(z.string(), z.string()).optional(),
   aretes: listeCle(wallSegSchema, cleDArete).optional(),
   sols: listeSansCle(z.array(solDesPontsSchema)).optional(),
-  decors: decorsDesPontsSchema.optional(),
+  decors: decorsPosesSchema.optional(),
 }), { amelioration: { label: 'Amélioration' }, releves: { label: 'cases relevées' }, aretes: { label: 'arêtes' }, sols: { label: 'sols' }, decors: { label: 'décors' } }), DES_PONTS);
 
 /** L'AMÉNAGEMENT des `ponts` d'un navire (#6523) : ses pièces (une carte par pont, `z0`…, de `.`, `^` (une trappe, dans la
@@ -61,7 +53,7 @@ export const amenagementSchema = structureDuDomaine(nommerChamps(z.strictObject(
   }), { cartes: { label: 'cartes des pièces' }, legende: { label: 'légende' } }), DES_PONTS).optional(),
   sols: listeSansCle(z.array(solDesPontsSchema)).optional(),
   /** MDG 12 l.286 ; MDG 09 l.87 ; MDG 12 l.213 ; planche du Bérébéli */
-  decors: decorsDesPontsSchema.optional(),
+  decors: decorsPosesSchema.optional(),
   /** MDG 12 l.297 ; MDG 12 l.266 */
   ameliorations: listeCle(apportAuxPontsSchema, { nom: 'amelioration', de: (a) => a.amelioration.id }).optional(),
 }), { pieces: { label: 'pièces' }, sols: { label: 'sols' }, decors: { label: 'décors' }, ameliorations: { label: 'Améliorations' } }), DES_PONTS);

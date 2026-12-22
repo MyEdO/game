@@ -4256,6 +4256,24 @@
    }
   ],
   "ambitions": [],
+  "clotures": [
+   {
+    "id": "arrivee-a-altdorf",
+    "when": {
+     "kind": "flag",
+     "expr": "edo-ch1-clos"
+    },
+    "titre": "Chapitre 1 — la route d’Altdorf",
+    "sousTitre": {
+     "texte": "Le reste du trajet n’a rien de remarquable : la compagnie arrive à Altdorf.",
+     "adapteDe": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 29,
+      "note": "EDO 02 l.189"
+     }
+    }
+   }
+  ],
   "documents": [
    {
     "id": "edo-document-1-on-recherche",
@@ -4376,21 +4394,6 @@
     "note": "EDO 01 l.5 · l.13"
    },
    "ambiance": "veillee"
-  },
-  "cloture": {
-   "when": {
-    "kind": "flag",
-    "expr": "edo-ch1-clos"
-   },
-   "titre": "Chapitre 1 — la route d’Altdorf",
-   "sousTitre": {
-    "texte": "Le reste du trajet n’a rien de remarquable : la compagnie arrive à Altdorf.",
-    "adapteDe": {
-     "book": "ennemi-dans-l-ombre",
-     "page": 29,
-     "note": "EDO 02 l.189"
-    }
-   }
   }
  },
  "scenes": [
