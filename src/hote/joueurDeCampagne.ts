@@ -5,7 +5,6 @@ import {
   flowFromEffects,
   gesteDeResoudreLeTour,
   lieuDuGroupe,
-  nomEnVue,
   refusDeLancer,
   refusDeSauvegarde,
   rencontreAuxDesDuMonde,
@@ -27,18 +26,10 @@ export type AffaireOuverte = { derivee: PartieDeLHote; recus: CoupJoue['resultat
   | { visite: IdDeLieu; rendre(panneau: PanneauDeLHote): CoupJoue }
 );
 
-/** Le groupe à la table `o` : le nom du lieu où il se tient (`ici`, absent en route), la compagnie qui l'emploie, et s'il a
- *  péri, sa partie rendue au menu ou plus un héros vivant, ni engagé ni auprès d'un employeur, les noms de ses `morts`. */
+/** Le groupe à la table `o` : le nom du lieu où il se tient (`ici`, absent en route), et la compagnie qui l'emploie. */
 export function groupeALaTable(o: PartieDeLHote) {
   const s = o.partie.etat();
-  const employeur = employeurDuGroupe(s);
-  const detaches = s.compagnies.flatMap((c) => c.reserve.flatMap(({ heros }) => (heros.gages?.detacheDe === s.compagnieDuGroupe ? [heros] : [])));
-  return {
-    ici: lieuDuGroupe(s)?.label,
-    employeur,
-    peri: s.screen === 'menu' || (!s.battle && !employeur && s.party.every((h) => h.dead)),
-    morts: [...s.party, ...detaches].filter((h) => h.dead).map((h) => nomEnVue(s, h.id) ?? h.id),
-  };
+  return { ici: lieuDuGroupe(s)?.label, employeur: employeurDuGroupe(s) };
 }
 
 export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string, reprise: ReturnType<PartieDeCampagne['sauver']> | null, coeur?: Coeur) {

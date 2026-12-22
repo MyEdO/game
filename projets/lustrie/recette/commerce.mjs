@@ -27,9 +27,9 @@ try {
       await p.screenshot({ path: join(CAPTURES, 'lustrie-' + nom + '.jpg'), quality: 93 });
     };
     try {
-      assert.equal(await p.locator('.rang-heros > [data-entite]').count(), 4);
+      assert.equal(await p.locator('#bandeau .case-du-heros[data-element="entite"]').count(), 4);
       assert.equal(await p.locator('.decor-du-marche svg.figurine').count(), 0);
-      assert.equal(await p.locator('.rang-heros .buste-fig').count(), 4);
+      assert.equal(await p.locator('#bandeau .case-du-heros .buste-fig').count(), 4);
       if (cas === 'achat') {
         await capture('halle-achat');
         await clic('.compte [data-id$="#acheter/true"]');

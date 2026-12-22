@@ -69,6 +69,20 @@ export async function pageServie(navigateur, { sortie, origine, erreurs }, [widt
   return p
 }
 
+/** Presse `selecteur` d'un vrai clic s'il est à l'écran de la page `p`, et rend s'il l'a pressé. Ce qui quitte l'écran
+ *  avant le clic n'est pas un échec ; ce qui y reste sans prendre le clic (couvert, hors écran, désactivé) en est un. */
+export async function presserSilEst(p, selecteur) {
+  const cible = p.locator(selecteur).first()
+  if (!await cible.isVisible()) return false
+  try {
+    await cible.click({ timeout: 3000 })
+    return true
+  } catch (e) {
+    if (await cible.isVisible()) throw e
+    return false
+  }
+}
+
 /** Attend les polices de la page `p` : une face que l'écran emploie pour la première fois se charge à son premier
  *  usage, et une mesure prise avant porte les métriques de la police de repli. La lecture de `offsetHeight` force la
  *  mise en page qui déclenche ce chargement, que `document.fonts.ready` attend. */

@@ -2,7 +2,7 @@
 /** Le tableau de la place et le carnet du groupe, joués dans la page de Skeggi (`skeggi-page.ts`) : la partie joueur
  *  reprise à la tour d'Eriksson, l'écran du lieu ouvert, l'annonce ouverte au tableau en page du carnet, le tableau refermé par sa
  *  croix et rouvert, l'annonce prise par « Prendre », le lieu qui dit l'objectif inscrit au carnet et l'y ouvre, puis le carnet rouvert
- *  par sa pastille ; la route au tour, la compagnie rejointe et quittée, la partie perdue. MyEdO/game#7024 ; MyEdO/game#7025 */
+ *  par sa pastille ; la route au tour, la compagnie rejointe et quittée. MyEdO/game#7024 ; MyEdO/game#7025 */
 import { describe, expect, it } from 'vitest';
 import { formatJourImperial, MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { formatMoney, fromBrass } from '../../../src/engine/money';
@@ -13,14 +13,14 @@ import { entreeDe, PA_PER_CO, paquetDuJeu } from '../../../src/noyau';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { contenu } from '../skeggi';
 import { demarrer } from '../skeggi-page';
-import { leGroupeALaTour, rechargerAvec, sauver, type Donnees } from './skeggi.testkit';
+import { leGroupeALaTour, sauver } from './skeggi.testkit';
 
 const PAQUET = paquetDuJeu(contenu.campagnes[0]);
 const OFFRES = PAQUET.worldMap!.places.find((p) => p.id === 'tour-d-eriksson')!.services!.find((s) => s.id === 'tableau-de-la-place')!.offres!;
 
 /** Joue `jouer` sur la page de Skeggi où la partie joueur reprend à la tour d'Eriksson, l'écran du lieu ouvert, à son
- *  instant et sous son catalogue ; sa sauvegarde changée par `changer`. */
-function aLaTour(jouer: (o: { page: HTMLElement; $: (sel: string) => HTMLElement | null; clic: (sel: string) => void } & Pick<ReturnType<ReturnType<typeof leGroupeALaTour>['partie']['etat']>, 'catalogue' | 'gameTime'>) => void, changer?: (data: Donnees) => Donnees): void {
+ *  instant et sous son catalogue. */
+function aLaTour(jouer: (o: { page: HTMLElement; $: (sel: string) => HTMLElement | null; clic: (sel: string) => void } & Pick<ReturnType<ReturnType<typeof leGroupeALaTour>['partie']['etat']>, 'catalogue' | 'gameTime'>) => void): void {
   const page = document.createElement('main');
   page.dataset.theme = 'campagne';
   document.body.append(page);
@@ -32,7 +32,7 @@ function aLaTour(jouer: (o: { page: HTMLElement; $: (sel: string) => HTMLElement
   };
   try {
     const stockage = stockageEnMemoire();
-    const x = changer ? rechargerAvec(leGroupeALaTour(), changer) : leGroupeALaTour();
+    const x = leGroupeALaTour();
     const { catalogue, gameTime } = x.partie.etat();
     ecrireLaSauvegarde(stockage, { ...contenu, id: contenu.id + '-joueur' }, AUTO_SLOT, sauver(x));
     x.partie.fermer();
@@ -132,11 +132,4 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     clic('.carte-du-tour [data-jeu*="quitter"]');
     expect($('.lieu-ouvert [data-jeu*="rejoindre"]')!.closest('.rang')!.textContent).toBe(baie);
   }), 120000);
-
-  it('le groupe mort, la partie dit sa fin et en offre une neuve (MyEdO/game#7024)', () => aLaTour(({ $, clic }) => {
-    expect($('.joueur-de-campagne .vue')!.textContent).toContain('Fin de l’aventure');
-    expect($('.joueur-de-campagne [data-tour]'), 'le tour ne se joue plus').toBeNull();
-    clic('.joueur-de-campagne [data-nouvelle]');
-    expect($('.joueur-de-campagne [data-geste="commencer"]'), 'un groupe à composer').not.toBeNull();
-  }, (data) => ({ ...data, party: data.party.map((h) => ({ ...h, dead: true })) })), 120000);
 });

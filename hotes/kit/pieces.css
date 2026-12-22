@@ -7,7 +7,7 @@ div#mur{position:absolute;inset:0;filter:brightness(.5) saturate(.9)}
 div#mur::after{content:"";position:absolute;inset:0;background:
   repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 128px,rgba(0,0,0,.55) 128px 130px),
   radial-gradient(120% 90% at 50% 38%,rgba(0,0,0,0) 40%,rgba(0,0,0,.72) 100%),
-  linear-gradient(180deg,rgba(0,0,0,0) 72%,rgba(0,0,0,.8) 100%)}
+  linear-gradient(180deg,rgba(0,0,0,0) 72%,var(--ombre-forte) 100%)}
 .panneau-de-pieces>.ruban{z-index:2}
 /* le panneau : ses marges, son filet ; la tête d'une liste (sa rubrique à gauche, ce qui se règle à droite), ses lignes en
    colonne, en deux ou trois colonnes (`auto` : à la largeur de chacune), l'écart d'une rubrique à ce qui la suit */

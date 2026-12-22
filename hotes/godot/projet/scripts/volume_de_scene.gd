@@ -65,7 +65,7 @@ const SORTES := {
 @export var mesh_seuil: BoxMesh
 ## La matière standard de l'instance en ombre seule de chaque morceau et de chaque nappe, jamais masquée : la couleur
 ## de ses sommets. Une matière qui ne déplace pas ses sommets porte l'ombre que Godot dessine pour toutes
-## (`drivers/gles3/rasterizer_scene_gles3.cpp:283` à 4.7).
+## (`drivers/gles3/rasterizer_scene_gles3.cpp:290` à 4.8).
 @export var couleur_des_sommets: StandardMaterial3D
 ## Les modèles de la matière d'une surface de l'instance vue d'un morceau ou d'une nappe, du shader de monde, sans
 ## texture puis texturée (`texturer`), que la vision lie (`voir`), et le masque celle d'un morceau (`retirer`).

@@ -166,6 +166,7 @@ import { domainesDeLaPartie, type DomaineEnVue } from './domaines';
 import { redigerLeDocument } from './document';
 import { escale } from './escale';
 import { interpolerLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
+import { cibleCodex } from '../data/schemas/catalogue/references';
 import { bord } from './bord';
 import { textesDuChapitre } from './chapitre';
 import { recitDeLaFenetre } from './recit';
@@ -435,9 +436,9 @@ function corpsDeLAttaque(etat: Jeu, a: FenetreDAttaque, lecture: JetEnVue | unde
   const issueVisible = lecture?.lignes.every((l) => l.etat === 'revele');
   const elements: (Element | null)[] = [
     ligne('arme', a.arme),
+    a.degats === null ? null : puce('degats', t('ecran.degats'), avecSigne(a.degats)),
     ligne('cible', t('ecran.attaque.cible', { cible: cible.qui ?? '' })),
     a.sansEquipe === null ? null : ligne('sansEquipe', a.sansEquipe, 'alerte'),
-    a.degats === null ? null : puce('degats', t('ecran.degats'), avecSigne(a.degats)),
     posture('tirDansLeTas', a.tirDansLeTas),
     posture('tirImmobile', a.tirImmobile),
     a.bloque === null ? null : ligne('bloque', a.bloque, 'alerte'),
@@ -858,7 +859,7 @@ const typeDuChoix = (n: number): Choix['type'] => (n > CHOIX_EN_BOUTONS ? 'liste
  *  chacune fermée avec sa raison, et le bouton qui la pratique ; ses Activités jouées par leur verbe, un bouton sans
  *  cible, un choix de ses cibles sinon, chacune dite avec son prix et fermée avec sa raison ; son dépôt, chaque genre
  *  nommé ; puis les dépôts en banque (`libelleDuDepot`), chacun le bouton de son retrait. */
-function herosDeLInterlude(etat: Jeu, p: Projection): Element[] {
+function herosDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection): Element[] {
   const itl = p.interlude;
   if (!itl) return [];
   return [
@@ -880,7 +881,7 @@ function herosDeLInterlude(etat: Jeu, p: Projection): Element[] {
           type: 'entite', id: 'composee', ton: 'neutre', nom: h.composee.libelle,
           elements: [{ type: 'icone', id: 'icone', icone: h.composee.icone }, ...(h.composee.enjeu ? [ligne('enjeu', h.composee.enjeu)] : [])],
         } satisfies Entite] : []),
-        ...(itl.achats === null ? gestesDActiviteDeLInterlude(h) : []),
+        ...(itl.achats === null ? gestesDActiviteDeLInterlude(h, catalogueDu(etat)) : []),
       ],
     })),
     ...domaineSurPlace(etat),
@@ -888,8 +889,13 @@ function herosDeLInterlude(etat: Jeu, p: Projection): Element[] {
   ];
 }
 
-/** Les choix, les Activités jouées par leur verbe et le formulaire de dépôt d'un héros de l'interlude. */
-function gestesDActiviteDeLInterlude(h: NonNullable<Projection['interlude']>['heros'][number]): Element[] {
+/** La catégorie du Compendium des valeurs d'un axe de l'interlude, dont chacune montre l'aperçu au survol. */
+const CATEGORIE_DE_L_AXE: Readonly<Partial<Record<string, string>>> = { activite: 'activities', talent: 'talents', ouvrage: 'trappings', sort: 'spells', benediction: 'spells', dieu: 'gods' };
+
+/** Les choix, les Activités jouées par leur verbe et le formulaire de dépôt d'un héros de l'interlude, chaque valeur
+ *  sous l'aperçu de l'entrée du catalogue `cat` qu'elle prend (`CATEGORIE_DE_L_AXE`). */
+function gestesDActiviteDeLInterlude(h: NonNullable<Projection['interlude']>['heros'][number], cat: Catalogue): Element[] {
+  const apercu = (categorie: string | undefined, id: unknown, nom: string) => (categorie && typeof id === 'string' ? apercuDuRenvoyable(renvoyable(categorie, id, nom, cat), cat) : undefined);
   return [
     ...h.composition.map((c): Choix | Formulaire => c.quantite ? formulaireDuNoyau(
       `${c.axe}/${h.id}`, t('verbe.valider'), { geste: { verbe: VERBE_DE_CHOIX, args: ['interlude', c.axe] }, refus: null }, [
@@ -898,12 +904,12 @@ function gestesDActiviteDeLInterlude(h: NonNullable<Projection['interlude']>['he
       ],
     ) : ({
       type: typeDuChoix(c.valeurs.length), id: c.axe, ton: 'neutre', libelle: c.libelle, focus: false, refus: null,
-      valeurs: c.valeurs.map((v, i) => boutonDeGeste(`${c.axe}/${i}`, avecCout(v.libelle, v.cout), v.geste, v.refus, v.choisie)),
+      valeurs: c.valeurs.map((v, i) => ({ ...boutonDeGeste(`${c.axe}/${i}`, avecCout(v.libelle, v.cout), v.geste, v.refus, v.choisie), apercu: apercu(CATEGORIE_DE_L_AXE[c.axe], v.geste.args[2], v.libelle) })),
     })),
     ...(h.pratiquer ? [boutonDuNoyau('pratiquer', h.pratiquer)] : []),
     ...h.activites.map((a): Bouton | Choix => (a.cible
       ? { type: typeDuChoix(a.gestes.length), id: a.id, ton: 'neutre', libelle: a.libelle, focus: false, refus: a.refus, valeurs: a.gestes.map((g, i) => boutonDeGeste(`${a.id}/${i}`, avecCout(g.libelle, g.cout), g.geste, g.refus)) }
-      : boutonDuNoyau(a.id, a.gestes[0]))),
+      : { ...boutonDuNoyau(a.id, a.gestes[0]), apercu: apercu('activities', a.id, a.libelle) })),
     formulaireDuNoyau(`depot/${h.id}`, t('ecran.repit.depot'), h.depot, h.depot.refus ? [] : [
       saisieDeValeurs('genre', t('ecran.repit.genre'), h.depot.genres.map((g) => ({ ...g, libelle: t(`interlude.genre.${g.valeur}`) }))),
       { type: 'saisieNombre', id: 'montant', ton: 'neutre', nom: 'montant', optionnel: false, libelle: t('ecran.repit.montant'), valeur: h.depot.pas, min: h.depot.pas, max: h.depot.max, pas: h.depot.pas },
@@ -1796,10 +1802,15 @@ function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c: Comba
   const offres = c.offres.liste.filter((o) => o.geste || o.candidats.some((k) => k.geste));
   const action = (o: (typeof offres)[number]) => actionDeLOffre(o.id);
   const place = (o: (typeof offres)[number]): Pick<Bouton, 'place'> => ({ place: PLACE_DE_LA_SURFACE[action(o).surface] });
+  const apercuDeLAction = ({ rule, label }: (typeof ACTIONS)[number]) => {
+    if (!rule) return undefined;
+    const { category, id } = cibleCodex(rule);
+    return apercuDuRenvoyable(renvoyable(category, id, label, cat), cat);
+  };
   const jeuDe = (g: GesteDuNoyau): Bouton['jeu'] => ({ type: g.verbe, args: g.args });
   const bouton = (o: (typeof offres)[number]): Bouton => ({
     type: 'bouton', id: o.id, libelle: action(o).label, jeu: jeuDe(garanti(o.geste, o.id, 'geste de l’offre')), presse: o.armee, focus: false, detail: null, touche: TOUCHES_DES_OFFRES[o.id] ?? null, refus: o.refus, icone: action(o).icon,
-    ...place(o),
+    apercu: apercuDeLAction(action(o)), ...place(o),
   });
   const pageDuCandidat = (o: (typeof offres)[number], k: (typeof offres)[number]['candidats'][number]): Pick<Bouton, 'page' | 'detail'> => {
     if (k.ctx.spellId) return ficheDuSort(k.ctx.spellId, action(o).coutAction, cat);

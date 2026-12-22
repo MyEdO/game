@@ -4,7 +4,7 @@ extends SceneTree
 ## engagée au lecteur, `GabaritDuSquelette` plie les jambes d'un gabarit à `legs` autre que 1 pour que chaque pied garde
 ## la pose du corps neutre à l'échelle `sl` de la racine, translation au sol près ; à `legs` 1, ou sur un clip non
 ## planté, il ne plie rien. La pose se relève au signal `skeleton_updated`, après les modificateurs et avant que le
-## squelette ne restaure la pose non modifiée (`Skeleton3D::_notification`, Godot 4.7).
+## squelette ne restaure la pose non modifiée (`Skeleton3D::_notification`, Godot 4.8).
 
 const RECETTE_AUTONOME := true
 const EPSILON := 0.0001
