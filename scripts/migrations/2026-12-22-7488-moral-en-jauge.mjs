@@ -4,11 +4,11 @@
  *   fichier              avant                                            après                                                      source
  *   `jauges.json`        une jauge                                        la jauge `moral-d-equipage`, sa cadence, ses paliers       MDG 14 l.141-202
  *   `crew-morale.json`   `{base, factors, bands}`                         `{jauge, paies, circonstances}`                            MDG 14 l.151-177
- *   `sea-events.json`    `cogue-pirate` : `navireHostile`                 son `tributLivre` note `deplaisir-de-manann`               MDG 14 l.172 ; MDG 15 l.150-151
+ *   `sea-events.json`    `cogue-pirate` : `navireHostile`                 son `tributLivre` note `deplaisir-de-manann`               MDG 14 l.170 ; MDG 15 l.150-151
  *   tout document        `{op: 'shipMorale', delta}`                      `{op: 'jauge', jauge, delta}`                              MDG 14 l.143
  *
  * `crewTestDR` d'une bande devient `skillDRBonus` sur `testType: 'tous'`, `desertionRoll` l'op `desertionALaRelache` ;
- * `captainCmdDR` devient `skillDRBonus` de Commandement, au `parRole` du capitaine.
+ * `captainCmdDR` devient `testMod` en DR de Commandement, au `parRole` du capitaine.
  *
  * Entrées : les jeux de données `src/data/*.json`, le paquet de test `src/scenes/fixtures/paquet-de-test.json` et tous les
  * projets livrés `<x>-projet.json` sous `projets/` (`cheminsDesProjetsLivres`).
@@ -56,7 +56,7 @@ function passifsDeLaBande({ captainCmdDR, crewTestDR, desertionRoll }) {
   ];
   return {
     ...(passive.length ? { passive } : {}),
-    ...(captainCmdDR ? { parRole: [{ role: { id: 'capitaine' }, passive: [{ op: 'skillDRBonus', skill: { id: 'commandement' }, bonus: captainCmdDR }] }] } : {}),
+    ...(captainCmdDR ? { parRole: [{ role: { id: 'capitaine' }, passive: [{ op: 'testMod', amount: captainCmdDR, skills: [{ id: 'commandement' }], unite: 'dr' }] }] } : {}),
   };
 }
 

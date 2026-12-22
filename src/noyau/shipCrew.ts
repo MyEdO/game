@@ -78,7 +78,7 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { actorIn, betesHorsRencontre, equipageApte, ecrireActeur, inBattleId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
-import { reserveSoumiseALEntretien } from './compagnies';
+import { navireAmarreAilleurs, reserveSoumiseALEntretien } from './compagnies';
 import { garanti } from '../lib/garanti';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { estCompetenceDePropulsion } from '../engine/propulsion';
@@ -425,13 +425,23 @@ export function dureeDeChanson(sl: number): number {
   return 3 + Math.max(0, sl);
 }
 
-/** Les titulaires des rôles `roles` parmi l'équipage `crew` du navire `ship` : leur poste de manœuvre (`shipDefaultRoles`). MDG 14 l.11, l.15 */
-export function titulairesDesRoles(get: Get<Pick<EtatDeJeu, 'travelPlan'> & CatalogueDeLaPartie>, ship: Combatant, crew: Combatant[]): Map<string, string> {
-  return shipDefaultRoles(crew, 'manoeuvre', navigationDuNavire(get, ship), get().catalogue);
+/** LE titulaire du rôle `roleId` parmi l'équipage `crew` du navire `ship`, hors de tout Test : le meilleur (`crewRoleValue`)
+ *  de ceux qui le tiennent (`shipDefaultRoles`) au type de Test dont il est le rôle essentiel, à défaut au premier type
+ *  qui l'admet. MDG 14 l.11, l.17-32 */
+export function titulaireDuRole(get: Get<Pick<EtatDeJeu, 'travelPlan'> & CatalogueDeLaPartie>, ship: Combatant, crew: Combatant[], roleId: string): Combatant | undefined {
+  const { catalogue } = get();
+  const role = entreeDe('crewRoles', roleId, catalogue);
+  const types = collectionDuCatalogue('crewTestTypes', catalogue);
+  const type = types.find((x) => x.essential.id === roleId) ?? types.find((x) => x.roles.some((r) => r === roleId));
+  if (!role || !type) return undefined;
+  const navigation = navigationDuNavire(get, ship);
+  const postes = shipDefaultRoles(crew, type.id, navigation, catalogue);
+  return maxBy(crew.filter((c) => postes.get(c.id) === roleId), (c) => crewRoleValue(c, role, navigation, undefined, catalogue).value ?? -Infinity)?.item;
 }
 
 /** Les passifs que les paliers des jauges du navire de campagne donnent aux titulaires de ses rôles, par id de marin : ceux de
- *  l'équipage de sa coque en combat, sinon ceux du groupe. MDG 14 l.187-202 */
+ *  l'équipage de sa coque en combat, sinon ceux du groupe s'il est avec le navire (`navireAmarreAilleurs`). MDG 14 l.181,
+ *  l.187-202 */
 export function passifsDesRolesABord(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
   const { vessel, battle } = s;
   const catalogue = catalogueDu(s);
@@ -440,11 +450,11 @@ export function passifsDesRolesABord(s: EtatDeJeu & Partial<CatalogueDeLaPartie>
   if (!vessel || !parRole.size) return parMarin;
   const enBataille = battle?.combatants.find((c) => estLeNavireDeCampagne(c, vessel));
   const coque = enBataille ?? navireVise(s)?.coque;
-  if (!coque) return parMarin;
+  if (!coque || (!enBataille && navireAmarreAilleurs(s))) return parMarin;
   const equipage = enBataille ? battle!.combatants.filter((c) => enBataille.crewIds?.includes(c.id)) : s.party;
-  for (const [marin, role] of titulairesDesRoles(() => ({ ...s, catalogue }), coque, equipage)) {
-    const passifs = parRole.get(role);
-    if (passifs) parMarin.set(marin, passifs);
+  for (const [role, passifs] of parRole) {
+    const marin = titulaireDuRole(() => ({ ...s, catalogue }), coque, equipage, role);
+    if (marin) parMarin.set(marin.id, [...(parMarin.get(marin.id) ?? []), ...passifs]);
   }
   return parMarin;
 }
@@ -468,8 +478,7 @@ export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, 
   const lines: EntreeDuJournal[] = [entreeDeGeste({ id: singer.id, nom: nomDe(singer) }, { verbe: 'entonner', chanson: { category: 'seaShanties', id: shantyId } })];
   for (const c of crew) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, rng: battleRng(), defaultUntilTime: until, catalogue }));
   if (shanty.captainOps?.length) {
-    const roles = titulairesDesRoles(get, ship, crew);
-    const captain = crew.find((c) => roles.get(c.id) === 'capitaine');
+    const captain = titulaireDuRole(get, ship, crew, 'capitaine');
     if (captain) lines.push(...applyOps(captain, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, rng: battleRng(), defaultUntilTime: until, catalogue }));
     else lines.push(entreeDeSansObjet(dataLabel(shanty.label), { motif: 'roleSansTitulaire', role: 'capitaine' }));
   }

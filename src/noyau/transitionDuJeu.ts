@@ -38,7 +38,7 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJe
 /**
  * LE PASSIF PROJETÉ SUIT SON PORTEUR : toute écriture qui remplace le combat ou la scène reprojette
  * les auras (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
- * (déplacement, lancer, dissipation, fin de Round) ; toute écriture qui remplace le navire, le groupe ou le combat reprojette
+ * (déplacement, lancer, dissipation, fin de Round) ; toute écriture qui remplace le navire, le groupe, sa place ou le combat reprojette
  * les passifs des rôles à bord (`passifsDesRolesABord` ; MDG 14 l.187-202), sur le groupe hors combat. En combat, les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
  * un combattant le garde, l'aura changeant à chaque pas près d'une source. Le combat n'est rendu, copié en surface sans
  * copier son tableau `combatants` (à la différence de `touchActors`), que si une aura a bougé ; rejouée sans changement,
@@ -46,7 +46,7 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJe
  */
 function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
   const { battle, vessel, party } = s;
-  if (battle === prev.battle && vessel === prev.vessel && (battle ? s.scene === prev.scene : party === prev.party)) return {};
+  if (battle === prev.battle && vessel === prev.vessel && s.travelPlan === prev.travelPlan && s.compagnies === prev.compagnies && s.compagnieDuGroupe === prev.compagnieDuGroupe && (battle ? s.scene === prev.scene : party === prev.party)) return {};
   const desRoles = passifsDesRolesABord(s);
   const memes = (c: Combatant, voulu: Combatant['passifsProjetes']): boolean => JSON.stringify(voulu) === JSON.stringify(c.passifsProjetes);
   if (!battle) {

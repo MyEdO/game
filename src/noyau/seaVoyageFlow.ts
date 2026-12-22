@@ -314,7 +314,7 @@ export interface SeaBoarding {
   /** Effectif TOTAL du navire hostile, chef compris (MDG 15 l.150, l.171). */
   nombre: number;
   label: string;
-  /** Ce que joue le tribut livré (`navireHostile.tributLivre`). MDG 14 l.172 */
+  /** Ce que joue le tribut livré (`navireHostile.tributLivre`). MDG 14 l.170 */
   tributLivre?: Extract<GameOp, { op: 'navireHostile' }>['tributLivre'];
 }
 
@@ -3765,7 +3765,7 @@ export const TABLES = {
       return { applique: j };
     },
     /** TRIBUT à Stromfels (A5.3 #327) : livrer un marin (`applyVesselCrewLoss`), puis ce que joue le tribut livré
-     *  (`SeaBoarding.tributLivre`) ; refuser = abordage immédiat. MDG 14 l.143, l.172 */
+     *  (`SeaBoarding.tributLivre`) ; refuser = abordage immédiat. MDG 14 l.143, l.170 */
     'merPiratesTribut': (get, set, step) => {
       const j: EntreeDuJournal[] = [];
       if (step.chosen === 'refuser') {

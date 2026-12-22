@@ -931,11 +931,14 @@
             },
             "passive": [
               {
-                "op": "skillDRBonus",
-                "skill": {
-                  "id": "commandement"
-                },
-                "bonus": 2
+                "op": "testMod",
+                "amount": 2,
+                "skills": [
+                  {
+                    "id": "commandement"
+                  }
+                ],
+                "unite": "dr"
               }
             ]
           }
@@ -959,11 +962,14 @@
             },
             "passive": [
               {
-                "op": "skillDRBonus",
-                "skill": {
-                  "id": "commandement"
-                },
-                "bonus": 1
+                "op": "testMod",
+                "amount": 1,
+                "skills": [
+                  {
+                    "id": "commandement"
+                  }
+                ],
+                "unite": "dr"
               }
             ]
           }
@@ -1016,11 +1022,14 @@
             },
             "passive": [
               {
-                "op": "skillDRBonus",
-                "skill": {
-                  "id": "commandement"
-                },
-                "bonus": -1
+                "op": "testMod",
+                "amount": -1,
+                "skills": [
+                  {
+                    "id": "commandement"
+                  }
+                ],
+                "unite": "dr"
               }
             ]
           }
