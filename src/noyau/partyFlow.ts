@@ -164,6 +164,7 @@ import {
   compagnieDeLaPlace,
   compagnieParId,
   effectifDeLaCompagnie,
+  herosPlaces,
   hommesDeMainDe,
   membreParId,
   membresDeLaCompagnieDuGroupe,
@@ -1172,7 +1173,9 @@ export function refusDAjoutAuGroupe(s: Pick<Jeu, 'battle' | 'party' | 'net' | 't
  *  (`remplacerLeHeros`). MyEdO/game#5251 */
 function refusDejaPlace(s: Pick<Jeu, 'party' | 'compagnies' | 'successionDeDestinee'>, heroId: string | undefined): RaisonDuRefus | null {
   if (heroId === undefined) return null;
-  if (etatDuHerosRetire(s.successionDeDestinee, heroId)?.decede) return { motif: 'herosDecede' };
+  const retire = etatDuHerosRetire(s.successionDeDestinee, heroId);
+  if (retire?.decede) return { motif: 'herosDecede' };
+  if (retire?.damne) return { motif: 'herosDamne' };
   const present = placeDuHeros(s, heroId)?.heros;
   return present ? { motif: 'partyDuplicate', qui: nomDe(present) } : null;
 }
@@ -1476,6 +1479,16 @@ export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
   const s = get();
   const place = placeDuHeros(s, heroId);
   if (place) set({ ...patchDuRetrait(s, [place], s), possessions: s.possessions.filter((p) => p.ownerId !== heroId) });
+}
+
+/** Les damnés quittent leur place, groupe ou réserve, devenus PNJ : leur bourse et leurs possessions passent à l'héritier
+ *  du renvoi (`patchDuRenvoi`). LDB 19 l.89 */
+export function emporterLesDamnes(get: Get, set: Set): void {
+  for (const { id } of herosPlaces(get()).filter((h) => h.damned)) {
+    const s = get();
+    const place = garanti(placeDuHeros(s, id), id, 'place du damné');
+    set(patchDuRenvoi(s, s.forgerUnId, [place], compagnieDeLaPlace(s, place)));
+  }
 }
 
 /** Ce que la création d'une compagnie engage : levée sans richesse de départ (`Compagnie.richesseVersee`).

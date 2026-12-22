@@ -127,7 +127,7 @@ export const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, niveauDeCarriere: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, possession: true, px: true, effet: true, ouvrage: true, depot: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true, jauge: true, equipage: true, chargement: true, amelioration: true, designation: true, acquis: true, chute: true, activites: true,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, niveauDeCarriere: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, presence: true, reserve: true, peche: true, possession: true, px: true, effet: true, ouvrage: true, depot: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true, jauge: true, equipage: true, chargement: true, amelioration: true, designation: true, acquis: true, chute: true, activites: true,
 };
 
 /** Chaque réserve de Points, par le champ qu'elle écrit : son libellé, celui de la fiche, et l'id de son dessin au registre
@@ -202,7 +202,10 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'sansObjet': return humanizeSansObjet(e.raison, e.nom);
     case 'differe': {
       const fait = texteDuFait(e.fait, e.nom);
-      return fait === null ? null : t(`journal.differe.${e.echeance}`, { fait });
+      if (fait === null) return null;
+      return typeof e.echeance === 'object'
+        ? t('journal.differe.jours', { n: e.echeance.jours, s: pluriel(e.echeance.jours), fait })
+        : t(`journal.differe.${e.echeance}`, { fait });
     }
     case 'refus': return humanizeRefus(e.raison);
     case 'consequencePerdue': return t(e.absent === 'cible' ? 'cascade.cibleDisparue' : 'cascade.coqueDisparue', { label: libelleDeLaSource(e.source) });
@@ -450,6 +453,7 @@ export function texteDuCompte(c: CompteDeFlux): string {
       switch (c.quoi) {
         case 'reserveAlimentee': return t(`journal.compte.combat.reserveAlimentee.${c.camp}`, { name: c.par.nom, n: c.n, s: pluriel(c.n), total: c.total });
         case 'domination': return t(`journal.compte.combat.domination.${c.camp}.${c.pris ? 'pris' : 'gagne'}`, { ...c.reserves });
+        case 'reserveDAbordage': return t('journal.compte.combat.reserveDAbordage', { navire: c.navire.nom, restant: c.restant });
         default: { const jamais: never = c; return jamais; }
       }
     case 'poursuite': {
@@ -1291,7 +1295,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'logement': return f.depart ? t('logement.depart', { name }) : t(`logement.paye.${f.prise}`, { name, cost: formatMoney(fromBrass(-f.valeur)) });
     case 'mort': return t(`journal.mort.${f.cause}`, { name, src: nomDeSource({ label: source }) });
     case 'mortSuspendue': return t('journal.mortSuspendue', { name });
-    case 'retrait': return t(`journal.retrait.${f.raison}`, { name });
+    case 'presence': return t(`journal.presence.${f.raison}`, { name, src: nomDeSource({ label: source }) });
     case 'psychologie': {
       const src = lot?.libelle ? ` (${lot.libelle})` : '';
       if ('trauma' in f) return t(`journal.psychologie.${f.trauma}`, { name, src });

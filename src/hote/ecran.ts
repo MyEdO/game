@@ -1590,7 +1590,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
     case 'logement': return puce(`${cle}/logement/${i}`, t('ecran.logement'), f.depart ? t('ecran.logement.depart') : `−${formatMoney(fromBrass(-f.valeur))}`, null, ton);
     case 'mort': return puce(`${cle}/mort/${i}`, t('ecran.mort'), null, null, ton);
     case 'mortSuspendue': return puce(`${cle}/mortSuspendue/${i}`, t('ecran.mortSuspendue'), null, null, ton);
-    case 'retrait': return puce(`${cle}/retrait/${f.raison}/${i}`, t(`ecran.retrait.${f.raison}`), null, null, ton);
+    case 'presence': return puce(`${cle}/presence/${f.raison}/${i}`, t(`ecran.presence.${f.raison}`), null, null, ton);
     case 'reserve': return puce(`${cle}/reserve/${f.champ}/${i}`, t(RESERVES[f.champ].libelle), avecSigne(f.valeur), null, ton);
     case 'peche': return puce(`${cle}/peche/${i}`, t('ecran.peche'), avecSigne(f.valeur), null, ton);
     case 'px': return puce(`${cle}/px/${i}`, t('ecran.experience'), avecSigne(f.valeur), null, ton);

@@ -175,6 +175,7 @@ const prophetieDeSuccessionSchema = z.union([
 ]);
 const herosRetireSchema = z.union([
   z.strictObject({ decede: z.literal(true) }),
+  z.strictObject({ damne: z.literal(true) }),
   z.strictObject({ destinee: prophetieDeSuccessionSchema.optional(), fate: z.int().nonnegative().optional() })
     .refine(({ destinee, fate }) => destinee !== undefined || fate !== undefined),
 ]);

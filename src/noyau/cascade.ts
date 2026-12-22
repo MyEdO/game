@@ -109,7 +109,7 @@ import {
   type TestResult,
 } from '../engine/tests';
 import { battleRng } from './battleRng';
-import { piloteInterrompu } from './partyWipe';
+import { laisserPartirLesDamnes, piloteInterrompu } from './partyWipe';
 import { type AuteurDuGeste, journaliser } from './combatLog';
 import { tablesPosees } from './tablesPosees';
 import { cloturer, comptePorteursDeSuite, confierAuGeste, gesteOuvert, MAIN_RENDUE } from './combatEffects';
@@ -1668,9 +1668,10 @@ export function suspendActiveCascade(get: Get, set: Set): void {
  *  (les sorties de la victoire et de la défaite, `sortiesDIssueDeCombat`) et, hors combat, par la reprise
  *  partagée (`reprendreLaPile`). Une séquence du pilote immédiat (`piloteImmediat`)
  *  ne revient pas au slot : son pilote la reprend (`piloterDepuisLeCurseur`). Renvoie `true` si une
- *  cascade a été résumée. */
+ *  cascade a été résumée. Les damnés de la rencontre quittent d'abord le groupe (`laisserPartirLesDamnes`). */
 export function resumeSuspendedCascade(get: Get, set: Set): boolean {
   if (get().pendingCascade) return false;
+  laisserPartirLesDamnes(get, set);
   const stack = get().suspendedCascades;
   if (!stack.length) return false;
   const parquee = stack[stack.length - 1];

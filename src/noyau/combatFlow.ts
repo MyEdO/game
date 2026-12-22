@@ -89,6 +89,7 @@ import {
   type FaitDAvantage,
   type FaitDObjet,
   type IssueDObjet,
+  entreeEnPresence,
 } from '../engine/faits';
  // alias : `t` est un identifiant local très fréquent ici (cibles/jets)
 import { TEMPO } from './monde/tempo';
@@ -1034,7 +1035,6 @@ import {
   entreeDEtapeDuSort,
   entreeDeGeste,
   entreeDeSansObjet,
-  ligneDeTexte,
   type EntreeDuJournal,
   entreeDeJalon,
   type RaisonDuRefus,
@@ -5423,7 +5423,7 @@ export function ouvrirLaSerieSubie(get: Get, set: SetFn, cible: CibleDeLaSerie, 
     serieSubie: { assaillant, cibleId: enJeu.id, restantes, ...(apresSuite ? { apresSuite } : {}), ...hote },
   }));
   if (sortieALEntree.length) get().ecrireAuJournal(sortieALEntree);
-  if ('membre' in hote) get().ecrireAuJournal(ligneDeTexte(tr('eff.membreDuBordAttaque', { assaillant: nomDe(assaillant), role: nomDe(enJeu) })));
+  if ('membre' in hote) get().ecrireAuJournal(entreeEnPresence(enJeu, 'assailli', { libelle: nomDe(assaillant) }));
   return attaqueDeLaSerie(get, set, assaillant, enJeu);
 }
 
@@ -8532,7 +8532,8 @@ function programmerLaReconstitution(
     summon: { porteur, count: nombre, allyOfCaster: op.allyOfCaster },
   };
   set((s: Jeu) => ({ scheduledEffects: [...s.scheduledEffects, { executeAt: s.gameTime + jours * MINUTES_PER_DAY, cancelFlag: op.cancelFlag, respawn }] }));
-  return [ligneDeTexte(tr('cf.sourceReconstruite', { name: nomDe(actor), days: jours, s: jours > 1 ? 's' : '' }))];
+  const fait: FaitApplique = { genre: 'presence', cible: actor.id, camp: campOf(actor), raison: 'reconstitution', valeur: 1 };
+  return [{ sorte: 'differe', echeance: { jours }, fait, nom: nomDe(actor) }];
 }
 
 /** Type de Souffle du Domaine des Arcanes du lanceur (`DomainData.arcane`). LDB 47 l.509 */

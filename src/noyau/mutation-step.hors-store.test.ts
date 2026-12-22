@@ -315,7 +315,7 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
     banc.getState().jetValider('cascade');
     const victime = banc.getState().party[0];
     expect(mutationLimitExceeded(victime, cat())).toBe(true);
-    expect(victime.damned).toBe(true);
+    expect([victime.damned, victime.dead, banc.getState().partyWiped], 'le dernier héros damné : défaite, sans mort (LDB 19 l.89)').toEqual([true, undefined, true]);
   });
 
   it('victime sans siège : la table propre au catalogue de la partie est tirée et appliquée d’office', () => {

@@ -396,7 +396,7 @@ export type RaisonDuRefus =
   | { motif: 'progressionRefusee'; qui: NomDeDonnee; quoi: CibleDAugmentation | { talent: RefDesignee }; raison: RaisonDuRefus }
   | { motif: 'careerRefused' | 'designateRefused'; qui: NomDeDonnee; raison: RaisonDuRefus }
   | { motif: 'hoteSeul' | 'siegeHoteSeul' | 'rienAREpartir' | 'cotiersAvantLeJet' | 'groupeVide' | 'guestPending' | 'lancementParLHote' | 'niveauEtBudget'
-      | 'sansFormat' | 'partyInCombat' | 'seatSlotsSpent' | 'herosDecede' | 'horsDeLaReserve' | 'horsDUneReserve' | 'sansReserve'
+      | 'sansFormat' | 'partyInCombat' | 'seatSlotsSpent' | 'herosDecede' | 'herosDamne' | 'horsDeLaReserve' | 'horsDUneReserve' | 'sansReserve'
       | 'dejaDeLaCompagnie' | 'lienDePatronage' | 'retourAGages' }
   | { motif: 'horsDesPlaces' | 'sansPatron' | 'soiMeme' | 'dejaCePatron' | 'patronMort' | 'patronLie' | 'aDesHommesDeMain'
       | 'autreCompagnie' | 'autreSiege' | 'hommeDeMainMort' }
@@ -729,9 +729,9 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'chirurgie'; phase: 'operation'; soignant: PlayerText; patient: PlayerText; reussie: boolean }
   | { sorte: 'chirurgie'; phase: 'interruption'; soignant: PlayerText }
   | { sorte: 'sansObjet'; nom: PlayerText; raison: RaisonSansObjet }
-  /** Le fait sur `nom` que l'interlude ne pose qu'à son `echeance` : sa clôture, ou l'ouverture du prochain. LDB 23 l.168-172,
-   *  l.182, l.191, l.228-234 ; CRB 048 l.188 */
-  | { sorte: 'differe'; echeance: 'cloture' | 'prochainInterlude'; fait: FaitApplique; nom: PlayerText }
+  /** Le fait sur `nom` qui n'est posé qu'à son `echeance`. LDB 23 l.168-172, l.182, l.191, l.228-234 ; CRB 048 l.188 ;
+   *  Middenheim 04 p.115 */
+  | { sorte: 'differe'; echeance: EcheanceDuFait; fait: FaitApplique; nom: PlayerText }
   | { sorte: 'refus'; raison: RaisonDuRefus }
   | { sorte: 'consequencePerdue'; source: SourceDuFait; absent: 'cible' | 'navire' }
   | { sorte: 'narration'; texte: PlayerText; nombre?: number }
@@ -749,6 +749,9 @@ export type EntreeDuJournal = HabitCommun & (
   /** La piste `piste` que le groupe suit. */
   | { sorte: 'piste'; piste: Piste }
 );
+
+/** Quand un fait différé se pose : à la clôture de l'interlude, à l'ouverture du prochain, ou dans `jours` jours. */
+export type EcheanceDuFait = 'cloture' | 'prochainInterlude' | { jours: number };
 
 /** Une piste du groupe que le journal garde. */
 export type Piste =
@@ -834,6 +837,8 @@ export type CompteDeFlux =
   /** L'Avantage de fin de Round du `camp` le plus nombreux, `pris` à l'autre réserve ou gagné ; `reserves`, après lui.
    *  AA 11 l.44 */
   | { flux: 'combat'; quoi: 'domination'; camp: AdvantageCamp; pris: boolean; reserves: Readonly<AdvantagePools> }
+  /** Les marins de `navire` encore en réserve après une vague d'abordage. MDG 15 l.150, l.171 */
+  | { flux: 'combat'; quoi: 'reserveDAbordage'; navire: Designe; restant: number }
   /** LDB 15 l.93, l.100-102 */
   | { flux: 'poursuite'; quoi: 'manche'; manche: number; ecart: number; distance: number; evasion: number }
   | { flux: 'poursuite'; quoi: 'recalcul'; sans: Designe; ecart: number; distance: number; evasion: number }

@@ -1459,7 +1459,22 @@ export type RaisonDuRetrait =
   /** MSRC 14 l.163-165 ; LDB 13 l.19 */
   | 'fuite'
   /** LDB 46 l.93 ; LDB 47 l.29 */
-  | 'finDInvocation';
+  | 'finDInvocation'
+  /** LDB 19 l.87-89 */
+  | 'damnation'
+  /** MDG 15 l.161-164 */
+  | 'retourABord';
+
+/** La raison d'une entrée dans une rencontre ouverte (`entreeEnPresence`). */
+export type RaisonDeLEntree =
+  /** LDB 50 l.43 */
+  | 'invocation'
+  /** Middenheim 04 p.115 */
+  | 'reconstitution'
+  /** MDG 15 l.150, l.171 */
+  | 'renfort'
+  /** MDG 15 l.161-164 */
+  | 'assailli';
 
 /** L'Entreprise de départ d'un héros, choisie à l'Étape 5 de sa création : la sorte d'établissement qu'elle fonde, l'apport
  *  payé sur sa richesse de départ, en sous de cuivre, et le créancier qui prête le reste du coût. ADE3 06 l.20, l.24 */
@@ -1797,8 +1812,7 @@ export interface Combatant {
   /** Mutations subies (LDB 19, Tableaux p.184-185) — DONNÉE persistée ; les effets (caracs
    *  permanentes, Mouvement, PA naturels, mods de Tests, Traits) sont lus à la volée. */
   mutations?: import('./corruption').Mutation[];
-  /** Damné (LDB 19 l.87) : plus de mutations physiques que BE ou mentales que BFM — l'âme
-   *  appartient aux Dieux Sombres. Hors-jeu définitif (traité comme mort, affiché « Damné »). */
+  /** Damné : il sort de la rencontre (`sortirDeLaRencontre`), puis du groupe (`emporterLesDamnes`). LDB 19 l.87-89 */
   damned?: boolean;
   /** Trauma psychologique « Cauchemars » (LDB 21 l.95) : chaque nuit, Test de Calme Facile (+40) ou
    *  Exténué. Posé par l'Effet d'éditeur `inflictNightmares` (assigné par l'auteur, jamais inventé). */

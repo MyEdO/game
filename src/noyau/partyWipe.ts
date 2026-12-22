@@ -14,19 +14,24 @@
  * mort ou inconscient de faim.
  */
 import { isOutOfAction } from '../engine/conditions';
+import type { Combatant } from '../engine/types';
 import type { Get, Set } from './flowTypes';
 import { rencontreEngagee } from './monde/combatants';
+import { emporterLesDamnes } from './partyFlow';
 import type { PendingCascade } from './pendings';
 
 /** Le groupe est-il anéanti HORS COMBAT ? Si oui, présente la défaite (drapeau `partyWiped`) et purge
  *  les flux suspendus (voyage, repos, cascades, Tests d'équipage) — jamais un écran de défaite SOUS une
- *  modale de campement/voyage. Renvoie true si la défaite est (déjà) posée. No-op en combat et pendant une série
- *  d'attaques subies. */
+ *  modale de campement/voyage. Renvoie true si la défaite est (déjà) posée ; sinon les damnés quittent le groupe
+ *  (`laisserPartirLesDamnes`). No-op en combat et pendant une série d'attaques subies. */
 export function checkPartyWiped(get: Get, set: Set): boolean {
   // En combat, `checkBattleOver` gère la défaite ; pendant une série d'attaques subies, sa fermeture (`fermerLaSerieSubie`).
   if (rencontreEngagee(get())) return false;
   if (get().partyWiped) return true;
-  if (!groupeNonViable(get)) return false; // au moins un héros ENCORE EN ACTION (même prédicat que la fin de bataille)
+  if (!groupeNonViable(get().party)) { // au moins un héros ENCORE EN ACTION (même prédicat que la fin de bataille)
+    laisserPartirLesDamnes(get, set);
+    return false;
+  }
   set({
     partyWiped: true,
     mode: 'exploration',
@@ -47,10 +52,15 @@ export function checkPartyWiped(get: Get, set: Set): boolean {
   return true;
 }
 
-/** Prédicat de non-viabilité, SANS constat : « aucun héros encore en action ». */
-function groupeNonViable(get: Get): boolean {
-  const party = get().party;
-  return party.length > 0 && !party.some((h) => !isOutOfAction(h));
+/** Hors rencontre, au slot libre, les damnés d'un groupe viable le quittent (`emporterLesDamnes`). Joué au constat du groupe
+ *  (`checkPartyWiped`) et au teardown du combat (`resumeSuspendedCascade`), son écran d'issue fermé. LDB 19 l.89 */
+export function laisserPartirLesDamnes(get: Get, set: Set): void {
+  if (!rencontreEngagee(get()) && !get().pendingCascade && !groupeNonViable(get().party)) emporterLesDamnes(get, set);
+}
+
+/** Prédicat de non-viabilité, SANS constat : « aucun héros encore en action » ; un damné n'est plus du groupe. */
+function groupeNonViable(party: readonly Combatant[]): boolean {
+  return party.length > 0 && !party.some((h) => !h.damned && !isOutOfAction(h));
 }
 
 /**
@@ -66,6 +76,6 @@ function groupeNonViable(get: Get): boolean {
 export function piloteInterrompu(get: Get, set: Set, slotALEntree: PendingCascade | null): boolean {
   const slot = get().pendingCascade;
   if (slot && slot !== slotALEntree) return true;
-  if (slot) return groupeNonViable(get);
+  if (slot) return groupeNonViable(get().party);
   return checkPartyWiped(get, set);
 }

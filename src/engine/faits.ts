@@ -26,6 +26,7 @@ import type {
   HitLocation,
   ItemInstance,
   EffectSource,
+  RaisonDeLEntree,
   RaisonDuRetrait,
 } from './types';
 
@@ -148,13 +149,12 @@ export interface FaitDeLogement extends FaitSurUneCible {
   depart?: true;
 }
 
-/** Une sortie vivante de la rencontre (`sortirDeLaRencontre`). LDB 17 l.31 ; #215 ; #237 */
-export interface FaitDeRetrait extends FaitSurUneCible {
-  genre: 'retrait';
-  raison: RaisonDuRetrait;
-  /** Un combattant de moins à la rencontre. */
-  valeur: -1;
-}
+/** Un combattant de plus (+1, `entreeEnPresence`) ou de moins, vivant (−1, `sortirDeLaRencontre`), à la rencontre, par sa
+ *  `raison`. LDB 17 l.31 ; LDB 47 l.29 ; #215 ; #237 */
+export type FaitDePresence = FaitSurUneCible & { genre: 'presence' } & (
+  | { valeur: 1; raison: RaisonDeLEntree }
+  | { valeur: -1; raison: RaisonDuRetrait }
+);
 
 /** Une mort constatée (`constaterDeces`). LDB 18 l.34 ; CRB 038 l.92 */
 export interface FaitDeMort extends FaitSurUneCible {
@@ -590,7 +590,7 @@ export interface FaitDActivites extends FaitSurUneCible {
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeNiveauDeCarriere
-  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDOuvrage | FaitDeDepot | FaitDePsychologie
+  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDePresence | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDOuvrage | FaitDeDepot | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
   | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute | FaitDAcquis | FaitDActivites;
 
@@ -696,6 +696,10 @@ export function sourceDuLot(ctx: { source?: EffectSource; label?: string }): Sou
 /** L'entrée du fait `f` sur `cible`, nommée comme le groupe la connaît (`nomDe`) ; `source`, ce qui applique son lot. */
 export const entreeDeFait = (cible: Pick<Combatant, 'id' | 'label'>, f: FaitApplique, source?: SourceDuFait): EntreeDuJournal =>
   ({ sorte: 'fait', fait: f, nom: nomDe(cible), ...(source !== undefined ? { source } : {}) });
+
+/** L'entrée de `c` dans la rencontre ouverte, pour `raison`, par `source` : le sort, le navire ou l'assaillant qui l'y met. */
+export const entreeEnPresence = (c: Combatant, raison: RaisonDeLEntree, source?: SourceDuFait): EntreeDuJournal =>
+  entreeDeFait(c, { genre: 'presence', cible: c.id, camp: campOf(c), raison, valeur: 1 }, source);
 
 /** Les faits de l'application `a`, dans leur ordre. */
 export const faitsDe = (a: readonly EntreeDuJournal[]): FaitApplique[] => a.flatMap((e) => (e.sorte === 'fait' ? [e.fait] : []));

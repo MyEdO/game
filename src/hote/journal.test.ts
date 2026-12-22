@@ -12,7 +12,7 @@ import {
   type Piste,
 } from '../engine/journal';
 import {
-  entreeDeFait,
+  entreeDeFait, entreeEnPresence,
   faitDeChargement,
   faitDAmelioration,
   faitDEquipage,
@@ -68,7 +68,7 @@ import type {
   SujetDuCamp,
 } from '../engine/journal';
 import type { CampsDuCoup, IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
-import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty, type RaisonDuRetrait } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty, type RaisonDeLEntree, type RaisonDuRetrait } from '../engine/types';
 import { constaterDeces, entiteDeLaCause } from '../engine/fortune';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import type { VainqueurOppose } from '../engine/tests';
@@ -977,6 +977,8 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
       `À la clôture de l’interlude : Cobaye gagne ${formatMoney(fromBrass(240))} (Effet).`],
     ['objet au prochain interlude', { sorte: 'differe', echeance: 'prochainInterlude', fait: { genre: 'possession', ...sur, objet: { custom: fixtureText('Épée du banc') }, valeur: 1 }, nom: fixtureText('Cobaye') },
       'Au prochain interlude : Cobaye obtient Épée du banc (Effet).'],
+    ['reconstitution dans 3 jours', { sorte: 'differe', echeance: { jours: 3 }, fait: { genre: 'presence', ...sur, raison: 'reconstitution', valeur: 1 }, nom: fixtureText('Cobaye') },
+      'Dans 3 jours : Cobaye se reconstitue (Effet).'],
   ])('%s', (_cas, e, texte) => {
     expect(redigerLEntree(e)).toBe(texte);
   });
@@ -1004,17 +1006,36 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
 });
 
 describe('le journal rédige la sortie vivante de la rencontre, raison par raison (LDB 17 l.31 ; #215 ; #237)', () => {
-  const RAISONS = { reddition: true, prise: true, destin: true, naufrage: true, firstBlood: true, repousse: true, fuite: true, finDInvocation: true } as const satisfies Record<RaisonDuRetrait, true>;
+  const RAISONS = { reddition: true, prise: true, destin: true, naufrage: true, firstBlood: true, repousse: true, fuite: true, finDInvocation: true, damnation: true, retourABord: true } as const satisfies Record<RaisonDuRetrait, true>;
   for (const raison of Object.keys(RAISONS) as RaisonDuRetrait[]) {
-    it(`${raison} : \`sortirDeLaRencontre\` émet exactement le fait de retrait, que le journal dit`, () => {
+    it(`${raison} : \`sortirDeLaRencontre\` émet exactement son fait, que le journal dit`, () => {
       const c = heros();
       const a: Applique = [];
       sortirDeLaRencontre(c, raison, null, a);
-      expect(a.map((e) => (e.sorte === 'fait' ? e.fait : e))).toEqual([{ genre: 'retrait', cible: 'h', camp: 'groupe', raison, valeur: -1 }]);
+      expect(a.map((e) => (e.sorte === 'fait' ? e.fait : e))).toEqual([{ genre: 'presence', cible: 'h', camp: 'groupe', raison, valeur: -1 }]);
       expect(c).toMatchObject({ outOfRencontre: true, exitReason: raison });
-      expect(redigerLEntree(a[0]!)).toBe(t(`journal.retrait.${raison}`, { name: 'Cobaye' }));
+      expect(redigerLEntree(a[0]!)).toBe(t(`journal.presence.${raison}`, { name: 'Cobaye' }));
     });
   }
+});
+
+describe('le journal rédige l’entrée dans la rencontre, raison par raison, par ce qui l’y met', () => {
+  const par = (libelle: string) => ({ libelle: fixtureText(libelle) });
+  it.each<[RaisonDeLEntree, SourceDuFait | undefined, string]>([
+    ['invocation', par('Sort du banc'), 'Cobaye entre dans la rencontre, par invocation (Sort du banc).'],
+    ['reconstitution', undefined, 'Cobaye se reconstitue (Effet).'],
+    ['renfort', par('La Mouette'), 'Cobaye monte à l’abordage depuis La Mouette.'],
+    ['assailli', par('Rats du banc'), 'Un membre de l’équipage est attaqué par Rats du banc : Cobaye.'],
+  ])('%s', (raison, source, texte) => {
+    const e = entreeEnPresence(heros(), raison, source);
+    expect(e).toEqual({ sorte: 'fait', fait: { genre: 'presence', cible: 'h', camp: 'groupe', raison, valeur: 1 }, nom: 'Cobaye', ...(source ? { source } : {}) });
+    expect(redigerLEntree(e)).toBe(texte);
+  });
+
+  it('la réserve d’abordage se compte à part (MDG 15 l.150)', () => {
+    expect(redigerLEntree(entreeDeCompte({ flux: 'combat', quoi: 'reserveDAbordage', navire: { id: 'n', nom: fixtureText('La Mouette') }, restant: 16 })))
+      .toBe('La Mouette : 16 marin(s) encore en réserve pour l’abordage.');
+  });
 });
 
 describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.92)', () => {
@@ -1210,6 +1231,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     ],
     zoneSansCible: [[{ motif: 'zoneSansCible' }, t('cf.zoneSansCible', { spell: 'Cobaye' })]],
     zoneSansPlace: [[{ motif: 'zoneSansPlace' }, t('cf.zonePersiste', { spell: 'Cobaye' })]],
+    invocationHorsRencontre: [[{ motif: 'invocationHorsRencontre' }, 'Cobaye : aucune rencontre où placer son invocation, sans effet.']],
     invocationSansCase: [[{ motif: 'invocationSansCase' }, 'Cobaye ne trouve aucune case libre pour son invocation.']],
     sansPersonneADesigner: [[{ motif: 'sansPersonneADesigner' }, 'Cobaye : aucune personne à désigner, sans effet.']],
     cibleAcquiseAbsente: [[{ motif: 'cibleAcquiseAbsente' }, 'Cobaye : aucune Cible retenue pour son Trait psychologique acquis, sans effet.']],

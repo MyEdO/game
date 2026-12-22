@@ -1310,6 +1310,8 @@ export type RaisonSansObjet =
   | { motif: 'zoneSansPlace' }
   /** Aucune case libre pour l'invocation. */
   | { motif: 'invocationSansCase' }
+  /** Une invocation sans rencontre où entrer. #6387 */
+  | { motif: 'invocationHorsRencontre' }
   /** Aucune personne à désigner. */
   | { motif: 'sansPersonneADesigner' }
   /** La Cible retenue pour un Trait psychologique acquis n'est pas l'une de celles offertes. ADE II 09 l.9, l.15 */

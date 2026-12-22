@@ -1070,7 +1070,9 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
     expect(etape).toMatchObject({ worldOwner: true, meta: { roleDuMembre: 'mousse' } });
     expect(etape.actorId).toBeUndefined();
     expect(draineCascade(get, 40, (e) => (e.kind === 'nombreDAttaquesSubies' ? 1 : undefined))).toContain('nombreDAttaquesSubies');
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain(t('eff.membreDuBordAttaque', { assaillant: 'Rats géants', role: 'Mousse' }));
+    expect(get().journal).toContainEqual(expect.objectContaining({
+      sorte: 'fait', nom: 'Mousse', source: { libelle: 'Rats géants' }, fait: expect.objectContaining({ genre: 'presence', camp: 'neutre', raison: 'assailli', valeur: 1 }),
+    }));
     expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([]);
   });
 

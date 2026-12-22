@@ -38,6 +38,7 @@ import type {
   LigneDeDR,
   LigneDeSource,
   ModLine,
+  RaisonDeLEntree,
   RaisonDuRetrait,
   Weapon,
 } from '../engine/types';
@@ -444,12 +445,13 @@ export interface DetailDeMort {
 
 /**
  * @contrat Vue
- * Le détail d'une conséquence de genre `retrait`. LDB 17 l.31 ; #215 ; #237
+ * Le détail d'une conséquence de genre `presence`. LDB 17 l.31 ; LDB 47 l.29 ; #215 ; #237
  */
-export interface DetailDuRetrait {
-  /** La raison de la sortie de rencontre : `reddition`, `prise`, `destin`, `naufrage`, `firstBlood`, `repousse`, `fuite`
-   *  ou `finDInvocation`. */
-  raison: RaisonDuRetrait;
+export interface DetailDePresence {
+  /** La raison de l'entrée dans la rencontre (`valeur` +1) : `invocation`, `reconstitution`, `renfort` ou `assailli` ; de la
+   *  sortie (`valeur` −1) : `reddition`, `prise`, `destin`, `naufrage`, `firstBlood`, `repousse`, `fuite`,
+   *  `finDInvocation`, `damnation` ou `retourABord`. */
+  raison: RaisonDeLEntree | RaisonDuRetrait;
 }
 
 /**
@@ -620,8 +622,8 @@ export type DetailDeConsequence =
   | DetailDIvresse
   /** Genre `mort`. */
   | DetailDeMort
-  /** Genre `retrait`. */
-  | DetailDuRetrait
+  /** Genre `presence`. */
+  | DetailDePresence
   /** Genre `jauge`. */
   | DetailDeJauge
   /** Genre `equipage`. */

@@ -9,7 +9,7 @@
  * si le lanceur est un héros (`kind: 'heros'`), ou pilotée par l'IA s'il est un ennemi — ou bien
  * HOSTILE (`allyOfCaster: false` — démons « pas sous votre contrôle »). Elle se dissipe au
  * franchissement de Round une fois sa durée écoulée, ou si le lanceur tombe (`despawnIfCasterDown`,
- * minions morts-vivants liés au sorcier). Hors combat : pas de grille → effet journalisé.
+ * minions morts-vivants liés au sorcier).
  */
 import type { Combatant } from '../engine/types';
 import type { PorteurDeFiche } from '../engine/statblock';
@@ -24,17 +24,15 @@ import { sortirDeLOrdre } from './combatFlow';
 import { spawnEnemy, traitsDeLIndividu } from './monde/spawn';
 import { grantTrait } from '../engine/grantedTraits';
 import { resolveFormula, type GameOp } from '../engine/ops';
-import type { Applique } from '../engine/faits';
+import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
 import { indiceSurLeProfil, slBonus, type DrsDuCtx } from '../engine/formule';
 import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { RNG } from '../engine/dice';
-import { t } from '../i18n';
 import { chebyshev } from '../engine/grid';
 import { mirrorPools } from '../engine/advantagePool';
 import { nomDe } from '../engine/nom';
-import { entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { refLabel } from '../data/schemas/catalogue/libelles';
 
 /** Descripteur d'invocation = la charge utile de l'op `summon` du Flow (donnée éditable du sort) ;
  *  le discriminant `op` est superflu pour cette fonction dédiée → l'op complète s'assigne quand même. */
@@ -96,18 +94,17 @@ export interface SummonOpts extends DrsDuCtx {
 }
 
 /**
- * Invoque la/les créature(s) de `summon` près du lanceur. Mute la bataille (combatants + ordre),
- * renvoie le journal. Hors combat : journalisé (rien posé sur la grille).
+ * Invoque la/les créature(s) de `summon` près du lanceur : mute la bataille (combattants et ordre) et rend l'entrée en
+ * rencontre de chacune, sous le sort qui l'invoque. Hors rencontre, ou sans case libre, rien n'est posé et l'entrée le dit.
  */
 export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts): EntreeDuJournal[] {
   const porteur: PorteurDeFiche = 'porteur' in summon ? summon.porteur : { ref: summon.creature.id };
   const rng = opts.rng;
   const { battle, scene, catalogue: cat } = get();
-  const invoque = 'porteur' in summon ? nomDe(caster) : refLabel('creatures', summon.creature, undefined, cat);
   const count = Math.max(1, resolveFormula(summon.count, caster, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) + slBonus(opts, summon.countPerSL));
   const hostile = summon.allyOfCaster === false;
   if (!battle || !scene || !caster.pos) {
-    return [ligneDeTexte(t('summon.horsCombat', { name: nomDe(caster), n: count, label: invoque, tag: hostile ? t('summon.fragHostileHorsCombat') : '' }))];
+    return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];
   }
   // Camp : allié = même `kind` que le lanceur (contrôlé/IA selon son camp) ; hostile = camp opposé.
   const kind: Combatant['kind'] = hostile ? (caster.kind === 'heros' ? 'ennemi' : 'heros') : caster.kind;
@@ -138,9 +135,8 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   });
   set({ battle: { ...battle } });
   if (!placed.length) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase' })];
-  const name = nomDe(placed[0]);
-  const tag = hostile ? t('summon.fragHostile') : kind === 'heros' ? t('summon.fragAllies') : '';
-  return [ligneDeTexte(t('summon.summons', { name: nomDe(caster), n: placed.length, label: name, tag }))];
+  const source = sourceDuLot({ ...(opts.spellId ? { source: { kind: 'sort', id: opts.spellId } } : {}), ...(opts.label ? { label: opts.label } : {}) });
+  return placed.map((c) => entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source));
 }
 
 /**

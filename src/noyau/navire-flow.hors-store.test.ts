@@ -925,7 +925,10 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
     expect(coque().crewIds!.length).toBe(aBord + vague);
     expect(coque().reserveDAbordage!.restant).toBe(24 - 2 * vague);
     expect(coque().exitReason).toBeUndefined();
-    expect(JSON.stringify(get().battle!.log)).toContain(t('crew.vagueDAbordage', { ship: nomDe(coque()), n: vague, restant: 24 - 2 * vague }));
+    const montes = coque().crewIds!.slice(aBord);
+    expect(faitsDuJournal(get().battle!.log, 'presence').map((e) => e.fait), 'chaque marin monté, une fois')
+      .toEqual(montes.map((cible) => ({ genre: 'presence', cible, camp: 'hostile', raison: 'renfort', valeur: 1 })));
+    expect(get().battle!.log).toContainEqual(expect.objectContaining({ entree: entreeDeCompte({ flux: 'combat', quoi: 'reserveDAbordage', navire: { id: coque().id, nom: nomDe(coque()) }, restant: 24 - 2 * vague }) }));
   });
 
   it('abordage d’un navire à ponts : chaque vague monte sur les cases libres de ses ponts (#6523)', () => {
@@ -1498,7 +1501,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136-139, l.142-143, l
   const enMer = () => set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0], { cadence: 'jourParJour' })! });
   const ennemis = () => get().battle!.combatants.filter((c) => c.kind === 'ennemi');
   const aDemi = (c: Combatant) => { c.wounds = { ...c.wounds, current: Math.floor(c.wounds.max / 2) }; };
-  const retraits = () => faitsDuJournal(get().battle!.log, 'retrait');
+  const retraits = () => faitsDuJournal(get().battle!.log, 'presence');
 
   it('la donnée porte la RAW : Triton et son issue au 1d10, les monstres du livre repoussés à la moitié de leurs Blessures', () => {
     const combat = (id: string, nombre = 1, extra: object = {}) => ({ op: 'combatEnMer', adversaire: { id, nombre, ...extra }, repousseAPct: 50 });
@@ -1586,7 +1589,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136-139, l.142-143, l
     expect(a.outOfRencontre).toBe(true);
     expect(a.exitReason).toBe('repousse');
     expect(b.outOfRencontre).toBeFalsy();
-    expect(retraits()).toEqual([{ kind: 'detail', fait: { genre: 'retrait', cible: a.id, camp: 'hostile', raison: 'repousse', valeur: -1 } }]);
+    expect(retraits()).toEqual([{ kind: 'detail', fait: { genre: 'presence', cible: a.id, camp: 'hostile', raison: 'repousse', valeur: -1 } }]);
     aDemi(b);
     c.dead = true;
     expect(checkBattleOver(get, set)).toBe(true);

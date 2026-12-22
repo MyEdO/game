@@ -818,6 +818,9 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     banc.getState().jetValider('cascade');
     return { banc, H, membre: () => garanti(membre, 'membre', 'membre de la série') };
   }
+  /** Les entrées et sorties de `cible` au `journal` : variation, raison, nom, et ce qui l'y met. */
+  const presences = (journal: readonly EntreeDuJournal[], cible: string) => journal.flatMap((e) =>
+    (e.sorte === 'fait' && e.fait.genre === 'presence' && e.fait.cible === cible ? [[e.fait.valeur, e.fait.raison, e.nom, e.source?.libelle]] : []));
   const bandeDeLEquipage = (banc: Banc) => banc.getState().pendingCascade?.participants.find((x) => x.kind === 'maladieDeLEquipage');
 
   it('le membre tiré au registre prend le profil de son rôle, en camp `pnj`, nommé par son rôle ; la série le frappe, le groupe intact (MDG 15 l.161 ; MDG 14 l.305-380)', () => {
@@ -827,7 +830,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     const s = banc.getState();
     expect(s.serieSubie).toBeNull();
     expect(s.party).toEqual([H]);
-    expect(s.journal.map((e) => texteDe(e)).join('\n')).toContain(t('eff.membreDuBordAttaque', { assaillant: 'Rats géants', role: 'Timonier' }));
+    expect(presences(s.journal, membre().id)).toEqual([[1, 'assailli', 'Timonier', 'Rats géants'], [-1, 'retourABord', 'Timonier', undefined]]);
     expect(s.journal.filter((e) => e.sorte === 'sansObjet')).toEqual([]);
   });
 
@@ -886,7 +889,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     expect(membre().dead).toBeFalsy();
     const s = banc.getState();
     expect(s.vessel).toMatchObject({ crew: [{ roleId: 'timonier', count: 15 }] });
-    expect(s.journal.map((e) => texteDe(e)).join('\n')).toContain(t('eff.membreDuBordRevient', { role: 'Timonier' }));
+    expect(presences(s.journal, membre().id)).toEqual([[1, 'assailli', 'Timonier', 'Rats géants'], [-1, 'retourABord', 'Timonier', undefined]]);
   });
 
   // Navigateur : profil « Officier » sans Armure, MDG 14 l.342-353 ; LDB 63 l.30.

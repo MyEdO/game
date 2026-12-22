@@ -242,7 +242,7 @@ import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCasca
 import { premierOffert, sorteSemee } from '../data/schemas/catalogue/semences';
 import { designeGaranti, sujetDeLaVoie } from './ligneDeJet';
 import { waterExposureDe, sourceExposureMod, autoExposureMods, drawWaterDisease, isWounded } from '../engine/waterExposure';
-import { causeDeLaMortLente, inDeathCondition, isOutOfAction, hasCondition, COND } from '../engine/conditions';
+import { causeDeLaMortLente, inDeathCondition, isOutOfAction, hasCondition, COND, sortirDeLaRencontre } from '../engine/conditions';
 import { campOf } from '../engine/relations';
 import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { touchActors } from './combatOrParty';
@@ -1424,8 +1424,9 @@ export function rendreALEquipage(get: Get, set: SetFn, membre: Combatant, poste:
     get().ecrireAuJournal([...a, ...perdreUnMembreDuBord(get, set, poste)]);
     return;
   }
-  const role = refLabel('crewRoles', { id: poste.roleId }, undefined, cat);
-  get().ecrireAuJournal(ligneDeTexte(t('eff.membreDuBordRevient', { role })));
+  const sortie: Applique = [];
+  sortirDeLaRencontre(membre, 'retourABord', null, sortie, cat);
+  get().ecrireAuJournal(sortie);
   exposerLEquipage(get, set, equipageABord(get, set), membre.diseaseExposure ?? []);
 }
 

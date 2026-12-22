@@ -341,7 +341,7 @@ it('dissipe au round suivant selon la Mort Subite du catalogue de la bataille', 
       attribution: echue.misHorsDeCombatPar,
     };
   };
-  const retrait = (cible: string) => ({ genre: 'retrait', cible, camp: 'hostile', raison: 'finDInvocation', valeur: -1 });
+  const retrait = (cible: string) => ({ genre: 'presence', cible, camp: 'hostile', raison: 'finDInvocation', valeur: -1 });
   const maintenue = {
     combattants: ['lanceur', 'liee'], ordre: ['lanceur', 'liee'], ordreDeBase: ['lanceur', 'liee'],
     retraits: [retrait('echue')], attribution: null,

@@ -83,7 +83,7 @@ function jouerLaDeroute(banc: Banc, de: number): CascadeStep {
 }
 
 const fuyards = (banc: Banc): string[] => banc.getState().battle!.combatants.filter((c) => c.exitReason === 'fuite').map((c) => c.id);
-const retraits = (banc: Banc) => faitsDuJournal(banc.getState().battle!.log, 'retrait');
+const retraits = (banc: Banc) => faitsDuJournal(banc.getState().battle!.log, 'presence');
 
 describe('la déroute d’une bande adverse (MSRC 14 l.163-165 ; AU1 10 l.387)', () => {
   it('un quart tombé, Test raté : la bande fuit, à 0 Blessure comprise, et perd', () => {
@@ -92,7 +92,7 @@ describe('la déroute d’une bande adverse (MSRC 14 l.163-165 ; AU1 10 l.387)',
     abattre(banc, ids[0]!);
     jouerLaDeroute(banc, 100);
     expect(fuyards(banc)).toEqual(ids);
-    expect(retraits(banc).map((r) => r.fait), 'un retrait par fuyard').toEqual(ids.map((cible) => ({ genre: 'retrait', cible, camp: 'hostile', raison: 'fuite', valeur: -1 })));
+    expect(retraits(banc).map((r) => r.fait), 'un retrait par fuyard').toEqual(ids.map((cible) => ({ genre: 'presence', cible, camp: 'hostile', raison: 'fuite', valeur: -1 })));
     draineEtLit(banc.getState);
     expect(banc.getState().battle!.over).toBe('victoire');
   });
@@ -114,7 +114,7 @@ describe('la déroute d’une bande adverse (MSRC 14 l.163-165 ; AU1 10 l.387)',
     abattre(banc, ids[1]!);
     expect(etapeDeDeroute(banc)).toBeUndefined();
     expect(fuyards(banc)).toEqual([ids[2]]);
-    expect(retraits(banc), 'le retrait du fuyard, au kind fuite').toEqual([{ kind: 'fuite', fait: { genre: 'retrait', cible: ids[2], camp: 'hostile', raison: 'fuite', valeur: -1 } }]);
+    expect(retraits(banc), 'le retrait du fuyard, au kind fuite').toEqual([{ kind: 'fuite', fait: { genre: 'presence', cible: ids[2], camp: 'hostile', raison: 'fuite', valeur: -1 } }]);
     draineEtLit(banc.getState);
     expect(banc.getState().battle!.over).toBe('victoire');
   });

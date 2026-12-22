@@ -125,7 +125,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     const cogue = ship('cogue-duel');
     cogue.wounds = { ...cogue.wounds, current: Math.floor(cogue.wounds.max / 2) };
     checkBattleOver(banc.getState, banc.setState);
-    expect(faitsDuJournal(banc.getState().battle!.log, 'retrait')).toEqual([{ kind: 'detail', fait: { genre: 'retrait', cible: 'cogue-duel', camp: 'hostile', raison: 'reddition', valeur: -1 } }]);
+    expect(faitsDuJournal(banc.getState().battle!.log, 'presence')).toEqual([{ kind: 'detail', fait: { genre: 'presence', cible: 'cogue-duel', camp: 'hostile', raison: 'reddition', valeur: -1 } }]);
   });
 
   it('IA DE COQUE (runShipAI) : cogue alignée & à portée → BORDÉE décidée et résolue ; la coque joueur perd des Blessures ssi le Test d’équipage réussit', () => {
