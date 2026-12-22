@@ -2722,5 +2722,96 @@
     ],
     "condition": true,
     "persistsAfterCombat": true
+  },
+  {
+    "id": "panique",
+    "type": "etats",
+    "label": "Paniqué",
+    "desc": "Cet État est conçu pour être utilisé dans les cas où les Personnages sont confrontés à un phénomène perturbant, mais qui ne présente pas de menace susceptible de leur infliger l'État *Brisé*.\n\nUn Personnage reçoit cet État quand il rate un Test de **Calme** dans un environnement sinistre ou dans une situation inquiétante. Il peut aussi devenir Paniqué après avoir été intimidé. Un Personnage *Paniqué* gagne +10 sur ses Tests de Perception, car il fait davantage attention à la moindre planche qui craque ou ombre suspecte, mais tous ses autres Tests subissent une pénalité de –10, car il a du mal à se concentrer.\n\nCet État ne se cumule pas : soit vous êtes *Paniqué*, soit vous ne l'êtes pas. Il est retiré si le Personnage reçoit un État *Brisé* ou une fois que le phénomène déstabilisant est passé. Si la présence dérangeante persiste pendant longtemps, le Personnage peut effectuer un Test de **Calme Accessible (+20)** toutes les demi-heures pour retirer l'État.\n\nToute Compétence, sort ou autre effet capable de retirer l'État *Brisé* retire également l'État *Paniqué*.",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 151,
+      "note": "EER 084 l.79-85"
+    },
+    "maison": "La demi-heure du Test de Calme se compte en 30 Rounds depuis la pose : un Round avance l’horloge du jeu d’une minute (`TIME_COST.combatRound`), en combat comme hors combat.",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 10,
+        "skills": [
+          {
+            "id": "perception"
+          }
+        ]
+      },
+      {
+        "op": "testMod",
+        "amount": -10,
+        "exceptSkills": [
+          {
+            "id": "perception"
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onGainCondition",
+        "condition": "brise",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "removeCondition",
+                "id": {
+                  "id": "panique"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onRoundEnd",
+        "on": "soi",
+        "tousLes": 30,
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "accessible",
+            "label": "Récupération du Paniqué"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "removeCondition",
+                  "id": {
+                    "id": "panique"
+                  }
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "marqueCouleur": "#a08cc8"
   }
 ]

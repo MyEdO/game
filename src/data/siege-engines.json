@@ -351,6 +351,11 @@
         "book": "aux-armes",
         "page": 123,
         "quote": "Batterie tonnerre"
+      },
+      {
+        "book": "empire-en-ruine",
+        "page": 43,
+        "quote": "Canon Feu d'enfer"
       }
     ],
     "descRef": {
