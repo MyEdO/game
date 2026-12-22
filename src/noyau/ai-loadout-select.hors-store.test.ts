@@ -72,4 +72,23 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
     expect(weaponsOf(id)).toContain('melee');
     expect(weaponsOf(id)).not.toContain('distance');
   });
+
+  it('arme de tir refusée faute de Spécialisation → garde la mêlée ; déchargée → la dégaine pour la recharger (LDB 62 l.180, l.335)', () => {
+    const sansSpe = setup();
+    const ael = banc.getState().battle!.combatants.find((c) => c.id === sansSpe)!;
+    ael.skills = ael.skills.filter((s) => s.id !== 'projectiles');
+    runEnemyAI(banc.getState, banc.setState, sansSpe);
+    expect(weaponsOf(sansSpe)).toContain('melee');
+    expect(weaponsOf(sansSpe)).not.toContain('distance');
+
+    banc = ouvrirLeBanc();
+    const decharge = setup();
+    const porteur = banc.getState().battle!.combatants.find((c) => c.id === decharge)!;
+    const arbalete = itemFromTrappingById('arbalete', idsDeTest, undefined, undefined, CAT)!;
+    porteur.items = [...(porteur.items ?? []), arbalete];
+    porteur.skills = [...porteur.skills, { id: 'projectiles', spec: 'arbalete', characteristic: 'capacite-de-tir', advances: 10 }];
+    loadoutSetSlot(porteur, porteur.loadouts!.find((lo) => lo.id !== porteur.activeLoadoutId)!.id, 'main', arbalete.uid, CAT);
+    runEnemyAI(banc.getState, banc.setState, decharge);
+    expect(weaponsOf(decharge)).toContain('distance');
+  });
 });

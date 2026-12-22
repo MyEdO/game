@@ -6,7 +6,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { giveTrappingLabel, prisesDuTrapping, retirerLesUnites, unitesDuTrapping } from '../engine/items';
-import { add as moneyAdd, subtract as moneySub, canAfford, toBrass, toMoney, fromBrass, formatMoney, type Money } from '../engine/money';
+import { add as moneyAdd, subtract as moneySub, canAfford, toBrass, toMoney, fromBrass, type Money } from '../engine/money';
 import { BOURSE_TRAPPING_ID, bourseInstanceOf, bourseOf, withBourseMoney } from '../engine/bourse';
 import { compteOuvert, compterLaDepense, MOTIFS_DE_DEPENSE, trainDeVieCompte, type MotifDeDepense, type TrainDeVie } from '../engine/trainDeVie';
 import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
@@ -14,7 +14,7 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { ecrireActeur, meneurDuMonde } from './monde/combatants';
 import { ecrireLesPorteurs } from './monde/carrier';
-import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type RefusDuCanal, type SourceDuFait } from '../engine/journal';
+import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import {
   compagnieParId,
   effectifDeLaCompagnie,
@@ -33,8 +33,9 @@ import { valeurLiee } from '../engine/formule';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { referentDeScene } from './navireOps';
 import { garanti } from '../lib/garanti';
-import { t, type MsgKey } from '../i18n';
 import { nomDe } from '../engine/nom';
+import { dataLabel } from '../data/schemas/dataLabel';
+import type { NomDeDonnee } from '../i18n/playerText';
 import { tableTotale } from '../lib/tableTotale';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { activitesNettes } from './verdictsDInterlude';
@@ -48,11 +49,10 @@ import { entrepriseDuHeros, montantDeLEtablissement, niveauxEffectifs } from './
 
 const ZERO_MONEY: Money = Object.freeze({ gold: 0, silver: 0, brass: 0 }); // #2097
 
-/** Refus d'une dépense de `cout` que la bourse PERSONNELLE du héros ne couvre pas : le message `cle` du
- *  geste (paramètres `name`, `cost`, et ceux que le geste ajoute), ou `null`. Verdict UNIQUE des dépenses
- *  sur la bourse d'un héros. */
-export function refusDeBourse(hero: Combatant, cout: Money, cle: MsgKey, params?: Parameters<typeof t>[1]): RefusDuCanal | null {
-  return bourseCouvre([hero], cout) ? null : t(cle, { ...params, name: nomDe(hero), cost: formatMoney(cout) });
+/** Refus d'une dépense de `cout` que la bourse PERSONNELLE du héros ne couvre pas : la raison `refus` du geste, sur le nom
+ *  du héros et ce coût, ou `null`. Verdict UNIQUE des dépenses sur la bourse d'un héros. */
+export function refusDeBourse(hero: Combatant, cout: Money, refus: (qui: NomDeDonnee, cout: Money) => RaisonDuRefus): RaisonDuRefus | null {
+  return bourseCouvre([hero], cout) ? null : refus(nomDe(hero), cout);
 }
 
 /** Somme des bourses des héros — SEULE source d'un affichage d'argent agrégé (il n'y a pas de bourse
@@ -170,7 +170,7 @@ export const prixHorsChoix = (s: Jeu, prix: Prix, preneurId?: string): PrixResol
 /** Pourquoi le prix résolu ne se paie pas : son montant (`refusDuMontant`), puis le premier de ses objets que les
  *  inventaires de ses porteurs ne couvrent pas (`refusDesObjets`), puis son fret que le lieu du groupe ne tient pas
  *  (`refusDuFret`) ; `null` s'il se paie. */
-export function refusDuPrix(s: EtatDesCompagnies & EtatDesObjets & EtatDuFret, prix: PrixResolu): RefusDuCanal | null {
+export function refusDuPrix(s: EtatDesCompagnies & EtatDesObjets & EtatDuFret, prix: PrixResolu): RaisonDuRefus | null {
   const refus = refusDuMontant(s, prix.montant, prix.cotisation);
   if (refus) return refus;
   const porteurs = porteursDeLaCotisation(s, prix.cotisation);
@@ -179,7 +179,7 @@ export function refusDuPrix(s: EtatDesCompagnies & EtatDesObjets & EtatDuFret, p
 
 /** Paie le prix résolu, son montant, ses objets (le journal dit le fait d'argent et de possession de chaque payeur, sous
  *  `source`, ce qui le fait payer) puis son fret, ou rend son refus sans rien débiter. MyEdO/game#6850 */
-export function payerLePrix(get: Get, set: Set, prix: PrixResolu, source: SourceDuFait | undefined): RefusDuCanal | null {
+export function payerLePrix(get: Get, set: Set, prix: PrixResolu, source: SourceDuFait | undefined): RaisonDuRefus | null {
   const refus = refusDuPrix(get(), prix);
   if (refus) return refus;
   const debits = payFromGroup(get, set, prix.montant, { motif: MOTIF_DU_PRIX }, prix.cotisation);
@@ -411,9 +411,9 @@ const nomDeLObjet = (s: EtatDesObjets, objet: string): string =>
 type EtatDesObjets = Pick<Jeu, 'campaignNarratif'> & Partial<CatalogueDeLaPartie>;
 
 /** Pourquoi les inventaires de `porteurs` ne paient pas `nombre` unités du trapping `objet` ; `null` s'ils les paient. */
-function refusDesObjets(s: EtatDesObjets, porteurs: readonly Combatant[], objet: string, nombre: number): RefusDuCanal | null {
+function refusDesObjets(s: EtatDesObjets, porteurs: readonly Combatant[], objet: string, nombre: number): RaisonDuRefus | null {
   const stock = unitesDuTrapping(porteurs, objet);
-  return stock < nombre ? t('eff.paiementEnObjetsRefuse', { item: nomDeLObjet(s, objet), n: nombre, stock }) : null;
+  return stock < nombre ? { motif: 'paiementEnObjetsRefuse', objet: dataLabel(nomDeLObjet(s, objet)), n: nombre, stock } : null;
 }
 
 /** Prend `nombre` unités du trapping `objet` dans les inventaires de `porteurs`, dans leur ordre, chacun jusqu'à son stock,

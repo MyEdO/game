@@ -5,7 +5,7 @@
  * compose aussi dans le catalogue de la partie ouverte.
  */
 import {
-  refusDit,
+  humanizeRefus,
   blessuresAuxArmesOffertes,
   coeurDeLaPartie,
   DIFFICULTY_NAMES,
@@ -29,6 +29,7 @@ import {
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { t } from '../i18n';
+import { garanti } from '../lib/garanti';
 import type { Stockage } from '../lib/stockage';
 import { entite, ligne, type Bouton, type Element, type Entite, type Ligne, type Ton, type ZoneDuKit } from './elements';
 import { reglerUnePreference } from './preferences';
@@ -221,7 +222,7 @@ function domaineEnEntite(groupe: string, offertes: readonly OptionalRule[], surc
  *  cœur, qui n'offre que ses règles (`regleOffertePour`), `null` sans partie, où valent les règles `regles` de l'hôte. */
 export function zonesDesReglages(stockage: Stockage | null, regles: Readonly<Record<string, RuleValue>>, etat: Pick<JeuDuNoyau, 'battle' | 'net' | 'catalogue'> | null): ZonesDesReglages {
   const verrou = reglesMaisonMutables(etat ?? { battle: null, net: initialNet() });
-  const refus = verrou.mutable ? null : refusDit(verrou.reason, etat?.catalogue);
+  const refus = verrou.mutable ? null : humanizeRefus(verrou.reason, etat?.catalogue);
   const surcharges = etat?.catalogue.composition.regles ?? regles;
   const offertes = reglesOffertes(etat?.catalogue ?? null);
   const groupes = [...new Set(offertes.map((r) => r.group))];
@@ -273,8 +274,10 @@ export function jouerUnReglage<R>(
   if (refus !== null) return refuser('validation', refus);
   const conforme = valeurConforme(regle, valeur);
   if (geste.type === 'regle' && !conforme) return refuser('validation', t('refus.valeurNonConforme', { valeur: JSON.stringify(valeur), id: regle.id }));
+  const verrou = reglesMaisonMutables(partie?.etat() ?? { battle: null, net: initialNet() });
+  if (!verrou.mutable) return refuser('regle', humanizeRefus(verrou.reason, partie?.etat().catalogue));
   const reglees = geste.type === 'retablir'
     ? remettreUneRegleMaison(stockage, regles, partie, regle.id)
     : reglerUneRegleMaison(stockage, regles, partie, regle.id, valeur as RuleValue);
-  return { regles: reglees ?? refuser('regle', refusDit(reglesMaisonMutables(partie?.etat() ?? { battle: null, net: initialNet() }).reason, partie?.etat().catalogue)), reprise: null };
+  return { regles: garanti(reglees, regle.id, 'règles réglées'), reprise: null };
 }

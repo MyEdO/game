@@ -45,10 +45,17 @@ export function estAmarree(battle: Pick<BattleState, 'combatants' | 'amarrages'>
   return (battle.amarrages ?? []).some((a) => (a.coque === coque || a.cible === coque) && tientSesCoques(battle, a));
 }
 
-/** Le lanceur `id` tient-il sa ligne : sa corde entière, les coques séparées ? MSRC 14 l.159 */
-export function tientSaLigne(battle: Pick<BattleState, 'combatants' | 'amarrages'>, id: string): boolean {
-  return (battle.amarrages ?? []).some((a) => !a.reunies && a.cordes.some((c) => c.lanceur === id && tient(battle, c.corde)));
-}
+/** Les lignes que tiennent leurs lanceurs : chaque corde entière, les coques séparées. MSRC 14 l.159 */
+const lignesTenues = (battle: Pick<BattleState, 'combatants' | 'amarrages'>): Amarrage['cordes'] =>
+  (battle.amarrages ?? []).flatMap((a) => (a.reunies ? [] : a.cordes.filter((c) => tient(battle, c.corde))));
+
+/** Le lanceur `id` tient-il sa ligne (`lignesTenues`) ? MSRC 14 l.159 */
+export const tientSaLigne = (battle: Pick<BattleState, 'combatants' | 'amarrages'>, id: string): boolean =>
+  lignesTenues(battle).some((c) => c.lanceur === id);
+
+/** Le lanceur qui tient la ligne de la corde `corde` (`lignesTenues`), aucun sans elle. MSRC 14 l.159 */
+export const lanceurDeLaCorde = (battle: Pick<BattleState, 'combatants' | 'amarrages'>, corde: string): string | undefined =>
+  lignesTenues(battle).find((c) => c.corde === corde)?.lanceur;
 
 /** Les cases `x,y,z` d'une flottaison ou d'un pont de `navire`, lues dans une table de `provenanceDesNavires`. */
 const casesDe = (table: ReadonlyMap<string, string>, navire: string): Required<Pt>[] =>

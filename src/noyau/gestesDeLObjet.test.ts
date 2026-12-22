@@ -10,7 +10,6 @@ import { gestesDeLObjet } from './gestesDeLObjet';
 import { appraiseRefus, refusDeDetection } from './merchantFlow';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { itemLabel } from '../engine/items';
 import { etatInitialDuJeu, type Jeu } from './etat';
@@ -53,8 +52,8 @@ describe('les gestes d’un objet', () => {
     rosa.items!.find((i) => i.label === 'Pilon et Mortier')!.detectTriedBy = [rosa.id];
     const pilon = gestesDeLObjet(s, rosa.id, uid('Pilon et Mortier'))!;
     expect([pilon.evaluer, pilon.detecter?.refus]).toEqual([
-      { refus: t('mf.evaluationARetenter', { label: 'Pilon et Mortier', jours: 1 }), geste: { verbe: 'evaluerLObjet', args: [uid('Pilon et Mortier')] } },
-      t('mf.detectionDejaTentee', { label: 'Pilon et Mortier' }),
+      { refus: { motif: 'evaluationARetenter', objet: 'Pilon et Mortier', jours: 1 }, geste: { verbe: 'evaluerLObjet', args: [uid('Pilon et Mortier')] } },
+      { motif: 'detectionDejaTentee', objet: 'Pilon et Mortier' },
     ]);
     const veille = partie({ appraiseTriedDay: 2 });
     expect(gestesDeLObjet(veille.s, veille.rosa.id, veille.uid('Pilon et Mortier'))!.evaluer, 'tentée la veille, elle s’offre').toEqual({ refus: appraiseRefus(veille.s.party), geste: { verbe: 'evaluerLObjet', args: [veille.uid('Pilon et Mortier')] } });

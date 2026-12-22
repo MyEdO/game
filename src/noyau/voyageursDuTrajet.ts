@@ -5,6 +5,7 @@
  */
 import { stageAssignmentFromRoles } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
+import { MINUTES_PER_DAY } from '../engine/clock';
 import { isOutOfAction } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
@@ -23,7 +24,7 @@ export const marcheursDe = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: Vo
 
 /** L'état des Étapes d'un trajet, porté par `travelPlan` hors tour et par son `TrajetDuTour` au tour. EDOC 08 l.9, l.90 ;
  *  EDOC 09 l.21 */
-export type EtatDEtape = Pick<NonNullable<Jeu['travelPlan']>, 'etapes' | 'etapesOuvertes' | 'postes' | 'stage' | 'extendedProgress' | 'diseasesAtStart'>;
+export type EtatDEtape = Pick<NonNullable<Jeu['travelPlan']>, 'etapes' | 'etapesOuvertes' | 'postes' | 'stage' | 'extendedProgress' | 'diseasesAtStart' | 'vivresGates'>;
 
 /** Le trajet d'Étapes des voyageurs : l'état de ses Étapes, sa route (`routeId`) et sa longueur (`km`), celles du plan hors
  *  tour, dérivées de la route du `TrajetDuTour` au tour. */
@@ -58,6 +59,28 @@ function avecLEtatDEtape(s: Jeu, voyageurs: VoyageursDuTrajet, changer: (e: Etat
 /** Écrit l'état des Étapes des `voyageurs`, passé par `changer` : l'écrivain unique de la chaîne d'Étape. */
 export const ecrireLEtatDEtape = (set: Set, voyageurs: VoyageursDuTrajet, changer: (e: EtatDEtape) => EtatDEtape): void =>
   set((s: Jeu) => avecLEtatDEtape(s, voyageurs, changer));
+
+/** La minute, comptée du départ, où les heures marchées (`heuresMarchees`, `noyau/tourDeCampagne.ts`) à `H` heures par jour
+ *  atteignent `heures` : l'arrivée d'un départ, d'un trajet au nombre d'Étapes changé et du vaincu qui rebrousse chemin. PUR. */
+export function minuteDeMarche(heures: number, H: number): number {
+  const jours = Math.max(0, Math.ceil(heures / H - 1e-9) - 1);
+  return jours * MINUTES_PER_DAY + Math.round((heures - jours * H) * 60);
+}
+
+/** Change de `n` le nombre d'Étapes du trajet des `voyageurs`, au minimum 1. Au tour de campagne, ses heures de marche
+ *  suivent dans le même rapport, son rang d'Étape gardé, et son arrivée avec elles. EDOC 08 l.27 ; Lustria 83 l.17, l.122, l.127 */
+export function changerLesEtapes(set: Set, voyageurs: VoyageursDuTrajet, n: number): void {
+  set((s: Jeu) => {
+    const etapes = garanti(trajetDEtape(s, voyageurs)?.etapes, 'etapes', 'Étapes du trajet');
+    const apres = Math.max(1, etapes + n);
+    const compte = avecLEtatDEtape(s, voyageurs, (e) => ({ ...e, etapes: apres }));
+    if (voyageurs === 'groupe') return compte;
+    const tour = garanti(compte.tourDeCampagne ?? undefined, voyageurs.compagnie, 'tour de campagne');
+    const tr = garanti(tour.trajets[voyageurs.compagnie], voyageurs.compagnie, 'trajet de la compagnie');
+    const heures = (tr.heures * apres) / etapes;
+    return { tourDeCampagne: { ...tour, trajets: { ...tour.trajets, [voyageurs.compagnie]: { ...tr, heures, arrivee: tr.depart + minuteDeMarche(heures, tr.H) } } } };
+  });
+}
 
 /** Clés `<idPorteur>|<idMaladie>` des maladies que portent les `voyageurs` et leurs bêtes (`betesHorsRencontre`) :
  *  l'empreinte de départ d'un trajet. EDOC 09 l.21 */

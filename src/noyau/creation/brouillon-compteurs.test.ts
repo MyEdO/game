@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   newDraft, withSpecies, withCareer, avecLeJetDeCarriere, rerollDraftChars, gainDuProchainJet, gainDeLaMethode,
-  repartition, bornesDuCompteur, withCompteur, valeurDuCompteur, etapeDeRang, stepIds, skillsSubDone, speciesSkillTier,
+  repartition, bornesDuCompteur, withCompteur, valeurDuCompteur, etapeDeRang, stepIds, refusDuSousEcran, speciesSkillTier,
   speciesSkillRefs, withSpeciesSkillTier, careerSkillEntries, careerCharKeys, validateStep,
 } from './brouillon';
 import { memeSpecialisation } from '../../data/schemas/grammaire/ref';
@@ -55,7 +55,7 @@ describe('compteurs d’allocation de l’assistant', () => {
 
   it('la validation de l’étape Caractéristiques lit les mêmes répartitions', () => {
     const d = avecLesFaces(pret());
-    expect(validateStep(d, 'chars', cat)).toBe('Répartissez 5 Augmentations sur les Caractéristiques de carrière (actuel : 0).');
+    expect(validateStep(d, 'chars', cat)).toEqual({ motif: 'augmentationsDeCaracteristiques', n: 5, actuel: 0 });
   });
 });
 
@@ -88,9 +88,9 @@ describe('état de l’assistant', () => {
 
   it('sous-écran de l’étape 5 soldé', () => {
     const d = { ...brouillonAuxJets(newDraft(4242, cat), 'skills', cat), skillAdvances: {} };
-    expect(skillsSubDone(d, 'race', cat)).toBe(true);
-    expect(skillsSubDone(d, 'career', cat)).toBe(false);
-    expect(skillsSubDone(pret(), 'race', cat)).toBe(false);
+    expect(refusDuSousEcran(d, 'race', cat)).toBeNull();
+    expect(refusDuSousEcran(d, 'career', cat)).toEqual({ motif: 'augmentationsDeCarriere', n: 40, actuel: 0 });
+    expect(refusDuSousEcran(pret(), 'race', cat)).toEqual({ motif: 'competencesDEspece', plus5: 3, plus3: 3 });
   });
 
   it('palier d’espèce d’une Compétence de carrière désignée', () => {

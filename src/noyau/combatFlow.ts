@@ -63,6 +63,7 @@ import {
   type ModificateursDuTest,
   avecDR,
 } from '../engine/types';
+import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { brasDeLaMain } from '../engine/localisations';
 import { battleRng } from './battleRng';
 import {
@@ -114,7 +115,6 @@ import {
   rollGrappleForce,
   GRAPPLE_TEST_CTX,
   assertAttackWeapon,
-  hitLocationByShape,
   locationLabel,
   lancerDeLaSecondeMain,
   woundsFromHit,
@@ -294,7 +294,6 @@ import {
   runMultiplier,
   isSkittishMount, immuneToSpellDomain, traitALaCapacite,
 } from '../engine/traits/dispatch';
-import { isRation } from '../engine/provisions';
 import {
   toucheParLIncantation,
   type IncantationDuProjectile,
@@ -520,6 +519,7 @@ import {
   REACH_IDS,
   retirerLesUnites,
   mainLibrePour,
+  isRation,
 } from '../engine/items';
 import { crochetDuSol, lacherAuSol, lacherLeBouclierDuBinome } from './objetsAuSol';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
@@ -581,7 +581,16 @@ import { domainOnHitEffects, domainCasterOps, isSorceryDomain, domainEnvironment
 import { decayZones, discTiles, entreeDeZone, wallTiles, clampZoneTiles, resolveZoneMeters, casesDeLaZdE, casesCouvrent, type BattleZone } from './monde/zones';
 import { carryOverState, entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
 import { auteurDeLaCause, constaterDeces } from '../engine/fortune';
-import { expositionDue, applyContraction, symptomeALaCapacite, diseaseDefs, type PorteurDeMaladies } from '../engine/disease';
+import {
+  expositionDue,
+  applyContraction,
+  symptomeALaCapacite,
+  diseaseDefs,
+  epreuveDeContraction,
+  sujetDeContraction,
+  type EpreuveDeMaladie,
+  type PorteurDeMaladies,
+} from '../engine/disease';
 import {
   resolveCritique,
   jeuDeCritique,
@@ -1037,7 +1046,6 @@ import {
   type EntreeDuJournal,
   entreeDeJalon,
   type RaisonDuRefus,
-  type RefusDuCanal,
 } from '../engine/journal';
 import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
@@ -1265,7 +1273,8 @@ function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w:
   if (!weaponLoaded(active, w)) return { motif: 'armeARecharger', ...tir };
   const resolveTrapping = objetDuNarratif(get().campaignNarratif, catalogueDu(get()));
   const munition = libelleMunitionRequise(resolveTrapping, w, catalogueDu(get()));
-  if (tireSesMunitions(active) && munition !== undefined && !loadedAmmo(resolveTrapping, active, w, catalogueDu(get()))) {
+  // Un PNJ tire sans munition notée à sa fiche. LDB 85 l.9 ; MyEdO/game#7417
+  if (estUnHeros(active) && munition !== undefined && !loadedAmmo(resolveTrapping, active, w, catalogueDu(get()))) {
     return { motif: 'sansMunition', arme: tir.arme, munition };
   }
   return null;
@@ -3112,7 +3121,7 @@ export function applyCriticalToTarget(
   // §4bis) ; un critique purement ennemi↔ennemi reste au journal/bandeau (les lignes sont déjà dans `log`).
   const heroConcerned = target.kind === 'heros' || ctx?.attackerKind === 'heros';
   if (!suppressReveal && heroConcerned) {
-    pushReveal(set, {
+    pushReveal(get, set, {
       kind: 'critique', title: tr(estUnCoupCritique(origine) ? 'step.coupCritique' : 'step.blessureCritique'), dice: crit.roll, lines: revealLines, subjectId: target.id,
       ...(origine ? { origine } : {}),
       actorId: ctx?.attackerId, weapon: ctx?.weapon,
@@ -3175,7 +3184,7 @@ export function applyHullCriticalToTarget(
   const heroConcerned = target.kind === 'heros' || ctx?.attackerKind === 'heros'
     || crew.some((c) => c.kind === 'heros');
   if (!suppressReveal && heroConcerned) {
-    pushReveal(set, {
+    pushReveal(get, set, {
       kind: 'critique', title: tr('step.critiqueNavire'), dice: 0, lines: lignesDuCritique.filter((l) => l.sorte !== 'fait'),
       subjectId: target.id, actorId: ctx?.attackerId, weapon: ctx?.weapon,
     }, { faits: faitsDe(lignesDuCritique) });
@@ -3344,16 +3353,17 @@ function applyCritAndFinalize(
  * porteur qu'AUCUN siège humain ne tient. Un ennemi sous siège MJ reçoit l'étape Dévier/Subir comme un héros.
  */
 function autoDeviate(
-  set: SetFn, target: Combatant, location: HitLocation,
-  ctx: { attackerId?: string; weapon?: string }, roll: number, log: EntreeDuJournal[], heroConcerned: boolean, cat: Catalogue,
+  get: Get, set: SetFn, target: Combatant, location: HitLocation,
+  ctx: { attackerId?: string; weapon?: string }, roll: number, log: EntreeDuJournal[], heroConcerned: boolean,
 ): boolean {
+  const cat = get().catalogue;
   if (!regleActive('combat-deviation-critique', cat)) return false;
   if (!deviatableArmourAt(target, location, cat)) return false;
   const armure = damageArmour(target, location, cat);
   if (!armure) return false;
   log.push(entreeDeFait(target, armure));
   if (heroConcerned)
-    pushReveal(set, {
+    pushReveal(get, set, {
       kind: 'critique', title: tr('cf.titreDuCritiqueDevie'), dice: roll,
       lines: [],
       subjectId: target.id, actorId: ctx.attackerId, weapon: ctx.weapon,
@@ -3475,7 +3485,7 @@ export function applyCoupCritiqueSec(
   const c2: DeviationCtx = { ...ctx, attackerKind: auteur?.kind, critTwice: gardeDuCritique(auteur, ctx.weaponObj, cat) };
   const deviable = regleActive('combat-deviation-critique', cat) && deviatableArmourAt(victim, loc, cat);
   if (deviable && !tenuParUnHumain(get(), victim.id)) {
-    if (autoDeviate(set, victim, loc, ctx, roll, log, heroConcerned, cat)) { breakBacleArmour(victim, loc, log, cat); return; }
+    if (autoDeviate(get, set, victim, loc, ctx, roll, log, heroConcerned)) { breakBacleArmour(victim, loc, log, cat); return; }
   } else if (deviable) {
     // Porteur blindé TENU : on SUSPEND pour son choix Dévier/Subir (étape `self`, Critique « sec » pré-tiré).
     const { crit } = resolveCritSeverity(victim, loc, 0, c2.critTwice, undefined, { get, choisit: c2.attackerId });
@@ -3775,7 +3785,7 @@ function appliquerLesCritiques(a: ApplicationDesCritiques): { lancerDuTableau?: 
     // Les faits de la décision de rang `i` vont au rang `i` de la reprise (`recueillirLaReprise`).
     if (faitsDeLaReprise) faitsDeLaReprise.rang = i;
     const devie = decision.deviation === 'devier' && (decision.auto
-      ? autoDeviate(a.set, target, lieu, { attackerId: ctx.attackerId, weapon: ctx.weapon }, a.roll, log, heroConcerne, cat)
+      ? autoDeviate(a.get, a.set, target, lieu, { attackerId: ctx.attackerId, weapon: ctx.weapon }, a.roll, log, heroConcerne)
       : devierALaReprise(target, lieu, log, cat));
     if (!devie) {
       // « Subir » applique LA Blessure déjà montrée, sans la re-révéler ; le Critique d'une fenêtre sans voies
@@ -6756,7 +6766,7 @@ function contreLanceurDOffice(membres: readonly Combatant[], cat: Catalogue): Co
 /** Le jet du Contre-sort uni que composent les `participants` parmi `membres` (`composerLeJet`), ou son refus : aidants du
  *  même Domaine non hostiles (`soutenuPartners`), sans l'adjacence de LDB 12 l.196, arbitrage [entériné 2026-08-04] #1042.
  *  LDB 12 l.187-198 ; LDB 46 l.162 */
-function contreSortUni(membres: readonly Combatant[], participants: readonly string[], cat: Catalogue): JetDuGroupe | { refus: RefusDuCanal } {
+function contreSortUni(membres: readonly Combatant[], participants: readonly string[], cat: Catalogue): JetDuGroupe | { refus: RaisonDuRefus } {
   const porte = candidatsDuTest({
     membres,
     eligible: (aidant, jeteur) => soutenuPartners(jeteur, [aidant], cat).length > 0,
@@ -6776,7 +6786,7 @@ export function counterspellActors(s: Jeu, candidats: readonly { id: string }[])
  *  partage son Domaine sans lui être hostile (`soutenuPartners`, LDB 46 l.162), ou les candidats déjà unis et lui ne
  *  composent pas le jet (`composerLeJet`, LDB 12 l.189, l.195-198). Lu par l'étape de déclaration du Contre-sort
  *  (`pousserLaSuiteDuContreSort`), dont l'option `soutenu` porte ce refus. */
-export function refusDeSUnir(s: Jeu & Partial<CatalogueDeLaPartie>, candidats: readonly DeclarationDeContreSort[], id: string): RefusDuCanal | null {
+export function refusDeSUnir(s: Jeu & Partial<CatalogueDeLaPartie>, candidats: readonly DeclarationDeContreSort[], id: string): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const actors = counterspellActors(s, candidats);
   const me = actors.find((c) => c.id === id);
@@ -8639,7 +8649,7 @@ export function castContextMods(
 export type ContractionEntry = 'infection' | 'contagion' | 'chirurgie';
 
 /** LDB 18 l.298 ; LDB 20 l.25, l.51, l.90 ; EDO App.2 l.228-230 */
-interface CombatEndDiseaseTest { entry: ContractionEntry; disease: string; difficulty: Difficulty; label: PlayerText; instant?: boolean }
+interface CombatEndDiseaseTest extends EpreuveDeMaladie { entry: ContractionEntry; disease: string; label: PlayerText; instant?: boolean }
 
 /**
  * DÉCIDE et CONSOMME les Tests de fin de combat DUS pour le porteur `c` retenu par `ouvrirLaFinDeRencontre`
@@ -8659,39 +8669,42 @@ function decideCombatEndHeroTests(
   if (c.tookCriticalThisFight && entreeOfferteDe('maladies', 'infection-mineure', cat)) {
     const dressed = c.woundDressed;
     if (!c.dead && !dressed && dm === 'full' && expositionDue(c, 'infection-mineure', jour, cat))
-      diseases.push({ entry: 'infection', disease: 'infection-mineure', difficulty: 'tresFacile', label: stepPrecision(refLabel('maladies', { id: 'infection-mineure' }, undefined, cat), tr('step.blessureCritique')) });
+      diseases.push({ entry: 'infection', disease: 'infection-mineure', sujet: sujetDeContraction('infection-mineure', cat), difficulty: 'tresFacile', label: stepPrecision(refLabel('maladies', { id: 'infection-mineure' }, undefined, cat), tr('step.blessureCritique')) });
   }
   c.tookCriticalThisFight = false; // consommé (idempotent)
   c.woundDressed = false;
   // Exposition aux Maladies (LDB 20 l.25/51 ; LDB 85 l.187/225) — SOURCE UNIQUE `diseaseExposure` (Infecté/
-  // Rongeur/Maladie/munition/Contagieux exposent via l'op `exposeDisease`). Difficulté = celle de la
-  // maladie (`def.contractDifficulty`), décalée des crans de l'exposition (Contagieux, EDO App.2
+  // Rongeur/Maladie/munition/Contagieux exposent via l'op `exposeDisease`). Épreuve = celle de la
+  // maladie (`epreuveDeContraction`), décalée des crans de l'exposition (Contagieux, EDO App.2
   // l.228-230 : « 2 niveaux plus difficile » → shift −2 ; « incubation “Instantanée” » → `instant`).
   // 'off' : aucune contraction.
-  if (!c.dead) diseases.push(...contagionsDues(c, c.diseaseExposure ?? [], jour, cat));
+  if (!c.dead) diseases.push(...contagionsDues(c, c.diseaseExposure ?? [], jour, battleRng(), cat));
   c.diseaseExposure = undefined;
   return { diseases, corruption: !c.dead && recoitLaCorruption(c, cat) ? worstCorruption : null };
 }
 
-/** Les Tests de Contraction que doivent les `expositions` du `porteur` (op `exposeDisease`) le jour `jour` : la
- *  difficulté de la maladie (`def.contractDifficulty`), décalée des crans de l'exposition. PUR. LDB 20 l.25/51 ;
- *  EDO App.2 l.228-230 ; CRB 039 l.29 */
-export function contagionsDues(porteur: PorteurDeMaladies, expositions: readonly DiseaseExposure[], jour: number, cat: Catalogue = catalogueDuProcessus()): CombatEndDiseaseTest[] {
+/** Les Tests de Contraction que doivent les `expositions` du `porteur` (op `exposeDisease`) le jour `jour` :
+ *  l'épreuve de la maladie (`epreuveDeContraction`), sa Difficulté décalée des crans de l'exposition. LDB 20 l.25/51 ;
+ *  EDO App.2 l.228-230 ; CRB 039 l.29 ; Lustria 79 l.111-126 */
+export function contagionsDues(porteur: PorteurDeMaladies, expositions: readonly DiseaseExposure[], jour: number, rng: RNG, cat: Catalogue): CombatEndDiseaseTest[] {
   if (regle('maladie-mode', cat) === 'off') return [];
   return expositions.flatMap((exp) => {
     const def = diseaseDefs(cat)[exp.disease];
-    return def && expositionDue(porteur, def.id, jour, cat) ? [{
+    if (!def || !expositionDue(porteur, def.id, jour, cat)) return [];
+    const { sujet, difficulty } = epreuveDeContraction(def.id, rng, cat);
+    return [{
       entry: 'contagion' as const,
       disease: def.id,
-      difficulty: easeDifficulty(def.contractDifficulty, exp.difficultyShift ?? 0),
+      sujet,
+      difficulty: easeDifficulty(difficulty, exp.difficultyShift ?? 0),
       label: stepPrecision(tr('step.contagion'), refLabel('maladies', { id: def.id }, undefined, cat)),
       ...(exp.instant ? { instant: true } : {}),
-    }] : [];
+    }];
   });
 }
 
 /** HORS COMBAT, les expositions des porteurs `ids` (`porteurParId` : héros, réserve, bête qui suit le groupe ; op
- *  `exposeDisease`) se résolvent tout de suite : une bande de Tests de Contraction par maladie et difficulté, même
+ *  `exposeDisease`) se résolvent tout de suite : une bande de Tests de Contraction par maladie et épreuve, même
  *  applier que le bilan de combat ; les marqueurs sont consommés. LDB 20 l.25/51 ; Lustria 87 l.51 */
 export function ouvrirLesContagions(get: Get, set: SetFn, ids: readonly string[]): void {
   const exposes = ids.flatMap((id) => {
@@ -8701,8 +8714,8 @@ export function ouvrirLesContagions(get: Get, set: SetFn, ids: readonly string[]
   if (!exposes.length) return;
   const bandes = new Map<string, { test: CombatEndDiseaseTest; porteurs: Combatant[] }>();
   for (const h of exposes) {
-    for (const d of h.dead ? [] : contagionsDues(h, h.diseaseExposure ?? [], dayIndex(get().gameTime), get().catalogue)) {
-      const cle = `${d.disease}|${d.difficulty}|${d.instant ? 'instant' : ''}`;
+    for (const d of h.dead ? [] : contagionsDues(h, h.diseaseExposure ?? [], dayIndex(get().gameTime), battleRng(), get().catalogue)) {
+      const cle = `${d.disease}|${JSON.stringify(d.sujet)}|${d.difficulty}|${d.instant ? 'instant' : ''}`;
       const bande = bandes.get(cle) ?? { test: d, porteurs: [] };
       bande.porteurs.push(h);
       bandes.set(cle, bande);
@@ -8821,7 +8834,7 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
       const step = monoStep({
         id: `maladieDeFinDeCombat-${c.id}-${d.entry}-${d.disease}`, kind: 'maladieDeFinDeCombat', actor: c, icon: 'medical/infection',
         difficulty: d.difficulty,
-        ligne: { ...ligneDeContraction(c, d.disease, get().catalogue), combat: { kind: 'test' } },
+        ligne: { ...ligneDeContraction(c, d.disease, get().catalogue, d.sujet), combat: { kind: 'test' } },
         label: d.label, meta: { entry: d.entry, disease: d.disease, ...(d.instant ? { instant: true } : {}) },
         stake: combatStakeRef('combat-fin-maladie', { entryId: d.disease }, get().catalogue),
         menace: 'maladie', // Test de Contraction = « résister à la Maladie » (Résistance (Menace), LDB 10)
@@ -8918,20 +8931,20 @@ export function faitsPrevusDeLaRangee(s: JeuAvecCatalogue, band: CascadeStep, ro
 
 /** Ouvre le Test de Contraction du patient après une Chirurgie. LDB 10 l.184 */
 export function openContractionCascade(get: Get, set: SetFn, patient: Combatant, disease: string, difficulty: Difficulty, title: string): void {
-  ouvrirLaBandeDeContraction(get, set, [patient], { entry: 'chirurgie', disease, difficulty }, title);
+  ouvrirLaBandeDeContraction(get, set, [patient], { entry: 'chirurgie', disease, sujet: sujetDeContraction(disease, get().catalogue), difficulty }, title);
 }
 
 /** Ouvre HORS COMBAT une bande de Tests de Contraction de `disease` pour `porteurs` (applier `maladieDeFinDeCombat`). */
 function ouvrirLaBandeDeContraction(
-  get: Get, set: SetFn, porteurs: readonly Combatant[], test: Pick<CombatEndDiseaseTest, 'entry' | 'disease' | 'difficulty' | 'instant'>, title: string,
+  get: Get, set: SetFn, porteurs: readonly Combatant[], test: Pick<CombatEndDiseaseTest, 'entry' | 'disease' | 'sujet' | 'difficulty' | 'instant'>, title: string,
 ): void {
-  const { entry, disease, difficulty, instant } = test;
+  const { entry, disease, sujet, difficulty, instant } = test;
   openBand(get, set, {
     id: `infection-${porteurs.map((p) => p.id).join('-')}-${entry}-${disease}`, kind: 'maladieDeFinDeCombat', icon: 'medical/infection',
     label: dataLabel(title), menace: 'maladie', meta: { entry, disease, ...(instant ? { instant: true } : {}) },
     stake: combatStakeRef('combat-fin-maladie', { entryId: disease }, get().catalogue),
     difficulty,
-    porteurs: porteurs.map((p) => ({ actor: p, ligne: ligneDeContraction(p, disease, get().catalogue), menace: 'maladie' })),
+    porteurs: porteurs.map((p) => ({ actor: p, ligne: ligneDeContraction(p, disease, get().catalogue, sujet), menace: 'maladie' })),
     title, purpose: 'test',
   });
 }
@@ -9573,7 +9586,7 @@ function jouerLesCrochetsDuRound(get: Get, set: SetFn, lignes: EntreeDuJournal[]
 /** Reprise unique après les Tests de Résistance, avant les offres de Destin. CRB 042 l.53-55 */
 export function reprendreLaMortaliteDuRound(get: Get, set: SetFn, { round, lignes }: NonNullable<PendingCascade['mortaliteDuRound']>): void {
   jouerLesCrochetsDuRound(get, set, lignes, { depuis: ORDRE_MORTALITE });
-  if (lignes.length) pushReveal(set, { kind: 'round', title: tr('cf.titreDeFinDeRound', { n: round - 1 }), lines: lignes });
+  if (lignes.length) pushReveal(get, set, { kind: 'round', title: tr('cf.titreDeFinDeRound', { n: round - 1 }), lines: lignes });
   publierLaTransition(set, { kind: 'round', round });
   resolveRoundBoundary(get, set);
 }
@@ -11044,9 +11057,11 @@ function describeAiAction(a: EnemyAction): string {
   }
 }
 
-/** Set actif choisi par l'IA d'un porteur qui a un set de tir et un set de mêlée : la mêlée au contact ou en
- *  Frénésie, le tir sinon. Le genre d'un set est celui de la première arme qu'il donne (`armesDuSet`). Sans dé. */
-function aiSelectLoadout(scene: Scene | null, set: SetFn, enemy: Combatant, battle: BattleState, cat: Catalogue): void {
+/** Set actif choisi par l'IA d'un porteur qui a un set de tir et un set de mêlée : la mêlée au contact, en Frénésie ou
+ *  quand la porte du joueur refuse l'arme de tir pour une raison que recharger ne lève pas (`refusDeLArmeSansCible`), le
+ *  tir sinon. Le genre d'un set est celui de la première arme qu'il donne (`armesDuSet`). Sans dé. MyEdO/game#7417 */
+function aiSelectLoadout(get: Get, set: SetFn, enemy: Combatant, battle: BattleState): void {
+  const { scene, catalogue: cat } = get();
   const sets = enemy.loadouts ?? [];
   if (sets.length < 2 || !enemy.pos) return;
   const setKind = (lo: WeaponLoadout): Weapon['type'] | null => setCompatibleAvecSangle(enemy, lo, cat) ? armesDuSet(enemy, lo, cat)[0]?.type ?? null : null;
@@ -11055,7 +11070,8 @@ function aiSelectLoadout(scene: Scene | null, set: SetFn, enemy: Combatant, batt
   if (!rangedSet || !meleeSet) return; // pas un hybride tir+mêlée → on ne touche pas au set choisi
   const foes = battle.combatants.filter((c) => campOf(c) !== campOf(enemy) && !isOutOfAction(c, cat) && c.pos);
   const engaged = foes.some((f) => distanceDeContact(scene, enemy, f, cat) <= 1);
-  const want = engaged || isFrenzied(enemy) ? meleeSet : rangedSet; // au contact / frénétique → mêlée ; sinon → tir
+  const refus = refusDeLArmeSansCible(get, enemy, armesDuSet(enemy, rangedSet, cat)[0]);
+  const want = engaged || isFrenzied(enemy) || (refus && refus.motif !== 'armeARecharger') ? meleeSet : rangedSet;
   if (enemy.activeLoadoutId === want.id) return; // déjà le bon set en main
   enemy.activeLoadoutId = want.id;
   recomputeLoadout(enemy, cat);
@@ -11170,7 +11186,7 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   const moi = inBattleId(get().battle!, enemy.id) ?? enemy;
   // Sélection de loadout (avant de bâtir l'entrée IA) : dégaine l'arme à distance hors de portée de mêlée,
   // l'arme de mêlée au contact — pour que `buildAiInput` voie le bon `weapons` (le tireur tire sa fronde).
-  aiSelectLoadout(get().scene, set, moi, get().battle!, get().catalogue);
+  aiSelectLoadout(get, set, moi, get().battle!);
   deciderLeTour(get, set, moi);
 }
 

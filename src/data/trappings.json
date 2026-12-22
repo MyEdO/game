@@ -16708,11 +16708,7 @@
       }
     ],
     "desc": "Les bâtons pointus et les cailloux peuvent être utilisés comme munitions par un archer ou un tireur à la fronde à court de munitions spéciales. Un Personnage qui se trouve dans un lieu approprié peut se procurer un caillou adapté à une fronde en réussissant un Test étendu de **Survie en extérieur Facile (+40)** ou un Test étendu de **Perception Intermédiaire (+0)** qui nécessite un total de 5 DR.\n\nUn Personnage qui se trouve dans un lieu boisé peut se procurer un bâton pointu droit en réussissant un Test étendu de **Survie en extérieur Intermédiaire (+0)** qui nécessite un total de 10 DR. Cependant, méfiance, car comme elles n'ont pas été taillées par un fabricant de flèches professionnel, les flèches improvisées ont tendance à provoquer des Maladresses.",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "aux-armes",
       "page": 98
@@ -16878,11 +16874,7 @@
       }
     ],
     "desc": "Les bâtons pointus et les cailloux peuvent être utilisés comme munitions par un archer ou un tireur à la fronde à court de munitions spéciales. Un Personnage qui se trouve dans un lieu approprié peut se procurer un caillou adapté à une fronde en réussissant un Test étendu de **Survie en extérieur Facile (+40)** ou un Test étendu de **Perception Intermédiaire (+0)** qui nécessite un total de 5 DR.",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "aux-armes",
       "page": 98
@@ -20538,11 +20530,7 @@
       "id": "plate"
     },
     "availability": "rare",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 112
@@ -20785,11 +20773,7 @@
       "id": "deux-mains"
     },
     "availability": "exotique",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 115
@@ -20834,11 +20818,7 @@
       "id": "base"
     },
     "availability": "exotique",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 116
@@ -20880,11 +20860,7 @@
     },
     "shield": true,
     "availability": "exotique",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 116
@@ -20930,11 +20906,7 @@
       "id": "vetements-et-accessoires"
     },
     "availability": "exotique",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 116
@@ -20952,11 +20924,7 @@
       "id": "vetements-et-accessoires"
     },
     "availability": "exotique",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 116
@@ -20974,11 +20942,7 @@
       "id": "possessions-diverses"
     },
     "availability": "exotique",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 117
@@ -20996,11 +20960,7 @@
       "id": "possessions-diverses"
     },
     "availability": "exotique",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 117

@@ -1,3 +1,4 @@
+import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { type EntreeDuJournal } from '../engine/journal';
@@ -6,7 +7,6 @@ import { applyCoupCritiqueSec, instantaneAvantLeCoup } from './combatFlow';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { seedBattleRng } from './battleRng';
-import { hitLocationByShape } from '../engine/combat';
 import { reverseRoll } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';

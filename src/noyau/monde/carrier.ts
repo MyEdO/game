@@ -8,11 +8,10 @@ import type { Combatant, GriefDeLObjet, ItemInstance } from '../../engine/types'
 import type { Possession } from '../../engine/possession';
 import type { PorteurLocalise } from '../../engine/cargo';
 import type { Jeu } from '../etat';
-import { t } from '../../i18n';
 import { armuresRapides, cocherLesDotationsRecues, porteurALEquipementEffectif, recomputeLoadout, unitesDeLObjet } from '../../engine/items';
 import { BOURSE_TRAPPING_ID, bourseOf } from '../../engine/bourse';
 import { entreeDeFait, faitDArgent, faitDePossession, objetPossede } from '../../engine/faits';
-import type { EntreeDuJournal, SourceDuFait, RefusDuCanal } from '../../engine/journal';
+import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../../engine/journal';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { fromBrass, toBrass } from '../../engine/money';
 import { ecrireActeur } from './combatants';
@@ -42,15 +41,15 @@ export function porteurDeLObjet(s: EtatDesPorteurs, uid: string): string | undef
 type EtatDesPorteurs = Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'possessions'>;
 
 /** Refus d'un geste sur l'objet `uid` que personne ne porte ; `null` sinon. */
-export function refusSansPorteur(s: EtatDesPorteurs, uid: string): RefusDuCanal | null {
+export function refusSansPorteur(s: EtatDesPorteurs, uid: string): RaisonDuRefus | null {
   return porteurDeLObjet(s, uid) ? null : { motif: 'objetSansPorteur' };
 }
 
 /** Refus d'un geste d'un héros sur l'objet `uid` (sa bourse, ses PX, son Test) : personne ne le porte, ou son porteur
  *  n'est pas un héros à sa place (`placeDuHeros`, MyEdO/game#5251) ; `null` sinon. */
-export function refusDuHerosPorteur(s: EtatDesPorteurs, uid: string): RefusDuCanal | null {
+export function refusDuHerosPorteur(s: EtatDesPorteurs, uid: string): RaisonDuRefus | null {
   const id = porteurDeLObjet(s, uid);
-  return !id ? { motif: 'objetSansPorteur' } : placeDuHeros(s, id) ? null : t('pf.objetHorsDesHeros');
+  return !id ? { motif: 'objetSansPorteur' } : placeDuHeros(s, id) ? null : { motif: 'objetHorsDesHeros' };
 }
 
 /** Ce qui SITUE un porteur (`carriersColocated`, `engine/cargo.ts`) : un héros est avec la compagnie de sa place

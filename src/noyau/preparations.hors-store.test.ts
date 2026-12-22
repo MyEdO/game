@@ -105,8 +105,9 @@ describe('une préparation se choisit, se dose et s’exige pour elle-même (MSR
     expect(prendre('a')).toBeNull();
     expect(prendre('b', 'cataplasme')).toBeNull();
     expect(h(banc).marquesDeDose, 'la Dose est celle de la préparation').toEqual({ [`${HERBE}#cataplasme`]: expect.any(Number) });
-    expect(prendre('c', 'cataplasme')).toBe('H a déjà pris sa dose de herbe-de-test aujourd’hui : l’objet est gardé.');
-    expect(gestesDeLObjet(banc.getState(), 'h', 'c')!.utiliser).toMatchObject({ choix: [{ refus: null }, { refus: expect.stringContaining('déjà pris sa dose') }] });
+    const refus = { motif: 'doseDejaPrise', qui: 'H', objet: HERBE, periode: 'jour' };
+    expect(prendre('c', 'cataplasme')).toEqual(refus);
+    expect(gestesDeLObjet(banc.getState(), 'h', 'c')!.utiliser).toMatchObject({ choix: [{ refus: null }, { refus }] });
     expect(prendre('d', 'cru')).toBeNull();
     expect(prendre('e')).toBeNull();
     expect(reste(banc)).toEqual(['c']);
@@ -195,7 +196,7 @@ describe('les Blessures du froid et leur cataplasme (LDB 18 l.330 ; MSRC 04 l.21
 
   it('sans Blessure du froid, le cataplasme est refusé et gardé', () => {
     const banc = bancDe(heros([porte(HERBE, 'a')], { pb: 5 }));
-    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('a', 'cataplasme')).refus).toEqual(expect.stringContaining('aucune Blessure perdue par Exposition (froid)'));
+    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('a', 'cataplasme')).refus).toEqual({ motif: 'consommableSansObjet', qui: 'H', objet: HERBE, sansObjet: { op: 'heal', perdues: 'froid' } });
     expect(reste(banc)).toEqual(['a']);
   });
 });
@@ -223,7 +224,7 @@ describe('l’antidote d’un objet à préparations (ZI 13 l.519, l.548-550)', 
   it('sous le seul cataplasme, l’antidote n’a rien à lever', () => {
     const banc = bancDe(heros([porte(RACINE, 'a'), antidote()]));
     banc.actions.utiliserLObjet('a', 'cataplasme');
-    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('antidote')).refus).toEqual(expect.stringContaining('rien à lever'));
+    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('antidote')).refus).toMatchObject({ motif: 'consommableSansObjet', qui: 'H', sansObjet: { op: 'leverLEffetDurable' } });
     expect(reste(banc)).toEqual(['antidote']);
   });
 });

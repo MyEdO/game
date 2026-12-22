@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // MyEdO/game#4411, MyEdO/game#7160
 import { afterEach, describe, expect, it } from 'vitest';
+import { ligne } from '../../src/hote/elements';
 import { jouerUnReglage, zonesDeLaPageDesReglages, zonesDesReglages } from '../../src/hote/reglages';
 import { OPTIONAL_RULES, PREFERENCES } from '../../src/noyau/index';
 import { CADRES } from './ecran';
@@ -51,6 +52,19 @@ describe('le gabarit des options (#4411, #7160)', () => {
     jouerUnReglage(null, {}, jeu as { type: unknown; args: unknown }, null);
     expect(monter().querySelector('[data-id="preference/volume-musique"] .val')!.textContent).toBe('30 %');
     expect(document.querySelectorAll('.pas-a-pas .pas:not(button)'), 'un pas est un bouton').toHaveLength(0);
+  });
+
+  it('en combat, l’avis du verrou se lit au-dessus du registre, hors de tout autre cadre : les préférences restent réglables', () => {
+    document.body.innerHTML = monterLeGabarit('options', { ...zones(), 'reglages.avis': [ligne('verrou', 'Un combat est en cours.')] }, DESSINS);
+    const avis = document.querySelector<HTMLElement>('[data-piece="avis"]')!;
+    expect(avis.textContent).toContain('Un combat est en cours.');
+    const rect = (e: Element) => e.getAttribute('data-rect')!.split(' ').map(Number);
+    const [x, y, l, h] = rect(avis);
+    const couverts = [...document.querySelectorAll('[data-piece][data-rect]')].filter((e) => e !== avis).filter((e) => {
+      const [x2, y2, l2, h2] = rect(e);
+      return x < x2 + l2 && x2 < x + l && y < y2 + h2 && y2 < y + h;
+    });
+    expect(couverts.map((e) => e.getAttribute('data-piece'))).toEqual([]);
   });
 
   it('un signet par domaine, chacun ouvrant son premier feuillet ; le registre ouvre le premier domaine, puis le feuillet pressé', () => {

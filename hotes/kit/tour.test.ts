@@ -379,6 +379,19 @@ describe('les variantes du jet de combat', () => {
     expect(page.querySelector('[data-place="fenetre/droite"] .cibles-du-sort [data-portrait="kurt"]')?.getAttribute('data-taille')).toBe('petit');
   });
 
+  it('la Surincantation sans personne à droite prend la place large, chaque axe sans la rubrique qui l’ouvre', () => {
+    const portee = axe('incantation', 'surincantationPortee', 'Surincantation : Portée', [['0', 0], ['1', 1]]);
+    const page = fenetre({ ...zones, 'fenetre.corps': [jet, ligne('sort', 'Bénédiction de Convalescence sur Dorothie Lamberts'), puce('surincantation', 'Surincantation', '1 pas sur 1')], 'fenetre.reglages': [portee] });
+    const large = page.querySelector('[data-place="fenetre/large"] .surinc')!;
+    expect([large.querySelector('.sort')?.textContent, large.querySelector('.axe .rubrique')?.textContent]).toEqual(['Bénédiction de Convalescence sur Dorothie Lamberts', 'Portée']);
+  });
+
+  it('la fenêtre d’incantation nomme son Sort et sa cible avant le dé, et l’échec tombé', () => {
+    const sort = ligne('sort', 'Dôme sur Kurt');
+    expect(fenetre({ ...zones, 'fenetre.corps': [avant, sort], 'fenetre.reglages': [] }).querySelector('[data-place="fenetre/reglage-mot"]')?.textContent).toBe('Dôme sur Kurt');
+    expect(fenetre({ ...zones, 'fenetre.corps': [jet, sort], 'fenetre.reglages': [] }).querySelector('[data-place="fenetre/issue-sous"]')?.textContent).toContain('Dôme sur Kurt');
+  });
+
   it.each(['dissipation', 'focalisation'])('la %s joue le dé de sa propre étape puis valide la cascade', (genre) => {
     const lancer = bouton('jetLancer@cascade', 'Lancer', { type: 'jetLancer', args: ['cascade', genre + '-0'] });
     const valider = bouton('jetValider@cascade', 'Appliquer', { type: 'jetValider', args: ['cascade'] });

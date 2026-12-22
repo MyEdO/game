@@ -60,6 +60,21 @@ export function effectifDeLaCompagnie(s: EtatDesCompagnies, id: IdDeCompagnie): 
   return id === s.compagnieDuGroupe ? [...s.party, ...reserve] : reserve;
 }
 
+/** Les membres vivants de la compagnie `id` de `s` détachés d'une autre (`Combatant.gages`) : ceux qu'elle emploie. Lus
+ *  par les sièges d'une affaire (`siegesDeLaRencontre`) et la tenue d'une compagnie de l'IA (`tientAuMonde`). PUR.
+ *  MyEdO/game#7015 ; MyEdO/game#7022 */
+export const detachesDeLaCompagnie = (s: EtatDesCompagnies, id: IdDeCompagnie): Combatant[] =>
+  effectifDeLaCompagnie(s, id).filter((h) => !h.dead && h.gages?.detacheDe !== undefined);
+
+/** Les héros vivants du groupe de `s` que la compagnie `id` emploie. PUR. */
+export const herosDuGroupeEmployes = (s: EtatDesCompagnies, id: IdDeCompagnie): Combatant[] =>
+  detachesDeLaCompagnie(s, id).filter((h) => h.gages?.detacheDe === s.compagnieDuGroupe);
+
+/** La compagnie qui emploie le groupe de `s`, sans héros vivant engagé : la première qui emploie l'un des siens ; `undefined` :
+ *  le groupe mène sa propre compagnie. PUR. */
+export const employeurDuGroupe = (s: EtatDesCompagnies): Compagnie | undefined =>
+  (s.party.some((h) => !h.dead) ? undefined : s.compagnies.find((c) => herosDuGroupeEmployes(s, c.id).length > 0));
+
 /** Les voyageurs d'un trajet : le groupe, ou une compagnie du tour de campagne. */
 export type VoyageursDuTrajet = 'groupe' | { compagnie: IdDeCompagnie };
 

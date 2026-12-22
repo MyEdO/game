@@ -14,12 +14,12 @@
  * candidats (`Offre.gate`), plus
  * jamais par des closures anonymes publiées positionnellement.
  */
-import { elanDe, libelleDElan } from '../engine/elan';
+import { elanDe } from '../engine/elan';
 import { campOf } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IconId } from '../data/schemas/icons';
 import type { Combatant } from '../engine/types';
-import type { RaisonDuRefus, RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { BattleState, Jeu } from './etat';
 import { type Scene } from './monde/scene';
@@ -115,7 +115,7 @@ type ManeuverDef = EntreeDuDataset<'maneuvers'>;
 /** Verdict d'un gate : l'indisponibilité PORTE SA RAISON (patron `GatedAction`, charte UI). */
 export interface ActionGate {
   ok: boolean;
-  reason?: RefusDuCanal;
+  reason?: RaisonDuRefus;
 }
 
 /** Contexte d'évaluation — PUR : l'acteur et son combat suffisent aux prédicats de règle. Les rares
@@ -145,9 +145,9 @@ export interface ActionCtx extends Partial<CatalogueDeLaPartie>, Partial<Pick<Je
 export const GATE_ETAT_PORTE = 'etat-porte' satisfies GateDAction;
 
 const ok: ActionGate = { ok: true };
-const no = (reason: RefusDuCanal): ActionGate => ({ ok: false, reason });
+const no = (reason: RaisonDuRefus): ActionGate => ({ ok: false, reason });
 /** Un refus élémentaire (`refusDuTour.ts`) en verdict de gate. */
-const verdict = (refus: RefusDuCanal | null): ActionGate => (refus ? no(refus) : ok);
+const verdict = (refus: RaisonDuRefus | null): ActionGate => (refus ? no(refus) : ok);
 
 /** L'ÉTAT qu'une entrée de remède déclare (`rule`, de type `etat`). FAIL-FAST : une entrée
  *  portée au gate `etat-porte` sans État déclaré est un bug de donnée, que la garde de registre
@@ -317,7 +317,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
       const { active, args } = contexte;
       const methode = combatAdvantageSkills(active, catalogueDu(contexte)).find((s) => s.skillId === args?.skillId);
       return methode && elanDe(active) >= methode.cap
-        ? no(libelleDElan('auPlafond', { n: methode.cap }, catalogueDu(contexte)))
+        ? no({ motif: 'plafondDElan', n: methode.cap })
         : ok;
     })(ctx),
   /** Postures de tir (spec §1a G5) — PRÉDICATS UNIQUES de `combatFlow`, partagés avec le store
@@ -441,7 +441,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** Aucun Mouvement parcouru ce Tour (`movedPreAction`), un Mouvement perdu ou absent (Empoigné) n'en étant pas un. VDM 02 l.141 */
   'mouvement-non-entame': ({ battle }) => (battle.movedPreAction ? no({ motif: 'movementStarted' }) : ok),
   /** L'actif a de l'élan à transférer. LDB 09 l.128 ; CRB 037 l.29 */
-  'momentum-transmissible': (ctx) => (spendableAdvantage(ctx.battle, ctx.active) > 0 ? ok : no(libelleDElan('manque', { n: 1, dispo: 0 }, catalogueDu(ctx)))),
+  'momentum-transmissible': (ctx) => (spendableAdvantage(ctx.battle, ctx.active) > 0 ? ok : no({ motif: 'elanInsuffisant', qui: nomDe(ctx.active), cout: 1, avantage: 0 })),
   /** L'actif a le Momentum, et des alliés du rang à qui le donner (`alliesDuRang`). CRB 021 l.228 */
   'rang-a-transmettre': (ctx) => (spendableAdvantage(ctx.battle, ctx.active) > 0 && alliesDuRang(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx)).length ? ok : no({ motif: 'noRank' })),
   /** La réaction de Porte-Bouclier qui prête les PA du bouclier, bouclier en main. CRB 021 l.592 */
@@ -1038,7 +1038,7 @@ function gesteSurLActif(etat: Jeu & Partial<CatalogueDeLaPartie>, active: Combat
  * celui de ses gates, sur le combat en cours ; le verbe qu'elle déclare juge ensuite, avec sa route. Une offre de la barre
  * se juge par le geste qui la joue (`refusDuGeste`).
  */
-export function refusDeLOffreHorsDuTour(s: Jeu & Partial<CatalogueDeLaPartie>, actionId: string): RefusDuCanal | null {
+export function refusDeLOffreHorsDuTour(s: Jeu & Partial<CatalogueDeLaPartie>, actionId: string): RaisonDuRefus | null {
   const b = s.battle && !s.battle.over ? s.battle : undefined;
   const active = b && (activeCombatant(b) ?? b.combatants[0]);
   if (!b || !active) return { motif: 'personneNAgit' };
@@ -1125,7 +1125,7 @@ function refusDeDesignation(def: ActionDef, lecture: LectureDuVerbe, ctx: Action
  * La première entrée qui passe admet le geste ; sinon la raison est celle de la première entrée pertinente que ses gates
  * refusent, à défaut celle de sa désignation.
  */
-export function refusDuGeste(s: Jeu & Partial<CatalogueDeLaPartie>, g: GesteDuNoyau): { def: ActionDef; args: ContexteDOffre } | { refus: RefusDuCanal } {
+export function refusDuGeste(s: Jeu & Partial<CatalogueDeLaPartie>, g: GesteDuNoyau): { def: ActionDef; args: ContexteDOffre } | { refus: RaisonDuRefus } {
   const barre = etatDeLaBarre(s);
   if (barre.forme !== 'ouverte') return { refus: barre.raison };
   if (!estVerbeDeLaBarre(g.verbe)) return { refus: { motif: 'sansEntree' } };
@@ -1136,8 +1136,8 @@ export function refusDuGeste(s: Jeu & Partial<CatalogueDeLaPartie>, g: GesteDuNo
   const pertinentes = defs.filter((def) => pertinente(def, base));
   if (!pertinentes.length) return { refus: garanti(actionGate(defs[0].id, base).reason, defs[0].id, 'raison de la pertinence') };
   const args = contexteDesArguments(lecture, g.args, base);
-  let refusDeRegle: RefusDuCanal | undefined;
-  let refusDeCandidat: RefusDuCanal | undefined;
+  let refusDeRegle: RaisonDuRefus | undefined;
+  let refusDeCandidat: RaisonDuRefus | undefined;
   for (const def of pertinentes) {
     const gate = actionGate(def.id, { ...base, args });
     const designation = refusDeDesignation(def, lecture, base, args);
@@ -1277,7 +1277,7 @@ export function offresParPorteur(offres: readonly Offre[], surface: ActionDef['s
  *  • `ouverte` — l'actif joue ses offres (`offresDeLActif`). */
 export type EtatDeLaBarre =
   | { forme: 'ouverte'; active: Combatant; battle: BattleState }
-  | { forme: 'spectatrice' | 'tenue'; raison: RefusDuCanal };
+  | { forme: 'spectatrice' | 'tenue'; raison: RaisonDuRefus };
 
 export function etatDeLaBarre(s: Jeu): EtatDeLaBarre {
   const battle = s.battle;
