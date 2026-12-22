@@ -12,6 +12,17 @@ export function lireLeTexte(stockage: Stockage | null, cle: string): string | nu
   }
 }
 
+/** Écrit `texte` sous `cle` ; `false` si le stockage est indisponible (absent, plein ou qui lève). */
+export function ecrireLeTexte(stockage: Stockage | null, cle: string, texte: string): boolean {
+  if (!stockage) return false;
+  try {
+    stockage.setItem(cle, texte);
+    return stockage.getItem(cle) !== null;
+  } catch {
+    return false;
+  }
+}
+
 /** Retire `cle` de `stockage` ; un stockage indisponible (absent ou qui lève) n'a rien à retirer. */
 export function retirerLaCle(stockage: Stockage | null, cle: string): void {
   try {

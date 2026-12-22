@@ -103,6 +103,8 @@ describe('la création en cours, slot de la partie (#6048)', () => {
       expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'fenetreChoisir', ['creation', 'jouer', g.cle]), quel).toBe('appliquee');
     };
     jouer('espece');
+    jouer('classe');
+    expect(banc.getState().creation!.brouillon.careerId, 'la Classe ouvre ses carrières sans en choisir une').toBe('');
     jouer('carriere');
     expect(banc.getState().creation!.brouillon.careerId, 'une carrière choisie').not.toBe('');
     jouer('tirerLEspece');

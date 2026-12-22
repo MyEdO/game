@@ -7,7 +7,7 @@
  */
 import type { ZonesDeLAccueil, ZonesDeLEcranTitre } from '../../src/hote/accueil';
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
-import type { Entite, Ligne } from '../../src/hote/elements';
+import type { Entite, Ligne, Paysage } from '../../src/hote/elements';
 import type { ZonesDeLaPause } from '../../src/hote/sauvegardes';
 import { CADRES, auxPlaces, ecran, place } from './ecran';
 import { bouton, gesteDuBouton, type DessinsDeLHote, type GesteDePage } from './elements';
@@ -73,7 +73,7 @@ export const instantRepris = (i: Entite): string =>
   [i.nom && `<span class="rubrique">${esc(i.nom)}</span>`, esc(ligneDe(i, 'date')), esc(ligneDe(i, 'heure'))].filter(Boolean).join(separateur());
 
 /** L'écran titre sur les zones `accueil.*` : le grand titre, le nom du jeu sous son sur-titre, sa campagne sous le
- *  filet ; la colonne des entrées : « Continuer » armé et, sous lui, l'instant qu'il reprend (sa `page`), puis les
+ *  filet, son décor derrière ; la colonne des entrées : « Continuer » armé et, sous lui, l'instant qu'il reprend (sa `page`), puis les
  *  entrées de jeu et les gestes de la partie, la première armée quand rien n'est à continuer ; la rangée des outils (la
  *  `place` `outils`). */
 export function ecranTitre(z: Partial<ZonesDeLEcranTitre & ZonesDeLAccueil & Pick<ZonesDeLEcran, 'partie.gestes'>>, d: DessinsDeLHote): string {
@@ -91,7 +91,8 @@ export function ecranTitre(z: Partial<ZonesDeLEcranTitre & ZonesDeLAccueil & Pic
     }),
     outils.length ? `<div data-piece="outils" ${place(CADRES.outils)}>${outils.map((b) => outil(d.icone(b.icone ?? ''), esc(b.libelle), gesteDuBouton(b), { taille: 'grand', ferme: b.refus !== null })).join('')}</div>` : '',
   ].join('');
-  return ecran({ nom: titre.nom, cadres });
+  const decor = titre.elements.find((e): e is Paysage => e.type === 'paysage');
+  return ecran({ nom: titre.nom, decor: decor && d.paysage(decor.paysage), cadres });
 }
 
 /** Un geste local de la page en entrée : sa plaque d'appel à son dessin, armée quand elle est la principale. */

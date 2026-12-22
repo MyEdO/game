@@ -215,6 +215,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     const carriere = place(page, 'rangee-4')!;
     expect(carriere.querySelector('.rub')!.textContent).toBe('Talent de carrière un seul');
     expect(carriere.querySelector('small')!.textContent).toBe('(Au choix)');
+    expect([...page.querySelectorAll<HTMLElement>('[data-ouvre]')].map((x) => [x.dataset.ouvre, x.dataset.id]), 'chaque Talent à choisir ouvre son choix au détail').toEqual(expect.arrayContaining([['talentDeCarriere', 'talentDeCarriere/0'], ['talentDeCarriere', 'talentDeCarriere/1']]));
     const detail = page.querySelector<HTMLElement>('#detail')!;
     expect([detail.querySelector('.ruban')!.textContent, detail.querySelector('.titre')!.textContent, detail.querySelector('.sous-titre')!.textContent]).toEqual(['Talent de carrière', 'Infatigable', 'Apprentie']);
     expect(detail.querySelector('.medaillon')).not.toBeNull();

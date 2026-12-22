@@ -42,5 +42,8 @@
 .reglette::before{content:"";position:absolute;left:0;right:0;top:8px;height:3px;border-radius:2px;background:var(--filet-encre);box-shadow:inset 0 1px 1px var(--ombre)}
 .reglette u{position:absolute;left:0;top:8px;height:3px;border-radius:2px;background:var(--sang)}
 .reglette i{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:linear-gradient(135deg,var(--or-eclat),var(--laiton));box-shadow:0 0 0 1px var(--encre),0 1px 3px var(--ombre)}
+/* la prise : le champ qui la règle, étendu à sa hauteur, que son dessin montre à sa place */
+.reglette>input{position:absolute;inset:0 -6px;z-index:1;width:calc(100% + 12px);height:100%;margin:0;opacity:0;cursor:pointer}
+.reglette>input:focus-visible~i{outline:2px solid var(--or-eclat);outline-offset:3px}
 .fond.bois .reglette::before{background:var(--lit);box-shadow:0 0 0 1px var(--filet-or)}
 .fond.bois .reglette u{background:linear-gradient(180deg,var(--cire-clair),var(--sang))}

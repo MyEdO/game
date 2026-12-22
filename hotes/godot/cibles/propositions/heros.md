@@ -30,7 +30,7 @@ Compte rendu des écrans dessinés à la suite des images proposées `creation-c
 Les dessins de la famille (figure du héros, fonds du signe et du bagage) vivent dans
 `sources/heros/heros.js`, ses pièces dans `sources/heros/heros.css` ; la tête de l'identité, le profil en bande et la
 niche de la figure sont au kit (`hotes/kit/pieces.css`) ; le groupe est au bandeau du kit
-(`bandeauDuGroupe`, `hotes/kit/bandeau.ts`), que la fiche pose depuis `groupe.heros` (`herosDuGroupe`,
+(`bandeauDesHeros`, `hotes/kit/bandeau.ts`), que la fiche pose depuis `groupe.heros` (`herosDuGroupe`,
 `src/hote/ecran.ts`) ; le filigrane au pied d'une page et la signature sont au kit (`FILIGRANE`, `SIGNATURE`,
 `hotes/kit/pieces.ts`).
 Premières maquettes : chaque « À valider » attend l'utilisateur.

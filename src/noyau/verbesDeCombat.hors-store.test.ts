@@ -12,6 +12,7 @@ import {
   etatInitialDuJeu,
   activeCombatant,
   actionGate,
+  fermeturesDeLaFenetre,
   type ActionCtx,
   type EntreesDeLaPartie,
   type Jeton,
@@ -309,6 +310,8 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
       expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: true });
       envoyer(partie, 'rompreLEngagement');
       expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: false, refusEsquive: t('refus.actionSpent'), canFuir: true });
+      const ouverts = [...fermeturesDeLaFenetre(partie.etat())].flatMap(([cle, raison]) => (raison === null ? [cle.split('#')[0]] : []));
+      expect([...new Set(ouverts)].filter((cle) => cle.startsWith('jet')), 'l’Esquive fermée s’offre encore au jet').toEqual(['jetAnnuler@desengagement', 'jetRegler@desengagement']);
       envoyer(partie, 'jetRegler', 'desengagement', 'fuir', true);
       expect(partie.etat().pendingDisengage?.phase, 'la Fuite ne s’ouvre pas').toBe('fuir');
     } finally {

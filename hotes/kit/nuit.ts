@@ -3,7 +3,7 @@
 import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { Bouton, Choix, Entite, Element } from '../../src/hote/elements';
 import { CADRES, cadreA, cartoucheAuTitre, ecran, place } from './ecran';
-import { bouton, carteDeLEntite, dansLaCarte, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
+import { bouton, carteDeLEntite, dansLaCarte, dessinerLesElements, gesteDuBouton, journalAuPied, type DessinsDeLHote } from './elements';
 import { esc, retour } from './kit';
 import { hasard, melange } from './peinture';
 import { vignette, frise } from './route';
@@ -69,7 +69,7 @@ export function halteDeNuit(z: Halte, d: DessinsDeLHote, disposition: string | u
   const parties = tables.map((table, i) => `<details class="table-de-jeu" name="tables-de-taverne"${i ? '' : ' open'}>
     <summary>${esc(table.nom)}</summary>${elements(table.elements)}</details>`).join('');
   const autres = corps.filter((e) => !e.id.startsWith('taverne/jeu/') && !aDroite(e) && e !== carte && e !== bande && !['scene/paysage', 'scene/ciel', 'scene/moment', 'scene/date', 'scene/jour'].includes(e.id));
-  const detail = trace + elements(autres) + elements(z['groupe.gestes'] ?? []) + elements(z['journal.lignes'] ?? []);
+  const detail = trace + elements(autres) + elements(z['groupe.gestes'] ?? []) + journalAuPied(z['journal.lignes'] ?? [], d);
   const recit = detail
     ? cadreA(CADRES['colonne-gauche'], (moment ? `<div class="moment-du-soir">${esc(moment)}</div>` : '') + detail, { ruban: jeux ? 'La salle' : 'L’étape', fond: 'bois', classe: 'etape-de-nuit' })
     : `<div class="recit-du-soir ombre" ${place(CADRES.recit)}>${esc(moment)}</div>`;
