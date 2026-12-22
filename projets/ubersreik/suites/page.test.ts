@@ -53,7 +53,7 @@ describe('la page du projet ubersreik, sa partie jouée dans un fil de fond (MyE
     expect(FilDeTest.lance, 'aucun fil au simple import de la page').toBeNull();
     demarrer();
     expect(FilDeTest.lance, 'aucun fil à l’écran titre').toBeNull();
-    $('[data-id="jouer"]')!.click();
+    $('[data-id="observer"]')!.click();
     const premier = FilDeTest.lance!;
     expect($('[role="status"]')?.textContent).toContain('Ouverture');
     premier.onerror!(new ErrorEvent('error'));
