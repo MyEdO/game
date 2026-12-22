@@ -19,7 +19,11 @@ import type { TrappingData } from '../data/schemas/trappings.types';
 import { argumentDeLObjet } from './argumentDeLObjet';
 import { refKey } from './careerSlots';
 import { estCharge, rechargeA, type PouvoirRechargeable } from './recharge';
-import { objetAgissant, passifsDeFicheDesObjets, type PorteurDObjets } from './passifsDObjet';
+import {
+  objetAgissant,
+  passifsDeFicheDesObjets,
+} from './passifsDObjet';
+import type { PorteurDObjets } from './pieceDArmure';
 
 /** Durée d'HORLOGE des effets durables d'un consommable (LDB 71/72 « Durée : … ») — UNE durée par objet
  *  (une drogue a UNE durée, pas une par op). Résolue AU BOIRE (`consumableUntilTime`), avec dés

@@ -39,7 +39,7 @@ import { D10_AU_MOINS, D100_AU_PLUS, wardSaves, traitCapability } from '../../en
 import { sauvegardesDesObjets } from '../../engine/pieceDArmure';
 import { attackHasKeyword } from '../../engine/ops';
 import { tablesPosees } from '../tablesPosees';
-import { canPushback, isMagicWeapon } from '../../engine/qualities/dispatch';
+import { canPushback, estMagique } from '../../engine/qualities/dispatch';
 import { COND, isOutOfAction, loseWounds, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
 import type { Applique } from '../../engine/faits';
 import type { DiceSpec } from '../../engine/dice';
@@ -467,7 +467,7 @@ export const TABLES = {
         // critique » (LDB 85 l.98) — la ligne du dé, elle, est écrite par la porte (`cascade.lireEnSeuil`).
         if (res.sauvegarde) return { res: res.sauvegarde.sauve ? toucheSauvee(res) : res };
         const cat = catalogueDu(etat);
-        const coupMagique = attaque === 'magique' || isMagicWeapon(weapon, cat) || attackHasKeyword(attacker, 'magic', cat);
+        const coupMagique = attaque === 'magique' || estMagique(weapon, cat) || attackHasKeyword(attacker, 'magic', cat);
         const seuils = [...seuilsDuSort, ...seuilsDeSauvegarde(etat.battle?.combatants ?? [], attacker, target, attaque, etat.scene, coupMagique, res.location ?? 'corps', cat)];
         // GRAPPE DÉPENDANTE : les seuils partent ENSEMBLE à la porte, qui n'en ouvre qu'UN à la fois — le
         // suivant n'existe que si le précédent a raté, aucun dé n'est minté d'avance.

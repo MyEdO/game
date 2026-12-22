@@ -4,11 +4,12 @@ import { nommerChamps } from './meta';
 import { structureDuDomaine } from './interne/domaine';
 import { marquerProduit } from './interne/produits';
 import { listeSansCle } from './liste-sans-cle';
+import { passifsDe } from './mecanique';
 import { refs } from './ref';
 import { qualityRefSchema } from './reference';
-import { enumNomme } from './valeurs';
+import { diceSpecSchema, enumNomme, genreDArmeSchema } from './valeurs';
 
-const admission = (raison: string) => ({ raison, ticket: 740 });
+const admission = (raison: string, ticket = 740) => ({ raison, ticket });
 
 /** ADE II 04 l.393-394 */
 export const protectriceMajoreeSchema = structureDuDomaine(nommerChamps(z.strictObject({
@@ -32,16 +33,49 @@ export const sauvegardeDObjetSchema = structureDuDomaine(nommerChamps(z.strictOb
   contre: { label: 'Contre', hint: 'Vide, contre toute attaque qui touche où la pièce est portée' },
 }), admission('le dé qui fait ignorer un coup : seule la capacité d’une Qualité le déclare'));
 
-/** Ce qu'une Qualité, dont les capacités ont la forme `capacites`, ajoute ou retire à l'objet d'un de ces Groupes.
- *  ADE II 04 l.343, l.365 */
-export const clauseDuGroupeDe = <C,>(capacites: z.ZodType<C>) => structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
-  groupes: refs('weaponGroup', { min: 1 }),
-  capabilities: capacites.optional(),
-  confere: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
-  retire: refs('quality', { min: 1 }).optional(),
+/** ADE II 04 l.287 */
+export const voleeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  nombre: diceSpecSchema,
+  rayonMeters: z.number().positive(),
 }), {
+  nombre: { label: 'Projectiles de la volée' },
+  rayonMeters: { label: 'Rayon (m)', hint: 'Autour de la cible principale, les cibles secondaires possibles' },
+}), admission('la volée d’un projectile qui se divise : seule la capacité d’une Qualité la déclare', 739));
+
+/** ADE II 04 l.278 */
+export const recuperationDeMunitionSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  chance: z.number().int().min(1).max(100),
+  chanceSurSolDefavorable: z.number().int().min(1).max(100),
+  solsDefavorables: refs('terrain', { min: 1 }),
+}), {
+  chance: { label: 'Chance (%)' },
+  chanceSurSolDefavorable: { label: 'Chance sur un sol défavorable (%)' },
+  solsDefavorables: { label: 'Sols défavorables' },
+}), admission('la chance de retrouver intacte une munition magique qui a manqué sa cible : seule sa fiche de `regles.json` la déclare', 739));
+
+/** Ce qu'une Qualité donne à son objet, sans condition ou selon l'objet. ADE II 04 l.216, l.224, l.239 */
+export const donsDeLaQualite = () => ({
+  passive: passifsDe().optional(),
+  confere: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
+});
+
+export const LIBELLES_DES_DONS = {
+  passive: { label: 'Effets passifs' },
+  confere: { label: 'Qualités conférées', inverseCodex: { detail: 'Conférée' }, hint: 'Les Atouts et Défauts que cette Qualité donne à l’objet' },
+} as const;
+
+/** Ce qu'une Qualité, dont les capacités ont la forme `capacites`, ajoute ou retire à l'objet de ce type et d'un de ces
+ *  Groupes. ADE II 04 l.224, l.228, l.233, l.343, l.365 */
+export const clauseDObjetDe = <C,>(capacites: z.ZodType<C>) => structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
+  type: genreDArmeSchema.optional(),
+  groupes: refs('weaponGroup', { min: 1 }).optional(),
+  capabilities: capacites.optional(),
+  ...donsDeLaQualite(),
+  retire: refs('quality', { min: 1 }).optional(),
+}).refine((c) => c.type !== undefined || c.groupes !== undefined, { message: 'Une clause nomme le type ou les Groupes de son objet.' }), {
+  type: { label: 'Type d’arme' },
   groupes: { label: 'Groupes de l’objet' },
   capabilities: { label: 'Capacités mécaniques' },
-  confere: { label: 'Qualités conférées' },
+  ...LIBELLES_DES_DONS,
   retire: { label: 'Qualités retirées' },
-}), 'clauseDuGroupeDe', 'clause', { capabilities: capacites }), admission('ce qu’une Qualité donne selon le Groupe de l’objet : seule `qualities.json` le déclare'));
+}), 'clauseDObjetDe', 'clause', { capabilities: capacites }), admission('ce qu’une Qualité donne selon son objet : seule `qualities.json` le déclare'));

@@ -42,7 +42,7 @@ const designeSaVoie = (t: TestFixe): t is TestDOption => (t.skill === undefined)
 /** Les champs propres à l'entrée d'offre. */
 const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix'] as const;
 /** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
-const CHAMPS_PARTAGES = ['contexts', 'blocked', 'consultationLibre', 'rule', 'stake', 'stakeForm', 'when', 'refus'] as const;
+const CHAMPS_PARTAGES = ['contexts', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
 
 /** L'entrée à résolveur : ni Flow ni temps d'offre ; le refine refuse ses autres champs d'offre. */

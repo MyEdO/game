@@ -135,7 +135,7 @@ export function refusDuReglage(s: EtatDIncantation, reglage: ReglageDu<'incantat
 export function refusDuChoixCritique(s: EtatDIncantation, choix: CritChoice): RaisonDuRefus | null {
   const ferme = refusDuReglage(s, 'effetCritique');
   if (ferme) return ferme;
-  const sort = s.pendingCast && entreeDe('spells', s.pendingCast.spellId, catalogueDu(s));
+  const sort = s.pendingCast && effectiveSpellOf(s.pendingCast, catalogueDu(s));
   return choix === 'critique' && sort && !sortInfligeDesDegats(sort) ? { motif: 'sortSansDegats' } : null;
 }
 
@@ -168,7 +168,7 @@ export function refusDesBlessuresContreDR(s: EtatDIncantation, n: number): Raiso
 /** Ce que permet maintenant la Surincantation du jet en attente : `null` sans jet, sans lanceur ou sans Sort. */
 function etatDeLaSurincantation(s: Jeu, cat: Catalogue) {
   const pc = s.pendingCast;
-  const sort = pc && entreeDe('spells', pc.spellId, cat);
+  const sort = pc && effectiveSpellOf(pc, cat);
   const lanceur = pc && actorIn(s, pc.casterId);
   if (!pc?.result || !sort || !lanceur) return null;
   const budget = castOvercastBudget(sort, pc.result, pc.critChoice, cat);
@@ -269,6 +269,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const refusDeForme = refusDuReglage(s, 'formeConjuree');
   const fermetures = fermeturesDuFlux(s, 'incantation');
   const surincantation = surincantationEnVue(s, cat);
+  const ni = res?.niRequired ?? castingNumberOf(sort, {}, [], lanceur, cat);
   return {
     lanceurId: lanceur.id,
     cibleId: cible.id,
@@ -276,12 +277,12 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     sort: sort.label,
     priere,
     intitule: t(priere ? 'incantation.titrePriere' : 'incantation.titre'),
-    ni: castInfo(sort).requireNI ? res?.niRequired ?? castingNumberOf(sort, {}, [], lanceur, cat) : null,
+    ni: castInfo(sort).requireNI ? ni : null,
     surSoi: lanceur.id === cible.id,
     zone: forme ? { forme: forme.kind === 'disque' ? { kind: 'disque', cote: forme.rayon * 2 + 1 } : forme, aPoser: zoneAPoser } : null,
     jete: !!res,
     ligne: apercu && {
-      label: libelleDuLancement(sort),
+      label: libelleDuLancement(sort, ni),
       base: apercu.base,
       mods: apercu.mods,
       difficulty: apercu.difficulty,
@@ -352,8 +353,8 @@ export type IssueDuLancer =
   | { id: 'nonMaitrisee'; competence: TestDesigne }
   | { id: 'touche'; coup: EntreeDuCoup };
 
-/** Issue de l'incantation ; `null` avant le jet, et pour un Sort lancé que l'opposition peut encore annuler ou a
- *  annulé : un Contre-sort attendu (`contreSortAttendu`), la cible principale qui résiste (#1004). LDB 46 l.22-32, l.156 */
+/** Issue de l'incantation ; `null` avant le jet, et pour un Sort que l'opposition peut encore annuler ou a annulé : un
+ *  Contre-sort attendu (`contreSortAttendu`) ou réussi, la cible principale qui résiste (#1004). LDB 46 l.22-32, l.156 */
 function issueDeLIncantation(s: EtatDIncantation, sort: SpellLike): IssueDuLancer | null {
   const pc = s.pendingCast;
   const res = pc?.result;

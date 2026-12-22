@@ -213,6 +213,7 @@ import {
   withCastTestDRMods,
   castTestOf,
   castTestTarget,
+  castAfterCrit,
   castInfoIsPrayer,
   incantationCritique,
   malepierreDR,
@@ -221,15 +222,19 @@ import {
   castInfo,
   type CastResult,
 } from '../engine/magic';
-import { refusDeDecisionDeGroupe } from './netOwnership';
+import { aiDriven, refusDeDecisionDeGroupe } from './netOwnership';
+import { decharger } from '../engine/recharge';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
+import { blessuresContreDREnAttente } from './reglagesDIncantation';
 import { estOperation, soinSansAcces } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { crewRoleValue } from '../engine/crewMorale';
 import { cibleDeLaRangee, porteurDeLaRangee } from './progresEtendu';
 import { nomOuAbsence } from '../engine/nom';
 import { entreeDeFait } from '../engine/faits';
-import { ev, prolonger } from './combatLog';
+import { ev, journaliser, prolonger } from './combatLog';
 import type { IssueDuDe } from '../engine/reverseToken';
+import type { EntreeDuJournal } from '../engine/journal';
 
 /** Re-dérive une attaque FIGÉE avec un jet d'attaquant modifié (Chance +1 DR / Résilience / dé
  *  choisi) : Test opposé si un défenseur a joué, attaque passive sinon — partagé attaque/force.
@@ -827,6 +832,30 @@ export function incantationAvecDR(s: Jeu & Partial<CatalogueDeLaPartie>, p: Pend
   return castRelance(s, p, courant.slPropre == null ? result : { ...result, slPropre: courant.slPropre + n });
 }
 
+/** Le lanceur de l'incantation en attente perd `n` Blessures contre `n` DR (`blessuresContreDREnAttente`), et l'objet qui l'offre
+ *  se décharge. ADE II 04 l.452 */
+export function perdreDesBlessuresContreDR(get: Get, set: Set, n: number): void {
+  const pc = garanti(get().pendingCast, 'pendingCast', 'Blessures contre DR');
+  const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'Blessures contre DR');
+  const { objet, pouvoir } = garanti(blessuresContreDREnAttente(get()), pc.spellId, 'Blessures contre DR');
+  if (pouvoir) decharger(objet, pouvoir, get().gameTime);
+  const suite = incantationAvecDR(get(), pc, lanceur, n);
+  const lignes: EntreeDuJournal[] = [];
+  crochetsDeBlessure(get, set).onPerteHorsCoup(lanceur, { blessures: n, lieu: 'corps', auteur: lanceur.id, mitigation: 'sans', ...(pouvoir ? { source: { entite: pouvoir.src } } : {}) }, lignes);
+  set({ ...touchActors(get()), pendingCast: { ...pc, ...suite } });
+  journaliser(get, set, lignes, 'etat', { actorId: lanceur.id });
+}
+
+/** Le lanceur conduit par le moteur perd le moins de Blessures qui font passer son Sort échoué, s'il lui en reste une.
+ *  ADE II 04 l.452 */
+function blessuresDuMoteurContreDR(get: Get, set: Set): void {
+  const pc = get().pendingCast;
+  const lanceur = pc && actorIn(get(), pc.casterId);
+  if (!pc?.result || !lanceur || !aiDriven(get(), lanceur) || castAfterCrit(pc.result, pc.critChoice)) return;
+  const max = Math.min(blessuresContreDREnAttente(get())?.max ?? 0, lanceur.wounds.current - 1);
+  for (let n = 1; n <= max; n++) if (incantationAvecDR(get(), pc, lanceur, n)?.result?.cast) return perdreDesBlessuresContreDR(get, set, n);
+}
+
 /** Le jet d'incantation `p` de `actor` réécrit au Test naturel `tr` (dé choisi, fixé ou inversé), ses modificateurs propres
  *  et la Malepierre recomptés, au plancher du NI pour la Résilience ; `null` sans cible, sort ou jet. LDB 17 l.68, l.75 ;
  *  LDB 46 l.173 */
@@ -1116,7 +1145,10 @@ export const FLOWS = paresseux({
    */
   incantation: () => makeRollFlow<PendingCast>({
     key: 'pendingCast',
-    onRoll: lancerLIncantation,
+    onRoll: (get, set) => {
+      lancerLIncantation(get, set);
+      blessuresDuMoteurContreDR(get, set);
+    },
     onCancel: renoncerALIncantation,
     // LDB 46 l.24 (#1031)
     refusDAnnuler: (s, p) => (p.result && (!sortSansJet(p) || p.counterspellRouted) ? { motif: 'castCancelLocked', qui: nomDuPorteurOuAbsence(s, p.casterId) } : null),

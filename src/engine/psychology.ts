@@ -38,7 +38,7 @@ import { groupMatch, groupesDe, groupesPercus, racesDe, selonLOrdreDesGroupes, t
 import { campOf, relationBetween } from './relations';
 import { bellicosePsychImmune, immunitesPsyAvecElan, traitCapability } from './traits/dispatch';
 import { elanDe } from './elan';
-import { featuresOf } from './combatFeatures/dispatch';
+import { featuresOf, talentFearIndice } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
 import { traitsConferes, varierLaReserve } from './talentEffects';
 import { passiveMods } from './trauma';
@@ -218,7 +218,8 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
     const size = agressifEnvers(foe, self) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
     if (size) cands.push(size);
     if (foe.causesTerreur) cands.push({ kind: PSY.terreur, indice: foe.causesTerreur });
-    if (foe.causesPeur) cands.push({ kind: PSY.peur, indice: foe.causesPeur });
+    const peur = Math.max(foe.causesPeur ?? 0, talentFearIndice(foe, cat));
+    if (peur) cands.push({ kind: PSY.peur, indice: peur });
   }
   // Trait psy ciblé `targetCauses` de l'observateur. LDB 21 l.87
   cands.push(...targetCausedSourcesFor(self, s, cat));

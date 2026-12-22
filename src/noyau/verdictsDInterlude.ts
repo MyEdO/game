@@ -857,11 +857,11 @@ export function opsCiblees(ops: GameOp[], vise: TraitPsyVise | undefined, specia
 }
 
 /** Ce que la composition choisit hors des cibles et pose dans le Flow d'une entrée d'offre (`flowDeLActivite`) : la sorte
- *  bâtie, sa Bénédiction et sa divinité, le navire construit, le montant (mise, Timber ou dette remboursée), la Taille du lieu du groupe,
+ *  bâtie, sa Bénédiction et sa divinité, l'ouvrage commandé et ses capacités magiques, le navire construit, le montant (mise, Timber ou dette remboursée), la Taille du lieu du groupe,
  *  ce que des héros investissent dans l'Entreprise fondée ou développée, l'établissement que l'Activité développe, celui qu'elle fait rejoindre, et ce que
  *  la période ajoute à ses Tests (`periodeDuFlow`). */
 export interface ChoixDuFlow {
-  batiment?: IdDeSorteDEtablissement; benediction?: Id<'spell'>; dieu?: Id<'god'>; vehicule?: IdDeVehicule; montant?: number; taille?: number;
+  batiment?: IdDeSorteDEtablissement; ouvrage?: { id: Id<'trapping'>; capacites: readonly Id<'quality'>[] }; benediction?: Id<'spell'>; dieu?: Id<'god'>; vehicule?: IdDeVehicule; montant?: number; taille?: number;
   entreprise?: ApportsDEntreprise; cible?: RefDeLieu; rejoint?: RefDeLieu; releve?: IdDeSource;
   periode?: { mods: readonly { label: string; mod: number }[]; dr: number };
 }
@@ -879,7 +879,7 @@ const litLaTaille = (v: unknown): boolean =>
 
 /** Le Flow de l'entrée d'offre `def`, joué sous les cibles choisies `vise`, `specialisation` et les choix `choix` :
  *  chaque feuille d'ops passée par `opsCiblees`, la Bénédiction et sa divinité nommant le sort qu'elle laisse à
- *  l'établissement (`avecLaBenediction`), l'établissement rejoint, l'expédition financée de la mise choisie, la dette remboursée du montant choisi,
+ *  l'établissement (`avecLaBenediction`), l'établissement rejoint, l'expédition financée de la mise choisie, l'artefact commandé à ses capacités choisies, la dette remboursée du montant choisi,
  *  chaque Effet `batir` écrit sur la sorte choisie avec sa Bénédiction, sa divinité et les apports de l'Entreprise, chaque Effet `developper` sans
  *  cible écrit sur l'établissement du preneur, ses apports et la Source qu'il relève au choix, le navire donné sur le navire choisi, chacun de ses Tests enjeué à l'Activité (`activityStakeRef`) quand
  *  elle a un enjeu et que le Test ne porte pas déjà le sien, modifié par la Difficulté des ingrédients de l'ouvrage quand
@@ -888,7 +888,7 @@ const litLaTaille = (v: unknown): boolean =>
 export function flowDeLActivite(
   def: Pick<ActivityDef, 'id' | 'stake'> & { flow: FlowDeScene }, vise: TraitPsyVise | undefined, specialisation?: SpecialisationChoisie, choix: ChoixDuFlow = {},
 ): FlowDeScene {
-  const { batiment, benediction, dieu, vehicule, montant, taille, entreprise, cible, rejoint, releve, periode } = choix;
+  const { batiment, ouvrage: commande, benediction, dieu, vehicule, montant, taille, entreprise, cible, rejoint, releve, periode } = choix;
   const enjeu = def.stake ? activityStakeRef(def.id) : undefined;
   const ouvrage = specialisation?.ouvrage;
   const situation = [...(ouvrage?.difficulteDesIngredients ? [{ mod: ouvrage.difficulteDesIngredients, label: ouvrage.label }] : []), ...(periode?.mods ?? [])];
@@ -914,6 +914,10 @@ export function flowDeLActivite(
     const ops = opsCiblees(n.effet.ops, vise, specialisation).map((o): GameOp => {
       if (o.op === 'rembourser' && o.montant === undefined && montant !== undefined) return { ...o, montant };
       if (o.op === 'adherer' && !o.etablissement && rejoint?.etablissement !== undefined) return { ...o, etablissement: { lieu: { id: rejoint.lieu }, etablissement: { id: rejoint.etablissement } } };
+      if (o.op === 'commanderUnOuvrage' && o.qualites && commande) {
+        const { qualites, ...termes } = o;
+        return { ...termes, ouvrage: { id: commande.id, qualites: [...commande.capacites.map((id) => ({ id })), ...qualites] } };
+      }
       if (o.op !== 'financerUneExpedition' || !o.bornes || montant === undefined) return o;
       const { bornes: _, ...financement } = o;
       return { ...financement, mise: montant };
@@ -944,6 +948,49 @@ export function bornesDeLaMise(def: Pick<ActivityDef, 'flow'>): { min: number; m
   let bornes: { min: number; max: number } | undefined;
   if (def.flow) walkFlow(def.flow, (n) => (n.kind === 'effet' && n.effet.type === 'ops' ? ((bornes = n.effet.ops.find((o) => o.op === 'financerUneExpedition')?.bornes ?? bornes), undefined) : undefined));
   return bornes;
+}
+
+/** L'op `commanderUnOuvrage` en donnée du Flow de `def` : l'Activité compose un artefact qu'elle fait faire. ADE II 04 l.83 */
+export function commandeDOuvrage(def: Pick<ActivityDef, 'flow'>): Extract<GameOp, { op: 'commanderUnOuvrage' }> | undefined {
+  let commande: ReturnType<typeof commandeDOuvrage>;
+  if (def.flow) walkFlow(def.flow, (n) => (n.kind === 'effet' && n.effet.type === 'ops' ? ((commande = n.effet.ops.find((o) => o.op === 'commanderUnOuvrage') ?? commande), undefined) : undefined));
+  return commande;
+}
+
+/** L'artefact que compose `c`, l'ouvrage et ses capacités choisies ; `undefined` : il manque l'un ou les autres. ADE II 04 l.79 */
+export function ouvrageACommander(def: Pick<ActivityDef, 'flow'>, c: Pick<CompositionDActivite, 'ouvrage' | 'atouts'>, cat: Catalogue): ChoixDuFlow['ouvrage'] {
+  const t = entreeDe('trappings', c.ouvrage, cat);
+  const capacites = capacitesDeLOuvrage(c.ouvrage, cat).filter((q) => c.atouts.includes(q)).map((q) => garanti(entreeDe('qualities', q, cat), q, 'capacité magique').id);
+  return commandeDOuvrage(def) && t && capacites.length ? { id: t.id, capacites } : undefined;
+}
+
+/** Le prix, en sous de cuivre, de l'artefact `id` aux `capacites`, que `h` commande par `def` : son prix de création, à sa
+ *  Taille, relevé des Qualités que la commande ajoute ; `undefined` : hors commerce. ADE II 04 l.25-36, l.79 */
+export function prixDeLArtefactCommande(h: Combatant, def: Pick<ActivityDef, 'flow'>, { id, capacites }: { id: string; capacites: readonly string[] }, cat: Catalogue): number | undefined {
+  const t = findTrappingEnVente(id, cat);
+  const cote = t && ouvrageDArtisanat(t, { atouts: capacites, defauts: [] }, h.size, cat);
+  const prix = cote && cote.priceBrass !== null && prixDeLaFiche({ price: fromBrass(cote.priceBrass), qualities: commandeDOuvrage(def)?.qualites }, undefined, cat);
+  return prix ? toBrass(prix) : undefined;
+}
+
+/** Refus de l'artefact que commande la composition `c` de `def` : ouvrage à choisir, inconnu, d'un genre sans prix ni temps
+ *  de création, capacité à choisir, hors commerce, puis un prix hors de la bourse. ADE II 04 l.71, l.79-85 */
+function refusDeCommanderUnArtefact(s: EtatDeComposition, heroId: string, def: ActivityDef, c: CompositionDActivite, conclue: boolean): RaisonDuRefus | null {
+  const cat = catalogueDu(s);
+  if (c.ouvrage === undefined) return conclue ? { motif: 'choixAFaire', choix: 'ouvrage' } : null;
+  const t = findTrappingEnVente(c.ouvrage, cat);
+  if (!t) return { motif: 'equipementInconnu', objet: { id: c.ouvrage } };
+  if (!seCommande(t, cat)) return { motif: 'artefactSansTarif', objet: { id: c.ouvrage } };
+  const ouvrage = ouvrageACommander(def, c, cat);
+  if (!ouvrage) return conclue ? { motif: 'choixAFaire', choix: 'capacite' } : null;
+  if (prixDeLaComposition(s, heroId, def, c) === undefined) return { motif: 'orderRefused', raison: outOfTradeReason(t.label) };
+  return refusDuPrixDeLaComposition(s, heroId, def, c);
+}
+
+/** Le genre d'artefact de `t` a-t-il un prix et un temps de création ? ADE II 04 l.71 */
+function seCommande(t: Pick<TrappingData, 'categorie' | 'shield'>, cat: Catalogue): boolean {
+  const genre = genreDArtefactDe(t, cat);
+  return genre?.cout !== undefined && genre.semaines !== undefined;
 }
 
 /** Le prix, en sous de cuivre, du navire `vehicule` du catalogue. Lustria 88 l.33 */
@@ -981,12 +1028,12 @@ function prixDeLActivite(s: Jeu, heroId: string, prix: NonNullable<ActivityDef['
 
 /** Le prix de l'entrée composée `c` de `def` prise par `heroId` : son prix fixe, sinon les apports non nuls de ses
  *  associés au niveau à crédit qu'elle finance (`niveauAFinancer`), le coût du niveau 1 de la sorte qu'elle bâtit
- *  (`batiment`), celui du niveau suivant de l'établissement qu'elle développe (`etablissementADevelopper`), la mise de l'expédition qu'elle finance, la dette qu'elle rembourse, ou le prix du navire qu'elle
- *  construit, rabattu du fret `montant` pris au lieu ; `undefined` sans l'un ni l'autre. La mise, le remboursement et le
+ *  (`batiment`), celui du niveau suivant de l'établissement qu'elle développe (`etablissementADevelopper`), l'artefact qu'elle commande (`prixDeLArtefactCommande`), la mise de l'expédition qu'elle finance, la dette qu'elle rembourse, ou le prix du navire qu'elle
+ *  construit, rabattu du fret `montant` pris au lieu ; `undefined` sans l'un ni l'autre. L'artefact, la mise, le remboursement et le
  *  navire sont payés par le héros. Payé à la prise de l'entrée (`conclureLaPrise`). Lustria 88 l.33, l.41, l.76 ;
  *  ADE3 06 l.24 ; ADE3 07 l.15 ; ADE3 08 l.7 */
 export function prixDeLaComposition(
-  s: EtatDeComposition, heroId: string, def: ActivityDef, c: Pick<CompositionDActivite, 'batiment' | 'vehicule' | 'montant' | 'apports'>,
+  s: EtatDeComposition, heroId: string, def: ActivityDef, c: Pick<CompositionDActivite, 'batiment' | 'vehicule' | 'montant' | 'apports' | 'ouvrage' | 'atouts'>,
 ): PrixSansTirage | AllocationDeLaComposition | undefined {
   const cat = catalogueDu(s);
   if (def.prix) return prixDeLActivite(s, heroId, def.prix);
@@ -995,6 +1042,11 @@ export function prixDeLaComposition(
   const ref = etablissementADevelopper(s, heroId, def);
   const developpe = ref && etablissementDe(s.worldMap, ref);
   if (developpe) return niveauQuiSuit(developpe, entreeDe('lieuxServices', developpe.kind.id, cat)?.niveaux)?.cout;
+  const commande = ouvrageACommander(def, c, cat);
+  if (commande) {
+    const brass = prixDeLArtefactCommande(garanti(herosDe(s, heroId), heroId, 'héros qui commande'), def, commande, cat);
+    return brass === undefined ? undefined : { montant: { brass }, payeur: 'heros' };
+  }
   if (bornesDeLaMise(def) && c.montant !== undefined) return { montant: { brass: toBrass(toMoney({ gold: c.montant })) }, payeur: 'heros' };
   if (rembourseLaDette(def) && c.montant !== undefined) return { montant: { brass: c.montant }, payeur: 'heros' };
   const rabais = navireAConstruire(def)?.fretEnRabais;
@@ -1352,7 +1404,7 @@ export function ouvertureDe(def: ActivityDef): OuvertureDActivite {
 }
 
 /** Refus de l'Activité `def` du catalogue quelle que soit sa cible : celui de toute Activité à son coût (Revenus a le sien),
- *  une marque de son établissement qui l'interdit (`refusDeLaMarque`), Activité fermée, d'un livre d'une autre édition que celle du héros ; puis, de l'entrée d'offre, le refus de l'offre
+ *  une marque de son établissement qui l'interdit (`refusDeLaMarque`), Activité fermée, d'un livre d'une autre édition que celle du héros ; puis, de l'entrée d'offre, l'expert qu'elle exige (`refusDExpert`) et le refus de l'offre
  *  prise par le héros (`refusDeLOffre`) ; de l'entrée à résolveur, hors catalogue ou sans compétence, hors de ce lieu,
  *  préalable de la Dissension. LDB 09 l.30, LDB 23 l.5, l.197 ; CRB 116 l.3-35 */
 export function refusDeLActivite(s: EtatDeComposition, heroId: string, def: ActivityDef, sourceId?: IdDeSource): RaisonDuRefus | null {
@@ -1365,7 +1417,7 @@ export function refusDeLActivite(s: EtatDeComposition, heroId: string, def: Acti
   if (!def.contexts.includes('interlude') || def.blocked || !offertSousLeCatalogue(def, cleDeProgression(h), catalogueDu(s))) {
     return { motif: 'activiteFermee', activite: dataLabel(def.label) };
   }
-  if (def.flow) return refusDeLOffre(s, { ...def, prix: def.prix && prixDeLActivite(s, heroId, def.prix) }, def.flow, h);
+  if (def.flow) return refusDExpert(s, h, def, false) ?? refusDeLOffre(s, { ...def, prix: def.prix && prixDeLActivite(s, heroId, def.prix) }, def.flow, h);
   const acces = refusDAccesDuPreneur(s, def, h);
   if (acces) return acces;
   if (ouverture === 'horsCatalogue') return { motif: 'activiteHorsCatalogue', activite: dataLabel(def.label) };
@@ -1504,6 +1556,7 @@ function refusDeComposer(s: EtatDeComposition, heroId: string, c: CompositionDAc
   if (def.resolver === 'learnTalent' && c.cibles.talentId === undefined) return refusDeLActivite(s, heroId, def) ?? aChoisir('talent');
   const objet = def.flow && objetASpecialiser(def.flow, catalogueDu(s));
   const refus = objet ? refusDeLActivite(s, heroId, def) ?? refusDeLOuvrageASpecialiser(s, objet, c.ouvrage, conclue)
+    : commandeDOuvrage(def) ? refusDeLActivite(s, heroId, def) ?? refusDeCommanderUnArtefact(s, heroId, def, c, conclue)
     : sortesABatir(def).length ? refusDeLActivite(s, heroId, def) ?? refusDuBatiment(s, heroId, def, c, conclue)
     : viseUnEtablissement(def) ? refusDeLActivite(s, heroId, def) ?? (etablissementDeLaComposition(s, heroId, def, c) ? null : aChoisir('etablissement'))
     : navireAConstruire(def) || bornesDeLaMise(def) || rembourseLaDette(def) ? refusDeLActivite(s, heroId, def) ?? refusDuMontantAChoisir(s, heroId, def, c, conclue)

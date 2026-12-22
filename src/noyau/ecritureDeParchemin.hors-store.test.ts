@@ -4,11 +4,13 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, itemLabel } from '../engine/items';
+import { itemFromTrappingById, itemLabel, recomputeLoadout } from '../engine/items';
+import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { draineCascade } from './cascade.testkit';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { effectiveSpellOf } from './combatFlow';
 import { gestesDeLObjet } from './gestesDeLObjet';
@@ -17,6 +19,7 @@ import { rangeesDuRoundCourant } from './progresEtendu';
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const [ECRIT, VIERGE, PLUME, LIT] = ['parchemin-ecrit-de-test', 'parchemin-vierge-de-test', 'plume-de-test', 'talent-d-ecriture-de-test'];
 const [CONNU, INCONNU, RITUEL] = ['projectile-connu-de-test', 'sort-inconnu-de-test', 'rituel-de-test'];
+const TELLURIQUE = 'baguette-tellurique-de-test';
 const [DR, MINUTES] = [5, 3];
 const objet = (id: string, autre: object = {}) => ({
   id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], enc: 0, availability: null, price: null, source: LIVRE, ...autre,
@@ -26,6 +29,7 @@ const CAT = catalogueAvec({
   'spells.json': [{ ...SORT_COMMUN, id: CONNU, label: CONNU, cn: 2 }, { ...SORT_COMMUN, id: INCONNU, label: INCONNU }, { ...SORT_COMMUN, id: RITUEL, label: RITUEL, isRitual: true }],
   'trappings.json': [
     objet(VIERGE), objet(PLUME),
+    objet(TELLURIQUE, { categorie: 'melee', subType: { id: 'base' }, damage: { plusBF: true, flat: 1 }, enMainPrincipale: true, recharge: { heures: 24 }, passive: [{ op: 'imparfaiteMineureIgnoree' }] }),
     objet(ECRIT, {
       specsSource: 'sorts', lecture: { talent: { id: LIT }, langue: 'magick', difficulte: 'intermediaire', difficulteDesAutresLangues: 'difficile' },
       ecriture: { talent: { id: LIT }, outil: { id: PLUME }, supports: [{ id: VIERGE }], test: { skill: { id: 'savoir', spec: 'magie' }, difficulty: 'intermediaire' }, drCible: DR, minutesParTest: MINUTES },
@@ -54,6 +58,9 @@ const offre = (uid: string) => gestesDeLObjet(banc.getState(), 'scribe', uid)!.e
 /** Le Test étendu, un dé par Round. */
 function tester(uid: string, ...des: number[]) {
   banc.actions.ecrireLeParchemin(uid, CONNU);
+  poursuivre(...des);
+}
+function poursuivre(...des: number[]) {
   for (const de of des) {
     const round = rangeesDuRoundCourant(banc.getState().pendingExtendedTest!)[0].id;
     banc.getState().jetLancer('testEtendu', round);
@@ -86,6 +93,14 @@ describe('écrire sur un support vierge', () => {
     expect(offre(uid)!.refus).toMatchObject({ motif });
     banc.actions.ecrireLeParchemin(uid, CONNU);
     expect(banc.getState().pendingExtendedTest).toBeNull();
+  });
+  it('le support donné pendant le Test, rien ne s’écrit', () => {
+    const { uid } = scribe();
+    banc.setState({ party: [...banc.getState().party, combattantDeTest({ id: 'ami', kind: 'heros' })] });
+    tester(uid, 65);
+    banc.actions.transmettreLObjet(uid, 'ami');
+    poursuivre(65);
+    expect([ebauche(), banc.getState().party[1].items!.find((i) => i.uid === uid)?.qty]).toEqual([undefined, 2]);
   });
   it('un Sort ignoré n’ouvre rien', () => {
     const { uid } = scribe();
@@ -122,5 +137,28 @@ describe('lancer le Sort sur l’écrit à achever (VDM 12 l.79)', () => {
   it.each([['raté', 98], ['sous une Incantation Imparfaite, même réussi', 44]])('%s, le détruit', (_cas, de) => {
     inscrire(de);
     expect(ebauche()).toBeUndefined();
+  });
+  it.each<[string, string, boolean]>([['ignorée, l’inscrit', 'ignorer', false], ['subie, le détruit', 'subir', true]])('sous une Imparfaite que sa baguette offre d’ignorer : %s', (_cas, choix, detruit) => {
+    const h = banc.getState().party[0];
+    h.items!.push({ ...neuf(TELLURIQUE), uid: TELLURIQUE });
+    h.loadouts = [{ main: TELLURIQUE }] as unknown as Combatant['loadouts'];
+    recomputeLoadout(h, CAT);
+    inscrire(44);
+    expect(ebauche(), 'à décider').toMatchObject({ ebauche: true });
+    draineCascade(banc.getState, 9, undefined, () => choix);
+    expect([ebauche() === undefined, ebauche()?.ebauche]).toEqual([detruit, undefined]);
+  });
+  it('sous une Imparfaite qu’un composant absorbe, l’inscrit (LDB 46 l.111)', () => {
+    items().push(objetDeTest('composant-d-incantation', { uid: 'composant', sortLie: CONNU }));
+    inscrire(44);
+    expect(items().some((i) => i.uid === 'composant')).toBe(false);
+    expect([ebauche()?.spec, ebauche()?.ebauche]).toEqual([CONNU, undefined]);
+  });
+  it('n’offre ni Surincantation, ni Blessure Critique à infliger', () => {
+    const fenetre = inscrire(6);
+    expect([fenetre.surincantation, fenetre.crans]).toEqual([null, []]);
+    tester(scribe().uid, 65, 65);
+    const { critique } = inscrire(44);
+    expect(critique!.options.find((o) => o.valeur === 'critique')!.refus).toEqual({ motif: 'sortSansDegats' });
   });
 });

@@ -6,6 +6,7 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { argumentDeLObjet } from './argumentDeLObjet';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { recomputeLoadout } from './items';
+import { objetDeTest } from './objetsDeTest.testkit';
 import { castingNumberOf, niSansFocalisation } from './magic';
 import { GRIMOIRE_NI_MODS } from './grimoire';
 import { avecLArgument, type Flow } from './flowCore';
@@ -54,6 +55,12 @@ describe('bâton enchanté : le NI du Domaine associé', () => {
   it('s’applique après le doublement du grimoire (LDB 47 l.21) et au NI à dissiper', () => {
     expect(castingNumberOf(sort(SORT_A.id), {}, GRIMOIRE_NI_MODS, duDomaine(), CAT)).toBe(7);
     expect(niSansFocalisation(sort(SORT_COMMUN.id), duDomaine(), CAT)).toBe(3);
+  });
+  it('le NI à dissiper double au grimoire, jamais pour un Sort lu sur son parchemin (LDB 47 l.21 ; LDB 46 l.158)', () => {
+    const c = lanceur('magie-des-arcanes', DOMAINE_A.id, undefined, false);
+    c.items!.push(objetDeTest('grimoire', { uid: 'g' }));
+    const lu = { ...sort(SORT_A.id), lecture: { uid: 'p', langue: 'magick', difficulte: 'intermediaire' as const } };
+    expect([niSansFocalisation(sort(SORT_A.id), c, CAT), niSansFocalisation(lu, c, CAT)]).toEqual([8, 4]);
   });
 });
 

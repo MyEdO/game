@@ -1268,5 +1268,137 @@
       "note": "ADE II 04 l.118-133"
     },
     "maison": "Porté par le Jabberslythe. Lecture révisable."
+  },
+  {
+    "id": "agitateur",
+    "type": "groups",
+    "label": "Agitateur",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.266"
+    }
+  },
+  {
+    "id": "verenien",
+    "type": "groups",
+    "label": "Vérénéen",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.266"
+    }
+  },
+  {
+    "id": "champions-du-peuple",
+    "type": "groups",
+    "label": "Champions du peuple",
+    "inclut": [
+      "agitateur",
+      "verenien"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.266"
+    }
+  },
+  {
+    "id": "fimir",
+    "type": "groups",
+    "label": "Fimir",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.270"
+    }
+  },
+  {
+    "id": "necromancien",
+    "type": "groups",
+    "label": "Nécromancien",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.270"
+    }
+  },
+  {
+    "id": "vampires-et-necromanciens",
+    "type": "groups",
+    "label": "Vampires et nécromanciens",
+    "inclut": [
+      "vampires",
+      "necromancien"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.270"
+    }
+  },
+  {
+    "id": "fideles-mortels-de-khorne",
+    "type": "groups",
+    "label": "Fidèles mortels de Khorne",
+    "inclut": [
+      "khorne"
+    ],
+    "exceptGroups": [
+      "demon"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.271"
+    }
+  },
+  {
+    "id": "fideles-mortels-de-nurgle",
+    "type": "groups",
+    "label": "Fidèles mortels de Nurgle",
+    "inclut": [
+      "nurgle"
+    ],
+    "exceptGroups": [
+      "demon"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.271"
+    }
+  },
+  {
+    "id": "fideles-mortels-de-slaanesh",
+    "type": "groups",
+    "label": "Fidèles mortels de Slaanesh",
+    "inclut": [
+      "slaanesh"
+    ],
+    "exceptGroups": [
+      "demon"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.271"
+    }
+  },
+  {
+    "id": "fideles-mortels-de-tzeentch",
+    "type": "groups",
+    "label": "Fidèles mortels de Tzeentch",
+    "inclut": [
+      "tzeentch"
+    ],
+    "exceptGroups": [
+      "demon"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.271"
+    }
   }
 ]

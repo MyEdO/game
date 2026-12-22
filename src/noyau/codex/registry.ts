@@ -36,6 +36,7 @@ import type { FoyerDeRegle, SourceRef, SpecsSource } from '../../data/schemas/gr
 import {
   availabilitySchema,
   capaciteDObjetSchema,
+  genreDArmeSchema,
   harvestDangerSchema,
   harvestRaritySchema,
   saisonSchema,
@@ -447,6 +448,10 @@ const idRefRow = (category: string, id: string, spec: string | undefined, show: 
   const label = category === 'siegeEngines' ? libelleDUnEnginAuCodex(id, cat) : refLabelAuCatalogue(category, { id, spec }, undefined, cat);
   return { t: 'ref', category, id, label, show: show ?? label };
 };
+
+/** Rangées de référence des Qualités `qualites`, valeur d’Indice comprise. */
+const rangeesDeQualites = (qualites: readonly Parameters<typeof qualityRefLabel>[0][] | undefined, cat: Catalogue): CodexRow[] =>
+  (qualites ?? []).map((q) => idRefRow('qualities', q.id, undefined, qualityRefLabel(q, cat), cat));
 /** Rangée du FOYER d'une règle (`{ id, type }`) : sa fiche Codex (`cibleCodex`). */
 const foyerRow = (foyer: FoyerDeRegle, cat: Catalogue): CodexRow => {
   const { category, id } = cibleCodex(foyer);
@@ -1710,7 +1715,7 @@ const CODEX_SPECS = {
           : fact(tr('codex.fiche.portee'), rangeSpecLabel(t.range)),
       ),
       sections: sections(
-        chips(tr('codex.fiche.qualites'), t.qualities.map((q) => idRefRow('qualities', q.id, undefined, qualityRefLabel(q, cat), cat))),
+        chips(tr('codex.fiche.qualites'), rangeesDeQualites(t.qualities, cat)),
         ...reverseSections('siegeEngines', t.id, bibliotheque, cat),
       ),
     }, cat)),
@@ -1750,7 +1755,17 @@ const CODEX_SPECS = {
         q.subType ? refLabelAuCatalogue('qualitySubtypes', { id: q.subType }, undefined, cat) : '',
         traitArgSkeleton({ specsSource: q.specsSource }) ?? '',
       ),
-      sections: sections(chips(tr('codex.fiche.qualitesConferees'), (q.confere ?? []).map((c) => idRefRow('qualities', c.id, undefined, qualityRefLabel(c, cat), cat))), passiveSection(q.passive, undefined, cat), effectsSection(q.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat), ...reverseSections('qualities', q.id, bibliotheque, cat)),
+      meta: facts(q.auFourreau ? fact(tr('codex.fiche.agitAuFourreau'), tr('codex.fiche.oui')) : null),
+      sections: sections(chips(tr('codex.fiche.qualitesConferees'), rangeesDeQualites(q.confere, cat)), passiveSection(q.passive, undefined, cat),
+        ...(q.selonLObjet ?? []).flatMap((c) => {
+          const objet = [...(c.type ? [libelleDeValeur(genreDArmeSchema, c.type)] : []), ...(c.groupes ?? []).map((g) => weaponGroupLabel(g, cat))].join(', ');
+          return [
+            chips(tr('codex.fiche.qualitesConfereesSelonLObjet', { objet }), rangeesDeQualites(c.confere, cat)),
+            chips(tr('codex.fiche.qualitesRetireesSelonLObjet', { objet }), rangeesDeQualites(c.retire?.map((id) => ({ id })), cat)),
+            passiveSection(c.passive, tr('codex.fiche.modificateurs2', { v: objet }), cat),
+          ];
+        }),
+        effectsSection(q.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat), ...reverseSections('qualities', q.id, bibliotheque, cat)),
     }, cat)),
   },
   etats: {

@@ -4,6 +4,7 @@
  * dans le flux pendingCast).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { effectiveSpellOf } from './combatFlow';
@@ -199,7 +200,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     w.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }); // id de Domaine, jamais le libellé
     w.spells = (w.spells ?? []).filter((s) => s !== 'arme-aethyrique'); // id de sort (runtime)
-    w.items = [...(w.items ?? []), { uid: 'g1', name: 'Grimoire', trappingId: 'grimoire', kind: 'misc', enc: 1, qualities: [] } as never];
+    w.items = [...(w.items ?? []), objetDeTest('grimoire', { uid: 'g1' })];
     banc.setState({ party: [w] as Combatant[] });
     banc.getState().incanterLeSort(w.id, 'arme-aethyrique', w.id, 'g1');
     expect(banc.getState().pendingCast?.support).toEqual({ uid: 'g1', grimoire: true });

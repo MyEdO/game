@@ -1,19 +1,23 @@
 /** Les pouvoirs à recharge des baguettes en jeu : l'Imparfaite Mineure ignorée, les Vents défavorables ignorés, les Blessures
  *  perdues contre des DR. ADE II 04 l.442, l.450-452 ; MyEdO/game#741 */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
-import type { SpellLike } from '../engine/magic';
+import { issueDuJetDIncantation, type SpellLike } from '../engine/magic';
 import type { ActiveEffect, Combatant, ItemInstance } from '../engine/types';
 import { SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import type { Coeur } from '../engine/modeleDeProgression';
+import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyMiscast } from './combatFlow';
+import { applyMiscast, libelleDuLancement } from './combatFlow';
 import { ventsAnnonces, windsMagicModOf } from './combatOrParty';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
+import { jetsEnVue } from './jetsEnVue';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const objet = (id: string, champs: object) => ({
@@ -23,27 +27,31 @@ const objet = (id: string, champs: object) => ({
 const EFFET = 'vents-defavorables-ignores';
 const NI = 4;
 const SORT = 'sort-sur-soi-de-test';
-const CAT = catalogueAvec({
+const objetsAuCoeur = (coeur: Coeur) => catalogueAvec({
   'spells.json': [{ ...SORT_COMMUN, id: SORT, label: 'Sort sur soi', cn: NI, range: { kind: 'self' }, target: { kind: 'self' }, effects: { kind: 'sequence', etapes: [] } } as never],
   'trappings.json': [
     objet('tellurique', { passive: [{ op: 'imparfaiteMineureIgnoree' }] }),
+    objet('baton', { passive: [{ op: 'castingNumberMod', modificateur: { delta: -1, min: 0, scope: { commun: true }, source: SOURCE } }] }),
     objet('interdit', { passive: [{ op: 'blessuresContreDR', plafond: 3 }] }),
     objet('des-vents', { consumable: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'effetDurable', effet: EFFET, durationRounds: { dice: { n: 1, sides: 10 } } }] } } }),
   ],
-});
+}, { regles: {}, coeur });
+const CAT = objetsAuCoeur('4e');
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); banc.getState().ensemencerLeTirage(21); });
+afterEach(() => vi.restoreAllMocks());
 
 /** Un héros lanceur d'Intelligence 30 et de Langue (Magick) 60, qui tient `id` dans la main `main`. */
 function lanceur(id: string, main: 'main' | 'secondaire' = 'main', blessures = 12): Combatant {
-  const item: ItemInstance = { ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, uid: id };
+  const cat = banc.getState().catalogue;
+  const item: ItemInstance = { ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: id };
   const c = combattantDeTest({
     id: 'l', label: 'Lanceur', kind: 'heros', items: [item], loadouts: [{ [main]: id }] as unknown as Combatant['loadouts'], wounds: blessuresDeBase(12, blessures),
     talents: [{ talentId: 'magie-des-arcanes', times: 1 }, { talentId: 'magie-mineure', times: 1 }], spells: [SORT],
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }],
   });
-  recomputeLoadout(c, CAT);
+  recomputeLoadout(c, cat);
   banc.setState({ party: [c] });
   return heros();
 }
@@ -112,6 +120,18 @@ describe('ignorer les Vents défavorables', () => {
   });
 });
 
+describe('le NI que réduit un bâton (VDM 12 l.48)', () => {
+  it('se dit sur la ligne du jet, avant comme après le dé', () => {
+    lanceur('baton');
+    const dite = libelleDuLancement(entreeDe('spells', SORT, CAT)!, NI - 1);
+    const lignes = () => [fenetreDIncantation(banc.getState())!.ligne!.label, jetsEnVue(banc.getState())[0].lignes[0]];
+    banc.getState().incanterLeSort('l', SORT, 'l');
+    expect(lignes()).toMatchObject([dite, { genre: 'test', test: dite }]);
+    banc.getState().jetLancer('incantation');
+    expect(lignes()).toMatchObject([dite, { genre: 'test', test: dite }]);
+  });
+});
+
 describe('perdre des Blessures contre des DR', () => {
   /** Le Sort de NI 4 au dé `de` contre 90 : 81 rend DR 1, 61 rend DR 3. */
   const incanter = (de: number) => {
@@ -147,5 +167,37 @@ describe('perdre des Blessures contre des DR', () => {
     lanceur('interdit', 'secondaire');
     incanter(81);
     expect(offre()).toBeNull();
+  });
+  it('aucune offre sur un Sort dissipé, dont la fenêtre ne dit rien (LDB 46 l.156)', () => {
+    lanceur('interdit');
+    incanter(81);
+    const pc = banc.getState().pendingCast!;
+    banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, dispelled: true } } });
+    expect([offre(), fenetreDIncantation(banc.getState())!.issue]).toEqual([null, null]);
+  });
+  it('au 5e, un Test raté se rattrape aussi : ses DR décident de sa réussite (CRB 024 l.39)', () => {
+    banc = ouvrirLeBanc({ catalogue: objetsAuCoeur('5e') });
+    lanceur('interdit');
+    incanter(91);
+    expect([issueDuJetDIncantation(SORT_COMMUN, jet(), undefined, banc.getState().catalogue).id, offre()]).toEqual(['echec', [1, 2, 3]]);
+    const { sl } = jet();
+    banc.getState().jetRegler('incantation', 'blessuresContreDR', 3);
+    expect([jet().sl - sl, issueDuJetDIncantation(SORT_COMMUN, jet(), undefined, banc.getState().catalogue).id, heros().wounds.current]).toEqual([3, 'sousLeNi', 9]);
+  });
+
+  describe('le lanceur que le moteur conduit', () => {
+    const moteur = (de: number, blessures = 12) => {
+      banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'auto' });
+      lanceur('interdit', 'main', blessures);
+      banc.getState().incanterLeSort('l', SORT, 'l');
+      imposerLesD100(de);
+      banc.jusquA((e) => !!e.pendingCast?.result);
+      return [jet().sl, jet().cast, heros().wounds.current];
+    };
+    it('perd le moins de Blessures qui font passer son Sort', () => expect(moteur(61)).toEqual([4, true, 11]));
+    it('n’en perd aucune quand elles n’y suffisent pas, ou qu’il y tomberait', () => {
+      expect(moteur(90)).toEqual([0, false, 12]);
+      expect(moteur(71, 2)).toEqual([2, false, 2]);
+    });
   });
 });
