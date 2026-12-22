@@ -108,8 +108,7 @@ test('politique Git : HOME, XDG et expansion Git partagent un environnement inje
   assert.equal(politiqueExclusionsDe(d).global.chemin, join(racine, 'xdg relatif', 'git', 'ignore'))
   assert.equal(resolutions, 1)
   assert.equal(vus.length, 3)
-  assert.ok(vus.every(v => v === vus[0]))
-  assert.equal(vus[0].HOME, env.HOME)
+  for (const v of vus) assert.deepEqual(v, { HOME: env.HOME, XDG_CONFIG_HOME: 'xdg relatif', LC_ALL: 'C' })
 })
 
 // #2475 / #2477
@@ -418,7 +417,7 @@ test('env fournisseur : une résolution par interrogation, objet partagé avec l
   assert.equal(cheminGit(d, 'réel'), 'réel')
   assert.equal(resolutions, 1)
   assert.equal(vus.length, 3)
-  assert.ok(vus.every((env) => env === fourni))
+  for (const env of vus) assert.deepEqual(env, { ...fourni, LC_ALL: 'C' })
   const avant = fourni
   assert.equal(cheminGit(d, 'feint'), 'feinte')
   assert.equal(resolutions, 2)
@@ -470,7 +469,7 @@ test('env objet ou défaut : version et arbre vide lus une fois par dépôt, env
     let versions = 0
     let vides = 0
     const d = depotDe(tmpdir(), { env, spawn: (_git, args, options) => {
-      assert.equal(options.env, env)
+      assert.deepEqual(options.env, { ...(env ?? process.env), LC_ALL: 'C' })
       if (args.includes('version')) versions += 1
       if (args.includes('hash-object')) vides += 1
       return reponseDeFusion(args)
@@ -706,6 +705,17 @@ test('les six ABSENCES de la porte sont des ABSENTS, jamais des pannes (dépôt 
     assert.throws(() => ceQuiChange(d, ZERO, second), BorneAbsente, 'une BORNE inconnue n’est pas l’objet demandé : elle LÈVE')
     assert.deepEqual(pannes, [])
   } finally { jeter(racine) }
+})
+
+test('le stderr de git se lit non traduit, quelle que soit la langue du poste', () => {
+  const hors = mkdtempSync(join(tmpdir(), 'git-langue-'))
+  try {
+    const envs = []
+    const env = { ...envDeDepotForge(), LANG: 'fr_FR.UTF-8', LC_ALL: 'fr_FR.UTF-8', LANGUAGE: 'fr' }
+    const spawn = (cmd, args, opts) => { envs.push(opts.env); return spawnSync(cmd, args, opts) }
+    assert.equal(racineDe(depotDe(hors, { env, spawn })), null)
+    assert.deepEqual(envs.map((e) => [e.LC_ALL, e.LANG]), [['C', 'fr_FR.UTF-8']])
+  } finally { jeter(hors) }
 })
 
 test('HORS dépôt, c’est INDISPONIBLE — et la raison le dit : l’union la porte, une question la JETTE', () => {
