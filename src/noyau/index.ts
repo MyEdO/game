@@ -62,6 +62,8 @@ export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export {
   nomDeSource,
+  faitsDe,
+  gainsSommes,
   surUnePieceDArmure,
   type DureeDuFait,
   type FaitApplique,
