@@ -2175,7 +2175,8 @@
         "label": "Ostland",
         "source": {
           "book": "empire-en-ruine-compagnon",
-          "page": 42
+          "page": 42,
+          "note": "EERC 052 l.5"
         },
         "pool": false
       },
@@ -2391,7 +2392,8 @@
         "label": "Espions",
         "source": {
           "book": "empire-en-ruine",
-          "page": 180
+          "page": 180,
+          "note": "EER 098 l.57"
         },
         "pool": false
       }

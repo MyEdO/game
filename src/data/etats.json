@@ -2746,7 +2746,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 151
+      "page": 151,
+      "note": "EER 084 l.79"
     },
     "maison": "La demi-heure du Test de Calme se compte en 30 Rounds depuis la pose : un Round avance l’horloge du jeu d’une minute (`TIME_COST.combatRound`), en combat comme hors combat.",
     "nonCumulable": true,

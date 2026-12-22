@@ -57966,7 +57966,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 21
+      "page": 21,
+      "note": "EERC 024 l.39"
     },
     "appearance": {
       "species": "incendiaire-de-tzeentch"
@@ -67507,7 +67508,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 32
+      "page": 32,
+      "note": "EERC 035 l.27"
     },
     "appearance": {
       "species": "gobelin"
@@ -77189,7 +77191,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 64
+      "page": 64,
+      "note": "EERC 080 l.9"
     },
     "appearance": {
       "species": "colosse-necrofex"
@@ -100865,7 +100868,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 56
+      "page": 56,
+      "note": "EERC 072 l.11"
     },
     "alsoIn": [
       {
@@ -100962,7 +100966,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 61
+      "page": 61,
+      "note": "EERC 077 l.9"
     },
     "appearance": {
       "species": "goule"
@@ -100976,7 +100981,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine-compagnon",
-        "page": 61
+        "page": 61,
+        "note": "EERC 077 l.5"
       }
     }
   },
@@ -101067,7 +101073,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 62
+      "page": 62,
+      "note": "EERC 078 l.17"
     },
     "appearance": {
       "species": "geant"
@@ -101131,7 +101138,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 63
+      "page": 63,
+      "note": "EERC 079 l.11"
     },
     "appearance": {
       "species": "squig-des-cavernes"
@@ -101146,7 +101154,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine-compagnon",
-        "page": 63
+        "page": 63,
+        "note": "EERC 079 l.5"
       }
     }
   },
@@ -101211,7 +101220,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 118
+      "page": 118,
+      "note": "EERC 123 l.7"
     },
     "alsoIn": [
       {
@@ -101288,7 +101298,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 118
+      "page": 118,
+      "note": "EERC 124 l.7"
     },
     "appearance": {
       "species": "spectre-de-cairn"
@@ -101371,7 +101382,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 118
+      "page": 118,
+      "note": "EERC 125 l.7"
     },
     "appearance": {
       "species": "charognard"
@@ -101476,7 +101488,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 32
+      "page": 32,
+      "note": "EERC 034 l.9"
     },
     "appearance": {
       "species": "gobelin"
@@ -101544,7 +101557,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 24
+      "page": 24,
+      "note": "EERC 028 l.9"
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -101604,7 +101618,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 24
+      "page": 24,
+      "note": "EERC 029 l.11"
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -101663,7 +101678,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 24
+      "page": 24,
+      "note": "EERC 029 l.23"
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -101726,7 +101742,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 24
+      "page": 24,
+      "note": "EERC 029 l.35"
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -101799,7 +101816,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 25
+      "page": 25,
+      "note": "EERC 030 l.7"
     },
     "appearance": {
       "species": "boeuf"
@@ -101876,7 +101894,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 25
+      "page": 25,
+      "note": "EERC 030 l.21"
     },
     "appearance": {
       "species": "mouton"
@@ -101953,7 +101972,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 25
+      "page": 25,
+      "note": "EERC 030 l.35"
     },
     "appearance": {
       "species": "cochon"
@@ -102020,7 +102040,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 41
+      "page": 41,
+      "note": "EER 015 l.25"
     },
     "appearance": {
       "species": "grand-aigle"
@@ -102034,7 +102055,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine",
-        "page": 40
+        "page": 40,
+        "note": "EER 015 l.17"
       }
     }
   },
@@ -102086,7 +102108,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 81
+      "page": 81,
+      "note": "EER 049 l.81"
     },
     "appearance": {
       "species": "cochon"
@@ -102201,7 +102224,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 149
+      "page": 149,
+      "note": "EER 084 l.17"
     },
     "appearance": {
       "species": "chien"
@@ -102269,7 +102293,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 153
+      "page": 153,
+      "note": "EER 084 l.212"
     },
     "appearance": {
       "species": "serpent"
@@ -102372,7 +102397,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 157
+      "page": 157,
+      "note": "EER 084 l.331"
     },
     "appearance": {
       "species": "minotaure",
@@ -102442,7 +102468,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 170
+      "page": 170,
+      "note": "EER 090 l.47"
     },
     "appearance": {
       "species": "homme-bete"
@@ -102456,7 +102483,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine",
-        "page": 169
+        "page": 169,
+        "note": "EER 090 l.37"
       }
     }
   },
@@ -102569,7 +102597,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 143
+      "page": 143,
+      "note": "EER 079 l.263"
     },
     "appearance": {
       "species": "gobelin"
@@ -102584,7 +102613,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine",
-        "page": 143
+        "page": 143,
+        "note": "EER 079 l.245"
       }
     }
   },
@@ -102717,7 +102747,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 143
+      "page": 143,
+      "note": "EER 079 l.273"
     },
     "appearance": {
       "species": "gobelin",
@@ -102733,7 +102764,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine",
-        "page": 143
+        "page": 143,
+        "note": "EER 079 l.245"
       }
     }
   },
@@ -102842,7 +102874,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 144
+      "page": 144,
+      "note": "EER 079 l.315"
     },
     "appearance": {
       "species": "gobelin"
@@ -102857,7 +102890,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine",
-        "page": 143
+        "page": 143,
+        "note": "EER 079 l.245"
       }
     }
   },
@@ -102925,7 +102959,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 144
+      "page": 144,
+      "note": "EER 079 l.335"
     },
     "appearance": {
       "species": "gobelin"
@@ -102940,7 +102975,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine",
-        "page": 143
+        "page": 143,
+        "note": "EER 079 l.245"
       }
     }
   },
@@ -103075,7 +103111,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 18
+      "page": 18,
+      "note": "EER 010 l.7"
     },
     "appearance": {
       "species": "humain",
@@ -103177,7 +103214,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 18
+      "page": 18,
+      "note": "EER 010 l.39"
     },
     "appearance": {
       "species": "humain"
@@ -103267,7 +103305,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 18
+      "page": 18,
+      "note": "EER 010 l.47"
     },
     "appearance": {
       "species": "humain",
@@ -103284,7 +103323,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine",
-        "page": 18
+        "page": 18,
+        "note": "EER 010 l.45"
       }
     }
   },
@@ -103345,7 +103385,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 18
+      "page": 18,
+      "note": "EER 010 l.63"
     },
     "appearance": {
       "species": "humain"
@@ -103438,7 +103479,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 18
+      "page": 18,
+      "note": "EER 010 l.77"
     },
     "appearance": {
       "species": "humain",
@@ -103590,7 +103632,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 19
+      "page": 19,
+      "note": "EER 010 l.95"
     },
     "appearance": {
       "species": "humain",
@@ -103702,7 +103745,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 19
+      "page": 19,
+      "note": "EER 010 l.121"
     },
     "appearance": {
       "species": "humain",
@@ -103852,7 +103896,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 19
+      "page": 19,
+      "note": "EER 010 l.139"
     },
     "appearance": {
       "species": "humain",
@@ -103869,7 +103914,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine",
-        "page": 19
+        "page": 19,
+        "note": "EER 010 l.139"
       },
       "maison": "Troupes en marche dans tout l’Empire et gardes en poste, rangées aux routes et aux villes."
     }
@@ -103995,7 +104041,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 19
+      "page": 19,
+      "note": "EER 010 l.153"
     },
     "appearance": {
       "species": "humain",
@@ -104012,7 +104059,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine",
-        "page": 19
+        "page": 19,
+        "note": "EER 010 l.139"
       },
       "maison": "Troupes en marche dans tout l’Empire et gardes en poste, rangées aux routes et aux villes."
     }
@@ -104076,7 +104124,8 @@
     },
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 22
+      "page": 22,
+      "note": "EERC 026 l.17"
     },
     "appearance": {
       "species": "humain"
@@ -104233,7 +104282,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 42
+      "page": 42,
+      "note": "EERC 054 l.9"
     },
     "appearance": {
       "species": "humain",
@@ -104249,7 +104299,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine-compagnon",
-        "page": 42
+        "page": 42,
+        "note": "EERC 054 l.5"
       }
     }
   },
@@ -104308,7 +104359,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 118
+      "page": 118,
+      "note": "EERC 126 l.7"
     },
     "appearance": {
       "species": "zombie",
@@ -104460,7 +104512,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 180
+      "page": 180,
+      "note": "EER 098 l.55"
     },
     "appearance": {
       "species": "humain",
@@ -104572,7 +104625,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 187
+      "page": 187,
+      "note": "EER 102 l.60"
     },
     "appearance": {
       "species": "humain",
@@ -104808,7 +104862,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 71
+      "page": 71,
+      "note": "EER 042 l.19"
     },
     "appearance": {
       "species": "humain"
@@ -104983,7 +105038,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 42
+      "page": 42,
+      "note": "EERC 053 l.11"
     },
     "appearance": {
       "species": "humain",
@@ -104999,7 +105055,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine-compagnon",
-        "page": 42
+        "page": 42,
+        "note": "EERC 053 l.5"
       }
     }
   },

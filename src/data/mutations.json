@@ -2367,7 +2367,8 @@
     "maison": "Le livre ne dit pas si la Mutation est physique ou mentale : physique, le pouvoir passant par le toucher (EERC 024 l.21).",
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 20
+      "page": 20,
+      "note": "EERC 024 l.21"
     }
   }
 ]
