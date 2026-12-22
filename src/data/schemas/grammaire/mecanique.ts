@@ -1106,8 +1106,13 @@ const DECLARATIONS_D_OPS = {
     encGarde: z.number().int().min(0).optional(),
   }).refine((o) => (o.tirage === 'plusLourds') === (o.encGarde !== undefined), { path: ['encGarde'], message: '`encGarde` va avec le tirage `plusLourds`, et lui seul.' }),
   { op: { label: "opération" }, tirage: { label: "objet perdu" }, encGarde: { label: "Encombrement gardé" } }),
-  /** `poserDesQualites` — les Qualités posées sur l'objet en jeu (`OpsCtx.objet`). ADE II 04 l.150-183 */
-  poserDesQualites: nommerChamps(z.strictObject({ op: z.literal('poserDesQualites'), qualites: listeSansCle(z.array(qualityRefSchema).min(1)) }), { op: { label: "opération" }, qualites: { label: "Qualités posées" } }),
+  /** `poserDesQualites` — les Qualités posées sur l'objet en jeu (`OpsCtx.objet`) ; `enMunitions` : sur `nombre` munitions
+   *  neuves de la première sorte qui charge cet objet, s'il en est une. ADE II 04 l.150-183, l.250 */
+  poserDesQualites: nommerChamps(z.strictObject({
+    op: z.literal('poserDesQualites'),
+    qualites: listeSansCle(z.array(qualityRefSchema).min(1)),
+    enMunitions: nommerChamps(z.strictObject({ nombre: formulaSchema, objets: refs('trapping', { min: 1 }) }), { nombre: { label: "nombre", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, objets: { label: "munitions", texte: { regime: "technique" } } }).optional(),
+  }), { op: { label: "opération" }, qualites: { label: "Qualités posées" }, enMunitions: { label: "en munitions" } }),
   /** `taillerLObjet` — la Taille pour laquelle est fait l'objet en jeu (`OpsCtx.objet`). ADE II 04 l.322-337 */
   taillerLObjet: nommerChamps(z.strictObject({ op: z.literal('taillerLObjet'), pour: sizeCategorySchema }), { op: { label: "opération" }, pour: { label: "Taille" } }),
   /** `payerEnObjets` — paiement en objets du groupe, tout ou rien : `count` unités du trapping `objet` prises dans les
@@ -1932,6 +1937,7 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
   extraRollsPerStep: z.number().optional(),
   table: ref('table', undefined, 'tiree'),
   memoriser: enumNomme({ destinee: 'Destinée' }).optional(),
+  sansMunitions: z.literal(true).optional(),
 }), (lire) => {
   const catalogue = lire.catalogueLu('table');
   return (o, ctx) => {
@@ -1955,6 +1961,7 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
   extraRollsPerStep: { label: 'jets supplémentaires par cran' },
   table: { label: 'table', texte: { regime: 'technique' } },
   memoriser: { label: 'Mémoriser le résultat' },
+  sansMunitions: { label: 'Sans les munitions' },
 });
 
 const longueurDeZoneParDR = nommerChamps(z.strictObject({ every: z.number(), metersFormula: formulaSchema }), { every: { label: "intervalle" }, metersFormula: { label: "distance" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } });

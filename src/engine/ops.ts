@@ -154,6 +154,7 @@ import {
   lacherLaTenue,
   recevoirEnMainLibre,
   armeNaturelleAccordee,
+  chargeLArme,
   estUneVraieArme,
   fixeeALaMain,
   ganteletRetient,
@@ -791,6 +792,8 @@ export interface OpsCtx {
   source?: EffectSource;
   /** L'uid de l'objet en jeu, parmi les objets de la cible, que visent `poserDesQualites` et `taillerLObjet`. ADE II 04 l.150-183, l.322-337 */
   objet?: string;
+  /** Le tirage en cours ne rend aucune munition (`poserDesQualites.enMunitions`). ADE II 04 l.250 */
+  sansMunitions?: true;
   /** id STABLE de l'effet en cours (langue-indépendant) — marqué sur TOUT `ActiveEffect` posé par cet
    *  `applyOps` (`ActiveEffect.effectId`), même mécanisme que `sourceSpell`/`sourceSpellId` ci-dessus.
    *  Sert l'identité de retrait/détection (`transform`/`endTransform`, chansons de marin…) — JAMAIS le `label`
@@ -1157,7 +1160,7 @@ function rayonDeGarde(ctx: OpsCtx, op: string): number {
 // ne compile pas — aucune liste à la main ne peut dériver en silence.
 /** GELÉS : primitifs/données pures, portés VERBATIM par le `meta` de l'étape (sérialisables, coop). */
 export const OPS_CTX_GELES = [
-  'sourceSpell', 'sourceSpellId', 'divinite', 'conjureForm', 'label', 'source', 'objet', 'effectId', 'blessuresAuTotal', 'auteurId',
+  'sourceSpell', 'sourceSpellId', 'divinite', 'conjureForm', 'label', 'source', 'objet', 'sansMunitions', 'effectId', 'blessuresAuTotal', 'auteurId',
   'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'sl', 'drDIncantation', 'overcastDurationSteps', 'chosenTableRolls',
   'noReentryOwnTestFailed', 'woundsDealt', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'attackKind', 'origineDuCoup', 'critiqueId', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
@@ -1979,7 +1982,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'poserDesQualites': {
-        const objet = objetEnJeu(o.op);
+        const enJeu = objetEnJeu(o.op);
+        const sorte = o.enMunitions?.objets.find((id) => chargeLArme(resoudreTrapping, { trappingId: id, subType: resoudreTrapping(id)?.subType?.id }, enJeu, cat));
+        if (sorte && ctx.sansMunitions) break;
+        const munitions = sorte && { ...itemFromGive({ trappingId: sorte }, ctx.idNeuf, source, ctx.resolveTrapping, undefined, cat), qty: Math.max(1, Math.round(formuleDuCtx(o.enMunitions!.nombre, sujets, ctx))) };
+        const objet = munitions ?? enJeu;
         const { capacitesMax } = garanti(entreeDe('regles', 'creation-d-artefact', cat)?.creationDArtefact, 'creation-d-artefact', 'création d’un artefact');
         const posees = o.qualites.filter((q) => {
           const capacites = entreeDe('qualities', q.id, cat)?.capabilities;
@@ -1990,7 +1997,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           return true;
         });
         if (!posees.length) break;
-        recomputeLoadout(target, cat);
+        if (munitions) {
+          recevoirLObjet(target, munitions, cat);
+          emettre(target, faitDePossession(target, objetPossede(munitions), unitesDeLObjet(munitions)));
+        } else recomputeLoadout(target, cat);
         appliquer({ op: o.op, qualites: posees }, undefined, objetTenu(objet));
         break;
       }
@@ -2513,7 +2523,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
             target.destinee = { nature: 'table', rangee };
             lines.push(entreeDeDonnee({ category: 'effectTableRows', id: rangee }, { nature: 'destinee', nom: nomDe(target) }));
           }
-          absorber(applyOps(target, r.ops, imbrique({ rolled: r.rolled })));
+          absorber(applyOps(target, r.ops, imbrique({ rolled: r.rolled, ...(o.table && o.sansMunitions ? { sansMunitions: true } : {}) })));
         }
         break;
       }
