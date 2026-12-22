@@ -12894,5 +12894,132 @@
         ]
       }
     ]
+  },
+  {
+    "id": "visions-amanite-mauve-eerc",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Visions de l'amanite mauve",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "desc": "Ces champignons sont souillés par la magie émanant de la caverne et les manger suscite des visions intenses du passé et du futur. 1d10 Rounds après avoir consommé une amanite mauve, le Personnage doit effectuer un Test comme s'il avait consommé un morceau de mystracine. S'il succombe à la drogue, sa vue se brouille et il voit des motifs colorés tourbillonner autour de lui, qui rappellent les peintures de Glouss'crach'. Des silhouettes vagues, ressemblant presque à des formes de vie, nagent dans l'air. Progressivement, le Personnage se met à avoir des visions vivaces.",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 31
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 10,
+        "label": "Les premiers",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Les premiers. Le monde est couvert de glace. Des silhouettes de lumière brillantes descendent dans la gorge et tout commence à fondre."
+          }
+        ]
+      },
+      {
+        "min": 11,
+        "max": 20,
+        "label": "Les voyageurs épuisés",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Les voyageurs épuisés. Une interminable file de nains vêtus d’une armure dorée traverse la gorge en avançant vers le Personnage. Ils sont fatigués et au fur et à mesure qu’ils marchent, ils s’enfoncent lentement dans le sol. L’atmosphère est étouffante de mélancolie."
+          }
+        ]
+      },
+      {
+        "min": 21,
+        "max": 30,
+        "label": "La bataille finale commence",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "La bataille finale commence. Sigmar traverse la gorge inférieure d’un pas fatigué, accompagné d’un loup et d’un sanglier. Une silhouette ailée plane au-dessus de lui et il lève son marteau. Le Personnage a trop chaud et se sent perturbé."
+          }
+        ]
+      },
+      {
+        "min": 31,
+        "max": 40,
+        "label": "Les ombres reviennent",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Les ombres reviennent. Le Personnage est de retour à Bögenhafen, et fait partie du rituel de Teugen. Il sait ce qui va se passer, mais ne peut pas l’empêcher. Tout se déroule comme cela s’est déjà produit, mais le rituel est arrêté par le Personnage qui chante une prière à Sigmar. Teugen meurt dans une lumière sacrée. (À noter que si le Personnage n’a pas participé à L’Ennemi dans l’Ombre, vous devez refaire un jet pour obtenir une autre vision.)"
+          }
+        ]
+      },
+      {
+        "min": 41,
+        "max": 50,
+        "label": "Le grand vert",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Le grand vert. Le Personnage se retrouve transporté dans une plaine rocailleuse qui s’étend à l’infini, remplie d’orcs et de gobelins en train de s’affronter. Au-dessus de ces peaux-vertes, deux énormes orcs se dressent dans le ciel et se battent l’un contre l’autre à mains nues. L’un des deux (Mork… ou peut être Gork) remarque le Personnage, se baisse et l’envoie valser avec son doigt énorme. « DÉGAGE, HUMAIN. C’EST PAS POUR TOI » beugle-t-il."
+          }
+        ]
+      },
+      {
+        "min": 51,
+        "max": 60,
+        "label": "L’envol",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "L’envol. Des hordes de gobelins du clan Jabo’fou surgissent de la gorge telle une marée verte qui submerge le Personnage. En passant, chacun d’entre eux se fait pousser une paire d’ailes noires graisseuses et s’envole vers le sud."
+          }
+        ]
+      },
+      {
+        "min": 61,
+        "max": 70,
+        "label": "Le retour",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Le retour. Le Personnage regarde vers le haut de la gorge, vers la chute d’eau et se voit avec le reste du groupe en train de revenir des cavernes. Tout le monde semble hanté et légèrement hystérique."
+          }
+        ]
+      },
+      {
+        "min": 71,
+        "max": 80,
+        "label": "Les observateurs",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Les observateurs. Neuf yeux inhumains brûlants apparaissent dans le ciel, chacun distinct des autres. Ils tournent en cercle et le Personnage est pris d’un vertige extatique."
+          }
+        ]
+      },
+      {
+        "min": 81,
+        "max": 90,
+        "label": "Le monde plié",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Le monde plié. Le Personnage est immobile tandis que ses camarades se replient sur eux-mêmes comme du papier. La gorge se replie, le ciel se replie et il se retrouve seul dans le néant. Une voix lui parle depuis le vide : « Tout est en équilibre. »"
+          }
+        ]
+      },
+      {
+        "min": 91,
+        "max": 100,
+        "label": "Altdorf en flammes",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Altdorf en flammes. Le Personnage sent qu’il s’envole dans les airs et lévite au-dessus d’Altdorf. Des tentacules violets et roses se répandent dans la ville depuis la Grande Cathédrale de Sigmar."
+          }
+        ]
+      }
+    ]
   }
 ]
