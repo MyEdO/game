@@ -1619,6 +1619,25 @@ const DECLARATIONS_D_OPS = {
     };
   }), { op: { label: "opération" }, psychType: { label: "Trait psychologique", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, cible: { label: "Cible", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } } }),
   removeTrait: nommerChamps(z.strictObject({ op: z.literal('removeTrait'), trait: ref('trait') }), { op: { label: "opération"  }, trait: { label: "Trait" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} } }),
+  /** `indiceMod` — l'Indice du Trait que le porteur a déjà change de `amount`, tiré à la pose, sans passer sous 0 ni, à la
+   *  hausse, au-dessus de `max`. LDB 85 l.98 */
+  indiceMod: declarerPayload({
+    op: z.literal('indiceMod'),
+    trait: ref('trait'),
+    amount: formulaSchema,
+    max: z.number().int().positive().optional(),
+    durationRounds: formulaSchema.optional(),
+  }, {
+    op: { label: 'opération' }, trait: { label: 'Trait' }, amount: { label: 'montant' }, max: { label: 'plafond de l’Indice', hint: 'Borne une hausse ; absent : aucune' },
+    durationRounds: META_D_ECHEANCE.durationRounds,
+  }, raffinementDeCatalogue((lire) => {
+    const cat = lire.catalogueLu('trait');
+    return (o, ctx) => {
+      const { id } = o.trait as { id: string };
+      const trait = entreeDe('traits', id, cat());
+      if (trait && !trait.indice) ctx.addIssue({ code: 'custom', path: ['trait'], message: `Trait « ${id} » : il ne déclare pas d’Indice à changer.` });
+    };
+  })),
   /** `domeWard` — le dôme OCTROIE un Trait à ceux qu'il couvre (`LDB 47 l.410`) : le Trait octroyé
    *  (`traitInstanceSchema`). AUCUNE zone : elle est déjà écrite par la ligne « Cible » du sort (ZdE,
    *  `LDB 47 l.28`) — l'op la LIT. */
@@ -3526,6 +3545,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
 
   grantTrait: 'Accorder un Trait',
   removeTrait: 'Retirer un Trait',
+  indiceMod: 'Changer l’Indice d’un Trait',
   grantPsychTrait: 'Accorder un Trait psychologique',
   removePsychTrait: 'Retirer un Trait psychologique',
   grantTalent: 'Accorder un Talent',

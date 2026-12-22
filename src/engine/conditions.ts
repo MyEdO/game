@@ -61,7 +61,7 @@ import { ETATS_HORS_DE_COMBAT } from './etatsHorsDeCombat';
 import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import { rollTest, isDoubleRoll, DIFFICULTY_LADDER, type TestResult } from './tests';
 import type { TestDesigne } from './skills';
-import { dropExpiredGrantedPsych, dropExpiredGrantedTraits, grantPsychTrait, grantTrait, sansLeTraitPsy } from './grantedTraits';
+import { dropExpiredGrantedPsych, dropExpiredGrantedTraits, grantPsychTrait, grantTrait, sansLeTraitPsy, surLesIndicesPropres } from './grantedTraits';
 import { dropExpiredGrantedResources } from './grantedResources';
 import { dropExpiredGrantedWeapons } from './conjuredWeapons';
 import { dropExpiredGrantedMutations } from './corruption';
@@ -1446,8 +1446,12 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   if (!c.activeEffects?.length) return [];
   const removed = c.activeEffects.filter(pred);
   if (!removed.length) return [];
-  c.activeEffects = c.activeEffects.filter((e) => !pred(e));
-  dropExpiredGrantedTraits(c, removed, cat); // traits accordés (op grantTrait) retirés avec leur effet
+  const restants = c.activeEffects.filter((e) => !pred(e));
+  surLesIndicesPropres(c, cat, () => {
+    c.activeEffects = restants;
+    dropExpiredGrantedTraits(c, removed, cat); // traits accordés (op grantTrait) retirés avec leur effet
+  });
+  if (c.items?.length && removed.some((e) => e.indiceMod)) recomputeLoadout(c, cat);
   const rendus = dropExpiredGrantedResources(c, removed); // Chance/Destin accordés (gainResource) non dépensés
   dropExpiredGrantedWeapons(c, removed, cat); // armes invoquées/naturelles accordées : loadout recomposé
   if (removed.some((e) => e.grantedMutation)) rapprocherDesMutations(c, () => dropExpiredGrantedMutations(c, removed), recueil, cat); // mutation TEMPORISÉE (op rollMutation) détachée
@@ -1504,12 +1508,14 @@ export const echuAHorloge = (a: number) => (e: ActiveEffect): boolean => e.durat
  *  réconciliées. Réciproque de `removeActiveEffects`. LDB 46 l.93 ; CRB 070 l.27 ; #6159 */
 export function reposerLesEffetsActifs(c: Combatant, effets: readonly ActiveEffect[], cat: Catalogue = catalogueDuProcessus()): void {
   c.activeEffects = structuredClone([...effets]);
+  for (const e of c.activeEffects) delete e.indiceMod?.ecarts;
+  surLesIndicesPropres(c, cat, () => {});
   for (const e of c.activeEffects) {
     if (e.grantedTrait) grantTrait(c, e.grantedTrait, undefined, cat);
     if (e.grantedPsychTrait) grantPsychTrait(c, e.grantedPsychTrait.type, e.grantedPsychTrait.cible, e.grantedPsychTrait.src);
     for (const pt of e.suppressedPsych ?? []) c.psychTraits = sansLeTraitPsy(c.psychTraits ?? [], pt) ?? c.psychTraits;
   }
-  if (effets.some((e) => e.naturalWeapon)) recomputeLoadout(c, cat);
+  if (effets.some((e) => e.naturalWeapon || (e.indiceMod && c.items?.length))) recomputeLoadout(c, cat);
   c.wounds = blessuresReconciliees(c, cat);
 }
 

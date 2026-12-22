@@ -71,6 +71,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'castPenalty', ops: [{ op: 'castPenalty', mod: -10, rounds: 4 }], attendus: () => unique({ op: 'castPenalty', mod: -10 }, { rounds: 4 }) },
   { nom: 'statusMod', ops: [{ op: 'statusMod', amount: -1 }], attendus: () => unique({ op: 'statusMod', amount: -1 }) },
   { nom: 'grantReverseToken', ops: [{ op: 'grantReverseToken', skill: { id: 'calme' }, contexte: 'psych' }], attendus: () => unique({ op: 'grantReverseToken', skill: { id: 'calme' }, contexte: 'psych' }) },
+  { nom: 'indiceMod', porteur: { traits: [{ id: 'demoniaque', value: 8 }] }, ops: [{ op: 'indiceMod', trait: { id: 'demoniaque' }, amount: { dice: { n: 1, sides: 10 } }, max: 10, durationRounds: 1 }], attendus: () => unique({ op: 'indiceMod', trait: { id: 'demoniaque' }, amount: 1, max: 10 }, { rounds: 1 }) },
   { nom: 'grantTrait', ops: [{ op: 'grantTrait', trait: { id: 'peur', value: 1 }, durationRounds: 7 }], attendus: () => unique({ op: 'grantTrait', trait: { id: 'peur', value: 1 } }, { rounds: 7 }) },
   {
     nom: 'removeTrait', ops: [{ op: 'grantTrait', trait: { id: 'peur', value: 1 } }, { op: 'removeTrait', trait: { id: 'peur' } }],

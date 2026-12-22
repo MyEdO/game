@@ -1512,6 +1512,15 @@
     "verrou": "src/engine/psych-horloge.test.ts, src/noyau/colerique.hors-store.test.ts, src/noyau/psych-acquisition.hors-store.test.ts"
   },
   {
+    "id": "surLesIndicesPropres",
+    "type": "primitives.manifest",
+    "label": "surLesIndicesPropres",
+    "fichier": "src/engine/grantedTraits.ts",
+    "concept": "Indice de Trait changé pour une durée (op `indiceMod`, #7422) : joue un geste sur un porteur dont chaque Trait a repris son Indice propre, puis rejoue dans l’ordre de pose les effets `ActiveEffect.indiceMod` restants, leur écart gardé par instance ; armes de Trait et Peur ou Terreur causées suivent. À la fin de l’effet, l’Indice est celui d’avant, quel que soit l’ordre des retraits",
+    "perimetre": "op `indiceMod` et `removeTrait` (`engine/ops.ts`), octroi (`grantTrait`), retrait d’effets actifs (`removeActiveEffects` : Rounds, horloge, dissipation), repose d’un état sauvegardé (`reposerLesEffetsActifs`)",
+    "verrou": "src/noyau/indice-mod.hors-store.test.ts"
+  },
+  {
     "id": "personneChoisie",
     "type": "primitives.manifest",
     "label": "personnesCandidates/sontAmis/personneDuDecideurAuto/visePersonneChoisie/fluxDEnvers",

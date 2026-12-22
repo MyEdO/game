@@ -5,7 +5,7 @@
  * #6035 ; #6166
  */
 import { ELAN_NUL } from './elan';
-import type { Catalogue, EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { tableTotale } from '../lib/tableTotale';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -56,6 +56,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'grantCareerSkill': case 'grantCareerTalent':
       return true;
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) > 0;
+    case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) > 0;
     case 'charMod': return op.mod > 0;
     case 'skillMod': case 'deitySkillMod': return op.mod > 0;
     case 'testMod': case 'diseaseTestMod': return op.amount > 0;
@@ -78,6 +79,7 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'armourPierce': case 'suppressTalents':
       return true;
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) < 0;
+    case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) < 0;
     case 'charMod': return op.mod < 0;
     case 'skillMod': case 'deitySkillMod': return op.mod < 0;
     case 'testMod': case 'diseaseTestMod': return op.amount < 0;

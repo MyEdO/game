@@ -69,7 +69,16 @@ import type {
 } from '../data/schemas/grammaire/mecanique';
 import { bypassedAP } from './armourBypass';
 import { bouclierQuiCompte } from './qualities/dispatch';
-import { dernierIndex, grantTrait, grantPsychTrait, memeTraitPsy, removeGrantedTrait, sameInstance, traitsAccordesPar } from './grantedTraits';
+import {
+  dernierIndex,
+  grantTrait,
+  grantPsychTrait,
+  memeTraitPsy,
+  removeGrantedTrait,
+  sameInstance,
+  surLesIndicesPropres,
+  traitsAccordesPar,
+} from './grantedTraits';
 import { caracDuCombattant, evaluer, referentDuLancer, resolveFormula, slBonus, valeurSansTirage } from './formule';
 import { choixDuTrait, tablesDuTirage, traitsOctroyes, type ChoixDuTrait } from './traitOctroye';
 import { tirerUneCible } from '../data/schemas/catalogue/obsessions';
@@ -1253,7 +1262,7 @@ export type RaisonSansObjet =
   | { op: 'removeCondition'; etat?: ConditionId }
   /** Le porteur est immunisé à l'État (`immuniseALEtat`). */
   | { op: 'condition'; etat: ConditionId }
-  | { op: 'removeTrait'; trait: Extract<GameOp, { op: 'removeTrait' }>['trait'] }
+  | { op: 'removeTrait' | 'indiceMod'; trait: Extract<GameOp, { op: 'removeTrait' }>['trait'] }
   /** `psych` absent : l'instance du contexte est introuvable. */
   | { op: 'endPsych'; psych?: string }
   /** LDB 21 l.33 */
@@ -1376,7 +1385,7 @@ function pionVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, c: Combatant
 /** La raison pour laquelle l'op de RETRAIT ou de SOIN `o` n'a rien à ôter ni à rendre à `c` sous `ctx` (État, Trait
  *  accordé, état ou Trait psychologique, maladie, Blessure critique, Péché, Blessures, Aide Médicale, pansement), ni
  *  l'op de POSE rien à poser (État auquel `c` est immunisé, état psychologique déjà subi, forme déjà prise ou déjà
- *  quittée), ni l'op qui vise une part de la fiche rien à viser (arme tenue à enchanter, cuir à user, Trait psychologique à suspendre, Compétence de
+ *  quittée), ni l'op qui vise une part de la fiche rien à viser (arme tenue à enchanter, cuir à user, Trait psychologique à suspendre, Indice à changer, Compétence de
  *  la divinité), ou `null` : l'op changerait la fiche. Prédicat UNIQUE : `applyOps` saute sans un mot l'op sans objet, les gestes délibérés disent sa
  *  raison (`entreeSansObjet`) ; les ops dont seule l'application révèle l'absence la disent elles-mêmes. */
 export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): RaisonSansObjet | FaitDeDureeDeMaladie | null {
@@ -1392,6 +1401,8 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     }
     case 'removeTrait':
       return traitsAccordesPar(c, o.trait.id, ctx.source).length ? null : { op: 'removeTrait', trait: o.trait };
+    case 'indiceMod':
+      return c.traits?.some((t) => t.id === o.trait.id && t.value !== undefined) ? null : { op: 'indiceMod', trait: o.trait };
     case 'endPsych': {
       if (afflictionsFinies(c, o, ctx, cat).length) return null;
       const type = typeDeFin(o, ctx);
@@ -1961,19 +1972,33 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         }
         break;
       }
+      case 'indiceMod': {
+        const duree = durationFromOp(o, ctx, sujets);
+        const borne = o.max !== undefined ? { max: o.max } : {};
+        const amount = formuleDuCtx(o.amount, sujets, ctx);
+        surLesIndicesPropres(target, cat, () => {
+          (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, indiceMod: { trait: o.trait.id, amount, ...borne } });
+        });
+        if (target.items?.length) recomputeLoadout(target, cat);
+        appliquer({ op: 'indiceMod', trait: o.trait, amount, ...borne }, duree);
+        break;
+      }
       case 'removeTrait': {
         // Les instances que CETTE source a accordées (`traitsAccordesPar`), le natif et l'octroi d'un tiers
         // restant intacts (EDOC 12 l.217 ; LDB 226). Une instance à effet porteur part avec lui
         // (`removeActiveEffects`) ; un octroi permanent se retire seul.
-        const accordes = traitsAccordesPar(target, o.trait.id, source);
-        const permanents = [...accordes];
-        const porteurs = (target.activeEffects ?? []).filter((e) => {
-          const i = e.grantedTrait ? permanents.findIndex((g) => sameInstance(e.grantedTrait!, g)) : -1;
-          if (i >= 0) permanents.splice(i, 1);
-          return i >= 0;
+        const accordes = surLesIndicesPropres(target, cat, () => {
+          const siens = traitsAccordesPar(target, o.trait.id, source);
+          const permanents = [...siens];
+          const porteurs = (target.activeEffects ?? []).filter((e) => {
+            const i = e.grantedTrait ? permanents.findIndex((g) => sameInstance(e.grantedTrait!, g)) : -1;
+            if (i >= 0) permanents.splice(i, 1);
+            return i >= 0;
+          });
+          for (const g of permanents) removeGrantedTrait(target, g, cat);
+          removeActiveEffects(target, (e) => porteurs.includes(e), sortie, cat);
+          return siens;
         });
-        removeActiveEffects(target, (e) => porteurs.includes(e), sortie, cat);
-        for (const g of permanents) removeGrantedTrait(target, g, cat);
         for (const g of accordes) emettre(target, { genre: 'effet', ...sur(target), op: { op: 'grantTrait', trait: { ...chargeDuTrait(g), id: o.trait.id } }, valeur: -1 });
         break;
       }
