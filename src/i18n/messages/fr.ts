@@ -1546,6 +1546,7 @@ export const fr = {
   'ecran.victoire.charge': 'Enc {porte} / {max}',
   'ecran.attaque.inversion': 'Dé inversé : {d100}, DR {dr}, {verdict}',
   'ecran.jet.reussite': 'réussite',
+  'ecran.jet.total': 'total {total}',
   'ecran.jet.echec': 'échec',
   'ecran.defense.qui': '{attaquant} attaque {defenseur} avec {arme}',
   'ecran.defense.sociale': 'À la place de Corps à corps',
@@ -4665,8 +4666,8 @@ export const fr = {
   // ── #1318 V8c₅ — SOCLE DU JET (`noyau/rollFlowFactory.ts`) : relance offerte (LDB 12/41) et dé fixé.
   'roll.freeReroll': '{name} relance sans dépenser de Chance ({src}).',
   'roll.blessingFallback': 'Bénédiction de Chance',
-  'roll.dieFixedBy': '{name} : d100 à {n}.',
-  'roll.dieFixed': 'd100 à {n}.',
+  'roll.dieFixedBy': '{name} : dé à {n}.',
+  'roll.dieFixed': 'Dé à {n}.',
 
   // ── #4574 — JOURNAL rédigé par l'hôte (`hote/journal.ts`) : provenance d'une entrée (#939).
   'journal.deFixe': '(dé fixé)',
