@@ -39,7 +39,7 @@ const doc = document(
     shipboardEnc: marquerCollection(sizeTable, marqueDeRecord()),
     footprintSide: marquerCollection(sizeTable, marqueDeRecord()),
     /** Absent : aucune Taille n'a de corps sur une scène au déplacement libre. LDB 15 l.12 */
-    rayonM: z.record(sizeCategorySchema, z.number().positive()).optional(),
+    rayonM: z.partialRecord(sizeCategorySchema, z.number().positive()).optional(),
     /** PX que la Taille ajoute à la valeur d'un combattant (`valeurDuCombattant`, `noyau/valeurDuCombattant.ts`). LDB 85 l.342 ; MyEdO/game#6609 */
     valeur: z.partialRecord(sizeCategorySchema, z.number().int().min(0)),
     provenanceDeLaValeur: provenanceDeValeurSchema,
