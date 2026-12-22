@@ -871,6 +871,17 @@
     "label": "Dressé (Magie)",
     "desc": "L'animal est entraîné à ignorer son trait Nerveux en présence de magie, ce qui est nécessaire à la plupart des chevaux utilisés par les Sorciers.",
     "disciplineDeDressage": true,
+    "harmonie": {
+      "groupe": {
+        "id": "animal-doue"
+      },
+      "prerequis": {
+        "id": "dresse-dompte"
+      },
+      "duree": {
+        "semaines": 1
+      }
+    },
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -2079,6 +2090,27 @@
                     {
                       "kind": "startleCause",
                       "is": "magic"
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "dresse-magie"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "animal-doue"
+                      }
                     },
                     {
                       "kind": "has",

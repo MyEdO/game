@@ -1139,6 +1139,9 @@ export const baremeDEmbaucheSchema = nommerChamps(z.strictObject({ daily: moneyS
   source: { label: 'source' },
 });
 
+/** Ce que vaut une bête vendue jeune. ADE3 69 l.13 */
+export const venteDeJeuneSchema = nommerChamps(z.strictObject({ price: moneySchema }), { price: { label: 'prix' } });
+
 /** La pièce d'une somme (`keyof Money`), ses libellés au pluriel. LDB 57 */
 export const monnaieSchema = enumNomme({ gold: 'couronnes d’or', silver: 'pistoles d’argent', brass: 'sous de cuivre' } satisfies Record<keyof Money, string>);
 

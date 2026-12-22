@@ -27,7 +27,7 @@ import { collectionDuCatalogue, entreeDe, entreeDeLEdition, type Catalogue, type
 import { poolDeSpecs, specCatalogOf } from '../data/schemas/catalogue/ids';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
-import { trappingsEnVente } from '../data/schemas/catalogue/objets';
+import { findTrappingEnVente, trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions, skillSlots, availableChars, refKey } from './careerSlots';
 import { coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
@@ -35,6 +35,7 @@ import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
 import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT } from './types';
 import { isTradable } from './disponibilite';
+import { catalogEntryOf, unitIdsOfKind } from './articles';
 import { facteurDePrixALaNaissance, type SizeCategory } from './size';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
 import type * as activitiesDef from '../data/schemas/defs/activities';
@@ -872,12 +873,23 @@ export function orderBlockOf(t: Pick<TrappingData, 'price' | 'availability'>): '
   return null;
 }
 
-/** Catalogue de « Passer commande » (LDB 23 l.178-184), payé à la commande — porte d'entrée
- *  `orderBlockOf` (partagée avec `orderItem`), sur `trappingsEnVente`. */
-export function orderCatalog(cat: Catalogue = catalogueDuProcessus()): { id: string; label: string; categorie: string; priceBrass: number }[] {
-  return trappingsEnVente(cat)
-    .filter((t) => orderBlockOf(t) === null)
-    .map((t) => ({ id: t.id, label: t.label, categorie: t.categorie, priceBrass: listedBrass(t.price) }))
+/** L'article `cle` (`refKey`) que « Passer commande » juge : un objet en vente (`trappingsEnVente`) ou une unité vendue,
+ *  bête ou véhicule (`catalogEntryOf`) ; `undefined` hors du commerce. LDB 23 l.178-184 ; ADE3 69 l.13 */
+export function articleACommander(cle: string, cat: Catalogue = catalogueDuProcessus()): Pick<TrappingData, 'label' | 'price' | 'availability'> | undefined {
+  const objet = findTrappingEnVente(cle, cat);
+  if (objet) return objet;
+  const entree = catalogEntryOf(cle, cat);
+  return entree?.unit && { label: entree.label, price: priceToMoney(entree.price), availability: entree.availability };
+}
+
+/** Catalogue de « Passer commande » (LDB 23 l.178-184), payé à la commande — porte d'entrée `orderBlockOf` (partagée avec
+ *  `orderItem`), sur les objets en vente et les unités vendues (`articleACommander`). */
+export function orderCatalog(cat: Catalogue = catalogueDuProcessus()): { id: string; label: string; priceBrass: number }[] {
+  return [...trappingsEnVente(cat).map((t) => t.id), ...unitIdsOfKind('bete', cat), ...unitIdsOfKind('vehicule-terrestre', cat)]
+    .flatMap((id) => {
+      const a = articleACommander(id, cat);
+      return a && orderBlockOf(a) === null ? [{ id, label: a.label, priceBrass: listedBrass(a.price) }] : [];
+    })
     .sort((a, b) => a.priceBrass - b.priceBrass);
 }
 

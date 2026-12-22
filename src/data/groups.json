@@ -1037,5 +1037,15 @@
       "page": 82,
       "note": "MSRC 14 l.124"
     }
+  },
+  {
+    "id": "animal-doue",
+    "type": "groups",
+    "label": "Animal doué",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 79,
+      "note": "ADE3 69 l.5"
+    }
   }
 ]
