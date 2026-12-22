@@ -2486,8 +2486,8 @@ export interface PendingHeal extends Pick<CibleMesuree, 'sources'> {
   intBonus: number; // Bonus d'Intelligence du soigneur
   /** Test déclaré (`refusDuTestDeSoin`, réglage `soins.test`). */
   test: TestDeSoin;
-  /** Héros dont les Bandages sont engagés (réglage `soins.bandages`, `refusDesBandages`) ; `null` : aucun. */
-  bandagesDe: string | null;
+  /** L'uid de l'objet engagé, Bandages ou remède (réglage `soins.fourniture`, `refusDeLaFourniture`) ; `null` : aucun. */
+  fourniture: string | null;
   skillValue: number; // valeur du Test déclaré — Soutien FONDU (Guérison)
   /** SOUTIEN (LDB 12) des assistants de soin, déjà fondu dans `skillValue` — porté pour l'affichage. */
   support?: SupportDetail;

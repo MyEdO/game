@@ -429,6 +429,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       if (c.what === 'trait') return t(neg ? 'codex.c.has.trait.non' : 'codex.c.has.trait', { qui, nom: refLabel('traits', { id: c.ref.id }, undefined, cat) });
       if (c.what === 'psych') return t(neg ? 'codex.c.has.psych.non' : 'codex.c.has.psych', { qui, nom: refLabel('psychologies', { id: c.ref.id }, undefined, cat) });
       if (c.what === 'immunity') return t(neg ? 'codex.c.has.immunity.non' : 'codex.c.has.immunity', { qui, nom: refLabel('damageTypes', c.ref, undefined, cat) });
+      if (c.what === 'objet') return t(neg ? 'codex.c.has.objet.non' : 'codex.c.has.objet', { qui, nom: refLabel('trappings', c.ref, undefined, cat) });
       return t(neg ? 'codex.c.has.group.non' : 'codex.c.has.group', { qui, nom: refLabel('groups', { id: c.ref.id }, undefined, cat) });
     }
     case 'casterChaosDomain': return t(neg ? 'codex.c.casterChaosDomain.non' : 'codex.c.casterChaosDomain', { dieu: libelleDeValeur(domaineDuChaosSchema, c.is) });

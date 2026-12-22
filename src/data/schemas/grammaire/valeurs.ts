@@ -356,8 +356,8 @@ export const availabilitySchema = enumNomme(LIBELLES_DE_DISPONIBILITE);
 /** Les Disponibilités qui se testent au d100 (`TestedAvailability`). LDB 59 l.25-30 */
 export const dispoPctAvailabilitySchema = enumNomme({ limitee: LIBELLES_DE_DISPONIBILITE.limitee, rare: LIBELLES_DE_DISPONIBILITE.rare } satisfies Record<TestedAvailability, string>);
 /** Les effets DURABLES qu'une op pose (`effetDurable`, `ActiveEffect.effectId`) et que la Condition `effetDurable` lit.
- *  CRB 047 l.89 ; DSLF 059 l.29 ; MSRC 04 l.211 */
-export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', battue: 'Battu', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', 'gros-bras': 'Gros bras à appeler' });
+ *  CRB 047 l.89 ; DSLF 059 l.29 ; MSRC 04 l.211 ; ZI 13 l.673 */
+export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', battue: 'Battu', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', 'gros-bras': 'Gros bras à appeler', 'poudre-de-veine': 'Poudre de veine' });
 /** Niveau d'une Faveur (`FavorLevel`, `src/engine/favor.ts`). LDB 23 l.145-151 */
 export const favorLevelSchema = enumNomme({
   mineure: 'Faveur Mineure',
@@ -684,13 +684,12 @@ export const peurDuPorteurSchema = structureDuDomaine(nommerChamps(z.strictObjec
 
 /** Les Dégâts qu'une capacité ajoute, par niveau, à la touche d'une arme du `canal`, d'un seul `groupe` ou de tous, dans
  *  la circonstance `quand` ou toujours. LDB 10 l.168, l.208, l.285, l.342 ; CRB 021 l.9, l.71, l.632, l.676 */
-export const degatsEnPlusSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const degatsEnPlusSchema = nommerChamps(z.strictObject({
   canal: genreDArmeSchema,
   groupe: ref('weaponGroup').optional(),
   quand: enumNomme({ charge: 'En Charge', visee: 'En ayant visé', avantage: 'Attaque faite avec l’Avantage' }).optional(),
   degats: z.number().int().min(1),
-}), { canal: { label: 'arme' }, groupe: { label: 'Groupe d’armes' }, quand: { label: 'circonstance' }, degats: { label: 'Dégâts par niveau' } }),
-{ raison: 'les Dégâts en plus d’une capacité de combat, que les Talents et les Psychologies composent', ticket: 7376 });
+}), { canal: { label: 'arme' }, groupe: { label: 'Groupe d’armes' }, quand: { label: 'circonstance' }, degats: { label: 'Dégâts par niveau' } });
 
 /** La pénalité de Localisation visée du porteur au `canal` : ramenée à `dr`, effacée sans lui, et effacée quand l'attaque
  *  tient `sansPenaliteSi`. LDB 10 « Tir mortel » ; CRB 021 l.101, l.175 */

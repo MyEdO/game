@@ -1008,8 +1008,8 @@ export {
 export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 export { placeServiceSchema } from '../data/schemas/defs-scenes/worldmap';
 export { niveauDe } from './developpement';
-export { refusDeConsommer } from './consumableFlow';
-export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient } from './acteDeSoin';
+export { refusDeConsommer } from './verdictDeConsommation';
+export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient, soinAEngager } from './acteDeSoin';
 export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
 export { tailleEcrite } from '../engine/croissances';

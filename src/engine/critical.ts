@@ -23,7 +23,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
 import type { CodexTarget } from './ruleRefs';
 import { traumaAvecConvalescence, traumaFicheById, stampCriticalEscalation, fireCritTriggers, type SequelleNeuve } from './trauma';
-import { poserEnjeu, reecrireFlow, type Flow, type FlowTestNode } from './flowCore';
+import { poserEnjeu, reecrireFlow, walkFlow, type Flow, type FlowTestNode } from './flowCore';
 import type * as criticalsDef from '../data/schemas/defs/criticals';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
 import { type GameOp } from './ops';
@@ -404,6 +404,18 @@ function tirerLeBras(c: Combatant, rng: RNG, cat: Catalogue): HitLocation | unde
   return bras.length > 1 ? bras[rng.int(0, bras.length - 1)] : bras[0];
 }
 
+/** La rangée que le mode de touche `mode` désigne dans la table `table`. CRB 021 l.191 */
+const rangeeDuMode = (jeu: JeuDeCritique, table: CritTableKey, mode: ModeDeTouche, cat: Catalogue) =>
+  garanti(critTableRows(jeu, table, cat).find((r) => r.modeDeTouche === mode), `${jeu}/${table}`, `rangée du mode de touche ${mode}`);
+
+/** Les États que pose au Corps la rangée que désigne `mode`, d'office ou par son Test. CRB 038 l.157 ; LDB 18 l.133 */
+export function etatsDuModeDeTouche(mode: ModeDeTouche, cat: Catalogue): string[] {
+  const { ops, test } = rangeeDuMode(jeuDeCritique(false, cat), critTableKeyFor('corps'), mode, cat);
+  const poses: GameOp[] = [...(ops ?? [])];
+  if (test) walkFlow(test, (n) => { if (n.kind === 'effet') poses.push(...n.effet.ops); });
+  return poses.flatMap((o) => (o.op === 'condition' ? [o.id.id] : []));
+}
+
 /**
  * Résout une Blessure critique sur `target` à la `location`, dans le `jeu` donné. Le nœud `test` de
  * l'entrée n'est PAS joué ici : il ressort en `testFlow`, enjeu posé, et l'appelant (`noyau`) l'ouvre
@@ -423,7 +435,7 @@ export function resolveCritique(
   const be = bonus(effectiveChar(target, 'endurance', cat));
   const table = critTableKeyFor(location);
   const rangees = critTableRows(jeu, table, cat);
-  const designeeParLeMode = modeDeTouche && garanti(rangees.find((r) => r.modeDeTouche === modeDeTouche), `${jeu}/${table}`, `rangée du mode de touche ${modeDeTouche}`);
+  const designeeParLeMode = modeDeTouche && rangeeDuMode(jeu, table, modeDeTouche, cat);
   const raw = designeeParLeMode ? undefined : forcedRoll ?? lancerDuTableau(jeu, location, rng, cat);
   const roll = designeeParLeMode ? designeeParLeMode.min : Math.max(1, (raw ?? 0) + regime.severite(target, overkill, cat) + severite);
   const entry = structuredClone(designeeParLeMode ?? findTableEntry(rangees, roll)); // LDB 76 l.21 ; #2097

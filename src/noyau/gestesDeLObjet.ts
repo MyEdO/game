@@ -14,13 +14,15 @@ import type { Combatant, ItemInstance, Main } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
 import { canStow, ficheDObjetPorte, isWearable, itemLabel } from '../engine/items';
-import { attendUnPoison, consommableDe, preparationsDe, usageDe } from '../engine/consumables';
+import { attendUnPoison, consommableDe, flowDUsage, preparationsDe, usageDe } from '../engine/consumables';
+import { testDeSoinDe } from '../engine/healing';
+import { refusDeSoins } from './medicFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { carriersColocated } from '../engine/cargo';
 import { resolveCarrier, porteurLocalise, type Carrier } from './monde/carrier';
 import { refusDInventaire } from './verrousDeFiche';
 import { dosesAVerser, refusDePorter, refusDeVerser, refusEmplacementDeMain } from './partyFlow';
-import { refusDeConsommer } from './consumableFlow';
+import { refusDeConsommer } from './verdictDeConsommation';
 import { refusDEvaluation } from './merchantFlow';
 import { dayIndex } from '../engine/clock';
 import { nomDuPorteur, refusDePoser } from './objetsAuSol';
@@ -55,7 +57,8 @@ export interface GestesDeLObjet {
   donner: GesteAChoix<Carrier> | null;
   /** Tout objet : le poser au sol, à la case du groupe. */
   poser: GesteFermable;
-  /** Un consommable d'un héros (`isConsumable`) : l'utiliser, ou chacune de ses préparations (`preparationsDe`). MSRC 04 l.77-93 */
+  /** Un consommable d'un héros (`isConsumable`) : l'utiliser, ou chacune de ses préparations (`preparationsDe`) ; un objet qui
+   *  s'ouvre sur un Test de soin (`testDeSoinDe`) : ouvrir l'infirmerie. MSRC 04 l.77-93 ; LDB 67 l.13 */
   utiliser: GesteFermable | GesteAChoix<PreparationId> | null;
   /** Un objet non identifié d'un héros, refusé tant que court le délai de son Évaluation manquée (`refusDEvaluation`). */
   evaluer: GesteFermable | null;
@@ -79,6 +82,7 @@ export function gestesDeLObjet(
   const hero = porteur.kind === 'heros' ? porteur.hero : null;
   const resoudre = objetDuNarratif(s.campaignNarratif, cat);
   const consommable = consommableDe(it, resoudre, cat);
+  const usage = flowDUsage(it, resoudre, cat);
   const contenants = it.container || it.inside ? [] : items.filter((i) => i.container && canStow({ items }, it, i.uid, cat));
   const ici = porteurLocalise(s, porteur);
   const porteurs: Carrier[] = [
@@ -112,7 +116,7 @@ export function gestesDeLObjet(
     sortir: it.inside ? sur('rangerLObjet', [uid, null]) : null,
     donner: porteurs.length ? { refus: verrou, choix: porteurs.map((c) => ({ cible: c, libelle: nomDuPorteur(c, cat), geste: { verbe: 'transmettreLObjet', args: [uid, c.kind === 'heros' ? c.hero.id : c.possession.uid] } })) } : null,
     poser: { geste: { verbe: 'poserLObjet', args: [uid] }, refus: refusDePoser(s, uid) },
-    utiliser: hero && consommable ? utiliser(hero, consommable) : null,
+    utiliser: !hero ? null : consommable ? utiliser(hero, consommable) : usage && testDeSoinDe(usage) ? sur('ouvrirLeMedecin', [], refusDeSoins(s)) : null,
     evaluer: inconnu ? sur('evaluerLObjet', [uid], refusDEvaluation(s.party, it, 'evaluation', dayIndex(s.gameTime))) : null,
     detecter: inconnu ? sur('evaluerLObjet', [uid, 'detection'], refusDEvaluation(s.party, it, 'detection', dayIndex(s.gameTime))) : null,
   };
