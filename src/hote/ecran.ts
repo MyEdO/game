@@ -411,12 +411,10 @@ function jetDuDuel(etat: Jeu, id: string, l: LigneDeTest, enPlus: readonly strin
 /** Le DR net d'un Test opposé tranché. */
 const drNet = (id: string, dr: number): Ligne => ligne(id, t('ecran.drNet', { dr: avecSigne(dr) }));
 
-/** Ce que dit une posture armée à la console que ce tir ne prend pas. */
-const POSTURE_SANS_OBJET = { tirDansLeTas: 'attaque.tas.noteSansObjet', tirImmobile: 'attaque.immobile.noteSansObjet' } as const;
-
-/** Une posture de tir, en lecture seule (son contrôle vit à la console) : son état, ce qu'elle change à la demande. */
-const posture = (id: keyof typeof POSTURE_SANS_OBJET, p: FenetreDAttaque['tirDansLeTas']): Puce | null =>
-  p && puce(id, p.etat, null, p.sansObjet ? t(POSTURE_SANS_OBJET[id], { raison: refusDit(p.sansObjet) }) : p.note, p.sansObjet ? 'alerte' : 'neutre');
+/** Une posture de tir, en lecture seule (son contrôle vit à la console) : son état, ce qu'elle change à la demande, ou
+ *  ce que dit une posture armée que ce tir ne prend pas. */
+const posture = (id: string, p: FenetreDAttaque['tirDansLeTas'], sansObjet: 'attaque.tas.noteSansObjet' | 'attaque.immobile.noteSansObjet'): Puce | null =>
+  p && puce(id, p.etat, null, p.sansObjet ? t(sansObjet, { raison: refusDit(p.sansObjet) }) : p.note, p.sansObjet ? 'alerte' : 'neutre');
 
 /** Le corps de la fenêtre d'attaque : l'arme, la cible, les Dégâts, les postures de tir, la ligne de l'attaquant et
  *  celle de la défense (à jeter ou tombées ; l'issue que l'inversion du dé donnerait au détail de l'attaquant), le DR
@@ -436,8 +434,8 @@ function corpsDeLAttaque(etat: Jeu, a: FenetreDAttaque, lecture: JetEnVue | unde
     ligne('cible', t('ecran.attaque.cible', { cible: cible.qui ?? '' })),
     a.sansEquipe === null ? null : ligne('sansEquipe', a.sansEquipe, 'alerte'),
     a.degats === null ? null : puce('degats', t('ecran.degats'), avecSigne(a.degats)),
-    posture('tirDansLeTas', a.tirDansLeTas),
-    posture('tirImmobile', a.tirImmobile),
+    posture('tirDansLeTas', a.tirDansLeTas, 'attaque.tas.noteSansObjet'),
+    posture('tirImmobile', a.tirImmobile, 'attaque.immobile.noteSansObjet'),
     a.bloque === null ? null : ligne('bloque', humanizeRefus(a.bloque), 'alerte'),
     jetDAttaque?.genre === 'test' ? jetDuDuel(etat, 'jet', jetDAttaque, detailDInversion) : null,
     defenseAnnoncee,
