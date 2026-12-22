@@ -6,7 +6,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc } from '../banc.testkit';
-import { entreeDeDonnee, type RefusDuCanal } from '../../engine/journal';
+import { entreeDeDonnee, type RaisonDuRefus } from '../../engine/journal';
 import { garanti } from '../../lib/garanti';
 import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
@@ -17,7 +17,7 @@ import { brouillonDeLaPartie, rubriquesDeLaPage } from './vueDeLaCreation';
 import { variantesDuSigneAuJet } from '../../engine/creation';
 import { brouillonAuxJets } from './remplir.testkit';
 
-const leve = (d: CreatorDraft | { refus: RefusDuCanal }): CreatorDraft => {
+const leve = (d: CreatorDraft | { refus: RaisonDuRefus }): CreatorDraft => {
   if ('refus' in d) throw new Error(JSON.stringify(d.refus));
   return d;
 };

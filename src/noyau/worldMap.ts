@@ -37,13 +37,14 @@ import type { couchageDAubergeSchema, reposDAubergeSchema } from '../data/schema
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import type { TravelMode } from '../engine/travel';
+import type { EtatDeLEtablissement } from '../engine/croissances';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import { ligneeDeRegion, villesDe, villesParentesDe, type regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { noeudDe } from '../engine/factions';
-import { compagnieParId } from './compagnies';
+import { compagnieParId, employeurDuGroupe } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu, IdDEtablissement, IdDeRegion } from '../lib/idDeLieu';
 import { idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -168,8 +169,8 @@ export type PlacePoi = Omit<PoiDuSchema, 'label' | 'sceneId' | 'service'> & (
  *  schéma riche. `id` STABLE, unique dans le lieu (#4277) : un lieu porte plusieurs établissements d'un même type ;
  *  `kind` désigne l'entrée du catalogue ; `label` = surcharge d'affichage facultative d'auteur ; `rest` = qualité et
  *  couchages d'auberge d'un établissement d'hébergement (`hebergement` du catalogue, `estUnHebergement`) ; son accès réservé
- *  (`Acces`). */
-export type PlaceService = Omit<z.output<typeof placeServiceSchema>, 'when' | 'refus'> & Acces;
+ *  (`Acces`) ; ce que la partie seule en écrit (`EtatDeLEtablissement`). */
+export type PlaceService = Omit<z.output<typeof placeServiceSchema>, 'when' | 'refus'> & Acces & EtatDeLEtablissement;
 
 /** Un couchage d'auberge d'un établissement (`couchageDAubergeSchema`). */
 export type CouchageDAuberge = z.output<typeof couchageDAubergeSchema>;
@@ -196,9 +197,9 @@ export type MapRoute = MapRouteTrace & Acces;
 
 /** La raison de la fermeture de l'accès `acces` sous `ctx`, ou `null` : il est ouvert. Source unique du verdict d'un
  *  accès réservé (`Acces`), route, établissement et offre ; `when` posé exige `refus` (`refuserLAccesMuet`). PUR. */
-export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: ConditionCtx): string | null {
+export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: ConditionCtx): RaisonDuRefus | null {
   return acces.when !== undefined && !evalCondition(acces.when, ctx, catalogueDu({ catalogue: ctx.monde?.cat }))
-    ? garanti(acces.refus, 'refus', 'accès réservé').texte
+    ? { motif: 'accesReserve', texte: dataLabel(garanti(acces.refus, 'refus', 'accès réservé').texte) }
     : null;
 }
 
@@ -503,9 +504,10 @@ export function cadreDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | {
   return chaines[0]?.find((v) => chaines.every((c) => c.includes(v)))?.id ?? null;
 }
 
-/** Le cadre où se tient le groupe de `s` sur la carte `carte` : celui de son lieu ou de sa route (`cadreDe`). PUR.
- *  MyEdO/game#4277 */
-export const cadreDuGroupe = (s: Parameters<typeof ouSeTient>[0], carte: WorldMap): IdDeRegion | null => cadreDe(carte, ouSeTient(s));
+/** Le cadre où se tient le groupe de `s` sur la carte `carte`, ou la compagnie qui l'emploie (`employeurDuGroupe`) : celui
+ *  de son lieu ou de sa route (`cadreDe`). PUR. MyEdO/game#4277 ; MyEdO/game#7024 */
+export const cadreDuGroupe = (s: Parameters<typeof ouSeTient>[0] & Parameters<typeof employeurDuGroupe>[0], carte: WorldMap): IdDeRegion | null =>
+  cadreDe(carte, ouSeTient(s, employeurDuGroupe(s)?.id));
 
 /** Ce que montre le cadre `cadre` (`null` : le monde ; sinon l'id d'une ville) de chaque lieu et de chaque ville de la
  *  carte `carte`, par leur id : le lieu lui-même quand sa ville est `cadre` (`cadreDe`), sinon le symbole de la ville de
@@ -747,7 +749,9 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
     out.push({ id: 'marche', kind: SERVICE_CITE.marche, category: 'marche', label: def.label, icon: def.icon, desc: def.desc, market: place.market, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(def.offres) });
   }
   for (const s of place.services ?? []) {
-    const def = entreeDeLaCollection(defs, s.kind.id, cat);
+    const entree = entreeDeLaCollection(defs, s.kind.id, cat);
+    // Une place de marché d'un lieu sans profil commercial n'est qu'un repère : ni halle, ni hôte qui l'annonce.
+    const def = entree && s.kind.id === SERVICE_CITE.marche && !place.market ? { ...entree, hostLine: undefined, offres: undefined } : entree;
     const service: ServiceResolu = {
       id: s.id,
       kind: s.kind.id,

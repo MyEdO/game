@@ -447,7 +447,7 @@ describe('bâtir au hameau (le `prix` du palier, MyEdO/game#5468)', () => {
       expect(trophees).toBeGreaterThan(0);
       poserLesTrophees(e, trophees - 1);
       poserLaBourse(e, cout);
-      expect(ameliorer(e, 'relais')).toBe(t('eff.paiementEnObjetsRefuse', { item: articleDuCatalogue(TROPHEE).label, n: trophees, stock: trophees - 1 }));
+      expect(ameliorer(e, 'relais')).toBe(t('refus.paiementEnObjetsRefuse', { objet: articleDuCatalogue(TROPHEE).label, n: trophees, stock: trophees - 1 }));
       expect([couronnes(e.roster), e.trophees, e.niveaux.relais, reposDuRelais(e)?.quality]).toEqual([cout, trophees - 1, 1, 'normale']);
       poserLesTrophees(e, trophees);
       expect(ameliorer(e, 'relais')).toBeNull();

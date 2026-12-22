@@ -5,7 +5,7 @@
 // de la révélation) pour un cas qui n'arrive jamais ; un producteur d'un kind hors union ne compile pas.
 //
 // FORMES de production reconnues :
-//   (1) `pushReveal(set, { kind: '…' })` / `env.pushReveal({ kind: '…' })` — l'émetteur UNIQUE ;
+//   (1) `pushReveal(get, set, { kind: '…' })` / `env.pushReveal({ kind: '…' })` — l'émetteur UNIQUE ;
 //   (2) toute DÉCLARATION dont le type mentionne `RevealEntry` et dont l'initialiseur est un littéral
 //       (`const x: RevealEntry = {…}`, `const xs: RevealEntry[] = [{…}, {…}]`,
 //       `const F: Record<string, () => RevealEntry> = { a: () => ({…}) }`) — scan de TOUT le littéral ;
@@ -13,7 +13,7 @@
 //
 // ⚠ ANGLE MORT ASSUMÉ (fail-OPEN, formes hors de portée d'un scan statique) :
 //   (a) `kind` en SHORTHAND (`{ kind, title, lines }`) — la valeur vient d'une variable ;
-//   (b) littéral SANS annotation passé par variable nue (`const e = { kind: 'x' }; pushReveal(set, e)`) ;
+//   (b) littéral SANS annotation passé par variable nue (`const e = { kind: 'x' }; pushReveal(get, set, e)`) ;
 //   (c) `new Map<…, RevealEntry>([[k, { kind: '…' }]])` — l'initialiseur est un APPEL, pas un littéral
 //       (zéro occurrence dans l'arbre à ce jour ; la forme (2) ne la voit pas).
 // Conséquence de méthode : un « 0 producteur » rendu par cette garde n'AUTORISE PAS à lui seul la purge
@@ -99,7 +99,7 @@ export function scanRevealProducers(relPath, contenu) {
     for (const k of firstOnly ? ks.slice(0, 1) : ks) out.push({ kind: k, line: lineOf(idx), forme });
   };
   // (1) appel `pushReveal` avec littéral d'objet — le `kind` est la 1ʳᵉ propriété de l'entrée poussée.
-  for (const m of src.matchAll(/pushReveal\(\s*(?:[\w.]+\s*,\s*)?(?=\{)/g)) {
+  for (const m of src.matchAll(/pushReveal\(\s*(?:[\w.]+\s*,\s*)*(?=\{)/g)) {
     push(sliceBalanced(src, m.index + m[0].length), m.index, 1, true);
   }
   // (2) DÉCLARATION dont le type mentionne `RevealEntry`, initialisée par un littéral : objet, TABLEAU

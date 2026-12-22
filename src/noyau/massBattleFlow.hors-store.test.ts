@@ -478,7 +478,7 @@ describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : re
     const [a, b] = banc.getState().party;
     prep('planification', a.id);
     expect(etape()).toBeNull();
-    expect(derniereLigne()).toBe(`Aucun Personnage désigné (${a.label}) ne peut tenter « Planification ».`);
+    expect(derniereLigne()).toEqual({ motif: 'postedCannot', qui: [a.label], action: 'Planification' });
     expect([leftOf(a.id), leftOf(b.id)]).toEqual([3, 3]);
   });
 
@@ -487,7 +487,7 @@ describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : re
     start({}, [partyWithWarLore([soldat])[0], chasseur]);
     prep('planification', chasseur.id);
     expect(etape()).toBeNull();
-    expect(derniereLigne()).toBe(`Aucun Personnage désigné (${chasseur.label}) ne peut tenter « Planification ».`);
+    expect(derniereLigne()).toEqual({ motif: 'postedCannot', qui: [chasseur.label], action: 'Planification' });
   });
 
   it('Activité SOLO : le meneur Inconscient n’est pas remplacé (Discours inspirant)', () => {
@@ -495,7 +495,7 @@ describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : re
     start({}, [ko(soldat), chasseur]);
     prep('inspire', soldat.id);
     expect(etape()).toBeNull();
-    expect(derniereLigne()).toBe(`Aucun Personnage désigné (${soldat.label}) ne peut tenter « Discours inspirant ».`);
+    expect(derniereLigne()).toEqual({ motif: 'postedCannot', qui: [soldat.label], action: 'Discours inspirant' });
   });
 
   it('Activité COMBINÉE : le meneur hors d’état de la tenter → refus nommé (Repérage)', () => {
@@ -503,7 +503,7 @@ describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : re
     start({}, [soldat, chasseur]);
     prep('reperage', soldat.id);
     expect(etape()).toBeNull();
-    expect(derniereLigne()).toBe(`Aucun Personnage désigné (${soldat.label}) ne peut tenter « Repérage ».`);
+    expect(derniereLigne()).toEqual({ motif: 'postedCannot', qui: [soldat.label], action: 'Repérage' });
   });
 
   it('Scène de Round : ses postés hors d’état de la tenter → refus nommé (Motivation)', () => {
@@ -513,14 +513,14 @@ describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : re
     banc.setState({ party: banc.getState().party.map(ko) });
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'motivation');
     expect(etape()).toBeNull();
-    expect(derniereLigne()).toBe(`Aucun Personnage désigné (${a.label}, ${b.label}) ne peut tenter « Motivation ».`);
+    expect(derniereLigne()).toEqual({ motif: 'postedCannot', qui: [a.label, b.label], action: 'Motivation' });
   });
 
   it('Scène de Round : aucun PJ posté → refus nommé, aucun Personnage élu d’office (ADE II 08 l.118)', () => {
     start({ situations: [['motivation']] }, groupeDeBataille(), { interludeLeft: 0 });
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'motivation');
     expect(etape()).toBeNull();
-    expect(derniereLigne()).toBe(t('mbf.aucunPoste', { action: 'Motivation' }));
+    expect(derniereLigne()).toEqual({ motif: 'aucunPoste', action: 'Motivation' });
     expect(mbState().actedHeroes).toEqual([]);
   });
 });
@@ -633,7 +633,7 @@ describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', (
     jeterAuDR(2);
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'motivation');
     expect(etape()).toBeNull();
-    expect(derniereLigne()).toBe(t('mbf.allActed'));
+    expect(derniereLigne()).toEqual({ motif: 'allActed' });
   });
 
   it('Ligne de mire : le général tombe sur un SUCCÈS (l.208, DR < 6 suffit) → −10', () => {
@@ -704,7 +704,7 @@ describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', (
         ? { ...bande, chains: bande.chains.map((id) => id === charge.id ? idCharge : id) } : bande) },
       { ...charge, id: idCharge, label: nomCharge },
     ] });
-    expect(refusDeSceneDeBataille(banc.getState(), idSurvol, origine)).toBe(t('mbf.sceneHorsSituation'));
+    expect(refusDeSceneDeBataille(banc.getState(), idSurvol, origine)).toEqual({ motif: 'sceneHorsSituation' });
     banc.recomposer(catalogue);
     start({ scenes: [idSurvol, idCharge], situations: [[idSurvol], ['motivation']] }, undefined, { interludeLeft: 0 });
     expect(mbState().pool).toEqual([idSurvol, idCharge]);
@@ -1138,7 +1138,7 @@ describe('Les postés d’une action en sont les participants, réglés par les 
     const [a, b] = banc.getState().party.map((h) => h.id);
     engager('ligne-de-mire', a);
     jeterAuDR(2);
-    expect(refusDuChoixNomme(banc.getState(), 'batailleDeMasse', 'ajouterAuPoste', 'compte-a-rebours', a)).toBe(t('choix.refus.valeur'));
+    expect(refusDuChoixNomme(banc.getState(), 'batailleDeMasse', 'ajouterAuPoste', 'compte-a-rebours', a)).toEqual({ motif: 'choixFerme' });
     poster('compte-a-rebours', a);
     expect(mbState().assignment['compte-a-rebours']).toBeUndefined();
     engager('compte-a-rebours', b);
@@ -1148,7 +1148,7 @@ describe('Les postés d’une action en sont les participants, réglés par les 
   it('une Activité combinée n’est pas un poste, et le héros NOMMÉ la mène seul', () => {
     start();
     const [a, b] = banc.getState().party.map((h) => h.id);
-    expect(refusDuChoixNomme(banc.getState(), 'batailleDeMasse', 'ajouterAuPoste', 'reperage', a)).toBe(t('choix.refus.valeur'));
+    expect(refusDuChoixNomme(banc.getState(), 'batailleDeMasse', 'ajouterAuPoste', 'reperage', a)).toEqual({ motif: 'choixFerme' });
     poster('reperage', a);
     expect(mbState().assignment).toEqual({});
     prep('reperage', b);
@@ -1360,7 +1360,7 @@ describe('Budget PARTAGÉ (C2b) — ADE II 8 l.65 : « comme à l\'accoutumée, 
     expect(etape()).toBeNull();
     pratiquer(banc.getState, hero, 'exercice-au-camp');
     expect(banc.getState().pendingActivity).toBeNull();
-    expect(derniereLigne()).toBe(`${banc.getState().party[0].label} n’a plus d’Activité d’interlude.`);
+    expect(derniereLigne()).toEqual({ motif: 'noActivityLeft', qui: banc.getState().party[0].label });
   });
 
   it('les Scènes de Round ne consomment PAS le budget d\'interlude', () => {
@@ -1524,9 +1524,9 @@ describe('Aléa & fermeture', () => {
   });
 
   it.each([
-    ['un id hors de la table', () => banc.getState().fenetreChoisir('batailleDeMasse', 'alea', 'grele'), () => t('choix.refus.valeur')],
-    ['un choix sur l’aléa déjà posé', () => banc.getState().fenetreChoisir('batailleDeMasse', 'alea', 'tempete'), () => t('mbf.aleaDejaPose', { label: 'Peur' })],
-    ['un tirage sur l’aléa déjà posé', () => banc.getState().fenetreChoisir('batailleDeMasse', 'alea', null), () => t('mbf.aleaDejaPose', { label: 'Peur' })],
+    ['un id hors de la table', () => banc.getState().fenetreChoisir('batailleDeMasse', 'alea', 'grele'), () => ({ motif: 'choixFerme' })],
+    ['un choix sur l’aléa déjà posé', () => banc.getState().fenetreChoisir('batailleDeMasse', 'alea', 'tempete'), () => ({ motif: 'aleaDejaPose', alea: 'Peur' })],
+    ['un tirage sur l’aléa déjà posé', () => banc.getState().fenetreChoisir('batailleDeMasse', 'alea', null), () => ({ motif: 'aleaDejaPose', alea: 'Peur' })],
   ] as const)('refuse et le dit : %s', (_cas, geste, raison) => {
     enRound();
     banc.getState().fenetreChoisir('batailleDeMasse', 'alea', 'peur');
@@ -1546,7 +1546,7 @@ describe('Aléa & fermeture', () => {
   it('refuse et le dit : un tirage hors Round', () => {
     start();
     banc.getState().fenetreChoisir('batailleDeMasse', 'alea', null);
-    expect([mbState().hazard, banc.getState().refus?.raison]).toEqual([undefined, t('mbf.aleaHorsRound')]);
+    expect([mbState().hazard, banc.getState().refus?.raison]).toEqual([undefined, { motif: 'aleaHorsRound' }]);
   });
 
   it('la sortie de la bataille de masse la ferme', () => {

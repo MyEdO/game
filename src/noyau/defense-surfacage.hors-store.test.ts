@@ -124,7 +124,7 @@ describe('#989 — surfaçage de la défense : le pilote de l’ATTAQUANT ne dé
     const [origine, cible] = role === 'tireur' ? [monture, hero] : [enemy, monture];
     expect(distanceDeCombat(g().scene, origine, cible)).toBe(5);
     const apercu = previewAttack(g, enemy, hero, undefined, { weapon: arme });
-    expect(apercu).toMatchObject({ blocked: false, inRange: true });
+    expect(apercu).toMatchObject({ blocked: null, inRange: true });
     expect(apercu.modsDR).toBeUndefined();
 
     doAttack(g, banc.setState, enemy, hero, undefined, arme.uid);

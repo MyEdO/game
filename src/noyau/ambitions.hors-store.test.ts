@@ -28,7 +28,6 @@ import { carnetEnVue } from './campagne';
 import { intentAllowedFor } from './netOwnership';
 import { initialNet, type Objective } from './etat';
 import { garanti } from '../lib/garanti';
-import { t } from '../i18n';
 import { entreeDePiste } from '../engine/journal';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { WorldMap } from './worldMap';
@@ -168,7 +167,7 @@ describe('la fin de séance constate les cases d’un héros à étapes (CRB 017
     banc.setState({ net: { ...initialNet(), gmSeat: 0 } });
     applyEffects(banc.getState, banc.setState, [{ type: 'sessionEnd' }]);
     const reglage = (pid: string) => reglageDuChoixDeFenetre(banc.getState(), 'finDeSeance', 'ambitionPersonnelleProgres', pid);
-    expect([reglage('a1').courant, (reglage('a1').valeurs ?? []).map((v) => v.refus)]).toEqual([true, [t('finDeSeance.refus.sansMJ'), t('finDeSeance.refus.sansMJ')]]);
+    expect([reglage('a1').courant, (reglage('a1').valeurs ?? []).map((v) => v.refus)]).toEqual([true, [{ motif: 'caseConstateeParLeScenario' }, { motif: 'caseConstateeParLeScenario' }]]);
     expect([reglage('a2').courant, (reglage('a2').valeurs ?? []).map((v) => v.refus)]).toEqual([false, [null, null]]);
     banc.getState().fenetreChoisir('finDeSeance', 'ambitionPersonnelleProgres', true, 'a2');
     banc.getState().fenetreValider('finDeSeance');

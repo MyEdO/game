@@ -21,7 +21,11 @@ import type {
 } from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
 import type { SaisonDeMeteo } from '../engine/travelStages';
-import type { EntreeDuJournal, RefusNonTentable, RefusDuCanal } from '../engine/journal';
+import type {
+  EntreeDuJournal,
+  RefusNonTentable,
+  RaisonDuRefus,
+} from '../engine/journal';
 import type { IssueDOppose } from '../engine/elan';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { ConjureForm } from '../engine/conjuredWeapons';
@@ -167,8 +171,10 @@ export type DialogueTransition = EtatDialogue | 'close';
 
 /** Le héros qui porte un Flow (`runFlow`) ; la rangée de table qui l'a tiré (`source`, id stable), sous laquelle les ops du
  *  monde de ses branches s'écrivent (`jouerLesOpsDuMonde`) ; l'Activité d'interlude qu'il pratique (`activite`), que ses
- *  Tests jettent (`modulerLeJet`). LDB 22 l.5 ; LDB 23 l.197 ; CRB 024 l.50-54 ; CRB 046 l.5 ; CRB 047 l.5 */
-export interface PorteurDuFlow { heroId: string; source?: string; activite?: IdDActivite }
+ *  Tests jettent (`modulerLeJet`) ; `pourSaCompagnie` : le Flow est celui de toute la compagnie du héros, qui en est le
+ *  référent : ses Conditions se jugent sur elle, ses Tests se proposent à chacun de ses membres. LDB 22 l.5 ; LDB 23 l.197 ;
+ *  CRB 024 l.50-54 ; CRB 046 l.5 ; CRB 047 l.5 ; Lustria 83 l.108 */
+export interface PorteurDuFlow { heroId: string; source?: string; activite?: IdDActivite; pourSaCompagnie?: true }
 
 /** La ligne d'un candidat à un cran de Soutien (`cranDuSoutien`) : sa valeur soutenue, sa ligne montée, et le Soutien
  *  qui l'a montée. #6561 */
@@ -1154,7 +1160,7 @@ export interface PendingDisengage {
   foeId: string; // adversaire de référence (meilleure CC) pour l'Esquive et la Fuite
   canSacrifice: boolean; // option « Utiliser l'Avantage » ouverte (`peutSacrifierLAvantage`)
   /** Raison qui ferme l'Esquive (`refusDEsquiveDeDesengagement`, `noyau/combat/desengagement.ts`). Absente = ouverte. */
-  refusEsquive?: RefusDuCanal;
+  refusEsquive?: RaisonDuRefus;
   /** Fuite ouverte (`peutFuir`, LDB 15 l.61). Absente = ouverte. */
   canFuir?: boolean;
   /** Représentation (Acrobaties) offerte au lieu de l'Esquive (`acrobatiesOffertes`). CRB 035 l.49 */
@@ -1672,7 +1678,7 @@ export interface CascadeStepMeta {
     | PendingHeal | PendingSurgery
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
-    | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | undefined;
+    | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | undefined;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `testDeclenche`,
@@ -1707,6 +1713,10 @@ export interface CascadeStepMeta {
   /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 13 l.674), le Lieu d'une rumeur commerciale
    *  (MSRC 13 l.180). */
   lieu?: IdDeLieu;
+  /** L'établissement d'un héros dont l'étape tire l'Événement (`evenementDInterlude`), et la rangée d'une autre table
+   *  jouée à la suite de la tirée. DSLF 060 l.5, l.51 */
+  bien?: import('../data/schemas/grammaire/lieu').RefDeLieu;
+  rangeeDeSuite?: string;
   /** Les compagnies du camp dont l'étape jette le Test : un camp d'un bras de fer du tour (`tourDeCampagne.ts`).
    *  MyEdO/game#7191 */
   compagnies?: string[];
@@ -1785,9 +1795,8 @@ export interface CascadeStepMeta {
   flowLabel?: string;
   flowSl?: number;
   flowMaladresse?: true;
-  /** Le héros qui porte le Flow qu'une étape `choixDeFlux` reprend, et sa rangée (`PorteurDuFlow`). */
-  flowPorteur?: string;
-  flowSource?: string;
+  /** Le porteur du Flow que l'étape reprend. */
+  flowPorteur?: PorteurDuFlow;
   /** Le vote d'une série `volontaireDeFlux` est unanime : sa dernière étape joue `choiceYes` si tous ont dit oui,
    *  `choiceNo` sinon ; absent, la feuille `choiceYes` se joue sur chacun de ceux qui ont dit oui. ADE3 09 l.139 */
   flowUnanime?: true;
@@ -1877,8 +1886,9 @@ export const WORLD_STEP_OWNER = '__world-step__';
  *  chaque `part.result` porte SEULE sa conséquence (patron `etapePosteEnBande`/`resistanceALaMeteo`, arbitrage
  *  user 2026-07-11 : « jets INDÉPENDANTS, un par héros posté »). Sans cette valeur, `summed-dr` (le défaut)
  *  se calcule quand même — un calcul MORT, jamais lu par l'applier ni affiché (aucun `step.outcome`).
- *  `'tous'` : le Test que chaque participant fait, réussi si chacun réussit (EDOC 08 l.227). */
-export type CascadeAggregate = 'best' | 'opposed' | 'summed-dr' | 'tous' | 'none';
+ *  `'tous'` : le Test que chaque participant fait, réussi si chacun réussit (EDOC 08 l.227) ; `'unSuffit'` : réussi si l'un
+ *  d'eux réussit (Lustria 83 l.127). */
+export type CascadeAggregate = 'best' | 'opposed' | 'summed-dr' | 'tous' | 'unSuffit' | 'none';
 
 /**
  * SECONDE LECTURE d'un jet — Test COMBINÉ (`LDB 12 l.202-208`, verbatim l.206 : « Faire un seul Test,
@@ -2269,7 +2279,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  `label` est du TEXTE JOUEUR marqué (#1318 V8a₁), comme celui de l'étape qui les porte. `refus` =
    *  la CAUSE d'indisponibilité de CETTE option (coût d'Avantage hors de portée…), rendue au survol/
    *  focus/tap par `OptionChooser`/`GatedAction` — jamais en texte inline (arbitrage 2026-08-24). */
-  options?: { key: string; label: PlayerText; detail?: string; refus?: RefusDuCanal }[];
+  options?: { key: string; label: PlayerText; detail?: string; refus?: RaisonDuRefus }[];
   /** Option retenue (clé) — analogue de `result` pour une étape « choix ». */
   chosen?: string;
   /** Clé consommée par `runCascadeImmediate` (résolution immédiate) SEUL — SANS elle, une cascade

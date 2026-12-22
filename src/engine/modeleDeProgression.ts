@@ -8,7 +8,7 @@
 import type { z } from 'zod';
 import { garanti } from '../lib/garanti';
 import type { coeurSchema } from '../data/schemas/grammaire/valeurs';
-import { t } from '../i18n';
+import type { FauteDeDonnee } from './fauteDeDonnee';
 import type { Combatant } from './types';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { RegleOptionnelleId } from './policy';
@@ -234,12 +234,12 @@ const recompenseDuPoste = (bareme: PosteDeRecompense): Recompense =>
 
 /** Ce qui refuse le terme de barème `terme` : une `valeur` posée sur un poste fixe, ou absente, non entière ou hors de la
  *  fourchette du poste ; `null` s'il est admis. */
-export function refusDuTermeDeBareme(terme: TermeDeBareme): string | null {
+export function refusDuTermeDeBareme(terme: TermeDeBareme): FauteDeDonnee | null {
   const r = recompenseDuPoste(terme.bareme);
-  if (typeof r === 'number') return terme.valeur === undefined ? null : t('bareme.posteFixe', { poste: terme.bareme, px: r });
+  if (typeof r === 'number') return terme.valeur === undefined ? null : { motif: 'baremePosteFixe', poste: terme.bareme, px: r };
   return terme.valeur !== undefined && Number.isInteger(terme.valeur) && terme.valeur >= r[0] && terme.valeur <= r[1]
     ? null
-    : t('bareme.horsFourchette', { poste: terme.bareme, min: r[0], max: r[1] });
+    : { motif: 'baremeHorsFourchette', poste: terme.bareme, min: r[0], max: r[1] };
 }
 
 /** Les PX du terme de barème `t` pour `hero` : le poste lu sur son modèle, sa `valeur` choisie s'il est une fourchette ; un

@@ -15,7 +15,7 @@ import { chromium } from 'playwright'
  *  Chrome for Testing qu'il installe. Monter l'épingle, c'est reposer tous les étalons et références dans le même commit. */
 export const EPINGLE = Object.freeze({
   playwright: JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).devDependencies.playwright,
-  chrome: '153.0.8010.12',
+  chrome: '161.0.8219.4',
 })
 /** La plateforme où l'épingle a été mesurée (`process.platform`, `process.arch`). */
 const PLATEFORME = Object.freeze({ plateforme: 'linux', architecture: 'x64' })

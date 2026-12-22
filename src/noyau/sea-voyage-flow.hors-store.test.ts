@@ -3253,7 +3253,7 @@ describe('services portuaires (#30)', () => {
     expect(get().vessel!.upgrades).toEqual([{ id: 'nid-de-pie' }]);
     // Un Trait de CONSTRUCTION ne se pose pas après coup (ch.12 l.169).
     expect(installerLAmelioration(get, set, 'renforce')).toEqual([]);
-    expect(get().refus?.raison).toContain('Trait de construction');
+    expect(get().refus?.raison).toEqual({ motif: 'upgradeIsTrait', amelioration: { id: 'renforce' } });
   });
 });
 

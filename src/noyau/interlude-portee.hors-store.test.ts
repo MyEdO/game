@@ -82,7 +82,7 @@ function revenusDeB(deA: number, carriereB: string, deB = DE.sansEffet): number 
 describe('Événements de GROUPE tirés par A : ils valent pour B', () => {
   it('Répression du crime : le roublard B ne peut pas entreprendre Revenus (LDB 22 l.32)', () => {
     const { banc, b } = tirage(DE.repression, 'charlatan');
-    expect(blocageDeRevenus(banc.getState(), b)).toBe('B ne peut pas entreprendre Revenus (événement : Répression du crime).');
+    expect(blocageDeRevenus(banc.getState(), b)).toEqual({ motif: 'incomeBlocked', qui: 'B', evenement: { category: 'effectTableRows', id: 'repression-du-crime' } });
   });
 
   it('Le Prévôt arrive : la bourse de B perd 30 % (LDB 22 l.36)', () => {
@@ -102,12 +102,12 @@ describe('Événements de GROUPE tirés par A : ils valent pour B', () => {
 
   it('Mauvaise récolte : le Rural B ne peut pas entreprendre Revenus (LDB 22 l.64)', () => {
     const { banc, b } = tirage(DE.mauvaiseRecolte, 'chasseur');
-    expect(blocageDeRevenus(banc.getState(), b)).toBe('B ne peut pas entreprendre Revenus (événement : Mauvaise récolte).');
+    expect(blocageDeRevenus(banc.getState(), b)).toEqual({ motif: 'incomeBlocked', qui: 'B', evenement: { category: 'effectTableRows', id: 'mauvaise-recolte' } });
   });
 
   it('Complications monstrueuses ignorée : B, quelle que soit sa Classe, ne peut pas entreprendre Revenus (LDB 22 l.72)', () => {
     const { banc, b } = tirage(DE.complications);
-    expect(blocageDeRevenus(banc.getState(), b)).toMatch(/^B ne peut pas entreprendre Revenus /);
+    expect(blocageDeRevenus(banc.getState(), b)).toEqual({ motif: 'incomeBlocked', qui: 'B', evenement: { category: 'effectTableRows', id: 'complications-monstrueuses' } });
   });
 
   it('Nouvelle lune : le roublard B gagne 20 % de plus (LDB 22 l.83)', () => {
@@ -122,7 +122,7 @@ describe('Événements de GROUPE tirés par A : ils valent pour B', () => {
 
   it('Émeutes : le Courtisan B ne peut pas entreprendre Revenus (LDB 22 l.111)', () => {
     const { banc, b } = tirage(DE.emeutes, 'artiste');
-    expect(blocageDeRevenus(banc.getState(), b)).toBe('B ne peut pas entreprendre Revenus (événement : Émeutes).');
+    expect(blocageDeRevenus(banc.getState(), b)).toEqual({ motif: 'incomeBlocked', qui: 'B', evenement: { category: 'effectTableRows', id: 'emeutes' } });
   });
 
   it('Émeutes : le dépôt investi déjà en banque vérifie sa faillite ; tenu, son dé au pilote immédiat ne dit que sa trace (LDB 22 l.111)', () => {

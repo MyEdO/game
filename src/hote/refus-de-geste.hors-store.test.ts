@@ -4,7 +4,6 @@
  * n'est pas dit. #6719
  */
 import { describe, expect, it } from 'vitest';
-import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -14,13 +13,17 @@ import type { ItemInstance, Weapon } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type EtatDeJeu, type Intention } from '../noyau/index';
 import { initialNet, type BattleState } from '../noyau/etat';
-import { castRefused, openAttackCascade } from '../noyau/combatFlow';
+import { attackPlan, castRefused, openAttackCascade } from '../noyau/combatFlow';
+import { fenetreDAttaque } from '../noyau/fenetreDAttaque';
+import { hoverTargeting } from '../noyau/targeting';
+import { catalogueSousLesTempsDeTest } from '../noyau/meteoDuLieu.testkit';
 import { ALDO, BRUNA, etatAttable } from '../noyau/taverneAttablee.testkit';
 import { armurierDuRelais } from '../noyau/marchand.testkit';
 import { applyEffects } from '../noyau/combatEffects';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { testScene } from '../scenes/test-fixture';
+import type { Scene } from '../noyau/monde/scene';
 import { composerLeJeu } from './catalogue';
 import { jouerLAppel } from './geste';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -55,36 +58,56 @@ describe('hors combat, le refus d’un geste local se dit à l’écran, hors du
   });
 });
 
-/** Un combat de mêlée sur la scène de test, l'ennemi à trois cases : `h` héros du siège local, `e` ennemi de l'IA. */
-function combat() {
+/** Un combat sur la scène de test, l'ennemi à trois cases : `h` héros du siège local à l'arbalète, `e` ennemi de l'IA ; les armes
+ *  à distance bannies de la rencontre, ou, sous `blizzard`, permises sous un temps qui les rend inutiles (EDOC 08 l.127). */
+function combat({ blizzard = false }: { blizzard?: boolean } = {}) {
   const arbalete: Weapon = { label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, qualities: [], uid: 'arb' } as unknown as Weapon;
   const h = combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [arbalete] });
   const e = combattantDeTest({ id: 'e', label: 'Gobelin', kind: 'ennemi', pos: { x: 3, y: 0 } });
   const battle = {
     combatants: [h, e], order: [h.id, e.id], baseOrder: [h.id, e.id], turn: 0, round: 1, action: null, selectedSpellId: null,
-    reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, banRanged: true,
+    reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, banRanged: !blizzard,
   } as unknown as BattleState;
-  const banc = ouvrirLeBanc({ etat: { party: [h], battle, mode: 'battle', scene: testScene(), net: initialNet() } });
-  return { banc, h, e };
+  const scene: Scene = blizzard ? { ...testScene(), weather: { id: 'blizzard' } as Scene['weather'] } : testScene();
+  const banc = ouvrirLeBanc({ etat: { party: [h], battle, mode: 'battle', scene, net: initialNet() } });
+  if (blizzard) banc.recomposer(catalogueSousLesTempsDeTest(banc.getState().catalogue));
+  return { banc, h, e, arbalete };
 }
 
 describe('en combat, le refus se dit au siège qui contrôle l’acteur, à lui seul', () => {
   it('attaquant contrôlé localement, le tir que la rencontre interdit au jet : le refus posé, journal et `battle.log` inchangés', () => {
-    const { banc, h, e } = combat();
+    const { banc, h, e, arbalete } = combat();
     openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, 'Attaque', 'action/attaquer');
     const avant = banc.getState();
     banc.getState().jetLancer('attaque');
     const apres = banc.getState();
-    expect([apres.refus?.raison, apres.journal, apres.battle!.log]).toEqual([t('cf.ligneDeVueMasquee'), avant.journal, avant.battle!.log]);
+    expect([apres.refus?.raison, apres.journal, apres.battle!.log]).toEqual([{ motif: 'armesADistanceBannies', arme: dataLabel(arbalete.label) }, avant.journal, avant.battle!.log]);
+  });
+
+  it('sous un temps qui rend le tir inutile, le refus le dit, au plan d’attaque comme au jet (É6, EDOC 08 l.127)', () => {
+    const { banc, h, e, arbalete } = combat({ blizzard: true });
+    const raison = { motif: 'tirEmpecheParLeTemps', arme: dataLabel(arbalete.label) };
+    const plan = attackPlan(banc.getState, h, e);
+    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, 'Attaque', 'action/attaquer');
+    banc.getState().jetLancer('attaque');
+    expect([plan, banc.getState().refus?.raison]).toEqual([{ kind: 'bloque', reason: raison }, raison]);
+  });
+
+  it('sous ce temps, la fenêtre d’attaque et le survol disent le temps, pas la Ligne de Vue (É6, EDOC 08 l.127)', () => {
+    const { banc, h, e, arbalete } = combat({ blizzard: true });
+    const survol = hoverTargeting(banc.getState, h, e);
+    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, 'Attaque', 'action/attaquer');
+    expect([survol, fenetreDAttaque(banc.getState())?.bloque]).toEqual([{ kind: 'invalid', reason: 'tirEmpecheParLeTemps' }, { motif: 'tirEmpecheParLeTemps', arme: dataLabel(arbalete.label) }]);
   });
 
   it('lanceur de l’IA, non contrôlé : son incantation refusée n’est pas dite ; celle du héros l’est', () => {
     const { banc, h, e } = combat();
     const avant = banc.getState();
-    castRefused(banc.getState, banc.setState, e, 'Hors de portée.');
+    castRefused(banc.getState, banc.setState, e, { motif: 'sortAbsent', id: 'sort-absent' });
     expect([banc.getState().refus, banc.getState().battle!.log, banc.getState().journal]).toEqual([null, avant.battle!.log, avant.journal]);
-    castRefused(banc.getState, banc.setState, h, 'Hors de portée.');
-    expect([banc.getState().refus, banc.getState().battle!.log, banc.getState().journal]).toEqual([{ raison: 'Hors de portée.', nonce: 1 }, avant.battle!.log, avant.journal]);
+    castRefused(banc.getState, banc.setState, h, { motif: 'sortAbsent', id: 'sort-absent' });
+    expect([banc.getState().refus, banc.getState().battle!.log, banc.getState().journal])
+      .toEqual([{ raison: { motif: 'sortAbsent', id: 'sort-absent' }, nonce: 1 }, avant.battle!.log, avant.journal]);
   });
 });
 

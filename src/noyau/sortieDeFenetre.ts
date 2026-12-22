@@ -4,7 +4,6 @@
  * `SortiesDeFenetre`, assemblée par `fabriquesDuNoyau.ts`. Une sortie à quorum (`quorum`) suit le chemin des fenêtres à
  * quorum (`jouerOuMarquer`, #3369), que la validation (`validationDeFenetre.ts`) partage.
  */
-import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
@@ -13,7 +12,7 @@ import { estFenetreQuiSeFerme, sortieDeLaFenetre, type FenetreQuiSeFerme, type G
 import { decidingSeat, quorumAtteint, refusDeDecisionDeGroupe } from './netOwnership';
 import { worldSeat } from './sieges';
 import { refuserGesteDuSiege } from './refusVisible';
-import type { FermetureDuJet, RefusDuCanal } from '../engine/journal';
+import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
 
 /** Le verbe qui ferme une fenêtre (`ActionsDuNoyau.fenetreFermer`). */
 export const VERBE_DE_SORTIE = 'fenetreFermer' as const satisfies keyof Pick<ActionsDuNoyau, 'fenetreFermer'>;
@@ -69,14 +68,14 @@ export function fermetureDeLaSortie(s: Jeu, fenetre: FenetreQuiSeFerme): Fermetu
 /** Ce qui refuse la sortie de `fenetre` venue d'une frontière (JSON d'un hôte, intention d'un siège) : une fenêtre qui
  *  ne se ferme pas, une fenêtre fermée, la sortie du monde au siège qui ne la tient pas (`refusDeDecisionDeGroupe`), ce qui ferme sa sortie maintenant
  *  (`fermetureDeLaSortie`) ; `null` : elle se joue. */
-export function refusDeLaSortie(s: Jeu, fenetre: unknown): RefusDuCanal | null {
-  return estFenetreQuiSeFerme(fenetre) ? refusDeLaSortieNommee(s, fenetre) : t('sortie.refus.inconnue');
+export function refusDeLaSortie(s: Jeu, fenetre: unknown): RaisonDuRefus | null {
+  return estFenetreQuiSeFerme(fenetre) ? refusDeLaSortieNommee(s, fenetre) : { motif: 'fenetreSansSortie' };
 }
 
 /** Ce qui refuse la sortie de `fenetre` maintenant (`refusDeLaSortie`) ; `null` : elle se joue. */
-export function refusDeLaSortieNommee(s: Jeu, fenetre: FenetreQuiSeFerme): RefusDuCanal | null {
+export function refusDeLaSortieNommee(s: Jeu, fenetre: FenetreQuiSeFerme): RaisonDuRefus | null {
   const sortie = garanti(sortieDeLaFenetre(fenetre), fenetre, 'sortie déclarée');
-  if (!sortie.ouverte(s)) return t('sortie.refus.fermee');
+  if (!sortie.ouverte(s)) return { motif: 'fenetreFermee' };
   const duMonde = sortie.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
   if (duMonde) return duMonde;
   const fermee = fermetureDeLaSortie(s, fenetre);

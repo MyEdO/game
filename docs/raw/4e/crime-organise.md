@@ -16,6 +16,7 @@
 - [Événements criminels (table d100)](#événements-criminels-table-d100)
 - [Guerre des gangs (Gang War)](#guerre-des-gangs-gang-war)
 - [Obligations des membres (cotisations, territoire)](#obligations-des-membres-cotisations-territoire)
+- [Quotas des Petits Rois de Middenheim](#quotas-des-petits-rois-de-middenheim)
 - [Crime à grande échelle et arrangements (Large Scale Crime, Dirty Dealings)](#crime-à-grande-échelle-et-arrangements-large-scale-crime-dirty-dealings)
 - [Avantages des membres (Perks of Membership)](#avantages-des-membres-perks-of-membership)
 - [Honneur entre voleurs : cultes et organisations (Honour Amongst Thieves)](#honneur-entre-voleurs--cultes-et-organisations-honour-amongst-thieves)
@@ -505,6 +506,36 @@ Les grandes organisations divisent leur territoire entre sous-chefs et meneurs (
 Le chapitre ne relie pas cette cotisation aux Activités du chef de gang (motifs cherchés dans DSLF 058-060 : dues, membership fee) : rien ne dit qu'un chef de gang de PJ la perçoit.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecrime-organiseobligations-des-membres-cotisations-territoire)
+
+---
+
+## Quotas des Petits Rois de Middenheim
+
+**Source :** MCLB 06 l.78-88
+
+*Middenheim : la cité du Loup Blanc* chiffre pour les Petits Rois (*Low Kings*) le quota que DSLF 061 laisse général. Il donne aussi le seul Test qui mène à une organisation (MCLB 06 l.80), dans une taverne de son territoire :
+
+> « Si un Roublard souhaite profiter du parrainage de l'un des Petits Rois, il doit d'abord approcher l'un de ses hommes de main, s'enregistrer auprès de son organisation, et s'accorder avec elle sur un quota. » — MCLB 06 l.80
+
+> « y réussir un Test de **Ragot Facile (+40)** » — MCLB 06 l.80
+
+Le quota est hebdomadaire et ne dépend pas du Niveau de l'organisation (MCLB 06 l.82) :
+
+> « Le quota est égal au Statut du criminel, et doit être payé chaque semaine (bien que les rançonneurs ne viennent généralement le récupérer qu'à la fin de chaque mois). Ainsi, un Filou (Bronze 3) devra payer 12 sous de cuivre par mois, et un receleur (Argent 2) devra payer 8 pistoles d'argent par mois. » — MCLB 06 l.82
+
+Le criminel indépendant découvert peut entrer dans le système contre un supplément (MCLB 06 l.84) :
+
+> « Ce supplément punitif ajoute 50 % au compte pendant une période égale à la durée estimée des opérations du criminel sur le territoire avant de se plier au quota. » — MCLB 06 l.84
+
+Hors du territoire, les agents de « l'Homme » exigent plutôt une amende unique, dont le montant n'est pas donné (MCLB 06 l.86).
+
+Un quota impayé se rembourse par le travail (MCLB 06 l.88) ; ni la durée de ce travail ni la part de dette qu'il efface ne sont chiffrées :
+
+> « Un criminel qui ne parvient pas à payer son quota peut rembourser ses dettes en devenant provisoirement rançonneur pour le compte de son Petit Roi. » — MCLB 06 l.88
+
+**Écart avec DSLF.** DSLF 061 l.11 compte une pièce du Statut par Niveau du gang et par mois ; MCLB 06 l.82 compte le Statut entier, chaque semaine. Aucun des deux passages ne renvoie à l'autre.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecrime-organisequotas-des-petits-rois-de-middenheim)
 
 ---
 

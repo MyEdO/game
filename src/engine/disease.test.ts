@@ -8,7 +8,7 @@ import { campOf } from './relations';
 import { porteEntretien, applique } from './upkeepPorte.testkit';
 import { RNG } from './dice';
 import { MINUTES_PER_DAY } from './clock';
-import { dailyDiseaseUpkeep } from './rest';
+import { cureDiseases, dailyDiseaseUpkeep } from './rest';
 import {
   contractDisease,
   tickDisease,
@@ -34,6 +34,7 @@ const refs = catalogueDeTest({});
 const symptomeId = (id: string) => idDeFixtureSousCatalogue('symptome', id, undefined, refs);
 const etat = (id: string) => ({ id: idDeFixtureSousCatalogue('etat', id, undefined, refs) });
 const resistance = { id: idDeFixtureSousCatalogue('skill', 'resistance', undefined, refs) };
+const calme = { id: idDeFixtureSousCatalogue('skill', 'calme', undefined, refs) };
 const blessurePurulente = { id: idDeFixtureSousCatalogue('maladie', 'blessure-purulente', undefined, refs) };
 
 type MaladieDuBanc = NonNullable<LivreDeTest['maladies.json']>[number];
@@ -66,14 +67,22 @@ const catalogue = catalogueDeTest({
     maladie('infection-du-sang', [manifestation('toxine')], { incubation: fixe(0, 'hours') }),
     maladie('courante-galopante', [manifestation('malaise')], { incubation: { dice: unDix, unit: 'hours' } }),
     maladie('mal-de-mer', [manifestation('malaise')], {
-      incubation: fixe(0, 'hours'), duration: fixe(1, 'days'), endTestDifficulty: 'intermediaire', apresGuerison: 'immunite',
+      incubation: fixe(0, 'hours'), duration: fixe(1, 'days'), endTestDifficulty: 'intermediaire', apresGuerison: 'accoutumance',
     }),
+    maladie('verole-du-banc', [manifestation('malaise')], { incubation: fixe(0, 'hours'), duration: fixe(1, 'days'), apresGuerison: 'immunite' }),
     maladie('mal-de-mer-temporaire', [manifestation('malaise')], {
       incubation: fixe(0, 'hours'), duration: fixe(1, 'hours'), endTestDifficulty: 'intermediaire',
     }),
     maladie('vers-de-carie', [manifestation('vers-de-carie')], { duration: fixe(1, 'weeks') }),
     maladie('peste-du-banc', [manifestation('malaise')], { apresGuerison: 'testQuotidienAvecAvantage' }),
     maladie('pustules-du-banc', [manifestation('cicatrisant'), manifestation('malaise')], { incubation: fixe(0, 'hours'), duration: fixe(1, 'days') }),
+    maladie('brume-du-banc', [manifestation('malaise')], {
+      contractDifficulty: undefined, incubation: fixe(0, 'hours'), duration: fixe(1, 'days'), apresGuerison: 'accoutumance',
+      epreuveTiree: { die: unDix, entries: [
+        { min: 1, max: 5, test: { skill: resistance, difficulty: 'intermediaire' } },
+        { min: 6, max: 10, test: { skill: calme, difficulty: 'complexe' } },
+      ] },
+    }),
     maladie('mal-mortel', [manifestation('mort-certaine')]),
     maladie('vers-du-reik', [manifestation('vers-du-reik')], {
       duration: fixe(7, 'days'), infectionPassive: [{ op: 'diseaseTestMod', amount: -5 }],
@@ -217,11 +226,45 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
       consequence(c, spec, { success: issues[joues++] ?? false, sl: -1 }, seq([]));
       const dz = c.diseases?.find((d) => d.endTestPending);
       const { specs, defer } = porteEntretien();
-      if (dz) differerLeTestDeFin(c, dz, defer, catalogue);
+      if (dz) differerLeTestDeFin(c, dz, seq([]), defer, catalogue);
       spec = specs[0];
     }
     return joues;
   };
+
+  it('épreuve tirée : sujet et Difficulté retirés à chaque fin de Durée, puis l’accoutumance (Lustria 79 l.111-126)', () => {
+    const c = sick({ diseases: [contracter('brume-du-banc', seq([]))!] });
+    const { specs, defer } = porteEntretien();
+    avancer(c, MINUTES_PER_DAY, seq([8]), defer);
+    consequence(c, specs[0], { success: false, sl: -10 }, seq([]));
+    expect(c.diseases!.map((d) => [d.id, d.minutesLeft])).toEqual([['brume-du-banc', MINUTES_PER_DAY]]);
+    avancer(c, MINUTES_PER_DAY, seq([2]), defer);
+    expect(specs.map((s) => [s.kind, s.test, s.difficulty])).toEqual([
+      ['maladie-epreuve-tiree', { skill: calme }, 'complexe'],
+      ['maladie-epreuve-tiree', { skill: resistance }, 'intermediaire'],
+    ]);
+    consequence(c, specs[1], { success: true }, seq([]));
+    expect(c.diseases).toEqual([]);
+    expect(contractionSansObjet(c, 'brume-du-banc', catalogue)).toMatchObject({ cause: 'immunise' });
+  });
+
+  it('accoutumance : un Test réussi immunise, une guérison sans Test non ; l’immunité fait l’inverse (Lustria 79 l.126 ; LDB 20 l.127)', () => {
+    const suite = (id: string, faire: (c: Combatant) => void) => {
+      const c = sick({});
+      faire(c);
+      return contractionSansObjet(c, id, catalogue)?.op === 'contractDisease';
+    };
+    const issues = ['brume-du-banc', 'mal-de-mer', 'verole-du-banc'].map((id) => [
+      id,
+      suite(id, (c) => applyContraction(c, id, true, seq([]), 0, undefined, catalogue)),
+      suite(id, (c) => {
+        c.diseases = [contracter(id, seq([]))!];
+        cureDiseases(c, 1, id, undefined, catalogue);
+        expect(c.diseases).toEqual([]);
+      }),
+    ]);
+    expect(issues).toEqual([['brume-du-banc', true, false], ['mal-de-mer', true, false], ['verole-du-banc', false, true]]);
+  });
 
   it('trois jours d’un bloc pour la forme d’un jour : un seul Test dû au pas, puis un Test par Durée écoulée (MDG 14 l.220)', () => {
     const c = sick({ diseases: [contracter('mal-de-mer', seq([]))!] });

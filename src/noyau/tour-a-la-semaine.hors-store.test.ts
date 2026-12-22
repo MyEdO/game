@@ -41,7 +41,6 @@ import { registerScene } from './monde/registreDesScenes';
 import { startOf } from './monde/scene';
 import { testScene } from '../scenes/test-fixture';
 import { tomberLesRuines } from './developpement';
-import { t } from '../i18n';
 
 /** Les semaines de travail d'affilée du premier test : plus que le plafond d'Activités d'un interlude (CRB 048 l.5). */
 const SEMAINES = 5;
@@ -185,6 +184,14 @@ describe.each(COEURS)('le groupe prend ses Revenus au tour par l’ordre `travai
     expect(bourse(banc, HEROS)).toBe(500 + total(vus.get(HEROS)));
   });
 
+  it('un ordre de travail en cours de tour survit à la sauvegarde', () => {
+    const { banc, ia, groupe } = auTour(c);
+    banc.actions.ordonner(groupe, TRAVAILLER);
+    banc.actions.ordonner(ia, TENIR);
+    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-22T00:00:00Z')), null, banc.getState().catalogue);
+    expect(typeof lue === 'string' ? lue : lue.data.tourDeCampagne?.ordres).toEqual({ [groupe]: TRAVAILLER, [ia]: TENIR });
+  });
+
   it('au départ, la marche se juge sur la bourse entière : la route que la bourse ne paie pas est refusée, celle qu’elle paie part, sa bourse moins le passage', () => {
     const { banc, ia, groupe } = auTour(c);
     const vus = suivreLesGains(banc);
@@ -263,7 +270,7 @@ describe.each(COEURS)('le groupe prend ses Revenus au tour par l’ordre `travai
   it('Lustria 83 l.100 : `travailler` est refusé hors d’une agglomération', () => {
     const { banc, groupe } = auTour(c, { lieu: HAMEAU });
     const label = garanti(compagnieParId(banc.getState(), groupe), groupe, 'compagnie du groupe').label;
-    expect(ditParLeGeste(banc, () => banc.actions.ordonner(groupe, TRAVAILLER)).refus).toBe(t('tour.refus.horsAgglomeration', { compagnie: label }));
+    expect(ditParLeGeste(banc, () => banc.actions.ordonner(groupe, TRAVAILLER)).refus).toEqual({ motif: 'horsAgglomeration', compagnie: label });
     expect(banc.getState().tourDeCampagne?.ordres[groupe]).toBeUndefined();
   });
 

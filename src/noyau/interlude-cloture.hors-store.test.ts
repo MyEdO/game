@@ -24,7 +24,7 @@ import { texteDe } from '../engine/journal.testkit';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { garanti } from '../lib/garanti';
-import { isRation } from '../engine/provisions';
+import { isRation } from '../engine/items';
 import { itemFromTrappingById } from '../engine/items';
 import { composerLeJeu } from '../hote/catalogue';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -90,6 +90,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
     expect(devis).toEqual({
       interets: [], // aucune Entreprise endettée
       entretiensManques: [], // aucun bien de héros à entretenir
+      quotas: [], // aucun héros membre d’un établissement
       gaspillages: [{ heroId: a, brass: 3600 }, { heroId: b, brass: 60 }], gaspille: 3660,
       revenus: [{ heroId: a, brass: 120 }], revenu: 120,
       retrogradations: [{ heroId: c, niveau: 2 }], // le mort ne poursuit pas sa Carrière
