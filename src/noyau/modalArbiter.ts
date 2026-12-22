@@ -369,6 +369,8 @@ export const seanceDuChapitre = (s: ArbiterState): FermetureDuJet | null => (s.p
 const defaiteDuCombat = (s: ArbiterState): boolean => s.mode === 'battle' && s.battle?.over === 'defaite';
 
 export const SURFACES_HORS_PENDING = [
+  // L'anéantissement du groupe hors combat (`partyWiped`) passe devant toute autre : rien d'autre ne se joue plus. MyEdO/game#7404
+  { key: 'aneantissement', tientLaMain: (s) => !!s.partyWiped, sortie: 'monde' },
   // L'échoppe se valide par la répartition des achats entre les héros.
   { key: 'marchand', tientLaMain: (s) => !!s.merchant, owner: () => WORLD_STEP_OWNER, validation: 'monde', sortie: 'monde' },
   { key: 'jeuxDeTaverne', tientLaMain: (s) => !!s.tavernGames, sortie: 'monde' },
@@ -387,9 +389,7 @@ export const SURFACES_HORS_PENDING = [
   // La conversation (#1262) : la scène la porte, elle ne tient pas la main ; sa réponse est une décision de groupe, au
   // siège du MONDE (`ownsGroupDecision`).
   { key: 'dialogue', tientLaMain: () => false, ouverte: (s) => !!s.dialogue, owner: () => WORLD_STEP_OWNER },
-  // L'anéantissement du groupe hors combat (`partyWiped`) ; la défaite d'un combat, repli dans le combat d'une
-  // bataille de masse (ADE II 08), sinon défaite.
-  { key: 'aneantissement', tientLaMain: (s) => !!s.partyWiped, sortie: 'monde' },
+  // La défaite d'un combat, repli dans le combat d'une bataille de masse (ADE II 08), sinon défaite.
   { key: 'repli', tientLaMain: (s) => defaiteDuCombat(s) && !!s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
   { key: 'defaite', tientLaMain: (s) => defaiteDuCombat(s) && !s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
   // La bataille de masse tient la main sur son écran ; elle est ouverte aussi pendant sa préparation, que joue l'interlude

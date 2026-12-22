@@ -1,6 +1,6 @@
 /** Les services d'escale dans le corps du port, à côté du marché de cargaison. MyEdO/game#6506 */
 import { t } from '../i18n';
-import { escaleEnVue, formatMoney, type Jeu } from '../noyau/index';
+import { catalogueDu, humanizeRefus, type Catalogue, escaleEnVue, formatMoney, type Jeu } from '../noyau/index';
 import { bouton, ligne, puce, SANS_BORNE, type Element, type Entite, type Formulaire, type Saisie } from './elements';
 import { NOM_DE_VERBE } from './verbes.generated';
 
@@ -9,7 +9,8 @@ const nombre = (nom: string, libelle: string, min: number, max = SANS_BORNE.max)
 });
 const groupe = (id: string, nom: string, elements: Element[]): Entite => ({ type: 'entite', id, nom, elements, ton: 'neutre' });
 
-export function escale(etat: Jeu): Entite[] {
+export function escale(etat: Jeu & { readonly catalogue?: Catalogue }): Entite[] {
+  const cat = catalogueDu(etat);
   const bord = escaleEnVue(etat);
   if (!bord) return [];
   const { cale, chantier: c, equipage: e, avitaillement: a } = bord;
@@ -36,25 +37,25 @@ export function escale(etat: Jeu): Entite[] {
     ]),
     groupe('escale/chantier', bord.nom, [
       bouton('reparer', t('ecran.escale.reparer', { prix: formatMoney(c.reparation.prix) }),
-        { type: NOM_DE_VERBE.reparerLeNavire, args: [] }, false, c.reparation.refus),
-      bouton('groupe', t('port.reparationAutonome'), { type: NOM_DE_VERBE.reparerParLeGroupe, args: [] }, false, c.groupe),
+        { type: NOM_DE_VERBE.reparerLeNavire, args: [] }, false, humanizeRefus(c.reparation.refus, cat)),
+      bouton('groupe', t('port.reparationAutonome'), { type: NOM_DE_VERBE.reparerParLeGroupe, args: [] }, false, humanizeRefus(c.groupe, cat)),
       bouton('carener', t('ecran.escale.carener', { prix: formatMoney(c.carenage.prix) }),
-        { type: NOM_DE_VERBE.carenerLeNavire, args: [] }, false, c.carenage.refus),
+        { type: NOM_DE_VERBE.carenerLeNavire, args: [] }, false, humanizeRefus(c.carenage.refus, cat)),
     ]),
     ...c.ameliorations.map((x) => groupe('escale/pose/' + x.id, x.nom, [
       ...(x.enc === null ? [] : [puce('enc', t('ecran.escale.enc'), String(x.enc))]),
       ...(x.prix ? [puce('prix', t('ecran.escale.cout'), formatMoney(x.prix))] : []),
-      bouton('poser', t('ecran.escale.poser', { nom: x.nom }), { type: NOM_DE_VERBE.installerLAmelioration, args: [x.id, 1] }, false, x.refus),
+      bouton('poser', t('ecran.escale.poser', { nom: x.nom }), { type: NOM_DE_VERBE.installerLAmelioration, args: [x.id, 1] }, false, humanizeRefus(x.refus, cat)),
     ])),
     ...e.roles.map((r) => groupe('escale/role/' + r.id, r.nom, [
       puce('solde', t('ecran.escale.solde'), formatMoney(r.prix)),
       puce('inscrits', t('ecran.escale.inscrits'), String(r.inscrits)),
-      poste(r.id, NOM_DE_VERBE.recruterLEquipage, t('ecran.escale.embaucher'), e.places, r.embaucher),
-      poste(r.id, NOM_DE_VERBE.renvoyerLEquipage, t('ecran.escale.renvoi'), r.inscrits, r.debarquer),
+      poste(r.id, NOM_DE_VERBE.recruterLEquipage, t('ecran.escale.embaucher'), e.places, humanizeRefus(r.embaucher, cat)),
+      poste(r.id, NOM_DE_VERBE.renvoyerLEquipage, t('ecran.escale.renvoi'), r.inscrits, humanizeRefus(r.debarquer, cat)),
     ])),
     groupe('escale/avitaillement', t('ecran.escale.avitailler'), [{
       type: 'formulaire', id: 'avitailler', libelle: t('ecran.escale.avitailler'), verbe: NOM_DE_VERBE.avitaillerLeNavire,
-      focus: false, principal: true, refus: a.refus, champs: [
+      focus: false, principal: true, refus: humanizeRefus(a.refus, cat), champs: [
         { type: 'saisieObjet', id: 'quantites', nom: 'quantites', ton: 'neutre', optionnel: false, libelle: t('ecran.escale.rations'), champs: provisions },
         tonneaux,
       ],

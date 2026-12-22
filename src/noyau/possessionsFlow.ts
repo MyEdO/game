@@ -19,7 +19,6 @@ import { coquesAQuai, faitsDeCargaison, nomDuNavire } from './carriers';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cleDeDe, type DemandeDe } from '../engine/ops';
 import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
-import { humanizeRefus } from './codex/refus';
 import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { actorIn, ecrireActeur, rencontreEngagee } from './monde/combatants';
@@ -200,7 +199,7 @@ type Patch = (s: EtatDesPossessions) => (p: Possession) => Possession;
 /** Applique `geste` s'il n'est pas refusé — sinon le refus se DIT (`refuserGeste`). */
 function gesteDePossession(get: Get, set: Set, uid: string, geste: GesteDePossession, patch: Patch): void {
   const refus = refusGestePossession(get(), uid, geste);
-  if (refus) return void refuserGeste(get, set, humanizeRefus(refus, catalogueDu(get())));
+  if (refus) return void refuserGeste(get, set, refus);
   const ecrire = patch(get());
   set((s) => ({ possessions: s.possessions.map(ecrire) }));
 }
@@ -261,7 +260,7 @@ const sansLeDrapeau = (b: Possession & { nature: 'bete' }): Possession => {
  *  où elle se trouvait. */
 export function cederLaPossession(get: Get, set: Set, uid: string): void {
   const refus = refusGestePossession(get(), uid, { kind: 'abandonner' });
-  if (refus) return void refuserGeste(get, set, humanizeRefus(refus, catalogueDu(get())));
+  if (refus) return void refuserGeste(get, set, refus);
   const hote = garanti(get().possessions.find((p) => p.uid === uid), uid, 'possession cédée');
   set((s) => ({ possessions: s.possessions.map((p) => (!p.destroyed && p.location.kind === 'embarquee' && p.location.hostUid === uid ? { ...p, location: hote.location } : p)) }));
   get().ecrireAuJournal(detruireLaPossession(get, set, uid, { libelle: t('ecran.bien.abandonner') }));

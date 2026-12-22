@@ -12,6 +12,9 @@ import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
+import { avecLaPosition } from '../../../src/noyau/compagnies';
+import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from '../../../src/noyau/interlude.testkit';
+import { draineCascade } from '../../../src/noyau/cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -61,6 +64,20 @@ describe('Arène — la boucle tourne sur le moteur existant (zéro code)', () =
     const dlgHub = hub.dialogues.find((d) => d.id === 'dlg-hub')!;
     const ruines = dlgHub.nodes.flatMap((n) => n.choices).find((c) => c.label.includes('Ruines'))!;
     expect(condOk(ruines.when!)).toBe(true); // zone1_clear && !zone2_clear
+  });
+
+  it('au Bourg, l’interlude ouvre le gang des Poissons à qui veut le rejoindre', () => {
+    banc.getState().fixerLeGroupe(groupeVitrineDeScenario(idsDeTest));
+    expect(poserLaCampagne(banc.getState, campagneDuJeu(areneCampaign), 'arene-zone1')).toBeNull();
+    banc.setState((s) => ({ ...avecLaPosition(s, { lieu: lieuDeTest('bourg') }), screen: 'interlude' }));
+    banc.getState().ouvrirLInterlude(1);
+    tirerSansEffet(banc.getState);
+    const heros = banc.getState().party[0].id;
+    pratiquer(banc.getState, heros, 'rejoindre-un-gang');
+    confirmerLeTestDuFlow(banc, true, 1);
+    draineCascade(banc.getState);
+    const poissons = banc.getState().worldMap!.places.find((p) => p.id === 'bourg')!.services!.find((s) => s.id === 'poissons')!;
+    expect(poissons.membres?.map((m) => m.id)).toEqual([heros]);
   });
 
   it('ÉCHELLE COMPLÈTE : les 13 victoires enchaînées ouvrent chaque porte puis le titre de champion', () => {

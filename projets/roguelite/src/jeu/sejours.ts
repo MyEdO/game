@@ -17,7 +17,7 @@ function installerAuLieu(e: PartieDuRoguelite, id: string, logement: RefDeLieu):
   if (loge()) return null;
   const derniereLigne = resultat.journal[resultat.journal.length - 1];
   const motif = derniereLigne && redigerLEntree(derniereLigne.de === 'journal' ? derniereLigne.entree : derniereLigne.evenement.entree);
-  return resultat.refus ?? motif ?? `${e.heros(id)?.c.label ?? id} n’a pas pu rejoindre son lieu de séjour.`;
+  return humanizeRefus(resultat.refus ?? null, e.etat.catalogue) ?? motif ?? `${e.heros(id)?.c.label ?? id} n’a pas pu rejoindre son lieu de séjour.`;
 }
 
 /** Installe chaque membre de la réserve à son lieu : à l'hospice tant que son séjour court, sinon à l'auberge ; hors

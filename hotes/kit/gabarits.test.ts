@@ -649,6 +649,7 @@ describe('le gabarit du chapitre (#717, #7160)', () => {
     expect(page.querySelector('.solde')!.textContent).toContain('Passe franchie');
     expect([...page.querySelectorAll('.deux p')].map((p) => p.textContent)).toEqual(['Altdorf', 'Aucune perte']);
     expect(page.querySelectorAll('#seance .col')).toHaveLength(3);
+    expect(page.querySelector('#seance.nombreux')).toBeNull();
   });
 
   it('une autre fenêtre ne pose rien', () => {

@@ -68,6 +68,16 @@ function refuserLeNegoceNonLitteral(offre: z.output<typeof offreSchema> & { nego
   });
 }
 
+/** Une offre d'établissement ne pose pas d'Ambition : elle se fixe au carnet (`fixerLAmbition`), un indice la révèle
+ *  (`indiceSchema.ambitionId`). MyEdO/game#7312 */
+function refuserLAmbitionDansLOffre(offre: z.output<typeof offreSchema>, ctx: z.RefinementCtx): void {
+  walkFlow(offre.flow, (n) => {
+    if (n.kind !== 'effet' || n.effet.type !== 'poserAmbition') return undefined;
+    ctx.addIssue({ code: 'custom', path: ['flow'], message: 'une offre ne pose pas d’Ambition : elle la révèle par un indice.' });
+    return 'stop';
+  });
+}
+
 /** L'offre d'un établissement de la carte ou de son type au catalogue : une offre (`offreSchema`), le sens de son
  *  Marchandage (`negoce`), qui module le prix de l'achat ou le gain de la vente à la prise, et l'offre `exclusif` dont un
  *  seul porteur tient à la fois les objectifs que pose son Flow (`refusDeLOffreDuService`). Lustria 86 l.40 ; LDB 59 l.43 ;
@@ -75,7 +85,7 @@ function refuserLeNegoceNonLitteral(offre: z.output<typeof offreSchema> & { nego
 export const offreDEtablissementSchema = nommerChamps(offreSchema.safeExtend({
   negoce: enumNomme({ achat: 'Achat', vente: 'Vente' }).optional(),
   exclusif: z.literal(true).optional(),
-}).superRefine(refuserLeNegoceNonLitteral), {
+}).superRefine(refuserLeNegoceNonLitteral).superRefine(refuserLAmbitionDansLOffre), {
   ...metaDesChamps(offreSchema, { exigees: true }), negoce: { label: 'marchandage' }, exclusif: { label: 'exclusif' },
 });
 

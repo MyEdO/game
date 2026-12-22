@@ -29,7 +29,6 @@ import { reglagesDesChoix } from './choixDeFenetre';
 import { actesDuSoinPayant, messageOpHorsDeSaCible } from './combatEffects';
 import { gestesDExploration } from './gestesDExploration';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { humanizeRefus } from './codex/refus';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 /** Un banc à deux engagés et deux compagnies ; `r` passe à la réserve de la compagnie du groupe. */
@@ -193,7 +192,7 @@ describe('à l’échoppe, un membre en réserve (MyEdO/game#5251)', () => {
 
 /** Le tarif d'un acte de la sœur, et le refus d'une bourse qui ne le couvre pas. */
 const TARIF = { gold: 0, silver: 5, brass: 0 };
-const REFUS_DU_TARIF = humanizeRefus({ motif: 'bourseInsuffisante', cout: TARIF });
+const REFUS_DU_TARIF = { motif: 'bourseInsuffisante', cout: TARIF };
 
 /** `unMembreEnReserve`, `r` blessé et seul à avoir une bourse (10 CO), au contact d'une sœur qui vend ses soins
  *  (`medicalAid`, 5 pa l'acte), payés par le groupe ou, `portee`, par la compagnie. MyEdO/game#5464 */
@@ -220,7 +219,7 @@ function aLHospice(portee?: 'compagnie', act: 'blessures' | 'chirurgie' = 'bless
 describe('à l’hospice, un membre en réserve soigné par un PNJ qui vend ses soins (MyEdO/game#5464)', () => {
   it('payé par le groupe engagé, sans le sou : l’acte est refusé à l’offre, au verdict et au verbe', () => {
     const { banc, soin, offre } = aLHospice();
-    expect(offre()?.refus).toBe(REFUS_DU_TARIF);
+    expect(offre()?.refus).toEqual(REFUS_DU_TARIF);
     expect(actesDuSoinPayant(banc.getState(), soin, 'r')).toEqual([{ act: 'blessures', montant: TARIF, refus: REFUS_DU_TARIF }]);
     banc.getState().jouerAction('soeur', 'soigner');
     expect(banc.getState().medic).toBeNull();
@@ -348,7 +347,7 @@ describe('les verbes hors scène d’un membre en réserve', () => {
     const potion = (id: string) => ({ ...garanti(itemFromTrappingById('potion-de-guerison', idsDeTest), 'potion-de-guerison', 'objet'), uid: `potion-${id}` });
     banc.setState((s) => ecrireActeur(s, ['g', 'r'], (h) => ({ ...h, wounds: { ...h.wounds, current: 1 }, items: [...(h.items ?? []), potion(h.id)] })));
     expect(gestesDeLObjet(banc.getState(), 'g', 'potion-g')?.utiliser?.refus, 'l’engagé blessé boit sa potion').toBeNull();
-    expect(gestesDeLObjet(banc.getState(), 'r', 'potion-r')?.utiliser?.refus).toBe(t('pf.objetHorsDesHeros'));
+    expect(gestesDeLObjet(banc.getState(), 'r', 'potion-r')?.utiliser?.refus).toEqual({ motif: 'objetHorsDesHeros' });
     banc.getState().utiliserLObjet('potion-r');
     expect(enReserve().items!.some((i) => i.uid === 'potion-r')).toBe(true);
   });
@@ -363,7 +362,7 @@ describe('les verbes hors scène d’un membre en réserve', () => {
     expect(gestesDeLObjet(banc.getState(), 'g', donne.uid)?.poser.refus, 'l’engagé, en scène, pose son objet').toBeNull();
     banc.getState().transmettreLObjet(donne.uid, 'r');
     expect(enReserve().items!.some((i) => i.uid === donne.uid), 'l’objet passe à la réserve').toBe(true);
-    expect(gestesDeLObjet(banc.getState(), 'r', donne.uid)?.poser.refus).toBe(humanizeRefus({ motif: 'poserHorsDuGroupe', porteur: nomDe(enReserve()), objet: dataLabel(itemLabel(donne)) }));
+    expect(gestesDeLObjet(banc.getState(), 'r', donne.uid)?.poser.refus).toEqual({ motif: 'poserHorsDuGroupe', porteur: nomDe(enReserve()), objet: dataLabel(itemLabel(donne)) });
     banc.getState().poserLObjet(donne.uid);
     expect(enReserve().items!.some((i) => i.uid === donne.uid), 'il le garde').toBe(true);
   });

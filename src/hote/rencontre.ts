@@ -6,8 +6,8 @@
  * (`EcouteDeLaRencontre`), jusqu'à la sortie de l'écran de fin.
  */
 import {
-  cleDuGeste, fenetreDuJeu, fermeturesDeLaFenetre, horlogeVirtuelle, stepInteraction, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, verbeDeJetDe,
-  type Combatant, type FenetreDuJeu, type GesteDuJeu, type IdDEntiteDeScene, type IdDeHeros, type Intention, type ItemInstance, type IssueDuGroupe, type Jeu, type ResultatDeLAppel,
+  catalogueDu, cleDuGeste, fenetreDuJeu, fermeturesDeLaFenetre, horlogeVirtuelle, isActionLocked, isOutOfAction, stepInteraction, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, verbeDeJetDe,
+  type CatalogueDeLaPartie, type Combatant, type FenetreDuJeu, type GesteDuJeu, type IdDEntiteDeScene, type IdDeHeros, type Intention, type ItemInstance, type IssueDuGroupe, type Jeu, type ResultatDeLAppel,
 } from '../noyau/index';
 import { appelDuGeste } from './elements';
 import { envoyerLIntention } from './geste';
@@ -16,6 +16,9 @@ import { valider, type PartieAuGroupe } from './partie';
 
 /** Le plafond des gestes joués dans une rencontre : au-delà, elle s'arrête en impasse plutôt que de boucler. */
 const PLAFOND_DE_GESTES = 1000;
+
+/** Les rounds sans avancée (`temoinDeLEnlisement`) au bout desquels une rencontre s'arrête en impasse. MyEdO/game#6676 */
+const ROUNDS_D_ENLISEMENT = 20;
 
 /** Un lot posé au sol pendant la rencontre, que portait un héros du groupe : le décor qui le montre, que
  *  `ramasserLObjet` reprend, et ses objets, l'objet en tête. */
@@ -39,7 +42,7 @@ export interface RencontreClose {
 }
 
 /** Une rencontre arrêtée avant son issue : la fenêtre qui tient la main n'a pas de geste attendu (un choix sans défaut,
- *  le tour d'un héros hors de la cadence `auto`) et l'écoute n'y répond pas, le combat a cessé sans issue, ou le plafond est atteint. `fenetre` :
+ *  le tour d'un héros hors de la cadence `auto`) et l'écoute n'y répond pas, le combat a cessé sans issue, il s'enlise (`temoinDeLEnlisement`), ou le plafond est atteint. `fenetre` :
  *  sa clé, `null` sans fenêtre. */
 export interface RencontreEnImpasse {
   issue: 'impasse';
@@ -134,6 +137,30 @@ export function temoinDeLaRencontre(avant: Jeu): (e: Jeu) => RencontreClose | nu
   };
 }
 
+/** Le témoin de l'enlisement d'une rencontre : nourri de chaque état qu'elle traverse, il dit si elle s'est jouée
+ *  `ROUNDS_D_ENLISEMENT` rounds sans avancée. Une avancée est un combattant à un nouveau plus bas de Blessures, à un
+ *  nouveau plus haut de Blessures Critiques, mort ou sorti de la rencontre : aucune ne se défait, donc une rencontre qui
+ *  se soigne ou se déplace à chaque round s'arrête aussi. Un round où un combattant en jeu est tenu par un État qui
+ *  verrouille son Action (`isActionLocked`) ne compte pas : il s'en remet par ses Tests. LDB 16 l.52 ; MyEdO/game#6676 */
+function temoinDeLEnlisement(): (e: Jeu & Partial<CatalogueDeLaPartie>) => boolean {
+  const bornes = new Map<string, { blessures: number; critiques: number; hors: boolean }>();
+  let depuis = 0;
+  return (e) => {
+    const b = e.battle;
+    if (!b || b.over) return false;
+    const cat = catalogueDu(e);
+    for (const c of b.combatants) {
+      if (!isOutOfAction(c, cat) && !c.outOfRencontre && isActionLocked(c, cat)) depuis = b.round;
+      const lu = { blessures: c.wounds.current, critiques: c.criticalWounds ?? 0, hors: !!c.dead || !!c.outOfRencontre };
+      const borne = bornes.get(c.id);
+      if (borne && lu.blessures >= borne.blessures && lu.critiques <= borne.critiques && (borne.hors || !lu.hors)) continue;
+      depuis = b.round;
+      bornes.set(c.id, borne ? { blessures: Math.min(borne.blessures, lu.blessures), critiques: Math.max(borne.critiques, lu.critiques), hors: borne.hors || lu.hors } : lu);
+    }
+    return b.round - depuis >= ROUNDS_D_ENLISEMENT;
+  };
+}
+
 /** Où s'arrête la boucle des gestes (`jouerLesGestesAttendus`) : sur ce que son juge rend (`fin`), ou au repos, la
  *  fenêtre qui tient la main sans geste attendu ni choix de l'écoute, ou le plafond atteint (`fenetre` : sa clé, `null`
  *  sans fenêtre). */
@@ -144,17 +171,23 @@ export type ArretDesGestes<R> = { fin: R } | { fenetre: RencontreEnImpasse['fene
  * sont pas repris, dans l'ordre de leur réception, puis, tant que `juger` ne rend rien (`null`), ceux de chaque reprise de
  * l'horloge virtuelle et de chaque geste joué, chaque résultat passé d'abord à l'écoute de l'hôte
  * (`EcouteDeLaRencontre`) ; chaque tour joue le geste attendu du drive de la fenêtre qui tient la main
- * (`fenetreADessiner`), ou, sans geste attendu, le choix que l'écoute rend. La boucle commune d'une rencontre
+ * (`fenetreADessiner`), ou, sans geste attendu, le choix que l'écoute rend. Une reprise après laquelle `cesser` est vrai
+ * abandonne les jetons armés et rend la main au juge. La boucle commune d'une rencontre
  * (`jouerLaRencontre`) et des fenêtres du monde (`hote/tour.ts`).
  */
-export function jouerLesGestesAttendus<R>(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: EcouteDeLaRencontre, juger: (e: Jeu) => R | null): ArretDesGestes<R> {
+export function jouerLesGestesAttendus<R>(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: EcouteDeLaRencontre, juger: (e: Jeu) => R | null, cesser: (e: Jeu) => boolean = () => false): ArretDesGestes<R> {
   const { partie, jetons } = o;
   const { ecouter, choisir, surVidage } = ecoute;
   const recevoir = (r: ResultatDeLAppel) => {
     ecouter?.(r);
     return jetons.programmes(r);
   };
-  const horloge = horlogeVirtuelle((id) => recevoir(jetons.reprendre(id)), recus.flatMap(recevoir));
+  const horloge = horlogeVirtuelle((id) => {
+    const programmes = recevoir(jetons.reprendre(id));
+    if (!cesser(partie.etat())) return programmes;
+    horloge.abandonner();
+    return [];
+  }, recus.flatMap(recevoir));
   for (let n = 0; ; n++) {
     const reprises = horloge.vider();
     surVidage?.(reprises);
@@ -175,13 +208,15 @@ export function jouerLesGestesAttendus<R>(o: PartieAuGroupe, recus: readonly Res
  * résultats reçus `recus` (le lancement, puis l'entrée en scène qui ouvre le combat ; aucun à la reprise d'une rencontre
  * qui en suit une autre), puis chaque reprise et chaque geste joué tant que la rencontre dure. La rencontre est close
  * quand l'écran de fin est sorti : le combat levé, ou celui d'une rencontre qui la suit (`onVictory`), qu'un nouvel
- * appel joue.
+ * appel joue. Enlisée (`temoinDeLEnlisement`), elle s'arrête en impasse.
  * Lève une erreur de validation sans rencontre ouverte.
  */
 export function jouerLaRencontre(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[] = [], ecoute: EcouteDeLaRencontre = {}): IssueDeRencontre {
   const avant = o.partie.etat();
   valider(avant.battle, 'aucune rencontre ouverte');
   const clore = temoinDeLaRencontre(avant);
-  const arret = jouerLesGestesAttendus<IssueDeRencontre>(o, recus, ecoute, (e) => clore(e) ?? (e.battle ? null : { issue: 'impasse', fenetre: null }));
+  const enlisee = temoinDeLEnlisement();
+  const juger = (e: Jeu): IssueDeRencontre | null => clore(e) ?? (e.battle && !enlisee(e) ? null : { issue: 'impasse', fenetre: null });
+  const arret = jouerLesGestesAttendus(o, recus, ecoute, juger, enlisee);
   return 'fin' in arret ? arret.fin : { issue: 'impasse', fenetre: arret.fenetre };
 }

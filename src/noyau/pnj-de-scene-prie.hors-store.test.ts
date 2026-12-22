@@ -226,7 +226,7 @@ describe('validation d’auteur de l’effet Incanter par un personnage de la sc
   });
 
   it('un sort que le profil imprimé ne porte pas est une faute nommée', () => {
-    expect(fautes(PRETRESSE, PRIERE.id)).toEqual([`Incanter → le PNJ « pretresse » : ${t('sortsDuPnj.refus.horsImprimes', { sort: PRIERE.id })}`]);
+    expect(fautes(PRETRESSE, PRIERE.id)).toEqual([`Incanter → le PNJ « pretresse » : « ${PRIERE.label} » n’est pas des sorts qu’imprime le profil du PNJ.`]);
   });
 
   it('un sort hors des listes que la fiche ouvre est une faute nommée', () => {

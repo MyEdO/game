@@ -13,6 +13,7 @@
  *    recopié dans la donnée), que `libelleDuTestAnnonce` résout en libellés au registre pour l'hôte qui
  *    l'affiche.
  */
+import type { RaisonDuRefus } from '../engine/journal';
 import type { IconId } from '../data/schemas/icons';
 import type { CharKey, Difficulty } from '../engine/types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -96,12 +97,12 @@ export interface ReponseDeDialogue {
   /** Prix résolu de la réponse payante (affiché, et payé par le choix `dialogue.reponse`). */
   prix?: Money;
   /** Motif de refus affiché et appliqué par `dialogue.reponse`. */
-  refus?: string;
+  refus?: RaisonDuRefus;
   test?: TestAnnonce;
 }
 
 // LDB 22 l.64 ; CRB 046 l.5, l.89
-export function devisDeReponse(s: Jeu, choix: DialogueChoice): { prix?: PrixResolu; refus?: string } {
+export function devisDeReponse(s: Jeu, choix: DialogueChoice): { prix?: PrixResolu; refus?: RaisonDuRefus } {
   if (!choix.prix) return {};
   const nominal = prixHorsChoix(s, choix.prix);
   const cuivre = toBrass(nominal.montant);

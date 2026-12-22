@@ -22,6 +22,8 @@
  *    `nausea` (combat), `endTest` (Persistant).
  */
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import { findTableEntry } from './tables';
 import {
   Combatant,
   Difficulty,
@@ -38,7 +40,7 @@ import {
 import type { Duration } from './duration';
 import { RNG, roll, rollDice, formatDice } from './dice';
 import { MINUTES_PER_DAY, dureeEnJours, minutesParSemaine } from './clock';
-import { evalCondition, flattenFlow, isEffectOp, spellOps, type FlowTestNode } from './flowCore';
+import { evalCondition, flattenFlow, isEffectOp, spellOps, type Condition, type FlowTestNode } from './flowCore';
 import { localisationDeLaZone } from './localisations';
 import { buildActorView } from './actorView';
 import { entreeDeFait, sourceDuLot, type Applique, type IssueDeMaladie, type OpAppliquee } from './faits';
@@ -189,6 +191,25 @@ export function sujetDeContraction(disease: string, cat: Catalogue = catalogueDu
   return { ...(entreeDe('maladies', disease, cat)?.testDeContraction ?? RESISTANCE_DE_CONTRACTION), disease };
 }
 
+/** Un Test contre une maladie : ce qu'il teste et sa Difficulté. */
+export interface EpreuveDeMaladie { sujet: SujetContextualise; difficulty: Difficulty }
+
+/** L'épreuve que la maladie `id` tire au dé (`epreuveTiree`) ; aucune si elle n'en déclare pas. Lustria 79 l.111-126 */
+function epreuveTiree(id: string, rng: RNG, cat: Catalogue): EpreuveDeMaladie | undefined {
+  const tirage = entreeDe('maladies', id, cat)?.epreuveTiree;
+  if (!tirage) return undefined;
+  const { test: { skill, difficulty } } = findTableEntry(tirage.entries, rollDice(tirage.die, rng));
+  return { sujet: { skill, disease: id }, difficulty };
+}
+
+/** La Difficulté de Contraction que déclare la maladie `id`. LDB 20 l.25 */
+export const difficulteDeContraction = (id: string, cat: Catalogue): Difficulty =>
+  garanti(entreeDe('maladies', id, cat)?.contractDifficulty, id, 'Difficulté de contraction');
+
+/** Le Test de Contraction de la maladie `id` : tiré au dé, sinon déclaré. LDB 20 l.25 ; Lustria 79 l.111-126 */
+export const epreuveDeContraction = (id: string, rng: RNG, cat: Catalogue): EpreuveDeMaladie =>
+  epreuveTiree(id, rng, cat) ?? { sujet: sujetDeContraction(id, cat), difficulty: difficulteDeContraction(id, cat) };
+
 /** La difficulté du Test de fin de Durée de la maladie `id` : celle que portent ses symptômes `symptoms` (capacité
  *  `endTest`), sinon celle qu'elle déclare (`endTestDifficulty`). LDB 20 l.200 ; MDG 14 l.220 */
 const difficulteDePersistance = (id: string, symptoms: readonly DiseaseSymptom[], cat: Catalogue): Difficulty | undefined =>
@@ -316,13 +337,14 @@ const TEST_RESISTANCE: TestIds = Object.freeze({ skill: { id: 'resistance' } });
 /** Ce que le nœud NOMME comme testé — la forme que le producteur DIT à la porte (`UpkeepDeferTest.test`),
  *  qui en tire la valeur (`testValue`). MSRC 16 l.90 : le ver de carie teste l'Endurance NUE,
  *  LDB 20 l.145/l.212 : Blessé et Toxine testent la Compétence Résistance. */
-export function idsDuNoeud(node: FlowTestNode): TestIds {
-  const { skill, characteristic } = node.test;
+export const idsDuNoeud = (node: FlowTestNode): TestIds => idsDuSujet(node.test);
+
+function idsDuSujet({ skill, characteristic }: SujetDuJet): TestIds {
   if (skill) return { skill, ...(characteristic ? { characteristic } : {}) };
   if (characteristic) return { characteristic };
   // Inatteignable en donnée : le schéma REFUSE un nœud sans ids (`flowTestSchema`, refine #1657 B3-3).
   // Le dire ici plutôt que rendre `{}` : un nœud forgé en mémoire ne se joue pas sur une valeur de 0.
-  throw new Error(`nœud \`test\` sans compétence ni caractéristique : ${JSON.stringify(node.test)}`);
+  throw new Error('Test sans compétence ni caractéristique');
 }
 
 /** Ops de la branche `echec` d'un nœud `test` de maladie — le canal différé `maladie-test-quotidien` n'applique QUE
@@ -448,17 +470,19 @@ export function symptomeALaCapacite(c: Combatant, cap: keyof SymptomCapabilities
 }
 
 /** Pourquoi un Test de Contraction de `diseaseName` ne tomberait pas pour `c` : il la porte déjà, il en est immunisé, ou
- *  il ne répond pas à la Condition `neToucheQue` de la maladie, que le porteur sans fiche (équipage collectif) ne remplit
+ *  il ne répond pas à la Condition `neToucheQue` de la maladie ou répond à `epargne`, que le porteur sans fiche (équipage collectif) ne remplit
  *  jamais ; `null` s'il tombe. Sépare la DÉCISION du jet (pour différer en cascade) de sa résolution. LDB 20 l.127 ;
- *  Lustria 79 l.134 */
+ *  Lustria 79 l.101, l.111, l.134 */
 export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, cat: Catalogue): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
   const sans = (cause: 'porteur' | 'immunise' | 'horsDeSaCible') => ({ op: 'contractDisease' as const, maladie: diseaseName, cause });
   if ((c.diseases ?? []).some((d) => d.id === diseaseName && d.phase !== 'sequelle')) return sans('porteur');
-  if (survecue(c, diseaseName) && entreeDe('maladies', diseaseName, cat)?.apresGuerison === 'immunite') return sans('immunise');
-  const seul = entreeDe('maladies', diseaseName, cat)?.neToucheQue;
-  if (!seul) return null;
+  const suite = entreeDe('maladies', diseaseName, cat)?.apresGuerison;
+  if (survecue(c, diseaseName) && (suite === 'immunite' || suite === 'accoutumance')) return sans('immunise');
+  const { neToucheQue, epargne } = entreeDe('maladies', diseaseName, cat) ?? {};
+  if (!neToucheQue && !epargne) return null;
   const porteur = 'characteristics' in c ? buildActorView(c as Combatant, cat) : undefined;
-  return evalCondition(seul, { flags: {}, gameTime: 0, target: porteur, caster: porteur }, cat) ? null : sans('horsDeSaCible');
+  const repond = (condition: Condition): boolean => evalCondition(condition, { flags: {}, gameTime: 0, target: porteur, caster: porteur }, cat);
+  return (neToucheQue && !repond(neToucheQue)) || (epargne && repond(epargne)) ? sans('horsDeSaCible') : null;
 }
 
 /** Un Test de Contraction de `diseaseName` tomberait-il pour `c` (`contractionSansObjet`) ? */
@@ -513,7 +537,7 @@ function poserLaMaladie(p: PorteurDeMaladies, dz: Disease): Applique {
 }
 
 /** L'issue d'un Test de Contraction de `diseaseName` jeté le jour `jour` : la réussite d'un survivant le protège du
- *  reste du jour. LDB 20 l.10-14 ; EDO 11 l.230 ; MSRC 16 l.49-63 ; CRB 039 l.29 */
+ *  reste du jour, ou accoutume `c`. LDB 20 l.10-14 ; EDO 11 l.230 ; MSRC 16 l.49-63 ; CRB 039 l.29 ; Lustria 79 l.126 */
 export function applyContraction(
   c: PorteurDeMaladies,
   diseaseName: string,
@@ -525,6 +549,7 @@ export function applyContraction(
 ): Applique {
   if (!success) return contracter(c, diseaseName, rng, opts?.instant ? 0 : undefined, cat);
   if (survivantAvecAvantage(c, diseaseName, cat)) protegerDeLaMaladie(c, [diseaseName], jour);
+  accoutumer(c, diseaseName, cat);
   return [];
 }
 
@@ -657,16 +682,20 @@ export function leverLesPertesLocalisees(c: PorteurDeMaladies, loc: HitLocation,
   });
 }
 
-/** La survie de `p` à la maladie `id`, quand elle déclare ce qui suit sa guérison (`apresGuerison`). Mute `p`.
- *  LDB 20 l.127-129 ; MDG 14 l.220 ; CRB 039 l.27-29 */
-export function marquerLaSurvie(p: PorteurDeMaladies, id: string, cat: Catalogue): void {
-  if (entreeDe('maladies', id, cat)?.apresGuerison && !survecue(p, id)) p.maladiesSurvecues = [...(p.maladiesSurvecues ?? []), id];
+/** La survie de `p` à la maladie `id`, qui lui vaut `suite`, ce que la maladie déclare (`apresGuerison`). Mute `p`. */
+function marquerLaSurvie(p: PorteurDeMaladies, id: string, suite: NonNullable<EntreeDuDataset<'maladies'>['apresGuerison']>[], cat: Catalogue): void {
+  const declaree = entreeDe('maladies', id, cat)?.apresGuerison;
+  if (declaree && suite.includes(declaree) && !survecue(p, id)) p.maladiesSurvecues = [...(p.maladiesSurvecues ?? []), id];
 }
+
+/** Un Test réussi de `p` contre la maladie `id`, de Contraction ou de fin de Durée, l'y accoutume. Mute `p`.
+ *  MDG 14 l.220 ; Lustria 79 l.126 */
+const accoutumer = (p: PorteurDeMaladies, id: string, cat: Catalogue): void => marquerLaSurvie(p, id, ['accoutumance'], cat);
 
 /** La guérison de `dz` par `p`, la survie qu'elle marque et les fins des symptômes déclarés qu'elle doit à un porteur à
  *  fiche comprises ; `source`, ce qui la cause. Mute `p`. LDB 20 l.13, l.127-129, l.163 ; CRB 039 l.197 */
 export function guerison(p: PorteurDeMaladies, dz: Disease, cat: Catalogue, source?: SourceDuFait): EntreeDuJournal {
-  marquerLaSurvie(p, dz.id, cat);
+  marquerLaSurvie(p, dz.id, ['immunite', 'testQuotidienAvecAvantage'], cat);
   const fins = 'characteristics' in p && maladieDeclaree(dz) ? dz.symptoms.filter((s) => entreeDe('symptoms', s.symptomId, cat)?.aLaFin) : [];
   if (fins.length) p.finsDeSymptome = [...(p.finsDeSymptome ?? []), ...fins.map((s) => ({ source: { kind: 'maladie' as const, id: dz.id }, symptome: s.symptomId }))];
   // LDB 20 l.176
@@ -712,6 +741,12 @@ export function inciserLeSymptome(c: Combatant, reussi: boolean, rng: RNG, cat: 
   return [entreeDeMaladie(c, vise.maladie.id, { issue: 'incisee', valeur: -1, symptome: vise.inst.symptomId })];
 }
 
+/** La maladie `id` déclare-t-elle elle-même son Test de fin de Durée ? MDG 14 l.220 ; Lustria 79 l.126 */
+const declareSaFin = (id: string, cat: Catalogue): boolean => {
+  const def = entreeDe('maladies', id, cat);
+  return !!(def?.endTestDifficulty ?? def?.epreuveTiree);
+};
+
 /** Échec au Test de fin que déclare la maladie : une Durée de plus, chaque Durée déjà écoulée devant le sien. MDG 14 l.220.
  *  Échec au Test de Persistant : LDB 20 l.200, paliers du cœur, CRB 024 l.97-108 */
 export function applyDiseasePersist(
@@ -727,8 +762,10 @@ export function applyDiseasePersist(
     if (dz.phase !== 'sequelle') remove();
   };
   const seuils = getTestPolicy(cat).paliers;
-  if (success) cure();
-  else if (entreeDe('maladies', dz.id, cat)?.endTestDifficulty) {
+  if (success) {
+    accoutumer(c, dz.id, cat);
+    cure();
+  } else if (declareSaFin(dz.id, cat)) {
     dz.minutesLeft += dz.durationMinutes;
     if (dz.minutesLeft <= 0) dz.endTestPending = true;
   } else if (sl <= -seuils.stupefiant) {
@@ -959,8 +996,8 @@ export function tickDisease(
     },
     finDeDuree(dz) {
       if (dz.endTestPending) return true;
-      if (dz.persistDifficulty) {
-        differerLeTestDeFin(c, dz, defer, cat);
+      if (dz.persistDifficulty || declareSaFin(dz.id, cat)) {
+        differerLeTestDeFin(c, dz, rng, defer, cat);
         return true;
       }
       snapshotInfectionResidual(c, dz, cat); // MSRC 16 l.138
@@ -1003,17 +1040,18 @@ export function cycleDuSymptome(
   });
 }
 
-/** Le Test de fin de Durée de `dz`, que `c` doit : celui que déclare la maladie (MDG 14 l.220), sinon celui de son
- *  symptôme Persistant (LDB 20 l.200). `dz` l'attend jusqu'à son issue (`applyDiseasePersist`). */
-export function differerLeTestDeFin(c: Combatant, dz: Disease, defer: UpkeepDeferTest, cat: Catalogue): void {
+/** Le Test de fin de Durée de `dz`, que `c` doit : celui que déclare la maladie (MDG 14 l.220), tiré au dé si elle le tire
+ *  (Lustria 79 l.126), sinon celui de son symptôme Persistant (LDB 20 l.200). `dz` l'attend jusqu'à son issue (`applyDiseasePersist`). */
+export function differerLeTestDeFin(c: Combatant, dz: Disease, rng: RNG, defer: UpkeepDeferTest, cat: Catalogue): void {
   const mods = diseaseTestModLines(c, dz.id, cat);
-  const declare = entreeDe('maladies', dz.id, cat)?.endTestDifficulty !== undefined;
+  const declare = declareSaFin(dz.id, cat);
+  const tiree = epreuveTiree(dz.id, rng, cat);
   dz.endTestPending = true;
   defer({
-    kind: declare ? 'maladie-fin-de-duree' : 'maladie-persistance',
+    kind: tiree ? 'maladie-epreuve-tiree' : declare ? 'maladie-fin-de-duree' : 'maladie-persistance',
     label: t('dz.endStep', { disease: diseaseLabel(dz.id, cat) }),
-    test: TEST_RESISTANCE,
-    difficulty: garanti(dz.persistDifficulty, dz.id, 'difficulté du Test de fin de Durée'),
+    test: tiree ? idsDuSujet(tiree.sujet) : TEST_RESISTANCE,
+    difficulty: tiree?.difficulty ?? garanti(dz.persistDifficulty, dz.id, 'difficulté du Test de fin de Durée'),
     ...mods,
     meta: declare ? { diseaseName: dz.id } : { diseaseName: dz.id, symptomId: 'persistant' },
   });

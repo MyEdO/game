@@ -16,14 +16,12 @@ import { toBrass, priceToMoney, add as moneyAdd, fromBrass } from '../engine/mon
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import type { ItemInstance } from '../engine/types';
 import { itemFromTrappingById } from '../engine/items';
-import { t } from '../i18n';
 import { choixDuTroc } from './marchand.testkit';
 import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
 import {
   catalogEntryOf, contexteDAchat, devisDuPanier, prixDeLigne, coutDeReparation, objetsAReparer, devisDeTroc, devisDeVente, sellGain,
 } from './merchantFlow';
 import { composerLeJeu } from '../hote/catalogue';
-import { humanizeRefus } from './codex/refus';
 
 const bourseDuGroupe = (p: Partie) => toBrass(p.etat().party.reduce((s, h) => moneyAdd(s, bourseOf(h)), fromBrass(0)));
 
@@ -152,7 +150,7 @@ describe('#5277 — conditions de cotation du marché', () => {
         rabaisDIntermede: { beneficiaireId: s.party[0].id, articleId },
       });
       expect(devis.lignes[0]?.uniteEnRabais).toEqual(fromBrass(8));
-      expect(devis.refus).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: devis.total }));
+      expect(devis.refus).toEqual({ motif: 'bourseInsuffisante', cout: devis.total });
       expect(devis.rabaisApplique).toBeUndefined();
     } finally {
       partie.fermer();
@@ -244,7 +242,7 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
       expect(cout).toBeGreaterThan(0);
 
       reglerUneRegleMaison(null, {}, partie, 'combat-aa-armement', true);
-      expect(ligne().refus).toBe(t('mf.irreparable', { label: briseEpee.label }));
+      expect(ligne().refus).toEqual({ motif: 'irreparable', objet: briseEpee.label });
       expect(toBrass(coutDeReparation(ligne().item, findTrappingById))).toBe(0);
       const avant = bourseDuGroupe(partie);
       partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'reparer', briseEpee.uid] });
@@ -261,7 +259,7 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
     }
   });
 
-  it('Troc d’une hallebarde contre de la corde, une seule corde à céder : « il faut 5 × Corde », rien ne bouge', () => {
+  it('Troc d’une hallebarde contre de la corde, une seule corde à céder : il en faut 5, rien ne bouge', () => {
     // Étal fixé : 3 hallebardes. LDB 59 l.66-76 : Commune contre Commune, 1:1, lots de valeur équivalente —
     // hallebarde 2 CO = 480 sous, corde 8 PA 4 s = 100 sous → ⌈480 / 100⌉ = 5 cordes.
     const { partie: ouverte } = ouvrir(false);
@@ -273,11 +271,11 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
     const partie = creerPartie(etat, { graine: 4, catalogue: composerLeJeu({ regles: {} }), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} });
     try {
       const demande = { giveHeroId: etat.party[0].id, giveArticle: 'corde', getStockId: 'hallebarde', getCount: 1 };
-      const texte = 'Troc : il faut 5 × Corde à céder (1 disponible(s)).';
-      expect(devisDeTroc(etat.merchant, etat, demande, findTrappingById).refus).toBe(texte);
+      const refus = { motif: 'trocExige', n: 5, objet: 'Corde', dispo: 1 };
+      expect(devisDeTroc(etat.merchant, etat, demande, findTrappingById).refus).toEqual(refus);
       for (const args of choixDuTroc(etat, demande)) partie.envoyer({ type: 'fenetreChoisir', args });
       expect(partie.etat().merchant!.stock).toEqual([{ id: 'hallebarde', qty: 3 }]);
-      expect(partie.etat().refus?.texte).toBe(texte);
+      expect(partie.etat().refus?.raison).toEqual(refus);
     } finally {
       partie.fermer();
     }
@@ -333,7 +331,7 @@ describe('#3059 — l’échoppe au siège du monde : chez l’hôte, l’intent
         partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'vendre', true], siege: 1 }),
         partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'troquer', true], siege: 1 }),
       ].map((r) => r.refus);
-      expect(refus).toEqual(Array(6).fill(t('refus.jetFerme.horsSiege')));
+      expect(refus).toEqual(Array(6).fill({ motif: 'jetFerme', fermeture: 'horsSiege' }));
       const apres = partie.etat();
       expect(apres.merchant!.cart).toEqual([]);
       expect(apres.merchant!.sellCart ?? []).toEqual([]);

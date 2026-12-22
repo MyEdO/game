@@ -592,18 +592,20 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
         `import type * as N${i} from '${p}';`, `void import.meta.glob('${p}.ts');`];
     });
     for (const bloc of blocs) {
-      expect(bloc.files.filter((rel) => !existsSync(new URL(`../${rel}`, import.meta.url))), 'fichier en quarantaine absent de l’arbre').toEqual([]);
-      const [{ cibles }] = bloc.options as [{ cibles: string[] }];
+      const exclus = bloc.excludeFiles.filter((rel) => arbre.includes(rel));
+      const pris = bloc.files.map((motif) => arbre.filter((rel) => correspondGlob(rel, motif) && !bloc.excludeFiles.some((g) => correspondGlob(rel, g))));
+      expect(bloc.files.filter((_, i) => pris[i].length === 0), 'motif en quarantaine sans fichier dans l’arbre').toEqual([]);
+      const cibles = (bloc.options as { cibles: string[] }[]).flatMap((o) => o.cibles);
       const visees = arbre.filter((rel) => cibles.some((g) => correspondGlob(rel, g)));
       expect(visees.length, `${cibles.join(', ')} : aucun module de l’arbre visé`).toBeGreaterThan(0);
-      for (const rel of bloc.files) {
+      for (const rel of pris.flatMap((fichiers) => [...new Set([fichiers[0], fichiers[fichiers.length - 1]])])) {
         const refus = lignes(rel, visees);
         const neutres = lignes(rel, [`${posix.dirname(rel)}/zz-neutre.ts`]);
-        const [pris] = lintFixtures([{ filePath: rel, code: refus.join('\n') + '\n' }]);
-        expect(selectionnerMessages(pris, (m) => m.ruleId === QUAR).map((m) => m.line).sort((x, y) => x - y), rel).toEqual(refus.map((_, i) => i + 1));
+        const [dedans] = lintFixtures([{ filePath: rel, code: refus.join('\n') + '\n' }]);
+        expect(selectionnerMessages(dedans, (m) => m.ruleId === QUAR).map((m) => m.line).sort((x, y) => x - y), rel).toEqual(refus.map((_, i) => i + 1));
         const [libre] = lintFixtures([{ filePath: rel, code: neutres.join('\n') + '\n' }]);
         expect(selectionnerMessages(libre, (m) => m.ruleId === QUAR), `${rel} : module neutre`).toEqual([]);
-        const hors = rel.replace(/[^/]+$/, 'zz-hors-quarantaine.ts');
+        const hors = exclus[0] ?? rel.replace(/^src\/\w+\/.*$/, 'src/hote/zz-hors-quarantaine.ts');
         const [ailleurs] = lintFixtures([{ filePath: hors, code: lignes(hors, visees).join('\n') + '\n' }]);
         expect(selectionnerMessages(ailleurs, (m) => m.ruleId === QUAR), hors).toEqual([]);
       }

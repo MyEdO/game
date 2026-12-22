@@ -1,6 +1,7 @@
 /* Le carnet d'enquête (`carnet`, `carnet.ts`) : les affaires, les objectifs et les Ambitions sous leur rubrique du rail,
    les documents remis dessous ; l'affaire ouverte sur sa page, ses lectures défilent, les précédentes atténuées ; l'objectif
-   ouvert en trois blocs (récit, contrat, lieu) ; l'Ambition ouverte, son avancement et ses étapes en liste cochée. */
+   ouvert en trois blocs (récit, contrat, lieu) ; l'Ambition ouverte, son avancement et ses étapes en liste cochée ; le
+   choix d'une Ambition, un bloc par Ambition offerte. */
 #rail>.fond{display:flex;flex-direction:column;padding:20px 15px}
 #rail>.fond>.defile{flex:1;display:flex;flex-direction:column;gap:6px}
 #rail .documents{display:flex;flex-direction:column;gap:7px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(226,192,106,.28)}
@@ -41,3 +42,7 @@
 #affaire .entree>.libelle-valeur{margin-bottom:8px}
 #affaire .etapes{display:flex;flex-direction:column}
 #affaire .etapes .ligne-de-liste .etiquette{margin-left:auto}
+#affaire .offertes{display:flex;flex-direction:column;gap:14px;padding:2px 2px 14px}
+#affaire .offertes .bloc>.tete{align-items:center;gap:16px;margin-bottom:4px}
+#affaire .offertes .bloc>.tete>.plaque{flex:none;width:136px}
+#affaire .offertes .etapes{margin-top:8px}

@@ -1,12 +1,13 @@
 /**
  * Le DÉLAI d'une maladie : dés et unité de son Incubation, de sa Durée et de sa prolongation à la ré-exposition ; la Durée
- * admet aussi « jusqu'au traitement ». LDB 20 l.10-14 ; MSR 08 l.74 ; EDOC 08 l.122.
+ * admet aussi « jusqu'au traitement » ; l'épreuve qu'elle tire au dé. LDB 20 l.10-14 ; MSR 08 l.74 ; EDOC 08 l.122.
  *
  * Structure du domaine (`structureDuDomaine`) : le document des maladies seul la compose.
  */
 import { z } from 'zod';
-import { nommerChamps, nommerNoeud } from './meta';
-import { diceSpecSchema, enumNomme } from './valeurs';
+import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
+import { diceSpecSchema, ecartsDuDeDeLaTable, enumNomme, plageEntiereSchema } from './valeurs';
+import { tableTiree } from './document';
 import { ref, refs } from './ref';
 import { porteurDeTestFixe, testFixeSchema } from './mecanique';
 import { structureDuDomaine } from './interne/domaine';
@@ -31,6 +32,20 @@ export const phaseDeMaladieSchema = structureDuDomaine(nommerChamps(z.strictObje
   symptoms: refs('symptome', { min: 1 }),
 }), { duree: { label: 'durée' }, symptoms: { label: 'symptômes' } }), {
   raison: 'la phase d’une maladie à symptômes successifs, que seul le document des maladies compose', ticket: 5480,
+});
+
+/** Une rangée de l'épreuve tirée d'une maladie : sa fourchette au dé et le Test qu'elle impose. Lustria 79 l.115-122 */
+const rangeeDEpreuveSchema = structureDuDomaine(nommerChamps(porteurDeTestFixe(z.strictObject({
+  ...plageEntiereSchema.shape,
+  test: testFixeSchema,
+}), 'skill', 'difficulty'), { ...metaDesChamps(plageEntiereSchema, { exigees: true }), test: { label: 'Test' } }), {
+  raison: 'la rangée de l’épreuve tirée d’une maladie, que seul le document des maladies compose', ticket: 6612,
+});
+
+/** L'épreuve qu'une maladie tire au dé à chaque Test, ses rangées couvrant le dé. Lustria 79 l.111-126 */
+export const epreuveTireeSchema = tableTiree(rangeeDEpreuveSchema).superRefine((table, ctx) => {
+  const ecarts = ecartsDuDeDeLaTable(table, table.entries, (r) => `la rangée ${r.min}-${r.max}`);
+  if (ecarts.length) ctx.addIssue({ code: 'custom', path: ['entries'], message: `Les rangées ne couvrent pas le dé d’un seul tenant : ${ecarts.join(' ; ')}.` });
 });
 
 /** L'incision d'un symptôme : la maladie que contracte le patient quand le Test de Guérison du chirurgien échoue, et le Test

@@ -10,7 +10,6 @@ import { atterrissagesDeSaut, walkNeighbors, type Pt } from './monde/path';
 import { planJump } from './monde/jumpMove';
 import { chebyshev } from '../engine/grid';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
-import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -144,22 +143,22 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       if (!etat.scene || etat.mode !== 'exploration') return;
       if (!pasDuGroupe(etat, pt)) {
         const etage = walkNeighbors(etat.scene, etat.partyPos, etat.catalogue).find((n) => n.x === pt.x && n.y === pt.y);
-        return void refuserGeste(get, set, etage ? t('marche.autreEtage', { z: etage.z ?? 0 }) : t('marche.horsDePas'));
+        return void refuserGeste(get, set, etage ? { motif: 'autreEtage', etage: etage.z ?? 0 } : { motif: 'horsDePas' });
       }
       poserLeGroupe(get, set, pt);
     },
     affecterAuRang: (heroId, rang) => {
       const etat = get();
-      if (etat.battle) return void refuserGesteDuSiege(get, set, t('formation.enCombat'));
-      if (!etat.party.some((h) => h.id === heroId && !h.dead)) return void refuserGesteDuSiege(get, set, t('formation.horsGroupe'));
+      if (etat.battle) return void refuserGesteDuSiege(get, set, { motif: 'formationAvantLeCombat' });
+      if (!etat.party.some((h) => h.id === heroId && !h.dead)) return void refuserGesteDuSiege(get, set, { motif: 'herosVivantAttendu' });
       set((s) => ecrireActeur(s, heroId, (h) => ({ ...h, rangDeCombat: rang ?? undefined })));
     },
     designerLeMeneur: (heroId) => {
       const etat = get();
-      if (etat.battle) return void refuserGeste(get, set, t('meneur.refus.enCombat'));
+      if (etat.battle) return void refuserGeste(get, set, { motif: 'meneurEnCombat' });
       const heros = etat.party.find((h) => h.id === heroId);
-      if (!heros) return void refuserGeste(get, set, t('meneur.refus.horsDuGroupe', { id: heroId }));
-      if (!estDebout(heros)) return void refuserGeste(get, set, t('meneur.refus.aTerre', { heros: nomDe(heros) }));
+      if (!heros) return void refuserGeste(get, set, { motif: 'herosAbsentDuGroupe' });
+      if (!estDebout(heros)) return void refuserGeste(get, set, { motif: 'meneurPasDebout', qui: nomDe(heros) });
       if (etat.meneurChoisi !== heroId) set({ meneurChoisi: heroId });
     },
     pivoterLeGroupe: (turn) => {
@@ -186,11 +185,11 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       if (!scene || mode !== 'exploration' || !cur) return false;
       // Le saut part de la case du groupe, vers un atterrissage que le pathfinder offrirait (LDB 15 l.76).
       if (indice < 1 || !memeCase(chemin[indice - 1], partyPos)) {
-        refuserGeste(get, set, t('saut.horsDuGroupe'));
+        refuserGeste(get, set, { motif: 'sautHorsDeLaCaseDuGroupe' });
         return false;
       }
       if (!atterrissagesDeSaut(scene, partyPos, optionsDeCheminDuGroupe(scene, party), catalogue).some((a) => memeCase(a, cur))) {
-        refuserGeste(get, set, t('saut.horsDePortee'));
+        refuserGeste(get, set, { motif: 'aucunSautVersLaCase' });
         return false;
       }
       // Élan = pas contigus en ligne droite menant au décollage.
@@ -203,7 +202,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       }
       const plan = planJump(scene, partyPos, cur, mouvementDuGroupe(party), runUp, catalogue);
       if (plan.kind === 'none') {
-        refuserGeste(get, set, t('saut.aucuneSurface'));
+        refuserGeste(get, set, { motif: 'sansReceptionDuSaut' });
         return false;
       }
       poserLeGroupe(get, set, cur);
@@ -215,9 +214,9 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       const { scene, mode, dialogue } = get();
       if (dialogue || !scene) return false;
       const portail = portesDuMobile(get()).find((p) => p.id === porte);
-      if (!portail) { refuserGeste(get, set, t('porte.refus.inconnue', { id: porte })); return false; }
+      if (!portail) { refuserGeste(get, set, { motif: 'accesHorsDePortee' }); return false; }
       if (!porteActionnable(mode, portail)) {
-        if (mode === 'exploration') refuserGeste(get, set, t('porte.refus.ouverte'));
+        if (mode === 'exploration') refuserGeste(get, set, { motif: 'accesDejaOuvert' });
         return false;
       }
       set({ scene: toggleDoorIn(scene, portail.edge.x, portail.edge.y, portail.edge.side, portail.z) });

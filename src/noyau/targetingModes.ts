@@ -28,7 +28,6 @@ import { bonus, bonusDeForce, effectiveChar } from '../engine/characteristics';
 import { effectiveRange } from '../engine/weaponDamage';
 import { isOutOfAction, refusVerrouDAction } from '../engine/conditions';
 import { refusActionDepensee, refusHorsDEtatDAgir, refusPriereImposee } from './refusDuTour';
-import { humanizeRefus, refusDit } from './codex/refus';
 import { cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
 import { acheterUneAttaque, avantageApresDepense, spendableAdvantage } from './combat/advantagePool';
 import { hasActiveFlag } from '../engine/activeFlags';
@@ -66,7 +65,7 @@ import { DIFFICULTE_DE_LA_GARDE_PAR_FM } from '../engine/ops';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { chargeArmee, intentionLocale } from './localIntent';
 import { t, type MsgKey } from '../i18n';
-import type { PlayerText } from '../i18n/playerText';
+import type { RaisonDuRefus } from '../engine/journal';
 import { bus, EVT } from './bus';
 import type { BattleState, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -130,8 +129,9 @@ export type HoverTargeting =
    *  permanent (LDB 46 l.158-162) ; `hors-d-etat` = le porteur ne peut agir (LDB 16 l.125) ou un État
    *  verrouille son Action (LDB 16 l.52) ; `frenesie-cible` = la Frénésie impose une autre cible
    *  (LDB 21 l.33) ; `cible-gratuite` = cible hors de ce que la gratuite armée admet ; `action-depensee` = l'approche
-   *  d'une attaque qui coûte l'Action, l'Action dépensée. */
-  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'unloaded' | 'noammo' | 'arc' | 'sous-effectif' | 'portee-min' | 'armeBannie' | 'interdite' | 'entrave' | 'sans-specialisation' | 'hors-de-sa-taille' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' }
+   *  d'une attaque qui coûte l'Action, l'Action dépensée ; `tirEmpecheParLeTemps` = le temps rend l'arme inutilisable
+   *  (`AttackPreview.blocked` à `'temps'`). */
+  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'arc' | 'interdite' | NonNullable<ReturnType<typeof firedAttackBlock>>['motif'] | 'tirEmpecheParLeTemps' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' }
   /** Mode Soin armé : allié soignable à portée, mais aucun soin de combat ne s'offre (`modesDOuverture`). */
   | { kind: 'invalid'; reason: 'sans-soin-de-combat' }
   | {
@@ -273,12 +273,12 @@ function effetParRelation(flow: EntreeDuDataset<'spells'>['effects']): boolean {
  * `invalid` (rien ne s'affiche) et le commit (`ouvrirLaBordee`) en tire son refus DIT — sans elle, le
  * clic tirait hors de portée (aucun gate au commit) et l'arc ne se disait qu'au journal.
  */
-export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { reason: 'arc' | 'range'; detail: PlayerText } | null {
+export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { reason: 'arc' | 'range'; refus: RaisonDuRefus } | null {
   const s = get();
   const cat = catalogueDu(s);
   const side = targetArc(capEnCombat(s, ship.id) ?? 'N', ship.pos!, target.pos!);
   const postes = bearingPostes(ship, side); // sur ce bord ET chargées (pas en cours de recharge, ch.12)
-  if (!postes.length) return { reason: 'arc', detail: t('cs.bordeeNoArc', { ship: nomDe(ship), side }) };
+  if (!postes.length) return { reason: 'arc', refus: { motif: 'bordeeNoArc', navire: nomDe(ship), cote: side } };
   // PORTÉE : les BANDES du socle (`rangeBandId`, rangées de `portee-d-une-arme`, LDB 62 l.198-206).
   // En deçà, le tir passe AVEC son modificateur de bande ; au-delà seulement, refus. Jamais
   // un seuil écrit ici : la pièce la plus longue du bord donne la Portée moyenne, le socle fait le reste.
@@ -286,7 +286,7 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { re
   const gbf = () => bonusDeForce(ship, cat); // paresseux : la portée navale est fixe (number) → BF jamais évalué
   const maxRange = Math.max(...postes.map((p) => effectiveRange(p.item.range, gbf) ?? 0)); // mètres — la plus longue pièce du bord
   if (maxRange && rangeBandId(distanceDeCombat(s.scene, ship, target, cat), maxRange, mpt, cat) == null)
-    return { reason: 'range', detail: t('cs.refusBordeeHorsPortee', { ship: nomDe(ship) }) };
+    return { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
   return null;
 }
 
@@ -394,8 +394,8 @@ export const couvertDeLApercu = (p: AttackPreview): ModLine | null =>
   [...(p.difficultyParts ?? []), ...p.mods].find((m) => memeSource(m.ref, refDeRegle('cible-sous-couverture'))) ?? null;
 
 /** Ce qui REFUSE l'attaque armée `option` de `active` sur `target` : le code que l'affordance rend en
- *  `invalid`, et le texte que le clic dit. */
-export type RefusDAttaque = { reason: Extract<HoverTargeting, { kind: 'invalid' }>['reason']; texte: string };
+ *  `invalid`, et la raison que le clic dit. */
+export type RefusDAttaque = { reason: Extract<HoverTargeting, { kind: 'invalid' }>['reason']; raison: RaisonDuRefus };
 
 /**
  * Verdict UNIQUE de l'attaque du mode ATTAQUE : `attackAffordance` le rend en `invalid`, `attackClickCommit`
@@ -408,37 +408,39 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   const battle = s.battle!;
   const cat = catalogueDu(s);
   if (plan && frappePiloteeEnAttente(battle, active.id)) {
-    return { reason: 'frappe-en-attente', texte: t('cs.refusFrappeEnAttente') };
+    return { reason: 'frappe-en-attente', raison: { motif: 'frappeEnAttente' } };
   }
   // L'Empoignade juge l'état d'agir et la Prière imposée à son ouverture (`refusDEmpoignade`) : « Briser » n'est pas une
   // Action. LDB 14 l.161
-  const horsDAgir = option.targeting === 'grapple' ? refusDit(refusVerrouDAction(active, cat), cat) : refusHorsDEtatDAgir(active, cat) ?? refusDit(refusVerrouDAction(active, cat), cat) ?? (option.cost.action ? refusDit(refusPriereImposee(active), cat) : null);
-  if (horsDAgir) return { reason: 'hors-d-etat', texte: horsDAgir };
+  const horsDAgir = option.targeting === 'grapple' ? refusVerrouDAction(active, cat) : refusHorsDEtatDAgir(active, cat) ?? refusVerrouDAction(active, cat) ?? (option.cost.action ? refusPriereImposee(active) : null);
+  if (horsDAgir) return { reason: 'hors-d-etat', raison: horsDAgir };
   const ft = isFrenzied(active) ? frenzyTarget(get, active) : null;
-  if (ft && ft.id !== target.id) return { reason: 'frenesie-cible', texte: t('cs.frenzyMustAttack', { name: nomDe(active), foe: nomDe(ft) }) };
+  if (ft && ft.id !== target.id) return { reason: 'frenesie-cible', raison: { motif: 'frenzyMustAttack', qui: nomDe(active), cible: nomDe(ft) } };
   if (option.freeKind && !freeAttackTargetOk(s.scene, battle, active, option.freeKind, target, cat)) {
-    return { reason: 'cible-gratuite', texte: t('cs.refusCibleGratuite', { name: nomDe(target), attaque: option.label }) };
+    return { reason: 'cible-gratuite', raison: { motif: 'cibleGratuiteInterdite', qui: nomDe(target), attaque: dataLabel(option.label) } };
   }
   const horsDAtteinte = option.def && refusDeCibleDeManoeuvre(s.scene, battle, active, option.def, target, cat);
-  if (horsDAtteinte) return { reason: horsDAtteinte, texte: horsDAtteinte === 'interdite' ? t('cs.refusCibleNonVivante', { name: nomDe(target), attaque: option.label }) : t(horsDAtteinte === 'range' ? 'cf.horsDePortee' : 'attaque.sansLigneDeVue') };
+  if (horsDAtteinte) {
+    return { reason: horsDAtteinte, raison: horsDAtteinte === 'interdite' ? { motif: 'cibleNonVivante', qui: nomDe(target), attaque: dataLabel(option.label) } : { motif: horsDAtteinte === 'range' ? 'cibleHorsDePortee' : 'ligneDeVueMasquee' } };
+  }
   if (!plan) return null;
   const depensee = option.cost.action && plan.kind !== 'attaque' ? refusActionDepensee(battle) : null;
-  if (depensee) return { reason: 'action-depensee', texte: depensee };
+  if (depensee) return { reason: 'action-depensee', raison: depensee };
   const gesteImpose = isFrenzied(active) || !option.cost.action;
   if (plan.kind !== 'attaque' && plan.kind !== 'bloque' && !approche && !gesteImpose) {
-    return { reason: 'approche-non-armee', texte: t('cs.refusApprocheNonArmee', { name: nomDe(target) }) };
+    return { reason: 'approche-non-armee', raison: { motif: 'approcheNonArmee', qui: nomDe(target) } };
   }
   if (plan.kind === 'bloque') {
     const p = previewAttack(get, active, target, undefined, { weaponUid: option.weaponUid });
-    return { reason: p.blocked ? 'los' : p.kind === 'melee' && isEngaged(active, battle.combatants, cat) ? 'engaged' : 'range', texte: plan.reason };
+    return { reason: p.blocked === 'temps' ? 'tirEmpecheParLeTemps' : p.blocked ? 'los' : p.kind === 'melee' && isEngaged(active, battle.combatants, cat) ? 'engaged' : 'range', raison: plan.reason };
   }
   if (plan.kind === 'attaque' && !option.freeKind && !ft && !isInanimate(target) && !cibleDeMeleeOuverte(active, target, battle.combatants, cat)
     && previewAttack(get, active, target, undefined, { weaponUid: option.weaponUid }).kind === 'melee') {
-    return { reason: 'engaged', texte: t('cs.refusEngageAilleurs', { name: nomDe(active), foe: nomDe(target) }) };
+    return { reason: 'engaged', raison: { motif: 'engageAilleurs', qui: nomDe(active), cible: nomDe(target) } };
   }
   if (plan.kind === 'attaque' && !option.freeKind) {
     const block = firedAttackBlock(get, active, target, option.weaponUid);
-    if (block) return { reason: block.reason, texte: block.detail };
+    if (block) return { reason: block.motif, raison: block };
   }
   return null;
 }
@@ -637,7 +639,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   const plan = planDuGeste(get, active, target, option);
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(opts?.intentionId ?? null) });
   if (refus) {
-    refuserGesteDuSiege(get, set, refus.texte);
+    refuserGesteDuSiege(get, set, refus.raison);
     if (battle.preview) set({ battle: { ...get().battle!, preview: null } });
     bus.emit(EVT.SCENE_DIRTY);
     return;
@@ -758,7 +760,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       const battleNow = get().battle!;
       const w = pickAttackWeapon(get().scene, battleNow, active, target, option.weaponUid);
       if (w.type === 'melee' && distanceDeContact(get().scene, attackGeomOf(battleNow, active, w), combatGeomOf(battleNow, target), cat) > reachTiles(w, sceneMetresPerTile(get().scene))) {
-        refuserGesteDuSiege(get, set, t('cs.meleeOutOfRange')); // aucune arme à distance dispo → mêlée hors de portée
+        refuserGesteDuSiege(get, set, { motif: 'meleeOutOfRange' }); // aucune arme à distance dispo → mêlée hors de portée
         return;
       }
       pa = { attackerId: active.id, targetId: target.id, location: null, result: null, ...(option.weaponUid ? { weaponUid: option.weaponUid } : {}) };
@@ -786,7 +788,7 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
   // l'affordance déclarait déjà hors d'atteinte. MÊME mesure que le survol et que `castSpell`.
   const spell = entreeDe('spells', battle.selectedSpellId, cat);
   const horsAtteinte = spell ? castTargetBlock(get, active, spell, target) : null;
-  if (horsAtteinte) return void refuserGeste(get, set, humanizeRefus(horsAtteinte.refus, cat));
+  if (horsAtteinte) return void refuserGeste(get, set, horsAtteinte.refus);
   // Sort de ZONE : un token n'est pas une cible (la zone se pose après le jet) → modale.
   if (castZoneSpell(get, set, active, battle.selectedSpellId)) return;
   // L'incantation peut viser un allié, un ennemi ou soi-même.
@@ -820,7 +822,7 @@ function teleportCommitTile(get: Get, set: Set, _active: Combatant, pt: Pt): voi
 
 function pushCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
   if (!get().battle?.reachable.has(tileKey(pt.x, pt.y, pt.z))) return;
-  if (!executerPoussee(get, set, active, pt)) refuserGeste(get, set, t('cs.refusFormationBloquee'));
+  if (!executerPoussee(get, set, active, pt)) refuserGeste(get, set, { motif: 'formationBloquee' });
 }
 
 /** Sort de ZONE sélectionné : le clic-case OUVRE la modale — le centre se choisit APRÈS le jet.
@@ -886,7 +888,7 @@ const DISPEL_MODE = {
   electionLocale: dispelParametreADemander,
   commitCombatant: (get, set, active, id) => {
     const porte = dispellableOnCarrier(get, id);
-    if (porte.length === 0) return void refuserGeste(get, set, t('cs.refusSansSortDissipable'));
+    if (porte.length === 0) return void refuserGeste(get, set, { motif: 'sansSortDissipable' });
     if (dispelParametreADemander(get, id)) { get().designerLeSupport(id); return; }
     get().dissiperLeSort(active.id, porte[0].spellId, porte[0].casterId);
   },
