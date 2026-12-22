@@ -10,18 +10,15 @@ import {
   coutDeLAugmentation,
   coutDuTalent,
   competencesDeCompletionValidees,
-  niveauValide,
+  niveauAcheve,
+  contexteDeCarriere,
   coutDuChangement,
   inCareerChar,
-  talentSlotsAchetables,
   tientUnTalentDuNiveau,
   validateCareerChange,
   type CibleDAugmentation,
 } from '../../engine/advancement';
 import {
-  skillSlots,
-  availableChars,
-  designationsFor,
   prisParLesAutres,
   refKey,
   parseRefKey,
@@ -205,12 +202,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     refus ?? refusDAcquerirLeTalent(hero, id, spec, cat) ?? refusPx(cost);
   const career = hero.career ?? '';
   const careerLevel = hero.careerLevel ?? 1;
-  const levels = levelsForCareer(career, cat);
-  const cur = levels.find((l) => l.level === careerLevel);
-  const sSlots = skillSlots(levels, careerLevel, cat); // cumul niveaux ≤ courant (LDB 07 l.76)
-  const tSlots = talentSlotsAchetables(hero, levels, careerLevel, cat);
-  const careerChars = availableChars(levels, careerLevel); // cumul (l.43)
-  const designations = designationsFor(hero, career, cat);
+  const { niveau: cur, skillSlots: sSlots, talentSlots: tSlots, careerChars, designations } = contexteDeCarriere(hero, career, careerLevel, cat);
   const sex = sexeDuPorteur(hero, cat);
 
   const chars: CharAdvanceRow[] = CHAR_KEYS.map((key) => {
@@ -324,15 +316,13 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     talents.push({ slotKey: `add:${rk}`, entry: label, duNiveau: false, talentId: add.id, spec: add.spec, label, times, nextCost, maxReached: talentMaxReached(hero, add.id, add.spec, cat), geste: talentRef(add.id, add.spec), refus: refusDeTalent(add.id, add.spec, nextCost) });
   }
 
-  const completed = cur
-    ? niveauValide(hero, careerLevel, { skillSlots: sSlots, talentSlots: tSlots, careerChars, designations }, cat)
-    : false;
+  const completed = niveauAcheve(hero, career, careerLevel, cat);
   const changeCost = coutDuChangement(hero, completed);
 
   // Cibles de progression : Niveau suivant, Niveaux inférieurs, sauts sur règle optionnelle. LDB 07 l.137, l.140
   const gmJump = regleDeProgression(hero, 'progression-saut-de-niveau', cat);
   const targets: CareerTarget[] = [];
-  for (const l of levels) {
+  for (const l of levelsForCareer(career, cat)) {
     if (l.level === careerLevel) continue;
     if (!gmJump && l.level > careerLevel + 1) continue; // pas de saut de niveau sans l'accord du MJ
     const v = validateCareerChange(hero, career, l.level, contexteDeChangement(hero, career, l.level, completed, cat));

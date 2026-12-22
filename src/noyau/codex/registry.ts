@@ -2103,7 +2103,7 @@ const CODEX_SPECS = {
     // celui de la DONNÉE (#1467 L1b V-P1) — le registre ne recompose plus d'identité.
     build: (_bibliotheque, cat) => collectionDuCatalogue('careerLevels', cat).map((lv) => {
       const places = projectionsDuNiveau(lv, cat);
-      const caracteristiques = [...new Set(places.flatMap((n) => n.characteristics))];
+      const caracteristiques = [...new Set(places.flatMap(({ characteristics }) => characteristics))];
       return depuisEnveloppe(lv, {
         label: entryKey(lv, cat),
         sub: libelleDuStatut(lv.status), group: ouListe([...new Set(places.map(({ career }) => entreeDe('careers', career.id, cat)?.label ?? career.id))]),

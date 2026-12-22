@@ -32,7 +32,7 @@ const CHAR_ACCESS_EXEMPT: { file: string; match: string; count: number; reason: 
   {
     file: 'src/noyau/codex/registry.ts',
     match: 'lv.characteristics',
-    count: 2,
+    count: 1,
     reason: "champ `characteristics: CharKey[]` d'un NIVEAU de carrière (CareerLevel), pas un Combatant.",
   },
 ];

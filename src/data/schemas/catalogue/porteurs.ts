@@ -70,6 +70,36 @@ export const alternatifsDe = (careerId: string, cat: Catalogue): readonly Niveau
 /** Le premier niveau de la ligne d'origine de la carrière. */
 export const premierNiveau = (careerId: string, cat: Catalogue): NiveauDeCarriere | undefined => levelsForCareer(careerId, cat)[0];
 
+/** L'entrée d'id `id` au rang `rang` de la carrière, alternatifs compris ; sans `id`, celle de la ligne d'origine. */
+export const niveauVise = (careerId: string, rang: number, id: string | undefined, cat: Catalogue): NiveauDeCarriere | undefined =>
+  [...levelsForCareer(careerId, cat), ...alternatifsDe(careerId, cat)].find((l) => l.level === rang && (id === undefined || l.id === id));
+
+/** Les entrées de Niveau qu'un personnage a prises (`Combatant.niveauxPris`). */
+export type PorteurDeNiveaux = { readonly niveauxPris?: Readonly<Record<string, readonly string[]>> };
+
+/** La ligne du héros dans la carrière, triée par rang : la ligne d'origine, un rang aux entrées prises (`niveauxPris`) tenu
+ *  par elles, la dernière prise en tête. #7492 */
+export function ligneDuHeros(hero: PorteurDeNiveaux, careerId: string, cat: Catalogue): readonly NiveauDeCarriere[] {
+  const origine = levelsForCareer(careerId, cat);
+  const pris = hero.niveauxPris?.[careerId];
+  if (!pris) return origine;
+  const tenus = [...origine, ...alternatifsDe(careerId, cat)].filter((l) => pris.includes(l.id)).sort((a, b) => pris.indexOf(b.id) - pris.indexOf(a.id));
+  return [...tenus, ...origine.filter((l) => !tenus.some((x) => x.level === l.level))].sort((a, b) => a.level - b.level);
+}
+
+/** Les Niveaux de la carrière que `careerId` prolonge, sous son premier niveau, dans la ligne du héros, et ceux qu'elle prolonge
+ *  elle-même : leurs Compétences restent de carrière. #7492 */
+export function niveauxProlonges(hero: PorteurDeNiveaux, careerId: string, cat: Catalogue): readonly NiveauDeCarriere[] {
+  const prolonge = entreeDe('careers', careerId, cat)?.prolonge?.id;
+  const premier = premierNiveau(careerId, cat)?.level;
+  if (!prolonge || premier === undefined) return AUCUN_NIVEAU;
+  return [...niveauxProlonges(hero, prolonge, cat), ...ligneDuHeros(hero, prolonge, cat).filter((l) => l.level < premier)];
+}
+
+/** Les Niveaux dont les Compétences sont de carrière pour le héros : les prolongés, puis sa ligne. */
+export const niveauxDeCompetence = (hero: PorteurDeNiveaux, careerId: string, cat: Catalogue): readonly NiveauDeCarriere[] =>
+  [...niveauxProlonges(hero, careerId, cat), ...ligneDuHeros(hero, careerId, cat)];
+
 export function isNamed(c: EntreeDuDataset<'creatures'>): boolean {
   return c.named === true;
 }

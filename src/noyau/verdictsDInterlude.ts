@@ -16,7 +16,7 @@ import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import type { SpecsSource } from '../data/schemas/grammaire/valeurs';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { findTrappingEnVente } from '../data/schemas/catalogue/objets';
-import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { levelsForCareer, premierNiveau } from '../data/schemas/catalogue/porteurs';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
 import { prixDeLaFiche } from '../engine/qualities/craftEconomy';
@@ -1720,6 +1720,7 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture {
   // Lustria 86 l.100
   const sansRevenus = participants.filter((h) => !itl.perHero[h.id].didRevenus && modificateursDuGenre(s, h.id, 'devoirsDuPouvoirLeves').length === 0);
   const devoirs = (h: Combatant) => modeleDe(h).intermede.devoirsDuPouvoir;
+  const dernierNiveau = (h: Combatant) => Math.max(0, ...levelsForCareer(h.career ?? '', cat).map((l) => l.level));
   const interets = interetsDeCloture(s);
   const interetsPayes = (heroId: string) => interets.reduce((n, i) => n + (i.debits?.[heroId] ?? 0), 0);
   const quotas = quotasDeCloture(s, (h) => toBrass(bourseOf(h)) - interetsPayes(h.id));
@@ -1738,12 +1739,12 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture {
     revenus,
     revenu: revenus.reduce((n, r) => n + r.brass, 0),
     retrogradations: sansRevenus.flatMap((h) => {
-      const d = devoirs(h);
-      return d.type === 'retrogradation' && (h.careerLevel ?? 1) >= d.niveau ? [{ heroId: h.id, niveau: (h.careerLevel ?? 1) - 1 }] : [];
+      const niveau = (h.careerLevel ?? 1) - 1;
+      return devoirs(h).type === 'retrogradation' && niveau >= (premierNiveau(h.career ?? '', cat)?.level ?? Infinity) && niveau >= dernierNiveau(h) - 2 ? [{ heroId: h.id, niveau }] : [];
     }),
     entretiensManques: entretiensManques(s),
     testsDeGain: sansRevenus
-      .filter((h) => devoirs(h).type === 'testDeGain' && (h.careerLevel ?? 1) >= levelsForCareer(h.career ?? '', cat).length && voiesDeGain(h, cat).length > 0)
+      .filter((h) => devoirs(h).type === 'testDeGain' && (h.careerLevel ?? 1) >= dernierNiveau(h) && voiesDeGain(h, cat).length > 0)
       .map((h) => h.id),
     conserve: (s.bank ?? []).filter((b) => membres.some((h) => h.id === b.heroId)).reduce((n, b) => n + b.brass, 0),
     commandes: (s.pendingOrders ?? []).flatMap((o) => (o.genre === 'commande' ? [o.trappingId] : [])),

@@ -67,16 +67,14 @@ import {
   changeCareer as engineChangeCareer,
   niveauNeuf,
   carrieresAtteintes,
-  niveauValide,
+  niveauAcheve,
+  contexteDeCarriere,
   inCareerChar,
   coutDuTalent,
-  talentSlotsAchetables,
 } from '../engine/advancement';
 import { cocherUnAchat } from '../engine/casesDeCarriere';
 import {
   skillSlots,
-  availableChars,
-  designationsFor,
   freeSlotFor,
   slotCovers,
   designateSlot,
@@ -118,7 +116,7 @@ import { corruptionThresholdExceeded, recoitLaCorruption } from '../engine/corru
 import { talentAcquisitions } from '../engine/acquisitionTalents';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
-import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { niveauxDeCompetence } from '../data/schemas/catalogue/porteurs';
 import { idDObjet } from '../data/schemas/catalogue/objets';
 import { t } from '../i18n';
 import { decidingSeat, refusDeDecisionDeGroupe, seatSlotsRemaining } from './netOwnership';
@@ -196,38 +194,11 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 
-/** Contexte carrière d'un héros : niveaux, emplacements achetables, désignations. LDB 07 ; CRB 045 l.58 */
-function careerCtx(hero: Combatant, cat: Catalogue) {
-  const career = hero.career ?? '';
-  const level = hero.careerLevel ?? 1;
-  const levels = levelsForCareer(career, cat);
-  return {
-    career,
-    level,
-    levels,
-    sSlots: skillSlots(levels, level, cat), // Compétences : cumul niveaux ≤ courant (l.76)
-    tSlots: talentSlotsAchetables(hero, levels, level, cat),
-    careerChars: availableChars(levels, level), // Caractéristiques : cumul (l.43)
-    designations: designationsFor(hero, career, cat),
-  };
-}
-
-/** Les clés des emplacements de carrière du héros, Compétences puis Talents (`careerCtx`), que `designerLeCreneau`
+/** Les clés des emplacements de carrière du héros, Compétences puis Talents (`contexteDeCarriere`), que `designerLeCreneau`
  *  désigne. */
 export function creneauxDuHeros(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
-  const ctx = careerCtx(hero, cat);
-  return [...ctx.sSlots, ...ctx.tSlots].map((sl) => sl.key);
-}
-
-function isCompleted(hero: Combatant, cat: Catalogue): boolean {
-  const ctx = careerCtx(hero, cat);
-  if (!ctx.levels.some((l) => l.level === ctx.level)) return false;
-  return niveauValide(hero, ctx.level, {
-    skillSlots: ctx.sSlots,
-    talentSlots: ctx.tSlots,
-    careerChars: ctx.careerChars,
-    designations: ctx.designations,
-  }, cat);
+  const ctx = contexteDeCarriere(hero, hero.career ?? '', hero.careerLevel ?? 1, cat);
+  return [...ctx.skillSlots, ...ctx.talentSlots].map((sl) => sl.key);
 }
 
 /** Pose `equipped` à `porte` sur un item d'un porteur (héros OU possession, #620) en place : le porter retire d'abord
@@ -631,7 +602,7 @@ export function acheterLaCaracteristique(get: Get, set: Set, heroId: string, cha
 
 function resoudreAchatDeCaracteristique(s: EtatDAvancement, heros: Combatant, char: CharKey): ResolutionDAchat {
   const cat = catalogueDu(s);
-  const inC = inCareerChar(careerCtx(heros, cat).careerChars, char);
+  const inC = inCareerChar(contexteDeCarriere(heros, heros.career ?? '', heros.careerLevel ?? 1, cat).careerChars, char);
   const cible = { kind: 'caracteristique', char } as const;
   const refus = refusDAugmentation(s, heros, cible, inC);
   if (refus) return { refus };
@@ -649,9 +620,9 @@ export function acheterLaCompetence(get: Get, set: Set, heroId: string, skill: R
 function resoudreAchatDeCompetence(s: EtatDAvancement, heros: Combatant, skill: RefDesignee): ResolutionDAchat {
   const cat = catalogueDu(s);
   const { id: skillId, spec } = skill;
-  const ctx = careerCtx(heros, cat);
+  const ctx = contexteDeCarriere(heros, heros.career ?? '', heros.careerLevel ?? 1, cat);
   const known = heros.skills.some((sk) => sk.id === skillId && memeSpecialisation(sk.spec, spec));
-  const { statut: status, remise: discount } = competenceEnCarriere(heros, ctx.sSlots, ctx.designations, skillId, spec, cat);
+  const { statut: status, remise: discount } = competenceEnCarriere(heros, ctx.skillSlots, ctx.designations, skillId, spec, cat);
   const inC = status != null;
   if (!known && !inC) return { refus: { motif: 'skillNotAcquirable', qui: nomDe(heros), competence: skill } };
   const cible = { kind: 'competence', competence: skill } as const;
@@ -662,8 +633,8 @@ function resoudreAchatDeCompetence(s: EtatDAvancement, heros: Combatant, skill: 
   const r = engineBuySkillAdvance(clone, skill, inC, discount, cat);
   if (!r.ok) return { refus: { motif: 'progressionRefusee', qui: nomDe(clone), quoi: cible, raison: r.reason } };
   if (status === 'free') {
-    const slots = [...ctx.sSlots, ...ctx.tSlots];
-    const slot = freeSlotFor(ctx.sSlots, ctx.designations, skillId, spec, slots, cat);
+    const slots = [...ctx.skillSlots, ...ctx.talentSlots];
+    const slot = freeSlotFor(ctx.skillSlots, ctx.designations, skillId, spec, slots, cat);
     if (slot) designateSlot(clone, ctx.career, slot, skillId, spec, slots, cat);
   }
   return { heros: clone, cout: r.cost, acquis: faitDAcquis(clone, { quoi: 'competence', competence: skill }, !inC) };
@@ -679,7 +650,7 @@ function herosAvecDesignation(
 
 export function designationDeCompetence(heros: Combatant, niveau: number, option: RefDesignee, cat: Catalogue = catalogueDuProcessus()): { heros: Combatant } | { refus: RaisonDuRefus } {
   const carriere = heros.career ?? '';
-  const emplacements = skillSlots(levelsForCareer(carriere, cat), niveau, cat);
+  const emplacements = skillSlots(niveauxDeCompetence(heros, carriere, cat), niveau, cat);
   const slot = emplacements.find((s) => s.level === niveau && s.needsChoice && slotCovers(s, option.id, option.spec, cat));
   if (!slot) return { refus: { motif: 'unknownSlot', qui: nomDe(heros) } };
   return herosAvecDesignation(heros, carriere, slot, option, emplacements, cat);
@@ -691,8 +662,8 @@ export function designerLeCreneau(get: Get, set: Set, heroId: string, slotKey: s
   let refus: RaisonDuRefus | null = null;
   const cat = get().catalogue;
   set((s) => ecrireActeur(s, heroId, (h) => {
-    const ctx = careerCtx(h, cat);
-    const all = [...ctx.sSlots, ...ctx.tSlots];
+    const ctx = contexteDeCarriere(h, h.career ?? '', h.careerLevel ?? 1, cat);
+    const all = [...ctx.skillSlots, ...ctx.talentSlots];
     const slot = all.find((sl) => sl.key === slotKey);
     if (!slot) {
       refus = { motif: 'unknownSlot', qui: nomDe(h) };
@@ -717,9 +688,9 @@ export function acheterLeTalent(get: Get, set: Set, heroId: string, talent: RefD
 /** LDB 07 l.93, l.103, l.105 ; LDB 10 l.714 ; CRB 045 l.58-62 */
 function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catalogue): ResolutionDAchat {
   const { id: talentId, spec } = talent;
-  const ctx = careerCtx(heros, cat);
-  const slots = [...ctx.sSlots, ...ctx.tSlots];
-  const status = talentEnCarriere(heros, ctx.tSlots, ctx.designations, talentId, spec, slots, cat);
+  const ctx = contexteDeCarriere(heros, heros.career ?? '', heros.careerLevel ?? 1, cat);
+  const slots = [...ctx.skillSlots, ...ctx.talentSlots];
+  const status = talentEnCarriere(heros, ctx.talentSlots, ctx.designations, talentId, spec, slots, cat);
   if (!status) return { refus: { motif: 'talentOutOfCareer', qui: nomDe(heros), talent } };
   const refus = refusDAcquerirLeTalent(heros, talentId, spec, cat) ?? refusDePx(heros, coutDuTalent(heros, talentId, spec, cat));
   if (refus) return { refus };
@@ -728,7 +699,7 @@ function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catal
   const r = engineBuyTalent(clone, talentId, spec, cat);
   if (!r.ok) return { refus: { motif: 'progressionRefusee', qui: nomDe(clone), quoi: { talent }, raison: r.reason } };
   if (status === 'free') {
-    const slot = freeSlotFor(ctx.tSlots, ctx.designations, talentId, spec, slots, cat);
+    const slot = freeSlotFor(ctx.talentSlots, ctx.designations, talentId, spec, slots, cat);
     if (slot) designateSlot(clone, ctx.career, slot, talentId, spec, slots, cat);
   }
   cocherUnAchat(clone); // CRB 045 l.62
@@ -1204,11 +1175,11 @@ export function changerDeCarriere(get: Get, set: Set, heroId: string, newCareer:
 function resoudreChangementDeCarriere(s: EtatDAvancement, heros: Combatant, newCareer: string, newLevel: number): ResolutionDAchat {
   const clone: Combatant = structuredClone(heros);
   const cat = catalogueDu(s);
-  const completed = isCompleted(clone, cat);
+  const completed = niveauAcheve(clone, clone.career ?? '', clone.careerLevel ?? 1, cat);
   const refus = refusDuChangementDeCarriere(s, clone, newCareer, newLevel, completed);
   if (refus) return { refus };
   const risque = niveauNeuf(clone, newCareer, newLevel) ? entreeDe('careers', newCareer, cat)?.mutationALEntreeDeNiveau : undefined;
-  const r = engineChangeCareer(clone, newCareer, newLevel, contexteDeChangement(clone, newCareer, newLevel, completed, cat));
+  const r = engineChangeCareer(clone, newCareer, newLevel, contexteDeChangement(clone, newCareer, newLevel, completed, cat), cat);
   if (!r.ok) return { refus: { motif: 'careerRefused', qui: nomDe(clone), raison: r.reason } };
   const carriere = { id: newCareer, nom: careerLabelFor({ career: newCareer, appearance: clone.appearance }, cat) };
   return { heros: clone, cout: r.cost, ...(risque ? { mutation: { carriere: newCareer, niveau: newLevel, risque } } : {}), acquis: faitDAcquis(clone, { quoi: 'carriere', carriere, niveau: newLevel }, false) };

@@ -60,7 +60,7 @@ export interface FicheDeHeros {
   variante?: ReferenceDeVariante;
 }
 
-/** Les désignations des emplacements « (Au choix) » de chaque carrière du parcours de `fiche`, Niveaux 1 à N : ses
+/** Les désignations des emplacements « (Au choix) » de chaque carrière du parcours de `fiche`, aux Niveaux atteints : ses
  *  Compétences (`designationsDeCarriere`), et ses Talents au premier Niveau qui les offre (`talentsDuParcours`). */
 function designationsDeLaFiche(fiche: FicheDeHeros, cat: Catalogue): Combatant['careerSlotChoices'] {
   const { carrieres } = fiche.parcours;
@@ -71,9 +71,9 @@ function designationsDeLaFiche(fiche: FicheDeHeros, cat: Catalogue): Combatant['
     const levels = levelsForCareer(carriere, cat);
     const { designations } = designationsDeCarriere(carriere, niveau, fiche.skills, cat);
     const tous = [...skillSlots(levels, niveau, cat), ...talentSlotsUpTo(levels, niveau, cat)];
-    niveaux[carriere].forEach(({ choisis }, i) => {
+    niveaux[carriere].forEach(({ niveau: n, choisis }) => {
       for (const r of choisis) {
-        const slot = freeSlotFor(talentSlots(levels, i + 1, cat), designations, r.id, r.spec, tous, cat);
+        const slot = freeSlotFor(talentSlots(levels, n, cat), designations, r.id, r.spec, tous, cat);
         if (slot) designations[slot.key] = refKey(r.id, r.spec);
       }
     });

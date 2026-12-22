@@ -7,16 +7,16 @@ import type * as reactionAuStatut from '../data/schemas/defs/reaction-au-statut'
 import { deDeReactionAuStatut, deDuCapricieux } from '../data/schemas/catalogue/social';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { ligneDuHeros, premierNiveau, type PorteurDeNiveaux } from '../data/schemas/catalogue/porteurs';
 import { t } from '../i18n';
 import type { FlowTest } from './flowCore';
 import { RULE_REF } from './ruleRefs';
 import type { ActiveEffect, Combatant, EffectSource, ModLine } from './types';
 import { avecSigne } from '../lib/avecSigne';
 
-/** Ce que lisent les Statuts d'un personnage : carrière, niveau, effets actifs (forme structurelle, que la
+/** Ce que lisent les Statuts d'un personnage : carrière, niveau, entrées de Niveau prises, effets actifs (forme structurelle, que la
  *  Condition PARTY-level `status` de `flowCore.ts` partage avec `Combatant`). */
-export interface PorteurDeStatut {
+export interface PorteurDeStatut extends PorteurDeNiveaux {
   career?: string;
   careerLevel?: number;
   activeEffects?: readonly { statusMod?: number; echelonMod?: number }[];
@@ -25,10 +25,11 @@ export interface PorteurDeStatut {
 /** Statut d'un personnage dont la carrière ou le niveau est introuvable dans la donnée. */
 const STATUT_SANS_CARRIERE: Status = { tier: 'bronze', standing: 1 };
 
-/** Statut TENU : celui du niveau de carrière atteint (`CareerLevelData.status`), brique d'`actorStatus`. LDB 08 l.9 */
+/** Statut TENU : celui de l'entrée que sa ligne (`ligneDuHeros`) porte à son niveau, au premier pour un niveau plus bas, brique d'`actorStatus`. LDB 08 l.9 */
 export function statutTenu(c: PorteurDeStatut, cat: Catalogue = catalogueDuProcessus()): Status {
-  const levels = levelsForCareer(c.career ?? '', cat);
-  const lvl = entreeDe('careers', c.career, cat) ? levels[Math.max(0, (c.careerLevel ?? 1) - 1)] : undefined;
+  const levels = entreeDe('careers', c.career, cat) ? ligneDuHeros(c, c.career!, cat) : [];
+  const rang = Math.max(levels[0]?.level ?? 1, c.careerLevel ?? 1);
+  const lvl = levels.find((l) => l.level === rang);
   return lvl ? lvl.status : STATUT_SANS_CARRIERE;
 }
 
@@ -66,7 +67,7 @@ const standingPerdu = (e: ActiveEffect): boolean => e.source?.kind === CHARGES_D
 export const standingsPerdus = (c: Pick<Combatant, 'activeEffects'>): number => (c.activeEffects ?? []).filter(standingPerdu).length;
 
 /** `c` perd un Standing pour de bon dans son Échelon ; le perdre jusqu'à 0 le fait redescendre d'un Niveau de sa
- *  carrière, sans PX, et la perte est soldée. Rend le Niveau d'arrivée d'une redescente, sinon `null`. Mute `c`.
+ *  carrière, jamais sous le premier, sans PX, et la perte est soldée. Rend le Niveau d'arrivée d'une redescente, sinon `null`. Mute `c`.
  *  CRB 048 l.19-25 */
 export function perdreUnStanding(c: Combatant, label: string, cat: Catalogue = catalogueDuProcessus()): number | null {
   if (statutTenu(c, cat).standing - standingsPerdus(c) - 1 > 0) {
@@ -74,7 +75,7 @@ export function perdreUnStanding(c: Combatant, label: string, cat: Catalogue = c
     return null;
   }
   c.activeEffects = (c.activeEffects ?? []).filter((e) => !standingPerdu(e));
-  c.careerLevel = Math.max(1, (c.careerLevel ?? 1) - 1);
+  c.careerLevel = Math.max(premierNiveau(c.career ?? '', cat)?.level ?? 1, (c.careerLevel ?? 1) - 1);
   return c.careerLevel;
 }
 

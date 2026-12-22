@@ -212,6 +212,7 @@ export const fr = {
   // Ce qui refuse le parcours d'un PNJ de carrière (`refusDuParcours`, `engine/pnjDeCarriere.ts`).
   'refus.parcoursVide': 'Aucune carrière au parcours.',
   'refus.parcoursNiveauInconnu': 'La carrière « {carriere} » n’a pas de Niveau {niveau}.',
+  'refus.parcoursCarriereAProlonger': 'La carrière « {carriere} » exige, avant elle au parcours, « {prolongee} » au Niveau {niveau}.',
   'refus.ficheEspeceInconnue': 'espèce inconnue « {espece} »',
   'refus.ficheVarianteNonOfferte': 'variante « {variante} » hors de celles que l’espèce offre',
   'refus.ficheTalentAuDelaDuMaxi': 'Talent « {ref} » au-delà de son Maxi.',
@@ -2351,6 +2352,8 @@ export const fr = {
   'refus.levelNotCompleted': 'niveau actuel non complété',
   'refus.jumpNeedsGm': 'activez « Sauts de Niveau de Carrière » dans les règles optionnelles',
   'refus.especeFermee': 'carrière fermée à son Espèce',
+  'refus.niveauFerme': 'niveau de carrière fermé à son Espèce',
+  'refus.carriereAProlonger': 'le niveau {niveau} de la carrière « {carriere} » doit d’abord être achevé',
   'refus.newCareerFirstLevel': 'nouvelle carrière : 1er niveau uniquement',
   'refus.notCovered': 'ce choix n’est pas couvert par cet emplacement',
   'refus.alreadyDesignated': 'emplacement déjà désigné',
