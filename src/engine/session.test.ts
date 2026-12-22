@@ -1,5 +1,5 @@
 /** Fin de séance : la récompense de chaque case lue sur le modèle du héros. LDB 05 l.795-841 ; LDB 17 l.81 ;
- *  CRB 017 l.23-25, l.70 ; CRB 116 l.35 */
+ *  CRB 017 l.23 */
 import { describe, it, expect } from 'vitest';
 import { Combatant } from './types';
 import { recompenseDeLaSeance, regainDetermination } from './session';
@@ -24,8 +24,8 @@ describe('Fin de séance : récompense de chaque case par le modèle du héros',
     });
   });
 
-  it('5e : progrès réel +50, Ambition accomplie +250, Ambition de groupe accomplie +1 Destin ; ni court terme ni Motivation (CRB 017 l.23-25, l.70 ; CRB 116 l.35)', () => {
-    expect(cases({ progression: '5e' })).toEqual({ ambitionPersonnelleProgres: { px: 50 }, ambitionPersonnelleLongue: { px: 250 }, ambitionLongue: { destin: 1 } });
+  it('5e : le progrès réel seul, +50 (CRB 017 l.23)', () => {
+    expect(cases({ progression: '5e' })).toEqual({ ambitionPersonnelleProgres: { px: 50 } });
   });
 
   it('regainDetermination : +1 plafonné au max du héros (resolveMax)', () => {

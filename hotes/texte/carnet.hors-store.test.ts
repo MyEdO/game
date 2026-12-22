@@ -23,7 +23,7 @@ const JOURS = 3;
 const MONTANT = 30;
 /** L'Ambition `vengeance` : l'étape `premier` tenue d'emblée (une bourse d'au moins 0 sou de cuivre), `second` au drapeau. */
 const VENGEANCE: Ambition = {
-  id: 'vengeance', desc: 'Venger les siens.',
+  id: 'vengeance', titre: 'Venger les siens.', desc: 'Le récit.',
   etapes: [
     { id: 'premier', desc: 'Réunir la prime.', quand: { kind: 'money', atLeast: { brass: 0 } } },
     { id: 'second', desc: 'Abattre le dernier.', quand: { kind: 'flag', expr: 'second' } },

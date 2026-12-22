@@ -3,8 +3,9 @@
  * `src/hote/ecran.ts`) posées aux rôles du gabarit `carnet` : le cartouche, le rail des affaires et des documents remis,
  * la page de l'affaire ouverte, ses indices et leurs lectures, la dernière en tête ; les objectifs et les Ambitions du
  * groupe (`objectif/<id>`, `ambition/<id>`, `carnetEnVue` de `src/noyau/campagne.ts`) sous leur rubrique du rail, chacun
- * à son titre ; l'objectif ouvert en trois blocs, son récit, son contrat et son lieu ; l'Ambition ouverte, son avancement
- * et ses étapes en liste cochée (MyEdO/game#7024 ; MyEdO/game#7025). Chaînes HTML que dessine `carnet.css`.
+ * à son titre ; l'objectif ouvert en trois blocs, son récit, son contrat et son lieu ; l'Ambition ouverte, son avancement,
+ * ses étapes en liste cochée et le geste qui la change (MyEdO/game#7024 ; MyEdO/game#7025) ; le choix d'une Ambition
+ * (`choix/<emplacement>`), une carte par Ambition offerte (MyEdO/game#7315). Chaînes HTML que dessine `carnet.css`.
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Entite, Ligne, Puce } from '../../src/hote/elements';
@@ -42,6 +43,8 @@ const MOTS = {
   contrat: 'Contrat',
   franchies: 'franchies',
   aFranchir: 'À franchir',
+  accomplie: 'Accomplie',
+  changer: 'Changer',
 };
 
 /** Les indices de l'affaire `a` (`indice/<id>`). */
@@ -94,16 +97,43 @@ function objectif(o: Entite): string {
   ].join('')}</div></div>`;
 }
 
-/** La page d'une Ambition ouverte : son titre, son avancement (étapes franchies sur toutes), son porteur, puis ses
- *  étapes (`etape/<id>`) en liste cochée, la franchie à la coche (`interface/fait`), l'autre au losange. */
+/** Les étapes (`etape/<id>`) d'une Ambition. */
+const etapesDe = (a: Entite) => a.elements.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('etape/'));
+/** La puce qui dit une étape franchie. */
+const franchie = (e: Entite) => pucesDe(e).find((p) => p.id === 'franchie');
+/** L'Ambition `a` est accomplie. */
+const accomplie = (a: Entite) => pucesDe(a).some((p) => p.id === 'accomplie');
+/** Les étapes d'une Ambition en liste cochée, la franchie à la coche (`interface/fait`), l'autre au losange ; sans
+ *  `etat`, l'étape seule. */
+const listeDesEtapes = (a: Entite, d: DessinsDeLHote, etat = true): string => `<div class="etapes">${etapesDe(a).map((e) => {
+  const f = franchie(e);
+  return ligneDeListe({ marque: puce(f ? d.icone('interface/fait') : undefined), nom: esc(e.nom), fin: etat ? etiquette({ texte: f ? esc(f.libelle) : MOTS.aFranchir, teinte: f ? 'or' : '' }) : '', attrs: `${designe('entite', e.id, e.ton)}${f ? ' data-franchie' : ''}` });
+}).join('')}</div>`;
+/** Les puces d'une Ambition ou d'un choix, en lignes libellé-valeur. */
+const termesDe = (e: Entite): string => pucesDe(e).filter((p) => p.valeur !== null).map((p) => ligne({ libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), cle: p.id })).join('');
+/** Le choix (`choix/<emplacement>`) que porte une Ambition tenue qui se change. */
+const choixDe = (a: Entite) => a.elements.find((e): e is Entite => e.type === 'entite' && e.id.startsWith('choix/'));
+
+/** La page d'une Ambition ouverte : son titre, son avancement (étapes franchies sur toutes, ou `accomplie`), la
+ *  plaque qui ouvre le choix qu'elle porte (`choixDe`), fermée par sa raison (`refus`) sous le filet, son porteur et ce qu'elle rapporte, puis ses étapes
+ *  (`listeDesEtapes`). */
 function ambition(a: Entite, d: DessinsDeLHote): string {
-  const etapes = a.elements.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('etape/'));
-  const franchie = (e: Entite) => e.elements.find((p): p is Puce => p.type === 'puce' && p.id === 'franchie');
-  const n = etapes.filter(franchie).length;
-  return `<div class="entree"><div class="tete">${titre({ texte: esc(a.nom), cle: 'affaire' })}${sousTitre({ texte: `${n}/${etapes.length} ${MOTS.franchies}`, cle: 'avancement' })}</div>${filet()}${pucesDe(a).map((p) => ligne({ libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), cle: p.id })).join('')}<div class="etapes">${etapes.map((e) => {
-    const f = franchie(e);
-    return ligneDeListe({ marque: puce(f ? d.icone('interface/fait') : undefined), nom: esc(e.nom), fin: etiquette({ texte: f ? esc(f.libelle) : MOTS.aFranchir, teinte: f ? 'or' : '' }), attrs: `${designe('entite', e.id, e.ton)}${f ? ' data-franchie' : ''}` });
-  }).join('')}</div></div>`;
+  const etapes = etapesDe(a);
+  const choix = choixDe(a);
+  const refus = a.elements.find((e): e is Ligne => e.type === 'ligne' && e.id === 'refus')?.texte;
+  const changer = choix || refus ? plaque(MOTS.changer, choix ? presse(choix, false) : '', { taille: 'petite', fermee: !choix, titre: esc(refus ?? '') }) : '';
+  return `<div class="entree"><div class="tete">${titre({ texte: esc(a.nom), cle: 'affaire' })}${accomplie(a) ? etiquette({ texte: MOTS.accomplie, teinte: 'or' }) : sousTitre({ texte: `${etapes.filter(franchie).length}/${etapes.length} ${MOTS.franchies}`, cle: 'avancement' })}${changer}</div>${filet()}${refus ? glose({ texte: esc(refus) }) : ''}${termesDe(a)}${listeDesEtapes(a, d)}</div>`;
+}
+
+/** La page du choix d'une Ambition (`choix/<emplacement>`) : son titre, ce qu'elle rapporte, puis chaque Ambition offerte
+ *  (`ambition/<id>`) en bloc, son titre, d'où elle vient (`recit`), ses étapes et le geste qui la choisit (`choisir`). MyEdO/game#7315 */
+function choixDAmbition(c: Entite, d: DessinsDeLHote): string {
+  const offertes = c.elements.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('ambition/'));
+  return `<div class="entree"><div class="tete">${titre({ texte: esc(c.nom), cle: 'affaire' })}</div>${filet()}${termesDe(c)}${defile(`<div class="offertes">${offertes.map((a) => {
+    const recit = a.elements.find((e): e is Ligne => e.type === 'ligne' && e.id === 'recit');
+    const choisir = boutonDe(a, 'choisir');
+    return `<section class="bloc" ${designe('entite', a.id, a.ton)}><div class="tete">${nom({ texte: esc(a.nom), taille: 'grand' })}${choisir ? plaque(esc(choisir.libelle), gesteDuBouton(choisir), { taille: 'petite', armee: true }) : ''}</div>${recit ? glose({ texte: esc(recit.texte) }) : ''}${listeDesEtapes(a, d, false)}</section>`;
+  }).join('')}</div>`, { liste: true })}</div>`;
 }
 
 /** Une rubrique du rail et ses plaques, absente sans plaque ; sans `texte`, les plaques seules. */
@@ -125,33 +155,35 @@ export function annoncesDuService(service: Entite, ici: string): Pick<ZonesDeLEc
  *  leur rubrique, les affaires (la ligne des indices épinglés et leur compte, une ligne par affaire et son nombre
  *  d'indices), les objectifs et les Ambitions, chacun à son titre, l'ouvert armé, puis les documents remis, s'il y en a,
  *  le tout défilé d'un bloc ; un tableau d'annonces (que des `offre/<id>`) sous le ruban des annonces, sa ligne `sous`
- *  au cartouche (MyEdO/game#7025) ; la page de l'entrée ouverte (`pressee`, son id, la première sans elle) : pour une affaire son nom, son compte
+ *  au cartouche (MyEdO/game#7025) ; la page de l'entrée ouverte (`pressee`, son id ou celui du choix qu'elle porte, la première sans elle) : pour une affaire son nom, son compte
  *  d'indices, le geste qui les marque lus, ses indices ; un objectif ou une annonce (`objectif`) ; une Ambition (`ambition`) ; la croix si
  *  l'appelant a de quoi le fermer (`fermer`). */
 export function carnet(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { pressee?: string; fermer?: true } = {}): string {
   const tete = z['carnet.titre']?.[0];
   const entrees = z['carnet.affaires'] ?? [];
-  const ouverte = entrees.find((a) => a.id === o.pressee) ?? entrees[0];
+  const ouverte = entrees.find((a) => [a, choixDe(a)].some((e) => e?.id === o.pressee)) ?? entrees[0];
   if (!tete || !ouverte) return '';
   const affaires = entrees.filter((a) => a.id.startsWith('affaire/'));
   const annonces = entrees.every((a) => a.id.startsWith('offre/'));
   const sous = tete.elements.find((e): e is Ligne => e.type === 'ligne' && e.id === 'sous');
   const epingles = affaires.flatMap(indicesDe).filter((i) => boutonDe(i, 'epingle')?.presse).length;
   const engagements = (prefixe: string, icone: string) => entrees.filter((a) => a.id.startsWith(prefixe))
-    .map((a) => plaque(esc(a.nom), presse(a, a === ouverte), { icone: d.icone(icone), armee: a === ouverte, gauche: true }));
+    .map((a) => plaque(esc(a.nom), presse(a, a === ouverte), { icone: d.icone(accomplie(a) ? 'interface/fait' : icone), armee: a === ouverte, gauche: true }));
   const rail = [
     sousRubrique(MOTS.affaires, affaires.length ? [
       plaque(MOTS.epingles, '', { icone: d.icone('outil-de-carte/epingle'), prix: String(epingles) }),
       ...affaires.map((a) => plaque(esc(a.nom), presse(a, a === ouverte), { icone: d.icone('interface/oeil'), armee: a === ouverte, prix: String(indicesDe(a).length) })),
     ] : []),
     sousRubrique(MOTS.objectifs, engagements('objectif/', 'fichier/document')),
-    sousRubrique(MOTS.ambitions, engagements('ambition/', 'interface/etoile')),
+    sousRubrique(MOTS.ambitions, [...engagements('ambition/', 'interface/etoile'), ...engagements('choix/', 'interface/ajouter')]),
     sousRubrique('', engagements('offre/', 'fichier/document')),
   ].join('');
   const documents = (z['carnet.documents'] ?? []).map((doc) => plaque(esc(doc.nom), designe('entite', doc.id), { icone: d.icone('fichier/lettre') })).join('');
   const lire = boutonDe(ouverte, 'lecture');
   const indices = indicesDe(ouverte);
+  const choix = ouverte.id.startsWith('choix/') ? ouverte : choixDe(ouverte);
   const page = /^(objectif|offre)\//.test(ouverte.id) ? objectif(ouverte)
+    : choix && (choix === ouverte || choix.id === o.pressee) ? choixDAmbition(choix, d)
     : ouverte.id.startsWith('ambition/') ? ambition(ouverte, d)
       : `<div class="tete">${titre({ texte: esc(ouverte.nom), cle: 'affaire' })}${sousTitre({ texte: pluriel(indices.length, 'indice') })}${lire ? plaque(esc(lire.libelle), gesteDuBouton(lire), { taille: 'petite' }) : ''}</div>${filet()}${indices.map((i) => indice(i, d)).join('')}`;
   const cadres = [

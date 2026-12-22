@@ -269,27 +269,62 @@ export function objectifsDeLOffre(offre: Pick<OffreDEtablissement, 'flow'>): Rea
 /** L'offre `offre` est-elle un contrat : à `when`, son Flow pose un objectif (`objectifsDeLOffre`). MyEdO/game#7018 */
 const estUnContrat = (offre: OffreDEtablissement): boolean => offre.when !== undefined && objectifsDeLOffre(offre).size > 0;
 
-/** Les lieux de la carte dont un établissement déclaré (`placeServices`, sous le catalogue) offre un contrat
- *  (`estUnContrat`) : lecture statique, une fois par carte et par catalogue. MyEdO/game#7018 */
-const lieuxAContrats = memoParIdentite((carte: WorldMap) => memoParIdentite((cat: Catalogue) =>
-  carte.places.filter((p) => placeServices(p, undefined, cat).some((e) => e.offres.some(estUnContrat))).map((p) => p.id)));
+/** Les ids des objets que donne le Flow de l'offre `offre` (Effet `giveTrapping`) sans Test à passer : aucun d'un Flow
+ *  qui en porte un. PUR. MyEdO/game#7312 */
+function objetsDeLOffre(offre: Pick<OffreDEtablissement, 'flow'>): ReadonlySet<string> {
+  const ids = new Set<string>();
+  const sansTest = walkFlow(offre.flow, (n) => {
+    if (n.kind === 'effet' && n.effet.type === 'giveTrapping' && n.effet.objet) ids.add(n.effet.objet.id);
+    return n.kind === 'test' ? 'stop' : undefined;
+  });
+  return sansTest ? ids : new Set();
+}
 
-/** Les lieux de la carte de `s` où un contrat peut s'ouvrir (`lieuxAContrats`) ; aucun sans carte. Les seuls que jugent
+/** Les lieux de la carte dont un établissement déclaré (`placeServices`, sous le catalogue) offre un contrat
+ *  (`estUnContrat`), et ceux dont une offre donne chaque objet (`objetsDeLOffre`) : lecture statique, une fois par carte
+ *  et par catalogue. MyEdO/game#7018 ; MyEdO/game#7312 */
+const lieuxDesOffres = memoParIdentite((carte: WorldMap) => memoParIdentite((cat: Catalogue) => {
+  const contrats: IdDeLieu[] = [];
+  const objets = new Map<string, IdDeLieu[]>();
+  for (const p of carte.places) {
+    const offres = placeServices(p, undefined, cat).flatMap((e) => e.offres);
+    if (offres.some(estUnContrat)) contrats.push(p.id);
+    for (const id of new Set(offres.flatMap((o) => [...objetsDeLOffre(o)]))) objets.set(id, [...objets.get(id) ?? [], p.id]);
+  }
+  return { contrats, objets };
+}));
+
+/** Les lieux de la carte de `s` où un contrat peut s'ouvrir (`lieuxDesOffres`) ; aucun sans carte. Les seuls que jugent
  *  le fait `contrat-offert` et le but `servir`. MyEdO/game#7018 */
 export const lieuxDesContrats = (s: Pick<Jeu, 'worldMap'> & Partial<CatalogueDeLaPartie>): readonly IdDeLieu[] =>
-  (s.worldMap ? lieuxAContrats(s.worldMap)(catalogueDu(s)) : []);
+  (s.worldMap ? lieuxDesOffres(s.worldMap)(catalogueDu(s)).contrats : []);
 
-/** Les contrats ouverts au lieu `lieu` à la compagnie `compagnie` (par défaut celle du groupe), chacun à son lieu, son
- *  établissement et son offre, jugés comme si elle s'y tenait (`avecLaPosition`) : chaque offre à `when` d'un
- *  établissement du lieu dont le Flow pose un objectif (`objectifsDeLOffre`) et que le refus de l'offre
- *  (`refusDeLOffreDuService`) laisse prendre, dans l'ordre des établissements puis de leurs offres. Lu par le fait
- *  `contrat-offert`, le but `servir` et sa prise. PUR. MyEdO/game#7018 */
-export function contratsOuverts(s: Jeu, lieu: IdDeLieu, compagnie?: IdDeCompagnie): { lieu: IdDeLieu; etablissement: ResolvedPlaceService; offre: OffreDEtablissement }[] {
+/** Les lieux de la carte de `s` dont une offre donne l'objet `objet` (`lieuxDesOffres`) ; aucun sans carte. Ceux que vise
+ *  un objectif à l'objet détenu, au but `servir`. MyEdO/game#7312 */
+export const lieuxDeLObjet = (s: Pick<Jeu, 'worldMap'> & Partial<CatalogueDeLaPartie>, objet: string): readonly IdDeLieu[] =>
+  (s.worldMap ? lieuxDesOffres(s.worldMap)(catalogueDu(s)).objets.get(objet) ?? [] : []);
+
+/** Une offre ouverte à une compagnie, à son lieu et son établissement. */
+interface OffreOuverte { lieu: IdDeLieu; etablissement: ResolvedPlaceService; offre: OffreDEtablissement }
+
+/** Les offres qu'admet `admet`, ouvertes au lieu `lieu` à la compagnie `compagnie` (par défaut celle du groupe), jugées
+ *  comme si elle s'y tenait (`avecLaPosition`) : que le refus de l'offre (`refusDeLOffreDuService`) laisse prendre, dans
+ *  l'ordre des établissements puis de leurs offres. PUR. */
+function offresOuvertes(s: Jeu, lieu: IdDeLieu, compagnie: IdDeCompagnie | undefined, admet: (offre: OffreDEtablissement) => boolean): OffreOuverte[] {
   const la = { ...s, ...avecLaPosition(s, { lieu }, compagnie) };
   return servicesDuLieu(la, compagnie).flatMap((etablissement) => etablissement.offres
-    .filter((offre) => estUnContrat(offre) && refusDeLOffreDuService(la, etablissement.id, offre.id, compagnie) === null)
+    .filter((offre) => admet(offre) && refusDeLOffreDuService(la, etablissement.id, offre.id, compagnie) === null)
     .map((offre) => ({ lieu, etablissement, offre })));
 }
+
+/** Les contrats (`estUnContrat`) ouverts au lieu `lieu` à la compagnie `compagnie` (`offresOuvertes`). Lu par le fait
+ *  `contrat-offert`, le but `servir` et sa prise. PUR. MyEdO/game#7018 */
+export const contratsOuverts = (s: Jeu, lieu: IdDeLieu, compagnie?: IdDeCompagnie): OffreOuverte[] => offresOuvertes(s, lieu, compagnie, estUnContrat);
+
+/** Les offres ouvertes au lieu `lieu` à la compagnie `compagnie` (`offresOuvertes`) qui donnent un des objets `objets`
+ *  (`objetsDeLOffre`). Lu par le but `servir` et sa prise. PUR. MyEdO/game#7312 */
+export const offresDesObjets = (s: Jeu, lieu: IdDeLieu, compagnie: IdDeCompagnie, objets: readonly string[]): OffreOuverte[] =>
+  offresOuvertes(s, lieu, compagnie, (offre) => [...objetsDeLOffre(offre)].some((id) => objets.includes(id)));
 
 /** L'offre `offre` est-elle tenue : un objectif que pose son Flow (`objectifsDeLOffre`) est dans la pile, à tout porteur
  *  pour l'offre `exclusif`, sinon au porteur de la prise par `preneur` (`porteurDuFlow`), par défaut le groupe. PUR.

@@ -8,7 +8,8 @@ import { Combatant, CharKey, ItemInstance, MAINS, type EffectSource, type Main }
 import type { PorteurDeStatut } from '../engine/social';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import {
   avecObjet,
   choisirApparenceDObjet,
@@ -89,12 +90,14 @@ import {
 import { champDHistoriqueOuvert, recompenseDeLaSeance, regainDetermination } from '../engine/session';
 import {
   CASE_DU_CHAMP_D_HISTORIQUE,
+  MODELES_DE_PROGRESSION,
   modeleDe,
   pxDuBareme,
   type AxeDuGroupe,
   type AxeDuHerosDeLaSeance,
   type ChampDHistorique,
   type ModeleDeProgression,
+  type RecompenseDeSeance,
 } from '../engine/modeleDeProgression';
 import { skillCharacteristicById } from '../engine/character';
 import { partieDuBrasInutilisable } from '../engine/bras';
@@ -163,6 +166,7 @@ import {
   effectifDeLaCompagnie,
   hommesDeMainDe,
   membreParId,
+  membresDeLaCompagnieDuGroupe,
   placeDuHeros,
   positionDuGroupe,
   refusAutreLieu,
@@ -927,15 +931,21 @@ export const herosDeLaSeance = (s: Pick<Jeu, 'party'>): Combatant[] => s.party.f
  *  CRB 017 l.23, l.25 ; MyEdO/game#7019 */
 const AMBITION_EN_ETAPES: EffectSource = { kind: 'regle', id: 'ambition-en-etapes' };
 
-type LectureDesAmbitions = Pick<Jeu, 'objectives' | 'objectifsSoldes' | 'campaignNarratif'>;
+type LectureDesAmbitions = Pick<Jeu, 'objectives' | 'objectifsSoldes' | 'etapesFranchies' | 'campaignNarratif'>;
 
 /** L'objectif est-il du porteur `porteur` (absent : la partie), à sa clé (`memeCleDObjectif`). */
 const duPorteur = (porteur: PorteurDObjectif | undefined) => (o: Objective): boolean => memeCleDObjectif(o, { id: o.id, porteur });
 
+/** L'Ambition `ambition` est-elle accomplie de `porteur` : chacune de ses étapes consignée (`Jeu.etapesFranchies`).
+ *  MyEdO/game#7315 */
+export const ambitionAccomplie = (s: Pick<Jeu, 'etapesFranchies'>, ambition: Ambition, porteur: PorteurDObjectif | undefined): boolean =>
+  ambition.etapes.every((e) => s.etapesFranchies.some((f) => memeCleDObjectif(f, { id: e.id, porteur })));
+
 /** Les Ambitions du narratif que porte `porteur` (absent : la partie), chacune avec ses étapes encore à sa pile
- *  (`enPile`) et ses étapes soldées atteintes depuis la dernière fin de séance (`soldees`), dans l'ordre de l'Ambition ;
- *  seules celles dont une étape est à l'une ou l'autre. Pile et archive lues à la clé du porteur (`memeCleDObjectif`).
- *  Lu aussi par le carnet (`carnetEnVue`). MyEdO/game#7019 ; MyEdO/game#7020 ; MyEdO/game#7231 */
+ *  (`enPile`), ses étapes soldées atteintes depuis la dernière fin de séance (`soldees`), dans l'ordre de l'Ambition, et
+ *  si elle est accomplie (`ambitionAccomplie`) ; seules celles qui ont l'une, l'autre ou les deux. Pile et archive lues à
+ *  la clé du porteur (`memeCleDObjectif`). Lu aussi par le carnet (`carnetEnVue`).
+ *  MyEdO/game#7019 ; MyEdO/game#7020 ; MyEdO/game#7231 ; MyEdO/game#7315 */
 export function ambitionsDuPorteur(s: LectureDesAmbitions, porteur: PorteurDObjectif | undefined) {
   const sien = duPorteur(porteur);
   const pile = s.objectives.filter(sien);
@@ -944,7 +954,8 @@ export function ambitionsDuPorteur(s: LectureDesAmbitions, porteur: PorteurDObje
     ambition,
     enPile: ambition.etapes.filter((e) => pile.some((o) => o.id === e.id)),
     soldees: ambition.etapes.filter((e) => soldes.some((o) => o.id === e.id)),
-  })).filter(({ enPile, soldees }) => enPile.length > 0 || soldees.length > 0);
+    accomplie: ambitionAccomplie(s, ambition, porteur),
+  })).filter(({ enPile, soldees, accomplie }) => enPile.length > 0 || soldees.length > 0 || accomplie);
 }
 
 /** Les objectifs en cours du porteur `porteur`, dans l'ordre de sa pile : chacun de ses objectifs, hors les étapes d'une
@@ -962,13 +973,13 @@ export function objectifsEnCours(s: LectureDesAmbitions, porteur: PorteurDObject
  *  personnelle, le progrès, une de ses étapes soldée depuis la dernière fin de séance, et l'accomplissement,
  *  `ambitionPersonnelleLongue` ; d'une Ambition de groupe, l'accomplissement seul, à la case du groupe que son terme remplit
  *  sous le modèle `modele` (`caseDuTermeDeGroupe`). Accomplie : une étape soldée, aucune à la pile. `undefined` sans
- *  Ambition portée (`ambitionsDuPorteur`) : ses cases se cochent. SOURCE UNIQUE des cases constatées, lue par la valeur et
+ *  Ambition à la pile ni soldée depuis (`ambitionsDuPorteur`) : ses cases se cochent. SOURCE UNIQUE des cases constatées, lue par la valeur et
  *  le refus de la case (`OUVERTS_DU_CHOIX.finDeSeance`) et par `terminerLaSeance`.
  *  CRB 017 l.23, l.25, l.68, l.70 ; LDB 05 l.837, l.841 ; MyEdO/game#7019 ; MyEdO/game#7020 */
 export function casesConstatees(
   s: LectureDesAmbitions, porteur: PorteurDObjectif | undefined, modele: Pick<ModeleDeProgression, 'caseDuTermeDeGroupe'>,
 ): Partial<Record<AxeDuGroupe | AxeDuHerosDeLaSeance, boolean>> | undefined {
-  const portees = ambitionsDuPorteur(s, porteur);
+  const portees = ambitionsDuPorteur(s, porteur).filter(({ enPile, soldees }) => enPile.length > 0 || soldees.length > 0);
   if (!portees.length) return undefined;
   const cases: Partial<Record<AxeDuGroupe | AxeDuHerosDeLaSeance, boolean>> = {};
   const cocher = (axe: AxeDuGroupe | AxeDuHerosDeLaSeance, oui: boolean) => { cases[axe] = (cases[axe] ?? false) || oui; };
@@ -983,56 +994,92 @@ export function casesConstatees(
   return cases;
 }
 
+/** La partie joue-t-elle ses fins de séance à une fenêtre : son édition n'a pas d'accomplissement payé au solde
+ *  (`ModeleDeProgression.accomplissement`). MyEdO/game#7315 */
+export const seanceEnFenetre = (s: CatalogueDeLaPartie): boolean =>
+  MODELES_DE_PROGRESSION[coeurDeLaPartie(s.catalogue)].accomplissement === undefined;
+
 /** Ouvre la fin de séance, aucune case cochée : l'Effet `sessionEnd` (#83), le récap de chapitre (#5295). */
 export function ouvrirLaFinDeSeance(set: Set): void {
   set({ finDeSeance: { heros: {}, groupe: {} } });
 }
 
+/** Une séance s'achève : à sa fenêtre (`ouvrirLaFinDeSeance`), ou aussitôt (`terminerLaSeance`), selon l'édition de la
+ *  partie (`seanceEnFenetre`). CRB 076 l.73 (maison, `moment-de-seance`) ; MyEdO/game#7315 */
+export function passerLaSeance(get: Get, set: Set): void {
+  if (seanceEnFenetre(get())) ouvrirLaFinDeSeance(set);
+  else terminerLaSeance(get, set);
+}
+
+/** Donne à chaque héros `ids` la récompense `recompense` lue sur lui : des PX par `crediterLesPx`, un Point de Destin à qui
+ *  reçoit en propre (`recoitEnPropre`), ou des Points de Détermination regagnés ; une ligne au journal par héros, sous
+ *  `source`. LDB 05 l.793-841 ; LDB 17 l.41, l.81 ; CRB 017 l.23-25, l.70 ; LDB 75 l.11 ; CRB 101 l.17 */
+function recompenser(get: Get, set: Set, ids: readonly string[], recompense: (h: Combatant) => RecompenseDeSeance | null, source: SourceDuFait): void {
+  const lignes = crediterLesPx(get, set, ids, (h) => {
+    const r = recompense(h);
+    return r && 'bareme' in r ? pxDuBareme(h, r) : 0;
+  }, source);
+  set((s) => ecrireActeur(s, [...ids], (h) => {
+    const r = recompense(h);
+    if (!r || 'bareme' in r || ('destin' in r && !recoitEnPropre(h))) return h;
+    const clone: Combatant = structuredClone(h);
+    const fait = 'destin' in r
+      ? varierLaReserve(clone, 'fate', r.destin)
+      : varierLaReserve(clone, 'determination', regainDetermination(clone, r.determination) - determinationDe(clone));
+    if (fait) lignes.push(entreeDeFait(clone, fait, source));
+    return clone;
+  }));
+  for (const l of lignes) get().ecrireAuJournal(l);
+}
+
+/** Consigne l'objectif atteint `o`, s'il est l'étape d'une Ambition que son porteur n'a pas franchie
+ *  (`Jeu.etapesFranchies`) ; la dernière accomplit l'Ambition (`ambitionAccomplie`), payée aussitôt, chaque héros sous son
+ *  modèle (`accomplissement`) : au héros porteur, où qu'il soit placé, ou, quand la partie la porte, à chaque héros de la
+ *  compagnie du groupe, réserve comprise. CRB 017 l.25, l.70 ; MyEdO/game#7315 */
+export function franchirLEtape(get: Get, set: Set, { id, porteur }: Pick<Objective, 'id' | 'porteur'>): void {
+  const s = get();
+  const ambition = s.campaignNarratif?.ambitions.find((a) => a.etapes.some((e) => e.id === id));
+  if (!ambition || s.etapesFranchies.some((f) => memeCleDObjectif(f, { id, porteur }))) return;
+  set({ etapesFranchies: [...s.etapesFranchies, { id, ...(porteur ? { porteur } : {}) }] });
+  if (!ambitionAccomplie(get(), ambition, porteur)) return;
+  const duGroupe = porteur ? [] : membresDeLaCompagnieDuGroupe(get()).filter((h) => h.kind === 'heros').map((h) => h.id);
+  const payes = porteur && 'heros' in porteur ? [porteur.heros] : duGroupe;
+  const groupe = ambition.groupe !== undefined;
+  recompenser(get, set, payes, (h) => modeleDe(h).accomplissement?.[groupe ? 'groupe' : 'personnelle'] ?? null,
+    { entite: AMBITION_EN_ETAPES, libelle: t(groupe ? 'verbe.finDeSeance.ambitionLongue' : 'verbe.finDeSeance.ambitionPersonnelleLongue') });
+}
+
 /**
- * Fin de séance de jeu : chaque case cochée, du héros ou du groupe, ou constatée par le jeu, à la partie ou chez le héros,
- * sous son modèle (`casesConstatees`), rapporte à chaque héros qui la porte ce que son modèle lui donne
- * (`recompenseDeLaSeance`) : des PX par `crediterLesPx`, des Points de Destin aux mêmes héros, ou des Points de
- * Détermination regagnés, une ligne au journal par case sous son libellé, une case constatée sous sa règle
- * (`AMBITION_EN_ETAPES`) ; consomme les étapes soldées que ces cases ont lues, ferme la fin de séance, puis restaure la
- * Chance du groupe (`restaurerLaFortune`). SOURCE UNIQUE de la validation de la fin de séance et du récap de chapitre.
- * LDB 05 l.793-841 ; LDB 17 l.41, l.81 ; CRB 017 l.23-25, l.70 ; LDB 75 l.11 ; CRB 101 l.17 ; MyEdO/game#7019 ; MyEdO/game#7020
+ * Fin de séance de jeu : chaque case cochée à la fenêtre (`Jeu.finDeSeance`), du héros ou du groupe, ou constatée par le
+ * jeu, à la partie ou chez le héros, sous son modèle (`casesConstatees`), rapporte à chaque héros qui la porte ce que son
+ * modèle lui donne (`recompenseDeLaSeance`, `recompenser`), une case constatée sous sa règle (`AMBITION_EN_ETAPES`) ;
+ * consomme les étapes soldées que ces cases ont lues, ferme la fenêtre, puis restaure la Chance de la
+ * compagnie du groupe (`restaurerLaFortune`). La fenêtre porte les héros du groupe (`herosDeLaSeance`) ; sans elle, la
+ * séance passe pour la compagnie du groupe entière, réserve comprise. SOURCE UNIQUE de la validation de la fin de séance et du récap de
+ * chapitre, et du moment de séance. LDB 05 l.793-841 ; LDB 17 l.41, l.81 ; CRB 017 l.23-25, l.70 ; CRB 076 l.73 ;
+ * MyEdO/game#7019 ; MyEdO/game#7020 ; MyEdO/game#7315
  */
 export function terminerLaSeance(get: Get, set: Set): void {
-  const { heros, groupe } = garanti(get().finDeSeance, 'finDeSeance', 'fin de séance ouverte');
-  const seance = herosDeLaSeance(get());
+  const fenetre = get().finDeSeance;
+  const { heros, groupe } = fenetre ?? { heros: {}, groupe: {} };
+  const seance = fenetre ? herosDeLaSeance(get()) : membresDeLaCompagnieDuGroupe(get()).filter((h) => h.kind === 'heros');
   const ids = seance.map((h) => h.id);
   const porteurs: { axe: AxeDuGroupe | AxeDuHerosDeLaSeance; constatee: boolean; qui: string[] }[] = [];
-  const porter = (axe: AxeDuGroupe | AxeDuHerosDeLaSeance, constatee: boolean, qui: readonly string[]) => {
+  const porter = (axe: AxeDuGroupe | AxeDuHerosDeLaSeance, constatee: boolean, id: string) => {
     const deja = porteurs.find((p) => p.axe === axe && p.constatee === constatee);
-    if (deja) deja.qui.push(...qui);
-    else porteurs.push({ axe, constatee, qui: [...qui] });
+    if (deja) deja.qui.push(id);
+    else porteurs.push({ axe, constatee, qui: [id] });
   };
   for (const h of seance) {
     const constatees = { ...casesConstatees(get(), undefined, modeleDe(h)), ...casesConstatees(get(), { heros: h.id }, modeleDe(h)) };
     for (const [axe, oui] of Object.entries({ ...groupe, ...heros[h.id], ...constatees }) as [AxeDuGroupe | AxeDuHerosDeLaSeance, boolean][]) {
-      if (oui) porter(axe, axe in constatees, [h.id]);
+      if (oui) porter(axe, axe in constatees, h.id);
     }
   }
-  const lignes: EntreeDuJournal[] = [];
   for (const { axe, constatee, qui } of porteurs) {
     const libelle = t(`verbe.finDeSeance.${axe}`);
-    const source: SourceDuFait = constatee ? { entite: AMBITION_EN_ETAPES, libelle } : { libelle };
-    lignes.push(...crediterLesPx(get, set, qui, (h) => {
-      const r = recompenseDeLaSeance(h, axe);
-      return r && 'bareme' in r ? pxDuBareme(h, r) : 0;
-    }, source));
-    set((s) => ecrireActeur(s, qui, (h) => {
-      const r = recompenseDeLaSeance(h, axe);
-      if (!r || 'bareme' in r || ('destin' in r && !recoitEnPropre(h))) return h;
-      const clone: Combatant = structuredClone(h);
-      const fait = 'destin' in r
-        ? varierLaReserve(clone, 'fate', r.destin)
-        : varierLaReserve(clone, 'determination', regainDetermination(clone, r.determination) - determinationDe(clone));
-      if (fait) lignes.push(entreeDeFait(clone, fait, source));
-      return clone;
-    }));
+    recompenser(get, set, qui, (h) => recompenseDeLaSeance(h, axe), constatee ? { entite: AMBITION_EN_ETAPES, libelle } : { libelle });
   }
-  for (const l of lignes) get().ecrireAuJournal(l);
   const consommes = [undefined, ...ids.map((id) => ({ heros: id }))].flatMap((porteur) =>
     ambitionsDuPorteur(get(), porteur).flatMap(({ soldees }) => soldees.map(({ id }) => ({ id, porteur }))));
   set((s) => ({ finDeSeance: null, objectifsSoldes: s.objectifsSoldes.filter((o) => !(o.issue === undefined && consommes.some((c) => memeCleDObjectif(o, c)))) }));
