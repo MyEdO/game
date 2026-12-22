@@ -152,7 +152,7 @@ type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'aider' | 'annuler
   | 'prendre' | 'quitter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
   | 'relever' | 'remettre' | 'remiser' | 'remplacer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
   | 'resoudre' | 'restaurer' | 'retirer' | 'rompre' | 'servir' | 'solder' | 'suivre' | 'supprimer' | 'tenter' | 'terminer'
-  | 'transmettre' | 'utiliser';
+  | 'transmettre' | 'utiliser' | 'verser';
 /** Les actions des verbes de fenêtre, `fenetre<Action>` (`VerbeDeChoix`, `fenetreValider`, `fenetreFermer`). */
 type ActionDeFenetre = 'choisir' | 'valider' | 'fermer';
 

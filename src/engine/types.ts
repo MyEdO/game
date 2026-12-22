@@ -482,6 +482,8 @@ export interface ConditionInstance {
     rang: number; jusquA?: number; roundsLeft?: number; main?: Main; critiqueId?: string; deverrouillerSeulement?: true;
     /** Uid de l'arme qui tient ce pion : elle ne frappe pas tant qu'il dure (`refusDeLArmeSansCible`). LDB 62 l.258 ; CRB 086 l.238 ; CRB 042 l.79 */
     armeQuiEntrave?: string;
+    /** L'objet qui a posé ce pion, que son antidote retire (`leverLEffetDurable`) ; sans suite propre. CRB 040 l.5-7 */
+    source?: EffectSource;
   })[];
   /** id de l'État (slug d'etats.json) — ≠ libellé (résolu à l'affichage via `conditionLabel`). */
   id: ConditionId;

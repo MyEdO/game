@@ -1,7 +1,7 @@
 /**
  * LES GESTES D'UN OBJET (#3328) — ce qu'un porteur peut faire d'un de ses objets depuis sa fiche, chaque geste écrit en
  * verbe du noyau, et ce qui le ferme maintenant : le porter (`equiperLObjet`), le tenir dans une main du set désigné ou actif
- * (`garnirLaPanoplie`), le ranger dans un contenant ou l'en sortir (`rangerLObjet`), le donner à un porteur à ses côtés
+ * (`garnirLaPanoplie`), le ranger dans un contenant ou l'en sortir (`rangerLObjet`), y verser une dose de poison (`verserLaDose`), le donner à un porteur à ses côtés
  * (`transmettreLObjet`), le poser au sol (`poserLObjet`), l'utiliser (`utiliserLObjet`), l'évaluer ou le détecter (`evaluerLObjet`). Chaque refus est le verdict
  * que le verbe applique. Lecteur PUR, lu par la fiche de personnage et par les
  * hôtes du noyau (`hote/ecran.ts`). Prendre un set d'armes (`prendreLaPanoplie`) s'offre par `gesteDeLaPanoplie`.
@@ -13,12 +13,12 @@ import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { ItemInstance, Main } from '../engine/types';
 import { canStow, isWearable, itemLabel } from '../engine/items';
 import { possessionLabel } from '../engine/possession';
-import { consommableDe } from '../engine/consumables';
+import { attendUnPoison, consommableDe } from '../engine/consumables';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { carriersColocated } from '../engine/cargo';
 import { resolveCarrier, porteurLocalise, type Carrier } from './monde/carrier';
 import { refusDInventaire } from './verrousDeFiche';
-import { refusDePorter, refusEmplacementDeMain } from './partyFlow';
+import { dosesAVerser, refusDePorter, refusDeVerser, refusEmplacementDeMain } from './partyFlow';
 import { refusDeConsommer } from './consumableFlow';
 import { refusDEvaluation } from './merchantFlow';
 import { dayIndex } from '../engine/clock';
@@ -46,6 +46,8 @@ export interface GestesDeLObjet {
   mains: { set: string; main: MainDuSet; secondaire: MainDuSet } | null;
   /** Un objet en vrac qui tient dans un contenant du porteur (`canStow`) : chacun de ces contenants. */
   ranger: GesteAChoix<ItemInstance> | null;
+  /** Un solvant d'un héros qui attend son poison (`attendUnPoison`) : chacune des doses qu'il porte (`dosesAVerser`). ZI 13 l.548 */
+  verser: GesteAChoix<ItemInstance> | null;
   /** Un objet rangé dans un contenant. */
   sortir: GesteFermable | null;
   /** Chacun des autres porteurs à ses côtés (`carriersColocated`) : héros hors scène (`herosHorsScene`), possessions intactes. */
@@ -77,7 +79,8 @@ export function gestesDeLObjet(
   const cat = catalogueDu(s);
   const sur = (verbe: GesteDuNoyau['verbe'], args: unknown[], refus: string | null = null): GesteFermable => ({ geste: { verbe, args }, refus: refusDit(verrou, cat) ?? refus });
   const hero = porteur.kind === 'heros' ? porteur.hero : null;
-  const consommable = consommableDe(it, objetDuNarratif(s.campaignNarratif, cat), cat);
+  const resoudre = objetDuNarratif(s.campaignNarratif, cat);
+  const consommable = consommableDe(it, resoudre, cat);
   const contenants = it.container || it.inside ? [] : items.filter((i) => i.container && canStow({ items }, it, i.uid, cat));
   const ici = porteurLocalise(s, porteur);
   const porteurs: Carrier[] = [
@@ -98,6 +101,7 @@ export function gestesDeLObjet(
     porter: isWearable(it, cat) && !consommable ? { ...sur('equiperLObjet', [uid, !it.equipped], hero && !it.equipped ? refusDit(refusDePorter(hero, uid, cat), cat) : null), porte: it.equipped } : null,
     mains: set ? { set: set.id, main: main('main'), secondaire: main('secondaire') } : null,
     ranger: contenants.length ? { refus: verrou, choix: contenants.map((c) => ({ cible: c, libelle: itemLabel(c, cat), geste: { verbe: 'rangerLObjet', args: [uid, c.uid] } })) } : null,
+    verser: hero && attendUnPoison(it, resoudre) ? { refus: verrou ?? refusDeVerser(hero, it, undefined, resoudre), choix: dosesAVerser(hero, it, resoudre).map((d) => ({ cible: d, libelle: itemLabel(d, cat), geste: { verbe: 'verserLaDose', args: [uid, d.uid] } })) } : null,
     sortir: it.inside ? sur('rangerLObjet', [uid, null]) : null,
     donner: porteurs.length ? { refus: verrou, choix: porteurs.map((c) => {
       const [id, libelle] = porteurDit(c);

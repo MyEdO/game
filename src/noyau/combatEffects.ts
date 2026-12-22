@@ -36,7 +36,7 @@ import type {
 import { WORLD_STEP_OWNER, type PorteurDuFlow } from './pendings';
 import { ouvrirDialogue } from './dialogue';
 import { revealToStep } from './revealStep';
-import { Combatant, type Difficulty, type DiseaseExposure, type LigneDeSource, type ModLine } from '../engine/types';
+import { Combatant, type Difficulty, type DiseaseExposure, type EffectSource, type LigneDeSource, type ModLine } from '../engine/types';
 import { RULE_REF } from '../engine/ruleRefs';
 import { battleRng } from './battleRng';
 import { d10, d100, type RNG } from '../engine/dice';
@@ -700,7 +700,7 @@ function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEffect[])
 export function scheduleDelayedOps(
   get: Get, set: SetFn, target: Combatant,
   op: Extract<import('../engine/ops').GameOp, { op: 'delayed' }>,
-  base: { now: number; label?: string; catalogue?: Catalogue },
+  base: { now: number; label?: string; source?: EffectSource; catalogue?: Catalogue },
   cible: Pick<EffectOp, 'on' | 'heroId'> = { on: 'heros', heroId: target.id },
 ): void {
   const rng = battleRng();
@@ -717,6 +717,7 @@ export function scheduleDelayedOps(
     effet: {
       type: 'ops', ...cible, ops: op.ops,
       ...(base.label ? { label: base.label } : {}),
+      ...(base.source ? { source: base.source } : {}),
       ...(forMin > 0 ? { untilTime: executeAt + forMin } : {}),
     },
   };
@@ -807,7 +808,7 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
     onChoixDeTrait: crochetDuChoixDeTrait(get, set),
   }, e);
   const maintenant = reporterALaProchaineAventure(get, set, c.id, e.ops, ctx);
-  for (const o of maintenant) if (o.op === 'delayed') scheduleDelayedOps(get, set, c, o, { now, label: ctx.label, catalogue });
+  for (const o of maintenant) if (o.op === 'delayed') scheduleDelayedOps(get, set, c, o, { now, label: ctx.label, source: ctx.source, catalogue });
   const rest = maintenant.filter((o) => o.op !== 'delayed');
   if (!rest.length) return [];
   // CANAL op → applier (#1508) : les dés que ces ops DEMANDENT (`demandesDeDes`) passent par la porte
@@ -1483,11 +1484,11 @@ const reactionAuStatutActive = (statut: ReturnType<typeof statutDuTest>, cat: Ca
 
 /** Les voies du Test `test` : sa Compétence ou sa Caractéristique, puis chacune de ses voies au choix (`ou`), le Savoir
  *  du lieu (`duTrajet`) déplié en un Savoir par spécialisation `savoirs` du trajet (`TrajetEnLecture.savoirs`), chacune
- *  le sujet complet de son jet. EDOC 08 l.27, l.163 */
-export function voiesDuTestDeScene(test: Pick<FlowTest, 'skill' | 'characteristic' | 'ou'>, savoirs: readonly string[]): SujetDuJet[] {
-  return [{ skill: test.skill, characteristic: test.characteristic }, ...(test.ou ?? []).flatMap(({ duTrajet, skill, characteristic }) => (duTrajet
+ *  le sujet complet de son jet, à sa Difficulté quand elle en déclare une. EDOC 08 l.27, l.163 ; CRB 040 l.5 */
+export function voiesDuTestDeFlux(test: Pick<FlowTest, 'skill' | 'characteristic' | 'ou'>, savoirs: readonly string[]): (SujetDuJet & Pick<FlowTest, 'difficulty'>)[] {
+  return [{ skill: test.skill, characteristic: test.characteristic }, ...(test.ou ?? []).flatMap(({ duTrajet, skill, characteristic, difficulty }) => (duTrajet
     ? savoirs.map((savoir) => ({ skill: { id: garanti(skill, 'duTrajet', 'Compétence de la voie du trajet').id, spec: savoir }, characteristic: undefined }))
-    : [{ skill, characteristic }]))];
+    : [{ skill, characteristic }]).map((voie) => (difficulty ? { ...voie, difficulty } : voie)))];
 }
 
 /** Les sources du Test à la vue des cases `regarde` pour `acteur`, qui les regarde de sa case (`caseDuRegard`) : aucune
@@ -1526,14 +1527,18 @@ function preparerLeTestDeScene(
   if (imposed && !admis(imposed)) return undefined;
   // Sous `parmi` (la `gate` jugée par héros) comme sous un sujet imposé, la décision se lit sur chaque testeur, seul.
   // MDG 15 l.197 ; LDB 23 l.197
-  const commune = parmi || imposed ? undefined : resoudreFlowTest(spec, { cc, groupe: s.party, catalogue: cat });
-  if (commune && !commune.joue) return undefined;
-  const decisionDe = (acteur: Combatant) => commune
-    ?? resoudreFlowTest(spec, { cc: ccDuTesteur(cc, acteur, cat), ...(imposed ? { sujet: imposed } : {}), groupe: s.party, catalogue: cat });
+  const parTesteur = !!parmi || !!imposed;
+  const decisionDe = (acteur: Combatant, voie: FlowTest = spec) => resoudreFlowTest(voie, parTesteur
+    ? { cc: ccDuTesteur(cc, acteur, cat), ...(imposed ? { sujet: imposed } : {}), groupe: s.party, catalogue: cat }
+    : { cc, groupe: s.party, catalogue: cat });
+  if (!parTesteur && !resoudreFlowTest(spec, { cc, groupe: s.party, catalogue: cat }).joue) return undefined;
   const membres = groupeEnJeu(s).filter(admis);
   const acteurDe = (id: string): Combatant => garanti(imposed?.id === id ? imposed : membres.find((c) => c.id === id), id, 'candidat du Test de scène');
   // EDOC 08 l.27, l.163
-  const voies = voiesDuTestDeScene(spec, cc.monde?.trajet?.savoirs ?? []).map((sujet) => ({ test: { ...spec, ...sujet } }));
+  const voies = voiesDuTestDeFlux(spec, cc.monde?.trajet?.savoirs ?? []).map((sujet) => {
+    const test = { ...spec, ...sujet };
+    return { test, difficulty: (acteur: Combatant) => decisionDe(acteur, test).difficulty };
+  });
   const { regarde } = spec;
   const groupe = candidatsDuTest({
     membres,

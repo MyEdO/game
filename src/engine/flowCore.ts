@@ -106,6 +106,8 @@ export interface EffectOp {
   untilTime?: number;
   /** Libellé de SOURCE des ActiveEffect posés (nom du consommable) — baké avec `untilTime` (même raison). */
   label?: string;
+  /** Entité SOURCE des ActiveEffect posés (le consommable, l'origine d'une op `delayed`), bakée avec `label` (même raison). */
+  source?: EffectSource;
   /** DURÉE en jours des effets durables, TIRÉE une fois à l'application de la feuille puis bakée en
    *  `untilTime` (exclusive de lui) par l'exécuteur qui la résout (handler de scène `ops`). MDG 15 l.211-212, l.233-234 */
   pendantJours?: Formula;
@@ -120,16 +122,17 @@ export interface CibleDeRole { role: { id: Id<'crewRole'> } }
 export interface CibleDeVolontaires { volontaires: string }
 
 /** OpsCtx d'une FEUILLE EffectOp : le contexte de l'appelant SURCHARGÉ par les champs bakés de la feuille
- *  (`untilTime` → durée d'horloge, `label` → source). SOURCE UNIQUE — tous les exécuteurs d'EffectOp
+ *  (`untilTime` → durée d'horloge, `label` et `source` → provenance). SOURCE UNIQUE — tous les exécuteurs d'EffectOp
  *  (handler de scène `ops`, `runCombatFlow`, `runPureFlowLines`, runner de consommable) DOIVENT l'appliquer,
  *  sinon une branche suspendue perdrait sa durée (charMod permanent au lieu de « 2d10 minutes »). */
-export function leafOpsCtx<C extends { defaultUntilTime?: number; label?: string }>(base: C, e: EffectOp): C {
+export function leafOpsCtx<C extends { defaultUntilTime?: number; label?: string; source?: EffectSource }>(base: C, e: EffectOp): C {
   if (e.pendantJours != null) throw new Error(`EffectOp${e.label ? ` « ${e.label} »` : ''} : \`pendantJours\` non résolu — seul le handler de scène \`ops\` le tire et le bake en \`untilTime\`.`);
-  if (e.untilTime == null && e.label == null) return base;
+  if (e.untilTime == null && e.label == null && e.source == null) return base;
   return {
     ...base,
     ...(e.untilTime != null ? { defaultUntilTime: e.untilTime } : {}),
     ...(e.label != null ? { label: e.label } : {}),
+    ...(e.source != null ? { source: e.source } : {}),
   };
 }
 
@@ -1060,6 +1063,9 @@ export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, valeur, diffic
     }
     if (op.op === 'suppressSymptom' && designeLArgument(op.symptom)) {
       return arg === undefined ? null : { ...op, symptom: { id: arg } };
+    }
+    if (op.op === 'leverLEffetDurable' && op.origine && designeLArgument(op.origine)) {
+      return arg === undefined ? null : { ...op, origine: { id: arg } };
     }
     if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
       return valeur === undefined ? null : { ...op, amount: valeur };

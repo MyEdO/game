@@ -49,7 +49,7 @@ export {
   priestCult,
   probabiliteDeReussite,
   testSkillLabel,
-  voiesDuTestDeScene,
+  voiesDuTestDeFlux,
   formatMoney,
   fromBrass,
   prixDAchat,
