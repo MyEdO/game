@@ -30,6 +30,9 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { t } from '../i18n';
 import { nomEnVue } from './visionDuGroupe';
+import { nomDuLieu } from './worldMap';
+import { etablissementDe } from '../engine/factions';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { PlayerText } from '../i18n/playerText';
 import { refusDit } from './codex/refus';
 
@@ -72,10 +75,12 @@ export interface HerosDInterlude {
 
 /** L'interlude ouvert : sa durée en semaines, l'événement régional (`null` sans table régionale ou tant que son dé n'est
  *  pas tombé), les échoppes du lieu à la phase des achats, ses héros, ses dépôts en banque et ce qui serait
- *  gaspillé à la clôture (`null` hors des Activités ou sans perte). LDB 23 l.15 */
+ *  gaspillé à la clôture (`null` hors des Activités ou sans perte), et les établissements qui y perdraient un niveau, chacun
+ *  au nom de sa sorte et de son lieu (`entretiensManques`). LDB 23 l.15 ; DSLF 058 l.7 */
 export interface InterludeEnVue {
   semaines: number; regional: { id: string; nom: string } | null;
   achats: (GesteDInterlude & { id: string })[] | null; heros: HerosDInterlude[]; depots: DepotEnVue[]; gaspille: Money | null;
+  entretiensManques: { sorte: string; lieu: PlayerText }[];
 }
 
 type Etat = Pick<Jeu, 'interlude' | 'party' | 'bank' | 'compagnies' | 'compagnieDuGroupe' | 'massBattle' | 'favors' | 'worldMap' | 'entreprises'> & Partial<CatalogueDeLaPartie>;
@@ -186,10 +191,14 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
   const itl = s.interlude;
   if (!itl || fenetreDuJeu(s)?.cle !== 'interlude') return null;
   const cat = catalogueDu(s);
-  const gaspille = itl.phase === 'activities' ? devisDeCloture({ ...s, interlude: itl }).gaspille : null;
+  const devis = itl.phase === 'activities' ? devisDeCloture({ ...s, interlude: itl }) : null;
   return {
     semaines: itl.weeks,
-    gaspille: gaspille ? fromBrass(gaspille) : null,
+    gaspille: devis?.gaspille ? fromBrass(devis.gaspille) : null,
+    entretiensManques: (devis?.entretiensManques ?? []).map((ref) => ({
+      sorte: refLabel('lieuxServices', garanti(etablissementDe(s.worldMap, ref), ref.lieu, 'établissement sans entretien').kind, undefined, cat),
+      lieu: nomDuLieu(s.worldMap, ref.lieu),
+    })),
     regional: itl.regional?.roll == null ? null : evenementDe(itl.regional.tableId, itl.regional.roll, cat),
     achats: itl.phase === 'achats' ? echoppesDInterlude(s).map((echoppe) => ({
       ...echoppe, cout: null, refus: refusDit(refusDeDecisionDeGroupe(s), cat) ?? echoppe.refus,
