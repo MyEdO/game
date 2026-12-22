@@ -27,7 +27,7 @@ func _initialize() -> void:
 ## de ses matériaux (`MontageDeComposition.MATERIAUX`) compressée (`compressee`), empaquetée et enregistrée sous `chemin`
 ## telle que Godot la charge (`MontageDeComposition._paquet_charge`) ; une erreur à `recueil` si elle ne se lit pas ou ne
 ## s'enregistre pas. La source de compression d'une texture (`Image.CompressSource`) est celle de l'import de textures
-## de Godot (`editor/import/resource_importer_texture.cpp`, `compress/channel_pack` à son défaut, Godot 4.7-stable).
+## de Godot (`editor/import/resource_importer_texture.cpp`, `compress/channel_pack` à son défaut, Godot 4.8-stable).
 static func fabriquer(id: String, octets: PackedByteArray, chemin: String, recueil: Array[String]) -> void:
 	var scene := MontageDeComposition.scene_lue(id, octets, recueil)
 	if scene == null:
