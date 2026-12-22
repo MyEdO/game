@@ -1793,6 +1793,12 @@ export function displayStep(spec: DisplaySpec): BuiltCascadeStep {
   } as BuiltCascadeStep;
 }
 
+/** CONSTRUCTEUR d'étape de COUTURE : du monde, rien à lire, tirer ni choisir ; son applier insère la suite de la séquence,
+ *  et une étape qu'il ouvre peut prendre la main avant la suivante. MyEdO/game#7557 */
+export function coutureStep(spec: Pick<DisplayBase, 'id' | 'kind' | 'label' | 'icon' | 'meta'>): BuiltCascadeStep {
+  return { ...displayStep({ ...spec, worldOwner: true }), couture: true };
+}
+
 /** DÉCLARATION d'un dé à SEUIL en ÉTAPE (#1426) — le nombre visé, ce qui se joue, son possesseur. */
 interface WorldStepBase {
   id: string;

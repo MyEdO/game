@@ -2163,6 +2163,21 @@ export function franchirLeTirageDOuverture(get: Get, set: Set): void {
   const p = get().pendingCascade;
   const cur = p?.participants[p.cursor];
   if (!cur || !(cur.result || cur.de?.result) || surfaceOf(get, porteurDe(cur))) return;
+  franchirLEtape(get, set);
+}
+
+/** Valide l'étape de couture (`CascadeStep.couture`) où se tient le curseur, puis celle qui la suit, tant qu'il s'y tient :
+ *  à la fin de chaque appel de la partie (`creerPartie`). MyEdO/game#7557 */
+export function franchirLesCoutures(get: Get, set: Set): void {
+  const surUneCouture = () => {
+    const p = get().pendingCascade;
+    return !!p?.participants[p.cursor]?.couture;
+  };
+  while (surUneCouture()) franchirLEtape(get, set);
+}
+
+/** Valide l'étape au curseur ; allée au bout, le dénouement de la séquence passe par la clôture de cascade. */
+function franchirLEtape(get: Get, set: Set): void {
   const done = advanceCascade(get, set);
   if (done) clotureDeCascade(done);
 }
