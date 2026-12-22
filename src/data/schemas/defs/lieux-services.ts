@@ -41,6 +41,12 @@ const doc = document(
     /** Les niveaux où se développe un établissement de cette sorte, le niveau k au rang k − 1 ; l'établissement part du
      *  niveau 0, sa sorte et ce qu'il écrit. */
     niveaux: niveauxDEtablissementSchema.optional(),
+    /** Un établissement de cette sorte bâti en partie est le bien du héros qui le bâtit (`batir`) : il le tient, seule son
+     *  Activité le développe, et il disparaît en perdant son niveau 1. DSLF 058 l.5 ; DSLF 059 l.5, l.15-21 */
+    bienDeHeros: z.literal(true).optional(),
+    /** L'Activité que le héros qui tient un établissement de cette sorte doit prendre à chaque interlude, dans sa ville ;
+     *  sans elle, l'établissement perd un niveau à la clôture (`entretiensManques`). DSLF 058 l.7 */
+    entretien: ref('activity').optional(),
     /** Une structure de cette sorte peut être détruite à la place d'une autre qu'une op `detruireDesStructures` détruit, au
      *  choix du joueur (`noyau/developpement.ts`). Lustria 86 l.48 */
     detruiteALaPlace: z.literal(true).optional(),
@@ -62,6 +68,8 @@ const doc = document(
     couchages: { label: 'Couchages d’auberge', hint: 'Couchages et repas vendus par défaut par un établissement de ce type' },
     offres: { label: 'Offres', hint: 'Ce que tout établissement de ce type offre au groupe' },
     niveaux: { label: 'Niveaux', hint: 'Les niveaux où se développe un établissement de ce type, du premier au dernier' },
+    bienDeHeros: { label: 'Bien d’un héros', hint: 'Le héros qui bâtit un établissement de cette sorte le tient et le développe par son Activité' },
+    entretien: { label: 'Entretien', hint: 'L’Activité que son héros prend à chaque interlude, sans quoi l’établissement perd un niveau' },
     detruiteALaPlace: { label: 'Détruite à la place', hint: 'Le joueur peut la détruire à la place d’une structure qu’un événement détruit' },
     siege: { label: 'Siège', hint: 'Qui tient un établissement de cette sorte en fonction dirige le lieu, tant que la condition y est vraie' },
     creanciers: { label: 'Créanciers', hint: 'Les créanciers au choix des héros qui empruntent sur le crédit d’un niveau', texte: { regime: 'designation' } },
