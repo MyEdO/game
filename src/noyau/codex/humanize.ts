@@ -21,6 +21,7 @@ import { avecSigne } from '../../lib/avecSigne';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Condition, EffectOp, PartySelector } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
+import { donneDuTalentSchema } from '../../data/schemas/defs/talents';
 import {
   armeAdverseSchema,
   marqueurDeGroupeSchema,
@@ -79,7 +80,7 @@ import { axesImposes, seaWeatherLabel } from '../../engine/seaWeather';
 import { shipLocationLabel } from '../../engine/shipCritical';
 import { findSeaHazard, findWhirlpool } from '../../engine/seaPerils';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { coeurDeLaPartie, entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { marqueDeLaSorte, sourcesDuCatalogue } from '../../engine/croissances';
 import { qualityRefLabel, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { findFallTable } from '../../data/schemas/catalogue/shipCriticals';
@@ -1152,6 +1153,22 @@ export function humanizeSansObjet(r: RaisonSansObjet | FaitDeDureeDeMaladie, nam
   return 'motif' in r ? sansObjetDuFlux(r, name, cat) : sansObjetDeLOp(r, name, cat);
 }
 
+/** Ce que la ligne « Tests » `test` d'un Talent donne, une phrase par Test visé ; `null` quand elle ne donne rien
+ *  d'autre que son DR. CRB 021 l.5, l.530, l.680 */
+export function humanizeDonneDuTest(test: EntreeDuDataset<'talents'>['test'] | undefined, etats: readonly EtatDeclare[], cat: Catalogue): string | null {
+  const phrases = (test?.matches ?? []).flatMap((m) => (m.donne ? [t('codex.donneDuTest', {
+    donne: libelleDeValeur(donneDuTalentSchema, m.donne),
+    quoi: testSkillLabel(m, cat) ?? refLabel('talents', { id: 'resistance', spec: m.menace }, undefined, cat),
+    precision: [
+      ...(m.sauf ? [t('codex.donneDuTest.sauf')] : []),
+      ...(m.contexte ? [libelleDeValeur(contexteDeTestSchema, m.contexte)] : []),
+      ...(m.when ? [humanizeCondition(m.when, etats, false, cat)] : []),
+      ...(m.jusqua ? [t('codex.donneDuTest.jusqua', { difficulte: libelleDeDifficulte(m.jusqua, coeurDeLaPartie(cat)) })] : []),
+    ].map((p) => `, ${p}`).join(''),
+  })] : []));
+  return phrases.length ? phrases.join(' ; ') : null;
+}
+
 /** Le libellé de la rangée d'intermède `rangee`, sinon l'Événement générique. LDB 22 l.5 */
 export const libelleDeLEvenement = (rangee?: CodexTarget, cat: Catalogue = catalogueDuProcessus()): PlayerText =>
   rangee ? refLabel(rangee.category, { id: rangee.id }, undefined, cat) : t('if.eventGeneric');
@@ -1202,6 +1219,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
 /** La phrase d'un Effet, d'un événement tiré ou d'une étape resté sans objet (`humanizeSansObjet`). */
 function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: PlayerText, cat: Catalogue): string {
   switch (r.motif) {
+    case 'dispenseDuTest': return t('sansObjet.dispenseDuTest', { name, talent: refLabel('talents', { id: r.talent }, undefined, cat) });
     case 'sansRecuperation': return t('sansObjet.sansRecuperation', { name, raison: fragmentDeRecuperation(r.cause) });
     case 'critiqueEcartee': return r.cause === 'vehiculeRoutier' ? t('cf.coqueSansCritique', { name }) : t('cf.critiqueImpenetrable', { name, loc: locationLabel(r.localisation, r.forme) });
     case 'imparfaiteAbsorbee': return r.par ? t('sansObjet.imparfaiteEvitee', { name, source: libelleDeLEntite(r.par, cat) }) : t('cf.composanteAbsorbe', { name });

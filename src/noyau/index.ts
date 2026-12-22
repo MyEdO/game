@@ -705,7 +705,7 @@ export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, referenceDuSujet, type 
 export { tonDuFait } from './recapLine';
 export { fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
 export { fenetreDIncantation, type FenetreDIncantation, type IssueDuLancer } from './fenetreDIncantation';
-export { fenetreDuSoin, fenetreDuDRDuSoin } from './soin';
+export { fenetreDuSoin } from './soin';
 export { difficultyText } from './difficultyText';
 export { fenetreDeDefense } from './fenetreDeDefense';
 export {

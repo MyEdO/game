@@ -672,6 +672,32 @@ Chaque Talent du chapitre 021 dont le texte donne l'Advantage à un Test, avec s
 | *Trapper* | « You gain Advantage on Set Trap Tests. » | `CRB 021 l.696` |
 | *Tunnel Fighter* | « You gain Advantage on Stealth (Underground) Tests, and can easily tell how far you have travelled underground and roughly how deep beneath the surface you are. » | `CRB 021 l.704` |
 
+### Talents qui donnent le dé des unités
+
+Chaque Talent du chapitre 021 dont le texte offre, sur un Test réussi, le DR ou le dé des unités, avec sa phrase.
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Attractive* | « When you successfully use Charm to influence those attracted to you, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.55` |
+| *Master of Disguise* | « Furthermore, when you successfully use the Entertain (Acting) Skill, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.410` |
+| *Master Tradesman (Trade)* | « When you successfully use this Skill, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.418` |
+| *Numismatics* | « When you successfully make an Evaluate Test to determine the value of an item, you may use either the rolled SL or the value of your units die. » | `CRB 021 l.448` |
+| *Old Salt* | « When you successfully use the Row or Sail Skill on the ocean, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.452` |
+| *Schemer* | « When you successfully use Gossip or Lore (Politics), you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.558` |
+| *Strong Legs* | « When you successfully use the Athletics Skill to sprint or leap, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.648` |
+| *Surgery* | « When you successfully use the Heal Skill outside of combat, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.680` |
+| *Tower of Memories* | « When you successfully use the Lore Skill, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.692` |
+| *Waterman* | « When you successfully use the Row or Sail Skill on a river or lake, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.732` |
+
+### Talents qui dispensent d'un Test
+
+Les Talents du chapitre 021 qui dispensent d'un Test selon sa Difficulté ou ses conditions, avec leur phrase.
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *River Guide* | « You need not Test to navigate dangerous waters unless the Difficulty is Difficult (-1 SL) or lower. If you also have the appropriate Lore (Local) Skill, you never need to Test — you are assumed to know a safe route. » | `CRB 021 l.530` |
+| *Sea Legs* | « Under normal conditions, you need never Test to see if you become seasick, and you gain Advantage on Tests to avoid it should the GM require one. » | `CRB 021 l.562` |
+
 ### Le `lose Advantage` résiduel du livre, et la clause d'Appendix I qui le réécrit
 
 Le CRB porte **une** occurrence de `lose Advantage` — recensement exhaustif :

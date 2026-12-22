@@ -278,6 +278,8 @@ import type { PlayerText } from '../i18n/playerText';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
+import { talentQuiDispense } from '../engine/talentsPossedes';
+import { conditionsTenues } from './soldeDuJet';
 import {
   entreeDeCompte,
   entreeDeConsequencePerdue,
@@ -1865,19 +1867,29 @@ function buildBarrelSteps(get: Get, set: Set, sea: SeaVoyageState, vessel: Campa
 const isElfSpecies = (species: string | undefined, cat: Catalogue): boolean => groupsFor({ speciesId: species }, cat).includes('elfe');
 
 /** Une bande par forme du mal de mer, chacune de sa maladie (`meta.diseaseId`) : le premier voyage contracte
- *  `mal-de-mer`, le mauvais temps `mal-de-mer-temporaire`. MDG 14 l.215-220 */
-function buildSeasicknessSteps(get: Get, sea: SeaVoyageState): BuiltCascadeStep[] {
+ *  `mal-de-mer`, le mauvais temps `mal-de-mer-temporaire`. Le héros qu'un Talent dispense n'y a pas de rangée, et le
+ *  journal le dit. MDG 14 l.215-220 ; CRB 021 l.562 */
+function buildSeasicknessSteps(get: Get, set: Set, sea: SeaVoyageState): BuiltCascadeStep[] {
   const { party, catalogue } = get();
   const forces = windForces(catalogue);
   const badWeather = forces.indexOf(sea.weather.vent) >= forces.indexOf('vent-violent');
-  const bande = (id: string, label: PlayerText, diseaseId: string): BuiltCascadeStep | undefined => buildBand(get, {
-    id, kind: 'mer-mal-de-mer', label,
-    stake: stakeRef('voyage', 'mer-mal-de-mer', { values: { disease: refLabelDuCatalogue('maladies', { id: diseaseId }, undefined, catalogue) } }, catalogue),
-    difficulty: difficulteDeContraction(diseaseId, catalogue),
-    meta: { diseaseId },
-    porteurs: party.filter((h) => !h.dead && !isElfSpecies(h.species, catalogue) && expositionDue(h, diseaseId, dayIndex(get().gameTime), catalogue))
-      .map((h) => ({ actor: h, ligne: ligneDeContraction(h, diseaseId, catalogue), menace: 'maladie' })),
-  });
+  const contexte = badWeather ? 'tempeteEnMer' as const : 'premierJourEnMer' as const;
+  const bande = (id: string, label: PlayerText, diseaseId: string): BuiltCascadeStep | undefined => {
+    const difficulty = difficulteDeContraction(diseaseId, catalogue);
+    const porteurs = party.filter((h) => !h.dead && !isElfSpecies(h.species, catalogue) && expositionDue(h, diseaseId, dayIndex(get().gameTime), catalogue)).flatMap((h) => {
+      const ligne = ligneDeContraction(h, diseaseId, catalogue);
+      const test = { ...ligne.test, contexte, menace: 'maladie' as const };
+      const talent = talentQuiDispense(h, test, difficulty, conditionsTenues(get()), catalogue);
+      if (!talent) return [{ actor: h, ligne: { ...ligne, test }, menace: test.menace }];
+      tell(get, set, [entreeDeSansObjet(nomDe(h), { motif: 'dispenseDuTest', talent })]);
+      return [];
+    });
+    return buildBand(get, {
+      id, kind: 'mer-mal-de-mer', label,
+      stake: stakeRef('voyage', 'mer-mal-de-mer', { values: { disease: refLabelDuCatalogue('maladies', { id: diseaseId }, undefined, catalogue) } }, catalogue),
+      difficulty, meta: { diseaseId }, porteurs,
+    });
+  };
   const out: BuiltCascadeStep[] = [];
   if (sea.daysAtSea === 0) pousseSi(out, bande('mer-mal-de-mer-premier', t('sv.seasickFirst'), 'mal-de-mer'));
   if (badWeather) pousseSi(out, bande('mer-mal-de-mer-tempete', t('sv.seasickStorm'), 'mal-de-mer-temporaire'));
@@ -1972,7 +1984,7 @@ export function continueSeaDayAfterCascade(get: Get, set: Set): void {
   // mer (l.211-222, `buildSeasicknessSteps`) + Scorbut (l.230, `buildScurvySteps`). Chaque règle porte
   // son `kind` VÉRIDIQUE — la surface de la journée se dérive des étapes elles-mêmes, plus d'un `kind`
   // de convenance qui en clé trois (#1479).
-  const diseaseSteps: BuiltCascadeStep[] = [...buildBarrelSteps(get, set, sea, vessel0), ...buildSeasicknessSteps(get, sea), ...buildScurvySteps(get, set)];
+  const diseaseSteps: BuiltCascadeStep[] = [...buildBarrelSteps(get, set, sea, vessel0), ...buildSeasicknessSteps(get, set, sea), ...buildScurvySteps(get, set)];
   if (diseaseSteps.length) {
     const resolues = openSequence(get, set, { title: 'Entretien — Maladies', icon: 'medical/infection', purpose: 'seaScorbut', steps: diseaseSteps });
     if (!resolues) return; // fenêtre ouverte : clôture reprise par `dispatchCascadeDone` (`combatSlice.ts`) → `continueSeaDayAfterScorbut`

@@ -1300,6 +1300,8 @@ export type RaisonSansObjet =
   | { op: 'perilDeMer'; peril: string; evitePar: PlayerText }
   /** Le navire hostile ne juge pas le navire de campagne vulnérable, et passe son chemin. MDG 15 l.150-151, l.171-173 */
   | { op: 'navireHostile' }
+  /** Le Talent `talent` dispense du Test. CRB 021 l.530, l.562 */
+  | { motif: 'dispenseDuTest'; talent: string }
   /** Le repos ne rend aucune Blessure (`refusDeRecuperation`). LDB 16 l.74, l.105 ; LDB 18 l.338 */
   | { motif: 'sansRecuperation'; cause: MotifDeRefusDeRecuperation }
   /** La Blessure critique écartée : un véhicule routier n'en subit pas (EDOC 07 l.334), ou l'armure Impénétrable de la

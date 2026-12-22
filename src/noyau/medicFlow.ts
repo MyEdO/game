@@ -10,7 +10,6 @@
  * joue par `jetLancer('soins')`. Acte PAYANT (PNJ `medicalAid`, LDB 75 : l'aide médicale se paie à l'acte, 4-6
  * pistoles) : débit au lancer ; arrêter une opération jamais commencée rembourse.
  */
-import { drDuSoin } from './drDuSoin';
 import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { locationLabel, type Combatant } from '../engine/types';
 import type { IdDePlaieDeLOperation } from './designations';
@@ -182,7 +181,7 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, deMalad
     set({ pendingSurgery: null, medic: { ...m, surgery: undefined } });
     return finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
   }
-  const sl = drDuSoin(ps);
+  const { sl } = ps;
   const roll = garanti(ps.roll, ps.healerId, 'jet de la passe');
   // LDB 12 l.170-185 ; CRB 076 l.111
   const { total: cum, echoue } = extendedTestStep(sg.cumDR, { success: ps.success, sl, isDouble: isDoubleRoll(roll) }, sg.drCible, getTestPolicy(get().catalogue));
@@ -402,7 +401,7 @@ export function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladress
   const pansement = porteur && structuredClone(porteur);
   const panse = !!pansement && retirerUnBandage(pansement, log, { entite: entiteDAction('soins')! }, st.catalogue);
   const params = { test: ph.test, bandages: panse, roll: ph.roll };
-  const dr = drDuSoin(ph);
+  const dr = ph.sl;
   if (ph.mode === 'blessures') {
     const r = resolveWoundsHeal(target, ph.intBonus, dr, ph.success, battleRng(), dayIndex(st.gameTime), params, st.catalogue, deMaladresse);
     log.push(...r.log);

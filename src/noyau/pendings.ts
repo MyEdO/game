@@ -2473,8 +2473,6 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
  *  (combat ⇄ groupe, cf. combatOrParty). `intBonus` figé à l'ouverture. La CHIRURGIE n'est pas un
  *  mode de pendingHeal : c'est une opération « armée » sur l'infirmerie (noyau/medicFlow). */
 export interface PendingHeal extends Pick<CibleMesuree, 'sources'> {
-  /** Dé dont le joueur retient les unités au lieu du DR. CRB 021 l.680 */
-  unitesDuJet?: number;
   healerId: string;
   healerName: PlayerText;
   targetId: string;
@@ -2505,8 +2503,6 @@ export interface PendingHeal extends Pick<CibleMesuree, 'sources'> {
 
 /** CRB 038 l.27+88 ; LDB 10 l.184. Le Test simple n’a pas de cumul. */
 export interface PendingSurgery extends PendingBase, Pick<CibleMesuree, 'sources'> {
-  /** Dé dont le joueur retient les unités au lieu du DR. CRB 021 l.680 */
-  unitesDuJet?: number;
   test?: TestDeSoin;
   healerId: string; // chirurgien (héros → influence ; PNJ → no-op)
   targetId: string; // patient opéré
