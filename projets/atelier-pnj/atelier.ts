@@ -46,6 +46,7 @@ import {
   brouillonALaDivinite,
   divinitesDeLaCarriere,
   diviniteDuTalentDeCarriere,
+  diviniteDuTalentDePriere,
   ficheDeHerosDuBrouillon,
   ficheDuCombattant,
   ficheEditee,
@@ -274,13 +275,13 @@ export const profilDeLEspece = (espece: string): string | undefined =>
   profilsDuBestiaire().find((p) => especesDuProfil(personnageDuProfil(p.id)).some((x) => x.id === espece))?.id;
 
 /** Un personnage créé façon PJ : le brouillon entier de sa création, que sa fiche suit, et sa divinité quand son Talent
- *  de carrière ne la porte pas (`brouillonALaDivinite`). MyEdO/game#7427 ; MyEdO/game#6622 */
+ *  de carrière ne la nomme pas elle-même (`brouillonALaDivinite`). MyEdO/game#7427 ; MyEdO/game#6622 */
 export interface BrouillonSuivi { brouillon: CreatorDraft; divinite?: string }
 
 /** La fiche de héros du brouillon `d` au parcours `carrieres` (`ficheDeHerosDuBrouillon`), sous la divinité `divinite`
- *  si son Talent de carrière n'en porte pas (`selectionDeLaDivinite`). MyEdO/game#6622 */
+ *  donnée à part (`selectionDeLaDivinite`). MyEdO/game#6622 */
 export const ficheALaDivinite = (d: CreatorDraft, carrieres: Parcours, divinite: string | undefined) =>
-  ficheDeHerosDuBrouillon(d, carrieres, catalogue(), divinite === undefined || diviniteDuTalentDeCarriere(d, catalogue()) !== undefined ? undefined : selectionDeLaDivinite(divinite, catalogue()));
+  ficheDeHerosDuBrouillon(d, carrieres, catalogue(), divinite === undefined ? undefined : selectionDeLaDivinite(divinite, catalogue()));
 
 /** `ent` à l'importance du personnage que crée `d` : important, un Personnage Joueur ou un PNJ important ; sans
  *  importance, un PNJ ordinaire. LDB 18 l.46 ; LDB 17 l.9 */
@@ -355,8 +356,13 @@ export function selonLeBrouillon(ent: SceneEntity, avant: BrouillonSuivi, apres:
   return talents.reduce((x, { times, ...ref }) => auRangDuTalent(x, ref, times ?? 1), sansTalent);
 }
 
-/** La divinité du brouillon suivi `s` : celle de son Talent de carrière (`diviniteDuTalentDeCarriere`), ou la sienne. */
-export const diviniteDuSuivi = (s: BrouillonSuivi): string | undefined => diviniteDuTalentDeCarriere(s.brouillon, catalogue()) ?? s.divinite;
+/** La divinité du brouillon suivi `s` : la sienne, sauf si son Talent de carrière en nomme une autre
+ *  (`diviniteDuTalentDeCarriere`, `diviniteDuTalentDePriere`) ; alors celle de ce Talent. MyEdO/game#7519 */
+export function diviniteDuSuivi({ brouillon, divinite }: BrouillonSuivi): string | undefined {
+  const nommee = diviniteDuTalentDeCarriere(brouillon, catalogue());
+  if (nommee === undefined) return divinite;
+  return divinite !== undefined && diviniteDuTalentDePriere(brouillon.careerTalent!.id, divinite, catalogue()) === nommee ? divinite : nommee;
+}
 
 /** Le brouillon suivi du brouillon `d` à une divinité de sa carrière (`divinitesDeLaCarriere`, `brouillonALaDivinite`) :
  *  `divinite`, sinon celle de son Talent de carrière, chacune si sa carrière l'offre, sinon une tirée sur la graine du

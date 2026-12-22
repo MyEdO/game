@@ -693,6 +693,7 @@ export {
   budgetDeDevis,
   butDuPas,
   divinitesDeLaCarriere,
+  diviniteDuTalentDePriere,
   equipementManquant,
   equiperDuPlan,
   exigenceDuNiveau,
