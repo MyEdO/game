@@ -16997,6 +16997,7 @@
         "max": 5,
         "id": "armure-magique-pour-humain",
         "label": "Humain",
+        "maison": "ADE II 04 l.341, l.345 laisse au MJ de tirer la capacité d’une pièce naine ou elfique ou de choisir son matériau : elle se tire, comme pour une pièce humaine.",
         "ops": []
       },
       {
@@ -17004,6 +17005,7 @@
         "max": 7,
         "id": "armure-magique-pour-elfe",
         "label": "Elfe",
+        "maison": "ADE II 04 l.341, l.345 laisse au MJ de tirer la capacité d’une pièce naine ou elfique ou de choisir son matériau : elle se tire, comme pour une pièce humaine.",
         "ops": []
       },
       {
@@ -17011,6 +17013,7 @@
         "max": 9,
         "id": "armure-magique-pour-nain",
         "label": "Nain",
+        "maison": "ADE II 04 l.341, l.345 laisse au MJ de tirer la capacité d’une pièce naine ou elfique ou de choisir son matériau : elle se tire, comme pour une pièce humaine.",
         "ops": []
       },
       {
@@ -17074,6 +17077,7 @@
         "max": 7,
         "id": "armure-magique-moyenne",
         "label": "Moyenne",
+        "maison": "ADE II 04 l.306 laisse la taille au MJ : le jeu ne note pas la stature d’un héros, chacun est de stature moyenne pour son espèce, et une pièce moyenne lui va.",
         "ops": []
       },
       {
