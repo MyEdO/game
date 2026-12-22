@@ -52,6 +52,11 @@ describe('placeServices — composition des services d’un lieu au hub (#343)',
     expect(auberge.rest).toEqual({ places: { auberge: true }, quality: 'grande', couchages: couchagesDuType('auberge', CAT) });
   });
 
+  it('une place de marché sans profil commercial reste un repère : ni halle à ouvrir, ni hôte qui l’annonce', () => {
+    const [repere] = placeServices(place({ services: [{ id: etablissementDeTest('foirail'), kind: { id: 'marche' }, label: 'Le Foirail' }] }), undefined, CAT);
+    expect([repere.label, repere.offres, repere.hostLine]).toEqual(['Le Foirail', [], undefined]);
+  });
+
   it('l’auberge dérivée de la scène porte ses couchages d’auberge (#5149)', () => {
     const scene = emptyScene('sc-bogen', 4, 4, CAT);
     scene.rest = { auberge: true, couchages: [{ id: 'repas', prix: { brass: 0 }, source: { book: 'livre-de-base', page: 302 } }] };
