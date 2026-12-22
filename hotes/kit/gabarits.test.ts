@@ -2,11 +2,11 @@
 // MyEdO/game#5236, MyEdO/game#6789
 import { afterEach, describe, expect, it } from 'vitest';
 import { zonesDeLEditeur } from '../../src/hote/editeur';
-import type { Bouton, Choix, Element, Entite, Jeu } from '../../src/hote/elements';
+import type { Bouton, Choix, Element, Entite, Formulaire, Jeu, JoueurDuSalon, Ligne } from '../../src/hote/elements';
 import { emptyNarratif, emptyScene, ouvrirLEdition } from '../../src/noyau/index';
 import type { ProjetDEdition } from '../../src/noyau/sceneEditLecture';
 import { CADRES, PLACES } from './ecran';
-import { jeuDuClic, type DessinsDeLHote } from './elements';
+import { brancherLesElements, jeuDuClic, type DessinsDeLHote } from './elements';
 import { GABARITS, monterLeGabarit } from './gabarits';
 
 /** Les dessins de l'hôte de test : chaque dessin vide, un plan sans motif. */
@@ -21,7 +21,7 @@ const DESSINS: DessinsDeLHote = {
 
 const bouton = (id: string, libelle: string, jeu: Jeu, refus: string | null = null): Bouton => ({ type: 'bouton', id, libelle, jeu, presse: false, focus: false, detail: null, touche: null, refus });
 const entite = (id: string, nom: string, elements: Element[]): Entite => ({ type: 'entite', id, ton: 'neutre', nom, elements });
-const ligne = (id: string, texte: string): Element => ({ type: 'ligne', id, ton: 'neutre', texte, detail: null, touche: null });
+const ligne = (id: string, texte: string): Ligne => ({ type: 'ligne', id, ton: 'neutre', texte, detail: null, touche: null });
 
 /** Les zones de la compagnie à composer, à la forme que `zonesDeLaPartie` leur donne (`src/hote/groupe.ts`). */
 const ZONES = {
@@ -451,6 +451,67 @@ describe('le gabarit du carnet (#4411, #7160)', () => {
 
   it('sans affaire, rien ne se pose', () => {
     expect(monterLeGabarit('carnet', { ...CARNET, 'carnet.titre': [], 'carnet.affaires': [] }, DESSINS)).toBe('');
+  });
+});
+
+/** Un joueur du salon. */
+const joueur = (nom: string, o: Partial<JoueurDuSalon> = {}): JoueurDuSalon => ({ nom, qualite: 'Invité', hote: false, vous: false, absent: false, heros: [], ...o });
+/** Un formulaire du salon, à la forme que `zonesDuSalon` lui donne (`src/hote/salon.ts`). */
+const formulaireDuSalon = (verbe: string, refus: string | null, champs: string[]): Formulaire => ({
+  type: 'formulaire', id: verbe, libelle: verbe, verbe, focus: false, refus,
+  champs: champs.map((nom) => ({ type: 'saisieTexte', id: `${verbe}/${nom}`, ton: 'neutre', nom, optionnel: false, libelle: nom, valeur: '' })),
+});
+
+describe('le gabarit du salon (#4411, #7160)', () => {
+  const monter = (zones: Parameters<typeof monterLeGabarit<'salon'>>[1]): HTMLElement => {
+    document.body.innerHTML = `<main>${monterLeGabarit('salon', zones, DESSINS)}</main>`;
+    return document.querySelector('main')!;
+  };
+  const sieges = (page: HTMLElement) => [...page.querySelectorAll('[data-piece="tablee"] .siege')];
+  const HORS_SESSION = { 'salon.etat': [], 'salon.gestes': [formulaireDuSalon('heberger', 'Ouvrez une partie.', ['nom']), formulaireDuSalon('rejoindre', null, ['code', 'nom']), bouton('fermer', 'Fermer', { salon: false })], 'salon.sieges': [] };
+
+  it('hors session : quatre sièges à pourvoir, rejoindre et héberger, celui que la partie refuse fermé avec sa raison', () => {
+    const page = monter(HORS_SESSION);
+    expect(sieges(page).map((s) => s.className)).toEqual(Array.from({ length: 4 }, () => 'siege vide'));
+    expect(page.querySelector('[data-piece="colonne-gestion"] form')!.getAttribute('data-verbe')).toBe('rejoindre');
+    const heberger = page.querySelector('[data-piece="volet-droit"]')!;
+    expect([heberger.querySelector<HTMLButtonElement>('form button')!.disabled, heberger.querySelector('.refus')!.textContent]).toEqual([true, 'Ouvrez une partie.']);
+    expect(jeuDuClic(page.querySelector('[data-piece="fermer"]')!)).toEqual({ salon: false });
+  });
+
+  it('le code s’écrit en capitales dans ses cases, et « Rejoindre » joue le code et le nom', () => {
+    const page = monter(HORS_SESSION);
+    const joues: unknown[] = [];
+    brancherLesElements(page, (jeu) => joues.push(jeu));
+    const [code, nom] = [...page.querySelectorAll<HTMLInputElement>('[data-verbe="rejoindre"] input')];
+    code.value = 'k7m2';
+    code.dispatchEvent(new Event('input', { bubbles: true }));
+    expect([...page.querySelectorAll('.cases b')].map((b) => b.textContent)).toEqual(['K', '7', 'M', '2', '', '']);
+    nom.value = 'Lena';
+    page.querySelector<HTMLButtonElement>('[data-verbe="rejoindre"] button')!.click();
+    expect(joues).toEqual([{ type: 'rejoindre', args: ['K7M2', 'Lena'] }]);
+  });
+
+  const offre = (id: string, libelle: string, valeurs: Bouton[]): Choix => ({ type: 'choix', id, ton: 'neutre', libelle, focus: false, refus: null, valeurs });
+  it('en session : le code, un siège par joueur et ses héros, l’attribution de chaque siège offert, le Maître du Jeu au pied', () => {
+    const attribuer = (id: string, siege: number) => ({ type: 'affecterLeHerosAuSiege' as const, args: [id, siege] });
+    const page = monter({
+      'salon.etat': [
+        { ...ligne('code', 'Partie ABC234'), code: 'ABC234' },
+        { ...ligne('siege/0', 'Karl (vous)'), joueur: joueur('Karl', { hote: true, vous: true, heros: [{ id: 'h0', carriere: 'Soldat' }] }) },
+        { ...ligne('siege/1', 'Otto — reconnexion…'), joueur: joueur('Otto', { absent: true }) },
+      ],
+      'salon.gestes': [bouton('quitter', 'Quitter le salon', { salon: 'quitter' })],
+      'salon.sieges': [offre('heros/h0', 'Gunnar', [{ ...bouton('heros/h0/0', 'Karl', attribuer('h0', 0)), presse: true }, bouton('heros/h0/1', 'Otto', attribuer('h0', 1))]), offre('mj', 'Pilotage du monde', [bouton('mj/ia', 'Automatique', { type: 'affecterLeSiegeMJ', args: [null] })])],
+    });
+    expect(page.querySelector('.code')!.textContent).toBe('ABC234');
+    expect(sieges(page).map((s) => s.className)).toEqual(['siege bois vous', 'siege bois absent', 'siege vide', 'siege vide']);
+    const rangee = page.querySelector('[data-piece="volet-droit"] .rang')!;
+    expect(rangee.textContent).toContain('Soldat');
+    expect(rangee.querySelector('[aria-pressed="true"]')!.textContent).toBe('Karl');
+    expect(jeuDuClic(rangee.querySelectorAll('button')[1])).toEqual(attribuer('h0', 1));
+    expect(page.querySelector('.mj')!.textContent).toContain('Pilotage du monde');
+    expect(jeuDuClic(page.querySelector('[data-id="quitter"]')!)).toEqual({ salon: 'quitter' });
   });
 });
 

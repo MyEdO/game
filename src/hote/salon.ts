@@ -3,7 +3,8 @@
  * l'ouverture que l'hôte tient et de la présence d'un réseau. Le noyau offre chaque attribution de siège
  * (`siegesOfferts`) ; ce module n'en nomme aucun verbe.
  */
-import { siegesDeLaTable, siegesOfferts, type TableDesSieges } from '../noyau/index';
+import { catalogueDu, siegeDuHeros, siegesDeLaTable, siegesOfferts, type Catalogue, type TableDesSieges } from '../noyau/index';
+import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { estObjet } from '../lib/objet.mjs';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
@@ -22,7 +23,8 @@ export type OuvertureDuSalon = null | { enCours: 'heberger' | 'rejoindre' } | { 
  * - le `jeu` d'une valeur de `salon.sieges`.
  */
 export interface ZonesDuSalon {
-  /** en session, le code de la room, chaque siège de la table (son nom, « (vous) », « reconnexion »), et chez un invité
+  /** en session, le code de la room (`code`), chaque siège de la table (son nom, « (vous) », « reconnexion » ; son
+   *  `joueur` et les héros qu'il tient), et chez un invité
    *  l'état de son lien ; hors session, l'ouverture en cours ou le texte de son échec. */
   'salon.etat': Ligne[];
   /** hors session et sans ouverture en cours, « Héberger » (`verbe` `heberger`, champ `nom`) et « Rejoindre »
@@ -41,6 +43,10 @@ const champ = (verbe: string, nom: string, libelle: string): Saisie => ({ type: 
 /** Un formulaire du salon. */
 const formulaire = (verbe: string, libelle: string, refus: string | null, champs: Saisie[]): Formulaire => ({ type: 'formulaire', id: verbe, libelle, verbe, focus: false, refus, champs });
 
+/** Ce qu'est à la table le joueur du siège `seat` : en reconnexion, sinon l'hôte ou un invité, et s'il est vous. */
+const qualiteDuJoueur = (seat: number, moi: boolean, absent: boolean): string => (absent ? t('ecran.salon.qualite.absent')
+  : [t(seat === 0 ? 'ecran.salon.qualite.hote' : 'ecran.salon.qualite.invite'), ...(moi ? [t('ecran.salon.qualite.vous')] : [])].join(t('ecran.separateur')));
+
 /** L'état du lien d'un invité. */
 function lienDeLInvite(net: TableDesSieges['net']): Ligne {
   if (net.hoteAbsent) return ligne('lien', t('coop.invite.attente.hoteAbsent'), 'alerte');
@@ -50,14 +56,20 @@ function lienDeLInvite(net: TableDesSieges['net']): Ligne {
 
 /** Les zones du salon de la partie `etat` (`null` : aucune partie ouverte), pendant l'ouverture `ouverture`, l'hôte
  *  ayant un réseau ou non (`reseau`). */
-export function zonesDuSalon(etat: TableDesSieges | null, ouverture: OuvertureDuSalon, reseau: boolean): ZonesDuSalon {
+export function zonesDuSalon(etat: (TableDesSieges & { catalogue?: Catalogue }) | null, ouverture: OuvertureDuSalon, reseau: boolean): ZonesDuSalon {
   const net = etat?.net ?? null;
   const enSession = net !== null && net.mode !== 'local';
+  /** Les héros du siège `seat`, chacun sa carrière. */
+  const herosDuSiege = (seat: number) => (etat === null ? [] : etat.party.filter((h) => siegeDuHeros(etat.net, h) === seat)
+    .map((h) => ({ id: h.id, carriere: h.career ? careerLabelFor(h, catalogueDu(etat)) : null })));
   const enCours = ouverture !== null && 'enCours' in ouverture;
   const etatDuSalon: Ligne[] = enSession
     ? [
-      ligne('code', t('ecran.salon.code', { code: net.roomCode ?? '' })),
-      ...siegesDeLaTable(net).map(({ seat, nom, moi, absent }) => ligne(`siege/${seat}`, `${nom}${moi ? t('party.slot.you') : ''}${absent ? t('ecran.salon.absent') : ''}`, absent ? 'alerte' : 'neutre')),
+      { ...ligne('code', t('ecran.salon.code', { code: net.roomCode ?? '' })), code: net.roomCode ?? '' },
+      ...siegesDeLaTable(net).map(({ seat, nom, moi, absent }): Ligne => ({
+        ...ligne(`siege/${seat}`, `${nom}${moi ? t('party.slot.you') : ''}${absent ? t('ecran.salon.absent') : ''}`, absent ? 'alerte' : 'neutre'),
+        joueur: { nom, qualite: qualiteDuJoueur(seat, moi, absent), hote: seat === 0, vous: moi, absent, heros: herosDuSiege(seat) },
+      })),
       ...(net.mode === 'invite' ? [lienDeLInvite(net)] : []),
     ]
     : ouverture === null ? []

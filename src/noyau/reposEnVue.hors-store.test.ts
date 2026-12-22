@@ -30,9 +30,9 @@ function heros(label: string, seed: number): Combatant {
   return h;
 }
 
-/** Un banc dont le groupe, deux héros sans ration et une bourse de 2 pistoles, s'arrête à l'auberge du relais. */
-function relais() {
-  const a = withBourseMoney(heros('Anna', 11), { gold: 0, silver: 2, brass: 0 }, idsDeTest);
+/** Un banc dont le groupe, deux héros sans ration et une bourse de `silver` pistoles, s'arrête à l'auberge du relais. */
+function relais(silver = 12) {
+  const a = withBourseMoney(heros('Anna', 11), { gold: 0, silver, brass: 0 }, idsDeTest);
   const b = withBourseMoney(heros('Borin', 12), { gold: 0, silver: 0, brass: 0 }, idsDeTest);
   const banc = ouvrirLeBanc({ graine: 7, etat: { party: [a, b] } });
   banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Le relais') }, places: { auberge: true } });
@@ -65,11 +65,19 @@ describe('le repos en vue', () => {
     ]);
     expect(anna.pitance.valeurs.map((v) => [v.valeur, v.libelle]), 'sans ration, le repas ou rien').toEqual([['repas', 'Repas'], ['rien', 'Rien']]);
     expect(anna.couchage.valeurs[4].geste, 'le couchage, en verbe du noyau').toEqual({ verbe: 'fenetreChoisir', args: ['repos', 'couchage', 'dehors', a.id] });
-    expect(r.note, 'une chambre pour deux et deux repas, plus que la bourse').toEqual({ cout: { gold: 0, silver: 12, brass: 0 }, bourse: { gold: 0, silver: 2, brass: 0 }, couverte: false });
+    expect(r.note, 'une chambre pour deux et deux repas, toute la bourse').toEqual({ cout: { gold: 0, silver: 12, brass: 0 }, bourse: { gold: 0, silver: 12, brass: 0 }, couverte: true });
+  });
+
+  it('la nuit proposée est la première que les bourses couvrent : la salle commune quand la chambre passe la bourse, une chambre choisie la dépasse', () => {
+    const { banc, a, b, vue } = relais(2);
+    expect(vue().dormeurs.map((d) => [d.couchage, d.pitance].map((c) => c.valeurs.find((v) => v.choisie)?.valeur)), 'sous un toit, le ventre vide').toEqual([['commune', 'rien'], ['commune', 'rien']]);
+    expect(vue().note!.couverte).toBe(true);
+    for (const h of [a, b]) banc.actions.fenetreChoisir('repos', 'couchage', 'chambre-1', h.id);
+    expect(vue().note!.couverte, 'la chambre, plus que la bourse').toBe(false);
   });
 
   it('une chambre pleine se dit à qui n’y dort pas : ses occupants, fermée', () => {
-    const party = [heros('Anna', 11), heros('Borin', 12), heros('Carl', 13)];
+    const party = [withBourseMoney(heros('Anna', 11), { gold: 5, silver: 0, brass: 0 }, idsDeTest), heros('Borin', 12), heros('Carl', 13)];
     const banc = ouvrirLeBanc({ graine: 7, etat: { party } });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Le relais') }, places: { auberge: true } });
     const carl = reposEnVue(banc.getState())!.dormeurs.find((d) => d.id === party[2].id)!;
@@ -115,7 +123,7 @@ describe('le repos en vue', () => {
     const anna = vue().dormeurs.find((d) => d.id === a.id)!;
     expect(anna.couchage.valeurs.find((v) => v.choisie)?.valeur, 'dehors').toBe('dehors');
     expect(anna.alertes, 'le ventre vide').toEqual([{ genre: 'ventreVide' }]);
-    expect(vue().note, 'un repas seul, que la bourse couvre').toEqual({ cout: { gold: 0, silver: 1, brass: 0 }, bourse: { gold: 0, silver: 2, brass: 0 }, couverte: true });
+    expect(vue().note, 'un repas seul, que la bourse couvre').toEqual({ cout: { gold: 0, silver: 1, brass: 0 }, bourse: { gold: 0, silver: 12, brass: 0 }, couverte: true });
 
     banc.actions.fenetreChoisir('repos', 'couchage', 'bord', a.id);
     expect(dernier(), 'le hamac n’est pas offert au relais').toEqual({ motif: 'choixFerme' });

@@ -65,9 +65,17 @@ export interface Ligne {
   /** Le round, le rang de l'actif dans l'ordre du tour (`null` : avant le premier tour, ou l'actif hors de vue) et le
    *  nombre de tours de l'ordre, que le texte dit ensemble. Le kit les rend, Godot non (`ChampDuKit`). */
   tour?: ChampDuKit<{ round: number; tour: number | null; tours: number }>;
+  /** Le code d'une partie en ligne, que le texte dit dans sa phrase. */
+  code?: ChampDuKit<string>;
+  /** Le joueur d'un siège de la table en ligne, que le texte nomme avec son état. */
+  joueur?: ChampDuKit<JoueurDuSalon>;
   /** ce qu'elle désigne, ouvert (`Bouton.page`). */
   page?: Entite;
 }
+
+/** Un joueur à la table en ligne : son nom, ce qu'il y est (`qualite`), s'il est l'hôte, s'il est celui qui regarde, s'il se reconnecte, les héros
+ *  que tient son siège, chacun sa carrière (`null` sans carrière). */
+export interface JoueurDuSalon { nom: string; qualite: string; hote: boolean; vous: boolean; absent: boolean; heros: { id: string; carriere: string | null }[] }
 
 /** Les touches des emplacements rapides, rang par rang : des actions d'entrée de l'hôte. */
 export const TOUCHES_RAPIDES = ['rapide_1', 'rapide_2', 'rapide_3', 'rapide_4', 'rapide_5', 'rapide_6'] as const;

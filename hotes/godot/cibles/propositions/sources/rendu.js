@@ -53,8 +53,6 @@
     'colonne-droite-basse/plein': [14, 16, 314, 120], 'colonne-droite-basse/geste': [14, 140, 314, 56],
     'colonne-gauche/tete': [15, 20, 324, 50], 'colonne-gauche/corps': [15, 76, 324, 204], 'colonne-gauche/plein': [15, 20, 324, 232], 'colonne-gauche/note': [15, 258, 324, 17],
     'page/tete': [20, 16, 422, 44], 'page/corps': [20, 66, 422, 256], 'page/pied': [20, 328, 422, 50], 'page/geste': [20, 382, 422, 44], 'page/note': [20, 432, 422, 22],
-    /* le geste qui commet un feuillet de la gestion, au pied fixe de son cadre */
-    'colonne-gestion/geste': [12, 490, 330, 40],
   };
   /* le rect d'une place dans la page, au relevé `place` de `rendre.mjs` : sa ligne, depuis le fond que la ligne de son
      cadre lui donne (le rect de `Kit.CADRES`, moins le bois) */
@@ -371,29 +369,6 @@
   /* le Compendium du kit (`Kit.compendium`, `hotes/kit/compendium.ts`) sur les données de la maquette, l'Index en surcouche */
   const compendium = (c) => [fondDeTable(), Kit.compendium({ barre: barreDuCompendium(c), liste: listeDuCompendium(c), fiche: ficheDuCompendium(c), ...(c.index ? { index: indexDuCompendium(c) } : {}) })
     .replace('data-piece="index-du-compendium"', 'data-piece="index-du-compendium" data-surcouche')];
-  /* la coop, sur la table : la tablée et ses quatre sièges, chacun son joueur et les héros qu'il tient ; sans partie,
-     rejoindre par le code et héberger ; en salon, l'invitation et l'attribution des héros et du Maître du Jeu */
-  const siegeDe = (s) => (s.joueur
-    ? `<div class="siege bois${s.joueur.vous ? ' vous' : ''}${s.joueur.absent ? ' absent' : ''}"><div class="q">${s.joueur.absent ? Kit.sceau(dessin('reseau')) : Kit.medaillon(dessin('personnage'), { taille: 'moyen' })}<div>${Kit.nom({ texte: echapper(s.joueur.nom), taille: 'grand', cle: `siège ${echapper(s.joueur.nom)}` })}<span class="rubrique">${echapper(s.joueur.qualite)}</span></div></div>
-      <div class="tient">${s.heros.length ? s.heros.map((h) => portraitDuBuste(h, { taille: 'petit' })).join('') : '<i>Aucun héros</i>'}</div></div>`
-    : '<div class="siege vide"><div class="q"><div><b>Un siège à pourvoir</b></div></div></div>');
-  const tableeDe = (c) => `<div id="tablee" data-piece="tablee">${tableDuSalon()}${c.sieges.map(siegeDe).join('')}<div class="legende rubrique ombre">${echapper(c.legende)}</div></div>`;
-  const feuilletCoop = (id, piece, titre, corps) => Kit.cadre(corps, { fond: 'parchemin', ruban: titre, classe: 'feuillet-coop', attrs: pose(id, { piece }) });
-  /* un joueur, nommé de ce qu'il est : vous, ou l'hôte ; connecté, ou en reconnexion */
-  const nomDuJoueur = (j) => `${echapper(j.nom)}${j.vous ? ' (vous)' : j.hote ? `${Kit.separateur()}hôte` : ''}`;
-  const joueurDe = (j) => (j.absent ? Kit.ligneDeListe({ marque: Kit.sceau(dessin('reseau'), 'menu'), nom: `${nomDuJoueur(j)} — reconnexion…`, refus: 'Hors ligne' }) : Kit.ligneDeListe({ marque: Kit.puce(), nom: nomDuJoueur(j) }));
-  const coop = (c) => [fondDeTable(),
-    Kit.cartouche({ icone: dessin('reseau'), nom: echapper(c.titre.nom), sous: echapper(c.titre.sous), taille: 'titre', cle: 'titre', attrs: AU_TITRE }),
-    ...(c.rejoindre ? [feuilletCoop('rejoindre', 'colonne-gestion', 'Rejoindre une partie', `<label class="champ"><span class="rubrique">Code de la partie</span><div class="cases chiffres">${[...c.rejoindre.code].map((x) => `<b>${echapper(x)}</b>`).join('')}</div></label>
-      <div class="indice">${echapper(c.rejoindre.indice)}</div>${Kit.champ('Votre nom', '', { valeur: c.rejoindre.nom, enSaisie: true })}${places('colonne-gestion', { geste: Kit.plaque(echapper(c.rejoindre.geste), '', { armee: true, icone: dessin('reseau') }) })}`)] : []),
-    ...(c.invitation ? [Kit.cadre(`<div class="code parchemin chiffres" data-texte="code">${echapper(c.invitation.code)}</div>
-      ${Kit.rubrique({ texte: 'Joueurs connectés' })}<div>${c.invitation.joueurs.map(joueurDe).join('')}</div>${places('colonne-gestion', { geste: Kit.plaque(echapper(c.invitation.quitter), '', { icone: dessin('sortie') }) })}`, { fond: 'bois', ruban: 'Inviter — partagez le code', attrs: pose('invitation', { piece: 'colonne-gestion' }) })] : []),
-    tableeDe(c),
-    ...(c.heberger ? [feuilletCoop('heberger', 'volet-droit', 'Héberger une partie', `<p data-texte="aide">${echapper(c.heberger.aide)}</p>${Kit.champ('Votre nom', '', { attente: c.heberger.attente })}
-      ${Kit.plaque(echapper(c.heberger.geste), '', { fermee: true })}<div class="refus">${Kit.sceau(dessin('disque'), 'menu')}<span>${echapper(c.heberger.refus)}</span></div>`)] : []),
-    ...(c.attribution ? [Kit.cadre(`${c.attribution.heros.map((h) => Kit.rang({ portrait: portraitDuBuste(h.id), nom: echapper(h.nom), cle: `rang ${echapper(h.nom)}`, gothique: 'moyen', sous: echapper(h.carriere), fin: Kit.segments(c.attribution.joueurs.map(echapper).map((o) => [o, o]), echapper(h.joueur), '') })).join('')}
-      <div class="mj"><div class="r">${Kit.nom({ texte: 'Maître du Jeu', taille: 'grand' })}<i>${echapper(c.attribution.maitre.note)}</i></div>${Kit.segments([c.attribution.maitre.sans, ...c.attribution.joueurs].map(echapper).map((o) => [o, o]), echapper(c.attribution.maitre.joueur ?? c.attribution.maitre.sans), '')}</div>`, { fond: 'parchemin', ruban: 'Attribution des héros', attrs: pose('attribution', { piece: 'volet-droit' }) })] : []),
-    Kit.croix(dessin('croix'), 'data-piece="fermer"')];
 
   /* ───────── les lieux et la route ───────── */
   /* le groupe du bandeau, ce que dit chaque héros : le poste ou l'activité qu'il tient, ou ce qui l'attend */
@@ -805,6 +780,7 @@
     ...(c.fenetre ? [fenetre(c.fenetre)] : [bandeauDu(c.groupe, c.main ? (h) => joueDe(c.main.joueurs[h.id]) : undefined), Kit.retour(echapper(c.retour), dessin(c.carte ? 'route' : 'sortie'), 'data-piece="retour"')]), coinsHorsCombat(),
   ];
   /* qui joue un héros du bandeau, en coop : son joueur, le sceau du réseau s'il se reconnecte */
+  const nomDuJoueur = (j) => `${echapper(j.nom)}${j.vous ? ' (vous)' : j.hote ? `${Kit.separateur()}hôte` : ''}`;
   const joueDe = (j) => `<div class="joue">${j.absent ? Kit.sceau(dessin('reseau'), 'menu') : ''}${Kit.etiquette({ texte: nomDuJoueur(j), teinte: j.vous ? 'or' : 'fer' })}</div>`;
   /* qui tient la main, en coop : le joueur, ce qu'il fait, la partie */
   const mainAilleurs = (m) => Kit.cadre(`${Kit.medaillon(dessin('reseau'), { taille: 'moyen' })}<div>${Kit.nom({ texte: `La main est à ${m.tient.hote ? 'l’hôte' : echapper(m.tient.nom)}`, taille: 'grand', cle: 'main' })}<span class="rubrique">${echapper(m.tient.nom)} ${echapper(m.fait)}${Kit.separateur()}partie ${echapper(m.partie)}</span></div>`, { fond: 'bois', attrs: pose('main', { piece: 'note' }) });
@@ -1123,8 +1099,7 @@
   }[{ accueil: 'couchant', menu: 'jeu' }[etat.kit] ?? etat.decor];
   /* 2. Gestion : sur la table, les options, les sauvegardes ou la coop ; le carnet posé sur la salle ; la
      nouvelle partie dans la salle commune ; la fin de séance sur le jeu */
-  const SUR_LA_TABLE = 'sieges' in etat ? { feuilles: ['outils/outils.css'], scripts: ['outils/outils.js'], poser: coop }
-    : { feuilles: [`../../../../kit/${etat.kit}.css`], scripts: [], poser: (e) => [fondDeTable(), ...poserAuKit(e, { coins: false })] };
+  const SUR_LA_TABLE = { feuilles: [`../../../../kit/${etat.kit}.css`], scripts: [], poser: (e) => [fondDeTable(), ...poserAuKit(e, { coins: false })] };
   const GESTIONS = {
     table: { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', ...SUR_LA_TABLE.feuilles], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js', ...SUR_LA_TABLE.scripts], poser: SUR_LA_TABLE.poser },
     salle: { feuilles: [...LIEU.feuilles, 'exploration-et-recit/recit.css', '../../../../kit/carnet.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/scene.js'], poser: (e) => poserAuKit(e, { coins: false }), tracer: () => sceneAuberge({ sombre: 0.62 }) },
@@ -1133,9 +1108,9 @@
     jeu: { ...JEU, feuilles: [...JEU.feuilles, 'accueil-et-systeme/seance.css'], scripts: [...JEU.scripts, 'accueil-et-systeme/seance.js'], poser: finDeSeance, tracer: () => assombrirLeJeu({ voile: 0.38 }) },
   };
   /* un état du kit se pose sur le décor de son gabarit : le carnet sur la salle, les sauvegardes sur la table */
-  GABARITS.gestion = GESTIONS[{ carnet: 'salle', sauvegardes: 'table', options: 'table' }[etat.kit] ?? etat.decor];
+  GABARITS.gestion = GESTIONS[{ carnet: 'salle', sauvegardes: 'table', options: 'table', salon: 'table' }[etat.kit] ?? etat.decor];
   /* 9. Consultation : le Compendium, sur la table */
-  GABARITS.consultation = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', '../../../../kit/compendium.css', 'outils/outils.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js', 'outils/outils.js'], poser: compendium };
+  GABARITS.consultation = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', '../../../../kit/compendium.css', 'outils/outils.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js'], poser: compendium };
   /* 8. Outil d'édition : le plan de travail du kit (`Kit.monterLeGabarit('edition')`) sur l'illustration du document
      ouvert, ses ronds du zoom (`Kit.rondsDuZoom`) au coin du plan : l'esquisse de la scène (`planDeScene`,
      `outils/editeur.js`), ou la carte du monde comme la surface de l'éditeur web (`hotes/pions/carteDEdition.ts`), le plan
