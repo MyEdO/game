@@ -181,7 +181,8 @@ const saisies = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Saisies · 
     { nom: 'Nains', entrees: [{ cle: 'nain', nom: 'Nain des montagnes' }] }] }, 'reiklander', 'data-a="espece"', { libelle: 'Espèce', coche: D.fait }))),
     piece('{ libre }', large(300, listeAChoisir({ entrees: [{ cle: 'corde', nom: 'Corde' }] }, 'Bâton de pèlerin', 'data-a="objet"', { libelle: 'Objet', coche: D.fait, libre: true }))),
     piece("caseACocher('Lanceur', attrs, { coche })", caseACocher('Lanceur', 'data-a="lanceur"', { coche: D.fait })),
-    piece('{ cochee }', caseACocher('Lanceur', 'data-a="lanceur"', { cochee: true, coche: D.fait }))),
+    piece('{ cochee, gain }', caseACocher('Court terme atteint', 'data-a="court"', { cochee: true, coche: D.fait, gain: '+50 PX' })),
+    piece('{ refus }', caseACocher('A agi selon sa Motivation', 'data-a="motivation"', { coche: D.fait, gain: '+1 Dét.', refus: 'Le scénario décide.' }))),
   suite(piece("dialogue({ titre, corps, pied, fermer })", dialogue({ titre: 'Garder en troupe', corps: champ('Nombre', '', { valeur: '5', nature: 'nombre' }), pied: plaque('Garder la troupe', 'data-a="garder"', { armee: true }), fermer: 'data-a="fermer"' }))));
 
 const portraits = (D: Dessins) => feuille('Portraits et figures', 'bois',

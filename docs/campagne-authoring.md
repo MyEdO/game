@@ -97,6 +97,10 @@ persistance — chaque combat spawn une coque fraîche.
   toujours visible ; faux = le lieu n'entre NI dans le rendu, NI dans le cadrage de la carte, NI dans le
   balayage du rivage d'un naufrage. Les deux axes sont INDÉPENDANTS : un tronçon se ferme sans effacer
   le lieu, un lieu se cache sans fermer les routes de ses voisins.
+- `rapporte` d'un LIEU — un Flow de scène, sans référence locale d'une scène : ce que le lieu rapporte à la bande qui le
+  tient, joué une fois à chaque clôture du tour de campagne (`rapporterLeLieu`, `src/noyau/tourDeCampagne.ts`), présente
+  ou non, sous son membre debout de moindre Corruption (`on: 'heros'`), les Expositions qu'il doit encore comptées. L'op
+  `giveTrapping` sous `on: 'heros'` donne l'objet à ce porteur ; l'Effet `giveTrapping` en fait, au groupe, du butin à répartir.
 - Les deux `when` s'écrivent dans l'algèbre `Condition` (§ 9 : `setFlag` pose le drapeau, `evalCondition`
   — `src/engine/flowCore.ts` — l'évalue). Le contexte de la carte ne porte que drapeaux, horloge, groupe
   et bourse : les kinds qui lisent une cible, un lanceur ou un état de combat sont REFUSÉS à l'authoring

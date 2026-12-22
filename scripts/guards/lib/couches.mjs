@@ -61,12 +61,12 @@ const LIGNES_DE_PROJET = new WeakSet();
 /** Un projet déclare ses données et ses gestes à une famille de pages. Aucun rendu interne de l'hôte
  *  n'est importable, même via un autre chemin, une réexportation ou un import dynamique. Un projet d'affichage `godot`
  *  écrit aussi ses propres maquettes (`projets/<projet>/cibles/maquettes/`, `ecransDesMaquettes`, #5022) sur les modules
- *  de support du commun qu'elles importent : la compagnie et le format d'un état. MyEdO/game#5236 */
+ *  de support du commun qu'elles importent : la compagnie, ses éléments et ses fenêtres, la séance, et le format d'un état. MyEdO/game#5236 */
 const PORTES_D_AFFICHAGE = dictionnaireFige({
   pions: Object.freeze(['pageDeCampagne', 'partieDeGestion', 'pageDAtelier', 'pageDAtelierDeVille', 'pageDAventure', 'compositionDAventure']
     .map((nom) => `hotes/pions/${nom}.ts`)),
   godot: Object.freeze(['hotes/godot/pont/entree.ts', 'hotes/godot/lot-de-recettes.mjs',
-    ...['compagnie', 'maquette'].map((nom) => `hotes/godot/cibles/propositions/sources/maquettes/${nom}.ts`)]),
+    ...['compagnie', 'dome', 'elements', 'maquette', 'systeme'].map((nom) => `hotes/godot/cibles/propositions/sources/maquettes/${nom}.ts`)]),
 });
 
 /** La ligne du projet de dossier `dossier` (#4903 H3) : les droits d'un projet, ses affichages et ses ouvertures
