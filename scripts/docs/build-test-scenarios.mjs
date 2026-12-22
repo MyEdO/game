@@ -22,7 +22,7 @@ import { analyserCorpus } from '../guards/lib/dialecte.mjs';
  * est de l'INTENTION ÉDITORIALE non dérivable d'aucune donnée : elle vit ICI, en dur dans ce
  * générateur (même patron que les préambules de `build-systemes.mjs`), jamais dans le `.md` lui-même.
  */
-import * as ts from 'typescript/unstable/ast'
+import * as ts from 'typescript/ast'
 import { readFileSync } from 'node:fs'
 import { listerDossier } from '../guards/lib/lister.mjs'
 import { estFichierVitest, estKitDeTest } from '../guards/lib/fichierVitest.mjs'

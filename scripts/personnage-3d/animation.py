@@ -24,7 +24,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from glb import lire_glb
+from glb import exporter_glb, lire_glb
 from mesure import world_vertices
 from pistes import aller_a, sacs
 from rendu import qa_studio
@@ -570,9 +570,8 @@ def run(args):
         obj.select_set(True)
     bpy.context.view_layer.objects.active = rig
     bpy.ops.wm.save_as_mainfile(filepath=str(output / 'animated.blend'))
-    bpy.ops.export_scene.gltf(filepath=str(output / 'animated.glb'), export_format='GLB', use_selection=True,
-                              export_animations=True, export_animation_mode='ACTIONS',
-                              export_force_sampling=True, export_frame_range=False, export_extras=True)
+    exporter_glb(output / 'animated.glb', use_selection=True, export_animations=True, export_animation_mode='ACTIONS',
+                 export_force_sampling=True, export_frame_range=False, export_extras=True)
     document, _ = lire_glb(output / 'animated.glb')
     if len(document['skins']) != 1 or len(document['skins'][0]['joints']) != args.os:
         raise RuntimeError(f"Expected one {args.os}-joint skin: {[len(s['joints']) for s in document['skins']]}")

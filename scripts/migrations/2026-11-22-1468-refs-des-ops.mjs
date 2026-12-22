@@ -39,7 +39,7 @@ emboiterLesRefsDOps(racine, documents, {
   exposeDisease: { disease: { ...maladie, ids: new Set([...maladie.ids, '$arg']) } },
   contractDisease: { disease: maladie },
   reduceDiseaseDays: { disease: maladie },
-  suppressSymptom: { symptomId: symptome },
+  suppressSymptom: { symptomId: { ...symptome, ids: new Set([...symptome.ids, '$arg']) } },
   summon: { ref: creature },
   scheduleRespawn: { ref: { ...creature, ids: new Set([...creature.ids, 'self']) } },
   polymorph: { ref: creature },

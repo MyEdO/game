@@ -124,7 +124,9 @@ describe('Pions de critique (CRB 038 l.111-117+132)', () => {
   it('ne fait expirer que le pion de la commotion concernée', () => {
     const c = combattantDeTest();
     const e = { op: 'condition', id: { id: 'extenue' }, value: 1 } as const;
-    applyOps(c, [e, { ...e, pionDistinct: true, durationHours: 24 }, { ...e, pionDistinct: true, durationHours: 48 }], ctx());
+    applyOps(c, [e], ctx());
+    applyOps(c, [{ ...e, pionDistinct: true, durationHours: 24 }], { ...ctx(), critiqueId: 'brève' });
+    applyOps(c, [{ ...e, pionDistinct: true, durationHours: 48 }], { ...ctx(), critiqueId: 'longue' });
     expect(pionsRetirables(c, 'extenue', false, cat)).toBe(1);
     echoirPionsLies(c, 1440, [], cat);
     expect(stacks(c, 'extenue', cat)).toBe(2);

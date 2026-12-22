@@ -22,7 +22,7 @@ import { ast, declarationQuiPorte } from '../../../scripts/guards/lib/dialecte.m
  * `APPRAISED_AVAILABILITIES`) sont nommés au foyer, jamais re-tapés au site.
  */
 import { describe, it, expect } from 'vitest';
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 import type { z } from 'zod';
 import {
   constructionsReserveesDuCorpus, estTableTotale, recopieDeCanon, scanConstructionsReservees,

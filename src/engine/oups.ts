@@ -1,15 +1,16 @@
 /**
- * Maladresses — LDB 14 l.19 (Tableau des Oups !, LDB 14 l.21-30) ; Incident de Tir, LDB 14 l.34.
+ * Maladresses — LDB 14 l.19 (Tableau des Oups !, LDB 14 l.21-30) ; Incident de Tir, LDB 14 l.34 ; CRB 036 l.102-113.
  */
 import { rollDice, RNG, type DiceSpec } from './dice';
-import { findTableEntry } from './tables';
+import { deDeLaTableTiree, findTableEntry } from './tables';
+import { garanti } from '../lib/garanti';
 import { isDoubleRoll } from './tests';
 import { Combatant, Weapon } from './types';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { groupeAPoudre } from './weaponGroup';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { oupsTable, oupsMisfire, oupsDie, type OupsKind } from '../data/schemas/catalogue/oups';
+import { oupsTable, oupsMisfire, oupsDie, incidentDeTirDuCoeur, tableDIncidentDeTir, type OupsKind } from '../data/schemas/catalogue/oups';
 import { resolveQualities, hasQuality, isUnbreakable } from './qualities/dispatch';
 import { solideSaveThreshold, sauvegardeImperdable } from './weaponDamage';
 import { TABLE_SALVE_MISFIRE } from './artilleryMisfire';
@@ -24,7 +25,12 @@ export interface OupsResolved {
   label: string;
   /** Modificateur de l'Action suivante, lu sur la bande (`OupsEntry.mod`). */
   mod?: number;
+  /** L'arme de cet Incident de Tir explose, touchant à ce DR ; absent, elle ne part pas. LDB 14 l.34 ; CRB 036 l.108-113 */
+  explosion?: { dr: number };
 }
+
+/** La table que tire une Maladresse : le Tableau des Oups !, ou celle de l'Incident de Tir. CRB 036 l.102 */
+export type TableauDeMaladresse = 'oups' | 'incidentDeTir';
 
 /** Une Maladresse = jet d100 raté ET (double (11,22,…,99,00), OU — Doigts amputés, LDB 18 l.251 — chiffre
  *  des unités du jet ∈ [1..fingersLost] si le Test implique une main où `fingersLost` doigts ont été
@@ -43,14 +49,24 @@ export function armeAPoudre(w: Weapon, cat: Catalogue = catalogueDuProcessus()):
   return groupeAPoudre(groupe, cat) || groupe === 'explosifs' || resolveQualities(w, cat).some((r) => r.caps?.firearm);
 }
 
-/** LDB 14 l.19, l.34 */
-export function incidentDeTir(arme: Weapon, jetDeMaladresse: number, cat: Catalogue = catalogueDuProcessus()): OupsResolved | null {
-  if (!armeAPoudre(arme, cat) || jetDeMaladresse % 2 !== 0) return null;
-  return { roll: jetDeMaladresse, kind: 'misfire', label: oupsMisfire(cat).label };
+/** L'Incident de Tir que cause ce jet de Maladresse sous le cœur de `cat` : résolu par le jet même, ou `aTirer` sur sa
+ *  table (`rollOups`) ; `null` hors incident. LDB 14 l.19, l.34 ; CRB 036 l.102 */
+export function incidentDeTir(arme: Weapon, jetDeMaladresse: number, cat: Catalogue = catalogueDuProcessus()): OupsResolved | 'aTirer' | null {
+  if (!armeAPoudre(arme, cat)) return null;
+  const { jets } = incidentDeTirDuCoeur(cat);
+  if (!(jets === 'pairs' ? jetDeMaladresse % 2 === 0 : jets.includes(jetDeMaladresse))) return null;
+  if (tableDIncidentDeTir(cat)) return 'aTirer';
+  return { roll: jetDeMaladresse, kind: 'misfire', label: oupsMisfire(cat).label, explosion: { dr: jetDeMaladresse % 10 } };
 }
 
-/** Tire sur le Tableau des Oups !. LDB 14 l.21-30 */
-export function rollOups(rng: RNG, cat: Catalogue = catalogueDuProcessus()): OupsResolved {
+/** Tire sur le Tableau des Oups !, ou sur la table de l'Incident de Tir. LDB 14 l.21-30 ; CRB 036 l.102-113 */
+export function rollOups(rng: RNG, cat: Catalogue = catalogueDuProcessus(), tableau: TableauDeMaladresse = 'oups'): OupsResolved {
+  if (tableau === 'incidentDeTir') {
+    const table = garanti(tableDIncidentDeTir(cat), 'oups.json', 'table de l’Incident de Tir');
+    const jet = rollDice(deDeLaTableTiree(table), rng);
+    const { label, explosion } = findTableEntry(table.entries, jet);
+    return { roll: jet, kind: 'misfire', label, ...(explosion ? { explosion } : {}) };
+  }
   const roll = rollDice(oupsDie(cat), rng);
   const entry = findTableEntry(oupsTable(cat), roll);
   return { roll, kind: entry.kind, label: entry.label, ...(entry.mod !== undefined ? { mod: entry.mod } : {}) };
@@ -121,9 +137,9 @@ export function desDOups(c: Combatant, weapon: Weapon, r: OupsResolved, cat: Cat
 /** La clé de LA Sauvegarde Solide d'une Maladresse — celle que chaque cause de cassure lit. */
 export const CLE_SOLIDE = 'solide';
 
-/** LDB 60 l.50 ; LDB 14 l.34 */
+/** LDB 60 l.50 ; LDB 14 l.34 ; CRB 036 l.113 */
 export function casseSurMaladresse(weapon: Weapon, r: OupsResolved, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return hasQuality(weapon, 'bacle', cat) || r.kind === 'misfire';
+  return hasQuality(weapon, 'bacle', cat) || !!r.explosion;
 }
 
 /** LDB 60 l.30 ; LDB 62 l.280 */

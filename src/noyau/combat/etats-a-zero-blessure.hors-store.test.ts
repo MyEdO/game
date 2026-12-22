@@ -132,7 +132,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     seedBattleRng(1);
     const h = combattant({ id: 'h1', label: 'Hardi', kind: 'heros', wounds: blessuresDeBase(15, 2), advantage: elanFixe(2), weapons: [PISTOLET] });
     combat([h, combattant({ id: 'e1', label: 'Brigand', kind: 'ennemi', pos: { x: 5, y: 0 } } as Partial<Combatant>)]);
-    applyOups(banc.getState, banc.setState, h, PISTOLET, { roll: 88, kind: 'misfire', label: 'Incident de Tir' }, new Map([['sauvegarde', 1], ['casse', 1]]));
+    applyOups(banc.getState, banc.setState, h, PISTOLET, { roll: 88, kind: 'misfire', label: 'Incident de Tir', explosion: { dr: 8 } }, new Map([['sauvegarde', 1], ['casse', 1]]));
     const journal = banc.getState().battle!.log.map((l) => l.entree);
     const iPerte = journal.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'blessures');
     expect(faitsDe(journal).filter((f) => f.genre === 'blessures'), 'la perte réelle, une fois').toEqual([{ genre: 'blessures', cible: h.id, camp: 'groupe', valeur: -2 }]);

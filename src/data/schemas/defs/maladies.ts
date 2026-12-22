@@ -70,6 +70,8 @@ const champs = {
   suite: z.array(phaseDeMaladieSchema).min(1).optional(),
   /** MDG 14 l.220. */
   endTestDifficulty: difficultySchema.optional(),
+  /** CRB 039 l.67 ; CRB 020 l.141 */
+  traitement: difficultySchema.optional(),
 };
 
 const doc = document(
@@ -93,6 +95,7 @@ const doc = document(
     neToucheQue: { label: 'Ne touche que', hint: 'Seul le porteur exposé qui répond à cette Condition contracte la maladie' },
     suite: { label: 'Phases suivantes', hint: 'Au terme de la Durée, les symptômes cèdent la place à ceux de la phase suivante, pour sa propre durée, dans l’ordre' },
     endTestDifficulty: { label: 'Test de fin de Durée', hint: 'Difficulté du Test de Résistance qui clôt chaque Durée : réussi, la maladie guérit ; raté, elle dure une Durée de plus' },
+    traitement: { label: 'Traitement', hint: 'Difficulté du Test de Guérison qui guérit la maladie déclarée' },
   },
   {
     codex: { keys: ['maladies'] },

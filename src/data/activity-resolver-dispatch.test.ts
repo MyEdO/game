@@ -14,7 +14,7 @@ import { ast, analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
  * elle ne peut pas manquer un vrai zéro, elle peut être trop indulgente. C'est le sens utile ici.
  */
 import { describe, it, expect } from 'vitest';
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { ACTIVITY_RESOLVERS, RESOLVER_OWNER, type ActivityResolver } from '../engine/activities';
 
