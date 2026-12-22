@@ -49,7 +49,7 @@ export {
   previsualiserLeTest,
   priestCult,
   testSkillLabel,
-  voiesDuTestDeScene,
+  voiesDuTestDeFlux,
   formatMoney,
   fromBrass,
   prixDAchat,

@@ -108,6 +108,7 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
   difficulties: 'specSrc.difficulty',
   potions: 'specSrc.potion',
   remedes: 'specSrc.symptome',
+  poisons: 'specSrc.poison',
   lieuxDeLaCarte: 'specSrc.lieu',
 };
 
