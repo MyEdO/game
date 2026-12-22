@@ -126,11 +126,12 @@ export function testValue(
 }
 
 /** Les modificateurs de situation que le Test déclare (`modificateurs`, `flowTestSchema`) retenus pour le jeteur `c` : chaque
- *  `when` se juge sur lui seul, chaque `mod` se lit sans tirage. LDB 12 l.137 */
+ *  `when` se juge sur lui seul, sous le monde du Test (`monde`), chaque `mod` se lit sans tirage. LDB 12 l.137 ;
+ *  Lustria 83 l.17 */
 function modificateursDeSituation(c: Combatant, sujet: SujetContextualise, cat: Catalogue): ModLine[] {
   if (!sujet.modificateurs?.length) return [];
   const vue = buildActorView(c, cat);
-  const cc: ConditionCtx = { flags: {}, gameTime: 0, target: vue, caster: vue, party: [c] };
+  const cc: ConditionCtx = { flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], monde: sujet.monde };
   return sujet.modificateurs
     .filter((m) => m.when === undefined || evalCondition(m.when, cc))
     .map((m) => ({ label: m.label, value: valeurSansTirage(m.mod, c, cat), famille: 'jet' as const, ref: regleDuModificateur(m.mod) }));
@@ -152,7 +153,7 @@ export const cleDuTeste = (teste: TestDesigne): string => (teste.skill ? refKey(
 /** La voie de Test que désigne la clé `cle` (`cleDuTeste`). */
 export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { characteristic: cle } : { skill: parseRefKey(cle) });
 
-export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych'> & Pick<FlowTest, 'modificateurs'>;
+export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych'> & Pick<FlowTest, 'modificateurs'> & Pick<ConditionCtx, 'monde'>;
 
 /** Le membre de `membres` à la plus faible, ou à la meilleure valeur de Test au `sujet` (`testValue`), selon `sens`, le
  *  premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.273 */

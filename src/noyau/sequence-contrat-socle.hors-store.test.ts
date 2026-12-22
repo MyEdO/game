@@ -102,7 +102,7 @@ let flagsVus: Record<string, boolean>[] = [];
 /** Le combat que voit la garde `combatALEntree` : elle lit `get().battle`, un combat complet est inutile. */
 const COMBAT = { combatants: [], order: [], turn: 0, round: 1, log: [], over: null } as never;
 /** Une révélation par l'émetteur unique (`pushReveal`) : elle rejoint la séquence en vol, ou ouvre la sienne (`own`). */
-const reveler = (s: SetFn, own: boolean): void => pushReveal(s, { kind: 'effet', title: fixtureText('Révélation'), lines: [] }, { own });
+const reveler = (g: Parameters<typeof pushReveal>[0], s: SetFn, own: boolean): void => pushReveal(g, s, { kind: 'effet', title: fixtureText('Révélation'), lines: [] }, { own });
 /** Les gestes de pile de `quitterLaScene` (`entreeEnScene.ts`) : le slot parqué, puis les cartes d'entrée purgées de la pile. */
 const quitterLaPile = (g: Parameters<typeof suspendActiveCascade>[0], s: SetFn): void => { suspendActiveCascade(g, s); dropSceneEntrySteps(g, s); };
 
@@ -122,10 +122,10 @@ beforeEach(() => { avecLesTables({ appliers: { ...tablesDuJeu().appliers, [KIND_
   joues.push(st.id);
   runFlow(g, s, flowOuvert);
   return {};
-}, [KIND_REVELE]: (g, s) => { apples++; reveler(s, false); slotsSousRevelation.push(g().pendingCascade?.purpose); return {}; },
-[KIND_REVELE_A_PART]: (_g, s) => { apples++; reveler(s, true); return {}; },
-[KIND_REVELE_UN_AUTOMATE]: (g, s) => { apples++; pushReveal(s, { kind: 'effet', title: fixtureText('Révélation'), subjectId: g().party[1].id, lines: [] }, { own: true }); return {}; },
-[KIND_OUVRE_FLOW_PUIS_REVELE]: (g, s) => { apples++; runFlow(g, s, flowOuvert); reveler(s, true); return {}; },
+}, [KIND_REVELE]: (g, s) => { apples++; reveler(g, s, false); slotsSousRevelation.push(g().pendingCascade?.purpose); return {}; },
+[KIND_REVELE_A_PART]: (g, s) => { apples++; reveler(g, s, true); return {}; },
+[KIND_REVELE_UN_AUTOMATE]: (g, s) => { apples++; pushReveal(g, s, { kind: 'effet', title: fixtureText('Révélation'), subjectId: g().party[1].id, lines: [] }, { own: true }); return {}; },
+[KIND_OUVRE_FLOW_PUIS_REVELE]: (g, s) => { apples++; runFlow(g, s, flowOuvert); reveler(g, s, true); return {}; },
 [KIND_OUVRE_FLOW_PUIS_COMBAT]: (g, s) => {
   apples++;
   runFlow(g, s, flowOuvert);
@@ -465,6 +465,14 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
     expect([apples, denouements, get().pendingCascade, pile()]).toEqual([2, ['Révélation', 'Journée'], null, []]);
   });
 
+  it('hors de tout pilote, une révélation qu’aucun siège ne tient se joue d’office ; tenue, elle garde le slot (#6612)', () => {
+    const reveleDe = (rang: number): void => pushReveal(get, set, { kind: 'effet', title: fixtureText('Révélation'), subjectId: get().party[rang].id, lines: [] });
+    reveleDe(1);
+    expect([denouements, get().pendingCascade, pile()]).toEqual([['Révélation'], null, []]);
+    reveleDe(0);
+    expect([denouements, get().pendingCascade?.title]).toEqual([['Révélation'], 'Révélation']);
+  });
+
   it('slot vivant et append : la séquence étendue garde le slot, puis la journée reprend une fois', () => {
     const meneur = get().party[0];
     startCascade(get, set, { title: 'Vivante', purpose: 'affichage', steps: [displayStep({ id: 'v1', kind: KIND_INERTE, actorId: meneur.id, label: fixtureText('Vivante') })!] });
@@ -518,8 +526,8 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
 
   /** Une carte d'entrée en scène (`lancerLaScene`, `entreeEnScene.ts`), suivie d'une révélation si `mixte`, parquée avant la journée. */
   function entreeParquee(mixte: boolean): string {
-    pushReveal(set, { kind: 'entreeEnScene', title: fixtureText('Entrée'), lines: [], sceneId: 'sonde-4006' }, { own: true });
-    if (mixte) reveler(set, false);
+    pushReveal(get, set, { kind: 'entreeEnScene', title: fixtureText('Entrée'), lines: [], sceneId: 'sonde-4006' }, { own: true });
+    if (mixte) reveler(get, set, false);
     const titre = get().pendingCascade!.title;
     suspendActiveCascade(get, set);
     return titre;

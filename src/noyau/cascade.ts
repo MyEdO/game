@@ -1738,10 +1738,10 @@ export function reprendreLePilote(get: Get, set: Set, p: SequenceDuPilote): void
   if (done) clotureDeCascade(done);
 }
 
-/** La séquence que l'applier d'un pilote immédiat laisse au slot, qu'aucun siège ne tient jusqu'à son terme
- *  (`surfaceDesEtapes`), se joue par ce même pilote, sous la loi de son ouverture (`rollSeam.openSequence`) ; tenue, elle
- *  garde le slot. MyEdO/game#6612 */
-function conduireLaSequenceSansSiege(get: Get, set: Set): void {
+/** La séquence que l'applier d'un pilote immédiat laisse au slot, ou qu'une révélation ouvre hors combat (`pushReveal`),
+ *  qu’aucun siège ne tient jusqu’à son terme (`surfaceDesEtapes`), se joue par ce même pilote, sous la loi de son
+ *  ouverture (`rollSeam.openSequence`) ; tenue, elle garde le slot. MyEdO/game#6612 */
+export function conduireLaSequenceSansSiege(get: Get, set: Set): void {
   const p = get().pendingCascade;
   const restantes = p?.participants.slice(p.cursor) ?? [];
   if (!p || !restantes.length || surfaceDesEtapes(get, restantes) !== 'I') return;

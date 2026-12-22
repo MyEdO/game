@@ -220,6 +220,7 @@ import {
   idDeLEtapeEnValidation,
   libererLesPnjsHeberges,
   ancreDeLaCascade,
+  conduireLaSequenceSansSiege,
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
 import {
@@ -346,15 +347,19 @@ export const revealPurpose = (site: PendingCascade['purpose'], own: boolean) => 
  *  parquée puis reprise). Sous la séquence d'un pilote à contexte hors combat tenue au slot
  *  (`sequenceDuPiloteAContexteHorsCombat`, #4075), la révélation ouvre aussi la sienne : le pilote repris
  *  franchirait l'affichage sans fenêtre, alors qu'il la montre quand il joue l'étape lui-même (slot libre).
- *  ÉMETTEUR UNIQUE de toute révélation. */
+ *  Hors combat et hors de toute application, la séquence que la révélation OUVRE et qu'aucun siège ne tient se joue
+ *  d'office (`conduireLaSequenceSansSiege`, MyEdO/game#6612). ÉMETTEUR UNIQUE de toute révélation. */
 export function pushReveal(
+  get: Get,
   set: SetFn,
   entry: RevealEntry,
   opts?: { table?: CascadeTableDone; purpose?: PendingCascade['purpose']; own?: boolean; faits?: FaitApplique[] },
 ): void {
   const site = opts?.purpose ?? 'affichage';
+  const ouvre = !get().battle && !get().pendingCascade && idDeLEtapeEnValidation() === null;
   pushStep(set, (index) => revealToStep(entry, index, { table: opts?.table, faits: opts?.faits }),
     (s) => (sequenceDuPiloteAContexteHorsCombat(s) ? site : revealPurpose(site, !!opts?.own)(s)));
+  if (ouvre) conduireLaSequenceSansSiege(get, set);
 }
 
 /** Vide la file d'entrées de journal différées (`pendingLogQueue`) → événements de combat. SOURCE
@@ -1546,7 +1551,7 @@ function preparerLeTestDeScene(
   const membres = groupe.filter(admis);
   const acteurDe = (id: string): Combatant => garanti(imposed?.id === id ? imposed : membres.find((c) => c.id === id), id, 'candidat du Test de scène');
   // EDOC 08 l.27, l.163
-  const voies = voiesDuTestDeScene(spec, cc.monde?.trajet?.savoirs ?? []).map((sujet) => ({ test: { ...spec, ...sujet } }));
+  const voies = voiesDuTestDeScene(spec, cc.monde?.trajet?.savoirs ?? []).map((sujet) => ({ test: { ...spec, ...sujet, monde: cc.monde } }));
   const { regarde } = spec;
   const jeu = candidatsDuTest({
     membres,
@@ -1560,7 +1565,7 @@ function preparerLeTestDeScene(
     difficulty: (acteur) => decisionDe(acteur).difficulty,
     sources: (acteur: Combatant) => [...(regarde ? sourcesDuRegard(s, regarde, acteur, cat) : []), ...sociauxPsy(acteur).sources],
     surLeDR: (acteur: Combatant) => [...sociauxPsy(acteur).modsDR, ...surLeDRDuJeteur(spec).surLeDR ?? []],
-    sense: spec.sense, modificateurs: spec.modificateurs, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
+    sense: spec.sense, modificateurs: spec.modificateurs, monde: cc.monde, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
   }, cat);
   if (!jeu) return undefined;
   const proposeDecision = decisionDe(jeu.acteur);
@@ -1856,7 +1861,7 @@ function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 
     const decision = resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, actor, cat), sujet: actor, catalogue: cat });
     if (!decision.joue) return [];
     const { difficulty = decision.difficulty, ...sujet }: VoieDeScene = voieDuHeros(actor, voies, decision.difficulty, node.test.sense, cat) ?? decision.sujet;
-    return [{ actor, difficulty, ligne: { test: { ...sujet, sense: node.test.sense, modificateurs: node.test.modificateurs }, pont, ...surLeDRDuJeteur(node.test) } }];
+    return [{ actor, difficulty, ligne: { test: { ...sujet, sense: node.test.sense, modificateurs: node.test.modificateurs, monde: cc.monde }, pont, ...surLeDRDuJeteur(node.test) } }];
   });
   if (!porteurs.length) return false;
   openBand(get, set, {
@@ -1975,7 +1980,7 @@ function makeEffectEnv(get: Get, set: SetFn, sl?: number, label?: string, porteu
     label,
     ...(porteur?.source !== undefined ? { source: porteur.source } : {}),
     ...(porteur !== undefined ? { porteurId: porteur.heroId } : {}),
-    pushReveal: (entry) => pushReveal(set, entry),
+    pushReveal: (entry) => pushReveal(get, set, entry),
     targets: (on, heroId) => ciblesDuFlow(get(), porteur?.heroId, on, heroId),
     hero: (heroId, pick) => choisirHeros(get(), porteur?.heroId, heroId, pick),
     mutateHero: (heroId, mutate, pick) => {

@@ -3098,7 +3098,7 @@ export function applyCriticalToTarget(
   // §4bis) ; un critique purement ennemi↔ennemi reste au journal/bandeau (les lignes sont déjà dans `log`).
   const heroConcerned = target.kind === 'heros' || ctx?.attackerKind === 'heros';
   if (!suppressReveal && heroConcerned) {
-    pushReveal(set, {
+    pushReveal(get, set, {
       kind: 'critique', title: tr(estUnCoupCritique(origine) ? 'step.coupCritique' : 'step.blessureCritique'), dice: crit.roll, lines: revealLines, subjectId: target.id,
       ...(origine ? { origine } : {}),
       actorId: ctx?.attackerId, weapon: ctx?.weapon,
@@ -3161,7 +3161,7 @@ export function applyHullCriticalToTarget(
   const heroConcerned = target.kind === 'heros' || ctx?.attackerKind === 'heros'
     || crew.some((c) => c.kind === 'heros');
   if (!suppressReveal && heroConcerned) {
-    pushReveal(set, {
+    pushReveal(get, set, {
       kind: 'critique', title: tr('step.critiqueNavire'), dice: 0, lines: lignesDuCritique.filter((l) => l.sorte !== 'fait'),
       subjectId: target.id, actorId: ctx?.attackerId, weapon: ctx?.weapon,
     }, { faits: faitsDe(lignesDuCritique) });
@@ -3330,16 +3330,17 @@ function applyCritAndFinalize(
  * porteur qu'AUCUN siège humain ne tient. Un ennemi sous siège MJ reçoit l'étape Dévier/Subir comme un héros.
  */
 function autoDeviate(
-  set: SetFn, target: Combatant, location: HitLocation,
-  ctx: { attackerId?: string; weapon?: string }, roll: number, log: EntreeDuJournal[], heroConcerned: boolean, cat: Catalogue,
+  get: Get, set: SetFn, target: Combatant, location: HitLocation,
+  ctx: { attackerId?: string; weapon?: string }, roll: number, log: EntreeDuJournal[], heroConcerned: boolean,
 ): boolean {
+  const cat = get().catalogue;
   if (!regleActive('combat-deviation-critique', cat)) return false;
   if (!deviatableArmourAt(target, location, cat)) return false;
   const armure = damageArmour(target, location, cat);
   if (!armure) return false;
   log.push(entreeDeFait(target, armure));
   if (heroConcerned)
-    pushReveal(set, {
+    pushReveal(get, set, {
       kind: 'critique', title: tr('cf.titreDuCritiqueDevie'), dice: roll,
       lines: [],
       subjectId: target.id, actorId: ctx.attackerId, weapon: ctx.weapon,
@@ -3461,7 +3462,7 @@ export function applyCoupCritiqueSec(
   const c2: DeviationCtx = { ...ctx, attackerKind: auteur?.kind, critTwice: gardeDuCritique(auteur, ctx.weaponObj, cat) };
   const deviable = regleActive('combat-deviation-critique', cat) && deviatableArmourAt(victim, loc, cat);
   if (deviable && !tenuParUnHumain(get(), victim.id)) {
-    if (autoDeviate(set, victim, loc, ctx, roll, log, heroConcerned, cat)) { breakBacleArmour(victim, loc, log, cat); return; }
+    if (autoDeviate(get, set, victim, loc, ctx, roll, log, heroConcerned)) { breakBacleArmour(victim, loc, log, cat); return; }
   } else if (deviable) {
     // Porteur blindé TENU : on SUSPEND pour son choix Dévier/Subir (étape `self`, Critique « sec » pré-tiré).
     const { crit } = resolveCritSeverity(victim, loc, 0, c2.critTwice, undefined, { get, choisit: c2.attackerId });
@@ -3761,7 +3762,7 @@ function appliquerLesCritiques(a: ApplicationDesCritiques): { lancerDuTableau?: 
     // Les faits de la décision de rang `i` vont au rang `i` de la reprise (`recueillirLaReprise`).
     if (faitsDeLaReprise) faitsDeLaReprise.rang = i;
     const devie = decision.deviation === 'devier' && (decision.auto
-      ? autoDeviate(a.set, target, lieu, { attackerId: ctx.attackerId, weapon: ctx.weapon }, a.roll, log, heroConcerne, cat)
+      ? autoDeviate(a.get, a.set, target, lieu, { attackerId: ctx.attackerId, weapon: ctx.weapon }, a.roll, log, heroConcerne)
       : devierALaReprise(target, lieu, log, cat));
     if (!devie) {
       // « Subir » applique LA Blessure déjà montrée, sans la re-révéler ; le Critique d'une fenêtre sans voies
@@ -9561,7 +9562,7 @@ function jouerLesCrochetsDuRound(get: Get, set: SetFn, lignes: EntreeDuJournal[]
 /** Reprise unique après les Tests de Résistance, avant les offres de Destin. CRB 042 l.53-55 */
 export function reprendreLaMortaliteDuRound(get: Get, set: SetFn, { round, lignes }: NonNullable<PendingCascade['mortaliteDuRound']>): void {
   jouerLesCrochetsDuRound(get, set, lignes, { depuis: ORDRE_MORTALITE });
-  if (lignes.length) pushReveal(set, { kind: 'round', title: tr('cf.titreDeFinDeRound', { n: round - 1 }), lines: lignes });
+  if (lignes.length) pushReveal(get, set, { kind: 'round', title: tr('cf.titreDeFinDeRound', { n: round - 1 }), lines: lignes });
   publierLaTransition(set, { kind: 'round', round });
   resolveRoundBoundary(get, set);
 }

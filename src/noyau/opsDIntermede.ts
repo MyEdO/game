@@ -169,7 +169,7 @@ function poserLeModificateurDuMarche(get: Get, set: Set, o: OpDuMarcheDIntermede
   const region = o.aLaRegionDuTirage ? regionOuSeTientLeGroupe(s)?.id : undefined;
   if (o.aLaRegionDuTirage && region === undefined) {
     const entree = entreeDeDonnee({ category: 'effectTableRows', id: source }, { nature: 'recolteSansRegion' });
-    pushReveal(set, { kind: 'effet', title: t('if.drawTitle'), lines: [entree] }, { purpose: 'interlude' });
+    pushReveal(get, set, { kind: 'effet', title: t('if.drawTitle'), lines: [entree] }, { purpose: 'interlude' });
     return [entree];
   }
   const { prixDesAlimentsPct, disponibiliteNonExotique } = o;

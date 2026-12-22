@@ -91,12 +91,12 @@ function terminerLePasDHorloge(get: Get, set: Set, minutes: number): void {
   const { steps, log } = preparerLEntretienQuotidien(get, set, minutes);
   if (get().battle) {
     // #253
-    if (log.length) pushReveal(set, { kind: 'round', title: 'Entretien quotidien', lines: log });
+    if (log.length) pushReveal(get, set, { kind: 'round', title: 'Entretien quotidien', lines: log });
     if (steps.length) set({ deferredUpkeepQueue: [...get().deferredUpkeepQueue, ...steps] });
   } else {
     if (steps.length) openSequence(get, set, { title: 'Entretien quotidien', icon: 'temps/nuit', purpose: 'upkeep', steps: [...steps, ...etapesDuTrainDeVie(get)] });
     else {
-      if (log.length) pushReveal(set, { kind: 'round', title: 'Entretien quotidien', lines: log }, { purpose: 'upkeep' });
+      if (log.length) pushReveal(get, set, { kind: 'round', title: 'Entretien quotidien', lines: log }, { purpose: 'upkeep' });
       offrirLeTrainDeVie(get, set);
     }
   }

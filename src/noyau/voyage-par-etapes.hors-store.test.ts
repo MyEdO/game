@@ -58,6 +58,7 @@ import { entreeDeRefus } from '../engine/journal';
 import { itemLabel } from '../engine/items';
 import { evalCondition } from '../engine/flowCore';
 import { conditionCtxDe } from './bourseFlow';
+import { previsualiserLeTest } from './combatEffects';
 import { refusDOpDuMonde } from './opsDuMonde';
 import { mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
 import { testeDeLaCle } from '../engine/skills';
@@ -523,6 +524,19 @@ describe('une carte du trajet rend le Test d’Orientation au départ Accessible
     const avant = evalCondition(cond, conditionCtxDe(get()), get().catalogue);
     partir();
     expect([avant, evalCondition(cond, conditionCtxDe(get()), get().catalogue)]).toEqual([false, true]);
+  });
+
+  it('un modificateur de situation à la carte du trajet s’ajoute au Test de son porteur, sur cette route seule (Lustria 83 l.17)', () => {
+    const modificateurs = [{ when: { kind: 'hasItem', objet: { id: CARTE_DE_FIXTURE }, duTrajet: true }, mod: 20, label: 'Carte' }] as const;
+    const lignes = ([{ trajet: 'r1' }, { trajet: 'r2' }] as const).map((naissance) => {
+      poser(enEtapes(3), true, {}, ORIENTATION_A_LA_CARTE);
+      donnerLaCarte(naissance);
+      partir();
+      const vue = previsualiserLeTest(get(), ['h'], { test: { skill: { id: 'orientation' }, difficulty: 'complexe', modificateurs: [...modificateurs] } });
+      return garanti(vue, 'orientation', 'ligne du Test').ligne;
+    });
+    expect(lignes.map((l) => (l.mods ?? []).filter((m) => m.label === 'Carte').map((m) => m.value))).toEqual([[20], []]);
+    expect(lignes[0].target! - lignes[1].target!).toBe(20);
   });
 });
 
