@@ -55,6 +55,7 @@ import { offresDeCargaison } from './cargaison';
 import { libelleDuDepot, presentationDuDepot } from './interludeEnVue';
 import { nomEnVue } from './visionDuGroupe';
 import { findCargoById } from '../engine/cargo';
+import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { battleSceneById, postesDeBataille } from './massBattleFlow';
 
 /** Un combattant : la file de combat et le groupe (`porteurParId`, `monde/combatants.ts`). */
@@ -157,6 +158,8 @@ export type IdDeFouille = string;
 export type IdDObjetDuCatalogue = string;
 /** Une sorte d'établissement du catalogue (`lieux-services.json`). */
 export type IdDeSorteDEtablissement = string;
+/** La clé du nœud d'un établissement (`cleDuNoeud`), que son seul id ne désigne que dans son lieu. */
+export type CleDEtablissement = string;
 /** Un véhicule du catalogue (`vehicles.json`). */
 export type IdDeVehicule = string;
 /** Un dieu du catalogue (`gods.json`). */
@@ -308,6 +311,7 @@ const lesPanoplies = (s: Jeu) => lesPorteurs(s).flatMap((c) => c.loadouts ?? [])
 const lesEntites = (s: Jeu) => s.scene?.entities ?? [];
 /** Les établissements des lieux de la carte de l'état (`MapPlace.services`). MyEdO/game#5474 */
 const lesEtablissements = (s: Jeu) => (s.worldMap?.places ?? []).flatMap((p) => p.services ?? []);
+const lesNoeudsDEtablissement = (s: Jeu) => (s.worldMap?.places ?? []).flatMap((p) => (p.services ?? []).map((sv) => ({ ...sv, id: cleDuNoeud({ lieu: p.id, etablissement: sv.id }) })));
 const lesActionsDEntite = (s: Jeu) => (s.scene ? lesEntites(s).flatMap((e) => actionsDe(s.scene!, e, s)) : []);
 const lesModesDeVoyage = () => Object.entries(travelModeLabels()).map(([id, label]) => ({ id, label }));
 const lesEntrainements = (s: JeuDesDesignations) => {
@@ -355,6 +359,7 @@ export const DESIGNATIONS = {
   IdDeLieu: { mot: 'id de lieu', lire: (s) => ids(s.worldMap?.places ?? []), nom: (s) => parLabel(s.worldMap?.places ?? []) },
   IdDeRegion: { mot: 'id de région', lire: (s) => ids(s.worldMap?.regions ?? []), nom: (s) => parLabel(s.worldMap?.regions ?? []) },
   IdDEtablissement: { mot: 'id d’établissement', lire: (s) => sansDoublon(ids(lesEtablissements(s))), nom: (s) => parLabel(lesEtablissements(s)) },
+  CleDEtablissement: { mot: 'clé d’établissement', lire: (s) => ids(lesNoeudsDEtablissement(s)), nom: (s) => parLabel(lesNoeudsDEtablissement(s)) },
   IdDePorteur: {
     mot: 'id de porteur',
     lire: (s) => [...ids(herosHorsScene(s)), ...s.possessions.map((p) => p.uid)],

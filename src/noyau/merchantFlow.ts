@@ -155,6 +155,7 @@ import {
   placeDuHeros,
 } from './compagnies';
 import { noeudsDuLieu, tenantDe } from '../engine/factions';
+import { noterLeRecel, receleurDuHeros } from './adhesions';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { campDuJet, entreeDeRefus, ligneDeTexte, type Designe, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { humanizeRefus, refusDit } from './codex/refus';
@@ -1216,13 +1217,58 @@ function valeurNette(item: ItemInstance, fiche: TrappingData | undefined): Money
   return item.price ?? (fiche?.valeurDeRevente && typeof fiche.price === 'object' ? fiche.price : null);
 }
 
+/** Le prix d'un objet du catalogue à sa qualité et à sa version de Taille, au facteur `facteur`, en sous de cuivre. */
+const prixDeLObjetPorte = (item: ItemInstance, fiche: TrappingData | undefined, facteur: number, cat: Catalogue): number => {
+  const prix = fiche && prixDeLaFiche({ price: fiche.price, qualities: item.qualities }, facteur * facteurDePrixDeLObjet(item, cat), cat);
+  return prix ? toBrass(prix) : 0;
+};
+
+/** Ce que le receleur du héros `heroId` (`receleurDuHeros`) écoule de ses objets `objets`, dans leur ordre, à l'étal de la
+ *  visite `m` : l'établissement qui l'emploie et la valeur de chaque objet pris, par `uid`. Un objet passe s'il se vend au
+ *  marché sans être coté d'avance (`valeurNette`) et si sa valeur tient dans le reste du mois ; aucun quand un Marchandage de
+ *  vente rend déjà autant (`FACTEUR_DU_RECELEUR`) ou à l'étal d'une contrepartie. PUR. DSLF 066 l.31-35 ; DSLF 040 l.11 */
+function recelDuHeros(s: Jeu, m: MerchantState, heroId: string, objets: readonly ItemInstance[], resolveTrapping: TrappingResolver, cat: Catalogue): { ref: RefDeLieu; valeurs: ReadonlyMap<string, number> } | undefined {
+  const { monde } = conditionCtxDe({ ...s, catalogue: cat }, m.compagnie);
+  if (monde?.lieuEvalue === undefined || facteurDeVente(m) >= FACTEUR_DU_RECELEUR || contrepartieDeLEtal(s, m)) return undefined;
+  const receleur = receleurDuHeros({ ...s, catalogue: cat }, monde, heroId, monde.lieuEvalue);
+  if (!receleur) return undefined;
+  const valeurs = new Map<string, number>();
+  let { reste } = receleur;
+  for (const item of objets) {
+    const fiche = ficheDObjetPorte(item, resolveTrapping);
+    if (!fiche || valeurNette(item, fiche) || sellRefusal(item, resolveTrapping, { s, m }, cat)) continue;
+    const valeur = prixDeLObjetPorte(item, fiche, facteurDuBien(fiche, { s, m }), cat);
+    if (valeur <= 0 || valeur > reste) continue;
+    valeurs.set(item.uid, valeur);
+    reste -= valeur;
+  }
+  return { ref: receleur.ref, valeurs };
+}
+
+/** Les objets du héros `heroId` au panier de vente de la visite `m`, dans leur ordre. */
+const objetsAuLot = (s: Jeu, m: MerchantState, heroId: string): ItemInstance[] =>
+  (m.sellCart ?? []).flatMap((c) => (c.heroId === heroId ? membreParId(s, heroId)?.items?.find((i) => i.uid === c.uid) ?? [] : []));
+
+/** Le receleur de son porteur écoulerait-il l'objet `item`, avec ce qu'il a déjà au panier de vente (`recelDuHeros`) ? */
+function recele(s: Jeu, m: MerchantState, item: ItemInstance, resolveTrapping: TrappingResolver, cat: Catalogue): boolean {
+  const heroId = porteurDeLObjet(s, item.uid);
+  if (heroId === undefined) return false;
+  const lot = objetsAuLot(s, m, heroId);
+  return !!recelDuHeros(s, m, heroId, lot.some((i) => i.uid === item.uid) ? lot : [...lot, item], resolveTrapping, cat)?.valeurs.has(item.uid);
+}
+
+/** Le facteur du prix de vente de la visite `m` : son Marchandage de vente, ou la vente sans lui. LDB 59 l.54 */
+const facteurDeVente = (m: MerchantState): number => (m.bargainSell ? bargainSellFactor(m.bargainSell) : FACTEUR_DE_VENTE_SANS_MARCHANDAGE);
+/** Le facteur du prix de vente que donne un receleur : celui d'un Marchandage de vente gagné. DSLF 040 l.11 */
+const FACTEUR_DU_RECELEUR = 1;
+
 /** Gain de revente d'un objet (catalogue × qualité × resaleRate × facteur de Marchandage). SOURCE UNIQUE
  *  du prix de vente — partagée par `vendreLeLot` ET l'aperçu UI (pas de formule dupliquée).
- *  Facteur : `bargainSellFactor` (LDB 59 l.54) ; sans Marchandage de vente, `FACTEUR_DE_VENTE_SANS_MARCHANDAGE`. */
+ *  Facteur : `facteurDeVente`, ou celui du receleur de son porteur quand il l'écoule (`recele`). */
 export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: TrappingResolver, s?: Jeu, cat: Catalogue = catalogueDuProcessus()): Money {
   const t = ficheDObjetPorte(item, resolveTrapping);
   const facteurRegional = facteurDuBien(t, s && { s, m });
-  const sellFactor = m.bargainSell ? bargainSellFactor(m.bargainSell) : FACTEUR_DE_VENTE_SANS_MARCHANDAGE;
+  const sellFactor = s && recele(s, m, item, resolveTrapping, cat) ? FACTEUR_DU_RECELEUR : facteurDeVente(m);
   // LDB 59 l.60
   const halve = (b: number) => priceAfterHalvings(b, m.sellHalvings?.[item.uid] ?? 0);
   // Objet PRÉ-VALUÉ (pièces de monstre récoltées, ZI Précieuses Entrailles) : sa valeur de marché est
@@ -1230,8 +1276,7 @@ export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: 
   // catalogue. Le Marchandage de vente joue quand même (×1 sans Marchandage, ×plus si gagné).
   const valeur = valeurNette(item, t);
   if (valeur) return fromBrass(halve(Math.round(toBrass(valeur) * facteurRegional * (sellFactor / FACTEUR_DE_VENTE_SANS_MARCHANDAGE))));
-  const prix = t && prixDeLaFiche({ price: t.price, qualities: item.qualities }, facteurRegional * m.resaleRate * sellFactor * facteurDePrixDeLObjet(item, cat), cat);
-  return fromBrass(halve(prix ? toBrass(prix) : 0));
+  return fromBrass(halve(prixDeLObjetPorte(item, t, facteurRegional * m.resaleRate * sellFactor, cat)));
 }
 
 /** Refus de VENTE d'une instance, avec sa RAISON (null = vendable). LDB 59 l.54 : « Vous vérifiez
@@ -1469,7 +1514,7 @@ export function devisDeVente(
 }
 
 /** Conclut la vente du panier (parité achat/`payerLesAchats`) : crédite le devis `devisDeVente`, honore la négociation
- *  de vente. À l'étal d'une contrepartie (`contrepartieDeLEtal`), elle paie chaque gain de sa cotisation
+ *  de vente, et compte à chaque porteur ce que son receleur a écoulé (`recelDuHeros`). À l'étal d'une contrepartie (`contrepartieDeLEtal`), elle paie chaque gain de sa cotisation
  *  (`payerUnHerosDeLaCompagnie`), puis chaque instance vendue, seule, passe à son receveur (`patchDuTransfert`) ; sinon les
  *  objets sortent de leurs porteurs. MyEdO/game#7016 */
 function vendreLeLot(get: Get, set: Set): void {
@@ -1483,6 +1528,11 @@ function vendreLeLot(get: Get, set: Set): void {
   const source = { libelle: t('mf.vente') };
   const faits: Applique = [];
   const contrepartie = contrepartieDeLEtal(s, m);
+  for (const heroId of Object.keys(gainByHero)) {
+    const recel = recelDuHeros(s, m, heroId, objetsAuLot(s, m, heroId), objetDuNarratif(s.campaignNarratif, cat), cat);
+    const brass = [...recel?.valeurs.values() ?? []].reduce((n, v) => n + v, 0);
+    if (recel && brass > 0) noterLeRecel(get, set, recel.ref, heroId, brass);
+  }
   if (!contrepartie) {
     const retrait = removeSold(s, vendues, faits, source, cat);
     set((e) => ({ merchant: e.merchant ? { ...e.merchant, sellCart: [], bargainSellUsed: true } : e.merchant, ...retrait }));

@@ -452,6 +452,12 @@ function refuserLaMarqueInconnue(sortes: readonly string[], marque: string, cat:
   ctx.addIssue({ code: 'custom', path, message: `« ${marque} » n’est une marque d’aucune des sortes ${sortes.join(', ')}.` });
 }
 
+/** Refuse la sorte `sorte` dont un héros ne peut être membre : elle ne fixe aucun quota (`lieux-services.json`,
+ *  `quotaParNiveau`). DSLF 061 l.11 */
+function refuserSansQuota(sorte: string, cat: Catalogue, ctx: z.RefinementCtx): void {
+  if (!entreeDe('lieuxServices', sorte, cat)?.quotaParNiveau) ctx.addIssue({ code: 'custom', path: ['sorte'], message: `la sorte « ${sorte} » ne fixe aucun quota.` });
+}
+
 /** Les champs d'une Source de revenu neuve : son id, son nom, ses Tests de gain, sans Difficulté (celle des Revenus vaut),
  *  et son Statut ; repris par les Sources des niveaux (`grammaire/etablissement.ts`). ADE3 06 l.40 */
 export const champsDeSourceNeuve = {
@@ -1286,6 +1292,18 @@ const DECLARATIONS_D_OPS = {
     const cat = lire.catalogueLu('serviceDeLieu');
     return (o, ctx) => o.marques.forEach((marque, i) => refuserLaMarqueInconnue([o.sorte.id], marque, cat(), ctx, ['marques', i]));
   }), { op: { label: "opération" }, sorte: { label: "sorte de l’établissement du héros" }, marques: { label: "marques", texte: { regime: "technique" } } }),
+  /** Le héros visé devient membre de l'établissement `etablissement` de la sorte `sorte`, que la composition de l'Activité
+   *  pose (`flowDeLActivite`), et quitte celui dont il l'était. DSLF 061 l.11 */
+  adherer: nommerChamps(affinerAvecCatalogues(z.strictObject({ op: z.literal('adherer'), sorte: ref('serviceDeLieu'), etablissement: refDeLieuSchema.optional() }), (lire) => {
+    const cat = lire.catalogueLu('serviceDeLieu');
+    return (o, ctx) => refuserSansQuota(o.sorte.id, cat(), ctx);
+  }), { op: { label: "opération" }, sorte: { label: "sorte de l’établissement rejoint" }, etablissement: { label: "établissement" } }),
+  /** Le quota que doit le héros visé à l'établissement de la sorte `sorte` dont il est membre dans la ville du groupe, tenu
+   *  pour payé. MCLB 06 l.88 */
+  quotaAcquitte: nommerChamps(affinerAvecCatalogues(z.strictObject({ op: z.literal('quotaAcquitte'), sorte: ref('serviceDeLieu') }), (lire) => {
+    const cat = lire.catalogueLu('serviceDeLieu');
+    return (o, ctx) => refuserSansQuota(o.sorte.id, cat(), ctx);
+  }), { op: { label: "opération" }, sorte: { label: "sorte de l’établissement" } }),
   /** La dette réduite de `pct` pour cent, soldée à zéro (`entrepriseDesendettee`). ADE3 09 l.79, l.95 */
   detteReduite: nommerChamps(z.strictObject({ op: z.literal('detteReduite'), pct: z.number().int().min(1).max(100) }), { op: { label: "opération" }, pct: { label: "part de la dette (%)" } }),
   /** L'Entreprise rachetée : retirée avec sa dette, le double de son coût de référence (`coutDeReference`) partagé
@@ -2577,13 +2595,14 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Faction présente en un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('presente'), lieu: refDeLieuSchema, faction: ref('faction') }), { kind: { label: "type" }, lieu: { label: "lieu" }, faction: { label: "faction" } }), 'conditionDe', 'condition.presente')),
     variante('Attitude d’une faction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('attitude'), faction: ref('faction'), relation: relationSchema }), { kind: { label: "type" }, faction: { label: "faction" }, relation: { label: "relation" } }), 'conditionDe', 'condition.attitude')),
     variante('Position de la compagnie du groupe', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('position'), lieu: refDeLieuSchema }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.position')),
-    // Lustria 86 l.30, l.64, l.74, l.98 ; DSLF 059 l.5, l.29 ; DSLF 060
-    variante('Établissements bâtis d’un lieu ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('etablissements'), lieu: refDeLieuSchema.optional(), sortes: refs('serviceDeLieu', { min: 1 }), min: z.number().int().min(1), enFonction: z.literal(true).optional(), duHeros: z.literal(true).optional(), niveau: z.number().int().min(1).optional(), pour: ref('activity').optional(), marque: marqueLueSchema.optional() }).superRefine((v, ctx) => {
+    // Lustria 86 l.30, l.64, l.74, l.98 ; DSLF 059 l.5, l.29 ; DSLF 060 ; DSLF 061 l.11
+    variante('Établissements bâtis d’un lieu ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('etablissements'), lieu: refDeLieuSchema.optional(), sortes: refs('serviceDeLieu', { min: 1 }), min: z.number().int().min(1), enFonction: z.literal(true).optional(), duHeros: z.literal(true).optional(), adhesion: enumNomme({ aRejoindre: 'que le héros peut rejoindre', enDette: 'dont le héros doit le quota' }).optional(), niveau: z.number().int().min(1).optional(), pour: ref('activity').optional(), marque: marqueLueSchema.optional() }).superRefine((v, ctx) => {
+      if (v.duHeros && v.adhesion) ctx.addIssue({ code: 'custom', path: ['adhesion'], message: 'un héros n’est pas membre de l’établissement qu’il tient : `duHeros` ou `adhesion`.' });
       if (v.pour && v.niveau === undefined) ctx.addIssue({ code: 'custom', path: ['pour'], message: '`pour` nomme l’Activité pour laquelle `niveau` se lit.' });
     }).check(raffinementDeCatalogue((lire) => {
       const cat = lire.catalogueLu('serviceDeLieu');
       return (v, ctx) => { if (v.marque) refuserLaMarqueInconnue(v.sortes, v.marque.id, cat(), ctx, ['marque', 'id']); };
-    })), { kind: { label: "type" }, lieu: { label: "lieu" }, sortes: { label: "sortes", texte: { regime: "technique" } }, min: { label: "minimum" }, enFonction: { label: "en fonction seulement" }, duHeros: { label: "tenus par le héros, dans toute la ville du lieu" }, niveau: { label: "de ce niveau au moins" }, pour: { label: "niveau lu pour l’Activité", texte: { regime: "technique" } }, marque: { label: "qui portent la marque" } }), 'conditionDe', 'condition.etablissements')),
+    })), { kind: { label: "type" }, lieu: { label: "lieu" }, sortes: { label: "sortes", texte: { regime: "technique" } }, min: { label: "minimum" }, enFonction: { label: "en fonction seulement" }, duHeros: { label: "tenus par le héros, dans toute la ville du lieu" }, adhesion: { label: "dans toute la ville du lieu, ceux" }, niveau: { label: "de ce niveau au moins" }, pour: { label: "niveau lu pour l’Activité", texte: { regime: "technique" } }, marque: { label: "qui portent la marque" } }), 'conditionDe', 'condition.etablissements')),
     // Lustria 86 l.5, l.64
     variante('Croissance d’un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('croissance'), lieu: refDeLieuSchema.optional(), croissance: ref('croissance'), palier: z.string().min(1).optional() }), { kind: { label: "type" }, lieu: { label: "lieu" }, croissance: { label: "croissance" }, palier: { label: "palier" , texte: { regime: "technique"} } }), 'conditionDe', 'condition.croissance')),
     // Lustria 86 l.30, l.68, l.78, l.86, l.94
@@ -3435,6 +3454,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   niveauPerdu: 'Dernier niveau d’une Entreprise ou d’un établissement perdu',
   marquer: 'Marque posée sur l’établissement du héros',
   demarquer: 'Marque levée de l’établissement du héros',
+  adherer: 'Établissement rejoint par le héros',
+  quotaAcquitte: 'Quota du héros à son établissement acquitté',
   detteReduite: 'Dette de l’Entreprise réduite',
   entrepriseRachetee: 'Entreprise ou établissement du héros racheté',
   creancierChange: 'Dette de l’Entreprise vendue à un autre créancier',

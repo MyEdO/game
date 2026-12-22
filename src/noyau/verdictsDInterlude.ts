@@ -6,9 +6,9 @@
 import { positionDuGroupe } from './compagnies';
 import { auNouveauMonde, lieuDuGroupe, milieuxDe, niveauQuiSuit, ouSeTient, regionDe, trouveDans, type PlaceService } from './worldMap';
 import { avecLaBenediction, etablissementsBatis, laisseLaBenediction, litLaBenediction, structuresVacantes } from '../engine/croissances';
-import type { IdDEtablissement } from '../lib/idDeLieu';
 import { biensDesHeros, refusDeBatir, refusDeDevelopper } from './developpement';
 import { refusDeLaMarque } from './marques';
+import { etablissementsARejoindre, quotasDeCloture, type QuotaDeCloture } from './adhesions';
 import { fretDuLieu } from './etatsDesLieux';
 import { nomDeLaSourceDeSpecs } from '../engine/traits/dispatch';
 import { facteurDePrixALaNaissance } from '../engine/size';
@@ -47,7 +47,7 @@ import { refusDAccesDuPreneur, refusDeLOffre } from './interactionsDExploration'
 import type { ModificateurDIntermede } from './opsDIntermede';
 import { t, type MsgKey } from '../i18n';
 import type {
-  IdDActivite, IdDeDepot, IdDeQualiteDArtisanat, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeDieu, IdDeVehicule, IdDePossession, IdDeDisciplineDeDressage, IdDeHeros, IdDeCreancier,
+  CleDEtablissement, IdDActivite, IdDeDepot, IdDeQualiteDArtisanat, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeDieu, IdDeVehicule, IdDePossession, IdDeDisciplineDeDressage, IdDeHeros, IdDeCreancier,
 } from './designations';
 import {
   entrepriseDe,
@@ -758,11 +758,11 @@ export function opsCiblees(ops: GameOp[], vise: TraitPsyVise | undefined, specia
 
 /** Ce que la composition choisit hors des cibles et pose dans le Flow d'une entrée d'offre (`flowDeLActivite`) : la sorte
  *  bâtie, sa Bénédiction et sa divinité, le navire construit, le montant (mise, Timber ou dette remboursée), la Taille du lieu du groupe,
- *  ce que des héros investissent dans l'Entreprise fondée ou développée, l'établissement que l'Activité développe, et ce que
+ *  ce que des héros investissent dans l'Entreprise fondée ou développée, l'établissement que l'Activité développe, celui qu'elle fait rejoindre, et ce que
  *  la période ajoute à ses Tests (`periodeDuFlow`). */
 export interface ChoixDuFlow {
   batiment?: IdDeSorteDEtablissement; benediction?: Id<'spell'>; dieu?: Id<'god'>; vehicule?: IdDeVehicule; montant?: number; taille?: number;
-  entreprise?: ApportsDEntreprise; cible?: RefDeLieu; releve?: IdDeSource;
+  entreprise?: ApportsDEntreprise; cible?: RefDeLieu; rejoint?: RefDeLieu; releve?: IdDeSource;
   periode?: { mods: readonly { label: string; mod: number }[]; dr: number };
 }
 
@@ -779,7 +779,7 @@ const litLaTaille = (v: unknown): boolean =>
 
 /** Le Flow de l'entrée d'offre `def`, joué sous les cibles choisies `vise`, `specialisation` et les choix `choix` :
  *  chaque feuille d'ops passée par `opsCiblees`, la Bénédiction et sa divinité nommant le sort qu'elle laisse à
- *  l'établissement (`avecLaBenediction`), l'expédition financée de la mise choisie, la dette remboursée du montant choisi,
+ *  l'établissement (`avecLaBenediction`), l'établissement rejoint, l'expédition financée de la mise choisie, la dette remboursée du montant choisi,
  *  chaque Effet `batir` écrit sur la sorte choisie avec sa Bénédiction, sa divinité et les apports de l'Entreprise, chaque Effet `developper` sans
  *  cible écrit sur l'établissement du preneur, ses apports et la Source qu'il relève au choix, le navire donné sur le navire choisi, chacun de ses Tests enjeué à l'Activité (`activityStakeRef`) quand
  *  elle a un enjeu et que le Test ne porte pas déjà le sien, modifié par la Difficulté des ingrédients de l'ouvrage quand
@@ -788,7 +788,7 @@ const litLaTaille = (v: unknown): boolean =>
 export function flowDeLActivite(
   def: Pick<ActivityDef, 'id' | 'stake'> & { flow: FlowDeScene }, vise: TraitPsyVise | undefined, specialisation?: SpecialisationChoisie, choix: ChoixDuFlow = {},
 ): FlowDeScene {
-  const { batiment, benediction, dieu, vehicule, montant, taille, entreprise, cible, releve, periode } = choix;
+  const { batiment, benediction, dieu, vehicule, montant, taille, entreprise, cible, rejoint, releve, periode } = choix;
   const enjeu = def.stake ? activityStakeRef(def.id) : undefined;
   const ouvrage = specialisation?.ouvrage;
   const situation = [...(ouvrage?.difficulteDesIngredients ? [{ mod: ouvrage.difficulteDesIngredients, label: ouvrage.label }] : []), ...(periode?.mods ?? [])];
@@ -813,6 +813,7 @@ export function flowDeLActivite(
     if (n.kind !== 'effet' || n.effet.type !== 'ops') return n;
     const ops = opsCiblees(n.effet.ops, vise, specialisation).map((o): GameOp => {
       if (o.op === 'rembourser' && o.montant === undefined && montant !== undefined) return { ...o, montant };
+      if (o.op === 'adherer' && !o.etablissement && rejoint?.etablissement !== undefined) return { ...o, etablissement: { lieu: { id: rejoint.lieu }, etablissement: { id: rejoint.etablissement } } };
       if (o.op !== 'financerUneExpedition' || !o.bornes || montant === undefined) return o;
       const { bornes: _, ...financement } = o;
       return { ...financement, mise: montant };
@@ -1066,23 +1067,48 @@ export function etablissementsBenis(s: EtatDeComposition): PlaceService[] {
   return etablissementsBatis(ici, (ici.services ?? []).map((sv) => sv.kind.id), monde.cat).filter((sv) => sv.benediction && !vacants.has(sv.id));
 }
 
-/** L'établissement que vise la composition `c` : celui qu'elle choisit, sinon le seul que l'Activité peut viser
- *  (`etablissementsBenis`). Lustria 88 l.27 */
-function etablissementDeLaComposition(s: EtatDeComposition, c: Pick<CompositionDActivite, 'etablissement'>): PlaceService | undefined {
-  const benis = etablissementsBenis(s);
-  return c.etablissement === undefined ? (benis.length === 1 ? benis[0] : undefined) : benis.find((sv) => sv.id === c.etablissement);
+/** La sorte d'établissement que l'Activité `def` fait rejoindre à son preneur (op `adherer`). DSLF 061 l.11 */
+export function sorteARejoindre(def: Pick<ActivityDef, 'flow'>): IdDeSorteDEtablissement | undefined {
+  let sorte: IdDeSorteDEtablissement | undefined;
+  if (def.flow) walkFlow(def.flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'ops') for (const o of n.effet.ops) if (o.op === 'adherer') sorte = o.sorte.id; });
+  return sorte;
+}
+
+/** L'Activité `def` vise-t-elle un établissement au choix de sa composition ? Lustria 88 l.27 ; DSLF 061 l.11 */
+export function viseUnEtablissement(def: Pick<ActivityDef, 'flow'>): boolean {
+  return laisseLaBenedictionALEtablissement(def) || sorteARejoindre(def) !== undefined;
+}
+
+/** Un établissement que vise une Activité, son nœud, et la clé qui le choisit (`cleDuNoeud`). */
+export interface EtablissementVise { ref: RefDeLieu; service: PlaceService }
+
+/** Les établissements que l'Activité `def` prise par `heroId` peut viser : ceux de la ville qu'elle lui fait rejoindre
+ *  (`etablissementsARejoindre`), ou ceux du lieu dont elle laisse la Bénédiction (`etablissementsBenis`). Lustria 88 l.27 ;
+ *  DSLF 061 l.11 */
+export function etablissementsAViser(s: EtatDeComposition, heroId: string, def: Pick<ActivityDef, 'flow'>): EtablissementVise[] {
+  const sorte = sorteARejoindre(def);
+  if (sorte !== undefined) return etablissementsARejoindre(s, heroId, sorte);
+  const ici = lieuDuGroupe(s);
+  return ici && laisseLaBenedictionALEtablissement(def) ? etablissementsBenis(s).map((service) => ({ ref: { lieu: ici.id, etablissement: service.id }, service })) : [];
+}
+
+/** L'établissement que vise la composition `c` de `def` : celui qu'elle choisit, sinon le seul que l'Activité peut viser
+ *  (`etablissementsAViser`). Lustria 88 l.27 ; DSLF 061 l.11 */
+export function etablissementDeLaComposition(s: EtatDeComposition, heroId: string, def: Pick<ActivityDef, 'flow'>, c: Pick<CompositionDActivite, 'etablissement'>): EtablissementVise | undefined {
+  const vises = etablissementsAViser(s, heroId, def);
+  return c.etablissement === undefined ? (vises.length === 1 ? vises[0] : undefined) : vises.find(({ ref }) => cleDuNoeud(ref) === c.etablissement);
 }
 
 /** La Bénédiction de la composition `c` de `def` et sa divinité : celles qu'elle choisit pour la structure qu'elle bâtit,
  *  sinon celles de l'établissement qu'elle vise quand l'Activité lui laisse un sort. Lustria 86 l.82 ; Lustria 88 l.27 ;
  *  #6733 */
-export function benedictionDeLaComposition(s: EtatDeComposition, def: Pick<ActivityDef, 'flow'>, c: CompositionDActivite): Pick<ChoixDuFlow, 'benediction' | 'dieu'> {
+export function benedictionDeLaComposition(s: EtatDeComposition, heroId: string, def: Pick<ActivityDef, 'flow'>, c: CompositionDActivite): Pick<ChoixDuFlow, 'benediction' | 'dieu'> {
   if (c.benediction !== undefined) {
     const dieu = divinitesABatir(catalogueDu(s)).find((id) => id === c.dieu);
     const benediction = benedictionsABatir(catalogueDu(s), dieu).find((id) => id === c.benediction);
     return dieu && benediction ? { benediction, dieu } : {};
   }
-  const sv = laisseLaBenedictionALEtablissement(def) ? etablissementDeLaComposition(s, c) : undefined;
+  const sv = laisseLaBenedictionALEtablissement(def) ? etablissementDeLaComposition(s, heroId, def, c)?.service : undefined;
   return sv?.benediction ? { benediction: sv.benediction.id, ...(sv.dieu ? { dieu: sv.dieu.id } : {}) } : {};
 }
 
@@ -1296,7 +1322,8 @@ export interface CompositionDActivite {
   batiment?: IdDeSorteDEtablissement;
   dieu?: IdDeDieu;
   benediction?: IdDeSort;
-  etablissement?: IdDEtablissement;
+  /** La clé du nœud de l'établissement que vise l'Activité (`etablissementsAViser`). */
+  etablissement?: CleDEtablissement;
   vehicule?: IdDeVehicule;
   montant?: number;
   /** Les apports à l'Entreprise fondée ou développée, en sous de cuivre, par héros. ADE3 06 l.24 */
@@ -1360,7 +1387,7 @@ function refusDeComposer(s: EtatDeComposition, heroId: string, c: CompositionDAc
   const objet = def.flow && objetASpecialiser(def.flow, catalogueDu(s));
   const refus = objet ? refusDeLActivite(s, heroId, def) ?? refusDeLOuvrageASpecialiser(s, objet, c.ouvrage, conclue)
     : sortesABatir(def).length ? refusDeLActivite(s, heroId, def) ?? refusDuBatiment(s, heroId, def, c, conclue)
-    : laisseLaBenedictionALEtablissement(def) ? refusDeLActivite(s, heroId, def) ?? (etablissementDeLaComposition(s, c) ? null : aChoisir('interlude.choisir.etablissement'))
+    : viseUnEtablissement(def) ? refusDeLActivite(s, heroId, def) ?? (etablissementDeLaComposition(s, heroId, def, c) ? null : aChoisir('interlude.choisir.etablissement'))
     : navireAConstruire(def) || bornesDeLaMise(def) || rembourseLaDette(def) ? refusDeLActivite(s, heroId, def) ?? refusDuMontantAChoisir(s, heroId, def, c, conclue)
     : developpeLEntreprise(def) ? refusDeLActivite(s, heroId, def) ?? refusDeDevelopperLEntreprise(s, heroId, def, c, conclue)
     : developpementDuPreneur(def) ? refusDeLActivite(s, heroId, def) ?? refusDeDevelopperLeBien(s, heroId, def, c)
@@ -1606,7 +1633,9 @@ export interface InteretDeCloture { entreprise: RefDeLieu; montant: number; crea
 export interface DevisDeCloture {
   /** Les intérêts des Entreprises endettées, débités avant le gaspillage. ADE3 07 l.19 */
   interets: InteretDeCloture[];
-  /** Sous la règle `argent-a-gaspiller`, les bourses non vides après les intérêts, chacune dépensée en totalité ; sans
+  /** Les quotas des membres d'un établissement, débités après les intérêts et avant le gaspillage. DSLF 061 l.11 */
+  quotas: QuotaDeCloture[];
+  /** Sous la règle `argent-a-gaspiller`, les bourses non vides après les intérêts et les quotas, chacune dépensée en totalité ; sans
    *  elle, aucune. LDB 21 l.108-110 ; LDB 23 l.15 ; CRB 044 l.25 ; CRB 048 l.53 ; ADE3 07 l.19 ; MyEdO/game#7129 */
   gaspillages: MontantDeHeros[];
   gaspille: number;
@@ -1678,8 +1707,8 @@ export function entretiensManques(s: EtatDeCloture): RefDeLieu[] {
 
 /** Le devis de clôture de l'interlude du groupe de `s`. Devoirs du rang (`devoirsDuPouvoir` du modèle), sommes
  *  remises, ouvrages et issues différées visent les participants VIVANTS (`perHero`) ; les intérêts des Entreprises du
- *  groupe (`interetsDeCloture`), puis, sous la règle `argent-a-gaspiller`, le gaspillage de toutes ses bourses après les
- *  intérêts, et la pièce du participant sans Revenus, reste de ce gaspillage ; les entretiens manqués (`entretiensManques`) ;
+ *  groupe (`interetsDeCloture`), les quotas de ses membres d'un établissement (`quotasDeCloture`), puis, sous la règle
+ *  `argent-a-gaspiller`, le gaspillage de toutes ses bourses après eux, et la pièce du participant sans Revenus, reste de ce gaspillage ; les entretiens manqués (`entretiensManques`) ;
  *  les dépôts, ceux du groupe. LDB 21 l.108-110 ; LDB 23 l.15, l.33, l.191 ; CRB 044 l.25 ; CRB 047 l.93 ;
  *  CRB 048 l.19, l.176 ; ADE3 07 l.19 ; MyEdO/game#7129 */
 export function devisDeCloture(s: EtatDeCloture): DevisDeCloture {
@@ -1692,7 +1721,9 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture {
   const sansRevenus = participants.filter((h) => !itl.perHero[h.id].didRevenus && modificateursDuGenre(s, h.id, 'devoirsDuPouvoirLeves').length === 0);
   const devoirs = (h: Combatant) => modeleDe(h).intermede.devoirsDuPouvoir;
   const interets = interetsDeCloture(s);
-  const paye = (heroId: string) => interets.reduce((n, i) => n + (i.debits?.[heroId] ?? 0), 0);
+  const interetsPayes = (heroId: string) => interets.reduce((n, i) => n + (i.debits?.[heroId] ?? 0), 0);
+  const quotas = quotasDeCloture(s, (h) => toBrass(bourseOf(h)) - interetsPayes(h.id));
+  const paye = (heroId: string) => quotas.reduce((n, q) => n + (q.paye && q.heroId === heroId ? q.montant : 0), interetsPayes(heroId));
   const gaspillages = !gaspillage ? [] : membres.map((h) => ({ heroId: h.id, brass: toBrass(bourseOf(h)) - paye(h.id) })).filter((g) => g.brass > 0);
   const revenus = participants.map((h) => {
     const st = itl.perHero[h.id];
@@ -1701,6 +1732,7 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture {
   }).filter((r) => r.brass > 0);
   return {
     interets,
+    quotas,
     gaspillages,
     gaspille: gaspillages.reduce((n, g) => n + g.brass, 0),
     revenus,

@@ -299,16 +299,25 @@ const lieuxDuMembreSchema = z.object({
 }).refine(({ sejoursPasses = [], lieu }) => sejoursPasses.every((sejour, i) =>
   (i === 0 || sejoursPasses[i - 1].jusqua <= sejour.depuis) && (!lieu || sejour.jusqua <= lieu.depuis)));
 
-/** Ce que la partie écrit d'un établissement (`EtatDeLEtablissement`) à la frontière de la save. DSLF 060 */
+/** Ce que la partie écrit d'un établissement (`EtatDeLEtablissement`) à la frontière de la save. DSLF 060 ;
+ *  DSLF 061 l.11 ; DSLF 066 l.31-35 */
 const etatDeLEtablissementSchema = z.object({
   marques: listeCle(z.strictObject({ id: z.string(), compte: z.int().min(1).optional(), reste: z.int().min(1).optional(), attente: z.literal(true).optional() }), 'id').optional(),
   dernierCout: z.int().nonnegative().optional(),
+  membres: listeCle(z.strictObject({ id: z.string(), quota: z.int() }), 'id').optional(),
+  recels: listeCle(z.strictObject({ id: z.string(), mois: z.int(), brass: z.int().min(1) }), 'id').optional(),
 });
 
 /** L'état de l'établissement `service` est-il hors de sa forme, ou porte-t-il une marque que sa sorte ne déclare pas
- *  (`marqueDeLaSorte`) ? DSLF 060 */
-const etatDEtablissementRefuse = (service: PlaceService, cat: Catalogue): boolean =>
-  !etatDeLEtablissementSchema.safeParse(service).success || !!service.marques?.some((m) => !marqueDeLaSorte(service.kind.id, m.id, cat));
+ *  (`marqueDeLaSorte`), un membre d'une sorte sans quota, ou un recel d'une sorte sans receleur ? DSLF 060 ; DSLF 061 l.11 ;
+ *  DSLF 066 l.31-35 */
+function etatDEtablissementRefuse(service: PlaceService, cat: Catalogue): boolean {
+  if (!etatDeLEtablissementSchema.safeParse(service).success) return true;
+  const sorte = entreeDe('lieuxServices', service.kind.id, cat);
+  return !!service.marques?.some((m) => !marqueDeLaSorte(service.kind.id, m.id, cat))
+    || (service.membres !== undefined && !sorte?.quotaParNiveau)
+    || (service.recels !== undefined && !sorte?.niveaux?.some((n) => n.recel));
+}
 
 /** Le travail d'une compagnie (`Compagnie.travail`) à la frontière de la save. MyEdO/game#5906 */
 const travailSchema = z.strictObject({

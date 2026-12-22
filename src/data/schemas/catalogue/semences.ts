@@ -18,6 +18,8 @@ export const sorteSemee = (cat: Catalogue) => collectionDuCatalogue('lieuxServic
 /** La marque d'une op `marquer` ou `demarquer` neuve, et la sorte qui la déclare. */
 export const marqueSemee = (cat: Catalogue) =>
   collectionDuCatalogue('lieuxServices', cat).flatMap((s) => (s.marques ?? []).map((m) => ({ sorte: s.id, marque: m.id })))[0];
+/** La sorte d'une op `adherer` ou `quotaAcquitte` neuve : la première qui fixe un quota. */
+export const sorteAQuotaSemee = (cat: Catalogue) => collectionDuCatalogue('lieuxServices', cat).find((s) => s.quotaParNiveau)?.id;
 /** La croissance d'une Condition `croissance` neuve. */
 export const croissanceSemee = (cat: Catalogue) => collectionDuCatalogue('croissances', cat)[0]?.id;
 /** La règle optionnelle d'une Condition `regle` neuve. */

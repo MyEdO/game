@@ -2657,6 +2657,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'faveurRabaissee':
       case 'marquer':
       case 'demarquer':
+      case 'adherer':
+      case 'quotaAcquitte':
       case 'incidentDeBete':
       case 'sequelleDeMonte':
       case 'modificateurDuMarche':

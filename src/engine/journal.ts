@@ -78,6 +78,10 @@ type DetailDeDonnee =
   /** Une marque posée sur l'établissement d'un héros, à son compte quand elle en tient un, ou levée. DSLF 060 */
   | { nature: 'marquePosee'; marque: PlayerText; compte?: number }
   | { nature: 'marqueLevee'; marque: PlayerText }
+  /** Le héros `nom` rejoint un établissement, ou son quota : payé ou resté dû de `montant` sous de cuivre, ou acquitté par
+   *  son travail. DSLF 061 l.11 ; MCLB 06 l.88 */
+  | { nature: 'adhesion'; nom: PlayerText; lieu: PlayerText; fait: 'rejoint' | 'acquitte' }
+  | { nature: 'quota'; nom: PlayerText; montant: number; paye: boolean }
   /** La dette d'une Entreprise réduite de `montant` sous de cuivre, `reste` dû. ADE3 09 l.79, l.95 */
   | { nature: 'detteReduite'; montant: number; reste: number }
   /** Une Entreprise rachetée, `montant` sous de cuivre partagés entre ses investisseurs. ADE3 09 l.139 */

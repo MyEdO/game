@@ -39,7 +39,7 @@ import type {
   testDeSceneSchema,
 } from '../data/schemas/grammaire/mecanique';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
-import { toDate } from './clock';
+import { rangDuMois, toDate } from './clock';
 import type { CharKey, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { classesDeCarriere, groupMatch } from './groups';
@@ -69,6 +69,7 @@ import {
   type MondeEnLecture,
   type TrajetEnLecture,
   etablissementsDesHeros,
+  etablissementsDeLAdhesion,
 } from './factions';
 import { croissanceDuLieu, etablissementsBatis, marquesActives, niveauEnVue, niveauPour, ravitaillementDuLieu, structuresVacantes } from './croissances';
 import { faveursDuesDe } from './favor';
@@ -442,12 +443,15 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const monde = ctx.monde;
       const lieu = lieuDeLaCondition(cond.lieu, monde);
       if (!lieu || !monde) return false;
-      const duHeros = cond.duHeros && etablissementsDesHeros(monde, (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id])), cond.sortes, lieu.id).map(cleDuNoeud);
-      const lieux = duHeros ? (monde.worldMap?.places ?? []) : [lieu];
+      const { adhesion, sortes } = cond;
+      const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
+      const siens = (cond.duHeros ? etablissementsDesHeros(monde, heros, sortes, lieu.id)
+        : adhesion && heros.flatMap((id) => etablissementsDeLAdhesion(monde, id, sortes, lieu.id, adhesion, rangDuMois(ctx.gameTime, monde.cat))))?.map(cleDuNoeud);
+      const lieux = siens ? (monde.worldMap?.places ?? []) : [lieu];
       return lieux.flatMap((l) => {
         const vacants = cond.enFonction ? structuresVacantes(l, monde) : new Set<string>();
         return etablissementsBatis(l, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id)
-          && (!duHeros || duHeros.includes(cleDuNoeud({ lieu: l.id, etablissement: s.id })))
+          && (!siens || siens.includes(cleDuNoeud({ lieu: l.id, etablissement: s.id })))
           && (cond.niveau === undefined || niveauPour(monde, l.id, s, cond.pour?.id) >= cond.niveau)
           && (!cond.marque || marquesActives(s).some((m) => m.id === cond.marque?.id && (m.compte ?? 0) >= (cond.marque.min ?? 0))));
       }).length >= cond.min;

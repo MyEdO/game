@@ -15,18 +15,27 @@ import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import type { GameOp } from './ops';
 
 /** Un établissement d'un lieu, tel qu'une lecture de croissance le compte : son id, sa sorte, son niveau atteint et le
- *  ravitaillement qu'il apporte en plus de son niveau (`ravitaillementEnPlus`), et ses marques. Lustria 87 l.127 ;
- *  DSLF 060 */
-export interface EtablissementCompte extends Pick<EtatDeLEtablissement, 'marques'> { readonly id: IdDEtablissement; readonly kind: { readonly id: string }; readonly niveau?: number; readonly ravitaillementEnPlus?: 1 }
+ *  ravitaillement qu'il apporte en plus de son niveau (`ravitaillementEnPlus`), ses marques et ses membres.
+ *  Lustria 87 l.127 ; DSLF 060 ; DSLF 061 */
+export interface EtablissementCompte extends Pick<EtatDeLEtablissement, 'marques' | 'membres'> { readonly id: IdDEtablissement; readonly kind: { readonly id: string }; readonly niveau?: number; readonly ravitaillementEnPlus?: 1 }
 
 /** Ce que la partie seule écrit d'un établissement de sa carte (`PlaceService`), jamais le document d'auteur : ses
  *  `marques`, que ses Événements ont posées ; `dernierCout`, le dernier coût payé pour le bâtir ou le développer, en sous
- *  de cuivre. DSLF 060 */
-export interface EtatDeLEtablissement { readonly marques?: readonly MarquePosee[]; readonly dernierCout?: number }
+ *  de cuivre ; `membres`, les héros qui lui doivent un quota sans le tenir ; `recels`, ce que son receleur a écoulé dans le
+ *  mois pour chacun des siens. DSLF 060 ; DSLF 061 l.11 ; DSLF 066 l.31-35 */
+export interface EtatDeLEtablissement { readonly marques?: readonly MarquePosee[]; readonly dernierCout?: number; readonly membres?: readonly Membre[]; readonly recels?: readonly Recel[] }
 
 /** Une marque posée sur un établissement (`EtatDeLEtablissement.marques`) : son compte, ce qui en reste, `attente` tant qu'elle
  *  n'agit pas. DSLF 060 */
 export interface MarquePosee { id: string; compte?: number; reste?: number; attente?: true }
+
+/** Un héros membre d'un établissement (`EtatDeLEtablissement.membres`), `quota` : le rang du mois jusqu'où son quota est
+ *  payé (`rangDuMois`). DSLF 061 l.11 */
+export interface Membre { id: string; quota: number }
+
+/** Ce que le receleur d'un établissement a écoulé pour un des siens (`EtatDeLEtablissement.recels`) : la valeur des biens
+ *  passés au mois `mois` (`rangDuMois`), en sous de cuivre. DSLF 066 l.31-35 */
+export interface Recel { id: string; mois: number; brass: number }
 
 /** La marque `id` que déclare la sorte `sorte`. */
 export const marqueDeLaSorte = (sorte: string, id: string, cat: Catalogue): MarqueDeSorte | undefined =>

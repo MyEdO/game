@@ -102,6 +102,7 @@ import { dayIndex } from '../engine/clock';
 import { purgeAdventureEffects } from './upkeep';
 import { biensDesHeros, dechoir, noterLeCout, tomberLesRuines } from './developpement';
 import { userLesMarques } from './marques';
+import { reglerLesQuotas } from './adhesions';
 import { etablissementDe } from '../engine/factions';
 import { effetActif } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
@@ -124,6 +125,8 @@ import {
   testDeGain,
   refusDeRetrait,
   benedictionDeLaComposition,
+  etablissementDeLaComposition,
+  sorteARejoindre,
   flowDeLActivite,
   prixDeLaComposition,
   etablissementADevelopper,
@@ -1751,7 +1754,8 @@ function cloreLesEntreprises(get: Get, set: Set): void {
 }
 
 /** Applique au groupe le devis `devis` de la clôture de son interlude : les rétrogradations, à chaque copie du héros
- *  (`ecrireActeur`), le niveau perdu des établissements sans entretien (`dechoir`), les intérêts de ses Entreprises avant le gaspillage (`reglerLesInterets`), le gaspillage, puis les
+ *  (`ecrireActeur`), le niveau perdu des établissements sans entretien (`dechoir`), les intérêts de ses Entreprises et les quotas de ses
+ *  membres (`reglerLesInterets`, `reglerLesQuotas`) avant le gaspillage, le gaspillage, puis les
  *  sommes remises. Rend les entrées du journal qui le disent et les impayés des intérêts manqués. LDB 23 l.15, l.33,
  *  l.191 ; CRB 044 l.25 ; CRB 048 l.53, l.176 ; ADE3 07 l.19 ; DSLF 058 l.7 */
 function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture): { lignes: EntreeDuJournal[]; impayes: SuiteDuReposDInterlude['impayes'] } {
@@ -1763,7 +1767,7 @@ function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture): { lignes: 
   }
   for (const ref of devis.entretiensManques) lines.push(...dechoir(get, set, ref));
   const interets = reglerLesInterets(get, set, devis.interets);
-  lines.push(...interets.lignes);
+  lines.push(...interets.lignes, ...reglerLesQuotas(get, set, devis.quotas));
   for (const g of devis.gaspillages) debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage' });
   lines.push(...faitsDuMouvement(get(), Object.fromEntries(devis.gaspillages.map((g) => [g.heroId, fromBrass(g.brass)])), -1, { libelle: msg('if.gaspillage') }));
   for (const r of devis.revenus) creditBourse(get, set, r.heroId, fromBrass(r.brass));
@@ -1857,7 +1861,8 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     const cat = get().catalogue;
     const ici = lieuDuGroupe(get());
     const taille = ici && tailleDuLieu(ici, conditionCtxDe(get()));
-    const benediction = benedictionDeLaComposition(get(), def, c);
+    const benediction = benedictionDeLaComposition(get(), heroId, def, c);
+    const rejoint = sorteARejoindre(def) === undefined ? undefined : etablissementDeLaComposition(get(), heroId, def, c)?.ref;
     const prix = prixDeLaComposition(get(), heroId, def, c);
     const finance = niveauAFinancer(get(), heroId, def, c);
     const developpe = etablissementADevelopper(get(), heroId, def);
@@ -1873,6 +1878,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
         ...(taille === undefined ? {} : { taille }),
         ...(finance ? { entreprise: { apports: apportsDeLaComposition(heroId, c), ...(c.creancier === undefined ? {} : { creancier: c.creancier }) } } : {}),
         ...(developpe ? { cible: developpe } : {}),
+        ...(rejoint ? { rejoint } : {}),
         ...(finance?.entreprise && c.cibles.sourceId !== undefined ? { releve: c.cibles.sourceId } : {}),
         periode: periodeDuFlow(get(), heroId, def.id),
       }),

@@ -9385,6 +9385,156 @@
     "maison": "Exert Influence (DSLF 059 l.45) : « use their authority and resources to further your goals » laisse l’effet au MJ ; il vaut une relance d’un Test social de la prochaine aventure, dont les Compétences s’élargissent avec la personne que tient chaque niveau (DSLF 059 l.15-21), en tout lieu : seul Call on Muscle demande d’être en ville (DSLF 059 l.29)."
   },
   {
+    "id": "rejoindre-un-gang",
+    "type": "activities",
+    "label": "Rejoindre un gang",
+    "icon": "objet/dague",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "061",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "paying-your-dues",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "9c8b541cb44108ef"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 63,
+      "note": "DSLF 061 l.9-13 ; MCLB 06 l.80"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "facile"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "adherer",
+              "sorte": {
+                "id": "gang"
+              }
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le héros devient membre du gang : une pièce de son Échelon par niveau du gang et par mois, et le receleur du gang écoule son butin."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "aucun membre du gang ne se laisse approcher."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "gang"
+      ],
+      "min": 1,
+      "adhesion": "aRejoindre"
+    },
+    "refus": {
+      "texte": "Aucun gang de cette ville ne peut vous accueillir : le chef d’un gang n’en rejoint pas d’autre.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 63
+      }
+    },
+    "maison": "DSLF 061 ne donne aucun Test pour rejoindre un gang : celui de Ragot Facile est celui qui approche les Petits Rois (MCLB 06 l.80). Aucun droit d’entrée : « This might be a one-off payment » (DSLF 061 l.9) n’a pas de montant. Un héros est d’un seul gang."
+  },
+  {
+    "id": "ranconner-pour-son-gang",
+    "type": "activities",
+    "label": "Rançonner pour son gang",
+    "icon": "objet/dague",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "middenheim",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-quotas",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "7c02cd8bc5de63c4"
+        }
+      ]
+    },
+    "source": {
+      "book": "middenheim",
+      "page": 133,
+      "note": "MCLB 06 l.88"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "quotaAcquitte",
+            "sorte": {
+              "id": "gang"
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "gang"
+      ],
+      "min": 1,
+      "adhesion": "enDette"
+    },
+    "refus": {
+      "texte": "Vous ne devez aucun quota à un gang de cette ville.",
+      "adapteDe": {
+        "book": "middenheim",
+        "page": 133
+      }
+    },
+    "maison": "Une Activité efface toute l’ardoise, sans Test : MCLB 06 l.88 n’en chiffre ni la durée ni la part."
+  },
+  {
     "id": "fuir-la-patrouille",
     "type": "activities",
     "label": "Semer six Saurus et six éclaireurs skinks",

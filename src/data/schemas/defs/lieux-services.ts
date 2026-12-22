@@ -53,6 +53,9 @@ const doc = document(
     /** La table que son héros tire à chaque interlude pour un établissement de cette sorte, après son propre Événement
      *  (`noyau/interludeFlow.ts`). DSLF 060 l.5 */
     evenementDInterlude: evenementDInterludeSchema.optional(),
+    /** Un héros peut être membre d'un établissement de cette sorte qu'un autre tient (op `adherer`) : son quota, en pièces
+     *  de son Échelon, par niveau de l'établissement et par mois. DSLF 061 l.11 */
+    quotaParNiveau: z.number().int().min(1).optional(),
     /** Une structure de cette sorte peut être détruite à la place d'une autre qu'une op `detruireDesStructures` détruit, au
      *  choix du joueur (`noyau/developpement.ts`). Lustria 86 l.48 */
     detruiteALaPlace: z.literal(true).optional(),
@@ -78,6 +81,7 @@ const doc = document(
     entretien: { label: 'Entretien', hint: 'L’Activité que son héros prend à chaque interlude, sans quoi l’établissement perd un niveau' },
     marques: { label: 'Marques', hint: 'Les états durables que ses Événements posent sur un établissement de cette sorte' },
     evenementDInterlude: { label: 'Événement d’interlude', hint: 'La table que son héros tire pour lui à chaque interlude' },
+    quotaParNiveau: { label: 'Quota par niveau', hint: 'Ce que son membre lui doit chaque mois, en pièces de son Échelon, par niveau de l’établissement' },
     detruiteALaPlace: { label: 'Détruite à la place', hint: 'Le joueur peut la détruire à la place d’une structure qu’un événement détruit' },
     siege: { label: 'Siège', hint: 'Qui tient un établissement de cette sorte en fonction dirige le lieu, tant que la condition y est vraie' },
     creanciers: { label: 'Créanciers', hint: 'Les créanciers au choix des héros qui empruntent sur le crédit d’un niveau', texte: { regime: 'designation' } },
