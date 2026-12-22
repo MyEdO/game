@@ -63,7 +63,7 @@ describe('C4 — la recharge d’une pièce, un Test de groupe borné à un aida
     ouvrir(poste);
     expect(candidats()).toEqual(['chef', 's1', 's2']);
     retenir('chef', 's1', 's2');
-    expect(banc.getState().refus?.texte).toBe(t('jet.refus.participants.plafond', { jeteur: nomDe(vivant('chef')), n: 1 }));
+    expect(banc.getState().refus?.raison).toBe(t('jet.refus.participants.plafond', { jeteur: nomDe(vivant('chef')), n: 1 }));
     retenir('chef', 's1');
     expect(participantsDuJet(etapeCourante(banc.getState))).toEqual(['chef', 's1']);
   });
@@ -127,7 +127,7 @@ describe('C4 — la recharge d’une pièce, un Test de groupe borné à un aida
     ouvrir(poste);
     expect(candidats()).toEqual(['chef', 's2']);
     retenir('chef', 's1');
-    expect(banc.getState().refus?.texte).toBe(t('jet.refus.participants.pasAidant', { name: nomDe(vivant('s1')), jeteur: nomDe(vivant('chef')) }));
+    expect(banc.getState().refus?.raison).toBe(t('jet.refus.participants.pasAidant', { name: nomDe(vivant('s1')), jeteur: nomDe(vivant('chef')) }));
   });
 
   it('un membre dont l’Action est déjà due n’en a plus à donner', () => {
@@ -147,6 +147,6 @@ describe('C4 — la recharge d’une pièce, un Test de groupe borné à un aida
     ouvrir(poste);
     expect(candidats()).toEqual(['chef', 's2']);
     retenir('chef', 's1');
-    expect(banc.getState().refus?.texte).toBe(t('jet.refus.participants.pasAidant', { name: nomDe(vivant('s1')), jeteur: nomDe(vivant('chef')) }));
+    expect(banc.getState().refus?.raison).toBe(t('jet.refus.participants.pasAidant', { name: nomDe(vivant('s1')), jeteur: nomDe(vivant('chef')) }));
   });
 });

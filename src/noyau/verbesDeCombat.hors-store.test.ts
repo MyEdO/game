@@ -38,11 +38,9 @@ import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios';
 import { isArcaneSpell } from '../engine/magic';
 import { spells } from '../data/index';
-import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus, RefusDuCanal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import { humanizeRefus } from './codex/refus';
 import type { Get } from './flowTypes';
 import { composerLeJeu } from '../hote/catalogue';
 
@@ -103,7 +101,7 @@ const contexte = (j: Partie | Banc): ActionCtx => {
   const s = etatDe(j);
   return { scene: s.scene, active: activeCombatant(s.battle!)!, battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime };
 };
-const refusDit = (partie: Partie): string | undefined => partie.etat().refus?.texte;
+const refusDit = (partie: Partie): RefusDuCanal | undefined => partie.etat().refus?.raison;
 /** Le verrou du Brisé sur l'Action de `c` (LDB 16 l.52), dit au siège. */
 const verrouDuBrise = (c: Combatant): RaisonDuRefus => ({ motif: 'stateLockFlee', qui: nomDe(c), etat: { id: 'brise' } });
 
@@ -148,10 +146,10 @@ describe('Course (LDB 15 l.41) : « la distance couverte vient en plus de celle 
       expect(computeRunReach(lire(partie)).size, 'témoin : la Course est offerte avant l’Action').toBeGreaterThan(0);
       envoyer(partie, 'prendreLaDefensive');
       expect(partie.etat().battle!.acted, 'témoin : l’Action est dépensée').toBe(true);
-      expect(actionGate('course', contexte(partie))).toEqual({ ok: false, reason: t('refus.actionSpent') });
+      expect(actionGate('course', contexte(partie))).toEqual({ ok: false, reason: { motif: 'actionSpent' } });
       envoyer(partie, 'armerLIntention', 'course');
       expect(partie.etat().localIntent?.actionId, 'la Course refusée a armé sa portée').not.toBe('course');
-      expect(refusDit(partie)).toBe(t('refus.actionSpent'));
+      expect(refusDit(partie)).toEqual({ motif: 'actionSpent' });
     } finally {
       partie.fermer();
     }
@@ -177,11 +175,11 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
     const { banc, H } = duelSurLeBanc();
     H.movement = 0;
     expect(mountMovement(banc.getState().battle!, H, sceneMetresPerTile(banc.getState().scene)), 'témoin : Mouvement nul').toBe(0);
-    expect(actionGate('course', contexte(banc))).toEqual({ ok: false, reason: t('agate.cannotMove') });
+    expect(actionGate('course', contexte(banc))).toEqual({ ok: false, reason: { motif: 'cannotMove' } });
     expect(computeRunReach(lire(banc)).size).toBe(0);
     banc.jouerLaCase('course');
     expect(banc.getState().localIntent?.actionId, 'la Course refusée a armé sa portée').not.toBe('course');
-    expect(banc.getState().refus?.texte).toBe(t('agate.cannotMove'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'cannotMove' });
   });
 
   it('cavalier Sprinter : le Mouvement de la monture (LDB 14 l.179) + le Sprinter du cavalier (LDB 11 l.41-47)', () => {
@@ -219,11 +217,11 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
     const zone = computeRunReach(lire(banc));
     expect(zone.size, 'témoin : la Course est offerte debout').toBeGreaterThan(0);
     poserLEtat(H, 'a-terre', 1, catalogueDuProcessus());
-    expect(actionGate('course', contexte(banc))).toEqual({ ok: false, reason: t('agate.prone') });
+    expect(actionGate('course', contexte(banc))).toEqual({ ok: false, reason: { motif: 'prone' } });
     expect(computeRunReach(lire(banc)).size).toBe(0);
     banc.jouerLaCase('course');
     expect(banc.getState().localIntent?.actionId, 'la Course refusée a armé sa portée').not.toBe('course');
-    expect(banc.getState().refus?.texte).toBe(t('agate.prone'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'prone' });
   });
 
   it('la moitié de Mouvement ne change pas : À Terre (crawl), Sonné (half), les deux (LDB 16 l.35, l.125)', () => {
@@ -252,7 +250,7 @@ describe('Clic d’attaque : les refus élémentaires du tour (`refusDuTour.ts`)
       envoyer(partie, 'cliquerLaCase', { ...E.pos! }, E.id, { confirm: true });
       expect(partie.etat().pendingAttack ?? null).toBeNull();
       expect(refusVerrouDAction(H, CAT)).toEqual(verrouDuBrise(H));
-      expect(refusDit(partie)).toBe(humanizeRefus(verrouDuBrise(H), CAT));
+      expect(refusDit(partie)).toEqual(verrouDuBrise(H));
     } finally {
       partie.fermer();
     }
@@ -293,7 +291,7 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
       poserLEtat(H, 'sonne', 1, catalogueDuProcessus());
       expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: true });
       envoyer(partie, 'rompreLEngagement');
-      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: false, refusEsquive: t('refus.unableToAct'), canFuir: true });
+      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: false, refusEsquive: { motif: 'unableToAct' }, canFuir: true });
       envoyer(partie, 'jetLancer', 'desengagement');
       expect(partie.etat().pendingDisengage, 'l’Esquive fermée s’est jouée').toMatchObject({ phase: 'choix', def: null });
     } finally {
@@ -309,7 +307,7 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
       expect(partie.etat().battle!.acted, 'témoin : l’Action est dépensée').toBe(true);
       expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: true });
       envoyer(partie, 'rompreLEngagement');
-      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: false, refusEsquive: t('refus.actionSpent'), canFuir: true });
+      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: false, refusEsquive: { motif: 'actionSpent' }, canFuir: true });
       const ouverts = [...fermeturesDeLaFenetre(partie.etat())].flatMap(([cle, raison]) => (raison === null ? [cle.split('#')[0]] : []));
       expect([...new Set(ouverts)].filter((cle) => cle.startsWith('jet')), 'l’Esquive fermée s’offre encore au jet').toEqual(['jetAnnuler@desengagement', 'jetRegler@desengagement']);
       envoyer(partie, 'jetRegler', 'desengagement', 'fuir', true);
@@ -324,10 +322,10 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
     try {
       actionEtMouvementDepenses(partie);
       engage(H, E);
-      expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: false, reason: t('refus.actionSpent') });
+      expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: false, reason: { motif: 'actionSpent' } });
       envoyer(partie, 'rompreLEngagement');
       expect(partie.etat().pendingDisengage).toBeNull();
-      expect(refusDit(partie)).toBe(t('refus.actionSpent'));
+      expect(refusDit(partie)).toEqual({ motif: 'actionSpent' });
     } finally {
       partie.fermer();
     }
@@ -341,7 +339,7 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
       poserLElan(H, 2);
       expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: true });
       envoyer(partie, 'rompreLEngagement');
-      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: true, refusEsquive: t('refus.actionSpent'), canFuir: false });
+      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: true, refusEsquive: { motif: 'actionSpent' }, canFuir: false });
     } finally {
       partie.fermer();
     }
@@ -381,7 +379,7 @@ describe('Commits publics sous un État qui verrouille l’Action (LDB 16 l.52) 
         poserLEtat(H, 'brise', 1, catalogueDuProcessus());
         jouer(partie, partie.envoyer(commit(H, E)));
         expect(partie.etat().pendingCascade).toBeNull();
-        expect(refusDit(partie)).toBe(humanizeRefus(verrouDuBrise(H), CAT));
+        expect(refusDit(partie)).toEqual(verrouDuBrise(H));
       } finally {
         partie.fermer();
       }
@@ -393,6 +391,6 @@ describe('Commits publics sous un État qui verrouille l’Action (LDB 16 l.52) 
     poserLEtat(H, 'brise', 1, catalogueDuProcessus());
     banc.getState().ouvrirLaGuerison(H.id);
     expect(banc.getState().pendingHeal).toBeNull();
-    expect(banc.getState().refus?.texte).toBe(humanizeRefus(verrouDuBrise(H), CAT));
+    expect(banc.getState().refus?.raison).toEqual(verrouDuBrise(H));
   });
 });

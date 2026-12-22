@@ -31,7 +31,7 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { EffectOp } from '../engine/flowCore';
 import type { Formula, GameOp } from '../engine/ops';
-import type { EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { modeleDe, type AxeDuHerosDeLaSeance } from '../engine/modeleDeProgression';
 import { tableTotale } from '../lib/tableTotale';
 import { createHero } from '../engine/character';
@@ -100,22 +100,22 @@ describe('les Hommes de main', () => {
     const banc = table();
     const journal = capterLeJournal(banc);
     banc.getState().affecterAuPatron('b', 'a');
-    const refus: [string, string | null, string][] = [
-      ['x', 'a', t('refus.horsDesPlaces')],
-      ['b', 'x', t('refus.horsDesPlaces')],
-      ['a', 'a', t('refus.soiMeme')],
-      ['b', 'a', t('refus.dejaCePatron')],
-      ['a', null, t('refus.sansPatron')],
-      ['c', 'b', t('refus.patronLie')],
-      ['a', 'c', t('refus.aDesHommesDeMain')],
-      ['r', 'a', t('refus.autreCompagnie')],
-      ['c', 'a', t('refus.autreSiege')],
+    const refus: [string, string | null, RaisonDuRefus][] = [
+      ['x', 'a', { motif: 'horsDesPlaces' }],
+      ['b', 'x', { motif: 'horsDesPlaces' }],
+      ['a', 'a', { motif: 'soiMeme' }],
+      ['b', 'a', { motif: 'dejaCePatron' }],
+      ['a', null, { motif: 'sansPatron' }],
+      ['c', 'b', { motif: 'patronLie' }],
+      ['a', 'c', { motif: 'aDesHommesDeMain' }],
+      ['r', 'a', { motif: 'autreCompagnie' }],
+      ['c', 'a', { motif: 'autreSiege' }],
     ];
-    const refuser = (cas: [string, string | null, string][]) => {
+    const refuser = (cas: [string, string | null, RaisonDuRefus][]) => {
       for (const [heros, patron, raison] of cas) {
         const avant = banc.getState();
         banc.getState().affecterAuPatron(heros, patron);
-        expect([journal.length, banc.getState().refus?.texte], `${heros} → ${patron}`).toEqual([0, raison]);
+        expect([journal.length, banc.getState().refus?.raison], `${heros} → ${patron}`).toEqual([0, raison]);
         expect([banc.getState().party, banc.getState().compagnies, banc.getState().net]).toEqual([avant.party, avant.compagnies, avant.net]);
       }
     };
@@ -123,8 +123,8 @@ describe('les Hommes de main', () => {
     banc.getState().affecterAuPatron('b', null);
     banc.setState((s) => ({ ...ecrireActeur(s, 'c', (h) => ({ ...h, dead: true })), net: { ...s.net, ownership: { ...s.net.ownership, c: 1 } } }));
     refuser([
-      ['c', 'a', t('refus.hommeDeMainMort')],
-      ['b', 'c', t('refus.patronMort')],
+      ['c', 'a', { motif: 'hommeDeMainMort' }],
+      ['b', 'c', { motif: 'patronMort' }],
     ]);
   });
 
@@ -184,7 +184,7 @@ describe('les Hommes de main', () => {
     const lignes = journal.length;
     for (const id of ['q', 'r']) {
       banc.getState().changerDeCompagnie(id, bande);
-      expect([journal.length, banc.getState().refus?.texte], id).toEqual([lignes, t('refus.lienDePatronage')]);
+      expect([journal.length, banc.getState().refus?.raison], id).toEqual([lignes, { motif: 'lienDePatronage' }]);
       expect(placeDuHeros(banc.getState(), id)).toMatchObject({ ou: 'reserve', compagnie: candidats });
     }
   });

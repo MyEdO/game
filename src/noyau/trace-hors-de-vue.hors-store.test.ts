@@ -39,7 +39,7 @@ import { nomDIndividu } from './monde/sceneNpc';
 import { applyZoneCrossings } from './combatPlacement';
 import { enTeteDuPorteur, ficheDuPorteur } from './ficheDuPorteur';
 import { texteOuNomDe } from '../engine/journal.testkit';
-import type { EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal, RefusDuCanal } from '../engine/journal';
 import { drFixe } from '../engine/tests.testkit';
 
 const INCONNU = t('vision.horsDeVue');
@@ -115,7 +115,7 @@ describe('OpposedFreeze.attackerName — la ligne du jet figé d’un Test oppos
 
 describe('Approche — le geste refusé après une Approche ratée nomme sa source par `nomDe`', () => {
   /** Le refus du pas que rejoue un héros vers `source` après avoir raté son Approche, ouverte par le même pas. LDB 21 l.27 */
-  function refusApresLApproche(source: 'cache' | 'vu'): { refus: string | undefined; heros: Combatant; nom: string } {
+  function refusApresLApproche(source: 'cache' | 'vu'): { refus: RefusDuCanal | undefined; heros: Combatant; nom: string } {
     const s = siege();
     const etat = s.banc.getState() as unknown as Jeu;
     const heros = etat.battle!.combatants.find((c) => c.kind === 'heros')!;
@@ -126,17 +126,17 @@ describe('Approche — le geste refusé après une Approche ratée nomme sa sour
     avanceEtapeCascade(s.banc.getState, () => 95);
     expect(s.banc.getState().battle!.fearGate).toBe('failed');
     retenuParLaPeur(s.banc.getState, s.banc.setState, heros, pas, { kind: 'tile', pt: pas });
-    return { refus: s.banc.getState().refus?.texte, heros, nom: s[source].label };
+    return { refus: s.banc.getState().refus?.raison, heros, nom: s[source].label };
   }
 
   it('hors de vue : « Inconnu »', () => {
     const { refus, heros } = refusApresLApproche('cache');
-    expect(refus).toBe(t('cs.fearNoApproach', { name: nomDe(heros), feared: INCONNU }));
+    expect(refus).toEqual({ motif: 'fearNoApproach', qui: nomDe(heros), source: INCONNU });
   });
 
   it('en vue : son nom', () => {
     const { refus, heros, nom } = refusApresLApproche('vu');
-    expect(refus).toBe(t('cs.fearNoApproach', { name: nomDe(heros), feared: nom }));
+    expect(refus).toEqual({ motif: 'fearNoApproach', qui: nomDe(heros), source: nom });
   });
 });
 

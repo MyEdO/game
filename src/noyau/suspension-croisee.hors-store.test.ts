@@ -69,12 +69,6 @@ function drainerChutes(): Map<string | undefined, unknown> {
   return vues;
 }
 
-/** Ce que le joueur lit : le journal hors combat, la bannière de refus en combat (`refuserGeste`). */
-const journalise = (): string => {
-  const s = g() as unknown as { journal?: unknown[]; refus?: { texte: string } | null };
-  return JSON.stringify(s.journal ?? []) + (s.refus?.texte ?? '');
-};
-
 describe('donnée : `WallSeg.suspendu`, sœur plate de `crossable`', () => {
   it('refusée au parse sans `crossable`, admise avec', () => {
     const r = wallSegSchema.safeParse({ x: 1, y: 1, side: 'E', window: true, suspendu: 2 });
@@ -236,7 +230,7 @@ describe('combat : l’allège et la hauteur descendue en se suspendant se paien
     const refus = t('fall.suspension.mouvementInsuffisant', { name: nomDe(H), cout: 4 });
     expect(courante().options!.filter((o) => o.refus).map((o) => [o.key, o.refus])).toEqual([['suspendreTenter', refus], ['suspendreSauter', refus]]);
     g().jetRegler('cascade', 'choix', 'suspendreSauter', courante().id);
-    expect(journalise()).toContain(refus);
+    expect(g().refus?.raison).toBe(refus);
     expect(courante()).toMatchObject({ kind: 'declaration-de-chute', actorId: H.id });
     expect(courante().chosen).toBeUndefined();
     expect(g().battle!.movementUsed).toBe(1);
@@ -246,7 +240,7 @@ describe('combat : l’allège et la hauteur descendue en se suspendant se paien
     setup(3); // Marche 4 − 3 = 1 < 2
     g().franchirLArete(rue, 'chute');
     expect(g().pendingCascade).toBeNull();
-    expect(journalise()).toMatch(/plus assez de Mouvement pour sauter par la fenêtre \(2 cases\)/);
+    expect(g().refus?.raison).toMatch(/plus assez de Mouvement pour sauter par la fenêtre \(2 cases\)/);
   });
 
   it('mode `libre` : la suspension ne coûte rien de plus que le pas et l’allège', () => {

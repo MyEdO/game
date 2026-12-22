@@ -879,3 +879,38 @@ describe('les lignes du journal sur deux combats d’une partie (`journal.lignes
     }
   });
 });
+
+describe('la phase d’Initiative à l’écran (CRB 033 l.29)', () => {
+  it('le dé montre sa face et dit son total ; toutes ses étapes jouées, la fenêtre garde son titre', () => {
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), etat: { party: [heroDuDuel()] } });
+    const jouer = banc.getState;
+    jouer().ensemencerLeTirage(11);
+    jouer().lancerLaScene(testScene());
+    jouer().lancerLeCombat('enc-mutants');
+    const lire = () => {
+      const etat = jouer();
+      const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
+      const jet = zones['fenetre.corps'].find((e) => e.type === 'jet');
+      return { titre: zones['fenetre.titre'].map((l) => l.texte), jet: jet && [jet.resultat, jet.verdict] };
+    };
+    const etape = jouer().pendingCascade!.participants[0];
+    jouer().jetLancer('cascadeTirage', etape.id);
+    const { roll, total } = jouer().pendingCascade!.participants[0].de!.result!;
+    expect(total, 'le Bonus d’Initiative s’ajoute').toBeGreaterThan(roll);
+    expect(lire()).toEqual({ titre: [t('step.initiativeDeCombat')], jet: [String(roll), t('ecran.jet.total', { total })] });
+    const pc = jouer().pendingCascade!;
+    banc.setState({ pendingCascade: { ...pc, cursor: pc.participants.length } });
+    expect(lire().titre).toEqual([t('step.initiativeDeCombat')]);
+  });
+});
+
+describe('un mort du groupe (`groupe.heros`)', () => {
+  it('sa carte dit sa mort, à la place de ses États', () => {
+    const anna = heroDuDuel();
+    poserLEtat(anna, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
+    anna.dead = true;
+    const etat = ouvrirLeBanc({ etat: { party: [anna] } }).getState();
+    const carte = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['groupe.heros'][0];
+    expect(carte.elements.flatMap((e) => (e.type === 'puce' ? [[e.id, e.libelle, e.ton]] : []))).toEqual([['mort', t('ecran.mort'), 'alerte']]);
+  });
+});

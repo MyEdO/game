@@ -250,7 +250,7 @@ export function acheterUneArme(e: PartieDuRoguelite, id: string, armeId: string,
   const munition = MUNITIONS[armeId];
   let refusDeLaMain: string | null = null;
   const achat = acheter(e, h, forge(e), armeId, ancien && cederLAncienne ? [ancien] : [], (surLeNeuf) => [
-    surLeNeuf((uid) => (s) => { const g = gesteDeLaMain(h.c.id, lo.id, slot, uid)(s); refusDeLaMain = g?.refus ?? null; return g; }),
+    surLeNeuf((uid) => (s) => { const g = gesteDeLaMain(h.c.id, lo.id, slot, uid)(s); refusDeLaMain = refusDit(g?.refus ?? null, e.etat.catalogue); return g; }),
     gesteDePrendreLaPanoplie(h.c.id, enMain.id),
   ]);
   const neuve = achat.neuf;

@@ -19,7 +19,7 @@ import {
 import { inBattleId, porteurParId } from './monde/combatants';
 import { porteurDeLObjet } from './monde/carrier';
 import { nomDuSiege, seatOwns, jetSurfaced, siegeDeLaCompagnie, siegeDuHeros, tenuParUnHumain, worldSeat } from './sieges';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus, RefusDuCanal } from '../engine/journal';
 import { compagnieTenante, premiereCompagnieTenante, sujetsDuTransfert } from './compagnies';
 import { targetingHolder } from './targetingHolder';
 import { CADENCE_DEFAULT, cadence } from '../engine/cadence';
@@ -135,7 +135,7 @@ export function quorumAtteint(s: Pick<Jeu, 'party' | 'net'>, readyBySeat: Record
  */
 interface RetourDuSiege {
   get: Get;
-  refuser: (texte: string) => void;
+  refuser: (raison: RefusDuCanal) => void;
   /** Le PILOTE IA (#5042) : l'IA joue le geste d'un combattant qu'elle conduit (`aiDriven`), par le verbe du joueur.
    *  Posé par le tour de l'IA au siège qui le tient (`siegeDe`), jamais par le transport (`appliquerLIntentionDUnSiege`). */
   pilote?: 'ia';
@@ -164,12 +164,12 @@ export function piloteIAAgit(): boolean {
 }
 
 /** Confie le refus de ce jeu au contexte du siège distant qui y agit. */
-export function refuserAuSiegeAgissant(etat: Jeu, texte: string): boolean {
+export function refuserAuSiegeAgissant(etat: Jeu, raison: RefusDuCanal): boolean {
   if (!actionDuSiege) return false;
   const { retour } = actionDuSiege;
   if (actionDuSiege.siege === etat.net.mySeat && !piloteIAAgit()) return false;
   if (retour && retour.get() !== etat) return false;
-  retour?.refuser(texte);
+  retour?.refuser(raison);
   return true;
 }
 
@@ -802,7 +802,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
       'suivreLePlanDuHeros',
     ] as const).map((a) => [a, PAR_ARG0] as const),
     ...([
-      'equiperLObjet', 'rangerLObjet', 'poserLApparence', 'designerLeComposant', 'entrainerLaProthese', 'transmettreLObjet',
+      'equiperLObjet', 'rangerLObjet', 'verserLaDose', 'poserLApparence', 'designerLeComposant', 'entrainerLaProthese', 'transmettreLObjet',
     ] as const).map((a) => [a, PAR_PORTEUR_DE_L_OBJET] as const),
     // L'évaluation d'un objet porté : son porteur ; d'une ligne de butin en fenêtre de partage (à tous), tout siège, le
     // corps refusant une ligne absente (`cibleAEvaluer`).

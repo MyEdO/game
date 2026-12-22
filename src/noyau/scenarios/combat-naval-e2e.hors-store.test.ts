@@ -282,7 +282,7 @@ describe('Affordance de tir de pièce servie — ok / range / arc (chemin joueur
     expect(capEnCombat(get(), barge.id)).toBe('E');
     const aff = affordanceKind(get, gunner, cogue);
     expect(aff.kind).toBe('invalid');
-    expect(aff.kind === 'invalid' && aff.reason).toBe('arc');
+    expect(aff.kind === 'invalid' && aff.reason).toBe('tirHorsArc');
   });
 });
 

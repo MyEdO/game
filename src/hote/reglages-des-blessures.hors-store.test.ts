@@ -106,3 +106,10 @@ it('sans partie, le réglage de l’hôte accepte Aux Armes et conserve le cœur
   expect(ids).not.toContain(`regle/${DECES}`);
   expect(jouerUnReglage(null, {}, { type: 'regle', args: [BLESSURES, 'aa'] }, null).regles).toEqual({ [BLESSURES]: 'aa' });
 });
+
+it('un combat en cours ferme les règles maison et en dit la raison en avis ; hors combat, aucun avis', () => {
+  const etat = partieDuBanc(ouvrirLeBanc()).etat();
+  const avis = (battle: unknown) => zonesDesReglages(null, {}, { ...etat, battle } as typeof etat)['reglages.avis'].map((l) => [l.id, l.texte]);
+  expect(avis(null)).toEqual([]);
+  expect(avis({})).toEqual([['verrou', expect.stringContaining('Un combat est en cours')]]);
+});

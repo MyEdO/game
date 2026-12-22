@@ -118,8 +118,8 @@ const porteursDe = (s: EtatDeJeu): ReadonlyMap<string, { heros: string; compagni
 
 /** Les objets qui, de l'état `avant` le tour à l'état `apres`, sont passés d'un membre d'une compagnie à celui d'une
  *  autre qui, à l'état `avant`, tient un établissement (`compagniesQuiTiennent`) : les ventes payées par la bourse de la
- *  compagnie qui tient l'étal (`contrepartieDeLEtal`), jouées avant tout départ du tour (`revelerEtPartir`).
- *  MyEdO/game#7129 */
+ *  compagnie qui tient l'étal (`contrepartieDeLEtal`), jouées avant tout départ, du tour (`revelerEtPartir`) comme
+ *  d'une marche en ville (`traverserLaVille`). MyEdO/game#7129, MyEdO/game#7402 */
 export function ventesDuTour(avant: EtatDeJeu, apres: EtatDeJeu): number {
   const etals = compagniesQuiTiennent(avant, noeudsDe(avant).filter((ref) => ref.etablissement !== undefined));
   const porteurs = porteursDe(avant);
@@ -158,14 +158,14 @@ type EtatDeLaLigne = 'tenue' | 'hors-borne';
 
 /** Les seize lignes du critère, chacune avec la part des graines qui doit la tenir et sa lecture :
  *  les valeurs d'un relevé et le jugement de chacune. Bornes de départ maison, `vision.md:928-936` ; Durée, décision du
- *  porteur du 2026-12-15. */
+ *  porteur du 2026-12-15 ; Contrat et Ventes, réglées sur la mesure de MyEdO/game#7402. */
 export const BORNES = [
   {
     libelle: 'Expédition vers Pahuax', borne: 'partie, rentrée ou morte', part: 4 / 5,
     lecture: { valeurs: (r: ReleveDeLaTranche) => [r.expeditionVersPahuax], tient: (v: number) => v === 1 },
   },
   {
-    libelle: 'Contrat né d’un besoin', borne: 'rempli par une compagnie de l’IA', part: 4 / 5,
+    libelle: 'Contrat né d’un besoin', borne: 'rempli par une compagnie de l’IA', part: 3 / 5,
     lecture: { valeurs: (r: ReleveDeLaTranche) => [r.contratsRemplisParLIA], tient: (v: number) => v > 0 },
   },
   { libelle: 'Griefs déplacés', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.griefsDeplaces], tient: () => true } },
@@ -175,7 +175,7 @@ export const BORNES = [
     libelle: 'Puissances en place', borne: 'chaque faction de départ qui défend, tenant une place', part: 4 / 5,
     lecture: { valeurs: (r: ReleveDeLaTranche) => [r.puissancesEnPlace], tient: (v: number) => v === 1 },
   },
-  { libelle: 'Ventes à contrepartie', borne: 'une au moins', part: 4 / 5, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.ventesAContrepartie], tient: (v: number) => v > 0 } },
+  { libelle: 'Ventes à contrepartie', borne: 'une au moins', part: 3 / 5, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.ventesAContrepartie], tient: (v: number) => v > 0 } },
   {
     libelle: 'Compagnies actives', borne: 'de 3 à 12 à chaque fin de mois', part: 1,
     lecture: { valeurs: (r: ReleveDeLaTranche) => r.compagniesActives, tient: (v: number) => v >= 3 && v <= 12 },

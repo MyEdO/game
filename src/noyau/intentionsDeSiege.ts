@@ -16,9 +16,7 @@ import { compagnieTenueDeLIntention, intentAllowedFor, refusDeDecisionDeGroupe, 
 import { ACTIONS_DU_MONDE, ACTIONS_INVITEES, CLASSE_DES_ACTIONS_DU_NOYAU, type ActionDeClasse, type ClasseCoop } from './classesDesActions';
 import { worldSeat } from './sieges';
 import { refusDeLaTenue } from './compagnies';
-import type { RaisonDuRefus } from '../engine/journal';
-import { humanizeRefus } from './codex/refus';
-import { catalogueDu } from '../engine/catalogueDu';
+import type { RaisonDuRefus, RefusDuCanal } from '../engine/journal';
 
 type Table = typeof FLOW_VERBS;
 
@@ -126,20 +124,20 @@ export type IssueDIntention = 'hors-allowlist' | 'refusee' | 'appliquee';
  *     le premier refus dit pendant cet appel est rendu au siège distant.
  */
 export function appliquerLIntentionDUnSiege(
-  get: Get, siege: number, action: string, args: readonly unknown[], rendreLeRefus?: (texte: string) => void,
+  get: Get, siege: number, action: string, args: readonly unknown[], rendreLeRefus?: (raison: RefusDuCanal) => void,
 ): IssueDIntention {
   if (!GUEST_INTENTS.has(action)) return 'hors-allowlist';
   const etat = get();
   if (!intentAllowedFor(etat, siege, action, [...args])) {
-    rendreLeRefus?.(humanizeRefus({ motif: 'jetFerme', fermeture: 'horsSiege' }, catalogueDu(etat)));
+    rendreLeRefus?.({ motif: 'jetFerme', fermeture: 'horsSiege' });
     return 'refusee';
   }
   const fn = (etat as unknown as Record<string, unknown>)[action];
   if (typeof fn === 'function') {
-    let refus: string | undefined;
+    let refus: RefusDuCanal | undefined;
     withActingSeat(siege, () => (fn as (...a: readonly unknown[]) => void)(...args), {
       get,
-      refuser: (texte) => { refus ??= texte; },
+      refuser: (raison) => { refus ??= raison; },
     });
     if (refus !== undefined) rendreLeRefus?.(refus);
   }

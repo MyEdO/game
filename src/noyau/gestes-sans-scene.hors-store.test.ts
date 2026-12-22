@@ -5,7 +5,7 @@
  * reste nul sans scène.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import { gestesDExploration } from './gestesDExploration';
 import { initialNet, type NetState } from './etat';
@@ -57,7 +57,7 @@ describe('#5292 — les gestes d’exploration sans scène', () => {
   it('sans scène, un siège MJ invité tenant le monde : chez l’hôte, l’écran refuse chacun en nommant le siège MJ (#5298)', () => {
     poser(null, { mode: 'hote', mySeat: 0, gmSeat: 1, roomCode: 'ABCDEF' });
     const s = banc.getState();
-    expect(SANS_SCENE.map((g) => refusDesGestesDExploration(s, g.verbe))).toEqual(SANS_SCENE.map(() => [refusAuSiegeDuMonde(s)]));
+    expect(SANS_SCENE.map((g) => refusDesGestesDExploration(s, g.verbe))).toEqual(SANS_SCENE.map(() => ['Meneuse décide pour le groupe.']));
   });
 
   it('avec scène : les mêmes, au même rang, après les gestes spatiaux', () => {

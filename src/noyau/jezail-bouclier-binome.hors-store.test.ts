@@ -14,7 +14,7 @@ import { makeRNG } from '../engine/dice';
 import type { Combatant, Weapon } from '../engine/types';
 import { findCreatureById, findTrappingById } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { t } from '../i18n';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { spawnEnemy } from './monde/spawn';
 import { applyShipPostes } from './monde/shipPostes';
 import { chooseEnemyAction, type EnemyTurnInput } from './monde/ai';
@@ -95,7 +95,7 @@ describe.each([
       const { T, P } = binome();
       const battle = combat([T, P]);
       expect([refusDeCourse(null, battle, T), refusDeCourse(null, battle, P)]).toEqual([
-        t('agate.binomeCouvert', { bouclier: LIBELLE }), t('agate.binomeTientLeBouclier', { bouclier: LIBELLE }),
+        { motif: 'binomeAuBouclier', bouclier: dataLabel(LIBELLE), tientLeBouclier: false }, { motif: 'binomeAuBouclier', bouclier: dataLabel(LIBELLE), tientLeBouclier: true },
       ]);
       lacher(T, P);
       expect([bouclierDuBinome(null, [T, P], T), bouclierDuBinome(null, [T, P], P)]).toEqual([undefined, undefined]);

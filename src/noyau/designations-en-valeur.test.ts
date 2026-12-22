@@ -290,7 +290,7 @@ it('compose et confirme l’activité locale de l’interlude sous le catalogue 
       confirmer();
       expect(get().pendingActivity).toBeNull();
       expect(get().interlude?.perHero[heros.id]?.left).toBe(1);
-      expect(get().refus?.texte).toBe(refus);
+      expect(get().refus?.raison).toBe(refus);
     }
     banc.setState({ interlude: interludeCompose, pendingActivity: resultat });
     confirmer();

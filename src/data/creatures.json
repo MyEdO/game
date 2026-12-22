@@ -104185,5 +104185,580 @@
         "page": 42
       }
     }
+  },
+  {
+    "id": "albrecht-le-poisson",
+    "type": "creatures",
+    "label": "Albrecht « le Poisson »",
+    "title": "Chef de gang",
+    "named": true,
+    "folder": "Pègre, guet et chasseurs de primes",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 62,
+      "capacite-de-tir": 33,
+      "force": 49,
+      "endurance": 51,
+      "initiative": 42,
+      "agilite": 44,
+      "dexterite": 40,
+      "intelligence": 58,
+      "force-mentale": 54,
+      "sociabilite": 51,
+      "B": 19
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1
+      },
+      {
+        "id": "a-distance",
+        "value": 7,
+        "arg": "arbalete-de-poing",
+        "range": 10
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "gaffe-2"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "shape": {
+          "id": "epee"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 54
+      },
+      {
+        "id": "subornation",
+        "value": 66
+      },
+      {
+        "id": "escalade",
+        "value": 59
+      },
+      {
+        "id": "charme",
+        "value": 66
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 66
+      },
+      {
+        "id": "calme",
+        "value": 74
+      },
+      {
+        "id": "esquive",
+        "value": 54
+      },
+      {
+        "id": "resistance",
+        "value": 61
+      },
+      {
+        "id": "evaluation",
+        "value": 73
+      },
+      {
+        "id": "pari",
+        "value": 68
+      },
+      {
+        "id": "ragot",
+        "value": 71
+      },
+      {
+        "id": "marchandage",
+        "value": 71
+      },
+      {
+        "id": "intimidation",
+        "value": 69
+      },
+      {
+        "id": "langue",
+        "spec": "wastelander",
+        "value": 68
+      },
+      {
+        "id": "commandement",
+        "value": 66
+      },
+      {
+        "id": "savoir",
+        "spec": "wasteland",
+        "value": 63
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 72
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 77
+      },
+      {
+        "id": "perception",
+        "value": 52
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc",
+        "value": 36
+      },
+      {
+        "id": "projectiles",
+        "spec": "arbalete",
+        "value": 48
+      },
+      {
+        "id": "ramer",
+        "value": 59
+      },
+      {
+        "id": "voile",
+        "choix": true,
+        "value": 54
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "contrebandier",
+        "value": 73
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 59
+      },
+      {
+        "id": "natation",
+        "value": 59
+      }
+    ],
+    "talents": [
+      {
+        "id": "criminel"
+      },
+      {
+        "id": "negociateur"
+      },
+      {
+        "id": "combat-deloyal"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "escroquer"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "criminels"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "guildes"
+      },
+      {
+        "id": "volonte-de-fer"
+      },
+      {
+        "id": "reflexes-foudroyants"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "resistance",
+        "spec": "poison"
+      },
+      {
+        "id": "perspicace"
+      },
+      {
+        "id": "sixieme-sens"
+      },
+      {
+        "id": "bon-marcheur",
+        "spec": "marecages"
+      },
+      {
+        "id": "coup-puissant"
+      },
+      {
+        "id": "frappe-assommante"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "bonnes-jambes"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "doue-en-calcul"
+      },
+      {
+        "id": "perseverant"
+      },
+      {
+        "id": "tres-fort"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "gaffe-2"
+      },
+      {
+        "id": "arbalete-de-poing"
+      },
+      {
+        "id": "carreau",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 30
+        }
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "id": "lotus-noir",
+        "count": {
+          "fixed": 3
+        }
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 64,
+      "note": "DSLF 062 l.13"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "062",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "albrecht-the-fish",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "99b04c6fd0d6096c"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "criminel",
+      "humain"
+    ]
+  },
+  {
+    "id": "gunna-von-sperren",
+    "type": "creatures",
+    "label": "Gunna von Sperren",
+    "title": "Roi des contrebandiers",
+    "named": true,
+    "folder": "Pègre, guet et chasseurs de primes",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 37,
+      "capacite-de-tir": 33,
+      "force": 34,
+      "endurance": 38,
+      "initiative": 51,
+      "agilite": 52,
+      "dexterite": 55,
+      "intelligence": 54,
+      "force-mentale": 55,
+      "sociabilite": 52,
+      "B": 14
+    },
+    "traits": [
+      {
+        "id": "a-distance",
+        "value": 10,
+        "arg": "pistolet-a-repetition",
+        "range": 10
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "shape": {
+          "id": "epee"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "soin-aux-animaux",
+        "value": 59
+      },
+      {
+        "id": "athletisme",
+        "value": 57
+      },
+      {
+        "id": "subornation",
+        "value": 67
+      },
+      {
+        "id": "charme",
+        "value": 67
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 43
+      },
+      {
+        "id": "calme",
+        "value": 65
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 62
+      },
+      {
+        "id": "evaluation",
+        "value": 69
+      },
+      {
+        "id": "pari",
+        "value": 59
+      },
+      {
+        "id": "ragot",
+        "value": 67
+      },
+      {
+        "id": "marchandage",
+        "value": 67
+      },
+      {
+        "id": "intimidation",
+        "value": 49
+      },
+      {
+        "id": "intuition",
+        "value": 61
+      },
+      {
+        "id": "commandement",
+        "value": 72
+      },
+      {
+        "id": "langue",
+        "spec": "guilde",
+        "value": 69
+      },
+      {
+        "id": "langue",
+        "spec": "gospodarin",
+        "value": 59
+      },
+      {
+        "id": "langue",
+        "spec": "wastelander",
+        "value": 59
+      },
+      {
+        "id": "savoir",
+        "spec": "nordland",
+        "value": 69
+      },
+      {
+        "id": "savoir",
+        "spec": "voies-fluviales",
+        "value": 59
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 47
+      },
+      {
+        "id": "perception",
+        "value": 66
+      },
+      {
+        "id": "projectiles",
+        "spec": "poudre-noire",
+        "value": 38
+      },
+      {
+        "id": "ramer",
+        "value": 39
+      },
+      {
+        "id": "voile",
+        "choix": true,
+        "value": 67
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "contrebandier",
+        "value": 69
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale",
+        "value": 62
+      },
+      {
+        "id": "natation",
+        "value": 44
+      }
+    ],
+    "talents": [
+      {
+        "id": "baratiner"
+      },
+      {
+        "id": "suborneur"
+      },
+      {
+        "id": "imperturbable"
+      },
+      {
+        "id": "criminel"
+      },
+      {
+        "id": "negociateur"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "escroquer"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "criminels"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "guildes"
+      },
+      {
+        "id": "sans-peur",
+        "spec": "patrouilleurs-fluviaux"
+      },
+      {
+        "id": "caid"
+      },
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "perspicace"
+      },
+      {
+        "id": "bon-marcheur",
+        "spec": "littoral"
+      },
+      {
+        "id": "affable"
+      },
+      {
+        "id": "doue-en-calcul"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "vetements",
+        "spec": "à la dernière mode"
+      },
+      {
+        "label": "Hyénadon",
+        "nature": "bete"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 20
+        }
+      },
+      {
+        "id": "pistolet-a-repetition"
+      },
+      {
+        "id": "poudre-impregnee-d-aqshy"
+      },
+      {
+        "id": "epee"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 65,
+      "note": "DSLF 063 l.13"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "063",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gunna-von-sperren-the-smuggler-queen-of-nordland",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "3b9c1edde149d714"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "criminel",
+      "humain"
+    ]
   }
 ]

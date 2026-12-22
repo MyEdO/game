@@ -37,6 +37,7 @@ import type { couchageDAubergeSchema, reposDAubergeSchema } from '../data/schema
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import type { TravelMode } from '../engine/travel';
+import type { EtatDeLEtablissement } from '../engine/croissances';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import { ligneeDeRegion, villesDe, villesParentesDe, type regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
@@ -166,8 +167,8 @@ export type PlacePoi = Omit<PoiDuSchema, 'label' | 'sceneId' | 'service'> & (
  *  schéma riche. `id` STABLE, unique dans le lieu (#4277) : un lieu porte plusieurs établissements d'un même type ;
  *  `kind` désigne l'entrée du catalogue ; `label` = surcharge d'affichage facultative d'auteur ; `rest` = qualité et
  *  couchages d'auberge d'un établissement d'hébergement (`hebergement` du catalogue, `estUnHebergement`) ; son accès réservé
- *  (`Acces`). */
-export type PlaceService = Omit<z.output<typeof placeServiceSchema>, 'when' | 'refus'> & Acces;
+ *  (`Acces`) ; ce que la partie seule en écrit (`EtatDeLEtablissement`). */
+export type PlaceService = Omit<z.output<typeof placeServiceSchema>, 'when' | 'refus'> & Acces & EtatDeLEtablissement;
 
 /** Un couchage d'auberge d'un établissement (`couchageDAubergeSchema`). */
 export type CouchageDAuberge = z.output<typeof couchageDAubergeSchema>;
@@ -745,7 +746,9 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
     out.push({ id: 'marche', kind: SERVICE_CITE.marche, category: 'marche', label: def.label, icon: def.icon, desc: def.desc, market: place.market, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(def.offres) });
   }
   for (const s of place.services ?? []) {
-    const def = entreeDeLaCollection(defs, s.kind.id, cat);
+    const entree = entreeDeLaCollection(defs, s.kind.id, cat);
+    // Une place de marché d'un lieu sans profil commercial n'est qu'un repère : ni halle, ni hôte qui l'annonce.
+    const def = entree && s.kind.id === SERVICE_CITE.marche && !place.market ? { ...entree, hostLine: undefined, offres: undefined } : entree;
     const service: ServiceResolu = {
       id: s.id,
       kind: s.kind.id,

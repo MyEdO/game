@@ -3,7 +3,7 @@
  */
 import {
   entreeDe, etablissementDuHameau, humanizeRefus, nomDeCarriere, OFFRE_QUI_DEVELOPPE, PA_PER_CO, placeById, placeServices, refLabel, SORTES_DU_HAMEAU,
-  TROPHEE, type IdEtablissement,
+  TROPHEE, type IdEtablissement, refusDit,
 } from '../noyau';
 
 import { ETABLISSEMENTS, phraseDuPalier, type Apport, type Etablissement } from './valeurs';
@@ -66,7 +66,7 @@ export function recruter(e: PartieDuRoguelite, i: number): string | null {
   if (!h) return 'Candidat parti.';
   const compagnie = e.etat.compagnieDuGroupe;
   const retour = e.transfererLeReservisteSurPlace(h.c.id, compagnie);
-  if (retour.refus) return retour.refus;
+  if (retour.refus) return refusDit(retour.refus, e.etat.catalogue);
   armerLaRecrue(e, e.heros(h.c.id)!);
   noter(e, `${h.c.label}, ${nomDeCarriere(h.c).toLowerCase()}, rejoint la compagnie.`);
   return installerLesResidents(e);
@@ -87,7 +87,7 @@ export function congedier(e: PartieDuRoguelite, id: string): string | null {
   const refus = refusDeRenvoi(e, h);
   if (refus) return refus;
   const resultat = e.renvoyerLesHeros([id], 'compagnie');
-  if (resultat.refus) return resultat.refus;
+  if (resultat.refus) return refusDit(resultat.refus, e.etat.catalogue);
   e.modifierContenu((contenu) => { delete contenu.heros[id]; });
   noter(e, `${h.c.label} quitte la compagnie.`);
   return null;

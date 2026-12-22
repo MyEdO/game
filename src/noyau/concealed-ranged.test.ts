@@ -76,7 +76,7 @@ describe('Temps du lieu au tir et en mêlée (EDOC 08 l.76, l.82, l.127 ; LDB 14
   });
   it('blizzard : tir impossible (l.127), attaque de mêlée sous sa règle d’attaque (LDB 14 l.76)', () => {
     const blizzard = scene({ weather: { id: 'blizzard' } });
-    expect(envDe({ scene: blizzard }).blocked).toBe(true);
+    expect(envDe({ scene: blizzard }).blocked).toBe('temps');
     expect(negatives(envDe({ scene: blizzard, weapon: sword }).env)).toEqual([[refDeRegle('climat-extreme'), ligneDeValeur('climat-extreme', 'climat-extreme', undefined, CAT)!.value]]);
   });
   it('un temps sans règle d’attaque ni modificateur de tir : aucune ligne de combat', () => {

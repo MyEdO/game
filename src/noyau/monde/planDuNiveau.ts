@@ -5,6 +5,7 @@
  * leur exécuteur dans une partie (`suivreLePlan`). LDB 07 l.118-131 ; CRB 018 l.21-25 ; CRB 048 l.45 ;
  * MyEdO/game#5303 ; MyEdO/game#5600 ; MyEdO/game#5601
  */
+import type { RaisonDuRefus, RefusDuCanal } from '../../engine/journal';
 import { CAREER_SKILLS_ADVANCED, careerCompletionAdvances } from '../../engine/advancement';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { bourseOf, withBourseMoney } from '../../engine/bourse';
@@ -74,7 +75,7 @@ export interface OffreDeCarac extends OffreDAchat<VueDAvancement['chars'][number
   id: CharKey;
   points: number;
   cout: number | null;
-  refus: string | null;
+  refus: RaisonDuRefus | null;
 }
 
 export interface OffreDeTalent extends OffreDAchat<NonNullable<VueDAvancement['talents'][number]['geste']>> {
@@ -83,7 +84,7 @@ export interface OffreDeTalent extends OffreDAchat<NonNullable<VueDAvancement['t
   cout: number;
   auMaxi: boolean;
   duNiveau: boolean;
-  refus: string | null;
+  refus: RefusDuCanal | null;
 }
 
 function distinctesParRef<T>(rangees: readonly T[], refDe: (rangee: T) => RefDesignee): T[] {
@@ -541,7 +542,7 @@ export function porterAuNiveau(c: Combatant, niveau: number, idNeuf: FabriqueDId
     const credite: Combatant = { ...porte, xp: xp + cout };
     const r = simulerAchatsDeProgression({ ...HORS_COMBAT, catalogue: cat }, credite, gestesDuPlan(plan));
     if ((r.heros.careerLevel ?? 1) !== cible || (r.heros.xp ?? 0) !== xp) {
-      throw new Error(`porterAuNiveau : ${porte.career} ${cible} rendu au niveau ${r.heros.careerLevel}, ${(r.heros.xp ?? 0) - xp} PX d'écart${r.refus ? ` (${r.refus})` : ''}`);
+      throw new Error(`porterAuNiveau : ${porte.career} ${cible} rendu au niveau ${r.heros.careerLevel}, ${(r.heros.xp ?? 0) - xp} PX d'écart${r.refus ? ` (${JSON.stringify(r.refus)})` : ''}`);
     }
     porte = r.heros;
   }
@@ -572,7 +573,7 @@ export function porterParLeBudget(
     for (const etape of plan) {
       if (etape.cout > (porte.xp ?? 0)) return porte;
       const r = simulerAchatsDeProgression({ ...HORS_COMBAT, catalogue: cat }, porte, gestesDuPlan([etape]));
-      if (r.refus !== null) throw new Error(`porterParLeBudget : ${porte.career} ${etape.label} refusé (${r.refus})`);
+      if (r.refus !== null) throw new Error(`porterParLeBudget : ${porte.career} ${etape.label} refusé (${JSON.stringify(r.refus)})`);
       porte = r.heros;
     }
     if (!plan.some((x) => x.genre === 'niveau')) return porte;
@@ -583,7 +584,7 @@ export function porterParLeBudget(
  *  (son refus, `null` s'il est fait). */
 export interface CanalDAchat {
   etat: Get<Jeu & Partial<CatalogueDeLaPartie>>;
-  acheter: (achat: AchatAuNoyau) => string | null;
+  acheter: (achat: AchatAuNoyau) => RefusDuCanal | null;
 }
 
 /** L'achat de `canal` qui joue l'étape `etape` du plan d'un héros au niveau `niveau`. */
@@ -605,7 +606,7 @@ function achatDeLEtape(etape: EtapeDeProgression, niveau: number): AchatAuNoyau 
  *  l'objet refusé. MyEdO/game#5600 ; MyEdO/game#5601 */
 export function suivreLePlan(
   canal: CanalDAchat, heroId: string, selection?: SelectionDuJeu,
-): { achats: EtapeDuPlan[]; cout: number; refus: string | null; refusDObjet: string | null } {
+): { achats: EtapeDuPlan[]; cout: number; refus: RefusDuCanal | null; refusDObjet: RefusDuCanal | null } {
   const membre = (): Combatant => {
     const c = membreParId(canal.etat(), heroId);
     if (!c) throw new Error(`suivreLePlan : héros ${heroId} absent de la partie`);
@@ -613,8 +614,8 @@ export function suivreLePlan(
   };
   const achats: EtapeDuPlan[] = [];
   const total = () => achats.reduce((s, x) => s + x.cout, 0);
-  let refusDObjet: string | null = null;
-  const fin = (refus: string | null) => ({ achats, cout: total(), refus, refusDObjet });
+  let refusDObjet: RefusDuCanal | null = null;
+  const fin = (refus: RefusDuCanal | null) => ({ achats, cout: total(), refus, refusDObjet });
   for (;;) {
     const depart = membre();
     const cat = catalogueDu(canal.etat());
@@ -631,7 +632,7 @@ export function suivreLePlan(
       const avant = membre();
       const points = etape.genre === 'carac' || etape.genre === 'competence' ? pointsDe(avant, etape) : 0;
       let fois = 0;
-      let refus: string | null = null;
+      let refus: RefusDuCanal | null = null;
       while (fois < etape.fois && !(refus = canal.acheter(achat))) fois++;
       const apres = membre();
       if (fois) {

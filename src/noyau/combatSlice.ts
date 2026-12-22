@@ -13,7 +13,6 @@ import type { Get, Set } from './flowTypes';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
-import { humanizeRefus, refusDit, libelleDeLaFermeture } from './codex/refus';
 import { tickCombatAuto } from './combatAuto';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 import { pointeurDeplace, type Jeu, type BattleState, type ShootingStanceKey } from './etat';
@@ -408,7 +407,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { actionsAuthorees } from './monde/usable';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { varierLaReserve } from '../engine/talentEffects';
-import { campDuJet, entreeDeConsequencePerdue, entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal, type RefusDuCanal } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -423,12 +422,12 @@ function lierAuChef(commande: Combatant, chef: Combatant): Flow {
  *  désigne ses cibles ou pose sa zone (`pendingCast`), qu'elle ne compte pas, tient la main. */
 function barreDuGeste(s: Jeu): EtatDeLaBarre {
   const barre = etatDeLaBarre(s);
-  return barre.forme === 'ouverte' && s.pendingCast ? { forme: 'tenue', raison: t('barre.mainTenue') } : barre;
+  return barre.forme === 'ouverte' && s.pendingCast ? { forme: 'tenue', raison: { motif: 'mainTenue' } } : barre;
 }
 
 /** Le refus du geste de combat de l'acteur `acteurId` (#3700) : la barre (`barreDuGeste`), puis l'actif, dit par
  *  `horsDuTour`. `null` = admis. */
-function refusDuTourDe(s: Jeu, acteurId: string, horsDuTour: string): string | null {
+function refusDuTourDe(s: Jeu, acteurId: string, horsDuTour: string): RefusDuCanal | null {
   const barre = barreDuGeste(s);
   return barre.forme !== 'ouverte' ? barre.raison : barre.active.id !== acteurId ? horsDuTour : null;
 }
@@ -436,38 +435,38 @@ function refusDuTourDe(s: Jeu, acteurId: string, horsDuTour: string): string | n
 /** Refus de prendre le set d'armes `loadoutId` de `hero` : en combat, le tour (`refusDuTourDe`), puis le set déjà
  *  changé ce tour (`refusSetDejaChange`) ; puis le set introuvable. Verdict UNIQUE de `prendreLaPanoplie` et de son offre
  *  (`gesteDeLaPanoplie`). LDB 13 l.106 */
-export function refusDePrendreLaPanoplie(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, loadoutId: string): string | null {
+export function refusDePrendreLaPanoplie(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, loadoutId: string): RefusDuCanal | null {
   const enCombat = s.battle ? refusDuTourDe(s, hero.id, t('cs.horsDuTour', { name: nomDe(hero) })) ?? refusSetDejaChange(s.battle) : null;
   if (enCombat) return enCombat;
   const lo = hero.loadouts?.find((l) => l.id === loadoutId);
-  if (!lo) return t('refus.loadoutNotFound');
-  return setCompatibleAvecSangle(hero, lo, catalogueDu(s)) ? null : t('refus.sangleIncompatible');
+  if (!lo) return { motif: 'loadoutNotFound' };
+  return setCompatibleAvecSangle(hero, lo, catalogueDu(s)) ? null : { motif: 'sangleIncompatible' };
 }
 
 /** Refus d'incanter `spell` de `lanceur`. En combat : le tour (`refusDuTourDe`), l'Action dépensée, le sort de
  *  Domaine indisponible ; la cible s'y désigne au clic. Hors combat : un Projectile magique, le sort de Domaine
  *  indisponible hors grimoire, la cible `cibleId` qui n'est pas un héros du groupe (absente : le lanceur), puis
  *  `refusDuLancer`. Verdict UNIQUE d'`incanterLeSort` et de son offre (`gesteDIncantation`). LDB 46 */
-function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: SpellData, cibleId: string | undefined, fromGrimoire = false): string | null {
+function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: SpellData, cibleId: string | undefined, fromGrimoire = false): RefusDuCanal | null {
   const cat = catalogueDu(s);
   if (s.battle) {
     return refusDuTourDe(s, lanceur.id, t('cs.horsDuTour', { name: nomDe(lanceur) })) ?? refusActionDepensee(s.battle) ?? refusDuSortDeDomaine(lanceur, spell, cat);
   }
-  if (isMagicMissile(spell)) return humanizeRefus({ motif: 'projectileSansCible', sort: { id: spell.id } }, cat);
+  if (isMagicMissile(spell)) return { motif: 'projectileSansCible', sort: { id: spell.id } };
   const domaine = fromGrimoire ? null : refusDuSortDeDomaine(lanceur, spell, cat);
   if (domaine) return domaine;
   const cible = cibleId === undefined ? lanceur : s.party.find((c) => c.id === cibleId);
-  return cible ? refusDit(refusDuLancer(s, lanceur, cible, spell, fromGrimoire), cat) : t('cs.cibleHorsDuGroupe', { spell: spell.label, id: cibleId! });
+  return cible ? refusDuLancer(s, lanceur, cible, spell, fromGrimoire) : t('cs.cibleHorsDuGroupe', { spell: spell.label, id: cibleId! });
 }
 
 /** Refus de dépenser la Détermination de `porteur` pour `option` (l'État `etat` à retirer) : verdict UNIQUE du verbe
  *  `depenserLaDetermination` et de son offre `gesteDeDetermination`, d'abord l'offre de la dépense par l'édition de la
  *  partie (`characteristics.options`). LDB 17 l.59-61 ; CRB 025 l.11 */
-function refusDeDepenserLaDetermination(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, option: OptionDeDetermination, etat?: string): string | null {
-  if (!depenseOfferteDe('determination', option, catalogueDu(s))) return libelleDeLaFermeture('nonOffert');
+function refusDeDepenserLaDetermination(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, option: OptionDeDetermination, etat?: string): RefusDuCanal | null {
+  if (!depenseOfferteDe('determination', option, catalogueDu(s))) return { motif: 'jetFerme', fermeture: 'nonOffert' };
   return (option === 'immuniserALaPsychologie' ? refusDImmunite(s, porteur)
-    : refusDit(refusDeDetermination(porteur, option === 'retirerUnEtat' ? etat : undefined, catalogueDu(s)) ?? null, catalogueDu(s))
-      ?? (option === 'retirerUnEtat' ? (etat ? undefined : humanizeRefus({ motif: 'etatNonPorte' }, catalogueDu(s))) : s.battle ? undefined : t('cs.determinationHorsCombat'))) ?? null;
+    : refusDeDetermination(porteur, option === 'retirerUnEtat' ? etat : undefined, catalogueDu(s))
+      ?? (option === 'retirerUnEtat' ? (etat ? undefined : { motif: 'etatNonPorte' }) : s.battle ? undefined : t('cs.determinationHorsCombat'))) ?? null;
 }
 
 /** L'offre de dépenser la Détermination du combattant `combattantId` pour `option` (l'État `etat` à retirer) : le geste
@@ -486,7 +485,7 @@ export function gesteDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur
   return { geste: { verbe: 'incanterLeSort', args: cibleId === undefined ? [lanceurId, spellId] : [lanceurId, spellId, cibleId] }, refus: refusDIncantation(s, lanceur, spell, cibleId) };
 }
 
-function refusDuSortDeDomaine(lanceur: Combatant, sort: SpellData, cat: Catalogue): string | null {
+function refusDuSortDeDomaine(lanceur: Combatant, sort: SpellData, cat: Catalogue): RefusDuCanal | null {
   return sortDeDomaineAccessibleParTrait(sort, cat) && !sortsDisponibles(lanceur, cat).includes(sort.id)
     ? t('cs.sortIndisponible', { name: nomDe(lanceur), spell: sort.label })
     : null;
@@ -682,11 +681,11 @@ function tracerLaFuite(get: Get, set: Set, mover: Combatant, foe: Combatant, jet
  *  ABSENTES sont des verrous structurels (pas de combat/scène, ciblage armé, tour d'un autre joueur,
  *  Engagement — routé vers le Désengagement avant d'arriver ici) : elles ne répondent à aucun geste, et
  *  ne disent donc rien. */
-const REFUS_DEPLACEMENT: Partial<Record<MovementBlockReason, (get: Get, active: Combatant) => string>> = {
+const REFUS_DEPLACEMENT: Partial<Record<MovementBlockReason, (get: Get, active: Combatant) => RefusDuCanal>> = {
   horsDePortee: () => t('cs.refusCaseHorsPortee'),
-  montureEnFuite: (_get, active) => t('agate.montureEmportee', { name: nomDe(active) }),
+  montureEnFuite: (_get, active) => ({ motif: 'montureEmportee', qui: nomDe(active) }),
   mouvementEpuise: () => t('cs.refusMouvementEpuise'),
-  mouvementEntrelace: (_get, active) => t('refus.mouvementEntrelace', { qui: nomDe(active) }),
+  mouvementEntrelace: (_get, active) => ({ motif: 'mouvementEntrelace', qui: nomDe(active) }),
   sansChemin: () => t('cs.refusAucunChemin'),
   courseNonArmee: () => t('cs.refusCourseNonArmee'),
   frenesieEloigne: (get, active) => t('cs.frenzyMustCharge', { name: nomDe(active), foe: nomDe(garanti(frenzyTarget(get, active), active.id, 'cible de Frénésie')) }),
@@ -1164,7 +1163,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const refus = refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, get().catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       const foe = inBattleId(battle, targetId);
-      if (!foe || !auContactEligible(active, foe)) return void refuserGesteDuSiege(get, set, t('offre.sansCandidatDuContexte'));
+      if (!foe || !auContactEligible(active, foe)) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });
       startAuContact(get, set, active, foe);
     },
     // LDB 14 l.161 ; LDB 85 l.405
@@ -1173,7 +1172,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
       const { active, battle } = barre;
       const foe = inBattleId(battle, targetId);
-      if (!foe) return void refuserGesteDuSiege(get, set, t('offre.sansCandidatDuContexte'));
+      if (!foe) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });
       const refus = refusDEmpoignade(battle, active, foe, membre, get().catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       startGrapple(get, set, active, foe, membre);
@@ -1452,7 +1451,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // ARC et PORTÉE jugés AU COMMIT, par la MÊME mesure que le survol (`batteryBlock`) : sans elle, le
       // clic tirait hors de portée, et l'arc ne se disait qu'au journal — invisible en combat.
       const block = batteryBlock(get, ship, target);
-      if (block) return void refuserGeste(get, set, block.detail);
+      if (block) return void refuserGeste(get, set, block.refus);
       const side = targetArc(capEnCombat(get(), ship.id) ?? 'N', ship.pos, target.pos); // bord qui porte (auto-dérivé de la cible)
       const opened = openCrewTestPending(get, ship, 'batterie'); // Artilleurs (UN jet/poste)
       if (!opened) return; // aucun Artilleur apte → pas de bordée
@@ -1649,7 +1648,7 @@ export function createCombatSlice(get: Get, set: Set) {
       } else {
         const brises = alliesAEncourager(get().scene, active, battle.combatants, etat, cat);
         const allie = brises.find((c) => c.id === allieId);
-        if (!allie) return void refuserGeste(get, set, humanizeRefus({ motif: 'etatNonPorte' }, cat));
+        if (!allie) return void refuserGeste(get, set, { motif: 'etatNonPorte' });
         const proches = brises.filter((c) => c !== allie);
         let retiresAvant = 0;
         // L'allié à qui un État est retiré est lié au porteur : l'allié choisi d'office, un autre au DR qui lui en laisse un.
@@ -1746,8 +1745,8 @@ export function createCombatSlice(get: Get, set: Set) {
       const blocked = !!(hero.pos && target.pos && scene) && !cibleDegagee(scene, hero.pos, target, makeLosMemo(scene, smokeOf(battle), get().catalogue).clear, get().catalogue);
       // Chaque cause dit LA SIENNE : une cible hors de portée n'annonce pas un mur qui n'existe pas.
       if (weapon.type !== 'distance') return void refuserGeste(get, set, t('cs.refusTirArmeDeMelee', { weapon: weapon.label }));
-      if (!inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, weapon, get().catalogue)) return void refuserGeste(get, set, t('cf.horsDePortee'));
-      if (blocked) return void refuserGeste(get, set, t('cf.ligneDeVueMasquee'));
+      if (!inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, weapon, get().catalogue)) return void refuserGeste(get, set, { motif: 'cibleHorsDePortee' });
+      if (blocked) return void refuserGeste(get, set, { motif: 'ligneDeVueMasquee' });
       // Le tir se résout par la modale de jet NORMALE (jetLancer('attaque')/jetValider('attaque')) ; le tireur n'est PAS actif.
       // `pendingAttack.interrupt` → jetValider('attaque') applique le tir sans avancer le tour + épuise son tour normal.
       // La modale d'attaque est rendue par la CASCADE (CascadeModal → useAttackJetProps), comme TOUTE attaque :
@@ -1957,7 +1956,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const ent = scene.entities.find((e) => e.id === entityId && e.kind === 'prop');
       const objetDe = objetDuNarratif(s.campaignNarratif, s.catalogue);
       const pickable = ent && entityPickables(ent, s.flags, objetDe, s.objetsAuSol, s.catalogue).find((p) => p.key === key);
-      if (!ent || !pickable) return void refuserGesteDuSiege(get, set, t('refus.ramasserInconnu'));
+      if (!ent || !pickable) return void refuserGesteDuSiege(get, set, { motif: 'ramasserInconnu' });
       if (!active.pos || !aPorteeDe(active.pos, ent)) return void refuserGesteDuSiege(get, set, t('refus.ramasserHorsDePortee', { objet: pickable.label }));
       if (s.objetsAuSol[entityId]) {
         const faits = ramasserDuSol(get, set, entityId, active.id);
@@ -2280,13 +2279,13 @@ export function createCombatSlice(get: Get, set: Set) {
       if (refuseParSonEntree(get, set, 'soins', healer, battle)) return;
       if (battle.action !== 'soins') return void refuserGesteDuSiege(get, set, t('heal.soinNonArme')); // le commit du mode armé (`HEAL_MODE`)
       const target = inBattleId(battle, targetId);
-      if (!target) return void refuserGesteDuSiege(get, set, humanizeRefus({ motif: 'patientIntrouvable' }, get().catalogue));
-      if (!campAuContact(get().scene, battle, healer).some((c) => c.id === target.id)) return void refuserGesteDuSiege(get, set, t('cf.horsDePortee'));
+      if (!target) return void refuserGesteDuSiege(get, set, { motif: 'patientIntrouvable' });
+      if (!campAuContact(get().scene, battle, healer).some((c) => c.id === target.id)) return void refuserGesteDuSiege(get, set, { motif: 'cibleHorsDePortee' });
       // L'acte d'ouverture : le premier que le soigneur ouvre sur la cible ; il se change par `jetRegler('soins', 'mode')`.
       const cat = get().catalogue;
       const mode = modesDOuverture(target, healer, cat)[0] ?? 'blessures';
       const ouverture = soinDOuverture(healer, mode, target, cat);
-      const raison = refusDit(raisonDeModeDeSoinEnCombat(target, mode, cat) ?? (ouverture ? null : refusDuTestDeSoin(healer, mode, { test: 'guerison', bandages: false }, target, cat)), cat);
+      const raison = raisonDeModeDeSoinEnCombat(target, mode, cat) ?? (ouverture ? null : refusDuTestDeSoin(healer, mode, { test: 'guerison', bandages: false }, target, cat));
       if (raison || !ouverture) return void refuserGesteDuSiege(get, set, garanti(raison, mode, 'refus du soin'));
       const { skillValue, difficulty, ligne } = jetDuSoigneur(healer, ouverture.test, mode, target, cat);
       set({
@@ -2348,7 +2347,7 @@ export function createCombatSlice(get: Get, set: Set) {
      *  l'actif à sa barre ; hors combat, un héros du groupe depuis sa fiche. */
     utiliserLObjet: (uid: string) => {
       const porteurId = porteurDeLObjet(get(), uid);
-      if (!porteurId) return void refuserGesteDuSiege(get, set, t('refus.objetSansPorteur'));
+      if (!porteurId) return void refuserGesteDuSiege(get, set, { motif: 'objetSansPorteur' });
       const s = get();
       const battle = s.battle;
       const porteur = membreParId(s, porteurId);
@@ -2394,7 +2393,7 @@ export function createCombatSlice(get: Get, set: Set) {
         if (refuseParSonEntree(get, set, 'focalisation', lanceur, battle, { spellId })) return;
       } else {
         const refusDuLanceur = refusDeFocalisation(lanceur, spell, s.catalogue);
-        if (refusDuLanceur) return void refuserGeste(get, set, humanizeRefus(refusDuLanceur, s.catalogue));
+        if (refusDuLanceur) return void refuserGeste(get, set, refusDuLanceur);
       }
       const refus = !battle && canCastFromGrimoire(lanceur, spell, s.catalogue) ? null : refusDuSortDeDomaine(lanceur, spell, s.catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
@@ -2413,7 +2412,7 @@ export function createCombatSlice(get: Get, set: Set) {
         const refus = refusDuTourDe(s, lanceur.id, t('cs.horsDuTour', { name: nomDe(lanceur) }));
         if (refus) return void refuserGesteDuSiege(get, set, refus);
         if (refuseParSonEntree(get, set, 'evacuation-de-l-energie', lanceur, battle)) return;
-      } else if (!reserveAEvacuer(lanceur, s.catalogue)) return void refuserGeste(get, set, t('agate.noReserveToVent'));
+      } else if (!reserveAEvacuer(lanceur, s.catalogue)) return void refuserGeste(get, set, { motif: 'noReserveToVent' });
       const { spell, dr } = garanti(lanceur.focus, lanceur.id, 'réserve de Focalisation');
       lanceur.focus = undefined;
       const ligne: EntreeDuJournal = { sorte: 'focalisation', lanceur: nomDe(lanceur), sort: { id: spell }, issue: { id: 'evacuee', dr } };
@@ -2441,7 +2440,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!knowsCastingSkill(lanceur, incantationArcane().skill, s.catalogue)) return void refuserGesteDuSiege(get, set, t('cs.cannotDispel'));
       const population = battle ? battle.combatants : s.party;
       const target = dispellableSpellsOn(population).find((d) => d.spellId === spellId && d.casterId === porteurId);
-      if (!target) return void refuserGesteDuSiege(get, set, t('offre.sansCandidatDuContexte'));
+      if (!target) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });
       const step = etapeDeDissipation(get, lanceur, target);
       if (!step) return void refuserGesteDuSiege(get, set, t('cs.cannotDispel'));
       // Le paramètre est choisi : le panneau borné qui l'a servi n'a plus lieu d'être.

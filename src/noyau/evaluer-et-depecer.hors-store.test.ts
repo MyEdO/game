@@ -32,7 +32,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 let banc: Banc;
 const g = () => banc.getState();
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
-const dernier = () => g().refus?.texte;
+const dernier = () => g().refus?.raison;
 /** L'étape d'Évaluation ou de Détection que la cascade tient ouverte. */
 const etapeDEvaluation = () => etapeDuGenre(g, 'marchand-evaluation');
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -76,7 +76,7 @@ describe('evaluerLObjet : chaque refus est dit, aucune évaluation ne s’ouvre'
   it('un uid qui ne désigne ni un objet porté ni une ligne en fenêtre', () => {
     banc.setState({ party: [heros('a')], pendingLoot: { title: 'Coffre', gear: [ligne('L0')] } } as never);
     g().evaluerLObjet('L9');
-    expect([dernier(), etapeDEvaluation()]).toEqual([t('refus.objetSansPorteur'), undefined]);
+    expect([dernier(), etapeDEvaluation()]).toEqual([{ motif: 'objetSansPorteur' }, undefined]);
   });
 
   it('la Détection d’une ligne déjà tentée par le seul détecteur (LDB 10 l.336)', () => {
@@ -298,6 +298,6 @@ describe('approvisionnerLArme : une munition que le porteur de l’arme ne porte
     const H = archer();
     g().approvisionnerLArme(uid);
     const h = g().battle!.combatants.find((c) => c.id === H.id)!;
-    expect([g().refus?.texte, ranged(h).ammoUid]).toEqual([t('offre.sansCandidatDuContexte'), 'am1']);
+    expect([g().refus?.raison, ranged(h).ammoUid]).toEqual([{ motif: 'sansCandidatDuContexte' }, 'am1']);
   });
 });

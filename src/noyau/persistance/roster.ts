@@ -3,6 +3,7 @@
  * stocké (format contrôlé, élagage `elaguerLePersiste`), son écriture sous `FORMAT_ROSTER`, la mise à jour d'une
  * entrée, et l'export/import d'un héros sous `FORMAT_EXPORT_HEROS`. La procédure sur un stockage : `hote/roster.ts`.
  */
+import type { RefusDuCanal } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
 import { idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
 import type { Money } from '../../engine/money';
@@ -13,7 +14,6 @@ import { FORMAT_EXPORT_HEROS, FORMAT_ROSTER } from './formats.generated';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { refusDit } from '../codex/refus';
 
 /** Un personnage du roster, tel que sorti du créateur : le héros, sa Richesse initiale (absente du Combatant), et
  *  `draft`, le brouillon EXACT du créateur qui le rouvre sans perte et que le geste engage au groupe, où le noyau
@@ -100,7 +100,7 @@ export function rosterExport(entry: RosterEntry): string {
 
 /** Résultat de `rosterImport` : soit l'entrée reconstruite (et ce que l'élagage lui a retiré, à nommer au
  *  joueur), soit un message d'erreur EXPLICITE (jamais un `null` muet) — l'appelant UI l'affiche tel quel. */
-export type RosterImportResult = { entry: RosterEntry; retraits?: RetraitsDElagage; error?: undefined } | { entry?: undefined; retraits?: undefined; error: string };
+export type RosterImportResult = { entry: RosterEntry; retraits?: RetraitsDElagage; error?: undefined } | { entry?: undefined; retraits?: undefined; error: RefusDuCanal };
 
 /** Lit une chaîne `rosterExport` → `RosterEntry` sous le catalogue `cat` du jeu qui importe, ou une erreur EXPLICITE :
  *  un fichier illisible ou d'un autre `kind` est invalide, un export d'un autre format est d'un autre format, un
@@ -118,7 +118,7 @@ export function rosterImport(str: string, cat: Catalogue): RosterImportResult {
   if (!doc || typeof doc !== 'object' || doc.kind !== EXPORT_KIND) return { error: t('picker.import.error') };
   if (doc.version !== FORMAT_EXPORT_HEROS) return { error: t('picker.import.error.autreFormat') };
   if (!doc.hero || typeof doc.hero.id !== 'string' || !doc.wealth || !doc.draft) return { error: t('picker.import.error') };
-  const refus = refusDit(refusDeLEdition(doc.draft.procedure, cat), cat) ?? refusDuBrouillon(doc.draft, cat);
+  const refus = refusDeLEdition(doc.draft.procedure, cat) ?? refusDuBrouillon(doc.draft, cat);
   if (refus) return { error: refus };
   const { porteurs: [hero], retraits } = elaguerLePersiste({ porteurs: [doc.hero] }, cat);
   return { entry: { hero: { ...hero, id: doc.hero.id }, wealth: doc.wealth, draft: doc.draft }, ...(rienDElague(retraits) ? {} : { retraits }) };

@@ -23,20 +23,19 @@ import { refusDeLaValidationNommee } from './validationDeFenetre';
 import { appliquerLIntentionDUnSiege, refusDeLIntention } from './intentionsDeSiege';
 import { boutonsDuVerbe } from '../hote/ecran.testkit';
 import { toBrass } from '../engine/money';
-import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 import { hasCondition, poserLEtat } from '../engine/conditions';
 import { ouvrirDialogue, reponsesDuNoeud } from './dialogue';
 import type { Dialogue } from './monde/scene';
 import type { Combatant } from '../engine/types';
-import { humanizeRefus, refusDit } from './codex/refus';
+import { refusDit } from './codex/refus';
 import { toMoney } from '../engine/money';
 
 let banc: Banc;
 beforeEach(() => { poserLesPretires(); banc = ouvrirLeBanc(); seedBattleRng(7); });
 const get = () => banc.getState();
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
-const dernier = () => get().refus?.texte;
+const dernier = () => get().refus?.raison;
 
 const heros = (n: number): Combatant[] =>
   groupeDeScenario(idsDeTest, 'soldat', 'tueur', 'sorcier', 'pretre', 'chasseur').slice(0, n).map((h) => ensureBourse(h, idsDeTest));
@@ -50,14 +49,14 @@ describe('composition du groupe — `refusDAjoutAuGroupe`', () => {
     expect(refusDAjoutAuGroupe(get(), 0)).toEqual({ motif: 'seatSlotsSpent' });
     get().recruterLeHeros(engagement);
     expect(get().party.map((h) => h.id)).toEqual([a.id]);
-    expect(dernier()).toBe('Tous vos emplacements du groupe sont remplis.');
+    expect(dernier()).toEqual({ motif: 'seatSlotsSpent' });
   });
 
   it('groupe plein : le geste dit le groupe complet', () => {
     banc.setState({ party: heros(4) });
     get().recruterLeHeros(engagement);
     expect(get().party).toHaveLength(4);
-    expect(dernier()).toBe('Le groupe est complet (4 héros).');
+    expect(dernier()).toEqual({ motif: 'partyFull', max: 4 });
   });
 
   it('pré-tiré inconnu : le geste le refuse et le dit', () => {
@@ -65,14 +64,14 @@ describe('composition du groupe — `refusDAjoutAuGroupe`', () => {
     banc.setState({ party: [a] });
     get().recruterLeHeros({ pretire: 'inconnu' });
     expect(get().party.map((h) => h.id)).toEqual([a.id]);
-    expect(dernier()).toBe('Aucun pré-tiré ne porte l’id « inconnu ».');
+    expect(dernier()).toEqual({ motif: 'pretireInconnu', id: 'inconnu' });
   });
 
   it('héros déjà présent : le geste le nomme', () => {
     const a = pretire(idsDeTest, PRETIRE_DE_TEST.id);
     banc.setState({ party: [a] });
     get().recruterLeHeros(engagement);
-    expect(dernier()).toBe(`${a.label} fait déjà partie du groupe.`);
+    expect(dernier()).toEqual({ motif: 'partyDuplicate', qui: 'Prétiré de test' });
   });
 });
 
@@ -182,7 +181,7 @@ describe('nuit — la validation du repos (`refusDeLaValidationNommee`, LDB 66)'
     ouvrir({ camp: true });
     get().fenetreValider('repos');
     expect(get().pendingRest?.readyBySeat, '« Dormir » avant le quorum marque l’hôte prêt').toEqual({ 0: true });
-    expect(refusDeLaValidationNommee(get(), 'repos')).toBe(t('refus.jetFerme.quorumAttendu'));
+    expect(refusDeLaValidationNommee(get(), 'repos')).toEqual({ motif: 'jetFerme', fermeture: 'quorumAttendu' });
     expect(appliquerLIntentionDUnSiege(get, 1, 'fenetreValider', ['repos'])).toBe('appliquee');
     expect(get().pendingRest?.readyBySeat, 'le dernier prêt d’un invité ne dort pas pour l’hôte').toEqual({ 0: true, 1: true });
     get().fenetreValider('repos');
@@ -205,7 +204,7 @@ describe('nuit — la validation du repos (`refusDeLaValidationNommee`, LDB 66)'
     ouvrir({ auberge: true });
     get().fenetreChoisir('repos', 'couchage', 'chambre-1', a.id);
     expect(toBrass(restCost(get().pendingRest!, get().party)), 'témoin : la chambre a un prix').toBeGreaterThan(0);
-    expect(refusDeLaValidationNommee(get(), 'repos')).toBe(t('refus.jetFerme.noteNonCouverte'));
+    expect(refusDeLaValidationNommee(get(), 'repos')).toEqual({ motif: 'jetFerme', fermeture: 'noteNonCouverte' });
   });
 });
 
@@ -217,9 +216,9 @@ describe('dialogue — le refus d’une réponse est un TEXTE, dit par le choix 
     setBourseBrass(a, 0, idsDeTest);
     banc.setState({ party: [a] });
     banc.setState({ screen: 'campaign', dialogue: ouvrirDialogue(get(), dlg) });
-    expect(reponsesDuNoeud(get())[0].refus).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 50 }) }));
+    expect(reponsesDuNoeud(get())[0].refus).toEqual({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 50 }) });
     get().fenetreChoisir('dialogue', 'reponse', 'payer');
-    expect(dernier()).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 50 }) }));
+    expect(dernier()).toEqual({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 50 }) });
   });
 
   it('siège qui ne décide pas pour le groupe : l’écran et le clic nomment le siège qui répond (#5298)', () => {
@@ -230,6 +229,6 @@ describe('dialogue — le refus d’une réponse est un TEXTE, dit par le choix 
     expect(boutonsDuVerbe(get(), 'fenetreChoisir').map((b) => b.refus)).toEqual([refusDit(refusDeLIntention(get(), clic))]);
     expect(refusDeLIntention(get(), clic)).toEqual({ motif: 'decideParUnAutreSiege', siege: 'Greta' });
     get().fenetreChoisir('dialogue', 'reponse', 'payer');
-    expect(dernier(), 'le corps dit le même refus que l’écran').toBe(refusDit(refusDeLIntention(get(), clic)));
+    expect(dernier(), 'le corps dit le même refus que l’écran').toEqual(refusDeLIntention(get(), clic));
   });
 });

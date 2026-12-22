@@ -9,12 +9,11 @@ import { garanti } from '../lib/garanti';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
-import { libelleDeLaFermeture, humanizeRefus } from './codex/refus';
 import { estFenetreQuiSeFerme, sortieDeLaFenetre, type FenetreQuiSeFerme, type GesteDeFenetreDeclare, type QuiValideLaFenetre } from './modalArbiter';
 import { decidingSeat, quorumAtteint, refusDeDecisionDeGroupe } from './netOwnership';
 import { worldSeat } from './sieges';
 import { refuserGesteDuSiege } from './refusVisible';
-import type { FermetureDuJet } from '../engine/journal';
+import type { FermetureDuJet, RefusDuCanal } from '../engine/journal';
 
 /** Le verbe qui ferme une fenêtre (`ActionsDuNoyau.fenetreFermer`). */
 export const VERBE_DE_SORTIE = 'fenetreFermer' as const satisfies keyof Pick<ActionsDuNoyau, 'fenetreFermer'>;
@@ -70,18 +69,18 @@ export function fermetureDeLaSortie(s: Jeu, fenetre: FenetreQuiSeFerme): Fermetu
 /** Ce qui refuse la sortie de `fenetre` venue d'une frontière (JSON d'un hôte, intention d'un siège) : une fenêtre qui
  *  ne se ferme pas, une fenêtre fermée, la sortie du monde au siège qui ne la tient pas (`refusDeDecisionDeGroupe`), ce qui ferme sa sortie maintenant
  *  (`fermetureDeLaSortie`) ; `null` : elle se joue. */
-export function refusDeLaSortie(s: Jeu, fenetre: unknown): string | null {
+export function refusDeLaSortie(s: Jeu, fenetre: unknown): RefusDuCanal | null {
   return estFenetreQuiSeFerme(fenetre) ? refusDeLaSortieNommee(s, fenetre) : t('sortie.refus.inconnue');
 }
 
 /** Ce qui refuse la sortie de `fenetre` maintenant (`refusDeLaSortie`) ; `null` : elle se joue. */
-export function refusDeLaSortieNommee(s: Jeu, fenetre: FenetreQuiSeFerme): string | null {
+export function refusDeLaSortieNommee(s: Jeu, fenetre: FenetreQuiSeFerme): RefusDuCanal | null {
   const sortie = garanti(sortieDeLaFenetre(fenetre), fenetre, 'sortie déclarée');
   if (!sortie.ouverte(s)) return t('sortie.refus.fermee');
   const duMonde = sortie.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
-  if (duMonde) return humanizeRefus(duMonde);
+  if (duMonde) return duMonde;
   const fermee = fermetureDeLaSortie(s, fenetre);
-  return fermee && libelleDeLaFermeture(fermee);
+  return fermee && { motif: 'jetFerme', fermeture: fermee };
 }
 
 /** Le verbe de sortie du noyau sur `get`/`set` : il refuse, et le dit, la sortie que `refusDeLaSortie` refuse, sinon

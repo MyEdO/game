@@ -5,6 +5,7 @@
  * compose aussi dans le catalogue de la partie ouverte.
  */
 import {
+  refusDit,
   blessuresAuxArmesOffertes,
   coeurDeLaPartie,
   DIFFICULTY_NAMES,
@@ -53,7 +54,7 @@ export interface ZonesDesReglages {
    * puis ses feuillets (`feuillet/<domaine>/<n>`).
    */
   'reglages.regles': Entite[];
-  /** les règles maison que le registre a refusées à leur chargement, dites une fois. */
+  /** ce qui ferme les règles maison (`verrou`) ; celles que le registre a refusées à leur chargement, dites une fois. */
   'reglages.avis': Ligne[];
   /** « Fermer », dont le `jeu` `{ reglages: false }` ferme le panneau que `{ reglages: true }` ouvre. */
   'reglages.gestes': Bouton[];
@@ -220,7 +221,7 @@ function domaineEnEntite(groupe: string, offertes: readonly OptionalRule[], surc
  *  cœur, qui n'offre que ses règles (`regleOffertePour`), `null` sans partie, où valent les règles `regles` de l'hôte. */
 export function zonesDesReglages(stockage: Stockage | null, regles: Readonly<Record<string, RuleValue>>, etat: Pick<JeuDuNoyau, 'battle' | 'net' | 'catalogue'> | null): ZonesDesReglages {
   const verrou = reglesMaisonMutables(etat ?? { battle: null, net: initialNet() });
-  const refus = verrou.mutable ? null : verrou.reason;
+  const refus = verrou.mutable ? null : refusDit(verrou.reason, etat?.catalogue);
   const surcharges = etat?.catalogue.composition.regles ?? regles;
   const offertes = reglesOffertes(etat?.catalogue ?? null);
   const groupes = [...new Set(offertes.map((r) => r.group))];
@@ -228,7 +229,10 @@ export function zonesDesReglages(stockage: Stockage | null, regles: Readonly<Rec
   return {
     'reglages.preferences': PREFERENCES.flatMap(preferenceEnElements),
     'reglages.regles': groupes.map((groupe) => domaineEnEntite(groupe, offertes, surcharges, refus, etat === null)),
-    'reglages.avis': retraits ? [ligne('retraits', t('houseRules.retirees', { liste: nommerLesRetraits(retraits) }), 'alerte')] : [],
+    'reglages.avis': [
+      ...(refus === null ? [] : [ligne('verrou', refus)]),
+      ...(retraits ? [ligne('retraits', t('houseRules.retirees', { liste: nommerLesRetraits(retraits) }), 'alerte')] : []),
+    ],
     'reglages.gestes': [{ type: 'bouton', id: 'fermer', libelle: t('ecran.reglages.fermer'), jeu: { reglages: false }, presse: false, focus: false, detail: null, touche: null, refus: null, icone: 'interface/fermer' }],
   };
 }
@@ -272,5 +276,5 @@ export function jouerUnReglage<R>(
   const reglees = geste.type === 'retablir'
     ? remettreUneRegleMaison(stockage, regles, partie, regle.id)
     : reglerUneRegleMaison(stockage, regles, partie, regle.id, valeur as RuleValue);
-  return { regles: reglees ?? refuser('regle', reglesMaisonMutables(partie?.etat() ?? { battle: null, net: initialNet() }).reason), reprise: null };
+  return { regles: reglees ?? refuser('regle', refusDit(reglesMaisonMutables(partie?.etat() ?? { battle: null, net: initialNet() }).reason, partie?.etat().catalogue)), reprise: null };
 }

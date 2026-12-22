@@ -150,6 +150,10 @@ describe('ouvrirLeRepos / choix par héros', () => {
   it('bourse insuffisante : Dormir refusé (on peut alors choisir la belle étoile, gratuite)', () => {
     setGroupPurse({ gold: 0, silver: 0, brass: 5 });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { auberge: true, camp: true } });
+    for (const id of ['h1', 'h2']) {
+      banc.getState().fenetreChoisir('repos', 'couchage', 'privee', id);
+      banc.getState().fenetreChoisir('repos', 'pitance', 'repas', id);
+    }
     banc.getState().fenetreValider('repos'); // refus (privée + repas impayables)
     expect(banc.getState().pendingRest?.phase).toBe('setup');
     for (const id of ['h1', 'h2']) {

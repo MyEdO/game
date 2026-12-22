@@ -11,7 +11,7 @@ import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone, type portrait a
 import { mention, separateur, type GenreDeChose } from './listes';
 import { d10, sceau, suivreLaPrise, type Reserve } from './marques';
 import { defile, type LecteurDeTable } from './pages';
-import { champ, segments } from './saisies';
+import { champ, ecrireLeCode, segments } from './saisies';
 import { etiquette, glose, ligne, nom, rubrique } from './textes';
 import { sensDuJet } from './jet';
 
@@ -362,19 +362,28 @@ function partsDeLEntite(e: Entite, d: DessinsDeLHote) {
 export const dansLaCarte = (e: Element) => e.type === 'portrait' || e.type === 'ligne' || e.type === 'jauge'
   || (e.type === 'puce' && !e.jeu) || (e.type === 'bouton' && 'fiche' in e.jeu);
 
+/** Les puces `puces` sur une seule ligne : la première, puis le compte des autres, nommées au survol. */
+export function pucesEnLigne(puces: readonly Puce[], d: DessinsDeLHote): string {
+  if (!puces.length) return '';
+  const autres = puces.slice(1);
+  const compte = autres.length
+    ? `<span class="autres" data-bulle="${esc(autres.map((p) => [p.libelle, p.valeur].filter(Boolean).join(' ')).join(', '))}">${etiquette({ texte: `+${autres.length}`, variante: 'compte' })}</span>` : '';
+  return `<div class="puces-en-ligne">${dessinerLesElements(puces.slice(0, 1), d)}${compte}</div>`;
+}
+
 /** L'entité `e` en `carte` du kit, suivie de ses autres gestes : son premier bouton est le geste de la carte (son jeu,
  *  pressé, fermé de son refus en bulle) ; son portrait ou son icône au portrait, ses lignes en sous-titre, ses autres
  *  éléments au corps ; ses boutons suivants en plaques petites, hors de la carte. MyEdO/game#5236 */
 export function carteDeLEntite(e: Entite, d: DessinsDeLHote): string {
   // Une puce interactive est elle-même un bouton. Dans le bouton de la carte, le navigateur
   // fermerait le socle prématurément. Les gestes annexes se posent à côté de la carte.
-  const puces = e.elements.filter((x) => x.type === 'puce' && x.jeu);
-  const elements = e.elements.filter((x) => !puces.includes(x));
+  const puces = e.elements.filter((x): x is Puce => x.type === 'puce' && x.jeu !== null);
+  const elements = e.elements.filter((x) => !puces.some((p) => p === x));
   const { boutons: [principal, ...autres], portrait, sous, corps } = partsDeLEntite({ ...e, elements }, d);
   const geste = principal
     ? { attrs: gesteDuBouton(principal), armee: principal.presse, fermee: principal.refus !== null, titre: esc(principal.refus ?? principal.detail ?? '') }
     : { attrs: '' };
-  return `<div ${designe('entite', e.id, e.ton)} data-entite>${carte({ nom: esc(e.nom), sous, portrait, corps, ...geste })}${autres.map((b) => bouton(b, d, 'petite')).join('')}${dessinerLesElements(puces, d)}</div>`;
+  return `<div ${designe('entite', e.id, e.ton)} data-entite>${carte({ nom: esc(e.nom), sous, portrait, corps, ...geste })}${autres.map((b) => bouton(b, d, 'petite')).join('')}${pucesEnLigne(puces, d)}</div>`;
 }
 
 /** L'entité `e` au `rang` du kit, une ligne compacte : son portrait ou son icône, son nom, ses lignes en sous-titre, ses
@@ -552,7 +561,7 @@ export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => vo
     ev.preventDefault();
     if (form.querySelector('[data-a="formulaire"]:enabled')) jouer(appelDuFormulaire(form));
   });
-  racine.addEventListener('input', (ev) => suivreLaPrise(ev.target));
+  racine.addEventListener('input', (ev) => { suivreLaPrise(ev.target); ecrireLeCode(ev.target); });
   // Un formulaire écrit (`data-a="ecrit"`) se joue dès que sa saisie est écrite : Entrée, ou le champ quitté.
   racine.addEventListener('change', (ev) => {
     const ecrit = ev.target instanceof HTMLInputElement ? ev.target.closest<HTMLElement>('form[data-a="ecrit"]') : null;

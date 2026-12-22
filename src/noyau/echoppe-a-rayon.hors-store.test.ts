@@ -73,7 +73,7 @@ describe('l’échoppe à rayon (#5219)', () => {
     banc.getState().fenetreChoisir('marchand', 'payeur', 'c');
     expect(banc.getState().merchant, 'l’échoppe inchangée').toEqual(avant.merchant);
     expect(banc.getState().party).toEqual(avant.party);
-    expect(banc.getState().refus?.texte).toBe(t('mf.bourseDuPayeurInsuffisante', { name: 'C', cost: '1 CO 4/–' }));
+    expect(banc.getState().refus?.raison).toBe(t('mf.bourseDuPayeurInsuffisante', { name: 'C', cost: '1 CO 4/–' }));
   });
 
   it('le panier se juge contre la bourse du payeur : a ne couvre pas la lanterne, le groupe si', () => {
