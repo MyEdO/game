@@ -96,6 +96,9 @@ const RAW_KNOWN: Record<string, number> = {
   'src/engine/crewedWeapon.ts': 1,
   'src/engine/drunkenness.ts': 1,
   'src/engine/engagement.ts': 2,
+  // `designeLArgument` : comparaison au gabarit `ARG_TEMPLATE`, valeur réservée d'`ouReserve`, jamais
+  // l'identité d'une entrée de registre. CRB 097 l.37
+  'src/engine/flowCore.ts': 1,
   'src/engine/magic.ts': 2,
   'src/engine/menace.ts': 1,
   'src/engine/psychology.ts': 1,
@@ -133,7 +136,6 @@ const RAW_KNOWN: Record<string, number> = {
   'src/hote/projection.ts': 1,
   'hotes/pions/cadence.ts': 1,
   'hotes/pions/son.ts': 1,
-  'projets/atelier-pnj/atelier.ts': 1,
   'projets/jeu-de-role/scenarios/arene.ts': 2,
   'projets/jeu-de-role/scenarios/documents-edo.ts': 1,
   'projets/roguelite/balayage.ts': 1,

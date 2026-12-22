@@ -168,6 +168,12 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(avertie()).toBe(true);
     presser('.vue [data-jeu*="coeur"][aria-pressed="false"]');
     expect([gardee() === bande, avertie()], 'les règles choisies, rien n’est encore remplacé').toEqual([true, true]);
+    presser('[data-geste="annuler"]');
+    expect([gardee() === bande, !!entreeDeLAccueil(racine, 'continuer')], 'annuler rend l’écran titre').toEqual([true, true]);
+    entreeDeLAccueil(racine, 'jouer')!.click();
+    expect([avertie(), !!racine.querySelector('.vue [data-geste="composer"], .vue [data-jeu*="creation"]')], 'rien ne se compose avant la réponse').toEqual([true, false]);
+    presser('[data-geste="remplacer"]');
+    expect([gardee() === bande, avertie()], 'accepter ne remplace encore rien').toEqual([true, false]);
     presser('[data-geste="composer"]');
     expect([gardee() === bande, avertie()], 'la bande levée prend l’emplacement').toEqual([false, false]);
   });

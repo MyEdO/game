@@ -262,7 +262,7 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
-  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string } & TenueDuCompendium];
+  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string | null }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string } & TenueDuCompendium];
 
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
  *  titre s'il en a un, au cartouche, ou en bannière d'issue (`issueAuxPlaces`) avec sa suite ; chaque cadre qui montre
@@ -300,11 +300,12 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
       valeurs: c.valeurs.map((b) => ({ libelle: esc(b.libelle), presse: b.presse, refus: b.refus === null ? null : esc(b.refus), attrs: `${gesteDuBouton(b)} aria-pressed="${b.presse}"` })),
     })).join('');
     const titreDeLaPhase = titre.map((e) => cartouche({ ...cartoucheDuTitre(e, t.icone, d), taille: 'titre', fin: regles })).join('');
-    const composer = (o.raccourcis ?? []).map((r) => bouton(r, d, 'appel')).join('');
+    const composer = (o.raccourcis ?? []).map((r, k) => bouton(r, d, k ? 'moyenne' : 'appel')).join('');
     const candidats = recrutement.zones.filter((z) => z !== 'groupe.gestes' || cartes.length).map((z) => dessinerLaZone(zone(z), d)).join('');
     const recruter = cadre(candidats, { ruban: recrutement.ruban, fond: 'parchemin', classe: 'recrutement' });
-    const rapide = composer ? composer + glose({ texte: esc(o.compagnie.raccourci) }) : '';
-    const debut = `<div class="choix-du-chef">${rapide}${dessinerLaZone(zone('groupe.gestes'), d)}${glose({ texte: esc(o.compagnie.aide) })}</div>`;
+    const rapide = composer + (composer && o.compagnie.raccourci ? glose({ texte: esc(o.compagnie.raccourci) }) : '');
+    // Avertie (`o.avis`), la compagnie attend une réponse : ses gestes sont les raccourcis seuls.
+    const debut = `<div class="choix-du-chef">${o.avis ? glose({ texte: esc(o.avis), variante: 'avertissement' }) + rapide : `${rapide}${dessinerLaZone(zone('groupe.gestes'), d)}${glose({ texte: esc(o.compagnie.aide) })}`}</div>`;
     const groupe = cadre(cartes.length ? `<div class="cartes-du-groupe">${cartes.join('')}</div>` : debut,
       { ruban: esc(o.compagnie.titre), fond: 'bois', classe: 'effectif' });
     return `<div class="fondation">${titreDeLaPhase}${recruter}${groupe}${actionDeCoin(bouton(o.geste, d, 'appel'), '')}</div>`;

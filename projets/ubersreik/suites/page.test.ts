@@ -52,6 +52,8 @@ describe('la page du projet ubersreik, sa partie jouée dans un fil de fond (MyE
     document.body.replaceChildren(page);
     expect(FilDeTest.lance, 'aucun fil au simple import de la page').toBeNull();
     demarrer();
+    expect(FilDeTest.lance, 'aucun fil à l’écran titre').toBeNull();
+    $('[data-id="jouer"]')!.click();
     const premier = FilDeTest.lance!;
     expect($('[role="status"]')?.textContent).toContain('Ouverture');
     premier.onerror!(new ErrorEvent('error'));
@@ -96,8 +98,8 @@ describe('la page du projet ubersreik, sa partie jouée dans un fil de fond (MyE
     fil.onmessageerror!();
     expect(fil.terminate).toHaveBeenCalledOnce();
     expect(tour()).toBe('Tour 2');
-    expect($('.avertissement-de-la-carte')?.textContent).toContain('effacera la chronique');
-    expect($('[data-recommencer]')?.textContent).toBe('Recommencer');
+    expect($('.avertissement-de-la-carte')?.textContent).toContain('dernière sauvegarde');
+    expect($('.appel-de-la-carte [data-accueil]')?.textContent).toBe('Revenir au titre');
     expect(appel()).toBeNull();
   });
 });
