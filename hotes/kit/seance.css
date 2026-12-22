@@ -16,7 +16,7 @@
 .seance-heros .tete .nom-propre{white-space:nowrap}
 .seance-heros .gain b{color:#7c1f14;font-size:17px}
 .seance-heros .gain span{color:#4a3420;font-size:11px}
-.seance-heros .case-a-cocher{font-size:11.5px;gap:6px}
+.seance-heros .case-a-cocher{--ecart:6px;font-size:11.5px}
 .seance-heros .case-a-cocher>b{font-size:11px}
 .seance-heros .bloc{padding:7px 0 5px;border-bottom:1px solid rgba(60,40,20,.28)}
 .seance-heros .bloc:last-child{border-bottom:0}
@@ -28,7 +28,7 @@
 .nouvelle-ambition .champ{font-size:12.5px}
 .nouvelle-ambition .champ>input{height:21px;padding:0;text-indent:0;background:none;box-shadow:none}
 .nouvelle-ambition .champ>input::placeholder,.nouvelle-ambition .champ>.valeur-saisie{color:#8a7a5c}
-.nouvelle-ambition .champ>.valeur-saisie{padding:0}
+.nouvelle-ambition .champ>.valeur-saisie{padding:0;overflow:visible}
 .nouvelle-ambition .curseur-texte{height:16px;margin-left:4px}
 .nouvelle-ambition>[data-saisie="fixe"]{display:none}
 
@@ -49,7 +49,7 @@
 #seance .gain{display:flex;align-items:baseline;gap:6px;text-align:left}
 #seance .gain b{color:var(--or);font-size:15px;line-height:20px}
 #seance .gain span{color:var(--creme-2);font-size:10px;letter-spacing:.3px}
-#seance .case-a-cocher{height:auto;flex-wrap:wrap;align-items:flex-start;gap:0 6px;margin-bottom:4px;font-size:11.5px;line-height:14px;white-space:normal}
+#seance .case-a-cocher{height:auto;flex-wrap:wrap;align-items:flex-start;--ecart:6px;gap:0 var(--ecart);margin-bottom:4px;font-size:11.5px;line-height:14px;white-space:normal}
 #seance .case-a-cocher>.trou{width:14px;height:14px}
 #seance .case-a-cocher>span{flex:1 1 0}
 #seance .case-a-cocher>b{flex:0 0 100%;text-align:right;font-size:10.5px;line-height:13px}
