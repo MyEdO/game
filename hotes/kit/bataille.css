@@ -26,12 +26,12 @@
 .ost{display:flex;align-items:center;gap:14px;height:108px}
 .ost.droite{flex-direction:row-reverse;text-align:right}
 .ost :is(.nom-propre,.sous-titre){white-space:nowrap}
-.ost .vaut{margin-top:5px;font-size:13px;color:#7c1f14;white-space:nowrap}
+.ost .vaut{margin-top:5px;font-size:13px;color:var(--sang);white-space:nowrap}
 .ost .vaut.reussite{color:#2f5a26}
 .ost .vaut b{font-family:"Fell SC";font-weight:400;letter-spacing:1px}
 #epreuve .milieu{text-align:center;padding:0 14px;border-inline:1px solid rgba(60,40,20,.4);height:108px}
-#epreuve .milieu .mot{font-weight:600;font-size:24px;line-height:32px;color:#3a1a10}
-#epreuve .milieu p{margin:3px 0 0;font-style:italic;font-size:12.5px;line-height:16px;color:#2a1d12}
+#epreuve .milieu .mot{font-weight:600;font-size:24px;line-height:32px;color:var(--sepia)}
+#epreuve .milieu p{margin:3px 0 0;font-style:italic;font-size:12.5px;line-height:16px;color:var(--encre)}
 #epreuve .gestes{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:9px}
 #epreuve .gestes .plaque{flex:none;min-width:190px}
 

@@ -50,12 +50,12 @@
 #partie .sieges{display:flex;flex-wrap:wrap;gap:10px}
 #partie .siege{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:72px;padding:0;border:0;background:none;color:inherit;font:inherit}
 #partie .siege .nom-propre{white-space:nowrap}
-#partie .siege .rubrique{font-size:11px;color:#5a2a12;white-space:nowrap}
+#partie .siege .rubrique{font-size:11px;color:var(--rouille);white-space:nowrap}
 #partie .siege[aria-pressed=false]:hover .portrait{box-shadow:0 0 0 1px var(--contour),0 0 10px var(--halo-vif)}
-#partie .au-jeu{color:#5a2a12}
+#partie .au-jeu{color:var(--rouille)}
 #partie .enjeu,#partie .mise{display:flex;align-items:center;gap:14px}
 #partie .somme{display:flex;align-items:center;gap:10px;padding:5px 18px 5px 12px;border-radius:3px;border:1px solid rgba(60,40,20,.5);background:rgba(255,245,215,.3)}
-#partie .somme b{font-family:"Grenze Gotisch";font-weight:600;font-size:30px;line-height:38px;margin:-4px 0;color:#2a1d12;white-space:nowrap}
+#partie .somme b{font-family:"Grenze Gotisch";font-weight:600;font-size:30px;line-height:38px;margin:-4px 0;color:var(--encre);white-space:nowrap}
 #partie .compte{flex:1;min-width:0}
 #partie .compte{display:flex;flex-direction:column}
 #partie .compte>[data-saisie]{display:flex;align-items:center;justify-content:space-between;gap:8px}

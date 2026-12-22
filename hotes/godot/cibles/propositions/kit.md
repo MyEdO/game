@@ -199,8 +199,7 @@ en style relatif (`fenetre/<place>`), sa rangée de gestes posée seulement quan
 Signatures : `onglets(noms, actif, { place })` (`noms` en `[id, nom]`, l'actif par son id, ruban ; les autres des
 plaques `data-a="onglet" data-k`) et `signets(sections, ouverte, { attrs })` (des `<button>` par `id`, l'ouverte
 pressée) de `hotes/kit/kit.ts`. Leurs règles : `.onglets`, `.signets` et `.signet` de `hotes/kit/onglets.css`. Les
-maquettes les lisent sous `Kit` ; `ongletsAuxPlaces(noms, active, cadre)` (`S/gestes.js`) pose chaque onglet au rect
-de sa place `cadre/onglet-k`, une section `null` laissant la sienne vide.
+maquettes les lisent sous `Kit`.
 
 #### Les autres primitives
 

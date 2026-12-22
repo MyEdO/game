@@ -6,7 +6,7 @@
 #trajet .fond{overflow:hidden}
 #trajet .fond>svg{position:absolute;inset:0;width:100%;height:100%}
 #frise{position:absolute}
-#frise .reste{position:absolute;right:10px;top:-14px;width:300px;text-align:right;font-size:14px;color:#f0e2c2;white-space:nowrap}
+#frise .reste{position:absolute;right:10px;top:-14px;width:300px;text-align:right;font-size:14px;color:var(--ivoire-doux);white-space:nowrap}
 #frise .reste b{font-size:22px}
 /* le panneau : l'état du navire en deux colonnes, la cadence au pied, ses plaques côte à côte */
 .trajet .bord{position:absolute}
@@ -16,12 +16,12 @@
 .cadence .plaque{flex:1}
 #navire .issues{font-size:11.5px;color:var(--creme-2);white-space:nowrap}
 /* le carton d'un arrêt : parchemin dans un cadre de chêne ferré, chaque part à sa place (`PLACES`, `carton/*`) */
-#evenement .vignette{width:100%;height:100%;padding:5px;background:#2a1d12;box-shadow:0 2px 6px rgba(40,20,5,.6)}
+#evenement .vignette{width:100%;height:100%;padding:5px;background:var(--encre);box-shadow:0 2px 6px rgba(40,20,5,.6)}
 #evenement .vignette svg{display:block;width:100%;height:100%}
 #evenement .tete{display:flex;align-items:baseline;gap:14px}
-#evenement .tete span{font-size:12.5px;color:#5a2a12}
+#evenement .tete span{font-size:12.5px;color:var(--rouille)}
 #evenement .defile{height:100%}
-#evenement .defile>p{margin:0;font-size:16px;line-height:22px;color:#2a1d12}
+#evenement .defile>p{margin:0;font-size:16px;line-height:22px;color:var(--encre)}
 #evenement .de{position:absolute;right:26px;top:16px}
 #evenement .choix{display:flex;gap:12px;height:100%}
 #evenement .plaque.carte{flex:1;width:auto;height:76px}

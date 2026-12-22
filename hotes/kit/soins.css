@@ -5,5 +5,5 @@
 #soins .paie { display: flex; align-items: center; gap: 16px; height: 100%; padding-top: 5px; border-top: 1px solid rgba(60,40,20,.42); }
 #soins .paie > :is(.compte, .qui-paie) { flex: 1; min-width: 0; }
 #soins .qui-paie { color: var(--encre); }
-#soins .qui-paie .rubrique { color: #5a2a12; }
+#soins .qui-paie .rubrique { color: var(--rouille); }
 #soins .glose { text-align: center; }

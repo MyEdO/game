@@ -6,7 +6,7 @@
 .recruter .deux .plaque{flex:1}
 .recruter .glose{text-align:center;margin-top:2px}
 .recruter .tourne{display:flex;align-items:center;justify-content:space-between;padding:0 2px}
-.recruter .tourne>.rubrique{font-size:13.5px;color:#f0e2c2}
+.recruter .tourne>.rubrique{font-size:13.5px;color:var(--ivoire-doux)}
 .recruter .filet{margin:4px 2px}
 
 /* ceux de la salle : chacun à sa place, ses gestes au pied de celui qu'on vise */

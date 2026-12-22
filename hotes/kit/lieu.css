@@ -3,8 +3,8 @@
 .interlude .ecran-plein.lieu { pointer-events: auto; background: #140c07; }
 .interlude #carte > .fond { position: relative; flex: 1; padding: 0; overflow: hidden; }
 .interlude #carte > .fond > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.interlude .epingles circle { fill: #2a1d12; stroke: var(--parchemin-clair); stroke-width: 1.6; }
-.interlude .epingles .choisie { fill: #c8452c; }
+.interlude .epingles circle { fill: var(--encre); stroke: var(--parchemin-clair); stroke-width: 1.6; }
+.interlude .epingles .choisie { fill: var(--cire-clair); }
 
 /* une enseigne plantée à son épingle ; près d'un bord du plan, elle s'ouvre vers l'intérieur */
 .interlude .enseignes { display: contents; }
@@ -35,7 +35,7 @@
 .interlude .habitant .r { margin-left: auto; padding: 0 6px 0 3px; }
 .interlude .habitant .pas { gap: 7px; }
 .interlude .habitant .pas > i { background: linear-gradient(135deg, #f0e4c6, #b9a57b); box-shadow: 0 0 0 1px #1a1005, 0 1px 2px rgba(0,0,0,.8); }
-.interlude .habitant .pas > i.vide { background: #120b07; box-shadow: 0 0 0 1px rgba(201,185,149,.4), inset 0 1px 2px #000; }
+.interlude .habitant .pas > i.vide { background: #120b07; box-shadow: 0 0 0 1px rgba(201,185,149,.4), inset 0 1px 2px var(--noir); }
 
 /* le lieu ouvert : les forces en présence, son hôte, l'Activité prise, les autres */
 #lieu .forces { font-size: 11.5px; line-height: 14px; color: var(--creme-2); }

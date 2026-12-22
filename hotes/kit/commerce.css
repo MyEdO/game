@@ -36,7 +36,7 @@
 .commerce #page p{margin:0;font-style:italic;font-size:13.5px;line-height:18px;color:#3a2a18}
 .commerce #page .tete{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 .commerce #page .tete .sous-titre{white-space:nowrap}
-.commerce #page .r{font-family:"Fell SC";font-size:12.5px;letter-spacing:1.1px;color:#6b1c10}
+.commerce #page .r{font-family:"Fell SC";font-size:12.5px;letter-spacing:1.1px;color:var(--cire-encre)}
 .commerce #page .note{text-align:center}
 .commerce #page .note.refus{display:flex;align-items:center;gap:8px}
 .commerce #page .deux{display:flex;gap:8px}
@@ -45,17 +45,17 @@
 .commerce .porteur{flex:1;min-width:0;padding:5px 10px 6px;border-radius:3px;border:1px solid rgba(60,40,20,.4);background:rgba(255,245,215,.2)}
 .commerce .porteur[role=button]{cursor:pointer}
 .commerce .porteur[role=button]:is(:hover,:focus-visible){background:rgba(255,245,215,.4)}
-.commerce .porteur.pris{padding-inline:9px;border:2px solid #a8842f;background:rgba(255,240,190,.5);box-shadow:0 0 0 1px rgba(60,40,10,.6),0 2px 6px rgba(60,35,5,.35)}
+.commerce .porteur.pris{padding-inline:9px;border:2px solid var(--laiton);background:rgba(255,240,190,.5);box-shadow:0 0 0 1px rgba(60,40,10,.6),0 2px 6px rgba(60,35,5,.35)}
 .commerce .porteur.ferme{opacity:.55}
 .commerce .porteur .l{display:flex;align-items:center;gap:7px}
 .commerce .porteur .nom-propre{white-space:nowrap}
-.commerce .porteur>span{display:block;font-size:12px;color:#4a3420;white-space:nowrap;margin:1px 0 4px}
+.commerce .porteur>span{display:block;font-size:12px;color:var(--encre-3);white-space:nowrap;margin:1px 0 4px}
 .commerce .quantite{display:flex;align-items:center;gap:12px}
 .commerce .quantite>div{flex:1}
-.commerce .quantite .val{flex:none;width:86px;text-align:right;font-family:"Grenze Gotisch";font-weight:600;font-size:24px;line-height:26px;color:#3a1a10;white-space:nowrap}
-.commerce .quantite .bornes{display:flex;justify-content:space-between;font-size:11px;color:#5a4530;margin-top:1px}
+.commerce .quantite .val{flex:none;width:86px;text-align:right;font-family:"Grenze Gotisch";font-weight:600;font-size:24px;line-height:26px;color:var(--sepia);white-space:nowrap}
+.commerce .quantite .bornes{display:flex;justify-content:space-between;font-size:11px;color:var(--encre-2);margin-top:1px}
 .commerce .voies{display:flex;flex-direction:column;gap:5px}
-.commerce :is(.compte,.faits) td:first-child>span{font-size:11.5px;color:#5a4530;margin-left:6px}
+.commerce :is(.compte,.faits) td:first-child>span{font-size:11.5px;color:var(--encre-2);margin-left:6px}
 /* les lignes à choisir, deux par rang, ou à régler, le prix et la quantité en colonnes à droite du nom */
 .commerce .lignes{display:flex;flex-direction:column}
 .commerce #page .lignes.deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
@@ -71,8 +71,8 @@
 
 /* le billet de rumeur, et qui tient la main, sous le rail */
 #rumeur{position:absolute;padding:12px 16px 13px;box-shadow:0 8px 18px rgba(0,0,0,.65),0 0 0 1px rgba(40,25,10,.9),inset 0 0 18px rgba(90,60,20,.45);border-radius:2px}
-#rumeur .r{font-family:"Fell SC";font-size:12px;letter-spacing:1.1px;color:#6b1c10}
-#rumeur p{margin:3px 0 0;font-style:italic;font-size:14px;line-height:18.5px;color:#2a1d12}
+#rumeur .r{font-family:"Fell SC";font-size:12px;letter-spacing:1.1px;color:var(--cire-encre)}
+#rumeur p{margin:3px 0 0;font-style:italic;font-size:14px;line-height:18.5px;color:var(--encre)}
 #rumeur .clou{left:50%;top:5px;margin-left:-3px}
 #main>.fond{display:flex;align-items:center;gap:12px;padding:8px 14px}
 #main .nom-propre{white-space:nowrap}

@@ -15,14 +15,14 @@
 .seance-heros .tete{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid rgba(60,40,20,.45)}
 .seance-heros .tete .qui{flex:1;min-width:0}
 .seance-heros .tete .nom-propre{white-space:nowrap}
-.seance-heros .gain b{color:#7c1f14;font-size:17px}
-.seance-heros .gain span{color:#4a3420;font-size:11px}
+.seance-heros .gain b{color:var(--sang);font-size:17px}
+.seance-heros .gain span{color:var(--encre-3);font-size:11px}
 .seance-heros .case-a-cocher{--ecart:6px;font-size:11.5px}
 .seance-heros .case-a-cocher>b{font-size:11px}
 .seance-heros .bloc{padding:7px 0 5px;border-bottom:1px solid rgba(60,40,20,.28)}
 .seance-heros .bloc:last-child{border-bottom:0}
-.seance-heros .bloc .l{display:flex;justify-content:space-between;font-size:11.5px;color:#5a4530}
-.seance-heros .bloc .ecrit{margin:1px 0 3px;font-style:italic;font-size:14px;line-height:18px;color:#2a1d12}
+.seance-heros .bloc .l{display:flex;justify-content:space-between;font-size:11.5px;color:var(--encre-2)}
+.seance-heros .bloc .ecrit{margin:1px 0 3px;font-style:italic;font-size:14px;line-height:18px;color:var(--encre)}
 .seance-heros .bloc .ecrit.absent{font-size:13px;color:#6f6048}
 .nouvelle-ambition{display:flex;align-items:center;gap:8px;height:25px;margin-top:4px;padding:0 9px;border-radius:2px;background:rgba(255,248,225,.5);box-shadow:inset 0 1px 3px rgba(40,25,5,.5),0 0 0 1px var(--sang);white-space:nowrap}
 .nouvelle-ambition>[data-saisie="saisieObjet"]{flex:1;min-width:0}
