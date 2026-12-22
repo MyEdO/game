@@ -52,16 +52,12 @@ import {
   accrocheDuProfil,
   aLaSpecialisation,
   aPartirDeRien,
-  apresLeGesteDEspece,
   auxMutations,
-  brouillonRepris,
   brouillonSuiviNeuf,
   divinitesOffertes,
   diviniteDuSuivi,
-  choixDuBrouillon,
-  competencesDEspece,
-  resteARepartir,
   sourcesDesModificateurs,
+  suiviALaDivinite,
   sousTitreDOffice,
   auxTalentsDeCarriere,
   auTraitDAuteur,
@@ -87,8 +83,6 @@ import {
   libelleDe,
   mutationsDuCatalogue,
   specialisationsDe,
-  talentsDEspece,
-  talentsDEspeceRetires,
   niveauxDeLaCarriere,
   nomme,
   nomTire,
@@ -358,17 +352,30 @@ export const demarrer = pageDAtelier((tirerUneGraine): ProjetDAtelier => {
     ent: personnageDuProfil(premier, 'pnj-0'), mode: 'profil', profil: premier, ignorer: false, tirage: 0,
     notes: '', rencontre: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, bourseDansLEncadre: false,
     descriptions: DESCRIPTIONS_D_OFFICE, cadenas: new Set(), mes: lu.pnj, rencontres: lu.rencontres, recherche: '', tri: 'ajout', rangement: '', troupe: { nombre: 5, rencontre: '', nomsDifferents: true, varies: true }, bilans: new Map(), ennemisALaMain: false,
-    choisis: new Set(), message: lu.refus.join('\n'), aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1,
+    choisis: new Set(), message: '', aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1,
   };
 
-  /** Le parcours `p` écrit dans le mode courant : le PNJ de carrière le porte, la façon PJ en tire sa fiche, à la
-   *  divinité `divinite`, sinon tirée (`brouillonSuiviNeuf`). */
-  function auParcours(p: Parcours, espece?: string, divinite?: string): void {
+  /** Le brouillon du PNJ créé façon PJ que sa fiche suit, `undefined` hors façon PJ ou sans brouillon. */
+  const brouillonSuivi = (): BrouillonSuivi | undefined => (e.mode === 'heros' && e.ent.heros ? e.brouillon : undefined);
+
+  /** Un brouillon neuf pour le PNJ créé façon PJ, sur la graine `graine` (`brouillonSuiviNeuf`) : PNJ ou Personnage
+   *  Joueur comme celui qu'il suit, sinon PNJ important. MyEdO/game#7427 */
+  function suiviNeuf(espece: string, carriere: string, graine: number, divinite?: string): BrouillonSuivi {
+    const tenu = brouillonSuivi();
+    return brouillonSuiviNeuf(espece, carriere, graine, tenu ? tenu.brouillon.pnj : { important: true }, divinite);
+  }
+
+  /** Le parcours `p` écrit dans le mode courant : le PNJ de carrière le porte ; la façon PJ en refait sa fiche, du
+   *  brouillon qu'elle suit à la divinité `divinite` si son espèce et sa première carrière restent et que `neuf` ne
+   *  demande pas un brouillon neuf (`suiviNeuf`). MyEdO/game#7427 */
+  function auParcours(p: Parcours, { espece, divinite, neuf = false }: { espece?: string; divinite?: string; neuf?: boolean } = {}): void {
     if (e.mode === 'heros') {
       const sp = espece ?? e.ent.heros?.species.id ?? especesDeCreation()[0].id;
       const parcours = Object.keys(p).length ? p : { [carrieresOuvertes(sp, e.ignorer)[0].id]: 1 };
+      const [premiere] = Object.keys(parcours);
+      const tenu = neuf ? undefined : brouillonSuivi()?.brouillon;
       try {
-        const suivi = brouillonSuiviNeuf(sp, Object.keys(parcours)[0], e.tirage, divinite);
+        const suivi = tenu?.speciesId === sp && tenu.careerId === premiere ? suiviALaDivinite(tenu, divinite) : suiviNeuf(sp, premiere, e.tirage, divinite);
         e.ent = faconPJ(e.ent, suivi, parcours);
         e.brouillon = suivi;
       } catch (err) {
@@ -382,7 +389,7 @@ export const demarrer = pageDAtelier((tirerUneGraine): ProjetDAtelier => {
   /** Le PNJ ouvert : son entité, son mode, ses notes, sa rencontre et, créé façon PJ, le brouillon que sa fiche suit. */
   function ouvrir(p: PnjGarde): void {
     e.ent = p.entite;
-    e.brouillon = p.brouillon && p.entite.heros ? brouillonRepris(p.entite, p.brouillon) : undefined;
+    e.brouillon = p.brouillon && { brouillon: p.brouillon, ...(p.divinite === undefined ? {} : { divinite: p.divinite }) };
     e.ouvert = p.entite.id;
     e.mode = p.entite.heros ? 'heros' : p.entite.carrieres ? 'carriere' : p.entite.statblock ? 'statbloc' : 'profil';
     if (p.entite.creature) e.profil = p.entite.creature.id;
@@ -398,7 +405,8 @@ export const demarrer = pageDAtelier((tirerUneGraine): ProjetDAtelier => {
     e.cadenas = new Set(p.cadenas);
   }
 
-  const enCours = chargerLePnjEnCours();
+  const { pnj: enCours, refus: ditDuPnjEnCours } = chargerLePnjEnCours();
+  e.message = [...new Set([...lu.refus, ...ditDuPnjEnCours])].join('\n');
   if (enCours) {
     ouvrir(enCours);
     if (!e.mes.some((m) => m.entite.id === enCours.entite.id)) e.ouvert = undefined;
@@ -426,7 +434,7 @@ export const demarrer = pageDAtelier((tirerUneGraine): ProjetDAtelier => {
   function nouveauTirage(): void {
     aUnIdLibre();
     const parcours = parcoursDe(e.ent);
-    if (e.mode === 'heros') auParcours(parcours, undefined, diviniteGardee(Object.keys(parcours)[0], true));
+    if (e.mode === 'heros') auParcours(parcours, { divinite: diviniteGardee(Object.keys(parcours)[0], true), neuf: true });
   }
 
   /** Garde le document : Mes PNJ, et les rencontres, une neuve pour chaque rencontre qu'un PNJ nomme sans elle
@@ -456,7 +464,7 @@ export const demarrer = pageDAtelier((tirerUneGraine): ProjetDAtelier => {
     ...(e.apparenceDansLEncadre ? { apparenceDansLEncadre: true } : {}), ...(e.notesDansLEncadre ? { notesDansLEncadre: true } : {}),
     ...(e.bourseDansLEncadre ? { bourseDansLEncadre: true } : {}),
     ...(e.descriptions === DESCRIPTIONS_D_OFFICE ? {} : { descriptions: e.descriptions }), ...(e.cadenas.size ? { cadenas: CADENAS.filter((k) => e.cadenas.has(k)) } : {}),
-    ...(brouillonSuivi() ? { brouillon: choixDuBrouillon(brouillonSuivi()!) } : {}),
+    ...brouillonSuivi(),
   });
   /** Ce que l'encadré de `p` imprime autour de sa fiche. */
   const habillageDe = (p: PnjGarde): Habillage => ({
@@ -535,12 +543,12 @@ export const demarrer = pageDAtelier((tirerUneGraine): ProjetDAtelier => {
         notesDansLEncadre: e.notesDansLEncadre, rencontre: e.rencontre, attente: ATTENTE_DE_LA_RENCONTRE,
       } };
       case 'caracteristiques': return {
-        onglet, grille: grille(), espece: competencesDEspeceDuPJ(),
+        onglet, grille: grille(),
         variation: e.mode !== 'heros' ? [ficheDIndividuNomme(ent) ? t('ecran.editeur.combat.tirageDuNomme') : undefined, !!ent.combat?.randomChars] : undefined,
         ...(sb ? { statbloc: sorteDuStatbloc(sb, SORTES_DU_STATBLOC[0]) } : { competences: competences() }),
       };
       case 'talents': return {
-        onglet, espece: talentsDEspeceDuPJ(), carriere: talentsDeCarriere(),
+        onglet, carriere: talentsDeCarriere(),
         ...(sb ? { statbloc: { talents: sorteDuStatbloc(sb, SORTES_DU_STATBLOC[1]), traits: sorteDuStatbloc(sb, SORTES_DU_STATBLOC[2]) } } : { talents: talents(), traits: traits() }),
         mutations: liste('Mutations', 'mutation', 'mutations', ent.mutations ?? [], mutationsDuCatalogue(), parGroupe('mutations'), (id) => libelleDe('mutations', id)),
       };
@@ -623,24 +631,6 @@ export const demarrer = pageDAtelier((tirerUneGraine): ProjetDAtelier => {
     if (e.mode !== 'profil' && e.mode !== 'statbloc') return undefined;
     const duProfil = especesDuProfil(e.ent);
     return [arbre(duProfil.length ? duProfil : especesDeCreation()), especeDuPersonnage(e.ent) ?? ''];
-  }
-
-  /** Le brouillon du PNJ créé façon PJ que sa fiche suit encore, `undefined` hors façon PJ. */
-  const brouillonSuivi = (): BrouillonSuivi | undefined => (e.mode === 'heros' && e.ent.heros ? e.brouillon : undefined);
-
-  function competencesDEspeceDuPJ(): DonneesDuCatalogue<'competencesDEspece'> | undefined {
-    const suivi = brouillonSuivi();
-    if (!suivi) return undefined;
-    const liste = competencesDEspece(suivi.brouillon);
-    const compte = [5, 3].map((n) => `${liste.filter((x) => x.palier === n).length}×+${n}`).join(', ');
-    return [liste.map(({ nom, palier, suivant }) => ({ nom, palier, fermee: !suivant })), compte, resteARepartir(suivi)];
-  }
-
-  function talentsDEspeceDuPJ(): DonneesDuCatalogue<'talentsDEspece'> | undefined {
-    const suivi = brouillonSuivi();
-    if (!suivi) return undefined;
-    const { auChoix, tires } = talentsDEspece(suivi.brouillon);
-    return [auChoix, tires.map(({ nom, relance }) => ({ nom, relancer: !!relance }))];
   }
 
   function aides(): DonneesDuCatalogue<'aides'> | undefined {
@@ -845,7 +835,7 @@ export const demarrer = pageDAtelier((tirerUneGraine): ProjetDAtelier => {
     const { label: nom, appearance } = e.ent;
     aUnIdLibre();
     Object.assign(e, { ouvert: undefined, aides: undefined, aSpecialiser: undefined, notes: '', rencontre: '', sousTitre: '', description: '' });
-    if (e.mode === 'heros') auParcours(parcours, tire.espece, tire.divinite);
+    if (e.mode === 'heros') auParcours(parcours, { espece: tire.espece, divinite: tire.divinite, neuf: true });
     else {
       const profil = c.has('profil') ? e.ent.creature?.id ?? e.profil : profilDeLEspece(tire.espece) ?? e.profil;
       Object.assign(e, { mode: 'carriere', profil });
@@ -977,25 +967,25 @@ export const demarrer = pageDAtelier((tirerUneGraine): ProjetDAtelier => {
         e.message = `${aide.label} appliqué${quitte === 'statbloc' ? '' : ' : le PNJ passe en Statbloc, son profil et ses listes s’y éditent'}.`;
         return;
       }
-      case 'espece': auParcours(e.mode === 'heros' ? {} : parcoursDe(e.ent), valeur); break;
+      case 'espece': auParcours(e.mode === 'heros' ? {} : parcoursDe(e.ent), { espece: valeur }); break;
       case 'ignorer': e.ignorer = saisie.cochee; break;
       case 'carriere': case 'niveau': {
         const rang = saisie.rang;
         const etapes = Object.entries(parcoursDe(e.ent));
         etapes[rang] = a === 'carriere' ? [valeur, 1] : [etapes[rang][0], Number(valeur)];
-        auParcours(Object.fromEntries(etapes), undefined, diviniteGardee(etapes[0]?.[0], false));
+        auParcours(Object.fromEntries(etapes), { divinite: diviniteGardee(etapes[0]?.[0], false) });
         break;
       }
       case 'ajouterCarriere': {
         const p = parcoursDe(e.ent);
         const libre = carrieresOuvertes(e.mode === 'heros' ? e.ent.heros?.species.id : especeDuPersonnage(e.ent), e.ignorer).find((o) => !(o.id in p));
-        if (libre) auParcours({ ...p, [libre.id]: 1 }, undefined, diviniteGardee(Object.keys(p)[0], false));
+        if (libre) auParcours({ ...p, [libre.id]: 1 }, { divinite: diviniteGardee(Object.keys(p)[0], false) });
         break;
       }
       case 'retirerCarriere': {
         const rang = saisie.rang;
         const reste = Object.entries(parcoursDe(e.ent)).filter((_, k) => k !== rang);
-        auParcours(Object.fromEntries(reste), undefined, diviniteGardee(reste[0]?.[0], false));
+        auParcours(Object.fromEntries(reste), { divinite: diviniteGardee(reste[0]?.[0], false) });
         break;
       }
       case 'nom': e.ent = nomme(e.ent, valeur); break;
@@ -1021,14 +1011,6 @@ export const demarrer = pageDAtelier((tirerUneGraine): ProjetDAtelier => {
         if (valeur && !e.aSpecialiser) e.ent = sorte === 'skills' ? aLAugmentationDeCompetence(e.ent, { id: valeur }, 0) : avecLeTalent(e.ent, valeur);
         break;
       }
-      case 'palierDEspece': case 'talentDEspece': case 'doublonDEspece': {
-        const d = e.brouillon!.brouillon;
-        const g = a === 'palierDEspece' ? competencesDEspece(d)[i].suivant
-          : a === 'talentDEspece' ? talentsDEspece(d).auChoix[i].options[Number(valeur)].geste : talentsDEspece(d).tires[i].relance;
-        if (g) ({ ent: e.ent, suivi: e.brouillon } = apresLeGesteDEspece(e.ent, e.brouillon!, g));
-        break;
-      }
-      case 'relancerLesTalentsDEspece': ({ ent: e.ent, suivi: e.brouillon } = talentsDEspeceRetires(e.ent, e.brouillon!, tirerUneGraine())); break;
       case 'specialiserLAjout': {
         const { sorte, id } = e.aSpecialiser!;
         e.aSpecialiser = undefined;
@@ -1072,7 +1054,7 @@ export const demarrer = pageDAtelier((tirerUneGraine): ProjetDAtelier => {
       case 'bourseDansLEncadre': e.bourseDansLEncadre = saisie.cochee; break;
       case 'domaine': e.ent = auDomaine(e.ent, valeur === AUCUN ? '' : valeur); break;
       case 'dieu':
-        if (e.mode === 'heros') auParcours(parcoursDe(e.ent), undefined, valeur);
+        if (e.mode === 'heros') auParcours(parcoursDe(e.ent), { divinite: valeur });
         else e.ent = auDieu(e.ent, valeur === AUCUN ? '' : valeur);
         break;
       case 'ajouterSort': if (valeur) e.ent = avecLesSorts(e.ent, [valeur]); break;
@@ -1109,7 +1091,7 @@ export const demarrer = pageDAtelier((tirerUneGraine): ProjetDAtelier => {
   /** Garde la troupe du PNJ courant (`e.troupe`) : son Nombre de PNJ d'ids libres, rangés dans sa Rencontre, chacun son
    *  nom tiré par le noyau (`nomTire`) si « Noms différents », sinon, ou si chaque tirage est déjà gardé, le
    *  nom du PNJ numéroté (`numerote`), varié si « Profils variés » : son profil (`varie`), ou, créé façon PJ, sa fiche
-   *  tirée d'un brouillon neuf sur sa graine et portée à son parcours (`faconPJ`) ; Mes PNJ s'ouvre sur elle, choisie.
+   *  tirée d'un brouillon neuf sur sa graine (`suiviNeuf`) et portée à son parcours (`faconPJ`) ; Mes PNJ s'ouvre sur elle, choisie.
    *  MyEdO/game#5817, MyEdO/game#6606 */
   function garderLaTroupe(): void {
     const { nombre, rencontre, nomsDifferents, varies } = e.troupe;
@@ -1118,18 +1100,18 @@ export const demarrer = pageDAtelier((tirerUneGraine): ProjetDAtelier => {
     const deja = pris();
     for (let k = 1; ids.length < nombre; k++) if (!deja.has(`${e.ent.id}-${k}`)) ids.push(`${e.ent.id}-${k}`);
     const noms = new Set(e.mes.map((p) => nomDe(p.entite)));
-    const { rencontre: _r, ...enveloppe } = courant();
+    const { rencontre: _r, brouillon: _b, divinite: _d, ...enveloppe } = courant();
     const troupe = ids.map((id): PnjGarde => {
       const graine = tirerUneGraine();
       const premiere = base.heros && Object.keys(base.heros.carrieres)[0];
-      const suivi = varies && base.heros ? brouillonSuiviNeuf(base.heros.species.id, premiere!, graine, diviniteGardee(premiere, true)) : undefined;
+      const suivi = varies && base.heros ? suiviNeuf(base.heros.species.id, premiere!, graine, diviniteGardee(premiere, true)) : undefined;
       const ent = suivi ? faconPJ(aLIdentifiant(base, id), suivi, base.heros!.carrieres)
         : varies ? varie(aLIdentifiant(base, id), true, graine) : aLIdentifiant(base, id);
       let nom = nomsDifferents ? nomTire(ent, graine) : undefined;
       for (let essai = 1; nom !== undefined && essai < 10 && noms.has(nom); essai++) nom = nomTire(ent, graine + essai);
       if (nom === undefined || noms.has(nom)) nom = numerote(nomDe(base), noms);
       noms.add(nom);
-      return { ...enveloppe, entite: nomme(ent, nom), ...(rencontre ? { rencontre } : {}), ...(suivi ? { brouillon: choixDuBrouillon(suivi) } : {}) };
+      return { ...enveloppe, entite: nomme(ent, nom), ...(rencontre ? { rencontre } : {}), ...(suivi ?? brouillonSuivi()) };
     });
     garder(troupe);
     e.choisis = new Set(troupe.map((p) => e.mes.findIndex((m) => m.entite.id === p.entite.id)));

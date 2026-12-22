@@ -167,7 +167,6 @@ export type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 export { champsDeChoix } from '../data/schemas/grammaire/choixDeCreation';
 export { parserSousCatalogue } from '../data/schemas/catalogue/references';
-export type { ChoixDeCreation } from '../engine/character';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';

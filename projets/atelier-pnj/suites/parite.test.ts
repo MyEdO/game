@@ -8,9 +8,6 @@ import {
   accrocheDuProfil,
   auRangDuTalent,
   avecLeTrait,
-  brouillonDuPJ,
-  carrieresOuvertes,
-  especesDeCreation,
   especesDuProfil,
   libelleDe,
   ouvrirLaRencontre,
@@ -18,7 +15,6 @@ import {
   profilsDuBestiaire,
   sortsDuPersonnage,
   specialisationsDe,
-  talentsDEspece,
   traitsAProposer,
   type SceneEntity,
 } from '../atelier';
@@ -268,91 +264,41 @@ describe('Spécialisations et sorts d’un Talent de magie', () => {
   });
 });
 
-describe('Façon PJ : Compétences et Talents d’espèce', () => {
-  /** Une espèce de création dont les Talents d'espèce offrent un choix « A ou B » et des tirages. */
-  const especeAChoix = especesDeCreation().find((sp) => {
-    const { auChoix, tires } = talentsDEspece(brouillonDuPJ(sp.id, carrieresOuvertes(sp.id, false)[0].id, 0));
-    return auChoix.length && tires.length;
-  })!.id;
-  const puces = (racine: HTMLElement) => [...racine.querySelectorAll<HTMLButtonElement>('[data-a="palierDEspece"]')];
-
-  it('une puce de Compétence d’espèce passe au palier suivant que les quotas admettent (0, +5, +3) ; la fiche suit la répartition soldée', () => {
-    const racine = page();
-    presser(racine, 'mode', 'heros');
-    presser(racine, 'onglet', 'caracteristiques');
-    /** Les Augm. que la page montre de la Compétence `nom`, 0 si sa fiche ne la porte pas. */
-    const augm = (nom: string) => Number([...racine.querySelectorAll('.competences-du-pnj [data-primitive="ligneDeListe"]')].find((r) => r.querySelector('.n')!.textContent!.replace('*', '') === nom)?.querySelector<HTMLInputElement>('[data-a="augmComp"]')!.value ?? 0);
-    const sansSpec = puces(racine).filter((b) => !b.textContent!.includes('('));
-    const cinq = sansSpec.find((b) => b.textContent!.endsWith(' +5'))!;
-    const nomCinq = cinq.textContent!.slice(0, -' +5'.length);
-    const avantCinq = augm(nomCinq);
-    cinq.click();
-    expect(racine.querySelector('.competences-d-espece .message')).not.toBeNull();
-    expect(augm(nomCinq)).toBe(avantCinq);
-    const zero = puces(racine).filter((b) => !b.textContent!.includes('(')).find((b) => !b.textContent!.includes(' +') && !b.disabled && b.textContent !== nomCinq)!;
-    const nomZero = zero.textContent!;
-    const avantZero = augm(nomZero);
-    zero.click();
-    expect(racine.querySelector('.competences-d-espece .message')).toBeNull();
-    expect([augm(nomCinq), augm(nomZero)]).toEqual([avantCinq - 5, avantZero + 5]);
-    expect(ficheDuNoyau(ecrite(racine)).competences.find((x) => x.libelle === nomZero)!.avances).toBe(avantZero + 5);
-  });
-
-  it('un Talent d’espèce « A ou B » se choisit, les Talents tirés se relancent ; la fiche suit', () => {
-    const racine = page();
-    presser(racine, 'mode', 'heros');
-    choisir(racine, 'espece', especeAChoix);
+describe('Façon PJ : Mes PNJ', () => {
+  /** Ce que montrent les Talents de la fiche. */
+  const talents = (racine: HTMLElement) => {
     presser(racine, 'onglet', 'talents');
-    const talents = () => [...racine.querySelectorAll('.talents-du-pnj [data-primitive="ligneDeListe"] > .n')].map((x) => x.textContent);
-    const avant = talents();
-    racine.querySelector<HTMLButtonElement>('[data-a="talentDEspece"][aria-pressed="false"]')!.click();
-    expect(talents()).not.toEqual(avant);
-    const tires = () => [...racine.querySelectorAll('.talents-d-espece .tire span')].map((x) => x.textContent);
-    const tiresAvant = tires();
-    const fiche = talents();
-    presser(racine, 'relancerLesTalentsDEspece');
-    expect(tires()).not.toEqual(tiresAvant);
-    expect(talents()).not.toEqual(fiche);
-  });
-
-  /** Un PNJ façon PJ de l'espèce à choix, son Talent « A ou B » changé et ses Talents tirés relancés. */
+    return [...racine.querySelectorAll('.talents-du-pnj [data-primitive="ligneDeListe"] > .n')].map((x) => x.textContent);
+  };
   function pnjFaconPJ(): HTMLElement {
     const racine = page();
     presser(racine, 'mode', 'heros');
-    choisir(racine, 'espece', especeAChoix);
-    presser(racine, 'onglet', 'talents');
-    racine.querySelector<HTMLButtonElement>('[data-a="talentDEspece"][aria-pressed="false"]')!.click();
-    presser(racine, 'relancerLesTalentsDEspece');
     return racine;
   }
-  /** Ce que montrent les blocs de Talents d'espèce et les Talents de la fiche. */
-  const espece = (racine: HTMLElement) => [
-    racine.querySelector('.talents-d-espece')?.textContent,
-    [...racine.querySelectorAll('[data-a="talentDEspece"][aria-pressed="true"]')].map((b) => b.textContent),
-    [...racine.querySelectorAll('.talents-du-pnj [data-primitive="ligneDeListe"] > .n')].map((x) => x.textContent),
-  ];
 
-  it('« Garder » un PNJ façon PJ déjà gardé en garde un autre, de même fiche, sans la tirer de nouveau', () => {
+  it('« Garder » un PNJ façon PJ déjà gardé en garde un autre, de même fiche et de même brouillon', () => {
     const racine = pnjFaconPJ();
-    const montre = espece(racine);
+    const montre = talents(racine);
     presser(racine, 'garder');
     presser(racine, 'garder');
     const [premier, second] = gardes();
     expect(second.entite.id).not.toBe(premier.entite.id);
-    expect(second.entite.heros).toEqual(premier.entite.heros);
-    expect(espece(racine)).toEqual(montre);
+    expect(premier.brouillon).toBeDefined();
+    expect([second.entite.heros, second.brouillon]).toEqual([premier.entite.heros, premier.brouillon]);
+    expect(talents(racine)).toEqual(montre);
   });
 
   it('un PNJ façon PJ rouvert de Mes PNJ, même rechargé, retrouve le brouillon que sa fiche suit', () => {
     let racine = pnjFaconPJ();
-    const montre = espece(racine);
+    const montre = talents(racine);
     presser(racine, 'garder');
+    const [garde] = gardes();
     racine = page(localStorage.getItem(CLE_DU_STOCKAGE)!);
     presser(racine, 'ouvrir');
-    presser(racine, 'onglet', 'talents');
-    expect(espece(racine)).toEqual(montre);
-    racine.querySelector<HTMLButtonElement>('[data-a="talentDEspece"][aria-pressed="false"]')!.click();
-    expect(espece(racine)[2]).not.toEqual(montre[2]);
+    expect(talents(racine)).toEqual(montre);
+    presser(racine, 'garder');
+    expect(garde.brouillon).toBeDefined();
+    expect(gardes()).toEqual([garde]);
   });
 });
 

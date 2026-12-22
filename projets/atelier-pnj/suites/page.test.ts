@@ -136,7 +136,7 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
       choisir(racine, 'espece', id);
       const carriere = cles(racine, 'carriere')[0];
       choisir(racine, 'carriere', carriere);
-      const ent: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, heros: ficheDeHerosDuBrouillon(brouillonDuPJ(id, carriere, 0), { [carriere]: 1 }, cat) };
+      const ent: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, important: true, heros: ficheDeHerosDuBrouillon(brouillonDuPJ(id, carriere, 0), { [carriere]: 1 }, cat) };
       montreLaFiche(racine, ent);
       expect(ecrite(racine)).toEqual(auNomDuNoyau(ent));
     });
@@ -147,12 +147,12 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     choisir(racine, 'espece', especeDuProfil.id);
     choisir(racine, 'carriere', premiere.id);
     const heros = (graine: number) => ficheDeHerosDuBrouillon(brouillonDuPJ(especeDuProfil.id, premiere.id, graine), { [premiere.id]: 1 }, cat);
-    const ent: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, heros: heros(0) };
+    const ent: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, important: true, heros: heros(0) };
     montreLaFiche(racine, ent);
     const garde = ecrite(racine);
     expect(garde).toEqual(auNomDuNoyau(ent));
     presser(racine, 'retirer');
-    const retire: SceneEntity = { id: 'pnj-1', kind: 'personnage', pos: POS, heros: heros(1) };
+    const retire: SceneEntity = { id: 'pnj-1', kind: 'personnage', pos: POS, important: true, heros: heros(1) };
     montreLaFiche(racine, retire);
     expect(ecrite(racine)).toEqual(auNomDuNoyau(retire));
     expect(gardes()[0].entite).toEqual(garde);
