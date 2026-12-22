@@ -61,8 +61,9 @@ export function lintFixtures(fixtures, configuration) {
     const resultat=lancerLint(RACINE,['.'],{cwd,configuration})
     if(resultat.defauts.some(d=>d.regle==='(outillage)')) throw new Error(resultat.brut||JSON.stringify(resultat.defauts))
     const rapport=JSON.parse(resultat.stdout)
+    const parFichier=Map.groupBy(rapport.diagnostics,(d)=>d.filename.replaceAll('\\','/'))
     return chemins.map((rel)=>{
-      const messages=rapport.diagnostics.filter(d=>d.filename.replaceAll('\\','/')===rel).map(d=>({ruleId:d.code?nomDeRegle(d.code):null,message:d.message,severity:d.severity==='error'?2:1,...positionDeRapport(d,cwd),fatal:!d.code&&d.severity==='error'}))
+      const messages=(parFichier.get(rel)??[]).map(d=>({ruleId:d.code?nomDeRegle(d.code):null,message:d.message,severity:d.severity==='error'?2:1,...positionDeRapport(d,cwd),fatal:!d.code&&d.severity==='error'}))
       return {filePath:resolve(RACINE,rel),messages,errorCount:messages.filter(m=>m.severity===2).length}
     })
   } finally { rmSync(cwd,{recursive:true,force:true}) }

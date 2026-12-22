@@ -1,5 +1,5 @@
 """Données de la statuaire (#4335) : un GLB par décor `statue`, `gargouille`, `idole-chaos`, `urne`, `oeuf-dragon`,
-`crane-monstre`, `trophee-cranes`, `ossements` et `statue-d-ancetre-nain` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives
+`crane-monstre`, `trophee-cranes`, `ossements`, `statue-d-ancetre-nain` et `tete-monolithique` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives
 de sa recette (`gabarit.py`). Aucune illustration au corpus : proportions d'adaptation, chacune en fraction de la
 primitive qui la porte (son rang dans la recette), dans le repère de `gabarit.py` (x à l'est, z vers le haut). Une
 position `(x, y, z)` se compte en demi-côtés depuis le centre de la primitive qui la porte, `y` vers le front de la
@@ -29,6 +29,9 @@ verticale, nul au front, le même des deux côtés.
   ceinturé ; la tête modelée de la statue sous un casque rond, une corne courbe de chaque côté, sous le rampant des
   prismes de la recette ; une barbe en mèches jusqu'à la ceinture ; un bras sur un bouclier rond à umbo, appuyé au
   socle ; l'autre, le poing sur le manche d'une hache dressée à deux fers.
+- `tete-monolithique` : une tête colossale posée sur sa dalle, d'un seul bloc (nez épaté, arcades, orbites, joues,
+  lèvres épaisses, menton) sous un casque à bandeau ; les yeux d'albâtre, la bouche entrouverte sur l'ombre, un
+  disque à chaque oreille, la mousse du dessus qui coule sur le casque.
 
 Matières : celles des recettes. L'idole prend `os`, que sa recette ne nomme pas, pour ses défenses. Le trophée prend
 `corde`, que sa recette ne nomme pas, pour pendre ses deux crânes de côté, que la recette place sous la traverse sans
@@ -52,13 +55,14 @@ MATERIAUX = {
     "crane-monstre": {**OS, **CORNE, **OMBRE},
     "trophee-cranes": {**PIERRE, **OS, **OMBRE, "bois": ("bois", "bois-chene"), "corde": ("accent", "corde")},
     "ossements": {**OS, **OMBRE},
+    "tete-monolithique": {**PIERRE, **MARBRE, **OMBRE, "sculpture": ("corps", "pierre-atre"), "mousse": ("vegetal", "feuillage")},
 }
 
 BUDGET_TRIANGLES = {"statue-d-ancetre-nain": 3200, "statue": 3300, "gargouille": 3300, "idole-chaos": 4900, "urne": 2400, "oeuf-dragon": 4400,
-                    "crane-monstre": 2600, "trophee-cranes": 4000, "ossements": 3600}
+                    "crane-monstre": 2600, "trophee-cranes": 4000, "ossements": 3600, "tete-monolithique": 3600}
 
 ANGLE_LISSE = {"pierre": 30, "marbre": 50, "sculpture": 50, "chaos": 50, "os": 50, "corne": 50, "rune": 30, "ombre": 40,
-               "paille": 50, "ecaille": 35, "bois": 40, "corde": 50}
+               "paille": 50, "ecaille": 35, "bois": 40, "corde": 50, "mousse": 30}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un socle garde ses arêtes,
 une figure, un os et un brin sont ronds, une écaille garde son arête."""
 
@@ -434,4 +438,26 @@ ANCETRE = {
     "hampe": (((0.0, 1.0), (0.03, 1.0), (0.05, 0.72), (0.72, 0.72), (0.74, 0.95), (0.98, 0.95), (1.0, 0.70)), 8),
     "lame": ((0.10, -0.42), (0.72, -1.0), (1.0, -0.55), (1.0, 0.55), (0.72, 1.0), (0.10, 0.42)),
     "epaisseur": 0.7, "arete": 0.22,
+}
+
+# Tête monolithique : rangs de la dalle, du bloc et du casque dans la recette.
+# `dalle` : son profil (`geometrie.profile`) ; `demi` : les demi-côtés (x, y) du volume, en parts de ceux du bloc ;
+# `tete` : son modelé (`modele.modelee`), sa hauteur du dessus de la dalle à celui du casque. Une pastille
+# (`modele.pastille`) : azimut, hauteur (demi-hauteurs), demi-étendues (degrés, demi-hauteurs), ce dont elle entre dans
+# la surface et en sort (m), son bombé (fois sa saillie). `yeux`, `oreilles` : des deux côtés ; `disques` : au milieu
+# des oreilles ; `bouche`. `tapis` de mousse : ses côtés, la hauteur où descend son bord (tirée à chacun), ce dont il entre
+# dans la surface et en sort (m), ses anneaux (part du chemin de son bord au sommet).
+TETE_MONOLITHIQUE = {
+    "dalle": 0, "bloc": 1, "casque": 2, "dalle_profil": ((0.0, 0.97, 0.97, 0.05), (0.75, 1.0, 1.0, 0.06), (1.0, 0.95, 0.95, 0.08)),
+    "demi": (0.97, 0.88), "cotes": 14,
+    "tete": {"cotes": 48, "resserre": 1.25, "sommet": 1.0,
+             "profil": ((-1.0, 0.76), (-0.92, 0.84), (-0.84, 0.89), (-0.76, 0.92), (-0.70, 0.94), (-0.64, 0.945), (-0.58, 0.95), (-0.50, 0.95), (-0.40, 0.95),
+                        (-0.30, 0.95), (-0.20, 0.95), (-0.10, 0.95), (0.0, 0.95), (0.10, 0.95), (0.20, 0.95), (0.27, 0.94), (0.29, 1.0),
+                        (0.45, 1.0), (0.47, 0.96), (0.62, 0.92), (0.78, 0.82), (0.90, 0.66), (0.97, 0.44)),
+             "reliefs": ((0, -0.32, 15, 0.20, 0.20), (0, -0.08, 9, 0.32, 0.12), (28, 0.02, 17, 0.17, -0.12), (24, 0.19, 24, 0.09, 0.09),
+                         (42, -0.32, 22, 0.28, 0.05), (0, -0.56, 27, 0.10, 0.17), (0, -0.76, 25, 0.10, 0.18), (0, -0.66, 24, 0.045, -0.12),
+                         (0, -0.92, 22, 0.14, 0.06), (13, -0.36, 7, 0.10, 0.09), (0, 0.37, 14, 0.12, 0.05))},
+    "yeux": (28, 0.02, (11, 0.085), 0.10, 0.045, 1.6), "bouche": (0, -0.66, (20, 0.032), 0.10, 0.030, 1.1),
+    "oreilles": (90, -0.12, (15, 0.30), 0.12, 0.050, 1.1), "disques": (90, -0.28, (7, 0.10), 0.05, 0.085, 1.2),
+    "tapis": (26, (0.40, 0.80), 0.10, 0.030, (0.0, 0.45, 0.80)),
 }

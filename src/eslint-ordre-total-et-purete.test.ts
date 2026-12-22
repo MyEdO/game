@@ -655,7 +655,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
     const declarant = ligneDeProjet('projets/zz', { affichages: ['godot'], outillage: { 'projets/zz/x.mjs': ['scripts/y.mjs'] } });
     expect([declarant.importe, declarant.portes, Object.keys(declarant.ouvertures ?? {}), declarant.affichages, declarant.outillage]).toEqual([
       [...DROITS_D_UN_PROJET.importe, 'godot'], { ...DROITS_D_UN_PROJET.portes, godot: ['hotes/godot/pont/entree.ts', 'hotes/godot/lot-de-recettes.mjs',
-        'hotes/godot/cibles/propositions/sources/maquettes/compagnie.ts', 'hotes/godot/cibles/propositions/sources/maquettes/maquette.ts'] }, [], ['godot'], { 'projets/zz/x.mjs': ['scripts/y.mjs'] },
+        ...['compagnie', 'dome', 'elements', 'maquette', 'systeme'].map((nom) => `hotes/godot/cibles/propositions/sources/maquettes/${nom}.ts`)] }, [], ['godot'], { 'projets/zz/x.mjs': ['scripts/y.mjs'] },
     ]);
     const obtenus = verdicts([
       { filePath: 'hotes/zz-inconnu/a.ts', code: 'export const a = 1;\n' },

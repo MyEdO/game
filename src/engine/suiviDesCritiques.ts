@@ -1,6 +1,7 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { JeuDeCritique } from './critical';
-import { avecSequelles, traumaById } from './trauma';
+import { poserLesSequelles, traumaById } from './trauma';
+import type { Applique } from './faits';
 import type { Combatant, ConditionInstance } from './types';
 
 /** Une occurrence reste ouverte tant qu’un de ses pions est porté, ou mis de côté (`ActiveEffect.etatMisDeCote`). CRB 042 l.137 */
@@ -31,9 +32,11 @@ export function decompterUnCritiqueGueri(c: Combatant): void {
 }
 
 /** CRB 038 l.76+202+252. La lésion, ses États et ses malus temporaires
- * forment une seule blessure. Une séquelle définitive survit au décompte. */
-export function solderLesCritiques(c: Combatant, cat: Catalogue): void {
-  if (!c.critiquesEnCours?.length) return;
+ * forment une seule blessure. Une séquelle définitive survit au décompte. Rend les cicatrices que laissent les blessures
+ * guéries. */
+export function solderLesCritiques(c: Combatant, cat: Catalogue): Applique {
+  if (!c.critiquesEnCours?.length) return [];
+  const cicatrices: Applique = [];
   const restants = c.critiquesEnCours.filter(({ id, enResolution }) => {
     if (enResolution || porteUnPionDuCritique(c, id)
       || c.activeEffects?.some((e) => e.critiqueId === id)
@@ -43,7 +46,7 @@ export function solderLesCritiques(c: Combatant, cat: Catalogue): void {
       const { scar } = marque.onHealGrant;
       c.traumas = c.traumas?.filter((t) => t !== marque);
       if (!c.traumas?.some((t) => t.traumaId === scar)) {
-        c.traumas = avecSequelles(c.traumas, [traumaById(scar, marque.location, cat, true)]);
+        cicatrices.push(...poserLesSequelles(c, [traumaById(scar, marque.location, cat, true)]));
       }
     }
     decompterUnCritiqueGueri(c);
@@ -51,12 +54,13 @@ export function solderLesCritiques(c: Combatant, cat: Catalogue): void {
   });
   if (!restants.length) delete c.critiquesEnCours;
   else if (restants.length !== c.critiquesEnCours.length) c.critiquesEnCours = restants;
+  return cicatrices;
 }
 
 /** À la fin des conséquences immédiates, y compris les épreuves différées. */
-export function cloreLeCritique(c: Combatant, critiqueId: string | undefined, cat: Catalogue): void {
+export function cloreLeCritique(c: Combatant, critiqueId: string | undefined, cat: Catalogue): Applique {
   const occurrence = c.critiquesEnCours?.find((x) => x.id === critiqueId);
-  if (!occurrence) return;
+  if (!occurrence) return [];
   delete occurrence.enResolution;
-  solderLesCritiques(c, cat);
+  return solderLesCritiques(c, cat);
 }

@@ -146,6 +146,8 @@ export interface MapPlace extends ChampsDAmarrage {
   site?: z.output<typeof mapPlaceSchema>['site'];
   /** Ce que le lieu ajoute à la présence du Guet. DSLF 084 l.13-22 */
   presenceDuGuet?: number;
+  /** Ce que le lieu rapporte à la bande qui le tient, à chaque clôture du tour (`rapporterLeLieu`). MyEdO/game#7431 */
+  rapporte?: z.output<typeof mapPlaceSchema>['rapporte'];
 }
 
 /** Une région de la carte (`regionSchema`). MyEdO/game#5490 */

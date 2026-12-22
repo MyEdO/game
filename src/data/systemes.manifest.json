@@ -60,6 +60,7 @@
     "label": "Voyage terrestre",
     "modules": [
       "src/noyau/travelFlow.ts",
+      "src/noyau/journeeEnSelle.ts",
       "src/engine/travel.ts",
       "src/engine/travelStages.ts",
       "src/engine/travelTables.ts",
@@ -67,8 +68,8 @@
       "src/noyau/billetFlow.ts"
     ],
     "etat": "partiel",
-    "ticket": "#298 (openRoll TER : fourche forcedPaceDay dupliquée, travelFlow.ts:368-381)",
-    "notes": "fourche forcée d'openRoll à dédupliquer."
+    "ticket": "#4574 (Résistance des bêtes de trait repassées au pas, `forcedPaceBeastCheck`, et marche forcée d'un jour sans halte, `forcedMarchTest`)",
+    "notes": "Ces deux Tests se jouent encore sans étape."
   },
   {
     "id": "voyage-fluvial",

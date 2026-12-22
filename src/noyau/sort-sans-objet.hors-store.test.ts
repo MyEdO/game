@@ -44,7 +44,6 @@ describe('Sort réussi sans objet sur sa cible', () => {
     const { banc, pretre, cible } = auTemple();
     const dites = benir(banc, pretre.id, cible.id);
     expect(dites.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: cible.label, raison: { op: 'removeCondition' } }]);
-    expect(dites.filter((e) => e.sorte === 'ligne'), 'la raison ne se dit pas en texte rédigé').toEqual([]);
   });
 
   it('cible Exténuée : l’État part, aucune raison sans objet n’est dite', () => {

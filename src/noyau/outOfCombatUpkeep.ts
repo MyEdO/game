@@ -24,7 +24,8 @@ import { suffocationAuRound } from '../engine/suffocation';
 import { escaladeEnCours } from '../engine/trauma';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { testDePerteDeSang } from './combat/turnHooks';
-import { openSequence } from './rollSeam';
+import { openSequence, surfaceOf } from './rollSeam';
+import { soignerDOffice } from './medicFlow';
 import { t } from '../i18n';
 import { fateSaveOrDie } from '../engine/fortune';
 import { battleRng } from './battleRng';
@@ -77,6 +78,8 @@ export interface RepriseEntretienDesRounds {
   porteurs: PorteurDesRounds[];
   index: number;
   roundActif: boolean;
+  /** Les soigneurs qui ont déjà agi dans le Round en cours. MyEdO/game#7415 */
+  soigneurs?: string[];
   entretien?: EntretienDuPorteur;
 }
 
@@ -182,7 +185,7 @@ function rendreLaMain(get: Get, set: Set, reprise: RepriseEntretienDesRounds): S
  *  prolongation dues. LDB 47 l.311 ; LRCC 23 l.107 */
 export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: RepriseEntretienDesRounds): SignalDeSuite {
   const { porteurs, fin: finDesRounds } = reprise;
-  let { rounds, index, roundActif, entretien } = reprise;
+  let { rounds, index, roundActif, soigneurs = [], entretien } = reprise;
   let mute = false;
   while (rounds > 0) {
     // Les Rounds muets pour tous les porteurs passent d'un pas : seule l'agonie sans dé y avance. #6400
@@ -209,7 +212,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       }
     }
     const instant = instantDuRound({ rounds, fin: finDesRounds });
-    const enCours = (suite: Pick<RepriseEntretienDesRounds, 'index' | 'entretien'>): RepriseEntretienDesRounds => ({ rounds, fin: finDesRounds, porteurs, roundActif, ...suite });
+    const enCours = (suite: Pick<RepriseEntretienDesRounds, 'index' | 'entretien'>): RepriseEntretienDesRounds => ({ rounds, fin: finDesRounds, porteurs, roundActif, ...(soigneurs.length ? { soigneurs } : {}), ...suite });
     for (; index < porteurs.length; index++, entretien = undefined) {
       const p = porteurs[index];
       const lu = porteurDesRounds(get, p);
@@ -226,6 +229,8 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       mute = true;
       if (neuf) {
         roundActif = true;
+        const soigneur = surfaceOf(get, c.id) ? undefined : soignerDOffice(get, set, c, soigneurs);
+        if (soigneur) soigneurs = [...soigneurs, soigneur];
         const avantLaPurge = comptePorteursDeSuite(get());
         direLEntretien(get, set, c, purgerLHorlogeAuRound(get, set, c, instant));
         if (comptePorteursDeSuite(get()) > avantLaPurge) return rendreLaMain(get, set, enCours({ index, entretien: undefined }));
@@ -277,6 +282,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
     rounds--;
     index = 0;
     roundActif = false;
+    soigneurs = [];
   }
   if (mute) set(touchActors(get()));
   libererLesPnjsHeberges(get, set);

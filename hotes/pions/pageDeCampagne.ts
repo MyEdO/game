@@ -8,6 +8,7 @@
 import { domainesDeLaPartie } from '../../src/hote/domaines';
 import { ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert, type RencontreDeLaCarte } from './ecranDeLaCarte';
 import { ouvrirLeCombat } from './ecranDeCombat';
+import type { Visite } from './immersion';
 import { joueurDeCampagne } from './joueurDeCampagne';
 import { AUTO_SLOT, avisDeRemplacement, ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import { jouerUnReglage } from '../../src/hote/reglages';
@@ -18,7 +19,7 @@ import { dessinsDeLaPage, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE }
 import { monterLaGestion, vueDeLAccueil } from './pageDeGestion';
 import { PAYSAGE_DU_SOIR } from '../kit/decision';
 import { ajusterLaScene, cadreA, CADRES, ecran as ecranDuKit } from '../kit/ecran';
-import { esc, plaque } from '../kit/kit';
+import { esc, jauge, plaque } from '../kit/kit';
 import { glose } from '../kit/textes';
 import { ligneDeListe, puce } from '../kit/listes';
 import { compagniesDeLaRencontre, dansLaChronique, endroitDeLaRencontre, type PartieDeCampagne } from '../../src/hote/partieDeCampagne';
@@ -30,6 +31,8 @@ import { motifsDesPlans, type Appel } from '../../src/hote/elements';
 import { jeuDuClic } from '../kit/elements';
 import { jouerLAppel } from '../../src/hote/geste';
 import { dessinDeLIcone } from '../../src/hote/icones';
+
+export type { Visite } from './immersion';
 
 /** Une rencontre jouée au tour `numero`, au lieu `nom` (`ou`), entre les camps `camps` ; `combat` : son rang parmi les
  *  combats de la session, que l'on revoit ; `null` depuis une sauvegarde, qui n'en garde pas le déroulé. */
@@ -159,6 +162,8 @@ interface Campagne {
   titre: string;
   adresse: string;
   joueur: JeuQuiRelitSesSauvegardes;
+  visites?: ReadonlyMap<string, Visite>;
+  survol?: { accueil: Visite; vues: readonly string[] };
 }
 
 /** Le module de la campagne se charge dans les deux fils. Le même lancement monte la page dans le navigateur
@@ -176,7 +181,7 @@ export function pageDeCampagne(config: Campagne) {
  *  rechargement. La partie se joue hors du fil de l'image, dans un fil de
  *  fond lancé depuis le module `adresse` (`pageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
-function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur }: Campagne, stockage: Stockage | null): void {
+function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, visites, survol }: Campagne, stockage: Stockage | null): void {
   page.classList.add('page-de-campagne');
   page.innerHTML = '<div class="monde" hidden></div><div class="combat" hidden></div><section class="accueil-de-campagne"></section>';
   const poser = installerLaPage();
@@ -208,10 +213,27 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
       gardee = ecrireLaSauvegarde(stockage, joueur, AUTO_SLOT, save) && ecrireLeTexte(stockage, cleDuSuivi(joueur), JSON.stringify({ date: save.savedAt, suivi }));
     }
     for (const p of dernier.panneaux) {
-      if (typeof p.contenu !== 'string') p.contenu.joueur = true;
+      if (typeof p.contenu === 'string') continue;
+      p.contenu.joueur = true;
+      if (visites) p.contenu.lieuxAExplorer = visites;
     }
     if (!ecran) {
       ecran = ouvrirLEcranDeLaCarte(racine, modele);
+      if (survol) {
+        racine.insertAdjacentHTML('beforeend', plaque('Panoramas', 'data-panorama title="Voir la ville en 3D"', { taille: 'petite' }));
+        const survoler = () => {
+          if (racine.hidden || enCours || !combat.hidden || !page.isConnected) return;
+          racine.hidden = true;
+          const panorama = survol.vues.find((id) => location.hash === '#' + id) ?? survol.vues[0];
+          explorer(page, { ...survol.accueil, panorama }, () => revenirALaCarte('[data-panorama]'));
+        };
+        racine.querySelector('[data-panorama]')!.addEventListener('click', survoler);
+        const depuisLeLien = () => {
+          if (survol.vues.some((id) => location.hash === '#' + id)) survoler();
+        };
+        window.addEventListener('hashchange', depuisLeLien);
+        queueMicrotask(depuisLeLien);
+      }
       return;
     }
     enCours = false;
@@ -279,7 +301,15 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   });
   titrer();
   addEventListener('resize', () => { if (!ecran) ajusterLaScene(720); });
-  const jouer = joueurDeCampagne(partie, joueur, stockage, poser);
+  const revenirALaCarte = (selecteur: string) => {
+    racine.hidden = false;
+    ecran?.redessiner();
+    racine.querySelector<HTMLElement>(selecteur)?.focus();
+  };
+  const jouer = joueurDeCampagne(partie, joueur, stockage, poser, visites && survol ? {
+    destination: (lieu) => visites.get(lieu),
+    ouvrir: (visite, retour) => explorer(page, visite, retour),
+  } : undefined);
   page.addEventListener('click', (e) => {
     const cible = e.target as Element;
     if (cible.closest('[data-remplacer]')) return ouvrir({ ouvrir: titre });
@@ -288,6 +318,12 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   });
   racine.addEventListener('click', (e) => {
     const cible = e.target as Element;
+    const lieu = cible.closest<HTMLElement>('[data-explorer]')?.dataset.explorer;
+    const visite = lieu && visites?.get(lieu);
+    if (visite && !enCours && !racine.hidden) {
+      racine.hidden = true;
+      return explorer(page, visite, () => revenirALaCarte('[data-explorer]'));
+    }
     const ici = cible.closest<HTMLElement>('[data-jouer-ici]');
     if (ici && !enCours && !racine.hidden) {
       const section = document.createElement('section');
@@ -299,9 +335,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
         section.remove();
         if (theme) page.dataset.theme = theme;
         else delete page.dataset.theme;
-        racine.hidden = false;
-        ecran?.redessiner();
-        racine.querySelector<HTMLElement>('[data-jouer-ici]')?.focus();
+        revenirALaCarte('[data-jouer-ici]');
       });
     }
     if (cible.closest('[data-recommencer]')) return ouvrir(derniere);
@@ -322,6 +356,71 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     if (!revoir) return;
     ouvrirLeCombat(combat, { issue: combats[Number(revoir.dataset.revoir)], suite: '', fin: () => {} });
   });
+}
+
+function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
+  const retourVers = visite.service ? 'au groupe' : 'à la carte';
+  const section = document.createElement('section');
+  section.className = 'visite-de-campagne';
+  section.innerHTML = '<div class="vue-de-la-visite"></div>'
+    + plaque('Retour ' + retourVers, 'data-retour-carte', { taille: 'petite' })
+    + `<div role="status">${glose({ texte: 'Chargement de la visite…' })}</div>`;
+  page.append(section);
+  const vue = section.querySelector<HTMLElement>('.vue-de-la-visite')!;
+  vue.tabIndex = -1;
+  const bouton = section.querySelector<HTMLElement>('[data-retour-carte]')!;
+  const aide = section.querySelector<HTMLElement>('[role="status"]')!;
+  const controle = new AbortController();
+  const { signal } = controle;
+  const fermer = () => {
+    if (signal.aborted) return;
+    if (document.pointerLockElement) document.exitPointerLock();
+    if (visite.ville && location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+    controle.abort();
+    section.remove();
+    retour();
+  };
+  bouton.addEventListener('click', fermer, { signal });
+  bouton.focus();
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.repeat || section.hidden) return;
+    if (document.pointerLockElement) document.exitPointerLock();
+    else fermer();
+  }, { signal });
+  void import('./immersion').then(async ({ ouvrirLaVisite }) => {
+    if (signal.aborted) return;
+    await ouvrirLaVisite(vue, visite, signal, (part) => {
+      aide.innerHTML = glose({ texte: 'Chargement de la visite…' }) + jauge(part, { teinte: 'or', taille: 'forte' });
+    });
+    if (signal.aborted) return;
+    if (visite.ville) {
+      aide.remove();
+      return;
+    }
+    const afficherLesCommandes = () => {
+      const regard = vue.contains(document.pointerLockElement)
+        ? 'Souris pour regarder · Échap pour libérer la souris'
+        : 'Glisser avec le bouton gauche pour regarder · Échap pour revenir';
+      aide.innerHTML = glose({ texte: `ZQSD pour marcher · Maj pour courir · ← → pour tourner · E ou clic pour les portes · ${regard}` });
+    };
+    document.addEventListener('pointerlockchange', afficherLesCommandes, { signal });
+    afficherLesCommandes();
+  }).catch((erreur: unknown) => {
+    if (signal.aborted) return;
+    console.error('Impossible d’ouvrir la visite 3D.', erreur);
+    vue.replaceChildren();
+    aide.setAttribute('role', 'alert');
+    aide.innerHTML = glose({ texte: `Impossible d’ouvrir la visite 3D. Revenez ${retourVers} pour réessayer.`, variante: 'avertissement' });
+  });
+  return {
+    fermer,
+    suspendre(pause: boolean) {
+      if (signal.aborted) return;
+      if (pause && vue.contains(document.pointerLockElement)) document.exitPointerLock();
+      section.hidden = pause;
+      if (!pause) vue.focus({ preventScroll: true });
+    },
+  };
 }
 
 /** La partie du jeu de campagne `partie` jouée dans un fil de fond, lancé depuis le module `adresse` : chaque demande

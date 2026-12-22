@@ -60,7 +60,9 @@ import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items';
 import {
   attitudeEnvers,
+  enTeteDesLieux,
   factionsPresentes,
+  lieuxTenusParFaction,
   memeTenant,
   entrepriseGeree,
   etablissementDe,
@@ -268,7 +270,7 @@ export interface ConditionCtx {
   etats?: Record<string, string>;
   /** La vue du monde (carte, compagnies, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe et sa position), lue
    *  par les Conditions `tenant`, `dirigeant`, `presente`, `attitude`, `position`, `etablissements`, `croissance`, `ravitaillement`,
-   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `jungle`, `presenceDuGuet`, `grief`, `faveurDue`, `gereUneEntreprise`, `contact` et `soutien`.
+   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `jungle`, `presenceDuGuet`, `grief`, `lieuxTenus`, `membresVivants`, `faveurDue`, `gereUneEntreprise`, `contact` et `soutien`.
    *  Absente → elles sont fausses. #5473 ; #5474 ; MyEdO/game#5480 */
   monde?: MondeEnLecture;
   /** Le voyage en cours : le groupe en route (`GroupeEnRoute`, posé par `stageCount`), lu par les Conditions
@@ -524,6 +526,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const detenteurs = ctx.monde?.detenteursDuGrief(cond.lese.id) ?? [];
       return cond.detenu ? detenteurs.includes(ctx.monde!.compagnieDuGroupe) : detenteurs.length > 0;
     }
+    case 'lieuxTenus':
+      if (!ctx.monde) return false;
+      return cond.min === undefined ? enTeteDesLieux(ctx.monde, cond.faction.id) : (lieuxTenusParFaction(ctx.monde).get(cond.faction.id) ?? 0) >= cond.min;
+    case 'membresVivants': return !!ctx.monde && ctx.monde.membresVivants(cond.faction.id) >= cond.min;
     case 'regle': return regleActive(cond.regle.id, ctx.monde?.cat ?? cat) === cond.valeur;
     case 'etat': {
       const v = ctx.etats?.[cond.etat];

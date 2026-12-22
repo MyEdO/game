@@ -22,7 +22,7 @@ function documents(boutons: Bouton[], d: DessinsDeLHote): string {
     const geste = edition(b);
     const reglages = geste?.geste === 'document' && geste.document === 'projet';
     const nom = esc(b.libelle);
-    attributs.set(b.id, `${gesteDuBouton(b)} aria-label="${nom}"${reglages ? ` title="${nom}"` : ''}`);
+    attributs.set(b.id, `${gesteDuBouton(b)} aria-label="${nom}"${reglages ? ` data-bulle="${nom}"` : ''}`);
     return [b.id, reglages ? picto(d.icone('interface/reglages'), 16) : nom, b.refus] as const;
   });
   return segments(choix, boutons.find((b) => b.presse)?.id ?? '', (cle) => attributs.get(cle)!);
@@ -51,7 +51,7 @@ export function barreDEdition(zones: Partial<ZonesDeLEditeur>, d: DessinsDeLHote
   const ligne = zones['editeur.titre']?.[0];
   if (!ligne && !fichier.length && !historique.length && !presse.length) return '';
   const projet = esc(ligne?.detail ?? ligne?.texte ?? '');
-  const entete = `${medaillon(d.icone('interface/editer'), { inerte: true })}<div class="projet-edite"${ligne ? ` data-element="ligne" data-id="${esc(ligne.id)}"` : ''} title="${projet}">
+  const entete = `${medaillon(d.icone('interface/editer'), { inerte: true })}<div class="projet-edite"${ligne ? ` data-element="ligne" data-id="${esc(ligne.id)}"` : ''} data-bulle="${projet}">
     ${titre({ texte: 'Éditeur de campagne', cle: 'titre', ecran: true })}${sousTitre({ texte: projet })}</div>`;
   const estDocument = (b: Bouton) => edition(b)?.geste === 'document';
   return `<div class="barre-d-edition">${entete}${documents(fichier.filter(estDocument), d)}<div class="espace"></div>

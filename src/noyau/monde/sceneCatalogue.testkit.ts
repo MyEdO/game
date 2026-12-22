@@ -45,6 +45,8 @@ export const LIVRE_DE_SCENE = {
     masse: { id: 'mur' },
     pont: { id: 'planches' },
     ouvrage: { id: 'ouvrage' },
+    plancherDEmprise: { id: 'plancher' },
+    enversDEmprise: { id: 'ombre' },
   },
   'buildings.json': [{
     id: 'maison', type: 'buildings', label: 'Maison du banc', maison: 'Type du bâtiment de test.', roofMaterial: { id: 'tuile' },
@@ -56,6 +58,7 @@ export const LIVRE_DE_SCENE = {
     { id: 'toit-ardoise', type: 'materials', label: 'Ardoise de test', domain: 'roof', couverture: true },
     { id: 'tuile', type: 'materials', label: 'Tuile de test', domain: 'roof', couverture: true },
     { id: 'bois-chene', type: 'materials', label: 'Chêne de test', domain: 'prop', color: '#665544', roughness: 1, metalness: 0 },
+    { id: 'ombre', type: 'materials', label: 'Ombre de test', domain: 'prop', color: '#110f0e', roughness: 1, metalness: 0 },
   ],
   'terrains.json': [
     terrainDeTest('herbe', { ascii: 'h' }),

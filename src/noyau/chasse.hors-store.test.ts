@@ -34,7 +34,7 @@ import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { ecrireActeur } from './monde/combatants';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
-import { ordreDeLIA, partieDeLaRencontre, premierTour } from './tourDeCampagne';
+import { ordreDeLIA, partieDeLaRencontre, premierTour, rapportDeLaRencontre } from './tourDeCampagne';
 import {
   A,
   B,
@@ -475,6 +475,22 @@ describe('au tour de campagne', () => {
       const derivee = partieDeLaRencontre(snapshotSave(o.partie.etat(), DATE));
       expect(derivee.data.objectives, 'la chasse suit dans la partie de la rencontre').toMatchObject([{ mandat: { cible: 'r1', refus: true } }]);
     });
+  });
+
+  it('battu, il est pris ; qui fuit le combat debout ne l’est pas : il est sommé de nouveau', () => {
+    for (const [issue, attendu] of [['defaite', ['refus', 'pris']], ['fuite', ['refus', 'refus']]] as const) {
+      surLaPartie('jouees', { gravite: 'odieux', cible: B, depart: B }, (o, larrons, limiers) => {
+        poserLesDes({ intimidation: [99], calme: [1] });
+        for (let n = 0; n < 4 && !issues(o).length; n++) tour(o);
+        tour(o);
+        const [rencontre] = o.partie.etat().tourDeCampagne!.rencontres;
+        expect('camps' in rencontre && rencontre.camps).toEqual([[larrons], [limiers]]);
+        poserLesDes({ intimidation: [99], calme: [1] });
+        expect(o.partie.rendreLaRencontre({ ...rapportDeLaRencontre(o.partie.etat(), issue), journal: [] }).issue).toBe('appliquee');
+        expect(issues(o)).toEqual(attendu);
+        expect(o.partie.etat().objectives.some((x) => x.mandat?.cible === 'r1')).toBe(issue === 'fuite');
+      });
+    }
   });
 
   it('le temps que prend un avis peut coucher le blessé d’une compagnie en ordre de marche : elle tient son lieu', () => {

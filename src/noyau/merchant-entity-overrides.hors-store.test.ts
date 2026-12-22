@@ -3,7 +3,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
 import { toBrass, priceToMoney } from '../engine/money';
 import { statutLePlusHaut } from '../engine/statut.testkit';
-import { catalogEntryOf } from './merchantFlow';
+import { catalogEntryOf } from '../engine/articles';
 import { acheterAuPanier } from './marchand.testkit';
 import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';

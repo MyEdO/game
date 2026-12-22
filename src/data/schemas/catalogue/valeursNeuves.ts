@@ -127,6 +127,12 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       const id = factionSemee(cat);
       return id === undefined ? undefined : { kind, lese: { id } };
     }
+    case 'lieuxTenus':
+    case 'membresVivants': {
+      if (cond.kind === kind) return cond;
+      const id = factionSemee(cat);
+      return id === undefined ? undefined : { kind, faction: { id }, min: 1 };
+    }
     case 'regle': {
       if (cond.kind === kind) return cond;
       const regle = regleSemee(cat);

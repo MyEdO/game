@@ -99,7 +99,8 @@ interface RegleDeGeste<G extends GesteDePossession> {
 
 type EtatDAcces = Pick<EtatDesPossessions, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>;
 
-function hoteDe(p: Possession, s: EtatDAcces): Possession | undefined {
+/** L'hôte intact sur lequel `p` est embarquée. */
+export function hoteDe(p: Possession, s: EtatDAcces): Possession | undefined {
   const l = p.location;
   return l.kind === 'embarquee' ? s.possessions.find((h) => h.uid === l.hostUid && !h.destroyed) : undefined;
 }

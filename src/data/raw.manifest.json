@@ -311,5 +311,23 @@
     "type": "raw.manifest",
     "label": "Qui fait la loi (Who Makes the Law)",
     "bloque": "topic documentaire (les autorités qui font ou pèsent sur la loi, sans Test ni valeur), aucune règle à implémenter"
+  },
+  {
+    "id": "4e/familiers#naissance-d-un-familier-cree",
+    "type": "raw.manifest",
+    "label": "Naissance d'un familier créé",
+    "ticket": "#7465"
+  },
+  {
+    "id": "4e/familiers#comportement-et-communication",
+    "type": "raw.manifest",
+    "label": "Comportement et communication",
+    "ticket": "#7465"
+  },
+  {
+    "id": "4e/familiers#corruption-et-mort-d-un-familier",
+    "type": "raw.manifest",
+    "label": "Corruption et mort d'un familier",
+    "ticket": "#7465"
   }
 ]

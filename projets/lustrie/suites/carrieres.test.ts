@@ -20,8 +20,9 @@ import { ouvrirLaRencontre } from '../../../src/hote/tour';
 import { RATION } from '../colons';
 import { contenu, partie } from '../skeggi';
 
-/** La graine de la partie, et celle des brouillons de ses héros. */
-const GRAINE = 1;
+/** La graine de la partie, où chaque héros aux gages arrive vivant au site de son employeur, et celle des brouillons de
+ *  ses héros. */
+const GRAINE = 2;
 const GRAINE_DES_HEROS = 7;
 /** Le paquet de la partie. */
 const PAQUET = paquetDuJeu(contenu.campagnes[0]);
@@ -275,7 +276,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     const s = x.partie.etat();
     expect(s.party.map((m) => m.id), 'il mène le groupe').toEqual([h]);
     expect(compagnieParId(s, g)!.reserve.map((m) => m.heros.gages?.payeeJusqua), 'la recrue à gages').toEqual([expect.any(Number)]);
-    const route = s.worldMap!.routes.find((r) => r.a.id === positionDuGroupe(s)!.lieu && r.etapes)!;
+    const [route] = s.worldMap!.routes.filter((r) => r.a.id === positionDuGroupe(s)!.lieu).sort((a, b) => b.km - a.km);
     const ordre = { verbe: 'deplacer', route: route.id, vers: { lieu: route.b.id }, mode: route.modes[0] };
     jouer(x, 'ordonner', g, ordre);
     expect(x.partie.etat().tourDeCampagne!.ordres[g]).toEqual(ordre);

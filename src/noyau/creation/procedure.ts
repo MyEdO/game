@@ -15,6 +15,7 @@ import {
   XP_CHARS_KEPT,
   XP_CHARS_REASSIGNED,
   XP_SPECIES_ACCEPTED,
+  XP_STAR_ROLLED,
   type BornesDesPoints,
 } from '../../engine/creation';
 
@@ -46,11 +47,14 @@ export interface ProcedureDeCreation {
     /** Bornes des 100 Points. */
     points: BornesDesPoints;
   };
-  /** L'étape du signe astral existe-t-elle (sous sa règle `creation-signes-astraux`) ? */
-  signeAstral: boolean;
+  /** Gain du signe astral tiré et gardé ; `null` : l'étape du signe n'existe pas (elle existe sous sa règle
+   *  `creation-signes-astraux`). */
+  signeAstral: Gain | null;
   competencesDEspece: QuotasDEspece;
   /** Barème des Augmentations de carrière ; `plafondAvecLEspece` : le plafond se lit sur le total espèce + carrière. */
   competencesDeCarriere: BaremeDeCarriere & { plafondAvecLEspece: boolean };
+  /** Le personnage tient-il les réserves de son espèce et leurs points à répartir ? */
+  reservesDeLEspece: boolean;
   /** Destin gagné quand l'espèce, la carrière et les Caractéristiques gardent leur premier tirage, ces dernières par
    *  l'une des `methodes`. */
   ohFickleFate: { destin: number; methodes: readonly MethodeTenue[] };
@@ -72,9 +76,10 @@ export const PROCEDURES_DE_CREATION: Readonly<Record<CleDeProgression, Procedure
       quotaExact: true,
       points: BORNES_DES_POINTS_LDB,
     },
-    signeAstral: true, // ADE II 03 l.30
+    signeAstral: { px: XP_STAR_ROLLED }, // ADE II 03 l.30, l.36
     competencesDEspece: QUOTAS_D_ESPECE_LDB,
     competencesDeCarriere: { ...BAREME_DE_CARRIERE_LDB, plafondAvecLEspece: false }, // LDB 05 l.535
+    reservesDeLEspece: true, // LDB 05 l.426
     ohFickleFate: { destin: 0, methodes: [] },
     richesse: { bronze: 0, argent: 0, or: 0 }, // LDB 05 l.578
   },
@@ -89,13 +94,33 @@ export const PROCEDURES_DE_CREATION: Readonly<Record<CleDeProgression, Procedure
       quotaExact: false, // CRB 014 l.11
       points: { min: 4, max: 16 }, // CRB 014 l.17
     },
-    signeAstral: false, // CRB 005 l.11-18
+    signeAstral: null, // CRB 005 l.11-18
     competencesDEspece: { plus5: 5, plus3: 0 }, // CRB 008 l.59
     competencesDeCarriere: { quota: 40, plafond: 15, pas: 5, plafondAvecLEspece: true }, // CRB 015 l.7, l.12, l.29
+    reservesDeLEspece: true, // CRB 006 l.27
     ohFickleFate: { destin: 1, methodes: ['tire'] }, // CRB 016 l.69 ; CRB 014 l.5
     richesse: { bronze: 20, argent: 10, or: 2 }, // CRB 016 l.15-21
   },
 };
 
-/** La procédure du brouillon `d`. */
-export const procedureDe = (d: { procedure: CleDeProgression }): ProcedureDeCreation => PROCEDURES_DE_CREATION[d.procedure];
+/** La procédure `p` d'un PNJ : chaque gain sans ses PX ; sans importance, sans Fortune ni Destin gagnés, ni réserves de
+ *  l'espèce. LDB 17 l.9 ; CRB 025 l.19 */
+function procedureDuPnj(p: ProcedureDeCreation, important: boolean): ProcedureDeCreation {
+  const gain = ({ px: _px, fortune, ...reste }: Gain): Gain => ({ ...reste, ...(important && fortune ? { fortune } : {}) });
+  const { tire, reassigne, autre } = p.caracteristiques.methodes;
+  return {
+    ...p,
+    especeAcceptee: gain(p.especeAcceptee),
+    carriere: { premier: gain(p.carriere.premier), troisJets: gain(p.carriere.troisJets) },
+    caracteristiques: { ...p.caracteristiques, methodes: { tire: gain(tire), reassigne: gain(reassigne), autre: gain(autre) } },
+    signeAstral: p.signeAstral && gain(p.signeAstral),
+    ...(important ? {} : { reservesDeLEspece: false, ohFickleFate: { ...p.ohFickleFate, destin: 0 } }),
+  };
+}
+
+/** La procédure du brouillon `d` : celle de son édition, pour un PNJ (`CreatorDraft.pnj`) celle que `procedureDuPnj` en
+ *  tire. */
+export const procedureDe = (d: { procedure: CleDeProgression; pnj?: { important?: true } }): ProcedureDeCreation => {
+  const p = PROCEDURES_DE_CREATION[d.procedure];
+  return d.pnj ? procedureDuPnj(p, !!d.pnj.important) : p;
+};

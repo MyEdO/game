@@ -45,19 +45,20 @@ const PROFILS_DES_LEZARDS: ProfilsDeCompagnie = {
  *  jakkers, le moins qu'en compte une bande (Lustria 18 l.11) ; la maisonnée du négociant, le négociant, ses deux gardes
  *  du corps et son guide (Lustria 18 l.19), le négociant à 40 couronnes d'or de plus, la plus haute Value d'une prise
  *  (Lustria 85 l.7, l.17) ; la maisonnée du sterk, le sterk et ses fidèles (Lustria 18 l.11), quatre jakkers, la taille
- *  des autres compagnies qui gardent une place de Skeggi ; la compagnie de quatre Défricheurs (Lustria 82 l.386). La
+ *  des autres compagnies qui gardent une place de Skeggi ; la compagnie de trois Défricheurs (Lustria 82 l.386) et de
+ *  leur médecin, qui soigne la route de retour. La
  *  garnison défend et chasse, la bande conquiert, chasse et défend ses places (Lustria 18 l.13), les deux maisonnées
  *  défendent, celle du sterk à la tour d'Eriksson où se paie la chasse au butin, les Défricheurs explorent d'abord les
  *  sites, vendent leurs prises (Lustria 85 l.7), servent, puis chassent et conquièrent (Lustria 82 l.390) ;
  *  un déserteur, Soldat, se terre au Cast Away (Lustria 22 l.17).
  *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7129, MyEdO/game#7210,
- *  MyEdO/game#7467 */
+ *  MyEdO/game#7460, MyEdO/game#7467 */
 const PROFILS: ProfilsDeCompagnie = {
   'garnison-de-la-dodvakt': profil({ defendre: 1, chasser: 0.8 }, recrues(4, 'marin')),
   'bande-du-sterk': profil({ conquerir: 1, chasser: 0.6, defendre: 0.5 }, recrues(6, 'ranconneur')),
   'maisonnee-du-negociant': profil({ defendre: 1 }, [...recrues(1, 'marchand', 40), ...recrues(2, 'garde'), ...recrues(1, 'eclaireur')]),
   'maisonnee-du-sterk': profil({ defendre: 1 }, recrues(4, 'ranconneur')),
-  'compagnie-de-defricheurs': profil({ explorer: 1, commercer: 0.8, servir: 0.6, chasser: 0.6, conquerir: 0.2 }, recrues(4, 'defricheur')),
+  'compagnie-de-defricheurs': profil({ explorer: 1, commercer: 0.8, servir: 0.6, chasser: 0.6, conquerir: 0.2 }, [...recrues(3, 'defricheur'), ...recrues(1, 'medecin')]),
   'deserteur': profil({ defendre: 1 }, recrues(1, 'soldat')),
   ...PROFILS_DES_LEZARDS,
 };

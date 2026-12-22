@@ -41,7 +41,9 @@ interface CompagniePosee { readonly id: string; readonly position: RefDeLieu | n
  *  les mécènes, les blocus et la jungle de chaque lieu, l'interlude ouvert, l'Encombrement libre des coques au lieu du groupe
  *  (`contenanceAFlot`), les Faveurs dues avec le continent d'un lieu (`VueDesFaveurs`), le trajet du groupe en route,
  *  les investisseurs des Entreprises par clé de nœud (`entreprises`), et les compagnies qui détiennent un objet grevé au
- *  profit d'une faction (`detenteursDuGrief`), et la ville d'un lieu (`villeDuLieu`). MyEdO/game#5480 ; MyEdO/game#5481 ; MyEdO/game#7115 */
+ *  profit d'une faction (`detenteursDuGrief`), les membres vivants d'une faction (`membresVivants`) et la valeur de leur
+ *  bande (`valeurDeLaFaction`), et la ville d'un lieu (`villeDuLieu`). MyEdO/game#5480 ; MyEdO/game#5481 ;
+ *  MyEdO/game#7115 ; MyEdO/game#7430 */
 export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly worldMap: CarteTenue | null;
   readonly compagnies: readonly CompagniePosee[];
@@ -57,6 +59,10 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly contenanceAFlot: number;
   readonly entreprises: Readonly<Partial<Record<string, { readonly investi: Readonly<Record<string, number>> }>>>;
   readonly detenteursDuGrief: (faction: Id<'faction'>) => readonly string[];
+  /** Le nombre des membres vivants de toutes les compagnies de la faction, groupe engagé et réserves compris. */
+  readonly membresVivants: (faction: Id<'faction'>) => number;
+  /** La valeur de la bande que forment toutes les compagnies de la faction (`valeurDeLaBande`, noyau). */
+  readonly valeurDeLaFaction: (faction: Id<'faction'>) => number;
   /** La région à plan la plus proche du lieu (`villeDe`) ; `undefined` : il n'est dans aucune ville. */
   readonly villeDuLieu: (lieu: IdDeLieu) => string | undefined;
   /** Le Contact dont l'évolution se joue (`InterludeState.contactEnJeu`), lu par la Condition `contact`. DSLF 053 l.9 */
@@ -167,6 +173,30 @@ export function factionsPresentes(etat: Pick<MondeEnLecture, 'worldMap' | 'compa
 export function tenantDe(etat: Pick<MondeEnLecture, 'worldMap' | 'tenants'>, ref: RefDeLieu): Tenant | null {
   const cle = cleDuNoeud(ref);
   return cle in etat.tenants ? etat.tenants[cle] ?? null : noeudDe(etat.worldMap, ref)?.tenant ?? null;
+}
+
+/** Le nombre de lieux que tient chaque faction tenante sur la carte du monde `monde` (`tenantDe`, le lieu seul, jamais ses
+ *  établissements) ; une alliée n'y compte pas pour elle. MyEdO/game#7430 */
+export function lieuxTenusParFaction(monde: Pick<MondeEnLecture, 'worldMap' | 'tenants'>): ReadonlyMap<Id<'faction'>, number> {
+  const comptes = new Map<Id<'faction'>, number>();
+  for (const { id: lieu } of monde.worldMap?.places ?? []) {
+    const tenant = tenantDe(monde, { lieu });
+    if (tenant !== null && 'faction' in tenant) comptes.set(tenant.faction.id, (comptes.get(tenant.faction.id) ?? 0) + 1);
+  }
+  return comptes;
+}
+
+/** La faction `faction` est-elle en tête : tenante, elle tient plus de lieux que toute autre (`lieuxTenusParFaction`) ; à
+ *  égalité, sa bande a la plus haute valeur (`MondeEnLecture.valeurDeLaFaction`, lue à la seule égalité) ; à égalité de
+ *  valeur, aucune ne l'est. MyEdO/game#7430 */
+export function enTeteDesLieux(monde: Pick<MondeEnLecture, 'worldMap' | 'tenants' | 'valeurDeLaFaction'>, faction: Id<'faction'>): boolean {
+  const comptes = lieuxTenusParFaction(monde);
+  const tenus = comptes.get(faction);
+  if (tenus === undefined || [...comptes.values()].some((n) => n > tenus)) return false;
+  const egales = [...comptes].flatMap(([f, n]) => (f !== faction && n === tenus ? [f] : []));
+  if (!egales.length) return true;
+  const valeur = monde.valeurDeLaFaction(faction);
+  return egales.every((f) => monde.valeurDeLaFaction(f) < valeur);
 }
 
 /** Ce que la faction `de` pense de la faction `envers` : l'attitude posée en partie, sinon la relation que `de` déclare

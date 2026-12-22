@@ -11,6 +11,7 @@ import type { RectDeCases } from '../../data/schemas/grammaire/valeurs';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { canonEdge, type Scene, type CellSide } from '../monde/scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
+import { carreDeLaDistanceAuSegment } from '../../geometry/contour';
 import { ancreDuDecor } from '../monde/footprint';
 import {
   appliquerOutil,
@@ -378,10 +379,7 @@ function noeudSous(vu: CadreVu, f: Pt): { sorte: 'lieu' | 'dehors' | 'symbole'; 
 
 /** La distance, en unités du cadre, du point `c` du cadre au segment du plan de `a` à `b`. */
 function distanceAuSegment(c: Pt, a: Pt, b: Pt): number {
-  const pa = auCadre(a), pb = auCadre(b);
-  const l2 = (pb.x - pa.x) ** 2 + (pb.y - pa.y) ** 2;
-  const t = l2 ? Math.max(0, Math.min(1, ((c.x - pa.x) * (pb.x - pa.x) + (c.y - pa.y) * (pb.y - pa.y)) / l2)) : 0;
-  return Math.hypot(pa.x + t * (pb.x - pa.x) - c.x, pa.y + t * (pb.y - pa.y) - c.y);
+  return Math.sqrt(carreDeLaDistanceAuSegment(c, auCadre(a), auCadre(b)));
 }
 
 /** Celui des `traits` dont la distance au point `f` (`distance`, au point du cadre) le touche, sous sa demi-largeur

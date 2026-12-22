@@ -208,11 +208,11 @@ function remplirLeMandat(get: Get, set: SetFn, c: Chasse, chasseur: IdDeCompagni
 }
 
 /** Les mandats que remplit l'issue d'un combat du tour : contre chaque membre du camp `vaincu`, mort au combat ou vivant, la
- *  première compagnie du camp `vainqueur` qui le chasse (`remplirLeMandat`) ; `mortsAvant` : ceux qui l'étaient avant.
- *  DSLF 104 l.20-29 */
-export function remplirAuCombat(get: Get, set: SetFn, vainqueur: readonly IdDeCompagnie[], vaincu: readonly IdDeCompagnie[], mortsAvant: ReadonlySet<string>): void {
+ *  première compagnie du camp `vainqueur` qui le chasse (`remplirLeMandat`), sauf contre `epargnes` : les morts d'avant lui, et ceux qui
+ *  l'ont fui. DSLF 104 l.17-29 */
+export function remplirAuCombat(get: Get, set: SetFn, vainqueur: readonly IdDeCompagnie[], vaincu: readonly IdDeCompagnie[], epargnes: ReadonlySet<string>): void {
   for (const { id } of vaincu.flatMap((v) => effectifDeLaCompagnie(get(), v))) {
-    if (mortsAvant.has(id)) continue;
+    if (epargnes.has(id)) continue;
     const s = get();
     const [prise] = vainqueur.flatMap((chasseur) => chassesDe(s, chasseur).filter((c) => c.vise.cible.id === id).map((chasse) => ({ chasse, chasseur })));
     if (prise) remplirLeMandat(get, set, prise.chasse, prise.chasseur);
