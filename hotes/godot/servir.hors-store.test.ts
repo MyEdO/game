@@ -14,6 +14,8 @@
  * corpus servi, ici le corpus forgé (`corpusForge`) (#3606 M2g), 404 sans dépôt, export statique ou non.
  * `PUT donnees/<fichier>` écrit un fichier de l'atelier du Compendium (#4020, section « Compendium ») : seulement l'un de
  * ses fichiers, en forme dépôt, sur le disque tel que l'export l'a lu (`If-Match`, l'empreinte `hash32` de son texte).
+ * `GET villes/<id>` et `PUT villes/<id>` (section « Villes ») : la ville et l'empreinte de chaque secteur ; l'écriture des
+ * seuls secteurs envoyés, fusionnés à leur place, sous la garde de leurs empreintes et des ids en double.
  * Sans export (le pont vivant, `vivant.mjs`), seuls `modeles/`, `depot/` et `source/` répondent.
  */
 import { execFileSync } from 'node:child_process';
@@ -32,6 +34,7 @@ import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
 import { CH, CHAPITRE, LIVRE, adresseForgee, corpusForge } from '../../src/data/schemas/source/corpusForge.testkit';
 import paquetDeTest from '../../src/scenes/fixtures/paquet-de-test.json';
 import { hash32 } from '../../src/lib/hash';
+import { tableTotale } from '../../src/lib/tableTotale';
 
 const racine = mkdtempSync(join(tmpdir(), 'servir-3086-'));
 const web = join(racine, 'web');
@@ -129,6 +132,17 @@ describe('servir', () => {
     const r = await fetch(`${await demarrer()}modeles/epee.glb`);
     expect([r.status, r.headers.get('cache-control'), r.headers.get('content-type')]).toEqual([200, 'no-store', 'model/gltf-binary']);
     expect(new Uint8Array(await r.arrayBuffer())).toEqual(GLB_D_ELEMENT);
+  });
+
+  it('le dossier des textures donné est servi sous `textures/` en no-store ; sans lui, `textures/` est un fichier de l’export', async () => {
+    const textures = join(racine, 'textures');
+    mkdirSync(textures, { recursive: true });
+    writeFileSync(join(textures, 'terrain--herbe.jpg'), 'jpeg');
+    const avec = await servir({ web, modeles, textures });
+    serveurs.push(avec);
+    const r = await fetch(`${avec.url}textures/terrain--herbe.jpg`);
+    expect([r.status, r.headers.get('cache-control'), r.headers.get('content-type'), await r.text()]).toEqual([200, 'no-store', 'image/jpeg', 'jpeg']);
+    expect((await fetch(`${await demarrer()}textures/terrain--herbe.jpg`)).status).toBe(404);
   });
 
   it.each([['une évasion', 'modeles/..%2Fweb%2Findex.html'], ['un absent', 'modeles/absent.glb'], ['un dossier', 'modeles/sous']])('%s reçoit 404', async (_, chemin) => {
@@ -348,5 +362,91 @@ describe('servir, les données du Compendium (#4020)', () => {
     expect((await fetch(`${url}donnees/package.json`, { method: 'PUT', body: '{}' })).status).toBe(404);
     expect((await fetch(`${url}donnees/${FICHIER}`)).status).toBe(405);
     expect((await fetch(`${await demarrer()}donnees/${FICHIER}`, { method: 'PUT', body: '{}' })).status).toBe(404);
+  });
+});
+
+describe('servir, les villes de l’Atelier', () => {
+  const depot = join(racine, 'villes');
+  const fichier = join(depot, 'src/scenes/villes/bourg.json');
+  const secteur = (id: string, emprises: string[], decors: string[] = []) => ({ id, emprises: emprises.map((e) => ({ id: e })), decors: decors.map((d) => ({ id: d })) });
+  const VILLE = { id: 'bourg', label: 'Le Bourg', scene: { id: 'bourg' }, secteurs: [secteur('s1', ['a', 'b']), secteur('s2', ['c']), secteur('s3', ['d'], ['puits'])] };
+  const disque = () => readFileSync(fichier, 'utf8');
+  const empreinte = (s: unknown) => hash32(JSON.stringify(s));
+  let url = '';
+
+  beforeAll(async () => {
+    mkdirSync(dirname(fichier), { recursive: true });
+    writeFileSync(join(depot, 'src/scenes/villes/ville.ts'), '');
+    const s = await servir({ web, modeles, depot });
+    serveurs.push(s);
+    url = s.url;
+  });
+  const poser = (ville: unknown = VILLE) => writeFileSync(fichier, `${JSON.stringify(ville, null, 1)}\n`);
+  const ecrire = (corps: unknown) => fetch(`${url}villes/bourg`, { method: 'PUT', body: typeof corps === 'string' ? corps : JSON.stringify(corps) });
+  const attendues = (...ids: string[]) => tableTotale(ids, (id) => empreinte(VILLE.secteurs.find((s) => s.id === id)));
+
+  it('GET villes/ rend les ids des fichiers de ville, en no-store ; une autre méthode reçoit 405', async () => {
+    poser();
+    const r = await fetch(`${url}villes/`);
+    expect([r.status, r.headers.get('cache-control'), await r.json()]).toEqual([200, 'no-store', ['bourg']]);
+    expect((await fetch(`${url}villes/`, { method: 'PUT', body: '{}' })).status).toBe(405);
+  });
+
+  it('GET villes/<id> rend la ville et l’empreinte de chaque secteur, en no-store ; une ville inconnue reçoit 404', async () => {
+    poser();
+    const r = await fetch(`${url}villes/bourg`);
+    expect([r.status, r.headers.get('cache-control')]).toEqual([200, 'no-store']);
+    expect(await r.json()).toEqual({ ville: VILLE, empreintes: Object.fromEntries(VILLE.secteurs.map((s) => [s.id, empreinte(s)])) });
+    expect((await fetch(`${url}villes/ville`)).status).toBe(404);
+    expect((await fetch(`${url}villes/inconnue`)).status).toBe(404);
+  });
+
+  it('PUT remplace un secteur à sa place, insère un secteur neuf après son `apres`, retire un secteur, et rend les empreintes écrites', async () => {
+    poser();
+    const s1 = secteur('s1', ['a', 'b', 'e']), s4 = secteur('s4', ['f']);
+    const r = await ecrire({ id: 'bourg', secteurs: [{ apres: null, secteur: s1 }, { apres: 's1', secteur: s4 }], retires: ['s2'], attendues: { ...attendues('s1', 's2'), s4: null } });
+    expect([r.status, await r.json()]).toEqual([200, { empreintes: { s1: empreinte(s1), s4: empreinte(s4) } }]);
+    expect(disque()).toBe(`${JSON.stringify({ ...VILLE, secteurs: [s1, s4, VILLE.secteurs[2]] }, null, 1)}\n`);
+  });
+
+  it('PUT refuse en 409, sans rien écrire, un secteur dont l’empreinte du disque n’est pas l’attendue, et nomme les secteurs', async () => {
+    poser();
+    const r = await ecrire({ id: 'bourg', secteurs: [{ apres: null, secteur: secteur('s1', ['a']) }, { apres: 's3', secteur: secteur('s3', ['d']) }], retires: [], attendues: { s1: 1, s3: empreinte(VILLE.secteurs[2]) } });
+    expect([r.status, await r.json()]).toEqual([409, { raison: 'Ville modifiée ailleurs, secteurs s1 : rechargez', secteurs: ['s1'] }]);
+    const neuf = await ecrire({ id: 'bourg', secteurs: [{ apres: null, secteur: secteur('s2', ['c']) }], retires: [], attendues: { s2: null } });
+    expect([neuf.status, (await neuf.json()).secteurs]).toEqual([409, ['s2']]);
+    expect(disque()).toBe(`${JSON.stringify(VILLE, null, 1)}\n`);
+  });
+
+  it('PUT refuse en 422, sans rien écrire et sans nommer de secteur, un corps illisible ou mal formé et un `apres` inconnu', async () => {
+    poser();
+    const s1 = { apres: null, secteur: secteur('s1', ['a']) };
+    for (const [corps, raison] of [
+      ['{', 'JSON illisible'],
+      [{ id: 'autre', secteurs: [], retires: [], attendues: {} }, 'la ville autre au lieu de bourg'],
+      [{ id: 'bourg', secteurs: [{ apres: null, secteur: {} }], retires: [], attendues: {} }, 'secteur sans id'],
+      [{ id: 'bourg', secteurs: [s1], retires: [], attendues: {} }, 'secteur s1 sans empreinte attendue'],
+      [{ id: 'bourg', secteurs: [], retires: ['s2'], attendues: {} }, 'secteur s2 sans empreinte attendue'],
+      [{ id: 'bourg', secteurs: [{ apres: 'nulle-part', secteur: secteur('s5', ['g']) }], retires: [], attendues: { s5: null } }, 'apres nulle-part du secteur s5 ne désigne aucun secteur placé avant'],
+    ] as const) {
+      const r = await ecrire(corps);
+      expect([r.status, await r.json()]).toEqual([422, { raison }]);
+    }
+    expect(disque()).toBe(`${JSON.stringify(VILLE, null, 1)}\n`);
+  });
+
+  it('PUT refuse en 422 un id en double après la fusion, nomme le secteur du corps qui le porte, et n’écrit rien', async () => {
+    poser();
+    const r = await ecrire({ id: 'bourg', secteurs: [{ apres: null, secteur: secteur('s1', ['a', 'h']) }, { apres: 's1', secteur: secteur('s2', ['c', 'd']) }], retires: [], attendues: attendues('s1', 's2') });
+    expect([r.status, await r.json()]).toEqual([422, { raison: 'id d déjà dans le secteur s3', secteur: 's2' }]);
+    const decor = await ecrire({ id: 'bourg', secteurs: [{ apres: null, secteur: secteur('s1', ['a', 'b'], ['puits']) }], retires: [], attendues: attendues('s1') });
+    expect([decor.status, await decor.json()]).toEqual([422, { raison: 'id puits déjà dans le secteur s3', secteur: 's1' }]);
+    expect(disque()).toBe(`${JSON.stringify(VILLE, null, 1)}\n`);
+  });
+
+  it('une autre méthode reçoit 405, et sans dépôt villes/ n’est pas servi', async () => {
+    poser();
+    expect((await fetch(`${url}villes/bourg`, { method: 'DELETE' })).status).toBe(405);
+    expect((await fetch(`${await demarrer()}villes/bourg`)).status).toBe(404);
   });
 });

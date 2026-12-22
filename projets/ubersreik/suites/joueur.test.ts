@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { joueurDeCampagne } from '../../../hotes/pions/joueurDeCampagne';
-import { verifierLaPartieJoueur, verifierLeVoyage } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
+import { partieJoueurA, verifierLaPartieJoueur, verifierLeVoyage } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { flowFromEffects } from '../../../src/noyau/index';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
@@ -39,6 +39,18 @@ describe('La fenêtre d’une compagnie de l’IA à la partie joueur', () => {
     ouverte!.partie.fermer();
     section.remove();
   }, 120000);
+});
+
+describe('La promenade de la partie joueur', () => {
+  poserLEcranDeJsdom();
+  it('à l’écran du lieu, le groupe parti peut parcourir la ville à pied (#7142)', () => {
+    const { page, clic } = partieJoueurA(demarrer, 'Roche Noire');
+    expect(page.querySelector('[data-parcourir]'), 'fermée tant que le groupe se compose').toBeNull();
+    clic('[data-jeu*="recruterLeHeros"]:enabled');
+    clic('[data-geste=commencer]:enabled');
+    expect(page.querySelector('.lieu-ouvert [data-parcourir]')).not.toBeNull();
+    page.remove();
+  }, 60000);
 });
 
 describe('Le groupe anéanti hors combat, à la partie joueur', () => {

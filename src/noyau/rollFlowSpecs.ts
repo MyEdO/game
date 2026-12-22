@@ -383,7 +383,7 @@ function jetDeSoin(s: Jeu, porteur: string, cible: Cible, actor: Combatant | und
 }
 
 /** Le jet du soin déclaré `p` (`FLOWS.soins`) ; le soigneur peut être un PNJ hors `porteurParId` : le jet se fait sans acteur live. */
-const jetDuSoin = (s: Jeu, p: PendingHeal, actor: Combatant | undefined): JetPose => jetDeSoin(s, p.healerId, cibleDuSoin(p), actor, p.test);
+export const jetDuSoin = (s: Jeu, p: PendingHeal, actor: Combatant | undefined): JetPose => jetDeSoin(s, p.healerId, cibleDuSoin(p), actor, p.test);
 
 /** La cible du dé du soin déclaré `p`. */
 const cibleDuSoin = (p: PendingHeal): Cible => cibleDuTest(p.skillValue, p.difficulty);

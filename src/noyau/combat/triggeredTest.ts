@@ -150,12 +150,17 @@ export interface ExecCtx {
    *  combatFlow) l'emploie quand `runCombatFlow` rencontre un `effet` portant `breakBlade`. Tout est sérialisable
    *  (ids/nombres) → mirroir dans `meta.piegeALame` pour la voie cascade (héros manuel). */
   piegeALame?: BladeTrapFreeze;
+  /** Le groupe que lisent les Conditions de groupe de ce Flow (`ConditionCtx.party`), à défaut son seul porteur : un
+   *  consommable se juge sur le groupe qui l'a préparé. MSRC 04 l.81, l.85, l.89 */
+  groupe?: ConditionCtx['party'];
 }
 
-
 /** Le `ConditionCtx` d'un Flow d'acteur (`ExecCtx`) : le porteur de l'`ExecCtx` prime sur celui de son `OpsCtx`. */
-const conditionsDuFlow = (ctx: ExecCtx, catalogue: Catalogue): ConditionCtx =>
-  combatConditionCtx(ctx.target, { ...ctx.opsCtx, caster: ctx.caster, catalogue }, () => conditionCtxDe(ctx.get()).monde);
+const conditionsDuFlow = (ctx: ExecCtx, catalogue: Catalogue): ConditionCtx => {
+  const cc = combatConditionCtx(ctx.target, { ...ctx.opsCtx, caster: ctx.caster, catalogue }, () => conditionCtxDe(ctx.get()).monde);
+  if (ctx.groupe) cc.party = ctx.groupe;
+  return cc;
+};
 
 /** La branche d'un Test déclenché passe par le walker de COMBAT (`runCombatFlow`) : elle porte une op à crochet, un Test
  *  imbriqué ou une op qui demande un dé à la porte (#1508), que le chemin pur ne joue pas. */

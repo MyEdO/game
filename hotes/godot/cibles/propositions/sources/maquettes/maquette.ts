@@ -15,7 +15,7 @@ export interface Ecran {
 }
 
 export type Etat = EtatDeCombat<'fenetreDeCombat'> | EtatDeCombat<'combat'> | IssueDuCombat | EtatDuKit<'options', 'gestion'> | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'> | DepenseDExperience | ChangementDeCarriere
-  | EtatDuKit<'accueil', 'ouverture'> | EtatDuKit<'menu', 'ouverture'> | Chapitre | FinDeSeance | EtatDuKit<'sauvegardes', 'gestion'> | NouvellePartie | Compendium | EtatDuKit<'salon', 'gestion'> | EtatDEdition | EtatDuKit<'lieu'>;
+  | EtatDuKit<'accueil', 'ouverture'> | EtatDuKit<'menu', 'ouverture'> | ChapitreAuKit | EtatDuKit<'seance', 'gestion'> | EtatDuKit<'sauvegardes', 'gestion'> | NouvellePartie | Compendium | EtatDuKit<'salon', 'gestion'> | EtatDEdition | EtatDuKit<'lieu'>;
 
 /** Un état que le kit monte (`Kit.monterLeGabarit`, `monterAuKit` de `../rendu.js`) : son gabarit de maquette `G`, le
  *  gabarit du kit `kit` qui le monte sur les zones `zones` que l'hôte projette, sous la tenue de vue `tenue` (le contrôle
@@ -1150,54 +1150,8 @@ export interface Instant {
   heure: string;
 }
 
-/** Ce qu'une séance vaut à un héros : son id (son buste), son nom, sa carrière ; sa Motivation, ses Ambitions écrites
- *  (absentes, il n'en a pas noté), sa Détermination ; les cases cochées ; `nouvelle`, le champ de l'Ambition suivante
- *  ouvert. */
-export interface HerosDeLaSeance {
-  id: string;
-  nom: string;
-  carriere: string;
-  motivation: string;
-  courte?: string;
-  longue?: string;
-  determination: Compte;
-  coches: { motivation?: true; courte?: true; longue?: true };
-  nouvelle?: 'courte' | 'longue';
-}
-
-/** La fin de séance : les héros, les cases du groupe, ce qu'octroie une Ambition accomplie, la phrase de la Chance. */
-export interface Seance {
-  heros: HerosDeLaSeance[];
-  groupe: { courte?: true; longue?: true };
-  px: { courte: number; longue: number };
-  chance: string;
-}
-
-/** Le chapitre, qui s'ouvre ou se clôt sur son carton : le décor, le sur-titre, la campagne et le tome, le chapitre ;
- *  l'ouverture (le texte du chapitre, la compagnie au bandeau) ou la clôture (le sous-titre, ce que la route retiendra,
- *  les lieux révélés, les héros tombés, la fin de séance qu'elle ouvre) ; les gestes. */
-export interface Chapitre {
-  nom: string;
-  gabarit: 'ouverture';
-  decor: 'relais' | 'altdorf';
-  sur: string;
-  campagne: { nom: string; tome: string };
-  chapitre: string;
-  texte?: string[];
-  groupe?: HerosDuGroupe[];
-  cloture?: { sous: string; objectifs: string[]; px: number; lieux: string[]; tombes: string[]; seance: Seance };
-  gestes: Geste[];
-}
-
-/** La fin de séance, sur le jeu assombri : le titre et l'instant, la séance, le geste qui la termine. */
-export interface FinDeSeance {
-  nom: string;
-  gabarit: 'gestion';
-  decor: 'jeu';
-  titre: { nom: string; instant: Instant };
-  seance: Seance;
-  action: string;
-}
+/** Le chapitre qui s'ouvre ou se clôt, au gabarit `chapitre` du kit, devant son décor peint. */
+export type ChapitreAuKit = EtatDuKit<'chapitre', 'ouverture'> & { decor: 'relais' | 'altdorf' };
 
 /** Un voyageur à recruter, debout dans la salle : son id (son buste et sa silhouette), son nom, sa carrière ; `vise`. */
 export interface Voyageur {

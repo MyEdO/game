@@ -1259,6 +1259,23 @@ describe('l’éditeur de carte par le pont, le combat et l’ameublement', () =
     expect(zones.filter((ids) => ids && nomme(ids, 'valeur/combat/optionals/0/id')).length).toBe(1);
   });
 
+  it('un personnage : « PNJ important » se choisit à l’onglet Combat, puis se retire (#7426)', () => {
+    const { appel } = table(undefined, null, contenuDeLEditeur);
+    const jouer = (edition: unknown) => editionDe(appel('editer', { edition }));
+    const presser = (b: Bouton) => editionDe(appel('editer', b.jeu));
+    presser(boutonDe(editionDe(appel('editer', { ouvrir: CAMPAGNE })), 'outil/personnage'));
+    jouer({ geste: 'appui', point: point(1, 1) });
+    const pnj = jouer({ geste: 'relache', point: point(1, 1) });
+    const presses = (e: Edition) => ['true', 'aucune'].map((v) => boutonDe(e, `valeur/important/${v}`).presse);
+    expect(boutonDe(pnj, 'valeur/important/true').libelle).toBe('PNJ important');
+    expect(presses(pnj)).toEqual([false, true]);
+    const important = presser(boutonDe(pnj, 'valeur/important/true'));
+    expect(presses(important)).toEqual([true, false]);
+    expect(presses(presser(boutonDe(important, 'valeur/important/aucune')))).toEqual([false, true]);
+    const onglets = zonesDeLaScene('scenes/Editeur.tscn').filter((z) => z.source === 'editeur.inspecteur' && z.ids && nomme(z.ids, 'valeur/important')).map((z) => z.noeud);
+    expect(onglets).toEqual([expect.stringMatching(/Inspecteur\/Combat\/Zone$/)]);
+  });
+
   it('l’Indice d’un Trait posé s’écrit à l’écran en nombre ou par les formes de sa formule : « Arme (BF +4) » (LDB 76 l.35 ; #3606 M1a)', () => {
     const { appel } = table(undefined, null, contenuDeLEditeur);
     const jouer = (edition: unknown) => editionDe(appel('editer', { edition }));
@@ -1482,7 +1499,7 @@ describe('l’éditeur de carte par le pont, l’inspecteur d’arête', () => {
     expect(inspecte('arete/suspendu')).toMatchObject({ texte: 'Chute si l’on se suspend d’abord : 0.5 m' });
 
     e = presser(boutonDe(e, 'arete/supprimer'));
-    expect(e.vue.zones['editeur.inspecteur'].map((el) => el.id).filter((id) => !id.startsWith('scene/') && !id.startsWith('valeur/startMessage') && !['nommer', 'identifier', 'decrire', 'drapeau'].includes(id)), 'l’arête supprimée, l’inspecteur de la scène').toEqual([]);
+    expect(e.vue.zones['editeur.inspecteur'].map((el) => el.id).filter((id) => !id.startsWith('scene/') && !/^valeur\/(startMessage|origineDuReleve|quais|pontons|batiments|emprises)/.test(id) && !['nommer', 'identifier', 'decrire', 'drapeau'].includes(id)), 'l’arête supprimée, l’inspecteur de la scène').toEqual([]);
   });
 });
 

@@ -307,7 +307,8 @@ function reculeesAuxNoeuds(aretes: readonly ArreteDeToit[], demi: number): Arret
 
 /** Les pièces de toit des pans `pans` du groupe `groupId`, à `metresParCase` mètres par case : ses arêtes
  *  (`aretesDuGroupe`), l'arêtier prolongé sur le débord, reculées à leurs nœuds pour la pose large de
- *  `DEMI_LARGEUR_DE_POSE_M`, puis en tronçons (`tronconsDeLArete`). PUR. */
+ *  `DEMI_LARGEUR_DE_POSE_M`, puis en tronçons (`tronconsDeLArete`), chacun aux cases de son pan qu'il traverse
+ *  (`casesDuSegment`), sinon à la case de son pan la plus proche de son milieu. PUR. */
 export function piecesDuGroupe(groupId: string, pans: readonly PanDuGroupe[], metresParCase: number, cat: Catalogue = catalogueDuProcessus()): PieceDeToitPosee[] {
   const demi = DEMI_LARGEUR_DE_POSE_M / metresParCase;
   const aretes = reculeesAuxNoeuds(aretesDuGroupe(pans).map((a) => prolongeSurLeDebord(a, demi)), demi);
@@ -316,7 +317,11 @@ export function piecesDuGroupe(groupId: string, pans: readonly PanDuGroupe[], me
     if (!piece || !def.kit || !def.ridgeCap) return [];
     const { kit, ridgeCap } = def;
     return tronconsDeLArete(a, b, etendueCouverte(a, b, pan.cells)).filter(([ta, tb]) => posable(pans, versants, ta, tb, demi)).map(([ta, tb]): PieceDeToitPosee => {
-      const cases = casesDuSegment(ta, tb, pan.cells, pan.z);
+      const milieu = { x: (ta.x + tb.x) / 2, y: (ta.y + tb.y) / 2 };
+      const traversees = casesDuSegment(ta, tb, pan.cells, pan.z);
+      const cases = traversees.length ? traversees : [[...pan.cells].map((cle) => cle.split(',').map(Number)).reduce((m, c) =>
+        ((c[0] - milieu.x) ** 2 + (c[1] - milieu.y) ** 2 < (m[0] - milieu.x) ** 2 + (m[1] - milieu.y) ** 2 ? c : m))]
+        .map(([x, y]) => ({ x, y, z: pan.z }));
       return {
         cle: `${piece}|${groupId}|${cle3(ta)}|${cle3(tb)}`,
         nappe: pan.nappe,
@@ -326,7 +331,7 @@ export function piecesDuGroupe(groupId: string, pans: readonly PanDuGroupe[], me
         piece,
         position: 'seule',
         palette: { corps: ridgeCap },
-        milieu: { x: (ta.x + tb.x) / 2, y: (ta.y + tb.y) / 2 },
+        milieu,
         sens: { x: tb.x - ta.x, y: tb.y - ta.y },
         pied: (ta.h + tb.h) / 2,
         entree: ta.h,
@@ -387,11 +392,11 @@ function calculerLesPiecesDeToit(scene: SceneDesToits, cat: Catalogue): PieceDeT
   const groupes = new Map<string, PanDuGroupe[]>();
   for (const [cle, nappe] of resolveNappes(scene, cat)) {
     const groupe = groupes.get(nappe.groupId) ?? groupes.set(nappe.groupId, []).get(nappe.groupId)!;
-    const couverture = nappe.mass.material.id;
+    const couverture = nappe.couverture;
     const debord = (roofMaterial(couverture, cat).eaveOverhangM ?? 0) / metresParCase;
     for (const pan of pansParCle.get(cle)!)
       for (const face of [pan.face, ...pan.faces.filter(soffiteDeRive)])
-        groupe.push({ poly: face.poly, gx: pan.gx, gy: pan.gy, nappe: cle, cells: nappe.cells, z: nappe.mass.z, couverture, egout: nappe.field.shape.eaveHeightM, debord });
+        groupe.push({ poly: face.poly, gx: pan.gx, gy: pan.gy, nappe: cle, cells: nappe.cells, z: nappe.z, couverture, egout: nappe.field.shape.eaveHeightM, debord });
   }
   return [...groupes].flatMap(([groupId, pans]) => piecesDuGroupe(groupId, pans, metresParCase, cat));
 }

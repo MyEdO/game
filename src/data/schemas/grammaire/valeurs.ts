@@ -1277,6 +1277,15 @@ export const EXPRESSION_DE_DE = /^\s*[+-]?\s*(\d+\s*\+\s*)?\d*\s*d\s*\d+\s*([+-]
  *  d'une place assise (`props.json`). */
 export const cell2Schema = nommerChamps(z.strictObject({ x: z.number().finite(), y: z.number().finite() }), { x: { label: "abscisse" }, y: { label: "ordonnée" } });
 
+/** Taille d'une grille, en cases : celle d'une scène et du plan d'une ville. */
+export const tailleDeGrilleSchema = nommerChamps(z.strictObject({ w: z.number().int().positive(), h: z.number().int().positive() }), { w: { label: "largeur" }, h: { label: "hauteur" } });
+
+/**
+ * AMBIANCE d'une scène — dedans/dehors, ce qui décide si l'éclairage suit l'horloge du monde. Source UNIQUE de la liste :
+ * la scène, la semence d'une scène neuve (`schemas/defs/semences-de-scene.ts`) et la ville la lisent ici.
+ */
+export const ambianceSchema = z.enum(['interieur', 'exterieur']);
+
 /** Rectangle de CASES entières de la grille, coin `x,y` et taille `w × h` : la zone jouable d'une scène
  *  (`Scene.zoneJouable`, #4392). */
 export const rectDeCasesSchema = nommerChamps(z.strictObject({ x: z.number().int().nonnegative(), y: z.number().int().nonnegative(), w: z.number().int().min(1), h: z.number().int().min(1) }), { x: { label: "abscisse" }, y: { label: "ordonnée" }, w: { label: "largeur" }, h: { label: "hauteur" } });
@@ -1650,6 +1659,19 @@ export const periodeDeDoseSchema = enumNomme({
   jour: 'Une par jour',
   blessureCritique: 'Une par Blessure Critique',
 });
+
+/** `ExposureKind` (`src/engine/exposure.ts`). LDB 18 l.326-334 ; CRB 037 l.55-59 */
+export const genreDExpositionSchema = enumNomme({ chaleur: 'Chaleur', froid: 'Froid' });
+
+/** MSRC 04 l.79-93 ; ZI 13 l.451, l.721-728 */
+export const preparationSchema = enumNomme({
+  cru: 'Cru',
+  infusion: 'Infusion',
+  cataplasme: 'Cataplasme',
+  potion: 'Potion',
+  onguent: 'Onguent',
+});
+export type PreparationId = z.infer<typeof preparationSchema>;
 
 /** `FormuleSansTirage` (`src/engine/ops.ts`, #2817) — quantité LUE AVANT tout jet (portée, cibles, zone
  *  d'un Sort, bonus de DR, modificateur de Test affiché) : la grammaire de `formulaSchema` sans ses

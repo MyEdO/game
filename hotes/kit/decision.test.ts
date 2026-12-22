@@ -8,7 +8,7 @@ const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: () => '',
   motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 },
 };
-it.each(['butin', 'finDeSeance', 'soins', 'infirmerie', 'destin', 'corruption', 'cascade/competence'])(
+it.each(['butin', 'soins', 'infirmerie', 'destin', 'corruption', 'cascade/competence'])(
   'préserve les choix et les refus de %s', (disposition) => {
     const action = bouton('valider', 'Valider', { type: 'fenetreValider', args: [disposition] });
     const page = document.createElement('div');

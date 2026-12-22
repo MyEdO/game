@@ -1,0 +1,51 @@
+{
+  "schema": 3,
+  "categorie": "vehicule",
+  "cle": {
+    "definition": "barque-fluviale"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "cases": {
+    "0,0,1": [
+      0.525,
+      0.325,
+      0.9,
+      0.675
+    ],
+    "1,0,1": [
+      1.175,
+      0.275,
+      1.5,
+      0.85
+    ],
+    "2,0,1": [
+      2.05,
+      0.325,
+      2.7,
+      0.8
+    ]
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "vieux",
+      "palette": "bois",
+      "matiere": "prop--bois-mort"
+    },
+    {
+      "nom": "corde",
+      "palette": "accent",
+      "matiere": "prop--corde"
+    }
+  ],
+  "glb": {
+    "sha256": "c304793b6d3e5656574bc2c5b9798a2d389aee3940ecef9c7147a96b717a5e72",
+    "octets": 169164
+  }
+}

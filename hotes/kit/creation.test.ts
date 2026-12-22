@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Choix, Element, Entite, Formulaire, Jauge, Jet, Jeu, Ligne, Puce } from '../../src/hote/elements';
 import { CREATION } from './creation';
-import { CADRES } from './ecran';
+import { CADRES, PLACES } from './ecran';
 import { brancherLesElements, type DessinsDeLHote } from './elements';
 import { parcoursParEtapes } from './parcours';
 import { installerLesSurvols } from './survols';
@@ -32,6 +32,7 @@ const zones = (ouverte: string, corps: Element[], refus: string | null = null): 
   'creation.titre': [{ ...ligne('page', 'titre'), etapes: PAGES.map((p) => bouton(p, `Page ${p}`, { presse: p === ouverte, jeu: { creation: { geste: 'page', args: [p as 'chars'] } } })) }],
   'creation.corps': corps,
   'creation.gestes': [bouton('precedente', 'Précédent'), bouton('suivante', 'Suivant', { refus })],
+  'groupe.heros': [],
   'groupe.gestes': [bouton('creer', 'Créer', { page: entite('heros', 'Astrid <neuve>', [
     puce('px', 'PX de création', '70'),
     entite('acquis/species', 'Race', [puce('valeur', 'Humains'), puce('gain/px', 'PX', '+20 PX')]),
@@ -439,6 +440,19 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect(rangs.map((r) => [r.querySelector('.nom-propre')!.textContent, r.querySelector('.sous-titre')!.textContent, r.querySelector('.jauge')])).toEqual([['Bjorn', 'Chasseur', null]]);
     expect(page.querySelector('.socle-compagnie')).toBeNull();
     expect(page0().querySelector('#groupe-en-bande .glose')!.textContent).toBe('Ce héros en sera le premier.');
+  });
+
+  it('hors du groupe (`creation.horsGroupe`) : aucune bande', () => {
+    const page = poser({ ...zones('chars', [METHODE]), 'creation.horsGroupe': [] });
+    expect([page.querySelector('#groupe-en-bande'), page.querySelector('#pas') !== null]).toEqual([null, true]);
+  });
+
+  it('l’importance d’un PNJ : une bascule à sa place, au-dessus de Destin et Résilience ; un Personnage Joueur n’en a pas', () => {
+    const destin = compteur('destin', 1, 3, entite('destin', 'Destin', [jauge('reste', 'À répartir', 0, 3)]));
+    const pnj = poser(zones('chars', [METHODE, AUGMENTATION, bouton('important', 'PNJ important', { presse: true }), destin]));
+    expect([...pnj.querySelectorAll<HTMLElement>('#choix .bascule')].map((b) => [b.closest<HTMLElement>('.place')!.dataset.place, b.dataset.id, b.className.includes('allumee')])).toEqual([['choix/bascules', 'important', true]]);
+    expect(PLACES['choix/bascules'][1] + PLACES['choix/bascules'][3]).toBeLessThanOrEqual(PLACES['choix/rangee-4'][1]);
+    expect([pnj.querySelector('.restes'), place(poser(zones('chars', [METHODE, AUGMENTATION, destin])), 'bascules')]).toEqual([null, null]);
   });
 
   it('la race : avant le dé, le tirage et son gain, le détail à choisir ; la tirée gardée cochée à son gain, sans lui quand une autre est choisie ; les races à leur plage, les lignées à côté, la race ouverte', () => {

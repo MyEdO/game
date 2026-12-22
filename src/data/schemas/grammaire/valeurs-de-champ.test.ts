@@ -184,6 +184,7 @@ const NOMMES = [
   // `regles.penaliteDEchec` : ce qu'inflige un Test de privation échoué (LDB 18 l.329-342 ; CRB 037 l.57-67).
   'caracteristiques|desavantage',
   'vue|ouie|odorat',
+  'tournante|vis',
   'toute|khorne|nurgle|slaanesh|tzeentch',
   'vue|ouie',
   'action|free|charge',
@@ -253,6 +254,7 @@ const NOMMES = [
   'creature|vehicle',
   // `typeDeDotationDePossessionSchema` (#4143) : le `type` d'une dotation de POSSESSION, bête, véhicule ou engin de siège.
   'creature|vehicle|engin',
+  'cru|infusion|cataplasme|potion|onguent',
   // `grandeurSchema` (#5599) : les grandeurs du cœur discrétionnaire de l'IA de combat, clés des poids d'une doctrine.
   'damageDealt|threat|killSecure|overkill|flankRear|coverGain|preferredRange|approachDist|dangerAvoid|cohesion',
   // `allureSchema` (#6432) : l'allure d'un corps humanoïde d'une race de rendu (`raceAppearance.json`).
@@ -347,7 +349,7 @@ const NOMMES = [
   // `maladies.duration` (#6280) : la maladie qui dure jusqu’au traitement.
   'jusquAuTraitement',
   // `lieu` d'une Blessure critique de la chute (`chute.ts`, #7368). CRB 037 l.45
-  'jambe|aleatoire',
+  'jambe|corps|aleatoire',
   // `revenusInterdits.pourLaProchaineAventure`, `statutDeSource.jusqua`, `choix.unanime` (#5481) : la durée d'un effet
   // posé sur une Entreprise et le vote de ses investisseurs (ADE3 09).
   'jusquALaFin',
@@ -475,6 +477,29 @@ const NOMMES = [
   // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie, et l'axe de groupe d'une Ambition.
   'conquerir|defendre|chasser|explorer|commercer|servir',
   'ambitionCourte|ambitionLongue',
+  // `modeles-de-batiment.json` : le palier de moyens et l'architecture régionale d'un modèle de bâtiment.
+  'pauvre|colombageModeste|colombageMarchand|pierreBourgeoise|pierreNoble',
+  'naine|nordique',
+  // `champsDesValeursDeMaison` : le genre, la couverture, la girouette et le remplissage d'ossature d'une maison marchande.
+  'roc|bastion|taudis|quais|artisan|dawi|villas|place|marchand',
+  'planchesARecouvrement|tuiles',
+  'cometeDoree|cometeBrunie',
+  'fieldstone|clay|worn',
+  // `batimentSchema` (#7260) : la matière d'une cloison, et le battant d'une porte au départ.
+  'mortar|worn|stone',
+  'ferme|ouvert',
+  // `tourelleDeToitSchema.coiffe` : la forme de la coiffe d'une tourelle de toit.
+  'poivriere|coupole',
+  // `batisseurSchema` : la nature d'une clôture.
+  'mur|muret|pilierDeCloture',
+  // `variantesDAjout` : la matière d'une boîte et l'escalier de son accès, l'expression d'un mascaron, le montage d'une
+  // enseigne suspendue, la découpe et l'orle d'une bannière murale, les parties d'un chantier.
+  'stone',
+  'comedie|tragedie',
+  'potence|applique',
+  'pointe|queueDAronde|effrangee',
+  'complet|bas',
+  'etude|accesGauche|accesDroit|etageNeuf|echafaudage',
   // Capacité `penalitesDePort` d'une qualité (#6816) : l'artisanat qui module les pénalités de port, LDB 60 l.22, l.58 ; CRB 084 l.27, l.51.
   'reduitesDUnNiveau|doublees',
 ].sort();

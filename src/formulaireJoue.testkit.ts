@@ -249,7 +249,10 @@ const GESTES_AU_PLUS = 4000;
  *  texte ; une liste vide pour du JSON. */
 function valeurSaisie(s: Formulaire['champs'][number]): unknown {
   switch (s.type) {
-    case 'saisieNombre': return s.valeur + s.pas <= s.max ? s.valeur + s.pas : s.valeur - s.pas;
+    case 'saisieNombre': {
+      const plus = Math.max(s.min, s.valeur + s.pas);
+      return plus <= s.max ? plus : s.valeur - s.pas;
+    }
     case 'saisieTexte':
     case 'saisieMultiligne': return 'texte joué';
     default: return [];
@@ -257,9 +260,11 @@ function valeurSaisie(s: Formulaire['champs'][number]): unknown {
 }
 
 /** Le texte de repli de la saisie `s` d'un formulaire `valeur`, quand le texte joué (`valeurSaisie`) est refusé : son
- *  texte courant préfixé, qui garde sa forme (une extension, un identifiant) ; `undefined` sans texte courant. */
+ *  texte courant préfixé, qui garde sa forme (une extension, un identifiant) ; une couleur, d'une couleur courante ou sans
+ *  texte courant. */
 function valeurDeRepli(s: Formulaire['champs'][number]): string | undefined {
-  return (s.type === 'saisieTexte' || s.type === 'saisieMultiligne') && s.valeur !== '' ? `j${s.valeur}` : undefined;
+  if (s.type !== 'saisieTexte' && s.type !== 'saisieMultiligne') return undefined;
+  return s.valeur === '' || s.valeur.startsWith('#') ? '#0a0b0c' : `j${s.valeur}`;
 }
 
 /** L'élément d'id `id`, qui écrit au chemin `chemin`, est-il « Ajouter » d'une liste, au rang qui suit son dernier
@@ -592,14 +597,15 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
           : offre.rang ? consignerLeConteneur(s, jouee, joue, geste, offre, out)
             : consigner(s, jouee, geste, offre.saisie, out, discriminant);
         // Une écriture refusée se rejoue : un texte en son repli, le porteur jugeant sa forme (une extension, un
-        // identifiant) ; refusée encore, en un exemplaire du corpus (`exemplaireDe`) ; sans lui, toute autre, ou un
-        // texte sans texte courant, là où une autre donnée la porte. Un retrait ou une montée refusés laissent leur
+        // identifiant) ; refusée encore, en un exemplaire du corpus (`exemplaireDe`) ; sans lui, là où une autre
+        // donnée la porte. Un retrait ou une montée refusés laissent leur
         // empreinte à un autre geste de leur liste (MyEdO/game#6005).
         const inchangee = neuve && explore && isDeepStrictEqual(banc.document(s, geste), banc.document(suite, geste));
         const refuse = inchangee && !offre.emporte;
         const relue = refuse && offre.repli ? ecrire(s, valeurDuJeu(zones, s, offre.repli, offre.id), offre.saisie, out) : suite;
-        const exemplaire = refuse && isDeepStrictEqual(banc.document(s, geste), banc.document(relue, geste)) ? exemplaireDe(s, offre, geste) : undefined;
-        if ((refuse && !offre.repli && !exemplaire) || (inchangee && offre.rang && offre.emporte)) deja.delete(cle);
+        const refusee = refuse && isDeepStrictEqual(banc.document(s, geste), banc.document(relue, geste));
+        const exemplaire = refusee ? exemplaireDe(s, offre, geste) : undefined;
+        if ((refusee && !exemplaire) || (inchangee && offre.rang && offre.emporte)) deja.delete(cle);
         s = exemplaire ? ecrireLExemplaire(s, offre, geste, exemplaire, out) : relue;
         break;
       }

@@ -17,6 +17,7 @@ import { racineDesCandidats } from '../../engine/items';
 import type { TenueId } from '../../data/schemas/defs/garde-robe';
 import type { GabaritId } from '../../data/schemas/defs/gabarits';
 import {
+  coiffureEtPiecesSchema,
   compositionSchema,
   surchargesDEmblemesSchema,
   file as FICHIER_DES_PRESETS,
@@ -66,6 +67,7 @@ type PresetDePersonnage = EntreeDuDataset<'presetsDePersonnage'>;
 
 /** Une composition : les champs d'un preset, sans son enveloppe (`CLES_ENVELOPPE`). */
 export type Composition = Omit<PresetDePersonnage, CleEnveloppe>;
+export type CoiffureEtPieces = Pick<Composition, 'coiffure' | 'pieces' | 'variantesPieces'>;
 
 /** Une faute du schéma : son chemin et son message. */
 export interface FauteDePreset {
@@ -95,6 +97,9 @@ const lireAuSchema = <T>(schema: Parameters<typeof validateDocument>[0], brut: u
 
 /** `brut` lu au schéma de la composition (`compositionSchema`, ses règles comprises), sous `cat`. */
 export const lireComposition = (brut: unknown, cat: Catalogue = catalogueDuProcessus()): LectureAuSchema<Composition> => lireAuSchema(compositionSchema, brut, cat);
+
+export const lireCoiffureEtPieces = (brut: unknown, cat: Catalogue): LectureAuSchema<CoiffureEtPieces> =>
+  lireAuSchema(coiffureEtPiecesSchema, brut, cat);
 
 /** `brut` lu au schéma de l'apparence d'auteur (`entityAppearanceSchema`), sous `cat`. */
 export const lireApparenceDAuteur = (brut: unknown, cat: Catalogue = catalogueDuProcessus()): LectureAuSchema<EntityAppearance> => lireAuSchema(entityAppearanceSchema, brut, cat);
@@ -199,6 +204,12 @@ export function porteeDeLaCoiffure(coiffure: Composition['coiffure'], cat: Catal
     cle: { champ: 'coiffure', id: coiffure.id },
     label: ligneDeGardeRobe('coiffure', coiffure.id, cat)?.label ?? coiffure.id,
   };
+}
+
+export function porteesDeCoiffureEtPieces(choix: CoiffureEtPieces, cat: Catalogue): Portee[] {
+  const coiffure = porteeDeLaCoiffure(choix.coiffure, cat);
+  const pieces = portees(choix.pieces ?? [], choix.variantesPieces, undefined, undefined, cat);
+  return coiffure ? [coiffure, ...pieces] : pieces;
 }
 
 /** Le Groupe d'armure `id` sous `cat`, s'il en désigne un. */

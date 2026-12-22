@@ -579,15 +579,21 @@ const natifs = (inst: ConditionInstance) => inst.value - (inst.derivedFrom?.stac
 /** Le pion `p` a-t-il sa propre suite (échéance, verrou, main, arme, Critique), au-delà de sa seule provenance ? */
 const aSaSuite = ({ rang: _rang, source: _source, ...suite }: PionLie): boolean => Object.keys(suite).length > 0;
 
-/** L'objet à qui sont dus tous les pions de l'État `id` de `c`, `undefined` si l'un d'eux a une autre cause.
- *  CRB 042 l.119+135 */
+/** Deux provenances d'objet sont-elles la même, préparation comprise ? MSRC 04 l.77-93 */
+const memeProvenance = (a: EffectSource | undefined, b: EffectSource | undefined): boolean =>
+  !!a && !!b && a.kind === b.kind && a.id === b.id && a.preparation === b.preparation;
+
+/** L'objet à qui sont dus tous les pions de l'État `id` de `c`, sous une même préparation, `undefined` si l'un d'eux a une
+ *  autre cause. CRB 042 l.119+135 */
 function objetDeLEtat(c: Combatant, id: string): EffectSource | undefined {
   const inst = c.conditions.find((x) => x.id === id);
   if (!inst) return undefined;
   const causes = Array.from({ length: natifs(inst) }, (_, k) => inst.pionsLies?.find((p) => p.rang === k + 1 && p.source));
   const refs = [...causes.map((p) => (p ? effectRef(p) : undefined)), ...(inst.derivedFrom?.stacks ? [inst.derivedFrom.src] : [])];
   const [premiere] = refs;
-  return premiere?.category === 'trappings' && refs.every((r) => memeSource(r, premiere)) ? { kind: 'objet', id: premiere.id } : undefined;
+  const preparation = causes[0]?.source?.preparation;
+  return premiere?.category === 'trappings' && refs.every((r) => memeSource(r, premiere)) && causes.every((p) => p?.source?.preparation === preparation)
+    ? { kind: 'objet', id: premiere.id, ...(preparation ? { preparation } : {}) } : undefined;
 }
 
 /** Le pion d'un État non cumulable n'est dû à l'objet `source` que s'il l'a posé seul : une autre cause qui le `partage`
@@ -595,7 +601,7 @@ function objetDeLEtat(c: Combatant, id: string): EffectSource | undefined {
 function lierLePionUnique(inst: ConditionInstance, source: EffectSource | undefined, partage: boolean): void {
   const lien = inst.pionsLies?.find((p) => p.rang === 1);
   if (!partage && source) { if (lien) lien.source = source; else (inst.pionsLies ??= []).push({ rang: 1, source }); return; }
-  if (!lien?.source || (source && memeSource(effectRef({ source }), effectRef(lien)))) return;
+  if (!lien?.source || memeProvenance(source, lien.source)) return;
   delete lien.source;
   if (!aSaSuite(lien)) delete inst.pionsLies;
 }

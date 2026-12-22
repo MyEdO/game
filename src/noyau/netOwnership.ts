@@ -20,6 +20,7 @@ import { inBattleId, porteurParId } from './monde/combatants';
 import { porteurDeLObjet } from './monde/carrier';
 import { nomDuSiege, seatOwns, jetSurfaced, siegeDeLaCompagnie, siegeDuHeros, tenuParUnHumain, worldSeat } from './sieges';
 import type { RaisonDuRefus } from '../engine/journal';
+import { testDeSortie } from './sortieDeLEtat';
 import { compagnieTenante, premiereCompagnieTenante, sujetsDuTransfert } from './compagnies';
 import { targetingHolder } from './targetingHolder';
 import { CADENCE_DEFAULT, cadence } from '../engine/cadence';
@@ -688,10 +689,10 @@ const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   fixerLaDestinee: PAR_ARG0.sujets,
   entrerAuSite: null,
   quitterLeSite: null,
+  affronterLaGarde: null,
   creerLaCompagnie: null,
   changerDeCompagnie: (s, args) => sujetsDuTransfert(s, idArg(args[0]), idArg(args[1]), (args[2] ?? {}) as { aGages?: true }),
   installerLeMembre: PAR_ARG0.sujets,
-  ouvrirLeMedecin: PAR_ARG0.sujets,
   ouvrirLaBoutique: (_s, args) => [idArg(args[1])],
   ouvrirLeMarche: null,
   evaluerLeVin: null,
@@ -735,6 +736,12 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['fixerLAmbition', {
       rule: (s, seat, args) => (args[1] === undefined ? ROUTE_DU_MONDE.rule(s, seat, args) : seatOwns(s, seat, idArg(args[1]))),
       sujets: (_s, args) => [idArg(args[1])],
+    }],
+    // L'infirmerie s'ouvre au siège du monde, et au Test de sortie d'un État (`testDeSortie`), à celui de son porteur
+    // (1ᵉʳ argument). MyEdO/game#7415
+    ['ouvrirLeMedecin', {
+      rule: (s, seat, args) => ROUTE_DU_MONDE.rule(s, seat, args) || (testDeSortie(s)?.porteur.id === args[0] && PAR_ARG0.rule(s, seat, args)),
+      sujets: PAR_ARG0.sujets,
     }],
     // Composition du groupe : tranchée par le geste, une fois — l'ajout par `refusDAjoutAuGroupe`, le retrait et le
     // remplacement par `refusDeComposerLeHeros`, l'engagement et la mise en réserve par `refusDEngager` et
