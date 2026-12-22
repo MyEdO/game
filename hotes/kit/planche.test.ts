@@ -16,9 +16,9 @@ const OUTILS = new Set([
   // Les gabarits de gestion composent les primitives à partir des zones du moteur.
   'commerce',
   'enTeteDuComptoir', 'pagesDuComptoir', 'tableauDuComptoir', 'etapeDuComptoir', 'decorDuMarche', 'echoppe',
-  'nuit', 'nuitDuPanneau', 'decorDeLaNuit', 'escale', 'hoteDuLieu', 'ditDuHeros', 'partsDesBourses', 'railDesServices', 'trajet', 'trajetDuPanneau', 'tempsDuJour', 'recitDeLaJournee', 'carteDuTrajet', 'friseDuTrajet', 'etatDuNavire', 'fenetreDuTest', 'dessinDuTrajet', 'apercuDuTest', 'carteDeLaValeur', 'plaqueDuFormulaire', 'tableDApercu',
+  'nuit', 'nuitDuPanneau', 'decorDeLaNuit', 'escale', 'hoteDuLieu', 'ditDuHeros', 'partsDesBourses', 'railDesServices', 'trajet', 'trajetDuPanneau', 'tempsDuJour', 'recitDeLaJournee', 'carteDuTrajet', 'friseDuTrajet', 'etatDuNavire', 'fenetreDuTest', 'dessinDuTrajet', 'apercuDuTest', 'carteDeLaValeur', 'plaqueDuFormulaire', 'tableDApercu', 'lignesDApercu',
   'exploration', 'soins', 'hote', 'fenetreDuRecit', 'heros', 'autre', 'paginer', 'tournerLaPage',
-  'decisionDuGroupe', 'vignette', 'frise', 'decorDeLArrivee', 'bordDuNavire', 'dossier', 'carnet', 'offresDe', 'annoncesDuService', 'sauvegardes', 'salon', 'ecrireLeCode', 'menuDeLaPartie', 'ecranTitre', 'instantRepris', 'rondDuMenu', 'ecranDesOptions', 'feuilletDuClic', 'suivreLaPrise', 'pageDuClic', 'repartirLesRegles', 'auxSeparateurs', 'pionDuDecor',
+  'decisionDuGroupe', 'vignette', 'frise', 'decorDeLArrivee', 'bord', 'bordDuPanneau', 'dossier', 'carnet', 'offresDe', 'annoncesDuService', 'sauvegardes', 'salon', 'ecrireLeCode', 'menuDeLaPartie', 'ecranTitre', 'instantRepris', 'rondDuMenu', 'ecranDesOptions', 'feuilletDuClic', 'suivreLaPrise', 'pageDuClic', 'repartirLesRegles', 'auxSeparateurs', 'pionDuDecor',
   'filtrerLesDomaines', 'filtrerLeVolet', 'pourLeFiltre',
   'barreDEdition', 'voletsDEdition', 'logiqueDuVoletDeCarte', 'inspecteurDEdition',
   'echelleDeLaScene', 'ancrerLeCadre', 'estUnePlanche', 'choisirUnePlanche', 'choisirUnFichier',

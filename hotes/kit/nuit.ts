@@ -126,7 +126,7 @@ const PLACES_AILLEURS = ['scene/', 'voyage/', 'soiree/', 'maison/', 'repos/', 't
 const CASES = 4;
 
 /** Ce que chaque héros règle sur sa case du bandeau : sa pitance. */
-const surSaCase = (h: Entite, d: DessinsDeLHote): string => h.elements.filter((e) => !dansLaCarte(e) && !(estUnChoix(e) && e.id === 'couchage')).map((e) => (estUnChoix(e)
+const surSaCase = (h: Entite, d: DessinsDeLHote): string => h.elements.filter((e) => !dansLaCarte(e) && e.type !== 'puce' && !(estUnChoix(e) && e.id === 'couchage')).map((e) => (estUnChoix(e)
   ? `<div class="pitance">${lab(e.libelle)}${e.valeurs.map((v) => bouton(v, d, 'petite')).join('')}</div>` : dessinerLesElements([e], d))).join('');
 
 /** Le panneau de la nuit : ses réglages, qui dort où, le temps qu'il fera, ce que la nuit jouera, qui paie ; la note et le

@@ -259,14 +259,6 @@ export interface Trajet {
   part: number;
 }
 
-/** L'état du navire en voyage : sa coque, le Moral de l'équipage, son eau douce en litres, ses vivres en rations. */
-export interface EtatDuNavire {
-  coque: { blessures: number; max: number };
-  moral: number;
-  eau: number;
-  vivres: number;
-}
-
 /** Une journée de route, de descente ou en mer au kit, ou une poursuite : le décor que peint la page, ceux que ses Tests
  *  nomment quand un ennemi y est, la vapeur du navire, le barrage qui ferme le fleuve. */
 export interface Voyage extends EtatDuKit<'trajet', 'lieu-et-voyage'> {
@@ -276,49 +268,8 @@ export interface Voyage extends EtatDuKit<'trajet', 'lieu-et-voyage'> {
   barrage?: true;
 }
 
-/** Ce que la journée jouera à bord : son id (son pictogramme), son nom, qui le lance (un héros, ou les tenants d'un
- *  rôle), sa compétence. */
-export interface JeuDuBord {
-  id: 'progression' | 'orientation' | 'entretien';
-  nom: string;
-  par: { qui: string } | { tenants: string };
-  competence: string;
-}
-
-/** Une Activité de la semaine en mer réglée par un héros : son poste (son id), le héros, ce qu'il y met, son plafond, la
- *  place libre en cale. */
-export interface ActiviteDeLaSemaine {
-  poste: string;
-  qui: string;
-  reglage: { libelle: string; valeur: Sous };
-  plafond?: Sous;
-  encLibre?: number;
-}
-
-/** Le billet d'un poste du bord survolé : un rôle (sa compétence, le Test d'équipage qu'il sert ; `essentiel`, ses DR
- *  comptent double), ou une Activité en Test étendu (les DR à cumuler, les tentatives, ce que chaque issue fait). */
-export type BilletDuBord =
-  | { role: 'role'; poste: string; competence: string; test: string; essentiel?: true }
-  | { role: 'etendu'; poste: string; aCumuler: number; tentatives: number; issues: { issue: string; effet: string }[] };
-
-/** Le bord : le titre (ce qu'on y règle, le navire et ses marins, le jour en mer, la règle de la page), les postes ou les
- *  Activités où l'on pose les héros, le billet du poste survolé ; à droite l'état du navire et ce que la journée jouera,
- *  ou les Activités de la semaine et leur validation ; la station à bord du héros choisi, l'écran à ouvrir, le retour, le
- *  groupe. */
-export interface Bord {
-  nom: string;
-  gabarit: 'lieu-et-voyage';
-  decor: 'bord';
-  titre: { nom: string; navire: string; marins?: number; jourEnMer: number; regle?: string };
-  postes: PosteDuLieu[];
-  billet?: BilletDuBord;
-  bord?: { etat: EtatDuNavire; jouera: JeuDuBord[] };
-  semaine?: { activites: ActiviteDeLaSemaine[]; action: string };
-  station?: { qui: string; stations: string[]; tenue: number; texte: string };
-  ouvrir?: string;
-  retour: string;
-  groupe: HerosDuGroupe[];
-}
+/** Le bord au kit : les postes, la station du héros choisi, ou les Activités de la semaine. */
+export type Bord = EtatDuKit<'bord', 'lieu-et-voyage'> & { decor: 'bord' };
 
 /** Une Scène de bataille : son id (son pictogramme), son nom, son effet, son point de rupture ; les héros postés ; son
  *  geste ; `visee`, celle que le joueur regarde ; `place`, elle offre une place au héros choisi. */
@@ -411,21 +362,6 @@ export interface Rail {
   services: { id: string; nom: string }[];
   ouvert: string;
   pied: string;
-}
-
-/** Un poste de la scène où l'on pose un héros : son id (sa place sur le décor), son nom, ce qu'on y fait et son prix,
- *  ses titulaires (des héros ou un PNJ), `place`, il en prend un de plus ; `vise`, la place que le héros choisi prendra ;
- *  fermé, sa raison, lue au survol. */
-export interface PosteDuLieu {
-  id: string;
-  nom: string;
-  sous: string;
-  prix?: Sous;
-  tenants?: string[];
-  place?: true;
-  vise?: true;
-  refus?: string;
-  survol?: true;
 }
 
 /* ───────── la nuit ───────── */

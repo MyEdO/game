@@ -122,7 +122,7 @@
 /* ce qu'un Test décide (`enjeu`) : la ligne que le dé désigne, l'effet d'une issue passe à la ligne serré, sa rangée au plus de deux lignes */
 #jet .enjeu{padding-left:14px;height:100%}
 #jet .enjeu table{margin-top:6px}
-#jet .enjeu td.valeur{white-space:normal;line-height:17px}
+#jet :is(.enjeu,.tests) td.valeur{white-space:normal;line-height:17px}
 /* la table tirée et la table de Tests, dans la place large : la tête fixe, le reste défile */
 /* une bande de Tests au large (`bande`, `tour.ts`) : ses lanceurs et ses lignes défilent sous sa tête */
 #verdict.tests{text-align:left;padding:0 6px}

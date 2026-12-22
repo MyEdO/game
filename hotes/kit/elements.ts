@@ -487,7 +487,7 @@ function ouvrirSelonLesSaisies(form: HTMLElement): void {
 }
 
 /** La saisie de nombre que règle le rond `rond` (`data-pas`, le pas qu'il ajoute) : sa valeur avance d'un pas dans
- *  ses bornes (son champ, `min` et `max`), son chiffre (`output`) la montre dans son unité (`data-unite`), et chacun de
+ *  ses bornes (son champ, `min` et `max`), son chiffre (`output`), s'il se lit hors du champ, la montre dans son unité (`data-unite`), et chacun de
  *  ses ronds se ferme à sa borne. */
 function reglerLeNombre(rond: HTMLButtonElement): void {
   const place = rond.closest<HTMLElement>('[data-saisie="saisieNombre"]')!;
@@ -495,14 +495,14 @@ function reglerLeNombre(rond: HTMLButtonElement): void {
   const [min, max] = [Number(champ.min), Number(champ.max)];
   const v = Math.min(max, Math.max(min, Number(champ.value) + Number(rond.dataset.pas)));
   champ.value = String(v);
-  const chiffre = place.querySelector('output')!;
-  chiffre.value = [v, chiffre.dataset.unite].filter((x) => x !== undefined).join(' ');
+  const chiffre = place.querySelector('output');
+  if (chiffre) chiffre.value = [v, chiffre.dataset.unite].filter((x) => x !== undefined).join(' ');
   place.querySelectorAll<HTMLButtonElement>('[data-pas]').forEach((b) => fermerLeBouton(b, Number(b.dataset.pas) < 0 ? v <= min : v >= max, 'ferme'));
 }
 
 /** Le jeu que joue un clic sur `cible` : celui de l'élément pressé, une case du plateau en SVG comprise, ou l'appel du
  *  formulaire dont la plaque est pressée ; `null` sur un élément fermé ou qui ne se joue pas. La valeur pressée d'une
- *  saisie à choix devient la valeur tenue, le rond d'une saisie de nombre la règle (`reglerLeNombre`). */
+ *  saisie à choix devient la valeur tenue, le rond d'une saisie de nombre la règle (`reglerLeNombre`), et joue le formulaire qui se joue dès qu'il est écrit. */
 export function jeuDuClic(cible: EventTarget | null): Jeu | null {
   if (!(cible instanceof Element)) return null;
   const presse = cible.closest<HTMLButtonElement>('button');
@@ -518,7 +518,8 @@ export function jeuDuClic(cible: EventTarget | null): Jeu | null {
   }
   if (presse?.dataset.pas) {
     reglerLeNombre(presse);
-    return null;
+    const ecrit = presse.closest<HTMLElement>('form[data-a="ecrit"]');
+    return ecrit ? appelDuFormulaire(ecrit) : null;
   }
   if (presse?.dataset.a === 'formulaire') return appelDuFormulaire(presse.closest<HTMLElement>('form')!);
   const jeu = cible.closest('[data-jeu]')?.getAttribute('data-jeu');

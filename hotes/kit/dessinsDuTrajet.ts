@@ -59,6 +59,8 @@ export type EauDuTrajet = 'fleuve' | 'fleuve-voie' | 'mer';
 /** Un trajet dessiné : ses deux bouts, la part faite (de 0 à 1), son eau. */
 export interface TrajetDessine { de: string; vers: string; part: number; eau: EauDuTrajet }
 
+/** Au-delà de ces lettres, le nom de l'arrivée se cale au bord de la carte. */
+const LONG = 13;
 const BOUTS = { depart: [70, 168], detour: [170, 150], arrivee: [286, 58] } as const;
 /** Le point du trajet à la part `u`. */
 const auPoint = (u: number): [number, number] => {
@@ -80,7 +82,7 @@ export function dessinDuTrajet({ de, vers, part, eau }: TrajetDessine): string {
     <path d="M${reste}" fill="none" stroke="#3a2a18" stroke-width="1.6" stroke-dasharray="6 4" opacity=".8"/><path d="M${fait}" fill="none" stroke="#8a2416" stroke-width="3" stroke-linecap="round"/>
     <circle cx="${a[0]}" cy="${a[1]}" r="4.500" fill="#e6d5ad" stroke="#3a2a18" stroke-width="1.6"/><g transform="translate(${b[0]} ${b[1]})" fill="#3a2a18"><path d="M-11 4v-8h4v-4h3v4h3v-8h5v8h3v-4h4v12z"/></g>
     <circle cx="${ix}" cy="${iy}" r="7" fill="#9c2a1a" stroke="#5a130b" stroke-width="2"/>
-    <g font-family="Fell SC" letter-spacing="1" fill="#2a1d12" stroke="#c9b083" stroke-width="3" stroke-linejoin="round" paint-order="stroke"><text x="${a[0] + 12}" y="${a[1] + 16}" font-size="12">${esc(de)}</text><text x="${b[0]}" y="${b[1] - 14}" text-anchor="middle" font-size="12.500">${esc(vers)}</text></g>
+    <g font-family="Fell SC" letter-spacing="1" fill="#2a1d12" stroke="#c9b083" stroke-width="3" stroke-linejoin="round" paint-order="stroke"><text x="${a[0] + 12}" y="${a[1] + 16}" font-size="12">${esc(de)}</text><text ${vers.length > LONG ? `x="336" y="${b[1] - 14}" text-anchor="end"` : `x="${b[0]}" y="${b[1] - 14}" text-anchor="middle"`} font-size="12.500">${esc(vers)}</text></g>
     ${rose(310, 184, 17)}</svg>`;
 }
 

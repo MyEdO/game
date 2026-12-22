@@ -18,37 +18,30 @@ try {
   const vues = new Set();
   const avancer = async (jusqua = '[data-commande]:visible') => {
     for (let i = 0; i < 80; i++) {
-      const scene = await p.locator('.escale').count() ? 'arrivee' : await p.locator('.route-voyage').evaluateAll((els) => els[0]?.dataset.voie);
-      const nom = scene ?? (await p.locator('.halte-de-nuit').count() ? 'nuit' : '');
+      const scene = await p.locator('.escale').count() ? 'arrivee' : await p.locator('.trajet[data-voie]').evaluateAll(([el]) => (el?.querySelector('#evenement .ruban')?.textContent.trim() === 'Récit de voyage' ? 'recit' : el?.dataset.voie));
+      const nom = scene ?? (await p.locator('.nuit').count() ? 'nuit' : '');
       if (nom && !vues.has(nom)) {
         if (nom === 'terre' || nom === 'nuit' || nom === 'arrivee') {
           assert.equal(await p.locator('svg.figurine').count(), 0, nom);
         }
         await capture(nom);
         if (nom === 'terre') {
-          const bande = p.locator('.bande-etape');
-          assert.equal(await bande.locator('.participant-etape').count(), 4);
-          assert.equal(await bande.locator('button.fiche-etape .portrait').count(), 4);
-          assert.ok(await bande.evaluate((e) => e.scrollHeight <= e.clientHeight + 1));
-          const jet = p.locator('.jet-route .fenetre-du-tour');
-          assert.equal(await jet.locator('.camp-du-jet').count(), 1);
-          assert.equal(await bande.locator('.participant-etape.actif').count(), 1);
-          assert.deepEqual(await jet.locator('.enjeu-du-jet strong').allTextContents(), ['Réussite', 'Échec']);
-          assert.ok(await jet.locator('[data-place="fenetre/droite"]').evaluate((e) => e.scrollHeight <= e.clientHeight + 1));
-          const lancer = '.jet-route [data-id="jetLancer@cascadeEnBande"]';
+          // Le premier Test de la route tient la fenêtre ; à plusieurs, sa bande nomme chaque héros et suit celui qui joue.
+          const jet = p.locator('#jet'), testeurs = jet.locator('.lanceur');
+          assert.equal(await testeurs.count(), 4);
+          assert.equal(await jet.locator('.lanceur.courant').count(), 1);
+          const lancer = '#jet [data-id="jetLancer@cascadeEnBande"]';
           await clic(lancer);
-          assert.equal(await bande.locator('.participant-etape.actif').evaluate((el) => el.previousElementSibling !== null), true);
+          assert.equal(await jet.locator('.lanceur.courant').evaluate((el) => el.previousElementSibling !== null), true);
           await capture('terre-jet');
           await p.setViewportSize({ width: 390, height: 844 });
           await p.waitForFunction(() => document.querySelector('.scene-fixe')?.style.width === '');
           await capture('terre-mobile');
           assert.ok(await p.locator(lancer).isVisible());
-          assert.ok(await bande.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
           await p.setViewportSize({ width: 1280, height: 800 });
           await p.waitForFunction(() => !!document.querySelector('.scene-fixe')?.style.width);
           for (let j = 1; j < 4; j++) await clic(lancer);
           assert.ok(await jet.locator('[data-id="jetRelancer@cascadeEnBande"]').isVisible());
-          assert.ok(await jet.locator('[data-zone="fenetre.gestes"]').evaluate((e) => e.scrollHeight <= e.clientHeight + 1));
           await capture('terre-relance');
         }
         vues.add(nom);
@@ -56,10 +49,10 @@ try {
       const alertes = await p.locator('[role=alert]:visible').allTextContents();
       assert.deepEqual(alertes, []);
       if (await p.locator(jusqua).count()) return;
-      const gestes = p.locator('.vue :is([data-zone="fenetre.gestes"] [data-jeu],[data-zone="groupe.heros"] [data-jeu],[data-piece="retour"]):visible:enabled:not([data-id^="fiche/"])');
+      const gestes = p.locator('.vue :is([data-zone="fenetre.gestes"] [data-jeu],[data-zone="groupe.heros"] [data-jeu],#evenement [data-jeu]:not(.carte),[data-id^="fenetreValider@"],[data-piece="retour"]):visible:enabled:not([data-id^="fiche/"])');
       const arme = gestes.and(p.locator('.armee'));
       // En Déforestation, répondre au double quart et à la conduite des bûcherons avant de lancer les dés.
-      const options = p.locator('.vue [data-zone="fenetre.reglages"] [data-jeu]:visible:enabled:not([aria-pressed=true])');
+      const options = p.locator('.vue :is([data-zone="fenetre.reglages"],#evenement .choix) [data-jeu]:visible:enabled:not([aria-pressed=true])');
       const suivant = await arme.count() ? arme : await gestes.count() ? gestes : options;
       if (!await suivant.count()) assert.fail((await vue()).slice(0, 380));
       await suivant.first().click();

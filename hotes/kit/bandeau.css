@@ -24,7 +24,8 @@
 .cases-du-bandeau>.place:nth-child(4n+1)>.case-du-heros{border-left:0;box-shadow:none}
 .cases-du-bandeau>.place:nth-child(n+5)>.case-du-heros{border-top:1px solid var(--ombre)}
 .cases-du-bandeau .case-du-heros{box-sizing:border-box;align-items:center;padding:4px 10px}
-.cases-du-bandeau .case-du-heros :is(.nom-propre,.sous-titre){white-space:nowrap;overflow:clip;overflow-clip-margin:6px;text-overflow:ellipsis}
+/* une case serrée, ou qui porte plus que ses Blessures (`en-tete`), garde son nom sur une ligne */
+:is(.cases-du-bandeau .case-du-heros,.case-du-heros.en-tete) :is(.nom-propre,.sous-titre){white-space:nowrap;overflow:clip;overflow-clip-margin:6px;text-overflow:ellipsis}
 .cases-du-bandeau .case-du-heros :is(.jauge,.suite){margin-top:3px}
 .cases-du-bandeau .case-du-heros .dit{align-items:center;gap:5px;margin-top:2px}
 .cases-du-bandeau .case-du-heros .dit p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

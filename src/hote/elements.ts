@@ -87,9 +87,9 @@ export const TOUCHES_RAPIDES = ['rapide_1', 'rapide_2', 'rapide_3', 'rapide_4', 
 export type Touche = (typeof TOUCHES_RAPIDES)[number] | 'fin_de_tour';
 
 /** Ce qu'une chose du catalogue montre au survol : son nom, ce qu'elle est, ses faits en ligne (ses chiffres, ses
- *  qualités), le premier paragraphe de son texte au livre (Markdown) et sa source au pied (`apercuDuTerme`,
+ *  qualités) ou en table, chacun son nom et sa valeur (`lignes`), le premier paragraphe de son texte au livre (Markdown) et sa source au pied (`apercuDuTerme`,
  *  `src/hote/ficheDePnj.ts`). */
-export interface Apercu { nom: string; nature?: string; faits?: string; texte?: string; pied?: string }
+export interface Apercu { nom: string; nature?: string; faits?: string; lignes?: readonly { nom: string; valeur: string }[]; texte?: string; pied?: string }
 
 /** Le lieu de la ville où se joue un geste de l'interlude (`Activité`, dépôt, commande), par son id : son nom, son dessin au
  *  registre des icônes, son `rang` parmi les lieux, du haut au bas de la carte, ce qu'on y fait (`quoi` ; absent : le nom de ce qui
@@ -197,6 +197,9 @@ export interface Entite {
   icone?: ChampDuKit<string>;
   /** le lieu de la ville où elle se joue (`LieuDuGeste`) ; absent : aucun en particulier. */
   lieu?: ChampDuKit<LieuDuGeste>;
+  /** les Tests que la journée jouera à bord, une puce chacun : ce qu'il décide, qui le tient et sa Compétence, son
+   *  dessin ; absent hors d'un navire en route. */
+  jouera?: ChampDuKit<Puce[]>;
 }
 
 /** Un verbe de la partie et ses arguments. */
@@ -355,6 +358,8 @@ export interface Formulaire {
   page?: Entite;
   /** le lieu de la ville où l'interlude le joue (`LieuDuGeste`). */
   lieu?: ChampDuKit<LieuDuGeste>;
+  /** ce qui borne la quantité qu'il règle, une puce chacun. */
+  limites?: ChampDuKit<Puce[]>;
 }
 
 /**

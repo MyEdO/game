@@ -1,23 +1,137 @@
-/** Le bord. Les emplacements et la silhouette viennent de la maquette de voyage #4411 et #5236. */
+/**
+ * Le bord au kit (MyEdO/game#7160, #4411) : les postes où l'on affecte les héros, autour du mât, ou les Activités de leur
+ * semaine en mer ; à droite l'état du navire et ce que la journée jouera, la station du héros choisi, ou ce que chacun
+ * engage dans la semaine ; au bandeau, qui l'on affecte. Chaînes HTML que dessine `bord.css`.
+ */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
-import type { Bouton, Entite } from '../../src/hote/elements';
-import { CADRES, cadreA, cartoucheAuTitre, ecran, place } from './ecran';
-import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
-import { carte } from './figures';
-import { esc, plaque, retour } from './kit';
+import type { Bouton, Element, Entite, Formulaire, Saisie } from '../../src/hote/elements';
+import { bandeauDesHeros } from './bandeau';
+import { CADRES, aLaPlace, cartoucheAuTitre, colonneAuxPlaces, ecran, place } from './ecran';
+import { bouton, designe, dessinerLesElements, gesteDuBouton, saisie, saisieALaPlace, type DessinsDeLHote } from './elements';
+import type { Gabarit } from './gabarits';
+import { apercuDe, cadre, esc, moinsPlus, onglets, ouvrir, plaque, retour, rond } from './kit';
+import { auxSeparateurs, filet, ligneDeListe, separateur } from './listes';
+import { prose } from './pages';
 import { calque } from './paysage';
-import { ligne, rubrique } from './textes';
+import { poste } from './scene';
+import { de, ligne, rubrique } from './textes';
+import { etatDuNavire } from './trajet';
 
-const PLACES: Record<string, [number, number]> = {
-  vigie: [600, 20], mousse: [600, 150], capitaine: [245, 290], timonier: [415, 290], navigateur: [585, 290], artilleur: [755, 290],
-  cuisinier: [245, 430], chirurgien: [415, 430], chansonnier: [585, 430], repos: [755, 430],
-};
-const ACTIVITES: Record<string, [number, number]> = {
-  repos: [590, 150], 'commerce-opportunite': [245, 320], cartographie: [740, 260], 'entrainement-equipage': [550, 418],
-  'entretien-du-navire': [230, 445],
-};
+/** Le gabarit du bord. */
+export const BORD = {
+  cadres: [
+    { role: 'cartouche', ruban: '', zones: ['fenetre.corps'] },
+    { role: 'colonne-droite', ruban: 'Le bord', zones: ['fenetre.corps', 'fenetre.gestes'] },
+    { role: 'ouvrir-1', ruban: '', zones: ['exploration.gestes'] },
+  ],
+  socle: ['groupe.heros'], classe: 'lieu',
+} as const satisfies Gabarit;
 
-const cogue = `<svg aria-hidden="true" class="cogue" viewBox="0 0 1280 720">
+/** Ce que le kit écrit lui-même du bord. */
+const MOTS = { postes: 'Postes de bord', semaine: 'Activités de la semaine', onglet: 'La semaine', chacun: 'une Activité par héros', station: 'Station',
+  jouera: 'Ce que la journée jouera', marins: 'marins', jour: 'jour en mer', plafond: 'Plafond', revenir: 'Revenir à la traversée' };
+
+/** Ce que l'écran tient hors de la partie : le héros que l'on affecte, et sa station ouverte à la place du navire. */
+export interface TenueDuBord { membre?: string; station?: boolean }
+type Zones = Partial<ZonesDeLEcran>;
+type DuType<T extends Element['type']> = Extract<Element, { type: T }>;
+const elementsDe = <T extends Element['type']>(es: readonly Element[], type: T) => es.filter((e): e is DuType<T> => e.type === type);
+
+const HEROS = 'bord/heros/';
+const boutonsDe = (h: Entite, base: string): Bouton[] => elementsDe(h.elements, 'bouton').filter((b) => b.id.startsWith(base));
+const tenuPar = (h: Entite, base: string) => boutonsDe(h, base).find((b) => b.presse);
+/** Ce qui rend un poste ou une station au choix du jeu. */
+const LIBRE = 'libre';
+
+/** Les places de la scène, autour du mât, le centre et le haut de chacune, dans l'ordre de l'hôte ; ce qui n'y tient pas
+ *  se lit au panneau. */
+const PLACES_DU_PONT = {
+  postes: [[245, 290], [415, 290], [600, 20], [600, 150], [585, 290], [755, 290], [245, 430], [415, 430], [585, 430], [755, 430]],
+  semaine: [[590, 150], [245, 320], [740, 260], [550, 440], [230, 445]],
+} as const;
+
+/** Le poste ou l'Activité `b` du héros choisi à sa place du pont : ses tenants, ce qu'il demande, la place qu'un occupé
+ *  offre encore au héros choisi ; celui qu'il tient en lumière, un refusé fermé, sa raison au survol. */
+function auPont(b: Bouton, [x, y]: readonly [number, number], tenants: readonly Entite[], d: DessinsDeLHote): string {
+  const ferme = b.refus !== null;
+  const geste = ferme ? `${designe('bouton', b.id)}${apercuDe(b.apercu)} aria-disabled="true" data-bulle="${esc(b.refus)}"` : gesteDuBouton(b);
+  return poste({
+    nom: esc(b.libelle), sous: esc(b.exige ?? ''), icone: d.icone(b.dessin ?? 'navigation/repos'), ferme, vise: b.presse,
+    tenants: tenants.map((h) => d.portrait(h.id.slice(HEROS.length), 'moyen', b.presse)), ...(b.presse || ferme ? {} : { plus: d.icone('interface/ajouter') }),
+    attrs: `role="button" tabindex="0" ${geste}${b.presse ? ' aria-current="true"' : ''} data-mobile style="left:${x}px;top:${y}px"`,
+  });
+}
+
+type Nombre = Extract<Saisie, { type: 'saisieNombre' }>;
+/** Ce qu'un héros engage dans son Activité (`f`) : le nombre écrit ou réglé par ses ronds, qui se joue aussitôt, son
+ *  plafond et ce qui le borne. */
+function engagement(f: Formulaire, d: DessinsDeLHote): string {
+  const nombre = (s: Nombre) => saisieALaPlace(s, `<span>${esc(s.libelle)}</span>${moinsPlus(`<b class="chiffres"><input type="number" value="${s.valeur}" min="${s.min}" max="${s.max}" step="${s.pas}" aria-label="${esc(s.libelle)}"></b>`, {
+    dessins: { moins: d.icone('interface/retirer'), plus: d.icone('interface/ajouter') }, attrsMoins: `data-pas="${-s.pas}"`, attrsPlus: `data-pas="${s.pas}"`, moins: s.valeur > s.min, plus: s.valeur < s.max,
+  })}`);
+  const reglee = f.champs.find((c): c is Nombre => c.type === 'saisieNombre');
+  return `<form class="engagement" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit">${f.champs.map((c) => (c.type === 'saisieNombre' ? nombre(c) : saisie(c))).join('')}</form>
+    ${reglee ? ligne({ libelle: MOTS.plafond, valeur: String(reglee.max), format: 'nombre' }) : ''}${(f.limites ?? []).map((p) => ligne({ libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), format: 'nombre' })).join('')}`;
+}
+
+/** L'écran du bord sur ses zones `z` (`BORD`), l'`avis` de l'hôte en tête de son panneau, sur le `decor` que l'hôte peint. */
+export function bord(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', membre, station = false }: TenueDuBord & { avis?: string; decor?: string } = {}): string {
+  const corps = elementsDe(z['fenetre.corps'] ?? [], 'entite'), navire = corps.find((e) => e.id === 'bord/navire');
+  const membres = corps.filter((e) => e.id.startsWith(HEROS)), choisi = membres.find((h) => h.id === HEROS + membre) ?? membres[0];
+  if (!navire || !choisi) return '';
+  const semaine = boutonsDe(choisi, 'activite/').length > 0, base = semaine ? 'activite/' : 'poste/';
+  const offerts = boutonsDe(choisi, base).filter((b) => b.id !== base + LIBRE), places = PLACES_DU_PONT[semaine ? 'semaine' : 'postes'];
+  const puces = elementsDe(navire.elements, 'puce'), valeur = (id: string) => puces.find((p) => p.id === id)?.valeur;
+  const marins = valeur('marins'), jour = valeur('jour');
+  const surnom = esc(choisi.nom.split(' ')[0]);
+  const enTexte = (b: Bouton) => bouton({ ...b, focus: b.presse, detail: b.presse ? null : b.detail }, d, 'petite');
+  const horsDuPont = offerts.slice(places.length).map(enTexte).join('');
+  const auChoixDuJeu = (cle: string) => boutonsDe(choisi, cle).filter((b) => b.id === cle + LIBRE)
+    .map((b) => plaque(esc(b.libelle), `${gesteDuBouton(b)} aria-pressed="${b.presse}"`, { armee: b.presse, fermee: b.refus !== null, titre: esc(b.refus ?? '') })).join('');
+
+  const duNavire = () => ({
+    corps: `${avis}${etatDuNavire(puces)}${horsDuPont ? `<div class="au-bord">${horsDuPont}</div>` : ''}${navire.jouera?.length ? `${filet({ fondu: true })}${rubrique({ texte: MOTS.jouera })}
+    ${navire.jouera.map((p) => ligneDeListe({ marque: rond(d.icone(p.icone ?? 'navigation/des'), esc(p.libelle), '', 'menu', { arme: true, marque: true }), nom: esc(p.libelle), precision: auxSeparateurs(p.valeur ?? '') })).join('')}` : ''}`,
+    geste: auChoixDuJeu('poste/'),
+  });
+  const deLaStation = () => {
+    const stations = boutonsDe(choisi, 'station/').filter((b) => b.id !== 'station/' + LIBRE), tenue = stations.find((b) => b.presse);
+    return { liste: true, geste: auChoixDuJeu('station/'),
+      corps: `${avis}<div class="au-bord">${stations.map(enTexte).join('')}</div>${tenue?.detail ? prose([tenue.detail], 'station', { table: d.table }) : ''}` };
+  };
+  const deLaSemaine = () => ({
+    corps: `${avis}${horsDuPont ? `<div class="au-bord">${horsDuPont}</div>` : ''}${membres.flatMap((h) => {
+      const engages = elementsDe(h.elements, 'formulaire');
+      return engages.length ? [`${rubrique({ texte: [esc(tenuPar(h, base)?.libelle ?? ''), esc(h.nom.split(' ')[0])].filter(Boolean).join(separateur()) })}${engages.map((f) => engagement(f, d)).join('')}`] : [];
+    }).join(filet({ fondu: true }))}`,
+    geste: dessinerLesElements(z['fenetre.gestes'] ?? [], d),
+  });
+  const tetes = semaine ? [MOTS.onglet] : [BORD.cadres[1].ruban, `${MOTS.station} ${de(surnom)}`];
+  const ouverte = station && !semaine ? 1 : 0;
+  const dossier = (z['exploration.gestes'] ?? []).find((b) => b.place === 'ecrans');
+  const dit = (h: Entite) => {
+    const bordee = membres.find((m) => m.id === `bord/${h.id}`), [tenu, aLaStation] = bordee ? [tenuPar(bordee, base), tenuPar(bordee, 'station/')] : [];
+    const texte = [tenu?.libelle, aLaStation?.id === 'station/' + LIBRE ? '' : aLaStation?.libelle].filter(Boolean).join(' · ');
+    return { choisi: bordee === choisi, attrs: bordee ? `data-bord-heros="${esc(bordee.id.slice(HEROS.length))}"` : '', ...(texte ? { dit: { texte: esc(texte) } } : {}) };
+  };
+  return `<div class="bord-du-navire">${ecran({
+    nom: semaine ? MOTS.semaine : MOTS.postes, classe: BORD.classe, decor: '',
+    cadres: [
+      decor,
+      cartoucheAuTitre({ icone: d.icone('nautique/cordage'), nom: semaine ? MOTS.semaine : MOTS.postes, cle: 'titre', attrs: 'id="titre" data-piece="cartouche"',
+        sous: [[esc(navire.nom), !semaine && marins && `${esc(marins)} ${MOTS.marins}`, jour && `${esc(jour)}${jour === '1' ? 'ᵉʳ' : 'ᵉ'} ${MOTS.jour}`].filter(Boolean).join(separateur()), ...(semaine ? [MOTS.chacun] : [])] }),
+      `<div class="au-pont" data-zone="fenetre.corps">${offerts.slice(0, places.length).map((b, k) => auPont(b, places[k], membres.filter((h) => tenuPar(h, base)?.id === b.id), d)).join('')}</div>`,
+      cadre(colonneAuxPlaces('colonne-droite', semaine ? deLaSemaine() : ouverte ? deLaStation() : duNavire()), {
+        fond: 'bois', tete: onglets(tetes.map((t, k) => [`onglet-${k + 1}`, t]), `onglet-${ouverte + 1}`, { place: (id) => aLaPlace('colonne-droite', id, 'onglets') }),
+        attrs: `id="bord" data-piece="colonne-droite" ${place(CADRES['colonne-droite'])}` }),
+      dossier ? ouvrir(esc(dossier.libelle), d.icone(dossier.icone ?? 'nautique/coque'), `data-piece="ouvrir-1" ${place(CADRES['ouvrir-1'])} ${gesteDuBouton(dossier)}`) : '',
+      bandeauDesHeros(z['groupe.heros'] ?? [], d, '', dit),
+      semaine ? '' : retour(MOTS.revenir, d.icone('scenario/voyage'), `data-piece="retour" ${place(CADRES.retour)} data-bord="retour"`),
+    ].join(''),
+  })}</div>`;
+}
+
+const COGUE = `<svg aria-hidden="true" class="cogue" viewBox="0 0 1280 720">
   <defs><linearGradient id="ombreVoileBord"><stop stop-color="#000" stop-opacity=".5"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient></defs>
   <g transform="translate(602 540) scale(1.2)">
     <path d="M-250 -60c20 50 60 76 110 80h250c60-4 110-40 140-96l-60 14h-380z" fill="#07050a"/>
@@ -32,76 +146,11 @@ const cogue = `<svg aria-hidden="true" class="cogue" viewBox="0 0 1280 720">
     <path d="M246 -86l90 -34 2 5-88 36z" fill="#07050a"/>
     <path d="M-250 -42h390" stroke="#3b2a1c" stroke-width="2" opacity=".8"/>
   </g></svg>`;
+/** Le navire vu de travers sur la mer du soir, sous les postes. */
+const decorDuBord = (d: DessinsDeLHote): string => `<div class="mer-du-bord">${calque(d.paysage(['ciel-soir', 'relief-mer', 'voile-coins']))}${COGUE}</div>`;
 
-const idDe = (h: Entite) => h.id.slice('bord/heros/'.length);
-const boutons = (h: Entite, base: string) => h.elements.filter((e): e is Bouton => e.type === 'bouton' && e.id.startsWith(base));
-const choisi = (h: Entite, base: string) => boutons(h, base).find((b) => b.presse);
-const valeur = (h: Entite, id: string) => h.elements.flatMap((e) => e.type === 'puce' && e.id === id ? [e.valeur] : [])[0];
-
-type ZonesDuBord = Pick<ZonesDeLEcran, 'fenetre.corps' | 'fenetre.gestes' | 'groupe.heros'>;
-
-export function bordDuNavire(z: ZonesDuBord, d: DessinsDeLHote, disposition: string, avis: string, membre = ''): string {
-  const semaine = disposition === 'activitesEnMer';
-  if (!semaine && disposition !== 'postesDeBord') return '';
-  const membres = z['fenetre.corps'].filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('bord/heros/'));
-  const navire = z['fenetre.corps'].find((e) => e.id === 'bord/navire');
-  const actif = membres.find((h) => idDe(h) === membre) ?? membres[0];
-  const base = semaine ? 'activite/' : 'poste/';
-  if (navire?.type !== 'entite' || !actif || !boutons(actif, base).length) return '';
-  const titre = semaine ? 'Activités de la semaine' : 'Postes de bord';
-  const jour = valeur(navire, 'jour');
-  const sous = [navire.nom, valeur(navire, 'marins') + ' marins', ...(jour ? ['jour ' + jour] : [])].join(' · ');
-  const entete = cartoucheAuTitre({ icone: d.icone('voyage/ancre'), nom: titre, sous: esc(sous) });
-  const ocean = d.paysage(['ciel-soir', 'relief-mer', 'voile-coins']);
-  const decor = `<div class="mer-du-bord">${calque(ocean)}${cogue}</div>`;
-  const placeDuPoste = (b: Bouton) => {
-    const id = b.id.slice(base.length);
-    const pos = (semaine ? ACTIVITES : PLACES)[id];
-    if (!pos) return '';
-    const occupants = membres.filter((h) => choisi(h, base)?.id === b.id);
-    const noms = occupants.map((h) => h.nom).join(', ');
-    const affectation = occupants.length ? `<span class="tenants">${esc(noms)}</span>` : '';
-    const competence = actif.elements.find((e) => e.id === 'competence/' + id);
-    const texte = competence?.type === 'ligne' ? competence.texte : '';
-    const largeur = semaine ? 218 : 158;
-    const aide = [b.refus ?? b.detail, noms].filter(Boolean).join(' · ');
-    return `<div class="poste-du-bord" ${place([pos[0] - largeur / 2, pos[1], largeur, 108])}>
-      ${plaque(`<b class="gothique">${esc(b.libelle)}</b>${texte ? `<small>${esc(texte)}</small>` : ''}${affectation}`,
-        gesteDuBouton(b) + ` aria-pressed="${b.presse}"`, { taille: 'petite', armee: b.presse, fermee: b.refus !== null, titre: esc(aide) })}</div>`;
-  };
-  const postes = boutons(actif, base);
-  const pont = `<div class="postes-du-bord">${postes.map(placeDuPoste).join('')}</div>`;
-  const restant = postes.filter((b) => !(semaine ? ACTIVITES : PLACES)[b.id.slice(base.length)]);
-  const selection = choisi(actif, base);
-  const billet = cadreA([25, 123, 385, 166], rubrique({ texte: esc(actif.nom) })
-    + (selection ? `<strong>${esc(selection.libelle)}</strong>` : '')
-    + `<p>${esc(selection?.detail ?? (semaine ? 'Une activité par héros.' : 'Choisissez un héros puis son poste.'))}</p>`, { classe: 'billet-du-bord' });
-  const stats = navire.elements.flatMap((e) => e.type === 'puce' && !['jour', 'marins'].includes(e.id)
-    ? [ligne({ libelle: esc(e.libelle), valeur: esc(e.valeur ?? '') })] : []).join('');
-  const stations = boutons(actif, 'station/');
-  const station = choisi(actif, 'station/');
-  const panneau = semaine ? membres.map((h) => {
-    const choix = choisi(h, base);
-    const formulaires = h.elements.filter((e) => e.type === 'formulaire');
-    return rubrique({ texte: esc(h.nom + ' · ' + (choix?.libelle ?? '')) })
-      + formulaires.map((f) => {
-        const nombre = f.champs.find((c) => c.type === 'saisieNombre');
-        return dessinerLesElements([f], d) + (nombre ? ligne({ libelle: 'Plafond', valeur: nombre.max + ' CO' }) : '');
-      }).join('');
-  }).join('') + `<div data-zone="fenetre.gestes">${dessinerLesElements(z['fenetre.gestes'].filter((e) => e.id.startsWith('fenetreValider')), d)}</div>`
-    : `<div class="stations">${stations.map((b) => bouton({ ...b, focus: b.presse, detail: b.presse ? null : b.detail }, d)).join('')}</div>
-      ${station?.detail ? `<p>${esc(station.detail)}</p>` : ''}
-      <details class="dossier-du-navire"><summary>Dossier du navire</summary>${stats}</details>`;
-  const droite = cadreA(CADRES['colonne-droite'], avis + panneau + dessinerLesElements(restant, d),
-    { fond: 'bois', classe: 'registre-du-bord', ruban: semaine ? 'La semaine' : 'Station · ' + esc(actif.nom) });
-  const cartes = membres.map((h) => {
-    const fiche = z['groupe.heros'].find((e) => e.id === 'heros/' + idDe(h));
-    const sousTitre = fiche?.elements.find((e) => e.id === 'carriere');
-    const situation = [choisi(h, base)?.libelle, choisi(h, 'station/')?.libelle].filter(Boolean).join(' · ');
-    return `<div>${carte({ nom: esc(h.nom), attrs: `data-bord-heros="${esc(idDe(h))}"`, choisie: h === actif,
-      portrait: d.portrait(idDe(h)), sous: sousTitre?.type === 'ligne' ? esc(sousTitre.texte) : '',
-      corps: dessinerLesElements(fiche?.elements.filter((e) => e.type === 'jauge') ?? [], d) + esc(situation) })}</div>`;
-  });
-  const sortie = semaine ? '' : retour('Revenir à la traversée', d.icone('interface/revenir'), `${place(CADRES.retour)} data-bord="retour"`);
-  return `<div class="le-bord">${ecran({ nom: titre, cadres: decor + entete + pont + billet + droite + sortie, socle: { cartes } })}</div>`;
+/** Le bord que tient le panneau `disposition` de l'hôte : la semaine en mer, ou les postes que la page ouvre (`postes`) ;
+ *  vide pour tout autre. */
+export function bordDuPanneau(z: Zones, d: DessinsDeLHote, disposition: string, avis: string, { postes = false, ...tenue }: TenueDuBord & { postes?: boolean } = {}): string {
+  return disposition === 'activitesEnMer' || postes ? bord(z, d, { ...tenue, avis, decor: decorDuBord(d) }) : '';
 }

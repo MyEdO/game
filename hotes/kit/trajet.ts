@@ -132,8 +132,9 @@ const issuesDeLaCourse = ({ course: { issues: [aZero, auMax] }, max }: Course): 
 /** La frise de la Distance, de ce qui la clôt à zéro à ce qui la clôt au maximum. */
 const friseDeLaCourse = (c: Course): string => frise({ part: c.courant / c.max, bornes: issuesDeLaCourse(c), trace: '#f3dc93', danger: true, reste: `${MOTS.distance} <b class="gothique">${c.courant}</b>` });
 
-/** L'état du navire (`bord/navire`) : chaque puce en ligne, celle qui se mesure (`part`) sur sa jauge, en deux colonnes. */
-export const etatDuNavire = (puces: readonly Puce[]): string => `<div class="etat-du-navire">${puces.map((p) => ligne({
+/** L'état du navire (`bord/navire`) : chaque puce en ligne, celle qui se mesure (`part`) sur sa jauge, en deux colonnes ;
+ *  le jour et les marins se lisent au cartouche. */
+export const etatDuNavire = (puces: readonly Puce[]): string => `<div class="etat-du-navire">${puces.filter((p) => p.id !== 'jour' && p.id !== 'marins').map((p) => ligne({
   libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), format: 'nombre',
   ...(p.part === undefined ? {} : { variante: 'mesure', dessous: jauge(p.part, { teinte: 'or', taille: 'forte' }) }),
 })).join('')}</div>`;
@@ -259,7 +260,7 @@ export function fenetreDuTest(t: Testeur, ts: readonly Testeur[], z: Zones, arre
   const corps = z['fenetre.corps'] ?? [], { jet } = t, enBande = ts.length > 1;
   const enjeux = jet.poste?.enjeux ?? [];
   const phrase = arret?.nomme ? '' : texteDe(corps, 'voyage/enjeu') || texteDe(corps, 'cascade/enjeu');
-  const sur = arret ? [arret.titre, arret.jour].filter(Boolean).join(' · ') : jet.poste?.nom ?? '';
+  const sur = arret ? [arret.titre, arret.jour].filter(Boolean).join(' · ') : enjeux.length || phrase ? jet.poste?.nom ?? '' : '';
   const suivants = (z['fenetre.gestes'] ?? []).map((g) => (enBande && g.type === 'bouton' && g.id === 'jetLancer@cascade*' ? { ...g, libelle: MOTS.suite, detail: MOTS.suiteDetail } : g));
   return fenetreDeCombat({
     'fenetre.titre': [ligneDit('titre', (!arret?.nomme && textesDe(z['fenetre.etape'])) || (enBande && textesDe(z['fenetre.titre'])) || jet.libelle)],

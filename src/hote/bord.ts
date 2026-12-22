@@ -1,7 +1,8 @@
 /** Le bord et la semaine. Chaque rangée appartient à un héros et conserve ses propres bornes. MyEdO/game#5236. */
 import { t } from '../i18n';
-import { bordEnVue, type Jeu } from '../noyau/index';
-import { bouton, ligne, puce, type Element, type Entite, type Formulaire, type Saisie } from './elements';
+import { avecSigne } from '../lib/avecSigne';
+import { bordEnVue, coeurDeLaPartie, libelleDeDifficulte, type Jeu } from '../noyau/index';
+import { bouton, ligne, puce, type Apercu, type Element, type Entite, type Formulaire, type Saisie } from './elements';
 import { NOM_DE_VERBE } from './verbes.generated';
 
 const entite = (id: string, nom: string, elements: Element[]): Entite => ({ type: 'entite', id: 'bord/' + id, nom, elements, ton: 'neutre' });
@@ -9,17 +10,41 @@ const entite = (id: string, nom: string, elements: Element[]): Entite => ({ type
 const MORAL_ENTIER = 100;
 const fixe = (nom: string, valeur: string): Saisie => ({ type: 'fixe', nom, id: nom, valeur, optionnel: false });
 
+type VueDuBord = NonNullable<ReturnType<typeof bordEnVue>>;
+type RoleABord = VueDuBord['roles'][number];
+type Activite = VueDuBord['heros'][number]['activites'][number];
+
+/** Un rôle au survol : sa Compétence, les Tests d'équipage où il compte double (MDG 14 l.21), ses tâches. */
+const apercuDuRole = (r: RoleABord): Apercu => ({
+  nom: r.label, nature: t(r.essentiel.length ? 'ecran.bord.roleEssentiel' : 'ecran.bord.role'), ...(r.desc ? { texte: r.desc } : {}),
+  lignes: [{ nom: t('codex.fiche.competence'), valeur: r.competence }, ...(r.essentiel.length
+    ? [{ nom: t('ecran.bord.testDEquipage'), valeur: r.essentiel.join(', ') }, { nom: t('ecran.bord.sesDR'), valeur: t('ecran.bord.comptentDouble') }] : [])],
+});
+/** Une Activité au survol : le total de son Test étendu et ce que rend chacun de ses paliers, ou ce que valent ses issues. */
+function apercuDeLActivite({ libelle, desc, etendu }: Activite): Apercu {
+  if (!etendu) return { nom: libelle, ...(desc ? { texte: desc } : {}) };
+  return { nom: libelle, nature: t('jet.testEtendu'), lignes: [
+    { nom: t('ecran.bord.aAtteindre'), valeur: t('ecran.bord.enTentatives', { dr: etendu.drCible, n: etendu.tentatives }) },
+    ...etendu.paliers.map((p) => {
+      const issue = t(p.reussite ? 'ecran.bord.succes' : 'ecran.bord.echec');
+      return { nom: p.ecart === null ? issue : t('ecran.bord.deDR', { issue, dr: p.ecart }), valeur: t('ecran.bord.mise', { pct: avecSigne(p.pct) }) };
+    }),
+  ] };
+}
+
 export function bord(etat: Jeu, semaine: boolean, jour: number | null): Entite[] {
   const b = bordEnVue(etat, semaine);
   if (!b) return [];
-  const navire = entite('navire', b.nom, [
+  const demande = ({ valeur, test }: Activite) => (valeur === null ? t('ecran.bord.semainePasse')
+    : test ? `${test.competence} · ${libelleDeDifficulte(test.difficulte, coeurDeLaPartie(b.catalogue))}` : null);
+  const navire: Entite = { ...entite('navire', b.nom, [
     ...(jour === null ? [] : [puce('jour', t('ecran.bord.jour'), String(jour))]),
     puce('marins', t('ecran.bord.marins'), String(b.marins)),
     { ...puce('coque', t('ecran.escale.coque'), `${b.coque.current} / ${b.coque.max}`), part: b.coque.current / Math.max(1, b.coque.max) },
     { ...puce('moral', t('ecran.bord.moral'), String(b.moral)), part: b.moral / MORAL_ENTIER },
-    ...(b.eau == null ? [] : [puce('eau', t('ecran.escale.reserve'), String(b.eau))]),
-    ...(b.vivres == null ? [] : [puce('vivres', t('ecran.escale.rations'), String(b.vivres))]),
-  ]);
+    ...(b.eau == null ? [] : [puce('eau', t('ecran.bord.eau'), t('ecran.bord.litres', { n: b.eau.toLocaleString('fr') }))]),
+    ...(b.vivres == null ? [] : [puce('vivres', t('ecran.bord.vivres'), t('ecran.bord.rations', { n: b.vivres.toLocaleString('fr') }))]),
+  ]), ...(b.journee.length ? { jouera: b.journee.map((j) => ({ ...puce('jouera/' + j.id, j.nom, `${j.tenants.join(', ') || j.role} · ${j.competence}`), icone: j.icone })) } : {}) };
   const membres = b.heros.map((h) => {
     const poste = (id: string | null, label: string, station = false) => bouton(
       (station ? 'station/' : 'poste/') + (id ?? 'libre'), label,
@@ -29,17 +54,18 @@ export function bord(etat: Jeu, semaine: boolean, jour: number | null): Entite[]
       ...h.activites.map((a) => ({
         ...bouton('activite/' + (a.valeur ?? 'repos'), a.libelle,
           { type: NOM_DE_VERBE.fenetreChoisir, args: ['activitesEnMer', 'activite', a.valeur, h.id] }, a.presse, a.refus),
-        detail: a.desc ?? null,
+        detail: a.desc ?? null, apercu: apercuDeLActivite(a), dessin: a.icone ?? b.repos.icon, exige: demande(a) ?? undefined,
       })),
       ...h.quantites.map(({ axe, libelle, bornes, courant }): Formulaire => ({
         type: 'formulaire', verbe: NOM_DE_VERBE.fenetreChoisir, id: axe + '/' + h.id, libelle, focus: false, refus: null,
         champs: [fixe('fenetre', 'activitesEnMer'), fixe('axe', axe),
           { type: 'saisieNombre', nom: 'valeur', id: 'valeur', ton: 'neutre', libelle, ...bornes, pas: bornes.pas ?? 1, valeur: courant, optionnel: false },
           fixe('pid', h.id)],
+        ...(axe === 'investir' ? { limites: [puce('encLibre', t('ecran.bord.encLibre'), String(b.encLibre))] } : {}),
       })),
     ] : [
-      ...b.roles.flatMap((r) => [{ ...poste(r.id, r.label), detail: r.desc ?? null }, ligne('competence/' + r.id, r.competence)]),
-      poste(b.repos.id, b.repos.label), poste(null, t('ecran.bord.automatique')),
+      ...b.roles.flatMap((r) => [{ ...poste(r.id, r.label), detail: r.desc ?? null, apercu: apercuDuRole(r), dessin: r.icone, exige: r.competence }, ligne('competence/' + r.id, r.competence)]),
+      { ...poste(b.repos.id, b.repos.label), dessin: b.repos.icon, exige: t('ecran.bord.aucunRole') }, poste(null, t('ecran.bord.automatique')),
       ...b.stations.map((s) => ({ ...poste(s.id, s.label, true), detail: s.desc ?? null })),
       poste(null, t('ecran.bord.sansStation'), true),
     ];

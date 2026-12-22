@@ -43,8 +43,6 @@
     'identite/pied': [19, 389, 284, 126],
     /* les onglets de la progression : cinq places, comme ceux des sections d'un dossier */
     ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`progression-droite/onglet-${k + 1}`, Kit.PLACES[`sections/onglet-${k + 1}`]])),
-    /* les onglets du panneau de bord : le bord, la station du héros choisi */
-    'colonne-droite/onglet-1': [8, -18, 160, 32], 'colonne-droite/onglet-2': [174, -18, 160, 32],
   };
   /* le rect d'une place dans la page, au relevé `place` de `rendre.mjs` : sa ligne, depuis le fond que la ligne de son
      cadre lui donne (le rect de `Kit.CADRES`, moins le bois) */
@@ -254,12 +252,6 @@
   const recitDu = (r) => `<div id="recit" data-piece="recit">${Kit.rubrique({ texte: echapper(r.rubrique) })}<p class="ombre" data-texte="recit">${echapper(r.texte)}</p></div>`;
 
   /* ───────── le voyage ───────── */
-  /* l'état du navire : sa coque et le Moral en jauges, son eau douce, ses vivres, sur deux colonnes que la colonne
-     montre entières */
-  const milliers = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
-  const etatDuNavire = (n) => `<div class="etat-du-navire">${Kit.ligne({ libelle: 'Coque', valeur: `${n.coque.blessures} / ${n.coque.max}`, variante: 'mesure', format: 'nombre', dessous: Kit.jauge(n.coque.blessures / n.coque.max, { teinte: 'or', taille: 'forte' }) })}
-    ${Kit.ligne({ libelle: 'Moral', valeur: n.moral, variante: 'mesure', format: 'nombre', dessous: Kit.jauge(n.moral / 100, { teinte: 'or', taille: 'forte' }) })}
-    ${Kit.ligne({ libelle: 'Eau douce', valeur: `${milliers(n.eau)} L`, format: 'nombre' })}${Kit.ligne({ libelle: 'Vivres', valeur: pluriel(n.vivres, 'ration'), format: 'nombre' })}</div>`;
   /* le décor de la journée : la route devant le pont effondré, le Reik et son barrage, la mer et la cogue (à vapeur, au
      loin) ; le haut assombri sous le récit, le tout sous l'arrêt */
   const peindreLeVoyage = (v) => {
@@ -271,32 +263,6 @@
     fermer();
   };
 
-  /* le bord : les postes autour du mât, le billet du poste survolé ; à droite le navire et ce que la journée jouera, ou la
-     semaine et ses Activités ; la station du héros choisi sous le dossier à ouvrir */
-  const PICTO_DU_JEU = { progression: 'couronne', orientation: 'etoile', entretien: 'cordage' };
-  const billetDuBord = (b, postes) => {
-    const p = postes.find((x) => x.id === b.poste), [cx, y] = PLACES_DES_POSTES.bord[b.poste], gauche = Math.max(24, cx - 150);
-    const lignes = b.role === 'role'
-      ? [['Compétence', echapper(b.competence)], ['Test d’équipage', echapper(b.test)], ...(b.essentiel ? [['Ses DR', 'comptent double']] : [])]
-      : [['À atteindre', `${b.aCumuler} DR en ${b.tentatives} tentatives`], ...b.issues.map((i) => [echapper(i.issue), echapper(i.effet)])];
-    return `<div id="billet-du-bord">${apercuSurvole({ nom: echapper(p.nom), nature: b.role === 'etendu' ? 'Test étendu' : b.essentiel ? 'Rôle essentiel' : 'Rôle', vers: 'bas',
-      style: `left:${gauche}px;top:${y - 14}px;translate:0 -100%;--pointe:${cx - gauche - 8}px`, corps: Kit.tableDApercu(lignes.map(([l, v]) => Kit.ligne({ libelle: l, valeur: v, variante: 'tabulaire' })).join('')) })}</div>`;
-  };
-  /* le bord, et en onglet la station du héros choisi */
-  const panneauDuBord = (b, s) => Kit.cadre(Kit.colonneAuxPlaces('colonne-droite', { liste: !!s, corps: s ? `<div class="stations">${s.stations.map((n, k) => Kit.plaque(echapper(n), '', { armee: k === s.tenue, taille: 'petite' })).join('')}</div>
-    <p data-texte="station">${echapper(s.texte)}</p>` : `${etatDuNavire(b.etat)}${Kit.filet({ fondu: true })}${Kit.rubrique({ texte: 'Ce que la journée jouera' })}
-    ${b.jouera.map((j) => Kit.ligneDeListe({ marque: Kit.rond(dessin(PICTO_DU_JEU[j.id]), echapper(j.nom), '', 'menu', { arme: true, marque: true }), nom: echapper(j.nom), precision: `${'qui' in j.par ? prenomDe(j.par.qui) : echapper(j.par.tenants)}${Kit.separateur()}${echapper(j.competence)}` })).join('')}` }), { fond: 'bois', tete: ongletsAuxPlaces(['Le bord', ...(s ? [`Station ${Kit.de(prenomDe(s.qui))}`] : [])], s ? `Station ${Kit.de(prenomDe(s.qui))}` : 'Le bord', 'colonne-droite'), classe: 'bord', attrs: pose('bord', { piece: 'colonne-droite' }) });
-  const semaineDu = (s, postes) => Kit.cadre(Kit.colonneAuxPlaces('colonne-droite', { corps: s.activites.map((a) => `${Kit.rubrique({ texte: `${echapper(postes.find((p) => p.id === a.poste).nom)}${Kit.separateur()}${prenomDe(a.qui)}` })}
-    <div class="reglage"><span>${echapper(a.reglage.libelle)}</span>${Kit.moinsPlus(`<b class="chiffres">${prix(a.reglage.valeur)}</b>`, { ...REGLAGE, moins: a.reglage.valeur > 0 })}</div>
-    ${a.plafond === undefined ? '' : Kit.ligne({ libelle: 'Plafond', valeur: prix(a.plafond), format: 'nombre' })}${a.encLibre === undefined ? '' : Kit.ligne({ libelle: 'Enc libre du navire', valeur: a.encLibre, format: 'nombre' })}`).join(Kit.filet({ fondu: true })),
-    geste: Kit.plaque(echapper(s.action), '', { armee: true }) }), { fond: 'bois', tete: ongletsAuxPlaces(['La semaine'], 'La semaine', 'colonne-droite'), classe: 'bord semaine', attrs: pose('bord', { piece: 'colonne-droite' }) });
-  const leBord = (b) => [
-    Kit.cartouche({ icone: dessin('cordage'), nom: echapper(b.titre.nom), sous: [[echapper(b.titre.navire), b.titre.marins && pluriel(b.titre.marins, 'marin'), jourDe(b.titre.jourEnMer, 'bord')].filter(Boolean).join(Kit.separateur()), b.titre.regle && echapper(b.titre.regle)], taille: 'titre', cle: 'titre', attrs: AU_TITRE }),
-    postesDu(b.postes, 'bord'), ...(b.billet ? [billetDuBord(b.billet, b.postes)] : []),
-    ...(b.bord ? [panneauDuBord(b.bord, b.station)] : []), ...(b.semaine ? [semaineDu(b.semaine, b.postes)] : []),
-    ...(b.ouvrir ? [Kit.ouvrir(echapper(b.ouvrir), dessin('coque'), 'data-piece="ouvrir-1"')] : []),
-    bandeauDu(b.groupe), Kit.retour(echapper(b.retour), dessin('route'), 'data-piece="retour"'), coinsHorsCombat(),
-  ];
   /* le navire du bord, vu de travers, sous l'interface */
   const peindreLeBord = () => {
     toile().innerHTML = `${D.mer({ navire: false })}${D.cogue(810, 640, 1.4, {})}`;
@@ -354,8 +320,6 @@
     const a = Math.abs(n), co = Math.floor(a / 240), p = Math.floor((a % 240) / 12), sc = a % 12;
     return `${n < 0 ? '−' : ''}${[co && `${String(co).replace(/\B(?=(\d{3})+$)/g, ' ')} CO`, p && `${p}/–`, sc && `${sc} sc`].filter(Boolean).join(' ') || '0'}`;
   };
-  /* le prénom d'un héros du groupe, ou d'un combattant que la fenêtre nomme */
-  const prenomDe = (id) => echapper((etat.groupe?.find((h) => h.id === id) ?? etat.combattants[id]).nom.split(' ')[0]);
   const PICTO_DU_TEMPS = { gel: 'flocon', beau: 'soleil', vent: 'vent' };
   /* le cartouche du lieu : son nom, sa date et ce qu'on y vit, son temps en troisième ligne */
   const titreDuLieu = (t, icone) => Kit.cartouche({ icone: dessin(icone), nom: echapper(t.nom), taille: 'titre', cle: 'titre', attrs: AU_TITRE,
@@ -366,17 +330,6 @@
     negoce: 'ballot', chantier: 'marteau', recrutement: 'equipage', avitaillement: 'tonneau', entrepot: 'ballot', marins: 'equipage', avitailleur: 'tonneau',
   };
   const railDu = (r) => rail(echapper(r.titre), r.services.map((s) => [PICTO_DU_SERVICE[s.id], echapper(s.nom), s.id === r.ouvert]), echapper(r.pied));
-  /* les postes de la scène, chacun sur sa place du décor : son centre, son haut */
-  const PLACES_DES_POSTES = {
-    /* le bord : les rôles autour du mât, la vigie en tête ; les Activités de la semaine */
-    bord: {
-      vigie: [600, 20], mousse: [600, 150], capitaine: [245, 290], timonier: [415, 290], navigateur: [585, 290], artilleur: [755, 290],
-      cuisinier: [245, 430], chirurgien: [415, 430], chansonnier: [585, 430], repos: [755, 430],
-      aucune: [590, 150], commerce: [245, 320], cartographie: [740, 260], entrainement: [550, 440],
-    },
-  };
-  const postesDu = (postes, decor) => `<div>${postes.map((p) => { const [cx, y] = PLACES_DES_POSTES[decor][p.id];
-    return poste(cx, y, { nom: `${echapper(p.nom)}${p.refus && p.survol ? raison(echapper(p.refus)) : ''}`, sous: `${echapper(p.sous)}${p.prix === undefined ? '' : `${Kit.separateur()}${prix(p.prix)}`}`, icone: PICTO_DU_ROLE[p.id], heros: p.tenants ?? [], plus: !!p.place, ferme: !!p.refus, vise: !!p.vise, piece: `poste ${p.id}` }); }).join('')}</div>`;
   /* ───────── les soins ───────── */
   /* les soins au kit ; le rail des services du quartier s'il en a un, peint entre le cartouche et le praticien */
   const soins = (s) => poserAuKit(s).map((p) => (s.rail ? p.replace(/(?=<\w+[^>]*data-piece="praticien")/, () => railDu(s.rail)) : p));
@@ -499,6 +452,12 @@
     if (e.type === 'entite' && b.dataset.apercu) {
       const a = JSON.parse(b.dataset.apercu), k = [...t.content.querySelectorAll('.case-du-heros')].indexOf(b);
       t.content.querySelector('.scene-fixe').insertAdjacentHTML('beforeend', `<div data-survol>${apercuSurvole({ nom: echapper(a.nom), nature: echapper(a.nature), vers: 'bas', corps: a.corps, style: `left:${160 + 240 * k + 24}px;bottom:166px;--pointe:60px` })}</div>`);
+      return t.innerHTML;
+    }
+    /* ce que demande un poste de la scène, en aperçu au-dessus de lui */
+    if (b.matches('.poste') && b.dataset.apercu) {
+      const a = JSON.parse(b.dataset.apercu), [cx, y] = [parseFloat(b.style.left), parseFloat(b.style.top)], gauche = Math.max(24, cx - 150);
+      t.content.querySelector('.scene-fixe').insertAdjacentHTML('beforeend', `<div data-survol>${apercuSurvole({ nom: echapper(a.nom), nature: echapper(a.nature), vers: 'bas', corps: Kit.lignesDApercu(a.lignes), style: `left:${gauche}px;top:${y - 14}px;translate:0 -100%;--pointe:${cx - gauche - 8}px` })}</div>`);
       return t.innerHTML;
     }
     if (e.type === 'entite') {
@@ -630,7 +589,7 @@
     route: VOYAGE,
     fleuve: VOYAGE,
     traversee: VOYAGE,
-    bord: { ...ROUTE, scripts: VOYAGE.scripts, poser: leBord, tracer: peindreLeBord },
+    bord: { ...VOYAGE, feuilles: [...VOYAGE.feuilles, '../../../../kit/bord.css'], tracer: peindreLeBord },
     mer: CHASSE,
     foret: CHASSE,
     champ: { ...ROUTE, poser: bataille },

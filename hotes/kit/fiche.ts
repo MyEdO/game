@@ -353,7 +353,7 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   const prises = Object.values(sections.places).flatMap((p) => elementsDeLaPlace(p, z));
   const autres = toutes.filter((e) => !prises.includes(e));
   const ouverte = toutes.find((e) => e.id === o.pressee) ?? placees[0]?.[1] ?? toutes[0];
-  const ancre = (id: string) => (autres.length ? 'data-onglet="partage"' : aLaPlace('sections-du-heros', Object.keys(sections.places)[placees.findIndex(([, e]) => e.id === id)], 'ficheDuHeros', [21, -18]));
+  const ancre = (id: string) => (autres.length ? 'data-onglet="partage"' : aLaPlace('sections-du-heros', Object.keys(sections.places)[placees.findIndex(([, e]) => e.id === id)], 'ficheDuHeros'));
   const tetes: [string, string][] = [...placees.map(([, e]) => e), ...autres].map((e) => [e.id, esc(e.nom)]);
   const objet = z['fiche.objet']?.[0];
   const rendu = PAGES_PAR_PLACE[placees.find(([, e]) => e === ouverte)?.[0] as keyof typeof PAGES_PAR_PLACE];

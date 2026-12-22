@@ -30,7 +30,6 @@
 #epreuve .gestes .plaque[data-large]{width:230px}
 
 #ecran[data-fond="chene"]{background:#140c07}
-#billet-du-bord td:last-child,#apercu-scene td:last-child{white-space:normal}
 /* la fiche d'un combattant, ouverte au clic de son rang : au gabarit de la fiche, à ses rects, posée sur le tour */
 #fiche-lue .ecran-plein{background:none}
 #fiche-lue #mur{display:none}

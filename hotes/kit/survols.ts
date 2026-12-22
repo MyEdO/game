@@ -1,12 +1,13 @@
 /**
  * Les survols du kit, posés par délégation sur tout le document : la bulle (`bulle` de `./kit`) pour un mot
  * (`data-bulle`), l'aperçu (`apercu` de `./kit`) pour une chose qu'on possède ou qu'on achète (`data-apercu`, posé par
- * `apercuDe`) : son nom, sa nature, son texte et, au pied, sa source, ou ce qui la refuse à sa place. La bulle se pose au-dessus de
+ * `apercuDe`) : son nom, sa nature, ce que valent ses lignes, son texte et, au pied, sa source, ou ce qui la refuse à sa place. La bulle se pose au-dessus de
  * ce qu'elle qualifie, dessous s'il manque la place ; l'aperçu à sa droite, à gauche s'il manque la place ; tous deux
  * restent dans l'écran, et leur pointe, dans leur bord, montre ce qu'ils qualifient. Une chose dont le détail est déjà
  * montré (la choisie, la pressée) ne pose pas son aperçu.
  */
 import { apercu as apercuDuKit, bulle as bulleDuKit, esc, type Apercu } from './kit';
+import { lignesDApercu } from './pages';
 
 /** Ce qui pose sa bulle sur chaque abréviation de `glossaire` (abréviation → son sens) dans les textes d'une racine. */
 export function gloserAvec(glossaire: Record<string, string>): (racine: ParentNode) => void {
@@ -69,7 +70,7 @@ function poserLApercu({ apercu, texte }: Survols, porteur: HTMLElement, a: Aperc
   corps.className = 'corps-apercu';
   const dits = [a.faits, a.texte].filter(Boolean).join('\n\n');
   if (dits) corps.append(...texte(dits));
-  const rendu = element(apercuDuKit({ nom: esc(a.nom), nature: a.nature && esc(a.nature), corps: a.corps ?? (dits ? corps.outerHTML : ''), planche: a.planche, pied: a.pied && esc(a.pied) }));
+  const rendu = element(apercuDuKit({ nom: esc(a.nom), nature: a.nature && esc(a.nature), corps: a.corps ?? `${a.lignes ? lignesDApercu(a.lignes) : ''}${dits ? corps.outerHTML : ''}`, planche: a.planche, pied: a.pied && esc(a.pied) }));
   apercu.className = `${rendu.className} apercu-du-jeu`;
   apercu.replaceChildren(...rendu.childNodes);
   apercu.hidden = false;

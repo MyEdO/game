@@ -142,7 +142,7 @@ export function equipageImplique(party: readonly Combatant[], manieurs: readonly
 
 /** Compétence de Navigation de la coque `ship` dans le milieu de la rencontre ou du voyage (`propulsionDuNavire`).
  *  MSRC 07 l.11-17 ; MDG 13 l.18-19. */
-export function navigationDuNavire(get: Get, ship: Combatant): RefDesignee {
+export function navigationDuNavire(get: () => Pick<JeuDuNoyau, 'travelPlan' | 'catalogue'>, ship: Combatant): RefDesignee {
   const { travelPlan, catalogue } = get();
   const milieu = milieuDeLaCoque(ship, travelPlan, catalogue);
   return garanti(propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, milieu, ship.critEntriesSuffered, undefined, catalogue), ship.creatureId, 'propulsion du navire').competence;

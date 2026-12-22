@@ -1,65 +1,31 @@
-/* Le bord de la maquette de voyage. Les postes ont la même ancre que le mât. MyEdO/game#5236. */
-.le-bord .mer-du-bord {
-  position:absolute; inset:0; overflow:hidden; pointer-events:none; background:linear-gradient(#16191f,#818b8e 55%,#19252b);
-  --ciel-soir-haut:#191e26; --ciel-soir-horizon:#8c9797; --ciel-soir-bas:#435359;
-  --brume-soir:#9d9f9e; --eau:#344449; --nuage:#6a7377; --shadow-ink:#09070b;
-}
-.le-bord .mer-du-bord > svg { position:absolute; width:100%; height:100%; }
-.le-bord .mer-du-bord > .cogue { top:0; left:50%; translate:-50%; width:1280px; height:720px; }
-.le-bord .poste-du-bord { position:absolute; display:flex; align-items:end; }
-.le-bord .poste-du-bord .plaque { width:100%; height:auto; }
-.le-bord .poste-du-bord .plaque > div { height:auto; white-space:normal; padding:6px; min-height:50px; }
-.le-bord .poste-du-bord .plaque > div > span { display:grid; white-space:normal; position:relative; width:100%; }
-.le-bord .poste-du-bord .gothique { font-size:17px; }
-.le-bord .poste-du-bord small { font-size:12px; }
-.le-bord .tenants {
-  margin-top:4px; padding-top:3px; border-top:1px solid currentColor;
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0;
-  font:15px/1.2 "Fell", serif; letter-spacing:0;
-}
-.le-bord .poste-du-bord .plaque > div > span { grid-template-columns:minmax(0,1fr); }
-.le-bord .billet-du-bord strong { font-size:19px; }
-.le-bord .place-cadre .registre-du-bord > .fond { gap:8px; overflow-wrap:anywhere; }
-.le-bord .registre-du-bord .fond > * { flex:none; }
-.le-bord .registre-du-bord .stations { display:flex; flex-wrap:wrap; gap:4px; }
-.le-bord .registre-du-bord .plaque { max-width:100%; height:auto; }
-.le-bord .registre-du-bord .plaque > div { white-space:normal; min-height:34px; padding:4px 8px; }
-.le-bord .registre-du-bord form { display:flex; align-items:center; gap:8px; }
-.le-bord .registre-du-bord form .champ { min-width:0; flex:1; }
-.le-bord .registre-du-bord form input { max-width:100%; }
-.le-bord .registre-du-bord [data-zone="fenetre.gestes"] { margin-top:auto; order:2; }
-.le-bord .registre-du-bord [data-zone="fenetre.gestes"] button { width:100%; }
-.le-bord .registre-du-bord summary { padding:6px 0; color:var(--or-eclat); }
-.le-bord p { margin:4px 0; line-height:1.28; }
-.le-bord .billet-du-bord { font-size:15px; }
-@media (max-width:899px) {
-  .le-bord .scene-fixe { display:flex; flex-direction:column; gap:10px; }
-  .le-bord .mer-du-bord { position:fixed; }
-  .le-bord .mer-du-bord > .cogue { width:100%; }
-  .le-bord .postes-du-bord { display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:6px; padding:0 14px; }
-  .le-bord .poste-du-bord { position:relative; inset:auto !important; width:auto !important; height:auto !important; min-width:0; align-items:stretch; }
-  .le-bord .poste-du-bord .plaque { min-width:0; }
-  .le-bord .poste-du-bord .plaque > div { padding:5px; height:100%; box-sizing:border-box; }
-  .le-bord .place-cadre:has(.billet-du-bord) { order:-1; }
-  .le-bord .socle-compagnie .rang-heros { grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:auto; height:auto; }
-  .le-bord .socle-compagnie .rang-heros .carte { height:auto; min-height:80px; }
-  .le-bord .socle-compagnie .carte > div { padding:5px; }
-  .le-bord .socle-compagnie .carte :is(.portrait,.c) { display:none; }
-  .le-bord .socle-compagnie .carte .n { font-size:16px; }
-  .le-bord .poste-du-bord small { letter-spacing:0; }
-  .le-bord .place-cadre:has(.socle-compagnie) { order:-1; }
-  .le-bord .retour { margin-inline:16px; }
-}
-.le-bord .cadre.de-titre .n { font-size:26px; }
-.le-bord .poste-du-bord .plaque > div > span { text-align:center; }
-.le-bord .socle-compagnie .carte .corps-de-carte { white-space:normal; line-height:1.15; font-size:13px; }
-.le-bord .billet-du-bord p { font-size:14px; line-height:1.2; }
-@media (max-width:899px) {
-  .le-bord .scene-fixe { width:100% !important; height:auto !important; }
-  .le-bord .place-cadre { min-width:0; }
-  .le-bord .cadre.de-titre .n { font-size:20px; white-space:normal; line-height:1.2; margin-block:2px; }
-  .le-bord .cadre.de-titre .sous-titre { white-space:normal; }
-  .le-bord .registre-du-bord .rub { white-space:normal; }
-  .le-bord .registre-du-bord .libelle-valeur > .valeur { position:static; }
-  .le-bord .socle-compagnie .mesure .rub { visibility:hidden; }
+/* Le bord au kit (`bord`, `bord.ts`) : le navire sur la mer du soir, les postes autour de son mât, ce que chacun tient ou
+   engage dans la semaine. MyEdO/game#7160, #4411 */
+.mer-du-bord{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(#16191f,#818b8e 55%,#19252b);
+  --ciel-soir-haut:#191e26;--ciel-soir-horizon:#8c9797;--ciel-soir-bas:#435359;--brume-soir:#9d9f9e;--eau:#344449;--nuage:#6a7377;--shadow-ink:#09070b}
+.mer-du-bord>svg{position:absolute;width:100%;height:100%}
+.mer-du-bord>.cogue{top:0;left:50%;translate:-50%;width:1280px;height:720px}
+/* les postes gardent leur ancre au mât quand la scène s'élargit */
+.au-pont{position:absolute;top:0;left:50%;width:1280px;margin-left:-640px}
+.au-pont .poste .rubrique{white-space:nowrap}
+.au-pont .poste[data-jeu]:is(:hover,:focus-visible){filter:brightness(1.15)}
+/* des plaques côte à côte : les stations, les postes qui n'ont pas de place au pont */
+.au-bord{display:flex;flex-wrap:wrap;gap:7px}
+.au-bord .plaque{flex:1 1 auto}
+/* ce qu'un héros engage : son nombre s'écrit ou se règle par ses ronds */
+.engagement [data-saisie=saisieNombre]{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#eadfc4}
+.engagement .moins-plus b{min-width:56px;text-align:center;font-size:13.5px;color:#f4e8ca}
+.engagement input{width:auto;min-width:3ch;field-sizing:content;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center;appearance:textfield}
+.engagement input::-webkit-inner-spin-button{appearance:none}
+
+@media (max-width:899px){
+  .bord-du-navire .scene-fixe{display:flex;flex-direction:column;gap:12px}
+  .bord-du-navire .scene-fixe>*{flex:none;min-width:0;max-width:100%}
+  .mer-du-bord{position:fixed;order:-3}
+  /* qui l'on affecte d'abord, puis où */
+  .bord-du-navire .place-cadre:has(>#titre){order:-2}
+  .bord-du-navire #bandeau{order:-1}
+  #bord{position:relative;margin-inline:16px}
+  .au-pont{position:static;width:auto;margin:0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 8px}
+  .au-pont .poste{position:relative;inset:auto!important;translate:none;width:auto;min-width:0;justify-content:flex-end}
+  .au-pont .poste .et :is(.nom-propre,span){white-space:normal}
 }
