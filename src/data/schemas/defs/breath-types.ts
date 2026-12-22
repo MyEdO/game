@@ -29,9 +29,9 @@ const doc = document(
     types: z.array(ref('breathType')).optional(),
     /** LDB 85 l.174, l.326-328 ; VDM 10 l.153 */
     typeDeDegats: ref('damageType').optional(),
-    /** EERC 024 l.31-37 */
+    /** EERC p.21 */
     testDesDegats: noeudTest(flowSchema, { difficulteRequise: true }).optional(),
-    /** LDB 51 l.17 ; ZI 03 l.27 ; EERC 024 l.33 */
+    /** LDB 51 l.17 ; ZI 03 l.27 ; EERC p.21 */
     effets: flowSchema.optional(),
     rendu: ref('rendu'),
   },

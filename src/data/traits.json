@@ -6111,8 +6111,7 @@
     "desc": "les ettins maudits possèdent souvent un seul bras énorme dont ils se servent pour asséner des coups dévastateurs. Toutes les Blessures Critiques infligées par un ettin maudit gagnent +30 sur le jet de sévérité.",
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 62,
-      "note": "EERC 078 l.29"
+      "page": 62
     }
   },
   {
@@ -6122,8 +6121,7 @@
     "desc": "à sa mort, les tendons et la tension musculaire générale qui permettent à un squig colossal de tenir debout lâchent et la créature s'effondre. Quiconque se trouve à 3 mètres ou moins d'un squig colossal quand il meurt doit réussir un Test d'**Esquive Intermédiaire (+0)** sous peine de subir 2d10 Dégâts, réduits par le Bonus d'Endurance et les Points d'Armure, mais restant toujours de 1 minimum.",
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 63,
-      "note": "EERC 079 l.21"
+      "page": 63
     },
     "effects": [
       {
@@ -6178,8 +6176,7 @@
     "desc": "la magie nécromantique qui alimente le colosse trouble les Vents de Magie dans un rayon de 80 mètres autour de la créature. Toute tentative réussie de lancement de Sort du Domaine de la Mort ou de la Nécromancie gagne +1 DR. Ce vortex de Mort est si puissant que les tentatives de lancement de Sort des Domaines de *Ghyran*, *Hysh* et *Azyr* subissent une pénalité de –10 dans un rayon de 80 mètres autour de la créature.",
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 64,
-      "note": "EERC 080 l.25"
+      "page": 64
     }
   },
   {
@@ -6189,8 +6186,7 @@
     "desc": "si le colosse est vaincu, 3d10 zombies jaillissent de ses restes et attaquent toute créature vivante à proximité.",
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 64,
-      "note": "EERC 080 l.27"
+      "page": 64
     },
     "effects": [
       {
@@ -6228,8 +6224,7 @@
     "desc": "si au début de son Round, un incendiaire de Tzeentch n'a pas assez d'Avantages pour utiliser son Trait Souffle, lancez un d10. Sur un résultat de 8 ou plus, il peut tout de même l'utiliser.",
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 21,
-      "note": "EERC 024 l.49"
+      "page": 21
     }
   },
   {
@@ -6239,8 +6234,7 @@
     "desc": "Sheerargetru peut consacrer son action à invoquer d'autres serviteurs de Tzeentch qui vont entrer dans le monde matériel. Dans ce cas, le démon doit effectuer un Test de **Force Mentale Intermédiaire (+0)**. En cas de succès, 1d10 démons mineurs appropriés à son dieu jaillissent du bout de ses immenses griffes.\n\nSi le démon exalté subit des Blessures pendant le Round, il doit réussir un Test de **Calme Accessible (+20)** sous peine de ne pas pouvoir invoquer de démons et de devoir refaire un Test au prochain Round. En cas d'Échec Impressionnant ou pire, le démon exalté a perdu la faveur de son dieu, qui a fermé le portail pour le reste de la rencontre.",
     "source": {
       "book": "empire-en-ruine",
-      "page": 191,
-      "note": "EER 103 l.143-145"
+      "page": 191
     }
   }
 ]

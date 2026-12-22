@@ -2934,14 +2934,12 @@
     "desc": "ajoutez l'Atout d'arme *Percutante* à l'arme si la cible est un orc, un gobelin, un snotling ou un hobgobelin.",
     "source": {
       "book": "empire-en-ruine",
-      "page": 27,
-      "note": "EER 010 l.539"
+      "page": 27
     },
     "alsoIn": [
       {
         "book": "empire-en-ruine",
-        "page": 160,
-        "note": "EER 084 l.450"
+        "page": 160
       }
     ]
   },
@@ -2954,14 +2952,12 @@
     "desc": "les cibles touchées reçoivent un État *En flammes*.",
     "source": {
       "book": "empire-en-ruine",
-      "page": 27,
-      "note": "EER 010 l.541"
+      "page": 27
     },
     "alsoIn": [
       {
         "book": "empire-en-ruine",
-        "page": 160,
-        "note": "EER 084 l.451"
+        "page": 160
       }
     ],
     "effects": [
@@ -2996,8 +2992,7 @@
     "desc": "ajoutez 40 au score de tout Coup Critique que vous portez à la tête.",
     "source": {
       "book": "empire-en-ruine",
-      "page": 160,
-      "note": "EER 084 l.449"
+      "page": 160
     }
   },
   {
@@ -3009,8 +3004,7 @@
     "desc": "le porteur de l'arme ajoute +2 DR à ses Tests de Calme pour résister à *Peur* et à *Terreur*.",
     "source": {
       "book": "empire-en-ruine",
-      "page": 160,
-      "note": "EER 084 l.452"
+      "page": 160
     }
   },
   {
@@ -3022,8 +3016,7 @@
     "desc": "tout sort nuisible qui prend pour cible le porteur de Ghal-Maraz ou l'inclut dans sa Zone d'Effet subit une pénalité de –2 DR sur son Test d'Incantation.",
     "source": {
       "book": "empire-en-ruine",
-      "page": 160,
-      "note": "EER 084 l.453"
+      "page": 160
     }
   }
 ]

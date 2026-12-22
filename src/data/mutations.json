@@ -2348,11 +2348,10 @@
     "label": "Déclencheur de Frénésie",
     "desc": "Si Marsie touche quelqu'un et consacre une Action à le vouloir, la cible doit réussir un Test de **Force Mentale Difficile (–20)** sous peine d'entrer en *Frénésie* (voir page 190 de **WFJDR**). Elle peut choisir la première cible du Personnage en *Frénésie* parmi toutes les créatures situées à 4 mètres ou moins, mais elle n'a aucun autre contrôle sur le déroulement de la Frénésie. Celle-ci prend fin quand le Personnage concerné tombe à 1 Blessure ou moins.",
     "kind": "physique",
-    "maison": "Le livre ne dit pas si la Mutation est physique ou mentale : physique, le pouvoir passant par le toucher (EERC 024 l.21).",
+    "maison": "Le livre ne dit pas si la Mutation est physique ou mentale : physique, le pouvoir passant par le toucher (EERC p.20).",
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 20,
-      "note": "EERC 024 l.19-21"
+      "page": 20
     }
   }
 ]

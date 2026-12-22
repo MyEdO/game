@@ -1,6 +1,6 @@
 /**
  * Sort Souffle et Vomi bileux : LDB 47 l.509 ; LDB 51 l.17 ; LDB 46 l.101 ; LDB 85 l.302, l.320-329, l.445 ;
- * LDB 10 l.1026 ; TT 10 l.169 ; EERC 024 l.31-37. La Maleflamme est l'entrée du registre ; les autres Types, sorts, manœuvres et Traits du livre sont des fixtures de même forme,
+ * LDB 10 l.1026 ; TT 10 l.169 ; EERC p.21. La Maleflamme est l'entrée du registre ; les autres Types, sorts, manœuvres et Traits du livre sont des fixtures de même forme,
  * posées au catalogue du banc.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -287,7 +287,7 @@ describe('Type de Souffle à effet sur toute cible blessée (ZI 03 l.27)', () =>
   });
 });
 
-describe('Maleflamme : le Test de Résistance décide des Dégâts (EERC 024 l.31-37)', () => {
+describe('Maleflamme : le Test de Résistance décide des Dégâts (EERC p.21)', () => {
   /** Jet d'attaquant que la victime à Ag 1 ne bat pas. */
   const jet: TestResult = { roll: 10, target: 70, success: verdictFixe(true), sl: drFixe(6), isDouble: false };
   /** Les deux voies du Souffle et les Blessures qu'il inflige à E 30 sans armure : le Trait, le Sort Souffle. */

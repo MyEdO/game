@@ -1044,8 +1044,7 @@
     "label": "Kastor et ses amis",
     "source": {
       "book": "empire-en-ruine",
-      "page": 18,
-      "note": "EER 010 l.17"
+      "page": 18
     }
   },
   {
@@ -1054,8 +1053,7 @@
     "label": "Ennemis de sa foi",
     "source": {
       "book": "empire-en-ruine",
-      "page": 18,
-      "note": "EER 010 l.35"
+      "page": 18
     }
   },
   {
@@ -1064,8 +1062,7 @@
     "label": "Ceux qui ne partagent pas sa foi",
     "source": {
       "book": "empire-en-ruine",
-      "page": 18,
-      "note": "EER 010 l.35"
+      "page": 18
     }
   }
 ]

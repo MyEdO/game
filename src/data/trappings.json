@@ -26980,8 +26980,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine",
-      "page": 160,
-      "note": "EER 085 l.23 ; EER 084 l.447-450"
+      "page": 160
     },
     "shape": {
       "id": "marteau_guerre"
@@ -27097,7 +27096,7 @@
     "source": {
       "book": "empire-en-ruine",
       "page": 160,
-      "note": "EER 084 l.447-453 ; EER 085 l.23 ; régénération : EER 093 l.129-137"
+      "note": "régénération : EER p.176"
     },
     "shape": {
       "id": "marteau_guerre"
@@ -27183,7 +27182,7 @@
     "source": {
       "book": "empire-en-ruine",
       "page": 27,
-      "note": "EER 010 l.527-541 ; marteau de guerre : LDB 62 l.44"
+      "note": "marteau de guerre : LDB 62 l.44"
     },
     "shape": {
       "id": "marteau_guerre"
@@ -27229,8 +27228,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine",
-      "page": 150,
-      "note": "EER 084 l.41-43"
+      "page": 150
     },
     "shape": {
       "id": "epee"
@@ -27281,8 +27279,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine",
-      "page": 174,
-      "note": "EER 093 l.29-33"
+      "page": 174
     },
     "shape": {
       "id": "epee"
@@ -27328,7 +27325,7 @@
     "source": {
       "book": "empire-en-ruine",
       "page": 29,
-      "note": "EER 010 l.579 ; Zweihänder : LDB 62 l.46"
+      "note": "Zweihänder : LDB 62 l.46"
     },
     "shape": {
       "id": "zweihander"
@@ -27367,7 +27364,7 @@
     "source": {
       "book": "empire-en-ruine",
       "page": 30,
-      "note": "EER 010 l.651 ; Dégâts : EER 010 l.645, Arme +12 (BF 5, Coup puissant 1)"
+      "note": "Dégâts : EER p.30, Arme +12 (BF 5, Coup puissant 1)"
     },
     "shape": {
       "id": "grande_hache"
@@ -27424,8 +27421,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine",
-      "page": 30,
-      "note": "EER 010 l.653"
+      "page": 30
     },
     "shape": {
       "id": "armure-complete"
@@ -27468,7 +27464,7 @@
     "source": {
       "book": "empire-en-ruine",
       "page": 31,
-      "note": "EER 010 l.705 ; Dégâts : EER 010 l.699, Arme +12 (BF 5, Coup puissant 1) ; épée : LDB 62 l.32"
+      "note": "Dégâts : EER p.31, Arme +12 (BF 5, Coup puissant 1) ; épée : LDB 62 l.32"
     },
     "shape": {
       "id": "epee"
@@ -27537,7 +27533,7 @@
     "source": {
       "book": "empire-en-ruine",
       "page": 26,
-      "note": "EER 010 l.487 ; dague magique : EER 010 l.483"
+      "note": "dague magique : EER p.26"
     },
     "shape": {
       "id": "dague"
@@ -27611,8 +27607,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 33,
-      "note": "EERC 036 l.25-27"
+      "page": 33
     },
     "shape": {
       "id": "bombe"
@@ -27659,7 +27654,7 @@
     "source": {
       "book": "empire-en-ruine",
       "page": 142,
-      "note": "EER 079 l.241 ; bâton de combat : LDB 62 l.23"
+      "note": "bâton de combat : LDB 62 l.23"
     },
     "shape": {
       "id": "baton"
@@ -27692,8 +27687,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 58,
-      "note": "EERC 075 l.17"
+      "page": 58
     }
   },
   {
@@ -27720,8 +27714,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 58,
-      "note": "EERC 075 l.17"
+      "page": 58
     }
   },
   {
@@ -27759,8 +27752,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine",
-      "page": 27,
-      "note": "EER 010 l.545"
+      "page": 27
     }
   },
   {
@@ -27790,8 +27782,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine",
-      "page": 23,
-      "note": "EER 010 l.347"
+      "page": 23
     },
     "alsoIn": [
       {
@@ -27833,8 +27824,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine",
-      "page": 25,
-      "note": "EER 010 l.439"
+      "page": 25
     },
     "shape": {
       "id": "amulette"
@@ -27869,8 +27859,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine",
-      "page": 25,
-      "note": "EER 010 l.441"
+      "page": 25
     }
   },
   {
@@ -27905,8 +27894,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine",
-      "page": 29,
-      "note": "EER 010 l.607"
+      "page": 29
     },
     "shape": {
       "id": "amulette"
@@ -27943,8 +27931,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine",
-      "page": 67,
-      "note": "EER 039 l.19"
+      "page": 67
     }
   },
   {
@@ -27966,8 +27953,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine",
-      "page": 116,
-      "note": "EER 068 l.23"
+      "page": 116
     },
     "shape": {
       "id": "amulette"
@@ -27995,8 +27981,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine",
-      "page": 153,
-      "note": "EER 084 l.170"
+      "page": 153
     }
   },
   {
@@ -28018,8 +28003,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine",
-      "page": 153,
-      "note": "EER 084 l.172"
+      "page": 153
     }
   },
   {
@@ -28041,8 +28025,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine",
-      "page": 153,
-      "note": "EER 084 l.174"
+      "page": 153
     }
   },
   {
@@ -28064,8 +28047,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine",
-      "page": 153,
-      "note": "EER 084 l.176-184"
+      "page": 153
     }
   },
   {
@@ -28087,8 +28069,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine",
-      "page": 149,
-      "note": "EER 083 l.21-23"
+      "page": 149
     }
   },
   {
@@ -28110,8 +28091,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 7,
-      "note": "EERC 008 l.43"
+      "page": 7
     }
   },
   {
@@ -28133,8 +28113,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 7,
-      "note": "EERC 008 l.47"
+      "page": 7
     }
   },
   {
@@ -28156,8 +28135,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 7,
-      "note": "EERC 008 l.51"
+      "page": 7
     }
   },
   {
@@ -28193,8 +28171,7 @@
     "valeurDeRevente": true,
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 58,
-      "note": "EERC 075 l.11"
+      "page": 58
     }
   },
   {
@@ -28223,8 +28200,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 58,
-      "note": "EERC 075 l.15"
+      "page": 58
     }
   },
   {
@@ -28246,8 +28222,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 58,
-      "note": "EERC 075 l.13"
+      "page": 58
     },
     "shape": {
       "id": "fiole"
@@ -28272,8 +28247,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 115,
-      "note": "EERC 119 l.53"
+      "page": 115
     },
     "shape": {
       "id": "amulette"
@@ -28318,8 +28292,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine",
-      "page": 149,
-      "note": "EER 083 l.29"
+      "page": 149
     },
     "shape": {
       "id": "fiole"
@@ -28344,8 +28317,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 111,
-      "note": "EERC 117 l.25-27"
+      "page": 111
     },
     "shape": {
       "id": "fiole"
@@ -28412,8 +28384,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 75,
-      "note": "EERC 090 l.37"
+      "page": 75
     }
   },
   {
@@ -28435,8 +28406,7 @@
     "price": null,
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 31,
-      "note": "EERC 033 l.15"
+      "page": 31
     }
   }
 ]
