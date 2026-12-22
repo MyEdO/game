@@ -327,6 +327,18 @@
     "folder": "Cadre de campagne"
   },
   {
+    "id": "warband-of-bayl",
+    "type": "books",
+    "label": "The Warband of Bayl of Many Eyes",
+    "abbr": "WBM",
+    "dir": "Source/The Warband of Bayl of Many Eyes",
+    "pdf": "The Warband of Bayl of Many Eyes.pdf",
+    "language": "VO",
+    "teneur": "mixte",
+    "niveauDeSection": 3,
+    "folder": "Cadre de campagne"
+  },
+  {
     "id": "ennemi-dans-l-ombre-compagnon",
     "type": "books",
     "label": "L'Ennemi dans l'Ombre — Compagnon",
