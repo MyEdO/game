@@ -23,7 +23,7 @@ extends Node
 ## début, le squelette revient à sa pose de repos (`Skeleton3D.reset_bone_poses`), et l'atelier joue son clip de repos
 ## (section « Atelier 3D », seconde prise). Ces touches ne déplacent pas le focus du panneau ; une touche que
 ## l'interface prend avant la scène ne fait pas marcher : la liste ouverte d'un `OptionButton`, fenêtre incrustée qui
-## a le focus, la reçoit avant tout `_input` (« Using InputEvent », « How does it work? », Godot 4.7). La caméra
+## a le focus, la reçoit avant tout `_input` (« Using InputEvent », « How does it work? », Godot 4.8). La caméra
 ## orbite autour de la racine, qu'elle suit : glisser au bouton droit tourne son lacet et son tangage (borné), la
 ## molette l'approche ou l'éloigne. La caméra de la scène cadre le corps neutre ; chaque gabarit posé, une fois mesuré
 ## au repos (`GabaritDuSquelette.mesures`), met l'orbite à l'échelle du sommet de ses os rapporté à celui du corps
@@ -99,7 +99,7 @@ func poser_l_echelle_de_vitesse(echelle: float) -> void:
 
 ## Une touche de la marche que l'interface n'a pas prise est à elle seule : les flèches ne déplacent pas le focus du
 ## panneau. Une liste ouverte (le `PopupMenu` d'un `OptionButton`, fenêtre incrustée qui a le focus) reçoit la touche
-## avant tout `_input` de la scène, qui ne la voit pas (« Using InputEvent », « How does it work? », Godot 4.7).
+## avant tout `_input` de la scène, qui ne la voit pas (« Using InputEvent », « How does it work? », Godot 4.8).
 func _input(event: InputEvent) -> void:
 	if not event is InputEventKey:
 		return
