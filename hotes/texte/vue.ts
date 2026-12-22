@@ -297,7 +297,7 @@ function lignesDuSite(v: SiteEnVue): string[] {
   const fouilles = v.fouilles.map((f) => {
     const ouverts = f.gestes.filter((g) => g.refus === null).map((g) => g.heros);
     const etat = ouverts.length ? `fouillerLeSite par ${ouverts.join(', ')}` : (f.gestes[0]?.refus ?? 'aucun héros');
-    return `  fouille ${f.activite} « ${f.nom} » · ${f.jours} j${f.repetable ? ' · répétable' : ''}${f.close ? ' · close' : ''} : ${etat}`;
+    return `  fouille ${f.activite} « ${f.nom} » · ${f.jours} j${f.repetable ? ' · répétable' : ''}${f.close ? ' · close' : ''} : ${etat}${f.combat ? ` ; ${f.combat.refus ?? `affronterLaGarde contre ${f.combat.adversaires.map((a) => t('site.adversaire', a)).join(', ')}`}` : ''}`;
   });
   return [`site ${v.rangee.id} « ${v.rangee.nom} »${v.surPiste ? ' · sur la piste' : ''}${v.regles.length ? ` · règles ${v.regles.join(', ')}` : ''}`, ...fouilles];
 }

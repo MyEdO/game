@@ -688,6 +688,7 @@ const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   fixerLaDestinee: PAR_ARG0.sujets,
   entrerAuSite: null,
   quitterLeSite: null,
+  affronterLaGarde: null,
   creerLaCompagnie: null,
   changerDeCompagnie: (s, args) => sujetsDuTransfert(s, idArg(args[0]), idArg(args[1]), (args[2] ?? {}) as { aGages?: true }),
   installerLeMembre: PAR_ARG0.sujets,

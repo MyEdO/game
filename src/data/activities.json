@@ -8296,7 +8296,17 @@
         "joyau"
       ],
       "territoire": true
-    }
+    },
+    "adversaires": [
+      {
+        "id": "saurus",
+        "nombre": 6
+      },
+      {
+        "id": "skinks",
+        "nombre": 6
+      }
+    ]
   },
   {
     "id": "semer-les-cameleons",
@@ -8340,7 +8350,13 @@
       "prises": [
         "obsinite-bloc"
       ]
-    }
+    },
+    "adversaires": [
+      {
+        "id": "cameleons",
+        "nombre": 6
+      }
+    ]
   },
   {
     "id": "distancer-la-cohorte",
@@ -8353,7 +8369,7 @@
       "page": 209,
       "note": "Lustria 85 l.45"
     },
-    "maison": "Lustria 85 l.45 — La couvée déclenche la traque à la prochaine expédition, un crâne ordinaire ne la déclenche pas. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 85 l.45 — La couvée déclenche la traque à la prochaine expédition, un crâne ordinaire ne la déclenche pas. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. L’effectif de la cohorte est un arbitrage de jeu.",
     "tests": [
       {
         "skill": {
@@ -8385,7 +8401,17 @@
         "oeuf-de-sang-froid"
       ],
       "expedition": true
-    }
+    },
+    "adversaires": [
+      {
+        "id": "saurus",
+        "nombre": 10
+      },
+      {
+        "id": "skinks",
+        "nombre": 10
+      }
+    ]
   },
   {
     "id": "defendre-la-colonie",
@@ -8398,7 +8424,7 @@
       "page": 209,
       "note": "Lustria 85 l.51"
     },
-    "maison": "Lustria 85 l.51 — L’assaut tombe sur la première colonie rejointe. Un héros organise la défense et couvre au besoin la retraite des colons. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 85 l.51 — L’assaut tombe sur la première colonie rejointe. Un héros organise la défense et couvre au besoin la retraite des colons. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. Une armée entière ne s’affronte pas sur la scène d’un lieu : pas d’adversaires à combattre.",
     "tests": [
       {
         "skill": {
@@ -8446,7 +8472,7 @@
       "page": 209,
       "note": "Lustria 85 l.51"
     },
-    "maison": "Lustria 85 l.51 — Les poursuivants retrouvent la compagnie au prochain site, sans limite de distance. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 85 l.51 — Les poursuivants retrouvent la compagnie au prochain site, sans limite de distance. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. Une armée entière ne s’affronte pas sur la scène d’un lieu : pas d’adversaires à combattre.",
     "tests": [
       {
         "skill": {
@@ -8492,7 +8518,7 @@
       "page": 208,
       "note": "Lustria 84 l.46"
     },
-    "maison": "Lustria 84 l.46 — Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 84 l.46 — Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. Attaquée, la patrouille a déjà ses renforts à ses côtés.",
     "tests": [
       {
         "skill": {
@@ -8519,7 +8545,17 @@
       "id": "defenses-et-butin-des-cites-temples",
       "type": "regle"
     },
-    "defense": 1
+    "defense": 1,
+    "adversaires": [
+      {
+        "id": "skinks",
+        "nombre": 18
+      },
+      {
+        "id": "kroxigor",
+        "nombre": 1
+      }
+    ]
   },
   {
     "id": "contourner-la-garnison",
@@ -8532,7 +8568,7 @@
       "page": 208,
       "note": "Lustria 84 l.47"
     },
-    "maison": "Lustria 84 l.47 — La garnison est un nid de Skavens. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 84 l.47 — La garnison est un nid de Skavens. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. L’effectif de la garnison est un arbitrage de jeu.",
     "tests": [
       {
         "skill": {
@@ -8559,47 +8595,17 @@
       "id": "defenses-et-butin-des-cites-temples",
       "type": "regle"
     },
-    "defense": 1
-  },
-  {
-    "id": "deloger-la-garnison",
-    "type": "activities",
-    "label": "Mener la compagnie contre la garnison skaven",
-    "icon": "interface/rechercher",
-    "contexts": [],
-    "source": {
-      "book": "lustria",
-      "page": 208,
-      "note": "Lustria 84 l.47"
-    },
-    "maison": "Lustria 84 l.47 — La garnison est un nid de Skavens, que la compagnie affronte sous la direction du héros. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
-    "tests": [
+    "defense": 1,
+    "adversaires": [
       {
-        "skill": {
-          "id": "commandement"
-        },
-        "difficulty": "complexe"
-      }
-    ],
-    "failExtenue": true,
-    "stake": [
-      {
-        "genre": "reussite",
-        "titre": "Réussite",
-        "effet": "la voie est libre pour fouiller."
+        "id": "guerrier-des-clans",
+        "nombre": 8
       },
       {
-        "genre": "echec",
-        "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site."
+        "id": "vermine-de-choc",
+        "nombre": 2
       }
-    ],
-    "stakeForm": "descripteur",
-    "rule": {
-      "id": "defenses-et-butin-des-cites-temples",
-      "type": "regle"
-    },
-    "defense": 1
+    ]
   },
   {
     "id": "parlementer-avec-les-saurus",
@@ -8612,7 +8618,7 @@
       "page": 208,
       "note": "Lustria 84 l.48"
     },
-    "maison": "Lustria 84 l.48 — Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 84 l.48 — Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. Le nombre des tirailleurs est un arbitrage de jeu.",
     "tests": [
       {
         "skill": {
@@ -8639,47 +8645,17 @@
       "id": "defenses-et-butin-des-cites-temples",
       "type": "regle"
     },
-    "defense": 1
-  },
-  {
-    "id": "affronter-les-saurus",
-    "type": "activities",
-    "label": "Affronter les vingt Saurus et leurs tirailleurs",
-    "icon": "interface/rechercher",
-    "contexts": [],
-    "source": {
-      "book": "lustria",
-      "page": 208,
-      "note": "Lustria 84 l.48"
-    },
-    "maison": "Lustria 84 l.48 — Le héros dirige la compagnie face au détachement. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
-    "tests": [
+    "defense": 1,
+    "adversaires": [
       {
-        "skill": {
-          "id": "commandement"
-        },
-        "difficulty": "tresDifficile"
-      }
-    ],
-    "failExtenue": true,
-    "stake": [
-      {
-        "genre": "reussite",
-        "titre": "Réussite",
-        "effet": "la voie est libre pour fouiller."
+        "id": "saurus",
+        "nombre": 20
       },
       {
-        "genre": "echec",
-        "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site."
+        "id": "skinks",
+        "nombre": 6
       }
-    ],
-    "stakeForm": "descripteur",
-    "rule": {
-      "id": "defenses-et-butin-des-cites-temples",
-      "type": "regle"
-    },
-    "defense": 1
+    ]
   },
   {
     "id": "detourner-la-meute",
@@ -8692,7 +8668,7 @@
       "page": 208,
       "note": "Lustria 84 l.49"
     },
-    "maison": "Lustria 84 l.49 — Le site est le repaire d’une meute, que le héros éloigne pour permettre la fouille. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 84 l.49 — Le site est le repaire d’une meute, que le héros éloigne pour permettre la fouille. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. La meute est la première de la section des Monstres (Lustria 78 l.176), son effectif est un arbitrage de jeu.",
     "tests": [
       {
         "skill": {
@@ -8719,7 +8695,13 @@
       "id": "defenses-et-butin-des-cites-temples",
       "type": "regle"
     },
-    "defense": 1
+    "defense": 1,
+    "adversaires": [
+      {
+        "id": "terradons",
+        "nombre": 5
+      }
+    ]
   },
   {
     "id": "eviter-les-guetteurs",
@@ -8759,7 +8741,13 @@
       "id": "defenses-et-butin-des-cites-temples",
       "type": "regle"
     },
-    "defense": 1
+    "defense": 1,
+    "adversaires": [
+      {
+        "id": "skinks",
+        "nombre": 12
+      }
+    ]
   },
   {
     "id": "eviter-les-renforts",
@@ -8772,7 +8760,7 @@
       "page": 208,
       "note": "Lustria 84 l.50"
     },
-    "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. L’effectif de la vague est un arbitrage de jeu.",
     "tests": [
       {
         "skill": {
@@ -8799,7 +8787,13 @@
       "id": "defenses-et-butin-des-cites-temples",
       "type": "regle"
     },
-    "defense": 2
+    "defense": 2,
+    "adversaires": [
+      {
+        "id": "saurus",
+        "nombre": 6
+      }
+    ]
   },
   {
     "id": "eviter-les-kroxigors",
@@ -8812,7 +8806,7 @@
       "page": 208,
       "note": "Lustria 84 l.50"
     },
-    "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. L’effectif de la vague est un arbitrage de jeu.",
     "tests": [
       {
         "skill": {
@@ -8839,7 +8833,13 @@
       "id": "defenses-et-butin-des-cites-temples",
       "type": "regle"
     },
-    "defense": 3
+    "defense": 3,
+    "adversaires": [
+      {
+        "id": "kroxigor",
+        "nombre": 3
+      }
+    ]
   },
   {
     "id": "eviter-les-stegadons",
@@ -8852,7 +8852,7 @@
       "page": 208,
       "note": "Lustria 84 l.50"
     },
-    "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. L’effectif de la vague est un arbitrage de jeu.",
     "tests": [
       {
         "skill": {
@@ -8879,7 +8879,13 @@
       "id": "defenses-et-butin-des-cites-temples",
       "type": "regle"
     },
-    "defense": 4
+    "defense": 4,
+    "adversaires": [
+      {
+        "id": "stegadon",
+        "nombre": 2
+      }
+    ]
   },
   {
     "id": "infiltrer-la-cite",
@@ -8892,7 +8898,7 @@
       "page": 208,
       "note": "Lustria 84 l.51"
     },
-    "maison": "Lustria 84 l.51 — Une nouvelle infiltration est requise pour chaque prise. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 84 l.51 — Une nouvelle infiltration est requise pour chaque prise. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. La ville ne se prend pas par la force (Lustria 84 l.32) : pas d’adversaires à combattre.",
     "tests": [
       {
         "skill": {

@@ -106,19 +106,16 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
     defaite: () => {
       get().denouerLeVol('defaite'); // combat perdu = le convoi est pillé (vol-terrestre-defaite-pct, #327)
       if (get().scene) set({ mode: 'exploration', battle: null });
-      // MyEdO/game#6505 : repli prévu par l'auteur du site. Les pertes restent au groupe pour la relève.
+      // Le repli de l'auteur du site (MyEdO/game#6505), quitté sans poursuivant ; sinon la scène du lieu, hors de celle du
+      // combat (MyEdO/game#7442).
       const { site, worldMap } = get();
       const lieu = lieuDuGroupe(get());
-      const repli = lieu?.site?.repli;
-      if (site?.lieu && site.lieu === lieu?.id && worldMap && repli) {
-        const refuge = placeById(worldMap, repli.id);
-        if (refuge) {
-          get().quitterLeSite();
-          if (!get().site) {
-            set(avecLaPosition(get(), { lieu: refuge.id }));
-            get().quitterLaScene(refuge.scene.id, refuge.entry);
-          }
-        }
+      if (site?.lieu && site.lieu === lieu?.id && worldMap) {
+        const repli = lieu.site?.repli && placeById(worldMap, lieu.site.repli.id);
+        if (repli) get().quitterLeSite();
+        const refuge = repli && !get().site ? repli : lieu;
+        if (refuge !== lieu) set(avecLaPosition(get(), { lieu: refuge.id }));
+        if (get().scene?.id !== refuge.scene.id) get().quitterLaScene(refuge.scene.id, refuge.entry);
       }
       resumeSuspendedCascade(get, set); // teardown de combat (couture universelle), comme la victoire
     },

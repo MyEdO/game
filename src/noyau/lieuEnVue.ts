@@ -172,15 +172,19 @@ function siteAuLieu(s: Jeu): SiteAuLieu | null {
   const acces = siteDuLieuEnVue(s);
   const site = siteEnVue(s);
   const poursuites = poursuitesEnVue(s);
-  const fouilles = (poursuites.length ? poursuites : site?.fouilles ?? []).flatMap((f) => f.gestes
-    .filter((g) => !compagnieTenante(s, g.heros))
-    .map((g): GesteDuService => {
+  const fouilles = (poursuites.length ? poursuites : site?.fouilles ?? []).flatMap((f): GesteDuService[] => [
+    ...f.gestes.filter((g) => !compagnieTenante(s, g.heros)).map((g) => {
       const heros = nomEnVue(s, g.heros) ?? g.heros;
       return {
         id: `${f.activite}/${g.heros}`, geste: g.geste, refus: g.refus,
         libelle: f.jours ? t('site.fouilleDuree', { nom: f.nom, heros, jours: f.jours }) : t('site.fouille', { nom: f.nom, heros }),
       };
-    }));
+    }),
+    ...(f.combat ? [{
+      id: `${f.activite}/combat`, geste: f.combat.geste, refus: f.combat.refus,
+      libelle: t('site.affronter', { adversaires: f.combat.adversaires.map((a) => t('site.adversaire', a)).join(', ') }),
+    }] : []),
+  ]);
   const gestes = [...fouilles, ...(acces ? [{ id: acces.geste.verbe, libelle: acces.nom, geste: acces.geste, refus: acces.refus }] : [])];
   return gestes.length ? { nom: site?.rangee.nom ?? t('ecran.lieu.site'), gestes } : null;
 }
