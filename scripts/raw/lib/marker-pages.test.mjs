@@ -406,6 +406,15 @@ test('tranchesDeListe : deux entrées HOMONYMES à pages différentes gardent ch
   assert.deepEqual(tranches.map((t) => [t.entree.page, t.entree.pageFin, t.de, t.a]), [[1, 2, 2, 10], [3, 3, 10, 14]])
 })
 
+test('tranchesDeListe : `horsFichier` nomme les lignes non blanches d’avant la première coupe, et elles seules', () => {
+  const lignes = ['Crédits', '', 'Mentions', '# ALPHA', 'corps', '# BETA', 'suite']
+  const bornes = new Map([[1, [0, 3]], [2, [3, 7]]])
+  const alpha = { titre: 'Alpha', ouverture: 'ALPHA', page: 2, pageFin: 2 }
+  assert.deepEqual(tranchesDeListe(lignes, bornes, [alpha]).horsFichier, [0, 2])
+  assert.deepEqual(tranchesDeListe(lignes, bornes, [{ titre: 'Couverture', page: 1, pageFin: 1 }, alpha]).horsFichier, [])
+  assert.deepEqual(tranchesDeListe(lignes, bornes, [{ ...alpha, ouverture: 'ABSENT' }]).horsFichier, [0, 2, 3, 4, 5, 6], 'aucune coupe : tout est hors fichier')
+})
+
 test('commandeRestitution : page 1-based → `--page_range` 0-based et dossier `restitutions/<k>`', () => {
   assert.equal(commandeRestitution('Source/_marker/core-rulebook-5e.pdf', 'Source/_marker/full/core-rulebook-5e/slices', 17),
     'marker_single "Source/_marker/core-rulebook-5e.pdf" --output_format markdown --config_json scripts/raw/marker-paginate.json'
