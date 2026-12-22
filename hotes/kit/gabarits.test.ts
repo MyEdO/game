@@ -70,6 +70,17 @@ describe('le gabarit de la gestion', () => {
     expect(cadreAuRole(page, 'campagnes')).not.toBeNull();
   });
 
+  it('une liste toute fermée de la même raison la dit une fois au-dessus d’elle ; une entité offerte, ou deux raisons, ne disent rien (MyEdO/game#7400)', () => {
+    const pretire = (id: string, refus: string | null) => entite(`pretire/${id}`, id, [bouton(`recruter/${id}`, 'Recruter', { type: 'recruter', args: [id] }, refus), bouton(`voir/${id}`, 'Voir', { type: 'voir', args: [id] })]);
+    const dites = (...refus: (string | null)[]) => {
+      const colonne = cadreAuRole(poser({ ...ZONES, 'groupe.candidats': [], 'groupe.roster': [], 'groupe.pretires': refus.map((r, i) => pretire(`h${i}`, r)) }), 'colonne-gauche')!;
+      return [...colonne.querySelectorAll('.avertissement')].map((g) => [g.textContent, g.nextElementSibling?.getAttribute('data-id')]);
+    };
+    expect(dites('Héros de la 4e.', 'Héros de la 4e.')).toEqual([['Héros de la 4e.', 'pretire/h0']]);
+    expect(dites('Héros de la 4e.', null)).toEqual([]);
+    expect(dites('Héros de la 4e.', 'Le groupe est plein.')).toEqual([]);
+  });
+
   it('chaque cadre porte le ruban de la table et ses zones dans leur ordre', () => {
     const page = poser(ZONES);
     const colonne = cadreAuRole(page, 'colonne-gauche')!;
