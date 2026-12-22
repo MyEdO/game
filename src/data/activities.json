@@ -10204,5 +10204,251 @@
       "type": "regle"
     },
     "defense": 1
+  },
+  {
+    "id": "produit-fini",
+    "type": "activities",
+    "label": "Produit fini",
+    "icon": "objet/divers",
+    "contexts": [],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.102-115"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-produit-fini",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "38e2b906af01fe0d"
+        }
+      ]
+    },
+    "maison": "Le tableau range un DR total de 0 sous « 0 à +1 » et sous « 0 à -1 » (ADE II 04 l.111-112) : à 0, la bande suit la réussite des deux Tests. L’explosion de l’échec Stupéfiant (ADE II 04 l.115) inflige à chaque auteur les Dégâts de la Bombe (LDB 62 l.78) à une Localisation tirée au hasard, réduits par le Bonus d’Endurance et les Points d’Armure.",
+    "outcomes": [
+      {
+        "minSL": 6,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "poserDesQualites",
+                "qualites": [
+                  {
+                    "id": "incassable"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": 4,
+        "maxSL": 5,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "poserDesQualites",
+                "auChoix": "atout"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": 2,
+        "maxSL": 3
+      },
+      {
+        "minSL": 1,
+        "maxSL": 1,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "retarderLOuvrage",
+                "pct": 50
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "reussite",
+        "minSL": 0,
+        "maxSL": 0,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "retarderLOuvrage",
+                "pct": 50
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "echec",
+        "minSL": 0,
+        "maxSL": 0,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "particularites-et-maledictions"
+                },
+                "relance": {
+                  "rangees": [
+                    "particularite-aucune",
+                    "particularite-runes-naines"
+                  ],
+                  "mod": 40
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": -1,
+        "maxSL": -1,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "particularites-et-maledictions"
+                },
+                "relance": {
+                  "rangees": [
+                    "particularite-aucune",
+                    "particularite-runes-naines"
+                  ],
+                  "mod": 40
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": -3,
+        "maxSL": -2,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "particularites-et-maledictions"
+                },
+                "mod": 40
+              },
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "particularites-et-maledictions"
+                },
+                "mod": 40
+              },
+              {
+                "op": "poserDesQualites",
+                "auChoix": "defaut"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": -5,
+        "maxSL": -4,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "recommencerLOuvrage"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "maxSL": -6,
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 12,
+            "ignoreTB": false,
+            "ignoreAP": false,
+            "localisationAuHasard": true
+          }
+        ],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "recommencerLOuvrage"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "DR total de 0 ou plus",
+        "effet": "l’objet est créé, en retard à 0 ou +1, avec un Atout de plus dès +4."
+      },
+      {
+        "genre": "echec",
+        "titre": "DR total de 0 ou moins",
+        "effet": "une Particularité ou une Malédiction, deux et un Défaut dès -2, l’ouvrage perdu dès -4."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "creation-d-artefact",
+      "type": "regle"
+    }
   }
 ]

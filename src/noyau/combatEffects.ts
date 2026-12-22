@@ -267,6 +267,7 @@ import {
 import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage, referentDeScene } from './navireOps';
 import { espacesDEquipageOccupes } from './carriers';
 import { marinsDuRole } from '../engine/shipCritical';
+import { fabricationAtoutQuality } from '../data/schemas/catalogue/objets';
 import { garanti } from '../lib/garanti';
 import { humanizeFlowSentence } from './codex/humanize';
 import { humanizeRefus } from './codex/refus';
@@ -818,7 +819,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
     ...base, now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...crochetDeZone(get), ...crochetsDInvocation(get, set), ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set),
-    onChoixDeTrait: crochetDuChoixDeTrait(get, set),
+    onChoixDeTrait: crochetDuChoixDeTrait(get, set), onChoixDeQualite: crochetDuChoixDeQualite(get, set),
   }, e);
   const maintenant = reporterALaProchaineAventure(get, set, visee.id, e.ops, ctx);
   for (const o of maintenant) if (o.op === 'delayed') scheduleDelayedOps(get, set, visee, o, { now, label: ctx.label, source: ctx.source, catalogue });
@@ -866,6 +867,24 @@ function crochetDuChoixDeTrait(get: Get, set: SetFn): NonNullable<OpsCtx['onChoi
       label: t('step.choixDeTrait', { trait }),
       icon: 'magie/puissance',
       options,
+      meta: { differeLaSuite: true, operationsDe: [op], opsDeCtx: porterOpsCtx(ctx) },
+    }), revealPurpose('sequence', false));
+    return true;
+  };
+}
+
+/** ADE II 04 l.109, l.113 */
+function crochetDuChoixDeQualite(get: Get, set: SetFn): NonNullable<OpsCtx['onChoixDeQualite']> {
+  return (cible, op, options, ctx) => {
+    if (!tenuParUnHumain(get(), cible.id)) return false;
+    const cat = ctx.catalogue ?? get().catalogue;
+    pushStep(set, (index) => choiceStep({
+      id: `choixDeQualite-${cible.id}-${index}`,
+      kind: 'choixDeQualite',
+      actorId: cible.id,
+      label: t(op.auChoix === 'atout' ? 'step.choixDeQualite.atout' : 'step.choixDeQualite.defaut'),
+      icon: 'objet/divers',
+      options: options.map((id) => ({ key: id, label: refLabel('qualities', { id }, undefined, cat) })),
       meta: { differeLaSuite: true, operationsDe: [op], opsDeCtx: porterOpsCtx(ctx) },
     }), revealPurpose('sequence', false));
     return true;
@@ -1045,6 +1064,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set),
     onChoixDeTrait: crochetDuChoixDeTrait(get, set),
+    onChoixDeQualite: crochetDuChoixDeQualite(get, set),
     ...(porte.creditAdverse && caster ? { onOpposingAdvantage: (n: number) => creditOpposingAdvantage(get, caster, n) } : {}),
     ...(hull ? { hull } : {}),
     ...(caster ? { caster } : {}),
@@ -1361,6 +1381,7 @@ function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp 
     heros: () => env.targets(e.on === 'heros' ? 'heros' : 'groupe', e.heroId).map((c) => c.id),
     ...(cotisation !== undefined ? { cotisation } : {}),
     ...(env.source !== undefined ? { source: env.source } : {}),
+    ...(env.objet !== undefined ? { objet: env.objet } : {}),
     ...(env.sl !== undefined ? { sl: env.sl } : {}),
   });
   for (const entree of entreesDesOpsDuMonde(lignes)) env.get().ecrireAuJournal(entree);
@@ -2010,6 +2031,8 @@ export interface EffectEnv {
   /** Le héros qui porte ce lot (`PorteurDuFlow.heroId`) : la cible `heros` d'un Effet qui ne désigne personne. CRB 047 l.5 ;
    *  LDB 22 l.5 */
   porteurId?: string;
+  /** L'objet en jeu de ce lot (`PorteurDuFlow.objet`). */
+  objet?: string;
   /** Cibles d'un effet `party`/`hero` (héros vivants concernés, bon ensemble) — `effectTargets`. */
   targets(on: 'groupe' | 'heros', heroId?: string): Combatant[];
   /**
@@ -2039,6 +2062,7 @@ function makeEffectEnv(get: Get, set: SetFn, sl?: number, label?: string, porteu
     label,
     ...(porteur?.source !== undefined ? { source: porteur.source } : {}),
     ...(porteur !== undefined ? { porteurId: porteur.heroId } : {}),
+    ...(porteur?.objet !== undefined ? { objet: porteur.objet } : {}),
     pushReveal: (entry) => pushReveal(get, set, entry),
     targets: (on, heroId) => ciblesDuFlow(get(), porteur?.heroId, on, heroId),
     hero: (heroId, pick) => choisirHeros(get(), porteur?.heroId, heroId, pick),
@@ -2786,7 +2810,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (horsCible) throw new Error(horsCible);
       // Refusée AVANT tout `set` (aucune op de la feuille, aucun dé posé) : la série s'ouvre hors bataille, une à la fois.
       if (feuilleAuthoree.ops.some(estOpDAttaquesSubies) && rencontreEngagee(env.get())) throw new Error(t('eff.attaquesSubiesSerieEngagee'));
-      const base = { rng: battleRng(), sl: env.sl, auteurId: null };
+      const base = { rng: battleRng(), sl: env.sl, auteurId: null, ...(env.objet !== undefined ? { objet: env.objet } : {}) };
       const e = resoudreLesOpsDuMonde(env, feuilleAuthoree, base.rng);
       if (!e) return;
       if (on === 'navire') { appliquerAuNavire(env.get, env.set, e, { idNeuf: env.get().forgerUnId, ...base, label: e.label ?? env.label }).forEach((l) => env.get().ecrireAuJournal(l)); return; }
@@ -3697,7 +3721,7 @@ function ouvrirLaRecolte(get: Get, set: SetFn, porteurId: string, r: EtatDeRecol
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
+export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'choixDeTrait', 'choixDeQualite', 'chuteDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
 
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
@@ -3745,7 +3769,7 @@ export const TABLES = {
       const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
       if (!ctx) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
       const des = desDeLaGrappe(step, sctx);
-      const reste = demandesDeDes(ops, hero, ctx).filter((d) => !des.has(d.cle));
+      const reste = demandesDeDes(ops, hero, { ...ctx, des }).filter((d) => !des.has(d.cle));
       if (reste.length) { ouvrirDesDOps(set, hero, ops, ctx, reste[0], groupeDe(step)); return; }
       // La suite confiée à cette étape est rejouée par le GOULOT (`cascade.commitStep`), une fois cette
       // conséquence journalisée (`jouerLesClotures`).
@@ -3789,6 +3813,15 @@ export const TABLES = {
       const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
       if (!ctx) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
       return appliquerLesOpsReprises(get, set, cible, [resoudreLeChoixDuTrait(op, choix.key)], ctx);
+    },
+    choixDeQualite: (get, set, step, cible) => {
+      const op = opsDeLEtape(step)?.[0];
+      const choix = step.options?.find(({ key }) => key === step.chosen);
+      if (op?.op !== 'poserDesQualites' || !choix) return;
+      if (!cible || cible.dead) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
+      if (!ctx) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      return appliquerLesOpsReprises(get, set, cible, [{ op: op.op, qualites: fabricationAtoutQuality(choix.key, 1, get().catalogue) }], ctx);
     },
     /** Décision d'un nœud `choix` de `runFlow` (`ouvrirLeChoixDuFlow`) : la branche choisie, sous le libellé et le DR
      *  du Flow qui l'a ouverte. La continuation est la suite confiée à l'étape (`apresSuite`). */

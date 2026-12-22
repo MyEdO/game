@@ -602,7 +602,10 @@
     },
     "combat": {
       "castingKind": "beni"
-    }
+    },
+    "grantGroups": [
+      "veritables-fideles"
+    ]
   },
   {
     "id": "bon-marcheur",
@@ -3524,7 +3527,10 @@
     },
     "combat": {
       "castingKind": "invocation"
-    }
+    },
+    "grantGroups": [
+      "veritables-fideles"
+    ]
   },
   {
     "id": "lecture-rapide",
@@ -3759,7 +3765,8 @@
     "test": null,
     "specsSource": "arcaneDomains",
     "grantGroups": [
-      "magie"
+      "magie",
+      "lanceurs-de-sorts"
     ],
     "grantSpecGroups": true,
     "grantsArcaneDomain": true,
@@ -3802,7 +3809,8 @@
     "desc": "Vous portez en vous l'étincelle de la magie et maîtrisez les techniques pour la contrôler au niveau le plus élémentaire. Quand vous prenez ce Talent, vous pratiquez, et mémorisez de façon permanente, un nombre de Sorts égal à votre Bonus de Force Mentale. Vous pouvez apprendre des Sorts de Magie mineure supplémentaires pour le prix en PX suivant.\n\n| Nombre de Sorts connus actuels | Coût en PX pour un nouveau sort supplémentaire |\n| --- | --- |\n| Jusqu'à Bonus FM x 1 | 50 PX |\n| Jusqu'à Bonus FM x 2 | 100 PX |\n| Jusqu'à Bonus FM x 3 | 150 PX |\n| Jusqu'à Bonus FM x 4 | 200 PX |\n| ... et ainsi de suite. |  |\n\nDonc, si votre Bonus de Force Mentale est de 3 et que vous disposez déjà de 3 Sorts mineurs, il vous en coûtera 50 PX pour le premier, puis 100 PX pour les 3 suivants, et ainsi de suite. Les règles complètes pour l'apprentissage de nouveaux Sorts se trouvent au Chapitre 8 : Magie.",
     "specs": [],
     "grantGroups": [
-      "magie"
+      "magie",
+      "lanceurs-de-sorts"
     ],
     "source": {
       "book": "livre-de-base",
@@ -6134,7 +6142,8 @@
     "desc": "Vous êtes un lanceur de Sorts autodidacte qui a compris peu à peu comment utiliser la magie, par tâtonnements. Ajoutez Langue (Magick) à n'importe quelle Carrière que vous entamez ; si elle est déjà comprise dans votre Carrière, vous pouvez, à la place, acheter la Compétence pour 5 PX de moins par Augmentation. De plus, vous pouvez dépenser un Point de Résilience pour lancer (et mémoriser) un Sort provenant de n'importe quel Domaine de Magie, pour 0 PX. Vous pouvez le faire un nombre de fois égal à votre Niveau dans ce Talent.",
     "specs": [],
     "grantGroups": [
-      "magie"
+      "magie",
+      "lanceurs-de-sorts"
     ],
     "source": {
       "book": "livre-de-base",

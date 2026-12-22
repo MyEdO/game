@@ -27,14 +27,15 @@ import { collectionDuCatalogue, entreeDe, entreeDeLEdition, type Catalogue, type
 import { poolDeSpecs, specCatalogOf } from '../data/schemas/catalogue/ids';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
-import { fabricationAtouts, trappingsEnVente } from '../data/schemas/catalogue/objets';
-import { memoParIdentite } from '../lib/memoParIdentite';
+import { capacitesMagiques, trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions, skillSlots, availableChars, refKey } from './careerSlots';
 import { coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
 import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
 import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT } from './types';
 import { isTradable } from './disponibilite';
+import { genreDArtefactDe, prixDeLaFiche } from './qualities/craftEconomy';
+import { garanti } from '../lib/garanti';
 import { facteurDePrixALaNaissance, type SizeCategory } from './size';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
 import type * as activitiesDef from '../data/schemas/defs/activities';
@@ -615,9 +616,10 @@ const CRAFT_DIFFICULTY: Record<Availability, Difficulty> = {
   exotique: 'tresDifficile',
 };
 
-/** Cible d'un Test étendu d'Artisanat : DR requis + Difficulté (LDB 23 l.78-95). */
-export function craftTarget(tier: StatusTier, avail: Availability, atouts: number, defauts: number): { dr: number; difficulty: Difficulty } {
-  let dr = CRAFT_BASE_DR[tier];
+/** Cible d'un Test étendu d'Artisanat : DR requis, depuis `base` (la gamme de prix, sauf d'un artefact), + Difficulté.
+ *  LDB 23 l.78-95 ; ADE II 04 l.94 */
+export function craftTarget(tier: StatusTier, avail: Availability, atouts: number, defauts: number, base = CRAFT_BASE_DR[tier]): { dr: number; difficulty: Difficulty } {
+  let dr = base;
   for (let i = 0; i < Math.max(0, defauts); i++) dr = Math.ceil(dr / 2); // « chaque Défaut diminue de moitié »
   dr += Math.max(0, atouts) * 5; // « chaque Atout ajoute +5 (après les Défauts) »
   return { dr: Math.max(1, dr), difficulty: CRAFT_DIFFICULTY[avail] };
@@ -646,13 +648,6 @@ export function prixDuTuteur(hero: Combatant, demande: DemandeAuTuteur): Prix {
 
 /** Tranches de `parTranche` PX d'un Talent à `xpCost` PX (`null` : une seule). LDB 23 l.72 ; CRB 048 l.226 */
 const tranchesDuTuteur = (parTranche: number | null, xpCost: number): number => (parTranche === null ? 1 : Math.max(1, Math.ceil(xpCost / parTranche)));
-
-/** Atouts et Défauts qu'un ouvrage d'Artisanat peut viser : les Atouts de Fabrication (`fabricationAtouts`) et
- *  les Défauts d'Objet de la donnée (`qualities.json`). LDB 60 l.9-62, LDB 23 l.78 */
-export const qualitesDArtisanat = memoParIdentite((cat: Catalogue) => ({
-  atouts: fabricationAtouts(cat),
-  defauts: collectionDuCatalogue('qualities', cat).filter((q) => q.polarite === 'defaut' && q.subType === 'objet').map((q) => q.id),
-}));
 
 export type EntrainementOption = EntrainementCommun & (
   | { kind: 'caracteristique'; id: CharKey; spec?: undefined }
@@ -763,18 +758,40 @@ const listedBrass = (p: TrappingData['price']): number => toBrass(priceToMoney(p
  *  ADE II 02 l.751). `null` = objet NON FABRICABLE : sans
  *  Disponibilité, `craftTarget` n'a pas de Difficulté à dériver et le RAW ne fournit aucune classe de
  *  repli (LDB 59 l.15, `isTradable`) — l'appelant refuse en le disant, il ne devine pas. */
-export function craftSpecOf(t: Pick<TrappingData, 'price' | 'availability'>, facteurDePrix = 1): {
+export function craftSpecOf(t: Pick<TrappingData, 'price' | 'availability'>, facteurDePrix = 1, cat: Catalogue = catalogueDuProcessus()): {
   tier: StatusTier; avail: Availability; priceBrass: number; materialsBrass: number;
 } | null {
   const avail = t.availability;
   if (!isTradable(avail)) return null;
   const price = priceToMoney(t.price);
-  const priceBrass = toBrass(price) * facteurDePrix;
+  const priceBrass = toBrass(prixDeLaFiche({ price: t.price }, facteurDePrix, cat) ?? fromBrass(0));
   return {
     tier: price.gold > 0 ? 'or' : price.silver > 0 ? 'argent' : 'bronze',
     avail,
     priceBrass,
     materialsBrass: Math.max(1, Math.floor(priceBrass / 4)),
+  };
+}
+
+/** Les valeurs de la création d'un artefact (fiche `creation-d-artefact`). ADE II 04 l.92-115 */
+export const creationDArtefact = (cat: Catalogue = catalogueDuProcessus()) =>
+  garanti(entreeDe('regles', 'creation-d-artefact', cat)?.creationDArtefact, 'creation-d-artefact', 'création d’un artefact');
+
+/** L'ouvrage `t` aux Atouts et Défauts visés, coté pour l'artisan de Taille `artisan` (`craftSpecOf`, `craftTarget`) ;
+ *  `null` : non fabricable. Une capacité magique du genre de `t` (`capacitesMagiques`) en fait un artefact : ses DR sont
+ *  ceux de la fiche, son prix est multiplié par le coût de son genre, et elle ne compte pas parmi les Atouts d'objet.
+ *  LDB 23 l.76-95 ; ADE II 04 l.25-36, l.94 */
+export function ouvrageDArtisanat(
+  t: Pick<TrappingData, 'price' | 'availability' | 'categorie' | 'shield' | 'subType' | 'sizeFor'>, atouts: readonly string[], defauts: readonly string[],
+  artisan?: SizeCategory, cat: Catalogue = catalogueDuProcessus(),
+) {
+  const genre = genreDArtefactDe(t, cat);
+  const capacites = genre ? capacitesMagiques(cat, genre.id).filter((id) => atouts.includes(id)) : [];
+  const cout = capacites.length ? genre?.cout : undefined;
+  const spec = craftSpecOf(t, facteurDePrixALaNaissance(t, artisan, cat) * (cout ? cout.facteur * (cout.parCapacite ? capacites.length : 1) : 1), cat);
+  return spec && {
+    ...spec,
+    ...craftTarget(spec.tier, spec.avail, atouts.length - capacites.length, defauts.length, capacites.length ? creationDArtefact(cat).dr : undefined),
   };
 }
 
@@ -788,7 +805,7 @@ export interface CraftOption {
   avail: Availability;
   priceBrass: number;
   materialsBrass: number;
-  /** Cible du Test étendu SANS Atout/Défaut (la cible réelle se recalcule au choix). */
+  /** Cible du Test étendu aux Atouts et Défauts visés. */
   dr: number;
   difficulty: Difficulty;
 }
@@ -798,15 +815,14 @@ export interface CraftOption {
  *  La source exige seulement « les Compétences Métier appropriées » (LDB 23 l.76), sans table
  *  d'adéquation Métier→objet — jeu sans MJ : catalogue non restreint (le Métier reste requis), point
  *  ouvert tranché en donnée. Trié par famille puis prix croissant. Lit `trappingsEnVente`. Chaque ouvrage est coté à la
- *  version de Taille où il naît chez l'artisan de Taille `artisan` (`facteurDePrixALaNaissance`). ADE II 02 l.751 */
-export function craftCatalog(cat: Catalogue = catalogueDuProcessus(), artisan?: SizeCategory): CraftOption[] {
+ *  version de Taille où il naît chez l'artisan de Taille `artisan`, aux Atouts et Défauts visés (`ouvrageDArtisanat`).
+ *  ADE II 02 l.751 ; ADE II 04 l.94 */
+export function craftCatalog(cat: Catalogue = catalogueDuProcessus(), artisan?: SizeCategory, atouts: readonly string[] = [], defauts: readonly string[] = []): CraftOption[] {
   return trappingsEnVente(cat)
     .filter((t) => listedBrass(t.price) > 0)
     .flatMap((t) => {
-      const spec = craftSpecOf(t, facteurDePrixALaNaissance(t, artisan, cat));
-      if (!spec) return [];
-      const target = craftTarget(spec.tier, spec.avail, 0, 0);
-      return [{ id: t.id, label: t.label, categorie: t.categorie, ...spec, dr: target.dr, difficulty: target.difficulty }];
+      const ouvrage = ouvrageDArtisanat(t, atouts, defauts, artisan, cat);
+      return ouvrage ? [{ id: t.id, label: t.label, categorie: t.categorie, ...ouvrage }] : [];
     })
     .sort((a, b) => (a.categorie === b.categorie ? a.priceBrass - b.priceBrass : parLibelle(a.categorie, b.categorie)));
 }

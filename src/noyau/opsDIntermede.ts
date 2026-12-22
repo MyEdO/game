@@ -15,6 +15,9 @@ import { rangeesNommees } from '../data/effectTables';
 import { objetLePlusPrecieux, prisesEntieres, retirerLesUnites } from '../engine/items';
 import { actorStatus } from '../engine/social';
 import { formatMoney, fromBrass, toBrass, toMoney } from '../engine/money';
+import { genreDArtefactDe } from '../engine/qualities/craftEconomy';
+import { dayIndex, joursParSemaine } from '../engine/clock';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { conditionCtxDe, creditBourse } from './bourseFlow';
 import { acquitterLaFaveur, courtiserUnMecene, refusDeCourtiserUnMecene } from './favorFlow';
@@ -33,8 +36,9 @@ import { leverLesMarques } from './marques';
 import { t } from '../i18n';
 
 /** Les ops d'intermède qui MODULENT la période (toutes, sauf celles jouées sur-le-champ : la planque pillée, les
- *  Activités du groupe, l'argent par Échelon, la Faveur acquise, la Faveur acquittée, l'expédition financée et la dette remboursée). */
-type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' | 'faveurAcquise' | 'faveurAcquittee' | 'modificateurDuMarche' | 'financerUneExpedition' | 'rembourser' }>;
+ *  Activités du groupe, l'argent par Échelon, la Faveur acquise, la Faveur acquittée, l'expédition financée, l'ouvrage retardé
+ *  ou perdu et la dette remboursée). */
+type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' | 'faveurAcquise' | 'faveurAcquittee' | 'modificateurDuMarche' | 'financerUneExpedition' | 'retarderLOuvrage' | 'recommencerLOuvrage' | 'rembourser' }>;
 
 type OpDuMarcheDIntermede = Extract<OpDIntermede, { op: 'modificateurDuMarche' }>;
 
@@ -89,11 +93,11 @@ export const refusDeLOpDIntermede = (s: Jeu, o: OpDIntermede): RaisonDuRefus | n
 
 /** Joue l'op d'intermède `o` pour les héros `heroIds` : un modificateur posé sur chacun, ou sur le groupe (`groupe`,
  *  la vérification de faillite), une fois par rangée source ; la planque pillée vide sur-le-champ les planques des
- *  héros ; l'expédition financée attend l'interlude suivant ; la Faveur acquise est gagnée de la rangée `source`, ou due à un notable ou au mécène du lieu du groupe ; la Faveur rappelée
+ *  héros ; l'expédition financée attend l'interlude suivant ; l'objet en jeu `objet` est retardé ou perdu ; la Faveur acquise est gagnée de la rangée `source`, ou due à un notable ou au mécène du lieu du groupe ; la Faveur rappelée
  *  est acquittée ; la dette de l'Entreprise du héros est remboursée. Rend les lignes du journal. Hors intermède, l'op n'a
  *  pas d'objet : elle crie. LDB 22 l.5, l.12, l.107, l.111 ; CRB 047 l.85 ; Lustria 86 l.38 ; Lustria 87 l.31, l.83 ;
- *  Lustria 88 l.76-78 ; ADE3 07 l.15 */
-export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], source?: string, label?: string): (string | EntreeDuJournal)[] {
+ *  Lustria 88 l.76-78 ; ADE3 07 l.15 ; ADE II 04 l.111-115 */
+export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], source?: string, label?: string, objet?: string): (string | EntreeDuJournal)[] {
   const itl = get().interlude;
   if (!itl) throw new Error(t('if.opHorsIntermede'));
   if (o.op === 'modificateurDuMarche') {
@@ -117,6 +121,10 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   }
   if (o.op === 'faveurAcquittee') return heroIds.flatMap((id) => rappelerLaDette(get, set, o, id));
   if (o.op === 'financerUneExpedition') return financerUneExpedition(get, set, o, heroIds);
+  if (o.op === 'retarderLOuvrage' || o.op === 'recommencerLOuvrage') {
+    const uid = garanti(objet, o.op, 'objet en jeu');
+    return heroIds.flatMap((id) => reprendreLOuvrage(get, set, id, uid, o, sourceDuLot({ label })));
+  }
   if (o.op === 'rembourser') return heroIds.flatMap((id) => rembourserLaDette(get, set, o, id));
   const { groupe, ...op } = { groupe: undefined, ...o };
   const m = structuredClone({ ...op, ...(source ? { source } : {}) }) as ModificateurDIntermede; // #2097
@@ -141,6 +149,22 @@ function financerUneExpedition(get: Get, set: Set, o: Extract<OpDIntermede, { op
   const mise = garanti(o.mise, o.op, 'mise posée par la composition (`flowDeLActivite`)');
   set({ pendingOrders: [...get().pendingOrders, ...heroIds.map((heroId) => ({ genre: 'expedition' as const, heroId, table: o.table.id, mise }))] });
   return heroIds.map((id) => t('if.expeditionFinancee', { name: nomOuAbsence(get().party.find((h) => h.id === id), 'heros', id), mise }));
+}
+
+/** Reprend au héros `heroId` l'objet `uid` : perdu, ou en retard, attendu (`pendingOrders`) le pourcentage de l'op `o` du
+ *  temps de création de son genre (`genreDArtefactDe`), en semaines entières. ADE II 04 l.111, l.114-115 */
+function reprendreLOuvrage(get: Get, set: Set, heroId: string, uid: string, o: Extract<OpDIntermede, { op: 'retarderLOuvrage' | 'recommencerLOuvrage' }>, source: SourceDuFait | undefined): (string | EntreeDuJournal)[] {
+  const { catalogue, gameTime } = get();
+  const h = structuredClone(garanti(membreParId(get(), heroId), heroId, 'héros de l’ouvrage'));
+  const objet = garanti(h.items?.find((i) => i.uid === uid), uid, 'objet en jeu');
+  const faits: EntreeDuJournal[] = [];
+  retirerLesUnites(h, prisesEntieres(h, [objet]), faits, source, catalogue);
+  set(ecrireLesPorteurs(get(), { [heroId]: () => structuredClone(h.items ?? []) }, catalogue));
+  if (o.op === 'recommencerLOuvrage') return faits;
+  const genre = genreDArtefactDe(garanti(entreeDe('trappings', objet.trappingId, catalogue), uid, 'Possession de l’ouvrage'), catalogue);
+  const semaines = Math.ceil((garanti(genre?.semaines, uid, 'temps de création du genre') * o.pct) / 100);
+  set({ pendingOrders: [...get().pendingOrders, { genre: 'ouvrage', heroId, objet, pretLe: dayIndex(gameTime) + semaines * joursParSemaine(catalogue) }] });
+  return [t('if.ouvrageEnRetard', { name: nomDe(h), objet: objet.label, semaines })];
 }
 
 /** Le héros `heroId` rembourse la dette de son Entreprise (`entrepriseDuHeros`) du montant que la composition de
