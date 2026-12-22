@@ -807,7 +807,7 @@ export { CHAR_LABELS, montantAffiche } from '../engine/types';
 export { exposureFirstFailChars, SECOND_FAIL } from '../engine/exposure';
 export { findFallTable } from '../data/shipCriticals';
 export { formatDice } from '../engine/dice';
-export { facesDuDe, fourchette, type DeDeTable } from '../engine/tables';
+export { facesDuDe, findTierEntry, fourchette, type DeDeTable } from '../engine/tables';
 export { charAbr } from '../data/schemas/catalogue/libelles';
 export { maniementDeLaForme } from './animation';
 export type { VerrouDesMots } from './fabriquesDuNoyau';
