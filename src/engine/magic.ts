@@ -795,9 +795,10 @@ export function castingNumberOf(
 
 /** NI de `spell` tel que `caster` le lance, sans sa réserve de Focalisation : cible de la Focalisation
  *  (LDB 46 l.130, l.132) et NI à dissiper (LDB 46 l.158). Lu au grimoire quand seul le grimoire le
- *  lui ouvre (LDB 47 l.21), depuis l'entrée du catalogue : `spell` peut déjà porter ce NI doublé. */
+ *  lui ouvre (LDB 47 l.21), depuis l'entrée du catalogue : `spell` peut déjà porter ce NI doublé. Un Sort lu sur un
+ *  parchemin garde le sien (LDB 46 l.158). */
 export function niSansFocalisation(spell: SpellLike, caster: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  const catalogue = spell.id === undefined ? undefined : entreeDe('spells', spell.id, cat);
+  const catalogue = spell.id === undefined || spell.lecture ? undefined : entreeDe('spells', spell.id, cat);
   return catalogue && canCastFromGrimoire(caster, catalogue, cat)
     ? niDuSort(catalogue, {}, GRIMOIRE_NI_MODS, caster, cat)
     : niDuSort(spell, {}, [], caster, cat);
@@ -1353,7 +1354,7 @@ export function rederiveCastSL(
 ): CastResult & Partial<MissileResult> {
   // Un refus d'incanter (cible nulle) n'a pas de Test à re-dériver. LDB 09 l.17
   if (current.target <= 0) return current;
-  const t = bumpSL(castTestOf(current, cat), bonusSL);
+  const t = bumpSL(castTestOf(current, cat), bonusSL, getTestPolicy(cat));
   const cr = evaluateCasting(caster, spell, t, undefined, undefined, undefined, cat);
   const res = missile ? evaluateMissile(caster, target, spell, cr, undefined, undefined, cat) : cr;
   return current.malepierreConsumed ? { ...res, malepierreConsumed: current.malepierreConsumed } : res;

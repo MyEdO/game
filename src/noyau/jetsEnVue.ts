@@ -67,7 +67,7 @@ import {
   type VerdictDuJet,
 } from '../engine/tests';
 import type { TestJete } from './bus';
-import { castInfo, castTestOf, incantationCritique, type SpellLike } from '../engine/magic';
+import { castInfo, castingNumberOf, castTestOf, incantationCritique, type SpellLike } from '../engine/magic';
 import { formatDice } from '../engine/dice';
 import { formatWardSave, signeDuSeuil } from '../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -1016,7 +1016,8 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const revele = jetFigeRevele(s, JET_FIGE.incantation(s, pc, contreSortAttendu(s, pc)));
     const annonce = !r || revele ? fenetreDIncantation(s)?.ligne : undefined;
     const sort = effectiveSpellOf(pc, cat);
-    return vue('incantation', [ligne(pc.casterId, sort ? libelleDuLancement(sort) : '', r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce?.target, {
+    const ni = sort ? r?.niRequired ?? castingNumberOf(sort, {}, [], actorIn(s, pc.casterId), cat) : 0;
+    return vue('incantation', [ligne(pc.casterId, sort ? libelleDuLancement(sort, ni) : '', r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce?.target, {
       masque: revele ? undefined : 'roll',
       critique: !!r && !!sort && incantationCritique(r, sort),
       ...referencesDIncantation(sort, pc.spellId),

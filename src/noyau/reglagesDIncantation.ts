@@ -8,9 +8,10 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FermetureDuJet } from '../engine/journal';
 import type { ReglageDu } from './reglagesDuJet';
+import type { PendingCast, SortJoue } from './pendings';
 import { actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
-import { entreeDe, regle, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { castInfoIsPrayer, incantationCritique, issueDuJetDIncantation } from '../engine/magic';
 import { objetChargeDe } from '../engine/consumables';
@@ -18,10 +19,22 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { spellEffectOps, type Condition } from '../engine/flowCore';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { spellHasOvercastTableRoll } from '../engine/overcast';
+import { getTestPolicy } from '../engine/testPolicy';
 import { t } from '../i18n';
 import { DIR8_ORDER } from '../geometry/dir8';
 
 type SpellData = EntreeDuDataset<'spells'>;
+
+/** Le Sort `spell` qui s'inscrit sur l'écrit `uid` : son Test et ses contrecoups, sans cible, durée ni effet. VDM 12 l.79 */
+export const sortInscrit = (spell: SpellData, uid: string): SortJoue => ({
+  ...spell, inscription: uid, effects: undefined, missile: undefined, breathAttack: undefined, range: { kind: 'self' }, target: { kind: 'self' }, duration: null,
+});
+
+/** Le Sort de l'incantation `pc` avant les choix de son lanceur : son entrée, ou elle qui s'inscrit (`sortInscrit`). */
+function sortARegler(pc: Pick<PendingCast, 'spellId' | 'support'> | null, cat: Catalogue): SortJoue | undefined {
+  const sort = pc ? entreeDe('spells', pc.spellId, cat) : undefined;
+  return sort && pc?.support && 'inscription' in pc.support ? sortInscrit(sort, pc.support.uid) : sort;
+}
 
 /** VDM 09 l.346-354 */
 const CAMPS_AU_CHOIX = [
@@ -47,7 +60,7 @@ export function choixDeCiblesDuSort(cible: SpellData['target']) {
 /** Options désignables de l'incantation en combat. */
 export function choixDeCiblesEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const pc = s.pendingCast;
-  return s.battle && pc?.zone ? choixDeCiblesDuSort(entreeDe('spells', pc.spellId, catalogueDu(s))?.target ?? null) : [];
+  return s.battle && pc?.zone ? choixDeCiblesDuSort(sortARegler(pc, catalogueDu(s))?.target ?? null) : [];
 }
 
 /** L'option retenue pour le lancement, la première par défaut. */
@@ -70,21 +83,23 @@ export const estCapDePoussee = (id: string): id is CapDePoussee => (CAPS_DE_POUS
 
 /** Les caps offerts aux poussées au choix du Sort en attente, vides quand il n'en porte aucune. */
 export function capsDePousseeEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
-  const sort = s.pendingCast && entreeDe('spells', s.pendingCast.spellId, catalogueDu(s));
+  const sort = sortARegler(s.pendingCast, catalogueDu(s));
   const auChoix = !!sort && spellEffectOps(sort.effects).some((o) => o.op === 'push' && o.direction === 'auChoix');
   return auChoix ? CAPS_DE_POUSSEE.map((id) => ({ id, label: t(`incantation.direction.${id}`) })) : [];
 }
 
-/** L'objet chargé par lequel le lanceur du Sort échoué sous son NI peut perdre des Blessures contre des DR, et combien au
- *  plus ; `undefined` quand il n'y peut rien. ADE II 04 l.452 */
+/** L'objet chargé par lequel le lanceur d'un Sort échoué peut perdre des Blessures contre des DR, et combien au plus ;
+ *  `undefined` quand il n'y peut rien : Sort lancé ou dissipé, ou Test raté qu'aucun DR ne réussit (`TestPolicy.verdict`).
+ *  ADE II 04 l.452 ; LDB 46 l.156 */
 export function blessuresContreDREnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const cat = catalogueDu(s);
   const pc = s.pendingCast;
-  const sort = pc && entreeDe('spells', pc.spellId, cat);
+  const sort = sortARegler(pc, cat);
   const lanceur = pc && actorIn(s, pc.casterId);
-  if (!pc?.result || !sort || !lanceur || castInfoIsPrayer(sort)) return undefined;
+  if (!pc?.result || pc.result.dispelled || !sort || !lanceur || castInfoIsPrayer(sort)) return undefined;
   const charge = objetChargeDe(lanceur, 'blessuresContreDR', objetDuNarratif(s.campaignNarratif, cat), s.gameTime);
-  if (!charge || !('ni' in issueDuJetDIncantation(sort, pc.result))) return undefined;
+  const issue = issueDuJetDIncantation(sort, pc.result, undefined, cat).id;
+  if (!charge || !(issue === 'sousLeNi' || (issue === 'echec' && getTestPolicy(cat).verdict === 'dr'))) return undefined;
   const max = Math.min(charge.op.plafond, lanceur.wounds.current);
   return max > 0 ? { ...charge, max } : undefined;
 }
@@ -100,7 +115,7 @@ export type ReglageOffertDeLIncantation = Extract<
 export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, reglage: ReglageOffertDeLIncantation): FermetureDuJet | null {
   const cat = catalogueDu(s);
   const pc = s.pendingCast;
-  const sort = pc && entreeDe('spells', pc.spellId, cat);
+  const sort = sortARegler(pc, cat);
   const lanceur = pc && actorIn(s, pc.casterId);
   if (!pc || !sort || !lanceur) return 'nonOffert';
   const jet = pc.result;

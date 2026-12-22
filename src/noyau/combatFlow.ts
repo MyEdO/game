@@ -487,7 +487,7 @@ import {
 } from './monde/combatants';
 import { ecrireLeCorpsDeLaBete } from '../engine/possession';
 import { checkPartyWiped } from './partyWipe';
-import { choixDeCiblesDuSort, filtreDeCiblesDuSort } from './reglagesDIncantation';
+import { choixDeCiblesDuSort, filtreDeCiblesDuSort, sortInscrit } from './reglagesDIncantation';
 import { ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
 import type { QualityCapabilities } from '../data/schemas/defs/qualities';
@@ -1999,7 +1999,7 @@ export function ligneDeDefense(
 
 /** Ce qui se lance : la Prière, la lecture d'un parchemin, ou l'Incantation et son NI `ni`. LDB 40 l.13 ; LDB 46 l.24 ;
  *  ADE II 04 l.420 */
-export const libelleDuLancement = (spell: SpellLike, ni = spell.cn ?? 0): string =>
+export const libelleDuLancement = (spell: SpellLike, ni: number): string =>
   castInfoIsPrayer(spell) ? tr('cf.libelleDeLaPriere') : spell.lecture ? tr('cf.libelleDeLaLecture') : tr('cf.libelleDuSort', { ni });
 
 /** Pré-jet d'INCANTATION pour le panneau de jet (même rôle que previewAttack/previewDefense) : valeur
@@ -6420,18 +6420,22 @@ function liveSinPoints(caster: Combatant, severity: MiscastSeverity): number {
  * réduction à 0 + Inconscient). Retourne les entrées de journal. `horsDuTest` : l'Imparfaite ne naît pas d'un Test
  * d'Incantation ou de Focalisation, aucun objet n'offre de l'ignorer. ADE II 04 l.450
  */
-export function applyMiscast(get: Get, set: SetFn, caster: Combatant, severity: MiscastSeverity, opts?: { suppressReveal?: boolean; componentDowngrade?: boolean; sorceryCorruption?: boolean; domainId?: string; targetIds?: string[]; divinite?: string; horsDuTest?: boolean }): EntreeDuJournal[] {
+export const applyMiscast = (get: Get, set: SetFn, caster: Combatant, severity: MiscastSeverity, opts?: OptionsDeLImparfaite): EntreeDuJournal[] =>
+  declencherLImparfaite(get, set, caster, severity, opts).lignes;
+
+type OptionsDeLImparfaite = { suppressReveal?: boolean; componentDowngrade?: boolean; sorceryCorruption?: boolean; domainId?: string; targetIds?: string[]; divinite?: string; horsDuTest?: boolean } & Pick<PendingMiscastStep, 'inscription'>;
+
+/** `applyMiscast`, et ce qu'il est advenu de l'Imparfaite : évitée, à décider par le lanceur (`imparfaiteAIgnorer`), ou subie. */
+function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, severity: MiscastSeverity, opts?: OptionsDeLImparfaite): { lignes: EntreeDuJournal[]; issue: 'evitee' | 'aDecider' | 'subie' } {
   // LDB 46 l.111
   if (opts?.componentDowngrade && severity !== 'colere') {
     const downgraded = componentDowngrade(severity);
-    if (downgraded === null) return [entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee' })];
-    return [
-      entreeDEtapeDuSort({ etape: 'imparfaiteDegradee', lanceur: { id: caster.id, nom: nomDe(caster) } }),
-      ...applyMiscast(get, set, caster, downgraded, { suppressReveal: opts.suppressReveal, sorceryCorruption: opts.sorceryCorruption, domainId: opts.domainId, targetIds: opts.targetIds, horsDuTest: opts.horsDuTest }),
-    ];
+    if (downgraded === null) return { lignes: [entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee' })], issue: 'evitee' };
+    const { lignes, issue } = declencherLImparfaite(get, set, caster, downgraded, { ...opts, componentDowngrade: undefined });
+    return { lignes: [entreeDEtapeDuSort({ etape: 'imparfaiteDegradee', lanceur: { id: caster.id, nom: nomDe(caster) } }), ...lignes], issue };
   }
   const ignoree = severity === 'mineure' ? maladresseIgnoree(get, set, caster) : null;
-  if (ignoree) return [ignoree];
+  if (ignoree) return { lignes: [ignoree], issue: 'evitee' };
   const ctx: PendingMiscastStep = {
     casterId: caster.id, severity,
     ...(opts?.domainId ? { domainId: opts.domainId } : {}),
@@ -6439,6 +6443,7 @@ export function applyMiscast(get: Get, set: SetFn, caster: Combatant, severity: 
     ...(opts?.suppressReveal ? { suppressReveal: true } : {}),
     ...(opts?.targetIds?.length ? { targetIds: opts.targetIds } : {}),
     ...(opts?.divinite ? { divinite: opts.divinite } : {}),
+    ...(opts?.inscription ? { inscription: opts.inscription } : {}),
   };
   const objet = severity === 'mineure' && !opts?.horsDuTest
     ? objetChargeDe(caster, 'imparfaiteMineureIgnoree', objetDuNarratif(get().campaignNarratif, get().catalogue), get().gameTime)?.objet : undefined;
@@ -6449,7 +6454,7 @@ export function applyMiscast(get: Get, set: SetFn, caster: Combatant, severity: 
       options: [{ key: 'ignorer', label: tr('step.imparfaiteAIgnorer.ignorer') }, { key: 'subir', label: tr('step.imparfaiteAIgnorer.subir') }],
       defaultChoice: 'ignorer', incantationImparfaite: ctx,
     }));
-    return [];
+    return { lignes: [], issue: 'aDecider' };
   }
   // Le tirage de la table est une étape à TABLE, poussée NON RÉSOLUE (#1426) : aucun effet n'est
   // appliqué avant que le DERNIER dé ne tombe (relances comprises), et il tombe au RANG de l'étape.
@@ -6463,7 +6468,7 @@ export function applyMiscast(get: Get, set: SetFn, caster: Combatant, severity: 
   // tient dans UNE séquence. Hors combat, une séquence d'un autre `purpose` en vol est donc PARQUÉE
   // puis reprise — doctrine du slot, jamais un écrasement.
   pushTable(set, (index) => miscastTableSpec(caster, ctx, `miscast-table-${caster.id}-${index}`, get().catalogue));
-  return emitMiscastTriggered(get, set, caster); // l'Imparfaite EST déclenchée, seule sa ligne reste à tirer
+  return { lignes: emitMiscastTriggered(get, set, caster), issue: 'subie' }; // l'Imparfaite EST déclenchée, seule sa ligne reste à tirer
 }
 
 /**
@@ -7474,11 +7479,6 @@ function choixDuLanceur<S extends Pick<SortJoue, 'effects'>>(spell: S, choix: Pi
   return effects === e ? spell : { ...spell, effects };
 }
 
-/** Le Sort `spell` qui s'inscrit sur l'écrit `uid` : son Test et ses contrecoups, sans cible, durée ni effet. VDM 12 l.79 */
-const sortInscrit = (spell: SpellData, uid: string): SortJoue => ({
-  ...spell, inscription: uid, effects: undefined, missile: undefined, breathAttack: undefined, range: { kind: 'self' }, target: { kind: 'self' }, duration: null,
-});
-
 /** Sort effectif d'un pendingCast : sous les choix du lanceur (`choixDuLanceur`), NI DOUBLÉ pour une lecture au grimoire
  *  (LDB 47 l.21), QUADRUPLÉ pour un Rituel (`VDM 12 l.647`, `VDM 02 l.369`), lu sur son parchemin (ADE II 04 l.420), sans
  *  cible ni effet quand il s'inscrit sur un écrit (VDM 12 l.79). */
@@ -8161,10 +8161,12 @@ export function applyCast(
   /** Contrecoup de CE lancement : les cibles de l'incantation reçoivent les `targetOps` de la ligne
    *  tirée (« vos cibles », LDB 40 l.64), sous la divinité de la Prière (`diviniteDeLaPriere`, #6733). */
   const divinite = diviniteDeLaPriere(caster, spell.id, get().catalogue);
-  let imparfaite = false;
-  const contrecoup = (severity: MiscastSeverity, opts: Parameters<typeof applyMiscast>[4] = {}): EntreeDuJournal[] => {
-    imparfaite = true;
-    return applyMiscast(get, set, caster, severity, { ...opts, targetIds: targets.map((t) => t.id), ...(divinite ? { divinite } : {}) });
+  const inscription = spell.inscription === undefined ? undefined : { uid: spell.inscription, sort: { id: spell.id } };
+  const imparfaites = new Set<ReturnType<typeof declencherLImparfaite>['issue']>();
+  const contrecoup = (severity: MiscastSeverity, opts: OptionsDeLImparfaite = {}): EntreeDuJournal[] => {
+    const { lignes, issue } = declencherLImparfaite(get, set, caster, severity, { ...opts, targetIds: targets.map((t) => t.id), ...(divinite ? { divinite } : {}), ...(inscription ? { inscription } : {}) });
+    imparfaites.add(issue);
+    return lignes;
   };
   /** Options du contrecoup d'un SORT (composant, Sorcellerie, Domaine). */
   const optsDuSort = { componentDowngrade: componentUsed && !sorcery, sorceryCorruption: sorcery, domainId: spell.domainId?.id };
@@ -8308,7 +8310,10 @@ export function applyCast(
     if (battle && ancre) bus.emit(EVT.ANIM_ATTACK, { from: caster.id, to: ancre.id, result: res, kind: 'spell', projectile: false, spell: spell.id, defense: 'aucune' });
   }
 
-  if (spell.inscription) conclureLInscription(caster, spell, spell.inscription, res.cast && !imparfaite, logLines, get().catalogue);
+  if (inscription) {
+    const perdue = !res.cast || imparfaites.has('subie');
+    if (perdue || !imparfaites.has('aDecider')) conclureLInscription(caster, inscription, !perdue, logLines, get().catalogue);
+  }
   // Attributs de Domaine (LDB 48 — L14) : riders post-lancement d'un Sort « issu du Domaine », celui où le lanceur
   // le lance (LRCC 23 l.105).
   else if (res.cast) {
@@ -8350,12 +8355,14 @@ export function applyCast(
   finishPlayerAction(get, set, { auteur: caster.id }, logLines, 'sort'); // sortie commune combat (log+conso Action) / hors combat (journal)
 }
 
-/** L'écrit à achever `uid` porte le Sort lancé sans Incantation Imparfaite, ou il est détruit. VDM 12 l.79 */
-function conclureLInscription(caster: Combatant, spell: SortJoue, uid: string, reussie: boolean, a: EntreeDuJournal[], cat: Catalogue): void {
-  const ecrit = garanti(caster.items?.find((i) => i.uid === uid), uid, 'écrit à achever');
-  if (!reussie) return retirerLesUnites(caster, { [uid]: 1 }, a, { entite: { kind: 'sort', id: spell.id } }, cat);
+/** L'écrit à achever `uid` porte le Sort lancé sans Incantation Imparfaite, ou il est détruit ; sans effet sur un écrit que
+ *  la première des deux Imparfaites d'un même lancer a déjà détruit. VDM 12 l.79 */
+function conclureLInscription(caster: Combatant, { uid, sort }: NonNullable<PendingMiscastStep['inscription']>, reussie: boolean, a: EntreeDuJournal[], cat: Catalogue): void {
+  const ecrit = caster.items?.find((i) => i.uid === uid);
+  if (!ecrit) return;
+  if (!reussie) return retirerLesUnites(caster, { [uid]: 1 }, a, { entite: { kind: 'sort', id: sort.id } }, cat);
   delete ecrit.ebauche;
-  a.push(entreeDeGeste({ id: caster.id, nom: nomDe(caster) }, { verbe: 'inscrire', sort: { id: spell.id }, objet: objetTenu(ecrit) }));
+  a.push(entreeDeGeste({ id: caster.id, nom: nomDe(caster) }, { verbe: 'inscrire', sort, objet: objetTenu(ecrit) }));
 }
 
 /** Le centre de la ZdE d'un sort sans placeur, relevé AVANT que son Flow ne joue : le lanceur ou la cible qui l'ancre ; un
@@ -12044,7 +12051,7 @@ export const TABLES = {
       return { applique: [] };
     },
     /** L'Imparfaite Mineure est ignorée, et l'objet qui la piège se décharge ; sinon, ou l'objet perdu à la décision, elle se
-     *  tire. ADE II 04 l.450 */
+     *  tire. L'écrit où le Sort s'inscrivait est achevé ou perdu avec elle. ADE II 04 l.450 ; VDM 12 l.79 */
     imparfaiteAIgnorer: (get, set, step, caster) => {
       const ctx = step.incantationImparfaite;
       if (!ctx || !caster || (step.chosen !== 'ignorer' && step.chosen !== 'subir')) return;
@@ -12052,10 +12059,14 @@ export const TABLES = {
       const charge = step.chosen === 'ignorer' ? objetChargeDe(caster, 'imparfaiteMineureIgnoree', objetDuNarratif(campaignNarratif, catalogue), gameTime) : undefined;
       if (charge) {
         if (charge.pouvoir) decharger(charge.objet, charge.pouvoir, gameTime);
-        return { applique: [entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', ...(charge.pouvoir ? { par: charge.pouvoir.src } : {}) })] };
+        const applique: EntreeDuJournal[] = [entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', ...(charge.pouvoir ? { par: charge.pouvoir.src } : {}) })];
+        if (ctx.inscription) conclureLInscription(caster, ctx.inscription, true, applique, catalogue);
+        return { applique };
       }
       const tirage = tableStep(miscastTableSpec(caster, ctx, `${step.id}-table`, catalogue));
-      return { ...(tirage ? { insert: [tirage] } : {}), applique: emitMiscastTriggered(get, set, caster) };
+      const applique = emitMiscastTriggered(get, set, caster);
+      if (ctx.inscription) conclureLInscription(caster, ctx.inscription, false, applique, catalogue);
+      return { ...(tirage ? { insert: [tirage] } : {}), applique };
     },
     /** La saisie au vol de l'arme désarmée est décidée : saisie, l'arme va à l'attaquant contre son Momentum ; sinon, ou
      *  sans Momentum à la décision, elle vole. CRB 021 l.195 */

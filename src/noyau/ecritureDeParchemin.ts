@@ -6,7 +6,7 @@
 import { ecritureSur, refusDEcrire } from '../engine/lecture';
 import { contexteDeNaissanceDObjet, itemFromTrappingRef, recevoirLObjet, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
-import type { EntreeDuJournal } from '../engine/journal';
+import { entreeDeConsequencePerdue, type EntreeDuJournal } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -45,15 +45,16 @@ export const ISSUES_DE_TEST_ETENDU = ['ecritureDeParchemin'] as const;
 
 export const TABLES = {
   issuesDeTestEtendu: {
-    /** VDM 12 l.78 */
+    /** Sans effet quand le support a quitté le héros pendant son Test. VDM 12 l.78 */
     ecritureDeParchemin: (get, set, p, _total, done) => {
       const cat = get().catalogue;
       const [heroId, uid, spec, ecrit] = (['heroId', 'uid', 'spellId', 'ecrit'] as const).map((k) => String(p.outcome?.meta?.[k]));
       get().avancerLeTemps(roundsOuverts(p) * garanti(entreeDe('trappings', ecrit, cat)?.ecriture, ecrit, 'écriture').minutesParTest);
       if (!done) return;
       const hero = garanti(membreParId(get(), heroId), heroId, 'héros du support');
-      const applique: EntreeDuJournal[] = [];
       const source = { entite: { kind: 'objet', id: ecrit } } as const;
+      if (!hero.items?.some((i) => i.uid === uid)) return { applique: [entreeDeConsequencePerdue(source, 'cible')] };
+      const applique: EntreeDuJournal[] = [];
       retirerLesUnites(hero, { [uid]: 1 }, applique, source, cat);
       const objet = garanti(itemFromTrappingRef({ id: garanti(idDObjet(ecrit, cat), ecrit, 'objet écrit'), spec }, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat), ecrit, 'écrit à achever');
       recevoirLObjet(hero, { ...objet, ebauche: true }, cat);
