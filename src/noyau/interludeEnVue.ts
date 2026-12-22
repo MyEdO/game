@@ -202,7 +202,7 @@ export function lieuDeLActivite(id: string, cat: Catalogue): LieuDInterlude | un
 /** Le lieu où se joue le geste `geste` de l'interlude. */
 export const lieuDuGesteDInterlude = (geste: keyof typeof SERVICE_DU_GESTE, cat: Catalogue): LieuDInterlude => lieuDuService(SERVICE_DU_GESTE[geste], cat);
 
-/** Les armées de la bataille que l'interlude prépare, chacune à sa Puissance ; `null` sans bataille. ADE II 08 l.60 */
+/** Les armées de la bataille que l'interlude prépare, chacune à sa Puissance ; `null` sans bataille. ADE II 08 l.65 */
 export const forcesAPreparer = (s: Pick<Jeu, 'massBattle'>): { allie: ForceEnVue; ennemi: ForceEnVue } | null => (s.massBattle
   ? { allie: { nom: s.massBattle.allie.label, puissance: armyMight(s.massBattle.allie) }, ennemi: { nom: s.massBattle.ennemi.label, puissance: armyMight(s.massBattle.ennemi) } } : null);
 interface ForceEnVue { nom: string; puissance: number }

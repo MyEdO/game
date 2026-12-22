@@ -909,7 +909,7 @@ const lieuDuGeste = ({ accueil, ...l }: LieuDInterlude): LieuDuGeste => ({ ...l,
 const laBanque = (cat: Catalogue): LieuDuGeste => ({ ...lieuDuGeste(lieuDuGesteDInterlude('depot', cat)), quoi: t('ecran.repit.banque') });
 
 /** Le lieu où se mène l'Activité `id`, au catalogue `cat` ; celui d'une Activité qui prépare la bataille (`forces`), hors les
- *  murs, sous les Puissances des deux armées. ADE II 08 l.60 */
+ *  murs, sous les Puissances des deux armées. ADE II 08 l.65 */
 function lieuDUneActivite(id: string, cat: Catalogue, forces: ReturnType<typeof forcesAPreparer> = null): { lieu?: LieuDuGeste } {
   const l = lieuDeLActivite(id, cat);
   if (!l) return {};
