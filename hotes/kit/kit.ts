@@ -120,11 +120,11 @@ export const ouvrir = (libelle: string, dessin: DessinDIcone, attrs: string): st
   `<button type="button" class="ouvrir" ${attrs} data-primitive="ouvrir"><span class="rubrique ombre">${libelle}</span>${rondDuGeste(dessin, 'moyen')}</button>`;
 
 /** Le réglage d'une quantité : les dessins de − et de + (`picto`), ce qui fait chacun, et chaque bord atteint (`moins` ou
- *  `plus` faux), qui ferme le sien. */
-export interface Reglage { dessins: { moins: DessinDIcone; plus: DessinDIcone }; attrsMoins: string; attrsPlus: string; moins?: boolean; plus?: boolean }
+ *  `plus` faux), qui ferme le sien ; `taille` de ses ronds, `menu` sans elle. */
+export interface Reglage { taille?: TailleDeRond; dessins: { moins: DessinDIcone; plus: DessinDIcone }; attrsMoins: string; attrsPlus: string; moins?: boolean; plus?: boolean }
 /** Régler une quantité : − et +, la valeur réglée (`entre`) entre les deux. */
-export const moinsPlus = (entre: string, { dessins, attrsMoins, attrsPlus, moins = true, plus = true }: Reglage): string =>
-  `<div class="moins-plus" data-primitive="moinsPlus">${rond(dessins.moins, 'Moins', attrsMoins, 'menu', { ferme: !moins })}${entre}${rond(dessins.plus, 'Plus', attrsPlus, 'menu', { ferme: !plus })}</div>`;
+export const moinsPlus = (entre: string, { dessins, attrsMoins, attrsPlus, moins = true, plus = true, taille = 'menu' }: Reglage): string =>
+  `<div class="moins-plus" data-primitive="moinsPlus">${rond(dessins.moins, 'Moins', attrsMoins, taille, { ferme: !moins })}${entre}${rond(dessins.plus, 'Plus', attrsPlus, taille, { ferme: !plus })}</div>`;
 
 /** Les ronds du zoom, Rapprocher au-dessus d'Éloigner (`data-zoom` : 1, -1), leurs dessins (`interface/zoom-avant`,
  *  `interface/zoom-arriere`), chacun fermé à sa borne (`rapprocher` ou `eloigner` faux) ; `attrs`, ceux de leur pile. */

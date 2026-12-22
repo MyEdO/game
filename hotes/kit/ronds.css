@@ -60,6 +60,8 @@
 /* régler une quantité */
 .moins-plus{display:flex;align-items:center;gap:6px}
 .moins-plus .bouton-rond{box-shadow:0 1px 3px var(--ombre),0 0 0 1px var(--contour)}
+.moins-plus:has(>.bouton-rond.petit)>.chiffres{min-width:26px;text-align:center}
+@media (max-width:899px){.moins-plus>.bouton-rond.petit{width:40px;height:40px}}
 /* rapprocher et éloigner */
 .ronds-du-zoom{display:flex;flex-direction:column;align-items:center;gap:8px}
 /* le bouton rond : menu, petit, moyen, grand, maitre ; repos, survol, armé, fermé */

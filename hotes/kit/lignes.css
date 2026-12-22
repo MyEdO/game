@@ -86,6 +86,11 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .ligne-de-liste>.n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ligne-de-liste.a-precision>.n{display:flex;flex-direction:column;line-height:19px}
 .ligne-de-liste>.n small{font-size:13px;color:var(--encre-2)}
+/* à l'étroit, la précision d'une ligne qui règle un nombre se lit entière, sur deux lignes au besoin */
+@media (max-width:899px){
+  .ligne-de-liste.a-precision:has(>.moins-plus){height:auto;min-height:44px;padding-block:4px}
+  .ligne-de-liste.a-precision:has(>.moins-plus)>.n{white-space:normal}
+}
 :where(.bois) .ligne-de-liste>.n small{color:var(--creme-2)}
 :where(.bois .parchemin) .ligne-de-liste>.n small{color:var(--encre-2)}
 .ligne-de-liste>.n>.precision{font-family:"Spectral",serif;font-style:italic;font-size:12.5px;line-height:16px;overflow:hidden;text-overflow:ellipsis}

@@ -8,6 +8,7 @@
 .champ>input{padding-left:10px;text-indent:2px}
 .champ>textarea{height:auto;min-height:76px;padding:8px 12px;resize:none}
 .champ>input::placeholder,.champ>textarea::placeholder{font-style:italic;color:var(--encre-2);opacity:1}
+.champ.en-titre>input{height:44px;font-family:"Grenze Gotisch",serif;font-weight:600;font-size:26px}
 .champ.en-saisie{display:grid}
 .champ.en-saisie>input{-webkit-text-fill-color:transparent}
 .champ.en-saisie>input,.champ>.valeur-saisie{grid-area:2/1}

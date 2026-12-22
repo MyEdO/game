@@ -109,7 +109,7 @@ describe('la composition d’une rencontre', () => {
   it('choisir un plateau, poser, régler le camp, lancer : le combat se joue jusqu’à son issue et la main revient à la composition avec son bilan', async () => {
     const racine = composition([{ entite: CARRIERE }, { entite: PROFIL }], [rencontreNeuve('Embuscade')], 'Embuscade');
     expect([racine.querySelector<HTMLElement>('.vue')!.hidden, racine.querySelector<HTMLElement>('.composition')!.hidden]).toEqual([true, false]);
-    expect(lancement(racine)).toEqual([true, true, 'Ajoutez au moins un PNJ à chaque camp pour lancer la rencontre.']);
+    expect(lancement(racine)).toEqual([true, true, 'Ajoutez au moins un personnage à chaque camp pour lancer la rencontre.']);
 
     expect(tete(racine).querySelector('[data-id="outils"], [data-id="scenes"], [data-id="couches"], [data-id="tester"]')).toBeNull();
     boutonDeLEditeur(racine, 'choisirUnPlateau').click();
@@ -124,7 +124,7 @@ describe('la composition d’une rencontre', () => {
     expect(combat).not.toBe('rencontre');
     expect(membres('Embuscade')).toEqual([['Carrière de test', 'ennemi']]);
     expect(tete(racine).querySelector('[data-id="choisirUnPlateau"]'), 'le plateau ne se change plus').toBeNull();
-    expect(lancement(racine)).toEqual([true, true, 'Ajoutez au moins un PNJ aux alliés pour lancer la rencontre.']);
+    expect(lancement(racine)).toEqual([true, true, 'Ajoutez au moins un personnage aux alliés pour lancer la rencontre.']);
 
     cliquer(boutonDeLEditeur(racine, `rencontre/${combat}/allie`));
     poser(racine, 'Profil de test', [5, 3], PLATEAU);
@@ -139,7 +139,7 @@ describe('la composition d’une rencontre', () => {
     jouerAuClic(ecran, () => !combatOuvert());
     expect([combatOuvert(), racine.querySelector<HTMLElement>('.composition')!.hidden]).toEqual([false, false]);
     const bilan = tete(racine).querySelector('[data-id="bilan"]')?.textContent ?? '';
-    expect(bilan, bilan).toMatch(/^Le camp allié (l’emporte|est vaincu)\. Survivants alliés : .+\. Survivants ennemis : .+\.$/);
+    expect(bilan, bilan).toMatch(/^Le camp allié (l’emporte|est vaincu)\. Survivants alliés : .+\. Survivants adversaires : .+\.$/);
   }, 120_000);
 
   it('un personnage dupliqué entre à son camp ; un retiré par le MJ n’est jamais réenrôlé ; l’arène revient tant que rien n’est enrôlé', async () => {
@@ -188,7 +188,7 @@ describe('la composition d’une rencontre', () => {
 
   it('« Jouer » et « Mesurer » sont fermés, leur raison écrite dessous, tant qu’un camp de la rencontre qu’on lance est vide', () => {
     const rencontres = [rencontreComposee('Embuscade', [[CARRIERE, 'ennemi'], [PROFIL, 'ennemi']]), rencontreComposee('Duel', [[STATBLOC, 'allie'], [PROFIL, 'ennemi']])];
-    expect(lancement(composition([], rencontres, 'Embuscade'))).toEqual([true, true, 'Ajoutez au moins un PNJ aux alliés pour lancer la rencontre.']);
+    expect(lancement(composition([], rencontres, 'Embuscade'))).toEqual([true, true, 'Ajoutez au moins un personnage aux alliés pour lancer la rencontre.']);
     expect(lancement(composition([], rencontres, 'Duel'))).toEqual([false, false, null]);
   });
 });
@@ -270,7 +270,7 @@ describe('« Mesurer » joue la rencontre N fois sans l’ouvrir et en écrit le
     expect(combatOuvert()).toBe(false);
     const bilan = tete(racine).querySelector('[data-id="bilan"]')?.textContent ?? '';
     const [, combats, victoires, defaites, impasses] = bilan.match(/^Sur (\d+) combats : (\d+) victoires? alliées?, (\d+) défaites?, (\d+) impasses?\./) ?? [];
-    expect(bilan, bilan).toMatch(/Alliés : \d+ hors de combat et \d+ morts? sur 10 engagés\. Ennemis : \d+ hors de combat et \d+ morts? sur 20 engagés\.$/);
+    expect(bilan, bilan).toMatch(/Alliés : \d+ hors de combat et \d+ morts? sur 10 engagés\. Adversaires : \d+ hors de combat et \d+ morts? sur 20 engagés\.$/);
     expect([Number(combats), Number(victoires) + Number(defaites) + Number(impasses), Number(impasses)], bilan).toEqual([10, 10, 0]);
   }, 120_000);
 });

@@ -44,7 +44,7 @@ export type DialogueDAtelier =
   | { sorte: 'imprimer' | 'copier'; texte: string }
   | { sorte: 'fiche'; fiche?: FicheDuCatalogue };
 
-const encadreDAtelier = (f: EncadreDAtelier) => 'fautes' in f
+export const encadreDAtelier = (f: EncadreDAtelier) => 'fautes' in f
   ? fautesDeSaisie(f.fautes) : ficheEnHtml(f.fiche, f.habillage, f.complements);
 
 /** Le dialogue ouvert `d`, et sous lui `message`, ce que l'atelier vient de dire. */
