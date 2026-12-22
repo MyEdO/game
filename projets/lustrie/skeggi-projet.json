@@ -4227,8 +4227,10 @@
       "label": "Le Highholt",
       "niveau": 1,
       "when": {
-       "kind": "flag",
-       "expr": "audience-au-capitole"
+       "kind": "not",
+       "of": {
+        "kind": "always"
+       }
       },
       "refus": {
        "texte": "Le siège du pouvoir reste fermé aux visiteurs.",
