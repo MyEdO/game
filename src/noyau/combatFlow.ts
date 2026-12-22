@@ -10,7 +10,7 @@ import { armeDuTraitArme } from '../engine/creatureEquip';
 import type { IconId } from '../data/schemas/icons';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { PlayerText, SansMarqueNonAffichable } from '../i18n/playerText';
-import { porteurEnVue } from './visionDuGroupe';
+import { nomDejaVu, porteurEnVue } from './visionDuGroupe';
 import type { IdDIntention } from './designations';
 import { chainStep } from './enchainerEtape';
 import type { Jeu, BattleState, ShootingStanceKey, GesteDeSuite, TourEnCours, AllureDeLIA } from './etat';
@@ -30,6 +30,8 @@ import type {
   BladeTrapFreeze,
   ScheduledRespawn,
   PendingVictory,
+  Perte,
+  PertesDuMembre,
   PendingAttack,
   CascadeTableDecl,
   CascadeTableDone,
@@ -1044,6 +1046,7 @@ import {
   entreeDEtapeDuSort,
   entreeDeGeste,
   entreeDeSansObjet,
+  type Designe,
   type EntreeDuJournal,
   entreeDeJalon,
   type RaisonDuRefus,
@@ -9274,14 +9277,37 @@ function campEnFuite(s: Jeu, battle: BattleState, cat: Catalogue): boolean {
  *  LDB 13 l.19 ; CRB 033 l.19 */
 function cloreSansHeros(get: Get, set: SetFn): void {
   const issue = herosDuCamp(get(), get().battle!).some(aFui) ? 'fuite' : 'defaite';
+  const avant = avantLesPertes(herosPlaces(get()));
   finalizeBattle(get, set);
-  poserLIssueDuCombat(get, set, issue);
+  poserLIssueDuCombat(get, set, issue, pertesDuCombat(avant, herosPlaces(get()), get().battle!.combatants, get().catalogue));
 }
 
-/** Pose l'issue `issue` du combat, son jalon au journal (`journaliser`), et l'annonce au bus. */
-function poserLIssueDuCombat(get: Get, set: SetFn, issue: IssueDuGroupe): void {
+/** Les adversaires du groupe au combat de `s`, comptés par nom : le dernier que le groupe leur a vu (`nomDejaVu`),
+ *  sinon `nomDe`. */
+function adversairesDuCombat(s: Jeu): { nom: string; nombre: number }[] {
+  const comptes = new Map<string, number>();
+  for (const c of s.battle!.combatants) if (campOf(c) === 'hostile') {
+    const nom = nomDejaVu(s, c.id) ?? nomDe(c);
+    comptes.set(nom, (comptes.get(nom) ?? 0) + 1);
+  }
+  return [...comptes].map(([nom, nombre]) => ({ nom, nombre }));
+}
+
+/** Pose l'issue `issue` du combat, son jalon au journal du combat (`journaliser`), son bilan (adversaires, `pertes`) à
+ *  celui de la partie, sauf d'une rencontre de compagnies, dont le tour écrit l'issue (`suivreLIssue`), et l'annonce au
+ *  bus. MyEdO/game#7558 */
+function poserLIssueDuCombat(get: Get, set: SetFn, issue: IssueDuGroupe, pertes: readonly PertesDuMembre[]): void {
   set({ battle: { ...get().battle!, over: issue } });
   journaliser(get, set, [entreeDeJalon({ flux: 'combat', moment: 'cloture', issue })], 'information');
+  const touches = (genre: Perte['genre']): Designe[] => pertes.filter((p) => p.pertes.some((x) => x.genre === genre))
+    .map((p) => garanti(herosPlaces(get()).find((h) => h.id === p.heroId), p.heroId, 'héros touché')).map((h) => ({ id: h.id, nom: nomDe(h) }));
+  const affaire = get().tourDeCampagne?.rencontres[0];
+  if (!affaire || 'visite' in affaire) {
+    get().ecrireAuJournal([entreeDeJalon({
+      flux: 'combat', moment: 'bilan', issue, morts: touches('mort'), horsDeCombat: touches('horsDeCombat'),
+      adversaires: adversairesDuCombat(get()),
+    })]);
+  }
   bus.emit(EVT.BATTLE_OVER, { issue });
 }
 
@@ -9297,7 +9323,7 @@ export function finishVictory(get: Get, set: SetFn): void {
   const avant = avantLesPertes(herosPlaces(get()));
   finalizeBattle(get, set);
   const pertes = pertesDuCombat(avant, herosPlaces(get()), get().battle!.combatants, get().catalogue);
-  poserLIssueDuCombat(get, set, 'victoire');
+  poserLIssueDuCombat(get, set, 'victoire', pertes);
   // Capture des récompenses pour l'écran de victoire : on mesure ce que onVictory octroie (PX de chaque héros/or/butin)
   // par diff avant/après sur les héros placés (`herosPlaces`), + la liste des vaincus (groupée par nom), que l'écran de victoire lit dans `pendingVictory`.
   const xpBefore = Object.fromEntries(herosPlaces(get()).map((h) => [h.id, h.xp ?? 0]));
