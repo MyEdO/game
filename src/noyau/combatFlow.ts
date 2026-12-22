@@ -1265,7 +1265,8 @@ function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w:
   if (!weaponLoaded(active, w)) return { motif: 'armeARecharger', ...tir };
   const resolveTrapping = objetDuNarratif(get().campaignNarratif, catalogueDu(get()));
   const munition = libelleMunitionRequise(resolveTrapping, w, catalogueDu(get()));
-  if (tireSesMunitions(active) && munition !== undefined && !loadedAmmo(resolveTrapping, active, w, catalogueDu(get()))) {
+  // Un PNJ tire sans munition notée à sa fiche. LDB 85 l.9 ; MyEdO/game#7417
+  if (estUnHeros(active) && munition !== undefined && !loadedAmmo(resolveTrapping, active, w, catalogueDu(get()))) {
     return { motif: 'sansMunition', arme: tir.arme, munition };
   }
   return null;
@@ -11044,9 +11045,11 @@ function describeAiAction(a: EnemyAction): string {
   }
 }
 
-/** Set actif choisi par l'IA d'un porteur qui a un set de tir et un set de mêlée : la mêlée au contact ou en
- *  Frénésie, le tir sinon. Le genre d'un set est celui de la première arme qu'il donne (`armesDuSet`). Sans dé. */
-function aiSelectLoadout(scene: Scene | null, set: SetFn, enemy: Combatant, battle: BattleState, cat: Catalogue): void {
+/** Set actif choisi par l'IA d'un porteur qui a un set de tir et un set de mêlée : la mêlée au contact, en Frénésie ou
+ *  quand la porte du joueur refuse l'arme de tir pour une raison que recharger ne lève pas (`refusDeLArmeSansCible`), le
+ *  tir sinon. Le genre d'un set est celui de la première arme qu'il donne (`armesDuSet`). Sans dé. MyEdO/game#7417 */
+function aiSelectLoadout(get: Get, set: SetFn, enemy: Combatant, battle: BattleState): void {
+  const { scene, catalogue: cat } = get();
   const sets = enemy.loadouts ?? [];
   if (sets.length < 2 || !enemy.pos) return;
   const setKind = (lo: WeaponLoadout): Weapon['type'] | null => setCompatibleAvecSangle(enemy, lo, cat) ? armesDuSet(enemy, lo, cat)[0]?.type ?? null : null;
@@ -11055,7 +11058,8 @@ function aiSelectLoadout(scene: Scene | null, set: SetFn, enemy: Combatant, batt
   if (!rangedSet || !meleeSet) return; // pas un hybride tir+mêlée → on ne touche pas au set choisi
   const foes = battle.combatants.filter((c) => campOf(c) !== campOf(enemy) && !isOutOfAction(c, cat) && c.pos);
   const engaged = foes.some((f) => distanceDeContact(scene, enemy, f, cat) <= 1);
-  const want = engaged || isFrenzied(enemy) ? meleeSet : rangedSet; // au contact / frénétique → mêlée ; sinon → tir
+  const refus = refusDeLArmeSansCible(get, enemy, armesDuSet(enemy, rangedSet, cat)[0]);
+  const want = engaged || isFrenzied(enemy) || (refus && refus.motif !== 'armeARecharger') ? meleeSet : rangedSet;
   if (enemy.activeLoadoutId === want.id) return; // déjà le bon set en main
   enemy.activeLoadoutId = want.id;
   recomputeLoadout(enemy, cat);
@@ -11170,7 +11174,7 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   const moi = inBattleId(get().battle!, enemy.id) ?? enemy;
   // Sélection de loadout (avant de bâtir l'entrée IA) : dégaine l'arme à distance hors de portée de mêlée,
   // l'arme de mêlée au contact — pour que `buildAiInput` voie le bon `weapons` (le tireur tire sa fronde).
-  aiSelectLoadout(get().scene, set, moi, get().battle!, get().catalogue);
+  aiSelectLoadout(get, set, moi, get().battle!);
   deciderLeTour(get, set, moi);
 }
 
