@@ -1393,7 +1393,7 @@ export const TABLES = {
       const sortie = step.chosen === 'jeter' ? { applique } : appliquerLEchecDExposition(get, set, hero, 'chaleur', step.meta?.temperature);
       return { ...sortie, insert: band ? nextExposureWave(get, band) : [] };
     },
-    // LDB 09 l.554 ; MyEdO/game#6112
+    // LDB 09 l.554 ; CRB 030 l.25 ; MyEdO/game#6112
     campement: bandeDeNuit((get, _set, band, row, hero) => {
       const { catalogue } = get();
       const ids = (cle: keyof ChaineDuCamp) => { const v = band.meta?.[cle]; return Array.isArray(v) ? v.map(String) : []; };
@@ -1407,7 +1407,7 @@ export const TABLES = {
       const insert: BuiltCascadeStep[] = [];
       if (row.result!.success) {
         const autres = ordreDuPourvoi(campeurs.filter((h) => h.id !== hero.id && !pourvus.includes(h.id)), catalogue);
-        for (const h of [hero, ...autres].slice(0, forageYield(row.result!, 'recherche'))) {
+        for (const h of [hero, ...autres].slice(0, forageYield(row.result!, 'recherche', catalogue))) {
           pourvus.push(h.id);
           applique.push(...donnerLesRations([h], 1, get().forgerUnId, catalogue, { libelle: t('step.campement') }));
         }

@@ -39,6 +39,11 @@ import type {
   testDeSceneSchema,
 } from '../data/schemas/grammaire/mecanique';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import type { Offre } from '../data/schemas/grammaire/offre';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { garanti } from '../lib/garanti';
+import { catalogueDu } from './catalogueDu';
+import type { RaisonDuRefus } from './journal';
 import { rangDuMois, toDate } from './clock';
 import type { CharKey, Difficulty, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
@@ -589,6 +594,14 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'any': return cond.of.some((c) => evalCondition(c, ctx, cat));
     case 'not': return !evalCondition(cond.of, ctx, cat);
   }
+}
+
+/** La raison de la fermeture de l'accès `acces` sous `ctx`, ou `null` : il est ouvert. Source unique du verdict d'un
+ *  accès réservé (`Acces`), route, établissement, offre et Activité de voyage ; `when` posé exige `refus` (`refuserLAccesMuet`). PUR. */
+export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: ConditionCtx, cat: Catalogue = catalogueDu({ catalogue: ctx.monde?.cat })): Extract<RaisonDuRefus, { motif: 'accesReserve' }> | null {
+  return acces.when !== undefined && !evalCondition(acces.when, ctx, cat)
+    ? { motif: 'accesReserve', texte: dataLabel(garanti(acces.refus, 'refus', 'accès réservé').texte) }
+    : null;
 }
 
 /** Construit le contexte d'évaluation depuis l'état de jeu (drapeaux/horloge/groupe/bourse) — source

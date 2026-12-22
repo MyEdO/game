@@ -6,7 +6,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
-import { saisonSchema } from '../data/schemas/grammaire/valeurs';
+import { methodeDeFourrageSchema, saisonSchema } from '../data/schemas/grammaire/valeurs';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
 import type { ExposureSeverity } from './exposure';
@@ -15,7 +15,7 @@ import { garanti } from '../lib/garanti';
 import { ligneDeRegle } from './reglesChiffrees';
 import { estRegleAUneRangee, RANGEES_DE_REGLE, type CodexTarget } from './ruleRefs';
 import { evalCondition, type ConditionCtx } from './flowCore';
-import { valeurSansActeur } from './formule';
+import { slBonus, valeurSansActeur } from './formule';
 
 /** EDOC 08 l.52-59 */
 export type Season = (typeof saisonSchema.options)[number];
@@ -161,13 +161,13 @@ export function isPhysicalTestChar(char: CharKey, cat: Catalogue): boolean {
   return cat['weather.json']?.physicalTestChars.includes(char) ?? false;
 }
 
-/** LDB 09 l.560-564 */
-export type ForageMethod = 'recherche' | 'chasse' | 'piegeage';
-
 /** LDB 09 l.562-564 */
-export function forageYield(test: { success: boolean; sl: number }, method: ForageMethod = 'recherche'): number {
+export type ForageMethod = (typeof methodeDeFourrageSchema.options)[number];
+
+/** Les personnes que nourrit le Test `test` par la méthode `methode`, au rendement de la fiche `trouver-de-la-nourriture`
+ *  sous `cat`. LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
+export function forageYield(test: { success: boolean; sl: number }, methode: ForageMethod, cat: Catalogue): number {
   if (!test.success) return 0;
-  const dr = Math.max(0, test.sl);
-  if (method === 'chasse' || method === 'piegeage') return 2 + 2 * dr;
-  return 1 + dr;
+  const { aLaReussite, perSL } = garanti(entreeDe('regles', 'trouver-de-la-nourriture', cat)?.fourrage, 'trouver-de-la-nourriture', 'rendement du fourrage')[methode];
+  return aLaReussite + slBonus({ sl: test.sl }, perSL);
 }

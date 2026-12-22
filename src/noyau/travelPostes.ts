@@ -19,7 +19,7 @@ import type { IconId } from '../data/schemas/icons';
 import { battleRng } from './battleRng';
 import {
   travelActivitySpec, aggregateActivityOutcomes, activityById, activitiesFor, competencesAPratiquer,
-  defaultTravelRole, posteEpingle, refusCandidatActivite,
+  defaultTravelRole, posteEpingle, refusCandidatActivite, stageAssignmentFromRoles,
   type ActivityDef, type StagePosting, type TravelActivityResult,
 } from '../engine/activities';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -41,7 +41,7 @@ import { recapDe } from './recapLine';
 import {
   entreeDeGeste,
   entreeDeRefus,
-  type RefusNonTentable,
+  type RaisonDuRefus,
 } from '../engine/journal';
 import { jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { t } from '../i18n';
@@ -200,9 +200,15 @@ const etapesDuPlan = (plan: TrajetDEtape): number => garanti(plan.etapes, plan.r
 const voyageursEnRoute = (s: Jeu, voyageurs: VoyageursDuTrajet): Combatant[] =>
   effectifDesVoyageurs(s, voyageurs).filter((h) => !h.dead && !h.outOfRencontre);
 
+/** Le poste que joue `hero`, posté à `poste` : celui-là s'il est encore tenu et ouvert (`posteEpingle`), sinon son rôle du
+ *  moment (`stageAssignmentFromRoles`) ; `undefined` sans rôle à tenir. PUR. */
+const posteDuMoment = (hero: Combatant, poste: StagePosting, cat: Catalogue): StagePosting | undefined =>
+  posteEpingle({ ...hero, travelRole: poste }, cat) ?? stageAssignmentFromRoles([hero], cat)[hero.id];
+
 /**
  * Ouvre l'Étape de rang `index` (EDOC 8) du trajet des `voyageurs` : pose l'Étape en cours (`StageContext`), que sa fin
- * lit avec ou sans poste (EDOC 08 l.90), puis construit la bande des postes (`bandeDePostes`) et le pas d'agrégation
+ * lit avec ou sans poste (EDOC 08 l.90), puis construit la bande des postes (`bandeDePostes`), chaque
+ * héros à son `posteDuMoment`, et le pas d'agrégation
  * `etapeBilan` (fourrage cumulé, camp, cartes, Rencontre) ; aucun pas sans poste. Sa fin vient à l'ouverture de la
  * suivante ou à l'arrivée. Ne consomme AUCUN RNG.
  */
@@ -218,7 +224,11 @@ export function buildStageSteps(get: Get, set: Set, voyageurs: VoyageursDuTrajet
 
   const stages = etapesDuPlan(plan);
   const suffixe = suffixeDEtape(index);
-  const postes = effectifDesVoyageurs(get(), voyageurs).flatMap((hero) => (tenus[hero.id] ? [[hero, tenus[hero.id]] as const] : []));
+  const postes = effectifDesVoyageurs(get(), voyageurs).flatMap((hero) => {
+    const tenu = tenus[hero.id];
+    const poste = tenu && posteDuMoment(hero, tenu, cat);
+    return poste ? [[hero, poste] as const] : [];
+  });
   const steps = bandeDePostes(get, voyageurs, postes, weather, stages, suffixe);
   // Bilan de l'ÉTAPE : aucun personnage n'en est le concerné (c'est la journée du groupe qui se solde) —
   // étape de MONDE, routée au siège MJ (`worldOwner`), jamais une fenêtre sans propriétaire déclaré.
@@ -241,7 +251,7 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
   for (const [hero, posting] of postes) {
     const def = activityById(posting.activityId, cat);
     if (!def) continue;
-    const spec = travelActivitySpec(hero, def, { skillMod: weatherModOf(def, weather), stages, freeSkill: posting.freeSkill });
+    const spec = travelActivitySpec(hero, def, { skillMod: weatherModOf(def, weather), stages, freeSkill: posting.freeSkill }, cat);
     if (!spec) continue; // poste non tenu (`postingTenu`, EDOC 8 l.172)
     // LDB 12 l.170-186
     const cumul = plan?.extendedProgress ?? 0;
@@ -305,9 +315,9 @@ function posteDeCle(cle: string): StagePosting {
 }
 
 /** Chaque poste d'Activité de voyage offert au héros `hero` : les Activités du catalogue, une fois par Compétence offerte à
- *  Pratiquer une Compétence, chacun fermé par la raison qui empêche `hero` de le tenter (`refusCandidatActivite`,
+ *  Pratiquer une Compétence, chacun fermé par son accès réservé ou par la raison qui empêche `hero` de le tenter (`refusCandidatActivite`,
  *  `competencesAPratiquer`). PUR. EDOC 08 l.131, l.172, l.176 */
-function postesOfferts(hero: Combatant, cat: Catalogue): { poste: StagePosting; label: PlayerText; refus: RefusNonTentable | null }[] {
+function postesOfferts(hero: Combatant, cat: Catalogue): { poste: StagePosting; label: PlayerText; refus: RaisonDuRefus | null }[] {
   return activitiesFor('voyage', cat).flatMap((def): ReturnType<typeof postesOfferts> => {
     if (!def.freeSkill) return [{ poste: { activityId: def.id }, label: dataLabel(def.label), refus: refusCandidatActivite(hero, def, cat) ?? null }];
     return competencesAPratiquer(hero, def, cat).map(({ ref, refus }) => ({
@@ -351,7 +361,7 @@ function choixDActiviteSupplementaire(s: Jeu & { catalogue: Catalogue }, voyageu
   const heroId = heros[index];
   if (!stage || heroId === undefined) return undefined;
   const hero = garanti(porteurParId(s, heroId), heroId, 'héros de l’Activité supplémentaire');
-  const options: { key: string; label: PlayerText; refus?: RefusNonTentable }[] = postesOfferts(hero, s.catalogue)
+  const options: { key: string; label: PlayerText; refus?: RaisonDuRefus }[] = postesOfferts(hero, s.catalogue)
     .filter(({ poste }) => !(activityById(poste.activityId, s.catalogue)!.unavailableIfExtenue && aSouffertDExtenue(hero, stage)))
     .map(({ poste, label, refus }) => ({ key: cleDuPoste(poste), label, ...(refus === null ? {} : { refus }) }));
   options.push({ key: RENONCER, label: t('tp.supplementRenoncer') });
@@ -370,15 +380,16 @@ export function ouvrirLActiviteSupplementaire(get: Get, set: Set): [] {
   return [];
 }
 
-/** La bande de l'Activité supplémentaire que tiennent les `heros` des `voyageurs` à leurs `choix`, et son bilan
- *  (`etapeBilanSupplementaire`), qui ne solde que les résultats neufs. EDOC 08 l.195 */
+/** La bande de l'Activité supplémentaire que tiennent les `heros` des `voyageurs` à leurs `choix`, chacun
+ *  à son `posteDuMoment`, et son bilan (`etapeBilanSupplementaire`), qui ne solde que les résultats neufs. EDOC 08 l.195 */
 function bandeSupplementaire(get: Get, voyageurs: VoyageursDuTrajet, heros: readonly string[], choix: readonly string[]): BuiltCascadeStep[] {
   const s = get();
   const plan = trajetDEtape(s, voyageurs);
   if (!plan?.stage) return [];
   const postes = heros.flatMap((id, k) => {
     const hero = porteurParId(s, id);
-    return hero && choix[k] !== RENONCER ? [[hero, posteDeCle(choix[k])] as const] : [];
+    const poste = hero && choix[k] !== RENONCER ? posteDuMoment(hero, posteDeCle(choix[k]), s.catalogue) : undefined;
+    return hero && poste ? [[hero, poste] as const] : [];
   });
   if (!postes.length) return [];
   const stages = etapesDuPlan(plan);
@@ -399,7 +410,7 @@ function applyPoste(
   roll: { roll: number; target: number; sl: number; success: boolean } | EchecSansJet | null,
 ): Applique {
   const plan = trajetDEtape(get(), voyageurs);
-  const spec = travelActivitySpec(hero, def, { freeSkill, stages: plan ? etapesDuPlan(plan) : undefined });
+  const spec = travelActivitySpec(hero, def, { freeSkill, stages: plan ? etapesDuPlan(plan) : undefined }, get().catalogue);
   if (!spec) return [];
   const { result, applique } = appliquerIssueActivite(get, hero, def, spec, roll);
   const stage = trajetDEtape(get(), voyageurs)?.stage;
@@ -478,7 +489,11 @@ export function ouvrirLeTestDExposition(get: Get, set: Set, heros: readonly stri
 export function creerActionsDesPostesDeVoyage(get: Get, set: Set) {
   return {
     affecterAuRoleDeMarche: (heroId, role) => {
-      if (role && !postingTenu(role)) { refuserGesteDuSiege(get, set, { motif: 'posteNonTenu', poste: { id: role.activityId } }); return; }
+      const { catalogue: cat } = get();
+      const hero = porteurParId(get(), heroId);
+      const def = role ? activityById(role.activityId, cat) : undefined;
+      const refus = role && !postingTenu(role, cat) ? { motif: 'posteNonTenu', poste: { id: role.activityId } } as const : hero && def && refusCandidatActivite(hero, def, cat);
+      if (refus) { refuserGesteDuSiege(get, set, refus); return; }
       set((s) => ecrireActeur(s, heroId, (h) => ({ ...h, travelRole: role ?? undefined })));
     },
   } satisfies FabriqueDuNoyau;
@@ -506,7 +521,7 @@ function bilanDeLEtape(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDu
   const fourrages = new Map<string, number>();
   for (const r of results) {
     if (r.resolver !== 'forage') continue;
-    fourrages.set(r.activityId, (fourrages.get(r.activityId) ?? 0) + forageYield(r, 'recherche'));
+    fourrages.set(r.activityId, (fourrages.get(r.activityId) ?? 0) + forageYield(r, garanti(activityById(r.activityId, s.catalogue)?.fourrage, r.activityId, 'méthode de fourrage'), s.catalogue));
   }
   const jetsDeCarte = aggregateActivityOutcomes(results).etendus.mapMade ?? [];
   return {

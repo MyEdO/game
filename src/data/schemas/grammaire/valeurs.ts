@@ -140,6 +140,10 @@ export const equipeSchema = enumNomme({ allie: 'Allié', ennemi: 'Ennemi' } sati
 
 /** Taille d'agglomération d'un marché : la colonne de la table de Disponibilité (LDB 59 l.25-34). */
 export const settlementSchema = enumNomme({ village: 'village', ville: 'ville', cite: 'cité' });
+
+/** Les méthodes pour trouver de la nourriture : la règle en chiffre le rendement, l'Activité nomme la sienne. LDB 09 l.562-564 ;
+ *  CRB 030 l.25, l.27 */
+export const methodeDeFourrageSchema = enumNomme({ recherche: 'Recherche de nourriture', chasse: 'Chasse et pêche', piegeage: 'Piégeage' });
 export type Settlement = z.output<typeof settlementSchema>;
 
 /** Contexte de Test d'une source d'inversion (`ContexteDeTest`, LDB 12 l.42). */

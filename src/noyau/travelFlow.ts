@@ -45,7 +45,6 @@ import {
   modeDesservi,
   placeById,
   otherEnd,
-  refusDAcces,
   routesConnues,
   type MapPlace,
   type MapRoute,
@@ -132,6 +131,7 @@ import type { Get, Set } from './flowTypes';
 import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee } from './voyageCadence';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
+import { refusDAcces } from '../engine/flowCore';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
