@@ -7,6 +7,7 @@ import type { ServiceDeVisite } from '../immersion/immersion';
 import type { Visite } from './immersion';
 import { jouerLeJeu, refusDesResultats, type CoupJoue } from '../../src/hote/jouerLeJeu';
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
+import { gainsDuGroupe } from '../../src/hote/ecran';
 import { coeurARouvrir } from '../../src/hote/groupe';
 import { groupeALaTable, ouvrirLaPartieJoueur, type AffaireOuverte } from '../../src/hote/joueurDeCampagne';
 import { recitDeLaFenetre } from '../../src/hote/recit';
@@ -17,11 +18,11 @@ import type { Stockage } from '../../src/lib/stockage';
 import { dessinerLesElements } from '../kit/elements';
 import { cadre, esc, plaque } from '../kit/kit';
 import { cartesDesHeros } from '../kit/lieuOuvert';
-import { glose } from '../kit/textes';
+import { glose, nom as nomDuKit } from '../kit/textes';
 import { dessinsDeLaPage, type installerLaPage } from './page';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
 import { ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert } from './ecranDeLaCarte';
-import { monterLaGestion } from './pageDeGestion';
+import { monterLaGestion, noteDuLieu } from './pageDeGestion';
 import { vueDeGestion } from './partieDeGestion';
 
 /** La partie n'a pas pu s'écrire au stockage de la page. */
@@ -70,6 +71,9 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     let panneau: PanneauDeLHote = null;
     let refus: string | null = null;
     const journal: Ligne[] = [];
+    // Ce que la séquence en cours donne au groupe, dit à l'écran du lieu où elle le rend. MyEdO/game#7459
+    let recus: CoupJoue['resultats'] = [];
+    let recusDits = false;
     let commencee = !!reprise;
     const retirees = avisDesRetraits(stockage, projet);
     let fermerLeLieu: Jeu | null = null;
@@ -131,6 +135,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         const suivie = employeur?.id ?? s.compagnieDuGroupe;
         modele = surLaCarte(monde!, suivie, vue['groupe.heros'], sequence, vue['fenetre.corps'].find((e): e is Entite => e.type === 'entite' && e.id === `compagnie/${suivie}`));
         montrerLaCarte(suivie);
+        recusDits ||= !sequence;
         return afficher(recit ? { type: 'recit', refus, zones: recit } : sequence && !calculDu ? {
           type: 'panneau', refus, disposition, monde: null, surLaCarte: true,
           zones: { ...vue, 'journal.lignes': [], 'groupe.heros': [], 'groupe.gestes': [], 'exploration.gestes': [], 'carnet.titre': [], 'carnet.affaires': [], 'carnet.documents': [] },
@@ -154,6 +159,10 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         + interlude;
       // La page se tient toujours à l'écran du lieu : elle ne montre pas la scène où « Explorer » mène.
       const zones = { ...vue, 'journal.lignes': journal, ...(disposition === 'ecranDuLieu' ? { 'fenetre.gestes': vue['fenetre.gestes'].filter((b) => b !== fermer) } : {}) };
+      const auLieu = commencee && !panneau && disposition === 'ecranDuLieu';
+      const recu = auLieu ? gainsDuGroupe(s, recus.flatMap((r) => r.journal)).map((e) =>
+        noteDuLieu(dessins, 'Reçu', nomDuKit({ texte: esc(e.nom), taille: 'petit' }) + dessinerLesElements(e.elements, dessins))).join('') : '';
+      recusDits ||= auLieu || !sequence;
       if (!commencee && !panneau) return afficher({
         type: 'gestion', zones, refus, titre: 'Votre groupe', aide: 'Créez un héros ou recrutez un personnage dans le registre.',
         geste: { id: 'commencer', libelle: 'Commencer à ' + joueur.depart, refus: joueur.refusDuDepart() }, raccourcis: [],
@@ -162,7 +171,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         type: 'lieu', zones, refus, colonie: domainesDeLaPartie(s).find((d) => d.ici && d.colonie),
         retour: observer() + avertissement,
       });
-      afficher({ type: 'panneau', zones, disposition, refus, monde, auLieu: { sortie: observer() + parcourir + interlude, appel, avis: avertissement } });
+      afficher({ type: 'panneau', zones, disposition, refus, monde, auLieu: { sortie: observer() + parcourir + interlude, appel, avis: recu + avertissement } });
     };
     const recevoir = (resultats: CoupJoue['resultats']) => {
       const raison = refusDesResultats(table(), resultats);
@@ -183,6 +192,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const poserLeCoup = (c: CoupJoue) => {
       panneau = c.panneau;
       journal.push(...c.journal);
+      if (recusDits) { recus = []; recusDits = false; }
+      recus.push(...c.resultats);
       recevoir(c.resultats);
     };
     /** Joue la première affaire du tour en attente : une rencontre aux dés du monde ou, le groupe s'y battant, dans l'écran

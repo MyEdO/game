@@ -29,6 +29,7 @@ import { menerLaCreation } from '../../../hotes/pions/creation.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { t } from '../../../src/i18n';
+import { brouillonComplet } from '../../../src/noyau/creation/engagement.testkit';
 import { humanizeRefus } from '../../../src/noyau';
 
 const DATE = '2026-01-01T00:00:00.000Z';
@@ -342,7 +343,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 
   it('au bourg la bande vend, livre deux batailles ; chaque bande adverse quitte le monde, l’interlude mené jusqu’à sa clôture n’en nomme aucun', () => {
-    const stockage = stockageDUneBande(11, 5);
+    const stockage = stockageDUneBande(6, 5);
     let p = page(stockage);
     p.geste('bourg');
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);
@@ -453,6 +454,22 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(quittee, 'l’interlude change la bande').not.toBe(reprise);
     expect(stockage.contenu(), 'les gestes joués gardés au stockage').not.toBe(ecrite);
     expect(bande(page(stockage)), 'la page rouverte égale').toBe(quittee);
+  }, 60_000);
+});
+
+describe('une création hors du groupe à la page du projet (#7426)', () => {
+  poserLEcranDeJsdom();
+  sousLaCadence('auto');
+
+  it('gardée puis reprise, « Recruter » rouvre son parcours, sans la bande du groupe ; la croix l’abandonne et la bande de cinq est intacte', () => {
+    const stockage = stockageDUneBande(1, 5, (o) => void jouerLeJeu(o, { type: 'ouvrirLaCreation', args: [{ horsGroupe: true }, brouillonComplet('Garde')] }, null));
+    const p = page(stockage);
+    const avant = p.gardee();
+    expect([avant.party.length, avant.creation?.entree], 'témoin').toEqual([5, { horsGroupe: true }]);
+    p.cliquer(p.$('.vue [data-id="recruter"]'));
+    expect([!!p.$('.parcours-par-etapes'), p.$('#groupe-en-bande')]).toEqual([true, null]);
+    p.cliquer(p.$('#etapes [data-id="creation"]'));
+    expect([p.$('.parcours-par-etapes'), p.gardee().creation, p.gardee().party]).toEqual([null, null, avant.party]);
   }, 60_000);
 });
 
@@ -706,10 +723,10 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
 
-  /** La graine où la bataille menée au clic est la plus courte, mesurées de 1 à 7 et 11. */
-  const GRAINE_COURTE = 2;
+  /** La graine où la bataille menée au clic est la plus courte, mesurées de 1 à 16. */
+  const GRAINE_COURTE = 14;
   /** Une graine où la bataille basculée en auto ne laisse aucun mort au groupe. */
-  const GRAINE_SANS_MORT = 11;
+  const GRAINE_SANS_MORT = 10;
 
   /** La page d'une bande prête à la graine `graine`, la bataille livrée ; `remontes`, les clics de l'écran de combat que la page a reçus. */
   function livree(graine: number) {

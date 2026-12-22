@@ -111,6 +111,10 @@ describe('la liste à choisir', () => {
     taper('Bâton de pèlerin');
     touche('Enter');
     expect([choix, champ().value]).toEqual([['Bâton de pèlerin'], 'Bâton de pèlerin']);
+    monter('', { libre: true });
+    taper('epee');
+    touche('Enter');
+    expect([choix, champ().value], 'le nom d’une entrée la choisit').toEqual([['epee'], 'Épée']);
     monter();
     taper('lames');
     touche('Enter');
