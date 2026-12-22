@@ -27,32 +27,32 @@ La VF garde la priorité : une entité qu'un livre VF porte se réconcilie avec 
 | Reikland Miscellanea (RM) | rien à saisir | recueil des livrets ci-dessus : 93 à 99 % de chaque chapitre s'y retrouve |
 | Something Knocking, The Cluster-Eye Tribe, Conversion Tables, GM Screen Individual Pages | rien à prendre | doublon de la VF (`ce-qui-frappe`), de *Tribes and Tribulations*, ou outil de conversion |
 
-## Ce qui nourrit les projets
+## Systèmes à prendre
 
-Chaque système se code au noyau, sans nom de lieu ; un projet le pose avec ses valeurs. « Relu » : passage lu au texte par l'orchestrateur ; sinon, constat de l'agent, à confirmer à la conception. L'ordre et les tickets se décident après l'extraction.
+Presque tous les projets profitent de presque tous ces systèmes (utilisateur, 2026-12-22) : chacun se code au noyau, sans nom de lieu ni de projet, et tout projet le pose avec ses valeurs. « Relu » : passage lu au texte par l'orchestrateur ; sinon, constat de l'agent, à confirmer à la conception. L'ordre et les tickets se décident après l'extraction.
 
-| Système | Source | Relu | Sert d'abord |
-|---|---|---|---|
-| Contrebande (#7473) | SALZ 18 | oui | Ubersreik, Chroniques, Lustrie |
-| Mine (#7472) | SALZ 16 | oui | Lustrie, Chroniques, Ubersreik |
-| Générateur de taverne : rang, nom, personnel, boissons, événements | TAV 04-25 | en partie | Ubersreik, Chroniques, jeu de rôle |
-| Statut d'un lieu : Préjugé ou Animosité selon l'écart de Statut, Groupe social du lieu | GMB 08 l.189-207 | oui | Ubersreik, jeu de rôle |
-| Activité confiée à un mercenaire pendant que le groupe est ailleurs | HOW 01 l.15-19 | oui | Ubersreik, Lustrie |
-| Intrigue : persuasion par étapes, leviers, complications, réputation | HEPG 50-51, SWC | non | Ubersreik, jeu de rôle |
-| Exploration souterraine par Étapes, état et effondrement des tunnels | LSS 01 l.1332-1572 | en partie | jeu de rôle, Chroniques, mine |
-| Creuser un tunnel pendant l'intermède | LSS 01 l.1695-1716 | non | mine, Lustrie |
-| Brasser sa bière | LSS 01 l.1718-1733 | non | Ubersreik (taverne, atelier) |
-| Rancunes naines, qui donnent des PX | DPG 03 l.1308-1392 | non | tout projet qui crée un héros |
-| Forge runique (#7464) | DPG 05 | non | jeu de rôle, roguelite |
-| Yenlui, obsessions et rêves, elfes anciens | HEPG 15-19 | en partie | création de héros elfes, Lustrie |
-| Haute Magie et prêtres elfes | HEPG 33-46 | non | jeu de rôle, Lustrie |
-| Danse de l'épée | HEPG 28-29 | non | roguelite, jeu de rôle |
-| Magie noire elfique, Dons de Khaine | TOS 27-29 | non | Lustrie (adversaires), roguelite |
-| Char de guerre en combat | SWC 04 | en partie | Malepierre, Chroniques |
-| Aéronefs | DPG 04 l.608-714 | non | jeu de rôle (avec #7421) |
-| Tank à vapeur | EW, annexe | non | Chroniques, Malepierre |
-| Navire tiré par une bête, plongée et torpilles | TOS 24, DPG 04 l.825-897 | non | Lustrie |
-| Mort héroïque : le souvenir donne +20 aux Tests de Psychologie | GMB 07 l.15-18 | oui | jeu de rôle, roguelite |
+| Système | Source | Relu |
+|---|---|---|
+| Contrebande (#7473) | SALZ 18 | oui |
+| Mine (#7472) | SALZ 16 | oui |
+| Générateur de taverne : rang, nom, personnel, boissons, événements | TAV 04-25 | en partie |
+| Statut d'un lieu : Préjugé ou Animosité selon l'écart de Statut, Groupe social du lieu | GMB 08 l.189-207 | oui |
+| Activité confiée à un mercenaire pendant que le groupe est ailleurs | HOW 01 l.15-19 | oui |
+| Intrigue : persuasion par étapes, leviers, complications, réputation | HEPG 50-51, SWC | non |
+| Exploration souterraine par Étapes, état et effondrement des tunnels | LSS 01 l.1332-1572 | en partie |
+| Creuser un tunnel pendant l'intermède | LSS 01 l.1695-1716 | non |
+| Brasser sa bière | LSS 01 l.1718-1733 | non |
+| Rancunes naines, qui donnent des PX | DPG 03 l.1308-1392 | non |
+| Forge runique (#7464) | DPG 05 | non |
+| Yenlui, obsessions et rêves, elfes anciens | HEPG 15-19 | en partie |
+| Haute Magie et prêtres elfes | HEPG 33-46 | non |
+| Danse de l'épée | HEPG 28-29 | non |
+| Magie noire elfique, Dons de Khaine | TOS 27-29 | non |
+| Char de guerre en combat | SWC 04 | en partie |
+| Aéronefs | DPG 04 l.608-714 | non |
+| Tank à vapeur | EW, annexe | non |
+| Navire tiré par une bête, plongée et torpilles | TOS 24, DPG 04 l.825-897 | non |
+| Mort héroïque : le souvenir donne +20 aux Tests de Psychologie | GMB 07 l.15-18 | oui |
 
 ## Conflits entre livres
 
