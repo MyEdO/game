@@ -3304,6 +3304,7 @@ export const fr = {
   // Cible d'individu sans nom connu (`libelleDeCible`, `engine/psych/ciblage.ts`).
   'cible.personneDeLaScene': 'une personne de la scène',
   'cible.personneChoisie': 'une personne choisie',
+  'cible.porteur': 'le porteur',
   // Recette navigateur (DEV, __wfrp) — messages de couture, hors narration de partie.
   'dev.creatorNotMounted': "✗ créateur non monté — ouvrir l'écran de création de personnage (__wfrp.screen('creator') ou équivalent)",
   'if.acharnement': 'Acharnement',
@@ -6561,6 +6562,9 @@ export const fr = {
   'codex.fiche.semainesDeCreation': '{n} semaine{s}',
   'codex.fiche.unites': 'Unités',
   'codex.fiche.qualitesConferees': 'Qualités conférées',
+  'codex.fiche.qualitesConfereesSelonLObjet': 'Qualités conférées ({objet})',
+  'codex.fiche.qualitesRetireesSelonLObjet': 'Qualités retirées ({objet})',
+  'codex.fiche.agitAuFourreau': 'Agit au fourreau',
   'codex.fiche.etats': 'États',
   'codex.fiche.maladies': 'Maladies',
   'codex.fiche.contraction': 'Contraction',

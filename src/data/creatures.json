@@ -2140,7 +2140,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "dragon"
     ],
     "milieux": [
       "montagne"
@@ -2220,7 +2221,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "fimir"
     ],
     "milieux": [
       "marais"

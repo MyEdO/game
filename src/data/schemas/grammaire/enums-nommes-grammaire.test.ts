@@ -75,6 +75,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['TriggeredEffect.on (cible simple)', effectOnSchema, {
     soi: 'soi-même', victime: 'l’autre partie de l’événement', engages: 'les adversaires engagés',
     empoigne: 'la victime empoignée (absorbée)',
+    temoins: 'les adversaires qui le voient',
   }],
   ['TriggeredEffect.trigger', effectTriggerSchema, {
     onHit: 'À la touche', onCrit: 'Sur un Critique', onWoundLoss: 'En perdant des PB',

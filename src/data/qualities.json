@@ -5466,5 +5466,275 @@
     "capabilities": {
       "encDelta": 1
     }
+  },
+  {
+    "id": "brandie-par-un-tyran",
+    "type": "qualities",
+    "label": "Brandie par un tyran",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "l-histoire-des-armes-magiques",
+          "secOcc": 1,
+          "row": "38–44",
+          "col": "Historique de l'arme",
+          "sum": "3142ce9067f5c617"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.266"
+    },
+    "maison": "Le livre laisse au MJ qui reconnaît l’arme (ADE II 04 l.256-258) : à l’ouverture d’un combat, chaque adversaire qui voit le porteur tente le Test de Savoir (Histoire) Difficile (–20) que le livre donne au possesseur, sur son Intelligence s’il n’a pas la Compétence.",
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "temoins",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "histoire"
+            },
+            "difficulty": "difficile",
+            "label": "Reconnaître l’arme",
+            "onlyGroups": [
+              "champions-du-peuple"
+            ]
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantPsychTrait",
+                  "psychType": {
+                    "id": "prejuge"
+                  },
+                  "envers": "porteur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "auFourreau": true
+  },
+  {
+    "id": "ensorcelee",
+    "type": "qualities",
+    "label": "Ensorcelée",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "l-histoire-des-armes-magiques",
+          "secOcc": 1,
+          "row": "52–56",
+          "col": "Historique de l'arme",
+          "sum": "55cb2a87804da488"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.268"
+    },
+    "maison": "Le livre laisse au MJ qui reconnaît l’arme (ADE II 04 l.256-258) : à l’ouverture d’un combat, chaque adversaire qui voit le porteur tente le Test de Savoir (Histoire) Difficile (–20) que le livre donne au possesseur, sur son Intelligence s’il n’a pas la Compétence.",
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "temoins",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "histoire"
+            },
+            "difficulty": "difficile",
+            "label": "Reconnaître l’arme",
+            "exceptGroups": [
+              "sans-raison"
+            ]
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantPsychTrait",
+                  "psychType": {
+                    "id": "animosite"
+                  },
+                  "envers": "porteur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "auFourreau": true
+  },
+  {
+    "id": "source-de-corruption-mineure",
+    "type": "qualities",
+    "label": "Source de Corruption mineure",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "l-histoire-des-armes-magiques",
+          "secOcc": 1,
+          "row": "52–56",
+          "col": "Historique de l'arme",
+          "sum": "55cb2a87804da488"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.268"
+    },
+    "maison": "Le livre ne dit pas à quelle fréquence la source expose son porteur (ADE II 04 l.268) : une fois par jour.",
+    "effects": [
+      {
+        "trigger": "onDayStart",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "mineure"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "auFourreau": true
+  },
+  {
+    "id": "prete-au-combat",
+    "type": "qualities",
+    "label": "Prête au combat",
+    "polarite": "atout",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "l-histoire-des-armes-magiques",
+          "secOcc": 1,
+          "row": "57–73",
+          "col": "Historique de l'arme",
+          "sum": "ca30c1e67d1fff25"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.269"
+    },
+    "maison": "Le livre réserve l’effet à ceux qui reconnaissent et respectent l’arme (ADE II 04 l.269) : l’interlocuteur d’un Test de scène est de ceux-là.",
+    "capabilities": {
+      "echelonAuDessus": [
+        "intimidation",
+        "commandement",
+        "charme"
+      ]
+    },
+    "auFourreau": true
+  },
+  {
+    "id": "heritage",
+    "type": "qualities",
+    "label": "Héritage",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "l-histoire-des-armes-magiques",
+          "secOcc": 1,
+          "row": "81–89",
+          "col": "Historique de l'arme",
+          "sum": "24850a87345f78ce"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.271"
+    }
+  },
+  {
+    "id": "recherchee",
+    "type": "qualities",
+    "label": "Recherchée",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "l-histoire-des-armes-magiques",
+          "secOcc": 1,
+          "row": "90–96",
+          "col": "Historique de l'arme",
+          "sum": "6cab1c6c33c6008f"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.272"
+    }
   }
 ]

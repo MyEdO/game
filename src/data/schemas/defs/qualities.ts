@@ -3,7 +3,7 @@ import { nommerChamps } from '../grammaire/meta';
 /** LDB 62-63 ; AA ; MDG */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { triggeredEffectSchema } from '../grammaire/mecanique';
+import { mecaniqueDe, REGIMES_DES_EFFETS_DECLENCHES } from '../grammaire/mecanique';
 import { enumNomme, sangleDeBouclierSchema } from '../grammaire/valeurs';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { clauseDObjetDe, donsDeLaQualite, LIBELLES_DES_DONS, protectriceMajoreeSchema, sauvegardeDObjetSchema, voleeSchema } from '../grammaire/objetMagique';
@@ -47,6 +47,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   volee: voleeSchema.optional(),
   /** ADE II 04 l.231 */
   immunitePsyEnvers: refs('psychology').optional(),
+  /** ADE II 04 l.269 */
+  echelonAuDessus: refs('skill', { min: 1 }).optional(),
   /** À Répétition : chargeur (Indice). */
   magazine: z.boolean().optional(),
   /** Salve : chargeur (Indice), pénalité de chaque tir suivant du Round. */
@@ -133,6 +135,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   critiqueInversible: { label: 'Critique inversible', hint: 'Le porteur peut inverser les chiffres du jet de Blessure critique et garder l’un des deux résultats' },
   volee: { label: 'Volée', hint: 'Le projectile tiré se divise en vol ; chacun a son jet d’attaque et de dégâts' },
   immunitePsyEnvers: { label: 'Immunités psychologiques', hint: 'Le porteur est immunisé contre ces états, quelle qu’en soit la source' },
+  echelonAuDessus: { label: 'Un Échelon de Statut au-dessus', hint: 'Aux Tests de ces Compétences, l’interlocuteur traite le porteur comme s’il était d’un Échelon au-dessus du sien' },
   magazine: { label: 'Chargeur' },
   salvo: { label: 'Salve', hint: 'Pénalité de chaque tir suivant du Round' },
   areaFire: { label: 'Tir de zone' },
@@ -183,7 +186,8 @@ const doc = document(
     polarite: z.enum(['atout', 'defaut']),
     /** Id de `qualitySubtypes.json` ; `null` = aucun sous-type. */
     subType: z.enum(['arme', 'armure', 'objet', 'particularite']).nullable(),
-    effects: z.array(triggeredEffectSchema).optional(),
+    /** ADE II 04 l.266-270 */
+    effects: z.array(mecaniqueDe({ 'grantPsychTrait.envers': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     /** ADE II 04 l.216, l.239 */
     ...donsDeLaQualite(),
     /** Ce que la Qualité ajoute à un objet de ce type ou de ces Groupes, déplié par `resolveQualities`. ADE II 04 l.224,
@@ -205,10 +209,10 @@ const doc = document(
   },
   {
     polarite: { label: 'Polarité', hint: 'Atout ou Défaut' },
-    subType: { label: 'Sous-type', hint: 'Arme, armure, objet, ou Particularité et Malédiction d’un artefact' },
+    subType: { label: 'Sous-type', hint: 'Arme, armure, objet, ou Particularité, Malédiction et histoire d’un artefact' },
     effects: { label: 'Effets déclenchés' },
     ...LIBELLES_DES_DONS,
-    selonLObjet: { label: 'Selon l’objet', hint: 'Ce que la Qualité ajoute ou retire à un objet de ce type ou de ces Groupes' },
+    selonLObjet: { label: 'Selon l’objet', inverseCodex: { type: 'quality', detail: 'Selon l’objet' }, hint: 'Ce que la Qualité ajoute ou retire à un objet de ce type ou de ces Groupes' },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
     indice: {
       label: 'Qualité indicée',

@@ -219,6 +219,11 @@ function targetsFor(get: Get, actor: Combatant, on: TriggeredEffect['on'], victi
     const held = new Set(actor.grapplingWith ?? []);
     return battle.combatants.filter((c) => held.has(c.id));
   }
+  if (on === 'temoins') {
+    const { scene } = get();
+    return scene ? battle.combatants.filter((f) => campOf(f) !== campOf(actor) && !isOutOfAction(f, cat)
+      && !sourcesEnVue(battle, scene, f, (c) => c.id === actor.id, cat).next().done) : [];
+  }
   if (typeof on === 'object') {
     if ('pick' in on) {
       // SÉLECTION d'un nombre LIMITÉ d'adversaires Engagés à engloutir (Absorption : « UN adversaire de taille
