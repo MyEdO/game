@@ -40,10 +40,11 @@ import { revealToStep } from './revealStep';
 import { Combatant, type Difficulty, type DiseaseExposure, type EffectSource, type LigneDeSource, type ModLine } from '../engine/types';
 import { RULE_REF } from '../engine/ruleRefs';
 import { battleRng } from './battleRng';
-import { d10, d100, type RNG } from '../engine/dice';
+import { d10, d100, rollDice, type RNG } from '../engine/dice';
 import { petitePriereAnswered } from '../engine/prayer';
 import { applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets, seJoueSurLesHerosVises, tirerLaTable,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
+import { estUnDelai, TEMPS_DU_DIFFERE } from '../engine/faitsDOp';
 import { referentDuLancer, valeurAuxDes, valeurSansTirage, type Referent } from '../engine/formule';
 import {
   entreeDeFait,
@@ -156,7 +157,8 @@ import { refusDeLaDesignation } from './campagne';
 import { traumaAvecConvalescence, poserLesSequelles, dechirureFractureFicheId, permanentAmputations } from '../engine/trauma';
 import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt, semainesCompletes } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
-import { feedFromMeal, applyFaimTest, applySoifTest, embarquerDesVivres, rationsDuVivre, retirerDuVivre } from '../engine/provisions';
+import { feedFromMeal, embarquerDesVivres, rationsDuVivre, retirerDuVivre, type Besoin } from '../engine/provisions';
+import { appliquerLEchecDePrivation } from './echecDePrivation';
 import { avecLeMontant, toBrass, fromBrass } from '../engine/money';
 import {
   metaDuPrix,
@@ -700,25 +702,20 @@ function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEffect[])
 
 /** Programme les ops d'une op IMPURE `delayed` (ext. #50-D) dans la file `scheduledEffects` — même
  *  mécanique que l'Effet de scène `delayedEffect` (Lot 0). Échéance : `afterMinutes/Hours/Days` résolus
- *  MAINTENANT contre la cible. `forMinutes/Hours/Days` :
+ *  MAINTENANT contre la cible, sur les dés de la porte que rend `de`. `forMinutes/Hours/Days` :
  *  durée d'horloge PROPRE des ops différées (bakée sur la feuille programmée — Délice de Ranald :
  *  pénalité après les 3 h, LDB 71 l.24). Le Flow programmé vise `cible`, par défaut le porteur par id
  *  (`on:'hero'`) ; la cible `navire` le garde (`appliquerAuNavire`). MDG 15 l.258 */
 export function scheduleDelayedOps(
   get: Get, set: SetFn, target: Combatant,
   op: Extract<import('../engine/ops').GameOp, { op: 'delayed' }>,
-  base: { now: number; label?: string; source?: EffectSource; catalogue?: Catalogue },
+  base: { now: number; label?: string; source?: EffectSource; catalogue?: Catalogue; de?: (champ: string) => number | undefined },
   cible: Pick<EffectOp, 'on' | 'heroId'> = { on: 'heros', heroId: target.id },
 ): void {
-  const rng = battleRng();
   const cat = base.catalogue ?? get().catalogue;
-  const delayMin = resolveFormula(op.afterMinutes ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat)
-    + resolveFormula(op.afterHours ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) * 60
-    + resolveFormula(op.afterDays ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) * 24 * 60;
+  const [delayMin, forMin] = [true, false].map((delai) => TEMPS_DU_DIFFERE.filter(({ champ }) => estUnDelai(champ) === delai)
+    .reduce((n, { champ, minutes }) => n + valeurAuxDes(op[champ] ?? 0, target, (spec) => base.de?.(champ) ?? rollDice(spec, battleRng()), cat) * minutes, 0));
   const executeAt = base.now + Math.max(0, delayMin);
-  const forMin = resolveFormula(op.forMinutes ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat)
-    + resolveFormula(op.forHours ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) * 60
-    + resolveFormula(op.forDays ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) * 24 * 60;
   const flow: Flow = {
     kind: 'effet',
     effet: {
@@ -815,18 +812,18 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
     onChoixDeTrait: crochetDuChoixDeTrait(get, set),
   }, e);
   const maintenant = reporterALaProchaineAventure(get, set, c.id, e.ops, ctx);
-  for (const o of maintenant) if (o.op === 'delayed') scheduleDelayedOps(get, set, c, o, { now, label: ctx.label, source: ctx.source, catalogue });
-  const rest = maintenant.filter((o) => o.op !== 'delayed');
-  if (!rest.length) return [];
   // CANAL op → applier (#1508) : les dés que ces ops DEMANDENT (`demandesDeDes`) passent par la porte
   // avant que quoi que ce soit ne s'applique — une étape à dé nu par dé, appendue à la séquence en vol,
   // affichable/lançable/posable comme un Critique. La feuille s'applique à la RÉSOLUTION du dernier dé
   // (`operationsDe`), avec les valeurs tombées. Aucune demande ⇒ chemin inchangé, au même point du rng.
-  const demandes = demandesDeDes(rest, c, ctx);
+  const demandes = demandesDeDes(maintenant, c, ctx);
   if (demandes.length) {
-    ouvrirDesDOps(set, c, rest, ctx, demandes[0]);
+    ouvrirDesDOps(set, c, maintenant, ctx, demandes[0]);
     return MAIN_RENDUE;
   }
+  programmerLesDifferees(get, set, c, maintenant, ctx);
+  const rest = maintenant.filter((o) => o.op !== 'delayed');
+  if (!rest.length) return [];
   const avant = comptePorteursDeSuite(get());
   const lignes = applyOps(c, rest, ctx);
   // La touche de la feuille se lit aux nœuds suivants du Flow, comme au marcheur pur (`runPureFlowLines`).
@@ -963,7 +960,15 @@ function opsDeLEtape(step: CascadeStep): GameOp[] | null {
   return v as GameOp[];
 }
 
+/** Programme chaque op `delayed` d'`ops` sur `cible`, aux dés que la porte a posés (`ctx.des`). */
+function programmerLesDifferees(get: Get, set: SetFn, cible: Combatant, ops: readonly GameOp[], ctx: OpsCtx): void {
+  ops.forEach((o, rang) => {
+    if (o.op === 'delayed') scheduleDelayedOps(get, set, cible, o, { now: ctx.now ?? get().gameTime, label: ctx.label, source: ctx.source, catalogue: ctx.catalogue, de: (champ) => ctx.des?.get(cleDeDe(rang, champ)) });
+  });
+}
+
 function appliquerLesOpsReprises(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx) {
+  programmerLesDifferees(get, set, cible, ops, ctx);
   const journal = applyOps(cible, ops, ctx);
   set(touchActors(get()));
   return { applique: journal };
@@ -2379,6 +2384,17 @@ export function actesDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extr
   return npc.acts.map((a) => ({ ...a, refus: refusDeLActeALInfirmerie(infirmerie, a.act) }));
 }
 
+/** Les échecs de Faim ou de Soif que l'aventure impose, un par jour, leurs dés à la porte (`appliquerLEchecDePrivation`).
+ *  LDB 18 l.340-342 ; CRB 037 l.65-67 */
+const infligerLaPrivation = (besoin: Besoin) => (e: Extract<Effect, { type: 'inflictHunger' | 'inflictThirst' }>, env: EffectEnv): void => {
+  const sorties = env.targets(e.target ?? 'groupe', e.heroId).map((c) => appliquerLEchecDePrivation(env.get, c, besoin, Math.max(1, e.days ?? 1)));
+  if (!sorties.length) return;
+  env.set(touchActors(env.get()));
+  for (const l of sorties.flatMap((s) => s.applique)) env.get().ecrireAuJournal(l);
+  const steps = sorties.flatMap((s) => s.insert);
+  if (steps.length) openSequence(env.get, env.set, { title: t(besoin === 'faim' ? 'prov.faim' : 'prov.soif'), icon: 'drapeau/affame', purpose: 'test', steps });
+};
+
 /**
  * REGISTRE des effets — source unique des fabriques, de leur application et de la validation des références.
  */
@@ -2870,35 +2886,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Afflictions', label: libelleEffet('inflictHunger'), icon: 'drapeau/affame',
     make: () => ({ type: 'inflictHunger', days: 1, target: 'groupe' }),
     refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
-    apply: (e, env) => {
-      // Échecs imposés par l'aventure. LDB 18 l.340-342, CRB 037 l.65-67
-      const heroes = env.targets(e.target ?? 'groupe', e.heroId);
-      const echecs = Math.max(1, e.days ?? 1);
-      const lines: EntreeDuJournal[] = [];
-      const cat = env.get().catalogue;
-      for (const c of heroes) {
-        const be = Math.floor(effectiveChar(c, 'endurance', cat) / 10);
-        lines.push(...applyFaimTest(c, { echecs }, be, battleRng(), cat).log);
-      }
-      if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
-    },
+    apply: infligerLaPrivation('faim'),
   },
   inflictThirst: {
     group: 'Afflictions', label: libelleEffet('inflictThirst'), icon: 'drapeau/affame',
     make: () => ({ type: 'inflictThirst', days: 1, target: 'groupe' }),
     refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
-    apply: (e, env) => {
-      // Échecs imposés par l'aventure. LDB 18 l.340-342, CRB 037 l.65-67
-      const heroes = env.targets(e.target ?? 'groupe', e.heroId);
-      const echecs = Math.max(1, e.days ?? 1);
-      const lines: EntreeDuJournal[] = [];
-      const cat = env.get().catalogue;
-      for (const c of heroes) {
-        const be = Math.floor(effectiveChar(c, 'endurance', cat) / 10);
-        lines.push(...applySoifTest(c, { echecs }, be, battleRng(), cat).log);
-      }
-      if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
-    },
+    apply: infligerLaPrivation('soif'),
   },
   exposureNight: {
     group: 'Afflictions', label: libelleEffet('exposureNight'), icon: 'repos/froid',

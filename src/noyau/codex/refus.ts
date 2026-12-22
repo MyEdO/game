@@ -1,6 +1,7 @@
 /** Le rédacteur des refus (`RaisonDuRefus`) : le texte d'un refus est celui de la clé `refus.<motif>`, qu'une valeur du
  *  motif précise au besoin (`cleDuRefus`), ses trous remplis par les champs du motif (`trousDuRefus`). #6853 */
 import type { FermetureDuJet, QuoiRefuse, RaisonDuRefus, RefusDuCanal } from '../../engine/journal';
+import { formatImperial } from '../../engine/clock';
 import { estActeDuCorps } from '../../engine/healing';
 import { focusWindLabel } from '../../engine/magic';
 import { uniteDElan } from '../../engine/elan';
@@ -95,6 +96,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'elanInsuffisant': return { cout: r.cout, qui: r.qui, avantage: r.avantage };
     case 'bordeeNoArc': return { navire: r.navire, cote: t(`bord.${r.cote}`) };
     case 'tirHorsArc': return { arme: r.arme, cote: t(`bord.${r.cote}`) };
+    case 'rachatFerme': return { quand: formatImperial(r.rouvre, cat) };
     case 'bourseInsuffisante': return { cout: formatMoney(r.cout) };
     case 'charNeedsMentor': return { qui: r.qui, quoi: cibleDeProgression(r.quoi, cat) };
     case 'progressionRefusee': return { qui: r.qui, quoi: cibleDeProgression(r.quoi, cat), raison: humanizeRefus(r.raison, cat) };

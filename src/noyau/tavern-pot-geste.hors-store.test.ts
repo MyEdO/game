@@ -68,7 +68,7 @@ function tableDeTrois() {
 }
 
 /** Le dé du lancer de `s0` imposé à `n`, au journal. */
-const deFixe = (n: number): EntreeDuJournal => ({ ...ligneDeTexte(t('roll.dieFixedBy', { name: 'Siège zéro', n })), deFixe: true });
+const deFixe = (n: number): EntreeDuJournal => ({ ...ligneDeTexte(t('roll.dieFixedBy', { name: 'Siège zéro', de: '2d10', n })), deFixe: true });
 
 /** Impose le dé du lancer courant à `n`, valide, et rend ce que le journal en a reçu. */
 function lancer(n: number): EntreeDuJournal[] {

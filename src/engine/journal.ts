@@ -166,7 +166,6 @@ export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, { roll, ta
 
 /** La situation d'un jet de domaine : id fermé, charge typée. L'hôte en dérive libellé et issue selon `reussi`. */
 export type ContexteDuJet =
-  | { id: 'faim' | 'soif'; malus: number; enDR?: true }
   | { id: 'marcheForcee' | 'naufrage' | 'repriseDeControle' | 'dansLeDos' }
   | { id: 'mainEnsanglantee' | 'ambitionAneantie' | 'beteExtenuee' | 'calfatage' | 'detection' }
   | { id: 'renflouage'; encombrement?: { bateau: number; cargaison: number } }
@@ -305,6 +304,7 @@ export type RaisonDuRefus =
   | { motif: 'reparationNonTentable'; reparation: 'greement' | 'breche' }
   | { motif: 'pose'; pose: RaisonDuRefusDePose; navire: NomDeDonnee }
   | { motif: 'bourseInsuffisante'; cout: Money }
+  | { motif: 'rachatFerme'; rouvre: number }
   | { motif: 'prixSansPayeur' | 'calePleine' | 'surcharge' | 'chantierInterrompu' }
   | { motif: 'sansNavire' | 'pasAQuai' | 'gesteMaritimeIndisponible' }
   | { motif: 'sansConstructeur' | 'sansReparateur' | 'sansMateriaux' | 'aucuneBlessureARestaurer' }
@@ -391,7 +391,7 @@ export type RaisonDuRefus =
       | 'unableToAct' | 'actionSpent' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noFrenzy'
       | 'noIntimiderTarget' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
       | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
-      | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
+      | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansRachat' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
       | 'prone' | 'cannotRun' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' }
   | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'approcheNonArmee'; qui: NomDeDonnee }
   | { motif: 'frenzyMustAttack' | 'engageAilleurs'; qui: NomDeDonnee; cible: NomDeDonnee }

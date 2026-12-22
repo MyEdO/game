@@ -798,6 +798,10 @@ export interface ActiveEffect {
   /** Flow joué sur le porteur quand CET effet s'achève (op `atExpiry`) : fin de Rounds (`tickDurations`), purge
    *  d'horloge (`purgeClockEffects`) ou Dissipation (`dissipateSpell`). LDB 71 l.20 ; VDM 04 l.339 ; LDB 46 l.160 */
   flowAtExpiry?: import('./flowCore').Flow;
+  /** Ce que le porteur joue à son gré pour se remettre de la source de CET effet (op `rachat`), et la durée en minutes de
+   *  ce que ce Flow pose (`seRemettre`) ; `rouvre` : la minute de jeu avant laquelle son Test résolu ne se rejoue pas.
+   *  MSRC 04 l.211 */
+  rachat?: { flow: import('./flowCore').Flow; minutes: number; rouvre?: number };
   /** Effets déclenchés que le porteur porte tant que CET effet dure (op `effetsDeclenches`), énumérés par `effectSourcesOf`
    *  comme ceux d'un Trait. LRCC 23 l.245 */
   effects?: import('./flowCore').TriggeredEffect[];
@@ -940,9 +944,6 @@ export interface ActiveEffect {
   /** « N'a pas besoin de manger ou de boire » (Graisse de la terre, LDB 48) : exempte de la Faim —
    *  `dailyFoodUpkeep` saute la consommation de ration et l'aggravation tant que l'effet dure. */
   noHunger?: boolean;
-  /** Détermination : « ignorer les modificateurs négatifs de l'ivresse jusqu'à la fin du prochain
-   *  Round » (LDB 09 l.487) — lu par `passiveMods` (les pénalités d'Ivresse ne sont pas émises). */
-  drunkIgnore?: boolean;
   /** « Vous êtes mon meilleur ami ! » (Ivresse 3-4, LDB 09 l.480) : ignore Préjugés et Animosités
    *  existants tant que l'effet dure. */
   ignoreAnimosity?: boolean;

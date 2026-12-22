@@ -239,7 +239,9 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { talentFearIndice, hasCommandTeam, frenesieMaitrisee } from '../engine/combatFeatures/dispatch';
 import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandTargets } from './monde/commandTeam';
 import { consommableDe, usageConsommeLObjet, usageDe } from '../engine/consumables';
-import { consignerLaDose, refusDeConsommer, refusHorsDuJeu, runConsumable } from './consumableFlow';
+import { rachatsPortes, refusDeRachat, type RachatPorte } from '../engine/rachat';
+import { SOURCE_DE_L_IVRESSE, subitLIvresse } from '../engine/passifsDIvresse';
+import { consignerLaDose, jouerLeRachat, refusDeConsommer, refusHorsDuJeu, runConsumable } from './consumableFlow';
 import {
   isOutOfAction,
   canTakeAction,
@@ -284,7 +286,7 @@ import { jetDuSoigneur, refusDesBandages, refusDuModeDuSoin, refusDuSoigneur, re
 import { patientDuSoin, soinDeLActe } from './acteDeSoin';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { treatTrauma, receiveMedicalAid } from '../engine/trauma';
-import { suspendSource } from '../engine/suspension';
+import { suspendSource, effetsAgissants } from '../engine/suspension';
 import { compteursDeRencontreRemis, entreeEnRencontre } from '../engine/persistence';
 import { placeCombatant, placerLeCouple, projeterLaBete } from './monde/spawn';
 import { ficheExigeeDuPnjDeScene } from './monde/sceneNpc';
@@ -331,7 +333,16 @@ import { resolveCrewTestByRoles, crewTestSuccess, capToSuccesMinime, crewRoleVal
 import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { acquerirLeTrait } from './cibleAcquise';
 import { combatStakeRef, derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
-import { actionDuVerbe, coeurDeLaPartie, depenseOfferteDe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import {
+  actionDuVerbe,
+  coeurDeLaPartie,
+  collectionDuCatalogue,
+  depenseOfferteDe,
+  entreeDe,
+  regle,
+  type Catalogue,
+  type EntreeDuDataset,
+} from '../data/schemas/catalogue/catalogue';
 import { idDeLaStructure, isInanimate, structureCombatant } from '../engine/structures';
 import { targetArc, headingToBear } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
@@ -462,12 +473,13 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
 
 /** Refus de dépenser la Détermination de `porteur` pour `option` (l'État `etat` à retirer) : verdict UNIQUE du verbe
  *  `depenserLaDetermination` et de son offre `gesteDeDetermination`, d'abord l'offre de la dépense par l'édition de la
- *  partie (`characteristics.options`). LDB 17 l.59-61 ; CRB 025 l.11 */
+ *  partie (`characteristics.options`). LDB 17 l.59-61 ; LDB 09 l.487 ; CRB 025 l.11 */
 function refusDeDepenserLaDetermination(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, option: OptionDeDetermination, etat?: string): RefusDuCanal | null {
   if (!depenseOfferteDe('determination', option, catalogueDu(s))) return { motif: 'jetFerme', fermeture: 'nonOffert' };
   return (option === 'immuniserALaPsychologie' ? refusDImmunite(s, porteur)
     : refusDeDetermination(porteur, option === 'retirerUnEtat' ? etat : undefined, catalogueDu(s))
-      ?? (option === 'retirerUnEtat' ? (etat ? undefined : { motif: 'etatNonPorte' }) : s.battle ? undefined : t('cs.determinationHorsCombat'))) ?? null;
+      ?? (option === 'retirerUnEtat' ? (etat ? undefined : { motif: 'etatNonPorte' }) : s.battle ? undefined : t('cs.determinationHorsCombat'))
+      ?? (option === 'ignorerLIvresse' && !subitLIvresse(porteur) ? { motif: 'sansMalusDIvresse' } : undefined)) ?? null;
 }
 
 /** L'offre de dépenser la Détermination du combattant `combattantId` pour `option` (l'État `etat` à retirer) : le geste
@@ -490,6 +502,56 @@ function refusDuSortDeDomaine(lanceur: Combatant, sort: SpellData, cat: Catalogu
   return sortDeDomaineAccessibleParTrait(sort, cat) && !sortsDisponibles(lanceur, cat).includes(sort.id)
     ? t('cs.sortIndisponible', { name: nomDe(lanceur), spell: sort.label })
     : null;
+}
+
+/** Refus de `porteur` de se remettre de `affliction`, un État ou l'effet d'une source (`rachatsPortes`) : en combat, le
+ *  tour (`refusDuTourDe`), puis l'entrée du registre qui l'offre ; hors combat, un effet seulement, son porteur en état
+ *  d'agir. Verdict UNIQUE de `seRemettre` et de son offre (`gestesDeRachat`). LDB 16 l.66, l.84 ; MSRC 04 l.211 */
+function refusDeSeRemettre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, affliction: string): RefusDuCanal | null {
+  const cat = catalogueDu(s);
+  const etat = entreeDe('etats', affliction, cat) !== undefined;
+  const { battle } = s;
+  if (!battle) {
+    if (etat) return { motif: 'personneNAgit' };
+    return isOutOfAction(porteur, cat) ? { motif: 'unableToAct' } : refusDeRachat(porteur, affliction, s.gameTime) ?? null;
+  }
+  const horsDuTour = refusDuTourDe(s, porteur.id, t('cs.horsDuTour', { name: nomDe(porteur) }));
+  if (horsDuTour) return horsDuTour;
+  const entree = collectionDuCatalogue('actions', cat).find((a) => a.run === 'seRemettre' && (etat ? a.rule?.id === affliction : a.candidates !== undefined));
+  if (!entree) return { motif: 'sansEntree' };
+  const verdict = actionGate(entree.id, { active: porteur, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, catalogue: cat, campaignNarratif: s.campaignNarratif, args: etat ? {} : { afflictionId: affliction } });
+  return verdict.ok ? null : garanti(verdict.reason, entree.id, 'raison du refus de se remettre');
+}
+
+/** Les effets dont `porteurId` peut se remettre par un Test (`rachatsPortes`), chacun nommé, son geste et son refus. */
+export function gestesDeRachat(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string): (Pick<RachatPorte, 'id' | 'ref'> & { libelle: string } & GesteFermable)[] {
+  const porteur = actorIn(s, porteurId);
+  return porteur ? rachatsPortes(porteur).map(({ id, ref, effet }) => ({
+    id, ref, libelle: effet.label, geste: { verbe: 'seRemettre', args: [porteurId, id] }, refus: refusDeSeRemettre(s, porteur, id),
+  })) : [];
+}
+
+/** Ouvre l'étape du Test qui retire l'État `etat` de l'actif `active`, lu de la donnée (`EtatData.recover`) par
+ *  `resolveRecoverTest`. LDB 16 l.66, l.84 */
+function ouvrirLaRecuperation(get: Get, set: Set, active: Combatant, etat: string): void {
+  const battle = garanti(get().battle, etat, 'combat de la récupération');
+  const cat = get().catalogue;
+  const rt = garanti(resolveRecoverTest(active, etat, battle, cat), etat, 'Test de récupération admis');
+  const entrave = rt.opposition;
+  // Le jet de l'entrave, figé à l'ouverture : sa valeur figée sans porteur, sinon celui de sa source vivante. LDB 16 l.66 ;
+  // LDB 12 l.160, l.166
+  const aT = entrave && (entrave.value !== undefined
+    ? { ...rollSansPilote(get, undefined, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base }
+    : rollFrozenOpposedAttacker(garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, 0, cat));
+  const step = monoStep({
+    id: idDansLaSequence(get, 'liberation'), kind: 'liberation', label: t('fenetre.recuperation'), actor: active,
+    ligne: { test: rt.teste }, difficulty: rt.difficulty,
+    stake: derivedStake({ kind: 'etat', id: etat }, cat),
+    ...(rt.requireSL ? { requireSL: rt.requireSL } : {}),
+    meta: { etat, source: entiteDAction(actionDuVerbe(cat, 'seRemettre', etat)), ...(entrave && aT ? { opposed: { aT, ...(entrave.jet.porteur ? { attackerId: entrave.jet.porteur } : {}), attackerName: entrave.label, test: entrave.jet.teste, difficulty: entrave.difficulty, defenderMustWin: true } } : {}) },
+    annulable: {},
+  }, cat);
+  if (step) ouvrirLEtape(get, set, step, t('fenetre.recuperation'));
 }
 
 /** Le verdict de l'ENTRÉE du registre (`actionGate`) que ce commit exécute, lu au commit comme à l'offre.
@@ -723,7 +785,7 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
     retrait.push(...syncDerivedConditions(c, cat));
   }
   // LDB 17 l.61 ; Lustria 86 l.90
-  const pions = (c.activeEffects ?? []).some((e) => e.retraitParDetermination === conditionName) ? stacks(c, conditionName, cat) : 1;
+  const pions = effetsAgissants(c).some((e) => e.retraitParDetermination === conditionName) ? stacks(c, conditionName, cat) : 1;
   const portee = depenseOfferteDe('determination', 'retirerUnEtat', cat)?.verrouCompris ? 'verrouCompris' : 'natifs';
   if (stacks(c, conditionName, cat) >= avant) retrait.push(...retirerLEtat(c, conditionName, pions, cat, undefined, portee));
   const retire = stacks(c, conditionName, cat) < avant;
@@ -738,8 +800,8 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
   return retire;
 }
 
-/** Les trois options de la dépense d'un Point de Détermination (LDB 17 l.59-61). */
-export type OptionDeDetermination = 'immuniserALaPsychologie' | 'ignorerLesCritiques' | 'retirerUnEtat';
+/** Les options de la dépense d'un Point de Détermination. LDB 17 l.59-61 ; LDB 09 l.487 */
+export type OptionDeDetermination = 'immuniserALaPsychologie' | 'ignorerLesCritiques' | 'ignorerLIvresse' | 'retirerUnEtat';
 
 /** Dépense d'un Point de Détermination de `c` pour `option`, l'État `etat` pour le retrait : les lignes du journal, ou
  *  `null` quand rien n'est levé et que le point n'est pas débité. Le verdict (`refusDeDetermination`) précède. */
@@ -757,6 +819,11 @@ function depenseDeDetermination(c: Combatant, option: OptionDeDetermination, eta
       const sortie: Applique = [];
       poseDeterminationCanceller(c, { scale: 'rounds', left: 1 }, 'Détermination (Critique)', sortie, cat);
       return [dite(depense), ...sortie];
+    }
+    case 'ignorerLIvresse': {
+      const depense = garanti(varierLaReserve(c, 'determination', -1), c.id, 'Point de Détermination dépensé');
+      suspendSource(c, SOURCE_DE_L_IVRESSE, { scale: 'rounds', left: 2 }, 'Détermination (ivresse)', 'determination-ivresse');
+      return [dite(depense)];
     }
     case 'retirerUnEtat': {
       const sortie: Applique = [];
@@ -1793,7 +1860,6 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!active) return;
       if (!canTakeAction(active, get().catalogue)) return; // Sonné : pas d'Action (LDB 16 l.125)
       active.defensiveStance = true;
-      active.aiming = false; // une autre action que le tir gâche la visée
       set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('defensive', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'defensive' } })]) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
@@ -1822,8 +1888,9 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);
       if (!active || !canTakeAction(active, get().catalogue)) return;
-      active.aiming = true;
-      set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('visee', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'visee' } })]) } });
+      const b = markActed(get, set);
+      garanti(activeCombatant(b), active.id, 'tireur qui vise').aiming = true;
+      set({ battle: { ...b, action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('visee', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'visee' } })]) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
     // Arme le mode de touche `mode`, ou le désarme : bascule, pas une Action. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.592
@@ -1871,34 +1938,6 @@ export function createCombatSlice(get: Get, set: Set) {
       set({ battle: { ...b, action: null, log: prolonger(get(), b.log, evLines(journal, 'etat', active.id, undefined, entiteDAction('liberation-de-l-arme'))) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
-    seRemettreDeLEtat: (etat: string) => {
-      const { battle } = get();
-      if (!battle || battle.over || battle.acted) return;
-      const active = activeCombatant(battle);
-      if (!active || !canTakeAction(active, get().catalogue)) return;
-      const inst = active.conditions.find((c) => c.id === etat);
-      if (!inst || inst.value <= 0) return; // pas porteur de l'État
-      if (isConditionLocked(inst, active, get().catalogue)) return; // État verrouillé : le Test ne l'ôterait pas (LDB 18)
-      // Le Test de récupération lu de la DONNÉE (`EtatData.recover`) par `resolveRecoverTest`. LDB 16 l.66, l.84
-      const rt = resolveRecoverTest(active, etat, battle, get().catalogue);
-      if (!rt) return; // État non récupérable par Action (pas de `recover` en donnée)
-      const cat = get().catalogue;
-      const entrave = rt.opposition;
-      // Le jet de l'entrave, figé à l'ouverture : sa valeur figée sans porteur, sinon celui de sa source vivante. LDB 16 l.66 ;
-      // LDB 12 l.160, l.166
-      const aT = entrave && (entrave.value !== undefined
-        ? { ...rollSansPilote(get, undefined, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base }
-        : rollFrozenOpposedAttacker(garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, 0, cat));
-      const step = monoStep({
-        id: idDansLaSequence(get, 'liberation'), kind: 'liberation', label: t('fenetre.recuperation'), actor: active,
-        ligne: { test: rt.teste }, difficulty: rt.difficulty,
-        stake: derivedStake({ kind: 'etat', id: etat }, cat),
-        ...(rt.requireSL ? { requireSL: rt.requireSL } : {}),
-        meta: { etat, source: entiteDAction(actionDuVerbe(cat, 'seRemettreDeLEtat', etat)), ...(entrave && aT ? { opposed: { aT, ...(entrave.jet.porteur ? { attackerId: entrave.jet.porteur } : {}), attackerName: entrave.label, test: entrave.jet.teste, difficulty: entrave.difficulty, defenderMustWin: true } } : {}) },
-        annulable: {},
-      }, cat);
-      if (step) ouvrirLEtape(get, set, step, t('fenetre.recuperation'));
-    },
     // La munition de `weaponUid` (absent → la 1re arme à distance), deux armes à distance portant chacune la sienne :
     // `choisirLaMunition` en dit la règle.
     approvisionnerLArme: (uid: string, weaponUid?: string) => {
@@ -1919,11 +1958,11 @@ export function createCombatSlice(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
 
-    /** Dépense un Point de Détermination du combattant `combattantId` pour l'une de ses trois options (LDB 17 l.59-61),
+    /** Dépense un Point de Détermination du combattant `combattantId` pour l'une de ses options (LDB 17 l.59-61 ; LDB 09 l.487),
      *  l'actif à sa barre, un défenseur à sa modale, le porteur d'un jet de Psychologie dans sa fenêtre
      *  (`fenetreDeDetermination`), un acteur de l'IA Brisé qui se ressaisit : verdict `refusDeDetermination`, celui de
      *  l'immunité `refusDImmunite`, dit au siège qui pilote le porteur (`controlsCombatant`), muet pour un acteur de
-     *  l'IA ; les Critiques ignorés durent des Rounds, et se refusent hors combat. L'immunité frappe le jet de
+     *  l'IA ; les Critiques et l'ivresse ignorés durent des Rounds, et se refusent hors combat. L'immunité frappe le jet de
      *  Psychologie ouvert du porteur (`jetImmunise`). */
     depenserLaDetermination: (combattantId: string, option: OptionDeDetermination, etat?: string) => {
       const s = get();
@@ -2420,6 +2459,24 @@ export function createCombatSlice(get: Get, set: Set) {
       lanceur.focus = undefined;
       const ligne: EntreeDuJournal = { sorte: 'focalisation', lanceur: nomDe(lanceur), sort: { id: spell }, issue: { id: 'evacuee', dr } };
       finishPlayerAction(get, set, { auteur: lanceur.id, action: 'evacuation-de-l-energie' }, [ligne], 'focalisation');
+    },
+
+    seRemettre: (porteurId: string, affliction: string) => {
+      const s = get();
+      const porteur = actorIn(s, porteurId);
+      if (!porteur) return;
+      const refus = refusDeSeRemettre(s, porteur, affliction);
+      if (refus) {
+        if (controlsCombatant(s, porteur)) refuserGesteDuSiege(get, set, refus);
+        return;
+      }
+      const rachat = rachatsPortes(porteur).find((r) => r.id === affliction);
+      if (!rachat) return ouvrirLaRecuperation(get, set, porteur, affliction);
+      if (s.battle) set({ battle: { ...markActed(get, set), action: null } });
+      jouerLeRachat(get, set, porteur, rachat);
+      const b = get().battle;
+      if (b) set({ battle: { ...b, log: prolonger(get(), b.log, drainPendingLog(get, set)) } });
+      bus.emit(EVT.SCENE_DIRTY);
     },
 
     /** ÉLIT (ou oublie) le PORTEUR dont on va dissiper un Sort — porte UNIQUE de `dispelCarrierId` :

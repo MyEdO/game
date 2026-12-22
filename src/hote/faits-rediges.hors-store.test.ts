@@ -333,10 +333,12 @@ describe('l’hôte rédige la fin et la prolongation d’un effet actif (#6926)
   it('C11 : chaque fait, sa phrase et son ton', () => {
     const entrees: EntreeDuJournal[] = [
       fait({ genre: 'effet', ...sur, effetActif, valeur: -1 }),
+      fait({ genre: 'effet', ...sur, effetActif, valeur: -1, demeure: true }),
       fait({ genre: 'effet', ...sur, effetActif: { libelle: fixtureText('Arme (fixture)') }, valeur: 0, duree: { rounds: 1 } }),
     ];
     expect(entrees.map((e) => [redigerLEntree(e), tonDeLEntree(e)])).toEqual([
       ['Cobaye : Bénédiction (fixture) se dissipe.', 'neutre'],
+      ['Cobaye : Bénédiction (fixture) agit encore, l’un de ses effets prend fin.', 'neutre'],
       ['Cobaye : Arme (fixture) est prolongé pendant 1 Round.', 'neutre'],
     ]);
   });

@@ -65,7 +65,6 @@ import { faitsDesVivres, navireVise } from './navireOps';
 import { hasActiveFlag } from '../engine/activeFlags';
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
-import { effectiveChar, bonus } from '../engine/characteristics';
 import {
   differerReveilDuDormeur,
   echoirLesEffets,
@@ -474,12 +473,12 @@ function journeeDuHeros(
 ): { lignes: EntreeDuJournal[] } {
   // LDB 18 l.337-343
   const r = dailyFoodUpkeep(
-    h, service.gardeManger, testValue(h, RESISTANCE, undefined, cat), bonus(effectiveChar(h, 'endurance', cat)), battleRng(), defer, cat,
+    h, service.gardeManger, testValue(h, RESISTANCE, undefined, cat), defer, cat,
   );
   const lignes: EntreeDuJournal[] = [...r.log];
   // LDB 18 l.340
   const w = dailyWaterUpkeep(
-    h, service.hasWater, testValue(h, RESISTANCE, undefined, cat), bonus(effectiveChar(h, 'endurance', cat)), battleRng(), defer, cat,
+    h, service.hasWater, testValue(h, RESISTANCE, undefined, cat), defer, cat,
   );
   lignes.push(...w.log);
   // LDB 09 l.485

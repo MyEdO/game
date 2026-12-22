@@ -5,7 +5,7 @@ import type { Disease } from './disease';
 import type { PassiveMod } from './ops';
 import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
-import { sourceSuspended } from './suspension';
+import { sourceSuspended, effetsAgissants } from './suspension';
 import type { ActiveEffect, CharKey, Combatant, TalentInstance } from './types';
 
 /**
@@ -70,7 +70,7 @@ export function traitGrantedTalents(c: Pick<PorteurDeTalents, 'traits'>, cat: Ca
  *  les échelles `clock`/`adventure` sont purgées par leur horloge respective. */
 function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): RefDesignee[] {
   const out: RefDesignee[] = [];
-  for (const e of c.activeEffects ?? []) {
+  for (const e of effetsAgissants(c)) {
     if (!e.grantedTalent) continue;
     if (e.duration.scale === 'rounds' && e.duration.left <= 0) continue;
     out.push({ id: e.grantedTalent.talentId, ...(e.grantedTalent.spec ? { spec: e.grantedTalent.spec } : {}) });

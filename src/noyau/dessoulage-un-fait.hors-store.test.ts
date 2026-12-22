@@ -56,7 +56,7 @@ describe('la rangée de Dessoûlage fixe l’échéance de l’ivresse et la dit
     const entrees = capterLesEntrees(banc);
     avanceEtapeCascade(banc.getState, (_etape, rangee) => (rangee ? 1 : undefined));
     expect(entrees).toEqual([
-      ligneDeTexte(t('roll.dieFixedBy', { name: nomDe(h), n: 1 })),
+      ligneDeTexte(t('roll.dieFixedBy', { name: nomDe(h), de: 'd100', n: 1 })),
       { sorte: 'fait', fait: { genre: 'ivresse', cible: 'h1', camp: 'groupe', valeur: -1, duree: { minutes: 420 } }, nom: nomDe(h) },
     ]);
     const lu = () => banc.getState().party[0];

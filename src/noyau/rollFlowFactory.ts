@@ -19,7 +19,8 @@
  * générés ici — câblés dans le store sous des noms `*Roll`/`*Reroll`/… que le test statique
  * `roll-modal-invariant.hors-store.test.ts` continue de vérifier.
  */
-import { ligneDeTexte, type FermetureDuJet, type RefusDuCanal } from '../engine/journal';
+import { nommerLesDes, type DiceSpec } from '../engine/dice';
+import { ligneDeTexte, type EntreeDuJournal, type FermetureDuJet, type RefusDuCanal } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -269,6 +270,8 @@ export interface ForcedPick {
   /** FACES du dé quand ce n'est pas un d100 (dé de lot d'étal : d10…). Le champ s'y borne — sans quoi
    *  il accepterait un 73 sur un dé à 10 faces et afficherait une valeur intirable. */
   max?: number;
+  /** Les dés du tirage, quand ce n'est pas un d100 : la pose les nomme au journal. */
+  spec?: DiceSpec;
 }
 
 /** Dé LU sur un jet posé (`TestResult`, `RollBreakdown`, ou sa projection stockée) : la cible d'un dé qui le remplace
@@ -639,6 +642,12 @@ function opResist<P extends PendingBase>(
   if (!patch) return; // précondition manquante → pas de dépense
   commit(patch, { touch: true, depense: () => markResistanceUsed(actor, spec) });
 }
+
+/** La pose d'un dé à son naturel `n` par `actor`, au journal, sous le nom du dé : un d100 sans `spec`. */
+const ligneDuDePose = (actor: Combatant | undefined, n: number, spec: DiceSpec = { n: 1, sides: 100 }): EntreeDuJournal => {
+  const de = nommerLesDes(spec);
+  return ligneDeTexte(actor ? t('roll.dieFixedBy', { name: nomDe(actor), de, n }) : t('roll.dieFixed', { de, n }));
+};
 
 /**
  * Dé CHOISI d'un jet, trois provenances : la réussite forcée (slot `forcee`, le point déjà dépensé par
@@ -1044,8 +1053,8 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       // Journal : la valeur RÉELLEMENT APPLIQUÉE, relue sur le slot FRAIS par le même `picker` qui dit où
       // vit le dé — jamais la valeur saisie (le résolveur peut en appliquer une autre).
       const fresh = handlers.slotOf(get, pid);
-      const applied = fresh ? handlers.picker?.(fresh, actor, get())?.roll : undefined;
-      if (applied != null) journaliser(get, set, [ligneDeTexte(actor ? t('roll.dieFixedBy', { name: nomDe(actor), n: applied }) : t('roll.dieFixed', { n: applied }))], 'information', { actorId: actor?.id });
+      const pose = fresh ? handlers.picker?.(fresh, actor, get()) : undefined;
+      if (pose) journaliser(get, set, [ligneDuDePose(actor, pose.roll, pose.spec)], 'information', { actorId: actor?.id });
     },
     resister(get, set, pid) {
       if (!spec.caps?.resister) return;

@@ -28,6 +28,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
 import { nomDe } from './nom';
+import { effetsAgissants } from './suspension';
 
 export type ExposureSeverity = 'clement' | 'difficile' | 'extreme';
 
@@ -107,7 +108,7 @@ export function exposureTestCount(severity: ExposureSeverity, sheltered: boolean
 
 /** Protection magique contre les intempéries (op `weatherWard`) : aucun Test d'Exposition tant qu'elle dure. */
 export function isWeatherWarded(c: Combatant): boolean {
-  return (c.activeEffects ?? []).some((e) => e.weatherImmune);
+  return effetsAgissants(c).some((e) => e.weatherImmune);
 }
 
 /** Caractéristiques DU PREMIER échec d'Exposition (`PREMIER_ECHEC`), en libellés du catalogue — SOURCE

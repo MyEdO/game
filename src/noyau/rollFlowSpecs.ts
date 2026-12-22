@@ -1490,7 +1490,7 @@ export const FLOWS = paresseux({
     die: {
       read: (st, _a, _p, s) => {
         const de = deDEtape(st, catalogueDu(s ?? {}));
-        return de ? { ...deDuJet({ roll: de.roll ?? 0, target: de.max }), max: de.max } : null;
+        return de ? { ...deDuJet({ roll: de.roll ?? 0, target: de.max }), max: de.max, spec: de.spec } : null;
       },
       write: (s, st, _a, get, tr) => poserLeDeDEtape(s, get, st, tr.roll),
       teste: () => undefined, // un tirage, pas un Test

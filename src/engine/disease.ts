@@ -55,7 +55,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { causeDuDecesDe, fateSaveOrDie } from './fortune';
 import { loseWounds, poserLEtat } from './conditions';
 import { campOf } from './relations';
-import { suspendSource } from './suspension';
+import { suspendSource, effetsAgissants } from './suspension';
 import {
   activeSymptoms,
   diseasePassiveOps,
@@ -230,7 +230,7 @@ export function suspendSymptom(c: Combatant, symptomId: string, duration: Durati
  *  qui ne la porte pas (Test de Contraction). LDB 72 l.28 ; MSRC 16 l.138 ; CRB 039 l.29 ; CRB 024 l.50-54 */
 export function diseaseTestModLines(c: Combatant, diseaseName: string, cat: Catalogue = catalogueDuProcessus()): ModificateursDuTest {
   const lignes: ModLine[] = [];
-  for (const e of c.activeEffects ?? []) {
+  for (const e of effetsAgissants(c)) {
     const m = e.diseaseTestMod;
     if (!m || (m.diseases && !m.diseases.includes(diseaseName)) || !m.amount) continue;
     // Renvoi Codex : l'entité SOURCE de l'effet quand elle est propagée, sinon la MALADIE que ce

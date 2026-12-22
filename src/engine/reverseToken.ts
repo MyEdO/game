@@ -37,6 +37,7 @@ import { elanDe, regleDElanJoue } from './elan';
 import { weaponSkillId } from './combat';
 import { desavantagesDePrivation } from './passifsDePrivation';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { effetsAgissants } from './suspension';
 
 /** Issue d'un dé pour une rangée : dé, DR, réussite. */
 export type IssueDuDe = Pick<TestResult, 'roll' | 'sl' | 'success'>;
@@ -92,7 +93,7 @@ function specificite(tok: JetonDInversion): number {
  *  se brûle pas là où un jeton taillé pour ce Test s'applique. */
 function jetonApplicable(c: Combatant, q: ReverseQuery, cat: Catalogue): ActiveEffect | undefined {
   let best: ActiveEffect | undefined;
-  for (const e of c.activeEffects ?? []) {
+  for (const e of effetsAgissants(c)) {
     if (!e.reverseToken || e.reverseToken.sens || !tokenMatches(c, e.reverseToken, q, cat)) continue;
     if (!best || specificite(e.reverseToken) > specificite(best.reverseToken!)) best = e;
   }
@@ -178,7 +179,7 @@ export function applyReverse(c: Combatant, q: ReverseQuery, roll: number, cible:
  *  que porte la cible (`Cible.sources`), seules comptées sans porteur résolu (`c` à `null`) ; un porteur distrait
  *  (`estDistrait`) n'en compte aucune d'Avantage. CRB 024 l.50-54, l.144 ; CRB 037 l.13 ; CRB 021 l.199 */
 export function avantageDuTest(c: Combatant | null, q: ReverseQuery, roll: number, cible: Cible, cat: Catalogue = catalogueDuProcessus()): { roll: number; dr: number; solde: number; consommes: ActiveEffect[] } | null {
-  const sources = c ? (c.activeEffects ?? []).filter((e) => e.reverseToken?.sens && tokenMatches(c, e.reverseToken, q, cat)) : [];
+  const sources = c ? effetsAgissants(c).filter((e) => e.reverseToken?.sens && tokenMatches(c, e.reverseToken, q, cat)) : [];
   const pour = sources.filter((e) => e.reverseToken!.sens === 'avantage');
   const contre = sources.filter((e) => e.reverseToken!.sens === 'desavantage');
   const momentum = c && regleDElanJoue('momentumAuCorpsACorps', cat) && q.skill?.id === weaponSkillId('melee') && elanDe(c) > 0 ? 1 : 0;

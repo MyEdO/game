@@ -1692,6 +1692,12 @@ export interface CascadeStepMeta {
    *  minutes déjà écoulées depuis cet échec. LDB 18 l.330, l.334 */
   volet?: import('../engine/exposure').ExposureKind;
   minutesEcoulees?: number;
+  /** La privation que joue le dé de l'étape `privationDe` (`appliquerLeDeDePrivation`) : le besoin, les jours imposés
+   *  restants, celui-ci compris (0 pour un Test raté), et l'Endurance que l'affamé tombé à zéro perd. LDB 18 l.340, l.342 ;
+   *  CRB 037 l.65-67 */
+  besoin?: import('../engine/provisions').Besoin;
+  joursImposes?: number;
+  enduranceEnJeu?: true;
   /** CRB 021 l.203 */
   defuntId?: string;
   /** LDB 14 l.142-151 ; CRB 021 l.195 */

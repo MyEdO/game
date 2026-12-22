@@ -105,7 +105,7 @@ function bancDuMalade(maladies: { id: string; jours: number }[]): Banc {
 const H = { cible: 'h', camp: 'groupe' } as const;
 const E = (banc: Banc, f: FaitApplique): EntreeDuJournal => entreeDeFait(banc.getState().party[0], f);
 /** La ligne de la pose du d100 `n` par le geste « Dés fixés ». */
-const pose = (n: number): EntreeDuJournal => ligneDeTexte(t('roll.dieFixedBy', { name: 'Hans', n }));
+const pose = (n: number): EntreeDuJournal => ligneDeTexte(t('roll.dieFixedBy', { name: 'Hans', de: 'd100', n }));
 
 /** Avance d'un jour, joue les étapes de l'entretien qui précèdent l'étape `kind` (la Faim d'un héros sans vivres), puis
  *  `kind` au d100 `d100` posé (« Dés fixés ») ; rend les entrées écrites par ce geste : la pose du dé, puis la validation. */

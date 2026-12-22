@@ -193,6 +193,16 @@ describe('les Blessures du froid et leur cataplasme (LDB 18 l.330 ; MSRC 04 l.21
     expect(blessuresDExposition(c, 'froid')).toBe(2);
   });
 
+  it('guéri, le relevé tombe : une perte d’une autre cause ne compte pas au froid', () => {
+    const c = heros([], { pb: 14, froid: 6 });
+    applyHealWounds(c, 4, [], {}, CAT);
+    applyOps(c, [{ op: 'wounds', amount: 10, ignoreTB: true, ignoreAP: true }], { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: CAT });
+    expect([c.wounds.current, blessuresDExposition(c, 'froid')]).toEqual([8, 2]);
+    applyHealWounds(c, 12, [], {}, CAT);
+    applyOps(c, [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }], { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: CAT });
+    expect(blessuresDExposition(c, 'froid')).toBe(0);
+  });
+
   it('sans Blessure du froid, le cataplasme est refusé et gardé', () => {
     const banc = bancDe(heros([porte(HERBE, 'a')], { pb: 5 }));
     expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('a', 'cataplasme')).refus).toEqual(expect.stringContaining('aucune Blessure perdue par Exposition (froid)'));

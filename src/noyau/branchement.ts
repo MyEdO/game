@@ -32,6 +32,7 @@ import { dispatchCascadeDone } from './combatSlice';
 import { handleConditionGained } from './combat/triggeredTest';
 import { poserLesTables, retirerLesTables, type TablesDuJeu } from './tablesPosees';
 import { sourcesDeMonture } from './mount';
+import { effetsAgissants } from '../engine/suspension';
 
 /** Un propriétaire branché : son état, et ce qui garde et retire les singletons qu'il a posés hors du branchement. */
 export interface Branchement {
@@ -73,7 +74,7 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
   const s = get();
   const c = jet.porteur === null ? null : porteurParId(s, jet.porteur) ?? null;
   if (!c && !cible.sources.length) return undefined;
-  const atteintes = c?.traumas?.some((t) => t.crb) || c?.activeEffects?.some((e) => e.testModHand && e.testModDR);
+  const atteintes = c?.traumas?.some((t) => t.crb) || (c && effetsAgissants(c).some((e) => e.testModHand && e.testModDR));
   const carac = c ? effectiveSkillCharKey(c, jet.teste, undefined, s.catalogue) : undefined;
   const effets = c && atteintes ? sequellesDuTest(c, entreeDe('skills', jet.teste.skill?.id, s.catalogue), carac, cible.combat) : undefined;
   const cibleM = c ? [...sourcesDeMonture(s, c, s.catalogue), ...(effets?.sources ?? [])].reduce(avecSource, cible) : cible;

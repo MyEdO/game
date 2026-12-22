@@ -27,10 +27,11 @@ import {
   prendreLaDose,
   type PeriodeDeDose,
 } from '../engine/consumables';
+import type { RachatPorte } from '../engine/rachat';
 import { catalogueDu } from '../engine/catalogueDu';
 import { ficheDObjetPorte } from '../engine/items';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
-import { evalCondition, executerFlow, type ArretDeFlow, type Condition, type ConditionCtx, type FlowTest } from '../engine/flowCore';
+import { evalCondition, executerFlow, type ArretDeFlow, type Condition, type ConditionCtx, type Flow as FlowDuMoteur, type FlowTest } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import type { PreparationId } from '../data/schemas/grammaire/valeurs';
@@ -194,18 +195,34 @@ export function runConsumable(
   const now = get().gameTime;
   const fiche = ficheDObjetPorte(item, objetDuNarratif(get().campaignNarratif, get().catalogue));
   const untilTime = consumableUntilTime(usageDe(fiche, preparation) ?? item, now, hero, battleRng(), get().catalogue);
-  const inBattle = !!get().battle && get().battle!.combatants.some((c) => c.id === hero.id);
-  // PROVENANCE du produit bu, bakée sur chaque feuille : ce qu'il pose, et le poison dont il enduit la lame
+  jouerSurSonPorteur(get, set, hero, flow, { untilTime, label: item.label, source: sourceDeLUsage(item, preparation) });
+}
+
+/** Joue sur `hero`, en combat comme hors combat, le Flow `flow` du produit `source` qu'il porte ou a bu, nommé `label` : ce
+ *  qu'il pose tient jusqu'à `untilTime`. */
+function jouerSurSonPorteur(
+  get: Get, set: SetFn, hero: Combatant, flow: FlowDuMoteur, { untilTime, label, source }: { untilTime: number | undefined; label: string; source: EffectSource | undefined },
+): void {
+  // PROVENANCE du produit, bakée sur chaque feuille : ce qu'il pose, et le poison dont il enduit la lame
   // (`augmentWeapon`), gardent SON identité (`stampSource`, engine/ops). #1262 V2 L6d ; #2967
-  const source = sourceDeLUsage(item, preparation);
-  const baked = bakeConsumableFlow(flow, hero.id, untilTime, item.label, source);
-  if (inBattle) {
+  const baked = bakeConsumableFlow(flow, hero.id, untilTime, label, source);
+  if (get().battle?.combatants.some((c) => c.id === hero.id)) {
     runCombatFlow({
-      get, set, target: hero, caster: hero, label: item.label, groupe: drinkerCtx(get(), hero).party,
-      opsCtx: { now, ...(untilTime != null ? { defaultUntilTime: untilTime } : {}), label: item.label, ...(source ? { source } : {}) },
+      get, set, target: hero, caster: hero, label, groupe: drinkerCtx(get(), hero).party,
+      opsCtx: { now: get().gameTime, ...(untilTime != null ? { defaultUntilTime: untilTime } : {}), label, ...(source ? { source } : {}) },
     }, baked);
   } else {
-    runSceneConsumableFlow(get, set, hero, baked, item.label, source);
+    runSceneConsumableFlow(get, set, hero, baked, label, source);
   }
+}
+
+/** `hero` joue le rachat `rachat` (`refusDeRachat` l'admet) : ce que son Test pose tient ses minutes, sans survivre à l'effet
+ *  dont il se remet, et son résultat, quel qu'il soit, le ferme d'autant (op `fermerLeRachat`). MSRC 04 l.211 */
+export function jouerLeRachat(get: Get, set: SetFn, hero: Combatant, { effet, until }: RachatPorte): void {
+  const untilTime = Math.min(get().gameTime + effet.rachat.minutes, until);
+  const test = effet.rachat.flow;
+  if (test.kind !== 'test') throw new Error('jouerLeRachat : le rachat ne s’ouvre pas par un Test');
+  const resolu = (suite: FlowDuMoteur): FlowDuMoteur => ({ kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'fermerLeRachat' }] } }, suite] });
+  jouerSurSonPorteur(get, set, hero, { ...test, reussite: resolu(test.reussite), echec: resolu(test.echec) }, { untilTime, label: effet.label, source: effet.source });
 }
 

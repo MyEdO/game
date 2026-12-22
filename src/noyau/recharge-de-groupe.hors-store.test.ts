@@ -89,6 +89,7 @@ describe('C4 — la recharge d’une pièce, un Test de groupe borné à un aida
 
   it('le plus fort des participants jette, et chacun dépense son Action : l’actif son tour, l’aidant celle de son tour à venir', () => {
     const poste = setup({ chef: 40, s1: 70, s2: 40 });
+    for (const id of ['chef', 's1', 's2']) vivant(id).aiming = true;
     ouvrir(poste);
     retenir('chef', 's1');
     expect(etapeCourante(banc.getState).actorId).toBe('s1');
@@ -96,6 +97,7 @@ describe('C4 — la recharge d’une pièce, un Test de groupe borné à un aida
     expect(banc.getState().battle!.acted).toBe(true);
     expect(vivant('s1').loseNextAction).toEqual({ kind: 'action', id: 'rechargement-piece', cause: 'prise' });
     expect(vivant('s2').loseNextAction).toBeUndefined();
+    expect(['chef', 's1', 's2'].map((id) => vivant(id).aiming), 'la visée tombe avec l’Action payée (LDB 14 l.61)').toEqual([false, false, true]);
   });
 
   it('l’actif écarté des participants dépense quand même son Action (LDB 13 l.23)', () => {

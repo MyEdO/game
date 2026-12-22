@@ -41,7 +41,7 @@ describe('l’Effet `fall` dit la chute par son fait (LDB 15 l.80, l.84)', () =>
     const H = { cible: 'h1', camp: 'groupe' } as const;
     const E = (fait: object) => ({ sorte: 'fait', fait, nom: nomDe(h) });
     expect(entrees).toEqual([
-      ligneDeTexte(t('roll.dieFixedBy', { name: nomDe(h), n: 5 })),
+      ligneDeTexte(t('roll.dieFixedBy', { name: nomDe(h), de: 'd10', n: 5 })),
       E({ genre: 'chute', ...H, valeur: 4 }),
       E({ genre: 'blessures', ...H, valeur: perte, mitigation: { pa: 'ignores', be: 'deduit' } }),
       E({ genre: 'etat', ...H, id: COND.aTerre, valeur: 1 }),

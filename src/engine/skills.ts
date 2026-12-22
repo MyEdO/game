@@ -48,6 +48,7 @@ import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psy
 import { maxBy } from './pick';
 import { nomDe } from './nom';
 import { caracteristiqueSubstituee } from './traits/dispatch';
+import { effetsAgissants } from './suspension';
 
 /** Règles optionnelles « caractéristique alternative » (POINT UNIQUE de la famille) : la liaison
  *  règle ↔ compétence ↔ Caractéristique vit ENTIÈREMENT sur l'entrée de `skills.json`
@@ -258,7 +259,7 @@ export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catal
 
 /** Un effet `competenceDeBase` rend-il la Compétence `skill` (id) de Base au porteur ? Lustria 86 l.82 */
 export function deBaseParEffet(c: Pick<Combatant, 'activeEffects'>, skill: string): boolean {
-  return (c.activeEffects ?? []).some((e) => e.competenceDeBase === skill);
+  return effetsAgissants(c).some((e) => e.competenceDeBase === skill);
 }
 
 /** Qui peut TENTER un Test ACTIF — le mener, le soutenir, s'y porter candidat. LDB 09 l.30, LDB 16 l.113.
@@ -355,7 +356,7 @@ function caracteristiqueDuSujet({ skill, characteristic }: SujetDuJet, cat: Cata
  *  (`ActiveEffect.chanceInterdite`). CRB 047 l.77 */
 export function chanceInterdite(c: Combatant, sujet: SujetDuJet, cat: Catalogue = catalogueDuProcessus()): boolean {
   const car = caracteristiqueDuSujet(sujet, cat);
-  return car !== undefined && (c.activeEffects ?? []).some((e) => e.chanceInterdite === car);
+  return car !== undefined && effetsAgissants(c).some((e) => e.chanceInterdite === car);
 }
 
 /** Le Test au choix où `actor` a la plus forte valeur, parmi ceux qu'il peut tenter (`peutTenter`), et cette valeur ;

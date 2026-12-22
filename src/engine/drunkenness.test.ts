@@ -11,6 +11,8 @@ import type { RNG } from './dice';
 import {
   aDessouler, alcoholFailures, dessouler, drunkCharPenalties, drunkPenalty, DRUNK_CARACS, EFFET_D_IVRESSE, isDrunk, porteurDIvresse,
 } from './drunkenness';
+import { SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
+import { suspendSource } from './suspension';
 import { effectiveChar } from './characteristics';
 import { echoirLesEffets, echuAHorloge, stacks } from './conditions';
 import { applyOps, messagePorteSansDuree, type GameOp, type OpsCtx } from './ops';
@@ -107,11 +109,11 @@ describe('cœur 4e — l’échec compté jusqu’au Bonus d’Endurance (LDB 09
     expect(porteurDIvresse(c)?.ivre).toEqual({ echecs: 1 });
   });
 
-  it('Détermination (`drunkIgnore`) : les malus d’ivresse ignorés le temps de l’effet (LDB 09 l.487)', () => {
+  it('Détermination : les malus d’ivresse suspendus le temps de l’effet, l’ivresse demeure (LDB 09 l.487)', () => {
     const c = hero(50);
     boit(c, CAT_4E, deFixe(1));
-    c.activeEffects = [...(c.activeEffects ?? []), { label: 'Détermination', bonus: 0, duration: { scale: 'rounds', left: 1 }, drunkIgnore: true }];
-    expect(effectiveChar(c, 'capacite-de-combat', CAT_4E)).toBe(40);
+    suspendSource(c, SOURCE_DE_L_IVRESSE, { scale: 'rounds', left: 2 }, 'Détermination', 'determination-ivresse');
+    expect([effectiveChar(c, 'capacite-de-combat', CAT_4E), alcoholFailures(c)]).toEqual([40, 1]);
   });
 });
 

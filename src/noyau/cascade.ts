@@ -1038,10 +1038,10 @@ export function tirerLeDeDEtape(s: Jeu, get: Get, cur: CascadeStep): CascadeStep
   return tableStepResolved(cur, table, rollTableStep(table, battleRng(), { get }), get);
 }
 
-/** Les faces du dé de l'étape `cur` et son dé NATUREL tombé (`null` avant le tirage) ; `null` sans dé. */
-export function deDEtape(cur: CascadeStep, cat: Catalogue = catalogueDuProcessus()): { roll: number | null; max: number } | null {
-  if (cur.de) return { roll: cur.de.result?.roll ?? null, max: plageNaturelle(cur.de.spec).max };
-  return cur.table ? { roll: cur.table.result?.roll ?? null, max: tableStepNaturalRange(cur.table, cat).max } : null;
+/** Les dés de l'étape `cur`, leur plus haut naturel et leur dé NATUREL tombé (`null` avant le tirage) ; `null` sans dé. */
+export function deDEtape(cur: CascadeStep, cat: Catalogue = catalogueDuProcessus()): { roll: number | null; max: number; spec: DiceSpec } | null {
+  const spec = cur.de ? cur.de.spec : cur.table ? tableSpec(cur.table, cat) : null;
+  return spec && { roll: (cur.de ?? cur.table)?.result?.roll ?? null, max: plageNaturelle(spec).max, spec };
 }
 
 /** Étape à dé NU RÉSOLUE : la déclaration qui a tiré + son résultat. Jumeau PUR de `tableStepPosee`

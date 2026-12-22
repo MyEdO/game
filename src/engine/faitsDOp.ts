@@ -1,5 +1,6 @@
 import type { Combatant } from './types';
 import type { DiceSpec } from './dice';
+import { MINUTES_PER_DAY } from './clock';
 import type { Formula, GameOp, OpsCtx } from './ops';
 import { hullShipSize } from './coque';
 import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
@@ -262,7 +263,17 @@ interface ChampsDOp {
   heal: 'soin';
   reduceDiseaseDays: 'jours';
   augmentWeapon: 'duree';
+  delayed: (typeof TEMPS_DU_DIFFERE)[number]['champ'];
 }
+
+/** Les temps d'une op `delayed`, le délai puis la durée de ce qu'elle pose, chacun en minutes par unité. */
+export const TEMPS_DU_DIFFERE = [
+  { champ: 'afterMinutes', minutes: 1 }, { champ: 'afterHours', minutes: 60 }, { champ: 'afterDays', minutes: MINUTES_PER_DAY },
+  { champ: 'forMinutes', minutes: 1 }, { champ: 'forHours', minutes: 60 }, { champ: 'forDays', minutes: MINUTES_PER_DAY },
+] as const;
+
+/** Le temps `champ` d'une op `delayed` est-il son délai (sinon la durée de ce qu'elle pose) ? */
+export const estUnDelai = (champ: ChampsDOp['delayed']): boolean => champ.startsWith('after');
 
 /** UN dé DÉCLARÉ par une op, avant que son rang ne lui donne sa clé — la forme AUTEUR de `DemandeDe`. */
 export interface DeDeclare<C extends string = string> {
@@ -360,6 +371,11 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   augmentWeapon: (o): DeDeclare<ChampsDOp['augmentWeapon']>[] => (enDes(o.durationRounds)
     ? [{ champ: 'duree' as const, spec: o.durationRounds.dice, libelle: t('op.armeAugmentee.deDuree'), unite: 'Rounds', posee: true as const }]
     : []),
+  // MSRC 04 l.211 ; LDB 71 l.24
+  delayed: (o): DeDeclare<ChampsDOp['delayed']>[] => TEMPS_DU_DIFFERE.flatMap(({ champ, minutes }) => {
+    const f = o[champ];
+    return enDes(f) ? [{ champ, spec: f.dice, libelle: t(estUnDelai(champ) ? 'op.differe.deDelai' : 'op.differe.deDuree'), unite: minutes === 1 ? 'minutes' : minutes === 60 ? 'heures' : 'jours' }] : [];
+  }),
   // Middenheim 04 p.115
   scheduleRespawn: (o): DeDeclare<ChampsDOp['scheduleRespawn']>[] => [
     ...(enDes(o.delayDays) ? [{ champ: 'delai' as const, spec: o.delayDays.dice, libelle: t('op.reconstitution.deDelai'), unite: 'jours', posee: true as const }] : []),
@@ -423,6 +439,7 @@ export function opDemandeUnDe(op: GameOp, cat: Catalogue = catalogueDuProcessus(
     case 'heal': return enDes(op.amount);
     case 'reduceDiseaseDays': return op.dice !== undefined;
     case 'augmentWeapon': return enDes(op.durationRounds);
+    case 'delayed': return TEMPS_DU_DIFFERE.some(({ champ }) => enDes(op[champ]));
     default: return op.op in DES_DUNE_OP || op.op in DES_DUNE_OP_DU_MONDE;
   }
 }

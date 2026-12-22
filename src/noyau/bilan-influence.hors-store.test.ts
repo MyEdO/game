@@ -83,7 +83,7 @@ describe('#253 — FAIM du bilan : étape de cascade influençable, pas un jet t
     banc.getState().jetRelancer('cascadeEnBande', 'A');
     expect(banc.getState().party.find((h) => h.id === 'A')!.fortune).toBe((fortuneBefore ?? 0) - 1);
 
-    // 3. Conséquence appliquée 1× à la validation (applyFaimTest) — un seul Test compté, pas de double.
+    // 3. Conséquence appliquée 1× à la validation (`appliquerLeTestDePrivation`) — un seul Test compté, pas de double.
     forceFail(faim!.id, 'A'); // re-fige l'échec (la relance a pu réussir) pour vérifier la conséquence
     banc.getState().jetValider('cascade');
     const aEnd = banc.getState().party.find((h) => h.id === 'A')!;
