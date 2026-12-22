@@ -227,10 +227,10 @@ describe('les dangers', () => {
     const pertes = { engages: 0, horsDeCombat: 0, morts: 0 };
     const mesure = (victoires: number, impasses = 0) => lireLaMesure({ combats: 20, victoires, defaites: 20 - victoires - impasses, impasses, parCamp: { allie: pertes, ennemi: pertes } });
     for (const { id, seuil } of DANGERS) expect(mesure(Math.ceil(seuil * 20)).danger).toBe(id);
-    expect(mesure(20).phrase).toBe('Facile. Sur 20 combats, vos alliés en gagnent 20.');
-    expect(mesure(0).phrase).toBe('Mortelle. Sur 20 combats, vos alliés n’en gagnent aucun.');
+    expect(mesure(20)).toEqual({ danger: 'facile', libelle: 'Facile', phrase: 'Sur 20 combats, vos alliés en gagnent 20.' });
+    expect(mesure(0)).toEqual({ danger: 'mortelle', libelle: 'Mortelle', phrase: 'Sur 20 combats, vos alliés n’en gagnent aucun.' });
     expect(mesure(0, 20).danger).toBe('mortelle');
-    expect(lireLaMesure({ combats: 1, victoires: 1, defaites: 0, impasses: 0, parCamp: { allie: pertes, ennemi: pertes } }).phrase).toBe('Facile. Sur 1 combat, vos alliés en gagnent 1.');
+    expect(lireLaMesure({ combats: 1, victoires: 1, defaites: 0, impasses: 0, parCamp: { allie: pertes, ennemi: pertes } }).phrase).toBe('Sur 1 combat, vos alliés en gagnent 1.');
   });
 });
 

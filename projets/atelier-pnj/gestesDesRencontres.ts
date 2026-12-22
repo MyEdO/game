@@ -1,0 +1,324 @@
+/** La page Rencontres de l'Atelier des PNJ : ce qu'elle montre (la liste, la rencontre ouverte, le dialogue ouvert) et ses
+ *  gestes, chacun sur la seule rencontre ouverte. Il assemble les gestes d'une rencontre (`rencontres.ts`) sur le document
+ *  de la page, et garde ce qui ne vit que le temps de la page : la rencontre ouverte, sa mesure en cours, la mémoire des
+ *  tirages et le dialogue. MyEdO/game#7507, MyEdO/game#6553 */
+import type { EncadreDAtelier, ListeDAtelier, SaisieDAtelier } from '../../hotes/pions/pageDAtelier';
+import { enListe } from '../../src/lib/enListe';
+import { parseRefKey, refKey } from '../../src/noyau';
+import {
+  libelleDe, mesurerLaRencontre, ouvrirLaRencontre, personnageDuProfil, survivantsDeLaRencontre, texteDeLEtat, valeurDuPersonnage,
+  type Equipe, type IssueDuCombat, type MesureDeLaRencontre, type SceneEntity,
+} from './atelier';
+import { arbre } from './listes';
+import { ecrireLeDocument, rencontreNeuve, type PnjGarde, type RencontreGardee } from './mesPnj';
+import {
+  ajouter, campDe, changerDeCamp, changerDeTerrain, DANGERS, intactsDuTirage, lireLaMesure, lireLaRencontre, membresDe, numerote,
+  refusDuNom, reglerLeNombre, renommer, tirer, viseeDuTirage, type Danger, type MemoireDuTirage, type Resultat,
+} from './rencontres';
+import { milieuxATirer } from './tirage';
+
+/** Combien de combats « Mesurer » joue d'une rencontre, un à la fois (`avancerLaMesure`) : valeur d'adaptation de l'atelier. */
+const COMBATS_MESURES = 20;
+/** Le plus d'exemplaires d'un personnage que « Dans une rencontre » pose d'un coup. */
+const EXEMPLAIRES_MAX = 30;
+/** La source de « Mes personnages » dans la clé d'un ajout (`refKey`), à côté de celles d'`arbreDesPnj`. */
+const MIEN = 'mien';
+/** Les camps d'une rencontre et leur titre. */
+const CAMPS = [['ennemi', 'Adversaires'], ['allie', 'Alliés']] as const satisfies readonly (readonly [Equipe, string])[];
+
+const nombreLu = (n: number): string => Math.round(n).toLocaleString('fr-FR');
+
+/** Pourquoi la rencontre `r` ne se lance pas, `undefined` si elle se lance : chaque camp a au moins un membre.
+ *  MyEdO/game#6549 */
+export function refusDeLancer(r: RencontreGardee): string | undefined {
+  const membres = membresDe(r);
+  const vides = CAMPS.filter(([camp]) => !membres.some((m) => campDe(m) === camp)).map(([, titre]) => titre.toLowerCase());
+  return vides.length ? `Ajoutez au moins un personnage ${vides.length === 2 ? 'à chaque camp' : `aux ${vides[0]}`} pour lancer la rencontre.` : undefined;
+}
+
+/** Ce que l'issue d'une rencontre dit pour le camp allié, et les survivants de chaque camp
+ *  (`survivantsDeLaRencontre`) : nom, Blessures restantes sur leur maximum, États. */
+function suiteDeLaRencontre(issue: IssueDuCombat): string {
+  const survivants = survivantsDeLaRencontre(issue);
+  const liste = (camp: Equipe) => survivants[camp]
+    .map((c) => `${c.nom} (${Math.max(0, c.blessures[0])}/${c.blessures[1]} Blessures${c.etats.length ? `, ${c.etats.map((x) => texteDeLEtat(x.id, x.valeur)).join(', ')}` : ''})`).join(' ; ') || 'aucun';
+  return `${issue.issue === 'victoire' ? 'Le camp allié l’emporte.' : 'Le camp allié est vaincu.'} Survivants alliés : ${liste('allie')}. Survivants adversaires : ${liste('ennemi')}.`;
+}
+
+/** Ce que la page tient, et que ses gestes écrivent. */
+interface Document {
+  mes: readonly PnjGarde[];
+  rencontres: RencontreGardee[];
+  /** Ce que dit le dernier combat de chaque rencontre, par son nom. */
+  bilans: Map<string, string>;
+  ennemisALaMain: boolean;
+  message: string;
+}
+interface Portes {
+  tirerUneGraine: () => number;
+  enregistrer: () => boolean;
+  /** Les personnages gardés que vise un geste : les choisis, ou celui qui est ouvert. */
+  vises: (choisies: boolean) => PnjGarde[];
+  /** Ce qu'offre « Quel PNJ ? » (`arbreDesPnj`), et le personnage neuf d'une de ses entrées. */
+  offre: ListeDAtelier;
+  neuf: (cle: string) => SceneEntity;
+  mien: (p: PnjGarde) => { cle: string; nom: string; precision: string };
+  fiche: (entite: SceneEntity) => EncadreDAtelier;
+}
+
+/** Le dialogue ouvert de la page. */
+type Dialogue =
+  | { sorte: 'tirage'; graine: number }
+  | { sorte: 'terrain' | 'supprimer' }
+  | { sorte: 'fiche'; id: string }
+  | { sorte: 'dans'; qui: PnjGarde[]; vers: string; nom: string; camp: Equipe; nombre: number; refus?: string }
+  | { sorte: 'pose'; dit: string; refus: string[]; nom: string };
+
+export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, vises, offre, neuf, mien, fiche }: Portes) {
+  let ouverte: string | undefined;
+  let mesure: { pas: Generator<MesureDeLaRencontre, void>; lue?: MesureDeLaRencontre; enCours: boolean } | undefined;
+  /** Le lieu et le danger du dernier tirage, proposés au suivant ; aucun lieu tant qu'aucun n'est choisi. */
+  let lieu: string | undefined;
+  let danger: Danger = 'equilibree';
+  const tirages = new Map<string, { memoire: MemoireDuTirage; dit: string }>();
+  let dialogue: Dialogue | undefined;
+
+  const arene = rencontreNeuve('').scene.id;
+  const terrainDe = ({ scene }: RencontreGardee): string => (scene.id === arene ? 'Terrain vide' : scene.label ?? scene.id);
+  const deNom = (nom: string) => e.rencontres.find((r) => r.nom === nom)!;
+  const courante = () => deNom(ouverte!);
+  const noms = () => e.rencontres.map((r) => r.nom).sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
+  const nomNeuf = () => numerote('Rencontre', new Set(noms()));
+  const lieuDuTirage = () => lieu ?? milieuxATirer()[0].id;
+
+  /** Arrête la mesure de la rencontre `nom` et oublie ce que ses combats ont dit. */
+  function effacer(nom: string): void {
+    if (nom === ouverte) mesure = undefined;
+    e.bilans.delete(nom);
+  }
+  function ouvrir(nom: string | undefined): void {
+    if (ouverte !== undefined) effacer(ouverte);
+    ouverte = nom;
+    dialogue = undefined;
+  }
+  /** Garde les rencontres `rencontres`, et dit `refus` après ce que l'enregistrement dit. */
+  function garder(rencontres: RencontreGardee[], refus: readonly string[] = []): void {
+    e.rencontres = rencontres;
+    enregistrer();
+    e.message = [e.message, ...refus].filter(Boolean).join('\n');
+  }
+  /** Garde ce qu'un geste rend de la rencontre ouverte ; inchangée, sa mesure et son bilan restent. */
+  function ecrire({ rencontre, refus }: Resultat): void {
+    if (rencontre === courante()) return void (e.message = refus.join('\n'));
+    effacer(rencontre.nom);
+    garder(e.rencontres.map((r) => (r.nom === rencontre.nom ? rencontre : r)), refus);
+  }
+
+  /** Tire une bande dans la rencontre ouverte sur `graine`, à la place de la précédente (`tirer`), et retient ce qu'elle
+   *  dit d'elle. */
+  function tirerDansLaRencontre(graine: number): void {
+    const tirage = tirer(courante(), { lieu: lieuDuTirage(), danger, graine }, tirages.get(ouverte!)?.memoire);
+    if (tirage.rencontre !== courante()) {
+      const bande = tirage.bande.map(({ profil, effectif }) => `${libelleDe('creatures', profil)}${effectif > 1 ? ` ×${effectif}` : ''}`);
+      const valeur = tirage.bande.reduce((s, b) => s + b.effectif * valeurDuPersonnage(personnageDuProfil(b.profil))!, 0);
+      tirages.set(ouverte!, { memoire: tirage.memoire, dit: `Tirés : ${enListe(bande)}, valeur ${nombreLu(valeur)} pour ${nombreLu(tirage.visee.valeur)} visés` });
+    }
+    ecrire(tirage);
+  }
+
+  /** Pose les personnages du dialogue « Dans une rencontre » dans la rencontre qu'il vise, née au besoin, et le dit. */
+  function poserDansLaRencontre(d: Extract<Dialogue, { sorte: 'dans' }>): void {
+    const nom = d.vers || d.nom.trim();
+    const refusee = d.vers ? undefined : refusDuNom(nom, e.rencontres);
+    if (refusee) return void (dialogue = { ...d, refus: refusee });
+    let r = d.vers ? deNom(nom) : rencontreNeuve(nom);
+    const entres: string[] = [];
+    const refus: string[] = [];
+    for (const p of d.qui) {
+      const pose = ajouter(r, d.camp, p.entite, d.nombre);
+      if (pose.rencontre !== r && membresDe(pose.rencontre).length > membresDe(r).length) entres.push(mien(p).nom);
+      r = pose.rencontre;
+      refus.push(...pose.refus);
+    }
+    if (!entres.length) return void (dialogue = { ...d, refus: refus.join('\n') });
+    effacer(nom);
+    garder(d.vers ? e.rencontres.map((x) => (x.nom === nom ? r : x)) : [...e.rencontres, r]);
+    const fois = d.nombre > 1 && !refus.length ? `, ${d.nombre} fois${entres.length > 1 ? ' chacun' : ''}` : '';
+    dialogue = { sorte: 'pose', nom, refus, dit: `${enListe(entres)} ${entres.length > 1 ? 'sont' : 'est'} dans « ${nom} »${fois}.` };
+  }
+
+  /** Joue le geste `a` de la page Rencontres, ou de ses dialogues. */
+  function saisir(a: string, { valeur, id, k, sorte, cochee }: SaisieDAtelier): void {
+    e.message = '';
+    switch (a) {
+      case 'nouvelleRencontre': {
+        const nom = nomNeuf();
+        garder([...e.rencontres, rencontreNeuve(nom)]);
+        return ouvrir(nom);
+      }
+      case 'voirLaRencontre': return k === ouverte ? void (dialogue = undefined) : ouvrir(k);
+      case 'quitterLaRencontre': return ouvrir(undefined);
+      case 'lieu': if (ouverte !== undefined) effacer(ouverte); return;
+      case 'nomDeLaRencontre': {
+        const [de, vers] = [ouverte!, valeur.trim()];
+        const rendu = renommer(e.rencontres, e.bilans, de, vers);
+        if ('refus' in rendu) return void (e.message = rendu.refus);
+        e.bilans = rendu.bilans;
+        const tirage = tirages.get(de);
+        if (tirages.delete(de)) tirages.set(vers, tirage!);
+        ouverte = vers;
+        return garder(rendu.rencontres);
+      }
+      case 'ajouterALaRencontre': {
+        if (!valeur) return;
+        const { id: source, spec } = parseRefKey(valeur);
+        const entite = source === MIEN ? e.mes.find((p) => p.entite.id === spec)!.entite : neuf(valeur);
+        return ecrire(ajouter(courante(), sorte as Equipe, entite, 1));
+      }
+      case 'moinsDUn': case 'plusDUn': {
+        const { nombre } = Object.values(lireLaRencontre(courante())).flatMap((c) => c.lignes).find((l) => l.ids.includes(id!))!;
+        return ecrire(reglerLeNombre(courante(), id!, nombre + (a === 'plusDUn' ? 1 : -1)));
+      }
+      case 'ficheDeLaRencontre': dialogue = { sorte: 'fiche', id: id! }; return;
+      case 'passerEnFace': dialogue = undefined; return ecrire(changerDeCamp(courante(), id!, k as Equipe));
+      case 'tirerUneBande': dialogue = { sorte: 'tirage', graine: tirerUneGraine() }; return;
+      case 'lieuDuTirage': lieu = valeur || lieu; return;
+      case 'dangerDuTirage': danger = k as Danger; return;
+      case 'tirerLaBande': {
+        const { graine } = dialogue as Extract<Dialogue, { sorte: 'tirage' }>;
+        dialogue = undefined;
+        return tirerDansLaRencontre(graine);
+      }
+      case 'tirerANouveau': return tirerDansLaRencontre(tirerUneGraine());
+      case 'mesurerLaRencontre': {
+        const r = courante();
+        effacer(r.nom);
+        mesure = { pas: mesurerLaRencontre(r.scene, r.combat!, tirerUneGraine(), COMBATS_MESURES), enCours: true };
+        return;
+      }
+      case 'arreterLaMesure': if (mesure) mesure.enCours = false; return;
+      case 'adversairesALaMain': e.ennemisALaMain = cochee; return;
+      case 'changerDeTerrain': dialogue = { sorte: 'terrain' }; return;
+      case 'terrainVide': return poserSurLeTerrain();
+      case 'supprimerLaRencontre': dialogue = { sorte: 'supprimer' }; return;
+      case 'oublierLaRencontre': {
+        const nom = ouverte!;
+        ouvrir(undefined);
+        tirages.delete(nom);
+        return garder(e.rencontres.filter((r) => r.nom !== nom));
+      }
+      case 'dansUneRencontre':
+        dialogue = { sorte: 'dans', qui: vises(k === 'selection'), vers: ouverte ?? noms()[0] ?? '', nom: nomNeuf(), camp: 'ennemi', nombre: 1 };
+        return;
+      case 'fermerDialogue': dialogue = undefined; return;
+    }
+    if (dialogue?.sorte !== 'dans') return;
+    const { refus: _r, ...d } = dialogue;
+    switch (a) {
+      case 'versLaRencontre': dialogue = { ...d, vers: valeur }; break;
+      case 'nomDeLaNeuve': dialogue = { ...d, nom: valeur }; break;
+      case 'campDansLaRencontre': dialogue = { ...d, camp: k as Equipe }; break;
+      case 'nombreDansLaRencontre': dialogue = { ...d, nombre: Math.min(EXEMPLAIRES_MAX, Math.max(1, Math.trunc(Number(valeur)) || 1)) }; break;
+      case 'poserDansLaRencontre': poserDansLaRencontre(d); break;
+    }
+  }
+
+  /** La rencontre ouverte passe sur la scène `scene`, l'arène vide sans elle, ses personnages reposés. */
+  function poserSurLeTerrain(scene?: RencontreGardee['scene']): void {
+    dialogue = undefined;
+    e.message = '';
+    ecrire(changerDeTerrain(courante(), scene ? { scene, combat: null } : rencontreNeuve(ouverte!)));
+  }
+
+  return {
+    saisir, effacer, poserSurLeTerrain,
+
+    /** Joue un combat de plus de la mesure en cours ; vrai s'il en reste à jouer. */
+    avancerLaMesure(): boolean {
+      if (!mesure?.enCours) return false;
+      const { value, done } = mesure.pas.next();
+      if (value) mesure.lue = value;
+      mesure.enCours = !done && mesure.lue!.combats < COMBATS_MESURES;
+      return mesure.enCours;
+    },
+
+    /** Ouvre le combat de `r`, la rencontre ouverte sans elle ; sa `fin` en garde le bilan. */
+    jouer(r: RencontreGardee = courante()) {
+      effacer(r.nom);
+      const { partie, recus } = ouvrirLaRencontre(r.scene, r.combat!, tirerUneGraine(), e.ennemisALaMain);
+      return {
+        partie, recus,
+        fin(issue: IssueDuCombat) {
+          e.bilans.set(r.nom, suiteDeLaRencontre(issue));
+          partie.partie.fermer();
+        },
+      };
+    },
+
+    /** Le fichier de la rencontre ouverte, seule. */
+    exporter: () => ({ nom: ouverte!, contenu: ecrireLeDocument([], [courante()]) }),
+
+    /** La liste, et la rencontre ouverte s'il y en a une. */
+    donnees() {
+      const liste = noms().map((nom) => {
+        const r = deNom(nom);
+        const camps = membresDe(r).map(campDe);
+        return { nom, adversaires: camps.filter((c) => c === 'ennemi').length, allies: camps.filter((c) => c === 'allie').length, terrain: terrainDe(r), ouverte: nom === ouverte };
+      });
+      if (ouverte === undefined) return { liste };
+      const r = courante();
+      const lue = lireLaRencontre(r);
+      const tirage = tirages.get(ouverte);
+      /** Ce qu'est un personnage sans espèce ni carrière. */
+      const source = (id: string) => (r.scene.entities.find((x) => x.id === id)!.creature ? 'Bestiaire' : 'Saisi à la main');
+      return {
+        liste,
+        ouverte: {
+          nom: ouverte, terrain: terrainDe(r), refus: refusDeLancer(r), bilan: e.bilans.get(ouverte), adversairesALaMain: e.ennemisALaMain,
+          camps: CAMPS.map(([camp, titre]) => ({
+            camp, titre, valeur: nombreLu(lue[camp].valeur),
+            lignes: lue[camp].lignes.map(({ ids: [id], nom, sousTitre, nombre }) => ({ id, nom, sousTitre: sousTitre || source(id), nombre })),
+          })),
+          offre: { groupes: [
+            ...(e.mes.length ? [{ nom: 'Mes personnages', entrees: e.mes.map((p) => ({ ...mien(p), cle: refKey(MIEN, p.entite.id) })) }] : []),
+            ...(offre.groupes ?? []),
+          ] },
+          tirage: tirage && intactsDuTirage(r, tirage.memoire).length ? tirage.dit : undefined,
+          mesure: mesure && {
+            enCours: mesure.enCours, joues: mesure.lue?.combats ?? 0, combats: COMBATS_MESURES, lecture: mesure.lue && lireLaMesure(mesure.lue),
+          },
+        },
+      };
+    },
+
+    /** Les données du dialogue ouvert, `undefined` sans lui. */
+    dialogue() {
+      const d = dialogue;
+      switch (d?.sorte) {
+        case undefined: return undefined;
+        case 'tirage': {
+          const { valeur, source } = viseeDuTirage(courante(), danger, d.graine);
+          const allies = lireLaRencontre(courante()).allie.valeur;
+          return {
+            sorte: 'tirage', lieux: arbre(milieuxATirer()), lieu: lieuDuTirage(), dangers: DANGERS.map((x) => [x.id, x.libelle] as const), danger,
+            vise: nombreLu(valeur), allies: source === 'campDEnFace' ? nombreLu(allies) : undefined,
+          } as const;
+        }
+        case 'terrain': return { sorte: 'terrain' } as const;
+        case 'supprimer': return { sorte: 'supprimer', nom: ouverte! } as const;
+        case 'fiche': {
+          const r = courante();
+          const membre = membresDe(r).find((m) => m.entite.id === d.id)!;
+          const camp = campDe(membre);
+          const { nom, nombre } = lireLaRencontre(r)[camp].lignes.find((l) => l.ids.includes(d.id))!;
+          return { sorte: 'fiche', id: d.id, nom, nombre, camp, fiche: fiche(membre.entite) } as const;
+        }
+        case 'dans': return {
+          sorte: 'dans', qui: d.qui.map((p) => mien(p).nom), rencontres: noms(), vers: d.vers, nom: d.nom, camps: CAMPS, camp: d.camp,
+          nombre: d.nombre, nombreMax: EXEMPLAIRES_MAX, refus: d.refus,
+        } as const;
+        case 'pose': return d as Extract<Dialogue, { sorte: 'pose' }>;
+      }
+    },
+  };
+}

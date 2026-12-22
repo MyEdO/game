@@ -93,7 +93,6 @@ import {
   nomme,
   nomTire,
   mesurerLaRencontre,
-  ouvrirLaRencontre,
   parcoursDuPersonnage,
   partieDeCreation,
   personnageDuProfil,
@@ -113,19 +112,16 @@ import {
   talentsDuPersonnage,
   traitsAProposer,
   traitsDAuteur,
-  texteDeLEtat,
   traitsDuCatalogue,
   varie,
   statblocDe,
   catalogue,
   sceneEditee,
   selonLeBrouillon,
-  survivantsDeLaRencontre,
   type AidesChoisies,
   type CharKey,
   type CleDuProfil,
   type Equipe,
-  type IssueDuCombat,
   type MesureDeLaRencontre,
   type FicheDuPorteur,
   type Money,
@@ -181,7 +177,8 @@ import {
   type Lecture,
   type RencontreGardee,
 } from './mesPnj';
-import { campDe, membresDe, numerote } from './rencontres';
+import { gestesDesRencontres, refusDeLancer } from './gestesDesRencontres';
+import { membresDe, numerote } from './rencontres';
 
 /** Les modes de création d'un PNJ, ses bases : chacune son libellé et sa glose. MyEdO/game#6541 */
 type Mode = 'profil' | 'carriere' | 'heros' | 'statbloc';
@@ -295,19 +292,7 @@ const TITRES_DES_CADENAS: Record<Cadenas, string> = { profil: 'le profil ou l’
 /** Le nombre de personnages gardés à partir duquel leur liste se filtre et se trie. */
 const SEUIL_DU_FILTRE = 8;
 
-/** Les camps d'une rencontre et leur titre. */
-const CAMPS: [Equipe, string][] = [['allie', 'Alliés'], ['ennemi', 'Ennemis']];
-
-/** Ce que l'issue d'une rencontre dit pour le camp allié, et les survivants de chaque camp
- *  (`survivantsDeLaRencontre`) : nom, Blessures restantes sur leur maximum, États. */
-function suiteDeLaRencontre(issue: IssueDuCombat, libelleDEtat: (id: string, valeur: number) => string): string {
-  const survivants = survivantsDeLaRencontre(issue);
-  const liste = (camp: Equipe) => survivants[camp]
-    .map((c) => `${c.nom} (${Math.max(0, c.blessures[0])}/${c.blessures[1]} Blessures${c.etats.length ? `, ${c.etats.map((x) => libelleDEtat(x.id, x.valeur)).join(', ')}` : ''})`).join(' ; ') || 'aucun';
-  return `${issue.issue === 'victoire' ? 'Le camp allié l’emporte.' : 'Le camp allié est vaincu.'} Survivants alliés : ${liste('allie')}. Survivants ennemis : ${liste('ennemi')}.`;
-}
-
-/** Combien de combats « Mesurer » joue d'une rencontre. MyEdO/game#6546 */
+/** Combien de combats « Mesurer » joue d'un trait depuis le plateau. MyEdO/game#6546 */
 const COMBATS_MESURES = 10;
 
 /** Ce que dit la mesure `m` d'une rencontre : ses issues pour le camp allié, et les pertes de chaque camp. MyEdO/game#6546 */
@@ -317,7 +302,7 @@ function suiteDeLaMesure(m: MesureDeLaRencontre): string {
     const p = m.parCamp[camp];
     return `${fois(p.horsDeCombat, 'hors de combat', 'hors de combat')} et ${fois(p.morts, 'mort', 'morts')} sur ${p.engages} engagés`;
   };
-  return `Sur ${m.combats} combats : ${fois(m.victoires, 'victoire alliée', 'victoires alliées')}, ${fois(m.defaites, 'défaite', 'défaites')}, ${fois(m.impasses, 'impasse', 'impasses')}. Alliés : ${pertes('allie')}. Ennemis : ${pertes('ennemi')}.`;
+  return `Sur ${m.combats} combats : ${fois(m.victoires, 'victoire alliée', 'victoires alliées')}, ${fois(m.defaites, 'défaite', 'défaites')}, ${fois(m.impasses, 'impasse', 'impasses')}. Alliés : ${pertes('allie')}. Adversaires : ${pertes('ennemi')}.`;
 }
 
 /** Le parcours de `ent` : celui de sa fiche de héros, ou le sien. */
@@ -357,7 +342,7 @@ function sansLibelleDuStatbloc(ent: SceneEntity): SceneEntity {
 
 
 /** Le projet de l'atelier, chaque graine tirée par `tirerUneGraine`. */
-export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier => {
+export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier & { pageDesRencontres: ReturnType<typeof gestesDesRencontres> } => {
   const premier = profilsDuBestiaire()[0].id;
   const offreDePnj = arbreDesPnj();
   const lu = chargerMesPnj();
@@ -755,14 +740,6 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     return montres.sort((x, y) => x[cle].localeCompare(y[cle]));
   }
 
-  /** Pourquoi la rencontre `r` ne se lance pas, `undefined` si elle se lance : chaque camp de la rencontre qu'on lance a
-   *  au moins un membre. MyEdO/game#6549 */
-  const refusDeLancer = (r: RencontreGardee): string | undefined => {
-    const membres = membresDe(r);
-    const vides = CAMPS.filter(([camp]) => !membres.some((m) => campDe(m) === camp)).map(([, titre]) => titre.toLowerCase());
-    return vides.length ? `Ajoutez au moins un PNJ ${vides.length === 2 ? 'à chaque camp' : `aux ${vides[0]}`} pour lancer la rencontre.` : undefined;
-  };
-
   /** La rencontre dans la liste et en tête de sa composition. MyEdO/game#6541, MyEdO/game#6546, MyEdO/game#6549 */
   const resumeDeLaRencontre = (r: RencontreGardee) => ({
     nom: r.nom, plateau: r.scene.label ?? r.scene.id, enroles: membresDe(r).length, bilan: e.bilans.get(r.nom),
@@ -785,6 +762,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       remplacer(scene) {
         const { scene: plateau, combat } = scene ? { scene, combat: null } : rencontreNeuve(r.nom);
         Object.assign(r, { scene: plateau, combat });
+        pageDesRencontres.effacer(r.nom);
         enregistrer();
       },
       choisir(rang) { aPoser = aPoser === rang ? undefined : rang; },
@@ -799,6 +777,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         const avant = sceneRendue;
         sceneRendue = scene;
         if (r.combat === null || !scene.encounters.some((enc) => enc.id === r.combat)) r.combat = scene.encounters.find((enc) => !avant.encounters.some((a) => a.id === enc.id))?.id ?? null;
+        if (scene !== r.scene) pageDesRencontres.effacer(r.nom);
         r.scene = scene;
         enregistrer();
         // Seul le personnage neuf arrive enrôlé. MyEdO/game#6549
@@ -810,16 +789,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       mesurer() {
         for (const m of mesurerLaRencontre(r.scene, r.combat!, tirerUneGraine(), COMBATS_MESURES)) e.bilans.set(r.nom, suiteDeLaMesure(m));
       },
-      jouer() {
-        const { partie, recus } = ouvrirLaRencontre(r.scene, r.combat!, tirerUneGraine(), e.ennemisALaMain);
-        return {
-          partie, recus,
-          fin(issue) {
-            e.bilans.set(r.nom, suiteDeLaRencontre(issue, texteDeLEtat));
-            partie.partie.fermer();
-          },
-        };
-      },
+      jouer: () => pageDesRencontres.jouer(r),
     };
   }
 
@@ -851,9 +821,9 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     if (e.mode === 'heros') auParcours(parcours, { espece: tire.espece, divinite: tire.divinite, graine });
     else {
       const tenu = c.has('profil') ? { profil: e.ent.creature?.id ?? e.profil, espece: tire.espece } : auBestiaire(tire.espece, tire.carriere);
-      deCarriere(tenu.profil, tenu.espece, parcours, graine);
+      Object.assign(e, deCarriere(e.ent.id, tenu.profil, tenu.espece, parcours, graine));
     }
-    identifier(c.has('genre') && appearance?.sex ? appearance.sex : tire.sexe, graine, c.has('nom') ? nom : undefined);
+    e.ent = identifie(e.ent, c.has('genre') && appearance?.sex ? appearance.sex : tire.sexe, graine, c.has('nom') ? nom : undefined);
   }
 
   /** L'espèce `espece` d'un PNJ de la carrière `carriere` et le profil du bestiaire qui la désigne ; sans lui, la première
@@ -867,29 +837,26 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     return { espece, profil: premier };
   }
 
-  /** Le PNJ courant fait PNJ de carrière : le profil `profil` du bestiaire, d'espèce `espece`, au parcours `parcours`,
-   *  varié sur la graine `graine`. */
-  function deCarriere(profil: string, espece: string, parcours: Parcours, graine: number): void {
-    Object.assign(e, { mode: 'carriere', profil });
-    e.ent = varie(auProfil(dEspece(personnageDuProfil(profil, e.ent.id), espece), profil, parcours), true, graine);
+  /** Le PNJ de carrière d'id `id` : le profil `profil` du bestiaire, d'espèce `espece`, au parcours `parcours`, varié sur
+   *  la graine `graine`. */
+  const deCarriere = (id: string, profil: string, espece: string, parcours: Parcours, graine: number): Pick<Etat, 'ent' | 'mode' | 'profil'> =>
+    ({ mode: 'carriere', profil, ent: varie(auProfil(dEspece(personnageDuProfil(profil, id), espece), profil, parcours), true, graine) });
+
+  /** `ent` de sexe `sexe`, nommé `nom`, sinon du nom que lui tire la graine `graine`. */
+  function identifie(ent: SceneEntity, sexe: 'M' | 'F', graine: number, nom?: string): SceneEntity {
+    const sexue = duSexe(ent, sexe);
+    return nomme(sexue, nom || nomTire(sexue, graine));
   }
 
-  /** Le PNJ courant de sexe `sexe`, nommé `nom`, sinon du nom que lui tire la graine `graine`. */
-  function identifier(sexe: 'M' | 'F', graine: number, nom?: string): void {
-    e.ent = duSexe(e.ent, sexe);
-    e.ent = nomme(e.ent, nom || nomTire(e.ent, graine));
-  }
-
-  /** L'aide de création choisie appliquée au PNJ courant, qui passe en Statbloc : son statbloc d'avant les aides gardé
-   *  pour la réappliquer, et la note du modèle de carrière (`noteDuModele`) à la place de la précédente. */
-  function appliquerLAide(): Aide {
-    const aide = aidesDeCreation().find((x) => cleDAide(x) === e.aide)!;
-    const base = e.aides?.base ?? statblocDe(e.ent);
-    const choisies: AidesChoisies = { ...e.aides?.choisies, [aide.sorte]: { id: aide.id, niveau: e.niveauDAide } };
-    const { ent, modele } = appliquerLesAides(auNomFixe(e.ent), base, choisies);
-    Object.assign(e, { ent, mode: 'statbloc', aides: { base, choisies } });
-    if (modele) e.notes = [...e.notes.split('\n').filter((l) => l && !l.startsWith(PREFIXE_DU_MODELE)), noteDuModele(modele)].join('\n');
-    return aide;
+  /** L'aide de création choisie appliquée au PNJ `de`, qui passe en Statbloc : son statbloc d'avant les aides gardé pour
+   *  la réappliquer, et la note du modèle de carrière (`noteDuModele`) à la place de la précédente. */
+  function aide(de: Pick<Etat, 'ent' | 'aide' | 'niveauDAide' | 'aides' | 'notes'>): Pick<Etat, 'ent' | 'mode' | 'aides' | 'notes'> {
+    const choisie = aidesDeCreation().find((x) => cleDAide(x) === de.aide)!;
+    const base = de.aides?.base ?? statblocDe(de.ent);
+    const choisies: AidesChoisies = { ...de.aides?.choisies, [choisie.sorte]: { id: choisie.id, niveau: de.niveauDAide } };
+    const { ent, modele } = appliquerLesAides(auNomFixe(de.ent), base, choisies);
+    const notes = modele ? [...de.notes.split('\n').filter((l) => l && !l.startsWith(PREFIXE_DU_MODELE)), noteDuModele(modele)].join('\n') : de.notes;
+    return { ent, mode: 'statbloc', aides: { base, choisies }, notes };
   }
 
   /** Un PNJ neuf, d'id libre : la saisie vidée, ses descriptions gardées, au premier profil du bestiaire. */
@@ -899,29 +866,32 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     aUnIdLibre();
   }
 
-  /** Le PNJ courant, neuf (`nouveau`), à l'entrée `cle` de « Quel PNJ ? » (`arbreDesPnj`), sexe et nom tirés : le profil
+  /** Le PNJ neuf d'id `ident` de l'entrée `cle` de « Quel PNJ ? » (`arbreDesPnj`), sexe et nom tirés, et ce que la page
+   *  tient de lui hors de son entité ; le personnage ouvert n'en sait rien : le profil
    *  du bestiaire, nommé tel quel s'il est un individu nommé ou n'est d'aucune espèce ; le Niveau de carrière, d'une
    *  espèce tirée parmi celles qui l'offrent (`recrueDeLaCarriere`, `auBestiaire`) ; le modèle de carrière au Niveau 1, sur
    *  le premier profil du bestiaire.
    *  MyEdO/game#6554 */
-  function prendre(cle: string): void {
+  function pnjDe(cle: string, ident = 'pnj-0'): Partial<Etat> & Pick<Etat, 'ent'> {
     const graine = tirerUneGraine();
     const { id: source, spec: id } = parseRefKey(cle);
     const sexe = makeRNG(graine).int(0, 1) ? 'F' : 'M';
-    nouveau();
     if (id === undefined || source === 'profil') {
-      e.profil = id ?? premier;
-      e.ent = personnageDuProfil(e.profil, e.ent.id);
-      if (especesDuProfil(e.ent).length && !ficheDIndividuNomme(e.ent)) identifier(sexe, graine);
-      if (id !== undefined) return;
-      e.aide = cle;
-      appliquerLAide();
-      return;
+      const profil = id ?? premier;
+      const brut = personnageDuProfil(profil, ident);
+      const ent = especesDuProfil(brut).length && !ficheDIndividuNomme(brut) ? identifie(brut, sexe, graine) : brut;
+      return id === undefined ? { profil, aide: cle, ...aide({ ent, aide: cle, niveauDAide: 1, notes: '' }) } : { profil, ent };
     }
     const { speciesId: tiree } = leve(recrueDeLaCarriere(newDraft(graine, catalogue()), id), 'career');
     const { espece, profil } = auBestiaire(tiree, id);
-    deCarriere(profil, espece, { [id]: Number(source) }, graine);
-    identifier(sexe, graine);
+    const pris = deCarriere(ident, profil, espece, { [id]: Number(source) }, graine);
+    return { ...pris, ent: identifie(pris.ent, sexe, graine) };
+  }
+
+  /** Ouvre le PNJ neuf (`nouveau`) de l'entrée `cle` de « Quel PNJ ? » (`pnjDe`). */
+  function prendre(cle: string): void {
+    nouveau();
+    Object.assign(e, pnjDe(cle, e.ent.id));
   }
 
   /** Le brouillon `rendu` d'une création engagée, au PNJ courant : neuf (`nouveau`), ou repris du brouillon `avant` que
@@ -982,8 +952,8 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     enregistrerLesReglages();
   }
 
-  /** Les personnages gardés que « Supprimer » retire : les choisis, ou celui qui est ouvert. */
-  const aSupprimer = (choisies: boolean): PnjGarde[] => (choisies ? selection() : e.mes.slice(rangOuvert(), rangOuvert() + 1));
+  /** Les personnages gardés que vise un geste (« Supprimer », « Dans une rencontre ») : les choisis, ou celui qui est ouvert. */
+  const vises = (choisies: boolean): PnjGarde[] => (choisies ? selection() : e.mes.slice(rangOuvert(), rangOuvert() + 1));
 
   function geste(a: string, saisie: SaisieDAtelier): void {
     const { valeur, i } = saisie;
@@ -1092,7 +1062,8 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       case 'niveauDAide': e.niveauDAide = Number(valeur); break;
       case 'appliquerAide': {
         const quitte = e.mode;
-        const { label } = appliquerLAide();
+        Object.assign(e, aide(e));
+        const { label } = aidesDeCreation().find((x) => cleDAide(x) === e.aide)!;
         e.message = `${label} appliqué${quitte === 'statbloc' ? '' : ' : le PNJ passe en « Saisi à la main », son profil et ses listes s’y éditent'}.`;
         return;
       }
@@ -1202,7 +1173,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         return;
       case 'ouvrir': if (e.mes[i]) ouvrir(e.mes[i]); return;
       case 'confirmerSuppression': {
-        const otes = new Set(aSupprimer(saisie.k === 'selection').map((p) => p.entite.id));
+        const otes = new Set(vises(saisie.k === 'selection').map((p) => p.entite.id));
         if (rangOuvert() >= 0 && otes.has(e.ent.id)) e.ouvert = false;
         e.mes = e.mes.filter((p) => !otes.has(p.entite.id));
         e.choisis = undefined;
@@ -1273,7 +1244,14 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     else garderLaLecture(lu, `${lu.pnj.length} personnage(s) converti(s).`);
   }
 
+  const pageDesRencontres = gestesDesRencontres(e, {
+    tirerUneGraine, enregistrer, vises, offre: offreDePnj, neuf: (cle) => pnjDe(cle).ent,
+    mien: (p) => ({ cle: p.entite.id, nom: presenter(p).nom, precision: presenter(p).sousTitre }),
+    fiche: (entite) => encadreDe({ entite }),
+  });
+
   return {
+    pageDesRencontres,
     onglets: ONGLETS,
     donnees() {
       const p = courant();
@@ -1302,7 +1280,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       lignes: personnagesMontres(), choisis: e.choisis?.size,
       filtre: e.mes.length < SEUIL_DU_FILTRE ? undefined : { recherche: e.recherche, tris: TRIS, tri: e.tri },
     }),
-    aSupprimer: (choisies) => aSupprimer(choisies).map((p) => nomDe(p.entite)),
+    aSupprimer: (choisies) => vises(choisies).map((p) => nomDe(p.entite)),
     rencontres: () => rencontres().map((nom) => ({
       ...resumeDeLaRencontre(e.rencontres.find((r) => r.nom === nom)!), ranges: 0,
     })),
