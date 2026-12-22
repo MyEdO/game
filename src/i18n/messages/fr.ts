@@ -2981,6 +2981,8 @@ export const fr = {
   'refus.consommableHorsRencontre': '{qui} n’est pas dans la rencontre : son objet ne s’y utilise pas.',
   'refus.consommableSansEffet': '{objet} n’aurait aucun effet sur {qui} : l’objet est gardé.',
   'refus.consommableSansObjet': '{raison} {objet} ne lui apporterait rien : l’objet est gardé.',
+  'refus.objetNonPorte': '{qui} doit porter {objet} pour s’en servir.',
+  'refus.objetEnRecharge': '{objet} se recharge : encore {heures} h.',
   'refus.doseDejaPrise.rencontre': '{qui} a déjà pris sa dose de {objet} dans cette rencontre : l’objet est gardé.',
   'refus.doseDejaPrise.jour': '{qui} a déjà pris sa dose de {objet} aujourd’hui : l’objet est gardé.',
   'refus.doseDejaPrise.blessureCritique': '{qui} a déjà pris sa dose de {objet} depuis sa dernière Blessure Critique : l’objet est gardé.',

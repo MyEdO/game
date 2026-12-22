@@ -39,7 +39,7 @@ import { campOf, relationBetween } from './relations';
 import { bellicosePsychImmune, immunitesPsyAvecElan, traitCapability } from './traits/dispatch';
 import { elanDe } from './elan';
 import { featuresOf, talentFearIndice } from './combatFeatures/dispatch';
-import { qualitesPortees } from './pieceDArmure';
+import { qualitesQuiServent } from './pieceDArmure';
 import { diseasePsychTraits } from './disease';
 import { traitsConferes, varierLaReserve } from './talentEffects';
 import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
@@ -280,7 +280,7 @@ export function psychImmuneToFrom(self: Combatant, s: SourcePsy, channel: Id<'ps
   // CRB 115 l.19 ; CRB 021 l.258
   if (elanDe(self) > 0 && immunitesPsyAvecElan(self.traits, cat).includes(channel)) return true;
   if (featuresOf(self, cat).some(({ def, ctx }) => def.immunitePsyEnvers?.includes(channel) && specVise(ctx.spec, s, self, cat))) return true;
-  if (qualitesPortees(self, cat).some(({ caps }) => caps?.immunitePsyEnvers?.includes(channel))) return true; // ADE II 04 l.231
+  if (self.items?.some((it) => qualitesQuiServent(self, it, cat).some(({ caps }) => caps?.immunitePsyEnvers?.includes(channel)))) return true; // ADE II 04 l.231
   return traitsToujoursEnvers(self, s, cat).some((d) => d.immuneToFromTarget?.includes(channel));
 }
 

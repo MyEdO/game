@@ -104,6 +104,7 @@ import type { TraitInstance } from './statEntry';
 import { armesDuProfil, profilDArmeDuTrait, uidDeLArmeDuTrait } from './creatureEquip';
 import { armourPhysiqueAt, sourceDuTraitA, userLePADuTrait } from './armourBypass';
 import { removeGrantedTrait, sameInstance } from './grantedTraits';
+import { synchroniserLesTraitsDesObjets } from './traitsDesObjets';
 import { finDEffet, reconcilierLesBlessures, removeActiveEffects } from './conditions';
 import type { SourceDuFait } from './journal';
 import {
@@ -1693,6 +1694,7 @@ export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProce
 
   c.weapons = weapons;
   c.armour = armour;
+  synchroniserLesTraitsDesObjets(c, cat);
   c.encumbrance = totalEncumbrance(c, cat);
 }
 
@@ -1709,6 +1711,12 @@ export function armementDuPorteurVariable(c: Combatant, cat: Catalogue = catalog
   });
 }
 
+/** Le porteur reprojeté `c`, ses Traits d'objet rapprochés de ce qu'il porte et tient. Mute et rend `c`. */
+function avecLesTraitsDesObjets(c: Combatant, cat: Catalogue): Combatant {
+  synchroniserLesTraitsDesObjets(c, cat);
+  return c;
+}
+
 /** Rejoue les mains du set sans recréer les instances que le porteur détient. AA 02 l.17, l.21 ; AA 08 l.65 */
 export function porteurAvecArmementEffectif(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant {
   if (!armementDuPorteurVariable(c, cat)) return c;
@@ -1718,11 +1726,11 @@ export function porteurAvecArmementEffectif(c: Combatant, cat: Catalogue = catal
   const enMain = calcul.weapons.filter((w) => w.uid != null && objetsPortes.has(w.uid));
   const synthetiques = c.weapons.filter((w) => (w.uid == null || !objetsPortes.has(w.uid)) && !isUnarmed(w));
   const mainsNues = calcul.weapons.find(isUnarmed);
-  return {
+  return avecLesTraitsDesObjets({
     ...c,
     weapons: [...enMain, ...synthetiques, ...(mainsNues ? [c.weapons.find(isUnarmed) ?? mainsNues] : [])],
     ...(!c.loadouts?.length ? { loadouts: calcul.loadouts, activeLoadoutId: calcul.activeLoadoutId } : {}),
-  };
+  }, cat);
 }
 
 /** Le porteur `c` sous les règles optionnelles d'équipement : ses armures d'une pièce (`armuresRapides`), ses PA
@@ -1733,7 +1741,7 @@ export function porteurALEquipementEffectif(c: Combatant, cat: Catalogue = catal
   if (items === avant) return porteurAvecArmementEffectif(c, cat);
   const calcul: Combatant = { ...c, items, loadouts: c.loadouts?.map((set) => ({ ...set })) };
   recomputeLoadout(calcul, cat);
-  return porteurAvecArmementEffectif({ ...c, items, armour: calcul.armour, encumbrance: calcul.encumbrance }, cat);
+  return porteurAvecArmementEffectif(avecLesTraitsDesObjets({ ...c, items, armour: calcul.armour, encumbrance: calcul.encumbrance }, cat), cat);
 }
 
 /**

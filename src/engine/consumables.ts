@@ -15,6 +15,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { sujetDeLObjet } from './remedesDuCommerce';
 import { refKey } from './careerSlots';
+import type { PouvoirRechargeable } from './recharge';
 
 /** Durée d'HORLOGE des effets durables d'un consommable (LDB 71/72 « Durée : … ») — UNE durée par objet
  *  (une drogue a UNE durée, pas une par op). Résolue AU BOIRE (`consumableUntilTime`), avec dés
@@ -87,9 +88,17 @@ export function attendUnPoison(item: Pick<ItemInstance, 'trappingId' | 'spec'>, 
   return item.spec === undefined && ficheDObjetPorte(item, resolveTrapping)?.specsSource === 'poisons';
 }
 
-/** L'usage de l'objet le consomme-t-il ? Un objet `reutilisable` reste à son porteur. LDB 67 l.13 ; MSR 08 l.70 */
+/** L'usage de l'objet le consomme-t-il ? Un objet `reutilisable` ou à `recharge` reste à son porteur. LDB 67 l.13 ; MSR 08 l.70 ;
+ *  ADE II 04 l.465 */
 export function usageConsommeLObjet(item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): boolean {
-  return !ficheDObjetPorte(item, resolveTrapping)?.reutilisable;
+  const fiche = ficheDObjetPorte(item, resolveTrapping);
+  return !fiche?.reutilisable && !fiche?.recharge;
+}
+
+/** Le pouvoir que l'usage de l'objet dépense, `null` sans `recharge`. ADE II 04 l.465-468 */
+export function pouvoirDeLObjet(item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): PouvoirRechargeable | null {
+  const fiche = ficheDObjetPorte(item, resolveTrapping);
+  return fiche?.recharge ? { src: { kind: 'objet', id: fiche.id }, recharge: fiche.recharge } : null;
 }
 
 /** L'objet offre-t-il un usage de consommable ? */

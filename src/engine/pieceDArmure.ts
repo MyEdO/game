@@ -46,24 +46,14 @@ export function qualitesEnVigueur(c: Porteur, it: ItemInstance, cat: Catalogue =
   return dormantes.length ? resolveQualities({ ...it, removedQualities: dormantes }, cat) : qualites;
 }
 
-type PorteurDObjets = Porteur & { weapons?: readonly { uid?: string }[]; loadouts?: readonly WeaponLoadout[] };
+/** Ce que porte un porteur : ses objets, ses sets, et les armes du set actif, qui disent lesquels il tient (`isHeld`). */
+export type PorteurDObjets = Porteur & { weapons?: readonly { uid?: string }[]; loadouts?: readonly WeaponLoadout[] };
 
 /** Les Qualités de l'objet `it` qui servent `c` : toutes celles en vigueur s'il le porte ou le tient (`isHeld`), celles
  *  `auFourreau` d'une arme rangée. ADE II 04 l.212 */
 export function qualitesQuiServent(c: PorteurDObjets, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] {
   if (isHeld(c, it)) return qualitesEnVigueur(c, it, cat);
   return estAuFourreau(c, it.uid) ? resolveQualities(it, cat).filter((q) => q.data?.auFourreau) : [];
-}
-
-/** Les Qualités des objets qui servent `c` (`qualitesQuiServent`), chacune une fois, ses ops de chaque objet réunies.
- *  LDB 60 l.54 ; CRB 084 l.47 ; ADE II 04 l.212, l.216 */
-export function qualitesPortees(c: PorteurDObjets, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] {
-  const lues = new Map<string, ResolvedQuality>();
-  for (const it of c.items ?? []) for (const q of qualitesQuiServent(c, it, cat)) {
-    const deja = lues.get(q.id);
-    lues.set(q.id, deja ? { ...deja, caps: { ...deja.caps, ...q.caps }, passive: [...new Set([...deja.passive, ...q.passive])] } : q);
-  }
-  return [...lues.values()];
 }
 
 /** Les capacités en vigueur des pièces portées à `loc`. ADE II 04 l.353 */

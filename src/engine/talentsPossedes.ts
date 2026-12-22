@@ -5,7 +5,7 @@ import type { Disease } from './disease';
 import type { PassiveMod } from './ops';
 import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
-import { qualitesPortees } from './pieceDArmure';
+import { passifsDesObjetsPortes } from './passifsDObjet';
 import { sourceSuspended } from './suspension';
 import type { ActiveEffect, CharKey, Combatant, ItemInstance, TalentInstance, Weapon, WeaponLoadout } from './types';
 
@@ -51,11 +51,11 @@ function talentsSuspendusParLesMaladies(c: Pick<PorteurDeTalents, 'diseases' | '
 }
 
 /** Talents possédés par l'op passive STRUCTURELLE `grantTalent` (≠ `grantCareerTalent`) d'un Trait porté, lu DIRECT sur
- *  `c.traits`, ou d'une Qualité d'un objet porté (`qualitesPortees`). MDG 07 l.250 ; ADE II 04 l.228 */
+ *  `c.traits`, ou d'un objet porté ou tenu, par sa fiche ou ses Qualités (`passifsDesObjetsPortes`). MDG 07 l.250 ; ADE II 04 l.228 */
 export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons' | 'loadouts'>, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
   const passifs = [
     ...(c.traits ?? []).map((tr) => entreeDe('traits', tr.id, cat)?.passive),
-    ...qualitesPortees(c, cat).map((q) => q.passive),
+    ...passifsDesObjetsPortes(c, cat).map((p) => p.ops),
   ];
   return passifs.flatMap((ops) => (ops ?? []).flatMap((op) => (op.op === 'grantTalent' ? [{ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}) }] : [])));
 }
@@ -77,7 +77,7 @@ function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): RefDe
 }
 
 /** Talents EFFECTIFS d'un combattant : `c.talents` (structurel) + ceux OCTROYÉS par un Trait porté ou
- *  la Qualité d'un objet porté ou tenu (`talentsOctroyes`, MDG 07 l.250 ; ADE II 04 l.228) + ceux
+ *  un objet porté ou tenu (`talentsOctroyes`, MDG 07 l.250 ; ADE II 04 l.228) + ceux
  *  octroyés par un effet ACTIF (`effectGrantedTalents`), MOINS ceux qu'un effet actif SUSPEND (op
  *  `suppressTalents`, source `talents` suspendue : `sourceSuspended`, LDB 40 l.80, l.82) ou qu'un symptôme déclaré
  *  suspend (`suppressTalents` passif, CRB 039 l.187) —
