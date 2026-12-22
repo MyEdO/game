@@ -427,10 +427,10 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même no
 | `Sauvegardes` :1870 | `'sauvegardes'` | **forme** : ni l'un ni l'autre (`R:1784-1786`) |
 | `Carnet` :1355 | `'carnet'` | `decor` `salle` de `gestion` |
 | `NouvellePartie` :1897 | `'nouvelle-partie'` | `decor` `compagnie` |
-| `FinDeSeance` :1849 | `'fin-de-seance'` | `decor` `jeu` de `gestion` |
+| `EtatDuKit<'seance'>` | `'fin-de-seance'` | **forme** : `'kit' in e`, le gabarit `seance` du kit (`hotes/kit/seance.ts`) |
 | `Accueil` :1786 | `'accueil'` | `decor` `couchant` |
 | `MenuDeLaPartie` :1798 | `'menu'` | `decor` `jeu` d'`ouverture` |
-| `Chapitre` :1835 | `'chapitre'` | `decor` `relais`, `altdorf` |
+| `ChapitreAuKit` | `'chapitre'` | **forme** : `'kit' in e`, le gabarit `chapitre` du kit (`hotes/kit/chapitre.ts`) devant son `decor` |
 | `Compendium` :1953 | `'compendium'` | `gabarit` |
 
 Les unions internes sans littéral reçoivent le leur dans le lot de leur gabarit. `rendu.js` les teste par leur forme à 23 endroits : `R:191`, `R:227`, `R:252-257`, `R:302`, `R:337`, `R:351`, `R:352`, `R:388`, `R:543-545`, `R:826`, `R:872`, `R:881`, `R:896`, `R:978`, `R:1008`, `R:1051`, `R:1055`, `R:1121`, `R:1225`, `R:1226`, `R:1419`, `R:1562`, `R:1724`.
