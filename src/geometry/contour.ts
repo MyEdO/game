@@ -134,6 +134,16 @@ const sens = (a: Sommet, b: Sommet, c: Sommet): number => Math.sign((b.x - a.x) 
 const surLeSegment = (a: Sommet, b: Sommet, c: Sommet): boolean =>
   Math.min(a.x, b.x) <= c.x && c.x <= Math.max(a.x, b.x) && Math.min(a.y, b.y) <= c.y && c.y <= Math.max(a.y, b.y);
 
+/** `p` est-il dans le polygone `sommets` (parité des croisements d'une demi-droite horizontale) ? */
+export function dansLeContour(p: Sommet, sommets: readonly Sommet[]): boolean {
+  let dedans = false;
+  for (let i = 0, j = sommets.length - 1; i < sommets.length; j = i++) {
+    const [a, b] = [sommets[i], sommets[j]];
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) dedans = !dedans;
+  }
+  return dedans;
+}
+
 /** L'abscisse, dans [0, 1], de la projection du point `p` sur le segment fermé [`a`, `b`] : le point du segment le plus
  *  proche de `p` est `a + t (b − a)` (0, donc `a`, si le segment est nul). PUR. */
 export function abscisseSurLeSegment(p: Sommet, a: Sommet, b: Sommet): number {

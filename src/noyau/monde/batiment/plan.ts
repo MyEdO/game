@@ -6,9 +6,9 @@
  * lisent au point où il est posé.
  */
 import earcut from 'earcut';
-import { abscisseSurLeSegment, aireOrientee, carreDeLaDistanceAuSegment, contourRecule } from '../../../geometry/contour';
+import { abscisseSurLeSegment, aireOrientee, carreDeLaDistanceAuSegment, contourRecule, dansLeContour } from '../../../geometry/contour';
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
-import { croisement, dansLeContour } from '../../decorDeCarte';
+import { croisement } from '../../decorDeCarte';
 import type { Batiment } from '../../../data/schemas/grammaire/batiment';
 import { EYE_H } from '../iso';
 import { RAYON_DE_L_OEIL_M } from '../volume/partsDesCases';

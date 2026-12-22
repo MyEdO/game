@@ -461,7 +461,7 @@ export {
   type EscalierDuBati,
 } from './monde/bati/escaliersDuBati';
 export { ENJAMBEE_M, espaceLibre } from './monde/batiment/espaceLibre';
-export { dansLeContour } from './decorDeCarte';
+export { dansLeContour } from '../geometry/contour';
 export { carreDeLaDistanceAuSegment, contourDuNiveau } from '../geometry/contour';
 export { RETOUR_DE_POSE_M } from '../data/schemas/piecesDArete';
 export { angleDuDecor } from '../data/schemas/props.types';
@@ -486,7 +486,7 @@ export {
   type VolumeDuMonde,
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
-export { type HorsDuTrajet, passageDeLOeil, passageEntreConduits, RAYON_DE_L_OEIL_M, toucheLaVis } from './monde/volume/partsDesCases';
+export { type HorsDuTrajet, obstaclesDesDecors, passageDeLOeil, passageEntreConduits, RAYON_DE_L_OEIL_M, toucheLaVis } from './monde/volume/partsDesCases';
 export { battantDePorte, distanceAuDebattement, vantauxDePorte } from './monde/bati/charniere';
 export { buildRoofs } from './monde/volume/toits';
 export { cretesDesFacades } from './monde/volume/creneaux';

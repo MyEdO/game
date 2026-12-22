@@ -2,8 +2,7 @@
  * L'ESPACE LIBRE DES BÂTIMENTS (MyEdO/game#7260) : où un corps tient debout et par où il passe, en mètres du relevé, sans
  * case. Il lit le plan (`plan.ts`) que la 3D bâtit : rien n'arrête la marche qui ne se voie.
  */
-import { abscisseSurLeSegment, carreDeLaDistanceAuSegment } from '../../../geometry/contour';
-import { dansLeContour } from '../../decorDeCarte';
+import { abscisseSurLeSegment, carreDeLaDistanceAuSegment, dansLeContour } from '../../../geometry/contour';
 import type { Conduit } from '../bati/cheminees';
 import type { Comble } from '../bati/combleHabitable';
 import { EYE_H } from '../iso';

@@ -12,6 +12,7 @@
  * l'éditeur et le jeu retirent l'appui qui ne tient plus dans la mutation même (`normaliserLesAppuis`) : l'objet
  * retombe sur le sol de sa case. PUR.
  */
+import { dansLeContour } from '../../geometry/contour';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { calageDuDecalage, dessusSous, empreinteDuProp, offsetAncre, type Calage } from '../../data/schemas/props.types';
@@ -58,11 +59,26 @@ export function portePar(scene: SceneDuVolume, e: SceneEntity, id: string): bool
   return false;
 }
 
+/** Le sol (m) de l'étage `ent.z` de la maison où tombe l'ancre de `ent`, quand la scène n'a pas de couche à ce rang ;
+ *  `undefined` s'il a une couche, ou si aucune maison n'a cet étage là. */
+export function solDEtage(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number | undefined {
+  const z = ent.z ?? 0;
+  if (z <= 0 || !scene.emprises?.length || scene.layers.some((l) => l.z === z)) return undefined;
+  const ancre = ancreDuDecor(ent, sceneMetresPerTile(scene), cat);
+  for (const { batisseur, contour } of scene.emprises)
+    if (batisseur?.type === 'maisonMarchande' && z < batisseur.floors && dansLeContour(ancre, contour)) return z * batisseur.story;
+  return undefined;
+}
+
+/** Le sol (m) sous un décor : celui de l'étage de maison où il est posé (`solDEtage`), sinon celui de sa case. */
+export const solDuDecor = (scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number =>
+  solDEtage(scene, ent, cat) ?? heightAt(scene, ent.pos.x, ent.pos.y, ent.z ?? 0);
+
 /** Le PIED d'un décor, en mètres : le dessus de son support à l'aplomb de son ancre quand son appui tient, sinon le sol
- *  de sa case. */
+ *  sous lui (`solDuDecor`). */
 export function piedDuDecor(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number {
   const support = ent.sur && !fauteDAppui(scene, ent, cat) ? entite(scene, ent.sur) : undefined;
-  if (!support) return heightAt(scene, ent.pos.x, ent.pos.y, ent.z ?? 0);
+  if (!support) return solDuDecor(scene, ent, cat);
   const mpt = sceneMetresPerTile(scene);
   return piedDuDecor(scene, support, cat) + dessusA(support, ancreDuDecor(ent, mpt, cat), mpt, cat)!;
 }
