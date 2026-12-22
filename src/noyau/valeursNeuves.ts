@@ -204,7 +204,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'effetsDeclenches': return { op: 'effetsDeclenches', effects: [sansReferenceElue(triggeredEffectSchema, valeurNeuveDe(triggeredEffectSchema, cat))] };
     case 'suppressTalents': return { op: 'suppressTalents', talents: [{ id: '' }], durationDays: 1 };
     case 'incomingTestMod': return { op: 'incomingTestMod', skills: [{ id: '' }], amount: -10 };
-    case 'sentinelle': return { op: 'sentinelle', skill: { id: 'perception' }, valeur: 50, tailleMin: 'petite' };
+    case 'sentinelle': return { op: 'sentinelle', skill: { id: '' }, valeur: 50, tailleMin: 'petite' };
     case 'immunitePsy': return { op: 'immunitePsy', psych: [''] };
     case 'deitySkillMod': return { op: 'deitySkillMod', pick: 'all', mod: -10, durationHours: 1 };
     case 'deityBan': return { op: 'deityBan', durationDays: 1 };

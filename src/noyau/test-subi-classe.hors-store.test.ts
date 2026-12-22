@@ -22,6 +22,7 @@ import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { pushCombatStep } from './combatEffects';
 import { releveDeRound } from './triggeredEffects';
 import { draineCascade } from './cascade.testkit';
+import { runConsumable } from './consumableFlow';
 import { itemFromTrappingById } from '../engine/items';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
 import { LOCALISATIONS_DE_COUP, type ActiveEffect, type Combatant } from '../engine/types';
@@ -121,7 +122,8 @@ function opsDesBranches(f: Flow | undefined, out: GameOp[] = []): GameOp[] {
  *    (`jouerLesFinsDEffet`), qui prime sur celle du consommable qui pose l'effet ;
  *  - il EST le Flow bu d'une possession (chemin `.consumable…`, hors greffe d'arme `onHitEffects` et hors effet
  *    déclenché qu'il pose, `effects[…]`) →
- *    la porte du consommable (`utiliserLObjet`) ;
+ *    la porte du consommable (`utiliserLObjet`, ou, sous un choix du buveur (`sousUnChoix`), son Flow joué de la
+ *    branche prise, `runConsumable`) ;
  *  - sinon la porte générale des effets déclenchés (`routeTriggeredTest`).
  */
 type Porte = 'maladie' | 'bande' | 'expiration' | 'consommable' | 'generale';
@@ -143,6 +145,9 @@ function sousUneFinDeDuree(n: Noeud): boolean {
   }
   return false;
 }
+
+/** Le nœud vit-il dans la branche d'un `choix` ? */
+const sousUnChoix = (n: Noeud): boolean => /\.(oui|non)\b/.test(n.chemin);
 
 /** Ce que la porte a joué : `jouee` = la gate de la donnée était ouverte (sinon no-op légitime) ;
  *  `poses` = les porteurs que la porte a dû ajouter au décor (coque), à exclure du diff. */
@@ -230,7 +235,8 @@ function jouerParSaPorte(n: Noeud, sujet: Combatant, issue: boolean, branchesVid
       if (!it) return { jouee: false, poses };
       it.uid = 'sonde-1';
       set({ party: get().party.map((c) => (c.id === 'h3' ? { ...c, items: [...(c.items ?? []), it] } : c)) as never });
-      get().utiliserLObjet('sonde-1');
+      if (sousUnChoix(n)) runConsumable(get, set, get().party[2], it, n.node as Parameters<typeof runConsumable>[4]);
+      else get().utiliserLObjet('sonde-1');
       return { jouee: true, poses };
     }
     default: {
