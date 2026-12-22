@@ -20,6 +20,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { RNG, type DiceSpec, rollDice, totalDuDe } from './dice';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
+import { hitLocationByShape } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
 import {
   type PoseDEtat,
@@ -151,6 +152,8 @@ import {
   uidDArme,
   objetAuHasard,
   objetLePlusPrecieux,
+  objetsADelester,
+  prisesEntieres,
   retirerLesUnites,
   unitesDeLObjet,
   type ContexteDeNaissanceDObjet,
@@ -173,7 +176,7 @@ import { completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, gagne
 // enchantée/invoquée = un `TriggeredEffect` (feuille EffectOp — noyau engine pur, jamais de transition),
 // dispatché par `noyau/triggeredEffects` (pas ici).
 import { reecrireFlow, type ActorView, type TriggeredEffect } from './flowCore';
-import { dosageDe } from './size';
+import { dosageDe, type SizeCategory } from './size';
 import type { FlowTestNode } from './flowCore';
 import {
   type ActiveEffect,
@@ -360,6 +363,9 @@ export type FormuleDe<J> =
   | { paPortes: true }
   /** PA du bouclier qui compte pour le référent (`paDuBouclier`, `engine/armourBypass`). CRB 021 l.592 ; CRB 087 l.34 */
   | { paDuBouclier: true }
+  /** CRANS DE TAILLE qui séparent le référent de la Taille nommée, quand il est plus petit (`sizeGap`), 0 sinon.
+   *  Lustria 83 l.114 */
+  | { cransSousLaTaille: SizeCategory }
   /** TAILLE du lieu où se tient le groupe (`tailleDuLieu`, `noyau/worldMap.ts`), figée en littéral à la composition de
    *  l'Activité qui la lit (`flowDeLActivite`) ; 0 hors d'elle, comme `indiceOf` hors d'une manœuvre. LDB 23 l.118 */
   | { tailleDuLieu: true }
@@ -398,7 +404,7 @@ export function avantageDeCampSansFiche(avant: Elan, ops: readonly GameOp[], pla
 /** Clés reconnues d'une `Formula` OBJET — SOURCE UNIQUE, alignée sur l'union `Formula` et sur les
  *  branches de `resolveFormula`. Réutilisée par le garde-fou d'intégrité des données
  *  (`src/data/data-wellformed.test.ts`) pour valider les champs Formula des `GameOp` sans re-coder la liste. */
-export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'paPortes', 'paDuBouclier', 'tailleDuLieu', 'surLaCible'] as const;
+export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'paPortes', 'paDuBouclier', 'cransSousLaTaille', 'tailleDuLieu', 'surLaCible'] as const;
 
 /** Une valeur est-elle une `Formula` VALIDE — résoluble par `resolveFormula` sans planter ? `number` FINI,
  *  ou objet portant exactement une clé connue (`sum` récursif). PUR. Rejette une string (un `'$indice'`
@@ -1481,6 +1487,13 @@ export function* tirerLaTable(
 export const sourceDuCtx = (ctx: Pick<OpsCtx, 'source' | 'sourceSpellId'>): EffectSource | undefined =>
   ctx.source ?? (ctx.sourceSpellId ? { kind: 'sort', id: ctx.sourceSpellId } : undefined);
 
+/** Les objets que l'op `objetPerdu` `o` prend à `c`. CRB 047 l.69 ; LDB 22 l.107 ; Lustria 83 l.120 */
+function objetsPerdus(c: Combatant, o: Extract<GameOp, { op: 'objetPerdu' }>, rng: RNG, cat: Catalogue): ItemInstance[] {
+  if (o.tirage === 'plusLourds') return objetsADelester(c, garanti(o.encGarde, o.tirage, 'Encombrement gardé'), cat);
+  const objet = o.tirage === 'plusPrecieux' ? objetLePlusPrecieux(c, cat) : objetAuHasard(c, rng, cat);
+  return objet ? [objet] : [];
+}
+
 /**
  * Exécute une liste d'ops sur `target`. Renvoie les lignes de journal et les faits appliqués (#4574) : une op posée
  * sur la cible rend un fait `effet` qui porte l'op APPLIQUÉE (`OpAppliquee`) et sa durée.
@@ -1561,10 +1574,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Défaut : ignore BE+PA. `ignoreTB:false` → déduit le Bonus d'Endurance ; `ignoreAP:false` → déduit les PA.
         const tb = o.ignoreTB === false ? bonus(effectiveChar(target, 'endurance', cat)) : 0;
         // `apFrom:'least'` → PA de la Localisation la moins protégée (En Flammes) ; `membreAttaquant` → le membre qui a
-        // porté l'attaque (LRCC 23 l.245) ; sinon le Corps.
-        const locDesPA = o.apFrom === 'least'
+        // porté l'attaque (LRCC 23 l.245) ; la Localisation tirée (LDB 13 l.137-145) ; sinon le Corps.
+        const tiree = o.localisationAuHasard ? hitLocationByShape(lecteurDe(iOp, desDeclaresDe(o, target, ctx))('localisation'), target.bodyShape, cat) : undefined;
+        const locDesPA = tiree ?? (o.apFrom === 'least'
           ? LOCALISATIONS_DE_COUP.reduce((m, l) => (effectiveArmourAt(target, l, cat) < effectiveArmourAt(target, m, cat) ? l : m))
-          : o.apFrom === 'membreAttaquant' ? membreDeLAttaque(ctx.attackKind, ctx.mainAdverse) : 'corps';
+          : o.apFrom === 'membreAttaquant' ? membreDeLAttaque(ctx.attackKind, ctx.mainAdverse) : 'corps');
         const totalAP = effectiveArmourAt(target, locDesPA, cat);
         const bypass = o.bypassArmour ? bypassedAP(target, locDesPA, o.bypassArmour, totalAP, cat) : 0; // attribut de Domaine : perce le métal/non-magique
         // PA de la Localisation (si non ignorés) + PA situationnels du coup (`extraAP` : poupe/Bélier de collision…).
@@ -1581,7 +1595,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           : 'sans' as const;
         ctx.blessuresRecues = n;
         ctx.woundsDealt = ctx.onPerteHorsCoup
-          ? ctx.onPerteHorsCoup(target, { blessures: n, lieu: ctx.location ?? 'corps', auteur, mitigation, critiqueAZero: o.critiqueAZero, source: sourceDuLot(ctx) }, sortie)
+          ? ctx.onPerteHorsCoup(target, { blessures: n, lieu: tiree ?? ctx.location ?? 'corps', auteur, mitigation, critiqueAZero: o.critiqueAZero, source: sourceDuLot(ctx) }, sortie)
           : loseWounds(target, n, auteur, sortie, mitigation, cat, undefined, sourceDuLot(ctx));
         break;
       }
@@ -1788,7 +1802,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'charMod': {
-        const dur: Duration = durationFromOp(o, ctx, sujets);
+        const dur: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
         const pertes: Applique = [];
         applyActiveEffect(target, {
           label: nomDeSource(ctx), characteristic: o.characteristic, bonus: o.mod, duration: dur,
@@ -1910,9 +1924,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'objetPerdu': {
-        const objet = o.tirage === 'plusPrecieux' ? objetLePlusPrecieux(target, cat) : objetAuHasard(target, ctx.rng, cat);
-        if (!objet) break;
-        retirerLesUnites(target, { [objet.uid]: unitesDeLObjet(objet) }, sortie, sourceDuLot(ctx), cat);
+        const perdus = objetsPerdus(target, o, ctx.rng, cat);
+        if (perdus.length) retirerLesUnites(target, prisesEntieres(target, perdus), sortie, sourceDuLot(ctx), cat);
         break;
       }
       case 'statusMod': {
@@ -2661,6 +2674,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'activitesDuGroupe':
       case 'meteoDuProchainJet':
       case 'etapes':
+      case 'vivresGates':
       case 'activiteDeVoyageSupplementaire':
       case 'embuscadeDeRoute':
       case 'jourDeRetard':
@@ -2809,7 +2823,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'chanceInterdite': {
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
-        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, chanceInterdite: o.characteristic });
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, chanceInterdite: o.characteristic ?? 'toute' });
         appliquer(o, duree);
         break;
       }

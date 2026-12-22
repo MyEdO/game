@@ -10,7 +10,7 @@
  * union d'objets), un texte JSON. Aucune règle ne se calcule ici : chaque valeur vient d'un lecteur du noyau ou du type.
  */
 import {
-  refusDit,
+  humanizeRefus,
   DESIGNATIONS, FERMETURES_DITES, REGLAGE_DE_L_AXE, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, argumentsPosesDuGeste, effetDuGeste, reglagesDesChoix, cleDuGeste, declarationDuChoixNomme, declarationDuReglageNomme, documentEnVue, fenetreDAttaque, fenetreDIncantation, fenetreDeDefense, fenetreDuSoin, fenetreDuDRDuSoin, fenetreDesParticipants, fenetreDuButin, fenetreDeDetermination, fenetreDuJeu, fermeturesDeLaFenetre, libelleDeLaFenetre, libelleDeLaFermeture, libelleDuJet, libelleDuLitteral,
   libelleDuGeste, libelleDuParametre, libelleDuReglage, lieuEnVue, voyageEnVue, verbeDeJetDe, viseUneRangee, reglagesDesElements, REGLAGES_DU_BUTIN, VERBES_DU_JET_PSY, reposEnVue,
   stepInteraction,
@@ -191,7 +191,7 @@ function argument(etat: Jeu & { readonly catalogue?: Catalogue }, verbe: string,
   const libelle = reglage?.libelle ?? regle?.libelle ?? libelleDuParametre(verbe, p.nom);
   const base = { nom: p.nom, optionnel: p.optionnel, libelle, valeur: reglage?.courant ?? null, bornes: reglage?.bornes ?? null, note: reglage?.note ?? null, champs: null };
   const valeurs = (reglage?.valeurs ?? (reglage?.bornes ? null : valeursDeLaForme(etat, regle?.nom ?? p.nom, p.forme)))
-    ?.map((v) => ({ ...v, refus: refusDit(v.refus, catalogueDu(etat)) }));
+    ?.map((v) => ({ ...v, refus: humanizeRefus(v.refus, catalogueDu(etat)) }));
   if (valeurs) return { ...base, saisie: p.forme.genre === 'tableau' ? 'selection' : 'choix', valeurs };
   if (p.forme.genre === 'objet') return { ...base, saisie: 'objet', valeurs: null, champs: p.forme.champs.map((c) => argument(etat, verbe, c, undefined)) };
   return { ...base, saisie: SAISIE_DE_LA_FORME[p.forme.genre] ?? 'json', valeurs: null };

@@ -8,8 +8,6 @@ import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
 import { testScene } from '../scenes/test-fixture';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { planFranchissement } from './fallMove';
-import { REFUS_FRANCHISSEMENT } from './gesteDArete';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { CascadeStep } from './pendings';
 import type { Combatant } from '../engine/types';
@@ -120,16 +118,14 @@ describe.each(FALAISES)('franchirLArete, chute — exploration, un tombant, $are
     banc.setState({ partyPos: foot });
     g().franchirLArete(top, 'chute');
     expect(g().pendingCascade).toBeNull();
-    const plan = planFranchissement(cliffScene(climb), foot, top);
-    if (plan.kind !== 'none') throw new Error('le sens ascendant doit être un plan `none`');
-    expect(dernierRefus()).toBe(t(REFUS_FRANCHISSEMENT[plan.raison]));
+    expect(dernierRefus()).toEqual({ motif: 'sansReceptionDuSaut' });
   });
 
   it('sans scène, le saut est refusé EN LE DISANT (porteur du geste, `gesteDArete`)', () => {
     banc.setState({ scene: null });
     g().franchirLArete(foot, 'chute');
     expect(g().pendingCascade).toBeNull();
-    expect(dernierRefus()).toBe(t('geste.refus.aucuneScene'));
+    expect(dernierRefus()).toEqual({ motif: 'sansScene' });
   });
 
   it('« Sauter » : aucune bande, le groupe atterrit au pied, chute PLEINE dont le 1d10 suit dans la même séquence', () => {
@@ -232,7 +228,7 @@ describe('franchirLArete, chute — exploration, le groupe tombe (EDO 01 l.231)'
     banc.setState({ party: g().party.map((h) => (h.id === C ? aTerre(h) : h)) });
     g().franchirLArete(foot, 'chute');
     expect(g().pendingCascade).toBeNull();
-    expect(dernierRefus()).toBe(t('fall.refus.nonDebout', { name: 'C' }));
+    expect(dernierRefus()).toEqual({ motif: 'sauteurPasDebout', qui: 'C' });
     expect(g().partyPos).toEqual(top);
   });
 
@@ -310,7 +306,7 @@ describe.each(FALAISES)('franchirLArete, chute — combat, $arete', ({ climb }) 
     banc.setState({ battle: { ...g().battle!, acted: true } });
     g().franchirLArete(foot, 'chute');
     const tenter = courante().options!.find((o) => o.key === 'tenter')!;
-    expect(tenter.refus).toBe(t('fall.actionDejaPrise', { name: 'H' }));
+    expect(tenter.refus).toEqual({ motif: 'testSansAction', qui: 'H', test: 'chute' });
     expect(courante().defaultChoice).toBe('sauter');
   });
 
@@ -328,9 +324,7 @@ describe.each(FALAISES)('franchirLArete, chute — combat, $arete', ({ climb }) 
     setup(foot);
     g().franchirLArete(top, 'chute');
     expect(g().pendingCascade).toBeNull();
-    const plan = planFranchissement(cliffScene(climb), foot, top);
-    if (plan.kind !== 'none') throw new Error('le sens ascendant doit être un plan `none`');
-    expect(g().refus?.raison, 'combat : la bannière (`refuserGeste`)').toBe(t(REFUS_FRANCHISSEMENT[plan.raison]));
+    expect(g().refus?.raison, 'combat : la bannière (`refuserGeste`)').toEqual({ motif: 'sansReceptionDuSaut' });
   });
 });
 

@@ -41,13 +41,14 @@ import {
   sansMarchander,
   sansMarchandeur,
   type PrixAu,
+  type TermesDeBradage,
   type DecisionDuNegoce,
   type IssueConclue,
   type IssueDuNegoce,
 } from './negoceDeCargaison';
 import type { CascadeStep, CascadeStepMeta } from './pendings';
 import { garanti } from '../lib/garanti';
-import { fromBrass, formatMoney, PA_PER_CO, toBrass, type Money } from '../engine/money';
+import { fromBrass, PA_PER_CO, toBrass, type Money } from '../engine/money';
 import {
   payFromGroup, distributeCredit, bourseCouvre, conditionCtxDe, refusDuMontant, debitsDesPorteurs, faitsDuMouvement, mouvementDeLaBourseDuGroupe,
   perHead, porteursDeLaCotisation,
@@ -74,9 +75,8 @@ import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { entreeDePiste, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus, type RefusDuCanal } from '../engine/journal';
+import { entreeDePiste, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { NomDeDonnee } from '../i18n/playerText';
 
 /** Une offre d'achat générée à l'étape (l.36-42) — Enc disponible + prix de base NOTÉ en CO par point d'Enc
  *  (`landCargoBasePrice` ; le Vin fige sa qualité secrète / son prix ICI, l.93-104). `wine` : cargaison à
@@ -223,12 +223,12 @@ export function generateTradeRumour(get: Get, set: Set, currentPlaceId: IdDeLieu
 
 /** Refus d'évaluer le lot `cargoId` (MSRC 13 l.95) : hors de la halle, offre absente, lot qui n'est pas du vin, vin déjà évalué, personne qui puisse tenter l'Évaluation (`appraiseRefus`) ; `null` sinon.
  *  Tombe dans `evaluerLeVin`, lu par l'écran du marché. */
-export function refusDEvaluerLeVin(s: Pick<Jeu, 'landMarket' | 'party'>, cargoId: string, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
-  if (!s.landMarket) return t('lm.horsDeLaHalle');
+export function refusDEvaluerLeVin(s: Pick<Jeu, 'landMarket' | 'party'>, cargoId: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+  if (!s.landMarket) return { motif: 'horsDeLaHalle' };
   const offre = s.landMarket.offers.find((o) => o.cargoId === cargoId);
   if (!offre) return { motif: 'offreRetiree' };
-  if (!offre.wine) return t('lm.pasDuVin', { label: offre.label });
-  if (offre.vinEvalue) return t('lm.vinEvalue', { label: offre.label });
+  if (!offre.wine) return { motif: 'pasDuVin', offre: dataLabel(offre.label) };
+  if (offre.vinEvalue) return { motif: 'vinEvalue', offre: dataLabel(offre.label) };
   return appraiseRefus(s.party, cat);
 }
 
@@ -266,29 +266,6 @@ export function deplacerLaCargaison(get: Get, set: Set, lotId: IdDeCargaison, to
   ]);
 }
 
-/** Pourquoi un lot ne s'achète pas, avant le Marchandage (MSRC 13 l.131 ; EDOC 7). */
-export type RefusDAchatDeCargaison =
-  | { motif: 'offre-absente' }
-  | { motif: 'rien' }
-  | { motif: 'lot-minimal'; min: number }
-  | { motif: 'sans-porteur' }
-  | { motif: 'contenance'; porteur: NomDeDonnee; libre: number; capacite: number }
-  | { motif: 'bourse'; plancher: number }
-  | { motif: 'prix-regional'; raison: RaisonDuRefus };
-
-/** Libellé d'un refus d'achat de cargaison. */
-export function raisonDuRefusDAchatDeCargaison(refus: RefusDAchatDeCargaison): RefusDuCanal {
-  switch (refus.motif) {
-    case 'offre-absente': return { motif: 'offreRetiree' };
-    case 'rien': return t('lm.rienAAcheter');
-    case 'lot-minimal': return t('lm.lotMinimal', { min: refus.min });
-    case 'sans-porteur': return t('lm.sansPorteur');
-    case 'contenance': return refus;
-    case 'bourse': return t('cargo.bourseSousPlancher', { plancher: formatMoney(fromBrass(refus.plancher * PA_PER_CO)) });
-    case 'prix-regional': return refus.raison;
-  }
-}
-
 /** Prix d'un lot en CO, arrondi au sou : `basePrice` en CO par point d'Enc, majoré pour un lot `partiel`
  *  (MSRC 13 l.131), puis `pct`, l'effet du Marchandage (MSRC 13 l.127). */
 export function prixDuLotDeCargaison(enc: number, basePrice: number, partiel: boolean, pct: number, cat: Catalogue = catalogueDuProcessus()): number {
@@ -308,14 +285,14 @@ function termesDAchatALaHalle(s: Jeu, offre: LandOffer, enc: number, cat: Catalo
  *  plancher refuse avant le jet ; entre le plancher et le prix, elle se juge après le jet. */
 export type DevisDAchatDeCargaison = { enc: number; partiel: boolean; estimationGold: number; plancherGold: number } & (
   | { refus: null; offre: LandOffer; porteur: CargoCarrier }
-  | { refus: RefusDAchatDeCargaison; offre?: LandOffer; porteur?: CargoCarrier }
+  | { refus: RaisonDuRefus; offre?: LandOffer; porteur?: CargoCarrier }
 );
 
 /** SOURCE UNIQUE du verdict d'achat de cargaison terrestre : `acheterALaHalle` l'applique, l'écran du marché
  *  le lit. PUR. */
 export function devisDAchatDeCargaison(s: Jeu, porteurId: IdDePorteurDeCargaison, cargoId: string, enc?: number, cat: Catalogue = catalogueDuProcessus()): DevisDAchatDeCargaison {
   const offre = s.landMarket?.offers.find((o) => o.cargoId === cargoId);
-  if (!offre) return { enc: 0, partiel: false, estimationGold: 0, plancherGold: 0, refus: { motif: 'offre-absente' } };
+  if (!offre) return { enc: 0, partiel: false, estimationGold: 0, plancherGold: 0, refus: { motif: 'offreRetiree' } };
   const porteur = bulkCarriers(s, cat).find((c) => c.id === porteurId);
   const libre = porteur ? carrierFreeEnc(porteur) : 0;
   const want = Math.max(0, Math.min(Math.floor(enc ?? Math.min(offre.enc, libre || offre.enc)), offre.enc));
@@ -324,13 +301,14 @@ export function devisDAchatDeCargaison(s: Jeu, porteurId: IdDePorteurDeCargaison
   const consigne = offre.marchandage?.pct;
   const plancherGold = prixGoldAu(consigne ?? -remiseMaximaleDeMarchandage(s.party, cat));
   const base = { enc: want, partiel, estimationGold: prixGoldAu(consigne ?? 0), plancherGold, offre, porteur };
-  if (want <= 0) return { ...base, refus: { motif: 'rien' } };
+  if (want <= 0) return { ...base, refus: { motif: 'rienAAcheter' } };
   const min = minCargoEnc(cat);
-  if (want < min) return { ...base, refus: { motif: 'lot-minimal', min } };
-  if (!porteur) return { ...base, refus: { motif: 'sans-porteur' } };
+  if (want < min) return { ...base, refus: { motif: 'lotMinimal', min } };
+  if (!porteur) return { ...base, refus: { motif: 'sansPorteur' } };
   if (!carrierCanLoad(porteur, want)) return { ...base, refus: { motif: 'contenance', porteur: dataLabel(porteur.label), libre, capacite: porteur.capacity } };
-  if (refus) return { ...base, refus: { motif: 'prix-regional', raison: refus.raison } };
-  if (!bourseCouvre(s.party, fromBrass(plancherGold * PA_PER_CO))) return { ...base, refus: { motif: 'bourse', plancher: plancherGold } };
+  if (refus) return { ...base, refus: refus.raison };
+  const plancher = fromBrass(plancherGold * PA_PER_CO);
+  if (!bourseCouvre(s.party, plancher)) return { ...base, refus: { motif: 'bourseSousPlancher', plancher } };
   return { ...base, porteur, refus: null };
 }
 
@@ -394,7 +372,7 @@ const marchandageDAchatALaHalle = (s: Jeu, meta: CascadeStepMeta, cat: Catalogue
 export function acheterALaHalle(get: Get, set: Set, porteurId: IdDePorteurDeCargaison, cargoId: string, enc: number): void {
   const cat = get().catalogue;
   const devis = devisDAchatDeCargaison(get(), porteurId, cargoId, enc, cat);
-  if (devis.refus) { refuserGeste(get, set, raisonDuRefusDAchatDeCargaison(devis.refus)); return; }
+  if (devis.refus) { refuserGeste(get, set, devis.refus); return; }
   const achat: AchatALaHalle = { porteurId, cargoId, want: devis.enc };
   const rng = battleRng();
   const best = marchandeurDuGroupe(get().party, cat);
@@ -560,16 +538,16 @@ export function devisMarchandeALaHalle(s: Jeu, step: CascadeStep, cat: Catalogue
   return { sens: 'vente' as const, lot: findCargoById(lot.cargoId, cat)?.label, enc: v.sellEnc, estimation: termesDeVenteALaHalle(s, st, v, lot, cat).prixAu(0) };
 }
 
-/** Refus de brader le lot `cargoId` à la halle ouverte : lieu sans Commerce en Produits (`landDumpingPct` nul,
+/** Termes et refus de bradage du lot `cargoId` à la halle ouverte : lieu sans Commerce en Produits (`landDumpingPct` nul,
  *  MSRC 13 l.160) ; `null` sinon. Tombe dans `jeterALaHalle`, lu par l'écran. */
-function termesDeBradageALaHalle(s: Jeu, st: LandMarketState, cargoId: string, cat: Catalogue) {
+function termesDeBradageALaHalle(s: Jeu, st: LandMarketState, cargoId: string, cat: Catalogue): TermesDeBradage {
   const pct = landDumpingPct(st.market, cat);
   const local = prixDeCargaisonLocale(s, st.placeId, cargoId, cat);
   return { pct, facteur: local.facteur,
-    refus: pct == null ? t('lm.bradageRefuse', { label: findCargoById(cargoId, cat)?.label ?? cargoId }) : local.refus?.raison ?? null };
+    refus: pct == null ? { motif: 'bradageRefuse', cargaison: { id: cargoId } } : local.refus?.raison ?? null };
 }
 
-export function refusDeBradageALaHalle(s: Jeu, cargoId: string, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
+export function refusDeBradageALaHalle(s: Jeu, cargoId: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   return s.landMarket ? termesDeBradageALaHalle(s, s.landMarket, cargoId, cat).refus : null;
 }
 

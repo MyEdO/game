@@ -4,11 +4,10 @@
  * pure : rien ne s'écrit ici. Une case pleine sans offre reste à son rang, refusée (fiche
  * `user-arbitrage-barre-materialisee-et-sans-pages`).
  */
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
-import { t } from '../i18n';
 import { offreArmee, offreDeId, offresDeLActif, type Offre } from './actionRegistry';
 import { CLE_DE_SORT, CLE_D_OBJET, RANGS_RAPIDES } from './dispositionConsole';
 import type { IconId } from '../data/schemas/icons';
@@ -29,7 +28,7 @@ export interface EmplacementRapide {
   sort: string | null;
   icon: IconId;
   geste: GesteDuNoyau | null;
-  refus: RefusDuCanal | null;
+  refus: RaisonDuRefus | null;
   armee: boolean;
 }
 
@@ -63,7 +62,7 @@ export function emplacementsRapides(etat: Jeu & Partial<CatalogueDeLaPartie>, he
     const e = posees[i];
     if (!e) return null;
     const action = offreDeId(e.actionId, catalogue);
-    if (!action) return { entree: e, label: e.actionId, sort: null, icon: 'interface/interdit', geste: null, refus: t('rapides.plusEnMain'), armee: false };
+    if (!action) return { entree: e, label: e.actionId, sort: null, icon: 'interface/interdit', geste: null, refus: { motif: 'plusEnMain' }, armee: false };
     const modele = action.candidates ? MODELES[action.candidates] : undefined;
     const o = offreDe(heros, offres, e, modele);
     return {
@@ -72,7 +71,7 @@ export function emplacementsRapides(etat: Jeu & Partial<CatalogueDeLaPartie>, he
       sort: e.cle.startsWith(CLE_DE_SORT) ? e.cle.slice(CLE_DE_SORT.length) : null,
       icon: action.icon,
       geste: o?.geste ?? null,
-      refus: o ? (o.gate.ok ? null : garanti(o.gate.reason, o.actionId, 'raison du refus de l’offre')) : t('rapides.plusEnMain'),
+      refus: o ? (o.gate.ok ? null : garanti(o.gate.reason, o.actionId, 'raison du refus de l’offre')) : { motif: 'plusEnMain' },
       armee: o ? offreArmee(etat, o.def, o.args) : false,
     };
   });

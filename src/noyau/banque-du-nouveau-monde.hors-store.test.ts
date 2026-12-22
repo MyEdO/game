@@ -6,7 +6,6 @@
 import { describe, expect, it } from 'vitest';
 import { colon, colonieDeBanc } from './colonie-lustrienne.testkit';
 import { devisDeDepot, refusDeRetrait } from './verdictsDInterlude';
-import { t } from '../i18n';
 import type { Banc } from './banc.testkit';
 
 /** Le banc d'un colon Or 1 à l'interlude, au Nouveau Monde quand `nouveauMonde`, un placement et une planque déposés. */
@@ -24,7 +23,7 @@ const verdicts = (banc: Banc) => [
 
 describe('Banque au Nouveau Monde (Lustria 88 l.9)', () => {
   it('refuse placement et retrait de placement au Nouveau Monde, laisse la planque', () => {
-    const sans = t('if.sansMaisonDeBanque');
+    const sans = { motif: 'sansMaisonDeBanque' };
     expect(verdicts(banque(true))).toEqual([sans, null, sans, null]);
   });
 

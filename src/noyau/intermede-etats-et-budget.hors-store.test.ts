@@ -79,7 +79,7 @@ describe('They’re a Witch! — accusé jusqu’à laver son nom (CRB 047 l.87-
     expect(laver.flow).toMatchObject({ kind: 'test', test: { skill: { id: 'charme' }, difficulty: 'complexe' } });
     const { banc } = intermede([heros('A'), heros('B')], { A: r.min });
     expect(refusDeLActivite(banc.getState(), 'A', laver)).toBeNull();
-    expect(refusDeLActivite(banc.getState(), 'B', laver)).toBe(laver.refus?.texte);
+    expect(refusDeLActivite(banc.getState(), 'B', laver)).toEqual({ motif: 'accesReserve', texte: laver.refus!.texte });
     pratiquer(banc.getState, 'B', laver.id);
     expect(banc.getState().pendingTest).toBeNull();
     pratiquer(banc.getState, 'A', laver.id);

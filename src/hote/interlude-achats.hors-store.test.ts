@@ -99,7 +99,7 @@ describe('achats d’interlude depuis l’écran de jeu', () => {
       expect(partie.etat().interlude?.phase).toBe('activities');
       const refus = partie.envoyer({ type: 'ouvrirLaBoutique', args: [FORGE.id] });
       expect(partie.etat().merchant).toBeNull();
-      expect(ditParLAppel(partie, refus)).toEqual({ journal: [], refus: 'L’échoppe s’ouvre à l’étape des achats de l’interlude.' });
+      expect(ditParLAppel(partie, refus)).toEqual({ journal: [], refus: { motif: 'horsDesAchatsDInterlude' } });
       partie.envoyer({ type: 'fenetreChoisir', args: ['interlude', 'activite', revenus, hero.id] });
       expect(partie.etat().interlude?.perHero[hero.id].composition?.activite).toBe(revenus);
     } finally {
