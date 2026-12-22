@@ -189,8 +189,9 @@ export type ContexteDuJet =
   | { id: 'testDAgir' | 'protection' | 'secondeVue' | 'petitePriere' }
   | { id: 'hemorragie'; suspendue?: true };
 
-/** Les chiffres d'une touche : Localisation (relancée ou non), marque Critique, Dégâts bruts et Blessures. LDB 18 l.53, l.55 */
-export interface ChiffresDuCoup { lieu?: HitLocation; relance: boolean; critique: boolean; degats: number; blessures: number }
+/** Les chiffres d'une touche : Localisation (relancée ou non), marque Critique, Dégâts bruts et Blessures ; une nouvelle
+ *  Localisation encore à tirer tait le lieu, et ses Blessures sont celles de la touche. LDB 18 l.53, l.55 */
+export interface ChiffresDuCoup { lieu?: HitLocation; relance: boolean | 'aTirer'; critique: boolean; degats: number; blessures: number }
 
 type Incidents = { incidents?: readonly IncidentDuCoup[] };
 

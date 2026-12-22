@@ -7,8 +7,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { battleRng, seedBattleRng } from './battleRng';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { seedBattleRng } from './battleRng';
+import { avanceEtapeCascade, tirerLesLocalisations } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import { catalogueDeCibleInconsciente } from './coupHorsBataille.testkit';
 import { rederivePassiveAttack, resolveMelee, type AttackResult } from '../engine/combat';
@@ -80,9 +80,10 @@ function premiereFrappe({ roll, cible: over = {}, pieces = [], arme = epee, rete
   seedBattleRng(GRAINE);
   const result = resoudre
     ? resoudre(heros, cible, arme)
-    : rederivePassiveAttack(heros, cible, arme, { roll, target: 90, success: true, sl: 3, isDouble: roll % 11 === 0 } as never, 'melee', { rng: battleRng() }, 'corps', retenu);
+    : rederivePassiveAttack(heros, cible, arme, { roll, target: 90, success: true, sl: 3, isDouble: roll % 11 === 0 } as never, 'melee', {}, 'corps', retenu);
   banc.setState({ pendingAttack: { attackerId: heros.id, targetId: cible.id, location: 'corps', dualMode: true, result } as never });
   banc.getState().jetValider('attaque');
+  if (!tenu) tirerLesLocalisations(banc.getState);
   return result;
 }
 
@@ -97,8 +98,6 @@ const critiques = () => (banc.getState().pendingCascade?.participants ?? []).fil
 /** Les d100 tirés à l'ouverture de la Seconde main sous `GRAINE`, figés : le chemin de la mort-auto consomme un tirage de moins. */
 const D100_AU_BESOIN = 53;
 const D100_AU_BESOIN_MORT_AUTO = 52;
-/** La sauvegarde ôte la prise APRÈS la naissance du coup, qui a tiré la Localisation relancée : un tirage de plus. #1595 c.6226467544. */
-const D100_AU_BESOIN_APRES_SAUVEGARDE = 61;
 
 beforeEach(() => banc.setState({ gameTime: 0 }));
 
@@ -140,7 +139,7 @@ describe('la 2ᵉ frappe après un Coup Critique prend un d100 du tableau, jamai
     banc.getState().jetImposerLeResultat('cascadeTirage', 8, st!.id);
     banc.getState().jetValider('cascade');
     expect(vivant('cible').wounds.current, 'le coup est ignoré').toBe(30);
-    expect(jet()).toBe(D100_AU_BESOIN_APRES_SAUVEGARDE);
+    expect(jet()).toBe(D100_AU_BESOIN);
   });
 
   describe('mort-auto (LDB 16 l.113)', () => {

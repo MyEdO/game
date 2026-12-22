@@ -1027,11 +1027,11 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     expect(journal().filter((l) => /— Round 2 —/.test(l)), 'une seule reprise du tour').toHaveLength(1);
   });
 
-  it('ZdE, lanceur IA, effet critique : la sortie d’hôte enchaîne Tableau tiré puis Déviation', () => {
+  it('ZdE, lanceur IA, effet critique : la sortie d’hôte enchaîne Tableau tiré puis la Localisation du Critique', () => {
     const { lanceur, cible } = duel(true, PROJECTILE_DE_ZONE.id);
     incanteZone(lanceur, cible, true, 'critique');
     expect(banc.getState().pendingCascade!.cursor).toBe(2);
-    expect(etapes()).toEqual(['incantation[C]', 'tableDIncantationImparfaite[C][R]', 'deviation']);
+    expect(etapes()).toEqual(['incantation[C]', 'tableDIncantationImparfaite[C][R]', 'localisationDuCoup']);
   });
 
   it.each([

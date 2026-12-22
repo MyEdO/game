@@ -207,6 +207,15 @@ export function draineEtapes(get: () => Jeu, max = 200, poser?: PoseDe, choisir?
   return etapes;
 }
 
+const LOCALISATIONS: ReadonlySet<string> = new Set(['localisationDuCoup', 'localisationDuCritiqueSansTouche']);
+
+/** Joue chaque tirage de nouvelle Localisation que la cascade présente, son dé posé à `de` ou lancé. LDB 18 l.53 */
+export function tirerLesLocalisations(get: () => Jeu, de?: number): void {
+  for (let p = get().pendingCascade; p && LOCALISATIONS.has(p.participants[p.cursor]?.kind ?? ''); p = get().pendingCascade) {
+    avanceEtapeCascade(get, () => de);
+  }
+}
+
 /** Joue les étapes de la cascade ouverte, dés posés par `poser`, jusqu'à la première du genre `kind`, qu'il rend. */
 export function avanceJusquAuGenre(get: () => Jeu, kind: string, poser?: PoseDe, max = 200): CascadeStep {
   for (let i = 0; i < max; i++) {

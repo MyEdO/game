@@ -127,7 +127,7 @@ function tirRateSur(jet: number, arme: Weapon): Combatant {
     critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST,
     attackerDetail: { roll: jet, success: false, sl: -3 },
   } as unknown as AttackResult;
-  applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
+  applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
   return hero;
 }
 const etapesDeMaladresse = (): CascadeStep[] => (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'jetDeMaladresse');
@@ -248,7 +248,7 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
       defenderDetail: { roll: jet, success: false, sl: -3, mode },
       ...(mode === 'parade' ? { parryWeapon: arme } : {}),
     } as unknown as AttackResult;
-    applyAttackResult(banc.getState, banc.setState, brute, hero, epee, res, { sousAttaque: true, suite: { enchainement: { mode: 'aucun' } } });
+    applyAttackResult(banc.getState, banc.setState, brute, hero, epee, res, { suite: { enchainement: { mode: 'aucun' } } });
     return hero;
   }
 
@@ -511,7 +511,7 @@ describe('Maladresse ignorée pendant la prochaine aventure (CRB 047 l.21)', () 
         critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST,
         attackerDetail: { roll: 33, success: false, sl: -3 },
       } as unknown as AttackResult;
-      applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
+      applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
     };
     rate();
     expect(etapesDeMaladresse(), 'la Maladresse ignorée n’ouvre aucune étape').toEqual([]);
@@ -728,7 +728,7 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
       critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
       defenderDetail: { roll: 33, success: false, sl: -3 },
     } as unknown as AttackResult;
-    const suspendu = applyAttackResult(banc.getState, banc.setState, hero, brute, hero.weapons[0], res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' } } });
+    const suspendu = applyAttackResult(banc.getState, banc.setState, hero, brute, hero.weapons[0], res, { suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' } } });
     expect(suspendu, 'le site rend « suspendu » parce que la Maladresse est partie à la porte').toBe(MAIN_RENDUE);
     jouerLaMaladresse(banc.getState);
     expect(etapeCourante()!.kind).toBe('casseDArme');
@@ -756,7 +756,7 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
     const sauvegardes = (label: string): number =>
       (banc.getState().battle?.log ?? []).filter((l) => l.entree.sorte === 'de' && l.entree.nom === label && !!l.entree.libelle?.startsWith('Sauvegarde Solide')).length;
 
-    const suspendu = applyAttackResult(banc.getState, banc.setState, frappeur, rival, armeAttaquant, res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
+    const suspendu = applyAttackResult(banc.getState, banc.setState, frappeur, rival, armeAttaquant, res, { suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
     expect(suspendu, 'la Maladresse de l’attaquant est partie à la porte : le coup est suspendu').toBe(MAIN_RENDUE);
     jouerLaMaladresse(banc.getState);
     // Ce que la suspension a figé : rien de la queue n'a joué devant le dé.

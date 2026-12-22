@@ -16,6 +16,7 @@ import { casesDansLaPortee, chebyshev } from '../../engine/grid';
 import { runEnemyAI, checkBattleOver } from '../../noyau/combatFlow';
 import type { Combatant, ShipPoste } from '../../engine/types';
 import { draineCascade, poseSurDeNonTombe } from '../../noyau/cascade.testkit';
+import { deDeLaLocalisation } from '../../engine/critical.testkit';
 import { faitsDuJournal } from '../combatLog.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
 
@@ -184,14 +185,14 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     const paAvant = ship(marin).armour.corps;
 
     runEnemyAI(banc.getState, banc.setState, 'cogue-duel');
-    const etapes = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'deviation');
-    expect(etapes.map((s) => s.actorId), 'la fenêtre du marin est ouverte').toContain(marin);
-    expect(tirs(), 'le tir 2 est joué avant la décision du marin').toBe(2);
+    const etapes = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'localisationDuCoup');
+    expect(etapes.map((s) => s.actorId), 'la Localisation du Critique attend le marin').toContain(marin);
+    expect(tirs(), 'le tir 2 attend la Localisation du Critique du tir 1').toBe(1);
     const cap = banc.getState().facing['cogue-duel'];
     const pos = { ...ship('cogue-duel').pos! };
     banc.avancer(5000);
 
-    const devies = draineCascade(banc.getState, 200, undefined, () => 'devier').filter((k) => k === 'deviation').length;
+    const devies = draineCascade(banc.getState, 200, (e) => (e.kind === 'localisationDuCoup' ? deDeLaLocalisation('corps') : undefined), () => 'devier').filter((k) => k === 'deviation').length;
     banc.avancer(20000);
     expect(devies).toBeGreaterThan(0);
     expect(ship(marin).armour.corps, 'PA −1 par Déviation').toBe(paAvant - devies);

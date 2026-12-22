@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { Combatant, Weapon } from '../engine/types';
 import { toucheAuJetPose } from '../engine/combat';
-import { makeRNG } from '../engine/dice';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { buildActorView } from '../engine/actorView';
@@ -64,7 +63,7 @@ const frapper = (cible: Combatant, roll: number, seed: number, autres: Combatant
   poser([t, cible, temoin(), ...autres]);
   seedBattleRng(seed);
   const w = trident(t);
-  applyAttackResult(banc.getState, banc.setState, t, cible, w, toucheAuJetPose(t, cible, w, jet(roll), 2, { rng: makeRNG(1) }));
+  applyAttackResult(banc.getState, banc.setState, t, cible, w, toucheAuJetPose(t, cible, w, jet(roll), 2, {}));
   return banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
 };
 /** Les Difficultés des Tests d'Endurance du journal de combat, dans leur ordre. */

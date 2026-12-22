@@ -4,7 +4,7 @@ import { applyOups } from './combatFlow';
 import { MAIN_RENDUE } from './combatEffects';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { CascadeStep } from './pendings';
-import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { hydratePoste, recomputeLoadout } from '../engine/items';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -150,14 +150,9 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
   const touchesDeSalve = () => {
     const entrees = banc.getState().battle!.log.map((l) => l.entree);
     const rangee = entrees.findIndex((e) => e.sorte === 'donnee' && e.cible.category === 'artilleryMisfire');
-    return entrees.slice(rangee + 1).flatMap((e) => (e.sorte === 'coup' && 'cible' in e.issue ? [{ cible: e.issue.cible, lieu: e.chiffres?.lieu, degats: e.chiffres?.degats }] : []));
+    return entrees.slice(rangee + 1).flatMap((e) => (e.sorte === 'coup' && 'chiffres' in e ? [{ cible: e.issue.cible, lieu: e.chiffres.lieu, degats: e.chiffres.degats }] : []));
   };
-  const poserEnSuite = (...des: number[]): string[] => des.map((de) => {
-    const st = etapeCourante()!;
-    banc.getState().jetImposerLeResultat('cascadeTirage', de, st.id);
-    banc.getState().jetValider('cascade');
-    return st.id;
-  });
+  const poserEnSuite = (...des: number[]): void => { for (const de of des) avanceEtapeCascade(banc.getState, () => de); };
 
   it('rangée 5-7 (AA 10 l.275) : chaque servant tire sa Localisation, au DR des unités du Test (44 → 4)', () => {
     const chef = mkHero('chef', { mannedPoste: { crewIds: ['chef', 'aide'] } as never });
