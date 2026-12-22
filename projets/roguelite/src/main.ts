@@ -1,7 +1,7 @@
 /** La partie de Grisefosse, ses vues et ses gestes de jeu. MyEdO/game#5236 */
 import * as J from './jeu';
-import { coeurDeLaPartie, suivreLePlan, voiesTentables, type SujetDuJet } from './noyau';
-import { charger, effacer, sauver } from './sauvegarde';
+import { coeurDeLaPartie, poserLesPreferences, reprendreLePilotage, suivreLePlan, voiesTentables, type SujetDuJet } from './noyau';
+import { charger, effacer, sauver, stockage } from './sauvegarde';
 import type { Vignette } from '../../../hotes/pions/compositionDAventure';
 import { VIGNETTE_DE_SALLE } from './vignettes';
 import { monterLAventure, toast } from '../../../hotes/pions/pageDAventure';
@@ -131,6 +131,7 @@ export function demarrer(): void {
       if (ouvert?.type === 'reset' && ouvert.aGarder) { ouvert = null; return rendre(); }
       if (panneau) { panneau = null; rendre(); }
     },
+    preferences: { poser: () => poserLesPreferences(stockage()), rendre: reprendreLePilotage },
     gestes: {
       batiment(id, cible) {
         if (cible) client = cible;
