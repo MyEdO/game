@@ -1,0 +1,31 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "nid-de-rapace"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "branches",
+      "palette": "bois",
+      "matiere": "prop--bois-mort"
+    },
+    {
+      "nom": "os",
+      "palette": "vet1",
+      "matiere": "prop--os"
+    }
+  ],
+  "glb": {
+    "sha256": "73583fef1dd94a6187ce449619796626210d868ae6f6b0e1a0b89228540dc9e0",
+    "octets": 54796
+  }
+}

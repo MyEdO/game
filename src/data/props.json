@@ -18352,7 +18352,7 @@
             "yM": 1.7,
             "hM": 2.8
           },
-          "slope": "y-",
+          "slope": "y+",
           "material": "paille"
         },
         {
@@ -18367,7 +18367,7 @@
             "yM": 1.7,
             "hM": 2.8
           },
-          "slope": "y+",
+          "slope": "y-",
           "material": "paille"
         },
         {
@@ -18524,7 +18524,7 @@
             "yM": 1.35,
             "hM": 2.1
           },
-          "slope": "y-",
+          "slope": "y+",
           "material": "paille"
         },
         {
@@ -18539,7 +18539,7 @@
             "yM": 1.35,
             "hM": 2.1
           },
-          "slope": "y+",
+          "slope": "y-",
           "material": "paille"
         }
       ]
@@ -19530,6 +19530,15 @@
     "type": "props",
     "label": "Torche plantée",
     "solid": true,
+    "light": {
+      "radiusM": 10,
+      "tone": "flamme"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 316,
+      "note": "CRB 100 l.64"
+    },
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -19570,7 +19579,8 @@
           "radiusM": 0.13,
           "longueurM": 0.6,
           "sides": 8,
-          "material": "braises"
+          "material": "braises",
+          "emet": true
         }
       ]
     },

@@ -1,6 +1,7 @@
 /** Les plateaux de combat de Skeggi (`skeggi-projet.json`) : le groupe et ses adversaires s'y rejoignent, et chaque camp
  *  y trouve la place de se poser. MyEdO/game#7460 */
 import { describe, expect, it } from 'vitest';
+import { chebyshev } from '../../../src/engine/grid';
 import { parseProject } from '../../../src/noyau/worldMap';
 import { reachableCells } from '../../../src/noyau/mapQC';
 import { scenePlanDefects } from '../../../src/noyau/planDefects';
@@ -12,7 +13,7 @@ const PLACES = 12;
 const { scenes } = parseProject(paquet);
 
 const placesPres = (scene: Scene, cases: ReadonlySet<string>, p: { x: number; y: number }) =>
-  [...cases].map((k) => k.split(',').map(Number)).filter(([x, y]) => dansLaZoneJouable(scene, x, y) && Math.max(Math.abs(x - p.x), Math.abs(y - p.y)) <= 3).length;
+  [...cases].map((k) => k.split(',').map(Number)).filter(([x, y]) => dansLaZoneJouable(scene, x, y) && chebyshev({ x, y }, p) <= 3).length;
 
 describe('Les plateaux de Skeggi', () => {
   it.each(scenes.map((s) => [s.id, s] as const))('%s : un plan sans défaut, deux camps qui se rejoignent à pied', (_id, scene) => {
