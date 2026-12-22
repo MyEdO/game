@@ -384,6 +384,10 @@ export function rangDeLEntite(e: Entite, d: DessinsDeLHote): string {
   return `<div ${designe('entite', e.id, e.ton)} data-entite>${rang({ portrait, nom: esc(e.nom), gothique: 'petit', sous, corps, fin: boutons.map((b) => bouton(b, d, 'petite')).join('') })}</div>`;
 }
 
+/** Les lignes du journal `lignes` dans leur zone, lues depuis la dernière (`defilerAuPied`) ; vide sans ligne. */
+export const journalAuPied = (lignes: readonly Element[], d: DessinsDeLHote): string => (lignes.length
+  ? `<div data-zone="journal.lignes">${defile(dessinerLesElements(lignes, d), { classe: 'au-pied', liste: true })}</div>` : '');
+
 /** Le groupe en bande : sous son `titre`, chaque héros au `rang` du kit (son portrait à la taille d'une liste, son nom, ce
  *  qu'il est), côte à côte ; sans personne, ce que la bande en dit (`vide`). */
 export function bandeDuGroupe(heros: readonly Entite[], d: DessinsDeLHote, mots: { titre: string; vide: string }): string {

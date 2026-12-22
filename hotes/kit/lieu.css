@@ -29,7 +29,6 @@
 .interlude .en-cours i { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* l'étiquette d'une carte finit par une ellipse quand la carte est étroite : en bloc, son texte peut l'écrire */
 .interlude .carte .etiquette { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; line-height: 17px; font-size: 10px; }
-.interlude .rang-heros.serre .carte .etiquette { padding-inline: 4px; letter-spacing: 0; }
 .interlude .avis { display: flex; align-items: flex-start; gap: 10px; font-style: italic; margin-bottom: 5px; }
 .interlude .avis > :first-child { flex: none; }
 .interlude .services .titre { font-size: 24px; }
@@ -81,3 +80,9 @@
   .decision-du-groupe:is(.soins,.butin) > .fond:has(.faits):has([data-zone="fenetre.reglages"]) { grid-template-columns:1fr 2fr; }
   .decision-du-groupe:is(.soins,.butin) [data-zone="fenetre.gestes"] { grid-column:1/-1; }
 }
+/* La décision hors de tout lieu (`decisionEnScene`) : la fenêtre au pied, qui défile quand son dossier la dépasse. */
+.fenetre-au-role.decision-en-scene { flex-direction: column; align-items: stretch; gap: 10px; }
+.fenetre-au-role.decision-en-scene > * { flex: none; }
+.decision-en-scene > .decision-du-groupe > .fond { max-height: 520px; overflow-y: auto; }
+.decideurs > .fond { gap: 10px; overflow-y: auto; }
+.decideurs > .fond > * { flex: none; }

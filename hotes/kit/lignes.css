@@ -101,3 +101,5 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 #jet .options .plaque{flex:none;min-width:104px}
 /* le séparateur ne fait pas de boîte : son texte se lit avec celui qu'il sépare, dans une rangée flexible comme ailleurs */
 .separateur{display:contents}
+/* le journal dans un cadre (`journalAuPied`) : ses dernières lignes, le reste au défilement */
+[data-zone="journal.lignes"]>.defile.au-pied{max-height:168px}

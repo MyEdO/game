@@ -3,8 +3,9 @@
 import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { Element, Plan } from '../../src/hote/elements';
 import { arrivee } from './arrivee';
+import { PAYSAGE_DU_SOIR } from './decision';
 import { CADRES, cadreA, ecran, fenetreAuRole, place } from './ecran';
-import { gesteDuBouton, carteDeLEntite, dansLaCarte, dessinerLesElements, type DessinsDeLHote } from './elements';
+import { gesteDuBouton, carteDeLEntite, dansLaCarte, dessinerLesElements, journalAuPied, type DessinsDeLHote } from './elements';
 import { esc, plaque } from './kit';
 import { calque } from './paysage';
 import { nom, rubrique, sousTitre } from './textes';
@@ -55,7 +56,7 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
   // Le récit n’a plus la projection de la journée. Son fond est un décor sans date ni météo.
   const navigation = course?.id === 'poursuite/mer' || quai || corps.some((e) => e.type === 'entite' && e.elements.some((l) => l.id === 'mer/bord'));
   const couches = paysage?.type === 'paysage' ? paysage.paysage
-    : ['ciel-soir', ...(navigation ? ['relief-mer'] : ['relief-montagnes-ombre', 'relief-collines-ombre', 'avant-foret-ombre']), 'voile-coins'];
+    : navigation ? ['ciel-soir', 'relief-mer', 'voile-coins'] : PAYSAGE_DU_SOIR;
   const mer = couches.includes('relief-mer');
   const fleuve = couches.includes('relief-fleuve');
   const titre = z['fenetre.titre'].map((l) => l.texte).join(' · ');
@@ -135,7 +136,7 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
     return `<div data-zone="groupe.heros">${carteDeLEntite({ ...h, elements: fixes }, d)}</div>`;
   });
   const postes = `<div data-zone="groupe.heros">${decisions.join('')}</div>`;
-  const suite = [zone('groupe.gestes', z['groupe.gestes']), zone('exploration.gestes', z['exploration.gestes']), zone('journal.lignes', z['journal.lignes'] ?? [])].join('');
+  const suite = [zone('groupe.gestes', z['groupe.gestes']), zone('exploration.gestes', z['exploration.gestes']), journalAuPied(z['journal.lignes'] ?? [], d)].join('');
   const etape = zone('fenetre.etape', z['fenetre.etape']);
   if (recit) {
     const accueil = arrivee(corps, d, vignette, { titre, avis, suite: etape + reglages + postes + suite, gestes, cartes });

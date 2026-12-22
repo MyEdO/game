@@ -7,12 +7,20 @@ import { zonesDeLaPartie, zonesDuMenuDeLaPartie } from '../../src/hote/groupe';
 import type { Stockage } from '../../src/lib/stockage';
 import type { Appel, Bouton, Choix, Entite, Jeu } from '../../src/hote/elements';
 import { ajusterLaScene } from '../kit/ecran';
-import { bouton, brancherLesElements, dessinerLesElements, gesteDuBouton, rangDeLEntite, type DessinsDeLHote, type GesteDePage } from '../kit/elements';
+import {
+  bouton,
+  brancherLesElements,
+  dessinerLesElements,
+  gesteDuBouton,
+  journalAuPied,
+  rangDeLEntite,
+  type DessinsDeLHote,
+  type GesteDePage,
+} from '../kit/elements';
 import type { TenueDuCompendium } from '../kit/compendium';
 import { annoncesDuService, offresDe } from '../kit/carnet';
 import { monterLeGabarit } from '../kit/gabarits';
 import { bulle, cadre, coins, esc, onglets, plaque } from '../kit/kit';
-import { defile } from '../kit/pages';
 import { lieuOuvert, type PagesDuLieu, type VoletDuLieu } from '../kit/lieuOuvert';
 import { sceau } from '../kit/marques';
 import { commerce, lieuDeCommerce, suiteDuCommerce, repriseDuMarche, type Commerce } from '../kit/commerce';
@@ -20,6 +28,7 @@ import { halteDeNuit } from '../kit/nuit';
 import { routeDeVoyage } from '../kit/route';
 import { bordDuNavire } from '../kit/bord';
 import { etapeDuComptoir } from '../kit/comptoir';
+import { decisionEnScene } from '../kit/decision';
 import { tracerLaFrise } from '../kit/etapes';
 import { segments } from '../kit/saisies';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
@@ -359,6 +368,11 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
           });
           return poserLEcranPlein();
         }
+        const decision = v.etape ? '' : decisionEnScene(v.zones, dessins, disposition, message);
+        if (decision) {
+          vue.innerHTML = decision;
+          return poserLEcranPlein();
+        }
         const panneaux = dessinerLesZones(v.etape ? { ...v.zones, 'groupe.heros': [] } : v.zones, dessins, disposition);
         vue.innerHTML = (v.etape ? '' : coin) + message + (v.etape ? etapeDuComptoir(panneaux, v.zones['groupe.heros'], dessins, v.etape.fond, v.etape.aide) : panneaux);
         return poserLaVue(vue);
@@ -397,7 +411,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     const halte = cadre(`<div class="gestes">${v.gestes.map((g) => bouton(g, dessins, 'petite')).join('')}</div>`
       + (z['exploration.gestes'].length ? rubrique({ texte: 'Sur place' }) + `<div class="gestes">${dessinerLesElements(z['exploration.gestes'], dessins)}</div>` : ''),
     { fond: 'parchemin', ruban: 'Halte' });
-    const journal = z['journal.lignes']?.length ? cadre(`<div data-zone="journal.lignes">${defile(dessinerLesElements(z['journal.lignes'], dessins), { classe: 'au-pied', liste: true })}</div>`,
+    const journal = z['journal.lignes']?.length ? cadre(journalAuPied(z['journal.lignes'], dessins),
       { ruban: t('ecran.journal'), fond: 'parchemin' }) : '';
     const plan = `<div class="compagnie">${equipe}<div class="etapes">${combatSuivant}${halte}</div></div>`;
     vue.innerHTML = coin + navigation + message + panneaux + plan + journal;

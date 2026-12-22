@@ -41,7 +41,10 @@
 .socle-compagnie .rang-heros.serre .carte .portrait { width: 56px; height: 70px; }
 .socle-compagnie .rang-heros.serre .carte .c { font-size: 11px; }
 .socle-compagnie .rang-heros.serre .carte.a-corps .n { display: -webkit-box; white-space: normal; font-size: 15px; line-height: 17px; }
-.socle-compagnie .rang-heros.serre .carte:not(.retrait) .libelle-valeur.mesure > .rub { visibility: hidden; }
+.socle-compagnie .rang-heros.serre .carte:not(.retrait) .libelle-valeur.mesure > .rub { display: none; }
+/* un état sur une carte serrée : une ligne, que l'ellipse finit, à la place de la carrière */
+.socle-compagnie .rang-heros.serre .carte:has(.etiquette) .c { display: none; }
+.socle-compagnie .rang-heros.serre .carte .etiquette { display: block; max-width: 100%; height: auto; min-height: 0; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; line-height: 15px; letter-spacing: 0; }
 @media (max-width: 899px) {
   .ecran-plein { overflow-y: auto; }
   .scene-fixe { position: static; width: auto; height: auto; transform: none !important; padding: 12px 0 24px; }
