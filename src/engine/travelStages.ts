@@ -185,5 +185,5 @@ export function priseDeChasse(methode: ForageMethod, gibier: string | undefined,
   const { aLaReussite: count, perSL } = rendementDuFourrage(methode, cat);
   if (gibier === undefined) return { op: 'giveTrapping', objet: { id: 'ration' }, count, perSL };
   const { jours } = garanti(entreeDe('trappings', gibier, cat)?.gibier, gibier, 'gibier');
-  return { op: 'giveTrapping', objet: { id: gibier }, count, perSL, ...(jours > 1 ? { parTranche: jours } : {}) };
+  return { op: 'giveTrapping', objet: { id: gibier }, count, perSL, parTranche: jours };
 }
