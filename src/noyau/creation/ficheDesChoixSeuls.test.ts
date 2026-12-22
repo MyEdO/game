@@ -1,7 +1,6 @@
 /**
- * La fiche vivante de la création ne porte que les choix posés ; un choix à venir reste vide (`choixSeuls`), et
- * l'utilisation d'un Talent octroyé ou tiré est un choix du joueur. Un héros créé sans `choixSeuls` garde la complétion au
- * dé. LDB 05 l.484, l.535 ; LDB 09 l.40 ; LDB 10 l.17 ; ADE II 03 l.53 ; #7158
+ * La fiche vivante de la création ne porte que les choix posés ; un choix à venir reste vide (`heroDesChoix`), et
+ * l'utilisation d'un Talent octroyé ou tiré est un choix du joueur. `createHero` garde la complétion au dé. LDB 05 l.484, l.535 ; LDB 09 l.40 ; LDB 10 l.17 ; ADE II 03 l.53 ; #7158
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -10,6 +9,8 @@ import * as personnage from '../../engine/character';
 import { signesAuChoix } from '../../engine/creation';
 import { adresseDeCreation, type AdresseDeCreation } from '../../engine/adresseDeCreation';
 import { refKey } from '../../engine/careerSlots';
+import { rollDice } from '../../engine/dice';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../../engine/types';
 import { idDeFixtureSousCatalogue, MAINS_NUES_DE_TEST, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDeCreation, LIVRE_DE_CREATION } from '../../engine/creationDeTest.testkit';
@@ -20,7 +21,10 @@ import {
   buildHero,
   careerSkillEntries,
   carrieresOffertes,
+  desDesDotations,
+  draftChars,
   draftLevel,
+  draftSpecies,
   especesOffertes,
   newDraft,
   refusDuBrouillon,
@@ -154,12 +158,16 @@ describe('l’utilisation d’un Talent octroyé est un choix du joueur', () => 
   });
 });
 
-describe('un héros créé sans `choixSeuls` garde la complétion au dé', () => {
-  it('« A ou B » d’espèce et Talent de carrière tirés ; sous `choixSeuls`, aucun (Talents aléatoires hors du compte)', () => {
+describe('`createHero` garde la complétion au dé', () => {
+  it('« A ou B » d’espèce et Talent de carrière tirés ; par `heroDesChoix`, aucun (Talents aléatoires hors du compte)', () => {
     const opts = { idNeuf: idsDeTest, speciesId: ESPECE, careerId: CARRIERE, label: 'Prétiré', seed: 4801, talentsRolled: false };
     const parOrigine = (h: Combatant) => ({ ouB: OPTIONS.flatMap((id) => talentsDe(h, id)).length, carriere: talentsDe(h, DU_NIVEAU).length, octroye: talentsDe(h, TALENT).length });
     expect(parOrigine(personnage.createHero(opts, cat))).toEqual({ ouB: 1, carriere: 1, octroye: 1 });
-    expect(parOrigine(personnage.createHero({ ...opts, choixSeuls: true }, cat))).toEqual({ ouB: 0, carriere: 0, octroye: 0 });
+    const d = leve(4801);
+    expect(parOrigine(personnage.heroDesChoix({
+      idNeuf: idsDeTest, careerId: CARRIERE, label: 'Prétiré', espece: entreeDe('species', ESPECE, cat)!, characteristics: draftChars(d, cat),
+      speciesTalents: speciesTalentsAcquis(d, cat), dotations: { objets: [], sommes: [], mentions: [] },
+    }, cat))).toEqual({ ouB: 0, carriere: 0, octroye: 0 });
   });
 });
 
@@ -168,13 +176,15 @@ describe('garde sur tout le catalogue : le héros final du brouillon complet est
   afterEach(() => vi.restoreAllMocks());
 
   it('héros des choix seuls = héros complété au dé, sauf les jokers de carrière à 0 Augmentation non désignés', () => {
-    const vrai = personnage.createHero;
+    const vrai = personnage.heroDesChoix;
     let temoin: Combatant | undefined;
+    let brouillon: CreatorDraft | undefined;
     const ns = personnage as unknown as Record<string, unknown>;
-    vi.spyOn(ns, 'createHero', 'get').mockReturnValue((opts: personnage.CreateHeroOptions, c: Parameters<typeof vrai>[1]) => {
-      const { choixSeuls: _, ...auDe } = opts;
-      temoin = vrai({ ...auDe, idNeuf: fabriqueLocale('temoin') }, c);
-      return vrai({ ...opts, idNeuf: fabriqueLocale('temoin') }, c);
+    vi.spyOn(ns, 'heroDesChoix', 'get').mockReturnValue((choix: Parameters<typeof vrai>[0], c: Parameters<typeof vrai>[1]) => {
+      const { characteristics, speciesTalents: _talents, dotations: _dotations, variante: _pose, ...communs } = choix;
+      const { seed, speciesId, speciesTalentChoices, randomSpecPicks, talentRerolls, talentsRolled, trappingChoices } = brouillon!;
+      temoin = personnage.createHero({ ...communs, speciesId, espece: draftSpecies(brouillon!, c)!, manualChars: characteristics, seed, speciesTalentChoices, randomSpecPicks, talentRerolls, talentsRolled, trappingChoices, idNeuf: fabriqueLocale('temoin') }, c);
+      return vrai({ ...choix, idNeuf: fabriqueLocale('temoin') }, c);
     });
     const signe = signesAuChoix(banc).find((s) => s.ops?.some((op) => op.op === 'grantTalent' && op.talent.choix != null));
     const ecarts: string[] = [];
@@ -186,7 +196,11 @@ describe('garde sur tout le catalogue : le héros final du brouillon complet est
         const seed = 7 + (k % 2);
         const pose = withCareer(withSpecies(newDraft(seed, banc), sp.id), carriere.id);
         paires++;
-        const d = brouillonAuxJets(seed === 8 && signe ? withStar(pose, signe.id) : pose, 'presentation', banc);
+        const leveSansDes = brouillonAuxJets(seed === 8 && signe ? withStar(pose, signe.id) : pose, 'presentation', banc);
+        // Les totaux des dés de dotation que `createHero` tire à cette graine.
+        const flux = personnage.fluxDeCreation(seed, 'possessions');
+        const d = { ...leveSansDes, jetsDesDotations: Object.fromEntries(desDesDotations(leveSansDes, banc).map(({ adresse, de }) => [adresse, rollDice(de, flux)])) };
+        brouillon = d;
         const refus = refusDuBrouillon(d, banc);
         if (refus !== null) refuses.push(`${sp.id}/${carriere.id}/${seed} : ${refus}`);
         const heros = buildHero(d, idsDeTest, 'h', banc);
@@ -197,7 +211,7 @@ describe('garde sur tout le catalogue : le héros final du brouillon complet est
         const enSus = tem.skills.filter((s) => !tenues.has(cle(s)));
         jokersNonDesignes.push(...enSus.map((s) => `${ou} : ${cle(s)}`));
         for (const s of enSus) if (s.advances !== 0 || !jokers.has(s.id)) ecarts.push(`${ou} : ${cle(s)} à ${s.advances}`);
-        // `buildHero` pose le signe et l'Entreprise de départ après `createHero`.
+        // `buildHero` pose le signe et l'Entreprise de départ après `heroDesChoix`.
         const { star: _signe, entrepriseDeDepart: _entreprise, ...construit } = heros;
         const sansJokers = { ...tem, skills: tem.skills.filter((s) => tenues.has(cle(s))) };
         if (JSON.stringify(sansJokers) !== JSON.stringify(construit)) ecarts.push(`${ou} : héros différent`);

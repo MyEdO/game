@@ -184,7 +184,7 @@ describe('choix de dotation dans le corpus', () => {
     ]);
     const choixAA = siegeEngines().filter((engin) => engin.source.book === 'aux-armes').map((engin) => engin.id);
     const octroyes = valeursDeLEmplacement(piece, { size: 'moyenne' }, cat).map((index) => {
-      const resolues = resolveTrappingChoices(dotations, { [piece.adresse]: index }, cat);
+      const resolues = resolveTrappingChoices(dotations, { [piece.adresse]: index }, cat).map(({ ref }) => ref);
       expect(resolues).toContainEqual({ label: 'Affût', nature: 'vehicule' });
       const possessions = possessionGrantsFromRefs(resolues, 'artilleur', desDuTest).filter((p) => p.nature === 'engin');
       expect(possessions).toHaveLength(1);

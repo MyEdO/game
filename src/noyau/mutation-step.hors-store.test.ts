@@ -7,8 +7,9 @@ import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG, d100 } from '../engine/dice';
 import { deDeLaTableTiree } from '../engine/tables';
 import {
-  mutationKindFor, attachMutation, mutationLimitExceeded, corruptionThresholdExceeded,
+  mutationKindFor, mutationLimitExceeded, corruptionThresholdExceeded,
 } from '../engine/corruption';
+import { attacherLaMutation } from '../engine/items';
 import {
   mutationTableIds, mutationAt, mutationSubTableFor, mutationTableDie, mutationTableRows, rollMutation, natureDeMutationDe,
 } from '../data/schemas/catalogue/mutations';
@@ -64,7 +65,7 @@ function cheminAvant(hero: Combatant, seed: number) {
   const kind = mutationKindFor(hero.species, kindRoll, cat());
   const m = rollMutation(mutationTableIdFor(kind, undefined, cat()), rng, undefined, cat());
   const clone = structuredClone(hero);
-  attachMutation(clone, m, rng, cat());
+  attacherLaMutation(clone, m, rng, [], cat());
   return { kindRoll, kind, m, suivant: d100(rng), clone };
 }
 

@@ -18,6 +18,7 @@ import type { HorsDesignation } from '../actionsDuNoyau';
 import { decidingSeat, refusDeDecisionDeGroupe } from '../netOwnership';
 import {
   designationDeCompetence,
+  partieEnCours,
   refusDEntree,
   refusDeComposerLeHeros,
   refusDeRecruter,
@@ -347,17 +348,22 @@ export function placesOffertes(s: EtatDesOffres): CandidatOffert[] {
 export type EntreeAJuger = { heroId?: IdDeHeros } | { compagnie: IdDeCompagnie };
 
 /** Le refus de l'entrée `entree` pour le siège qui décide : en édition du héros `heroId`, le refus de le composer
- *  (`refusDeComposerLeHeros`) ; sinon le refus de l'entrée d'un héros nouveau dans la compagnie qui le lève, celle du
- *  groupe par défaut (`refusDEntree`). `null` s'il entre. */
-export function refusDeLEntreeDeLEngagement(s: EtatDeLEntree, entree: EntreeAJuger): RaisonDuRefus | null {
+ *  (`refusDeComposerLeHeros`), puis son absence du groupe, puis la partie en cours (`partieEnCours`) ; sinon le refus de
+ *  l'entrée d'un héros nouveau dans la compagnie qui le lève, celle du groupe par défaut (`refusDEntree`). `null` s'il
+ *  entre. */
+export function refusDeLEntreeDeLEngagement(s: EtatDeLEntree & Pick<Jeu, 'scene' | 'pendingCampaign'>, entree: EntreeAJuger): RaisonDuRefus | null {
   if ('compagnie' in entree) return refusDEntree(s, undefined, entree.compagnie);
-  return entree.heroId ? refusDeComposerLeHeros(s, entree.heroId, decidingSeat(s)) : refusDEntree(s, undefined);
+  const { heroId } = entree;
+  if (!heroId) return refusDEntree(s, undefined);
+  return refusDeComposerLeHeros(s, heroId, decidingSeat(s))
+    ?? (s.party.some((h) => h.id === heroId) ? null : { motif: 'herosAbsentDuGroupe' })
+    ?? (partieEnCours(s) ? { motif: 'editionEnPartie' } : null);
 }
 
 /** Le refus d'engager `d` par l'entrée `entree` pour le siège qui décide : le refus de l'entrée
  *  (`refusDeLEntreeDeLEngagement`), puis son édition (`refusDeLEdition`), puis la première étape invalide
  *  (`refusDuBrouillon`). `null` s'il s'engage. #6168 */
-export function refusDEngagement(s: EtatDeLEntree & Partial<CatalogueDeLaPartie>, d: CreatorDraft, entree: EntreeAJuger): RefusDuCanal | null {
+export function refusDEngagement(s: Parameters<typeof refusDeLEntreeDeLEngagement>[0] & Partial<CatalogueDeLaPartie>, d: CreatorDraft, entree: EntreeAJuger): RefusDuCanal | null {
   const cat = catalogueDu(s);
   return refusDeLEntreeDeLEngagement(s, entree) ?? refusDeLEdition(d.procedure, cat) ?? refusDuBrouillon(d, cat);
 }

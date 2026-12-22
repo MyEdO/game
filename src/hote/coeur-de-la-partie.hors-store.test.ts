@@ -12,6 +12,7 @@ import { ENTREES_DU_BANC, JEU_DE_TEST, JEU_DE_TEST_5E } from '../noyau/banc.test
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { rosterDeTest } from '../engine/idsDeTest.testkit';
 import { newDraft } from '../noyau/creation/brouillon';
+import { refusDOuvrirLaCreation } from '../noyau/creation/creationEnCours';
 import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { engagement, refusDEngagement, verdictDEngagement, type HerosEngage } from '../noyau/creation/engagement';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../noyau/creation/pretireDeTest.testkit';
@@ -97,10 +98,11 @@ describe('le cœur de règles de la partie', () => {
     expect(verdictDEngagement({ ...etat, catalogue: composerLeJeu({ regles: { 'carrieres-crb': true } }) }, brouillon5e)).not.toHaveProperty('refus');
   });
 
-  it('l’engagement au roster et l’import d’un héros jugent la même édition', () => {
+  it('l’ouverture de la création sur un brouillon, l’engagement au roster et l’import d’un héros jugent la même édition', () => {
     const d = brouillon4e.brouillon;
     expect(refusDEngagement(partie5e.etat(), d, {})).toEqual(REFUS_4E_SOUS_5E);
     expect(refusDEngagement(partie4e.etat(), d, {})).toBeNull();
+    expect([partie5e, partie4e].map((p) => refusDOuvrirLaCreation(p.etat(), {}, d))).toEqual([REFUS_4E_SOUS_5E, null]);
     const roster = rosterDeTest('roster');
     const exporte = rosterExport(engagement(d, roster, roster('hero'), cat4e));
     expect(rosterImport(exporte, cat5e).error).toEqual(REFUS_4E_SOUS_5E);

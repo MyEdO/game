@@ -181,7 +181,7 @@ describe('trappingRefSchema — branches de TrappingRef', () => {
     const ref: CareerLevelData['trappings'][number] = { pick: 1, of: [{ id: 'arbalete-de-poing' }, { id: 'pistolet' }] };
     const resolues = avecDotations(CARRIERE_FIXTURE, { classe: [], niveau: [ref] }, () =>
       resolveTrappingChoices(dotationsDuHeros(CARRIERE_FIXTURE), { [adresseDeCreation.dotation([0])]: 1 }));
-    expect(resolues).toEqual([{ id: 'pistolet' }]);
+    expect(resolues.map(({ ref }) => ref)).toEqual([{ id: 'pistolet' }]);
   });
 });
 

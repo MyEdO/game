@@ -831,6 +831,7 @@ export {
   apercuDuHeros,
   ID_D_APERCU,
   buildHero,
+  draftFromHero,
   especesOffertes,
   newDraft,
   rangeesDuTirageDEspece,

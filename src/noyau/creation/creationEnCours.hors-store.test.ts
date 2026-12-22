@@ -21,7 +21,10 @@ import {
 } from './vueDeLaCreation';
 import { creationDuSiege } from './creationEnCours';
 import { fermerLeSiege } from '../sieges';
-import { brouillonComplet } from './engagement.testkit';
+import { brouillonComplet, engage } from './engagement.testkit';
+import { testScene } from '../../scenes/test-fixture';
+import { GENRE_DU_HEROS } from '../../lib/idDeHerosDuRoster';
+import { rosterDeTest } from '../../engine/idsDeTest.testkit';
 import { brouillonAuxJets } from './remplir.testkit';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { draineCascade } from '../cascade.testkit';
@@ -249,6 +252,52 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     const journal = capterLeJournal(banc);
     banc.getState().ouvrirLaCreation({ ...ENTREE, compagnie: banc.getState().compagnieDuGroupe });
     expect([journal, banc.getState().refus?.raison, banc.getState().creation, banc.getState().suiteDesBrouillons]).toEqual([[], { motif: 'partyFull', max: 0 }, null, suite]);
+  });
+
+  /** L'hôte et l'invité (1), chacun son héros au groupe : `h0`, `h1`. */
+  const aDeuxHeros = () => {
+    const banc = ouvrirLeBanc();
+    aDeux(banc);
+    for (const [siege, id] of [[0, 'h0'], [1, 'h1']] as const) expect(appliquerLIntentionDUnSiege(banc.getState, siege, 'recruterLeHeros', [engage(id)])).toBe('appliquee');
+    return banc;
+  };
+
+  it('ouverte par l’invité sur son héros au brouillon qu’il envoie, elle le porte ; engagée, le héros change en place : id, rang, siège (#6079)', () => {
+    const banc = aDeuxHeros();
+    const depart = brouillonComplet('Réédité');
+    const { rangs, ownership } = banc.getState().net;
+    const { rang } = banc.getState().suiteDesBrouillons;
+    expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'ouvrirLaCreation', [{ idDeLEntree: 'h1', heroId: 'h1' }, depart])).toBe('appliquee');
+    const c = banc.getState().creation!;
+    expect([c.brouillon, c.entree, banc.getState().net.ownership[c.porteur], banc.getState().suiteDesBrouillons.rang]).toEqual([depart, { idDeLEntree: 'h1', heroId: 'h1' }, 1, rang + 1]);
+    expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'fenetreValider', ['creation'])).toBe('appliquee');
+    const s = banc.getState();
+    expect([s.creation, s.party.map((h) => `${h.id}:${h.label}`), s.net.rangs, s.net.ownership]).toEqual([null, ['h0:Héros h0', 'h1:Réédité'], rangs, ownership]);
+  });
+
+  it('sur le héros d’un autre siège, un héros absent, ou en partie, l’ouverture est refusée et dite (#6079)', () => {
+    const banc = aDeuxHeros();
+    const refus = (heroId: string) => {
+      banc.setState({ refus: null });
+      banc.getState().ouvrirLaCreation({ idDeLEntree: rosterDeTest('session')(GENRE_DU_HEROS), heroId }, brouillonComplet());
+      expect(banc.getState().creation).toBeNull();
+      return banc.getState().refus?.raison;
+    };
+    expect(refus('h1')).toEqual({ motif: 'heroOfAnotherSeat' });
+    expect(refus('parti')).toEqual({ motif: 'herosAbsentDuGroupe' });
+    banc.getState().lancerLaScene(testScene());
+    expect(refus('h0')).toEqual({ motif: 'editionEnPartie' });
+  });
+
+  it('la partie lancée pendant l’édition, l’engagement est refusé et dit, le héros intact (#6079)', () => {
+    const banc = aDeuxHeros();
+    banc.getState().ouvrirLaCreation({ idDeLEntree: rosterDeTest('session')(GENRE_DU_HEROS), heroId: 'h0' }, brouillonComplet('Réédité'));
+    banc.getState().lancerLaScene(testScene());
+    const [avant] = banc.getState().party;
+    banc.getState().fenetreValider('creation');
+    expect([banc.getState().refus?.raison, banc.getState().party[0]]).toEqual([{ motif: 'editionEnPartie' }, avant]);
+    banc.getState().fenetreFermer('creation');
+    expect(banc.getState().creation, 'elle s’abandonne').toBeNull();
   });
 
   it('un geste ouvert d’une page au-delà de la première qui refuse est refusé par la fenêtre, le brouillon intact', () => {

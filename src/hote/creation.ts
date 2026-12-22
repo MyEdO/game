@@ -701,10 +701,10 @@ export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] &
   };
 }
 
-/** Le bouton des zones `z` qui joue le geste de la création `creation`, égal en profondeur (`memeJsonCanonique`) ;
- *  `undefined` quand l'écran n'en offre aucun. */
-export function boutonDeLaCreation(z: ZonesDeLaCreation, creation: unknown): (Bouton & { jeu: { creation: GesteDeLaCreation | null } }) | undefined {
+/** Le bouton des zones `z`, cartes du groupe comprises, qui joue le geste de la création `creation`, égal en profondeur
+ *  (`memeJsonCanonique`) ; `undefined` quand l'écran n'en offre aucun. */
+export function boutonDeLaCreation(z: ZonesDeLaCreation & { 'groupe.heros': Entite[] }, creation: unknown): (Bouton & { jeu: { creation: GesteDeLaCreation | null } }) | undefined {
   const joue = { creation };
-  return [...z['groupe.gestes'], ...z['creation.gestes'], ...z['creation.corps'].flatMap((e) => (e.type === 'bouton' ? [e] : e.type === 'choix' || e.type === 'liste' ? e.valeurs : []))]
+  return [...z['groupe.gestes'], ...z['groupe.heros'].flatMap((h) => h.elements.filter((e) => e.type === 'bouton')), ...z['creation.gestes'], ...z['creation.corps'].flatMap((e) => (e.type === 'bouton' ? [e] : e.type === 'choix' || e.type === 'liste' ? e.valeurs : []))]
     .find((b): b is Bouton & { jeu: { creation: GesteDeLaCreation | null } } => 'creation' in b.jeu && memeJsonCanonique(b.jeu, joue));
 }

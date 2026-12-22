@@ -23,7 +23,7 @@ export function etatDuHerosRetire(s: EtatDeSuccessionDeDestinee, id: string): He
   return s.retires && Object.prototype.hasOwnProperty.call(s.retires, id) ? s.retires[id] : undefined;
 }
 
-export function aRecuLeDestinDeLaSuccession(s: EtatDeSuccessionDeDestinee, id: string): boolean {
+function aRecuLeDestinDeLaSuccession(s: EtatDeSuccessionDeDestinee, id: string): boolean {
   return s.droits.some((droit) => droit.successeurId === id);
 }
 

@@ -47,8 +47,7 @@ import {
 } from '../../engine/creation';
 import { listeEt, pluriel, t } from '../../i18n';
 import {
-  createHero,
-  resolveSpeciesTalents,
+  heroDesChoix,
   resolveSpeciesTalentsDetail,
   type TalentDEspece,
   competencesDeCarriere,
@@ -79,6 +78,7 @@ import {
   emplacementTranche,
   estEmplacementRacine,
   porteurDeLEspece,
+  resolveTrappingChoices,
   type PorteurDArme,
 } from '../../engine/trappingChoices';
 import {
@@ -128,7 +128,8 @@ import type { TirageDeTalents } from '../../data/schemas/grammaire/avancement';
 import type { Appearance } from '../../engine/authoringAppearance';
 import type { TirageDeCaracteristique } from '../../engine/statblock';
 import { generateName } from '../../engine/names';
-import { makeRNG } from '../../engine/dice';
+import { makeRNG, type DiceSpec } from '../../engine/dice';
+import { resoudreLesDotations } from '../../engine/items';
 import { findTableEntry } from '../../engine/tables';
 import { cleDuTrait } from '../../engine/statEntry';
 import type { TraitPose } from '../../data/schemas/grammaire/reference';
@@ -200,6 +201,8 @@ export interface CreatorDraft
   /** L'Entreprise de départ choisie (`withEntrepriseDeDepart`), son apport débité de la bourse tirée (`richesseDeDepart`).
    *  ADE3 06 l.20 */
   entrepriseDeDepart?: EntrepriseDeDepart;
+  /** Le total naturel des dés de chaque dotation (`desDesDotations`), sous son adresse. LDB 05 l.552 */
+  jetsDesDotations?: Record<AdresseDeCreation, number>;
   // 6) Détails
   /** Le total naturel des dés de chaque trait du physique tiré (`rollDraftDetails`) : absent avant le geste.
    *  LDB 05 l.701-768 */
@@ -572,6 +575,7 @@ export function withCareer(d: CreatorDraft, id: string): CreatorDraft {
     pettySpells: [],
     charAdvancesAlloc: {},
     trappingChoices: {},
+    jetsDesDotations: undefined,
     wealthRoll: false,
   };
 }
@@ -720,11 +724,19 @@ export function utilisationsOctroyees(d: CreatorDraft, cat: Catalogue = catalogu
 }
 
 // ── 4) Compétences & Talents ──
-/** Les Talents d'espèce acquis (`resolveSpeciesTalents` : choix appliqués, tirages aléatoires FIGÉS par le seed) — les
- *  TIRÉS AU D100 n'y figurent qu'une fois le geste « Tirer aux dés » posé (`talentsRolled`, #393). LDB 05 l.484 */
+/** Les Talents d'espèce acquis (`resolveSpeciesTalentsDetail` : choix appliqués, tirages aléatoires FIGÉS par le seed) —
+ *  les TIRÉS AU D100 n'y figurent qu'une fois le geste « Tirer aux dés » posé (`talentsRolled`, #393) ; un Talent dont
+ *  l'utilisation reste à choisir n'est pas acquis. LDB 05 l.484 ; LDB 09 l.40 ; LDB 10 l.17 */
 export function speciesTalentsAcquis(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
   const sp = draftSpecies(d, cat);
-  return sp ? resolveSpeciesTalents(sp, { ...d, choixSeuls: true }, cat) : [];
+  if (!sp) return [];
+  const aChoisir = new Set<string>(utilisationsOctroyees(d, cat).flatMap((u) => (d.specChoices[u.adresse] ? [] : [u.adresse])));
+  // Un octroi à l'utilisation non choisie se lit comme une entrée « A ou B » sans choix : elle ne donne rien.
+  const talents = sp.talents.map((ref, i) => (!('of' in ref) && aChoisir.has(adresseDeCreation.especeTalent(i)) ? { pick: 1 as const, of: [ref] } : ref));
+  const speciesTalentChoices = horsAdresses(d.speciesTalentChoices, (a) => aChoisir.has(a));
+  return resolveSpeciesTalentsDetail({ ...sp, talents }, { ...d, speciesTalentChoices }, cat)
+    .filter(({ tirage: x }) => !x?.utilisations.length || x.utilisations.includes(d.randomSpecPicks[x.adresse] ?? ''))
+    .map((t) => t.ref);
 }
 
 /** Geste « Tirer aux dés » des Talents d'espèce aléatoires (LDB 05 l.484, table l.514) — tirages figés
@@ -801,7 +813,7 @@ export function tiragesSansUtilisation(d: CreatorDraft, cat: Catalogue = catalog
 }
 
 /** Probe : héros partiel (caracs + talents d'espèce acquis (`speciesTalentsAcquis`) + talent de carrière + effet du signe, dans l'ordre de
- *  `createHero` sous `choixSeuls`) pour Maxi/additions. `charsAlloc` compose `charAdvancesAlloc` aux Caractéristiques (BFM final requis
+ *  `heroDesChoix`) pour Maxi/additions. `charsAlloc` compose `charAdvancesAlloc` aux Caractéristiques (BFM final requis
  *  par `pettySpellQuota`) — n'affecte QUE les Caractéristiques du probe, pas sa sémantique pour les autres appelants
  *  (Maxi de talent, additions de carrière). ADE II 03 l.38 */
 export function probeHero(d: CreatorDraft, withCareerTalent = true, charsAlloc = false, cat: Catalogue = catalogueDuProcessus()): Combatant {
@@ -1051,8 +1063,18 @@ export function dotationsParSource(d: CreatorDraft, cat: Catalogue = catalogueDu
   ];
 }
 
-/** Les dotations du brouillon, à plat (`dotationsParSource`) : la liste que `createHero` dote. */
+/** Les dotations du brouillon, à plat (`dotationsParSource`) : la liste que `buildHero` dote. */
 export const dotationsDuBrouillon = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] => dotationsParSource(d, cat).flatMap((s) => s.refs);
+
+/** Les dotations à dés du brouillon, emplacements tranchés, chacune à son adresse (`resolveTrappingChoices`) avec les dés de
+ *  son nombre, de sa valeur ou de sa somme. LDB 05 l.552 ; CRB 016 l.9-11 */
+export function desDesDotations(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { adresse: AdresseDeCreation; ref: TrappingRef; de: DiceSpec }[] {
+  return resolveTrappingChoices(dotationsDuBrouillon(d, cat), d.trappingChoices ?? {}, cat).flatMap(({ adresse, ref }) => {
+    const des: DiceSpec[] = [];
+    resoudreLesDotations([ref], (de) => des.push(de));
+    return des.map((de) => ({ adresse, ref, de }));
+  });
+}
 
 /** Libellés des emplacements de dotation du Niveau 1 que le joueur n'a pas tranchés
  *  (`emplacementTranche`) — gate de `validateStep('trappings')`. */
@@ -1225,7 +1247,7 @@ export const refusDuBrouillon = (d: CreatorDraft, cat: Catalogue): RefusDuCanal 
 
 // ── Construction finale ──
 /** Le héros que bâtit le brouillon `d`, sous l'id `id` (absent : un id neuf de `idNeuf`) ; `idNeuf` forge aussi les uids de
- *  ses objets (`createHero`). */
+ *  ses objets (`heroDesChoix`). Une dotation à dés sans total (`jetsDesDotations`) n'est pas matérialisée. LDB 05 l.552 */
 export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const sp = draftSpecies(d, cat);
   if (!sp) throw new Error('Aucune race choisie');
@@ -1237,9 +1259,12 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
   const chars = draftChars(d, cat);
   for (const [k, n] of Object.entries(base) as [CharKey, number][]) chars[k] += n;
   const ouvert = (champ: ChampDHistorique, texte: string) => (champDHistoriqueOuvert({ progression: proc.progression }, champ) ? texte.trim() || undefined : undefined);
-  const hero = createHero({
-    choixSeuls: true,
-    speciesId: d.speciesId,
+  const jets = d.jetsDesDotations ?? {};
+  const aTirer = new Set<string>(desDesDotations(d, cat).flatMap(({ adresse }) => (jets[adresse] === undefined ? [adresse] : [])));
+  const dotations = resolveTrappingChoices(dotationsDuBrouillon(d, cat), d.trappingChoices ?? {}, cat)
+    .filter(({ adresse }) => !aTirer.has(adresse))
+    .map(({ adresse, ref }) => resoudreLesDotations([ref], () => jets[adresse]));
+  const hero = heroDesChoix({
     careerId: d.careerId,
     espece: sp,
     progression: proc.progression,
@@ -1247,22 +1272,18 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
     langues: languesDEspece(d, cat),
     dotationsDuNiveauSuivant: d.dotationsDuNiveauSuivant,
     label: d.label.trim() || 'Aventurier',
-    manualChars: chars,
+    characteristics: chars,
     charAdvancesAlloc: augmentations,
     careerTalent: d.careerTalent,
     skillAdvances: d.skillAdvances,
     speciesSkillAdvances: { plus5: d.speciesPlus5, plus3: d.speciesPlus3 },
-    seed: d.seed,
-    speciesTalentChoices: d.speciesTalentChoices,
-    randomSpecPicks: d.randomSpecPicks,
-    talentRerolls: d.talentRerolls,
-    talentsRolled: d.talentsRolled,
+    speciesTalents: speciesTalentsAcquis(d, cat),
     specChoices: d.specChoices,
     starId: d.star,
     xpBonus: xpTotal(d, cat),
-    trappingChoices: d.trappingChoices,
+    dotations: { objets: dotations.flatMap((r) => r.objets), sommes: dotations.flatMap((r) => r.sommes), mentions: dotations.flatMap((r) => r.mentions) },
     pettySpells: d.pettySpells,
-    ...(d.variante ? { variante: d.variante } : {}),
+    variante: d.variante ? garanti(poseDeLaVariante(sp, d.variante, cat), d.variante.facultatif, 'variante offerte') : undefined,
     details: {
       age: d.age,
       height: d.height,

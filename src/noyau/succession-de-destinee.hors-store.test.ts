@@ -13,7 +13,7 @@ import { lireSave, type SaveGame } from './persistance/save';
 
 /** CRB 021 l.203 */
 describe('succession de Destinée', () => {
-  it('un recruté reçoit le point une fois et garde son Destin courant en édition', () => {
+  it('un recruté reçoit le point une fois, et son édition, refusée en partie, lui laisse son Destin courant', () => {
     const banc = ouvrirLeBanc();
     const { actions, getState } = banc;
     actions.recruterLeHeros(engage('temoin'));
@@ -28,7 +28,8 @@ describe('succession de Destinée', () => {
 
     banc.setState((s) => ecrireActeur(s, 'successeur', (h) => ({ ...h, fate: 0 })));
     actions.remplacerLeHeros('successeur', engage('successeur', 'Héros édité'));
-    expect(getState().party[1]).toMatchObject({ id: 'successeur', fate: 0, label: 'Héros édité' });
+    expect(getState().refus?.raison).toEqual({ motif: 'editionEnPartie' });
+    expect(getState().party[1]).toMatchObject({ id: 'successeur', fate: 0, label: 'Héros successeur' });
     actions.recruterLeHeros(engage('suivant'));
     expect(getState().party[2].fate).toBe(temoin.fate);
     expect(getState().successionDeDestinee.droits).toEqual([{ ...droit, successeurId: 'successeur' }]);

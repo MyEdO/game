@@ -2563,6 +2563,7 @@ export const fr = {
   'refus.autreSiege': 'Ce patron revient à un autre joueur.',
   'refus.hommeDeMainMort': 'Un héros mort ne devient pas homme de main.',
   'refus.siegeHorsDeLaTable': 'Ce siège n’est pas à la table.',
+  'refus.editionEnPartie': 'La partie est en cours : ce héros ne se modifie plus.',
   'refus.herosAbsentDuGroupe': 'Ce héros ne fait pas partie du groupe.',
   'refus.hommeDeMainSuitSonPatron': 'Cet homme de main suit le siège de son patron.',
   'refus.emplacementInconnu': 'Cet emplacement n’existe pas.',

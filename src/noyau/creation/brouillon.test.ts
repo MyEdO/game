@@ -46,9 +46,11 @@ import {
   withSpeciesTalentChoice,
   withCareerTalent,
   careerTalentOptions,
+  desDesDotations,
 } from './brouillon';
 import { CHAR_KEYS } from '../../engine/types';
 import { BORNES_DES_POINTS_LDB } from '../../engine/creation';
+import { bourseOf } from '../../engine/bourse';
 import { avecLesFaces, avecLesJets } from './remplir.testkit';
 import { trappingRefLabel } from '../../data/schemas/catalogue/libelles';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
@@ -172,13 +174,13 @@ describe('une voie : le héros créé est celui que l\'écran montre (#1897)', (
     expect(tiresDe(buildHero(rollDraftTalents(avant), idsDeTest, undefined, cat), tires)).toBe(3);
   });
 
-  it('la relance du brouillon atteint `createHero` : écran, `buildHero` et `createHero` des choix donnent les mêmes Talents', () => {
+  it('la relance du brouillon atteint la fiche : écran, `buildHero` et `createHero` des mêmes choix portent les mêmes Talents tirés', () => {
     const d = rerollDraftTalent(tire(), adresseDeCreation.especeTirage(2, 1), cat);
     const ecran = speciesTalentRandomDrawn(d, cat).map((t) => t.ref.id);
     expect(ecran).toEqual(['doue-en-calcul', 'doigts-de-fee', 'sixieme-sens']);
-    const talents = (h: { talents: { talentId: string; times: number }[] }) => h.talents.map((t) => `${t.talentId}x${t.times}`);
+    const talents = (h: { talents: { talentId: string; times: number }[] }) => h.talents.filter((t) => ecran.includes(t.talentId)).map((t) => `${t.talentId}x${t.times}`);
     const viaBuild = talents(buildHero(d, idsDeTest, undefined, cat));
-    const viaChoix = talents(createHero({ idNeuf: idsDeTest, choixSeuls: true,
+    const viaChoix = talents(createHero({ idNeuf: idsDeTest,
       speciesId: d.speciesId, careerId: d.careerId, label: 'x', seed: d.seed, careerTalent: d.careerTalent,
       speciesTalentChoices: d.speciesTalentChoices, randomSpecPicks: d.randomSpecPicks, talentRerolls: d.talentRerolls,
     }, cat));
@@ -598,13 +600,43 @@ describe('Possessions — emplacement `{wildcard:\'arme\'}` (LDB 05 l.542-583, c
     expect(unresolvedTrappingSlots(d, cat)).toEqual([trappingRefLabel(dotations.classe[1], cat)]);
     const trappingChoices = { [adresseDeCreation.dotation([1])]: 1 };
     expect(unresolvedTrappingSlots({ ...d, trappingChoices }, cat)).toEqual([]);
-    const items = buildHero({ ...d, trappingChoices }, idsDeTest, 'h-depart', cat).items ?? [];
+    const ALLUMETTES = adresseDeCreation.dotation([6]);
+    const sansJet = (buildHero({ ...d, trappingChoices }, idsDeTest, 'h-sans-jet', cat).items ?? []).map((it) => it.trappingId);
+    expect(sansJet).not.toContain('allumette');
+    const items = buildHero({ ...d, trappingChoices, jetsDesDotations: { [ALLUMETTES]: 4 } }, idsDeTest, 'h-depart', cat).items ?? [];
     const objets = items.map((it) => it.trappingId);
     expect([...new Set(objets)].sort()).toEqual(['alambic', 'allumette', 'caissette', 'dague', 'eprouvettes', 'masque', 'robes']);
     expect(items.find((it) => it.trappingId === 'robes')?.spec).toBe('en lambeaux');
-    const allumettes = objets.filter((id) => id === 'allumette').length;
-    expect(allumettes).toBeGreaterThanOrEqual(1);
-    expect(allumettes).toBeLessThanOrEqual(10);
+    expect(objets.filter((id) => id === 'allumette')).toHaveLength(4);
+  });
+
+  // LDB 05 l.552, l.572 ; #6127
+  it('chaque dotation à dés s’offre à son adresse, membre de lot compris : son nombre, sa valeur ou sa somme suit son total', () => {
+    const [deUn, deDeux, deTrois] = [1, 2, 3].map((n) => ({ n, sides: 10 }));
+    const niveau: CareerLevelData['trappings'] = [
+      { id: 'dague' },
+      { id: 'caissette', valeur: { monnaie: 'gold', count: { roll: deUn } } },
+      { pick: 1, of: [{ id: 'masque' }, { lot: [{ id: 'arc' }, { id: 'fleche', count: { roll: deDeux } }] }] },
+      { monnaie: 'gold', count: { roll: deTrois } },
+    ];
+    const cat = catalogueAvecDotations(catDeBase, CARRIERE_FIXTURE, { classe: [], niveau });
+    const dot = adresseDeCreation.dotation;
+    const base = { ...withCareer(readyDraft(), CARRIERE_FIXTURE), careerTalent: undefined };
+    expect(desDesDotations(base, cat).map(({ adresse, de }) => [adresse, de])).toEqual([[dot([1]), deUn], [dot([3]), deTrois]]);
+    const d = { ...base, trappingChoices: { [dot([2])]: 1 } };
+    expect(desDesDotations(d, cat).map(({ adresse, de }) => [adresse, de])).toEqual([[dot([1]), deUn], [dot([2, 1, 1]), deDeux], [dot([3]), deTrois]]);
+    const possessions = (jetsDesDotations: CreatorDraft['jetsDesDotations']) => {
+      const h = buildHero({ ...d, jetsDesDotations }, idsDeTest, 'h-des', cat);
+      const de = (id: string) => (h.items ?? []).filter((it) => it.trappingId === id);
+      return { caissette: de('caissette').map((it) => it.valeurDeMarche?.gold), fleches: de('fleche').map((it) => it.qty), bourse: bourseOf(h).gold };
+    };
+    expect(possessions(undefined)).toEqual({ caissette: [], fleches: [], bourse: 0 });
+    expect(possessions({ [dot([1])]: 7, [dot([2, 1, 1])]: 12, [dot([3])]: 21 })).toEqual({ caissette: [7], fleches: [12], bourse: 21 });
+  });
+
+  it('changer de carrière vide les totaux de dés de l’ancienne', () => {
+    const d = { ...withCareer(readyDraft(), CARRIERE_FIXTURE), jetsDesDotations: { [adresseDeCreation.dotation([0])]: 3 } };
+    expect(withCareer(d, 'soldat').jetsDesDotations).toBeUndefined();
   });
 });
 

@@ -12,6 +12,7 @@ import {
   type RosterDuJeu,
 } from './roster';
 import { ESPECE_DU_LIVRE, ETAT_DU_LIVRE, LIVRE_D_UN_HEROS, LIVRE_D_UNE_ESPECE } from './catalogue.testkit';
+import { zonesDeLEtat } from './ecran.testkit';
 import { panneauApres } from './jouerLeJeu';
 import { nouvellesEntrees, ouvrirAuGroupe, type JeuOuvert } from './partie';
 import type { Livre } from '../data/schemas/catalogue/composition';
@@ -191,6 +192,12 @@ describe('engager un brouillon de création (#3059)', () => {
     expect(banc.getState().party.map((h) => h.id)).toEqual([auRoster.id, pretire.id]);
     expect(banc.getState().party.map((h) => h.label)).toEqual([brouillonComplet().label, brouillonComplet().label]);
     expect(chargerLeRoster(r(s), CAT).map((e) => e.hero.id)).toEqual([auRoster.id, pretire.id]);
+  });
+
+  it('un hôte sans roster : la carte d’un héros du groupe offre « Renvoyer », jamais « Modifier » (#6079)', () => {
+    const banc = ouvrirLeBanc({ etat: { party: [membre(1)] } });
+    const boutons = zonesDeLEtat(banc.getState())['groupe.heros'][0].elements.filter((e) => e.type === 'bouton').map((b) => b.id.split('/')[0]);
+    expect(boutons).toEqual(['fiche', 'renvoyer']);
   });
 
   it('en édition, un héros sans id de roster garde son id : ce que l’état cite de lui pointe toujours vers lui ; une seule entrée de roster', () => {

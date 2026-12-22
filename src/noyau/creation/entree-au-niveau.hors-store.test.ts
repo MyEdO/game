@@ -4,7 +4,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { buildHero, draftLevel, draftStatus, draftWealth, newDraft, withCareer, withSpecies, type CreatorDraft } from './brouillon';
+import { buildHero, desDesDotations, draftLevel, draftStatus, draftWealth, newDraft, withCareer, withSpecies, type CreatorDraft } from './brouillon';
 import { brouillonAuxJets } from './remplir.testkit';
 import { buildAdvancementView } from '../monde/advancement';
 import { HORS_COMBAT, planDe } from '../monde/planDuNiveau';
@@ -195,11 +195,13 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
   });
 });
 
-describe('remplacement : la Bourse du remplacé, plus celle du héros bâti quand il est un autre héros', () => {
+describe('remplacement : la Bourse du remplacé et la dotation d’un autre héros ; en édition, celle du brouillon', () => {
   it('un remplaçant Marchand au niveau 1 garde la Bourse du remplacé plus la dotation d’argent de sa carrière', () => {
     banc.getState().recruterLeHeros({ brouillon: brouillon('4e', 'chasseur'), id: 'a' });
     const bourseDeA = toBrass(bourseOf(banc.getState().party[0]));
-    const engage: HerosEngage = { brouillon: brouillon('4e', 'marchand'), id: 'z' };
+    const marchand = brouillon('4e', 'marchand');
+    const jetsDesDotations = Object.fromEntries(desDesDotations(marchand, catalogue()).map(({ adresse, de }) => [adresse, de.n]));
+    const engage: HerosEngage = { brouillon: { ...marchand, jetsDesDotations }, id: 'z' };
     const dotation = toBrass(bourseOf(herosDeLEngagement(engage, fabriqueLocale('essai'), makeRNG(1), catalogue())));
     expect(bourseDeA).toBeGreaterThan(0);
     expect(dotation).toBeGreaterThan(0);
@@ -208,13 +210,16 @@ describe('remplacement : la Bourse du remplacé, plus celle du héros bâti quan
     expect(toBrass(bourseOf(z))).toBe(bourseDeA + dotation);
   });
 
-  it('édition en place d’un marchand : la Bourse ne change pas', () => {
-    const d = brouillon('4e', 'marchand');
-    banc.getState().recruterLeHeros({ brouillon: d, id: 'a' });
-    const avant = toBrass(bourseOf(banc.getState().party[0]));
-    const i = intentionDEngagement(d, { idDeLEntree: 'a' as never, heroId: 'a' });
-    banc.getState().remplacerLeHeros(...(i.args as [string, HerosEngage]));
-    banc.getState().remplacerLeHeros(...(i.args as [string, HerosEngage]));
-    expect(toBrass(bourseOf(banc.getState().party[0]))).toBe(avant);
+  it('chasseur édité en marchand : la Bourse du marchand recruté, sans rien garder de l’ancienne, une édition ou deux (LDB 05 l.574)', () => {
+    const marchand = brouillon('4e', 'marchand');
+    banc.getState().recruterLeHeros({ brouillon: marchand, id: 'temoin' });
+    banc.getState().recruterLeHeros({ brouillon: brouillon('4e', 'chasseur'), id: 'a' });
+    const bourseDe = (id: string) => toBrass(bourseOf(banc.getState().party.find((h) => h.id === id)!));
+    expect(bourseDe('a'), 'témoin : les deux Bourses diffèrent').not.toBe(bourseDe('temoin'));
+    const i = intentionDEngagement(marchand, { idDeLEntree: 'a' as never, heroId: 'a' });
+    for (const fois of ['une', 'deux']) {
+      banc.getState().remplacerLeHeros(...(i.args as [string, HerosEngage]));
+      expect(bourseDe('a'), fois).toBe(bourseDe('temoin'));
+    }
   });
 });

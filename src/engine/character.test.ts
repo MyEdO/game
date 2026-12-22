@@ -14,7 +14,8 @@ import { isHeld } from './weaponLoad';
 import { loadoutSetActive, recomputeLoadout } from './items';
 import { findTableEntry } from './tables';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import type { Combatant } from './types';
+import { CHAR_KEYS, type Combatant } from './types';
+import { tableTotale } from '../lib/tableTotale';
 import { toBrass } from './money';
 import {
   fluxDeCreation,
@@ -22,6 +23,7 @@ import {
   resolveSpeciesTalents,
   resolveSpeciesTalentsDetail,
   createHero,
+  heroDesChoix,
   competencesDeCarriere,
   libreDEspece,
   repartitionDeCarriere,
@@ -45,6 +47,24 @@ const talentConcrete = (t: { talentId: string; spec?: string }) => refLabel('tal
 const REIK = 'humains-reiklander';
 const TABLE = { id: 'talents-aleatoires' } as const;
 const sp = () => findSpeciesById(REIK)!;
+
+// #6127
+describe('heroDesChoix — le héros des seuls choix posés, sans dé', () => {
+  const bati = (traits: ReturnType<typeof sp>['traits']) => heroDesChoix({
+    idNeuf: idsDeTest, careerId: 'soldat', label: 'x', espece: { ...sp(), traits }, speciesTalents: [],
+    characteristics: tableTotale(CHAR_KEYS, () => 30), dotations: { objets: [], sommes: [], mentions: [] },
+  }, cat);
+
+  it('un choix absent reste vide : aucun Talent, aucune Compétence d’espèce', () => {
+    const h = bati([]);
+    expect(h.talents).toEqual([]);
+    expect(h.skills.map((s) => s.id)).not.toContain('evaluation');
+  });
+
+  it('une fourchette d’Indice à tirer lève, au lieu de tirer', () => {
+    expect(() => bati([{ id: 'peur', plage: { min: 1, max: 2 } }])).toThrow(/fourchette/);
+  });
+});
 
 describe('speciesSkillDefaults — 3×+5 / 3×+3 (LDB 05 l.484)', () => {
   it('par défaut : 3 premières compétences +5, 3 suivantes +3', () => {

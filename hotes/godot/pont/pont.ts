@@ -1225,7 +1225,10 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
    * du pont, ou reprend celle que le siège a en cours, à sa première page, montrée quand la création arrive (chez un
    * invité, l'ouverture part à l'hôte), et ferme la fiche (`PanneauDeLHote`, `src/hote/elements.ts` : la fiche ou la
    * création, une seule à la fois) ; refusée avec sa raison quand un autre siège crée ou que le groupe n'accueille
-   * aucun héros nouveau (`refusDOuvrirLaCreation`). Un appel dont le noyau émet `heros_a_creer` (l'Effet de scène `openCharacterCreator`) l'ouvre de même,
+   * aucun héros nouveau (`refusDOuvrirLaCreation`). `{ geste: 'ouvrir', args: [heroId] }`, « Modifier » sur la carte du
+   * héros (`groupe.heros`), l'ouvre sur ce héros, au brouillon exact de son entrée de roster, sinon à celui que son héros
+   * rend (`draftFromHero`), à engager en sa place sous cette entrée ; refusée quand une création est en cours, que le
+   * héros est d'un autre siège ou que la partie est en cours. Un appel dont le noyau émet `heros_a_creer` (l'Effet de scène `openCharacterCreator`) l'ouvre de même,
    * sauf si une création est déjà montrée ou en cours chez un autre siège ; ouvrir la fiche ne l'abandonne pas. Chaque
    * geste se joue tel qu'un bouton de l'écran l'offre (égal en profondeur), et ce bouton refusé se refuse avec sa
    * raison : `{ geste: 'page' }` va à une page (`pagesDeCreation`), la suivante tant que la page ouverte ne se quitte
@@ -1798,7 +1801,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const o = demarree();
       const e = entreeDe('creation', json, ['creation']);
       const b = boutonDeLaCreation(vueDe(o).zones, e.creation);
-      valider(b, 'creation : creation, un geste de la création que l’écran offre (`{ creation }` d’un bouton des zones groupe.gestes et creation.*)');
+      valider(b, 'creation : creation, un geste de la création que l’écran offre (`{ creation }` d’un bouton des zones groupe.gestes, groupe.heros et creation.*)');
       if (b!.refus) throw new ErreurDeGeste('regle', b!.refus);
       const g = b!.jeu.creation;
       o.panneau = panneauApres(o, { creation: g }, o.panneau, hoteDe(o));

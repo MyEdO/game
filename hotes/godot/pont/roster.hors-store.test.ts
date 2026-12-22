@@ -2,17 +2,22 @@
  * LE ROSTER PAR LE PONT (#3009) : les héros du roster de l'hôte montrés tant que le groupe se compose (`groupe.roster`),
  * recrutés au groupe, retirés du roster, exportés en fichier ou importés d'un fichier par la méthode `roster`, ce que
  * leur chargement ou leur import retire dit en `groupe.avis`, et le héros du roster que le noyau persiste en partie
- * mis à jour dans le stockage.
+ * mis à jour dans le stockage ; « Modifier », sur la carte d'un héros du groupe, qui le rouvre dans la création (#6079).
  */
 import { afterEach, describe, it, expect } from 'vitest';
-import { erreurDe, suiteDe, table } from './pont.testkit';
+import { drainer, erreurDe, fenetresVidees, suiteDe, table } from './pont.testkit';
 import { t } from '../../../src/i18n';
 import { rosterDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { GENRE_DU_HEROS } from '../../../src/lib/idDeHerosDuRoster';
 import { brouillonComplet } from '../../../src/noyau/creation/engagement.testkit';
-import { engagement, rosterExport, type RosterEntry } from '../../../src/noyau/index';
+import { chargerLaSave, engagement, rosterExport, type RosterEntry } from '../../../src/noyau/index';
+import { cleDEmplacement } from '../../../src/hote/sauvegardes';
+import { bourseOf } from '../../../src/engine/bourse';
+import { toBrass } from '../../../src/engine/money';
+import { idDuPretire } from '../../../src/lib/idDeHerosDuRoster';
+import { PRETIRE_DE_TEST, poserLesPretires } from '../../../src/noyau/creation/pretireDeTest.testkit';
 import { ajouterAuRoster, chargerLeRoster, retirerDuRoster } from '../../../src/hote/roster';
-import type { Bouton, Entite, Ligne } from '../../../src/hote/elements';
+import type { Bouton, Choix, Element, Entite, Ligne } from '../../../src/hote/elements';
 import { redigerLEntree } from '../../../src/hote/journal';
 import type { Pont, Suite } from './pont';
 import { campagneDeTest, contenu } from '../../../src/scenes/fixtures/contenuDuCommun';
@@ -143,5 +148,89 @@ describe('le roster par le pont', () => {
     expect([lancee.vue.zones['groupe.roster'], lancee.vue.zones['groupe.avis']]).toEqual([[], []]);
     suiteDe(appel('jouer', { type: 'ecrireLHistorique', args: [alda, { motivation: 'Foi' }] }));
     expect(chargerLeRoster(roster, catalogue).map((e) => [e.hero.id, e.hero.motivation, e.draft.motivation])).toEqual([[alda, 'Foi', 'Foi']]);
+  });
+});
+
+describe('un héros du groupe rouvert dans la création (#6079)', () => {
+  /** Le bouton `geste` de la carte du héros `id` du groupe. */
+  const auGroupe = (s: Suite, id: string, geste: 'renvoyer' | 'modifier'): Bouton | undefined => s.vue.zones['groupe.heros'].find((e) => e.id === `heros/${id}`)!.elements
+    .find((x): x is Bouton => x.type === 'bouton' && x.id === `${geste}/${id}`);
+  const dansLaCreation = (s: Suite, zone: 'creation.gestes' | 'creation.corps', id: string): Bouton | undefined => (s.vue.zones[zone] as Element[]).find((e): e is Bouton => e.type === 'bouton' && e.id === id);
+  type Table = ReturnType<typeof tableAuRoster>;
+  /** Le groupe de la partie du pont, relu de sa sauvegarde. */
+  const groupeSauve = ({ appel, stockage, catalogue }: Pick<Table, 'appel' | 'stockage' | 'catalogue'>) => {
+    expect(appel('sauvegarder', { sauvegarder: 1 }).ok, 'témoin : la partie sauvée').toBe(true);
+    return chargerLaSave(JSON.parse(stockage.getItem(cleDEmplacement(contenu, 1))!), catalogue).etat;
+  };
+
+  it('« Modifier », après « Renvoyer » : le héros du roster se rouvre à son brouillon exact, change de carrière et de nom, et s’engage à sa place, sa bourse et son entrée celles du brouillon', () => {
+    const ouverte = tableAuRoster('Alda', 'Bruno', 'Carla', 'Dorn');
+    const { appel, entrees, roster, catalogue } = ouverte;
+    const ids = entrees.map((e) => e.hero.id);
+    const [alda, bruno] = ids;
+    let s = suiteDe(appel('ouvrir', { graine: 7 }));
+    expect(ids.length, 'témoin : le groupe sera plein').toBe(contenu.tailleDuGroupe);
+    for (const id of ids) s = suiteDe(appel('roster', boutonDe(s, id, 'recruter').jeu));
+    const boutons = s.vue.zones['groupe.heros'][0].elements.filter((x): x is Bouton => x.type === 'bouton').slice(-2);
+    expect(boutons.map((b) => [b.id, b.libelle, b.refus])).toEqual([[`renvoyer/${alda}`, 'Renvoyer', null], [`modifier/${alda}`, 'Modifier', null]]);
+    const jouer = (b: Bouton | undefined): Suite => suiteDe(appel('creation', b!.jeu));
+    s = jouer(auGroupe(s, alda, 'modifier'));
+    expect(groupeSauve(ouverte).creation?.brouillon, 'le brouillon exact de son entrée').toEqual(entrees[0].draft);
+    const enCours = auGroupe(s, bruno, 'modifier')!;
+    expect(enCours.refus, 'une création à la fois').toBe(t('refus.creationDejaOuverte', { siege: t('party.seat.host') }));
+    expect(erreurDe(appel('creation', enCours.jeu))).toEqual({ categorie: 'regle', message: enCours.refus });
+
+    s = jouer(dansLaCreation(s, 'creation.gestes', 'suivante'));
+    const carrieres = s.vue.zones['creation.corps'].find((e): e is Choix => (e.type === 'choix' || e.type === 'liste') && e.id === 'carriere')!;
+    s = jouer(carrieres.valeurs.find((v) => !v.presse && !v.refus));
+    // Chaque page tranchée par ses boutons jusqu'à l'engagement : un choix ouvert à sa première option libre, chaque
+    // geste du corps une fois, les Augmentations et le Destin à leur dernière option.
+    const joues = new Set<string>();
+    for (let n = 0; !dansLaCreation(s, 'creation.gestes', 'engager') && n < 200; n++) {
+      const suivante = dansLaCreation(s, 'creation.gestes', 'suivante')!;
+      const choix = s.vue.zones['creation.corps'].filter((e): e is Choix => e.type === 'choix' || e.type === 'liste');
+      const ouvert = choix.find((e) => !e.valeurs.some((v) => v.presse) && e.valeurs.some((v) => !v.refus));
+      const bouton = s.vue.zones['creation.corps'].find((e): e is Bouton => e.type === 'bouton' && !e.presse && !e.refus && !joues.has(e.id));
+      const aRepartir = choix.filter((e) => e.id.startsWith('augmentation/') || e.id === 'destin').map((e) => e.valeurs.filter((v) => !v.refus).slice(-1)[0]).find((v) => v && !v.presse);
+      const geste = suivante.refus === null ? suivante : ouvert?.valeurs.find((v) => !v.refus) ?? bouton ?? aRepartir!;
+      joues.add(geste.id);
+      s = fenetresVidees(appel, jouer(geste));
+      if (geste === suivante) joues.clear();
+    }
+    s = suiteDe(appel('jouer', { type: 'fenetreChoisir', args: ['creation', 'renommer', 'Alda la Jeune'] }));
+    const { brouillon } = groupeSauve(ouverte).creation!;
+    expect([brouillon.label, brouillon.careerId === entrees[0].draft.careerId], 'témoin : le nom et la carrière changés').toEqual(['Alda la Jeune', false]);
+    s = jouer(dansLaCreation(s, 'creation.gestes', 'engager'));
+
+    expect(s.vue.zones['groupe.heros'].map((e) => [e.id, e.nom]), 'au même id, à la même place').toEqual(entrees.map((e) => [`heros/${e.hero.id}`, e.hero.id === alda ? 'Alda la Jeune' : e.hero.label]));
+    expect(s.vue.zones['creation.titre'], 'la création fermée').toEqual([]);
+    const entree = chargerLeRoster(roster, catalogue).filter((e) => e.hero.id === alda);
+    expect([chargerLeRoster(roster, catalogue).length, entree.length, entree[0].draft]).toEqual([4, 1, brouillon]);
+    const [heros] = groupeSauve(ouverte).party;
+    expect([heros.career, toBrass(bourseOf(heros))]).toEqual([brouillon.careerId, toBrass(bourseOf(entree[0].hero)) + toBrass(entree[0].wealth)]);
+  });
+
+  it('un pré-tiré, sans entrée de roster, se rouvre à ce que son héros rend : son nom, son espèce, sa carrière', () => {
+    poserLesPretires();
+    const ouverte = tableAuRoster();
+    const { appel } = ouverte;
+    const id = idDuPretire(PRETIRE_DE_TEST.id);
+    let s = suiteDe(appel('ouvrir', { graine: 7 }));
+    s = suiteDe(appel('jouer', s.vue.zones['groupe.pretires'][0].elements.find((x): x is Bouton => x.type === 'bouton')!.jeu));
+    s = suiteDe(appel('creation', auGroupe(s, id, 'modifier')!.jeu));
+    expect(s.vue.zones['creation.titre'], 'la création montrée').toHaveLength(1);
+    const c = groupeSauve(ouverte).creation!;
+    expect([c.entree, c.brouillon.label, c.brouillon.speciesId, c.brouillon.careerId]).toEqual([{ idDeLEntree: id, heroId: id }, PRETIRE_DE_TEST.label, 'halflings', 'herboriste']);
+  });
+
+  it('la partie en cours, la carte n’offre plus « Modifier », et le geste se refuse', () => {
+    const { appel, entrees } = tableAuRoster('Alda');
+    const alda = entrees[0].hero.id;
+    let s = suiteDe(appel('ouvrir', { graine: 7 }));
+    s = suiteDe(appel('roster', boutonDe(s, alda, 'recruter').jeu));
+    const { jeu } = auGroupe(s, alda, 'modifier')!;
+    s = drainer(appel, appel('lancer', { lancer: campagneDeTest.id })).suite;
+    expect(auGroupe(s, alda, 'modifier')).toBeUndefined();
+    expect(erreurDe(appel('creation', jeu)).categorie).toBe('validation');
   });
 });

@@ -1,7 +1,8 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from '../../engine/types';
-import { createHero, competencesDeCarriere, repartitionDeCarriere } from '../../engine/character';
+import { createHero, competencesDeCarriere, fluxDeCreation, repartitionDeCarriere } from '../../engine/character';
+import { rollDice } from '../../engine/dice';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
@@ -15,6 +16,7 @@ import {
   withRandomTalentSpec,
   tiragesSansUtilisation,
   buildHero,
+  desDesDotations,
   careerSkillEntries,
   careerAdvTotal,
   evenCareerSkillAdvances,
@@ -51,12 +53,14 @@ function empreinte(h: Combatant) {
 
 /** Un témoin sans `skillAdvances` porte la répartition par défaut (`evenCareerSkillAdvances`), sans Compétences
  *  d'espèce celles par défaut (`withSpeciesSkillDefaults`), chaque Talent tiré l'utilisation que son tirage désigne
- *  (`withRandomTalentSpec`). */
+ *  (`withRandomTalentSpec`), et les dés de ses dotations leurs totaux au flux `possessions` de la graine. */
 const brouillon = (seed: number, speciesId: string, careerId: string, choix: Partial<CreatorDraft>): CreatorDraft => {
   const pose: CreatorDraft = { ...avecLesFaces(withCareer(withSpecies(newDraft(seed, cat), speciesId), careerId)), talentsRolled: true, label: 'Témoin', ...choix };
   const tires = tiragesSansUtilisation(pose, cat).reduce((b, x) => withRandomTalentSpec(b, x.adresse, x.ref.spec ?? x.utilisations[0]), pose);
   const d = choix.speciesPlus5 ? tires : withSpeciesSkillDefaults(tires, cat);
-  return choix.skillAdvances ? d : { ...d, skillAdvances: evenCareerSkillAdvances(d, cat) };
+  const flux = fluxDeCreation(seed, 'possessions');
+  const dote = { ...d, jetsDesDotations: Object.fromEntries(desDesDotations(d, cat).map(({ adresse, de }) => [adresse, rollDice(de, flux)])) };
+  return choix.skillAdvances ? dote : { ...dote, skillAdvances: evenCareerSkillAdvances(dote, cat) };
 };
 
 /** Témoins du créateur : un choix « A ou B » d'espèce, un joker de Métier partagé espèce × carrière,

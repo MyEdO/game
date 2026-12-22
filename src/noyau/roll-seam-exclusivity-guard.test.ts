@@ -1,3 +1,5 @@
+import { assemblerLeHeros, createHero, heroDesChoix } from '../engine/character';
+import { heroDeFiche } from '../engine/heroDeFiche';
 import { ast, analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
 import { describe, it, expect, vi } from 'vitest';
 import { rendreCible } from '../../scripts/docs/build-all.mjs';
@@ -1136,6 +1138,13 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
     expect(dice).toHaveLength(1);
     const horsAmorce = (engineDiceRollers(dice)['src/engine/dice.ts'] ?? []).filter((n) => !AMORCE_DES.includes(n));
     expect(horsAmorce, 'primitive de dé absente de `AMORCE_DES` (scripts/guards/lib/rollSeamExclusivity.mjs)').toEqual([]);
+  });
+
+  // #6127
+  it('le héros des choix posés se bâtit sans dé : ni `heroDesChoix`, ni `assemblerLeHeros`, ni `heroDeFiche` ne tire', () => {
+    const tireurs = new Set(Object.values(desRollers()).flat());
+    expect(tireurs, 'le tireur témoin').toContain(createHero.name);
+    expect([heroDesChoix, assemblerLeHeros, heroDeFiche].map((f) => f.name).filter((nom) => tireurs.has(nom))).toEqual([]);
   });
 
   it('MORSURE : un `d10` NEUF dans un applier de `src/state` est vu (fail-closed)', () => {
