@@ -154,9 +154,13 @@ type ZonesDuCadre<C> = (C extends { zones: readonly (infer Z)[] } ? Z : never) |
 type ZonesDuGabarit<N extends keyof Gabarits> = Extract<(Gabarits[N] extends { titre: { zone: infer T } } ? T : never) | (Gabarits[N] extends { titre: { fin: infer F } } ? F : never) | Gabarits[N]['socle'][number] | ZonesDuCadre<Gabarits[N]['cadres'][number]>
   | (Gabarits[N] extends { geste: infer G } ? G : never), Zone>;
 
-/** Les éléments `els` d'une zone dans un cadre : chaque entité à son rang (`rangDeLEntite`), les autres éléments du kit. */
-const dessinerLaZone = (els: readonly Element[], d: DessinsDeLHote): string =>
-  els.map((e) => (e.type === 'entite' ? rangDeLEntite(e, d) : dessinerLesElements([e], d))).join('');
+/** Les éléments `els` d'une zone dans un cadre : chaque entité à son rang (`rangDeLEntite`), les autres éléments du kit ;
+ *  toutes au premier geste fermé de la même raison, elle se dit une fois au-dessus d'elles. MyEdO/game#7400 */
+const dessinerLaZone = (els: readonly Element[], d: DessinsDeLHote): string => {
+  const refus = new Set(els.flatMap((e) => (e.type === 'entite' ? [e.elements.find((x) => x.type === 'bouton')?.refus ?? null] : [])));
+  const [raison] = refus;
+  return (refus.size === 1 && raison ? glose({ texte: esc(raison), variante: 'avertissement' }) : '') + els.map((e) => (e.type === 'entite' ? rangDeLEntite(e, d) : dessinerLesElements([e], d))).join('');
+};
 
 /** Le texte d'un élément du titre au sous-titre : une ligne, une jauge (son libellé et son texte), une puce (son
  *  libellé et sa valeur). */

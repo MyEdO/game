@@ -388,12 +388,18 @@ export function rangDeLEntite(e: Entite, d: DessinsDeLHote): string {
 export const journalAuPied = (lignes: readonly Element[], d: DessinsDeLHote): string => (lignes.length
   ? `<div data-zone="journal.lignes">${defile(dessinerLesElements(lignes, d), { classe: 'au-pied', liste: true })}</div>` : '');
 
+/** Les héros que la bande du groupe tient en rangs nommés. */
+const RANGS_EN_BANDE = 4;
+
 /** Le groupe en bande : sous son `titre`, chaque héros au `rang` du kit (son portrait à la taille d'une liste, son nom, ce
- *  qu'il est), côte à côte ; sans personne, ce que la bande en dit (`vide`). */
+ *  qu'il est), côte à côte ; au-delà de `RANGS_EN_BANDE`, chaque portrait seul, son nom au survol ; sans personne, ce que
+ *  la bande en dit (`vide`). */
 export function bandeDuGroupe(heros: readonly Entite[], d: DessinsDeLHote, mots: { titre: string; vide: string }): string {
   const membre = (e: Entite) => {
     const visage = e.elements.find((x) => x.type === 'portrait');
-    return `<div ${designe('entite', e.id, e.ton)} data-entite>${rang({ portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'menu') : '', nom: esc(e.nom), gothique: 'petit', sous: partsDeLEntite(e, d).sous })}</div>`;
+    const portrait = visage?.type === 'portrait' ? d.portrait(visage.combattant, 'menu') : '';
+    if (heros.length > RANGS_EN_BANDE) return `<div ${designe('entite', e.id, e.ton)} data-entite data-bulle="${esc(e.nom)}">${portrait}</div>`;
+    return `<div ${designe('entite', e.id, e.ton)} data-entite>${rang({ portrait, nom: esc(e.nom), gothique: 'petit', sous: partsDeLEntite(e, d).sous })}</div>`;
   };
   return `<div class="bande-du-groupe">${rubrique({ texte: esc(mots.titre) })}${heros.length ? heros.map(membre).join('') : glose({ texte: esc(mots.vide), variante: 'vide' })}</div>`;
 }

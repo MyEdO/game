@@ -206,7 +206,7 @@ function ouvertDu(o: Entite, d: DessinsDeLHote): string {
   const coche = d.icone('interface/fait');
   const renvoi = boutonDe(o.elements, 'renvoi');
   const choisir = listes.map((l) => valeursDu(l, l.id === 'lier' ? MOTS.lier : '', d)).join('');
-  return `<div class="ouvert">${cartouche({ icone: d.icone(icone ?? 'objet/divers'), nom: esc(o.page?.nom ?? o.nom), sous: esc(ligneDe(els, 'sous')?.texte ?? ''), cle: 'objet ouvert' })}
+  return `<div class="chose-ouverte">${cartouche({ icone: d.icone(icone ?? 'objet/divers'), nom: esc(o.page?.nom ?? o.nom), sous: esc(ligneDe(els, 'sous')?.texte ?? ''), cle: 'objet ouvert' })}
     ${faits.length ? `<div class="faits trois">${faits.map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>` : ''}
     ${texte ? defile(`${prose([texte.texte], 'texte du livre', { table: d.table })}${source ? glose({ texte: esc(source.texte) }) : ''}${choisir}`, { classe: 'livre', cle: 'texte du livre' }) : choisir}
     ${entrainement ? `<div class="tete-l">${rubrique({ texte: esc(entrainement.nom) })}${etiquette({ texte: esc(puceDe(entrainement.elements, 'reste')?.libelle ?? ''), variante: 'compte', teinte: 'or' })}</div>${entrainement.elements.filter((e): e is Bouton => e.type === 'bouton').map((x) => ligneDeListe({
@@ -218,9 +218,9 @@ function ouvertDu(o: Entite, d: DessinsDeLHote): string {
 }
 /** Le volet, à droite de toute page : la chose ouverte, ou l'invite à en ouvrir une ; il tient sa place ouvert comme
  *  fermé. */
-const voletDu = (objet: Entite | undefined, d: DessinsDeLHote) => (objet ? ouvertDu(objet, d) : `<div class="ouvert sans">${glose({ texte: MOTS.rien, variante: 'consigne' })}</div>`);
+const voletDu = (objet: Entite | undefined, d: DessinsDeLHote) => (objet ? ouvertDu(objet, d) : `<div class="chose-ouverte sans">${glose({ texte: MOTS.rien, variante: 'consigne' })}</div>`);
 /** Une page et son volet : la page à gauche, à droite ce que la page pose en `tete` de colonne puis le volet. */
-const feuillet = (page: string, objet: Entite | undefined, d: DessinsDeLHote, tete = '') => `<div class="feuillet"><div class="page-de-fiche">${page}</div><div class="colonne-du-volet">${tete}${voletDu(objet, d)}</div></div>`;
+const feuillet = (page: string, objet: Entite | undefined, d: DessinsDeLHote, tete = '') => `<div class="page-a-volet"><div class="page-de-fiche">${page}</div><div class="colonne-du-volet">${tete}${voletDu(objet, d)}</div></div>`;
 
 /** Une arme de la page des Attaques en carte illustrée : son dessin, son nom, son Test, ses Dégâts (`degats`, leur
  *  total entre parenthèses), son Allonge ou sa Portée, ses Atouts et Défauts en pastilles qui ouvrent le Compendium, la

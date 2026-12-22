@@ -24,6 +24,7 @@ import {
   classerPush,
   baseDuDiff,
   conditionDeSaut,
+  conditionDeSautDe,
   DOSSIERS_HORS_DE_SRC,
   gatesSautables,
   gatesSautees,
@@ -179,14 +180,14 @@ test('aucune gate sautée n’écrit ce que lit une gate de son job qui joue apr
   assert.deepEqual(ecarts, [])
 })
 
-test('chaque step CI_SEULEMENT saute avec la gate qu’il sert dans son job SSI il est dans CI_SEULEMENT_DE_GATE', () => {
+test('chaque step CI_SEULEMENT saute avec les gates qu’il sert dans son job SSI il est dans CI_SEULEMENT_DE_GATE', () => {
   const ecarts = []
   for (const { job, commande, si } of stepsCi({ cwd: RACINE })) {
     if (!(commande in CI_SEULEMENT)) continue
     const servies = (CI_SEULEMENT_DE_GATE[commande]?.gates ?? []).filter((nom) => gates.some((g) => g.nom === nom && g.job === job))
-    const attendue = servies.length === 1 ? conditionDeSaut(servies[0]) : null
+    const attendue = servies.length ? conditionDeSautDe(servies) : null
     if (commande in CI_SEULEMENT_DE_GATE && attendue === null)
-      ecarts.push(`${job} / « ${commande} » : sert ${servies.length} gate(s) de son job (${servies.join(', ')}), il en faut une`)
+      ecarts.push(`${job} / « ${commande} » : ne sert aucune gate de son job`)
     else if (attendue === null ? /outputs\.(?:sautees|produit)/.test(si ?? '') : !(si ?? '').includes(attendue))
       ecarts.push(`${job} / « ${commande} » : \`if: ${si}\`, ${attendue ? `attendu « ${attendue} »` : 'aucune condition de classement attendue'}`)
   }

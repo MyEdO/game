@@ -26,8 +26,8 @@ import {
 import type { NomDIndividu } from '../engine/psych/ciblage';
 import type { ChampDeReserve } from '../engine/faits';
 import { CHAR_KEYS, CHAR_LABELS, LOCALISATIONS_DE_COUP, locationLabel, type CharKey, type Combatant, type Destinee, type HitLocation } from '../engine/types';
-import { caracInitiale, effectiveArmourAt, effectiveChar, forceDuPorteur } from '../engine/characteristics';
-import { effectiveMovement } from '../engine/encumbrance';
+import { caracInitiale, charModLines, effectiveArmourAt, effectiveChar, forceDuPorteur } from '../engine/characteristics';
+import { chargeSurLeMouvement, effectiveMovement } from '../engine/encumbrance';
 import { isVehicle } from '../engine/coque';
 import { isEngin } from '../engine/structures';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
@@ -58,9 +58,12 @@ import { cibleDuCodex, type CibleDuCompendium } from './codex/registry';
 import { armesDuCombattant } from './equipementDessine';
 import type { PlayerText } from '../i18n/playerText';
 
-/** Une Caractéristique : son abréviation, son nom, sa valeur effective (`effectiveChar`), son initiale et les points
- *  d'Augmentation qui s'y ajoutent (`charAdvances`). LDB 07 l.45 ; CRB 045 l.15 */
-export interface CaracteristiqueDeLaFiche { cle: CharKey; abrege: string; libelle: string; valeur: number; initiale: number; augmentations: number }
+/** Ce qui change une valeur de la fiche, nommé : la charge, un effet, un État. */
+export interface ModificateurDeLaFiche { libelle: string; valeur: number }
+
+/** Une Caractéristique : son abréviation, son nom, sa valeur effective (`effectiveChar`), son initiale, les points
+ *  d'Augmentation qui s'y ajoutent (`charAdvances`), et ce qui la change (`charModLines`). LDB 07 l.45 ; CRB 045 l.15 */
+export interface CaracteristiqueDeLaFiche { cle: CharKey; abrege: string; libelle: string; valeur: number; initiale: number; augmentations: number; modificateurs: ModificateurDeLaFiche[] }
 
 /** Ce que la fiche nomme d'une entrée du Codex : son nom tel que le joueur le lit, et l'entrée qu'il désigne, instance
  *  comprise (`cibleDuCodex`), `null` sans entrée au Codex. */
@@ -138,6 +141,9 @@ export interface FicheDuPorteur {
   /** Sa bourse (`bourseOf`). */
   bourse: Money;
   mouvement: number;
+  /** Le Mouvement de son profil, et ce que sa charge en ôte (`chargeSurLeMouvement`). */
+  mouvementDuProfil: number;
+  chargeSurLeMouvement: number;
   caracteristiques: CaracteristiqueDeLaFiche[];
   armes: ArmeDeLaFiche[];
   armure: ArmureDeLaFiche[];
@@ -277,8 +283,12 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     reserves: { progression: c.progression, fate: c.fate, fortune: c.fortune, resilience: c.resilience, resolve: c.resolve, fortuneDeBase: c.fortuneDeBase },
     bourse: bourseOf(c),
     mouvement: effectiveMovement(c),
+    mouvementDuProfil: c.movement,
+    chargeSurLeMouvement: chargeSurLeMouvement(c, cat),
     caracteristiques: CHAR_KEYS.map((cle) => {
-      return { cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: effectiveChar(c, cle, cat), initiale: caracInitiale(c, cle, cat), augmentations: c.charAdvances?.[cle] ?? 0 };
+      return { cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: effectiveChar(c, cle, cat), initiale: caracInitiale(c, cle, cat), augmentations: c.charAdvances?.[cle] ?? 0,
+        // Le profil des traits est déjà dans l'initiale (`baseWithTraits`).
+        modificateurs: charModLines(c, cle, cat).filter((l) => l.ref?.category !== 'traits').map((l) => ({ libelle: l.label, valeur: l.value })) };
     }),
     armes: [...armes.tenues.map((x) => x.arme), ...armes.rangees].map((w) => ({
       ...renvoyable('trappings', w.trappingId ?? w.builtinId, w.label, cat), valeur: testValue(c, attackTestOf(c, w, w.type, { cat }), undefined, cat), profil: profilDArme(w, force, cat),

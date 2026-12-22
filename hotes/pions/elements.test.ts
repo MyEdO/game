@@ -275,11 +275,11 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const e = ecran(o);
     const id = o.partie.etat().party[0].id;
     const objet = (uid: string) => o.partie.etat().party[0].items!.find((i) => i.uid === uid)!;
-    const geste = (gid: string) => e.racine.querySelector<HTMLElement>(`.ouvert [data-id="${gid}"]`);
+    const geste = (gid: string) => e.racine.querySelector<HTMLElement>(`.chose-ouverte [data-id="${gid}"]`);
     /** Ce que la possession ouverte est, ses faits, son nom au Compendium. */
-    const sous = () => e.racine.querySelector('.ouvert .sous-titre')?.textContent;
-    const faits = () => [...e.racine.querySelectorAll('.ouvert .faits .rub')].map((x) => x.textContent);
-    const renvoiAuCompendium = () => e.racine.querySelector<HTMLElement>('.ouvert [data-id="renvoi"]');
+    const sous = () => e.racine.querySelector('.chose-ouverte .sous-titre')?.textContent;
+    const faits = () => [...e.racine.querySelectorAll('.chose-ouverte .faits .rub')].map((x) => x.textContent);
+    const renvoiAuCompendium = () => e.racine.querySelector<HTMLElement>('.chose-ouverte [data-id="renvoi"]');
     /** Où la ligne de la possession `uid` la dit. */
     const ou = (uid: string) => e.racine.querySelector(`[data-id="possession/${uid}"] .raison`)?.textContent;
     /** La première possession de la fiche dont le geste `gid` se joue, choisie. */
@@ -332,7 +332,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
       const carac = e.jouant((j) => 'fiche' in j && j.fiche?.objet === 'carac/sociabilite')[0];
       e.cliquer(carac);
       expect(e.panneau(), 'la case pressée s’ouvre au volet').toEqual({ fiche: { porteur: heros.id, objet: 'carac/sociabilite' } });
-      e.cliquer(e.racine.querySelector<HTMLElement>('.colonne-du-volet .ouvert [data-id="augmenter"]'));
+      e.cliquer(e.racine.querySelector<HTMLElement>('.colonne-du-volet .chose-ouverte [data-id="augmenter"]'));
       expect([o.partie.etat().party[0].xp! < 10_000, o.partie.etat().party[0].charAdvances?.sociabilite ?? 0], 'augmentée, ses PX dépensés').toEqual([true, 5]);
       e.presser('section/competences');
       const xp = o.partie.etat().party[0].xp!;
@@ -357,7 +357,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
       e.cliquer(e.racine.querySelector<HTMLElement>('[data-place="identite-du-heros/profil"] [data-jeu]'));
       const ouverte = { fiche: { ...fiche.fiche, objet: 'profil/m' } };
       expect(e.panneau(), 'la puce s’ouvre au volet').toEqual(ouverte);
-      const auCodex = e.racine.querySelector<HTMLElement>('.colonne-du-volet .ouvert [data-id="renvoi"]')!;
+      const auCodex = e.racine.querySelector<HTMLElement>('.colonne-du-volet .chose-ouverte [data-id="renvoi"]')!;
       e.cliquer(auCodex);
       expect(e.panneau()).toMatchObject({ compendium: { fiche: ouverte.fiche } });
       expect(montree(), 'l’entrée de la puce').toBe(renvoi(auCodex).id);

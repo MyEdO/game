@@ -77,7 +77,7 @@ const RACINE = fileURLToPath(new URL('../..', import.meta.url))
  * Ce qui vit HORS de l'arbre n'est pas déclaré : `node_modules/.cache/…` est nommé par PID, et les
  * fixtures de test se fabriquent sous `os.tmpdir()`. `dist/` est ignoré par git mais un sous-dossier
  * qu'une gate lit se déclare : `dist/roguelite/` en `ecritFerme` de `roguelite:construire`, lu par
- * `roguelite:recette`, et `dist/lustrie/` en `ecritFerme` de `lustrie:construire`, lu par `lustrie:recette` ; le reste
+ * `roguelite:recette`, `dist/malepierre/` de même pour `malepierre:recette`, et `dist/lustrie/` en `ecritFerme` de `lustrie:construire`, lu par `lustrie:recette` ; le reste
  * de `dist/` n'est lu par aucune gate.
  *
  * `prerequis` (optionnel) dit ce que la gate exige d'AVOIR sous la racine pour mesurer quoi que ce
@@ -296,7 +296,7 @@ export const ECRIT_LU = {
   'test:corpus-isole': {
     ecrit: [],
     lit: LIT_DES_AUDITS,
-    raison: 'Les audits du dépôt réel joués sans concurrence lisent leurs corpus ; leurs mémos et copies restent sous un `mkdtempSync` d’os.tmpdir(), retiré en finally, et leurs stocks se lisent sans réécriture.',
+    raison: 'Les audits du dépôt réel joués sans concurrence lisent leurs corpus ; les mémos du périmètre (node_modules/.cache/perimetre) se lisent sans s’écrire, la dérivation pose son entrée et sa sortie sous un `mkdtempSync` d’os.tmpdir(), retiré en finally, et leurs stocks se lisent sans réécriture.',
   },
   'test:ops': {
     ecrit: [],
@@ -706,12 +706,24 @@ export const ECRIT_LU = {
     ecrit: [],
     ecritFerme: {
       'dist/malepierre/':
-        'la page du projet malepierre et ses feuilles sous la sortie ignorée par git, qu’aucune gate ne lit',
+        'la page du projet malepierre et ses feuilles sous la sortie ignorée par git ; sa seule gate lectrice, ' +
+        '`malepierre:recette`, le suit dans le job `roguelite-recette` de ci.yml, une SÉRIE',
     },
     ...lectureDesZones(['malepierre'], ['tsconfig.json', 'package.json', 'scripts/web/']),
     raison:
       'vite (scripts/web/construire-une-page.mjs, lu par projets/malepierre/construire.mjs, #5582, #5205) empaquette la façade du noyau du projet malepierre (`partie.ts`) et sa page, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/malepierre/ (`ecritFerme`)',
+  },
+  'malepierre:recette': {
+    ecrit: [],
+    ...lectureDesZones(['malepierre'], ['tsconfig.json', 'package.json', 'scripts/recette/']),
+    raison:
+      'La recette (scripts/recette/malepierre.mjs, #5742) prépare ses parties par la façade du noyau construite ' +
+      '(dist/malepierre/noyau.js) et les joue à la souris dans le navigateur épinglé (scripts/recette/navigateur.mjs, ' +
+      '#5010), installé hors de l’arbre sous PLAYWRIGHT_BROWSERS_PATH, un contexte neuf par partie, son profil sous ' +
+      'os.tmpdir(), la page servie par interception (`route`) ; elle n’écrit aucun fichier. Elle LIT dist/malepierre/, ' +
+      'absent d’un checkout propre : c’est l’`ecritFerme` de `malepierre:construire`, qui la précède dans le job ' +
+      '`roguelite-recette` de ci.yml, une SÉRIE',
   },
   'atelier-pnj:construire': {
     ecrit: [],

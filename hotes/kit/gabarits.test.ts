@@ -70,6 +70,17 @@ describe('le gabarit de la gestion', () => {
     expect(cadreAuRole(page, 'campagnes')).not.toBeNull();
   });
 
+  it('une liste toute fermée de la même raison la dit une fois au-dessus d’elle ; une entité offerte, ou deux raisons, ne disent rien (MyEdO/game#7400)', () => {
+    const pretire = (id: string, refus: string | null) => entite(`pretire/${id}`, id, [bouton(`recruter/${id}`, 'Recruter', { type: 'recruter', args: [id] }, refus), bouton(`voir/${id}`, 'Voir', { type: 'voir', args: [id] })]);
+    const dites = (...refus: (string | null)[]) => {
+      const colonne = cadreAuRole(poser({ ...ZONES, 'groupe.candidats': [], 'groupe.roster': [], 'groupe.pretires': refus.map((r, i) => pretire(`h${i}`, r)) }), 'colonne-gauche')!;
+      return [...colonne.querySelectorAll('.avertissement')].map((g) => [g.textContent, g.nextElementSibling?.getAttribute('data-id')]);
+    };
+    expect(dites('Héros de la 4e.', 'Héros de la 4e.')).toEqual([['Héros de la 4e.', 'pretire/h0']]);
+    expect(dites('Héros de la 4e.', null)).toEqual([]);
+    expect(dites('Héros de la 4e.', 'Le groupe est plein.')).toEqual([]);
+  });
+
   it('chaque cadre porte le ruban de la table et ses zones dans leur ordre', () => {
     const page = poser(ZONES);
     const colonne = cadreAuRole(page, 'colonne-gauche')!;
@@ -364,6 +375,18 @@ describe('le tour de combat (#5209, #5742, #7160)', () => {
     expect(barre.querySelector('[data-id="rapide/2"]')?.getAttribute('data-bulle')).toBe('Épuisé');
     expect(document.querySelectorAll('[data-id="fin-de-tour"]')).toHaveLength(1);
     expect(document.querySelector('#fin [data-id="fin-de-tour"]')).not.toBeNull();
+    document.body.replaceChildren();
+  });
+
+  it('un nom rapide long déborde près d’un court, et se coupe à sa case près d’un autre long', () => {
+    const rapide = (id: string, libelle: string) => ({ ...bouton(id, libelle, { suite: [] }), icone: 'repos/chope' });
+    document.body.innerHTML = monterLeGabarit('combat', {
+      'combat.actif': [entite('mira', 'Mira', [])], 'combat.offres': [],
+      'combat.rapides': ['Fléchette', 'Dôme', 'Libre', 'Brise-crâne', 'Pourfendeur', 'Dard'].map((n, k) => rapide('rapide/' + k, n)),
+      'combat.avis': [], 'combat.apercu': [], 'combat.ordre': [], 'combat.tour': [], 'journal.titre': [], 'journal.lignes': [],
+    }, DESSINS);
+    expect([...document.querySelectorAll('#rapides .case-r')].map((c) => c.classList.contains('serre')))
+      .toEqual([false, false, true, true, true, false]);
     document.body.replaceChildren();
   });
 });
