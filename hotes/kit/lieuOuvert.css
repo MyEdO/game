@@ -1,9 +1,7 @@
 /* Le lieu où le groupe se tient, hors interlude, sur sa carte plein écran. MyEdO/game#7025 */
 .lieu-ouvert .surface-de-l-ecran > .plan-de-la-carte > svg { pointer-events: none; }
-/* le cartouche se serre sur son nom, ses gestes à côté */
-.lieu-ouvert .place-cadre:has(> .de-titre) { justify-content: flex-start; }
+/* le cartouche se serre sur son nom */
 .lieu-ouvert .de-titre { flex: 0 1 auto; width: auto; }
-.lieu-ouvert .de-titre + .gestes { flex: none; align-self: center; }
 /* chaque cadre prend la hauteur de ce qu'il dit, sans dépasser sa place */
 .lieu-ouvert :is(.sur-place, .nouvelles > .cadre) { flex: 1; align-self: flex-start; max-height: 100%; }
 .lieu-ouvert .sur-place > .fond { gap: 7px; padding-top: 24px; }

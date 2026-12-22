@@ -197,7 +197,6 @@ import {
 import {
   entreeDeDonnee,
   entreeDeJalon,
-  ligneDeTexte,
   type Designe,
   type EntreeDuJournal,
   type SourceDuFait,
@@ -912,7 +911,7 @@ export interface OpsCtx {
   onPerteHorsCoup?: (cible: Combatant, perte: PerteHorsCoup, sortie: Applique) => number;
   /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : INFLIGE la Blessure critique de l'op
    *  `blessureCritique`. Sans crochet (moteur pur), l'op reste inerte. CRB 037 l.45 */
-  onBlessureCritique?: (cible: Combatant, lieu: Extract<GameOp, { op: 'blessureCritique' }>['lieu'], sortie: Applique) => void;
+  onBlessureCritique?: (cible: Combatant, blessure: Extract<GameOp, { op: 'blessureCritique' }>, sortie: Applique) => void;
   /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : OUVRE à la porte le Test que la règle
    *  `source` impose à `cible`. CRB 037 l.45 */
   onTestImpose?: (cible: Combatant, epreuve: FlowTestNode, source: EffectSource) => void;
@@ -1053,17 +1052,12 @@ export function messageRecurrenceHorloge(id: string): string {
   return t('op.err.recurrenceHorloge', { id });
 }
 
-const REFUS_SANS_DUREE = { condition: 'op.err.porteSansDuree', grantSymptom: 'op.err.octroiSansDuree', intoxicate: 'op.err.ivreSansDuree', rachat: 'op.err.rachatSansEcheance' } as const;
-
-/** Message du refus « porté sans durée » d'un État porté (#1695), d'un symptôme octroyé sans maladie ou d'un Ivre d'emblée, ou d'un rachat sans échéance d'horloge — rendu au PARSE du
- *  document de Sort (`data/schemas/defs/spells.ts`, quand l'op n'a pas de durée propre et que la Durée du sort est
- *  instantanée ou absente) et à l'application (`ligneDeRefusSansDuree`), mot pour mot. Jumeau de ci-dessus. */
-export function messagePorteSansDuree(op: keyof typeof REFUS_SANS_DUREE, id: string): string {
-  return t(REFUS_SANS_DUREE[op], { id });
+/** La durée de ce que l'op `o` porte, la sienne ou celle de sa source : la grammaire en exige une (`refusSansDuree`,
+ *  `data/schemas/grammaire/mecanique.ts`). #1695 ; #6723 */
+function dureePortee(o: OpDuree & { op: string }, ctx: OpsCtx, sujets: SujetsDeFormule): Duration {
+  const duree = durationFromOp(o, ctx, sujets);
+  return garanti(duree.scale === 'permanent' ? undefined : duree, o.op, 'durée de l’op ou de sa source');
 }
-
-/** La ligne de journal du refus d'une op `op` portée sans durée (`durationFromOp` rend `permanent`) : aucun effet posé. */
-const ligneDeRefusSansDuree = (op: keyof typeof REFUS_SANS_DUREE, id: string): EntreeDuJournal => ligneDeTexte(messagePorteSansDuree(op, id));
 
 /** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`),
  *  Flow d'expiration (`flowAtExpiry`), effets déclenchés (`effects`) ou Flow à jouer pour s'en remettre (`rachat`). Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
@@ -1302,6 +1296,8 @@ export type RaisonSansObjet =
   | { op: 'manann' }
   /** La route n'a aucune rencontre d'embuscade. */
   | { op: 'embuscadeDeRoute' }
+  /** Le navire n'est à quai dans aucun port, ou la carte n'en montre aucun autre. MDG 15 l.253-263 */
+  | { op: 'marcheDuPort'; cause: 'horsPort' | 'sansAutrePort' }
   /** Le péril `peril` évité par le modificateur du navire `evitePar` (sans id, `engine/seaVoyage.ts`). MDG 15 l.229 */
   | { op: 'perilDeMer'; peril: string; evitePar: PlayerText }
   /** Le navire hostile ne juge pas le navire de campagne vulnérable, et passe son chemin. MDG 15 l.150-151, l.171-173 */
@@ -1334,6 +1330,8 @@ export type RaisonSansObjet =
   | { motif: 'zoneSansPlace' }
   /** Aucune case libre pour l'invocation. */
   | { motif: 'invocationSansCase' }
+  /** Une invocation sans rencontre où entrer. #6387 */
+  | { motif: 'invocationHorsRencontre' }
   /** L'invocation de `invoque` dont le nombre tombe à zéro. DSLF 060 l.23 */
   | { motif: 'invocationSansRenfort'; invoque: string }
   /** Aucune personne à désigner. */
@@ -1346,10 +1344,16 @@ export type RaisonSansObjet =
   | { motif: 'sansVolontaire' }
   /** Aucune cargaison à piller. */
   | { motif: 'pillageSansCargaison' }
+  /** Le barreur qui a la Compétence de Navigation franchit le `peril` sans Test. MSRC 07 l.136 */
+  | { motif: 'passageConnu'; peril: string }
   /** Le navire est déjà au pire niveau de salissures. MDG 13 l.148 */
   | { motif: 'salissuresAuPire'; niveau: number }
   /** Aucun événement ne ponctionne les bourses. */
   | { motif: 'bourseIntacte' }
+  /** Le titulaire de l'Activité `activite` a souffert d'un État Exténué pendant l'Étape. EDOC 08 l.176 */
+  | { motif: 'extenuePendantLEtape'; activite: string }
+  /** Aucun autre marché connu, ou une rumeur déjà entendue. MSRC 13 l.180 */
+  | { motif: 'sansRumeurNeuve' }
   /** Le sort tombe sur un marin sans fiche. */
   | { motif: 'marinSansFiche' }
   /** La chute ramenée à 0 m. */
@@ -1692,16 +1696,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           // à défaut ce que le contexte déclare. L'op passive porte la valeur RÉSOLUE ; le pion, sa durée
           // et son retrait sont l'affaire de la réconciliation (`syncDerivedConditions`, fin d'`applyOps`)
           // — qui pousse AUSSI la ligne de journal et la notification de l'État.
-          const duree = durationFromOp(o, ctx, sujets);
-          if (duree.scale === 'permanent') {
-            // « Porté » sans source DATÉE n'a aucun sens : le pion serait PERMANENT, anonyme et hors de
-            // portée de la Détermination. REFUS journalisé, aucun effet posé : une donnée fautive se VOIT au
-            // journal, elle ne tue pas l'incantation en cours.
-            lines.push(ligneDeRefusSansDuree('condition', id));
-            break;
-          }
           target.activeEffects = [...(target.activeEffects ?? []), {
-            label: ctx.label ?? libelleDeRef('etats', { id }, undefined, cat), bonus: 0, duration: duree,
+            label: ctx.label ?? libelleDeRef('etats', { id }, undefined, cat), bonus: 0, duration: dureePortee(o, ctx, sujets),
             passive: [{ op: 'condition', id: o.id, value: v, ...(o.resolveWindow ? { resolveWindow: o.resolveWindow } : {}) }],
           }];
           break;
@@ -2089,7 +2085,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         fateSaveOrDie(target, causeDuDecesDe(ctx.source), auteur, ctx.round != null, sortie, cat);
         break;
       }
-      case 'blessureCritique': ctx.onBlessureCritique?.(target, o.lieu, sortie); break;
+      case 'blessureCritique': ctx.onBlessureCritique?.(target, o, sortie); break;
       case 'cureCriticalWound': {
         const n = Math.max(0, (o.count ?? 1) + slBonus(ctx, o.countPerSL));
         absorber(cureCriticalWounds(target, n, cat));
@@ -2360,11 +2356,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           break;
         }
         // CRB 040 l.7 ; CRB 039 l.197
-        const duree = durationFromOp(o, ctx, sujets);
-        if (duree.scale === 'permanent') {
-          lines.push(ligneDeRefusSansDuree('grantSymptom', o.symptom.id));
-          break;
-        }
+        const duree = dureePortee(o, ctx, sujets);
         const origine = sourceDuCtx(ctx);
         const memeOrigine = (e: ActiveEffect) => e.grantedSymptom?.symptomId === o.symptom.id && e.source?.kind === origine?.kind && e.source?.id === origine?.id;
         if ((target.activeEffects ?? []).some(memeOrigine)) break;
@@ -2446,8 +2438,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'rachat': {
         const duree = durationFromCtx(ctx);
-        if (duree.scale !== 'clock') lines.push(ligneDeRefusSansDuree('rachat', nomDeSource(ctx)));
-        else poserUnPorteur(target, { rachat: { flow: o.flow, minutes: o.minutes } }, ctx, duree);
+        poserUnPorteur(target, { rachat: { flow: o.flow, minutes: o.minutes } }, ctx, garanti(duree.scale === 'clock' ? duree : undefined, 'rachat', 'échéance d’horloge de la source'));
         break;
       }
       case 'fermerLeRachat': {
@@ -3125,11 +3116,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'intoxicate': {
         // LDB 09 l.475 ; CRB 028 l.212-214
         const de = lecteurDe(iOp, desDeclaresDe(o, target, ctx));
-        const duree = o.ivre ? durationFromOp(o, ctx, sujets) : undefined;
-        if (duree?.scale === 'permanent') {
-          lines.push(ligneDeRefusSansDuree('intoxicate', EFFET_D_IVRESSE));
-          break;
-        }
+        const duree = o.ivre ? dureePortee(o, ctx, sujets) : undefined;
         const bu = boire(target, o, { sl: ctx.sl, now: ctx.now ?? 0, de: () => de('ivresse'), duree }, sortie, cat);
         if (!bu) break;
         // Les ops de la rangée tirée et `tantQuIvre`, sous l'échéance de l'effet d'ivresse et marquées comme lui.

@@ -8,7 +8,7 @@ import { BARGE, bargeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { buildScene } from './mapSpec';
 import { sceneEnJeu } from './lisiere';
 import { pontsAuContact, provenanceDesNavires } from './planDeNavire';
-import { capterLeJournal, capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -31,6 +31,7 @@ import type { Get } from './flowTypes';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { draineCascade } from './cascade.testkit';
+import { capterLeJournal } from '../hote/journal.testkit';
 
 const CAT = catalogueAvec({ 'vehicles.json': [bargeDuLivreDeTest()] });
 const PONT = 1;

@@ -591,7 +591,7 @@ export interface ZonesDeLEditeur {
    * sens, `orienterRoute`) ; son formulaire tiré du schéma ; la supprimer.
    *
    * Le narratif ouvert, sans sélection : le formulaire tiré du schéma de son porteur singulier (`{ sorte: 'narratif',
-   * id: 'narratif' }`), son ouverture et sa clôture. D'une entrée d'un registre créable du narratif : le formulaire qui
+   * id: 'narratif' }`), son ouverture. D'une entrée d'un registre créable du narratif : le formulaire qui
    * la renomme, de son identifiant ; d'un état, sa forme, `etat/forme/<forme>` pour chacune de `FORMES_D_ETAT`, la
    * courante pressée, `{ geste: 'forme', kind }`, qui pose la forme neuve (`formeNeuve`), refusé avec sa raison tant
    * qu'une référence le désigne ou qu'il porte une identité (`refusDeForme`) ; d'un indice, pour chacun de ses stades,

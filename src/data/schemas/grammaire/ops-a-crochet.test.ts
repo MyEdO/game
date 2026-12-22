@@ -14,7 +14,8 @@
  *  - `teleport` (`teleportations`, #5698) : sort, dont le tour du lanceur garde ouvert le choix de la case d'arrivée ;
  *  - `chain` (`rebonds`, #5698) : sort, que `applyCast` lit à la touche d'un Projectile magique.
  * Tout autre conteneur la refuse au parse, nommément. Un témoin par conteneur, avec son contrôle positif.
- * La fin d'un sort (`atExpiry`, #6043) ne s'écrit que dans un sort qui dure.
+ * La fin d'un sort (`atExpiry`, #6043) ne s'écrit que dans un sort qui dure, et ce qu'une op porte sans durée propre
+ * (`dureeDeLaSource`, #6723) dans une source qui la donne.
  */
 import { describe, expect, it } from 'vitest';
 import { executeesDe, flowSchema, passifsDe } from './mecanique';
@@ -22,6 +23,7 @@ import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/e
 import { rangee, schema as tablesSchema } from '../defs/tables';
 import { schema as psychologiesSchema } from '../defs/psychology';
 import { entree as sortEntree } from '../defs/spells';
+import { schema as trappingsSchema } from '../defs/trappings';
 import { noeudDuChamp } from '../validate';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueAvec } from '../../catalogueAvec.testkit';
@@ -341,5 +343,50 @@ describe('#6043 — la fin d’un sort (`atExpiry`) ne s’écrit que dans un so
 
   it('un sort instantané : refusé', () => {
     expect(fautes(sortEntree, sort({ kind: 'instant' }))).toEqual(['effects op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.']);
+  });
+});
+
+describe('#6723 — ce qu’une op porte a une durée, de l’op ou de sa source', () => {
+  const PORTEES = [
+    ['un État porté', { op: 'condition', id: { id: 'sonne' }, carried: true }],
+    ['un symptôme octroyé sans maladie', { op: 'grantSymptom', symptom: { id: 'nausee' } }],
+    ['une Ivresse d’emblée', { op: 'intoxicate', ivre: true }],
+  ] as const;
+  const RACHAT = { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'Démangeaison' }, reussite: effet([JOUEE], 'target'), echec: { kind: 'sequence', etapes: [] } };
+  const source = { book: 'livre-de-base', page: 1 };
+  const refusee = (chemin: string) => [expect.stringMatching(new RegExp(`^${chemin}.*exige une durée`))];
+  const sort = (duration: unknown, op: unknown, variants?: unknown) => ({
+    id: 'sort-de-la-fixture-6723', type: 'spells', label: 'Sort', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
+    range: { kind: 'self' }, target: { kind: 'count', n: 1 }, duration, desc: 'Texte.', source, effects: effet([op], 'target'), ...(variants ? { variants } : {}),
+  });
+  const potion = (over: object) => [{ id: 'potion-de-la-fixture-6723', type: 'trappings', label: 'Potion', accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source, ...over }];
+
+  it.each(PORTEES)('%s sans durée : refusé d’un Flow de scène et d’une rangée de table, admis avec la sienne', (_cas, op) => {
+    expect(fautes(sceneFlowSchema, effet([op], 'groupe'))).toEqual(refusee('effet.ops.0'));
+    expect(fautes(rangee, { min: 1, max: 10, ops: [op] })).toEqual(refusee('ops.0'));
+    expect(fautes(sceneFlowSchema, effet([{ ...op, durationMinutes: 10 }], 'groupe'))).toEqual([]);
+  });
+
+  it.each(PORTEES)('%s sans durée, dans un Sort : la Durée du Sort la donne, sauf instantanée, spéciale ou absente, variante comprise', (_cas, op) => {
+    expect(fautes(sortEntree, sort({ kind: 'rounds', value: 3 }, op))).toEqual([]);
+    for (const duration of [{ kind: 'instant' }, { kind: 'special', text: 'Spéciale.' }, null]) expect(fautes(sortEntree, sort(duration, op))).toEqual(refusee('effects'));
+    expect(fautes(sortEntree, sort({ kind: 'rounds', value: 3 }, op, [{ when: { coeur: '5e' }, source, duration: { kind: 'instant' } }]))).toEqual(refusee('variants.0.effects'));
+  });
+
+  it.each(PORTEES)('%s sans durée, dans un consommable : `consumableDuration` la donne, variante comprise', (_cas, op) => {
+    const consumable = effet([op], 'caster');
+    expect(fautes(trappingsSchema, potion({ consumable, consumableDuration: { hours: 1 } }))).toEqual([]);
+    expect(fautes(trappingsSchema, potion({ consumable }))).toEqual(refusee('0.consumable'));
+    expect(fautes(trappingsSchema, potion({ variants: [{ when: { coeur: '5e' }, source, consumable }] }))).toEqual(refusee('0.variants.0.consumable'));
+  });
+
+  it.each([...PORTEES, ['un rachat', { op: 'rachat', minutes: 10, flow: RACHAT }]] as const)('%s sans durée, dans une op différée de consommable : sa durée (`forMinutes`) la donne', (_cas, op) => {
+    const differee = (duree: object) => effet([{ op: 'delayed', afterMinutes: 5, ...duree, ops: [op] }], 'caster');
+    expect(fautes(trappingsSchema, potion({ consumable: differee({ forMinutes: 40 }) }))).toEqual([]);
+    expect(fautes(trappingsSchema, potion({ consumable: differee({}) }))).toEqual(refusee('0.consumable'));
+  });
+
+  it('une durée de consommable sans aucune composante est refusée', () => {
+    expect(fautes(trappingsSchema, potion({ consumable: effet([JOUEE], 'caster'), consumableDuration: {} }))).toEqual([expect.stringContaining('0.consumableDuration')]);
   });
 });

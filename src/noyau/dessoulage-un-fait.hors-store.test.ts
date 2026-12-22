@@ -14,8 +14,7 @@ import { applyOps } from '../engine/ops';
 import { nomDe } from '../engine/nom';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { ligneDeTexte } from '../engine/journal';
-import { t } from '../i18n';
+import { dePoseDe } from '../engine/journal.testkit';
 import { drunkPenalty } from '../engine/drunkenness';
 import { stacks } from '../engine/conditions';
 
@@ -56,7 +55,7 @@ describe('la rangée de Dessoûlage fixe l’échéance de l’ivresse et la dit
     const entrees = capterLesEntrees(banc);
     avanceEtapeCascade(banc.getState, (_etape, rangee) => (rangee ? 1 : undefined));
     expect(entrees).toEqual([
-      ligneDeTexte(t('roll.dieFixedBy', { name: nomDe(h), de: 'd100', n: 1 })),
+      dePoseDe(nomDe(h), 1),
       { sorte: 'fait', fait: { genre: 'ivresse', cible: 'h1', camp: 'groupe', valeur: -1, duree: { minutes: 420 } }, nom: nomDe(h) },
     ]);
     const lu = () => banc.getState().party[0];

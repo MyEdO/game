@@ -908,12 +908,11 @@ function travelEntryItem(e: RangeeDeVoyage, de: DeDeTable, cat: Catalogue): Code
   return depuisEnveloppe(e, { sub: bandeAuDe(de, e.min, e.max) }, cat);
 }
 
-/** Item Codex d'un Problème de véhicule : la rangée de voyage, ses Dégâts du véhicule et son effet sur les occupants. */
+/** Item Codex d'un Problème de véhicule : la rangée de voyage, son effet sur le véhicule et sur les occupants. */
 function problemeDeVehiculeItem(e: ProblemeDeVehicule, de: DeDeTable, cat: Catalogue): CodexItem {
   return {
     ...travelEntryItem(e, de, cat),
-    meta: facts(fact(tr('codex.fiche.degatsVehicule'), e.vehicleWounds ? formatDice(e.vehicleWounds.dice) : null)),
-    sections: sections(passiveSection(e.occupantOps, tr('codex.fiche.effetSurLesOccupants'), cat)),
+    sections: sections(passiveSection(e.vehicleOps, tr('codex.fiche.effetSurLeVehicule'), cat), passiveSection(e.occupantOps, tr('codex.fiche.effetSurLesOccupants'), cat)),
   };
 }
 

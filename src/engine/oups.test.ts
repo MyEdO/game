@@ -92,13 +92,13 @@ describe('incidentDeTir (LDB 14 l.19, l.34)', () => {
       'oups.json': CAT['oups.json'],
       'qualities.json': [qualite],
     });
-    const incident = { roll: 44, kind: 'misfire', label: 'Incident de test', explosion: { dr: 4 } };
+    const incident = { id: 'incident-de-test', roll: 44, kind: 'misfire', label: 'Incident de test', explosion: { dr: 4 } };
     expect([a, b, a].map((cat) => incidentDeTir(arme, 44, cat))).toEqual([incident, null, incident]);
   });
 
   it('arme à poudre, Maladresse paire (00, 22, 44, 66, 88) → raté d’allumage, porté par CE jet', () => {
     for (const jet of [100, 22, 44, 66, 88]) {
-      expect(incidentDeTir(pistol, jet, CAT), `jet ${jet}`).toEqual({ roll: jet, kind: 'misfire', label: 'Incident de test', explosion: { dr: jet % 10 } });
+      expect(incidentDeTir(pistol, jet, CAT), `jet ${jet}`).toEqual({ id: 'incident-de-test', roll: jet, kind: 'misfire', label: 'Incident de test', explosion: { dr: jet % 10 } });
     }
   });
   it('arme à poudre, Maladresse impaire (11, 33, 55, 77, 99) → jamais d’Incident : le Tableau des Oups !', () => {
@@ -127,8 +127,8 @@ describe('incidentDeTir au cœur 5e (CRB 036 l.102-113)', () => {
     expect(Object.keys(vus)).toHaveLength(10);
     for (const [roll, r] of Object.entries(vus)) {
       expect(r).toEqual(Number(roll) >= 9
-        ? { roll: Number(roll), kind: 'misfire', label: EXPLOSION_DE_TEST, explosion: { dr: 0 } }
-        : { roll: Number(roll), kind: 'misfire', label: RATE_DE_TEST });
+        ? { id: 'explosion-de-test', roll: Number(roll), kind: 'misfire', label: EXPLOSION_DE_TEST, explosion: { dr: 0 } }
+        : { id: 'rate-de-test', roll: Number(roll), kind: 'misfire', label: RATE_DE_TEST });
     }
   });
 });

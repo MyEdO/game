@@ -18,6 +18,8 @@ import { navireVise } from './navireOps';
 import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { fromBrass, PA_PER_CO, toBrass, toMoney } from '../engine/money';
 import { redigerLEntree } from '../hote/journal';
+import { dePoseDe } from '../engine/journal.testkit';
+import { nomDe } from '../engine/nom';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -142,8 +144,8 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
     const coque = garanti(navireVise(get()), NAVIRE_DE_TEST, 'navire du port de test').coque;
     const objet = { id: 'bois-mer', nom: garanti(findCargoById('bois-mer', get().catalogue), 'bois-mer', 'cargaison achetée').label };
     const source = { libelle: t('port.actionBuy') };
-    expect(redigerLEntree(entrees[0])).toContain(`d100 à ${de}.`);
-    expect(entrees.slice(1)).toEqual([
+    expect(entrees).toEqual([
+      { ...dePoseDe(nomDe(H), de), deFixe: true },
       { ...entreeDeFait(coque, faitDeChargement(coque, 'cargaison', 20, 40, { objet }), source), deFixe: true },
       { ...entreeDeFait(H, faitDArgent(H, -toBrass(vers)), source), deFixe: true },
       { ...entreeDeFait(H, faitDePrix(H, -10, 'achat', { de: avant, vers })), deFixe: true },
@@ -167,8 +169,9 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
     const coque = garanti(navireVise(get()), NAVIRE_DE_TEST, 'navire du port de test').coque;
     const objet = { id: 'bois-mer', nom: garanti(findCargoById('bois-mer', get().catalogue), 'bois-mer', 'cargaison vendue').label };
     const source = { libelle: t('port.actionSell') };
-    expect(entrees.slice(0, 2).map(redigerLEntree)).toEqual([expect.stringContaining('d100 à 1.'), expect.stringContaining(`${H.label} : d100 à 1.`)]);
-    expect(entrees.slice(2)).toEqual([
+    expect(entrees).toEqual([
+      { ...dePoseDe(null, 1), deFixe: true },
+      { ...dePoseDe(nomDe(H), 1), deFixe: true },
       { ...entreeDeFait(H, faitDePrix(H, 20, 'vente', { de: avant, vers })), deFixe: true },
       { ...entreeDeFait(coque, faitDeChargement(coque, 'cargaison', -20, 0, { objet }), source), deFixe: true },
       { ...entreeDeFait(H, faitDArgent(H, toBrass(vers)), source), deFixe: true },

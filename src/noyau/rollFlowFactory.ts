@@ -19,13 +19,7 @@
  * générés ici — câblés dans le store sous des noms `*Roll`/`*Reroll`/… que le test statique
  * `roll-modal-invariant.hors-store.test.ts` continue de vérifier.
  */
-import { nommerLesDes, type DiceSpec } from '../engine/dice';
-import {
-  ligneDeTexte,
-  type EntreeDuJournal,
-  type FermetureDuJet,
-  type RaisonDuRefus,
-} from '../engine/journal';
+import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -40,6 +34,8 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { chanceInterdite } from '../engine/skills';
 import { availableResistance, markResistanceUsed, resistanceForcedSL, resistanceImproves, type MenaceId } from '../engine/menace';
 import { consommerLaRelance, freeRerollOf } from '../engine/activeFlags';
+import { finDEffet } from '../engine/conditions';
+import type { DiceSpec } from '../engine/dice';
 import { touchActors } from './combatOrParty';
 import { journaliser } from './combatLog';
 import { surfaceOf } from './rollSeam';
@@ -82,7 +78,6 @@ import { canFixDie, influencesLocally } from './netOwnership';
 import { VERBES_DE_JET, type RollVerb } from './flowVerbs';
 import { tableTotale } from '../lib/tableTotale';
 import { garanti } from '../lib/garanti';
-import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { valeurDeLaReserve, varierLaReserve, type ReserveVariee } from '../engine/talentEffects';
 import { entreeDeFait, type Applique, type FaitDeReserve } from '../engine/faits';
@@ -273,11 +268,8 @@ export interface ForcedPick {
   base?: number;
   /** Le double (11) a un effet (Coup/Incantation Critique) → bouton « 11 · Critique ». */
   critable?: boolean;
-  /** FACES du dé quand ce n'est pas un d100 (dé de lot d'étal : d10…). Le champ s'y borne — sans quoi
-   *  il accepterait un 73 sur un dé à 10 faces et afficherait une valeur intirable. */
-  max?: number;
-  /** Les dés du tirage, quand ce n'est pas un d100 : la pose les nomme au journal. */
-  spec?: DiceSpec;
+  /** Les dés du jet ; absent : un d100. */
+  des?: Pick<DiceSpec, 'n' | 'sides'>;
 }
 
 /** Dé LU sur un jet posé (`TestResult`, `RollBreakdown`, ou sa projection stockée) : la cible d'un dé qui le remplace
@@ -592,8 +584,8 @@ export function opReroll<P extends PendingBase>(
   const patch = reresolve();
   if (!patch) return;
   if (free) {
-    const label = consommerLaRelance(actor, competenceDuTest(teste), failed);
-    get().ecrireAuJournal(ligneDeTexte(t('roll.freeReroll', { name: nomDe(actor), src: label ?? t('roll.blessingFallback') })));
+    const consommee = garanti(consommerLaRelance(actor, competenceDuTest(teste), failed), actor.id, 'relance gratuite');
+    journaliser(get, set, [finDEffet(actor, consommee)], 'information', { actorId: actor.id });
     commit(patch, { rerolled: true, touch: true });
     return;
   }
@@ -649,12 +641,6 @@ function opResist<P extends PendingBase>(
   commit(patch, { touch: true, depense: () => markResistanceUsed(actor, spec) });
 }
 
-/** La pose d'un dé à son naturel `n` par `actor`, au journal, sous le nom du dé : un d100 sans `spec`. */
-const ligneDuDePose = (actor: Combatant | undefined, n: number, spec: DiceSpec = { n: 1, sides: 100 }): EntreeDuJournal => {
-  const de = nommerLesDes(spec);
-  return ligneDeTexte(actor ? t('roll.dieFixedBy', { name: nomDe(actor), de, n }) : t('roll.dieFixed', { de, n }));
-};
-
 /**
  * Dé CHOISI d'un jet, trois provenances : la réussite forcée (slot `forcee`, le point déjà dépensé par
  * `forcerLaReussite`), le dé fixé de l'option de confort « Dés fixés » (`fixed`), la cible sans défense
@@ -664,9 +650,9 @@ const ligneDuDePose = (actor: Combatant | undefined, n: number, spec: DiceSpec =
  */
 function opSetForcedRoll<P extends PendingBase>(
   roll: number, resolveChosen: (roll: number) => Partial<P> | null, commit: Commit<P>,
-  fixed = false,
+  fixed = false, des?: ForcedPick['des'],
 ): boolean {
-  const chosen = fixed ? clampFixedRoll(roll) : Math.floor(roll);
+  const chosen = fixed ? clampFixedRoll(roll, des && des.n * des.sides) : Math.floor(roll);
   if (chosen < 1) return false;
   const patch = resolveChosen(chosen);
   if (!patch) return false;
@@ -1059,12 +1045,12 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         const tr = jet ? reussiteForcee(r, cur.cible, Math.max(nat.sl, floor), cur.base, policy) : nat;
         return (spec.die?.resilience ?? dieWrite)(s, loc.slot, actor, get, tr, p);
       };
-      if (!opSetForcedRoll(roll, resolveChosen, loc.commit, fixed) || !fixed) return;
+      if (!opSetForcedRoll(roll, resolveChosen, loc.commit, fixed, dieRead?.(loc.slot, actor, p, s)?.des) || !fixed) return;
       // Journal : la valeur RÉELLEMENT APPLIQUÉE, relue sur le slot FRAIS par le même `picker` qui dit où
       // vit le dé — jamais la valeur saisie (le résolveur peut en appliquer une autre).
       const fresh = handlers.slotOf(get, pid);
-      const pose = fresh ? handlers.picker?.(fresh, actor, get()) : undefined;
-      if (pose) journaliser(get, set, [ligneDuDePose(actor, pose.roll, pose.spec)], 'information', { actorId: actor?.id });
+      const pose = fresh ? handlers.picker?.(fresh, actor, get()) : null;
+      if (pose) journaliser(get, set, [{ sorte: 'dePose', nom: actor ? nomDe(actor) : null, des: pose.des ?? { n: 1, sides: 100 }, roll: pose.roll }], 'information', { actorId: actor?.id });
     },
     resister(get, set, pid) {
       if (!spec.caps?.resister) return;

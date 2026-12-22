@@ -375,6 +375,8 @@ export function aaDeathByCriticalCount(inconscient: boolean, wounds: number, cri
 export interface OptionsCritique {
   /** PB perdus au-delà des PB courants : LDB 18 l.17 ; AA 07 l.36. */
   overkill?: number;
+  /** Ce que la règle qui impose la Blessure ajoute au jet du tableau. AA 12 l.57 */
+  severite?: number;
   /**
    * Dé de sévérité INJECTÉ (dé de l'étape à table, dé posé, test) : c'est le dé NATUREL — le
    * modificateur de sévérité du jeu reste appliqué ICI, comme sur un dé tiré. Un dé de sévérité tiré deux fois
@@ -416,14 +418,14 @@ export function resolveCritique(
   options: OptionsCritique = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): CriticalResolved {
-  const { overkill = 0, forcedRoll, modeDeTouche } = options;
+  const { overkill = 0, severite = 0, forcedRoll, modeDeTouche } = options;
   const regime = REGIMES_DE_CRITIQUE[jeu];
   const be = bonus(effectiveChar(target, 'endurance', cat));
   const table = critTableKeyFor(location);
   const rangees = critTableRows(jeu, table, cat);
   const designeeParLeMode = modeDeTouche && garanti(rangees.find((r) => r.modeDeTouche === modeDeTouche), `${jeu}/${table}`, `rangée du mode de touche ${modeDeTouche}`);
   const raw = designeeParLeMode ? undefined : forcedRoll ?? lancerDuTableau(jeu, location, rng, cat);
-  const roll = designeeParLeMode ? designeeParLeMode.min : Math.max(1, (raw ?? 0) + regime.severite(target, overkill, cat));
+  const roll = designeeParLeMode ? designeeParLeMode.min : Math.max(1, (raw ?? 0) + regime.severite(target, overkill, cat) + severite);
   const entry = structuredClone(designeeParLeMode ?? findTableEntry(rangees, roll)); // LDB 76 l.21 ; #2097
   const localisationEffets = entry.membreAleatoire === 'bras' ? tirerLeBras(target, rng, cat) : undefined;
   // Sans membre possible, la colonne des PB reste due. CRB 038 l.72+160

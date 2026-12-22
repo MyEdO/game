@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
-import { catalogEntryOf } from './merchantFlow';
+import { catalogEntryOf } from '../engine/articles';
 import { toBrass } from '../engine/money';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';

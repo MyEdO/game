@@ -9,9 +9,8 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { enumNomme, formulaSchema, formuleSansTirageSchema, maisonSchema } from '../grammaire/valeurs';
-import { conditionSchema, mecaniqueDe, sujetDuJetSchema } from '../grammaire/mecanique';
+import { conditionSchema, mecaniqueDe, portesSansDuree, sujetDuJetSchema } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
-import { messagePorteSansDuree } from '../../../engine/ops';
 import { isEffectOp, isFlowNode, walkFlow, type Flow } from '../../../engine/flowCore';
 
 export const file = 'spells.json';
@@ -197,6 +196,7 @@ const champs = {
     poussees: 'admis',
     teleportations: 'admis',
     rebonds: 'admis',
+    dureeDeLaSource: 'admis',
   }).flow
     .superRefine((v, ctx) => { if (isFlowNode(v)) refuserLesOpsDuLancerHorsDuLanceur(v, ctx); }).optional(),
 };
@@ -249,7 +249,8 @@ const doc = document(
     /** LDB 48 l.495 */
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const e = v as { target?: z.output<typeof spellTargetSchema> | null; duration?: { kind?: string } | null; effects?: unknown };
+        type Duree = { duration?: { kind?: string } | null; effects?: unknown };
+        const e = v as Duree & { target?: z.output<typeof spellTargetSchema> | null; variants?: Duree[] };
         if ((v as { breathType?: unknown }).breathType !== undefined && !(v as { breathAttack?: true }).breathAttack) {
           ctx.addIssue({ code: 'custom', path: ['breathType'], message: 'un Type de Souffle fixé exige un Sort Souffle (« breathAttack »).' });
         }
@@ -269,14 +270,15 @@ const doc = document(
         if (!(v as { missile?: boolean }).missile && !opsRetenues(e.effects, (n) => n.op === 'chain').next().done) {
           ctx.addIssue({ code: 'custom', path: ['effects'], message: 'op « chain » : le rebond est celui d’un Projectile magique (« missile »).' });
         }
-        if (e.duration != null && e.duration.kind !== 'instant') return;
-        // #6043
-        if (!opsRetenues(e.effects, (n) => n.op === 'atExpiry').next().done) ctx.addIssue({ code: 'custom', path: ['effects'], message: 'op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.' });
-        // LRCC 23 l.245
-        if (!opsRetenues(e.effects, (n) => n.op === 'effetsDeclenches').next().done) ctx.addIssue({ code: 'custom', path: ['effects'], message: 'op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment.' });
-        // #1695
-        for (const op of opsRetenues(e.effects, (n) => n.op === 'condition' && n.carried === true && n.durationRounds == null)) {
-          ctx.addIssue({ code: 'custom', path: ['effects'], message: messagePorteSansDuree('condition', String((op.id as { id?: unknown }).id)) });
+        for (const forme of [{ ...e, chemin: [] }, ...(e.variants ?? []).map((variante, i) => ({ duration: e.duration, effects: e.effects, ...variante, chemin: ['variants', i] }))]) {
+          if (forme.duration != null && forme.duration.kind !== 'instant' && forme.duration.kind !== 'special') continue;
+          const refuser = (message: string) => ctx.addIssue({ code: 'custom', path: [...forme.chemin, 'effects'], message });
+          // #6043
+          if (!opsRetenues(forme.effects, (n) => n.op === 'atExpiry').next().done) refuser('op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.');
+          // LRCC 23 l.245
+          if (!opsRetenues(forme.effects, (n) => n.op === 'effetsDeclenches').next().done) refuser('op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment.');
+          // #1695 ; #6723
+          for (const message of portesSansDuree(forme.effects)) refuser(message);
         }
       }),
   },

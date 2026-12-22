@@ -51,7 +51,7 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { deFixe } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { deDeLaTableTiree } from '../engine/tables';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
@@ -303,7 +303,6 @@ describe('#1426 — le flux RNG de la vente terrestre ne dépend pas de l’opti
     // Graine 3 : le 1ᵉʳ dé d'acheteur RATE, le 2ᵉ passe sur la moitié du lot — donc la BRANCHE de
     // reprise est jouée, puis la valeur et le jet du marchand à l'ouverture du Marchandage, et le jet du
     // marchandeur à son lancer, dans cet ordre.
-    expect(get().journal.some((l) => texteDe(l).includes('la moitié (20 Enc) trouve preneur'))).toBe(true);
     expect(faits.reduce((gain, f) => gain + (f.genre === 'argent' ? f.valeur : 0), 0)).toBe(252 * 240);
     expect(get().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'prix' ? [e.fait.valeur] : []))).toEqual([20]);
   });
@@ -333,8 +332,6 @@ describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC
     lancer(); // « Marchander »
     lancer(); // le Marchandage
     lancer(); // la conclusion, « Conclure »
-    const j = get().journal.map((e) => texteDe(e)).join('\n');
-    expect(j).not.toContain('la moitié');
     expect(faitsDe(get().journal).flatMap((f) => (f.genre === 'chargement' ? [f.valeur] : []))).toEqual([-40]); // le lot ENTIER part
   });
 
@@ -351,7 +348,7 @@ describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC
     expect(step.meta?.sellEnc, 'la MOITIÉ du lot, pas la moitié de la Demande').toBe(20);
   });
 
-  it('2ᵉ tentative RÉUSSIE : le message « la moitié trouve preneur » précède la ligne de vente', () => {
+  it('2ᵉ tentative RÉUSSIE : la vente ne porte que sur la moitié du lot, dite par son seul chargement', () => {
     marcheAvecLot();
     vendreALaHalle(get, set, lot.uid);
     poser(99);
@@ -360,11 +357,7 @@ describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC
     lancer(); // « Marchander »
     lancer(); // le Marchandage
     lancer(); // la conclusion, « Conclure »
-    const j = get().journal;
-    const demi = j.findIndex((l) => texteDe(l).includes('la moitié (20 Enc) trouve preneur'));
-    const vente = j.findIndex((l) => l.sorte === 'fait' && l.fait.genre === 'chargement' && l.fait.valeur === -20);
-    expect(demi, 'le message de moitié est journalisé').toBeGreaterThanOrEqual(0);
-    expect(vente).toBeGreaterThan(demi); // ordre de la résolution synchrone d'origine, préservé
+    expect(faitsDe(get().journal).flatMap((f) => (f.genre === 'chargement' ? [f.valeur] : []))).toEqual([-20]);
   });
 
   it('les DEUX tentatives ratées : aucun acheteur, les rangées seules disent l’échec et le journal ne redit rien', () => {
@@ -373,7 +366,7 @@ describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC
     poser(99);
     lancer(); // « Proposer la moitié »
     poser(99);
-    expect(get().journal.filter((e) => !(e.sorte === 'ligne' && e.deFixe))).toEqual([]); // la trace des dés posés, seule
+    expect(get().journal.filter((e) => e.sorte !== 'dePose')).toEqual([]); // la trace des dés posés, seule
     expect(get().pendingCascade).toBeNull();
   });
 });
@@ -513,7 +506,7 @@ describe('#1426 Q2 — le pourcentage d’auteur se lit « dé ≤ nombre visé 
       expect(st.result!.sl, 'et un seuil n’a aucun Degré de Réussite').toBe(0);
     }
     for (const l of get().journal) {
-      expect(texteDe(l)).not.toMatch(/\bDR\b/);
+      expect(texteRedige(l)).not.toMatch(/\bDR\b/);
       expect(l.sorte === 'jet' ? l.camp.dr : undefined, JSON.stringify(l)).toBeUndefined();
     }
   });
