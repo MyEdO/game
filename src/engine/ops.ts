@@ -2034,8 +2034,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const enJeu = objetEnJeu(o.op);
         if (estOpAChoix(o)) {
           const options = qualitesAuChoix(o.auChoix, enJeu, cat).map((id) => ({ key: id, label: libelleDeRef('qualities', { id }, undefined, cat) }));
-          const ctxDuChoix = { ...ctx, objet: uidEnJeu };
-          if (options.length && !ctx.onChoixDOp?.(target, o, options, ctxDuChoix)) lines.push(...applyOps(target, [resoudreLeChoixDOp(o, options[0].key, cat)], ctxDuChoix));
+          if (options.length && !ctx.onChoixDOp?.(target, o, options, { ...ctx, objet: uidEnJeu })) {
+            lines.push(...applyOps(target, [resoudreLeChoixDOp(o, options[0].key, cat)], { ...ctx, objet: uidEnJeu }));
+          }
           break;
         }
         const sorte = o.enMunitions?.objets.find((id) => chargeLArme(resoudreTrapping, { trappingId: id, subType: resoudreTrapping(id)?.subType?.id }, enJeu, cat));
