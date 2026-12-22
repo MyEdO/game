@@ -226,15 +226,21 @@ test('CONTRAT : chaque op du schéma `ctx_patch`, avec ses seules clés déclar�
   }
 })
 
-test('lean-ctx `LEAN_CTX_VERSION` : les formes de `ctx_patch` hors de `OPS_CTX_PATCH` (`registered/ctx_patch.rs` l.190-212, l.661-695) et les outils non classés sont refusés — surfaces claude et codex', () => {
+test('lean-ctx `LEAN_CTX_VERSION` : les formes de `ctx_patch` hors de `OPS_CTX_PATCH` (`registered/ctx_patch.rs` l.242-299, l.578-602, l.856-890) et les outils non classés sont refusés — surfaces claude et codex', () => {
   const refuses = [
     ['ctx_patch', 'sans op, old_text/new_text', { path: DOC, old_text: 'a', new_text: 'b' }],
     ['ctx_patch', 'sans op, old_string/new_string', { path: DOC, old_string: 'a', new_string: 'b' }],
     ['ctx_patch', 'replace_all old_string/new_string', { op: 'replace_all', path: DOC, old_string: 'a', new_string: 'b' }],
     ['ctx_patch', 'replace_all old_text/new_text', { op: 'replace_all', path: DOC, old_text: 'a', new_text: 'b' }],
     ['ctx_patch', 'ops[] sans op', { path: DOC, ops: [{ old_text: 'a', new_text: 'b' }] }],
+    ['ctx_patch', 'ops en chaîne JSON', { path: DOC, ops: JSON.stringify([{ op: 'replace_unique', old_text: 'a', new_text: 'b' }]) }],
+    ['ctx_patch', 'replace_unique find/replace', { op: 'replace_unique', path: DOC, find: 'a', replace: 'b' }],
+    ['ctx_patch', 'create content', { op: 'create', path: join(REPO, 'docs', 'zz-sonde.md'), content: 'x' }],
+    ['ctx_patch', 'create new_string', { op: 'create', path: join(REPO, 'docs', 'zz-sonde.md'), new_string: 'x' }],
     ['ctx_work_graph', 'execute', { action: 'execute' }],
     ['ctx_shape', 'sans argument', {}],
+    ['ctx_doc', 'sans argument', {}],
+    ['ctx_tasks', 'sans argument', {}],
   ]
   for (const surface of ['claude', 'codex'])
     for (const [nu, nom, entree] of refuses) assert.equal(decisionDe(`${P}${nu}`, entree, surface).decision, 'deny', `${surface} : ${nu} ${nom}`)
@@ -265,7 +271,7 @@ test('SCHÉMA lean-ctx « Cross-file ops[] batch (incl. replace_unique) supporte
 })
 
 test('les outils que les sessions utilisent pour LIRE sont classés LECTURE (sinon toute session se bloque)', () => {
-  for (const nu of ['ctx_read', 'ctx_search', 'ctx_glob', 'ctx_tree', 'ctx_compose', 'ctx_callgraph', 'ctx_knowledge', 'ctx_session', 'ctx_overview', 'ctx_expand', 'ctx_delta', 'ctx_graph', 'ctx_url_read'])
+  for (const nu of ['ctx_read', 'ctx_search', 'ctx_glob', 'ctx_tree', 'ctx_compose', 'ctx_callgraph', 'ctx_knowledge', 'ctx_session', 'ctx_expand', 'ctx_delta', 'ctx_graph', 'ctx_url_read'])
     assert.equal(familleLeanCtx(nu), LECTURE, nu)
 })
 
