@@ -4,6 +4,7 @@ import { activeDRDuBras, drDesTestsBruts, sourcesDAvantage } from '../engine/con
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { soldeDuTest } from '../engine/reverseToken';
 import { sequellesDuTest } from '../engine/sequellesDuTest';
+import { effetsAgissants } from '../engine/suspension';
 import { effectiveSkillCharKey, type TestDesigne } from '../engine/skills';
 import { avecSource, probabiliteDeReussite, type Cible, type JetDeTest } from '../engine/tests';
 import { sommeDesModificateursDR, type Combatant, type ReverseQuery } from '../engine/types';
@@ -42,7 +43,7 @@ export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant |
   if (!c) return { cible, q: { ...jet.teste }, dr: 0, echec: false };
   const { teste, contexte, psych, menace } = jet;
   const carac = effectiveSkillCharKey(c, teste, undefined, cat);
-  const atteintes = c.traumas?.some((t) => t.crb) || c.activeEffects?.some((e) => e.testModHand && e.testModDR);
+  const atteintes = c.traumas?.some((t) => t.crb) || effetsAgissants(c).some((e) => e.testModHand && e.testModDR);
   const effets = atteintes ? sequellesDuTest(c, entreeDe('skills', teste.skill?.id, cat), carac, cible.combat) : undefined;
   const sources = [...sourcesDeMonture(s, c, cat), ...(effets?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, conditionsTenues(s), cat)];
   const activite = activiteJetee(s, c.id);

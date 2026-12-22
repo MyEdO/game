@@ -50,7 +50,7 @@ import { bonus, effectiveChar, effectPool, retenirParPool, blessuresReconciliees
 import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { annulateurDeSequelles, causeDure, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
-import { memeSource } from './suspension';
+import { effetsAgissants, memeSource } from './suspension';
 import type { GameOp, PairedSense, PerSL, ResolveWindow } from './ops';
 import { slBonus } from './formule';
 import type { CodexTarget } from './ruleRefs';
@@ -996,7 +996,7 @@ const effetDuTest = (e: ActiveEffect, ctx: PorteeDuTest, cat: Catalogue): boolea
 /** Les modificateurs de DR GLOBAUX d'effets actifs (`testModDR` sans Caractéristique ni main) au Test `ctx`, bornés comme
  *  les `testMod` globaux (`effetDuTest`). CRB 024 l.58-63 ; CRB 028 l.220 ; CRB 031 l.98 */
 export function drDesEffets(c: Combatant, ctx: PorteeDuTest, cat: Catalogue): LigneDeDR[] {
-  return (c.activeEffects ?? []).flatMap((e) => (e.testModDR && e.testModChar == null && e.testModHand == null && effetDuTest(e, ctx, cat)
+  return effetsAgissants(c).flatMap((e) => (e.testModDR && e.testModChar == null && e.testModHand == null && effetDuTest(e, ctx, cat)
     ? [{ label: e.label, dr: e.testModDR, famille: 'jet' as const, ref: effectRef(e) }] : []));
 }
 
@@ -1011,7 +1011,7 @@ function effectGlobalTestMod(e: ActiveEffect): number {
  *  Prière (LDB 40 l.19) gardent meilleur bonus et pire pénalité (`retenirParPool`) ; le reste se somme (LDB 14 l.95).
  *  Hors du pool des États (LDB 16 l.13) et du gate `ignoreStatePenalties`. LDB 09 l.126 */
 function effectGlobalTestLines(c: Combatant, ctx: PorteeDuTest, cat: Catalogue): ModLine[] {
-  const lignes: (ModLine & { pool?: string })[] = (c.activeEffects ?? []).filter((e) => effetDuTest(e, ctx, cat))
+  const lignes: (ModLine & { pool?: string })[] = effetsAgissants(c).filter((e) => effetDuTest(e, ctx, cat))
     .map((e) => ({ label: e.label, value: effectGlobalTestMod(e), famille: 'jet', ref: effectRef(e), pool: effectPool(e, cat) }));
   return retenirParPool(lignes).map(({ pool: _pool, ...ligne }) => ligne);
 }
@@ -1028,7 +1028,7 @@ function etatTestMods(c: Combatant, cat: Catalogue): { op: Extract<GameOp, { op:
 /** Nombre d'États dont les pénalités de Test sont IGNORÉES (op `ignoreStatePenalties{count}` — « Les dames
  *  de L'Anguille », MDG 09 l.244 : « peut ignorer un État », UN seul au choix). Σ des effets actifs porteurs. */
 function ignoredStatesCount(c: Combatant): number {
-  return (c.activeEffects ?? []).reduce((s, e) => s + (e.ignoreStatesCount ?? 0), 0);
+  return effetsAgissants(c).reduce((s, e) => s + (e.ignoreStatesCount ?? 0), 0);
 }
 
 /** Un candidat du POOL non-cumul (LDB 16 l.13), avec l'identité de ce qui l'octroie. `nature` = la
@@ -1221,7 +1221,7 @@ export function activeCharTestModParts(c: Combatant, ck: import('./types').CharK
 
 /** Les effets ACTIFS qualifiés par Caractéristique qui pèsent sur le Test de `ck` dans le contexte `ctx`. */
 function effetsDuTestDeCarac(c: Combatant, ck: import('./types').CharKey, ctx: { deuxMains?: boolean; weaponHand?: Main; movement?: boolean }): ActiveEffect[] {
-  return (c.activeEffects ?? []).filter((e) => (e.testModChar === ck || (e.testModChar == null && e.testModHand != null && e.testModDR != null))
+  return effetsAgissants(c).filter((e) => (e.testModChar === ck || (e.testModChar == null && e.testModHand != null && e.testModDR != null))
     && (e.testModHand == null || e.testModHand === ctx.weaponHand || (ctx.deuxMains && e.testModChar == null))
     && (!e.testModMovementOnly || !!ctx.movement));
 }
@@ -1231,7 +1231,7 @@ function effetsDuTestDeCarac(c: Combatant, ck: import('./types').CharKey, ctx: {
  * s'appliquent aux Tests qui le mobilisent. CRB 038 l.142
  */
 export function activeDRDuBras(c: Combatant, ctx: { weaponHand?: Main; deuxMains?: boolean }): number {
-  return (c.activeEffects ?? []).reduce((s, e) => s + (e.testModChar == null && e.testModHand != null
+  return effetsAgissants(c).reduce((s, e) => s + (e.testModChar == null && e.testModHand != null
     && (ctx.deuxMains || ctx.weaponHand === e.testModHand) ? e.testModDR ?? 0 : 0), 0);
 }
 
@@ -1239,7 +1239,7 @@ export function activeDRDuBras(c: Combatant, ctx: { weaponHand?: Main; deuxMains
 export function drDesTestsBruts(c: Combatant, q: ReverseQuery): number {
   if (q.skill || !q.characteristic) return 0;
   let dr = 0;
-  for (const e of c.activeEffects ?? []) for (const b of e.drBonus ?? []) {
+  for (const e of effetsAgissants(c)) for (const b of e.drBonus ?? []) {
     if ('characteristic' in b && b.testBrut && b.characteristic === q.characteristic) dr += b.bonus;
   }
   return dr;
@@ -1397,7 +1397,7 @@ export function endOfRound(
   // dure (AVANT le décrément : il agit aussi son dernier Round). 1 État X/Round, 1 Ration de
   // « Récolte de Rhya »/Round… Le nombre de répétitions suit roundsLeft (Surincantation de Durée
   // comprise). Snapshot de la liste : les ops récurrentes n'ajoutent pas d'effet actif (cas littéraux).
-  for (const e of [...(c.activeEffects ?? [])]) {
+  for (const e of [...effetsAgissants(c)]) {
     if (!e.opsPerRound || (e.duration.scale === 'rounds' && e.duration.left <= 0)) continue;
     // L'ancrage du re-jeu est celui MEMORISE sur l'effet a sa pose (`applyOps` l'y stampe) : il se relaie,
     // il ne se reconstruit pas.
@@ -1555,9 +1555,12 @@ export interface RetraitDEffets {
   echus: ActiveEffect[];
 }
 
-/** La fin de l'effet `e` porté par `c` : un effet actif ou un contrecoup d'incantation. */
-export const finDEffet = (c: Combatant, e: Pick<ActiveEffect, 'label' | 'source'>): EntreeDuJournal =>
-  entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), effetActif: sourceDuLot(e), valeur: -1 });
+/** La fin de l'effet `e` que `c` ne porte plus : un effet actif ou un contrecoup d'incantation, et si la source de `e`
+ *  tient encore `c` par un autre effet. MSRC 04 l.211 */
+export function finDEffet(c: Combatant, e: Pick<ActiveEffect, 'label' | 'source' | 'sourceSpellId'>): EntreeDuJournal {
+  const demeure = c.activeEffects?.some((x) => x !== e && memeSource(effectRef(x), effectRef(e)));
+  return entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), effetActif: sourceDuLot(e), valeur: -1, ...(demeure ? { demeure } : {}) });
+}
 
 /** Résout l'offre de prolongation (LDB 47 l.311) d'UN Sort, pour TOUS ses effets GELÉS : succès (Test de
  *  Force Mentale réussi) → +1 Round, effets dégelés ; refus/échec → expiration NORMALE (mêmes réversions

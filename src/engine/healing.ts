@@ -36,6 +36,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { EtatData } from '../data';
+import { bornerLeReleveDExposition } from './passifsDePrivation';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { garanti } from '../lib/garanti';
 
@@ -356,6 +357,7 @@ export function applyHealWounds(
   if (delta < 0) return -loseWounds(target, -delta, null, a, 'sans', cat);
   const healed = cappedHealAmount(target, delta, cat);
   target.wounds.current += healed;
+  if (healed > 0) bornerLeReleveDExposition(target); // MSRC 04 l.213
   // CRB 038 l.13, #253. Chaque PB rendu réduit le manque de toutes les journées en attente.
   // Une perte ultérieure ne reconstitue aucun de ces soldes.
   if (healed > 0) for (const r of target.recuperationsEnAttente ?? []) r.manque = Math.max(0, r.manque - healed);

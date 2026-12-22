@@ -627,6 +627,8 @@ type LiensChampsDOps<O, P, F, D, FS = F> = {
    *  cible ; ops des dévots d'un `tirageDeDivinite`) : ouvert aux ops du monde jouées sur les héros visés
    *  (`REGIMES_DES_HEROS_VISES`), quelle que soit la famille qui le porte. #5650 #5676 */
   opDesHerosVises: () => z.ZodType<O>;
+  /** La liste d'une op différée, dont la durée est celle de ce que ses ops portent. */
+  opDifferee: () => z.ZodType<O>;
   passifs: () => z.ZodType<P>;
   flow: () => z.ZodType<F>;
   /** Le Flow d'un conteneur imbriqué joué par `runFlow` : celui de la famille de scène (`REGIMES_DE_SCENE`). #5650 #5663 */
@@ -1737,6 +1739,10 @@ const DECLARATIONS_D_OPS = {
       return (v.effet === undefined) === (v.origine === undefined) ? 'La levée vise un effet durable (« effet ») OU tout effet d’un objet (« origine ») — exactement un des deux.' : undefined;
     },
   }),
+  /** Tout ce que l'objet `origine` a posé sur le porteur se tait pour la durée du contexte (`suspendSource`). MSRC 04 l.211 */
+  suspendreLObjet: nommerChamps(z.strictObject({ op: z.literal('suspendreLObjet'), origine: ref('trapping') }), { op: { label: "opération" }, origine: { label: "objet d’origine", texte: { regime: "technique" } } }),
+  /** Le Test du rachat de l'origine est résolu : il ne se rejoue pas pendant la durée du contexte. MSRC 04 l.211 */
+  fermerLeRachat: nommerChamps(z.strictObject({ op: z.literal('fermerLeRachat') }), { op: { label: "opération" } }),
   /** La première Maladresse que le porteur subirait est ignorée, puis l'effet tombe. CRB 047 l.21 */
   maladresseIgnoree: nommerChamps(z.strictObject({ op: z.literal('maladresseIgnoree'), ...champsDuModExecute }), { op: { label: "opération" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Une ligne de Statut négative d'un Test du porteur tombe à 0 (`ligneStatut`, `noyau/combatEffects.ts`). ADE3 17 l.33 */
@@ -1858,9 +1864,11 @@ const DECLARATIONS_D_OPS = {
     psych: refs('psychology', { min: 1 }).optional(),
     /** Les Tests envers un interlocuteur de l'un de ces groupes (`vsGroups`). DSLF 060 l.49 */
     groupes: refs('groupe', { min: 1, sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
+    /** L'effet durable qui le porte : une seule pose à la fois. MSRC 04 l.211 */
+    effet: effetDurableSchema.optional(),
     ...champsDuModExecute,
     ...CHAMPS_D_ECHEANCE,
-  }).refine((o) => !o.groupes || o.unite === 'dr', { message: '`groupes` borne un `testMod` en DR', path: ['groupes'] }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE).refine((o) => !o.psych || o.contexte === 'psych', { message: '`psych` borne un `testMod` de contexte `psych`', path: ['psych'] }), { ...META_D_ECHEANCE, contexte: { label: "contexte du Test", hint: "Absent : tout Test" }, psych: { label: "Traits Psychologiques résistés", hint: "Absent : tout Trait Psychologique", texte: { regime: "technique" } }, op: { label: "opération"  }, amount: { label: "quantité" }, characteristic: { label: "caractéristique" }, movementOnly: { label: "Mouvement uniquement" }, sense: { label: "sens"  }, diseases: { label: "maladies" , texte: { regime: "technique"} }, skills: { label: "Compétences visées" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, exceptSkills: { label: "Compétences exclues" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, attaque: { label: "Tests d’attaque seuls" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, groupes: { label: "envers les groupes", texte: { regime: "technique" } }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, duBras: { label: "Tests du bras" }, weaponHand: { label: "main de l’arme"  } }),
+  }).refine((o) => !o.groupes || o.unite === 'dr', { message: '`groupes` borne un `testMod` en DR', path: ['groupes'] }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE).refine((o) => !o.psych || o.contexte === 'psych', { message: '`psych` borne un `testMod` de contexte `psych`', path: ['psych'] }), { ...META_D_ECHEANCE, contexte: { label: "contexte du Test", hint: "Absent : tout Test" }, psych: { label: "Traits Psychologiques résistés", hint: "Absent : tout Trait Psychologique", texte: { regime: "technique" } }, op: { label: "opération"  }, amount: { label: "quantité" }, characteristic: { label: "caractéristique" }, movementOnly: { label: "Mouvement uniquement" }, sense: { label: "sens"  }, diseases: { label: "maladies" , texte: { regime: "technique"} }, skills: { label: "Compétences visées" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, exceptSkills: { label: "Compétences exclues" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, attaque: { label: "Tests d’attaque seuls" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, groupes: { label: "envers les groupes", texte: { regime: "technique" } }, effet: { label: "effet durable" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, duBras: { label: "Tests du bras" }, weaponHand: { label: "main de l’arme"  } }),
   incomingAttackMod: nommerChamps(z.strictObject({
     op: z.literal('incomingAttackMod'),
     mode: porteeDAssautSchema,
@@ -2057,6 +2065,9 @@ const declarationsDOpsRecursives = <O, P, F, D, FS>(liens: LiensChampsDOps<O, P,
   rollTable: rollTableDe(liens.op()),
   perRound: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('perRound'), ops: executeesDe(liens.op()) }), { op: { label: "opération"  }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'perRound'),
   atExpiry: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('atExpiry'), flow: liens.flow() }), { op: { label: "opération" }, flow: { label: "à l’expiration" } }), 'declarationsDOpsRecursives', 'atExpiry'),
+  /** Le Test que le porteur tente à son gré pour se remettre de ce que l'origine lui a posé, tant que l'effet dure ; ce qu'il
+   *  pose dure `minutes`, sans survivre à l'effet, et résolu il ne se rejoue pas pendant elles. MSRC 04 l.211 */
+  rachat: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('rachat'), flow: liens.flow().refine((f: unknown) => (f as { kind: string }).kind === 'test', 'le rachat s’ouvre par un Test'), minutes: z.number().int().positive() }), { op: { label: "opération" }, flow: { label: "pour s’en remettre" }, minutes: { label: "durée en minutes" } }), 'declarationsDOpsRecursives', 'rachat'),
   /** Les effets déclenchés que le porteur porte pour la durée du contexte ; `effet` : l'effet durable qui les porte, que
    *  `leverLEffetDurable` lève, une seule pose à la fois. LRCC 23 l.245 ; DSLF 059 l.29 */
   effetsDeclenches: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(liens.declenche()).min(1), effet: effetDurableSchema.optional(), ...champsDuModExecute }), { op: { label: "opération" }, effects: { label: "effets déclenchés" }, effet: { label: "effet durable" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }), 'declarationsDOpsRecursives', 'effetsDeclenches'),
@@ -2068,7 +2079,7 @@ const declarationsDOpsRecursives = <O, P, F, D, FS>(liens: LiensChampsDOps<O, P,
   /** `parChance` — op du MONDE : un d100 tiré UNE fois (dé demandé à la porte, `DES_DUNE_OP_DU_MONDE`,
    *  `engine/faitsDOp.ts`) ; à `chance` ou moins, `ops` jouées sur chaque héros visé. Lustria 87 l.83 */
   parChance: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('parChance'), chance: z.number().int().min(1).max(99), ops: executeesDe(liens.opDesHerosVises()) }), { op: { label: "opération" }, chance: { label: "chance (%)" }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'parChance'),
-  delayed: delayedDe(liens.opDesHerosVises()),
+  delayed: delayedDe(liens.opDifferee()),
   zone: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('zone'),
     shape: zoneShapeSchema,
@@ -2227,6 +2238,7 @@ const CATALOGUE_DES_DECLARATIONS_D_OPS = {
   ...declarationsDOpsRecursives({
     op: () => z.lazy((): z.ZodType<GameOpAuteur> => gameOpSchema),
     opDesHerosVises: () => z.lazy((): z.ZodType<GameOpAuteur> => DES_HEROS_VISES.gameOp),
+    opDifferee: () => z.lazy((): z.ZodType<GameOpAuteur> => DIFFEREES.gameOp),
     passifs: () => passifsDe(undefined, OBJETS_DU_PROJET),
     flow: () => z.lazy((): z.ZodType<FlowAuteur> => flowSchema),
     flowJoueEnScene: () => z.lazy((): z.ZodType<FlowDeSceneAuteur> => DE_SCENE.flow),
@@ -2353,22 +2365,29 @@ const DUREE_DE_LA_SOURCE = 'dureeDeLaSource';
 type RegimeDeDuree = typeof DUREE_DE_LA_SOURCE;
 
 const CHAMPS_DE_DUREE = ['durationRounds', 'durationMinutes', 'durationHours'] as const;
+/** Les champs par lesquels une op différée donne sa durée à ce que ses ops portent. */
+const CHAMPS_DE_DUREE_DIFFEREE = ['forMinutes', 'forHours', 'forDays'] as const;
 
-/** Le refus de l'op `op` quand elle porte un État, octroie un symptôme sans maladie ou rend Ivre d'emblée sans dire sa
- *  durée. #1695 ; CRB 040 l.7 ; CRB 031 l.89 */
+/** Le refus de l'op `op` quand elle porte un État, octroie un symptôme sans maladie, rend Ivre d'emblée ou ouvre un
+ *  rachat sans dire sa durée ; celui d'une op différée sans durée est le premier de ses ops.
+ *  #1695 ; CRB 040 l.7 ; CRB 031 l.89 ; MSRC 04 l.211 */
 function refusSansDuree(op: unknown): string | undefined {
   if (!estObjet(op) || CHAMPS_DE_DUREE.some((champ) => op[champ] != null)) return undefined;
+  if (op.op === 'delayed') return CHAMPS_DE_DUREE_DIFFEREE.some((champ) => op[champ] != null) ? undefined : portesSansDuree(op.ops)[0];
   const porte = op.op === 'condition' && op.carried === true ? 'un État porté (« carried »)'
     : op.op === 'grantSymptom' && op.disease == null ? 'un symptôme octroyé sans maladie'
-      : op.op === 'intoxicate' && op.ivre === true ? 'une Ivresse d’emblée (« ivre »)' : undefined;
+      : op.op === 'intoxicate' && op.ivre === true ? 'une Ivresse d’emblée (« ivre »)'
+        : op.op === 'rachat' ? 'un rachat' : undefined;
   return porte && `op « ${op.op} » : ${porte} exige une durée, de l’op ou de sa source.`;
 }
 
-/** Les refus (`refusSansDuree`) des ops de `noeud`, à toute profondeur : ceux d'un porteur sans durée. */
+/** Les refus (`refusSansDuree`) des ops de `noeud`, à toute profondeur : ceux d'un porteur sans durée, une
+ *  op différée jugée d'un bloc. */
 export function portesSansDuree(noeud: unknown): string[] {
   if (Array.isArray(noeud)) return noeud.flatMap(portesSansDuree);
   if (!estObjet(noeud)) return [];
   const refus = refusSansDuree(noeud);
+  if (noeud.op === 'delayed') return refus ? [refus] : [];
   return [...(refus ? [refus] : []), ...Object.values(noeud).flatMap(portesSansDuree)];
 }
 
@@ -3470,6 +3489,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   modificateurDuMarche: 'Modifier les achats pour la prochaine aventure',
   effetDurable: 'Effet durable (jusqu’à ce qu’il soit levé)',
   leverLEffetDurable: 'Lever un effet durable',
+  suspendreLObjet: 'Suspendre les effets d’un objet',
   expertTrouve: 'Connaître un expert',
   offTerrainMod: 'Hors de son terrain (M imposé, ±DR)',
   visionNocturne: 'Vision nocturne : voir clairement, étendre les lumières',
@@ -3633,6 +3653,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   perRound: 'Effet récurrent (chaque Round)',
   atExpiry: 'Effet à l’expiration de la durée',
   effetsDeclenches: 'Effets déclenchés pendant la durée',
+  rachat: 'Test pour s’en remettre',
+  fermerLeRachat: 'Fermer le Test pour s’en remettre',
   summon: 'Invoquer une créature',
   scheduleRespawn: 'Reconstitution différée (à la mort)', // marqueur de DONNÉE (op onSlain, non author-pickable)
   zone: 'Zone persistante (mur / disque)',
@@ -3737,7 +3759,7 @@ const listesDuNavire = <O,>(liens: { rangee: () => z.ZodType<O>; differee: () =>
 });
 const RECURSIFS_DU_NAVIRE = listesDuNavire({
   rangee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ opsDuNavire: 'admis', opsDifferees: 'admis' }).gameOp),
-  differee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, opsDuNavire: 'admis' }).gameOp),
+  differee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, opsDuNavire: 'admis', [DUREE_DE_LA_SOURCE]: 'admis' }).gameOp),
 });
 
 function payloadsDe<R extends Regimes>(regimes: R): CatalogueDePayloads<typeof CATALOGUE_DES_DECLARATIONS_D_OPS, R> {
@@ -4173,6 +4195,8 @@ export function famillesConstruites(): readonly FamilleMecanique[] {
 const FERMEE = mecaniqueDe({});
 /** La famille des listes jouées une fois par héros visé (`REGIMES_DES_HEROS_VISES`). #5676 */
 const DES_HEROS_VISES = mecaniqueDe(REGIMES_DES_HEROS_VISES);
+/** La famille des ops d'une op différée : sa durée y est celle de la source (`refusSansDuree`). MSRC 04 l.211 */
+const DIFFEREES = mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, [DUREE_DE_LA_SOURCE]: 'admis' });
 /** La famille de la feuille de scène `ops` et des Flows que `runFlow` joue (`REGIMES_DE_SCENE`). #5663 */
 const DE_SCENE = mecaniqueDe(REGIMES_DE_SCENE);
 export const OP_DEFS: Readonly<Record<string, z.ZodType<unknown>>> = FERMEE.opDefs;

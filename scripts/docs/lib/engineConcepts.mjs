@@ -152,6 +152,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/qualities/dispatch.ts', "Aiguillage des qualités d'arme/armure"],
   ['src/engine/qualities/ids.ts', 'Identifiants de qualités'],
   ['src/engine/qualities/types.ts', 'Types de qualités'],
+  ['src/engine/rachat.ts', 'Rachat d’un effet : le Test que son porteur joue pour s’en remettre'],
   ['src/engine/relations.ts', 'Relations entre entités'],
   ['src/engine/remedesDuCommerce.ts', 'Remèdes du commerce : groupe de symptômes, prix et Difficulté'],
   ['src/engine/repair.ts', 'Réparation'],

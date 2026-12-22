@@ -27,6 +27,8 @@ import { itemFromTrappingById } from '../engine/items';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
 import { LOCALISATIONS_DE_COUP, type ActiveEffect, type Combatant } from '../engine/types';
 import { CRITIQUE_DOCS, critTableKeyFor } from '../data/criticals';
+import { rachatsPortes } from '../engine/rachat';
+import { jouerLeRachat } from './consumableFlow';
 import { resolveCritique } from '../engine/critical';
 import { makeRNG } from '../engine/dice';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -118,28 +120,30 @@ function opsDesBranches(f: Flow | undefined, out: GameOp[] = []): GameOp[] {
  *    `porteDeMaladie`) → la porte de l'ENTRETIEN (étape `maladie-test-quotidien` de la nuit) ;
  *  - ses ops exigent une COQUE (une chute dont la hauteur se lit sur la table de la taille du navire) → la porte
  *    des bandes d'équipage (`bandeTriggeredTest`) ;
- *  - il vit dans le `flow` d'une op `atExpiry` (`sousUneFinDeDuree`) → la porte des fins d'effet
+ *  - il vit dans le `flow` d'une op `atExpiry` (`sousLeFlowDe`) → la porte des fins d'effet
  *    (`jouerLesFinsDEffet`), qui prime sur celle du consommable qui pose l'effet ;
+ *  - il vit dans le `flow` d'une op `rachat` → la porte de qui se remet d'un effet porté (`jouerLeRachat`) ;
  *  - il EST le Flow bu d'une possession (chemin `.consumable…`, hors greffe d'arme `onHitEffects` et hors effet
  *    déclenché qu'il pose, `effects[…]`) →
  *    la porte du consommable (`utiliserLObjet`) ;
  *  - sinon la porte générale des effets déclenchés (`routeTriggeredTest`).
  */
-type Porte = 'maladie' | 'bande' | 'expiration' | 'consommable' | 'generale';
+type Porte = 'maladie' | 'bande' | 'expiration' | 'rachat' | 'consommable' | 'generale';
 function porteDe(n: Noeud): Porte {
   if (porteDeMaladie(n)) return 'maladie';
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   if (ops.some((o) => o.op === 'fall' && 'table' in o.hauteur)) return 'bande';
-  if (sousUneFinDeDuree(n)) return 'expiration';
+  if (sousLeFlowDe(n, 'atExpiry')) return 'expiration';
+  if (sousLeFlowDe(n, 'rachat')) return 'rachat';
   if (/^\.consumable/.test(n.chemin) && !/onHitEffects|\.effects\[/.test(n.chemin)) return 'consommable';
   return 'generale';
 }
 
-/** Le nœud vit-il dans le `flow` d'une op `atExpiry` ? Lu en descendant son `chemin` dans son entrée. #6043 */
-function sousUneFinDeDuree(n: Noeud): boolean {
+/** Le nœud vit-il dans le `flow` d'une op `op` ? Lu en descendant son `chemin` dans son entrée. #6043 */
+function sousLeFlowDe(n: Noeud, op: GameOp['op']): boolean {
   let o: unknown = n.entree;
   for (const [, cle, rang] of n.chemin.matchAll(/\.([^.[\]]+)|\[(\d+)]/g)) {
-    if (cle === 'flow' && (o as { op?: unknown }).op === 'atExpiry') return true;
+    if (cle === 'flow' && (o as { op?: unknown }).op === op) return true;
     o = (o as Record<string, unknown>)[cle ?? rang];
   }
   return false;
@@ -238,6 +242,16 @@ function jouerParSaPorte(n: Noeud, sujet: Combatant, issue: boolean, branchesVid
       set({ pendingCascade: { ...p, participants: p.participants.map((s) => (s === etape
         ? { ...s, result: { roll: issue ? 1 : 99, target: s.target!, success: verdictFixe(issue), sl: drFixe(slDe(issue)) } } : s)) } });
       draineCascade(get);
+      return { jouee: true, poses };
+    }
+    case 'rachat': {
+      // L'effet porteur du nœud, posé sur le sujet comme l'op `rachat` le pose, puis racheté.
+      const effet: ActiveEffect = { label: n.entryId, bonus: 0, duration: { scale: 'clock', until: get().gameTime + 60 }, rachat: { flow: n.node as NonNullable<ActiveEffect['rachat']>['flow'], minutes: 10 }, ...(n.source ? { source: n.source } : {}) };
+      set({ party: get().party.map((c) => (c.id === 'h3' ? { ...c, activeEffects: [...(c.activeEffects ?? []), effet] } : c)) as never });
+      const porteur = get().party[2];
+      const [porte] = rachatsPortes(porteur);
+      if (!porte) throw new Error('porte `rachat` sans rachat porté : l’entité porteuse manque au nœud');
+      jouerLeRachat(get, set, porteur, porte);
       return { jouee: true, poses };
     }
     case 'consommable': {

@@ -39,6 +39,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rotatePropLocal, CAP_IDENTITE_PROP, type PropData } from '../../data/schemas/props.types';
 import { memoByRef, memoByRefDeps } from './sceneMemo';
+import { effetsAgissants, type EffetSuspendable } from '../../engine/suspension';
 
 /** Un observateur : sa case, son rayon de vue (cases éclairées qu'il distingue), sa portée claire de Vision nocturne
  *  (cases qu'il voit en pleine lumière sous une lumière non nulle), l'extension que sa Vision nocturne donne au rayon de
@@ -292,7 +293,7 @@ export function combatantLights(c: {
   pos?: Pt;
   items?: { uid?: string; trappingId?: string; equipped?: boolean; passive?: import('../../engine/ops').OpPassive[] }[];
   weapons?: { uid?: string }[];
-  activeEffects?: { light?: { radiusM: number; tone?: string } }[];
+  activeEffects?: readonly (EffetSuspendable & { light?: { radiusM: number; tone?: string } })[];
 }, mpt: number): LightSource[] {
   if (!c.pos) return [];
   // Le TON suit l'émetteur RETENU, jamais le dernier vu : c'est le plus grand rayon qui fait la source,
@@ -305,7 +306,7 @@ export function combatantLights(c: {
       if (op.op === 'light' && op.radiusM > rM) { rM = op.radiusM; tone = op.tone?.id; }
     }
   }
-  for (const e of c.activeEffects ?? []) {
+  for (const e of effetsAgissants(c)) {
     const lr = e.light?.radiusM;
     if (lr && lr > rM) { rM = lr; tone = e.light?.tone; }
   }

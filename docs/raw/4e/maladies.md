@@ -734,7 +734,11 @@ Non modélisés : la voie Métier (Empoisonneur) des préparations nocives (`MSR
 
 > **Cataplasme :** « Une dose soigne 1d10 Points de blessure perdus lors d'une Exposition à de basses températures (WFJDR, p. 181). Ce traitement peut être appliqué une fois par jour. »
 
-Seules les Blessures que l'Exposition au froid a coûtées se regagnent, dans la limite de celles qui manquent encore.
+Seules les Blessures que l'Exposition au froid a coûtées se regagnent, dans la limite de celles qui manquent encore ; un soin d'une autre cause ramène ce compte à ce qui manque.
+
+> **S'en remettre :** « Un Test de **Force Mentale Intermédiaire (+0)** peut être réalisé pour ignorer la démangeaison pendant 10 minutes : un seul DR obtenu réduit le malus de 10, obtenir au moins deux DR annule le malus deux DR. » — `MSRC 04 l.211`
+
+Le Test se tente tant que la démangeaison agit, son malus pesant sur lui aussi ; son effet ne survit pas à elle. Réussi ou raté, il vaut pour ses 10 minutes et ne se retente qu'ensuite (valeur maison : le livre ne dit rien d'un nouvel essai). En combat, il prend l'Action (valeur maison : le livre n'en dit rien ; un État se retire de même, `LDB 16 l.66`).
 
 **Disponibilité** : Limitée. **Saison** : Printemps. **Emplacement** : Forêts. **Coût** : 1 CO.
 

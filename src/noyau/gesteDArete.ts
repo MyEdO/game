@@ -17,7 +17,7 @@ import { type Scene, escaladeDuPas, isWalkable } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId, meneurDeboutDuMonde, estDebout, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
-import { mobileDuTour, type RefusDuTour } from './combatFlow';
+import { activeCombatant, gacherLaVisee, mobileDuTour, type RefusDuTour } from './combatFlow';
 import { isMount, isRider, movementRemaining } from './mount';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import type { BatchParticipant, CascadeStep, ChuteVolontaire } from './pendings';
@@ -293,6 +293,7 @@ function arriveeOccupee(battle: BattleState, mover: Combatant, to: Pt, cat: Cata
 function soldeDeLAction(get: Get, set: Set, actionSpent: boolean, mouvement: number): void {
   const bB = get().battle;
   if (get().mode === 'battle' && bB) {
+    if (actionSpent) gacherLaVisee(activeCombatant(bB));
     set({ battle: { ...bB, acted: actionSpent ? true : bB.acted, action: null, movementUsed: (bB.movementUsed ?? 0) + mouvement, movedPreAction: bB.movedPreAction || !bB.acted, reachable: new Map(), preview: null } });
   }
   bus.emit(EVT.SCENE_DIRTY);
@@ -326,6 +327,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
       if (plan.kind === 'test' && battle.acted) return void refuserGeste(get, set, { motif: 'testSansAction', qui: nomDe(mover), test: 'escalade' });
       if (arriveeOccupee(battle, mover, to, get().catalogue)) return void refuserGeste(get, set, { motif: 'arriveeOccupee', qui: nomDe(mover) });
       if (plan.kind === 'free') placeCombatant(mover, scene, to);
+      else gacherLaVisee(activeCombatant(battle));
       const log = plan.kind === 'free' && plan.auto
         ? prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'escalade' })])
         : battle.log;
