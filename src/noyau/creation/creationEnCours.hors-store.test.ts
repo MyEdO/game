@@ -29,7 +29,8 @@ import { idsDeTest, rosterDeTest } from '../../engine/idsDeTest.testkit';
 import { brouillonAuxJets } from './remplir.testkit';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { draineCascade } from '../cascade.testkit';
-import { FIXED_ROLL_MAX, resetDesFixes, setDesFixes } from '../../engine/fixedDie';
+import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
+import { tableTotale } from '../../lib/tableTotale';
 import { findTableEntry } from '../../engine/tables';
 import { randomSpeciesTable, rangeeDuSigneAuJet, signeAuJet } from '../../engine/creation';
 import {
@@ -297,7 +298,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
           }
           expect(banc.getState().pendingCascade).toBeNull();
         });
-        expect(brouillon().jetsDesTalents).toEqual(Object.fromEntries(aTirer.map((a, i) => [a, attendus[i]])));
+        expect(brouillon().jetsDesTalents).toEqual(tableTotale(aTirer, (_a, i) => attendus[i]));
         expect([offerts('tirerLesTalents'), offerts('relancerLeTalent'), offerts('tirerLaSpecialisation')]).toEqual([[], [], []]);
         expect(journal.flatMap((e) => (e.sorte === 'donnee' && e.detail?.nature === 'talentTire' ? [e.detail.jet] : []))).toEqual(poses.flat());
         expect(speciesTalentRandomDrawn(brouillon(), cat).slice(-1)[0]).toMatchObject(dernier);
@@ -395,7 +396,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
           const [a, b, c = ''] = rangs.map((r, i) => reservoirs[i]![r - 1]!);
           return firstNamePrefixes ? `${a}${b}` : `${a} ${b}${c}`;
         };
-        for (const rangs of [reservoirs.map(({ length }) => Math.min(length, FIXED_ROLL_MAX)), reservoirs.map((_, i) => (i === 1 ? 5 : 2))]) {
+        for (const rangs of [reservoirs.map(({ length }) => length), reservoirs.map((_, i) => (i === 1 ? 5 : 2))]) {
           const labels = tirer(offerts('tirerUnNom')[0]!, 'jetDuNom', rangs.map((rang, i) => [`1d${reservoirs[i]!.length}`, rang]));
           expect(labels).toEqual(rangs.map((_, i) => `Nom, tirage ${i + 1} sur ${rangs.length}`));
           expect([brouillon().label, brouillon().jetsDuNom]).toEqual([nomDe(rangs), { race, rangs }]);

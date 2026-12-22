@@ -75,10 +75,11 @@ beforeEach(() => {
 afterEach(() => resetDesFixes());
 
 describe('registre — l’option est une PRÉFÉRENCE de confort (zéro ligne d’UI)', () => {
-  it('la saisie est bornée aux faces du d100', () => {
+  it('la saisie est bornée aux faces du dé, celles du d100 à défaut', () => {
     expect(clampFixedRoll(0)).toBe(1);
     expect(clampFixedRoll(999)).toBe(FIXED_ROLL_MAX);
     expect(clampFixedRoll(33.7)).toBe(33);
+    expect([clampFixedRoll(999, 1835), clampFixedRoll(1836, 1835), clampFixedRoll(73, 10)]).toEqual([999, 1835, 10]);
   });
 });
 
@@ -118,7 +119,7 @@ describe('option ON + héros piloté — le dé se saisit AVANT et APRÈS le jet
     banc.getState().jetImposerLeResultat('attaque', 33);
     // La valeur JOURNALISÉE est celle RÉELLEMENT appliquée au jet, relue sur le slot après commit.
     expect(attackRoll()).toBe(33);
-    expect(entreesDeCombat()).toContainEqual({ ...ligneDeTexte(`Att : d100 à ${attackRoll()}.`), deFixe: true });
+    expect(entreesDeCombat()).toContainEqual({ ...ligneDeTexte(`Att : dé à ${attackRoll()}.`), deFixe: true });
   });
 });
 
@@ -158,7 +159,7 @@ describe('option OFF — l’option gate l’AFFORDANCE de celui qui clique, pas
     banc.getState().jetImposerLeResultat('attaque', 33);
     expect(attackRoll()).toBe(33);
     expect(banc.getState().pendingAttack!.fixed).toBe(true);
-    expect(entreesDeCombat()).toContainEqual({ ...ligneDeTexte('Att : d100 à 33.'), deFixe: true });
+    expect(entreesDeCombat()).toContainEqual({ ...ligneDeTexte('Att : dé à 33.'), deFixe: true });
   });
 });
 
@@ -225,7 +226,7 @@ describe('provenance & re-dérivation — le dé courant fait foi (sonde `lens` 
     openHandGate();
     setDesFixes(true);
     banc.getState().jetImposerLeResultat('mainEnsanglantee', 41);
-    expect(entreesDeCombat()).toContainEqual({ ...ligneDeTexte('Héros : d100 à 41.'), deFixe: true });
+    expect(entreesDeCombat()).toContainEqual({ ...ligneDeTexte('Héros : dé à 41.'), deFixe: true });
   });
 });
 

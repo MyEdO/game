@@ -194,6 +194,7 @@ describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {
       especes: species,
       careers,
       stars,
+      talents,
       // Familles à TABLE (vague 4b) : la ligne tirée est l'entrée jouée — les pools sont lus sur les
       // MÊMES fichiers que le Codex édite, jamais sur une copie du résolveur.
       mutations, mutationTables,

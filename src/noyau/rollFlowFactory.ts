@@ -651,8 +651,8 @@ function opSetForcedRoll<P extends PendingBase>(
   roll: number, resolveChosen: (roll: number) => Partial<P> | null, commit: Commit<P>,
   fixed = false,
 ): boolean {
-  const chosen = fixed ? clampFixedRoll(roll) : Math.floor(roll);
-  if (chosen < 1) return false;
+  const chosen = Math.floor(roll);
+  if (!fixed && chosen < 1) return false;
   const patch = resolveChosen(chosen);
   if (!patch) return false;
   return commit(patch, fixed ? { fixed: true } : undefined);
@@ -1031,7 +1031,8 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         const jet = jetDuDe(s, loc.slot, actor, p);
         const policy = spec.die?.policy?.(s, p);
         if (fixed) {
-          const tr = jet ? sousLAvantageAchete(s, loc.slot, p, () => jeterLeDe(jet, r, cur.cible, cur.base, policy)) : evaluateTest(r, cur.cible, cur.base, policy);
+          const de = clampFixedRoll(r, cur.max);
+          const tr = jet ? sousLAvantageAchete(s, loc.slot, p, () => jeterLeDe(jet, de, cur.cible, cur.base, policy)) : evaluateTest(de, cur.cible, cur.base, policy);
           return dieWrite(s, loc.slot, actor, get, tr, p);
         }
         if (r > maxForcedRoll(cur.cible.valeur, policy)) return null;
