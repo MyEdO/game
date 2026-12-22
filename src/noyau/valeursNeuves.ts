@@ -10,7 +10,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
 import { opPsy } from '../engine/psych/opsPsy';
-import { marchandiseSemee, marqueSemee, objetSeme, rangeeSemee, sorteAQuotaSemee, sorteSemee } from '../data/schemas/catalogue/semences';
+import { contactSeme, marchandiseSemee, marqueSemee, objetSeme, rangeeSemee, sorteAQuotaSemee, sorteSemee } from '../data/schemas/catalogue/semences';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { OP_DEFS, testFixeDEquipageSchema, triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
@@ -180,6 +180,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'delit': return { op: 'delit', gravite: 'mineur' };
     case 'delitSolde': return { op: 'delitSolde', issue: 'acquitte' };
     case 'horsLaLoi': return { op: 'horsLaLoi' };
+    case 'etablirUnContact': return { op: 'etablirUnContact', sortes: [contactSeme(cat) ?? ''] };
+    case 'contactEvolue': return { op: 'contactEvolue', relation: 1 };
     case 'liberer': return { op: 'liberer' };
     case 'rangeeDeTable': return { op: 'rangeeDeTable', table: { id: '' }, valeur: 1 };
     case 'emprisonner': return { op: 'emprisonner', geole: 'poste' };

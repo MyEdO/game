@@ -215,7 +215,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'encombrement' | 'endommage' | 'endommagee' | 'energie' | 'engage' | 'engages' | 'enjamber' | 'ennemi' | 'ennemis' | 'ensanglantee' | 'entite' | 'entrainement' | 'entrelace' | 'entree' | 'entreprise'
   | 'entretien' | 'epargne' | 'epreuve' | 'epuise' | 'epuisement' | 'equipage' | 'equipe' | 'equipement' | 'escalade' | 'escale' | 'escalier' | 'escarmouche' | 'espace'
   | 'espece' | 'esquive' | 'et' | 'etablissement' | 'etal' | 'etape' | 'etapes' | 'etat' | 'etendu' | 'etendue' | 'etreinte' | 'evacuation' | 'evaluation' | 'evenement' | 'evenements'
-  | 'eviter' | 'exact' | 'exclusion' | 'expedition' | 'expert' | 'exploration' | 'expose' | 'exposition' | 'extermination' | 'f' | 'facade' | 'facteur' | 'faction' | 'facultatifs'
+  | 'ailleurs' | 'etablir' | 'evolue' | 'evolution' | 'relation' | 'eviter' | 'exact' | 'exclusion' | 'expedition' | 'expert' | 'exploration' | 'expose' | 'exposition' | 'extermination' | 'f' | 'facade' | 'facteur' | 'faction' | 'facultatifs'
   | 'faillite' | 'faim' | 'fatigue' | 'faveur' | 'feinte' | 'fer' | 'feu' | 'file' | 'fin' | 'financee' | 'financement' | 'financer' | 'fini' | 'fixe' | 'fleches' | 'fleuve' | 'flux' | 'focalisation' | 'fois' | 'force'
   | 'forcee' | 'forcer' | 'forme' | 'fortune' | 'fouille' | 'foule' | 'fourrage' | 'fracture' | 'frappe' | 'frenesie' | 'fuir'
   | 'fuite' | 'fumee' | 'g' | 'gagne' | 'gain' | 'galop' | 'gatees' | 'gates' | 'gauche' | 'generique' | 'gomme' | 'gratuite'

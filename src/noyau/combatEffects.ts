@@ -1963,9 +1963,11 @@ export function ccDuTesteur(cc: ConditionCtx, h: Combatant, cat: Catalogue): Con
 
 /** Le contexte de Condition du héros de la place `place`, jugé sur lui seul (`ccDuTesteur`) sous le contexte de la
  *  compagnie de sa place (`compagnieDeLaPlace`) : le Flow qu'il porte, l'étape d'Ambition qu'il porte, l'offre qu'il
- *  prend. MyEdO/game#7012 ; MyEdO/game#7019 ; MyEdO/game#7105 */
+ *  prend ; un détenu y est au lieu de sa geôle, hors de l'Événement d'un établissement. MyEdO/game#7012 ; MyEdO/game#7019 ; MyEdO/game#7105 */
 export function ccDuHeros(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, place: PlaceDuHeros): ConditionCtx {
-  return ccDuTesteur(conditionCtxDe(s, compagnieDeLaPlace(s, place)), place.heros, catalogueDu(s));
+  const cc = ccDuTesteur(conditionCtxDe(s, compagnieDeLaPlace(s, place)), place.heros, catalogueDu(s));
+  const geole = s.interlude?.bienEnJeu ? undefined : s.detenus.find((d) => d.heros.id === place.heros.id)?.lieu.lieu;
+  return geole === undefined || !cc.monde ? cc : { ...cc, monde: { ...cc.monde, lieuEvalue: geole } };
 }
 
 /**

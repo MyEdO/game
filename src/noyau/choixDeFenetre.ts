@@ -49,7 +49,7 @@ import { bourseOf } from '../engine/bourse';
 import { entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
 import { interludeCatalog } from './interludeFlow';
 import {
-  activiteDuVerbe, brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, divinitesABatir, etablissementsAViser, viseUnEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon, type EtablissementVise,
+  activiteDuVerbe, brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, divinitesABatir, etablissementsAViser, viseUnEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, contactsAEtablir, coutDuContact, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon, type EtablissementVise,
   type CompositionDActivite,
 } from './verdictsDInterlude';
 import {
@@ -277,7 +277,7 @@ const cibleDuCatalogue = <T>(axe: 'objet' | 'sort' | 'traitPsychologique' | 'ani
 /** Ce que coûte une valeur : des PX, ou un prix. */
 export type CoutDeLaValeur = { px: number } | { prix: Money };
 /** Une cible de l'Activité composée qui coûte : ce que coûte chacune. */
-interface CibleACout<T> extends CibleDeLaComposition<T> { cout: (x: T) => CoutDeLaValeur }
+interface CibleACout<T> extends CibleDeLaComposition<T> { cout: (x: T, cat: Catalogue) => CoutDeLaValeur }
 const aCout = <T>(c: CibleACout<T>): CibleACout<T> => c;
 /** Celles des `options` d'un tuteur qui s'offrent à `h` : d'un détenu, ce que la geôle enseigne. DSLF 094 l.9-11 */
 const enseignes = <T extends LearnOption | EntrainementOption>(s: Jeu, h: Combatant, options: T[], cat: Catalogue): T[] =>
@@ -303,6 +303,12 @@ const BATIMENT: CibleDeLaComposition<string> = {
   lue: (d) => sortesABatir(d).length > 0, liste: (_h, def) => sortesABatir(def), valeur: (id) => id,
   libelle: (id, cat) => garanti(entreeDe('lieuxServices', id, cat), id, 'structure à bâtir').label,
 };
+/** Les sortes de Contact qu'établit l'Activité (`contactsAEtablir`). DSLF 050 l.7-9 */
+const CONTACT = aCout<string>({
+  lue: (d) => contactsAEtablir(d).length > 0, liste: (_h, def) => contactsAEtablir(def), valeur: (id) => id,
+  libelle: (id, cat) => garanti(entreeDe('contacts', id, cat), id, 'Contact à établir').label,
+  cout: (id, cat) => ({ prix: fromBrass(coutDuContact(id, cat)) }),
+});
 /** Les divinités que choisit la structure bâtie qui lit la Bénédiction (`divinitesABatir`). #6733 */
 const DIEU: CibleDeLaComposition<string> = {
   lue: (d) => sortesABatir(d).length > 0,
@@ -379,7 +385,7 @@ const coutsDe = <T>(c: CibleACout<T>) => (
   s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros, cat: Catalogue = catalogueDu(s),
 ): ReadonlyMap<string, CoutDeLaValeur> => {
   const lu = composee(s, pid, c.lue, cat);
-  return new Map(lu ? c.liste(lu.h, lu.def, s, lu.c, cat).map((x) => [c.valeur(x), c.cout(x)] as const) : []);
+  return new Map(lu ? c.liste(lu.h, lu.def, s, lu.c, cat).map((x) => [c.valeur(x), c.cout(x, cat)] as const) : []);
 };
 /** Un Atout ou un Défaut d'Artisanat, nommé. */
 const qualite = (id: string, cat: Catalogue): ValeurDuReglage => ouverte(id, garanti(describeQuality({ id }, cat), id, 'qualité d’artisanat').label);
@@ -625,6 +631,8 @@ export const OUVERTS_DU_CHOIX = {
     }),
     // Lustria 88 l.39-41
     batiment: reglage('interlude', 'batiment', valeursDeLaCible('batiment', BATIMENT), (s, pid, cat) => composee(s, pid, BATIMENT.lue, cat)?.c.batiment ?? null),
+    // DSLF 050 l.7-9
+    contact: reglage('interlude', 'contact', valeursDeLaCible('contact', CONTACT), (s, pid, cat) => composee(s, pid, CONTACT.lue, cat)?.c.contact ?? null),
     // #6733
     dieu: reglage('interlude', 'dieu', valeursDeLaCible('dieu', DIEU), (s, pid, cat) => composee(s, pid, DIEU.lue, cat)?.c.dieu ?? null),
     // Lustria 86 l.82
@@ -719,7 +727,7 @@ export const OUVERTS_DU_CHOIX = {
 
 /** Ce que coûte chaque valeur des choix de l'interlude qui coûtent, par sa valeur, au héros `pid` (`OUVERTS_DU_CHOIX`). */
 export const COUTS_DE_L_INTERLUDE: Partial<Record<AxeDe<'interlude'>, (s: Jeu, pid: IdDeHeros) => ReadonlyMap<string, CoutDeLaValeur>>> = {
-  talent: coutsDe(TALENT), entrainement: coutsDe(ENTRAINEMENT), ouvrage: coutsDe(OUVRAGE), sort: coutsDe(SORT),
+  talent: coutsDe(TALENT), entrainement: coutsDe(ENTRAINEMENT), ouvrage: coutsDe(OUVRAGE), contact: coutsDe(CONTACT), sort: coutsDe(SORT),
 };
 
 /** Le réglage du choix `axe` de la fenêtre `fenetre` dans l'état `s`, sur le héros `pid` d'un choix de rangée

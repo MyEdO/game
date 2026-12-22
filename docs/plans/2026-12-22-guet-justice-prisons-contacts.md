@@ -94,9 +94,20 @@ Le noyau ci-dessus, et son producteur réel, l'IA :
 
 ### Lot 3 — Contacts et avocat du gang
 
-- le protecteur qu'un héros a déjà intercède contre une Faveur importante (092 l.9-17) ;
-- état `contacts` (héros, sorte, lieu, relation 1 à 5, dates) ; `etablir-un-contact` ; qualité (052), évolution (053) ;
-  services en ops ; Contacts et avocat ouverts par le niveau du gang (066 l.31-35).
+- `contacts.json`, une sorte de Contact par métier de 043 à 049 : Statut, profil du bestiaire, table d'évolution, recel
+  mensuel du receleur. Un Contact (`Combatant.contacts`, `engine/contacts.ts`) a une sorte, un lieu, un service et une
+  relation (052), un retour s'il est absent ; un seul de chaque sorte par ville ;
+- l'Activité `etablir-un-contact` (050 l.9) compose sa sorte (axe `contact` de la composition), en paie le Statut, puis joue
+  l'op `etablirUnContact`, ses deux D10 aux dés du monde. Reprise, elle resserre la relation d'un cran (052 l.9) ;
+- `evolution-d-un-contact` (053) : les 16 rangées de la table, tirées à chaque interlude et par trimestre écoulé pour chaque Contact présent, en
+  Flows qui jouent `contactEvolue` (`InterludeState.contactEnJeu`, `contactsTires`) ;
+- la Condition `contact` (sortes, service, relation au moins ; `partout` ; `enJeu`, celui de l'étape) ouvre ses services : l'Informateur
+  dispense du Ragot des Dernières nouvelles, le Gros bras facilite l'extorsion, le receleur écoule un butin par mois
+  (`receleurDuHeros`), la planque, le faussaire et le charlatan aident le hors-la-loi reconnu ;
+- le gang (066 l.31-35) : `contacts` et `avocat` par niveau de la sorte d'établissement, lus par la Condition `soutien` ;
+- `appeler-son-protecteur` (092 l.9-17), ouverte au seul détenu : un Contact de relation Solide le libère contre une
+  Faveur importante due ;
+- la fiche du héros montre ses Contacts parmi ses possessions.
 
 ## Arbitrages (valeurs maison, consignés au ticket)
 
@@ -161,3 +172,31 @@ Le noyau ci-dessus, et son producteur réel, l'IA :
 - J26. Après *Crime Crackdown* ou *Riots*, le Guet est renforcé (+1, 084 l.18) au lieu du groupe et dans sa ville, jusqu'à
   l'ouverture de l'interlude suivant (op `renforcerLeGuet`).
 - J27. Un détenu ne prend pas les Revenus (094 l.5) : l'interlude lui coûte ce qu'il coûte à qui ne les prend pas (LDB 23 l.33).
+- J28. Le Statut du Contact se paie avec le Test, réussi ou non : le livre demande les deux ensemble (050 l.11). Un gang dont
+  le niveau présente cette sorte facilite le Test de deux crans (066 l.31, *Facilitate Links to Contacts*), un Informateur de
+  service Correct au moins d'un cran. Une relation déjà Solide ne se resserre plus : l'Activité est refusée.
+- J29. L'évolution se tire à chaque interlude, et autant de fois que de trimestres pleins écoulés depuis le dernier tirage
+  quand il y en a plusieurs (053 l.9) : les trimestres passés en aventure se tirent à l'ouverture de l'interlude suivant. Un
+  Contact absent ne se tire pas, son trimestre court de son retour. *34 – 39* est imprimé deux fois : 34 à 36 pour la première rangée, 37 à 39 pour la seconde.
+- J30. Une absence sans durée au livre tient 90 jours, jusqu'à la consultation suivante (053 l.9) ; 30 pour un Contact
+  surveillé que l'on évite. Quelle que soit la cause de l'absence, prison et maladie comprises, établir un Contact de cette
+  sorte dans sa ville le retrouve : 053 l.15 ne parle d'effort que pour celui qui se cache. Une semaine compte huit jours, un mois trente.
+- J31. La relation au moins Bonne garde le Contact : 053 l.28 le dit de la vie rangée. En dessous, un déménagement ou une vie
+  rangée le perdent, et un gang qui le prend sous sa coupe l'éloigne 90 jours. Au-dessus, celui qui déménage s'établit dans
+  la ville la plus proche où veille un Guet.
+- J32. Le Contact démuni emprunte dix pistoles ; les refuser, ou refuser de fermer les yeux sur son client douteux, coûte un
+  cran de relation. Y consentir expose à une Corruption mineure (053 l.18-19). Agressé, un Contact sur dix meurt.
+- J33. Le receleur écoule par mois, selon son service, 5, 10, 20, 40 ou 80 couronnes : les plafonds des quatre niveaux
+  d'un gang (066 l.32-35), et la moitié du premier.
+- J34. Un Gros bras de service Correct facilite l'extorsion d'un cran, Supérieur de deux. L'Informateur dispense du Test de
+  Ragot des Dernières nouvelles à partir de Correct (055 l.7).
+- J35. Le protecteur est un Contact Solide de la ville de la geôle : *They will always try to help the Character out*
+  (052 l.18). Il n'intercède pour aucun détenu d'un délit Odieux, jugé ou non.
+- J36. L'avocat du gang ne coûte rien et plaide où que se tienne l'audience équitable (088 l.15-17), pour la gravité que le niveau
+  du gang couvre ; l'accusé peut le refuser et plaider lui-même, seule voie d'un acquittement (088 l.19).
+- J37. Le Contact surveillé (053 l.22) : l'entrevue remarquée est un délit Mineur au grand jour, et le Guet interpelle. Malade
+  ou surveillé, il ne se voit que dans la ville où se tient le héros, jamais depuis une geôle.
+- J38. *In touch* (053 l.24) se lit au tirage : le héros est dans la ville de son Contact, présent. Ses services s'y prennent tous.
+- J39. Contre la reconnaissance d'un hors-la-loi (097 l.17), une planque de service Correct l'abrite sans Test, un faussaire ou un
+  charlatan de service Correct la rend plus facile à éviter d'un cran (045, 048, 049).
+- J40. L'influence corruptrice et la conversion d'un Contact (053 l.21, l.23) ne changent aucune règle : elles se lisent au journal.

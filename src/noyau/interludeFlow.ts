@@ -104,6 +104,8 @@ import { reglerLesGages } from './gages';
 import { dayIndex } from '../engine/clock';
 import { purgeAdventureEffects } from './upkeep';
 import { biensDesHeros, dechoir, noterLeCout, tomberLesRuines } from './developpement';
+import { contactsATirer, cleDuContact, ecrireLeContact, sorteDuContact } from './contacts';
+import { contactPresent, contactSuivi, memeContact, type Contact, type RefDeContact } from '../engine/contacts';
 import { userLesMarques } from './marques';
 import { reglerLesQuotas } from './adhesions';
 import { etablissementDe } from '../engine/factions';
@@ -153,6 +155,7 @@ import {
   prixDuTuteurALaPeriode,
   refusDeLaGeole,
   rangeeEnGeole,
+  type EvenementSubi,
   gainDesRevenus,
   evenementDuJet,
   enjeuDuTirage,
@@ -317,6 +320,11 @@ export interface InterludeState {
   bienEnJeu?: RefDeLieu;
   /** Les établissements dont l'Événement est tiré cet interlude, par clé de nœud (`cleDuNoeud`). DSLF 060 l.5 */
   biensTires?: string[];
+  /** Le Contact dont l'évolution se joue (`evolutionDuContact`), que l'op `contactEvolue` et la Condition `contact` visent.
+   *  DSLF 053 l.9 */
+  contactEnJeu?: RefDeContact;
+  /** Les Contacts dont l'évolution est tirée cet interlude, par clé (`cleDuContact`). DSLF 053 l.9 */
+  contactsTires?: string[];
   /** Le héros qui a inversé son jet d'intermède cet interlude (`inversionOfferte`) ; un seul le peut. Lustria 86 l.100 */
   inversion?: string;
 }
@@ -386,12 +394,11 @@ function etapeDeLEvenement(hero: Combatant, s: Jeu & Partial<CatalogueDeLaPartie
   return choix ?? eventStep(hero, sienne, s.catalogue);
 }
 
-/** Pousse, derrière ce que le dénouement de l'Événement de `hero` a poussé, l'étape de l'Événement du participant suivant
- *  dans l'ordre du groupe qui n'en a pas tiré (`etapeDeLEvenement`) ; aucune après le dernier. ADE3 09 l.5 */
-function pousserLeHerosSuivant(get: Get, set: Set, hero: Combatant): void {
+/** Pousse, derrière ce que le dénouement d'un Événement a poussé, l'étape de l'Événement du premier participant qui n'en a
+ *  pas tiré, dans l'ordre du groupe puis des détenus (`etapeDeLEvenement`) ; aucune après le dernier. ADE3 09 l.5 */
+function pousserLeHerosSuivant(get: Get, set: Set): void {
   const perHero = get().interlude?.perHero ?? {};
-  const participants = herosDeLInterlude(get()).filter((h) => !h.dead && perHero[h.id]);
-  const suivant = participants.slice(participants.findIndex((h) => h.id === hero.id) + 1).find((h) => !perHero[h.id].evenement);
+  const suivant = herosDeLInterlude(get()).find((h) => !h.dead && perHero[h.id] && !perHero[h.id].evenement);
   if (suivant) pushStep(set, etapeDeLEvenement(suivant, get()), INTERLUDE_PURPOSE);
 }
 
@@ -414,12 +421,45 @@ function etapeDuBien(hero: Combatant, { ref, service }: ReturnType<typeof biensA
 const biensATirer = (s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string) => biensDesHeros(s).filter(({ ref, service, heroId: tenant }) =>
   tenant === heroId && entreeDe('lieuxServices', service.kind.id, catalogueDu(s))?.evenementDInterlude && !s.interlude?.biensTires?.includes(cleDuNoeud(ref)));
 
+/** L'étape de l'évolution du Contact `c` de `hero`, tirée sur la table de sa sorte. DSLF 053 l.9 */
+function etapeDuContact(hero: Combatant, c: Contact, s: Jeu & Partial<CatalogueDeLaPartie>): CascadeStep {
+  const { evenementDInterlude: { table }, id } = sorteDuContact(s, c);
+  return {
+    id: `interlude-contact-${cleDuContact(hero.id, c)}-${c.suiviJusqua}`,
+    kind: 'evolutionDuContact', actorId: hero.id, icon: 'navigation/des',
+    label: t('step.evolutionDuContact', { sorte: refLabel('contacts', { id }, undefined, catalogueDu(s)), lieu: nomDuLieu(s.worldMap, c.lieu) }),
+    table: { tableId: table.id },
+    stake: enjeuDuTirage(table.id, catalogueDu(s)),
+    meta: { contact: { sorte: c.sorte, lieu: c.lieu } },
+  };
+}
+
+/** Dénoue l'évolution du Contact `ref` de `hero` : la rangée `rangee` se joue pour lui, telle que la geôle la laisse
+ *  à un détenu (`rangeeEnGeole`), le Contact mis en jeu (`InterludeState.contactEnJeu`) jusqu'à la suivante ; sans effet sur
+ *  un Contact que l'évolution précédente a éloigné ou perdu. DSLF 053 l.9 */
+function denouerLEvolutionDuContact(get: Get, set: Set, hero: Combatant, ref: RefDeContact, rangee: ReturnType<typeof rangeesNommees>[number]['rangee']): Applique {
+  if (!get().interlude) return [];
+  if (!membreParId(get(), hero.id)?.contacts?.some((c) => memeContact(c, ref) && contactPresent(c, get().gameTime))) {
+    pousserLEvenementSuivant(get, set, hero);
+    return [];
+  }
+  const { bienEnJeu: _, ...itl } = get().interlude!;
+  set({ interlude: { ...itl, contactEnJeu: ref, contactsTires: [...(itl.contactsTires ?? []), cleDuContact(hero.id, ref)] } });
+  ecrireLeContact(get, set, hero.id, ref, (c) => contactSuivi(c, get().gameTime));
+  const lignes = jouerLEvenement(get, set, rangee, [hero]);
+  pousserLEvenementSuivant(get, set, hero);
+  return [entreeDeDonnee({ category: 'effectTableRows', id: rangee.id }, { nature: 'evenementDuHeros', nom: refLabel('contacts', { id: ref.sorte }, undefined, get().catalogue) }), ...lignes];
+}
+
 /** Pousse, derrière ce qu'un Événement de `hero` a poussé, l'Événement du premier de ses établissements qui n'en a pas tiré
- *  (`etapeDuBien`), sinon celui du héros suivant (`pousserLeHerosSuivant`). DSLF 060 l.5 */
+ *  (`etapeDuBien`), sinon l'évolution du premier de ses Contacts qui ne l'a pas tirée (`etapeDuContact`), sinon l'Événement
+ *  du héros suivant (`pousserLeHerosSuivant`). DSLF 053 l.9 ; DSLF 060 l.5 */
 function pousserLEvenementSuivant(get: Get, set: Set, hero: Combatant): void {
   const [bien] = biensATirer(get(), hero.id);
+  const contact = bien ? undefined : contactsATirer(get(), garanti(membreParId(get(), hero.id), hero.id, 'héros de l’interlude'))[0];
   if (bien) pushStep(set, etapeDuBien(hero, bien, get().catalogue), INTERLUDE_PURPOSE);
-  else pousserLeHerosSuivant(get, set, hero);
+  else if (contact) pushStep(set, etapeDuContact(hero, contact, get()), INTERLUDE_PURPOSE);
+  else pousserLeHerosSuivant(get, set);
 }
 
 /** Dénoue l'Événement de l'établissement `bien` de `hero` : la rangée `rangee` se joue pour lui, l'établissement mis en jeu
@@ -610,7 +650,7 @@ function jouerLesSejours(get: Get, set: Set): EntreeDuJournal[] {
 
 /** Joue l'Événement `ev` pour chacun des héros `heros` : tel quel pour les libres, tel que la geôle le laisse pour les
  *  détenus (`rangeeEnGeole`). DSLF 093 l.5 */
-function jouerLEvenement(get: Get, set: Set, ev: ReturnType<typeof evenementDuJet>, heros: readonly Combatant[]): Applique {
+function jouerLEvenement(get: Get, set: Set, ev: EvenementSubi, heros: readonly Combatant[]): Applique {
   const detenus = heros.filter((h) => estDetenu(get(), h.id));
   return [
     ...jouerLaRangee(get, set, ev, heros.filter((h) => !detenus.includes(h)), 'chaqueHeros'),
@@ -1899,6 +1939,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
       ...(prix && 'debits' in prix ? { debits: prix.debits } : {}),
       flow: flowDeLActivite(def, viseDuTrait(heros, c.cibles.traitPsy), specialisationChoisie(def, c.ouvrage, cat), {
         ...(c.batiment === undefined ? {} : { batiment: c.batiment }),
+        ...(c.contact === undefined ? {} : { contact: c.contact }),
         ...(c.vehicule === undefined ? {} : { vehicule: c.vehicule }),
         ...(c.montant === undefined ? {} : { montant: c.montant }),
         ...benediction,
@@ -1966,6 +2007,7 @@ export function choixDInterlude(get: Get, set: Set) {
       animal: poser('animal'),
       discipline: poser('discipline'),
       batiment: poser('batiment'),
+      contact: poser('contact'),
       dieu: poser('dieu'),
       benediction: poser('benediction'),
       etablissement: poser('etablissement'),
@@ -2006,7 +2048,7 @@ export function cloturesDInterlude(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDuBien', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage', 'expeditionFinancee'] as const;
+export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDuBien', 'evolutionDuContact', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage', 'expeditionFinancee'] as const;
 /** Le d100 d'un dépôt (`etapeDuDeBancaire`). */
 const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
 /** Le d10 de l'Indice d'un placement (`etapeDeLIndice`). */
@@ -2064,6 +2106,14 @@ export const TABLES = {
       if (!hero || !bien || id === undefined) return;
       const { rangee } = garanti(rangeesNommees(get().catalogue).find((r) => r.rangee.id === id), id, 'rangée de l’Événement');
       return { applique: denouerLEvenementDuBien(get, set, hero, bien, rangee) };
+    },
+    /** La rangée tirée résout l'évolution du Contact (`denouerLEvolutionDuContact`). DSLF 053 l.9 */
+    evolutionDuContact: (get, set, step, hero) => {
+      const { contact } = step.meta ?? {};
+      const id = step.table?.result?.id;
+      if (!hero || !contact || id === undefined) return;
+      const { rangee } = garanti(rangeesNommees(get().catalogue).find((r) => r.rangee.id === id), id, 'rangée de l’évolution');
+      return { applique: denouerLEvolutionDuContact(get, set, hero, contact, rangee) };
     },
     /** La LIGNE tirée résout l'Événement du héros de l'étape, sauf si l'inversion de son jet lui est offerte : le choix
      *  d'inverser la suit (`inversionDEvenement`). Lustria 86 l.100 */

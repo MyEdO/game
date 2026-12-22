@@ -15,9 +15,9 @@ import { difficultySchema, favorLevelSchema } from './valeurs';
 const D_UNE_ACTIVITE = { raison: 'ce qu’un détenu fait d’une Activité, que seul `activities` compose', ticket: 7420 } as const;
 
 /** Ce qui ouvre l'Activité à un détenu : `faveur`, la Faveur qu'il doit au tuteur au lieu de le payer ; `seulement`, aux
- *  seuls détenus. DSLF 094 l.5-13 ; DSLF 095 l.5 */
+ *  seuls détenus ; `graviteMax`, à ceux que ne retient pas un délit plus grave. DSLF 092 l.9 ; DSLF 094 l.5-13 ; DSLF 095 l.5 */
 export const activiteEnGeoleSchema = structureDuDomaine(
-  nommerChamps(z.strictObject({ faveur: favorLevelSchema.optional(), seulement: z.literal(true).optional() }), { faveur: { label: 'faveur due au tuteur' }, seulement: { label: 'aux seuls détenus' } }),
+  nommerChamps(z.strictObject({ faveur: favorLevelSchema.optional(), seulement: z.literal(true).optional(), graviteMax: graviteSchema.optional() }), { faveur: { label: 'faveur due au tuteur' }, seulement: { label: 'aux seuls détenus' }, graviteMax: { label: 'pour un délit au plus' } }),
   D_UNE_ACTIVITE,
 );
 

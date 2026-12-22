@@ -23,7 +23,8 @@
  * délègue (appliquer une feuille, ouvrir une modale de Test, suspendre, reprendre) vit chez ses hôtes
  * du noyau (`runFlow`, `runCombatFlow`…).
  */
-import { casierPorte, type Casier } from './justice';
+import { casierPorte, rangDeGravite, type Casier } from './justice';
+import { contactPorte, contactPresent, memeContact, type Contact } from './contacts';
 import { INDICE_TEMPLATE, type IndiceTemplate } from './indiceDeLInstance';
 import type { z } from 'zod';
 import type {
@@ -71,8 +72,19 @@ import {
   type TrajetEnLecture,
   etablissementsDesHeros,
   etablissementsDeLAdhesion,
+  etablissementsDesSiens,
+  memeVille,
 } from './factions';
-import { croissanceDuLieu, etablissementsBatis, marquesActives, niveauEnVue, niveauPour, ravitaillementDuLieu, structuresVacantes } from './croissances';
+import {
+  croissanceDuLieu,
+  etablissementsBatis,
+  marquesActives,
+  niveauDeLEtablissement,
+  niveauEnVue,
+  niveauPour,
+  ravitaillementDuLieu,
+  structuresVacantes,
+} from './croissances';
 import { faveursDuesDe } from './favor';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -237,6 +249,8 @@ export interface ConditionCtx {
     expertConnu?: true;
     /** Ce que la justice retient de lui, comme `Combatant.casier`. */
     casier?: Casier;
+    /** Ses Contacts, comme `Combatant.contacts`. */
+    contacts?: readonly Contact[];
     /** Effets actifs (`statusMod` : Standing temporaire lu par `actorStatus` ; `effectId` : l'effet durable lu par la
      *  Condition `effetDurable`). */
     activeEffects?: readonly (NonNullable<PorteurDeStatut['activeEffects']>[number] & { effectId?: string })[] }[];
@@ -254,7 +268,7 @@ export interface ConditionCtx {
   etats?: Record<string, string>;
   /** La vue du monde (carte, compagnies, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe et sa position), lue
    *  par les Conditions `tenant`, `dirigeant`, `presente`, `attitude`, `position`, `etablissements`, `croissance`, `ravitaillement`,
-   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `jungle`, `presenceDuGuet`, `grief`, `faveurDue` et `gereUneEntreprise`.
+   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `jungle`, `presenceDuGuet`, `grief`, `faveurDue`, `gereUneEntreprise`, `contact` et `soutien`.
    *  Absente → elles sont fausses. #5473 ; #5474 ; MyEdO/game#5480 */
   monde?: MondeEnLecture;
   /** Le voyage en cours : le groupe en route (`GroupeEnRoute`, posé par `stageCount`), lu par les Conditions
@@ -585,6 +599,23 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return cond.classes.some((c) => siennes.has(c));
     });
     case 'casier': return matchParty(ctx, 'any', (m) => casierPorte(m.casier, cond));
+    case 'contact': {
+      const { monde } = ctx;
+      const ici = (c: Contact) => contactPresent(c, ctx.gameTime) && monde?.lieuEvalue !== undefined && memeVille(monde, c.lieu, monde.lieuEvalue);
+      return matchParty(ctx, 'any', (m) => (m.contacts ?? []).some((c) => (cond.sortes ? cond.sortes.some((x) => x === c.sorte) : !!monde?.contactEnJeu && memeContact(c, monde.contactEnJeu))
+        && contactPorte(c, cond) && (!!cond.partout || ici(c))));
+    }
+    case 'soutien': {
+      const { monde } = ctx;
+      if (!monde) return false;
+      const { contacts } = cond;
+      const mois = rangDuMois(ctx.gameTime, monde.cat);
+      return matchParty(ctx, 'any', (m) => m.id !== undefined && etablissementsDesSiens(monde, m.id, mois, contacts && monde.lieuEvalue).some(({ ref, service }) => {
+        const niveau = niveauDeLEtablissement(monde, ref.lieu, service);
+        return contacts ? !!niveau?.contacts?.some((c) => contacts.includes(c)) && monde.lieuEvalue !== undefined
+          : !!niveau?.avocat && !!m.casier?.gravite && rangDeGravite(m.casier.gravite) <= rangDeGravite(niveau.avocat);
+      }));
+    }
     case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu === true);
     case 'effetDurable': return matchParty(ctx, 'any', (m) => (m.activeEffects ?? []).some((e) => e.effectId === cond.id));
     case 'talent': return matchParty(ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));

@@ -907,6 +907,12 @@ export function distancesDepuis<N extends string, A>(
 export const arcsDesRoutes = (routes: readonly MapRoute[], lieu: IdDeLieu, cout: (route: MapRoute) => number) =>
   routes.map((r) => ({ noeud: otherEnd(r, lieu), cout: cout(r), arc: r }));
 
+/** Les lieux de la carte `map` que ses routes relient à `depuis`, lui compris, du plus proche au plus lointain en
+ *  kilomètres (`distancesDepuis`), à égalité par id. PUR. */
+export const lieuxParDistance = (map: WorldMap, depuis: IdDeLieu): IdDeLieu[] =>
+  [...distancesDepuis(depuis, (l) => arcsDesRoutes(routesFrom(map, l), l, (r) => r.km)).distance]
+    .sort(([a, x], [b, y]) => x - y || (a < b ? -1 : 1)).map(([l]) => l);
+
 // ── Cadre du plan de la carte ─────────────────────────────────────────────────────────────
 /** Le cadre de la carte, en unités du viewBox. */
 export const CADRE = { w: 100, h: 64 } as const;

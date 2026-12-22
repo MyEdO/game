@@ -2571,54 +2571,75 @@
       "page": 200
     },
     "flow": {
-      "kind": "test",
-      "test": {
-        "skill": {
-          "id": "ragot"
-        },
-        "difficulty": "intermediaire",
-        "difficultyBy": [
-          {
-            "cond": {
-              "kind": "not",
-              "of": {
-                "kind": "classeDeCarriere",
-                "classes": [
-                  "itinerants",
-                  "riverains"
-                ]
-              }
-            },
-            "crans": -1
-          }
-        ]
+      "kind": "si",
+      "condition": {
+        "kind": "contact",
+        "sortes": [
+          "entremetteur"
+        ],
+        "service": "correct"
       },
-      "reussite": {
+      "alors": {
         "kind": "effet",
         "effet": {
           "type": "journal",
-          "desc": "Tu apprends une rumeur intéressante, et une de plus par DR ; l’une d’elles touche peut-être ta prochaine aventure.",
+          "desc": "Ton Informateur te livre une rumeur intéressante ; elle touche peut-être ta prochaine aventure.",
           "adapteDe": {
-            "book": "livre-de-base",
-            "page": 200
+            "book": "deft-steps-light-fingers",
+            "page": 56
           }
         }
       },
-      "echec": {
-        "kind": "si",
-        "condition": {
-          "kind": "slThreshold",
-          "op": "<=",
-          "value": -4
+      "sinon": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "ragot"
+          },
+          "difficulty": "intermediaire",
+          "difficultyBy": [
+            {
+              "cond": {
+                "kind": "not",
+                "of": {
+                  "kind": "classeDeCarriere",
+                  "classes": [
+                    "itinerants",
+                    "riverains"
+                  ]
+                }
+              },
+              "crans": -1
+            }
+          ]
         },
-        "alors": {
+        "reussite": {
           "kind": "effet",
           "effet": {
             "type": "journal",
-            "desc": "Tu apprends une nouvelle fausse, que tu tiens pour vraie.",
+            "desc": "Tu apprends une rumeur intéressante, et une de plus par DR ; l’une d’elles touche peut-être ta prochaine aventure.",
             "adapteDe": {
               "book": "livre-de-base",
               "page": 200
+            }
+          }
+        },
+        "echec": {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": "<=",
+            "value": -4
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "journal",
+              "desc": "Tu apprends une nouvelle fausse, que tu tiens pour vraie.",
+              "adapteDe": {
+                "book": "livre-de-base",
+                "page": 200
+              }
             }
           }
         }
@@ -2640,7 +2661,8 @@
         "effet": "une nouvelle fausse, tenue pour vraie."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "maison": "Un Informateur de service Correct au moins évite le Test (DSLF 055 l.7)."
   },
   {
     "id": "dernieres-nouvelles-5e",
@@ -2670,39 +2692,60 @@
       "interlude"
     ],
     "flow": {
-      "kind": "test",
-      "test": {
-        "skill": {
-          "id": "ragot"
-        },
-        "difficulty": "intermediaire"
+      "kind": "si",
+      "condition": {
+        "kind": "contact",
+        "sortes": [
+          "entremetteur"
+        ],
+        "service": "correct"
       },
-      "reussite": {
+      "alors": {
         "kind": "effet",
         "effet": {
           "type": "journal",
-          "desc": "Tu entends une rumeur intéressante ; tes DR en disent la justesse et le détail.",
+          "desc": "Ton Informateur te livre une rumeur intéressante, juste et détaillée.",
           "adapteDe": {
-            "book": "core-rulebook-5e",
-            "page": 200
+            "book": "deft-steps-light-fingers",
+            "page": 56
           }
         }
       },
-      "echec": {
-        "kind": "si",
-        "condition": {
-          "kind": "slThreshold",
-          "op": "<=",
-          "value": -4
+      "sinon": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "ragot"
+          },
+          "difficulty": "intermediaire"
         },
-        "alors": {
+        "reussite": {
           "kind": "effet",
           "effet": {
             "type": "journal",
-            "desc": "Tu apprends une nouvelle fausse, que tu tiens pour vraie.",
+            "desc": "Tu entends une rumeur intéressante ; tes DR en disent la justesse et le détail.",
             "adapteDe": {
               "book": "core-rulebook-5e",
               "page": 200
+            }
+          }
+        },
+        "echec": {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": "<=",
+            "value": -4
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "journal",
+              "desc": "Tu apprends une nouvelle fausse, que tu tiens pour vraie.",
+              "adapteDe": {
+                "book": "core-rulebook-5e",
+                "page": 200
+              }
             }
           }
         }
@@ -2723,7 +2766,8 @@
         "effet": "une nouvelle fausse, tenue pour vraie."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "maison": "Un Informateur de service Correct au moins évite le Test (DSLF 055 l.7)."
   },
   {
     "id": "entrainement-au-combat",
@@ -6152,7 +6196,7 @@
     "stakeForm": "descripteur",
     "blocked": {
       "ticket": "#5966",
-      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante, Contact établi (DSLF ch.III). Le système de Contacts et ces issues manquent au moteur."
+      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante. Ces issues manquent au moteur."
     }
   },
   {
@@ -6217,7 +6261,7 @@
     "stakeForm": "descripteur",
     "blocked": {
       "ticket": "#5966",
-      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante, Contact établi (DSLF ch.III). Le système de Contacts et ces issues manquent au moteur."
+      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante. Ces issues manquent au moteur."
     }
   },
   {
@@ -6278,7 +6322,7 @@
     "stakeForm": "descripteur",
     "blocked": {
       "ticket": "#5966",
-      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante, Contact établi (DSLF ch.III). Le système de Contacts et ces issues manquent au moteur."
+      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante. Ces issues manquent au moteur."
     }
   },
   {
@@ -6343,7 +6387,7 @@
     "stakeForm": "descripteur",
     "blocked": {
       "ticket": "#5966",
-      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante, Contact établi (DSLF ch.III). Le système de Contacts et ces issues manquent au moteur."
+      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante. Ces issues manquent au moteur."
     }
   },
   {
@@ -6367,7 +6411,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 50,
-      "note": "DSLF 050 l.9"
+      "note": "DSLF 050 l.9 ; DSLF 052 l.9 ; DSLF 066 l.32-35"
     },
     "icon": "interface/rechercher",
     "contexts": [
@@ -6379,11 +6423,53 @@
         "skill": {
           "id": "ragot"
         },
-        "difficulty": "complexe"
+        "difficulty": "complexe",
+        "difficultyBy": [
+          {
+            "cond": {
+              "kind": "soutien",
+              "contacts": [
+                "entremetteur",
+                "charlatan",
+                "receleur",
+                "faussaire",
+                "racketteur",
+                "planque"
+              ]
+            },
+            "crans": 2
+          },
+          {
+            "cond": {
+              "kind": "contact",
+              "sortes": [
+                "entremetteur"
+              ],
+              "service": "correct"
+            },
+            "crans": 1
+          }
+        ]
       },
       "reussite": {
-        "kind": "sequence",
-        "etapes": []
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "etablirUnContact",
+              "sortes": [
+                "entremetteur",
+                "charlatan",
+                "receleur",
+                "faussaire",
+                "racketteur",
+                "planque"
+              ]
+            }
+          ]
+        }
       },
       "echec": {
         "kind": "sequence",
@@ -6397,19 +6483,16 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "le Contact est établi, contre une somme égale à son Statut."
+        "effet": "le Contact choisi est établi là où se tient le groupe, ou sa relation monte d’un cran."
       },
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "une nouvelle Activité permet de réessayer."
+        "effet": "une nouvelle Activité permet de réessayer, au même prix."
       }
     ],
     "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante, Contact établi (DSLF ch.III). Le système de Contacts et ces issues manquent au moteur."
-    }
+    "maison": "Le Statut du Contact se paie avec le Test, réussi ou non. Un gang dont le niveau présente cette sorte de Contact facilite le Test de deux crans, un Informateur de service Correct au moins d’un cran. Déjà connu en ville, le Contact voit sa relation monter d’un cran, ou se retrouve quelle que soit la cause de son absence."
   },
   {
     "id": "evasion",
@@ -6670,7 +6753,29 @@
         "skill": {
           "id": "intimidation"
         },
-        "difficulty": "intermediaire"
+        "difficulty": "intermediaire",
+        "difficultyBy": [
+          {
+            "cond": {
+              "kind": "contact",
+              "sortes": [
+                "racketteur"
+              ],
+              "service": "superieur"
+            },
+            "crans": 2
+          },
+          {
+            "cond": {
+              "kind": "contact",
+              "sortes": [
+                "racketteur"
+              ],
+              "service": "correct"
+            },
+            "crans": 1
+          }
+        ]
       },
       "reussite": {
         "kind": "sequence",
@@ -6819,7 +6924,7 @@
     "refus": {
       "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
     },
-    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33). L’extorsion, absente de la liste, vaut les délits Modérés du racketteur ; le sergent n’y reconnaît un crime qu’à son Savoir (Loi), 40."
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33). L’extorsion, absente de la liste, vaut les délits Modérés du racketteur ; le sergent n’y reconnaît un crime qu’à son Savoir (Loi), 40. Des Gros bras facilitent le Test d’un cran au service Correct, de deux au-delà (DSLF 046 l.19-25)."
   },
   {
     "id": "cambriolage",
@@ -7170,6 +7275,78 @@
       "seulement": true
     },
     "maison": "Le livre ne dit pas qui paie pour le détenu : sa compagnie complète sa bourse, et payer ne prend aucune Activité."
+  },
+  {
+    "id": "appeler-son-protecteur",
+    "type": "activities",
+    "label": "Appeler son protecteur",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "092",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-intervention-of-patrons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "8fb6618574f08222"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 97,
+      "note": "DSLF 092 l.9-11 ; DSLF 043 l.13"
+    },
+    "icon": "fichier/lettre",
+    "contexts": [
+      "interlude"
+    ],
+    "when": {
+      "kind": "contact",
+      "sortes": [
+        "receleur",
+        "faussaire",
+        "entremetteur",
+        "racketteur",
+        "planque",
+        "charlatan"
+      ],
+      "relation": "solide"
+    },
+    "refus": {
+      "texte": "Seul un Contact de relation Solide, dans la ville de la geôle, intercède, et jamais pour un délit Odieux."
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "faveurAcquise",
+            "level": "importante",
+            "sens": "due"
+          },
+          {
+            "op": "delitSolde",
+            "issue": "ignore"
+          },
+          {
+            "op": "liberer"
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "enGeole": {
+      "seulement": true,
+      "graviteMax": "grave"
+    },
+    "maison": "Le protecteur est un Contact de relation Solide dans la ville de la geôle ; il n’intercède pas pour un délit Odieux."
   },
   {
     "id": "planification-du-voyage",

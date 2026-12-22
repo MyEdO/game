@@ -36,7 +36,7 @@ import {
 } from './compagnies';
 import { faitsDuMouvement, payeursDeLAmende, payFromGroup } from './bourseFlow';
 import { ecrireActeur } from './monde/combatants';
-import { arcsDesRoutes, designeLeLieu, distancesDepuis, placeById, routesFrom, type WorldMap } from './worldMap';
+import { designeLeLieu, lieuxParDistance, placeById, type WorldMap } from './worldMap';
 
 /** Où se tient le héros de la place `place` : la geôle d'un détenu, le lieu de sa compagnie, ou, en marche au tour de
  *  campagne, celui d'où elle est partie ; `undefined` hors de la carte. */
@@ -62,12 +62,11 @@ function geoleDuLieu(s: Jeu & CatalogueDeLaPartie, carte: WorldMap, lieu: RefDeL
   return service && { lieu, etablissement: service.id };
 }
 
-/** La geôle `geole` la plus proche de `depuis` par les routes de la carte (`distancesDepuis`), à égalité par id de lieu ; à
+/** La geôle `geole` la plus proche de `depuis` par les routes de la carte (`lieuxParDistance`) ; à
  *  défaut de prison, un poste ; à défaut, une cellule à `depuis`. DSLF 085 l.11 */
 function geoleLaPlusProche(s: Jeu & CatalogueDeLaPartie, depuis: RefDeLieu, geole: Geole): Pick<Detenu, 'lieu' | 'geole'> {
   const carte = garanti(s.worldMap, depuis.lieu, 'carte du lieu');
-  const { distance } = distancesDepuis(depuis.lieu, (l) => arcsDesRoutes(routesFrom(carte, l), l, (r) => r.km));
-  const lieux = [...distance].sort(([a, x], [b, y]) => x - y || (a < b ? -1 : 1)).map(([l]) => l);
+  const lieux = lieuxParDistance(carte, depuis.lieu);
   const trouvee = (g: Geole) => {
     const lieu = lieux.map((l) => geoleDuLieu(s, carte, l, g)).find((ref) => ref !== undefined);
     return lieu && { lieu, geole: g };

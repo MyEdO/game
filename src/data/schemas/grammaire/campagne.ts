@@ -30,7 +30,7 @@ import type { AxeDuGroupe } from '../../../engine/modeleDeProgression';
  */
 export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'flag', 'etat', 'time', 'hasItem', 'money', 'partyDead',
-  'skill', 'career', 'species', 'status', 'effetDurable', 'casier',
+  'skill', 'career', 'species', 'status', 'effetDurable', 'casier', 'contact', 'soutien',
   'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle', 'presenceDuGuet', 'grief', 'faveurDue', 'gereUneEntreprise',
   'all', 'any', 'not',
 ]);
