@@ -57,6 +57,9 @@
         }
       ]
     },
+    "groupeDeRemede": {
+      "id": "groupe-2"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 189
@@ -110,7 +113,11 @@
         "perteLocalisee": null,
         "visiblePassive": null,
         "visibleLocations": null,
-        "capabilities": null
+        "capabilities": null,
+        "groupeDeRemede": {
+          "id": "groupe-2"
+        },
+        "incision": null
       }
     ]
   },
@@ -156,6 +163,9 @@
         "characteristic": "sociabilite"
       }
     ],
+    "groupeDeRemede": {
+      "id": "groupe-3"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 188
@@ -229,7 +239,21 @@
         "perteLocalisee": null,
         "visiblePassive": null,
         "visibleLocations": null,
-        "capabilities": null
+        "capabilities": null,
+        "groupeDeRemede": {
+          "id": "groupe-3"
+        },
+        "incision": {
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "complexe"
+          },
+          "contracteSiRate": {
+            "id": "blessure-purulente"
+          }
+        }
       }
     ]
   },
@@ -305,6 +329,9 @@
       ]
     },
     "maison": "LDB 20 l.157 chiffre la pénalité de base (-10) et celle de (Modéré) (« cette pénalité passe à -20 » — une magnitude qui REMPLACE, d'où la valeur absolue du palier), mais ne rechiffre pas (Grave) : aucun palier `grave` n'est déclaré, une instance Grave porte donc les paliers atteints, soit -20. L'« état d'incapacité totale » du même passage n'est PAS modélisé (aucun État nommé par la source).",
+    "groupeDeRemede": {
+      "id": "groupe-3"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 188
@@ -373,7 +400,11 @@
         "perteLocalisee": null,
         "visiblePassive": null,
         "visibleLocations": null,
-        "capabilities": null
+        "capabilities": null,
+        "groupeDeRemede": {
+          "id": "groupe-3"
+        },
+        "incision": null
       }
     ]
   },
@@ -422,6 +453,9 @@
           }
         }
       }
+    },
+    "groupeDeRemede": {
+      "id": "groupe-1"
     },
     "source": {
       "book": "livre-de-base",
@@ -489,7 +523,8 @@
                         "n": 1,
                         "sides": 10
                       }
-                    }
+                    },
+                    "pionDistinct": true
                   }
                 ],
                 "on": "target"
@@ -534,7 +569,11 @@
         "perteLocalisee": null,
         "visiblePassive": null,
         "visibleLocations": null,
-        "capabilities": null
+        "capabilities": null,
+        "groupeDeRemede": {
+          "id": "groupe-1"
+        },
+        "incision": null
       }
     ]
   },
@@ -774,6 +813,9 @@
         }
       ]
     },
+    "groupeDeRemede": {
+      "id": "groupe-3"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 189
@@ -945,7 +987,11 @@
         },
         "visiblePassive": null,
         "visibleLocations": null,
-        "capabilities": null
+        "capabilities": null,
+        "groupeDeRemede": {
+          "id": "groupe-3"
+        },
+        "incision": null
       }
     ]
   },
@@ -987,6 +1033,9 @@
     "capabilities": {
       "blocksHealing": true
     },
+    "groupeDeRemede": {
+      "id": "groupe-1"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 188
@@ -1025,7 +1074,11 @@
         "visibleLocations": null,
         "capabilities": {
           "infectionDePlaie": true
-        }
+        },
+        "groupeDeRemede": {
+          "id": "groupe-1"
+        },
+        "incision": null
       }
     ]
   },
@@ -1064,6 +1117,9 @@
         "moderee": "facile",
         "grave": "accessible"
       }
+    },
+    "groupeDeRemede": {
+      "id": "groupe-3"
     },
     "source": {
       "book": "livre-de-base",
@@ -1146,7 +1202,11 @@
         "perteLocalisee": null,
         "visiblePassive": null,
         "visibleLocations": null,
-        "capabilities": null
+        "capabilities": null,
+        "groupeDeRemede": {
+          "id": "groupe-3"
+        },
+        "incision": null
       }
     ]
   },
@@ -1177,6 +1237,9 @@
         "resolveWindow": "none"
       }
     ],
+    "groupeDeRemede": {
+      "id": "groupe-1"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 189
@@ -1236,7 +1299,11 @@
         "perteLocalisee": null,
         "visiblePassive": null,
         "visibleLocations": null,
-        "capabilities": null
+        "capabilities": null,
+        "groupeDeRemede": {
+          "id": "groupe-1"
+        },
+        "incision": null
       }
     ]
   },
@@ -1247,6 +1314,9 @@
     "desc": "Vous vous sentez bien malade et vous risquez de vomir si vous vous déplacez trop vite. Chaque fois que vous échouez à un Test qui implique un déplacement physique, votre nausée prend le dessus et vous vomissez. Vous gagnez l'État *Sonné* qui représente les conséquences de ces vomissements répétitifs ou de la déshydratation, en fonction des circonstances.",
     "capabilities": {
       "nausea": true
+    },
+    "groupeDeRemede": {
+      "id": "groupe-1"
     },
     "source": {
       "book": "livre-de-base",
@@ -1350,7 +1420,11 @@
         "perteLocalisee": null,
         "visiblePassive": null,
         "visibleLocations": null,
-        "capabilities": null
+        "capabilities": null,
+        "groupeDeRemede": {
+          "id": "groupe-1"
+        },
+        "incision": null
       }
     ]
   },
@@ -1361,6 +1435,9 @@
     "desc": "Vous toussez et éternuez régulièrement, propageant ainsi votre maladie tout autour de vous. Tout Personnage se trouvant dans votre environnement immédiat s'expose à la maladie dont vous êtes porteur et doit effectuer un Test pour en éviter la Contraction une fois par heure entamée d'exposition.",
     "capabilities": {
       "contagious": true
+    },
+    "groupeDeRemede": {
+      "id": "groupe-2"
     },
     "source": {
       "book": "livre-de-base",
@@ -1428,7 +1505,11 @@
         "visibleLocations": null,
         "capabilities": {
           "contagious": true
-        }
+        },
+        "groupeDeRemede": {
+          "id": "groupe-2"
+        },
+        "incision": null
       }
     ]
   },
@@ -1437,6 +1518,9 @@
     "type": "symptoms",
     "label": "Intoxication alimentaire",
     "desc": "Dans un premier temps, apparaissent borborygmes et gargouillis, puis c'est la course vers les commodités. Pâle et épuisé, vous avez connu des jours meilleurs. Le MJ peut décider, n'importe quand au cours de la partie, que vous devez vous y rendre. Si l'*Intoxication alimentaire* est indiquée comme (Modérée), le MJ peut vous demander de vous isoler deux fois par séance de jeu. Si elle est indiquée comme (Grave), c'est trois fois, et vous perdrez une Blessure à chaque fois, car le sang que vous avez perdu vous laisse sur les rotules.",
+    "groupeDeRemede": {
+      "id": "groupe-2"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 189
@@ -1483,7 +1567,11 @@
         "perteLocalisee": null,
         "visiblePassive": null,
         "visibleLocations": null,
-        "capabilities": null
+        "capabilities": null,
+        "groupeDeRemede": {
+          "id": "groupe-2"
+        },
+        "incision": null
       }
     ]
   },

@@ -26,14 +26,14 @@ const pions = '../pions/pions.css';
 const cadres = [page, 'ecran.css', pions, 'tour.css'];
 const edition = ['barreDEdition.css', 'voletsDEdition.css', 'inspecteurDEdition.css', '../pions/sceneDEdition.css', '../pions/carteDEdition.css'];
 const atelier = [...cadres, ...edition, '../pions/plateaux/plateaux.css', 'themes/atelier.css', 'themes/atelier/encadre.css', 'themes/atelier/impression.css'];
-const gestion = [...cadres, 'lieu.css', 'nuit.css', 'route.css', 'arrivee.css', 'lieuOuvert.css', 'bord.css', 'dossier.css', 'carnet.css', 'sauvegardes.css', 'ouverture.css', 'options.css', 'heros.css', 'parcours.css', 'compendium.css', 'commerce.css', 'port.css', 'cote.css', 'colonie.css', 'themes/gestion.css'];
+const gestion = [...cadres, 'lieu.css', 'nuit.css', 'paysage.css', 'route.css', 'arrivee.css', 'lieuOuvert.css', 'bord.css', 'dossier.css', 'carnet.css', 'sauvegardes.css', 'ouverture.css', 'options.css', 'heros.css', 'parcours.css', 'compendium.css', 'commerce.css', 'port.css', 'cote.css', 'colonie.css', 'themes/gestion.css'];
 const THEMES = {
   edition: [...cadres, ...edition],
   campagne: [...gestion, '../pions/pageDeCampagne.css'],
   gestion,
   atelier,
   'atelier-classique': [...atelier, 'themes/atelier/classique.css'],
-  aventure: [page, pions, 'tour.css', 'themes/aventure/base.css', 'ecran.css', 'themes/aventure/ecran.css', 'themes/aventure/pieces.css',
+  aventure: [page, pions, 'tour.css', 'themes/aventure/base.css', 'ecran.css', 'ouverture.css', 'options.css', 'themes/aventure/ecran.css', 'themes/aventure/pieces.css',
     'fiche.css', 'themes/aventure/fiche.css', 'themes/aventure/services.css', 'themes/aventure/lieux.css'],
 };
 

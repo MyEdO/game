@@ -11,7 +11,7 @@ import { appraiseRefus, refusDeDetection } from './merchantFlow';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { t } from '../i18n';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { itemLabel } from '../engine/items';
 import { etatInitialDuJeu, type Jeu } from './etat';

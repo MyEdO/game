@@ -1,19 +1,5 @@
 /* La scène de trajet. Les couches de dessin partagent le même cadre et les mêmes jetons
    quelle que soit la voie. MyEdO/game#5236, #6504. */
-.route-voyage {
-  --ciel-aube-haut:#253041; --ciel-aube-horizon:#c8a07b; --ciel-aube-bas:#766877;
-  --ciel-jour-haut:#334d63; --ciel-jour-horizon:#dec999; --ciel-jour-bas:#a39878;
-  --ciel-soir-haut:#261d35; --ciel-soir-horizon:#b47051; --ciel-soir-bas:#744148;
-  --ciel-nuit-haut:#060819; --ciel-nuit-horizon:#434d80; --ciel-nuit-bas:#212039;
-  --brume-aube:#ebc5ad; --brume-jour:#b0bbbe; --brume-soir:#b07772; --brume-nuit:#636898;
-  --astre:#fff0c1; --astre-halo:#ffce81; --lune:#f5edd6; --nuage:#807585; --nuage-jour:#d0d4c9;
-  --colline:#1d1928; --colline-jour:#5b6449; --colline-loin:#454451; --crete:#211b23;
-  --montagne:#272439; --montagne-jour:#777875; --lisiere:#141829; --route:#ab8664;
-  --sous-bois:#131616; --feuillu:#1f352a; --sapin:#0e1618; --talus:#241e21; --herbe:#47422d;
-  --eau:#48666c; --accent:#8e2719; --bg:#09090d; --ink:#191219; --shadow-ink:#09070b;
-  --gold2:var(--or-eclat); --laiton-clair:var(--or-moyen); --laiton-sombre:var(--laiton-ombre);
-  --parchment:var(--parchemin); --lueur-de-table:#e49846;
-}
 .route-voyage .paysage-route { position:absolute; inset:0; pointer-events:none; }
 .route-voyage .paysage-route > svg { display:block; width:100%; height:100%; }
 .route-voyage .place-cadre > .cadre.pan > .fond { overflow-wrap:anywhere; gap:6px; }
@@ -105,7 +91,7 @@
   content:""; position:absolute; inset:0; background:linear-gradient(90deg,#0d09068c,transparent 30%);
 }
 .route-voyage :is(.conduite-etape,.options-etape) { position:absolute; color:var(--ivoire); }
-.route-voyage .conduite-etape { text-align:center; overflow:auto; text-shadow:0 2px 4px #000; }
+.route-voyage .conduite-etape { text-align:center; overflow:auto; text-shadow:0 2px 4px var(--noir); }
 .route-voyage .allure-etape { width:fit-content; margin-left:auto; background:#1b100cec; border:1px solid var(--filet-or); border-radius:4px; position:relative; z-index:2; }
 .route-voyage .allure-etape summary { padding:8px 14px; color:var(--or); }
 .route-voyage .allure-etape [data-zone] { padding:6px; }
@@ -113,7 +99,7 @@
 .route-voyage .participant-etape {
   position:relative; min-width:0; color:var(--ivoire); padding:7px 8px 7px 68px;
   min-height:80px; background:linear-gradient(90deg,#140c09ed 65%,transparent);
-  border-left:2px solid transparent; text-shadow:0 1px 3px #000;
+  border-left:2px solid transparent; text-shadow:0 1px 3px var(--noir);
 }
 .route-voyage .participant-etape.actif { border-color:var(--or-eclat); background:linear-gradient(90deg,#513417 55%,transparent); }
 .route-voyage .fiche-etape { display:block; font:18px/1.1 "Fell",serif; color:inherit; text-shadow:inherit; padding:0; text-align:left; border:none; background:none; }

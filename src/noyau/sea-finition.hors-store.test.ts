@@ -25,7 +25,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { CascadeStep } from './pendings';
 import { texteDe } from '../engine/journal.testkit';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { escaleEnVue } from './escaleEnVue';
@@ -239,7 +239,7 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     const owner = get().party[0];
     const chart = (owner.items ?? []).find((it) => it.trappingId === 'carte-marine');
     expect(jet?.success, 'prémisse : la Cartographie réussit').toBe(true);
-    expect([chart?.spec, chart?.price]).toEqual(['r1', { gold: Math.max(0, jet!.sl), silver: 0, brass: 0 }]);
+    expect([chart?.spec, chart?.valeurDeMarche]).toEqual(['r1', { gold: Math.max(0, jet!.sl), silver: 0, brass: 0 }]);
     expect(get().pendingRest).toBeTruthy(); // la halte de nuit suit la confirmation
     expect(get().pendingSeaActivities).toBeNull();
   });

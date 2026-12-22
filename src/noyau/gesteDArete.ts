@@ -84,8 +84,8 @@ const REFUS_DU_TOUR: Readonly<Record<RefusDuTour, MsgKey>> = {
   nonControle: 'geste.refus.pasLaMain',
   montureEnFuite: 'agate.montureEmportee',
   engage: 'geste.refus.engage',
-  mouvementEpuise: 'geste.refus.mouvementEpuise',
-  mouvementEntrelace: 'geste.refus.mouvementEntrelace',
+  mouvementEpuise: 'refus.mouvementEpuise',
+  mouvementEntrelace: 'refus.mouvementEntrelace',
 };
 
 /** LDB 14 l.179 ; CRB 032 l.53 ; #2205. */
@@ -118,7 +118,8 @@ function porteurDeCombat(s: Jeu, battle: BattleState): VerdictGeste {
   const tour = mobileDuTour(s, battle);
   if (!('refus' in tour)) return tour;
   if (!tour.mobile) return refus(REFUS_DU_TOUR[tour.refus]);
-  return refus(REFUS_DU_TOUR[tour.refus], { name: nomDe(tour.mobile) });
+  const nom = nomDe(tour.mobile);
+  return refus(REFUS_DU_TOUR[tour.refus], { name: nom, qui: nom });
 }
 
 export function gesteDArete(s: Jeu): GesteOuvert | RefusGeste {
@@ -190,7 +191,7 @@ function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: read
   // Les 1d10 de TOUS les tombants s'ouvrent ENSEMBLE (`ouvrirChute`, patron de l'Effet `fall` à plusieurs
   // cibles et de `collapseStructure`) : la séquence compte d'emblée chaque dé de la chute.
   for (const { c, m } of chutes) {
-    if (m > 0) ouvrirChute(set, c, m);
+    if (m > 0) ouvrirChute(get, set, c, m);
     else get().ecrireAuJournal(entreeDeSansObjet(nomDe(c), { motif: 'chuteSansDegat' }));
   }
 }

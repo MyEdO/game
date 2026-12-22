@@ -53,6 +53,7 @@ export {
 } from '../engine/types';
 export { elanDe, libelleDElan, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
 export { avecLeMontant, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
+export { rationCount } from '../engine/provisions';
 export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
 export { uniteDeScore } from '../engine/tavernGame';
 export { texteDeLIssueDuPot } from './sequenceCore';
@@ -74,7 +75,8 @@ export {
   type FaitDObjet,
   type IssueDObjet,
 } from '../engine/faits';
-export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeRefus, humanizeSansObjet, libelleDeLEntite, refusDit } from './codex/humanize';
+export { humanizeRefus, refusDit, libelleDeLaFermeture } from './codex/refus';
+export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeSansObjet, libelleDeLEntite } from './codex/humanize';
 export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export { idDeLaStructure } from '../engine/structures';
@@ -107,7 +109,7 @@ export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';
 export { strandingPenalty } from '../engine/seaPerils';
-export { stepDetail, stepPrecision } from './rollSeam';
+export { stepDetail, stepPrecision, surfaceDesEtapes } from './rollSeam';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
 export {
   aubeApresNuits,
@@ -364,7 +366,7 @@ export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
 export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, GESTES_DE_LA_CREATION, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from './dialogue';
-export { carnetEnVue, chapitreEnVue, documentEnVue, type DocumentEnVue } from './campagne';
+export { carnetEnVue, chapitreEnVue, documentEnVue, type DocumentEnVue, type GainDAmbition } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { fenetreDesParticipants, stepInteraction } from './cascade';
 export type {
@@ -388,6 +390,7 @@ export {
 } from '../engine/combat';
 export { armeDefensiveAUneMain } from '../engine/weaponGroup';
 export { validTargets } from './targeting';
+export { freeActFirst } from './turnEconomy';
 export { endTurnArmed } from './endTurnGuard';
 export { quiTientLaMain, withActingSeat } from './netOwnership';
 export { fermerLeSiege, offreDuRoleDeMJ, siegeDe, siegesDeLaTable, siegesOfferts, type TableDesSieges } from './sieges';
@@ -772,7 +775,6 @@ export {
   libelleDuLitteral,
   libelleDeLaFenetre,
   libelleDuJet,
-  libelleDeLaFermeture,
 } from './libelles';
 export { argumentsPosesDuGeste, fermeturesDeLaFenetre } from './verbesOuverts';
 export { cleDuGeste, type GesteDuJeu } from './modalArbiter';

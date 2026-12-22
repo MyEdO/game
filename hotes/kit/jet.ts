@@ -51,7 +51,7 @@ export const campDuTesteur = ({ cote = '', portrait, nom: nomme, ligne, seuil, d
 /** Le verdict d'un jet tombé, au centre : le cadre du centre et ses cinq places (`PLACES_DE_L_ISSUE`), les mêmes quelle
  *  que soit la situation : sur quoi il porte (`sous`) ; l'issue en un `mot`, de la couleur de son `sens` ; les
  *  `consequences` ; le `dr` en petit ; la `phrase` d'issue. Le contenu de chaque place de la fenêtre. */
-export const verdict = ({ sous, mot, sens, consequences: suites, dr, phrase }: { sous: string; mot: string; sens: SensDuJet; consequences: string; dr: string; phrase: string }): AuxPlaces => ({
+export const verdict = ({ sous, mot, sens, consequences: suites, dr, phrase }: { sous: string; mot: string; sens: SensDuJet | ''; consequences: string; dr: string; phrase: string }): AuxPlaces => ({
   centre: '<div id="verdict" class="grille" data-primitive="verdict"></div>',
   'issue-sous': sousTitre({ texte: sous, cle: 'sous-titre' }),
   'issue-mot': `<div class="mot-du-jet gothique ${sens}" data-primitive="verdict" data-texte="issue"><span>${mot}</span></div>`,
@@ -61,12 +61,12 @@ export const verdict = ({ sous, mot, sens, consequences: suites, dr, phrase }: {
 });
 
 /** Une conséquence d'un jet : son pictogramme dessiné (`null` : sans), son nom, sa valeur, son ton (`gain`, `perte`),
- *  la bulle de son survol ouverte. */
-export interface Consequence { icone: string | null; nom: string; valeur: string; ton: string; bulle: string }
+ *  la bulle de son survol ouverte, ce que son survol dit (`titre`). */
+export interface Consequence { icone: string | null; nom: string; valeur: string; ton: string; bulle: string; titre?: string }
 /** Les conséquences d'un jet, une pièce chacune, de la couleur de son ton : son pictogramme et sa valeur ; sans
  *  pictogramme, son nom écrit, la pièce marquée `data-sans-icone`. */
 export const consequences = (liste: readonly Consequence[]): string =>
-  `<div class="consequences" data-primitive="consequences">${liste.map(({ icone, nom: nomme, valeur, ton, bulle }) => `<span class="consequence ${ton}"${icone ? '' : ' data-sans-icone'}>${icone ?? `<span class="nom">${nomme}</span>`}${valeur ? `<b>${valeur}</b>` : ''}${bulle}</span>`).join('')}</div>`;
+  `<div class="consequences" data-primitive="consequences">${liste.map(({ icone, nom: nomme, valeur, ton, bulle, titre }) => `<span class="consequence ${ton}"${icone ? '' : ' data-sans-icone'}${titre ? ` data-bulle="${titre}"` : ''}>${icone ?? `<span class="nom">${nomme}</span>`}${valeur ? `<b>${valeur}</b>` : ''}${bulle}</span>`).join('')}</div>`;
 
 /** Au bout des gestes, sous sa `rubrique` : les `portraits` des héros qui peuvent porter le Test, celui de rang
  *  `choisi` désigné. */
@@ -74,14 +74,14 @@ export const testeurs = (rubrique: string, portraits: readonly string[], choisi 
   `<div class="testeurs" data-primitive="testeurs"><span class="rubrique">${rubrique}</span>${portraits.map((p, k) => `<div class="t${k === choisi ? ' choisi' : ''}">${p}</div>`).join('')}</div>`;
 
 /** Les réglages d'un jet avant le dé, au centre : le cadre du centre et ses places (`PLACES_DU_REGLAGE`), les mêmes
- *  quelle que soit la situation : sur quoi il porte (`sous`) ; la sorte du Test et sa difficulté (`mot`) ; la `figure` ;
+ *  quelle que soit la situation : sur quoi il porte (`sous`) ; la sorte du Test et sa difficulté (`mot`), suivies de ses `notes` ; la `figure` ;
  *  les `lignes` de réglage, une par place, à côté de la figure ou, sans elle, pleines ; les `cartes` de choix ou
  *  d'enjeu ; le `cumul` d'un Test étendu ; la `phrase`. Une nature absente laisse sa place vide. Le contenu de chaque
  *  place de la fenêtre. */
-export const reglage = ({ sous, mot, figure = '', lignes = [], cartes = [], cumul = '', phrase = '' }: { sous: string; mot: string; figure?: string; lignes?: readonly string[]; cartes?: readonly string[]; cumul?: string; phrase?: string }): AuxPlaces => ({
+export const reglage = ({ sous, mot, notes = '', figure = '', lignes = [], cartes = [], cumul = '', phrase = '' }: { sous: string; mot: string; notes?: string; figure?: string; lignes?: readonly string[]; cartes?: readonly string[]; cumul?: string; phrase?: string }): AuxPlaces => ({
   centre: '<div id="verdict" class="grille" data-primitive="reglage"></div>',
   'reglage-sous': sousTitre({ texte: sous, cle: 'sous-titre' }),
-  'reglage-mot': nom({ texte: mot, taille: 'petit', cle: 'sorte' }),
+  'reglage-mot': notes ? `<div class="notes">${nom({ texte: mot, taille: 'petit', cle: 'sorte' })}${notes}</div>` : nom({ texte: mot, taille: 'petit', cle: 'sorte' }),
   'reglage-figure': figure,
   ...Object.fromEntries(lignes.map((l, k) => [`reglage-${figure ? 'ligne' : 'pleine'}-${k + 1}`, l])),
   ...Object.fromEntries(cartes.map((c, k) => [`reglage-carte-${k + 1}`, c])),

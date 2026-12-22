@@ -41,7 +41,7 @@ import { registerScene } from './monde/registreDesScenes';
 import { startOf } from './monde/scene';
 import { testScene } from '../scenes/test-fixture';
 import { tomberLesRuines } from './developpement';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { t } from '../i18n';
 
 /** Les semaines de travail d'affilée du premier test : plus que le plafond d'Activités d'un interlude (CRB 048 l.5). */

@@ -1,9 +1,10 @@
 // `versionsNonDerivees` (#2226, #2404) : les prédicats sur des fichiers fabriqués, puis sur `src/`
 // (`scripts/corpus/guards/versionsDerivees.test.mjs`).
-import { test, mock } from 'node:test'
+import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { API, Snapshot } from 'typescript/unstable/sync'
+import { API, Snapshot } from 'typescript/sync'
 import { relevePerimetre, versionsNonDerivees } from './versionsDerivees.mjs'
+import { espionner } from './apiTypeScript.testkit.mjs'
 
 const juge = versionsNonDerivees
 
@@ -96,28 +97,26 @@ test('périmètre : les scripts de production dans `src/**`', () => {
 })
 
 const observerParcours = (t, visite) => {
-  const choisir = Snapshot.prototype.getProject
-  t.mock.method(Snapshot.prototype, 'getProject', function (...args) {
+  const choisir = Snapshot.prototype.getConfiguredProject
+  t.mock.method(Snapshot.prototype, 'getConfiguredProject', function (...args) {
     const projet = choisir.apply(this, args)
     const lire = projet.program.getSourceFile
-    t.mock.method(projet.program, 'getSourceFile', function (...noms) {
-      const sf = lire.apply(this, noms)
+    Object.defineProperty(projet.program, 'getSourceFile', { configurable: true, value: (...noms) => {
+      const sf = lire(...noms)
       if (sf) {
         const parcourir = sf.forEachChild
         t.mock.method(sf, 'forEachChild', function (...visiteurs) { return visite(() => parcourir.apply(this, visiteurs)) })
       }
       return sf
-    })
+    } })
     return projet
   })
 }
 
 test('corpus : une session native unique, fermée après les relevés de tous les fichiers', (t) => {
-  const update = API.prototype.updateSnapshot
-  const close = API.prototype.close
   let ferme = false
-  const ouvertures = mock.method(API.prototype, 'updateSnapshot', function (...args) { return update.apply(this, args) })
-  const fermetures = mock.method(API.prototype, 'close', function () { ferme = true; return close.call(this) })
+  const ouvertures = espionner(API.prototype, 'createSnapshot')
+  const fermetures = espionner(API.prototype, 'close', function (natif, ...args) { ferme = true; return natif(...args) })
   let parcours = 0
   observerParcours(t, parcourir => { assert.equal(ferme, false); parcours++; return parcourir() })
   try {
@@ -133,7 +132,7 @@ test('corpus : une session native unique, fermée après les relevés de tous le
 })
 
 test('corpus : vide ou intégralement exclu n’ouvre aucune session', () => {
-  const ouvertures = mock.method(API.prototype, 'updateSnapshot', () => { assert.fail('session native inattendue') })
+  const ouvertures = espionner(API.prototype, 'createSnapshot', () => { assert.fail('session native inattendue') })
   try {
     for (const corpus of [[], [f('src/a.test.ts', 'const a = { version: 1 };'), f('src/a.d.ts', 'declare const a: number;'), f('scripts/a.ts', 'const a = { schema: 1 };')]]) {
       assert.deepEqual(versionsNonDerivees(corpus), { P1: [], P2: [], P3: [] })
@@ -160,8 +159,7 @@ test('corpus : fautes d’analyse et de fermeture conservent leurs identités, s
   const analyse = { phase: 'analyse' }
   const fermeture = { phase: 'fermeture' }
   observerParcours(t, () => { throw analyse })
-  const close = API.prototype.close
-  const fermetures = mock.method(API.prototype, 'close', function () { close.call(this); throw fermeture })
+  const fermetures = espionner(API.prototype, 'close', function (natif) { natif(); throw fermeture })
   try {
     assert.throws(() => versionsNonDerivees([f('src/a.ts', 'export const a = { version: 1 };')]), erreur => {
       assert.ok(erreur instanceof AggregateError)

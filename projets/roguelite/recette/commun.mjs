@@ -5,7 +5,7 @@
 // partie fixe (`partie-fixe.json`, que `lot.mjs` pose sous `dist/roguelite-recette/`).
 // Usage : npm run roguelite:recette, ou node projets/roguelite/recette/<script>.mjs <dossier-des-captures> <partie-fixe.json> [...]
 import { readFileSync } from 'node:fs';
-import { lancerSousLesPolices as lancer, pageServie, polices } from '../../../scripts/recette/navigateur.mjs';
+import { lancerSousLesPolices as lancer, pageServie, polices, presserSilEst } from '../../../scripts/recette/navigateur.mjs';
 import { SORTIE } from '../construire.mjs';
 
 /** L'origine sous laquelle la page se charge, servie par `route`. */
@@ -85,9 +85,11 @@ const geste = (p, a, id) => p.evaluate(([x, i]) => document.querySelector(`butto
 const GESTE_DU_RECIT = '#combat .ecran-plein :is(#fin, [data-piece="issue"]) [data-jeu]';
 
 /** La plaque armée d'une fenêtre que la main du combat montre (la pause du premier Round), le geste qui ferme le récit
- *  de la fin (`GESTE_DU_RECIT`), sinon le premier geste de la fenêtre ; `null` sans fenêtre. */
+ *  de la fin (`GESTE_DU_RECIT`), sinon le premier geste de la fenêtre, sinon la première carte du choix
+ *  qu'elle laisse à trancher ; `null` sans fenêtre. */
 const fenetreDuCombat = async (p) => await p.$(`#combat .main [data-zone^="fenetre."] .plaque.armee[data-jeu]:not([disabled]), ${GESTE_DU_RECIT}:not([disabled])`)
-  ?? p.$('#combat .main [data-zone="fenetre.gestes"] [data-jeu]:not([disabled])');
+  ?? await p.$('#combat .main [data-zone="fenetre.gestes"] [data-jeu]:not([disabled])')
+  ?? p.$('#combat .main #jet [data-place^="fenetre/carte-"] [data-jeu]:not([disabled])');
 
 /** Règle la cadence `auto` aux options que le menu de la partie ouvre sur le combat, et la vitesse `vitesse` du combat
  *  quand elle est donnée, puis les referme par leur croix. */
@@ -101,7 +103,7 @@ async function automatiser(p, vitesse) {
 
 /** Presse « Passer », au rond de la fin du tour tant que le combat se déroule. */
 async function passer(p) {
-  await p.evaluate(() => document.querySelector('#combat :is(.chrome-du-combat, .attente-du-tour) #fin [data-jeu]')?.click());
+  await presserSilEst(p, '#combat :is(.chrome-du-combat, .attente-du-tour) #fin [data-jeu]');
 }
 
 /** Joue jusqu'à son issue le combat ouvert dans l'écran vivant des pions (`#combat`) : la cadence `auto` pressée dans

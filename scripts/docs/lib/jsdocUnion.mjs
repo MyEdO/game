@@ -7,8 +7,8 @@ import { contexteImports, estAppelDeclare } from '../../guards/lib/canonUnique.m
 // scripts/docs/build-vocabulaire.mjs (unions `GameOp` de src/engine/ops.ts,
 // `Condition`/`Flow` de src/engine/flowCore.ts, schémas `effectTriggerSchema`/`effectTargetingSchema` de
 // src/data/schemas/grammaire/mecanique.ts par `readSchemaUnionMembers`).
-import * as ts from 'typescript/unstable/ast'
-import { TypeFlags, SymbolFlags } from 'typescript/unstable/sync'
+import * as ts from 'typescript/ast'
+import { TypeFlags, SymbolFlags } from 'typescript/sync'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'

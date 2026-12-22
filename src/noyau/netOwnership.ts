@@ -216,7 +216,7 @@ export function ownsGroupDecision(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'com
 /** Le refus d'une décision de groupe que ce siège ne tient pas (`ownsGroupDecision`), nommant le siège du monde qui la
  *  tient (`worldSeat`) ; `null` s'il la tient. #4530 */
 export function refusDeDecisionDeGroupe(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>): RaisonDuRefus | null {
-  return ownsGroupDecision(s) ? null : { motif: 'siege', siege: nomDuSiege(s.net, worldSeat(s)) };
+  return ownsGroupDecision(s) ? null : { motif: 'decideParUnAutreSiege', siege: nomDuSiege(s.net, worldSeat(s)) };
 }
 
 /** Surfaçage de la DÉFENSE (#989) — nom de domaine des sites d'attaque (`maybeOpenDefense`,
@@ -730,6 +730,12 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // nouveauté vue par le siège qui l'émet, lu au transport (`decidingSeat`).
     ['epinglerLIndice', TOUJOURS],
     ['marquerLesIndices', TOUJOURS],
+    // L'Ambition d'un héros (2ᵉ argument) se choisit au siège qui le tient, celle du groupe au siège du monde.
+    // MyEdO/game#7315
+    ['fixerLAmbition', {
+      rule: (s, seat, args) => (args[1] === undefined ? ROUTE_DU_MONDE.rule(s, seat, args) : seatOwns(s, seat, idArg(args[1]))),
+      sujets: (_s, args) => [idArg(args[1])],
+    }],
     // Composition du groupe : tranchée par le geste, une fois — l'ajout par `refusDAjoutAuGroupe`, le retrait et le
     // remplacement par `refusDeComposerLeHeros`, l'engagement et la mise en réserve par `refusDEngager` et
     // `refusDeMettreEnReserve` (`partyFlow.ts`).

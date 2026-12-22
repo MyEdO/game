@@ -10,7 +10,7 @@
  * M et Man du navire se lisent sur sa fiche de véhicule (`shipManeuverParams`), pas sur le Combattant-coque.
  */
 import { entreeDeRefus, ligneDeTexte, type RefusNonTentable } from '../engine/journal';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { battleRng } from './battleRng';
 import {
   rollTest,

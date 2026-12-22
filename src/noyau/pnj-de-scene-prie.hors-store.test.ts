@@ -230,6 +230,6 @@ describe('validation d’auteur de l’effet Incanter par un personnage de la sc
   });
 
   it('un sort hors des listes que la fiche ouvre est une faute nommée', () => {
-    expect(fautes(sansPriere('soldat', { x: 3, y: 3 }))).toEqual([`Incanter → le PNJ « soldat » : ${t('sortsDuPnj.refus.horsListes', { sort: PRIERE.label })}`]);
+    expect(fautes(sansPriere('soldat', { x: 3, y: 3 }))).toEqual([`Incanter → le PNJ « soldat » : ${t('refus.horsListes', { sort: PRIERE.label })}`]);
   });
 });

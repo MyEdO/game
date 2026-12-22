@@ -29,7 +29,7 @@ import { hasCondition, poserLEtat } from '../engine/conditions';
 import { ouvrirDialogue, reponsesDuNoeud } from './dialogue';
 import type { Dialogue } from './monde/scene';
 import type { Combatant } from '../engine/types';
-import { humanizeRefus, refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/refus';
 import { toMoney } from '../engine/money';
 
 let banc: Banc;
@@ -182,7 +182,7 @@ describe('nuit — la validation du repos (`refusDeLaValidationNommee`, LDB 66)'
     ouvrir({ camp: true });
     get().fenetreValider('repos');
     expect(get().pendingRest?.readyBySeat, '« Dormir » avant le quorum marque l’hôte prêt').toEqual({ 0: true });
-    expect(refusDeLaValidationNommee(get(), 'repos')).toBe(t('jet.ferme.quorumAttendu'));
+    expect(refusDeLaValidationNommee(get(), 'repos')).toBe(t('refus.jetFerme.quorumAttendu'));
     expect(appliquerLIntentionDUnSiege(get, 1, 'fenetreValider', ['repos'])).toBe('appliquee');
     expect(get().pendingRest?.readyBySeat, 'le dernier prêt d’un invité ne dort pas pour l’hôte').toEqual({ 0: true, 1: true });
     get().fenetreValider('repos');
@@ -205,7 +205,7 @@ describe('nuit — la validation du repos (`refusDeLaValidationNommee`, LDB 66)'
     ouvrir({ auberge: true });
     get().fenetreChoisir('repos', 'couchage', 'chambre-1', a.id);
     expect(toBrass(restCost(get().pendingRest!, get().party)), 'témoin : la chambre a un prix').toBeGreaterThan(0);
-    expect(refusDeLaValidationNommee(get(), 'repos')).toBe(t('jet.ferme.noteNonCouverte'));
+    expect(refusDeLaValidationNommee(get(), 'repos')).toBe(t('refus.jetFerme.noteNonCouverte'));
   });
 });
 
@@ -228,7 +228,7 @@ describe('dialogue — le refus d’une réponse est un TEXTE, dit par le choix 
     banc.setState({ screen: 'campaign', dialogue: ouvrirDialogue(get(), dlg) });
     const clic = { type: 'fenetreChoisir', args: ['dialogue', 'reponse', 'payer'] };
     expect(boutonsDuVerbe(get(), 'fenetreChoisir').map((b) => b.refus)).toEqual([refusDit(refusDeLIntention(get(), clic))]);
-    expect(refusDeLIntention(get(), clic)).toEqual({ motif: 'siege', siege: 'Greta' });
+    expect(refusDeLIntention(get(), clic)).toEqual({ motif: 'decideParUnAutreSiege', siege: 'Greta' });
     get().fenetreChoisir('dialogue', 'reponse', 'payer');
     expect(dernier(), 'le corps dit le même refus que l’écran').toBe(refusDit(refusDeLIntention(get(), clic)));
   });

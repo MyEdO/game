@@ -8,6 +8,7 @@ import { stacks } from './conditions';
 import type { Combatant } from './types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { CHUTE_DE_TEST } from './chute.testkit';
 import type { Flow } from './flowCore';
 import { deFixe, desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -16,6 +17,7 @@ const source = { book: 'livre-de-base', page: 168 };
 const traitDeTest = 'vertige-de-la-fixture';
 const cat = catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'regles.json': [CHUTE_DE_TEST],
   'etats.json': ['a-terre', 'empetre', 'en-flammes', 'sonne'].map((id) => ({
     id, type: 'etats' as const, label: id, marqueCouleur: '#808080', source,
   })),

@@ -13,7 +13,7 @@ import { emptyScene } from './monde/scene';
 import { offresDExploration } from './interactionsDExploration';
 import { gestesDExploration } from './gestesDExploration';
 import { refusDuMontant } from './bourseFlow';
-import { refusDit } from './codex/humanize';
+import { refusDit } from './codex/refus';
 import { creerPartie } from './partie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';

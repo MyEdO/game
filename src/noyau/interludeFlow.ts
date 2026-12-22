@@ -100,7 +100,7 @@ import { sleepParty } from './restFlow';
 import { reglerLesGages } from './gages';
 import { dayIndex } from '../engine/clock';
 import { purgeAdventureEffects } from './upkeep';
-import { tomberLesRuines } from './developpement';
+import { dechoir, tomberLesRuines } from './developpement';
 import { effetActif } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
 import { sansRabaisDIntermede } from './merchantFlow';
@@ -124,6 +124,7 @@ import {
   benedictionDeLaComposition,
   flowDeLActivite,
   prixDeLaComposition,
+  etablissementADevelopper,
   niveauAFinancer,
   apportsDeLaComposition,
   specialisationChoisie,
@@ -174,8 +175,8 @@ import { focusSkillFor, consumeMalepierre } from '../engine/magic';
 import { crochetsDeCorruption } from './corruptionFlow';
 import { fireOwnTestFailed } from './triggeredEffects';
 import { applyMiscast } from './combatFlow';
-import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
-import { depenserPx, jouerAchatDeProgression } from './partyFlow';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
+import { depenserPx, jouerAchatDeProgression, passerLaSeance, seanceEnFenetre } from './partyFlow';
 import type { TestDesigne } from '../engine/skills';
 import { groupsFor } from '../engine/groups';
 import { buyTalent as engineBuyTalent, buySkillAdvance as engineBuySkillAdvance, buyCharAdvance as engineBuyCharAdvance } from '../engine/advancement';
@@ -223,7 +224,7 @@ import {
   type SourceDuFait,
 } from '../engine/journal';
 import { refuserGeste } from './refusVisible';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 
 export interface InterludeHeroState {
   /** L'Événement tiré : la table de l'étape (`tableDuHeros` à l'ouverture) et le jet d100 (LDB 22 ; Lustria 87 l.7).
@@ -248,6 +249,9 @@ export interface InterludeHeroState {
   /** Les Sources de revenu par lesquelles le héros a pris ses Revenus cet interlude, lues à la clôture pour le repos de
    *  celles d'un interlude sur deux (`entreprisesAuRepos`). ADE3 18 l.27 ; ADE3 19 l.25 */
   sourcesDeRevenus?: IdDeSource[];
+  /** Les Activités que le héros a prises cet interlude, dans l'ordre (`depenserDesActivites`), lues à la clôture pour
+   *  l'entretien de ses établissements (`entretiensManques`). DSLF 058 l.7 */
+  activitesPrises?: ActivityDef['id'][];
   /** Fonds retirés d'un dépôt pendant l'interlude, remis APRÈS le gaspillage — en sous de cuivre. LDB 23 l.172 ;
    *  CRB 048 l.64 */
   retraitsBrass?: number;
@@ -472,6 +476,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const cat = etat.catalogue;
   const refus = refusDeLInterlude(etat);
   if (refus) return void (refus.motif === 'enCombat' && get().ecrireAuJournal(entreeDeRefus(refus)));
+  if (!seanceEnFenetre(etat)) passerLaSeance(get, set); // CRB 076 l.73 (maison, `moment-de-seance`)
   const w = Math.max(1, Math.floor(weeks));
   const lines: EntreeDuJournal[] = [entreeDeJalon({ flux: 'interlude', moment: 'ouverture', semaines: w })];
   lines.push(...reglerLesGages(get, set, dayIndex(periodeDeLInterlude(etat.gameTime, w, cat).reprise))); // CRB 044 l.25 ; CRB 101 l.13
@@ -925,7 +930,7 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
     pendingActivity: {
       heroId, kind: 'catalog', activityId, label: def.label,
       skillLabel: testSkillLabel(preJet.test, cat), skillValue: preJet.value, ligne: preJet.ligne,
-      roll: null, target: 0, ...ISSUE_AVANT_LE_JET,
+      roll: null, target: preJet.ligne.target, ...ISSUE_AVANT_LE_JET,
       ...ligneDeMod,
       ...(dr ? { dr } : {}),
       teste: structuredClone(preJet.test), // #2097
@@ -1422,7 +1427,7 @@ function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def:
   const lines: EntreeDuJournal[] = [];
   const sansObjet = reussiteSansObjet(h, ops, { sl, source });
   if (sansObjet) lines.push(entreeSansObjet(h, sansObjet));
-  const ctx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, rng: battleRng(), label: def.label, now: get().gameTime, source, sl, catalogue: get().catalogue, ...crochetsDeCorruption(get, set), ...crochetDePerteHorsCoup(get, set) };
+  const ctx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, rng: battleRng(), label: def.label, now: get().gameTime, source, sl, catalogue: get().catalogue, ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set) };
   const immediate = reporterALaProchaineAventure(get, set, h.id, ops, ctx);
   if (immediate.length) lines.push(...applyOps(h, immediate, ctx));
   return lines;
@@ -1693,9 +1698,9 @@ function cloreLesEntreprises(get: Get, set: Set): void {
 }
 
 /** Applique au groupe le devis `devis` de la clôture de son interlude : les rétrogradations, à chaque copie du héros
- *  (`ecrireActeur`), les intérêts de ses Entreprises avant le gaspillage (`reglerLesInterets`), le gaspillage, puis les
+ *  (`ecrireActeur`), le niveau perdu des établissements sans entretien (`dechoir`), les intérêts de ses Entreprises avant le gaspillage (`reglerLesInterets`), le gaspillage, puis les
  *  sommes remises. Rend les entrées du journal qui le disent et les impayés des intérêts manqués. LDB 23 l.15, l.33,
- *  l.191 ; CRB 044 l.25 ; CRB 048 l.53, l.176 ; ADE3 07 l.19 */
+ *  l.191 ; CRB 044 l.25 ; CRB 048 l.53, l.176 ; ADE3 07 l.19 ; DSLF 058 l.7 */
 function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture): { lignes: EntreeDuJournal[]; impayes: SuiteDuReposDInterlude['impayes'] } {
   const lines: EntreeDuJournal[] = [];
   for (const { heroId, niveau } of devis.retrogradations) {
@@ -1703,6 +1708,7 @@ function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture): { lignes: 
     const h = garanti(membreParId(get(), heroId), heroId, 'membre rétrogradé');
     lines.push(entreeDeFait(h, { genre: 'niveauDeCarriere', cible: h.id, camp: campOf(h), valeur: -1, niveau, raison: 'sansRevenus' }));
   }
+  for (const ref of devis.entretiensManques) lines.push(...dechoir(get, set, ref));
   const interets = reglerLesInterets(get, set, devis.interets);
   lines.push(...interets.lignes);
   for (const g of devis.gaspillages) debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage' });
@@ -1757,7 +1763,7 @@ function terminerLInterludeApresLeRepos(get: Get, set: Set, suite: SuiteDuReposD
     for (const { heroId, lots } of suite.lots) {
       const h = get().party.find((x) => x.id === heroId);
       if (!h || h.dead) continue;
-      for (const lot of lots) after.push(...applyOps(h, lot.ops, { idNeuf: get().forgerUnId, ...lot.ctx, rng: battleRng(), now: get().gameTime, catalogue: get().catalogue, ...crochetDePerteHorsCoup(get, set) }));
+      for (const lot of lots) after.push(...applyOps(h, lot.ops, { idNeuf: get().forgerUnId, ...lot.ctx, rng: battleRng(), now: get().gameTime, catalogue: get().catalogue, ...crochetsDeBlessure(get, set) }));
     }
     set({ party: [...get().party] });
     for (const l of after) get().ecrireAuJournal(l);
@@ -1801,6 +1807,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     const benediction = benedictionDeLaComposition(get(), def, c);
     const prix = prixDeLaComposition(get(), heroId, def, c);
     const finance = niveauAFinancer(get(), heroId, def, c);
+    const developpe = etablissementADevelopper(get(), heroId, def);
     conclureLaPrise(get, set, {
       offre: prix && !('debits' in prix) ? { ...def, prix } : def,
       ...(prix && 'debits' in prix ? { debits: prix.debits } : {}),
@@ -1811,7 +1818,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
         ...benediction,
         ...(taille === undefined ? {} : { taille }),
         ...(finance ? { entreprise: { apports: apportsDeLaComposition(heroId, c), ...(c.creancier === undefined ? {} : { creancier: c.creancier }) } } : {}),
-        ...(finance?.entreprise ? { cible: finance.entreprise } : {}),
+        ...(developpe ? { cible: developpe } : {}),
         ...(finance?.entreprise && c.cibles.sourceId !== undefined ? { releve: c.cibles.sourceId } : {}),
       }),
       nom: undefined, libelle: def.label, clotures: [], preneur: { heroId, activite: def.id },

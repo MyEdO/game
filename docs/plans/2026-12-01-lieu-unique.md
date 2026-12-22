@@ -120,8 +120,7 @@ l'échelle où le livre le pose :
 | Quartier | `MapPlace` d'une région à plan, la ville (`Region.plan`, #4277 D2) | tenant, factions présentes ; passage d'un quartier à l'autre par une route entre eux (#4277 D3) |
 | Établissement | `PlaceService` (auberge, temple, forge, ferme de colonie, taverne d'entreprise, maison) | qualité (LDB 66), offres, niveau, tenant, sa scène |
 
-Et une entité à part, la **faction**, qui tient des lieux à n'importe quelle échelle, a un chef et peut avoir un
-niveau (le gang de DSLF, l'entreprise territoriale d'ADE3, chaque Petit Roi).
+Et une entité à part, la **faction**, qui tient des lieux à n'importe quelle échelle et a un chef.
 
 L'échelle de la **carte** est un choix d'auteur : la carte du Reikland a des villes pour lieux, la carte de la cité
 en ruine de Malepierre a des quartiers pour lieux. Une compagnie se pose toujours sur un lieu de la carte.
@@ -223,7 +222,7 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
 - **Jouée** : la partie ne copie aucune faction. `EtatDeJeu.attitudes` porte les seules attitudes que l'op
   `poserAttitude` a posées, sauvées avec l'état ; le libellé et les relations d'auteur se lisent au catalogue de la
   partie, par la lecture unique `attitudeEnvers` (l'attitude posée, sinon la relation du catalogue, sinon `neutre`).
-- **Chef** : le Boss d'un gang (DSLF 058 l.5), un héros, un PNJ, une compagnie. Diriger une faction n'est pas en
+- **Chef** : un héros, un PNJ, une compagnie. Diriger une faction n'est pas en
   être membre. Les associés d'ADE3 06 l.22 ne passent pas par le tenant, qui reste la compagnie qui bâtit : ce sont
   les investisseurs de l'Entreprise (`EtatDeJeu.entreprises`, `src/noyau/entreprises.ts`), et la composition refuse à
   un personnage une seconde Entreprise (même ligne) (#5481).
@@ -231,19 +230,15 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
   dont ses membres (le groupe engagé et la réserve de la compagnie du groupe, la réserve d'une autre) héritent par
   lecture, `factionDuMembre` (`src/noyau/compagnies.ts`), que `groupesDe` lit par le lecteur de faction posé au
   branchement. Tout héros placé est d'une compagnie : sa `Combatant.faction` ne compte pas (lecture révisable, L6 peut
-  la rouvrir). Une seule faction par membre : le héros patron d'un gang en est le chef, pas un membre ; le criminel enregistré auprès d'un Petit Roi
+  la rouvrir). Une seule faction par membre : le criminel enregistré auprès d'un Petit Roi
   (MCLB 06 l.80) lui doit un quota, ce qui est une Faveur ou une dette, pas une appartenance.
 - **Appartenance** : un membre porte les Groupes de sa faction (`grantGroups`, comme une carrière ou une classe), par la
   lecture unique `groupesDe` (`src/engine/groups.ts`), qui lit l'entrée de sa faction au catalogue de la partie
   (`entreeDe('factions', …, catalogueDuProcessus())`) : aucune table n'entre par les contextes (#5513). Le PNJ en est
   membre par `SceneEntity.faction`, que `fiche()` (`src/noyau/monde/sceneNpc.ts`) recopie en `Combatant.faction`. Une
   faction n'est pas un Groupe : le Groupe est une catégorie du LDB (LDB 21), la faction une instance du monde.
-- **Niveau** : une faction d'une sorte d'organisation (gang de DSLF) porte `niveau`, sur le patron du § 3.3 ; la
-  collection des sortes d'organisation naît avec L7. Le gang d'ADE3 est une sorte d'établissement à niveaux (#5481). Elle ne fusionne pas avec
-  `lieux-services.json` : la règle de fusion vise N instances d'un même système, or une sorte d'établissement a des
-  offres, une scène et un accueil, lus par `placeServices`, et une sorte d'organisation a du Muscle, des Ressources
-  et de l'Influence (DSLF 059 l.15-21), lus par les factions. Ce qu'elles partagent, la déclaration des niveaux, est
-  une forme de `src/data/schemas/grammaire/`, composée par les deux **[N11]**.
+- **Niveau** : une faction n'en porte pas. Le gang de DSLF, comme celui d'ADE3 (#5481), est une sorte d'établissement à
+  niveaux (§ 3.3) de `lieux-services.json`, dont le tenant est son Boss (#5482) **[N11]**.
 - **Relations** : une liste, lue dans un seul sens (ce que la faction pense de `faction`) ; une faction absente de la
   liste est `neutre`. Deux factions peuvent ne pas se voir de la même façon.
 - **Camps** : #5210 les déduit des factions et de leurs `relations`.
@@ -296,7 +291,6 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
 | op `changerDeFaction { faction \| null }` | pose ou retire la faction de la compagnie du groupe |
 | `developper { cible, sens: 1 \| -1 }` | monte (sur prérequis) ou descend d'un niveau, sans payer |
 | `batir { lieu, sorte }` | crée un établissement d'une sorte au niveau 1 (Lustria 88 l.41 : « Your colony gains one of the Colony Structures » ; une Entreprise bâtie, ADE3 06 l.20) **[N8]** |
-| `fonder { sorte, chef }` | crée une faction d'une sorte d'organisation au niveau 1 (DSLF 058 l.5), au lot L7 ; une Entreprise d'ADE3 se bâtit par `batir` (#5481) **[N8]** |
 
 | Condition | Ce qu'elle lit |
 |---|---|
@@ -425,8 +419,8 @@ merChaude?: true; terreTenue?: true; etendue?: 'localite' | 'province' | 'grande
 | Domaine noble d'ADE3 (ADE3 17) | établissement | sorte `entreprise-domaine` à 4 niveaux, bâtie au lieu du groupe ; dans une région `terreTenue` (l.49), fonder exige le Talent Sang noble, ou une tenure accordée ; ailleurs (les marches, l.53), rien de plus **[R11]** ; la région du domaine naît avec ses lecteurs (#5481) |
 | Récolte de l'herboriste (VDM 12, MSRC 04) | région | deux offres : *Réunir des ingrédients* (VDM, milieu de la région, règle optionnelle) et *Récolter* (MSRC, milieux à une journée de voyage, herbe de saison) (§ 3.8) **[R5]** |
 | Entreprise d'ADE3 (les dix gabarits, ADE3 10 à 19) | établissement | sorte `entreprise-*` à 4 niveaux et crédit, tenue par la compagnie qui la bâtit, ses associés étant ses investisseurs ; Fonder et Développer sont des Activités d'interlude à apports et créancier ; dette, intérêt et remboursement (#5481) |
-| Gang (DSLF) | faction | faction d'une sorte d'organisation DSLF, chef le Boss, présente dans sa ville ; entretien au lot DSLF |
-| Petits Rois de Middenheim (MCLB 06, DSLF 060) | factions | une faction par organisation, chacune à son niveau (DSLF 060 l.57-69), tenant des quartiers de Middenheim ; une entrée, deux livres ; quota au lot qui adaptera Middenheim |
+| Gang (DSLF) | établissement | sorte `gang` à 4 niveaux dans sa ville, tenue par son Boss, bâtie et développée par ses Activités (#5482) |
+| Petits Rois de Middenheim (MCLB 06, DSLF 060) | factions et établissements | une faction par organisation, tenant à Middenheim un établissement de sorte `gang` à son niveau (DSLF 060 l.57-69) ; une entrée, deux livres ; quota au lot qui adaptera Middenheim |
 | Hameau du roguelite | agglomération + établissements | voir ci-dessous |
 | Animal possédé (LDB 23) | aucune | hors lieu, reste à son ticket |
 
@@ -464,7 +458,7 @@ Chaque lot migre ses consommateurs et donne un écrivain à chaque champ neuf (�
 | L8 Région | #5064 | § 3.8 : `Region` dans la `WorldMap`, `MapPlace.region`, `MapRoute.region`, `regionDe` (la plus interne, par la position du groupe) et la correspondance par parents ; tenue de la région, couleurs d'affichage de la faction, zone dessinée sur la carte Godot ; `decalageMeteo` (`travelFlow.ts:778-823`), `merChaude` (`seaVoyageFlow.ts:1387`), `terreTenue`, `etendue` ; éditeur de la carte. Disparaissent, avec leurs écrivains et lecteurs **[R9]** : `campaignDoc.regions` (`projet.ts:50-80`, `src/noyau/lancementDeScenario.ts:34`, `:66`, `:85`, `:88-89`, `src/noyau/etat.ts:306`, `:320`, `src/noyau/persistance/save.ts:253`, `src/noyau/sceneEditLecture.ts:601-611`, `src/noyau/sceneEdit.ts:1945`), les quatre lectures de `worldMap.ts:301-326` et leurs appelants (`opsDIntermede.ts:82`, `:100`, `:105`, `restFlow.ts:821`, `negoceDeCargaison.ts:35`), `ancreRegionaleDesHaltes` ; l'arène (`generate.mjs` l.80, l.132, lieu au départ) et *Loup et saumure* (l.755) migrées. Sondes : `git grep -nE "ancreRegionaleDesHaltes\|RegionsDeProjet\|regionsDuPaquetSchema\|regionDuLieu\|regionDeLaHalte\|regionDuGroupe"` vide ; pour les 17 scènes rattachées aujourd'hui, la région d'avant égale celle d'après **[R7]** | L2 |
 | L9 Milieux | #5064 | catalogue des milieux ; milieux et Difficulté des ingrédients des potions (#890), milieux et saisons des herbes ; `Region.milieux` ; la Condition de saison ; *Réunir des ingrédients* (VDM 02 l.800, VDM 12 l.364) avec la règle optionnelle de proximité, et *Récolter* (MSRC 04 l.61-70) à une journée de voyage **[R5, R6]** | L8, O3 |
 | L6 Entreprise | #5064 | sortes d'établissement d'ADE3 à crédit, dette et créancier, sources de revenu, associés et une Entreprise par personnage, table d'événements | L4, O3 |
-| L7 Gang | #5064 | sorte d'organisation DSLF, `fonder`, entretien, Activités du gang, Gang War | L4, O3 |
+| L7 Gang | #5482 | sorte d'établissement `gang` tenue par son Boss, Activités, entretien, puis Gang War (`docs/plans/2026-12-21-gang-dslf.md`) | L4, O3 |
 
 **Tickets.** L1 #5472, L2 #5473, L3 #5474, L4 #5479, L5 #5480, L6 #5481, L7 #5482 ; l'offre : O0 #5475, O1 #5468,
 O2 #5476, O3 #5477, O4 et suivants #5478 ; hors périmètre : les postes #5483, la mention `immeuble` #5484.

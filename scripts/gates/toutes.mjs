@@ -77,7 +77,7 @@ const RACINE = fileURLToPath(new URL('../..', import.meta.url))
  * Ce qui vit HORS de l'arbre n'est pas déclaré : `node_modules/.cache/…` est nommé par PID, et les
  * fixtures de test se fabriquent sous `os.tmpdir()`. `dist/` est ignoré par git mais un sous-dossier
  * qu'une gate lit se déclare : `dist/roguelite/` en `ecritFerme` de `roguelite:construire`, lu par
- * `roguelite:recette`, et `dist/lustrie/` en `ecritFerme` de `lustrie:construire`, lu par `lustrie:recette` ; le reste
+ * `roguelite:recette`, `dist/malepierre/` de même pour `malepierre:recette`, et `dist/lustrie/` en `ecritFerme` de `lustrie:construire`, lu par `lustrie:recette` ; le reste
  * de `dist/` n'est lu par aucune gate.
  *
  * `prerequis` (optionnel) dit ce que la gate exige d'AVOIR sous la racine pour mesurer quoi que ce
@@ -99,6 +99,8 @@ const RACINE = fileURLToPath(new URL('../..', import.meta.url))
  * laisse à la CI ; tout fichier touché sous son `lit` la nomme au journal (`lignesDeDelegation`, scripts/test/perimetre.mjs).
  */
 const RETRAIT_WORKTREE_FERME = "protectionWorktree.mjs : retirerResiduelVide (rmdirSync) et relierFichierGit (writeFileSync exclusif) ne s'appellent que depuis retirerWorktree ; cette gate ne retire aucun worktree du dépôt réel, les bancs de retrait utilisent leurs dépôts jetables ; etatDuDemiRetire n'écrit que sous mkdtempSync d'os.tmpdir(), effacé par rmSync en finally. "
+
+const ERE_HORS_ARBRE = 'porteDEre.mjs (#5544) : la porte d’une ère installe par npm, sous ~/.cache/wfrp-eres/ (hors de l’arbre), le paquet que nomme le verrou de cette ère quand sa version n’est pas celle du node_modules, posé d’un renommage. '
 
 /** Le code des zones que l'arbre porte (`RACINES_PRESENTES`, #2928) : une gate qui lit `src/` lit chaque racine des
  *  zones présente, et la première racine posée y entre sans geste. */
@@ -165,7 +167,7 @@ export const ECRIT_LU = {
       'CLAUDE.md', 'AGENTS.md', 'oxlint.config.mjs', 'oxlint.noms-par-ligne.config.mjs', 'knip.json', 'package.json', 'package-lock.json', 'tsconfig.json',
       'knip-exports-baseline.json', 'vitest.config.ts', '.mcp.json',
     ],
-    raison: RETRAIT_WORKTREE_FERME +
+    raison: RETRAIT_WORKTREE_FERME + ERE_HORS_ARBRE +
       'session-start.mjs importe compat-cli.mjs : chargerRegistres ne fait que charger les registres de hooks ; runCompat et atomicWrite ne sont pas appelés, et la porte import.meta.main reste fermée ; ' +
       'essai.test.mjs (#5573) joue essai.mjs dans des dépôts instanceDeDepot sous os.tmpdir(), retirés en finally : essai.mjs y écrit des objets git libres (stagerDuTravail, ecrireArbre, commitSansRef sur un index emprunté), ' +
       'les mémos d’analyse de produireLesMiroirs sous <git-common-dir>/hooks-git/memos-analyse/ du dépôt forgé, et, sous un mkdtempSync d’os.tmpdir() retiré en finally, la copie de l’index, COMMIT_EDITMSG et les sorties de ses lancements de fond ; ' +
@@ -272,12 +274,12 @@ export const ECRIT_LU = {
   },
   'comptes:plage': {
     ecrit: [],
-    lit: [...DOSSIERS_DES_ZONES, 'scripts/', 'Source/', 'package.json', 'tsconfig.json'],
+    lit: [...DOSSIERS_DES_ZONES, 'scripts/', 'Source/', 'package.json', 'package-lock.json', 'tsconfig.json'],
     raison: RETRAIT_WORKTREE_FERME +
       'la porte des comptes (#2705, scripts/guards/lib/corpusDesComptes.mts) lit l’HISTOIRE par git — ' +
       '`merge-base origin/main..HEAD`, et les images de `src/`, `Source/`, `scripts/`, `package.json` et `tsconfig.json` aux deux bornes (`listerImage`, `lireEnLot`) — ' +
       'et pose chacune une fois sous un `mkdtempSync` d’os.tmpdir(), effacé à la sortie du processus, ' +
-      '`node_modules` lié (`lierDependances`) et ses cibles de code produites par SON `genererCode` dans un processus fils (cwd = l’image), ' +
+      '`node_modules` lié (`lierDependances`), celui de l’arbre ou, quand le verrou du commit en diffère, celui que `npm ci --ignore-scripts` installe sous un autre `mkdtempSync` effacé avec les images (`dependancesDe`), et ses cibles de code produites par SON `genererCode` dans un processus fils (cwd = l’image), ' +
       'puis, son `scripts/` retiré, la mesure deux fois : avec une COPIE de `scripts/`, `package.json` et `tsconfig.json` de l’arbre (le détecteur de la tête), ' +
       'puis avec ceux du commit de base lus par git (`detecteurDuCommit`), les déclarations `scripts/raw/decoupes/` de l’image reposées par-dessus chaque détecteur (`poserLesDeclarations`) ; une mesure en échec se rejoue sur une image neuve, effacée en finally, ' +
       'dont les cibles de code sont produites par le `genererCode` du détecteur ; chaque image se mesure dans un processus tsx fils ; ' +
@@ -287,7 +289,7 @@ export const ECRIT_LU = {
   'test:corpus': {
     ecrit: [],
     lit: LIT_DES_AUDITS,
-    raison: 'Les audits et rendus du dépôt réel lisent leurs corpus. `scripts/corpus/docs/manual-docs-ratchet.test.mjs` ' +
+    raison: ERE_HORS_ARBRE + 'Les audits et rendus du dépôt réel lisent leurs corpus. `scripts/corpus/docs/manual-docs-ratchet.test.mjs` ' +
       'lit la table de routage d’AGENTS.md pour vérifier que les docs à plat sont atteignables. Les copies, mutations et rapports des bancs ' +
       'restent sous os.tmpdir(), retirés en finally. Les générateurs importés gardent leurs écritures derrière leur porte CLI ; ' +
       'les rendus sont lus sans publication dans l’arbre. Les bancs des workflows (scripts/test/lib/bancWorkflows.mjs) atteignent ' +
@@ -296,7 +298,7 @@ export const ECRIT_LU = {
   'test:corpus-isole': {
     ecrit: [],
     lit: LIT_DES_AUDITS,
-    raison: 'Les audits du dépôt réel joués sans concurrence lisent leurs corpus ; leurs mémos et copies restent sous un `mkdtempSync` d’os.tmpdir(), retiré en finally, et leurs stocks se lisent sans réécriture.',
+    raison: ERE_HORS_ARBRE + 'Les audits du dépôt réel joués sans concurrence lisent leurs corpus ; les mémos du périmètre (node_modules/.cache/perimetre) se lisent sans s’écrire, la dérivation pose son entrée et sa sortie sous un `mkdtempSync` d’os.tmpdir(), retiré en finally, et leurs stocks se lisent sans réécriture.',
   },
   'test:ops': {
     ecrit: [],
@@ -361,7 +363,7 @@ export const ECRIT_LU = {
   'test:runner': {
     ecrit: [],
     lit: ['scripts/', 'package.json', '.npmrc', '.claude/settings.json', '.codex/hooks.json', 'vitest.config.ts'],
-    raison: RETRAIT_WORKTREE_FERME +
+    raison: RETRAIT_WORKTREE_FERME + ERE_HORS_ARBRE +
       'gitDeBanc.test.mjs importe installer du collecteur et ses dépendances sous scripts/ : aucune SORTIE fournie, aucun flush appelé ; ' +
       'ses captures Git restent en mémoire sur des dépôts instanceDeDepot sous os.tmpdir(), restaurés puis supprimés en finally ; ' +
       'chaque cas fabrique son arbre sous os.tmpdir() (`mkdtempSync`), y compris son node_modules/.cache ; ' +
@@ -706,12 +708,24 @@ export const ECRIT_LU = {
     ecrit: [],
     ecritFerme: {
       'dist/malepierre/':
-        'la page du projet malepierre et ses feuilles sous la sortie ignorée par git, qu’aucune gate ne lit',
+        'la page du projet malepierre et ses feuilles sous la sortie ignorée par git ; sa seule gate lectrice, ' +
+        '`malepierre:recette`, le suit dans le job `roguelite-recette` de ci.yml, une SÉRIE',
     },
     ...lectureDesZones(['malepierre'], ['tsconfig.json', 'package.json', 'scripts/web/']),
     raison:
       'vite (scripts/web/construire-une-page.mjs, lu par projets/malepierre/construire.mjs, #5582, #5205) empaquette la façade du noyau du projet malepierre (`partie.ts`) et sa page, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/malepierre/ (`ecritFerme`)',
+  },
+  'malepierre:recette': {
+    ecrit: [],
+    ...lectureDesZones(['malepierre'], ['tsconfig.json', 'package.json', 'scripts/recette/']),
+    raison:
+      'La recette (scripts/recette/malepierre.mjs, #5742) prépare ses parties par la façade du noyau construite ' +
+      '(dist/malepierre/noyau.js) et les joue à la souris dans le navigateur épinglé (scripts/recette/navigateur.mjs, ' +
+      '#5010), installé hors de l’arbre sous PLAYWRIGHT_BROWSERS_PATH, un contexte neuf par partie, son profil sous ' +
+      'os.tmpdir(), la page servie par interception (`route`) ; elle n’écrit aucun fichier. Elle LIT dist/malepierre/, ' +
+      'absent d’un checkout propre : c’est l’`ecritFerme` de `malepierre:construire`, qui la précède dans le job ' +
+      '`roguelite-recette` de ci.yml, une SÉRIE',
   },
   'atelier-pnj:construire': {
     ecrit: [],

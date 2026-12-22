@@ -22,7 +22,7 @@ import {
   poserLesTrophees,
 } from './commun.mjs';
 
-/** Le refus du noyau d'un acte de soin de 20 CO que les bourses de la compagnie ne couvrent pas (`bourse.montantRefuse`). */
+/** Le refus du noyau d'un acte de soin de 20 CO que les bourses de la compagnie ne couvrent pas (`refus.bourseInsuffisante`). */
 const TROP_CHER = 'Pas assez d’argent : il faut 20 CO.';
 /** Les établissements d'une partie neuve (`nouvellePartie`) : la partie bâtit depuis le premier palier. */
 const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, salle: 0, forge: 0, cartographe: 0 });
@@ -304,11 +304,11 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
   constater(await p.isVisible('.enseigne'), 'retour au hameau');
   const largeurDuSocle = () => p.$eval('.socle-compagnie', (e) => e.getBoundingClientRect().width);
   const socleAvant = await largeurDuSocle();
-  await p.click('[data-a="reglages"]'); await p.click('.carton [data-a="taille"][data-k="grande"]');
+  await p.click('[data-a="reglages"]'); await p.click('.pause [data-geste="taille"]');
   const grande = await largeurDuSocle();
-  await p.click('.carton [data-a="taille"][data-k="moyenne"]');
+  await p.click('.pause [data-geste="taille"]'); await p.click('.pause [data-geste="taille"]');
   constater(grande > socleAvant && await largeurDuSocle() === socleAvant, `la taille de l’interface se règle (${Math.round(socleAvant)} → ${Math.round(grande)} px)`);
-  await p.click('.carton [data-a="reset"]'); await p.click('.carton [data-a="fermer"]');
+  await p.click('.pause [data-geste="reset"]'); await p.click('.carton [data-a="fermer"]');
   constater(await p.isVisible('.enseigne') && !(await p.$('.carton')), 'Recommencer se refuse sans rien effacer');
   await p.screenshot({ path: `${CAPTURES}/partie-fin.png` });
 

@@ -9,7 +9,7 @@ import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, J
 import { carte, rang } from './figures';
 import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone, type portrait as portraitDuKit } from './kit';
 import { mention, separateur, type GenreDeChose } from './listes';
-import { d10, sceau, type Reserve } from './marques';
+import { d10, sceau, suivreLaPrise, type Reserve } from './marques';
 import { defile, type LecteurDeTable } from './pages';
 import { champ, segments } from './saisies';
 import { etiquette, glose, ligne, nom, rubrique } from './textes';
@@ -384,12 +384,22 @@ export function rangDeLEntite(e: Entite, d: DessinsDeLHote): string {
   return `<div ${designe('entite', e.id, e.ton)} data-entite>${rang({ portrait, nom: esc(e.nom), gothique: 'petit', sous, corps, fin: boutons.map((b) => bouton(b, d, 'petite')).join('') })}</div>`;
 }
 
+/** Les lignes du journal `lignes` dans leur zone, lues depuis la dernière (`defilerAuPied`) ; vide sans ligne. */
+export const journalAuPied = (lignes: readonly Element[], d: DessinsDeLHote): string => (lignes.length
+  ? `<div data-zone="journal.lignes">${defile(dessinerLesElements(lignes, d), { classe: 'au-pied', liste: true })}</div>` : '');
+
+/** Les héros que la bande du groupe tient en rangs nommés. */
+const RANGS_EN_BANDE = 4;
+
 /** Le groupe en bande : sous son `titre`, chaque héros au `rang` du kit (son portrait à la taille d'une liste, son nom, ce
- *  qu'il est), côte à côte ; sans personne, ce que la bande en dit (`vide`). */
+ *  qu'il est), côte à côte ; au-delà de `RANGS_EN_BANDE`, chaque portrait seul, son nom au survol ; sans personne, ce que
+ *  la bande en dit (`vide`). */
 export function bandeDuGroupe(heros: readonly Entite[], d: DessinsDeLHote, mots: { titre: string; vide: string }): string {
   const membre = (e: Entite) => {
     const visage = e.elements.find((x) => x.type === 'portrait');
-    return `<div ${designe('entite', e.id, e.ton)} data-entite>${rang({ portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'menu') : '', nom: esc(e.nom), gothique: 'petit', sous: partsDeLEntite(e, d).sous })}</div>`;
+    const portrait = visage?.type === 'portrait' ? d.portrait(visage.combattant, 'menu') : '';
+    if (heros.length > RANGS_EN_BANDE) return `<div ${designe('entite', e.id, e.ton)} data-entite data-bulle="${esc(e.nom)}">${portrait}</div>`;
+    return `<div ${designe('entite', e.id, e.ton)} data-entite>${rang({ portrait, nom: esc(e.nom), gothique: 'petit', sous: partsDeLEntite(e, d).sous })}</div>`;
   };
   return `<div class="bande-du-groupe">${rubrique({ texte: esc(mots.titre) })}${heros.length ? heros.map(membre).join('') : glose({ texte: esc(mots.vide), variante: 'vide' })}</div>`;
 }
@@ -542,6 +552,7 @@ export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => vo
     ev.preventDefault();
     if (form.querySelector('[data-a="formulaire"]:enabled')) jouer(appelDuFormulaire(form));
   });
+  racine.addEventListener('input', (ev) => suivreLaPrise(ev.target));
   // Un formulaire écrit (`data-a="ecrit"`) se joue dès que sa saisie est écrite : Entrée, ou le champ quitté.
   racine.addEventListener('change', (ev) => {
     const ecrit = ev.target instanceof HTMLInputElement ? ev.target.closest<HTMLElement>('form[data-a="ecrit"]') : null;

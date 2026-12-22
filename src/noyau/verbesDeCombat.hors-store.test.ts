@@ -12,6 +12,7 @@ import {
   etatInitialDuJeu,
   activeCombatant,
   actionGate,
+  fermeturesDeLaFenetre,
   type ActionCtx,
   type EntreesDeLaPartie,
   type Jeton,
@@ -41,7 +42,7 @@ import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import type { Get } from './flowTypes';
 import { composerLeJeu } from '../hote/catalogue';
 
@@ -147,10 +148,10 @@ describe('Course (LDB 15 l.41) : « la distance couverte vient en plus de celle 
       expect(computeRunReach(lire(partie)).size, 'témoin : la Course est offerte avant l’Action').toBeGreaterThan(0);
       envoyer(partie, 'prendreLaDefensive');
       expect(partie.etat().battle!.acted, 'témoin : l’Action est dépensée').toBe(true);
-      expect(actionGate('course', contexte(partie))).toEqual({ ok: false, reason: t('agate.actionSpent') });
+      expect(actionGate('course', contexte(partie))).toEqual({ ok: false, reason: t('refus.actionSpent') });
       envoyer(partie, 'armerLIntention', 'course');
       expect(partie.etat().localIntent?.actionId, 'la Course refusée a armé sa portée').not.toBe('course');
-      expect(refusDit(partie)).toBe(t('agate.actionSpent'));
+      expect(refusDit(partie)).toBe(t('refus.actionSpent'));
     } finally {
       partie.fermer();
     }
@@ -292,7 +293,7 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
       poserLEtat(H, 'sonne', 1, catalogueDuProcessus());
       expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: true });
       envoyer(partie, 'rompreLEngagement');
-      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: false, refusEsquive: t('agate.unableToAct'), canFuir: true });
+      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: false, refusEsquive: t('refus.unableToAct'), canFuir: true });
       envoyer(partie, 'jetLancer', 'desengagement');
       expect(partie.etat().pendingDisengage, 'l’Esquive fermée s’est jouée').toMatchObject({ phase: 'choix', def: null });
     } finally {
@@ -308,7 +309,9 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
       expect(partie.etat().battle!.acted, 'témoin : l’Action est dépensée').toBe(true);
       expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: true });
       envoyer(partie, 'rompreLEngagement');
-      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: false, refusEsquive: t('agate.actionSpent'), canFuir: true });
+      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: false, refusEsquive: t('refus.actionSpent'), canFuir: true });
+      const ouverts = [...fermeturesDeLaFenetre(partie.etat())].flatMap(([cle, raison]) => (raison === null ? [cle.split('#')[0]] : []));
+      expect([...new Set(ouverts)].filter((cle) => cle.startsWith('jet')), 'l’Esquive fermée s’offre encore au jet').toEqual(['jetAnnuler@desengagement', 'jetRegler@desengagement']);
       envoyer(partie, 'jetRegler', 'desengagement', 'fuir', true);
       expect(partie.etat().pendingDisengage?.phase, 'la Fuite ne s’ouvre pas').toBe('fuir');
     } finally {
@@ -321,10 +324,10 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
     try {
       actionEtMouvementDepenses(partie);
       engage(H, E);
-      expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: false, reason: t('agate.actionSpent') });
+      expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: false, reason: t('refus.actionSpent') });
       envoyer(partie, 'rompreLEngagement');
       expect(partie.etat().pendingDisengage).toBeNull();
-      expect(refusDit(partie)).toBe(t('agate.actionSpent'));
+      expect(refusDit(partie)).toBe(t('refus.actionSpent'));
     } finally {
       partie.fermer();
     }
@@ -338,7 +341,7 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
       poserLElan(H, 2);
       expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: true });
       envoyer(partie, 'rompreLEngagement');
-      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: true, refusEsquive: t('agate.actionSpent'), canFuir: false });
+      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: true, refusEsquive: t('refus.actionSpent'), canFuir: false });
     } finally {
       partie.fermer();
     }

@@ -25,7 +25,7 @@ import type { IdDeCompagnie } from './designations';
 import type { AdversaireDuCombat } from './compagnies';
 import type { Jeu } from './etat';
 import { t } from '../i18n';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 const L = [lieuDeTest('l1'), lieuDeTest('l2'), lieuDeTest('l3'), lieuDeTest('l4'), lieuDeTest('l5')] as const;
@@ -38,7 +38,7 @@ const carte = (): WorldMap => ({
     id, label: `Lieu ${i + 1}`, pos: { x: 10 * i, y: 0 }, scene: { id: `s${i + 1}` },
     ...(id === L4 ? { services: [{ id: AUBERGE, kind: { id: 'auberge' }, label: 'L’auberge' }] } : {}),
   })),
-  routes: [{ id: 'r12', a: { id: L1 }, b: { id: L2 }, km: 30, modes: ['pied'], perilDie: 0 }],
+  routes: [{ id: 'r12', a: { id: L1 }, b: { id: L2 }, km: 30, modes: ['pied'], perilDie: 0, provenances: { perilDie: { maison: 'Seuil du banc de rencontre.' } } }],
 });
 
 function scene(id: string): Scene {
@@ -151,7 +151,7 @@ describe('#5474 — une rencontre entre deux compagnies au même lieu', () => {
     g().partirEnVoyage('r12', 'pied', { cadence: 'jourParJour' });
     expect(g().travelPlan).not.toBeNull();
     const avant = g();
-    expect(() => entrer({ compagnie: D, membres: ['d1'] })).toThrow(t('carte.refus.enRoute'));
+    expect(() => entrer({ compagnie: D, membres: ['d1'] })).toThrow(t('refus.enRoute'));
     expect(g()).toBe(avant);
   });
 });

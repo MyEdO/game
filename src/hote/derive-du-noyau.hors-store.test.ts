@@ -13,7 +13,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import type { Expression, Node } from 'typescript/unstable/ast';
+import type { Expression, Node } from 'typescript/ast';
 import { listerArbre } from '../../scripts/guards/lib/lister.mjs';
 import { porteDeTousLesProjets } from '../../scripts/guards/lib/porteDesProjets.mjs';
 import { estFichierVitest, estKitDeTest } from '../../scripts/guards/lib/fichierVitest.mjs';

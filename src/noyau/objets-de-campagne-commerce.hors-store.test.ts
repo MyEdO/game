@@ -54,7 +54,7 @@ describe('lectures marchandes des possessions de campagne (#2967)', () => {
     ouvrir();
     const avant = bourse();
     const debut = get().journal.length;
-    troquer(get, { giveHeroId: hero.id, giveTrappingId: bien.id, getStockId: 'dague' });
+    troquer(get, { giveHeroId: hero.id, giveArticle: bien.id, getStockId: 'dague' });
     expect(item(bien.id)).toBeUndefined();
     expect(item('dague')?.label).toBe(findTrappingById('dague')!.label);
     expect(get().merchant!.stock).toEqual([{ id: 'dague', qty: 2 }]);
@@ -80,7 +80,7 @@ it('une prothèse du narratif acquiert ses paliers et annonce son entraînement 
   const { uid } = item(prothese.id);
   get().entrainerLaProthese(uid);
   expect(get().party[0].xp).toBe(300);
-  expect(get().refus?.texte).toBe(t('pf.prosthesisNotTrainable', { name: nomDe(hero) }));
+  expect(get().refus?.texte).toBe(t('refus.prosthesisNotTrainable', { qui: nomDe(hero) }));
   get().equiperLObjet(uid, true);
   get().entrainerLaProthese(uid);
   expect(get().party[0].xp).toBe(200);
@@ -90,5 +90,5 @@ it('une prothèse du narratif acquiert ses paliers et annonce son entraînement 
   expect(item(prothese.id).prosthesisTrained).toBe(true);
   get().entrainerLaProthese(uid);
   expect(get().party[0].xp).toBe(0);
-  expect(get().refus?.texte).toBe(t('pf.prosthesisTrained', { name: nomDe(hero), item: prothese.label }));
+  expect(get().refus?.texte).toBe(t('refus.prosthesisTrained', { qui: nomDe(hero), objet: prothese.label }));
 });

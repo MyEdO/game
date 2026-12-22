@@ -23,6 +23,7 @@ import {
   exigerLeRenduDuGeste,
   mecaniqueDe,
   metaDAura,
+  motCleDAttaqueSchema,
   passifsDe,
   porteLaCondition,
   psychParTailleSchema,
@@ -62,7 +63,12 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   /** LDB 85 l.239 ; LDB 85 l.170 */
   undead: z.boolean().optional(),
   wardSave: z.boolean().optional(),
-  damageImmunity: z.boolean().optional(),
+  /** Le mot-clé des coups que sa sauvegarde ne peut ignorer. CRB 115 l.88 */
+  wardSaveUnlessKeyword: motCleDAttaqueSchema.optional(),
+  /** Le Type que nomme l'argument de l'instance. LDB 85 l.174 */
+  damageImmunityByArg: z.boolean().optional(),
+  /** Ces Types, quel que soit l'argument de l'instance. CRB 040 l.23 */
+  damageImmunity: refs('damageType').optional(),
   spellDomainImmunity: ref('domain').optional(),
   /** LDB 85 */
   counterOnDefenseWin: z.boolean().optional(),
@@ -142,6 +148,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   castingKind: { label: 'Type d’incantation' },
   undead: { label: 'Mort-vivant' },
   wardSave: { label: 'Sauvegarde de protection' },
+  wardSaveUnlessKeyword: { label: 'Sauvegarde sauf contre un coup' },
+  damageImmunityByArg: { label: 'Immunité au Type de l’argument' },
   damageImmunity: { label: 'Immunité aux Dégâts' },
   spellDomainImmunity: { label: 'Immunité aux domaines magiques' },
   counterOnDefenseWin: { label: 'Riposte après défense réussie' },
@@ -190,7 +198,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
 /** Drapeaux de CAPACITÉ IRRÉDUCTIBLES d'un trait (LDB 85) — décisions d'IA/psychologie, règles de
  *  résolution de combat, capacités de construction/déplacement/vision : NI un modificateur (`passive`)
  *  NI un effet déclenché (`effects`), mais une règle que le moteur INTERROGE. Édité au Codex. Le
- *  seuil/type éventuel (Démoniaque 8+, Immunité (Poison)) vient de l'INDICE/arg de l'INSTANCE, pas d'ici. */
+ *  seuil/type éventuel (Démoniaque 8+, Immunité (Poison)) vient de l'INDICE/arg de l'INSTANCE, sauf ceux de
+ *  `damageImmunity`. */
 export type TraitCapabilities = z.infer<typeof traitCapabilitiesSchema>;
 
 /** Une capacité de `traitCapabilitiesSchema`, nommée par le libellé de son champ (`suppressesCapabilities`). */

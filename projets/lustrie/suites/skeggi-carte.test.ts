@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
-import { paquetDuJeu } from '../../../src/noyau';
+import { devisDeTrajet, paquetDuJeu, toBrass } from '../../../src/noyau';
 import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis } from '../../../src/noyau/carteEnVue';
 import { cadreDe } from '../../../src/noyau/worldMap';
 import { contenu, partie } from '../skeggi';
@@ -16,6 +16,7 @@ const VILLE = CARTE.regions!.find((r) => r.plan)!;
 const DE_LA_VILLE = CARTE.places.filter((p) => cadreDe(CARTE, { lieu: p.id }) === VILLE.id).map((p) => p.id).sort();
 const DU_MONDE = CARTE.places.filter((p) => cadreDe(CARTE, { lieu: p.id }) === null).map((p) => p.id).sort();
 const PISTE = CARTE.routes.find((r) => r.id === 'piste-playa-cast-away')!;
+const LAC = CARTE.routes.find((r) => r.a.id === PISTE.b.id)!;
 
 describe('la carte de Skeggi et Pahuax', () => {
   poserLEcranDeJsdom();
@@ -33,6 +34,21 @@ describe('la carte de Skeggi et Pahuax', () => {
     } finally { x.partie.fermer(); }
   });
 
+  it('le lac du Cast Away ne se passe qu’en barque : la compagnie paie l’aller, le retour y est compris (Lustria 22 l.13, MyEdO/game#7321)', () => {
+    const x = partie.ouvrir(1);
+    try {
+      const s = x.partie.etat();
+      const compagnie = s.compagnies.find((c) => c.pilotage)!.id;
+      const passage = (depuis: typeof LAC.a.id) => LAC.modes.map((mode) => {
+        const { kmh, passage: p } = devisDeTrajet(s, { compagnie }, LAC, depuis, mode);
+        return { mode, avance: kmh > 0, sous: p?.cost ? toBrass(p.cost) : p && 0 };
+      });
+      expect(passage(LAC.a.id)).toEqual([{ mode: 'barque-fluviale', avance: true, sous: expect.any(Number) }]);
+      expect(passage(LAC.a.id)[0].sous, 'l’aller payé').toBeGreaterThan(0);
+      expect(passage(LAC.b.id), 'le retour').toEqual([{ mode: 'barque-fluviale', avance: true, sous: 0 }]);
+    } finally { x.partie.fermer(); }
+  });
+
   it('la page s’ouvre sur le plan de Skeggi, chaque lieu de la ville à sa marque ; « Sortir de Skeggi » rend l’arrière-pays, le symbole de Skeggi rouvre son plan', () => {
     const page = document.createElement('main');
     page.dataset.theme = 'campagne';
@@ -41,6 +57,7 @@ describe('la carte de Skeggi et Pahuax', () => {
     const sortie = () => page.querySelector<HTMLElement>('.gestes [data-jeu]');
     try {
       demarrer(page, stockageEnMemoire());
+      page.querySelector<HTMLElement>('[data-id="jouer"]')!.click();
       expect([lieux(), sortie()?.textContent], 'le plan de la ville et le bout de la piste qui en sort').toEqual([[...DE_LA_VILLE, PISTE.b.id].sort(), `Sortir de ${VILLE.label}`]);
       sortie()!.click();
       expect([lieux(), sortie()], 'l’arrière-pays, la ville en un symbole').toEqual([[...DU_MONDE, VILLE.id].sort(), null]);

@@ -711,6 +711,10 @@ export interface EtatDeJeu {
    *  (`objectifsDeLaPartie`) ; la fin de séance lit et consomme les soldes atteints des héros à étapes (`terminerLaSeance`).
    *  CAMPAGNE-scopé comme `objectives` ; vidé en nouvelle partie (`lancerLaScene`). MyEdO/game#7017 ; MyEdO/game#7019 */
   objectifsSoldes: (Objective & { issue?: 'echoue' })[];
+  /** Les étapes d'Ambition franchies, à leur clé (`memeCleDObjectif`), de tout porteur : consignées à leur solde
+   *  (`solderLesObjectifs`), jamais reposées ni repayées (`poserLesEtapes`) ; toutes consignées, l'Ambition est accomplie
+   *  (`ambitionsDuPorteur`). Vidées en nouvelle partie. MyEdO/game#7315 */
+  etapesFranchies: Pick<Objective, 'id' | 'porteur'>[];
   /** Les contrats ouverts au groupe à la dernière relecture (`relireLesConditionsDEtat`, `contratsOuverts`), à leur clé
    *  (lieu, établissement, offre) : un contrat qui y entre sous un tour de campagne ouvert se dit en fait du tour
    *  (`contrat-offert`), un contrat refermé en sort. MyEdO/game#7018 */
@@ -1153,6 +1157,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     remisesDeDocument: 0,
     objectives: [],
     objectifsSoldes: [],
+    etapesFranchies: [],
     contratsOffertsAuGroupe: [],
     chapitreDepuis: null,
     clotureConsommee: false,

@@ -30,7 +30,7 @@ import { ammoFamilyLabel } from '../engine/items';
 import { spellMoney } from '../engine/money';
 import { traitArgSkeleton } from '../engine/traits/dispatch';
 import { validateCareerChange, type AdvanceResult } from '../engine/advancement';
-import { humanizeRefus, refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/refus';
 import { talentMaxLabel } from '../engine/careerSlots';
 import type { Combatant } from '../engine/types';
 import { entreeDeCompte, entreeDeDonnee, entreeDeJalon } from '../engine/journal';
@@ -179,17 +179,17 @@ const COMBAT: Site[] = [
   {
     site: 'combatFlow.ts — incantation bloquée',
     avant: `Gustav ne peut pas incanter : Propos ésotériques.`,
-    apres: t('cf.incantationImpossible', { name: 'Gustav', reason: 'Propos ésotériques' }),
+    apres: t('refus.incantationBloquee', { qui: 'Gustav', par: 'Propos ésotériques' }),
   },
   {
     site: 'combatFlow.ts — prière bloquée',
     avant: `Gustav ne peut pas prier : Vous abusez de ma patience.`,
-    apres: t('cf.priereImpossible', { name: 'Gustav', reason: 'Vous abusez de ma patience' }),
+    apres: t('refus.priereBloquee', { qui: 'Gustav', par: 'Vous abusez de ma patience' }),
   },
   {
     site: 'combatFlow.ts — pas de ligne de vue',
     avant: `Dard de feu : pas de ligne de vue.`,
-    apres: t('cf.sansLigneDeVue', { spell: 'Dard de feu' }),
+    apres: t('refus.sansLigneDeVue', { sort: 'Dard de feu' }),
   },
   {
     // `effet` = le `label` de la ligne d'`oups.json` (ponctuation comprise) — la donnée, telle quelle.
@@ -461,7 +461,7 @@ const V8C4: Site[] = [
 ];
 
 /* ── V8c₅ : la TRANCHE FINALE — les dix-huit derniers fichiers gelés, plus les deux nommés aux limites
- * du garde (`advancement`/`careerSlots`, dont les `reason` remontent à l'écran par `pf.refused`). Les
+ * du garde (`advancement`/`careerSlots`, dont les `reason` remontent à l'écran par `refus.progressionRefusee`). Les
  * oracles montent la PRODUCTION partout où elle est appelable (`ammoFamilyLabel`, `spellMoney`,
  * `trappingRefLabel`, `traitArgSkeleton`, `talentMaxLabel`, `keyLabel`,
  * `bindingLabel`, `keySectionLabel`), sinon le gabarit exact du site. UN oracle porte le texte CORRIGÉ :
@@ -534,9 +534,9 @@ const V8C5: Site[] = [
     apres: t('summon.summons', { name: HEROS5, n: 2, label: 'Démon', tag: t('summon.fragHostile') }),
   },
   {
-    site: 'advancement.ts — refus d’Augmentation faute de PX (remonte par `pf.refused`)',
+    site: 'advancement.ts — refus d’Augmentation faute de PX (remonte par `refus.progressionRefusee`)',
     avant: 'PX insuffisants',
-    apres: t('adv.notEnoughXp'),
+    apres: t('refus.pxInsuffisants'),
   },
   {
     site: 'advancement.ts — refus de changement de carrière (PRODUCTION)',

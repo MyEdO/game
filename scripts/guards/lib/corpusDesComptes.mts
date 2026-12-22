@@ -16,6 +16,8 @@
 // Ce qui monte, naît ou cède sous l'un ou l'autre détecteur est le SCHÉMA (un `idDe` relâché se voit, `FEUILLES_D_ID`)
 // et refuse la plage. Aucune ligne de message n'admet une hausse ni un plancher qui cède ; une baisse du DÉTECTEUR, plancher
 // compris, se justifie par `FAUX-POSITIF:` (`baissesDuDetecteur`).
+// DÉPENDANCES : un code se joue sous le `node_modules` de SON verrou (`dependancesDe`), générateurs d'une image comme
+// détecteur : celui de l'arbre quand les verrous sont égaux, sinon une installation neuve (#5544).
 // MODULES GÉNÉRÉS : sous les cibles de l'image, chaque module généré que le détecteur importe (`MODULES_GENERES_LUS`)
 // à un chemin que l'image ne déclare pas et ne porte pas y est un RENVOI vers le module au chemin que déclare l'image
 // (`CIBLES_DECLAREES` de son commit, `poserLesRenvois`) ; un module déplacé dans la plage se lit aux deux bornes (#5083).
@@ -45,7 +47,7 @@
 // sortir un nœud G1 sous les deux détecteurs ; c’est une forme partagée réelle, pas un re-classement (#3012).
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -189,10 +191,47 @@ function poserLesDeclarations(depot: Depot, sha: string, dossier: string): void 
   ecrireDeLImage(depot, sha, dossier, DECLARATIONS_DE_L_IMAGE);
 }
 
-/** Un DÉTECTEUR : son nom, sa clé de mémo, et la pose de son code (`DU_DETECTEUR`, son classement) dans une image. */
+/** Les fichiers qui fixent un `node_modules`. */
+const VERROU = ['package.json', 'package-lock.json'];
+
+/** Le `node_modules` installé pour chaque commit dont le verrou diffère de celui de l'arbre, effacé avec les images. */
+const DEPENDANCES_INSTALLEES = new Map<string, string>();
+
+/** Le `node_modules` sous lequel se joue le code du commit `sha` : celui de l'arbre (`RACINE`) quand leurs verrous sont
+ *  égaux ou que `sha` n'en porte pas, sinon celui que `npm ci` installe hors de tout dépôt. */
+function dependancesDe(depot: Depot, sha: string): string {
+  const deLArbre = join(RACINE, 'node_modules');
+  const verrou = [...lireEnLot(depot, sha, VERROU)].flatMap(([rel, texte]): [string, string][] => (texte === null ? [] : [[rel, texte]]));
+  if (verrou.length < VERROU.length || verrou.every(([rel, texte]) => readFileSync(join(RACINE, rel), 'utf8').replace(/\r\n/g, '\n') === texte)) return deLArbre;
+  const installees = DEPENDANCES_INSTALLEES.get(sha);
+  if (installees !== undefined) return installees;
+  effacerALaSortie();
+  const dossier = dossierDImage();
+  DEPENDANCES_INSTALLEES.set(sha, join(dossier, 'node_modules'));
+  ecrireLesFichiers(dossier, verrou);
+  const vu = spawnSync('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund', '--prefer-offline'], {
+    cwd: dossier, env: envDeGeneration(), encoding: 'utf8', maxBuffer: 1 << 28, shell: process.platform === 'win32',
+  });
+  if (vu.status !== 0) {
+    DEPENDANCES_INSTALLEES.delete(sha);
+    rmSync(dossier, { recursive: true, force: true });
+    throw new MesureImpossible(`${sha.slice(0, 9)} : installation de ses dépendances en échec (${vu.status ?? vu.signal}) — ${premiereErreur(vu)}`);
+  }
+  return join(dossier, 'node_modules');
+}
+
+/** Lie `dependances` en `node_modules` de l'image `dossier`, à la place du lien qui y est. */
+function relierLesDependances(dossier: string, dependances: string): void {
+  rmSync(join(dossier, 'node_modules'), { recursive: true, force: true });
+  lierDependances(dossier, dependances);
+}
+
+/** Un DÉTECTEUR : son nom, sa clé de mémo, ses dépendances, et la pose de son code (`DU_DETECTEUR`, son classement) dans
+ *  une image. */
 type Detecteur = {
   readonly nom: string;
   readonly cle: string;
+  readonly dependances: () => string;
   readonly empreinte: () => string;
   readonly poser: (dossier: string) => void;
 };
@@ -210,6 +249,7 @@ export function detecteurDuCommit(depot: Depot, sha: string): Detecteur {
   return {
     nom: `détecteur de la base (${sha.slice(0, 9)})`,
     cle: sha,
+    dependances: () => dependancesDe(depot, sha),
     empreinte: () => {
       if (empreinte === undefined) {
         const hachage = createHash('sha256');
@@ -244,10 +284,10 @@ function dossierDImage(): string {
   throw new ImageDansUnDepot(`${dossier} : l’image d’une borne se pose hors de tout dépôt git — ${gitDir} le contient`);
 }
 
-/** Les cibles de code de l'image `dossier`, produites par le `scripts/` qui y est posé (`GENERATION_DE_L_IMAGE`), ses
- *  dépendances liées (`lierDependances`, `scripts/migrations/replay-head.mjs`), dans un processus enfant. */
-function genererLesCibles(dossier: string, configuration: string): void {
-  lierDependances(dossier);
+/** Les cibles de code de l'image `dossier`, produites par le `scripts/` qui y est posé (`GENERATION_DE_L_IMAGE`) sous
+ *  ses `dependances`, dans un processus enfant. */
+function genererLesCibles(dossier: string, dependances: string, configuration: string): void {
+  relierLesDependances(dossier, dependances);
   const vu = spawnSync(process.execPath, ['--input-type=module', '-e', GENERATION_DE_L_IMAGE, pathToFileURL(join(dossier, 'scripts/docs/build-all.mjs')).href], {
     cwd: dossier, env: envDeGeneration(), encoding: 'utf8', maxBuffer: 1 << 28,
   });
@@ -267,20 +307,25 @@ function mesurerImage(dossier: string, configuration: string): Comptes {
  *  échec. Les dossiers s'effacent à la sortie du processus. */
 type ImageGeneree = { dossier: string; derniereMesure?: { empreinte: string; comptes: Comptes } };
 const IMAGES_GENEREES = new Map<string, ImageGeneree | MesureImpossible>();
-let sortieObservee = false;
 const effacerLesImages = (): void => {
   for (const image of IMAGES_GENEREES.values()) if (!(image instanceof MesureImpossible)) rmSync(image.dossier, { recursive: true, force: true });
+  for (const dependances of DEPENDANCES_INSTALLEES.values()) rmSync(dirname(dependances), { recursive: true, force: true });
 };
+let sortieObservee = false;
+function effacerALaSortie(): void {
+  if (!sortieObservee) process.once('exit', effacerLesImages);
+  sortieObservee = true;
+}
 
 /** Le dossier de l'image de `sha` : `DE_L_IMAGE` et `DU_DETECTEUR` de `sha`, ses cibles de code produites par SON
  *  `genererCode` (`genererLesCibles`). */
 function imageGeneree(depot: Depot, sha: string, configuration: string): ImageGeneree {
   if (!IMAGES_GENEREES.has(sha)) {
-    if (!sortieObservee) { process.once('exit', effacerLesImages); sortieObservee = true; }
+    effacerALaSortie();
     const dossier = dossierDImage();
     try {
       ecrireDeLImage(depot, sha, dossier, [...DE_L_IMAGE, ...DU_DETECTEUR]);
-      genererLesCibles(dossier, configuration);
+      genererLesCibles(dossier, dependancesDe(depot, sha), configuration);
       IMAGES_GENEREES.set(sha, { dossier });
     } catch (e) {
       rmSync(dossier, { recursive: true, force: true });
@@ -361,6 +406,7 @@ function mesurerSousLesCiblesDeLImage(depot: Depot, sha: string, detecteur: Dete
   poserLesDeclarations(depot, sha, dossier);
   ecrireDeLImage(depot, sha, join(dossier, COPIE_DES_CIBLES), [CIBLES_DECLAREES]);
   poserLesRenvois(dossier, configuration);
+  relierLesDependances(dossier, detecteur.dependances());
   const poses = poserLesDeplacements(dossier, deplacements);
   try {
     const comptes = mesurerImage(dossier, configuration);
@@ -380,7 +426,7 @@ function mesurerSousLesCiblesDuDetecteur(depot: Depot, sha: string, detecteur: D
     detecteur.poser(dossier);
     poserLesDeclarations(depot, sha, dossier);
     poserLesDeplacements(dossier, deplacements);
-    genererLesCibles(dossier, configuration);
+    genererLesCibles(dossier, detecteur.dependances(), configuration);
     return mesurerImage(dossier, configuration);
   } finally {
     rmSync(dossier, { recursive: true, force: true });
@@ -507,7 +553,7 @@ export function verdictDesDetecteurs(plage: string, mesures: readonly MesureDUnD
  */
 export function jugerLesComptes({ depot, base = TRONC.suivi, tete = 'HEAD', message }: { depot: Depot; base?: string; tete?: string; message?: string }): { ok: boolean; texte: string } {
   const index = tete === INDEX;
-  const viderLesMesures = (): void => { effacerLesImages(); IMAGES_GENEREES.clear(); COMPTES_PAR_MESURE.clear(); };
+  const viderLesMesures = (): void => { effacerLesImages(); IMAGES_GENEREES.clear(); DEPENDANCES_INSTALLEES.clear(); COMPTES_PAR_MESURE.clear(); };
   if (index) viderLesMesures();
   try {
     const shaTete = index ? INDEX : shaDe(depot, tete);

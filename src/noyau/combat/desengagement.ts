@@ -22,7 +22,7 @@ import { spendableAdvantage } from './advantagePool';
 import { refusDuMouvement } from '../mount';
 import { combatValue, defenseTestOf, defenseValue } from '../../engine/combat';
 import { refusActionDepensee, refusDeLaMontureEmportee, refusDuBinome, refusHorsDEtatDAgir, refusPriereImposee } from '../refusDuTour';
-import { refusDit } from '../codex/humanize';
+import { refusDit } from '../codex/refus';
 import { adversairesEngages, estEncerclee } from './surnombre';
 import { t } from '../../i18n';
 

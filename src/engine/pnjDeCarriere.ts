@@ -130,7 +130,7 @@ export function refusDuParcours(p: ParcoursDeCarriere, porteur: PorteurDArme, ca
   const ids = Object.keys(p.carrieres);
   if (!ids.length) return t('parcours.refus.vide');
   for (const [id, niveau] of Object.entries(p.carrieres)) {
-    if (!levelsForCareer(id, cat).some((l) => l.level === niveau)) return t('parcours.refus.niveau', { carriere: id, niveau });
+    if (!levelsForCareer(id, cat).some((l) => l.level === niveau)) return t('refus.niveauHorsCarriere', { carriere: id, niveau });
   }
   const absente = Object.keys(p.talentsDeCarriere ?? {}).find((id) => !ids.includes(id));
   if (absente) return t('parcours.refus.talentsHorsParcours', { carriere: absente });

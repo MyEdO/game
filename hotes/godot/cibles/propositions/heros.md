@@ -30,7 +30,7 @@ Compte rendu des écrans dessinés à la suite des images proposées `creation-c
 Les dessins de la famille (figure du héros, fonds du signe et du bagage) vivent dans
 `sources/heros/heros.js`, ses pièces dans `sources/heros/heros.css` ; la tête de l'identité, le profil en bande et la
 niche de la figure sont au kit (`hotes/kit/pieces.css`) ; le groupe est au bandeau du kit
-(`bandeauDuGroupe`, `hotes/kit/bandeau.ts`), que la fiche pose depuis `groupe.heros` (`herosDuGroupe`,
+(`bandeauDesHeros`, `hotes/kit/bandeau.ts`), que la fiche pose depuis `groupe.heros` (`herosDuGroupe`,
 `src/hote/ecran.ts`) ; le filigrane au pied d'une page et la signature sont au kit (`FILIGRANE`, `SIGNATURE`,
 `hotes/kit/pieces.ts`).
 Premières maquettes : chaque « À valider » attend l'utilisateur.
@@ -77,7 +77,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   raison du noyau au survol. De 4 à 18 points par Caractéristique (LDB 05 l.341).
 - À valider : la page n'avait pas de maquette (les étapes 1 et 2 sont jugées, la 3 manquait) ; la prose de la
   Caractéristique (verbatim LDB) n'est pas servie par la vue ; valeurs d'exemple (jets, Humains 2d10+20, Destin 2,
-  Résilience 1, trois points à répartir). Le refus de « Suivant » est le texte du noyau (`crea.repartitionDesPoints`,
+  Résilience 1, trois points à répartir). Le refus de « Suivant » est le texte du noyau (`refus.repartitionDesPoints`,
   `src/noyau/creation/brouillon.ts:1018` ; `validatePointBuy`, `src/engine/creation.ts:108-131`).
 
 ## creation-signe-astral (4/10)
@@ -227,7 +227,7 @@ cartouche de la ligne pressée. Les gestes sont ceux de `src/noyau/gestesDeLObje
   plaque (LDB 23 l.141-151 ; `src/noyau/favorFlow.ts` ; règle maison `faveur-rumeur-se-repand`). Le solde se joue à
   l'interlude (`solderLaFaveur`, `activitesDuHeros`, `src/noyau/interludeEnVue.ts`), pas sur la fiche.
 - À valider : « Panoplies » à l'écran comme au code (le noyau dit encore « set d’armes », `src/i18n/messages/fr.ts`
-  `pf.loadoutLast`, que le refus de la maquette ne recopie plus) ; figure générique pour les deux héros ; noms,
+  `refus.loadoutLast`, que le refus de la maquette ne recopie plus) ; figure générique pour les deux héros ; noms,
   objets et prix d'exemple ; l'échoppe (troc, réparation) revient à la famille `commerce`.
 
 ## fiche-augmentations

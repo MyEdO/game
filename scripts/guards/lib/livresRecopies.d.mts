@@ -25,4 +25,4 @@ export function analyserLivresRecopies(
   relPath: string, contenu: string, identites?: Map<string, string>, sourceFile?: SourceFile,
 ): { fautes: SiteDeRecopie[]; perimees: ExemptionDeSite[]; ambigues: ExemptionDeSite[] };
 export function scanLivresRecopies(relPath: string, contenu: string, identites?: Map<string, string>, sourceFile?: SourceFile): SiteDeRecopie[];
-import type { SourceFile } from 'typescript/unstable/ast';
+import type { SourceFile } from 'typescript/ast';

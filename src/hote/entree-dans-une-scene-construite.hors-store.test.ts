@@ -17,6 +17,9 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { TIME_COST } from '../engine/timeCost';
 import { t } from '../i18n';
 import { composerLeJeu } from './catalogue';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { emptyNarratif } from '../noyau/monde/campaignNarratif';
+import type { WorldMap } from '../noyau/worldMap';
 
 const ENTREES = { graine: 1, regles: {}, cadence: 'auto', desFixes: false } as const;
 
@@ -56,6 +59,20 @@ describe('Partie.entrer — le groupe entre dans une scène construite, le monde
       const s2 = partie.etat();
       expect(s2.flags, 'l’`onVictory` n’a pas posé son drapeau, ou le monde est perdu').toMatchObject({ pose: true, vaincu: true });
       expect(s2.gameTime, 'le temps ne suit pas celui du monde').toBeGreaterThanOrEqual(s1.gameTime + TIME_COST.sceneTransition);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('sous une couche narrative dont une Ambition désigne un lieu de la carte, l’entrée la juge sur la carte de la partie (MyEdO/game#7315)', () => {
+    const lieu = lieuDeTest('havre');
+    const worldMap: WorldMap = { id: 'carte', label: 'Carte', routes: [], places: [{ id: lieu, label: 'Havre', pos: { x: 0, y: 0 }, scene: { id: 'depart' } }] };
+    const etapes = [{ id: 'arrivee', desc: 'Arriver au havre.', quand: { kind: 'position' as const, lieu: { lieu: { id: lieu } } } }];
+    const narratif = { ...emptyNarratif(), ambitions: [{ id: 'voyage', titre: 'Voyager', desc: 'Voyager.', etapes }] };
+    const { partie } = ouvrirLeLancement(ENTREES, JEU_DE_TEST, () => ({ party: [herosDEpee('h1')], scene: arene('depart'), worldMap, narratif, projet: null }), () => {});
+    try {
+      expect(partie.entrer({ scene: arene('salle-1') }).issue).toBe('appliquee');
+      expect(partie.etat().scene?.id).toBe('salle-1');
     } finally {
       partie.fermer();
     }
@@ -106,7 +123,7 @@ describe('Partie.entrer — le groupe entre dans une scène construite, le monde
       const doublee = arene('doublee', {}, [gobelin]);
       doublee.encounters.push(structuredClone(doublee.encounters[0]));
       expect(() => partie.entrer({ scene: doublee })).toThrow(ProjetRefuse);
-      expect(() => partie.entrer({ scene: arene('sans-rencontre'), combat: { rencontre: 'gobelin' } }), 'un combat direct absent de la scène est entré').toThrow(t('combat.refus.rencontreInconnue', { id: 'gobelin' }));
+      expect(() => partie.entrer({ scene: arene('sans-rencontre'), combat: { rencontre: 'gobelin' } }), 'un combat direct absent de la scène est entré').toThrow(t('refus.rencontreInconnue', { id: 'gobelin' }));
       expect(partie.etat().scene?.id).toBe('depart');
     } finally {
       partie.fermer();

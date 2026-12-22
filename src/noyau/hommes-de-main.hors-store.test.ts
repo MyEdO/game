@@ -101,15 +101,15 @@ describe('les Hommes de main', () => {
     const journal = capterLeJournal(banc);
     banc.getState().affecterAuPatron('b', 'a');
     const refus: [string, string | null, string][] = [
-      ['x', 'a', t('pf.hommeDeMain.horsDesPlaces')],
-      ['b', 'x', t('pf.hommeDeMain.horsDesPlaces')],
-      ['a', 'a', t('pf.hommeDeMain.soiMeme')],
-      ['b', 'a', t('pf.hommeDeMain.dejaCePatron')],
-      ['a', null, t('pf.hommeDeMain.sansPatron')],
-      ['c', 'b', t('pf.hommeDeMain.patronLie')],
-      ['a', 'c', t('pf.hommeDeMain.aDesHommesDeMain')],
-      ['r', 'a', t('pf.hommeDeMain.autreCompagnie')],
-      ['c', 'a', t('pf.hommeDeMain.autreSiege')],
+      ['x', 'a', t('refus.horsDesPlaces')],
+      ['b', 'x', t('refus.horsDesPlaces')],
+      ['a', 'a', t('refus.soiMeme')],
+      ['b', 'a', t('refus.dejaCePatron')],
+      ['a', null, t('refus.sansPatron')],
+      ['c', 'b', t('refus.patronLie')],
+      ['a', 'c', t('refus.aDesHommesDeMain')],
+      ['r', 'a', t('refus.autreCompagnie')],
+      ['c', 'a', t('refus.autreSiege')],
     ];
     const refuser = (cas: [string, string | null, string][]) => {
       for (const [heros, patron, raison] of cas) {
@@ -123,8 +123,8 @@ describe('les Hommes de main', () => {
     banc.getState().affecterAuPatron('b', null);
     banc.setState((s) => ({ ...ecrireActeur(s, 'c', (h) => ({ ...h, dead: true })), net: { ...s.net, ownership: { ...s.net.ownership, c: 1 } } }));
     refuser([
-      ['c', 'a', t('pf.hommeDeMain.mort')],
-      ['b', 'c', t('pf.hommeDeMain.patronMort')],
+      ['c', 'a', t('refus.hommeDeMainMort')],
+      ['b', 'c', t('refus.patronMort')],
     ]);
   });
 
@@ -184,7 +184,7 @@ describe('les Hommes de main', () => {
     const lignes = journal.length;
     for (const id of ['q', 'r']) {
       banc.getState().changerDeCompagnie(id, bande);
-      expect([journal.length, banc.getState().refus?.texte], id).toEqual([lignes, t('pf.hommeDeMain.lie')]);
+      expect([journal.length, banc.getState().refus?.texte], id).toEqual([lignes, t('refus.lienDePatronage')]);
       expect(placeDuHeros(banc.getState(), id)).toMatchObject({ ou: 'reserve', compagnie: candidats });
     }
   });
@@ -322,16 +322,14 @@ describe('la moitié des PX du patron (lot C)', () => {
     ]);
   });
 
-  it('fin de séance 5e : l’Ambition de groupe accomplie donne +1 Destin à chaque héros, pas à l’Homme de main ; ses cases d’Ambition fermées (CRB 017 l.70 ; CRB 101 l.17)', () => {
+  it('fin de séance 5e : le progrès du patron rapporte la moitié à son Homme de main, dont la case est fermée (CRB 017 l.23 ; CRB 101 l.17)', () => {
     const banc = lie();
-    banc.setState((s) => ({ ...ecrireActeur(s, ['a', 'b', 'c'], (h) => ({ ...h, progression: '5e', fate: 2 })), net: { ...s.net, gmSeat: 0 } }));
-    banc.setState({ finDeSeance: { heros: { a: { ambitionPersonnelleProgres: true } }, groupe: { ambitionLongue: true } } });
+    banc.setState((s) => ({ ...ecrireActeur(s, ['a', 'b', 'c'], (h) => ({ ...h, progression: '5e' })), net: { ...s.net, gmSeat: 0 } }));
+    banc.setState({ finDeSeance: { heros: { a: { ambitionPersonnelleProgres: true } }, groupe: {} } });
     const refus = (axe: AxeDuHerosDeLaSeance, id: string) =>
       reglageDuChoixDeFenetre(banc.getState(), 'finDeSeance', axe, id).valeurs?.map((v) => v.refus);
     expect(refus('ambitionPersonnelleProgres', 'b')).toEqual([t('finDeSeance.refus.hommeDeMain'), t('finDeSeance.refus.hommeDeMain')]);
-    expect(refus('ambitionPersonnelleLongue', 'b')).toEqual([t('finDeSeance.refus.hommeDeMain'), t('finDeSeance.refus.hommeDeMain')]);
     expect(gains(banc, () => banc.getState().fenetreValider('finDeSeance'))).toEqual({ a: 50, b: 25, c: 0, r: 0 });
-    expect(['a', 'b', 'c'].map((id) => membreParId(banc.getState(), id)?.fate)).toEqual([3, 2, 3]);
   });
 
   it('fin de séance : un patron mort ne reçoit rien de l’Ambition du groupe, ni son Homme de main', () => {

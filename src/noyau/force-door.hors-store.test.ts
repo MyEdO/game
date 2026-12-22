@@ -73,8 +73,8 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     banc.setState({ net: { ...get().net, mode: 'hote', ownership: { [a.id]: 0, [b.id]: 1 }, slots: [0, 1, 0, 0] } });
     get().enfoncerLaPorte({ label: 'Porte de la cave', doorBE: 0, doorB: 1, heroIds: [a.id, b.id], flag: 'cave_ouverte' });
     const cle = cleDuGeste(TOUT_RESOUDRE);
-    const motif = t('jet.ferme.etapeHoteEnAttente');
-    const nonOffert = t('jet.ferme.nonOffert');
+    const motif = t('refus.jetFerme.etapeHoteEnAttente');
+    const nonOffert = t('refus.jetFerme.nonOffert');
 
     const verifierLeRefus = () => {
       const avant = get();
@@ -115,8 +115,8 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     get().ouvrirLeTestEtendu({ actorId: a.id, label: 'Test étendu', skillLabel: 'Force', characteristic: 'force', target: 70, drCible: 15 });
     const avant = get();
     const cle = cleDuGeste(TOUT_RESOUDRE);
-    const motifDeSiege = t('coop.intentRefused');
-    const motifDAttente = t('jet.ferme.etapeHoteEnAttente');
+    const motifDeSiege = t('refus.jetFerme.horsSiege');
+    const motifDAttente = t('refus.jetFerme.etapeHoteEnAttente');
     const invite = { ...avant, net: { ...avant.net, mySeat: 1 } };
     expect([avant, invite].map((etat) => fenetreADessiner(etat)?.gestes.find((geste) => geste.cle === cle)?.ouvert), 'une seule étape : non offert aux deux sièges').toEqual([false, false]);
     get().jetLancer('cascade');

@@ -81,8 +81,11 @@ export function distanceDeRoute(km: number, sea: boolean | undefined): Distance 
   return { valeur: km, unite: sea ? 'milles' : 'km' };
 }
 
-/** « <valeur arrondie> <unité traduite> » : seule composition du texte d'une distance. */
+/** « <valeur arrondie> <unité traduite> », sous le kilomètre en mètres, à la cinquantaine : seule composition du texte
+ *  d'une distance. */
 export function libelleDeDistance(d: Distance): string {
+  const metres = Math.max(50, Math.round(d.valeur * 20) * 50);
+  if (d.unite === 'km' && d.valeur > 0 && metres < 1000) return t('distance.valeur', { valeur: metres, unite: t('distance.m') });
   return t('distance.valeur', { valeur: Math.round(d.valeur), unite: t(`distance.${d.unite}`) });
 }
 
@@ -133,7 +136,7 @@ export function travelSpeed(
   }
   if (mode === 'monture') return movementOverride ?? mountedSpeedKmh(partyMounts(party, possessions, cat), allure ?? 'pas', cat);
   const t = vehicleTravel(mode, cat);
-  if (!t) return movementOverride ?? 0; // véhicule sans facette `travel` (barque de descente jouée, MSRC 7) : pas de km/h
+  if (!t) return movementOverride ?? 0; // véhicule sans facette `travel` (coque de descente jouée, MSRC 7) : pas de km/h
   if (allure === 'galop' && t.draft) {
     // Allure forcée d'un attelage (EDOC 07 l.229) : vitesse au pas de course = M de l'attelage × 3 (l.140).
     const p = mountProfileById(t.draft.montureId, cat);

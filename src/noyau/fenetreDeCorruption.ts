@@ -6,7 +6,8 @@
 import type { Jeu } from './etat';
 import { gesteDuReglage, type ChoixNomme } from './reglages';
 import { actorIn } from './monde/combatants';
-import { libelleDeLaFermeture, libelleDuReglage } from './libelles';
+import { libelleDeLaFermeture } from './codex/refus';
+import { libelleDuReglage } from './libelles';
 import { fermetureDuReglage, ligneDuTestNomme } from './rollFlowSpecs';
 import { NATURES_D_INFLUENCE, type NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import { testDExposition } from './corruptionFlow';

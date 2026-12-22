@@ -200,7 +200,7 @@ describe('salon — l’hôte', () => {
     expect(ws.sent.slice(debut).map((raw) => {
       const { to, data, z } = JSON.parse(raw) as { to: number; data?: string; z?: string };
       return [to, parseMessage(data ?? z?.slice(2) ?? '')];
-    })).toEqual(Array.from({ length: 2 }, () => [1, { kind: 'intent-refused', texte: t('coop.intentRefused') }]));
+    })).toEqual(Array.from({ length: 2 }, () => [1, { kind: 'intent-refused', texte: t('refus.jetFerme.horsSiege') }]));
   });
 
   it('le rappel d’intention lève sur la première : la panne la reçoit une fois, la seconde arrive au rappel', async () => {

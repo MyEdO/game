@@ -15,7 +15,7 @@ import {
 import { t } from '../i18n';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { catalogueDu } from '../engine/catalogueDu';
-import { humanizeRefus, refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/refus';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { PendingHeal } from './pendings';

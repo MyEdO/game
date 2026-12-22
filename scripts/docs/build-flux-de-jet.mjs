@@ -17,7 +17,7 @@
  *   node scripts/docs/build-flux-de-jet.mjs
  */
 import { readFileSync, existsSync } from 'node:fs'
-import * as ts from 'typescript/unstable/ast'
+import * as ts from 'typescript/ast'
 import { loadSource, firstSentence, jsdocBody } from './lib/jsdocUnion.mjs'
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 import { tableauMarkdown } from './lib/tableauMarkdown.mjs'

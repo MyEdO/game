@@ -138,7 +138,7 @@ it('en coop, l’invité destine une ligne de la victoire à son seul héros ; l
   Reflect.apply(invite.getState().fenetreChoisir, undefined, ['victoire', 'ligne', premiere, hero.id]);
   Reflect.apply(invite.getState().fenetreChoisir, undefined, ['victoire', 'ligne', 0, ally.id]);
   await vi.advanceTimersByTimeAsync(0);
-  expect(refusRecus).toEqual([t('coop.intentRefused'), t('coop.intentRefused')]);
+  expect(refusRecus).toEqual([t('refus.jetFerme.horsSiege'), t('refus.jetFerme.horsSiege')]);
   expect(appliquer.mock.calls, 'le héros d’un autre siège : refusé par l’hôte').toEqual([['fenetreChoisir', ['victoire', 'ligne', premiere, hero.id], 1]]);
   expect(appliquer.mock.results.map((r) => r.value)).toEqual([expect.any(String)]);
   expect(hote.getState().pendingVictory?.destinataires).toEqual({ [premiere]: hero.id });
@@ -228,7 +228,7 @@ it('en coop, le choix d’une plaie reste attaché au patient affiché', async (
   await vi.advanceTimersByTimeAsync(0);
   expect(hote.getState().pendingHeal).toMatchObject({ targetId: b.id, plaie: bras.uid });
   expect(appliquer).not.toHaveBeenCalled();
-  expect(refusRecus).toEqual([t('coop.intentRefused')]);
+  expect(refusRecus).toEqual([t('refus.jetFerme.horsSiege')]);
   expect(hote.getState().refus).toBeNull();
   expect(destinatairesDesRefus()).toEqual([1]);
 
@@ -239,7 +239,7 @@ it('en coop, le choix d’une plaie reste attaché au patient affiché', async (
   await vi.advanceTimersByTimeAsync(0);
   expect(appliquer.mock.calls).toEqual([['fenetreChoisir', choixPourB, 1]]);
   expect(hote.getState().pendingHeal).toMatchObject({ targetId: b.id, plaie: tete.uid });
-  expect(refusRecus).toEqual([t('coop.intentRefused')]);
+  expect(refusRecus).toEqual([t('refus.jetFerme.horsSiege')]);
 });
 
 it('en coop, la plaie qui remplace une plaie opérée ne reçoit pas le geste périmé', async () => {
@@ -275,7 +275,7 @@ it('en coop, la plaie qui remplace une plaie opérée ne reçoit pas le geste p�
   await vi.advanceTimersByTimeAsync(0);
   expect(hote.getState().pendingHeal).toMatchObject({ targetId: a.id, plaie: jambe.uid });
   expect(appliquer).not.toHaveBeenCalled();
-  expect(refusRecus).toEqual([t('coop.intentRefused')]);
+  expect(refusRecus).toEqual([t('refus.jetFerme.horsSiege')]);
   expect(destinatairesDesRefus()).toEqual([1]);
 
   await vi.advanceTimersToNextTimerAsync();

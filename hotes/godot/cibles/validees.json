@@ -59,6 +59,26 @@
     "empreinte": "581bc734e65cfb7ad06d300e55a1ad4a8fa71881f9eb808505ff04ee18c5b6bf",
     "accord": "https://github.com/MyEdO/game/issues/7025#issuecomment-7871118742"
   },
+  "carnet-choisir": {
+    "date": "2026-12-22",
+    "empreinte": "9a1a1fb360be84d5e7ae0b332b0942432a63af104f2c189e2c7499b51c22ba80",
+    "accord": "https://github.com/MyEdO/game/issues/7315#issuecomment-7930039974"
+  },
+  "carnet-choisir-groupe": {
+    "date": "2026-12-22",
+    "empreinte": "3019d7731b5a538183a87379e4d0a373c513ba24994f8a4a6d13c2767ee77031",
+    "accord": "https://github.com/MyEdO/game/issues/7315#issuecomment-7930039974"
+  },
+  "carnet-ambition-tenue": {
+    "date": "2026-12-22",
+    "empreinte": "8dec5190c47d9d75997fc938a0a7ce33ccf207099f66670809a46651ebe4bf1f",
+    "accord": "https://github.com/MyEdO/game/issues/7315#issuecomment-7930039974"
+  },
+  "carnet-ambition-accomplie": {
+    "date": "2026-12-22",
+    "empreinte": "87622e0640fb80ce26d4ad69e07fd22bc58479d806af63710e9841d9f98888be",
+    "accord": "https://github.com/MyEdO/game/issues/7315#issuecomment-7930039974"
+  },
   "tableau-d-annonces-tableau": {
     "date": "2026-12-21",
     "empreinte": "c8f576b85bbb11062bef1b5baa4a96164b26b794449c18f3d5134eb6dd9d3a65",

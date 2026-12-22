@@ -202,6 +202,7 @@ it('l’inspecteur offre l’ajout et le port d’une armure sous le seul catalo
   const source = { book: 'livre-de-base', page: 300 };
   const commun = {
     'creatures.json': [ficheDuPorteur],
+    'encumbranceTiers.json': [{ id: 'palier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, extenueSupplementaire: 0, immobile: false, source }],
     'planDeBestiaire.json': [{ id: 'humain', type: 'planDeBestiaire', label: 'Humain de la fixture', omis: 'fixture', localisations: 'humanoide', source }],
     'trappings.json': [{
       id: 'mains-nues', type: 'trappings', label: 'Mains nues de la fixture', accord: 'femininPluriel', categorie: 'melee',

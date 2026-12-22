@@ -20,7 +20,7 @@ import { conditionCtxDe, creditBourse } from './bourseFlow';
 import { dayIndex, semainesCompletes } from '../engine/clock';
 import { exigerUnProjetJouable } from './validateScene';
 import { refusDeLancerLeCombat } from './combatEffects';
-import { refusDit, humanizeRefus } from './codex/humanize';
+import { refusDit, humanizeRefus } from './codex/refus';
 import { refusDeLEdition } from './creation/engagement';
 import { cleDeProgression } from '../engine/modeleDeProgression';
 import type { CampsDeLaRencontre } from './compagnies';
@@ -125,10 +125,10 @@ export interface EntreeEnScene {
 }
 
 /** ENTRÉE dans la scène construite de `e`, le monde gardé (`entrerDansLaScene`) : la porte de la scène jouée
- *  (`exigerUnProjetJouable`, sous la couche narrative de la partie) et celle de son combat direct
+ *  (`exigerUnProjetJouable`, sous la carte et la couche narrative de la partie) et celle de son combat direct
  *  (`exigerLeCombatDirect`) avant toute écriture. */
 export function entrerDansLaSceneConstruite(get: Get, e: EntreeEnScene): void {
-  exigerUnProjetJouable([e.scene], null, get().campaignNarratif ?? undefined, get().catalogue);
+  exigerUnProjetJouable([e.scene], get().worldMap, get().campaignNarratif ?? undefined, get().catalogue);
   exigerLeCombatDirect(get, e.scene, e.combat?.rencontre, e.combat?.camps);
   get().entrerDansLaScene(e.scene, e.combat && [e.combat.rencontre, e.combat.onVictory, e.combat.camps && { camps: e.combat.camps }]);
 }

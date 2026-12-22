@@ -222,7 +222,7 @@ import {
   type CastResult,
 } from '../engine/magic';
 import { t } from '../i18n';
-import { libelleDeLaFermeture } from './libelles';
+import { libelleDeLaFermeture, refusDit } from './codex/refus';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { estOperation, soinSansAcces } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
@@ -232,7 +232,6 @@ import { nomOuAbsence } from '../engine/nom';
 import { entreeDeFait } from '../engine/faits';
 import { ev, prolonger } from './combatLog';
 import type { IssueDuDe } from '../engine/reverseToken';
-import { refusDit } from './codex/humanize';
 
 /** Re-dérive une attaque FIGÉE avec un jet d'attaquant modifié (Chance +1 DR / Résilience / dé
  *  choisi) : Test opposé si un défenseur a joué, attaque passive sinon — partagé attaque/force.
@@ -670,6 +669,9 @@ function opposedBinaryFlow<P extends import('./rollFlowFactory').PendingBase & {
   rolled?: (p: P) => boolean;
   /** Refus de l'annulation (`RollFlowSpec.refusDAnnuler`). */
   refusDAnnuler?: RollFlowSpec<P>['refusDAnnuler'];
+  /** L'acte se choisit sans jet, et ce qui ferme alors sa clôture (`RollFlowSpec`). */
+  sansJet?: RollFlowSpec<P>['sansJet'];
+  cloture?: RollFlowSpec<P>['cloture'];
   /** Garde et patch du jet INITIAL (phase ouverte au jet), `null` quand le jet est refusé ; absent, le jet se
    *  joue dès que le foe a jeté. Le jet lui-même reste `rollActor` + `opposedPatch`. */
   ouvrirLeJet?: (s: Jeu & Partial<CatalogueDeLaPartie>, p: P) => Partial<P> | null;
@@ -681,6 +683,8 @@ function opposedBinaryFlow<P extends import('./rollFlowFactory').PendingBase & {
   return makeRollFlow<P>({
     key: cfg.key,
     ...(cfg.refusDAnnuler ? { refusDAnnuler: cfg.refusDAnnuler } : {}),
+    ...(cfg.sansJet ? { sansJet: cfg.sansJet } : {}),
+    ...(cfg.cloture ? { cloture: cfg.cloture } : {}),
     ...(cfg.ouvrirLeJet ? {
       onRoll: (get: Get, set: Set, p: P) => {
         const s = get(); const ouverture = cfg.ouvrirLeJet!(s, p); const actor = porteurParId(s, cfg.actorId(p));
@@ -1508,7 +1512,7 @@ export const FLOWS = paresseux({
     cloture: (p) => (maladresseCourante(p) ? null : 'sansJet'),
     rolled: (st) => !!st.maladresse?.result,
     actor: (s, st) => (st.actorId ? porteurParId(s, st.actorId) : undefined),
-    resolve: (s, st) => (st.maladresse ? { maladresse: { ...st.maladresse, result: rollOups(battleRng(), catalogueDu(s)) } } : null),
+    resolve: (s, st) => (st.maladresse ? { maladresse: { ...st.maladresse, result: rollOups(battleRng(), catalogueDu(s), st.maladresse.tableau) } } : null),
     outcome: (st) => sealOutcome(true, 0, st.maladresse?.result?.roll ?? 0, 100),
   }),
 
@@ -1580,6 +1584,9 @@ export const FLOWS = paresseux({
     foeTR: (p) => p.atk, // jet du foe FIGÉ (LDB 15 l.43-68)
     // « Esquiver » : au menu seulement, option fermée par `refusDEsquiveDeDesengagement`.
     ouvrirLeJet: (s, p) => (s.battle && p.phase === 'choix' && !p.refusEsquive ? { phase: 'esquive' } : null),
+    // L'Esquive fermée, restent le sacrifice et la Fuite, que règle `jetRegler`. LDB 15 l.47, l.49, l.61
+    sansJet: (p) => p.phase === 'choix' && p.refusEsquive !== undefined,
+    cloture: (p) => (p.phase === 'choix' ? 'jetNonLance' : null),
     // LDB 15 l.49, l.63
     refusDAnnuler: (s, p) => (p.phase !== 'choix' ? refusDeRenoncer(s, p.moverId) : null),
   }),

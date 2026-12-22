@@ -65,6 +65,6 @@ describe('l’échoppe du hameau (le marchand du noyau à rayon)', () => {
     const r = auHameau(avant, echoppe.gestes, 2, { ...HAMEAU, entites: echoppe.entites });
     expect(r.groupe.map(sous)).toEqual([0, 0, 0]);
     expect(r.groupe.map(armes)).toEqual(avant.map((c, i) => armes(c) + (i === 0 ? 1 : 0)));
-    expect(r.journal).not.toContain(t('jet.ferme.rienARepartir'));
+    expect(r.journal).not.toContain(t('refus.jetFerme.rienARepartir'));
   });
 });

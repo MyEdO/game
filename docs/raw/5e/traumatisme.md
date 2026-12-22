@@ -7,7 +7,7 @@
 > ⚠️ Agent-généré + vérifié (passe adversariale). Le champ **Implémente** est un lien manuscrit vers
 > le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
 
-Périmètre : le chapitre **INJURY, HEALING, AND DEATH** (`038 - Injury, Healing, and Death.md`, folios 170-179), en entier. Les États qu'il inflige (*Bleeding*, *Stunned*, *Unconscious*, *Prone*, *Blinded*, *Deafened*, *Fatigued*, *Besmirched*…) sont **définis** à l'aire [`etats`](etats.md) (`CRB 042`) : cette fiche cite la règle de 038 qui les pose et y renvoie. Maladies, *Infection* et poisons : aire `maladies` (`CRB 039`, `CRB 040`, fiche à extraire). Les dépenses de Fate qui évitent la mort : [tests.md — Cheating Death](tests.md#cheating-death--how-did-that-miss-et-not-today).
+Périmètre : le chapitre **INJURY, HEALING, AND DEATH** (`038 - Injury, Healing, and Death.md`, folios 170-179), en entier. Les États qu'il inflige (*Bleeding*, *Stunned*, *Unconscious*, *Prone*, *Blinded*, *Deafened*, *Fatigued*, *Besmirched*…) sont **définis** à l'aire [`etats`](etats.md) (`CRB 042`) : cette fiche cite la règle de 038 qui les pose et y renvoie. Maladies et *Infection* : aire `maladies` (`CRB 039`, à extraire, #1825) ; poisons : [`maladies`](maladies.md) (`CRB 040`). Les dépenses de Fate qui évitent la mort : [tests.md — Cheating Death](tests.md#cheating-death--how-did-that-miss-et-not-today).
 
 ## Sommaire
 

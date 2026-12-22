@@ -15,7 +15,7 @@ import type { Jeu } from './etat';
 import { ecrireActeur, meneurDuMonde } from './monde/combatants';
 import { ecrireLesPorteurs } from './monde/carrier';
 import type { EntreeDuJournal, RaisonDuRefus, SourceDuFait } from '../engine/journal';
-import { humanizeRefus, refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/refus';
 import {
   compagnieParId,
   effectifDeLaCompagnie,
@@ -41,6 +41,7 @@ import { prendreLeFret, refusDuFret, type EtatDuFret, type FretDuPrix } from './
 import { contenanceAFlot } from './carriers';
 import type { MondeEnLecture } from '../engine/factions';
 import { lignee, regionDe } from './worldMap';
+import { villeDe } from '../data/schemas/grammaire/region';
 import { detenteursDuGrief } from './griefs';
 import { montantDeLEntreprise, niveauxEffectifs } from './entreprises';
 
@@ -251,6 +252,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     entreprises: s.entreprises ?? {},
     niveauxEffectifs: niveauxEffectifs({ ...s, entreprises: s.entreprises ?? {}, worldMap: s.worldMap ?? null }),
     continentDe: (lieu) => lignee(s.worldMap, regionDe(s.worldMap, { lieu })).reverse()[0]?.id,
+    villeDuLieu: (lieu) => villeDe(s.worldMap?.regions ?? [], regionDe(s.worldMap, { lieu }))?.id,
     detenteursDuGrief: (faction) => detenteursDuGrief({ ...s, battle: s.battle ?? null, possessions: s.possessions ?? [] }, faction),
     ...(route === undefined || regionsDuTrajet === undefined ? {} : {
       trajet: { route, regions: regionsDuTrajet.map((r) => r.id), savoirs: [...new Set(regionsDuTrajet.flatMap((r) => (r.savoir === undefined ? [] : [r.savoir])))] },

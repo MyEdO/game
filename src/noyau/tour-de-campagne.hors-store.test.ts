@@ -106,7 +106,7 @@ import {
 } from './tourDeCampagne.testkit';
 import { fluxDerive } from '../engine/dice';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 const VIDE = catalogueDeTest({});
@@ -2505,18 +2505,20 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
     }
   });
 
-  it('`ordonner` et `resoudreLeTour` sont refusés sous une fenêtre autre que l’écran du lieu ; sous l’écran du lieu seul, l’ordre se donne (plan du lot B, G11)', () => {
+  it('sous la carte ouverte sur l’écran du lieu, l’ordre se donne et le tour ne se résout pas ; sous une autre fenêtre, les deux sont refusés (plan du lot B, G11 ; MyEdO/game#7024)', () => {
     const { o, h } = partieDuTour(ENTREES.graine, [heros('meneur', 40, [])]);
     try {
       o.partie.etat().ouvrirLeLieu();
       o.partie.etat().ouvrirLaCarte();
       expect([o.partie.etat().lieuOuvert, o.partie.etat().worldMapOpen], 'l’écran du lieu sous la carte').toEqual([true, true]);
+      expect(refusAuSiege(o, 'resoudreLeTour')).toBe(t('tour.refus.mainTenue'));
+      auSiege(o, 'ordonner', [h, { verbe: 'tenir' }]);
+      expect(o.partie.etat().tourDeCampagne!.ordres[h]).toEqual({ verbe: 'tenir' });
+      for (const fenetre of ['carteDuMonde', 'ecranDuLieu']) auSiege(o, 'fenetreFermer', [fenetre]);
+      o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'interlude', weeks: 1 } } });
+      expect(o.partie.etat().interlude, 'l’interlude ouvert').not.toBeNull();
       expect(refusAuSiege(o, 'ordonner', [h, { verbe: 'tenir' }])).toBe(t('tour.refus.mainTenue'));
       expect(refusAuSiege(o, 'resoudreLeTour')).toBe(t('tour.refus.mainTenue'));
-      auSiege(o, 'fenetreFermer', ['carteDuMonde']);
-      expect([o.partie.etat().lieuOuvert, o.partie.etat().worldMapOpen], 'l’écran du lieu seul').toEqual([true, false]);
-      expect(refusAuSiege(o, 'ordonner', [h, { verbe: 'tenir' }])).toBeNull();
-      expect(o.partie.etat().tourDeCampagne!.ordres[h]).toEqual({ verbe: 'tenir' });
     } finally {
       o.partie.fermer();
     }
@@ -2876,7 +2878,7 @@ const carteDeLAmbition = (ambitionId: string | undefined, profil = 'conquerants'
   })),
 });
 /** L'Ambition de groupe `id`, à long terme, à ses étapes `etapes`. */
-const deGroupe = (id: string, etapes: Ambition['etapes']): Ambition => ({ id, desc: `Ambition ${id}.`, groupe: 'ambitionLongue', etapes });
+const deGroupe = (id: string, etapes: Ambition['etapes']): Ambition => ({ id, titre: `Ambition ${id}`, desc: `Ambition ${id}.`, groupe: 'ambitionLongue', etapes });
 /** Une étape `id` qui ne se solde pas, à la conduite `conduite`. */
 const etape = (id: string, conduite?: Ambition['etapes'][number]['conduite']): Ambition['etapes'][number] =>
   ({ id, desc: `Étape ${id}.`, quand: { kind: 'flag', expr: 'jamais' }, ...(conduite ? { conduite } : {}) });
@@ -2901,7 +2903,7 @@ describe('l’Ambition de groupe d’une compagnie de l’IA fixe son but (MyEdO
 
   it('l’ouverture refuse une Ambition de départ inconnue, personnelle, ou donnée sous un profil sans ordres', () => {
     const { ordres: _ordres, ...sansOrdres } = CONQUERANTS;
-    const personnelle: Ambition = { id: 'perso', desc: 'Ambition perso.', etapes: [etape('perso-1')] };
+    const personnelle: Ambition = { id: 'perso', titre: 'Ambition perso', desc: 'Ambition perso.', etapes: [etape('perso-1')] };
     const groupe = deGroupe('groupe', [etape('groupe-1', { but: 'explorer' })]);
     const refus = (ambition: string, cle: Parameters<typeof t>[0], profil = 'conquerants') => t(cle, { lieu: 'Lieu 4', compagnie: 'Ligue 1', ambition, profil });
     for (const [carteDuCas, attendu, jeuOuvert] of [

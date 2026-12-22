@@ -14,7 +14,7 @@ import {
   retirerLEtat,
 } from './conditions';
 import { t } from '../i18n';
-import { humanizeRefus } from '../noyau/codex/humanize';
+import { humanizeRefus } from '../noyau/codex/refus';
 import { applyOps } from './ops';
 import { spellOps } from './flowCore';
 import { miscastTableRows } from './miscast';
@@ -362,7 +362,7 @@ describe('verrou de TYPE — une instance NUE de l’État en hérite', () => {
 
 /**
  * Le verrou de TYPE (`lockedUntil`) est la DONNÉE du verrou ; `lockedReason` n'en est que le libellé,
- * chacun authorable SEUL au Codex. Sans libellé, le moteur rend la raison générique (`cond.locked`).
+ * chacun authorable SEUL au Codex. Sans libellé, le moteur rend la raison générique (`refus.etatVerrouille`).
  * Un soin de Détermination NUL, lui, se dit par l'absence du champ (`LDB 17 l.61`).
  */
 describe('etats.json — verrou de type sans libellé, et soin de Détermination', () => {
@@ -386,7 +386,7 @@ describe('etats.json — verrou de type sans libellé, et soin de Détermination
     expect(isConditionLocked(inst, c, sansLibelle), 'le verrou de TYPE tient, libellé ou non').toBe(true);
     const raison = raisonVerrouEtat(inst, c, sansLibelle);
     expect(raison).toEqual({ motif: 'verrouDeLEtat', etat: { id: 'sonne' } });
-    expect(humanizeRefus(raison!, sansLibelle)).toBe(t('cond.locked'));
+    expect(humanizeRefus(raison!, sansLibelle)).toBe(t('refus.etatVerrouille'));
     // TÉMOIN — l'État qui PORTE son libellé authoré rend celui-là, jamais le générique.
     const d = mk();
     d.wounds.current = 0;
