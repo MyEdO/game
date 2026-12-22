@@ -18,6 +18,7 @@ import { flowFromEffects } from './monde/flow';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { refusDeSauvegarde } from './persistance/save';
+import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { applyOps } from '../engine/ops';
 import { touchActors } from './combatOrParty';
 import { fenetreDeDefense } from './fenetreDeDefense';
@@ -41,7 +42,7 @@ import type { CampaignVessel } from './etat';
 import { nomDe } from '../engine/nom';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { critiquesDe } from '../engine/journal.testkit';
+import { critiquesDe, issuesDesTestsDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -682,6 +683,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   it('Bénédiction de Protection, chaque Test de Force Mentale raté : chaque coup refusé est décompté, la série se ferme sans coup porté : LDB 41 l.142', () => {
     const { banc, H } = serieSurLeBeni([99, 99], 2);
     const s = banc.getState();
+    expect(issuesDesTestsDe('force-mentale', s.journal), 'chaque Test au journal').toEqual([false, false]);
     expect(s.serieSubie).toBeNull();
     expect(s.pendingDefense).toBeNull();
     expect(s.party.find((h) => h.id === H.id)!.wounds.current).toBe(H.wounds.current);
@@ -690,7 +692,40 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   it('Bénédiction de Protection, le premier coup refusé puis le second osé : la Défense s’ouvre sur le second, le refusé décompté une fois : LDB 41 l.142', () => {
     const { banc } = serieSurLeBeni([99, 5, 20], 3);
     const s = banc.getState();
+    expect(issuesDesTestsDe('force-mentale', s.journal), 'le Test refusé, puis le Test réussi').toEqual([false, true]);
     expect(s.serieSubie).toMatchObject({ restantes: 2 });
+    expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id });
+  });
+
+  /** La série de 3 attaques d'un assaillant à l'Arme simple, sa main d'arme ensanglantée une fois la 1ʳᵉ ouverte, parée ; les d100 `des`
+   *  imposés à la suite. AA 07 l.117 */
+  function serieMainEnsanglantee(...des: number[]) {
+    const { banc, H } = serieOuverte([65, 23], 3);
+    const s = banc.getState().serieSubie!;
+    const assaillant: Combatant = { ...s.assaillant, items: [{ ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'lame', equipped: true }], loadouts: [{ id: 'lo', main: 'lame' }], activeLoadoutId: 'lo', handGates: ['main'] };
+    recomputeLoadout(assaillant);
+    banc.setState({ serieSubie: { ...s, assaillant } });
+    banc.getState().jetLancer('defense');
+    banc.getState().jetImposerLeResultat('defense', 5);
+    imposerLesD100(...des);
+    banc.getState().jetValider('defense');
+    return { banc, H };
+  }
+
+  it('Main ensanglantée de l’assaillant, Test réussi : au journal, puis la Défense s’ouvre sur le même coup : AA 07 l.117', () => {
+    const { banc } = serieMainEnsanglantee(1, 65, 23);
+    const s = banc.getState();
+    expect(issuesDesTestsDe('dexterite', s.journal)).toEqual([true]);
+    expect(s.serieSubie).toMatchObject({ restantes: 2 });
+    expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id });
+  });
+
+  it('Main ensanglantée de l’assaillant, Test raté : l’arme glisse, le coup renoncé est décompté une fois : AA 07 l.117', () => {
+    const { banc } = serieMainEnsanglantee(99, 1, 65, 23);
+    const s = banc.getState();
+    expect(issuesDesTestsDe('dexterite', s.journal)[0]).toBe(false);
+    expect(faitsDe(s.journal).filter((f) => f.genre === 'objet' && f.issue === 'lachee')).toHaveLength(1);
+    expect(s.serieSubie).toMatchObject({ restantes: 1 });
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id });
   });
 

@@ -179,14 +179,14 @@ export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, { roll, ta
 export type ContexteDuJet =
   | { id: 'faim' | 'soif'; malus: number; enDR?: true }
   | { id: 'marcheForcee' | 'naufrage' | 'dansLeDos' }
-  | { id: 'mainEnsanglantee' | 'ambitionAneantie' | 'calfatage' | 'detection' }
+  | { id: 'ambitionAneantie' | 'calfatage' | 'detection' }
   /** Une bête de trait forcée au pas de course : ses États Exténué et ses Blessures. EDOC 07 l.229, l.253 */
   | { id: 'beteExtenuee'; etats: number; blessures: number }
   | { id: 'renflouage'; encombrement?: { bateau: number; cargaison: number } }
   | { id: 'contreSort'; net: number }
   | { id: 'disponibilite'; quantite: number }
   | { id: 'seuil'; verdict: PlayerText }
-  | { id: 'testDAgir' | 'protection' | 'secondeVue' | 'petitePriere' }
+  | { id: 'testDAgir' | 'secondeVue' | 'petitePriere' }
   | { id: 'hemorragie'; suspendue?: true };
 
 /** Les chiffres d'une touche : Localisation (relancée ou non), marque Critique, Dégâts bruts et Blessures ; une nouvelle

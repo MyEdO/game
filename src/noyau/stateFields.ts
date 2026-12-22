@@ -37,7 +37,6 @@ const STATE_FIELDS = {
   pendingCorruption: { init: null, resetOn: [] },
   corruptionQueue: { init: [], resetOn: [] },
   pendingAttack: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingHandGate: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingSiegeAim: { init: null, resetOn: ['scene', 'combatStart'] },
   actorAim: { init: null, resetOn: ['combatStart'] },
   actorMove: { init: null, resetOn: ['combatStart'] },

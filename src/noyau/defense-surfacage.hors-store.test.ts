@@ -93,7 +93,7 @@ describe('#989 — surfaçage de la défense : le pilote de l’ATTAQUANT ne dé
       expect(affiche).toBeDefined();
       g().jetValider('attaque');
     } else {
-      doAttack(g, banc.setState, enemy, hero, undefined, arme.uid);
+      doAttack(g, banc.setState, enemy, hero);
     }
     const p = g().pendingDefense!;
     expect(p?.modes).toContain('esquive');
@@ -127,7 +127,7 @@ describe('#989 — surfaçage de la défense : le pilote de l’ATTAQUANT ne dé
     expect(apercu).toMatchObject({ blocked: null, inRange: true });
     expect(apercu.modsDR).toBeUndefined();
 
-    doAttack(g, banc.setState, enemy, hero, undefined, arme.uid);
+    doAttack(g, banc.setState, enemy, hero);
     const p = g().pendingDefense!;
     expect(p?.modes).toContain('esquive');
     expect(p.distanceTiles).toBe(5);

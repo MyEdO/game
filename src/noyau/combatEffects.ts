@@ -34,13 +34,13 @@ import type {
   CandidatDuTest,
   JetDuGroupe,
 } from './pendings';
-import { WORLD_STEP_OWNER, type PorteurDuFlow } from './pendings';
+import { WORLD_STEP_OWNER, type PorteurDuFlow, type TraumaInflige } from './pendings';
 import { ouvrirDialogue } from './dialogue';
 import { revealToStep } from './revealStep';
 import { Combatant, type Difficulty, type DiseaseExposure, type EffectSource, type LigneDeSource, type ModLine } from '../engine/types';
 import { RULE_REF } from '../engine/ruleRefs';
 import { battleRng } from './battleRng';
-import { d10, d100, type RNG } from '../engine/dice';
+import { d100, type RNG } from '../engine/dice';
 import { petitePriereAnswered } from '../engine/prayer';
 import { applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets, seJoueSurLesHerosVises, tirerLaTable,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
@@ -63,7 +63,7 @@ import { corruptionTarget, crochetsDeCorruption } from './corruptionFlow';
 import { verdictApprentissage } from '../engine/grimoire';
 import { isMagicMissile } from '../engine/magic';
 import { degatsDeChute } from '../engine/movement';
-import { bonus, effectiveChar } from '../engine/characteristics';
+import { bonus, bonusDe, effectiveChar } from '../engine/characteristics';
 import { acteurOuPnjDeScene, ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
 import {
   refusDesSortsChoisis,
@@ -162,7 +162,7 @@ import { refusDOuvrirLaCarte } from './travelFlow';
 import { refusDAmorcerLaBataille } from './massBattleFlow';
 import { porteUneAura, refusDeLaBoutique, refusDuMarchand } from './merchantFlow';
 import { refusDeLaDesignation } from './campagne';
-import { traumaAvecConvalescence, poserLesSequelles, dechirureFractureFicheId, permanentAmputations } from '../engine/trauma';
+import { deDeConvalescence, traumaAvecConvalescence, poserLesSequelles } from '../engine/trauma';
 import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt, semainesCompletes } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import { feedFromMeal, applyFaimTest, applySoifTest, embarquerDesVivres, rationsDuVivre, retirerDuVivre } from '../engine/provisions';
@@ -1106,6 +1106,20 @@ export function ouvrirChute(get: Get, set: SetFn, cible: Combatant, metres: numb
     actorId: cible.id,
     meta: { differeLaSuite: true, chuteMetres: metres },
   }, revealPurpose('sequence', false));
+}
+
+/** Pose sur `cible` la séquelle `inflige`, `d10` son dé de convalescence tombé, et compte sa Blessure critique ; rend les
+ *  faits de la pose. LDB 18 l.202, l.222, l.233-286 */
+function infligerLeTrauma(get: Get, set: SetFn, cible: Combatant, { trauma, location }: TraumaInflige, d10?: number): Applique {
+  const cat = get().catalogue;
+  const sequelle = traumaAvecConvalescence(trauma.id, { be: bonusDe(cible, 'endurance', undefined, cat), d10 }, location, cat);
+  let faits: Applique = [];
+  set((s: Jeu) => ecrireActeur(s, cible.id, (h) => {
+    const blesse = { ...h, criticalWounds: (h.criticalWounds ?? 0) + 1 };
+    faits = poserLesSequelles(blesse, [structuredClone(sequelle)]);
+    return blesse;
+  }));
+  return faits;
 }
 
 // ---------------------------------------------------------------------------
@@ -2178,6 +2192,9 @@ type WaterExposureMode = Extract<Effect, { type: 'waterExposure' }>['mode'];
 const creatureSemee = (cat: Catalogue): string =>
   premierOffert(collectionDuCatalogue('creatures', cat), 'Créature semée par un effet neuf');
 
+const sequelleSemee = (cat: Catalogue) =>
+  premierOffert(collectionDuCatalogue('traumas', cat), 'Séquelle semée par un effet neuf');
+
 const gardeSemee = (cat: Catalogue) =>
   premierOffert(collectionDuCatalogue('activities', cat).filter((a) => a.defense || a.poursuite), 'Garde semée par un effet neuf');
 
@@ -3007,34 +3024,27 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   inflictTrauma: {
     group: 'Afflictions', label: libelleEffet('inflictTrauma'), icon: 'journal/critique',
-    make: () => ({ type: 'inflictTrauma', kind: 'fracture', severity: 'mineur', location: 'brasD', heroId: '' }),
+    make: (cat) => ({ type: 'inflictTrauma', trauma: { id: sequelleSemee(cat) }, location: 'jambeD', heroId: '' }),
     refusDOuverture: (e, s, porteurId) => refusSansHeros(s, porteurId, e.heroId),
     apply: (e, env) => {
-      // Blessure Critique posée rétroactivement par l'éditeur (LDB 18) : déchirure/fracture via `traumaAvecConvalescence`
-      // (fiche `traumas.json` résolue par `dechirureFractureFicheId`, effets en-combat + convalescence),
-      // amputation via les séquelles permanentes (`permanentAmputations`). criticalWounds suit (compteur LDB 18).
       const cible = env.hero(e.heroId);
       if (!cible) return;
-      const whoId = cible.id;
-      const cat = env.get().catalogue;
-      const be = Math.floor(effectiveChar(cible, 'endurance', cat) / 10);
-      // Amputation : séquelle PERMANENTE choisie par localisation (bras → main/bras ; jambe → membre
-      // inférieur ; tête → œil, choix d'éditeur) — ids de fiche `traumas.json`, plus de texte parsé.
-      const ampSequel = e.location === 'tete' ? 'oeil-perdu' : e.location === 'brasG' || e.location === 'brasD' ? 'main-bras-ampute' : 'membre-inferieur-ampute';
-      const traumas = e.kind === 'amputation'
-        ? permanentAmputations([ampSequel], e.location, undefined, cat)
-        : [traumaAvecConvalescence(dechirureFractureFicheId(e.kind, e.severity ?? 'mineur', e.location), { be, d10: d10(battleRng()) }, e.location, cat)];
-      let faits: Applique = [];
-      const who = env.mutateHero(whoId, (h) => {
-        const blesse = { ...h, criticalWounds: (h.criticalWounds ?? 0) + 1 };
-        faits = poserLesSequelles(blesse, structuredClone(traumas));
-        return blesse;
-      });
-      if (who) {
-        faits.forEach((f) => env.get().ecrireAuJournal(f));
-        // VISIBLE (le journal seul ne suffit pas) : effet d'AUTEUR → révélation témoin.
-        env.pushReveal({ kind: 'effet', title: t('eff.titreDeCritique'), lines: faits, subjectId: whoId });
+      const inflige: TraumaInflige = { trauma: e.trauma, location: e.location };
+      const de = deDeConvalescence(e.trauma.id, env.get().catalogue);
+      if (de) {
+        return pushDie(env.set, {
+          id: `convalescence-${cible.id}`,
+          kind: 'convalescenceDe',
+          label: t('eff.deDeConvalescence'),
+          icon: 'journal/critique',
+          spec: de,
+          actorId: cible.id,
+          meta: { differeLaSuite: true, traumaInflige: inflige },
+        }, revealPurpose('sequence', false));
       }
+      const faits = infligerLeTrauma(env.get, env.set, cible, inflige);
+      faits.forEach((f) => env.get().ecrireAuJournal(f));
+      env.pushReveal({ kind: 'effet', title: t('eff.titreDeCritique'), lines: faits, subjectId: cible.id });
     },
   },
   inflictNightmares: {
@@ -3744,7 +3754,7 @@ function ouvrirLaRecolte(get: Get, set: SetFn, porteurId: string, r: EtatDeRecol
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
+export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'choixDeTrait', 'chuteDe', 'convalescenceDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
 
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
@@ -3928,6 +3938,12 @@ export const TABLES = {
       const applique = jouerLaChute(get, set, hero, metres, step.de.result.total);
       set(touchActors(get()));
       return { applique };
+    },
+    convalescenceDe: (get, set, step, hero) => {
+      const inflige = step.meta?.traumaInflige;
+      if (!inflige || !step.de?.result) return;
+      if (!hero) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      return { applique: infligerLeTrauma(get, set, hero, inflige, step.de.result.total) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {

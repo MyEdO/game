@@ -1,13 +1,12 @@
 /**
- * Un même Test, deux conducteurs : le héros (flux de jet, modale) et l'IA (jet inline, ou la fenêtre de son geste
- * jouée d'office) jettent la même valeur de Test (`testValue`, LDB 16 l.125) et affrontent la même cible. Héros et ennemi à
+ * Un même Test, deux conducteurs : le héros (sa fenêtre) et l'IA (la fenêtre de son geste jouée d'office) jettent la même valeur de Test (`testValue`, LDB 16 l.125) et affrontent la même cible. Héros et ennemi à
  * caractéristiques égales, Sonné ×3 l'un et l'autre. Le dé de l'IA est posé sur la cible du héros
  * (réussite), puis juste au-dessus (échec).
  */
 import { projeterLesEtats } from '../engine/conditions';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { aiHandGate, attackWardGate, openAttackCascade } from './combatFlow';
+import { openAttackCascade } from './combatFlow';
 import { actionALaClotureDeLaFrenesie, deDeCombat, franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
@@ -17,7 +16,7 @@ import { isFrenzied } from '../engine/psychology';
 import { tavernGameValue } from './tavernFlow';
 import { findTavernGameById } from '../engine/tavernGame';
 import type { Combatant } from '../engine/types';
-import { deFixe } from '../engine/dice.testkit';
+import { jouerPourLIA } from './cascade';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
@@ -59,6 +58,17 @@ function tourDeLIA(de: number, sonne: boolean): { actionALaCloture: boolean | un
   return { actionALaCloture, frenetique: isFrenzied(reluDans(g, E)) };
 }
 
+/** L'issue du premier Test que le `geste` de l'IA `E`, à son tour, joue aux dés de combat `de`. */
+function premierJetDeLIA(de: number, E: Combatant, geste: () => unknown): boolean {
+  const b = g().battle!;
+  banc.setState({ battle: { ...b, turn: b.order.indexOf(E.id), log: [] } });
+  deDeCombat(de);
+  jouerPourLIA(g, E.id, () => { geste(); });
+  const jet = g().battle!.log.map((e) => e.entree).find((e) => e.sorte === 'jet');
+  if (jet?.sorte !== 'jet') throw new Error('l’IA n’a joué aucun Test');
+  return jet.reussi === true;
+}
+
 /** La cible du héros porte les −30 de Sonné ×3 ; l'IA réussit au dé égal à cette cible et échoue juste au-dessus. */
 function memeCible(cibleHeros: number, attendue: number, ia: (de: number) => boolean): void {
   expect(cibleHeros, 'cible du héros : 60 −30 Sonné, plus la Difficulté').toBe(attendue);
@@ -66,7 +76,7 @@ function memeCible(cibleHeros: number, attendue: number, ia: (de: number) => boo
   expect(ia(cibleHeros + 1), `dé ${cibleHeros + 1} : échec au-dessus de la cible du héros`).toBe(false);
 }
 
-beforeEach(() => { banc.setState({ battle: null, pendingHandGate: null, pendingAttack: null, pendingCascade: null }); });
+beforeEach(() => { banc.setState({ battle: null, pendingAttack: null, pendingCascade: null }); });
 
 describe('même Test, héros et IA Sonnés ×3 : même cible (LDB 16 l.125)', () => {
   it('entrée en Frénésie : un Test de Force Mentale, donc l’Action, que le Sonné n’a pas — ni le héros ni l’IA n’entrent (LDB 21 l.31 ; LDB 13 l.106 ; LDB 16 l.125)', () => {
@@ -101,20 +111,24 @@ describe('même Test, héros et IA Sonnés ×3 : même cible (LDB 16 l.125)', ()
     projeterLesEtats(H, []); projeterLesEtats(E, []);
     cliquerSurLeCombattant(g, E.id, { confirm: true });
     const cible = g().pendingCascade!.participants.find((st) => st.kind === 'protection')!.target!;
-    (H as { activeEffects?: unknown[] }).activeEffects = beni;
     expect(cible, 'cible du héros : 60, plus Accessible (+20)').toBe(80);
-    expect(attackWardGate(E, H, deFixe(cible)).allowed, `dé ${cible} : réussite sur la cible du héros`).toBe(true);
-    expect(attackWardGate(E, H, deFixe(cible + 1)).allowed, `dé ${cible + 1} : échec au-dessus de la cible du héros`).toBe(false);
+    memeCible(cible, 80, (de) => {
+      const jumeaux = jumeauxSonnes();
+      projeterLesEtats(jumeaux.H, []); projeterLesEtats(jumeaux.E, []);
+      (jumeaux.H as { activeEffects?: unknown[] }).activeEffects = beni;
+      return premierJetDeLIA(de, jumeaux.E, () => cliquerSurLeCombattant(g, jumeaux.H.id, { confirm: true }));
+    });
   });
 
   it('Main ensanglantée (Test de Dextérité Accessible, AA 07 l.117)', () => {
     const { H, E } = jumeauxSonnes();
-    H.handGates = ['main']; E.handGates = ['main'];
+    H.handGates = ['main'];
     openAttackCascade(g, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Attaque', 'action/attaquer');
-    const cible = g().pendingHandGate!.target;
+    const cible = g().pendingCascade!.participants.find((st) => st.kind === 'mainEnsanglantee')!.target!;
     memeCible(cible, 50, (de) => {
-      deDeCombat(de);
-      return aiHandGate(g, banc.setState, E);
+      const jumeaux = jumeauxSonnes();
+      jumeaux.E.handGates = ['main'];
+      return premierJetDeLIA(de, jumeaux.E, () => openAttackCascade(g, banc.setState, { attackerId: jumeaux.E.id, targetId: jumeaux.H.id, location: null, result: null }, 'Attaque', 'action/attaquer'));
     });
   });
 });

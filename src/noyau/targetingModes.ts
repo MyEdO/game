@@ -55,13 +55,11 @@ import { mountOf, mountMovement, attackGeomOf, combatGeomOf, pickAttackWeapon } 
 import { pilotedByHuman } from './netOwnership';
 import { acteursEnJeu, actorIn, corpsDuCouple, inBattleId } from './monde/combatants';
 import { detenteurDuCiblage } from './targetingHolder';
-import { entiteDAction } from './combatLog';
 import { idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
-import { derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import type { BuiltCascadeStep } from './stepBrand';
-import { DIFFICULTE_DE_LA_GARDE_PAR_FM } from '../engine/ops';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { chargeArmee, intentionLocale } from './localIntent';
 import { t, type MsgKey } from '../i18n';
@@ -86,6 +84,7 @@ import {
   overcastTargetCandidates,
   ciblesDuBalayage,
   ciblesDeLaDoubleFrappe,
+  etapeDeProtection,
   castZoneSpell,
   castSpell,
   spellSightOf,
@@ -681,13 +680,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   // LDB 41 l.142 : le Test de la cible bénie précède tout engagement, charge comprise ; son applier `protection` rejoue
   // ce clic, la garde franchie (`wardCleared`).
   if (!opts?.wardCleared && hasActiveFlag(target, 'attackWardFM')) {
-    const etape = monoStep({
-      id: idDansLaSequence(get, 'protection'), kind: 'protection', label: t('fenetre.protection'), actor: active,
-      ligne: { test: { characteristic: 'force-mentale' } }, difficulty: DIFFICULTE_DE_LA_GARDE_PAR_FM,
-      stake: stakeRef('flux', 'protection-test', undefined, cat),
-      meta: { source: entiteDAction('attaque'), adversaire: target.id, ...(opts?.intentionId ? { intentionId: opts.intentionId } : {}) },
-      annulable: {},
-    }, cat);
+    const etape = etapeDeProtection(get, active, target, opts?.intentionId ? { intentionId: opts.intentionId } : {});
     if (etape) ouvrirLEtape(get, set, etape, t('fenetre.protection'));
     return;
   }

@@ -443,11 +443,10 @@ export const exposureNightSchema = nommerChamps(z.strictObject({
 
 export const inflictTraumaSchema = nommerChamps(z.strictObject({
   type: z.literal('inflictTrauma'),
-  kind: z.enum(['dechirure', 'fracture', 'amputation']),
-  severity: z.enum(['mineur', 'majeur']).optional(),
+  trauma: ref('trauma'),
   location: hitLocationSchema,
   heroId: z.string().optional(),
-}), { type: { label: "type"  }, kind: { label: "type"  }, severity: { label: "gravité"  }, location: { label: "localisation"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+}), { type: { label: "type"  }, trauma: { label: "séquelle" }, location: { label: "localisation"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** Souffle de ZONE (Lot 3) centré sur une case : tous les combattants à `radius` cases (Chebyshev)
  *  — en combat par position, hors combat le groupe (à partyPos) — subissent les `ops` (vocabulaire

@@ -2140,6 +2140,23 @@
     }
   },
   {
+    "id": "main-ensanglantee-test",
+    "type": "stakes",
+    "label": "Main ensanglantée",
+    "cascade": "flux",
+    "template": "Réussi : l’Action se poursuit. Raté : l’objet glisse de la main, et l’Action n’a pas lieu.",
+    "form": "descripteur",
+    "rule": {
+      "id": "hemorragique",
+      "type": "etat"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 84,
+      "note": "AA 07 l.117"
+    }
+  },
+  {
     "id": "mer-panne-de-vapeur",
     "type": "stakes",
     "label": "Panne de Vapeur",

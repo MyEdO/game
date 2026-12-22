@@ -63,14 +63,14 @@ function deroule(): { issue: string; ouverts?: string[]; doubleMain: string[] } 
     const cible = targetingHolder(s);
     if (cible && pickActiveModalKey(s) === 'cascade') doubleMain.push(`${cible} sur ${cur?.id}`);
     if (s.pendingRoundStart) { g().fenetreValider('debutDuRound'); continue; }
-    if (s.pendingFateSave) { g().fenetreChoisir('destin', 'issue', 'eviter'); if (g().pendingFateSave) g().fenetreChoisir('destin', 'issue', 'survivre'); continue; } if (s.pendingHandGate) { if (s.pendingHandGate.roll == null) g().jetLancer('mainEnsanglantee'); else g().jetValider('mainEnsanglantee'); continue; }
+    if (s.pendingFateSave) { g().fenetreChoisir('destin', 'issue', 'eviter'); if (g().pendingFateSave) g().fenetreChoisir('destin', 'issue', 'survivre'); continue; }
     if (cur?.jet === 'defense' && s.pendingDefense && !s.pendingDefense.result) { g().jetLancer('defense'); continue; }
     if (cur?.jet === 'defense' && s.pendingDefense?.result) { g().jetValider('defense'); continue; }
-    if (cible === 'pendingDualStrike' && !s.pendingHandGate) {
+    if (cible === 'pendingDualStrike') {
       const a = s.battle.combatants.find((x) => x.id === s.pendingDualStrike!.attackerId)!;
       const t = s.battle.combatants.find((x) => campOf(x) !== campOf(a) && vivant(x) && adj(a, x));
       if (t) g().frapperDeLaSecondeArme(t.id);
-      if (g().pendingDualStrike && !g().pendingAttack && !g().pendingHandGate) g().fenetreFermer('secondeFrappe');
+      if (g().pendingDualStrike && !g().pendingAttack) g().fenetreFermer('secondeFrappe');
       continue;
     }
     if (cible === 'pendingCleave') {

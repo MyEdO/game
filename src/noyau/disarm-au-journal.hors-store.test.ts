@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { applyCriticalToTarget, aiHandGate } from './combatFlow';
+import { applyCriticalToTarget, openAttackCascade } from './combatFlow';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { resolveCritique } from '../engine/critical';
@@ -11,6 +11,7 @@ import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { desEnSuite } from '../engine/dice.testkit';
 import { emptyScene } from './monde/scene';
+import { deDeCombat } from './ouvertureDuTour.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { donneeDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
@@ -84,20 +85,16 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
 });
 
 // AA 07 l.117
-describe('Main ensanglantée (aiHandGate) : l’arme qui glisse est nommée au journal', () => {
+describe('Main ensanglantée : l’arme qui glisse est nommée au journal', () => {
   it('Échec du Test de Dextérité : la ligne de disarm suit la ligne du Test, en conséquence', () => {
     const orque = mk({ id: 'o', label: 'Orque', pos: { x: 2, y: 1 }, characteristics: { ...CHARS, dexterite: 0 }, handGates: ['main'], weapons: [{ uid: 's1', label: 'Hachoir', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never });
     // Le groupe voit l'Orque, comme dans tout combat du jeu (`lancerLeCombat`) : le journal le nomme (#4017).
     const temoin = mk({ id: 'h', label: 'Témoin', kind: 'heros', pos: { x: 1, y: 1 } });
     banc.setState({ scene: emptyScene('scene-test'), battle: { combatants: [orque, temoin], log: [] } as never });
-    let seed = 1;
-    for (;;) {
-      seedBattleRng(seed);
-      if (!aiHandGate(banc.getState, banc.setState, orque)) break;
-      seed++;
-      if (seed > 50) throw new Error('aucune graine d’échec');
-    }
+    deDeCombat(99);
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'o', targetId: 'h', location: null, result: null }, 'Attaque', 'action/attaquer');
     const log = banc.getState().battle!.log;
+    expect(log.map((e) => e.entree.sorte), 'le Test, puis sa conséquence').toEqual(['jet', 'fait']);
     expect(log[log.length - 1], 'le fait de l’arme lâchée est une conséquence du Test (#4911)').toMatchObject({ kind: 'detail', entree: { sorte: 'fait', fait: { genre: 'objet', objet: { id: 's1', nom: 'Hachoir' }, issue: 'lachee' } } });
     expect(texteRedige(log[log.length - 1].entree)).toBe('Orque lâche Hachoir.');
     expect(orque.weapons.some((w) => w.uid === 's1')).toBe(false);

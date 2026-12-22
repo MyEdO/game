@@ -29,7 +29,6 @@ import type {
   PendingSurgery,
   PendingCorruption,
   PendingAttack,
-  PendingHandGate,
   PendingDefense,
   PendingCast,
   PendingDisengage,
@@ -866,9 +865,6 @@ const testeDuTestEtendu = (p: PendingExtendedTest): TestDesigne => designeGarant
 export function ligneDuTestNomme(actor: Combatant, test: TestNomme, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
   return rollLine({ actor, test, difficulty: test.difficulty }, cat);
 }
-
-/** Test de Dextérité de la main ensanglantée. AA 07 l.117 */
-const TEST_DE_LA_MAIN: TestDesigne = { characteristic: 'dexterite' };
 
 /** Le d100 du battle RNG jeté pour `jet` contre la cible d'une ligne (`rollLine`) : la cible que la fenêtre annonce est
  *  celle du jet. */
@@ -1850,20 +1846,6 @@ export const FLOWS = paresseux({
       },
     },
     touch: touchActors,
-  }),
-
-  /** Main ensanglantée (AA 07 l.117) : Test de Dextérité Accessible (+20) PAR ACTION, AVANT d'ouvrir une
-   *  attaque avec l'arme tenue dans la main gatée. Vrai Test joueur → Résilience GLOBALE (LDB 17 l.68) via
-   *  la lentille (`caps.forced` + verbe `forcerLaReussite`) ; Chance « +1 DR » par `bumpSL`.
-   *  L'issue (RÉUSSITE → ouvre l'attaque ; ÉCHEC → `disarm` + Action consommée) vit dans `jetValider('mainEnsanglantee')`. */
-  mainEnsanglantee: () => makeRollFlow<PendingHandGate>({
-    key: 'pendingHandGate',
-    rolled: (p) => p.roll != null,
-    actor: (s, p) => porteurParId(s, p.attackerId),
-    caps: { forcer: true },
-    resolve: (_s, p) => jetPose(jetDeLaLigne({ porteur: p.attackerId, teste: TEST_DE_LA_MAIN }, p.ligne)) as Partial<PendingHandGate>, // ligne FIGÉE à l'ouverture
-    outcome: (p) => rollOutcome(p),
-    lens: flatRollLens((p) => p.success ? null : cibleDe(p), () => TEST_DE_LA_MAIN),
   }),
 
   /** Test de compétence interactif (Effet de scène `test`). `requireSL` = seuil de DR exigé. */

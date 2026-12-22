@@ -47,8 +47,6 @@ import {
   entrerEnFrenesieSansTest,
   firedWeapon,
   openAttackCascade,
-  glisseDeLaMain,
-  poserLeTestDeMain,
   fermerLEnchainement,
   startDisengage,
   sacrifierLAvantagePourPartir,
@@ -84,10 +82,8 @@ import {
   resumeManeuverDefense,
   attackerFumbled,
   ciblesDuBalayage,
-  ciblesDeLaDoubleFrappe,
-  resolveDualSecond,
+  frapperDeLaSeconde,
   paireDesDeuxArmes,
-  seuleLaSecondeMainGatee,
   overcastTargetCandidates,
   overcastReset,
   attackWeaponOf,
@@ -1024,29 +1020,6 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
  *  `cascade` (`jetValider('cascade')`), et la suite d'un geste de combat qui rend la main au curseur. */
 function validerLEtape(get: Get, set: Set): void {
   dispatchCascadeDone(get, set, advanceCascade(get, set));
-}
-
-/** La 2ᵉ frappe du Maniement de deux armes sur `targetId` (LDB 10 l.767-773) ; `testPasse` : le Test de main de
- *  l'Action est déjà passé (reprise de `jetValider('mainEnsanglantee')`). */
-function frapperDeLaSeconde(get: Get, set: Set, targetId: string, testPasse: boolean): void {
-  const { battle, pendingDualStrike: ds } = get();
-  if (!battle || !ds) return;
-  const attacker = inBattleId(battle, ds.attackerId);
-  const target = inBattleId(battle, targetId);
-  if (!attacker || !target) return;
-  const off = attacker.weapons.find((w) => w.uid === ds.offWeaponUid);
-  if (!off) { fermerLEnchainement(get, set, { pendingDualStrike: null }); return; }
-  if (!ciblesDeLaDoubleFrappe(get()).some((t) => t.id === targetId)) return;
-  // AA 07 l.117 : la main directrice est testée à la déclaration (`openAttackCascade`).
-  if (!testPasse && off.uid && seuleLaSecondeMainGatee(attacker, off.uid)) {
-    poserLeTestDeMain(set, attacker, 'secondaire', { attackerId: attacker.id, targetId, location: null, result: null, weaponUid: off.uid, dualSecond: true }, 'Des deux armes', 'action/attaquer', get().catalogue);
-    return;
-  }
-  // 2ᵉ frappe : jet IMPOSÉ + pénalité main 2nde + nouveau jet de défense (LDB 10 l.767-773).
-  const { res, victim, defenseEnv } = resolveDualSecond(get, attacker, target, off, ds.jet);
-  // La frappe suivante pose son slot sur l'offre que la 1ʳᵉ frappe a poussée (#5636) ; l'attente fige les lignes de
-  // défense que le jet a lues.
-  set({ pendingAttack: { attackerId: attacker.id, targetId, location: res.location ?? null, result: res, defenseEnv, victimId: victim?.id, dualSecond: true, weaponUid: off.uid } });
 }
 
 /** Actions de combat du store, spreadées EN TÊTE du `create`. */
@@ -3100,34 +3073,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       set({ battle: { ...get().battle! } });
       journaliser(get, set, lignes, 'information', { actorId: singer.id, entite: entiteDAction('chanson-de-marin') });
       bus.emit(EVT.SCENE_DIRTY);
-    },
-    // Main ensanglantée (AA 07 l.117) : « Appliquer » le Test de Dextérité PAR ACTION.
-    mainEnsanglantee: () => {
-      const { battle, pendingHandGate: pg } = get();
-      if (!battle || !pg) return;
-      const attacker = inBattleId(battle, pg.attackerId);
-      set({ pendingHandGate: null });
-      if (!attacker) return;
-      if (!pg.success) {
-        // Échec : l'objet glisse (`glisseDeLaMain`, main gatée). Comme le gate de Bénédiction (`attackWardGate`),
-        // rien d'AUTRE n'est consommé — le joueur choisit une autre cible ou Action (mais l'arme est perdue).
-        const { lignes, tient } = glisseDeLaMain(get, set, attacker, pg.hand);
-        const b1 = get().battle!;
-        set({ battle: { ...touchActors(get()).battle!, log: prolonger(get(), b1.log, evLines(lignes, 'attaque', attacker.id)) } });
-        bus.emit(EVT.SCENE_DIRTY);
-        if (!tient) {
-          // 2ᵉ frappe « des deux armes » ratée : la 2ᵉ est renoncée (l'Action reste dépensée par la 1ʳᵉ frappe),
-          // l'enchaînement se ferme avec son offre (calque `fenetreFermer('secondeFrappe')`).
-          if (pg.pa.dualSecond) { fermerLEnchainement(get, set, { pendingDualStrike: null }); return; }
-          // Héros PILOTÉ par l'IA (Auto-combat) : son tour était suspendu par la modale → reprise.
-          if (aiDriven(get(), attacker) && get().battle) resumeEnemyTurn(get, set);
-          return;
-        }
-      }
-      // Réussite, ou rien n'a glissé : l'Action déclarée s'ouvre TELLE QUELLE (`skipGate` pour ne pas re-tester). Une 2ᵉ
-      // frappe « des deux armes » reprend sa résolution pré-figée (`frapperDeLaSeconde`) ; sinon la cascade d'attaque.
-      if (pg.pa.dualSecond) frapperDeLaSeconde(get, set, pg.pa.targetId, true);
-      else openAttackCascade(get, set, pg.pa, pg.title, pg.icon, true);
     },
     attaque: () => {
       const { battle, pendingAttack: pa } = get();

@@ -286,7 +286,6 @@ import {
   fleeMovementBonus,
   attackModesFor,
   secondeArmeSansMomentum,
-  dualStrikeDefensePenalty,
   retreatAdvantageCost,
   keptAdvantageOnDisengage,
   reglesIgnorees,
@@ -432,7 +431,6 @@ import {
 } from '../engine/miscast';
 import {
   auDRRequis,
-  rollTest,
   evaluateTest,
   isDoubleRoll,
   easeDifficulty,
@@ -448,7 +446,6 @@ import {
   type CibleMesuree,
   rejeuSansLaLigne,
   cibleDuJetDeCombat,
-  ISSUE_AVANT_LE_JET,
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { effectiveChar, bonus, bonusDe, bonusDeForce, forceDuPorteur } from '../engine/characteristics';
@@ -957,6 +954,7 @@ import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import {
   runCascadeImmediate,
   rollTableStep,
+  purposeDeLaCascadeEnCours,
   pushStep,
   drDuJetDeCascade,
   sortirDeLHote,
@@ -986,6 +984,7 @@ import type {
   SauvegardeSuite,
   CoupALocaliser,
   CritiqueSansTouche,
+  CoupRetenu,
   SouffleDeSort,
   SortSurLaCible,
   SuiteDeCoup,
@@ -999,7 +998,6 @@ import { APRES_COUP, type JetDuGroupe, type DispersionDifferee, type FuiteDuCRB,
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import {
   rollStep,
-  rollSansPilote,
   surfaceOf,
   surfaceRow,
   monoStep,
@@ -1044,7 +1042,6 @@ import type { BuiltCascadeStep } from './stepBrand';
 import { zoneEnPose, type ZoneEnPose } from './targetingHolder';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import {
-  campDuJet,
   entreeDeConsequencePerdue,
   entreeDeDonnee,
   entreeDEtapeDuSort,
@@ -1242,9 +1239,6 @@ export function firedAttackBlock(get: Get, active: Combatant, target: Combatant,
   return null;
 }
 
-const FORCE_MENTALE: TestDesigne = { characteristic: 'force-mentale' };
-const DEXTERITE: TestDesigne = { characteristic: 'dexterite' };
-
 /** Les deux armes de `c` (`paireTenue`), chacune prête (`refusDeLArmeSansCible`) ; `undefined` sans paire.
  *  LDB 10 l.767-773 ; LDB 14 l.138 ; CRB 036 l.209 */
 export function paireDesDeuxArmes(get: Get<JeuAvecCatalogue>, c: Combatant): { principale: Weapon; secondaire: Weapon } | undefined {
@@ -1315,13 +1309,17 @@ export function crowdEligible(scene: Scene | null, battle: BattleState, attacker
   );
 }
 
-/** La garde de Bénédiction de Protection de `target`, jouée à la déclaration de l'attaque de `attacker` : son jet, et si
- *  la cible lui reste permise. LDB 41 l.142 */
-export function attackWardGate(attacker: Combatant, target: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { allowed: boolean; lines: EntreeDuJournal[] } {
-  if (!hasActiveFlag(target, 'attackWardFM')) return { allowed: true, lines: [] };
-  const difficulte = DIFFICULTE_DE_LA_GARDE_PAR_FM;
-  const t = rollTest({ porteur: attacker.id, teste: FORCE_MENTALE }, testValue(attacker, FORCE_MENTALE, undefined, cat), difficulte, rng, undefined, getTestPolicy(cat));
-  return { allowed: t.success, lines: [{ sorte: 'jet', camp: campDuJet(nomDe(attacker), { teste: FORCE_MENTALE, difficulte }, t), reussi: t.success, contexte: { id: 'protection' } }] };
+/** L'étape `protection` : le Test de Force Mentale de `attaquant` avant de frapper `cible`, sous Bénédiction de Protection ;
+ *  `meta`, ce que son applier rejoue. LDB 41 l.142 */
+export function etapeDeProtection(get: Get, attaquant: Combatant, cible: Combatant, meta: { intentionId?: string; coupRetenu?: CoupRetenu }): BuiltCascadeStep | undefined {
+  const cat = get().catalogue;
+  return monoStep({
+    id: idDansLaSequence(get, 'protection'), kind: 'protection', label: tr('fenetre.protection'), actor: attaquant,
+    ligne: { test: { characteristic: 'force-mentale' } }, difficulty: DIFFICULTE_DE_LA_GARDE_PAR_FM,
+    stake: stakeRef('flux', 'protection-test', undefined, cat),
+    meta: { source: entiteDAction('attaque'), adversaire: cible.id, ...meta },
+    ...(meta.coupRetenu ? {} : { annulable: {} }),
+  }, cat);
 }
 
 /** Surprise au début du combat (LDB 13 l.52-81) : le camp pris en EMBUSCADE (`surprisedSide`) subit UN
@@ -4609,18 +4607,26 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
       .find((x) => cibleDegagee(scene, shooter.pos!, x.f, voit, get().catalogue))?.f;
     if (!t0) continue;
     const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, t0, undefined, battle.combatants, undefined, undefined, get().catalogue);
-    // Main ensanglantée (AA 07 l.117) : point IA UNIQUE `aiHandGate` ; Échec → l'arme glisse, pas de tir.
-    if (!aiHandGate(get, set, shooter, weapon.uid)) continue;
-    payerLeTirRapide(get, set, shooter);
-    bus.emit(EVT.SCENE_DIRTY);
-    const suite: SuiteDeCoup = { enchainement: { mode: 'tirRapide', faits: vus } };
-    if (maybeOpenDefense(get, set, shooter, t0, weapon, suite)) return true;
-    const r = resolveAttack(get, shooter, t0, weapon);
-    if (!r) continue;
-    return applyAttackResult(get, set, shooter, r.victim ?? t0, r.weapon, r.res, { suite }) === MAIN_RENDUE;
+    const main = attackHandGate(shooter, weapon.uid);
+    if (!main) return jouerLeTirRapide(get, set, shooter, t0, vus);
+    testerLaMain(get, set, shooter, main, { mode: 'tirRapide', cibleId: t0.id, faits: vus });
+    return true;
   }
   ouvrirLeRound(get, set);
   return false;
+}
+
+/** Le Tir rapide de `tireur` sur `cible`, son Test de main passé ou sans objet ; `faits`, les tireurs déjà passés, lui
+ *  compris. Rend `true` quand le tir, ou le suivant, tient la main. LDB 11 l.97-103 */
+function jouerLeTirRapide(get: Get, set: SetFn, tireur: Combatant, cible: Combatant, faits: string[]): boolean {
+  const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, tireur, cible, undefined, get().battle!.combatants, undefined, undefined, get().catalogue);
+  payerLeTirRapide(get, set, tireur);
+  bus.emit(EVT.SCENE_DIRTY);
+  const suite: SuiteDeCoup = { enchainement: { mode: 'tirRapide', faits } };
+  if (maybeOpenDefense(get, set, tireur, cible, weapon, suite)) return true;
+  const r = resolveAttack(get, tireur, cible, weapon);
+  if (!r) return runPreemptShots(get, set, faits);
+  return applyAttackResult(get, set, tireur, r.victim ?? cible, r.weapon, r.res, { suite }) === MAIN_RENDUE;
 }
 
 /** Le prix d'un Tir rapide, payé AVANT le coup : l'op `loseTurn` du talent sur `tireur`, dont le fait entre au journal
@@ -5354,36 +5360,91 @@ function withArmedStance(get: Get, pa: PendingAttack): PendingAttack {
   return out;
 }
 /**
- * OUVRE l'Action d'attaque des sites de déclaration CÔTÉ JOUEUR (flux normal `targetingModes` / Tir rapide /
- * Pilonnage) — point PARTAGÉ du gate « Main ensanglantée » (AA 07 l.117 ; le balayage/2ᵉ frappe sont des
- * CONTINUATIONS de la MÊME Action déjà gatée, non re-gatées). Si l'arme employée est tenue dans une main
- * gatée (`attackHandGate`), interpose d'abord un Test de Dextérité (+20) INFLUENÇABLE (`pendingHandGate`,
- * calque `reload`) : sur RÉUSSITE `jetValider('mainEnsanglantee')` RAPPELLE ce helper (le `pa`/`title`/`icon` FIGÉS →
- * l'attaque s'ouvre telle quelle) ; sur ÉCHEC l'objet glisse (op `disarm`) et l'Action est consommée. Sans
- * gate, ouvre directement la cascade `jetDAttaque`. `pa.weaponUid` doit déjà être résolu (sinon = main directrice).
- *
- * RENVOIE si une fenêtre est ouverte (gate de main OU jet d'attaque) : le mint peut REFUSER l'étape
- * hôte, et c'est l'appelant — pas la porte — qui décide de ce qu'on fait d'une Action sans fenêtre. */
-export function openAttackCascade(get: Get, set: SetFn, pa0: PendingAttack, title: string, icon: IconId, skipGate = false): boolean {
+ * OUVRE l'Action d'attaque `pa` (geste d'attaque, Tir rapide, Pilonnage) : le Test de main d'abord (`testerLaMain`) quand
+ * l'arme du coup est tenue dans une main gatée (`attackHandGate`), dont l'applier ouvre l'attaque ; sinon la fenêtre
+ * d'attaque. `pa.weaponUid` résolu ; absent, la main directrice. Le balayage et la 2ᵉ frappe continuent la MÊME Action.
+ * RENVOIE si une fenêtre est ouverte ou un Test joué : la pose peut REFUSER l'étape hôte, et l'appelant décide alors de
+ * l'Action sans fenêtre. AA 07 l.117
+ */
+export function openAttackCascade(get: Get, set: SetFn, pa0: PendingAttack, title: string, icon: IconId): boolean {
   const pa = withArmedStance(get, pa0);
   const attacker = actorIn(get(), pa.attackerId);
-  const hand = !skipGate && attacker ? attackHandGate(attacker, pa.weaponUid) : null; // `skipGate` : gate déjà PASSÉ (reprise `jetValider('mainEnsanglantee')`) → pas de re-test
-  if (attacker && hand) {
-    poserLeTestDeMain(set, attacker, hand, pa, title, icon, get().catalogue);
-    return true; // la fenêtre ouverte est celle du GATE ; l'attaque s'ouvrira à sa réussite
-  }
-  return poserLEtapeDAttaque(get, set, pa, title, icon);
+  const hand = attacker ? attackHandGate(attacker, pa.weaponUid) : null;
+  if (!attacker || !hand) return poserLEtapeDAttaque(get, set, pa, title, icon);
+  testerLaMain(get, set, attacker, hand, { mode: 'declaration', pa, title, icon });
+  return true;
 }
 
-/** Pose le Test de Dextérité Accessible (AA 07 l.117) de la main gatée `hand` avant l'Action `pa`, sur sa
- *  valeur de Test (`testValue`, LDB 16 l.125) ; cible montée par le MONTEUR, bornée et mesurée comme au jet
- *  (`FLOWS.mainEnsanglantee`). Mint UNIQUE de `pendingHandGate` : `openAttackCascade` et la 2ᵉ frappe « des deux armes ». */
-export function poserLeTestDeMain(set: SetFn, attacker: Combatant, hand: Main, pa: PendingAttack, title: string, icon: IconId, cat: Catalogue = catalogueDuProcessus()): void {
-  const ligne = rollLine({ actor: attacker, test: { characteristic: 'dexterite' }, difficulty: 'accessible' }, cat);
-  set({ pendingHandGate: {
-    attackerId: attacker.id, hand, ligne, ...cibleMesuree(ligne),
-    roll: null, ...ISSUE_AVANT_LE_JET, pa, title, icon,
-  } });
+/** Joue le Test de Dextérité Accessible de `porteur` avant le coup `coup`, tenu dans la main gatée `main` : l'étape
+ *  `mainEnsanglantee`, dont l'applier rend le coup à son cours (`rendreLeCoup`). AA 07 l.117 */
+export function testerLaMain(get: Get, set: SetFn, porteur: Combatant, main: Main, coup: CoupRetenu): void {
+  const cat = get().catalogue;
+  jouerAvantLeCoup(get, set, coup, () => monoStep({
+    id: idDansLaSequence(get, 'main-ensanglantee'), kind: 'mainEnsanglantee', label: tr('fenetre.mainEnsanglantee'), actor: porteur,
+    ligne: { test: { characteristic: 'dexterite' } }, difficulty: 'accessible',
+    stake: stakeRef('flux', 'main-ensanglantee-test', undefined, cat),
+    meta: { source: entiteDAction('attaque'), mainGatee: main, coupRetenu: coup },
+    ...(coup.mode === 'declaration' ? { annulable: {} } : {}),
+  }, cat));
+}
+
+/** Joue le Test qui retient le coup `coup` : un coup déclaré ouvre sa fenêtre ; celui d'une séquence de combat en cours y
+ *  pousse son étape ; les autres l'ouvrent seule (`ouvrirLEtape`). */
+function jouerAvantLeCoup(get: Get, set: SetFn, coup: CoupRetenu, etape: () => BuiltCascadeStep | undefined): void {
+  if (coup.mode !== 'declaration' && purposeDeLaCascadeEnCours(get()) === 'combat') return pushStep(set, etape, 'combat');
+  const st = etape();
+  if (st) ouvrirLEtape(get, set, st, garanti(st.label, st.id, 'titre du Test'));
+}
+
+/** Rend à son cours le coup que le Test de `acteur` retenait : `passe`, il part ; sinon l'acteur y renonce, et ce qui
+ *  suivait se poursuit. LDB 41 l.142 ; AA 07 l.117 */
+function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu, passe: boolean): void {
+  switch (coup.mode) {
+    case 'declaration': {
+      const { pa, title, icon } = coup;
+      if (pa.dualSecond) reprendreLeClic(get, acteur.id, () => (passe ? frapperDeLaSeconde(get, set, pa.targetId, true) : fermerLEnchainement(get, set, { pendingDualStrike: null })));
+      else if (passe) reprendreLeClic(get, acteur.id, () => poserLEtapeDAttaque(get, set, pa, title, icon));
+      return;
+    }
+    case 'serie': {
+      const cible = garanti(porteurParId(get(), garanti(get().serieSubie, 'serieSubie', 'série d’attaques subies').cibleId), acteur.id, 'cible de la série d’attaques subies');
+      jouerFlowEntier(passe ? attaqueDeLaSerie(get, set, acteur, cible, coup.franchis) : poursuivreLaSerie(get, set));
+      return;
+    }
+    case 'tirRapide': {
+      const cible = inBattleId(garanti(get().battle, acteur.id, 'combat du Tir rapide'), coup.cibleId);
+      jouerFlowEntier((passe && cible ? jouerLeTirRapide(get, set, acteur, cible, coup.faits) : runPreemptShots(get, set, coup.faits)) ? MAIN_RENDUE : undefined);
+      return;
+    }
+    case 'secondeFrappe': {
+      const off = acteur.weapons.find((w) => w.uid === coup.offWeaponUid);
+      const cibles = passe && off && !isOutOfAction(acteur, get().catalogue) ? dualStrikeTargets(get, acteur, off) : [];
+      jouerFlowEntier((off && cibles.length ? frapperDeLaSecondeParLaMachine(get, set, acteur, off, cibles, coup.jet, coup.premiere) : jouerLApresCoup(get, set, coup.premiere)) ? MAIN_RENDUE : undefined);
+    }
+  }
+}
+
+/** La 2ᵉ frappe du Maniement de deux armes sur `targetId` ; `testPasse` : le Test de main de l'Action est déjà passé.
+ *  LDB 10 l.767-773 */
+export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string, testPasse: boolean): void {
+  const { battle, pendingDualStrike: ds } = get();
+  if (!battle || !ds) return;
+  const attacker = inBattleId(battle, ds.attackerId);
+  const target = inBattleId(battle, targetId);
+  if (!attacker || !target) return;
+  const off = attacker.weapons.find((w) => w.uid === ds.offWeaponUid);
+  if (!off) { fermerLEnchainement(get, set, { pendingDualStrike: null }); return; }
+  if (!ciblesDeLaDoubleFrappe(get()).some((t) => t.id === targetId)) return;
+  // AA 07 l.117 : la main directrice est testée à la déclaration (`openAttackCascade`).
+  if (!testPasse && off.uid && seuleLaSecondeMainGatee(attacker, off.uid)) {
+    testerLaMain(get, set, attacker, 'secondaire', { mode: 'declaration', pa: { attackerId: attacker.id, targetId, location: null, result: null, weaponUid: off.uid, dualSecond: true }, title: 'Des deux armes', icon: 'action/attaquer' });
+    return;
+  }
+  // 2ᵉ frappe : jet IMPOSÉ + pénalité main 2nde + nouveau jet de défense (LDB 10 l.767-773).
+  const { res, victim, defenseEnv } = resolveDualSecond(get, attacker, target, off, ds.jet);
+  // La frappe suivante pose son slot sur l'offre que la 1ʳᵉ frappe a poussée (#5636) ; l'attente fige les lignes de
+  // défense que le jet a lues.
+  set({ pendingAttack: { attackerId: attacker.id, targetId, location: res.location ?? null, result: res, defenseEnv, victimId: victim?.id, dualSecond: true, weaponUid: off.uid } });
 }
 
 /** Pose `pa` dans son slot et l'étape `attack` qui le rend, appendue à la séquence de combat ouverte ou
@@ -5410,56 +5471,15 @@ export function glisseDeLaMain(get: Get, set: SetFn, attacker: Combatant, hand: 
   return { lignes, tient: tenues.every((uid) => isWeaponActive(attacker, uid)) };
 }
 
-/** Main ensanglantée (AA 07 l.117) — Test de Dextérité (+20) JOUÉ INLINE pour un attaquant PILOTÉ PAR L'IA
- *  (jamais de modale, résolution forcée). SOURCE UNIQUE des chemins IA : attaque normale (`doAttack`), Tir
- *  rapide (`runPreemptShots`) et pilonnage servi (même point). Renvoie `true` si le coup peut se poursuivre ;
- *  sur ÉCHEC, l'objet de la main gatée glisse (`glisseDeLaMain`) et, s'il a glissé, l'on renvoie `false` (l'IA renonce à
- *  CE coup).
- *  `weaponUid` = arme réellement employée : une pièce SERVIE hors loadout main/secondaire → `attackHandGate` = null →
- *  jamais gatée (parité avec le pilonnage joueur, canon monté). */
-export function aiHandGate(get: Get, set: SetFn, attacker: Combatant, weaponUid?: string): boolean {
-  const gHand = attackHandGate(attacker, weaponUid);
-  if (!gHand) return true;
-  const difficulte: Difficulty = 'accessible';
-  const gt = rollSansPilote(get, attacker, DEXTERITE, testValue(attacker, DEXTERITE, undefined, get().catalogue), difficulte, battleRng());
-  const bg = get().battle;
-  const jet: EntreeDuJournal = { sorte: 'jet', camp: campDuJet(nomDe(attacker), { teste: DEXTERITE, difficulte }, gt), reussi: gt.success, contexte: { id: 'mainEnsanglantee' } };
-  if (!gt.success) {
-    const { lignes, tient } = glisseDeLaMain(get, set, attacker, gHand);
-    if (bg) set({ battle: { ...touchActors(get()).battle!, log: prolonger(get(), bg.log, [ev('information', jet, attacker.id), ...evLines(lignes, 'detail', attacker.id)]) } });
-    return tient;
-  }
-  if (bg) journaliser(get, set, [], 'information', { extra: [ev('information', jet, attacker.id)] });
-  return true;
-}
+/** L'arme d'un coup instantané de `attaquant` sur `cible`, hors bataille comprise. */
+const armeDuCoupInstantane = (get: Get, attaquant: Combatant, cible: Combatant): Weapon =>
+  firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, attaquant, cible, undefined, get().battle?.combatants, undefined, undefined, get().catalogue);
 
-/** L'attaque instantanée de `attacker` sur `target`. `deuxArmes` : la décision de l'IA d'attaquer des deux armes ;
- *  sans paire valide (`paireDesDeuxArmes`) dont l'arme du coup est la principale, l'attaque est simple.
- *  LDB 10 l.767-773 ; ADE II 08 l.233 ; AA 07 l.117 */
-export function doAttack(get: Get, set: SetFn, attacker: Combatant, target: Combatant, enchainement?: EnchainementDuCoup, weaponUid?: string, deuxArmes?: true): SignalDeSuite {
-  // ADE II 08 l.233.
-  const armeDesignee = weaponUid ? attacker.weapons.find((w) => w.uid === weaponUid) : undefined;
-  if (weaponUid && isStructure(target) && !armeDesignee) return undefined;
-  if (armeDesignee?.type === 'melee' && !effectifDeLArmeSuffisant(attacker, armeDesignee, get().battle?.combatants ?? [], get().catalogue)) return undefined;
-  // LDB 41 l.142. Refusé, le coup rend `undefined` sans après-coup ; la série d'attaques subies, à cible unique, le
-  // décompte (`attaqueDeLaSerie`).
-  const ward = attackWardGate(attacker, target, battleRng(), get().catalogue);
-  if (get().battle) journaliser(get, set, ward.lines, 'information', { actorId: attacker.id });
-  if (!ward.allowed) return undefined;
-  // L'arme du coup, résolue une fois : `weaponUid` désigné par la décision, sinon auto-choix (`pickAttackWeaponList`).
-  // Hors bataille aussi (série subie).
-  const arme = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, attacker, target, weaponUid, get().battle?.combatants, undefined, undefined, get().catalogue);
-  // Main ensanglantée (AA 07 l.117) : l'attaquant gaté joue le Test de Dextérité (+20) sur l'arme du coup ;
-  // Échec → l'arme glisse et il renonce à CE coup (une pièce servie hors loadout n'est jamais gatée).
-  if (!aiHandGate(get, set, attacker, arme.uid)) return undefined;
-  const paire = deuxArmes ? paireDesDeuxArmes(get, attacker) : undefined;
-  const offUid = arme.uid && paire?.principale.uid === arme.uid ? paire.secondaire.uid : undefined;
-  // LDB 10 l.773 : le prix de la déclaration, dû quelle que soit l'issue.
-  if (offUid) attacker.dualStrikeDefensePenalty = dualStrikeDefensePenalty(attacker, get().catalogue);
+/** L'attaque instantanée de `attacker` sur `target`. */
+export function doAttack(get: Get, set: SetFn, attacker: Combatant, target: Combatant, enchainement?: EnchainementDuCoup): SignalDeSuite {
+  const arme = armeDuCoupInstantane(get, attacker, target);
   // Coup PRINCIPAL : ses gratuites `onHit` (LDB 10 l.72) suivent la touche, comme celles du héros (`jetValider('attaque')`).
-  const suite: SuiteDeCoup = offUid
-    ? { gratuitesALaTouche: true, deferAttackerAdvantage: true, enchainement: { mode: 'aucun' }, dualMain: { offWeaponUid: offUid, par: 'machine' } }
-    : { gratuitesALaTouche: true, ...(enchainement ? { enchainement } : {}) };
+  const suite: SuiteDeCoup = { gratuitesALaTouche: true, ...(enchainement ? { enchainement } : {}) };
   const feinte = arme.type === 'melee' ? feinteDeLIA(get().battle, attacker, target, get().catalogue) : undefined; // CRB 021 l.262
   if (maybeOpenDefense(get, set, attacker, target, arme, suite, attacker.chargedThisTurn, undefined, feinte)) return MAIN_RENDUE; // suspendu : reprise via jetValider('defense')/jetAnnuler('defense') ; `chargedThisTurn` = le MÊME `fromCharge` que le `resolveAttack` ci-dessous
   // Tir ennemi : annoncé dans le journal de COMBAT (battle.log → fil + tiroir) DÈS la décision (#12d).
@@ -5518,10 +5538,21 @@ export function ouvrirLaSerieSubie(get: Get, set: SetFn, cible: CibleDeLaSerie, 
   return attaqueDeLaSerie(get, set, assaillant, enJeu);
 }
 
-/** Une attaque de la série d'attaques subies : `doAttack`, sa suite déclarée `subie`. Sans fenêtre ouverte et la série
- *  toujours ouverte, aucun après-coup n'a joué : l'assaillant a renoncé au coup, achevé et décompté par
- *  `poursuivreLaSerie`. LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.163-164, l.177-178 */
-function attaqueDeLaSerie(get: Get, set: SetFn, assaillant: Combatant, cible: Combatant): SignalDeSuite {
+/** Une attaque de la série d'attaques subies : `doAttack`, sa suite déclarée `subie`, une fois franchis le Test de Force
+ *  Mentale de la Bénédiction de Protection de la cible et le Test de main de l'assaillant ; `franchis`, ceux qui le sont
+ *  déjà. Un coup refusé ou renoncé est achevé et décompté par `poursuivreLaSerie`.
+ *  LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.163-164, l.177-178 */
+function attaqueDeLaSerie(get: Get, set: SetFn, assaillant: Combatant, cible: Combatant, franchis: readonly ('protection' | 'main')[] = []): SignalDeSuite {
+  if (!franchis.includes('protection') && hasActiveFlag(cible, 'attackWardFM')) {
+    const coup: CoupRetenu = { mode: 'serie', franchis: ['protection'] };
+    jouerAvantLeCoup(get, set, coup, () => etapeDeProtection(get, assaillant, cible, { coupRetenu: coup }));
+    return MAIN_RENDUE;
+  }
+  const main = franchis.includes('main') ? null : attackHandGate(assaillant, armeDuCoupInstantane(get, assaillant, cible).uid);
+  if (main) {
+    testerLaMain(get, set, assaillant, main, { mode: 'serie', franchis: ['protection', 'main'] });
+    return MAIN_RENDUE;
+  }
   if (doAttack(get, set, assaillant, cible, { mode: 'subie' }) === MAIN_RENDUE) return MAIN_RENDUE;
   return get().serieSubie ? poursuivreLaSerie(get, set) : undefined;
 }
@@ -5826,9 +5857,12 @@ function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, target: C
     const cat = get().catalogue;
     const jet = lancerDeLaSecondeMain(touche, res.attackerDetail.roll, battleRng(), cat);
     if (dual.par === 'fenetre') set({ pendingDualStrike: { attackerId: attacker.id, offWeaponUid: dual.offWeaponUid, jet } });
-    else if (!(offDual.uid && seuleLaSecondeMainGatee(attacker, offDual.uid) && !aiHandGate(get, set, attacker, offDual.uid))) {
+    else {
       const { dualMain: _jouee, ...reste } = suite!;
-      return frapperDeLaSecondeParLaMachine(get, set, attacker, offDual, ciblesDual, jet, { attackerId: attacker.id, targetId: target.id, weapon, res, suite: reste, depuis: 'suite' });
+      const premiere: QueueDuCoup = { attackerId: attacker.id, targetId: target.id, weapon, res, suite: reste, depuis: 'suite' };
+      if (!seuleLaSecondeMainGatee(attacker, dual.offWeaponUid)) return frapperDeLaSecondeParLaMachine(get, set, attacker, offDual, ciblesDual, jet, premiere);
+      testerLaMain(get, set, attacker, 'secondaire', { mode: 'secondeFrappe', offWeaponUid: dual.offWeaponUid, jet, premiere });
+      return true;
     }
   }
   // La chaîne d'un héros est une fenêtre (`pendingCleave`) : hors de combat, `maybeHeroCleave` la FERME.
@@ -11702,7 +11736,7 @@ const appliquerLeDeDeLaCasse: CascadeApplier = (get, set, step, porteur) => {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'mainEnsanglantee', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -11797,10 +11831,30 @@ export const TABLES = {
       set(touchActors(get()));
       return { applique: [...issue, ...payerLesActions(get, set, [attaquant.id, ...participantsDuJet(step)], step.meta?.source)] };
     },
-    // Réussi, l'attaque déclarée sur la cible bénie reprend par son clic, au siège de l'attaquant, la garde franchie
-    // (`wardCleared`), une fois l'étape close (`chainStep`) ; raté, rien n'est consommé. LDB 41 l.142
-    protection: (get, _set, step) => {
+    // AA 07 l.117
+    mainEnsanglantee: (get, set, step) => {
+      const { mainGatee, coupRetenu } = step.meta ?? {};
+      if (!mainGatee || !coupRetenu || !estJete(step.result)) return {};
+      const porteur = garanti(porteurParId(get(), step.actorId ?? ''), step.id, 'porteur de la main ensanglantée');
+      const glisse = step.result.success ? undefined : glisseDeLaMain(get, set, porteur, mainGatee);
+      if (glisse) {
+        journaliser(get, set, glisse.lignes, 'detail', { actorId: porteur.id });
+        set(touchActors(get()));
+        bus.emit(EVT.SCENE_DIRTY);
+      }
+      rendreLeCoup(get, set, porteur, coupRetenu, !glisse || glisse.tient);
+      return glisse ? { applique: glisse.lignes, dejaDites: true } : {};
+    },
+    // Réussi, le coup retenu part (`rendreLeCoup`), ou l'attaque déclarée sur la cible bénie reprend par son clic, au
+    // siège de l'attaquant, la garde franchie (`wardCleared`), une fois l'étape close (`chainStep`) ; raté, rien n'est
+    // consommé. LDB 41 l.142
+    protection: (get, set, step) => {
       if (!estJete(step.result)) return {};
+      if (step.meta?.coupRetenu) {
+        const assaillant = garanti(porteurParId(get(), step.actorId ?? ''), step.id, 'assaillant de la Protection');
+        rendreLeCoup(get, set, assaillant, step.meta.coupRetenu, step.result.success);
+        return {};
+      }
       const battle = garanti(get().battle, step.id, 'combat de la Protection');
       const attaquant = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'attaquant de la Protection');
       const cible = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'cible de la Protection');

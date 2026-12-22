@@ -686,11 +686,6 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
     issue: t(e.reussi ? 'casc.autoRowHit' : 'casc.autoRowMiss'),
     nomme: true, dr: true,
   }),
-  mainEnsanglantee: (_c, e) => ({
-    label: t('cf.mainEnsanglanteeLabel', { test: libelleDuSujet(e.camp.sujet) }),
-    issue: t(e.reussi ? 'cf.mainEnsanglanteeTenue' : 'casc.autoRowMiss'),
-    nomme: true, dr: true,
-  }),
   ambitionAneantie: (_c, e) => ({
     label: t('eff.ambitionLabel', { skill: nomDuSujet(e.camp.sujet) }),
     issue: t(e.reussi ? 'eff.ambitionTenue' : 'eff.ambitionTrauma'),
@@ -740,11 +735,6 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
   testDAgir: (_c, e) => ({
     label: libelleDuSujet(e.camp.sujet),
     issue: t(e.reussi ? 'turn.issueAgirLibre' : 'turn.issueAgirEntrave'),
-    nomme: true, dr: true,
-  }),
-  protection: (_c, e) => ({
-    label: t('cs.protectionLabel', { test: libelleDuSujet(e.camp.sujet) }),
-    issue: t(e.reussi ? 'cs.protectionFranchie' : 'cs.protectionRetenue'),
     nomme: true, dr: true,
   }),
   secondeVue: (_c, e) => ({
