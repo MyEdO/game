@@ -6,7 +6,7 @@ import { ligneDeListe, puce } from './listes';
 import { champ, pourLeFiltre } from './saisies';
 import { glose, ligne, rubrique } from './textes';
 
-export type Registre = { domaines: readonly DomaineEnVue[]; entree: 'lieux' | 'etablissements'; carte?: boolean; joueur?: boolean };
+export type Registre = { domaines: readonly DomaineEnVue[]; entree: 'lieux' | 'etablissements'; carte?: boolean; joueur?: boolean; lieuxAExplorer?: Pick<ReadonlySet<string>, 'has'> };
 export interface Consultation { lieu: string; etablissement?: string }
 
 /** Les noms de services ne sont uniques qu'au sein d'un lieu. */
@@ -24,7 +24,10 @@ function rang(nom: string, precision: string, cible: string) {
 export const accesDuJoueur = (lieu: Pick<DomaineEnVue, 'nom' | 'id'>) =>
   plaque('Partie joueur', `data-jouer-ici="${esc(lieu.id)}" data-nom-depart="${esc(lieu.nom)}"`, { taille: 'petite' });
 
-export function registreDesDomaines({ domaines, entree, joueur, carte: avecCarte = true }: Registre, choix?: Consultation, filtre = ''): string {
+export const accesALaVisite = (id: string, lieux: Registre['lieuxAExplorer']) =>
+  lieux?.has(id) ? plaque('Explorer en 3D', `data-explorer="${esc(id)}"`, { taille: 'petite' }) : '';
+
+export function registreDesDomaines({ domaines, entree, joueur, lieuxAExplorer, carte: avecCarte = true }: Registre, choix?: Consultation, filtre = ''): string {
   const d = domaines.find((x) => x.id === choix?.lieu);
   const service = (lieu: DomaineEnVue, e: DomaineEnVue['etablissements'][number]) =>
     rang(e.nom, [e.entreprise ? 'Entreprise' : '', e.sorte, lieu.nom].filter(Boolean).join(' · '), ouvrir(lieu.id, e.id));
@@ -32,6 +35,7 @@ export function registreDesDomaines({ domaines, entree, joueur, carte: avecCarte
     const e = d.etablissements.find((x) => x.id === choix?.etablissement);
     const retour = plaque('Liste', 'data-registre', { taille: 'petite' });
     const carte = !avecCarte ? '' : plaque('Sur la carte', `data-choisir-lieu="${esc(d.id)}"`, { taille: 'petite' });
+    const explorer = accesALaVisite(e ? `${d.id}/${e.id}` : d.id, lieuxAExplorer);
     const jouer = joueur ? accesDuJoueur(d) : '';
     const detail = e
       ? rubrique({ texte: esc(e.nom), note: esc(e.entreprise ? 'Entreprise · ' + e.sorte : e.sorte) })
@@ -40,7 +44,7 @@ export function registreDesDomaines({ domaines, entree, joueur, carte: avecCarte
         + (d.colonie ? panoramaDeLaColonie(d, undefined, ouvrir) : '')
         + rubrique({ texte: 'Établissements', note: String(d.etablissements.length) })
         + d.etablissements.map((x) => service(d, x)).join('');
-    return `<section class="fiche-de-la-carte" data-primitive="registreDesDomaines" data-fiche-domaine><div class="gestes">${retour}${carte}${jouer}</div>${detail}</section>`;
+    return `<section class="fiche-de-la-carte" data-primitive="registreDesDomaines" data-fiche-domaine><div class="gestes">${retour}${carte}${explorer}${jouer}</div>${detail}</section>`;
   }
   const lieux = entree === 'lieux';
   const actifs = domaines.reduce((n, lieu) => n + (lieux ? Number(lieu.colonie) : lieu.etablissements.filter((e) => e.entreprise).length), 0);

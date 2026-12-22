@@ -3,7 +3,8 @@
  * milieu et son sens, tourné vers son dehors, `outwardSide`), d'où elle se dresse (`piedDeLArete`), quelle pièce y va
  * (`PieceDArete`), à quelle place de son ouverture (`PositionDansLOuverture`, #4471), de quelle famille
  * (`StructureAppearanceDef.kit`, par l'apparence de l'arête, `apparenceDeLArete`, ou du mur qui porte sa porte), de
- * quelle palette (`paletteDeLApparence`, #4471), et à quelle hauteur.
+ * quelle palette (`paletteDeLApparence`, #4471), et à quelle hauteur ; de même pour chaque pan libre d'une emprise
+ * (`aretesDesEmprises`) ; et la clé qui groupe en instances les pièces posées (`cleDInstance`).
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, entreeDeLaCollection, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -57,10 +58,11 @@ import type { MeteoDuLieu } from '../meteoDuLieu';
 import { aretesHorsDesNavires, provenanceDesNavires } from '../planDeNavire';
 import { outwardSide } from './volume/ornements';
 import { DIR8_DELTA } from '../../geometry/dir8';
-import { wallPartColor } from './volume/structures';
+import { hauteurDeLApparence, wallPartColor } from './volume/structures';
+import { aretesDesEmprises } from './volume/emprises';
 import type { WallPart } from '../../data/schemas/structureAppearance.types';
 import type { Slot } from '../../lib/palette';
-import type { PIECES_D_ARETE, POSITIONS_DANS_L_OUVERTURE } from '../../data/schemas/piecesDArete';
+import { FACADES_DES_KITS, LONGUEUR_DE_PAN_M, type PIECES_D_ARETE, type POSITIONS_DANS_L_OUVERTURE } from '../../data/schemas/piecesDArete';
 
 /** La pièce qu'une arête porte, l'une de `PIECES_D_ARETE`. */
 export type PieceDArete = (typeof PIECES_D_ARETE)[number];
@@ -73,8 +75,13 @@ export type PositionDansLOuverture = (typeof POSITIONS_DANS_L_OUVERTURE)[number]
  *  `sensDeLArete`, celui de son ouverture), la hauteur (m) d'où elle se dresse (`piedDeLArete`), sa pièce, sa place
  *  dans son ouverture, la famille du kit de son apparence, celle du mur qui porte son ouverture pour une porte
  *  (`null` pour une apparence hors du catalogue), sa palette (`paletteDeLApparence`), sa hauteur en mètres
- *  (`wallHeightM`, sinon un étage ; le dénivelé de ses cases pour une échelle), et le bloc de la case du segment à sa
- *  couche (`blocDeLaCase`). */
+ *  (`hauteurDeLApparence` ; le dénivelé de ses cases pour une échelle), et le bloc de la case du segment à sa
+ *  couche (`blocDeLaCase`). L'arête d'un pan libre d'emprise (`aretesDesEmprises`) porte la clé
+ *  `emprise|<id>|<côté>|<travée>|<étage>`, les cases de la carte à un demi-mètre de part et d'autre de son milieu (au
+ *  plus deux), son milieu et son sens en cases continues, le pied et la hauteur de son étage, le bloc de la case de
+ *  son dehors, et sa pose sur la face de masse de son emprise (`surLaMasse`) : l'hôte ne pose de sa pièce que les
+ *  surfaces de ces `emplacements`, reculée pour que le parement de son kit tombe au plan de `milieu`, et à la hauteur
+ *  de son modèle, sans étirement vertical, si `aLaHauteurDuModele`. */
 export interface AreteDessinee {
   cle: string;
   cases: Required<Pt>[];
@@ -87,6 +94,7 @@ export interface AreteDessinee {
   palette: Record<string, string>;
   hauteurM: number;
   bloc: string;
+  surLaMasse?: { readonly emplacements: readonly Slot[]; readonly aLaHauteurDuModele: boolean };
 }
 
 /** Une arête que le groupe dégage : sa clé (`edgeKey`) et les crans de caméra (`Rot`, `Dims.rot`) sous lesquels elle
@@ -271,12 +279,14 @@ export function paletteDeLApparence(apparence: Apparence | undefined, porteur = 
   return { ...teintes(porteur, PARTIES_DU_MUR, cat), ...teintes(apparence, PARTIES_DE_LA_MENUISERIE, cat) };
 }
 
-/** D'où l'arête du segment `seg` de `scene` se dresse (`piedDeLArete`) et sur combien de mètres (`AreteDessinee`). */
+/** D'où l'arête du segment `seg` de `scene` se dresse (`piedDeLArete`) et sur combien de mètres : le dénivelé de son
+ *  escalade pour une échelle, sinon la hauteur de l'apparence du mur qui porte son ouverture, ou de la sienne
+ *  (`hauteurDeLApparence`). */
 export function etendueDeLArete(scene: Scene, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): Pick<AreteDessinee, 'pied' | 'hauteurM'> {
   const porteur = ouverturesDeLaScene(scene, cat).get(edgeKey(seg))?.porteur ?? apparenceDe(apparenceDeLArete(scene, seg, cat), cat);
   return {
     pied: piedDeLArete(scene, seg, cat),
-    hauteurM: pieceDArete(scene, seg) === 'echelle' ? escaladeDeLEchelle(scene, seg, cat)?.metres ?? 0 : porteur?.wallHeightM ?? METRES_PER_LEVEL,
+    hauteurM: pieceDArete(scene, seg) === 'echelle' ? escaladeDeLEchelle(scene, seg, cat)?.metres ?? 0 : hauteurDeLApparence(porteur),
   };
 }
 
@@ -503,7 +513,7 @@ function cleDuMonde(scene: Scene, meteo: MeteoDuLieu, regard: Regard, cat: Catal
  *  sa clé `x,y,z` (`spaceCellKey`). Retenue par scène et par catalogue (`memoByRefDeps`). */
 const oeilsRetenus = memoByRefDeps<Scene, Record<string, number>>();
 
-const oeilsSousPlafond = (scene: Scene, cat: Catalogue): Record<string, number> => oeilsRetenus(scene, [cat], () => {
+export const oeilsSousPlafond = (scene: Scene, cat: Catalogue): Record<string, number> => oeilsRetenus(scene, [cat], () => {
   const { w, h } = scene.dimensions;
   const oeils: Record<string, number> = {};
   for (const { z } of scene.layers)
@@ -597,7 +607,11 @@ export interface PlateauDeLaScene {
 
 /**
  * Les arêtes de toutes les couches de `scene` hors des ponts de ses navires, que la marche garde et que le modèle du
- * navire montre (`aretesHorsDesNavires`, `src/noyau/planDeNavire.ts`), chacune dessinée (`toutesLesAretesDeLaScene`), et leur
+ * navire montre (`aretesHorsDesNavires`, `src/noyau/planDeNavire.ts`), chacune dessinée (`toutesLesAretesDeLaScene`), puis
+ * celles de ses emprises (`aretesDesEmprises`, `src/noyau/monde/volume/emprises.ts`), chacune de la palette de son
+ * apparence (`paletteDeLApparence`), du bloc de la case de son dehors (`blocDeLaCase`) et de sa pose sur la masse
+ * (`surLaMasse` : les emplacements de la menuiserie, `PARTIES_DE_LA_MENUISERIE`, et les `muraux` de son kit,
+ * `FACADES_DES_KITS` ; à la hauteur du modèle pour une porte), et leur
  * empreinte avec celles des côtés de marches et des pièces de toit de la scène (`cle`, `hash32`, `cotesDeMarchesDeLaScene`,
  * `piecesDeToitDeLaScene`). Retenues par scène et catalogue : les ponts d'un navire se lisent à la fiche de son
  * véhicule, le pied d'une arête et les côtés de marches au catalogue des terrains.
@@ -607,12 +621,39 @@ const aretesRetenues = memoByRefDeps<Scene, { aretes: AreteDessinee[]; cle: stri
 const aretesEtEmpreinte = (scene: Scene, cat: Catalogue) => aretesRetenues(scene, [cat], () => {
   const { aretes: duNavire } = provenanceDesNavires(scene, cat);
   const toutes = toutesLesAretesDeLaScene(scene, cat);
-  const aretes = (scene.walls ?? []).flatMap((seg, i) => (duNavire.has(edgeKey(seg)) ? [] : [toutes[i]]));
+  const desEmprises = aretesDesEmprises(scene, cat).map(({ apparence, dehors, ...arete }): AreteDessinee => ({
+    ...arete, palette: paletteDeLApparence(apparenceDe(apparence, cat), undefined, cat), bloc: blocDeLaCase(dehors),
+    surLaMasse: {
+      emplacements: [...(Object.keys(PARTIES_DE_LA_MENUISERIE) as (keyof typeof PARTIES_DE_LA_MENUISERIE)[]), ...FACADES_DES_KITS[arete.famille].muraux],
+      aLaHauteurDuModele: arete.piece === 'porte-fermee',
+    },
+  }));
+  const aretes = [...(scene.walls ?? []).flatMap((seg, i) => (duNavire.has(edgeKey(seg)) ? [] : [toutes[i]])), ...desEmprises];
   return { aretes, cle: hash32(...aretes.map(jsonCanonique), ...cotesDeMarchesDeLaScene(scene, cat).map(jsonCanonique), ...piecesDeToitDeLaScene(scene, cat).map(jsonCanonique)).toString(36) };
 });
 
-/** Les arêtes dessinées de toutes les couches de `scene` hors des ponts de ses navires (`aretesEtEmpreinte`). */
+/** Les arêtes dessinées de toutes les couches de `scene` hors des ponts de ses navires, et celles de ses emprises
+ *  (`aretesEtEmpreinte`). */
 export const aretesDeLaScene = (scene: Scene, cat: Catalogue = catalogueDuProcessus()): AreteDessinee[] => aretesEtEmpreinte(scene, cat).aretes;
+
+/** Le pas de quantification des étirements d'une pièce dans la clé d'instanciation (`cleDInstance`). */
+const PAS_D_ETIREMENT = 16;
+
+/** La CLÉ D'INSTANCIATION d'une pièce que l'hôte pose, sur une scène de `metresParCase` mètres par case : son catalogue
+ *  de kits, sa famille, sa pièce, sa place dans son ouverture, son étirement (la longueur de son `sens` en mètres sur
+ *  `LONGUEUR_DE_PAN_M`) et son étirement vertical (sa hauteur sur `METRES_PER_LEVEL`, 1 posée à la hauteur de son
+ *  modèle), chacun arrondi au `PAS_D_ETIREMENT`-ième, son écart, sa palette et sa pose sur la masse (`jsonCanonique`). Ni sa place, ni son sens, ni son bloc : les pièces
+ *  de même clé sont les instances d'un même groupe, et la matrice de chacune pose sa place, son sens, et l'écart entre
+ *  ses étirements exacts et ceux de la clé, au plus un demi-pas sur chaque axe. PUR. */
+export function cleDInstance(
+  pose: Pick<AreteDessinee, 'famille' | 'piece' | 'position' | 'sens' | 'hauteurM' | 'palette' | 'surLaMasse'> & { catalogue: string; ecart: number },
+  metresParCase: number,
+): string {
+  const quantifie = (rapport: number) => Math.round(rapport * PAS_D_ETIREMENT) / PAS_D_ETIREMENT;
+  const etirement = quantifie((Math.hypot(pose.sens.x, pose.sens.y) * metresParCase) / LONGUEUR_DE_PAN_M);
+  const etirementVertical = pose.surLaMasse?.aLaHauteurDuModele ? 1 : quantifie(pose.hauteurM / METRES_PER_LEVEL);
+  return [pose.catalogue, pose.famille, pose.piece, pose.position, etirement, etirementVertical, pose.ecart, jsonCanonique(pose.palette), jsonCanonique(pose.surLaMasse ?? null)].join('|');
+}
 
 const toutesRetenues = memoByRefDeps<Scene, AreteDessinee[]>();
 

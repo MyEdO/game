@@ -7,7 +7,7 @@
  * Aucune scène n'est codée « en dur » : la campagne est de la donnée.
  */
 import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
-import type { QualiteDeRepos, RectDeCases, RoleAmbiant } from '../../data/schemas/grammaire/valeurs';
+import type { ambianceSchema, QualiteDeRepos, RectDeCases, RoleAmbiant } from '../../data/schemas/grammaire/valeurs';
 import type { couchagesDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import type { Offre } from '../../data/schemas/grammaire/offre';
@@ -28,13 +28,15 @@ import type {
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
 import type { FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import type {
-  ambianceSchema, architectureBodySchema, architectureEdgeRefSchema, architecturePartSchema,
+  architectureBodySchema, architectureEdgeRefSchema, architecturePartSchema,
   architectureStoreySchema, buildingMassSchema, dialogueChoiceSchema, dialogueNodeSchema,
   dialogueSchema, encounterDefSchema, encounterMemberSchema, facadeFeatureSchema,
   facadeSectionSchema, layerSchema, marchandDeSceneSchema, offreDeTaverneSchema, roofDefaultsSchema, sceneEffectZoneSchema, sceneSchema, sceneStationAnchorSchema, triggerSchema,
   victoryConditionSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
 } from '../../data/schemas/defs-scenes/scene';
 import type { faceDAreteSchema, wallClimbSchema, wallSecretSchema, wallSegSchema, wallSideSchema } from '../../data/schemas/grammaire/arete';
+import type { empriseSchema } from '../../data/schemas/grammaire/bati';
+import type { Batiment } from '../../data/schemas/grammaire/batiment';
 import type { entityKindSchema } from '../../data/schemas/grammaire/entiteDeScene';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -221,6 +223,7 @@ export type FacadeSection = z.infer<typeof facadeSectionSchema>;
 export type BuildingMass = z.infer<typeof buildingMassSchema>;
 export type RoofDefaults = z.infer<typeof roofDefaultsSchema>;
 export type ArchitectureBody = z.infer<typeof architectureBodySchema>;
+export type Emprise = z.infer<typeof empriseSchema>;
 
 export type DialogueChoice = z.infer<typeof dialogueChoiceSchema>;
 
@@ -349,6 +352,8 @@ export interface Scene {
    *  (rendu volumique, `noyau/monde/soleil.ts`) — deux scènes voisines à la même heure y
    *  gagnent des ombres cohérentes entre elles. Posé par `setNorthDeg` (qui le ramène dans `[0,360[`). */
   northDeg?: number;
+  /** Point du plan relevé, en mètres, sur lequel la case (0, 0) est centrée : le repère des emprises (`Emprise.repere`). */
+  origineDuReleve?: z.output<typeof sceneSchema.shape.origineDuReleve>;
   /** OFFRE DE REPOS de la scène (bouton de Repos en exploration → modale de Repos) : lieux disponibles
    *  (auberge/chez soi/camp, combinables) + qualité (`QUALITE_DU_REPOS`, LDB 66 l.5) + couchages d'auberge (`couchages`,
    *  pour toute auberge de la scène ; absents : ceux du catalogue, `reposDeLaScene`).
@@ -396,6 +401,13 @@ export interface Scene {
   seatAssignments?: SeatAssignments;
   /** Corps architecturaux authorés : volumes, façades et toitures intentionnels. */
   architecture?: ArchitectureBody[];
+  /** Emprises bâties : volumes clos et polygonaux, voisins des corps de l'architecture, qu'on ne parcourt pas. */
+  emprises?: Emprise[];
+  /** Bâtiments habités : ce qui réunit des emprises et dit leur dedans, en mètres du relevé (`origineDuReleve`). */
+  batiments?: Batiment[];
+  /** Quais et pontons libres du fleuve, au plan relevé (`origineDuReleve`). */
+  quais?: z.output<typeof sceneSchema.shape.quais>;
+  pontons?: z.output<typeof sceneSchema.shape.pontons>;
   dialogues: Dialogue[];
   triggers: Trigger[];
   encounters: EncounterDef[];
@@ -425,14 +437,14 @@ export const CHAMPS_DU_PLAN = [
 ] as const satisfies readonly (keyof Scene)[];
 
 /** Les champs de la scène que lit son volume (`volumeDuMonde`, `src/noyau/monde/volume/volume.ts`) : ceux du plan, et
- *  l'architecture et la toiture d'où se posent les ornements du bâti (`ornementsDuBati`). Le type de sa vue
+ *  l'architecture, les emprises et la toiture d'où se posent le bâti et ses ornements (`ornementsDuBati`). Le type de sa vue
  *  (`SceneDuVolume`), sa projection et les dépendances de son mémo en sont tirés. */
-export const CHAMPS_DU_VOLUME = [...CHAMPS_DU_PLAN, 'architecture', 'roofDefaults'] as const;
+export const CHAMPS_DU_VOLUME = [...CHAMPS_DU_PLAN, 'architecture', 'emprises', 'roofDefaults'] as const;
 
-/** Les champs de la scène que lisent ses nappes de toit (`resolveNappes`, `buildRoofs`) et ses couronnes
+/** Les champs de la scène que lisent ses nappes de toit (`resolveNappes`, `buildRoofs`), corps et emprises, et ses couronnes
  *  (`couronnesDuMonde`, `src/noyau/monde/volume/volume.ts`) : le type de leur vue (`SceneDesToits`,
  *  `SceneDesCouronnes`) et les dépendances de leurs mémos en sont tirés. */
-export const CHAMPS_DES_TOITS = ['architecture', 'dimensions', 'effectZones', 'layers', 'metresPerTile', 'roofDefaults', 'walls'] as const satisfies readonly (keyof Scene)[];
+export const CHAMPS_DES_TOITS = ['architecture', 'dimensions', 'effectZones', 'emprises', 'layers', 'metresPerTile', 'roofDefaults', 'walls'] as const satisfies readonly (keyof Scene)[];
 /** Les champs de la scène que lisent les ornements de son bâti (`ornementsDuBati`) : ceux de ses toits, et ses entités,
  *  dont les foyers montent leur souche. Le type de leur vue (`SceneDuBati`) et les dépendances du mémo des nappes du
  *  monde qui les portent (`toitsDuMonde`) en sont tirés. */

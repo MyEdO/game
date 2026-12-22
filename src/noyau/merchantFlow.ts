@@ -716,8 +716,7 @@ function computeFreshStockLines(
   const party = porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie, ent?.merchant?.portee));
   const guild = !!marketRule(ent, 'guild', cat);
   const marketMode = marketRule(ent, 'marketMode', cat) as string;
-  // Le rayon de l'entité (#5219) remplace le catalogue de l'archétype, unités comprises, et tout y est garanti.
-  const rayon = ent?.merchant?.rayon;
+  const rayon = ent?.merchant?.rayon ?? arch.rayon;
   const saison = currentSeason(now, cat);
   const vendu = rayon
     ? (t: TrappingData) => rayon.includes(t.id)
