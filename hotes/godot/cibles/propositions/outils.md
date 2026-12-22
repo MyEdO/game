@@ -11,8 +11,9 @@ de campagne et le Compendium, des écrans sans image d'intention ni cible écrit
 Les deux éditeurs s'écrivent en zones de l'éditeur (`ZonesDeLEditeur`, `src/hote/editeur.ts`), que le kit monte
 (`GABARITS.edition`, `hotes/kit/gabarits.ts`) comme l'éditeur web : Clément a adopté ce rendu le 2026-12-14
 (https://github.com/MyEdO/game/issues/6789#issuecomment-7692374121) ; `maquettes/editeur.ts` porte le cadre commun aux
-deux documents. L'esquisse de la scène vit dans `sources/outils/editeur.js`, la ligne de liste et la tablée dans
-`sources/outils/` (`outils.js`, `outils.css`).
+deux documents. L'esquisse de la scène vit dans `sources/outils/editeur.js`, les pièces de l'atelier du
+Compendium dans `sources/outils/outils.css`. La coop s'écrit en zones du salon (`ZonesDuSalon`, `src/hote/salon.ts`), que
+le kit monte (`GABARITS.salon`, `hotes/kit/salon.ts`).
 Premières maquettes de la coop et du Compendium : chaque « choix à valider » attend l'utilisateur.
 
 Textes repris du jeu : libellés de `src/i18n/messages/fr.ts` (`coop.*` l.1419-1441, `ecran.salon.*` l.1484-1495,

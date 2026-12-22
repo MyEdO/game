@@ -144,6 +144,8 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   'choix/corps': [19, 15, 428, 424], 'choix/pied': [19, 447, 428, 53],
   'carton/choix': [184, 130, 734, 84], 'carton/paies': [184, 130, 354, 84], 'carton/parts': [552, 130, 366, 128], 'carton/geste': [211, 218, 300, 40],
   'carton/gestes': [20, 218, 902, 40],
+  /* le geste qui commet un feuillet de la gestion, au pied fixe de son cadre */
+  'colonne-gestion/geste': [12, 490, 330, 40],
   /* la barre de l'actif (`tourDeCombat`) : ses onglets, une place par onglet, la rangée de l'onglet ouvert, ses plaques, trois
      par rang, ou ses gestes, cinq par rang, l'un sous l'autre, ce qu'elle ne tient pas défilant (`tourDeCombat`) ; autant de places que la plus grande
      surface d'`actions.json` en offre (`situation`, 27 ; `gestes`, 12) */

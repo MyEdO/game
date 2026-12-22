@@ -392,7 +392,7 @@ export { validTargets } from './targeting';
 export { freeActFirst } from './turnEconomy';
 export { endTurnArmed } from './endTurnGuard';
 export { quiTientLaMain, withActingSeat } from './netOwnership';
-export { fermerLeSiege, offreDuRoleDeMJ, siegeDe, siegesDeLaTable, siegesOfferts, type TableDesSieges } from './sieges';
+export { fermerLeSiege, offreDuRoleDeMJ, siegeDe, siegeDuHeros, siegesDeLaTable, siegesOfferts, type TableDesSieges } from './sieges';
 export { sansParticipantDuSiege } from './participantsDeCampagne';
 export { buildDeLaCoop, instantaneDeLaCoop } from './coop';
 export { GUEST_INTENTS, refusDuSiege } from './intentionsDeSiege';
