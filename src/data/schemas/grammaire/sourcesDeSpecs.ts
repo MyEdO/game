@@ -9,7 +9,7 @@
  * FEUILLE : n'importe d'exécution que des feuilles (`cle-d-espace.ts`, `sousListes.ts`).
  */
 import type { SpecsSource } from './valeurs.ts';
-import { cleFiltree, lireCleDEspace, vocabulaireDuFichier } from './cle-d-espace.ts';
+import { cleDesSpecs, cleFiltree, lireCleDEspace, vocabulaireDuFichier } from './cle-d-espace.ts';
 import { CIBLE_D_APPARTENANCE } from './sousListes.ts';
 import type { NomDeVocabulaire } from './vocabulaires.ts';
 
@@ -43,7 +43,7 @@ export const LIBELLE_AU_LABEL = { champs: ['label'] } as const satisfies Libelle
 /** Corps à corps : `LDB 09 l.160` ; Projectiles : `LDB 09 l.428` ; Focalisation : `LDB 09 l.252` ;
  *  Corruption : `LDB 85 l.85`, `LDB 19 l.33-56` ; Venin : `LDB 85 l.423`, `LDB 12 l.143-151` ;
  *  Cibles psy : `LDB 21 l.19`, `l.75` ; Groupes d'appartenance (`CIBLE_D_APPARTENANCE`) : `LDB 10 l.1051`, #3045 ; Potions : `VDM 12 l.364` ; Remèdes : `CRB 097 l.37`, `CRB 039 l.211-215` ;
- *  Poisons : `ZI 13 l.548` ; Astres : `ADE II 04 l.167` ;
+ *  Poisons : `ZI 13 l.548` ; Métiers : `LDB 69 l.5-34`, `LDB 08 l.1130` ; Astres : `ADE II 04 l.167` ;
  *  Lieux de la carte : `EDOC 08 l.161`, `l.163`, `MDG 15 l.290`. */
 export const SOURCES_DE_SPECS = {
   weaponGroupsMelee: { univers: 'weaponGroups.json?combat=melee', libelle: LIBELLE_AU_LABEL },
@@ -69,6 +69,7 @@ export const SOURCES_DE_SPECS = {
   potions: { univers: 'trappings.json?difficulteDesIngredients', libelle: LIBELLE_AU_LABEL },
   remedes: { univers: 'symptoms.json?groupeDeRemede', libelle: LIBELLE_AU_LABEL },
   poisons: { univers: 'trappings.json', libelle: LIBELLE_AU_LABEL },
+  metiers: { univers: cleDesSpecs('skills.json', 'metier'), libelle: LIBELLE_AU_LABEL },
   lieuxDeLaCarte: { lieuxDeLaCarte: true },
 } as const satisfies Record<SpecsSource, SourceDeSpecs>;
 

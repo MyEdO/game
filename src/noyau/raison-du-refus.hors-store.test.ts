@@ -163,6 +163,8 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   reparationNonTentable: [{ reparation: 'greement' }, { reparation: 'breche' }],
   pose: [{ pose: 'horsDeLaZone', navire: MULE }, { pose: 'echouage', navire: MULE }, { pose: 'occupee', navire: MULE }, { pose: 'collision', navire: MULE }],
   jetFerme: [{ fermeture: garanti(FERMETURES[0], 0, 'fermeture d’un jet') }, ...FERMETURES.slice(1).map((fermeture) => ({ fermeture }))],
+  sansOutils: [{ qui: HILDA, metier: { id: 'metier', spec: 'forgeron' } }],
+  sansAtelier: [{ qui: HILDA, metier: { id: 'metier', spec: 'forgeron' } }],
   talentManquant: [{ qui: HILDA, talent: { id: 'lire-ecrire' } }],
   bourseInsuffisante: [{ cout: { gold: 1, silver: 2, brass: 3 } }],
   charNeedsMentor: [{ qui: HILDA, quoi: { kind: 'caracteristique', char: 'capacite-de-combat' } }],
@@ -331,7 +333,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   ambitionSansOrdres: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente', profil: 'absent' }],
   choixAFaire: [
     { choix: 'ouvrage' }, { choix: 'batiment' }, { choix: 'dieu' }, { choix: 'benediction' }, { choix: 'etablissement' }, { choix: 'vehicule' },
-    { choix: 'creancier' }, { choix: 'sourceARelever' }, { choix: 'depot' }, { choix: 'talent' }, { choix: 'entrainement' }, { choix: 'animal' },
+    { choix: 'creancier' }, { choix: 'competence' }, { choix: 'sourceARelever' }, { choix: 'depot' }, { choix: 'talent' }, { choix: 'entrainement' }, { choix: 'animal' },
     { choix: 'discipline' },
   ],
   creationInachevee: [

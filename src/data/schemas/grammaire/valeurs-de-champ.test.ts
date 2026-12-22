@@ -376,7 +376,7 @@ const NOMMES = [
   'noise|magic',
   'soi|allie|adversaire|groupe|neutre|hostile',
   'target|caster',
-  'weaponGroupsMelee|weaponGroupsRanged|winds|arcaneDomains|cultBlessings|cultMiracles|cultChaos|seaShanties|ciblesPsy|groupesDAppartenance|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|astres|potions|remedes|poisons|lieuxDeLaCarte',
+  'weaponGroupsMelee|weaponGroupsRanged|winds|arcaneDomains|cultBlessings|cultMiracles|cultChaos|seaShanties|ciblesPsy|groupesDAppartenance|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|astres|potions|remedes|poisons|metiers|lieuxDeLaCarte',
   'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre|joursSansManger',
   'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onDayStart|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed',
   'soi|victime|engages|empoigne',
@@ -402,8 +402,10 @@ const NOMMES = [
   'all|random',
   // `faceDAreteSchema` (#700) : la face d'une arête d'où se découvre une porte secrète (`WallSeg.secret.face`).
   'porteuse|voisine|les-deux',
-  // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 12 l.364
-  'potions|remedes|poisons|lieuxDeLaCarte',
+  // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 12 l.364 ; LDB 69 l.5-34
+  'potions|remedes|poisons|metiers|lieuxDeLaCarte',
+  // `outillageSchema` : le rôle d'une possession au Métier (`trappings.outillage.role`). LDB 23 l.76
+  'outils|atelier',
   // `marqueurDeGroupeSchema` : le marqueur de groupe d'arme que lit la Condition `armeDuGroupe`. CRB 086 l.232-234
   'poudre|lancee',
   // `posteSideSchema` (#3606 M1f) : le bord d'un poste, à la fiche de navire comme au poste monté d’une scène (`authoredShipPosteSchema.side`).

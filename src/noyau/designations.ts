@@ -24,7 +24,8 @@ import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInsta
 import { file as fichierActions } from '../data/schemas/defs/actions';
 import { cleDEntrainement, entrainementOptions, libelleDEntrainement } from '../engine/activities';
 import { capacitesMagiques, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
-import { parseRefKey } from '../engine/careerSlots';
+import { parseRefKey, refKey } from '../engine/careerSlots';
+import { competencesDeLAtelier } from './entreprises';
 import { testeDeLaCle } from '../engine/skills';
 import { libelleDuTeste } from './rollSeam';
 import { libelleDePsy } from '../engine/psych/ciblage';
@@ -170,6 +171,8 @@ export type IdDeVehicule = string;
 export type IdDeDieu = string;
 /** Un créancier que suggère une sorte d'établissement (`creanciers`, `lieux-services.json`), par son nom. ADE3 07 l.7 */
 export type IdDeCreancier = string;
+/** Une Compétence que peut servir l'atelier d'une Entreprise (`competencesDeLAtelier`), par sa clé (`refKey`). ADE3 11 l.19 */
+export type IdDeCompetenceDAtelier = string;
 /** Une Source de revenu d'une sorte d'établissement (`apporte.sources`, `lieux-services.json`). ADE3 06 l.40 */
 export type IdDeSourceDeRevenu = string;
 /** Un Atout, un Défaut (`qualitesDArtisanat`) ou une capacité magique (`capacitesMagiques`) qu'un ouvrage d'Artisanat peut viser. */
@@ -329,6 +332,12 @@ const formesConjurables = (s: JeuDesDesignations): string[] => {
 };
 /** Les créanciers que suggèrent les sortes d'établissement du catalogue. ADE3 07 l.7 */
 const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectionDuCatalogue('lieuxServices', catalogueDu(s)).flatMap((sorte) => sorte.creanciers ?? []));
+/** Les Compétences que peuvent servir les ateliers qu'ouvrent les niveaux des sortes d'établissement du catalogue.
+ *  ADE3 11 l.19 */
+const lesCompetencesDAtelier = (s: JeuDesDesignations): string[] => {
+  const cat = catalogueDu(s);
+  return sansDoublon(collectionDuCatalogue('lieuxServices', cat).flatMap((sorte) => (sorte.niveaux ?? []).flatMap((n) => competencesDeLAtelier(n.apporte?.atelier, cat).map((x) => refKey(x.id, x.spec)))));
+};
 /** Les Sources de revenu que déclarent les niveaux des sortes d'établissement du catalogue. ADE3 06 l.40 */
 const lesSources = (s: JeuDesDesignations) => sourcesDuCatalogue(catalogueDu(s));
 const nomDePossession = (s: Jeu): Nommer => indexe(s.possessions, (p) => p.uid, (p) => p.label ?? null);
@@ -479,6 +488,14 @@ export const DESIGNATIONS = {
   IdDeVehicule: { mot: 'id de véhicule', ...designationDeCollection('vehicles') },
   IdDeDieu: { mot: 'id de dieu', ...designationDeCollection('gods') },
   IdDeCreancier: { mot: 'nom de créancier', lire: lesCreanciers, nom: (s) => { const creanciers = lesCreanciers(s); return (id) => (creanciers.includes(id) ? id : null); } },
+  IdDeCompetenceDAtelier: {
+    mot: 'clé de Compétence d’atelier',
+    lire: lesCompetencesDAtelier,
+    nom: (s) => {
+      const cat = catalogueDu(s);
+      return (cle) => libelleDuTeste(testeDeLaCle(cle), cat);
+    },
+  },
   IdDeSourceDeRevenu: { mot: 'id de Source de revenu', lire: (s) => sansDoublon(ids(lesSources(s))), nom: (s) => parLabel(lesSources(s)) },
   IdDObjetDuCatalogue: {
     mot: 'id d’objet du catalogue',

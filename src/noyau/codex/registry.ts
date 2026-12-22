@@ -327,6 +327,9 @@ export interface CodexCategory {
 const src = (s: { book?: string; page?: number } | null | undefined, cat: Catalogue): CodexSource | null =>
   s && s.book ? { book: bookAbr(s.book, cat), ...(s.page === undefined ? {} : { page: s.page }) } : null;
 
+/** Les noms des Compétences `ids`. */
+const nomsDesCompetences = (ids: readonly string[], cat: Catalogue): string => ids.map((id) => refLabelAuCatalogue('skills', { id }, undefined, cat)).join(', ');
+
 /** Un niveau d'une sorte d'établissement en clair : son coût (montant et objets), son prérequis et ce qu'il apporte. */
 function niveauEnClair(n: NiveauDEtablissement, cat: Catalogue): string {
   const brass = n.cout.montant.brass;
@@ -338,6 +341,8 @@ function niveauEnClair(n: NiveauDEtablissement, cat: Catalogue): string {
     ...(n.prerequis ? [tr('codex.fiche.prerequisDuNiveau', { condition: humanizeCondition(n.prerequis, [], false, cat) })] : []),
     ...(n.apporte?.rest ? [tr('codex.fiche.reposDuNiveau', { qualite: libelleDeValeur(qualiteDeReposSchema, n.apporte.rest.quality) })] : []),
     ...(n.apporte?.ravitaillement !== undefined ? [tr('codex.fiche.ravitaillementDuNiveau', { n: avecSigne(n.apporte.ravitaillement) })] : []),
+    ...(n.apporte?.atelier ? [tr('codex.fiche.atelierDuNiveau', { competences: nomsDesCompetences(n.apporte.atelier.competences, cat), mod: avecSigne(n.apporte.atelier.mod) })] : []),
+    ...(n.apporte?.atelier?.materiauxOfferts ? [tr('codex.fiche.materiauxDuNiveau', { competences: nomsDesCompetences(n.apporte.atelier.materiauxOfferts, cat) })] : []),
   ].join(' · ');
 }
 
@@ -472,6 +477,12 @@ const advancementRow = (category: 'skills' | 'talents', brut: AdvancementRef, ca
 /** Section de pastilles (skip si vide). */
 const chips = (title: string, rows: CodexRow[]): CodexSection | null =>
   rows.length ? { title, layout: 'chips', rows } : null;
+
+/** Le rôle d'outillage d'une Possession (`outillage`) et les Métiers qu'elle sert, tous sans liste. LDB 23 l.76 */
+const outillageSection = (o: TrappingData['outillage'], cat: Catalogue): CodexSection | null => o ? chips(
+  tr(o.role === 'outils' ? 'codex.fiche.outils' : 'codex.fiche.atelier'),
+  o.metiers ? o.metiers.map((spec) => idRefRow('skills', 'metier', spec, undefined, cat)) : [{ t: 'text', text: tr('codex.fiche.toutMetier') }],
+) : null;
 /** Ligne cross-réf d'une `TrappingRef` STRUCTURÉE (#904) : la FORME de la référence désigne SON
  *  foyer — `id`→Possessions, `{id, type}`→Créatures, Véhicules ou Engins de siège selon `type` — jamais une
  *  re-résolution par libellé. Une somme, une mention et un `{text}` ne désignent aucune entité ;
@@ -1712,6 +1723,7 @@ const CODEX_SPECS = {
           chips(tr('codex.fiche.qualites'), fixes.map((r) => idRefRow('qualities', r.id, undefined, qualityRefLabel(r.instance, cat), cat))),
           chips(tr('codex.fiche.atoutsAuChoix'), auChoix.map((id) =>
             idRefRow('qualities', id, undefined, qualityRefLabel(t.qualities.find((q) => q.id === id)!, cat), cat))),
+          outillageSection(t.outillage, cat),
           props.length ? { title: tr('codex.fiche.proprietes'), layout: 'list', rows: [{ t: 'text', text: props.join(' · ') }] } : null,
           prixParSujetSection(t, cat),
           passiveSection(t.passifDArme, undefined, cat),
@@ -2691,10 +2703,13 @@ const CODEX_SPECS = {
     label: 'codex.fiche.lieuxServices', genre: 'codex.genre.lieuxServices', group: 'monde',
     // `docs/plans/2026-12-01-lieu-unique.md` § 3.3
     build: (_bibliotheque, cat) => collectionDuCatalogue('lieuxServices', cat).map((e) => depuisEnveloppe(e, {
-      sections: sections(e.niveaux ? {
-        title: tr('codex.fiche.niveaux'),
-        rows: e.niveaux.map((n, i): CodexRow => ({ t: 'kv', k: tr('codex.fiche.niveauN', { n: i + 1 }), v: niveauEnClair(n, cat) })),
-      } : null),
+      sections: sections(
+        chips(tr('codex.fiche.ateliers'), (e.ateliers ?? []).map((id) => idRefRow('trappings', id, undefined, undefined, cat))),
+        e.niveaux ? {
+          title: tr('codex.fiche.niveaux'),
+          rows: e.niveaux.map((n, i): CodexRow => ({ t: 'kv', k: tr('codex.fiche.niveauN', { n: i + 1 }), v: niveauEnClair(n, cat) })),
+        } : null,
+      ),
     }, cat)),
   },
   navalPorts: {

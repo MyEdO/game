@@ -132,6 +132,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'ordreRefuse': return { compagnie: r.compagnie, raison: humanizeRefus(r.raison, cat) };
     case 'budgetDeLaRecrue': return { carriere: careerLabelFor({ career: r.carriere.id }, cat), raison: humanizeRefus(r.raison, cat) };
     case 'advancedSkillOutOfCareer': case 'skillNotAcquirable': return { qui: r.qui, competence: refLabel('skills', r.competence, undefined, cat) };
+    case 'sansOutils': case 'sansAtelier': return { qui: r.qui, metier: refLabel('skills', r.metier, undefined, cat) };
     case 'talentOutOfCareer': case 'talentNonApprenable': case 'talentManquant': return { qui: r.qui, talent: refLabel('talents', r.talent, undefined, cat) };
     case 'maxiAtteint': case 'utilisationDuTalent': case 'utilisationDuTalentTire': case 'talentCarriereAbsent': case 'talentCarriereSansSpec':
     case 'talentCarriereNonCouvert': return { talent: refLabel('talents', r.talent, undefined, cat) };

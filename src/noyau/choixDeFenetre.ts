@@ -43,10 +43,12 @@ import { possessionLabel } from '../engine/possession';
 import { ciblesDeDressage } from './dressageDInterlude';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
-import { entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
+import { refKey } from '../engine/careerSlots';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { competencesDeLAtelier, entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
 import { interludeCatalog } from './interludeFlow';
 import {
-  activiteDuVerbe, brouillonDe, capacitesDeLOuvrage, ciblesDActivite, estUnArtefact, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, divinitesABatir, etablissementsAViser, viseUnEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon, type EtablissementVise,
+  activiteDuVerbe, brouillonDe, capacitesDeLOuvrage, ciblesDActivite, estUnArtefact, materiauxOfferts, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, divinitesABatir, etablissementsAViser, viseUnEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon, type EtablissementVise,
   type CompositionDActivite,
 } from './verdictsDInterlude';
 import {
@@ -282,8 +284,8 @@ const aCout = <T>(c: CibleACout<T>): CibleACout<T> => c;
 const TALENT = aCout({ lue: (d) => d.resolver === 'learnTalent', liste: (h: Combatant, _activite, _s, _c, cat) => learnableTalents(h, cat), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
 /** LDB 23 l.132-136 */
 const ENTRAINEMENT = aCout({ lue: (d) => d.resolver === 'entrainement', liste: (h: Combatant, _activite, _s, _c, cat) => entrainementOptions(h, cat), valeur: cleDEntrainement, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
-/** LDB 23 l.74-78 */
-const OUVRAGE = aCout({ lue: aEngager, liste: (h, _activite, _s, c, cat) => craftCatalog(cat, h.size, c.atouts, c.defauts), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ prix: fromBrass(o.materialsBrass) }) });
+/** LDB 23 l.74-78 ; ADE3 11 l.19 */
+const OUVRAGE = aCout({ lue: aEngager, liste: (h, activite, s, c, cat) => craftCatalog(cat, h.size, { atouts: c.atouts, defauts: c.defauts, offerts: materiauxOfferts({ ...s, catalogue: cat }, h, activite) }), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ prix: fromBrass(o.materialsBrass) }) });
 /** Les inventions que planifie l'Activité, par la Trapping qu'elles produisent. CRB 048 l.163 */
 const INVENTION: CibleDeLaComposition<string> = {
   lue: aPlanifier, liste: (_h, def) => Object.keys(def.recettes ?? {}), valeur: (id) => id,
@@ -645,6 +647,15 @@ export const OUVERTS_DU_CHOIX = {
       const etat = { ...s, catalogue: cat };
       return lu ? lu.niveau.creanciers.map((nom) => ouverte(nom, nom, refusDeLaValeur(etat, lu.h.id, lu.c, 'creancier', nom))) : [];
     }, (s, pid, cat) => financee(s, pid, cat)?.c.creancier ?? null),
+    // ADE3 11 l.19
+    competence: reglage('interlude', 'competence', (s, pid, cat) => {
+      const lu = financee(s, pid, cat);
+      const etat = { ...s, catalogue: cat };
+      return lu ? competencesDeLAtelier(lu.niveau.atelier, cat).map((x) => {
+        const cle = refKey(x.id, x.spec);
+        return ouverte(cle, refLabel('skills', x, undefined, cat), refusDeLaValeur(etat, lu.h.id, lu.c, 'competence', cle));
+      }) : [];
+    }, (s, pid, cat) => financee(s, pid, cat)?.c.competence ?? null),
     // ADE3 07 l.23, l.29
     refus: reglage('interlude', 'refus', (s, pid) => (entrepriseEndettee(s, pid) ? REFUS_DE_LA_DETTE.map((v) => ouverte(v, garanti(libelleDuLitteral(v, 'refus'), v, 'refus de la dette'))) : []),
       (s, pid) => { const e = entrepriseEndettee(s, pid); return e ? e.refus ?? 'aucun' : null; }),

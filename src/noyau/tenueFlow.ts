@@ -121,15 +121,15 @@ export function poserLesBiensDuHeros(get: Get, set: Set, heros: Pick<Combatant, 
 }
 
 /** Pose l'Entreprise de départ du héros `heros` (`Combatant.entrepriseDeDepart`) sur la carte de l'état : bâtie au lieu du
- *  groupe (`batir`), son apport investi, le reste dû au créancier, puis retirée de sa fiche ; s'il gère déjà une
+ *  groupe (`batir`), son apport investi, le reste dû au créancier, la Compétence de son atelier choisie, puis retirée de sa fiche ; s'il gère déjà une
  *  Entreprise, seulement retirée. Sans lieu où bâtir, elle reste sur sa fiche jusqu'à la pose suivante ; son apport,
  *  débité de sa richesse de départ (`richesseDeDepart`), ne se paie pas ici. ADE3 06 l.20, l.22, l.24 */
 export function poserLEntrepriseDeDepart(get: Get, set: Set, heros: Pick<Combatant, 'id' | 'entrepriseDeDepart'>): void {
   const depart = heros.entrepriseDeDepart;
   if (!depart) return;
   if (!entrepriseDuHeros(get(), heros.id)) {
-    const { sorte, apport, creancier } = depart;
-    const entrees = batir(get, set, sorte, heros.id, {}, { apports: { [heros.id]: apport }, ...(creancier === undefined ? {} : { creancier }) });
+    const { sorte, apport, creancier, competence } = depart;
+    const entrees = batir(get, set, sorte, heros.id, {}, { apports: { [heros.id]: apport }, ...(creancier === undefined ? {} : { creancier }), ...(competence ? { competence } : {}) });
     if (!entrees.length) return;
     get().ecrireAuJournal(entrees);
   }

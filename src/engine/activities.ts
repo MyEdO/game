@@ -745,9 +745,22 @@ export function bankPayout(kind: DepotRetirable, amountBrass: number, rate: numb
 // ── Catalogues des Activités (pour des sélecteurs UI alimentés par la DONNÉE — fini la saisie
 //    du libellé exact). Tout reste cité ; les arbitrages « jeu sans MJ » sont documentés. ──────
 
-/** La Compétence (≥ 1 avance) du héros `c` que couvre un Test de l'Activité `def` (`tests`). LDB 23 l.76 ; CRB 048 l.100 */
-export function metierOf(c: Combatant, def: Pick<ActivityDef, 'tests'>): SkillInstance | undefined {
-  return c.skills.find((s) => (s.advances ?? 0) > 0 && testsDeLActivite(def).some((t) => !!t.skill && refCouvre(t.skill, s)));
+/** Les Compétences (≥ 1 avance) du héros `c` que couvre un Test de l'Activité `def` (`tests`), dans l'ordre de sa fiche.
+ *  LDB 23 l.76 ; CRB 048 l.100 */
+export function metiersAppris(c: Combatant, def: Pick<ActivityDef, 'tests'>): SkillInstance[] {
+  return c.skills.filter((s) => (s.advances ?? 0) > 0 && testsDeLActivite(def).some((t) => !!t.skill && refCouvre(t.skill, s)));
+}
+
+/** L'objet du trapping `id`, à la spécialisation `spec`, tient-il le rôle `role` pour la Compétence `metier` : son
+ *  `outillage` le déclare, pour le seul Métier que nomme `spec` quand elle est du registre du trapping (`specsSource`),
+ *  sinon pour ceux qu'il liste, tous sans liste. LDB 23 l.76 ; LDB 69 l.5-34 ; CRB 093 l.5-41 */
+export function sertLeMetier(
+  { id, spec }: { id: string | undefined; spec?: string }, role: NonNullable<TrappingData['outillage']>['role'], metier: RefDesignee, cat: Catalogue = catalogueDuProcessus(),
+): boolean {
+  const t = entreeDe('trappings', id, cat);
+  if (t?.outillage?.role !== role) return false;
+  if (spec !== undefined && t.specsSource && poolDeSpecs({ specsSource: t.specsSource }, cat).includes(spec)) return spec === metier.spec;
+  return !t.outillage.metiers || t.outillage.metiers.some((x) => x === metier.spec);
 }
 
 /** Prix listé en sous de cuivre (`priceToMoney` = SOURCE UNIQUE de la conversion, marques comprises). */
@@ -777,12 +790,16 @@ export function craftSpecOf(t: Pick<TrappingData, 'price' | 'availability'>, fac
 export const creationDArtefact = (cat: Catalogue = catalogueDuProcessus()) =>
   garanti(entreeDe('regles', 'creation-d-artefact', cat)?.creationDArtefact, 'creation-d-artefact', 'création d’un artefact');
 
+/** Ce qu'un ouvrage d'Artisanat vise : ses Atouts, ses Défauts, ses matériaux `offerts` ou non. LDB 23 l.76-95 ; ADE3 11 l.19 */
+export interface OuvrageVise { atouts: readonly string[]; defauts: readonly string[]; offerts?: boolean }
+
 /** L'ouvrage `t` aux Atouts et Défauts visés, coté pour l'artisan de Taille `artisan` (`craftSpecOf`, `craftTarget`) ;
  *  `null` : non fabricable. Une capacité magique du genre de `t` (`capacitesMagiques`) en fait un artefact : ses DR sont
  *  ceux de la fiche, son prix est multiplié par le coût de son genre, et elle ne compte pas parmi les Atouts d'objet.
- *  LDB 23 l.76-95 ; ADE II 04 l.25-36, l.94 */
+ *  Des matériaux offerts (`offerts`) ne coûtent rien, sauf ceux d'un artefact.
+ *  LDB 23 l.76-95 ; ADE II 04 l.25-36, l.94 ; ADE3 11 l.19 */
 export function ouvrageDArtisanat(
-  t: Pick<TrappingData, 'price' | 'availability' | 'categorie' | 'shield' | 'subType' | 'sizeFor'>, atouts: readonly string[], defauts: readonly string[],
+  t: Pick<TrappingData, 'price' | 'availability' | 'categorie' | 'shield' | 'subType' | 'sizeFor'>, { atouts, defauts, offerts }: OuvrageVise,
   artisan?: SizeCategory, cat: Catalogue = catalogueDuProcessus(),
 ) {
   const genre = genreDArtefactDe(t, cat);
@@ -791,6 +808,7 @@ export function ouvrageDArtisanat(
   const spec = craftSpecOf(t, facteurDePrixALaNaissance(t, artisan, cat) * (cout ? cout.facteur * (cout.parCapacite ? capacites.length : 1) : 1), cat);
   return spec && {
     ...spec,
+    ...(offerts && !capacites.length ? { materialsBrass: 0 } : {}),
     ...craftTarget(spec.tier, spec.avail, atouts.length - capacites.length, defauts.length, capacites.length ? creationDArtefact(cat).dr : undefined),
   };
 }
@@ -815,13 +833,13 @@ export interface CraftOption {
  *  La source exige seulement « les Compétences Métier appropriées » (LDB 23 l.76), sans table
  *  d'adéquation Métier→objet — jeu sans MJ : catalogue non restreint (le Métier reste requis), point
  *  ouvert tranché en donnée. Trié par famille puis prix croissant. Lit `trappingsEnVente`. Chaque ouvrage est coté à la
- *  version de Taille où il naît chez l'artisan de Taille `artisan`, aux Atouts et Défauts visés (`ouvrageDArtisanat`).
- *  ADE II 02 l.751 ; ADE II 04 l.94 */
-export function craftCatalog(cat: Catalogue = catalogueDuProcessus(), artisan?: SizeCategory, atouts: readonly string[] = [], defauts: readonly string[] = []): CraftOption[] {
+ *  version de Taille où il naît chez l'artisan de Taille `artisan`, aux Atouts et Défauts visés, ses matériaux offerts ou
+ *  non (`ouvrageDArtisanat`). ADE II 02 l.751 ; ADE II 04 l.94 ; ADE3 11 l.19 */
+export function craftCatalog(cat: Catalogue = catalogueDuProcessus(), artisan?: SizeCategory, vise: OuvrageVise = { atouts: [], defauts: [] }): CraftOption[] {
   return trappingsEnVente(cat)
     .filter((t) => listedBrass(t.price) > 0)
     .flatMap((t) => {
-      const ouvrage = ouvrageDArtisanat(t, atouts, defauts, artisan, cat);
+      const ouvrage = ouvrageDArtisanat(t, vise, artisan, cat);
       return ouvrage ? [{ id: t.id, label: t.label, categorie: t.categorie, ...ouvrage }] : [];
     })
     .sort((a, b) => (a.categorie === b.categorie ? a.priceBrass - b.priceBrass : parLibelle(a.categorie, b.categorie)));

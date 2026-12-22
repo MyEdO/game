@@ -5,7 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { clore, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
+import { clore, outiller, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
 import { faitsDe } from '../engine/faits';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -22,11 +22,11 @@ const PLAIES = 'de-plaies-atroces';
 const ARTISANAT = 'craft';
 
 interface Dons { savoir?: number; talent?: false; metier?: number }
-/** Le héros `id` aux seules Compétences de `dons`, chacune portée à la valeur donnée. */
+/** Le héros `id` aux seules Compétences de `dons`, chacune portée à la valeur donnée, outillé pour son Métier. */
 function createur(id: string, { savoir, talent, metier }: Dons): Combatant {
   const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: 738 }), { gold: 500, silver: 0, brass: 0 }, idsDeTest);
   const avances = (valeur: number, char: 'intelligence' | 'dexterite') => valeur - h.characteristics[char];
-  return {
+  const nu: Combatant = {
     ...h, id, activeEffects: [], items: (h.items ?? []).filter((i) => i.kind !== 'armor'),
     skills: [
       ...h.skills.filter((s) => s.id !== 'metier' && s.id !== 'savoir'),
@@ -35,6 +35,7 @@ function createur(id: string, { savoir, talent, metier }: Dons): Combatant {
     ],
     talents: savoir === undefined || talent === false ? [] : [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
   };
+  return metier === undefined ? nu : outiller(nu);
 }
 const MAITRE: Dons = { savoir: 129, metier: 129 };
 /** À qui rate et réussit le produit fini de trois degrés. */

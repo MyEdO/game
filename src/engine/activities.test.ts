@@ -39,7 +39,7 @@ import {
   learnOptionOf,
   orderBlockOf,
   orderCatalog,
-  metierOf,
+  metiersAppris,
 } from './activities';
 import { schema as activitesSchema } from '../data/schemas/defs/activities';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -260,13 +260,13 @@ describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.
     expect(ids).toContain(offerte);
     expect(ids).not.toContain(refusee);
   });
-  it('metierOf : la Compétence avancée que nomme un Test de l’Activité, toute Spécialisation couverte (LDB 23 l.76)', () => {
+  it('metiersAppris : les Compétences avancées que nomme un Test de l’Activité, toute Spécialisation couverte (LDB 23 l.76)', () => {
     const h = heros();
     const artisanat = entreeDe('activities', 'artisanat', cat)!;
-    expect(metierOf(h, artisanat)).toBeUndefined();
+    expect(metiersAppris(h, artisanat)).toEqual([]);
     h.skills.push({ id: 'survie', characteristic: 'intelligence', advances: 3 }, { id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 5 });
-    expect(skillInstanceLabel(metierOf(h, artisanat)!, cat)).toBe('Métier (Forgeron)');
-    expect(metierOf(h, entreeDe('activities', 'artisanat-de-survie', cat)!)?.id, 'la Compétence vient de la donnée de l’Activité').toBe('survie');
+    expect(metiersAppris(h, artisanat).map((m) => skillInstanceLabel(m, cat))).toEqual(['Métier (Forgeron)']);
+    expect(metiersAppris(h, entreeDe('activities', 'artisanat-de-survie', cat)!).map((m) => m.id), 'la Compétence vient de la donnée de l’Activité').toEqual(['survie']);
   });
 });
 
