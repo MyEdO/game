@@ -19,6 +19,7 @@ import {
   objetDonneSchema,
   objetDonneSpecialisableSchema,
   OBJETS_DU_PROJET,
+  polariteSchema,
 } from './valeurs';
 import { proseNommee } from './prose';
 import { relationSchema, tenantDeFactionSchema } from './faction';
@@ -1091,8 +1092,12 @@ const DECLARATIONS_D_OPS = {
     encGarde: z.number().int().min(0).optional(),
   }).refine((o) => (o.tirage === 'plusLourds') === (o.encGarde !== undefined), { path: ['encGarde'], message: '`encGarde` va avec le tirage `plusLourds`, et lui seul.' }),
   { op: { label: "opération" }, tirage: { label: "objet perdu" }, encGarde: { label: "Encombrement gardé" } }),
-  /** `poserDesQualites` — les Qualités posées sur l'objet en jeu (`OpsCtx.objet`). ADE II 04 l.150-183 */
-  poserDesQualites: nommerChamps(z.strictObject({ op: z.literal('poserDesQualites'), qualites: listeSansCle(z.array(qualityRefSchema).min(1)) }), { op: { label: "opération" }, qualites: { label: "Qualités posées" } }),
+  /** `poserDesQualites` — les Qualités posées sur l'objet en jeu (`OpsCtx.objet`), ou, sous `auChoix`, celle de cette
+   *  polarité que le porteur choisit parmi celles d'un ouvrage d'Artisanat (`qualitesDArtisanat`) qu'il n'a pas.
+   *  ADE II 04 l.109, l.113, l.150-183 */
+  poserDesQualites: nommerChamps(z.strictObject({ op: z.literal('poserDesQualites'), qualites: listeSansCle(z.array(qualityRefSchema).min(1)).optional(), auChoix: polariteSchema.optional() })
+    .refine((o) => (o.qualites === undefined) !== (o.auChoix === undefined), { message: 'poserDesQualites : exactement l’une de `qualites` ou `auChoix`.' }),
+  { op: { label: "opération" }, qualites: { label: "Qualités posées" }, auChoix: { label: "Qualité au choix" } }),
   /** `payerEnObjets` — paiement en objets du groupe, tout ou rien : `count` unités du trapping `objet` prises dans les
    *  inventaires des héros (`payerEnObjets`, `noyau/bourseFlow.ts`). */
   payerEnObjets: nommerChamps(z.strictObject({ op: z.literal('payerEnObjets'), objet: objetDonneSchema, count: z.number().int().min(1), portee: porteeDeCotisationSchema.optional() }), { op: { label: "opération"  }, objet: { label: "objet" }, count: { label: "nombre" }, ...metaDeLaCotisation }),
@@ -1281,6 +1286,11 @@ const DECLARATIONS_D_OPS = {
     bornes: nommerChamps(z.strictObject({ min: z.number().int().min(1), max: z.number().int().min(1) }), { min: { label: "mise minimale (CO)" }, max: { label: "mise maximale (CO)" } }).optional(),
   }).refine((o) => (o.mise === undefined) !== (o.bornes === undefined), { message: 'financerUneExpedition : exactement l’une de `mise` (posée par la composition) ou `bornes` (en donnée).' }),
   { op: { label: "opération" }, table: { label: "table", texte: { regime: "technique" } }, mise: { label: "mise (CO)" }, bornes: { label: "bornes de la mise" } }),
+  /** L'objet en jeu (`PorteurDuFlow.objet`) est repris au héros visé et attend (`EtatDeJeu.pendingOrders`) `pct` pour cent
+   *  du temps de création de son genre (`artefacts.json`, `semaines`), en semaines entières. ADE II 04 l.111 */
+  retarderLOuvrage: nommerChamps(z.strictObject({ op: z.literal('retarderLOuvrage'), pct: z.number().int().min(1) }), { op: { label: "opération" }, pct: { label: "retard (%)" } }),
+  /** L'objet en jeu (`PorteurDuFlow.objet`) est perdu pour le héros visé. ADE II 04 l.114-115 */
+  recommencerLOuvrage: nommerChamps(z.strictObject({ op: z.literal('recommencerLOuvrage') }), { op: { label: "opération" } }),
   /** Le héros visé rembourse `montant` sous de cuivre de la dette de son Entreprise, que la composition de l'Activité pose
    *  (`flowDeLActivite`) et que sa prise a payé : la dette diminuée, effacée soldée, le remboursement investi
    *  (`entrepriseRemboursee`). ADE3 07 l.15 ; ADE3 12 l.19 */
@@ -1915,6 +1925,8 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
   extraRollsPerStep: z.number().optional(),
   table: ref('table', undefined, 'tiree'),
   memoriser: enumNomme({ destinee: 'Destinée' }).optional(),
+  /** Un tirage tombé sur l'une des `rangees` se rejoue une fois, son modificateur augmenté de `mod`. ADE II 04 l.112 */
+  relance: nommerChamps(z.strictObject({ rangees: z.array(z.string()).min(1), mod: z.number() }), { rangees: { label: 'rangées relancées', texte: { regime: 'technique' } }, mod: { label: 'modificateur ajouté' } }).optional(),
 }), (lire) => {
   const catalogue = lire.catalogueLu('table');
   return (o, ctx) => {
@@ -1930,6 +1942,12 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
     if (o.memoriser && !issueDeTable(table)) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: 'La mémorisation exige une table avec un enjeu et des rangées identifiées.',
     });
+    if (o.relance && !issueDeTable(table)) ctx.addIssue({
+      code: 'custom', path: ['table', 'id'], message: 'La relance exige une table avec un enjeu et des rangées identifiées.',
+    });
+    for (const [i, id] of (o.relance?.rangees ?? []).entries()) if (!table.entries.some((r) => r.id === id)) ctx.addIssue({
+      code: 'custom', path: ['relance', 'rangees', i], message: `La table « ${o.table.id} » n’a pas de rangée « ${id} ».`,
+    });
   };
 }), {
   op: { label: 'opération' },
@@ -1938,6 +1956,7 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
   extraRollsPerStep: { label: 'jets supplémentaires par cran' },
   table: { label: 'table', texte: { regime: 'technique' } },
   memoriser: { label: 'Mémoriser le résultat' },
+  relance: { label: 'relance' },
 });
 
 const longueurDeZoneParDR = nommerChamps(z.strictObject({ every: z.number(), metersFormula: formulaSchema }), { every: { label: "intervalle" }, metersFormula: { label: "distance" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } });
@@ -2082,7 +2101,7 @@ const declarationsDOpsRecursives = <O, P, F, D, FS>(liens: LiensChampsDOps<O, P,
     bypass: armourBypassSchema.optional(),
     requiresWeapon: refs('apparence', { sousListe: RACINE_D_APPARENCE }).optional(),
     removeQualities: refs('quality').optional(),
-    removeType: z.enum(['atout', 'defaut']).optional(),
+    removeType: polariteSchema.optional(),
     suppressEnchants: z.boolean().optional(),
     passive: liens.passifs().optional(),
     onHitEffects: effetsDArmeDe(liens.declenche()).optional(),
@@ -3508,6 +3527,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   inversionDuJet: 'Inversion du jet d’intermède (une fois par interlude)',
   devoirsDuPouvoirLeves: 'Devoirs du rang levés (intermède)',
   financerUneExpedition: 'Expédition financée (intermède)',
+  retarderLOuvrage: 'Ouvrage achevé en retard (intermède)',
+  recommencerLOuvrage: 'Ouvrage perdu (intermède)',
   rembourser: 'Dette d’Entreprise remboursée (intermède)',
   interetMajore: 'Intérêt suivant de l’Entreprise majoré',
   entrepriseSaisie: 'Entreprise saisie par son créancier',

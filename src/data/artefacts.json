@@ -14,7 +14,11 @@
       "facteur": 50,
       "parCapacite": true
     },
-    "semaines": 8
+    "semaines": 8,
+    "categories": [
+      "melee",
+      "distance"
+    ]
   },
   {
     "id": "fleche",
@@ -30,7 +34,10 @@
       "facteur": 30
     },
     "semaines": 2,
-    "unites": 6
+    "unites": 6,
+    "categories": [
+      "ammunition"
+    ]
   },
   {
     "id": "armure",
@@ -47,7 +54,10 @@
       "facteur": 50,
       "parCapacite": true
     },
-    "semaines": 16
+    "semaines": 16,
+    "categories": [
+      "armor"
+    ]
   },
   {
     "id": "bouclier",
@@ -64,7 +74,8 @@
       "facteur": 50,
       "parCapacite": true
     },
-    "semaines": 16
+    "semaines": 16,
+    "shield": true
   },
   {
     "id": "parchemin",

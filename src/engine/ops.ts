@@ -69,7 +69,8 @@ import type {
 } from '../data/schemas/grammaire/mecanique';
 import { bypassedAP } from './armourBypass';
 import { bouclierQuiCompte, resolveQualities } from './qualities/dispatch';
-import { qualityInstance } from '../data/schemas/catalogue/objets';
+import { qualitesAuChoix } from './qualities/craftEconomy';
+import { fabricationAtoutQuality, qualityInstance } from '../data/schemas/catalogue/objets';
 import { dernierIndex, grantTrait, grantPsychTrait, memeTraitPsy, removeGrantedTrait, sameInstance, traitsAccordesPar } from './grantedTraits';
 import { caracDuCombattant, evaluer, referentDuLancer, resolveFormula, slBonus, valeurSansTirage } from './formule';
 import { choixDuTrait, tablesDuTirage, traitsOctroyes, type ChoixDuTrait } from './traitOctroye';
@@ -212,7 +213,17 @@ import { woundsFromHit } from './woundsCalc';
 import type { ChaosAlign, ExposureLevel } from './corruption';
 import { t } from '../i18n';
 import { applyActiveEffect, EFFET_DU_RABAIS_D_INTERMEDE } from './effetsActifs';
-import { champDuTirage, cleDeDe, desDeclaresDe, hauteurDeChute, modificateurDeTirage, nombreDeTirages, type DeDeclare } from './faitsDOp';
+import {
+  champDeLaRelance,
+  champDuTirage,
+  cleDeDe,
+  desDeclaresDe,
+  hauteurDeChute,
+  modificateurDeTirage,
+  nombreDeTirages,
+  seRelance,
+  type DeDeclare,
+} from './faitsDOp';
 import { nomDe } from './nom';
 import { varierLaReserve } from './talentEffects';
 
@@ -821,6 +832,9 @@ export interface OpsCtx {
   nomDIndividu?: NomDIndividu;
   /** EDOC 13 l.245. */
   onChoixDeTrait?: (cible: Combatant, op: Extract<GameOp, { op: 'grantTrait' }>, options: readonly ChoixDuTrait[], ctx: OpsCtx) => boolean;
+  /** Fait choisir à `cible` la Qualité que `poserDesQualites` pose sur l'objet en jeu, parmi les ids `options`.
+   *  ADE II 04 l.109, l.113 */
+  onChoixDeQualite?: (cible: Combatant, op: Extract<GameOp, { op: 'poserDesQualites' }>, options: readonly string[], ctx: OpsCtx) => boolean;
   /** Marqueur de RÉ-ENTRANCE `onOwnTestFailed` : posé sur le flowCtx des effets déclenchés par ce trigger
    *  (MSRC 16 — Crampes). Threadé jusqu'à un nœud Flow `test` (le FM de palier 2) routé en cascade : son
    *  étape est tamponnée `meta.noOwnTestFailed` pour que sa résolution NE ré-émette JAMAIS le trigger
@@ -1151,7 +1165,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'hull', 'crew'] as const;
  *  le nom des individus, le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onTestImpose', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onPoussee', 'onTeleportation', 'onChoixDeTrait', 'nomDIndividu', 'des'] as const;
+export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onTestImpose', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onPoussee', 'onTeleportation', 'onChoixDeTrait', 'onChoixDeQualite', 'nomDIndividu', 'des'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -1467,12 +1481,12 @@ interface RangeeTiree { id?: string; ops: GameOp[]; rolled: number }
 
 /** Développe une op `rollTable` en rangées tirées, sans rien appliquer : un jet par rangée rendue, tiré à la
  *  demande (l'appelant qui applique une rangée avant la suivante garde l'ordre des tirages de `rng`).
- *  VDM 03 l.698 ; MSRC 16 l.90 ; EDOC 13 l.276 */
+ *  VDM 03 l.698 ; MSRC 16 l.90 ; EDOC 13 l.276 ; ADE II 04 l.112 */
 export function* tirerLaTable(
   o: OpTable,
   ctx: Pick<OpsCtx, 'sl' | 'overcastDurationSteps' | 'chosenTableRolls' | 'catalogue'>,
   rng: RNG,
-  lireDe?: (i: number) => number,
+  lireDe?: (champ: ReturnType<typeof champDuTirage>) => number,
 ): Generator<RangeeTiree> {
   const catalogue = catalogueDu(ctx);
   const rows = rangeesDeLaTable(o, catalogue);
@@ -1480,9 +1494,13 @@ export function* tirerLaTable(
   const modifier = modificateurDeTirage(o, ctx);
   const times = nombreDeTirages(o, ctx);
   for (let i = 0; i < times; i++) {
-    const rolled = lireDe?.(i) ?? rollDice(de, rng);
-    const { id, ops } = findTableEntry(rows, rolled + modifier);
-    yield { ...(id !== undefined ? { id } : {}), ops, rolled };
+    const tirer = (champ: ReturnType<typeof champDuTirage>, mod: number) => {
+      const rolled = lireDe?.(champ) ?? rollDice(de, rng);
+      const { id, ops } = findTableEntry(rows, rolled + mod);
+      return { ...(id !== undefined ? { id } : {}), ops, rolled };
+    };
+    const tiree = tirer(champDuTirage(i), modifier);
+    yield 'relance' in o && o.relance && seRelance(o, tiree.id) ? tirer(champDeLaRelance(i), modifier + o.relance.mod) : tiree;
   }
 }
 
@@ -1933,8 +1951,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'poserDesQualites': {
         const objet = garanti(target.items?.find((it) => it.uid === ctx.objet), ctx.objet ?? o.op, 'objet en jeu');
+        const options = o.auChoix ? qualitesAuChoix(o.auChoix, objet, cat) : [];
+        if (options.length && ctx.onChoixDeQualite?.(target, o, options, ctx)) break;
         const lues = new Set(resolveQualities(objet, cat).map((r) => r.id));
-        const posees = o.qualites.filter((q) => {
+        const posees = (o.qualites ?? options.slice(0, 1).flatMap((id) => fabricationAtoutQuality(id, 1, cat))).filter((q) => {
           if (lues.has(q.id) && !entreeDe('qualities', q.id, cat)?.capabilities?.repetable) return false;
           lues.add(q.id);
           return true;
@@ -1942,7 +1962,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (!posees.length) break;
         objet.qualities = [...objet.qualities, ...posees.map(qualityInstance)];
         recomputeLoadout(target, cat);
-        appliquer({ op: o.op, qualites: posees }, undefined, objetTenu(objet));
+        appliquer({ op: o.op, qualites: objet.identified === false ? [] : posees }, undefined, objetTenu(objet)); // ADE II 04 l.154
         break;
       }
       case 'statusMod': {
@@ -2445,7 +2465,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'rollTable': {
         const declares = desDeclaresDe(o, target, ctx);
         const de = declares.length ? lecteurDe(iOp, declares) : undefined;
-        for (const r of tirerLaTable(o, ctx, rng, de && ((i) => de(champDuTirage(i))))) {
+        for (const r of tirerLaTable(o, ctx, rng, de)) {
           if (o.table && o.memoriser) {
             const rangee = garanti(r.id, o.table.id, 'rangée de Destinée');
             target.destinee = { nature: 'table', rangee };
@@ -2705,6 +2725,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'inversionDuJet':
       case 'devoirsDuPouvoirLeves':
       case 'financerUneExpedition':
+      case 'retarderLOuvrage':
+      case 'recommencerLOuvrage':
       case 'rembourser':
       case 'interetMajore':
       case 'entrepriseSaisie':

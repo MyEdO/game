@@ -16053,6 +16053,12 @@
       "page": 56,
       "note": "ADE II 04 l.152-183 (pp.56-57)"
     },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "particularites-et-maledictions"
+      }
+    },
     "entries": [
       {
         "min": 1,

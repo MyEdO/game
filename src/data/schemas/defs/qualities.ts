@@ -6,7 +6,7 @@ import { qualityRefSchema } from '../grammaire/reference';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { passifsDe, triggeredEffectSchema } from '../grammaire/mecanique';
-import { enumNomme, sangleDeBouclierSchema } from '../grammaire/valeurs';
+import { enumNomme, polariteSchema, sangleDeBouclierSchema } from '../grammaire/valeurs';
 import { affinerAvecCatalogues, refs } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 
@@ -144,7 +144,7 @@ const doc = document(
   famille,
   {
     /** LDB 60 l.9/l.40 ; LDB 62 l.217/l.309 ; LDB 63 l.68/l.80 */
-    polarite: z.enum(['atout', 'defaut']),
+    polarite: polariteSchema,
     /** Id de `qualitySubtypes.json` ; `null` = aucun sous-type. */
     subType: z.enum(['arme', 'armure', 'objet', 'particularite']).nullable(),
     effects: z.array(triggeredEffectSchema).optional(),
