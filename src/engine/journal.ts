@@ -579,6 +579,7 @@ export type RaisonDuRefus =
   | { motif: 'consommableSansEffet'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'doseDejaPrise'; qui: NomDeDonnee; objet: NomDeDonnee; periode: PeriodeDeDose }
   | { motif: 'objetNonPorte'; qui: NomDeDonnee; objet: NomDeDonnee }
+  | { motif: 'objetHorsDeLaMainPrincipale'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'objetEnRecharge'; objet: NomDeDonnee; heures: number }
   | { motif: 'consommableSansObjet'; qui: NomDeDonnee; objet: NomDeDonnee; sansObjet: RaisonSansObjet | FaitDeDureeDeMaladie }
   | { motif: 'prepDone' | 'allActed' | 'sceneHorsSituation' | 'roundJoue' | 'sceneResolue' | 'rallyHorsPhase' | 'rallyNobody' | 'aleaHorsRound' }

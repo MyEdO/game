@@ -2805,7 +2805,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const caster = actorIn(get(), pc.casterId);
         const spell = entreeDe('spells', pc.spellId, get().catalogue);
         if (!caster || !spell) return;
-        const eligibles = new Set(overcastTargetCandidates(get().scene, pool, caster, pc.targetId, spell, overcastSourceOf(spell), pc.overcast?.range ?? 0, spellSightOf(get), get().catalogue).map((c) => c.id));
+        const eligibles = new Set(overcastTargetCandidates(get().scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), get().catalogue).map((c) => c.id));
         const cap = extraTargetCapacity(overcastSourceOf(spell), pc.overcast?.targets ?? 0, spellTargetCount(spell, caster, get().catalogue), get().catalogue);
         const refus: RaisonDuRefus | null = ids.length > cap ? { motif: 'ciblesAuDela', cap }
           : new Set(ids).size < ids.length ? { motif: 'cibleRepetee' }

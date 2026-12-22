@@ -334,6 +334,7 @@ import {
   zdeDiameterMeters,
   formeDeLaZdE,
   porteeDeLaVisee,
+  facteurDesSorts,
   type FormeDeZdE,
   composantLie,
   prendUnComposant,
@@ -371,7 +372,6 @@ import {
 } from '../engine/magic';
 import {
   type OvercastAxis,
-  type OvercastSource,
   type OvercastSpell,
   overcastSourceOf,
   overcastDurationParts,
@@ -6559,7 +6559,7 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
   if (!s.battle || !caster.pos || !target.pos || caster.id === target.id) return null;
   const range = spell.breathAttack
     ? porteeEnCases(bonus(effectiveChar(caster, 'endurance', cat)) + 20, sceneMetresPerTile(s.scene))
-    : spellRangeTiles(spell.range, caster, sceneMetresPerTile(s.scene), cat);
+    : spellRangeTiles(spell, caster, sceneMetresPerTile(s.scene), cat);
   if (range != null && distanceDeCombat(s.scene, caster, target, cat) > range)
     return { reason: 'range', refus: { motif: 'sortHorsDePortee', sort: { id: spell.id }, portee: range } };
   if (castTargetSightBlocked(get, caster.pos, target))
@@ -7342,7 +7342,7 @@ export function aiOvercastPlan(
   const axes = castOvercastAxes(pc, spell, cat);
   const initiales = spellTargetCount(spell, caster, cat);
   const evalCtx = { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE };
-  const retenues = (r: number): Combatant[] => !axes.includes('targets') ? [] : overcastTargetCandidates(scene, pool, caster, pc.targetId, spell, source, r, sight, cat)
+  const retenues = (r: number): Combatant[] => !axes.includes('targets') ? [] : overcastTargetCandidates(scene, pool, caster, pc.targetId, spell, r, sight, cat)
     .filter((t) => spellActionValue(caster, spell, { kind: 'unit', subject: t }, evalCtx) > 0 && !priereFeraitPecher(caster, spell.id, t.id, cat))
     // Hors combat, sans position, l'écart est NaN : 0 garde l'ordre du groupe.
     .sort((a, b) => distanceDeCombat(scene, caster, a, cat) - distanceDeCombat(scene, caster, b, cat) || 0);
@@ -7371,12 +7371,11 @@ export function overcastTargetCandidates(
   targetId: string,
   spell: SpellData,
   // `rangeSteps` 0 = portée de base ; étendre la Portée élargit l'ensemble des cibles atteignables. LDB 47 ; LDB 41 ; LDB 42
-  source: OvercastSource,
   rangeSteps: number,
   sight: SpellSight | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): Combatant[] {
-  const range = effectiveSpellRangeTiles(spell.range, caster, source, rangeSteps, sceneMetresPerTile(scene), cat);
+  const range = effectiveSpellRangeTiles(spell, caster, rangeSteps, sceneMetresPerTile(scene), cat);
   const offensif = spellIsOffensive(spell, cat);
   const camp = campOf(offensif ? caster : (pool.find((m) => m.id === targetId) ?? caster));
   return pool.filter((m) => {
@@ -7573,9 +7572,10 @@ function appliquerLeContreSort(get: Get, set: SetFn, step: CascadeStep): void {
  *  LRCC 23 l.459-467. */
 function dureeDuLancer(get: Get, caster: Combatant, spell: SortJoue, sl: number, mult = 1, bonusRounds = 0): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'> {
   const base = spell.duration?.kind === 'rounds' ? resolveFormula(spell.duration.value, caster, battleRng(), undefined, undefined, undefined, undefined, undefined, { sl, drDIncantation: sl }, get().catalogue) : null;
-  if (base != null) return { defaultDurationRounds: base * mult + bonusRounds };
+  const facteur = mult * facteurDesSorts(caster, spell, 'duree', get().catalogue);
+  if (base != null) return { defaultDurationRounds: base * facteur + bonusRounds };
   const minutes = durationClockMinutes(spell.duration, caster, get().gameTime, sl, battleRng(), get().catalogue);
-  return minutes != null ? { defaultUntilTime: get().gameTime + minutes * mult } : {};
+  return minutes != null ? { defaultUntilTime: get().gameTime + minutes * facteur } : {};
 }
 
 /** L'identité DISSIPABLE d'un lancement, Sorts seulement, marquée sur ses ActiveEffect durables. Elle
@@ -8128,7 +8128,7 @@ export function applyCast(
         hitIds: targets.map((t) => t.id), bounce: 0,
         maxBounces: Math.max(0, resolveFormula(chainOp.maxBounces, caster, battleRng(), undefined, undefined, undefined, undefined, undefined, undefined, get().catalogue)),
         hopTiles: porteeEnCases(Math.max(0, resolveFormula(chainOp.hopMeters, caster, battleRng(), undefined, undefined, undefined, undefined, undefined, undefined, get().catalogue)), sceneMetresPerTile(get().scene)),
-        initialRange: spellRangeTiles(spell.range, caster, sceneMetresPerTile(get().scene), get().catalogue), res,
+        initialRange: spellRangeTiles(spell, caster, sceneMetresPerTile(get().scene), get().catalogue), res,
       }
       : undefined;
     // Sort offensif : lanceur vers la cible, cible vers le lanceur.

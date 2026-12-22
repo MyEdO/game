@@ -20,6 +20,7 @@ import {
   cleDeDose, consommableDe, consumableUntilTime, bakeConsumableFlow, doseDejaPrise, pouvoirDeLObjet, prendreLaDose, usageConsommeLObjet, type PeriodeDeDose,
 } from '../engine/consumables';
 import { decharger, rechargeA } from '../engine/recharge';
+import { objetAgissant } from '../engine/passifsDObjet';
 import type { Applique } from '../engine/faits';
 import { entiteDAction } from './combatLog';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -137,7 +138,7 @@ export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant
 }
 
 /** Refus de consommer `item` quand `hero` n'est pas en jeu (`refusHorsDuJeu`), quand il ne porte pas l'objet qui se porte
- *  (ADE II 04 l.467), quand le pouvoir de l'objet se recharge (`rechargeA`, ADE II 04 l.465-468), quand il en a déjà pris sa dose dans
+ *  (ADE II 04 l.467) ou ne tient pas en main principale celui qui l'exige (ADE II 04 l.442), quand le pouvoir de l'objet se recharge (`rechargeA`, ADE II 04 l.465-468), quand il en a déjà pris sa dose dans
  *  la période en cours (LDB 72 l.22-30), quand son Flow ne lui poserait rien (ses conditions jugées sur lui), ou quand
  *  son effet réussi n'aurait rien à lui changer (`reussiteSansObjet`, jugée avant le Test au boire) : l'objet n'est pas
  *  perdu pour rien. Verdict UNIQUE d'`utiliserLObjet` et de son offre (`gestesDeLObjet`), avant toute consommation.
@@ -146,6 +147,7 @@ export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: I
   const horsDuJeu = refusHorsDuJeu(s, hero);
   if (horsDuJeu) return horsDuJeu;
   if (isWearable(item, catalogueDu(s)) && !item.equipped) return { motif: 'objetNonPorte', qui: nomDe(hero), objet: dataLabel(item.label) };
+  if (item.enMainPrincipale && !objetAgissant(hero, item)) return { motif: 'objetHorsDeLaMainPrincipale', qui: nomDe(hero), objet: dataLabel(item.label) };
   const pouvoir = pouvoirDeLObjet(item, objetDuNarratif(s.campaignNarratif, catalogueDu(s)));
   const prete = pouvoir && rechargeA(item, pouvoir, s.gameTime);
   if (prete != null) return { motif: 'objetEnRecharge', objet: dataLabel(item.label), heures: Math.ceil((prete - s.gameTime) / 60) };

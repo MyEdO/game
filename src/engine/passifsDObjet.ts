@@ -7,14 +7,19 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { OpPassive } from './ops';
 import { resolveQualities } from './qualities/dispatch';
-import type { EffectSource, ItemInstance } from './types';
+import type { EffectSource, ItemInstance, Main } from './types';
 import { isHeld } from './weaponLoad';
 
 /** Ce que porte un porteur : ses objets, et les armes de son set actif, qui disent lesquels il tient (`isHeld`). */
 export interface PorteurDObjets {
   items?: readonly ItemInstance[];
-  weapons?: readonly { uid?: string }[];
+  weapons?: readonly { uid?: string; hand?: Main }[];
 }
+
+/** `it` agit-il sur son porteur : porté ou tenu, ou tenu en main principale quand sa fiche l'exige (`enMainPrincipale`).
+ *  ADE II 04 l.442 */
+export const objetAgissant = (c: PorteurDObjets, it: Pick<ItemInstance, 'uid' | 'equipped' | 'enMainPrincipale'>): boolean =>
+  (it.enMainPrincipale ? (c.weapons ?? []).some((w) => w.uid === it.uid && w.hand === 'main') : isHeld(c, it));
 
 /** Les ops passives d'une source d'un objet : `objet` est l'objet donneur, `src` sa fiche ou sa Qualité. */
 export interface PassifsDObjet {
@@ -25,7 +30,7 @@ export interface PassifsDObjet {
 
 /** Les passifs de fiche des objets portés ou tenus de `c`, un par objet du catalogue. */
 export const passifsDeFicheDesObjets = (c: PorteurDObjets): PassifsDObjet[] =>
-  (c.items ?? []).flatMap((objet) => (objet.trappingId && objet.passive?.length && isHeld(c, objet)
+  (c.items ?? []).flatMap((objet) => (objet.trappingId && objet.passive?.length && objetAgissant(c, objet)
     ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.passive }] : []));
 
 /** Les passifs des Qualités des objets portés ou tenus de `c`, chaque Qualité une fois. LDB 60 l.54 ; CRB 084 l.47 ;

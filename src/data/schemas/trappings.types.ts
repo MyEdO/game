@@ -206,6 +206,8 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   dose?: PeriodeDeDose;
   /** Usages de l'objet par période, comptés sur l'exemplaire (`engine/recharge.ts`). ADE II 04 l.465-468 */
   recharge?: Recharge;
+  /** L'objet n'agit que tenu en main principale (`objetAgissant`). ADE II 04 l.442 */
+  enMainPrincipale?: true;
   /** Contenant (LDB 64) : capacité de rangement (« Contenu », en Enc). Sacs/sacoches/sac à dos. */
   container?: { capacity: number };
   /** NI d'énergie magique qu'UN GRAMME de cet objet apporte à un Test d'Incantation/Focalisation en

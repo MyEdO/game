@@ -302,6 +302,8 @@ const doc = document(
     reutilisable: z.literal(true).optional(),
     /** ADE II 04 l.465-468 */
     recharge: rechargeSchema.optional(),
+    /** ADE II 04 l.442 */
+    enMainPrincipale: z.literal(true).optional(),
     container: contenantSchema.optional(),
     /** VDM 02 l.165 */
     niPerGram: z.number().optional(),
@@ -408,6 +410,7 @@ const doc = document(
     },
     dose: { label: 'Dose', hint: 'Période au cours de laquelle un même buveur ne prend qu’une dose de l’objet' },
     reutilisable: { label: 'Réutilisable', hint: 'L’usage ne consomme pas l’objet : il reste à son porteur (outil, nécessaire)' },
+    enMainPrincipale: { label: 'Tenu en main principale', hint: 'L’objet n’agit que tenu en main principale' },
     recharge: { label: 'Recharge', hint: 'Usages de l’objet par période, comptés sur chaque exemplaire : l’usage ne le consomme pas' },
     container: { label: 'Capacité de contenant', hint: 'Quantité que l’objet peut ranger' },
     niPerGram: {

@@ -279,6 +279,7 @@ export const CLES_INTRINSEQUES_D_OBJET = {
   niPerGram: false,
   niConsumedPerDR: false,
   passive: false,
+  enMainPrincipale: false,
   prosthesisTraining: false,
   capabilities: true,
   improvised: false,

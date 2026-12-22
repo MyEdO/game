@@ -46,7 +46,7 @@ import { advantageModLine, type IncidentDuCoup, type ModLine, type ToucheDuCoup 
 import { testStatePenalty } from './conditions';
 import { t } from '../i18n';
 import { nomDe } from './nom';
-import { resolveFormula, skillDRBonus, offTerrainTestDR } from './ops';
+import { resolveFormula, skillDRBonus, offTerrainTestDR, type OpPassive } from './ops';
 import { valeurSansTirage } from './formule';
 import type { SpellRange, SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
@@ -603,8 +603,7 @@ export function formeDeLaZdE(
     case 'ligne-largeur': {
       const range = spell.range;
       if (range?.kind !== 'distance') return null;
-      const baseM = valeurSansTirage(range.value, caster, cat) * (range.unit === 'km' ? 1000 : 1);
-      return formeDeLigne(m, effectiveRangeMetres(overcastSourceOf(spell), baseM, paliers.range, cat), metresPerTile);
+      return formeDeLigne(m, effectiveRangeMetres(overcastSourceOf(spell), porteeInitialeEnMetres(spell, range, caster, cat), paliers.range, cat), metresPerTile);
     }
   }
 }
@@ -616,19 +615,24 @@ export function porteeDeLaVisee(
   forme: FormeDeZdE | null, spell: { range?: SpellRange | null; family?: string }, caster: Combatant, pasDePortee: number, metresPerTile: number,
   cat: Catalogue = catalogueDuProcessus(),
 ): number | null {
-  return forme?.kind === 'ligne' ? forme.longueur : effectiveSpellRangeTiles(spell.range, caster, overcastSourceOf(spell), pasDePortee, metresPerTile, cat);
+  return forme?.kind === 'ligne' ? forme.longueur : effectiveSpellRangeTiles(spell, caster, pasDePortee, metresPerTile, cat);
 }
+
+/** Portée initiale en mètres du Sort de Portée chiffrée `range`, multipliée par ce que porte son lanceur. ADE II 04 l.448 */
+const porteeInitialeEnMetres = (spell: { family?: string }, range: SpellRange & { kind: 'distance' }, caster: Combatant, cat: Catalogue): number =>
+  valeurSansTirage(range.value, caster, cat) * (range.unit === 'km' ? 1000 : 1) * facteurDesSorts(caster, spell, 'portee', cat);
 
 /**
  * Portée d'un sort en CASES à l'échelle `metresPerTile` depuis la portée STRUCTURÉE : `self` → 0, `touch` → 1,
  * `distance` → `casesDansLaPortee` (km ×1000). Null = non chiffrable (`special`/absente). Zéro parsing.
  */
-export function spellRangeTiles(range: SpellRange | null | undefined, caster: Combatant, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): number | null {
+export function spellRangeTiles(spell: { range?: SpellRange | null; family?: string }, caster: Combatant, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): number | null {
+  const { range } = spell;
   if (!range) return null;
   switch (range.kind) {
     case 'self': return 0;
     case 'touch': return 1;
-    case 'distance': return casesDansLaPortee(valeurSansTirage(range.value, caster, cat) * (range.unit === 'km' ? 1000 : 1), metresPerTile);
+    case 'distance': return casesDansLaPortee(porteeInitialeEnMetres(spell, range, caster, cat), metresPerTile);
     case 'special': return null;
   }
 }
@@ -637,12 +641,13 @@ export function spellRangeTiles(range: SpellRange | null | undefined, caster: Co
  *  (×initial arcane/miracle, +6 m fixe bénédiction) et — RAW Bénédiction (LDB 41 l.27 : Guérison touchée
  *  → 6 m / 12 m) — une portée Contact (0 m → +6 m/pas). « Vous »/« Spécial », et le Contact d'un Sort/
  *  Miracle, ne s'étendent pas (LDB 47 « Contact ne peut pas être étendu » ; LDB 42 « Vous » non augmentable). */
-export function effectiveSpellRangeTiles(range: SpellRange | null | undefined, caster: Combatant, source: OvercastSource, steps: number, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): number | null {
-  if (!range || steps <= 0 || range.kind === 'self' || range.kind === 'special') return spellRangeTiles(range, caster, metresPerTile, cat);
+export function effectiveSpellRangeTiles(spell: { range?: SpellRange | null; family?: string }, caster: Combatant, steps: number, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): number | null {
+  const { range } = spell;
+  const source = overcastSourceOf(spell);
+  if (!range || steps <= 0 || range.kind === 'self' || range.kind === 'special') return spellRangeTiles(spell, caster, metresPerTile, cat);
   if (range.kind === 'touch')
     return source === 'blessing' ? casesDansLaPortee(effectiveRangeMetres('blessing', 0, steps, cat), metresPerTile) : 1;
-  const baseM = valeurSansTirage(range.value, caster, cat) * (range.unit === 'km' ? 1000 : 1);
-  return casesDansLaPortee(effectiveRangeMetres(source, baseM, steps, cat), metresPerTile);
+  return casesDansLaPortee(effectiveRangeMetres(source, porteeInitialeEnMetres(spell, range, caster, cat), steps, cat), metresPerTile);
 }
 
 /** Nombre de cibles INITIAL d'un sort (la valeur « Cible » résolue), 1 par défaut. Base de la capacité
@@ -820,6 +825,12 @@ function niDuSort(spell: SpellLike, env: MagicEnvironment, niMods: readonly Cast
 /** Les modificateurs de NI que porte `c` (op passive `castingNumberMod`). VDM 12 l.48 */
 const niModsDuPorteur = (c: Combatant, cat: Catalogue): CastingNumberMod[] =>
   passiveMods(c, cat).flatMap(({ op }) => (op.op === 'castingNumberMod' ? [op.modificateur] : []));
+
+/** Ce dont `caster` multiplie l'`axe` de son Sort `spell` (op passive `multiplieLesSorts`), 1 sans multiplicateur ou pour
+ *  une Prière. ADE II 04 l.442, l.448 */
+export const facteurDesSorts = (caster: Combatant, spell: { family?: string }, axe: Extract<OpPassive, { op: 'multiplieLesSorts' }>['axe'], cat: Catalogue): number =>
+  overcastSourceOf(spell) !== 'arcane' ? 1
+    : passiveMods(caster, cat).reduce((f, { op }) => (op.op === 'multiplieLesSorts' && op.axe === axe ? f * op.facteur : f), 1);
 
 /**
  * Famille de Test servie par `withCastTestDRMods` :

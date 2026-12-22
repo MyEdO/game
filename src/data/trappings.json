@@ -21503,6 +21503,126 @@
     "maison": "VDM 12 l.46 : le bâton attire « les Vents de Magie que le lanceur de sorts utilise » ; lecture maison révisable : un bâton sans Domaine nommé suit celui de son porteur. VDM 12 l.50 : le bâton qui attire Dhar est source d’Exposition Mineure ; lecture maison révisable (ADE II 04 l.430-432) : celui de la Nécromancie, de la Démonologie ou de la Magie du Chaos, pas celui de la Sorcellerie, qui puise dans tous les Vents."
   },
   {
+    "id": "baguette-de-jade",
+    "type": "trappings",
+    "label": "Baguette de jade",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "improvised": true,
+    "enc": 0,
+    "availability": null,
+    "reach": "Variable",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "inoffensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-baguettes",
+          "secOcc": 1,
+          "row": "01–32",
+          "col": "Capacité",
+          "sum": "36e953bb4f12d182"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.448"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "enMainPrincipale": true,
+    "passive": [
+      {
+        "op": "multiplieLesSorts",
+        "axe": "portee",
+        "facteur": 2
+      }
+    ],
+    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31)."
+  },
+  {
+    "id": "baguette-de-jais",
+    "type": "trappings",
+    "label": "Baguette de jais",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "improvised": true,
+    "enc": 0,
+    "availability": null,
+    "reach": "Variable",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "inoffensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-baguettes",
+          "secOcc": 1,
+          "row": "33–52",
+          "col": "Capacité",
+          "sum": "8e84e24dedffd2c6"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.449"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "enMainPrincipale": true,
+    "passive": [
+      {
+        "op": "multiplieLesSorts",
+        "axe": "duree",
+        "facteur": 2
+      }
+    ],
+    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31)."
+  },
+  {
     "id": "parchemin-de-sort",
     "type": "trappings",
     "label": "Parchemin de sort",
