@@ -107,12 +107,12 @@ describe('créer pas à pas', () => {
     const a = atelier();
     a.creer('pnj');
     a.abandonner();
-    a.creer('pnj');
-    a.achever();
-    expect(gardes()).toHaveLength(1);
-    a.creer('pnj');
-    a.achever();
-    expect(gardes()).toHaveLength(2);
+    for (const n of [1, 2]) {
+      a.creer('pnj');
+      a.achever();
+      expect(gardes()).toHaveLength(n);
+      expect(a.dit()).toBe(`${enCours().entite.label} est gardé dans Mes PNJ.`);
+    }
   });
 });
 
@@ -152,6 +152,24 @@ describe('reprendre pas à pas', () => {
     expect({ ...p, brouillon: undefined }).toEqual({ ...avant, entite: { ...avant.entite, appearance: { ...avant.entite.appearance, sex: sexe } }, brouillon: undefined });
     expect([p.brouillon!.apparence.sex, p.brouillon!.seed]).toEqual([sexe, GRAINE_TENUE]);
     expect(gardes()).toEqual([p]);
+  });
+
+  it('le PNJ qu’on vient de garder se remplace ; un autre gardé sous son id reste', () => {
+    const a = atelier();
+    const engager = () => {
+      a.creer('reprise');
+      a.aLaPage('presentation');
+      a.cliquer(a.$('.creation [data-id="engager"]'));
+    };
+    presser(a.racine, 'garder');
+    const [profil] = gardes();
+    presser(a.racine, 'mode', 'heros');
+    engager();
+    expect([gardes().length, gardes()[0]]).toEqual([2, profil]);
+    presser(a.racine, 'auHasard');
+    presser(a.racine, 'garder');
+    engager();
+    expect(gardes()).toHaveLength(3);
   });
 
   it('engagé sans rien changer, il reste le même, sa divinité comprise', () => {

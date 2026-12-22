@@ -166,6 +166,7 @@ export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 export type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 export { champsDeChoix } from '../data/schemas/grammaire/choixDeCreation';
+export { quantiteImprimee } from '../data/schemas/grammaire/ficheDeHeros';
 export { parserSousCatalogue } from '../data/schemas/catalogue/references';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export type { SujetDuJet } from '../data/schemas/grammaire/mecanique';

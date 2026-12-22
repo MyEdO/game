@@ -63,6 +63,7 @@ import {
   emplacementsOuverts,
   libelleDeLaValeur,
   porteurDuProfil,
+  quantiteImprimee,
   quotasDesGabarits,
   refusDesGabarits,
   valeursDeLEmplacement,
@@ -303,8 +304,8 @@ const caracteristiquesDecalees = (tenus: FicheDeHeros['charAdvances'], de: Fiche
   tableTotale(CHAR_KEYS, (k) => decale(tenus[k], de[k], vers[k]));
 
 /** Les entrées de `tenus` changées de l'écart de `de` à `vers`, chacune à sa clé `cle` et à son nombre `n` (`poser`) :
- *  gardée à un nombre positif, ou à zéro (`zeroGarde`) si `vers` la tient, ou si `tenus` la tient sans que `de` la
- *  tienne. */
+ *  gardée à un nombre positif, ou à zéro (`zeroGarde`) si `vers` la tient sans que `tenus` l'ait retirée de `de`, ou si
+ *  `tenus` la tient sans que `de` la tienne. */
 function decalees<T>(tenus: readonly T[], de: readonly T[], vers: readonly T[], cle: (x: T) => string, n: (x: T) => number, poser: (x: T, k: number) => T, zeroGarde = false): T[] {
   const dans = (l: readonly T[], k: string) => l.find((x) => cle(x) === k);
   const toutes = new Map<string, T>();
@@ -312,38 +313,45 @@ function decalees<T>(tenus: readonly T[], de: readonly T[], vers: readonly T[], 
   return [...toutes].flatMap(([k, x]) => {
     const [t, a, b] = [dans(tenus, k), dans(de, k), dans(vers, k)];
     const v = decale(t && n(t), a && n(a), b && n(b));
-    return v > 0 || (zeroGarde && (b || (t && !a))) ? [n(x) === v ? x : poser(x, v)] : [];
+    return v > 0 || (zeroGarde && ((b && (t || !a)) || (t && !a))) ? [n(x) === v ? x : poser(x, v)] : [];
   });
 }
 
 /** `ent` créé façon PJ dont la fiche suit le brouillon passé de `avant` à `apres`, chacun sous sa divinité : chaque
  *  valeur que le brouillon décide changée de l'écart des deux fiches (`ficheALaDivinite`), ce que l'auteur y a écrit
- *  gardé ; d'une autre espèce ou d'une autre première carrière, sa fiche refaite (`faconPJ`), la carrière neuve à son
- *  Niveau 1. Son importance suit `apres` (`selonSonImportance`). Lève si une fiche se refuse. MyEdO/game#5815 ;
- *  MyEdO/game#7427 */
+ *  gardé, chaque Talent au plus à son Maxi (`auRangDuTalent`, LDB 10 l.18) ; d'une autre espèce ou d'une autre première
+ *  carrière, sa fiche refaite (`faconPJ`) : la carrière neuve au Niveau que son parcours lui tenait, sinon au Niveau 1,
+ *  puis les suivantes ouvertes à l'espèce (`carrieresOuvertes`). Son importance suit `apres` (`selonSonImportance`). Lève
+ *  si une fiche se refuse. MyEdO/game#5815 ; MyEdO/game#7427 */
 export function selonLeBrouillon(ent: SceneEntity, avant: BrouillonSuivi, apres: BrouillonSuivi): SceneEntity {
   const heros = ent.heros!;
   const { speciesId, careerId } = apres.brouillon;
   if (avant.brouillon.speciesId !== speciesId || avant.brouillon.careerId !== careerId) {
     const [premiere, ...suivantes] = Object.entries(heros.carrieres);
-    return faconPJ(ent, apres, Object.fromEntries([premiere[0] === careerId ? premiere : [careerId, 1], ...suivantes]));
+    const ouvertes = carrieresOuvertes(speciesId, false);
+    const gardees = suivantes.filter(([id]) => id === careerId || ouvertes.some((c) => c.id === id));
+    return faconPJ(ent, apres, Object.fromEntries([premiere[0] === careerId ? premiere : [careerId, 1], ...gardees]));
   }
   const [a, b] = [avant, apres].map((s) => ficheALaDivinite(s.brouillon, heros.carrieres, s.divinite));
   const designation = (x: { id: string; spec?: string }) => refKey(x.id, x.spec);
   const { variante: tenue, ...reste } = heros;
   const variante = JSON.stringify(a.variante) === JSON.stringify(b.variante) ? tenue : b.variante;
-  return selonSonImportance({ ...ent, heros: {
+  const talents = decalees(heros.talents, a.talents, b.talents, designation, (x) => x.times ?? 1, ({ times: _t, ...x }, k) => (k > 1 ? { ...x, times: k } : x));
+  const suivi = selonSonImportance({ ...ent, heros: {
     ...reste,
+    talents,
     initiales: caracteristiquesDecalees(heros.initiales, a.initiales, b.initiales),
     charAdvances: Object.fromEntries(Object.entries(caracteristiquesDecalees(heros.charAdvances, a.charAdvances, b.charAdvances)).filter(([, n]) => n)),
     skills: decalees(heros.skills, a.skills, b.skills, designation, (x) => x.advances, (x, advances) => ({ ...x, advances }), true),
-    talents: decalees(heros.talents, a.talents, b.talents, designation, (x) => x.times ?? 1, ({ times: _t, ...x }, k) => (k > 1 ? { ...x, times: k } : x)),
-    trappings: decalees(heros.trappings, a.trappings, b.trappings, (x) => JSON.stringify('text' in x ? [x.text] : [x.id, x.spec, x.qualities]), (x) => (x.count && 'fixed' in x.count ? x.count.fixed : 1), ({ count: _c, ...x }, k) => (k > 1 ? { ...x, count: { fixed: k } } : x)),
+    trappings: decalees(heros.trappings, a.trappings, b.trappings, (x) => JSON.stringify('text' in x ? [x.text] : [x.id, x.spec, x.qualities]), (x) => quantiteImprimee(x.count), ({ count: _c, ...x }, k) => (k > 1 ? { ...x, count: { fixed: k } } : x)),
     spells: decalees(heros.spells, a.spells, b.spells, String, () => 1, (x) => x),
     fate: decale(heros.fate, a.fate, b.fate),
     resilience: decale(heros.resilience, a.resilience, b.resilience),
     ...(variante ? { variante } : {}),
   } }, apres.brouillon);
+  if (!fautesDuPersonnage(suivi).length) return suivi;
+  const sansTalent: SceneEntity = { ...suivi, heros: { ...suivi.heros!, talents: [] } };
+  return talents.reduce((x, { times, ...ref }) => auRangDuTalent(x, ref, times ?? 1), sansTalent);
 }
 
 /** La divinité du brouillon suivi `s` : celle de son Talent de carrière (`diviniteDuTalentDeCarriere`), ou la sienne. */
@@ -891,13 +899,16 @@ export function talentsDuPersonnage(ent: SceneEntity): TalentDuPersonnage[] {
   });
 }
 
-/** `ent`, hors statbloc, où le Talent `ref` est pris `demande` fois, au plus son Maxi (LDB 10 l.18) : écrit à sa fiche de héros ou en Talent d'auteur
- *  par-dessus son profil (LDB 10 l.9) ; à 0, retiré de ce que l'auteur écrit. MyEdO/game#5815 */
+/** `ent`, hors statbloc, où le Talent `ref` est pris `demande` fois, au plus son Maxi (LDB 10 l.18), que les
+ *  spécialisations d'un Talent se partagent sur une fiche de héros, sauf celles d'un Domaine (`grantsArcaneDomain`) : écrit
+ *  à sa fiche de héros ou en Talent d'auteur par-dessus son profil (LDB 10 l.9) ; à 0, retiré de ce que l'auteur écrit. MyEdO/game#5815 */
 export function auRangDuTalent(ent: SceneEntity, ref: { id: string; spec?: string }, demande: number): SceneEntity {
   const ecrits = talentsEcrits(ent);
   const c = ficheEditee(ent, NARRATIF, catalogue());
   const max = c && talentMaxById(c, ref.id, ref.spec, catalogue());
-  const rang = max == null ? demande : Math.min(demande, max);
+  const parDomaine = entreeDe('talents', ref.id, catalogue())?.grantsArcaneDomain;
+  const autres = ent.heros && !parDomaine ? ecrits.filter((t) => t.id === ref.id && !memeRef(t, ref)).reduce((n, t) => n + (t.times ?? 1), 0) : 0;
+  const rang = max == null ? demande : Math.min(demande, max - autres);
   if (rang <= 0) return auxTalentsEcrits(ent, ecrits.filter((t) => !memeRef(t, ref)));
   return auxTalentsEcrits(ent, ecrits.some((t) => memeRef(t, ref)) ? ecrits.map((t) => (memeRef(t, ref) ? { ...ref, times: rang } : t)) : [...ecrits, { ...ref, times: rang }]);
 }

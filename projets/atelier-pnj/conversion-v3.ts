@@ -1,13 +1,23 @@
 /** Le convertisseur du document de l'Atelier des PNJ de la version 3, où un PNJ créé façon PJ garde les choix d'espèce et
  *  le Talent de carrière de son brouillon, en document brut de la version 4, où il garde ce brouillon entier et sa
- *  divinité : appelé par la lecture du document (`lireLeDocument`), qui juge le brouillon rebâti. Des choix illisibles ou
- *  qui ne rebâtissent aucun brouillon laissent le PNJ sans lui, et c'est dit (`brouillonPerdu`). Né avec son Destin et sa
- *  Résilience, il reste important. LDB 18 l.46
+ *  divinité : appelé par la lecture du document (`lireLeDocument`), qui juge le brouillon rebâti. Des choix illisibles, qui
+ *  ne rebâtissent aucun brouillon, ou dont la graine tire d'autres Initiales que celles de la fiche, laissent le PNJ sans lui,
+ *  et c'est dit (`brouillonPerdu`). Né avec son Destin et sa Résilience, il devient important. LDB 17 l.9 ; LDB 18 l.46
  *  À retirer le 2027-06-03. MyEdO/game#7427 */
 import { z } from 'zod';
 import { estObjet } from '../../src/lib/objet.mjs';
 import { champsDeChoix, parserSousCatalogue } from '../../src/noyau';
-import { brouillonDuPJ, catalogue, fautesDuPersonnage, leve, suiviALaDivinite, type BrouillonSuivi, type SceneEntity } from './atelier';
+import {
+  brouillonDuPJ,
+  catalogue,
+  CHAR_KEYS,
+  fautesDuPersonnage,
+  ficheALaDivinite,
+  leve,
+  suiviALaDivinite,
+  type BrouillonSuivi,
+  type SceneEntity,
+} from './atelier';
 import { brouillonPerdu, FORMAT, type Conversion } from './mesPnj';
 
 /** La clé du document de la version 3 au stockage du navigateur. */
@@ -57,7 +67,16 @@ export function convertirLeDocumentV3(brut: unknown): Conversion {
     const lu = parserSousCatalogue(choixSchema, choix, catalogue());
     if (!lu.success) return perdu(null);
     try {
-      return { ...enveloppe, ...brouillonRepris(ent.heros, lu.data) };
+      const suivi = brouillonRepris(ent.heros, lu.data);
+      // La version 3 n'écrivait pas aux Initiales le bonus d'un Talent d'espèce choisi après coup : celles de sa graine nue valent aussi.
+      const { species, carrieres, initiales } = ent.heros;
+      const nu = brouillonDuPJ(species.id, suivi.brouillon.careerId, lu.data.seed, { important: true });
+      const deSaGraine = [suivi.brouillon, nu].some((d) => {
+        const tirees = ficheALaDivinite(d, carrieres, suivi.divinite).initiales;
+        return CHAR_KEYS.every((k) => tirees[k] === initiales[k]);
+      });
+      if (!deSaGraine) return perdu('il a été tiré à nouveau depuis');
+      return { ...enveloppe, ...suivi };
     } catch {
       return perdu(null);
     }

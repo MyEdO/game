@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 /** Le convertisseur du document de la version 3 (MyEdO/game#7427) : au chargement de ses clés comme à l'import, les choix
- *  du brouillon d'un PNJ créé façon PJ deviennent son brouillon entier, sa fiche inchangée, lui important (LDB 18 l.46) ; des choix abîmés laissent le
+ *  du brouillon d'un PNJ créé façon PJ deviennent son brouillon entier, sa fiche inchangée, lui important (LDB 17 l.9 ; LDB 18 l.46) ; des choix abîmés laissent le
  *  PNJ sans brouillon, et c'est dit ; un document de la version 2 y passe par la version 3. */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { careersForSpecies, especesOffertes, newDraft, refusDuBrouillon } from '../../../src/noyau';
-import { brouillonDuPJ, faconPJ, ficheALaDivinite, personnageDuProfil, profilsDuBestiaire, type SceneEntity } from '../atelier';
+import { apresLeGeste, careersForSpecies, especesOffertes, newDraft, refusDuBrouillon, rubriquesDeLaPage } from '../../../src/noyau';
+import { brouillonDuPJ, faconPJ, ficheALaDivinite, personnageDuProfil, profilsDuBestiaire, type CreatorDraft, type SceneEntity } from '../atelier';
 import { CLE_DU_PNJ_EN_COURS_V2, CLE_DU_STOCKAGE_V2 } from '../conversion-v2';
 import { CLE_DU_PNJ_EN_COURS_V3, CLE_DU_STOCKAGE_V3 } from '../conversion-v3';
 import { chargerLePnjEnCours, chargerMesPnj, CLE_DU_PNJ_EN_COURS, CLE_DU_STOCKAGE, FORMAT, lireLeDocument } from '../mesPnj';
@@ -54,6 +54,26 @@ describe('le document de la version 3', () => {
     expect([lu.refus, lu.pnj[0].entite, !!lu.pnj[0].brouillon]).toEqual([[], CONVERTIE, true]);
     expect(lu.rencontres[0].scene.entities.filter((x) => x.heros).map((x) => 'important' in x)).toEqual([false]);
     expect(lu.rencontres.map((r) => [r.nom, r.scene.encounters.find((x) => x.id === r.combat)!.members!.length])).toEqual([['Embuscade', 1]]);
+  });
+
+  it('des Talents relancés ont remplacé la graine : le brouillon rebâti a d’autres Initiales, il est perdu et c’est dit', () => {
+    const relance = { ...CHOIX, seed: CHOIX.seed + 1 };
+    expect(brouillonDuPJ(ESPECE, CARRIERE, relance.seed).charFaces).not.toEqual(D.charFaces);
+    expect(lireLeDocument(documentDe(3, relance))).toEqual({
+      pnj: [{ entite: CONVERTIE }], rencontres: [], refus: ['Ancien : sa création pas à pas ne se reprend pas (il a été tiré à nouveau depuis).'],
+    });
+  });
+
+  it('un Talent d’espèce choisi après coup, sans son bonus aux Initiales de la fiche, garde le brouillon', () => {
+    const fiche = (d: CreatorDraft) => ficheALaDivinite(d, { [CARRIERE]: 2 }, undefined);
+    const choisi = rubriquesDeLaPage(D, 'skills.talents', {}, cat)
+      .flatMap((r) => (r.genre === 'choix' && r.id.startsWith('option/') ? r.options.filter((o) => !o.choisie && !o.refus).map((o) => apresLeGeste(D, o.geste, cat)) : []))
+      .find((d) => refusDuBrouillon(d, cat) === null && JSON.stringify(fiche(d).initiales) !== JSON.stringify(fiche(D).initiales))!;
+    const entite = { ...ENTITE, heros: { ...fiche(choisi), initiales: fiche(D).initiales } };
+    const choix = { ...CHOIX, speciesSkillAdvances: { plus5: D.speciesPlus5, plus3: D.speciesPlus3 }, speciesTalentChoices: choisi.speciesTalentChoices };
+    const lu = lireLeDocument(JSON.stringify({ format: FORMAT, version: 3, pnj: [{ entite, brouillon: choix }], rencontres: [] }));
+    if ('erreur' in lu) throw new Error(lu.erreur);
+    expect([lu.refus, lu.pnj[0].brouillon?.speciesTalentChoices, lu.pnj[0].entite.heros]).toEqual([[], choisi.speciesTalentChoices, entite.heros]);
   });
 
   it('sans choix, un PNJ façon PJ devient important, un autre reste tel quel', () => {

@@ -10,15 +10,17 @@ import { areneDuCombat, RENCONTRE_DE_L_ARENE } from '../../src/hote/combat';
 import { brouillonALaForme } from '../../src/hote/brouillonEcrit';
 import { stockageWeb } from '../../src/hote/stockageWeb';
 import { lireLeTexte, retirerLaCle } from '../../src/lib/stockage';
-import { etatCivilDuBrouillon, refusDeLEdition, refusDit, refusDuBrouillon } from '../../src/noyau';
+import { etatCivilDuBrouillon, refusDeLEdition, refusDit, refusDuBrouillon, toBrass } from '../../src/noyau';
 import {
   aLaBourse,
   auNomFixe,
+  bourseDuPersonnage,
+  carrieresOuvertes,
   catalogue,
   duSexe,
   fauteLisible,
   fautesDuPersonnage,
-  ficheALaDivinite,
+  libelleDe,
   nomme,
   parseSceneDeProjet,
   physiqueEnUneLigne,
@@ -76,27 +78,29 @@ export interface Lecture { pnj: PnjGarde[]; rencontres: RencontreGardee[]; refus
 /** Le refus d'un export de l'atelier d'origine. */
 export const REFUS_DE_LA_VERSION_1 = 'export de l’ancien atelier : passez-le d’abord par Convertir un export v1';
 
-/** Ce que l'atelier dit du brouillon de `ent` qui ne se reprend pas, pour la raison `raison`, `null` s'il est illisible.
- *  MyEdO/game#7427 */
+/** Ce que l'atelier dit du brouillon de `ent` qui ne se reprend pas, pour la raison `raison`, sans son point final,
+ *  `null` s'il est illisible. MyEdO/game#7427 */
 export const brouillonPerdu = (ent: SceneEntity, raison: string | null): string =>
-  `${auNomFixe(ent).label ?? ent.id} : sa création pas à pas ne se reprend pas (${raison ?? 'ses choix ne se lisent pas'}).`;
+  `${auNomFixe(ent).label ?? ent.id} : sa création pas à pas ne se reprend pas (${raison?.replace(/\.$/, '') ?? 'ses choix ne se lisent pas'}).`;
 
 /** Le brouillon suivi que `ent` garde, lu de `brut` et de sa divinité `divinite`, ou la raison qui le refuse (`brouillonPerdu`) : la porte du
- *  brouillon écrit (`brouillonALaForme`), son édition et ses étapes (`refusDeLEdition`, `refusDuBrouillon`), puis sa fiche
- *  au parcours et à l'espèce de `ent`. MyEdO/game#7427 */
+ *  brouillon écrit (`brouillonALaForme`), son édition et ses étapes (`refusDeLEdition`, `refusDuBrouillon`), puis
+ *  l'espèce et la première carrière de `ent`, dont les carrières suivantes sont ouvertes à l'espèce
+ *  (`carrieresOuvertes`). MyEdO/game#7427 */
 function lireLeSuivi(ent: SceneEntity, brut: unknown, divinite: string | undefined): BrouillonSuivi | { raison: string | null } {
   if (!ent.heros) return { raison: 'ce PNJ n’est pas créé façon PJ' };
   const lu = brouillonALaForme(brut, catalogue());
   if ('ecart' in lu) return { raison: lu.refus };
   const refus = refusDit(refusDeLEdition(lu.brouillon.procedure, catalogue()) ?? refusDuBrouillon(lu.brouillon, catalogue()), catalogue());
   if (refus !== null) return { raison: refus };
-  try {
-    const suivi = suiviALaDivinite(lu.brouillon, divinite);
-    const { species } = ficheALaDivinite(suivi.brouillon, ent.heros.carrieres, suivi.divinite);
-    return species.id === ent.heros.species.id ? suivi : { raison: 'son brouillon est d’une autre espèce que sa fiche' };
-  } catch {
-    return { raison: null };
-  }
+  const { species, carrieres } = ent.heros;
+  if (lu.brouillon.speciesId !== species.id) return { raison: 'son brouillon est d’une autre espèce que sa fiche' };
+  const [premiere, ...suivantes] = Object.keys(carrieres);
+  if (lu.brouillon.careerId !== premiere) return { raison: 'son brouillon est d’une autre carrière que sa fiche' };
+  const ouvertes = carrieresOuvertes(species.id, false);
+  const fermee = suivantes.find((id) => !ouvertes.some((c) => c.id === id));
+  if (fermee !== undefined) return { raison: `${libelleDe('careers', fermee)} : ${refusDit({ motif: 'especeFermee' }, catalogue())}` };
+  return suiviALaDivinite(lu.brouillon, divinite);
 }
 
 /** Le PNJ `x`, `rang`-ième du document, admis, sans son brouillon et le disant (`dit`) si celui-ci ne se reprend pas
@@ -254,27 +258,31 @@ export const aLIdentiteDe = (d: CreatorDraft, ent: SceneEntity): CreatorDraft =>
 /** Le personnage `ent`, sous l'enveloppe `enveloppe`, à l'identité du brouillon `apres` : son sexe, son nom, son physique
  *  (l'apparence de l'encadré), sa bourse tirée, sa motivation et ses ambitions (`LIGNES_DES_NOTES`). Neuf (`avant`
  *  absent), tout ce que le brouillon en porte ; repris, chaque trait changé entre `avant` et `apres`, les autres
- *  laissés. MyEdO/game#7427 */
+ *  laissés : le physique d'`avant` remplacé où l'apparence le tient, sinon le neuf à la suite ; la bourse, si `ent` n'en
+ *  écrit pas d'autre que celle d'`avant` ; l'encadré reçoit l'apparence ou la bourse qui naît. MyEdO/game#7427 */
 export function identiteDuBrouillon(ent: SceneEntity, enveloppe: Omit<PnjGarde, 'entite'>, avant: CreatorDraft | undefined, apres: CreatorDraft): PnjGarde {
   /** Le trait `lire` d'`apres`, s'il est à écrire. */
   const change = <T>(lire: (d: CreatorDraft) => T): { v: T } | undefined => {
     const v = lire(apres);
     return avant && JSON.stringify(lire(avant)) === JSON.stringify(v) ? undefined : { v };
   };
-  const [sexe, nom, physique, bourse] = [
-    change((d) => d.apparence.sex), change((d) => d.label.trim()), change(physiqueEnUneLigne),
-    change((d) => (d.wealthRoll ? etatCivilDuBrouillon(d, catalogue()).bourse : undefined)),
-  ];
-  let entite = nomme(sexe ? duSexe(ent, sexe.v) : ent, nom ? nom.v : ent.label ?? '');
-  if (bourse) entite = aLaBourse(entite, bourse.v);
-  const { apparence, apparenceDansLEncadre, notes: tenues = '', ...reste } = enveloppe;
+  const bourseDe = (d: CreatorDraft) => (d.wealthRoll ? etatCivilDuBrouillon(d, catalogue()).bourse : undefined);
+  const [sexe, nom, physique, bourse] = [change((d) => d.apparence.sex), change((d) => d.label.trim()), change(physiqueEnUneLigne), change(bourseDe)];
+  let entite = nomme(sexe ? duSexe(ent, sexe.v) : ent, nom?.v ?? ent.label ?? apres.label);
+  const { apparence = '', apparenceDansLEncadre, bourseDansLEncadre, notes: tenues = '', ...reste } = enveloppe;
+  const { ecrite } = bourseDuPersonnage(ent);
+  const tiree = avant && bourseDe(avant);
+  if (bourse && (!ecrite || (tiree && toBrass(tiree) === toBrass(ecrite)))) entite = aLaBourse(entite, bourse.v);
+  const segment = avant && physiqueEnUneLigne(avant);
+  const suite = (v: string) => (v && apparence ? `${apparence}${/\p{P}\s*$/u.test(apparence) ? ' ' : ', '}${v}` : v || apparence);
+  const ligne = physique ? (segment && apparence.includes(segment) ? apparence.replace(segment, () => physique.v) : suite(physique.v)) : apparence;
   const notes = LIGNES_DES_NOTES.reduce((n, [champ, prefixe]) => {
     const texte = change((d) => d[champ].trim().replace(/\s+/g, ' '));
     return texte ? aLaLigne(n, prefixe, texte.v) : n;
   }, tenues);
   return {
-    ...reste, entite, ...(notes ? { notes } : {}),
-    ...(physique ? physique.v && { apparence: physique.v, apparenceDansLEncadre: true } : { ...(apparence === undefined ? {} : { apparence }), ...(apparenceDansLEncadre ? { apparenceDansLEncadre } : {}) }),
-    ...(bourse?.v ? { bourseDansLEncadre: true } : {}),
+    ...reste, entite, ...(notes ? { notes } : {}), ...(ligne ? { apparence: ligne } : {}),
+    ...(apparenceDansLEncadre || (!apparence && ligne) ? { apparenceDansLEncadre: true } : {}),
+    ...(bourseDansLEncadre || (!ecrite && bourse?.v) ? { bourseDansLEncadre: true } : {}),
   };
 }

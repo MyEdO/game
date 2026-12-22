@@ -71,6 +71,8 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     const fiche = racine.querySelector('.atelier-corps .fiche')!;
     expect([...fiche.querySelectorAll('.fautes li')].map((li) => li.textContent)).toEqual(fautes.map(fauteLisible));
     expect(fiche.querySelector('[data-section]')).toBeNull();
+    presser(racine, 'garder');
+    expect([localStorage.getItem(CLE_DU_STOCKAGE), racine.querySelector('.message[role="status"]')!.textContent]).toEqual([null, `pnj-0 n’est pas gardé : ${fautes.map(fauteLisible).join(' ; ')}`]);
     presser(racine, 'imprimer');
     expect(racine.querySelector('.impression article')).toBeNull();
     expect(racine.querySelector('[role="status"]')!.textContent).toContain('Corrigez-la');

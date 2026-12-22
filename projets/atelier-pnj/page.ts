@@ -7,7 +7,8 @@ import {
   type OngletDAtelier, type SaisieDAtelier, type SourceDeListe,
 } from '../../hotes/pions/pageDAtelier';
 import { t } from '../../src/i18n';
-import { newDraft, parseRefKey, refKey, type CreatorDraft } from '../../src/noyau';
+import { newDraft, parseRefKey, refKey, refusDit, type CreatorDraft } from '../../src/noyau';
+import { memeJsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import type { Aide } from './aides';
 import {
   aidesDeCreation,
@@ -76,6 +77,7 @@ import {
   especesDuProfil,
   faconPJ,
   fauteLisible,
+  fautesDuPersonnage,
   ficheDeProfil,
   ficheDIndividuNomme,
   ficheDuPersonnage,
@@ -383,8 +385,10 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         const suivi = tenu?.speciesId === sp && tenu.careerId === premiere ? suiviALaDivinite(tenu, divinite) : suiviNeuf(sp, premiere, e.tirage, divinite);
         e.ent = faconPJ(e.ent, suivi, parcours);
         e.brouillon = suivi;
-      } catch (err) {
-        e.message = `Fiche refusée : ${(err as Error).message}`;
+      } catch {
+        const [, ...suivantes] = Object.keys(parcours);
+        const fermee = suivantes.find((id) => !carrieresOuvertes(sp, false).some((c) => c.id === id));
+        e.message = `Fiche refusée : ${fermee === undefined ? 'ces choix ne font pas un personnage complet' : `${libelleDe('careers', fermee)}, ${refusDit({ motif: 'especeFermee' }, catalogue())}`}.`;
       }
     } else {
       e.ent = auProfil(espece ? dEspece(e.ent, espece) : e.ent, e.ent.creature?.id ?? e.profil, e.mode === 'carriere' ? p : undefined);
@@ -453,6 +457,11 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
 
   /** Garde `pnj` dans Mes PNJ, chacun remplaçant le gardé de même id. */
   function garder(pnj: readonly PnjGarde[]): void {
+    const fautif = pnj.find((p) => fautesDuPersonnage(p.entite).length);
+    if (fautif) {
+      e.message = `${nomDe(fautif.entite)} n’est pas gardé : ${fautesDuPersonnage(fautif.entite).map(fauteLisible).join(' ; ')}`;
+      return;
+    }
     for (const p of pnj) {
       const i = e.mes.findIndex((m) => m.entite.id === p.entite.id);
       if (i < 0) e.mes.push(p);
@@ -859,24 +868,33 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
 
   /** Le brouillon `rendu` d'une création engagée, au PNJ courant : neuf (`nouveau`), ou repris du brouillon `avant` que
    *  sa fiche suivait (`selonLeBrouillon`) ; sa divinité, celle de son Talent de carrière, sinon celle qu'il tenait
-   *  (`suiviALaDivinite`) ; il est gardé dans Mes PNJ (`garderLeCourant`). Une fiche refusée se dit et n'écrit rien.
+   *  (`suiviALaDivinite`) ; il est gardé dans Mes PNJ (`garderLeCourant`), et sa fiche refaite et chaque carrière que son
+   *  espèce lui ferme se disent. Une fiche refusée se dit et n'écrit rien.
    *  MyEdO/game#7427 */
   function garderLaCreation(rendu: CreatorDraft, avant: BrouillonSuivi | undefined): void {
+    e.message = '';
     let ent: SceneEntity;
     let apres: BrouillonSuivi;
     try {
       apres = suiviALaDivinite(rendu, diviniteDuSuivi({ brouillon: rendu, divinite: avant && diviniteDuSuivi(avant) }));
       ent = avant ? selonLeBrouillon(e.ent, avant, apres) : faconPJ(personnageDuProfil(premier), apres, { [rendu.careerId]: 1 });
-    } catch (err) {
-      e.message = `Fiche refusée : ${(err as Error).message}`;
+    } catch {
+      e.message = 'Fiche refusée : ces choix ne font pas un personnage complet.';
       return;
     }
+    const neuves = avant ? [avant.brouillon.speciesId !== rendu.speciesId && 'sa nouvelle espèce', avant.brouillon.careerId !== rendu.careerId && 'sa nouvelle carrière'].filter((x) => x) : [];
+    const [, ...suivantes] = Object.keys(avant ? e.ent.heros!.carrieres : {});
+    const dits = [
+      ...(neuves.length ? [`Sa fiche est refaite pour ${neuves.join(' et ')}.`] : []),
+      ...suivantes.filter((id) => !(id in ent.heros!.carrieres)).map((id) => `${libelleDe('careers', id)} retirée : ${refusDit({ motif: 'especeFermee' }, catalogue())}.`),
+    ];
     if (!avant) nouveau();
     const { entite: { id }, brouillon: _b, divinite: _d, ...enveloppe } = courant();
     const { ouvert } = e;
     ouvrir({ ...identiteDuBrouillon(aLIdentifiant(ent, id), enveloppe, avant?.brouillon, apres.brouillon), ...apres });
     e.ouvert = ouvert;
     garderLeCourant();
+    e.message = [e.message, ...dits].join(' ');
     e.ouvert = e.ent.id;
   }
 
@@ -1203,10 +1221,14 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       const graine = tirerUneGraine();
       const suivi = sorte === 'reprise' ? brouillonSuivi() : undefined;
       const avant = suivi && { ...suivi, brouillon: aLIdentiteDe(suivi.brouillon, auNomFixe(e.ent)) };
+      const garde = suivi && e.mes.some((m) => m.entite.id === e.ent.id && memeJsonCanonique(m.brouillon, suivi.brouillon));
       return {
         partie: partieDeCreation(graine),
         brouillon: avant?.brouillon ?? { ...newDraft(graine, catalogue()), ...(sorte === 'pnj' ? { pnj: {} } : {}) },
-        garder: (rendu) => garderLaCreation(rendu, avant),
+        garder(rendu) {
+          if (garde) e.ouvert = e.ent.id;
+          garderLaCreation(rendu, avant);
+        },
       };
     },
     rencontre, importer, convertir, exporter,
